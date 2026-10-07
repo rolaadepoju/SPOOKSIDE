@@ -1,0 +1,683 @@
+--!strict
+-- Spike shared simulation (Server Authority arm). Throwaway code.
+--
+-- step() runs inside RunService:BindToSimulation on BOTH server and client. The client only
+-- simulates its own character, while the server simulates every actor. Only "Simulation Access"
+-- members may be touched inside step(): no .Parent/.Name reads, no CollectionService, no
+-- FindFirstChildOfClass. Instance references are cached outside the simulation by trackActors().
+-- Gameplay state lives in attributes on predicted instances and is only written inside step().
+-- Hit detection is server-only, so clients never report hits.
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local SimConfig = require(script.Parent.SimConfig)
+
+export type Actor = {
+	id: number,
+	model: Model,
+	root: BasePart,
+	humanoid: Humanoid,
+	player: Player?,
+	dash: InputAction?,
+	heavyDash: InputAction?,
+	grab: InputAction?,
+	joints: { AnimationConstraint },
+	limbs: { BasePart },
+	limbCollide: { [BasePart]: boolean },
+	carryAttachment: Attachment,
+	spawnCFrame: CFrame,
+	moving: boolean,
+}
+
+export type Objective = {
+	part: BasePart,
+	carry: RigidConstraint,
+	home: CFrame,
+}
+
+local ACTOR_TAG = "SpikeActor"
+local OBJECTIVE_TAG = "SpikeObjective"
+local RAGDOLL_GROUP = "SpikeRagdoll"
+local UP = Vector3.yAxis
+
+local isServer = RunService:IsServer()
+local localPlayer = Players.LocalPlayer
+
+local actors: { [number]: Actor } = {}
+local objective: Objective? = nil
+
+local Sim = {}
+
+-- Server-only counters. Plain Lua state is safe here because the server never resimulates.
+Sim.stats = {
+	dashHits = 0,
+	dashRejected = 0,
+	throwHits = 0,
+	grabs = 0,
+	grabDenied = 0,
+	throws = 0,
+	forcedDrops = 0,
+	oobResets = 0,
+	objectiveResets = 0,
+	stuckRecoveries = 0,
+}
+
+local function log(message: string)
+	if isServer then
+		print("[Spike] " .. message)
+	end
+end
+
+local function num(model: Instance, name: string): number
+	local value = model:GetAttribute(name)
+	return if typeof(value) == "number" then value else 0
+end
+
+local function flatUnit(v: Vector3, fallback: Vector3): Vector3
+	local flat = Vector3.new(v.X, 0, v.Z)
+	return if flat.Magnitude > 1e-3 then flat.Unit else fallback
+end
+
+local function spawnFor(id: number): CFrame
+	local angle = (id % 8) * (math.pi / 4)
+	local origin = SimConfig.ARENA_ORIGIN
+	local pos = origin + Vector3.new(math.cos(angle) * 30, 5, math.sin(angle) * 30)
+	return CFrame.lookAt(pos, Vector3.new(origin.X, pos.Y, origin.Z))
+end
+
+local function floorY(): number
+	return SimConfig.ARENA_ORIGIN.Y
+end
+
+local function holderId(): number
+	return if objective then num(objective.part, "holder") else 0
+end
+
+local function isRagdolled(actor: Actor): boolean
+	return num(actor.model, "ragEnd") > 0
+end
+
+local function canAct(actor: Actor, now: number): boolean
+	return not isRagdolled(actor) and now >= num(actor.model, "stunEnd")
+end
+
+local function setLimbVelocity(actor: Actor, velocity: Vector3)
+	actor.root.AssemblyLinearVelocity = velocity
+	for _, limb in actor.limbs do
+		limb.AssemblyLinearVelocity = velocity
+	end
+end
+
+local function uprightAt(actor: Actor, position: Vector3)
+	local look = flatUnit(actor.root.CFrame.LookVector, Vector3.zAxis)
+	actor.root.CFrame = CFrame.lookAt(position, position + look)
+end
+
+-- Objective ---------------------------------------------------------------------------------
+
+local function detachObjective()
+	local obj = objective
+	if not obj then
+		return
+	end
+	obj.carry.Attachment1 = nil
+	obj.part.CanCollide = true
+	obj.part:SetAttribute("holder", 0)
+end
+
+local function resetObjective()
+	local obj = objective
+	if not obj then
+		return
+	end
+	detachObjective()
+	obj.part.CFrame = obj.home
+	obj.part.AssemblyLinearVelocity = Vector3.zero
+	obj.part.AssemblyAngularVelocity = Vector3.zero
+	obj.part:SetAttribute("thrownBy", 0)
+end
+
+local function attachObjective(actor: Actor, now: number)
+	local obj = objective
+	if not obj then
+		return
+	end
+	obj.part:SetAttribute("holder", actor.id)
+	obj.part:SetAttribute("protEnd", now + SimConfig.PICKUP_PROTECTION)
+	obj.part:SetAttribute("thrownBy", 0)
+	obj.part.CanCollide = false
+	obj.carry.Attachment1 = actor.carryAttachment
+	actor.model:SetAttribute("chg", 0)
+end
+
+local function dropObjective(actor: Actor, now: number, reason: string)
+	local obj = objective
+	if not obj or holderId() ~= actor.id then
+		return
+	end
+	detachObjective()
+	obj.part.AssemblyLinearVelocity = actor.root.AssemblyLinearVelocity * 0.5 + UP * 25
+	actor.model:SetAttribute("lockEnd", now + SimConfig.REGRAB_LOCKOUT)
+	if isServer then
+		Sim.stats.forcedDrops += 1
+		log(string.format("objective dropped by %d (%s)", actor.id, reason))
+	end
+end
+
+local function throwObjective(actor: Actor, charge: number, now: number)
+	local obj = objective
+	if not obj then
+		return
+	end
+	local look = actor.root.CFrame.LookVector
+	local player = actor.player
+	if player then
+		look = player:GetCameraState().CFrame.LookVector
+	end
+	detachObjective()
+	local origin = actor.root.Position
+		+ SimConfig.CARRY_OFFSET * 0.7
+		+ flatUnit(look, Vector3.zAxis) * 2
+	obj.part.CFrame = CFrame.new(origin)
+	local speed = SimConfig.THROW_SPEED_MIN
+		+ (SimConfig.THROW_SPEED_MAX - SimConfig.THROW_SPEED_MIN) * charge
+	obj.part.AssemblyLinearVelocity = look * speed + UP * SimConfig.THROW_ARC
+	obj.part:SetAttribute("thrownBy", actor.id)
+	obj.part:SetAttribute("thrownCharge", charge)
+	actor.model:SetAttribute("lockEnd", now + SimConfig.REGRAB_LOCKOUT)
+	if isServer then
+		Sim.stats.throws += 1
+		log(string.format("throw by %d charge=%.2f speed=%.0f", actor.id, charge, speed))
+	end
+end
+
+local function tryGrab(actor: Actor, now: number)
+	local obj = objective
+	if not obj then
+		return
+	end
+	local reason: string? = nil
+	if holderId() ~= 0 then
+		reason = "already held"
+	elseif now < num(actor.model, "lockEnd") then
+		reason = "lockout"
+	elseif not canAct(actor, now) then
+		reason = "stunned/ragdolled"
+	elseif (obj.part.Position - actor.root.Position).Magnitude > SimConfig.GRAB_RANGE then
+		reason = "out of range"
+	end
+	if reason then
+		if isServer then
+			Sim.stats.grabDenied += 1
+			log(string.format("grab denied for %d: %s", actor.id, reason))
+		end
+		return
+	end
+	attachObjective(actor, now)
+	if isServer then
+		Sim.stats.grabs += 1
+		log(string.format("grab by %d", actor.id))
+	end
+end
+
+-- Ragdoll ------------------------------------------------------------------------------------
+
+local function startRagdoll(actor: Actor, now: number)
+	actor.model:SetAttribute("ragEnd", now + SimConfig.RAGDOLL_DURATION)
+	for _, joint in actor.joints do
+		joint.Enabled = false
+	end
+	for _, limb in actor.limbs do
+		limb.CanCollide = true
+		limb.CollisionGroup = RAGDOLL_GROUP
+	end
+	actor.humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+end
+
+local function endRagdoll(actor: Actor, now: number)
+	for _, joint in actor.joints do
+		joint.Enabled = true
+	end
+	for _, limb in actor.limbs do
+		limb.CanCollide = actor.limbCollide[limb]
+		limb.CollisionGroup = "Default"
+	end
+	uprightAt(actor, actor.root.Position + UP * 1.5)
+	setLimbVelocity(actor, Vector3.zero)
+	actor.humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+	actor.model:SetAttribute("ragEnd", 0)
+	actor.model:SetAttribute("immEnd", now + SimConfig.ANTI_CHAIN)
+	actor.model:SetAttribute("recAt", now)
+end
+
+-- Knockback (server-only callers) ------------------------------------------------------------
+
+local function knock(victim: Actor, direction: Vector3, heavy: boolean, now: number, source: string)
+	local model = victim.model
+	local flat = flatUnit(direction, Vector3.zAxis)
+	local isCarrier = holderId() == victim.id
+	local mult = if isCarrier then SimConfig.CARRIER_KNOCK_MULT else 1
+	local tier = heavy
+	if tier and now < num(model, "immEnd") then
+		tier = false -- anti-chain window downgrades heavy to light
+	end
+	local velocity
+	if tier then
+		velocity = flat * SimConfig.HEAVY_HORIZONTAL * mult + UP * SimConfig.HEAVY_VERTICAL
+		startRagdoll(victim, now)
+		if isCarrier and objective and now >= num(objective.part, "protEnd") then
+			dropObjective(victim, now, "heavy hit")
+		end
+	else
+		velocity = flat * SimConfig.LIGHT_HORIZONTAL * mult + UP * SimConfig.LIGHT_VERTICAL
+		model:SetAttribute("stunEnd", now + SimConfig.LIGHT_STUN)
+	end
+	setLimbVelocity(victim, velocity)
+	model:SetAttribute("kTier", if tier then 2 else 1)
+	model:SetAttribute("hitImmEnd", now + SimConfig.VICTIM_HIT_IMMUNITY)
+	model:SetAttribute("dEnd", 0)
+	log(
+		string.format(
+			"%s hit on %d: %s%s%s",
+			source,
+			victim.id,
+			if tier then "HEAVY" else "LIGHT",
+			if heavy and not tier then " (downgraded by anti-chain)" else "",
+			if isCarrier then " [carrier x" .. mult .. "]" else ""
+		)
+	)
+end
+
+-- Per-actor simulation ------------------------------------------------------------------------
+
+local function maintainState(actor: Actor, now: number)
+	local model = actor.model
+	local ragEnd = num(model, "ragEnd")
+	if ragEnd > 0 then
+		if now >= ragEnd then
+			endRagdoll(actor, now)
+		elseif actor.humanoid:GetState() ~= Enum.HumanoidStateType.Physics then
+			actor.humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+		end
+	end
+	local walk = if now < num(model, "stunEnd") then 0 else SimConfig.WALK_SPEED
+	if actor.humanoid.WalkSpeed ~= walk then
+		actor.humanoid.WalkSpeed = walk
+	end
+end
+
+local function dashInput(actor: Actor, now: number)
+	local model = actor.model
+	local light = actor.dash ~= nil and actor.dash:GetState() == true
+	local heavy = actor.heavyDash ~= nil and actor.heavyDash:GetState() == true
+	local pressed = light or heavy
+	local wasHeld = model:GetAttribute("dHeld") == true
+	if pressed ~= wasHeld then
+		model:SetAttribute("dHeld", pressed)
+	end
+	if pressed and not wasHeld and now >= num(model, "dCd") and canAct(actor, now) then
+		local direction = flatUnit(
+			actor.humanoid.MoveDirection,
+			flatUnit(actor.root.CFrame.LookVector, Vector3.zAxis)
+		)
+		model:SetAttribute("dEnd", now + SimConfig.DASH_DURATION)
+		model:SetAttribute("dCd", now + SimConfig.DASH_COOLDOWN)
+		model:SetAttribute("dDir", direction)
+		model:SetAttribute("dHeavy", heavy)
+		model:SetAttribute("dRej", false)
+	end
+end
+
+local function applyDash(actor: Actor, now: number)
+	if now < num(actor.model, "dEnd") then
+		local direction = actor.model:GetAttribute("dDir")
+		if typeof(direction) == "Vector3" then
+			actor.root.AssemblyLinearVelocity = direction * SimConfig.DASH_SPEED
+		end
+	end
+end
+
+local function grabInput(actor: Actor, now: number)
+	local grab = actor.grab
+	if not grab or not objective then
+		return
+	end
+	local model = actor.model
+	local pressed = grab:GetState() == true
+	local wasHeld = model:GetAttribute("gHeld") == true
+	if pressed ~= wasHeld then
+		model:SetAttribute("gHeld", pressed)
+	end
+	if holderId() == actor.id then
+		if pressed and not wasHeld then
+			model:SetAttribute("chg", now)
+		elseif not pressed and wasHeld then
+			local chargeStart = num(model, "chg")
+			if chargeStart > 0 then
+				local charge = math.clamp((now - chargeStart) / SimConfig.THROW_CHARGE_TIME, 0, 1)
+				model:SetAttribute("chg", 0)
+				throwObjective(actor, charge, now)
+			end
+		end
+	elseif pressed and not wasHeld then
+		tryGrab(actor, now)
+	end
+end
+
+-- Server-only world rules ---------------------------------------------------------------------
+
+local function serverDashHits(now: number)
+	for _, attacker in actors do
+		if now >= num(attacker.model, "dEnd") then
+			continue
+		end
+		local direction = attacker.model:GetAttribute("dDir")
+		if typeof(direction) ~= "Vector3" then
+			continue
+		end
+		for _, victim in actors do
+			if victim == attacker then
+				continue
+			end
+			local offset = victim.root.Position - attacker.root.Position
+			if
+				math.abs(offset.Y) > 5
+				or Vector3.new(offset.X, 0, offset.Z).Magnitude > SimConfig.DASH_HIT_RADIUS
+			then
+				continue
+			end
+			local facing = direction:Dot(flatUnit(offset, direction))
+			local reason: string? = nil
+			if facing < SimConfig.DASH_HIT_MIN_FACING then
+				reason = "not in front"
+			elseif now < num(victim.model, "hitImmEnd") then
+				reason = "victim immune"
+			elseif isRagdolled(victim) then
+				reason = "victim ragdolled"
+			end
+			if reason then
+				if attacker.model:GetAttribute("dRej") ~= true then
+					attacker.model:SetAttribute("dRej", true)
+					Sim.stats.dashRejected += 1
+					log(
+						string.format(
+							"dash contact %d->%d rejected: %s",
+							attacker.id,
+							victim.id,
+							reason
+						)
+					)
+				end
+				continue
+			end
+			Sim.stats.dashHits += 1
+			knock(
+				victim,
+				direction,
+				attacker.model:GetAttribute("dHeavy") == true,
+				now,
+				"dash " .. attacker.id
+			)
+			attacker.model:SetAttribute("dEnd", now)
+			break
+		end
+	end
+end
+
+local function serverThrownHits(now: number)
+	local obj = objective
+	if not obj or holderId() ~= 0 then
+		return
+	end
+	local throwerId = num(obj.part, "thrownBy")
+	if throwerId == 0 then
+		return
+	end
+	local velocity = obj.part.AssemblyLinearVelocity
+	if velocity.Magnitude < SimConfig.THROWN_HIT_SPEED then
+		obj.part:SetAttribute("thrownBy", 0)
+		return
+	end
+	for _, victim in actors do
+		if victim.id == throwerId or isRagdolled(victim) then
+			continue
+		end
+		if (victim.root.Position - obj.part.Position).Magnitude <= SimConfig.THROWN_HIT_RADIUS then
+			local heavy = num(obj.part, "thrownCharge") >= SimConfig.THROWN_HEAVY_CHARGE
+			Sim.stats.throwHits += 1
+			knock(victim, velocity, heavy, now, "throw " .. throwerId)
+			obj.part:SetAttribute("thrownBy", 0)
+			obj.part.AssemblyLinearVelocity = velocity * 0.3
+			return
+		end
+	end
+end
+
+local function serverActorRules(actor: Actor, now: number)
+	local model = actor.model
+	if model:GetAttribute("spawned") ~= true then
+		model:SetAttribute("spawned", true)
+		actor.root.CFrame = actor.spawnCFrame
+		setLimbVelocity(actor, Vector3.zero)
+		return
+	end
+
+	if actor.root.Position.Y < floorY() - SimConfig.OOB_DEPTH then
+		if holderId() == actor.id then
+			resetObjective()
+		end
+		if isRagdolled(actor) then
+			endRagdoll(actor, now)
+		end
+		actor.root.CFrame = actor.spawnCFrame
+		setLimbVelocity(actor, Vector3.zero)
+		model:SetAttribute("stunEnd", now + SimConfig.OOB_STUN)
+		Sim.stats.oobResets += 1
+		log(string.format("out-of-bounds reset for %d", actor.id))
+		return
+	end
+
+	-- Stuck safety: shortly after recovery the character must be upright and in a normal state.
+	local recoveredAt = num(model, "recAt")
+	if recoveredAt > 0 and now >= recoveredAt + SimConfig.STUCK_GRACE then
+		model:SetAttribute("recAt", 0)
+		local state = actor.humanoid:GetState()
+		local upright = actor.root.CFrame.UpVector.Y > 0.5
+		local normal = state == Enum.HumanoidStateType.Running
+			or state == Enum.HumanoidStateType.RunningNoPhysics
+			or state == Enum.HumanoidStateType.Freefall
+			or state == Enum.HumanoidStateType.Landed
+			or state == Enum.HumanoidStateType.Jumping
+		if not (upright and normal) then
+			uprightAt(actor, actor.root.Position + UP * 3)
+			setLimbVelocity(actor, Vector3.zero)
+			actor.humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+			Sim.stats.stuckRecoveries += 1
+			log(
+				string.format(
+					"stuck recovery for %d (state=%s upright=%s)",
+					actor.id,
+					state.Name,
+					tostring(upright)
+				)
+			)
+		end
+	end
+
+	if actor.moving and canAct(actor, now) then
+		actor.humanoid:Move(Vector3.new(if math.sin(now * 1.2) >= 0 then 1 else -1, 0, 0))
+	end
+end
+
+local function serverObjectiveRules()
+	local obj = objective
+	if obj and holderId() == 0 and obj.part.Position.Y < floorY() - SimConfig.OOB_DEPTH then
+		resetObjective()
+		Sim.stats.objectiveResets += 1
+		log("objective out of bounds, reset")
+	end
+end
+
+local function step(_deltaTime: number)
+	local now = time()
+	for _, actor in actors do
+		if not isServer and actor.player ~= localPlayer then
+			continue
+		end
+		maintainState(actor, now)
+		if canAct(actor, now) then
+			dashInput(actor, now)
+		end
+		grabInput(actor, now)
+		applyDash(actor, now)
+	end
+	if isServer then
+		for _, actor in actors do
+			serverActorRules(actor, now)
+		end
+		serverDashHits(now)
+		serverThrownHits(now)
+		serverObjectiveRules()
+	end
+end
+
+-- Actor tracking (outside the simulation) -----------------------------------------------------
+
+local function buildActor(model: Model): Actor?
+	local id = model:GetAttribute("aid")
+	if typeof(id) ~= "number" then
+		return nil
+	end
+	local root = model:WaitForChild("HumanoidRootPart", 10) :: BasePart?
+	local humanoid = model:WaitForChild("Humanoid", 10) :: Humanoid?
+	if not root or not humanoid then
+		return nil
+	end
+	local carryAttachment = root:WaitForChild("SpikeCarry", 10) :: Attachment?
+	if not carryAttachment then
+		return nil
+	end
+
+	local joints: { AnimationConstraint } = {}
+	for _, descendant in model:GetDescendants() do
+		if descendant:IsA("AnimationConstraint") and descendant.Name ~= "Root" then
+			table.insert(joints, descendant)
+		end
+	end
+	local limbs: { BasePart } = {}
+	local limbCollide: { [BasePart]: boolean } = {}
+	for _, child in model:GetChildren() do
+		if child:IsA("BasePart") and child ~= root then
+			table.insert(limbs, child)
+			limbCollide[child] = child.CanCollide
+		end
+	end
+
+	local player = Players:GetPlayerFromCharacter(model)
+	local dash, heavyDash, grab = nil, nil, nil
+	if player then
+		local context = player:WaitForChild("SpikeInput", 10)
+		if context then
+			dash = context:WaitForChild("Dash", 10) :: InputAction?
+			heavyDash = context:WaitForChild("HeavyDash", 10) :: InputAction?
+			grab = context:WaitForChild("Grab", 10) :: InputAction?
+		end
+	end
+
+	return {
+		id = id,
+		model = model,
+		root = root,
+		humanoid = humanoid,
+		player = player,
+		dash = dash,
+		heavyDash = heavyDash,
+		grab = grab,
+		joints = joints,
+		limbs = limbs,
+		limbCollide = limbCollide,
+		carryAttachment = carryAttachment,
+		spawnCFrame = spawnFor(id),
+		moving = model:GetAttribute("moving") == true,
+	}
+end
+
+local function trackActors()
+	local function onAdded(instance: Instance)
+		if not instance:IsA("Model") then
+			return
+		end
+		task.spawn(function()
+			local actor = buildActor(instance)
+			if actor and instance.Parent then
+				actors[actor.id] = actor
+				log(
+					string.format(
+						"actor %d registered (%d joints, %d limbs)",
+						actor.id,
+						#actor.joints,
+						#actor.limbs
+					)
+				)
+			end
+		end)
+	end
+	local function onRemoved(instance: Instance)
+		for id, actor in actors do
+			if actor.model == instance then
+				actors[id] = nil
+			end
+		end
+	end
+	CollectionService:GetInstanceAddedSignal(ACTOR_TAG):Connect(onAdded)
+	CollectionService:GetInstanceRemovedSignal(ACTOR_TAG):Connect(onRemoved)
+	for _, instance in CollectionService:GetTagged(ACTOR_TAG) do
+		onAdded(instance)
+	end
+end
+
+local function trackObjective()
+	local function onAdded(instance: Instance)
+		if not instance:IsA("BasePart") then
+			return
+		end
+		task.spawn(function()
+			local carry = instance:WaitForChild("Carry", 10) :: RigidConstraint?
+			if carry then
+				objective = { part = instance, carry = carry, home = CFrame.new(instance.Position) }
+			end
+		end)
+	end
+	CollectionService:GetInstanceAddedSignal(OBJECTIVE_TAG):Connect(onAdded)
+	for _, instance in CollectionService:GetTagged(OBJECTIVE_TAG) do
+		onAdded(instance)
+	end
+end
+
+function Sim.init()
+	trackActors()
+	trackObjective()
+	RunService:BindToSimulation(step, SimConfig.SIM_FREQUENCY)
+end
+
+function Sim.getObjective(): Objective?
+	return objective
+end
+
+function Sim.getActorByModel(model: Model): Actor?
+	for _, actor in actors do
+		if actor.model == model then
+			return actor
+		end
+	end
+	return nil
+end
+
+Sim.ACTOR_TAG = ACTOR_TAG
+Sim.OBJECTIVE_TAG = OBJECTIVE_TAG
+Sim.RAGDOLL_GROUP = RAGDOLL_GROUP
+Sim.spawnFor = spawnFor
+
+return Sim

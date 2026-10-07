@@ -1,0 +1,23 @@
+{
+  "name": "SPOOKSIDE-spike-authority",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Spike": {
+        "$path": "spike/authority/shared"
+      }
+    },
+    "ServerScriptService": {
+      "Spike": {
+        "$path": "spike/authority/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Spike": {
+          "$path": "spike/authority/client"
+        }
+      }
+    }
+  }
+}
