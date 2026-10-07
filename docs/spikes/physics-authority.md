@@ -2,12 +2,11 @@
 
 - **Branch:** `spike/physics-authority`. It is throwaway. Only this document is a candidate for merging.
 - **Goal:** choose the physics and network architecture for the SPOOKSIDE greybox. The criteria are the locked Decision 4 criteria in `PROJECT_STATE.md`.
-- **Status:**
-  - S1–S5 have run at L0 in a single-client session.
-  - 2-client tests M1 and M2 have run, but the session's simulated latency wasn't active, so they're effectively L0.
-  - The "approx L1" results use the legacy `IncomingReplicationLag` setting, which turned out not to delay attributes evenly. They are indicative only.
-  - **Real-latency validation is still outstanding.**
-  - The recommendation is provisional (see section 4).
+- **Status:** **closed on 2026-10-07. Server Authority is selected** (see section 4).
+  - S1–S5 ran in a single-client Studio session.
+  - M1 and M2 ran in a normal 2-client Studio session.
+  - **Artificial latency testing is intentionally out of scope for SPOOKSIDE.** This was a project decision on 2026-10-07: no Network Simulator, no artificial latency profiles, and no latency gate for launch. High-latency behavior has **not** been verified.
+  - The "approx L1" notes below are kept only as a record of what was tried.
 
 ## 1. Documentation review (2026-10-07)
 
@@ -120,8 +119,8 @@
   - the client reports them as `Predicted`
 - **L0** means no added latency.
 - **"Approx L1"** means Studio's legacy `NetworkSettings.IncomingReplicationLag = 0.1`, set from the client context and restored to 0 afterward.
-  - A Developer Forum bug report says this setting doesn't match real lag behavior, so these numbers are indicative only.
-  - The proper L1 and L2 runs with Studio's Network Simulator, and any multi-client tests, have **not** been run yet.
+  - This setting later turned out to delay attributes and properties unevenly under Server Authority (see the multi-client section).
+  - These results are **not** latency verification. They're kept only as a record. Artificial latency testing has since been dropped from scope.
 - **Rendering ran at about 15 FPS** because Studio throttles an unfocused window. Client numbers are about prediction behavior, not device performance.
 - **Misprediction data** comes from `RunService.Misprediction`, connected from the MCP plugin context.
   - Its payload is an array of `{ Instance, Properties, Attributes }`.
@@ -241,9 +240,8 @@ The first light-hit implementation **FAILED**: the victim moved only 0.4 studs.
   - One-way server-to-client attribute delay, timed against the shared wall clock, had a median of 13–22 ms.
   - Both are local-baseline numbers, so the multiplayer results below are effectively at **L0**.
 - **The legacy lag setting is invalid under Server Authority.** With `IncomingReplicationLag = 3.0` on Player2's process, the objective's `Carry.Attachment1` property arrived about 3 s late, but its `holder` **attribute** arrived within about 0.16–0.26 s. The setting doesn't delay the next-generation replication stream evenly.
-  - **Consequence:** every "approx L1" result above is **indicative only, not proof.**
-  - This matters most for the hit-stop. Hit-stop depends on the scheduled-hit attributes arriving before the launch, and this setting may have delivered those attributes early.
-  - **The hit-stop has to be re-validated under real Network Simulator latency.**
+  - **Consequence:** every "approx L1" result above is **indicative only, not proof.** That includes the hit-stop result.
+  - The hit-stop stays in the design anyway: it's good game feel (impact frames) and costs nothing at normal latency. Its effect at high latency is unverified and out of scope.
 
 **M1: player-against-player dash hits (Player1 attacks Player2), 11 trials: PASS at L0.**
 
@@ -260,48 +258,78 @@ The first light-hit implementation **FAILED**: the victim moved only 0.4 studs.
 - **Uncontested grabs:** 10 of 10 succeeded.
 - **Server arbitration under repeated late presses:** about 14 late grab attempts by Player2 were all denied as "already held". The server never had two holders, and the carry constraint always pointed at the real holder.
 - **A phantom-grab window couldn't be created reliably,** because of the uneven legacy-lag behavior above. Player2's simulation already saw `holder = 2` and correctly predicted "denied".
-- **Tie-break bias (found in code review):** when two grab edges land in the *same server step*, the winner is whichever actor `Sim.step` iterates first. That's table order, not fairness. Production needs an explicit tie-break, for example the earliest input timestamp, then a seeded coin flip.
+- **Tie-break bias (found in code review):** when two grab edges landed in the *same server step*, the winner was whichever actor `Sim.step` iterated first. That's table order, not fairness. **Fixed**; see the next section.
 
-### Not yet tested (needs a manual session)
+### Contested-pickup tie-break fix
 
-- **Real latency.** The Network Simulator profile has to be confirmed as actually active. The test-only RTT probe is a quick way to check: expect a round-trip of about 200 ms or more for 100 ms in each direction.
+- **How it works now:**
+  - Grab presses are collected during the simulation step (`grabRequests`).
+  - They're resolved together after every actor has been simulated (`resolveGrabs`), so the order actors are processed in no longer matters.
+- **Rule (`Sim.pickGrabWinner`):**
+  - The **closest** eligible candidate wins, because reaching the objective first is the skill.
+  - Distances within `GRAB_TIE_EPSILON` (0.05 studs) count as a tie.
+  - Ties are settled by a coin flip seeded from the simulation step index and the sorted tied ids. That makes it reproducible, independent of gathering order, and unbiased by id.
+  - Losers are denied with the reason "lost contest". A loser's client that predicted its own grab is corrected by a normal rollback.
+- **Verified in Studio** by requiring the synced module and calling `pickGrabWinner` directly. 9 of 9 checks passed:
+  - the closest candidate wins in either gathering order
+  - a two-way tie gives the same answer in either gathering order across 2000 steps
+  - two-way ties split 987 / 1013
+  - three-way ties split 1006 / 964 / 1030
+  - identical input gives an identical result
+  - a 0.04 stud gap counts as a tie, and a 0.06 stud gap goes to the closer player every time
+  - a single candidate always wins
+- **Solo regression test:** the grab was predicted and confirmed by the server, the throw worked, and an immediate re-grab was denied by the lockout on both client and server.
+- **Still not reproduced:** true same-step contests between two live clients. The tools can't produce simultaneous presses. Validate this in ordinary multi-client playtests.
 
-- **Network Simulator runs at real L1 and L2,** including whether L2 latency exceeds the 0.12 s hit-stop.
-- **Multiple clients:**
-  - contested pickups and lockouts (criterion 6)
-  - player-against-player hits where both sides are predicted clients
-  - how other players look in their slightly-in-the-past rendering
-- **Real phone and controller input.** No touch bindings exist in the spike yet.
-- **CPU cost of resimulation on low-end devices.** Each correction resimulated about 110–140 ms of simulation, and ragdolls are the heaviest case.
-- **The network-ownership baseline (N3 and N5) was not built.** See the recommendation below.
+### Not tested (deferred to the greybox and later)
 
-## 4. Recommendation (provisional, pending the multi-client and lag session)
+- **Artificial latency is out of scope by decision.** High-latency behavior is unverified.
+- **True simultaneous contested pickups between live clients,** in ordinary multi-client playtests.
+- **Real phone and controller input.** There are no touch bindings in the spike. Device testing comes later in production.
+- **CPU cost of resimulation on low-end devices.** Each correction resimulated about 110–140 ms of simulation, and ragdolls are the heaviest case. Measure it during device testing.
+- **The network-ownership baseline (N3 and N5) was not built.** Server Authority won on security, as explained below.
 
-**Choose Server Authority for the greybox.** The evidence so far:
+## 4. Decision: Server Authority selected
+
+**Server Authority (`Workspace.AuthorityMode = Server`) is the architecture for the greybox and for production.** The evidence:
 
 - **Security:** it meets the hard requirement directly.
   - The client only supplies inputs.
   - Hits, knockback and objective ownership are decided by the server.
   - Every exploit attempt (teleporting, flinging, faking dash state, claiming or moving the objective) failed on the server.
   - The network-ownership alternatives either trust the client to apply its own knockback, which fails the locked security requirement, or hand ownership to the server mid-hit, which the documentation warns causes jitter.
-- **Local feel:** dash, grab and throw all start on the input frame at approx L1.
-- **Knockback and ragdoll:** stable across 30 terrain hits.
+- **Local feel:** dash, grab and throw all start on the input frame.
+- **Knockback and ragdoll:** consistent and stable across 30 terrain hits and in player-against-player tests.
 - **Carry:** jitter-free.
+- **Throws:** the client and server trajectories converged exactly.
 
-**These patterns are required for it to feel good:**
+**Patterns adopted for the greybox:**
 
-1. **Hit-stop.** Schedule knockback a short time after the server's decision (about 0.12 s, tuned against the real latency distribution).
-2. **No character-to-character body collision.** Hits and separation are logical, server-side spatial checks.
-3. **Never write predicted state outside `BindToSimulation`** on either side. Keep server-only bookkeeping in plain Lua, not attributes on predicted instances.
+1. **Hit-stop.** The server decides the hit immediately and schedules the knockback a short time later (start at 0.12 s and tune for feel). Both sides apply it inside the simulation.
+2. **No character-to-character body collision.** Hits and separation are logical, server-side spatial checks. Bodies pass through each other.
+3. **Never write predicted state outside `BindToSimulation`,** on either side. Keep server-only bookkeeping in plain Lua, not in attributes on predicted instances.
 4. **Force prediction on gameplay-critical objects** the local player interacts with (`SetPredictionMode(..., On)`).
-5. **Keep simulation and rendering separate.** Ragdoll physics will produce small corrections, which visual smoothing or VFX can hide.
+5. **Keep simulation and rendering separate.** Effects, animation and smoothing read the simulated state and never write it. Ragdolls produce small corrections, which visual smoothing or VFX can hide.
+6. **The objective is a `RigidConstraint` carry, never a Tool.** Tool welds and seats are still client-authoritative.
+7. **Resolve contested pickups after all inputs are collected.** The closest candidate wins, and exact ties go to a seeded coin flip.
+8. **Short forced-velocity windows for dash and light knockback.** A single impulse gets braked away by the grounded Humanoid.
+9. **Physics ragdoll through `AnimationConstraint.Enabled`,** with limb collision groups and `Humanoid:ChangeState(Physics / GettingUp)`. It recovers into an upright, normal state, with a stuck safety net.
 
-**Why the network-ownership baseline wasn't built:** you said to stop comparing once one option clearly wins. Server Authority meets the security requirement and measured well at L0 and approx L1. Network ownership can't meet the security requirement for knockback without the ownership handover the documentation warns against.
+**Why the network-ownership baseline wasn't built:** the user said to stop comparing once one option clearly wins. Server Authority meets the security requirement and measured well. Network ownership can't meet the security requirement for knockback without either trusting the client or doing the ownership handover the documentation warns causes jitter.
 
-**Caveat:** every latency result behind these patterns, including that the hit-stop removes the victim snap, comes from the legacy lag setting, which delays attributes unevenly. The hit-stop is the most important pattern to confirm under real Network Simulator latency.
+**Scope note:** artificial latency testing is out of scope by project decision. High-latency behavior is not verified and is not claimed.
 
 **What would revisit this decision:**
-- if the real Network Simulator or multi-client session shows a blocking failure
-- if hit-stop can't cover realistic latency
-- if resimulation cost is too high on target phones
+- a blocking failure in ordinary multi-client playtests
+- resimulation cost that's too high on target phones during device testing
+- a Server Authority limitation that blocks a planned mechanic
+
+**Tuning carried into the greybox:**
+- dash reach is generous, about 3.9 studs
+- the light shove is subtle, about 5 studs
+- the heavy launch is long, about 49 studs
+- throw speed is too high for the arena
+- left-mouse is bound to Grab and catches stray clicks
+
+**Spike artifacts:** the throwaway code stays on the `spike/physics-authority` branch (`spike/authority/`, `spike-authority.project.json`). It is not merged to `main`. Production systems are written fresh in `src/` from the adopted patterns.
 

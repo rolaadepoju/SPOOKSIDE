@@ -207,34 +207,106 @@ local function throwObjective(actor: Actor, charge: number, now: number)
 	end
 end
 
-local function tryGrab(actor: Actor, now: number)
+export type GrabCandidate = { id: number, distance: number }
+
+-- Picks the winner of a contested pickup. The closest candidate wins, because reaching the
+-- objective first is the skill. Distances within GRAB_TIE_EPSILON are a tie, settled by a coin
+-- flip seeded from the simulation step and the tied ids. The result is reproducible and never
+-- depends on the order candidates were gathered or on which id is lower.
+function Sim.pickGrabWinner(candidates: { GrabCandidate }, stepIndex: number): number
+	local best = math.huge
+	for _, candidate in candidates do
+		best = math.min(best, candidate.distance)
+	end
+	local tied: { number } = {}
+	for _, candidate in candidates do
+		if candidate.distance <= best + SimConfig.GRAB_TIE_EPSILON then
+			table.insert(tied, candidate.id)
+		end
+	end
+	table.sort(tied)
+	if #tied == 1 then
+		return tied[1]
+	end
+	local seed = stepIndex
+	for _, id in tied do
+		seed = (seed * 31 + id) % 2147483647
+	end
+	return tied[Random.new(seed):NextInteger(1, #tied)]
+end
+
+-- Grab presses made during this step. They're resolved together after every actor has been
+-- simulated (resolveGrabs), so the winner never depends on actor iteration order.
+local grabRequests: { Actor } = {}
+
+local function grabDeniedReason(actor: Actor, now: number): string?
 	local obj = objective
 	if not obj then
-		return
-	end
-	local reason: string? = nil
-	if holderId() ~= 0 then
-		reason = "already held"
+		return "no objective"
+	elseif holderId() ~= 0 then
+		return "already held"
 	elseif now < num(actor.model, "lockEnd") then
-		reason = "lockout"
+		return "lockout"
 	elseif not canAct(actor, now) then
-		reason = "stunned/ragdolled"
+		return "stunned/ragdolled"
 	elseif (obj.part.Position - actor.root.Position).Magnitude > SimConfig.GRAB_RANGE then
-		reason = "out of range"
+		return "out of range"
 	end
-	if reason then
-		if isServer then
-			Sim.stats.grabDenied += 1
-			log(string.format("grab denied for %d: %s", actor.id, reason))
-		end
-		clientLog("predicted grab denied: " .. reason)
+	return nil
+end
+
+local function denyGrab(actor: Actor, reason: string)
+	if isServer then
+		Sim.stats.grabDenied += 1
+		log(string.format("grab denied for %d: %s", actor.id, reason))
+	end
+	clientLog("predicted grab denied: " .. reason)
+end
+
+local function resolveGrabs(now: number)
+	if #grabRequests == 0 then
 		return
 	end
-	attachObjective(actor, now)
+	local obj = objective
+	local eligible: { [number]: Actor } = {}
+	local candidates: { GrabCandidate } = {}
+	for _, actor in grabRequests do
+		local reason = grabDeniedReason(actor, now)
+		if reason then
+			denyGrab(actor, reason)
+		elseif obj then
+			eligible[actor.id] = actor
+			table.insert(candidates, {
+				id = actor.id,
+				distance = (obj.part.Position - actor.root.Position).Magnitude,
+			})
+		end
+	end
+	table.clear(grabRequests)
+	if #candidates == 0 then
+		return
+	end
+
+	local winnerId = Sim.pickGrabWinner(candidates, math.floor(now * 60 + 0.5))
+	for id, actor in eligible do
+		if id ~= winnerId then
+			denyGrab(actor, "lost contest")
+		end
+	end
+	local winner = eligible[winnerId]
+	attachObjective(winner, now)
 	clientLog("predicted grab OK")
 	if isServer then
 		Sim.stats.grabs += 1
-		log(string.format("grab by %d", actor.id))
+		log(
+			string.format(
+				"grab by %d%s",
+				winner.id,
+				if #candidates > 1
+					then string.format(" (won a %d-way contest)", #candidates)
+					else ""
+			)
+		)
 	end
 end
 
@@ -429,7 +501,7 @@ local function grabInput(actor: Actor, now: number)
 			end
 		end
 	elseif pressed and not wasHeld then
-		tryGrab(actor, now)
+		table.insert(grabRequests, actor)
 	end
 end
 
@@ -613,6 +685,7 @@ local function step(_deltaTime: number)
 		grabInput(actor, now)
 		applyDash(actor, now)
 	end
+	resolveGrabs(now)
 	if isServer then
 		for _, actor in actors do
 			serverActorRules(actor, now)

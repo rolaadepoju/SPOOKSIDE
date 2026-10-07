@@ -41,6 +41,7 @@ return table.freeze({
 
 	-- Objective
 	GRAB_RANGE = 7,
+	GRAB_TIE_EPSILON = 0.05, -- studs; closer than this counts as an exact tie
 	REGRAB_LOCKOUT = 0.6,
 	PICKUP_PROTECTION = 0.8,
 	THROW_SPEED_MIN = 60,
