@@ -6,6 +6,7 @@
 -- client-only parts in a local folder, never children of predicted instances.
 
 local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -203,9 +204,33 @@ label.Font = Enum.Font.Code
 label.TextSize = 13
 label.TextXAlignment = Enum.TextXAlignment.Left
 label.TextYAlignment = Enum.TextYAlignment.Top
-label.Position = UDim2.fromOffset(8, 60)
-label.Size = UDim2.fromOffset(470, 420)
+label.AnchorPoint = Vector2.new(1, 0)
+label.Position = UDim2.new(1, -8, 0, 60) -- right side: the top-left belongs to Roblox chat
+label.Size = UDim2.fromOffset(470, 0)
+label.TextWrapped = true
+label.AutomaticSize = Enum.AutomaticSize.Y
 label.Parent = gui
+
+-- The full stats block covers a third of the screen, so it starts collapsed for playtests.
+-- This is a render-only UI toggle, outside the simulation, so plain UserInputService is fine.
+local statsExpanded = false
+UserInputService.InputBegan:Connect(function(input, processed)
+	if not processed and input.KeyCode == Enum.KeyCode.H then
+		statsExpanded = not statsExpanded
+	end
+end)
+
+-- Unmistakable dev marker so this test can't be confused with the real game.
+local banner = Instance.new("TextLabel")
+banner.AnchorPoint = Vector2.new(0.5, 0)
+banner.Position = UDim2.new(0.5, 0, 0, 4)
+banner.Size = UDim2.fromOffset(520, 28)
+banner.BackgroundColor3 = Color3.fromRGB(200, 30, 30)
+banner.TextColor3 = Color3.new(1, 1, 1)
+banner.Font = Enum.Font.GothamBlack
+banner.TextSize = 16
+banner.Text = "SPOOKSIDE DEV GREYBOX - private test, not the real game"
+banner.Parent = gui
 
 local function remaining(model: Instance, name: string, now: number): string
 	local value = model:GetAttribute(name)
@@ -393,6 +418,12 @@ RunService.RenderStepped:Connect(function()
 		"scores: " .. (if #scoreText > 0 then table.concat(scoreText, "  ") else "-")
 	)
 
+	table.insert(lines, "keys: Shift dash | Q ability | E grab, hold+release throw")
+	if not statsExpanded then
+		table.insert(lines, "H: show test stats")
+		label.Text = table.concat(lines, "\n")
+		return
+	end
 	table.insert(lines, "--- per monster: uses / gains / assisted / held s / drops caused ---")
 	for _, monster in SimConfig.MONSTERS do
 		local prefix = "m_" .. monster .. "_"
@@ -427,7 +458,10 @@ RunService.RenderStepped:Connect(function()
 	do
 		table.insert(lines, string.format("%s = %s", key, tostring(debugFolder:GetAttribute(key))))
 	end
-	table.insert(lines, "keys: Shift dash | Q ability | E grab, hold+release throw")
-	table.insert(lines, "test: 1-4 or Z X C V switch monster | R heavy dash | T reset round")
+	table.insert(
+		lines,
+		"test: Z X C V (or 1-4) switch monster | T reset round | R heavy dash (Studio only)"
+	)
+	table.insert(lines, "H: hide test stats")
 	label.Text = table.concat(lines, "\n")
 end)

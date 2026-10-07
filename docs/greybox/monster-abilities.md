@@ -59,6 +59,19 @@
    - The Skeleton has to give up the pumpkin to win a scramble standing still.
    - Whether players *feel* the difference is the human-playtest question.
 
+## Playtest preparation (private dev test)
+
+Changes made for human playtests:
+
+- **Heavy dash (R):** this test-only instant heavy hit is bound only inside Studio (`RunService:IsStudio()`), so it can't skew live balance. The action still exists everywhere, because the client waits for it.
+- **Player ids:** players get sequential ids (1, 2, 3 and so on). The old formula derived ids from `UserId`, which could collide between two real players.
+- **DEV banner:** a red "SPOOKSIDE DEV GREYBOX - private test, not the real game" banner is always shown.
+- **Debug overlay:**
+  - It starts compact, showing your monster, cooldowns, scores and controls. **H** toggles the full per-monster stats.
+  - It moved to the right side, because the top-left belongs to Roblox chat.
+  - A screen capture confirmed the banner, the compact view and the expanded view. The MCP capture showed the UI layer only, so the 3D primitive visuals still haven't been seen.
+- **Testing order:** a solo warm-up, then a 2-player smoke test, then a 4-player identity session. Record repeated patterns, not one-off moments.
+
 ## Not yet verified
 
 - **Human playtests:** whether the roles feel distinct and whether the abilities are fun, using the 5 questions from the plan.

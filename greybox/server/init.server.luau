@@ -170,7 +170,9 @@ local function onPlayerAdded(player: Player)
 	makeAction(context, "Grab", { Enum.KeyCode.E, Enum.KeyCode.ButtonX })
 	makeAction(context, "Ability", { Enum.KeyCode.Q, Enum.KeyCode.ButtonY })
 	-- Test-only inputs: heavy dash, monster switching (1-4) and a manual round reset.
-	makeAction(context, "HeavyDash", { Enum.KeyCode.R })
+	-- The heavy dash is an instant heavy hit for Studio harnesses only. In a live playtest it
+	-- would skew balance, so the action exists but has no key outside Studio.
+	makeAction(context, "HeavyDash", if RunService:IsStudio() then { Enum.KeyCode.R } else {})
 	-- Number keys can be claimed by CoreGui (backpack hotkeys), so letters are bound as well.
 	local monsterKeys = {
 		{ Enum.KeyCode.One, Enum.KeyCode.Z },
@@ -186,7 +188,9 @@ local function onPlayerAdded(player: Player)
 
 	joinCount += 1
 	local monster = SimConfig.MONSTERS[(joinCount - 1) % #SimConfig.MONSTERS + 1]
-	local id = if player.UserId ~= 0 then math.abs(player.UserId) % 1000 + 1 else 1
+	-- Sequential ids: deriving them from UserId could collide between two real players. Ids
+	-- stay below the dummies' 1005+ range, and the first four players get spawn slots 1-4.
+	local id = joinCount
 	player.CharacterAdded:Connect(function(character)
 		prepareActor(character, id, monster)
 	end)
