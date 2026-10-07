@@ -86,6 +86,11 @@ end
 -- Ragdoll collision group: ragdolled limbs don't collide with each other.
 PhysicsService:RegisterCollisionGroup(Sim.RAGDOLL_GROUP)
 PhysicsService:CollisionGroupSetCollidable(Sim.RAGDOLL_GROUP, Sim.RAGDOLL_GROUP, false)
+if Sim.CHARACTER_GROUP ~= "Default" then
+	PhysicsService:RegisterCollisionGroup(Sim.CHARACTER_GROUP)
+	PhysicsService:CollisionGroupSetCollidable(Sim.CHARACTER_GROUP, Sim.CHARACTER_GROUP, false)
+	PhysicsService:CollisionGroupSetCollidable(Sim.CHARACTER_GROUP, Sim.RAGDOLL_GROUP, false)
+end
 
 buildArena()
 
@@ -130,6 +135,11 @@ local function prepareActor(model: Model, id: number)
 	carry.Name = "SpikeCarry"
 	carry.Position = SimConfig.CARRY_OFFSET
 	carry.Parent = root
+	for _, descendant in model:GetDescendants() do
+		if descendant:IsA("BasePart") then
+			descendant.CollisionGroup = Sim.CHARACTER_GROUP
+		end
+	end
 	model:SetAttribute("aid", id)
 	model:AddTag(Sim.ACTOR_TAG)
 end

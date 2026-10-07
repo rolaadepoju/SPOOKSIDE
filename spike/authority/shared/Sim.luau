@@ -40,12 +40,16 @@ export type Objective = {
 local ACTOR_TAG = "SpikeActor"
 local OBJECTIVE_TAG = "SpikeObjective"
 local RAGDOLL_GROUP = "SpikeRagdoll"
+local CHARACTER_GROUP = if SimConfig.CHARACTER_COLLISION then "Default" else "SpikeCharacter"
 local UP = Vector3.yAxis
 
 local isServer = RunService:IsServer()
 local localPlayer = Players.LocalPlayer
 
 local actors: { [number]: Actor } = {}
+-- Server-only bookkeeping, kept out of attributes: a server-only attribute write on the
+-- attacker's character makes the attacker's client mispredict.
+local rejectLogged: { [number]: number } = {}
 local objective: Objective? = nil
 
 local Sim = {}
@@ -64,9 +68,17 @@ Sim.stats = {
 	stuckRecoveries = 0,
 }
 
+local CLIENT_DEBUG_LOG = true -- spike diagnostics: also print client-side simulation decisions
+
 local function log(message: string)
 	if isServer then
 		print("[Spike] " .. message)
+	end
+end
+
+local function clientLog(message: string)
+	if not isServer and CLIENT_DEBUG_LOG and not RunService:IsResimulating() then
+		print(string.format("[Spike client t=%.3f] %s", time(), message))
 	end
 end
 
@@ -100,7 +112,9 @@ local function isRagdolled(actor: Actor): boolean
 end
 
 local function canAct(actor: Actor, now: number): boolean
-	return not isRagdolled(actor) and now >= num(actor.model, "stunEnd")
+	return not isRagdolled(actor)
+		and now >= num(actor.model, "stunEnd")
+		and num(actor.model, "hStart") == 0
 end
 
 local function setLimbVelocity(actor: Actor, velocity: Vector3)
@@ -213,9 +227,11 @@ local function tryGrab(actor: Actor, now: number)
 			Sim.stats.grabDenied += 1
 			log(string.format("grab denied for %d: %s", actor.id, reason))
 		end
+		clientLog("predicted grab denied: " .. reason)
 		return
 	end
 	attachObjective(actor, now)
+	clientLog("predicted grab OK")
 	if isServer then
 		Sim.stats.grabs += 1
 		log(string.format("grab by %d", actor.id))
@@ -242,7 +258,7 @@ local function endRagdoll(actor: Actor, now: number)
 	end
 	for _, limb in actor.limbs do
 		limb.CanCollide = actor.limbCollide[limb]
-		limb.CollisionGroup = "Default"
+		limb.CollisionGroup = CHARACTER_GROUP
 	end
 	uprightAt(actor, actor.root.Position + UP * 1.5)
 	setLimbVelocity(actor, Vector3.zero)
@@ -254,6 +270,34 @@ end
 
 -- Knockback (server-only callers) ------------------------------------------------------------
 
+-- Applies a hit that knock() scheduled. Runs in maintainState on BOTH sides, so once the
+-- scheduled hit has replicated, the victim's own client simulates the launch instead of
+-- receiving it as a correction.
+local function applyHit(victim: Actor, now: number)
+	local model = victim.model
+	local direction = model:GetAttribute("hDir")
+	local flat = if typeof(direction) == "Vector3" then direction else Vector3.zAxis
+	local mult = num(model, "hMult")
+	local heavy = num(model, "hTier") == 2
+	model:SetAttribute("hStart", 0)
+	local velocity
+	if heavy then
+		velocity = flat * SimConfig.HEAVY_HORIZONTAL * mult + UP * SimConfig.HEAVY_VERTICAL
+		startRagdoll(victim, now)
+		if holderId() == victim.id and objective and now >= num(objective.part, "protEnd") then
+			dropObjective(victim, now, "heavy hit")
+		end
+	else
+		-- A one-off velocity is braked away by the grounded Humanoid within a frame or two, so
+		-- light hits hold a forced push velocity for a short window, like the dash does.
+		velocity = flat * SimConfig.LIGHT_HORIZONTAL * mult + UP * SimConfig.LIGHT_VERTICAL
+		model:SetAttribute("kEnd", now + SimConfig.LIGHT_PUSH_TIME)
+		model:SetAttribute("kVel", velocity)
+		model:SetAttribute("stunEnd", now + SimConfig.LIGHT_STUN)
+	end
+	setLimbVelocity(victim, velocity)
+end
+
 local function knock(victim: Actor, direction: Vector3, heavy: boolean, now: number, source: string)
 	local model = victim.model
 	local flat = flatUnit(direction, Vector3.zAxis)
@@ -263,21 +307,19 @@ local function knock(victim: Actor, direction: Vector3, heavy: boolean, now: num
 	if tier and now < num(model, "immEnd") then
 		tier = false -- anti-chain window downgrades heavy to light
 	end
-	local velocity
-	if tier then
-		velocity = flat * SimConfig.HEAVY_HORIZONTAL * mult + UP * SimConfig.HEAVY_VERTICAL
-		startRagdoll(victim, now)
-		if isCarrier and objective and now >= num(objective.part, "protEnd") then
-			dropObjective(victim, now, "heavy hit")
-		end
-	else
-		velocity = flat * SimConfig.LIGHT_HORIZONTAL * mult + UP * SimConfig.LIGHT_VERTICAL
-		model:SetAttribute("stunEnd", now + SimConfig.LIGHT_STUN)
-	end
-	setLimbVelocity(victim, velocity)
+	-- The server decides now, but the knockback starts after a short hit-stop. That gives the
+	-- decision time to reach the victim's client before the launch begins (the "fuse" technique).
+	model:SetAttribute("hDir", flat)
+	model:SetAttribute("hMult", mult)
+	model:SetAttribute("hTier", if tier then 2 else 1)
 	model:SetAttribute("kTier", if tier then 2 else 1)
 	model:SetAttribute("hitImmEnd", now + SimConfig.VICTIM_HIT_IMMUNITY)
 	model:SetAttribute("dEnd", 0)
+	if SimConfig.HIT_STOP > 0 then
+		model:SetAttribute("hStart", now + SimConfig.HIT_STOP)
+	else
+		applyHit(victim, now)
+	end
 	log(
 		string.format(
 			"%s hit on %d: %s%s%s",
@@ -294,6 +336,20 @@ end
 
 local function maintainState(actor: Actor, now: number)
 	local model = actor.model
+	local hitStart = num(model, "hStart")
+	if hitStart > 0 then
+		if now >= hitStart then
+			applyHit(actor, now)
+		else
+			-- Hit-stop: hold the victim in place until the knockback starts.
+			local current = actor.root.AssemblyLinearVelocity
+			actor.root.AssemblyLinearVelocity = Vector3.new(0, math.min(current.Y, 0), 0)
+			if actor.humanoid.WalkSpeed ~= 0 then
+				actor.humanoid.WalkSpeed = 0
+			end
+			return
+		end
+	end
 	local ragEnd = num(model, "ragEnd")
 	if ragEnd > 0 then
 		if now >= ragEnd then
@@ -302,7 +358,16 @@ local function maintainState(actor: Actor, now: number)
 			actor.humanoid:ChangeState(Enum.HumanoidStateType.Physics)
 		end
 	end
-	local walk = if now < num(model, "stunEnd") then 0 else SimConfig.WALK_SPEED
+	local pushing = now < num(model, "kEnd")
+	if pushing then
+		local push = model:GetAttribute("kVel")
+		if typeof(push) == "Vector3" then
+			local current = actor.root.AssemblyLinearVelocity
+			actor.root.AssemblyLinearVelocity = Vector3.new(push.X, current.Y, push.Z)
+		end
+	end
+	-- Brake only after the push window, otherwise WalkSpeed 0 cancels the shove.
+	local walk = if not pushing and now < num(model, "stunEnd") then 0 else SimConfig.WALK_SPEED
 	if actor.humanoid.WalkSpeed ~= walk then
 		actor.humanoid.WalkSpeed = walk
 	end
@@ -326,7 +391,6 @@ local function dashInput(actor: Actor, now: number)
 		model:SetAttribute("dCd", now + SimConfig.DASH_COOLDOWN)
 		model:SetAttribute("dDir", direction)
 		model:SetAttribute("dHeavy", heavy)
-		model:SetAttribute("dRej", false)
 	end
 end
 
@@ -349,6 +413,9 @@ local function grabInput(actor: Actor, now: number)
 	local wasHeld = model:GetAttribute("gHeld") == true
 	if pressed ~= wasHeld then
 		model:SetAttribute("gHeld", pressed)
+		clientLog(
+			string.format("grab input %s (holder=%d)", if pressed then "DOWN" else "UP", holderId())
+		)
 	end
 	if holderId() == actor.id then
 		if pressed and not wasHeld then
@@ -398,8 +465,9 @@ local function serverDashHits(now: number)
 				reason = "victim ragdolled"
 			end
 			if reason then
-				if attacker.model:GetAttribute("dRej") ~= true then
-					attacker.model:SetAttribute("dRej", true)
+				local dashEnd = num(attacker.model, "dEnd")
+				if rejectLogged[attacker.id] ~= dashEnd then
+					rejectLogged[attacker.id] = dashEnd
 					Sim.stats.dashRejected += 1
 					log(
 						string.format(
@@ -420,7 +488,11 @@ local function serverDashHits(now: number)
 				now,
 				"dash " .. attacker.id
 			)
-			attacker.model:SetAttribute("dEnd", now)
+			if SimConfig.ATTACKER_STOPS_ON_HIT then
+				-- Server-only change to the attacker: the attacker's client mispredicts it.
+				attacker.model:SetAttribute("dEnd", now)
+				attacker.root.AssemblyLinearVelocity = -direction * SimConfig.DASH_HIT_RECOIL
+			end
 			break
 		end
 	end
@@ -462,6 +534,14 @@ local function serverActorRules(actor: Actor, now: number)
 		actor.root.CFrame = actor.spawnCFrame
 		setLimbVelocity(actor, Vector3.zero)
 		return
+	end
+
+	-- TEST-ONLY hook: a server harness sets "tHit" (1 = light, 2 = heavy) to knock this actor
+	-- backwards, so the local player can be tested as a victim without a second client.
+	local testHit = num(model, "tHit")
+	if testHit > 0 then
+		model:SetAttribute("tHit", 0)
+		knock(actor, -actor.root.CFrame.LookVector, testHit == 2, now, "test")
 	end
 
 	if actor.root.Position.Y < floorY() - SimConfig.OOB_DEPTH then
@@ -647,6 +727,11 @@ local function trackObjective()
 			local carry = instance:WaitForChild("Carry", 10) :: RigidConstraint?
 			if carry then
 				objective = { part = instance, carry = carry, home = CFrame.new(instance.Position) }
+				if not isServer and SimConfig.FORCE_OBJECTIVE_PREDICTION then
+					-- Automatic prediction doesn't reliably include the objective, so a predicted
+					-- grab gets overwritten by older server snapshots. Force it on.
+					RunService:SetPredictionMode(instance, Enum.PredictionMode.On)
+				end
 			end
 		end)
 	end
@@ -678,6 +763,7 @@ end
 Sim.ACTOR_TAG = ACTOR_TAG
 Sim.OBJECTIVE_TAG = OBJECTIVE_TAG
 Sim.RAGDOLL_GROUP = RAGDOLL_GROUP
+Sim.CHARACTER_GROUP = CHARACTER_GROUP
 Sim.spawnFor = spawnFor
 
 return Sim

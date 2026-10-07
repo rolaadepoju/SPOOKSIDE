@@ -20,11 +20,18 @@ return table.freeze({
 	DASH_HIT_RADIUS = 4,
 	DASH_HIT_MIN_FACING = 0.2,
 	VICTIM_HIT_IMMUNITY = 0.5,
+	DASH_HIT_RECOIL = 8,
+	ATTACKER_STOPS_ON_HIT = false,
+	-- Character bodies pass through each other; hits are logical (server spatial checks).
+	CHARACTER_COLLISION = false,
+	FORCE_OBJECTIVE_PREDICTION = true,
+	HIT_STOP = 0.12, -- seconds between the server's hit decision and the knockback starting
 
 	-- Knockback
 	LIGHT_HORIZONTAL = 35,
 	LIGHT_VERTICAL = 15,
 	LIGHT_STUN = 0.3,
+	LIGHT_PUSH_TIME = 0.15, -- forced push window; a single impulse is braked by the Humanoid
 	HEAVY_HORIZONTAL = 70,
 	HEAVY_VERTICAL = 45,
 	RAGDOLL_DURATION = 0.75,

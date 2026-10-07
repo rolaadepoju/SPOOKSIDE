@@ -2,7 +2,7 @@
 
 - **Branch:** `spike/physics-authority`. It is throwaway. Only this document is a candidate for merging.
 - **Goal:** choose the physics and network architecture for the SPOOKSIDE greybox. The criteria are the locked Decision 4 criteria in `PROJECT_STATE.md`.
-- **Status:** in progress.
+- **Status:** probes S1–S5 have run at L0 and at approximate L1 in a single-client Studio session. A multi-client session with the Network Simulator is still needed. The recommendation is provisional (see section 4).
 
 ## 1. Documentation review (2026-10-07)
 
@@ -105,6 +105,165 @@
   - **S5:** a server-owned ball part attached to the carrier with a `RigidConstraint`. Throws use `Player:GetCameraState()`.
 - **Debug overlay:** shows the predicted and server-side holder, timers, the local versus server objective position delta, and server counters.
 
-### Results
+### Test conditions
 
-(Filled in as they run.)
+- **Session:** Studio solo Play, which is one client plus a server in the same process. Driven by the Studio MCP: keyboard input tools, server-side harness scripts that position actors between trials, and client-side recorders.
+- **Targets:** two R15 dummies with Avatar Joint Upgrade joints. A dummy can be a victim but can't attack.
+- **Server Authority verified at runtime:**
+  - the server owns both the character root and the objective (`GetNetworkOwner() == nil`)
+  - the server reports them as `Authoritative`
+  - the client reports them as `Predicted`
+- **L0** means no added latency.
+- **"Approx L1"** means Studio's legacy `NetworkSettings.IncomingReplicationLag = 0.1`, set from the client context and restored to 0 afterward.
+  - A Developer Forum bug report says this setting doesn't match real lag behavior, so these numbers are indicative only.
+  - The proper L1 and L2 runs with Studio's Network Simulator, and any multi-client tests, have **not** been run yet.
+- **Rendering ran at about 15 FPS** because Studio throttles an unfocused window. Client numbers are about prediction behavior, not device performance.
+- **Misprediction data** comes from `RunService.Misprediction`, connected from the MCP plugin context.
+  - Its payload is an array of `{ Instance, Properties, Attributes }`.
+  - An early per-object counter of mine read it wrongly (always 0). Totals from that period are still valid.
+
+### S1: movement and dash
+
+**PASS at L0.**
+
+- **Walking and jumping:** they start within one rendered frame of the input (66 ms at about 15 FPS).
+- **Dash:** it starts on the same rendered frame as the input, both at L0 and at approx L1 (11 of 11 at 0 ms).
+- **Cooldown:** mashing 10 presses in about 1.6 s produced one dash per 1.2 s window.
+- **Distance:** on a clear lane, 7 of 7 dashes went exactly 11.69 studs (0% variation). Two shorter dashes in the first run (about 9.0 studs) were collisions with the objective or a dummy.
+- **Corrections:** zero mispredictions across the 7-dash lane run at L0.
+- **Air dash:** it triggers while the character is falling.
+
+### S2: dash impacts validated by the server
+
+**PASS at L0.**
+
+- **Clean head-on dashes:** 10 of 10 registered.
+- **Near-misses** (4.6 studs sideways, every trial confirmed to have dashed): 0 of 6 registered.
+- **Dashing away from a target directly behind:** 4 of 4 were rejected, with the reason "not in front" logged.
+- **Borderline sideways offsets:** hits at 3.0 and 3.5 studs, no hit at 3.9 and 4.2. The effective reach is about 3.9 studs center-to-center, which is generous. **NEEDS TUNING.**
+- **Exploit check:** a client script set its own dash attributes outside the simulation, teleported its root next to the dummy and set a 500 studs/s velocity.
+  - The server ignored all of it: its position and attributes were unchanged and there was no hit.
+  - **The exploiting client's own view diverged silently** (about 57 studs) while it was idle. It snapped back to the server's state on its next real input.
+  - Hits never come from client reports, so there's nothing for a client to fake.
+  - Coding rule: **our own client code must never write predicted state outside the simulation.** Doing so causes silent desync.
+
+### S3: light and heavy knockback
+
+The first light-hit implementation **FAILED**: the victim moved only 0.4 studs.
+
+- **Cause:** a single velocity set gets braked away by the grounded Humanoid. `WalkSpeed = 0` during the stun braked it actively, and the attacker's body stayed pressed against the victim.
+- **Fix:** a 0.15 s forced push window, the same technique as the dash, with braking only after the push.
+
+**After the fix, PASS at L0:**
+
+- **Light (on a dummy):** 10 of 10 registered, 4.2–4.6 studs (about 9% spread). On the local player: 5.8 studs, 5 of 5. No ragdolls. The shove is **small and probably too subtle: NEEDS TUNING.**
+- **Heavy (on a dummy):** 9 of 9 ragdolled, 48.7–51.2 studs (about 5% spread). On the local player: 10 of 10, 48.2–49.9 studs. Probably **too far for a small arena: NEEDS TUNING.**
+- **Light hits never ragdolled. Heavy hits always ragdolled.**
+
+**Approx L1, server decides hits and applies them immediately: FAIL for the victim's feel.**
+
+- The victim's own screen snapped at the start of every knockback: about 5–5.7 studs on light hits and 12–16.6 studs on heavy launches.
+- Average resimulation was about 116 ms, and the client-perceived ragdoll was 0.53–0.66 s.
+- The client learns of the hit about one round-trip late, then corrects to where the server already has it.
+
+**Approx L1 with a 0.12 s hit-stop (`HIT_STOP`): PASS.**
+
+- **Method:** the server decides the hit now and replicates the scheduled hit (`hStart`, `hDir`, `hTier`, `hMult`). Both sides apply it at `hStart`, so the victim's client has the hit before the launch begins. This is the "fuse" technique from the Server Authority documentation.
+- **Result:** the launch snaps disappeared. The client-perceived ragdoll became 0.70–0.75 s, matching the server.
+- **Residual:** about 1–2 stud corrections during the ragdoll, from ragdoll physics diverging between client and server.
+- **Requirement:** this only works while round-trip latency stays under `HIT_STOP`. L2 (about 250 ms) needs a real test.
+
+**Approx L1, attacker side, with character bodies colliding: NEEDS TUNING.**
+
+- About 9 corrections per dash, with 1–6 stud jumps averaging about 2.5 studs.
+- **Cause:** the locally predicted attacker's body shoves a body the server simulates (the dummy, or another player), and the client can't predict how it reacts. One server-only attribute write on the attacker (`dRej`) also mispredicted.
+
+**Approx L1, characters pass through each other (`CHARACTER_COLLISION = false`, hits stay logical server checks), attacker's dash not cut on hit: PASS.**
+
+- Hits: 11 of 11.
+- Corrections: 11, one per harness teleport and none from the hits.
+- Visible jumps: one, of 2.3 studs.
+
+### S4: Ragdoll A (physics ragdoll)
+
+**PASS at L0.** Ragdoll B (the visual-only fallback) was not needed and was not built.
+
+- **Ragdoll switching:** the ragdoll is toggled entirely through Simulation Access members:
+  - `AnimationConstraint.Enabled` (non-root joints)
+  - limb `CanCollide` and `CollisionGroup`
+  - `Humanoid:ChangeState(Physics / GettingUp)`
+
+  The R15 rig's existing limited `BallSocketConstraint`s do the rest.
+- **Terrain test:** 30 heavy hits that launched the dummy into a wall corner, a stair riser, the back face of a wedge, a crate pile, and off the void edge (6 each). Every one ragdolled, recovered in 0.74–0.75 s, and ended upright and running.
+  - **Floors:** no part fell through a floor; the lowest point was about 0.6 studs under the floor top, from limbs resting on it.
+  - **Flings:** none; peak speed was 81 studs/s, the launch speed.
+  - **Stuck states:** none needed recovery (`stuckRecoveries = 0`).
+- **Walls:** the obstacle hits bounced back off vertical faces with no tunneling.
+- **Void edge:** all 5 void-edge hits were caught by the out-of-bounds reset mid-ragdoll.
+- **Untested:** the stuck-recovery path itself, since nothing got stuck to trigger it.
+- **Noise:** Roblox's default Animate script logs "Unhandled humanoid state: Physics" during ragdolls. It's harmless, and the production animation controller replaces it.
+
+### S5: objective grab, carry, throw and authority
+
+**PASS at L0.**
+
+- **Carry:** the pumpkin attaches with a `RigidConstraint` to an attachment on the carrier's root, never as a Tool. It showed 0.000 studs of offset from the attachment across 65 frames of walking, jumping and dashing, and the same at approx L1. **The non-physical visual-carry fallback wasn't needed.**
+- **Grab and throw:** both happen on the input frame on the client. Charged throws use `Player:GetCameraState()`, which works server-side inside the simulation.
+- **Convergence:** the throw trajectory sampled on the client and the server matched exactly, with the client about 45 ms ahead as designed. Zero spatial divergence at L0.
+- **Pickup protection, heavy hit:** a heavy hit 0.3 s after pickup ragdolled the carrier, who **kept** the objective. This is by design.
+- **Light hit after protection:** the carrier kept the objective.
+- **Heavy hit after protection:** forced a drop, and the pumpkin popped straight up at the carrier's position.
+- **Carrier knocked out of bounds:** the objective was dropped and reset.
+- **Objective out of bounds:** reset to its home position several times.
+- **Exploit check:** the client set `holder` outside the simulation, teleported the pumpkin and attached the carry constraint to itself. The server state was unchanged. Only the exploiting client's own view diverged.
+
+**Approx L1:**
+
+- **With automatic prediction: grab FAILED.** The client predicted the grab, but a newer server snapshot overwrote it, and the pumpkin appeared in hand about 151 ms after the input. No Misprediction event fired, which suggests the objective wasn't in the automatic prediction set.
+- **With `RunService:SetPredictionMode(objective, On)` on the client: PASS.**
+  - grab and throw both at 0 ms after input
+  - carry offset 0.000
+  - one flight correction, of 2.8 studs
+  - 4 mispredictions across the whole grab, carry and throw sequence
+- **Throws are too strong for the arena.** Charge 0.31 (76 studs/s) and charge 0.83 (102 studs/s) both left the arena. **NEEDS TUNING.**
+- **Unprompted grab attempts** appeared in the logs. They're consistent with focus clicks hitting the left-mouse binding on Grab. That binding needs a UX decision.
+
+### Not yet tested (needs a manual session)
+
+- **Network Simulator runs at real L1 and L2,** including whether L2 latency exceeds the 0.12 s hit-stop.
+- **Multiple clients:**
+  - contested pickups and lockouts (criterion 6)
+  - player-against-player hits where both sides are predicted clients
+  - how other players look in their slightly-in-the-past rendering
+- **Real phone and controller input.** No touch bindings exist in the spike yet.
+- **CPU cost of resimulation on low-end devices.** Each correction resimulated about 110–140 ms of simulation, and ragdolls are the heaviest case.
+- **The network-ownership baseline (N3 and N5) was not built.** See the recommendation below.
+
+## 4. Recommendation (provisional, pending the multi-client and lag session)
+
+**Choose Server Authority for the greybox.** The evidence so far:
+
+- **Security:** it meets the hard requirement directly.
+  - The client only supplies inputs.
+  - Hits, knockback and objective ownership are decided by the server.
+  - Every exploit attempt (teleporting, flinging, faking dash state, claiming or moving the objective) failed on the server.
+  - The network-ownership alternatives either trust the client to apply its own knockback, which fails the locked security requirement, or hand ownership to the server mid-hit, which the documentation warns causes jitter.
+- **Local feel:** dash, grab and throw all start on the input frame at approx L1.
+- **Knockback and ragdoll:** stable across 30 terrain hits.
+- **Carry:** jitter-free.
+
+**These patterns are required for it to feel good:**
+
+1. **Hit-stop.** Schedule knockback a short time after the server's decision (about 0.12 s, tuned against the real latency distribution).
+2. **No character-to-character body collision.** Hits and separation are logical, server-side spatial checks.
+3. **Never write predicted state outside `BindToSimulation`** on either side. Keep server-only bookkeeping in plain Lua, not attributes on predicted instances.
+4. **Force prediction on gameplay-critical objects** the local player interacts with (`SetPredictionMode(..., On)`).
+5. **Keep simulation and rendering separate.** Ragdoll physics will produce small corrections, which visual smoothing or VFX can hide.
+
+**Why the network-ownership baseline wasn't built:** you said to stop comparing once one option clearly wins. Server Authority meets the security requirement and measured well at L0 and approx L1. Network ownership can't meet the security requirement for knockback without the ownership handover the documentation warns against.
+
+**What would revisit this decision:**
+- if the real Network Simulator or multi-client session shows a blocking failure
+- if hit-stop can't cover realistic latency
+- if resimulation cost is too high on target phones
+
