@@ -1,21 +1,21 @@
 {
-  "name": "SPOOKSIDE-spike-authority",
+  "name": "SPOOKSIDE-greybox-monsters",
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "Spike": {
-        "$path": "spike/authority/shared"
+      "Greybox": {
+        "$path": "greybox/shared"
       }
     },
     "ServerScriptService": {
-      "Spike": {
-        "$path": "spike/authority/server"
+      "Greybox": {
+        "$path": "greybox/server"
       }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
-        "Spike": {
-          "$path": "spike/authority/client"
+        "Greybox": {
+          "$path": "greybox/client"
         }
       }
     }

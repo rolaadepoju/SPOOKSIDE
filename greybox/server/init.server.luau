@@ -1,5 +1,5 @@
 --!strict
--- Spike server entry (Server Authority arm). Throwaway code.
+-- Greybox server entry (Server Authority). Throwaway code built on the physics spike.
 -- Builds the test arena, per-player InputContexts, dummies and the objective, then starts the
 -- shared simulation. Setup happens outside the simulation; gameplay happens in Sim.step().
 
@@ -8,9 +8,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local Spike = ReplicatedStorage:WaitForChild("Spike")
-local Sim = require(Spike:WaitForChild("Sim"))
-local SimConfig = require(Spike:WaitForChild("SimConfig"))
+local Greybox = ReplicatedStorage:WaitForChild("Greybox")
+local Sim = require(Greybox:WaitForChild("Sim"))
+local SimConfig = require(Greybox:WaitForChild("SimConfig"))
 
 local ORIGIN = SimConfig.ARENA_ORIGIN
 local nextDummyId = 1005 -- spawn slots 5 and 6, away from early player slots
@@ -129,8 +129,9 @@ buildObjective()
 
 -- Actors --------------------------------------------------------------------------------------
 
-local function prepareActor(model: Model, id: number)
+local function prepareActor(model: Model, id: number, monster: string)
 	local root = model:WaitForChild("HumanoidRootPart") :: BasePart
+	model:SetAttribute("mon", monster)
 	local carry = Instance.new("Attachment")
 	carry.Name = "SpikeCarry"
 	carry.Position = SimConfig.CARRY_OFFSET
@@ -143,6 +144,8 @@ local function prepareActor(model: Model, id: number)
 	model:SetAttribute("aid", id)
 	model:AddTag(Sim.ACTOR_TAG)
 end
+
+local joinCount = 0
 
 local function makeAction(context: InputContext, name: string, keys: { Enum.KeyCode })
 	local action = Instance.new("InputAction")
@@ -163,21 +166,27 @@ local function onPlayerAdded(player: Player)
 	local context = Instance.new("InputContext")
 	context.Name = "SpikeInput"
 	makeAction(context, "Dash", { Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonB })
-	makeAction(
-		context,
-		"Grab",
-		{ Enum.KeyCode.E, Enum.KeyCode.MouseLeftButton, Enum.KeyCode.ButtonX }
-	)
-	-- Test-only trigger for heavy impacts until abilities/charged throws exist.
-	makeAction(context, "HeavyDash", { Enum.KeyCode.R, Enum.KeyCode.ButtonY })
+	-- Left mouse is no longer bound to Grab: in the spike it caught stray focus clicks.
+	makeAction(context, "Grab", { Enum.KeyCode.E, Enum.KeyCode.ButtonX })
+	makeAction(context, "Ability", { Enum.KeyCode.Q, Enum.KeyCode.ButtonY })
+	-- Test-only inputs: heavy dash, monster switching (1-4) and a manual round reset.
+	makeAction(context, "HeavyDash", { Enum.KeyCode.R })
+	local monsterKeys =
+		{ Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four }
+	for index in SimConfig.MONSTERS do
+		makeAction(context, "Monster" .. index, { monsterKeys[index] })
+	end
+	makeAction(context, "DebugReset", { Enum.KeyCode.T })
 	context.Parent = player
 
+	joinCount += 1
+	local monster = SimConfig.MONSTERS[(joinCount - 1) % #SimConfig.MONSTERS + 1]
 	local id = if player.UserId ~= 0 then math.abs(player.UserId) % 1000 + 1 else 1
 	player.CharacterAdded:Connect(function(character)
-		prepareActor(character, id)
+		prepareActor(character, id, monster)
 	end)
 	if player.Character then
-		prepareActor(player.Character, id)
+		prepareActor(player.Character, id, monster)
 	end
 end
 
@@ -186,7 +195,7 @@ for _, player in Players:GetPlayers() do
 	task.spawn(onPlayerAdded, player)
 end
 
-local function spawnDummy(moving: boolean)
+local function spawnDummy(moving: boolean, monster: string)
 	local id = nextDummyId
 	nextDummyId += 1
 	local dummy = Players:CreateHumanoidModelFromDescription(
@@ -196,16 +205,18 @@ local function spawnDummy(moving: boolean)
 	dummy.Name = if moving then "MovingDummy" else "Dummy"
 	dummy:SetAttribute("moving", moving)
 	dummy:PivotTo(Sim.spawnFor(id))
-	prepareActor(dummy, id)
+	prepareActor(dummy, id, monster)
 	dummy.Parent = workspace
 end
 
-spawnDummy(false)
-spawnDummy(true)
+spawnDummy(false, "ghost")
+spawnDummy(true, "skel")
 
 Sim.init()
 
--- Debug state for the client overlay. This folder isn't predicted, so plain replication is fine.
+-- Debug and mode state for the client overlay and heat visuals. This folder isn't predicted, so
+-- it's written outside the simulation with plain replication. Attribute names stay under 50
+-- characters (a Server Authority replication limit).
 local debugFolder = Instance.new("Folder")
 debugFolder.Name = "SpikeDebug"
 debugFolder.Parent = ReplicatedStorage
@@ -213,12 +224,33 @@ debugFolder.Parent = ReplicatedStorage
 local accumulator = 0
 RunService.Heartbeat:Connect(function(deltaTime)
 	accumulator += deltaTime
-	if accumulator < 0.25 then
+	if accumulator < 0.1 then
 		return
 	end
 	accumulator = 0
 	for key, value in Sim.stats do
 		debugFolder:SetAttribute(key, value)
+	end
+	for monster, counters in Sim.monsterStats do
+		for key, value in counters do
+			debugFolder:SetAttribute(
+				"m_" .. monster .. "_" .. key,
+				if key == "held" then math.floor(value * 10) / 10 else value
+			)
+		end
+	end
+	local mode = Sim.mode
+	debugFolder:SetAttribute("heat", math.floor(mode.heat / SimConfig.FUSE_TIME * 100) / 100)
+	for name in debugFolder:GetAttributes() do
+		if string.sub(name, 1, 6) == "score_" then
+			local id = tonumber(string.sub(name, 7))
+			if id and mode.scores[id] == nil then
+				debugFolder:SetAttribute(name, nil) -- cleared by a round reset
+			end
+		end
+	end
+	for id, score in mode.scores do
+		debugFolder:SetAttribute("score_" .. id, math.floor(score))
 	end
 	local obj = Sim.getObjective()
 	if obj then
@@ -228,4 +260,4 @@ RunService.Heartbeat:Connect(function(deltaTime)
 	debugFolder:SetAttribute("serverFps", math.floor(1 / deltaTime + 0.5))
 end)
 
-print("[Spike] authority server ready")
+print("[Greybox] server ready")

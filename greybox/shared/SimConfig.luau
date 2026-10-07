@@ -1,5 +1,6 @@
 --!strict
--- Spike tuning values. Throwaway: these are starting points to tune in the greybox.
+-- Greybox tuning values. Throwaway: every number here is a starting point to tune in playtests,
+-- not a locked design constant.
 
 return table.freeze({
 	SIM_FREQUENCY = Enum.StepFrequency.Hz60,
@@ -17,7 +18,7 @@ return table.freeze({
 	DASH_COOLDOWN = 1.2,
 
 	-- Dash impacts (server-only detection)
-	DASH_HIT_RADIUS = 4,
+	DASH_HIT_RADIUS = 3.5, -- spike measured ~3.9 effective reach at 4.0; tightened
 	DASH_HIT_MIN_FACING = 0.2,
 	VICTIM_HIT_IMMUNITY = 0.5,
 	DASH_HIT_RECOIL = 8,
@@ -28,12 +29,12 @@ return table.freeze({
 	HIT_STOP = 0.12, -- seconds between the server's hit decision and the knockback starting
 
 	-- Knockback
-	LIGHT_HORIZONTAL = 35,
+	LIGHT_HORIZONTAL = 45, -- spike's 35 gave a ~5 stud shove; felt subtle
 	LIGHT_VERTICAL = 15,
 	LIGHT_STUN = 0.3,
 	LIGHT_PUSH_TIME = 0.15, -- forced push window; a single impulse is braked by the Humanoid
-	HEAVY_HORIZONTAL = 70,
-	HEAVY_VERTICAL = 45,
+	HEAVY_HORIZONTAL = 55, -- spike's 70 launched ~49 studs; too far for the arena
+	HEAVY_VERTICAL = 40,
 	RAGDOLL_DURATION = 0.75,
 	ANTI_CHAIN = 0.6,
 	CARRIER_KNOCK_MULT = 1.3,
@@ -44,12 +45,60 @@ return table.freeze({
 	GRAB_TIE_EPSILON = 0.05, -- studs; closer than this counts as an exact tie
 	REGRAB_LOCKOUT = 0.6,
 	PICKUP_PROTECTION = 0.8,
-	THROW_SPEED_MIN = 60,
-	THROW_SPEED_MAX = 110,
+	THROW_SPEED_MIN = 45, -- spike's 60-110 threw the pumpkin off the arena
+	THROW_SPEED_MAX = 80,
 	THROW_ARC = 18,
 	THROW_CHARGE_TIME = 0.8,
 	THROWN_HIT_SPEED = 25,
 	THROWN_HEAVY_CHARGE = 0.6,
 	THROWN_HIT_RADIUS = 4,
 	CARRY_OFFSET = Vector3.new(0, 4.5, 0),
+
+	-- Keep the Pumpkin (minimum mode logic)
+	FUSE_TIME = 9, -- seconds of holding to reach maximum heat
+	FUSE_PERSIST = 3, -- seconds a released carrier keeps their heat for a self re-grab
+	BURST_POP_UP = 45,
+	BURST_POP_BACK = 12,
+	BURST_NO_GRAB = 0.5, -- nobody can grab the pumpkin right after a burst
+	BURST_LOCKOUT = 2.0, -- the carrier who burst waits longer to re-grab
+	BURST_HEAVY = true, -- greybox question: is a heavy (ragdoll) burst better than a light one?
+	SCORE_TARGET = 45, -- logged when reached; there's no round flow in the greybox
+	CONTRIBUTION_WINDOW = 1.5, -- an ability used this recently "assisted" a possession gain
+
+	-- Monster abilities (the four launch monsters)
+	MONSTERS = { "wolf", "ghost", "witch", "skel" },
+	ABILITIES = {
+		wolf = { -- Pounce: hunter / initiator
+			COOLDOWN = 7,
+			WINDUP = 0.15,
+			SPEED = 75,
+			LIFT = 30,
+			DURATION = 0.35,
+			CARRIER_SPEED = 40,
+			CARRIER_LIFT = 0,
+			CARRIER_DURATION = 0.2,
+			HIT_RADIUS = 4.5,
+			HEAVY = true,
+			CARRIER_HEAVY = false,
+		},
+		ghost = { -- Phase Glide: evasive thief / repositioner
+			COOLDOWN = 6,
+			DURATION = 0.6,
+			SPEED = 35,
+			HEAT_MULT = 2, -- fuse heats this much faster while a phased Ghost carries
+		},
+		witch = { -- Hex Gust: controller / space-maker
+			COOLDOWN = 6,
+			WINDUP = 0.2,
+			RANGE = 12,
+			HALF_ANGLE = 30, -- degrees, so a 60 degree cone
+			PUMPKIN_NUDGE = 40,
+			PUMPKIN_NUDGE_UP = 12,
+		},
+		skel = { -- Rattle Apart: scramble brawler / stubborn defender
+			COOLDOWN = 8,
+			DURATION = 0.5,
+			RADIUS = 8,
+		},
+	},
 })

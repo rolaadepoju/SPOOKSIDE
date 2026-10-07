@@ -1,11 +1,12 @@
 --!strict
--- Spike shared simulation (Server Authority arm). Throwaway code.
+-- Greybox shared simulation (Server Authority). Throwaway code built on the physics spike.
 --
 -- step() runs inside RunService:BindToSimulation on BOTH server and client. The client only
 -- simulates its own character, while the server simulates every actor. Only "Simulation Access"
 -- members may be touched inside step(): no .Parent/.Name reads, no CollectionService, no
 -- FindFirstChildOfClass. Instance references are cached outside the simulation by trackActors().
--- Gameplay state lives in attributes on predicted instances and is only written inside step().
+-- Predicted gameplay state lives in attributes and is only written inside step(). Server-only
+-- bookkeeping (scores, heat, counters) is plain Lua and is published outside the simulation.
 -- Hit detection is server-only, so clients never report hits.
 
 local CollectionService = game:GetService("CollectionService")
@@ -13,6 +14,11 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local SimConfig = require(script.Parent.SimConfig)
+
+local WOLF = SimConfig.ABILITIES.wolf
+local GHOST = SimConfig.ABILITIES.ghost
+local WITCH = SimConfig.ABILITIES.witch
+local SKEL = SimConfig.ABILITIES.skel
 
 export type Actor = {
 	id: number,
@@ -23,6 +29,9 @@ export type Actor = {
 	dash: InputAction?,
 	heavyDash: InputAction?,
 	grab: InputAction?,
+	ability: InputAction?,
+	monsterKeys: { InputAction },
+	resetKey: InputAction?,
 	joints: { AnimationConstraint },
 	limbs: { BasePart },
 	limbCollide: { [BasePart]: boolean },
@@ -47,14 +56,18 @@ local isServer = RunService:IsServer()
 local localPlayer = Players.LocalPlayer
 
 local actors: { [number]: Actor } = {}
--- Server-only bookkeeping, kept out of attributes: a server-only attribute write on the
--- attacker's character makes the attacker's client mispredict.
-local rejectLogged: { [number]: number } = {}
 local objective: Objective? = nil
+
+-- Server-only bookkeeping. Plain Lua is safe here because the server never resimulates, and
+-- keeping it out of attributes avoids server-only writes on predicted instances (which make
+-- the owning client mispredict).
+local rejectLogged: { [number]: number } = {}
+local pounceHitDone: { [number]: number } = {}
+local lastAbilityAt: { [number]: number } = {}
+local lastHitKind: { [number]: string } = {}
 
 local Sim = {}
 
--- Server-only counters. Plain Lua state is safe here because the server never resimulates.
 Sim.stats = {
 	dashHits = 0,
 	dashRejected = 0,
@@ -63,22 +76,45 @@ Sim.stats = {
 	grabDenied = 0,
 	throws = 0,
 	forcedDrops = 0,
+	bursts = 0,
 	oobResets = 0,
 	objectiveResets = 0,
 	stuckRecoveries = 0,
+	lightIgnored = 0,
 }
 
-local CLIENT_DEBUG_LOG = true -- spike diagnostics: also print client-side simulation decisions
+-- Per-monster counters for the "are the identities distinct?" question (server-only).
+Sim.monsterStats = {} :: { [string]: { [string]: number } }
+for _, monster in SimConfig.MONSTERS do
+	Sim.monsterStats[monster] = {
+		uses = 0, -- abilities used
+		gains = 0, -- possession gains while playing this monster
+		assisted = 0, -- possession gains within CONTRIBUTION_WINDOW of own ability use
+		held = 0, -- seconds of possession (score share)
+		drops = 0, -- forced drops this monster's ability caused on a carrier
+	}
+end
+
+-- Keep the Pumpkin mode state (server-only).
+Sim.mode = {
+	holder = 0,
+	heat = 0,
+	scores = {} :: { [number]: number },
+	targetLogged = false,
+}
+local heatRecords: { [number]: { heat: number, releasedAt: number } } = {}
+
+local CLIENT_DEBUG_LOG = false -- greybox diagnostics: print client-side simulation decisions
 
 local function log(message: string)
 	if isServer then
-		print("[Spike] " .. message)
+		print("[Greybox] " .. message)
 	end
 end
 
 local function clientLog(message: string)
 	if not isServer and CLIENT_DEBUG_LOG and not RunService:IsResimulating() then
-		print(string.format("[Spike client t=%.3f] %s", time(), message))
+		print(string.format("[Greybox client t=%.3f] %s", time(), message))
 	end
 end
 
@@ -107,14 +143,36 @@ local function holderId(): number
 	return if objective then num(objective.part, "holder") else 0
 end
 
+local function monsterOf(actor: Actor): string
+	local monster = actor.model:GetAttribute("mon")
+	return if typeof(monster) == "string" then monster else "wolf"
+end
+
 local function isRagdolled(actor: Actor): boolean
 	return num(actor.model, "ragEnd") > 0
+end
+
+local function isPhased(actor: Actor, now: number): boolean
+	return monsterOf(actor) == "ghost" and now < num(actor.model, "phEnd")
+end
+
+local function isCollapsed(actor: Actor): boolean
+	return num(actor.model, "collEnd") > 0
 end
 
 local function canAct(actor: Actor, now: number): boolean
 	return not isRagdolled(actor)
 		and now >= num(actor.model, "stunEnd")
 		and num(actor.model, "hStart") == 0
+end
+
+-- True while an ability is driving the character's movement or state.
+local function abilityBusy(actor: Actor, now: number): boolean
+	local model = actor.model
+	return num(model, "pwStart") > 0
+		or now < num(model, "phEnd")
+		or num(model, "gsAt") > 0
+		or isCollapsed(actor)
 end
 
 local function setLimbVelocity(actor: Actor, velocity: Vector3)
@@ -127,6 +185,15 @@ end
 local function uprightAt(actor: Actor, position: Vector3)
 	local look = flatUnit(actor.root.CFrame.LookVector, Vector3.zAxis)
 	actor.root.CFrame = CFrame.lookAt(position, position + look)
+end
+
+local function aimDirection(actor: Actor): Vector3
+	local look = actor.root.CFrame.LookVector
+	local player = actor.player
+	if player then
+		look = player:GetCameraState().CFrame.LookVector
+	end
+	return flatUnit(look, flatUnit(actor.root.CFrame.LookVector, Vector3.zAxis))
 end
 
 -- Objective ---------------------------------------------------------------------------------
@@ -176,7 +243,18 @@ local function dropObjective(actor: Actor, now: number, reason: string)
 	actor.model:SetAttribute("lockEnd", now + SimConfig.REGRAB_LOCKOUT)
 	if isServer then
 		Sim.stats.forcedDrops += 1
-		log(string.format("objective dropped by %d (%s)", actor.id, reason))
+		local cause = if reason == "heavy hit" then lastHitKind[actor.id] else nil
+		if cause and Sim.monsterStats[cause] then
+			Sim.monsterStats[cause].drops += 1
+		end
+		log(
+			string.format(
+				"objective dropped by %d (%s%s)",
+				actor.id,
+				reason,
+				if cause then ", caused by " .. cause else ""
+			)
+		)
 	end
 end
 
@@ -245,6 +323,8 @@ local function grabDeniedReason(actor: Actor, now: number): string?
 		return "no objective"
 	elseif holderId() ~= 0 then
 		return "already held"
+	elseif now < num(obj.part, "noGrab") then
+		return "pumpkin just burst"
 	elseif now < num(actor.model, "lockEnd") then
 		return "lockout"
 	elseif not canAct(actor, now) then
@@ -312,8 +392,10 @@ end
 
 -- Ragdoll ------------------------------------------------------------------------------------
 
-local function startRagdoll(actor: Actor, now: number)
-	actor.model:SetAttribute("ragEnd", now + SimConfig.RAGDOLL_DURATION)
+local reassemblyShove: (Actor, number) -> ()
+
+local function startRagdoll(actor: Actor, now: number, duration: number?)
+	actor.model:SetAttribute("ragEnd", now + (duration or SimConfig.RAGDOLL_DURATION))
 	for _, joint in actor.joints do
 		joint.Enabled = false
 	end
@@ -325,6 +407,7 @@ local function startRagdoll(actor: Actor, now: number)
 end
 
 local function endRagdoll(actor: Actor, now: number)
+	local wasCollapse = isCollapsed(actor)
 	for _, joint in actor.joints do
 		joint.Enabled = true
 	end
@@ -336,8 +419,17 @@ local function endRagdoll(actor: Actor, now: number)
 	setLimbVelocity(actor, Vector3.zero)
 	actor.humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
 	actor.model:SetAttribute("ragEnd", 0)
-	actor.model:SetAttribute("immEnd", now + SimConfig.ANTI_CHAIN)
 	actor.model:SetAttribute("recAt", now)
+	if wasCollapse then
+		-- Skeleton reassembles: a voluntary collapse grants no anti-chain window.
+		actor.model:SetAttribute("collEnd", 0)
+		actor.model:SetAttribute("reasmAt", now)
+		if isServer then
+			reassemblyShove(actor, now)
+		end
+	else
+		actor.model:SetAttribute("immEnd", now + SimConfig.ANTI_CHAIN)
+	end
 end
 
 -- Knockback (server-only callers) ------------------------------------------------------------
@@ -370,7 +462,15 @@ local function applyHit(victim: Actor, now: number)
 	setLimbVelocity(victim, velocity)
 end
 
-local function knock(victim: Actor, direction: Vector3, heavy: boolean, now: number, source: string)
+-- `kind` names what caused the hit ("dash", "throw", "burst" or a monster id for abilities).
+local function knock(
+	victim: Actor,
+	direction: Vector3,
+	heavy: boolean,
+	now: number,
+	source: string,
+	kind: string
+)
 	local model = victim.model
 	local flat = flatUnit(direction, Vector3.zAxis)
 	local isCarrier = holderId() == victim.id
@@ -379,6 +479,23 @@ local function knock(victim: Actor, direction: Vector3, heavy: boolean, now: num
 	if tier and now < num(model, "immEnd") then
 		tier = false -- anti-chain window downgrades heavy to light
 	end
+	if not tier and (isPhased(victim, now) or isCollapsed(victim)) then
+		-- Phase Glide and Rattle Apart shrug off light hits. Heavy hits still land.
+		Sim.stats.lightIgnored += 1
+		log(
+			string.format(
+				"%s light hit on %d ignored (%s)",
+				source,
+				victim.id,
+				if isPhased(victim, now) then "phased" else "collapsed"
+			)
+		)
+		return
+	end
+	if tier and isCollapsed(victim) then
+		model:SetAttribute("collEnd", 0) -- a heavy hit breaks the collapse; no reassembly shove
+	end
+	lastHitKind[victim.id] = kind
 	-- The server decides now, but the knockback starts after a short hit-stop. That gives the
 	-- decision time to reach the victim's client before the launch begins (the "fuse" technique).
 	model:SetAttribute("hDir", flat)
@@ -402,6 +519,204 @@ local function knock(victim: Actor, direction: Vector3, heavy: boolean, now: num
 			if isCarrier then " [carrier x" .. mult .. "]" else ""
 		)
 	)
+end
+
+-- Can `victim` be hit right now by a hit of this tier? Ragdolled actors are skipped, except
+-- that a heavy hit still lands on a collapsed Skeleton.
+local function hittable(victim: Actor, heavy: boolean): boolean
+	if not isRagdolled(victim) then
+		return true
+	end
+	return heavy and isCollapsed(victim)
+end
+
+reassemblyShove = function(skeleton: Actor, now: number)
+	local origin = skeleton.root.Position
+	for _, other in actors do
+		if other == skeleton or not hittable(other, false) then
+			continue
+		end
+		local offset = other.root.Position - origin
+		if
+			math.abs(offset.Y) < 6
+			and Vector3.new(offset.X, 0, offset.Z).Magnitude <= SKEL.RADIUS
+		then
+			knock(other, offset, false, now, "rattle " .. skeleton.id, "skel")
+		end
+	end
+	log(string.format("skeleton %d reassembled", skeleton.id))
+end
+
+-- Abilities ----------------------------------------------------------------------------------
+
+-- Starts the actor's monster ability. Runs on both sides for the local player (predicted).
+-- Server-only effects (hits, gusts) happen later in the server pass.
+local function activateAbility(actor: Actor, now: number)
+	local model = actor.model
+	local monster = monsterOf(actor)
+	local carrying = holderId() == actor.id
+	if monster == "wolf" then
+		local start = now + WOLF.WINDUP
+		model:SetAttribute("pwStart", start)
+		model:SetAttribute(
+			"pwEnd",
+			start + if carrying then WOLF.CARRIER_DURATION else WOLF.DURATION
+		)
+		model:SetAttribute("pwDir", aimDirection(actor))
+		model:SetAttribute("pwCarry", carrying)
+		model:SetAttribute("pwLift", false)
+		model:SetAttribute("abCd", now + WOLF.COOLDOWN)
+	elseif monster == "ghost" then
+		model:SetAttribute("phEnd", now + GHOST.DURATION)
+		model:SetAttribute("phDir", flatUnit(actor.humanoid.MoveDirection, aimDirection(actor)))
+		model:SetAttribute("abCd", now + GHOST.COOLDOWN)
+	elseif monster == "witch" then
+		model:SetAttribute("gsAt", now + WITCH.WINDUP)
+		model:SetAttribute("gsDir", aimDirection(actor))
+		model:SetAttribute("abCd", now + WITCH.COOLDOWN)
+	elseif monster == "skel" then
+		if carrying then
+			dropObjective(actor, now, "rattle apart")
+		end
+		model:SetAttribute("collEnd", now + SKEL.DURATION)
+		startRagdoll(actor, now, SKEL.DURATION)
+		model:SetAttribute("abCd", now + SKEL.COOLDOWN)
+	end
+	model:SetAttribute("abAt", now)
+	if isServer then
+		Sim.monsterStats[monster].uses += 1
+		lastAbilityAt[actor.id] = now
+		log(
+			string.format(
+				"ability %s by %d%s",
+				monster,
+				actor.id,
+				if carrying then " (carrying)" else ""
+			)
+		)
+	end
+	clientLog("ability " .. monster)
+end
+
+local function abilityInput(actor: Actor, now: number)
+	local action = actor.ability
+	if not action then
+		return
+	end
+	local model = actor.model
+	local pressed = action:GetState() == true
+	local wasHeld = model:GetAttribute("abHeld") == true
+	if pressed ~= wasHeld then
+		model:SetAttribute("abHeld", pressed)
+	end
+	if
+		pressed
+		and not wasHeld
+		and now >= num(model, "abCd")
+		and canAct(actor, now)
+		and not abilityBusy(actor, now)
+	then
+		activateAbility(actor, now)
+	end
+end
+
+local function monsterInput(actor: Actor, now: number)
+	for index, action in actor.monsterKeys do
+		local monster = SimConfig.MONSTERS[index]
+		if
+			action:GetState() == true
+			and monsterOf(actor) ~= monster
+			and not abilityBusy(actor, now)
+		then
+			actor.model:SetAttribute("mon", monster)
+			actor.model:SetAttribute("abCd", 0)
+		end
+	end
+end
+
+-- Movement-side ability effects. Runs on both sides.
+local function applyAbilities(actor: Actor, now: number)
+	local model = actor.model
+	local pounceStart = num(model, "pwStart")
+	if pounceStart > 0 then
+		local direction = model:GetAttribute("pwDir")
+		local dir = if typeof(direction) == "Vector3" then direction else Vector3.zAxis
+		local carrying = model:GetAttribute("pwCarry") == true
+		local current = actor.root.AssemblyLinearVelocity
+		if now < pounceStart then
+			-- Wind-up crouch: plant in place (the telegraph).
+			actor.root.AssemblyLinearVelocity = Vector3.new(0, current.Y, 0)
+		elseif now < num(model, "pwEnd") then
+			local speed = if carrying then WOLF.CARRIER_SPEED else WOLF.SPEED
+			local vertical = current.Y
+			if model:GetAttribute("pwLift") ~= true then
+				model:SetAttribute("pwLift", true)
+				vertical = if carrying then WOLF.CARRIER_LIFT else WOLF.LIFT
+			end
+			actor.root.AssemblyLinearVelocity = Vector3.new(dir.X * speed, vertical, dir.Z * speed)
+		else
+			model:SetAttribute("pwStart", 0)
+		end
+	end
+
+	if now < num(model, "phEnd") then
+		local direction = model:GetAttribute("phDir")
+		local dir = if typeof(direction) == "Vector3" then direction else Vector3.zAxis
+		local current = actor.root.AssemblyLinearVelocity
+		actor.root.AssemblyLinearVelocity =
+			Vector3.new(dir.X * GHOST.SPEED, current.Y, dir.Z * GHOST.SPEED)
+	end
+
+	local gustAt = num(model, "gsAt")
+	if gustAt > 0 and now >= gustAt then
+		model:SetAttribute("gsAt", 0)
+		model:SetAttribute("gsFired", now)
+		if isServer then
+			local direction = model:GetAttribute("gsDir")
+			local dir = if typeof(direction) == "Vector3" then direction else Vector3.zAxis
+			local cosHalf = math.cos(math.rad(WITCH.HALF_ANGLE))
+			local origin = actor.root.Position
+			local pushed = 0
+			for _, other in actors do
+				if other == actor or not hittable(other, false) then
+					continue
+				end
+				local offset = other.root.Position - origin
+				local flat = Vector3.new(offset.X, 0, offset.Z)
+				if
+					math.abs(offset.Y) < 6
+					and flat.Magnitude <= WITCH.RANGE
+					and flat.Magnitude > 0.1
+				then
+					if dir:Dot(flat.Unit) >= cosHalf then
+						knock(other, flat, false, now, "gust " .. actor.id, "witch")
+						pushed += 1
+					end
+				end
+			end
+			local obj = objective
+			local nudged = false
+			if obj and holderId() == 0 then
+				local offset = obj.part.Position - origin
+				local flat = Vector3.new(offset.X, 0, offset.Z)
+				if
+					flat.Magnitude <= WITCH.RANGE
+					and (flat.Magnitude < 0.1 or dir:Dot(flat.Unit) >= cosHalf)
+				then
+					obj.part.AssemblyLinearVelocity += dir * WITCH.PUMPKIN_NUDGE + UP * WITCH.PUMPKIN_NUDGE_UP
+					nudged = true
+				end
+			end
+			log(
+				string.format(
+					"gust by %d pushed %d player(s)%s",
+					actor.id,
+					pushed,
+					if nudged then ", nudged the pumpkin" else ""
+				)
+			)
+		end
+	end
 end
 
 -- Per-actor simulation ------------------------------------------------------------------------
@@ -516,6 +831,7 @@ local function serverDashHits(now: number)
 		if typeof(direction) ~= "Vector3" then
 			continue
 		end
+		local heavy = attacker.model:GetAttribute("dHeavy") == true
 		for _, victim in actors do
 			if victim == attacker then
 				continue
@@ -533,7 +849,7 @@ local function serverDashHits(now: number)
 				reason = "not in front"
 			elseif now < num(victim.model, "hitImmEnd") then
 				reason = "victim immune"
-			elseif isRagdolled(victim) then
+			elseif not hittable(victim, heavy) then
 				reason = "victim ragdolled"
 			end
 			if reason then
@@ -553,19 +869,47 @@ local function serverDashHits(now: number)
 				continue
 			end
 			Sim.stats.dashHits += 1
-			knock(
-				victim,
-				direction,
-				attacker.model:GetAttribute("dHeavy") == true,
-				now,
-				"dash " .. attacker.id
-			)
+			knock(victim, direction, heavy, now, "dash " .. attacker.id, "dash")
 			if SimConfig.ATTACKER_STOPS_ON_HIT then
 				-- Server-only change to the attacker: the attacker's client mispredicts it.
 				attacker.model:SetAttribute("dEnd", now)
 				attacker.root.AssemblyLinearVelocity = -direction * SimConfig.DASH_HIT_RECOIL
 			end
 			break
+		end
+	end
+end
+
+local function serverPounceHits(now: number)
+	for _, wolf in actors do
+		local start = num(wolf.model, "pwStart")
+		if start == 0 or now < start or now >= num(wolf.model, "pwEnd") then
+			continue
+		end
+		if pounceHitDone[wolf.id] == start then
+			continue -- one hit per pounce
+		end
+		local carrying = wolf.model:GetAttribute("pwCarry") == true
+		local heavy = if carrying then WOLF.CARRIER_HEAVY else WOLF.HEAVY
+		local direction = wolf.model:GetAttribute("pwDir")
+		local dir = if typeof(direction) == "Vector3" then direction else Vector3.zAxis
+		for _, victim in actors do
+			if
+				victim == wolf
+				or now < num(victim.model, "hitImmEnd")
+				or not hittable(victim, heavy)
+			then
+				continue
+			end
+			local offset = victim.root.Position - wolf.root.Position
+			if
+				math.abs(offset.Y) < 6
+				and Vector3.new(offset.X, 0, offset.Z).Magnitude <= WOLF.HIT_RADIUS
+			then
+				pounceHitDone[wolf.id] = start
+				knock(victim, dir, heavy, now, "pounce " .. wolf.id, "wolf")
+				break
+			end
 		end
 	end
 end
@@ -584,14 +928,14 @@ local function serverThrownHits(now: number)
 		obj.part:SetAttribute("thrownBy", 0)
 		return
 	end
+	local heavy = num(obj.part, "thrownCharge") >= SimConfig.THROWN_HEAVY_CHARGE
 	for _, victim in actors do
-		if victim.id == throwerId or isRagdolled(victim) then
+		if victim.id == throwerId or not hittable(victim, heavy) then
 			continue
 		end
 		if (victim.root.Position - obj.part.Position).Magnitude <= SimConfig.THROWN_HIT_RADIUS then
-			local heavy = num(obj.part, "thrownCharge") >= SimConfig.THROWN_HEAVY_CHARGE
 			Sim.stats.throwHits += 1
-			knock(victim, velocity, heavy, now, "throw " .. throwerId)
+			knock(victim, velocity, heavy, now, "throw " .. throwerId, "throw")
 			obj.part:SetAttribute("thrownBy", 0)
 			obj.part.AssemblyLinearVelocity = velocity * 0.3
 			return
@@ -608,12 +952,18 @@ local function serverActorRules(actor: Actor, now: number)
 		return
 	end
 
-	-- TEST-ONLY hook: a server harness sets "tHit" (1 = light, 2 = heavy) to knock this actor
-	-- backwards, so the local player can be tested as a victim without a second client.
+	-- TEST-ONLY hooks for server harnesses: "tHit" (1 = light, 2 = heavy) knocks this actor
+	-- backwards, and "tAbility" makes it use its ability (so dummies can phase or collapse).
 	local testHit = num(model, "tHit")
 	if testHit > 0 then
 		model:SetAttribute("tHit", 0)
-		knock(actor, -actor.root.CFrame.LookVector, testHit == 2, now, "test")
+		knock(actor, -actor.root.CFrame.LookVector, testHit == 2, now, "test", "test")
+	end
+	if num(model, "tAbility") > 0 then
+		model:SetAttribute("tAbility", 0)
+		if canAct(actor, now) and not abilityBusy(actor, now) then
+			activateAbility(actor, now)
+		end
 	end
 
 	if actor.root.Position.Y < floorY() - SimConfig.OOB_DEPTH then
@@ -672,18 +1022,117 @@ local function serverObjectiveRules()
 	end
 end
 
-local function step(_deltaTime: number)
+local function burst(carrier: Actor, now: number)
+	local obj = objective
+	if not obj then
+		return
+	end
+	local mode = Sim.mode
+	-- A burst clears the carrier's fuse record, so it can't be restored by a quick re-grab.
+	heatRecords[carrier.id] = nil
+	mode.holder = 0
+	mode.heat = 0
+	detachObjective()
+	local back = -flatUnit(carrier.root.CFrame.LookVector, Vector3.zAxis)
+	obj.part.CFrame = CFrame.new(carrier.root.Position + SimConfig.CARRY_OFFSET)
+	obj.part.AssemblyLinearVelocity = UP * SimConfig.BURST_POP_UP + back * SimConfig.BURST_POP_BACK
+	obj.part:SetAttribute("noGrab", now + SimConfig.BURST_NO_GRAB)
+	obj.part:SetAttribute("burstAt", now)
+	carrier.model:SetAttribute("lockEnd", now + SimConfig.BURST_LOCKOUT)
+	knock(carrier, back, SimConfig.BURST_HEAVY, now, "burst", "burst")
+	Sim.stats.bursts += 1
+	log(string.format("BURST on %d (score kept: %.1f)", carrier.id, mode.scores[carrier.id] or 0))
+end
+
+-- Possession scoring and the Lit Fuse (server-only).
+local function serverModeRules(now: number, deltaTime: number)
+	local mode = Sim.mode
+	local holder = holderId()
+	if holder ~= mode.holder then
+		local previous = mode.holder
+		if previous ~= 0 then
+			heatRecords[previous] = { heat = mode.heat, releasedAt = now }
+		end
+		mode.heat = 0
+		if holder ~= 0 then
+			local record = heatRecords[holder]
+			if record and now - record.releasedAt <= SimConfig.FUSE_PERSIST then
+				mode.heat = record.heat
+				log(
+					string.format(
+						"fuse: %d re-grabbed within window, heat restored to %.1fs",
+						holder,
+						record.heat
+					)
+				)
+			end
+			heatRecords[holder] = nil
+			local gainer = actors[holder]
+			if gainer then
+				local stats = Sim.monsterStats[monsterOf(gainer)]
+				stats.gains += 1
+				local abilityAt = lastAbilityAt[holder]
+				if abilityAt and now - abilityAt <= SimConfig.CONTRIBUTION_WINDOW then
+					stats.assisted += 1
+				end
+			end
+		end
+		mode.holder = holder
+	end
+
+	if holder == 0 then
+		return
+	end
+	local carrier = actors[holder]
+	if not carrier then
+		return
+	end
+	local rate = if isPhased(carrier, now) then GHOST.HEAT_MULT else 1
+	mode.heat += deltaTime * rate
+	mode.scores[holder] = (mode.scores[holder] or 0) + deltaTime
+	Sim.monsterStats[monsterOf(carrier)].held += deltaTime
+	if not mode.targetLogged and mode.scores[holder] >= SimConfig.SCORE_TARGET then
+		mode.targetLogged = true
+		log(string.format("SCORE TARGET reached by %d (%s)", holder, monsterOf(carrier)))
+	end
+	if mode.heat >= SimConfig.FUSE_TIME then
+		burst(carrier, now)
+	end
+end
+
+local function serverRoundReset(now: number)
+	for _, actor in actors do
+		local key = actor.resetKey
+		if key and key:GetState() == true and now >= num(actor.model, "resetCd") then
+			actor.model:SetAttribute("resetCd", now + 1)
+			local mode = Sim.mode
+			table.clear(mode.scores)
+			table.clear(heatRecords)
+			mode.heat = 0
+			mode.holder = 0
+			mode.targetLogged = false
+			resetObjective()
+			log(string.format("ROUND RESET by %d", actor.id))
+			return
+		end
+	end
+end
+
+local function step(deltaTime: number)
 	local now = time()
 	for _, actor in actors do
 		if not isServer and actor.player ~= localPlayer then
 			continue
 		end
 		maintainState(actor, now)
-		if canAct(actor, now) then
+		monsterInput(actor, now)
+		if canAct(actor, now) and not abilityBusy(actor, now) then
 			dashInput(actor, now)
 		end
+		abilityInput(actor, now)
 		grabInput(actor, now)
 		applyDash(actor, now)
+		applyAbilities(actor, now)
 	end
 	resolveGrabs(now)
 	if isServer then
@@ -691,8 +1140,11 @@ local function step(_deltaTime: number)
 			serverActorRules(actor, now)
 		end
 		serverDashHits(now)
+		serverPounceHits(now)
 		serverThrownHits(now)
 		serverObjectiveRules()
+		serverModeRules(now, deltaTime)
+		serverRoundReset(now)
 	end
 end
 
@@ -729,13 +1181,22 @@ local function buildActor(model: Model): Actor?
 	end
 
 	local player = Players:GetPlayerFromCharacter(model)
-	local dash, heavyDash, grab = nil, nil, nil
+	local dash, heavyDash, grab, ability, resetKey = nil, nil, nil, nil, nil
+	local monsterKeys: { InputAction } = {}
 	if player then
 		local context = player:WaitForChild("SpikeInput", 10)
 		if context then
 			dash = context:WaitForChild("Dash", 10) :: InputAction?
 			heavyDash = context:WaitForChild("HeavyDash", 10) :: InputAction?
 			grab = context:WaitForChild("Grab", 10) :: InputAction?
+			ability = context:WaitForChild("Ability", 10) :: InputAction?
+			resetKey = context:WaitForChild("DebugReset", 10) :: InputAction?
+			for index in SimConfig.MONSTERS do
+				local key = context:WaitForChild("Monster" .. index, 10) :: InputAction?
+				if key then
+					table.insert(monsterKeys, key)
+				end
+			end
 		end
 	end
 
@@ -748,6 +1209,9 @@ local function buildActor(model: Model): Actor?
 		dash = dash,
 		heavyDash = heavyDash,
 		grab = grab,
+		ability = ability,
+		monsterKeys = monsterKeys,
+		resetKey = resetKey,
 		joints = joints,
 		limbs = limbs,
 		limbCollide = limbCollide,
@@ -768,8 +1232,9 @@ local function trackActors()
 				actors[actor.id] = actor
 				log(
 					string.format(
-						"actor %d registered (%d joints, %d limbs)",
+						"actor %d registered as %s (%d joints, %d limbs)",
 						actor.id,
+						monsterOf(actor),
 						#actor.joints,
 						#actor.limbs
 					)
@@ -824,6 +1289,10 @@ function Sim.getObjective(): Objective?
 	return objective
 end
 
+function Sim.getActors(): { [number]: Actor }
+	return actors
+end
+
 function Sim.getActorByModel(model: Model): Actor?
 	for _, actor in actors do
 		if actor.model == model then
@@ -838,5 +1307,6 @@ Sim.OBJECTIVE_TAG = OBJECTIVE_TAG
 Sim.RAGDOLL_GROUP = RAGDOLL_GROUP
 Sim.CHARACTER_GROUP = CHARACTER_GROUP
 Sim.spawnFor = spawnFor
+Sim.monsterOf = monsterOf
 
 return Sim
