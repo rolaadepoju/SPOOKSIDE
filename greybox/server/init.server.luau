@@ -171,10 +171,15 @@ local function onPlayerAdded(player: Player)
 	makeAction(context, "Ability", { Enum.KeyCode.Q, Enum.KeyCode.ButtonY })
 	-- Test-only inputs: heavy dash, monster switching (1-4) and a manual round reset.
 	makeAction(context, "HeavyDash", { Enum.KeyCode.R })
-	local monsterKeys =
-		{ Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four }
+	-- Number keys can be claimed by CoreGui (backpack hotkeys), so letters are bound as well.
+	local monsterKeys = {
+		{ Enum.KeyCode.One, Enum.KeyCode.Z },
+		{ Enum.KeyCode.Two, Enum.KeyCode.X },
+		{ Enum.KeyCode.Three, Enum.KeyCode.C },
+		{ Enum.KeyCode.Four, Enum.KeyCode.V },
+	}
 	for index in SimConfig.MONSTERS do
-		makeAction(context, "Monster" .. index, { monsterKeys[index] })
+		makeAction(context, "Monster" .. index, monsterKeys[index])
 	end
 	makeAction(context, "DebugReset", { Enum.KeyCode.T })
 	context.Parent = player

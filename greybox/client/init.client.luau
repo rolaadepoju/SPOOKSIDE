@@ -428,6 +428,6 @@ RunService.RenderStepped:Connect(function()
 		table.insert(lines, string.format("%s = %s", key, tostring(debugFolder:GetAttribute(key))))
 	end
 	table.insert(lines, "keys: Shift dash | Q ability | E grab, hold+release throw")
-	table.insert(lines, "test: 1-4 switch monster | R heavy dash | T reset round")
+	table.insert(lines, "test: 1-4 or Z X C V switch monster | R heavy dash | T reset round")
 	label.Text = table.concat(lines, "\n")
 end)

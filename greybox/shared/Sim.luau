@@ -965,6 +965,11 @@ local function serverActorRules(actor: Actor, now: number)
 			activateAbility(actor, now)
 		end
 	end
+	-- TEST-ONLY: "tGrab" makes this actor (e.g. a dummy) request a grab next step.
+	if num(model, "tGrab") > 0 then
+		model:SetAttribute("tGrab", 0)
+		table.insert(grabRequests, actor)
+	end
 
 	if actor.root.Position.Y < floorY() - SimConfig.OOB_DEPTH then
 		if holderId() == actor.id then
@@ -1052,6 +1057,7 @@ local function serverModeRules(now: number, deltaTime: number)
 		local previous = mode.holder
 		if previous ~= 0 then
 			heatRecords[previous] = { heat = mode.heat, releasedAt = now }
+			log(string.format("fuse: %d released, heat %.2fs saved", previous, mode.heat))
 		end
 		mode.heat = 0
 		if holder ~= 0 then
@@ -1060,11 +1066,14 @@ local function serverModeRules(now: number, deltaTime: number)
 				mode.heat = record.heat
 				log(
 					string.format(
-						"fuse: %d re-grabbed within window, heat restored to %.1fs",
+						"fuse: %d re-grabbed after %.2fs, heat restored to %.2fs",
 						holder,
+						now - record.releasedAt,
 						record.heat
 					)
 				)
+			else
+				log(string.format("fuse: %d starts a fresh fuse", holder))
 			end
 			heatRecords[holder] = nil
 			local gainer = actors[holder]
@@ -1118,6 +1127,27 @@ local function serverRoundReset(now: number)
 	end
 end
 
+-- A ball rolling on a smooth floor gets almost no friction in Roblox, so a loose pumpkin kept
+-- rolling at constant speed until it left the arena. Damp a loose pumpkin while it's on the
+-- ground. This runs on both sides, so the predicted pumpkin stays in agreement with the server.
+local groundParams = RaycastParams.new()
+groundParams.FilterType = Enum.RaycastFilterType.Exclude
+
+local function dampLooseObjective(deltaTime: number)
+	local obj = objective
+	if not obj or holderId() ~= 0 then
+		return
+	end
+	local reach = obj.part.Size.Y / 2 + 0.4
+	if not workspace:Raycast(obj.part.Position, Vector3.new(0, -reach, 0), groundParams) then
+		return -- airborne: throws and gusts fly normally
+	end
+	local keep = math.max(0, 1 - SimConfig.PUMPKIN_GROUND_DAMPING * deltaTime)
+	local velocity = obj.part.AssemblyLinearVelocity
+	obj.part.AssemblyLinearVelocity = Vector3.new(velocity.X * keep, velocity.Y, velocity.Z * keep)
+	obj.part.AssemblyAngularVelocity *= keep
+end
+
 local function step(deltaTime: number)
 	local now = time()
 	for _, actor in actors do
@@ -1135,6 +1165,7 @@ local function step(deltaTime: number)
 		applyAbilities(actor, now)
 	end
 	resolveGrabs(now)
+	dampLooseObjective(deltaTime)
 	if isServer then
 		for _, actor in actors do
 			serverActorRules(actor, now)
@@ -1265,6 +1296,7 @@ local function trackObjective()
 			local carry = instance:WaitForChild("Carry", 10) :: RigidConstraint?
 			if carry then
 				objective = { part = instance, carry = carry, home = CFrame.new(instance.Position) }
+				groundParams.FilterDescendantsInstances = { instance }
 				if not isServer and SimConfig.FORCE_OBJECTIVE_PREDICTION then
 					-- Automatic prediction doesn't reliably include the objective, so a predicted
 					-- grab gets overwritten by older server snapshots. Force it on.
