@@ -2,7 +2,12 @@
 
 - **Branch:** `spike/physics-authority`. It is throwaway. Only this document is a candidate for merging.
 - **Goal:** choose the physics and network architecture for the SPOOKSIDE greybox. The criteria are the locked Decision 4 criteria in `PROJECT_STATE.md`.
-- **Status:** probes S1–S5 have run at L0 and at approximate L1 in a single-client Studio session. A multi-client session with the Network Simulator is still needed. The recommendation is provisional (see section 4).
+- **Status:**
+  - S1–S5 have run at L0 in a single-client session.
+  - 2-client tests M1 and M2 have run, but the session's simulated latency wasn't active, so they're effectively L0.
+  - The "approx L1" results use the legacy `IncomingReplicationLag` setting, which turned out not to delay attributes evenly. They are indicative only.
+  - **Real-latency validation is still outstanding.**
+  - The recommendation is provisional (see section 4).
 
 ## 1. Documentation review (2026-10-07)
 
@@ -228,7 +233,38 @@ The first light-hit implementation **FAILED**: the victim moved only 0.4 studs.
 - **Throws are too strong for the arena.** Charge 0.31 (76 studs/s) and charge 0.83 (102 studs/s) both left the arena. **NEEDS TUNING.**
 - **Unprompted grab attempts** appeared in the logs. They're consistent with focus clicks hitting the left-mouse binding on Grab. That binding needs a UX decision.
 
+### Multi-client session: 2 clients, Studio "Server & Clients"
+
+- **Setup:** the session was started with the Network Simulator reportedly at about 100 ms. Each window (server, Player1, Player2) was driven separately through the Studio MCP.
+- **Latency was not actually applied.**
+  - A test-only RemoteFunction measured a round-trip of 15–47 ms, median about 32 ms.
+  - One-way server-to-client attribute delay, timed against the shared wall clock, had a median of 13–22 ms.
+  - Both are local-baseline numbers, so the multiplayer results below are effectively at **L0**.
+- **The legacy lag setting is invalid under Server Authority.** With `IncomingReplicationLag = 3.0` on Player2's process, the objective's `Carry.Attachment1` property arrived about 3 s late, but its `holder` **attribute** arrived within about 0.16–0.26 s. The setting doesn't delay the next-generation replication stream evenly.
+  - **Consequence:** every "approx L1" result above is **indicative only, not proof.**
+  - This matters most for the hit-stop. Hit-stop depends on the scheduled-hit attributes arriving before the launch, and this setting may have delivered those attributes early.
+  - **The hit-stop has to be re-validated under real Network Simulator latency.**
+
+**M1: player-against-player dash hits (Player1 attacks Player2), 11 trials: PASS at L0.**
+
+- **Server:** 11 of 11 hits. Light hits pushed 5.3–5.8 studs and heavy hits 49.3–49.5 studs.
+- **Attacker's view:** no corrections caused by hits. A field-level capture showed the only corrections on the attacker came from the harness teleports: the teleport itself, plus a 0.8 stud settle because the harness places the root above standing height.
+- **Victim's view:** the ragdoll lasted 0.73 s, matching the server. There was about 1.8 studs of residual correction per heavy ragdoll and nothing visible on light hits.
+- **Watching the other player:** 1–3 stud corrections, about 1.5 per trial.
+
+**M2: contested pickups: PARTIAL.**
+
+- **Simultaneous presses can't be reproduced with this tooling.**
+  - The MCP keyboard tool runs sequences one after the other.
+  - `VirtualInputManager:SendKeyEvent` is blocked in the plugin context ("lacking capability RobloxScript").
+- **Uncontested grabs:** 10 of 10 succeeded.
+- **Server arbitration under repeated late presses:** about 14 late grab attempts by Player2 were all denied as "already held". The server never had two holders, and the carry constraint always pointed at the real holder.
+- **A phantom-grab window couldn't be created reliably,** because of the uneven legacy-lag behavior above. Player2's simulation already saw `holder = 2` and correctly predicted "denied".
+- **Tie-break bias (found in code review):** when two grab edges land in the *same server step*, the winner is whichever actor `Sim.step` iterates first. That's table order, not fairness. Production needs an explicit tie-break, for example the earliest input timestamp, then a seeded coin flip.
+
 ### Not yet tested (needs a manual session)
+
+- **Real latency.** The Network Simulator profile has to be confirmed as actually active. The test-only RTT probe is a quick way to check: expect a round-trip of about 200 ms or more for 100 ms in each direction.
 
 - **Network Simulator runs at real L1 and L2,** including whether L2 latency exceeds the 0.12 s hit-stop.
 - **Multiple clients:**
@@ -261,6 +297,8 @@ The first light-hit implementation **FAILED**: the victim moved only 0.4 studs.
 5. **Keep simulation and rendering separate.** Ragdoll physics will produce small corrections, which visual smoothing or VFX can hide.
 
 **Why the network-ownership baseline wasn't built:** you said to stop comparing once one option clearly wins. Server Authority meets the security requirement and measured well at L0 and approx L1. Network ownership can't meet the security requirement for knockback without the ownership handover the documentation warns against.
+
+**Caveat:** every latency result behind these patterns, including that the hit-stop removes the victim snap, comes from the legacy lag setting, which delays attributes unevenly. The hit-stop is the most important pattern to confirm under real Network Simulator latency.
 
 **What would revisit this decision:**
 - if the real Network Simulator or multi-client session shows a blocking failure
