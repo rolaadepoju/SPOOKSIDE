@@ -6,6 +6,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 SPOOKSIDE is a Roblox game written in strict Luau. The source lives on disk and is synced into Roblox Studio with Rojo. Tool versions are pinned in `rokit.toml`.
 
+## Project Operating Rules
+
+- SPOOKSIDE is a production-quality Roblox multiplayer game, not a prototype dump. Prefer deliberate, maintainable architecture over fast hacks.
+- Never invent APIs, asset IDs or test results. Never claim something was verified when it was not.
+- When verification requires Studio, inspect and playtest through the Roblox Studio MCP.
+- Edit Rojo-managed source in this repository. Do not duplicate or manually rewrite it in Studio.
+- Figma is the design source of truth for polished GUI work. Do not generate generic AI-looking UI from vague prompts.
+- Blender is the source of truth for custom 3D assets. Favor custom, cohesive models over random Toolbox assets.
+- Keep a consistent visual language. Avoid generic low-poly and AI-slop aesthetics.
+- The server stays authoritative for gameplay, scoring, progression, purchases and security-sensitive state.
+- Design systems to work on PC, mobile, tablet and console where applicable.
+- Before a large change, inspect the relevant existing systems and plan around them instead of blindly replacing them.
+- Run the formatting, lint and build checks after meaningful code changes.
+- Get explicit approval before publishing, spending Robux, uploading paid assets, deleting important project data or making any irreversible external change.
+- Keep documentation in sync when the architecture or a major project decision changes.
+- Make each git commit a logical checkpoint with a clear message.
+- When blocked by something that truly requires the user, stop and state the single action needed. Otherwise continue autonomously.
+
 ## Commands
 
 - `rokit install` installs the pinned toolchain: Rojo, Wally, Selene and StyLua. The first time, Wally must be approved with `rokit add UpliftGames/wally`.
