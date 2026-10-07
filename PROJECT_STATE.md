@@ -7,7 +7,316 @@ Last updated: 2026-10-07
 - **Name:** SPOOKSIDE
 - **Git branch:** `main`
 - **Git remote:** none configured yet
-- **Phase:** the next major phase is preproduction and game design, before gameplay implementation.
+- **Phase:** preproduction and game design, before gameplay implementation.
+
+## Production constraints (locked)
+
+- **Team:** one primary developer, using Claude Code heavily for engineering, tooling, documentation, testing, Roblox Studio workflows, Figma and Blender.
+- **Capacity:** there is no fixed cap on weekly hours. That is not a reason to overscope. Scope must stay realistic for one person to polish, test and maintain.
+- **Principle:** design big, launch small, expand fast. Design the complete long-term game first. The architecture must support the full vision without building all of it before Early Access.
+- **Quality bar:** anything that can't be polished properly moves to post-launch updates. Cut features rather than ship unfinished or generic content.
+
+## Early Access launch target (locked)
+
+- **Target:** public Early Access around October 18–21, 2026, while Halloween 2026 is still relevant. This date is intentionally aggressive.
+- **Launch slice:** a sharply reduced slice of the full game, not the full long-term game.
+  - Mode: Keep the Pumpkin (the flagship).
+  - Map: 1 highly polished map, likely Trick-or-Treat Street.
+  - Monsters: 4 (Ghost, Werewolf, Witch, Skeleton). Pumpkin was removed from the playable roster. See Decision 2.
+- **Launch priorities:**
+  - fun core movement
+  - grabbing, carrying and throwing
+  - knockback and physics
+  - readable abilities
+  - strong map interactions
+  - custom characters and assets authored in Blender
+  - a polished HUD and menu designed in Figma
+  - PC and mobile support
+  - strong VFX, audio and animation feedback
+  - basic progression and mastery
+  - a small, high-quality cosmetic set
+  - enough polish that creator clips look intentional and production-quality
+- **Post-launch candidates:** Midnight Carnival, plus more modes and maps, as fast updates after launch or during Halloween week if needed.
+
+## Decision 2: audience, skill and identity (locked)
+
+### Primary audience
+
+- **Primary:** roughly ages 9–15. Mobile is the most important accessibility constraint.
+- **Secondary, and still important:** teens, older players, creators and more competitive players.
+- The game must be understandable almost immediately. Movement, positioning, throwing, map knowledge and ability timing should give it enough depth to stay fun after many matches.
+- When accessibility conflicts with hardcore complexity, readability and fun win. Don't flatten the skill ceiling unnecessarily.
+
+### Skill philosophy
+
+- Easy to learn.
+- Skill comes from movement, positioning, throwing, timing, map knowledge and ability use.
+- No complicated combo systems or hidden techniques are required to enjoy the game.
+- No hidden randomness decides competitive outcomes.
+- Environmental chaos is visible, understandable and mostly triggered by players.
+- Short rounds make losses cheap.
+- Active participation progresses mastery even when a player loses.
+- No ranked mode and no skill-based matchmaking at Early Access.
+- **Not locked yet:** how throw aim assist works. Mobile will need assistance. The greybox prototype will decide its strength and whether PC, controller and mobile differ.
+
+### Permanent identity
+
+- SPOOKSIDE is a year-round, spooky-cute monster world.
+- Halloween is the launch season and the strongest initial visual theme. It does not limit the game permanently.
+- Where practical, seasonal decorations and content are kept separate from map geometry that matters to gameplay.
+- Future seasonal updates fit into the same monster world. They don't reskin the game's identity.
+
+### Early Access roster
+
+1. Ghost
+2. Werewolf
+3. Witch
+4. Skeleton
+
+- Pumpkin was removed as a playable monster because it conflicts visually with the Keep the Pumpkin objective. It can return later if its design is made unmistakably different from the carried objective, or if objective variants make the ambiguity irrelevant.
+- Skeleton should eventually lean into expressive physical comedy and strong personality, such as bones separating and reassembling. Its full kit is not designed yet.
+
+## Decision 3: core gameplay loop (locked)
+
+Items marked *prototype candidate* or *tuning candidate* are directions to test, not final mechanics.
+
+### Universal verbs
+
+- **Locked verbs:** Move, Jump, Dash, Grab/Throw, and one Monster Ability.
+- **Cut from Early Access:**
+  - a dedicated punch
+  - block or parry
+  - crouch or slide
+  - double jump
+  - wall-tech inputs
+  - grabbing other players
+- No complicated combo inputs.
+- Dash is mainly a movement verb. When it validly collides with another player, it can also cause a light bump.
+
+### Movement
+
+- The Early Access prototype uses Roblox's standard character foundation (the Humanoid), not a fully custom character controller.
+- *Prototype candidate:* a short dash that works on the ground and in the air, with a cooldown.
+- All monsters use a standardized gameplay rig and collision footprint, even when their visual meshes and silhouettes differ a lot.
+- Unique silhouettes must not create competitive hitbox advantages.
+
+### Grab and Throw (one context input)
+
+- **Near a loose objective:** GRAB.
+- **While carrying:** THROW.
+- **Near an eligible throwable prop:** GRAB.
+- The objective is never picked up automatically by touch.
+- The server decides contested pickups.
+- Short re-pickup lockouts are used where needed to prevent pickup and drop spam.
+
+### Throwing
+
+- Throws follow the camera's direction.
+- *Prototype candidate:* tap for a quick throw, hold to charge.
+- Throw strength, arc, charge duration and aim assistance are tuned through the greybox.
+- Aim assist strength is not locked.
+
+### Hit model
+
+- **Locked:** no health bars, and no Smash-style damage percentage that accumulates, for Early Access.
+- **Prototype:** two readable impact tiers.
+  - **Light:** shove and stagger.
+  - **Heavy:** launch plus a brief ragdoll.
+- No hidden randomness determines hit outcomes.
+- Cooldowns and hit validation control dash spam.
+
+### Ragdoll
+
+- Heavy impacts may trigger a ragdoll.
+- *Prototype first:* recovery in roughly 0.6–0.9 seconds.
+- After recovery, a brief window prevents another ragdoll immediately.
+- Characters that get stuck or go out of bounds are recovered automatically.
+- Visual comedy matters, but the time a player loses control stays short.
+
+### Respawning
+
+- Keep the Pumpkin has no permanent elimination and no waiting as a spectator.
+- Hazards and going out of bounds cause a brief penalty, then a reposition or reset.
+- Prefer repositioning or resetting the existing character over a full rebuild, when that is technically safe and reliable.
+
+### Objective carrier
+
+- **No movement-speed penalty yet.** The prototype starts with normal speed.
+- **Starting carrier disadvantages:**
+  - the objective is always readable, with a visible beacon
+  - the carrier is more vulnerable to knockback
+  - heavy hits force a drop
+  - *tuning candidate:* pressure that increases the longer they hold, if testing supports it
+- Monster abilities are **not** disabled globally while carrying. If balance requires it, each ability can later get its own carrier-safe behavior or restriction.
+- Carrying must stay one of the fun parts of the game, not a punishment.
+- *Tuning candidate:* a short protection window after pickup, to prevent drop loops that repeat every frame.
+
+### Player grabbing
+
+- Cut from Early Access. It stays a post-launch experimental mechanic only.
+
+### Technical prototype requirements
+
+- **Investigate both physics approaches before locking one.** Roblox's *current* Server Authority model has to be investigated and prototyped, not only traditional client network ownership.
+- **Review the current official Roblox documentation** for:
+  - `Workspace.AuthorityMode = Server`
+  - NextGenerationReplication
+  - `PlayerScriptsUseInputActionSystem`
+  - fixed simulation
+  - prediction
+  - RunService simulation bindings
+- **Compare the two approaches** on SPOOKSIDE's two critical cases: character knockback and the thrown objective. Neither approach is assumed correct until tested.
+- **Security stays server-authoritative** whichever physics approach feels best. The server validates every contact and action the client reports.
+
+### Greybox validation order
+
+1. responsive movement and dash
+2. reliable dash impacts that the server validates
+3. light and heavy knockback
+4. short ragdoll and recovery
+5. objective grab, drop and throw
+6. contested pickups and pickup lockouts
+7. thrown-object physics, and who has control or authority over it
+8. throw feel with mouse, touch and controller
+9. mobile control ergonomics
+10. out-of-bounds reset and repositioning
+11. performance and replication with multiple simulated players
+
+**Gate:** about 2–3 days for the physics and core-interaction greybox, as a hard go/no-go. If full ragdoll or aggressive physics can't become responsive and stable quickly, simplify how they look rather than delaying the Early Access launch.
+
+## Decision 4: physics greybox acceptance criteria (locked)
+
+### Test conditions
+
+- **Lag profiles:** use Studio's simulated incoming-replication lag.
+  - **L0:** none.
+  - **L1:** about 100 ms. This is the main target.
+  - **L2:** about 250 ms. This is the stress test.
+
+  PASS means it passes at L1 and is still playable at L2.
+- **Players:** at least 4 clients in a local Studio server, and 8 if the machine can handle it.
+- **Debug overlay:** the prototype shows the server's view of the current pickup owner, hit tier, cooldowns and lockouts. It also counts validated and rejected hits, with reasons.
+- **Repetitions:** use the stated repetition counts, because rates matter more than single impressions.
+- **Exploit checks:** a test-only client script fakes reports to the server. It must be removed before Early Access.
+
+### Pass and fail summaries
+
+1. **Movement and dash**
+   - **PASS:**
+     - your own character responds with no delay you can notice at L1
+     - dash fires on the first press, 20 out of 20 times
+     - dash distance varies by about 10% or less
+     - the server enforces the cooldown
+     - no visible snap-back in 20 dashes
+   - **FAIL:** input lag equal to the ping, frequent snap-back, clipping through walls, or a bypassable cooldown.
+2. **Dash impacts validated by the server**
+   - **PASS:**
+     - at least 18 of 20 clean hits register, and both sides agree
+     - at most 1 of 20 near-misses registers
+     - every faked report is rejected and logged
+   - **NEEDS TUNING:** 15–17 of 20.
+   - **FAIL:** fewer than 15 of 20, more than 2 of 20 hits on clear misses, or any faked report accepted.
+3. **Light and heavy knockback**
+   - **PASS:**
+     - an observer names the tier correctly 10 out of 10 times
+     - knockback is consistent within about 15%
+     - light hits never ragdoll, and heavy hits always ragdoll outside the anti-chain window
+     - no snap-back at L1
+   - **FAIL:** knockback fails to apply in more than 1 of 20 hits, snapping at L1, unpredictable launches into geometry, or a client can cancel knockback without the server detecting it.
+4. **Ragdoll and recovery**
+   - **Test:** 30 heavy hits across varied terrain.
+   - **PASS:**
+     - every one recovers in 0.6–0.9 seconds plus the get-up
+     - no stuck characters, unintended flings or fall-throughs
+     - control returns immediately
+   - **FAIL:** a stuck state the safety net misses, any fall-through, more than 1 fling in 30, or control lost for more than about 1.5 seconds.
+   - **Fallback:** a scripted tumble animation.
+5. **Grab, drop and throw the objective**
+   - **PASS:**
+     - the GRAB prompt appears only in range, for the nearest eligible item
+     - uncontested grabs succeed 20 out of 20 times
+     - the carried pumpkin stays steady
+     - heavy hits always cause a drop, and light hits never do
+     - throws follow the camera
+     - the overlay shows every client agreeing on the owner
+   - **FAIL:** disagreement about the owner for more than about 0.5 seconds, any duplicate, or any loss without recovery.
+6. **Contested pickups and lockouts**
+   - **Test:** 20 trials of 2–4 players mashing GRAB.
+   - **PASS:** exactly one holder every time, clear feedback for the others, lockouts and post-pickup protection enforced, and no rapid hand-off loops.
+   - **NEEDS TUNING:** the low-ping player wins almost every time. Decide how much ping bias is acceptable.
+   - **FAIL:** two holders, stuck "held by nobody", or a client can bypass the lockout.
+7. **Thrown-object physics and authority**
+   - **PASS:**
+     - the throw releases immediately for the thrower
+     - the server-authoritative result converges consistently across clients within a short observable window
+     - small temporary prediction differences are acceptable if they resolve cleanly
+     - clients can't control where the objective is
+   - **FAIL:** duplicate objects, persistent disagreement, large teleports, or a client gains authority over the objective that it could exploit.
+   - Record the divergence actually observed and tune from real results. There's no fixed stud threshold.
+8. **Mouse, touch and controller throw feel**
+   - **Test:** throws at dummies 10, 20 and 30 studs away, plus a moving one.
+   - **PASS:** touch reaches at least about 70% of the mouse hit rate, and testers say "it went where I meant".
+   - **FAIL:** an input method can't realistically hit moving targets, or touch aiming is ambiguous.
+   - A physical controller is not required for the first gate, but controller support must be tested before Early Access.
+9. **Mobile ergonomics**
+   - **PASS:**
+     - on a real phone, the thumbstick and 4 buttons are reachable without moving your hands
+     - you can dash and charge-throw while moving
+     - at most 1 accidental press in 5 minutes
+     - nothing overlaps Roblox's built-in UI
+     - works in both landscape orientations and with notches
+   - **FAIL:** a core action needs three thumbs.
+   - **First risk to test:** with throws that follow the camera, the right thumb has to steer the camera and press throw at the same time.
+10. **Out-of-bounds reset**
+    - **Test:** 20 falls into hazards, out of bounds, the void, and via the Reset button.
+    - **PASS:**
+      - every one repositions the player within the target penalty time of about 2 seconds
+      - a falling carrier drops the pumpkin
+      - a pumpkin that goes out of bounds resets
+      - player state is preserved
+      - Reset uses the same path
+      - the player is never respawned next to the pumpkin or an attacker
+    - **FAIL:** a player stuck in the void, a double respawn, a lost objective, or a broken state that forces a rebuild.
+11. **Server health and replication**
+    - **Judged by:**
+      - stable frame and simulation timing
+      - no sustained backlog
+      - no replication delay that keeps accumulating
+      - no growing memory use
+      - no noticeable gameplay degradation during the test
+    - Record whatever Studio and server metrics are available at test time. There is no single universal threshold.
+    - Multi-client Studio testing on one PC is valid for replication and server behavior, but **not** for client FPS or device performance.
+
+### Physics-model comparison
+
+1. Review the *current* official Roblox documentation for Server Authority and traditional network ownership.
+2. Build the smallest isolated experiments that compare:
+   - local movement responsiveness
+   - validated dash impact
+   - knockback
+   - ragdoll
+   - ownership and authority of the thrown objective
+3. Choose the more promising architecture and use it for the full greybox.
+4. Go back to the other architecture only if the chosen one hits a blocking failure.
+
+Two complete parallel implementations will not be built.
+
+### Device testing
+
+- **Real phones:** testing on a real phone is required before public Early Access. Studio's touch emulation is not sufficient evidence of good mobile UX.
+- **Private test place:** a private Roblox test place may be needed later. Nothing is published without explicit approval immediately before that specific action.
+
+### Go/no-go at the end of the gate (about October 10)
+
+- **GO:**
+  - criteria 1, 2, 3, 5, 6 and 7 are PASS or NEEDS TUNING
+  - criterion 4 passes or has adopted its fallback
+  - no security FAIL
+- **SIMPLIFY:**
+  - if ragdoll fails, use the tumble animation
+  - if knockback fails, use reduced knockback
+  - either way, the launch date holds
+- **SCOPE CONVERSATION:** if criterion 1 or 5 fails, the core isn't working, so we reassess the launch slice.
 
 ## Repository
 
@@ -56,6 +365,24 @@ None of the following exist yet:
 - monsters
 - progression systems
 - production UI
+
+## Preproduction decision log
+
+Decisions are resolved in this order. A decision is marked locked only once it has been approved.
+
+1. Constraints: team, timeline, launch target, platforms. **Locked.**
+2. Audience, skill philosophy, and permanent monster identity versus seasonal Halloween identity. **Locked.**
+3. Core loop: shared verbs, hit model, elimination. **Locked.**
+4. Physics and network feasibility greybox. **Acceptance criteria locked.** Documentation review done. *The first experiment plan is awaiting approval. Not built yet.*
+5. Keep the Pumpkin ruleset.
+6. Session structure.
+7. Monster framework.
+8. Map framework.
+9. Art direction.
+10. Progression and monetization.
+11. Launch scope, confirmed against the actual schedule.
+12. Clip and social features.
+13. The GDD.
 
 ## How to maintain this file
 
