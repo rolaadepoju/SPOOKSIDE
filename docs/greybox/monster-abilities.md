@@ -113,10 +113,56 @@ Changes made for human playtests:
   - A screen capture confirmed the banner, the compact view and the expanded view. The MCP capture showed the UI layer only, so the 3D primitive visuals still haven't been seen.
 - **Testing order:** a solo warm-up, then a 2-player smoke test, then a 4-player identity session. Record repeated patterns, not one-off moments.
 
-## Not yet verified
+## Pre-playtest mechanical pass (2026-10-07)
 
-- **Human playtests:** whether the roles feel distinct and whether the abilities are fun, using the 5 questions from the plan.
-- **Normal multi-client sessions with real players using abilities on each other.** Only dummies were targets here.
-- **Touch and controller input for the ability.**
-- **Readability** of the telegraphs and pumpkin heat for real players.
+Run in a solo Studio session. Dummies acted through the test hooks (`tAbility`, `tGrab`, `tHit`), and the player acted through real key input.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | **Charged throws hitting another actor** (target 12 studs away) | **Pass.** 3 of 3 charged throws (charge 1.00) landed **heavy**, and 3 of 3 quick throws (charge 0.13–0.15) landed **light**. Every throw passed within 1.8–2.2 studs of the target. |
+| 2 | **Witch nudge after the ground damping** | **Pass.** The loose pumpkin travelled **7.7 studs** and settled in 1.4 s, the same on all 3 gusts. It was 25 studs before the damping fix, so the concern that the Witch out-steals the Ghost is resolved. |
+| 3 | **Pounce against walls and ledges** (jump then Pounce) | **Pass.** The root peaked at 68.4–69.1, so the feet reached about 66. That's below the 12-stud wall top (72) and the highest crate (68), and the Werewolf ended on neither in 4 tries. One wall-corner reading of 60.6 didn't reproduce: a repeat landed normally (Freefall → Landed → Running, upright at 62.7). |
+| 4 | **Heavy Pounce vs phased Ghost** | **Pass.** The heavy hit **landed**, because phase ignores only light hits. |
+| 4 | **Light (carrier) Pounce vs phased Ghost** | **Pass.** **Ignored** (`pounce … light hit … ignored (phased)`). |
+| 4 | **Gust vs phased Ghost** | **Pass.** **Ignored** (`gust … light hit … ignored (phased)`). |
+| 4 | **Heavy Pounce vs collapsed Skeleton** | **Pass.** **Landed** (HEAVY) and **cancelled the reassembly**. |
+| 4 | **Gust vs collapsed Skeleton** (dummy, and the player) | **Pass.** **No effect** ("pushed 0"). The Skeleton reassembled normally and shoved the Witch. |
+| 5/6 | **Heavy hits on a phased Ghost or a collapsed Skeleton** | **Pass.** Covered above, plus the earlier `tHit` and heavy-dash checks. |
+| 7 | **Phased Ghost carrier hit by a heavy Pounce** | **Pass.** **Dropped** (`dropped … heavy hit, caused by wolf`). |
+| 7 | **Phased Ghost carrier hit by a Gust** | **Pass.** **Kept the pumpkin.** |
+| 8 | **3D telegraphs** (client highlight sampled while the dummy used each ability) | **Pass.** Pounce: red fill (255,40,40). Gust: magenta (255,0,255) plus a cone part. Collapse: yellow (255,230,80) plus a reassembly ring. Phase: cyan (120,255,255). Monster tints and features rebuilt correctly when the monster changed. Screen captures confirmed the Witch hat, the Skeleton eyes, Ghost translucency and the carried pumpkin. |
+| 8 | **Lit Fuse glow** | **Fixed, then passed.** See the photosensitivity fix below. Captures show low heat as orange and high heat as larger and red, with strong red floor light. |
+| 9 | **Objective leaves the arena** | **Pass.** It was back at home in 0.7 s. |
+| 9 | **Objective stranded on unreachable geometry** | **Failed, fixed, passed.** See the stranded-pumpkin fix below. |
+| 10 | **Stuck-character safety net** | **Pass (deterministic).** A failed get-up was forced by tipping the dummy onto its side in FallingDown right after recovery. The net caught 3 of 3 (`stuck recovery … state=FallingDown upright=false`) and returned the character to upright and running. **Physical repro not achieved:** collapsing under a test-only 2.1-stud ceiling left the dummy upright and mobile (Running, once Climbing at the edge), so the net correctly didn't fire. |
+
+### Fix: Lit Fuse glow strobed above 3 flashes per second
+
+- **Symptom:** the glow and its light toggled on and off at about **14–32 toggles per second** (7–16 flashes per second). That's well above the **3 flashes per second** photosensitive-seizure threshold (WCAG 2.3.1). It had to be fixed before any human tests.
+- **First fix:** a smooth sine pulse whose rate rises with heat, `0.75 + heat × 2.25` Hz, so at most 3 Hz.
+- **Second bug, found by measuring:** pulses still measured about 3.6 per second at high heat. The pulse was `sin(os.clock() × rate)`, and the rate changes every time heat steps (10 times a second). Because `os.clock()` is large, each rate change jumped the phase by hundreds of radians, producing about 10 abrupt brightness jumps per second, which is a strobe in disguise.
+- **Final fix:** the phase is accumulated per frame (`pulsePhase += rate × deltaTime`).
+- **Measured after the fix:**
+  - pulses per second by heat quarter: 1.38, 1.32, 2.22 and 2.65, all at or under 3
+  - largest frame-to-frame jump of about 0.06–0.07 on a 0.6–1.0 pulse, which is smooth
+  - one 0.82 jump at the moment of pickup, when the glow switches on. That's a single event, not a repeating flash.
+- **Also made steady instead of strobing:** the Pounce wind-up flicker (was 10 Hz) and the hit-stop flash (was 15 Hz).
+
+### Fix: stranded pumpkin (soft-lock)
+
+- **Symptom:** a loose pumpkin resting on top of WallA (12 studs) stayed there for 20 s and would have stayed indefinitely. Nobody can jump or pounce that high.
+- **It can happen in normal play:** an upward charged throw arcs about 14 studs high.
+- **Fix:** `serverObjectiveRules` now respawns a loose pumpkin at home once it has been loose (not held) for `LOOSE_RESPAWN_TIME = 10` s, unless it's already home. The timer restarts when someone grabs it.
+- **Verified:** the stranded pumpkin respawned at home. It took 7.1 s because it had already been loose since the session started.
+- **Playtest question:** this also respawns a pumpkin left alone on open floor for 10 s. Check whether that feels right.
+
+## Not yet verified (requires humans or hardware)
+
+- **Human fun, balance and role identity** (the 5 questions).
+- **Truly simultaneous live-client input** for contested grabs. The Studio tools can't press keys in two windows at once.
+- **Ability hits between two real player clients,** from both sides. Here dummies were the targets, or dummies attacked the player.
+- **Real phone controls.** There's no on-screen ability button yet.
+- **Controller controls.**
+- **Real-device performance,** including the CPU cost of resimulation on phones.
+- **The floating monster label** (the billboard letter) hasn't been seen in a capture. The highlights and features were.
 - **Artificial latency is out of scope by project decision.**

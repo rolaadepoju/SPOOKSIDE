@@ -1018,12 +1018,41 @@ local function serverActorRules(actor: Actor, now: number)
 	end
 end
 
-local function serverObjectiveRules()
+-- Server-only: when the pumpkin last became loose (nil while it's held).
+local looseSince: number? = nil
+
+local function serverObjectiveRules(now: number)
 	local obj = objective
-	if obj and holderId() == 0 and obj.part.Position.Y < floorY() - SimConfig.OOB_DEPTH then
+	if not obj then
+		return
+	end
+	if holderId() ~= 0 then
+		looseSince = nil
+		return
+	end
+	if obj.part.Position.Y < floorY() - SimConfig.OOB_DEPTH then
 		resetObjective()
+		looseSince = now
 		Sim.stats.objectiveResets += 1
 		log("objective out of bounds, reset")
+		return
+	end
+	-- Stranded-pumpkin safety net: a pumpkin can come to rest somewhere nobody can reach
+	-- (verified: on top of a 12-stud wall it stayed forever). A loose, untouched pumpkin that
+	-- isn't already at home respawns there after LOOSE_RESPAWN_TIME.
+	looseSince = looseSince or now
+	if now - looseSince >= SimConfig.LOOSE_RESPAWN_TIME then
+		looseSince = now
+		if (obj.part.Position - obj.home.Position).Magnitude > 3 then
+			resetObjective()
+			Sim.stats.objectiveResets += 1
+			log(
+				string.format(
+					"objective loose for %ds, respawned at home",
+					SimConfig.LOOSE_RESPAWN_TIME
+				)
+			)
+		end
 	end
 end
 
@@ -1173,7 +1202,7 @@ local function step(deltaTime: number)
 		serverDashHits(now)
 		serverPounceHits(now)
 		serverThrownHits(now)
-		serverObjectiveRules()
+		serverObjectiveRules(now)
 		serverModeRules(now, deltaTime)
 		serverRoundReset(now)
 	end

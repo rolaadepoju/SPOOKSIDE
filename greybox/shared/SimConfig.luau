@@ -59,6 +59,7 @@ return table.freeze({
 	THROWN_HIT_RADIUS = 4,
 	CARRY_OFFSET = Vector3.new(0, 4.5, 0),
 	PUMPKIN_GROUND_DAMPING = 4, -- per second; a loose ball otherwise rolls off the map
+	LOOSE_RESPAWN_TIME = 10, -- seconds a loose, untouched pumpkin may sit before respawning at home
 
 	-- Keep the Pumpkin (minimum mode logic)
 	FUSE_TIME = 9, -- seconds of holding to reach maximum heat

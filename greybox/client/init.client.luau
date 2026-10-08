@@ -245,9 +245,12 @@ local function num(instance: Instance, name: string): number
 	return if typeof(value) == "number" then value else 0
 end
 
-RunService.RenderStepped:Connect(function()
+-- Accumulated phase for the heat pulse. sin(clock * rate) jumps phase whenever the rate
+-- changes (clock is large), which reads as a strobe; integrating the phase keeps it smooth.
+local pulsePhase = 0
+
+RunService.RenderStepped:Connect(function(deltaTime: number)
 	local now = time()
-	local clock = os.clock()
 
 	-- Monsters and ability telegraphs
 	local alive: { [Model]: boolean } = {}
@@ -271,8 +274,8 @@ RunService.RenderStepped:Connect(function()
 		local pounceStart = num(model, "pwStart")
 		if pounceStart > 0 then
 			fill, outline, fillAlpha = Color3.fromRGB(255, 40, 40), Color3.fromRGB(255, 0, 0), 0.1
-			if now < pounceStart and math.floor(clock * 20) % 2 == 0 then
-				fillAlpha = 0.6 -- wind-up flicker
+			if now < pounceStart then
+				fillAlpha = 0.45 -- wind-up: steady, not a strobe
 			end
 		end
 		local phased = monster == "ghost" and now < num(model, "phEnd")
@@ -292,8 +295,8 @@ RunService.RenderStepped:Connect(function()
 				Color3.fromRGB(255, 230, 80), Color3.fromRGB(255, 255, 0), 0.2
 		end
 		if num(model, "hStart") > 0 then
-			outline = Color3.fromRGB(255, 255, 255) -- hit-stop flash
-			fillAlpha = if math.floor(clock * 30) % 2 == 0 then 0 else 0.5
+			outline = Color3.fromRGB(255, 255, 255) -- hit-stop: steady bright fill, not a strobe
+			fillAlpha = 0.1
 		end
 		visual.highlight.FillColor = fill
 		visual.highlight.OutlineColor = outline
@@ -335,12 +338,16 @@ RunService.RenderStepped:Connect(function()
 	if obj then
 		heatGlow.CFrame = obj.part.CFrame
 		if holder ~= 0 and heat > 0 then
-			local flickerRate = 2 + heat * 18
-			local on = math.sin(clock * flickerRate * math.pi * 2) > 0
+			-- Smooth pulse, never faster than 3 Hz. An on/off flicker reached ~7-16 flashes per
+			-- second, above the 3-per-second photosensitive-seizure threshold (WCAG 2.3.1).
+			-- Escalation now comes from pulse rate, colour, size and brightness instead.
+			local pulseHz = 0.75 + heat * 2.25
+			pulsePhase = (pulsePhase + pulseHz * deltaTime) % 1
+			local pulse = 0.5 + 0.5 * math.sin(pulsePhase * math.pi * 2)
 			heatGlow.Color = Color3.fromRGB(255, math.floor(140 * (1 - heat)), 0)
-			heatGlow.Transparency = if on then 0.75 - heat * 0.45 else 0.9
+			heatGlow.Transparency = 0.85 - heat * 0.5 * (0.6 + 0.4 * pulse)
 			heatGlow.Size = Vector3.one * (3.5 + heat * 2)
-			heatLight.Brightness = if on then 1 + heat * 5 else 0.5
+			heatLight.Brightness = (1 + heat * 5) * (0.6 + 0.4 * pulse)
 			heatLight.Color = heatGlow.Color
 		else
 			heatGlow.Transparency = 1
