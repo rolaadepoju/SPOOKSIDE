@@ -1,0 +1,51 @@
+{
+  "name": "SPOOKSIDE-character-spike",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": {
+        "AuthorityMode": "Server",
+        "NextGenerationReplication": "Enabled",
+        "PlayerScriptsUseInputActionSystem": "Enabled",
+        "SignalBehavior": "Deferred",
+        "UseFixedSimulation": "Enabled",
+        "StreamingEnabled": true
+      },
+      "Baseplate": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [2048, 16, 2048],
+          "Position": [0, -8, 0],
+          "Color": [0.39, 0.37, 0.38],
+          "Locked": true
+        }
+      }
+    },
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
+    },
+    "ReplicatedStorage": {
+      "Greybox": {
+        "$path": "greybox/shared"
+      },
+      "CharSpike": {
+        "$path": "spikes/character/shared"
+      }
+    },
+    "ServerScriptService": {
+      "CharSpike": {
+        "$path": "spikes/character/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "CharSpike": {
+          "$path": "spikes/character/client"
+        }
+      }
+    }
+  }
+}

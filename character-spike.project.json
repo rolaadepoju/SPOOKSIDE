@@ -1,0 +1,26 @@
+{
+  "name": "SPOOKSIDE-character-spike",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Greybox": {
+        "$path": "greybox/shared"
+      },
+      "CharSpike": {
+        "$path": "spikes/character/shared"
+      }
+    },
+    "ServerScriptService": {
+      "CharSpike": {
+        "$path": "spikes/character/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "CharSpike": {
+          "$path": "spikes/character/client"
+        }
+      }
+    }
+  }
+}

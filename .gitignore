@@ -20,3 +20,6 @@ Thumbs.db
 
 # Generated Blender exports
 art/export/
+
+# Blender auto-backups
+*.blend1

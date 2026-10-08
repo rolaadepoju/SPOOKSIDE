@@ -1,0 +1,14 @@
+F01_bad_bone_name BONE_MISSING
+F02_missing_socket SOCKET_MISSING
+F03_gameplay_socket SOCKET_GAMEPLAY
+F04_oversized BOUNDS_HEIGHT
+F05_too_many_triangles BUDGET_TRIANGLES
+F06_too_many_materials BUDGET_MATERIALS
+F07_wrong_scale SCALE
+F08_unapplied_transforms ARMATURE_TRANSFORM
+F09_unweighted_vertices WEIGHTS_MISSING
+F10_too_many_influences WEIGHTS_INFLUENCES
+F11_too_thin BOUNDS_TOO_THIN
+F12_unprefixed_extra_bone BONE_UNKNOWN
+F13_oversized_texture BUDGET_TEXTURE
+F14_hat_in_carry_volume CARRY_CLEARANCE

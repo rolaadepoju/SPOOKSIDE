@@ -1234,7 +1234,8 @@ local function buildActor(model: Model): Actor?
 	local limbs: { BasePart } = {}
 	local limbCollide: { [BasePart]: boolean } = {}
 	for _, child in model:GetChildren() do
-		if child:IsA("BasePart") and child ~= root then
+		-- Spike branch: skin parts parented to the character are cosmetic, never ragdoll limbs.
+		if child:IsA("BasePart") and child ~= root and child:GetAttribute("cosmetic") ~= true then
 			table.insert(limbs, child)
 			limbCollide[child] = child.CanCollide
 		end

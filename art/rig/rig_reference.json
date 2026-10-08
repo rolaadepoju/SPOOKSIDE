@@ -1,0 +1,127 @@
+{
+  "contract": "SPOOKSIDE gameplay rig reference (SS_GameplayRig)",
+  "status": "measured 2026-10-07 in the character-framework spike",
+  "source": {
+    "builder": "Players:CreateHumanoidModelFromDescription(HumanoidDescription, Enum.HumanoidRigType.R15)",
+    "templateScales": { "HeightScale": 1, "WidthScale": 1, "DepthScale": 1, "HeadScale": 1, "BodyTypeScale": 0.3, "ProportionScale": 1 },
+    "bodyParts": "default (all HumanoidDescription body part ids 0)",
+    "studioVersion": "0.742.0.7421053",
+    "authorityMode": "Server",
+    "note": "Players spawn as StarterCharacter = this template with CharacterAutoLoads off and LoadCharacter() called by the server. Verified: the account's real avatar (scales 0.90/0.70/0.85/1.00, BodyType 0, Proportion 0.5, 15 accessories) did not leak into the spawned character (scales 1/1/1/1, BodyType 0.3, Proportion 1, 0 accessories, part sizes identical to the template)."
+  },
+  "units": "studs; positions are in HumanoidRootPart space at rest; Y up, -Z forward (Roblox)",
+  "hull": {
+    "heightH": 5.4573,
+    "widthW_acrossArms": 3.9453,
+    "depth": 1.1606,
+    "rootAboveGround": 3.1924,
+    "bodyBoundsInRoot": { "min": [-1.9727, -3.1924, -0.5803], "max": [1.9727, 2.2648, 0.5803] },
+    "headTopAboveRoot": 2.2648,
+    "assemblyMass": 14.2551
+  },
+  "humanoid": {
+    "RigType": "R15",
+    "HipHeight": 2.1924,
+    "WalkSpeed": 16,
+    "UseJumpPower": true,
+    "JumpPower": 50,
+    "JumpHeight": 7.2,
+    "AutomaticScalingEnabled": true,
+    "Animate": "ModuleScript (the Server Authority module version)"
+  },
+  "parts": {
+    "HumanoidRootPart": { "class": "Part",     "size": [2, 2, 1],                "posInRoot": [0, 0, 0],             "mass": 2.8,    "runtimeCanCollide": true },
+    "LowerTorso":       { "class": "MeshPart", "size": [1.9914, 0.4007, 1.004],  "posInRoot": [0, -0.8, 0],          "mass": 0.5607, "runtimeCanCollide": true },
+    "UpperTorso":       { "class": "MeshPart", "size": [1.9432, 1.698, 1.004],   "posInRoot": [0, 0.249, 0],         "mass": 2.319,  "runtimeCanCollide": true },
+    "Head":             { "class": "MeshPart", "size": [1.159, 1.182, 1.1606],   "posInRoot": [0, 1.6738, 0],        "mass": 0.7729, "runtimeCanCollide": true },
+    "LeftUpperArm":     { "class": "MeshPart", "size": [1.0011, 1.2416, 1.0019], "posInRoot": [-1.4721, 0.4276, 0],  "mass": 0.8717, "runtimeCanCollide": false },
+    "LeftLowerArm":     { "class": "MeshPart", "size": [1.0011, 1.1175, 1.0019], "posInRoot": [-1.4721, -0.2021, 0], "mass": 0.7846, "runtimeCanCollide": false },
+    "LeftHand":         { "class": "MeshPart", "size": [0.9843, 0.3158, 1.0283], "posInRoot": [-1.4721, -0.8659, 0], "mass": 0.2237, "runtimeCanCollide": false },
+    "RightUpperArm":    { "class": "MeshPart", "size": [1.0011, 1.2416, 1.0019], "posInRoot": [1.4721, 0.4276, 0],   "mass": 0.8717, "runtimeCanCollide": false },
+    "RightLowerArm":    { "class": "MeshPart", "size": [1.0011, 1.1175, 1.0019], "posInRoot": [1.4721, -0.2021, 0],  "mass": 0.7846, "runtimeCanCollide": false },
+    "RightHand":        { "class": "MeshPart", "size": [0.9843, 0.3158, 1.0283], "posInRoot": [1.4721, -0.8659, 0],  "mass": 0.2237, "runtimeCanCollide": false },
+    "LeftUpperLeg":     { "class": "MeshPart", "size": [0.9928, 1.3629, 0.9727], "posInRoot": [-0.5, -1.4714, 0],    "mass": 0.9214, "runtimeCanCollide": false },
+    "LeftLowerLeg":     { "class": "MeshPart", "size": [0.9928, 1.3007, 0.9728], "posInRoot": [-0.5, -2.3339, 0],    "mass": 0.8794, "runtimeCanCollide": false },
+    "LeftFoot":         { "class": "MeshPart", "size": [1.0089, 0.312, 1.0011],  "posInRoot": [-0.5, -3.0364, 0],    "mass": 0.2206, "runtimeCanCollide": false },
+    "RightUpperLeg":    { "class": "MeshPart", "size": [0.9928, 1.3629, 0.9727], "posInRoot": [0.5, -1.4714, 0],     "mass": 0.9214, "runtimeCanCollide": false },
+    "RightLowerLeg":    { "class": "MeshPart", "size": [0.9928, 1.3007, 0.9728], "posInRoot": [0.5, -2.3339, 0],     "mass": 0.8794, "runtimeCanCollide": false },
+    "RightFoot":        { "class": "MeshPart", "size": [1.0089, 0.312, 1.0011],  "posInRoot": [0.5, -3.0364, 0],     "mass": 0.2206, "runtimeCanCollide": false }
+  },
+  "partCommon": { "density": 0.7, "canQuery": true, "canTouch": true, "massless": false, "collisionFidelity": "Box", "allRotationsAtRest": [0, 0, 0] },
+  "hierarchy": {
+    "HumanoidRootPart": ["LowerTorso"],
+    "LowerTorso": ["UpperTorso", "LeftUpperLeg", "RightUpperLeg"],
+    "UpperTorso": ["Head", "LeftUpperArm", "RightUpperArm"],
+    "LeftUpperArm": ["LeftLowerArm"], "LeftLowerArm": ["LeftHand"],
+    "RightUpperArm": ["RightLowerArm"], "RightLowerArm": ["RightHand"],
+    "LeftUpperLeg": ["LeftLowerLeg"], "LeftLowerLeg": ["LeftFoot"],
+    "RightUpperLeg": ["RightLowerLeg"], "RightLowerLeg": ["RightFoot"]
+  },
+  "joints": {
+    "animationConstraintCommon": { "isKinematic": true, "maxTorque": 3000, "maxForce": 0 },
+    "animationConstraints": [
+      { "name": "Root",          "child": "LowerTorso",    "a0": "HumanoidRootPart.RootRigAttachment",  "a1": "LowerTorso.RootRigAttachment" },
+      { "name": "Waist",         "child": "UpperTorso",    "a0": "LowerTorso.WaistRigAttachment",       "a1": "UpperTorso.WaistRigAttachment" },
+      { "name": "Neck",          "child": "Head",          "a0": "UpperTorso.NeckRigAttachment",        "a1": "Head.NeckRigAttachment" },
+      { "name": "LeftShoulder",  "child": "LeftUpperArm",  "a0": "UpperTorso.LeftShoulderRigAttachment",  "a1": "LeftUpperArm.LeftShoulderRigAttachment" },
+      { "name": "LeftElbow",     "child": "LeftLowerArm",  "a0": "LeftUpperArm.LeftElbowRigAttachment",   "a1": "LeftLowerArm.LeftElbowRigAttachment" },
+      { "name": "LeftWrist",     "child": "LeftHand",      "a0": "LeftLowerArm.LeftWristRigAttachment",   "a1": "LeftHand.LeftWristRigAttachment" },
+      { "name": "RightShoulder", "child": "RightUpperArm", "a0": "UpperTorso.RightShoulderRigAttachment", "a1": "RightUpperArm.RightShoulderRigAttachment" },
+      { "name": "RightElbow",    "child": "RightLowerArm", "a0": "RightUpperArm.RightElbowRigAttachment", "a1": "RightLowerArm.RightElbowRigAttachment" },
+      { "name": "RightWrist",    "child": "RightHand",     "a0": "RightLowerArm.RightWristRigAttachment", "a1": "RightHand.RightWristRigAttachment" },
+      { "name": "LeftHip",       "child": "LeftUpperLeg",  "a0": "LowerTorso.LeftHipRigAttachment",       "a1": "LeftUpperLeg.LeftHipRigAttachment" },
+      { "name": "LeftKnee",      "child": "LeftLowerLeg",  "a0": "LeftUpperLeg.LeftKneeRigAttachment",    "a1": "LeftLowerLeg.LeftKneeRigAttachment" },
+      { "name": "LeftAnkle",     "child": "LeftFoot",      "a0": "LeftLowerLeg.LeftAnkleRigAttachment",   "a1": "LeftFoot.LeftAnkleRigAttachment" },
+      { "name": "RightHip",      "child": "RightUpperLeg", "a0": "LowerTorso.RightHipRigAttachment",      "a1": "RightUpperLeg.RightHipRigAttachment" },
+      { "name": "RightKnee",     "child": "RightLowerLeg", "a0": "RightUpperLeg.RightKneeRigAttachment",  "a1": "RightLowerLeg.RightKneeRigAttachment" },
+      { "name": "RightAnkle",    "child": "RightFoot",     "a0": "RightLowerLeg.RightAnkleRigAttachment", "a1": "RightFoot.RightAnkleRigAttachment" }
+    ],
+    "ballSocketLimits": {
+      "note": "All enabled with LimitsEnabled and TwistLimitsEnabled. Shoulder sockets attach to child 'JointRotation' attachments under the shoulder rig attachments (Avatar Joint Upgrade).",
+      "Waist":    { "upperAngle": 20,  "twistLower": -40,  "twistUpper": 20 },
+      "Neck":     { "upperAngle": 45,  "twistLower": -40,  "twistUpper": 40 },
+      "Shoulder": { "upperAngle": 110, "twistLower": -85,  "twistUpper": 85 },
+      "Elbow":    { "upperAngle": 20,  "twistLower": 5,    "twistUpper": 120 },
+      "Wrist":    { "upperAngle": 30,  "twistLower": -10,  "twistUpper": 10 },
+      "Hip":      { "upperAngle": 40,  "twistLower": -5,   "twistUpper": 80 },
+      "Knee":     { "upperAngle": 5,   "twistLower": -120, "twistUpper": -5 },
+      "Ankle":    { "upperAngle": 10,  "twistLower": -10,  "twistUpper": 10 }
+    }
+  },
+  "attachments": {
+    "HumanoidRootPart": { "RootAttachment": [0, 0, 0], "RootRigAttachment": [0, -1, 0] },
+    "LowerTorso": {
+      "RootRigAttachment": [0, -0.2, 0], "WaistRigAttachment": [0, 0.2, 0],
+      "LeftHipRigAttachment": [-0.5, -0.2, 0], "RightHipRigAttachment": [0.5, -0.2, 0],
+      "WaistCenterAttachment": [0, -0.2, 0], "WaistFrontAttachment": [0, -0.2, -0.5], "WaistBackAttachment": [0, -0.2, 0.5]
+    },
+    "UpperTorso": {
+      "WaistRigAttachment": [0, -0.849, 0], "NeckRigAttachment": [0, 0.849, 0], "NeckAttachment": [0, 0.849, 0],
+      "LeftShoulderRigAttachment": [-0.9716, 0.5975, 0], "RightShoulderRigAttachment": [0.9716, 0.5975, 0],
+      "LeftCollarAttachment": [-0.9716, 0.849, 0], "RightCollarAttachment": [0.9716, 0.849, 0],
+      "BodyFrontAttachment": [0, -0.2122, -0.502], "BodyBackAttachment": [0, -0.2122, 0.502]
+    },
+    "Head": {
+      "NeckRigAttachment": [0, -0.5758, 0], "HatAttachment": [0, 0.5896, 0], "HairAttachment": [0, 0.5896, 0],
+      "FaceFrontAttachment": [0, 0, -0.5813], "FaceCenterAttachment": [0, -0.094, 0]
+    },
+    "LeftUpperArm": { "LeftShoulderRigAttachment": [0.5005, 0.4189, 0], "LeftShoulderAttachment": [0, 0.6208, 0], "LeftElbowRigAttachment": [0.0005, -0.3549, 0] },
+    "LeftLowerArm": { "LeftElbowRigAttachment": [0.0005, 0.2748, 0], "LeftWristRigAttachment": [0.0005, -0.5322, 0] },
+    "LeftHand": { "LeftWristRigAttachment": [0.0005, 0.1316, 0], "LeftGripAttachment": { "pos": [0, -0.1578, 0], "rotDeg": [-90, 0, 0] } },
+    "RightUpperArm": { "RightShoulderRigAttachment": [-0.5005, 0.4189, 0], "RightShoulderAttachment": [0, 0.6208, 0], "RightElbowRigAttachment": [0, -0.355, 0] },
+    "RightLowerArm": { "RightElbowRigAttachment": [0, 0.2747, 0], "RightWristRigAttachment": [0, -0.5322, 0] },
+    "RightHand": { "RightWristRigAttachment": [0, 0.1316, 0], "RightGripAttachment": { "pos": [0, -0.1578, 0], "rotDeg": [-90, 0, 0] } },
+    "LeftUpperLeg": { "LeftHipRigAttachment": [0, 0.4714, 0], "LeftKneeRigAttachment": [0, -0.4493, 0] },
+    "LeftLowerLeg": { "LeftKneeRigAttachment": [0, 0.4132, 0], "LeftAnkleRigAttachment": [0, -0.5965, 0] },
+    "LeftFoot": { "LeftAnkleRigAttachment": [0, 0.106, 0], "LeftFootAttachment": [0.0184, -0.1596, -0.0503] },
+    "RightUpperLeg": { "RightHipRigAttachment": [0, 0.4714, -0.0001], "RightKneeRigAttachment": [0, -0.4492, 0] },
+    "RightLowerLeg": { "RightKneeRigAttachment": [0, 0.4134, 0], "RightAnkleRigAttachment": [0, -0.5965, 0.0001] },
+    "RightFoot": { "RightAnkleRigAttachment": [0, 0.106, 0.0001], "RightFootAttachment": [-0.0184, -0.1596, -0.0503] }
+  },
+  "greyboxGameplayContext": {
+    "carryOffsetInRoot": [0, 4.5, 0],
+    "pumpkinDiameter": 2.5,
+    "pumpkinUndersideAboveHeadTop": 0.9852,
+    "hitDetection": "server distance checks around HumanoidRootPart (greybox SimConfig radii)"
+  }
+}
