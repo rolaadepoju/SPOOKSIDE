@@ -305,7 +305,11 @@ Record every change to a PROVISIONAL target: date, item, old, new, evidence.
 
 | Date | Item | Change | Evidence |
 |---|---|---|---|
-| | | | |
+| 2026-10-08 | Triangles per default skin (≤ 8,000) | Kept. Werewolf default at **7,946** (54 headroom). The first full build was 10.5k; it was brought in through tuft segment counts, lower-res small primitives and the body decimation target, with no visible loss at gameplay distance. | `docs/art/werewolf/werewolf-production.md` (Pass B/G, Pass F); validator PASS |
+| 2026-10-08 | Werewolf shoulder span (1.25–1.5 × W) | **Deviation:** shipped at **1.05 × W** (4.14 studs). Widening to 1.16 × W (shoulder mass and outer clumps out 0.22) still validated, but read as boxy boulder shoulders, the "Michelin" failure from Pass A. The mass is carried by the hump and crest instead. **Proposed:** revise the target to 1.0–1.2 × W *plus* a hump that rises above the shoulder line. | `art/renders/werewolf/sheet_g5_shoulders.png` (rejected wide test) against `b4_front.png` |
+| 2026-10-08 | Werewolf head share (25–30%) | **Deviation:** **36%** including the ears (1.98 of 5.43). Kept: the ears are the wolf-identity carrier at thumbnail size (Pass A). Without the ears, the head is about 27%. | `tools/blender/werewolf` measurement; `passA2_thumb.png` |
+| 2026-10-08 | Material roughness (satin 0.45–0.65) | Corrected from an initial 0.85 to **0.6**. Satin speculars define the big forms in moonlight without a plastic look. | `sheet_e2_lighting.png` |
+| 2026-10-08 | Impact darkening (80–140 ms) and FOV punch (+4–6°) | The Ink Snap prototype uses 2 ink frames (67 ms) plus a 150 ms ease-out (inside the range), and the sketch now specifies a +5° FOV punch over about 150 ms. | `sheet_i1_inksnap.png` |
 
 ## 16. Blender safety rule (LOCKED, repeated from rig contract §15)
 

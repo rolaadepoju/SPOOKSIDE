@@ -243,7 +243,7 @@ An upper mouth plate and throat (dark red, on Head) now sit between the snout un
 - **Victim exaggeration:** the victim's own ragdoll launch pose, plus a 1-frame `Highlight` in pale cream at 0.4 FillTransparency.
 - **Claw rakes:** 3 pre-authored crescent meshes, or a Beam with a texture, oriented along the server's hit direction. Scale-in over 1 frame, then fade and stretch over 6.
 - **Pulse:** a `PointLight` at the contact, warm, ramping 0 → peak → 0 over 4 frames.
-- **Camera:** an FOV punch of about −3° for 3 frames plus a small impulse (local player only, with a reduced-motion setting).
+- **Camera:** an FOV punch of +5° over about 150 ms (art bible §13 heavy tier) plus a short decaying impulse of about 0.2 s (local player only, with a reduced-motion setting).
 
 **Weaknesses:** from this camera, the attacker's mass overlaps the victim, which muddles the contact. Ink-frame staging should favour a side-on pair. The rakes are a single bright value; a two-tone cream/amber rake would add depth.
 

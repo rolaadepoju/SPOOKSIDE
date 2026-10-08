@@ -217,7 +217,7 @@ def final_material(name, image, emissive=False):
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.image = image
     nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = 0.85
+    bsdf.inputs["Roughness"].default_value = 0.6  # art bible: satin painted vinyl 0.45-0.65
     if emissive:
         nt.links.new(tex.outputs["Color"], bsdf.inputs["Emission Color"])
         bsdf.inputs["Emission Strength"].default_value = 1.5

@@ -505,6 +505,31 @@ The full rules are in `docs/art/art-bible.md`, which keeps LOCKED rules, PROVISI
 - **To validate:** eye readability on phones, the painted look through FBX and `SurfaceAppearance`, Werewolf deformation, carry clearance against real ears and hats, multi-character readability.
 - **Production order:** Werewolf first, on branch `art/werewolf-production`. The map and final UI wait for the production-monster checkpoint.
 
+### Werewolf "The Hunchback Hunter" production status (2026-10-08, autonomous session)
+
+The branch is `art/werewolf-production`, not merged. Production `src/`, main and `greybox/monster-abilities` are untouched. Evidence is in Blender only, and **nothing has been imported into or uploaded to Studio**. The full log is in `docs/art/werewolf/werewolf-production.md`.
+
+| Pass | Status | Evidence |
+|---|---|---|
+| A Silhouette | DONE: V6 body with V7's lower head | `passA*_*.png` |
+| B Rig fit | IMPLEMENTED: frozen R15 plus 8 `X_` bones, 7 sockets; validator PASS (7,946 triangles, 2 materials, carry gap 2.41) | `validate_skin.py` |
+| C Face | PARTIAL: 5 expressions read. Weakness: at wide jaw angles, the jaw separates from the muzzle. | `sheet_c1_faces.png` |
+| D Fur under light | PARTIAL: forms read in all rigs; clump tips are banded. Weakness: from behind, a pack merges into one dark mass. | `sheet_e2_lighting.png` |
+| E Material | IMPLEMENTED: 1024² colour atlas plus a 256² eyes texture, 2 materials, satin 0.6 | `art/textures/werewolf/default/` |
+| F Final and export | IMPLEMENTED: FBX export plus a clean round trip. **Studio local import NOT YET VERIFIED** (not attempted unattended, because of the upload-checkbox risk). | Pass F log |
+| G Deformation | IMPLEMENTED (Blender): no webbing or candy-wrapping across 15 poses, after replacing heat weights with region weights plus separate arm shells | `g4_*` |
+| H Animation | PARTIAL: idle, run and Pounce keyed to the server timing (windup 0.15 s, travel 0.35 s), with presentation markers. Not imported to Roblox. | `sheet_h1_*.png` |
+| I Ink Snap | PROTOTYPE: 5-beat darkening impact (no white), plus a Roblox implementation sketch | `sheet_i1_inksnap.png` |
+| J Camera review | DONE (round 1). Finding: the carried pumpkin's owner is ambiguous (it floats about 2.4 studs above the ears). Recommend a carry pose plus a tether. | `j1_*.png` |
+| Witch carry blockout | DONE: a straight hat is safe only up to 1.4 studs. Recommend a crooked-at-rest hat. | `docs/art/witch/witch-carry-clearance.md` |
+
+**Needs a human:**
+- A Studio local import with **Upload unchecked**.
+- Design calls:
+  - the carried-pumpkin presentation;
+  - whether the 4-frame Pounce anticipation is enough;
+  - the Witch hat rule.
+
 ## Monetization: cosmetic only (locked 2026-10-07)
 
 This locks the monetization principle within Decision 10. Prices, currencies and the catalog are still open.
