@@ -216,3 +216,33 @@ An upper mouth plate and throat (dark red, on Head) now sit between the snout un
 - The run has no paw follow-through or spine wave yet, and the tail lags in idle only. Next round: offset the tail and ears 2–3 frames behind the torso in the run and the Pounce.
 - With arms forward, the lope's shoulder shingles bunch (the Pass G weakness) and show in the side view.
 - The anticipation has only 4 frames to read. That is very fast at gameplay distance; it relies on the 0.15 s server windup plus the telegraph VFX. A longer readable anticipation would be a gameplay change (not an art decision), so it's flagged for design.
+
+## Pass I: INK SNAP impact prototype, Pounce (2026-10-08)
+
+**Status:** PROTOTYPE (Blender render). Not implemented in Roblox; production `src/` is untouched.
+
+**Script:** `tools/blender/werewolf/ink_snap_prototype.py`. The victim is a placeholder capsule.
+**Sheet:** `sheet_i1_inksnap.png`. Single frames: `i1_<beat>.png`.
+
+| Beat | Frame (30 fps) | Treatment |
+|---|---|---|
+| pre | f15 | Normal night shading; the claws arrive. |
+| **ink** | **f16 = `Impact`** | The world goes ink-plum (no white). The attacker becomes a flat ink silhouette (amber eyes stay lit). The victim becomes a pale exaggerated silhouette: squashed across, stretched away, tilted back. Three cream claw-rake shards follow the attack direction, with a warm local light pulse. |
+| hold | f17 | Hit-stop hold. Colour returns, the world is still plum-tinted, the shards are still bright and the pulse is at half. |
+| follow | f19 | Normal shading. The shards stretch and fade; the victim launches into the ragdoll. |
+| settle | f24 | A clean read again. |
+
+**Safety:**
+- One ink frame per heavy hit: a Pounce has a 7 s cooldown, so this stays far below 3 Hz.
+- No full-screen white. The brightest element on the ink frame (the victim fill) was dimmed after review so it never reads as a flash.
+
+**Roblox implementation sketch (for the presentation framework, client only):**
+- Trigger on the **server-authoritative impact event**, never on a client animation marker.
+- **Plum world:** a `ColorCorrectionEffect` tween (TintColor toward plum, brightness −0.15, contrast +0.2) for 2 frames, then ease back over about 0.15 s. Local to the attacker's and victim's clients, plus spectators within range.
+- **Attacker ink silhouette:** a `Highlight` with an ink FillColor, FillTransparency 0 and a cream OutlineColor, for 1–2 frames.
+- **Victim exaggeration:** the victim's own ragdoll launch pose, plus a 1-frame `Highlight` in pale cream at 0.4 FillTransparency.
+- **Claw rakes:** 3 pre-authored crescent meshes, or a Beam with a texture, oriented along the server's hit direction. Scale-in over 1 frame, then fade and stretch over 6.
+- **Pulse:** a `PointLight` at the contact, warm, ramping 0 → peak → 0 over 4 frames.
+- **Camera:** an FOV punch of about −3° for 3 frames plus a small impulse (local player only, with a reduced-motion setting).
+
+**Weaknesses:** from this camera, the attacker's mass overlaps the victim, which muddles the contact. Ink-frame staging should favour a side-on pair. The rakes are a single bright value; a two-tone cream/amber rake would add depth.
