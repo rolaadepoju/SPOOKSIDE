@@ -17,3 +17,6 @@ roblox.yml
 # OS
 .DS_Store
 Thumbs.db
+
+# Generated Blender exports
+art/export/

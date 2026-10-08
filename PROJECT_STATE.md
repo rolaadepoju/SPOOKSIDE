@@ -414,6 +414,57 @@ Character customization is a core long-term requirement. Every monster must even
   - equipped items
 - Blender production modeling and final cosmetic creation don't start until the production character framework is ready.
 
+## Character rig and skin contract (principles locked 2026-10-07)
+
+The full contract is in `docs/art/rig-contract.md`. It keeps locked requirements, measurements, hypotheses and open questions apart. Only the locked requirements are summarized here.
+
+### Gameplay rig
+
+- One frozen, standardized gameplay template for every monster and skin, on the proven R15-compatible Humanoid foundation, under Server Authority.
+- It is never built from a player's avatar proportions.
+- Skins can never change:
+  - hitboxes
+  - collision
+  - movement
+  - jump
+  - mass
+  - ability range
+  - ability timing
+  - ragdoll behavior
+  - gameplay sockets
+  - competitive advantage
+- Hit detection stays server-side and independent of visual geometry.
+
+### Body and skin
+
+- **Locked:** the separation between the standardized gameplay body and a replaceable visual skin.
+- **Not locked:** whether visuals are built on the server, the client or both, and how meshes are bound to the body.
+
+### Ragdoll
+
+- Ragdoll acts through the gameplay rig only.
+- Skins add no mass, collision, constraints or physics.
+- Skeleton's scatter is presentation only.
+
+### Skeleton contract
+
+- An R15-compatible contract skeleton. Names come from the verified reference rig.
+- Optional `X_` cosmetic bones are allowed. They're never needed for gameplay, and they must be rest-pose safe: a skin looks acceptable with every `X_` bone at rest.
+
+### Carry and sockets
+
+- A universal carry-clearance envelope. The carry position moves up or forward for everyone, and skins are never squashed to fit it. The exact transform comes from the spike.
+- Gameplay sockets (carry, nameplate, telegraph, beacon) belong to the rig. Cosmetic sockets can vary per skin within the bounds.
+
+### Art and production
+
+- **Meshes:** the simplest technique that achieves the look. Rigid, skinned and hybrid are all allowed. Priority: recognizable art, then robustness, then mobile performance, then speed.
+- **Budgets:** they must exist, but the exact numbers aren't locked yet. Device-dependent budgets stay provisional until real-device testing.
+- **Telegraphs:** fixed telegraph shape and timing, no flashing above 3 Hz, and no large emissive areas in reserved telegraph colours.
+- **Animation:** shared animation architecture. Idle, locomotion and ability are custom per monster for Early Access. The victory slot is supported, with no custom clip required. Animation never drives gameplay timing.
+- **Pipeline:** Blender `.blend` and texture sources are canonical, `.blend` files go in Git LFS, and exports are generated.
+- **Validation:** two stages, Blender before export and Studio after import.
+
 ## Monetization: cosmetic only (locked 2026-10-07)
 
 This locks the monetization principle within Decision 10. Prices, currencies and the catalog are still open.
