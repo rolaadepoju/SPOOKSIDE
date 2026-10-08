@@ -1,6 +1,9 @@
 # SPOOKSIDE character rig and skin contract
 
-- **Status:** contract principles approved 2026-10-07. The character-framework spike (`docs/spikes/character-framework.md`) fills in the measurements and chooses the implementation.
+- **Status:**
+  - Contract principles approved 2026-10-07.
+  - The character-framework spike (`docs/spikes/character-framework.md`) has filled in the measurements and the evidence-backed implementation direction.
+  - Items that need an approved asset upload are still open.
 - **Applies to:** every monster and every skin, starting with the launch monsters Ghost, Werewolf, Witch and Skeleton.
 
 This document separates four kinds of statement. Keep them separate when editing.
@@ -246,14 +249,190 @@ There are two stages: a Blender pre-export check and a Studio post-import check.
 
 Exact numeric limits are set after the spike.
 
-## Measured values
+## 17. Presentation quality (locked 2026-10-07)
 
-Filled in by the spike from `art/rig/rig_reference.json`. Nothing here yet.
+- **Target:** presentation polish at the level of the reference you provided, or better.
+- **Benchmark only:** don't copy its characters, UI, branding, maps, animation assets, effects, names or recognizable designs. SPOOKSIDE keeps its own art direction.
 
-## Chosen implementation
+**The game must eventually support:**
+- cinematic monster reveals, and boss- or event-style presentation where it fits
+- short in-engine cutscenes, and map and mode intros
+- hero poses, and polished character animation with anticipation, impact, follow-through and recovery
+- cinematic camera paths, FOV animation, camera impulse and shake, subject framing
+- animated title cards and layered UI motion
+- lighting changes for key moments, and authored particles and VFX
+- smooth transitions between cinematic cameras and gameplay
+- polished winner and end-of-round sequences
+- a high-quality Lit Fuse presentation
+- presentation specific to each of Ghost, Werewolf, Witch and Skeleton
 
-Filled in by the spike. Nothing chosen yet.
+**Architecture requirements:**
+- The rig and animation architecture must not limit monsters to stiff, default-R15-looking motion. The underlying rig stays R15-compatible, but monsters must look and move like fully custom characters.
+- Gameplay timing stays server-authoritative. Cinematic and character animation conforms to it.
+
+**Plan for a later reusable Presentation/Cinematic framework with:**
+- camera paths, look-at targets, FOV changes and easing
+- camera impulses
+- character animation, VFX, sound and UI title-card triggers
+- lighting and post-processing cues
+- sequence cancellation and gameplay-camera restoration
+- multiplayer synchronization where needed
+
+**Mobile:** must keep the composition and the important gameplay and readability cues. Secondary particles and expensive effects can scale down.
+
+**Not the finished quality bar:** stock-looking final animation, generic tween-only cinematics and placeholder-looking presentation.
+
+## 18. Combat and ability animation (locked 2026-10-07)
+
+- **Custom attacks:** every monster gets custom-authored attack and ability animation.
+- **Not acceptable:**
+  - stock Roblox attack animations
+  - moving the character with no body acting
+  - shared arm swings reused across monsters
+  - tween-only attacks
+  - the same attack language for every monster
+- **Attack language:** every major attack considers anticipation (a readable wind-up), release (a strong key pose and clear force direction), contact and impact, follow-through, and recovery.
+- **Impact treatment is authored around the keyframe, never random particles.**
+  - **Possible tools:**
+    - stylized impact poses and short hit-stop
+    - overshoot, recoil, squash and stretch
+    - smear shapes, directional shock shapes and speed lines
+    - background darkening behind the subjects
+    - silhouette or colour-isolated impact frames
+    - camera impulse and a small FOV punch
+    - sound transients and controlled light pulses
+  - **No** giant full-screen white flashes.
+
+**Impact tiers:**
+
+| Tier | Treatment |
+|---|---|
+| **Light** | A small reaction, subtle hit-stop if any, small directional VFX and sound, almost no camera. |
+| **Heavy** | A strong contact pose, noticeable hit-stop, an impact-frame treatment, stronger VFX, a camera impulse, a stronger sound transient, and a visible launch into ragdoll. |
+| **Signature ability and Lit Fuse burst** | The highest tier: dramatic anticipation, a custom impact frame, a stronger camera and FOV impulse, layered VFX, a lighting accent and a unique sound. |
+
+**Flashes:** controlled, short and local. No repeated full-screen flashing, no strobing, and nothing that hides the objective or an opponent. The no-flashing-above-3-Hz rule still applies.
+
+**Monster-specific attack identity:**
+
+| Monster | Motion |
+|---|---|
+| **Werewolf** | Animal weight, shoulder- and head-led, a crouch before Pounce, a violent launch with claws extended, a heavy landing, an aggressive recovery. |
+| **Ghost** | Less physical: stretches and deforms, a trailing silhouette, smooth acceleration with spectral snaps. Impacts distort the body or outline rather than reading as a punch. |
+| **Witch** | Expressive casting through the shoulders, torso and casting arm. Robe and hat secondary motion. Magic visibly comes from the pose, with follow-through after release. |
+| **Skeleton** | Exaggerated cartoony motion. Segments lag and overshoot. Impacts briefly offset segments. Rattle Apart has a strong collapse pose and a satisfying reassembly snap. |
+
+**Future actions:** the framework must not be hard-coded to the current four abilities. It must allow melee, lunges, slams, throws, ranged casts, charge and multi-stage attacks, and special cinematic attacks.
+
+**Animation events:**
+- Authored markers for presentation only, for example `WindupStart`, `AttackRelease`, `Impact`, `VFX`, `SFX`, `CameraImpulse`, `Footstep`, `TrailOn`, `TrailOff` and `Recovery`.
+- Gameplay never depends on a client marker firing. The server owns timing and hit validation, and presentation synchronizes to the authoritative event.
+
+**Quality bar:** a player should recognize the monster from its motion alone. Production includes key poses, silhouette checks, timing and spacing, exaggeration, secondary motion, an impact pass, camera, VFX and audio integration, and a polish pass.
+
+## Measured values (character-framework spike, 2026-10-07)
+
+**Source:** `art/rig/rig_reference.json`. Details in `docs/spikes/character-framework.md`.
+
+**Rig:**
+- R15, `HumanoidDescription` scales Height 1, Width 1, Depth 1, Head 1, BodyType 0.3, Proportion 1, default body parts.
+- Players spawn as `StarterCharacter`, verified to ignore their avatar.
+
+**Hull:**
+
+| Measurement | Value |
+|---|---|
+| Height H | 5.4573 studs |
+| Width W, across the arms | 3.9453 |
+| Body collision width (LowerTorso) | 1.9914 |
+| Depth | 1.1606 |
+| Root above the ground | 3.1924 |
+| Head top above the root | 2.2648 |
+| Assembly mass | 14.2551 |
+| HipHeight | 2.1924 |
+
+**Joints:**
+- 15 `AnimationConstraint`s (kinematic, MaxTorque 3000) and 14 limited `BallSocketConstraint`s, with limits in the JSON.
+- At runtime only `HumanoidRootPart`, `UpperTorso`, `LowerTorso` and `Head` collide.
+
+**Contract bones:**
+- The 16 R15 part names, `HumanoidRootPart` through `RightFoot`, with the hierarchy in the JSON.
+- Each bone's head sits at the joint that drives its part. The Blender template `art/blender/rig/SS_Rig_Reference.blend` is generated from the JSON.
+
+**Coordinates:**
+- 1 Blender unit = 1 stud.
+- Blender = (−X, Z, Y + 3.1924) of Roblox root space. The template is Z-up and faces −Y, with the origin on the ground under the root.
+- Verified by our own export path; the importer round-trip is still blocked.
+
+**Envelope update:** the minimum width is measured against the body collision width (0.9 × 1.9914), not against W. W spans the arms and would fail an armless Ghost.
+
+## Chosen implementation (spike evidence; final confirmation needs an imported asset)
+
+**Gameplay body:**
+- The frozen template, invisible, with layered-clothing `WrapTarget`s removed: they share their part's name and collide with skin bone names.
+- Gameplay parts are identified by the contract name list or a tag, never as "every BasePart child".
+
+**Visual body:**
+- Built on each client from replicated skin ids, under the character model.
+- **Rigid regions** follow their gameplay part (V1).
+- **Skinned regions** carry their own bones, which a client driver sets every frame from the gameplay joints (V2d). Bones placed inside the gameplay parts didn't deform the skin at runtime.
+- **The driver also hosts presentation offsets:** `X_` bones, Skeleton scatter, Ghost stretch and impact holds.
+- **Sanitized at build time:**
+  - no collision, touch or query
+  - massless
+  - cosmetic collision group
+  - no scripts, Humanoids, sounds, prompts or constraints other than the skin's own welds
+
+**Skin meshes:** imported mesh assets. Runtime `EditableMesh` is budget-limited (about 8 × 1,000 triangles per client) and doesn't replicate, so it's a test tool only.
+
+**Animation:**
+- Gameplay-body clips are uploaded assets played by a replacement for `Animate` that works under Server Authority.
+- Presentation is layered on the client's visual skeleton.
+- Markers are presentation-only.
+- Drive cosmetic bones through `Bone.CFrame`: setting `Transform` from script had no visible effect on an animated character.
+
+**Carry (candidate, needs approval):**
+- The universal carry point is `(0, 5.5, −1.5)` in `HumanoidRootPart` space.
+- **Reserved volume:** no skin geometry within 1.75 studs of it.
+- The Blender validator enforces this exactly. The Studio check is advisory.
+
+## Socket contract (frozen names; positions as noted)
+
+**Gameplay sockets** belong to the gameplay template in `HumanoidRootPart` space. Skins can't define or move them.
+
+| Socket | Position | Status |
+|---|---|---|
+| `SS_Carry` | (0, 5.5, −1.5) | Spike candidate |
+| `SS_Beacon` | Follows `SS_Carry` | Provisional |
+| `SS_Nameplate` | (0, 7.5, 0) | Provisional: above the carried pumpkin's top |
+| `SS_Telegraph` | (0, −3.1924, 0) | Provisional: the ground under the root |
+
+**Cosmetic sockets** are supplied by every skin and may move within the bounds. The defaults used by the placeholders, as `bone: offset from the bone head in Blender space`:
+
+| Socket | Default |
+|---|---|
+| `HatAttachment` | Head: (0, 0, 0.6) |
+| `FaceFrontAttachment` | Head: (0, −0.6, 0) |
+| `BodyBackAttachment` | UpperTorso: (0, 0.55, 0.6) |
+| `SS_TrailTop` | UpperTorso: (0, 0.55, 1.2) |
+| `SS_TrailBottom` | LowerTorso: (0, 0.55, 0) |
+| `SS_VFX_Cast` | RightHand: (0, −0.25, −0.2) |
+| `SS_VFX_Core` | UpperTorso: (0, 0, 0.85) |
+
+Roblox's other standard R15 attachments (`HairAttachment`, `FaceCenterAttachment`, `NeckAttachment`, `WaistBackAttachment`, the grip attachments) remain available.
+
+**Open:** how the 3D Importer turns Blender empties into Attachments.
 
 ## Open questions
 
-The spike starts with the open items marked in each section above. Its findings record what it resolved and what still needs a real launch monster.
+**Blocked on an approved upload:**
+- the importer round-trip, FBX against glTF, and the final export settings
+- V2d with a real imported skinned mesh
+- authored clip playback, markers, `X_` bones driven by clips, and blending under the replacement controller
+
+**Not yet decided:**
+- approval of the carry-point candidate
+- the positions of the other gameplay sockets
+- how phase stays readable: minimum opacity plus a rim or outline, and a separate opaque Ghost face part
+
+**Need a real launch monster or device:** final budgets, deformation quality, and device performance.

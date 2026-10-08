@@ -465,6 +465,37 @@ The full contract is in `docs/art/rig-contract.md`. It keeps locked requirements
 - **Pipeline:** Blender `.blend` and texture sources are canonical, `.blend` files go in Git LFS, and exports are generated.
 - **Validation:** two stages, Blender before export and Studio after import.
 
+### Presentation quality (locked 2026-10-07)
+
+- **Target:** presentation polish at the level of your video reference, or better. It's a benchmark only: nothing is copied, and SPOOKSIDE keeps its own art direction.
+- **Eventually supported:**
+  - cinematic monster reveals
+  - in-engine cutscenes, and map and mode intros
+  - hero poses
+  - authored camera paths with FOV, impulse and framing
+  - animated title cards and layered UI motion
+  - lighting cues and authored VFX
+  - winner sequences
+  - a high-quality Lit Fuse presentation
+  - presentation specific to each monster
+- **Later framework:** a reusable Presentation/Cinematic framework with cancellation, gameplay-camera restoration and multiplayer sync where needed.
+- **Constraints:**
+  - Monsters must never be limited to stiff, default-R15-looking motion.
+  - Gameplay timing stays server-authoritative.
+  - Mobile keeps the composition and readability cues.
+- **Details:** `docs/art/rig-contract.md`, section 17.
+
+### Combat and ability animation (locked 2026-10-07)
+
+- **Custom-authored attacks:** every monster's attacks and abilities are custom-authored, with anticipation, release, impact, follow-through and recovery.
+- **Not allowed:** stock Roblox attacks, tween-only motion, or reused arm swings.
+- **Impact treatment:** authored to the keyframe, in light, heavy and signature tiers (the Lit Fuse burst is signature).
+- **Flashes:** controlled and short. No full-screen strobing, and the 3 Hz limit still applies.
+- **Motion identity:** each monster must be recognizable from its motion alone.
+- **Animation markers:** presentation-only. The server owns gameplay timing and hit validation.
+- **Extensibility:** the animation framework must support future melee, lunge, slam, cast, charge, multi-stage and cinematic attacks.
+- **Details:** `docs/art/rig-contract.md`, section 18.
+
 ## Monetization: cosmetic only (locked 2026-10-07)
 
 This locks the monetization principle within Decision 10. Prices, currencies and the catalog are still open.
@@ -550,6 +581,15 @@ Decisions are resolved in this order. A decision is marked locked only once it h
 5. Keep the Pumpkin ruleset.
 6. Session structure.
 7. Monster framework. Must meet the "Production character architecture" requirement above.
+   - The rig and skin contract principles are locked.
+   - The character-framework spike is done (`docs/spikes/character-framework.md`):
+     - frozen rig data and a Blender template
+     - client-built visual body: rigid parts follow their gameplay part, skinned regions use bones driven every frame
+     - gameplay neutrality proven
+     - Blender and Studio validators
+   - *Open:*
+     - **Needs an approved asset upload:** the importer and format choice, a real skinned import, and authored clip and marker playback.
+     - **Needs a decision:** approval of the carry-point candidate.
 8. Map framework.
 9. Art direction.
 10. Progression and monetization. *The cosmetic-only principle is locked.* The catalog, currencies and pricing are open.
