@@ -246,3 +246,28 @@ An upper mouth plate and throat (dark red, on Head) now sit between the snout un
 - **Camera:** an FOV punch of about −3° for 3 frames plus a small impulse (local player only, with a reduced-motion setting).
 
 **Weaknesses:** from this camera, the attacker's mass overlaps the victim, which muddles the contact. Ink-frame staging should favour a side-on pair. The rakes are a single bright value; a two-tone cream/amber rake would add depth.
+
+## Pass J: gameplay camera review, round 1 (2026-10-08)
+
+**Status:** DONE for round 1 (Blender approximation of Roblox cameras). NOT YET VERIFIED in Studio.
+
+**Script:** `tools/blender/werewolf/camera_review.py`.
+**Renders:** `j1_follow.png` (follow camera, vFOV 70, about 13 studs behind the local player), `j1_wide.png`, `j1_back.png`.
+
+**Scene:**
+- 4 werewolves: rest + carrier, crouch, Pounce anticipation, arms forward.
+- 2 player stand-ins.
+- Moonlight plus one warm lamp.
+
+**Findings:**
+1. **Front read: PASS.** At follow distance each werewolf reads on its own: amber eye pairs, cream bib, bone claws, ears. The poses are distinct (crouch vs anticipation vs reach).
+2. **Back read: PARTIAL.** Hump, crest hackles, ears and tail curl make the silhouette unmistakably *werewolf* with no eyes visible. But two overlapping werewolves merge into one dark mass, because the back fur is uniformly dark. Candidate fix: a slightly lighter, cooler rim band along the crest hackles (value separation), TO VALIDATE.
+3. **Carried pumpkin: ISSUE (presentation, not gameplay).**
+   - At the contract carry point (rest-pose height about 8.7, radius 1.25), the pumpkin floats about 2.4 studs above the ear tips. In both the follow and wide views, *which* werewolf holds it is ambiguous, especially in a cluster.
+   - The carry point is gameplay-locked, so the fix belongs to presentation:
+     - (a) a custom **carry pose** (arms raised and splayed toward the pumpkin, head tilted up) for the carry animation slot;
+     - (b) a subtle tether/glow linking the pumpkin to the carrier's `HatAttachment`;
+     - (c) a carrier-only ground ring in the pumpkin's colour.
+   - Recommend (a) plus (b). Design should confirm whether the gap may shrink; that would be a gameplay change, so no art decision is taken here.
+4. **Warm-light colour collision: minor.** Under a warm lamp, the rust-brown fur shifts toward the pumpkin's orange family. The pumpkin's emissive keeps it dominant, but the fur's rust undertone shouldn't increase further.
+5. **Ears and pumpkin:** no overlap at rest. The 2.41 carry gap leaves the ears, brow and crest clear in every reviewed pose. The `heavy_hit` and `pounce_launch` head pitch keeps the ears more than 1.5 studs under the pumpkin's lower edge.
