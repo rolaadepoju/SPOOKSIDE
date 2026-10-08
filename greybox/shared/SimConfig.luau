@@ -36,6 +36,11 @@ return table.freeze({
 	HEAVY_HORIZONTAL = 55, -- spike's 70 launched ~49 studs; too far for the arena
 	HEAVY_VERTICAL = 40,
 	RAGDOLL_DURATION = 0.75,
+	-- Humanoid state held during a ragdoll. The Server Authority default Animate module has no
+	-- branch for Physics and warned "Unhandled humanoid state" on every ragdoll (server, plus
+	-- the owning client on each resimulation). FallingDown is handled there (it stops the
+	-- locomotion animations) and measured the same ragdoll behaviour as Physics.
+	RAGDOLL_STATE = Enum.HumanoidStateType.FallingDown,
 	ANTI_CHAIN = 0.6,
 	CARRIER_KNOCK_MULT = 1.3,
 	STUCK_GRACE = 1.0,

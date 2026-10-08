@@ -59,6 +59,47 @@
    - The Skeleton has to give up the pumpkin to win a scramble standing still.
    - Whether players *feel* the difference is the human-playtest question.
 
+## Fix: "Unhandled humanoid state: Enum.HumanoidStateType.Physics" (Animate:1051)
+
+- **Symptom:** a warning after every Werewolf Pounce heavy hit, Skeleton Rattle Apart, pumpkin burst and every other heavy hit, which is to say every ragdoll.
+- **Root cause:**
+  - The ragdoll set the Humanoid to the `Physics` state, so the limbs go limp with the `AnimationConstraint`s disabled.
+  - Under Server Authority, Roblox inserts a module version of `Animate` (a ModuleScript with `RunAnimate.Server` and `RunAnimate.Client`).
+  - That module runs in `BindToSimulation` on the server and on the owning client. Each step it polls `humanoid:GetState()` in an `if`/`elseif` chain.
+  - The chain handles Running, Jumping, Freefall, Climbing, Seated, Swimming, FallingDown, GettingUp, Landed, PlatformStanding, Dead and Flying, but **not `Physics`**, so it warned from its `else` branch.
+  - The module has no hook for extra states.
+  - **Baseline count:** 1 warning on the server and 2 on the owning client per ragdoll event, the second coming from resimulation.
+- **Fix:** a new `SimConfig.RAGDOLL_STATE = Enum.HumanoidStateType.FallingDown`, used by `startRagdoll` and by the ragdoll maintenance in `maintainState`.
+  - The joints-off ragdoll itself is unchanged.
+  - `FallingDown` is handled by Animate, which stops the locomotion animations while ragdolled.
+  - The warning wasn't suppressed or filtered anywhere.
+- **Same harness, Physics compared with FallingDown:**
+
+| Event | Physics | FallingDown |
+|---|---|---|
+| Heavy hit ×8 on flat ground | 36.7–38.0 studs (7 of 8 at 38.0), 0.75 s, upright | 36.7–38.0 studs (6 of 8 at 36.8–36.9), 0.75 s, upright |
+| Skeleton collapse ×4 | 0.50 s, 1.7–1.9 stud drift, player shoved 7.4–8.2 | 0.50 s, 1.8–2.1 stud drift, player shoved 7.5–8.2 |
+| Burst ×2 | 36.7 / 38.0 studs | 36.1 / 37.0 studs |
+| Heavy hits into a wall, stairs, the slope and crates ×8 | (spike: all passed) | all upright, no stuck recoveries, no fall-through, peak speed 66 |
+| Warnings | 14 on the server for the run above | **0 on the server and 0 on the client**, including a player heavy hit, a Werewolf Pounce, a Skeleton Rattle and a player burst |
+
+- **The one measurable difference:** heavy-hit distances cluster about 1 stud (about 3%) shorter under FallingDown. That's well inside the 15% consistency criterion, but it's noted rather than ignored.
+
+## Ghost Phase Glide: what is and isn't verified
+
+- **Confirmed:**
+  - activation, plus the light-hit immunity and heavy-hit drop rules
+  - world geometry stays solid: a gliding Ghost was **blocked** by WallA and by the crate pile, as intended
+- **Not verified, and not claimed as passing:**
+  - passing *through* solid obstacles of any kind (it isn't a design goal)
+  - gliding through other players as a Ghost-specific behavior, because every character already passes through every other character
+
+## Greybox place hygiene (2026-10-07)
+
+- A `rojo serve` of the **production** project (no project argument, port 34873) had synced the production `Shared`, `Server` and `Client` scaffold into the greybox place.
+- After confirming they're not part of `greybox-monsters.project.json`, they were deleted from the unpublished greybox place only (`PlaceId` 0). The production repo and `src/` were not touched.
+- The greybox project is now served on port **34874**.
+
 ## Playtest preparation (private dev test)
 
 Changes made for human playtests:

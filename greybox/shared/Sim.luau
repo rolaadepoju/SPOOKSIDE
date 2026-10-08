@@ -403,7 +403,7 @@ local function startRagdoll(actor: Actor, now: number, duration: number?)
 		limb.CanCollide = true
 		limb.CollisionGroup = RAGDOLL_GROUP
 	end
-	actor.humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+	actor.humanoid:ChangeState(SimConfig.RAGDOLL_STATE)
 end
 
 local function endRagdoll(actor: Actor, now: number)
@@ -741,8 +741,8 @@ local function maintainState(actor: Actor, now: number)
 	if ragEnd > 0 then
 		if now >= ragEnd then
 			endRagdoll(actor, now)
-		elseif actor.humanoid:GetState() ~= Enum.HumanoidStateType.Physics then
-			actor.humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+		elseif actor.humanoid:GetState() ~= SimConfig.RAGDOLL_STATE then
+			actor.humanoid:ChangeState(SimConfig.RAGDOLL_STATE)
 		end
 	end
 	local pushing = now < num(model, "kEnd")
