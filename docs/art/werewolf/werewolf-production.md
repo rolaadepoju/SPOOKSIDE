@@ -99,3 +99,30 @@ All renders live in `art/renders/werewolf/` (Git LFS). They come from background
 - The review camera is fixed on the origin, so `pounce_flight`, `pounce_impact` and `pounce_recover` partly leave the frame. The camera should track the root (tooling fix).
 - The cream panel's edge is jagged because paint is per face. Pass E will replace it with smooth texture masks.
 - Budget headroom is only 48 triangles. Any further accents must be paid for elsewhere.
+
+## Pass C: face and expressions, round 1 (2026-10-08)
+
+**Status:** PARTIAL.
+**Sheet:** `sheet_c1_faces.png`, in order Idle, Hunting, Attack, Hit, Victory. Single shots are `c1_face_<expr>_face.png`.
+
+### Bugs found and fixed
+- **Jaw opened upward through the snout.** The rotation sign in `poses.apply_face` was inverted; it is fixed now.
+- **Accent pieces were mislabelled** (the nose was skinned to `X_Jaw`, giving a black streak when the jaw moved). Root cause: `bmesh.ops.create_uvsphere` frees pole vertices, and later pieces reuse those slots, so index ranges overlap. `Accents` now tags every vertex and face with an int `piece` layer instead of using index ranges, and paint and bones come from the piece id. A check found no face-bone vertex more than 1 stud from its bone.
+- **The review face camera now follows the posed head,** and the body cameras follow the posed root.
+
+### Acting
+| Expression | Pose |
+|---|---|
+| Idle | relaxed; ears slightly up; lip line visible |
+| Hunting | head down, V brow, ears pricked forward |
+| Attack | roar, with the head pitched up |
+| Hit | head snapped sideways and twisted; startled raised brow; ears pinned flat |
+| Victory | smug cocked head, sly lowered brow, ears up, small open grin |
+
+Attack needs the pitch-up: at neutral head pitch, the jaw swings down into the chest mass and is hidden. **Animation note:** attack reads come from head pitch plus jaw, never from jaw alone.
+
+An upper mouth plate and throat (dark red, on Head) now sit between the snout underside and the jaw, so the open jaw reveals a cavity instead of a floating lip ring.
+
+### Weaknesses
+- At jaw angles of 30° or more, the lower jaw separates from the upper muzzle and the cream chin or chest shows in the gap. The fix is to skin the body's lower muzzle partly to `X_Jaw` (cheek-skin blend) and move the jaw pivot back and up (next round).
+- The eyes have no lid or squint control. Hit and Hunting rely on the brows alone. A candidate is an `X_Lid` bone, or texture swaps in Pass E (TO VALIDATE).

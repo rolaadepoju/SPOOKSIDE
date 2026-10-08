@@ -154,34 +154,62 @@ def main():
         render_views(prefix, views)
 
 
+def head_offset():
+    arm = next((o for o in bpy.data.objects if o.type == "ARMATURE"), None)
+    if arm is None or "Head" not in arm.pose.bones:
+        return Vector((0, 0, 0))
+    pb = arm.pose.bones["Head"]
+    return arm.matrix_world @ pb.head - arm.matrix_world @ pb.bone.head_local
+
+
+def pose_offset():
+    """Where the posed root sits relative to rest, so cameras follow Pounce/ragdoll root motion."""
+    arm = next((o for o in bpy.data.objects if o.type == "ARMATURE"), None)
+    if arm is None or "HumanoidRootPart" not in arm.pose.bones:
+        return Vector((0, 0, 0))
+    pb = arm.pose.bones["HumanoidRootPart"]
+    return arm.matrix_world @ pb.head - arm.matrix_world @ pb.bone.head_local
+
+
+def camera_at(location, target, **kw):
+    d = OFFSET
+    return camera(Vector(location) + d, Vector(target) + d, **kw)
+
+
+OFFSET = Vector((0, 0, 0))
+
+
 def render_views(prefix, views):
+    global OFFSET
+    OFFSET = pose_offset()
     for view in views:
         out = os.path.join(RENDERS, f"{prefix}_{view}.png")
         if view in ("front", "34", "side", "back"):
             angle = {"front": 0, "34": 35, "side": 90, "back": 180}[view]
             setup(900, 1100, "studio")
-            camera(*orbit(angle), lens=50)
+            camera_at(*orbit(angle), lens=50)
         elif view == "top34":
             setup(900, 1100, "studio")
-            camera((7, -9, 9), (0, 0, 3.2), lens=50)
+            camera_at((7, -9, 9), (0, 0, 3.2), lens=50)
         elif view == "face":
             setup(900, 900, "studio")
-            camera((1.6, -5.2, 4.6), (0, -1.0, 4.15), lens=60)
+            d = head_offset()
+            camera(Vector((1.6, -5.2, 4.6)) + d, Vector((0, -1.0, 4.15)) + d, lens=60)
         elif view.startswith("sil_"):
             angle = {"sil_front": 0, "sil_side": 90, "sil_34": 35}[view]
             setup(700, 900, "silhouette")
-            camera(*orbit(angle), lens=50)
+            camera_at(*orbit(angle), lens=50)
         elif view == "gameplay":
             g = ground()
             setup(1280, 720, "night")
             # Roblox-like third-person framing: another player seen from ~22 studs, camera high.
-            camera((9, -20, 9.5), (0, 0, 2.6), lens=22)
+            camera_at((9, -20, 9.5), (0, 0, 2.6), lens=22)
             render(out)
             bpy.data.objects.remove(g, do_unlink=True)
             continue
         elif view == "thumb":
             setup(110, 140, "studio")
-            camera(*orbit(30), lens=50)
+            camera_at(*orbit(30), lens=50)
         else:
             continue
         render(out)

@@ -35,7 +35,7 @@ REPO = spooky_rig.REPO
 TEMPLATE = os.path.join(REPO, "art", "blender", "rig", "SS_Rig_Reference.blend")
 OUT = os.path.join(REPO, "art", "blender", "monsters", "werewolf", "default", "SS_Werewolf_Default.blend")
 
-BODY_TRIS = 3650
+BODY_TRIS = 3500
 ARM_SHARE = 0.16  # share of the body triangle budget per arm shell  # decimate target for the sculpted body (budget hypothesis 8k total)
 HEAD_DROP = -0.15  # V7 lower head
 
@@ -373,42 +373,54 @@ def surface_follow(fur, body, pieces):
 # ---- accents ---------------------------------------------------------------------------------
 
 class Accents:
-    """Collects rigid accent geometry per bone and paint region, then becomes one mesh object."""
+    """Collects accent geometry per bone and paint region, then becomes one mesh object.
+
+    Pieces are tracked with int "piece" layers on verts and faces, never by index ranges:
+    bmesh.ops.create_uvsphere frees pole verts internally and later pieces reuse those slots,
+    so a new piece's verts can appear inside an earlier piece's index range."""
 
     def __init__(self):
         self.bm = bmesh.new()
-        self.paint = self.bm.faces.layers.int.new("paint")
-        self.bone_of_vert = {}
-        self.surface_pieces = []
+        self.vpiece = self.bm.verts.layers.int.new("piece")
+        self.fpiece = self.bm.faces.layers.int.new("piece")
+        self.pieces = []  # (bone, paint) per piece id - 1
 
     def add(self, bone, paint, builder):
-        before_v = len(self.bm.verts)
-        before_f = len(self.bm.faces)
         builder(self.bm)
-        self.bm.verts.ensure_lookup_table()
-        self.bm.faces.ensure_lookup_table()
-        if bone == "@surface":
-            self.surface_pieces.append(list(range(before_v, len(self.bm.verts))))
-            return self._paint(before_f, paint)
-        for i in range(before_v, len(self.bm.verts)):
-            self.bone_of_vert[i] = bone
-        self._paint(before_f, paint)
-
-    def _paint(self, before_f, paint):
-        for i in range(before_f, len(self.bm.faces)):
-            self.bm.faces[i][self.paint] = paint
+        pid = len(self.pieces) + 1
+        self.pieces.append((bone, paint))
+        for v in self.bm.verts:
+            if v[self.vpiece] == 0:
+                v[self.vpiece] = pid
+        for f in self.bm.faces:
+            if f[self.fpiece] == 0:
+                f[self.fpiece] = pid
 
     def to_object(self, name):
+        paint = self.bm.faces.layers.int.new("paint")
+        for f in self.bm.faces:
+            f[paint] = self.pieces[f[self.fpiece] - 1][1]
         mesh = bpy.data.meshes.new(name)
         self.bm.to_mesh(mesh)
         self.bm.free()
         obj = bpy.data.objects.new(name, mesh)
         bpy.context.scene.collection.objects.link(obj)
         groups = {}
-        for index, bone in self.bone_of_vert.items():
+        self.surface_pieces = {}
+        vp = mesh.attributes["piece"]
+        for v in mesh.vertices:
+            pid = vp.data[v.index].value
+            bone = self.pieces[pid - 1][0]
+            if bone == "@surface":
+                self.surface_pieces.setdefault(pid, []).append(v.index)
+                continue
             if bone not in groups:
                 groups[bone] = obj.vertex_groups.new(name=bone)
-            groups[bone].add([index], 1.0, "REPLACE")
+            groups[bone].add([v.index], 1.0, "REPLACE")
+        self.surface_pieces = list(self.surface_pieces.values())
+        for attr_name in ("piece",):
+            for attr in [a for a in mesh.attributes if a.name == attr_name]:
+                mesh.attributes.remove(attr)
         for poly in obj.data.polygons:
             poly.use_smooth = True
         return obj
@@ -477,6 +489,10 @@ def build_accents(body):
     acc.add("X_Tail_03", P_CREAM, lambda bm: tuft(bm, (0, 2.28, 2.5), (0, 2.42, 2.82), (0, 2.18, 2.95), 0.2, curl=1.1, up=(1, 0, 0)))
     # Nose at the snout tip (front stays inside the reach limit).
     acc.add("Head", P_NOSE, lambda bm: ellipsoid(bm, (0, -1.63, 4.28 + h), (0.16, 0.1, 0.11), segs=10, rings=6))
+    # Upper mouth interior on Head, sandwiched between snout underside and jaw: hidden when
+    # closed, reads as a cavity (not a floating lip ring) when the jaw drops.
+    acc.add("Head", P_MOUTH, lambda bm: ellipsoid(bm, (0, -1.18, 3.99 + h), (0.23, 0.36, 0.07), rot=(-6, 0, 0), segs=10, rings=5))
+    acc.add("Head", P_MOUTH, lambda bm: ellipsoid(bm, (0, -0.92, 3.86 + h), (0.24, 0.22, 0.16), segs=8, rings=5))  # throat
     # Lower jaw + mouth interior on X_Jaw (opens for attack/hit/victory acting).
     acc.add("X_Jaw", P_FUR, lambda bm: ellipsoid(bm, (0, -1.16, 3.88 + h), (0.27, 0.38, 0.15), segs=12, rings=6))
     acc.add("X_Jaw", P_MOUTH, lambda bm: ellipsoid(bm, (0, -1.22, 3.97 + h), (0.22, 0.3, 0.05), segs=10, rings=5))

@@ -107,9 +107,9 @@ POSES = {
     # --- face expressions (Pass C) ---
     "face_idle": face(jaw=4, brow=0.0, ears=0.3),
     "face_hunting": merge({"Head": (0, -0.3, 0.95)}, face(jaw=0, brow=-1.0, ears=1.0)),
-    "face_attack": merge({"Head": (0, -0.35, 0.94)}, face(jaw=34, brow=-1.0, ears=-1.0)),
-    "face_hit": merge({"Head": (0.15, 0.3, 0.94)}, face(jaw=22, brow=1.2, ears=-1.0)),
-    "face_victory": merge({"Head": (0, 0.15, 0.99)}, face(jaw=20, brow=0.8, ears=1.0)),
+    "face_attack": merge({"Head": (0, 0.28, 0.96)}, face(jaw=38, brow=-1.2, ears=-1.0)),  # roar: head pitched up so the jaw clears the chest
+    "face_hit": merge({"Head": ((0.4, 0.1, 0.91), 18)}, face(jaw=14, brow=1.4, ears=-1.0)),  # snapped sideways, startled brow
+    "face_victory": merge({"Head": ((-0.15, 0.12, 0.98), -10)}, face(jaw=10, brow=-0.4, ears=1.0)),  # smug cocked head, sly brow, ears up
 }
 
 
@@ -122,7 +122,7 @@ def apply_face(armature, jaw, brow, ears):
     pose = armature.pose.bones
     if jaw:
         jb = pose["X_Jaw"]
-        rotate_about(jb, Quaternion(Vector((1, 0, 0)), math.radians(-jaw)), jb.head.copy())
+        rotate_about(jb, Quaternion(Vector((1, 0, 0)), math.radians(jaw)), jb.head.copy())  # +X rotation swings the forward-pointing jaw down
         bpy.context.view_layer.update()
     if brow:
         for name, s in (("X_Brow_L", 1), ("X_Brow_R", -1)):
