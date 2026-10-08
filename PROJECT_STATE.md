@@ -1,6 +1,6 @@
 # SPOOKSIDE Project State
 
-Last updated: 2026-10-07
+Last updated: 2026-10-08
 
 ## Project
 
@@ -496,6 +496,15 @@ The full contract is in `docs/art/rig-contract.md`. It keeps locked requirements
 - **Extensibility:** the animation framework must support future melee, lunge, slam, cast, charge, multi-stage and cinematic attacks.
 - **Details:** `docs/art/rig-contract.md`, section 18.
 
+## Art direction: CROOKED & CANDLELIT (approved 2026-10-08)
+
+The full rules are in `docs/art/art-bible.md`, which keeps LOCKED rules, PROVISIONAL tuning targets and TO VALIDATE items apart. The rig contract always wins over the art bible.
+
+- **Locked:** identity (cute-creepy at about 70/30, no gore, no realistic horror, no simulator look); carved-light eyes as a signature; the Curl motif, used sparingly; painted-vinyl material language; the four monster directions; gameplay signal colours, with glowing pumpkin orange reserved for the objective during gameplay; Ink Snap impacts that darken rather than flash white; the presentation-double concept for cinematics; Midnight Paper & Ink UI; the Crooked Suburb environment with Halloween as a seasonal layer; anti-slop rules; the self-critique checklist; the autonomous decision priority.
+- **Provisional:** triangle, material and texture budgets, proportion ratios, roughness, impact timings, FOV punch and camera values. Deviations are logged in the art bible, section 15.
+- **To validate:** eye readability on phones, the painted look through FBX and `SurfaceAppearance`, Werewolf deformation, carry clearance against real ears and hats, multi-character readability.
+- **Production order:** Werewolf first, on branch `art/werewolf-production`. The map and final UI wait for the production-monster checkpoint.
+
 ## Monetization: cosmetic only (locked 2026-10-07)
 
 This locks the monetization principle within Decision 10. Prices, currencies and the catalog are still open.
@@ -620,7 +629,7 @@ Decisions are resolved in this order. A decision is marked locked only once it h
      - final animation and art quality
      - device performance
 8. Map framework.
-9. Art direction.
+9. Art direction. **Approved 2026-10-08: CROOKED & CANDLELIT** (`docs/art/art-bible.md`), with locked rules, provisional tuning targets and items to validate kept separate. Monster directions locked: Ghost "The Taffy Phantom", Werewolf "The Hunchback Hunter", Witch "The Hat That Walks", Skeleton "The Rattle Bruiser". Impact language Ink Snap, UI Midnight Paper & Ink, environment The Crooked Suburb at the Edge of the Woods.
 10. Progression and monetization. *The cosmetic-only principle is locked.* The catalog, currencies and pricing are open.
 11. Launch scope, confirmed against the actual schedule.
 12. Clip and social features.
