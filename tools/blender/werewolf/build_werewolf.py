@@ -102,6 +102,7 @@ def tuft(bm, base, ctrl, tip, r0, flat=0.55, segs=5, steps=5, curl=0.0, up=(0, 0
     count = len(pts)
     rings = []
     flat_axis = Vector(up)
+    tip_layer = bm.verts.layers.float.get("tip")  # 0 at the clump base -> 1 at its point (texture gradient)
     for i, p in enumerate(pts):
         t = i / (count - 1)
         forward = (pts[min(i + 1, count - 1)] - pts[max(i - 1, 0)]).normalized()
@@ -115,7 +116,10 @@ def tuft(bm, base, ctrl, tip, r0, flat=0.55, segs=5, steps=5, curl=0.0, up=(0, 0
         ring = []
         for j in range(segs):
             a = 2 * math.pi * j / segs
-            ring.append(bm.verts.new(p + side * math.cos(a) * radius + normal * math.sin(a) * radius * flat))
+            v = bm.verts.new(p + side * math.cos(a) * radius + normal * math.sin(a) * radius * flat)
+            if tip_layer is not None:
+                v[tip_layer] = t
+            ring.append(v)
         rings.append(ring)
     faces = []
     for a, b in zip(rings, rings[1:]):
@@ -124,6 +128,8 @@ def tuft(bm, base, ctrl, tip, r0, flat=0.55, segs=5, steps=5, curl=0.0, up=(0, 0
             faces.append(bm.faces.new((a[j], a[k], b[k], b[j])))
     faces.append(bm.faces.new(list(reversed(rings[0]))))
     tip_vert = bm.verts.new(pts[-1] + (pts[-1] - pts[-2]).normalized() * 0.02)
+    if tip_layer is not None:
+        tip_vert[tip_layer] = 1.0
     for j in range(segs):
         k = (j + 1) % segs
         faces.append(bm.faces.new((rings[-1][j], rings[-1][k], tip_vert)))
@@ -383,6 +389,7 @@ class Accents:
         self.bm = bmesh.new()
         self.vpiece = self.bm.verts.layers.int.new("piece")
         self.fpiece = self.bm.faces.layers.int.new("piece")
+        self.bm.verts.layers.float.new("tip")
         self.pieces = []  # (bone, paint) per piece id - 1
 
     def add(self, bone, paint, builder):
@@ -568,6 +575,9 @@ def paint_body(body):
     dark fur on the back/hump/lower legs, base fur elsewhere. Accent objects already carry ids."""
     mesh = body.data
     attr = mesh.attributes.new("paint", "INT", "FACE")
+    is_body = mesh.attributes.new("is_body", "INT", "FACE")  # bake: body uses smooth position masks
+    for poly in mesh.polygons:
+        is_body.data[poly.index].value = 1
     for poly in mesh.polygons:
         c = poly.center
         region = P_FUR

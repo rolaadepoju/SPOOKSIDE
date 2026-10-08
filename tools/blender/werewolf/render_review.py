@@ -46,7 +46,13 @@ def args():
     return prefix, views, pose
 
 
+def textured():
+    return any(n.type == "TEX_IMAGE" and n.image for m in bpy.data.materials if m.use_nodes for n in m.node_tree.nodes)
+
+
 def preview_colors():
+    if textured():
+        return  # baked atlas present (Pass E): review the real texture
     for obj in bpy.data.objects:
         if obj.type != "MESH":
             continue
@@ -90,7 +96,7 @@ def setup(width, height, mode):
         shading.show_specular_highlight = False
     else:
         shading.light = "STUDIO"
-        shading.color_type = "VERTEX"
+        shading.color_type = "TEXTURE" if textured() else "VERTEX"
         shading.show_cavity = True
         shading.cavity_type = "BOTH"
         shading.cavity_ridge_factor = 0.6

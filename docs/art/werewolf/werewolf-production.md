@@ -126,3 +126,69 @@ An upper mouth plate and throat (dark red, on Head) now sit between the snout un
 ### Weaknesses
 - At jaw angles of 30° or more, the lower jaw separates from the upper muzzle and the cream chin or chest shows in the gap. The fix is to skin the body's lower muzzle partly to `X_Jaw` (cheek-skin blend) and move the jaw pivot back and up (next round).
 - The eyes have no lid or squint control. Hit and Hunting rely on the brows alone. A candidate is an `X_Lid` bone, or texture swaps in Pass E (TO VALIDATE).
+
+## Pass D: fur language under light, round 1 (2026-10-08)
+
+**Status:** PARTIAL.
+**Script:** `tools/blender/werewolf/lighting_test.py`. It renders EEVEE with AgX tonemapping; Roblox's tonemapper is TO VALIDATE.
+
+**Light rigs:**
+- neutral studio
+- `moon`: back moon plus rim
+- `moonkey`: front-quarter moon plus rim
+- `warm`: candle side light plus moon fill
+- a gameplay-distance moon shot
+
+**Renders:**
+- Round d1 used the first preview palette.
+- Round e1 used the baked textures: `sheet_e1_lighting.png`, `e1_<rig>_{34,face}.png` and `e1_moon_gameplay.png`.
+
+**Findings:**
+- **Neutral:** the d1 palette went grey-taupe, so Pass E raised its saturation. The e1 neutral read is warm brown with a crisp cream bib.
+- **Back moon:** the front falls into shadow and the read is silhouette plus amber eyes plus bone claws. At gameplay distance on a lit ground, this is a strong, intended "something's out there" read.
+- **Front-quarter moon:** the big forms, cast shadows from the shoulder clumps, and the cream panel all read. Clump-tip lightening (carved light on the tips) is present, but **too subtle**, so the fur language is still carried mostly by silhouette. That is acceptable for the 60% big-shape layer; the 30/10 clump layers are under-read.
+- **Warm side light:** the best of the four. The rust undertone and clump cast-shadows give the intended storybook warmth.
+
+**Next:** stronger tip value steps (2–3 flat bands instead of a gradient, the painted-vinyl way), and 2–3 more medium clumps on the forearms and hips if the budget allows.
+
+## Pass E: material and texture, round 1 (2026-10-08)
+
+**Status:** IMPLEMENTED (Blender evidence). The Studio look is NOT YET VERIFIED.
+
+**Script:** `tools/blender/werewolf/bake_textures.py`. Run it after every build.
+
+**Outputs:**
+- `art/textures/werewolf/default/SS_Werewolf_Default_Color.png` (1024²) on `M_Werewolf_Default_Fur`.
+- `SS_Werewolf_Default_Eyes.png` (256²) on `M_Werewolf_Default_Eyes`.
+- That is 2 materials, within the ≤ 2 `SurfaceAppearance` limit.
+
+**How the body is painted:**
+- Body regions are smooth object-space masks, replacing the stair-stepped per-face paint:
+  - a cream chest panel with a carved zig-zag notch edge
+  - a cream muzzle
+  - a dark hump back and dark shins
+  - a rust undertone low on the body
+- Accents use their piece colour, with a base→tip gradient (dark sunk base, lighter point; bone claws darker at the root).
+- Large-form AO is baked in at 60%.
+
+**Pipeline notes:**
+- The eyes are amber (1, .62, .08) and emissive in Blender. They are a small area, so the telegraph-colour rule (no *large* emissive regions in reserved colours) holds. How the eyes glow in Roblox (`SurfaceAppearance` has no plain emission) is **TO VALIDATE**.
+- UVs are a smart projection: many islands, ~0.4% margin. Fine for flat painted colour; a hand-tidied layout would be needed for any painted detail pass.
+
+## Pass F: validation and export, round 1 (2026-10-08)
+
+**Validator:** `validate_skin.py` gives **PASS**.
+- 7946 triangles, 2 materials.
+- Carry gap 2.41.
+- Bounds (−2.18, −1.73, 0) to (2.18, 2.80, 5.43).
+
+**FBX export:** `export_skin.py` writes `art/export/werewolf/default/SS_Werewolf_Default.fbx` (gitignored build output). A round-trip re-import in background Blender found:
+- 24 bones, including all 8 `X_` bones.
+- 7 `_Att` socket markers.
+- The body mesh with 23 bone groups and UVs; the eyes mesh.
+- Both materials, referencing the 1024² and 256² textures.
+
+**Studio local import:** **NOT YET VERIFIED, deliberately not attempted unattended.**
+- The 3D Importer's modal queue keeps per-item "Upload to Roblox" settings (spike finding).
+- One wrong checkbox would upload a production monster asset, which is a hard-stop item.
+- This is the first thing to do with a human present: Import 3D, **Upload unchecked**, then check skinning against the R15 driver, the sockets, and how the textures and `SurfaceAppearance` look.
