@@ -287,3 +287,28 @@ An upper mouth plate and throat (dark red, on Head) now sit between the snout un
   - Front-quarter moonlight: tip bands now read on the crest hackles and shoulder clumps.
   - Back view (`j1_back`): barely changed. The merging mass is the **dark hump body surface**, not the accents.
   - Next round: a cooler, lighter spine/crest band in the body mask, and possibly less of the dark hump region.
+
+## NEXT ACTION (resume point, 2026-10-08)
+
+The state is saved: branch `art/werewolf-production`, the working tree is clean, and every pass is committed. The skin `.blend`, the anim `.blend`, the textures and the renders are in Git LFS.
+
+**Exact next task: Studio local import of the Werewolf, with a human present.**
+1. Regenerate the FBX in background Blender:
+   `blender -b --factory-startup art/blender/monsters/werewolf/default/SS_Werewolf_Default.blend --python tools/blender/export_skin.py -- art/export/werewolf/default fbx`
+2. In Studio: Import 3D, clear the queue, and import `SS_Werewolf_Default.fbx` with **Upload to Roblox UNCHECKED**. Never upload; that is a hard stop.
+3. Verify:
+   - skinning driven by the R15 gameplay joints (the spike driver);
+   - the 7 socket Attachments;
+   - how the `SurfaceAppearance` and textures look under night lighting;
+   - the eye glow.
+4. Record the results in Pass F, and update the art bible §14 TO VALIDATE rows.
+
+**After that, in priority order:**
+- the jaw/muzzle skin blend (Pass C weakness);
+- a lighter, cooler spine band for the back read (Pass D);
+- the shoulder-shingle bunching (Pass G).
+
+**Design decisions pending (the user):**
+- the carried-pumpkin ownership presentation (Pass J);
+- whether a 4-frame Pounce anticipation is enough (Pass H);
+- the crooked Witch hat rule (`docs/art/witch/witch-carry-clearance.md`).
