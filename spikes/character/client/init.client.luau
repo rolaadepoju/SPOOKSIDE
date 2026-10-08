@@ -52,6 +52,7 @@ RunService.PreRender:Connect(function()
 	local models = actorModels()
 	SkinBuilder.syncClient(models)
 	SkinBuilder.SkinV2.drive()
+	SkinBuilder.SkinImported.drive()
 	SkinBuilder.followAndMeasure(models)
 	local stats = SkinBuilder.stats
 	if stats.frames % 10 == 0 then

@@ -204,6 +204,7 @@ end
 -- V2: a skinned placeholder (SpikeMeshes/<SkinAsset>, default SS_Placeholder_A) rebuilt with
 -- EditableMesh and bound to Bones placed in the gameplay parts. See SkinV2.
 local SkinV2 = require(script.Parent.SkinV2)
+local SkinImported = require(script.Parent.SkinImported)
 
 function SkinBuilder.buildV2(
 	model: Model,
@@ -281,6 +282,8 @@ local function destroyClientSkin(model: Model)
 	if skin then
 		if skin.mode == "V2client" or skin.mode == "V2driven" then
 			SkinV2.remove(model)
+		elseif skin.mode == "V2import" then
+			SkinImported.remove(model)
 		else
 			skin.root:Destroy()
 		end
@@ -325,12 +328,16 @@ function SkinBuilder.syncClient(models: { Model })
 			or current == "V1clientWeld"
 			or current == "V2client"
 			or current == "V2driven"
+			or current == "V2import"
 		if skin and skin.mode ~= current then
 			destroyClientSkin(model)
 			skin = nil
 		end
 		if wantClient and not skin then
-			if current == "V2client" or current == "V2driven" then
+			if current == "V2import" then
+				local built = SkinImported.build(model, folder())
+				clientSkins[model] = { mode = current, parts = {}, root = built or folder() }
+			elseif current == "V2client" or current == "V2driven" then
 				-- Recorded BEFORE building: CreateMeshPartAsync yields, and the per-frame sync
 				-- would otherwise start a second build. Also stops a failing build retrying.
 				clientSkins[model] = { mode = current, parts = {}, root = folder() }
@@ -418,4 +425,5 @@ end
 SkinBuilder.isClient = RunService:IsClient()
 
 SkinBuilder.SkinV2 = SkinV2
+SkinBuilder.SkinImported = SkinImported
 return SkinBuilder

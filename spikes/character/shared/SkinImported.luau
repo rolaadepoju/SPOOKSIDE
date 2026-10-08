@@ -1,0 +1,127 @@
+--!strict
+-- Character-framework spike: a REAL imported skin (Studio 3D Importer, FBX) driven by the
+-- gameplay rig. Throwaway.
+--
+-- The importer produces: Model { MeshPart... (Motor6D to RootPart), RootPart { Bone tree },
+-- AnimationController, InitialPoses }. Each client clones it into a local folder, places
+-- RootPart on the gameplay HumanoidRootPart every frame and sets each contract bone to its
+-- gameplay joint frame, keeping the bone's imported rest rotation. X_ bones follow their parent.
+-- Nothing is parented to the character, so nothing can enter the gameplay assembly.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local SkinV2 = require(script.Parent.SkinV2)
+local SpikeConfig = require(script.Parent.SpikeConfig)
+
+local SkinImported = {}
+
+type Entry = { bone: Bone, part: BasePart, anchor: Vector3, restRotation: CFrame, parent: Bone? }
+type Record = { skin: Model, root: BasePart, gameplayRoot: BasePart, entries: { Entry } }
+
+local records: { [Model]: Record } = {}
+
+-- Contract bones in parent-before-child order.
+local ORDER = {
+	"HumanoidRootPart",
+	"LowerTorso",
+	"UpperTorso",
+	"Head",
+	"LeftUpperArm",
+	"LeftLowerArm",
+	"LeftHand",
+	"RightUpperArm",
+	"RightLowerArm",
+	"RightHand",
+	"LeftUpperLeg",
+	"LeftLowerLeg",
+	"LeftFoot",
+	"RightUpperLeg",
+	"RightLowerLeg",
+	"RightFoot",
+}
+
+function SkinImported.build(model: Model, parent: Instance): Model?
+	local assets = ReplicatedStorage:FindFirstChild("SpikeAssets")
+	local template = assets and assets:FindFirstChild("SS_Placeholder_A_FBX")
+	local gameplayRoot = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not (template and template:IsA("Model") and gameplayRoot) then
+		return nil
+	end
+	SkinImported.remove(model)
+	local skin = template:Clone()
+	local root = skin:FindFirstChild("RootPart") :: BasePart
+	for _, descendant in skin:GetDescendants() do
+		if descendant:IsA("BasePart") then
+			descendant.CanCollide = false
+			descendant.CanTouch = false
+			descendant.CanQuery = false
+			descendant.Massless = true
+			descendant.CollisionGroup = SpikeConfig.COSMETIC_GROUP
+			descendant.Anchored = descendant == root
+		end
+	end
+	root.Transparency = 1
+	-- Rest data: the imported root sits on the HumanoidRootPart bone, so root space == rest space.
+	local entries: { Entry } = {}
+	for _, name in ORDER do
+		local bone = root:FindFirstChild(name, true) :: Bone?
+		local part = model:FindFirstChild(name) :: BasePart?
+		if bone and part then
+			local anchorName = SkinV2.BONE_ANCHOR[name]
+			local attachment = if anchorName and anchorName ~= ""
+				then part:FindFirstChild(anchorName)
+				else nil
+			local restWorld = root.CFrame:ToObjectSpace(bone.TransformedWorldCFrame)
+			table.insert(entries, {
+				bone = bone,
+				part = part,
+				anchor = if attachment and attachment:IsA("Attachment")
+					then attachment.Position
+					else Vector3.zero,
+				restRotation = restWorld - restWorld.Position,
+				parent = if bone.Parent and bone.Parent:IsA("Bone") then bone.Parent else nil,
+			})
+		end
+	end
+	skin.Name = model.Name .. "_ImportedSkin"
+	skin.Parent = parent
+	records[model] = { skin = skin, root = root, gameplayRoot = gameplayRoot, entries = entries }
+	return skin
+end
+
+-- Per frame, before render.
+function SkinImported.drive()
+	for model, record in records do
+		if not record.skin.Parent or not model.Parent then
+			record.skin:Destroy()
+			records[model] = nil
+			continue
+		end
+		record.root.CFrame = record.gameplayRoot.CFrame
+		local worlds: { [Bone]: CFrame } = {}
+		for _, entry in record.entries do
+			local goal = entry.part.CFrame * CFrame.new(entry.anchor) * entry.restRotation
+			local parentWorld = if entry.parent then worlds[entry.parent] else record.root.CFrame
+			if entry.parent and not parentWorld then
+				parentWorld = entry.parent.TransformedWorldCFrame
+			end
+			entry.bone.CFrame = (parentWorld :: CFrame):ToObjectSpace(goal)
+			worlds[entry.bone] = goal
+		end
+	end
+end
+
+function SkinImported.get(model: Model): Model?
+	local record = records[model]
+	return record and record.skin
+end
+
+function SkinImported.remove(model: Model)
+	local record = records[model]
+	if record then
+		record.skin:Destroy()
+		records[model] = nil
+	end
+end
+
+return SkinImported
