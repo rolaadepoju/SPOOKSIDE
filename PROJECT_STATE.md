@@ -5,9 +5,9 @@ Last updated: 2026-10-07
 ## Project
 
 - **Name:** SPOOKSIDE
-- **Git branch:** `main`
+- **Git branches:** `main` is production. The throwaway monster greybox lives on `greybox/monster-abilities`.
 - **Git remote:** none configured yet
-- **Phase:** preproduction and game design, before gameplay implementation.
+- **Phase:** preproduction and game design. The physics spike and the monster greybox are done. Production gameplay implementation has not started.
 
 ## Production constraints (locked)
 
@@ -194,6 +194,8 @@ Items marked *prototype candidate* or *tuning candidate* are directions to test,
   - **L2:** about 250 ms. This is the stress test.
 
   PASS means it passes at L1 and is still playable at L2.
+
+  **Superseded:** artificial latency testing (Network Simulator and lag profiles) was later ruled out of scope by project decision. Judge the criteria below without L1 and L2.
 - **Players:** at least 4 clients in a local Studio server, and 8 if the machine can handle it.
 - **Debug overlay:** the prototype shows the server's view of the current pickup owner, hit tier, cooldowns and lockouts. It also counts validated and rejected hits, with reasons.
 - **Repetitions:** use the stated repetition counts, because rates matter more than single impressions.
@@ -304,7 +306,8 @@ Two complete parallel implementations will not be built.
 ### Device testing
 
 - **Real phones:** testing on a real phone is required before public Early Access. Studio's touch emulation is not sufficient evidence of good mobile UX.
-- **Private test place:** a private Roblox test place may be needed later. Nothing is published without explicit approval immediately before that specific action.
+- **Private test place:** published on 2026-10-07 with explicit approval. See "Roblox Studio" below. Nothing else is published without explicit approval immediately before that specific action.
+- **Human judgment is deferred.** Criteria that rely on human judgment ("an observer names the tier", "testers say it went where I meant") wait for the full-build playtest under "Testing policy" below. The mechanical parts of every criterion keep being verified internally.
 
 ### Go/no-go at the end of the gate (about October 10)
 
@@ -317,6 +320,111 @@ Two complete parallel implementations will not be built.
   - if knockback fails, use reduced knockback
   - either way, the launch date holds
 - **SCOPE CONVERSATION:** if criterion 1 or 5 fails, the core isn't working, so we reassess the launch slice.
+
+## Testing policy (locked 2026-10-07)
+
+### Human playtesting is deferred
+
+- Human and external playtesting is deferred until the full Early Access build is assembled and substantially complete.
+- During intermediate development, don't ask the developer to recruit testers, add friends as collaborators, or run outside playtests.
+- Until that full-build playtest, never claim that humans have validated fun, balance, readability or role identity. Mechanical results are reported as mechanical results only.
+
+### Internal verification continues throughout
+
+- Roblox Studio solo tests
+- Studio multi-client tests, wherever automation and tooling can drive them
+- dummies and test harnesses
+- automated mechanical checks
+- exploit and security tests
+- replication checks
+- UI verification
+- regression testing
+- performance checks
+- mobile layout and input verification, once those systems exist
+
+### Development environment
+
+- The private **SPOOKSIDE DEV – Greybox Test** experience stays available as a development environment.
+- Don't configure outside playtesters or collaborators on it for now.
+
+## Monster customization (locked 2026-10-07)
+
+Character customization is a core long-term requirement. Every monster must eventually support meaningful custom skins and customization without changing competitive gameplay.
+
+### Principles
+
+- Each launch monster (Ghost, Werewolf, Witch, Skeleton) has its own recognizable base design.
+- Each monster eventually gets multiple skins designed specifically for that character.
+- Skins feel authored and intentional. They are not simple recolors, and not generic accessories slapped onto every monster.
+- Some cosmetics can be shared across monsters where they naturally fit. Not every cosmetic has to work on every monster.
+- Monster-specific skins are expected, and the character architecture supports them cleanly.
+
+### Gameplay neutrality
+
+- Cosmetics never change:
+  - gameplay hitboxes
+  - collision footprint
+  - ability range
+  - movement stats
+  - any other competitive advantage
+- All gameplay uses the shared standardized rig and collision rules already locked in Decision 3.
+- Visual meshes can vary a lot, as long as the shared gameplay skeleton and hull are preserved.
+
+### Customization categories to plan for
+
+- full monster skins
+- alternate heads or faces, where appropriate
+- hats and head accessories
+- back accessories
+- trails
+- ability VFX variants
+- throw and objective effects
+- ragdoll and reassembly effects
+- emotes
+- victory poses
+- player banners and cards
+- titles
+- goal and score celebration effects
+- voice or sound packs, later and only if appropriate
+
+### Per-monster cosmetic plan (eventually)
+
+- a default base skin
+- several unlockable cosmetic directions
+- at least one premium, high-value skin concept
+- mastery-related cosmetics
+- seasonal variants
+- recolors only where they genuinely look good, never as filler
+
+### Production character architecture (requirement)
+
+- The production character architecture supports monster-specific skins **from the beginning**. Adding skins later must not require rewriting the character system.
+- The full cosmetic system is not built yet. Only the architecture has to be ready for it.
+
+### Sources of truth
+
+- **Blender** is the source of truth for custom 3D monster assets and skins.
+- **Figma** is the source of truth for polished UI covering:
+  - monster selection
+  - the locker and customization
+  - skin previews
+  - mastery
+  - the shop
+  - cosmetic rarity and display
+  - equipped items
+- Blender production modeling and final cosmetic creation don't start until the production character framework is ready.
+
+## Monetization: cosmetic only (locked 2026-10-07)
+
+This locks the monetization principle within Decision 10. Prices, currencies and the catalog are still open.
+
+- Early Access monetization is cosmetic only.
+- No paid stat advantages.
+- No stronger monsters sold for Robux.
+- No paid abilities.
+- No pay-to-win progression.
+- All launch monsters remain free.
+- Revenue can come from desirable skins, effects, animations, banners, emotes and similar customization.
 
 ## Repository
 
@@ -342,7 +450,15 @@ Installed versions:
   - `ReplicatedStorage.Shared`
   - `ServerScriptService.Server`
   - `StarterPlayer.StarterPlayerScripts.Client`
-- No live Roblox experience has been published yet.
+- **Greybox place:** `greybox-monsters.rbxlx`, synced from `greybox-monsters.project.json` by `rojo serve` on port **34874**. The production project is never served into it.
+- **Published development experience (2026-10-07, with explicit approval):**
+  - **Name:** SPOOKSIDE DEV – Greybox Test
+  - **Owner:** the RolaWorks group (446344096)
+  - **Universe id:** 10769820302
+  - **Root place id:** 120497627415625
+  - **Privacy:** Private and not discoverable, with no monetization
+  - **Team Create:** on, the dialog's default
+  - It holds only the greybox content. No production SPOOKSIDE experience exists yet.
 
 ## Blender
 
@@ -358,9 +474,12 @@ Installed versions:
 
 ## Not built yet
 
-None of the following exist yet:
+None of the following exist yet in production `src/`. The throwaway greybox on `greybox/monster-abilities` is not production code.
 
 - gameplay systems
+- the production character framework and skin pipeline
+- final Blender monster models
+- final Figma UI
 - maps
 - monsters
 - progression systems
@@ -373,13 +492,16 @@ Decisions are resolved in this order. A decision is marked locked only once it h
 1. Constraints: team, timeline, launch target, platforms. **Locked.**
 2. Audience, skill philosophy, and permanent monster identity versus seasonal Halloween identity. **Locked.**
 3. Core loop: shared verbs, hit model, elimination. **Locked.**
-4. Physics and network feasibility greybox. **Acceptance criteria locked.** Documentation review done. *The first experiment plan is awaiting approval. Not built yet.*
+4. Physics and network feasibility greybox. **Acceptance criteria locked.**
+   - The spike is closed and **Server Authority is selected** (`docs/spikes/physics-authority.md`).
+   - The monster-ability greybox is built and mechanically checked (`docs/greybox/monster-abilities.md`).
+   - *The formal go/no-go result is not recorded yet.*
 5. Keep the Pumpkin ruleset.
 6. Session structure.
-7. Monster framework.
+7. Monster framework. Must meet the "Production character architecture" requirement above.
 8. Map framework.
 9. Art direction.
-10. Progression and monetization.
+10. Progression and monetization. *The cosmetic-only principle is locked.* The catalog, currencies and pricing are open.
 11. Launch scope, confirmed against the actual schedule.
 12. Clip and social features.
 13. The GDD.

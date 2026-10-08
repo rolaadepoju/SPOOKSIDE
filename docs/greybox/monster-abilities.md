@@ -1,9 +1,9 @@
 # Greybox: monster abilities
 
 - **Branch:** `greybox/monster-abilities`. It is throwaway, and only this document is a candidate for merging.
-- **Place:** a clean local place, `greybox-monsters.rbxlx`, built by Rojo from `greybox-monsters.place.project.json` with Server Authority settings. It is not published.
+- **Place:** a clean local place, `greybox-monsters.rbxlx`, built by Rojo from `greybox-monsters.place.project.json` with Server Authority settings. On 2026-10-07 it was published as the private **SPOOKSIDE DEV – Greybox Test** development experience, owned by RolaWorks. See `PROJECT_STATE.md`.
 - **Goal:** prove that the four launch abilities work mechanically and play distinctly before any Blender or production animation work.
-- **Status:** mechanical checks done in a solo session with dummies (2026-10-07). Human playtests are still to come.
+- **Status:** mechanical checks done in a solo session with dummies (2026-10-07). Under the testing policy in `PROJECT_STATE.md`, human playtests are **deferred until the full Early Access build is substantially complete**.
 
 ## Setup verified
 
@@ -111,7 +111,7 @@ Changes made for human playtests:
   - It starts compact, showing your monster, cooldowns, scores and controls. **H** toggles the full per-monster stats.
   - It moved to the right side, because the top-left belongs to Roblox chat.
   - A screen capture confirmed the banner, the compact view and the expanded view. The MCP capture showed the UI layer only, so the 3D primitive visuals still haven't been seen.
-- **Testing order:** a solo warm-up, then a 2-player smoke test, then a 4-player identity session. Record repeated patterns, not one-off moments.
+- **Testing order (deferred):** a solo warm-up, then a 2-player smoke test, then a 4-player identity session. Record repeated patterns, not one-off moments. These human sessions now wait for the full-build playtest.
 
 ## Pre-playtest mechanical pass (2026-10-07)
 
@@ -158,7 +158,7 @@ Run in a solo Studio session. Dummies acted through the test hooks (`tAbility`, 
 
 ## Not yet verified (requires humans or hardware)
 
-- **Human fun, balance and role identity** (the 5 questions).
+- **Human fun, balance and role identity** (the 5 questions). Deferred to the full-build playtest. Don't claim them before then.
 - **Truly simultaneous live-client input** for contested grabs. The Studio tools can't press keys in two windows at once.
 - **Ability hits between two real player clients,** from both sides. Here dummies were the targets, or dummies attacked the player.
 - **Real phone controls.** There's no on-screen ability button yet.
