@@ -14,6 +14,7 @@ SPOOKSIDE is a Roblox game written in strict Luau. The source lives on disk and 
 - Edit Rojo-managed source in this repository. Do not duplicate or manually rewrite it in Studio.
 - Figma is the design source of truth for polished GUI work. Do not generate generic AI-looking UI from vague prompts.
 - Blender is the source of truth for custom 3D assets. Favor custom, cohesive models over random Toolbox assets.
+- Run destructive Blender build, reset and export scripts only in a separate background Blender (`blender -b --factory-startup`). Never factory-reset or reload the user's interactive Blender, never alter unrelated Blender files or saved preferences, and verify the target before destructive operations.
 - Keep a consistent visual language. Avoid generic low-poly and AI-slop aesthetics.
 - The server stays authoritative for gameplay, scoring, progression, purchases and security-sensitive state.
 - Design systems to work on PC, mobile, tablet and console where applicable.

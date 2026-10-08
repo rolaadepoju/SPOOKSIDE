@@ -2,8 +2,8 @@
 
 - **Status:**
   - Contract principles approved 2026-10-07.
-  - The character-framework spike (`docs/spikes/character-framework.md`) has filled in the measurements and the evidence-backed implementation direction.
-  - Items that need an approved asset upload are still open.
+  - The character-framework spike (`docs/spikes/character-framework.md`) is complete as of 2026-10-08. It filled in the measurements, the import pipeline and the implementation direction.
+  - What remains open needs real launch monsters or real devices.
 - **Applies to:** every monster and every skin, starting with the launch monsters Ghost, Werewolf, Witch and Skeleton.
 
 This document separates four kinds of statement. Keep them separate when editing.
@@ -230,7 +230,20 @@ tools/blender/                             build, export and validation scripts
 | Skeleton segments | `SEG_<Bone>` |
 | Materials | `M_<Monster>_<Skin>_<Use>` |
 
-**Open:** exact FBX or glTF settings. The spike sets them.
+**Production format: FBX** (verified 2026-10-08). The exact Blender export and Studio import settings are in `docs/spikes/character-framework.md`, section 4. Key points:
+
+- **Export:** `tools/blender/export_skin.py` with `global_scale=0.01` and `apply_unit_scale=True`.
+- **Sockets:** exported as 0.05-stud marker meshes named `<Socket>_Att`. The importer drops empties but turns these into Attachments.
+- **Import:** Rig Type Custom, World Forward Front, World Up Top, Scale Unit Stud, factor 1.
+- **Uploads:** production uploads use Creator **RolaWorks**.
+- **Materials:** base colours don't survive import, so materials use textures and `SurfaceAppearance`.
+
+**Blender safety rule (locked 2026-10-08):**
+- Destructive build, reset and export scripts run only in a dedicated background Blender (`blender -b --factory-startup`), and the scripts refuse otherwise.
+- Never factory-reset or reload an artist's interactive Blender session.
+- Never close or alter unrelated Blender files.
+- Don't change saved preferences.
+- Verify the target process and file before any destructive scene operation.
 
 ## 16. Validation (locked concept)
 
@@ -362,39 +375,53 @@ Exact numeric limits are set after the spike.
 **Coordinates:**
 - 1 Blender unit = 1 stud.
 - Blender = (−X, Z, Y + 3.1924) of Roblox root space. The template is Z-up and faces −Y, with the origin on the ground under the root.
-- Verified by our own export path; the importer round-trip is still blocked.
+- Verified through Studio's 3D Importer with FBX: bone positions and socket offsets arrive exact.
 
 **Envelope update:** the minimum width is measured against the body collision width (0.9 × 1.9914), not against W. W spans the arms and would fail an armless Ghost.
 
-## Chosen implementation (spike evidence; final confirmation needs an imported asset)
+## Chosen implementation (verified by the spike, 2026-10-08)
 
 **Gameplay body:**
 - The frozen template, invisible, with layered-clothing `WrapTarget`s removed: they share their part's name and collide with skin bone names.
 - Gameplay parts are identified by the contract name list or a tag, never as "every BasePart child".
 
 **Visual body:**
-- Built on each client from replicated skin ids, under the character model.
-- **Rigid regions** follow their gameplay part (V1).
-- **Skinned regions** carry their own bones, which a client driver sets every frame from the gameplay joints (V2d). Bones placed inside the gameplay parts didn't deform the skin at runtime.
-- **The driver also hosts presentation offsets:** `X_` bones, Skeleton scatter, Ghost stretch and impact holds.
+- Each client clones the **imported FBX skin model** (the importer's `RootPart` with its bone tree, plus MeshParts on Motor6Ds) into a client-only folder. It is never parented into the gameplay character.
+- Every frame, a client driver puts `RootPart` on `HumanoidRootPart` and sets each contract bone to its gameplay joint frame, keeping the bone's imported rest rotation.
+  - Verified through extreme held poses and through carry, ragdoll and get-up.
+  - Bone drift 0.0001 studs.
+  - Gameplay unchanged.
+- Bones placed inside the gameplay parts didn't deform a skin at runtime, so they aren't used.
+- **Rigid-only pieces** may follow their gameplay part directly. One skin can mix rigid and skinned regions.
 - **Sanitized at build time:**
   - no collision, touch or query
   - massless
   - cosmetic collision group
-  - no scripts, Humanoids, sounds, prompts or constraints other than the skin's own welds
+  - only the driven root anchored
+  - no scripts, Humanoids, sounds, prompts or extra constraints
+- Imported sockets arrive in `RootPart`. The framework attaches them to their bone or visual part.
 
 **Skin meshes:** imported mesh assets. Runtime `EditableMesh` is budget-limited (about 8 × 1,000 triangles per client) and doesn't replicate, so it's a test tool only.
 
-**Animation:**
-- Gameplay-body clips are uploaded assets played by a replacement for `Animate` that works under Server Authority.
-- Presentation is layered on the client's visual skeleton.
-- Markers are presentation-only.
-- Drive cosmetic bones through `Bone.CFrame`: setting `Transform` from script had no visible effect on an animated character.
+**Animation (verified with uploaded RolaWorks clips):**
+- **Gameplay-body layer:**
+  - Played by the server, or by the Server Authority `Animate` path, from authoritative state.
+  - It replicates the motion to every client, including the owner. Action priority overrides locomotion, and it survives ragdoll and get-up.
+  - Clients don't play tracks on the predicted gameplay rig: there they only partly applied and dropped markers.
+- **Presentation layer:**
+  - Client tracks on the skin's own `AnimationController`, layered on the driven bones. The driver sets `CFrame` and the Animator sets `Transform`, and they compose.
+  - Covers custom idle and locomotion flavour, anticipation, impact holds, follow-through, `X_` bones, Skeleton offsets, Ghost stretch, hero, reveal, victory and cinematic playback.
+- **Markers:**
+  - They fire only where the track plays, within about 0.02 s of their authored time, and don't replicate.
+  - Each client starts presentation tracks from replicated authoritative gameplay events and takes its markers from them.
+  - Gameplay never waits on a marker.
+- Script-driven cosmetic bone motion uses `Bone.CFrame`. Setting `Transform` from script is overwritten by a live character Animator.
 
-**Carry (candidate, needs approval):**
+**Carry (provisional production starting value):**
 - The universal carry point is `(0, 5.5, −1.5)` in `HumanoidRootPart` space.
 - **Reserved volume:** no skin geometry within 1.75 studs of it.
 - The Blender validator enforces this exactly. The Studio check is advisory.
+- It must be revalidated with the real Witch hat and the other launch silhouettes, with carry and charged-throw animation, and with cinematic framing.
 
 ## Socket contract (frozen names; positions as noted)
 
@@ -402,7 +429,7 @@ Exact numeric limits are set after the spike.
 
 | Socket | Position | Status |
 |---|---|---|
-| `SS_Carry` | (0, 5.5, −1.5) | Spike candidate |
+| `SS_Carry` | (0, 5.5, −1.5) | Provisional production starting value |
 | `SS_Beacon` | Follows `SS_Carry` | Provisional |
 | `SS_Nameplate` | (0, 7.5, 0) | Provisional: above the carried pumpkin's top |
 | `SS_Telegraph` | (0, −3.1924, 0) | Provisional: the ground under the root |
@@ -421,18 +448,24 @@ Exact numeric limits are set after the spike.
 
 Roblox's other standard R15 attachments (`HairAttachment`, `FaceCenterAttachment`, `NeckAttachment`, `WaistBackAttachment`, the grip attachments) remain available.
 
-**Open:** how the 3D Importer turns Blender empties into Attachments.
+**Importer handling (verified):**
+- Blender empties are dropped.
+- Author each cosmetic socket as an empty. `export_skin.py` writes it as a marker mesh `<Socket>_Att`, which the FBX importer turns into Attachment `<Socket>` at the exact position.
+- glTF can't carry sockets.
 
 ## Open questions
 
-**Blocked on an approved upload:**
-- the importer round-trip, FBX against glTF, and the final export settings
-- V2d with a real imported skinned mesh
-- authored clip playback, markers, `X_` bones driven by clips, and blending under the replacement controller
+**Provisional:**
+- the carry transform, until the real Witch and the other launch monsters are validated
+- triangle, material and texture budgets
+- Ghost phase opacity values. Phase must keep a minimum opacity and an outline, rim or silhouette, with a separately readable face.
+- the positions of the gameplay sockets other than `SS_Carry`
+- anything that depends on device performance
 
-**Not yet decided:**
-- approval of the carry-point candidate
-- the positions of the other gameplay sockets
-- how phase stays readable: minimum opacity plus a rim or outline, and a separate opaque Ghost face part
-
-**Need a real launch monster or device:** final budgets, deformation quality, and device performance.
+**Still unproven (needs real monsters or devices):**
+- Werewolf deformation quality
+- Witch robe behaviour and final hat clearance
+- Ghost readability in production lighting
+- Skeleton scatter quality
+- final animation and art quality
+- real-device performance with final content

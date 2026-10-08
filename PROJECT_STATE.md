@@ -541,12 +541,26 @@ Installed versions:
   - **Privacy:** Private and not discoverable, with no monetization
   - **Team Create:** on, the dialog's default
   - It holds only the greybox content. No production SPOOKSIDE experience exists yet.
+- **Dev test assets (2026-10-08, character-framework spike):** owned by RolaWorks and off sale. Not production assets.
+
+  | Asset | ID |
+  |---|---|
+  | SPOOKSIDE DEV - Animation Marker Test | 97335531929808 |
+  | SPOOKSIDE DEV - Animation Playback Test | 81163407061992 |
+
+  No mesh assets have been uploaded.
+- **Character spike place:** `character-spike.rbxlx`, local and never published, served on port **34875**.
 
 ## Blender
 
 - Blender 5.2.2 LTS is installed.
 - The MCP for Blender addon (version 1.8) is connected on port 9876 and was verified through Claude.
 - Custom 3D assets will be authored in Blender rather than relying on random Toolbox assets.
+- **Safety rule (locked 2026-10-08):**
+  - Destructive build, reset and export scripts run only in a dedicated background Blender (`blender -b --factory-startup`).
+  - Never factory-reset or reload the interactive session, and never alter unrelated files or saved preferences.
+  - Verify the target before destructive operations.
+  - See `docs/art/rig-contract.md`, section 15.
 
 ## Figma
 
@@ -582,14 +596,29 @@ Decisions are resolved in this order. A decision is marked locked only once it h
 6. Session structure.
 7. Monster framework. Must meet the "Production character architecture" requirement above.
    - The rig and skin contract principles are locked.
-   - The character-framework spike is done (`docs/spikes/character-framework.md`):
-     - frozen rig data and a Blender template
-     - client-built visual body: rigid parts follow their gameplay part, skinned regions use bones driven every frame
-     - gameplay neutrality proven
+   - The character-framework spike is **complete** (2026-10-08, `docs/spikes/character-framework.md`).
+   - **Locked and verified:**
+     - frozen R15 gameplay rig (`art/rig/rig_reference.json`)
+     - separation of visual skin and gameplay body
+     - visual body: an imported FBX skin, built on each client and driven every frame from the gameplay joints
+     - **FBX** as the production format, with exact export and import settings
+     - gameplay neutrality
+     - socket contract, with sockets travelling as `<Socket>_Att` markers
+     - animation-controller direction: the server plays gameplay-body clips; client presentation clips play on the skin's own Animator
+     - marker behaviour: markers fire where a track plays and don't replicate
      - Blender and Studio validators
-   - *Open:*
-     - **Needs an approved asset upload:** the importer and format choice, a real skinned import, and authored clip and marker playback.
-     - **Needs a decision:** approval of the carry-point candidate.
+   - **Provisional:**
+     - carry transform (0, 5.5, −1.5) with a 1.75-stud clearance radius, until the real Witch and the other launch monsters are validated
+     - budgets
+     - Ghost phase opacity
+     - anything device-dependent
+   - **Unproven until real monsters or devices exist:**
+     - Werewolf deformation
+     - Witch robe and hat
+     - Ghost readability in production lighting
+     - Skeleton scatter
+     - final animation and art quality
+     - device performance
 8. Map framework.
 9. Art direction.
 10. Progression and monetization. *The cosmetic-only principle is locked.* The catalog, currencies and pricing are open.
