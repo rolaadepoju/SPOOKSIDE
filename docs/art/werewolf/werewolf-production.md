@@ -62,3 +62,40 @@ All renders live in `art/renders/werewolf/` (Git LFS). They come from background
 - The legs are thin stems with flat disc feet. They need thicker shins, a fur skirt over the hip joint, and chunky paws with toe pads.
 - The hands read as boxing gloves. They need broad paws with knuckle bumps and longer, curved claws.
 - V7's lower head is more predatory in side view, so it's adopted.
+
+## Pass B (rig fit) and Pass G (deformation suite), first round (2026-10-08)
+
+**Status:** IMPLEMENTED, Blender evidence only. Not yet verified in Studio.
+
+**Scripts:**
+- Builder: `tools/blender/werewolf/build_werewolf.py`. Its output is `art/blender/monsters/werewolf/default/SS_Werewolf_Default.blend`.
+- Review renders: `tools/blender/werewolf/render_review.py`, with poses from `tools/blender/werewolf/poses.py`.
+
+**Rig:**
+- The frozen R15 gameplay rig is unchanged.
+- Cosmetic `X_` bones, all rest-pose safe, chain depth ≤ 3:
+  - `X_Tail_01..03`
+  - `X_Ear_L/R`
+  - `X_Jaw`
+  - `X_Brow_L/R`
+- All seven sockets travel as markers.
+
+**Validator:** `validate_skin.py` gives **PASS**.
+- 7952 triangles (≤ 8000).
+- Carry gap 2.41 (≥ 1.75).
+- Bounds (−2.18, −1.73, 0) to (2.18, 2.80, 5.43).
+
+### Deformation history
+
+| Round | Weighting | Result | Renders |
+|---|---|---|---|
+| g1 | heat weights (ARMATURE_AUTO) | **FAIL**: massive leakage. Thigh/hip webs stretched to the wrists in arms_up and shoulder_extreme; arms_forward dragged the hump, head and chest. | deleted |
+| g2 | authored region weights: each sculpt primitive declares the bones it may follow; vertices blend only within their nearest primitive's region, then are smoothed over adjacency | Leakage gone, but **webbing remained**. Root cause was fused geometry, not weights: the single voxel remesh welded the hanging forearm to the haunch. | deleted |
+| g3/g4 | separate remesh **shells** (core, left arm, right arm; arm roots sink into the torso-biased shoulder mass), weighted per shell; surface fur pieces copy the body weights at their sunk base as a whole | **PASS (visual)**: no webbing and no candy-wrapping in arms up, forward and back, shoulder extreme, elbows bent, crouch, twist, the 5 Pounce keys, heavy hit and both ragdolls. | `g4_<pose>_{front,34}.png` |
+
+### Known weaknesses (next round)
+- With arms forward, the shoulder shingles bunch where the shoulder mass carries arm weight. Readable, but lumpy.
+- The arm shell interpenetrates the shoulder mass at shoulder-extreme angles. It is hidden by the fur shingles in the 3/4 view, but needs a check in the side view.
+- The review camera is fixed on the origin, so `pounce_flight`, `pounce_impact` and `pounce_recover` partly leave the frame. The camera should track the root (tooling fix).
+- The cream panel's edge is jagged because paint is per face. Pass E will replace it with smooth texture masks.
+- Budget headroom is only 48 triangles. Any further accents must be paid for elsewhere.
