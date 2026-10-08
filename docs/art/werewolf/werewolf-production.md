@@ -192,3 +192,27 @@ An upper mouth plate and throat (dark red, on Head) now sit between the snout un
 - The 3D Importer's modal queue keeps per-item "Upload to Roblox" settings (spike finding).
 - One wrong checkbox would upload a production monster asset, which is a hard-stop item.
 - This is the first thing to do with a human present: Import 3D, **Upload unchecked**, then check skinning against the R15 driver, the sockets, and how the textures and `SurfaceAppearance` look.
+
+## Pass H: custom animation, round 1 (2026-10-08)
+
+**Status:** PARTIAL. Blender keys only; NOT YET VERIFIED in Roblox (no import and no upload).
+
+**Script:** `tools/blender/werewolf/build_animations.py`.
+- Output: `art/blender/monsters/werewolf/default/SS_Werewolf_Default_Anim.blend`. The skin .blend is never saved by this script, so the skin export stays animation-free.
+- Sheets: `sheet_h1_{idle,run,pounce}.png`.
+
+**Clips** (30 fps, on the frozen gameplay rig plus `X_` bones):
+
+| Clip | Length | Content |
+|---|---|---|
+| `SS_Werewolf_Idle` | 72 f loop | A heavy breathing hunch. Root rise 0.06; the torso straightens on the in-breath; the head drifts and turns. Tail sway and ear/brow/jaw breathing are the secondary motion. |
+| `SS_Werewolf_Run` | 20 f loop | A heavy forward-leaning lope: opposite arm and leg; the root dips at contact and rises at passing. `Footstep` markers at f0 and f10. In place (the root is server-driven). |
+| `SS_Werewolf_Pounce` | 34 f | Keyed to the server-authoritative greybox timing (`SimConfig.ABILITIES.wolf`: WINDUP 0.15 s, DURATION 0.35 s). Anticipation f0–4 lands inside the windup. `AttackRelease` and `TrailOn` at f5; flight f5–15; launch uses a BACK overshoot. `Impact` and `CameraImpulse` at f16, a CONSTANT hold (hit-stop feel). `TrailOff` at f17. `Recovery` from f22 back to the idle pose at f34. |
+
+**Hitbox honesty:** the still Pounce key poses exaggerate root travel (up to 1.3 studs) for silhouette review. The clip clamps horizontal root drift to ≤ 0.35 studs, because the server moves the `HumanoidRootPart`, and a larger drift would put the visual ahead of the hitbox. Vertical root offsets (crouch, lift) are kept.
+
+**Weaknesses and TO VALIDATE:**
+- Whether FBX pose markers come through Roblox's animation import as `KeyframeMarker`s is TO VALIDATE. Fallback: author the markers in the Animation Editor.
+- The run has no paw follow-through or spine wave yet, and the tail lags in idle only. Next round: offset the tail and ears 2–3 frames behind the torso in the run and the Pounce.
+- With arms forward, the lope's shoulder shingles bunch (the Pass G weakness) and show in the side view.
+- The anticipation has only 4 frames to read. That is very fast at gameplay distance; it relies on the 0.15 s server windup plus the telegraph VFX. A longer readable anticipation would be a gameplay change (not an art decision), so it's flagged for design.
