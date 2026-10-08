@@ -270,4 +270,9 @@ An upper mouth plate and throat (dark red, on Head) now sit between the snout un
      - (c) a carrier-only ground ring in the pumpkin's colour.
    - Recommend (a) plus (b). Design should confirm whether the gap may shrink; that would be a gameplay change, so no art decision is taken here.
 4. **Warm-light colour collision: minor.** Under a warm lamp, the rust-brown fur shifts toward the pumpkin's orange family. The pumpkin's emissive keeps it dominant, but the fur's rust undertone shouldn't increase further.
-5. **Ears and pumpkin:** no overlap at rest. The 2.41 carry gap leaves the ears, brow and crest clear in every reviewed pose. The `heavy_hit` and `pounce_launch` head pitch keeps the ears more than 1.5 studs under the pumpkin's lower edge.
+5. **Ears and pumpkin: MEASURED.** `tools/blender/werewolf/carry_clearance.py` measures the posed mesh against the carry sphere. The carry point follows the root's translation, not the visual pose. Every one of the 21 review poses has a gap of at least **1.53** (the validator's rule is ≥ 0.5).
+   - Rest: 2.40.
+   - Minimum: `shoulder_extreme` at 1.53 (a raised paw).
+   - Ragdolls: 1.56–1.62.
+   - Pounce keys: 2.08–2.10.
+   - Face poses: at least 2.08.
