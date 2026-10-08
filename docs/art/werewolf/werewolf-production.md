@@ -276,3 +276,14 @@ An upper mouth plate and throat (dark red, on Head) now sit between the snout un
    - Ragdolls: 1.56–1.62.
    - Pounce keys: 2.08–2.10.
    - Face poses: at least 2.08.
+
+## Pass D/E: round 2, value bands (2026-10-08)
+
+- **Change:** accent clumps now use painted-vinyl value **bands** instead of a soft gradient: a sunk base at 0.68×, the body colour, then a carved-light tip.
+  - Base-fur tips go warm (`TIP_LIGHT`).
+  - Dark back-fur tips go cool and moonlit (`TIP_COOL`).
+- **Renders:** `sheet_e2_lighting.png`; `j1_*` was re-rendered with the new textures.
+- **Result: PARTIAL improvement.**
+  - Front-quarter moonlight: tip bands now read on the crest hackles and shoulder clumps.
+  - Back view (`j1_back`): barely changed. The merging mass is the **dark hump body surface**, not the accents.
+  - Next round: a cooler, lighter spine/crest band in the body mask, and possibly less of the dark hump region.

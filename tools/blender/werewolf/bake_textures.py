@@ -38,7 +38,8 @@ INNER_EAR = (0.34, 0.12, 0.09)
 MOUTH = (0.20, 0.03, 0.03)
 PUPIL = (0.01, 0.006, 0.004)
 EYE_GLOW = (1.0, 0.62, 0.08)
-TIP_LIGHT = (0.30, 0.21, 0.15)  # moonlit clump tips
+TIP_LIGHT = (0.34, 0.22, 0.14)  # warm carved-light clump tips (base fur)
+TIP_COOL = (0.16, 0.16, 0.22)  # cool moonlit tips on the dark back fur (crest, hump shingles)
 RUST = (0.09, 0.03, 0.0)
 PALETTE = {0: FUR, 1: FUR_DARK, 2: CREAM, 3: BONE, 4: NOSE, 5: INNER_EAR, 6: PUPIL, 7: MOUTH}
 
@@ -62,9 +63,17 @@ def accent_colors(obj):
             if is_eyes:
                 rgb = PUPIL if pid == 6 else EYE_GLOW
             elif pid in (0, 1):
+                # painted-vinyl value bands (Pass D round 2): sunk base / body / carved-light tip.
+                # Warm fur tips catch candle light; dark back-fur tips go cool (moonlit) so
+                # overlapping werewolves separate from behind.
                 base = PALETTE[pid]
-                rgb = lerp(tuple(c * 0.7 for c in base), base, min(1.0, t * 2.5))
-                rgb = lerp(rgb, TIP_LIGHT, max(0.0, t - 0.45) / 0.55 * 0.6)
+                tip_col = TIP_LIGHT if pid == 0 else TIP_COOL
+                if t < 0.3:
+                    rgb = tuple(c * 0.68 for c in base)
+                elif t < 0.62:
+                    rgb = base
+                else:
+                    rgb = lerp(base, tip_col, 0.85)
             elif pid == 2:
                 rgb = lerp(tuple(c * 0.75 for c in CREAM), CREAM, min(1.0, t * 2.0))
             elif pid == 3:
