@@ -41,6 +41,7 @@ EYE_GLOW = (1.0, 0.62, 0.08)
 TIP_LIGHT = (0.34, 0.22, 0.14)  # warm carved-light clump tips (base fur)
 TIP_COOL = (0.16, 0.16, 0.22)  # cool moonlit tips on the dark back fur (crest, hump shingles)
 RUST = (0.09, 0.03, 0.0)
+SPINE = (0.19, 0.18, 0.22)  # cool moonlit spine/crest band: separates overlapping backs (Pass J)
 PALETTE = {0: FUR, 1: FUR_DARK, 2: CREAM, 3: BONE, 4: NOSE, 5: INNER_EAR, 6: PUPIL, 7: MOUTH}
 
 
@@ -149,10 +150,14 @@ def bake_material(image):
     warm = g.smooth(z, 3.6, 1.2)
     fur = g.mix(FUR, tuple(a + b for a, b in zip(FUR, RUST)), warm)
     # dark: hump back + shins
-    back = g.math("MULTIPLY", g.smooth(y, 0.4, 0.8), g.smooth(z, 3.4, 3.9))
+    back = g.math("MULTIPLY", g.smooth(y, 0.55, 0.95), g.smooth(z, 3.6, 4.1))
     shin = g.smooth(z, 0.95, 0.6)
     dark = g.math("MAXIMUM", back, shin)
     color = g.mix(fur, FUR_DARK, dark)
+    # cool, lighter spine band down the hump ridge (a carved-light value break from behind)
+    spine = g.math("MULTIPLY", g.smooth(ax, 0.42, 0.14), g.smooth(y, 0.3, 0.6))
+    spine = g.math("MULTIPLY", spine, g.smooth(z, 3.1, 3.6))
+    color = g.mix(color, SPINE, spine)
     # cream chest panel: ellipse with a carved zig-zag lower edge (fur notches), front only
     notch = g.math("MULTIPLY", g.math("SINE", g.math("MULTIPLY", x, 17.0)), 0.07)
     chest_e = g.ellipse(x, g.math("ADD", z, notch), 0.0, 3.25, 0.72, 0.82)

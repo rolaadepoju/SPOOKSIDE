@@ -358,6 +358,9 @@ def region_weights(body, armature, shell, falloff=2.4, smooth_iterations=5):
             groups[bone].add([i], value / total, "REPLACE")
 
 
+SHOULDER_ARM_DAMP = 0.35
+
+
 def surface_follow(fur, body, pieces):
     """Accent pieces added under "@surface" take, as a whole, the weights of the body vertex
     nearest to the piece's sunk base, so shoulder/hip clumps ride the deforming surface instead
@@ -370,10 +373,14 @@ def surface_follow(fur, body, pieces):
     body_groups = {g.index: g.name for g in body.vertex_groups}
     for piece in pieces:
         best = min((tree.find(fur.matrix_world @ fur.data.vertices[i].co) for i in piece), key=lambda hit: hit[2])
-        for gw in body.data.vertices[best[1]].groups:
-            name = body_groups[gw.group]
+        # Shoulder clumps keep only part of the arm's share (UpperArm), so a forward reach
+        # slides the arm under them instead of levering whole clumps upright (Pass G bunching).
+        weights = {body_groups[gw.group]: gw.weight * (SHOULDER_ARM_DAMP if body_groups[gw.group].endswith("UpperArm") else 1.0)
+                   for gw in body.data.vertices[best[1]].groups}
+        total = sum(weights.values()) or 1.0
+        for name, w in weights.items():
             target = fur.vertex_groups.get(name) or fur.vertex_groups.new(name=name)
-            target.add(piece, gw.weight, "REPLACE")
+            target.add(piece, w / total, "REPLACE")
 
 
 # ---- accents ---------------------------------------------------------------------------------
@@ -421,6 +428,16 @@ class Accents:
             if bone == "@surface":
                 self.surface_pieces.setdefault(pid, []).append(v.index)
                 continue
+            if bone == "@jaw":
+                # graded Head -> X_Jaw by height: the piece stretches open with the jaw
+                t = min(1.0, max(0.0, (JAW_BLEND_TOP - v.co.z) / (JAW_BLEND_TOP - JAW_BLEND_BOTTOM)))
+                t = t * t * (3 - 2 * t)
+                for name, w in (("Head", 1.0 - t), ("X_Jaw", t)):
+                    if w > 0.001:
+                        if name not in groups:
+                            groups[name] = obj.vertex_groups.new(name=name)
+                        groups[name].add([v.index], w, "REPLACE")
+                continue
             if bone not in groups:
                 groups[bone] = obj.vertex_groups.new(name=bone)
             groups[bone].add([v.index], 1.0, "REPLACE")
@@ -431,6 +448,11 @@ class Accents:
         for poly in obj.data.polygons:
             poly.use_smooth = True
         return obj
+
+
+# Jaw-blend band (Blender space): above TOP follows Head, below BOTTOM follows X_Jaw.
+JAW_BLEND_TOP = 3.84 + HEAD_DROP
+JAW_BLEND_BOTTOM = 3.68 + HEAD_DROP
 
 
 def surface_point(body, x, z, default_y):
@@ -496,13 +518,14 @@ def build_accents(body):
     acc.add("X_Tail_03", P_CREAM, lambda bm: tuft(bm, (0, 2.28, 2.5), (0, 2.42, 2.82), (0, 2.18, 2.95), 0.2, curl=1.1, up=(1, 0, 0)))
     # Nose at the snout tip (front stays inside the reach limit).
     acc.add("Head", P_NOSE, lambda bm: ellipsoid(bm, (0, -1.63, 4.28 + h), (0.16, 0.1, 0.11), segs=10, rings=6))
-    # Upper mouth interior on Head, sandwiched between snout underside and jaw: hidden when
-    # closed, reads as a cavity (not a floating lip ring) when the jaw drops.
-    acc.add("Head", P_MOUTH, lambda bm: ellipsoid(bm, (0, -1.18, 3.99 + h), (0.23, 0.36, 0.07), rot=(-6, 0, 0), segs=10, rings=5))
-    acc.add("Head", P_MOUTH, lambda bm: ellipsoid(bm, (0, -0.92, 3.86 + h), (0.24, 0.22, 0.16), segs=8, rings=5))  # throat
-    # Lower jaw + mouth interior on X_Jaw (opens for attack/hit/victory acting).
+    # Mouth cavity: one dark-red sack from palate to jaw, graded Head -> X_Jaw by height, so an
+    # open jaw stretches a continuous cavity instead of revealing the chin/chest through a gap.
+    acc.add("@jaw", P_MOUTH, lambda bm: ellipsoid(bm, (0, -1.04, 3.79 + h), (0.24, 0.36, 0.13), rot=(-6, 0, 0), segs=10, rings=6))
+    # Lip corners: fur cheek webs graded the same way; they close the mouth sides when open.
+    for s in (1, -1):
+        acc.add("@jaw", P_FUR, lambda bm, s=s: ellipsoid(bm, (0.25 * s, -0.98, 3.8 + h), (0.07, 0.3, 0.14), rot=(-6, 0, 0), segs=8, rings=5))
+    # Lower jaw on X_Jaw (opens for attack/hit/victory acting).
     acc.add("X_Jaw", P_FUR, lambda bm: ellipsoid(bm, (0, -1.16, 3.88 + h), (0.27, 0.38, 0.15), segs=12, rings=6))
-    acc.add("X_Jaw", P_MOUTH, lambda bm: ellipsoid(bm, (0, -1.22, 3.97 + h), (0.22, 0.3, 0.05), segs=10, rings=5))
     fur = acc.to_object("SS_Werewolf_Default_Fur")
     surface_follow(fur, body, acc.surface_pieces)
     return fur
