@@ -90,6 +90,15 @@ POSES = {
         legs((0.1, -0.55, -0.83), (0.0, 0.45, -0.89)),
         arms((0.35, -0.3, -0.89), (0.3, -0.45, -0.84)),
         face(jaw=8, brow=-0.5, ears=0.0)),
+    # --- carrier (Pass J presentation: claim the pumpkin above, do not move the carry point) ---
+    "carry": merge(
+        {"UpperTorso": (0, 0.08, 1.0), "Head": (0, 0.3, 0.95), "X_Tail_01": (0, 0.8, 0.6)},
+        arms((0.45, -0.84, 0.32), (0.15, -0.45, 0.88)),
+        face(jaw=6, brow=0.3, ears=0.8)),
+    "carry_b": merge(
+        {"__root__": ((0, 0, 0.05), 0), "UpperTorso": (0, 0.12, 0.99), "Head": (0.05, 0.34, 0.94), "X_Tail_01": (0, 0.85, 0.5)},
+        arms((0.5, -0.8, 0.3), (0.2, -0.4, 0.9)),
+        face(jaw=10, brow=0.2, ears=1.0)),
     # --- hits and ragdoll ---
     "heavy_hit": merge(
         {"__root__": ((0, 0.45, 0.25), 22), "UpperTorso": (0, 0.45, 0.89), "Head": (0.1, 0.55, 0.83), "X_Tail_01": (0, 0.6, -0.8)},

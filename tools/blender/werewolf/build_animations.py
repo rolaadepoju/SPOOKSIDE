@@ -94,6 +94,7 @@ CLIPS = {
     "SS_Werewolf_Idle": {"loop": True, "keys": [(0, "idle_a"), (36, "idle_b"), (72, "idle_a")], "markers": []},
     "SS_Werewolf_Run": {"loop": True, "keys": [(0, "run_contact_l"), (5, "run_pass_l"), (10, "run_contact_r"), (15, "run_pass_r"), (20, "run_contact_l")],
                         "markers": [(0, "Footstep"), (10, "Footstep")]},
+    "SS_Werewolf_Carry": {"loop": True, "keys": [(0, "carry"), (36, "carry_b"), (72, "carry")], "markers": []},
     "SS_Werewolf_Pounce": {"loop": False, "keys": [
         (0, "rest"), (4, "clip_pounce_anticipation"), (6, "clip_pounce_launch"), (11, "clip_pounce_flight"), (16, "clip_pounce_impact"),
         (21, "clip_pounce_recover"), (34, "idle_a")],

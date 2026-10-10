@@ -48,6 +48,10 @@ type MeshData = {
 	tris: { number },
 	skinBones: { { string } },
 	skinWeights: { { number } },
+	uvs: { number }?,
+	glow: boolean?,
+	glowColor: { number }?,
+	darkFaces: { number }?,
 }
 type SkinData = { bones: { BoneData }, meshes: { MeshData } }
 
@@ -55,7 +59,42 @@ local SKIN_TAG = "SpikeSkinPart"
 SkinV2.SKIN_TAG = SKIN_TAG
 
 -- Live EditableMeshes per character, destroyed with the skin so the budget is returned.
-local liveMeshes: { [Model]: EditableMesh } = {}
+local liveMeshes: { [Model]: { EditableMesh } } = {}
+
+-- Preview colour maps (SpikeMeshes/<name>_Tex, hex RGB rows), one EditableImage per source,
+-- shared by every skin built from it.
+local textures: { [Instance]: EditableImage } = {}
+
+local function textureFor(source: Instance): EditableImage?
+	if textures[source] then
+		return textures[source]
+	end
+	local texModule = source.Parent and source.Parent:FindFirstChild(source.Name .. "_Tex")
+	if not (texModule and texModule:IsA("ModuleScript")) then
+		return nil
+	end
+	local tex = (require :: any)(texModule) :: { size: number, hex: string }
+	local size = tex.size
+	local pixels = buffer.create(size * size * 4)
+	local hex = tex.hex
+	for i = 0, size * size - 1 do
+		local at = i * 6 + 1
+		buffer.writeu8(pixels, i * 4, tonumber(string.sub(hex, at, at + 1), 16) :: number)
+		buffer.writeu8(pixels, i * 4 + 1, tonumber(string.sub(hex, at + 2, at + 3), 16) :: number)
+		buffer.writeu8(pixels, i * 4 + 2, tonumber(string.sub(hex, at + 4, at + 5), 16) :: number)
+		buffer.writeu8(pixels, i * 4 + 3, 255)
+	end
+	local ok, image = pcall(function()
+		return AssetService:CreateEditableImage({ Size = Vector2.new(size, size) })
+	end)
+	if not ok or not image then
+		warn("[CharSpike] EditableImage unavailable: " .. tostring(image))
+		return nil
+	end
+	image:WritePixelsBuffer(Vector2.zero, Vector2.new(size, size), pixels)
+	textures[source] = image
+	return image
+end
 
 local function vec(values: { number }): Vector3
 	return Vector3.new(values[1], values[2], values[3])
@@ -130,11 +169,31 @@ local function appendMesh(
 			em:SetVertexBoneWeights(id, wlist)
 		end
 	end
-	local colorId = (em :: any):AddColor(Color3.new(mesh.color[1], mesh.color[2], mesh.color[3]), 1)
+	-- Textured meshes keep a white face colour so the colour map shows unmodified.
+	local base = mesh.glowColor or mesh.color
+	local color = if mesh.uvs and not mesh.glow
+		then Color3.new(1, 1, 1)
+		else Color3.new(base[1], base[2], base[3])
+	local colorId = (em :: any):AddColor(color, 1)
+	local darkId = (em :: any):AddColor(Color3.new(0.02, 0.01, 0.01), 1)
+	local dark = {}
+	for _, n in mesh.darkFaces or {} do
+		dark[n] = true
+	end
 	local tris = mesh.tris
+	local uvs = if mesh.glow then nil else mesh.uvs
 	for i = 1, #tris, 3 do
-		local face = em:AddTriangle(ids[tris[i]], ids[tris[i + 1]], ids[tris[i + 2]]);
-		(em :: any):SetFaceColors(face, { colorId, colorId, colorId })
+		local face = em:AddTriangle(ids[tris[i]], ids[tris[i + 1]], ids[tris[i + 2]])
+		local faceColor = if dark[(i + 2) // 3] then darkId else colorId;
+		(em :: any):SetFaceColors(face, { faceColor, faceColor, faceColor })
+		if uvs then
+			local corner = {}
+			for k = 0, 2 do
+				local at = (i + k - 1) * 2
+				table.insert(corner, em:AddUV(Vector2.new(uvs[at + 1], uvs[at + 2])))
+			end
+			em:SetFaceUVs(face, corner)
+		end
 	end
 	return low, high, #tris // 3
 end
@@ -189,6 +248,7 @@ local function placeDrivenBones(
 		instance.CFrame = CFrame.new(positions[bone.name] - positions[bone.parent])
 		instance.Parent = parentBone
 		table.insert(record.extra, instance)
+		byName[bone.name] = instance -- chains (X_Tail_02 under X_Tail_01) need their parent here
 	end
 	return record
 end
@@ -259,7 +319,12 @@ function SkinV2.build(
 	local low = Vector3.new(math.huge, math.huge, math.huge)
 	local high = -low
 	local triangles, transparency = 0, 0
+	local glowMeshes = {}
 	for _, mesh in data.meshes do
+		if mesh.glow then
+			table.insert(glowMeshes, mesh)
+			continue
+		end
 		local l, h, t = appendMesh(em, mesh, boneIds)
 		low, high, triangles = low:Min(l), high:Max(h), triangles + t
 		transparency = math.max(transparency, mesh.transparency)
@@ -274,8 +339,12 @@ function SkinV2.build(
 		em:Destroy()
 		return nil
 	end
-	liveMeshes[model] = em
+	liveMeshes[model] = { em }
 	local part = created :: MeshPart
+	local image = textureFor(source)
+	if image then
+		part.TextureContent = Content.fromObject(image)
+	end
 	part.Name = "SkinMesh"
 	part.Transparency = transparency
 	part:SetAttribute("triangles", triangles)
@@ -296,7 +365,108 @@ function SkinV2.build(
 		driven[model] = placeDrivenBones(model, data, part, (low + high) / 2)
 	end
 	part.Parent = model
+	for _, mesh in glowMeshes do
+		SkinV2.buildGlow(model, data, mesh)
+	end
 	return part
+end
+
+-- Carved-light eyes: rigid on Head, so they are separate unskinned MeshParts welded to the
+-- gameplay Head part at the Head bone's rest offset (the Head bone tracks that part exactly):
+-- "SkinEyes" holds the glow plates (Neon in the carved-light amber; the "EyeMaterial" workspace
+-- attribute can override it), "SkinPupils" the dark slit pupils (Neon ignores face colours).
+local EYE_AMBER = Color3.new(1, 0.5, 0.06)
+
+local function rigidHeadPart(
+	model: Model,
+	data: SkinData,
+	mesh: MeshData,
+	keepDark: boolean,
+	name: string
+): MeshPart?
+	local head = model:FindFirstChild("Head") :: BasePart?
+	local neck = head and head:FindFirstChild("NeckRigAttachment") :: Attachment?
+	if not (head and neck) then
+		return nil
+	end
+	local headPos = Vector3.zero
+	for _, bone in data.bones do
+		if bone.name == "Head" then
+			headPos = vec(bone.pos)
+		end
+	end
+	local dark = {}
+	for _, n in mesh.darkFaces or {} do
+		dark[n] = true
+	end
+	local tris = {}
+	for n = 1, #mesh.tris // 3 do
+		if (dark[n] == true) == keepDark then
+			table.move(mesh.tris, n * 3 - 2, n * 3, #tris + 1, tris)
+		end
+	end
+	if #tris == 0 then
+		return nil
+	end
+	local subset = table.clone(mesh)
+	subset.tris = tris
+	subset.darkFaces = nil
+	if keepDark then
+		subset.glowColor = { 0.02, 0.01, 0.01 }
+	end
+	local ok, em = pcall(function()
+		return AssetService:CreateEditableMesh()
+	end)
+	if not ok or not em then
+		return nil
+	end
+	appendMesh(em, subset, {})
+	local okPart, created = pcall(function()
+		return AssetService:CreateMeshPartAsync(Content.fromObject(em))
+	end)
+	if not okPart then
+		em:Destroy()
+		return nil
+	end
+	table.insert(liveMeshes[model], em)
+	local part = created :: MeshPart
+	part.Name = name
+	-- An unskinned EditableMesh part renders its vertices relative to the part origin (no
+	-- recentring), so the part sits at the rest root frame, expressed from the Head joint.
+	part.CFrame = (head :: BasePart).CFrame
+		* CFrame.new((neck :: Attachment).Position)
+		* CFrame.new(-headPos)
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.Massless = true
+	part.CollisionGroup = SpikeConfig.COSMETIC_GROUP
+	part:SetAttribute("cosmetic", true)
+	part:AddTag(SKIN_TAG)
+	local weld = Instance.new("WeldConstraint")
+	weld.Name = "SkinWeld"
+	weld.Part0 = head
+	weld.Part1 = part
+	weld.Parent = part
+	part.Parent = model
+	return part
+end
+
+function SkinV2.buildGlow(model: Model, data: SkinData, mesh: MeshData): MeshPart?
+	local eyes = rigidHeadPart(model, data, mesh, false, "SkinEyes")
+	if eyes then
+		local material = workspace:GetAttribute("EyeMaterial")
+		eyes.Material = if typeof(material) == "string"
+			then (Enum.Material :: any)[material]
+			else Enum.Material.Neon
+		eyes.Color = EYE_AMBER
+	end
+	local pupils = rigidHeadPart(model, data, mesh, true, "SkinPupils")
+	if pupils then
+		pupils.Material = Enum.Material.SmoothPlastic
+		pupils.Color = Color3.new(1, 1, 1)
+	end
+	return eyes
 end
 
 function SkinV2.remove(model: Model)
@@ -311,11 +481,10 @@ function SkinV2.remove(model: Model)
 		end
 	end
 	driven[model] = nil
-	local em = liveMeshes[model]
-	if em then
+	for _, em in liveMeshes[model] or {} do
 		em:Destroy()
-		liveMeshes[model] = nil
 	end
+	liveMeshes[model] = nil
 end
 
 return SkinV2
