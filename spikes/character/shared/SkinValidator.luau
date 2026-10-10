@@ -58,6 +58,12 @@ local ALLOWED_CLASSES = {
 	Weld = true,
 	Decal = true,
 	Texture = true,
+	-- The 3D Importer's own rig output (verified on the real Werewolf import, 2026-10-10):
+	-- MeshParts on Motor6Ds to RootPart, an AnimationController, and InitialPoses CFrameValues.
+	Motor6D = true,
+	AnimationController = true,
+	Animator = true,
+	CFrameValue = true,
 	ParticleEmitter = true,
 	Trail = true,
 	Beam = true,
@@ -149,8 +155,14 @@ function SkinValidator.validate(skinRoot: Instance, options: Options?): Result
 			if typeof(tris) == "number" then
 				triangles += tris
 			end
-			-- Bounds from the part's oriented box, in root space.
+			-- Bounds from the part's oriented box, in root space. The importer's RootPart (the
+			-- invisible 2 x 2 x 1 bone holder at the ground origin) is not visual geometry.
+			local isImporterRoot = descendant.Name == "RootPart"
+				and descendant:FindFirstChildOfClass("Bone") ~= nil
 			local cf, size = rootCFrame:ToObjectSpace(descendant.CFrame), descendant.Size / 2
+			if isImporterRoot then
+				size = Vector3.zero
+			end
 			for _, sx in { -1, 1 } do
 				for _, sy in { -1, 1 } do
 					for _, sz in { -1, 1 } do

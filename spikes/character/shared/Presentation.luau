@@ -18,13 +18,19 @@ local PLUM = Color3.fromRGB(176, 118, 196)
 local CREAM = Color3.fromRGB(240, 222, 186)
 local AMBER = Color3.fromRGB(255, 176, 72)
 local SIGNAL_RED = Color3.fromRGB(196, 38, 46)
+-- The claw slashes are seen THROUGH the plum ink grade (TintColor multiplies the frame), so their
+-- core is counter-tinted: (255, 90, 52) x PLUM lands near (176, 41, 40), the Pounce signal red.
+-- A cream core went pink/magenta under the grade, which reads as the Witch/Gust family.
+local SLASH_CORE = Color3.fromRGB(255, 90, 52)
 
 -- Carrier ------------------------------------------------------------------------------------
 
 -- Marks `carrier` as holding `pumpkin`: a soft pumpkin-coloured outline on the carrier (beacon)
 -- and a short curl-shaped tether from the head socket up to the pumpkin's underside. The carry
 -- point itself is gameplay and is not moved. Returns a cleanup function.
-function Presentation.carrier(carrier: Model, pumpkin: BasePart): () -> ()
+-- `anchor` overrides where the tether starts (e.g. a skin's own HatAttachment socket); by
+-- default it starts on top of the gameplay Head.
+function Presentation.carrier(carrier: Model, pumpkin: BasePart, anchor: Attachment?): () -> ()
 	local highlight = Instance.new("Highlight")
 	highlight.Name = "SS_CarrierBeacon"
 	highlight.FillTransparency = 1
@@ -34,11 +40,15 @@ function Presentation.carrier(carrier: Model, pumpkin: BasePart): () -> ()
 	highlight.Adornee = carrier
 	highlight.Parent = carrier
 
-	local head = carrier:FindFirstChild("Head") :: BasePart?
 	local from = Instance.new("Attachment")
 	from.Name = "SS_TetherFrom"
-	from.Position = Vector3.new(0, 0.7, -0.5) -- top of the hunched skull (HatAttachment area)
-	from.Parent = head
+	if anchor then
+		from.CFrame = anchor.CFrame
+		from.Parent = anchor.Parent
+	else
+		from.Position = Vector3.new(0, 0.7, -0.5) -- top of the hunched skull (HatAttachment area)
+		from.Parent = carrier:FindFirstChild("Head")
+	end
 	local to = Instance.new("Attachment")
 	to.Name = "SS_TetherTo"
 	to.Position = Vector3.new(0, -pumpkin.Size.Y / 2 + 0.15, 0)
@@ -80,6 +90,7 @@ export type InkSnap = {
 	contact: Vector3,
 	direction: Vector3, -- claw direction (attacker -> victim)
 	camera: Camera?, -- the viewer's camera (rakes are slanted in its screen space)
+	inkTarget: Instance?, -- the body mesh to ink (defaults to SkinMesh, else the whole model)
 }
 
 -- Builds the INK frame state (the f16 `Impact` beat) and returns the instances so a caller can
@@ -103,7 +114,8 @@ function Presentation.inkFrame(snap: InkSnap): { [string]: any }
 	ink.OutlineColor = CREAM
 	ink.OutlineTransparency = 0.2
 	ink.DepthMode = Enum.HighlightDepthMode.Occluded
-	ink.Adornee = snap.attacker:FindFirstChild("SkinMesh") or snap.attacker -- eyes stay out of the ink
+	-- the body only: the carved-light eyes stay out of the ink
+	ink.Adornee = snap.inkTarget or snap.attacker:FindFirstChild("SkinMesh") or snap.attacker
 	ink.Parent = snap.attacker
 	state.ink = ink
 	-- The carved-light eyes (separate Neon parts) are left out of the ink, so they stay lit.
@@ -120,7 +132,7 @@ function Presentation.inkFrame(snap: InkSnap): { [string]: any }
 	state.pale = pale
 
 	-- Claw rakes: three slashes on a camera-facing billboard at the contact, slanted along the
-	-- claw direction as the viewer sees it; two-tone (cream core, amber edge), unlit.
+	-- claw direction as the viewer sees it; signal-red core with an ink edge, unlit.
 	local holder = Instance.new("Part")
 	holder.Name = "SS_InkRakes"
 	holder.Anchored = true
@@ -143,7 +155,7 @@ function Presentation.inkFrame(snap: InkSnap): { [string]: any }
 	-- Pulled toward the viewer so the bodies it describes do not hide it (still depth-tested,
 	-- so it stays in the world rather than on the HUD layer).
 	board.StudsOffset = Vector3.new(0, 0, 2.5)
-	board.Brightness = 1.4
+	board.Brightness = 1.15
 	board.Parent = holder
 	state.rakes = {}
 	for k = -1, 1 do
@@ -156,13 +168,13 @@ function Presentation.inkFrame(snap: InkSnap): { [string]: any }
 			* 0.16
 		slash.Position = UDim2.fromScale(0.5 + along.X, 0.5 + along.Y)
 		slash.Size = UDim2.fromScale(if k == 0 then 0.9 else 0.7, 0.07)
-		slash.BackgroundColor3 = CREAM
+		slash.BackgroundColor3 = SLASH_CORE
 		slash.BorderSizePixel = 0
 		local corner = Instance.new("UICorner")
 		corner.CornerRadius = UDim.new(0.5, 0)
 		corner.Parent = slash
 		local edge = Instance.new("UIStroke")
-		edge.Color = AMBER
+		edge.Color = INK -- a dark ink edge keeps the red stroke crisp against the pale victim
 		edge.Thickness = 3
 		edge.Parent = slash
 		slash.Parent = board

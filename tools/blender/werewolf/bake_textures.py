@@ -43,6 +43,10 @@ TIP_COOL = (0.16, 0.16, 0.22)  # cool moonlit tips on the dark back fur (crest, 
 RUST = (0.09, 0.03, 0.0)
 SPINE = (0.19, 0.18, 0.22)  # cool moonlit spine/crest band: separates overlapping backs (Pass J)
 PALETTE = {0: FUR, 1: FUR_DARK, 2: CREAM, 3: BONE, 4: NOSE, 5: INNER_EAR, 6: PUPIL, 7: MOUTH}
+# Painted-vinyl roughness per paint id (art bible: satin 0.45-0.65; wet nose and mouth glossier,
+# bone claws and fangs a little glossier than fur). Stored linear in a grayscale map so the Roblox
+# 3D Importer builds a SurfaceAppearance (a colour map alone imports as a plain TextureID).
+ROUGHNESS = {0: 0.62, 1: 0.62, 2: 0.58, 3: 0.45, 4: 0.32, 5: 0.55, 6: 0.4, 7: 0.38}
 
 
 def lerp(a, b, t):
@@ -214,7 +218,43 @@ def save_png(name, pixels, size):
     return img
 
 
-def final_material(name, image, emissive=False):
+def bake_roughness(obj, name, size):
+    """Bakes ROUGHNESS per paint id (body faces count as fur) into <name>.png, linear values."""
+    mesh = obj.data
+    paint = mesh.attributes["paint"]
+    is_body = mesh.attributes.get("is_body")
+    col = mesh.color_attributes.new("rough_col", "FLOAT_COLOR", "CORNER")
+    for poly in mesh.polygons:
+        body = is_body is not None and is_body.data[poly.index].value == 1
+        r = ROUGHNESS[0] if body else ROUGHNESS.get(paint.data[poly.index].value, 0.6)
+        for li in poly.loop_indices:
+            col.data[li].color = (r, r, r, 1.0)
+    target = bpy.data.images.new(name + "_raw", size, size, alpha=False, float_buffer=True)
+    mat = bpy.data.materials.new("SS_Bake_Rough")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    emit = nt.nodes.new("ShaderNodeEmission")
+    attr = nt.nodes.new("ShaderNodeAttribute")
+    attr.attribute_name = "rough_col"
+    nt.links.new(attr.outputs["Color"], emit.inputs["Color"])
+    nt.links.new(emit.outputs[0], out.inputs["Surface"])
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = target
+    nt.nodes.active = tex
+    obj.data.materials.clear()
+    obj.data.materials.append(mat)
+    pixels = bake(obj, target, "EMIT", 1)
+    pixels[..., 3] = 1.0
+    image = save_png(name, np.clip(pixels, 0, 1), size)
+    image.colorspace_settings.name = "Non-Color"
+    obj.data.materials.clear()
+    mesh.color_attributes.remove(mesh.color_attributes["rough_col"])
+    return image
+
+
+def final_material(name, image, emissive=False, roughness=None):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
@@ -223,6 +263,10 @@ def final_material(name, image, emissive=False):
     tex.image = image
     nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.6  # art bible: satin painted vinyl 0.45-0.65
+    if roughness is not None:
+        rtex = nt.nodes.new("ShaderNodeTexImage")
+        rtex.image = roughness
+        nt.links.new(rtex.outputs["Color"], bsdf.inputs["Roughness"])
     if emissive:
         nt.links.new(tex.outputs["Color"], bsdf.inputs["Emission Color"])
         bsdf.inputs["Emission Strength"].default_value = 1.5
@@ -263,12 +307,13 @@ def main():
             if m.type == "ARMATURE":
                 m.show_render = m.show_viewport = False
     fur_img = bake_object(body, "SS_Werewolf_Default_Color", 1024, 0.6)
+    rough_img = bake_roughness(body, "SS_Werewolf_Default_Roughness", 512)
     eye_img = bake_object(eyes, "SS_Werewolf_Default_Eyes", 256, 0.0)
     for o in (body, eyes):
         for m in o.modifiers:
             if m.type == "ARMATURE":
                 m.show_render = m.show_viewport = True
-    body.data.materials.append(final_material("M_Werewolf_Default_Fur", fur_img))
+    body.data.materials.append(final_material("M_Werewolf_Default_Fur", fur_img, roughness=rough_img))
     eyes.data.materials.append(final_material("M_Werewolf_Default_Eyes", eye_img, emissive=True))
     for mat in [m for m in bpy.data.materials if m.name.startswith("SS_Bake")]:
         bpy.data.materials.remove(mat)

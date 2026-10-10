@@ -40,9 +40,29 @@ local ORDER = {
 	"RightFoot",
 }
 
+-- Template prep, run once on raw 3D Importer output before it becomes a skin template: the
+-- importer leaves every part collidable, touchable, queryable and with mass. The runtime build
+-- sanitizes again; this makes the stored template itself pass the Studio validator.
+function SkinImported.prepareTemplate(template: Model)
+	for _, descendant in template:GetDescendants() do
+		if descendant:IsA("BasePart") then
+			descendant.CanCollide = false
+			descendant.CanTouch = false
+			descendant.CanQuery = false
+			descendant.Massless = true
+			descendant.Anchored = false
+		end
+	end
+end
+
 function SkinImported.build(model: Model, parent: Instance): Model?
 	local assets = ReplicatedStorage:FindFirstChild("SpikeAssets")
-	local template = assets and assets:FindFirstChild("SS_Placeholder_A_FBX")
+	-- workspace attribute "SkinImport" names the imported skin template (default: placeholder A)
+	local templateName = workspace:GetAttribute("SkinImport")
+	local template = assets
+		and assets:FindFirstChild(
+			if typeof(templateName) == "string" then templateName else "SS_Placeholder_A_FBX"
+		)
 	local gameplayRoot = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not (template and template:IsA("Model") and gameplayRoot) then
 		return nil

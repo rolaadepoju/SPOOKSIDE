@@ -200,6 +200,71 @@ function WerewolfReview.clipInfo(): { [string]: { frames: number, markers: { { a
 	return info
 end
 
+-- Real 3D Importer output: places a clone of `template` with its HumanoidRootPart bone at `home`
+-- and returns it. Its bones are posed directly from Blender samples (the same joint frames
+-- SkinImported.drive derives from gameplay parts at runtime).
+function WerewolfReview.spawnImported(name: string, template: Model, home: CFrame): Model
+	local model = template:Clone()
+	model.Name = name
+	local root = model:FindFirstChild("RootPart") :: BasePart
+	local hrp = root:FindFirstChild("HumanoidRootPart", true) :: Bone
+	local offset = root.CFrame:ToObjectSpace(CFrame.new(hrp.WorldPosition))
+	for _, descendant in model:GetDescendants() do
+		if descendant:IsA("BasePart") then
+			descendant.Anchored = descendant == root
+		end
+	end
+	root.Transparency = 1
+	root.CFrame = home * offset:Inverse()
+	model:SetAttribute("home", home)
+	model.Parent = folder()
+	for _, bone in model:GetDescendants() do
+		if bone:IsA("Bone") then
+			local rest = home:ToObjectSpace(bone.TransformedWorldCFrame)
+			bone:SetAttribute("restRot", rest - rest.Position)
+		end
+	end
+	return model
+end
+
+function WerewolfReview.applyImported(model: Model, sample: Sample)
+	local home = model:GetAttribute("home") :: CFrame
+	local root = model:FindFirstChild("RootPart") :: BasePart
+	local goals: { [Instance]: CFrame } = {}
+	local function place(bone: Bone)
+		local world = boneWorld(sample, bone.Name)
+		local restRot = bone:GetAttribute("restRot")
+		if world and typeof(restRot) == "CFrame" then
+			local goal = home * world * restRot
+			local parent = bone.Parent
+			local parentWorld = if parent and parent:IsA("Bone")
+				then goals[parent] or parent.TransformedWorldCFrame
+				else root.CFrame
+			bone.CFrame = parentWorld:ToObjectSpace(goal)
+			goals[bone] = goal
+		end
+		for _, child in bone:GetChildren() do
+			if child:IsA("Bone") then
+				place(child)
+			end
+		end
+	end
+	for _, child in root:GetChildren() do
+		if child:IsA("Bone") then
+			place(child)
+		end
+	end
+end
+
+function WerewolfReview.poseImported(model: Model, name: string)
+	WerewolfReview.applyImported(model, poseData.poses[name])
+end
+
+function WerewolfReview.frameImported(model: Model, clip: string, index: number)
+	local frames = poseData.clips[clip].frames
+	WerewolfReview.applyImported(model, frames[math.clamp(index, 1, #frames)])
+end
+
 -- Lighting presets for the read tests. The place's own values are kept in Lighting attributes
 -- on first use and restored by "restore".
 local LIGHT_PROPS = {
