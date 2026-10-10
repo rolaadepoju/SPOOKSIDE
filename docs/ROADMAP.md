@@ -13,11 +13,10 @@ The major phases only. The details live in `PROJECT_STATE.md` and in each phase'
 ## Production
 
 - [x] **Werewolf Production**: silhouette, rig, face, fur, material, deformation, animation, Ink Snap prototype (`docs/art/werewolf/werewolf-production.md`)
-- [~] **Roblox Studio Validation** (current)
-  - [x] Studio preview: skinning, readability, deformation, neutrality, carrier, Ink Snap frame
-  - [ ] 3D Importer local import, sockets, `SurfaceAppearance`. Next; needs one human click with Upload unchecked.
-- [ ] **Werewolf Polish** (next): `SurfaceAppearance` look, animation playback after the clips are approved for upload, phone check
-- [ ] **Witch Production** (carry-clearance blockout done; the crooked hat is verified)
+- [x] **Roblox Studio Validation**: preview, then the real local 3D Importer import, sockets, `SurfaceAppearance`, neutrality (Pass K and L)
+- [~] **Runtime Animation Verification** (current): blocked on approval to upload the 4 clips as RolaWorks dev assets
+- [ ] **Werewolf Final Polish**: playback-driven tweaks, phone check
+- [ ] **Witch Production** (carry-clearance blockout validated; final hat geometry not frozen)
 - [ ] **Ghost Production**
 - [ ] **Skeleton Production**
 - [ ] **Production Gameplay / Map / UI / Presentation**

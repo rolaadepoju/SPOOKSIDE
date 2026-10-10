@@ -75,3 +75,5 @@ Gap = distance minus 1.75:
 **Result: PASS everywhere.**
 - The throw with the head pitched forward is still the worst case.
 - **Rig rule for the Witch validator profile:** forward secondary swing of 10° or less per hat bone at a 2.6 crown. A 2.0 crown has twice the margin.
+
+**Scope:** this is blockout validation only. The 0.22 margin must not be used to freeze final Witch hat geometry; re-measure on the production mesh.

@@ -330,17 +330,45 @@ The 3D Importer could not be driven in this session: there is no desktop-control
 
 **Pounce:** the anticipation already spans the whole 0.15 s server windup (f0–f4 of 4.5 frames), and the coiled pose reads strongly in Studio. Gameplay timing is unchanged.
 
-## NEXT ACTION (resume point, 2026-10-10)
+## Pass L: real Studio 3D Importer validation (2026-10-10)
 
-**Exact next task: the 3D Importer local import (needs a human click, or desktop control).**
-1. `blender -b --factory-startup art/blender/monsters/werewolf/default/SS_Werewolf_Default.blend --python tools/blender/export_skin.py -- art/export/werewolf/default fbx` (the current FBX is from 2026-10-10 and up to date).
-2. Studio → Import 3D → clear the queue → `SS_Werewolf_Default.fbx`, **Upload to Roblox UNCHECKED** (hard stop otherwise), settings as in `docs/spikes/character-framework.md` §4.
-3. Check:
-   - 24 bones and the 7 Attachments;
-   - add a `SurfaceAppearance` with the local colour map, and judge the painted-vinyl look against `studio/s1_rest_day.jpg`;
-   - run `SkinValidator`.
-4. Drive the imported skin with V2import, then repeat the neutrality harness.
+**Import:** the Studio 3D Importer was driven through desktop input automation: clear the queue, open `SS_Werewolf_Default.fbx`, and check the settings in the real UI.
+- **The importer defaults Upload to Roblox to ON with Creator "Me".** It was unchecked by hand both times and verified in a screenshot before Import (`studio/s2_importer_upload_off.png`).
+- All other settings match `docs/spikes/character-framework.md` §4: Custom rig, Front/Top, Stud ×1, 4.35 × 5.43 × 4.53, 8,034 polygons including the socket markers.
+- A Werewolf import of unknown provenance was already in the workspace at session start. It was moved, not deleted, to `ServerStorage.WW_PrevImport`.
 
-**Then:** move Witch silhouette exploration to its turn on the roadmap (`docs/ROADMAP.md`).
+| Check | Result |
+|---|---|
+| Bones | **PASS**: 24, exact contract hierarchy plus `X_Ear_L/R`, `X_Jaw`, `X_Brow_L/R`, `X_Tail_01→03` |
+| Sockets | **PASS**: all 7 Attachments in `RootPart`, positions equal to Blender within 0.001 stud |
+| Skinned and rigid regions | **PASS**: the body (skinned, 4 influences) and the eyes (100% Head) follow the bones |
+| Materials, first import | **DEFECT**: a colour map alone imports as a plain `TextureID` on Plastic, so the satin painted-vinyl roughness was lost. The eyes did get a `SurfaceAppearance`, because the emissive map is converted to `EmissiveMaskContent` (strength 1.5). |
+| Fix | `bake_textures.py` now bakes a 512² linear roughness map per paint id (fur 0.62, cream 0.58, bone 0.45, nose 0.32, mouth 0.38) and wires it to the BSDF. The FBX carries it, and the importer builds a `SurfaceAppearance` (ColorMap plus RoughnessMap) on the body. Validator PASS, 7,950 triangles. |
+| Look (re-import) | **PASS**: satin vinyl sheen on the big forms; fur shingles, crest and spine band read; emissive amber eyes with dark slit pupils; no R15 blocks read through (`studio/s2_import_*`) |
+| Known fixes survive the importer | **PASS**: jaw cavity (`s2_import_face_attack`), rear spine band separating 4 Werewolves at night (`s2_import_night_pack_beacon`), shoulders with no upright clumps (`s2_import_shoulders`). The shoulder is still slightly round in extreme reach; not visibly weak, so left as is. |
+| Deformation | **PASS**: identical to the preview across arms forward and up, shoulder extreme, crouch, twist, heavy hit, all Pounce keys and both ragdolls (`s2_import_pounce_keys`, `s2_import_ragdolls`) |
+| Studio SkinValidator | **PASS** after template prep. Fixes made: the allowlist now accepts the importer's own Motor6D, AnimationController and InitialPoses CFrameValues; the bounds skip the importer's invisible RootPart; `SkinImported.prepareTemplate` sanitizes the raw parts. Top 5.43, width 4.35. |
+| Runtime, V2import with the real skin (3 actors) | **PASS**: skins built on every client and sanitized (no collide, query or touch, massless). Mass 14.2551. Heavy 37.329 (36.913–37.720), light 5.961–6.566, ragdoll 0.748–0.749 s, 0 visual query hits. Motion suite: player heavy 36.73 studs, ragdoll 0.75 s, upright again afterwards (get-up), matching the documented no-skin value. No warnings or errors in the output. |
+| Carry | **PASS**: carry pose, beacon outline and curl tether on the real import; pumpkin visible; carry gap 0.63 (≥ 0.5) at the unchanged (0, 5.5, −1.5) |
+| Animation shape | **PASS (key poses only)**: idle, run contacts and passes, and Pounce f0/f4/f6/f11/f16/f19/f28 on the real import (`s2_import_anim_shapes`). The anticipation coil fills the 0.15 s windup; gameplay timing is unchanged. |
+| Runtime animation playback | **NOT VERIFIED**: it needs uploaded Animation assets (a hard stop) |
 
-**Studio preview rebuild** (session-only state): serve `spikes/character` on 127.0.0.1:34880, load `tools/studio/WRBoot.luau` as `ServerStorage.WRBoot`, and sync `SkinV2`, `WerewolfReview`, `Presentation` and the `SpikeMeshes/SS_Werewolf_*` chunks.
+**Ink Snap colour fix:** the claw slashes went pink/magenta because the cream core was multiplied by the plum grade. The core is now counter-tinted, (255, 90, 52) × plum ≈ (176, 41, 40), so it reads as Pounce signal red, with an ink edge and billboard brightness at 1.15. Verified on the real import from the side and the attacker camera: no white, the victim stays readable, the pumpkin is unobstructed (`s2_inksnap_red_*`).
+
+**Status: ART/IMPORT READY.** Not runtime-animation verified.
+
+## NEXT ACTION (resume point, 2026-10-10, after Pass L)
+
+**Blocked on approval: uploading the Werewolf animation clips.** Runtime playback can't be verified without it: Studio-only clips don't play.
+- **What:** 4 Animation assets from `SS_Werewolf_Default_Anim.blend`:
+  - `SS_Werewolf_Idle` (72 f loop);
+  - `SS_Werewolf_Run` (20 f loop, `Footstep` markers);
+  - `SS_Werewolf_Pounce` (34 f, `WindupStart`, `AttackRelease`, `TrailOn`, `Impact`, `CameraImpulse`, `TrailOff`, `Recovery`);
+  - `SS_Werewolf_Carry` (72 f loop).
+- **Owner:** RolaWorks, dev only, off sale. Never the personal account.
+- **Then:**
+  1. Play them on the V2import skin in `character-spike.rbxlx`.
+  2. Check whether the markers survive as `KeyframeMarker`s.
+  3. Check the Pounce readability at 0.15 s with real playback.
+
+The meshes and textures do not need uploading for this test: the local import plays in Studio.

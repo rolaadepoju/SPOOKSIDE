@@ -342,6 +342,11 @@ This supports the locked presentation and combat requirements (rig contract sect
 - **3D Importer queue:**
   - The queue keeps earlier files, each with its own upload and creator settings, and the preview dialog is modal.
   - Clear the queue before each import, and confirm Upload and Creator on the active item before clicking Import.
+  - **Verified 2026-10-10:** a freshly opened file defaults to **Upload to Roblox ON with Creator "Me"** (the personal account). Uncheck it on every import; the Import Queue's Creator column stays blank either way, so it is no evidence of the upload state.
+- **Materials through the importer (verified on the Werewolf):**
+  - A colour map alone becomes `MeshPart.TextureID` on Plastic, with no `SurfaceAppearance`.
+  - Adding a roughness map (or any other PBR map) makes the importer build a `SurfaceAppearance`.
+  - An emissive map becomes `EmissiveMaskContent`.
 
 ## Tooling notes
 

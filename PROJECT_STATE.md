@@ -507,22 +507,22 @@ The full rules are in `docs/art/art-bible.md`, which keeps LOCKED rules, PROVISI
 
 ### Werewolf "The Hunchback Hunter" production status (2026-10-10)
 
-The branch is `art/werewolf-production`, not merged. Production `src/`, main and `greybox/monster-abilities` are untouched. **Nothing has been uploaded.** Studio evidence comes from the spike's local EditableMesh preview, because the 3D Importer import still needs a human click. The full log is in `docs/art/werewolf/werewolf-production.md` (Pass K). The roadmap is in `docs/ROADMAP.md`.
+The branch is `art/werewolf-production`, not merged. Production `src/`, main and `greybox/monster-abilities` are untouched. **Nothing has been uploaded.** The real Studio 3D Importer import (local, Upload to Roblox verified off) passed on 2026-10-10 (Pass L). **Status: ART/IMPORT READY**; runtime animation playback is not verified (it needs a clip upload approval). The full log is in `docs/art/werewolf/werewolf-production.md` (Pass K). The roadmap is in `docs/ROADMAP.md`.
 
 | Area | Status | Evidence |
 |---|---|---|
 | Silhouette, rig, validator | DONE: frozen R15 plus 8 `X_` bones, 7 sockets; validator PASS (7,950 triangles, 2 materials, carry gap 2.41) | `validate_skin.py` |
 | Face | PASS: the jaw-cavity blend fixed the wide-jaw separation; amber Neon eyes with dark pupils read in Studio | `studio/s1_face_attack.jpg`, `s1_eyes_pupils.jpg` |
-| Fur, material | PASS: colour read in Studio at day, night and dark; the spine band fixes the pack merging from behind. The painted-vinyl `SurfaceAppearance` look is UNPROVEN (it needs importer output). | `studio/s1_night_pack_back.jpg` |
+| Fur, material | PASS on the real import: `SurfaceAppearance` with colour plus a baked roughness map (satin painted vinyl); the spine band separates a night pack | `studio/s2_import_eyes_satin.jpg`, `s2_import_night_pack_beacon.jpg` |
 | Deformation, ragdoll | PASS in Studio (Roblox skinning): shoulders (bunching fixed), armpits, neck, hips, jaw, Pounce keys, ragdolls; live knockback follow | `studio/s1_shoulders.jpg`, `s1_ragdolls.jpg`, `s1_runtime_play.jpg` |
 | Gameplay neutrality | PASS with the werewolf skin live: mass 14.2551, heavy/light/ragdoll inside the no-skin spread, 0 visual query hits | Pass K |
 | Animation | Custom idle, run, Pounce (anticipation across the full 0.15 s windup) and a new carry loop, authored in Blender; key poses checked in Studio. Roblox playback UNPROVEN (needs uploaded clips). | `sheet_h1_*.png`, `studio/s1_pounce_keys.jpg` |
 | Carrier presentation | PASS: carry pose, pumpkin-orange beacon outline and curl tether (`spikes/character/shared/Presentation.luau`) | `studio/s1_night_pack_beacon.jpg` |
-| Ink Snap | PASS for the static ink frame in Studio. Runtime timing, camera and sound are UNPROVEN. | `studio/s1_inksnap_*.jpg` |
-| 3D Importer local import | **NOT DONE**: needs a human click with Upload unchecked | — |
+| Ink Snap | PASS for the static ink frame on the real import; the claw slashes are counter-tinted to read signal red under the plum grade. Runtime timing, camera and sound are UNPROVEN. | `studio/s2_inksnap_red_*.jpg` |
+| 3D Importer local import | **PASS**: 24 bones, 7 sockets exact, Studio SkinValidator PASS, V2import runtime neutral, Upload verified off | Pass L, `studio/s2_importer_upload_off.png` |
 | Witch carry blockout | DONE: the crooked, bent-back, curl-tipped hat clears rest, carry, throw and a 10° forward wobble at 2.0 and 2.6 (minimum margin 0.22) | `docs/art/witch/witch-carry-clearance.md` |
 
-**Needs a human:** one Studio 3D Importer import of `art/export/werewolf/default/SS_Werewolf_Default.fbx` with **Upload to Roblox unchecked**, or desktop control turned on for Claude.
+**Needs approval:** uploading the 4 Werewolf animation clips (idle, run, Pounce, carry) as RolaWorks dev assets, to verify runtime playback. See the NEXT ACTION in the Werewolf log.
 
 ## Monetization: cosmetic only (locked 2026-10-07)
 
