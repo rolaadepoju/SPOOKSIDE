@@ -357,18 +357,48 @@ The 3D Importer could not be driven in this session: there is no desktop-control
 
 **Status: ART/IMPORT READY.** Not runtime-animation verified.
 
-## NEXT ACTION (resume point, 2026-10-10, after Pass L)
+## Pass M: runtime animation verification (2026-10-10)
 
-**Blocked on approval: uploading the Werewolf animation clips.** Runtime playback can't be verified without it: Studio-only clips don't play.
-- **What:** 4 Animation assets from `SS_Werewolf_Default_Anim.blend`:
-  - `SS_Werewolf_Idle` (72 f loop);
-  - `SS_Werewolf_Run` (20 f loop, `Footstep` markers);
-  - `SS_Werewolf_Pounce` (34 f, `WindupStart`, `AttackRelease`, `TrailOn`, `Impact`, `CameraImpulse`, `TrailOff`, `Recovery`);
-  - `SS_Werewolf_Carry` (72 f loop).
-- **Owner:** RolaWorks, dev only, off sale. Never the personal account.
-- **Then:**
-  1. Play them on the V2import skin in `character-spike.rbxlx`.
-  2. Check whether the markers survive as `KeyframeMarker`s.
-  3. Check the Pounce readability at 0.15 s with real playback.
+**Uploads.** The clips were built in Studio as KeyframeSequences from the Blender samples (`WerewolfReview.keyframeSequence`; zero bone error against direct posing) and saved with "Save to Roblox".
+- **Every dialog defaulted Creator to "Me"; each was switched to RolaWorks and verified on screen before Save** (`studio/s3_upload_creator_rolaworks.png`).
+- `MarketplaceService` confirms all of them: Animation (type 24), Creator RolaWorks (group 446344096), not for sale, no price. Nothing else was uploaded.
 
-The meshes and textures do not need uploading for this test: the local import plays in Studio.
+| Clip | Asset ID | Notes |
+|---|---|---|
+| `SS_Werewolf_Idle` | 107371389190778 | in use |
+| `SS_Werewolf_Run_v2` | 101984463401076 | in use: bounding lope (v1 83975290573336 superseded) |
+| `SS_Werewolf_Carry_v2` | 118676114644979 | in use: upper body only (v1 103457365753590 superseded) |
+| `SS_Werewolf_Pounce` | 133996030685822 | in use |
+
+**Controller.** `spikes/character/shared/WerewolfAnim.luau` is the client presentation layer. It plays on the imported skin's own AnimationController, started only from replicated authoritative state: root velocity, the pumpkin's `holder`, `pwStart`, `ragEnd`.
+- `SkinImported` presentation mode: the root bone follows the gameplay root and the contract bones hold rest, so clips don't stack on the gameplay body.
+- Ragdoll returns the bones to physics; get-up blends back over 0.25 s.
+
+| Check | Result |
+|---|---|
+| Idle | **PASS**: 2.4 s loop with identical start and end keys (no seam), heavy breathing hunch, ears and tail alive |
+| Run | **FIXED, then PASS**. v1 pedalled: planted-paw speed swung −5.5 to +8.2 studs/s against a 16 studs/s walk. v2 is a 16-frame bounding lope (contact, down, push-off and suspension per side; the paw stays within ±0.09 stud of the ground for f0–f3, travelling about 10.4 studs/s), speed-matched in playback. It reads strongly at gameplay distance (`studio/s3_runtime_run_v2.png`, `sheet_h1_run.png`). |
+| Carry | **FIXED, then PASS**. v1 was full-body, which froze the legs while moving. v2 keys the upper body only (hips, legs and tail at weight 0), so it plays over run. Moving carrier: the paws reach the pumpkin, the face stays visible, beacon and curl tether follow the authoritative holder, the pumpkin is obvious (`studio/s3_runtime_carry_run.png`). Carry gap 0.63 at the locked (0, 5.5, −1.5) (Blender; the spike place defaults the pumpkin to (0, 4.5, 0)). |
+| Pounce, actual playback | **PASS**: anticipation coil, release, flight, contact, follow-through, recovery (`studio/s3_runtime_pounce_inksnap.png`). The authored f0–f5 anticipation is squeezed into the 0.15 s windup, so AttackRelease lands at the end of the server windup. |
+| Pounce markers (against the authoritative release) | **PASS**: all 7 fire. WindupStart about −0.135 s (authored −0.15, one frame of detection latency), AttackRelease and TrailOn −0.018 to 0.000, Impact and CameraImpulse 0.362–0.367 (authored 0.367), TrailOff 0.396–0.400, Recovery 0.563–0.566. **Error ≤ 20 ms.** Gameplay never waits on them. |
+| 0.15 s anticipation | **Readable; gameplay timing kept.** A one-to-two-frame coil, then an explosive launch at follow-camera distance. Marginal at long range, so it is a watch item for the human playtest, not a tuning change. |
+| Ink Snap at runtime | **PASS**: the attacker's clip snaps to its contact pose on the authoritative knock (within 14 studs), so pose, Impact and the ink frame land on the real contact. Plum isolation for about 135 ms, ink silhouette with cream rim, pale victim with red outline, red slashes (not magenta), pumpkin visible, +5° FOV punch, no white or strobe. |
+| Transitions | **PASS**: idle, run, carry and Pounce each go through heavy hit, ragdoll (0.75 s), get-up and back to the correct track. One playing track per Animator (none stuck or doubled). No drift: bones derive from the gameplay root. |
+| Multi-client (server plus 2 clients) | **PASS**: both clients build all 4 skins and both see Player1's server-started Pounce with every marker (remote AttackRelease 0 ms, Impact 365 ms) |
+| Gameplay neutrality, live | **PASS**: player heavy 36.73 studs, 0.75 s ragdoll, upright again, unchanged from no-skin |
+| Warnings and errors | **None** from the skin or animation (only the MCP's own camera-reset notices) |
+
+**Known limits:**
+- The tail and `X_` bones hold rest during the 0.75 s ragdoll; tracks stop while physics owns the body.
+- The camera impulse is tuned for the Custom camera.
+
+**Status: PRODUCTION-READY DEFAULT MONSTER** for the current phase, pending phone and performance validation on real devices.
+
+## NEXT ACTION (resume point, 2026-10-10, after Pass M)
+
+The Werewolf is production-ready for the current phase. **Next phase: Witch Production**, starting with silhouette exploration (the crooked, bent-back, curl-tipped hat is locked; the 0.22-stud carry margin is blockout-only).
+
+Later, for the Werewolf:
+- phone and performance validation on real devices;
+- tail flop during ragdoll;
+- production mesh and texture upload (RolaWorks) when the game build needs it.

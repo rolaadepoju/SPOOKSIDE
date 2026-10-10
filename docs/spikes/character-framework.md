@@ -284,6 +284,12 @@ Spatial queries returned **0 visual parts** in every variant.
    - Authored clips on the client skin's own `AnimationController` and Animator, layered on top of the gameplay-driven bones.
    - Covers custom idles and locomotion flavour, attack anticipation, impact holds, follow-through and recovery accents, `X_` bones and secondary motion, Skeleton segment offsets, Ghost stretch, hero and reveal poses, victory animation, and cinematic playback.
    - **Markers come from these client tracks.** Each client starts its presentation track from a replicated, authoritative gameplay event. Server-played tracks can't give clients markers.
+**Verified with the production Werewolf (2026-10-10):**
+- Uploaded clips play on the imported skin's AnimationController while `SkinImported` runs in presentation mode: root bone from the gameplay root, contract bones at rest.
+- Ragdoll hands the bones back to physics, with a 0.25 s blend on get-up.
+- Presentation tracks start from replicated attributes on every client (`spikes/character/shared/WerewolfAnim.luau`).
+- Pounce markers fire within 20 ms of the authoritative release on owner and remote clients.
+
 3. **Gameplay never waits on a marker.** The server owns timing and hit validation. Markers only synchronize VFX, sound, camera and UI around the authoritative event.
 
 This supports the locked presentation and combat requirements (rig contract sections 17 and 18) without limiting monsters to default R15 motion. A cinematic sequence can drive the presentation layer, or a dedicated client-only rig, with no change to gameplay.
