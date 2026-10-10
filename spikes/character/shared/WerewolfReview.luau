@@ -265,6 +265,81 @@ function WerewolfReview.frameImported(model: Model, clip: string, index: number)
 	WerewolfReview.applyImported(model, frames[math.clamp(index, 1, #frames)])
 end
 
+-- Builds a KeyframeSequence for one Blender clip on the imported skin's bone hierarchy
+-- (RootPart > HumanoidRootPart > ...), one Keyframe per sampled frame (30 fps), with the clip's
+-- presentation markers as KeyframeMarkers. Pose.CFrame is each bone's Transform: the delta from
+-- its rest local frame that puts it at the Blender world pose. Played on the skin's own
+-- AnimationController (presentation layer), never on the gameplay rig.
+function WerewolfReview.keyframeSequence(
+	template: Model,
+	clipName: string,
+	looped: boolean,
+	priority: Enum.AnimationPriority,
+	masked: { [string]: boolean }? -- bones keyed at Weight 0 (left to lower-priority tracks)
+): KeyframeSequence
+	local clip = poseData.clips[clipName]
+	local root = template:FindFirstChild("RootPart") :: BasePart
+	local hrp = root:FindFirstChild("HumanoidRootPart", true) :: Bone
+	local home = CFrame.new(root.CFrame:PointToObjectSpace(hrp.WorldPosition))
+	local restRot: { [Bone]: CFrame } = {}
+	local order: { Bone } = {}
+	local function collect(parent: Instance)
+		for _, child in parent:GetChildren() do
+			if child:IsA("Bone") then
+				local rest = home:ToObjectSpace(root.CFrame:ToObjectSpace(child.WorldCFrame))
+				restRot[child] = rest - rest.Position
+				table.insert(order, child)
+				collect(child)
+			end
+		end
+	end
+	collect(root)
+	local sequence = Instance.new("KeyframeSequence")
+	sequence.Name = clipName
+	sequence.Loop = looped
+	sequence.Priority = priority
+	local markers: { [number]: { string } } = {}
+	for _, marker in clip.markers do
+		local frame = marker[1] :: number
+		markers[frame] = markers[frame] or {}
+		table.insert(markers[frame], marker[2] :: string)
+	end
+	for index, sample in clip.frames do
+		local keyframe = Instance.new("Keyframe")
+		keyframe.Time = (index - 1) / clip.fps
+		local goals: { [Bone]: CFrame } = {}
+		local poses: { [Instance]: Pose } = {}
+		local rootPose = Instance.new("Pose")
+		rootPose.Name = "RootPart"
+		rootPose.Weight = 0
+		rootPose.Parent = keyframe
+		for _, bone in order do
+			local world = boneWorld(sample, bone.Name)
+			local parent = bone.Parent :: Instance
+			local parentGoal = if parent:IsA("Bone") then goals[parent] else CFrame.identity
+			local goal = if world then home * world * restRot[bone] else parentGoal * bone.CFrame
+			goals[bone] = goal
+			local pose = Instance.new("Pose")
+			pose.Name = bone.Name
+			pose.CFrame = (parentGoal * bone.CFrame):Inverse() * goal
+			pose.EasingStyle = Enum.PoseEasingStyle.Linear
+			if masked and masked[bone.Name] then
+				pose.Weight = 0
+			end
+			pose.Parent = if parent:IsA("Bone") then poses[parent] else rootPose
+			poses[bone] = pose
+		end
+		for _, name in markers[index - 1] or {} do
+			local marker = Instance.new("KeyframeMarker")
+			marker.Name = name
+			marker.Value = name
+			marker.Parent = keyframe
+		end
+		keyframe.Parent = sequence
+	end
+	return sequence
+end
+
 -- Lighting presets for the read tests. The place's own values are kept in Lighting attributes
 -- on first use and restored by "restore".
 local LIGHT_PROPS = {

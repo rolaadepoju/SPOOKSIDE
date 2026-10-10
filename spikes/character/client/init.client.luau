@@ -10,6 +10,8 @@ local RunService = game:GetService("RunService")
 local Sim = require(ReplicatedStorage:WaitForChild("Greybox"):WaitForChild("Sim"))
 local CharSpike = ReplicatedStorage:WaitForChild("CharSpike")
 local SkinBuilder = require(CharSpike:WaitForChild("SkinBuilder"))
+local WerewolfAnim = require(CharSpike:WaitForChild("WerewolfAnim"))
+local HttpService = game:GetService("HttpService")
 
 Sim.init()
 
@@ -53,6 +55,7 @@ RunService.PreRender:Connect(function()
 	SkinBuilder.syncClient(models)
 	SkinBuilder.SkinV2.drive()
 	SkinBuilder.SkinImported.drive()
+	WerewolfAnim.step(models)
 	SkinBuilder.followAndMeasure(models)
 	local stats = SkinBuilder.stats
 	if stats.frames % 10 == 0 then
@@ -69,5 +72,21 @@ RunService.PreRender:Connect(function()
 		probe:SetAttribute("mispredictions", mispredictions)
 		probe:SetAttribute("memoryMb", Stats:GetTotalMemoryUsageMb())
 		probe:SetAttribute("recvKbps", Stats.DataReceiveKbps)
+		-- Werewolf presentation layer: track states and marker log per actor, for the harness.
+		for _, model in models do
+			probe:SetAttribute(
+				"ww_" .. model.Name,
+				HttpService:JSONEncode(WerewolfAnim.trackStates(model))
+			)
+			local log = WerewolfAnim.takeMarkerLog(model)
+			if #log > 0 then
+				local previous = probe:GetAttribute("wwm_" .. model.Name)
+				probe:SetAttribute(
+					"wwm_" .. model.Name,
+					(if typeof(previous) == "string" then previous .. "; " else "")
+						.. table.concat(log, ", ")
+				)
+			end
+		end
 	end
 end)

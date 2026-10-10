@@ -30,7 +30,12 @@ local SLASH_CORE = Color3.fromRGB(255, 90, 52)
 -- point itself is gameplay and is not moved. Returns a cleanup function.
 -- `anchor` overrides where the tether starts (e.g. a skin's own HatAttachment socket); by
 -- default it starts on top of the gameplay Head.
-function Presentation.carrier(carrier: Model, pumpkin: BasePart, anchor: Attachment?): () -> ()
+function Presentation.carrier(
+	carrier: Model,
+	pumpkin: BasePart,
+	anchor: Attachment?,
+	gameplayBody: Model?
+): () -> ()
 	local highlight = Instance.new("Highlight")
 	highlight.Name = "SS_CarrierBeacon"
 	highlight.FillTransparency = 1
@@ -46,8 +51,9 @@ function Presentation.carrier(carrier: Model, pumpkin: BasePart, anchor: Attachm
 		from.CFrame = anchor.CFrame
 		from.Parent = anchor.Parent
 	else
-		from.Position = Vector3.new(0, 0.7, -0.5) -- top of the hunched skull (HatAttachment area)
-		from.Parent = carrier:FindFirstChild("Head")
+		-- on top of the gameplay Head (the client skin's head rides that part)
+		from.Position = Vector3.new(0, 0.7, -0.5)
+		from.Parent = (gameplayBody or carrier):FindFirstChild("Head")
 	end
 	local to = Instance.new("Attachment")
 	to.Name = "SS_TetherTo"

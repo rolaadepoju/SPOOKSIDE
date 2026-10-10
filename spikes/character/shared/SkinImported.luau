@@ -15,8 +15,30 @@ local SpikeConfig = require(script.Parent.SpikeConfig)
 
 local SkinImported = {}
 
-type Entry = { bone: Bone, part: BasePart, anchor: Vector3, restRotation: CFrame, parent: Bone? }
-type Record = { skin: Model, root: BasePart, gameplayRoot: BasePart, entries: { Entry } }
+type Entry = {
+	bone: Bone,
+	part: BasePart,
+	anchor: Vector3,
+	restRotation: CFrame,
+	restLocal: CFrame,
+	parent: Bone?,
+}
+type Record = {
+	skin: Model,
+	root: BasePart,
+	gameplayRoot: BasePart,
+	entries: { Entry },
+	presentation: boolean,
+	wasPresentation: boolean,
+	blendStart: number,
+}
+
+-- Presentation mode (the client's presentation clips own the pose): the root bone follows the
+-- gameplay root and every other contract bone holds its rest frame, so the skin's Animator
+-- Transforms define the pose instead of stacking on the gameplay body. While the gameplay body
+-- is ragdolled (ragEnd > 0) the bones follow the physics parts again; on recovery they blend
+-- back to rest over PRESENTATION_BLEND seconds as the presentation tracks fade in.
+local PRESENTATION_BLEND = 0.25
 
 local records: { [Model]: Record } = {}
 
@@ -99,13 +121,22 @@ function SkinImported.build(model: Model, parent: Instance): Model?
 					then attachment.Position
 					else Vector3.zero,
 				restRotation = restWorld - restWorld.Position,
+				restLocal = bone.CFrame,
 				parent = if bone.Parent and bone.Parent:IsA("Bone") then bone.Parent else nil,
 			})
 		end
 	end
 	skin.Name = model.Name .. "_ImportedSkin"
 	skin.Parent = parent
-	records[model] = { skin = skin, root = root, gameplayRoot = gameplayRoot, entries = entries }
+	records[model] = {
+		skin = skin,
+		root = root,
+		gameplayRoot = gameplayRoot,
+		entries = entries,
+		presentation = false,
+		wasPresentation = false,
+		blendStart = 0,
+	}
 	return skin
 end
 
@@ -118,6 +149,16 @@ function SkinImported.drive()
 			continue
 		end
 		record.root.CFrame = record.gameplayRoot.CFrame
+		local ragEnd = model:GetAttribute("ragEnd")
+		local usePresentation = record.presentation
+			and not (typeof(ragEnd) == "number" and ragEnd > 0)
+		if usePresentation and not record.wasPresentation then
+			record.blendStart = os.clock()
+		end
+		record.wasPresentation = usePresentation
+		local blend = if usePresentation
+			then math.clamp((os.clock() - record.blendStart) / PRESENTATION_BLEND, 0, 1)
+			else 0
 		local worlds: { [Bone]: CFrame } = {}
 		for _, entry in record.entries do
 			local goal = entry.part.CFrame * CFrame.new(entry.anchor) * entry.restRotation
@@ -125,9 +166,20 @@ function SkinImported.drive()
 			if entry.parent and not parentWorld then
 				parentWorld = entry.parent.TransformedWorldCFrame
 			end
-			entry.bone.CFrame = (parentWorld :: CFrame):ToObjectSpace(goal)
+			local physicsLocal = (parentWorld :: CFrame):ToObjectSpace(goal)
+			entry.bone.CFrame = if entry.parent and blend > 0
+				then physicsLocal:Lerp(entry.restLocal, blend)
+				else physicsLocal
 			worlds[entry.bone] = goal
 		end
+	end
+end
+
+-- Hands the pose to (or takes it back from) the client presentation layer for this model.
+function SkinImported.setPresentation(model: Model, enabled: boolean)
+	local record = records[model]
+	if record then
+		record.presentation = enabled
 	end
 end
 

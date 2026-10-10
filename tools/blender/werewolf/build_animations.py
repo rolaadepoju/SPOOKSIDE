@@ -43,15 +43,23 @@ EXTRA = {
     "idle_b": merge({"__root__": ((0, 0, 0.06), 0), "UpperTorso": (0, -0.1, 0.995), "Head": (0.06, -0.3, 0.95)},
                     arms((0.25, -0.1, -0.96), (0.1, -0.3, -0.95)),
                     {"X_Tail_01": (-0.15, 0.85, -0.5), "X_Tail_02": (-0.25, 0.9, -0.35)}, face(jaw=6, brow=-0.1, ears=0.6)),
-    # lope: heavy forward-leaning run, opposite arm/leg, root bob down on contact
-    "run_contact_l": merge({"__root__": ((0, 0, -0.18), 0), "UpperTorso": (0, -0.45, 0.89), "Head": (0, -0.25, 0.97), "X_Tail_01": (0, 0.95, 0.1)},
-                           legs((0.05, -0.62, -0.78), (0, -0.15, -0.99), upper_r=(-0.05, 0.62, -0.78), lower_r=(0, 0.9, -0.42)),
-                           arms((0.25, 0.55, -0.8), (0.2, 0.2, -0.96), upper_r=(-0.25, -0.65, -0.72), lower_r=(-0.2, -0.85, -0.5)),
-                           face(jaw=10, brow=-0.8, ears=-0.4)),
-    "run_pass_l": merge({"__root__": ((0, 0, 0.2), 0), "UpperTorso": (0, -0.4, 0.92), "Head": (0, -0.2, 0.98), "X_Tail_01": (0, 0.9, -0.2)},
-                        legs((0.05, 0.05, -1.0), (0, 0.35, -0.94), upper_r=(-0.05, -0.55, -0.83), lower_r=(0, 0.55, -0.83)),
-                        arms((0.25, 0.05, -0.97), (0.2, -0.3, -0.93), upper_r=(-0.25, 0.0, -0.97), lower_r=(-0.2, -0.3, -0.93)),
-                        face(jaw=6, brow=-0.8, ears=-0.4)),
+    # lope (round 2, Roblox playback): a bounding 16-frame lope. Per side: contact (lead leg
+    # reaching far forward), down (body at its lowest, foot under the hip, the other leg tucked),
+    # push-off (lead leg extended back, the other reaching forward in suspension). The planted
+    # foot travels ~2.6 studs in 6 frames, so playback is speed-matched (WerewolfAnim
+    # RUN_REFERENCE) instead of pedalling. Opposite arm swings big; the tail whips up on the drop.
+    "run_contact_l": merge({"__root__": ((0, 0, -0.34), 0), "UpperTorso": (0, -0.5, 0.87), "Head": (0, -0.28, 0.96), "X_Tail_01": (0, 0.95, 0.1)},
+                           legs((0.05, -0.74, -0.67), (0, -0.2, -0.98), upper_r=(-0.05, 0.62, -0.78), lower_r=(0, 0.92, -0.38)),
+                           arms((0.25, 0.6, -0.75), (0.2, 0.25, -0.95), upper_r=(-0.25, -0.7, -0.67), lower_r=(-0.2, -0.9, -0.4)),
+                           face(jaw=10, brow=-0.8, ears=-0.5)),
+    "run_down_l": merge({"__root__": ((0, 0, -0.06), 0), "UpperTorso": (0, -0.56, 0.83), "Head": (0, -0.22, 0.97), "X_Tail_01": (0, 0.88, 0.45)},
+                        legs((0.05, -0.1, -0.99), (0, 0.25, -0.97), upper_r=(-0.05, -0.25, -0.97), lower_r=(0, 0.85, -0.53)),
+                        arms((0.25, 0.1, -0.96), (0.2, -0.25, -0.95), upper_r=(-0.25, -0.15, -0.95), lower_r=(-0.2, -0.45, -0.87)),
+                        face(jaw=12, brow=-0.8, ears=-0.6)),
+    "run_push_l": merge({"__root__": ((0, 0, 0.12), 0), "UpperTorso": (0, -0.42, 0.91), "Head": (0, -0.3, 0.95), "X_Tail_01": (0, 0.9, -0.25)},
+                        legs((0.05, 0.62, -0.78), (0, 0.88, -0.47), upper_r=(-0.05, -0.7, -0.71), lower_r=(0, -0.2, -0.98)),
+                        arms((0.25, -0.65, -0.72), (0.2, -0.85, -0.5), upper_r=(-0.25, 0.55, -0.8), lower_r=(-0.2, 0.2, -0.96)),
+                        face(jaw=8, brow=-0.8, ears=-0.5)),
 }
 
 
@@ -73,8 +81,8 @@ def mirror_pose(spec):
     return out
 
 
-EXTRA["run_contact_r"] = mirror_pose(EXTRA["run_contact_l"])
-EXTRA["run_pass_r"] = mirror_pose(EXTRA["run_pass_l"])
+for _key in ("run_contact", "run_down", "run_push"):
+    EXTRA[_key + "_r"] = mirror_pose(EXTRA[_key + "_l"])
 poses.POSES.update(EXTRA)
 
 # Hitbox honesty: the server moves the HumanoidRootPart through the Pounce, so the clip may only
@@ -92,8 +100,9 @@ for name in [n for n in poses.POSES if n.startswith("pounce_")]:
 
 CLIPS = {
     "SS_Werewolf_Idle": {"loop": True, "keys": [(0, "idle_a"), (36, "idle_b"), (72, "idle_a")], "markers": []},
-    "SS_Werewolf_Run": {"loop": True, "keys": [(0, "run_contact_l"), (5, "run_pass_l"), (10, "run_contact_r"), (15, "run_pass_r"), (20, "run_contact_l")],
-                        "markers": [(0, "Footstep"), (10, "Footstep")]},
+    "SS_Werewolf_Run": {"loop": True, "keys": [(0, "run_contact_l"), (3, "run_down_l"), (6, "run_push_l"), (8, "run_contact_r"),
+                                                (11, "run_down_r"), (14, "run_push_r"), (16, "run_contact_l")],
+                        "markers": [(0, "Footstep"), (8, "Footstep")]},
     "SS_Werewolf_Carry": {"loop": True, "keys": [(0, "carry"), (36, "carry_b"), (72, "carry")], "markers": []},
     "SS_Werewolf_Pounce": {"loop": False, "keys": [
         (0, "rest"), (4, "clip_pounce_anticipation"), (6, "clip_pounce_launch"), (11, "clip_pounce_flight"), (16, "clip_pounce_impact"),
@@ -176,7 +185,7 @@ def main():
     rr.preview_colors()
     sheets = {
         "pounce": strip(armature, actions["SS_Werewolf_Pounce"], [0, 4, 6, 9, 13, 16, 19, 24, 34], "h1_pounce"),
-        "run": strip(armature, actions["SS_Werewolf_Run"], [0, 3, 5, 8, 10, 13, 15, 18], "h1_run"),
+        "run": strip(armature, actions["SS_Werewolf_Run"], [0, 2, 3, 5, 6, 8, 11, 14], "h1_run"),
         "idle": strip(armature, actions["SS_Werewolf_Idle"], [0, 18, 36, 54], "h1_idle", view="34"),
     }
     for name, paths in sheets.items():
