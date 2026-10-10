@@ -219,4 +219,95 @@ def main():
             print("SAVED", OUT)
 
 
-main()
+# ---- locked default: crooked hat (bent back at rest, curl tip), 2026-10-10 ----------------------
+# The crown is modelled along a bent path, and X_Hat_01..03 follow that path, so the rest pose is
+# already crooked. "Secondary" swings each hat bone forward (toward the pumpkin) by WOBBLE degrees,
+# the worst case for the planned secondary wobble. No squash (locked decision).
+WOBBLE = 10.0
+
+
+def crooked_path(hat_len):
+    """Brim -> three crown segments along the HAT_BEND directions (back, then over, then down-back)
+    -> a short hooked curl at the tip."""
+    step = hat_len / 3
+    points = [Vector((0, 0.05, BRIM_Z))]
+    for bone in ("X_Hat_01", "X_Hat_02", "X_Hat_03"):
+        points.append(points[-1] + Vector(HAT_BEND[bone]).normalized() * step)
+    points.append(points[-1] + Vector((0.05, -0.12, -0.14)) * (hat_len / 2.6))  # curl hooks under
+    return points
+
+
+def setup_crooked_rig(hat_len):
+    arm = setup_rig(hat_len)
+    path = crooked_path(hat_len)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    for i, (a, b) in enumerate(((path[0], path[1]), (path[1], path[2]), (path[2], path[4]))):  # tip bone spans the curl
+        bone = arm.data.edit_bones[f"X_Hat_0{i + 1}"]
+        bone.use_connect = False
+        bone.head, bone.tail = a, b
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return arm
+
+
+def build_crooked(arm, hat_len):
+    objs = build_witch(arm, hat_len)
+    straight = objs.pop()
+    bpy.data.objects.remove(straight, do_unlink=True)
+    path = crooked_path(hat_len)
+    radii = [0.6, 0.4, 0.22, 0.1, 0.05]
+
+    def crown(bm):
+        cone(bm, (0, 0.05, BRIM_Z - 0.05), (0, 0.05, BRIM_Z + 0.05), 1.25, 1.2, segs=24)  # brim
+        for (a, b), (ra, rb) in zip(zip(path, path[1:]), zip(radii, radii[1:])):
+            cone(bm, a, b, ra, rb, segs=14)
+            ellipsoid(bm, b, (rb,) * 3, segs=10, rings=6)  # round joints, no cracks
+    hat = mesh_obj("SS_Witch_Hat", crown, (0.1, 0.07, 0.14))
+    bind_nearest(hat, arm, ["Head", "X_Hat_01", "X_Hat_02", "X_Hat_03"])
+    for v in hat.data.vertices:
+        if v.co.z < BRIM_Z + 0.06:
+            for g in hat.vertex_groups:
+                g.remove([v.index])
+            hat.vertex_groups["Head"].add([v.index], 1.0, "REPLACE")
+    return objs + [hat]
+
+
+def apply_crooked(arm, name, secondary):
+    key = f"witch_{name}_crooked"
+    poses.POSES[key] = dict(POSES[name])
+    poses.apply(key, arm)
+    if secondary:
+        for bone in ("X_Hat_01", "X_Hat_02", "X_Hat_03"):
+            pb = arm.pose.bones[bone]
+            poses.rotate_about(pb, Quaternion(Vector((1, 0, 0)), math.radians(WOBBLE)), pb.head.copy())
+            bpy.context.view_layer.update()
+
+
+def crooked_main():
+    for hat_len in (2.0, 2.6):
+        arm = setup_crooked_rig(hat_len)
+        objs = build_crooked(arm, hat_len)
+        color_preview(objs)
+        for name in POSES:
+            for secondary in (False, True):
+                apply_crooked(arm, name, secondary)
+                g, who, carry = gap(objs, arm)
+                print(f"CROOKED hat={hat_len:.1f} pose={name:6s} secondary={int(secondary)} gap={g:5.2f} {'OK' if g >= 0 else 'COLLIDE'} nearest={who}")
+                if hat_len == 2.6 and secondary:
+                    pumpkin = mesh_obj("Pumpkin", lambda bm: ellipsoid(bm, carry, (1.25, 1.25, 1.06)), (0.9, 0.32, 0.03))
+                    color_preview([pumpkin])
+                    rr.setup(800, 1000, "studio")
+                    rr.camera((11, -3, 6.5), (0, -0.6, 5.6), lens=45)
+                    rr.render(os.path.join(RENDERS, f"wc2_crooked{int(hat_len * 10)}_{name}_secondary.png"))
+                    bpy.data.objects.remove(pumpkin, do_unlink=True)
+
+
+if "--crooked" in sys.argv:
+    if not bpy.app.background:
+        raise SystemExit("background Blender only")
+    poses.ORDER.extend(["X_Hat_01", "X_Hat_02", "X_Hat_03"])
+    os.makedirs(RENDERS, exist_ok=True)
+    rr.RENDERS = RENDERS
+    crooked_main()
+else:
+    main()

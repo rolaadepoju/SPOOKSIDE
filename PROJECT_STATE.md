@@ -502,33 +502,27 @@ The full rules are in `docs/art/art-bible.md`, which keeps LOCKED rules, PROVISI
 
 - **Locked:** identity (cute-creepy at about 70/30, no gore, no realistic horror, no simulator look); carved-light eyes as a signature; the Curl motif, used sparingly; painted-vinyl material language; the four monster directions; gameplay signal colours, with glowing pumpkin orange reserved for the objective during gameplay; Ink Snap impacts that darken rather than flash white; the presentation-double concept for cinematics; Midnight Paper & Ink UI; the Crooked Suburb environment with Halloween as a seasonal layer; anti-slop rules; the self-critique checklist; the autonomous decision priority.
 - **Provisional:** triangle, material and texture budgets, proportion ratios, roughness, impact timings, FOV punch and camera values. Deviations are logged in the art bible, section 15.
-- **To validate:** eye readability on phones, the painted look through FBX and `SurfaceAppearance`, Werewolf deformation, carry clearance against real ears and hats, multi-character readability.
+- **To validate:** eye readability on phones, the painted look through FBX and `SurfaceAppearance`. Werewolf deformation, carry clearance and multi-character readability passed in the Studio preview (2026-10-10).
 - **Production order:** Werewolf first, on branch `art/werewolf-production`. The map and final UI wait for the production-monster checkpoint.
 
-### Werewolf "The Hunchback Hunter" production status (2026-10-08, autonomous session)
+### Werewolf "The Hunchback Hunter" production status (2026-10-10)
 
-The branch is `art/werewolf-production`, not merged. Production `src/`, main and `greybox/monster-abilities` are untouched. Evidence is in Blender only, and **nothing has been imported into or uploaded to Studio**. The full log is in `docs/art/werewolf/werewolf-production.md`.
+The branch is `art/werewolf-production`, not merged. Production `src/`, main and `greybox/monster-abilities` are untouched. **Nothing has been uploaded.** Studio evidence comes from the spike's local EditableMesh preview, because the 3D Importer import still needs a human click. The full log is in `docs/art/werewolf/werewolf-production.md` (Pass K). The roadmap is in `docs/ROADMAP.md`.
 
-| Pass | Status | Evidence |
+| Area | Status | Evidence |
 |---|---|---|
-| A Silhouette | DONE: V6 body with V7's lower head | `passA*_*.png` |
-| B Rig fit | IMPLEMENTED: frozen R15 plus 8 `X_` bones, 7 sockets; validator PASS (7,946 triangles, 2 materials, carry gap 2.41) | `validate_skin.py` |
-| C Face | PARTIAL: 5 expressions read. Weakness: at wide jaw angles, the jaw separates from the muzzle. | `sheet_c1_faces.png` |
-| D Fur under light | PARTIAL: forms read in all rigs; clump tips are banded. Weakness: from behind, a pack merges into one dark mass. | `sheet_e2_lighting.png` |
-| E Material | IMPLEMENTED: 1024² colour atlas plus a 256² eyes texture, 2 materials, satin 0.6 | `art/textures/werewolf/default/` |
-| F Final and export | IMPLEMENTED: FBX export plus a clean round trip. **Studio local import NOT YET VERIFIED** (not attempted unattended, because of the upload-checkbox risk). | Pass F log |
-| G Deformation | IMPLEMENTED (Blender): no webbing or candy-wrapping across 15 poses, after replacing heat weights with region weights plus separate arm shells | `g4_*` |
-| H Animation | PARTIAL: idle, run and Pounce keyed to the server timing (windup 0.15 s, travel 0.35 s), with presentation markers. Not imported to Roblox. | `sheet_h1_*.png` |
-| I Ink Snap | PROTOTYPE: 5-beat darkening impact (no white), plus a Roblox implementation sketch | `sheet_i1_inksnap.png` |
-| J Camera review | DONE (round 1). Finding: the carried pumpkin's owner is ambiguous (it floats about 2.4 studs above the ears). Recommend a carry pose plus a tether. | `j1_*.png` |
-| Witch carry blockout | DONE: a straight hat is safe only up to 1.4 studs. Recommend a crooked-at-rest hat. | `docs/art/witch/witch-carry-clearance.md` |
+| Silhouette, rig, validator | DONE: frozen R15 plus 8 `X_` bones, 7 sockets; validator PASS (7,950 triangles, 2 materials, carry gap 2.41) | `validate_skin.py` |
+| Face | PASS: the jaw-cavity blend fixed the wide-jaw separation; amber Neon eyes with dark pupils read in Studio | `studio/s1_face_attack.jpg`, `s1_eyes_pupils.jpg` |
+| Fur, material | PASS: colour read in Studio at day, night and dark; the spine band fixes the pack merging from behind. The painted-vinyl `SurfaceAppearance` look is UNPROVEN (it needs importer output). | `studio/s1_night_pack_back.jpg` |
+| Deformation, ragdoll | PASS in Studio (Roblox skinning): shoulders (bunching fixed), armpits, neck, hips, jaw, Pounce keys, ragdolls; live knockback follow | `studio/s1_shoulders.jpg`, `s1_ragdolls.jpg`, `s1_runtime_play.jpg` |
+| Gameplay neutrality | PASS with the werewolf skin live: mass 14.2551, heavy/light/ragdoll inside the no-skin spread, 0 visual query hits | Pass K |
+| Animation | Custom idle, run, Pounce (anticipation across the full 0.15 s windup) and a new carry loop, authored in Blender; key poses checked in Studio. Roblox playback UNPROVEN (needs uploaded clips). | `sheet_h1_*.png`, `studio/s1_pounce_keys.jpg` |
+| Carrier presentation | PASS: carry pose, pumpkin-orange beacon outline and curl tether (`spikes/character/shared/Presentation.luau`) | `studio/s1_night_pack_beacon.jpg` |
+| Ink Snap | PASS for the static ink frame in Studio. Runtime timing, camera and sound are UNPROVEN. | `studio/s1_inksnap_*.jpg` |
+| 3D Importer local import | **NOT DONE**: needs a human click with Upload unchecked | — |
+| Witch carry blockout | DONE: the crooked, bent-back, curl-tipped hat clears rest, carry, throw and a 10° forward wobble at 2.0 and 2.6 (minimum margin 0.22) | `docs/art/witch/witch-carry-clearance.md` |
 
-**Needs a human:**
-- A Studio local import with **Upload unchecked**.
-- Design calls:
-  - the carried-pumpkin presentation;
-  - whether the 4-frame Pounce anticipation is enough;
-  - the Witch hat rule.
+**Needs a human:** one Studio 3D Importer import of `art/export/werewolf/default/SS_Werewolf_Default.fbx` with **Upload to Roblox unchecked**, or desktop control turned on for Claude.
 
 ## Monetization: cosmetic only (locked 2026-10-07)
 

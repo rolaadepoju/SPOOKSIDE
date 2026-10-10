@@ -53,3 +53,25 @@ PROVISIONAL; it fits CROOKED & CANDLELIT.
 - A straight hat is allowed only at 1.4 studs or less.
 
 **Blockout artifact, not a design issue:** the crown's lowest band stretches between the Head-bound base ring and the first bent segment, so in side renders it can look like a tilted brim. A production hat needs a hinge edge loop just above the brim.
+
+## Locked hat: crooked, bent back, curl-tipped (verified 2026-10-10)
+
+- **Run:** `blender -b --factory-startup --python tools/blender/witch/witch_carry_blockout.py -- --crooked`
+- **Model:** the crown is modelled along the bent-back path (the old `HAT_BEND` directions), with a hooked curl at the tip, so the rest pose is already crooked. `X_Hat_01..03` follow the path. No squash.
+- **Secondary:** each hat bone swings 10° forward (toward the pumpkin), the worst case for wobble.
+- **Renders:** `art/renders/witch/wc2_crooked26_*_secondary.png`.
+
+Gap = distance minus 1.75:
+
+| Hat height | Pose | Rest | + 10° forward secondary |
+|---|---|---|---|
+| 2.0 | idle | 1.20 | 1.11 |
+| 2.0 | carry | 1.10 (arms) | 1.10 (arms) |
+| 2.0 | throw | 0.78 | 0.51 |
+| 2.6 | idle | 1.11 | 0.98 |
+| 2.6 | carry | 1.10 (arms) | 1.10 (arms) |
+| 2.6 | throw | 0.59 | **0.22** |
+
+**Result: PASS everywhere.**
+- The throw with the head pitched forward is still the worst case.
+- **Rig rule for the Witch validator profile:** forward secondary swing of 10° or less per hat bone at a 2.6 crown. A 2.0 crown has twice the margin.

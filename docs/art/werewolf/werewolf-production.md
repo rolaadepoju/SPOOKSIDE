@@ -288,27 +288,59 @@ An upper mouth plate and throat (dark red, on Head) now sit between the snout un
   - Back view (`j1_back`): barely changed. The merging mass is the **dark hump body surface**, not the accents.
   - Next round: a cooler, lighter spine/crest band in the body mask, and possibly less of the dark hump region.
 
-## NEXT ACTION (resume point, 2026-10-08)
+## Pass K: fixes round 3 and Studio validation round 1 (2026-10-10)
 
-The state is saved: branch `art/werewolf-production`, the working tree is clean, and every pass is committed. The skin `.blend`, the anim `.blend`, the textures and the renders are in Git LFS.
+### Art fixes (Blender, validator PASS: 7,950 triangles, 2 materials, carry gap 2.41)
 
-**Exact next task: Studio local import of the Werewolf, with a human present.**
-1. Regenerate the FBX in background Blender:
-   `blender -b --factory-startup art/blender/monsters/werewolf/default/SS_Werewolf_Default.blend --python tools/blender/export_skin.py -- art/export/werewolf/default fbx`
-2. In Studio: Import 3D, clear the queue, and import `SS_Werewolf_Default.fbx` with **Upload to Roblox UNCHECKED**. Never upload; that is a hard stop.
-3. Verify:
-   - skinning driven by the R15 gameplay joints (the spike driver);
-   - the 7 socket Attachments;
-   - how the `SurfaceAppearance` and textures look under night lighting;
-   - the eye glow.
-4. Record the results in Pass F, and update the art bible §14 TO VALIDATE rows.
+| Known issue | Cause | Fix | Result |
+|---|---|---|---|
+| Jaw/snout separation at wide jaw (Pass C) | The lower jaw was a separate rigid piece; the gap showed the cream chin and chest | One dark-red mouth-cavity sack plus two fur lip-corner webs, weighted Head → `X_Jaw` by height (`@jaw` pieces, `JAW_BLEND_TOP/BOTTOM`). They replace the palate plate, throat and jaw plate. | **PASS**: a continuous cavity at 38° in Blender (`k1_face_attack_*`) and in Studio (`studio/s1_face_attack.jpg`) |
+| Pack merges from behind (Pass D/J) | The dark saddle covered the whole hump | A smaller dark saddle plus a cool, lighter spine band (`SPINE`) down the ridge | **PASS** in Studio night: every back keeps its own light ridge (`studio/s1_night_pack_back.jpg`) |
+| Shoulder shingle bunching when the arms reach forward (Pass G) | The shoulder `@surface` clumps copied the full UpperArm share and levered upright | The arm share is damped to 35% (`SHOULDER_ARM_DAMP`); the arm slides under the clumps | **PASS**: no upright clumps (`k1_arms_forward_*`, `studio/s1_shoulders.jpg`). Residual: the shoulder ball still reads a little round in extreme reaches. |
 
-**After that, in priority order:**
-- the jaw/muzzle skin blend (Pass C weakness);
-- a lighter, cooler spine band for the back read (Pass D);
-- the shoulder-shingle bunching (Pass G).
+**New carry pose** (`carry`, `carry_b`, clip `SS_Werewolf_Carry`, 72-frame loop): the paws reach up toward the pumpkin and the head tilts up. Carry gap 0.63, which meets the ≥ 0.5 rule (the 1.75 radius). The carry point is unchanged at (0, 5.5, −1.5).
 
-**Design decisions pending (the user):**
-- the carried-pumpkin ownership presentation (Pass J);
-- whether a 4-frame Pounce anticipation is enough (Pass H);
-- the crooked Witch hat rule (`docs/art/witch/witch-carry-clearance.md`).
+### Studio validation path (spike-only, no upload)
+
+The 3D Importer could not be driven in this session: there is no desktop-control tool, and `AssetImportService` can't be called from scripts. The Werewolf was instead rebuilt in `character-spike.rbxlx` through the spike's EditableMesh path, which is local only:
+- `tools/blender/export_spike_luau.py --chunked --texture 512` writes the mesh, weights, UVs and a 512² colour-map preview. The output is JSON split into chunk ModuleScripts, because Studio caps a script's Source below 200k characters (gitignored `SpikeMeshes/SS_Werewolf_*`).
+- `tools/blender/werewolf/export_studio_poses.py` samples every review pose and clip frame.
+- `spikes/character/shared/WerewolfReview.luau` poses the gameplay template from those samples.
+- Spike `SkinV2` gained UVs, an `EditableImage` texture, chained `X_` bones, and the carved-light eyes as separate rigid parts (`SkinEyes` Neon amber, `SkinPupils` dark).
+- **Finding:** an unskinned EditableMesh part renders its vertices relative to the part origin, with no recentring.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Skinning on the gameplay rig (V2d driven), 24 bones incl. `X_` chains | **PASS** | `studio/s1_*` |
+| Texture / colour read (MeshPart `TextureContent`) | **PASS** at day, night and dark. The painted-vinyl `SurfaceAppearance` look is **UNPROVEN** (it needs importer output). | `s1_rest_day`, `s1_dark_front` |
+| Carved-light eyes | **PASS**: Neon amber plates plus dark slit pupils read at gameplay distance and in the dark preset. Neon ignores face colours, so the pupils are a separate part. | `s1_eyes_pupils`, `s1_dark_front` |
+| Hidden R15 structure | **PASS**: no blocks read through | `s1_shoulders` |
+| Deformation: shoulders, armpits, neck, hips, jaw, Pounce keys, both ragdolls | **PASS** (static poses through Roblox skinning) | `s1_shoulders`, `s1_pounce_keys`, `s1_ragdolls` |
+| Runtime follow in play (3 actors, live knockback/ragdoll) | **PASS**: the skin follows the body | `s1_runtime_play` |
+| Gameplay neutrality, werewolf skin live | **PASS**: mass 14.2551; heavy 37.534 (37.170–38.378); light 5.961–6.566; ragdoll 0.744–0.749 s; queries return 0 visual parts. All inside the no-skin spread. | Harness `neutrality(4)`, `queryCheck()` |
+| Readability: front, side, back, gameplay distance, dark, 4 Werewolves | **PASS** | `s1_lineup_carry`, `s1_night_pack_*`, `s1_dark_front` |
+| Carrier readability: carry pose, beacon `Highlight` and curl tether (`Presentation.carrier`) | **PASS**: the owner is unambiguous inside a night cluster, from behind and from the front | `s1_night_pack_beacon`, `s1_dark_front` |
+| Ink Snap ink frame (`Presentation.inkFrame`): plum grade, ink attacker with cream rim, pale victim with a thin red outline, billboard claw slashes, warm pulse; no white | **PASS** (static frame, side and attacker camera). The release timing, FOV punch, camera impulse and sound are implemented or sketched, and **UNPROVEN** at runtime. The slashes tint pink under the plum grade. | `s1_inksnap_*` |
+| Preview budget | The EditableMesh memory budget failed 2 small pupil meshes with 3 Werewolves on one client. This is a preview-path limit only; production uses imported mesh assets. | console |
+
+**Still UNPROVEN:**
+- The 3D Importer import itself: bones, 7 socket Attachments, `SurfaceAppearance`. This needs a human click with Upload unchecked, or desktop control.
+- Roblox Animation playback and `KeyframeMarker`s, which need uploaded clips. That is a hard stop: Studio-only clips don't play.
+- Phone readability.
+
+**Pounce:** the anticipation already spans the whole 0.15 s server windup (f0–f4 of 4.5 frames), and the coiled pose reads strongly in Studio. Gameplay timing is unchanged.
+
+## NEXT ACTION (resume point, 2026-10-10)
+
+**Exact next task: the 3D Importer local import (needs a human click, or desktop control).**
+1. `blender -b --factory-startup art/blender/monsters/werewolf/default/SS_Werewolf_Default.blend --python tools/blender/export_skin.py -- art/export/werewolf/default fbx` (the current FBX is from 2026-10-10 and up to date).
+2. Studio → Import 3D → clear the queue → `SS_Werewolf_Default.fbx`, **Upload to Roblox UNCHECKED** (hard stop otherwise), settings as in `docs/spikes/character-framework.md` §4.
+3. Check:
+   - 24 bones and the 7 Attachments;
+   - add a `SurfaceAppearance` with the local colour map, and judge the painted-vinyl look against `studio/s1_rest_day.jpg`;
+   - run `SkinValidator`.
+4. Drive the imported skin with V2import, then repeat the neutrality harness.
+
+**Then:** move Witch silhouette exploration to its turn on the roadmap (`docs/ROADMAP.md`).
+
+**Studio preview rebuild** (session-only state): serve `spikes/character` on 127.0.0.1:34880, load `tools/studio/WRBoot.luau` as `ServerStorage.WRBoot`, and sync `SkinV2`, `WerewolfReview`, `Presentation` and the `SpikeMeshes/SS_Werewolf_*` chunks.

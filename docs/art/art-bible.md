@@ -288,16 +288,16 @@ Starting values only. Move them when production evidence says so, and log the ch
 
 ## 14. TO VALIDATE (technical and visual items)
 
-| Item | How it will be proven |
-|---|---|
-| Carved-light eyes read on phone-size framing in night lighting | Gameplay-camera renders in Blender, then a Studio import and a real phone |
-| Painted-vinyl look survives the FBX + `SurfaceAppearance` path (base colours don't import) | Local Studio import of the Werewolf textures, with no upload |
-| Werewolf shoulder deformation under extreme R15 rotations and ragdoll | Blender deformation pose suite (pass G), then Studio driver test |
-| Carry clearance (0, 5.5, −1.5) / 1.75 studs against the real Werewolf ears and the Witch hat | Validator BVH check on the real meshes, plus carry and throw poses |
-| Budgets (8k triangles, 3 materials, 1024²) are enough for premium collectible quality | Real Werewolf statistics, then device test later |
-| Ink Snap darkening frame is readable and not uncomfortable | Prototype timing and composition first, then human review at the full-build playtest |
-| Gameplay readability with 4+ monsters on screen | Gameplay-camera multi-character renders, then a Studio test |
-| Presentation double for cinematics | Later framework work |
+| Item | How it will be proven | Status |
+|---|---|---|
+| Carved-light eyes read on phone-size framing in night lighting | Gameplay-camera renders in Blender, then a Studio import and a real phone | Studio preview 2026-10-10: PASS at gameplay distance in night and dark (Neon amber plates plus separate dark pupils). Phone: UNPROVEN. |
+| Painted-vinyl look survives the FBX + `SurfaceAppearance` path (base colours don't import) | Local Studio import of the Werewolf textures, with no upload | Texture read PASS in the Studio preview (MeshPart texture). `SurfaceAppearance` via the importer: UNPROVEN. |
+| Werewolf shoulder deformation under extreme R15 rotations and ragdoll | Blender deformation pose suite (pass G), then Studio driver test | PASS in Studio (Roblox skinning, static poses plus live knockback follow), 2026-10-10. |
+| Carry clearance (0, 5.5, −1.5) / 1.75 studs against the real Werewolf ears and the Witch hat | Validator BVH check on the real meshes, plus carry and throw poses | PASS: Werewolf ≥ 1.53 in all poses, carry pose 0.63 (≥ 0.5 rule); crooked Witch hat ≥ 0.22 including the throw plus a 10° wobble. |
+| Budgets (8k triangles, 3 materials, 1024²) are enough for premium collectible quality | Real Werewolf statistics, then device test later | Werewolf at 7,950 triangles and 2 materials reads premium in Studio; device test UNPROVEN. |
+| Ink Snap darkening frame is readable and not uncomfortable | Prototype timing and composition first, then human review at the full-build playtest | Static ink frame PASS in Studio (no white). Timing and comfort: UNPROVEN (human review at the full build). |
+| Gameplay readability with 4+ monsters on screen | Gameplay-camera multi-character renders, then a Studio test | PASS: 4 Werewolves, front and back, night and dark, Studio preview. |
+| Presentation double for cinematics | Later framework work | Not started. |
 
 ## 15. Deviation log
 
