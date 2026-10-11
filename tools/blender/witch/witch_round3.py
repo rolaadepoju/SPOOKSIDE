@@ -45,6 +45,11 @@ MATS = [
     ("SS_W_Accent", (0.85, 0.12, 0.5)),
 ]
 ROBE, HAT, LINING, VOID, GLOW, HAND, ACCENT = range(len(MATS))
+DETAIL = 1.0  # segment-count scale; the rig-fit blockout lowers it to fit the triangle budget
+
+
+def lod(n, low=6):
+    return max(low, int(round(n * DETAIL)))
 
 
 # ---- geometry vocabulary ----------------------------------------------------------------------
@@ -84,6 +89,7 @@ def loft(bm, rings, close=False, caps=True):
 
 def sweep(bm, path, radius, segs=20, shape=None, front=(0, -1, 0)):
     """Tube along a polyline with parallel-transported frames; theta 0 faces `front`."""
+    segs = lod(segs)
     m = len(path)
     tans = [(path[min(i + 1, m - 1)] - path[max(i - 1, 0)]).normalized() for i in range(m)]
     ref = Vector(front)
@@ -107,6 +113,7 @@ def sweep(bm, path, radius, segs=20, shape=None, front=(0, -1, 0)):
 
 def blob(bm, center, radii, fwd, up=(0, 0, 1), segs=16, rings=10):
     """Ellipsoid with local y along `fwd` and z toward `up`."""
+    segs, rings = lod(segs), lod(rings, 4)
     f = Vector(fwd).normalized()
     r = f.cross(Vector(up)).normalized()
     u = r.cross(f)
@@ -128,8 +135,9 @@ def smoothstep(e0, e1, x):
 def robe(bm, h, r_hem, r_top, lean=(0.0, 0.0), folds=6, fold_amp=0.09, lumps=(), hem_wave=0.14, seed=0.0,
          face_z=None, face_w=1.0, face_h=0.5, dent=0.38, segs=72, rings=40):
     """Lumpy cloth bell rising straight into the brim (no neck), with a hood-like face hollow carved
-    into its front under the brim. Faces in the hollow get the VOID material.
+    into its front under the brim. The "shade" vertex layer paints the hollow toward VOID.
     Angles: theta 0 faces front (-Y), pi/2 is the character's left (+X)."""
+    segs, rings = lod(segs), lod(rings)
 
     def hollow(th, z):
         if face_z is None:
@@ -172,6 +180,7 @@ def brim(bm, z, r_in, r_side, r_front, center=(0.0, 0.1), thick=0.18, droop=0.3,
          tilt=(0.0, 0.0), wave=0.05, waves=5, seed=0.0, flip=0.12, segs=64, rings=9):
     """Oval felt brim (wide at the sides, held inside the front-reach limit at the front), wavy edge,
     a front droop that works as the brow, a sideways tilt and a slight upturn at the back."""
+    segs, rings = lod(segs), lod(rings, 4)
     top, bot = [], []
     for i in range(rings + 1):
         f = i / rings
@@ -193,14 +202,14 @@ def brim(bm, z, r_in, r_side, r_front, center=(0.0, 0.1), thick=0.18, droop=0.3,
     loft(bm, top + bot[::-1], close=True)
 
 
-def crown(bm, ctrl, r_base, pinches=((0.42, 0.14), (0.7, 0.1)), dents=0.06):
+def crown(bm, ctrl, r_base, pinches=((0.42, 0.1), (0.7, 0.08)), dents=0.06):
     """Heavy felt crown along a crooked path; creases where it buckles, a crisp curled tip."""
     path = spline(ctrl, 12)
 
     def radius(t):
         r = r_base * (1 - t) ** 1.1 + 0.025
         for at, amount in pinches:
-            r *= 1 - amount * math.exp(-((t - at) / 0.05) ** 2)
+            r *= 1 - amount * math.exp(-((t - at) / 0.08) ** 2)
         return r
 
     start = len(bm.faces)

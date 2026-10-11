@@ -77,3 +77,12 @@ Gap = distance minus 1.75:
 - **Rig rule for the Witch validator profile:** forward secondary swing of 10° or less per hat bone at a 2.6 crown. A 2.0 crown has twice the margin.
 
 **Scope:** this is blockout validation only. The 0.22 margin must not be used to freeze final Witch hat geometry; re-measure on the production mesh.
+
+## Re-measured on the Round 3 winner (2026-10-11)
+
+Measured on the rig-fit blockout, with the crown swept further back. **PASS** in every carrying pose:
+- the throw gap is 0.49 (was 0.22);
+- the realistic throw-recovery wobble is 0.34;
+- forward wobble during the full-pitch throw is limited to 5° or less per hat bone.
+
+Details: `docs/art/witch/witch-rigfit.md`.

@@ -522,7 +522,10 @@ The branch is `art/werewolf-production`, not merged. Production `src/`, main and
 | 3D Importer local import | **PASS**: 24 bones, 7 sockets exact, Studio SkinValidator PASS, V2import runtime neutral, Upload verified off | Pass L, `studio/s2_importer_upload_off.png` |
 | Witch carry blockout | DONE: the crooked, bent-back, curl-tipped hat clears rest, carry, throw and a 10° forward wobble at 2.0 and 2.6 (minimum margin 0.22) | `docs/art/witch/witch-carry-clearance.md` |
 
-**Next:** Witch Production, starting with silhouette exploration.
+| Witch silhouette Round 3 | DONE: C6 Corkscrew Sack (face hollow under the brim, lumpy bell, corkscrew crown that reads crooked from the front) | `docs/art/witch/witch-silhouette.md` |
+| Witch rig-fit blockout | DONE: R15 buried, hat chain on UpperTorso, Hex Gust poses, validator PASS (7,430 tris); carry PASS in every carrying pose (throw 0.49) | `docs/art/witch/witch-rigfit.md` |
+
+**Next:** Witch final topology and face rig (branch `art/witch-production`).
 
 ## Monetization: cosmetic only (locked 2026-10-07)
 
