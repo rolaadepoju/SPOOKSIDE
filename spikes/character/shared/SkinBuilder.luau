@@ -245,6 +245,7 @@ type ClientSkin = {
 	mode: string,
 	parts: { { part: BasePart, target: BasePart, offset: CFrame } },
 	root: Instance,
+	template: string?, -- V2import: the imported template it was built from
 }
 
 local clientSkins: { [Model]: ClientSkin } = {}
@@ -329,14 +330,25 @@ function SkinBuilder.syncClient(models: { Model })
 			or current == "V2client"
 			or current == "V2driven"
 			or current == "V2import"
-		if skin and skin.mode ~= current then
+		if
+			skin
+			and (
+				skin.mode ~= current
+				or (current == "V2import" and skin.template ~= SkinImported.templateFor(model))
+			)
+		then
 			destroyClientSkin(model)
 			skin = nil
 		end
 		if wantClient and not skin then
 			if current == "V2import" then
 				local built = SkinImported.build(model, folder())
-				clientSkins[model] = { mode = current, parts = {}, root = built or folder() }
+				clientSkins[model] = {
+					mode = current,
+					parts = {},
+					root = built or folder(),
+					template = SkinImported.templateFor(model),
+				}
 			elseif current == "V2client" or current == "V2driven" then
 				-- Recorded BEFORE building: CreateMeshPartAsync yields, and the per-frame sync
 				-- would otherwise start a second build. Also stops a failing build retrying.

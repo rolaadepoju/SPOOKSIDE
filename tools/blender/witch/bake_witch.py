@@ -45,7 +45,7 @@ THREAD = (0.42, 0.37, 0.28)  # bone thread
 PATCH = (0.05, 0.095, 0.08)  # greener wool patch on the robe
 HAT_PATCH = (0.07, 0.05, 0.075)  # faded plum-felt patch on the crown
 MAGENTA = (0.55, 0.02, 0.22)  # the only magenta: the crown patch stitches
-GLOW_HOT, GLOW_EDGE = (1.0, 0.86, 0.46), (1.0, 0.66, 0.2)  # candle-yellow, never pumpkin orange
+GLOW_HOT, GLOW_EDGE = (1.0, 0.78, 0.3), (1.0, 0.6, 0.12)  # candle-yellow, never pumpkin orange
 REGION_COLOR = {0: ROBE, 1: HAT, 2: HAT, 3: LINING, 4: VOID, 5: GLOW_EDGE, 6: GLOVE, 7: NAIL, 8: LINING}
 # Fabric reads matte with a soft sheen; the glove is the satin painted-collectible finish.
 ROUGHNESS = {0: 0.8, 1: 0.86, 2: 0.86, 3: 0.72, 4: 0.92, 5: 0.5, 6: 0.5, 7: 0.4, 8: 0.72}

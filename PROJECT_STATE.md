@@ -531,7 +531,14 @@ The branch is `art/werewolf-production`, not merged. Production `src/`, main and
 
 | Witch deformation, clips, export | DONE: sweep-parameter weights, stretch-checked pose suite; idle, run, upper-body carry and Hex Gust (0.2 s windup) clips; FBX round-trip PASS (28 bones, 7 sockets) | `docs/art/witch/witch-production.md` |
 
-**Next:** an attended Studio session: 3D Importer local import of the Witch FBX with **Upload unchecked**, then the Studio look and runtime checks. Clip uploads are a hard stop that needs approval. Resume point in `docs/art/witch/witch-production.md`.
+| Witch Studio validation, round 1 | PARTIAL: neutrality, Hex Gust timing and VFX pass. The first clip uploads play flipped (FBX animation import rest mismatch), so the clips were rebuilt as KeyframeSequences. Three skin fixes (missing bones, hat hole, glow) are ready for re-import. | `docs/art/witch/witch-production.md` |
+
+**Next:**
+1. The user re-imports the fixed Witch FBX with Upload OFF.
+2. The user saves the four rebuilt KeyframeSequences to Roblox under RolaWorks.
+3. Then the runtime, marker and 2-client validation.
+
+Resume point: `docs/art/witch/witch-production.md`.
 
 ## Monetization: cosmetic only (locked 2026-10-07)
 

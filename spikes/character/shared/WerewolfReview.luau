@@ -275,9 +275,10 @@ function WerewolfReview.keyframeSequence(
 	clipName: string,
 	looped: boolean,
 	priority: Enum.AnimationPriority,
-	masked: { [string]: boolean }? -- bones keyed at Weight 0 (left to lower-priority tracks)
+	masked: { [string]: boolean }?, -- bones keyed at Weight 0 (left to lower-priority tracks)
+	clipData: any? -- another monster's sampled clip (same format); defaults to the Werewolf data
 ): KeyframeSequence
-	local clip = poseData.clips[clipName]
+	local clip = clipData or poseData.clips[clipName]
 	local root = template:FindFirstChild("RootPart") :: BasePart
 	local hrp = root:FindFirstChild("HumanoidRootPart", true) :: Bone
 	local home = CFrame.new(root.CFrame:PointToObjectSpace(hrp.WorldPosition))

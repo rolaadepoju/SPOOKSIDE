@@ -261,4 +261,145 @@ function Presentation.cameraPunch(camera: Camera, direction: Vector3, reducedMot
 	end)
 end
 
+-- HEX GUST -----------------------------------------------------------------------------------
+-- Magenta is the Hex Gust gameplay signal (art bible), so it stays thin and short-lived: an
+-- outline telegraph on the ground during the authoritative windup, then three curled ribbons
+-- that unfurl from the casting hand across the authoritative cone. Beams only (no particles),
+-- never brighter than LightEmission 0.5 (no white flash), gone within half a second.
+
+local HEX = Color3.fromRGB(222, 48, 168)
+local HEX_DEEP = Color3.fromRGB(112, 34, 118)
+
+local function fxHost(name: string, at: Vector3): Part
+	local host = Instance.new("Part")
+	host.Name = name
+	host.Anchored = true
+	host.CanCollide = false
+	host.CanQuery = false
+	host.CanTouch = false
+	host.Transparency = 1
+	host.Size = Vector3.one * 0.2
+	host.CFrame = CFrame.new(at)
+	host.Parent = workspace
+	return host
+end
+
+local function point(host: Part, world: Vector3): Attachment
+	local attachment = Instance.new("Attachment")
+	attachment.Parent = host -- parent first: WorldPosition on an unparented attachment is local
+	attachment.WorldPosition = world
+	return attachment
+end
+
+local function ribbon(host: Part, a: Attachment, b: Attachment, width: number): Beam
+	local beam = Instance.new("Beam")
+	beam.Attachment0 = a
+	beam.Attachment1 = b
+	beam.Segments = 20
+	beam.Width0 = width
+	beam.Width1 = width
+	beam.FaceCamera = true
+	beam.LightEmission = 0.4
+	beam.LightInfluence = 0.3
+	beam.Color = ColorSequence.new(HEX)
+	beam.Parent = host
+	return beam
+end
+
+local function flatUnit(v: Vector3): Vector3
+	local flat = Vector3.new(v.X, 0, v.Z)
+	return if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)
+end
+
+-- Ground outline of the authoritative cone (`origin` is the gameplay root). Returns cleanup.
+function Presentation.hexTelegraph(
+	origin: Vector3,
+	direction: Vector3,
+	range: number,
+	halfAngle: number,
+	duration: number
+): () -> ()
+	local ground = origin - Vector3.new(0, 3.1, 0)
+	local host = fxHost("SS_HexTelegraph", ground)
+	local dir = flatUnit(direction)
+	local apex = point(host, ground + dir * 0.6)
+	local arc: { Attachment } = {}
+	for i = 0, 6 do
+		local angle = math.rad(-halfAngle + 2 * halfAngle * i / 6)
+		table.insert(
+			arc,
+			point(
+				host,
+				ground + CFrame.fromAxisAngle(Vector3.yAxis, angle):VectorToWorldSpace(dir) * range
+			)
+		)
+	end
+	local beams = { ribbon(host, apex, arc[1], 0.3), ribbon(host, apex, arc[#arc], 0.3) }
+	for i = 1, #arc - 1 do
+		table.insert(beams, ribbon(host, arc[i], arc[i + 1], 0.36))
+	end
+	local start = os.clock()
+	local connection = RunService.RenderStepped:Connect(function()
+		local t = math.clamp((os.clock() - start) / duration, 0, 1)
+		local alpha = 0.75 - 0.4 * t -- fades in across the windup
+		for _, beam in beams do
+			beam.Transparency = NumberSequence.new(alpha)
+		end
+	end)
+	return function()
+		connection:Disconnect()
+		host:Destroy()
+	end
+end
+
+-- The gust itself at the authoritative release, from the casting hand across the cone. `holdAt`
+-- (review stills only) freezes it at that many seconds; the caller destroys "SS_HexGust".
+function Presentation.hexGust(
+	source: Vector3,
+	direction: Vector3,
+	range: number,
+	halfAngle: number,
+	holdAt: number?
+)
+	local host = fxHost("SS_HexGust", source)
+	local dir = flatUnit(direction)
+	local from = point(host, source)
+	local curls: { { beam: Beam, tip: Attachment, goal: Vector3 } } = {}
+	for i, k in { -0.6, 0, 0.6 } do
+		local angle = math.rad(halfAngle * k)
+		local goal = source
+			+ CFrame.fromAxisAngle(Vector3.yAxis, angle):VectorToWorldSpace(dir) * range * 0.85
+			- Vector3.new(0, 1.2, 0)
+		local tip = point(host, source)
+		local beam = ribbon(host, from, tip, 0.9)
+		local sign = if i % 2 == 0 then -1 else 1
+		beam.CurveSize0 = 2.4 * sign -- opposite curve sizes: an S-curl, the curl language
+		beam.CurveSize1 = -1.8 * sign
+		beam.Width0 = 0.95
+		beam.Width1 = 0.12
+		beam.Color = ColorSequence.new(HEX, HEX_DEEP)
+		table.insert(curls, { beam = beam, tip = tip, goal = goal })
+	end
+	local start = os.clock()
+	local connection
+	connection = RunService.RenderStepped:Connect(function()
+		local t = if holdAt then holdAt else os.clock() - start
+		local unfurl = math.clamp(t / 0.18, 0, 1)
+		local fade = math.clamp((t - 0.18) / 0.3, 0, 1)
+		for _, curl in curls do
+			curl.tip.WorldPosition = source:Lerp(curl.goal, 1 - (1 - unfurl) ^ 3)
+			curl.beam.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.2 + 0.8 * fade),
+				NumberSequenceKeypoint.new(1, 0.55 + 0.45 * fade),
+			})
+		end
+		if holdAt then
+			connection:Disconnect()
+		elseif fade >= 1 then
+			connection:Disconnect()
+			host:Destroy()
+		end
+	end)
+end
+
 return Presentation

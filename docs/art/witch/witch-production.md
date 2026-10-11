@@ -12,7 +12,7 @@
 | Final topology, UVs, materials, texture bake | DONE (first cut) | below; `mat_*.png`, `art/textures/witch/default/` |
 | Deformation pass on final mesh | DONE | below; `deform_poses.png` |
 | Animation clips (Blender) and FBX export | DONE | below; `anim_*.png` |
-| Studio local import (upload OFF), Studio look and runtime | NEXT (needs Studio; see resume point) | — |
+| Studio validation, round 1 | PARTIAL: import, neutrality and VFX pass; 3 skin fixes and 4 clip rebuilds wait on two user actions | below; `art/renders/witch/studio/s1_*` |
 
 ## Face and casting-hand pass (2026-10-11)
 
@@ -175,3 +175,62 @@
 - richer painted value design (lining flashes at the hem notches, band shading);
 - a second modelled crown crease;
 - a UV repack (the hem cap wastes atlas space).
+
+## Studio validation, round 1 (2026-10-11)
+
+**Environment:**
+- The `character-spike.rbxlx` Studio session.
+- The Witch had already been imported by the user (`Workspace.SS_Witch_Default`). I validated that model and **did not run the 3D Importer**: no desktop control was available to confirm Upload OFF on screen.
+- The import was moved, not deleted, to `ServerStorage.WI_Import`. A prepared copy became the skin template `ReplicatedStorage.SpikeAssets.SS_Witch_Default_FBX`.
+- The Rojo plugin wasn't connected and can't be clicked from here. Spike sources were mirrored from the repo through a localhost-only read server, with `HttpEnabled` switched on only inside each sync call and restored to `false`. Every synced file was checked byte-for-byte against the disk.
+
+**Spike code** (`spikes/character/`, not production `src/`):
+
+| File | Change |
+|---|---|
+| `SkinImported.templateFor` | Per-monster skin templates (`SkinImport_witch`), so the Witch and the Werewolf can stand side by side |
+| `WitchAnim.luau` | Presentation controller. Clips with explicit priorities (Idle, Movement, Action, Action2). Hex Gust starts from the authoritative `gsAt`, and its gust fires on `gsFired`. Carry tether held by the casting hand. Ragdoll fades the tracks; get-up blends back. |
+| `Presentation.hexTelegraph` / `hexGust` | Magenta outline of the authoritative cone during the 0.2 s windup, then three S-curl ribbons unfurling from the casting hand (beams only, LightEmission 0.4, gone in 0.48 s) |
+| `WerewolfReview.keyframeSequence` | Accepts another monster's sampled clip |
+
+**Results:**
+
+| Check | Result |
+|---|---|
+| Real import: look | **PASS**, with the defects below. It reads beside the Werewolf as the same game: hat with patch and band, carved-light face, cream glove, stitched hem (`studio/s1_import_beside_werewolf.jpg`). |
+| Bones | **DEFECT → FIXED in Blender.** The import has 23 of 28 bones: the importer prunes leaf bones with no weights (Head, both lower legs, both feet), so the Studio SkinValidator fails `BONE_MISSING` ×5. `build_witch.keep_contract_bones` now gives them small real influences: a hem kick at each foot, and a touch of Head on the robe ring hidden under the brim. Validator PASS (7,797 tris); FBX round-trip 28 bones, 22 body bone groups. |
+| Sockets | **PASS**: 7 Attachments in `RootPart` |
+| Materials | **PASS**: the body `SurfaceAppearance` has Color + Roughness; the glow has an emissive mask (strength 1.5). |
+| Glow | **DEFECT → FIXED in Blender**: it blew out to white. The glow palette is now more saturated candle-yellow to amber. |
+| Hat | **DEFECT → FIXED in Blender**: a hole into the crown interior showed above the brim, because the deleted crown-base cap left the tilted base ring open. The cap is kept now. |
+| Studio SkinValidator | **FAIL** on this import: bones (fixed above, needs re-import) and an advisory carry gap of 0.46. The advisory gap is the hat's bounding box top (`triangles=0`: the Studio check can't read mesh data). The authoritative Blender mesh check is 1.74 at rest and 0.49 at the throw. Bounds and sockets PASS (top 6.98, width 4.68). |
+| Gameplay neutrality, real Witch skin on every actor | **PASS**: mass 14.2551; heavy 37.128 (36.721–37.332); light 5.961–6.566; ragdoll 0.748 s; 0 visual query hits; player heavy 36.73 studs, ragdoll 0.75 s, upright again. All match the Werewolf and no-skin baselines. |
+| Hex Gust, authoritative | **PASS**: the client sees the server release 0.199 s after the cast (WINDUP 0.2), which matches AttackRelease at f6 |
+| Hex Gust VFX | **PASS**, with one tuning change: the telegraph outline was too thin at gameplay distance, so its width went from 0.16–0.2 to 0.3–0.36. The ribbons read as curls from the casting hand, with no white flash and no particles; the pumpkin and the Werewolf stay readable (`studio/s1_hex_telegraph.jpg`, `s1_hex_gust.jpg`). |
+| **Uploaded clips** (137690384224461, 127365813959015, 117605532114064, 136103635026885) | **FAIL: they can't be used.** Studio's FBX animation import applied the keys against a different bone rest frame than the 3D Importer's rig: LowerTorso Transform 180° and other flips. The Witch plays upside down and crushed into the ground (`studio/s1_fbx_anim_upload_flipped.jpg`). The import also dropped every marker. |
+| **Rebuilt clips** | **READY, not uploaded.** `tools/blender/witch/export_witch_poses.py` samples the four actions. `WerewolfReview.keyframeSequence`, the Werewolf pipeline with zero bone error, built `ServerStorage.WI_Anim.SS_Witch_{Idle,Run,Carry,HexGust}` on the real import: loop flags, priorities, Carry with hips, legs and root at weight 0, and markers (Run 2, Hex Gust 6). Applying their Pose transforms to the real skin gives the correct idle, run, Hex wind-up / release / follow-through and carry poses (`studio/s1_keyframesequence_poses.jpg`). |
+| Runtime clip playback, markers on real tracks, 2-client test, carry and ragdoll transitions with clips | **BLOCKED** on the rebuilt clips being uploaded. The 2-client launch also needs the Studio Test UI, which isn't reachable from here. |
+
+**Session-only state:** `ServerStorage.WI_Anim` (rebuilt KeyframeSequences), `WI_Import`, `WI_Review` and `SpikeAssets.SS_Witch_Default_FBX` live in this Studio session. They survive only if the place is saved. To rebuild the clips:
+1. Run `export_witch_poses.py`.
+2. Serve the JSON on localhost.
+3. Call `WerewolfReview.keyframeSequence(template, name, loop, priority, mask, clip)` for each clip.
+
+## Resume point (2026-10-11, after Studio round 1)
+
+**Two user actions, in one Studio sitting:**
+1. **Re-import** `art/export/witch/default/SS_Witch_Default.fbx` (28 bones, the hat and glow fixes) with **Upload to Roblox unchecked**, verified on screen. Replace `SpikeAssets.SS_Witch_Default_FBX` with the new import after `SkinImported.prepareTemplate`.
+2. **Save to Roblox** the four KeyframeSequences in `ServerStorage.WI_Anim`, with Creator **RolaWorks**, verified on screen.
+   - Overwriting the four existing asset IDs keeps `WitchAnim.CLIPS` valid.
+   - New IDs need a one-line `CLIPS` update.
+   - The rig rests are unchanged by the fixes, so these sequences are valid on the re-import too. They don't key the five newly kept bones, which therefore hold rest.
+
+**Then (agent):**
+- the Studio SkinValidator on the new import;
+- runtime playback of all four clips;
+- marker timing;
+- carry with movement;
+- ragdoll and get-up transitions;
+- the 2-client test (needs the Test > Clients UI);
+- the night lighting look;
+- then mark **PRODUCTION-READY DEFAULT WITCH**.

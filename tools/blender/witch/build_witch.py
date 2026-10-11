@@ -86,6 +86,33 @@ def reweight(obj, fn):
                 g.add([v.index], x / s, "REPLACE")
 
 
+def keep_contract_bones(robe):
+    """The 3D Importer prunes leaf bones that carry no weight, which dropped Head and both lower
+    legs and feet from the first import (23 of 28 bones, contract FAIL). Small real influences keep
+    them: the hem near each foot follows the lower leg and foot a little (a stride kick), and the
+    robe ring hidden under the brim takes a touch of Head (presentation keeps Head at rest)."""
+    for v in robe.data.vertices:
+        add = {}
+        if v.co.z > rf.BZ - 0.2:
+            add["Head"] = 0.06
+        elif v.co.z < 1.0:
+            side = "Left" if v.co.x > 0 else "Right"
+            add[f"{side}LowerLeg"] = 0.1 * w3.smoothstep(1.0, 0.4, v.co.z)
+            add[f"{side}Foot"] = 0.1 * w3.smoothstep(0.45, 0.1, v.co.z)
+        add = {b: x for b, x in add.items() if x > 1e-3}
+        if not add:
+            continue
+        w = {robe.vertex_groups[g.group].name: g.weight for g in v.groups}
+        scale = 1 - sum(add.values())
+        w = {b: x * scale for b, x in w.items()}
+        w.update(add)
+        top = dict(sorted(w.items(), key=lambda kv: -kv[1])[:4])
+        s = sum(top.values())
+        for g in list(v.groups):
+            robe.vertex_groups[g.group].remove([v.index])
+        for b, x in top.items():
+            (robe.vertex_groups.get(b) or robe.vertex_groups.new(name=b)).add([v.index], x / s, "REPLACE")
+
 def face_weights(robe):
     piece, cs, cup = attr(robe, "piece"), attr(robe, "cs"), attr(robe, "cup")
 
@@ -214,7 +241,8 @@ def finalize(skin, fingers):
                     r = R_NAIL
             reg.data[p.index].value = r
         del o["src_mats"]
-    for o in skin:  # caps that are never visible (robe top and crown base, both sealed by the brim)
+    for o in skin[:1]:  # the robe top cap is never visible (sealed by the brim). The crown base cap
+        # stays: the crown leans back, so its base ring tilts and the cap seals the crown interior.
         mesh = o.data
         hidden = [p.index for p in mesh.polygons if len(p.vertices) > 8 and abs(p.center.z - rf.BZ) < 0.12]
         if hidden:
@@ -272,6 +300,7 @@ def main():
     c = centers(robe, (1, 2, 3))
     add_rig_bones(arm, c[1], c[2], c[3] + Vector((0, 0, 0.05)), fingers)
     reweight(robe, face_weights(robe))
+    keep_contract_bones(robe)
     reweight(cast, finger_weights(cast, fingers))
     rf.sockets(arm)
     skin = [robe, hat, cast, off]

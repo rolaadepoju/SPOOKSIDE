@@ -77,14 +77,28 @@ function SkinImported.prepareTemplate(template: Model)
 	end
 end
 
+-- The imported template an actor wears, first match wins: the actor's own "SkinImport"
+-- attribute, the workspace attribute "SkinImport_<monster>" (per monster, e.g. the Witch), the
+-- workspace attribute "SkinImport", then placeholder A.
+function SkinImported.templateFor(model: Model): string
+	local own = model:GetAttribute("SkinImport")
+	if typeof(own) == "string" then
+		return own
+	end
+	local monster = model:GetAttribute("mon")
+	local perMonster = if typeof(monster) == "string"
+		then workspace:GetAttribute("SkinImport_" .. monster)
+		else nil
+	if typeof(perMonster) == "string" then
+		return perMonster
+	end
+	local global = workspace:GetAttribute("SkinImport")
+	return if typeof(global) == "string" then global else "SS_Placeholder_A_FBX"
+end
+
 function SkinImported.build(model: Model, parent: Instance): Model?
 	local assets = ReplicatedStorage:FindFirstChild("SpikeAssets")
-	-- workspace attribute "SkinImport" names the imported skin template (default: placeholder A)
-	local templateName = workspace:GetAttribute("SkinImport")
-	local template = assets
-		and assets:FindFirstChild(
-			if typeof(templateName) == "string" then templateName else "SS_Placeholder_A_FBX"
-		)
+	local template = assets and assets:FindFirstChild(SkinImported.templateFor(model))
 	local gameplayRoot = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not (template and template:IsA("Model") and gameplayRoot) then
 		return nil

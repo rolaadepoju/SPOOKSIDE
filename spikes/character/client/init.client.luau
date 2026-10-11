@@ -11,6 +11,7 @@ local Sim = require(ReplicatedStorage:WaitForChild("Greybox"):WaitForChild("Sim"
 local CharSpike = ReplicatedStorage:WaitForChild("CharSpike")
 local SkinBuilder = require(CharSpike:WaitForChild("SkinBuilder"))
 local WerewolfAnim = require(CharSpike:WaitForChild("WerewolfAnim"))
+local WitchAnim = require(CharSpike:WaitForChild("WitchAnim"))
 local HttpService = game:GetService("HttpService")
 
 Sim.init()
@@ -55,7 +56,13 @@ RunService.PreRender:Connect(function()
 	SkinBuilder.syncClient(models)
 	SkinBuilder.SkinV2.drive()
 	SkinBuilder.SkinImported.drive()
-	WerewolfAnim.step(models)
+	-- Presentation layer per imported skin: Witch skins get the Witch clips, every other the Werewolf.
+	local witches, others = {}, {}
+	for _, model in models do
+		table.insert(if WitchAnim.isWitch(model) then witches else others, model)
+	end
+	WerewolfAnim.step(others)
+	WitchAnim.step(witches)
 	SkinBuilder.followAndMeasure(models)
 	local stats = SkinBuilder.stats
 	if stats.frames % 10 == 0 then
@@ -85,6 +92,19 @@ RunService.PreRender:Connect(function()
 					"wwm_" .. model.Name,
 					(if typeof(previous) == "string" then previous .. "; " else "")
 						.. table.concat(log, ", ")
+				)
+			end
+			probe:SetAttribute(
+				"wi_" .. model.Name,
+				HttpService:JSONEncode(WitchAnim.trackStates(model))
+			)
+			local witchLog = WitchAnim.takeMarkerLog(model)
+			if #witchLog > 0 then
+				local previous = probe:GetAttribute("wim_" .. model.Name)
+				probe:SetAttribute(
+					"wim_" .. model.Name,
+					(if typeof(previous) == "string" then previous .. "; " else "")
+						.. table.concat(witchLog, ", ")
 				)
 			end
 		end
