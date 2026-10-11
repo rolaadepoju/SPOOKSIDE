@@ -16,8 +16,8 @@ The major phases only. The details live in `PROJECT_STATE.md` and in each phase'
 - [x] **Roblox Studio Validation**: preview, then the real local 3D Importer import, sockets, `SurfaceAppearance`, neutrality (Pass K and L)
 - [x] **Runtime Animation Verification**: RolaWorks clips, real playback, markers, transitions, multi-client (Pass M)
 - [x] **Werewolf Production Ready** (pending real-device phone and performance checks)
-- [~] **Witch Production** (current: runtime-verified in Studio; the 2-client test is the last gate)
-- [ ] **Ghost Production**
+- [x] **Witch Production Ready** (pending real-device phone and performance checks)
+- [~] **Ghost Production** (current: silhouette exploration)
 - [ ] **Skeleton Production**
 - [ ] **Production Gameplay / Map / UI / Presentation**
 - [ ] **Full QA**

@@ -535,12 +535,11 @@ The branch is `art/werewolf-production`, not merged. Production `src/`, main and
 
 | Witch Studio validation, round 2 (runtime) | PASS: re-imported skin (28 bones), neutrality, idle, run, carry, Hex Gust, markers (release aligned within 1 ms), VFX, transitions. The true 2-client run is outstanding (needs the Studio Test UI). | `docs/art/witch/witch-production.md` |
 
-**Next:**
-1. The user starts Studio Test → Clients and Servers with 2 players.
-2. The agent runs the 2-client checks.
-3. Then mark PRODUCTION-READY DEFAULT WITCH.
+| Witch 2-client gate | PASS: remote idle, run, carry, Hex Gust (all four phases plus markers), ragdoll and get-up, re-grab; drift 0; no stuck tracks | `docs/art/witch/witch-production.md` |
 
-Resume point: `docs/art/witch/witch-production.md`.
+**Witch status: PRODUCTION-READY DEFAULT WITCH** (2026-10-11), pending real-device phone and performance validation.
+
+**Next:** Ghost silhouette exploration only, on branch `art/ghost-production`.
 
 ## Monetization: cosmetic only (locked 2026-10-07)
 

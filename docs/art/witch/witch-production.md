@@ -14,6 +14,8 @@
 | Animation clips (Blender) and FBX export | DONE | below; `anim_*.png` |
 | Studio validation, round 1 | PARTIAL: import, neutrality and VFX pass; 3 skin fixes and 4 clip rebuilds wait on two user actions | below; `art/renders/witch/studio/s1_*` |
 | Studio validation, round 2 (runtime) | PASS except the 2-client run (needs the Studio Test UI) | below; `art/renders/witch/studio/s2_*` |
+| Studio validation, round 3 (2-client gate) | PASS | below; `studio/s3_*` |
+| **Status** | **PRODUCTION-READY DEFAULT WITCH** (pending phone and performance) | below |
 
 ## Face and casting-hand pass (2026-10-11)
 
@@ -282,3 +284,43 @@
    - no stuck or doubled tracks;
    - carry resume.
 3. Then mark **PRODUCTION-READY DEFAULT WITCH** and begin Ghost silhouette exploration only.
+
+## Studio validation, round 3: 2-client gate (2026-10-11)
+
+**Setup:** Studio Test with a server plus 2 player clients (launched by the user). The agent drove all three windows through the Studio MCP. Both players wear the Witch skin (`mon = witch`, `SkinMode = V2import`).
+
+| Check | Result |
+|---|---|
+| Both clients build the Witch skin | **PASS**: each client built `Player1` and `Player2` Witch skins (plus the dummies) |
+| Idle replicates | **PASS**: both clients play the new idle for both players, in phase |
+| Run replicates | **PASS**: Player2 sees Player1 go idle → run at 16 studs/s (full weight) → idle, with clean fades. Real keyboard input was used: a scripted `Humanoid:MoveTo` only moves the locally predicted body under Server Authority and never reaches the server. |
+| Carry replicates | **PASS**. Remote timeline: idle + carry → heavy hit (drop) → ragdoll → get-up → idle → re-grab → idle + carry |
+| Hex Gust replicates | **PASS**. The remote client plays anticipation → release → follow-through → recovery; the hat tip trails a beat behind. Markers on the remote client, measured from when it sees the cast: WindupStart 0.016, AttackRelease, VFX and SFX 0.198, CameraImpulse 0.231, Recovery 0.466. On the casting client: AttackRelease 0.200 against the server release seen at 0.202. |
+| Server-authoritative release | **PASS**. The server fired the gust at `gsAt` ("gust 1 hit on 2: LIGHT"). The remote client sees `gsFired` at 0.266 and spawns the ribbons then, in step with the knockback it receives; nothing waits on a marker. |
+| Heavy hit from idle (remote) | **PASS**: idle → ragdoll (0 tracks) → get-up (0.77 s) → idle |
+| Visual-body drift | **PASS**: probe `maxDrift` 0 on both clients |
+| Stuck or doubled tracks | **PASS**: at most 2 tracks per skin (locomotion plus carry or Hex Gust); none stuck |
+| Hex Gust readability with the other player in the cone | **PASS**: the magenta cone outline and the curl ribbons from the casting hand read from the target's client; the pumpkin stays readable; no white flash or particles (`studio/s3_2client_hex_remote.jpg`) |
+| Warnings and errors | **PASS** for the skin, animation and presentation code. The only error is Roblox's own CoreScripts `ChatScript` `SetCore CoreGuiChatConnections`, a Studio multi-client platform message unrelated to SPOOKSIDE code. |
+
+## Final status (2026-10-11)
+
+**PRODUCTION-READY DEFAULT WITCH**, pending real-device phone and performance validation.
+
+**Deferred:**
+- phone and performance validation on real devices;
+- the night and candle lighting look in a real map (the candle `PointLight` at `SS_VFX_Core`);
+- the Witch carry rule in the validator profile (forward hat secondary ≤ 5° per bone at full throw pitch, ≤ 10° at half pitch);
+- the Studio SkinValidator's carry check is bounding-box-based (advisory 0.46). The exact Blender check is authoritative (1.74 at rest, 0.49 at the throw);
+- the final production mesh and texture upload under RolaWorks, when the game build needs it.
+
+**Clips (RolaWorks):**
+
+| Clip | Asset ID |
+|---|---|
+| Idle | 96794988229251 |
+| Run | 133635730011759 |
+| Carry | 106303553708436 |
+| Hex Gust | 131123373436817 |
+
+The first FBX-import uploads (137690384224461, 127365813959015, 117605532114064, 136103635026885) are broken and superseded.
