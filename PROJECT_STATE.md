@@ -1,6 +1,6 @@
 # SPOOKSIDE Project State
 
-Last updated: 2026-10-08
+Last updated: 2026-10-11
 
 ## Project
 
@@ -529,7 +529,9 @@ The branch is `art/werewolf-production`, not merged. Production `src/`, main and
 
 | Witch materials (first cut) | DONE: felt/wool painted atlas, roughness map, emissive glow; Werewolf lineup reviewed; validator PASS (7,765 tris) | `docs/art/witch/witch-production.md` |
 
-**Next:** Witch deformation pass on the final mesh, then animation clips and a local Studio import (branch `art/witch-production`).
+| Witch deformation, clips, export | DONE: sweep-parameter weights, stretch-checked pose suite; idle, run, upper-body carry and Hex Gust (0.2 s windup) clips; FBX round-trip PASS (28 bones, 7 sockets) | `docs/art/witch/witch-production.md` |
+
+**Next:** an attended Studio session: 3D Importer local import of the Witch FBX with **Upload unchecked**, then the Studio look and runtime checks. Clip uploads are a hard stop that needs approval. Resume point in `docs/art/witch/witch-production.md`.
 
 ## Monetization: cosmetic only (locked 2026-10-07)
 

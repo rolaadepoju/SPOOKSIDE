@@ -11,7 +11,8 @@
 | Face and casting-hand rig | DONE (blockout density) | below; `face_expressions.png`, `hand_shapes.png`, `key_poses.png` |
 | Final topology, UVs, materials, texture bake | DONE (first cut) | below; `mat_*.png`, `art/textures/witch/default/` |
 | Deformation pass on final mesh | DONE | below; `deform_poses.png` |
-| Animation clips, Studio import, runtime | NEXT | — |
+| Animation clips (Blender) and FBX export | DONE | below; `anim_*.png` |
+| Studio local import (upload OFF), Studio look and runtime | NEXT (needs Studio; see resume point) | — |
 
 ## Face and casting-hand pass (2026-10-11)
 
@@ -43,7 +44,7 @@
 - Shapes: open, fist (curl 125–130°, tucks the tips under the palm), claw (40–50°, spread), splay (fingers bent back, fanned).
 - Hex Gust key poses: anticipation = fist + focus; release = splay + casting; follow-through = open + casting.
 
-**Bone count:** 16 contract bones + 13 `X_` (Hat ×3, Eye ×2, Lid ×2, Grin, Finger ×3, Thumb). Maximum X depth 3 (the hat chain).
+**Bone count:** 28: 16 contract bones + 12 `X_` (Hat ×3, Eye ×2, Lid ×2, Grin, Finger ×3, Thumb). Maximum X depth 3 (the hat chain).
 
 **Carry:** unchanged by this pass (throw 0.49). The carry pose now holds the palm-up hand beside the face on the casting side instead of in front of it.
 
@@ -136,3 +137,41 @@
 **Residuals (not visible at gameplay scale):**
 - The off-arm sleeve's inner bend has a local maximum of 7–8× on short edges where the tuck folds the forearm across the belly.
 - The arms-straight-up extreme drives the sleeve through the brim, as the rig-fit pose rule predicts. Witch clips never author it; only physics ragdoll can reach it, briefly.
+
+## Animation clips and export (2026-10-11)
+
+- **Script:** `tools/blender/witch/witch_animations.py`.
+  - Output: `art/blender/monsters/witch/default/SS_Witch_Default_Anim.blend`. The skin .blend is never saved by this script, so the skin export stays animation-free.
+  - Strips: `art/renders/witch/anim_hexgust.png` and `anim_run_idle_carry.png`.
+- **Clips** (30 fps, gameplay rig plus `X_` bones; the root never drifts horizontally):
+
+| Clip | Length | Content |
+|---|---|---|
+| `SS_Witch_Idle` | 72 f loop | A breathing bob. The hat sways a beat late, the casting fingers flex, a quick blink at f49–54 (lids). |
+| `SS_Witch_Run` | 16 f loop | A scuttle under the robe: 15° forward lean, ±8° torso swing, the casting arm swinging, a hop at the passing positions. The hat lags back and wobbles opposite the step. `Footstep` at f0 and f8. |
+| `SS_Witch_Carry` | 72 f loop, **upper body only** (root, hips and legs unkeyed, so it layers over run, as the Werewolf's Carry v2 does) | The palm-up casting hand holds the pumpkin beside the face; victory face; hovering finger flex |
+| `SS_Witch_HexGust` | 30 f | Server timing: `SimConfig.ABILITIES.witch` WINDUP 0.2 s = 6 f. Anticipation f0–5 (fist, wind −28°, brim lowers 9°, tip lags) with a BACK snap into the release. `AttackRelease`, `VFX` and `SFX` at f6, `CameraImpulse` at f7. Release sweep f6–8 (the splayed hand leads, the tip whips back), follow-through to f13, `Recovery` at f14, settle at f19 (the hat catches up), idle at f30. |
+
+- **FBX:** `export_skin.py` writes `art/export/witch/default/SS_Witch_Default.fbx` (gitignored build output). The round-trip re-import is **PASS**:
+  - 28 bones, including all 12 `X_` bones;
+  - 7 `_Att` socket markers;
+  - Body: 17 bone groups, UVs, colour and roughness maps;
+  - Glow: 6 groups, emissive map.
+
+## Resume point (2026-10-11)
+
+**Not done in this session:** the Studio 3D Importer local import. Studio wasn't running, and the importer defaults Upload to Roblox to ON (Werewolf Pass L). An unattended UI-driven import risks an irreversible production upload, so it waits for an attended Studio session.
+
+**Next steps, in order:**
+1. **Import.** Studio → Import 3D → `art/export/witch/default/SS_Witch_Default.fbx`, with **Upload unchecked** (verify on screen). Settings as Werewolf Pass L: Custom rig, Front/Top, Stud ×1.
+2. **Check the import:** bones (28), sockets (7), `SurfaceAppearance` (Color + Roughness on the body, the emissive mask on the glow), skinning under the R15 driver (`SkinImported`), Studio SkinValidator, runtime neutrality (mass, heavy and light knock, ragdoll).
+3. **Look:**
+   - the glow under the brim at gameplay and mobile distance;
+   - the candle `PointLight` at `SS_VFX_Core`, which is a presentation-script addition, not part of the skin.
+4. **Runtime animation:** the clips need KeyframeSequence uploads under RolaWorks. That is a **hard stop**: get explicit approval before any upload.
+5. **Validator profile:** add the Witch carry rule (forward hat secondary ≤ 5°/bone at full throw pitch, ≤ 10° at half pitch).
+
+**Art candidates if the Studio look shows the Witch below the Werewolf bar:**
+- richer painted value design (lining flashes at the hem notches, band shading);
+- a second modelled crown crease;
+- a UV repack (the hem cap wastes atlas space).
