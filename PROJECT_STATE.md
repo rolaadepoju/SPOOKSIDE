@@ -533,10 +533,12 @@ The branch is `art/werewolf-production`, not merged. Production `src/`, main and
 
 | Witch Studio validation, round 1 | PARTIAL: neutrality, Hex Gust timing and VFX pass. The first clip uploads play flipped (FBX animation import rest mismatch), so the clips were rebuilt as KeyframeSequences. Three skin fixes (missing bones, hat hole, glow) are ready for re-import. | `docs/art/witch/witch-production.md` |
 
+| Witch Studio validation, round 2 (runtime) | PASS: re-imported skin (28 bones), neutrality, idle, run, carry, Hex Gust, markers (release aligned within 1 ms), VFX, transitions. The true 2-client run is outstanding (needs the Studio Test UI). | `docs/art/witch/witch-production.md` |
+
 **Next:**
-1. The user re-imports the fixed Witch FBX with Upload OFF.
-2. The user saves the four rebuilt KeyframeSequences to Roblox under RolaWorks.
-3. Then the runtime, marker and 2-client validation.
+1. The user starts Studio Test → Clients and Servers with 2 players.
+2. The agent runs the 2-client checks.
+3. Then mark PRODUCTION-READY DEFAULT WITCH.
 
 Resume point: `docs/art/witch/witch-production.md`.
 

@@ -19,10 +19,10 @@ local SkinImported = require(script.Parent.SkinImported)
 local WitchAnim = {}
 
 local CLIPS = {
-	idle = "rbxassetid://137690384224461",
-	run = "rbxassetid://127365813959015",
-	carry = "rbxassetid://117605532114064",
-	hex = "rbxassetid://136103635026885",
+	idle = "rbxassetid://96794988229251",
+	run = "rbxassetid://133635730011759",
+	carry = "rbxassetid://106303553708436",
+	hex = "rbxassetid://131123373436817",
 }
 local PRIORITY = {
 	idle = Enum.AnimationPriority.Idle,

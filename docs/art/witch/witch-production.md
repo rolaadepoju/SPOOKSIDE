@@ -13,6 +13,7 @@
 | Deformation pass on final mesh | DONE | below; `deform_poses.png` |
 | Animation clips (Blender) and FBX export | DONE | below; `anim_*.png` |
 | Studio validation, round 1 | PARTIAL: import, neutrality and VFX pass; 3 skin fixes and 4 clip rebuilds wait on two user actions | below; `art/renders/witch/studio/s1_*` |
+| Studio validation, round 2 (runtime) | PASS except the 2-client run (needs the Studio Test UI) | below; `art/renders/witch/studio/s2_*` |
 
 ## Face and casting-hand pass (2026-10-11)
 
@@ -234,3 +235,50 @@
 - the 2-client test (needs the Test > Clients UI);
 - the night lighting look;
 - then mark **PRODUCTION-READY DEFAULT WITCH**.
+
+## Studio validation, round 2: runtime (2026-10-11)
+
+**User actions done:**
+- Re-imported the fixed FBX: it is now the template `SpikeAssets.SS_Witch_Default_FBX`. The v1 template and the source import were moved to `ServerStorage.WI_Import`.
+- Uploaded the rebuilt KeyframeSequences under RolaWorks.
+
+| Clip | Asset ID |
+|---|---|
+| Idle | 96794988229251 |
+| Run | 133635730011759 |
+| Carry | 106303553708436 |
+| Hex Gust | 131123373436817 |
+
+`WitchAnim.CLIPS` is updated. The broken first uploads are no longer referenced.
+
+| Check | Result |
+|---|---|
+| Skin: re-import | **PASS**: 28 bones (12 `X_`), 7 sockets, body Color + Roughness `SurfaceAppearance`, glow emissive mask (1.5). The glow now reads candle-yellow, and the hat hole is gone. Studio SkinValidator: bones, bounds (top 6.98, width 4.68) and sockets PASS. The only flag is the advisory bounding-box carry gap of 0.46; the exact Blender mesh check is 1.74 at rest and 0.49 at the throw (rig contract: the Blender check is authoritative). |
+| Gameplay neutrality, new skin on every actor | **PASS**: mass 14.2551; heavy 37.306 (37.254–37.332); light 5.961–6.566; ragdoll 0.749 s; 0 visual query hits |
+| Idle | **PASS**: only the new clip plays (Idle priority, 2.40 s), looping seamlessly. Upright (LowerTorso Transform 0°; the first upload was 180°). The hat tip sways 0.17 studs a beat behind the bob. Casting hand ready, glowing face, blink. Reads as a creature, not stock Roblox (`studio/s2_runtime_idle_beside_werewolf.jpg`). |
+| Run | **PASS**: 16 studs/s ground speed; the run plays at 1.33× at full weight, with idle at 0. Forward lean, swinging casting arm, hat lagging back. The feet are under the robe, so no sliding is visible; the hem kicks with the stride (`s2_runtime_run.jpg`). |
+| Carry | **PASS**: the upper-body carry plays at full weight over the run, and over idle when standing. Face visible, palm-up hand holding the amber curl tether, pumpkin clear above the hat, beacon on (`s2_runtime_carry_front.jpg`). Nearest hat bone to the pumpkin centre is 2.5 studs. Note: this spike place carries at (0, 4.5, 0); the contract point (0, 5.5, −1.5) is proven in Blender. |
+| Hex Gust | **PASS**. Anticipation: fist drawn in, brim lowered over the face, torso wound. Release and follow-through: torso unwinds, the casting hand leads the sweep, the hat tip trails a beat behind. Recovery settles back to idle (`s2_runtime_hex_anticipation.jpg`, `s2_runtime_hex_follow.jpg`). |
+| Markers (real track, against the authoritative release) | **PASS**: WindupStart 0.014 s; AttackRelease, VFX and SFX 0.198 s; server release seen at 0.199 s (1 ms apart); CameraImpulse 0.231 (authored 0.233); Recovery 0.464 (authored 0.467). Gameplay never waits on them: the server Sim fires the gust at `gsAt`, and markers are only logged and used for presentation. |
+| Hex Gust presentation | **PASS**: the thickened magenta cone outline reads at an elevated gameplay angle, and the curl ribbons start at the casting hand. No white flash, no particles; opponents and the pumpkin stay readable, including with several Witches together (`s2_runtime_hex_vfx_pack.jpg`). |
+| Transitions | **PASS**. Timeline: idle → idle + carry → ragdoll (0 tracks for 0.75 s) → idle → re-grab → carry again. At most 2 tracks; none stuck or doubled. Knock 28.7 studs, upright again. |
+| Remote actors | **PASS** for server-driven, replicated actors: the dummies wear the Witch skin and animate from replicated state alone, through the same `WitchAnim` path a remote player uses |
+| **2-client test** (server + 2 player clients) | **NOT RUN**: launching it needs Studio's Test > Clients and Servers UI, which this session can't reach |
+| Warnings and errors | **None** in the output (greybox gameplay logs only) |
+
+**Status: RUNTIME-VERIFIED, one check outstanding.** Every runtime check passes except the true 2-client run. The status becomes **PRODUCTION-READY DEFAULT WITCH** (pending phone and performance) once that passes.
+
+## Resume point (2026-10-11, after Studio round 2)
+
+**One user action:** in Studio, Test → Clients and Servers → 2 players → Start.
+
+**Then (agent):**
+1. Drive the server and both client windows through the Studio MCP and set `SkinMode = V2import` and both players to `mon = witch`.
+2. Check:
+   - remote Witch animation on each client;
+   - visual-body drift (probe `maxDrift`);
+   - hat secondary motion;
+   - ragdoll and get-up;
+   - no stuck or doubled tracks;
+   - carry resume.
+3. Then mark **PRODUCTION-READY DEFAULT WITCH** and begin Ghost silhouette exploration only.
