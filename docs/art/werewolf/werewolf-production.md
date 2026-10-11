@@ -396,7 +396,7 @@ The 3D Importer could not be driven in this session: there is no desktop-control
 
 ## NEXT ACTION (resume point, 2026-10-10, after Pass M)
 
-The Werewolf is production-ready for the current phase. **Next phase: Witch Production**, starting with silhouette exploration (the crooked, bent-back, curl-tipped hat is locked; the 0.22-stud carry margin is blockout-only).
+The Werewolf is production-ready for the current phase. **Witch Production has started:** silhouette Pass A is in `docs/art/witch/witch-silhouette.md` (R2 "Squat Tower" leads). Next: a Witch round 3 on R2 (shadow-recessed eyes, a fabric bell body, a sideways lean), then clearance on the chosen blockout.
 
 Later, for the Werewolf:
 - phone and performance validation on real devices;
