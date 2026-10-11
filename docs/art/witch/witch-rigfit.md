@@ -96,4 +96,4 @@ Not a carry state (the pumpkin drops on ragdoll): get-up −0.20, ragdoll 1.17, 
 ## Known blockout artifacts and next steps
 
 - A dark crease sliver shows where the crown bends hardest (the swept tube folds on its inside curve). The production hat gets real modelled buckle creases and a hinge loop above the brim.
-- Next: final topology and the face pass. The face rig is planned as dark lid plates on `X_Eye_L/R` that slide over the glow crescents (squint for menace, open for casting) and an `X_Grin` plate, all depth 1 on UpperTorso, because Roblox bones carry no scale.
+- The face and casting-hand rig followed in `build_witch.py` (see `witch-production.md`). It lowered the face, and shortened and flattened the brim front, so `rigfit_*` renders show the earlier brim.

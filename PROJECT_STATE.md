@@ -525,7 +525,9 @@ The branch is `art/werewolf-production`, not merged. Production `src/`, main and
 | Witch silhouette Round 3 | DONE: C6 Corkscrew Sack (face hollow under the brim, lumpy bell, corkscrew crown that reads crooked from the front) | `docs/art/witch/witch-silhouette.md` |
 | Witch rig-fit blockout | DONE: R15 buried, hat chain on UpperTorso, Hex Gust poses, validator PASS (7,430 tris); carry PASS in every carrying pose (throw 0.49) | `docs/art/witch/witch-rigfit.md` |
 
-**Next:** Witch final topology and face rig (branch `art/witch-production`).
+| Witch face and casting-hand rig | DONE: carved-light eyes and grin on X_Eye/X_Lid/X_Grin (6 expressions), X_Finger/X_Thumb (fist, claw, splay); validator PASS | `docs/art/witch/witch-production.md` |
+
+**Next:** Witch final topology, UVs, materials and texture bake (branch `art/witch-production`).
 
 ## Monetization: cosmetic only (locked 2026-10-07)
 

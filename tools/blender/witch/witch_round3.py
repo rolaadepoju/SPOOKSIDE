@@ -54,10 +54,32 @@ def lod(n, low=6):
 
 # ---- geometry vocabulary ----------------------------------------------------------------------
 
+def snap(bm):
+    """Snapshot of the existing elements; new ones are found by identity, never by index range
+    (create_uvsphere frees pole slots that later pieces reuse)."""
+    # Create every custom layer first: adding a layer later invalidates held BMVert references.
+    for name, kind in (("piece", "int"), ("cup", "int"), ("cs", "float"), ("shade", "float")):
+        layers = getattr(bm.verts.layers, kind)
+        if layers.get(name) is None:
+            layers.new(name)
+    return set(bm.faces), set(bm.verts)
+
+
 def mark(bm, start, mat):
-    bm.faces.ensure_lookup_table()
-    for f in bm.faces[start:]:
-        f.material_index = mat
+    for f in bm.faces:
+        if f not in start[0]:
+            f.material_index = mat
+
+
+def tag(bm, start, pid):
+    """Int vertex layer "piece" on the elements created since `start` (face and hand rig)."""
+    layer = bm.verts.layers.int.get("piece") or bm.verts.layers.int.new("piece")
+    for v in bm.verts:
+        if v not in start[1]:
+            v[layer] = pid
+
+
+FINGERS = []  # (piece id, path) per casting finger and thumb, filled by casting_hand()
 
 
 def spline(ctrl, n=8):
@@ -144,7 +166,7 @@ def robe(bm, h, r_hem, r_top, lean=(0.0, 0.0), folds=6, fold_amp=0.09, lumps=(),
             return 0.0
         return math.exp(-(angdiff(th, 0.0) / face_w) ** 2 - ((z - face_z) / face_h) ** 2)
 
-    start = len(bm.faces)
+    start = snap(bm)
     pts = []
     for i in range(rings + 1):
         u = i / rings
@@ -160,7 +182,7 @@ def robe(bm, h, r_hem, r_top, lean=(0.0, 0.0), folds=6, fold_amp=0.09, lumps=(),
             hem = hem_wave * (1 + 0.6 * math.sin(3 * th + seed) + 0.4 * math.sin(5 * th + 1.3 * seed))
             z = u * h + hem * (1 - u) ** 3 + (0.02 if i == 0 else 0.0)
             g = hollow(th, z)
-            carve = 1 - dent * smoothstep(0.25, 0.75, g) + 0.07 * math.exp(-((g - 0.22) / 0.09) ** 2)
+            carve = 1 - dent * smoothstep(0.25, 0.75, g)
             r = base * (1 + fold + lump) * (1.05 if i == 0 else 1.0) * carve
             ring.append(c + d * r + Vector((0, 0, z)))
         pts.append(ring)
@@ -212,10 +234,10 @@ def crown(bm, ctrl, r_base, pinches=((0.42, 0.1), (0.7, 0.08)), dents=0.06):
             r *= 1 - amount * math.exp(-((t - at) / 0.08) ** 2)
         return r
 
-    start = len(bm.faces)
+    start = snap(bm)
     sweep(bm, path, radius, segs=32, shape=lambda th, t: 1 + dents * math.sin(3 * th + 7 * t) * (1 - t))
     mark(bm, start, HAT)
-    start = len(bm.faces)
+    start = snap(bm)
     sweep(bm, path[1:5], lambda t: r_base * 1.03 * (1 - 0.05 * t) * (1 + dents * math.sin(0)), segs=32)
     mark(bm, start, LINING)
     return path
@@ -239,8 +261,17 @@ def crescent(bm, center, w, bend, thick, tilt=0.0, wrap=0.5, depth=0.06, n=16):
     cx, cy, cz = center
     fr = [bm.verts.new((cx + x, cy + wrap * (cx + x) ** 2, cz + z)) for x, z in outline]
     bk = [bm.verts.new((cx + x, cy + depth + wrap * (cx + x) ** 2, cz + z)) for x, z in outline]
-    bm.faces.new(fr)
-    bm.faces.new(bk[::-1])
+    cs = bm.verts.layers.float.get("cs") or bm.verts.layers.float.new("cs")
+    cup = bm.verts.layers.int.get("cup") or bm.verts.layers.int.new("cup")
+    for row in (fr, bk):
+        for idx, v in enumerate(row):
+            upper = idx <= n
+            v[cs] = -1 + 2 * (idx if upper else 2 * n + 1 - idx) / n
+            v[cup] = int(upper)
+    m = len(outline)  # quad strips upper i <-> lower partner m - 1 - i: stays clean when the lid or grin bone stretches it
+    for i in range(n):
+        bm.faces.new((fr[i], fr[i + 1], fr[m - 2 - i], fr[m - 1 - i]))
+        bm.faces.new((bk[m - 1 - i], bk[m - 2 - i], bk[i + 1], bk[i]))
     for i in range(len(outline)):
         j = (i + 1) % len(outline)
         bm.faces.new((fr[i], fr[j], bk[j], bk[i]))
@@ -260,30 +291,35 @@ def face(bm, z, expr="idle", spread=0.28):
     e = EXPRESSIONS[expr]
     tree = BVHTree.FromBMesh(bm)
     vstart = len(bm.verts)
-    start = len(bm.faces)
-    for s, scale in ((1, 1.0), (-1, 1.18)):  # the casting side (-X) eye is bigger: a lopsided glare
+    start = snap(bm)
+    for pid, s, scale in ((1, 1, 1.0), (2, -1, 1.18)):  # the casting side (-X) eye is bigger: a lopsided glare
+        piece = snap(bm)
         crescent(bm, (spread * s, 0, z + 0.1), 0.18 * scale, e["eb"] * scale, e["et"] * scale, tilt=e["tilt"] * s, wrap=0)
+        tag(bm, piece, pid)
+    piece = snap(bm)
     crescent(bm, (0.03, 0, z - 0.17), e["gw"], e["gb"], e["gt"], tilt=-5, wrap=0)
+    tag(bm, piece, 3)
     mark(bm, start, GLOW)
-    start = len(bm.faces)
+    start = snap(bm)
     top = Vector((0.15, -0.03, z - 0.17 + e["gb"] * 0.75 + e["gt"] * 0.45))
     bv.cone(bm, top, top + Vector((0.02, 0, -e["gt"] * 0.95 - 0.04)), 0.05, 0.005, segs=6)
     mark(bm, start, VOID)
+    tag(bm, start, 4)
     bm.verts.ensure_lookup_table()
     for v in bm.verts[vstart:]:
         hit = tree.ray_cast(Vector((v.co.x, -6.0, v.co.z)), Vector((0, 1, 0)))[0]
         if hit is not None:
-            v.co.y += hit.y - 0.03
+            v.co.y += hit.y - 0.04
 
 
 def casting_hand(bm, root, elbow, wrist, palm_r, fwd=(0, -1, -0.2), spread=26, curl=0.35, sleeve=(0.34, 0.66)):
     """Big bell sleeve and a chunky three-finger mitten hand with pointed tips (character's right, -X)."""
-    start = len(bm.faces)
+    start = snap(bm)
     path = spline([root, elbow, wrist], 8)
     sweep(bm, path, lambda t: sleeve[0] + (sleeve[1] - sleeve[0]) * t ** 1.6,
           segs=20, shape=lambda th, t: 1 + 0.08 * math.sin(5 * th + 3 * t) * t)
     mark(bm, start, ROBE)
-    start = len(bm.faces)
+    start = snap(bm)
     d = (path[-1] - path[-3]).normalized()
     blob(bm, path[-1] + d * 0.02, (sleeve[1] * 0.9, 0.05, sleeve[1] * 0.9), d)  # plum cuff lining
     mark(bm, start, LINING)
@@ -291,11 +327,14 @@ def casting_hand(bm, root, elbow, wrist, palm_r, fwd=(0, -1, -0.2), spread=26, c
     side = f.cross(Vector((0, 0, 1))).normalized()
     up = side.cross(f)
     palm = Vector(wrist) + f * palm_r * 0.7
-    start = len(bm.faces)
+    start = snap(bm)
     blob(bm, palm, (palm_r, palm_r * 0.95, palm_r * 0.6), f, up)
+    tag(bm, start, 10)
+    FINGERS.clear()
     r0 = palm_r * 0.36
     for k in range(3):
         a = math.radians((k - 1) * spread)
+        piece = snap(bm)
         fdir = (f * math.cos(a) + side * math.sin(a)).normalized()
         base = palm + fdir * palm_r * 0.6 + side * (k - 1) * palm_r * 0.12
         ln = palm_r * (1.05 if k == 1 else 0.88)
@@ -304,18 +343,23 @@ def casting_hand(bm, root, elbow, wrist, palm_r, fwd=(0, -1, -0.2), spread=26, c
         tipd = (fp[-1] - fp[-2]).normalized()
         blob(bm, fp[-1], (r0 * 0.75, r0 * 0.8, r0 * 0.75), tipd, up, segs=10, rings=6)
         bv.cone(bm, fp[-1] + tipd * r0 * 0.3, fp[-1] + tipd * r0 * 1.25, r0 * 0.5, 0.02, segs=8)
+        tag(bm, piece, 11 + k)
+        FINGERS.append((11 + k, fp))
+    piece = snap(bm)
     tb = palm + side * palm_r * 0.8 - f * palm_r * 0.1  # thumb toward the body
     tp = spline([tb, tb + side * palm_r * 0.4 + up * palm_r * 0.2, tb + side * palm_r * 0.5 + f * palm_r * 0.45], 4)
     sweep(bm, tp, lambda t: palm_r * 0.32 * (1 - 0.3 * t), segs=12)
+    tag(bm, piece, 14)
+    FINGERS.append((14, tp))
     mark(bm, start, HAND)
 
 
 def tucked_hand(bm, root, mid, end, r=(0.3, 0.36)):
     """The off hand stays small and tucked: a short sleeve hugging the body, knuckles on the belly."""
-    start = len(bm.faces)
+    start = snap(bm)
     sweep(bm, spline([root, mid, end], 5), lambda t: r[0] + (r[1] - r[0]) * t, segs=16)
     mark(bm, start, ROBE)
-    start = len(bm.faces)
+    start = snap(bm)
     d = (Vector(end) - Vector(mid)).normalized()
     blob(bm, Vector(end) + d * 0.1, (0.22, 0.2, 0.17), d, segs=12, rings=8)
     mark(bm, start, HAND)
@@ -329,7 +373,7 @@ def witch(bm, bz, robe_kw, brim_kw, crown_ctrl, r_base, hand, tucked, expr, face
     fz = bz - face_drop
     robe(bm, bz - 0.05, robe_kw.pop("r_hem"), r_top, face_z=fz, **robe_kw)
     face(bm, fz, expr=expr)
-    start = len(bm.faces)
+    start = snap(bm)
     brim(bm, bz, r_base * 0.75, **brim_kw)
     mark(bm, start, HAT)
     crown(bm, [(0, 0.08, bz)] + [(x, y, bz + z) for x, y, z in crown_ctrl], r_base)
@@ -466,6 +510,7 @@ def setup_material_render(width, height, night=False):
     sh.color_type = "VERTEX"
     sh.show_cavity = True
     sh.cavity_type = "WORLD"
+    sh.show_specular_highlight = False  # studio specular streaks the dark face hollow grey
     sh.show_shadows = False  # the brim's shadow would dim the carved-light eyes; the hollow is VOID
     scene.display.light_direction = (0.35, -0.45, 0.82)
     scene.world.color = (0.07, 0.07, 0.11) if night else (0.62, 0.62, 0.66)

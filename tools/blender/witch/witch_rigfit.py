@@ -134,15 +134,15 @@ def sockets(arm):
         empty.matrix_world = Matrix.Translation(arm.data.bones[bone].head_local + Vector(offset))
 
 def build_robe(bm, expr="idle"):
-    fz = BZ - 0.7
+    fz = BZ - 0.85  # low enough that the eyes clear the brim from an elevated gameplay camera
     w3.robe(bm, BZ - 0.05, 1.55, 1.0, face_z=fz, lean=(-0.05, -0.03), folds=5, fold_amp=0.1, seed=2.1, hem_wave=0.17,
             lumps=((-1.1, 0.32, 0.1, 0.6, 0.2), (1.9, 0.5, 0.09, 0.55, 0.2), (3.0, 0.25, 0.07, 0.5, 0.2)))
     w3.face(bm, fz, expr=expr)
 
 
 def build_hat(bm):
-    start = len(bm.faces)
-    w3.brim(bm, BZ, R_BASE * 0.75, 2.15, 1.7, droop=0.38, tilt=(-0.05, 0.0), seed=1.3)
+    start = w3.snap(bm)
+    w3.brim(bm, BZ, R_BASE * 0.75, 2.15, 1.55, droop=0.24, tilt=(-0.05, 0.0), seed=1.3)
     w3.mark(bm, start, w3.HAT)
     w3.crown(bm, CROWN, R_BASE)
 
@@ -263,8 +263,8 @@ W_POSES = {
     "run": poses.merge(TUCK, poses.legs((0, -0.65, -0.76), (0, 0.3, -0.95), (0, 0.55, -0.83), (0, 0.85, -0.5)),
                        {"UpperTorso": ((0, -0.28, 0.96), -8), "RightUpperArm": (-0.4, 0.45, -0.8), "RightLowerArm": (-0.2, -0.3, -0.93),
                         "RightHand": (-0.1, -0.5, -0.86), "__hat__": [(-3, 0), (-9, 3), (-12, 5)]}),
-    "carry": poses.merge(TUCK, {"UpperTorso": (0, 0.08, 0.997), "RightUpperArm": (-0.3, -0.6, -0.74),
-                                "RightLowerArm": (-0.1, -0.99, 0.02), "RightHand": ((-0.05, -0.95, 0.3), -70)}),
+    "carry": poses.merge(TUCK, {"UpperTorso": (0, 0.08, 0.997), "RightUpperArm": (-0.55, -0.45, -0.7),
+                                "RightLowerArm": (-0.4, -0.9, 0.12), "RightHand": ((-0.3, -0.85, 0.42), -70)}),
     "throw": poses.merge(TUCK, {"UpperTorso": (0, -0.3, 0.95), "RightUpperArm": (-0.25, -0.75, -0.6),
                                 "RightLowerArm": (-0.1, -0.95, -0.3), "RightHand": (-0.05, -0.9, -0.4)}),
     "hex_anticipation": poses.merge(TUCK, {"UpperTorso": ((0, 0.05, 1), -28), "RightUpperArm": (-0.55, 0.5, -0.67),

@@ -1,0 +1,72 @@
+# Witch production: "The Hat That Walks"
+
+**Branch:** `art/witch-production`, cut from the frozen Werewolf checkpoint `82ef3c4`.
+**Quality bar:** the production-ready Werewolf.
+
+| Pass | Status | Doc / evidence |
+|---|---|---|
+| Silhouette Rounds 1–3 | DONE: C6 Corkscrew Sack | `witch-silhouette.md`, `art/renders/witch/passC_*` |
+| Carry clearance (winner) | PASS in every carrying pose | `witch-carry-clearance.md`, `witch-rigfit.md` |
+| Rig-fit blockout | DONE | `witch-rigfit.md`, `rigfit_poses.png`, `rigfit_xray.png` |
+| Face and casting-hand rig | DONE (blockout density) | below; `face_expressions.png`, `hand_shapes.png`, `key_poses.png` |
+| Final topology, UVs, materials, texture bake | NEXT | — |
+| Deformation pass on final mesh | not started | — |
+| Animation clips, Studio import, runtime | not started | — |
+
+## Face and casting-hand pass (2026-10-11)
+
+- **Builder:** `tools/blender/witch/build_witch.py`, which builds on `witch_rigfit.py` and `witch_round3.py`.
+- **Output:** `art/blender/monsters/witch/default/SS_Witch_Default.blend`
+- **Validator:** RESULT PASS: 7,430 triangles, 2 materials, 7 sockets, carry gap 1.74 at rest.
+
+**Face rig.** Roblox bones carry no scale, so expression is edge motion on the glowing crescents themselves:
+- `X_Eye_L/R` on UpperTorso rotate in the face plane: the inner end drops for menace and lifts for worry.
+- Their children `X_Lid_L/R` carry each eye's upper edge, so the crescent narrows (squint) or opens (wide). The tips stay pinned, and the middle travels by √(1−s²).
+- `X_Grin` carries the grin's lower edge along the hollow wall. The slit opens into a carved jack-o'-lantern mouth, and the snaggle tooth stays on the upper edge.
+- Crescents are quad strips (upper i ↔ lower partner), so a stretched eye or grin stays clean. A single n-gon tore when the grin opened.
+
+| Expression | Lids L/R | Tilt | Grin |
+|---|---|---|---|
+| idle | rest | rest (12° menace built in) | closed |
+| focus | −0.045 / −0.05 | inner −8° | closed |
+| casting | +0.035 / +0.04 (wide) | +4° | open 0.09 |
+| menace | −0.06 / −0.07 | inner −14° | closed |
+| hit | −0.09 / −0.03 (lopsided squeeze) | inner +14 / +10° (worry), eyes +0.02 | open 0.05 |
+| victory | −0.065 (happy squint) | +8° | open 0.12 |
+
+**Readability:**
+- The face was lowered (centre 0.85 under the brim), and the brim front was shortened (1.55) with less droop (0.24). The eyes now clear the brim from a 20° elevated camera; in Round 3 they vanished at 14°.
+- The brim still works as the brow.
+
+**Casting hand.**
+- `X_Finger_1..3` and `X_Thumb` sit on RightHand, each finger blending from the hand over its first 25%.
+- Shapes: open, fist (curl 125–130°, tucks the tips under the palm), claw (40–50°, spread), splay (fingers bent back, fanned).
+- Hex Gust key poses: anticipation = fist + focus; release = splay + casting; follow-through = open + casting.
+
+**Bone count:** 16 contract bones + 13 `X_` (Hat ×3, Eye ×2, Lid ×2, Grin, Finger ×3, Thumb). Maximum X depth 3 (the hat chain).
+
+**Carry:** unchanged by this pass (throw 0.49). The carry pose now holds the palm-up hand beside the face on the casting side instead of in front of it.
+
+## Self-critique (open items)
+
+- **Hat:** the "person in a hat" test passes at every angle and pose; no head, neck or humanoid shoulders read.
+- **Quality gap vs the Werewolf:** the Witch is still blockout-density lofted geometry with flat review colours.
+  - No UVs or texture, no felt or wool material, no stitching or patches.
+  - The crown crease folds on its tight inner curve (a dark sliver in side views).
+  - These belong to the final-topology pass. Don't judge the Witch against the Werewolf until then.
+- **Studio-only unknowns (TO VALIDATE):**
+  - how the Glow material reads in Roblox (the Werewolf's emissive-mask path is the expected route);
+  - the candle light in the hollow at `SS_VFX_Core`;
+  - mobile readability of the eyes under the brim.
+- **Review renders:** Workbench studio specular painted grey streaks inside the dark hollow. The review renders now disable specular. This was a render artifact, not geometry; verified by an A/B render.
+
+## Material direction (for the final-topology pass)
+
+| Area | Direction |
+|---|---|
+| Hat | Heavy felt, deep teal-black, broad soft value shifts and visible felt creases. No procedural noise. |
+| Robe | Thick wool, the same teal-black family a step lighter. Big painted fold shadows, restrained stitching, one or two patches. |
+| Lining and band | Plum (sleeve cuffs, robe hem inside, hat band) |
+| Casting hand | Bone-cream glove with painted knuckle shading |
+| Accent | Small magenta signal only: band stitch or a patch thread. Never large, because magenta borders the telegraph colours. |
+| Finish | Painted-collectible satin, like the Werewolf's vinyl, with a roughness map so the importer keeps the `SurfaceAppearance` |
