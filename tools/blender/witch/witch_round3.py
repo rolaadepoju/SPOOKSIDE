@@ -58,7 +58,7 @@ def snap(bm):
     """Snapshot of the existing elements; new ones are found by identity, never by index range
     (create_uvsphere frees pole slots that later pieces reuse)."""
     # Create every custom layer first: adding a layer later invalidates held BMVert references.
-    for name, kind in (("piece", "int"), ("cup", "int"), ("cs", "float"), ("shade", "float"), ("ru", "float")):
+    for name, kind in (("piece", "int"), ("cup", "int"), ("cs", "float"), ("shade", "float"), ("ru", "float"), ("st", "float")):
         layers = getattr(bm.verts.layers, kind)
         if layers.get(name) is None:
             layers.new(name)
@@ -107,6 +107,7 @@ def loft(bm, rings, close=False, caps=True):
     if caps and not close:
         bm.faces.new(list(reversed(vr[0])))
         bm.faces.new(vr[-1])
+    return vr
 
 
 def sweep(bm, path, radius, segs=20, shape=None, front=(0, -1, 0)):
@@ -130,7 +131,11 @@ def sweep(bm, path, radius, segs=20, shape=None, front=(0, -1, 0)):
             mul = shape(th, u) if shape else 1.0
             ring.append(p + (n * math.cos(th) + b * math.sin(th)) * r * mul)
         rings.append(ring)
-    loft(bm, rings)
+    vr = loft(bm, rings)
+    st = bm.verts.layers.float.get("st") or bm.verts.layers.float.new("st")
+    for i, ring in enumerate(vr):  # exact sweep parameter per ring (weights use it, never a projection)
+        for v in ring:
+            v[st] = i / (m - 1)
 
 
 def blob(bm, center, radii, fwd, up=(0, 0, 1), segs=16, rings=10):

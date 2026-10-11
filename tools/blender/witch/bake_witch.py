@@ -351,7 +351,7 @@ def main():
         for m in o.modifiers:
             if m.type == "ARMATURE":
                 m.show_render = m.show_viewport = True
-        for name in ("region", "regionf", "piece", "cs", "cup", "shade", "ru", "ct", "rim"):
+        for name in ("region", "regionf", "piece", "cs", "cup", "shade", "ru", "st", "ct", "rim"):
             a = o.data.attributes.get(name)
             if a:
                 o.data.attributes.remove(a)

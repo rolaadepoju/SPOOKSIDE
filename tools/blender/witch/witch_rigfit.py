@@ -192,8 +192,10 @@ def assign(obj, arm, fn):
     for p in obj.data.polygons:
         for vi in p.vertices:
             vmat[vi] = obj["src_mats"][p.index]
+    st = obj.data.attributes.get("st")
     for v in obj.data.vertices:
-        w = {b: x for b, x in fn(v.co, vmat.get(v.index)).items() if x > 1e-3}
+        t = st.data[v.index].value if st else 0.0
+        w = {b: x for b, x in fn(v.co, vmat.get(v.index), t).items() if x > 1e-3}
         top = sorted(w.items(), key=lambda kv: -kv[1])[:4]
         s = sum(x for _, x in top)
         for b, x in top:
@@ -203,7 +205,7 @@ def assign(obj, arm, fn):
     obj.modifiers.new("Armature", "ARMATURE").object = arm
 
 
-def robe_weights(co, mat):
+def robe_weights(co, mat, t=0.0):
     z = co.z
     if z >= 2.9:
         return {"UpperTorso": 1.0}
@@ -216,35 +218,32 @@ def robe_weights(co, mat):
 
 
 def arm_weights(path, side):
-    path = w3.spline(path, 8)
-    cum = cumulative(path)
     up, low, hand = f"{side}UpperArm", f"{side}LowerArm", f"{side}Hand"
     keys = [(0.0, {"UpperTorso": 1.0}), (0.12, {"UpperTorso": 1.0}), (0.3, {up: 1.0}), (0.5, {up: 1.0}),
             (0.7, {low: 1.0}), (1.0, {low: 1.0})]
 
-    def fn(co, mat):
+    def fn(co, mat, t):
         if mat == w3.HAND:
             return {hand: 1.0}
         if mat == w3.LINING:
             return {low: 0.7, hand: 0.3}
-        return keyed(path_param(co, path, cum), keys)
+        return keyed(t, keys)  # t: the sleeve sweep's own ring parameter
 
     return fn
 
 
 def hat_weights():
-    path = w3.spline(CROWN, 12)
-    cum = cumulative(path)
-    t1, t2 = cum[24] / cum[-1], cum[48] / cum[-1]
+    last = len(w3.spline(CROWN, 12)) - 1
+    t1, t2 = 24 / last, 48 / last  # ring parameter of the X_Hat_02 and X_Hat_03 knots
     keys = [(0.0, {"X_Hat_01": 1.0}), (t1 - 0.13, {"X_Hat_01": 1.0}), (t1 + 0.12, {"X_Hat_02": 1.0}),
             (t2 - 0.1, {"X_Hat_02": 1.0}), (t2 + 0.09, {"X_Hat_03": 1.0})]
     base = Vector(CROWN[0])
 
-    def fn(co, mat):
+    def fn(co, mat, t):
         radial = Vector((co.x - base.x, co.y - base.y, 0)).length
-        if co.z < BZ + 0.12 and radial > R_BASE * 0.7:
-            return {"X_Hat_01": 1.0}  # the whole brim rides the hat root
-        return keyed(path_param(co, path, cum), keys)
+        if mat == w3.LINING or (co.z < BZ + 0.12 and radial > R_BASE * 0.7):
+            return {"X_Hat_01": 1.0}  # the brim and the band ride the hat root
+        return keyed(t, keys)
 
     return fn
 
@@ -375,7 +374,7 @@ def main():
     hat = part("SS_Witch_Hat", build_hat)
     cast = part("SS_Witch_CastArm", build_cast)
     off = part("SS_Witch_OffArm", build_off)
-    assign(robe, arm, lambda co, mat: robe_weights(co, mat))
+    assign(robe, arm, robe_weights)
     assign(hat, arm, hat_weights())
     assign(cast, arm, arm_weights(CAST, "Right"))
     assign(off, arm, arm_weights(OFF, "Left"))

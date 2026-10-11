@@ -10,8 +10,8 @@
 | Rig-fit blockout | DONE | `witch-rigfit.md`, `rigfit_poses.png`, `rigfit_xray.png` |
 | Face and casting-hand rig | DONE (blockout density) | below; `face_expressions.png`, `hand_shapes.png`, `key_poses.png` |
 | Final topology, UVs, materials, texture bake | DONE (first cut) | below; `mat_*.png`, `art/textures/witch/default/` |
-| Deformation pass on final mesh | NEXT | — |
-| Animation clips, Studio import, runtime | not started | — |
+| Deformation pass on final mesh | DONE | below; `deform_poses.png` |
+| Animation clips, Studio import, runtime | NEXT | — |
 
 ## Face and casting-hand pass (2026-10-11)
 
@@ -109,3 +109,30 @@
 - **Glow:** reads cream-white under AgX. In Roblox it goes through the emissive mask (the Werewolf's path).
 - **Smart-project UVs:** they waste space on the robe's hem cap. Acceptable at 1024², and worth repacking before the final upload.
 - **Shadow:** a jagged moon shadow from the casting sleeve falls on the robe front in the moonkey rig. It's lighting, not paint (checked against the texture).
+
+## Deformation pass (2026-10-11)
+
+- **Tool:** `tools/blender/witch/deform_witch.py`.
+  - Measures edge stretch (posed / rest) on the final skinned body, ignoring micro-edges under 0.03.
+  - Renders the textured body per pose: `art/renders/witch/deform_poses.png`.
+- **Fix found by the pass:** sleeve and crown weights came from nearest-point projection onto their paths. Where the flared sleeve and the tight crown curl fold back on themselves, the projection jumped, giving 9–18× edge spikes at the crown middle and the inner sleeve. Every sweep now stores its exact ring parameter (`st`), and the sleeves and crown are weighted on it. The crown spike is gone.
+
+| Pose | p1 / p99 stretch |
+|---|---|
+| walk | 0.87 / 1.28 |
+| run | 0.77 / 1.47 |
+| carry | 0.85 / 1.24 |
+| throw | 0.85 / 1.96 |
+| Hex anticipation / release / follow-through | 0.91 / 2.01, 0.92 / 1.66, 0.91 / 1.71 |
+| hit | 0.75 / 2.03 |
+| ragdoll | 0.62 / 2.62 |
+| get-up | 0.66 / 1.94 |
+| R15 arms straight up (physics extreme) | 0.99 / 1.42 |
+| shoulders at the back limit | 0.99 / 1.76 |
+| legs split | 0.72 / 1.19 |
+
+**Verdict: PASS (visual).** No tearing, collapse or candy-wrapping in any pose. The p99 tail is the sleeve stretching from its UpperTorso-anchored root, which reads as cloth.
+
+**Residuals (not visible at gameplay scale):**
+- The off-arm sleeve's inner bend has a local maximum of 7–8× on short edges where the tuck folds the forearm across the belly.
+- The arms-straight-up extreme drives the sleeve through the brim, as the rig-fit pose rule predicts. Witch clips never author it; only physics ragdoll can reach it, briefly.

@@ -265,7 +265,7 @@ def main():
     cast = rf.part("SS_Witch_CastArm", rf.build_cast)
     fingers = list(w3.FINGERS)
     off = rf.part("SS_Witch_OffArm", rf.build_off)
-    rf.assign(robe, arm, lambda co, mat: rf.robe_weights(co, mat))
+    rf.assign(robe, arm, rf.robe_weights)
     rf.assign(hat, arm, rf.hat_weights())
     rf.assign(cast, arm, rf.arm_weights(rf.CAST, "Right"))
     rf.assign(off, arm, rf.arm_weights(rf.OFF, "Left"))
