@@ -19,6 +19,7 @@ art/blender/monsters/witch/explore/SS_Witch_RigFit_Blockout.blend (rest pose).
 import math
 import os
 import sys
+import tempfile
 
 import bmesh
 import bpy
@@ -35,7 +36,7 @@ import witch_round3 as w3  # noqa: E402
 REPO = spooky_rig.REPO
 TEMPLATE = os.path.join(REPO, "art", "blender", "rig", "SS_Rig_Reference.blend")
 OUT = os.path.join(REPO, "art", "blender", "monsters", "witch", "explore", "SS_Witch_RigFit_Blockout.blend")
-TILES = os.environ.get("SS_TILES", os.path.join(REPO, "art", "renders", "witch", "_tiles"))
+TILES = os.environ.get("SS_TILES", os.path.join(tempfile.gettempdir(), "ss_witch_tiles"))
 CARRY = Vector((0, -1.5, 8.69))
 CLEAR_R = 1.75
 
@@ -135,8 +136,9 @@ def sockets(arm):
 
 def build_robe(bm, expr="idle"):
     fz = BZ - 0.85  # low enough that the eyes clear the brim from an elevated gameplay camera
-    w3.robe(bm, BZ - 0.05, 1.55, 1.0, face_z=fz, lean=(-0.05, -0.03), folds=5, fold_amp=0.1, seed=2.1, hem_wave=0.17,
-            lumps=((-1.1, 0.32, 0.1, 0.6, 0.2), (1.9, 0.5, 0.09, 0.55, 0.2), (3.0, 0.25, 0.07, 0.5, 0.2)))
+    w3.robe(bm, BZ - 0.05, 1.5, 1.0, face_z=fz, lean=(-0.05, -0.03), folds=6, fold_amp=0.13, seed=2.1, hem_wave=0.15,
+            lumps=((-1.1, 0.32, 0.1, 0.6, 0.2), (1.9, 0.5, 0.09, 0.55, 0.2), (3.0, 0.25, 0.07, 0.5, 0.2)),
+            carved=True, notches=((0.55, 0.36, 0.2), (2.75, 0.3, 0.17), (-2.05, 0.34, 0.19)), segs=88)
     w3.face(bm, fz, expr=expr)
 
 

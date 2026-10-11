@@ -19,6 +19,7 @@ import math
 import os
 import sys
 
+import bmesh
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
@@ -189,6 +190,58 @@ def apply_hand(arm, name, fingers):
         bpy.context.view_layer.update()
 
 
+# Paint regions for bake_witch.py (face attribute "region"; the bake removes it).
+REGION = {w3.ROBE: 0, w3.HAT: 1, w3.LINING: 3, w3.VOID: 4, w3.GLOW: 5, w3.HAND: 6, w3.ACCENT: 0}
+R_BRIM, R_HEM_LINING, R_NAIL = 2, 8, 7
+
+
+def finalize(skin, fingers):
+    """Region ids, then one skinned body mesh plus a separate glow mesh (2 materials, 2 objects)."""
+    tips = [(path[-1], (path[-1] - path[-2]).normalized()) for pid, path in fingers if pid != 14]
+    for o in skin:
+        mesh = o.data
+        reg = mesh.attributes.new("region", "INT", "FACE")
+        piece = attr(o, "piece")
+        for p in mesh.polygons:
+            r = REGION[o["src_mats"][p.index]]
+            c = p.center
+            if r == 0 and o.name == "SS_Witch_Robe" and p.normal.z < -0.6 and c.z < 0.6:
+                r = R_HEM_LINING
+            elif r == 1 and c.z < rf.BZ + 0.2 and math.hypot(c.x, c.y - 0.08) > rf.R_BASE * 0.72:
+                r = R_BRIM
+            elif r == 6 and piece and piece[p.vertices[0]] in (11, 12, 13):
+                if any((c - tip).dot(d) > 0.07 for tip, d in tips):
+                    r = R_NAIL
+            reg.data[p.index].value = r
+        del o["src_mats"]
+    for o in skin:  # caps that are never visible (robe top and crown base, both sealed by the brim)
+        mesh = o.data
+        hidden = [p.index for p in mesh.polygons if len(p.vertices) > 8 and abs(p.center.z - rf.BZ) < 0.12]
+        if hidden:
+            bm = bmesh.new()
+            bm.from_mesh(mesh)
+            bm.faces.ensure_lookup_table()
+            bmesh.ops.delete(bm, geom=[bm.faces[i] for i in hidden], context="FACES_ONLY")
+            bm.to_mesh(mesh)
+            bm.free()
+            print("CAPS removed", o.name, len(hidden))
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in skin:
+        o.select_set(True)
+    body = skin[0]
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.join()
+    body.name = body.data.name = "SS_Witch_Default_Body"
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="DESELECT")
+    body.active_material_index = 1
+    bpy.ops.object.material_slot_select()
+    bpy.ops.mesh.separate(type="SELECTED")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    glow = next(o for o in bpy.context.selected_objects if o != body)
+    glow.name = glow.data.name = "SS_Witch_Default_Glow"
+    return [body, glow]
+
 def pose_all(arm, body, face="idle", hand="open", fingers=()):
     rf.apply_pose(arm, body)
     apply_face(arm, face)
@@ -222,13 +275,7 @@ def main():
     reweight(cast, finger_weights(cast, fingers))
     rf.sockets(arm)
     skin = [robe, hat, cast, off]
-    for o in skin:  # the rig-only attributes never ship
-        for name in ("piece", "cs", "cup", "shade"):
-            a = o.data.attributes.get(name)
-            if a:
-                o.data.attributes.remove(a)
-        if "src_mats" in o:
-            del o["src_mats"]
+    skin = finalize(skin, fingers)
     for o in skin:
         o.data.calc_loop_triangles()
     print("TRIS", sum(len(o.data.loop_triangles) for o in skin))

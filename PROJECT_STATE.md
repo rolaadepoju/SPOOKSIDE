@@ -527,7 +527,9 @@ The branch is `art/werewolf-production`, not merged. Production `src/`, main and
 
 | Witch face and casting-hand rig | DONE: carved-light eyes and grin on X_Eye/X_Lid/X_Grin (6 expressions), X_Finger/X_Thumb (fist, claw, splay); validator PASS | `docs/art/witch/witch-production.md` |
 
-**Next:** Witch final topology, UVs, materials and texture bake (branch `art/witch-production`).
+| Witch materials (first cut) | DONE: felt/wool painted atlas, roughness map, emissive glow; Werewolf lineup reviewed; validator PASS (7,765 tris) | `docs/art/witch/witch-production.md` |
+
+**Next:** Witch deformation pass on the final mesh, then animation clips and a local Studio import (branch `art/witch-production`).
 
 ## Monetization: cosmetic only (locked 2026-10-07)
 

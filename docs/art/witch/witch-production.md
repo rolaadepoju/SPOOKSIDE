@@ -9,8 +9,8 @@
 | Carry clearance (winner) | PASS in every carrying pose | `witch-carry-clearance.md`, `witch-rigfit.md` |
 | Rig-fit blockout | DONE | `witch-rigfit.md`, `rigfit_poses.png`, `rigfit_xray.png` |
 | Face and casting-hand rig | DONE (blockout density) | below; `face_expressions.png`, `hand_shapes.png`, `key_poses.png` |
-| Final topology, UVs, materials, texture bake | NEXT | — |
-| Deformation pass on final mesh | not started | — |
+| Final topology, UVs, materials, texture bake | DONE (first cut) | below; `mat_*.png`, `art/textures/witch/default/` |
+| Deformation pass on final mesh | NEXT | — |
 | Animation clips, Studio import, runtime | not started | — |
 
 ## Face and casting-hand pass (2026-10-11)
@@ -70,3 +70,42 @@
 | Casting hand | Bone-cream glove with painted knuckle shading |
 | Accent | Small magenta signal only: band stitch or a patch thread. Never large, because magenta borders the telegraph colours. |
 | Finish | Painted-collectible satin, like the Werewolf's vinyl, with a roughness map so the importer keeps the `SurfaceAppearance` |
+
+## Final-topology and material pass, first cut (2026-10-11)
+
+- **Builder:** `build_witch.py`.
+  - Joins the parts into `SS_Witch_Default_Body` (skinned) plus `SS_Witch_Default_Glow` (eyes and grin).
+  - Tags paint regions.
+  - Deletes the two caps the brim always hides (robe top, crown base).
+- **Bake:** `bake_witch.py`, Cycles, object-space paint at rest pose:
+  - `SS_Witch_Default_Color.png` (1024²) and `SS_Witch_Default_Roughness.png` (512²), linear, so the importer builds a `SurfaceAppearance`;
+  - `SS_Witch_Default_Glow.png` (256², emissive);
+  - all in `art/textures/witch/default/`.
+- **Review:** `review_witch.py`, EEVEE with the Werewolf's rigs plus the Witch's candle point light at `SS_VFX_Core`.
+  - Evidence: `art/renders/witch/mat_views.png`, `mat_face_candle.png`, `mat_lineup_close.png` and `mat_lineup_gameplay.png` (beside the production Werewolf).
+- **Robe upgrade after the first lineup** (the smooth robe read cheaper than the Werewolf):
+  - carved folds: round ridges between sharp V creases;
+  - three tattered V notches in the hem;
+  - curvature-driven carved paint (ridges catch moonlight, creases sink, the same on the glove knuckles);
+  - warmer candle-yellow glow (it read white).
+- **Validator:** RESULT PASS: 7,765 triangles, 2 materials, front −1.74, carry 1.74 at rest. Carry poses unchanged (throw 0.49).
+
+**Paint:**
+
+| Area | Paint |
+|---|---|
+| Hat | Felt, darkest teal-black. Moonlit sheen up the crown toward the curl, a worn lighter brim edge, a faded plum-felt crown patch sewn with the **only magenta** (tiny stitches) |
+| Robe | Wool, a step lighter, darker toward the hem. A bone-thread hem stitch and a greener stitched wool patch at the back left |
+| Plum | Sleeve cuffs, hat band, inside the hem |
+| Glove | Bone-cream, darker nail tips |
+| Face hollow | Painted to near-black |
+| Everywhere | Large-form AO (0.7 distance) and a broad low-contrast value drift (never fine cloth noise) |
+
+**Self-critique (honest):**
+- **Same game:** yes. Chunky toy forms, the same moon and candle language, and carved-light eyes, with a value and hue identity distinct from the Werewolf.
+- **Quality:** close to the Werewolf, not yet equal.
+  - The Werewolf's painted value design (cream chest panel, spine band, clump tips) is richer than the Witch's mostly dark mass. The Witch relies on the glow face, the cream hand and the patches.
+  - Candidates for the next pass: a lighter plum-lining flash where the robe parts at a notch, painted fold-shadow accents on the hat band, and a second crown crease.
+- **Glow:** reads cream-white under AgX. In Roblox it goes through the emissive mask (the Werewolf's path).
+- **Smart-project UVs:** they waste space on the robe's hem cap. Acceptable at 1024², and worth repacking before the final upload.
+- **Shadow:** a jagged moon shadow from the casting sleeve falls on the robe front in the moonkey rig. It's lighting, not paint (checked against the texture).

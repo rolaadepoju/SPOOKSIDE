@@ -58,7 +58,7 @@ def snap(bm):
     """Snapshot of the existing elements; new ones are found by identity, never by index range
     (create_uvsphere frees pole slots that later pieces reuse)."""
     # Create every custom layer first: adding a layer later invalidates held BMVert references.
-    for name, kind in (("piece", "int"), ("cup", "int"), ("cs", "float"), ("shade", "float")):
+    for name, kind in (("piece", "int"), ("cup", "int"), ("cs", "float"), ("shade", "float"), ("ru", "float")):
         layers = getattr(bm.verts.layers, kind)
         if layers.get(name) is None:
             layers.new(name)
@@ -155,7 +155,7 @@ def smoothstep(e0, e1, x):
 
 
 def robe(bm, h, r_hem, r_top, lean=(0.0, 0.0), folds=6, fold_amp=0.09, lumps=(), hem_wave=0.14, seed=0.0,
-         face_z=None, face_w=1.0, face_h=0.5, dent=0.38, segs=72, rings=40):
+         face_z=None, face_w=1.0, face_h=0.5, dent=0.38, segs=72, rings=40, carved=False, notches=()):
     """Lumpy cloth bell rising straight into the brim (no neck), with a hood-like face hollow carved
     into its front under the brim. The "shade" vertex layer paints the hollow toward VOID.
     Angles: theta 0 faces front (-Y), pi/2 is the character's left (+X)."""
@@ -176,10 +176,16 @@ def robe(bm, h, r_hem, r_top, lean=(0.0, 0.0), folds=6, fold_amp=0.09, lumps=(),
         for k in range(segs):
             th = k / segs * math.tau
             d = Vector((math.sin(th), -math.cos(th), 0))
-            fall = (1 - u) ** 1.1
-            fold = fold_amp * fall * (math.sin(folds * th + seed) + 0.45 * math.sin((folds + 3) * th + 2 * seed + u * 2.5))
+            if carved:  # round ridges between sharp V creases (carved, like the Werewolf clumps)
+                fall = (1 - u) ** 0.8
+                fold = fold_amp * fall * ((2 * abs(math.sin(folds * th / 2 + seed)) - 1)
+                                          + 0.45 * (2 * abs(math.sin((folds + 3) * th / 2 + 2 * seed + u * 2.5)) - 1))
+            else:
+                fall = (1 - u) ** 1.1
+                fold = fold_amp * fall * (math.sin(folds * th + seed) + 0.45 * math.sin((folds + 3) * th + 2 * seed + u * 2.5))
             lump = sum(a * math.exp(-(angdiff(th, ta) / w) ** 2 - ((u - ua) / wu) ** 2) for ta, ua, a, w, wu in lumps)
             hem = hem_wave * (1 + 0.6 * math.sin(3 * th + seed) + 0.4 * math.sin(5 * th + 1.3 * seed))
+            hem += sum(d * max(0.0, 1 - abs(angdiff(th, tn)) / w) for tn, d, w in notches)  # tattered V cuts
             z = u * h + hem * (1 - u) ** 3 + (0.02 if i == 0 else 0.0)
             g = hollow(th, z)
             carve = 1 - dent * smoothstep(0.25, 0.75, g)
@@ -190,9 +196,11 @@ def robe(bm, h, r_hem, r_top, lean=(0.0, 0.0), folds=6, fold_amp=0.09, lumps=(),
     loft(bm, pts)
     mark(bm, start, ROBE)
     # "shade" darkens the hollow to VOID and the band under the brim all round (painted shadow).
+    ru = bm.verts.layers.float.get("ru") or bm.verts.layers.float.new("ru")
     layer = bm.verts.layers.float.get("shade") or bm.verts.layers.float.new("shade")
     bm.verts.ensure_lookup_table()
-    for v in bm.verts[vstart:]:
+    for idx, v in enumerate(bm.verts[vstart:]):
+        v[ru] = (idx // segs) / rings  # ring parameter: 0 at the hem, 1 at the top
         p = v.co
         g = hollow(math.atan2(p.x, -(p.y - 0.05)), p.z)
         v[layer] = max(smoothstep(0.1, 0.5, g), 0.85 * smoothstep(h - 0.7, h - 0.05, p.z))
