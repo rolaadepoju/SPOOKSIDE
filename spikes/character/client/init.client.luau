@@ -12,6 +12,7 @@ local CharSpike = ReplicatedStorage:WaitForChild("CharSpike")
 local SkinBuilder = require(CharSpike:WaitForChild("SkinBuilder"))
 local WerewolfAnim = require(CharSpike:WaitForChild("WerewolfAnim"))
 local WitchAnim = require(CharSpike:WaitForChild("WitchAnim"))
+local GhostAnim = require(CharSpike:WaitForChild("GhostAnim"))
 local HttpService = game:GetService("HttpService")
 
 Sim.init()
@@ -56,13 +57,21 @@ RunService.PreRender:Connect(function()
 	SkinBuilder.syncClient(models)
 	SkinBuilder.SkinV2.drive()
 	SkinBuilder.SkinImported.drive()
-	-- Presentation layer per imported skin: Witch skins get the Witch clips, every other the Werewolf.
-	local witches, others = {}, {}
+	-- Presentation layer per imported skin: Witch and Ghost skins get their own controllers, every
+	-- other skin the Werewolf's.
+	local witches, ghosts, others = {}, {}, {}
 	for _, model in models do
-		table.insert(if WitchAnim.isWitch(model) then witches else others, model)
+		if WitchAnim.isWitch(model) then
+			table.insert(witches, model)
+		elseif GhostAnim.isGhost(model) then
+			table.insert(ghosts, model)
+		else
+			table.insert(others, model)
+		end
 	end
 	WerewolfAnim.step(others)
 	WitchAnim.step(witches)
+	GhostAnim.step(ghosts)
 	SkinBuilder.followAndMeasure(models)
 	local stats = SkinBuilder.stats
 	if stats.frames % 10 == 0 then

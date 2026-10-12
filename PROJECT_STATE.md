@@ -539,7 +539,9 @@ The branch is `art/werewolf-production`, not merged. Production `src/`, main and
 
 **Witch status: PRODUCTION-READY DEFAULT WITCH** (2026-10-11), pending real-device phone and performance validation.
 
-**Next:** Ghost face rig, material and Phase look (rig-fit done; `docs/art/ghost/ghost-production.md`), on `art/ghost-production`.
+| Ghost (Blender side) | DONE: R2H "Pull Hook" silhouette, rig-fit, face rig, milk-glass material, Phase look, deformation, 4 clips, FBX and clip samples; GhostAnim runtime written | `docs/art/ghost/ghost-production.md` |
+
+**Next:** the user imports `art/export/ghost/default/SS_Ghost_Default.fbx` in Studio (Upload OFF). Then the agent validates it and builds the clips, and the user saves them under RolaWorks (hard stop). Resume point: `docs/art/ghost/ghost-production.md`.
 
 ## Monetization: cosmetic only (locked 2026-10-07)
 

@@ -8,7 +8,8 @@
 | Rig-fit blockout | DONE | below; `rigfit_poses.png`, `rigfit_xray.png` |
 | Face rig, material, Phase look | DONE | below; `face_expressions.png`, `key_poses.png`, `mat_*.png` |
 | Deformation, animation clips, export | DONE | below; `deform_poses.png`, `anim_*.png` |
-| Studio import and runtime | not started (needs user: import with Upload OFF, clip uploads) | — |
+| Runtime controller (spike) | WRITTEN, not yet run | below |
+| Studio import and runtime | BLOCKED on the user: import with Upload OFF, then clip uploads | resume point below |
 
 ## Rig-fit blockout (2026-10-11)
 
@@ -97,3 +98,37 @@ The glide pitch was reduced from 33° to 19° (and the run lean to 13–24°) so
   - Body: 18 bone groups (every contract leaf bone is weighted, so the importer can't prune it), UV, colour and roughness;
   - Face: 8 groups, emissive.
 - `export_witch_poses.py` (generalized: `-- <out.json> SS_Ghost_`) → `art/export/ghost/animations/SS_Ghost_Clips.json`, for the proven Studio KeyframeSequence build (not FBX animation import, which flipped the Witch).
+
+## Runtime controller (written, not yet run in Studio)
+
+**`spikes/character/shared/GhostAnim.luau`** (spike code; routed in `spikes/character/client/init.client.luau`). It follows the Witch's verified pattern, driven only by replicated authoritative state:
+- locomotion from root velocity;
+- carry from the pumpkin's `holder`;
+- Phase from a new `phEnd`;
+- nothing while ragdolled.
+
+**Phase look:**
+- The **body** MeshPart drops to 0.55 transparency (a review value).
+- A cyan `Highlight` outline appears.
+- A cyan-to-lavender echo `Trail` runs from `SS_TrailTop` to `SS_TrailBottom` (the tail curl).
+- The **face** MeshPart stays opaque.
+- The look lasts the server duration (0.6 s).
+
+`CLIPS` is empty until the rebuilt KeyframeSequences are uploaded. The Phase look works without clips; with no clips the skin follows the gameplay bones.
+
+## Resume point (2026-10-11)
+
+**Everything Blender-side is done:** silhouette, rig-fit, face rig, material, Phase look, deformation, clips, FBX export and clip samples.
+
+**Remaining gates need the user, as with the Witch.** One Studio sitting:
+1. **Import** `art/export/ghost/default/SS_Ghost_Default.fbx` with **Upload to Roblox unchecked**, verified on screen.
+2. The agent then:
+   - prepares `SpikeAssets.SS_Ghost_Default_FBX` and sets `SkinImport_ghost`;
+   - validates the import (26 bones, 7 sockets, materials, neutrality);
+   - builds the 4 KeyframeSequences from `art/export/ghost/animations/SS_Ghost_Clips.json` with `WerewolfReview.keyframeSequence`.
+3. **Save to Roblox** the 4 KeyframeSequences under **RolaWorks**. This is a hard stop: it is the user's action.
+4. The agent then fills in `GhostAnim.CLIPS` and runs:
+   - runtime playback;
+   - markers against the Phase start;
+   - the Phase look in a real night map;
+   - the 2-client gate (the user launches Test → Clients and Servers).
