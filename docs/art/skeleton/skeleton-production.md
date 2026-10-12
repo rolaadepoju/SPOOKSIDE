@@ -9,7 +9,8 @@
 | Rig-fit blockout | DONE | below; `rigfit_poses.png`, `rigfit_xray.png` |
 | Face rig and expressions | DONE | below; `face_expressions.png` |
 | Production builder | DONE: validator PASS | below; `key_poses.png` |
-| Material, deformation, clips, export | to do | |
+| Material | DONE: validator PASS | below; `mat_views.png`, `mat_moonkey_face.png`, `mat_lineup_*.png` |
+| Deformation, clips, export | to do | |
 
 ## Rig-fit blockout (2026-10-12)
 
@@ -57,3 +58,14 @@
 - **Budget:** resolution scales with piece size (`skeleton_round2.ADAPT`), so teeth, knuckles and sockets stay cheap while the skull dome and jaw keep their curve; fewer rib-band and shaft segments. 12,878 → **7,230 triangles** (body 7,134, face 96).
 - **Validator:** RESULT PASS, 2 materials, carry gap 1.54, bounds x −2.36..2.10, front −1.71, top 6.01.
 - **Bones:** 16 contract + `X_Jaw`, `X_Brow`, `X_Eye_L`, `X_Eye_R` = 20; maximum X depth 1 (all under Head). Every leaf bone carries geometry, so the 3D Importer can't prune one (the Witch lesson).
+
+## Material (2026-10-12)
+
+- **Bake:** `tools/blender/skeleton/bake_skeleton.py` on the builder output (re-run after every `build_skeleton.py`; it consumes the builder's region attributes). Shared helpers from `bake_witch.py`.
+  - `SS_Skeleton_Default_Color.png` (1024²): warm toy-ivory bone, a duller shade bone on the pelvis, sternum and spine, dark plum cavities (sockets, nose, mouth, barrel core), cool-mauve down planes, a warm lift on top planes, carved edges catching light, soft crease darkening, large-form AO.
+  - `SS_Skeleton_Default_Roughness.png` (512²): bone 0.45, shade bone 0.5 (art bible: bone 0.35–0.5), cavities 0.85.
+  - `SS_Skeleton_Default_Face.png` (64²), colour and emissive: saturated ember amber on the carved-light slits only (a pale colour blows out to white at the importer's emissive strength, the Ghost lesson). No cyan: that is the Ghost's Phase signal.
+- **Review:** `tools/blender/skeleton/review_skeleton.py`, EEVEE, the shared neutral and moonlight rigs. Evidence: `mat_views.png` (neutral 3/4; moon 3/4, front, side, back), `mat_moonkey_face.png`, `mat_lineup_gameplay.png` and `mat_lineup_close.png` (beside the production Witch, Werewolf and Ghost).
+- **Fix during the pass:** the first bake's ivory went cold grey under moonlight, close to the Ghost's pale milk-glass value, and its bone roughness (0.55) sat outside the art bible range. The ivory, top, edge and shade colours are warmer, the shadow planes cool mauve instead of blue-grey, and the roughness lowered. Under moonlight the Skeleton now reads warm bone-cream against the Ghost's lavender, the Werewolf's brown and the Witch's teal.
+- **Validator:** RESULT PASS after the bake: 7,230 triangles, 2 materials, carry gap 1.54, bounds unchanged.
+- **Same game:** chunky carved toy forms, carved-light ember eyes, the same moonlight; a distinct value and hue identity in the lineup.
