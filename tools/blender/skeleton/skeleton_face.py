@@ -89,10 +89,11 @@ def rot(pb, axis, deg):
     bpy.context.view_layer.update()
 
 
-def apply_expr(arm, name):
+def apply_expr(arm, name, body=None):
     e = EXPR[name]
-    spec = dict(fit.S_POSES[BODY[name]])
-    spec["Head"] = e["head"]
+    spec = dict(fit.S_POSES[body or BODY[name]])
+    if body is None:
+        spec["Head"] = e["head"]
     poses.POSES["skel_face_" + name] = spec
     poses.apply("skel_face_" + name, arm)
     pb = arm.pose.bones

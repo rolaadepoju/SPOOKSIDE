@@ -48,11 +48,18 @@ PAL = [
     ("Ember", (1.0, 0.68, 0.22)),
 ]
 BONE, SHADE, PLUM, EMBER = range(len(PAL))
+ADAPT = 0.0  # > 0: slab resolution scales with piece size (segments per stud of the largest radius)
+BAND_N = 30  # samples around each rib band
+BAND_SEGS = 14  # cross-section segments of a rib band
+BONE_SEGS = 16  # cross-section segments of a bone shaft
 
 
 def slab(bm, c, radii, mat=BONE, fwd=(0, -1, 0), up=(0, 0, 1), p=0.6, taper=(0.0, 0.0), segs=20, rings=14):
     """Carved rounded block (superellipsoid). p < 1 squares it off; taper widens x / y toward +z
     (negative: wider at the bottom, the lantern jaw)."""
+    if ADAPT:
+        k = max(radii)
+        segs, rings = max(6, min(segs, round(k * ADAPT))), max(5, min(rings, round(k * ADAPT * 0.7)))
     f = Vector(fwd).normalized()
     r = Vector(up).cross(f).normalized()
     u = f.cross(r)
@@ -69,13 +76,14 @@ def slab(bm, c, radii, mat=BONE, fwd=(0, -1, 0), up=(0, 0, 1), p=0.6, taper=(0.0
 def bone(bm, a, b, r, flare=0.55, squash=1.0, mat=BONE, round_caps=False):
     """One chunky toy bone per segment: a thick shaft flaring into carved knuckle ends."""
     a, b = Vector(a), Vector(b)
-    path = [a.lerp(b, i / 10) for i in range(11)]
+    n = 5 if round_caps else 10  # near-straight shafts need few rings
+    path = [a.lerp(b, i / n) for i in range(n + 1)]
 
     def radius(t):
         return r * (1 + flare * (max(0.0, 1 - t / 0.24) ** 2 + max(0.0, (t - 0.76) / 0.24) ** 2))
 
     start = w3.snap(bm)
-    w3.sweep(bm, path, radius, segs=16, shape=lambda th, t: 1 / math.sqrt(math.cos(th) ** 2 + (math.sin(th) / squash) ** 2))
+    w3.sweep(bm, path, radius, segs=BONE_SEGS, shape=lambda th, t: 1 / math.sqrt(math.cos(th) ** 2 + (math.sin(th) / squash) ** 2))
     w3.mark(bm, start, mat)
     d = (b - a).normalized()
     side = Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((0, -1, 0))
@@ -265,16 +273,16 @@ def rbarrel(bm, c, R, D, H, bands, lean=-0.2, droop=0.38):
     slab(bm, c, (R * 0.86, D * 0.86, H * 0.5), PLUM, up=up, p=0.85)
     for z, h, a0, a1 in bands:
         path, hs = [], []
-        for i in range(31):
-            a = a0 + (a1 - a0) * i / 30
+        for i in range(BAND_N + 1):
+            a = a0 + (a1 - a0) * i / BAND_N
             front = max(0.0, math.cos(a))
             path.append(c + Vector((R * math.sin(a), -D * math.cos(a), 0)) + up * (z - droop * front ** 1.5))
             hs.append(h * (1 - 0.45 * front ** 2))
         thick = 0.18
         start = w3.snap(bm)
-        w3.sweep(bm, path, lambda t: 1.0, segs=14, front=(0, 0, 1),
-                 shape=lambda th, t, hs=hs: (thick * hs[min(30, round(t * 30))] * 0.5)
-                 / math.sqrt((thick * math.cos(th)) ** 2 + (hs[min(30, round(t * 30))] * 0.5 * math.sin(th)) ** 2))
+        w3.sweep(bm, path, lambda t: 1.0, segs=BAND_SEGS, front=(0, 0, 1),
+                 shape=lambda th, t, hs=hs: (thick * hs[min(BAND_N, round(t * BAND_N))] * 0.5)
+                 / math.sqrt((thick * math.cos(th)) ** 2 + (hs[min(BAND_N, round(t * BAND_N))] * 0.5 * math.sin(th)) ** 2))
         w3.mark(bm, start, BONE)
     slab(bm, c + Vector((0, -D * 1.0, 0)) + up * -0.05, (0.3, 0.18, H * 0.4), SHADE, up=up, p=0.75, taper=(-0.35, 0))
     slab(bm, c + Vector((0, D * 0.96, 0)), (0.28, 0.22, H * 0.48), SHADE, up=up, p=0.75)

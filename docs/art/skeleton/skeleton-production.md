@@ -8,7 +8,8 @@
 | Silhouette Rounds 1–2 | DONE: D Maw Bruiser | `skeleton-silhouette.md`, `art/renders/skeleton/s2b_*` |
 | Rig-fit blockout | DONE | below; `rigfit_poses.png`, `rigfit_xray.png` |
 | Face rig and expressions | DONE | below; `face_expressions.png` |
-| Production builder, material, deformation, clips, export | to do | |
+| Production builder | DONE: validator PASS | below; `key_poses.png` |
+| Material, deformation, clips, export | to do | |
 
 ## Rig-fit blockout (2026-10-12)
 
@@ -46,3 +47,13 @@
   - The jaw's first hinge sat above its centre, so opening swung it back into the barrel (hit and collapse lost the jaw). The hinge is now at the jaw's top-back corner, the skull sits further forward and the barrel slightly back: opening drops the chin.
   - The ember slits are larger (0.6 × 0.34 of the socket) so they read at gameplay distance.
 - X bones so far: Jaw, Brow, Eye ×2 = 4; maximum depth 2.
+
+## Production builder (2026-10-12)
+
+- **Builder:** `tools/blender/skeleton/build_skeleton.py` → `art/blender/monsters/skeleton/default/SS_Skeleton_Default.blend`; key poses `art/renders/skeleton/key_poses.png` (idle stubborn, run grit, carry victory, throw grit, hit, collapse surprise).
+- **Two meshes** (a Roblox MeshPart carries one SurfaceAppearance; only the ember slits glow):
+  - `SS_Skeleton_Default_Body`: every bone chunk, each a separate island weighted 1.0 to its own bone;
+  - `SS_Skeleton_Default_Face`: the ember carved-light slits on `X_Eye_L/R`.
+- **Budget:** resolution scales with piece size (`skeleton_round2.ADAPT`), so teeth, knuckles and sockets stay cheap while the skull dome and jaw keep their curve; fewer rib-band and shaft segments. 12,878 → **7,230 triangles** (body 7,134, face 96).
+- **Validator:** RESULT PASS, 2 materials, carry gap 1.54, bounds x −2.36..2.10, front −1.71, top 6.01.
+- **Bones:** 16 contract + `X_Jaw`, `X_Brow`, `X_Eye_L`, `X_Eye_R` = 20; maximum X depth 1 (all under Head). Every leaf bone carries geometry, so the 3D Importer can't prune one (the Witch lesson).
