@@ -280,7 +280,7 @@ def rbarrel(bm, c, R, D, H, bands, lean=-0.2, droop=0.38):
     slab(bm, c + Vector((0, D * 0.96, 0)), (0.28, 0.22, H * 0.48), SHADE, up=up, p=0.75)
 
 
-def rskull(bm, c, dome, tilt, brow, sockets, cheeks, jaw, look=(0.0, 0.0), missing=2):
+def rskull(bm, c, dome, tilt, brow, sockets, cheeks, jaw, look=(0.0, 0.0), missing=2, jaw_bm=None):
     """Rounder carved skull: the dome rises above a brow shelf; deep angled sockets with ember slits;
     a big separate lantern jaw (w, d, h, drop, jut, skew, roll) under a visible gap."""
     c = Vector(c)
@@ -303,6 +303,7 @@ def rskull(bm, c, dome, tilt, brow, sockets, cheeks, jaw, look=(0.0, 0.0), missi
     for i, x in enumerate((-0.3, -0.1, 0.1, 0.3)):
         slab(bm, (c.x + x, c.y - ry * 0.7, c.z - rz * 0.86), (0.09, 0.1, 0.14 + 0.03 * (i % 2)), BONE, p=0.7)
     jw, jd, jh, drop, jut, skew, jroll = jaw
+    bm = jaw_bm or bm  # the jaw can go to its own mesh (it rides X_Jaw)
     jc = Vector((c.x + skew, c.y - jut, c.z - rz - drop - jh))
     jup = (math.sin(math.radians(jroll)), 0, math.cos(math.radians(jroll)))
     slab(bm, jc, (jw, jd, jh), BONE, up=jup, p=0.7, taper=(-0.28, -0.12))
