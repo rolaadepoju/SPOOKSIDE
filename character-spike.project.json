@@ -8,6 +8,9 @@
       },
       "CharSpike": {
         "$path": "spikes/character/shared"
+      },
+      "Shared": {
+        "$path": "src/shared"
       }
     },
     "ServerScriptService": {

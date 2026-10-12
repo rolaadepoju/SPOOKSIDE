@@ -10,7 +10,7 @@
 export type MonsterStatus = "live" | "comingSoon" | "disabled"
 
 export type Presentation = {
-	-- Key into AnimationSets (client clip set and per-monster presentation controller).
+	-- Key of the client presentation controller (clip set and signature presentation).
 	animationSet: string?,
 	-- Skin body part that identifies the imported default skin (spike runtime detection).
 	skinBody: string?,

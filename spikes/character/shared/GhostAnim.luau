@@ -1,23 +1,15 @@
 --!strict
 -- Character-framework spike: Ghost presentation layer (each client). Throwaway.
 --
--- Plays the Ghost clips on the imported skin's own AnimationController, started only from
--- replicated, authoritative gameplay state (as WitchAnim): locomotion from root velocity, carry
--- from the pumpkin's "holder", Phase when "phEnd" (authoritative end of Phase) changes; nothing
--- while ragdolled. Clip IDs stay empty until the rebuilt KeyframeSequences are uploaded; the Phase
--- look works without them.
---
--- Phase look (art bible: never practically invisible, never plain Transparency): the BODY swaps its
--- milk-glass SurfaceAppearance for the ForceField material in the Phase cyan, a see-through body with
--- a bright Fresnel rim, plus a short echo ribbon from the back to the tail curl. The FACE mesh stays
--- fully opaque so the expression reads through Phase. Not a Highlight: Studio proved a Highlight never
--- draws on a part with any transparency, so "fade + cyan outline" rendered as plain transparency.
--- Gameplay never waits on any of this.
+-- A MonsterAnimBase profile. The base plays idle/run/carry from replicated, authoritative state;
+-- this profile adds Phase Glide: a new authoritative "phEnd" starts the Phase clip and the Phase
+-- look (ForceField milk-glass swap plus a short echo trail), which lasts the server duration.
+-- The carrier tether hangs from the crown socket. Gameplay never waits on any of this.
 
+local MonsterAnimBase = require(script.Parent.MonsterAnimBase)
 local Presentation = require(script.Parent.Presentation)
-local SkinImported = require(script.Parent.SkinImported)
 
-local GhostAnim = {}
+type State = MonsterAnimBase.State
 
 -- Rebuilt KeyframeSequences (sampled from Blender, built in Studio), saved under RolaWorks.
 local CLIPS: { [string]: string } = {
@@ -26,124 +18,14 @@ local CLIPS: { [string]: string } = {
 	carry = "rbxassetid://97734452909422",
 	phase = "rbxassetid://121359508122961",
 }
-local PHASE_MARKERS = {
-	"WindupStart",
-	"AttackRelease",
-	"PhaseStart",
-	"TrailOn",
-	"VFX",
-	"SFX",
-	"CameraImpulse",
-	"TrailOff",
-	"Recovery",
-}
-local PRIORITY = {
-	idle = Enum.AnimationPriority.Idle,
-	run = Enum.AnimationPriority.Movement,
-	carry = Enum.AnimationPriority.Action,
-	phase = Enum.AnimationPriority.Action2,
-}
-GhostAnim.CLIPS = CLIPS
 
 local PHASE_DURATION = 0.6 -- SimConfig.ABILITIES.ghost.DURATION (server-authoritative)
 local PHASE_CYAN = Color3.fromRGB(70, 235, 255)
-local RUN_THRESHOLD = 2
-local RUN_REFERENCE = 14 -- studs/s at 1x (no feet: matched by eye)
 
-type State = {
-	skin: Model,
-	tracks: { [string]: AnimationTrack },
-	phEnd: number,
-	phaseUntil: number,
-	phaseLook: { Instance }?,
-	milkGlass: SurfaceAppearance?,
-	bodyLook: { material: Enum.Material, color: Color3 }?,
-	carrierCleanup: (() -> ())?,
-	ragdolled: boolean,
-	phaseClock: number,
-	markerLog: { string },
-}
-
-local states: { [Model]: State } = {}
-
-local function num(model: Model, name: string): number
-	local value = model:GetAttribute(name)
-	return if typeof(value) == "number" then value else 0
-end
-
-local function pumpkin(): BasePart?
-	for _, part in game:GetService("CollectionService"):GetTagged("SpikeObjective") do
-		if part:IsA("BasePart") then
-			return part
-		end
-	end
-	return nil
-end
-
-function GhostAnim.isGhost(model: Model): boolean
-	local skin = SkinImported.get(model)
-	return skin ~= nil and skin:FindFirstChild("SS_Ghost_Default_Body") ~= nil
-end
-
-local function attach(model: Model, skin: Model): State?
-	local controller = skin:FindFirstChildOfClass("AnimationController")
-	if not controller then
-		return nil
-	end
-	local animator = controller:FindFirstChildOfClass("Animator") or Instance.new("Animator")
-	animator.Parent = controller
-	local state: State = {
-		skin = skin,
-		tracks = {},
-		phEnd = num(model, "phEnd"),
-		phaseUntil = 0,
-		phaseLook = nil,
-		milkGlass = nil,
-		bodyLook = nil,
-		carrierCleanup = nil,
-		ragdolled = false,
-		phaseClock = 0,
-		markerLog = {},
-	}
-	for name, id in CLIPS do
-		local animation = Instance.new("Animation")
-		animation.AnimationId = id
-		local track = animator:LoadAnimation(animation)
-		track.Priority = PRIORITY[name] or Enum.AnimationPriority.Action
-		state.tracks[name] = track
-	end
-	local phase = state.tracks.phase
-	if phase then
-		for _, marker in PHASE_MARKERS do
-			phase:GetMarkerReachedSignal(marker):Connect(function()
-				-- seconds after the authoritative Phase was seen (presentation only; gameplay
-				-- never waits on a marker)
-				table.insert(
-					state.markerLog,
-					string.format("%s %.3f", marker, os.clock() - state.phaseClock)
-				)
-			end)
-		end
-	end
-	SkinImported.setPresentation(model, next(CLIPS) ~= nil)
-	return state
-end
-
-local function play(track: AnimationTrack?, fade: number)
-	if track and not track.IsPlaying then
-		track:Play(fade)
-	end
-end
-
-local function stop(track: AnimationTrack?, fade: number)
-	if track and track.IsPlaying then
-		track:Stop(fade)
-	end
-end
-
-local function phaseOn(s: State)
-	local body = s.skin:FindFirstChild("SS_Ghost_Default_Body") :: BasePart?
-	local root = s.skin:FindFirstChild("RootPart") :: BasePart?
+local function phaseOn(state: State)
+	local custom = state.custom
+	local body = state.skin:FindFirstChild("SS_Ghost_Default_Body") :: BasePart?
+	local root = state.skin:FindFirstChild("RootPart") :: BasePart?
 	if not (body and root) then
 		return
 	end
@@ -152,8 +34,8 @@ local function phaseOn(s: State)
 	if milkGlass then
 		milkGlass.Parent = nil
 	end
-	s.milkGlass = milkGlass
-	s.bodyLook = { material = body.Material, color = body.Color }
+	custom.milkGlass = milkGlass
+	custom.bodyLook = { material = body.Material, color = body.Color }
 	body.Material = Enum.Material.ForceField
 	body.Color = PHASE_CYAN
 	local look: { Instance } = {}
@@ -174,149 +56,116 @@ local function phaseOn(s: State)
 		echo.Parent = root
 		table.insert(look, echo)
 	end
-	s.phaseLook = look
+	custom.phaseLook = look
 end
 
-local function phaseOff(s: State)
-	local body = s.skin:FindFirstChild("SS_Ghost_Default_Body") :: BasePart?
+local function phaseOff(state: State)
+	local custom = state.custom
+	local body = state.skin:FindFirstChild("SS_Ghost_Default_Body") :: BasePart?
 	if body then
-		if s.bodyLook then
-			body.Material = s.bodyLook.material
-			body.Color = s.bodyLook.color
+		if custom.bodyLook then
+			body.Material = custom.bodyLook.material
+			body.Color = custom.bodyLook.color
 		end
-		if s.milkGlass then
-			s.milkGlass.Parent = body
+		if custom.milkGlass then
+			custom.milkGlass.Parent = body
 		end
 	end
-	s.milkGlass = nil
-	s.bodyLook = nil
-	for _, instance in s.phaseLook or {} do
+	custom.milkGlass = nil
+	custom.bodyLook = nil
+	for _, instance in custom.phaseLook or {} do
 		instance:Destroy()
 	end
-	s.phaseLook = nil
+	custom.phaseLook = nil
 end
 
--- Per frame on each client, for every actor model wearing the imported Ghost skin.
-function GhostAnim.step(models: { Model })
-	for _, model in models do
-		local skin = SkinImported.get(model)
-		local state = states[model]
-		if not skin then
-			states[model] = nil
-			continue
-		end
-		if not state or state.skin ~= skin then
-			local attached = attach(model, skin)
-			if not attached then
-				continue
-			end
-			states[model] = attached
-			state = attached
-		end
-		local s = state :: State
-		local tracks = s.tracks
-		if num(model, "ragEnd") > 0 then
-			for _, track in tracks do
-				stop(track, 0.08)
-			end
-			if s.phaseLook then
-				phaseOff(s)
-			end
-			if s.carrierCleanup then
-				(s.carrierCleanup :: () -> ())()
-				s.carrierCleanup = nil
-			end
-			s.ragdolled = true
-			continue
-		end
-		local fade = if s.ragdolled then 0.25 else 0.15
-		s.ragdolled = false
+local controller = MonsterAnimBase.new({
+	name = "ghost",
+	clips = CLIPS,
+	priorities = {
+		idle = Enum.AnimationPriority.Idle,
+		run = Enum.AnimationPriority.Movement,
+		carry = Enum.AnimationPriority.Action,
+		phase = Enum.AnimationPriority.Action2,
+	},
+	signatureTrack = "phase",
+	-- seconds after the authoritative Phase was seen (presentation only)
+	markers = {
+		"WindupStart",
+		"AttackRelease",
+		"PhaseStart",
+		"TrailOn",
+		"VFX",
+		"SFX",
+		"CameraImpulse",
+		"TrailOff",
+		"Recovery",
+	},
+	runThreshold = 2,
+	runReference = 14, -- studs/s at 1x (no feet: matched by eye)
 
-		-- Phase: a new authoritative end time starts it; the look lasts the server duration.
-		local phEnd = num(model, "phEnd")
-		if phEnd > 0 and phEnd ~= s.phEnd then
-			s.phaseClock = os.clock()
-			s.phaseUntil = s.phaseClock + PHASE_DURATION
-			local track = tracks.phase
+	newCustom = function(model: Model): { [string]: any }
+		return { phEnd = MonsterAnimBase.num(model, "phEnd"), phaseUntil = 0 }
+	end,
+
+	onRagdoll = function(state: State)
+		if state.custom.phaseLook then
+			phaseOff(state)
+		end
+	end,
+
+	-- Phase: a new authoritative end time starts it; the look lasts the server duration.
+	signature = function(state: State, _root: BasePart?)
+		local custom = state.custom
+		local phEnd = MonsterAnimBase.num(state.model, "phEnd")
+		if phEnd > 0 and phEnd ~= custom.phEnd then
+			state.markerClock = os.clock()
+			custom.phaseUntil = state.markerClock + PHASE_DURATION
+			local track = state.tracks.phase
 			if track then
 				track:Play(0.03)
 				track.TimePosition = 0
 			end
-			if not s.phaseLook then
-				phaseOn(s)
+			if not custom.phaseLook then
+				phaseOn(state)
 			end
 		end
-		s.phEnd = phEnd
-		if s.phaseLook and os.clock() >= s.phaseUntil then
-			phaseOff(s)
-			table.insert(s.markerLog, string.format("LookOff %.3f", os.clock() - s.phaseClock))
-		end
-
-		-- Locomotion and carry (upper body over locomotion)
-		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
-		local velocity = if root then root.AssemblyLinearVelocity else Vector3.zero
-		local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
-		if speed > RUN_THRESHOLD then
-			stop(tracks.idle, fade)
-			play(tracks.run, fade)
-			if tracks.run then
-				tracks.run:AdjustSpeed(math.clamp(speed / RUN_REFERENCE, 0.7, 1.7))
-			end
-		else
-			stop(tracks.run, fade)
-			play(tracks.idle, fade)
-		end
-		local part = pumpkin()
-		local holder = part and part:GetAttribute("holder")
-		local carrying = num(model, "aid") ~= 0 and holder == num(model, "aid")
-		if carrying and not (tracks.phase and tracks.phase.IsPlaying) then
-			play(tracks.carry, fade)
-		else
-			stop(tracks.carry, fade)
-		end
-		-- Carrier beacon + curl tether follow the authoritative holder, from the crown socket.
-		if carrying and part and not s.carrierCleanup then
-			local rootPart = skin:FindFirstChild("RootPart")
-			local crown = rootPart and rootPart:FindFirstChild("HatAttachment", true)
-			s.carrierCleanup = Presentation.carrier(
-				skin,
-				part,
-				if crown and crown:IsA("Attachment") then crown else nil,
-				model
+		custom.phEnd = phEnd
+		if custom.phaseLook and os.clock() >= custom.phaseUntil then
+			phaseOff(state)
+			table.insert(
+				state.markerLog,
+				string.format("LookOff %.3f", os.clock() - state.markerClock)
 			)
-		elseif not carrying and s.carrierCleanup then
-			(s.carrierCleanup :: () -> ())()
-			s.carrierCleanup = nil
 		end
-	end
-end
+	end,
 
--- Harness: the Phase marker log for one model (and clears it).
-function GhostAnim.takeMarkerLog(model: Model): { string }
-	local state = states[model]
-	if not state then
-		return {}
-	end
-	local log = state.markerLog
-	state.markerLog = {}
-	return log
-end
+	blocksCarry = function(state: State): boolean
+		return MonsterAnimBase.isPlaying(state.tracks.phase)
+	end,
 
--- Harness: which tracks are playing (doubled or stuck tracks show up here).
-function GhostAnim.trackStates(model: Model): { [string]: string }
-	local state = states[model]
-	local out = {}
-	if state then
-		for name, track in state.tracks do
-			out[name] = string.format("%s w%.2f", tostring(track.IsPlaying), track.WeightCurrent)
-		end
-	end
-	return out
-end
+	-- Carrier beacon + curl tether from the crown socket.
+	attachCarrier = function(state: State, part: BasePart): (() -> ())?
+		return Presentation.carrier(
+			state.skin,
+			part,
+			MonsterAnimBase.crownAnchor(state.skin),
+			state.model
+		)
+	end,
+})
+
+local GhostAnim = {}
+
+GhostAnim.CLIPS = CLIPS
+GhostAnim.controller = controller
+GhostAnim.step = controller.step
+GhostAnim.takeMarkerLog = controller.takeMarkerLog
+GhostAnim.trackStates = controller.trackStates
 
 function GhostAnim.phaseActive(model: Model): boolean
-	local state = states[model]
-	return state ~= nil and state.phaseLook ~= nil
+	local state = controller.stateOf(model)
+	return state ~= nil and state.custom.phaseLook ~= nil
 end
 
 return GhostAnim
