@@ -11,7 +11,8 @@
 | Production builder | DONE: validator PASS | below; `key_poses.png` |
 | Material | DONE: validator PASS | below; `mat_views.png`, `mat_moonkey_face.png`, `mat_lineup_*.png` |
 | Deformation | DONE: rigid, stretch 1.000 | below; `deform_poses.png` |
-| Clips, export | to do | |
+| Clips and export | DONE: keys overlap-clean, FBX round-trip PASS | below; `anim_rattle.png`, `anim_run_idle_carry.png` |
+| Studio import, KeyframeSequences, upload, runtime, 2-client gate | to do | |
 
 ## Rig-fit blockout (2026-10-12)
 
@@ -80,3 +81,26 @@
   - **Clean:** idle, Rattle brace-open, shoulders back, legs split.
   - **Authored rig-fit reference poses** (run, carry, throw, Rattle brace, hit, get-up, carry wobble, victory): fists and forearms pass through the jaw and skull, and the fists graze the shins in the run. These are blockout reference poses, not clips. **Rule for the clip pass:** every authored key must have zero new overlaps.
   - **Physics-only poses** (ragdoll, extreme ragdoll, arms up): overlaps are accepted. The visual skin has no collision; the R15 ragdoll limits govern, and the check there is readability (skull, jaw, barrel and fists stay readable, see the rig-fit pass).
+
+## Clips and export (2026-10-12)
+
+**Clips:** `tools/blender/skeleton/skeleton_animations.py` → `SS_Skeleton_Default_Anim.blend` (30 fps; the root never drifts horizontally). Strips: `anim_rattle.png`, `anim_run_idle_carry.png`.
+
+| Clip | Length | Content |
+|---|---|---|
+| `SS_Skeleton_Idle` | 72 f loop | The knuckle stance breathes: the barrel heaves, the fists shift weight, the jaw chews; stubborn, chew and a one-sided scowl. |
+| `SS_Skeleton_Run` | 20 f loop | Knuckle-bruiser lope, torso pitched; the fists pump wide of the shins and below the jaw. `Footstep` at 0 and 10. |
+| `SS_Skeleton_Carry` | 72 f loop, upper body and face only | The right fist holds the pumpkin up beside the skull, the left fist guards low; victory, then stubborn. Carry gap 1.00–1.01. |
+| `SS_Skeleton_Rattle` | 24 f | Server timing: `SimConfig.ABILITIES.skel`, DURATION 0.5 s, no windup; the server ragdolls the gameplay body for the collapse. **Presentation only, layered over the ragdoll:** it keys scatter translations on rest rotations plus the face, so it never fights the ragdoll. Burst f0–2 (skull up, jaw loose, fists wide), rattle loose f2–13 with skull wobble, re-snap f15 (the reassembly shove), whole-body drop f17, overshoot f20, settle f24. Markers: WindupStart, VFX, SFX 0; AttackRelease, Impact, VFX, SFX, CameraImpulse 15; Recovery 18. |
+
+- **Chunk-overlap rule** (from the deformation pass): every key has **zero new overlaps**; the script refuses to save otherwise.
+- **Fix during the pass:** the first re-snap squash pulled the chunks inward (reversed scatter) and drove them into each other, because many chunks already touch at rest. The squash is now a whole-body drop.
+
+**Export:**
+- `export_skin.py` → `art/export/skeleton/default/SS_Skeleton_Default.fbx`. **Round-trip PASS** (fresh background Blender):
+  - 20 bones: 16 contract + `X_Jaw`, `X_Brow`, `X_Eye_L`, `X_Eye_R`;
+  - Body: 7,134 triangles, 17 bone groups, UV, colour and roughness;
+  - Face: 96 triangles, 2 groups (`X_Eye_L/R`), emissive;
+  - 7 socket markers. Every leaf bone is weighted, so the importer can't prune one.
+- `export_witch_poses.py -- art/export/skeleton/animations/SS_Skeleton_Clips.json SS_Skeleton_` → 4 clips (Carry 73, Idle 73, Rattle 25, Run 21 frames; 11 markers), for the proven Studio KeyframeSequence build.
+- `art/export/` is a gitignored build output; regenerate it with the commands above.
