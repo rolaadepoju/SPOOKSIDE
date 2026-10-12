@@ -6,8 +6,9 @@
 |---|---|---|
 | Silhouette Rounds 1–2 | DONE: R2H "Pull Hook" | `ghost-silhouette.md`, `art/renders/ghost/g2c_*` |
 | Rig-fit blockout | DONE | below; `rigfit_poses.png`, `rigfit_xray.png` |
-| Face rig, material, Phase look | NEXT | — |
-| Deformation, animation, export, Studio | not started | — |
+| Face rig, material, Phase look | DONE | below; `face_expressions.png`, `key_poses.png`, `mat_*.png` |
+| Deformation, animation clips, export | NEXT | — |
+| Studio import and runtime | not started (needs user: import with Upload OFF, clip uploads) | — |
 
 ## Rig-fit blockout (2026-10-11)
 
@@ -47,3 +48,27 @@ The body never follows the legs. Small keep-alive weights stop the 3D Importer p
 | Triangles | 11,350 at blockout density, over the 8,000 budget. The production build lowers the density, as the Witch did. |
 
 **Note:** from the front-right 3/4 the curl hides behind the body; it reads from the front, side, back and the other 3/4 (the Round 2 silhouettes). Presentation tail motion (sway) also exposes it in motion.
+
+## Production builder, face rig and material (2026-10-11)
+
+- **Builder:** `tools/blender/ghost/build_ghost.py` → `art/blender/monsters/ghost/default/SS_Ghost_Default.blend`.
+  - Two meshes: `SS_Ghost_Default_Body` (taffy body, thief arm, nub) and `SS_Ghost_Default_Face` (carved sockets, luminous irises, mouth). Phase fades the body while the face stays opaque.
+  - Validator: RESULT PASS, 7,716 triangles, 2 materials, carry gap 1.52.
+- **Face rig** (no bone scale in Roblox, so expression is plate motion):
+  - `X_Eye_L/R` on UpperTorso tilt the eye.
+  - Their children `X_Lid_L/R` squash the socket and iris in proportion to height, so edges never cross; `X_Iris_L/R` (children) do the glance.
+  - `X_Mouth` opens the mouth's lower edge.
+  - Expressions: sly, thief, Phase, grab, hit, victory (`art/renders/ghost/face_expressions.png`).
+  - X bones: Tail ×3, Eye ×2, Lid ×2, Iris ×2, Mouth = 10. Maximum depth 3.
+- **Face plates:** concentric rings projected per vertex, not fans. A flat fan let the head's curvature poke through as white slivers.
+- **Key poses:** idle (sly), locomotion (thief), carry (victory), Phase anticipation (grab), Phase glide (Phase), hit (`key_poses.png`, from the tail side).
+- **Material:** `bake_ghost.py`.
+  - `SS_Ghost_Default_Color.png` (1024²): lavender-white milk glass deepening to violet at the underside and tail, a brighter crown, a soft inner glow behind the face, carved paint on the wrapper pleats, AO.
+  - Glossy satin roughness, 0.3 (`SS_Ghost_Default_Roughness.png`): milk glass, not Plastic.
+  - `SS_Ghost_Default_Face.png` (256²), used as both colour and emissive map: only the moon-mint irises glow.
+  - Cyan stays out of the textures; it is the runtime Phase signal.
+  - The gradient also paints the thief mitt a dark violet, which reads as a thief's glove. Kept on purpose.
+- **Review:** `review_ghost.py`, EEVEE.
+  - Evidence: `mat_views.png` (neutral, moon 3/4, front, side, Phase glide), `mat_moonkey_face.png`, `mat_lineup_close.png` and `mat_lineup_gameplay.png` (beside the production Witch and Werewolf).
+  - **Phase look** (`mat_lineup_phase.png`, `mat_views.png` last tile): the body at about 45% opacity (a review value, not locked) with a cyan Fresnel rim; the face stays opaque. The tail curl and face read through Phase at gameplay distance. Trailing echoes are runtime VFX, still to do.
+- **Same game:** yes. Chunky toy forms, carved-light faces, the same moonlight; a distinct value and hue identity (milk glass vs teal felt vs brown fur).
