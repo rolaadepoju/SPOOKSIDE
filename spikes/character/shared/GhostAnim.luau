@@ -19,8 +19,23 @@ local SkinImported = require(script.Parent.SkinImported)
 
 local GhostAnim = {}
 
+-- Rebuilt KeyframeSequences (sampled from Blender, built in Studio), saved under RolaWorks.
 local CLIPS: { [string]: string } = {
-	-- idle = "rbxassetid://...", run = "...", carry = "...", phase = "..."  (after upload)
+	idle = "rbxassetid://72039772377605",
+	run = "rbxassetid://138291475238747",
+	carry = "rbxassetid://97734452909422",
+	phase = "rbxassetid://121359508122961",
+}
+local PHASE_MARKERS = {
+	"WindupStart",
+	"AttackRelease",
+	"PhaseStart",
+	"TrailOn",
+	"VFX",
+	"SFX",
+	"CameraImpulse",
+	"TrailOff",
+	"Recovery",
 }
 local PRIORITY = {
 	idle = Enum.AnimationPriority.Idle,
@@ -45,6 +60,8 @@ type State = {
 	bodyLook: { material: Enum.Material, color: Color3 }?,
 	carrierCleanup: (() -> ())?,
 	ragdolled: boolean,
+	phaseClock: number,
+	markerLog: { string },
 }
 
 local states: { [Model]: State } = {}
@@ -85,6 +102,8 @@ local function attach(model: Model, skin: Model): State?
 		bodyLook = nil,
 		carrierCleanup = nil,
 		ragdolled = false,
+		phaseClock = 0,
+		markerLog = {},
 	}
 	for name, id in CLIPS do
 		local animation = Instance.new("Animation")
@@ -92,6 +111,19 @@ local function attach(model: Model, skin: Model): State?
 		local track = animator:LoadAnimation(animation)
 		track.Priority = PRIORITY[name] or Enum.AnimationPriority.Action
 		state.tracks[name] = track
+	end
+	local phase = state.tracks.phase
+	if phase then
+		for _, marker in PHASE_MARKERS do
+			phase:GetMarkerReachedSignal(marker):Connect(function()
+				-- seconds after the authoritative Phase was seen (presentation only; gameplay
+				-- never waits on a marker)
+				table.insert(
+					state.markerLog,
+					string.format("%s %.3f", marker, os.clock() - state.phaseClock)
+				)
+			end)
+		end
 	end
 	SkinImported.setPresentation(model, next(CLIPS) ~= nil)
 	return state
@@ -203,7 +235,8 @@ function GhostAnim.step(models: { Model })
 		-- Phase: a new authoritative end time starts it; the look lasts the server duration.
 		local phEnd = num(model, "phEnd")
 		if phEnd > 0 and phEnd ~= s.phEnd then
-			s.phaseUntil = os.clock() + PHASE_DURATION
+			s.phaseClock = os.clock()
+			s.phaseUntil = s.phaseClock + PHASE_DURATION
 			local track = tracks.phase
 			if track then
 				track:Play(0.03)
@@ -216,6 +249,7 @@ function GhostAnim.step(models: { Model })
 		s.phEnd = phEnd
 		if s.phaseLook and os.clock() >= s.phaseUntil then
 			phaseOff(s)
+			table.insert(s.markerLog, string.format("LookOff %.3f", os.clock() - s.phaseClock))
 		end
 
 		-- Locomotion and carry (upper body over locomotion)
@@ -255,6 +289,29 @@ function GhostAnim.step(models: { Model })
 			s.carrierCleanup = nil
 		end
 	end
+end
+
+-- Harness: the Phase marker log for one model (and clears it).
+function GhostAnim.takeMarkerLog(model: Model): { string }
+	local state = states[model]
+	if not state then
+		return {}
+	end
+	local log = state.markerLog
+	state.markerLog = {}
+	return log
+end
+
+-- Harness: which tracks are playing (doubled or stuck tracks show up here).
+function GhostAnim.trackStates(model: Model): { [string]: string }
+	local state = states[model]
+	local out = {}
+	if state then
+		for name, track in state.tracks do
+			out[name] = string.format("%s w%.2f", tostring(track.IsPlaying), track.WeightCurrent)
+		end
+	end
+	return out
 end
 
 function GhostAnim.phaseActive(model: Model): boolean

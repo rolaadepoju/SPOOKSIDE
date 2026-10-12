@@ -116,6 +116,19 @@ RunService.PreRender:Connect(function()
 						.. table.concat(witchLog, ", ")
 				)
 			end
+			probe:SetAttribute(
+				"gh_" .. model.Name,
+				HttpService:JSONEncode(GhostAnim.trackStates(model))
+			)
+			local ghostLog = GhostAnim.takeMarkerLog(model)
+			if #ghostLog > 0 then
+				local previous = probe:GetAttribute("ghm_" .. model.Name)
+				probe:SetAttribute(
+					"ghm_" .. model.Name,
+					(if typeof(previous) == "string" then previous .. "; " else "")
+						.. table.concat(ghostLog, ", ")
+				)
+			end
 		end
 	end
 end)

@@ -10,7 +10,8 @@
 | Deformation, animation clips, export | DONE | below; `deform_poses.png`, `anim_*.png` |
 | Runtime controller (spike) | RUN in play mode (Phase look reworked, carry beacon added) | below |
 | Studio import and validation | DONE | "Studio validation" below |
-| Clip upload | BLOCKED on the user: save the 4 KeyframeSequences under RolaWorks | resume point below |
+| Clip upload and single-client runtime | DONE (IDs below) | "Single-client runtime validation" below |
+| 2-client gate | BLOCKED on the user: launch Test → Clients and Servers, 2 Players | resume point below |
 
 ## Rig-fit blockout (2026-10-11)
 
@@ -146,15 +147,31 @@ The user imported the FBX with the real 3D Importer, Upload OFF. The template is
 | `SS_Ghost_Carry` | Action | yes | 73 | HRP, LowerTorso, legs and `X_Tail_*` masked (weight 0) |
 | `SS_Ghost_Phase` | Action2 | no | 31 | Markers: WindupStart 0; AttackRelease, PhaseStart, TrailOn, VFX, SFX, CameraImpulse 3; TrailOff 20; Recovery 22 |
 
-## Resume point (2026-10-11)
+## Single-client runtime validation (2026-10-12)
 
-**Done:** Blender side, Studio import validation and the 4 KeyframeSequences.
+**Clips** (rebuilt KeyframeSequences, saved under RolaWorks by the user) in `GhostAnim.CLIPS`: Idle `72039772377605` (Idle), Run `138291475238747` (Movement), Carry `97734452909422` (Action), Phase `121359508122961` (Action2). No other Ghost clip IDs are referenced. The re-imported skin (saturated mint iris) is the template; the previous one is kept at `ServerStorage.GH_PrevTemplate`.
 
-**Remaining gates need the user:**
-1. **Save to Roblox** the 4 KeyframeSequences in `ServerStorage.GH_Anim` under **RolaWorks** (hard stop: the user's action), and send the IDs.
-2. **Re-import** `art/export/ghost/default/SS_Ghost_Default.fbx` (saturated iris), Upload OFF. Until then the session template's `EmissiveTint` stands in.
-3. The agent then fills in `GhostAnim.CLIPS` and runs:
-   - runtime playback;
-   - markers against the Phase start;
-   - the Phase look in a real night map;
-   - the 2-client gate (the user launches Test → Clients and Servers).
+Evidence was taken on the real imported skin in play mode. Snapshot clones copy each bone's `Transform` (a plain `Clone()` drops it and shows the rest pose).
+
+| Check | Result |
+|---|---|
+| Idle | Upright hover; tail curl sways a beat behind the body; sly eyes. Loops (first and last keys identical). |
+| Run | Idle → Run switches on speed (tracks: run w1, idle w0). Upper body leans and leads, the tail trails back in its curl and whips through; no foot read. |
+| Carry | Layers over Idle and Run (carry w1 with idle or run w1). Pumpkin at `(0, 5.50, −1.50)`; thief arm holds high toward it; face and pumpkin visible; beacon and crown tether on. |
+| Phase | Anticipation squash, glide lean with the waist thinning and the tail stretched back, face crisp, exit squash and upright settle in milk glass. The original material, colour and SurfaceAppearance restore after every Phase. |
+| Phase timing | Server: `phEnd − start` = 0.600 s, set without waiting on any marker. Client markers after the Phase is seen: WindupStart 0.013; AttackRelease, PhaseStart, TrailOn, VFX, SFX, CameraImpulse 0.096 (f3 = 0.100); TrailOff 0.680 (f20 = 0.667); Recovery 0.746 (f22 = 0.733). ForceField look on for 0.616 s. The echo is removed with the look at the server end (0.614), before the cosmetic TrailOff marker. |
+| ForceField Phase | Cyan Fresnel body, never invisible, opaque face, readable tail, day and night. |
+| Echo | A short streak from the upper back to the tail curl behind the motion; no second body, no particles; the pumpkin stays readable. |
+| Phase while carrying | Supported by the server; holder kept; carry pauses during the Phase clip and resumes. The beacon outline skips the ForceField body (Highlight limit); the tether stays. |
+| Heavy hit while carrying | Forced drop, ragdoll 0.749 s, upright get-up, Idle resumes; re-grab works and Carry and beacon resume. |
+| Socket fix | Ghost and Witch: HRP bone error 0.0000, RootPart 3.191 below the HRP, sockets on the body (Witch cast socket at the hand, hat socket at the brim). Werewolf: sockets inside the body (hat +1.37, face +0.90, trail on the hump); its root-bone offset is its animated idle. Tethers place in world space (Witch) or on the gameplay Head (Werewolf); unaffected. |
+| Iris (re-import) | No white blowout. Reads as a luminous aqua-mint in day, at night and through Phase; distinct from the bluer Phase cyan. A mint `EmissiveTint` barely changes it, so none is set. |
+| Neutrality | Mass 14.2551; heavy 37.454 (baseline 37.149–38.378); light 6.163; ragdoll 0.749 s; spatial queries return 0 visual parts. |
+| Deformation | No tears, spikes, face separation, mitt spike or nub stretch in idle, run, carry or Phase; hit, ragdoll, extreme ragdoll and get-up as in the Studio validation (same mesh). |
+| Console | No errors; only `[Greybox]` gameplay logs (fuse bursts at 9 s are gameplay). |
+
+The client harness probe now carries Ghost track states (`gh_<actor>`) and the Phase marker log (`ghm_<actor>`), like the Werewolf and Witch.
+
+## Resume point (2026-10-12)
+
+**Done:** everything single-client. **Next:** the 2-client gate. The user launches **Test → Clients and Servers → 2 Players → Start**; the agent then checks both clients' skins, remote idle/run/carry/Phase and its look and timing, echo readability, drift, doubled or stuck tracks, heavy hit → ragdoll → get-up, carry → hit → re-grab, Phase while carrying, the pumpkin and the console. If it passes: PRODUCTION-READY DEFAULT GHOST, pending phone and performance.

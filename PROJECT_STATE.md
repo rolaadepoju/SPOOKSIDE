@@ -539,9 +539,9 @@ The branch is `art/werewolf-production`, not merged. Production `src/`, main and
 
 **Witch status: PRODUCTION-READY DEFAULT WITCH** (2026-10-11), pending real-device phone and performance validation.
 
-| Ghost | Blender side DONE; Studio import VALIDATED (26 bones, 7 sockets, materials, neutrality, deformation, carry); Phase look reworked to ForceField after Studio proved Highlights skip transparent parts; 4 KeyframeSequences built in `ServerStorage.GH_Anim`, awaiting upload | `docs/art/ghost/ghost-production.md` |
+| Ghost | Blender side and Studio import DONE; uploaded clips wired; single-client runtime VALIDATED (clips, ForceField Phase, timing, carry, sockets, iris, neutrality); 2-client gate next | `docs/art/ghost/ghost-production.md` |
 
-**Next:** the user saves the 4 Ghost KeyframeSequences in `ServerStorage.GH_Anim` to Roblox under RolaWorks (hard stop) and re-imports the re-exported FBX (saturated iris). Then the agent fills `GhostAnim.CLIPS` and runs the 2-client gate. Resume point: `docs/art/ghost/ghost-production.md`.
+**Next:** the user launches Test → Clients and Servers → 2 Players → Start for the Ghost 2-client gate. Resume point: `docs/art/ghost/ghost-production.md`.
 
 ## Monetization: cosmetic only (locked 2026-10-07)
 
