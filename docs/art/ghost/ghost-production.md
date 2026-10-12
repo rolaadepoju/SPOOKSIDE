@@ -7,7 +7,7 @@
 | Silhouette Rounds 1–2 | DONE: R2H "Pull Hook" | `ghost-silhouette.md`, `art/renders/ghost/g2c_*` |
 | Rig-fit blockout | DONE | below; `rigfit_poses.png`, `rigfit_xray.png` |
 | Face rig, material, Phase look | DONE | below; `face_expressions.png`, `key_poses.png`, `mat_*.png` |
-| Deformation, animation clips, export | NEXT | — |
+| Deformation, animation clips, export | DONE | below; `deform_poses.png`, `anim_*.png` |
 | Studio import and runtime | not started (needs user: import with Upload OFF, clip uploads) | — |
 
 ## Rig-fit blockout (2026-10-11)
@@ -72,3 +72,28 @@ The body never follows the legs. Small keep-alive weights stop the 3D Importer p
   - Evidence: `mat_views.png` (neutral, moon 3/4, front, side, Phase glide), `mat_moonkey_face.png`, `mat_lineup_close.png` and `mat_lineup_gameplay.png` (beside the production Witch and Werewolf).
   - **Phase look** (`mat_lineup_phase.png`, `mat_views.png` last tile): the body at about 45% opacity (a review value, not locked) with a cyan Fresnel rim; the face stays opaque. The tail curl and face read through Phase at gameplay distance. Trailing echoes are runtime VFX, still to do.
 - **Same game:** yes. Chunky toy forms, carved-light faces, the same moonlight; a distinct value and hue identity (milk glass vs teal felt vs brown fur).
+
+## Deformation, clips and export (2026-10-11)
+
+**Deformation:** `deform_ghost.py`, the Witch metric (edge stretch, posed / rest, micro-edges ignored). Evidence: `deform_poses.png`.
+- **Fix:** the left nub's root stretched up to 10× when the hidden arm swung. The nub now mostly rides the torso (at most 60% upper arm, at the tip).
+- **Result:** p99 1.06–1.48 and max ≤ 2.6 in every gameplay pose; arms-up extreme 3.3.
+- **Legs split:** p99 1.06. The hidden legs barely move the tail, as the legless design requires.
+
+**Clips:** `ghost_animations.py` → `SS_Ghost_Default_Anim.blend`. Strips: `anim_phase.png`, `anim_run_idle_carry.png`.
+
+| Clip | Length | Content |
+|---|---|---|
+| `SS_Ghost_Idle` | 72 f loop | Hover bob. The tail sways a beat after the body (its peaks 12 frames later), and the sly eyes glance from side to side. |
+| `SS_Ghost_Run` | 20 f loop | Stretch forward, reach (the tail lags far back), snap back (the tail whips through), settle. The legs stay tucked; there's no foot read. |
+| `SS_Ghost_Carry` | 72 f loop, upper body and face only | The tail keeps locomotion's lag. The thief hand holds the pumpkin up beside the head; smug, then victory face. |
+| `SS_Ghost_Phase` | 30 f | Server timing: `SimConfig.ABILITIES.ghost`, DURATION 0.6 s, no windup. A 2-frame squash, the glide stretch held f3–f20 with a tail ripple, a squash on exit (BACK snap), an overshoot, settle. Markers: WindupStart 0; AttackRelease, TrailOn, VFX and SFX 3; TrailOff 20; Recovery 22. |
+
+The glide pitch was reduced from 33° to 19° (and the run lean to 13–24°) so the face stays crisp during Phase, as the brief requires; the tail carries the elongation.
+
+**Export:**
+- `export_skin.py` → `art/export/ghost/default/SS_Ghost_Default.fbx`. The round-trip is **PASS**:
+  - 26 bones: 16 contract + 10 `X_`;
+  - Body: 18 bone groups (every contract leaf bone is weighted, so the importer can't prune it), UV, colour and roughness;
+  - Face: 8 groups, emissive.
+- `export_witch_poses.py` (generalized: `-- <out.json> SS_Ghost_`) → `art/export/ghost/animations/SS_Ghost_Clips.json`, for the proven Studio KeyframeSequence build (not FBX animation import, which flipped the Witch).

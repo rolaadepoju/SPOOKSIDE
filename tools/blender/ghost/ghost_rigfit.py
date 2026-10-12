@@ -161,7 +161,8 @@ def arm_weights():
 
 
 def nub_weights(co, mat, t):
-    w = {"UpperTorso": 1 - w3.smoothstep(0.0, 0.5, t), "LeftUpperArm": w3.smoothstep(0.0, 0.5, t)}
+    a = 0.6 * w3.smoothstep(0.25, 1.0, t)  # the nub mostly rides the torso: the hidden arm swings far
+    w = {"UpperTorso": 1 - a, "LeftUpperArm": a}
     if t > 0.8 or t == 0.0:
         w.update({"LeftLowerArm": 0.06, "LeftHand": 0.04})  # keep-alive for the hidden forearm
     return w
@@ -185,7 +186,7 @@ G_POSES = {
     "phase_anticipation": poses.merge({"UpperTorso": (0, 0.25, 0.97), "LowerTorso": ((0, 0.12, 0.99), 0),
                                        "RightUpperArm": (-0.3, 0.2, -0.93), "RightLowerArm": (0.3, -0.4, -0.87),
                                        "LeftUpperArm": (0.3, 0.2, -0.93), "__tail__": [(18, 0), (22, 6), (26, 10)]}),
-    "phase_glide": poses.merge({"__root__": ((0, 0, 0.25), 0), "UpperTorso": ((0, -0.55, 0.84), 0), "LowerTorso": ((0, -0.3, 0.95), 0),
+    "phase_glide": poses.merge({"__root__": ((0, 0, 0.25), 0), "UpperTorso": ((0, -0.33, 0.94), 0), "LowerTorso": ((0, -0.3, 0.95), 0),
                                 "RightUpperArm": (-0.25, 0.55, -0.8), "RightLowerArm": (-0.1, 0.75, -0.65),
                                 "LeftUpperArm": (0.25, 0.55, -0.8), "__tail__": [(-25, 0), (-28, -4), (-30, -8)]}),
     "hit": poses.merge({"UpperTorso": (0, 0.38, 0.92), "RightUpperArm": (-0.72, 0.38, -0.58), "RightLowerArm": (-0.62, 0.3, -0.2),

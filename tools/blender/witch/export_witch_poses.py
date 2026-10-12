@@ -27,12 +27,14 @@ import spooky_rig  # noqa: E402
 
 
 def main():
-    out = sys.argv[sys.argv.index("--") + 1]
+    argv = sys.argv[sys.argv.index("--") + 1 :]
+    out = argv[0]
+    prefix = argv[1] if len(argv) > 1 else "SS_Witch_"  # e.g. SS_Ghost_ for the Ghost clips
     rig = spooky_rig.load_rig()
-    armature = bpy.data.objects["SS_Witch_Default_Rig"]
+    armature = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     scene = bpy.context.scene
     clips = {}
-    for action in [a for a in bpy.data.actions if a.name.startswith("SS_Witch_")]:
+    for action in [a for a in bpy.data.actions if a.name.startswith(prefix)]:
         armature.animation_data.action = action
         start, end = (int(f) for f in action.frame_range)
         frames = []
