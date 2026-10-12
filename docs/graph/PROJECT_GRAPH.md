@@ -1,6 +1,6 @@
 # Project graph
 
-A summary of the Graphify G1 graph (844 nodes, 1894 edges, 42 communities, built at `f4a658f`). The raw graph is `graphify-out/graph.json`; the generated report is `graphify-out/GRAPH_REPORT.md`. Back to [[00_HOME]].
+A summary of the Graphify graph (G1: 844 nodes at `f4a658f`; G2: 1,218 nodes, 2,560 edges, 80 communities at `7a547e1`). The raw graph is `graphify-out/graph.json`; the generated report is `graphify-out/GRAPH_REPORT.md`. Back to [[00_HOME]].
 
 ## Where the code lives
 
@@ -26,7 +26,7 @@ Today, **all runtime behaviour lives in `greybox/` and `spikes/`**. Production `
 | `spikes/character/client/init.client.luau` | Spike client entry: skins and per-monster animation | |
 | `SkinBuilder.luau` → `SkinV2.luau` / `SkinImported.luau` | Client visual body: build, sanitize, drive bones from gameplay joints | Runtime Skin Builders |
 | `Presentation.luau` | Shared presentation helpers used by the Anim modules | Ghost Animation Runtime |
-| `WerewolfAnim`, `WitchAnim`, `GhostAnim` | Per-monster presentation tracks, telegraphs, markers | Ghost Animation Runtime |
+| `WerewolfAnim`, `WitchAnim`, `GhostAnim`, `SkeletonAnim` | Per-monster presentation tracks, telegraphs, markers | Ghost Animation Runtime |
 | `SkinValidator.luau` | Studio-side skin checks | |
 | `WerewolfReview.luau` | Review rig and `keyframeSequence()` builder, used for every monster's clips | |
 
@@ -43,7 +43,7 @@ Today, **all runtime behaviour lives in `greybox/` and `spikes/`**. Production `
 | Werewolf | `WerewolfAnim`, `WerewolfReview` | model builder, blockout variants, poses, carry clearance, bake, clips, camera review |
 | Witch | `WitchAnim` | rounds, rig-fit, rig builder, carry blockout, bake, clips, pose export |
 | Ghost | `GhostAnim` | rounds 1–2, rig-fit, rig builder, material bake, clips |
-| Skeleton | none yet | rounds 1–2, rig-fit, face, production builder, material bake |
+| Skeleton | `SkeletonAnim` (Rattle scatter over the collapse ragdoll) | rounds 1–2, rig-fit, face, production builder (outward normals), material bake, review, deform, animations |
 
 ## Server/client boundary
 

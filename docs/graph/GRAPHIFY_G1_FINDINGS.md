@@ -51,7 +51,26 @@ None. Nothing in the graph blocks Skeleton production.
 | Snapshot | When |
 |---|---|
 | **G1** | Now (2026-10-12, `f4a658f`) |
-| **G2** | After Skeleton becomes production-ready |
+| **G2** | Done 2026-10-12 at `7a547e1`, after Skeleton became production-ready (see below) |
 | Later | After major architecture milestones: production gameplay integration, UI/persistence architecture, map/runtime integration, pre-release stabilization |
 
 Do not rebuild Graphify after every small commit. `graphify update .` (AST-only, no API cost) is fine after code changes.
+
+## G2 (2026-10-12, commit `7a547e1`)
+
+**1,218 nodes · 2,560 edges · 80 communities** (G1: 844 · 1,894 · 42); 95% extracted, no import cycles. Refreshed with `graphify update .` after the final Skeleton commit.
+
+**Where the growth came from:** new Skeleton Blender tooling (129 nodes: bake, review, deform, animations, builder fix) and Markdown docs now indexed (canonical docs plus this knowledge base). The only new runtime module is `SkeletonAnim.luau`. No runtime architecture drift.
+
+**All four monster runtime paths are represented:** `WerewolfAnim`, `WitchAnim`, `GhostAnim` and `SkeletonAnim`, each importing `Presentation` and `SkinImported` and routed by `spikes/character/client/init.client.luau`.
+
+| Class | Finding |
+|---|---|
+| CRITICAL | None. |
+| IMPORTANT | **Duplication grew from three to four controllers.** `SkeletonAnim` repeats the same shape (`attach`, `num`, `pumpkin`, `play`, `stop`, `step`, `takeMarkerLog`, `trackStates`). Extract a shared monster-presentation base when the runtime moves into `src/` (still deferred; not refactored). |
+| IMPORTANT | **Runtime still lives outside `src/`** (unchanged since G1): promotion of `spikes/` and `greybox/` is the next architecture milestone. |
+| IMPORTANT | **Mesh-normal check belongs in the pipeline.** The Skeleton's inside-out islands were invisible in Blender and only found in the Studio import. `build_skeleton.outward()` fixes the Skeleton; `validate_skin.py` does not yet check closed-island orientation. The Werewolf (54 flagged islands, possibly open shells) and Ghost (1) need an audit. |
+| IMPORTANT | **Owner-client ragdoll timing:** on the owner's client a server-triggered Rattle ended the local ragdoll about 0.18 s before the server (cosmetic only; server authoritative). Greybox Sim behaviour, to revisit in production gameplay integration. |
+| CLEANUP LATER | The clip-JSON exporter (`tools/blender/witch/export_witch_poses.py`) and the KeyframeSequence builder (`WerewolfReview.keyframeSequence`) now serve all four monsters under monster-specific names. |
+| CLEANUP LATER | Skeleton tooling reuses Witch and Ghost scripts (`bake_witch`, `review_witch`, `review_ghost`, `deform_witch`, `witch_animations`); exploration files remain load-bearing. |
+| NO ACTION | Unchanged G1 items (Sim size, three skin paths, stale spike mesh exports) stand as recorded above. |
