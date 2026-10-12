@@ -30,11 +30,39 @@ fit, sk, rf, poses = sf.fit, sf.sk, sf.rf, sf.poses
 OUT = os.path.join(sk.REPO, "art", "blender", "monsters", "skeleton", "default", "SS_Skeleton_Default.blend")
 
 
+def outward(bm):
+    """Every closed island faces out: recalc_face_normals alone left some islands inside-out (the
+    brow, limb shafts, feet and the ember slits), which Blender draws but Roblox back-face culls.
+    Each island's signed volume decides: negative means inside-out, so its faces are reversed."""
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    seen, flipped = set(), 0
+    for face in bm.faces:
+        if face in seen:
+            continue
+        island, stack = [], [face]
+        while stack:
+            f = stack.pop()
+            if f in seen:
+                continue
+            seen.add(f)
+            island.append(f)
+            stack.extend(g for e in f.edges for g in e.link_faces if g not in seen)
+        volume = 0.0
+        for f in island:
+            co = [v.co for v in f.verts]
+            volume += sum(co[0].dot(co[i].cross(co[i + 1])) for i in range(1, len(co) - 1))
+        if volume < 0:
+            bmesh.ops.reverse_faces(bm, faces=island)
+            flipped += 1
+    return flipped
+
+
 def part(name, src, bone):
     bm = src if isinstance(src, bmesh.types.BMesh) else bmesh.new()
     if not isinstance(src, bmesh.types.BMesh):
         src(bm)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    if outward(bm):
+        print("NORMALS fixed", name)
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
