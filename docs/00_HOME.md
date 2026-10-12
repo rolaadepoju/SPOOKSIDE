@@ -11,11 +11,9 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 | Werewolf | **PRODUCTION-READY DEFAULT MONSTER**, pending later phone/performance validation |
 | Witch | **PRODUCTION-READY DEFAULT MONSTER**, pending later phone/performance validation |
 | Ghost | **PRODUCTION-READY DEFAULT MONSTER**, pending later phone/performance validation |
-| Skeleton | **ACTIVE PRODUCTION.** Round 1 rejected as generic. Round 2 is next. |
+| Skeleton | **ACTIVE PRODUCTION.** Silhouette closed: D "Maw Bruiser" selected (Rounds 1–2b). Rig-fit, face rig and production builder PASS. |
 
-> Repo note (2026-10-12): [skeleton-silhouette.md](art/skeleton/skeleton-silhouette.md) also records a completed Round 2/2b (winner D "Maw Bruiser"), and [skeleton-production.md](art/skeleton/skeleton-production.md) records rig-fit, face rig and a production builder at validator PASS (commit `f4a658f`). Confirm which round "Round 2" refers to before starting. See [[GRAPHIFY_G1_FINDINGS]].
-
-**Next action:** Skeleton Round 2 silhouette exploration.
+**Next action:** Skeleton material/bake → deformation → authored clips → FBX export → Studio local import → KeyframeSequences → manual RolaWorks upload → runtime validation → 2-client gate. No further silhouette rounds. Live status: [skeleton-production.md](art/skeleton/skeleton-production.md).
 
 ## Core gameplay
 

@@ -2,16 +2,16 @@
 
 **Graph G1** (2026-10-12, commit `f4a658f`): **844 nodes · 1894 edges · 42 communities**; 95% extracted, 5% inferred, 0% ambiguous; no import cycles. Back to [[00_HOME]]. Structure summary: [[PROJECT_GRAPH]].
 
-This pass records findings only. **Nothing was refactored.** Only CRITICAL findings block Skeleton Round 2.
+This pass records findings only. **Nothing was refactored.** Only CRITICAL findings block Skeleton production.
 
 ## CRITICAL
 
-None. Nothing in the graph blocks Skeleton Round 2 silhouette exploration, which is Blender-only work.
+None. Nothing in the graph blocks Skeleton production.
 
 ## IMPORTANT
 
-1. **Skeleton status mismatch (needs a decision before Round 2).** The current brief says "Round 1 rejected, Round 2 next". The canonical [skeleton-silhouette.md](../art/skeleton/skeleton-silhouette.md) records Round 2/2b complete (D "Maw Bruiser" wins), and [skeleton-production.md](../art/skeleton/skeleton-production.md) records rig-fit, face rig and a production builder at validator PASS (`f4a658f`). Decide whether "Round 2" means a new exploration that replaces D, then update the canonical docs.
-2. **Duplicated monster runtime logic.** `WerewolfAnim`, `WitchAnim` and `GhostAnim` each re-implement the same shape: `attach`, `num`, `pumpkin`, `play`, `stop`, `step`, `takeMarkerLog`, `trackStates`. A fourth copy for Skeleton would multiply the drift risk. Extract a shared monster-presentation base when the Skeleton runtime is built (not during Round 2).
+1. **Skeleton status mismatch (RESOLVED 2026-10-12).** A brief said "Round 2 next"; the repo is authoritative. D "Maw Bruiser" is selected ([skeleton-silhouette.md](../art/skeleton/skeleton-silhouette.md)) and rig-fit, face rig and the production builder have passed ([skeleton-production.md](../art/skeleton/skeleton-production.md)). No further silhouette rounds.
+2. **Duplicated monster runtime logic.** `WerewolfAnim`, `WitchAnim` and `GhostAnim` each re-implement the same shape: `attach`, `num`, `pumpkin`, `play`, `stop`, `step`, `takeMarkerLog`, `trackStates`. A fourth copy for Skeleton would multiply the drift risk. Extract a shared monster-presentation base when the Skeleton runtime is built.
 3. **All runtime lives outside production `src/`.** `src/` holds only `Config` and `Types`; the working framework is in `spikes/character/` (mapped by `character-spike.project.json`) and depends on `greybox/shared/Sim`. Promotion into `src/server/Systems` and `src/client/Controllers` is the largest pending integration.
 4. **Monster-named shared tooling.** `WerewolfReview.keyframeSequence` is the clip builder for every monster, and `export_witch_poses.py` exports Ghost clips too. Rename or move to a neutral module on promotion.
 5. **No monster registry on the client.** The spike client entry requires each `<Monster>Anim` by name, so adding Skeleton means editing the entry script. Production should use a registry or the two-phase bootstrap's drop-in pattern.
