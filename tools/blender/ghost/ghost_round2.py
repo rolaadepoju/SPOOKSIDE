@@ -45,10 +45,10 @@ PAL = [
 BODY, UNDER, SOCKET, GLOW, PUPIL, MOUTH = range(len(PAL))
 
 
-def taffy(bm, ctrl, radii, twist_at, twist=0.16, pleats=5, segs=44):
+def taffy(bm, ctrl, radii, twist_at, twist=0.16, pleats=5, segs=44, samples=10):
     """The whole body as one swept tube (crown first). `twist_at` is the waist's path parameter: the
     radius pinches there and spiral pleats run through it like a twisted candy wrapper."""
-    path = w3.spline(ctrl, 10)
+    path = w3.spline(ctrl, samples)
 
     def radius(t):
         i = t * (len(radii) - 1)
@@ -73,17 +73,25 @@ def project(bm, verts, tree, lift):
             v.co.y += hit.y - lift
 
 
-def plate(bm, outline, mat, depth=0.05):
-    """A flat 2D outline (x, z pairs, convex enough to fan) as a thin slab at y = 0 (projected later)."""
+def plate(bm, outline, mat, depth=0.05, rings=3):
+    """A 2D outline (x, z pairs, star-shaped about its centroid) as a thin slab at y = 0, projected
+    later. The front is concentric rings, not a fan, so per-vertex projection follows the body's
+    curvature (a flat fan let the body poke through) and lid motion squashes it smoothly."""
     start = w3.snap(bm)
     c = Vector((sum(p[0] for p in outline) / len(outline), 0, sum(p[1] for p in outline) / len(outline)))
-    front = [bm.verts.new((x, 0, z)) for x, z in outline]
+    n = len(outline)
+    ringv = []
+    for k in range(1, rings + 1):
+        f = k / rings
+        ringv.append([bm.verts.new((c.x + (x - c.x) * f, 0, c.z + (z - c.z) * f)) for x, z in outline])
+    front = ringv[-1]
     back = [bm.verts.new((x, depth, z)) for x, z in outline]
     cf, cb = bm.verts.new(c), bm.verts.new(c + Vector((0, depth, 0)))
-    n = len(outline)
     for i in range(n):
         j = (i + 1) % n
-        bm.faces.new((cf, front[j], front[i]))
+        bm.faces.new((cf, ringv[0][j], ringv[0][i]))
+        for a, b in zip(ringv, ringv[1:]):
+            bm.faces.new((a[i], a[j], b[j], b[i]))
         bm.faces.new((cb, back[i], back[j]))
         bm.faces.new((front[i], front[j], back[j], back[i]))
     w3.mark(bm, start, mat)
@@ -110,6 +118,15 @@ EXPR = {  # lid (0 open .. 1 shut), lid slant (thief tilt), pupil offset x/z, mo
 }
 
 
+def _tag_eye(bm, verts, pid, z, h):
+    """Face rig tags: piece id (1/2 sockets, 3/4 irises, 5 mouth) and "cs" = height inside the eye
+    (-1 bottom .. 1 top), so the lid bone can take the upper part."""
+    piece, cs = bm.verts.layers.int["piece"], bm.verts.layers.float["cs"]
+    for v in verts:
+        v[piece] = pid
+        v[cs] = max(-1.0, min(1.0, (v.co.z - z) / h))
+
+
 def face(bm, tree, z, spread, big=1.0, expr="sly"):
     """Carved face: violet-black sockets cut into the glass, a luminous inner eye set back under the
     lid, a pupil glancing sideways, a stretchy dark mouth. Sizes and lids are uneven on purpose."""
@@ -118,17 +135,20 @@ def face(bm, tree, z, spread, big=1.0, expr="sly"):
         cx = spread * s
         w, h = 0.36 * scale, 0.42 * scale
         sock = plate(bm, almond(cx, z, w, h, lid=e["lid"] * 0.55, slant=-e["slant"] * s * h, droop=0.25), SOCKET)
-        project(bm, sock, tree, 0.03)
+        project(bm, sock, tree, 0.06)
         # no sclera: a smaller luminous iris sits in the dark socket and does the glancing (both eyes
         # look the same way), with a hot core; the lid line cuts it too
         ix, iz = cx + e["px"] * scale * 1.6, z + e["pz"] - 0.05 * scale
         glow = plate(bm, almond(ix, iz, w * 0.52, h * 0.6, lid=e["lid"] * 0.7, slant=-e["slant"] * s * h, droop=0.1), GLOW)
-        project(bm, glow, tree, 0.06)
+        project(bm, glow, tree, 0.1)
         pupil = plate(bm, almond(ix, iz - 0.02 * scale, 0.07 * scale, 0.09 * scale, n=16), PUPIL)
-        project(bm, pupil, tree, 0.09)
+        project(bm, pupil, tree, 0.13)
+        _tag_eye(bm, sock, 1 if s > 0 else 2, z, h)
+        _tag_eye(bm, glow + pupil, 3 if s > 0 else 4, z, h)
     start = w3.snap(bm)
     w3.crescent(bm, (0.06, 0, z - 0.74), 0.44, e["mc"] * 1.3, e["mo"] * 1.5, tilt=-7, wrap=0)
     w3.mark(bm, start, MOUTH)
+    w3.tag(bm, start, 5)
     project(bm, [v for v in bm.verts if v not in start[1]], tree, 0.035)
 
 

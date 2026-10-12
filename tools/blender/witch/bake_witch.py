@@ -369,4 +369,5 @@ def main():
     print("BAKED", color_img.filepath, rough_img.filepath, glow_img.filepath)
 
 
-main()
+if __name__ == "__main__":
+    main()
