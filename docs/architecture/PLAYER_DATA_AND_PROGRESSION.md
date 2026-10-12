@@ -1,0 +1,119 @@
+# Player data and progression
+
+The PlayerProfile schema, migrations, rewards, stats and match history. Back to [[00_HOME]]. Product rules: [[PRODUCT_BLUEPRINT]] §10–11.
+
+Tags: **LOCKED** / **TUNABLE** / **FUTURE** / **UNRESOLVED**.
+
+## 1. Principles (LOCKED)
+
+- **One versioned profile** per player, with explicit migrations from every older version.
+- **Catalog-driven shape.** Ownership, mastery and stats are maps keyed by catalog ids. No `WerewolfOwned`-style fields.
+- **Server-only writes.** Clients receive a read-only replica of the parts they display.
+- **Idempotent rewards with provenance.** Every grant has a unique key and a source; replaying it is a no-op.
+- **Custom grants nothing.** Eligibility is decided from the server-side match type.
+- **Career ≠ Casual ≠ Ranked.** Three stat ecosystems, never mixed.
+
+## 2. Schema (version 1)
+
+Code: `src/shared/Profile/ProfileSchema.luau` (types + default) and `src/shared/Profile/ProfileMigrations.luau`.
+
+| Domain | Contents |
+|---|---|
+| `Version` | Integer schema version |
+| `Progression` | `Level`, `XP` (into current level), `LifetimeXP` |
+| `Wallet` | `Coins`; `Currencies` map for future currencies |
+| `Inventory` | `Monsters`, `Attacks`, `Skins`, `Cosmetics` as id sets |
+| `Loadout` | `Monster`, `Attack`, `Skin`, plus `PerMonster` last-used attack/skin |
+| `MonsterMastery` | map monster id → `{ XP, Level, Claimed }` |
+| `BattlePass` | `SeasonId`, `XP`, `Premium`, `ClaimedFree`, `ClaimedPremium` |
+| `DailyRewards` | `Streak`, `LastClaimDay` |
+| `PlaytimeRewards` | `Day`, `Seconds`, `Claimed` |
+| `Challenges` | `Daily`, `Weekly`: `{ PeriodId, Progress, Claimed }` |
+| `CareerStats` / `CasualStats` / `RankedStats` | `StatBlock` each ([§6](#6-stats)) |
+| `MatchHistory` | Most recent official matches, capped list ([§8](#8-match-history)) |
+| `Ranked` | `SeasonId`, `MMR`, `RP`, `Rank`, `PlacementsPlayed`, `PeakRank`, `History` ([[RANKED_SYSTEM]]) |
+| `Beginner` | `Graduated`, `GraduatedAt`, `MatchesPlayed` |
+| `Tutorial` | `Completed`, `Steps` set |
+| `Entitlements` | Ledger of granted reward keys with provenance ([§5](#5-reward-ledger-and-entitlements)) |
+| `Settings` | Camera, accessibility, audio, controls, UI scale ([[CROSS_PLATFORM_REQUIREMENTS]]) |
+
+- **TUNABLE:** list caps (match history 20, ledger compaction).
+- **FUTURE:** cosmetics loadout slots (title, banner, emote, victory pose, trail, pumpkin skin).
+
+## 3. Storage (LOCKED intent, library UNRESOLVED)
+
+- One DataStore key per user, session-locked so two servers never write the same profile (ProfileStore-style session locking). Whether to adopt ProfileStore via Wally or a small in-house session lock is **UNRESOLVED**; the schema and migration modules are storage-agnostic so either works.
+- Saves on interval, on leave, on server close, and immediately after high-value grants (purchases, Ranked results).
+- Size budget: a profile must stay far below the DataStore value limit. Match history and ledger are capped and compacted.
+
+## 4. Migrations (LOCKED)
+
+- `ProfileMigrations` holds an ordered list: migration *n* turns version *n−1* into version *n*.
+- On load: `reconcile(migrate(raw))`. `migrate` runs every step from the stored version up. `reconcile` fills missing fields from the default without overwriting existing values.
+- A profile whose version is **newer** than the server knows is loaded read-only and never saved (protects data during staged rollouts).
+- Migrations are pure functions with headless tests.
+
+## 5. Reward ledger and entitlements (LOCKED)
+
+- Every grant goes through one server function: `grant(profile, grantKey, source, rewards)`.
+- `grantKey` is unique per real-world event, e.g. `match:<MatchId>:<UserId>`, `group:rolaworks:join`, `premium:2026-10`, `code:<CODE>`, `bp:<season>:<tier>:free`.
+- If the key is already in `Entitlements`, the grant is a no-op and returns "already granted".
+- Each entry records `source` (`match`, `group`, `premium`, `code`, `creator`, `event`, `anniversary`, `rankedSeason`, `battlePass`, `purchase`), timestamp and a compact reward summary.
+- Group membership and Premium are verified on the server (`Player:IsInGroup`, `Player.MembershipType`). Never from the client.
+- Purchases (FUTURE) use `ProcessReceipt` with the receipt id as the grant key.
+
+## 6. Stats
+
+**Ecosystems (LOCKED):**
+
+| Ecosystem | Fed by |
+|---|---|
+| Career | official Casual + Ranked |
+| Casual | Casual only |
+| Ranked | Ranked only |
+| — | Custom feeds nothing |
+
+**StatBlock (version 1):** `Matches`, `Wins`, `Top3`, `Score`, `PossessionSeconds`, `LongestPossession`, `Grabs`, `Steals`, `ForcedDrops`, `ChargedThrows`, `FuseBursts`, plus `PerMonster` (`Seconds`, `Matches`, `Wins`) and `PerMode` (`Matches`, `Wins`, `Top3`, plus mode counters).
+
+Mode counters (FUTURE): Keep — possession, score, steals, drops; Capture — captures, returns, carrier stops, defense; Hoard — banked, stolen, recoveries.
+
+Total pumpkin possession is cumulative seconds and is shown as hours when large.
+
+## 7. Reward matrix (LOCKED)
+
+| Reward | Casual | Ranked | Custom |
+|---|---|---|---|
+| XP | ✅ | ✅ | ❌ |
+| Coins | ✅ | ✅ | ❌ |
+| Monster Mastery | ✅ | ✅ | ❌ |
+| Battle Pass XP | ✅ | ✅ | ❌ |
+| Challenges | ✅ | ✅ | ❌ |
+| Career stats | ✅ | ✅ | ❌ |
+| Casual stats | ✅ | ❌ | ❌ |
+| Ranked stats | ❌ | ✅ | ❌ |
+| RP | ❌ | ✅ | ❌ |
+| Leaderboards | ✅ | ✅ | ❌ |
+
+Code: `src/shared/Match/RewardRules.luau` encodes this table; the reward service consults it, never ad-hoc `if` checks.
+
+## 8. Match result and history (LOCKED shape)
+
+The server freezes one `MatchResult` per match: `MatchId`, `MatchType`, `Mode`, `Map`, `SeasonId`, start/end time, and per player: placement, score, team, monster, attack, possession seconds, grabs, steals, forced drops, charged throws, bursts, participation flags.
+
+`MatchHistory` entries (capped, newest first): `MatchId`, `MatchType`, `Mode`, `Map`, `At`, `Placement`, `Score`, `Monster`, key objective stats, `RPDelta` (Ranked only).
+
+## 9. Progression curves (TUNABLE)
+
+- Level curve, XP per match (participation + placement + objective), Coins per match, Mastery XP per match are config tables.
+- Ranked unlock target Level 10 ([[RANKED_SYSTEM]]).
+- Beginner graduation at Level 5 (LOCKED).
+
+## 10. Leaderboards (FUTURE)
+
+- Career: wins, pumpkin time, score, level. Casual: wins, Top 3, possession, mode wins. Ranked: season RP/rank and ranked performance.
+- Filters: Global, Friends, Daily, Weekly, Season, All Time where appropriate.
+- Backed by `OrderedDataStore` for all-time boards and MemoryStore sorted maps for daily/weekly; written only from server-committed results.
+
+## 11. Analytics (FUTURE boundaries)
+
+The reward/stat pipeline emits analytics events at the same boundaries: match completion, reward claims, graduation, RP changes. Event names and payloads are defined once in shared code so gameplay modules never format analytics strings.

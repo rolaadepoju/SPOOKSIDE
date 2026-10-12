@@ -1,6 +1,6 @@
 # SPOOKSIDE Project State
 
-Last updated: 2026-10-11
+Last updated: 2026-10-12
 
 ## Project
 
@@ -8,6 +8,10 @@ Last updated: 2026-10-11
 - **Git branches:** `main` is production. The throwaway monster greybox lives on `greybox/monster-abilities`.
 - **Git remote:** none configured yet
 - **Phase:** preproduction and game design. The physics spike and the monster greybox are done. Production gameplay implementation has not started.
+
+## Product blueprint (2026-10-12)
+
+[docs/PRODUCT_BLUEPRINT.md](docs/PRODUCT_BLUEPRINT.md) is now the canonical full-game direction, with the architecture docs in `docs/architecture/` and the UI contract in `docs/ux/FIGMA_UX_MAP.md`. Where this file's older decisions conflict with the blueprint (6–8 player counts, no hub, one fixed ability per monster, Keep the Pumpkin as the only mode, PC-and-mobile-only, no Ranked), the blueprint wins; see its "Superseded assumptions" table. The Early Access launch slice and date below are **not** changed by the blueprint; which blueprint systems ship at Early Access is an open scope decision.
 
 ## Production constraints (locked)
 
@@ -56,7 +60,7 @@ Last updated: 2026-10-11
 - Environmental chaos is visible, understandable and mostly triggered by players.
 - Short rounds make losses cheap.
 - Active participation progresses mastery even when a player loses.
-- No ranked mode and no skill-based matchmaking at Early Access.
+- No ranked mode and no skill-based matchmaking at Early Access. *(Superseded 2026-10-12: Ranked is part of the product, see [RANKED_SYSTEM.md](docs/architecture/RANKED_SYSTEM.md); its launch timing is part of the open launch-slice decision.)*
 - **Not locked yet:** how throw aim assist works. Mobile will need assistance. The greybox prototype will decide its strength and whether PC, controller and mobile differ.
 
 ### Permanent identity
@@ -82,7 +86,7 @@ Items marked *prototype candidate* or *tuning candidate* are directions to test,
 
 ### Universal verbs
 
-- **Locked verbs:** Move, Jump, Dash, Grab/Throw, and one Monster Ability.
+- **Locked verbs:** Move, Jump, Dash, Grab/Throw, and one Monster Ability. *(2026-10-12: one **equipped** Monster Attack from a growing per-monster set, see [MONSTER_AND_ATTACK_EXPANSION.md](docs/architecture/MONSTER_AND_ATTACK_EXPANSION.md).)*
 - **Cut from Early Access:**
   - a dedicated punch
   - block or parry

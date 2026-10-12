@@ -1,0 +1,125 @@
+# Place and match architecture
+
+How players move between places and servers. Product rules come from [[PRODUCT_BLUEPRINT]]; mode and match lifecycle details are in [[MODES_AND_MATCH_FLOW]]. Back to [[00_HOME]].
+
+Tags: **LOCKED** / **TUNABLE** / **FUTURE** / **UNRESOLVED** (defined in [[PRODUCT_BLUEPRINT]]).
+
+## 1. Places (LOCKED shape, names TUNABLE)
+
+One Roblox experience, several places. Every place runs the same production codebase (`src/`) and selects its role from a place-role table, not from per-place forks of the code.
+
+| Place role | Purpose | Max players |
+|---|---|---|
+| `Router` (start place) | Loads the profile, decides the destination (Beginner, Hub, reconnect into a live Ranked match), teleports. Shows only a loading transition. | 16 |
+| `Beginner` | First Haunt neighborhood for levels 1–4. Plays official Casual-rules matches with beginner tuning. | 16 |
+| `Hub` | Main Hub: 16-player social space with every portal and menu. | 16 |
+| `Match` | Runs one match (Casual, Ranked or Custom) in a reserved server. | 16 |
+
+- **LOCKED:** the role is resolved on the server from `game.PlaceId` against a server-side table. Clients never choose a role.
+- **TUNABLE:** whether `Router` is a separate place or the Hub place doing routing on join. A separate router keeps the Hub from flashing for players who are about to be moved; it costs one extra teleport. Start with a separate router.
+- **FUTURE:** more `Match` places if one place file becomes too large for every map (maps can also stream in from `ServerStorage` within one place).
+
+## 2. Routing on join (LOCKED rules)
+
+```
+join experience → Router
+  ├ live Ranked reconnect slot for this user?     → Match (Ranked, original slot)
+  ├ Level < 5 and not graduated                   → Beginner
+  └ otherwise                                     → Hub
+```
+
+- Level 5+ players are **never** routed to Beginner and cannot farm it. A Beginner server rejects (re-routes) a graduated profile on join.
+- A player who reaches Level 5 **during** a Beginner match finishes it: match → results → rewards → graduation presentation → Hub. Never transferred mid-match.
+- Tutorial replay is reachable from the Hub as a non-rewarding solo practice (FUTURE), not by re-entering Beginner.
+
+## 3. Server types and trust
+
+| Server | Created by | Trust boundary |
+|---|---|---|
+| Hub / Beginner | Roblox matchmaking (public servers) | Normal public servers |
+| Casual `Match` | `TeleportService:ReserveServer` by a Hub server | Reserved; only teleports carrying the access code reach it |
+| Ranked `Match` | Ranked matchmaker (a server holding the queue lock) | Reserved; roster fixed at creation |
+| Custom `Match` | Hub server on behalf of the host | Reserved; join code → access code mapping server-side |
+
+- **LOCKED:** every teleport into a `Match` server carries server-written teleport data (match id, match type, expected roster entry). The `Match` server re-validates it against the match record in MemoryStore. Teleport data is never trusted on its own, because clients can read it.
+- **LOCKED:** clients never receive reserved access codes. They ask a Hub server to join "the current game", "party", or "code ABCD-12"; the server performs the teleport.
+
+## 4. Match registry (FUTURE, shape LOCKED)
+
+Cross-server state lives in `MemoryStoreService` (sorted maps and queues), with TTLs so dead servers expire on their own.
+
+| Key space | Value | Writer |
+|---|---|---|
+| `match/<MatchId>` | `MatchRecord`: type, mode, map, state, player count, capacity, join policy, access code, heartbeat | The `Match` server (heartbeat every few seconds) |
+| `hubgame/<HubJobId>` | The `MatchId` that hub's Current Game portal points at | Hub server |
+| `custom/<Code>` | `MatchId` + host + expiry | Hub server that created the custom |
+| `ranked/queue/<bucket>` | queued tickets | Hub servers |
+| `ranked/slot/<UserId>` | `MatchId` + reconnect deadline | Ranked `Match` server |
+
+The `MatchRecord` type is defined in code at `src/shared/Match/MatchTypes.luau` once it exists; this table is the contract.
+
+## 5. Casual: Current Game (LOCKED flow)
+
+Each Hub server keeps one **Current Game**: a Casual `Match` server it reserved, shown in the Hub as mode, map, player count and match state.
+
+```
+Hub → Current Game portal → loadout (Monster + Attack + cosmetics) → ready/timer
+    → loadout lock → loading transition → map intro → spawn presentation → game
+```
+
+- If the Current Game is between matches or not started, joiners enter the **fresh-match** flow.
+- If it is mid-match and its join policy allows, joiners enter **join-in-progress**: quick loadout (or saved loadout) → short loading transition → safe spawn → play. No match-start cinematic, no interruption for current players. Optional personal overlay: map, mode, MATCH IN PROGRESS.
+- **TUNABLE:** join-in-progress cut-off (e.g. not in the last N seconds), minimum players to start, ready timer length.
+- **LOCKED:** an AFK player never holds the lobby. When the timer expires the server locks the last valid loadout or the safe default (the monster's starter attack, default skin).
+- When the Current Game fills or ends, the Hub reserves a new one. Several Hubs may point at the same Casual match while it has room (TUNABLE).
+
+## 6. Ranked (LOCKED flow)
+
+There is **no Ranked social hub**.
+
+```
+Hub Ranked Portal → matchmaking → fresh reserved Ranked match → expected players load
+  → short countdown → Monster + Attack selection → lock → map intro → match → map outro
+  → Top 3 → full scoreboard → RP / results / rewards → PLAY AGAIN | RETURN TO HUB
+```
+
+- PLAY AGAIN requeues directly from the `Match` server (no forced Hub visit). RETURN TO HUB teleports to a Hub.
+- **No random join-in-progress.** Only the original disconnected player can reclaim their slot within the reconnect window (TUNABLE, e.g. 90 s), through the Router's reconnect check.
+- Keep the Pumpkin Ranked is solo queue (LOCKED). Team Ranked modes may accept parties (FUTURE).
+- If an expected player never loads, the match starts after a load timeout with the players present (TUNABLE). A no-show receives the abandon penalty, not a free loss-less exit.
+
+Ranked math and seasons: [[RANKED_SYSTEM]].
+
+## 7. Customs (LOCKED rules)
+
+- 2–16 players. The host picks options; the Hub server reserves a `Match` server and generates a **human-friendly join code** (no ambiguous characters, e.g. `KTP-7XQ4`).
+- The code maps server-side to the reserved server. Clients only ever send the code text.
+- Options (FUTURE, all validated server-side against the mode's allowed ranges): mode, map, player cap, timer, score target, Lit Fuse on/off, abilities on/off, spectators, join-in-progress, privacy, teams.
+- **Custom grants no progression of any kind** ([[PLAYER_DATA_AND_PROGRESSION]] reward matrix). The `Match` server knows its match type from the server-side record, so a client cannot relabel a Custom as Casual.
+
+## 8. Parties (FUTURE, shape LOCKED)
+
+- Invite, accept, leave, leader, queue together, teleport together.
+- The party lives on the Hub server while all members are there; cross-server invites use `MessagingService`.
+- Teleports move the party with one `TeleportAsync` call carrying the whole member list.
+- FFA Ranked rejects parties (solo queue). Customs and Casual accept them (party size ≤ remaining capacity).
+
+## 9. Reconnect (LOCKED intent)
+
+| Match type | Behavior |
+|---|---|
+| Casual | Rejoin through the Hub Current Game if the match still accepts joiners; otherwise return to Hub. Score from before the disconnect is kept for the rest of that match (TUNABLE). |
+| Ranked | Original player reclaims their slot within the window; their placement record stays theirs. After the window it counts as an abandon. |
+| Custom | Rejoin by code if the server still exists and allows it. |
+
+## 10. Failure handling (LOCKED)
+
+- Every teleport is wrapped with retry and a fallback to Hub. `TeleportInitFailed` is handled.
+- Results and rewards are committed **before** players are teleported out. A teleport failure can never lose a reward; a reward write failure is retried from the reward ledger ([[PLAYER_DATA_AND_PROGRESSION]] §5).
+- The last `Match` server player leaving ends the match record (TTL catches crashes).
+
+## 11. Open questions (UNRESOLVED)
+
+- One `Match` place for all modes vs one per mode (start with one).
+- Exact matchmaking buckets for Ranked (rank bands vs MMR windows widening over time).
+- Whether Casual uses any skill-based matchmaking at all.

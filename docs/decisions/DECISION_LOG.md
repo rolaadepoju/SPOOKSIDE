@@ -14,4 +14,16 @@ Already-established decisions only, each with its canonical source. Back to [[00
 | **Crooked & Candlelit** | The locked art identity, approved 2026-10-08 | [art-bible.md](../art/art-bible.md) §1 |
 | **No external human playtesting until substantial EA assembly** | Testing policy locked 2026-10-07; internal verification continues | [PROJECT_STATE.md](../../PROJECT_STATE.md), "Testing policy" |
 
+| **Product blueprint (2026-10-12)** | Year-round spooky-cute monster party game; full-game direction for places, modes, Ranked, progression and presentation; supersedes 6–8 player, no-Hub, one-ability, Keep-only and PC-centric assumptions | [[PRODUCT_BLUEPRINT]] |
+| **16-player ceiling** | Hub, Beginner, every standard mode, Ranked and Customs are designed for up to 16; matches may start below 16 | [[PRODUCT_BLUEPRINT]] §3 |
+| **PC, mobile and console first-class** | A system is not done until it works on all three; gameplay reads actions, never devices | [[CROSS_PLATFORM_REQUIREMENTS]] |
+| **Third person only** | No first-person gameplay; bounded zoom; camera-based aim | [[PRODUCT_BLUEPRINT]] §4 |
+| **Data-driven roster** | MonsterCatalog and AttackCatalog; one equipped attack from a growing per-monster set; attacks are sidegrades, never sold for Robux | [[MONSTER_AND_ATTACK_EXPANSION]] |
+| **Mode framework** | Keep the Pumpkin (16 FFA), Capture the Pumpkin (8v8), Pumpkin Hoard (16) share one mechanics layer and one match lifecycle | [[MODES_AND_MATCH_FLOW]] |
+| **Places** | Router, Beginner (levels 1–4), 16-player Main Hub, reserved Match servers; graduation never mid-match | [[PLACE_AND_MATCH_ARCHITECTURE]] |
+| **Ranked RP structure** | Placement + objective + impact + lobby − Night Fare − penalties; solo queue for FFA; high ranks never break-even for winners | [[RANKED_SYSTEM]] |
+| **Reward matrix** | Casual and Ranked progress everything (RP Ranked only); Custom grants nothing; Career/Casual/Ranked stats separate; idempotent ledger with provenance | [[PLAYER_DATA_AND_PROGRESSION]] |
+| **Presentation pillar** | Unique map intros/outros, Top 3 then full scoreboard, no cinematic for mid-game joiners | [[PRESENTATION_ARCHITECTURE]] |
+| **Figma before production UI** | No final GUI in Studio before the Figma screen is approved | [[FIGMA_UX_MAP]] |
+
 New decisions are recorded in their canonical doc first, then indexed here.

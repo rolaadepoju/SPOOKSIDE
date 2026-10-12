@@ -19,6 +19,8 @@ The major phases only. The details live in `PROJECT_STATE.md` and in each phase'
 - [x] **Witch Production Ready** (pending real-device phone and performance checks)
 - [x] **Ghost Production Ready** (pending real-device phone and performance checks)
 - [x] **Skeleton Production Ready** (pending real-device phone and performance checks)
+- [x] **Product and systems blueprint** (`docs/PRODUCT_BLUEPRINT.md`, `docs/architecture/`, `docs/ux/`)
+- [~] **Production runtime integration**: catalogs, shared monster runtime, Keep the Pumpkin core and player-data foundations in `src/`
 - [ ] **Production Gameplay / Map / UI / Presentation**
 - [ ] **Full QA**
 - [ ] **Human Playtest**

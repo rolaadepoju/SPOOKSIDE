@@ -1,6 +1,6 @@
 # Monsters
 
-Back to [[00_HOME]]. Abilities: [[MONSTER_SYSTEMS]]. Art direction: [art-bible.md](../art/art-bible.md) §2.
+Back to [[00_HOME]]. Catalog architecture (roster growth beyond four, attacks, loadout): [[MONSTER_AND_ATTACK_EXPANSION]]. Abilities: [[MONSTER_SYSTEMS]]. Art direction: [art-bible.md](../art/art-bible.md) §2.
 
 | Monster | Direction | Status | Docs |
 |---|---|---|---|

@@ -1,0 +1,118 @@
+# Modes and match flow
+
+The shared mode framework, each mode's rules, the match lifecycle and the map contract. Back to [[00_HOME]]. Product summary: [[PRODUCT_BLUEPRINT]] §7.
+
+Tags: **LOCKED** / **TUNABLE** / **FUTURE** / **UNRESOLVED**.
+
+## 1. Mode framework (LOCKED shape)
+
+```
+MatchService (lifecycle, roster, results)
+ └ ModeService (registry of mode definitions)
+     ├ KeepThePumpkin
+     ├ CaptureThePumpkin
+     ├ PumpkinHoard
+     └ future modes
+Shared mechanics used by every mode:
+  movement · Dash · monsters · attacks · Grab/Throw · pumpkin objects · hit tiers · ragdoll
+  · OOB/reposition · scoring primitives · objectives · results · Server Authority
+```
+
+- A mode is a **definition plus rules module**: it declares team layout, objectives, scoring rule, win condition and tunables. It never reimplements movement, hits, ragdoll, carry or throw.
+- Mechanics are separate from tunables. Every number lives in a mode config table (`src/shared/Modes/*`), not in the rules code.
+- Modes register in a catalog keyed by `ModeId`. Feature flags can disable a mode without code changes.
+
+## 2. Match lifecycle (LOCKED states)
+
+```
+Waiting → Loadout → Locked → Loading → Intro → Countdown → Live → Ending → Outro
+        → Podium → Scoreboard → Rewards → Closed
+```
+
+| State | Notes |
+|---|---|
+| `Waiting` | Casual/Custom: players gather. Ranked: expected roster loads (load timeout TUNABLE). |
+| `Loadout` | Monster + Attack + cosmetics. Timer TUNABLE. |
+| `Locked` | Server freezes each loadout (last valid or safe default). |
+| `Loading` / `Intro` / `Countdown` | Map intro presentation ([[PRESENTATION_ARCHITECTURE]]). Gameplay input disabled. |
+| `Live` | Mode rules run. Join-in-progress allowed only here and only if the join policy allows. |
+| `Ending` | Win condition met or timer expired. Gameplay frozen; the result is computed **once** on the server. |
+| `Outro` → `Podium` → `Scoreboard` → `Rewards` | Presentation of the frozen result. Rewards are already committed. |
+| `Closed` | Ranked: PLAY AGAIN / RETURN TO HUB. Casual: back to Current Game or Hub. |
+
+- **LOCKED:** state transitions happen only on the server. Clients receive the state and a server timestamp for the phase deadline.
+- **LOCKED:** the match result is a frozen `MatchResult` value ([[PLAYER_DATA_AND_PROGRESSION]] §8). Presentation, rewards, stats and RP all read the same frozen value.
+
+## 3. Keep the Pumpkin (flagship)
+
+Up to 16-player FFA. Source of the proven mechanics: `greybox/shared/Sim.luau` and [monster-abilities.md](../greybox/monster-abilities.md).
+
+**LOCKED rules (proven in the greybox):**
+
+- One shared pumpkin. Contextual Grab/Throw; never picked up by touch.
+- Score accrues while carrying.
+- Heavy hits cause a drop (after a short pickup-protection window); light hits never do.
+- Quick throw is light; a charged throw is heavy.
+- No health, no elimination.
+- The carrier keeps normal movement and can use their attack (with per-attack carrier variants).
+- Out of bounds is a short reposition penalty.
+- **Lit Fuse:** heat rises while held; at max the pumpkin bursts away and launches the carrier; earned score stays; the same player re-grabbing quickly restores their saved heat; a different player starts fresh. Strong visual/audio feedback, no numeric heat UI.
+- Contested grabs: closest wins; exact ties are a deterministic seeded coin flip.
+
+**TUNABLE (old 6–8 player values are starting points only):** score target, match timer, fuse time, fuse persistence, burst launch, throw speeds and charge, pickup protection, re-grab lockout, carrier knockback multiplier, OOB penalty, loose-pumpkin respawn time.
+
+**UNRESOLVED at 16 players:** whether one pumpkin is enough (the mode stays "one shared pumpkin" until testing says otherwise), and whether the score target scales with player count.
+
+## 4. Capture the Pumpkin (FUTURE)
+
+8v8.
+
+- **LOCKED direction:** two opposing bases, each with a home pumpkin. Steal the enemy pumpkin and carry it to your objective. Offense, defense, escort, interception, returns, large team fights.
+- **TUNABLE / UNRESOLVED:** whether your own pumpkin must be home to score (likely yes), return rules (touch-to-return vs carry-back), round length, captures to win.
+- Soft monster roles emerge naturally. No forced composition.
+- Reuses: carry, throw, drop, hit tiers, OOB, pumpkin object (with a team tint), Lit Fuse (UNRESOLVED whether it applies).
+
+## 5. Pumpkin Hoard (FUTURE)
+
+16 players. Working format: 4 teams of 4 (UNRESOLVED).
+
+- Multiple pumpkins spawn. Collect, bank at your team's hoard, steal from other hoards, defend, raid.
+- Must feel different from Keep (single possession) and Capture (two flags): the decision is *bank now or carry more*, and raids on banked stock.
+- Reuses the pumpkin object with N instances; the carry system already supports one carried pumpkin per actor.
+
+## 6. Teams (LOCKED shape)
+
+A mode declares `teamCount` and `teamSize` (FFA = `teamCount` 0). Team assignment is server-side; parties stay together where the mode allows. Team indicators must be readable without color alone ([[CROSS_PLATFORM_REQUIREMENTS]] §6).
+
+## 7. Spawning (LOCKED rules)
+
+- Spawn points are map data, tagged by mode and team.
+- The server picks a spawn that is away from the pumpkin and from nearby attackers (proven rule from the greybox OOB criteria), and outside current fights.
+- Join-in-progress uses the same safe-spawn picker plus brief spawn protection (TUNABLE).
+
+## 8. Map contract (LOCKED shape, FUTURE content)
+
+A map is authored geometry plus a `MapDefinition` data entry:
+
+| Field | Meaning |
+|---|---|
+| `id`, `displayName` | Stable id and display text |
+| `supportedModes` | Mode ids plus the area/configuration each uses |
+| `maxPlayers` | Always designed for 16 |
+| `spawns` | Tagged spawn sets per mode/team |
+| `objectives` | Pumpkin home(s), bases, hoards per mode |
+| `bounds` | OOB volume / kill height |
+| `presentation` | Intro and outro sequence ids ([[PRESENTATION_ARCHITECTURE]]) |
+| `lightingProfile` | Per-map lighting preset |
+| `featureFlag` | Optional flag to disable the map |
+
+16-player layout rules (LOCKED): center conflict, loops, alternate routes, side paths, verticality, landmarks, escape routes, spawn-protection geometry, sightline breaks, group-fight space. No giant empty fields.
+
+First environment: **The Crooked Suburb at the Edge of the Woods**, exposing different areas per mode.
+
+## 9. Beginner experience (LOCKED rules)
+
+- Levels 1–4 play in the Beginner place: a "First Haunt" neighborhood, a real SPOOKSIDE space.
+- It teaches movement, Dash, Grab/Throw, attacks, pumpkin mechanics, monsters and progression through play, not text walls.
+- Beginner matches are official Casual matches for rewards (XP, Coins, Mastery) with beginner-friendly tuning and bots/fill rules (UNRESOLVED).
+- Level 5 graduation runs after the match ends ([[PLACE_AND_MATCH_ARCHITECTURE]] §2).

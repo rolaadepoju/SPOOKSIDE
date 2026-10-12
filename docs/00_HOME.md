@@ -13,17 +13,28 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 | Ghost | **PRODUCTION-READY DEFAULT MONSTER**, pending later phone/performance validation |
 | Skeleton | **PRODUCTION-READY DEFAULT MONSTER**, pending later phone/performance validation |
 
-**Next action:** all four monsters are production-ready. The next phase (production gameplay / map / UI / presentation) has not started; await direction.
+**Product direction (2026-10-12):** [[PRODUCT_BLUEPRINT]] is the canonical full-game blueprint (16-player ceiling, PC/mobile/console first-class, Hub, modes, Ranked, progression). It supersedes older 6–8 player, no-Hub, one-ability and PC-centric assumptions.
+
+**Next action:** production runtime integration on `integration/production-runtime` (catalogs, shared monster runtime, Keep the Pumpkin core in `src/`). See [[SESSION_JOURNAL]].
 
 ## Core gameplay
 
-- **Keep the Pumpkin**: the flagship mode ([PROJECT_STATE.md](../PROJECT_STATE.md), Decision 3)
+- **Keep the Pumpkin**: the flagship mode, up to 16 FFA ([[MODES_AND_MATCH_FLOW]]; origin: [PROJECT_STATE.md](../PROJECT_STATE.md), Decision 3)
 - **Lit Fuse**: the signature pumpkin burst ([monster-abilities.md](greybox/monster-abilities.md))
 - **Server Authority**: the server owns movement validation, hits, knockback and objective ownership ([physics-authority.md](spikes/physics-authority.md))
 - **Universal carry system**: one carry point for every monster ([rig-contract.md](art/rig-contract.md), "Carry")
 
 ## Architecture
 
+- [[PRODUCT_BLUEPRINT]]: what the game is (canonical product direction)
+- [[PLACE_AND_MATCH_ARCHITECTURE]]: places, routing, Casual/Ranked/Custom servers, parties, reconnect
+- [[MODES_AND_MATCH_FLOW]]: mode framework, match lifecycle, Keep/Capture/Hoard, map contract
+- [[MONSTER_AND_ATTACK_EXPANSION]]: MonsterCatalog, AttackCatalog, loadout, shared presentation base
+- [[PLAYER_DATA_AND_PROGRESSION]]: profile schema, migrations, reward ledger, stats, reward matrix
+- [[RANKED_SYSTEM]]: ranks, RP formula, Night Fare, protections
+- [[PRESENTATION_ARCHITECTURE]]: intros, outros, Top 3, results
+- [[CROSS_PLATFORM_REQUIREMENTS]]: input, camera, UI, performance tiers, accessibility
+- [[FIGMA_UX_MAP]]: screen inventory and data contracts
 - [[RUNTIME_ARCHITECTURE]]: gameplay body vs client skin, animation layers, markers
 - [[CHARACTER_PIPELINE]]: Blender → validator → FBX → Studio → RolaWorks clips → gates
 - [[PROJECT_GRAPH]]: the useful structure of the Graphify graph
@@ -54,14 +65,15 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 ## Deferred
 
 - phone/performance
-- production map
-- final UI
-- persistence
+- production map (contract in [[MODES_AND_MATCH_FLOW]] §8)
+- final UI (Figma first, [[FIGMA_UX_MAP]])
+- persistence (schema in [[PLAYER_DATA_AND_PROGRESSION]])
 - audio
-- FTUE
-- full EA integration
+- FTUE / Beginner experience
+- full EA integration; the launch slice is UNRESOLVED ([[PRODUCT_BLUEPRINT]] §16)
 
 ## Knowledge base
 
 - [[GRAPHIFY_G1_FINDINGS]]: graph health, risks and refresh policy
 - [[DECISION_LOG]]: established decisions with their canonical sources
+- [[SESSION_JOURNAL]]: autonomous session records
