@@ -4,8 +4,7 @@
 -- Plays the Skeleton clips on the imported skin's own AnimationController, started only from
 -- replicated, authoritative gameplay state (as GhostAnim): locomotion from root velocity, carry
 -- from the pumpkin's "holder", Rattle Apart when "collEnd" (the authoritative collapse end) is
--- newly set. Clip IDs stay empty until the rebuilt KeyframeSequences are uploaded; with no clips
--- the skin follows the gameplay bones.
+-- newly set. With no clips (CLIPS empty) the skin follows the gameplay bones.
 --
 -- Rattle Apart: the server ragdolls the gameplay body for the whole collapse. The Rattle clip keys
 -- only scatter translations on rest rotations (plus the face), so it plays ON TOP of the ragdoll
@@ -20,8 +19,12 @@ local SkinImported = require(script.Parent.SkinImported)
 local SkeletonAnim = {}
 
 -- Rebuilt KeyframeSequences (sampled from Blender, built in Studio), saved under RolaWorks.
--- Empty until the user uploads them.
-local CLIPS: { [string]: string } = {}
+local CLIPS: { [string]: string } = {
+	idle = "rbxassetid://136242297327834",
+	run = "rbxassetid://76878438340651",
+	carry = "rbxassetid://80064033798911",
+	rattle = "rbxassetid://78034010887962",
+}
 local RATTLE_MARKERS = {
 	"WindupStart",
 	"Collapse",

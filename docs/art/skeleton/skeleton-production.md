@@ -12,9 +12,10 @@
 | Material | DONE: validator PASS | below; `mat_views.png`, `mat_moonkey_face.png`, `mat_lineup_*.png` |
 | Deformation | DONE: rigid, stretch 1.000 | below; `deform_poses.png` |
 | Clips and export | DONE: keys overlap-clean, FBX round-trip PASS | below; `anim_rattle.png`, `anim_run_idle_carry.png` |
-| Studio import and validation | DONE: inside-out normals found and fixed; re-import pending | below |
-| KeyframeSequences | READY in `ServerStorage.SK_Anim`, not uploaded | below |
-| Clip upload, runtime clips, 2-client gate | to do (upload is the user's) | |
+| Studio import and validation | DONE: normals fixed, re-import verified | below |
+| Clip upload (RolaWorks, by the user) | DONE: IDs in `SkeletonAnim.CLIPS` | below |
+| Single-client runtime validation | PASS | below |
+| 2-client gate | to do (needs Test → Clients and Servers, 2 Players) | |
 
 ## Rig-fit blockout (2026-10-12)
 
@@ -146,10 +147,33 @@ Note: the session's Ghost template (`SS_Ghost_Default_FBX`) was never run throug
 
 **Session-only state:** `ServerStorage.SK_Anim`, `SK_Import`, `SpikeAssets.SS_Skeleton_Default_FBX` and `SkinImport_skel` live in this Studio session and survive only if the place is saved.
 
-## Resume point (after Studio validation)
+## Single-client runtime validation (2026-10-12)
 
-**User actions (one Studio sitting):**
-1. **Re-import** `art/export/skeleton/default/SS_Skeleton_Default.fbx` (outward normals) with **Upload to Roblox unchecked**, verified on screen.
-2. **Save to Roblox** the four KeyframeSequences in `ServerStorage.SK_Anim` with Creator **RolaWorks**, verified on screen, and share the four asset IDs.
+**Clips** (rebuilt KeyframeSequences, saved under RolaWorks by the user) in `SkeletonAnim.CLIPS`: Idle `136242297327834` (Idle), Run `76878438340651` (Movement), Carry `80064033798911` (Action), Rattle `78034010887962` (Action2). No other Skeleton clip IDs are referenced.
 
-**Then (agent):** replace the template with the re-import (`prepareTemplate`), recheck the eyes and brow, put the IDs in `SkeletonAnim.CLIPS`, single-client runtime validation with the real clips (Rattle over the ragdoll, markers, heavy-hit break), then the 2-client gate.
+**Re-import:** the user re-imported the outward-normals FBX (Upload OFF). It is the template; the previous one is kept at `ServerStorage.SK_PrevTemplate` (raw: `SK_PrevImport`). The Studio Animation Editor had added an `AnimSaves` ObjectValue to the import; it was removed from the template (forbidden class). Studio SkinValidator **PASS** (top 6.01, width 4.46, carry gap 1.44), 20 bones, 7 sockets.
+
+Evidence was taken on the real imported skin in play mode; snapshot clones copy each bone's `CFrame` and `Transform`.
+
+| Check | Result |
+|---|---|
+| Eyes and normals | Ember slits render as full glowing lozenges by day and at night (no crescents); the brow is a solid shelf; jaw and tusks correct; no inside-out pieces visible. Warm bone-cream, plum cavities, no cold-grey regression; distinct beside the Werewolf, Witch and Ghost |
+| Idle | Hunched knuckle stance, heavy fists down, ember eyes, set jaw; loops (first and last keys identical); Idle w1 at rest |
+| Run | Idle → Run switches on speed (run w1, idle w0); torso pitched, shoulders lead, a heavy fist drives forward, short punchy stride |
+| Carry | Layers over locomotion (carry w1 with idle w1); pumpkin at `(0, 5.50, −1.50)`; the big right fist rises beside the skull toward it; face and jaw visible; beacon on the skin, tether from the skull-top `HatAttachment` |
+| Rattle (real track over the ragdoll) | Brace, skull pops clear of the barrel, jaw loose, gaps open and fists flung while the body slumps, then a clean snap back upright and settle; no stray geometry, no fight with the ragdoll (the scatter rides on the physics-driven bones) |
+| Normal Rattle timing | Server: `collEnd`/`ragEnd` at 0.016 s, ragdoll end, `reasmAt` and the reassembly shove at 0.516 s (server state). Client markers after the collapse was seen: Collapse, WindupStart, VFX, SFX 0.015; Reassemble, AttackRelease, Impact, VFX, SFX, CameraImpulse 0.514 (f15 = 0.500); Recovery 0.615 (f18 = 0.600); controller `Reassembled` 0.499 |
+| Heavy-hit break | Heavy hit at 0.2 s: server clears `collEnd` at 0.216 with no `reasmAt`, ragdoll extended to 1.10 s, get-up. Client `Broken` 0.196; the Rattle track stops, no Reassemble markers fire; the normal ragdoll shows |
+| Tracks | After both paths: Rattle stopped, locomotion at w1, nothing doubled or stuck |
+| Carry chain | carry → heavy hit → forced drop (holder 0) → ragdoll 0.747 s → get-up → re-grab (holder back); beacon clears on drop and returns on re-grab; a fuse burst drops it again and Carry fades out |
+| Neutrality | Mass 14.2551; heavy 37.454 [37.288–37.720] (baseline 37.149–38.378); light 6.264; ragdoll 0.748 s; spatial queries return 0 visual parts; drift 0. (One earlier run had a 48.74 heavy outlier: that trial began while the dummy still carried the pumpkin, `[carrier x1.3]` in the log, so it was harness contamination and was re-run clean.) |
+| Ragdoll and overlap | Heavy hit snapshots (launch, mid-air tumble, landing, get-up, idle) and the Rattle collapse: skull, jaw, barrel and fists readable; no chunk explosion; no R15 leakage; no persistent interpenetration |
+| Console | No project errors; only `[Greybox]` gameplay logs |
+
+Gameplay never waits on a marker: the collapse length, the reassembly and the shove all come from server state (`SimConfig.ABILITIES.skel.DURATION` 0.5 s).
+
+## Resume point (2-client gate)
+
+**User action:** Studio **Test → Clients and Servers → 2 Players → Start**. `workspace.SkinMode = V2import` and `CarryOffset (0, 5.5, −1.5)` are already set in this session's Edit DataModel.
+
+**Then (agent):** set both players to `mon = skel`, run the 2-client gate (remote idle, run, carry, Rattle with Reassemble and the heavy-hit break, carry chain, beacon ownership swap, drift, tracks, console), then mark **PRODUCTION-READY DEFAULT SKELETON** (pending phone and performance), update ROADMAP, PROJECT_STATE, 00_HOME and MONSTERS, and run Graphify G2.
