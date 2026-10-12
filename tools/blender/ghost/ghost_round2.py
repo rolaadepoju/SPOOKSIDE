@@ -137,6 +137,8 @@ def thief_arm(bm, root, ctrl, tip_r=0.32, r0=0.26):
     path = w3.spline([root] + ctrl, 8)
     start = w3.snap(bm)
     w3.sweep(bm, path, lambda t: r0 * (1 - 0.45 * t) + 0.04 * math.sin(t * math.pi), segs=14)
+    w3.tag(bm, start, 20)  # the rope (weighted by its sweep parameter)
+    mitt = w3.snap(bm)
     tip, d = path[-1], (path[-1] - path[-2]).normalized()
     w3.blob(bm, tip + d * 0.1, (tip_r, tip_r * 1.1, tip_r * 0.75), d, segs=14, rings=8)
     side = d.cross(Vector((0, 0, 1))).normalized()
@@ -144,6 +146,7 @@ def thief_arm(bm, root, ctrl, tip_r=0.32, r0=0.26):
         base = tip + d * tip_r * 0.9 + side * k * tip_r * 0.45
         w3.sweep(bm, w3.spline([base, base + d * 0.2 - Vector((0, 0, 0.08)), base + d * 0.28 - Vector((0, 0, 0.26)) - side * k * 0.05], 4),
                  lambda t: 0.1 * (1 - 0.4 * t), segs=8)
+    w3.tag(bm, mitt, 21)  # the mitt and fingers (rigid on the hand)
     w3.mark(bm, start, BODY)
 
 
