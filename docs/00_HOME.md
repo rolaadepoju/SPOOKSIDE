@@ -11,9 +11,9 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 | Werewolf | **PRODUCTION-READY DEFAULT MONSTER**, pending later phone/performance validation |
 | Witch | **PRODUCTION-READY DEFAULT MONSTER**, pending later phone/performance validation |
 | Ghost | **PRODUCTION-READY DEFAULT MONSTER**, pending later phone/performance validation |
-| Skeleton | **ACTIVE PRODUCTION.** Silhouette closed: D "Maw Bruiser" selected (Rounds 1–2b). Rig-fit, face rig, production builder, material, deformation, clips and FBX export PASS; runtime controller written. |
+| Skeleton | **PRODUCTION-READY DEFAULT MONSTER**, pending later phone/performance validation |
 
-**Next action:** Skeleton 2-client gate (Studio Test → Clients and Servers → 2 Players). Single-client runtime PASS with the RolaWorks clips. No further silhouette rounds. Live status: [skeleton-production.md](art/skeleton/skeleton-production.md).
+**Next action:** all four monsters are production-ready. The next phase (production gameplay / map / UI / presentation) has not started; await direction.
 
 ## Core gameplay
 

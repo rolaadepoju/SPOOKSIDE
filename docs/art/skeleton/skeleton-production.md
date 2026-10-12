@@ -1,5 +1,7 @@
 # Skeleton production: "The Rattle Bruiser"
 
+**Status: PRODUCTION-READY DEFAULT SKELETON** (2026-10-12), pending later phone and performance validation.
+
 **Branch:** `art/skeleton-production`. **Quality bar:** the production-ready Werewolf, Witch and Ghost.
 **Winner:** Round 2b D "Maw Bruiser" (`skeleton-silhouette.md`).
 
@@ -15,7 +17,8 @@
 | Studio import and validation | DONE: normals fixed, re-import verified | below |
 | Clip upload (RolaWorks, by the user) | DONE: IDs in `SkeletonAnim.CLIPS` | below |
 | Single-client runtime validation | PASS | below |
-| 2-client gate | to do (needs Test → Clients and Servers, 2 Players) | |
+| 2-client gate | PASS | "2-client gate" below |
+| **Status** | **PRODUCTION-READY DEFAULT SKELETON** (pending phone and performance) | |
 
 ## Rig-fit blockout (2026-10-12)
 
@@ -172,8 +175,25 @@ Evidence was taken on the real imported skin in play mode; snapshot clones copy 
 
 Gameplay never waits on a marker: the collapse length, the reassembly and the shove all come from server state (`SimConfig.ABILITIES.skel.DURATION` 0.5 s).
 
-## Resume point (2-client gate)
+## 2-client gate (2026-10-12): PASS
 
-**User action:** Studio **Test → Clients and Servers → 2 Players → Start**. `workspace.SkinMode = V2import` and `CarryOffset (0, 5.5, −1.5)` are already set in this session's Edit DataModel.
+Studio Test → Clients and Servers, 2 Players, both set to `mon = skel`, production carry point. Player1 acted; Player2's client observed (and Player1's own client for the owner view).
 
-**Then (agent):** set both players to `mon = skel`, run the 2-client gate (remote idle, run, carry, Rattle with Reassemble and the heavy-hit break, carry chain, beacon ownership swap, drift, tracks, console), then mark **PRODUCTION-READY DEFAULT SKELETON** (pending phone and performance), update ROADMAP, PROJECT_STATE, 00_HOME and MONSTERS, and run Graphify G2.
+| Check | Result |
+|---|---|
+| Skins | Both clients build both Skeleton skins (Body + Face); drift 0 throughout |
+| Idle / Run | Replicate: idle w1 at rest; remote run w1 at 16 studs/s |
+| Carry (remote) | carry w1 over idle; pumpkin at `(0, 5.50, −1.50)`; beacon and tether on the carrier's skin; big right fist, face and jaw read |
+| Rattle (remote) | Burst (skull pop, loose jaw, fists flung, gaps open), slumped scatter, clean reassembly; readable beside another player and the pumpkin; no chunk explosion |
+| Server timing | Collapse 0.016–0.517 s, then `reasmAt` and the reassembly shove (`rattle 1 hit on 2: LIGHT` logged before `skeleton 1 reassembled`) |
+| Markers | Remote: Collapse group 0.007, Reassemble group 0.505, Recovery 0.608. Owner: 0.024 / 0.514 / 0.616. Cosmetic only |
+| Heavy-hit break | Server clears `collEnd` at 0.215, no `reasmAt`, no shove, ragdoll to 1.10 s; remote `Broken` 0.201, owner 0.193; Rattle track stops; normal ragdoll and get-up |
+| Rattle while carrying | Pumpkin drops on activation (server), Rattle plays, pumpkin stays readable |
+| Chains | idle → heavy hit → ragdoll (0.749 s) → get-up → idle; carry → heavy hit → drop → get-up → Player2 grabs → Player1 re-grabs → carry |
+| Ownership swap | Beacon and tether move to the new holder's skin on both clients and clear on drop |
+| Tracks | No doubled or stuck tracks at any sample; both players end at idle w1 |
+| Console | Server: only `[Greybox]` gameplay logs; both clients: empty |
+
+**Observation (not a Skeleton defect):** on the owner's own client, a server-triggered Rattle ended the local ragdoll about 0.18 s before the server (`Reassembled 0.333` vs the server's 0.517). The Rattle track and every marker still ran on time, and the server owns the collapse, reassembly and shove. It comes from the greybox Sim's client-side ragdoll timing, not the Skeleton controller; revisit in production gameplay integration.
+
+**Deferred:** phone and performance validation.

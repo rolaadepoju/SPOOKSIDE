@@ -543,7 +543,15 @@ The branch is `art/werewolf-production`, not merged. Production `src/`, main and
 
 **Ghost status: PRODUCTION-READY DEFAULT GHOST** (2026-10-12), pending real-device phone and performance validation.
 
-**Next:** Skeleton silhouette exploration on `art/skeleton-production` (`docs/art/skeleton/skeleton-silhouette.md`).
+| Skeleton production (D "Maw Bruiser") | DONE: rig-fit, face rig, builder, material, deformation (rigid, overlap-checked), clips (idle, run, carry, Rattle Apart), FBX; inside-out normals found in Studio and fixed | `docs/art/skeleton/skeleton-production.md` |
+
+| Skeleton single-client runtime | PASS: RolaWorks clips, Rattle over the collapse ragdoll, markers, heavy-hit break, carry, neutrality | `docs/art/skeleton/skeleton-production.md` |
+
+| Skeleton 2-client gate | PASS: remote idle, run, carry, Rattle (reassembly and shove from server state), heavy-hit break, carry chain, beacon ownership swap; drift 0; no doubled or stuck tracks | `docs/art/skeleton/skeleton-production.md` |
+
+**Skeleton status: PRODUCTION-READY DEFAULT SKELETON** (2026-10-12), pending real-device phone and performance validation.
+
+**Next:** all four launch monsters are production-ready. The next roadmap phase (production gameplay, map, UI, presentation) has not started.
 
 ## Monetization: cosmetic only (locked 2026-10-07)
 

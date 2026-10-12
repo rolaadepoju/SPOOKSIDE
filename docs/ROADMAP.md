@@ -18,7 +18,7 @@ The major phases only. The details live in `PROJECT_STATE.md` and in each phase'
 - [x] **Werewolf Production Ready** (pending real-device phone and performance checks)
 - [x] **Witch Production Ready** (pending real-device phone and performance checks)
 - [x] **Ghost Production Ready** (pending real-device phone and performance checks)
-- [~] **Skeleton Production** (current: silhouette exploration)
+- [x] **Skeleton Production Ready** (pending real-device phone and performance checks)
 - [ ] **Production Gameplay / Map / UI / Presentation**
 - [ ] **Full QA**
 - [ ] **Human Playtest**
