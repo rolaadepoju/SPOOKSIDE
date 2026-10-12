@@ -539,7 +539,7 @@ The branch is `art/werewolf-production`, not merged. Production `src/`, main and
 
 **Witch status: PRODUCTION-READY DEFAULT WITCH** (2026-10-11), pending real-device phone and performance validation.
 
-**Next:** Ghost silhouette exploration only, on branch `art/ghost-production`. Round 1 (G1–G5) was rejected as generic; Round 2 direction is in `docs/art/ghost/ghost-silhouette.md`.
+**Next:** Ghost rig-fit blockout of the Round 2 winner R2H "Pull Hook" (`docs/art/ghost/ghost-silhouette.md`), on `art/ghost-production`.
 
 ## Monetization: cosmetic only (locked 2026-10-07)
 

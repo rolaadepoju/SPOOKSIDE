@@ -531,7 +531,7 @@ def setup_material_render(width, height, night=False):
 
 
 def render_row(objs, prefix, center_z=3.95):
-    row = bv.SPACING * len(objs)
+    row = max(bv.SPACING * len(objs), 30.0)  # short rows still frame the full height
     front = bv.camera("Cam_Front", (0, -60, center_z), (90, 0, 0), ortho_scale=row)
     views = [("front", 0), ("34", -40), ("side", -90), ("back", 180)]
     bv.setup_render(2400, 660, "silhouette")
