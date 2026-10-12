@@ -36,3 +36,30 @@ All five pass the contract (blockout density 12.6k–13.5k triangles; production
 4. **Fewer, bigger gaps:** two or three segments per limb with one bold gap at each joint; big brawler fists and boot-like feet. Gaps sized to read at phone size and to set up Rattle Apart.
 5. **Brawler stance with intended asymmetry:** S1's knuckle-walk and forward skull, mixed with S5's jaw; one fist bigger; a lean.
 6. **Explore 3–4 variants** on S1 × S5 energy. Judge front, 3/4, side, back, the gameplay camera and the black thumbnail.
+
+## Round 2 (2026-10-12): A–C rejected, sub-round 2b: D wins
+
+- **Script:** `tools/blender/skeleton/skeleton_round2.py` (`-- --b` for 2b). Every piece is a carved superellipse slab or a single-shaft bone; pieces stay separate so the gaps are real.
+- **Blends:** `art/blender/monsters/skeleton/explore/SS_Skeleton_Round2.blend`, `SS_Skeleton_Round2b.blend`
+- **Renders:** `art/renders/skeleton/s2_*`, `s2b_*`, including `*_lineup_silhouette.png` and `*_lineup_night.png` beside the production Werewolf, Witch and Ghost.
+
+| Variant | Verdict |
+|---|---|
+| A Knuckle Bruiser | Rejected: too boxy (reads as a robot/golem); the skull is lost in the silhouette; fists planted like extra feet |
+| B Lantern Maw | Rejected, but its domed skull and jaw read best: carried into 2b |
+| C Crooked Tank | Rejected: a lopsided blob in silhouette; the skull merges with the big shoulder |
+| D Maw Bruiser (2b) | **Winner** |
+| E Maw Guard (2b) | Rejected: the guard fists cover the jaw and face (also a carry-readability risk) |
+
+2b fixes from A–C: rounder carved vinyl forms; a bigger skull whose dome rises above the brow; ribs that wrap a dark plum core and thin toward a tapered sternum; one thick, near-straight shaft per limb segment (the dog-bone flare made beads on short bones); knuckles forward; the pelvis tucked under the barrel; size matched to the other three.
+
+**D, the Maw Bruiser:**
+- **Skull:** a domed, slightly crooked cranium over a heavy brow shelf; chunky cheekbones (the right chipped smaller); uneven plum sockets (left squinting) with ember carved-light slits; a nose notch; an upper tooth row.
+- **Jaw (the signature):** a huge separate lantern jaw, wider at the chin, jutting and slightly skewed, one tooth missing. Reads front, 3/4, side and in the thumbnail.
+- **Barrel:** three wide rib bands wrapping a dark core; a chest mass, not a ladder.
+- **Limbs and gaps:** big elbow, wrist, waist and knee gaps; broad forearms; oversized fists hanging low, the right one bigger; short thick legs; boot feet.
+- **Stance:** shoulders and skull pitched forward, low and broad.
+- **Contract:** front −1.66, width 5.11, top 6.11, carry distance 2.70: OK.
+- **Lineup:** distinct from all three (the only bony, gapped, knuckle-walking mass), the same toy scale and carved-light face language.
+
+**To carry into production:** fists need carved finger and knuckle breaks (they read as balls); the rib bands should sweep more diagonally; one skull crack and a higher left shoulder for asymmetry; triangle count down from ~35k blockout density.
