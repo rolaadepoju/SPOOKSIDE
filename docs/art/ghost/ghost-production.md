@@ -1,5 +1,7 @@
 # Ghost production: "The Taffy Phantom"
 
+**Status: PRODUCTION-READY DEFAULT GHOST** (2026-10-12), pending later phone and performance validation.
+
 **Branch:** `art/ghost-production`. **Quality bar:** the production-ready Werewolf and Witch.
 
 | Pass | Status | Doc / evidence |
@@ -11,7 +13,7 @@
 | Runtime controller (spike) | RUN in play mode (Phase look reworked, carry beacon added) | below |
 | Studio import and validation | DONE | "Studio validation" below |
 | Clip upload and single-client runtime | DONE (IDs below) | "Single-client runtime validation" below |
-| 2-client gate | BLOCKED on the user: launch Test → Clients and Servers, 2 Players | resume point below |
+| 2-client gate | PASS | "2-client gate" below |
 
 ## Rig-fit blockout (2026-10-11)
 
@@ -172,6 +174,19 @@ Evidence was taken on the real imported skin in play mode. Snapshot clones copy 
 
 The client harness probe now carries Ghost track states (`gh_<actor>`) and the Phase marker log (`ghm_<actor>`), like the Werewolf and Witch.
 
-## Resume point (2026-10-12)
+## 2-client gate (2026-10-12): PASS
 
-**Done:** everything single-client. **Next:** the 2-client gate. The user launches **Test → Clients and Servers → 2 Players → Start**; the agent then checks both clients' skins, remote idle/run/carry/Phase and its look and timing, echo readability, drift, doubled or stuck tracks, heavy hit → ragdoll → get-up, carry → hit → re-grab, Phase while carrying, the pumpkin and the console. If it passes: PRODUCTION-READY DEFAULT GHOST, pending phone and performance.
+Studio Test → Clients and Servers, 2 Players, both Ghosts, production carry point. Player1 acted; Player2's client observed.
+
+| Check | Result |
+|---|---|
+| Skins | Both clients build both Ghost skins (Body + Face); HRP bone error 0.000; drift 0 |
+| Idle / Run | Replicate: idle w1 at rest; run w0.89 → 1 when moving |
+| Phase (remote) | Server 0.600 s. Remote markers WindupStart 0.016; release group 0.099; TrailOff 0.683; Recovery 0.750 (cosmetic; the server never waits on them). Remote snapshots: anticipation, cyan glide with the tail stretched, readable face, milk-glass recovery; material restores. |
+| Echo (remote) | A short pale streak behind the glide; not a second player |
+| Carry chain (remote) | grab → heavy hit: drop, ragdoll 0.75 s, get-up, Idle → re-grab → carry; beacon and tether follow the holder and clear on drop |
+| Phase while carrying (remote) | Holder kept; ForceField body, readable face, crown tether and pumpkin clear; carry resumes |
+| Tracks | No doubled tracks at any sample; no stuck tracks (Phase fades out, Idle resumes) |
+| Console | No project errors. Client 1 showed only Roblox CoreGui errors (PlayerList/TopBar, `Invalid value for enum CreatorType`), which are Studio multi-client noise. |
+
+**Deferred:** phone and performance validation.

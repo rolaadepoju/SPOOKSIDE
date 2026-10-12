@@ -539,9 +539,11 @@ The branch is `art/werewolf-production`, not merged. Production `src/`, main and
 
 **Witch status: PRODUCTION-READY DEFAULT WITCH** (2026-10-11), pending real-device phone and performance validation.
 
-| Ghost | Blender side and Studio import DONE; uploaded clips wired; single-client runtime VALIDATED (clips, ForceField Phase, timing, carry, sockets, iris, neutrality); 2-client gate next | `docs/art/ghost/ghost-production.md` |
+| Ghost 2-client gate | PASS: remote idle, run, carry, Phase (markers, ForceField look, echo), heavy hit → ragdoll → get-up, carry → drop → re-grab, Phase while carrying; drift 0; no doubled or stuck tracks | `docs/art/ghost/ghost-production.md` |
 
-**Next:** the user launches Test → Clients and Servers → 2 Players → Start for the Ghost 2-client gate. Resume point: `docs/art/ghost/ghost-production.md`.
+**Ghost status: PRODUCTION-READY DEFAULT GHOST** (2026-10-12), pending real-device phone and performance validation.
+
+**Next:** Skeleton silhouette exploration on `art/skeleton-production` (`docs/art/skeleton/skeleton-silhouette.md`).
 
 ## Monetization: cosmetic only (locked 2026-10-07)
 

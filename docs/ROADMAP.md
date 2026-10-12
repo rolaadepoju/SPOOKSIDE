@@ -17,8 +17,8 @@ The major phases only. The details live in `PROJECT_STATE.md` and in each phase'
 - [x] **Runtime Animation Verification**: RolaWorks clips, real playback, markers, transitions, multi-client (Pass M)
 - [x] **Werewolf Production Ready** (pending real-device phone and performance checks)
 - [x] **Witch Production Ready** (pending real-device phone and performance checks)
-- [~] **Ghost Production** (current: single-client runtime validated; 2-client gate next)
-- [ ] **Skeleton Production**
+- [x] **Ghost Production Ready** (pending real-device phone and performance checks)
+- [~] **Skeleton Production** (current: silhouette exploration)
 - [ ] **Production Gameplay / Map / UI / Presentation**
 - [ ] **Full QA**
 - [ ] **Human Playtest**
