@@ -32,3 +32,9 @@ spikes/character/shared/SpikeMeshes/SS_Werewolf_*/
 
 #obsidian
 .obsidian/
+
+# Graphify generated graph and cache (rebuild with graphify)
+graphify-out/
+
+# Machine-specific Graphify MCP launcher (absolute paths)
+graphify-mcp-spookside.cmd
