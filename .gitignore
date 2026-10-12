@@ -29,3 +29,6 @@ __pycache__/
 
 # Werewolf Studio-preview data (regenerate with tools/blender/export_spike_luau.py)
 spikes/character/shared/SpikeMeshes/SS_Werewolf_*/
+
+#obsidian
+.obsidian/

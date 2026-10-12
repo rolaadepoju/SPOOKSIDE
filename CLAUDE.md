@@ -67,3 +67,20 @@ The server is authoritative. Clients handle input, UI and rendering, and the ser
 - Wally output (`Packages/`, `ServerPackages/`) is gitignored and is not mapped in `default.project.json` yet. When you add the first dependency, add a `Packages` entry under `ReplicatedStorage` (and `ServerPackages` under `ServerScriptService` for server deps).
 - The roblox-dev plugin skills (`roblox-dev:new-system`, `roblox-security`, `roblox-datastores`, and others) cover this project's patterns. Use them when you add gameplay systems, remotes or saved data.
 - CI runs on pushes to `main` and on all pull requests.
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+Rules:
+- For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+
+## Orientation
+
+- Start from `docs/00_HOME.md`. Use Graphify before broad repo reads.
+- Today's runtime lives in `greybox/` and `spikes/character/`, not `src/` (see `docs/graph/PROJECT_GRAPH.md`).
+- Canonical docs override the summary and index pages in `docs/graph/`, `docs/indexes/` and `docs/decisions/`.
+- Graphify findings are not permission to refactor code.

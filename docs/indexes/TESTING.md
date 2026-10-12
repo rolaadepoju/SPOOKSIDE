@@ -1,0 +1,13 @@
+# Testing
+
+Back to [[00_HOME]]. Policy: [PROJECT_STATE.md](../../PROJECT_STATE.md), "Testing policy".
+
+| Gate | Tooling / evidence |
+|---|---|
+| **Blender validation** | `tools/blender/validate_skin.py`, fixtures from `build_validator_fixtures.py`; rig contract §16 |
+| **Studio real import** | Local 3D Importer import with Upload OFF; `spikes/character/shared/SkinValidator.luau` |
+| **Single-client runtime** | `spikes/character/server/Harness.luau` (neutrality, carry, knock, motion suite), `ThrowProbe.luau`; per-monster Studio validation sections |
+| **2-client gate** | Studio server + 2 clients; "2-client gate" sections in each production doc |
+| **Gameplay greybox** | [monster-abilities.md](../greybox/monster-abilities.md), [physics-authority.md](../spikes/physics-authority.md) |
+| **Code checks** | `stylua --check src`, `selene src` (CI) |
+| **Deferred** | Real-device phone/performance validation; human playtesting until the substantial EA build |
