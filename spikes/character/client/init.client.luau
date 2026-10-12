@@ -13,6 +13,7 @@ local SkinBuilder = require(CharSpike:WaitForChild("SkinBuilder"))
 local WerewolfAnim = require(CharSpike:WaitForChild("WerewolfAnim"))
 local WitchAnim = require(CharSpike:WaitForChild("WitchAnim"))
 local GhostAnim = require(CharSpike:WaitForChild("GhostAnim"))
+local SkeletonAnim = require(CharSpike:WaitForChild("SkeletonAnim"))
 local HttpService = game:GetService("HttpService")
 
 Sim.init()
@@ -57,12 +58,14 @@ RunService.PreRender:Connect(function()
 	SkinBuilder.syncClient(models)
 	SkinBuilder.SkinV2.drive()
 	SkinBuilder.SkinImported.drive()
-	-- Presentation layer per imported skin: Witch and Ghost skins get their own controllers, every
+	-- Presentation layer per imported skin: Witch, Ghost and Skeleton skins get their own controllers, every
 	-- other skin the Werewolf's.
-	local witches, ghosts, others = {}, {}, {}
+	local witches, ghosts, skeletons, others = {}, {}, {}, {}
 	for _, model in models do
 		if WitchAnim.isWitch(model) then
 			table.insert(witches, model)
+		elseif SkeletonAnim.isSkeleton(model) then
+			table.insert(skeletons, model)
 		elseif GhostAnim.isGhost(model) then
 			table.insert(ghosts, model)
 		else
@@ -72,6 +75,7 @@ RunService.PreRender:Connect(function()
 	WerewolfAnim.step(others)
 	WitchAnim.step(witches)
 	GhostAnim.step(ghosts)
+	SkeletonAnim.step(skeletons)
 	SkinBuilder.followAndMeasure(models)
 	local stats = SkinBuilder.stats
 	if stats.frames % 10 == 0 then
@@ -127,6 +131,19 @@ RunService.PreRender:Connect(function()
 					"ghm_" .. model.Name,
 					(if typeof(previous) == "string" then previous .. "; " else "")
 						.. table.concat(ghostLog, ", ")
+				)
+			end
+			probe:SetAttribute(
+				"sk_" .. model.Name,
+				HttpService:JSONEncode(SkeletonAnim.trackStates(model))
+			)
+			local skeletonLog = SkeletonAnim.takeMarkerLog(model)
+			if #skeletonLog > 0 then
+				local previous = probe:GetAttribute("skm_" .. model.Name)
+				probe:SetAttribute(
+					"skm_" .. model.Name,
+					(if typeof(previous) == "string" then previous .. "; " else "")
+						.. table.concat(skeletonLog, ", ")
 				)
 			end
 		end

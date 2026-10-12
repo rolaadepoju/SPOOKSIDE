@@ -104,3 +104,12 @@
   - 7 socket markers. Every leaf bone is weighted, so the importer can't prune one.
 - `export_witch_poses.py -- art/export/skeleton/animations/SS_Skeleton_Clips.json SS_Skeleton_` → 4 clips (Carry 73, Idle 73, Rattle 25, Run 21 frames; 11 markers), for the proven Studio KeyframeSequence build.
 - `art/export/` is a gitignored build output; regenerate it with the commands above.
+
+## Runtime controller (written, not yet run in Studio)
+
+**`spikes/character/shared/SkeletonAnim.luau`** (spike code; routed in `spikes/character/client/init.client.luau`, harness probe `sk_<actor>` / `skm_<actor>`). It follows the Ghost's verified pattern, driven only by replicated authoritative state:
+- locomotion from root velocity; carry from the pumpkin's `holder` (beacon and tether from `HatAttachment`);
+- **Rattle Apart** from a newly set `collEnd`. The Rattle clip keeps playing **through the collapse ragdoll** (it keys only scatter translations, which compose on the physics-driven bones). Any other ragdoll stops every track.
+- A heavy hit during the collapse clears `collEnd` without a new `reasmAt`: logged as `Broken`, the clip stops, the normal ragdoll shows. A reassembly sets `reasmAt`: logged as `Reassembled`, and the clip's snap, drop and settle play out over locomotion.
+
+`CLIPS` is empty until the rebuilt KeyframeSequences are uploaded; with no clips the skin follows the gameplay bones. The Werewolf, Witch and Ghost controllers are unchanged; the duplicated controller shape is recorded in `docs/graph/GRAPHIFY_G1_FINDINGS.md` (IMPORTANT 2) for a later extraction.
