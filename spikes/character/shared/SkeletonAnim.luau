@@ -24,6 +24,8 @@ local SkeletonAnim = {}
 local CLIPS: { [string]: string } = {}
 local RATTLE_MARKERS = {
 	"WindupStart",
+	"Collapse",
+	"Reassemble",
 	"AttackRelease",
 	"Impact",
 	"VFX",

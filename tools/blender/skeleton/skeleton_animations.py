@@ -16,7 +16,9 @@ Motion language (art bible: chunky, stubborn brawler; collapse and reassembly co
   for the whole collapse). Presentation only, layered over the ragdoll: the chunks burst apart at f0,
   rattle loose f2-f13, re-snap at f15 (0.5 s, the reassembly shove), a whole-body drop (squash), overshoot, settle by f24.
   It keys ONLY scatter translations on rest rotations plus the face, so it never fights the ragdoll.
-  Markers: WindupStart, VFX, SFX 0 (bone burst); AttackRelease, Impact, VFX, SFX, CameraImpulse 15
+  f0 is a one-frame brace (gritted face, a small whole-body dip; the server has no windup).
+  Markers: WindupStart, Collapse, VFX, SFX 0 (bone burst); Reassemble, AttackRelease, Impact, VFX, SFX,
+  CameraImpulse 15
   (reassembly shove); Recovery 18.
 
 Every key is checked for NEW chunk overlaps against rest (deform_skeleton.py) and must be clean; carry
@@ -85,15 +87,15 @@ SCATTER = {
     "RightLowerArm": (-0.2, -0.1, -0.1), "LeftHand": (0.25, -0.25, -0.15), "RightHand": (-0.25, -0.25, -0.15),
     "LeftUpperLeg": (0.15, 0, -0.05), "RightUpperLeg": (-0.15, 0, -0.05), "LeftFoot": (0.1, -0.1, 0), "RightFoot": (-0.1, -0.1, 0),
 }
-RATTLE = {"burst": 1.0, "loose_a": 1.15, "loose_b": 0.9, "snap": 0.0, "squash": 0.0, "over": 0.05, "settle": 0.0}
+RATTLE = {"brace": 0.0, "burst": 1.0, "loose_a": 1.15, "loose_b": 0.9, "snap": 0.0, "squash": 0.0, "over": 0.05, "settle": 0.0}
 JITTER = {"loose_a": 6, "loose_b": -6}  # degrees of skull wobble while loose
-DROP = {"squash": -0.18}  # the re-snap squash drops the whole body (chunks touch at rest, so no inward squeeze)
+DROP = {"brace": -0.08, "squash": -0.18}  # brace dip and re-snap drop: whole body (chunks touch at rest, so no inward squeeze)
 
 K = {
     "idle_a": ("an_idle_a", "stubborn"), "idle_b": ("an_idle_b", "chew"), "idle_c": ("an_idle_c", "scowl_r"),
     "run_a": ("an_run_a", "grit"), "run_b": ("an_run_b", "grit"), "run_c": ("an_run_c", "grit"), "run_d": ("an_run_d", "grit"),
     "carry_a": ("an_carry_a", "victory"), "carry_b": ("an_carry_b", "stubborn"),
-    **{f"rattle_{k}": ("an_rest", "collapse" if v > 0.5 else ("grit" if k == "squash" else "stubborn")) for k, v in RATTLE.items()},
+    **{f"rattle_{k}": ("an_rest", "collapse" if v > 0.5 else ("grit" if k in ("squash", "brace") else "stubborn")) for k, v in RATTLE.items()},
     "rattle_idle": ("an_rest", "stubborn"),
 }
 FACE_BONES = {"X_Jaw", "X_Brow", "X_Eye_L", "X_Eye_R"}
@@ -103,10 +105,10 @@ CLIPS = {
     "SS_Skeleton_Run": {"loop": True, "keys": [(0, "run_a"), (5, "run_b"), (10, "run_c"), (15, "run_d"), (20, "run_a")],
                         "markers": [(0, "Footstep"), (10, "Footstep")]},
     "SS_Skeleton_Carry": {"loop": True, "upper": True, "keys": [(0, "carry_a"), (36, "carry_b"), (72, "carry_a")], "markers": []},
-    "SS_Skeleton_Rattle": {"loop": False, "keys": [(0, "rattle_idle"), (2, "rattle_burst"), (6, "rattle_loose_a"), (10, "rattle_loose_b"),
+    "SS_Skeleton_Rattle": {"loop": False, "keys": [(0, "rattle_brace"), (2, "rattle_burst"), (6, "rattle_loose_a"), (10, "rattle_loose_b"),
                                                    (13, "rattle_burst"), (15, "rattle_snap"), (17, "rattle_squash"), (20, "rattle_over"),
                                                    (24, "rattle_settle")],
-                           "markers": [(0, "WindupStart"), (0, "VFX"), (0, "SFX"), (15, "AttackRelease"), (15, "Impact"), (15, "VFX"),
+                           "markers": [(0, "WindupStart"), (0, "Collapse"), (0, "VFX"), (0, "SFX"), (15, "Reassemble"), (15, "AttackRelease"), (15, "Impact"), (15, "VFX"),
                                        (15, "SFX"), (15, "CameraImpulse"), (18, "Recovery")]},
 }
 

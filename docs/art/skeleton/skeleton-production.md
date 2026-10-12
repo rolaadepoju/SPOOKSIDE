@@ -12,7 +12,9 @@
 | Material | DONE: validator PASS | below; `mat_views.png`, `mat_moonkey_face.png`, `mat_lineup_*.png` |
 | Deformation | DONE: rigid, stretch 1.000 | below; `deform_poses.png` |
 | Clips and export | DONE: keys overlap-clean, FBX round-trip PASS | below; `anim_rattle.png`, `anim_run_idle_carry.png` |
-| Studio import, KeyframeSequences, upload, runtime, 2-client gate | to do | |
+| Studio import and validation | DONE: inside-out normals found and fixed; re-import pending | below |
+| KeyframeSequences | READY in `ServerStorage.SK_Anim`, not uploaded | below |
+| Clip upload, runtime clips, 2-client gate | to do (upload is the user's) | |
 
 ## Rig-fit blockout (2026-10-12)
 
@@ -91,7 +93,7 @@
 | `SS_Skeleton_Idle` | 72 f loop | The knuckle stance breathes: the barrel heaves, the fists shift weight, the jaw chews; stubborn, chew and a one-sided scowl. |
 | `SS_Skeleton_Run` | 20 f loop | Knuckle-bruiser lope, torso pitched; the fists pump wide of the shins and below the jaw. `Footstep` at 0 and 10. |
 | `SS_Skeleton_Carry` | 72 f loop, upper body and face only | The right fist holds the pumpkin up beside the skull, the left fist guards low; victory, then stubborn. Carry gap 1.00–1.01. |
-| `SS_Skeleton_Rattle` | 24 f | Server timing: `SimConfig.ABILITIES.skel`, DURATION 0.5 s, no windup; the server ragdolls the gameplay body for the collapse. **Presentation only, layered over the ragdoll:** it keys scatter translations on rest rotations plus the face, so it never fights the ragdoll. Burst f0–2 (skull up, jaw loose, fists wide), rattle loose f2–13 with skull wobble, re-snap f15 (the reassembly shove), whole-body drop f17, overshoot f20, settle f24. Markers: WindupStart, VFX, SFX 0; AttackRelease, Impact, VFX, SFX, CameraImpulse 15; Recovery 18. |
+| `SS_Skeleton_Rattle` | 24 f | f0 is a one-frame brace (gritted face, small whole-body dip). Server timing: `SimConfig.ABILITIES.skel`, DURATION 0.5 s, no windup; the server ragdolls the gameplay body for the collapse. **Presentation only, layered over the ragdoll:** it keys scatter translations on rest rotations plus the face, so it never fights the ragdoll. Burst f0–2 (skull up, jaw loose, fists wide), rattle loose f2–13 with skull wobble, re-snap f15 (the reassembly shove), whole-body drop f17, overshoot f20, settle f24. Markers: WindupStart, Collapse, VFX, SFX 0; Reassemble, AttackRelease, Impact, VFX, SFX, CameraImpulse 15; Recovery 18. |
 
 - **Chunk-overlap rule** (from the deformation pass): every key has **zero new overlaps**; the script refuses to save otherwise.
 - **Fix during the pass:** the first re-snap squash pulled the chunks inward (reversed scatter) and drove them into each other, because many chunks already touch at rest. The squash is now a whole-body drop.
@@ -113,3 +115,41 @@
 - A heavy hit during the collapse clears `collEnd` without a new `reasmAt`: logged as `Broken`, the clip stops, the normal ragdoll shows. A reassembly sets `reasmAt`: logged as `Reassembled`, and the clip's snap, drop and settle play out over locomotion.
 
 `CLIPS` is empty until the rebuilt KeyframeSequences are uploaded; with no clips the skin follows the gameplay bones. The Werewolf, Witch and Ghost controllers are unchanged; the duplicated controller shape is recorded in `docs/graph/GRAPHIFY_G1_FINDINGS.md` (IMPORTANT 2) for a later extraction.
+
+## Studio validation (2026-10-12)
+
+The user imported `SS_Skeleton_Default.fbx` with the real 3D Importer, Upload OFF. Template: `ReplicatedStorage.SpikeAssets.SS_Skeleton_Default_FBX` (`SkinImported.prepareTemplate`), `workspace.SkinImport_skel` set; raw import kept at `ServerStorage.SK_Import`.
+
+| Check | Result |
+|---|---|
+| Import | 20 bones (16 contract + `X_Jaw`, `X_Brow`, `X_Eye_L/R`), exact hierarchy, every leaf kept; Body + Face MeshParts; 7 sockets at their Blender positions; Body size 4.46 × 6.01 × 2.99 (matches Blender) |
+| Studio SkinValidator | **PASS** (root-relative): top 6.01, width 4.46, carry gap 1.44, bones and sockets present, physics flags clean |
+| Material | Body: colour + roughness `SurfaceAppearance`; Face: colour + emissive mask (EmissiveStrength 1.5, as the other monsters). Warm bone-cream, dark plum cavities; no cold-grey regression; distinct beside the Werewolf, Witch and Ghost by day and at night |
+| Read | Heavy brow shelf, under-slung lantern jaw with teeth, barrel ribs, chunky fists, deliberate gaps; no bead-chain limbs, no ladder ribs, not a stock cartoon skeleton |
+| **Defect found: inside-out islands** | The ember slits showed as dark sockets with thin yellow crescents. Depth probes and a body-transparency test proved the placement correct (slit front −1.708, socket floor −1.60…−1.66): the slit meshes were **inside-out**, so Roblox (which back-face culls) drew only their back cap and side walls. A signed-volume scan found **17 of 66 body islands** inside-out too (brow, limb shafts, feet, a shoulder cap, a jaw tusk, a cheek piece), rendering as their interiors. Blender draws back faces, so its renders hid it. **Fix:** `build_skeleton.outward()` (commit `a9c95f1`); rebuilt, rebaked, validator PASS, 0 inside-out islands in the re-exported FBX. **Needs a re-import** (bones unchanged, so the KeyframeSequences stay valid). |
+| Gameplay neutrality (Skeleton skin on the measured dummy) | Mass 14.2551; heavy 37.48 [37.22–37.72] (baseline 37.15–38.38); light 6.20; ragdoll 0.747 s; spatial queries return 0 visual parts; skin parts client-only, CanCollide/CanQuery/CanTouch off, massless, `SpikeCosmetic`; drift 0 |
+| Carry | Pumpkin at `(0, 5.50, −1.50)` in HRP space (`CarryOffset`); beacon outline on the skin; curl tether from the skull-top `HatAttachment` (2.81 above HRP) to the pumpkin; face and jaw clear |
+| Ragdoll on the real skin | Mid-collapse and heavy-hit ragdoll snapshots: skull, jaw, barrel and fists stay readable; no chunk explosion; no R15 leakage |
+| Rattle runtime (no clips yet) | Server: `collEnd`/`ragEnd` 0.5 s, `reasmAt` at 0.516 with the shove; a heavy hit at 0.2 s clears `collEnd` with no `reasmAt` and extends the ragdoll. Client `SkeletonAnim`: `Collapse 0.000 → Reassembled 0.465`, and `Collapse 0.000 → Broken 0.200`. Gameplay never waits on a marker. |
+| Clips on the real skin | The four KeyframeSequences posed onto template clones: **max bone error 0.00001 studs, 0.028°** against direct Blender-sample posing (no flips). Rattle reads brace → burst (skull up, jaw loose, fists wide) → loose → re-snap → drop → settle, no garbage; carry fist rises beside the skull toward the pumpkin; run is a wide-fisted knuckle lope |
+
+Note: the session's Ghost template (`SS_Ghost_Default_FBX`) was never run through `prepareTemplate`, so it fails only the physics flags in the Studio validator; the runtime sanitize covers it. Not changed.
+
+**KeyframeSequences** (built in `ServerStorage.SK_Anim` from `SS_Skeleton_Clips.json` with `WerewolfReview.keyframeSequence`; not uploaded):
+
+| Name | Priority | Loop | Keyframes | Notes |
+|---|---|---|---|---|
+| `SS_Skeleton_Idle` | Idle | yes | 73 | |
+| `SS_Skeleton_Run` | Movement | yes | 21 | Footstep 0, 10 |
+| `SS_Skeleton_Carry` | Action | yes | 73 | HRP, LowerTorso and legs masked (weight 0) |
+| `SS_Skeleton_Rattle` | Action2 | no | 25 | WindupStart, Collapse, VFX, SFX 0; Reassemble, AttackRelease, Impact, VFX, SFX, CameraImpulse 15; Recovery 18 |
+
+**Session-only state:** `ServerStorage.SK_Anim`, `SK_Import`, `SpikeAssets.SS_Skeleton_Default_FBX` and `SkinImport_skel` live in this Studio session and survive only if the place is saved.
+
+## Resume point (after Studio validation)
+
+**User actions (one Studio sitting):**
+1. **Re-import** `art/export/skeleton/default/SS_Skeleton_Default.fbx` (outward normals) with **Upload to Roblox unchecked**, verified on screen.
+2. **Save to Roblox** the four KeyframeSequences in `ServerStorage.SK_Anim` with Creator **RolaWorks**, verified on screen, and share the four asset IDs.
+
+**Then (agent):** replace the template with the re-import (`prepareTemplate`), recheck the eyes and brow, put the IDs in `SkeletonAnim.CLIPS`, single-client runtime validation with the real clips (Rattle over the ragdoll, markers, heavy-hit break), then the 2-client gate.

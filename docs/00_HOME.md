@@ -13,7 +13,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 | Ghost | **PRODUCTION-READY DEFAULT MONSTER**, pending later phone/performance validation |
 | Skeleton | **ACTIVE PRODUCTION.** Silhouette closed: D "Maw Bruiser" selected (Rounds 1–2b). Rig-fit, face rig, production builder, material, deformation, clips and FBX export PASS; runtime controller written. |
 
-**Next action:** Skeleton Studio local import (Upload OFF) → KeyframeSequences → manual RolaWorks animation upload → runtime validation → 2-client gate. No further silhouette rounds. Live status: [skeleton-production.md](art/skeleton/skeleton-production.md).
+**Next action:** Skeleton re-import (normals fix, Upload OFF) and manual RolaWorks upload of the four KeyframeSequences in `ServerStorage.SK_Anim` → runtime validation → 2-client gate. No further silhouette rounds. Live status: [skeleton-production.md](art/skeleton/skeleton-production.md).
 
 ## Core gameplay
 
