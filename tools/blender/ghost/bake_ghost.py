@@ -31,7 +31,9 @@ GLASS = (0.66, 0.63, 0.8)
 UNDER = (0.2, 0.14, 0.32)
 CROWN = (0.82, 0.8, 0.92)
 INNER = (0.85, 0.9, 0.98)
-FACE = {2: (0.03, 0.015, 0.05), 3: (0.6, 0.95, 0.72), 4: (1.0, 1.0, 0.95), 5: (0.08, 0.02, 0.09)}  # by g2 palette index
+FACE = {2: (0.03, 0.015, 0.05), 3: (0.3, 0.92, 0.55), 4: (0.92, 1.0, 0.9), 5: (0.08, 0.02, 0.09)}  # by g2 palette index
+# Iris mint is saturated on purpose: at the importer's emissive strength 1.5 a pale mint blew out to
+# white in Studio. It stays green of cyan (cyan is the Phase signal).
 
 
 def body_material(image):
