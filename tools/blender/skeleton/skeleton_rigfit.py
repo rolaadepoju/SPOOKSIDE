@@ -42,15 +42,20 @@ OUT = os.path.join(REPO, "art", "blender", "monsters", "skeleton", "explore", "S
 RENDERS = sk.RENDERS
 TILES = os.environ.get("SS_TILES", os.path.join(tempfile.gettempdir(), "ss_skeleton_tiles"))
 
-SKULL_C = Vector((0.0, -0.35, 5.05))
+SKULL_C = Vector((0.0, -0.55, 5.05))  # forward of the barrel so the jaw can swing clear of the chest
 DOME = (1.1, 1.0, 0.95)
-JAW = (1.05, 0.66, 0.42, 0.14, 0.48, 0.08, 4)  # w, d, h, drop, jut, skew, roll
-JAW_HINGE = Vector((0.0, -0.25, 4.3))
+JAW = (1.05, 0.56, 0.42, 0.14, 0.5, 0.08, 4)  # w, d, h, drop, jut, skew, roll
 
 
 def jaw_center():
     jw, jd, jh, drop, jut, skew, _ = JAW
     return Vector((SKULL_C.x + skew, SKULL_C.y - jut, SKULL_C.z - DOME[2] - drop - jh))
+
+
+def jaw_hinge():
+    """At the jaw's top-back corner: opening drops the chin forward-down instead of swinging the
+    jaw back into the chest."""
+    return jaw_center() + Vector((0, JAW[1] * 0.85, JAW[2] * 0.9))
 
 
 # ---- rig ----------------------------------------------------------------------------------------
@@ -63,7 +68,7 @@ def open_rig():
     bpy.ops.object.mode_set(mode="EDIT")
     eb = arm.data.edit_bones
     jaw = eb.new("X_Jaw")
-    jaw.head = JAW_HINGE
+    jaw.head = jaw_hinge()
     jaw.tail = jaw_center() + Vector((0, -0.4, 0))  # points forward-down along the jaw
     jaw.parent = eb["Head"]
     jaw.use_deform = True
@@ -95,7 +100,7 @@ def skull_parts():
 
 
 def torso(bm):
-    sk.rbarrel(bm, (0, 0.15, 3.42), 1.15, 0.92, 1.55, [(0.5, 0.5, 0.42, 5.86), (-0.08, 0.5, 0.42, 5.86), (-0.6, 0.38, 0.6, 5.1)],
+    sk.rbarrel(bm, (0, 0.24, 3.42), 1.15, 0.86, 1.55, [(0.5, 0.5, 0.42, 5.86), (-0.08, 0.5, 0.42, 5.86), (-0.6, 0.38, 0.6, 5.1)],
                lean=-0.1)
     sk.slab(bm, (1.2, 0.05, 4.16), (0.5, 0.46, 0.34), sk.BONE, p=0.75)  # shoulder caps: the left one higher
     sk.slab(bm, (-1.18, 0.05, 4.06), (0.52, 0.48, 0.34), sk.BONE, p=0.75)
@@ -160,8 +165,8 @@ def rigid(obj, arm):
 
 
 SOCKETS = [  # cosmetic sockets (rig contract): name, bone, offset from the bone head (rest)
-    ("HatAttachment", "Head", (0, -0.35, 1.71)),  # top of the skull dome
-    ("FaceFrontAttachment", "Head", (0, -1.35, 0.71)),
+    ("HatAttachment", "Head", (0, SKULL_C.y, SKULL_C.z + DOME[2] - 4.29)),  # top of the skull dome
+    ("FaceFrontAttachment", "Head", (0, SKULL_C.y - DOME[1], SKULL_C.z - 4.29 - 0.05)),
     ("BodyBackAttachment", "UpperTorso", (0, 1.15, 1.0)),
     ("SS_TrailTop", "UpperTorso", (0, 1.0, 1.61)),
     ("SS_TrailBottom", "LowerTorso", (0, 0.6, -0.24)),

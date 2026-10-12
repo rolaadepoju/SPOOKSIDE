@@ -7,7 +7,7 @@
 |---|---|---|
 | Silhouette Rounds 1–2 | DONE: D Maw Bruiser | `skeleton-silhouette.md`, `art/renders/skeleton/s2b_*` |
 | Rig-fit blockout | DONE | below; `rigfit_poses.png`, `rigfit_xray.png` |
-| Face rig and expressions | next | |
+| Face rig and expressions | DONE | below; `face_expressions.png` |
 | Production builder, material, deformation, clips, export | to do | |
 
 ## Rig-fit blockout (2026-10-12)
@@ -30,5 +30,19 @@
 | Humanoid read | **PASS**: no avatar shoulders, elbows or knees; joints are bold gaps between chunky bones |
 | Ragdoll | **PASS**: ragdoll and an extreme ragdoll (torso and head at limits, arms overhead, legs split) stay a readable skull, jaw, barrel and fists; no explosion, no beige pile |
 | Rattle Apart prep | Rigid chunks per bone, so the collapse can separate and re-snap them cleanly; the brace pose tucks the fists in front of the skull |
-| Carry clearance (gap = distance − 1.75) | rest 1.09, idle 1.11, run 1.24, carry 0.69, throw 1.25, brace 1.28, hit 1.43, ragdoll 1.03, extreme ragdoll 0.49, get-up 1.49, carry wobble 0.69: **PASS** in every pose |
+| Carry clearance (gap = distance − 1.75) | rest 1.04, idle 1.09, run 1.26, carry 0.69, throw 1.33, brace 1.33, hit 1.32, ragdoll 1.03, extreme ragdoll 0.49, get-up 1.60, carry wobble 0.69 (after the face-pass skull move): **PASS** in every pose |
 | Carry read | The big right fist rises beside the skull toward the pumpkin; the face and jaw stay visible |
+
+## Face rig and expressions (2026-10-12)
+
+- **Script:** `tools/blender/skeleton/skeleton_face.py`; evidence `art/renders/skeleton/face_expressions.png` (face close-up on top, elevated gameplay camera below).
+- **No flesh, no lips:** the face is carved construction. Four X_ bones under Head:
+  - `X_Jaw`: opens, clenches and skews the lantern jaw (the main expression piece);
+  - `X_Brow`: tilts the brow shelf down over the sockets (squint, grit) or up (shock), and rolls it (the one-sided stubborn scowl);
+  - `X_Eye_L` / `X_Eye_R`: slide the ember carved-light slits inside the sockets (focus, glance).
+  - The sockets stay on the skull, so the brow lowering over them is the squint.
+- **Expressions:** idle stubborn (rolled scowl, jaw set), attack grit (brow down, squint, jaw clenched), hit (brow up, jaw dropped and skewed), collapse surprise (brow high, jaw wide), victory (cocked scowl, open grin, fist up). All read from the gameplay camera.
+- **Fixes during the pass:**
+  - The jaw's first hinge sat above its centre, so opening swung it back into the barrel (hit and collapse lost the jaw). The hinge is now at the jaw's top-back corner, the skull sits further forward and the barrel slightly back: opening drops the chin.
+  - The ember slits are larger (0.6 × 0.34 of the socket) so they read at gameplay distance.
+- X bones so far: Jaw, Brow, Eye ×2 = 4; maximum depth 2.

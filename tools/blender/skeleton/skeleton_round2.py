@@ -280,7 +280,7 @@ def rbarrel(bm, c, R, D, H, bands, lean=-0.2, droop=0.38):
     slab(bm, c + Vector((0, D * 0.96, 0)), (0.28, 0.22, H * 0.48), SHADE, up=up, p=0.75)
 
 
-def rskull(bm, c, dome, tilt, brow, sockets, cheeks, jaw, look=(0.0, 0.0), missing=2, jaw_bm=None):
+def rskull(bm, c, dome, tilt, brow, sockets, cheeks, jaw, look=(0.0, 0.0), missing=2, jaw_bm=None, brow_bm=None, eye_bms=None, ember=(0.45, 0.2)):
     """Rounder carved skull: the dome rises above a brow shelf; deep angled sockets with ember slits;
     a big separate lantern jaw (w, d, h, drop, jut, skew, roll) under a visible gap."""
     c = Vector(c)
@@ -289,14 +289,15 @@ def rskull(bm, c, dome, tilt, brow, sockets, cheeks, jaw, look=(0.0, 0.0), missi
     rx, ry, rz = dome
     slab(bm, c, (rx, ry, rz), BONE, up=up, p=0.85, taper=(0.06, 0.0))
     bw, bd, bh, broll = brow
-    slab(bm, c + Vector((0, -ry * 0.72, rz * 0.1)), (bw, bd, bh), BONE,
+    slab(brow_bm or bm, c + Vector((0, -ry * 0.72, rz * 0.1)), (bw, bd, bh), BONE,
          up=(math.sin(math.radians(broll)), 0, math.cos(math.radians(broll))), p=0.68, taper=(0.12, 0.3))
     face_y = c.y - ry * 0.88
-    for side, (dx, dz, w, h, roll) in zip((1, -1), sockets):
+    for i, (side, (dx, dz, w, h, roll)) in enumerate(zip((1, -1), sockets)):
         sc = Vector((c.x + dx * side, face_y, c.z + dz))
         sup = (math.sin(math.radians(roll * side)), 0, math.cos(math.radians(roll * side)))
         slab(bm, sc, (w, 0.24, h), PLUM, up=sup, p=0.65, taper=(0.35, 0.0))
-        slab(bm, sc + Vector((look[0], -0.22, look[1] - h * 0.1)), (w * 0.45, 0.06, max(0.05, h * 0.2)), EMBER, up=sup, p=0.6)
+        slab(eye_bms[i] if eye_bms else bm, sc + Vector((look[0], -0.22, look[1] - h * 0.1)),
+             (w * ember[0], 0.06, max(0.05, h * ember[1])), EMBER, up=sup, p=0.6)
     for side, k in zip((1, -1), cheeks):
         slab(bm, (c.x + side * rx * 0.74, c.y - ry * 0.52, c.z - rz * 0.52), (0.4 * k, 0.4 * k, 0.3 * k), BONE, p=0.7)
     slab(bm, (c.x, face_y + 0.03, c.z - rz * 0.38), (0.13, 0.14, 0.16), PLUM, p=0.65, taper=(-0.6, 0))
