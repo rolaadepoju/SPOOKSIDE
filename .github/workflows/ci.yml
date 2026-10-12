@@ -17,7 +17,13 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Check formatting
-        run: stylua --check src
+        run: stylua --check src tests
 
       - name: Lint
-        run: selene src
+        run: selene src tests
+
+      - name: Headless Luau tests
+        run: node tools/tests/run-luau-tests.mjs
+
+      - name: Type check pure modules
+        run: node tools/tests/typecheck.mjs

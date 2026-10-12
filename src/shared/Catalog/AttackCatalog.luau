@@ -1,0 +1,179 @@
+--!strict
+-- Data-driven registry of Monster Attacks (docs/architecture/MONSTER_AND_ATTACK_EXPANSION.md §3).
+--
+-- An attack names the server behavior that implements it and carries that behavior's tunables.
+-- Gameplay code looks attacks up by id and dispatches on `behavior`; it never branches on a
+-- monster name. Several attacks may share one behavior with different tunables. Replicated to
+-- clients, so nothing here is secret, and the server never trusts a client's copy of a value.
+--
+-- The four starter attacks reproduce the proven greybox behaviors exactly; their tunables are the
+-- greybox values from greybox/shared/SimConfig.luau and remain starting points, not final tuning.
+
+export type Tunables = { [string]: number | boolean }
+
+export type AttackStatus = "live" | "disabled"
+
+-- How the attack behaves while its user carries the pumpkin.
+--   normal       same as uncarried
+--   variant      uses `carrierTunables` in place of the matching `tunables` keys
+--   dropsPumpkin using it drops the pumpkin first
+--   blocked      cannot be used while carrying
+export type CarrierRule = "normal" | "variant" | "dropsPumpkin" | "blocked"
+
+export type UnlockRule = {
+	kind: "starter" | "earned" | "event",
+	mastery: number?, -- Monster Mastery level required ("earned")
+	coins: number?, -- Coin price ("earned")
+	source: string?, -- event or challenge id ("event")
+}
+
+export type AttackDef = {
+	id: string,
+	displayName: string,
+	description: string,
+	monster: string,
+	behavior: string,
+	tunables: Tunables,
+	carrier: CarrierRule,
+	carrierTunables: Tunables?,
+	unlock: UnlockRule,
+	trial: boolean,
+	status: AttackStatus,
+	featureFlag: string?,
+}
+
+local STARTER: UnlockRule = table.freeze({ kind = "starter" }) :: any
+
+local definitions: { AttackDef } = {
+	{
+		id = "pounce",
+		displayName = "Pounce",
+		description = "Crouch, then lunge. Lands one heavy hit on the first monster in reach.",
+		monster = "werewolf",
+		behavior = "Pounce",
+		tunables = {
+			COOLDOWN = 7,
+			WINDUP = 0.15,
+			SPEED = 75,
+			LIFT = 30,
+			DURATION = 0.35,
+			HIT_RADIUS = 4.5,
+			HEAVY = true,
+		},
+		carrier = "variant",
+		carrierTunables = {
+			SPEED = 40,
+			LIFT = 0,
+			DURATION = 0.2,
+			HEAVY = false,
+		} :: Tunables,
+		unlock = STARTER,
+		trial = false,
+		status = "live",
+	},
+	{
+		id = "hex_gust",
+		displayName = "Hex Gust",
+		description = "A cone of wind that shoves monsters away and nudges a loose pumpkin.",
+		monster = "witch",
+		behavior = "HexGust",
+		tunables = {
+			COOLDOWN = 6,
+			WINDUP = 0.2,
+			RANGE = 12,
+			HALF_ANGLE = 30,
+			PUMPKIN_NUDGE = 40,
+			PUMPKIN_NUDGE_UP = 12,
+		},
+		carrier = "normal",
+		unlock = STARTER,
+		trial = false,
+		status = "live",
+	},
+	{
+		id = "phase_glide",
+		displayName = "Phase Glide",
+		description = "Glide through the night, shrugging off light hits. The fuse burns faster.",
+		monster = "ghost",
+		behavior = "PhaseGlide",
+		tunables = {
+			COOLDOWN = 6,
+			DURATION = 0.6,
+			SPEED = 35,
+			HEAT_MULT = 2,
+		},
+		carrier = "normal",
+		unlock = STARTER,
+		trial = false,
+		status = "live",
+	},
+	{
+		id = "rattle_apart",
+		displayName = "Rattle Apart",
+		description = "Fall to pieces, ignore light hits, then snap back together with a shove.",
+		monster = "skeleton",
+		behavior = "RattleApart",
+		tunables = {
+			COOLDOWN = 8,
+			DURATION = 0.5,
+			RADIUS = 8,
+		},
+		carrier = "dropsPumpkin",
+		unlock = STARTER,
+		trial = false,
+		status = "live",
+	},
+}
+
+local byId: { [string]: AttackDef } = {}
+for _, def in definitions do
+	assert(byId[def.id] == nil, "duplicate attack id " .. def.id)
+	table.freeze(def.tunables)
+	if def.carrierTunables then
+		table.freeze(def.carrierTunables)
+	end
+	byId[def.id] = table.freeze(def)
+end
+table.freeze(definitions)
+
+local AttackCatalog = {}
+
+function AttackCatalog.get(id: string): AttackDef?
+	return byId[id]
+end
+
+-- Every attack, in declaration order.
+function AttackCatalog.all(): { AttackDef }
+	return definitions
+end
+
+function AttackCatalog.forMonster(monsterId: string): { AttackDef }
+	local list = {}
+	for _, def in definitions do
+		if def.monster == monsterId then
+			table.insert(list, def)
+		end
+	end
+	return list
+end
+
+-- The tunables to use for one activation. Carrier variants override only the keys they declare.
+function AttackCatalog.tunablesFor(def: AttackDef, carrying: boolean): Tunables
+	local overrides = def.carrierTunables
+	if not carrying or def.carrier ~= "variant" or not overrides then
+		return def.tunables
+	end
+	local merged = table.clone(def.tunables)
+	for key, value in overrides do
+		merged[key] = value
+	end
+	return table.freeze(merged)
+end
+
+function AttackCatalog.number(def: AttackDef, key: string, carrying: boolean?): number
+	local value = AttackCatalog.tunablesFor(def, carrying == true)[key]
+	assert(typeof(value) == "number", string.format("attack %s has no number %s", def.id, key))
+	return value :: number
+end
+
+return table.freeze(AttackCatalog)
