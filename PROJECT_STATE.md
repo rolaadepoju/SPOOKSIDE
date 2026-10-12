@@ -539,9 +539,9 @@ The branch is `art/werewolf-production`, not merged. Production `src/`, main and
 
 **Witch status: PRODUCTION-READY DEFAULT WITCH** (2026-10-11), pending real-device phone and performance validation.
 
-| Ghost (Blender side) | DONE: R2H "Pull Hook" silhouette, rig-fit, face rig, milk-glass material, Phase look, deformation, 4 clips, FBX and clip samples; GhostAnim runtime written | `docs/art/ghost/ghost-production.md` |
+| Ghost | Blender side DONE; Studio import VALIDATED (26 bones, 7 sockets, materials, neutrality, deformation, carry); Phase look reworked to ForceField after Studio proved Highlights skip transparent parts; 4 KeyframeSequences built in `ServerStorage.GH_Anim`, awaiting upload | `docs/art/ghost/ghost-production.md` |
 
-**Next:** the user imports `art/export/ghost/default/SS_Ghost_Default.fbx` in Studio (Upload OFF). Then the agent validates it and builds the clips, and the user saves them under RolaWorks (hard stop). Resume point: `docs/art/ghost/ghost-production.md`.
+**Next:** the user saves the 4 Ghost KeyframeSequences in `ServerStorage.GH_Anim` to Roblox under RolaWorks (hard stop) and re-imports the re-exported FBX (saturated iris). Then the agent fills `GhostAnim.CLIPS` and runs the 2-client gate. Resume point: `docs/art/ghost/ghost-production.md`.
 
 ## Monetization: cosmetic only (locked 2026-10-07)
 

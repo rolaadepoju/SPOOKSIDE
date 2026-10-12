@@ -8,8 +8,9 @@
 | Rig-fit blockout | DONE | below; `rigfit_poses.png`, `rigfit_xray.png` |
 | Face rig, material, Phase look | DONE | below; `face_expressions.png`, `key_poses.png`, `mat_*.png` |
 | Deformation, animation clips, export | DONE | below; `deform_poses.png`, `anim_*.png` |
-| Runtime controller (spike) | WRITTEN, not yet run | below |
-| Studio import and runtime | BLOCKED on the user: import with Upload OFF, then clip uploads | resume point below |
+| Runtime controller (spike) | RUN in play mode (Phase look reworked, carry beacon added) | below |
+| Studio import and validation | DONE | "Studio validation" below |
+| Clip upload | BLOCKED on the user: save the 4 KeyframeSequences under RolaWorks | resume point below |
 
 ## Rig-fit blockout (2026-10-11)
 
@@ -99,7 +100,7 @@ The glide pitch was reduced from 33° to 19° (and the run lean to 13–24°) so
   - Face: 8 groups, emissive.
 - `export_witch_poses.py` (generalized: `-- <out.json> SS_Ghost_`) → `art/export/ghost/animations/SS_Ghost_Clips.json`, for the proven Studio KeyframeSequence build (not FBX animation import, which flipped the Witch).
 
-## Runtime controller (written, not yet run in Studio)
+## Runtime controller (run in Studio play mode)
 
 **`spikes/character/shared/GhostAnim.luau`** (spike code; routed in `spikes/character/client/init.client.luau`). It follows the Witch's verified pattern, driven only by replicated authoritative state:
 - locomotion from root velocity;
@@ -108,26 +109,51 @@ The glide pitch was reduced from 33° to 19° (and the run lean to 13–24°) so
 - nothing while ragdolled.
 
 **Phase look:**
-- The **body** MeshPart drops to 0.55 transparency (a review value).
-- A cyan `Highlight` outline appears.
+- The **body** MeshPart swaps to the cyan ForceField material (see "Studio validation": the original 0.55 transparency + `Highlight` rim rendered as plain transparency).
 - A cyan-to-lavender echo `Trail` runs from `SS_TrailTop` to `SS_TrailBottom` (the tail curl).
 - The **face** MeshPart stays opaque.
 - The look lasts the server duration (0.6 s).
 
 `CLIPS` is empty until the rebuilt KeyframeSequences are uploaded. The Phase look works without clips; with no clips the skin follows the gameplay bones.
 
+## Studio validation (2026-10-11)
+
+The user imported the FBX with the real 3D Importer, Upload OFF. The template is `ReplicatedStorage.SpikeAssets.SS_Ghost_Default_FBX`, with `SkinImport_ghost` set; the raw import is kept at `ServerStorage.GH_Import`.
+
+| Check | Result |
+|---|---|
+| Import | 26 bones (16 contract + 10 `X_`), exact hierarchy; Body + Face MeshParts; Studio SkinValidator PASS (top 6.15, width 3.73, carry gap 1.29) |
+| Sockets | All 7 at their Blender positions in template space |
+| Material | Body: colour + roughness (milk glass); Face: emissive mask. The pale mint iris blew out to white at the importer's emissive strength, so `bake_ghost.py` now bakes a saturated mint (re-exported; needs a re-import). The session template uses `EmissiveTint (0.45, 1, 0.65)` as a stand-in. |
+| Look | Pull Hook, tail hook, waist, carved eyes, dark thief mitt and glossy milk glass all survive; same game as the Werewolf and Witch. From the front-right 3/4 the curl hides, but the face, mitt arm and hover still read: documented, no redesign. |
+| Gameplay neutrality | Mass 14.2551; heavy hit 37.82 (baseline range 37.15–38.38); light 6.16; ragdoll 0.754 s; spatial queries return 0 visual parts; the skin is client-only, CanCollide/CanQuery off |
+| Clips on the real skin | The 4 KeyframeSequences posed onto template clones: no flips, faces read, the carry mitt rises beside the head |
+| Deformation (runtime) | Heavy-hit ragdoll snapshots (0.2 s airborne, 0.5 s down, 1.6 s get-up) and a synthetic extreme (torso 60°, arms ±120°, legs split): no tears or spikes; mitt and nub intact. Under a hard airborne torso bend the wrapper waist creases briefly. Acceptable. |
+| Carry | Production point `(0, 5.5, −1.5)` (via the `CarryOffset` attribute; the spike's greybox default is `(0, 4.5, 0)`): pumpkin clear of the crown, beacon outline, curl tether from the crown socket, face visible |
+
+**Fixes made in Studio validation:**
+- **Phase look.** Studio proved that a `Highlight` never draws on a part with any `Transparency` (or `LocalTransparencyModifier`, or ForceField). So "body at 0.55 + cyan Highlight rim" rendered as plain transparency. A runtime clone of the skinned body as a rim shell doesn't deform (it stays in rest pose). The Phase body now swaps its SurfaceAppearance (parked, then restored) for the **ForceField** material in the Phase cyan: a see-through body with a bright Fresnel rim. The face stays opaque. Compared at gameplay distance, day and night, against the old look and a cyan-tinted 0.45 glass: it is the only one that reads as phasing; never invisible, tail and face read. In play: the look lasts 0.616 s for the 0.6 s server Phase, and the original material, colour and SurfaceAppearance come back.
+- **Echo trail.** Was a broad, solid slab; now 0.16 s, tapering width (1 → 0.2), 0.55 → 1 transparency, emission 0.6. Moving, it reads as a short streak from the upper back to the tail curl, behind the motion; not a second body, no particles, and nowhere near the pumpkin.
+- **Socket offset (all imported skins).** `SkinImported` put the skin's `RootPart` on the gameplay HumanoidRootPart, but the imported RootPart is at the ground with the HRP bone 3.19 above it. So every RootPart socket (trail, hat, face, VFX) rendered 3.19 studs high. The root now goes the HRP bone's rest offset below; bones are driven in world space, so the mesh is unchanged (HRP bone error 0.0000). The Werewolf and Witch tether code positions in world space and is unaffected.
+- **Carry beacon.** `GhostAnim` now shows the carrier beacon and curl tether (from `HatAttachment`), cleared on drop or ragdoll, like the Werewolf and Witch. During Phase while carrying, the beacon outline skips the ForceField body (Highlight limit); the tether stays.
+
+**KeyframeSequences** (built in `ServerStorage.GH_Anim` from `SS_Ghost_Clips.json` with `WerewolfReview.keyframeSequence`):
+
+| Name | Priority | Loop | Keyframes | Notes |
+|---|---|---|---|---|
+| `SS_Ghost_Idle` | Idle | yes | 73 | |
+| `SS_Ghost_Run` | Movement | yes | 21 | |
+| `SS_Ghost_Carry` | Action | yes | 73 | HRP, LowerTorso, legs and `X_Tail_*` masked (weight 0) |
+| `SS_Ghost_Phase` | Action2 | no | 31 | Markers: WindupStart 0; AttackRelease, PhaseStart, TrailOn, VFX, SFX, CameraImpulse 3; TrailOff 20; Recovery 22 |
+
 ## Resume point (2026-10-11)
 
-**Everything Blender-side is done:** silhouette, rig-fit, face rig, material, Phase look, deformation, clips, FBX export and clip samples.
+**Done:** Blender side, Studio import validation and the 4 KeyframeSequences.
 
-**Remaining gates need the user, as with the Witch.** One Studio sitting:
-1. **Import** `art/export/ghost/default/SS_Ghost_Default.fbx` with **Upload to Roblox unchecked**, verified on screen.
-2. The agent then:
-   - prepares `SpikeAssets.SS_Ghost_Default_FBX` and sets `SkinImport_ghost`;
-   - validates the import (26 bones, 7 sockets, materials, neutrality);
-   - builds the 4 KeyframeSequences from `art/export/ghost/animations/SS_Ghost_Clips.json` with `WerewolfReview.keyframeSequence`.
-3. **Save to Roblox** the 4 KeyframeSequences under **RolaWorks**. This is a hard stop: it is the user's action.
-4. The agent then fills in `GhostAnim.CLIPS` and runs:
+**Remaining gates need the user:**
+1. **Save to Roblox** the 4 KeyframeSequences in `ServerStorage.GH_Anim` under **RolaWorks** (hard stop: the user's action), and send the IDs.
+2. **Re-import** `art/export/ghost/default/SS_Ghost_Default.fbx` (saturated iris), Upload OFF. Until then the session template's `EmissiveTint` stands in.
+3. The agent then fills in `GhostAnim.CLIPS` and runs:
    - runtime playback;
    - markers against the Phase start;
    - the Phase look in a real night map;

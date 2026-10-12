@@ -7,11 +7,14 @@
 -- while ragdolled. Clip IDs stay empty until the rebuilt KeyframeSequences are uploaded; the Phase
 -- look works without them.
 --
--- Phase look (art bible: never practically invisible): the BODY fades to partial opacity with a
--- cyan outline (the Phase gameplay signal) and a short echo ribbon from the back to the tail curl,
--- while the FACE mesh stays fully opaque so the expression reads through Phase.
+-- Phase look (art bible: never practically invisible, never plain Transparency): the BODY swaps its
+-- milk-glass SurfaceAppearance for the ForceField material in the Phase cyan, a see-through body with
+-- a bright Fresnel rim, plus a short echo ribbon from the back to the tail curl. The FACE mesh stays
+-- fully opaque so the expression reads through Phase. Not a Highlight: Studio proved a Highlight never
+-- draws on a part with any transparency, so "fade + cyan outline" rendered as plain transparency.
 -- Gameplay never waits on any of this.
 
+local Presentation = require(script.Parent.Presentation)
 local SkinImported = require(script.Parent.SkinImported)
 
 local GhostAnim = {}
@@ -28,7 +31,6 @@ local PRIORITY = {
 GhostAnim.CLIPS = CLIPS
 
 local PHASE_DURATION = 0.6 -- SimConfig.ABILITIES.ghost.DURATION (server-authoritative)
-local PHASE_TRANSPARENCY = 0.55 -- review value, not locked
 local PHASE_CYAN = Color3.fromRGB(70, 235, 255)
 local RUN_THRESHOLD = 2
 local RUN_REFERENCE = 14 -- studs/s at 1x (no feet: matched by eye)
@@ -39,6 +41,9 @@ type State = {
 	phEnd: number,
 	phaseUntil: number,
 	phaseLook: { Instance }?,
+	milkGlass: SurfaceAppearance?,
+	bodyLook: { material: Enum.Material, color: Color3 }?,
+	carrierCleanup: (() -> ())?,
 	ragdolled: boolean,
 }
 
@@ -76,6 +81,9 @@ local function attach(model: Model, skin: Model): State?
 		phEnd = num(model, "phEnd"),
 		phaseUntil = 0,
 		phaseLook = nil,
+		milkGlass = nil,
+		bodyLook = nil,
+		carrierCleanup = nil,
 		ragdolled = false,
 	}
 	for name, id in CLIPS do
@@ -107,17 +115,16 @@ local function phaseOn(s: State)
 	if not (body and root) then
 		return
 	end
-	body.Transparency = PHASE_TRANSPARENCY
-	local outline = Instance.new("Highlight")
-	outline.Name = "SS_PhaseRim"
-	outline.FillColor = PHASE_CYAN
-	outline.FillTransparency = 0.85
-	outline.OutlineColor = PHASE_CYAN
-	outline.OutlineTransparency = 0.1
-	outline.DepthMode = Enum.HighlightDepthMode.Occluded
-	outline.Adornee = body
-	outline.Parent = s.skin
-	local look: { Instance } = { outline }
+	-- The SurfaceAppearance overrides the material, so it is parked (not destroyed) for the Phase.
+	local milkGlass = body:FindFirstChildOfClass("SurfaceAppearance")
+	if milkGlass then
+		milkGlass.Parent = nil
+	end
+	s.milkGlass = milkGlass
+	s.bodyLook = { material = body.Material, color = body.Color }
+	body.Material = Enum.Material.ForceField
+	body.Color = PHASE_CYAN
+	local look: { Instance } = {}
 	local top = root:FindFirstChild("SS_TrailTop", true) :: Attachment?
 	local bottom = root:FindFirstChild("SS_TrailBottom", true) :: Attachment?
 	if top and bottom then
@@ -125,12 +132,13 @@ local function phaseOn(s: State)
 		echo.Name = "SS_PhaseEcho"
 		echo.Attachment0 = top
 		echo.Attachment1 = bottom
-		echo.Lifetime = 0.22
+		echo.Lifetime = 0.16 -- fades fast: a direction read, not a second body
 		echo.MinLength = 0.05
 		echo.FaceCamera = true
-		echo.LightEmission = 0.35
+		echo.LightEmission = 0.6
+		echo.WidthScale = NumberSequence.new(1, 0.2) -- tapers toward the tail of the streak
 		echo.Color = ColorSequence.new(PHASE_CYAN, Color3.fromRGB(150, 130, 210))
-		echo.Transparency = NumberSequence.new(0.45, 1)
+		echo.Transparency = NumberSequence.new(0.55, 1)
 		echo.Parent = root
 		table.insert(look, echo)
 	end
@@ -140,8 +148,16 @@ end
 local function phaseOff(s: State)
 	local body = s.skin:FindFirstChild("SS_Ghost_Default_Body") :: BasePart?
 	if body then
-		body.Transparency = 0
+		if s.bodyLook then
+			body.Material = s.bodyLook.material
+			body.Color = s.bodyLook.color
+		end
+		if s.milkGlass then
+			s.milkGlass.Parent = body
+		end
 	end
+	s.milkGlass = nil
+	s.bodyLook = nil
 	for _, instance in s.phaseLook or {} do
 		instance:Destroy()
 	end
@@ -173,6 +189,10 @@ function GhostAnim.step(models: { Model })
 			end
 			if s.phaseLook then
 				phaseOff(s)
+			end
+			if s.carrierCleanup then
+				(s.carrierCleanup :: () -> ())()
+				s.carrierCleanup = nil
 			end
 			s.ragdolled = true
 			continue
@@ -219,6 +239,20 @@ function GhostAnim.step(models: { Model })
 			play(tracks.carry, fade)
 		else
 			stop(tracks.carry, fade)
+		end
+		-- Carrier beacon + curl tether follow the authoritative holder, from the crown socket.
+		if carrying and part and not s.carrierCleanup then
+			local rootPart = skin:FindFirstChild("RootPart")
+			local crown = rootPart and rootPart:FindFirstChild("HatAttachment", true)
+			s.carrierCleanup = Presentation.carrier(
+				skin,
+				part,
+				if crown and crown:IsA("Attachment") then crown else nil,
+				model
+			)
+		elseif not carrying and s.carrierCleanup then
+			(s.carrierCleanup :: () -> ())()
+			s.carrierCleanup = nil
 		end
 	end
 end

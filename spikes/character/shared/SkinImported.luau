@@ -28,6 +28,7 @@ type Record = {
 	root: BasePart,
 	gameplayRoot: BasePart,
 	entries: { Entry },
+	rootOffset: CFrame,
 	presentation: boolean,
 	wasPresentation: boolean,
 	blendStart: number,
@@ -117,7 +118,14 @@ function SkinImported.build(model: Model, parent: Instance): Model?
 		end
 	end
 	root.Transparency = 1
-	-- Rest data: the imported root sits on the HumanoidRootPart bone, so root space == rest space.
+	-- Rest data. The imported RootPart sits at the ground with the HumanoidRootPart bone above it
+	-- (3.19 studs on the contract rig), so each frame the root goes that far below the gameplay
+	-- HumanoidRootPart. The bones are driven in world space either way; the offset keeps the
+	-- skin's own sockets (Attachments on RootPart, e.g. SS_TrailTop, HatAttachment) where authored.
+	local hrpBone = root:FindFirstChild("HumanoidRootPart", true) :: Bone?
+	local rootOffset = if hrpBone
+		then CFrame.new(-root.CFrame:PointToObjectSpace(hrpBone.TransformedWorldCFrame.Position))
+		else CFrame.identity
 	local entries: { Entry } = {}
 	for _, name in ORDER do
 		local bone = root:FindFirstChild(name, true) :: Bone?
@@ -147,6 +155,7 @@ function SkinImported.build(model: Model, parent: Instance): Model?
 		root = root,
 		gameplayRoot = gameplayRoot,
 		entries = entries,
+		rootOffset = rootOffset,
 		presentation = false,
 		wasPresentation = false,
 		blendStart = 0,
@@ -162,7 +171,7 @@ function SkinImported.drive()
 			records[model] = nil
 			continue
 		end
-		record.root.CFrame = record.gameplayRoot.CFrame
+		record.root.CFrame = record.gameplayRoot.CFrame * record.rootOffset
 		local ragEnd = model:GetAttribute("ragEnd")
 		local usePresentation = record.presentation
 			and not (typeof(ragEnd) == "number" and ragEnd > 0)
