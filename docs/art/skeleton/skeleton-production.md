@@ -10,7 +10,8 @@
 | Face rig and expressions | DONE | below; `face_expressions.png` |
 | Production builder | DONE: validator PASS | below; `key_poses.png` |
 | Material | DONE: validator PASS | below; `mat_views.png`, `mat_moonkey_face.png`, `mat_lineup_*.png` |
-| Deformation, clips, export | to do | |
+| Deformation | DONE: rigid, stretch 1.000 | below; `deform_poses.png` |
+| Clips, export | to do | |
 
 ## Rig-fit blockout (2026-10-12)
 
@@ -69,3 +70,13 @@
 - **Fix during the pass:** the first bake's ivory went cold grey under moonlight, close to the Ghost's pale milk-glass value, and its bone roughness (0.55) sat outside the art bible range. The ivory, top, edge and shade colours are warmer, the shadow planes cool mauve instead of blue-grey, and the roughness lowered. Under moonlight the Skeleton now reads warm bone-cream against the Ghost's lavender, the Werewolf's brown and the Witch's teal.
 - **Validator:** RESULT PASS after the bake: 7,230 triangles, 2 materials, carry gap 1.54, bounds unchanged.
 - **Same game:** chunky carved toy forms, carved-light ember eyes, the same moonlight; a distinct value and hue identity in the lineup.
+
+## Deformation (2026-10-12)
+
+**Script:** `tools/blender/skeleton/deform_skeleton.py`. Evidence: `deform_poses.png` (the rig-fit suite, Rattle brace and brace-open, victory, and three R15 extremes: arms up, shoulders back, legs split).
+
+- **Edge stretch** (the Witch metric, posed / rest): **1.000 min and max in every pose.** Every chunk is rigid on one bone, so nothing stretches; this verifies the weighting.
+- **Chunk interpenetration** is the Skeleton's real deformation risk. The script counts triangle overlaps between chunks on different bones (BVH), new against rest:
+  - **Clean:** idle, Rattle brace-open, shoulders back, legs split.
+  - **Authored rig-fit reference poses** (run, carry, throw, Rattle brace, hit, get-up, carry wobble, victory): fists and forearms pass through the jaw and skull, and the fists graze the shins in the run. These are blockout reference poses, not clips. **Rule for the clip pass:** every authored key must have zero new overlaps.
+  - **Physics-only poses** (ragdoll, extreme ragdoll, arms up): overlaps are accepted. The visual skin has no collision; the R15 ragdoll limits govern, and the check there is readability (skull, jaw, barrel and fists stay readable, see the rig-fit pass).
