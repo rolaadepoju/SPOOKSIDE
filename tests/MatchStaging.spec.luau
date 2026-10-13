@@ -47,7 +47,7 @@ local function casualMatch()
 	local reservations = Fakes.reservations()
 	local hub = Fakes.platform({ clock = clock, stores = stores, reservations = reservations })
 	hub.join(1)
-	assert(hub.request(1, "casual.join", {}).ok)
+	assert(hub.request(1, "casual.join", {}).ok, "casual.join failed")
 	local match = Fakes.platform({
 		clock = clock,
 		stores = stores,
@@ -86,7 +86,7 @@ local function rankedMatch()
 	for id = 1, 16 do
 		local hub = if id <= 8 then a else b
 		hub.join(id, Fakes.rankedReady)
-		assert(hub.request(id, "ranked.queue", { modeId = "keep_the_pumpkin" }).ok)
+		assert(hub.request(id, "ranked.queue", { modeId = "keep_the_pumpkin" }).ok, "queue failed")
 	end
 	PlatformRuntime.tick(a.server)
 	PlatformRuntime.tick(b.server)
