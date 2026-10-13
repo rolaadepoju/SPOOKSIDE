@@ -90,6 +90,10 @@ local EVENTS: { [string]: Contract } = {
 	challenge_completed = {
 		fields = { userId = "number", challengeId = "string", period = "string" },
 	},
+	hub_entered = {
+		fields = { userId = "number", graduation = "boolean" },
+		optional = { platform = "string" },
+	},
 	teleport_started = { fields = { purpose = "string", players = "number" } },
 	teleport_failed = { fields = { userId = "number", purpose = "string", attempts = "number" } },
 	purchase_granted = { fields = { userId = "number", productKind = "string" } },

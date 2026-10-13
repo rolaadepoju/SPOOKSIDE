@@ -68,6 +68,7 @@ return {
 			p.Progression.Level = 5
 		end)
 		Expect.equal(PlatformRuntime.route(hub.server, 1).runGraduation, true)
+		Expect.equal(hub.ctx.analytics.count("hub_entered"), 1)
 		Expect.truthy(hub.ctx.push.last(1, "graduation"))
 		Expect.truthy(PlayerRouting.completeGraduation(there, hub.ctx.clock.now()))
 	end,

@@ -110,7 +110,7 @@ local function enqueueRanked(
 		end
 		return fail("ranked", why)
 	end
-	server.queued[userId] = modeId
+	server.queued[userId] = { modeId = modeId, since = ticket.enqueuedAt }
 	for _, member in group do
 		server.ctx.push.send(
 			member,

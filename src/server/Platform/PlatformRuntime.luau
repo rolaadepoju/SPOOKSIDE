@@ -50,7 +50,7 @@ end
 -- Sends players queued from this server to their assigned Ranked match.
 function PlatformRuntime.pollAssignments(server: Server)
 	local ctx = server.ctx
-	for leader, _modeId in table.clone(server.queued) do
+	for leader, queued in table.clone(server.queued) do
 		local entry = RankedStore.assignment(ctx, leader)
 		if not entry then
 			RankedStore.refresh(ctx, leader)
@@ -71,11 +71,16 @@ function PlatformRuntime.pollAssignments(server: Server)
 			PartyTravel.depart(ctx, party)
 		end
 		local matchId = entry.matchId
+		local waited = math.max(0, math.floor(ctx.clock.now() - queued.since))
 		for _, userId in travellers do
 			ctx.push.send(
 				userId,
 				"queue",
 				{ state = "matchFound", modeId = entry.modeId, mapId = entry.mapId }
+			)
+			ctx.analytics.emit(
+				"queue_matched",
+				{ userId = userId, queue = "ranked:" .. entry.modeId, waitSeconds = waited }
 			)
 		end
 		TeleportCoordinator.send(server.coordinator, {
@@ -197,6 +202,12 @@ function PlatformRuntime.route(server: Server, userId: number): ArrivalRouter.De
 	end
 	if decision.action == "stay" and decision.runGraduation then
 		server.ctx.push.send(userId, "graduation", { pending = true })
+	end
+	if decision.action == "stay" and server.role == "Hub" then
+		server.ctx.analytics.emit(
+			"hub_entered",
+			{ userId = userId, graduation = decision.runGraduation }
+		)
 	end
 	return decision
 end

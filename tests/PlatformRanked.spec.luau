@@ -60,6 +60,7 @@ return {
 		end
 		Expect.equal(shared.reservations.count, 1)
 		Expect.equal(a.ctx.push.last(1, "queue").state, "matchFound")
+		Expect.equal(a.ctx.analytics.count("queue_matched"), 8)
 	end,
 
 	["ineligible, party and duplicate queue attempts are refused"] = function()
