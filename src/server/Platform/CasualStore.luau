@@ -133,7 +133,8 @@ function CasualStore.plan(
 	userIds: { number },
 	modeId: string?,
 	config: LiveConfig.Config,
-	snapshot: { CasualMatchRegistry.Listing }?
+	snapshot: { CasualMatchRegistry.Listing }?,
+	preferMatchId: string?
 ): JoinPlan
 	local request: CasualMatchRegistry.Request = { partySize = #userIds, modeId = modeId }
 	local now = ctx.clock.now()
@@ -146,6 +147,31 @@ function CasualStore.plan(
 	end
 	if not ok then
 		return { kind = "unavailable", inProgress = false, reason = "storeUnavailable" }
+	end
+	-- A returning player's own match first, if it still takes them.
+	if preferMatchId then
+		for _, listing in listings do
+			if
+				listing.record.matchId == preferMatchId
+				and CasualMatchRegistry.evaluate(listing, request, config, now) == nil
+			then
+				local entry = MatchDirectory.byMatchId(ctx, preferMatchId)
+				local token = if entry and not entry.closed
+					then takeHold(ctx, preferMatchId, userIds, request, config)
+					else nil
+				if entry and token then
+					return {
+						kind = "join",
+						matchId = preferMatchId,
+						inProgress = listing.record.phase == "Live",
+						holdToken = token,
+						target = MatchDirectory.target(entry),
+						modeId = listing.record.mode,
+						mapId = listing.record.map,
+					}
+				end
+			end
+		end
 	end
 	for _ = 1, CasualStore.MAX_ATTEMPTS do
 		local decision = CasualMatchRegistry.select(listings, request, config, now)

@@ -189,6 +189,9 @@ function MatchAdmission.leave(
 		-- Casual and Custom keep the slot in this server's book (the player can come back through
 		-- the Current Game or the code) but never pull a rejoining player back automatically.
 		ReconnectSessions.disconnect(state.sessions, userId, now, window)
+		if entry.matchType == "Casual" then
+			ReconnectStore.holdCasual(ctx, userId, entry.matchId, now + window)
+		end
 		return
 	end
 	ReconnectStore.hold(ctx, userId, {

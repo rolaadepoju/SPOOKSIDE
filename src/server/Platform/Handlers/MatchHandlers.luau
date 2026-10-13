@@ -5,6 +5,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
+local CustomGameCode = require(Shared.CustomGames.CustomGameCode)
 local CustomGameConfig = require(Shared.CustomGames.CustomGameConfig)
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
@@ -15,6 +16,7 @@ local CustomStore = require(script.Parent.Parent.CustomStore)
 local PartyTravel = require(script.Parent.Parent.PartyTravel)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
 local RankedStore = require(script.Parent.Parent.RankedStore)
+local ReconnectStore = require(script.Parent.Parent.ReconnectStore)
 local TeleportCoordinator = require(script.Parent.Parent.TeleportCoordinator)
 
 type Server = PlatformServer.Server
@@ -168,7 +170,11 @@ function MatchHandlers.routes(): { [string]: any }
 				if busy then
 					return busy
 				end
-				local plan = CasualStore.plan(server.ctx, members, payload.modeId, server.live)
+				local prefer = if #members == 1
+					then ReconnectStore.casualPreference(server.ctx, userId)
+					else nil
+				local plan =
+					CasualStore.plan(server.ctx, members, payload.modeId, server.live, nil, prefer)
 				if plan.kind == "create" then
 					plan = CasualStore.create(
 						server.ctx,
@@ -321,9 +327,22 @@ function MatchHandlers.routes(): { [string]: any }
 					matchId = joined.matchId,
 					holdToken = joined.holdToken,
 				})
-				return if sent.ok
-					then ErrorCodes.ok()
-					else ErrorCodes.fail(sent.code or "TELEPORT_FAILED")
+				if not sent.ok then
+					return ErrorCodes.fail(sent.code or "TELEPORT_FAILED")
+				end
+				-- A party leader going into a Custom: members get the human code to follow (their
+				-- own join is checked like anyone's, including friends-only).
+				local party = PartyRegistry.partyOf(server.parties, userId)
+				if party and party.leaderUserId == userId then
+					local code = CustomGameCode.normalize(payload.code)
+					PartyRegistry.setFollow(server.parties, userId, code)
+					for _, member in party.members do
+						if member ~= userId then
+							server.ctx.push.send(member, "partyFollow", { code = code })
+						end
+					end
+				end
+				return ErrorCodes.ok()
 			end,
 		},
 		["custom.leave"] = {

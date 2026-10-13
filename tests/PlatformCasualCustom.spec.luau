@@ -30,6 +30,34 @@ local function leaks(value: any, needle: string): boolean
 	return false
 end
 
+local function listMatch(ctx: any, matchId: string, players: number)
+	MatchDirectory.register(ctx, {
+		matchId = matchId,
+		matchType = "Casual",
+		modeId = "keep_the_pumpkin",
+		mapId = "greybox_arena",
+		placeId = 103,
+		accessCode = "ACCESS-" .. matchId,
+		privateServerId = "ps-" .. matchId,
+		capacity = 16,
+		createdAt = ctx.clock.now(),
+		closed = false,
+	})
+	CasualStore.heartbeat(ctx, {
+		record = {
+			matchId = matchId,
+			matchType = "Casual",
+			mode = "keep_the_pumpkin",
+			map = "greybox_arena",
+			phase = "Waiting",
+			players = players,
+			capacity = 16,
+			joinPolicy = "open",
+			heartbeatAt = ctx.clock.now(),
+		},
+	}, LIVE)
+end
+
 -- Two Hubs on one backend.
 local function twoHubs()
 	local clock = Fakes.clock()
@@ -312,5 +340,53 @@ return {
 		PlatformRuntime.tick(match.server)
 		a.join(3)
 		Expect.equal(a.request(3, "custom.join", { code = code }).code, "CUSTOM_CLOSED")
+	end,
+
+	["a dropped Casual player's Current Game goes back to their own match first"] = function()
+		local a, _, clock = twoHubs()
+		a.join(1)
+		a.join(2)
+		a.request(1, "casual.join", {})
+		local first = a.ctx.teleport.calls[1].data.matchId
+		local match = Fakes.platform({
+			clock = clock,
+			stores = a.ctx.stores,
+			role = "Match",
+			jobId = "match-1",
+		})
+		local state = MatchAdmission.identify(match.ctx, "psid-1", LIVE) :: MatchAdmission.State
+		match.server.match = state
+		MatchAdmission.arrive(match.ctx, state, 1, LIVE)
+		state.phase = "Live"
+		state.liveEndsAt = clock.now() + 200
+		PlatformRuntime.matchHeartbeat(match.server)
+		-- Another, fuller match exists, which selection would normally prefer.
+		listMatch(a.ctx, "casual-other", 12)
+		MatchAdmission.leave(match.ctx, state, 1, LIVE)
+		PlatformRuntime.matchHeartbeat(match.server)
+		a.ctx.teleport.calls = {}
+		a.server.coordinator.pending = {}
+		Expect.truthy(a.request(1, "casual.join", {}).ok)
+		Expect.equal(a.ctx.teleport.calls[1].data.matchId, first)
+		Expect.truthy(MatchAdmission.arrive(match.ctx, state, 1, LIVE).reconnect)
+		-- Someone else just gets normal selection.
+		Expect.truthy(a.request(2, "casual.join", {}).ok)
+		Expect.equal(a.ctx.teleport.calls[2].data.matchId, "casual-other")
+	end,
+
+	["party members are told the Custom code their leader joined"] = function()
+		local a, b = twoHubs()
+		b.join(9)
+		local created = b.request(
+			9,
+			"custom.create",
+			{ config = { modeId = "keep_the_pumpkin", mapId = "greybox_arena" } }
+		)
+		a.join(1)
+		a.join(2)
+		local invite = a.request(1, "party.invite", { targetUserId = 2 })
+		a.request(2, "party.accept", { partyId = invite.data.party.partyId })
+		Expect.truthy(a.request(1, "custom.join", { code = string.lower(created.data.code) }).ok)
+		Expect.equal(a.ctx.push.last(2, "partyFollow").code, created.data.code)
 	end,
 }

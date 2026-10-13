@@ -28,6 +28,30 @@ function ReconnectStore.hold(ctx: Ports.Context, userId: number, pointer: Pointe
 	return ctx.stores.reconnect.set(key(userId), pointer, ttl)
 end
 
+-- Casual: a soft preference, not a pointer the Router follows. When the player next presses
+-- Current Game, the Hub tries their old match first if it still accepts them.
+function ReconnectStore.holdCasual(
+	ctx: Ports.Context,
+	userId: number,
+	matchId: string,
+	deadline: number
+): boolean
+	local ttl = math.max(1, deadline - ctx.clock.now())
+	return ctx.stores.reconnect.set(
+		"casual:" .. userId,
+		{ matchId = matchId, deadline = deadline },
+		ttl
+	)
+end
+
+function ReconnectStore.casualPreference(ctx: Ports.Context, userId: number): string?
+	local ok, value = ctx.stores.reconnect.get("casual:" .. userId)
+	if ok and typeof(value) == "table" and value.deadline >= ctx.clock.now() then
+		return value.matchId
+	end
+	return nil
+end
+
 function ReconnectStore.clear(ctx: Ports.Context, userId: number): boolean
 	return ctx.stores.reconnect.remove(key(userId))
 end
