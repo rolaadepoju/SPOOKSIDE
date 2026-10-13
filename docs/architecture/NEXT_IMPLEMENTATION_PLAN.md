@@ -41,7 +41,7 @@ Clients never send scores, possession, XP, Coins, RP, placements, wins or stat t
 
 ## 5. Router, Hub and Current Game (engine, cloud)
 
-Router place (profile load → Beginner / Hub / Ranked reconnect), Hub Current Game portal reserving a Casual Match server (`TeleportService:ReserveServer`) and a MemoryStore match registry with heartbeats, Customs by join code, then the Ranked queue. Follow [[PLACE_AND_MATCH_ARCHITECTURE]] §2–9. Verify with the private dev experience only; publishing anything else needs the developer's approval.
+Router place (profile load → Beginner / Hub / Ranked reconnect), Hub Current Game portal reserving a Casual Match server (`TeleportService:ReserveServer`) and a MemoryStore match registry with heartbeats, Customs by join code, then the Ranked queue. Follow [[PLACE_AND_MATCH_ARCHITECTURE]] §2–9. The policy for all of it (routing, Casual registry, Ranked queue and roster, parties, Customs, reconnect) is already in `src/shared` ([[PLATFORM_AND_META_SERVICES]]); this step builds the engine adapters listed there in §13. Verify with the private dev experience only; publishing anything else needs the developer's approval.
 
 ## Open items carried forward
 

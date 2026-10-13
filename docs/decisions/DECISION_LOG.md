@@ -24,6 +24,10 @@ Already-established decisions only, each with its canonical source. Back to [[00
 | **Ranked RP structure** | Placement + objective + impact + lobby − Night Fare − penalties; solo queue for FFA; high ranks never break-even for winners | [[RANKED_SYSTEM]] |
 | **Reward matrix** | Casual and Ranked progress everything (RP Ranked only); Custom grants nothing; Career/Casual/Ranked stats separate; idempotent ledger with provenance | [[PLAYER_DATA_AND_PROGRESSION]] |
 | **Presentation pillar** | Unique map intros/outros, Top 3 then full scoreboard, no cinematic for mid-game joiners | [[PRESENTATION_ARCHITECTURE]] |
+| **Platform services are pure policy plus thin adapters** | Routing, matchmaking, parties, Customs, reconnect and rewards decide in pure `src/shared` modules from server facts; Roblox adapters only gather facts and execute | [[PLATFORM_AND_META_SERVICES]] §1 |
+| **Daily rewards are claim-next** | One claim per UTC day pays the next reward in the sequence; missing days never reset progress | [[PLATFORM_AND_META_SERVICES]] §8 |
+| **One progression gate** | `Meta/ProgressionPolicy` answers every "may this feed progression?" question; Custom is refused first for every channel | [[PLATFORM_AND_META_SERVICES]] §7 |
+| **Membership is never stored** | Premium and group membership are fresh server facts with a max age; only claims are saved | [[PLATFORM_AND_META_SERVICES]] §8 |
 | **Figma before production UI** | No final GUI in Studio before the Figma screen is approved | [[FIGMA_UX_MAP]] |
 
 New decisions are recorded in their canonical doc first, then indexed here.

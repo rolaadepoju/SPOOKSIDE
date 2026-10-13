@@ -1,0 +1,108 @@
+# Platform and meta services
+
+Routing, matchmaking, parties, Customs, reconnect, live config, meta progression, entitlements, challenges, leaderboards, team-mode contracts and analytics. Back to [[00_HOME]]. Product rules: [[PRODUCT_BLUEPRINT]]; flows: [[PLACE_AND_MATCH_ARCHITECTURE]]; data: [[PLAYER_DATA_AND_PROGRESSION]].
+
+Tags: **LOCKED** / **TUNABLE** / **FUTURE** / **UNRESOLVED** (defined in [[PRODUCT_BLUEPRINT]]).
+
+## 1. Shape (LOCKED)
+
+Every module below is **pure policy** in `src/shared/`: no Roblox services, server time passed in as `now`, deterministic, headless-tested. The Roblox side (MemoryStore, TeleportService, MessagingService, DataStore, `Player.MembershipType`, `Player:IsInGroup`, remotes) is a thin **adapter** that gathers server facts, calls the policy, and executes its answer. Adapters decide nothing.
+
+- The client can only **request**. Every input that matters (level, graduation, eligibility, membership, party membership, queue state, reconnect ownership, reward eligibility, destination) is read by the server from its own data.
+- Untrusted payloads go through a `parse` function first (`CustomGameConfig.parse`, `CustomGameCode.normalize`, `PromoRewards.normalizeCode`, `CasualMatchRegistry.parseListing` for storage reads), then the policy check.
+- Modules live in `src/shared` for headless testing, so clients *can* require them. That is harmless: they hold no secrets, and a client running them only greys out UI. Server-only data (access codes, MMR, campaign codes) never leaves the server.
+
+## 2. Module map
+
+| Domain | Module | Owns |
+|---|---|---|
+| Live config | `Flags/LiveConfig` | Typed, range-checked settings over `Flags/FeatureFlags`; `clientView` is presentation-safe only |
+| Maps | `Catalog/MapCatalog` | Map ids, status (`live`/`planned`/`dev`), supported modes, flags |
+| Routing | `Routing/PlayerRouting` | Router/Beginner decisions, graduation pending, Ranked reconnect first |
+| | `Routing/RankedEligibility` | Level 10, tutorial, Casual-match requirements with progress |
+| Casual | `Matchmaking/CasualMatchRegistry` | Current Game joinability, selection, creation request, in-memory registry |
+| Ranked | `Matchmaking/RankedQueue` | Tickets, solo/party rules, MMR-window lobbies, reserved config, Play Again |
+| | `Matchmaking/RankedRoster` | Expected players, load timeout, no-shows, abandonment |
+| Sessions | `Sessions/ReconnectSessions` | Slots, deadlines, reclaim (owner only) for Casual/Ranked/Custom |
+| Parties | `Parties/PartyRegistry` | Invites, membership, leader, queue state, teleport group, Custom follow |
+| Customs | `CustomGames/CustomGameConfig`, `CustomGameCode`, `CustomGameRegistry` | Options and ranges, join codes, code → reserved server |
+| Progression gate | `Meta/ProgressionPolicy` | The single "may this feed progression?" rule (Custom never) |
+| Rewards | `Entitlements/RewardClaim` | Shared claim path: key, provenance, idempotency, non-competitive check |
+| | `Meta/DailyRewards`, `Meta/PlaytimeRewards` | Daily claim-next, daily playtime bucket |
+| | `Entitlements/PremiumRewards`, `GroupRewards`, `PromoRewards` | Premium, RolaWorks group, campaigns and codes |
+| | `Meta/MonsterMastery` | Mastery levels and milestone claims |
+| Seasons | `Seasons/SeasonCatalog`, `Seasons/BattlePass` | Calendar; Free/Premium tracks, tiers, rollover |
+| Challenges | `Challenges/ChallengeEvents`, `ChallengeCatalog`, `ChallengeService` | Semantic events, pool, progress and claims |
+| Leaderboards | `Leaderboards/LeaderboardCatalog`, `LeaderboardPolicy` | Boards per ecosystem, windows, writes, query keys |
+| Team modes | `Modes/CaptureThePumpkin`, `CaptureObjective`, `PumpkinHoard`, `HoardLedger`, `TeamAssignment`, `MapObjectives` | Contracts only, no gameplay |
+| Analytics | `Analytics/AnalyticsEvents` | Event names and payloads (additions in §11) |
+
+Specs: `tests/Routing`, `LiveConfig`, `Matchmaking`, `Parties`, `CustomGames`, `Rewards`, `BattlePass`, `Challenges`, `TeamModes`, `Analytics` (`.spec.luau`).
+
+## 3. Routing (LOCKED rules)
+
+`PlayerRouting.onJoin(facts)`: live Ranked reconnect slot → that match; level 1–4 → Beginner; level 5+ → Hub. **Graduation pending** is derived, not stored: level ≥ 5 and `Beginner.Graduated == false`. A Beginner match never moves the player while its phase is not `Closed` (`duringBeginnerMatch`); after it closes the Hub runs the graduation sequence and `completeGraduation` sets `Graduated`. A Beginner server re-routes any graduated or level 5+ profile (`admitToBeginner`). Facts come from `factsFromProfile` (the server-loaded profile), so there is no client input path.
+
+## 4. Casual Current Game
+
+`CasualMatchRegistry.select(listings, request, config, now)` rejects: not Casual, stale heartbeat, mode/map disabled, ending phases (`Ending` → `Closed`), full, no room for the party, closed/fresh-only policies, Live with join-in-progress off, Live within the cut-off. It prefers the same region, then fresh lobbies over matches in progress, then the fuller match. With nothing suitable it returns `create` with a playable mode and map, or `unavailable` (today: no `live` production map yet). Listings come only from Match servers via server storage.
+
+## 5. Ranked orchestration
+
+Queue → `formMatches` (oldest ticket anchors; MMR windows widen with wait; a full lobby forms at once, a lobby ≥ `lobbyMin` after `fillAfterSeconds`) → `reserve` (closed join policy, expected players, timeouts; the access code stays in the adapter) → `RankedRoster` on the Match server (only expected players; start when all arrive or on load timeout with enough players; otherwise abort and nobody is charged; missing players are no-shows) → `ReconnectSessions` after lock → Play Again (`playAgain` re-checks eligibility, requeues directly). FFA Ranked rejects parties; team Ranked accepts a party up to one team. RP math is not here.
+
+## 6. Reconnect (LOCKED security rule)
+
+A claim names no slot: the server passes the arriving Player's own UserId. `claimSlot(book, claimant, owner)` exists only to make a replacement attempt explicit, and it is always refused (`notSlotOwner`). Ranked holds turn into abandons after the window; Casual holds expire; Custom rejoin depends on the host's join-in-progress option and the server being open.
+
+## 7. Parties and Customs
+
+Parties: leader-only invite/transfer/disband/queue/follow; invites expire and duplicates are refused; the leader leaving promotes the longest member; one member left dissolves the party; any membership change cancels the queue; stale members are cleaned up. Customs: 2–16 players, per-mode ranges, planned modes and non-live maps refused, codes `KTP-7XQ4` from an unambiguous alphabet resolved server-side, `publicView` never carries the access code, one active Custom per host (TUNABLE).
+
+**Custom grants nothing (LOCKED).** `Meta/ProgressionPolicy` checks Custom first and unconditionally for every channel (XP, Coins, Mastery, Battle Pass XP, challenges, Career/Casual/Ranked stats, RP, leaderboards, history, playtime). Challenges, playtime and leaderboards call it; match settlement already goes through `Match/RewardRules`, which it wraps. A spec settles a Custom result end to end and asserts nothing changed.
+
+## 8. Rewards and entitlements
+
+All non-match rewards go through `RewardClaim.grant`: a key per real-world event, a ledger source (provenance), replay = `alreadyClaimed`, and a reward check that refuses unknown fields and attacks (only Mastery may grant an attack, and only that monster's). Keys:
+
+| Reward | Key | Notes |
+|---|---|---|
+| Daily | `daily:<utcDay>` | **Claim-next**: each claim pays the next sequence entry; missing days never reset. `DailyRewards.Streak` stores the claim count. |
+| Playtime | `playtime:<utcDay>:<milestone>` | Server-clock seconds, ≤ 60 per tick, AFK excluded (`isAfk`), Custom excluded |
+| Premium | `premium:<YYYY-MM>`, `premium:welcome` | Membership is a fresh server fact (`verifiedAt` ≤ `premium.verifyMaxAgeSeconds`); never stored |
+| Group | `group:rolaworks:<id>` | Fresh membership + rank; `group.rolaworksGroupId` is 0 until set, claims fail closed |
+| Promo | campaign key (`promo:Launch2026`, `creator:Campaign01`, `season:S1:Gold`) | Window, live event, level, group, Ranked season peak |
+| Battle Pass | `bp:<season>:<tier>:<track>`, ownership `bp:<season>:premium` via `purchase:<receipt>` | Season-scoped keys keep history after rollover |
+| Challenge | `challenge:<periodId>:<id>`; match guard `match:<MatchId>:challenges` | |
+| Mastery | `mastery:<monster>:<level>` | |
+
+Premium, group, promo and Battle Pass rewards are cosmetic or modest Coins/XP: no RP, no multiplier, no attack, no Ranked advantage (LOCKED, enforced by `RewardClaim.problems` and `BattlePass.validate`).
+
+## 9. Challenges and leaderboards
+
+Challenges count semantic events read from the frozen `MatchResult` (`ChallengeEvents.fromMatch`), never combat internals; Capture/Hoard counters arrive through `modeStats` (`captures`, `returns`, `banked`). Selection is a deterministic hash of period and user. Leaderboards: Career, Casual and Ranked boards never mix; Ranked boards are season-only (`lb:ranked_rp:season:S1`), so seasons never blend; Friends is a query-time filter. An abandon still updates current RP (a `set` board) but earns no other credit.
+
+## 10. Team-mode contracts (FUTURE gameplay)
+
+Capture: 2 teams of 8, home pumpkins, steal/carry/drop/carrier-stop/return/capture, captures to win, own pumpkin home to score (UNRESOLVED, default yes), touch return (UNRESOLVED), overtime. Hoard: N teams (4×4 working format), spawn sources, banks, deposit only at your own bank, raids, recoveries. `TeamAssignment` keeps parties together when they fit. `MapObjectives` lists the markers a map must declare per mode.
+
+## 11. Analytics
+
+New events (additive): `tutorial_started`, `queue_left`, `match_joined` (`joinInProgress`, `partySize`), `match_abandoned`, `reconnect_attempt`, `reconnect_result`, `rank_changed`, `challenge_completed`, `custom_created`. Mapping of the product names: QueueEntered → `queue_joined`; QueueDuration → `waitSeconds` on `queue_matched`/`queue_left`; MonsterSelected/AttackSelected → `loadout_locked`; ModePlayed/MapPlayed → `match_completed`; Win/Placement/PossessionSeconds → `player_match_result`; RPChanged → `ranked_rp_change`; BattlePassTier → `battle_pass_progress`; PremiumRewardClaimed/GroupRewardClaimed → `reward_claimed` with source `premium`/`group`. `platform` is client-reported and used for breakdowns only.
+
+## 12. Live config defaults (TUNABLE)
+
+Ranked: level 10, tutorial, 10 Casual matches, lobby 8–16, fill after 60 s, MMR window 150 (+5/s, max 600), load timeout 45 s, reconnect 90 s. Casual: heartbeat TTL 30 s, join cut-off 30 s, reconnect 120 s. Customs: code TTL 1 h, 1 per host, dev maps off. Party: 4 members, invite 60 s, stale 120 s. Playtime AFK 120 s. Premium re-verify 300 s. New reward flags (`playtimeRewards`, `challenges`, `premiumRewards`, `groupRewards`, `promoRewards`) default **off** with `dailyRewards` and `battlePass` until storage and UI are wired.
+
+## 13. Adapters still to build (engine, Studio-verified)
+
+1. `Remotes` handlers for party, Custom create/join-by-code, Ranked queue/cancel/Play Again, reward claims (parse → rate limit → policy).
+2. MemoryStore: Casual listings (`match/<id>` heartbeat), Custom codes (`custom/<code>`), Ranked queue and `ranked/slot/<UserId>`.
+3. TeleportService: ReserveServer for Casual/Ranked/Custom, party teleports, retry and Hub fallback, server-written teleport data re-validated on arrival.
+4. Membership facts: `Player.MembershipType` and `PlayerMembershipStatusChanged`; `Player:GetRankInGroup` with the configured group id.
+5. Leaderboard writer (OrderedDataStore all-time, MemoryStore sorted maps for daily/weekly/season).
+6. Spawn groups for 3+ teams (`SpawnGroup` currently knows `teamA`/`teamB`): coordinate with the spawn owner before Hoard.
+
+## 14. Open items (UNRESOLVED)
+
+RolaWorks group id; Premium and group reward contents beyond Coins (needs a cosmetic catalog); season dates and Battle Pass tiers; promo campaign list; Ranked matchmaking buckets (MMR windows are the starting point); whether Casual uses any skill matching (currently none); Capture return rule and home-to-score; Hoard format.

@@ -37,6 +37,7 @@ Code: `src/shared/Profile/` — `ProfileSchema.luau` (types + default), `Profile
 | `Entitlements` | Ledger of granted reward keys with provenance ([§5](#5-reward-ledger-and-entitlements)) |
 | `Settings` | Camera, accessibility, audio, controls, UI scale ([[CROSS_PLATFORM_REQUIREMENTS]]) |
 
+- `DailyRewards.Streak` counts claims made (daily rewards are claim-next; a missed day never resets it). Claim rules for daily, playtime, Premium, group, promo, Battle Pass, challenges and Mastery: [[PLATFORM_AND_META_SERVICES]] §8.
 - **TUNABLE:** list caps (match history 20, ledger compaction).
 - **FUTURE:** cosmetics loadout slots (title, banner, emote, victory pose, trail, pumpkin skin).
 
