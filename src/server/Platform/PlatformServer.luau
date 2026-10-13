@@ -16,6 +16,7 @@ local ReportPolicy = require(Shared.Moderation.ReportPolicy)
 local CasualStore = require(script.Parent.CasualStore)
 local MatchAdmission = require(script.Parent.MatchAdmission)
 local MembershipService = require(script.Parent.MembershipService)
+local PageCache = require(script.Parent.PageCache)
 local Ports = require(script.Parent.Ports)
 local PurchaseEntitlements = require(script.Parent.PurchaseEntitlements)
 local RankedStore = require(script.Parent.RankedStore)
@@ -45,6 +46,9 @@ export type Server = {
 	queued: { [number]: string }, -- Ranked ticket leaders homed here → modeId
 	match: MatchAdmission.State?, -- Match servers only
 	reports: ReportPolicy.Ledger,
+	pages: PageCache.Cache, -- leaderboard pages
+	activity: { [number]: number }, -- userId → last gameplay/menu activity (server-observed)
+	lastTick: number,
 	random: { NextInteger: (any, number, number) -> number },
 }
 
@@ -83,6 +87,9 @@ function PlatformServer.new(
 		queued = {},
 		match = nil,
 		reports = ReportPolicy.newLedger(),
+		pages = PageCache.new(30, 200),
+		activity = {},
+		lastTick = ctx.clock.now(),
 		random = random,
 	}
 	-- Cleanup when a teleport gives up (TeleportPolicy).

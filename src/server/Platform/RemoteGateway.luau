@@ -74,6 +74,7 @@ function RemoteGateway.handle(
 	if not RateLimiter.take(server.limiter, userId, route.bucket, server.ctx.clock.now()) then
 		return ErrorCodes.fail("RATE_LIMITED")
 	end
+	server.activity[userId] = server.ctx.clock.now() -- a valid UI intent counts as activity
 	if route.roles and not table.find(route.roles, server.role) then
 		return ErrorCodes.fail("NOT_AVAILABLE_HERE")
 	end

@@ -14,6 +14,8 @@ local Onboarding = require(Shared.Meta.Onboarding)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local PlayerRouting = require(Shared.Routing.PlayerRouting)
 local ProfileCard = require(Shared.Meta.ProfileCard)
+local StatsViews = require(Shared.Meta.StatsViews)
+local PageCache = require(script.Parent.Parent.PageCache)
 local RankedEligibility = require(Shared.Routing.RankedEligibility)
 local PartyHandlers = require(script.Parent.PartyHandlers)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
@@ -95,6 +97,19 @@ function QueryHandlers.routes(): { [string]: any }
 				return ErrorCodes.ok({ card = card })
 			end,
 		},
+		["query.stats"] = {
+			bucket = "query",
+			handler = function(server: Server, userId: number, payload)
+				local profile = server.ctx.profiles.get(userId)
+				if not profile then
+					return ErrorCodes.fail("PROFILE_NOT_READY")
+				end
+				return ErrorCodes.ok({
+					stats = StatsViews.view(profile, payload.ecosystem),
+					history = StatsViews.history(profile, payload.historyLimit),
+				})
+			end,
+		},
 		["query.leaderboard"] = {
 			bucket = "query",
 			handler = function(server: Server, userId: number, payload)
@@ -132,15 +147,23 @@ function QueryHandlers.routes(): { [string]: any }
 						return a.userId < b.userId
 					end)
 				else
-					local okRead, page = server.ctx.leaderboards.read(
-						key,
-						QueryHandlers.PAGE_SIZE,
-						payload.page or 1
-					)
-					if not okRead then
-						return ErrorCodes.fail("SERVICE_UNAVAILABLE")
+					local now = server.ctx.clock.now()
+					local cacheKey = key .. "#" .. (payload.page or 1)
+					local cached = PageCache.get(server.pages, cacheKey, now)
+					if cached then
+						rows = cached
+					else
+						local okRead, page = server.ctx.leaderboards.read(
+							key,
+							QueryHandlers.PAGE_SIZE,
+							payload.page or 1
+						)
+						if not okRead then
+							return ErrorCodes.fail("SERVICE_UNAVAILABLE")
+						end
+						rows = page
+						PageCache.put(server.pages, cacheKey, page, now)
 					end
-					rows = page
 				end
 				return ErrorCodes.ok({ rows = rows, page = payload.page or 1 })
 			end,
