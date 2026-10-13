@@ -1,0 +1,85 @@
+--!strict
+-- Profile versioning (docs/architecture/PLAYER_DATA_AND_PROGRESSION.md §4). On load the server
+-- runs `load(raw)`: every migration from the stored version up, then `reconcile`, which fills any
+-- field missing from the default without touching existing values. A profile from a NEWER schema
+-- than this server knows is returned read-only, so a staged rollout can never downgrade data.
+--
+-- Migration n turns a version n-1 profile into version n. Migrations are pure and tested.
+
+local ProfileSchema = require(script.Parent.ProfileSchema)
+
+type Raw = { [string]: any }
+
+local ProfileMigrations = {}
+
+-- Index n = migration from version n-1 to n. Version 1 is the first schema; the scaffold's
+-- pre-schema shape `{ version, coins }` (src/shared/Types.luau before 2026-10-12) counts as 0.
+local MIGRATIONS: { (Raw) -> Raw } = {
+	[1] = function(old: Raw): Raw
+		local profile: Raw = ProfileSchema.default() :: any
+		local coins = old.coins
+		if typeof(coins) == "number" and coins >= 0 then
+			profile.Wallet.Coins = math.floor(coins)
+		end
+		return profile
+	end,
+}
+
+local function deepCopy(value: any): any
+	if typeof(value) ~= "table" then
+		return value
+	end
+	local copy = {}
+	for key, item in value do
+		copy[key] = deepCopy(item)
+	end
+	return copy
+end
+
+local function versionOf(raw: Raw): number
+	local version = raw.Version or raw.version
+	return if typeof(version) == "number" then math.floor(version) else 0
+end
+
+-- Fills fields missing from `target` with copies of `template` values. Existing values win, and
+-- keys only present in `target` (catalog-keyed maps) are kept.
+function ProfileMigrations.reconcile(target: Raw, template: Raw): Raw
+	for key, value in template do
+		local current = target[key]
+		if current == nil then
+			target[key] = deepCopy(value)
+		elseif typeof(current) == "table" and typeof(value) == "table" then
+			ProfileMigrations.reconcile(current, value)
+		end
+	end
+	return target
+end
+
+export type LoadResult = {
+	profile: ProfileSchema.Profile,
+	readOnly: boolean, -- true when the stored version is newer than this server knows
+	migratedFrom: number,
+}
+
+function ProfileMigrations.load(raw: unknown): LoadResult
+	if typeof(raw) ~= "table" then
+		return { profile = ProfileSchema.default(), readOnly = false, migratedFrom = -1 }
+	end
+	local data: Raw = deepCopy(raw)
+	local from = versionOf(data)
+	if from > ProfileSchema.VERSION then
+		return { profile = data :: any, readOnly = true, migratedFrom = from }
+	end
+	for version = from + 1, ProfileSchema.VERSION do
+		local migrate = MIGRATIONS[version]
+		assert(migrate, "missing profile migration to version " .. version)
+		data = migrate(data)
+		data.Version = version
+	end
+	ProfileMigrations.reconcile(data, ProfileSchema.default() :: any)
+	return { profile = data :: any, readOnly = false, migratedFrom = from }
+end
+
+ProfileMigrations.COUNT = #MIGRATIONS
+
+return table.freeze(ProfileMigrations)

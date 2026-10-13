@@ -15,7 +15,7 @@ Tags: **LOCKED** / **TUNABLE** / **FUTURE** / **UNRESOLVED**.
 
 ## 2. Schema (version 1)
 
-Code: `src/shared/Profile/ProfileSchema.luau` (types + default) and `src/shared/Profile/ProfileMigrations.luau`.
+Code: `src/shared/Profile/` — `ProfileSchema.luau` (types + default), `ProfileMigrations.luau` (versioned load, reconcile, read-only newer versions), `RewardLedger.luau` (idempotent grants with provenance) and `StatsRecorder.luau` (Career/Casual/Ranked stats and match history from a frozen MatchResult). Tests: `tests/Profile.spec.luau`. Storage (DataStore session locking) is not built yet.
 
 | Domain | Contents |
 |---|---|

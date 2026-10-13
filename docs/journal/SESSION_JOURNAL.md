@@ -49,3 +49,9 @@ Studio regression (solo, after a Studio relaunch at 19:00 that saved and reopene
 | Rattle while carrying | (checkpoint B run) drops the pumpkin, reassembles |
 | Hex Gust | Fires through the catalog path; the loose-pumpkin nudge branch was not exercised (target outside the cone) |
 | Console | No script errors from SPOOKSIDE code. Pre-existing engine/PlayerModule noise: `RotationAction is not a valid member of InputContext ... CharacterContext` from `PlayerModule.ControlModule` (not touched this session) |
+
+### Phases 3–4: player data, reward and Ranked foundations (pure, headless-tested)
+
+- `src/shared/Profile/`: `ProfileSchema` (version 1, every domain from the blueprint, catalog-keyed maps only), `ProfileMigrations` (stepwise migrate + reconcile; newer-than-known profiles load read-only; the scaffold's `{ version, coins }` shape migrates as version 0), `RewardLedger` (idempotent grant keys with source provenance; no negative rewards), `StatsRecorder` (Career/Casual/Ranked from `RewardRules`, capped match history; Custom records nothing). `Types.PlayerProfile` now re-exports the schema.
+- `src/shared/Ranked/RankedMath`: placement curve with lobby-size mapping, capped performance and lobby adjustment, Night Fare by tier, participation clamp, abandon penalty, rank names. `tests/Ranked.spec.luau` enforces the hard rule (at every tier 1st ≥ +30 net, 2nd > 3rd > 0, last negative).
+- Not built (needs Studio/cloud services): DataStore session locking, RewardService/remotes, matchmaking, MemoryStore registry.

@@ -1,0 +1,159 @@
+--!strict
+-- The versioned PlayerProfile (docs/architecture/PLAYER_DATA_AND_PROGRESSION.md §2). Everything
+-- monster-, attack- or mode-specific is a map keyed by catalog ids, so new content never needs a
+-- schema change. Only the server writes a profile; clients get a read-only view of parts of it.
+
+export type StatBlock = {
+	Matches: number,
+	Wins: number,
+	Top3: number,
+	Score: number,
+	PossessionSeconds: number,
+	LongestPossession: number,
+	Grabs: number,
+	Steals: number,
+	ForcedDrops: number,
+	ChargedThrows: number,
+	FuseBursts: number,
+	PerMonster: { [string]: { Seconds: number, Matches: number, Wins: number } },
+	PerMode: { [string]: { Matches: number, Wins: number, Top3: number } },
+}
+
+export type LedgerEntry = {
+	Source: string,
+	At: number,
+	Summary: string,
+}
+
+export type HistoryEntry = {
+	MatchId: string,
+	MatchType: string,
+	Mode: string,
+	Map: string,
+	At: number,
+	Placement: number,
+	Score: number,
+	Monster: string,
+	RPDelta: number?,
+}
+
+export type Profile = {
+	Version: number,
+	Progression: { Level: number, XP: number, LifetimeXP: number },
+	Wallet: { Coins: number, Currencies: { [string]: number } },
+	Inventory: {
+		Monsters: { [string]: boolean },
+		Attacks: { [string]: boolean },
+		Skins: { [string]: boolean },
+		Cosmetics: { [string]: boolean },
+	},
+	Loadout: {
+		Monster: string?,
+		Attack: string?,
+		Skin: string?,
+		PerMonster: { [string]: { Attack: string?, Skin: string? } },
+	},
+	MonsterMastery: { [string]: { XP: number, Level: number, Claimed: { [string]: boolean } } },
+	BattlePass: {
+		SeasonId: string?,
+		XP: number,
+		Premium: boolean,
+		ClaimedFree: { [string]: boolean },
+		ClaimedPremium: { [string]: boolean },
+	},
+	DailyRewards: { Streak: number, LastClaimDay: number },
+	PlaytimeRewards: { Day: number, Seconds: number, Claimed: { [string]: boolean } },
+	Challenges: {
+		Daily: { PeriodId: string?, Progress: { [string]: number }, Claimed: { [string]: boolean } },
+		Weekly: { PeriodId: string?, Progress: { [string]: number }, Claimed: { [string]: boolean } },
+	},
+	CareerStats: StatBlock,
+	CasualStats: StatBlock,
+	RankedStats: StatBlock,
+	MatchHistory: { HistoryEntry },
+	Ranked: {
+		SeasonId: string?,
+		MMR: number,
+		RP: number,
+		Rank: string,
+		PlacementsPlayed: number,
+		PeakRank: string,
+		History: { { SeasonId: string, PeakRank: string, FinalRP: number } },
+	},
+	Beginner: { Graduated: boolean, GraduatedAt: number, MatchesPlayed: number },
+	Tutorial: { Completed: boolean, Steps: { [string]: boolean } },
+	Entitlements: { [string]: LedgerEntry },
+	Settings: { [string]: any },
+}
+
+local ProfileSchema = {}
+
+ProfileSchema.VERSION = 1
+ProfileSchema.MATCH_HISTORY_LIMIT = 20 -- TUNABLE
+
+function ProfileSchema.newStatBlock(): StatBlock
+	return {
+		Matches = 0,
+		Wins = 0,
+		Top3 = 0,
+		Score = 0,
+		PossessionSeconds = 0,
+		LongestPossession = 0,
+		Grabs = 0,
+		Steals = 0,
+		ForcedDrops = 0,
+		ChargedThrows = 0,
+		FuseBursts = 0,
+		PerMonster = {},
+		PerMode = {},
+	}
+end
+
+local function periodic(): {
+	PeriodId: string?,
+	Progress: { [string]: number },
+	Claimed: { [string]: boolean },
+}
+	return { PeriodId = nil, Progress = {}, Claimed = {} }
+end
+
+-- A brand-new profile at the current version.
+function ProfileSchema.default(): Profile
+	return {
+		Version = ProfileSchema.VERSION,
+		Progression = { Level = 1, XP = 0, LifetimeXP = 0 },
+		Wallet = { Coins = 0, Currencies = {} },
+		Inventory = { Monsters = {}, Attacks = {}, Skins = {}, Cosmetics = {} },
+		Loadout = { Monster = nil, Attack = nil, Skin = nil, PerMonster = {} },
+		MonsterMastery = {},
+		BattlePass = {
+			SeasonId = nil,
+			XP = 0,
+			Premium = false,
+			ClaimedFree = {},
+			ClaimedPremium = {},
+		},
+		DailyRewards = { Streak = 0, LastClaimDay = 0 },
+		PlaytimeRewards = { Day = 0, Seconds = 0, Claimed = {} },
+		Challenges = { Daily = periodic(), Weekly = periodic() },
+		CareerStats = ProfileSchema.newStatBlock(),
+		CasualStats = ProfileSchema.newStatBlock(),
+		RankedStats = ProfileSchema.newStatBlock(),
+		MatchHistory = {},
+		Ranked = {
+			SeasonId = nil,
+			MMR = 1000,
+			RP = 0,
+			Rank = "Bronze III",
+			PlacementsPlayed = 0,
+			PeakRank = "Bronze III",
+			History = {},
+		},
+		Beginner = { Graduated = false, GraduatedAt = 0, MatchesPlayed = 0 },
+		Tutorial = { Completed = false, Steps = {} },
+		Entitlements = {},
+		Settings = {},
+	}
+end
+
+return table.freeze(ProfileSchema)

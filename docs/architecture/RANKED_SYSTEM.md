@@ -80,7 +80,7 @@ Each match costs RP up front, rising with rank:
 | 7th–11th | −2 to −24 (mid-pack dangerous) |
 | 12th–16th | −30 to −54 (painful) |
 
-A headless test enforces this shape against the config (`src/shared/Ranked/RankedMath.luau` tests): at every tier 1st ≥ +30 net, 2nd > 3rd > 0, and the bottom place is negative.
+A headless test enforces this shape against the config (`src/shared/Ranked/RankedMath.luau`, `tests/Ranked.spec.luau`): at every tier 1st ≥ +30 net, 2nd > 3rd > 0, and the bottom place is negative.
 
 ### 3.5 Penalties
 
