@@ -31,6 +31,7 @@ export type State = {
 	phase: MatchTypes.Phase,
 	present: { [number]: boolean },
 	joinInProgress: boolean, -- Custom option / Casual policy
+	liveEndsAt: number?, -- server time the Live phase ends (set by the match service)
 }
 
 export type Admission = { admit: boolean, reason: string?, reconnect: boolean }
@@ -72,6 +73,7 @@ function MatchAdmission.identify(
 		phase = "Waiting",
 		present = {},
 		joinInProgress = true,
+		liveEndsAt = nil,
 	}
 end
 
@@ -134,6 +136,11 @@ function MatchAdmission.arrive(
 		CustomStore.heartbeat(ctx, entry.customCode, "lobby", count(state), userId, config)
 	end
 	return { admit = true, reconnect = false }
+end
+
+-- Players currently in the match server.
+function MatchAdmission.count(state: State): number
+	return count(state)
 end
 
 -- Before the Ranked roster locks, the Match server excuses players whose sender reported a

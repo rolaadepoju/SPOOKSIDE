@@ -12,6 +12,7 @@ local CustomStore = require(Platform.CustomStore)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local MatchAdmission = require(Platform.MatchAdmission)
 local MatchDirectory = require(Platform.MatchDirectory)
+local PlatformRuntime = require(Platform.PlatformRuntime)
 local SeatHolds = require(Platform.SeatHolds)
 
 local LIVE = LiveConfig.resolve(nil, { ["custom.allowDevMaps"] = true }, nil)
@@ -252,5 +253,64 @@ return {
 		Expect.equal((state :: any).entry.matchType, "Custom")
 		Expect.equal(MatchAdmission.identify(a.ctx, "ps-forged", LIVE), nil)
 		local _ = CustomStore
+	end,
+
+	["a running Casual match keeps its listing alive and drops it when closed"] = function()
+		local a, _, clock = twoHubs()
+		a.join(1)
+		a.request(1, "casual.join", {})
+		local matchId = a.ctx.teleport.calls[1].data.matchId
+		local match = Fakes.platform({
+			clock = clock,
+			stores = a.ctx.stores,
+			role = "Match",
+			jobId = "match-1",
+		})
+		local state = MatchAdmission.identify(match.ctx, "psid-1", LIVE) :: MatchAdmission.State
+		match.server.match = state
+		MatchAdmission.arrive(match.ctx, state, 1, LIVE)
+		for _ = 1, 30 do
+			clock.advance(2)
+			PlatformRuntime.tick(match.server)
+		end
+		local _, listings = CasualStore.snapshot(a.ctx)
+		Expect.equal(#listings, 1)
+		Expect.equal(listings[1].record.players, 1)
+		Expect.equal(listings[1].record.matchId, matchId)
+		state.phase = "Closed"
+		PlatformRuntime.tick(match.server)
+		local _, after = CasualStore.snapshot(a.ctx)
+		Expect.equal(#after, 0)
+		Expect.truthy((MatchDirectory.byMatchId(a.ctx, matchId) :: any).closed)
+	end,
+
+	["a running Custom keeps its code alive; closing it ends the code"] = function()
+		local a, _, clock = twoHubs()
+		a.join(1)
+		local created = a.request(
+			1,
+			"custom.create",
+			{ config = { modeId = "keep_the_pumpkin", mapId = "greybox_arena" } }
+		)
+		local code = created.data.code
+		local _, record = a.ctx.stores.customs.get("c:" .. code)
+		local match = Fakes.platform({
+			clock = clock,
+			stores = a.ctx.stores,
+			role = "Match",
+			jobId = "match-1",
+		})
+		local state =
+			MatchAdmission.identify(match.ctx, record.privateServerId, LIVE) :: MatchAdmission.State
+		match.server.match = state
+		clock.advance(LIVE.settings.custom.codeTtlSeconds - 10)
+		PlatformRuntime.tick(match.server)
+		clock.advance(60)
+		a.join(2)
+		Expect.truthy(a.request(2, "custom.join", { code = code }).ok) -- kept alive by the heartbeat
+		state.phase = "Closed"
+		PlatformRuntime.tick(match.server)
+		a.join(3)
+		Expect.equal(a.request(3, "custom.join", { code = code }).code, "CUSTOM_CLOSED")
 	end,
 }

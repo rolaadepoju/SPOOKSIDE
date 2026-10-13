@@ -17,6 +17,9 @@ local ProgressionPolicy = require(Shared.Meta.ProgressionPolicy)
 local BattlePass = require(Shared.Seasons.BattlePass)
 local RankedSeasonRollover = require(Shared.Seasons.RankedSeasonRollover)
 local ArrivalRouter = require(script.Parent.ArrivalRouter)
+local CasualStore = require(script.Parent.CasualStore)
+local CustomStore = require(script.Parent.CustomStore)
+local MatchAdmission = require(script.Parent.MatchAdmission)
 local MatchDirectory = require(script.Parent.MatchDirectory)
 local PartyTravel = require(script.Parent.PartyTravel)
 local PlatformServer = require(script.Parent.PlatformServer)
@@ -128,9 +131,51 @@ function PlatformRuntime.accruePlaytime(server: Server)
 	end
 end
 
+-- A Match server keeps its records alive: the directory entry (so reconnects resolve), its
+-- Casual listing (so Hubs can find it) or its Custom code. If this stops (crash), every record
+-- expires on its own TTL.
+function PlatformRuntime.matchHeartbeat(server: Server)
+	local match = server.match
+	if not match then
+		return
+	end
+	local ctx = server.ctx
+	local entry = match.entry
+	local closed = match.phase == "Closed"
+	MatchDirectory.touch(ctx, entry, closed)
+	local players = MatchAdmission.count(match)
+	if entry.matchType == "Casual" then
+		if closed then
+			CasualStore.remove(ctx, entry.matchId)
+		else
+			CasualStore.heartbeat(ctx, {
+				record = {
+					matchId = entry.matchId,
+					matchType = "Casual",
+					mode = entry.modeId,
+					map = entry.mapId,
+					phase = match.phase,
+					players = players,
+					capacity = entry.capacity or 16,
+					joinPolicy = if match.joinInProgress then "open" else "freshOnly",
+					heartbeatAt = ctx.clock.now(),
+				},
+				liveEndsAt = match.liveEndsAt,
+			}, server.live)
+		end
+	elseif entry.matchType == "Custom" and entry.customCode then
+		local state: "closed" | "live" | "lobby" = if closed
+			then "closed"
+			elseif match.phase == "Live" then "live"
+			else "lobby"
+		CustomStore.heartbeat(ctx, entry.customCode, state, players, nil, server.live)
+	end
+end
+
 function PlatformRuntime.tick(server: Server)
 	local ctx = server.ctx
 	TeleportCoordinator.tick(server.coordinator)
+	PlatformRuntime.matchHeartbeat(server)
 	PlatformRuntime.accruePlaytime(server)
 	if server.role == "Hub" then
 		for _, modeId in PlatformRuntime.rankedModes(server) do
