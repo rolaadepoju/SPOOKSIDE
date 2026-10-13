@@ -25,27 +25,25 @@ The authoritative simulation and character framework still run from `greybox/` a
 | `spikes/character/server/init.server.luau` | Spike server entry: builds the template, prepares actors, wires `Sim` | Greybox Prototype Scripts |
 | `spikes/character/server/Harness.luau` | Scripted checks: place, carry, knock, pumpkin, motion suite, neutrality | Spike Test Harness |
 | `spikes/character/client/init.client.luau` | Spike client entry: skins and per-monster animation | |
-| `SkinBuilder.luau` → `SkinV2.luau` / `SkinImported.luau` | Client visual body: build, sanitize, drive bones from gameplay joints | Runtime Skin Builders |
-| `Presentation.luau` | Shared presentation helpers used by the Anim modules | Ghost Animation Runtime |
-| `MonsterAnimBase.luau` | Shared monster presentation lifecycle; each `<Monster>Anim` is a profile on it | |
-| `WerewolfAnim`, `WitchAnim`, `GhostAnim`, `SkeletonAnim` | Per-monster presentation tracks, telegraphs, markers | Ghost Animation Runtime |
+| `SkinBuilder.luau` → `SkinV2.luau` / `SkinImported.luau` | Harness skin variants; `SkinImported` picks the harness template and delegates to the production `Presentation/SkinRig` | Runtime Skin Builders |
+| `src/client/Presentation/*` (production) | `MonsterPresentation`, `PresentationRegistry`, `ActorBook`, `MonsterAnimBase`, `Monsters/*`, `Effects`, `SkinRig`, `BodyVisibility` ([[PRESENTATION_ARCHITECTURE]] §10); mounted in the spike at `ReplicatedStorage.Presentation` | |
 | `SkinValidator.luau` | Studio-side skin checks | |
 | `WerewolfReview.luau` | Review rig and `keyframeSequence()` builder, used for every monster's clips | |
 
 ## Shared character framework
 
 - **Gameplay body:** the frozen R15 template, invisible and authoritative (see [[RUNTIME_ARCHITECTURE]]).
-- **Visual body:** `SkinBuilder` chooses a skin path; `SkinImported` drives the imported FBX skin from gameplay joints; `SkinV2` holds the shared bone placement, sanitize and glow helpers.
-- **Presentation:** `Presentation` plus one `<Monster>Anim` module per monster, all built on `SkinImported`.
+- **Visual body:** production `Presentation/SkinRig` drives the imported FBX skin from gameplay joints (templates in `assets/skins/`); the harness's `SkinBuilder`/`SkinV2` keep the older skin-variant experiments.
+- **Presentation:** production `src/client/Presentation/` (one profile per monster on `MonsterAnimBase`, catalog dispatch, generic fallback).
 
 ## Monster-specific modules
 
 | Monster | Runtime | Blender tooling (`tools/blender/<monster>/`) |
 |---|---|---|
-| Werewolf | `WerewolfAnim`, `WerewolfReview` | model builder, blockout variants, poses, carry clearance, bake, clips, camera review |
-| Witch | `WitchAnim` | rounds, rig-fit, rig builder, carry blockout, bake, clips, pose export |
-| Ghost | `GhostAnim` | rounds 1–2, rig-fit, rig builder, material bake, clips |
-| Skeleton | `SkeletonAnim` (Rattle scatter over the collapse ragdoll) | rounds 1–2, rig-fit, face, production builder (outward normals), material bake, review, deform, animations |
+| Werewolf | `Presentation/Monsters/Werewolf`, `WerewolfReview` (harness) | model builder, blockout variants, poses, carry clearance, bake, clips, camera review |
+| Witch | `Presentation/Monsters/Witch` | rounds, rig-fit, rig builder, carry blockout, bake, clips, pose export |
+| Ghost | `Presentation/Monsters/Ghost` | rounds 1–2, rig-fit, rig builder, material bake, clips |
+| Skeleton | `Presentation/Monsters/Skeleton` (Rattle scatter over the collapse ragdoll) | rounds 1–2, rig-fit, face, production builder (outward normals), material bake, review, deform, animations |
 
 ## Server/client boundary
 
@@ -66,6 +64,6 @@ See [[TESTING]]. Blender: `validate_skin.py` plus fixtures. Studio: `SkinValidat
 ## Dependencies worth knowing
 
 - `spikes/character` **depends on** `greybox/shared` (`Sim`, `SimConfig`). The spike is not standalone.
-- Every `<Monster>Anim` **depends on** `Presentation` and `SkinImported`; `SkinImported` depends on `SkinV2`.
-- The spike client registers each monster's controller once and dispatches through MonsterCatalog `presentation` keys.
+- Every `Presentation/Monsters/*` profile **depends on** `MonsterAnimBase`, `Effects` and `SkinRig`; the harness's `SkinV2` reads the bone anchors from `SkinRig`.
+- Both the production client and the harness dispatch through MonsterCatalog `presentation` keys (`PresentationRegistry`).
 - No import cycles were detected.

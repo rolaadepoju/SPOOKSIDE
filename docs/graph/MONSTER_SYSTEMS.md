@@ -13,7 +13,7 @@ Ability summaries only. Catalog data (ids, starter attacks, tunables, carrier ru
 
 - Ability timing, hits and carry outcomes are server-owned (`greybox/shared/Sim.luau`).
 - Presentation reacts to replicated state; markers never gate gameplay (see [[RUNTIME_ARCHITECTURE]]).
-- Every `<Monster>Anim` is a profile on the shared `spikes/character/shared/MonsterAnimBase.luau` (attach, clip loading, markers, ragdoll fade, locomotion, carry layer, carrier beacon/tether). The spike client picks the controller through the MonsterCatalog `presentation` keys, not by monster name. Refactor verified in Studio 2026-10-12 (all four signatures, carry, ragdoll; see [[SESSION_JOURNAL]]).
+- Production (2026-10-13): each monster's presentation is a profile in `src/client/Presentation/Monsters/<Monster>.luau` on `src/client/Presentation/MonsterAnimBase.luau` ([[PRESENTATION_ARCHITECTURE]] §10); the `<Monster>Anim` names in this table are the spike history. Previously every `<Monster>Anim` was a profile on the shared `spikes/character/shared/MonsterAnimBase.luau` (attach, clip loading, markers, ragdoll fade, locomotion, carry layer, carrier beacon/tether). The spike client picks the controller through the MonsterCatalog `presentation` keys, not by monster name. Refactor verified in Studio 2026-10-12 (all four signatures, carry, ragdoll; see [[SESSION_JOURNAL]]).
 - Skeleton scatter/reassembly is presentation only; the rigid per-bone chunks exist so Rattle Apart can separate and re-snap them.
 
 Related: [[MONSTERS]], [[GRAPHIFY_G1_FINDINGS]] (the duplicated Anim logic it flagged is now consolidated).

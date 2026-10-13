@@ -1,5 +1,7 @@
 # Ghost production: "The Taffy Phantom"
 
+> **Production location (2026-10-13).** The Ghost presentation now lives in the production client: `src/client/Presentation/Monsters/Ghost.luau` (profile and the only production copy of the clip ids), on the shared `src/client/Presentation/MonsterAnimBase.luau`; the imported skin template is `assets/skins/SS_Ghost_Default_FBX.rbxmx` (ReplicatedStorage.MonsterSkins) driven by `Presentation/SkinRig`. References below to `GhostAnim`, `SkinImported` and `spikes/character/shared/` describe the spike history. See [[PRESENTATION_ARCHITECTURE]] §10.
+
 **Status: PRODUCTION-READY DEFAULT GHOST** (2026-10-12), pending later phone and performance validation.
 
 **Branch:** `art/ghost-production`. **Quality bar:** the production-ready Werewolf and Witch.

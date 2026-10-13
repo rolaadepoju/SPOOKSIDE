@@ -1,5 +1,7 @@
 # Werewolf production log: "The Hunchback Hunter" (default skin)
 
+> **Production location (2026-10-13).** The Werewolf presentation now lives in the production client: `src/client/Presentation/Monsters/Werewolf.luau` (profile and the only production copy of the clip ids), on the shared `src/client/Presentation/MonsterAnimBase.luau`; the imported skin template is `assets/skins/SS_Werewolf_Default_FBX.rbxmx` (ReplicatedStorage.MonsterSkins) driven by `Presentation/SkinRig`. References below to `WerewolfAnim`, `SkinImported` and `spikes/character/shared/` describe the spike history. See [[PRESENTATION_ARCHITECTURE]] §10.
+
 - **Branch:** `art/werewolf-production`
 - **Rules:** `docs/art/art-bible.md` and `docs/art/rig-contract.md`
 - **Status words:** VERIFIED / IMPLEMENTED, NOT YET VERIFIED / UNPROVEN

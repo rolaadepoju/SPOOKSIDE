@@ -1,5 +1,7 @@
 # Skeleton production: "The Rattle Bruiser"
 
+> **Production location (2026-10-13).** The Skeleton presentation now lives in the production client: `src/client/Presentation/Monsters/Skeleton.luau` (profile and the only production copy of the clip ids), on the shared `src/client/Presentation/MonsterAnimBase.luau`; the imported skin template is `assets/skins/SS_Skeleton_Default_FBX.rbxmx` (ReplicatedStorage.MonsterSkins) driven by `Presentation/SkinRig`. References below to `SkeletonAnim`, `SkinImported` and `spikes/character/shared/` describe the spike history. See [[PRESENTATION_ARCHITECTURE]] §10.
+
 **Status: PRODUCTION-READY DEFAULT SKELETON** (2026-10-12), pending later phone and performance validation.
 
 **Branch:** `art/skeleton-production`. **Quality bar:** the production-ready Werewolf, Witch and Ghost.

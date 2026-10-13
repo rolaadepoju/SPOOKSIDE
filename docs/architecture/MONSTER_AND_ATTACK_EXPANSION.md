@@ -83,7 +83,7 @@ Starter attacks (LOCKED behavior, TUNABLE numbers; values from `greybox/shared/S
 
 ## 7. Animation and presentation layer (current state → target)
 
-Today each monster has its own client controller (`WerewolfAnim`, `WitchAnim`, `GhostAnim`, `SkeletonAnim` in `spikes/character/shared/`), and the spike client dispatches to them by skin name. Graphify G2 flagged the duplicated parts (state attach, track loading, play/stop, marker logging, pumpkin lookup).
+**Done (2026-10-13), production client:** `src/client/Presentation/` (see [[PRESENTATION_ARCHITECTURE]] §10). `MonsterAnimBase` is the shared base, `Monsters/<Monster>.luau` are the profiles (registered by key), and `PresentationRegistry` resolves the controller from the catalog `presentation.animationSet` with a generic fallback, so a new monster is a catalog entry plus one profile module. Previously each monster had its own spike controller dispatched by skin name (Graphify G2 flagged the duplication).
 
 Target (LOCKED direction):
 

@@ -8,7 +8,7 @@ Gameplay simulation (`Gameplay/`, engine), spawn resolver and map World, catalog
 
 ## 1. Production character bodies (engine, Studio-verified) — server half DONE 2026-10-12
 
-Done: `src/server/Characters/CharacterService` (frozen template as StarterCharacter, `prepare` with catalog `mon`/`atk`, `spawnDummy`), `src/server/Objective/PumpkinSpawner` (`PumpkinHome` marker). Remaining: move the client presentation (skins, MonsterAnimBase, profiles, Presentation) into `src/client/`.
+Done: `src/server/Characters/CharacterService` (frozen template as StarterCharacter, `prepare` with catalog `mon`/`atk`, `spawnDummy`), `src/server/Objective/PumpkinSpawner` (`PumpkinHome` marker). Client half DONE 2026-10-13: `src/client/Presentation/` ([[PRESENTATION_ARCHITECTURE]] §10), verified in Studio with one client and with three local clients.
 
 
 Move the frozen gameplay template and `prepareActor` from `spikes/character/server/init.server.luau` into `src/server/Characters/`: build the template once, clone it per player, tag `SpikeActor` (rename the tag to a production name in the same change, updating `Gameplay/Context`), add the carry attachment, set `mon` (catalog id) and `atk` from the locked loadout. Skins stay client-side; move `SkinImported`, `SkinV2`, `MonsterAnimBase`, the four profiles and `Presentation` to `src/client/Presentation/` in a second change. Verify: the spike Harness suite and a 2-client run on a built production place with a test map.

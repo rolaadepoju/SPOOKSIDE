@@ -74,5 +74,29 @@ Ink Snap: dark plum separation, directional impact graphics, restrained FOV punc
 
 ## 9. Existing pieces to reuse
 
-- `spikes/character/shared/Presentation.luau`: carrier beacon and curl tether, telegraphs, camera punch, release ribbons. It is the seed of the production presentation helpers.
-- The per-monster `*Anim` controllers: their shared lifecycle moves into a common base ([[MONSTER_AND_ATTACK_EXPANSION]] §7).
+- Migrated 2026-10-13 into the production client (§10): the spike's `Presentation.luau` is `Presentation/Effects`, and the `*Anim` controllers are `Presentation/Monsters/*` on `Presentation/MonsterAnimBase`.
+
+## 10. Production client presentation (implemented 2026-10-13)
+
+`src/client/Presentation/`, started by `src/client/Controllers/PresentationController`:
+
+| Module | Owns |
+|---|---|
+| `MonsterPresentation` | Actor tracking (gameplay actor tag added/removed; the replicated `mon`/`skn` values are read per tracked actor each frame), resolution, one owner per actor, skin build/release, the per-frame step (PreRender), `stop()` and live counters |
+| `PresentationRegistry` (pure) | Catalog key → controller (MonsterCatalog `presentation.animationSet`; greybox sim keys too), SkinCatalog skin → template (a skin of another monster or an unknown skin falls back to the monster's default), the `generic` fallback with a one-time diagnostic |
+| `ActorBook` (pure) | One owner entry per actor; an actor that changes monster or skin, respawns or leaves is released before it is reassigned |
+| `MonsterAnimBase` | The shared lifecycle (Animator attach, clip loading once per actor, markers, ragdoll fade and recovery, speed-matched locomotion, carry layer, carrier beacon/tether) and `release` (tracks destroyed, marker connections disconnected, carrier and profile looks cleared) |
+| `Monsters/Werewolf`, `Witch`, `Ghost`, `Skeleton`, `Generic` | Profiles: clip ids (the only production copy), priorities, run reference, signature hooks. Attack timings come from the AttackCatalog tunables of the actor's equipped attack; body meshes from MonsterCatalog `presentation.skinBody` |
+| `Effects` | Carrier beacon/tether, Ink Snap, Hex Gust telegraph and ribbons, camera punch (scaled by CameraShake, off under ReducedCameraMotion; grade and light pulse off under ReducedFlash; overlapping punches return to the resting FOV) |
+| `SkinRig` | The imported-skin driver (clone the template, sanitize, drive contract bones from the gameplay joints, presentation mode while clips own the pose) |
+| `BodyVisibility` | Hides the gameplay body locally (LocalTransparencyModifier) while a skin presents it, re-asserted by property signal, restored on release |
+| `PresentationSettings` (pure) | The local copy of `Shared/Input/ControlSettings` the effects read (not a second settings system) |
+
+Rules:
+
+- Presentation never decides hits, possession, drops, scores, results or progression. Signature presentation starts from authoritative replicated attributes (`pwStart`, `gsAt`/`gsFired`, `phEnd`, `collEnd`, `hBy`/`hitImmEnd`, pumpkin `holder`), and gameplay never waits on a track or marker.
+- **Server Authority (verified in Studio):** the client's own character receives attribute values without firing `AttributeChanged`, so presentation reads attributes instead of waiting for change signals.
+- **StreamingEnabled:** an actor's parts can arrive after its tag, and distant bodies stream out; missing skins are rebuilt every 10 frames.
+- **Assets:** the approved Blender-authored skins are Rojo model files in `assets/skins/` (ReplicatedStorage.MonsterSkins), extracted unchanged from the character harness place by `tools/roblox/extract-skin-templates.mjs` (existing RolaWorks asset ids; nothing uploaded). Code never builds visible monster geometry.
+- **16 actors:** no per-frame Workspace scans; tag events, two attribute reads per actor, a cached pumpkin lookup, one Animation object per clip per controller, bounded marker logs, reused per-frame tables.
+- The character spike (`spikes/character/`) is now a harness over these modules (mounted at `ReplicatedStorage.Presentation`); only its skin-variant experiments and probes remain spike-only.

@@ -12,7 +12,7 @@ The proven path for Werewolf, Witch and Ghost. Canonical: [rig-contract.md](../a
 6. **Real skin validation**: sockets, `SurfaceAppearance`, neutrality, carry clearance on the real import.
 7. **Studio KeyframeSequence preparation**: sample the Blender clips to JSON, then build KeyframeSequences in Studio with `WerewolfReview.keyframeSequence`.
 8. **Manual RolaWorks animation upload**: the user saves the clips with Creator **RolaWorks**, verified on screen. This is a hard stop that needs explicit approval.
-9. **Runtime animation IDs**: written into the monster's Anim module (for example `GhostAnim.CLIPS`).
+9. **Runtime animation IDs**: written into the monster's Anim module (`src/client/Presentation/Monsters/<Monster>.luau` `CLIPS`; the skin template is extracted to `assets/skins/` with `tools/roblox/extract-skin-templates.mjs`).
 10. **Single-client validation**: idle, run, carry, ability, markers, VFX, ragdoll and get-up.
 11. **2-client gate**: remote playback, markers, ragdoll, re-grab, drift 0, no stuck or doubled tracks.
 12. **Production-ready status**, pending later phone/performance validation.

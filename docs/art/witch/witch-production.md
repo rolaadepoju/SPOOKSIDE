@@ -1,5 +1,7 @@
 # Witch production: "The Hat That Walks"
 
+> **Production location (2026-10-13).** The Witch presentation now lives in the production client: `src/client/Presentation/Monsters/Witch.luau` (profile and the only production copy of the clip ids), on the shared `src/client/Presentation/MonsterAnimBase.luau`; the imported skin template is `assets/skins/SS_Witch_Default_FBX.rbxmx` (ReplicatedStorage.MonsterSkins) driven by `Presentation/SkinRig`. References below to `WitchAnim`, `SkinImported` and `spikes/character/shared/` describe the spike history. See [[PRESENTATION_ARCHITECTURE]] §10.
+
 **Branch:** `art/witch-production`, cut from the frozen Werewolf checkpoint `82ef3c4`.
 **Quality bar:** the production-ready Werewolf.
 

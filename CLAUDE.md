@@ -54,8 +54,8 @@ Rojo projects:
 
 | Project | Use |
 |---|---|
-| `default.project.json` | **Production.** `src/` only, with the Server Authority place settings (AuthorityMode Server, NextGenerationReplication, Input Action System, fixed simulation, streaming). |
-| `character-spike.project.json` / `.place.project.json` | **Character harness**: imported skins, presentation controllers and the Studio Harness; mounts `src/shared`. |
+| `default.project.json` | **Production.** `src/` plus the skin templates in `assets/skins/` (`ReplicatedStorage.MonsterSkins`), with the Server Authority place settings (AuthorityMode Server, NextGenerationReplication, Input Action System, fixed simulation, streaming). |
+| `character-spike.project.json` / `.place.project.json` | **Character harness**: skin-variant experiments, probes and the Studio Harness over the production presentation; mounts `src/shared` and `src/client/Presentation` (at `ReplicatedStorage.Presentation`). |
 | `greybox-monsters.project.json` / `.place.project.json` | **Gameplay test harness**: greybox arena and dummies; mounts `src/shared`. |
 | `production-test.project.json` | **Production runtime test place**: the production project plus a throwaway greybox map built by `dev/production-test/` (DEV ONLY), short rounds, solo start. Build with `rojo build production-test.project.json -o production-test.rbxlx` and play in Studio. |
 
@@ -95,6 +95,6 @@ Rules:
 
 - Start from `docs/00_HOME.md`. Use Graphify before broad repo reads.
 - Product direction: `docs/PRODUCT_BLUEPRINT.md` and `docs/architecture/` (16-player ceiling, PC/mobile/console, data-driven monsters and attacks).
-- The authoritative gameplay simulation lives in `src/shared/Gameplay/` (started by `src/server/Systems/GameplaySystem` when a place has `workspace.Map`). `greybox/shared/Sim.luau` is a facade that starts it with the greybox arena. The character framework (skins, presentation) still lives in `spikes/character/`. See `docs/graph/PROJECT_GRAPH.md`.
+- The authoritative gameplay simulation lives in `src/shared/Gameplay/` (started by `src/server/Systems/GameplaySystem` when a place has `workspace.Map`). `greybox/shared/Sim.luau` is a facade that starts it with the greybox arena. Client presentation (imported skins, monster profiles, effects) lives in `src/client/Presentation/` with skin templates in `assets/skins/`; `spikes/character/` is a harness over it. See `docs/graph/PROJECT_GRAPH.md`.
 - Canonical docs override the summary and index pages in `docs/graph/`, `docs/indexes/` and `docs/decisions/`.
 - Graphify findings are not permission to refactor code.
