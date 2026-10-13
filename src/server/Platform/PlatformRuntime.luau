@@ -296,6 +296,13 @@ function PlatformRuntime.playerRemoving(server: Server, userId: number)
 		server.queued[userId] = nil
 	end
 	if not teleporting then
+		local party = PartyRegistry.partyOf(server.parties, userId)
+		if party and party.queueState == "queued" then
+			RankedStore.cancel(server.ctx, party.leaderUserId)
+			for _, member in party.members do
+				server.queued[member] = nil
+			end
+		end
 		PartyRegistry.leave(server.parties, userId)
 	else
 		-- Travelled with the party: drop the local copy without dissolving the snapshot.

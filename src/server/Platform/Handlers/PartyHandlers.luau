@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage.Shared
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
+local RankedStore = require(script.Parent.Parent.RankedStore)
 
 type Server = PlatformServer.Server
 
@@ -37,6 +38,20 @@ local function broadcast(server: Server, party: PartyRegistry.Party?, extra: { n
 	end
 	for _, userId in targets do
 		server.ctx.push.send(userId, "party", { party = view })
+	end
+end
+
+-- A membership change invalidates a party's queue ticket: cancel it in the shared store, not
+-- just locally, so the old roster can never be matched.
+function PartyHandlers.cancelQueue(server: Server, party: PartyRegistry.Party?)
+	if not party or party.queueState ~= "queued" then
+		return
+	end
+	local leader = party.leaderUserId
+	RankedStore.cancel(server.ctx, leader)
+	for _, member in party.members do
+		server.queued[member] = nil
+		server.ctx.push.send(member, "queue", { state = "idle" })
 	end
 end
 
@@ -111,6 +126,7 @@ function PartyHandlers.routes(): { [string]: any }
 			handler = function(server: Server, userId: number)
 				local before = PartyRegistry.partyOf(server.parties, userId)
 				local others = if before then table.clone(before.members) else {}
+				PartyHandlers.cancelQueue(server, before)
 				local after, why = PartyRegistry.leave(server.parties, userId)
 				if not why then
 					broadcast(server, after, if after then nil else others)
@@ -122,6 +138,14 @@ function PartyHandlers.routes(): { [string]: any }
 			bucket = "party",
 			roles = HUB,
 			handler = function(server: Server, userId: number, payload)
+				local current = PartyRegistry.partyOf(server.parties, userId)
+				if
+					current
+					and current.leaderUserId == userId
+					and table.find(current.members, payload.targetUserId)
+				then
+					PartyHandlers.cancelQueue(server, current)
+				end
 				local after, why = PartyRegistry.kick(server.parties, userId, payload.targetUserId)
 				if not why then
 					broadcast(server, after, { payload.targetUserId })

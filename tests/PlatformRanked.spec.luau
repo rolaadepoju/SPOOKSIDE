@@ -265,4 +265,48 @@ return {
 		Expect.equal(a.ctx.push.last(1, "queue").state, "idle")
 		Expect.truthy(a.request(1, "ranked.queue", { modeId = "keep_the_pumpkin" }).ok) -- can requeue at once
 	end,
+
+	["a team party that changes while queued is pulled from the shared queue"] = function()
+		local shared = backend()
+		local a = server(shared, "hub-a")
+		for id = 1, 3 do
+			a.join(id, Fakes.rankedReady)
+		end
+		local invite = a.request(1, "party.invite", { targetUserId = 2 })
+		a.request(2, "party.accept", { partyId = invite.data.party.partyId })
+		a.request(1, "party.invite", { targetUserId = 3 })
+		a.request(3, "party.accept", { partyId = invite.data.party.partyId })
+		-- Capture is planned (flag off by default); switch it on for this team-Ranked case.
+		a.server.live = LiveConfig.resolve(
+			{ mode_capture_the_pumpkin = true },
+			{ ["custom.allowDevMaps"] = true },
+			nil
+		)
+		Expect.truthy(a.request(1, "ranked.queue", { modeId = "capture_the_pumpkin" }).ok)
+		local _, ticket = shared.stores.rankedQueue.get("t:1")
+		Expect.equal(ticket.state, "queued")
+		Expect.truthy(a.request(3, "party.leave", {}).ok)
+		local _, gone = shared.stores.rankedQueue.get("t:1")
+		Expect.equal(gone, nil)
+		Expect.equal(a.server.queued[1], nil)
+		Expect.equal(a.ctx.push.last(2, "queue").state, "idle")
+	end,
+
+	["simultaneous accepts never overfill a party"] = function()
+		local shared = backend()
+		local a = server(shared, "hub-a")
+		for id = 1, 6 do
+			a.join(id)
+		end
+		local invite = a.request(1, "party.invite", { targetUserId = 2 })
+		local partyId = invite.data.party.partyId
+		for id = 3, 5 do
+			a.request(1, "party.invite", { targetUserId = id })
+		end
+		a.request(2, "party.accept", { partyId = partyId })
+		a.request(3, "party.accept", { partyId = partyId })
+		a.request(4, "party.accept", { partyId = partyId })
+		Expect.equal(a.request(5, "party.accept", { partyId = partyId }).code, "PARTY_FULL")
+		Expect.equal(#a.request(1, "query.state", {}).data.party.members, 4)
+	end,
 }
