@@ -2,3 +2,14 @@
 art/textures/**/*.png filter=lfs diff=lfs merge=lfs -text
 art/renders/**/*.png filter=lfs diff=lfs merge=lfs -text
 art/renders/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+# Source and docs are LF everywhere; StyLua enforces Unix line endings, and a Windows checkout with
+# core.autocrlf=true would otherwise rewrite them as CRLF.
+*.luau text eol=lf
+*.lua text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+*.md text eol=lf
+*.mjs text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+.gitattributes text eol=lf
