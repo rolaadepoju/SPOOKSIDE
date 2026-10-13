@@ -1,0 +1,35 @@
+--!strict
+-- Battle Pass progression shape (docs/architecture/ECONOMY.md §8). Seasons/BattlePass owns claims;
+-- this module holds the curve every season's pass is built from (`Seasons/PassBuilder`) and the
+-- Pass XP sources. Both tracks are cosmetic/progression only, and owning the Premium track never
+-- changes how fast Pass XP is earned.
+
+local Tuning = require(script.Parent.Tuning)
+
+return Tuning.deepFreeze({
+	TIERS = 50,
+	XP_PER_TIER = 1800, -- flat: every tier costs the same, so late tiers never feel like a wall
+	-- Pass XP from an official match, as a share of its account XP.
+	MATCH_SHARE = 0.6,
+	-- Pass XP paid with a claimed challenge, by challenge class (Economy/ChallengeConfig).
+	CHALLENGE_XP = {
+		easyDaily = 300,
+		normalDaily = 500,
+		hardDaily = 700,
+		weekly = 1500,
+	},
+	SEASON_DAYS = 56, -- planning length used by the simulations; real dates are SeasonCatalog data
+	-- Coins on the Free track: `coins` on every `every`-th tier. The Premium track pays no Coins
+	-- while "can Coins be bought with Robux" is UNRESOLVED (a paid track paying Coins would be
+	-- exactly that).
+	FREE_TRACK_COINS = { every = 5, coins = 100 },
+
+	STATUS = {
+		TIERS = "PLACEHOLDER",
+		XP_PER_TIER = "PLACEHOLDER",
+		MATCH_SHARE = "PLACEHOLDER",
+		CHALLENGE_XP = "PLACEHOLDER",
+		SEASON_DAYS = "PLACEHOLDER",
+		FREE_TRACK_COINS = "PLACEHOLDER",
+	},
+})

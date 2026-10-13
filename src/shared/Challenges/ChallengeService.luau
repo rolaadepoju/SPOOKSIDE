@@ -8,16 +8,21 @@
 --   * Progress is clamped at the target, so a challenge completes once; a claim pays once
 --     (`challenge:<PeriodId>:<ChallengeId>`).
 --   * Which challenges are active is a deterministic function of the period and the user, so
---     every server agrees without storing the selection.
+--     every server agrees without storing the selection: per difficulty class
+--     (Economy/ChallengeConfig) `count` challenges, picked by weight.
+--   * A claim also pays the class's Battle Pass XP (Economy/PassConfig) into the running pass.
 --
 -- Profile fields (schema v1): `Challenges.Daily` / `.Weekly` = `{ PeriodId, Progress, Claimed }`.
 
 local Shared = script.Parent.Parent
+local BattlePass = require(Shared.Seasons.BattlePass)
+local ChallengeConfig = require(Shared.Economy.ChallengeConfig)
 local Eligibility = require(Shared.Match.Eligibility)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local MatchResult = require(Shared.Match.MatchResult)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
+local PassConfig = require(Shared.Economy.PassConfig)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local ProgressionPolicy = require(Shared.Meta.ProgressionPolicy)
 local RewardClaim = require(Shared.Entitlements.RewardClaim)
@@ -68,30 +73,46 @@ local function slot(profile: ProfileSchema.Profile, period: ChallengeCatalog.Per
 	return if period == "daily" then profile.Challenges.Daily else profile.Challenges.Weekly
 end
 
--- The challenges active for `userId` in this period.
+local CLASS_ORDER: { ChallengeConfig.ClassId } =
+	{ "easyDaily", "normalDaily", "hardDaily", "weekly" }
+
+-- The challenges active for `userId` in this period: for each class, `count` challenges drawn
+-- without replacement by weight (Efraimidis-Spirakis keys from the hash), in class order.
 function ChallengeService.active(
 	period: ChallengeCatalog.Period,
 	periodId: string,
 	userId: number,
 	pool: { ChallengeCatalog.ChallengeDef }?
 ): { ChallengeCatalog.ChallengeDef }
-	local candidates = {}
+	local byClass: { [string]: { ChallengeCatalog.ChallengeDef } } = {}
 	for _, def in pool or ChallengeCatalog.POOL do
 		if def.period == period and (def.mode == nil or ModeCatalog.isPlayable(def.mode)) then
-			table.insert(candidates, def)
+			byClass[def.class] = byClass[def.class] or {}
+			table.insert(byClass[def.class], def)
 		end
 	end
 	local salt = periodId .. ":" .. userId .. ":"
-	table.sort(candidates, function(a, b)
-		local ha, hb = hash(salt .. a.id), hash(salt .. b.id)
-		if ha ~= hb then
-			return ha < hb
-		end
-		return a.id < b.id
-	end)
 	local chosen = {}
-	for index = 1, math.min(ChallengeCatalog.ACTIVE_COUNT[period], #candidates) do
-		table.insert(chosen, candidates[index])
+	for _, classId in CLASS_ORDER do
+		local candidates = byClass[classId]
+		local class = ChallengeConfig.CLASSES[classId]
+		if not candidates or not class then
+			continue
+		end
+		local keyed = {}
+		for _, def in candidates do
+			local u = (hash(salt .. def.id) + 0.5) / 4294967296
+			table.insert(keyed, { def = def, key = math.log(u) / def.weight })
+		end
+		table.sort(keyed, function(a, b)
+			if a.key ~= b.key then
+				return a.key > b.key
+			end
+			return a.def.id < b.def.id
+		end)
+		for index = 1, math.min(class.count, #keyed) do
+			table.insert(chosen, keyed[index].def)
+		end
 	end
 	return chosen
 end
@@ -165,13 +186,16 @@ function ChallengeService.applyMatch(
 	return completed
 end
 
+-- `pass`: the running Battle Pass (when the season and the `battlePass` flag are live); the
+-- class's Pass XP goes into it with the claim. Without one, no Pass XP is banked.
 function ChallengeService.claim(
 	profile: ProfileSchema.Profile,
 	userId: number,
 	challengeId: string,
 	config: LiveConfig.Config,
 	now: number,
-	pool: { ChallengeCatalog.ChallengeDef }?
+	pool: { ChallengeCatalog.ChallengeDef }?,
+	pass: BattlePass.Pass?
 ): RewardClaim.ClaimResult
 	ChallengeService.roll(profile, now)
 	local def = ChallengeCatalog.get(pool or ChallengeCatalog.POOL, challengeId)
@@ -202,6 +226,11 @@ function ChallengeService.claim(
 	local result = RewardClaim.grant(profile, key, "challenge", def.rewards, now)
 	if result.ok then
 		data.Claimed[challengeId] = true
+		local passXp = PassConfig.CHALLENGE_XP[def.class] or 0
+		if pass and passXp > 0 then
+			BattlePass.addXp(profile, pass, passXp)
+			result.passXp = passXp
+		end
 	end
 	return result
 end

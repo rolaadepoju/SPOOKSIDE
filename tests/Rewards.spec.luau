@@ -5,6 +5,9 @@ local Shared = ReplicatedStorage.Shared
 local Expect = require(script.Parent.Expect)
 
 local DailyRewards = require(Shared.Meta.DailyRewards)
+local Eligibility = require(Shared.Match.Eligibility)
+local Fixtures = require(script.Parent.Fixtures)
+local MatchResult = require(Shared.Match.MatchResult)
 local GroupRewards = require(Shared.Entitlements.GroupRewards)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local MonsterMastery = require(Shared.Meta.MonsterMastery)
@@ -26,8 +29,7 @@ local CONFIG = LiveConfig.resolve({
 local DAY = 86400
 local T0 = 20000 * DAY + 3600 -- some UTC morning
 
-local HUB = { place = "Hub" }
-local CUSTOM = { matchType = "Custom", place = "Match" }
+local PLAYER = { level = 12, graduated = true }
 
 local function facts()
 	return { level = 12, groupMember = true, rankedSeasonId = "S1", peakRankOrder = 7 }
@@ -80,24 +82,46 @@ return {
 	end,
 
 	-- Playtime ------------------------------------------------------------------------------------
-	["playtime: AFK and Custom time never accrue; ticks are capped"] = function()
+	["playtime: only active official match time counts, once per match"] = function()
 		local profile = ProfileSchema.default()
-		Expect.equal(PlaytimeRewards.accrue(profile, 30, HUB :: any, false, T0), 30)
-		Expect.equal(PlaytimeRewards.accrue(profile, 30, HUB :: any, true, T0), 0)
-		Expect.equal(PlaytimeRewards.accrue(profile, 30, CUSTOM :: any, false, T0), 0)
-		Expect.equal(PlaytimeRewards.accrue(profile, 5000, HUB :: any, false, T0), 60)
-		Expect.equal(PlaytimeRewards.accrue(profile, -5, HUB :: any, false, T0), 0)
-		Expect.equal(profile.PlaytimeRewards.Seconds, 90)
-		Expect.truthy(PlaytimeRewards.isAfk(T0 - 200, CONFIG, T0))
-		Expect.falsy(PlaytimeRewards.isAfk(T0 - 10, CONFIG, T0))
+		local function match(id: string, matchType: string, overrides: { [string]: any }?)
+			-- Fully engaged by default (Match/MatchRewards.engagement).
+			local stats: { [string]: any } = { grabs = 2, steals = 1, possession = 12 }
+			for key, value in overrides or {} do
+				stats[key] = value
+			end
+			local result = MatchResult.freeze(Fixtures.result(matchType, {
+				Fixtures.entry(1, stats),
+				Fixtures.entry(2),
+			}, { matchId = id, startedAt = T0 - 240, endedAt = T0 }))
+			local entry = MatchResult.entryFor(result, 1) :: any
+			return result, entry, Eligibility.evaluate(result, entry, PLAYER)
+		end
+		local casual, entry, grants = match("pt_casual_1", "Casual")
+		Expect.equal(PlaytimeRewards.creditMatch(profile, casual, entry, grants, T0), 240)
+		Expect.equal(PlaytimeRewards.creditMatch(profile, casual, entry, grants, T0), 0, "replay")
+		local custom, centry, cgrants = match("pt_custom_1", "Custom")
+		Expect.equal(PlaytimeRewards.creditMatch(profile, custom, centry, cgrants, T0), 0)
+		local idle, ientry, igrants =
+			match("pt_idle_1", "Casual", { participation = "passive", participated = false })
+		Expect.equal(PlaytimeRewards.creditMatch(profile, idle, ientry, igrants, T0), 0, "AFK")
+		local quit, qentry, qgrants = match("pt_quit_1", "Casual", { finished = false })
+		Expect.equal(PlaytimeRewards.creditMatch(profile, quit, qentry, qgrants, T0), 0, "abandon")
+		local late, lentry, lgrants = match("pt_late_1", "Casual", { playedSeconds = 100 })
+		Expect.equal(PlaytimeRewards.creditMatch(profile, late, lentry, lgrants, T0), 100)
+		-- One token grab is "active", but buys only the engagement floor's share.
+		local token, tentry, tgrants =
+			match("pt_token_1", "Casual", { grabs = 1, steals = 0, possession = 0 })
+		local credited = PlaytimeRewards.creditMatch(profile, token, tentry, tgrants, T0)
+		Expect.truthy(credited > 0 and credited < 240)
+		Expect.equal(profile.PlaytimeRewards.Seconds, 340 + credited)
 	end,
 
 	["playtime: milestones pay once per day and reset with the daily bucket"] = function()
 		local profile = ProfileSchema.default()
 		Expect.equal(PlaytimeRewards.claim(profile, "m10", CONFIG, T0).reason, "notReached")
-		for _ = 1, 10 do
-			PlaytimeRewards.accrue(profile, 60, HUB :: any, false, T0)
-		end
+		PlaytimeRewards.roll(profile, T0)
+		profile.PlaytimeRewards.Seconds = PlaytimeRewards.MILESTONES[1].seconds
 		local ok = PlaytimeRewards.claim(profile, "m10", CONFIG, T0)
 		Expect.truthy(ok.ok)
 		Expect.equal(

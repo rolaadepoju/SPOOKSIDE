@@ -48,7 +48,6 @@ export type Server = {
 	match: MatchAdmission.State?, -- Match servers only
 	reports: ReportPolicy.Ledger,
 	pages: PageCache.Cache, -- leaderboard pages
-	activity: { [number]: number }, -- userId → last gameplay activity (server-observed)
 	beats: { signature: string, listingAt: number, directoryAt: number }, -- Match heartbeat throttle
 	-- Hub: the cached Casual listings behind the Current Game portal (HubPortal).
 	portal: { listings: { CasualMatchRegistry.Listing }, refreshedAt: number, ok: boolean },
@@ -61,7 +60,6 @@ export type Server = {
 		players: { [number]: { signature: string, arrivedAt: number, afterLock: boolean } },
 		closedAt: number?,
 	},
-	lastTick: number,
 	random: { NextInteger: (any, number, number) -> number },
 }
 
@@ -101,12 +99,10 @@ function PlatformServer.new(
 		match = nil,
 		reports = ReportPolicy.newLedger(),
 		pages = PageCache.new(30, 200),
-		activity = {},
 		beats = { signature = "", listingAt = -math.huge, directoryAt = -math.huge },
 		portal = { listings = {}, refreshedAt = -math.huge, ok = true },
 		localPhase = nil,
 		staging = { players = {}, closedAt = nil },
-		lastTick = ctx.clock.now(),
 		random = random,
 	}
 	-- Cleanup when a teleport gives up (TeleportPolicy).

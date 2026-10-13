@@ -11,6 +11,7 @@
 
 local Shared = script.Parent.Parent
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
+local MetaRewardConfig = require(Shared.Economy.MetaRewardConfig)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RewardClaim = require(script.Parent.RewardClaim)
@@ -23,11 +24,8 @@ export type MembershipFacts = {
 
 export type Kind = "monthly" | "welcome"
 
--- TUNABLE. Modest Coins; cosmetic ids join when the cosmetic catalog exists.
-local REWARDS: { [Kind]: RewardLedger.Rewards } = table.freeze({
-	monthly = table.freeze({ coins = 150 }),
-	welcome = table.freeze({ coins = 100 }),
-})
+-- Modest Coins; cosmetic ids join when the cosmetic catalog exists. Economy/MetaRewardConfig.
+local REWARDS: { [Kind]: RewardLedger.Rewards } = MetaRewardConfig.PREMIUM :: any
 
 local PremiumRewards = {}
 

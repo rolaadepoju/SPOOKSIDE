@@ -12,8 +12,6 @@ local Shared = ReplicatedStorage.Shared
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
-local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
-local ProgressionPolicy = require(Shared.Meta.ProgressionPolicy)
 local BattlePass = require(Shared.Seasons.BattlePass)
 local RankedSeasonRollover = require(Shared.Seasons.RankedSeasonRollover)
 local ArrivalRouter = require(script.Parent.ArrivalRouter)
@@ -125,37 +123,6 @@ function PlatformRuntime.pollAssignments(server: Server)
 	end
 end
 
--- Movement or gameplay the SERVER observed for this player (character movement, a match action).
--- Feeds the AFK rule for playtime rewards. Menu requests deliberately do NOT count: a script
--- pinging a query every minute must not farm playtime.
-function PlatformRuntime.noteActivity(server: Server, userId: number)
-	server.activity[userId] = server.ctx.clock.now()
-end
-
--- Credits eligible playtime since the last tick to active players (not AFK, not in a Custom).
-function PlatformRuntime.accruePlaytime(server: Server)
-	local ctx = server.ctx
-	local now = ctx.clock.now()
-	local elapsed = math.max(0, now - server.lastTick)
-	server.lastTick = now
-	if elapsed <= 0 then
-		return
-	end
-	local matchType = if server.match then server.match.entry.matchType else nil
-	local activity: ProgressionPolicy.Activity =
-		{ matchType = matchType :: any, place = server.role :: any }
-	for _, userId in ctx.players.list() do
-		local last = server.activity[userId]
-		local afk = last == nil or PlaytimeRewards.isAfk(last, server.live, now)
-		if not afk then
-			ctx.profiles.update(userId, function(profile)
-				PlaytimeRewards.accrue(profile, elapsed, activity, false, now)
-				return nil
-			end)
-		end
-	end
-end
-
 -- A Match server keeps its records alive: the directory entry (so reconnects resolve), its
 -- Casual listing (so Hubs can find it) or its Custom code. If this stops (crash), every record
 -- expires on its own TTL.
@@ -214,7 +181,6 @@ function PlatformRuntime.tick(server: Server)
 	local ctx = server.ctx
 	TeleportCoordinator.tick(server.coordinator)
 	PlatformRuntime.matchHeartbeat(server)
-	PlatformRuntime.accruePlaytime(server)
 	-- Only servers holding a locally queued ticket (Hubs, and Match servers after Play Again)
 	-- compete for the matchmaking lease. Every live ticket's home server is one of them (tickets
 	-- expire once their home stops refreshing), so matchmaking runs whenever anyone waits, and
@@ -311,7 +277,6 @@ function PlatformRuntime.playerRemoving(server: Server, userId: number)
 	TeleportCoordinator.left(server.coordinator, userId)
 	RateLimiter.forget(server.limiter, userId)
 	StagingPublisher.forget(server, userId)
-	server.activity[userId] = nil
 	MembershipService.forget(server.membership, userId)
 	if server.queued[userId] and not teleporting then
 		RankedStore.cancel(server.ctx, userId)

@@ -206,14 +206,6 @@ function PlatformSystem.start()
 		if role == "Beginner" then
 			server.localPhase = observedPhase()
 		end
-		-- Movement is activity for the playtime AFK rule (server-observed, not client-reported).
-		for _, player in Players:GetPlayers() do
-			local character = player.Character
-			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-			if humanoid and humanoid.MoveDirection.Magnitude > 0 then
-				PlatformRuntime.noteActivity(server, player.UserId)
-			end
-		end
 		local ok, err = pcall(PlatformRuntime.tick, server)
 		if not ok then
 			warn("[Platform] tick failed:", err)

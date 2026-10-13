@@ -8,6 +8,7 @@
 
 local Shared = script.Parent.Parent
 local AttackCatalog = require(Shared.Catalog.AttackCatalog)
+local AttackEconomy = require(Shared.Economy.AttackEconomy)
 local Loadout = require(Shared.Catalog.Loadout)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RewardLedger = require(Shared.Profile.RewardLedger)
@@ -102,6 +103,40 @@ function AttackUnlocks.unlock(
 		now
 	)
 	return nil
+end
+
+-- The Economy/AttackEconomy band an unlock rule sits on exactly, or nil.
+function AttackUnlocks.bandOf(unlock: AttackCatalog.UnlockRule): string?
+	for name, band in AttackEconomy.BANDS do
+		if band.mastery == unlock.mastery and band.coins == unlock.coins then
+			return name
+		end
+	end
+	return nil
+end
+
+-- Problems with one attack's unlock rule: starters are free and ungated, earned attacks sit on a
+-- price band with a Mastery gate, event attacks name their source and cost no Coins.
+function AttackUnlocks.pricingProblems(def: AttackCatalog.AttackDef): { string }
+	local problems = {}
+	local unlock = def.unlock
+	if unlock.kind == "starter" then
+		if (unlock.coins or 0) ~= 0 or (unlock.mastery or 1) > 1 then
+			table.insert(problems, def.id .. ": starter attacks are free and ungated")
+		end
+	elseif unlock.kind == "earned" then
+		if (unlock.mastery or 0) < AttackEconomy.MIN_MASTERY then
+			table.insert(problems, def.id .. ": earned attacks need a Mastery gate")
+		end
+		if AttackUnlocks.bandOf(unlock) == nil then
+			table.insert(problems, def.id .. ": unlock is not on an attack price band")
+		end
+	elseif unlock.kind == "event" then
+		if typeof(unlock.source) ~= "string" or (unlock.coins or 0) ~= 0 then
+			table.insert(problems, def.id .. ": event attacks name a source and cost no Coins")
+		end
+	end
+	return problems
 end
 
 -- Ownership for Loadout checks, including attacks lent by an active Attack Trial (FUTURE: the

@@ -41,9 +41,6 @@ export type Settings = {
 		inviteTtlSeconds: number,
 		staleSeconds: number, -- a member unseen this long is removed
 	},
-	playtime: {
-		afkSeconds: number, -- no input for this long stops eligible playtime
-	},
 	premium: {
 		verifyMaxAgeSeconds: number, -- membership facts older than this are re-checked
 	},
@@ -93,9 +90,6 @@ local DEFAULTS: Settings = {
 		inviteTtlSeconds = 60,
 		staleSeconds = 120,
 	},
-	playtime = {
-		afkSeconds = 120,
-	},
 	premium = {
 		verifyMaxAgeSeconds = 300,
 	},
@@ -126,7 +120,6 @@ local SPECS: { Spec } = {
 	{ path = "party.maxSize", kind = "integer", min = 2, max = 16, clientSafe = true },
 	{ path = "party.inviteTtlSeconds", kind = "number", min = 10, max = 600 },
 	{ path = "party.staleSeconds", kind = "number", min = 10, max = 3600 },
-	{ path = "playtime.afkSeconds", kind = "number", min = 30, max = 1800 },
 	{ path = "premium.verifyMaxAgeSeconds", kind = "number", min = 0, max = 86400 },
 	{ path = "group.rolaworksGroupId", kind = "integer", min = 0, max = 1e12 },
 }

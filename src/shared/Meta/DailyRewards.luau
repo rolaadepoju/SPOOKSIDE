@@ -9,25 +9,14 @@
 
 local Shared = script.Parent.Parent
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
+local MetaRewardConfig = require(Shared.Economy.MetaRewardConfig)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RewardClaim = require(Shared.Entitlements.RewardClaim)
 local RewardLedger = require(Shared.Profile.RewardLedger)
 
--- TUNABLE. A week of modest Coins and XP that repeats.
-local SEQUENCE: { RewardLedger.Rewards } = {
-	{ coins = 50 },
-	{ coins = 60 },
-	{ xp = 100 },
-	{ coins = 80 },
-	{ coins = 90 },
-	{ xp = 150 },
-	{ coins = 150 },
-}
-for _, reward in SEQUENCE do
-	table.freeze(reward)
-end
-table.freeze(SEQUENCE)
+-- The repeating sequence; Economy/MetaRewardConfig.
+local SEQUENCE: { RewardLedger.Rewards } = MetaRewardConfig.DAILY_SEQUENCE
 
 export type Status = {
 	enabled: boolean,

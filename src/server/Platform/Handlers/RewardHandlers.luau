@@ -9,6 +9,7 @@ local BattlePass = require(Shared.Seasons.BattlePass)
 local ChallengeService = require(Shared.Challenges.ChallengeService)
 local DailyRewards = require(Shared.Meta.DailyRewards)
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
+local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local GroupRewards = require(Shared.Entitlements.GroupRewards)
 local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
 local PremiumRewards = require(Shared.Entitlements.PremiumRewards)
@@ -153,13 +154,18 @@ function RewardHandlers.routes(): { [string]: any }
 		["reward.challenge"] = {
 			bucket = "reward",
 			handler = function(server: Server, userId: number, payload)
+				local pass = if FeatureFlags.enabled(server.live.flags, "battlePass")
+					then server.env.currentPass
+					else nil
 				return RewardHandlers.claim(server, userId, function(p)
 					return ChallengeService.claim(
 						p,
 						userId,
 						payload.challengeId,
 						server.live,
-						now(server)
+						now(server),
+						nil,
+						pass
 					)
 				end)
 			end,

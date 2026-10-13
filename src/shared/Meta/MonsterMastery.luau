@@ -9,13 +9,14 @@
 
 local Shared = script.Parent.Parent
 local AttackCatalog = require(Shared.Catalog.AttackCatalog)
+local MasteryConfig = require(Shared.Economy.MasteryConfig)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RewardClaim = require(Shared.Entitlements.RewardClaim)
 local RewardLedger = require(Shared.Profile.RewardLedger)
 
--- TUNABLE: cumulative Mastery XP for levels 2..N (level 1 at 0).
-local LEVEL_XP: { number } = table.freeze({ 500, 1250, 2250, 3500, 5000, 7000, 9500, 12500, 16000 })
+-- Cumulative Mastery XP for levels 2..N (level 1 at 0); Economy/MasteryConfig.
+local LEVEL_XP: { number } = MasteryConfig.LEVEL_XP
 
 local MonsterMastery = {}
 

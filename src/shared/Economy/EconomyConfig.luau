@@ -1,0 +1,151 @@
+--!strict
+-- The one production economy (docs/architecture/ECONOMY.md). Lists every economy domain module
+-- with its tuning status and checks the cross-domain invariants. Production has exactly this
+-- config; the balance simulations (tools/balance) swap domains only inside their own bundle.
+--
+-- VERSION names the economy revision. Analytics carries it, so telemetry from different tunings
+-- is never mixed. Bump it whenever a value that changes earning or spending rates changes.
+
+local AccountProgression = require(script.Parent.AccountProgression)
+local AttackEconomy = require(script.Parent.AttackEconomy)
+local ChallengeConfig = require(script.Parent.ChallengeConfig)
+local MasteryConfig = require(script.Parent.MasteryConfig)
+local MatchRewardConfig = require(script.Parent.MatchRewardConfig)
+local MetaRewardConfig = require(script.Parent.MetaRewardConfig)
+local PassConfig = require(script.Parent.PassConfig)
+local Tuning = require(script.Parent.Tuning)
+
+local EconomyConfig = {}
+
+EconomyConfig.VERSION = "econ-0-placeholder"
+
+EconomyConfig.DOMAINS = table.freeze({
+	AccountProgression = AccountProgression,
+	MatchRewardConfig = MatchRewardConfig,
+	MasteryConfig = MasteryConfig,
+	PassConfig = PassConfig,
+	MetaRewardConfig = MetaRewardConfig,
+	AttackEconomy = AttackEconomy,
+	ChallengeConfig = ChallengeConfig,
+} :: { [string]: any })
+
+local function checkAmounts(problems: { string }, label: string, value: any)
+	if typeof(value) == "number" then
+		if not Tuning.isAmount(value) then
+			table.insert(problems, label .. " must be a non-negative number")
+		end
+	elseif typeof(value) == "table" then
+		for key, item in value do
+			checkAmounts(problems, label .. "." .. tostring(key), item)
+		end
+	end
+end
+
+local function increasing(list: { number }): boolean
+	for index = 2, #list do
+		if list[index] <= list[index - 1] then
+			return false
+		end
+	end
+	return true
+end
+
+-- Every problem with the economy as configured; empty when it is consistent. Specs run this on
+-- the production config and on every simulation preset.
+function EconomyConfig.validate(domains: { [string]: any }?): { string }
+	local d: { [string]: any } = domains or EconomyConfig.DOMAINS
+	local problems = {}
+	for name, domain in d do
+		for _, problem in Tuning.checkStatus(domain) do
+			table.insert(problems, name .. ": " .. problem)
+		end
+		for key, value in domain do
+			if key ~= "STATUS" then
+				checkAmounts(problems, name .. "." .. key, value)
+			end
+		end
+	end
+
+	local account = d.AccountProgression
+	if account.GRADUATION_LEVEL ~= 5 or account.RANKED_LEVEL ~= 10 then
+		table.insert(
+			problems,
+			"AccountProgression: Level 5 graduation and Level 10 Ranked are LOCKED"
+		)
+	end
+	for index, xp in account.LEVEL_TABLE do
+		if xp <= 0 then
+			table.insert(problems, "AccountProgression: level " .. index .. " costs no XP")
+		end
+	end
+
+	if not increasing(d.MasteryConfig.LEVEL_XP) then
+		table.insert(problems, "MasteryConfig: LEVEL_XP must increase")
+	end
+	if d.PassConfig.TIERS < 1 or d.PassConfig.XP_PER_TIER <= 0 then
+		table.insert(problems, "PassConfig: a pass needs tiers that cost XP")
+	end
+
+	local attacks = d.AttackEconomy
+	local lastMastery, lastCoins = 0, 0
+	for _, name in { "early", "mid", "specialist" } do
+		local band = attacks.BANDS[name]
+		if not band then
+			table.insert(problems, "AttackEconomy: missing band " .. name)
+			continue
+		end
+		if band.mastery < attacks.MIN_MASTERY or band.coins <= 0 then
+			table.insert(problems, "AttackEconomy: " .. name .. " needs a Mastery gate and a price")
+		end
+		if band.mastery < lastMastery or band.coins < lastCoins then
+			table.insert(problems, "AttackEconomy: bands must not get cheaper or easier")
+		end
+		if band.mastery > #d.MasteryConfig.LEVEL_XP + 1 then
+			table.insert(
+				problems,
+				"AttackEconomy: " .. name .. " needs an unreachable Mastery level"
+			)
+		end
+		lastMastery, lastCoins = band.mastery, band.coins
+		local plan = d.MasteryConfig.REWARD_PLAN[band.mastery]
+		if not plan or not table.find(plan, "AttackEligibility") then
+			table.insert(
+				problems,
+				"MasteryConfig: REWARD_PLAN misses the " .. name .. " attack level"
+			)
+		end
+	end
+
+	for classId, class in d.ChallengeConfig.CLASSES do
+		if d.PassConfig.CHALLENGE_XP[classId] == nil then
+			table.insert(problems, "PassConfig: no CHALLENGE_XP for class " .. classId)
+		end
+		if class.count < 1 then
+			table.insert(problems, "ChallengeConfig: " .. classId .. " must offer a challenge")
+		end
+	end
+
+	local match = d.MatchRewardConfig
+	if match.RANKED_XP_MULT < 1 or match.RANKED_XP_MULT > 1.5 then
+		table.insert(problems, "MatchRewardConfig: RANKED_XP_MULT must stay within 1..1.5")
+	end
+	for _, name in { "PLACEMENT_XP", "PLACEMENT_COINS" } do
+		local curve = match[name]
+		if #curve ~= 16 then
+			table.insert(problems, "MatchRewardConfig: " .. name .. " needs 16 slots")
+		end
+		for index = 2, #curve do
+			if curve[index] > curve[index - 1] then
+				table.insert(problems, "MatchRewardConfig: " .. name .. " must not rise")
+				break
+			end
+		end
+	end
+	local floor = match.ENGAGEMENT.FLOOR
+	if floor <= 0 or floor > 1 or match.ENGAGEMENT.FULL < 1 then
+		table.insert(problems, "MatchRewardConfig: engagement FLOOR must be in (0, 1], FULL >= 1")
+	end
+	return problems
+end
+
+return table.freeze(EconomyConfig)
