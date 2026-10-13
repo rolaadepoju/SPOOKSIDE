@@ -34,7 +34,10 @@ SPOOKSIDE is a Roblox game written in strict Luau. The source lives on disk and 
 - `selene src` lints the code.
 - `wally install` installs packages. Do not run it until `wally.toml` has dependencies.
 
-CI (`.github/workflows/ci.yml`) runs `stylua --check src` and `selene src`. Run both before you finish a change. There is no test framework yet.
+- `node tools/tests/run-luau-tests.mjs [filter]` runs the headless Luau specs in `tests/` against `src/shared`, `src/server` and the greybox config (virtual DataModel, Luau CLI). Only engine-free modules can be tested this way.
+- `node tools/tests/typecheck.mjs` type-checks the pure `src/shared` module roots with luau-lsp (engine globals stubbed).
+
+CI (`.github/workflows/ci.yml`) runs `stylua --check src tests`, `selene src tests`, the headless specs and the type check. Run them before you finish a change. Engine-dependent code is verified in Studio through the MCP.
 
 ## Architecture
 
@@ -81,6 +84,7 @@ Rules:
 ## Orientation
 
 - Start from `docs/00_HOME.md`. Use Graphify before broad repo reads.
-- Today's runtime lives in `greybox/` and `spikes/character/`, not `src/` (see `docs/graph/PROJECT_GRAPH.md`).
+- Product direction: `docs/PRODUCT_BLUEPRINT.md` and `docs/architecture/` (16-player ceiling, PC/mobile/console, data-driven monsters and attacks).
+- The authoritative simulation still lives in `greybox/shared/Sim.luau` and the character framework in `spikes/character/`; both consume production `src/shared` (catalogs, pumpkin rules, modes, match, profile, ranked). See `docs/graph/PROJECT_GRAPH.md`.
 - Canonical docs override the summary and index pages in `docs/graph/`, `docs/indexes/` and `docs/decisions/`.
 - Graphify findings are not permission to refactor code.

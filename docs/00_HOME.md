@@ -15,7 +15,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 
 **Product direction (2026-10-12):** [[PRODUCT_BLUEPRINT]] is the canonical full-game blueprint (16-player ceiling, PC/mobile/console first-class, Hub, modes, Ranked, progression). It supersedes older 6–8 player, no-Hub, one-ability and PC-centric assumptions.
 
-**Next action:** production runtime integration on `integration/production-runtime` (catalogs, shared monster runtime, Keep the Pumpkin core in `src/`). See [[SESSION_JOURNAL]].
+**Next action:** move the catalog-driven Sim and the character framework into `src/` with production place settings (branch `integration/production-runtime`); see [[SESSION_JOURNAL]] and [[GRAPHIFY_G3_FINDINGS]].
 
 ## Core gameplay
 
@@ -75,5 +75,6 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 ## Knowledge base
 
 - [[GRAPHIFY_G1_FINDINGS]]: graph health, risks and refresh policy
+- [[GRAPHIFY_G3_FINDINGS]]: graph after the production-runtime integration
 - [[DECISION_LOG]]: established decisions with their canonical sources
 - [[SESSION_JOURNAL]]: autonomous session records

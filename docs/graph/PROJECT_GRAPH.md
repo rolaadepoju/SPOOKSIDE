@@ -6,13 +6,13 @@ A summary of the Graphify graph (G1: 844 nodes at `f4a658f`; G2: 1,218 nodes, 2,
 
 | Area | Path | Rojo project | Status |
 |---|---|---|---|
-| Production game | `src/shared`, `src/server/Systems`, `src/client/Controllers` | `default.project.json` | Scaffold only: `Config.luau`, `Types.luau`; no systems or controllers yet |
+| Production game | `src/shared`, `src/server`, `src/client/Controllers` | `default.project.json` | Pure foundations: `Catalog/` (monsters, attacks, skins, loadout), `Pumpkin/` (LitFuse, GrabArbiter, PossessionTracker), `Modes/`, `Match/`, `Profile/`, `Ranked/`, `Input/`; server `CatalogSystem` and `Input/InputContexts`. Mounted as `ReplicatedStorage.Shared` in the greybox and spike projects too |
 | Greybox gameplay | `greybox/{shared,server,client}` | `greybox-monsters.project.json` | Validated prototype of the loop and the four abilities |
 | Character framework spike | `spikes/character/{shared,server,client}` | `character-spike.project.json` | Live runtime for the three production-ready skins; reuses `greybox/shared` |
 | Blender tooling | `tools/blender/` (shared) and `tools/blender/<monster>/` | n/a | Builders, validators, bakes, exporters |
 | Studio tooling | `tools/studio/WRBoot.luau` | n/a | Studio-side helper |
 
-Today, **all runtime behaviour lives in `greybox/` and `spikes/`**. Production `src/` has not received any of it yet.
+The authoritative simulation and character framework still run from `greybox/` and `spikes/`, but they now read monsters, attacks, the Lit Fuse and grab rules from production `src/shared` (2026-10-12). G3 graph: [[GRAPHIFY_G3_FINDINGS]].
 
 ## Runtime systems (Luau)
 
@@ -26,6 +26,7 @@ Today, **all runtime behaviour lives in `greybox/` and `spikes/`**. Production `
 | `spikes/character/client/init.client.luau` | Spike client entry: skins and per-monster animation | |
 | `SkinBuilder.luau` → `SkinV2.luau` / `SkinImported.luau` | Client visual body: build, sanitize, drive bones from gameplay joints | Runtime Skin Builders |
 | `Presentation.luau` | Shared presentation helpers used by the Anim modules | Ghost Animation Runtime |
+| `MonsterAnimBase.luau` | Shared monster presentation lifecycle; each `<Monster>Anim` is a profile on it | |
 | `WerewolfAnim`, `WitchAnim`, `GhostAnim`, `SkeletonAnim` | Per-monster presentation tracks, telegraphs, markers | Ghost Animation Runtime |
 | `SkinValidator.luau` | Studio-side skin checks | |
 | `WerewolfReview.luau` | Review rig and `keyframeSequence()` builder, used for every monster's clips | |
@@ -65,5 +66,5 @@ See [[TESTING]]. Blender: `validate_skin.py` plus fixtures. Studio: `SkinValidat
 
 - `spikes/character` **depends on** `greybox/shared` (`Sim`, `SimConfig`). The spike is not standalone.
 - Every `<Monster>Anim` **depends on** `Presentation` and `SkinImported`; `SkinImported` depends on `SkinV2`.
-- The spike client **hard-requires** each monster's Anim module by name.
+- The spike client registers each monster's controller once and dispatches through MonsterCatalog `presentation` keys.
 - No import cycles were detected.

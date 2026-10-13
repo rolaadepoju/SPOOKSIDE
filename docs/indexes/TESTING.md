@@ -9,5 +9,5 @@ Back to [[00_HOME]]. Policy: [PROJECT_STATE.md](../../PROJECT_STATE.md), "Testin
 | **Single-client runtime** | `spikes/character/server/Harness.luau` (neutrality, carry, knock, motion suite), `ThrowProbe.luau`; per-monster Studio validation sections |
 | **2-client gate** | Studio server + 2 clients; "2-client gate" sections in each production doc |
 | **Gameplay greybox** | [monster-abilities.md](../greybox/monster-abilities.md), [physics-authority.md](../spikes/physics-authority.md) |
-| **Code checks** | `stylua --check src`, `selene src` (CI) |
+| **Code checks** | `stylua --check src tests`, `selene src tests`, `node tools/tests/run-luau-tests.mjs` (headless specs), `node tools/tests/typecheck.mjs` (CI) |
 | **Deferred** | Real-device phone/performance validation; human playtesting until the substantial EA build |
