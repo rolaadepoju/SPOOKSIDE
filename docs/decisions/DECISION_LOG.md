@@ -35,6 +35,7 @@ Already-established decisions only, each with its canonical source. Back to [[00
 | **Only Ranked auto-reconnects** | Ranked publishes reconnect pointers the Router follows; Casual and Custom keep the slot in the match but never pull a rejoining player back | [[PLATFORM_AND_META_SERVICES]] §6 |
 | **Attack unlocks are Mastery plus Coins** | No Robux, Premium, group or promo path to an attack; earned attacks need the Mastery level and the Coin price | [[PLATFORM_AND_META_SERVICES]] §14 |
 | **Playtime needs server-observed activity** | Only server-observed movement and gameplay keep a player non-AFK (menu requests do not, so a script cannot farm by pinging); clients never report playtime | [[PLATFORM_AND_META_SERVICES]] §14 |
+| **Slow Ranked loaders keep their slot** | A player still loading when a Ranked match starts has the reconnect window to arrive before counting as a no-show | [[PLATFORM_AND_META_SERVICES]] §6 |
 | **Figma before production UI** | No final GUI in Studio before the Figma screen is approved | [[FIGMA_UX_MAP]] |
 
 New decisions are recorded in their canonical doc first, then indexed here.

@@ -53,6 +53,11 @@ Queue → `formMatches` (oldest ticket anchors; MMR windows widen with wait; a f
 
 ## 6. Reconnect (LOCKED security rule)
 
+- **Slow loaders (Ranked):** players still loading when the load timeout starts the match keep their slot for the reconnect window, like a disconnect; only never arriving inside it makes them a no-show (abandon result). A failed teleport is *excused* instead (no result at all).
+- **Casual rejoin:** a Casual disconnect leaves a soft preference; the next Current Game press tries that match first if it still accepts the player. Nothing auto-routes a Casual or Custom player back.
+- **Party follow:** a party leader joining a Custom pushes the human code to members, who join under the normal checks.
+
+
 A claim names no slot: the server passes the arriving Player's own UserId. `claimSlot(book, claimant, owner)` exists only to make a replacement attempt explicit, and it is always refused (`notSlotOwner`). Ranked holds turn into abandons after the window; Casual holds expire; Custom rejoin depends on the host's join-in-progress option and the server being open.
 
 ## 7. Parties and Customs
