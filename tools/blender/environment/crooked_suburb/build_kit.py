@@ -1053,4 +1053,6 @@ def main():
     print(f"KIT DONE {len(report)} assets, {len(failed)} failed: {failed}")
 
 
-main()
+# Pass 2 (build_kit2.py) imports the geometry helpers from this module without building pass 1.
+if __name__ == "__main__":
+    main()

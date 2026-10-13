@@ -1,0 +1,2310 @@
+{
+  "kit": "crooked_suburb",
+  "pass": 2,
+  "source": "art/blender/environment/crooked_suburb/CS_Kit2.blend",
+  "builder": "tools/blender/environment/crooked_suburb/build_kit2.py",
+  "material": {
+    "name": "M_CS_Kit2",
+    "atlas": 1024,
+    "grid": 8,
+    "color": "art/textures/environment/crooked_suburb/CS_Kit2_Color.png",
+    "roughness": "art/textures/environment/crooked_suburb/CS_Kit2_Roughness.png",
+    "emissive": "art/textures/environment/crooked_suburb/CS_Kit2_Emissive.png",
+    "swatches": [
+      "plum_siding",
+      "teal_plaster",
+      "ink_shingle",
+      "aged_cream",
+      "dark_wood",
+      "charcoal_iron",
+      "moss_stone",
+      "moss_foliage",
+      "plum_bark",
+      "candle_glow",
+      "muted_pumpkin",
+      "old_gold",
+      "door_plum",
+      "bone_stone",
+      "bell_bronze",
+      "sign_teal",
+      "sage_siding",
+      "slate_siding",
+      "rose_siding",
+      "violet_siding",
+      "cream_siding",
+      "mustard_siding",
+      "moss_shingle",
+      "rust_shingle",
+      "teal_shingle",
+      "teal_trim",
+      "plum_trim",
+      "dark_glass",
+      "dim_glow",
+      "paper_glow",
+      "cobble_violet",
+      "cobble_warm",
+      "curb_stone",
+      "grout_dark",
+      "dirt_path",
+      "dirt_dark",
+      "grass_dark",
+      "grass_moss",
+      "leaves_amber",
+      "leaves_plum",
+      "hay_straw",
+      "hay_dark",
+      "root_bark",
+      "dead_foliage",
+      "pine_dark",
+      "far_woods",
+      "crate_wood",
+      "barrel_wood",
+      "canvas_cream",
+      "awning_plum",
+      "awning_teal",
+      "pumpkin_warm",
+      "gourd_green",
+      "paper_cream",
+      "stone_dark",
+      "marble_pale",
+      "fabric_plum",
+      "burlap",
+      "mushroom_cap",
+      "water_dark",
+      "slate_roof",
+      "green_copper",
+      "brick_plum",
+      "bone_white"
+    ]
+  },
+  "groups": {
+    "houses": [
+      "CS_House_C",
+      "CS_House_D",
+      "CS_House_E",
+      "CS_House_F",
+      "CS_House_G",
+      "CS_House_H",
+      "CS_House_I",
+      "CS_House_J",
+      "CS_House_K",
+      "CS_House_Store"
+    ],
+    "heroes": [
+      "CS_PumpkinShrine2",
+      "CS_BellTower2",
+      "CS_Terrace",
+      "CS_WoodsGate2"
+    ],
+    "ground": [
+      "CS_PlazaPaving",
+      "CS_RingPaving",
+      "CS_Path_Cobble",
+      "CS_Path_Flag",
+      "CS_Path_Dirt",
+      "CS_Ground_A",
+      "CS_Ground_B",
+      "CS_GrassClump",
+      "CS_LeafPile",
+      "CS_Roots",
+      "CS_StonePatch",
+      "CS_Mushrooms",
+      "CS_Puddle"
+    ],
+    "dressing": [
+      "CS_PumpkinRow",
+      "CS_Scarecrow",
+      "CS_HayBales",
+      "CS_HayMound",
+      "CS_PumpkinCart",
+      "CS_RailFence",
+      "CS_Fence_Iron2",
+      "CS_Tree_Dead",
+      "CS_Gravestone_D",
+      "CS_Gravestone_E",
+      "CS_Gravestone_F",
+      "CS_GraveMound",
+      "CS_PlotFence",
+      "CS_CryptGarden",
+      "CS_IronArch",
+      "CS_StringLights",
+      "CS_Mailbox",
+      "CS_Barrel",
+      "CS_CrateStack",
+      "CS_PorchClutter",
+      "CS_NoticeBoard",
+      "CS_Planter",
+      "CS_LampDouble",
+      "CS_ToyWagon",
+      "CS_RockingHorse",
+      "CS_StreetSign"
+    ],
+    "woods": [
+      "CS_Tree_Pine",
+      "CS_Tree_Broad",
+      "CS_Undergrowth",
+      "CS_Rocks",
+      "CS_WoodsBackdrop",
+      "CS_Tree_Snag"
+    ]
+  },
+  "assets": [
+    {
+      "name": "CS_House_C",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 5488,
+      "budget": 7500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        15.32,
+        23.05,
+        12.63
+      ],
+      "bounds": {
+        "minX": -6.52,
+        "maxX": 8.8,
+        "minY": -7.15,
+        "maxY": 5.48,
+        "minZ": 0.0,
+        "maxZ": 23.05
+      },
+      "sockets": {
+        "ChimneyTop0": [
+          -4.8,
+          21.4,
+          1.9
+        ]
+      },
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "layout body + porch colliders (Kit.luau collider); mesh CanCollide off (MapOccluder)",
+      "collider": {
+        "body": [
+          12.4,
+          14.4,
+          10.0
+        ],
+        "porch": null,
+        "extra": []
+      },
+      "export": "art/export/environment/crooked_suburb/pass2/CS_House_C.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_House_D",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 6060,
+      "budget": 7500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        17.4,
+        28.89,
+        14.9
+      ],
+      "bounds": {
+        "minX": -10.3,
+        "maxX": 7.1,
+        "minY": -9.6,
+        "maxY": 5.3,
+        "minZ": 0.0,
+        "maxZ": 28.89
+      },
+      "sockets": {
+        "ChimneyTop0": [
+          1.4,
+          28.3,
+          2.8
+        ],
+        "ChimneyTop1": [
+          -4.4,
+          28.2,
+          3.1
+        ],
+        "ChimneyTop2": [
+          6.15,
+          9.4,
+          2.4
+        ]
+      },
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "layout body + porch colliders (Kit.luau collider); mesh CanCollide off (MapOccluder)",
+      "collider": {
+        "body": [
+          10.4,
+          18.8,
+          10.4
+        ],
+        "porch": {
+          "x": -0.0,
+          "width": 4.6,
+          "front": 7.8
+        },
+        "extra": [
+          {
+            "kind": "box",
+            "x": 7.3,
+            "z": 1.0,
+            "size": [
+              4.6,
+              7.0,
+              7.0
+            ]
+          }
+        ]
+      },
+      "export": "art/export/environment/crooked_suburb/pass2/CS_House_D.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_House_E",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 6232,
+      "budget": 7500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        16.06,
+        20.09,
+        17.25
+      ],
+      "bounds": {
+        "minX": -7.87,
+        "maxX": 8.19,
+        "minY": -10.3,
+        "maxY": 6.95,
+        "minZ": 0.0,
+        "maxZ": 20.09
+      },
+      "sockets": {
+        "ChimneyTop0": [
+          -4.3,
+          19.4,
+          1.7
+        ]
+      },
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "layout body + porch colliders (Kit.luau collider); mesh CanCollide off (MapOccluder)",
+      "collider": {
+        "body": [
+          14.4,
+          8.0,
+          11.4
+        ],
+        "porch": {
+          "x": -0.0,
+          "width": 14.0,
+          "front": 8.5
+        },
+        "extra": []
+      },
+      "export": "art/export/environment/crooked_suburb/pass2/CS_House_E.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_House_F",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 5124,
+      "budget": 7500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        15.44,
+        19.95,
+        17.9
+      ],
+      "bounds": {
+        "minX": -7.7,
+        "maxX": 7.74,
+        "minY": -10.8,
+        "maxY": 7.1,
+        "minZ": 0.0,
+        "maxZ": 19.95
+      },
+      "sockets": {
+        "ChimneyTop0": [
+          4.7,
+          20.0,
+          3.1
+        ]
+      },
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "layout body + porch colliders (Kit.luau collider); mesh CanCollide off (MapOccluder)",
+      "collider": {
+        "body": [
+          14.4,
+          9.0,
+          12.4
+        ],
+        "porch": {
+          "x": -3.8,
+          "width": 5.0,
+          "front": 9.0
+        },
+        "extra": []
+      },
+      "export": "art/export/environment/crooked_suburb/pass2/CS_House_F.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_House_G",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 6414,
+      "budget": 7500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        17.88,
+        25.43,
+        18.16
+      ],
+      "bounds": {
+        "minX": -7.86,
+        "maxX": 10.01,
+        "minY": -10.6,
+        "maxY": 7.56,
+        "minZ": 0.0,
+        "maxZ": 25.43
+      },
+      "sockets": {
+        "ChimneyTop0": [
+          3.5,
+          21.6,
+          2.9
+        ]
+      },
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "layout body + porch colliders (Kit.luau collider); mesh CanCollide off (MapOccluder)",
+      "collider": {
+        "body": [
+          13.4,
+          15.2,
+          12.4
+        ],
+        "porch": {
+          "x": 0.8,
+          "width": 5.0,
+          "front": 8.8
+        },
+        "extra": [
+          {
+            "kind": "cylinder",
+            "x": -6.4,
+            "z": -5.6,
+            "radius": 2.5,
+            "height": 16.5
+          }
+        ]
+      },
+      "export": "art/export/environment/crooked_suburb/pass2/CS_House_G.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_House_H",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 4688,
+      "budget": 7500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        17.12,
+        24.07,
+        16.64
+      ],
+      "bounds": {
+        "minX": -7.25,
+        "maxX": 9.87,
+        "minY": -10.3,
+        "maxY": 6.34,
+        "minZ": 0.0,
+        "maxZ": 24.07
+      },
+      "sockets": {
+        "ChimneyTop0": [
+          1.9,
+          23.3,
+          2.4
+        ]
+      },
+      "pivot": "base",
+      "groundSnap": 0.08,
+      "collision": "layout body + porch colliders (Kit.luau collider); mesh CanCollide off (MapOccluder)",
+      "collider": {
+        "body": [
+          14.4,
+          14.4,
+          11.4
+        ],
+        "porch": {
+          "x": -0.4,
+          "width": 5.2,
+          "front": 8.5
+        },
+        "extra": []
+      },
+      "export": "art/export/environment/crooked_suburb/pass2/CS_House_H.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_House_I",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 3342,
+      "budget": 7500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        11.7,
+        26.72,
+        13.49
+      ],
+      "bounds": {
+        "minX": -5.46,
+        "maxX": 6.24,
+        "minY": -7.35,
+        "maxY": 6.14,
+        "minZ": 0.0,
+        "maxZ": 26.72
+      },
+      "sockets": {
+        "ChimneyTop0": [
+          -3.7,
+          20.2,
+          3.4
+        ]
+      },
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "layout body + porch colliders (Kit.luau collider); mesh CanCollide off (MapOccluder)",
+      "collider": {
+        "body": [
+          10.4,
+          14.2,
+          10.4
+        ],
+        "porch": null,
+        "extra": []
+      },
+      "export": "art/export/environment/crooked_suburb/pass2/CS_House_I.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_House_J",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 5188,
+      "budget": 7500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        12.5,
+        23.99,
+        14.21
+      ],
+      "bounds": {
+        "minX": -6.75,
+        "maxX": 5.75,
+        "minY": -7.85,
+        "maxY": 6.36,
+        "minZ": 0.0,
+        "maxZ": 23.99
+      },
+      "sockets": {
+        "ChimneyTop0": [
+          -3.0,
+          20.2,
+          3.7
+        ]
+      },
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "layout body + porch colliders (Kit.luau collider); mesh CanCollide off (MapOccluder)",
+      "collider": {
+        "body": [
+          10.4,
+          13.8,
+          11.4
+        ],
+        "porch": null,
+        "extra": []
+      },
+      "export": "art/export/environment/crooked_suburb/pass2/CS_House_J.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_House_K",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 7020,
+      "budget": 7500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        21.26,
+        22.65,
+        16.7
+      ],
+      "bounds": {
+        "minX": -12.0,
+        "maxX": 9.26,
+        "minY": -10.1,
+        "maxY": 6.6,
+        "minZ": 0.0,
+        "maxZ": 22.65
+      },
+      "sockets": {
+        "ChimneyTop0": [
+          -0.7,
+          22.7,
+          1.0
+        ]
+      },
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "layout body + porch colliders (Kit.luau collider); mesh CanCollide off (MapOccluder)",
+      "collider": {
+        "body": [
+          16.4,
+          14.2,
+          11.4
+        ],
+        "porch": {
+          "x": 3.4,
+          "width": 16.0,
+          "front": 8.3
+        },
+        "extra": []
+      },
+      "export": "art/export/environment/crooked_suburb/pass2/CS_House_K.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_House_Store",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 5876,
+      "budget": 7500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        15.5,
+        22.45,
+        12.64
+      ],
+      "bounds": {
+        "minX": -8.7,
+        "maxX": 6.8,
+        "minY": -7.15,
+        "maxY": 5.49,
+        "minZ": 0.0,
+        "maxZ": 22.45
+      },
+      "sockets": {
+        "ChimneyTop0": [
+          3.7,
+          22.5,
+          2.3
+        ]
+      },
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "layout body + porch colliders (Kit.luau collider); mesh CanCollide off (MapOccluder)",
+      "collider": {
+        "body": [
+          12.4,
+          14.0,
+          10.0
+        ],
+        "porch": null,
+        "extra": []
+      },
+      "export": "art/export/environment/crooked_suburb/pass2/CS_House_Store.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_PumpkinShrine2",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 10390,
+      "budget": 11000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        16.19,
+        8.25,
+        16.19
+      ],
+      "bounds": {
+        "minX": -8.1,
+        "maxX": 8.1,
+        "minY": -8.1,
+        "maxY": 8.1,
+        "minZ": 0.0,
+        "maxZ": 8.25
+      },
+      "sockets": {
+        "PumpkinHome": [
+          0,
+          1.1,
+          0
+        ],
+        "ObjectiveLight": [
+          0,
+          4.0,
+          0
+        ]
+      },
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "layout dais colliders (two tiers); mesh CanCollide off (arms, crown, pillars never block the pumpkin)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_PumpkinShrine2.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_BellTower2",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 12136,
+      "budget": 15000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        16.92,
+        51.24,
+        16.5
+      ],
+      "bounds": {
+        "minX": -7.75,
+        "maxX": 9.17,
+        "minY": -8.75,
+        "maxY": 7.75,
+        "minZ": 0.0,
+        "maxZ": 51.24
+      },
+      "sockets": {
+        "BellSocket": [
+          -1.4,
+          30.0,
+          -0.4
+        ]
+      },
+      "pivot": "base",
+      "groundSnap": 0.038,
+      "collision": "layout box (15.5 x 44 x 15.5); mesh CanCollide off (MapOccluder)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_BellTower2.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Terrace",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 7940,
+      "budget": 9000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        56.6,
+        5.35,
+        11.17
+      ],
+      "bounds": {
+        "minX": -28.3,
+        "maxX": 28.3,
+        "minY": -5.65,
+        "maxY": 5.53,
+        "minZ": 0.0,
+        "maxZ": 5.35
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.054,
+      "collision": "layout terrace box + ramp wedges; mesh CanCollide off",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Terrace.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_WoodsGate2",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 8372,
+      "budget": 9000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        25.7,
+        15.44,
+        4.62
+      ],
+      "bounds": {
+        "minX": -12.85,
+        "maxX": 12.85,
+        "minY": -3.09,
+        "maxY": 1.53,
+        "minZ": 0.0,
+        "maxZ": 15.44
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.044,
+      "collision": "layout box (21 x 13 x 3.4); mesh CanCollide off (MapOccluder)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_WoodsGate2.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_PlazaPaving",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 6680,
+      "budget": 12000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        45.2,
+        0.26,
+        45.2
+      ],
+      "bounds": {
+        "minX": -22.6,
+        "maxX": 22.6,
+        "minY": -22.6,
+        "maxY": 22.6,
+        "minZ": 0.0,
+        "maxZ": 0.26
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.035,
+      "collision": "none (visual; the floor collider is flat)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_PlazaPaving.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_RingPaving",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 4956,
+      "budget": 9000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        38.1,
+        0.28,
+        38.1
+      ],
+      "bounds": {
+        "minX": 0.0,
+        "maxX": 38.1,
+        "minY": 0.0,
+        "maxY": 38.1,
+        "minZ": 0.0,
+        "maxZ": 0.28
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.03,
+      "collision": "none (visual)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_RingPaving.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Path_Cobble",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 1020,
+      "budget": 3000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        12.05,
+        0.25,
+        8.05
+      ],
+      "bounds": {
+        "minX": -6.03,
+        "maxX": 6.03,
+        "minY": -4.02,
+        "maxY": 4.03,
+        "minZ": 0.0,
+        "maxZ": 0.25
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.032,
+      "collision": "none (visual)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Path_Cobble.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Path_Flag",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 252,
+      "budget": 3000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        12.0,
+        0.22,
+        8.19
+      ],
+      "bounds": {
+        "minX": -6.0,
+        "maxX": 6.0,
+        "minY": -4.08,
+        "maxY": 4.11,
+        "minZ": 0.0,
+        "maxZ": 0.22
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.045,
+      "collision": "none (visual)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Path_Flag.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Path_Dirt",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 156,
+      "budget": 3000,
+      "materials": 1,
+      "nonManifoldEdges": 20,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 1,
+      "sizeStuds": [
+        12.09,
+        0.83,
+        8.02
+      ],
+      "bounds": {
+        "minX": -6.0,
+        "maxX": 6.09,
+        "minY": -4.02,
+        "maxY": 4.0,
+        "minZ": 0.0,
+        "maxZ": 0.83
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.063,
+      "collision": "none (visual)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Path_Dirt.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Ground_A",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 408,
+      "budget": 4000,
+      "materials": 1,
+      "nonManifoldEdges": 372,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 60,
+      "sizeStuds": [
+        40.0,
+        1.17,
+        40.0
+      ],
+      "bounds": {
+        "minX": -20.0,
+        "maxX": 20.0,
+        "minY": -20.0,
+        "maxY": 20.0,
+        "minZ": -0.23,
+        "maxZ": 0.95
+      },
+      "sockets": {},
+      "pivot": "free",
+      "groundSnap": 0.0,
+      "collision": "none (visual; the flat floor collider stays)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Ground_A.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Ground_B",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 488,
+      "budget": 4000,
+      "materials": 1,
+      "nonManifoldEdges": 382,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 65,
+      "sizeStuds": [
+        40.0,
+        1.17,
+        40.0
+      ],
+      "bounds": {
+        "minX": -20.0,
+        "maxX": 20.0,
+        "minY": -20.0,
+        "maxY": 20.0,
+        "minZ": -0.24,
+        "maxZ": 0.93
+      },
+      "sockets": {},
+      "pivot": "free",
+      "groundSnap": 0.0,
+      "collision": "none (visual; the flat floor collider stays)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Ground_B.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_GrassClump",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 168,
+      "budget": 800,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        2.45,
+        1.39,
+        2.08
+      ],
+      "bounds": {
+        "minX": -1.21,
+        "maxX": 1.24,
+        "minY": -0.98,
+        "maxY": 1.09,
+        "minZ": 0.0,
+        "maxZ": 1.39
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.079,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_GrassClump.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_LeafPile",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 468,
+      "budget": 900,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        4.8,
+        0.66,
+        4.67
+      ],
+      "bounds": {
+        "minX": -2.44,
+        "maxX": 2.36,
+        "minY": -2.58,
+        "maxY": 2.09,
+        "minZ": -0.27,
+        "maxZ": 0.39
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_LeafPile.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Roots",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 196,
+      "budget": 900,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        4.23,
+        0.7,
+        2.72
+      ],
+      "bounds": {
+        "minX": -2.02,
+        "maxX": 2.21,
+        "minY": -1.76,
+        "maxY": 0.96,
+        "minZ": 0.0,
+        "maxZ": 0.7
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.054,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Roots.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_StonePatch",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 120,
+      "budget": 500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        2.37,
+        0.15,
+        2.2
+      ],
+      "bounds": {
+        "minX": -1.1,
+        "maxX": 1.27,
+        "minY": -1.16,
+        "maxY": 1.04,
+        "minZ": 0.0,
+        "maxZ": 0.15
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.022,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_StonePatch.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Mushrooms",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 240,
+      "budget": 900,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        1.83,
+        0.94,
+        1.32
+      ],
+      "bounds": {
+        "minX": -0.85,
+        "maxX": 0.98,
+        "minY": -1.0,
+        "maxY": 0.32,
+        "minZ": 0.0,
+        "maxZ": 0.94
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Mushrooms.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Puddle",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 44,
+      "budget": 200,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        3.44,
+        0.04,
+        2.49
+      ],
+      "bounds": {
+        "minX": -1.62,
+        "maxX": 1.82,
+        "minY": -1.31,
+        "maxY": 1.17,
+        "minZ": 0.0,
+        "maxZ": 0.04
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Puddle.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_PumpkinRow",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 906,
+      "budget": 4000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        7.78,
+        1.55,
+        1.78
+      ],
+      "bounds": {
+        "minX": -3.85,
+        "maxX": 3.93,
+        "minY": -0.97,
+        "maxY": 0.81,
+        "minZ": 0.0,
+        "maxZ": 1.55
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.183,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_PumpkinRow.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Scarecrow",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 1580,
+      "budget": 3000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        5.53,
+        8.72,
+        2.5
+      ],
+      "bounds": {
+        "minX": -2.76,
+        "maxX": 2.77,
+        "minY": -1.25,
+        "maxY": 1.25,
+        "minZ": 0.0,
+        "maxZ": 8.72
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.048,
+      "collision": "small trunk collider (dressing); mesh CanCollide off",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Scarecrow.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_HayBales",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 460,
+      "budget": 1200,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        4.3,
+        2.34,
+        1.97
+      ],
+      "bounds": {
+        "minX": -2.21,
+        "maxX": 2.09,
+        "minY": -1.16,
+        "maxY": 0.81,
+        "minZ": 0.0,
+        "maxZ": 2.34
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.12,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_HayBales.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_HayMound",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 3042,
+      "budget": 6000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        14.68,
+        6.93,
+        19.63
+      ],
+      "bounds": {
+        "minX": -7.35,
+        "maxX": 7.33,
+        "minY": -7.36,
+        "maxY": 12.27,
+        "minZ": 0.0,
+        "maxZ": 6.93
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.104,
+      "collision": "layout cylinder + ramp wedge; mesh CanCollide off",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_HayMound.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_PumpkinCart",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 3606,
+      "budget": 4000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        6.31,
+        2.72,
+        2.8
+      ],
+      "bounds": {
+        "minX": -1.73,
+        "maxX": 4.58,
+        "minY": -1.4,
+        "maxY": 1.4,
+        "minZ": 0.0,
+        "maxZ": 2.72
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "box collider (dressing)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_PumpkinCart.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_RailFence",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 308,
+      "budget": 700,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        8.23,
+        2.6,
+        0.3
+      ],
+      "bounds": {
+        "minX": -4.05,
+        "maxX": 4.18,
+        "minY": -0.15,
+        "maxY": 0.15,
+        "minZ": 0.0,
+        "maxZ": 2.6
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "layout box (cover)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_RailFence.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Fence_Iron2",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 612,
+      "budget": 800,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        8.12,
+        3.56,
+        0.48
+      ],
+      "bounds": {
+        "minX": -4.06,
+        "maxX": 4.06,
+        "minY": -0.24,
+        "maxY": 0.24,
+        "minZ": 0.0,
+        "maxZ": 3.56
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "layout box (cover)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Fence_Iron2.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Tree_Dead",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 1756,
+      "budget": 2200,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        6.84,
+        12.1,
+        4.48
+      ],
+      "bounds": {
+        "minX": -3.46,
+        "maxX": 3.38,
+        "minY": -3.21,
+        "maxY": 1.27,
+        "minZ": 0.0,
+        "maxZ": 12.1
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.054,
+      "collision": "trunk collider (layout/dressing); mesh CanCollide off (MapOccluder)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Tree_Dead.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Gravestone_D",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 120,
+      "budget": 600,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        3.51,
+        1.9,
+        2.22
+      ],
+      "bounds": {
+        "minX": -1.3,
+        "maxX": 2.21,
+        "minY": -1.62,
+        "maxY": 0.6,
+        "minZ": 0.0,
+        "maxZ": 1.9
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.203,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Gravestone_D.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Gravestone_E",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 284,
+      "budget": 700,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        3.0,
+        1.81,
+        1.0
+      ],
+      "bounds": {
+        "minX": -1.5,
+        "maxX": 1.5,
+        "minY": -0.5,
+        "maxY": 0.5,
+        "minZ": 0.0,
+        "maxZ": 1.81
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.033,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Gravestone_E.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Gravestone_F",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 464,
+      "budget": 900,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        1.74,
+        4.59,
+        2.02
+      ],
+      "bounds": {
+        "minX": -0.7,
+        "maxX": 1.04,
+        "minY": -1.32,
+        "maxY": 0.7,
+        "minZ": 0.0,
+        "maxZ": 4.59
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Gravestone_F.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_GraveMound",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 468,
+      "budget": 600,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        4.0,
+        0.76,
+        2.6
+      ],
+      "bounds": {
+        "minX": -2.0,
+        "maxX": 2.0,
+        "minY": -1.3,
+        "maxY": 1.3,
+        "minZ": 0.0,
+        "maxZ": 0.76
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.218,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_GraveMound.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_PlotFence",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 776,
+      "budget": 1600,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        4.44,
+        1.59,
+        3.43
+      ],
+      "bounds": {
+        "minX": -2.22,
+        "maxX": 2.22,
+        "minY": -1.79,
+        "maxY": 1.64,
+        "minZ": 0.0,
+        "maxZ": 1.59
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "none (low decorative iron, kept off routes)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_PlotFence.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_CryptGarden",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 792,
+      "budget": 3000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        12.24,
+        5.57,
+        16.9
+      ],
+      "bounds": {
+        "minX": -5.94,
+        "maxX": 6.31,
+        "minY": -8.25,
+        "maxY": 8.65,
+        "minZ": -0.26,
+        "maxZ": 5.31
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_CryptGarden.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_IronArch",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 3852,
+      "budget": 4200,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        12.7,
+        10.39,
+        1.5
+      ],
+      "bounds": {
+        "minX": -6.35,
+        "maxX": 6.35,
+        "minY": -0.75,
+        "maxY": 0.75,
+        "minZ": 0.0,
+        "maxZ": 10.39
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "two post colliders (outside the lane); arch overhead CanCollide off",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_IronArch.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_StringLights",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 2104,
+      "budget": 2400,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        18.16,
+        11.69,
+        1.44
+      ],
+      "bounds": {
+        "minX": -9.08,
+        "maxX": 9.08,
+        "minY": -0.72,
+        "maxY": 0.72,
+        "minZ": 0.0,
+        "maxZ": 11.69
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_StringLights.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Mailbox",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 424,
+      "budget": 600,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        1.12,
+        3.97,
+        1.3
+      ],
+      "bounds": {
+        "minX": -0.17,
+        "maxX": 0.95,
+        "minY": -0.65,
+        "maxY": 0.65,
+        "minZ": 0.0,
+        "maxZ": 3.97
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "none",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Mailbox.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Barrel",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 176,
+      "budget": 600,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        1.56,
+        1.71,
+        1.56
+      ],
+      "bounds": {
+        "minX": -0.78,
+        "maxX": 0.78,
+        "minY": -0.78,
+        "maxY": 0.78,
+        "minZ": 0.0,
+        "maxZ": 1.71
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "cylinder collider (dressing)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Barrel.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_CrateStack",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 666,
+      "budget": 900,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        2.54,
+        3.13,
+        1.38
+      ],
+      "bounds": {
+        "minX": -1.24,
+        "maxX": 1.3,
+        "minY": -0.68,
+        "maxY": 0.7,
+        "minZ": 0.0,
+        "maxZ": 3.13
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "box collider (dressing)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_CrateStack.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_PorchClutter",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 1544,
+      "budget": 1800,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        3.73,
+        2.89,
+        2.12
+      ],
+      "bounds": {
+        "minX": -1.72,
+        "maxX": 2.01,
+        "minY": -0.93,
+        "maxY": 1.19,
+        "minZ": 0.0,
+        "maxZ": 2.89
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.106,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_PorchClutter.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_NoticeBoard",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 516,
+      "budget": 1200,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        4.0,
+        5.09,
+        1.39
+      ],
+      "bounds": {
+        "minX": -2.0,
+        "maxX": 2.0,
+        "minY": -0.8,
+        "maxY": 0.6,
+        "minZ": 0.0,
+        "maxZ": 5.09
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "box collider (dressing)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_NoticeBoard.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Planter",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 558,
+      "budget": 1000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        3.0,
+        3.59,
+        3.0
+      ],
+      "bounds": {
+        "minX": -1.5,
+        "maxX": 1.5,
+        "minY": -1.5,
+        "maxY": 1.5,
+        "minZ": 0.0,
+        "maxZ": 3.59
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "cylinder collider (dressing)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Planter.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_LampDouble",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 1700,
+      "budget": 2000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        3.62,
+        9.2,
+        1.2
+      ],
+      "bounds": {
+        "minX": -1.8,
+        "maxX": 1.82,
+        "minY": -0.6,
+        "maxY": 0.6,
+        "minZ": 0.0,
+        "maxZ": 9.2
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "thin post collider (dressing)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_LampDouble.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_ToyWagon",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 750,
+      "budget": 1200,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        2.33,
+        1.49,
+        0.96
+      ],
+      "bounds": {
+        "minX": -0.71,
+        "maxX": 1.62,
+        "minY": -0.48,
+        "maxY": 0.48,
+        "minZ": 0.0,
+        "maxZ": 1.49
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_ToyWagon.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_RockingHorse",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 776,
+      "budget": 1500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        2.27,
+        2.1,
+        0.82
+      ],
+      "bounds": {
+        "minX": -1.02,
+        "maxX": 1.25,
+        "minY": -0.35,
+        "maxY": 0.47,
+        "minZ": 0.0,
+        "maxZ": 2.1
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": -0.05,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_RockingHorse.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_StreetSign",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 428,
+      "budget": 800,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        4.21,
+        6.4,
+        2.23
+      ],
+      "bounds": {
+        "minX": -1.36,
+        "maxX": 2.85,
+        "minY": -1.1,
+        "maxY": 1.13,
+        "minZ": 0.0,
+        "maxZ": 6.4
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "thin post collider (dressing)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_StreetSign.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Tree_Pine",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 584,
+      "budget": 1800,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        9.64,
+        19.46,
+        9.57
+      ],
+      "bounds": {
+        "minX": -4.86,
+        "maxX": 4.78,
+        "minY": -4.68,
+        "maxY": 4.89,
+        "minZ": 0.0,
+        "maxZ": 19.46
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.071,
+      "collision": "trunk collider (layout/dressing); mesh CanCollide off (MapOccluder)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Tree_Pine.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Tree_Broad",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 558,
+      "budget": 2600,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        12.4,
+        15.34,
+        11.55
+      ],
+      "bounds": {
+        "minX": -6.22,
+        "maxX": 6.18,
+        "minY": -5.73,
+        "maxY": 5.82,
+        "minZ": 0.0,
+        "maxZ": 15.34
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.155,
+      "collision": "trunk collider (layout/dressing); mesh CanCollide off (MapOccluder)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Tree_Broad.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Undergrowth",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 140,
+      "budget": 1400,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        4.69,
+        1.93,
+        3.81
+      ],
+      "bounds": {
+        "minX": -2.0,
+        "maxX": 2.69,
+        "minY": -2.39,
+        "maxY": 1.43,
+        "minZ": -0.31,
+        "maxZ": 1.62
+      },
+      "sockets": {},
+      "pivot": "free",
+      "groundSnap": 0.0,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Undergrowth.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Rocks",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 120,
+      "budget": 700,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        4.21,
+        2.18,
+        2.24
+      ],
+      "bounds": {
+        "minX": -1.74,
+        "maxX": 2.47,
+        "minY": -1.09,
+        "maxY": 1.15,
+        "minZ": -0.52,
+        "maxZ": 1.66
+      },
+      "sockets": {},
+      "pivot": "free",
+      "groundSnap": 0.0,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Rocks.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_WoodsBackdrop",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 816,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 256,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 8,
+      "sizeStuds": [
+        71.1,
+        27.88,
+        5.25
+      ],
+      "bounds": {
+        "minX": -37.71,
+        "maxX": 33.39,
+        "minY": -3.36,
+        "maxY": 1.89,
+        "minZ": 0.0,
+        "maxZ": 27.88
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "none (visual only)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_WoodsBackdrop.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Tree_Snag",
+      "status": "modeled",
+      "atlas": 2,
+      "triangles": 1716,
+      "budget": 2200,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        4.39,
+        9.12,
+        6.06
+      ],
+      "bounds": {
+        "minX": -1.47,
+        "maxX": 2.92,
+        "minY": -3.6,
+        "maxY": 2.45,
+        "minZ": 0.0,
+        "maxZ": 9.12
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.054,
+      "collision": "trunk collider (layout/dressing); mesh CanCollide off (MapOccluder)",
+      "collider": null,
+      "export": "art/export/environment/crooked_suburb/pass2/CS_Tree_Snag.fbx",
+      "problems": [],
+      "result": "PASS"
+    }
+  ]
+}
