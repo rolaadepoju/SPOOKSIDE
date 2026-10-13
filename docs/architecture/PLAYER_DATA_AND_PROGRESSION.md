@@ -15,7 +15,7 @@ Tags: **LOCKED** / **TUNABLE** / **FUTURE** / **UNRESOLVED**.
 
 ## 2. Schema (version 1)
 
-Code: `src/shared/Profile/` — `ProfileSchema.luau` (types + default), `ProfileMigrations.luau` (versioned load, reconcile, read-only newer versions), `RewardLedger.luau` (idempotent grants with provenance) and `StatsRecorder.luau` (Career/Casual/Ranked stats and match history from a frozen MatchResult). Tests: `tests/Profile.spec.luau`. Storage (DataStore session locking) is not built yet.
+Code: `src/shared/Profile/` — `ProfileSchema.luau` (types + default), `ProfileMigrations.luau` (versioned load, reconcile, read-only newer versions), `RewardLedger.luau` (idempotent grants with provenance) and `StatsRecorder.luau` (Career/Casual/Ranked stats and match history from a frozen MatchResult). Tests: `tests/Profile.spec.luau`. Storage: session-locked DataStore persistence, see [[PERSISTENCE]].
 
 | Domain | Contents |
 |---|---|
@@ -38,25 +38,25 @@ Code: `src/shared/Profile/` — `ProfileSchema.luau` (types + default), `Profile
 | `Settings` | Camera, accessibility, audio, controls, UI scale ([[CROSS_PLATFORM_REQUIREMENTS]]) |
 
 - `DailyRewards.Streak` counts claims made (daily rewards are claim-next; a missed day never resets it). Claim rules for daily, playtime, Premium, group, promo, Battle Pass, challenges and Mastery: [[PLATFORM_AND_META_SERVICES]] §8.
-- **TUNABLE:** list caps (match history 20, ledger compaction).
+- **TUNABLE:** list caps (match history 20; match-scoped ledger keys compacted to the newest 500, [[PERSISTENCE]] §8).
 - **FUTURE:** cosmetics loadout slots (title, banner, emote, victory pose, trail, pumpkin skin).
 
-## 3. Storage (LOCKED intent, library UNRESOLVED)
+## 3. Storage (LOCKED 2026-10-13)
 
-- One DataStore key per user, session-locked so two servers never write the same profile (ProfileStore-style session locking). Whether to adopt ProfileStore via Wally or a small in-house session lock is **UNRESOLVED**; the schema and migration modules are storage-agnostic so either works.
+- One DataStore key per user, session-locked so two servers never write the same profile. **Decided:** an in-house session lock with ProfileStore's semantics (lease, release request, hand-over, stale takeover, inbox), no external dependency. Decision record, protocol and failure matrix: [[PERSISTENCE]].
 - Saves on interval, on leave, on server close, and immediately after high-value grants (purchases, Ranked results).
 - Size budget: a profile must stay far below the DataStore value limit. Match history and ledger are capped and compacted.
 
-### 3.1 Profile lifecycle and adapter requirements (LOCKED shape, library UNRESOLVED)
+### 3.1 Profile lifecycle and adapter requirements (LOCKED; met by [[PERSISTENCE]])
 
-One lifecycle, one owner: `src/server/Profile/ProfileService` loads (adapter read → `ProfileMigrations.load`: migrate, reconcile, read-only if newer), owns the loaded profile, and saves/releases through a storage **adapter**. `src/server/Systems/ProfileSystem` loads on join, releases on leave, saves on close, and hands the platform its only access with `ProfileBridge.provide(ProfileService.port())` (`get` returns the profile and read-only flag; `update` refuses unloaded and read-only profiles; `commit` saves now and reports success). Match settlement and platform services mutate the same loaded profile; the client never receives a writable reference. Today the adapter is in-memory (session only).
+One lifecycle, one owner: `src/server/Profile/ProfileService` loads (adapter read → `ProfileMigrations.load`: migrate, reconcile, read-only if newer), owns the loaded profile, and saves/releases through a storage **adapter**. `src/server/Systems/ProfileSystem` loads on join, releases on leave, saves on close, and hands the platform its only access with `ProfileBridge.provide(ProfileService.port())` (`get` returns the profile and read-only flag; `update` refuses unloaded and read-only profiles; `commit` saves now and reports success). Match settlement and platform services mutate the same loaded profile; the client never receives a writable reference. The DataStore backend runs on configured production places; Studio and unconfigured places use session memory ([[PERSISTENCE]] §7).
 
-Whatever library is chosen later (ProfileStore or in-house), the adapter must provide:
+The requirements the persistence layer meets ([[PERSISTENCE]] §5 maps each to a spec):
 
 1. **Session lock** per user: one server owns a profile at a time; a second server's load waits or steals only after the lock is stale. Releasing on leave frees it.
 2. **`read(userId)`** returning the raw stored table (or nil for a new player), retried on transient DataStore errors; a hard failure must keep the player out of profile-dependent features (`PROFILE_NOT_READY`), never hand out a default profile that later overwrites real data.
 3. **`write(userId, profile)`** returning success (false or an error on failure). Purchases are acknowledged only after `commit` returns true, so a write must be durable when it reports success.
-4. **Offline update** for players who left before settlement (a match result for a player no longer on the server): an `UpdateAsync`-style read-modify-write through the same migrations and ledger keys, so the idempotent ledger still prevents double grants. Until then, settlement loads such a player, settles, saves and releases.
+4. **Offline update** for players who left before settlement: if nobody owns the profile, settlement takes the session briefly; if another server owns it, the result goes to that player's inbox (`Profile/SettlementRelay`) and the owner applies it under the same ledger keys. The MatchService call to the relay is an open seam for the match lane ([[PERSISTENCE]] §6).
 5. **Never write read-only (newer-version) profiles.**
 6. Saves on interval, leave, close and after high-value grants; size stays far below the value limit.
 

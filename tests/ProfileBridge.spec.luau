@@ -9,22 +9,17 @@ local ProfileBridge = require(Server.Platform.Roblox.ProfileBridge)
 local ProfileSchema = require(ReplicatedStorage.Shared.Profile.ProfileSchema)
 local ProfileService = require(Server.Profile.ProfileService)
 
+local RecordStore = require(script.Parent.Fakes.RecordStore)
+
 local function withStore(stored: { [number]: any })
 	ProfileService.resetForTests()
-	local writes = 0
-	ProfileService.useAdapter({
-		name = "test",
-		read = function(userId: number)
-			return stored[userId]
-		end,
-		write = function(userId: number, data)
-			writes += 1
-			stored[userId] = data
-			return true
-		end,
-	})
+	local store = RecordStore.new()
+	for userId, data in stored do
+		store.seed(userId, data)
+	end
+	ProfileService.useAdapter(store)
 	return function()
-		return writes
+		return store.writes
 	end
 end
 
@@ -74,16 +69,10 @@ return {
 
 	["a failed storage write is reported, so purchases are not acknowledged"] = function()
 		ProfileService.resetForTests()
-		ProfileService.useAdapter({
-			name = "failing",
-			read = function()
-				return nil
-			end,
-			write = function()
-				error("storage unavailable")
-			end,
-		})
+		local store = RecordStore.new()
+		ProfileService.useAdapter(store)
 		ProfileService.load(13)
+		store.down = true
 		Expect.falsy(ProfileService.port().commit(13))
 		ProfileService.resetForTests()
 	end,

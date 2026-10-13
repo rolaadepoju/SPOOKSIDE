@@ -34,7 +34,7 @@ Verify: lifecycle and settlement specs already cover the rules; add a Studio tes
 
 Lifecycle done (2026-10-13): `ProfileService` owns loaded profiles behind an adapter, `Systems/ProfileSystem` loads/releases/saves on close and provides `ProfileBridge`. Remaining: the persistent, session-locked adapter; its requirements are listed in [[PLAYER_DATA_AND_PROGRESSION]] §3.1.
 
-Session-locked DataStore load/save around `ProfileMigrations.load` (decide ProfileStore vs in-house lock: UNRESOLVED in [[PLAYER_DATA_AND_PROGRESSION]] §3). Save after settlement and on leave/close. Newer-than-known profiles stay read-only. Verify in Studio with DataStore API access enabled on the private dev experience only.
+DONE 2026-10-13 (cloud): in-house session-locked DataStore persistence behind the same `ProfileService` API ([[PERSISTENCE]]): lease, release request and hand-over, stale takeover, autosave, parallel shutdown release, commit retries, read-only newer schemas, damaged/corrupt records refused, cross-server inbox, ledger compaction. 28 failure specs. Remaining: the Studio checklist ([[PERSISTENCE_STUDIO_VERIFICATION]]) and the MatchService relay seam for players settled while on another server ([[PERSISTENCE]] §6).
 
 ## 4. Remotes and security boundaries — first two DONE 2026-10-12
 
