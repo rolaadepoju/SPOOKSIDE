@@ -229,15 +229,12 @@ return {
 			"lb:ranked_rp:season:S1"
 		)
 		Expect.equal(
-			LeaderboardPolicy.queryKey(
-				{
-					boardId = "casual_mode_wins",
-					window = "weekly",
-					scope = "global",
-					modeId = "keep_the_pumpkin",
-				},
-				NOW
-			),
+			LeaderboardPolicy.queryKey({
+				boardId = "casual_mode_wins",
+				window = "weekly",
+				scope = "global",
+				modeId = "keep_the_pumpkin",
+			}, NOW),
 			"lb:casual_mode_wins:keep_the_pumpkin:weekly:w" .. math.floor((20000 + 3) / 7)
 		)
 	end,
