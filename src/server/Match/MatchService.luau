@@ -168,7 +168,10 @@ local function publish(transitionCue: string?)
 	folder:SetAttribute("Phase", current.phase)
 	folder:SetAttribute(
 		"PhaseEndsAt",
-		if current.phaseEndsAt == math.huge then -1 else current.phaseEndsAt
+		-- The lifecycle runs on time(); clients compare against workspace:GetServerTimeNow().
+		if current.phaseEndsAt == math.huge
+			then -1
+			else workspace:GetServerTimeNow() + (current.phaseEndsAt - time())
 	)
 	if transitionCue then
 		folder:SetAttribute("Cue", transitionCue)
