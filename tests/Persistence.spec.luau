@@ -320,6 +320,20 @@ return {
 		Expect.equal(ProfileService.status(18), "active")
 	end,
 
+	["leaving while still waiting on another server stops the wait at once"] = function()
+		local store, clock, harness = setup()
+		harness.present[19] = true
+		RecordStore.otherServer(store, clock, "HUB").acquire(19)
+		harness.onWait = function()
+			harness.onWait = nil
+			ProfileService.release(19)
+		end
+		ProfileService.load(19)
+		Expect.equal(ProfileService.status(19), nil)
+		Expect.equal(harness.waits, 1, "no further retries for a player who left")
+		Expect.equal(sessionOf(store, 19).Id, "HUB", "the owner keeps its session")
+	end,
+
 	["absent player owned elsewhere: a detached copy, never written; the result goes by inbox"] = function()
 		local store, clock, harness = setup()
 		local afterCalls = {}

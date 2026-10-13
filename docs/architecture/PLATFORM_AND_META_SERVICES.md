@@ -160,7 +160,7 @@ The platform never runs gameplay or saves profiles. The local runtime lane plugs
 
 | Seam | Status |
 |---|---|
-| `ProfileBridge.provide` | **Wired**: `Systems/ProfileSystem` provides `ProfileService.port()` at init (read-only profiles refuse `update`/`commit`; failed writes report false). Persistence adapter still in-memory ([[PLAYER_DATA_AND_PROGRESSION]] §3.1). |
+| `ProfileBridge.provide` | **Wired**: `Systems/ProfileSystem` provides `ProfileService.port()` at init (read-only profiles refuse `update`/`commit`; failed writes report false). Session-locked DataStore persistence on configured places, memory elsewhere ([[PERSISTENCE]]). `commit` retries and is true only after a durable write. |
 | `match.phase`, `liveEndsAt`, `joinInProgress` | **Wired**: `MatchService` writes them on every transition (`MatchTypes.Phase` is shared, so platform phase = lifecycle phase). Custom keeps the platform's value for `joinInProgress`. |
 | Match identity | **Wired**: matchId, type, mode, map and season come from the server's own directory entry; a mismatched map or an unregistered server runs no match. |
 | Admission | **Wired**: `PlatformSystem.onAdmitted`; MatchService rosters only admitted non-spectators. |

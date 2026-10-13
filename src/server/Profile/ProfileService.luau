@@ -268,6 +268,13 @@ local function acquire(userId: number, entry: Entry)
 	local me = { id = sessionId, jobId = env.jobId, placeId = env.placeId }
 	local attempt, storeErrors = 0, 0
 	while true do
+		if attempt > 0 and entry.leaving then
+			-- Left (or shutdown began) before we ever held the session: stop waiting.
+			if entries[userId] == entry then
+				entries[userId] = nil
+			end
+			return
+		end
 		attempt += 1
 		local mayRequest = present and attempt >= ProfileStoreConfig.REQUEST_RELEASE_AFTER_ATTEMPTS
 		local done, outcome, err = run(key, function(old)
