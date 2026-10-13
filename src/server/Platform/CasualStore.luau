@@ -103,6 +103,7 @@ local function takeHold(
 	local token = ctx.ids.newId()
 	local taken = false
 	ctx.stores.casual.update(matchId, function(old)
+		taken = false -- UpdateAsync may run this more than once: reset per run
 		if not old then
 			return nil
 		end

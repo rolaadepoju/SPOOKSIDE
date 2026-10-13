@@ -92,6 +92,7 @@ function CustomStore.create(
 		end
 		local claimed = false
 		local okWrite = ctx.stores.customs.update(key(code), function(old)
+			claimed = false -- UpdateAsync may run this more than once
 			if
 				old ~= nil
 				and old.entry
@@ -168,6 +169,7 @@ function CustomStore.join(
 	local token = ctx.ids.newId()
 	local failure: string? = nil
 	local okUpdate = ctx.stores.customs.update(key(code), function(old)
+		failure = nil -- UpdateAsync may run this more than once
 		if typeof(old) ~= "table" or typeof(old.entry) ~= "table" then
 			failure = "notFound"
 			return nil

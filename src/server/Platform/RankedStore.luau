@@ -75,6 +75,7 @@ function RankedStore.enqueue(
 	for _, userId in request.members do
 		local conflict = false
 		local ok = ctx.stores.rankedQueue.update(indexKey(userId), function(old)
+			conflict = false -- UpdateAsync may run this more than once
 			if old ~= nil then
 				conflict = true
 				return nil
@@ -125,6 +126,8 @@ function RankedStore.cancel(ctx: Ports.Context, userId: number): (boolean, strin
 	local state: string? = nil
 	local members: { number } = {}
 	ctx.stores.rankedQueue.update(ticketKey(index.leader), function(old)
+		state = nil
+		members = {}
 		if typeof(old) ~= "table" or old.ticketId ~= index.ticketId then
 			return nil
 		end
@@ -148,6 +151,7 @@ end
 function RankedStore.refresh(ctx: Ports.Context, leader: number): boolean
 	local alive = false
 	ctx.stores.rankedQueue.update(ticketKey(leader), function(old)
+		alive = false
 		if typeof(old) == "table" and old.state == "queued" then
 			alive = true
 			return old
@@ -162,6 +166,7 @@ function RankedStore.acquireLease(ctx: Ports.Context, modeId: string): boolean
 	local now = ctx.clock.now()
 	local mine = false
 	ctx.stores.rankedLeases.update("mode:" .. modeId, function(old)
+		mine = false
 		if typeof(old) == "table" and old.holder ~= ctx.jobId and old.expiresAt > now then
 			return nil
 		end
@@ -219,6 +224,7 @@ local function flip(
 ): boolean
 	local done = false
 	ctx.stores.rankedQueue.update(ticketKey(ticket.userId), function(old)
+		done = false
 		if typeof(old) ~= "table" or old.ticketId ~= ticket.ticketId or old.state ~= from then
 			return nil
 		end

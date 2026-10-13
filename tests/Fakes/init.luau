@@ -26,7 +26,7 @@ end
 -- next n calls. Values are deep-copied in and out, like serialization.
 function Fakes.store(clock: FakeClock)
 	local data: { [string]: { value: any, expiresAt: number } } = {}
-	local self: any = { down = false, failures = 0, calls = 0 }
+	local self: any = { down = false, failures = 0, calls = 0, retryTransforms = true }
 	local function copy(value: any): any
 		if typeof(value) ~= "table" then
 			return value
@@ -78,6 +78,10 @@ function Fakes.store(clock: FakeClock)
 			return false, nil
 		end
 		local entry = live(key)
+		if self.retryTransforms and entry then
+			-- Roblox may run a transform more than once; the first run here sees a stale nil.
+			transform(nil)
+		end
 		local new = transform(entry and copy(entry.value))
 		if new == nil then
 			return true, entry and copy(entry.value)

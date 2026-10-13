@@ -41,6 +41,7 @@ function PartyTravel.adopt(
 ): PartyRegistry.Party?
 	local snapshot: PartyRegistry.Snapshot? = nil
 	ctx.stores.parties.update(key(partyId), function(old)
+		snapshot = nil -- UpdateAsync may run this more than once
 		if typeof(old) ~= "table" or (old.owner ~= "travel" and old.owner ~= ctx.jobId) then
 			return nil
 		end
