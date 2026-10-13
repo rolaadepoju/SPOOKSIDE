@@ -9,6 +9,7 @@
 local AccountProgression = require(script.Parent.AccountProgression)
 local AttackEconomy = require(script.Parent.AttackEconomy)
 local ChallengeConfig = require(script.Parent.ChallengeConfig)
+local CosmeticPricing = require(script.Parent.CosmeticPricing)
 local MasteryConfig = require(script.Parent.MasteryConfig)
 local MatchRewardConfig = require(script.Parent.MatchRewardConfig)
 local MetaRewardConfig = require(script.Parent.MetaRewardConfig)
@@ -27,6 +28,7 @@ EconomyConfig.DOMAINS = table.freeze({
 	MetaRewardConfig = MetaRewardConfig,
 	AttackEconomy = AttackEconomy,
 	ChallengeConfig = ChallengeConfig,
+	CosmeticPricing = CosmeticPricing,
 } :: { [string]: any })
 
 local function checkAmounts(problems: { string }, label: string, value: any)
@@ -106,6 +108,9 @@ function EconomyConfig.validate(domains: { [string]: any }?): { string }
 				"AttackEconomy: " .. name .. " needs an unreachable Mastery level"
 			)
 		end
+		if band.coins > d.CosmeticPricing.MAX_COIN_PRICE then
+			table.insert(problems, "AttackEconomy: " .. name .. " costs more than MAX_COIN_PRICE")
+		end
 		lastMastery, lastCoins = band.mastery, band.coins
 		local plan = d.MasteryConfig.REWARD_PLAN[band.mastery]
 		if not plan or not table.find(plan, "AttackEligibility") then
@@ -122,6 +127,12 @@ function EconomyConfig.validate(domains: { [string]: any }?): { string }
 		end
 		if class.count < 1 then
 			table.insert(problems, "ChallengeConfig: " .. classId .. " must offer a challenge")
+		end
+	end
+
+	for category, band in d.CosmeticPricing.BANDS do
+		if band.min <= 0 or band.min > band.max or band.max > d.CosmeticPricing.MAX_COIN_PRICE then
+			table.insert(problems, "CosmeticPricing: bad band " .. category)
 		end
 	end
 

@@ -1,7 +1,7 @@
 --!strict
 -- Unlocking Monster Attacks (PRODUCT_BLUEPRINT.md §6, §11). Attacks are sidegrades. An "earned"
--- attack needs its Monster Mastery level AND its Coin price; the Coin debit and the ownership
--- write happen in one call on the server's profile, recorded under the ledger key
+-- attack needs its Monster Mastery level AND its Coin price; the grant and the Coin debit are one
+-- Meta/CoinSpend transaction on the server's profile, recorded under the ledger key
 -- `unlock:attack:<attackId>` (a replay is refused, never double-charged). There is no Robux,
 -- Premium, group or promo path to an attack: those sources cannot grant attacks at all
 -- (Entitlements/RewardClaim), and "event" attacks only come from their event.
@@ -12,6 +12,7 @@ local AttackEconomy = require(Shared.Economy.AttackEconomy)
 local Loadout = require(Shared.Catalog.Loadout)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RewardLedger = require(Shared.Profile.RewardLedger)
+local CoinSpend = require(script.Parent.CoinSpend)
 local MonsterMastery = require(script.Parent.MonsterMastery)
 
 export type Rejection =
@@ -21,6 +22,7 @@ export type Rejection =
 	| "notPurchasable"
 	| "masteryTooLow"
 	| "insufficientCoins"
+	| "invalidPrice"
 
 export type Requirement = {
 	attackId: string,
@@ -90,19 +92,26 @@ function AttackUnlocks.unlock(
 	if need.currentMastery < need.masteryLevel then
 		return "masteryTooLow"
 	end
-	if profile.Wallet.Coins < need.coins then
-		return "insufficientCoins"
-	end
-	-- One step: debit, own, record. Nothing yields in between.
-	profile.Wallet.Coins -= need.coins
-	RewardLedger.grant(
+	-- One transaction: validate, grant, debit. Nothing yields in between.
+	local rejection = CoinSpend.spend(
 		profile,
 		AttackUnlocks.key(attackId),
 		"unlock",
+		need.coins,
 		{ attacks = { attackId } },
-		now
+		now,
+		true
 	)
-	return nil
+	if rejection == nil then
+		return nil
+	elseif rejection == "alreadyOwned" then
+		return "alreadyOwned"
+	elseif rejection == "insufficientCoins" then
+		return "insufficientCoins"
+	elseif rejection == "invalidPrice" then
+		return "invalidPrice"
+	end
+	return "unavailable"
 end
 
 -- The Economy/AttackEconomy band an unlock rule sits on exactly, or nil.

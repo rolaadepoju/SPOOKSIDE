@@ -24,6 +24,7 @@ export type Source =
 	| "mastery"
 	| "unlock"
 	| "milestone"
+	| "shop"
 
 export type Rewards = {
 	xp: number?,
@@ -50,6 +51,7 @@ local SOURCES: { [string]: boolean } = {
 	mastery = true,
 	unlock = true,
 	milestone = true,
+	shop = true, -- cosmetics bought with Coins (Meta/CoinSpend)
 }
 
 local RewardLedger = {}
