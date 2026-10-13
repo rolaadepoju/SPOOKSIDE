@@ -43,7 +43,7 @@ export type Server = {
 	coordinator: TeleportCoordinator.Coordinator,
 	membership: MembershipService.Service,
 	parties: PartyRegistry.Registry,
-	queued: { [number]: { modeId: string, since: number } }, -- Ranked ticket leaders homed here
+	queued: { [number]: { modeId: string, since: number, refreshedAt: number } }, -- Ranked leaders here
 	match: MatchAdmission.State?, -- Match servers only
 	reports: ReportPolicy.Ledger,
 	pages: PageCache.Cache, -- leaderboard pages

@@ -34,6 +34,7 @@ local PlatformRuntime = {}
 
 PlatformRuntime.LISTING_BEAT_SECONDS = 5 -- well inside the 30 s listing TTL
 PlatformRuntime.DIRECTORY_TOUCH_SECONDS = 60 -- the directory TTL is hours
+PlatformRuntime.TICKET_REFRESH_SECONDS = 60 -- Ranked tickets live RankedStore.TICKET_TTL (300 s)
 
 -- Ranked modes that can be matched right now.
 function PlatformRuntime.rankedModes(server: Server): { string }
@@ -59,7 +60,17 @@ function PlatformRuntime.pollAssignments(server: Server)
 	for leader, queued in table.clone(server.queued) do
 		local entry = RankedStore.assignment(ctx, leader)
 		if not entry then
-			RankedStore.refresh(ctx, leader)
+			local now = ctx.clock.now()
+			if now - queued.refreshedAt >= PlatformRuntime.TICKET_REFRESH_SECONDS then
+				queued.refreshedAt = now
+				if
+					not RankedStore.refresh(ctx, leader) and not RankedStore.assignment(ctx, leader)
+				then
+					-- The ticket expired or was cancelled elsewhere: stop treating them as queued.
+					server.queued[leader] = nil
+					ctx.push.send(leader, "queue", { state = "idle" })
+				end
+			end
 			continue
 		end
 		local party = PartyRegistry.partyOf(server.parties, leader)
