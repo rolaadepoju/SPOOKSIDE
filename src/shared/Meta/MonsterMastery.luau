@@ -34,6 +34,28 @@ function MonsterMastery.levelFor(xp: number): number
 	return level
 end
 
+export type MasteryResult = { monster: string, from: number, to: number }
+
+-- Adds official Mastery XP for one monster (MatchSettlement, behind the `match:<id>:progress`
+-- ledger key) and recomputes its level. XP is cumulative and never spent, so the level is always
+-- `levelFor(XP)` and milestone claims stay valid. Works for any monster id, including ones added
+-- after the profile was created.
+function MonsterMastery.addXp(
+	profile: ProfileSchema.Profile,
+	monsterId: string,
+	xp: number
+): MasteryResult
+	local track = profile.MonsterMastery[monsterId]
+	if not track then
+		track = { XP = 0, Level = 1, Claimed = {} }
+		profile.MonsterMastery[monsterId] = track
+	end
+	local from = MonsterMastery.levelFor(track.XP)
+	track.XP += math.max(0, math.floor(xp))
+	track.Level = MonsterMastery.levelFor(track.XP)
+	return { monster = monsterId, from = from, to = track.Level }
+end
+
 -- Recomputes the stored level from XP. Returns the new level.
 function MonsterMastery.sync(profile: ProfileSchema.Profile, monsterId: string): number
 	local track = profile.MonsterMastery[monsterId]

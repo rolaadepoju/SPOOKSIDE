@@ -47,6 +47,19 @@ Code: `src/shared/Profile/` — `ProfileSchema.luau` (types + default), `Profile
 - Saves on interval, on leave, on server close, and immediately after high-value grants (purchases, Ranked results).
 - Size budget: a profile must stay far below the DataStore value limit. Match history and ledger are capped and compacted.
 
+### 3.1 Profile lifecycle and adapter requirements (LOCKED shape, library UNRESOLVED)
+
+One lifecycle, one owner: `src/server/Profile/ProfileService` loads (adapter read → `ProfileMigrations.load`: migrate, reconcile, read-only if newer), owns the loaded profile, and saves/releases through a storage **adapter**. `src/server/Systems/ProfileSystem` loads on join, releases on leave, saves on close, and hands the platform its only access with `ProfileBridge.provide(ProfileService.port())` (`get` returns the profile and read-only flag; `update` refuses unloaded and read-only profiles; `commit` saves now and reports success). Match settlement and platform services mutate the same loaded profile; the client never receives a writable reference. Today the adapter is in-memory (session only).
+
+Whatever library is chosen later (ProfileStore or in-house), the adapter must provide:
+
+1. **Session lock** per user: one server owns a profile at a time; a second server's load waits or steals only after the lock is stale. Releasing on leave frees it.
+2. **`read(userId)`** returning the raw stored table (or nil for a new player), retried on transient DataStore errors; a hard failure must keep the player out of profile-dependent features (`PROFILE_NOT_READY`), never hand out a default profile that later overwrites real data.
+3. **`write(userId, profile)`** returning success (false or an error on failure). Purchases are acknowledged only after `commit` returns true, so a write must be durable when it reports success.
+4. **Offline update** for players who left before settlement (a match result for a player no longer on the server): an `UpdateAsync`-style read-modify-write through the same migrations and ledger keys, so the idempotent ledger still prevents double grants. Until then, settlement loads such a player, settles, saves and releases.
+5. **Never write read-only (newer-version) profiles.**
+6. Saves on interval, leave, close and after high-value grants; size stays far below the value limit.
+
 ## 4. Migrations (LOCKED)
 
 - `ProfileMigrations` holds an ordered list: migration *n* turns version *n−1* into version *n*.
@@ -110,7 +123,10 @@ The server freezes one `MatchResult` per match (`src/shared/Match/MatchResult.lu
 - Level curve, XP per match (participation + placement + objective), Coins per match, Mastery XP per match are config tables.
 - Ranked unlock target Level 10 ([[RANKED_SYSTEM]]).
 - Beginner graduation at Level 5 (LOCKED).
-- Implemented in `src/shared/Profile/Progression.luau`: level curve `300 + 75 × (L − 1)` XP capped at 2,500 per level (max level 200), Mastery `400 + 100 × (L − 1)` (max 50). These numbers are first-pass placeholders for tuning. `MatchSettlement` converts banked XP into levels after the base grant and records graduation (`Beginner.Graduated`, `GraduatedAt`) the first time Level 5 is reached; the move to the Hub still happens only after results and rewards.
+- Implemented in `src/shared/Profile/Progression.luau`: level curve `300 + 75 × (L − 1)` XP capped at 2,500 per level (max level 200), first-pass placeholders for tuning. `MatchSettlement` converts banked XP into levels after the base grant and reports `reachedGraduation`; it never sets `Beginner.Graduated`. The profile is then *graduation pending* (derived: level ≥ 5 and not graduated) until the Hub runs the sequence and `PlayerRouting.completeGraduation` sets the flag after the match has closed.
+- Monster Mastery has one representation: `MonsterMastery[monster] = { XP (cumulative, never spent), Level = levelFor(XP), Claimed }`, owned by `Meta/MonsterMastery` (curve, `addXp` used by settlement, `sync`, milestone claims, attack-unlock gate). Any monster id gets a track on first XP, so new monsters need no migration.
+- Battle Pass XP from matches goes through `Seasons/BattlePass.addXp` for the running pass only; with no pass configured (or the `battlePass` flag off) settlement banks none.
+- The Ranked level default (`LiveConfig` `ranked.minLevel`) and `PlayerRouting.GRADUATION_LEVEL` read `Progression.CONFIG`, so the locked numbers live in one place.
 
 ## 10. Leaderboards (FUTURE)
 

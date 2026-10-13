@@ -198,6 +198,10 @@ RaycastParams = {
 		return {}
 	end,
 }
+-- Roblox's warn: a non-fatal message (printed so failures stay visible in spec output).
+warn = function(...)
+	print("[warn]", ...)
+end
 
 -- Engine services as inert stand-ins, so modules that touch them at load time can be required.
 -- Specs exercise pure functions only; anything needing real instances is verified in Studio.

@@ -14,9 +14,9 @@
 -- derived from the profile, so it survives disconnects without an extra field.
 
 local Shared = script.Parent.Parent
-local Eligibility = require(Shared.Match.Eligibility)
 local MatchTypes = require(Shared.Match.MatchTypes)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
+local Progression = require(Shared.Profile.Progression)
 
 export type PlaceRole = "Router" | "Beginner" | "Hub" | "Match"
 
@@ -51,7 +51,7 @@ export type PlayerRoute = {
 
 local PlayerRouting = {}
 
-PlayerRouting.GRADUATION_LEVEL = Eligibility.BEGINNER_MAX_LEVEL + 1 -- LOCKED: Level 5
+PlayerRouting.GRADUATION_LEVEL = Progression.CONFIG.GRADUATION_LEVEL -- LOCKED: Level 5
 
 function PlayerRouting.factsFromProfile(
 	profile: ProfileSchema.Profile,

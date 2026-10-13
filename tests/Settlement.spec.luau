@@ -13,6 +13,7 @@ local PossessionTracker = require(Shared.Pumpkin.PossessionTracker)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 
 local PLAYER = { level = 8, graduated = true }
+local PASS = { id = "bp_S1", seasonId = "S1", tiers = { { tier = 1, xp = 0 } } }
 local RANKED_CTX = { mmrByUser = {} }
 
 local function frozen(
@@ -33,15 +34,20 @@ end
 return {
 	["casual settles XP, coins, mastery, pass XP, Career and Casual stats exactly once"] = function()
 		local profile = ProfileSchema.default()
-		local first = MatchSettlement.settle(profile, casualWin(7), 7, PLAYER, nil, 1)
+		local first =
+			MatchSettlement.settle(profile, casualWin(7), 7, PLAYER, nil, 1, { pass = PASS })
 		Expect.falsy(first.alreadySettled)
 		Expect.deepEqual(first.statsWritten, { "Career", "Casual" })
 		local xp, coins = profile.Progression.LifetimeXP, profile.Wallet.Coins
 		Expect.truthy(xp > 0 and coins > 0)
 		Expect.truthy(profile.MonsterMastery.werewolf.XP > 0)
 		Expect.truthy(profile.BattlePass.XP > 0)
+		Expect.equal(profile.BattlePass.SeasonId, "S1", "Pass XP belongs to the running season")
 		Expect.equal(profile.Ranked.RP, 0, "no RP in Casual")
-		local again = MatchSettlement.settle(profile, casualWin(7), 7, PLAYER, nil, 2)
+		local passXp = profile.BattlePass.XP
+		local again =
+			MatchSettlement.settle(profile, casualWin(7), 7, PLAYER, nil, 2, { pass = PASS })
+		Expect.equal(profile.BattlePass.XP, passXp)
 		Expect.truthy(again.alreadySettled)
 		Expect.equal(profile.Progression.LifetimeXP, xp)
 		Expect.equal(profile.Wallet.Coins, coins)

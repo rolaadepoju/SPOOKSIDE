@@ -8,6 +8,7 @@
 -- Clients only ever see `clientView`: presentation-safe values (unlock requirements, party size),
 -- never matchmaking internals.
 
+local Progression = require(script.Parent.Parent.Profile.Progression)
 local FeatureFlags = require(script.Parent.FeatureFlags)
 
 export type Settings = {
@@ -64,7 +65,7 @@ type Spec = { path: string, kind: Kind, min: number?, max: number?, clientSafe: 
 
 local DEFAULTS: Settings = {
 	ranked = {
-		minLevel = 10,
+		minLevel = Progression.CONFIG.RANKED_LEVEL,
 		requireTutorial = true,
 		minCasualMatches = 10,
 		lobbyMin = 8,

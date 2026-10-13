@@ -14,7 +14,9 @@ local Contribution = require(Shared.Ranked.Contribution)
 local Eligibility = require(Shared.Match.Eligibility)
 local MatchResult = require(Shared.Match.MatchResult)
 local MatchRewards = require(Shared.Match.MatchRewards)
+local MonsterMastery = require(Shared.Meta.MonsterMastery)
 local RankedMath = require(Shared.Ranked.RankedMath)
+local BattlePass = require(Shared.Seasons.BattlePass)
 local ProfileSchema = require(script.Parent.ProfileSchema)
 local Progression = require(script.Parent.Progression)
 local RewardLedger = require(script.Parent.RewardLedger)
@@ -39,11 +41,16 @@ export type Summary = {
 	statsWritten: { string },
 	ranked: RankedLine?,
 	levels: Progression.LevelResult?,
-	mastery: Progression.MasteryResult?,
+	mastery: MonsterMastery.MasteryResult?,
+	passXp: number?, -- Battle Pass XP added (nil when no pass is running)
 }
 
 -- What the server knows about the lobby for Ranked math (hidden MMR by userId).
 export type RankedContext = { mmrByUser: { [number]: number } }
+
+-- Live server facts settlement needs. `pass`: the current Battle Pass when the season and the
+-- `battlePass` flag are live; without one, no Pass XP is banked (it would belong to no season).
+export type Options = { pass: BattlePass.Pass? }
 
 local MatchSettlement = {}
 
@@ -110,7 +117,8 @@ function MatchSettlement.settle(
 	userId: number,
 	player: Eligibility.PlayerContext,
 	ranked: RankedContext?,
-	now: number
+	now: number,
+	options: Options?
 ): Summary
 	assert(table.isfrozen(result), "settle only frozen match results")
 	local entry = MatchResult.entryFor(result, userId)
@@ -136,17 +144,19 @@ function MatchSettlement.settle(
 	}, now)
 	summary.statsWritten = StatsRecorder.record(profile, result, userId, nil)
 	if grants.xp then
-		summary.levels = Progression.applyLevels(profile, now)
+		summary.levels = Progression.applyLevels(profile)
 	end
 
 	if grants.mastery or grants.battlePassXp then
 		local granted = RewardLedger.grant(profile, keys.progress, "match", {}, now)
 		if granted then
 			if grants.mastery then
-				summary.mastery = Progression.addMastery(profile, entry.monster, rewards.masteryXp)
+				summary.mastery = MonsterMastery.addXp(profile, entry.monster, rewards.masteryXp)
 			end
-			if grants.battlePassXp then
-				profile.BattlePass.XP += rewards.passXp
+			local pass = options and options.pass
+			if grants.battlePassXp and pass then
+				BattlePass.addXp(profile, pass, rewards.passXp)
+				summary.passXp = math.floor(rewards.passXp)
 			end
 		end
 	end
