@@ -14,6 +14,11 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage.Shared
 local Loadout = require(Shared.Catalog.Loadout)
+local ControlSettings = require(Shared.Input.ControlSettings)
+local LoadoutRequest = require(Shared.Match.LoadoutRequest)
+local SpawnMarkers = require(Shared.Spawning.SpawnMarkers)
+local SpawnResolver = require(Shared.Spawning.SpawnResolver)
+local RateLimiter = require(Shared.Util.RateLimiter)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local KeepThePumpkinRules = require(Shared.Gameplay.KeepThePumpkinRules)
 local Simulation = require(Shared.Gameplay.Simulation)
@@ -24,10 +29,12 @@ local ModeCatalog = require(Shared.Modes.ModeCatalog)
 local MatchSettlement = require(Shared.Profile.MatchSettlement)
 local AnalyticsService = require(script.Parent.Parent.Analytics.AnalyticsService)
 local ProfileService = require(script.Parent.Parent.Profile.ProfileService)
+local Remotes = require(script.Parent.Parent.Remotes)
 
 local MatchService = {}
 
-type Member = KeepThePumpkinResult.RosterEntry & { loadout: Loadout.Loadout }
+-- `canChoose`: a join-in-progress player may pick a loadout once before playing.
+type Member = KeepThePumpkinResult.RosterEntry & { loadout: Loadout.Loadout, canChoose: boolean }
 
 local state: MatchLifecycle.State? = nil
 local matchId = ""
@@ -36,6 +43,11 @@ local mapId = "unknown"
 local roster: { [number]: Member } = {}
 local published: Folder? = nil
 local flags = FeatureFlags.resolve(nil)
+local spawnPoints: { SpawnResolver.Point } = {}
+local mapCenter = Vector3.zero
+local loadoutLimiter = RateLimiter.new(5, 1)
+local settingsLimiter = RateLimiter.new(3, 0.5)
+local MAX_SETTINGS_KEYS = 32
 
 local function log(message: string)
 	print("[Match] " .. message)
@@ -86,15 +98,20 @@ end
 local function onJoin(player: Player)
 	local userId = player.UserId
 	ProfileService.load(userId)
+	local loadout = resolveLoadout(userId)
+	local current = state
+	local locked = current ~= nil and current.phase ~= "Waiting" and current.phase ~= "Loadout"
 	roster[userId] = {
 		userId = userId,
 		actorId = userId,
-		monster = "",
-		attack = "",
+		-- After the lock, joiners play right away with their resolved loadout (and are in the
+		-- result); they may still change it once.
+		monster = if locked then loadout.monster else "",
+		attack = if locked then loadout.attack else "",
 		joinedAt = time(),
-		loadout = resolveLoadout(userId),
+		loadout = loadout,
+		canChoose = locked,
 	}
-	local current = state
 	if current then
 		local cues = MatchLifecycle.joinCues(current)
 		if #cues > 0 then
@@ -111,6 +128,8 @@ local function onJoin(player: Player)
 end
 
 local function onLeave(player: Player)
+	RateLimiter.forget(loadoutLimiter, player.UserId)
+	RateLimiter.forget(settingsLimiter, player.UserId)
 	local member = roster[player.UserId]
 	local current = state
 	if member and current and current.phase ~= "Closed" then
@@ -132,6 +151,91 @@ local function lockLoadouts()
 			character:SetAttribute("atk", member.attack)
 		end
 	end
+end
+
+-- Places every rostered player on their own start point (SpawnResolver.assign: unique, spread,
+-- deterministic) while the loading cover is up.
+local function placeAtStart()
+	local participants = {}
+	for userId in roster do
+		table.insert(participants, { id = userId, group = "ffa" })
+	end
+	local assignments = SpawnResolver.assign(spawnPoints, participants, {
+		mode = "keep_the_pumpkin",
+		fallbackCenter = mapCenter,
+	})
+	for userId, assignment in assignments do
+		local player = Players:GetPlayerByUserId(userId)
+		local character = player and player.Character
+		if character then
+			local position = assignment.position + Vector3.new(0, 3, 0)
+			local look = Vector3.new(mapCenter.X, position.Y, mapCenter.Z)
+			character:PivotTo(
+				if (look - position).Magnitude > 1e-3
+					then CFrame.lookAt(position, look)
+					else CFrame.new(position)
+			)
+		end
+	end
+end
+
+-- Remote: a player asks for a loadout. Applied to the body right away during warm-up.
+local function onRequestLoadout(player: Player, payload: unknown): (boolean, string?)
+	if not RateLimiter.allow(loadoutLimiter, player.UserId, time()) then
+		return false, "rateLimited"
+	end
+	local current = state
+	local member = roster[player.UserId]
+	if not current or not member then
+		return false, "notInMatch"
+	end
+	local joining = member.canChoose
+	local loadout, rejection = LoadoutRequest.validate(
+		payload,
+		current.phase,
+		joining,
+		ownershipOf(player.UserId),
+		FeatureFlags.disabledSet(flags)
+	)
+	if not loadout then
+		return false, rejection
+	end
+	local profile = ProfileService.load(player.UserId)
+	profile.Loadout.Monster = loadout.monster
+	profile.Loadout.Attack = loadout.attack
+	profile.Loadout.Skin = loadout.skin
+	member.loadout = loadout
+	if joining then
+		member.canChoose = false
+		member.monster = loadout.monster
+		member.attack = loadout.attack
+	end
+	local character = player.Character
+	if character then
+		character:SetAttribute("mon", loadout.monster)
+		character:SetAttribute("atk", loadout.attack)
+	end
+	return true, nil
+end
+
+-- Remote: comfort and accessibility settings. Sanitized; never affects gameplay.
+local function onUpdateSettings(player: Player, payload: unknown): (boolean, string?)
+	if not RateLimiter.allow(settingsLimiter, player.UserId, time()) then
+		return false, "rateLimited"
+	end
+	if typeof(payload) ~= "table" then
+		return false, "malformed"
+	end
+	local count = 0
+	for _ in payload :: { [any]: any } do
+		count += 1
+		if count > MAX_SETTINGS_KEYS then
+			return false, "tooLarge"
+		end
+	end
+	local profile = ProfileService.load(player.UserId)
+	profile.Settings = ControlSettings.sanitize(payload) :: any
+	return true, nil
 end
 
 local function settle(now: number)
@@ -218,6 +322,8 @@ local function step()
 		log(string.format("%s -> %s", transition.from, transition.to))
 		if transition.to == "Locked" then
 			lockLoadouts()
+		elseif transition.to == "Loading" then
+			placeAtStart()
 		elseif transition.to == "Live" then
 			-- Warm-up scores never count: the round starts clean, and scoring opens.
 			KeepThePumpkinRules.reset()
@@ -247,6 +353,8 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?)
 	if typeof(liveSeconds) == "number" then
 		durations.Live = liveSeconds
 	end
+	spawnPoints = SpawnMarkers.collect(map)
+	mapCenter = if map:IsA("Model") then map:GetPivot().Position else Vector3.zero
 	state = MatchLifecycle.new(matchType, time(), durations)
 	KeepThePumpkinRules.setActive(false) -- opens when the match goes Live
 
@@ -260,6 +368,8 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?)
 	published = folder
 	publish(nil)
 
+	Remotes.handle("RequestLoadout", onRequestLoadout)
+	Remotes.handle("UpdateSettings", onUpdateSettings)
 	Players.PlayerAdded:Connect(onJoin)
 	Players.PlayerRemoving:Connect(onLeave)
 	for _, player in Players:GetPlayers() do

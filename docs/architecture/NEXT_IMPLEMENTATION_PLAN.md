@@ -15,7 +15,7 @@ Move the frozen gameplay template and `prepareActor` from `spikes/character/serv
 
 ## 2. MatchService (server, engine glue around pure modules) — first cut DONE 2026-10-12
 
-Done: `src/server/Match/MatchService` drives the lifecycle, locks loadouts (profile + flags), opens Keep the Pumpkin scoring only while Live, freezes the result, settles every profile through `src/server/Profile/ProfileService` (memory adapter) and emits validated analytics (`src/server/Analytics/AnalyticsService`). Verified on `production-test.project.json`. Remaining: start spawns via `SpawnResolver.assign` at Locked (players currently use `pickSafe` on spawn), presentation controllers on clients, multi-player runs.
+Done: `src/server/Match/MatchService` drives the lifecycle, locks loadouts (profile + flags), opens Keep the Pumpkin scoring only while Live, freezes the result, settles every profile through `src/server/Profile/ProfileService` (memory adapter) and emits validated analytics (`src/server/Analytics/AnalyticsService`). Verified on `production-test.project.json`. Start spawns now use `SpawnResolver.assign` when Loading begins. Remaining: presentation controllers on clients, multi-player runs.
 
 
 `src/server/Systems/MatchService.luau` owns one match per Match server:
@@ -32,7 +32,10 @@ Verify: lifecycle and settlement specs already cover the rules; add a Studio tes
 
 Session-locked DataStore load/save around `ProfileMigrations.load` (decide ProfileStore vs in-house lock: UNRESOLVED in [[PLAYER_DATA_AND_PROGRESSION]] §3). Save after settlement and on leave/close. Newer-than-known profiles stay read-only. Verify in Studio with DataStore API access enabled on the private dev experience only.
 
-## 4. Remotes and security boundaries
+## 4. Remotes and security boundaries — first two DONE 2026-10-12
+
+`RequestLoadout` and `UpdateSettings` are live in `src/server/Match/MatchService.luau` through `src/server/Remotes.luau` (specs: `tests/Remotes.spec.luau`). The others below remain.
+
 
 One `Remotes` module creating the server's RemoteEvents/Functions; every handler validates shape first (`Loadout.parse`-style), then rate-limits, then checks state.
 
