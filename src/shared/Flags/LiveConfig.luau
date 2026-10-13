@@ -46,6 +46,11 @@ export type Settings = {
 	premium: {
 		verifyMaxAgeSeconds: number, -- membership facts older than this are re-checked
 	},
+	group: {
+		-- The RolaWorks Roblox group id. 0 = not configured: group rewards stay unclaimable
+		-- until the developer sets the real id (never guessed in code).
+		rolaworksGroupId: number,
+	},
 }
 
 export type Config = {
@@ -93,6 +98,9 @@ local DEFAULTS: Settings = {
 	premium = {
 		verifyMaxAgeSeconds = 300,
 	},
+	group = {
+		rolaworksGroupId = 0,
+	},
 }
 
 local SPECS: { Spec } = {
@@ -119,6 +127,7 @@ local SPECS: { Spec } = {
 	{ path = "party.staleSeconds", kind = "number", min = 10, max = 3600 },
 	{ path = "playtime.afkSeconds", kind = "number", min = 30, max = 1800 },
 	{ path = "premium.verifyMaxAgeSeconds", kind = "number", min = 0, max = 86400 },
+	{ path = "group.rolaworksGroupId", kind = "integer", min = 0, max = 1e12 },
 }
 
 local LiveConfig = {}
