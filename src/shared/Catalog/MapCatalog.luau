@@ -7,6 +7,9 @@
 
 export type MapStatus = "live" | "planned" | "dev" | "disabled"
 
+-- How far a map's production has come (status says whether players may get it).
+export type ProductionStage = "concept" | "blockout" | "artImport" | "final"
+
 export type MapDef = {
 	id: string,
 	displayName: string,
@@ -15,17 +18,29 @@ export type MapDef = {
 	supportedModes: { string },
 	maxPlayers: number,
 	featureFlag: string?,
+	stage: ProductionStage?,
+	-- Folder under Shared/Maps with the runtime content (layout, environment, presentation, audio).
+	content: string?,
+	-- Authored sequence ids (UX/SequenceRegistry, Maps/<content>/Presentation); nil = generic.
+	presentation: { intro: string?, outro: string? }?,
+	lightingProfile: string?,
 }
 
 local definitions: { MapDef } = {
 	{
-		-- The first production environment (PRODUCT_BLUEPRINT.md §13). Not built yet.
+		-- The first production environment (PRODUCT_BLUEPRINT.md §13). Blockout pass with layout,
+		-- lighting and presentation; stays "planned" (never offered) until the Blender kit is
+		-- imported and the map is reviewed. Capture and Hoard are layout-ready, not built.
 		id = "crooked_suburb",
 		displayName = "The Crooked Suburb",
 		status = "planned",
 		supportedModes = { "keep_the_pumpkin", "capture_the_pumpkin", "pumpkin_hoard" },
 		maxPlayers = 16,
 		featureFlag = "map_crooked_suburb",
+		stage = "blockout",
+		content = "CrookedSuburb",
+		presentation = { intro = "crooked_suburb_intro", outro = "crooked_suburb_outro" },
+		lightingProfile = "crooked_suburb_night",
 	},
 	{
 		-- The greybox arena used by the gameplay test harness. Never offered to players.
@@ -53,6 +68,9 @@ for _, def in definitions do
 	assert(byId[def.id] == nil, "duplicate map id " .. def.id)
 	assert(def.maxPlayers <= 16, def.id .. " exceeds the 16-player ceiling")
 	table.freeze(def.supportedModes)
+	if def.presentation then
+		table.freeze(def.presentation)
+	end
 	byId[def.id] = table.freeze(def)
 end
 table.freeze(definitions)

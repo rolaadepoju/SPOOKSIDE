@@ -9,11 +9,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Gameplay = ReplicatedStorage.Shared.Gameplay
+local MapContent = require(ReplicatedStorage.Shared.Maps.MapContent)
 local MapWorld = require(Gameplay.MapWorld)
 local Simulation = require(Gameplay.Simulation)
 local Server = script.Parent.Parent
 local CharacterService = require(Server.Characters.CharacterService)
 local InputContexts = require(Server.Input.InputContexts)
+local MapEnvironment = require(Server.Maps.MapEnvironment)
+local MapMarkers = require(Server.Maps.MapMarkers)
 local MatchService = require(Server.Match.MatchService)
 local PumpkinSpawner = require(Server.Objective.PumpkinSpawner)
 
@@ -52,12 +55,35 @@ local function onPlayerAdded(player: Player)
 	end
 end
 
+-- The map's lighting profile and a marker check against the layout rules (Shared/Maps).
+local function prepareMap(map: Instance)
+	local mapId = map:GetAttribute("MapId")
+	local content = if typeof(mapId) == "string" then MapContent.get(mapId) else nil
+	if not content then
+		return
+	end
+	if content.environment then
+		MapEnvironment.apply(content.environment)
+	end
+	local cameras = {}
+	for _, sequence in if content.presentation then content.presentation.sequences else {} do
+		for _, beat in sequence.beats do
+			if beat.kind == "camera" and beat.marker and not table.find(cameras, beat.marker) then
+				table.insert(cameras, beat.marker)
+			end
+		end
+	end
+	local problems = MapMarkers.check(map, cameras)
+	print(string.format("[Map] %s markers checked: %d problem(s)", mapId :: string, #problems))
+end
+
 function GameplaySystem.start()
 	local map = workspace:WaitForChild(MAP_NAME, MAP_WAIT)
 	if not map then
 		print("[Gameplay] no workspace.Map in this place; gameplay stays idle")
 		return
 	end
+	prepareMap(map)
 	registerCollisionGroups()
 	CharacterService.installTemplate()
 	PumpkinSpawner.spawn(map)

@@ -36,8 +36,20 @@ local SequenceRegistry = {}
 
 SequenceRegistry.GENERIC = table.freeze(GENERIC)
 
--- Authored sequences keyed by "<Moment>:<mapId or variant>". Empty until sequences are built.
-SequenceRegistry.AUTHORED = table.freeze({} :: { [string]: Sequence })
+-- Authored sequences keyed by "<Moment>:<mapId or variant>". Their beats live with the map's
+-- content (Shared/Maps/<content>/Presentation); the cap here is the hard limit the player obeys.
+SequenceRegistry.AUTHORED = table.freeze({
+	["MapIntro:crooked_suburb"] = table.freeze({
+		id = "crooked_suburb_intro",
+		maxSeconds = 6,
+		skippable = true,
+	}),
+	["MapOutro:crooked_suburb"] = table.freeze({
+		id = "crooked_suburb_outro",
+		maxSeconds = 4.5,
+		skippable = true,
+	}),
+} :: { [string]: Sequence })
 
 function SequenceRegistry.resolve(
 	moment: Moment,
