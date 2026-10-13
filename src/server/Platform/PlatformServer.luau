@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local BattlePass = require(Shared.Seasons.BattlePass)
 local CosmeticCatalog = require(Shared.Catalog.CosmeticCatalog)
+local Milestones = require(Shared.Meta.Milestones)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local PromoRewards = require(Shared.Entitlements.PromoRewards)
@@ -27,6 +28,7 @@ export type Environment = {
 	campaigns: { PromoRewards.Campaign },
 	products: { [number]: PurchaseEntitlements.Product },
 	cosmetics: CosmeticCatalog.Catalog,
+	milestones: { Milestones.Milestone },
 	isCosmetic: (id: string) -> boolean,
 }
 
@@ -53,6 +55,7 @@ function PlatformServer.defaultEnvironment(): Environment
 		campaigns = {},
 		products = {},
 		cosmetics = CosmeticCatalog.DEFAULT,
+		milestones = Milestones.DEFAULT,
 		isCosmetic = function(id: string)
 			return CosmeticCatalog.get(CosmeticCatalog.DEFAULT, id) ~= nil
 		end,

@@ -12,6 +12,7 @@ local LeaderboardPolicy = require(Shared.Leaderboards.LeaderboardPolicy)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local PlayerRouting = require(Shared.Routing.PlayerRouting)
+local ProfileCard = require(Shared.Meta.ProfileCard)
 local RankedEligibility = require(Shared.Routing.RankedEligibility)
 local PartyHandlers = require(script.Parent.PartyHandlers)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
@@ -73,6 +74,24 @@ function QueryHandlers.routes(): { [string]: any }
 		["query.state"] = {
 			bucket = "query",
 			handler = QueryHandlers.state,
+		},
+		["query.profile"] = {
+			bucket = "query",
+			handler = function(server: Server, userId: number, payload)
+				local target = payload.targetUserId
+				-- Only players on this server (their profile is loaded here); the owner sees more.
+				local profile = if server.ctx.players.isHere(target)
+					then server.ctx.profiles.get(target)
+					else nil
+				if not profile then
+					return ErrorCodes.fail("PROFILE_NOT_READY")
+				end
+				local catalog = server.env.cosmetics
+				local card = if target == userId
+					then ProfileCard.self(profile, catalog)
+					else ProfileCard.public(profile, catalog)
+				return ErrorCodes.ok({ card = card })
+			end,
 		},
 		["query.leaderboard"] = {
 			bucket = "query",

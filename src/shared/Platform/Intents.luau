@@ -31,6 +31,7 @@ export type Intent =
 	| "locker.equip"
 	| "query.state"
 	| "query.leaderboard"
+	| "query.profile"
 	| "report.submit"
 
 type FieldKind = "id" | "userId" | "code" | "int" | "enum" | "table" | "text"
@@ -82,6 +83,7 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 		seasonId = { kind = "id", max = 16, optional = true },
 		page = { kind = "int", min = 1, max = 50, optional = true },
 	},
+	["query.profile"] = { targetUserId = { kind = "userId" } },
 	["report.submit"] = {
 		targetUserId = { kind = "userId" },
 		category = { kind = "id", max = 32 },
