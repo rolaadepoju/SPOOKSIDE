@@ -215,10 +215,16 @@ function PlatformRuntime.tick(server: Server)
 	TeleportCoordinator.tick(server.coordinator)
 	PlatformRuntime.matchHeartbeat(server)
 	PlatformRuntime.accruePlaytime(server)
-	if server.role == "Hub" then
+	-- Only servers holding a locally queued ticket (Hubs, and Match servers after Play Again)
+	-- compete for the matchmaking lease. Every live ticket's home server is one of them (tickets
+	-- expire once their home stops refreshing), so matchmaking runs whenever anyone waits, and
+	-- idle servers make no lease requests at all (docs/architecture/PLATFORM_WRITE_BUDGET.md).
+	if (server.role == "Hub" or server.role == "Match") and next(server.queued) ~= nil then
 		for _, modeId in PlatformRuntime.rankedModes(server) do
 			RankedStore.runMatchmaking(ctx, modeId, server.live, server.env.seasonId)
 		end
+	end
+	if server.role == "Hub" then
 		HubPortal.refresh(server)
 	elseif server.role == "Beginner" then
 		BeginnerRuntime.tick(server)

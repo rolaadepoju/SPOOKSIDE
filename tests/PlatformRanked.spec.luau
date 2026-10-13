@@ -234,6 +234,39 @@ return {
 		Expect.equal(match.request(77, "ranked.playAgain", {}).code, "NOT_AVAILABLE_HERE") -- not in this match
 	end,
 
+	["idle Hubs make no lease requests; a Play-Again-only queue still forms a match"] = function()
+		local shared, a, b = queueSixteen()
+		PlatformRuntime.tick(a.server)
+		PlatformRuntime.tick(b.server)
+		local idle = server(shared, "hub-idle")
+		local before = shared.stores.rankedLeases.calls
+		PlatformRuntime.tick(idle.server)
+		Expect.equal(
+			shared.stores.rankedLeases.calls,
+			before,
+			"nobody queued here: no lease traffic"
+		)
+		local match = server(shared, "match-1", "Match")
+		local state = MatchAdmission.identify(match.ctx, "psid-1", LIVE) :: MatchAdmission.State
+		match.server.match = state
+		for id = 1, 16 do
+			match.join(id, Fakes.rankedReady)
+			MatchAdmission.arrive(match.ctx, state, id, LIVE)
+			RankedStore.arrived(match.ctx, id)
+		end
+		state.phase = "Closed"
+		for id = 1, 16 do
+			Expect.truthy(match.request(id, "ranked.playAgain", {}).ok)
+		end
+		-- No Hub has anyone queued; the Match server holding the tickets runs matchmaking itself
+		-- once the previous holder's lease has lapsed (it stopped renewing when its queue emptied).
+		PlatformRuntime.tick(a.server)
+		shared.clock.advance(RankedStore.LEASE_SECONDS + 1)
+		PlatformRuntime.tick(match.server)
+		Expect.equal(#match.ctx.teleport.calls, 16)
+		Expect.equal(match.ctx.teleport.calls[1].data.purpose, "ranked")
+	end,
+
 	["a ticket cannot be cancelled once a match claimed it"] = function()
 		local _, a = queueSixteen()
 		local plan = RankedStore.plan(a.ctx, "keep_the_pumpkin", LIVE)

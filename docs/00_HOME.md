@@ -34,6 +34,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - [[PERSISTENCE]]: session-locked profile storage, failure matrix, Studio safety, size budget
 - [[HUB_AND_BEGINNER]]: Hub and Beginner boot, arrival, Hub state/action contract, graduation hand-off
 - [[MATCH_STAGING]]: Current Game and Ranked staging stages, join-in-progress, post-match hand-off
+- [[PLATFORM_WRITE_BUDGET]]: every DataStore/MemoryStore path, cadence and budget
 - [[RANKED_SYSTEM]]: ranks, RP formula, Night Fare, protections
 - [[PRESENTATION_ARCHITECTURE]]: intros, outros, Top 3, results
 - [[CROSS_PLATFORM_REQUIREMENTS]]: input, camera, UI, performance tiers, accessibility
