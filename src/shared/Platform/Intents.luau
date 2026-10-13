@@ -28,6 +28,7 @@ export type Intent =
 	| "reward.battlePass"
 	| "reward.challenge"
 	| "unlock.attack"
+	| "locker.equip"
 	| "query.state"
 	| "query.leaderboard"
 	| "report.submit"
@@ -68,6 +69,10 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 	},
 	["reward.challenge"] = { challengeId = { kind = "id", max = 32 } },
 	["unlock.attack"] = { attackId = { kind = "id", max = 64 } },
+	["locker.equip"] = {
+		slot = { kind = "id", max = 80 },
+		cosmeticId = { kind = "id", max = 64, optional = true }, -- nil clears the slot
+	},
 	["query.state"] = {},
 	["query.leaderboard"] = {
 		boardId = { kind = "id", max = 48 },

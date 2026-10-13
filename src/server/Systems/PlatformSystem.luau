@@ -90,6 +90,7 @@ function PlatformSystem.start()
 		require(Platform.Handlers.MatchHandlers).routes(),
 		require(Platform.Handlers.RewardHandlers).routes(),
 		require(Platform.Handlers.QueryHandlers).routes(),
+		require(Platform.Handlers.ProgressHandlers).routes(),
 	})
 	PlatformRemotes.bind(gateway)
 

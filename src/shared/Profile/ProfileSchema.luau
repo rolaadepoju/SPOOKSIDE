@@ -53,6 +53,8 @@ export type Profile = {
 		Attack: string?,
 		Skin: string?,
 		PerMonster: { [string]: { Attack: string?, Skin: string? } },
+		-- Equipped cosmetics by slot ("Title", "Banner", "Emote:1", "AttackVFX:<attack>"...).
+		Cosmetics: { [string]: string },
 	},
 	MonsterMastery: { [string]: { XP: number, Level: number, Claimed: { [string]: boolean } } },
 	BattlePass: {
@@ -125,7 +127,7 @@ function ProfileSchema.default(): Profile
 		Progression = { Level = 1, XP = 0, LifetimeXP = 0 },
 		Wallet = { Coins = 0, Currencies = {} },
 		Inventory = { Monsters = {}, Attacks = {}, Skins = {}, Cosmetics = {} },
-		Loadout = { Monster = nil, Attack = nil, Skin = nil, PerMonster = {} },
+		Loadout = { Monster = nil, Attack = nil, Skin = nil, PerMonster = {}, Cosmetics = {} },
 		MonsterMastery = {},
 		BattlePass = {
 			SeasonId = nil,

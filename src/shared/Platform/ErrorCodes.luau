@@ -77,6 +77,8 @@ local CODES = {
 	"UNLOCK_NOT_ELIGIBLE",
 	"INSUFFICIENT_COINS",
 	"ALREADY_OWNED",
+	"COSMETIC_NOT_OWNED",
+	"COSMETIC_INVALID",
 	-- Moderation
 	"REPORT_INVALID",
 }
@@ -181,6 +183,23 @@ local MAP: { [string]: { [string]: Code } } = {
 	},
 }
 
+MAP.unlock = {
+	unknownAttack = "UNLOCK_NOT_ELIGIBLE",
+	unavailable = "UNLOCK_NOT_ELIGIBLE",
+	alreadyOwned = "ALREADY_OWNED",
+	notPurchasable = "UNLOCK_NOT_ELIGIBLE",
+	masteryTooLow = "UNLOCK_NOT_ELIGIBLE",
+	insufficientCoins = "INSUFFICIENT_COINS",
+}
+MAP.locker = {
+	unknownSlot = "COSMETIC_INVALID",
+	unknownCosmetic = "COSMETIC_INVALID",
+	wrongSlot = "COSMETIC_INVALID",
+	incompatible = "COSMETIC_INVALID",
+	unavailable = "COSMETIC_INVALID",
+	notOwned = "COSMETIC_NOT_OWNED",
+}
+
 local DEFAULTS: { [string]: Code } = {
 	casual = "MATCH_NOT_JOINABLE",
 	ranked = "QUEUE_NOT_ELIGIBLE",
@@ -188,6 +207,8 @@ local DEFAULTS: { [string]: Code } = {
 	party = "PARTY_NOT_MEMBER",
 	reconnect = "RECONNECT_DENIED",
 	reward = "REWARD_NOT_ELIGIBLE",
+	unlock = "UNLOCK_NOT_ELIGIBLE",
+	locker = "COSMETIC_INVALID",
 }
 
 local ErrorCodes = {}
