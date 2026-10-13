@@ -41,11 +41,15 @@ export type Settings = {
 		inviteTtlSeconds: number,
 		staleSeconds: number, -- a member unseen this long is removed
 	},
-	playtime: {
-		afkSeconds: number, -- no input for this long stops eligible playtime
-	},
 	premium: {
 		verifyMaxAgeSeconds: number, -- membership facts older than this are re-checked
+	},
+	-- Live economy levers (docs/architecture/ECONOMY.md §15): bounded multipliers on OFFICIAL
+	-- match rewards only (LiveOps/RewardModifiers). Never RP, never Customs, never per player.
+	economy: {
+		xpScale: number, -- match XP and Mastery XP
+		coinScale: number, -- match Coins
+		passXpScale: number, -- match Battle Pass XP
 	},
 	group: {
 		-- The RolaWorks Roblox group id. 0 = not configured: group rewards stay unclaimable
@@ -93,11 +97,13 @@ local DEFAULTS: Settings = {
 		inviteTtlSeconds = 60,
 		staleSeconds = 120,
 	},
-	playtime = {
-		afkSeconds = 120,
-	},
 	premium = {
 		verifyMaxAgeSeconds = 300,
+	},
+	economy = {
+		xpScale = 1,
+		coinScale = 1,
+		passXpScale = 1,
 	},
 	group = {
 		rolaworksGroupId = 0,
@@ -126,8 +132,10 @@ local SPECS: { Spec } = {
 	{ path = "party.maxSize", kind = "integer", min = 2, max = 16, clientSafe = true },
 	{ path = "party.inviteTtlSeconds", kind = "number", min = 10, max = 600 },
 	{ path = "party.staleSeconds", kind = "number", min = 10, max = 3600 },
-	{ path = "playtime.afkSeconds", kind = "number", min = 30, max = 1800 },
 	{ path = "premium.verifyMaxAgeSeconds", kind = "number", min = 0, max = 86400 },
+	{ path = "economy.xpScale", kind = "number", min = 0.5, max = 1.5, clientSafe = true },
+	{ path = "economy.coinScale", kind = "number", min = 0.5, max = 1.5, clientSafe = true },
+	{ path = "economy.passXpScale", kind = "number", min = 0.5, max = 2, clientSafe = true },
 	{ path = "group.rolaworksGroupId", kind = "integer", min = 0, max = 1e12 },
 }
 

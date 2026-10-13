@@ -4,8 +4,10 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
+local AttackCatalog = require(Shared.Catalog.AttackCatalog)
 local AttackUnlocks = require(Shared.Meta.AttackUnlocks)
 local CosmeticInventory = require(Shared.Meta.CosmeticInventory)
+local EconomyAnalytics = require(Shared.Analytics.EconomyAnalytics)
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
@@ -45,7 +47,9 @@ function ProgressHandlers.routes(): { [string]: any }
 			blockedInMaintenance = true,
 			handler = function(server: Server, userId: number, payload)
 				local disabled = FeatureFlags.disabledSet(server.live.flags)
+				local need: AttackUnlocks.Requirement? = nil
 				local result = mutate(server, userId, "unlock", function(p)
+					need = AttackUnlocks.requirement(p, payload.attackId)
 					return AttackUnlocks.unlock(
 						p,
 						payload.attackId,
@@ -56,6 +60,25 @@ function ProgressHandlers.routes(): { [string]: any }
 				if result.ok then
 					local profile = server.ctx.profiles.get(userId)
 					result.data = { coins = profile.Wallet.Coins, attackId = payload.attackId }
+					local paid = need :: AttackUnlocks.Requirement
+					local def = AttackCatalog.get(payload.attackId)
+					server.ctx.analytics.emit("attack_unlocked", {
+						userId = userId,
+						attackId = payload.attackId,
+						monster = if def then def.monster else "",
+						coins = paid.coins,
+						masteryLevel = paid.currentMastery,
+					})
+					for _, event in
+						EconomyAnalytics.forSpend(
+							userId,
+							"attackUnlock",
+							payload.attackId,
+							paid.coins
+						)
+					do
+						server.ctx.analytics.emit(event.name, event.payload)
+					end
 				end
 				return result
 			end,

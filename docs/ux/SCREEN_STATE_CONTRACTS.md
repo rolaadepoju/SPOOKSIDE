@@ -59,7 +59,7 @@ Reason codes in the tables below are the domain reasons; the client actually rec
 | **Shop** | catalog items, prices, owned | buy (FUTURE) | empty category | Cosmetic only; no gameplay power for Robux |
 | **Battle Pass** | season, tier, XP, next-tier XP, both tracks with claimed flags, premium owned | claim tier/track, buy premium (FUTURE) | `tierLocked`, `premiumRequired`, `alreadyClaimed`, `wrongSeason`, `disabled` | Horizontal track scrolls by bumpers/swipe; claim-all is optional |
 | **Daily Rewards** | sequence, next index, claimable, next claim time | `ClaimDaily` | `alreadyClaimed` (show next time), `disabled` | Claim-next: never show a "streak lost" state |
-| **Playtime Rewards** | seconds today, milestones, claimed set | claim milestone | `notReached`, `alreadyClaimed`; resets at UTC midnight | Progress shown as time, not a raw counter |
+| **Playtime Rewards** | active match seconds today, milestones, claimed set | claim milestone | `notReached`, `alreadyClaimed`; resets at UTC midnight; time grows after each official match, not while idling | Progress shown as time, not a raw counter; copy says "time played in matches" |
 | **Premium Rewards** | membership (fresh), monthly claimed, welcome claimed | claim | non-member upsell with no gameplay benefit; `reverify` → "checking membership" | Upsell copy never mentions Ranked or power |
 | **Group Rewards** | verified member, rank, claimable rewards | claim, open group page | `notMember`, `groupNotConfigured` (hide the screen), `alreadyClaimed` | Opening the group page uses the platform's own prompt |
 | **Reward Breakdown** | committed XP, Coins, Mastery, Pass XP, challenge completions | continue | Custom match: "Custom games don't award progress" | Values are already granted; the screen only reveals them |
@@ -92,9 +92,13 @@ One RemoteFunction `PlatformRequest(intent, payload)` answers `{ ok, code?, data
 | Screen | Intents | Codes to design for |
 |---|---|---|
 | Hub HUD / Profile | `query.state`, `query.profile`, `query.stats` | `PROFILE_NOT_READY` |
+| Main Hub (all panels) | `query.hub`: one versioned view model with every Hub section and `actions[intent] = { enabled, code }` ([[HUB_AND_BEGINNER]] §2) | `PROFILE_NOT_READY`, `NOT_AVAILABLE_HERE` (not a Hub) |
+| Graduation | `graduation.complete` when the sequence ends or is dismissed | `GRADUATION_NOT_PENDING` |
+| Beginner HUD | `query.beginner` (`next`: `tutorial` / `play` / `wait` / `graduate`), `beginner.next` after the match closes | `MATCH_IN_PROGRESS`, `PARTY_NOT_LEADER`, `NOT_AVAILABLE_HERE` |
 | Current Game | `casual.join` | `MATCH_FULL`, `MATCH_ENDING`, `MATCH_NOT_JOINABLE`, `MATCH_UNAVAILABLE`, `PARTY_NOT_LEADER`, `PARTY_BUSY`, `TELEPORT_IN_PROGRESS`, `TELEPORT_FAILED` |
 | Ranked Portal / Queue | `ranked.queue`, `ranked.cancel` | `QUEUE_NOT_ELIGIBLE` (with `data.failed`), `QUEUE_ALREADY_JOINED`, `QUEUE_NOT_JOINED`, `QUEUE_PARTY_NOT_ALLOWED`, `QUEUE_PARTY_TOO_LARGE`, `QUEUE_MODE_UNAVAILABLE`, `BUSY` (already matched) |
 | Match Found | push `queue` (`searching`, `matchFound`, `idle`) | push `teleportFailed` |
+| Loading / Loadout / Transition / Results / Post-match | push `staging` (`{ version, flow, stage, ... }`, [[MATCH_STAGING]] §1); post-match choices `ranked.playAgain`, `hub.return` | push `teleportFailed` (staging resets) |
 | Ranked Results | `ranked.playAgain`, `hub.return` | `QUEUE_NOT_ELIGIBLE`, `NOT_AVAILABLE_HERE` |
 | Create Custom | `custom.create` | `CUSTOM_CONFIG_INVALID`, `CUSTOM_HOST_LIMIT` |
 | Join Code | `custom.join` (optional `spectate = true`); push `partyFollow` (`code`) when your party leader joins a Custom | `CUSTOM_CODE_INVALID`, `CUSTOM_NOT_FOUND`, `CUSTOM_EXPIRED`, `CUSTOM_CLOSED`, `CUSTOM_PRIVATE`, `CUSTOM_FULL` (offer Spectate when the Custom allows it), `CUSTOM_IN_PROGRESS`, `CUSTOM_NO_SPECTATORS` |

@@ -24,6 +24,7 @@ export type Source =
 	| "mastery"
 	| "unlock"
 	| "milestone"
+	| "shop"
 
 export type Rewards = {
 	xp: number?,
@@ -50,6 +51,7 @@ local SOURCES: { [string]: boolean } = {
 	mastery = true,
 	unlock = true,
 	milestone = true,
+	shop = true, -- cosmetics bought with Coins (Meta/CoinSpend)
 }
 
 local RewardLedger = {}
@@ -112,6 +114,41 @@ end
 
 function RewardLedger.matchKey(matchId: string, userId: number): string
 	return string.format("match:%s:%d", matchId, userId)
+end
+
+-- Match-scoped keys (`match:<MatchId>:…`, `ranked:<MatchId>:rp`) exist only to stop a duplicate
+-- settlement, so they would otherwise grow the profile by ~5 entries per match forever. Keeps the
+-- newest `keep` of them (by grant time, key as tie-break) and removes the rest. Every other key
+-- (purchases, codes, group, Premium, Battle Pass, Mastery, unlocks, milestones, daily, playtime,
+-- challenges) is permanent provenance and is never compacted. Returns how many were removed.
+function RewardLedger.compactMatchKeys(profile: ProfileSchema.Profile, keep: number): number
+	local scoped = {}
+	for key, entry in profile.Entitlements do
+		local prefix = string.sub(key, 1, 6)
+		local isMatch = prefix == "match:"
+			or (
+				prefix == "ranked"
+				and string.sub(key, 1, 7) == "ranked:"
+				and string.sub(key, -3) == ":rp"
+			)
+		if isMatch then
+			table.insert(scoped, { key = key, at = tonumber(entry.At) or 0 })
+		end
+	end
+	local excess = #scoped - math.max(0, keep)
+	if excess <= 0 then
+		return 0
+	end
+	table.sort(scoped, function(a, b)
+		if a.at ~= b.at then
+			return a.at < b.at
+		end
+		return a.key < b.key
+	end)
+	for i = 1, excess do
+		profile.Entitlements[scoped[i].key] = nil
+	end
+	return excess
 end
 
 return table.freeze(RewardLedger)

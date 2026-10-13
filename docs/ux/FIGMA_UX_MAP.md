@@ -32,7 +32,7 @@ Tokens (color, type, spacing, radius, elevation, motion), minimum touch target, 
 | Economy | **Shop** | featured, categories, item detail, owned | catalog items, prices, owned |
 | Economy | **Battle Pass** | free/premium tracks, tier detail, claim | season, tier, XP, claimed sets |
 | Rewards | **Daily** | claimable, claimed, streak | streak, day, claimed |
-| Rewards | **Playtime** | progress, claimable | seconds today, thresholds |
+| Rewards | **Playtime** | progress, claimable | active match seconds today, thresholds |
 | Rewards | **Premium** | member, non-member upsell (no gameplay power) | membership flag, claimed |
 | Rewards | **Group Rewards** | not member, member unclaimed, claimed | verified membership, claimed |
 | Progress | **Quests** | daily, weekly, progress, claim | challenge list |

@@ -38,3 +38,6 @@ graphify-out/
 
 # Machine-specific Graphify MCP launcher (absolute paths)
 graphify-mcp-spookside.cmd
+
+# Balance simulator output (regenerate with node tools/balance/run-balance.mjs)
+tools/balance/output/

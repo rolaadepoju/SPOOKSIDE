@@ -1,16 +1,21 @@
 --!strict
--- Playtime rewards: eligible seconds accrue into a daily UTC bucket; milestones pay once per day.
--- The server feeds `accrue` from its own clock (never a client-reported duration), excludes AFK
--- time through `isAfk`, and Meta/ProgressionPolicy excludes Customs, so official playtime cannot
--- be farmed in a private Custom.
+-- Playtime rewards (docs/architecture/ECONOMY.md §9.2): milestones of ACTIVE OFFICIAL MATCH TIME in
+-- one UTC day, each paid once per day. Time is credited from the settled match result, never from
+-- presence: only an entry that earned match rewards (finished, active participation, an official
+-- match, so never a Custom) adds its played seconds. Leaving the game open in the Hub, idling in a
+-- match with an anti-AFK jiggler or farming a private Custom adds nothing.
 --
 -- Profile fields (schema v1): `PlaytimeRewards.Day` (the bucket's UTC day), `.Seconds` (eligible
--- seconds that day) and `.Claimed` (milestone ids claimed that day). Ledger key
--- `playtime:<day>:<milestone>`.
+-- seconds that day) and `.Claimed` (milestone ids claimed that day). Ledger keys
+-- `playtime:<day>:<milestone>` (claims) and `match:<MatchId>:playtime` (one credit per match).
 
 local Shared = script.Parent.Parent
+local Eligibility = require(Shared.Match.Eligibility)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local LiveConfig = require(Shared.Flags.LiveConfig)
+local MatchResult = require(Shared.Match.MatchResult)
+local MatchRewards = require(Shared.Match.MatchRewards)
+local MetaRewardConfig = require(Shared.Economy.MetaRewardConfig)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local ProgressionPolicy = require(script.Parent.ProgressionPolicy)
 local RewardClaim = require(Shared.Entitlements.RewardClaim)
@@ -18,28 +23,12 @@ local RewardLedger = require(Shared.Profile.RewardLedger)
 
 export type Milestone = { id: string, seconds: number, rewards: RewardLedger.Rewards }
 
--- TUNABLE.
-local MILESTONES: { Milestone } = {
-	{ id = "m10", seconds = 600, rewards = { coins = 25 } },
-	{ id = "m30", seconds = 1800, rewards = { coins = 50 } },
-	{ id = "m60", seconds = 3600, rewards = { coins = 75 } },
-	{ id = "m120", seconds = 7200, rewards = { xp = 200 } },
-}
-for _, milestone in MILESTONES do
-	table.freeze(milestone.rewards)
-	table.freeze(milestone)
-end
-table.freeze(MILESTONES)
+-- Economy/MetaRewardConfig.
+local MILESTONES: { Milestone } = MetaRewardConfig.PLAYTIME_MILESTONES
 
 local PlaytimeRewards = {}
 
 PlaytimeRewards.MILESTONES = MILESTONES
-PlaytimeRewards.MAX_TICK = 60 -- seconds credited per accrue call at most (server heartbeat)
-
--- AFK hook: no gameplay or menu input for `playtime.afkSeconds`.
-function PlaytimeRewards.isAfk(lastInputAt: number, config: LiveConfig.Config, now: number): boolean
-	return now - lastInputAt >= config.settings.playtime.afkSeconds
-end
 
 -- Starts a new bucket when the UTC day changed.
 function PlaytimeRewards.roll(profile: ProfileSchema.Profile, now: number)
@@ -52,24 +41,38 @@ function PlaytimeRewards.roll(profile: ProfileSchema.Profile, now: number)
 	end
 end
 
--- Credits up to MAX_TICK eligible seconds. Returns the seconds credited.
-function PlaytimeRewards.accrue(
+function PlaytimeRewards.matchKey(matchId: string): string
+	return "match:" .. matchId .. ":playtime"
+end
+
+-- Credits one settled match's active play time to today's bucket, once per match. `grants` is the
+-- settlement's Eligibility result: only an entry that earned XP counts, and its seconds are scaled
+-- by the same engagement factor as its match reward (Match/MatchRewards), so a token action per
+-- match does not buy full playtime. Returns seconds credited.
+function PlaytimeRewards.creditMatch(
 	profile: ProfileSchema.Profile,
-	seconds: number,
-	activity: ProgressionPolicy.Activity,
-	afk: boolean,
+	result: MatchResult.Result,
+	entry: MatchResult.Entry,
+	grants: Eligibility.Grants,
 	now: number
 ): number
 	PlaytimeRewards.roll(profile, now)
-	if afk or seconds ~= seconds or seconds <= 0 then
+	if not grants.xp or not ProgressionPolicy.allowsMatch(result.matchType, "PlaytimeRewards") then
 		return 0
 	end
-	if not ProgressionPolicy.allows(activity, "PlaytimeRewards") then
+	local cap = math.min(MatchResult.durationSeconds(result), MetaRewardConfig.PLAYTIME_MATCH_CAP)
+	local seconds =
+		math.floor(math.clamp(entry.playedSeconds, 0, cap) * MatchRewards.engagement(entry))
+	if seconds <= 0 then
 		return 0
 	end
-	local credited = math.min(seconds, PlaytimeRewards.MAX_TICK)
-	profile.PlaytimeRewards.Seconds += credited
-	return credited
+	if
+		not RewardLedger.grant(profile, PlaytimeRewards.matchKey(result.matchId), "match", {}, now)
+	then
+		return 0 -- this match was already credited
+	end
+	profile.PlaytimeRewards.Seconds += seconds
+	return seconds
 end
 
 function PlaytimeRewards.milestone(id: string): Milestone?

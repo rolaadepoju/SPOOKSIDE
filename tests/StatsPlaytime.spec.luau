@@ -1,5 +1,5 @@
 --!strict
--- Stats views, leaderboard page caching, server-side playtime accrual and clock boundaries.
+-- Stats views, leaderboard page caching, settlement-credited playtime and clock boundaries.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Platform = game:GetService("ServerScriptService").Server.Platform
@@ -12,6 +12,7 @@ local LiveConfig = require(Shared.Flags.LiveConfig)
 local MatchResult = require(Shared.Match.MatchResult)
 local MatchSettlement = require(Shared.Profile.MatchSettlement)
 local PlatformRuntime = require(Platform.PlatformRuntime)
+local PostMatch = require(Platform.PostMatch)
 local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local StatsViews = require(Shared.Meta.StatsViews)
@@ -55,34 +56,23 @@ return {
 		Expect.equal(hub.request(1, "query.leaderboard", query).code, "SERVICE_UNAVAILABLE")
 	end,
 
-	["playtime accrues only for active players, never AFK, never in a Custom"] = function()
+	["post-match credits playtime from active official play only, once per match"] = function()
 		local hub = Fakes.platform()
-		local active = hub.join(1)
-		local idle = hub.join(2)
-		PlatformRuntime.noteActivity(hub.server, 1)
-		hub.ctx.clock.advance(2)
+		local profile = hub.join(1)
+		local idler = hub.join(2)
+		local result = MatchResult.freeze(Fixtures.result("Casual", {
+			Fixtures.entry(1, { score = 30, possession = 30, grabs = 2, steals = 1 }),
+			Fixtures.entry(2, { participation = "passive", participated = false }),
+		}))
+		local summary = MatchSettlement.settle(profile, result, 1, PLAYER, nil, 0)
+		Expect.equal(PostMatch.apply(hub.server, result, 1, summary.grants).playtimeSeconds, 240)
+		Expect.equal(PostMatch.apply(hub.server, result, 1, summary.grants).playtimeSeconds, 0)
+		local idle = MatchSettlement.settle(idler, result, 2, PLAYER, nil, 0)
+		Expect.equal(PostMatch.apply(hub.server, result, 2, idle.grants).playtimeSeconds, 0)
+		-- Time on a server (Hub, an idle match) adds nothing by itself.
+		hub.ctx.clock.advance(3600)
 		PlatformRuntime.tick(hub.server)
-		Expect.equal(active.PlaytimeRewards.Seconds, 2)
-		Expect.equal(idle.PlaytimeRewards.Seconds, 0)
-		hub.ctx.clock.advance(LiveConfig.default().settings.playtime.afkSeconds)
-		PlatformRuntime.tick(hub.server)
-		Expect.equal(active.PlaytimeRewards.Seconds, 2) -- went AFK
-		Expect.truthy(hub.request(1, "query.state", {}).ok) -- menu pings are not activity
-		hub.ctx.clock.advance(2)
-		PlatformRuntime.tick(hub.server)
-		Expect.equal(active.PlaytimeRewards.Seconds, 2)
-		PlatformRuntime.noteActivity(hub.server, 1) -- moving again
-		hub.ctx.clock.advance(2)
-		PlatformRuntime.tick(hub.server)
-		Expect.equal(active.PlaytimeRewards.Seconds, 4)
-
-		local match = Fakes.platform({ role = "Match" })
-		local player = match.join(3)
-		match.server.match = { entry = { matchType = "Custom" } } :: any
-		PlatformRuntime.noteActivity(match.server, 3)
-		match.ctx.clock.advance(2)
-		PlatformRuntime.accruePlaytime(match.server)
-		Expect.equal(player.PlaytimeRewards.Seconds, 0)
+		Expect.equal(idler.PlaytimeRewards.Seconds, 0)
 	end,
 
 	["daily and playtime boundaries sit exactly on UTC midnight"] = function()
@@ -93,9 +83,11 @@ return {
 		Expect.falsy(DailyRewards.claim(profile, config, lastSecond).ok)
 		Expect.truthy(DailyRewards.claim(profile, config, lastSecond + 1).ok) -- 00:00:00 next day
 		local p = ProfileSchema.default()
-		PlaytimeRewards.accrue(p, 60, { place = "Hub" }, false, lastSecond)
+		PlaytimeRewards.roll(p, lastSecond)
+		p.PlaytimeRewards.Seconds = 60
+		PlaytimeRewards.roll(p, lastSecond)
 		Expect.equal(p.PlaytimeRewards.Seconds, 60)
-		PlaytimeRewards.accrue(p, 30, { place = "Hub" }, false, lastSecond + 1)
-		Expect.equal(p.PlaytimeRewards.Seconds, 30) -- fresh bucket at midnight
+		PlaytimeRewards.roll(p, lastSecond + 1)
+		Expect.equal(p.PlaytimeRewards.Seconds, 0) -- fresh bucket at midnight
 	end,
 }

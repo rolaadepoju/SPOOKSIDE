@@ -55,6 +55,35 @@ function ProfileMigrations.reconcile(target: Raw, template: Raw): Raw
 	return target
 end
 
+-- Fields whose stored type disagrees with the default's (a table where a number belongs, a string
+-- domain...). Reconcile never overwrites existing values, so a damaged field would survive load
+-- and break every reader; the persistence layer refuses such a profile instead of "repairing" it
+-- by overwriting real data. Catalog-keyed maps are empty in the default, so they are not checked.
+function ProfileMigrations.shapeProblems(profile: Raw): { string }
+	local problems = {}
+	local function walk(target: Raw, template: Raw, path: string)
+		for key, expected in template do
+			local actual = target[key]
+			if actual ~= nil and typeof(actual) ~= typeof(expected) then
+				table.insert(
+					problems,
+					string.format(
+						"%s%s: %s, expected %s",
+						path,
+						key,
+						typeof(actual),
+						typeof(expected)
+					)
+				)
+			elseif typeof(actual) == "table" then
+				walk(actual, expected, path .. key .. ".")
+			end
+		end
+	end
+	walk(profile, ProfileSchema.default() :: any, "")
+	return problems
+end
+
 export type LoadResult = {
 	profile: ProfileSchema.Profile,
 	readOnly: boolean, -- true when the stored version is newer than this server knows

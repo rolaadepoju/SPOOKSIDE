@@ -17,16 +17,19 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Check formatting
-        run: stylua --check src tests
+        run: stylua --check src tests tools/balance
 
       - name: Lint
-        run: selene src tests
+        run: selene src tests tools/balance
 
       - name: Headless Luau tests
         run: node tools/tests/run-luau-tests.mjs
 
       - name: Type check pure modules
         run: node tools/tests/typecheck.mjs
+
+      - name: Balance simulator smoke run
+        run: node tools/balance/run-balance.mjs --scenario config && node tools/balance/run-balance.mjs --scenario rewards --matches 200
 
       - name: Build the production place
         run: rojo build default.project.json -o SPOOKSIDE.rbxlx

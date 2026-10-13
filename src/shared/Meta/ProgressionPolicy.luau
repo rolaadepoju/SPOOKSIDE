@@ -44,10 +44,10 @@ function ProgressionPolicy.allows(activity: Activity, channel: Channel): boolean
 		return false -- the hard rule, checked first and unconditionally
 	end
 	if channel == "PlaytimeRewards" then
-		-- Official play time: Hub and Beginner presence, official matches. Never Customs, and
-		-- never a Match server whose match identity is unknown.
+		-- Active time in official matches only (credited at settlement, Meta/PlaytimeRewards).
+		-- Presence in the Hub or Beginner free roam never counts, nor does a Custom.
 		if matchType == nil then
-			return activity.place ~= "Match"
+			return false
 		end
 		return RewardRules.isOfficial(matchType :: MatchTypes.MatchType)
 	end

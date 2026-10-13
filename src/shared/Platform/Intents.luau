@@ -34,6 +34,10 @@ export type Intent =
 	| "query.profile"
 	| "query.stats"
 	| "report.submit"
+	| "query.hub"
+	| "query.beginner"
+	| "graduation.complete"
+	| "beginner.next"
 
 type FieldKind = "id" | "userId" | "code" | "int" | "enum" | "table" | "text" | "bool"
 
@@ -92,6 +96,10 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 		ecosystem = { kind = "enum", values = { "Career", "Casual", "Ranked" } },
 		historyLimit = { kind = "int", min = 0, max = 20, optional = true },
 	},
+	["query.hub"] = {},
+	["query.beginner"] = {},
+	["graduation.complete"] = {},
+	["beginner.next"] = {},
 	["report.submit"] = {
 		targetUserId = { kind = "userId" },
 		category = { kind = "id", max = 32 },

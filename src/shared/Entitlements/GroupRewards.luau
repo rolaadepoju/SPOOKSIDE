@@ -11,6 +11,7 @@
 
 local Shared = script.Parent.Parent
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
+local MetaRewardConfig = require(Shared.Economy.MetaRewardConfig)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RewardClaim = require(script.Parent.RewardClaim)
@@ -32,10 +33,8 @@ export type GroupReward = {
 	closesAt: number?,
 }
 
--- TUNABLE. Milestone rewards are added here as they are announced.
-local REWARDS: { GroupReward } = table.freeze({
-	table.freeze({ id = "founding", minRank = 1, rewards = table.freeze({ coins = 250 }) }),
-})
+-- Milestone rewards are added to Economy/MetaRewardConfig as they are announced.
+local REWARDS: { GroupReward } = MetaRewardConfig.GROUP :: any
 
 local GroupRewards = {}
 

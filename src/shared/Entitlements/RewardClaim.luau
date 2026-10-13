@@ -9,6 +9,7 @@
 -- has no field for RP, multipliers or stats, so those cannot be expressed at all.
 
 local Shared = script.Parent.Parent
+local MetaRewardConfig = require(Shared.Economy.MetaRewardConfig)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RewardLedger = require(Shared.Profile.RewardLedger)
 
@@ -18,14 +19,15 @@ export type ClaimResult = {
 	key: string,
 	source: RewardLedger.Source,
 	rewards: RewardLedger.Rewards?,
+	passXp: number?, -- Battle Pass XP paid with the claim (challenges)
 }
 
 local RewardClaim = {}
 
--- Ceiling on Coins from a single non-match claim (TUNABLE). Keeps a misconfigured promo or
--- Premium payout from becoming an economy event.
-RewardClaim.MAX_COINS = 5000
-RewardClaim.MAX_XP = 5000
+-- Ceiling on Coins from a single non-match claim (Economy/MetaRewardConfig). Keeps a
+-- misconfigured promo or Premium payout from becoming an economy event.
+RewardClaim.MAX_COINS = MetaRewardConfig.CLAIM_MAX_COINS
+RewardClaim.MAX_XP = MetaRewardConfig.CLAIM_MAX_XP
 
 local ALLOWED_FIELDS: { [string]: boolean } = {
 	xp = true,

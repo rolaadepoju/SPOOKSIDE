@@ -7,6 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local BattlePass = require(Shared.Seasons.BattlePass)
+local CasualMatchRegistry = require(Shared.Matchmaking.CasualMatchRegistry)
 local CosmeticCatalog = require(Shared.Catalog.CosmeticCatalog)
 local Milestones = require(Shared.Meta.Milestones)
 local LiveConfig = require(Shared.Flags.LiveConfig)
@@ -47,9 +48,18 @@ export type Server = {
 	match: MatchAdmission.State?, -- Match servers only
 	reports: ReportPolicy.Ledger,
 	pages: PageCache.Cache, -- leaderboard pages
-	activity: { [number]: number }, -- userId → last gameplay activity (server-observed)
 	beats: { signature: string, listingAt: number, directoryAt: number }, -- Match heartbeat throttle
-	lastTick: number,
+	-- Hub: the cached Casual listings behind the Current Game portal (HubPortal).
+	portal: { listings: { CasualMatchRegistry.Listing }, refreshedAt: number, ok: boolean },
+	-- Beginner: the phase of the match running on this server (observed from the match service's
+	-- published state; nil when no match runs). Graduation waits for it to close.
+	localPhase: string?,
+	-- Per-player staging stage last pushed (StagingPublisher) and, on Match servers, when the
+	-- match closed (post-match hand-off timer).
+	staging: {
+		players: { [number]: { signature: string, arrivedAt: number, afterLock: boolean } },
+		closedAt: number?,
+	},
 	random: { NextInteger: (any, number, number) -> number },
 }
 
@@ -89,9 +99,10 @@ function PlatformServer.new(
 		match = nil,
 		reports = ReportPolicy.newLedger(),
 		pages = PageCache.new(30, 200),
-		activity = {},
 		beats = { signature = "", listingAt = -math.huge, directoryAt = -math.huge },
-		lastTick = ctx.clock.now(),
+		portal = { listings = {}, refreshedAt = -math.huge, ok = true },
+		localPhase = nil,
+		staging = { players = {}, closedAt = nil },
 		random = random,
 	}
 	-- Cleanup when a teleport gives up (TeleportPolicy).
@@ -103,13 +114,16 @@ function PlatformServer.new(
 		end
 	end
 	TeleportCoordinator.onGiveUp(coordinator, "casual", function(pending, userId)
+		server.staging.players[userId] = nil
 		releaseSeats(pending)
 		ctx.push.send(userId, "teleportFailed", { code = "TELEPORT_FAILED" })
 	end)
 	TeleportCoordinator.onGiveUp(coordinator, "custom", function(_pending, userId)
+		server.staging.players[userId] = nil
 		ctx.push.send(userId, "teleportFailed", { code = "TELEPORT_FAILED" })
 	end)
 	TeleportCoordinator.onGiveUp(coordinator, "ranked", function(pending, userId)
+		server.staging.players[userId] = nil
 		if pending.request.matchId then
 			RankedStore.markTeleportFailed(ctx, pending.request.matchId, userId)
 		end
@@ -119,6 +133,7 @@ function PlatformServer.new(
 	end)
 	for _, purpose in { "reconnect", "toHub", "graduation", "results", "toBeginner" } do
 		TeleportCoordinator.onGiveUp(coordinator, purpose :: any, function(_pending, userId)
+			server.staging.players[userId] = nil
 			ctx.push.send(userId, "teleportFailed", { code = "TELEPORT_FAILED" })
 		end)
 	end

@@ -1,16 +1,18 @@
 --!strict
 -- Unlocking Monster Attacks (PRODUCT_BLUEPRINT.md §6, §11). Attacks are sidegrades. An "earned"
--- attack needs its Monster Mastery level AND its Coin price; the Coin debit and the ownership
--- write happen in one call on the server's profile, recorded under the ledger key
+-- attack needs its Monster Mastery level AND its Coin price; the grant and the Coin debit are one
+-- Meta/CoinSpend transaction on the server's profile, recorded under the ledger key
 -- `unlock:attack:<attackId>` (a replay is refused, never double-charged). There is no Robux,
 -- Premium, group or promo path to an attack: those sources cannot grant attacks at all
 -- (Entitlements/RewardClaim), and "event" attacks only come from their event.
 
 local Shared = script.Parent.Parent
 local AttackCatalog = require(Shared.Catalog.AttackCatalog)
+local AttackEconomy = require(Shared.Economy.AttackEconomy)
 local Loadout = require(Shared.Catalog.Loadout)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RewardLedger = require(Shared.Profile.RewardLedger)
+local CoinSpend = require(script.Parent.CoinSpend)
 local MonsterMastery = require(script.Parent.MonsterMastery)
 
 export type Rejection =
@@ -20,6 +22,7 @@ export type Rejection =
 	| "notPurchasable"
 	| "masteryTooLow"
 	| "insufficientCoins"
+	| "invalidPrice"
 
 export type Requirement = {
 	attackId: string,
@@ -89,19 +92,60 @@ function AttackUnlocks.unlock(
 	if need.currentMastery < need.masteryLevel then
 		return "masteryTooLow"
 	end
-	if profile.Wallet.Coins < need.coins then
-		return "insufficientCoins"
-	end
-	-- One step: debit, own, record. Nothing yields in between.
-	profile.Wallet.Coins -= need.coins
-	RewardLedger.grant(
+	-- One transaction: validate, grant, debit. Nothing yields in between.
+	local rejection = CoinSpend.spend(
 		profile,
 		AttackUnlocks.key(attackId),
 		"unlock",
+		need.coins,
 		{ attacks = { attackId } },
-		now
+		now,
+		true
 	)
+	if rejection == nil then
+		return nil
+	elseif rejection == "alreadyOwned" then
+		return "alreadyOwned"
+	elseif rejection == "insufficientCoins" then
+		return "insufficientCoins"
+	elseif rejection == "invalidPrice" then
+		return "invalidPrice"
+	end
+	return "unavailable"
+end
+
+-- The Economy/AttackEconomy band an unlock rule sits on exactly, or nil.
+function AttackUnlocks.bandOf(unlock: AttackCatalog.UnlockRule): string?
+	for name, band in AttackEconomy.BANDS do
+		if band.mastery == unlock.mastery and band.coins == unlock.coins then
+			return name
+		end
+	end
 	return nil
+end
+
+-- Problems with one attack's unlock rule: starters are free and ungated, earned attacks sit on a
+-- price band with a Mastery gate, event attacks name their source and cost no Coins.
+function AttackUnlocks.pricingProblems(def: AttackCatalog.AttackDef): { string }
+	local problems = {}
+	local unlock = def.unlock
+	if unlock.kind == "starter" then
+		if (unlock.coins or 0) ~= 0 or (unlock.mastery or 1) > 1 then
+			table.insert(problems, def.id .. ": starter attacks are free and ungated")
+		end
+	elseif unlock.kind == "earned" then
+		if (unlock.mastery or 0) < AttackEconomy.MIN_MASTERY then
+			table.insert(problems, def.id .. ": earned attacks need a Mastery gate")
+		end
+		if AttackUnlocks.bandOf(unlock) == nil then
+			table.insert(problems, def.id .. ": unlock is not on an attack price band")
+		end
+	elseif unlock.kind == "event" then
+		if typeof(unlock.source) ~= "string" or (unlock.coins or 0) ~= 0 then
+			table.insert(problems, def.id .. ": event attacks name a source and cost no Coins")
+		end
+	end
+	return problems
 end
 
 -- Ownership for Loadout checks, including attacks lent by an active Attack Trial (FUTURE: the

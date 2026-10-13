@@ -39,10 +39,14 @@ return {
 		Expect.equal(LiveConfig.default().settings.ranked.minLevel, CONFIG.RANKED_LEVEL)
 	end,
 
-	["the level curve rises and then caps"] = function()
-		Expect.equal(Progression.xpToNext(1), CONFIG.LEVEL_BASE)
-		Expect.truthy(Progression.xpToNext(2) > Progression.xpToNext(1))
-		Expect.equal(Progression.xpToNext(CONFIG.MAX_LEVEL), CONFIG.LEVEL_CAP_XP)
+	["the level curve never falls and then caps"] = function()
+		Expect.equal(Progression.xpToNext(1), CONFIG.LEVEL_TABLE[1])
+		for level = 2, CONFIG.MAX_LEVEL do
+			Expect.truthy(Progression.xpToNext(level) >= Progression.xpToNext(level - 1))
+		end
+		Expect.equal(Progression.xpToNext(CONFIG.MAX_LEVEL), CONFIG.TAIL_CAP)
+		Expect.equal(Progression.totalXpFor(1), 0)
+		Expect.equal(Progression.totalXpFor(3), Progression.xpToNext(1) + Progression.xpToNext(2))
 	end,
 
 	["banked XP converts into levels and keeps the remainder"] = function()

@@ -94,6 +94,14 @@ return {
 		local entry = MatchResult.entryFor(result, 7) :: any
 		Expect.falsy(Eligibility.evaluate(result, entry, { level = 5, graduated = true }).official)
 		Expect.truthy(Eligibility.evaluate(result, entry, { level = 3, graduated = false }).xp)
+		Expect.falsy(Eligibility.evaluate(result, entry, { level = 7, graduated = false }).official)
+	end,
+
+	["a player who reached Level 5 between matches still earns from the Beginner match"] = function()
+		-- e.g. a Daily XP claim crossed Level 5 while this Beginner match was already running
+		local result = frozen("Casual", { Fixtures.entry(7, { score = 45 }) }, { beginner = true })
+		local entry = MatchResult.entryFor(result, 7) :: any
+		Expect.truthy(Eligibility.evaluate(result, entry, { level = 5, graduated = false }).xp)
 	end,
 
 	["aborted matches grant nothing"] = function()

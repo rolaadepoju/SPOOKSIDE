@@ -1,0 +1,147 @@
+--!strict
+-- Place roles from the server-only PlaceConfig, validated. Engine-free so the rules are tested.
+--
+-- PlaceConfig holds one slot per role with 0 meaning "not set yet". The developer fills in the
+-- real ids of the private dev experience by hand; nothing here guesses an id. Validation refuses
+-- the whole table (the platform stays inert) when it is ambiguous or malformed, because a wrong
+-- role mapping would teleport players to the wrong place:
+--   * unknown role names, non-integer or negative ids;
+--   * one id used for two roles (a place has exactly one role).
+-- A partial table is valid: each flow reports whether the places it needs are set, so a dev
+-- experience can bring up the Hub before the Match place exists and the rest stays inert.
+--
+-- Destinations always come from here (server config), never from a client payload.
+
+local Ports = require(script.Parent.Ports)
+
+local PlaceDirectory = {}
+
+PlaceDirectory.ROLES = table.freeze({ "Router", "Beginner", "Hub", "Match" })
+
+local KNOWN: { [string]: boolean } = { Router = true, Beginner = true, Hub = true, Match = true }
+
+-- The places each player-facing flow needs.
+local FLOWS: { [string]: { string } } = {
+	arrival = { "Router", "Beginner", "Hub" }, -- Router sends 1-4 to Beginner, 5+ to the Hub
+	beginner = { "Beginner", "Hub" }, -- Beginner place plus the graduation hand-off
+	casual = { "Hub", "Match" },
+	ranked = { "Hub", "Match" },
+	customs = { "Hub", "Match" },
+	reconnect = { "Match" },
+}
+PlaceDirectory.FLOWS = table.freeze(FLOWS)
+
+export type Validation = {
+	ok: boolean,
+	problems: { string }, -- the table is refused
+	unset: { string }, -- roles still at 0
+	ids: { [string]: number }, -- valid, set roles only
+}
+
+function PlaceDirectory.validate(config: { [string]: any }): Validation
+	local problems, unset = {}, {}
+	local ids: { [string]: number } = {}
+	local byId: { [number]: string } = {}
+	for key, value in config do
+		if typeof(key) ~= "string" or not KNOWN[key] then
+			table.insert(problems, "unknown role " .. tostring(key))
+			continue
+		end
+		if typeof(value) ~= "number" or value ~= math.floor(value) or value < 0 then
+			table.insert(problems, key .. ": place id must be a whole number ≥ 0 (0 = not set)")
+			continue
+		end
+		if value == 0 then
+			continue
+		end
+		local other = byId[value]
+		if other then
+			table.insert(problems, string.format("%s and %s share place id %d", other, key, value))
+			continue
+		end
+		byId[value] = key
+		ids[key] = value
+	end
+	for _, role in PlaceDirectory.ROLES do
+		if not ids[role] then
+			table.insert(unset, role)
+		end
+	end
+	table.sort(problems)
+	return { ok = #problems == 0, problems = problems, unset = unset, ids = ids }
+end
+
+-- The directory the platform uses. An invalid table yields an empty directory (fully inert).
+function PlaceDirectory.new(config: { [string]: any }): (Ports.PlaceDirectory, Validation)
+	local validation = PlaceDirectory.validate(config)
+	local ids: { [string]: number } = if validation.ok then validation.ids else {}
+	return {
+		placeFor = function(role: string): number?
+			return ids[role]
+		end,
+		roleOf = function(placeId: number): string?
+			for role, id in ids do
+				if id == placeId then
+					return role
+				end
+			end
+			return nil
+		end,
+	},
+		validation
+end
+
+export type Diagnostics = {
+	role: string?, -- this place's role, nil = the platform is inert here
+	problems: { string },
+	unset: { string },
+	flows: { [string]: boolean }, -- flow → every place it needs is set
+	summary: string,
+}
+
+-- One readable line for the server log plus per-flow readiness (also handy for a dev overlay).
+function PlaceDirectory.diagnose(config: { [string]: any }, placeId: number): Diagnostics
+	local directory, validation = PlaceDirectory.new(config)
+	local flows: { [string]: boolean } = {}
+	local ready, blocked = {}, {}
+	for flow, roles in FLOWS do
+		local ok = validation.ok
+		for _, role in roles do
+			if not validation.ids[role] then
+				ok = false
+			end
+		end
+		flows[flow] = ok
+		table.insert(if ok then ready else blocked, flow)
+	end
+	table.sort(ready)
+	table.sort(blocked)
+	local role = directory.roleOf(placeId)
+	local summary
+	if not validation.ok then
+		summary = "PlaceConfig refused (platform inert): "
+			.. table.concat(validation.problems, "; ")
+	elseif not role then
+		summary = string.format(
+			"place %d is not in PlaceConfig (platform inert); unset: %s",
+			placeId,
+			if #validation.unset > 0 then table.concat(validation.unset, ", ") else "none"
+		)
+	else
+		summary = string.format(
+			"role %s; ready: %s; blocked: %s",
+			role,
+			if #ready > 0 then table.concat(ready, ", ") else "none",
+			if #blocked > 0 then table.concat(blocked, ", ") else "none"
+		)
+	end
+	return {
+		role = role,
+		problems = validation.problems,
+		unset = validation.unset,
+		flows = flows,
+		summary = summary,
+	}
+end
+
+return table.freeze(PlaceDirectory)

@@ -100,6 +100,70 @@ local EVENTS: { [string]: Contract } = {
 	custom_created = {
 		fields = { userId = "number", mode = "string", map = "string", maxPlayers = "number" },
 	},
+	-- Economy balancing (docs/architecture/ECONOMY.md §14). `economyVersion` is
+	-- Economy/EconomyConfig.VERSION, so telemetry from different tunings is never mixed.
+	match_rewards = {
+		fields = {
+			matchId = "string",
+			userId = "number",
+			matchType = "string",
+			placement = "number",
+			participation = "string", -- active | passive | absent (AFK classification)
+			xp = "number",
+			coins = "number",
+			baseXp = "number",
+			placementXp = "number",
+			objectiveXp = "number",
+			engagement = "number",
+			timeFactor = "number",
+			economyVersion = "string",
+		},
+		optional = {
+			masteryXp = "number",
+			passXp = "number",
+			monster = "string",
+			xpModifier = "number", -- live scale x event bonus, present when not 1
+			coinModifier = "number",
+		},
+	},
+	economy_earned = {
+		fields = {
+			userId = "number",
+			source = "string",
+			xp = "number",
+			coins = "number",
+			economyVersion = "string",
+		},
+		optional = { passXp = "number", key = "string" },
+	},
+	economy_spent = {
+		fields = {
+			userId = "number",
+			sink = "string",
+			coins = "number",
+			itemId = "string",
+			economyVersion = "string",
+		},
+	},
+	level_up = { fields = { userId = "number", fromLevel = "number", toLevel = "number" } },
+	mastery_level_up = {
+		fields = {
+			userId = "number",
+			monster = "string",
+			fromLevel = "number",
+			toLevel = "number",
+		},
+	},
+	attack_unlocked = {
+		fields = {
+			userId = "number",
+			attackId = "string",
+			monster = "string",
+			coins = "number",
+			masteryLevel = "number",
+		},
+	},
+	reward_denied = { fields = { userId = "number", source = "string", reason = "string" } },
 	client_performance = {
 		fields = { userId = "number", platform = "string", qualityTier = "string", fps = "number" },
 		optional = { memoryMb = "number" },

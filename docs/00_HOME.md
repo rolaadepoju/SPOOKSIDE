@@ -31,6 +31,11 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - [[MODES_AND_MATCH_FLOW]]: mode framework, match lifecycle, Keep/Capture/Hoard, map contract
 - [[MONSTER_AND_ATTACK_EXPANSION]]: MonsterCatalog, AttackCatalog, loadout, shared presentation base
 - [[PLAYER_DATA_AND_PROGRESSION]]: profile schema, migrations, reward ledger, stats, reward matrix
+- [[ECONOMY]]: currencies, reward sources, sinks, Mastery, attacks, Battle Pass, challenges, anti-farm, live tuning; simulated results in [BALANCE_REPORT](balance/BALANCE_REPORT.md)
+- [[PERSISTENCE]]: session-locked profile storage, failure matrix, Studio safety, size budget
+- [[HUB_AND_BEGINNER]]: Hub and Beginner boot, arrival, Hub state/action contract, graduation hand-off
+- [[MATCH_STAGING]]: Current Game and Ranked staging stages, join-in-progress, post-match hand-off
+- [[PLATFORM_WRITE_BUDGET]]: every DataStore/MemoryStore path, cadence and budget
 - [[RANKED_SYSTEM]]: ranks, RP formula, Night Fare, protections
 - [[PRESENTATION_ARCHITECTURE]]: intros, outros, Top 3, results
 - [[CROSS_PLATFORM_REQUIREMENTS]]: input, camera, UI, performance tiers, accessibility
@@ -57,7 +62,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 
 ## Testing
 
-[[TESTING]] index (platform layer: [[PLATFORM_STUDIO_VERIFICATION]]):
+[[TESTING]] index (platform layer: [[PLATFORM_STUDIO_VERIFICATION]]; persistence: [[PERSISTENCE_STUDIO_VERIFICATION]]):
 - Blender validation
 - Studio real import
 - single-client runtime
@@ -69,7 +74,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - phone/performance
 - production map (contract in [[MODES_AND_MATCH_FLOW]] §8)
 - final UI (Figma first, [[FIGMA_UX_MAP]])
-- persistence (schema in [[PLAYER_DATA_AND_PROGRESSION]])
+- persistence Studio verification ([[PERSISTENCE_STUDIO_VERIFICATION]]; built and headless-tested, [[PERSISTENCE]])
 - audio
 - FTUE / Beginner experience
 - full EA integration; the launch slice is UNRESOLVED ([[PRODUCT_BLUEPRINT]] §16)

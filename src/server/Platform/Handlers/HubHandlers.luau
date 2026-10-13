@@ -1,0 +1,92 @@
+--!strict
+-- query.hub, query.beginner, graduation.complete, beginner.next: the Hub and Beginner place
+-- state/action layer the Figma screens consume. Every answer is built from server state; the
+-- client only ever asks.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local ErrorCodes = require(Shared.Platform.ErrorCodes)
+local PlayerRouting = require(Shared.Routing.PlayerRouting)
+local BeginnerRuntime = require(script.Parent.Parent.BeginnerRuntime)
+local HubState = require(script.Parent.Parent.HubState)
+local PlatformServer = require(script.Parent.Parent.PlatformServer)
+
+type Server = PlatformServer.Server
+
+local HubHandlers = {}
+
+local NEXT_CODES: { [string]: string } = {
+	matchRunning = "MATCH_IN_PROGRESS",
+	placeNotConfigured = "SERVICE_UNAVAILABLE",
+	notLeader = "PARTY_NOT_LEADER",
+	notBeginner = "NOT_AVAILABLE_HERE",
+	teleportFailed = "TELEPORT_FAILED",
+}
+
+function HubHandlers.routes(): { [string]: any }
+	return {
+		["query.hub"] = {
+			bucket = "query",
+			roles = { "Hub" },
+			handler = function(server: Server, userId: number)
+				local state = HubState.build(server, userId)
+				if not state then
+					return ErrorCodes.fail("PROFILE_NOT_READY")
+				end
+				return ErrorCodes.ok(state)
+			end,
+		},
+		["query.beginner"] = {
+			bucket = "query",
+			roles = { "Beginner" },
+			handler = function(server: Server, userId: number)
+				local profile, readOnly = server.ctx.profiles.get(userId)
+				if not profile then
+					return ErrorCodes.fail("PROFILE_NOT_READY")
+				end
+				return ErrorCodes.ok(BeginnerRuntime.view(server, profile, readOnly))
+			end,
+		},
+		-- The client finished (or dismissed) the graduation sequence on the Hub. Idempotent: a
+		-- second call answers GRADUATION_NOT_PENDING. Never available below Level 5.
+		["graduation.complete"] = {
+			bucket = "reward",
+			roles = { "Hub" },
+			handler = function(server: Server, userId: number)
+				local ctx = server.ctx
+				local done = false
+				local ok = ctx.profiles.update(userId, function(profile)
+					done = PlayerRouting.completeGraduation(profile, ctx.clock.now())
+					return nil
+				end)
+				if not ok then
+					return ErrorCodes.fail("PROFILE_NOT_READY")
+				end
+				if not done then
+					return ErrorCodes.fail("GRADUATION_NOT_PENDING")
+				end
+				local profile = ctx.profiles.get(userId)
+				ctx.analytics.emit("beginner_graduated", {
+					userId = userId,
+					level = if profile then profile.Progression.Level else 0,
+					matches = if profile then profile.Beginner.MatchesPlayed else 0,
+				})
+				return ErrorCodes.ok({ graduated = true })
+			end,
+		},
+		["beginner.next"] = {
+			bucket = "queue",
+			roles = { "Beginner" },
+			blockedInMaintenance = true,
+			handler = function(server: Server, userId: number)
+				local result = BeginnerRuntime.next(server, userId)
+				if not result.ok then
+					return ErrorCodes.fail(NEXT_CODES[result.reason or ""] or "INTERNAL")
+				end
+				return ErrorCodes.ok({ travellers = #result.travellers })
+			end,
+		},
+	}
+end
+
+return table.freeze(HubHandlers)

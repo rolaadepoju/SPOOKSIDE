@@ -207,7 +207,7 @@ return {
 		Expect.truthy(ProgressionPolicy.isProgressionEligible("Casual"))
 		Expect.truthy(ProgressionPolicy.allowsMatch("Ranked", "RP"))
 		Expect.falsy(ProgressionPolicy.allowsMatch("Casual", "RP"))
-		Expect.truthy(ProgressionPolicy.allows({ place = "Hub" }, "PlaytimeRewards"))
+		Expect.falsy(ProgressionPolicy.allows({ place = "Hub" }, "PlaytimeRewards"))
 		Expect.falsy(ProgressionPolicy.allows({ place = "Hub" }, "XP"))
 	end,
 

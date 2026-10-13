@@ -4,6 +4,7 @@
 -- module decides eligibility. Combines the reward matrix (RewardRules) with the facts that can
 -- withhold it: an aborted match, an abandon, participation, and Beginner farming.
 
+local AccountProgression = require(script.Parent.Parent.Economy.AccountProgression)
 local MatchResult = require(script.Parent.MatchResult)
 local MatchTypes = require(script.Parent.MatchTypes)
 local RewardRules = require(script.Parent.RewardRules)
@@ -33,7 +34,8 @@ export type PlayerContext = {
 
 local Eligibility = {}
 
-Eligibility.BEGINNER_MAX_LEVEL = 4 -- levels 1-4 (LOCKED); level 5 graduates
+-- Levels 1-4 (LOCKED); level 5 graduates.
+Eligibility.BEGINNER_MAX_LEVEL = AccountProgression.GRADUATION_LEVEL - 1
 
 local function none(reason: string): Grants
 	return {
@@ -65,7 +67,14 @@ function Eligibility.evaluate(
 	if result.completion == "aborted" then
 		return none("match aborted")
 	end
-	if result.beginner and (player.graduated or player.level > Eligibility.BEGINNER_MAX_LEVEL) then
+	-- Graduated players are refused. A player who reached Level 5 mid-session (a match or a
+	-- claim) is "graduation pending" and still earns from the Beginner match they are in; the
+	-- Beginner place never admits them to another one (BeginnerRuntime routes them to the Hub).
+	-- Past Level 5 even a pending player is refused, which bounds a stuck hand-off.
+	if
+		result.beginner
+		and (player.graduated or player.level > Eligibility.BEGINNER_MAX_LEVEL + 1)
+	then
 		return none("graduated players cannot earn in the Beginner experience")
 	end
 

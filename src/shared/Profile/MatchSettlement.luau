@@ -50,7 +50,12 @@ export type RankedContext = { mmrByUser: { [number]: number } }
 
 -- Live server facts settlement needs. `pass`: the current Battle Pass when the season and the
 -- `battlePass` flag are live; without one, no Pass XP is banked (it would belong to no season).
-export type Options = { pass: BattlePass.Pass? }
+-- `modifiers`: LiveOps/RewardModifiers for this match (live scales, event bonuses); never RP.
+export type Modifiers = { xp: number, coins: number, mastery: number, passXp: number }
+export type Options = {
+	pass: BattlePass.Pass?,
+	modifiers: Modifiers?,
+}
 
 local MatchSettlement = {}
 
@@ -136,7 +141,7 @@ function MatchSettlement.settle(
 		return summary
 	end
 
-	local rewards = MatchRewards.compute(result, entry)
+	local rewards = MatchRewards.compute(result, entry, options and options.modifiers)
 	-- Base grant first: it is the idempotency anchor for the stats and history written with it.
 	RewardLedger.grant(profile, keys.base, "match", {
 		xp = if grants.xp then rewards.xp else 0,

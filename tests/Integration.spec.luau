@@ -243,9 +243,9 @@ return {
 		Expect.equal(next(profile.Entitlements), next(before.Entitlements), "no ledger entries")
 	end,
 
-	["playtime: Hub and official matches count; Customs and unidentified Match servers do not"] = function()
+	["playtime: official matches count; Hub presence, Customs and unknown matches do not"] = function()
 		local allows = ProgressionPolicy.allows
-		Expect.truthy(allows({ matchType = nil, place = "Hub" }, "PlaytimeRewards"))
+		Expect.falsy(allows({ matchType = nil, place = "Hub" }, "PlaytimeRewards"))
 		Expect.truthy(allows({ matchType = "Casual", place = "Match" }, "PlaytimeRewards"))
 		Expect.falsy(allows({ matchType = "Custom", place = "Match" }, "PlaytimeRewards"))
 		Expect.falsy(allows({ matchType = nil, place = "Match" }, "PlaytimeRewards"))

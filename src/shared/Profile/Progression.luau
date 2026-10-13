@@ -11,18 +11,11 @@
 --   Ranked level requirement  Routing/RankedEligibility via LiveConfig `ranked.minLevel`,
 --                             whose default is RANKED_LEVEL below
 
-local Eligibility = require(script.Parent.Parent.Match.Eligibility)
+local AccountProgression = require(script.Parent.Parent.Economy.AccountProgression)
 local ProfileSchema = require(script.Parent.ProfileSchema)
 
-local CONFIG = table.freeze({
-	-- XP needed to go from level L to L+1: BASE + STEP * (L - 1), capped at CAP. Placeholders.
-	LEVEL_BASE = 300,
-	LEVEL_STEP = 75,
-	LEVEL_CAP_XP = 2500,
-	MAX_LEVEL = 200,
-	GRADUATION_LEVEL = Eligibility.BEGINNER_MAX_LEVEL + 1, -- LOCKED: Level 5
-	RANKED_LEVEL = 10, -- LOCKED target
-})
+-- The curve's numbers live in Economy/AccountProgression (with their tuning status).
+local CONFIG = AccountProgression
 
 -- `reachedGraduation`: this call took the player from below Level 5 to Level 5 or more. The
 -- profile is then "graduation pending" until the Hub runs the sequence.
@@ -33,7 +26,20 @@ local Progression = {}
 Progression.CONFIG = CONFIG
 
 function Progression.xpToNext(level: number): number
-	return math.min(CONFIG.LEVEL_BASE + CONFIG.LEVEL_STEP * (level - 1), CONFIG.LEVEL_CAP_XP)
+	local listed = CONFIG.LEVEL_TABLE[level]
+	if listed then
+		return listed
+	end
+	return math.min(CONFIG.TAIL_BASE + CONFIG.TAIL_STEP * (level - 1), CONFIG.TAIL_CAP)
+end
+
+-- Total XP from level 1 to reach `level`.
+function Progression.totalXpFor(level: number): number
+	local total = 0
+	for at = 1, math.min(level, CONFIG.MAX_LEVEL) - 1 do
+		total += Progression.xpToNext(at)
+	end
+	return total
 end
 
 -- Converts banked XP into levels. Call after XP was granted (RewardLedger adds it to XP).

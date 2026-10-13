@@ -18,6 +18,7 @@ local LiveConfigLoader = require(Platform.LiveConfigLoader)
 local MatchAdmission = require(Platform.MatchAdmission)
 local MembershipService = require(Platform.MembershipService)
 local PlaceConfig = require(Platform.Roblox.PlaceConfig)
+local PlaceDirectory = require(Platform.PlaceDirectory)
 local PlatformRemotes = require(Platform.Roblox.PlatformRemotes)
 local PlatformRuntime = require(Platform.PlatformRuntime)
 local PlatformServer = require(Platform.PlatformServer)
@@ -27,6 +28,7 @@ local RemoteGateway = require(Platform.RemoteGateway)
 local RobloxLeaderboards = require(Platform.Roblox.RobloxLeaderboards)
 local RobloxServices = require(Platform.Roblox.RobloxServices)
 local RobloxStores = require(Platform.Roblox.RobloxStores)
+local StagingPublisher = require(Platform.StagingPublisher)
 local TeleportCoordinator = require(Platform.TeleportCoordinator)
 
 local PlatformSystem = {}
@@ -58,7 +60,13 @@ function PlatformSystem.onAdmitted(listener: AdmissionListener)
 end
 
 function PlatformSystem.init()
-	placeRole = RobloxServices.places(PlaceConfig).roleOf(game.PlaceId)
+	local diagnosis = PlaceDirectory.diagnose(PlaceConfig, game.PlaceId)
+	placeRole = diagnosis.role
+	if #diagnosis.problems > 0 then
+		warn("[Platform] " .. diagnosis.summary)
+	else
+		print("[Platform] " .. diagnosis.summary)
+	end
 end
 
 local function joinPartyHint(player: Player): string?
@@ -75,8 +83,7 @@ function PlatformSystem.start()
 	local places = RobloxServices.places(PlaceConfig)
 	local role = placeRole
 	if not role then
-		print("[Platform] inert: this place is not in Platform/Roblox/PlaceConfig")
-		return
+		return -- inert; init logged why
 	end
 	local configSource = RobloxServices.configSource("PlatformLiveConfig", "current")
 	local loaded = LiveConfigLoader.load(configSource)
@@ -111,6 +118,7 @@ function PlatformSystem.start()
 		require(Platform.Handlers.QueryHandlers).routes(),
 		require(Platform.Handlers.ProgressHandlers).routes(),
 		require(Platform.Handlers.ModerationHandlers).routes(),
+		require(Platform.Handlers.HubHandlers).routes(),
 	})
 	PlatformRemotes.bind(gateway)
 
@@ -138,6 +146,7 @@ function PlatformSystem.start()
 				sendHome(userId)
 				return
 			end
+			StagingPublisher.admitted(server, userId, admission.reconnect)
 			for _, listener in admissionListeners do
 				task.spawn(listener, userId, admission)
 			end
@@ -183,16 +192,19 @@ function PlatformSystem.start()
 		end
 	end
 
+	-- Beginner: observe the local match's published phase (read-only; the match service owns it)
+	-- so graduation waits until the match has closed.
+	local function observedPhase(): string?
+		local folder = game:GetService("ReplicatedStorage"):FindFirstChild("MatchState")
+		local phase = folder and folder:GetAttribute("Phase")
+		return if typeof(phase) == "string" then phase else nil
+	end
+
 	local sinceReload = 0
 	while true do
 		task.wait(PlatformSystem.TICK_SECONDS)
-		-- Movement is activity for the playtime AFK rule (server-observed, not client-reported).
-		for _, player in Players:GetPlayers() do
-			local character = player.Character
-			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-			if humanoid and humanoid.MoveDirection.Magnitude > 0 then
-				PlatformRuntime.noteActivity(server, player.UserId)
-			end
+		if role == "Beginner" then
+			server.localPhase = observedPhase()
 		end
 		local ok, err = pcall(PlatformRuntime.tick, server)
 		if not ok then

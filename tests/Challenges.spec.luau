@@ -18,31 +18,29 @@ local CONFIG = LiveConfig.resolve({ challenges = true }, nil, nil)
 local NOW = 20000 * 86400 + 3600
 local PLAYER = { level = 12, graduated = true }
 
--- A pool where everything is active (3 per period), so the specs do not depend on selection.
+-- A pool where everything is active (one challenge per daily class, a single weekly one), so the
+-- specs do not depend on selection.
 local POOL: { ChallengeCatalog.ChallengeDef } = {
-	{
+	ChallengeCatalog.define({
 		id = "d_complete_2",
-		period = "daily",
+		class = "easyDaily",
 		event = "CompleteMatch",
 		target = 2,
-		rewards = { coins = 60 },
-	},
-	{
+	}),
+	ChallengeCatalog.define({
 		id = "d_possess_60",
-		period = "daily",
+		class = "normalDaily",
 		event = "PossessionSeconds",
 		target = 60,
-		rewards = { coins = 80 },
-	},
-	{
+	}),
+	ChallengeCatalog.define({
 		id = "d_ghost_1",
-		period = "daily",
+		class = "hardDaily",
 		event = "PlayMonster",
 		target = 1,
-		rewards = { xp = 50 },
 		monster = "ghost",
-	},
-	{ id = "w_win_1", period = "weekly", event = "WinMatch", target = 1, rewards = { xp = 400 } },
+	}),
+	ChallengeCatalog.define({ id = "w_win_1", class = "weekly", event = "WinMatch", target = 1 }),
 }
 
 local function match(matchType: string, id: string, overrides: { [string]: any }?)
@@ -63,14 +61,17 @@ end
 return {
 	["the default pool is valid and needs no Robux"] = function()
 		Expect.deepEqual(ChallengeCatalog.validate(ChallengeCatalog.POOL), {})
-		Expect.equal(
-			#ChallengeCatalog.validate(
-				{ { id = "x", period = "daily", event = "BuyRobux", target = 1, rewards = {} } } :: any
-			),
-			1
+		local bogus = ChallengeCatalog.validate(
+			{ { id = "x", period = "daily", event = "BuyRobux", target = 1, rewards = {} } } :: any
 		)
+		Expect.truthy(table.find(bogus, "x: unknown event BuyRobux") ~= nil)
 		local daily = ChallengeService.active("daily", "d1", 7)
 		Expect.equal(#daily, 3)
+		-- One challenge of each daily difficulty class, easiest first.
+		Expect.deepEqual(
+			{ daily[1].class, daily[2].class, daily[3].class },
+			{ "easyDaily", "normalDaily", "hardDaily" }
+		)
 		-- Deterministic per user and period; planned-mode challenges are never selected.
 		Expect.deepEqual(ChallengeService.active("daily", "d1", 7), daily)
 		for _, def in ChallengeService.active("weekly", "w1", 7) do

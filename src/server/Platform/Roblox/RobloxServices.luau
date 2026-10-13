@@ -3,6 +3,7 @@
 -- engine API, wraps it in pcall, and returns the port's explicit `ok`. No decisions are made here.
 -- NOT verified in Studio from the cloud session; see docs/testing/PLATFORM_STUDIO_VERIFICATION.md.
 
+local PlaceDirectory = require(script.Parent.Parent.PlaceDirectory)
 local Ports = require(script.Parent.Parent.Ports)
 
 local RobloxServices = {}
@@ -98,21 +99,10 @@ function RobloxServices.reservations(): Ports.ReservationPort
 	}
 end
 
--- Place roles from server-only config (Roblox/PlaceConfig). Empty until the developer sets ids.
+-- Place roles from server-only config (Roblox/PlaceConfig), validated by PlaceDirectory: 0 slots
+-- are unset, and an ambiguous table yields an empty (inert) directory.
 function RobloxServices.places(config: { [string]: number }): Ports.PlaceDirectory
-	return {
-		placeFor = function(role: string)
-			return config[role]
-		end,
-		roleOf = function(placeId: number)
-			for role, id in config do
-				if id == placeId then
-					return role
-				end
-			end
-			return nil
-		end,
-	}
+	return (PlaceDirectory.new(config))
 end
 
 function RobloxServices.premium(): Ports.PremiumPort

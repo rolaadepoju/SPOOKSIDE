@@ -1,22 +1,26 @@
 --!strict
 -- What the platform does for one player after their match is settled (MatchSettlement is the
 -- match service's job). One call, in this order, all idempotent per match:
---   challenges (semantic events, once per match) → Mastery level sync → milestones →
---   leaderboard writes → analytics.
+--   challenges (semantic events, once per match) → playtime credit → Mastery level sync →
+--   milestones → leaderboard writes → analytics.
 -- Custom matches pass straight through: every step asks ProgressionPolicy and does nothing.
 --
--- Idempotency: challenges are guarded by `match:<id>:challenges`, Mastery sync and milestones
--- are naturally idempotent, and leaderboard writes (some boards add) by `match:<id>:boards`,
--- granted in the same profile update before any write is sent. Calling apply twice for the same
+-- Idempotency: challenges are guarded by `match:<id>:challenges`, playtime by
+-- `match:<id>:playtime`, Mastery sync and milestones are naturally idempotent, and leaderboard
+-- writes (some boards add) by `match:<id>:boards`, granted in the same profile update before any
+-- write is sent. Calling apply twice for the same
 -- match and player never pays or counts twice.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local ChallengeService = require(Shared.Challenges.ChallengeService)
+local EconomyAnalytics = require(Shared.Analytics.EconomyAnalytics)
 local Eligibility = require(Shared.Match.Eligibility)
 local MatchResult = require(Shared.Match.MatchResult)
+local MatchSettlement = require(Shared.Profile.MatchSettlement)
 local Milestones = require(Shared.Meta.Milestones)
 local MonsterMastery = require(Shared.Meta.MonsterMastery)
+local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
 local ProgressionPolicy = require(Shared.Meta.ProgressionPolicy)
 local RewardLedger = require(Shared.Profile.RewardLedger)
 local LeaderboardWriter = require(script.Parent.LeaderboardWriter)
@@ -25,6 +29,7 @@ local PlatformServer = require(script.Parent.PlatformServer)
 export type Outcome = {
 	challengesCompleted: { string },
 	milestones: { string },
+	playtimeSeconds: number,
 	masteryLevel: number?,
 	leaderboardWrites: number,
 }
@@ -35,14 +40,22 @@ function PostMatch.boardsKey(matchId: string): string
 	return "match:" .. matchId .. ":boards"
 end
 
+-- `summary`: the settlement's own Summary when the caller has it; it feeds the balancing
+-- analytics (reward breakdown, level-ups), which a replayed settlement never re-emits.
 function PostMatch.apply(
 	server: PlatformServer.Server,
 	result: MatchResult.Result,
 	userId: number,
-	grants: Eligibility.Grants
+	grants: Eligibility.Grants,
+	summary: MatchSettlement.Summary?
 ): Outcome
-	local outcome: Outcome =
-		{ challengesCompleted = {}, milestones = {}, masteryLevel = nil, leaderboardWrites = 0 }
+	local outcome: Outcome = {
+		challengesCompleted = {},
+		milestones = {},
+		playtimeSeconds = 0,
+		masteryLevel = nil,
+		leaderboardWrites = 0,
+	}
 	if not ProgressionPolicy.isProgressionEligible(result.matchType) then
 		return outcome
 	end
@@ -53,6 +66,10 @@ function PostMatch.apply(
 	local ok = ctx.profiles.update(userId, function(profile)
 		outcome.challengesCompleted =
 			ChallengeService.applyMatch(profile, userId, result, grants, now)
+		if entry then
+			outcome.playtimeSeconds =
+				PlaytimeRewards.creditMatch(profile, result, entry, grants, now)
+		end
 		if entry and grants.mastery then
 			outcome.masteryLevel = MonsterMastery.sync(profile, entry.monster)
 		end
@@ -69,6 +86,20 @@ function PostMatch.apply(
 	local profile = ctx.profiles.get(userId)
 	if profile and submitBoards then
 		outcome.leaderboardWrites = LeaderboardWriter.submit(ctx, result, userId, grants, profile)
+	end
+	if summary then
+		for _, event in EconomyAnalytics.forSettlement(result, userId, summary) do
+			ctx.analytics.emit(event.name, event.payload)
+		end
+		local pass = server.env.currentPass
+		if pass and profile and summary.passXp and not summary.alreadySettled then
+			local passXp = profile.BattlePass.XP
+			for _, event in
+				EconomyAnalytics.forPassProgress(userId, pass, passXp - summary.passXp, passXp)
+			do
+				ctx.analytics.emit(event.name, event.payload)
+			end
+		end
 	end
 	for _, id in outcome.challengesCompleted do
 		ctx.analytics.emit("challenge_completed", {
