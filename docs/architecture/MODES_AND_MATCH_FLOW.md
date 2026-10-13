@@ -72,6 +72,7 @@ Up to 16-player FFA. Source of the proven mechanics: `greybox/shared/Sim.luau` a
 - **TUNABLE / UNRESOLVED:** whether your own pumpkin must be home to score (likely yes), return rules (touch-to-return vs carry-back), round length, captures to win.
 - Soft monster roles emerge naturally. No forced composition.
 - Reuses: carry, throw, drop, hit tiers, OOB, pumpkin object (with a team tint), Lit Fuse (UNRESOLVED whether it applies).
+- **Detailed specification (2026-10-13, BASELINE CANDIDATE, not locked):** [[CAPTURE_DESIGN]] (index: [[TEAM_MODES]]).
 
 ## 5. Pumpkin Hoard (FUTURE)
 
@@ -80,6 +81,7 @@ Up to 16-player FFA. Source of the proven mechanics: `greybox/shared/Sim.luau` a
 - Multiple pumpkins spawn. Collect, bank at your team's hoard, steal from other hoards, defend, raid.
 - Must feel different from Keep (single possession) and Capture (two flags): the decision is *bank now or carry more*, and raids on banked stock.
 - Reuses the pumpkin object with N instances; the carry system already supports one carried pumpkin per actor.
+- **Detailed specification (2026-10-13, BASELINE CANDIDATE, not locked):** [[HOARD_DESIGN]] (index: [[TEAM_MODES]]).
 
 ## 6. Teams (LOCKED shape)
 
