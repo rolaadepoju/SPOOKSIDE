@@ -102,6 +102,7 @@ Record = {
 | Duplicate receipt | One `purchase:<id>` grant across failed and successful attempts | purchases |
 | Receipt while unavailable / owned elsewhere | `NotProcessedYet`; Roblox retries | purchases wait |
 | Inbox full / unknown kind | `full` reported; unknown kinds kept for a newer server | inbox |
+| Any interleaving of the above | Randomized model check: two servers, clock jumps past leases, crashes, steals, hand-overs and injected store failures over 40 seeds × 250 steps; stored data never moves backwards (a stale write never lands). Mutating the session check makes it fail. | `tests/PersistenceModel.spec.luau` |
 
 ## 6. Absent-player settlement (seam for the match lane)
 
