@@ -120,3 +120,21 @@ Branch `cloud/platform-and-meta-foundations`, built on `integration/production-r
 - **Later in the same session:** Match-server heartbeats (and throttling), dead-ticket cleanup, team-party queue cancellation, slow-loader grace before a Ranked no-show, Casual rejoin preference, party follow into Customs, Custom spectators, season rollovers on arrival, Hub/match-found analytics, a client `PlatformClient` wrapper, and the integration seams for the match service and persistence layer ([[PLATFORM_AND_META_SERVICES]] §16).
 - **Checks at close:** 307 headless specs (39 files) pass; type check clean (25 roots); stylua and selene clean; `rojo build` of the production project succeeds. Every commit after `0851cb0` passes on its own except `007a226` (fixed by `888a52a`).
 - **Next exact cloud task:** after the local lane commits its MatchService and persistence work, wire `ProfileBridge.provide`, the match phase, `PostMatch.apply` and the excuse/no-show rules into it on an integration branch, then run [[PLATFORM_STUDIO_VERIFICATION]] §0–§3 on the private dev experience.
+## 2026-10-13 — Integration of production runtime and platform/meta lanes (`integration/full-production`)
+
+Merge `72c40e3` (local `135c06f` + cloud `a15b76e`) reconciled. Baseline after the merge: 319 specs pass (124 shared base + 183 cloud + 12 local), type check, lint and builds clean; formatting failed on 118 CRLF files written by the Windows checkout (fixed with `.gitattributes`).
+
+Mismatches found and fixed:
+
+- **Mastery** stored two ways: local "XP into level" vs cloud cumulative XP; the post-match `MonsterMastery.sync` would have dropped levels. One representation now (cumulative, `Meta/MonsterMastery.addXp`).
+- **Graduation** set by settlement at Level 5 while routing expects *pending* until the Hub sequence; settlement now only reports `reachedGraduation`; `PlayerRouting.completeGraduation` owns the flag.
+- **Battle Pass XP** banked with no season (wiped at the first `ensureSeason`); now `BattlePass.addXp` for the running pass only.
+- **PostMatch** re-sent every leaderboard write on a retry (spec: 15 duplicate writes); guarded by `match:<id>:boards`.
+- **MatchService** made up its own identity, rostered any joiner, ignored the Ranked roster and never wrote `match.phase`; now platform-managed on Match places (identity, admission, start/abort/lock, phase sync, attendance → results → settlement → PostMatch).
+- Ranked no-shows had no result entry (escaped the abandon), reconnects reset play time and reopened loadout choice; `Match/Attendance` fixes both from the existing roster/session machines.
+- Two analytics sinks and two token buckets; one each now. Playtime on an unidentified Match server no longer counts.
+- Production-test map `dev_greybox_yard` was not in `MapCatalog`; registered as dev. Matches refuse unregistered maps and modes without a runtime.
+
+Checks at close: see the final report in this session. Studio: no Studio instance was connected, so no Studio smoke test was run after the integration; MatchService/PlatformSystem/ProfileSystem engine changes are verified by review and builds only.
+
+**Next exact task:** Studio smoke run of `production-test.project.json` (one full local round with settlement; PostMatch is skipped while the platform is inert), then the presentation migration (`spikes/character/` → `src/client/Presentation/`).

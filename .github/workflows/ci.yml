@@ -30,3 +30,6 @@ jobs:
 
       - name: Build the production place
         run: rojo build default.project.json -o SPOOKSIDE.rbxlx
+
+      - name: Build the production test place
+        run: rojo build production-test.project.json -o production-test.rbxlx

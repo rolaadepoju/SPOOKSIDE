@@ -13,9 +13,11 @@ Done: `src/server/Characters/CharacterService` (frozen template as StarterCharac
 
 Move the frozen gameplay template and `prepareActor` from `spikes/character/server/init.server.luau` into `src/server/Characters/`: build the template once, clone it per player, tag `SpikeActor` (rename the tag to a production name in the same change, updating `Gameplay/Context`), add the carry attachment, set `mon` (catalog id) and `atk` from the locked loadout. Skins stay client-side; move `SkinImported`, `SkinV2`, `MonsterAnimBase`, the four profiles and `Presentation` to `src/client/Presentation/` in a second change. Verify: the spike Harness suite and a 2-client run on a built production place with a test map.
 
-## 2. MatchService (server, engine glue around pure modules) — first cut DONE 2026-10-12
+## 2. MatchService (server, engine glue around pure modules) — first cut DONE 2026-10-12, platform seams wired 2026-10-13
 
 Done: `src/server/Match/MatchService` drives the lifecycle, locks loadouts (profile + flags), opens Keep the Pumpkin scoring only while Live, freezes the result, settles every profile through `src/server/Profile/ProfileService` (memory adapter) and emits validated analytics (`src/server/Analytics/AnalyticsService`). Verified on `production-test.project.json`. Start spawns now use `SpawnResolver.assign` when Loading begins. Remaining: presentation controllers on clients, multi-player runs.
+
+2026-10-13 (integration with the platform lane): on platform Match places MatchService takes its identity from the directory entry, rosters only admitted players, lets `RankedRoster` decide start/abort/lock, writes the phase to `server.match`, builds results through `Match/Attendance` and runs `PostMatch.apply` after settlement. Seams table and status: [[PLATFORM_AND_META_SERVICES]] §16.1. Not yet Studio-verified after the integration.
 
 
 `src/server/Systems/MatchService.luau` owns one match per Match server:
@@ -29,6 +31,8 @@ Done: `src/server/Match/MatchService` drives the lifecycle, locks loadouts (prof
 Verify: lifecycle and settlement specs already cover the rules; add a Studio test that runs a short (30 s) match on the test map and checks one settlement per player and the published cue order.
 
 ## 3. Profile storage (server, engine)
+
+Lifecycle done (2026-10-13): `ProfileService` owns loaded profiles behind an adapter, `Systems/ProfileSystem` loads/releases/saves on close and provides `ProfileBridge`. Remaining: the persistent, session-locked adapter; its requirements are listed in [[PLAYER_DATA_AND_PROGRESSION]] §3.1.
 
 Session-locked DataStore load/save around `ProfileMigrations.load` (decide ProfileStore vs in-house lock: UNRESOLVED in [[PLAYER_DATA_AND_PROGRESSION]] §3). Save after settlement and on leave/close. Newer-than-known profiles stay read-only. Verify in Studio with DataStore API access enabled on the private dev experience only.
 

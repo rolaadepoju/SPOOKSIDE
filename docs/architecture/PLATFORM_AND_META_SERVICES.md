@@ -64,7 +64,7 @@ A claim names no slot: the server passes the arriving Player's own UserId. `clai
 
 Parties: leader-only invite/transfer/disband/queue/follow; invites expire and duplicates are refused; the leader leaving promotes the longest member; one member left dissolves the party; any membership change cancels the queue; stale members are cleaned up. Customs: 2–16 players, per-mode ranges, planned modes and non-live maps refused, codes `KTP-7XQ4` from an unambiguous alphabet resolved server-side, `publicView` never carries the access code, one active Custom per host (TUNABLE).
 
-**Custom grants nothing (LOCKED).** `Meta/ProgressionPolicy` checks Custom first and unconditionally for every channel (XP, Coins, Mastery, Battle Pass XP, challenges, Career/Casual/Ranked stats, RP, leaderboards, history, playtime). Challenges, playtime and leaderboards call it; match settlement already goes through `Match/RewardRules`, which it wraps. A spec settles a Custom result end to end and asserts nothing changed.
+**Custom grants nothing (LOCKED).** `Meta/ProgressionPolicy` checks Custom first and unconditionally for every channel (XP, Coins, Mastery, Battle Pass XP, challenges, Career/Casual/Ranked stats, RP, leaderboards, history, playtime). Challenges, playtime and leaderboards call it; match settlement goes through `Match/Eligibility` (built on `Match/RewardRules`, which this policy also wraps). A spec settles a Custom result end to end and asserts nothing changed.
 
 ## 8. Rewards and entitlements
 
@@ -155,6 +155,27 @@ The platform never runs gameplay or saves profiles. The local runtime lane plugs
 | Gameplay | `PlatformRuntime.noteActivity(server, userId)` | On meaningful player actions (movement is detected by `PlatformSystem` already) for the playtime AFK rule. |
 | Tutorial gameplay | `TutorialFlow.record(profile, event, amount)` via `ProfileBridge` update | On the server-observed tutorial events (`IntroSeen`, `Moved`, `Jumped`, `Dashed`, `Grabbed`, `Thrown`, `AttackHit`, `PossessionSeconds`, `LitFuseSeen`, `PracticeFinished`). |
 | Match service (rewards) | `LiveOps/EventCatalog.multiplier(active, matchType, kind)` | Optional, if an event bonus is active: multiply official XP/Coins/Mastery/Pass XP (never RP). |
+
+### 16.1 Wiring status (2026-10-13, integration branch)
+
+| Seam | Status |
+|---|---|
+| `ProfileBridge.provide` | **Wired**: `Systems/ProfileSystem` provides `ProfileService.port()` at init (read-only profiles refuse `update`/`commit`; failed writes report false). Persistence adapter still in-memory ([[PLAYER_DATA_AND_PROGRESSION]] §3.1). |
+| `match.phase`, `liveEndsAt`, `joinInProgress` | **Wired**: `MatchService` writes them on every transition (`MatchTypes.Phase` is shared, so platform phase = lifecycle phase). Custom keeps the platform's value for `joinInProgress`. |
+| Match identity | **Wired**: matchId, type, mode, map and season come from the server's own directory entry; a mismatched map or an unregistered server runs no match. |
+| Admission | **Wired**: `PlatformSystem.onAdmitted`; MatchService rosters only admitted non-spectators. |
+| `excuseFailedTeleports`, `RankedRoster.startDecision`/`lock` | **Wired** in Waiting (excuse poll every 2 s); abort closes the match with no settlement. |
+| `RankedRoster.abandonment` → results | **Wired** through `Match/Attendance`: excused → no entry; noShow/abandoned → `finished = false`; reconnects keep play time and loadout. |
+| `MatchSettlement.settle` → `PostMatch.apply` | **Wired**, per player, errors contained; PostMatch is idempotent (`match:<id>:boards` guards leaderboard writes). Battle Pass XP only with a running pass and the `battlePass` flag. |
+| Analytics | **One sink**: `Server/Analytics/AnalyticsService` (never throws); the platform's port is `AnalyticsService.sink()`. |
+| Rate limits | **One token bucket** (`Shared/Util/RateLimiter`) under the named policies of `Platform/RateLimiter`, used by the gateway and the runtime remotes (`loadout`, `settings`). The two remote paths stay separate on purpose: runtime remotes (`ReplicatedStorage.Remotes`) and the platform intent gateway (`PlatformRemotes`). |
+| `TeamResult.place` | Not yet: only Keep the Pumpkin has a runtime; MatchService refuses modes without one. |
+| `ResultsViews`, `SequenceRegistry` | Not yet: presentation migration. |
+| `noteActivity` from gameplay actions, `TutorialFlow.record` | Not yet (movement-based activity only). |
+| Custom options on the Match server (round time, score target, host join-in-progress) | **Open seam**: the directory entry carries no Custom config; the Match server cannot read the host's options yet. |
+| `EventCatalog.multiplier` | Not wired (no events configured). |
+
+Manual values still needed before any platform flow runs (none are guessed in code): `Platform/Roblox/PlaceConfig` place ids for Router, Beginner, Hub and Match; LiveConfig `group.rolaworksGroupId`; developer product ids and kinds (`PlatformServer` environment `products`); the season id and Battle Pass definition (`seasonId`, `currentPass`); the `PlatformLiveConfig` DataStore contents. Until then PlatformSystem stays inert and MatchService runs local matches.
 
 ## 17. Open items (UNRESOLVED)
 
