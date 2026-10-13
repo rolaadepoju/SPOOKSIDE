@@ -67,7 +67,11 @@ return {
 		hub.ctx.clock.advance(LiveConfig.default().settings.playtime.afkSeconds)
 		PlatformRuntime.tick(hub.server)
 		Expect.equal(active.PlaytimeRewards.Seconds, 2) -- went AFK
-		Expect.truthy(hub.request(1, "query.state", {}).ok) -- a UI intent is activity again
+		Expect.truthy(hub.request(1, "query.state", {}).ok) -- menu pings are not activity
+		hub.ctx.clock.advance(2)
+		PlatformRuntime.tick(hub.server)
+		Expect.equal(active.PlaytimeRewards.Seconds, 2)
+		PlatformRuntime.noteActivity(hub.server, 1) -- moving again
 		hub.ctx.clock.advance(2)
 		PlatformRuntime.tick(hub.server)
 		Expect.equal(active.PlaytimeRewards.Seconds, 4)

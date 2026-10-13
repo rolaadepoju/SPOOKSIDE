@@ -92,8 +92,9 @@ function PlatformRuntime.pollAssignments(server: Server)
 	end
 end
 
--- Gameplay or menu activity the SERVER observed for this player (movement, an action, a UI
--- intent). Feeds the AFK rule for playtime rewards; a client cannot report its own playtime.
+-- Movement or gameplay the SERVER observed for this player (character movement, a match action).
+-- Feeds the AFK rule for playtime rewards. Menu requests deliberately do NOT count: a script
+-- pinging a query every minute must not farm playtime.
 function PlatformRuntime.noteActivity(server: Server, userId: number)
 	server.activity[userId] = server.ctx.clock.now()
 end

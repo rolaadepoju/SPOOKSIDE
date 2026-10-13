@@ -132,7 +132,7 @@ client intent ──PlatformRequest──▶ RemoteGateway (schema → presence 
 | `UX/ResultsViews`, `UX/SequenceRegistry` | Top 3, scoreboard and reward/RP view models; presentation sequences with a generic, time-capped fallback |
 | `Modes/ModePlatform` | Per-mode platform data (Custom ranges, code prefix, map markers, counters, result kind, UI keys) |
 | `Platform/PostMatch` | The seam the match service calls after settlement: challenges, Mastery sync, milestones, leaderboards |
-| `PlatformRuntime.accruePlaytime` | Playtime from server-observed activity (valid UI intents, character movement); AFK and Customs excluded |
+| `PlatformRuntime.accruePlaytime` | Playtime from server-observed activity (character movement, gameplay actions; menu requests do not count); AFK and Customs excluded |
 
 ## 15. Open items (UNRESOLVED)
 
