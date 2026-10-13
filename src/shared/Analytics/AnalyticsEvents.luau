@@ -60,6 +60,39 @@ local EVENTS: { [string]: Contract } = {
 	},
 	reward_claimed = { fields = { userId = "number", key = "string", source = "string" } },
 	battle_pass_progress = { fields = { userId = "number", seasonId = "string", tier = "number" } },
+	-- Platform and meta lanes (docs/architecture/PLATFORM_AND_META_SERVICES.md §Analytics).
+	-- `platform` is a device category ("pc" | "mobile" | "tablet" | "console"); it is reported by
+	-- the client and used for breakdowns only, never for a gameplay or reward decision.
+	tutorial_started = { fields = { userId = "number" }, optional = { platform = "string" } },
+	queue_left = {
+		fields = { userId = "number", queue = "string", waitSeconds = "number", reason = "string" },
+	},
+	match_joined = {
+		fields = {
+			matchId = "string",
+			userId = "number",
+			matchType = "string",
+			joinInProgress = "boolean",
+		},
+		optional = { partySize = "number", platform = "string" },
+	},
+	match_abandoned = {
+		fields = { matchId = "string", userId = "number", matchType = "string", phase = "string" },
+	},
+	reconnect_attempt = { fields = { matchId = "string", userId = "number", matchType = "string" } },
+	reconnect_result = {
+		fields = { matchId = "string", userId = "number", success = "boolean" },
+		optional = { reason = "string" },
+	},
+	rank_changed = {
+		fields = { userId = "number", seasonId = "string", oldRank = "string", newRank = "string" },
+	},
+	challenge_completed = {
+		fields = { userId = "number", challengeId = "string", period = "string" },
+	},
+	custom_created = {
+		fields = { userId = "number", mode = "string", map = "string", maxPlayers = "number" },
+	},
 	client_performance = {
 		fields = { userId = "number", platform = "string", qualityTier = "string", fps = "number" },
 		optional = { memoryMb = "number" },
