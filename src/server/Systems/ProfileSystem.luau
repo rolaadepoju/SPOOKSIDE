@@ -86,10 +86,10 @@ function ProfileSystem.init()
 				end
 				return nil
 			end,
-			after = function(result, userId, grants)
+			after = function(result, userId, grants, summary)
 				local server = PlatformSystem.server()
 				if server then
-					PostMatch.apply(server, result, userId, grants)
+					PostMatch.apply(server, result, userId, grants, summary)
 				end
 			end,
 			now = utcNow,

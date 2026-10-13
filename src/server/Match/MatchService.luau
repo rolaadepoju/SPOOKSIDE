@@ -371,7 +371,7 @@ local function settlePlayer(result, entry, rankedContext, pass, now: number)
 	)
 	local server = PlatformSystem.server()
 	if server then
-		PostMatch.apply(server, result, userId, summary.grants)
+		PostMatch.apply(server, result, userId, summary.grants, summary)
 	end
 	ProfileService.save(userId)
 	if not Players:GetPlayerByUserId(userId) then

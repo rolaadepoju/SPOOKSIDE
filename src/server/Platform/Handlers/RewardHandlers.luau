@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local BattlePass = require(Shared.Seasons.BattlePass)
 local ChallengeService = require(Shared.Challenges.ChallengeService)
+local EconomyAnalytics = require(Shared.Analytics.EconomyAnalytics)
 local DailyRewards = require(Shared.Meta.DailyRewards)
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
@@ -42,10 +43,12 @@ function RewardHandlers.claim(
 		return ErrorCodes.fail("PROFILE_NOT_READY")
 	end
 	local claimed = outcome :: RewardClaim.ClaimResult
+	for _, event in EconomyAnalytics.forClaim(userId, claimed) do
+		server.ctx.analytics.emit(event.name, event.payload)
+	end
 	if not claimed.ok then
 		return ErrorCodes.failReason("reward", claimed.reason)
 	end
-	server.ctx.analytics.emit("reward_claimed", RewardClaim.analytics(userId, claimed))
 	return ErrorCodes.ok({ rewards = claimed.rewards })
 end
 

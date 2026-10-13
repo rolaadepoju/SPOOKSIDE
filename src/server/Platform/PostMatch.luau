@@ -14,8 +14,10 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local ChallengeService = require(Shared.Challenges.ChallengeService)
+local EconomyAnalytics = require(Shared.Analytics.EconomyAnalytics)
 local Eligibility = require(Shared.Match.Eligibility)
 local MatchResult = require(Shared.Match.MatchResult)
+local MatchSettlement = require(Shared.Profile.MatchSettlement)
 local Milestones = require(Shared.Meta.Milestones)
 local MonsterMastery = require(Shared.Meta.MonsterMastery)
 local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
@@ -38,11 +40,14 @@ function PostMatch.boardsKey(matchId: string): string
 	return "match:" .. matchId .. ":boards"
 end
 
+-- `summary`: the settlement's own Summary when the caller has it; it feeds the balancing
+-- analytics (reward breakdown, level-ups), which a replayed settlement never re-emits.
 function PostMatch.apply(
 	server: PlatformServer.Server,
 	result: MatchResult.Result,
 	userId: number,
-	grants: Eligibility.Grants
+	grants: Eligibility.Grants,
+	summary: MatchSettlement.Summary?
 ): Outcome
 	local outcome: Outcome = {
 		challengesCompleted = {},
@@ -81,6 +86,11 @@ function PostMatch.apply(
 	local profile = ctx.profiles.get(userId)
 	if profile and submitBoards then
 		outcome.leaderboardWrites = LeaderboardWriter.submit(ctx, result, userId, grants, profile)
+	end
+	if summary then
+		for _, event in EconomyAnalytics.forSettlement(result, userId, summary) do
+			ctx.analytics.emit(event.name, event.payload)
+		end
 	end
 	for _, id in outcome.challengesCompleted do
 		ctx.analytics.emit("challenge_completed", {

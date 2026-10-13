@@ -33,7 +33,12 @@ export type Body = {
 export type Dependencies = {
 	pass: () -> BattlePass.Pass?, -- the running pass when the season and flag are live
 	-- The platform's post-settlement step (Platform/PostMatch.apply) on the owning server.
-	after: (result: MatchResult.Result, userId: number, grants: Eligibility.Grants) -> (),
+	after: (
+		result: MatchResult.Result,
+		userId: number,
+		grants: Eligibility.Grants,
+		summary: MatchSettlement.Summary
+	) -> (),
 	now: () -> number,
 }
 
@@ -146,7 +151,7 @@ function SettlementRelay.handler(deps: Dependencies)
 		)
 		-- PostMatch is idempotent per match, so it runs even on a replay (a crash may have
 		-- landed between settlement and the platform step).
-		deps.after(result, userId, summary.grants)
+		deps.after(result, userId, summary.grants, summary)
 	end
 end
 

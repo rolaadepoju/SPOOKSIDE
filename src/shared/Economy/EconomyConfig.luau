@@ -18,7 +18,7 @@ local Tuning = require(script.Parent.Tuning)
 
 local EconomyConfig = {}
 
-EconomyConfig.VERSION = "econ-0-placeholder"
+EconomyConfig.VERSION = "econ-1-baseline-candidate"
 
 EconomyConfig.DOMAINS = table.freeze({
 	AccountProgression = AccountProgression,
