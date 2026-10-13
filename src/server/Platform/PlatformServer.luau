@@ -47,7 +47,8 @@ export type Server = {
 	match: MatchAdmission.State?, -- Match servers only
 	reports: ReportPolicy.Ledger,
 	pages: PageCache.Cache, -- leaderboard pages
-	activity: { [number]: number }, -- userId → last gameplay/menu activity (server-observed)
+	activity: { [number]: number }, -- userId → last gameplay activity (server-observed)
+	beats: { signature: string, listingAt: number, directoryAt: number }, -- Match heartbeat throttle
 	lastTick: number,
 	random: { NextInteger: (any, number, number) -> number },
 }
@@ -89,6 +90,7 @@ function PlatformServer.new(
 		reports = ReportPolicy.newLedger(),
 		pages = PageCache.new(30, 200),
 		activity = {},
+		beats = { signature = "", listingAt = -math.huge, directoryAt = -math.huge },
 		lastTick = ctx.clock.now(),
 		random = random,
 	}

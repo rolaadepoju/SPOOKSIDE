@@ -252,4 +252,26 @@ return {
 		local _, listings = CasualStore.snapshot(h.ctx)
 		Expect.equal(#listings, 0)
 	end,
+
+	["Match heartbeats stay cheap: a minute of ticks costs a handful of writes"] = function()
+		local shared = backend()
+		local h = hub(shared, "hub-1")
+		h.join(1)
+		h.request(1, "casual.join", {})
+		local match = hub(shared, "match-1", "Match")
+		local state = MatchAdmission.identify(match.ctx, "psid-1", LIVE) :: MatchAdmission.State
+		match.server.match = state
+		MatchAdmission.arrive(match.ctx, state, 1, LIVE)
+		local before = shared.stores.casual.calls + shared.stores.matches.calls
+		for _ = 1, 30 do
+			shared.clock.advance(2)
+			PlatformRuntime.matchHeartbeat(match.server)
+		end
+		local writes = shared.stores.casual.calls + shared.stores.matches.calls - before
+		Expect.truthy(writes <= 16, "writes: " .. writes) -- 12 listing beats + 2 directory touches
+		state.phase = "Live" -- a change is published at once
+		PlatformRuntime.matchHeartbeat(match.server)
+		local _, record = shared.stores.casual.get(state.entry.matchId)
+		Expect.equal(record.listing.record.phase, "Live")
+	end,
 }

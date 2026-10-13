@@ -32,6 +32,9 @@ type Server = PlatformServer.Server
 
 local PlatformRuntime = {}
 
+PlatformRuntime.LISTING_BEAT_SECONDS = 5 -- well inside the 30 s listing TTL
+PlatformRuntime.DIRECTORY_TOUCH_SECONDS = 60 -- the directory TTL is hours
+
 -- Ranked modes that can be matched right now.
 function PlatformRuntime.rankedModes(server: Server): { string }
 	local modes = {}
@@ -140,10 +143,23 @@ function PlatformRuntime.matchHeartbeat(server: Server)
 		return
 	end
 	local ctx = server.ctx
+	local now = ctx.clock.now()
 	local entry = match.entry
 	local closed = match.phase == "Closed"
-	MatchDirectory.touch(ctx, entry, closed)
 	local players = MatchAdmission.count(match)
+	-- Throttle: write when something visible changed, or when the record is due a refresh.
+	local signature = match.phase .. "|" .. players .. "|" .. tostring(match.joinInProgress)
+	local beats = server.beats
+	local changed = signature ~= beats.signature
+	if closed or changed or now - beats.directoryAt >= PlatformRuntime.DIRECTORY_TOUCH_SECONDS then
+		MatchDirectory.touch(ctx, entry, closed)
+		beats.directoryAt = now
+	end
+	if not (closed or changed or now - beats.listingAt >= PlatformRuntime.LISTING_BEAT_SECONDS) then
+		return
+	end
+	beats.signature = signature
+	beats.listingAt = now
 	if entry.matchType == "Casual" then
 		if closed then
 			CasualStore.remove(ctx, entry.matchId)
