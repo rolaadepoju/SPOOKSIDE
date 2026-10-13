@@ -17,6 +17,12 @@ local DEFAULTS: Flags = table.freeze({
 	parties = true,
 	battlePass = false, -- not built yet
 	dailyRewards = false, -- not built yet
+	-- Reward sources (policy in src/shared/Meta and Entitlements; storage and UI not wired yet)
+	playtimeRewards = false,
+	challenges = false,
+	premiumRewards = false,
+	groupRewards = false,
+	promoRewards = false,
 	-- Modes
 	mode_keep_the_pumpkin = true,
 	mode_capture_the_pumpkin = false, -- planned
