@@ -263,5 +263,6 @@ return {
 		PlatformRuntime.tick(a.server)
 		Expect.equal(a.server.queued[1], nil)
 		Expect.equal(a.ctx.push.last(1, "queue").state, "idle")
+		Expect.truthy(a.request(1, "ranked.queue", { modeId = "keep_the_pumpkin" }).ok) -- can requeue at once
 	end,
 }

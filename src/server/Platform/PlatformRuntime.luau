@@ -68,6 +68,7 @@ function PlatformRuntime.pollAssignments(server: Server)
 				then
 					-- The ticket expired or was cancelled elsewhere: stop treating them as queued.
 					server.queued[leader] = nil
+					RankedStore.releasePlayer(ctx, leader) -- free the dedupe key so they can requeue
 					ctx.push.send(leader, "queue", { state = "idle" })
 				end
 			end
