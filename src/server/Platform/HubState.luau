@@ -1,0 +1,292 @@
+--!strict
+-- The Main Hub's state and action layer: ONE versioned view model per player that the final
+-- Figma screens render (query.hub), plus which actions are available right now and, when not,
+-- the client code explaining why. Engine-free; built only from server state (the loaded profile,
+-- live config, this server's parties and queue, the cached Current Game snapshot). It never reads
+-- a store per player and never includes ledger keys, MMR, access codes or other players' data.
+--
+-- Sections map to the Hub screens in docs/ux/SCREEN_STATE_CONTRACTS.md and the contract table in
+-- docs/architecture/HUB_AND_BEGINNER.md. Bump VERSION when a field changes meaning or is removed
+-- (adding a field is compatible).
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local BattlePass = require(Shared.Seasons.BattlePass)
+local ChallengeService = require(Shared.Challenges.ChallengeService)
+local CosmeticInventory = require(Shared.Meta.CosmeticInventory)
+local DailyRewards = require(Shared.Meta.DailyRewards)
+local FeatureFlags = require(Shared.Flags.FeatureFlags)
+local GroupRewards = require(Shared.Entitlements.GroupRewards)
+local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
+local MonsterMastery = require(Shared.Meta.MonsterMastery)
+local Onboarding = require(Shared.Meta.Onboarding)
+local PartyRegistry = require(Shared.Parties.PartyRegistry)
+local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
+local PlayerRouting = require(Shared.Routing.PlayerRouting)
+local PremiumRewards = require(Shared.Entitlements.PremiumRewards)
+local ProfileCard = require(Shared.Meta.ProfileCard)
+local Progression = require(Shared.Profile.Progression)
+local RankedEligibility = require(Shared.Routing.RankedEligibility)
+local RewardClaim = require(Shared.Entitlements.RewardClaim)
+local RewardLedger = require(Shared.Profile.RewardLedger)
+local HubPortal = require(script.Parent.HubPortal)
+local PartyHandlers = require(script.Parent.Handlers.PartyHandlers)
+local PlatformRuntime = require(script.Parent.PlatformRuntime)
+local PlatformServer = require(script.Parent.PlatformServer)
+local TeleportCoordinator = require(script.Parent.TeleportCoordinator)
+
+type Server = PlatformServer.Server
+
+local HubState = {}
+
+HubState.VERSION = 1
+
+-- An action the Hub can offer. `code` is the ErrorCodes value the request would fail with now.
+export type Action = { enabled: boolean, code: string? }
+
+local function copy(value: any): any
+	if typeof(value) ~= "table" then
+		return value
+	end
+	local out = {}
+	for key, inner in value do
+		out[key] = copy(inner)
+	end
+	return out
+end
+
+local function action(code: string?): Action
+	return { enabled = code == nil, code = code }
+end
+
+local function count(set: { [string]: any }): number
+	local n = 0
+	for _ in set do
+		n += 1
+	end
+	return n
+end
+
+-- Gates shared by every travel action, in the order the gateway and handlers apply them.
+local function travelBlock(server: Server, userId: number, flag: string?): string?
+	if server.live.flags.maintenance == true then
+		return "MAINTENANCE"
+	end
+	if flag and not FeatureFlags.enabled(server.live.flags, flag) then
+		return "FEATURE_DISABLED"
+	end
+	if TeleportCoordinator.isPending(server.coordinator, userId) then
+		return "TELEPORT_IN_PROGRESS"
+	end
+	if server.queued[userId] then
+		return "QUEUE_ALREADY_JOINED"
+	end
+	local party = PartyRegistry.partyOf(server.parties, userId)
+	if party then
+		if party.leaderUserId ~= userId then
+			return "PARTY_NOT_LEADER"
+		end
+		if party.queueState ~= "idle" then
+			return "PARTY_BUSY"
+		end
+	end
+	return nil
+end
+
+local PORTAL_CODES: { [string]: string } = {
+	unavailable = "MATCH_UNAVAILABLE",
+	maintenance = "MAINTENANCE",
+}
+
+local function playtimeView(profile: any, now: number)
+	local data = profile.PlaytimeRewards
+	local today = RewardClaim.day(now)
+	local seconds = if data.Day == today then data.Seconds else 0
+	local claimed = if data.Day == today then data.Claimed else {}
+	local milestones = {}
+	for _, milestone in PlaytimeRewards.MILESTONES do
+		table.insert(milestones, {
+			id = milestone.id,
+			seconds = milestone.seconds,
+			rewards = copy(milestone.rewards),
+			reached = seconds >= milestone.seconds,
+			claimed = claimed[milestone.id] == true,
+		})
+	end
+	return { secondsToday = seconds, resetsAt = (today + 1) * 86400, milestones = milestones }
+end
+
+local function masteryView(profile: any)
+	local list = {}
+	for _, def in MonsterCatalog.playable() do
+		local track = profile.MonsterMastery[def.id]
+		local xp = if track then track.XP else 0
+		local level = MonsterMastery.levelFor(xp)
+		table.insert(list, {
+			monster = def.id,
+			level = level,
+			xp = xp,
+			nextLevelXp = MonsterMastery.LEVEL_XP[level], -- nil at max level
+			claimed = if track then copy(track.Claimed) else {},
+		})
+	end
+	return list
+end
+
+-- The full Hub view for one player, or nil while their profile is not ready.
+function HubState.build(server: Server, userId: number): { [string]: any }?
+	local ctx = server.ctx
+	local profile, readOnly = ctx.profiles.get(userId)
+	if not profile then
+		return nil
+	end
+	local now = ctx.clock.now()
+	local live = server.live
+	local facts = PlayerRouting.factsFromProfile(profile, readOnly)
+	local graduation = PlayerRouting.graduationStatus(facts)
+	local eligibility = RankedEligibility.check(profile, readOnly, live)
+	local party = PartyRegistry.partyOf(server.parties, userId)
+	local partySize = if party then #party.members else 1
+	local portal = HubPortal.view(server, partySize)
+	local pass = server.env.currentPass
+	local daily = DailyRewards.status(profile, live, now)
+	local rankedModes = PlatformRuntime.rankedModes(server)
+	local queued = server.queued[userId]
+	local catalog = server.env.cosmetics
+	local premiumKey = PremiumRewards.keyFor("monthly", now)
+	local groupId = live.settings.group.rolaworksGroupId
+
+	local groupRewards = {}
+	for _, reward in GroupRewards.REWARDS do
+		table.insert(groupRewards, {
+			id = reward.id,
+			minRank = reward.minRank,
+			rewards = copy(reward.rewards),
+			claimed = RewardLedger.has(profile, GroupRewards.keyFor(reward.id)),
+		})
+	end
+
+	local products = {}
+	for productId, product in server.env.products do
+		table.insert(products, { productId = productId, kind = product.kind })
+	end
+	table.sort(products, function(a, b)
+		return a.productId < b.productId
+	end)
+
+	-- Actions: what pressing each Hub control would do right now.
+	local travel = travelBlock(server, userId, nil)
+	local readOnlyCode = if readOnly then "PROFILE_NOT_READY" else nil
+	local casualCode = readOnlyCode
+		or travel
+		or (
+			if portal.kind == "unavailable"
+				then PORTAL_CODES[portal.reason or "unavailable"] or "MATCH_UNAVAILABLE"
+				else nil
+		)
+	local rankedCode = readOnlyCode
+		or travelBlock(server, userId, "ranked")
+		or (if #rankedModes == 0 then "QUEUE_MODE_UNAVAILABLE" else nil)
+		or (if not eligibility.eligible then "QUEUE_NOT_ELIGIBLE" else nil)
+		or (if party and #party.members > 1 then "QUEUE_PARTY_NOT_ALLOWED" else nil)
+	local customsCode = readOnlyCode or travelBlock(server, userId, "customs")
+	local function rewardCode(flag: string, claimable: boolean): string?
+		if readOnly then
+			return "PROFILE_NOT_READY"
+		elseif not FeatureFlags.enabled(live.flags, flag) then
+			return "FEATURE_DISABLED"
+		elseif not claimable then
+			return "REWARD_NOT_READY"
+		end
+		return nil
+	end
+	local playtime = playtimeView(profile, now)
+	local playtimeClaimable = false
+	for _, milestone in playtime.milestones do
+		if milestone.reached and not milestone.claimed then
+			playtimeClaimable = true
+		end
+	end
+
+	return {
+		version = HubState.VERSION,
+		place = server.role,
+		serverTime = now,
+		readOnly = readOnly,
+		profile = {
+			level = profile.Progression.Level,
+			xp = profile.Progression.XP,
+			xpToNext = Progression.xpToNext(profile.Progression.Level),
+			coins = profile.Wallet.Coins,
+			card = ProfileCard.self(profile, catalog),
+		},
+		arrival = {
+			graduation = graduation,
+			graduationPending = graduation == "pending",
+			onboarding = Onboarding.snapshot(profile, readOnly, live),
+		},
+		currentGame = portal,
+		ranked = {
+			eligible = eligibility.eligible,
+			failed = eligibility.failed,
+			level = eligibility.level,
+			casualMatches = eligibility.casualMatches,
+			rank = profile.Ranked.Rank,
+			rp = profile.Ranked.RP,
+			peakRank = profile.Ranked.PeakRank,
+			seasonId = server.env.seasonId,
+			modes = rankedModes,
+			queue = if queued
+				then { state = "searching", modeId = queued.modeId, since = queued.since }
+				else { state = "idle" },
+		},
+		customs = { enabled = FeatureFlags.enabled(live.flags, "customs") },
+		party = PartyHandlers.view(party),
+		locker = {
+			loadout = copy(profile.Loadout),
+			attacksOwned = count(profile.Inventory.Attacks),
+			skinsOwned = count(profile.Inventory.Skins),
+			cosmetics = CosmeticInventory.owned(profile, catalog),
+		},
+		shop = { open = #products > 0, products = products },
+		battlePass = if pass and FeatureFlags.enabled(live.flags, "battlePass")
+			then BattlePass.progress(profile, pass)
+			else nil,
+		rewards = {
+			daily = daily,
+			playtime = playtime,
+			premium = {
+				enabled = FeatureFlags.enabled(live.flags, "premiumRewards"),
+				monthlyClaimed = RewardLedger.has(profile, premiumKey),
+				welcomeClaimed = RewardLedger.has(profile, PremiumRewards.keyFor("welcome", now)),
+			},
+			group = {
+				enabled = FeatureFlags.enabled(live.flags, "groupRewards") and groupId ~= 0,
+				configured = groupId ~= 0,
+				rewards = groupRewards,
+			},
+		},
+		quests = if FeatureFlags.enabled(live.flags, "challenges")
+			then ChallengeService.view(copy(profile), userId, now)
+			else {},
+		mastery = masteryView(profile),
+		settings = copy(profile.Settings),
+		actions = {
+			["casual.join"] = action(casualCode),
+			["ranked.queue"] = action(rankedCode),
+			["ranked.cancel"] = action(if queued then nil else "QUEUE_NOT_JOINED"),
+			["custom.create"] = action(customsCode),
+			["custom.join"] = action(customsCode),
+			["reward.daily"] = action(rewardCode("dailyRewards", daily.claimable)),
+			["reward.playtime"] = action(rewardCode("playtimeRewards", playtimeClaimable)),
+			["reward.battlePass"] = action(
+				if pass then rewardCode("battlePass", true) else "FEATURE_DISABLED"
+			),
+			["graduation.complete"] = action(
+				if graduation == "pending" and not readOnly then nil else "GRADUATION_NOT_PENDING"
+			),
+		},
+	}
+end
+
+return table.freeze(HubState)

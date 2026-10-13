@@ -92,6 +92,9 @@ One RemoteFunction `PlatformRequest(intent, payload)` answers `{ ok, code?, data
 | Screen | Intents | Codes to design for |
 |---|---|---|
 | Hub HUD / Profile | `query.state`, `query.profile`, `query.stats` | `PROFILE_NOT_READY` |
+| Main Hub (all panels) | `query.hub`: one versioned view model with every Hub section and `actions[intent] = { enabled, code }` ([[HUB_AND_BEGINNER]] §2) | `PROFILE_NOT_READY`, `NOT_AVAILABLE_HERE` (not a Hub) |
+| Graduation | `graduation.complete` when the sequence ends or is dismissed | `GRADUATION_NOT_PENDING` |
+| Beginner HUD | `query.beginner` (`next`: `tutorial` / `play` / `wait` / `graduate`), `beginner.next` after the match closes | `MATCH_IN_PROGRESS`, `PARTY_NOT_LEADER`, `NOT_AVAILABLE_HERE` |
 | Current Game | `casual.join` | `MATCH_FULL`, `MATCH_ENDING`, `MATCH_NOT_JOINABLE`, `MATCH_UNAVAILABLE`, `PARTY_NOT_LEADER`, `PARTY_BUSY`, `TELEPORT_IN_PROGRESS`, `TELEPORT_FAILED` |
 | Ranked Portal / Queue | `ranked.queue`, `ranked.cancel` | `QUEUE_NOT_ELIGIBLE` (with `data.failed`), `QUEUE_ALREADY_JOINED`, `QUEUE_NOT_JOINED`, `QUEUE_PARTY_NOT_ALLOWED`, `QUEUE_PARTY_TOO_LARGE`, `QUEUE_MODE_UNAVAILABLE`, `BUSY` (already matched) |
 | Match Found | push `queue` (`searching`, `matchFound`, `idle`) | push `teleportFailed` |

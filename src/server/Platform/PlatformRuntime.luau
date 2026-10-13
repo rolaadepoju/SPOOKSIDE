@@ -17,8 +17,10 @@ local ProgressionPolicy = require(Shared.Meta.ProgressionPolicy)
 local BattlePass = require(Shared.Seasons.BattlePass)
 local RankedSeasonRollover = require(Shared.Seasons.RankedSeasonRollover)
 local ArrivalRouter = require(script.Parent.ArrivalRouter)
+local BeginnerRuntime = require(script.Parent.BeginnerRuntime)
 local CasualStore = require(script.Parent.CasualStore)
 local CustomStore = require(script.Parent.CustomStore)
+local HubPortal = require(script.Parent.HubPortal)
 local MatchAdmission = require(script.Parent.MatchAdmission)
 local MatchDirectory = require(script.Parent.MatchDirectory)
 local PartyTravel = require(script.Parent.PartyTravel)
@@ -209,6 +211,9 @@ function PlatformRuntime.tick(server: Server)
 		for _, modeId in PlatformRuntime.rankedModes(server) do
 			RankedStore.runMatchmaking(ctx, modeId, server.live, server.env.seasonId)
 		end
+		HubPortal.refresh(server)
+	elseif server.role == "Beginner" then
+		BeginnerRuntime.tick(server)
 	end
 	PlatformRuntime.pollAssignments(server)
 	for _, userId in ctx.players.list() do

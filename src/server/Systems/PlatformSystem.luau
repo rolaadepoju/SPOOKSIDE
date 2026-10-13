@@ -117,6 +117,7 @@ function PlatformSystem.start()
 		require(Platform.Handlers.QueryHandlers).routes(),
 		require(Platform.Handlers.ProgressHandlers).routes(),
 		require(Platform.Handlers.ModerationHandlers).routes(),
+		require(Platform.Handlers.HubHandlers).routes(),
 	})
 	PlatformRemotes.bind(gateway)
 
@@ -189,9 +190,20 @@ function PlatformSystem.start()
 		end
 	end
 
+	-- Beginner: observe the local match's published phase (read-only; the match service owns it)
+	-- so graduation waits until the match has closed.
+	local function observedPhase(): string?
+		local folder = game:GetService("ReplicatedStorage"):FindFirstChild("MatchState")
+		local phase = folder and folder:GetAttribute("Phase")
+		return if typeof(phase) == "string" then phase else nil
+	end
+
 	local sinceReload = 0
 	while true do
 		task.wait(PlatformSystem.TICK_SECONDS)
+		if role == "Beginner" then
+			server.localPhase = observedPhase()
+		end
 		-- Movement is activity for the playtime AFK rule (server-observed, not client-reported).
 		for _, player in Players:GetPlayers() do
 			local character = player.Character

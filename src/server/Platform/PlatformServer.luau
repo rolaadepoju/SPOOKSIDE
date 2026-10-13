@@ -7,6 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local BattlePass = require(Shared.Seasons.BattlePass)
+local CasualMatchRegistry = require(Shared.Matchmaking.CasualMatchRegistry)
 local CosmeticCatalog = require(Shared.Catalog.CosmeticCatalog)
 local Milestones = require(Shared.Meta.Milestones)
 local LiveConfig = require(Shared.Flags.LiveConfig)
@@ -49,6 +50,11 @@ export type Server = {
 	pages: PageCache.Cache, -- leaderboard pages
 	activity: { [number]: number }, -- userId → last gameplay activity (server-observed)
 	beats: { signature: string, listingAt: number, directoryAt: number }, -- Match heartbeat throttle
+	-- Hub: the cached Casual listings behind the Current Game portal (HubPortal).
+	portal: { listings: { CasualMatchRegistry.Listing }, refreshedAt: number, ok: boolean },
+	-- Beginner: the phase of the match running on this server (observed from the match service's
+	-- published state; nil when no match runs). Graduation waits for it to close.
+	localPhase: string?,
 	lastTick: number,
 	random: { NextInteger: (any, number, number) -> number },
 }
@@ -91,6 +97,8 @@ function PlatformServer.new(
 		pages = PageCache.new(30, 200),
 		activity = {},
 		beats = { signature = "", listingAt = -math.huge, directoryAt = -math.huge },
+		portal = { listings = {}, refreshedAt = -math.huge, ok = true },
+		localPhase = nil,
 		lastTick = ctx.clock.now(),
 		random = random,
 	}
