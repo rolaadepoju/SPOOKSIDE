@@ -120,7 +120,7 @@
 		{ "id": "s1_ranked_stamps", "window": "S1", "priority": "P2", "plan": "lean", "source": "rankedSeason", "kind": "stamp", "scope": "account", "count": 9 },
 		{ "id": "s1_ranked_frames", "window": "S1", "priority": "P2", "plan": "lean", "source": "rankedSeason", "kind": "banner", "scope": "account", "count": 2 },
 		{ "id": "s1_ranked_pumpkin", "window": "S1", "priority": "P2", "plan": "lean", "source": "rankedSeason", "kind": "pumpkin", "scope": "account", "count": 1 },
-		{ "id": "s1_ranked_podiums", "window": "S1", "priority": "P2", "plan": "lean", "source": "rankedSeason", "kind": "podium", "scope": "account", "count": 3 },
+		{ "id": "s1_ranked_podiums", "window": "S1", "priority": "P2", "plan": "lean", "source": "rankedSeason", "kind": "podium", "scope": "account", "count": 4 },
 		{ "id": "s1_ranked_eyelight", "window": "S1", "priority": "P2", "plan": "lean", "source": "rankedSeason", "kind": "eyelight", "scope": "account", "count": 1, "conditional": "Eyelight category approved" },
 		{ "id": "s1_ranked_titles", "window": "S1", "priority": "P2", "plan": "lean", "source": "rankedSeason", "kind": "title", "scope": "account", "count": 4 },
 		{ "id": "s1_milestone_pumpkin", "window": "S1", "priority": "P2", "plan": "full", "source": "milestone", "kind": "pumpkin", "scope": "account", "count": 1 },
