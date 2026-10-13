@@ -107,6 +107,7 @@ return {
 		local stint, again = Attendance.arrive(nil, 50)
 		Expect.falsy(again)
 		Attendance.goLive(stint, 100)
+		Expect.falsy(select(2, Attendance.arrive(stint, 120)), "already present: no-op")
 		Attendance.leave(stint, 160) -- 60 s played
 		local back, reconnect = Attendance.arrive(stint, 200)
 		Expect.truthy(reconnect)

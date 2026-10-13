@@ -191,10 +191,12 @@ local function admit(userId: number)
 	local now = time()
 	local existing = roster[userId]
 	local _, reconnect = Attendance.arrive(existing, now)
-	if existing and reconnect then
+	if existing then
 		-- Their slot, their loadout: a reconnect never reopens loadout choice.
-		log(string.format("%d reconnected", userId))
-		applyToBody(userId, existing.loadout)
+		if reconnect then
+			log(string.format("%d reconnected", userId))
+			applyToBody(userId, existing.loadout)
+		end
 		return
 	end
 	ProfileService.load(userId)
@@ -228,6 +230,10 @@ local function onLeave(player: Player)
 	RateLimiter.forget(limiter, userId)
 	local member = roster[userId]
 	local current = state
+	if member and current and (current.phase == "Waiting" or current.phase == "Loadout") then
+		roster[userId] = nil -- left before the lock: never part of this match's result
+		return
+	end
 	if member and current and current.phase ~= "Closed" then
 		Attendance.leave(member, time())
 		if

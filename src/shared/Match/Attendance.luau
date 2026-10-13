@@ -24,18 +24,20 @@ export type Stint = { joinedAt: number, leftAt: number?, priorSeconds: number? }
 
 local Attendance = {}
 
--- A player arrives. Returns true when this is a reconnect (they had an earlier stint): the
--- earlier time is kept and the loadout/choices from that stint must stay as they were.
+-- A player arrives. Returns true when this is a reconnect (they had left earlier): the earlier
+-- time is kept and the loadout/choices from that stint must stay as they were. Arriving while
+-- already present changes nothing and returns false.
 function Attendance.arrive(stint: Stint?, now: number): (Stint, boolean)
 	if not stint then
 		return { joinedAt = now, leftAt = nil, priorSeconds = 0 }, false
 	end
 	local left = stint.leftAt
-	if left then
-		stint.priorSeconds = (stint.priorSeconds or 0) + math.max(0, left - stint.joinedAt)
-		stint.joinedAt = now
-		stint.leftAt = nil
+	if not left then
+		return stint, false
 	end
+	stint.priorSeconds = (stint.priorSeconds or 0) + math.max(0, left - stint.joinedAt)
+	stint.joinedAt = now
+	stint.leftAt = nil
 	return stint, true
 end
 
