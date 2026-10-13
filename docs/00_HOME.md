@@ -41,6 +41,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - [[CROSS_PLATFORM_REQUIREMENTS]]: input, camera, UI, performance tiers, accessibility
 - [[PLATFORM_AND_META_SERVICES]]: routing, matchmaking, parties, Customs, reconnect, live config, rewards, seasons, challenges, leaderboards (pure policy in `src/shared`)
 - [[FIGMA_UX_MAP]]: screen inventory and data contracts; per-screen states in [[SCREEN_STATE_CONTRACTS]]
+- [[UX_SPEC_INDEX]]: the UX specification set (FTUE, Beginner, graduation, Hub, rewards, loadout, Locker, Mastery, Ranked, post-match, Midnight Paper & Ink, Figma file plan, implementation handoff)
 - [[NEXT_IMPLEMENTATION_PLAN]]: ordered plan for characters, MatchService, storage, remotes, Hub/routing
 - [[RUNTIME_ARCHITECTURE]]: gameplay body vs client skin, animation layers, markers
 - [[CHARACTER_PIPELINE]]: Blender → validator → FBX → Studio → RolaWorks clips → gates
