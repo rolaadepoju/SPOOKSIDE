@@ -16,10 +16,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import validate_skin  # noqa: E402
 
 
-def cube_mesh(name, flip=False, open_top=False, offset=(0.0, 0.0, 0.0)):
+def cube_mesh(name, flip=False, open_top=False, offset=(0.0, 0.0, 0.0), size=2.0):
     mesh = bpy.data.meshes.new(name)
     bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=2.0)
+    bmesh.ops.create_cube(bm, size=size)
     bmesh.ops.translate(bm, verts=bm.verts, vec=offset)
     if open_top:
         top = max(bm.faces, key=lambda f: f.calc_center_median().z)
@@ -53,7 +53,36 @@ CASES = [
     ("cube away from the origin", cube_mesh("e", offset=(10.0, -7.0, 3.0)), (0, 0)),
 ]
 
+
+def kinds(mesh):
+    inward, _open = validate_skin.inward_islands(mesh)
+    return sorted(island["kind"] for island in inward)
+
+
+KIND_CASES = [
+    (
+        "flipped cube inside a closed shell is enclosed",
+        combined("k1", [cube_mesh("k1a"), cube_mesh("k1b", flip=True, size=0.8)]),
+        ["enclosed"],
+    ),
+    (
+        "flipped cube away from other geometry is exposed",
+        combined("k2", [cube_mesh("k2a"), cube_mesh("k2b", flip=True, offset=(6.0, 0.0, 0.0))]),
+        ["exposed"],
+    ),
+    (
+        "flipped cube poking out of a shell is partly exposed",
+        combined("k3", [cube_mesh("k3a"), cube_mesh("k3b", flip=True, offset=(1.6, 0.0, 0.0))]),
+        ["partly exposed"],
+    ),
+]
+
 failed = False
+for label, mesh, expected in KIND_CASES:
+    got = kinds(mesh)
+    if got != expected:
+        failed = True
+        print(f"FAIL {label}: expected {expected}, got {got}")
 for label, mesh, expected in CASES:
     got = validate_skin.inside_out_islands(mesh)
     if got != expected:

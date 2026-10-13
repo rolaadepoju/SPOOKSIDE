@@ -402,3 +402,13 @@ Later, for the Werewolf:
 - phone and performance validation on real devices;
 - tail flop during ragdoll;
 - production mesh and texture upload (RolaWorks) when the game build needs it.
+
+## Validator follow-up: inward-facing islands (2026-10-12, diagnostic only)
+
+`tools/blender/validate_skin.py` now classifies closed islands whose faces point inward (negative signed volume) by testing their vertices against the rest of the mesh (ray parity): **enclosed** (hidden inside other geometry: WARN) or **exposed / partly exposed** (FAIL). Self-test: `tools/blender/test_inside_out.py`.
+
+Read-only run on `SS_Werewolf_Default.blend` (background Blender, nothing saved): **53 partly exposed, 0 exposed, 1 enclosed** inward islands on `SS_Werewolf_Default_Body`, mostly mirrored ±X pairs: an ear-height pair (z≈4.7, 73 faces each), shoulder and back fur clumps (31–46 faces), four finger-claw shells at z≈1.18, three toe shells at z≈0.10, and small muzzle pieces. The imported body MeshPart has `DoubleSided = false`, so these shells are back-face culled in Roblox.
+
+Studio close-up of an unsaved rest-pose clone (`art/renders/werewolf/validator_inward_islands_studio_2026-10-12.jpg`): ears, claws and toes read as solid with no holes; the shoulder fur shingles show dark streaks that could be painted strokes or culled back faces. **Not decisive.** The approved asset was not changed.
+
+Next (art pass, not automatic): orbit close-ups of the shoulder shingles and ears under the production lighting; if the streaks are culling artifacts, recalculate outward normals for the flagged islands in the Werewolf builder (as the Skeleton fix did), re-export, re-import and repeat Pass L/M checks.

@@ -190,3 +190,7 @@ Studio Test → Clients and Servers, 2 Players, both Ghosts, production carry po
 | Console | No project errors. Client 1 showed only Roblox CoreGui errors (PlayerList/TopBar, `Invalid value for enum CreatorType`), which are Studio multi-client noise. |
 
 **Deferred:** phone and performance validation.
+
+## Validator follow-up: inward-facing island (2026-10-12, diagnostic only)
+
+The upgraded `validate_skin.py` (inward closed islands classified by ray parity) reports **1 partly exposed** inward island on `SS_Ghost_Default_Body`: centre (−0.92, −1.14, 1.85), about 0.6 studs across, 32 faces (front-left, mid-height: the thief-arm region). Read-only run; the approved asset was not changed. Needs a close-up check in Studio before any fix (see the Werewolf doc for the method).

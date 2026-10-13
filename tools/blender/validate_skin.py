@@ -17,6 +17,7 @@ import sys
 import bmesh
 import bpy
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import spooky_rig  # noqa: E402
@@ -124,19 +125,10 @@ def check_armature(rig, report):
     return armature
 
 
-def inside_out_islands(mesh):
-    """Counts closed islands of `mesh` whose faces point inward, and open islands skipped.
-
-    A closed (manifold) island with outward normals encloses a positive signed volume (sum of
-    v0 . (v1 x v2) over its triangles); an inside-out island encloses a negative one. Open islands
-    (cards, slits without backs) have no inside, so they are counted but not judged. Added after
-    the Skeleton import exposed 17 inside-out body islands that the validator passed.
-    """
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
+def _islands(bm):
+    """Face islands of a bmesh (lists of faces connected through shared edges)."""
     seen = set()
-    inside_out = 0
-    open_islands = 0
+    islands = []
     for start in bm.faces:
         if start.index in seen:
             continue
@@ -151,18 +143,95 @@ def inside_out_islands(mesh):
                     if other.index not in seen:
                         seen.add(other.index)
                         stack.append(other)
+        islands.append(island)
+    return islands
+
+
+def _signed_volume(island):
+    volume = 0.0
+    for face in island:
+        corners = [vert.co for vert in face.verts]
+        for i in range(1, len(corners) - 1):
+            volume += corners[0].dot(corners[i].cross(corners[i + 1]))
+    return volume / 6.0
+
+
+RAY_DIRECTIONS = (Vector((1, 0.013, 0.007)), Vector((0.011, 1, 0.017)), Vector((0.019, 0.003, 1)))
+
+
+def _inside(point, tree):
+    """Ray-parity test (majority of three skewed axes): is `point` inside the geometry in `tree`?"""
+    votes = 0
+    for direction in RAY_DIRECTIONS:
+        direction = direction.normalized()
+        origin = point.copy()
+        crossings = 0
+        for _ in range(64):
+            hit, _normal, _index, distance = tree.ray_cast(origin, direction)
+            if hit is None:
+                break
+            crossings += 1
+            origin = hit + direction * 1e-4
+        votes += crossings % 2
+    return votes >= 2
+
+
+def inward_islands(mesh):
+    """Diagnoses closed islands of `mesh` whose faces point inward.
+
+    A closed (manifold) island with outward normals encloses a positive signed volume; an
+    inside-out island a negative one. Open islands (cards, slits without backs) have no inside
+    and are only counted. Each inward island is then tested against the REST of the mesh: if its
+    vertices all lie inside other closed geometry it is enclosed (hidden, so inverted normals
+    cannot be seen); otherwise it is exposed or partly exposed and very likely renders wrong.
+    Added after the Skeleton import exposed 17 inside-out body islands the validator had passed.
+
+    Returns (list of dicts: faces, centre, size, volume, insideFraction, kind), open island count.
+    """
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bm.faces.ensure_lookup_table()
+    islands = _islands(bm)
+    open_islands = 0
+    inward = []
+    for island in islands:
         if not all(edge.is_manifold for face in island for edge in face.edges):
             open_islands += 1
             continue
-        volume = 0.0
-        for face in island:
-            corners = [vert.co for vert in face.verts]
-            for i in range(1, len(corners) - 1):
-                volume += corners[0].dot(corners[i].cross(corners[i + 1]))
-        if volume < 0:
-            inside_out += 1
+        volume = _signed_volume(island)
+        if volume >= 0:
+            continue
+        own = {face.index for face in island}
+        verts = [v.co.copy() for v in bm.verts]
+        polys = [[v.index for v in f.verts] for f in bm.faces if f.index not in own]
+        island_verts = list({v for face in island for v in face.verts})
+        sample = island_verts[:: max(1, len(island_verts) // 12)]
+        inside = 0
+        if polys:
+            tree = BVHTree.FromPolygons(verts, polys)
+            inside = sum(1 for v in sample if _inside(v.co, tree))
+        fraction = inside / len(sample) if sample else 0.0
+        coords = [v.co for v in island_verts]
+        low = Vector((min(c.x for c in coords), min(c.y for c in coords), min(c.z for c in coords)))
+        high = Vector((max(c.x for c in coords), max(c.y for c in coords), max(c.z for c in coords)))
+        inward.append(
+            {
+                "faces": len(island),
+                "centre": (low + high) / 2,
+                "size": high - low,
+                "volume": volume,
+                "insideFraction": fraction,
+                "kind": "enclosed" if fraction >= 0.99 else ("partly exposed" if fraction > 0 else "exposed"),
+            }
+        )
     bm.free()
-    return inside_out, open_islands
+    return inward, open_islands
+
+
+def inside_out_islands(mesh):
+    """Counts closed inward-facing islands and open islands (see inward_islands)."""
+    inward, open_islands = inward_islands(mesh)
+    return len(inward), open_islands
 
 
 def check_meshes(rig, armature, report):
@@ -204,9 +273,26 @@ def check_meshes(rig, armature, report):
             report.fail("WEIGHTS_INFLUENCES", f"{obj.name}: {over} vertices with > {MAX_INFLUENCES} influences")
         if unnormalized:
             report.fail("WEIGHTS_NORMALIZED", f"{obj.name}: {unnormalized} vertices whose weights don't sum to 1")
-        inside_out, _open = inside_out_islands(obj.data)
-        if inside_out:
-            report.fail("NORMALS_INSIDE_OUT", f"{obj.name}: {inside_out} closed island(s) face inward")
+        inward, _open = inward_islands(obj.data)
+        exposed = [i for i in inward if i["kind"] != "enclosed"]
+        enclosed = [i for i in inward if i["kind"] == "enclosed"]
+        for island in inward:
+            c, size = island["centre"], island["size"]
+            print(
+                f"INFO NORMALS_ISLAND {obj.name} {island['kind']} faces={island['faces']} "
+                f"centre=({c.x:.2f},{c.y:.2f},{c.z:.2f}) size=({size.x:.2f},{size.y:.2f},{size.z:.2f}) "
+                f"inside={island['insideFraction']:.2f}"
+            )
+        if exposed:
+            report.fail(
+                "NORMALS_INSIDE_OUT",
+                f"{obj.name}: {len(exposed)} inward-facing closed island(s) exposed or partly exposed",
+            )
+        if enclosed:
+            report.warn(
+                "NORMALS_INSIDE_OUT_ENCLOSED",
+                f"{obj.name}: {len(enclosed)} inward-facing island(s) fully enclosed by other geometry",
+            )
         obj.data.calc_loop_triangles()
         triangles += len(obj.data.loop_triangles)
         for slot in obj.material_slots:
