@@ -5,6 +5,7 @@
 -- here comes from a client.
 
 local PossessionTracker = require(script.Parent.Parent.Pumpkin.PossessionTracker)
+local Attendance = require(script.Parent.Attendance)
 local MatchResult = require(script.Parent.MatchResult)
 local MatchTypes = require(script.Parent.MatchTypes)
 local Participation = require(script.Parent.Participation)
@@ -17,6 +18,9 @@ export type RosterEntry = {
 	team: number?,
 	joinedAt: number,
 	leftAt: number?, -- set when the player left before the end
+	priorSeconds: number?, -- play time from earlier stints (reconnects), Match/Attendance
+	-- Final attendance (Match/Attendance). Nil: finished unless `leftAt` is set.
+	status: Attendance.Status?,
 }
 
 export type Input = {
@@ -41,9 +45,7 @@ function KeepThePumpkinResult.build(input: Input): MatchResult.Result
 	for _, member in input.roster do
 		local stats = input.tracker.players[member.actorId]
 			or PossessionTracker.stats(PossessionTracker.new(), member.actorId)
-		local joined = math.max(member.joinedAt, input.startedAt)
-		local left = math.min(member.leftAt or input.endedAt, input.endedAt)
-		local played = math.max(0, left - joined)
+		local played = Attendance.playedSeconds(member, input.startedAt, input.endedAt)
 		local participation: MatchResult.Participation = Participation.evaluate({
 			playedSeconds = played,
 			grabs = stats.grabs,
@@ -72,7 +74,7 @@ function KeepThePumpkinResult.build(input: Input): MatchResult.Result
 			modeStats = { impacts = stats.impacts } :: { [string]: number },
 			participation = participation,
 			participated = participation == "active",
-			finished = member.leftAt == nil,
+			finished = if member.status then member.status == "finished" else member.leftAt == nil,
 		})
 	end
 	return MatchResult.freeze({

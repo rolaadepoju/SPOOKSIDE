@@ -36,6 +36,16 @@ local definitions: { MapDef } = {
 		maxPlayers = 16,
 		featureFlag = "map_greybox_arena",
 	},
+	{
+		-- The throwaway map built by dev/production-test (16 FFA spawns, PumpkinHome) for running
+		-- the production runtime in Studio. Dev only, never offered to players.
+		id = "dev_greybox_yard",
+		displayName = "Dev Greybox Yard",
+		status = "dev",
+		supportedModes = { "keep_the_pumpkin" },
+		maxPlayers = 16,
+		featureFlag = nil,
+	},
 }
 
 local byId: { [string]: MapDef } = {}

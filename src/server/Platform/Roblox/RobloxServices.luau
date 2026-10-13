@@ -180,22 +180,6 @@ function RobloxServices.friends(): Ports.FriendsPort
 	}
 end
 
-function RobloxServices.analytics(
-	validate: (string, { [string]: any }) -> { string }
-): Ports.AnalyticsSink
-	local RunService = game:GetService("RunService")
-	return {
-		emit = function(name: string, payload: { [string]: any })
-			-- Contract check only for now; forwarding to Roblox analytics is a later, Studio-verified
-			-- step. Malformed events are reported in Studio and dropped.
-			local problems = validate(name, payload)
-			if #problems > 0 and RunService:IsStudio() then
-				warn("[Platform] analytics contract:", table.concat(problems, "; "))
-			end
-		end,
-	}
-end
-
 -- Player reports for moderator review (DataStore, one key per report).
 function RobloxServices.reports(storeName: string): Ports.ReportSink
 	local DataStoreService = game:GetService("DataStoreService")

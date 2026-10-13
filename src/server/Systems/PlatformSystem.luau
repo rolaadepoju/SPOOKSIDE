@@ -10,11 +10,10 @@
 -- NOT verified in Studio from the cloud session; see docs/testing/PLATFORM_STUDIO_VERIFICATION.md.
 
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Platform = ServerScriptService.Server.Platform
-local AnalyticsEvents = require(ReplicatedStorage.Shared.Analytics.AnalyticsEvents)
+local AnalyticsService = require(ServerScriptService.Server.Analytics.AnalyticsService)
 local LiveConfigLoader = require(Platform.LiveConfigLoader)
 local MatchAdmission = require(Platform.MatchAdmission)
 local MembershipService = require(Platform.MembershipService)
@@ -37,10 +36,29 @@ PlatformSystem.CONFIG_RELOAD_SECONDS = 60
 PlatformSystem.PROFILE_WAIT_SECONDS = 30
 
 local running: PlatformServer.Server? = nil
+local placeRole: string? = nil
+
+-- A player the Match server admitted (MatchAdmission.arrive said yes). The match service rosters
+-- only these on a platform Match server, so a refused joiner never reaches gameplay or results.
+export type AdmissionListener = (userId: number, admission: MatchAdmission.Admission) -> ()
+local admissionListeners: { AdmissionListener } = {}
 
 -- The running server state (nil when inert). The match service sets `match.phase` through it.
 function PlatformSystem.server(): PlatformServer.Server?
 	return running
+end
+
+-- This place's role from PlaceConfig (nil = inert). Known after init, before any start().
+function PlatformSystem.role(): string?
+	return placeRole
+end
+
+function PlatformSystem.onAdmitted(listener: AdmissionListener)
+	table.insert(admissionListeners, listener)
+end
+
+function PlatformSystem.init()
+	placeRole = RobloxServices.places(PlaceConfig).roleOf(game.PlaceId)
 end
 
 local function joinPartyHint(player: Player): string?
@@ -55,7 +73,7 @@ end
 
 function PlatformSystem.start()
 	local places = RobloxServices.places(PlaceConfig)
-	local role = places.roleOf(game.PlaceId)
+	local role = placeRole
 	if not role then
 		print("[Platform] inert: this place is not in Platform/Roblox/PlaceConfig")
 		return
@@ -79,7 +97,7 @@ function PlatformSystem.start()
 		friends = RobloxServices.friends(),
 		players = RobloxServices.players(),
 		profiles = ProfileBridge.port(),
-		analytics = RobloxServices.analytics(AnalyticsEvents.validate),
+		analytics = AnalyticsService.sink(),
 		push = PlatformRemotes.push(),
 		leaderboards = RobloxLeaderboards.new(),
 		reports = RobloxServices.reports("PlatformReports"),
@@ -118,6 +136,10 @@ function PlatformSystem.start()
 			local admission = match and MatchAdmission.arrive(ctx, match, userId, server.live)
 			if not admission or not admission.admit then
 				sendHome(userId)
+				return
+			end
+			for _, listener in admissionListeners do
+				task.spawn(listener, userId, admission)
 			end
 			return
 		end

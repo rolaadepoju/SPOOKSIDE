@@ -59,6 +59,11 @@ for index, phase in MatchTypes.PHASES do
 	order[phase] = index
 end
 
+-- Position in the match flow (Waiting = 1 … Closed = 13).
+function MatchTypes.phaseIndex(phase: Phase): number
+	return order[phase]
+end
+
 function MatchTypes.isMatchType(value: unknown): boolean
 	return value == "Casual" or value == "Ranked" or value == "Custom"
 end

@@ -1,14 +1,18 @@
 --!strict
--- Per-player, per-bucket token-bucket rate limiting for client intents. A bucket holds
--- `burst` tokens and refills at `perMinute`; a request spends one token. Bursts of normal use
--- (tapping claim on several rewards, browsing a leaderboard) fit inside `burst`; scripted spam
--- runs dry and gets RATE_LIMITED. Limits are config, not constants in handlers.
+-- Per-player, per-bucket rate limiting for every client request on the server: platform intents
+-- (RemoteGateway) and the runtime remotes (MatchService: loadout, settings). Named policies sit
+-- on top of the one generic token bucket, Shared/Util/RateLimiter. A bucket holds `burst` tokens
+-- and refills at `perMinute`; a request spends one token. Bursts of normal use fit inside
+-- `burst`; scripted spam runs dry and is refused. Limits are config, not constants in handlers.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TokenBucket = require(ReplicatedStorage.Shared.Util.RateLimiter)
 
 export type Policy = { burst: number, perMinute: number }
 
 export type Limiter = {
 	policies: { [string]: Policy },
-	buckets: { [string]: { tokens: number, at: number } },
+	buckets: { [string]: TokenBucket.Limiter }, -- one token bucket per policy, keyed by userId
 }
 
 local RateLimiter = {}
@@ -26,6 +30,9 @@ RateLimiter.DEFAULT_POLICIES = table.freeze({
 	reward = table.freeze({ burst = 12, perMinute = 40 }),
 	query = table.freeze({ burst = 15, perMinute = 90 }),
 	report = table.freeze({ burst = 2, perMinute = 4 }),
+	-- Runtime remotes (Remotes.luau via MatchService)
+	loadout = table.freeze({ burst = 5, perMinute = 60 }),
+	settings = table.freeze({ burst = 3, perMinute = 30 }),
 } :: { [string]: Policy })
 
 function RateLimiter.new(policies: { [string]: Policy }?): Limiter
@@ -34,31 +41,21 @@ end
 
 -- Spends a token. Returns false when the bucket is empty.
 function RateLimiter.take(limiter: Limiter, userId: number, bucket: string, now: number): boolean
-	local policy = limiter.policies[bucket] or limiter.policies.default
+	local name = if limiter.policies[bucket] then bucket else "default"
+	local policy = limiter.policies[name]
 	assert(policy, "rate limiter has no default policy")
-	local key = userId .. "|" .. bucket
-	local state = limiter.buckets[key]
-	if not state then
-		state = { tokens = policy.burst, at = now }
-		limiter.buckets[key] = state
+	local tokens = limiter.buckets[name]
+	if not tokens then
+		tokens = TokenBucket.new(policy.burst, policy.perMinute / 60)
+		limiter.buckets[name] = tokens
 	end
-	local elapsed = math.max(0, now - state.at)
-	state.tokens = math.min(policy.burst, state.tokens + elapsed * policy.perMinute / 60)
-	state.at = now
-	if state.tokens < 1 then
-		return false
-	end
-	state.tokens -= 1
-	return true
+	return TokenBucket.allow(tokens, userId, now)
 end
 
 -- Drops a player's buckets when they leave the server.
 function RateLimiter.forget(limiter: Limiter, userId: number)
-	local prefix = userId .. "|"
-	for key in limiter.buckets do
-		if string.sub(key, 1, #prefix) == prefix then
-			limiter.buckets[key] = nil
-		end
+	for _, tokens in limiter.buckets do
+		TokenBucket.forget(tokens, userId)
 	end
 end
 

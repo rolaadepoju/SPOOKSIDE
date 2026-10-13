@@ -1,6 +1,6 @@
 --!strict
--- Token-bucket rate limiting for remote handlers, per key (usually a UserId). Pure: the caller
--- passes the time. Every remote checks it before doing any work.
+-- The one generic token bucket, per key (usually a UserId). Pure: the caller
+-- passes the time. Endpoint policies (named buckets) live in Server/Platform/RateLimiter.
 
 export type Limiter = {
 	capacity: number,
