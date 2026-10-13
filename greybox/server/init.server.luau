@@ -249,7 +249,7 @@ RunService.Heartbeat:Connect(function(deltaTime)
 		end
 	end
 	local mode = Sim.mode
-	debugFolder:SetAttribute("heat", math.floor(mode.heat / SimConfig.FUSE_TIME * 100) / 100)
+	debugFolder:SetAttribute("heat", math.floor(mode.fuse.heat / SimConfig.FUSE_TIME * 100) / 100)
 	for name in debugFolder:GetAttributes() do
 		if string.sub(name, 1, 6) == "score_" then
 			local id = tonumber(string.sub(name, 7))

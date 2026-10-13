@@ -72,7 +72,9 @@ return table.freeze({
 	SCORE_TARGET = 45, -- logged when reached; there's no round flow in the greybox
 	CONTRIBUTION_WINDOW = 1.5, -- an ability used this recently "assisted" a possession gain
 
-	-- Monster abilities (the four launch monsters)
+	-- Monster abilities (the four launch monsters). The Sim reads attacks from the production
+	-- AttackCatalog (src/shared/Catalog); this mirror only feeds greybox client visuals and the test
+	-- monster keys. tests/Greybox.spec.luau keeps it equal to the catalog.
 	MONSTERS = { "wolf", "ghost", "witch", "skel" },
 	ABILITIES = {
 		wolf = { -- Pounce: hunter / initiator

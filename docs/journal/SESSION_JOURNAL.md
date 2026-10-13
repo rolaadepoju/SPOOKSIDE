@@ -34,3 +34,18 @@ Studio verification (character-spike place, solo play, SkinMode V2import): Studi
 Not run: 2-client gate (needs the Studio Test UI), phone/performance.
 
 Finding (unchanged behavior, recorded): the Werewolf's Ink Snap contact only sees victims stepped by the Werewolf controller, so a Pounce on a Witch/Ghost/Skeleton plays without the contact snap. Fix later by giving the Werewolf `preStep` every actor model.
+
+**Checkpoint C, catalog-driven gameplay Sim.** `greybox/shared/Sim.luau` no longer branches on monster names: an actor's attack comes from MonsterCatalog + AttackCatalog (optional server-set `atk` attribute, else the starter) and is dispatched on `behavior` (`Pounce`, `HexGust`, `PhaseGlide`, `RattleApart`) with catalog tunables and carrier rules (`variant`, `dropsPumpkin`, `blocked`). The Lit Fuse runs on `Pumpkin/LitFuse`, contested grabs on `Pumpkin/GrabArbiter`. The greybox projects mount `src/shared`. `tests/Greybox.spec.luau` pins the greybox SimConfig mirror to the catalogs and to `Modes/KeepThePumpkin`.
+
+Studio regression (solo, after a Studio relaunch at 19:00 that saved and reopened the local, gitignored spike place, which now holds the repo-identical synced modules):
+
+| Check | Result |
+|---|---|
+| Harness motion suite | Heavy 49.0 / 38.0 studs with 0.75 s ragdoll and upright recovery; light 36.3 studs, no ragdoll |
+| Carried Pounce | Carrier variant: 0.20 s lunge, kept the pumpkin, 7 s cooldown |
+| Phase Glide while carrying | Burst at 8.4 s of score: the fuse ran ×2 for the 0.6 s phase (HEAT_MULT 2) |
+| Lit Fuse | Fresh fuse on grab; heat saved on forced drop (4.28 s, 3.35 s); self re-grab after 1.62 s restored 3.35 s; burst keeps score |
+| Hits on carrier | Light never drops; heavy drops after pickup protection |
+| Rattle while carrying | (checkpoint B run) drops the pumpkin, reassembles |
+| Hex Gust | Fires through the catalog path; the loose-pumpkin nudge branch was not exercised (target outside the cone) |
+| Console | No script errors from SPOOKSIDE code. Pre-existing engine/PlayerModule noise: `RotationAction is not a valid member of InputContext ... CharacterContext` from `PlayerModule.ControlModule` (not touched this session) |

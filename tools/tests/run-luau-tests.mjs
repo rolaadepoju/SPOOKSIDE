@@ -22,6 +22,8 @@ const mounts = [
 	{ path: ["ReplicatedStorage", "Shared"], dir: "src/shared" },
 	{ path: ["ServerScriptService", "Server"], dir: "src/server" },
 	{ path: ["ServerStorage", "Tests"], dir: "tests" },
+	// Greybox config only (parity specs); the greybox Sim itself needs the engine.
+	{ path: ["ReplicatedStorage", "Greybox"], dir: "greybox/shared" },
 ];
 
 const modules = []; // { id, path: string[], file }
@@ -123,6 +125,22 @@ function Random.new(seed: number?)
 	end
 	return self
 end
+
+-- Enum items become "Enum.Item" strings and Vector3 a plain table: enough to load config tables.
+Enum = setmetatable({}, {
+	__index = function(_, enumName)
+		return setmetatable({}, {
+			__index = function(_, item)
+				return enumName .. "." .. item
+			end,
+		})
+	end,
+})
+Vector3 = {
+	new = function(x: number?, y: number?, z: number?)
+		return { X = x or 0, Y = y or 0, Z = z or 0 }
+	end,
+}
 
 game = newNode("game", nil)
 function game.GetService(_self, name)

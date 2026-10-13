@@ -126,11 +126,21 @@ local definitions: { AttackDef } = {
 }
 
 local byId: { [string]: AttackDef } = {}
+-- Carrier variants merged once at load, so the per-step lookups never allocate.
+local carriedTunables: { [string]: Tunables } = {}
 for _, def in definitions do
 	assert(byId[def.id] == nil, "duplicate attack id " .. def.id)
 	table.freeze(def.tunables)
-	if def.carrierTunables then
-		table.freeze(def.carrierTunables)
+	local overrides = def.carrierTunables
+	if overrides then
+		table.freeze(overrides)
+		if def.carrier == "variant" then
+			local merged = table.clone(def.tunables)
+			for key, value in overrides do
+				merged[key] = value
+			end
+			carriedTunables[def.id] = table.freeze(merged)
+		end
 	end
 	byId[def.id] = table.freeze(def)
 end
@@ -159,15 +169,7 @@ end
 
 -- The tunables to use for one activation. Carrier variants override only the keys they declare.
 function AttackCatalog.tunablesFor(def: AttackDef, carrying: boolean): Tunables
-	local overrides = def.carrierTunables
-	if not carrying or def.carrier ~= "variant" or not overrides then
-		return def.tunables
-	end
-	local merged = table.clone(def.tunables)
-	for key, value in overrides do
-		merged[key] = value
-	end
-	return table.freeze(merged)
+	return if carrying then carriedTunables[def.id] or def.tunables else def.tunables
 end
 
 function AttackCatalog.number(def: AttackDef, key: string, carrying: boolean?): number

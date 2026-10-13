@@ -25,6 +25,9 @@
     "ReplicatedStorage": {
       "Greybox": {
         "$path": "greybox/shared"
+      },
+      "Shared": {
+        "$path": "src/shared"
       }
     },
     "ServerScriptService": {

@@ -8,6 +8,11 @@
 -- Predicted gameplay state lives in attributes and is only written inside step(). Server-only
 -- bookkeeping (scores, heat, counters) is plain Lua and is published outside the simulation.
 -- Hit detection is server-only, so clients never report hits.
+--
+-- Monster attacks are data: an actor's attack comes from the production MonsterCatalog and
+-- AttackCatalog (src/shared/Catalog, mounted at ReplicatedStorage.Shared) and is dispatched on its
+-- `behavior`, with the catalog's tunables. The Lit Fuse and contested grabs use the production
+-- pure rules in src/shared/Pumpkin.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -15,10 +20,13 @@ local RunService = game:GetService("RunService")
 
 local SimConfig = require(script.Parent.SimConfig)
 
-local WOLF = SimConfig.ABILITIES.wolf
-local GHOST = SimConfig.ABILITIES.ghost
-local WITCH = SimConfig.ABILITIES.witch
-local SKEL = SimConfig.ABILITIES.skel
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local AttackCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("AttackCatalog"))
+local MonsterCatalog = require(Shared.Catalog:WaitForChild("MonsterCatalog"))
+local GrabArbiter = require(Shared:WaitForChild("Pumpkin"):WaitForChild("GrabArbiter"))
+local LitFuse = require(Shared.Pumpkin:WaitForChild("LitFuse"))
+
+type AttackDef = AttackCatalog.AttackDef
 
 export type Actor = {
 	id: number,
@@ -83,9 +91,14 @@ Sim.stats = {
 	lightIgnored = 0,
 }
 
--- Per-monster counters for the "are the identities distinct?" question (server-only).
+-- Per-monster counters for the "are the identities distinct?" question (server-only), keyed by
+-- the greybox monster key (MonsterCatalog simKey).
 Sim.monsterStats = {} :: { [string]: { [string]: number } }
-for _, monster in SimConfig.MONSTERS do
+for _, def in MonsterCatalog.playable() do
+	local monster = def.simKey
+	if not monster then
+		continue
+	end
 	Sim.monsterStats[monster] = {
 		uses = 0, -- abilities used
 		gains = 0, -- possession gains while playing this monster
@@ -95,14 +108,12 @@ for _, monster in SimConfig.MONSTERS do
 	}
 end
 
--- Keep the Pumpkin mode state (server-only).
+-- Keep the Pumpkin mode state (server-only). The Lit Fuse is the production LitFuse state machine.
 Sim.mode = {
-	holder = 0,
-	heat = 0,
+	fuse = LitFuse.new(),
 	scores = {} :: { [number]: number },
 	targetLogged = false,
 }
-local heatRecords: { [number]: { heat: number, releasedAt: number } } = {}
 
 local CLIENT_DEBUG_LOG = false -- greybox diagnostics: print client-side simulation decisions
 
@@ -152,8 +163,33 @@ local function isRagdolled(actor: Actor): boolean
 	return num(actor.model, "ragEnd") > 0
 end
 
+-- The attack an actor uses: its "atk" attribute (set by the server from the locked loadout) when
+-- that is one of its monster's attacks, otherwise the monster's starter attack.
+local function attackOf(actor: Actor): AttackDef?
+	local monster = MonsterCatalog.fromSimKey(monsterOf(actor))
+	if not monster then
+		return nil
+	end
+	local equipped = actor.model:GetAttribute("atk")
+	local id = if typeof(equipped) == "string" and MonsterCatalog.hasAttack(monster, equipped)
+		then equipped
+		else monster.starterAttack
+	return if id then AttackCatalog.get(id) else nil
+end
+
+-- The actor's attack if it uses `behavior`, else nil.
+local function behaviorAttack(actor: Actor, behavior: string): AttackDef?
+	local def = attackOf(actor)
+	return if def and def.behavior == behavior then def else nil
+end
+
+local function tune(def: AttackDef, key: string, carrying: boolean?): number
+	return AttackCatalog.number(def, key, carrying)
+end
+
+-- Only Phase Glide sets "phEnd".
 local function isPhased(actor: Actor, now: number): boolean
-	return monsterOf(actor) == "ghost" and now < num(actor.model, "phEnd")
+	return now < num(actor.model, "phEnd")
 end
 
 local function isCollapsed(actor: Actor): boolean
@@ -291,26 +327,9 @@ export type GrabCandidate = { id: number, distance: number }
 -- objective first is the skill. Distances within GRAB_TIE_EPSILON are a tie, settled by a coin
 -- flip seeded from the simulation step and the tied ids. The result is reproducible and never
 -- depends on the order candidates were gathered or on which id is lower.
+-- (Production rule: src/shared/Pumpkin/GrabArbiter.)
 function Sim.pickGrabWinner(candidates: { GrabCandidate }, stepIndex: number): number
-	local best = math.huge
-	for _, candidate in candidates do
-		best = math.min(best, candidate.distance)
-	end
-	local tied: { number } = {}
-	for _, candidate in candidates do
-		if candidate.distance <= best + SimConfig.GRAB_TIE_EPSILON then
-			table.insert(tied, candidate.id)
-		end
-	end
-	table.sort(tied)
-	if #tied == 1 then
-		return tied[1]
-	end
-	local seed = stepIndex
-	for _, id in tied do
-		seed = (seed * 31 + id) % 2147483647
-	end
-	return tied[Random.new(seed):NextInteger(1, #tied)]
+	return GrabArbiter.pickWinner(candidates, stepIndex, SimConfig.GRAB_TIE_EPSILON)
 end
 
 -- Grab presses made during this step. They're resolved together after every actor has been
@@ -319,20 +338,16 @@ local grabRequests: { Actor } = {}
 
 local function grabDeniedReason(actor: Actor, now: number): string?
 	local obj = objective
-	if not obj then
-		return "no objective"
-	elseif holderId() ~= 0 then
-		return "already held"
-	elseif now < num(obj.part, "noGrab") then
-		return "pumpkin just burst"
-	elseif now < num(actor.model, "lockEnd") then
-		return "lockout"
-	elseif not canAct(actor, now) then
-		return "stunned/ragdolled"
-	elseif (obj.part.Position - actor.root.Position).Magnitude > SimConfig.GRAB_RANGE then
-		return "out of range"
-	end
-	return nil
+	return GrabArbiter.denial({
+		now = now,
+		hasObjective = obj ~= nil,
+		held = holderId() ~= 0,
+		noGrabUntil = if obj then num(obj.part, "noGrab") else 0,
+		lockoutUntil = num(actor.model, "lockEnd"),
+		canAct = canAct(actor, now),
+		distance = if obj then (obj.part.Position - actor.root.Position).Magnitude else math.huge,
+		range = SimConfig.GRAB_RANGE,
+	})
 end
 
 local function denyGrab(actor: Actor, reason: string)
@@ -531,17 +546,19 @@ local function hittable(victim: Actor, heavy: boolean): boolean
 end
 
 reassemblyShove = function(skeleton: Actor, now: number)
+	local def = behaviorAttack(skeleton, "RattleApart")
+	if not def then
+		return
+	end
+	local radius = tune(def, "RADIUS")
 	local origin = skeleton.root.Position
 	for _, other in actors do
 		if other == skeleton or not hittable(other, false) then
 			continue
 		end
 		local offset = other.root.Position - origin
-		if
-			math.abs(offset.Y) < 6
-			and Vector3.new(offset.X, 0, offset.Z).Magnitude <= SKEL.RADIUS
-		then
-			knock(other, offset, false, now, "rattle " .. skeleton.id, "skel")
+		if math.abs(offset.Y) < 6 and Vector3.new(offset.X, 0, offset.Z).Magnitude <= radius then
+			knock(other, offset, false, now, "rattle " .. skeleton.id, monsterOf(skeleton))
 		end
 	end
 	log(string.format("skeleton %d reassembled", skeleton.id))
@@ -549,39 +566,59 @@ end
 
 -- Abilities ----------------------------------------------------------------------------------
 
--- Starts the actor's monster ability. Runs on both sides for the local player (predicted).
+-- Attack behaviors: how each kind of attack starts. Keyed by AttackCatalog `behavior`; the
+-- tunables come from the attack definition, so several attacks can share one behavior.
+type Activate = (actor: Actor, now: number, def: AttackDef, carrying: boolean) -> ()
+
+local ACTIVATE: { [string]: Activate } = {
+	-- Wind-up crouch, then a lunge that lands one hit (see serverPounceHits).
+	Pounce = function(actor, now, def, carrying)
+		local model = actor.model
+		local start = now + tune(def, "WINDUP")
+		model:SetAttribute("pwStart", start)
+		model:SetAttribute("pwEnd", start + tune(def, "DURATION", carrying))
+		model:SetAttribute("pwDir", aimDirection(actor))
+		model:SetAttribute("pwCarry", carrying)
+		model:SetAttribute("pwLift", false)
+	end,
+	-- A short glide that shrugs off light hits.
+	PhaseGlide = function(actor, now, def, _carrying)
+		local model = actor.model
+		model:SetAttribute("phEnd", now + tune(def, "DURATION"))
+		model:SetAttribute("phDir", flatUnit(actor.humanoid.MoveDirection, aimDirection(actor)))
+	end,
+	-- A cone gust after a windup (server pass in applyAbilities).
+	HexGust = function(actor, now, def, _carrying)
+		local model = actor.model
+		model:SetAttribute("gsAt", now + tune(def, "WINDUP"))
+		model:SetAttribute("gsDir", aimDirection(actor))
+	end,
+	-- A voluntary collapse over the proven ragdoll; reassembles with a shove (endRagdoll).
+	RattleApart = function(actor, now, def, _carrying)
+		actor.model:SetAttribute("collEnd", now + tune(def, "DURATION"))
+		startRagdoll(actor, now, tune(def, "DURATION"))
+	end,
+}
+
+-- Starts the actor's monster attack. Runs on both sides for the local player (predicted).
 -- Server-only effects (hits, gusts) happen later in the server pass.
 local function activateAbility(actor: Actor, now: number)
 	local model = actor.model
 	local monster = monsterOf(actor)
-	local carrying = holderId() == actor.id
-	if monster == "wolf" then
-		local start = now + WOLF.WINDUP
-		model:SetAttribute("pwStart", start)
-		model:SetAttribute(
-			"pwEnd",
-			start + if carrying then WOLF.CARRIER_DURATION else WOLF.DURATION
-		)
-		model:SetAttribute("pwDir", aimDirection(actor))
-		model:SetAttribute("pwCarry", carrying)
-		model:SetAttribute("pwLift", false)
-		model:SetAttribute("abCd", now + WOLF.COOLDOWN)
-	elseif monster == "ghost" then
-		model:SetAttribute("phEnd", now + GHOST.DURATION)
-		model:SetAttribute("phDir", flatUnit(actor.humanoid.MoveDirection, aimDirection(actor)))
-		model:SetAttribute("abCd", now + GHOST.COOLDOWN)
-	elseif monster == "witch" then
-		model:SetAttribute("gsAt", now + WITCH.WINDUP)
-		model:SetAttribute("gsDir", aimDirection(actor))
-		model:SetAttribute("abCd", now + WITCH.COOLDOWN)
-	elseif monster == "skel" then
-		if carrying then
-			dropObjective(actor, now, "rattle apart")
-		end
-		model:SetAttribute("collEnd", now + SKEL.DURATION)
-		startRagdoll(actor, now, SKEL.DURATION)
-		model:SetAttribute("abCd", now + SKEL.COOLDOWN)
+	local def = attackOf(actor)
+	local activate = if def then ACTIVATE[def.behavior] else nil
+	if not def or not activate then
+		return
 	end
+	local carrying = holderId() == actor.id
+	if carrying and def.carrier == "blocked" then
+		return
+	end
+	if carrying and def.carrier == "dropsPumpkin" then
+		dropObjective(actor, now, string.lower(def.displayName))
+	end
+	activate(actor, now, def, carrying)
+	model:SetAttribute("abCd", now + tune(def, "COOLDOWN"))
 	model:SetAttribute("abAt", now)
 	if isServer then
 		Sim.monsterStats[monster].uses += 1
@@ -638,7 +675,10 @@ end
 local function applyAbilities(actor: Actor, now: number)
 	local model = actor.model
 	local pounceStart = num(model, "pwStart")
-	if pounceStart > 0 then
+	local pounce = if pounceStart > 0 then behaviorAttack(actor, "Pounce") else nil
+	if pounceStart > 0 and not pounce then
+		model:SetAttribute("pwStart", 0) -- the attack changed under a lunge; end it
+	elseif pounce then
 		local direction = model:GetAttribute("pwDir")
 		local dir = if typeof(direction) == "Vector3" then direction else Vector3.zAxis
 		local carrying = model:GetAttribute("pwCarry") == true
@@ -647,11 +687,11 @@ local function applyAbilities(actor: Actor, now: number)
 			-- Wind-up crouch: plant in place (the telegraph).
 			actor.root.AssemblyLinearVelocity = Vector3.new(0, current.Y, 0)
 		elseif now < num(model, "pwEnd") then
-			local speed = if carrying then WOLF.CARRIER_SPEED else WOLF.SPEED
+			local speed = tune(pounce, "SPEED", carrying)
 			local vertical = current.Y
 			if model:GetAttribute("pwLift") ~= true then
 				model:SetAttribute("pwLift", true)
-				vertical = if carrying then WOLF.CARRIER_LIFT else WOLF.LIFT
+				vertical = tune(pounce, "LIFT", carrying)
 			end
 			actor.root.AssemblyLinearVelocity = Vector3.new(dir.X * speed, vertical, dir.Z * speed)
 		else
@@ -659,22 +699,25 @@ local function applyAbilities(actor: Actor, now: number)
 		end
 	end
 
-	if now < num(model, "phEnd") then
+	local glide = if now < num(model, "phEnd") then behaviorAttack(actor, "PhaseGlide") else nil
+	if glide then
 		local direction = model:GetAttribute("phDir")
 		local dir = if typeof(direction) == "Vector3" then direction else Vector3.zAxis
 		local current = actor.root.AssemblyLinearVelocity
-		actor.root.AssemblyLinearVelocity =
-			Vector3.new(dir.X * GHOST.SPEED, current.Y, dir.Z * GHOST.SPEED)
+		local speed = tune(glide, "SPEED")
+		actor.root.AssemblyLinearVelocity = Vector3.new(dir.X * speed, current.Y, dir.Z * speed)
 	end
 
 	local gustAt = num(model, "gsAt")
 	if gustAt > 0 and now >= gustAt then
 		model:SetAttribute("gsAt", 0)
 		model:SetAttribute("gsFired", now)
-		if isServer then
+		local gust = behaviorAttack(actor, "HexGust")
+		if isServer and gust then
+			local range = tune(gust, "RANGE")
 			local direction = model:GetAttribute("gsDir")
 			local dir = if typeof(direction) == "Vector3" then direction else Vector3.zAxis
-			local cosHalf = math.cos(math.rad(WITCH.HALF_ANGLE))
+			local cosHalf = math.cos(math.rad(tune(gust, "HALF_ANGLE")))
 			local origin = actor.root.Position
 			local pushed = 0
 			for _, other in actors do
@@ -683,13 +726,9 @@ local function applyAbilities(actor: Actor, now: number)
 				end
 				local offset = other.root.Position - origin
 				local flat = Vector3.new(offset.X, 0, offset.Z)
-				if
-					math.abs(offset.Y) < 6
-					and flat.Magnitude <= WITCH.RANGE
-					and flat.Magnitude > 0.1
-				then
+				if math.abs(offset.Y) < 6 and flat.Magnitude <= range and flat.Magnitude > 0.1 then
 					if dir:Dot(flat.Unit) >= cosHalf then
-						knock(other, flat, false, now, "gust " .. actor.id, "witch")
+						knock(other, flat, false, now, "gust " .. actor.id, monsterOf(actor))
 						pushed += 1
 					end
 				end
@@ -700,10 +739,12 @@ local function applyAbilities(actor: Actor, now: number)
 				local offset = obj.part.Position - origin
 				local flat = Vector3.new(offset.X, 0, offset.Z)
 				if
-					flat.Magnitude <= WITCH.RANGE
+					flat.Magnitude <= range
 					and (flat.Magnitude < 0.1 or dir:Dot(flat.Unit) >= cosHalf)
 				then
-					obj.part.AssemblyLinearVelocity += dir * WITCH.PUMPKIN_NUDGE + UP * WITCH.PUMPKIN_NUDGE_UP
+					local nudge = dir * tune(gust, "PUMPKIN_NUDGE")
+					local lift = UP * tune(gust, "PUMPKIN_NUDGE_UP")
+					obj.part.AssemblyLinearVelocity += nudge + lift
 					nudged = true
 				end
 			end
@@ -889,8 +930,13 @@ local function serverPounceHits(now: number)
 		if pounceHitDone[wolf.id] == start then
 			continue -- one hit per pounce
 		end
+		local pounce = behaviorAttack(wolf, "Pounce")
+		if not pounce then
+			continue
+		end
 		local carrying = wolf.model:GetAttribute("pwCarry") == true
-		local heavy = if carrying then WOLF.CARRIER_HEAVY else WOLF.HEAVY
+		local heavy = AttackCatalog.tunablesFor(pounce, carrying).HEAVY == true
+		local hitRadius = tune(pounce, "HIT_RADIUS", carrying)
 		local direction = wolf.model:GetAttribute("pwDir")
 		local dir = if typeof(direction) == "Vector3" then direction else Vector3.zAxis
 		for _, victim in actors do
@@ -904,10 +950,10 @@ local function serverPounceHits(now: number)
 			local offset = victim.root.Position - wolf.root.Position
 			if
 				math.abs(offset.Y) < 6
-				and Vector3.new(offset.X, 0, offset.Z).Magnitude <= WOLF.HIT_RADIUS
+				and Vector3.new(offset.X, 0, offset.Z).Magnitude <= hitRadius
 			then
 				pounceHitDone[wolf.id] = start
-				knock(victim, dir, heavy, now, "pounce " .. wolf.id, "wolf")
+				knock(victim, dir, heavy, now, "pounce " .. wolf.id, monsterOf(wolf))
 				break
 			end
 		end
@@ -1063,9 +1109,7 @@ local function burst(carrier: Actor, now: number)
 	end
 	local mode = Sim.mode
 	-- A burst clears the carrier's fuse record, so it can't be restored by a quick re-grab.
-	heatRecords[carrier.id] = nil
-	mode.holder = 0
-	mode.heat = 0
+	LitFuse.burst(mode.fuse)
 	detachObjective()
 	local back = -flatUnit(carrier.root.CFrame.LookVector, Vector3.zAxis)
 	obj.part.CFrame = CFrame.new(carrier.root.Position + SimConfig.CARRY_OFFSET)
@@ -1081,18 +1125,23 @@ end
 -- Possession scoring and the Lit Fuse (server-only).
 local function serverModeRules(now: number, deltaTime: number)
 	local mode = Sim.mode
+	local fuse = mode.fuse
 	local holder = holderId()
-	if holder ~= mode.holder then
-		local previous = mode.holder
+	if holder ~= fuse.holder then
+		local previous = fuse.holder
+		local record = fuse.records[holder]
+		local change = LitFuse.setHolder(fuse, holder, now, SimConfig)
 		if previous ~= 0 then
-			heatRecords[previous] = { heat = mode.heat, releasedAt = now }
-			log(string.format("fuse: %d released, heat %.2fs saved", previous, mode.heat))
+			log(
+				string.format(
+					"fuse: %d released, heat %.2fs saved",
+					previous,
+					fuse.records[previous].heat
+				)
+			)
 		end
-		mode.heat = 0
 		if holder ~= 0 then
-			local record = heatRecords[holder]
-			if record and now - record.releasedAt <= SimConfig.FUSE_PERSIST then
-				mode.heat = record.heat
+			if change == "restored" and record then
 				log(
 					string.format(
 						"fuse: %d re-grabbed after %.2fs, heat restored to %.2fs",
@@ -1104,7 +1153,7 @@ local function serverModeRules(now: number, deltaTime: number)
 			else
 				log(string.format("fuse: %d starts a fresh fuse", holder))
 			end
-			heatRecords[holder] = nil
+			LitFuse.prune(fuse, now, SimConfig)
 			local gainer = actors[holder]
 			if gainer then
 				local stats = Sim.monsterStats[monsterOf(gainer)]
@@ -1115,7 +1164,6 @@ local function serverModeRules(now: number, deltaTime: number)
 				end
 			end
 		end
-		mode.holder = holder
 	end
 
 	if holder == 0 then
@@ -1125,15 +1173,15 @@ local function serverModeRules(now: number, deltaTime: number)
 	if not carrier then
 		return
 	end
-	local rate = if isPhased(carrier, now) then GHOST.HEAT_MULT else 1
-	mode.heat += deltaTime * rate
+	local glide = if isPhased(carrier, now) then behaviorAttack(carrier, "PhaseGlide") else nil
+	local rate = if glide then tune(glide, "HEAT_MULT") else 1
 	mode.scores[holder] = (mode.scores[holder] or 0) + deltaTime
 	Sim.monsterStats[monsterOf(carrier)].held += deltaTime
 	if not mode.targetLogged and mode.scores[holder] >= SimConfig.SCORE_TARGET then
 		mode.targetLogged = true
 		log(string.format("SCORE TARGET reached by %d (%s)", holder, monsterOf(carrier)))
 	end
-	if mode.heat >= SimConfig.FUSE_TIME then
+	if LitFuse.advance(fuse, deltaTime, rate, SimConfig) then
 		burst(carrier, now)
 	end
 end
@@ -1145,9 +1193,7 @@ local function serverRoundReset(now: number)
 			actor.model:SetAttribute("resetCd", now + 1)
 			local mode = Sim.mode
 			table.clear(mode.scores)
-			table.clear(heatRecords)
-			mode.heat = 0
-			mode.holder = 0
+			LitFuse.reset(mode.fuse)
 			mode.targetLogged = false
 			resetObjective()
 			log(string.format("ROUND RESET by %d", actor.id))
