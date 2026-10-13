@@ -394,9 +394,14 @@ return {
 		end
 		Expect.equal(RankedRoster.startDecision(roster, 10), "wait")
 		Expect.equal(RankedRoster.startDecision(roster, 46), "start")
-		Expect.deepEqual(RankedRoster.lock(roster), { 9, 10 })
-		Expect.equal(RankedRoster.abandonment(roster, 9, 47), "noShow")
-		Expect.falsy((RankedRoster.arrive(roster, 9, 48)))
+		Expect.deepEqual(RankedRoster.lock(roster, 46), { 9, 10 })
+		-- A slow loader keeps the reconnect window to take the slot instead of being charged.
+		Expect.equal(RankedRoster.abandonment(roster, 9, 47), "disconnected")
+		Expect.truthy((RankedRoster.arrive(roster, 9, 100)))
+		Expect.equal(RankedRoster.abandonment(roster, 9, 101), "none")
+		-- Never arriving inside the window is a no-show.
+		Expect.equal(RankedRoster.abandonment(roster, 10, 46 + 91), "noShow")
+		Expect.falsy((RankedRoster.arrive(roster, 10, 46 + 92)))
 
 		local thin = RankedRoster.new(reserved(players), 0)
 		RankedRoster.arrive(thin, 1, 1)

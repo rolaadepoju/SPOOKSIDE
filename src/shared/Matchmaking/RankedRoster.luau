@@ -62,11 +62,13 @@ function RankedRoster.arrive(
 		roster.arrived[userId] = true
 		return true, nil
 	end
-	if roster.noShows[userId] or roster.excused[userId] then
+	if roster.excused[userId] then
 		return false, "abandoned"
 	end
 	local claim = ReconnectSessions.claim(roster.sessions, userId, now)
 	if claim.ok then
+		roster.noShows[userId] = nil -- a late loader made it inside the window
+		roster.arrived[userId] = true
 		return true, nil
 	end
 	return false,
@@ -118,17 +120,28 @@ function RankedRoster.awaitedCount(roster: Roster): number
 	return count
 end
 
--- Locks the roster: everyone present gets a session slot, everyone missing is a no-show (they
--- receive the abandon result, not a free exit). Returns the no-show user ids.
-function RankedRoster.lock(roster: Roster): { number }
+-- Locks the roster: everyone present gets a session slot. Everyone missing (and not excused)
+-- also gets a slot, held like a disconnect for the reconnect window: a slow device that is still
+-- loading can take its place late instead of being charged at once. Only if they never arrive
+-- inside the window do they become a no-show (the abandon result, not a free exit).
+-- Returns the user ids still missing at lock time.
+function RankedRoster.lock(roster: Roster, now: number?): { number }
 	assert(not roster.started, "roster already locked")
 	roster.started = true
+	local at = now or (roster.createdAt + roster.config.loadTimeoutSeconds)
 	local missing = {}
 	for _, userId in roster.config.expectedPlayers do
 		if roster.arrived[userId] then
 			ReconnectSessions.register(roster.sessions, userId, 0, nil)
 		elseif not roster.excused[userId] then
 			roster.noShows[userId] = true
+			ReconnectSessions.register(roster.sessions, userId, 0, nil)
+			ReconnectSessions.disconnect(
+				roster.sessions,
+				userId,
+				at,
+				roster.config.reconnectWindowSeconds
+			)
 			table.insert(missing, userId)
 		end
 	end
@@ -144,9 +157,6 @@ function RankedRoster.leave(roster: Roster, userId: number, now: number)
 end
 
 function RankedRoster.abandonment(roster: Roster, userId: number, now: number): AbandonmentState
-	if roster.noShows[userId] then
-		return "noShow"
-	end
 	if roster.excused[userId] then
 		return "excused"
 	end
@@ -156,7 +166,7 @@ function RankedRoster.abandonment(roster: Roster, userId: number, now: number): 
 		return "none"
 	end
 	if session.state == "abandoned" then
-		return "abandoned"
+		return if roster.noShows[userId] then "noShow" else "abandoned"
 	elseif session.state == "disconnected" then
 		return "disconnected"
 	end
