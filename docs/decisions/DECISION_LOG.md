@@ -14,6 +14,8 @@ Already-established decisions only, each with its canonical source. Back to [[00
 | **Crooked & Candlelit** | The locked art identity, approved 2026-10-08 | [art-bible.md](../art/art-bible.md) §1 |
 | **No external human playtesting until substantial EA assembly** | Testing policy locked 2026-10-07; internal verification continues | [PROJECT_STATE.md](../../PROJECT_STATE.md), "Testing policy" |
 
+| **Authored-mesh rule (2026-10-13)** | Final production-visible assets are Blender-authored meshes; code-built Parts/procedural geometry only for greybox, collision, invisible bodies, markers, tests and placeholders | [art-bible.md](../art/art-bible.md) §17 |
+
 | **Product blueprint (2026-10-12)** | Year-round spooky-cute monster party game; full-game direction for places, modes, Ranked, progression and presentation; supersedes 6–8 player, no-Hub, one-ability, Keep-only and PC-centric assumptions | [[PRODUCT_BLUEPRINT]] |
 | **16-player ceiling** | Hub, Beginner, every standard mode, Ranked and Customs are designed for up to 16; matches may start below 16 | [[PRODUCT_BLUEPRINT]] §3 |
 | **PC, mobile and console first-class** | A system is not done until it works on all three; gameplay reads actions, never devices | [[CROSS_PLATFORM_REQUIREMENTS]] |
