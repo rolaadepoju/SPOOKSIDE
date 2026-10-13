@@ -252,4 +252,16 @@ return {
 		)
 		Expect.deepEqual(RankedStore.plan(a.ctx, "keep_the_pumpkin", LIVE), {})
 	end,
+
+	["a ticket that vanished from the store stops showing as queued"] = function()
+		local shared = backend()
+		local a = server(shared, "hub-a")
+		a.join(1, Fakes.rankedReady)
+		Expect.truthy(a.request(1, "ranked.queue", { modeId = "keep_the_pumpkin" }).ok)
+		shared.stores.rankedQueue.remove("t:1") -- expired or cancelled elsewhere
+		shared.clock.advance(60)
+		PlatformRuntime.tick(a.server)
+		Expect.equal(a.server.queued[1], nil)
+		Expect.equal(a.ctx.push.last(1, "queue").state, "idle")
+	end,
 }
