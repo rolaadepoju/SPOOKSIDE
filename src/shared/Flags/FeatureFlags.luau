@@ -27,6 +27,9 @@ local DEFAULTS: Flags = table.freeze({
 	mode_keep_the_pumpkin = true,
 	mode_capture_the_pumpkin = false, -- planned
 	mode_pumpkin_hoard = false, -- planned
+	-- Maintenance: no new queues, matches, Customs or teleports into matches (players already in
+	-- a match finish it).
+	maintenance = false,
 	-- Gameplay kill switches (live tuning safety)
 	litFuse = true,
 	attackTrials = false, -- not built yet

@@ -15,7 +15,7 @@ const work = join(tmpdir(), "spookside-typecheck");
 mkdirSync(work, { recursive: true });
 
 const defs = join(work, "stubs.d.luau");
-writeFileSync(defs, "declare script: any\ndeclare game: any\ndeclare workspace: any\ndeclare Random: any\n");
+writeFileSync(defs, "declare script: any\ndeclare game: any\ndeclare workspace: any\ndeclare Random: any\ndeclare Enum: any\ndeclare Instance: any\ndeclare task: any\n");
 const sourcemap = join(work, "sourcemap.json");
 execFileSync("rojo", ["sourcemap", "default.project.json", "-o", sourcemap], { cwd: root });
 
@@ -28,7 +28,7 @@ const run = (cmd, args) => {
 };
 
 // Directories whose modules must stay engine-free (pure, headless-testable).
-const pure = ["src/shared/Catalog", "src/shared/Modes", "src/shared/Match", "src/shared/Profile", "src/shared/Ranked", "src/shared/Pumpkin", "src/shared/Input", "src/shared/Flags", "src/shared/Analytics", "src/shared/Routing", "src/shared/Matchmaking", "src/shared/Parties", "src/shared/CustomGames", "src/shared/Sessions", "src/shared/Meta", "src/shared/Seasons", "src/shared/Challenges", "src/shared/Entitlements", "src/shared/Leaderboards"];
+const pure = ["src/shared/Catalog", "src/shared/Modes", "src/shared/Match", "src/shared/Profile", "src/shared/Ranked", "src/shared/Pumpkin", "src/shared/Input", "src/shared/Flags", "src/shared/Analytics", "src/shared/Routing", "src/shared/Matchmaking", "src/shared/Parties", "src/shared/CustomGames", "src/shared/Sessions", "src/shared/Meta", "src/shared/Seasons", "src/shared/Challenges", "src/shared/Entitlements", "src/shared/Leaderboards", "src/shared/Platform", "src/server/Platform"];
 const result = run("luau-lsp", [
 	"analyze",
 	"--platform=roblox",
