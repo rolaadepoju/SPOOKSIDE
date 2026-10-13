@@ -30,11 +30,13 @@ export type State = {
 	sessions: ReconnectSessions.Book, -- Casual/Custom reconnect book (Ranked uses the roster's)
 	phase: MatchTypes.Phase,
 	present: { [number]: boolean },
+	spectating: { [number]: boolean },
 	joinInProgress: boolean, -- Custom option / Casual policy
 	liveEndsAt: number?, -- server time the Live phase ends (set by the match service)
 }
 
-export type Admission = { admit: boolean, reason: string?, reconnect: boolean }
+-- `spectator`: admitted to watch only (Custom spectators); no slot, no result entry.
+export type Admission = { admit: boolean, reason: string?, reconnect: boolean, spectator: boolean? }
 
 local MatchAdmission = {}
 
@@ -72,12 +74,24 @@ function MatchAdmission.identify(
 		sessions = ReconnectSessions.new(entry.matchId, entry.matchType, true),
 		phase = "Waiting",
 		present = {},
+		spectating = {},
 		joinInProgress = true,
 		liveEndsAt = nil,
 	}
 end
 
+-- Players only (spectators excluded).
 local function count(state: State): number
+	local n = 0
+	for userId in state.present do
+		if not state.spectating[userId] then
+			n += 1
+		end
+	end
+	return n
+end
+
+local function total(state: State): number
 	local n = 0
 	for _ in state.present do
 		n += 1
@@ -126,6 +140,12 @@ function MatchAdmission.arrive(
 	if
 		not MatchTypes.acceptsJoiner(entry.matchType, state.phase, policy, count(state), capacity)
 	then
+		-- A full Custom with spectators on seats watchers up to the universal 16.
+		if entry.spectators and state.phase ~= "Closed" and total(state) < 16 then
+			state.present[userId] = true
+			state.spectating[userId] = true
+			return { admit = true, reconnect = false, spectator = true }
+		end
 		return { admit = false, reason = "notJoinable", reconnect = false }
 	end
 	state.present[userId] = true
@@ -172,6 +192,10 @@ function MatchAdmission.leave(
 	config: LiveConfig.Config
 )
 	state.present[userId] = nil
+	if state.spectating[userId] then
+		state.spectating[userId] = nil
+		return -- spectators hold no slot
+	end
 	local now = ctx.clock.now()
 	local entry = state.entry
 	local window = if entry.matchType == "Ranked"

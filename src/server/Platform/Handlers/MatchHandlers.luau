@@ -316,7 +316,13 @@ function MatchHandlers.routes(): { [string]: any }
 				if busy then
 					return busy
 				end
-				local joined = CustomStore.join(server.ctx, userId, payload.code, server.live)
+				local joined = CustomStore.join(
+					server.ctx,
+					userId,
+					payload.code,
+					server.live,
+					payload.spectate
+				)
 				if not joined.ok or not joined.target then
 					return fail("custom", joined.reason)
 				end

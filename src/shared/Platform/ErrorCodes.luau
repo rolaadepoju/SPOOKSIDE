@@ -46,6 +46,7 @@ local CODES = {
 	"CUSTOM_IN_PROGRESS",
 	"CUSTOM_CONFIG_INVALID",
 	"CUSTOM_HOST_LIMIT",
+	"CUSTOM_NO_SPECTATORS",
 	-- Party
 	"PARTY_NOT_LEADER",
 	"PARTY_NOT_MEMBER",
@@ -124,6 +125,7 @@ local MAP: { [string]: { [string]: Code } } = {
 		invalidConfig = "CUSTOM_CONFIG_INVALID",
 		hostLimit = "CUSTOM_HOST_LIMIT",
 		codeTaken = "BUSY",
+		spectatorsDisabled = "CUSTOM_NO_SPECTATORS",
 	},
 	party = {
 		partiesDisabled = "FEATURE_DISABLED",

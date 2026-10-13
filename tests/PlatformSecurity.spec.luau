@@ -186,4 +186,50 @@ return {
 		Expect.equal(MatchAdmission.identify(match.ctx, "", LIVE), nil)
 		Expect.equal(MatchAdmission.identify(match.ctx, "psid-404", LIVE), nil)
 	end,
+
+	["Custom spectators fill seats above the player cap, never past 16, only when enabled"] = function()
+		local backend = shared()
+		local hub = on(backend, "hub-a")
+		hub.join(1)
+		local created = hub.request(1, "custom.create", {
+			config = {
+				modeId = "keep_the_pumpkin",
+				mapId = "greybox_arena",
+				maxPlayers = 2,
+				spectatorsEnabled = true,
+			},
+		})
+		local code = created.data.code
+		for id = 20, 40 do
+			hub.join(id)
+		end
+		Expect.truthy(hub.request(20, "custom.join", { code = code, spectate = true }).ok)
+		local _, record = hub.ctx.stores.customs.get("c:" .. code)
+		local match = on(backend, "match-1", "Match")
+		local state =
+			MatchAdmission.identify(match.ctx, record.privateServerId, LIVE) :: MatchAdmission.State
+		Expect.falsy(MatchAdmission.arrive(match.ctx, state, 1, LIVE).spectator)
+		Expect.falsy(MatchAdmission.arrive(match.ctx, state, 2, LIVE).spectator)
+		local seated = 0
+		for id = 20, 40 do
+			local admission = MatchAdmission.arrive(match.ctx, state, id, LIVE)
+			if admission.admit then
+				Expect.truthy(admission.spectator)
+				seated += 1
+			end
+		end
+		Expect.equal(seated, 14) -- 2 players + 14 spectators = 16
+		-- Without the option, spectating is refused at the code.
+		hub.join(50)
+		local plain = hub.request(
+			50,
+			"custom.create",
+			{ config = { modeId = "keep_the_pumpkin", mapId = "greybox_arena" } }
+		)
+		hub.join(51)
+		Expect.equal(
+			hub.request(51, "custom.join", { code = plain.data.code, spectate = true }).code,
+			"CUSTOM_NO_SPECTATORS"
+		)
+	end,
 }

@@ -128,6 +128,7 @@ function CustomStore.create(
 				privateServerId = privateServerId,
 				customCode = code,
 				capacity = config.maxPlayers,
+				spectators = config.spectatorsEnabled,
 				createdAt = now,
 				closed = false,
 			})
@@ -142,7 +143,8 @@ function CustomStore.join(
 	ctx: Ports.Context,
 	userId: number,
 	text: unknown,
-	live: LiveConfig.Config
+	live: LiveConfig.Config,
+	spectate: boolean?
 ): JoinResult
 	local code = CustomGameCode.normalize(text)
 	if not code then
@@ -178,6 +180,15 @@ function CustomStore.join(
 		local holds = SeatHolds.prune(old.holds, now)
 		local check: CustomGameRegistry.Entry = table.clone(old.entry)
 		check.players += SeatHolds.count(holds, now)
+		if spectate then
+			-- Spectators skip the player cap (the Match server enforces the 16 ceiling) but not
+			-- privacy, expiry or closing.
+			if not check.config.spectatorsEnabled then
+				failure = "spectatorsDisabled"
+				return nil
+			end
+			check.players = 0
+		end
 		local registry: CustomGameRegistry.Registry = { byCode = { [code] = check } }
 		local _, why = CustomGameRegistry.resolve(registry, code, now, friend)
 		if why then

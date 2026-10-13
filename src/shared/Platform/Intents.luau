@@ -35,7 +35,7 @@ export type Intent =
 	| "query.stats"
 	| "report.submit"
 
-type FieldKind = "id" | "userId" | "code" | "int" | "enum" | "table" | "text"
+type FieldKind = "id" | "userId" | "code" | "int" | "enum" | "table" | "text" | "bool"
 
 type Field = {
 	kind: FieldKind,
@@ -57,7 +57,10 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 	["ranked.cancel"] = {},
 	["ranked.playAgain"] = {},
 	["custom.create"] = { config = { kind = "table" } },
-	["custom.join"] = { code = { kind = "code", max = 16 } },
+	["custom.join"] = {
+		code = { kind = "code", max = 16 },
+		spectate = { kind = "bool", optional = true },
+	},
 	["custom.leave"] = {},
 	["hub.return"] = {},
 	["reward.daily"] = {},
@@ -137,6 +140,8 @@ local function validField(field: Field, value: any): boolean
 		return typeof(value) == "string" and table.find(field.values or {}, value) ~= nil
 	elseif kind == "table" then
 		return typeof(value) == "table"
+	elseif kind == "bool" then
+		return typeof(value) == "boolean"
 	end
 	return false
 end
