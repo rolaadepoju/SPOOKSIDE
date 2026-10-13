@@ -109,6 +109,7 @@ The server freezes one `MatchResult` per match (`src/shared/Match/MatchResult.lu
 - Level curve, XP per match (participation + placement + objective), Coins per match, Mastery XP per match are config tables.
 - Ranked unlock target Level 10 ([[RANKED_SYSTEM]]).
 - Beginner graduation at Level 5 (LOCKED).
+- Implemented in `src/shared/Profile/Progression.luau`: level curve `300 + 75 × (L − 1)` XP capped at 2,500 per level (max level 200), Mastery `400 + 100 × (L − 1)` (max 50). These numbers are first-pass placeholders for tuning. `MatchSettlement` converts banked XP into levels after the base grant and records graduation (`Beginner.Graduated`, `GraduatedAt`) the first time Level 5 is reached; the move to the Hub still happens only after results and rewards.
 
 ## 10. Leaderboards (FUTURE)
 

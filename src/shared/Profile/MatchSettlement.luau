@@ -16,6 +16,7 @@ local MatchResult = require(Shared.Match.MatchResult)
 local MatchRewards = require(Shared.Match.MatchRewards)
 local RankedMath = require(Shared.Ranked.RankedMath)
 local ProfileSchema = require(script.Parent.ProfileSchema)
+local Progression = require(script.Parent.Progression)
 local RewardLedger = require(script.Parent.RewardLedger)
 local StatsRecorder = require(script.Parent.StatsRecorder)
 
@@ -37,6 +38,8 @@ export type Summary = {
 	rewards: MatchRewards.Breakdown?,
 	statsWritten: { string },
 	ranked: RankedLine?,
+	levels: Progression.LevelResult?,
+	mastery: Progression.MasteryResult?,
 }
 
 -- What the server knows about the lobby for Ranked math (hidden MMR by userId).
@@ -132,17 +135,15 @@ function MatchSettlement.settle(
 		coins = if grants.coins then rewards.coins else 0,
 	}, now)
 	summary.statsWritten = StatsRecorder.record(profile, result, userId, nil)
+	if grants.xp then
+		summary.levels = Progression.applyLevels(profile, now)
+	end
 
 	if grants.mastery or grants.battlePassXp then
 		local granted = RewardLedger.grant(profile, keys.progress, "match", {}, now)
 		if granted then
 			if grants.mastery then
-				local track = profile.MonsterMastery[entry.monster]
-				if not track then
-					track = { XP = 0, Level = 1, Claimed = {} }
-					profile.MonsterMastery[entry.monster] = track
-				end
-				track.XP += rewards.masteryXp
+				summary.mastery = Progression.addMastery(profile, entry.monster, rewards.masteryXp)
 			end
 			if grants.battlePassXp then
 				profile.BattlePass.XP += rewards.passXp
