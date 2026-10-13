@@ -40,6 +40,7 @@ Waiting → Loadout → Locked → Loading → Intro → Countdown → Live → 
 | `Outro` → `Podium` → `Scoreboard` → `Rewards` | Presentation of the frozen result. Rewards are already committed. |
 | `Closed` | Ranked: PLAY AGAIN / RETURN TO HUB. Casual: back to Current Game or Hub. |
 
+- Code: `src/shared/Match/MatchLifecycle.luau` (pure, server-time driven; specs in `tests/Lifecycle.spec.luau`). Phases advance on server time alone; presentation cues are published but never awaited, and the result is frozen and settled on entering `Ending`, before any outro or reward screen.
 - **LOCKED:** state transitions happen only on the server. Clients receive the state and a server timestamp for the phase deadline.
 - **LOCKED:** the match result is a frozen `MatchResult` value ([[PLAYER_DATA_AND_PROGRESSION]] §8). Presentation, rewards, stats and RP all read the same frozen value.
 

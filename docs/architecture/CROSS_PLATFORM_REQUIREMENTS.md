@@ -41,6 +41,8 @@ Working default bindings (TUNABLE):
 - Gamepad camera uses stick sensitivity curves; touch uses drag on the free screen area. Equivalent visibility across platforms.
 - Reduced Camera Motion and Camera Shake settings scale every authored impulse and FOV punch.
 
+Code: `src/shared/Input/CameraConfig.luau` (zoom limits shared by every platform, minimum zoom above first person, FOV punch cap) and `src/shared/Input/ControlSettings.luau` (per-device sensitivity, gamepad deadzone, invert, zoom preference, Reduced Camera Motion, Camera Shake, UI scale, mobile button size, volumes; `sanitize` clamps untrusted values). Specs: `tests/Controls.spec.luau`.
+
 ## 4. UI (LOCKED rules, visuals Figma-owned)
 
 - All production UI comes from Figma ([[FIGMA_UX_MAP]]), designed per Desktop, Mobile and Console/TV.

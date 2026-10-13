@@ -58,6 +58,10 @@ XP → Coins → placement/objective bonuses → Monster Mastery → Battle Pass
 
 Rewards are **already committed** on the server when shown. Skipping the presentation never loses anything.
 
+## 6b. Cue contract (implemented)
+
+`src/shared/Match/MatchLifecycle.luau` publishes one cue per phase entry: `LoadoutSelect`, `LoadingTransition`, `MapIntro`, `Countdown`, `MatchStart`, `MatchEnding`, `MapOutro`, `TopThree`, `Scoreboard`, `Rewards`, `ReturnOrRequeue`. Mid-match Casual joiners get `JoinTransition` and `JoinInProgressOverlay` instead (never `MapIntro`). No cue is acknowledged: a client that fails to present cannot hold the match.
+
 ## 7. Sync model (LOCKED)
 
 - Server sends `{ phase, phaseEndsAt (server time), result? }` once per transition.
