@@ -23,6 +23,7 @@ export type ObjectiveState = {
 	scores: { [TeamId]: number },
 	stats: { [number]: { [string]: number } },
 	winner: TeamId?,
+	overtime: boolean, -- sudden death: the next capture wins
 }
 
 export type Rules = typeof(require(script.Parent.CaptureThePumpkin))
@@ -36,7 +37,7 @@ function CaptureObjective.new(teamCount: number): ObjectiveState
 		pumpkins[team] = { state = "home" }
 		scores[team] = 0
 	end
-	return { pumpkins = pumpkins, scores = scores, stats = {}, winner = nil }
+	return { pumpkins = pumpkins, scores = scores, stats = {}, winner = nil, overtime = false }
 end
 
 local function count(state: ObjectiveState, userId: number, key: string)
@@ -123,7 +124,7 @@ function CaptureObjective.reachBase(
 	state.pumpkins[owner] = { state = "home" }
 	state.scores[team] += 1
 	count(state, carrier, "captures")
-	if state.scores[team] >= rules.CAPTURES_TO_WIN then
+	if state.overtime or state.scores[team] >= rules.CAPTURES_TO_WIN then
 		state.winner = team
 	end
 	return true, "captured"
@@ -141,6 +142,27 @@ function CaptureObjective.autoReturn(state: ObjectiveState, now: number, rules: 
 	end
 	table.sort(returned)
 	return returned
+end
+
+-- The match timer ran out. Returns the outcome: a winner, or "overtime" (sudden death: the next
+-- capture wins) when tied and overtime is on, or "draw".
+function CaptureObjective.timeUp(
+	state: ObjectiveState,
+	rules: Rules
+): ("winner" | "overtime" | "draw", TeamId?)
+	if state.winner then
+		return "winner", state.winner
+	end
+	local leader = CaptureObjective.leader(state)
+	if leader then
+		state.winner = leader
+		return "winner", leader
+	end
+	if rules.OVERTIME.enabled and not state.overtime then
+		state.overtime = true
+		return "overtime", nil
+	end
+	return "draw", nil
 end
 
 -- Leading team, or nil when tied (overtime decides).
