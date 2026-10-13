@@ -1,0 +1,174 @@
+--!strict
+-- The platform's periodic work and player lifecycle on one server, engine-free (the Roblox
+-- bootstrap calls these from Heartbeat/PlayerAdded/PlayerRemoving).
+--
+--   tick: teleport timeouts, Ranked matchmaking (Hubs, under the per-mode lease), assignment
+--         polling for players queued from this server, ticket refresh, party cleanup.
+--   playerAdded / route: adopt a travelling party, then ArrivalRouter after the profile loads.
+--   playerRemoving: release everything the player held on this server.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local FeatureFlags = require(Shared.Flags.FeatureFlags)
+local ModeCatalog = require(Shared.Modes.ModeCatalog)
+local PartyRegistry = require(Shared.Parties.PartyRegistry)
+local ArrivalRouter = require(script.Parent.ArrivalRouter)
+local MatchDirectory = require(script.Parent.MatchDirectory)
+local PartyTravel = require(script.Parent.PartyTravel)
+local PlatformServer = require(script.Parent.PlatformServer)
+local RankedStore = require(script.Parent.RankedStore)
+local RateLimiter = require(script.Parent.RateLimiter)
+local MembershipService = require(script.Parent.MembershipService)
+local TeleportCoordinator = require(script.Parent.TeleportCoordinator)
+
+type Server = PlatformServer.Server
+
+local PlatformRuntime = {}
+
+-- Ranked modes that can be matched right now.
+function PlatformRuntime.rankedModes(server: Server): { string }
+	local modes = {}
+	if
+		not FeatureFlags.enabled(server.live.flags, "ranked")
+		or server.live.flags.maintenance == true
+	then
+		return modes
+	end
+	local disabled = FeatureFlags.disabledSet(server.live.flags)
+	for _, mode in ModeCatalog.all() do
+		if mode.rankedEligible and ModeCatalog.isPlayable(mode.id, disabled) then
+			table.insert(modes, mode.id)
+		end
+	end
+	return modes
+end
+
+-- Sends players queued from this server to their assigned Ranked match.
+function PlatformRuntime.pollAssignments(server: Server)
+	local ctx = server.ctx
+	for leader, _modeId in table.clone(server.queued) do
+		local entry = RankedStore.assignment(ctx, leader)
+		if not entry then
+			RankedStore.refresh(ctx, leader)
+			continue
+		end
+		local party = PartyRegistry.partyOf(server.parties, leader)
+		local travellers = {}
+		local candidates: { number } = if party then party.members else { leader }
+		local expected: { number } = entry.expectedPlayers or {}
+		for _, userId in candidates do
+			if ctx.players.isHere(userId) and table.find(expected, userId) then
+				table.insert(travellers, userId)
+			end
+		end
+		server.queued[leader] = nil
+		if party then
+			PartyRegistry.setQueue(server.parties, party.leaderUserId, "teleporting", "ranked")
+			PartyTravel.depart(ctx, party)
+		end
+		local matchId = entry.matchId
+		for _, userId in travellers do
+			ctx.push.send(
+				userId,
+				"queue",
+				{ state = "matchFound", modeId = entry.modeId, mapId = entry.mapId }
+			)
+		end
+		TeleportCoordinator.send(server.coordinator, {
+			purpose = "ranked",
+			userIds = travellers,
+			target = MatchDirectory.target(entry),
+			matchId = matchId,
+			partyId = if party then party.partyId else nil,
+			stillValid = function()
+				local current = MatchDirectory.byMatchId(ctx, matchId)
+				return current ~= nil and not current.closed
+			end,
+		})
+	end
+end
+
+function PlatformRuntime.tick(server: Server)
+	local ctx = server.ctx
+	TeleportCoordinator.tick(server.coordinator)
+	if server.role == "Hub" then
+		for _, modeId in PlatformRuntime.rankedModes(server) do
+			RankedStore.runMatchmaking(ctx, modeId, server.live, server.env.seasonId)
+		end
+	end
+	PlatformRuntime.pollAssignments(server)
+	for _, userId in ctx.players.list() do
+		PartyRegistry.touch(server.parties, userId, ctx.clock.now())
+	end
+	PartyRegistry.cleanup(server.parties, server.live, ctx.clock.now())
+end
+
+-- A player arrived. `partyHint` is the partyId from teleport data: only a hint, the party itself
+-- is read from the store and rebuilt from members physically present.
+function PlatformRuntime.playerAdded(server: Server, userId: number, partyHint: string?)
+	if typeof(partyHint) == "string" and #partyHint <= 96 and server.role ~= "Match" then
+		PartyTravel.adopt(server.ctx, server.parties, partyHint)
+	end
+	local _ = userId
+end
+
+-- After the persistence layer loaded the profile: decide and act on the player's place.
+function PlatformRuntime.route(server: Server, userId: number): ArrivalRouter.Decision
+	if server.role == "Match" then
+		return { action = "stay", runGraduation = false, reason = "match", degraded = false }
+	end
+	local decision = ArrivalRouter.decide(server.ctx, userId, server.role)
+	if decision.action == "teleport" and decision.target and decision.purpose then
+		local deadlineMatch = decision.matchId
+		local sent = TeleportCoordinator.send(server.coordinator, {
+			purpose = decision.purpose,
+			userIds = { userId },
+			target = decision.target,
+			matchId = decision.matchId,
+			stillValid = if decision.purpose == "reconnect"
+				then function()
+					local entry = deadlineMatch
+						and MatchDirectory.byMatchId(server.ctx, deadlineMatch)
+					return entry ~= nil and not entry.closed
+				end
+				else nil,
+		})
+		if not sent.ok then
+			decision.action = "stay"
+			decision.reason = "teleportFailed"
+		end
+	end
+	if decision.action == "stay" and decision.runGraduation then
+		server.ctx.push.send(userId, "graduation", { pending = true })
+	end
+	return decision
+end
+
+function PlatformRuntime.playerRemoving(server: Server, userId: number)
+	local teleporting = TeleportCoordinator.isPending(server.coordinator, userId)
+	TeleportCoordinator.left(server.coordinator, userId)
+	RateLimiter.forget(server.limiter, userId)
+	MembershipService.forget(server.membership, userId)
+	if server.queued[userId] and not teleporting then
+		RankedStore.cancel(server.ctx, userId)
+		server.queued[userId] = nil
+	end
+	if not teleporting then
+		PartyRegistry.leave(server.parties, userId)
+	else
+		-- Travelled with the party: drop the local copy without dissolving the snapshot.
+		local party = PartyRegistry.partyOf(server.parties, userId)
+		if party then
+			local index = table.find(party.members, userId)
+			if index then
+				table.remove(party.members, index)
+			end
+			server.parties.byUser[userId] = nil
+			if #party.members == 0 then
+				server.parties.parties[party.partyId] = nil
+			end
+		end
+	end
+end
+
+return table.freeze(PlatformRuntime)
