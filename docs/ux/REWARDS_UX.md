@@ -20,7 +20,7 @@ Presentation and interaction for every non-match reward. Back to [UX_SPEC_INDEX]
 | Claimable | Tile/card with carved glow (≤ 1 Hz), **Claim** | Press |
 | Pending | Button shows blinking eyes; tile locked; one request only | Server answer, or 10 s timeout → Failed |
 | Success | Tile flips/stamps (`motion/emphasis` → `motion/stamp`); amounts fly to their chips (Coins chip, XP ring, Pass XP); **receipt line** under the tile: `+50 Coins added` | 1.5 s, then the claimed state |
-| Already claimed | (`REWARD_ALREADY_CLAIMED`) silently switch to claimed + toast `Already collected.` | — |
+| Already claimed | (`REWARD_ALREADY_CLAIMED`) silently switch to claimed + toast `Already collected.` | n/a |
 | Failed | Inline `Couldn't collect. Try again.` and **Try again**; nothing is shown as granted | Retry |
 
 Multiple claimables in one screen get **Claim all** (one request per item behind the scenes, revealed together; a partial failure leaves the failed items claimable).
@@ -50,12 +50,12 @@ A short path of lanterns, one per entry in the sequence (length from data), each
 | ID | Entry (`rewards.daily` status) | Player sees | Interaction | Exit | Failure | Platforms |
 |---|---|---|---|---|---|---|
 | `DR-01` Claimable | `claimable` | The next lantern unlit but glowing; its tile in claimable state; `Today's gift` | **Claim** | Success → `DR-03` | §1.1 | Phone: Claim in the right thumb zone; console: initial focus on Claim |
-| `DR-02` Pending | Claim sent | Claim pattern pending | — | — | Timeout → Failed | — |
-| `DR-03` Claimed today | `claimable` false after a claim today | All lanterns up to today lit; the next tile visible, dimmed: `Next gift in 6h 12m` (from `nextClaimAt`, local countdown) | None | Day rolls over → `DR-01` | — | — |
-| `DR-04` Major milestone | The claimable entry is the sequence's last | Bigger lantern, `Big gift today!`; claim reveal adds a short candle burst (off under Reduced Flash) | Claim | `DR-03` | — | — |
-| `DR-05` Disabled | `enabled` false (`FEATURE_DISABLED`) | Tab hidden. If the player had the panel open: `Daily gifts are resting. Back soon.` | — | — | — | — |
-| `DR-06` Profile not ready | `PROFILE_NOT_READY` | Skeleton path, Claim disabled with `Loading your stuff…` | — | Ready → `DR-01`/`DR-03` | — | — |
-| `DR-07` Read-only profile | Read-only | Claim disabled: `Your progress can't save right now.` | — | — | — | — |
+| `DR-02` Pending | Claim sent | Claim pattern pending | n/a | n/a | Timeout → Failed | n/a |
+| `DR-03` Claimed today | `claimable` false after a claim today | All lanterns up to today lit; the next tile visible, dimmed: `Next gift in 6h 12m` (from `nextClaimAt`, local countdown) | None | Day rolls over → `DR-01` | n/a | n/a |
+| `DR-04` Major milestone | The claimable entry is the sequence's last | Bigger lantern, `Big gift today!`; claim reveal adds a short candle burst (off under Reduced Flash) | Claim | `DR-03` | n/a | n/a |
+| `DR-05` Disabled | `enabled` false (`FEATURE_DISABLED`) | Tab hidden. If the player had the panel open: `Daily gifts are resting. Back soon.` | n/a | n/a | n/a | n/a |
+| `DR-06` Profile not ready | `PROFILE_NOT_READY` | Skeleton path, Claim disabled with `Loading your stuff…` | n/a | Ready → `DR-01`/`DR-03` | n/a | n/a |
+| `DR-07` Read-only profile | Read-only | Claim disabled: `Your progress can't save right now.` | n/a | n/a | n/a | n/a |
 
 Copy: `daily.title` "Daily gift", `daily.claim` "Claim", `daily.next` "Next gift in {time}", `daily.big` "Big gift today!", `daily.round` "Round {n}". Never: "Day 3 of 7", "Come back tomorrow or lose…".
 
@@ -73,12 +73,12 @@ Four moon phases in a row (one per milestone, count from data): crescent, half, 
 
 | ID | Entry | Player sees | Interaction | Exit | Failure | Platforms |
 |---|---|---|---|---|---|---|
-| `PT-01` In progress | Credited seconds below the next milestone | Moons up to the last reached are full; `Next: 45 min · 40 Coins` | Info (`?`) | — | — | — |
-| `PT-02` Milestone ready | Credited ≥ a milestone not yet claimed | That moon glows; **Claim** (and in post-match results, [POST_MATCH_UX](POST_MATCH_UX.md) §4) | Claim | Claimed → `PT-01`/`PT-04` | §1.1; `REWARD_NOT_READY` → refresh | — |
-| `PT-03` Paused (inactive) | The player is in the Hub, First Haunt between matches, or a Custom | A small "paused" moon icon beside the progress: `Counts during official matches` | — | Next official match | — | — |
-| `PT-04` Done for today | All milestones claimed | Full moon lit; `All playtime gifts collected today.` and `New moon in 5h 20m` (local time to the UTC reset). **No further prompt to keep playing.** The Playtime dot never appears again until reset | — | Reset → `PT-01` | — | — |
-| `PT-05` Reset | UTC day changed | Moons empty, `New day, new moon.` (only if the panel is open at reset) | — | `PT-01` | — | — |
-| `PT-06` Disabled | Flag off | Tab hidden | — | — | — | — |
+| `PT-01` In progress | Credited seconds below the next milestone | Moons up to the last reached are full; `Next: 45 min · 40 Coins` | Info (`?`) | n/a | n/a | n/a |
+| `PT-02` Milestone ready | Credited ≥ a milestone not yet claimed | That moon glows; **Claim** (and in post-match results, [POST_MATCH_UX](POST_MATCH_UX.md) §4) | Claim | Claimed → `PT-01`/`PT-04` | §1.1; `REWARD_NOT_READY` → refresh | n/a |
+| `PT-03` Paused (inactive) | The player is in the Hub, First Haunt between matches, or a Custom | A small "paused" moon icon beside the progress: `Counts during official matches` | n/a | Next official match | n/a | n/a |
+| `PT-04` Done for today | All milestones claimed | Full moon lit; `All playtime gifts collected today.` and `New moon in 5h 20m` (local time to the UTC reset). **No further prompt to keep playing.** The Playtime dot never appears again until reset | n/a | Reset → `PT-01` | n/a | n/a |
+| `PT-05` Reset | UTC day changed | Moons empty, `New day, new moon.` (only if the panel is open at reset) | n/a | `PT-01` | n/a | n/a |
+| `PT-06` Disabled | Flag off | Tab hidden | n/a | n/a | n/a | n/a |
 
 **Explanation tooltip** (`?`, `Note/Ink`): `Time counts after each official match you play. Hub time, Custom games and idle time don't count. Gifts stop at 90 minutes. New moon every day.`
 
@@ -106,13 +106,13 @@ Daily tab: three cards stacked (easy → hard), then the reset line `New challen
 
 | ID | Entry | Player sees | Interaction | Exit | Failure | Platforms |
 |---|---|---|---|---|---|---|
-| `CH-01` In progress | `progress < target` | Progress bar `35 / 60`; reward chips | Info | — | — | — |
-| `CH-02` Complete, claimable | `progress ≥ target`, not claimed | Card glows; **Claim** | Claim | `CH-03` | §1.1 (`REWARD_NOT_READY` → refresh) | — |
-| `CH-03` Claimed | Claimed | Seal stamp `Done`; card dims; Pass XP flies to the Pass entry | — | Period ends | — | — |
-| `CH-04` Expired unclaimed | Period ended while complete | Not shown after reset (today the claim is lost, D-11). Mitigation: completion is announced in results with a one-tap claim | — | — | — | — |
-| `CH-05` Not active / Custom | Viewing from a Custom lobby | Footer: `Custom games don't count for challenges.` | — | — | — | — |
-| `CH-06` Disabled | `challenges` flag off | Section hidden from the menu | — | — | — | — |
-| `CH-07` Reroll (concept, FUTURE) | Once per day per player | **Swap** on one unclaimed, unstarted daily: the card flips to another challenge of the same difficulty | Swap | — | Needs a profile field and a product decision (Q-12) | — |
+| `CH-01` In progress | `progress < target` | Progress bar `35 / 60`; reward chips | Info | n/a | n/a | n/a |
+| `CH-02` Complete, claimable | `progress ≥ target`, not claimed | Card glows; **Claim** | Claim | `CH-03` | §1.1 (`REWARD_NOT_READY` → refresh) | n/a |
+| `CH-03` Claimed | Claimed | Seal stamp `Done`; card dims; Pass XP flies to the Pass entry | n/a | Period ends | n/a | n/a |
+| `CH-04` Expired unclaimed | Period ended while complete | Not shown after reset (today the claim is lost, D-11). Mitigation: completion is announced in results with a one-tap claim | n/a | n/a | n/a | n/a |
+| `CH-05` Not active / Custom | Viewing from a Custom lobby | Footer: `Custom games don't count for challenges.` | n/a | n/a | n/a | n/a |
+| `CH-06` Disabled | `challenges` flag off | Section hidden from the menu | n/a | n/a | n/a | n/a |
+| `CH-07` Reroll (concept, FUTURE) | Once per day per player | **Swap** on one unclaimed, unstarted daily: the card flips to another challenge of the same difficulty | Swap | n/a | Needs a profile field and a product decision (Q-12) | n/a |
 
 **In matches:** no challenge pop-ups during `Live`. Progress is counted from the frozen result, so it appears in the post-match Rewards step as lines (`Steal a pumpkin 3 times · 2 / 3`) and as a completion stamp with a one-tap **Claim** ([POST_MATCH_UX](POST_MATCH_UX.md) §4).
 
@@ -145,12 +145,12 @@ Daily tab: three cards stacked (easy → hard), then the reset line `New challen
 
 | ID | Entry | Player sees | Interaction | Exit | Failure |
 |---|---|---|---|---|---|
-| `BP-01` Track | Pass open, season running, flag on | §5.2 | Browse, claim | — | `query.hub.battlePass` absent → `BP-06` |
+| `BP-01` Track | Pass open, season running, flag on | §5.2 | Browse, claim | n/a | `query.hub.battlePass` absent → `BP-06` |
 | `BP-02` Tier claimable | Tier reached, track claimable (Free; Premium if owned) | Tile glows; **Claim** on the tile; Claim all counter | Claim | Claimed | `REWARD_NOT_READY` (`tierLocked`), `PREMIUM_REQUIRED`, `REWARD_ALREADY_CLAIMED`, `SEASON_MISMATCH` ([ERROR_STATES_UX](ERROR_STATES_UX.md)) |
-| `BP-03` Tier up (post-match) | Pass XP crossed a tier | Results line `Pass tier 15!` with the tier's Free tile preview ([POST_MATCH_UX](POST_MATCH_UX.md) §4) | — | — | — |
-| `BP-04` Last week | ≤ 7 days left | Header turns amber: `7 days left`. One toast on the first Hub arrival in the last week (seen-flag F-03), never again | — | — | — |
-| `BP-05` Season ended | Season rolled | `Season 1 has ended.` with the player's final tier; then the new season intro (`HUB-12`) | See the new Pass | — | Unclaimed tiers: policy Q-09 |
-| `BP-06` No season / disabled | No running pass or `battlePass` flag off | Pass hidden from the menu | — | — | — |
+| `BP-03` Tier up (post-match) | Pass XP crossed a tier | Results line `Pass tier 15!` with the tier's Free tile preview ([POST_MATCH_UX](POST_MATCH_UX.md) §4) | n/a | n/a | n/a |
+| `BP-04` Last week | ≤ 7 days left | Header turns amber: `7 days left`. One toast on the first Hub arrival in the last week (seen-flag F-03), never again | n/a | n/a | n/a |
+| `BP-05` Season ended | Season rolled | `Season 1 has ended.` with the player's final tier; then the new season intro (`HUB-12`) | See the new Pass | n/a | Unclaimed tiers: policy Q-09 |
+| `BP-06` No season / disabled | No running pass or `battlePass` flag off | Pass hidden from the menu | n/a | n/a | n/a |
 | `BP-07` Premium Pass offer (FUTURE) | Purchase entry exists | **Premium Pass** button in the header only; its page lists the Premium cosmetics. No pop-ups after claims, no "you missed X Premium rewards" counters | Purchase via Roblox's prompt | Ownership granted after the receipt is saved | `ERR-16` purchase processing |
 
 ### 5.4 Catch-up, bonus weeks and late-season missions (UX hooks only)
@@ -174,9 +174,9 @@ Rules for any catch-up UX: framed as a gift ("Bonus week!"), never as guilt ("Yo
 | ID | Entry | Player sees | Interaction | Exit | Failure |
 |---|---|---|---|---|---|
 | `PRM-01` Member, claimable | Server verifies membership at claim time; monthly or welcome unclaimed | Card: `Premium perk: a monthly gift of Coins.` (+ cosmetic once content exists) **Claim** | Claim | `PRM-02` | `REWARD_VERIFYING` → `PRM-04` |
-| `PRM-02` Member, claimed | Claimed this month | `Thanks for being Premium! Next gift {month}.` | — | Month rolls | — |
-| `PRM-03` Not a member | Not Premium | Neutral info card: `Roblox Premium members get a small monthly Coin gift here.` **Learn about Premium** opens Roblox's own Premium prompt (no custom upsell art, no countdowns). The card never says "power", "Ranked", "faster" or "better" | Optional | — | — |
-| `PRM-04` Checking | `REWARD_VERIFYING` | `Checking your membership…` then auto-retry once; then `Couldn't check right now. Try again in a bit.` | Try again | — | — |
+| `PRM-02` Member, claimed | Claimed this month | `Thanks for being Premium! Next gift {month}.` | n/a | Month rolls | n/a |
+| `PRM-03` Not a member | Not Premium | Neutral info card: `Roblox Premium members get a small monthly Coin gift here.` **Learn about Premium** opens Roblox's own Premium prompt (no custom upsell art, no countdowns). The card never says "power", "Ranked", "faster" or "better" | Optional | n/a | n/a |
+| `PRM-04` Checking | `REWARD_VERIFYING` | `Checking your membership…` then auto-retry once; then `Couldn't check right now. Try again in a bit.` | Try again | n/a | n/a |
 
 Membership is never displayed as a stored fact (it is verified at claim time, [[HUB_AND_BEGINNER]] §2), so the card is phrased around the claim, not "You are Premium".
 
@@ -190,9 +190,9 @@ Never interrupts gameplay: the card lives in Rewards → Perks and Help → Comm
 |---|---|---|---|---|---|
 | `GRP-01` Not joined | Server check: not a member | Card with the community banner art: `Join the RolaWorks community for a founding banner and 250 Coins.` **Open group** (the platform's own group prompt; confirm the API in Studio) and **I joined, check again** | Either | Check → `GRP-02` or stays | `GROUP_NOT_MEMBER` → `Not seeing you in the group yet. It can take a minute.` |
 | `GRP-02` Joined, not claimed | Member, unclaimed | `Welcome, founder!` **Claim** | Claim | `GRP-03` | §1.1 |
-| `GRP-03` Claimed | Claimed | `Founding member` badge shown on the card; tile stamped | — | — | — |
-| `GRP-04` Verification unavailable | `REWARD_VERIFYING` / `SERVICE_UNAVAILABLE` | `Can't check right now. Try again in a bit.` | Try again | — | — |
-| `GRP-05` Not configured | `GROUP_NOT_CONFIGURED` (group id still 0) | The card and the Perks entry are **hidden** | — | — | — |
+| `GRP-03` Claimed | Claimed | `Founding member` badge shown on the card; tile stamped | n/a | n/a | n/a |
+| `GRP-04` Verification unavailable | `REWARD_VERIFYING` / `SERVICE_UNAVAILABLE` | `Can't check right now. Try again in a bit.` | Try again | n/a | n/a |
+| `GRP-05` Not configured | `GROUP_NOT_CONFIGURED` (group id still 0) | The card and the Perks entry are **hidden** | n/a | n/a | n/a |
 
 ## 8. Reward receipt (shared, SPEC)
 

@@ -24,7 +24,7 @@ Event definitions: [UX_ANALYTICS_PLAN](UX_ANALYTICS_PLAN.md) §3.
 |---|---|
 | Levels 1–4 play in the Beginner place, a real SPOOKSIDE neighbourhood ("First Haunt"), never a sterile box. | LOCKED, [MODES_AND_MATCH_FLOW](../architecture/MODES_AND_MATCH_FLOW.md) §9 |
 | Teach through play, not text walls. | LOCKED, same |
-| Beginner matches are official Casual matches for rewards (XP, Coins, Mastery, Pass XP, challenges, stats). | LOCKED, same; [[HUB_AND_BEGINNER]] |
+| Beginner matches are official Casual matches for rewards (XP, Coins, Mastery; as official Casual matches they also feed the rest of the Casual reward matrix), with beginner-friendly tuning. | LOCKED, same; [PLAYER_DATA_AND_PROGRESSION](../architecture/PLAYER_DATA_AND_PROGRESSION.md) §7; [[HUB_AND_BEGINNER]] |
 | Level 5 never moves a player mid-match: finish → results → rewards → graduation → Hub. | LOCKED, [PLACE_AND_MATCH_ARCHITECTURE](../architecture/PLACE_AND_MATCH_ARCHITECTURE.md) §2 |
 | Graduated or Level 5+ players are never admitted to Beginner. | LOCKED, [PLATFORM_AND_META_SERVICES](../architecture/PLATFORM_AND_META_SERVICES.md) §3 |
 | Tutorial stages advance only on server-observed events, persist in `Tutorial.Steps`, resume at the first unfinished stage. | LOCKED, `Tutorial/TutorialFlow` |
@@ -105,7 +105,7 @@ The Yard follows the **existing `TutorialFlow` stage order exactly**, so no runt
 
 | # | Stage id (event) | Station | Prompt (`tutorial.*`) | Success (server-observed) |
 |---|---|---|---|---|
-| 1 | `intro` (`IntroSeen`) | Porch | — (the reveal and pick) | Reveal ended or skipped |
+| 1 | `intro` (`IntroSeen`) | Porch | None (the reveal and pick) | Reveal ended or skipped |
 | 2 | `movement` (`Moved`) | Lantern path | `[Stick] Follow the lanterns` | Walked a short distance (RECOMMENDATION: ≥ 8 studs) |
 | 3 | `jump` (`Jumped`) | Crooked fence | `[Jump] Hop the fence` | A jump |
 | 4 | `dash` (`Dashed`) | Leaf pile | `[Dash] Dash through the leaves` | A dash |
@@ -252,14 +252,14 @@ Lessons that only make sense with other players are taught **when they first bec
 |---|---|---|---|
 | `TIP-01` | Map intro objective card in a Beginner match | `Hold the pumpkin to score. First to 45 wins.` (target from mode config) | The intro's objective card, Beginner variant |
 | `TIP-02` | First time the player gains the pumpkin in a match | `You're scoring! Keep away from them.` | Score element glows |
-| `TIP-03` | First light hit taken while carrying (kept it) | `Light hits can't knock it loose.` | — |
-| `TIP-04` | First forced drop suffered (heavy hit) | `Heavy hits knock it loose!` | — |
+| `TIP-03` | First light hit taken while carrying (kept it) | `Light hits can't knock it loose.` | n/a |
+| `TIP-04` | First forced drop suffered (heavy hit) | `Heavy hits knock it loose!` | n/a |
 | `TIP-05` | Player's own carried pumpkin passes ~70% heat for the first time in a match | `Too hot! Throw it or it pops.` | The pumpkin's own heat visuals only |
 | `TIP-06` | A pumpkin becomes loose within ~20 studs and the player is not the one who lost it | `Loose pumpkin! Grab it!` | Loose marker pulses once |
-| `TIP-07` | First out-of-bounds reset | `Fell off! You'll be right back.` | — |
+| `TIP-07` | First out-of-bounds reset | `Fell off! You'll be right back.` | n/a |
 | `TIP-08` | Monster Attack unused for 60 s of `Live` in the first 2 matches | `[Attack] Try your Pounce!` (attack name from catalog) | Attack button ring on phone |
 | `TIP-09` | Werewolf only, first time a carrier is within Pounce range | `[Attack] Pounce the carrier!` | Carrier outline flashes once (no strobe) |
-| `TIP-10` | Camera never rotated by the end of match 1's first minute | `[Look] Look around` (drag on phone) | — |
+| `TIP-10` | Camera never rotated by the end of match 1's first minute | `[Look] Look around` (drag on phone) | n/a |
 
 ## 6. Beginner session structure (Levels 1–4)
 
@@ -290,9 +290,9 @@ It is a real multiplayer game from the first match: official rewards, real oppon
 |---|---|---|---|---|---|---|
 | `BEG-01` Beginner HUD (between matches, in First Haunt) | Tutorial complete, no match running for the player | Profile chip (level ring), **Road to Spookside** chip ("Level 3 · 2 to go"), gate status card, PLAY, Monster, Party, Rewards (after match 1), Settings | PLAY / walk to the gate; open Monster to switch; Rewards | Joins the next match | `query.beginner` fails → skeleton then `ERR-01` banner | Phone: one Menu button holds Monster/Party/Rewards/Settings; PLAY + Jump in the right thumb zone |
 | `BEG-02` Road to Spookside | Open from the chip or the signboard in the Yard | A painted path from First Haunt to the lantern bridge: one lantern per level up to the graduation level (read from `graduationLevel`, never hardcoded to 4 posts), the current XP bar, the bridge closed. Copy: `Spookside opens at Level 5` | Close | Back | Zero-state is fine (Level 1, empty bar) | TV: full-screen panel; phone: full-screen |
-| `BEG-03` Yard free play | Tutorial complete and the player is waiting (match in progress, not joinable, or between matches) | All stations stay usable; a practice pumpkin in the Ring; gate countdown ("Next match in 0:40") | Play freely; PLAY joins as soon as possible | Match enters `Waiting`/`Loadout`: note `Match starting! Head to the gate` and the player is pulled in at loadout lock | — | — |
+| `BEG-03` Yard free play | Tutorial complete and the player is waiting (match in progress, not joinable, or between matches) | All stations stay usable; a practice pumpkin in the Ring; gate countdown ("Next match in 0:40") | Play freely; PLAY joins as soon as possible | Match enters `Waiting`/`Loadout`: note `Match starting! Head to the gate` and the player is pulled in at loadout lock | n/a | n/a |
 | `BEG-04` Beginner post-match choice | Beginner match `Closed` | Results and rewards (§6.4 cadence), then **Play again** (primary) and **Back to the Yard** (secondary) | Play again | The server picks: stay for this server's next match, or `beginner.next` to a fresh server ([UX_SPEC_INDEX](UX_SPEC_INDEX.md) D-10; FOLLOW-UP F-19). The player sees only "Finding your next match…" | `beginner.next` refused `MATCH_IN_PROGRESS` → retry silently after `Closed`; `PARTY_NOT_LEADER` → "Your party leader picks the next match" | Same layout as [POST_MATCH_UX](POST_MATCH_UX.md) §5 |
-| `BEG-05` Returning Beginner player | Arrival with tutorial complete, Level < 5 | No reveal, no lessons. Spawn on the porch facing the open gate, note `Welcome back!` for 2 s, PLAY visible | PLAY | Match | — | — |
+| `BEG-05` Returning Beginner player | Arrival with tutorial complete, Level < 5 | No reveal, no lessons. Spawn on the porch facing the open gate, note `Welcome back!` for 2 s, PLAY visible | PLAY | Match | n/a | n/a |
 
 **Join-in-progress in Beginner (RECOMMENDATION, [EARLY_ACCESS_UX_QUESTIONS](EARLY_ACCESS_UX_QUESTIONS.md) Q-06):** allow it with the Casual join-in-progress flow ([HUB_UX](HUB_UX.md) §7.3) and cut-off. A new player who finishes the Yard should not wait up to four minutes for the next match.
 
@@ -357,14 +357,14 @@ Beginner match Live (Level 5 earned at settlement on entering Ending; nothing vi
 | ID | Entry | Player sees | Interaction | Exit | Failure | Platforms |
 |---|---|---|---|---|---|---|
 | `PM-30g` Level 5 beat (results) | Rewards step, the level crosses 5 | The XP bar fills; the level stamp becomes a **bridge lantern** that ignites; `Level 5!` then `Spookside is open.` | None required (presentation-paced) | Rewards step ends | Rewards step cut short by the server phase: the beat jumps to its end state; nothing is lost (rewards are already committed) | Reduced Motion: static stamp + lantern lit |
-| `GRAD-00` Leaving First Haunt | Match `Closed`, graduation pending | Post-match choices replaced by one card: `Spookside is calling…` with the lantern bridge art and a 5 s progress ink line | None | Server teleports with purpose `graduation` | Teleport fails → `ERR-12` then retry; after the retry policy is exhausted the player stays in First Haunt with **Go to Spookside** (retries) and the graduation still pending | — |
+| `GRAD-00` Leaving First Haunt | Match `Closed`, graduation pending | Post-match choices replaced by one card: `Spookside is calling…` with the lantern bridge art and a 5 s progress ink line | None | Server teleports with purpose `graduation` | Teleport fails → `ERR-12` then retry; after the retry policy is exhausted the player stays in First Haunt with **Go to Spookside** (retries) and the graduation still pending | n/a |
 | `LD-GRAD` Graduation travel | Teleport started | Special loading card: the lantern bridge at night, lanterns lighting one by one as loading progresses; no tips | None | Hub arrival | Long load: the art keeps animating slowly; no timeout text before 20 s, then `Still on the way…` | Same everywhere |
 | `GRAD-01` Crossing | Hub arrival with purpose `graduation` and pending | 4 s: from the bridge, lanterns ignite along the Hub's main path (outside-in, like a map intro), the Hub's big moon rises; the player's monster walks through the gate | Skip after 2 s (glyph appears) | → `GRAD-02` | Hub geometry still streaming: start from `GRAD-02` | Reduced Camera Motion: a held wide still with lanterns lighting, then cut |
-| `GRAD-02` Welcome stamp | After `GRAD-01` | `WELCOME TO SPOOKSIDE` stamped (display-xl), then `You're one of us now.` | Skip | → `GRAD-03` | — | TV: centred inside title-safe |
-| `GRAD-03` Graduation reward | A graduation reward is configured | One reward tile flips and stamps (e.g. a title or banner; content PLACEHOLDER, [EARLY_ACCESS_UX_QUESTIONS](EARLY_ACCESS_UX_QUESTIONS.md) Q-07, FOLLOW-UP F-13). Caption: `Graduate's gift` | Skip; **Equip** shortcut if it is equippable | → `GRAD-04` | No reward configured: the beat is skipped entirely (never an empty reveal) | — |
-| `GRAD-04` Hub reveal | After `GRAD-03` | Camera settles behind the player in the plaza, facing the Current Game gate; the gate's live board lights; the HUD deals in once, left to right (Locker, Challenges, Pass, Rewards glint briefly). No modal per system | — | → `graduation.complete` sent, → `GRAD-05` | `graduation.complete` refused `GRADUATION_NOT_PENDING` (already done elsewhere): ignore silently | — |
+| `GRAD-02` Welcome stamp | After `GRAD-01` | `WELCOME TO SPOOKSIDE` stamped (display-xl), then `You're one of us now.` | Skip | → `GRAD-03` | n/a | TV: centred inside title-safe |
+| `GRAD-03` Graduation reward | A graduation reward is configured | One reward tile flips and stamps (e.g. a title or banner; content PLACEHOLDER, [EARLY_ACCESS_UX_QUESTIONS](EARLY_ACCESS_UX_QUESTIONS.md) Q-07, FOLLOW-UP F-13). Caption: `Graduate's gift` | Skip; **Equip** shortcut if it is equippable | → `GRAD-04` | No reward configured: the beat is skipped entirely (never an empty reveal) | n/a |
+| `GRAD-04` Hub reveal | After `GRAD-03` | Camera settles behind the player in the plaza, facing the Current Game gate; the gate's live board lights; the HUD deals in once, left to right (Locker, Challenges, Pass, Rewards glint briefly). No modal per system | n/a | → `graduation.complete` sent, → `GRAD-05` | `graduation.complete` refused `GRADUATION_NOT_PENDING` (already done elsewhere): ignore silently | n/a |
 | `GRAD-05` First call to action | Sequence finished or skipped | A lantern trail on the ground to the gate; PLAY pulses (≤ 1 Hz) with `Play your first Spookside match`; the **Next Up** card shows the same ([HUB_UX](HUB_UX.md) §5) | PLAY or walk into the gate | Current Game flow | Current Game unavailable → Next Up shows the reason ([HUB_UX](HUB_UX.md) §7.1) | Phone: PLAY in the right thumb zone; console: Y shortcut glyph on the PLAY button |
-| `GRAD-06` Calm down | 20 s without acting on `GRAD-05` | The trail fades, the pulse stops; PLAY stays the primary button | — | — | — | — |
+| `GRAD-06` Calm down | 20 s without acting on `GRAD-05` | The trail fades, the pulse stops; PLAY stays the primary button | n/a | n/a | n/a | n/a |
 
 Skip behaviour (SPEC): skipping anywhere jumps to the `GRAD-04` end state, still shows the reward (if any) as a 3 s toast, and still sends `graduation.complete`. Total first-time length ≤ 12 s; skipped ≤ 3 s.
 

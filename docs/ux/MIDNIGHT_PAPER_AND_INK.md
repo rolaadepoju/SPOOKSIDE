@@ -191,7 +191,7 @@ Component names are the Figma component names (`Category/Variant/Size`). Every c
 | `Btn/Secondary` | `plum-700` fill, `bone-100` label and border | Second action: Back to Hub, Change monster | L 64 / 56 / 72 · M 48 / 48 / 56 |
 | `Btn/Tertiary` | Text + underline Curl, no fill | Low-emphasis: Details, Skip | M 48 / 48 / 56 (hit area, not glyph size) |
 | `Btn/Danger` | `plum-800` fill, `rose-400` border and icon | Leave party, Cancel queue | M |
-| `Btn/Icon` | Circular 48 / 48 / 56, ink border | Close, settings cog, info | — |
+| `Btn/Icon` | Circular 48 / 48 / 56, ink border | Close, settings cog, info | n/a |
 | `Btn/HUDPlay` | Oversized primary with carved-light inner glow, Curl end-cap | The Hub PLAY button only | 80 / 72 / 88 |
 
 Rules (SPEC): one `Btn/Primary` per view; the primary sits at the reading end (bottom-right desktop/console, right thumb zone on phone); every button shows its input glyph on console and when a keyboard shortcut exists (§9.3); press = squash 0.94 → overshoot 1.03 → 1.0 over `motion/press`; the label never changes size during the press.
@@ -256,7 +256,7 @@ Rewards are always shown openly: what you get is visible before you get it. No m
 | Component | Desktop | Phone | Console/TV |
 |---|---|---|---|
 | `Nav/HubRail` | Left vertical card stack of the Hub menu entries, each a small tilted card with icon + label + badge | Hidden behind one `Menu` button; opens `Nav/PocketBook` | Hidden; opens as `Nav/TabBar` |
-| `Nav/PocketBook` | — | Full-screen menu of large tiles (2 rows × 4), ≥ 72 pt tall | — |
+| `Nav/PocketBook` | n/a | Full-screen menu of large tiles (2 rows × 4), ≥ 72 pt tall | n/a |
 | `Nav/TabBar` | Top tab row inside any multi-section screen | Same, scrollable | Same with LB/RB glyphs; the Hub menu itself is a TabBar of sections |
 | `Nav/Back` | Top-left back chevron + Esc | Top-left back button (inside safe area) | B / Circle; glyph shown bottom-left |
 

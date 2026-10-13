@@ -43,21 +43,21 @@ disconnect mid-match ──▶ RK-12 reconnecting ──▶ match | RK-13 window
 | ID | Entry | Player sees | Interaction | Exit | Failure | Platforms |
 |---|---|---|---|---|---|---|
 | `RK-01` Locked | `failed` non-empty | Night Fare Stop plaque and the Ranked panel show a checklist, each with progress: `Reach Level 10 · 7 / 10`, `Finish the tutorial · ✓`, `Play Casual matches · 6 / 10`. Header `Ranked opens soon`. **Play Casual** as the action (it advances two of the three) | Play Casual; for the tutorial line, **Play the tutorial** or, when `TutorialFlow.canSkip` is true, **I know how to play** (FOLLOW-UP F-09; covers risk R-01) | Requirements met → `RK-02` | `rankedDisabled` → `RK-15`; `readOnlyProfile` → line `Your progress can't save right now` | Checklist reads at TV distance |
-| `RK-02` Ranked is open | First time eligible (seen-flag F-03) | ≤ 3 s: the Night Fare Stop lamps light one by one; `RANKED IS OPEN` stamp; Next Up card `Ranked is open` ([HUB_UX](HUB_UX.md) §5) | Skip | → `RK-03` | — | Reduced Motion: static |
+| `RK-02` Ranked is open | First time eligible (seen-flag F-03) | ≤ 3 s: the Night Fare Stop lamps light one by one; `RANKED IS OPEN` stamp; Next Up card `Ranked is open` ([HUB_UX](HUB_UX.md) §5) | Skip | → `RK-03` | n/a | Reduced Motion: static |
 | `RK-03` Eligible | Eligible, not queued | Rank crest (or `Unranked · Placement 0 / N`), RP and rank progress bar, season and days left, peak rank; the Ranked mode card (Keep the Pumpkin, solo); **Find match** | Find match | `ranked.queue` ok → `RK-04` | Codes §3.2 | Phone: Find match in the right thumb zone |
 | `RK-04` Searching | `queue` push `searching` (`since`) | Panel: `Searching…` with a count-up from the server's enqueue time (`0:42`), the crest gently breathing (≤ 0.5 Hz); **Cancel**. The panel can be closed: a **queue chip** stays on the HUD (`Ranked · 0:42`) and PLAY is disabled with `You're in the Ranked queue` | Cancel; browse menus; walk around | `matchFound` → `RK-06`; cancel → `RK-05` | Long wait: after 3 min a calm line `Still looking. Fewer monsters are out right now.` (no auto-cancel from the client) | Console: B cancels only inside the panel; the HUD chip shows the View-button hint |
-| `RK-05` Cancelling | Cancel pressed | Cancel button shows the blinking eyes, `Leaving the queue…` | None | `ranked.cancel` ok → `RK-03` | `QUEUE_NOT_JOINED` → `RK-03` silently; `BUSY` (already matched) → `Too late, match found!` → `RK-06` | — |
-| `RK-06` Match found | `queue` push `matchFound` | Full-screen card (TV-readable): `MATCH FOUND` stamp, soft bell, mode and map, `Get ready…` with a 3 s ink line | None (no decline in v1) | Teleport starts → `RK-07` | — | Interrupts menus (closes them) because travel is imminent |
-| `RK-07` Travel | Staging `teleporting` | Ranked travel card: the map at night in Ranked colours, crest top-left, `Ranked · Keep the Pumpkin` | None | Arrival | `TELEPORT_FAILED` → `RK-16` | — |
-| `RK-08` Arriving | Staging `arriving` (`expected`, `arrived`, `loadDeadline`) | Roster ring: tarot card backs flip face-up as players arrive, `12 / 14 here`, deadline as a thin ink line | None | Start → `RK-10` | Aborted → `RK-09` | — |
-| `RK-09` Aborted | Roster decided to abort (not enough loaded) | `Not enough players arrived. No RP lost.` **Search again** (primary) / **Back to Hub** | Either | Requeue or Hub | — | — |
-| `RK-10` Loadout | Staging `loadoutSelect` | Monster + Attack Select, Ranked variant ([LOCKER_AND_MASTERY_UX](LOCKER_AND_MASTERY_UX.md) §2) with the countdown | Pick, Ready | Locked → intro → match | Timer expiry: last valid pick or safe default (LOCKED) | — |
-| `RK-11` Match | Intro → `Live` → `Ending` | Ranked HUD = the mode HUD with a small crest and RP-at-stake hidden (no live RP numbers during play) | Play | Results ([POST_MATCH_UX](POST_MATCH_UX.md)) | Disconnect → `RK-12` | — |
-| `RK-12` Reconnecting | The Router finds a live Ranked reconnect slot on join | Ranked travel card variant: `Rejoining your Ranked match…` with the time left in the reconnect window | None | Back in the match at a safe spawn (no quick loadout: an original player keeps their loadout) | Window expired on arrival → `RK-13` | — |
-| `RK-13` Window expired | `RECONNECT_EXPIRED` | Hub banner: `Your Ranked match moved on. Leaving a match counts as a loss.` (the abandon result is real; say it plainly, once) | Dismiss | — | — | — |
-| `RK-14` Queue refused | `ranked.queue` refused | Inline in the panel per §3.2 | — | — | — | — |
-| `RK-15` Temporarily unavailable | `rankedDisabled`, `QUEUE_MODE_UNAVAILABLE`, `MAINTENANCE` | Panel and plaque: `Ranked is resting. Back soon.`; Find match disabled with that reason; the Night Fare Stop lamps dim | — | Re-enabled | — | — |
-| `RK-16` Teleport failed (excused) | `TELEPORT_FAILED` / push `teleportFailed` before arrival | `Couldn't reach the match. You weren't penalized.` **Search again** | Search again | `RK-04` | — | — |
+| `RK-05` Cancelling | Cancel pressed | Cancel button shows the blinking eyes, `Leaving the queue…` | None | `ranked.cancel` ok → `RK-03` | `QUEUE_NOT_JOINED` → `RK-03` silently; `BUSY` (already matched) → `Too late, match found!` → `RK-06` | n/a |
+| `RK-06` Match found | `queue` push `matchFound` | Full-screen card (TV-readable): `MATCH FOUND` stamp, soft bell, mode and map, `Get ready…` with a 3 s ink line | None (no decline in v1) | Teleport starts → `RK-07` | n/a | Interrupts menus (closes them) because travel is imminent |
+| `RK-07` Travel | Staging `teleporting` | Ranked travel card: the map at night in Ranked colours, crest top-left, `Ranked · Keep the Pumpkin` | None | Arrival | `TELEPORT_FAILED` → `RK-16` | n/a |
+| `RK-08` Arriving | Staging `arriving` (`expected`, `arrived`, `loadDeadline`) | Roster ring: tarot card backs flip face-up as players arrive, `12 / 14 here`, deadline as a thin ink line | None | Start → `RK-10` | Aborted → `RK-09` | n/a |
+| `RK-09` Aborted | Roster decided to abort (not enough loaded) | `Not enough players arrived. No RP lost.` **Search again** (primary) / **Back to Hub** | Either | Requeue or Hub | n/a | n/a |
+| `RK-10` Loadout | Staging `loadoutSelect` | Monster + Attack Select, Ranked variant ([LOCKER_AND_MASTERY_UX](LOCKER_AND_MASTERY_UX.md) §2) with the countdown | Pick, Ready | Locked → intro → match | Timer expiry: last valid pick or safe default (LOCKED) | n/a |
+| `RK-11` Match | Intro → `Live` → `Ending` | Ranked HUD = the mode HUD with a small crest and RP-at-stake hidden (no live RP numbers during play) | Play | Results ([POST_MATCH_UX](POST_MATCH_UX.md)) | Disconnect → `RK-12` | n/a |
+| `RK-12` Reconnecting | The Router finds a live Ranked reconnect slot on join | Ranked travel card variant: `Rejoining your Ranked match…` with the time left in the reconnect window | None | Back in the match at a safe spawn (no quick loadout: an original player keeps their loadout) | Window expired on arrival → `RK-13` | n/a |
+| `RK-13` Window expired | `RECONNECT_EXPIRED` | Hub banner: `Your Ranked match moved on. Leaving a match counts as a loss.` (the abandon result is real; say it plainly, once) | Dismiss | n/a | n/a | n/a |
+| `RK-14` Queue refused | `ranked.queue` refused | Inline in the panel per §3.2 | n/a | n/a | n/a | n/a |
+| `RK-15` Temporarily unavailable | `rankedDisabled`, `QUEUE_MODE_UNAVAILABLE`, `MAINTENANCE` | Panel and plaque: `Ranked is resting. Back soon.`; Find match disabled with that reason; the Night Fare Stop lamps dim | n/a | Re-enabled | n/a | n/a |
+| `RK-16` Teleport failed (excused) | `TELEPORT_FAILED` / push `teleportFailed` before arrival | `Couldn't reach the match. You weren't penalized.` **Search again** | Search again | `RK-04` | n/a | n/a |
 
 ### 3.2 Queue refusals
 
@@ -65,10 +65,10 @@ disconnect mid-match ──▶ RK-12 reconnecting ──▶ match | RK-13 window
 |---|---|---|
 | `QUEUE_NOT_ELIGIBLE` (with `data.failed`) | The `RK-01` checklist | Play Casual |
 | `QUEUE_PARTY_NOT_ALLOWED` | `Ranked is solo. Leave your party to queue.` | **Leave party** |
-| `QUEUE_PARTY_TOO_LARGE` | `Your party is too big for this mode.` (team modes, FUTURE) | — |
-| `QUEUE_ALREADY_JOINED` | Silently show `RK-04` | — |
-| `QUEUE_MODE_UNAVAILABLE` | `RK-15` | — |
-| `BUSY` | `You're already heading into a match.` | — |
+| `QUEUE_PARTY_TOO_LARGE` | `Your party is too big for this mode.` (team modes, FUTURE) | n/a |
+| `QUEUE_ALREADY_JOINED` | Silently show `RK-04` | n/a |
+| `QUEUE_MODE_UNAVAILABLE` | `RK-15` | n/a |
+| `BUSY` | `You're already heading into a match.` | n/a |
 | `PROFILE_NOT_READY` | `Loading your stuff…` | Retry when ready |
 | `RATE_LIMITED` | `One sec…` | Button locks 2 s |
 

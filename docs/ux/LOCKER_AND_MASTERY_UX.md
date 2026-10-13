@@ -63,7 +63,7 @@ Phone (landscape)
 | Live monsters | Desktop / TV | Phone | Console | Extras |
 |---|---|---|---|---|
 | **4** (now) | One row: 4 live + "???" teasers (the catalog currently has four) | Rail scrolls (≈ 4.5 cards visible) | D-pad left/right | Teasers last |
-| **8** | One row, teasers reduced to 2 (teaser count is TUNABLE catalog data) | Rail scrolls with page dots | LB/RB jump 4 cards | — |
+| **8** | One row, teasers reduced to 2 (teaser count is TUNABLE catalog data) | Rail scrolls with page dots | LB/RB jump 4 cards | n/a |
 | **12** | Rail scrolls; page dots | Same | Same | **All monsters** button (Y / tap) opens a grid view |
 | **20+** | Grid view becomes the default in the Locker; the match loadout keeps the rail (time pressure) with the current and last-played monster at the start of the viewport (not reordered, just scrolled to) | Same | Same | Role filter chips in the grid (from the catalog's soft `role`); search only past 40 |
 
@@ -75,7 +75,7 @@ The strip lists the focused monster's attacks in catalog order (starter first). 
 
 | State | Look | Interaction | Server truth |
 |---|---|---|---|
-| **Equipped** | Stamp "Equipped", carved corner notch | — | `Loadout` / current request |
+| **Equipped** | Stamp "Equipped", carved corner notch | n/a | `Loadout` / current request |
 | **Owned** | Normal card | Select → equips for this loadout (match) or saves (Locker, FOLLOW-UP F-07) | Starter or `Inventory.Attacks` |
 | **Locked: Mastery not reached** | Card visible, lock seal, `Werewolf Mastery 4` with a mini candle bar `3 / 4`, and the Coin price shown dim | Focusable; in the Locker opens the Mastery track at that level | `AttackUnlocks.requirement` |
 | **Locked: Mastery reached, Coins needed** | Lock seal opens halfway (shape change); `Unlock · 2,000 Coins` | Locker: **Unlock** (§3). Match loadout: `Unlock it in the Hub Locker` (no unlocking against a timer) | same |
@@ -93,11 +93,11 @@ A row of skin chips under the hero, shown only when the monster has more than on
 | ID | Entry | Player sees | Interaction | Exit | Failure | Platforms |
 |---|---|---|---|---|---|---|
 | `LS-01` Picking | Staging `loadoutSelect` | §2.2; initial focus on the saved monster's card; timer and ready count | Browse; select monster, attack, skin | Ready, or the timer ends | Pick refused (`monsterUnavailable`, `attackNotOwned`, `attackUnavailable`) → the card shakes once, inline reason, selection returns to the last valid one | Phone: tap a card focuses it and makes it the pick; console: A selects, Y opens the grid, LB/RB jump |
-| `LS-02` Ready | **Ready** pressed | Ready button turns to **Change** with a check stamp; "You're ready" | Change → `LS-01` | Lock | Ready refused (needs F-06; until then Ready is local-only and only the timer locks) | — |
-| `LS-03` Everyone ready | All present players ready | `Everyone's ready!`; timer drops to a short grace (TUNABLE, `Staging.loadoutDeadline`) | Change still possible until lock | Lock | — | — |
-| `LS-04` Last 5 seconds | Deadline − 5 s | Timer turns amber with a soft tick per second (sound on Voice/UI) | — | Lock | — | Reduced Flash: no colour pulse, the tick stays |
-| `LS-05` Locked | Staging `locked` | `Locked in!` stamp on the chosen card; the lobby's picks appear as small portraits along the bottom | None | Transition | Timer expired with no valid pick: the server's safe default (the monster's starter attack and default skin) and the note `We picked for you: Werewolf` | — |
-| `LS-06` Not available | All monsters disabled (should not happen) | `Monsters are resting. Back soon.` | Back to Hub | — | — | — |
+| `LS-02` Ready | **Ready** pressed | Ready button turns to **Change** with a check stamp; "You're ready" | Change → `LS-01` | Lock | Ready refused (needs F-06; until then Ready is local-only and only the timer locks) | n/a |
+| `LS-03` Everyone ready | All present players ready | `Everyone's ready!`; timer drops to a short grace (TUNABLE, `Staging.loadoutDeadline`) | Change still possible until lock | Lock | n/a | n/a |
+| `LS-04` Last 5 seconds | Deadline − 5 s | Timer turns amber with a soft tick per second (sound on Voice/UI) | n/a | Lock | n/a | Reduced Flash: no colour pulse, the tick stays |
+| `LS-05` Locked | Staging `locked` | `Locked in!` stamp on the chosen card; the lobby's picks appear as small portraits along the bottom | None | Transition | Timer expired with no valid pick: the server's safe default (the monster's starter attack and default skin) and the note `We picked for you: Werewolf` | n/a |
+| `LS-06` Not available | All monsters disabled (should not happen) | `Monsters are resting. Back soon.` | Back to Hub | n/a | n/a | n/a |
 
 ## 3. Unlocking an attack (Locker only)
 
@@ -107,10 +107,10 @@ Locked card (Mastery met) ─▶ Unlock · 2,000 Coins ─▶ confirm card ─�
 
 | ID | Entry | Player sees | Interaction | Exit | Failure |
 |---|---|---|---|---|---|
-| `LK-20` Confirm | Unlock pressed | `Modal/Card`: attack card, `Unlock {attack} for {price} Coins?` (name and price from the catalog), wallet before/after (`3,240 → 1,240`), **Unlock** / **Not now** | Confirm | Request sent | — |
+| `LK-20` Confirm | Unlock pressed | `Modal/Card`: attack card, `Unlock {attack} for {price} Coins?` (name and price from the catalog), wallet before/after (`3,240 → 1,240`), **Unlock** / **Not now** | Confirm | Request sent | n/a |
 | `LK-21` Unlocking | Request in flight | Button shows the blinking eyes; modal locked | None | Server answer | Timeout 10 s → `Couldn't unlock. Your Coins are safe.` |
-| `LK-22` Unlocked | `ok` | Lock seal breaks, card flips to owned, Coins chip counts down and stamps "−2,000" in `bone-300`; `Equip it now?` **Equip** / **Later** | Equip saves the loadout (F-07) | Back to the strip | — |
-| `LK-23` Refused | Error code | `UNLOCK_NOT_ELIGIBLE` → `Reach Mastery 4 with Witch first.`; `INSUFFICIENT_COINS` → `You need 760 more Coins.`; `ALREADY_OWNED` → silent refresh to owned | Close | — | Copy: [ERROR_STATES_UX](ERROR_STATES_UX.md) `ERR-25` |
+| `LK-22` Unlocked | `ok` | Lock seal breaks, card flips to owned, Coins chip counts down and stamps "−2,000" in `bone-300`; `Equip it now?` **Equip** / **Later** | Equip saves the loadout (F-07) | Back to the strip | n/a |
+| `LK-23` Refused | Error code | `UNLOCK_NOT_ELIGIBLE` → `Reach Mastery 4 with Witch first.`; `INSUFFICIENT_COINS` → `You need 760 more Coins.`; `ALREADY_OWNED` → silent refresh to owned | Close | n/a | Copy: [ERROR_STATES_UX](ERROR_STATES_UX.md) `ERR-25` |
 
 The spend is one server transaction (`Meta/CoinSpend`): there is no "Coins gone, attack missing" state to design for ([[ECONOMY]] §11.2).
 
@@ -159,8 +159,8 @@ Preview lighting keeps the Crooked & Candlelit look: moon key, candle fill, plum
 | Equipped | "Equipped" stamp | Unequip (cosmetic slots that may be empty) |
 | Owned | Normal tile | Equip (`locker.equip`) |
 | Not owned: earnable | Tile visible, lock seal, source caption ("Mastery 7", "Battle Pass tier 22", "Challenge reward", "Shop · 1,500 Coins") | Go to source |
-| Not owned: retired | Hidden unless owned (retired items stay equippable for owners) | — |
-| New | "New" ribbon until focused | — |
+| Not owned: retired | Hidden unless owned (retired items stay equippable for owners) | n/a |
+| New | "New" ribbon until focused | n/a |
 
 Equip errors: `COSMETIC_NOT_OWNED` → refresh and `You don't own that yet.`; `COSMETIC_INVALID` → `That doesn't fit here.` ([ERROR_STATES_UX](ERROR_STATES_UX.md) `ERR-26`).
 
@@ -211,8 +211,8 @@ Grid of monster tarot cards (same `Card/Monster`), each with its candle arc in m
 |---|---|---|---|---|---|---|
 | `MA-01` Index | Open Mastery | §5.2 | Select a monster | `MA-02` | `query.hub.mastery` missing → skeleton then `ERR-21` | Console: grid focus starts on the most-played monster |
 | `MA-02` Shrine | Select | §5.3 | Focus candles/rewards; Claim (if F-08 adds claims); jump to attacks | Back | Claim refused `REWARD_NOT_READY` / `REWARD_ALREADY_CLAIMED` → refresh | Phone: candles in a flatter arc so the 10 fit at 390 pt height; reward detail as a bottom sheet |
-| `MA-03` Level up (post-match) | Settlement raised a monster's Mastery | In results: the candle lights with a flame "fwoomp"; `Werewolf Mastery 4` and the reward(s) for that level; if attack eligibility: `New attack slot` | `See Mastery` (Hub only) | Next results step | — | [POST_MATCH_UX](POST_MATCH_UX.md) §4 |
-| `MA-04` Zero state | No Mastery XP for a monster | Unlit candles, `Play as Ghost to light the first candle.` | — | — | — | — |
+| `MA-03` Level up (post-match) | Settlement raised a monster's Mastery | In results: the candle lights with a flame "fwoomp"; `Werewolf Mastery 4` and the reward(s) for that level; if attack eligibility: `New attack slot` | `See Mastery` (Hub only) | Next results step | n/a | [POST_MATCH_UX](POST_MATCH_UX.md) §4 |
+| `MA-04` Zero state | No Mastery XP for a monster | Unlit candles, `Play as Ghost to light the first candle.` | n/a | n/a | n/a | n/a |
 
 ## 6. Platform notes
 

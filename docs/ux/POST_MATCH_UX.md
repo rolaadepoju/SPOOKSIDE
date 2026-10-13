@@ -20,13 +20,13 @@ Everything from the final whistle to the player's next decision: Ending → Outr
 
 | Step | Server phase / staging | Screen | Player can |
 |---|---|---|---|
-| Ending | `Ending` (`results`) | Gameplay freezes; `TIME!` or `{name} WINS!` stamp over the frozen frame (Ink Snap darken, never white) | — |
+| Ending | `Ending` (`results`) | Gameplay freezes; `TIME!` or `{name} WINS!` stamp over the frozen frame (Ink Snap darken, never white) | n/a |
 | Outro | `Outro` | The map's authored end event ([PRESENTATION_ARCHITECTURE](../architecture/PRESENTATION_ARCHITECTURE.md) §9b); UI hidden except a small placement chip `You placed 4th` from the frozen result | Skip to Top 3 (local) after 1 s |
 | Top 3 | `Podium` | `PM-10` | Skip to scoreboard (local) |
 | Scoreboard | `Scoreboard` | `PM-20` | Continue (local) |
 | Rewards | `Rewards` | `PM-30` (+ Ranked beats, [RANKED_UX](RANKED_UX.md) §4) | Advance reveals; claim post-match claimables |
 | Decision | `Closed` (`postMatch` with `options`, `returnsAt`) | `PM-40` | Choose the next action |
-| Return | `returning` | Travel card | — |
+| Return | `returning` | Travel card | n/a |
 
 **Local skip semantics (SPEC):** skipping moves *this player's* view to the next screen early. If the player gets ahead of the server, they wait on the Rewards summary with a calm line `Next game options in 0:05` (from the server deadline); decision buttons appear only when `postMatch` arrives, because the server accepts the choices only then.
 
@@ -55,7 +55,7 @@ Never 16 separate hero animations (LOCKED).
 | Monster icon (+ attack icon on desktop/TV) | ✓ | ✓ | ✓ |
 | Score | ✓ | ✓ | ✓ |
 | Pumpkin time | ✓ | ✓ | ✓ |
-| RP change | — | after `RK-20` | — |
+| RP change | n/a | after `RK-20` | n/a |
 
 - Up to **16 rows**, all visible without horizontal scroll on a landscape phone (LOCKED): phone rows are 20 pt with 13 pt text; names truncate at 14 characters; pumpkin time moves behind a **Details** toggle; the header is one 28 pt line. 16 × 20 + 28 = 348 pt fits a 390 pt-tall phone inside its safe area.
 - Own row: candle border, pinned to the bottom if it would scroll off.
@@ -105,7 +105,7 @@ Shown at `postMatch` with the server's `options` and `returnsAt`. Primary action
 |---|---|---|
 | **Play again** (primary) | Straight into the next Current Game: `Finding your next game…` → travel → loadout. Party: the leader's choice moves the party | Needs a runtime path from the match server (FOLLOW-UP F-05; [UX_SPEC_INDEX](UX_SPEC_INDEX.md) D-09). Until it exists, Play again = return to the Hub and auto-press PLAY on arrival |
 | **Back to Hub** (secondary) | `hub.return` | Exists |
-| Party member | Buttons replaced by `Waiting for your party leader…` + **Leave party** | — |
+| Party member | Buttons replaced by `Waiting for your party leader…` + **Leave party** | n/a |
 
 ### 5.2 Ranked
 

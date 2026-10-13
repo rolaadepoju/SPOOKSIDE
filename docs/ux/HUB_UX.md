@@ -31,7 +31,7 @@ Up to 16 players (LOCKED, [PRODUCT_BLUEPRINT](../PRODUCT_BLUEPRINT.md) §3). The
 | Secondary | **Practice Pen** | Practice dummies and a practice pumpkin, no rewards | Yes, fenced, opt-in | Warm-up and showing off attacks without griefing others |
 | Ambient | **Hall of Haunts** | Leaderboard statues (top 3 weekly Casual wins; Ranked season top 3 when Ranked is live) | Yes, look-only; an interaction opens Leaderboards | Status and aspiration without UI |
 | Ambient | Plaza, lantern steps, fountain | Social space: emotes, sitting, gathering | Yes | Where 16 players hang out |
-| Menu-only | Battle Pass, Challenges, Rewards (Daily, Playtime, Premium, community group), Shop, Profile and stats, Leaderboards (full), Party, Settings, Help | — | No | Information-dense or personal; a 3D kiosk would only add walking. Shop may get a physical stall later (RECOMMENDATION: not at EA) |
+| Menu-only | Battle Pass, Challenges, Rewards (Daily, Playtime, Premium, community group), Shop, Profile and stats, Leaderboards (full), Party, Settings, Help | n/a | No | Information-dense or personal; a 3D kiosk would only add walking. Shop may get a physical stall later (RECOMMENDATION: not at EA) |
 
 **SPEC:** at most **five interactive physical destinations** (Gate, Night Fare Stop, Notice Board, Wardrobe, Practice Pen) plus look-only ambient pieces. Every physical destination opens **the same screen** as its HUD entry (one implementation, two doors). No reward chests in the world: claims live in menus so the plaza is not a farm route.
 
@@ -82,9 +82,9 @@ Up to 16 players (LOCKED, [PRODUCT_BLUEPRINT](../PRODUCT_BLUEPRINT.md) §3). The
 |---|---|---|---|
 | Top-left | Profile chip (below Roblox's top-bar inset) | Profile chip (after Roblox's buttons, inside safe area) | Profile chip inside title-safe |
 | Top-right | Coins chip, Party chip | Coins chip, **Menu** button (`Nav/PocketBook`) | Coins chip, Party chip |
-| Left edge | `Nav/HubRail` (vertical card stack) | Thumbstick zone (empty UI) | — (menu opens as `Nav/TabBar` overlay) |
+| Left edge | `Nav/HubRail` (vertical card stack) | Thumbstick zone (empty UI) | None (menu opens as `Nav/TabBar` overlay) |
 | Bottom-right | PLAY + status line + "More ways to play"; Next Up card to the left of PLAY | PLAY (≥ 72 pt) above-left of Jump; Next Up as a one-line chip above PLAY | PLAY with Y glyph; Next Up above it |
-| Bottom-left | Party panel (expanded when in a party) | — (party inside Menu) | Party chip with View-button hint |
+| Bottom-left | Party panel (expanded when in a party) | None (party inside Menu) | Party chip with View-button hint |
 | Bottom-centre | Toasts | Toasts move to top-centre (thumbs) | Toasts |
 
 Console menu binding (RECOMMENDATION, **verify on device**): the Hub menu toggles on the View/Back (Select) button with the engine's automatic UI selection disabled so our focus system owns navigation; Menu/Start stays Roblox's own menu. Y is a PLAY shortcut in the Hub only (Monster Attack is not needed there). D-pad remains free.
@@ -120,12 +120,12 @@ Party lives on the HUD (chip/panel), not as a menu section, because it must be r
 |---|---|---|---|---|
 | Current Game | PLAY | The Gate | Play again | Default Next Up |
 | Ranked | More ways to play | Night Fare Stop | Ranked results (Play again) | "Ranked is open" (once) |
-| Customs | More ways to play | Notice Board | — | — |
+| Customs | More ways to play | Notice Board | n/a | n/a |
 | Locker / Mastery | Menu | Wardrobe | Mastery level up → "See Mastery" | "New attack ready" |
-| Challenges | Menu | — | Challenge progress lines | Dot when claimable |
-| Battle Pass | Menu | — | Pass XP line | Dot when a tier is claimable |
-| Daily / Playtime / Perks | Menu → Rewards | — | Playtime milestone claim | Dot when claimable |
-| Leaderboards | Menu → Profile | Hall of Haunts | — | — |
+| Challenges | Menu | n/a | Challenge progress lines | Dot when claimable |
+| Battle Pass | Menu | n/a | Pass XP line | Dot when a tier is claimable |
+| Daily / Playtime / Perks | Menu → Rewards | n/a | Playtime milestone claim | Dot when claimable |
+| Leaderboards | Menu → Profile | Hall of Haunts | n/a | n/a |
 
 ## 5. "What next": the Next Up card (SPEC)
 
@@ -139,7 +139,7 @@ One card, one recommendation, chosen by priority from server data. It sits besid
 | 4 | Anything claimable: Daily, a reached Playtime milestone, a completed challenge, a Pass tier, a Mastery reward | `3 rewards ready` (count of distinct items) | Opens the screen with the most valuable claim first: Challenges → Pass → Rewards |
 | 5 | A challenge ≥ 75% complete | `1 more Top 3 for a challenge` | PLAY |
 | 6 | An attack is eligible (Mastery met) and affordable but not unlocked | `New attack ready for your Witch` | Locker → that monster's attacks |
-| 7 | Otherwise | Hidden (PLAY's status line is enough) | — |
+| 7 | Otherwise | Hidden (PLAY's status line is enough) | n/a |
 
 Rules: dismissing a card hides that item for the session; the card never opens anything by itself; **Next Up never shows Shop items, Premium, Robux offers or the Battle Pass purchase.**
 
@@ -149,14 +149,14 @@ Rules: dismissing a card hides that item for the session; the card never opens a
 
 | ID | Entry | Player sees | Interaction | Exit | Failure | Platforms |
 |---|---|---|---|---|---|---|
-| `HUB-10` Normal arrival | Router → Hub, profile ready, graduated | Loading ink wipe out; spawn facing the Gate; HUD deals in (≤ 400 ms); Next Up | Free | — | — | — |
-| `HUB-11` Back from a match | `hub.return` or the automatic post-match return | Same as `HUB-10`, spawn near the Gate; no rewards recap (results already showed it) | Free | — | — | — |
+| `HUB-10` Normal arrival | Router → Hub, profile ready, graduated | Loading ink wipe out; spawn facing the Gate; HUD deals in (≤ 400 ms); Next Up | Free | n/a | n/a | n/a |
+| `HUB-11` Back from a match | `hub.return` or the automatic post-match return | Same as `HUB-10`, spawn near the Gate; no rewards recap (results already showed it) | Free | n/a | n/a | n/a |
 | `HUB-12` New season | First arrival after a new Battle Pass season starts (seen-flag F-03) | Season card: season art, name, `See the Pass` (primary) / `Later` | Either | Closes | Pass flag off: card not shown | One modal, B closes |
 | `HUB-13` Graduation | Graduation pending | [FTUE_AND_BEGINNER](FTUE_AND_BEGINNER.md) §7 | | | | |
-| `HUB-14` After a failed teleport | Return after `TELEPORT_FAILED` | Banner `Couldn't reach that game. You're back in the Hub.` (6 s) | PLAY again | — | — | — |
-| `HUB-15` Profile still loading | `query.hub` → `PROFILE_NOT_READY` | HUD skeleton; profile chip shows blinking eyes; PLAY disabled with `Loading your stuff…`; walking allowed | — | Profile ready → `HUB-10` HUD | Not ready after 30 s → `ERR-02` | — |
-| `HUB-16` Read-only profile | Profile loaded read-only | Banner `Your progress can't save right now. You can still play.`; claim buttons disabled with that reason; Ranked locked (`readOnlyProfile`) | Play Casual | — | — | — |
-| `HUB-17` Followed a party | Arrival with a party | Party chip expands for 3 s showing the members here | — | — | A member failed to travel → toast `Sam didn't make it. Re-invite?` | — |
+| `HUB-14` After a failed teleport | Return after `TELEPORT_FAILED` | Banner `Couldn't reach that game. You're back in the Hub.` (6 s) | PLAY again | n/a | n/a | n/a |
+| `HUB-15` Profile still loading | `query.hub` → `PROFILE_NOT_READY` | HUD skeleton; profile chip shows blinking eyes; PLAY disabled with `Loading your stuff…`; walking allowed | n/a | Profile ready → `HUB-10` HUD | Not ready after 30 s → `ERR-02` | n/a |
+| `HUB-16` Read-only profile | Profile loaded read-only | Banner `Your progress can't save right now. You can still play.`; claim buttons disabled with that reason; Ranked locked (`readOnlyProfile`) | Play Casual | n/a | n/a | n/a |
+| `HUB-17` Followed a party | Arrival with a party | Party chip expands for 3 s showing the members here | n/a | n/a | A member failed to travel → toast `Sam didn't make it. Re-invite?` | n/a |
 
 ## 7. Current Game
 
@@ -172,7 +172,7 @@ From `query.hub.currentGame` (`kind`, mode, map, phase, players/capacity, `liveE
 | `CG-04` Ending soon | `inProgress` within the join cut-off, or `Ending`+ | `Ending soon · next game next` | Joins whatever the server selects (another joinable match or a new one) | Never tells the player to wait |
 | `CG-05` Full | Selected match full for the player/party | `Full · PLAY finds another` | Server selects another or creates | |
 | `CG-06` New game | `newGame` | `New game · be first in` | Creates/joins a fresh match | |
-| `CG-07` Unavailable | `unavailable` | `Matches are resting. Back soon.`; PLAY disabled with that reason | — | E.g. no live map or the mode is flagged off |
+| `CG-07` Unavailable | `unavailable` | `Matches are resting. Back soon.`; PLAY disabled with that reason | n/a | E.g. no live map or the mode is flagged off |
 | `CG-08` Stale | `stale` true | Board shows the last state with a small `Updating…` | PLAY works (the join re-checks atomically) | |
 | `CG-09` Party doesn't fit | Room < party size | `Not enough room for your party · PLAY finds another` | Server selects | |
 
@@ -185,12 +185,12 @@ Hub: PLAY ─▶ CG-10 joining ─▶ CG-11 travel (LD-02) ─▶ Match: arrivin
 
 | ID | Entry | Player sees | Interaction | Exit | Failure | Platforms |
 |---|---|---|---|---|---|---|
-| `CG-10` Joining | PLAY pressed (or walked into the Gate past the 1 s cancel window) | PLAY becomes `Joining…` with the blinking-eyes mark; the rest of the HUD stays usable | None (no cancel once sent) | `casual.join` ok → `CG-11` | Codes → §7.5 | — |
+| `CG-10` Joining | PLAY pressed (or walked into the Gate past the 1 s cancel window) | PLAY becomes `Joining…` with the blinking-eyes mark; the rest of the HUD stays usable | None (no cancel once sent) | `casual.join` ok → `CG-11` | Codes → §7.5 | n/a |
 | `CG-11` Travel | Teleport started (staging `teleporting`) | `LD-02` match travel card: map art, mode name, map name, one rotating tip line from the mode | None | Arrival on the Match server | `TELEPORT_FAILED` → back in Hub (`HUB-14`) | Same everywhere |
-| `CG-12` Arriving | Staging `arriving` | Loading card continues; for Casual, no roster count | None | Staging `loadoutSelect` → `LS-01` | — | — |
-| `LS-01` Monster + Attack Select | Staging `loadoutSelect` | [LOCKER_AND_MASTERY_UX](LOCKER_AND_MASTERY_UX.md) §2, plus the timer (server `PhaseEndsAt`) and `8/12 ready` | Pick, **Ready** | All ready → timer drops to a short grace (needs FOLLOW-UP F-06) or timer expiry | Timer expires: the server locks the last valid pick or the safe default (LOCKED); the player sees `LS-05` with what was locked | — |
-| `LS-05` Locked | Staging `locked` | The chosen monster card stamps `Locked in!`; others' picks appear as small portraits | None | Staging `transition` | — | — |
-| `CG-13` Transition | Staging `transition` | Loading transition → the map's authored intro ([PRESENTATION_ARCHITECTURE](../architecture/PRESENTATION_ARCHITECTURE.md) §3) → 3-2-1 → GO | Intro is not skippable (it is shared and short, ≤ 8 s; Reduced Camera Motion uses cuts) | `playing` | Late loader joins the intro part-way (implemented) | — |
+| `CG-12` Arriving | Staging `arriving` | Loading card continues; for Casual, no roster count | None | Staging `loadoutSelect` → `LS-01` | n/a | n/a |
+| `LS-01` Monster + Attack Select | Staging `loadoutSelect` | [LOCKER_AND_MASTERY_UX](LOCKER_AND_MASTERY_UX.md) §2, plus the timer (server `PhaseEndsAt`) and `8/12 ready` | Pick, **Ready** | All ready → timer drops to a short grace (needs FOLLOW-UP F-06) or timer expiry | Timer expires: the server locks the last valid pick or the safe default (LOCKED); the player sees `LS-05` with what was locked | n/a |
+| `LS-05` Locked | Staging `locked` | The chosen monster card stamps `Locked in!`; others' picks appear as small portraits | None | Staging `transition` | n/a | n/a |
+| `CG-13` Transition | Staging `transition` | Loading transition → the map's authored intro ([PRESENTATION_ARCHITECTURE](../architecture/PRESENTATION_ARCHITECTURE.md) §3) → 3-2-1 → GO | Intro is not skippable (it is shared and short, ≤ 8 s; Reduced Camera Motion uses cuts) | `playing` | Late loader joins the intro part-way (implemented) | n/a |
 
 Timers are server deadlines; values (Loadout 20 s, Intro 8 s, Countdown 3 s) are TUNABLE in `MatchLifecycle` and are never hardcoded in UI.
 
@@ -206,8 +206,8 @@ No shared intro or countdown is replayed and current players are never interrupt
 | ID | Entry | Player sees | Interaction | Exit | Failure | Platforms |
 |---|---|---|---|---|---|---|
 | `JIP-01` Quick loadout | Staging `quickLoadout` (first 8 s after arrival, TUNABLE) | Compact card over a light scrim of the live match: the saved monster's portrait, **Jump in as Werewolf** (primary), **Change** (secondary) opening the compact picker (monster rail + attack strip only) | Confirm or change once | Confirm or 8 s → spawn with the choice (or the saved loadout) | Choice invalid → saved loadout or safe default (LOCKED) | Phone: both buttons in the right thumb zone; console: A / X |
-| `JIP-02` Safe spawn | Spawned by `SpawnResolver.pickSafe` | Ink wipe straight to the gameplay camera behind the player; a faint candle shimmer on the player during spawn protection (TUNABLE) | Play | Protection ends | — | Reduced Flash: shimmer is a static outline |
-| `JIP-03` Match-in-progress overlay | First 3 s after spawn | Top banner: map name, mode, `Match in progress · 2:10 left`, and the leader's progress `Leader 31 / 45` | None | Fades after 3 s | — | Phone: compact one-line banner under the score bar |
+| `JIP-02` Safe spawn | Spawned by `SpawnResolver.pickSafe` | Ink wipe straight to the gameplay camera behind the player; a faint candle shimmer on the player during spawn protection (TUNABLE) | Play | Protection ends | n/a | Reduced Flash: shimmer is a static outline |
+| `JIP-03` Match-in-progress overlay | First 3 s after spawn | Top banner: map name, mode, `Match in progress · 2:10 left`, and the leader's progress `Leader 31 / 45` | None | Fades after 3 s | n/a | Phone: compact one-line banner under the score bar |
 
 Edge: if the match passes the join cut-off or ends while the player travels, the match refuses them and they return to the Hub with `That game just ended. PLAY for the next one.` (`ERR-08`).
 
@@ -227,7 +227,7 @@ Edge: if the match passes the join cut-off or ends while the player travels, the
 | `MATCH_FULL` | `That game just filled up. Finding another…` | Auto-retry once (the server re-selects); second failure → toast and PLAY re-enabled |
 | `MATCH_ENDING` / `MATCH_NOT_JOINABLE` | `That game is wrapping up. Finding another…` | Same |
 | `MATCH_UNAVAILABLE` | `Matches are resting. Back soon.` | `CG-07` |
-| `TELEPORT_IN_PROGRESS` | (none; PLAY already shows `Joining…`) | — |
+| `TELEPORT_IN_PROGRESS` | (none; PLAY already shows `Joining…`) | n/a |
 | `TELEPORT_FAILED` | `Couldn't reach that game. Try again?` | PLAY re-enabled |
 | `PROFILE_NOT_READY` | `Loading your stuff…` | PLAY disabled until ready |
 | `RATE_LIMITED` | `One sec…` | Button locks 2 s |
@@ -241,11 +241,11 @@ Custom games are for friends, creators and practice. **They grant no official pr
 
 | ID | Entry | Player sees | Interaction | Exit | Failure | Platforms |
 |---|---|---|---|---|---|---|
-| `CU-01` Customs panel | Play panel → Customs, or the Notice Board | Two big choices: **Join with a code**, **Create a game**; "Your game" card if the player hosts one; **Follow party** if the party leader is in a Custom (`partyFollow`) | Pick | → `CU-02` / `CU-03` | Customs flag off → `FEATURE_DISABLED`: `Custom games are resting.` | — |
+| `CU-01` Customs panel | Play panel → Customs, or the Notice Board | Two big choices: **Join with a code**, **Create a game**; "Your game" card if the player hosts one; **Follow party** if the party leader is in a Custom (`partyFollow`) | Pick | → `CU-02` / `CU-03` | Customs flag off → `FEATURE_DISABLED`: `Custom games are resting.` | n/a |
 | `CU-02` Join code | Join with a code | Seven large character boxes in the `KTP-7XQ4` pattern (dash optional, unambiguous alphabet), paste on desktop, on-screen keyboard on phone/console; **Join**; **Spectate** appears when the game is full and allows spectators | Type, Join | → travel | `CUSTOM_*` codes ([ERROR_STATES_UX](ERROR_STATES_UX.md) `ERR-24`) inline under the boxes | Console: the system keyboard opens on focus; D-pad moves between boxes |
 | `CU-03` Create | Create a game | Step cards: Mode → Map → Options (steppers and toggles only: players 2–16, round time, score target, Lit Fuse, abilities, spectators, join-in-progress) → Privacy → **Create**. Banner at the top: `Custom games don't count for XP, Coins, challenges or stats.` | Steppers, toggles | `custom.create` ok → travel to the Custom lobby | `CUSTOM_CONFIG_INVALID` → the offending field highlighted with the server reason; `CUSTOM_HOST_LIMIT` → `You're already hosting a game.` with **Go to it** | No free-text numbers anywhere (console) |
 | `CU-04` Custom lobby | In the Custom's Match server before start | The code shown large (`display-l`) with **Copy** (desktop) and a "share it with friends" hint; player list with the host's crown; host: **Start**, **Options**; everyone: the no-progress banner | Host starts | Match flow (Custom loadout, intro) | Host leaves → host passes to the longest member (if supported) or the lobby closes with `The host left.` | Code readable at TV distance |
-| `CU-05` Custom results | Custom match ends | Top 3 and scoreboard as normal; Rewards step replaced by the panel `Custom games don't award progress` ([POST_MATCH_UX](POST_MATCH_UX.md) §5.3) | **Back to lobby** / **Back to Hub** | — | — | — |
+| `CU-05` Custom results | Custom match ends | Top 3 and scoreboard as normal; Rewards step replaced by the panel `Custom games don't award progress` ([POST_MATCH_UX](POST_MATCH_UX.md) §5.3) | **Back to lobby** / **Back to Hub** | n/a | n/a | n/a |
 
 ## 9. Party
 
@@ -253,21 +253,21 @@ Party size up to 4 (TUNABLE, `party.maxSize`). Parties live on the Hub server; c
 
 | ID | Entry | Player sees | Interaction | Exit | Failure | Platforms |
 |---|---|---|---|---|---|---|
-| `PA-01` Party panel | Party chip | Members with portraits, leader crown, empty slots as dotted cards with **Invite**; pending invites with an expiry ring | Invite, Leave; leader: Transfer, Kick | Close | — | Phone: inside Menu; console: View-button menu → Party tab |
-| `PA-02` Invite picker | Invite | Players in this Hub (portrait, name, level), friends first | Select → invite | Sent: the card shows "Invited" with a 60 s ring | `PARTY_TARGET_UNAVAILABLE` → `They're not in this Hub.`; `PARTY_FULL`, `PARTY_INVITE_DUPLICATE`, `PARTY_ALREADY_IN_PARTY` inline | — |
-| `PA-03` Invite received | Push `partyInvite` | Non-modal toast with the inviter's portrait: `Sam invited you to a party` · **Join** · **No thanks**, 60 s ring | Accept / decline | — | `PARTY_INVITE_EXPIRED` → `That invite expired.` | Console: toast shows A/B glyphs; it does not steal focus from an open menu (accept via the Party tab) |
-| `PA-04` Party changes | Push `party` | Toasts: `Sam joined`, `Sam left`, `You're the leader now` | — | — | — | — |
-| `PA-05` Party and Ranked | Leader or member opens Ranked | `Ranked is solo. Leave your party to queue.` with **Leave party** (Keep the Pumpkin Ranked is solo, LOCKED) | — | — | — | — |
+| `PA-01` Party panel | Party chip | Members with portraits, leader crown, empty slots as dotted cards with **Invite**; pending invites with an expiry ring | Invite, Leave; leader: Transfer, Kick | Close | n/a | Phone: inside Menu; console: View-button menu → Party tab |
+| `PA-02` Invite picker | Invite | Players in this Hub (portrait, name, level), friends first | Select → invite | Sent: the card shows "Invited" with a 60 s ring | `PARTY_TARGET_UNAVAILABLE` → `They're not in this Hub.`; `PARTY_FULL`, `PARTY_INVITE_DUPLICATE`, `PARTY_ALREADY_IN_PARTY` inline | n/a |
+| `PA-03` Invite received | Push `partyInvite` | Non-modal toast with the inviter's portrait: `Sam invited you to a party` · **Join** · **No thanks**, 60 s ring | Accept / decline | n/a | `PARTY_INVITE_EXPIRED` → `That invite expired.` | Console: toast shows A/B glyphs; it does not steal focus from an open menu (accept via the Party tab) |
+| `PA-04` Party changes | Push `party` | Toasts: `Sam joined`, `Sam left`, `You're the leader now` | n/a | n/a | n/a | n/a |
+| `PA-05` Party and Ranked | Leader or member opens Ranked | `Ranked is solo. Leave your party to queue.` with **Leave party** (Keep the Pumpkin Ranked is solo, LOCKED) | n/a | n/a | n/a | n/a |
 
 ## 10. Profile, stats and leaderboards
 
 | ID | Entry | Player sees | Interaction | Exit | Failure | Platforms |
 |---|---|---|---|---|---|---|
-| `PF-01` Profile | Profile chip or Menu → Profile | Profile card (monster portrait in the equipped banner, title, level, badges), then tabs **Career · Casual · Ranked · Monsters · History** | Tabs (LB/RB) | Back | `query.profile` fails → skeleton then `ERR-21` | — |
-| `PF-02` Stats tab | A stats tab | 6 headline stats as stamped tiles (matches, wins, Top 3, pumpkin time shown as hours, steals, bursts) and per-monster/per-mode tables. Ranked tab adds the rank crest, RP, peak rank and season. Zero state: `Your story starts with your first match.` | Scroll | — | — | Tables collapse to cards on phone |
-| `PF-03` History | History tab | Last 20 official matches: date, mode/map, monster, placement, score, RP delta (Ranked) | Select a row → result summary | — | Empty: zero state | — |
-| `PF-04` Another player's profile | Select a player on a scoreboard, in the party picker, or via a Hub proximity "Inspect" | Public card (no private data), **Invite to party**, **Report** | — | — | Report → `HLP-04` | — |
-| `LB-01` Leaderboards | Profile → Leaderboards, or the Hall of Haunts | Ecosystem tabs **Casual · Ranked**; board picker (wins, Top 3, pumpkin time …); window (Daily, Weekly, All-time; Ranked: this season); scope **Global / Friends**. Own row pinned at the bottom when off-screen | Change board/window/scope, page | — | Empty board: `Nobody's here yet. Be first.`; `SERVICE_UNAVAILABLE` → `Leaderboards are taking a nap.` | Virtualized list; console LT/RT pages |
+| `PF-01` Profile | Profile chip or Menu → Profile | Profile card (monster portrait in the equipped banner, title, level, badges), then tabs **Career · Casual · Ranked · Monsters · History** | Tabs (LB/RB) | Back | `query.profile` fails → skeleton then `ERR-21` | n/a |
+| `PF-02` Stats tab | A stats tab | 6 headline stats as stamped tiles (matches, wins, Top 3, pumpkin time shown as hours, steals, bursts) and per-monster/per-mode tables. Ranked tab adds the rank crest, RP, peak rank and season. Zero state: `Your story starts with your first match.` | Scroll | n/a | n/a | Tables collapse to cards on phone |
+| `PF-03` History | History tab | Last 20 official matches: date, mode/map, monster, placement, score, RP delta (Ranked) | Select a row → result summary | n/a | Empty: zero state | n/a |
+| `PF-04` Another player's profile | Select a player on a scoreboard, in the party picker, or via a Hub proximity "Inspect" | Public card (no private data), **Invite to party**, **Report** | n/a | n/a | Report → `HLP-04` | n/a |
+| `LB-01` Leaderboards | Profile → Leaderboards, or the Hall of Haunts | Ecosystem tabs **Casual · Ranked**; board picker (wins, Top 3, pumpkin time …); window (Daily, Weekly, All-time; Ranked: this season); scope **Global / Friends**. Own row pinned at the bottom when off-screen | Change board/window/scope, page | n/a | Empty board: `Nobody's here yet. Be first.`; `SERVICE_UNAVAILABLE` → `Leaderboards are taking a nap.` | Virtualized list; console LT/RT pages |
 
 Career, Casual and Ranked numbers are never mixed in one view; Custom matches never appear anywhere here (LOCKED).
 
@@ -302,9 +302,9 @@ Settings must also be reachable in matches (pause-free overlay) and in First Hau
 |---|---|---|
 | Something claimable | A dot on the menu entry; the Next Up card | 1 dot per entry |
 | Social (invites, party changes) | Toast | 1 visible, 3 queued |
-| Errors from an action | Inline at the action; toast only if the screen closed | — |
+| Errors from an action | Inline at the action; toast only if the screen closed | n/a |
 | System (read-only, maintenance soon) | Banner at the top of the HUD | 1 |
-| Arrival | Nothing, except §6's two exceptions | — |
+| Arrival | Nothing, except §6's two exceptions | n/a |
 
 ## 14. Shop (summary)
 
