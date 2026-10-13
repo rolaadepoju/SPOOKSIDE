@@ -10,6 +10,7 @@ local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local MapCatalog = require(Shared.Catalog.MapCatalog)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
+local ModePlatform = require(Shared.Modes.ModePlatform)
 
 export type Privacy = "codeOnly" | "friends"
 
@@ -34,29 +35,19 @@ export type CustomGameConfig = {
 	teams: TeamSettings,
 }
 
-type Range = { min: number, max: number, default: number }
+type Range = ModePlatform.Range
 
--- Allowed ranges per mode (TUNABLE). A mode without an entry cannot be played as a Custom.
-local RANGES: { [string]: { roundTime: Range, scoreTarget: Range } } = {
-	keep_the_pumpkin = {
-		roundTime = { min = 60, max = 900, default = 240 },
-		scoreTarget = { min = 10, max = 300, default = 45 },
-	},
-	capture_the_pumpkin = {
-		roundTime = { min = 120, max = 1200, default = 600 },
-		scoreTarget = { min = 1, max = 10, default = 3 },
-	},
-	pumpkin_hoard = {
-		roundTime = { min = 120, max = 1200, default = 480 },
-		scoreTarget = { min = 5, max = 200, default = 40 },
-	},
-}
+-- Allowed ranges per mode live in Modes/ModePlatform (TUNABLE). A mode that is not
+-- customCapable cannot be played as a Custom.
+local function rangesFor(modeId: string): { roundTime: Range, scoreTarget: Range }?
+	local def = ModePlatform.get(modeId)
+	return if def and def.customCapable then def.custom else nil
+end
 
 local CustomGameConfig = {}
 
 CustomGameConfig.MIN_PLAYERS = 2
 CustomGameConfig.MAX_PLAYERS = ModeCatalog.MAX_PLAYERS -- 16
-CustomGameConfig.RANGES = RANGES
 
 -- A valid starting config for a mode (the Create Custom screen's initial state).
 function CustomGameConfig.defaults(
@@ -65,7 +56,8 @@ function CustomGameConfig.defaults(
 	mapId: string
 ): CustomGameConfig
 	local mode = ModeCatalog.get(modeId)
-	local ranges = RANGES[modeId] or RANGES.keep_the_pumpkin
+	local ranges = rangesFor(modeId)
+		or (ModePlatform.get("keep_the_pumpkin") :: ModePlatform.ModePlatformDef).custom
 	return {
 		hostUserId = hostUserId,
 		privacy = "codeOnly",
@@ -161,7 +153,7 @@ function CustomGameConfig.validate(config: CustomGameConfig, live: LiveConfig.Co
 		table.insert(problems, "customs disabled")
 	end
 	local mode = ModeCatalog.get(config.modeId)
-	local ranges = RANGES[config.modeId]
+	local ranges = rangesFor(config.modeId)
 	if not mode or not ranges or not ModeCatalog.isPlayable(config.modeId, disabled) then
 		table.insert(problems, "mode unavailable")
 		return problems

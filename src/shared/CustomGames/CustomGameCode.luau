@@ -12,12 +12,8 @@ local CustomGameCode = {}
 CustomGameCode.ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 CustomGameCode.LENGTH = 4
 
-local PREFIXES: { [string]: string } = {
-	keep_the_pumpkin = "KTP",
-	capture_the_pumpkin = "CTP",
-	pumpkin_hoard = "PHD",
-}
-CustomGameCode.DEFAULT_PREFIX = "SPK"
+local ModePlatform = require(script.Parent.Parent.Modes.ModePlatform)
+CustomGameCode.DEFAULT_PREFIX = ModePlatform.DEFAULT_PREFIX
 
 local allowed: { [string]: boolean } = {}
 for index = 1, #CustomGameCode.ALPHABET do
@@ -25,7 +21,8 @@ for index = 1, #CustomGameCode.ALPHABET do
 end
 
 function CustomGameCode.prefixFor(modeId: string): string
-	return PREFIXES[modeId] or CustomGameCode.DEFAULT_PREFIX
+	local def = ModePlatform.get(modeId)
+	return if def then def.codePrefix else CustomGameCode.DEFAULT_PREFIX
 end
 
 -- Accepts what a player typed ("ktp 7xq4", "KTP7XQ4", " KTP-7XQ4 ") and returns the canonical

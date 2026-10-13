@@ -5,6 +5,7 @@
 -- match starts, so a map missing a base or a team's spawns fails loudly instead of mid-match.
 
 local ModeCatalog = require(script.Parent.ModeCatalog)
+local ModePlatform = require(script.Parent.ModePlatform)
 
 export type MarkerKind =
 	"spawn" -- team spawns (FFA spawns are Spawning/SpawnMarkers' concern)
@@ -20,24 +21,9 @@ export type Marker = {
 }
 
 -- Requirements per mode id. Team-owned kinds are required once (or `min` times) per team.
-type Rule = { kind: MarkerKind, perTeam: boolean, min: number }
-
-local REQUIREMENTS: { [string]: { Rule } } = {
-	capture_the_pumpkin = {
-		{ kind = "spawn", perTeam = true, min = 8 },
-		{ kind = "base", perTeam = true, min = 1 },
-		{ kind = "homePumpkin", perTeam = true, min = 1 },
-	},
-	pumpkin_hoard = {
-		{ kind = "spawn", perTeam = true, min = 4 },
-		{ kind = "hoardBank", perTeam = true, min = 1 },
-		{ kind = "pumpkinSpawn", perTeam = false, min = 6 },
-	},
-}
+type Rule = ModePlatform.MarkerRule
 
 local MapObjectives = {}
-
-MapObjectives.REQUIREMENTS = REQUIREMENTS
 
 -- Problems with `markers` for `modeId`; empty when the map can host it. Modes without
 -- requirements (Keep the Pumpkin uses FFA spawns and a pumpkin home) always pass here.
@@ -61,7 +47,8 @@ function MapObjectives.validate(modeId: string, markers: { Marker }, teamCount: 
 			)
 		end
 	end
-	local rules: { Rule } = REQUIREMENTS[modeId] or {}
+	local platform = ModePlatform.get(modeId)
+	local rules: { Rule } = if platform then platform.markers else {}
 	for _, rule in rules do
 		if rule.perTeam then
 			for team = 1, teams do
