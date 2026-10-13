@@ -1,6 +1,6 @@
 # Team-mode map requirements
 
-Layout requirements and conceptual archetypes for Capture and Hoard maps. Rules: [[CAPTURE_DESIGN]], [[HOARD_DESIGN]], [[TEAM_MODE_SHARED_RULES]]. Map contract: [[MODES_AND_MATCH_FLOW]] §8. Back to [[README]].
+Layout requirements and conceptual archetypes for Capture and Hoard maps. Rules: [[CAPTURE_DESIGN]], [[HOARD_DESIGN]], [[TEAM_MODE_SHARED_RULES]]. Map contract: [[MODES_AND_MATCH_FLOW]] §8. Back to [[TEAM_MODES]].
 
 **Nothing here builds or modifies a map.** The archetypes are concepts, not production or asset commitments. Every production-visible piece follows the authored-mesh rule ([art-bible.md](../art/art-bible.md) §17). The numeric targets are checked against route-graph versions of each concept by `tools/mode-design/map-checks.mjs` (planning only). Results are in [[TEAM_MODE_MODEL_REPORT]].
 

@@ -1,6 +1,6 @@
 # Pumpkin Hoard: design spec
 
-Four teams of four. Harvest the night, stuff your hoard, and raid whoever is getting greedy. Shared foundations: [[TEAM_MODE_SHARED_RULES]]. Numbers: [[TEAM_MODE_TUNING]]. Maps: [[TEAM_MODE_MAP_REQUIREMENTS]]. HUD, presentation, audio: [[TEAM_MODE_HUD_REQUIREMENTS]]. Model evidence: [[TEAM_MODE_MODEL_REPORT]]. Back to [[README]].
+Four teams of four. Harvest the night, stuff your hoard, and raid whoever is getting greedy. Shared foundations: [[TEAM_MODE_SHARED_RULES]]. Numbers: [[TEAM_MODE_TUNING]]. Maps: [[TEAM_MODE_MAP_REQUIREMENTS]]. HUD, presentation, audio: [[TEAM_MODE_HUD_REQUIREMENTS]]. Model evidence: [[TEAM_MODE_MODEL_REPORT]]. Back to [[TEAM_MODES]].
 
 Status: **specification**. Mode status in `ModeCatalog` stays `planned`. Tags are defined in [[TEAM_MODE_SHARED_RULES]] §0.
 
@@ -294,6 +294,8 @@ No production numbers change. Candidate modifiers use the shared hook ([[TEAM_MO
 | **Ghost: Phase Glide** | The best raider: phase through defender bumps right after the pop | Yards with open exits where a heavy throw or Pounce reaches | "Phase protects your body, not your grip" (as in Capture) | Raid completion by monster |
 | **Skeleton: Rattle Apart** | The best maw doorstop: collapse on the pile, shove raiders | Maw radius 8 leaves a path around a collapsed Skeleton | none expected | Raid success with a Skeleton near the maw |
 | **Dash** | Universal | n/a | n/a | Jostles by source |
+
+**Future roster:** every new attack answers the same review question as in Capture ([[CAPTURE_DESIGN]] §16): *does it Jostle, drop, or dodge Jostles, and does it dominate raids or maw defence?* A new attack may need a mode modifier, never a Hoard-only effect.
 
 ## 14. Join in progress, disconnects and empty teams
 

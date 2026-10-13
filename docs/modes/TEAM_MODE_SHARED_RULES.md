@@ -1,6 +1,6 @@
 # Team-mode shared rules
 
-The rules **Capture the Pumpkin** and **Pumpkin Hoard** share. Mode specs: [[CAPTURE_DESIGN]], [[HOARD_DESIGN]]. Every number: [[TEAM_MODE_TUNING]]. Why each rule was chosen: [[TEAM_MODE_DECISION_LOG]]. Back to [[README]] (modes index) and [[00_HOME]].
+The rules **Capture the Pumpkin** and **Pumpkin Hoard** share. Mode specs: [[CAPTURE_DESIGN]], [[HOARD_DESIGN]]. Every number: [[TEAM_MODE_TUNING]]. Why each rule was chosen: [[TEAM_MODE_DECISION_LOG]]. Back to [[TEAM_MODES]] (modes index) and [[00_HOME]].
 
 This lane writes the specification only. Nothing here changes Keep the Pumpkin, MatchService, persistence, economy or any runtime code. The implementation order is in [[TEAM_MODE_IMPLEMENTATION_HANDOFF]].
 
@@ -343,6 +343,8 @@ The pure mode logic emits these. Presentation, audio, HUD, analytics and stats c
 | `Jostled` | carrier, by, count |
 | `PumpkinDropped` | pumpkin, carrier, cause (`fumble`, `heavy`, `self`, `disconnect`, `outOfBounds`), by? |
 | `PumpkinReturned` | pumpkin, owner, reason (`recovered`, `candle`, `idle`, `outOfBounds`, `noRest`, `scored`, `correction`), by? |
+| `PumpkinHome` | pumpkin, owner, rearmUntil (Capture arrival on the stand; Hoard arrival in the pile) |
+| `PumpkinWilted` | pumpkin, cause (`idle`, `outOfBounds`, `noRest`) (Hoard neutral only) |
 | `CapturePending` / `CaptureReleased` | team, carrier |
 | `Captured` | team, carrier, assists, phase |
 | `CandleWarning` | pumpkin, secondsLeft |

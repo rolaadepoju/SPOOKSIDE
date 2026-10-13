@@ -1,6 +1,6 @@
 # Team-mode test plan
 
-Future deterministic test matrices for Capture and Hoard. **Nothing here is implemented yet.** The pure logic and its specs are Phases A, B and E of [[TEAM_MODE_IMPLEMENTATION_HANDOFF]]. Rules under test: [[CAPTURE_DESIGN]], [[HOARD_DESIGN]], [[TEAM_MODE_SHARED_RULES]]. Back to [[README]].
+Future deterministic test matrices for Capture and Hoard. **Nothing here is implemented yet.** The pure logic and its specs are Phases A, B and E of [[TEAM_MODE_IMPLEMENTATION_HANDOFF]]. Rules under test: [[CAPTURE_DESIGN]], [[HOARD_DESIGN]], [[TEAM_MODE_SHARED_RULES]]. Back to [[TEAM_MODES]].
 
 ## 0. Layers
 

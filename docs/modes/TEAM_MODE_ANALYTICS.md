@@ -1,6 +1,6 @@
 # Team-mode analytics plan
 
-Telemetry needed to balance Capture and Hoard in Early Access. **Plan only.** No analytics code is written in this lane. New events are **additive** contracts in the style of `src/shared/Analytics/AnalyticsEvents.luau` (named events, typed scalar fields, optional fields), so they need no change to the existing pipeline's shape. Back to [[README]].
+Telemetry needed to balance Capture and Hoard in Early Access. **Plan only.** No analytics code is written in this lane. New events are **additive** contracts in the style of `src/shared/Analytics/AnalyticsEvents.luau` (named events, typed scalar fields, optional fields), so they need no change to the existing pipeline's shape. Back to [[TEAM_MODES]].
 
 ## 1. Principles
 

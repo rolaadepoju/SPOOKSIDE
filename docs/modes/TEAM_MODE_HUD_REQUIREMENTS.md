@@ -1,6 +1,6 @@
 # Team-mode HUD, presentation, audio and accessibility requirements
 
-**Information requirements, not visual design.** Figma is the source of truth for every production screen ([[FIGMA_UX_MAP]]). This page tells the Figma pass *what each mode's HUD must answer*, in what priority, on which platform, and which audio and accessibility rules apply. Rules: [[CAPTURE_DESIGN]], [[HOARD_DESIGN]], [[TEAM_MODE_SHARED_RULES]]. Back to [[README]].
+**Information requirements, not visual design.** Figma is the source of truth for every production screen ([[FIGMA_UX_MAP]]). This page tells the Figma pass *what each mode's HUD must answer*, in what priority, on which platform, and which audio and accessibility rules apply. Rules: [[CAPTURE_DESIGN]], [[HOARD_DESIGN]], [[TEAM_MODE_SHARED_RULES]]. Back to [[TEAM_MODES]].
 
 All entries are BASELINE CANDIDATE unless tagged otherwise.
 

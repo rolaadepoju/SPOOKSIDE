@@ -1,6 +1,6 @@
 # Capture the Pumpkin: design spec
 
-8v8. Steal their pumpkin, get it home through the chaos, and keep yours on its stand. Shared foundations: [[TEAM_MODE_SHARED_RULES]]. Numbers: [[TEAM_MODE_TUNING]]. Maps: [[TEAM_MODE_MAP_REQUIREMENTS]]. HUD, presentation, audio: [[TEAM_MODE_HUD_REQUIREMENTS]]. Model evidence: [[TEAM_MODE_MODEL_REPORT]]. Back to [[README]].
+8v8. Steal their pumpkin, get it home through the chaos, and keep yours on its stand. Shared foundations: [[TEAM_MODE_SHARED_RULES]]. Numbers: [[TEAM_MODE_TUNING]]. Maps: [[TEAM_MODE_MAP_REQUIREMENTS]]. HUD, presentation, audio: [[TEAM_MODE_HUD_REQUIREMENTS]]. Model evidence: [[TEAM_MODE_MODEL_REPORT]]. Back to [[TEAM_MODES]].
 
 Status: **specification**. Mode status in `ModeCatalog` stays `planned`. Tags are defined in [[TEAM_MODE_SHARED_RULES]] §0.
 
@@ -289,6 +289,7 @@ Model ([[TEAM_MODE_MODEL_REPORT]]):
 - Each plate shows role text for your team: "Bring yours home to win" or "Capture to force Sudden Death".
 - The same text is shown as subtitles. Audio never carries this alone.
 - Details: [[TEAM_MODE_HUD_REQUIREMENTS]] §3.
+- **Naming (PLACEHOLDER copy):** "Sudden Death" is the universally understood "next point wins" term, but this game has no death loop. The UX copy pass should test a themed alternative, such as "Midnight Toll", against plain readability for younger players. Hoard's equivalent is already themed ("Sudden Harvest").
 
 ## 12. Comeback behaviour
 
