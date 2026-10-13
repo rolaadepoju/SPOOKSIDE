@@ -56,6 +56,10 @@ Clients never send scores, possession, XP, Coins, RP, placements, wins or stat t
 
 Router place (profile load → Beginner / Hub / Ranked reconnect), Hub Current Game portal reserving a Casual Match server (`TeleportService:ReserveServer`) and a MemoryStore match registry with heartbeats, Customs by join code, then the Ranked queue. Follow [[PLACE_AND_MATCH_ARCHITECTURE]] §2–9. The policy for all of it (routing, Casual registry, Ranked queue and roster, parties, Customs, reconnect) is already in `src/shared` ([[PLATFORM_AND_META_SERVICES]]); this step builds the engine adapters listed there in §13. Verify with the private dev experience only; publishing anything else needs the developer's approval.
 
+## 6. Crooked Suburb vertical slice — blockout, presentation and kit pass 1 DONE 2026-10-13
+
+Done: production layout + rules, lighting profile, intro/outro/countdown presentation, blockout test place (`crooked-suburb.project.json`), Blender kit pass 1 (18 assets, all validated). Next: (1) developer-approved Studio import of the kit and assembly of the real map model over the blockout ([crooked-suburb-kit.md](../art/environment/crooked-suburb-kit.md)); (2) kit pass 2 (house variants, sculpted foliage, AO bakes); (3) Figma title/countdown cards; (4) audio cues; (5) a multi-client route-crowding test and real-device performance capture.
+
 ## Open items carried forward
 
 - 2-client verification of the migrated simulation and presentation (needs the Studio multi-client Test UI).

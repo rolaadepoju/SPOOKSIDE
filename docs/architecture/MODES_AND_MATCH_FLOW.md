@@ -114,6 +114,10 @@ A map is authored geometry plus a `MapDefinition` data entry:
 
 First environment: **The Crooked Suburb at the Edge of the Woods**, exposing different areas per mode.
 
+**Implemented (2026-10-13), blockout stage.** Identity stays in `Catalog/MapCatalog` (now with `stage`, `content`, `presentation` sequence ids and `lightingProfile`); runtime content lives in `Shared/Maps/<content>/` (`Layout`, `Environment`, `Presentation`, `Audio`, generated `Kit`), found through the catalog entry by `Maps/MapContent` (no second registry). `Maps/MapLayout` holds the layout shape and the 16-player rules (16 FFA spawns ≥ 18 apart and ≥ 45 from the objective, each hidden from it behind solid geometry; lanes ≥ 10 wide; ≥ 3 route loops; ≤ 32 lanterns; required camera markers); `Server/Maps/MapMarkers` checks a built map's markers with the same rules at load, and `Server/Maps/MapEnvironment` applies the lighting profile. Marker conventions: `SpawnPoint` (SpawnGroup, District, Wing, SpawnModes), `PumpkinHome`, `CameraMarker` (MarkerId, Fov), `MapLantern` (IgniteOrder), `ObjectiveLight`.
+
+Crooked Suburb layout: Lantern Plaza with the Pumpkin Shrine at the centre, a 16-wide ring street, the Bell Tower terrace (N, +5, two ramps), the Leaning Row with two 16-wide lantern alleys (W), the Graveyard Edge with gates, gravestone cover and a crypt (E), the Pumpkin Patch with hedges and a hay mound (S), corner houses, a woods boundary. Six loops (plaza ring, back lanes, Leaning Row, tower terrace, graveyard, pumpkin patch). Spawns: four per compass district on the back lanes (future Hoard 4×4), eight per west/east wing (future Capture), all hidden from the shrine. Blockout built by `dev/crooked-suburb/` (`crooked-suburb.project.json`); kit in [crooked-suburb-kit.md](../art/environment/crooked-suburb-kit.md).
+
 ## 9. Beginner experience (LOCKED rules)
 
 - Levels 1–4 play in the Beginner place: a "First Haunt" neighborhood, a real SPOOKSIDE space.

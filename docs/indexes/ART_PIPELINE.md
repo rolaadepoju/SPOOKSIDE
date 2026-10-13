@@ -8,4 +8,5 @@ Back to [[00_HOME]]. Walkthrough: [[CHARACTER_PIPELINE]].
 - **Blender/Studio workflow rules** (background Blender, 3D Importer queue, Upload OFF, materials): [character-framework.md](../spikes/character-framework.md) §12
 - **Shared Blender tools**: `tools/blender/spooky_rig.py`, `build_reference_template.py`, `validate_skin.py`, `export_skin.py`
 - **Per-monster tools**: `tools/blender/<monster>/`
+- **Environment kit** (Crooked Suburb, shared palette atlas, import steps): [crooked-suburb-kit.md](../art/environment/crooked-suburb-kit.md); builder `tools/blender/environment/crooked_suburb/build_kit.py`
 - **Assets**: `art/blender/monsters/<monster>/`, `art/renders/<monster>/`, `art/textures/<monster>/`, `art/export/<monster>/`
