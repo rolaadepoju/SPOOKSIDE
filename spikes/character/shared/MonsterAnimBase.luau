@@ -44,8 +44,9 @@ export type Profile = {
 	runReference: number,
 	-- Hooks (all optional) --------------------------------------------------------------------
 	newCustom: ((model: Model) -> { [string]: any })?,
-	-- Once per frame before any model, with every model this controller steps.
-	preStep: ((models: { Model }) -> ())?,
+	-- Once per frame before any model: the models this controller steps, and every actor model
+	-- (hit reactions must see victims of any monster).
+	preStep: ((models: { Model }, allModels: { Model }) -> ())?,
 	-- Before the ragdoll check (Skeleton: the collapse starts while ragdolled).
 	beforeRagdoll: ((state: State) -> ())?,
 	-- A track the ragdoll must not stop (Skeleton: the Rattle plays over its collapse ragdoll).
@@ -68,7 +69,7 @@ export type Profile = {
 
 export type Controller = {
 	profile: Profile,
-	step: (models: { Model }) -> (),
+	step: (models: { Model }, allModels: { Model }?) -> (),
 	stateOf: (model: Model) -> State?,
 	takeMarkerLog: (model: Model) -> { string },
 	trackStates: (model: Model) -> { [string]: string },
@@ -211,9 +212,9 @@ end
 function MonsterAnimBase.new(profile: Profile): Controller
 	local states: { [Model]: State } = {}
 
-	local function step(models: { Model })
+	local function step(models: { Model }, allModels: { Model }?)
 		if profile.preStep then
-			profile.preStep(models)
+			profile.preStep(models, allModels or models)
 		end
 		for _, model in models do
 			local skin = SkinImported.get(model)

@@ -121,7 +121,7 @@ RunService.PreRender:Connect(function()
 		table.insert(groups[animationSetOf(model)], model)
 	end
 	for set, controller in CONTROLLERS do
-		controller.step(groups[set])
+		controller.step(groups[set], models)
 	end
 	SkinBuilder.followAndMeasure(models)
 	local stats = SkinBuilder.stats

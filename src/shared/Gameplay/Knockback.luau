@@ -119,6 +119,8 @@ function Knockback.knock(
 	model:SetAttribute("hTier", if tier then 2 else 1)
 	model:SetAttribute("kTier", if tier then 2 else 1)
 	model:SetAttribute("hitImmEnd", now + Config.VICTIM_HIT_IMMUNITY)
+	-- Who landed it (0 = burst, environment or test): presentation keys hit effects on this.
+	model:SetAttribute("hBy", attackerId or 0)
 	model:SetAttribute("dEnd", 0)
 	if Config.HIT_STOP > 0 then
 		model:SetAttribute("hStart", now + Config.HIT_STOP)

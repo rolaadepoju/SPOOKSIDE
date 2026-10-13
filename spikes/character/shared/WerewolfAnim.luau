@@ -6,11 +6,18 @@
 -- this profile adds Pounce:
 --   * Pounce when "pwStart" (authoritative start) appears. The authored anticipation is squeezed
 --     into the 0.15 s server windup, so AttackRelease lands exactly at the end of the windup;
---   * Ink Snap on the authoritative hit: when a victim's ragdoll lands this frame within reach,
---     the clip jumps to its contact pose and the ink frame and camera punch fire on it;
+--   * Ink Snap on the authoritative hit: when the server confirms a hit landed by THIS Werewolf
+--     during its Pounce (the victim's "hBy" stamp, any monster), the clip jumps to its contact
+--     pose and the ink frame and camera punch fire on it;
 --   * Pounce owns the legs and the upper body while it plays.
 -- Gameplay never waits on these tracks or their markers; markers are logged for the harness.
 
+local HitEvents = require(
+	game:GetService("ReplicatedStorage")
+		:WaitForChild("Shared")
+		:WaitForChild("Gameplay")
+		:WaitForChild("HitEvents")
+)
 local MonsterAnimBase = require(script.Parent.MonsterAnimBase)
 local Presentation = require(script.Parent.Presentation)
 local SkinImported = require(script.Parent.SkinImported)
@@ -28,11 +35,10 @@ local CLIPS = {
 local WINDUP = 0.15 -- SimConfig.ABILITIES.wolf.WINDUP (server-authoritative)
 local RELEASE_TIME = 5 / 30 -- AttackRelease in the Pounce clip
 local IMPACT_TIME = 16 / 30 -- Impact (contact pose) in the Pounce clip
-local CONTACT_RANGE = 14 -- studs: Pounce flies 75 studs/s, so the victim is often behind us when the knock replicates
 
--- Ragdoll state per actor, to see a victim's authoritative knock land this frame.
-local wasRagdolled: { [Model]: boolean } = {}
-local newlyKnocked: { Model } = {}
+-- Confirmed hits this frame, from the server's stamps on every actor (not only Werewolves).
+local hitTracker = HitEvents.new()
+local frameHits: { HitEvents.Event } = {}
 
 local function pouncing(state: State): boolean
 	return MonsterAnimBase.isPlaying(state.tracks.pounce)
@@ -98,18 +104,22 @@ local controller = MonsterAnimBase.new({
 		return { pounceStart = 0, contactDone = false }
 	end,
 
-	preStep = function(models: { Model })
-		table.clear(newlyKnocked)
-		for _, model in models do
-			local now = MonsterAnimBase.num(model, "ragEnd") > 0
-			if now and not wasRagdolled[model] then
-				table.insert(newlyKnocked, model)
-			end
-			wasRagdolled[model] = now
+	preStep = function(_models: { Model }, allModels: { Model })
+		local observations: { HitEvents.Observation } = {}
+		local alive: { [any]: boolean } = {}
+		for _, model in allModels do
+			alive[model] = true
+			table.insert(observations, {
+				victim = model,
+				stamp = MonsterAnimBase.num(model, "hitImmEnd"),
+				attacker = MonsterAnimBase.num(model, "hBy"),
+			})
 		end
+		frameHits = HitEvents.update(hitTracker, observations)
+		HitEvents.prune(hitTracker, alive)
 	end,
 
-	signature = function(state: State, root: BasePart?)
+	signature = function(state: State, _root: BasePart?)
 		local custom = state.custom
 		local tracks = state.tracks
 		local start = MonsterAnimBase.num(state.model, "pwStart")
@@ -138,17 +148,10 @@ local controller = MonsterAnimBase.new({
 			and not custom.contactDone
 			and pounceTrack.TimePosition >= RELEASE_TIME * 0.5
 		then
-			for _, victim in newlyKnocked do
-				local victimRoot = victim:FindFirstChild("HumanoidRootPart") :: BasePart?
-				if
-					victim ~= state.model
-					and root
-					and victimRoot
-					and (victimRoot.Position - root.Position).Magnitude <= CONTACT_RANGE
-				then
-					contact(state, victim)
-					break
-				end
+			local hit =
+				HitEvents.firstBy(frameHits, MonsterAnimBase.num(state.model, "aid"), state.model)
+			if hit then
+				contact(state, hit.victim)
 			end
 		end
 	end,
