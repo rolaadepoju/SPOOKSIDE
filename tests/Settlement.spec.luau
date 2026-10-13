@@ -89,6 +89,42 @@ return {
 		end
 	end,
 
+	["idling through Casual matches never counts towards Career, Casual or the Ranked unlock"] = function()
+		local RankedEligibility = require(Shared.Routing.RankedEligibility)
+		local LiveConfig = require(Shared.Flags.LiveConfig)
+		local profile = ProfileSchema.default()
+		profile.Progression.Level = 12
+		profile.Tutorial.Completed = true
+		for index, overrides in
+			{
+				{ participation = "passive", participated = false },
+				{ participation = "absent", participated = false },
+				{ finished = false },
+			}
+		do
+			local entry = Fixtures.entry(7, overrides)
+			local result = frozen(
+				"Casual",
+				{ entry, Fixtures.entry(2, { score = 5 }) },
+				{ matchId = "m-idle-000" .. index }
+			)
+			local summary = MatchSettlement.settle(profile, result, 7, PLAYER, nil, 1)
+			Expect.deepEqual(summary.statsWritten, {}, "no stat ecosystem")
+		end
+		Expect.equal(profile.CareerStats.Matches, 0)
+		Expect.equal(profile.CasualStats.Matches, 0)
+		Expect.equal(#profile.MatchHistory, 3, "the matches stay in history")
+		local eligibility = RankedEligibility.check(profile, false, LiveConfig.default())
+		Expect.equal(eligibility.casualMatches.current, 0, "idle matches never unlock Ranked")
+		-- Ranked still records an abandon (the penalty is part of the Ranked record).
+		local ranked = frozen("Ranked", {
+			Fixtures.entry(7, { finished = false }),
+			Fixtures.entry(2, { score = 5 }),
+		}, { matchId = "m-idle-ranked" })
+		local line = MatchSettlement.settle(profile, ranked, 7, PLAYER, { mmrByUser = {} }, 1)
+		Expect.deepEqual(line.statsWritten, { "Career", "Ranked" })
+	end,
+
 	["graduated players cannot farm the Beginner experience"] = function()
 		local result = frozen("Casual", { Fixtures.entry(7, { score = 45 }) }, { beginner = true })
 		local entry = MatchResult.entryFor(result, 7) :: any

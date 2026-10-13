@@ -5,6 +5,7 @@
 -- Call it inside the same idempotent grant as the match rewards (RewardLedger.matchKey).
 
 local Shared = script.Parent.Parent
+local Eligibility = require(Shared.Match.Eligibility)
 local MatchResult = require(Shared.Match.MatchResult)
 local ProfileSchema = require(script.Parent.ProfileSchema)
 local RewardRules = require(Shared.Match.RewardRules)
@@ -53,31 +54,39 @@ local function apply(block: ProfileSchema.StatBlock, entry: MatchResult.Entry, m
 	end
 end
 
--- Records `userId`'s result. Returns the ecosystems written (empty for Custom).
+-- Records `userId`'s result. Returns the ecosystems written (empty for Custom). `grants` is the
+-- settlement's Match/Eligibility answer: a Casual player who was passive, absent or abandoned
+-- feeds no Career or Casual stats (so idling can never count towards the Ranked unlock's Casual
+-- matches); Ranked still records the match in Career and Ranked stats. Without `grants` only the
+-- match-type matrix applies.
 function StatsRecorder.record(
 	profile: ProfileSchema.Profile,
 	result: MatchResult.Result,
 	userId: number,
-	rpDelta: number?
+	rpDelta: number?,
+	grants: Eligibility.Grants?
 ): { string }
 	local written: { string } = {}
 	local entry = MatchResult.entryFor(result, userId)
 	if not entry or not RewardRules.isOfficial(result.matchType) then
 		return written
 	end
-	if RewardRules.grants(result.matchType, "CareerStats") then
+	local function allowed(reward: RewardRules.Reward, granted: boolean?): boolean
+		return RewardRules.grants(result.matchType, reward) and (grants == nil or granted == true)
+	end
+	if allowed("CareerStats", grants and grants.careerStats) then
 		apply(profile.CareerStats, entry, result.mode)
 		table.insert(written, "Career")
 	end
-	if RewardRules.grants(result.matchType, "CasualStats") then
+	if allowed("CasualStats", grants and grants.casualStats) then
 		apply(profile.CasualStats, entry, result.mode)
 		table.insert(written, "Casual")
 	end
-	if RewardRules.grants(result.matchType, "RankedStats") then
+	if allowed("RankedStats", grants and grants.rankedStats) then
 		apply(profile.RankedStats, entry, result.mode)
 		table.insert(written, "Ranked")
 	end
-	if RewardRules.grants(result.matchType, "MatchHistory") then
+	if allowed("MatchHistory", grants and grants.history) then
 		table.insert(profile.MatchHistory, 1, {
 			MatchId = result.matchId,
 			MatchType = result.matchType :: string,

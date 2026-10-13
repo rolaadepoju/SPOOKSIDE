@@ -151,7 +151,7 @@ function MatchSettlement.settle(
 		xp = if grants.xp then rewards.xp else 0,
 		coins = if grants.coins then rewards.coins else 0,
 	}, now)
-	summary.statsWritten = StatsRecorder.record(profile, result, userId, nil)
+	summary.statsWritten = StatsRecorder.record(profile, result, userId, nil, grants)
 	if grants.xp then
 		summary.levels = Progression.applyLevels(profile)
 	end
