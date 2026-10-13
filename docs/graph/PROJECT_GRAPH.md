@@ -18,7 +18,8 @@ The authoritative simulation and character framework still run from `greybox/` a
 
 | Module | Role | Graph community |
 |---|---|---|
-| `greybox/shared/Sim.luau` (~1,370 lines) | Authoritative gameplay simulation: actors, carry/holder, burst, mode rules, step | Gameplay Simulation Harness |
+| `src/shared/Gameplay/` | Authoritative gameplay simulation (migrated 2026-10-12): Context, Actor, Movement, Objective, Knockback, Ragdoll, Combat, Attacks + AttackBehaviors, ActorRules, KeepThePumpkinRules, MapWorld, Simulation | |
+| `greybox/shared/Sim.luau` | Facade: starts the production Simulation with the greybox arena World | Gameplay Simulation Harness |
 | `greybox/shared/SimConfig.luau` | Greybox tuning | |
 | `greybox/server`, `greybox/client` | Arena, actions, visuals for the greybox place | Greybox Prototype Scripts |
 | `spikes/character/server/init.server.luau` | Spike server entry: builds the template, prepares actors, wires `Sim` | Greybox Prototype Scripts |

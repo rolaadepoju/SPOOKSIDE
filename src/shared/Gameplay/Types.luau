@@ -31,8 +31,10 @@ export type Objective = {
 export type World = {
 	floorY: number,
 	oobDepth: number,
-	-- Where an actor (re)spawns. Production passes a SpawnResolver-backed function.
+	-- Where an actor first spawns. Production passes a SpawnResolver-backed function (MapWorld).
 	spawnFor: (id: number) -> CFrame,
+	-- Where an actor respawns after out of bounds; nil reuses its first spawn point.
+	respawnFor: ((id: number) -> CFrame)?,
 	-- Name of the per-player InputContext the simulation reads.
 	inputContext: string,
 	-- Test-only monster switch keys ("Monster1".."MonsterN"), in this order.

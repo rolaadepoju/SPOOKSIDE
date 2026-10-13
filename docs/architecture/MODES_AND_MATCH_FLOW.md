@@ -86,7 +86,10 @@ A mode declares `teamCount` and `teamSize` (FFA = `teamCount` 0). Team assignmen
 
 ## 7. Spawning (LOCKED rules)
 
-- Spawn points are map data, tagged by mode and team.
+Code: `src/shared/Spawning/SpawnResolver.luau` (pure: `assign` for match start, `pickSafe` for joiners and respawns, `coverage` for layout checks; specs in `tests/Spawn.spec.luau`), `SpawnMarkers.luau` (reads markers), `src/shared/Gameplay/MapWorld.luau` (builds the simulation World from a map).
+
+- Spawn points are map data: BaseParts or Attachments tagged `SpawnPoint` under `workspace.Map`, with `SpawnGroup` (`ffa`, `teamA`, `teamB`, `any`) and optional `SpawnModes` (comma-separated mode ids). Each map authors at least 16 FFA points and 8 per team group.
+- Up to 16 unique assignments; spread placement for small lobbies; deterministic regardless of join order. With too few points, points are reused with a ring offset (never stacked); with none, a ring around the map centre.
 - The server picks a spawn that is away from the pumpkin and from nearby attackers (proven rule from the greybox OOB criteria), and outside current fights.
 - Join-in-progress uses the same safe-spawn picker plus brief spawn protection (TUNABLE).
 
@@ -101,7 +104,7 @@ A map is authored geometry plus a `MapDefinition` data entry:
 | `maxPlayers` | Always designed for 16 |
 | `spawns` | Tagged spawn sets per mode/team |
 | `objectives` | Pumpkin home(s), bases, hoards per mode |
-| `bounds` | OOB volume / kill height |
+| `bounds` | Kill height: `FloorY` and `OutOfBoundsDepth` attributes on `workspace.Map` |
 | `presentation` | Intro and outro sequence ids ([[PRESENTATION_ARCHITECTURE]]) |
 | `lightingProfile` | Per-map lighting preset |
 | `featureFlag` | Optional flag to disable the map |

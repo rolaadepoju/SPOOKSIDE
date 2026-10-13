@@ -60,7 +60,8 @@ function ActorRules.step(actor: Actor, now: number)
 		if Actor.isRagdolled(actor) then
 			Ragdoll.stop(actor, now)
 		end
-		actor.root.CFrame = actor.spawnCFrame
+		local respawn = world.respawnFor
+		actor.root.CFrame = if respawn then respawn(actor.id) else actor.spawnCFrame
 		Actor.setLimbVelocity(actor, Vector3.zero)
 		model:SetAttribute("stunEnd", now + Context.mode.OOB_STUN)
 		Context.stats.oobResets += 1
