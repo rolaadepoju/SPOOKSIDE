@@ -11,6 +11,7 @@
 local Shared = script.Parent.Parent
 local MetaRewardConfig = require(Shared.Economy.MetaRewardConfig)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
+local Progression = require(Shared.Profile.Progression)
 local RewardLedger = require(Shared.Profile.RewardLedger)
 
 export type ClaimResult = {
@@ -20,6 +21,10 @@ export type ClaimResult = {
 	source: RewardLedger.Source,
 	rewards: RewardLedger.Rewards?,
 	passXp: number?, -- Battle Pass XP paid with the claim (challenges)
+	-- Set when the claim paid XP: the level change it caused. Claim XP levels the account at once
+	-- (a claim can make a player "graduation pending" or reach the Ranked level target); routing
+	-- never moves anyone mid-match because of it (Routing/PlayerRouting.duringBeginnerMatch).
+	levels: Progression.LevelResult?,
 }
 
 local RewardClaim = {}
@@ -79,7 +84,8 @@ function RewardClaim.grant(
 		return RewardClaim.denied(key, source, "alreadyClaimed")
 	end
 	RewardLedger.grant(profile, key, source, rewards, now)
-	return { ok = true, key = key, source = source, rewards = rewards }
+	local levels = if (rewards.xp or 0) > 0 then Progression.applyLevels(profile) else nil
+	return { ok = true, key = key, source = source, rewards = rewards, levels = levels }
 end
 
 -- The `reward_claimed` analytics payload for a successful claim.

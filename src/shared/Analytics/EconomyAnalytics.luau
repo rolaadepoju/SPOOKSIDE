@@ -135,7 +135,7 @@ function EconomyAnalytics.forClaim(userId: number, result: RewardClaim.ClaimResu
 		}
 	end
 	local rewards: RewardLedger.Rewards = result.rewards or {}
-	return {
+	local events: { Event } = {
 		{ name = "reward_claimed", payload = RewardClaim.analytics(userId, result) },
 		{
 			name = "economy_earned",
@@ -150,6 +150,14 @@ function EconomyAnalytics.forClaim(userId: number, result: RewardClaim.ClaimResu
 			},
 		},
 	}
+	local levels = result.levels
+	if levels and levels.to > levels.from then
+		table.insert(events, {
+			name = "level_up",
+			payload = { userId = userId, fromLevel = levels.from, toLevel = levels.to },
+		})
+	end
+	return events
 end
 
 -- Events for a successful Coin spend.

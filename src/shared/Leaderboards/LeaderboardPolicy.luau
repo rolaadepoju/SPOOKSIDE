@@ -91,6 +91,11 @@ local function statValue(
 	return profile.Ranked.RP
 end
 
+-- What the caller knows about this settlement beyond the result. `levelChanged = false` means the
+-- settlement proved the account level did not move, so the level board (a `set` of the same
+-- value) is skipped; nil (unknown, e.g. a replayed settlement) writes it.
+export type Options = { levelChanged: boolean? }
+
 -- The writes for one player's settled match. `grants` is the settlement's Eligibility result and
 -- `profile` the player's profile after settlement (for set-boards: level, RP).
 function LeaderboardPolicy.contributions(
@@ -98,8 +103,10 @@ function LeaderboardPolicy.contributions(
 	userId: number,
 	grants: Eligibility.Grants,
 	profile: ProfileSchema.Profile,
-	now: number
+	now: number,
+	options: Options?
 ): { Write }
+	local levelChanged = if options then options.levelChanged else nil
 	local writes: { Write } = {}
 	if not ProgressionPolicy.allowsMatch(result.matchType, "Leaderboards") then
 		return writes
@@ -119,6 +126,9 @@ function LeaderboardPolicy.contributions(
 		elseif not grants.leaderboards or not ecosystemAllowed(def, result.matchType, grants) then
 			continue
 		end
+		if def.stat == "Level" and levelChanged == false then
+			continue -- same value as the last write: no request spent on it
+		end
 		local value = statValue(def.stat, entry, profile)
 		if def.aggregate == "add" and value <= 0 then
 			continue
@@ -131,6 +141,29 @@ function LeaderboardPolicy.contributions(
 					boardId = def.id,
 					key = LeaderboardPolicy.key(def.id, modeId, window, bucket),
 					value = value,
+					aggregate = def.aggregate,
+				})
+			end
+		end
+	end
+	return writes
+end
+
+-- The level board writes after the account level changed outside a match (a claim that paid XP).
+-- Matches report their own level change through `contributions`.
+function LeaderboardPolicy.levelWrites(profile: ProfileSchema.Profile, now: number): { Write }
+	local writes: { Write } = {}
+	for _, def in LeaderboardCatalog.BOARDS do
+		if def.stat ~= "Level" or def.perMode then
+			continue
+		end
+		for _, window: LeaderboardCatalog.Window in def.windows do
+			local bucket = LeaderboardPolicy.bucket(window, now, nil)
+			if bucket then
+				table.insert(writes, {
+					boardId = def.id,
+					key = LeaderboardPolicy.key(def.id, nil, window, bucket),
+					value = profile.Progression.Level,
 					aggregate = def.aggregate,
 				})
 			end

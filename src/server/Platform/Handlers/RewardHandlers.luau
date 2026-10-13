@@ -17,6 +17,7 @@ local PremiumRewards = require(Shared.Entitlements.PremiumRewards)
 local PromoRewards = require(Shared.Entitlements.PromoRewards)
 local RankedMath = require(Shared.Ranked.RankedMath)
 local RewardClaim = require(Shared.Entitlements.RewardClaim)
+local LeaderboardWriter = require(script.Parent.Parent.LeaderboardWriter)
 local MembershipService = require(script.Parent.Parent.MembershipService)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
 
@@ -55,6 +56,11 @@ function RewardHandlers.claim(
 	end
 	if not claimed.ok then
 		return ErrorCodes.failReason("reward", claimed.reason)
+	end
+	local levels = claimed.levels
+	if levels and levels.to > levels.from then
+		-- Claim XP levelled the account: the level board only moves when the level does.
+		LeaderboardWriter.submitLevel(server.ctx, userId, profile)
 	end
 	return ErrorCodes.ok({ rewards = claimed.rewards })
 end

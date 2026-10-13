@@ -41,7 +41,8 @@ function PostMatch.boardsKey(matchId: string): string
 end
 
 -- `summary`: the settlement's own Summary when the caller has it; it feeds the balancing
--- analytics (reward breakdown, level-ups), which a replayed settlement never re-emits.
+-- analytics (reward breakdown, level-ups), which a replayed settlement never re-emits, and tells
+-- the leaderboard step whether the account level moved.
 function PostMatch.apply(
 	server: PlatformServer.Server,
 	result: MatchResult.Result,
@@ -63,7 +64,9 @@ function PostMatch.apply(
 	local entry = MatchResult.entryFor(result, userId)
 	local now = ctx.clock.now()
 	local submitBoards = false
+	local levelBefore: number? = nil
 	local ok = ctx.profiles.update(userId, function(profile)
+		levelBefore = profile.Progression.Level
 		outcome.challengesCompleted =
 			ChallengeService.applyMatch(profile, userId, result, grants, now)
 		if entry then
@@ -85,7 +88,21 @@ function PostMatch.apply(
 	end
 	local profile = ctx.profiles.get(userId)
 	if profile and submitBoards then
-		outcome.leaderboardWrites = LeaderboardWriter.submit(ctx, result, userId, grants, profile)
+		-- The level board is a `set` of the current level: skip it when this settlement proved
+		-- the level did not move (settlement, then milestones in this step). Unknown → write.
+		local levelChanged: boolean? = nil
+		if summary and not summary.alreadySettled then
+			local from = if summary.levels then summary.levels.from else levelBefore
+			levelChanged = from ~= profile.Progression.Level
+		end
+		outcome.leaderboardWrites = LeaderboardWriter.submit(
+			{ clock = ctx.clock, leaderboards = ctx.leaderboards },
+			result,
+			userId,
+			grants,
+			profile,
+			{ levelChanged = levelChanged }
+		)
 	end
 	if summary then
 		for _, event in EconomyAnalytics.forSettlement(result, userId, summary) do
