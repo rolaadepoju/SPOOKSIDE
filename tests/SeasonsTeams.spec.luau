@@ -9,6 +9,9 @@ local CaptureThePumpkin = require(Shared.Modes.CaptureThePumpkin)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RankedSeasonRollover = require(Shared.Seasons.RankedSeasonRollover)
 local TeamResult = require(Shared.Modes.TeamResult)
+local Fakes = require(script.Parent.Fakes)
+local PlatformRuntime =
+	require(game:GetService("ServerScriptService").Server.Platform.PlatformRuntime)
 
 return {
 	["season rollover archives the old season once and soft-resets"] = function()
@@ -77,5 +80,31 @@ return {
 		Expect.equal(TeamResult.winner({ [1] = 2, [2] = 2 }), nil)
 		Expect.equal(TeamResult.winner({ [1] = 1, [2] = 2, [3] = 0, [4] = 2 }), nil)
 		Expect.equal(TeamResult.winner({ [1] = 3, [2] = 2, [3] = 0, [4] = 1 }), 1)
+	end,
+
+	["arrival applies the Ranked and Battle Pass season boundaries once"] = function()
+		local env = Fakes.platform().server.env
+		env.seasonId = "S2"
+		env.currentPass = {
+			id = "bp_S2",
+			seasonId = "S2",
+			tiers = { { tier = 1, xp = 0, free = { coins = 1 } } },
+		} :: any
+		local hub = Fakes.platform({ env = env })
+		local profile = hub.join(1, function(p)
+			Fakes.rankedReady(p)
+			p.Ranked.SeasonId = "S1"
+			p.Ranked.RP = 400
+			p.BattlePass.SeasonId = "S1"
+			p.BattlePass.XP = 999
+		end)
+		PlatformRuntime.route(hub.server, 1)
+		Expect.equal(profile.Ranked.SeasonId, "S2")
+		Expect.equal(profile.Ranked.RP, 200)
+		Expect.equal(profile.BattlePass.SeasonId, "S2")
+		Expect.equal(profile.BattlePass.XP, 0)
+		PlatformRuntime.route(hub.server, 1)
+		Expect.equal(profile.Ranked.RP, 200)
+		Expect.equal(#profile.Ranked.History, 1)
 	end,
 }

@@ -14,6 +14,8 @@ local ModeCatalog = require(Shared.Modes.ModeCatalog)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
 local ProgressionPolicy = require(Shared.Meta.ProgressionPolicy)
+local BattlePass = require(Shared.Seasons.BattlePass)
+local RankedSeasonRollover = require(Shared.Seasons.RankedSeasonRollover)
 local ArrivalRouter = require(script.Parent.ArrivalRouter)
 local MatchDirectory = require(script.Parent.MatchDirectory)
 local PartyTravel = require(script.Parent.PartyTravel)
@@ -144,12 +146,34 @@ function PlatformRuntime.playerAdded(server: Server, userId: number, partyHint: 
 	end
 end
 
+-- Season boundaries applied once per profile when it is ready (idempotent): the Ranked season
+-- rollover and the Battle Pass season switch.
+function PlatformRuntime.applySeasons(server: Server, userId: number)
+	local seasonId = server.env.seasonId
+	local pass = server.env.currentPass
+	if not seasonId and not pass then
+		return
+	end
+	server.ctx.profiles.update(userId, function(profile)
+		if seasonId then
+			RankedSeasonRollover.rollover(profile, seasonId)
+		end
+		if pass then
+			BattlePass.ensureSeason(profile, pass)
+		end
+		return nil
+	end)
+end
+
 -- After the persistence layer loaded the profile: decide and act on the player's place.
 function PlatformRuntime.route(server: Server, userId: number): ArrivalRouter.Decision
 	if server.role == "Match" then
 		return { action = "stay", runGraduation = false, reason = "match", degraded = false }
 	end
 	local decision = ArrivalRouter.decide(server.ctx, userId, server.role)
+	if decision.action ~= "wait" then
+		PlatformRuntime.applySeasons(server, userId)
+	end
 	if decision.action == "teleport" and decision.target and decision.purpose then
 		local deadlineMatch = decision.matchId
 		local sent = TeleportCoordinator.send(server.coordinator, {
