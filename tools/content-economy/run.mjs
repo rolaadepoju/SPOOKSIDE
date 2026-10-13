@@ -385,18 +385,38 @@ function steadyBlock() {
 	const rows = scen.list.map((s) => {
 		const earn = arche[s.archetype].seasonCoins;
 		const full = rowsFor("full");
+		const lean = rowsFor("lean");
 		const att = attackDemand(s, full);
 		const cos = cosmeticDemand(s, full);
+		const leanWant = attackDemand(s, lean) + cosmeticDemand(s, lean);
 		const eff = cos / dropValue("full");
 		const need = (target) => {
 			const v = (earn - att - target) / eff;
 			return v <= 0 ? "none" : fmt(v);
 		};
-		return [s.label, fmt(earn), fmt(att + cos), netCell(earn - att - cos), need(ceiling), need(0)];
+		return [
+			s.label,
+			fmt(earn),
+			fmt(leanWant),
+			netCell(earn - leanWant),
+			fmt(att + cos),
+			netCell(earn - att - cos),
+			need(ceiling),
+			need(0),
+		];
 	});
 	return [
 		table(
-			["Scenario (veteran owning the back catalog)", "Earns per season", "Wants from one full-plan season drop", "Net", `Smallest season drop for ≤ ${fmt(ceiling)} surplus`, "Smallest season drop for no surplus"],
+			[
+				"Scenario (veteran owning the back catalog)",
+				"Earns per season",
+				"Wants from a lean drop",
+				"Net (lean)",
+				"Wants from a full drop",
+				"Net (full)",
+				`Smallest season drop for ≤ ${fmt(ceiling)} surplus`,
+				"Smallest season drop for no surplus",
+			],
 			rows,
 		),
 		"",
