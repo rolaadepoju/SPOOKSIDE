@@ -15,7 +15,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 
 **Product direction (2026-10-12):** [[PRODUCT_BLUEPRINT]] is the canonical full-game blueprint (16-player ceiling, PC/mobile/console first-class, Hub, modes, Ranked, progression). It supersedes older 6–8 player, no-Hub, one-ability and PC-centric assumptions.
 
-**Next action:** move the catalog-driven Sim and the character framework into `src/` with production place settings (branch `integration/production-runtime`); see [[SESSION_JOURNAL]] and [[GRAPHIFY_G3_FINDINGS]].
+**Next action:** production character bodies, then MatchService ([[NEXT_IMPLEMENTATION_PLAN]]). The gameplay simulation, spawns, match lifecycle, results, settlement and Ranked contribution are in `src/` (branch `integration/production-runtime`); see [[SESSION_JOURNAL]] and [[GRAPHIFY_G4_FINDINGS]].
 
 ## Core gameplay
 
@@ -35,6 +35,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - [[PRESENTATION_ARCHITECTURE]]: intros, outros, Top 3, results
 - [[CROSS_PLATFORM_REQUIREMENTS]]: input, camera, UI, performance tiers, accessibility
 - [[FIGMA_UX_MAP]]: screen inventory and data contracts
+- [[NEXT_IMPLEMENTATION_PLAN]]: ordered plan for characters, MatchService, storage, remotes, Hub/routing
 - [[RUNTIME_ARCHITECTURE]]: gameplay body vs client skin, animation layers, markers
 - [[CHARACTER_PIPELINE]]: Blender → validator → FBX → Studio → RolaWorks clips → gates
 - [[PROJECT_GRAPH]]: the useful structure of the Graphify graph
@@ -76,5 +77,6 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 
 - [[GRAPHIFY_G1_FINDINGS]]: graph health, risks and refresh policy
 - [[GRAPHIFY_G3_FINDINGS]]: graph after the production-runtime integration
+- [[GRAPHIFY_G4_FINDINGS]]: graph after the gameplay migration into `src/`
 - [[DECISION_LOG]]: established decisions with their canonical sources
 - [[SESSION_JOURNAL]]: autonomous session records

@@ -69,3 +69,33 @@ Studio regression (solo, after a Studio relaunch at 19:00 that saved and reopene
 - **Blockers / needs the developer:** Rojo plugin "Connect" and Studio's multi-client Test UI need an on-screen click (no computer-use grant was available), so Studio code was mirrored through the MCP and checksum-verified, and only solo play was run. The local spike place (`character-spike.rbxlx`, gitignored) was saved at 19:00 during a Studio relaunch and now contains the repo-identical refactored modules.
 - **Deferred:** 2-client gate for the refactored presentation/Sim; Werewolf/Ghost inward-island visual check; Werewolf Ink Snap contact only sees Werewolf-controller victims; `spawnFor` uses 8 slots (16 players would share spawn points; production uses the map spawn picker in [[MODES_AND_MATCH_FLOW]] §7); greybox debug monster keys are keyboard-only (test-only); engine `RotationAction` ControlModule noise.
 - **Next exact task:** move the catalog-driven `greybox/shared/Sim.luau` into `src/shared/Gameplay/` split into actors, objective, knockback, attack behaviors and Keep the Pumpkin rules (feeding `PossessionTracker` → `MatchResult`), add the production place settings (Server Authority, NextGenerationReplication, Input Action System) to `default.project.json`, and keep the greybox/spike projects as harnesses that mount it. Verify with the spike Harness and a 2-client run.
+
+## 2026-10-12 second session (started 21:49 CDT)
+
+Base: `integration/production-runtime` at `903c966` (clean). `main` untouched, no push.
+
+| Commit | Work |
+|---|---|
+| `24bb347` | Gameplay simulation moved into `src/shared/Gameplay/` (Context, Actor, Movement, Objective, Knockback, Ragdoll, Combat, Attacks + one module per behavior, ActorRules, ActorTracker, KeepThePumpkinRules, Simulation); greybox `Sim` is a facade; runner gains Vector3 and service stand-ins |
+| `36dbc3f` | 16-player SpawnResolver, SpawnMarkers, MapWorld; World.respawnFor; production place settings in `default.project.json`; dormant GameplaySystem/GameplayController |
+| `b3efaa1`, `59a51b5` | Werewolf Ink Snap keyed on the confirmed hit by this attacker (`hBy` stamp, `Gameplay/HitEvents`) instead of the victim's controller; short hit memory for replication ordering |
+| `3bf1729` | MatchResult contract (completion, Beginner, played seconds, participation, modeStats, validation), Participation, Eligibility (single policy), KeepThePumpkinResult, MatchRewards, MatchSettlement (idempotent ledger keys), Ranked Contribution + lobby adjustment, carrier-hit impacts; RankedMath.tierOf fix |
+| `d21a728` | MatchLifecycle (server-time phases, settle-before-presentation, cues never awaited, join cues), CameraConfig, ControlSettings |
+| `878ebdd` | Validator classifies inward islands enclosed / partly exposed / exposed |
+| `659a104` | Deterministic 16-player stress spec |
+| `ce7b1d0` | FeatureFlags and AnalyticsEvents contracts |
+
+**Studio verification (single client; no 2-client run):**
+
+- Freshly built greybox place (Rojo build mounts the real `src/shared`, no manual sync): actors register; Hex Gust nudges an in-cone loose pumpkin (7.7 studs, logged) and leaves one behind the Witch untouched; carried Pounce variant (0.20 s, keeps the pumpkin); heavy hit forces a drop; Rattle Apart drops the pumpkin and reassembles; fuse save/restore (1.85 s restored after 1.40 s); phased-Ghost carrier bursts at exactly the expected score (×2 heat for 0.6 s); Pounce on a carrier: heavy ×1.3, drop attributed to the Werewolf, `hBy` stamped through the new hit hook.
+- Built production place + throwaway 16-marker map (unsaved): 16 spawns, 0 duplicates, 23.4-stud minimum separation; GameplaySystem starts the simulation; the player's `GameplayInput` context carries keyboard and gamepad bindings.
+- Spike place (imported skins; changed modules mirrored through the MCP and checksum-verified): every confirmed Werewolf Pounce hit on a Witch or Skeleton fired the Ink Snap within one frame of the hit arriving; misses fired nothing. Trial misses were harness geometry (the "MovingDummy" keeps wandering: its `moving` flag is cached at actor build).
+- Studio windows left open: the user's spike place (unsaved Edit-mode changes equal to the repo files) and the built greybox test place.
+
+**Checks at close:** 124 headless specs across 16 files pass; pure-module type check clean (9 roots); stylua and selene clean; `rojo build` of production, spike and greybox projects succeeds. Blender self-test for the validator passes.
+
+**Validator conclusion (Werewolf 54 / Ghost 1):** not internal geometry: Werewolf has 53 partly exposed inward islands (ears, fur clumps, claws, toes) and 1 enclosed; Ghost has 1 partly exposed. The imported body has `DoubleSided = false`. A rest-pose Studio close-up shows solid ears, claws and toes; shoulder shingles show dark streaks that may be culled back faces or paint. Inconclusive; no asset changed. Next: art-pass close-ups under production lighting.
+
+**Still pending (needs the developer or a Studio UI click):** 2-client verification of the migrated simulation and presentation; Rojo plugin connect (all Studio syncs were by build or checksum-verified MCP mirroring).
+
+**Next exact task:** step 1 of [[NEXT_IMPLEMENTATION_PLAN]]: move the gameplay template and `prepareActor` into `src/server/Characters/`, then wire MatchService (lifecycle → loadout lock → spawns → result → settlement).

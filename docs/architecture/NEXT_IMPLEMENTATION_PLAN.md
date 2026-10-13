@@ -1,0 +1,51 @@
+# Next implementation plan: match service, characters, Hub and routing
+
+The ordered build plan that follows the 2026-10-12 production foundations. Each step names what exists, what to build, and how it is verified. Back to [[00_HOME]]. Architecture: [[PLACE_AND_MATCH_ARCHITECTURE]], [[MODES_AND_MATCH_FLOW]], [[PLAYER_DATA_AND_PROGRESSION]].
+
+## Already in `src/` (pure unless noted, specs in `tests/`)
+
+Gameplay simulation (`Gameplay/`, engine), spawn resolver and map World, catalogs and loadout, Keep the Pumpkin rules and result builder, match lifecycle with presentation cues, eligibility, rewards, settlement (stats, history, ledger, RP/MMR), Ranked math and contribution, profile schema and migrations, feature flags, analytics contracts, input bindings, camera and control settings.
+
+## 1. Production character bodies (engine, Studio-verified)
+
+Move the frozen gameplay template and `prepareActor` from `spikes/character/server/init.server.luau` into `src/server/Characters/`: build the template once, clone it per player, tag `SpikeActor` (rename the tag to a production name in the same change, updating `Gameplay/Context`), add the carry attachment, set `mon` (catalog id) and `atk` from the locked loadout. Skins stay client-side; move `SkinImported`, `SkinV2`, `MonsterAnimBase`, the four profiles and `Presentation` to `src/client/Presentation/` in a second change. Verify: the spike Harness suite and a 2-client run on a built production place with a test map.
+
+## 2. MatchService (server, engine glue around pure modules)
+
+`src/server/Systems/MatchService.luau` owns one match per Match server:
+
+- holds the `MatchLifecycle` state and calls `advance` on Heartbeat with facts from the roster and `KeepThePumpkinRules.state.winner`;
+- on `Locked`: resolves every loadout (`Loadout.resolve` with ownership from the profile and `FeatureFlags.disabledSet`), writes `mon`/`atk`, assigns start spawns (`SpawnResolver.assign`);
+- on `Live`: enables input; on transitions publishes `{phase, phaseEndsAt, cue}` to clients;
+- on the settle transition: `KeepThePumpkinResult.build` → `MatchSettlement.settle` for every profile → save → analytics `match_completed` and `player_match_result`;
+- join-in-progress: `MatchTypes.acceptsJoiner`, `SpawnResolver.pickSafe`, `MatchLifecycle.joinCues`.
+
+Verify: lifecycle and settlement specs already cover the rules; add a Studio test that runs a short (30 s) match on the test map and checks one settlement per player and the published cue order.
+
+## 3. Profile storage (server, engine)
+
+Session-locked DataStore load/save around `ProfileMigrations.load` (decide ProfileStore vs in-house lock: UNRESOLVED in [[PLAYER_DATA_AND_PROGRESSION]] §3). Save after settlement and on leave/close. Newer-than-known profiles stay read-only. Verify in Studio with DataStore API access enabled on the private dev experience only.
+
+## 4. Remotes and security boundaries
+
+One `Remotes` module creating the server's RemoteEvents/Functions; every handler validates shape first (`Loadout.parse`-style), then rate-limits, then checks state.
+
+| Remote | Client sends | Server validates |
+|---|---|---|
+| `RequestLoadout` | `{monster, attack, skin}` | phase is Loadout, `Loadout.check` against the profile's ownership and flags |
+| `UpdateSettings` | settings table | `ControlSettings.sanitize`, size cap, rate limit |
+| `JoinCurrentGame` / `JoinByCode` / `QueueRanked` | intent, code text | eligibility (level, tutorial, Ranked unlock), party rules, capacity; teleports server-side only |
+| gameplay | nothing new | Move, Jump, Dash, Grab/Throw and Monster Attack stay InputActions read by the simulation; hits, scores and results are server-only |
+
+Clients never send scores, possession, XP, Coins, RP, placements, wins or stat totals; no remote accepts them.
+
+## 5. Router, Hub and Current Game (engine, cloud)
+
+Router place (profile load → Beginner / Hub / Ranked reconnect), Hub Current Game portal reserving a Casual Match server (`TeleportService:ReserveServer`) and a MemoryStore match registry with heartbeats, Customs by join code, then the Ranked queue. Follow [[PLACE_AND_MATCH_ARCHITECTURE]] §2–9. Verify with the private dev experience only; publishing anything else needs the developer's approval.
+
+## Open items carried forward
+
+- 2-client verification of the migrated simulation and presentation (needs the Studio multi-client Test UI).
+- Werewolf/Ghost inward-facing islands: visual decision (see the production docs).
+- Throw aim assist strength per input method (UNRESOLVED, PROJECT_STATE Decision 2).
+- Launch slice and EA date (UNRESOLVED, [[PRODUCT_BLUEPRINT]] §16).

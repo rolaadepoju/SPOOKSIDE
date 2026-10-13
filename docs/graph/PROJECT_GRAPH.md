@@ -1,6 +1,6 @@
 # Project graph
 
-A summary of the Graphify graph (G1: 844 nodes at `f4a658f`; G2: 1,218 nodes, 2,560 edges, 80 communities at `7a547e1`). The raw graph is `graphify-out/graph.json`; the generated report is `graphify-out/GRAPH_REPORT.md`. Back to [[00_HOME]].
+A summary of the Graphify graph (G1: 844 nodes at `f4a658f`; G2: 1,218 nodes, 2,560 edges, 80 communities at `7a547e1`; G4: 1,683 nodes, 3,301 edges, 115 communities at `ce7b1d0`, see [[GRAPHIFY_G4_FINDINGS]]). The raw graph is `graphify-out/graph.json`; the generated report is `graphify-out/GRAPH_REPORT.md`. Back to [[00_HOME]].
 
 ## Where the code lives
 

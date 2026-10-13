@@ -11,6 +11,7 @@ Back to [[00_HOME]]. Structure: [[PROJECT_GRAPH]].
 - **Presentation**: [[PRESENTATION_ARCHITECTURE]]
 - **Cross-platform, accessibility, performance tiers**: [[CROSS_PLATFORM_REQUIREMENTS]]
 - **UI screens and data contracts**: [[FIGMA_UX_MAP]]
+- **Next build steps**: [[NEXT_IMPLEMENTATION_PLAN]]
 - **Core loop and modes** (Keep the Pumpkin, carry, throw, hits, ragdoll, respawn): [PROJECT_STATE.md](../../PROJECT_STATE.md), Decision 3
 - **Server Authority**: [physics-authority.md](../spikes/physics-authority.md) §4
 - **Character framework** (gameplay body, skins, animation, markers): [[RUNTIME_ARCHITECTURE]], [character-framework.md](../spikes/character-framework.md)
