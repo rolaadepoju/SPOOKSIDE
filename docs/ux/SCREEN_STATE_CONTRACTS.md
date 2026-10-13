@@ -97,7 +97,7 @@ One RemoteFunction `PlatformRequest(intent, payload)` answers `{ ok, code?, data
 | Match Found | push `queue` (`searching`, `matchFound`, `idle`) | push `teleportFailed` |
 | Ranked Results | `ranked.playAgain`, `hub.return` | `QUEUE_NOT_ELIGIBLE`, `NOT_AVAILABLE_HERE` |
 | Create Custom | `custom.create` | `CUSTOM_CONFIG_INVALID`, `CUSTOM_HOST_LIMIT` |
-| Join Code | `custom.join` | `CUSTOM_CODE_INVALID`, `CUSTOM_NOT_FOUND`, `CUSTOM_EXPIRED`, `CUSTOM_CLOSED`, `CUSTOM_PRIVATE`, `CUSTOM_FULL`, `CUSTOM_IN_PROGRESS` |
+| Join Code | `custom.join` (optional `spectate = true`); push `partyFollow` (`code`) when your party leader joins a Custom | `CUSTOM_CODE_INVALID`, `CUSTOM_NOT_FOUND`, `CUSTOM_EXPIRED`, `CUSTOM_CLOSED`, `CUSTOM_PRIVATE`, `CUSTOM_FULL` (offer Spectate when the Custom allows it), `CUSTOM_IN_PROGRESS`, `CUSTOM_NO_SPECTATORS` |
 | Party | `party.invite/accept/decline/leave/kick/transfer`; push `party`, `partyInvite` | `PARTY_*` codes, `PARTY_TARGET_UNAVAILABLE` (not on this server) |
 | Daily / Playtime / Premium / Group / Battle Pass / Quests | `reward.daily/playtime/premium/group/battlePass/challenge` | `REWARD_ALREADY_CLAIMED`, `REWARD_NOT_READY`, `REWARD_NOT_ELIGIBLE`, `REWARD_UNKNOWN`, `REWARD_VERIFYING` (membership check in progress or failed: retry), `PREMIUM_REQUIRED`, `GROUP_NOT_CONFIGURED` (hide the screen), `GROUP_NOT_MEMBER`, `SEASON_MISMATCH` |
 | Promo code entry | `reward.promo` | `PROMO_CODE_INVALID`, `REWARD_ALREADY_CLAIMED`, `RATE_LIMITED` (strict: 3 tries, then about one per 12 s) |
