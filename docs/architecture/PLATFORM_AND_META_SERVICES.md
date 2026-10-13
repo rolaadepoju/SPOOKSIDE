@@ -134,6 +134,23 @@ client intent ──PlatformRequest──▶ RemoteGateway (schema → presence 
 | `Platform/PostMatch` | The seam the match service calls after settlement: challenges, Mastery sync, milestones, leaderboards |
 | `PlatformRuntime.accruePlaytime` | Playtime from server-observed activity (character movement, gameplay actions; menu requests do not count); AFK and Customs excluded |
 
-## 15. Open items (UNRESOLVED)
+## 16. Integration seams for the match service and persistence layer
+
+The platform never runs gameplay or saves profiles. The local runtime lane plugs in here:
+
+| Owner | Call | When |
+|---|---|---|
+| Persistence layer | `Platform/Roblox/ProfileBridge.provide({ get, update, commit })` | Once profiles can be served. Until then every profile-dependent request answers `PROFILE_NOT_READY`. `commit` must save synchronously-enough for purchases (receipts are acknowledged only after it returns true). |
+| Match service | `PlatformSystem.server().match.phase = phase` (and `.liveEndsAt`, `.joinInProgress`) | On every lifecycle transition. The runtime heartbeats the Casual listing / Custom code / directory from it and refuses joins by phase. |
+| Match service (Ranked) | `MatchAdmission.excuseFailedTeleports(ctx, state)` before `RankedRoster.startDecision`/`lock` | During the load wait. Excused players get no result entry; `noShow` players get the abandon result (`finished = false`). |
+| Match service | `RankedRoster.abandonment(roster, userId, now)` | When building `MatchResult` entries: `abandoned`/`noShow` → `finished = false`; `excused` → no entry at all. |
+| Match service (team modes) | `Modes/TeamResult.place(rows, teamScores)` | Instead of `MatchResult.place` when `ModePlatform.get(mode).resultKind == "teamScore"`. |
+| Match service | `MatchSettlement.settle` then `Platform/PostMatch.apply(server, result, userId, summary.grants)` | After freezing the result, per player: challenges, Mastery sync, milestones, leaderboards. |
+| Match service (presentation) | `UX/ResultsViews.topThree/scoreboard/rewards`, `UX/SequenceRegistry.resolve` | Building the Top 3, scoreboard and reward screens; sequences always resolve (generic fallback). |
+| Gameplay | `PlatformRuntime.noteActivity(server, userId)` | On meaningful player actions (movement is detected by `PlatformSystem` already) for the playtime AFK rule. |
+| Tutorial gameplay | `TutorialFlow.record(profile, event, amount)` via `ProfileBridge` update | On the server-observed tutorial events (`IntroSeen`, `Moved`, `Jumped`, `Dashed`, `Grabbed`, `Thrown`, `AttackHit`, `PossessionSeconds`, `LitFuseSeen`, `PracticeFinished`). |
+| Match service (rewards) | `LiveOps/EventCatalog.multiplier(active, matchType, kind)` | Optional, if an event bonus is active: multiply official XP/Coins/Mastery/Pass XP (never RP). |
+
+## 17. Open items (UNRESOLVED)
 
 RolaWorks group id; Premium and group reward contents beyond Coins (needs a cosmetic catalog); season dates and Battle Pass tiers; promo campaign list; Ranked matchmaking buckets (MMR windows are the starting point); whether Casual uses any skill matching (currently none); Capture return rule and home-to-score; Hoard format.

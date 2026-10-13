@@ -70,3 +70,13 @@ What the cloud session could NOT prove headlessly about the platform layer (`src
 - [ ] Slow mobile load: a Ranked player who loads within `ranked.loadTimeoutSeconds` is not a no-show.
 - [ ] Mobile app backgrounding briefly: reconnect within the window works.
 - [ ] Console: every intent is reachable from gamepad UI (no request needs hover or keyboard).
+
+## 10. Added after the first checklist
+
+- [ ] Match-server heartbeat: a running Casual match stays listed past 30 s (listing refreshed every 5 s or on change) and disappears when the match closes; a crashed server's listing expires within the TTL.
+- [ ] Playtime: walking in the Hub accrues seconds (`Humanoid.MoveDirection`), standing still for `playtime.afkSeconds` stops it, opening menus does not restart it.
+- [ ] Reports land in the `PlatformReports` DataStore with server-observed context; nothing is shown to the reported player.
+- [ ] Locker equip and attack unlock round-trip (after real cosmetic content and an earned attack exist).
+- [ ] Season boundaries: with `seasonId`/`currentPass` set in the environment, a profile from the previous season is rolled over exactly once across two server joins.
+- [ ] Party queue: a team-Ranked party member leaving cancels the ticket for everyone (`ranked/queue` key gone).
+- [ ] `PlatformClient` (client) can call `query.state` and receives `queue`/`party` pushes on PC, mobile and console clients.
