@@ -37,6 +37,18 @@ return {
 		end
 	end,
 
+	["greybox movement and combat values equal the production gameplay config"] = function()
+		local GameplayConfig = require(Shared.Gameplay.Config) :: any
+		local shared = 0
+		for key, value in GameplayConfig do
+			if SimConfig[key] ~= nil and typeof(value) ~= "table" then
+				shared += 1
+				Expect.equal(SimConfig[key], value, key)
+			end
+		end
+		Expect.truthy(shared >= 20, "expected the greybox to share the gameplay tunables")
+	end,
+
 	["greybox Keep the Pumpkin values equal the production mode config"] = function()
 		local shared = 0
 		for key, value in KeepThePumpkin do

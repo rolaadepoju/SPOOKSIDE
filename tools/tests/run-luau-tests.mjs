@@ -126,7 +126,7 @@ function Random.new(seed: number?)
 	return self
 end
 
--- Enum items become "Enum.Item" strings and Vector3 a plain table: enough to load config tables.
+-- Enum items become "Enum.Item" strings: enough to load config tables.
 Enum = setmetatable({}, {
 	__index = function(_, enumName)
 		return setmetatable({}, {
@@ -136,15 +136,108 @@ Enum = setmetatable({}, {
 		})
 	end,
 })
+
+-- Immutable Vector3 with the arithmetic and members that pure gameplay rules use.
+local V3 = {}
+local function v3(x: number, y: number, z: number)
+	return setmetatable({ X = x, Y = y, Z = z }, V3)
+end
+V3.__index = function(v, key)
+	if key == "Magnitude" then
+		return math.sqrt(v.X * v.X + v.Y * v.Y + v.Z * v.Z)
+	elseif key == "Unit" then
+		local m = math.sqrt(v.X * v.X + v.Y * v.Y + v.Z * v.Z)
+		return v3(v.X / m, v.Y / m, v.Z / m)
+	end
+	return rawget(V3, key)
+end
+V3.__add = function(a, b)
+	return v3(a.X + b.X, a.Y + b.Y, a.Z + b.Z)
+end
+V3.__sub = function(a, b)
+	return v3(a.X - b.X, a.Y - b.Y, a.Z - b.Z)
+end
+V3.__mul = function(a, b)
+	if type(a) == "number" then
+		return v3(a * b.X, a * b.Y, a * b.Z)
+	elseif type(b) == "number" then
+		return v3(a.X * b, a.Y * b, a.Z * b)
+	end
+	return v3(a.X * b.X, a.Y * b.Y, a.Z * b.Z)
+end
+V3.__div = function(a, b)
+	return v3(a.X / b, a.Y / b, a.Z / b)
+end
+V3.__unm = function(a)
+	return v3(-a.X, -a.Y, -a.Z)
+end
+V3.__eq = function(a, b)
+	return a.X == b.X and a.Y == b.Y and a.Z == b.Z
+end
+V3.__tostring = function(a)
+	return string.format("%g, %g, %g", a.X, a.Y, a.Z)
+end
+function V3.Dot(a, b)
+	return a.X * b.X + a.Y * b.Y + a.Z * b.Z
+end
+function V3.Cross(a, b)
+	return v3(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X)
+end
 Vector3 = {
 	new = function(x: number?, y: number?, z: number?)
-		return { X = x or 0, Y = y or 0, Z = z or 0 }
+		return v3(x or 0, y or 0, z or 0)
 	end,
+	zero = v3(0, 0, 0),
+	one = v3(1, 1, 1),
+	xAxis = v3(1, 0, 0),
+	yAxis = v3(0, 1, 0),
+	zAxis = v3(0, 0, 1),
+}
+RaycastParams = {
+	new = function()
+		return {}
+	end,
+}
+
+-- Engine services as inert stand-ins, so modules that touch them at load time can be required.
+-- Specs exercise pure functions only; anything needing real instances is verified in Studio.
+local function signal()
+	return {
+		Connect = function() end,
+	}
+end
+local SERVICE_STUBS = {
+	RunService = {
+		IsServer = function()
+			return true
+		end,
+		IsStudio = function()
+			return false
+		end,
+		IsResimulating = function()
+			return false
+		end,
+		BindToSimulation = function() end,
+		SetPredictionMode = function() end,
+	},
+	Players = {
+		LocalPlayer = nil,
+		GetPlayerFromCharacter = function()
+			return nil
+		end,
+	},
+	CollectionService = {
+		GetTagged = function()
+			return {}
+		end,
+		GetInstanceAddedSignal = signal,
+		GetInstanceRemovedSignal = signal,
+	},
 }
 
 game = newNode("game", nil)
 function game.GetService(_self, name)
-	return game:WaitForChild(name)
+	return SERVICE_STUBS[name] or game:WaitForChild(name)
 end
 local byPath = { game = game }
 `;

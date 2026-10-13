@@ -1,0 +1,45 @@
+--!strict
+-- Types shared by the gameplay simulation modules.
+
+export type Actor = {
+	id: number,
+	model: Model,
+	root: BasePart,
+	humanoid: Humanoid,
+	player: Player?,
+	dash: InputAction?,
+	heavyDash: InputAction?,
+	grab: InputAction?,
+	ability: InputAction?,
+	monsterKeys: { InputAction },
+	resetKey: InputAction?,
+	joints: { AnimationConstraint },
+	limbs: { BasePart },
+	limbCollide: { [BasePart]: boolean },
+	carryAttachment: Attachment,
+	spawnCFrame: CFrame,
+	moving: boolean,
+}
+
+export type Objective = {
+	part: BasePart,
+	carry: RigidConstraint,
+	home: CFrame,
+}
+
+-- Map- and harness-specific facts the simulation is started with.
+export type World = {
+	floorY: number,
+	oobDepth: number,
+	-- Where an actor (re)spawns. Production passes a SpawnResolver-backed function.
+	spawnFor: (id: number) -> CFrame,
+	-- Name of the per-player InputContext the simulation reads.
+	inputContext: string,
+	-- Test-only monster switch keys ("Monster1".."MonsterN"), in this order.
+	debugMonsterKeys: { string }?,
+}
+
+-- Why the holder lost the pumpkin (mirrors Pumpkin/PossessionTracker.ReleaseReason).
+export type ReleaseReason = "throw" | "forcedDrop" | "burst" | "selfDrop" | "reset"
+
+return {}
