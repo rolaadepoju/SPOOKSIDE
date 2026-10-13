@@ -7,8 +7,6 @@
 -- Per-player counters use the MatchResult `modeStats` keys (captures, returns, carrierStops,
 -- steals) so stats, challenges and Ranked contribution read them with no extra code.
 
-local CaptureThePumpkin = require(script.Parent.CaptureThePumpkin)
-
 export type TeamId = number
 
 export type PumpkinState = "home" | "carried" | "dropped"
@@ -27,7 +25,7 @@ export type ObjectiveState = {
 	winner: TeamId?,
 }
 
-export type Rules = typeof(CaptureThePumpkin)
+export type Rules = typeof(require(script.Parent.CaptureThePumpkin))
 
 local CaptureObjective = {}
 

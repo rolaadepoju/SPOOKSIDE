@@ -6,8 +6,6 @@
 --
 -- Per-player counters use MatchResult `modeStats` keys (banked, stolen, recoveries).
 
-local PumpkinHoard = require(script.Parent.PumpkinHoard)
-
 export type TeamId = number
 
 export type Source = { available: boolean, refillAt: number? }
@@ -21,7 +19,7 @@ export type HoardState = {
 	stats: { [number]: { [string]: number } },
 }
 
-export type Rules = typeof(PumpkinHoard)
+export type Rules = typeof(require(script.Parent.PumpkinHoard))
 
 local HoardLedger = {}
 
