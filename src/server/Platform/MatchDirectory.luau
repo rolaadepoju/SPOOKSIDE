@@ -20,6 +20,7 @@ export type Entry = {
 	placeId: number,
 	accessCode: string, -- SECRET
 	privateServerId: string,
+	capacity: number, -- seats on this server (16, the Custom's maxPlayers, or the Ranked roster)
 	expectedPlayers: { number }?, -- Ranked roster
 	customCode: string?,
 	createdAt: number,

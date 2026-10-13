@@ -37,12 +37,20 @@ end
 function PartyTravel.adopt(
 	ctx: Ports.Context,
 	registry: PartyRegistry.Registry,
-	partyId: string
+	partyId: string,
+	arrivingUserId: number
 ): PartyRegistry.Party?
 	local snapshot: PartyRegistry.Snapshot? = nil
 	ctx.stores.parties.update(key(partyId), function(old)
 		snapshot = nil -- UpdateAsync may run this more than once
 		if typeof(old) ~= "table" or (old.owner ~= "travel" and old.owner ~= ctx.jobId) then
+			return nil
+		end
+		-- Only a member of the travelling party can make this server claim it: a forged party id
+		-- in someone else's teleport data must not hijack the snapshot.
+		if
+			typeof(old.snapshot) ~= "table" or not table.find(old.snapshot.members, arrivingUserId)
+		then
 			return nil
 		end
 		snapshot = old.snapshot

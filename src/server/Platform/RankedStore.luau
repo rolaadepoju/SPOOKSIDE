@@ -292,6 +292,7 @@ function RankedStore.commit(
 		accessCode = accessCode,
 		privateServerId = privateServerId,
 		expectedPlayers = table.clone(candidate.players),
+		capacity = #candidate.players,
 		createdAt = ctx.clock.now(),
 		closed = false,
 	})

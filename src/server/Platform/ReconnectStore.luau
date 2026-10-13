@@ -50,7 +50,7 @@ function ReconnectStore.lookup(
 		return true, nil, nil
 	end
 	local entry = MatchDirectory.byMatchId(ctx, pointer.matchId)
-	if not entry or entry.closed then
+	if not entry or entry.closed or entry.matchType ~= "Ranked" then
 		ReconnectStore.clear(ctx, userId)
 		return true, nil, nil
 	end

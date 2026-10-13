@@ -107,9 +107,8 @@ end
 -- is read from the store and rebuilt from members physically present.
 function PlatformRuntime.playerAdded(server: Server, userId: number, partyHint: string?)
 	if typeof(partyHint) == "string" and #partyHint <= 96 and server.role ~= "Match" then
-		PartyTravel.adopt(server.ctx, server.parties, partyHint)
+		PartyTravel.adopt(server.ctx, server.parties, partyHint, userId)
 	end
-	local _ = userId
 end
 
 -- After the persistence layer loaded the profile: decide and act on the player's place.

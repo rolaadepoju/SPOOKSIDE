@@ -120,7 +120,10 @@ function MatchAdmission.arrive(
 		return { admit = true, reconnect = true }
 	end
 	local policy: MatchTypes.JoinPolicy = if state.joinInProgress then "open" else "freshOnly"
-	if not MatchTypes.acceptsJoiner(entry.matchType, state.phase, policy, count(state), 16) then
+	local capacity = math.clamp(entry.capacity or 16, 1, 16)
+	if
+		not MatchTypes.acceptsJoiner(entry.matchType, state.phase, policy, count(state), capacity)
+	then
 		return { admit = false, reason = "notJoinable", reconnect = false }
 	end
 	state.present[userId] = true
@@ -176,7 +179,10 @@ function MatchAdmission.leave(
 			return
 		end
 	else
+		-- Casual and Custom keep the slot in this server's book (the player can come back through
+		-- the Current Game or the code) but never pull a rejoining player back automatically.
 		ReconnectSessions.disconnect(state.sessions, userId, now, window)
+		return
 	end
 	ReconnectStore.hold(ctx, userId, {
 		matchId = entry.matchId,

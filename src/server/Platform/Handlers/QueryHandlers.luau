@@ -23,6 +23,18 @@ local QueryHandlers = {}
 QueryHandlers.PAGE_SIZE = 25
 QueryHandlers.FRIENDS_LIMIT = 100
 
+-- Deep copy, so read-only views (which may roll challenge periods) never touch the real profile.
+function QueryHandlers.copy(value: any): any
+	if typeof(value) ~= "table" then
+		return value
+	end
+	local out = {}
+	for k, v in value do
+		out[k] = QueryHandlers.copy(v)
+	end
+	return out
+end
+
 function QueryHandlers.state(server: Server, userId: number): ErrorCodes.Result
 	local profile, readOnly = server.ctx.profiles.get(userId)
 	if not profile then
@@ -49,7 +61,7 @@ function QueryHandlers.state(server: Server, userId: number): ErrorCodes.Result
 		},
 		party = PartyHandlers.view(PartyRegistry.partyOf(server.parties, userId)),
 		daily = DailyRewards.status(profile, server.live, now),
-		challenges = ChallengeService.view(table.clone(profile), userId, now),
+		challenges = ChallengeService.view(QueryHandlers.copy(profile), userId, now),
 		battlePass = if pass then BattlePass.progress(profile, pass) else nil,
 		config = LiveConfig.clientView(server.live),
 		readOnly = readOnly,

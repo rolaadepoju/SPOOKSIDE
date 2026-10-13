@@ -230,6 +230,7 @@ function CasualStore.create(
 		placeId = placeId,
 		accessCode = accessCode,
 		privateServerId = privateServerId,
+		capacity = 16,
 		createdAt = now,
 		closed = false,
 	}

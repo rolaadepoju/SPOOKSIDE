@@ -127,6 +127,7 @@ function CustomStore.create(
 				accessCode = accessCode,
 				privateServerId = privateServerId,
 				customCode = code,
+				capacity = config.maxPlayers,
 				createdAt = now,
 				closed = false,
 			})
@@ -215,7 +216,9 @@ function CustomStore.heartbeat(
 	live: LiveConfig.Config
 )
 	local now = ctx.clock.now()
+	local hostToClear: number? = nil
 	ctx.stores.customs.update(key(code), function(old)
+		hostToClear = nil
 		if typeof(old) ~= "table" or typeof(old.entry) ~= "table" then
 			return nil
 		end
@@ -225,6 +228,9 @@ function CustomStore.heartbeat(
 		local holds = if arrivedUserId
 			then SeatHolds.release(old.holds, arrivedUserId, now)
 			else SeatHolds.prune(old.holds, now)
+		if state == "closed" then
+			hostToClear = old.entry.hostUserId
+		end
 		return {
 			entry = registry.byCode[code],
 			privateServerId = old.privateServerId,
@@ -232,6 +238,9 @@ function CustomStore.heartbeat(
 			holds = holds,
 		}
 	end, ttl(live))
+	if hostToClear then
+		ctx.stores.customs.remove(hostKey(hostToClear))
+	end
 end
 
 return table.freeze(CustomStore)
