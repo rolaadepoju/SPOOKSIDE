@@ -1,0 +1,602 @@
+{
+  "kit": "crooked_suburb",
+  "pass": 1,
+  "source": "art/blender/environment/crooked_suburb/CS_Kit.blend",
+  "builder": "tools/blender/environment/crooked_suburb/build_kit.py",
+  "material": {
+    "name": "M_CS_Kit",
+    "atlas": 1024,
+    "color": "art/textures/environment/crooked_suburb/CS_Kit_Color.png",
+    "roughness": "art/textures/environment/crooked_suburb/CS_Kit_Roughness.png",
+    "emissive": "art/textures/environment/crooked_suburb/CS_Kit_Emissive.png",
+    "swatches": [
+      "plum_siding",
+      "teal_plaster",
+      "ink_shingle",
+      "aged_cream",
+      "dark_wood",
+      "charcoal_iron",
+      "moss_stone",
+      "moss_foliage",
+      "plum_bark",
+      "candle_glow",
+      "muted_pumpkin",
+      "old_gold",
+      "door_plum",
+      "bone_stone",
+      "bell_bronze",
+      "sign_teal"
+    ]
+  },
+  "assets": [
+    {
+      "name": "CS_House_A",
+      "status": "modeled",
+      "triangles": 3368,
+      "budget": 7000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        17.45,
+        27.59,
+        19.7
+      ],
+      "bounds": {
+        "minX": -8.36,
+        "maxX": 9.09,
+        "minY": -12.0,
+        "maxY": 7.7,
+        "maxZ": 27.59
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "box proxy (keep the layout solid box as an invisible collider; mesh CanCollide off)",
+      "export": "art/export/environment/crooked_suburb/CS_House_A.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_House_B",
+      "status": "modeled",
+      "triangles": 3300,
+      "budget": 7000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        16.91,
+        30.19,
+        17.79
+      ],
+      "bounds": {
+        "minX": -8.92,
+        "maxX": 7.99,
+        "minY": -10.6,
+        "maxY": 7.19,
+        "maxZ": 30.19
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "box proxy (keep the layout solid box as an invisible collider; mesh CanCollide off)",
+      "export": "art/export/environment/crooked_suburb/CS_House_B.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_BellTower",
+      "status": "modeled",
+      "triangles": 6550,
+      "budget": 7000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        16.82,
+        46.85,
+        15.72
+      ],
+      "bounds": {
+        "minX": -7.75,
+        "maxX": 9.07,
+        "minY": -7.97,
+        "maxY": 7.75,
+        "maxZ": 46.85
+      },
+      "sockets": {
+        "BellSocket": [
+          1.5,
+          -0.4,
+          30.0
+        ]
+      },
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "box proxy (layout solid box); mesh CanCollide off",
+      "export": "art/export/environment/crooked_suburb/CS_BellTower.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_PumpkinShrine",
+      "status": "modeled",
+      "triangles": 2524,
+      "budget": 4000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        15.95,
+        4.02,
+        15.95
+      ],
+      "bounds": {
+        "minX": -7.97,
+        "maxX": 7.97,
+        "minY": -7.97,
+        "maxY": 7.97,
+        "maxZ": 4.02
+      },
+      "sockets": {
+        "PumpkinHome": [
+          0,
+          0,
+          1.1
+        ],
+        "ObjectiveLight": [
+          0,
+          0,
+          4.0
+        ]
+      },
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "mesh CollisionFidelity Hull for the dais only; cradle arms and candles CanCollide off",
+      "export": "art/export/environment/crooked_suburb/CS_PumpkinShrine.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_LampPost",
+      "status": "modeled",
+      "triangles": 520,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        2.17,
+        9.0,
+        1.3
+      ],
+      "bounds": {
+        "minX": -0.65,
+        "maxX": 1.52,
+        "minY": -0.65,
+        "maxY": 0.65,
+        "maxZ": 9.0
+      },
+      "sockets": {
+        "LightSocket": [
+          0.95,
+          0,
+          7.15
+        ]
+      },
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/environment/crooked_suburb/CS_LampPost.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Fence_Picket",
+      "status": "modeled",
+      "triangles": 664,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        8.16,
+        3.84,
+        0.6
+      ],
+      "bounds": {
+        "minX": -4.08,
+        "maxX": 4.08,
+        "minY": -0.31,
+        "maxY": 0.29,
+        "maxZ": 3.84
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.011,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/environment/crooked_suburb/CS_Fence_Picket.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Fence_Iron",
+      "status": "modeled",
+      "triangles": 1830,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        8.22,
+        3.61,
+        0.52
+      ],
+      "bounds": {
+        "minX": -4.11,
+        "maxX": 4.11,
+        "minY": -0.26,
+        "maxY": 0.26,
+        "maxZ": 3.61
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/environment/crooked_suburb/CS_Fence_Iron.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Gravestone_A",
+      "status": "modeled",
+      "triangles": 168,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        2.8,
+        3.6,
+        1.0
+      ],
+      "bounds": {
+        "minX": -1.4,
+        "maxX": 1.4,
+        "minY": -0.5,
+        "maxY": 0.5,
+        "maxZ": 3.6
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/environment/crooked_suburb/CS_Gravestone_A.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Gravestone_B",
+      "status": "modeled",
+      "triangles": 328,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        2.4,
+        3.45,
+        1.9
+      ],
+      "bounds": {
+        "minX": -1.2,
+        "maxX": 1.2,
+        "minY": -0.95,
+        "maxY": 0.95,
+        "maxZ": 3.45
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/environment/crooked_suburb/CS_Gravestone_B.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Gravestone_C",
+      "status": "modeled",
+      "triangles": 376,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        1.75,
+        4.65,
+        1.6
+      ],
+      "bounds": {
+        "minX": -0.8,
+        "maxX": 0.95,
+        "minY": -0.8,
+        "maxY": 0.8,
+        "maxZ": 4.65
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/environment/crooked_suburb/CS_Gravestone_C.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Tree_Spiral",
+      "status": "modeled",
+      "triangles": 2514,
+      "budget": 4000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        13.96,
+        17.47,
+        10.59
+      ],
+      "bounds": {
+        "minX": -6.21,
+        "maxX": 7.74,
+        "minY": -5.57,
+        "maxY": 5.02,
+        "maxZ": 17.47
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.061,
+      "collision": "trunk proxy cylinder (layout); foliage CanCollide off",
+      "export": "art/export/environment/crooked_suburb/CS_Tree_Spiral.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Sign_Crooked",
+      "status": "modeled",
+      "triangles": 440,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        4.16,
+        5.55,
+        0.5
+      ],
+      "bounds": {
+        "minX": -0.43,
+        "maxX": 3.73,
+        "minY": -0.25,
+        "maxY": 0.25,
+        "maxZ": 5.55
+      },
+      "sockets": {
+        "BoardHinge": [
+          1.5,
+          0,
+          4.2
+        ]
+      },
+      "pivot": "base",
+      "groundSnap": 0.007,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/environment/crooked_suburb/CS_Sign_Crooked.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Sign_Crooked_Board",
+      "status": "modeled",
+      "triangles": 68,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        3.4,
+        1.55,
+        0.26
+      ],
+      "bounds": {
+        "minX": -1.7,
+        "maxX": 1.7,
+        "minY": -0.14,
+        "maxY": 0.12,
+        "maxZ": 0.07
+      },
+      "sockets": {},
+      "pivot": "hinge",
+      "groundSnap": 0.0,
+      "collision": "CanCollide off (sways on the client)",
+      "export": "art/export/environment/crooked_suburb/CS_Sign_Crooked_Board.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Pumpkin_Cluster",
+      "status": "modeled",
+      "triangles": 1722,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        3.62,
+        1.85,
+        3.78
+      ],
+      "bounds": {
+        "minX": -1.45,
+        "maxX": 2.17,
+        "minY": -1.85,
+        "maxY": 1.93,
+        "maxZ": 1.85
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "CanCollide off (decor)",
+      "export": "art/export/environment/crooked_suburb/CS_Pumpkin_Cluster.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Bench_Curl",
+      "status": "modeled",
+      "triangles": 1524,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        6.21,
+        2.83,
+        2.38
+      ],
+      "bounds": {
+        "minX": -3.1,
+        "maxX": 3.1,
+        "minY": -1.31,
+        "maxY": 1.07,
+        "maxZ": 2.83
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/environment/crooked_suburb/CS_Bench_Curl.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Hedge_Curl",
+      "status": "modeled",
+      "triangles": 1468,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        11.65,
+        3.98,
+        2.49
+      ],
+      "bounds": {
+        "minX": -5.79,
+        "maxX": 5.86,
+        "minY": -1.27,
+        "maxY": 1.23,
+        "maxZ": 3.98
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": -0.074,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/environment/crooked_suburb/CS_Hedge_Curl.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_Crypt",
+      "status": "modeled",
+      "triangles": 1128,
+      "budget": 4000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        11.36,
+        10.7,
+        12.86
+      ],
+      "bounds": {
+        "minX": -5.68,
+        "maxX": 5.68,
+        "minY": -6.56,
+        "maxY": 6.3,
+        "maxZ": 10.7
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "box proxy (layout solid box); mesh CanCollide off",
+      "export": "art/export/environment/crooked_suburb/CS_Crypt.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    {
+      "name": "CS_WoodsGate",
+      "status": "modeled",
+      "triangles": 2364,
+      "budget": 4000,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        21.0,
+        12.74,
+        3.4
+      ],
+      "bounds": {
+        "minX": -10.5,
+        "maxX": 10.5,
+        "minY": -1.7,
+        "maxY": 1.7,
+        "maxZ": 12.74
+      },
+      "sockets": {},
+      "pivot": "base",
+      "groundSnap": 0.0,
+      "collision": "box proxy (layout solid box); mesh CanCollide off",
+      "export": "art/export/environment/crooked_suburb/CS_WoodsGate.fbx",
+      "problems": [],
+      "result": "PASS"
+    }
+  ]
+}

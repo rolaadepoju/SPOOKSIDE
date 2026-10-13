@@ -85,8 +85,9 @@ for i, z in { -36, 0, 36 } do
 		if tall then "CS_House_B" else "CS_House_A",
 		{ yaw = 90 }
 	)
-	box("row_porch_" .. i, "walkable", P(-51, 1.5, z), P(6, 3, 10), "CS_House_Porch")
-	box("row_steps_" .. i, "ramp", P(-46, 1.5, z), P(4, 3, 6), "CS_House_Porch", { yaw = -90 })
+	-- The porch is part of the house mesh; these are its collision (deck and steps).
+	box("row_porch_" .. i, "walkable", P(-51, 1.5, z), P(6, 3, 10), nil)
+	box("row_steps_" .. i, "ramp", P(-46, 1.5, z), P(4, 3, 6), nil, { yaw = -90 })
 end
 -- The NW house sits close to the row; a picket fence closes the 9-stud gap (not a route).
 box("row_fence_n", "cover", P(-62, 1.5, -50.5), P(18, 3, 1), "CS_Fence_Picket")

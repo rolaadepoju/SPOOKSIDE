@@ -122,6 +122,23 @@ return {
 		Expect.truthy(string.find(problems, "duplicate spawn id", 1, true) ~= nil)
 	end,
 
+	["every blockout proxy names a modelled Blender kit asset"] = function()
+		local kit = content().kit :: { [string]: any }
+		assert(kit, "the kit manifest is generated")
+		local names = { "CS_LampPost" } -- lantern posts are built from the lantern list
+		for _, box in layout().boxes do
+			if box.asset and not table.find(names, box.asset) then
+				table.insert(names, box.asset)
+			end
+		end
+		for _, name in names do
+			local asset = kit[name]
+			Expect.truthy(asset ~= nil, name .. " is in the kit")
+			Expect.equal(asset.status, "modeled", name)
+			Expect.falsy(asset.imported, name .. " is not imported until the developer approves")
+		end
+	end,
+
 	["the light budget is respected"] = function()
 		Expect.truthy(#layout().lanterns <= MapLayout.RULES.MAX_LANTERNS)
 	end,
