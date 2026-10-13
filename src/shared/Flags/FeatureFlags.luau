@@ -1,0 +1,62 @@
+--!strict
+-- Server-controlled feature flags (PRODUCT_BLUEPRINT.md §15). Every flag has a code default; the
+-- server may override them at runtime (a future remote-config source), and clients only ever see
+-- the resulting values. Catalog entries reference flags by name (`featureFlag`), so a monster,
+-- attack, skin, mode or map can be switched off without a code change.
+--
+-- `Loadout.check` and `ModeCatalog.isPlayable` take the set of flags that are OFF; build it with
+-- `FeatureFlags.disabledSet`.
+
+export type Flags = { [string]: boolean }
+
+local DEFAULTS: Flags = table.freeze({
+	-- Product areas
+	ranked = true,
+	customs = true,
+	joinInProgress = true,
+	parties = true,
+	battlePass = false, -- not built yet
+	dailyRewards = false, -- not built yet
+	-- Modes
+	mode_keep_the_pumpkin = true,
+	mode_capture_the_pumpkin = false, -- planned
+	mode_pumpkin_hoard = false, -- planned
+	-- Gameplay kill switches (live tuning safety)
+	litFuse = true,
+	attackTrials = false, -- not built yet
+})
+
+local FeatureFlags = {}
+
+FeatureFlags.DEFAULTS = DEFAULTS
+
+-- Applies server overrides to the defaults. Unknown names are allowed (catalog-defined flags such
+-- as a single monster's), non-boolean values are ignored.
+function FeatureFlags.resolve(overrides: { [string]: any }?): Flags
+	local flags = table.clone(DEFAULTS)
+	local given: { [string]: any } = overrides or {}
+	for name, value in given do
+		if typeof(name) == "string" and typeof(value) == "boolean" then
+			flags[name] = value
+		end
+	end
+	return table.freeze(flags)
+end
+
+-- A flag absent from both defaults and overrides counts as ON (catalog flags default to enabled).
+function FeatureFlags.enabled(flags: Flags, name: string): boolean
+	return flags[name] ~= false
+end
+
+-- The names switched OFF, in the shape Loadout and ModeCatalog take.
+function FeatureFlags.disabledSet(flags: Flags): { [string]: boolean }
+	local off = {}
+	for name, value in flags do
+		if value == false then
+			off[name] = true
+		end
+	end
+	return off
+end
+
+return table.freeze(FeatureFlags)

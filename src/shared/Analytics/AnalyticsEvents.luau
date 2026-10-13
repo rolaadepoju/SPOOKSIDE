@@ -1,0 +1,112 @@
+--!strict
+-- Analytics event contracts (PRODUCT_BLUEPRINT.md §15). Gameplay and services emit events by
+-- name with a typed payload; this registry is the single list of what exists and what each event
+-- carries, so dashboards never depend on ad-hoc strings. Events are emitted by the server from
+-- authoritative data only. No personal data beyond the Roblox UserId.
+
+export type FieldType = "number" | "string" | "boolean"
+
+export type Contract = {
+	fields: { [string]: FieldType }, -- required fields
+	optional: { [string]: FieldType }?,
+}
+
+-- (Literal field types are checked by the specs; the table is cast once here.)
+local EVENTS: { [string]: Contract } = {
+	tutorial_step = { fields = { userId = "number", step = "string" } },
+	tutorial_complete = { fields = { userId = "number", seconds = "number" } },
+	beginner_graduated = { fields = { userId = "number", level = "number", matches = "number" } },
+	session_exit = { fields = { userId = "number", place = "string", seconds = "number" } },
+	queue_joined = { fields = { userId = "number", queue = "string" } },
+	queue_matched = { fields = { userId = "number", queue = "string", waitSeconds = "number" } },
+	match_started = {
+		fields = {
+			matchId = "string",
+			matchType = "string",
+			mode = "string",
+			map = "string",
+			players = "number",
+		},
+	},
+	match_completed = {
+		fields = {
+			matchId = "string",
+			matchType = "string",
+			mode = "string",
+			map = "string",
+			players = "number",
+			seconds = "number",
+			completion = "string",
+		},
+	},
+	player_match_result = {
+		fields = {
+			matchId = "string",
+			userId = "number",
+			monster = "string",
+			attack = "string",
+			placement = "number",
+			score = "number",
+			possession = "number",
+			participation = "string",
+		},
+		optional = { rpDelta = "number", platform = "string" },
+	},
+	loadout_locked = {
+		fields = { matchId = "string", userId = "number", monster = "string", attack = "string" },
+	},
+	ranked_rp_change = {
+		fields = { userId = "number", seasonId = "string", rpDelta = "number", rank = "string" },
+	},
+	reward_claimed = { fields = { userId = "number", key = "string", source = "string" } },
+	battle_pass_progress = { fields = { userId = "number", seasonId = "string", tier = "number" } },
+	client_performance = {
+		fields = { userId = "number", platform = "string", qualityTier = "string", fps = "number" },
+		optional = { memoryMb = "number" },
+	},
+} :: any
+for _, contract in EVENTS do
+	table.freeze(contract.fields)
+	if contract.optional then
+		table.freeze(contract.optional)
+	end
+	table.freeze(contract)
+end
+table.freeze(EVENTS)
+
+local AnalyticsEvents = {}
+
+AnalyticsEvents.EVENTS = EVENTS
+
+-- Returns the problems with an event (unknown name, missing or mistyped fields, unknown fields);
+-- empty when it matches its contract.
+function AnalyticsEvents.validate(name: string, payload: { [string]: any }): { string }
+	local problems = {}
+	local contract = EVENTS[name]
+	if not contract then
+		return { "unknown event " .. name }
+	end
+	for field, kind in contract.fields do
+		if typeof(payload[field]) ~= kind then
+			table.insert(problems, string.format("%s: %s must be a %s", name, field, kind))
+		end
+	end
+	local optional = contract.optional or {}
+	for field, value in payload do
+		if contract.fields[field] then
+			continue -- checked above
+		end
+		local kind = optional[field]
+		if not kind then
+			table.insert(problems, string.format("%s: unknown field %s", name, tostring(field)))
+		elseif typeof(value) ~= kind then
+			table.insert(
+				problems,
+				string.format("%s: %s must be a %s", name, tostring(field), kind)
+			)
+		end
+	end
+	return problems
+end
+
+return table.freeze(AnalyticsEvents)

@@ -28,6 +28,7 @@ local MAX_PLAYERS = 16
 local definitions: { ModeDef } = {
 	{
 		id = "keep_the_pumpkin",
+		featureFlag = "mode_keep_the_pumpkin",
 		displayName = "Keep the Pumpkin",
 		status = "live",
 		maxPlayers = MAX_PLAYERS,
@@ -41,6 +42,7 @@ local definitions: { ModeDef } = {
 	},
 	{
 		id = "capture_the_pumpkin",
+		featureFlag = "mode_capture_the_pumpkin",
 		displayName = "Capture the Pumpkin",
 		status = "planned",
 		maxPlayers = MAX_PLAYERS,
@@ -53,6 +55,7 @@ local definitions: { ModeDef } = {
 	},
 	{
 		id = "pumpkin_hoard",
+		featureFlag = "mode_pumpkin_hoard",
 		displayName = "Pumpkin Hoard",
 		status = "planned",
 		maxPlayers = MAX_PLAYERS,

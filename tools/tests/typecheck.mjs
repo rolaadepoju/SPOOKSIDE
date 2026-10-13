@@ -28,7 +28,7 @@ const run = (cmd, args) => {
 };
 
 // Directories whose modules must stay engine-free (pure, headless-testable).
-const pure = ["src/shared/Catalog", "src/shared/Modes", "src/shared/Match", "src/shared/Profile", "src/shared/Ranked", "src/shared/Pumpkin", "src/shared/Input"];
+const pure = ["src/shared/Catalog", "src/shared/Modes", "src/shared/Match", "src/shared/Profile", "src/shared/Ranked", "src/shared/Pumpkin", "src/shared/Input", "src/shared/Flags", "src/shared/Analytics"];
 const result = run("luau-lsp", [
 	"analyze",
 	"--platform=roblox",
