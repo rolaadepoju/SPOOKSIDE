@@ -118,6 +118,22 @@ client intent ──PlatformRequest──▶ RemoteGateway (schema → presence 
 - Specs: `tests/Platform*.spec.luau` over `tests/Fakes` (retrying transforms, outages, races, failure injection). Studio checks: [[PLATFORM_STUDIO_VERIFICATION]].
 - FUTURE: cross-server party invites (MessagingService), forwarding analytics to Roblox, Casual region preference (no region data source yet).
 
-## 14. Open items (UNRESOLVED)
+## 14. Progression, identity and live-ops modules (2026-10-13)
+
+| Module | Owns |
+|---|---|
+| `Catalog/CosmeticCatalog`, `Meta/CosmeticInventory` | Cosmetic content as data (empty until designed), slots (`Title`, `Banner`, `Emote:1-4`, `VictoryPose`, `PodiumEffect`, `PumpkinSkin`, `AttackVFX:<attack>`, `Badge:1-3`), ownership via the ledger, equip into `Loadout.Cosmetics` |
+| `Meta/AttackUnlocks` | Earned attacks need Mastery level AND Coins; one-step debit + grant under `unlock:attack:<id>`; no Robux/Premium/promo path; trial lending only from server state |
+| `Meta/Milestones` | One-time threshold rewards on server-written metrics (`milestone:<id>`) |
+| `Meta/ProfileCard`, `Meta/StatsViews`, `Meta/Onboarding` | Public and owner profile cards, per-ecosystem stats and history, the new-player phase |
+| `Moderation/ReportPolicy` + `report.submit` | Server-observed report records to a moderator-only sink; cooldown, daily cap, no self or unseen targets |
+| `LiveOps/EventCatalog` | Windowed events switched on by live config; capped bonuses on official XP/Coins/Mastery/Pass XP only (never RP, never Customs) |
+| `Tutorial/TutorialFlow` | Resumable stages advanced by server-observed events; skip only for returning players |
+| `UX/ResultsViews`, `UX/SequenceRegistry` | Top 3, scoreboard and reward/RP view models; presentation sequences with a generic, time-capped fallback |
+| `Modes/ModePlatform` | Per-mode platform data (Custom ranges, code prefix, map markers, counters, result kind, UI keys) |
+| `Platform/PostMatch` | The seam the match service calls after settlement: challenges, Mastery sync, milestones, leaderboards |
+| `PlatformRuntime.accruePlaytime` | Playtime from server-observed activity (valid UI intents, character movement); AFK and Customs excluded |
+
+## 15. Open items (UNRESOLVED)
 
 RolaWorks group id; Premium and group reward contents beyond Coins (needs a cosmetic catalog); season dates and Battle Pass tiers; promo campaign list; Ranked matchmaking buckets (MMR windows are the starting point); whether Casual uses any skill matching (currently none); Capture return rule and home-to-score; Hoard format.

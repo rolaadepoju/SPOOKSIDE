@@ -30,6 +30,11 @@ Already-established decisions only, each with its canonical source. Back to [[00
 | **Daily rewards are claim-next** | One claim per UTC day pays the next reward in the sequence; missing days never reset progress | [[PLATFORM_AND_META_SERVICES]] §8 |
 | **One progression gate** | `Meta/ProgressionPolicy` answers every "may this feed progression?" question; Custom is refused first for every channel | [[PLATFORM_AND_META_SERVICES]] §7 |
 | **Membership is never stored** | Premium and group membership are fresh server facts with a max age; only claims are saved | [[PLATFORM_AND_META_SERVICES]] §8 |
+| **Platform adapters inert until configured** | The platform system creates no remotes, MemoryStore traffic or receipt handler until `Platform/Roblox/PlaceConfig` lists the place | [[PLATFORM_AND_META_SERVICES]] §13 |
+| **Ranked teleport failures are excused** | A player whose teleport to a Ranked match fails before arrival is excused (no abandon, no result) and may requeue at once | [[PLATFORM_AND_META_SERVICES]] §13 |
+| **Only Ranked auto-reconnects** | Ranked publishes reconnect pointers the Router follows; Casual and Custom keep the slot in the match but never pull a rejoining player back | [[PLATFORM_AND_META_SERVICES]] §6 |
+| **Attack unlocks are Mastery plus Coins** | No Robux, Premium, group or promo path to an attack; earned attacks need the Mastery level and the Coin price | [[PLATFORM_AND_META_SERVICES]] §14 |
+| **Playtime needs server-observed activity** | Only valid UI intents and character movement keep a player non-AFK; clients never report playtime | [[PLATFORM_AND_META_SERVICES]] §14 |
 | **Figma before production UI** | No final GUI in Studio before the Figma screen is approved | [[FIGMA_UX_MAP]] |
 
 New decisions are recorded in their canonical doc first, then indexed here.

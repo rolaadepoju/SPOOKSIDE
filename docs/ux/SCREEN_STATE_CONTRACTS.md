@@ -14,7 +14,7 @@ Data and state contracts for the Figma production screens. Figma decides every v
 - **Console**: visible focus ring, a defined initial focus, B/Back always closes or goes up one level, shoulder buttons switch tabs, TV-safe margins, text at the TV minimum size.
 - **Desktop**: the console layout with pointer support; keyboard shortcuts are optional extras.
 
-Reason codes below are the exact values the services return.
+Reason codes in the tables below are the domain reasons; the client actually receives the stable `ErrorCodes` in the wire contract at the end of this page (`src/shared/Platform/ErrorCodes.luau` maps one to the other).
 
 ## Hub and flow
 
@@ -84,3 +84,27 @@ Reason codes below are the exact values the services return.
 ## Settings
 
 Gameplay, camera (sensitivity, invert, reduced motion, shake), accessibility (flash, UI scale, colorblind-safe team indicators), audio categories, controls (per input method), graphics tier. Data: `Settings` domain; action: `UpdateSettings` (server sanitizes). Console: every option reachable by D-pad; sliders step with the stick.
+
+## Wire contract (client ↔ server, 2026-10-13)
+
+One RemoteFunction `PlatformRequest(intent, payload)` answers `{ ok, code?, data? }`; one RemoteEvent `PlatformPush(topic, data)` notifies. Payload schemas: `src/shared/Platform/Intents.luau` (unknown keys are rejected). Every screen designs a state for each code it can receive, plus `RATE_LIMITED`, `SERVICE_UNAVAILABLE`, `PROFILE_NOT_READY`, `MAINTENANCE`, `FEATURE_DISABLED` and `INTERNAL` (generic retry).
+
+| Screen | Intents | Codes to design for |
+|---|---|---|
+| Hub HUD / Profile | `query.state`, `query.profile`, `query.stats` | `PROFILE_NOT_READY` |
+| Current Game | `casual.join` | `MATCH_FULL`, `MATCH_ENDING`, `MATCH_NOT_JOINABLE`, `MATCH_UNAVAILABLE`, `PARTY_NOT_LEADER`, `PARTY_BUSY`, `TELEPORT_IN_PROGRESS`, `TELEPORT_FAILED` |
+| Ranked Portal / Queue | `ranked.queue`, `ranked.cancel` | `QUEUE_NOT_ELIGIBLE` (with `data.failed`), `QUEUE_ALREADY_JOINED`, `QUEUE_NOT_JOINED`, `QUEUE_PARTY_NOT_ALLOWED`, `QUEUE_PARTY_TOO_LARGE`, `QUEUE_MODE_UNAVAILABLE`, `BUSY` (already matched) |
+| Match Found | push `queue` (`searching`, `matchFound`, `idle`) | push `teleportFailed` |
+| Ranked Results | `ranked.playAgain`, `hub.return` | `QUEUE_NOT_ELIGIBLE`, `NOT_AVAILABLE_HERE` |
+| Create Custom | `custom.create` | `CUSTOM_CONFIG_INVALID`, `CUSTOM_HOST_LIMIT` |
+| Join Code | `custom.join` | `CUSTOM_CODE_INVALID`, `CUSTOM_NOT_FOUND`, `CUSTOM_EXPIRED`, `CUSTOM_CLOSED`, `CUSTOM_PRIVATE`, `CUSTOM_FULL`, `CUSTOM_IN_PROGRESS` |
+| Party | `party.invite/accept/decline/leave/kick/transfer`; push `party`, `partyInvite` | `PARTY_*` codes, `PARTY_TARGET_UNAVAILABLE` (not on this server) |
+| Daily / Playtime / Premium / Group / Battle Pass / Quests | `reward.daily/playtime/premium/group/battlePass/challenge` | `REWARD_ALREADY_CLAIMED`, `REWARD_NOT_READY`, `REWARD_NOT_ELIGIBLE`, `REWARD_UNKNOWN`, `REWARD_VERIFYING` (membership check in progress or failed: retry), `PREMIUM_REQUIRED`, `GROUP_NOT_CONFIGURED` (hide the screen), `GROUP_NOT_MEMBER`, `SEASON_MISMATCH` |
+| Promo code entry | `reward.promo` | `PROMO_CODE_INVALID`, `REWARD_ALREADY_CLAIMED`, `RATE_LIMITED` (strict: 3 tries, then about one per 12 s) |
+| Attack Select (locked attack) | `unlock.attack` | `UNLOCK_NOT_ELIGIBLE` (show the Mastery level and Coin price from `query.state`/catalog), `INSUFFICIENT_COINS`, `ALREADY_OWNED` |
+| Locker | `locker.equip` (`cosmeticId` omitted clears the slot) | `COSMETIC_NOT_OWNED`, `COSMETIC_INVALID` |
+| Leaderboards | `query.leaderboard` (page 1–50, global or friends) | `SERVICE_UNAVAILABLE`, empty rows |
+| Report player | `report.submit` (category: cheating, harassment, inappropriate, griefing, teaming, other; note ≤ 200) | `REPORT_INVALID` (same message for every refusal, so it reveals nothing), `RATE_LIMITED` |
+| Tutorial / Graduation | push `graduation`; stage from `query.state.onboarding` | none (progress is server-driven) |
+
+**Tutorial prompts** are one line each (`tutorial.*` localization keys) plus the universal action to highlight (`Move`, `Jump`, `Dash`, `GrabThrow`, `MonsterAttack`), rendered with the player's own input glyphs: keyboard, touch button or gamepad.

@@ -99,3 +99,13 @@ Base: `integration/production-runtime` at `903c966` (clean). `main` untouched, n
 **Still pending (needs the developer or a Studio UI click):** 2-client verification of the migrated simulation and presentation; Rojo plugin connect (all Studio syncs were by build or checksum-verified MCP mirroring).
 
 **Next exact task:** step 1 of [[NEXT_IMPLEMENTATION_PLAN]]: move the gameplay template and `prepareActor` into `src/server/Characters/`, then wire MatchService (lifecycle → loadout lock → spawns → result → settlement).
+
+## 2026-10-13 cloud sessions (platform and meta lane)
+
+Branch `cloud/platform-and-meta-foundations`, built on `integration/production-runtime` at `956a95a`. Cloud only: no Studio, nothing published. Parallel to the local gameplay/runtime session; local-owned areas (`src/shared/Gameplay`, pumpkin, combat, spawns, settlement internals, input, presentation runtime, `src/server/{Characters,Match,Objective,Profile}`) were not touched.
+
+- **First pass:** pure domains for routing, Casual registry, Ranked queue/roster, reconnect, parties, Customs, the progression gate, daily/playtime/Premium/group/promo rewards, Mastery, seasons and Battle Pass, challenges, leaderboards, Capture/Hoard contracts, analytics, screen contracts.
+- **Second pass (adapter layer):** ports, fakes (retrying transforms, outages, races), error codes and intents, rate limiting, distributed stores (Casual seat holds, Custom codes, Ranked queue with leases and all-or-nothing claims, match directory, reconnect pointers, party travel), teleport coordinator and failure policy, remote gateway and handlers, runtime, Roblox implementations and an inert-by-default `PlatformSystem`, purchases, live-config loading. Then cosmetics and attack unlocks, milestones, profile cards, reports, live events, tutorial flow, results views, ModePlatform, onboarding, stats views, playtime accrual, stress tests, CI build step.
+- **Bugs found and fixed:** late `ranked.cancel` after a lobby committed; UpdateAsync transforms not safe to re-run; party snapshot hijack via forged party id; Custom capacity not enforced on arrival; Casual/Custom rejoin auto-routing; state query mutating challenge progress; Custom host limit never freed; one spec pushed red (`007a226`, fixed in `888a52a`).
+- **Not verified:** anything engine-side. Checklist: [[PLATFORM_STUDIO_VERIFICATION]].
+- **Needs the developer:** real place ids in `PlaceConfig`, the RolaWorks group id, product ids, season dates and cosmetic content; the persistence layer must call `ProfileBridge.provide`.
