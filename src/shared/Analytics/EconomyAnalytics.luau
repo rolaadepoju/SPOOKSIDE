@@ -58,6 +58,10 @@ function EconomyAnalytics.forSettlement(
 			masteryXp = if rewards and summary.mastery then rewards.masteryXp else nil,
 			passXp = summary.passXp,
 			monster = entry.monster,
+			xpModifier = if rewards and rewards.xpModifier ~= 1 then rewards.xpModifier else nil,
+			coinModifier = if rewards and rewards.coinModifier ~= 1
+				then rewards.coinModifier
+				else nil,
 		},
 	})
 	if paidXp > 0 or paidCoins > 0 then

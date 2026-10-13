@@ -31,6 +31,8 @@ local MapCatalog = require(Shared.Catalog.MapCatalog)
 local ControlSettings = require(Shared.Input.ControlSettings)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local LiveConfig = require(Shared.Flags.LiveConfig)
+local EventCatalog = require(Shared.LiveOps.EventCatalog)
+local RewardModifiers = require(Shared.LiveOps.RewardModifiers)
 local KeepThePumpkinRules = require(Shared.Gameplay.KeepThePumpkinRules)
 local Simulation = require(Shared.Gameplay.Simulation)
 local Attendance = require(Shared.Match.Attendance)
@@ -357,7 +359,7 @@ local function onUpdateSettings(player: Player, payload: unknown): (boolean, str
 end
 
 -- One player's settlement and post-match step. Errors are contained per player.
-local function settlePlayer(result, entry, rankedContext, pass, now: number)
+local function settlePlayer(result, entry, rankedContext, pass, modifiers, now: number)
 	local userId = entry.userId
 	local profile = ProfileService.load(userId)
 	local summary = MatchSettlement.settle(
@@ -367,7 +369,7 @@ local function settlePlayer(result, entry, rankedContext, pass, now: number)
 		{ level = profile.Progression.Level, graduated = profile.Beginner.Graduated },
 		rankedContext,
 		now,
-		{ pass = pass }
+		{ pass = pass, modifiers = modifiers }
 	)
 	local server = PlatformSystem.server()
 	if server then
@@ -484,8 +486,11 @@ local function settle(now: number)
 	local pass = if server and FeatureFlags.enabled(live().flags, "battlePass")
 		then server.env.currentPass
 		else nil
+	-- Live economy scales and event bonuses for this match (never RP, never Customs).
+	local modifiers =
+		RewardModifiers.forMatch(live(), EventCatalog.EVENTS, result.matchType, wallNow)
 	for _, entry in result.entries do
-		local ok, err = pcall(settlePlayer, result, entry, rankedContext, pass, wallNow)
+		local ok, err = pcall(settlePlayer, result, entry, rankedContext, pass, modifiers, wallNow)
 		if not ok then
 			warn(string.format("[Match] settlement for %d failed: %s", entry.userId, tostring(err)))
 		end

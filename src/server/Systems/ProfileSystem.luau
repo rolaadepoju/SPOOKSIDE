@@ -16,6 +16,8 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Server = ServerScriptService.Server
 local FeatureFlags = require(game:GetService("ReplicatedStorage").Shared.Flags.FeatureFlags)
+local EventCatalog = require(game:GetService("ReplicatedStorage").Shared.LiveOps.EventCatalog)
+local RewardModifiers = require(game:GetService("ReplicatedStorage").Shared.LiveOps.RewardModifiers)
 local DataStoreRecordStore = require(Server.Profile.Roblox.DataStoreRecordStore)
 local PlaceConfig = require(Server.Platform.Roblox.PlaceConfig)
 local PlatformSystem = require(Server.Systems.PlatformSystem)
@@ -85,6 +87,18 @@ function ProfileSystem.init()
 					return server.env.currentPass
 				end
 				return nil
+			end,
+			modifiers = function(result)
+				local server = PlatformSystem.server()
+				if not server then
+					return RewardModifiers.NONE
+				end
+				return RewardModifiers.forMatch(
+					server.live,
+					EventCatalog.EVENTS,
+					result.matchType,
+					utcNow()
+				)
 			end,
 			after = function(result, userId, grants, summary)
 				local server = PlatformSystem.server()

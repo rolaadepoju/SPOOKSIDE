@@ -13,7 +13,8 @@
 -- Raw attack counts are never an input (hits only count once, inside engagement). Winning pays
 -- clearly more, but first place never earns many times what a genuine last place earns
 -- (tests/Economy.spec.luau bounds the ratio). Ranked pays a small fixed multiplier; nothing paid
--- (Premium, group) changes any of this.
+-- (Premium, group) changes any of this. Optional `modifiers` (LiveOps/RewardModifiers: bounded
+-- live scales and event bonuses, server-side) multiply the final amounts.
 
 local Economy = script.Parent.Parent.Economy
 local MasteryConfig = require(Economy.MasteryConfig)
@@ -22,6 +23,8 @@ local PassConfig = require(Economy.PassConfig)
 local MatchResult = require(script.Parent.MatchResult)
 
 local CONFIG = MatchRewardConfig
+
+type Modifiers = { xp: number, coins: number, mastery: number, passXp: number }
 
 export type Breakdown = {
 	timeFactor: number, -- 0..1 share of the match played
@@ -36,6 +39,8 @@ export type Breakdown = {
 	coins: number,
 	masteryXp: number,
 	passXp: number,
+	xpModifier: number, -- live scale x event bonus applied (1 = none)
+	coinModifier: number,
 }
 
 local MatchRewards = {}
@@ -81,7 +86,11 @@ function MatchRewards.timeFactor(result: MatchResult.Result, entry: MatchResult.
 	return math.clamp(entry.playedSeconds / seconds, 0, 1)
 end
 
-function MatchRewards.compute(result: MatchResult.Result, entry: MatchResult.Entry): Breakdown
+function MatchRewards.compute(
+	result: MatchResult.Result,
+	entry: MatchResult.Entry,
+	modifiers: Modifiers?
+): Breakdown
 	local count = #result.entries
 	local placement = entry.placement
 	local time = MatchRewards.timeFactor(result, entry)
@@ -102,8 +111,10 @@ function MatchRewards.compute(result: MatchResult.Result, entry: MatchResult.Ent
 	)
 	local objectiveCoins = math.floor(objectiveXp * CONFIG.OBJECTIVE_COINS_PER_XP)
 	local mult = if result.matchType == "Ranked" then CONFIG.RANKED_XP_MULT else 1
-	local xp = math.floor((baseXp + placementXp + objectiveXp) * mult)
-	local coins = baseCoins + placementCoins + objectiveCoins
+	local rawXp = (baseXp + placementXp + objectiveXp) * mult
+	local m: Modifiers = modifiers or { xp = 1, coins = 1, mastery = 1, passXp = 1 }
+	local xp = math.floor(rawXp * m.xp)
+	local coins = math.floor((baseCoins + placementCoins + objectiveCoins) * m.coins)
 	return {
 		timeFactor = time,
 		engagement = engagement,
@@ -115,8 +126,10 @@ function MatchRewards.compute(result: MatchResult.Result, entry: MatchResult.Ent
 		placementCoins = placementCoins,
 		objectiveCoins = objectiveCoins,
 		coins = coins,
-		masteryXp = math.floor(xp * MasteryConfig.MATCH_SHARE),
-		passXp = math.floor(xp * PassConfig.MATCH_SHARE),
+		masteryXp = math.floor(rawXp * MasteryConfig.MATCH_SHARE * m.mastery),
+		passXp = math.floor(rawXp * PassConfig.MATCH_SHARE * m.passXp),
+		xpModifier = m.xp,
+		coinModifier = m.coins,
 	}
 end
 

@@ -40,6 +40,8 @@ export type Dependencies = {
 		summary: MatchSettlement.Summary
 	) -> (),
 	now: () -> number,
+	-- The owning server's live reward modifiers for this match (LiveOps/RewardModifiers).
+	modifiers: ((result: MatchResult.Result) -> MatchSettlement.Modifiers)?,
 }
 
 local function plain(value: any): any
@@ -140,15 +142,11 @@ function SettlementRelay.handler(deps: Dependencies)
 		if not result or not player then
 			error("unusable settlement message: " .. tostring(why))
 		end
-		local summary = MatchSettlement.settle(
-			profile,
-			result,
-			userId,
-			player,
-			ranked,
-			deps.now(),
-			{ pass = deps.pass() }
-		)
+		local summary =
+			MatchSettlement.settle(profile, result, userId, player, ranked, deps.now(), {
+				pass = deps.pass(),
+				modifiers = if deps.modifiers then deps.modifiers(result) else nil,
+			})
 		-- PostMatch is idempotent per match, so it runs even on a replay (a crash may have
 		-- landed between settlement and the platform step).
 		deps.after(result, userId, summary.grants, summary)

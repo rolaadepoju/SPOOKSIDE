@@ -118,7 +118,13 @@ local EVENTS: { [string]: Contract } = {
 			timeFactor = "number",
 			economyVersion = "string",
 		},
-		optional = { masteryXp = "number", passXp = "number", monster = "string" },
+		optional = {
+			masteryXp = "number",
+			passXp = "number",
+			monster = "string",
+			xpModifier = "number", -- live scale x event bonus, present when not 1
+			coinModifier = "number",
+		},
 	},
 	economy_earned = {
 		fields = {
