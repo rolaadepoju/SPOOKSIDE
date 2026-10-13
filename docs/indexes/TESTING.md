@@ -4,7 +4,7 @@ Back to [[00_HOME]]. Policy: [PROJECT_STATE.md](../../PROJECT_STATE.md), "Testin
 
 | Gate | Tooling / evidence |
 |---|---|
-| **Blender validation** | `tools/blender/validate_skin.py`, fixtures from `build_validator_fixtures.py`; rig contract §16 |
+| **Blender validation** | `tools/blender/validate_skin.py` (now also `NORMALS_INSIDE_OUT`: signed volume per closed island), self-test `tools/blender/test_inside_out.py`, fixtures from `build_validator_fixtures.py`; rig contract §16 |
 | **Studio real import** | Local 3D Importer import with Upload OFF; `spikes/character/shared/SkinValidator.luau` |
 | **Single-client runtime** | `spikes/character/server/Harness.luau` (neutrality, carry, knock, motion suite), `ThrowProbe.luau`; per-monster Studio validation sections |
 | **2-client gate** | Studio server + 2 clients; "2-client gate" sections in each production doc |

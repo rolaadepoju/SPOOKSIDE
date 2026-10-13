@@ -14,6 +14,7 @@ import json
 import os
 import sys
 
+import bmesh
 import bpy
 from mathutils import Vector
 
@@ -123,6 +124,47 @@ def check_armature(rig, report):
     return armature
 
 
+def inside_out_islands(mesh):
+    """Counts closed islands of `mesh` whose faces point inward, and open islands skipped.
+
+    A closed (manifold) island with outward normals encloses a positive signed volume (sum of
+    v0 . (v1 x v2) over its triangles); an inside-out island encloses a negative one. Open islands
+    (cards, slits without backs) have no inside, so they are counted but not judged. Added after
+    the Skeleton import exposed 17 inside-out body islands that the validator passed.
+    """
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    seen = set()
+    inside_out = 0
+    open_islands = 0
+    for start in bm.faces:
+        if start.index in seen:
+            continue
+        seen.add(start.index)
+        stack = [start]
+        island = []
+        while stack:
+            face = stack.pop()
+            island.append(face)
+            for edge in face.edges:
+                for other in edge.link_faces:
+                    if other.index not in seen:
+                        seen.add(other.index)
+                        stack.append(other)
+        if not all(edge.is_manifold for face in island for edge in face.edges):
+            open_islands += 1
+            continue
+        volume = 0.0
+        for face in island:
+            corners = [vert.co for vert in face.verts]
+            for i in range(1, len(corners) - 1):
+                volume += corners[0].dot(corners[i].cross(corners[i + 1]))
+        if volume < 0:
+            inside_out += 1
+    bm.free()
+    return inside_out, open_islands
+
+
 def check_meshes(rig, armature, report):
     bone_names = {b.name for b in armature.data.bones} if armature else set()
     triangles = 0
@@ -162,6 +204,9 @@ def check_meshes(rig, armature, report):
             report.fail("WEIGHTS_INFLUENCES", f"{obj.name}: {over} vertices with > {MAX_INFLUENCES} influences")
         if unnormalized:
             report.fail("WEIGHTS_NORMALIZED", f"{obj.name}: {unnormalized} vertices whose weights don't sum to 1")
+        inside_out, _open = inside_out_islands(obj.data)
+        if inside_out:
+            report.fail("NORMALS_INSIDE_OUT", f"{obj.name}: {inside_out} closed island(s) face inward")
         obj.data.calc_loop_triangles()
         triangles += len(obj.data.loop_triangles)
         for slot in obj.material_slots:
