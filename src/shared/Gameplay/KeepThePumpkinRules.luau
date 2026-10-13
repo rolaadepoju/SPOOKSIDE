@@ -32,6 +32,18 @@ Rules.state = {
 	winner = 0,
 }
 
+-- Scoring and the Lit Fuse run only while the match is Live. The match service closes the gate
+-- outside Live (warm-up, presentation phases); harnesses without a match service leave it open.
+local active = true
+
+function Rules.setActive(on: boolean)
+	active = on
+end
+
+function Rules.isActive(): boolean
+	return active
+end
+
 function Rules.reset()
 	local state = Rules.state
 	table.clear(state.scores)
@@ -97,6 +109,9 @@ end
 
 -- Possession scoring and the Lit Fuse, once per server step.
 function Rules.step(now: number, deltaTime: number)
+	if not active then
+		return
+	end
 	local mode = Context.mode
 	local state = Rules.state
 	local fuse = state.fuse

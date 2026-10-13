@@ -6,11 +6,17 @@ The ordered build plan that follows the 2026-10-12 production foundations. Each 
 
 Gameplay simulation (`Gameplay/`, engine), spawn resolver and map World, catalogs and loadout, Keep the Pumpkin rules and result builder, match lifecycle with presentation cues, eligibility, rewards, settlement (stats, history, ledger, RP/MMR), Ranked math and contribution, profile schema and migrations, feature flags, analytics contracts, input bindings, camera and control settings.
 
-## 1. Production character bodies (engine, Studio-verified)
+## 1. Production character bodies (engine, Studio-verified) — server half DONE 2026-10-12
+
+Done: `src/server/Characters/CharacterService` (frozen template as StarterCharacter, `prepare` with catalog `mon`/`atk`, `spawnDummy`), `src/server/Objective/PumpkinSpawner` (`PumpkinHome` marker). Remaining: move the client presentation (skins, MonsterAnimBase, profiles, Presentation) into `src/client/`.
+
 
 Move the frozen gameplay template and `prepareActor` from `spikes/character/server/init.server.luau` into `src/server/Characters/`: build the template once, clone it per player, tag `SpikeActor` (rename the tag to a production name in the same change, updating `Gameplay/Context`), add the carry attachment, set `mon` (catalog id) and `atk` from the locked loadout. Skins stay client-side; move `SkinImported`, `SkinV2`, `MonsterAnimBase`, the four profiles and `Presentation` to `src/client/Presentation/` in a second change. Verify: the spike Harness suite and a 2-client run on a built production place with a test map.
 
-## 2. MatchService (server, engine glue around pure modules)
+## 2. MatchService (server, engine glue around pure modules) — first cut DONE 2026-10-12
+
+Done: `src/server/Match/MatchService` drives the lifecycle, locks loadouts (profile + flags), opens Keep the Pumpkin scoring only while Live, freezes the result, settles every profile through `src/server/Profile/ProfileService` (memory adapter) and emits validated analytics (`src/server/Analytics/AnalyticsService`). Verified on `production-test.project.json`. Remaining: start spawns via `SpawnResolver.assign` at Locked (players currently use `pickSafe` on spawn), presentation controllers on clients, multi-player runs.
+
 
 `src/server/Systems/MatchService.luau` owns one match per Match server:
 

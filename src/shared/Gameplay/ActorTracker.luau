@@ -6,6 +6,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 
 local Actor = require(script.Parent.Actor)
+local Config = require(script.Parent.Config)
 local Context = require(script.Parent.Context)
 local Types = require(script.Parent.Types)
 
@@ -23,7 +24,7 @@ local function build(model: Model): Actor?
 	if not root or not humanoid then
 		return nil
 	end
-	local carryAttachment = root:WaitForChild("SpikeCarry", 10) :: Attachment?
+	local carryAttachment = root:WaitForChild(Config.CARRY_ATTACHMENT, 10) :: Attachment?
 	if not carryAttachment then
 		return nil
 	end

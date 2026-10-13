@@ -42,4 +42,16 @@ return table.freeze({
 
 	-- Carried objective
 	CARRY_OFFSET = Vector3.new(0, 4.5, 0),
+	CARRY_ATTACHMENT = "SpikeCarry", -- attachment on the root the carried pumpkin locks to
+
+	-- Frozen gameplay body (rig contract): HumanoidDescription.new() values, the ones every
+	-- greybox measurement used. Never built from a player avatar.
+	TEMPLATE_SCALES = table.freeze({
+		HeightScale = 1,
+		WidthScale = 1,
+		DepthScale = 1,
+		HeadScale = 1,
+		BodyTypeScale = 0.3,
+		ProportionScale = 1,
+	}),
 })

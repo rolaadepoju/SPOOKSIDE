@@ -56,6 +56,7 @@ Rojo projects:
 | `default.project.json` | **Production.** `src/` only, with the Server Authority place settings (AuthorityMode Server, NextGenerationReplication, Input Action System, fixed simulation, streaming). |
 | `character-spike.project.json` / `.place.project.json` | **Character harness**: imported skins, presentation controllers and the Studio Harness; mounts `src/shared`. |
 | `greybox-monsters.project.json` / `.place.project.json` | **Gameplay test harness**: greybox arena and dummies; mounts `src/shared`. |
+| `production-test.project.json` | **Production runtime test place**: the production project plus a throwaway greybox map built by `dev/production-test/` (DEV ONLY), short rounds, solo start. Build with `rojo build production-test.project.json -o production-test.rbxlx` and play in Studio. |
 
 Rojo turns `init.server.luau` and `init.client.luau` into the folder's own Script or LocalScript. Their sibling folders become children of that script, so the entry scripts reach them with `script:FindFirstChild("Systems")` or `script:FindFirstChild("Controllers")`.
 

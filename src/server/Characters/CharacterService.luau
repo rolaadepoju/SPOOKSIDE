@@ -1,0 +1,87 @@
+--!strict
+-- Production character bodies (rig contract): every player is a clone of ONE frozen R15
+-- gameplay template, never their avatar, so hitboxes, mass and carry point are identical for every
+-- monster and skin. Skins are client-only visuals. Proven in the character spike
+-- (spikes/character/server/init.server.luau); this is the production home of that setup.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+local Gameplay = ReplicatedStorage.Shared.Gameplay
+local GameplayConfig = require(Gameplay.Config)
+local Simulation = require(Gameplay.Simulation)
+
+local CharacterService = {}
+
+local templateReference: Model? = nil
+
+local function buildTemplate(): Model
+	local description = Instance.new("HumanoidDescription")
+	for property, value in GameplayConfig.TEMPLATE_SCALES do
+		(description :: any)[property] = value
+	end
+	local model = Players:CreateHumanoidModelFromDescription(description, Enum.HumanoidRigType.R15)
+	model.Name = "StarterCharacter"
+	-- Every R15 part holds a layered-clothing WrapTarget named like the part, which collides with
+	-- skin bones named after the contract bones. The gameplay body never wears layered clothing.
+	for _, descendant in model:GetDescendants() do
+		if descendant:IsA("WrapTarget") then
+			descendant:Destroy()
+		end
+	end
+	return model
+end
+
+-- Installs the template as the place's StarterCharacter (players spawn as it).
+function CharacterService.installTemplate()
+	if templateReference then
+		return
+	end
+	local template = buildTemplate()
+	template.Parent = StarterPlayer
+	local reference = template:Clone()
+	reference.Name = "SS_GameplayRig"
+	reference.Parent = ServerStorage
+	templateReference = reference
+end
+
+-- Turns a character model into a simulation actor: catalog monster and attack, carry point,
+-- collision group, actor id and tag. `actorId` is the player's UserId (dummies use their own).
+function CharacterService.prepare(model: Model, actorId: number, monster: string, attack: string)
+	local root = model:WaitForChild("HumanoidRootPart") :: BasePart
+	model:SetAttribute("mon", monster)
+	model:SetAttribute("atk", attack)
+	local carry = (root:FindFirstChild(GameplayConfig.CARRY_ATTACHMENT) :: Attachment?)
+		or Instance.new("Attachment")
+	carry.Name = GameplayConfig.CARRY_ATTACHMENT
+	carry.Position = GameplayConfig.CARRY_OFFSET
+	carry.Parent = root
+	for _, descendant in model:GetDescendants() do
+		if descendant:IsA("BasePart") then
+			descendant.CollisionGroup = Simulation.CHARACTER_GROUP
+		end
+	end
+	model:SetAttribute("aid", actorId)
+	model:AddTag(Simulation.ACTOR_TAG)
+end
+
+-- A server-owned test body (harness dummies, bots later).
+function CharacterService.spawnDummy(
+	actorId: number,
+	monster: string,
+	attack: string,
+	at: CFrame
+): Model
+	local reference = templateReference
+	assert(reference, "installTemplate first")
+	local dummy = reference:Clone()
+	dummy.Name = "Dummy" .. actorId
+	dummy:PivotTo(at)
+	CharacterService.prepare(dummy, actorId, monster, attack)
+	dummy.Parent = workspace
+	return dummy
+end
+
+return CharacterService
