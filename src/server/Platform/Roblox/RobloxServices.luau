@@ -196,6 +196,20 @@ function RobloxServices.analytics(
 	}
 end
 
+-- Player reports for moderator review (DataStore, one key per report).
+function RobloxServices.reports(storeName: string): Ports.ReportSink
+	local DataStoreService = game:GetService("DataStoreService")
+	return {
+		submit = function(report: { [string]: any })
+			local ok = pcall(function()
+				DataStoreService:GetDataStore(storeName)
+					:SetAsync("report/" .. tostring(report.reportId), report)
+			end)
+			return ok
+		end,
+	}
+end
+
 function RobloxServices.configSource(storeName: string, key: string): Ports.ConfigSource
 	local DataStoreService = game:GetService("DataStoreService")
 	return {

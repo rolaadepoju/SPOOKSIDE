@@ -106,6 +106,11 @@ export type ProfilePort = {
 	commit: (userId: number) -> boolean,
 }
 
+-- Moderator-only storage for player reports (a DataStore in Roblox). Never read back by clients.
+export type ReportSink = {
+	submit: (report: { [string]: any }) -> boolean,
+}
+
 export type AnalyticsSink = {
 	emit: (name: string, payload: { [string]: any }) -> (),
 }
@@ -141,6 +146,7 @@ export type Context = {
 	analytics: AnalyticsSink,
 	push: ClientPush,
 	leaderboards: LeaderboardPort,
+	reports: ReportSink,
 }
 
 return {}

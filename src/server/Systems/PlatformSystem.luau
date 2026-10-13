@@ -82,6 +82,7 @@ function PlatformSystem.start()
 		analytics = RobloxServices.analytics(AnalyticsEvents.validate),
 		push = PlatformRemotes.push(),
 		leaderboards = RobloxLeaderboards.new(),
+		reports = RobloxServices.reports("PlatformReports"),
 	}
 	local server = PlatformServer.new(ctx, role, loaded.config, nil, Random.new())
 	running = server
@@ -91,6 +92,7 @@ function PlatformSystem.start()
 		require(Platform.Handlers.RewardHandlers).routes(),
 		require(Platform.Handlers.QueryHandlers).routes(),
 		require(Platform.Handlers.ProgressHandlers).routes(),
+		require(Platform.Handlers.ModerationHandlers).routes(),
 	})
 	PlatformRemotes.bind(gateway)
 

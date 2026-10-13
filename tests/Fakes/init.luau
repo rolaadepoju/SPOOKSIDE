@@ -302,6 +302,18 @@ function Fakes.leaderboards()
 	return self
 end
 
+function Fakes.reports()
+	local self: any = { submitted = {}, down = false }
+	self.submit = function(report: any)
+		if self.down then
+			return false
+		end
+		table.insert(self.submitted, report)
+		return true
+	end
+	return self
+end
+
 function Fakes.players(userIds: { number }?)
 	local self: any = { here = {} }
 	for _, id in userIds or {} do
@@ -415,6 +427,7 @@ function Fakes.context(options: { [string]: any }?)
 		profiles = opts.profiles or Fakes.profiles(ProfileSchema),
 		analytics = opts.analytics or Fakes.analytics(),
 		push = opts.push or Fakes.push(),
+		reports = opts.reports or Fakes.reports(),
 		leaderboards = opts.leaderboards or Fakes.leaderboards(),
 	}
 end
@@ -444,6 +457,7 @@ function Fakes.platform(options: { [string]: any }?)
 		require(Platform.Handlers.RewardHandlers).routes(),
 		require(Platform.Handlers.QueryHandlers).routes(),
 		require(Platform.Handlers.ProgressHandlers).routes(),
+		require(Platform.Handlers.ModerationHandlers).routes(),
 	})
 	local self: any = { ctx = ctx, server = server, gateway = gateway }
 	-- A player joins this server with a loaded profile.

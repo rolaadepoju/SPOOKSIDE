@@ -12,6 +12,7 @@ local Milestones = require(Shared.Meta.Milestones)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local PromoRewards = require(Shared.Entitlements.PromoRewards)
+local ReportPolicy = require(Shared.Moderation.ReportPolicy)
 local CasualStore = require(script.Parent.CasualStore)
 local MatchAdmission = require(script.Parent.MatchAdmission)
 local MembershipService = require(script.Parent.MembershipService)
@@ -43,6 +44,7 @@ export type Server = {
 	parties: PartyRegistry.Registry,
 	queued: { [number]: string }, -- Ranked ticket leaders homed here → modeId
 	match: MatchAdmission.State?, -- Match servers only
+	reports: ReportPolicy.Ledger,
 	random: { NextInteger: (any, number, number) -> number },
 }
 
@@ -80,6 +82,7 @@ function PlatformServer.new(
 		parties = PartyRegistry.new(ctx.jobId),
 		queued = {},
 		match = nil,
+		reports = ReportPolicy.newLedger(),
 		random = random,
 	}
 	-- Cleanup when a teleport gives up (TeleportPolicy).

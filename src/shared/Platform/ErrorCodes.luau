@@ -191,6 +191,13 @@ MAP.unlock = {
 	masteryTooLow = "UNLOCK_NOT_ELIGIBLE",
 	insufficientCoins = "INSUFFICIENT_COINS",
 }
+MAP.report = {
+	self = "REPORT_INVALID",
+	badCategory = "REPORT_INVALID",
+	notObserved = "REPORT_INVALID",
+	duplicate = "REPORT_INVALID",
+	dailyCap = "RATE_LIMITED",
+}
 MAP.locker = {
 	unknownSlot = "COSMETIC_INVALID",
 	unknownCosmetic = "COSMETIC_INVALID",
@@ -209,6 +216,7 @@ local DEFAULTS: { [string]: Code } = {
 	reward = "REWARD_NOT_ELIGIBLE",
 	unlock = "UNLOCK_NOT_ELIGIBLE",
 	locker = "COSMETIC_INVALID",
+	report = "REPORT_INVALID",
 }
 
 local ErrorCodes = {}
