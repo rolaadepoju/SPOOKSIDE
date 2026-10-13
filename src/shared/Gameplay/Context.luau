@@ -75,6 +75,14 @@ Context.lastAbilityAt = {} :: { [number]: number }
 export type Hooks = {
 	-- A collapse ended in a reassembly (Rattle Apart).
 	reassembled: (actor: Actor, now: number) -> (),
+	-- Server: a hit landed (after tier rules). `onCarrier` is true when the victim held the pumpkin.
+	hit: (
+		victimId: number,
+		attackerId: number?,
+		now: number,
+		heavy: boolean,
+		onCarrier: boolean
+	) -> (),
 	-- The holder lost the pumpkin (server and predicting client; rules act on the server).
 	released: (
 		holderId: number,
@@ -89,6 +97,7 @@ local function noop() end
 
 Context.hooks = {
 	reassembled = noop :: any,
+	hit = noop :: any,
 	released = noop :: any,
 } :: Hooks
 

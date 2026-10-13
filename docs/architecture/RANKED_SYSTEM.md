@@ -55,7 +55,7 @@ Counted: score actually produced, meaningful possession, possession efficiency, 
 
 **Not** counted: raw attack spam, useless pickups, distance walked, intentional stat farming (repeated low-value events are diminishing).
 
-Each counter is normalized against the lobby (the player's share of the lobby total), so it scales with lobby size and match length. The exact coefficients stay server-side and are never shown.
+Each counter is normalized against the lobby (the player's value against the lobby average, capped at 3×), so it scales with lobby size and match length. Objective is capped at ±10 and Impact at ±5. The exact coefficients stay server-side and are never shown. Code: `src/shared/Ranked/Contribution.luau` (also the MMR lobby adjustment); scenarios A–F in `tests/Ranked.spec.luau`.
 
 ### 3.3 Lobby adjustment
 

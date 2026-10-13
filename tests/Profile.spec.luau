@@ -9,35 +9,26 @@ local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RewardLedger = require(Shared.Profile.RewardLedger)
 local StatsRecorder = require(Shared.Profile.StatsRecorder)
 
+local Fixtures = require(script.Parent.Fixtures)
+
 local function result(matchType: string, placement: number): MatchResult.Result
-	return {
-		matchId = "m-test-0001",
-		matchType = matchType :: any,
-		mode = "keep_the_pumpkin",
-		map = "crooked_suburb",
-		startedAt = 100,
-		endedAt = 340,
-		entries = {
-			{
-				userId = 7,
-				placement = placement,
-				score = 30,
-				team = 0,
-				monster = "ghost",
-				attack = "phase_glide",
-				possession = 30,
-				longestPossession = 12,
-				grabs = 4,
-				steals = 2,
-				recoveries = 1,
-				forcedDrops = 1,
-				chargedThrows = 1,
-				bursts = 1,
-				participated = true,
-				finished = true,
-			},
-		},
-	}
+	local built = Fixtures.result(matchType, {
+		Fixtures.entry(7, {
+			score = 30,
+			monster = "ghost",
+			attack = "phase_glide",
+			possession = 30,
+			longestPossession = 12,
+			grabs = 4,
+			steals = 2,
+			recoveries = 1,
+			forcedDrops = 1,
+			chargedThrows = 1,
+			bursts = 1,
+		}),
+	})
+	built.entries[1].placement = placement
+	return built
 end
 
 return {

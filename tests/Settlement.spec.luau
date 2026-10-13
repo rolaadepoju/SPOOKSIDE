@@ -1,0 +1,181 @@
+--!strict
+-- Match → result → eligibility → settlement, end to end on pure modules.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local Expect = require(script.Parent.Expect)
+local Fixtures = require(script.Parent.Fixtures)
+
+local Eligibility = require(Shared.Match.Eligibility)
+local KeepThePumpkinResult = require(Shared.Match.KeepThePumpkinResult)
+local MatchResult = require(Shared.Match.MatchResult)
+local MatchSettlement = require(Shared.Profile.MatchSettlement)
+local PossessionTracker = require(Shared.Pumpkin.PossessionTracker)
+local ProfileSchema = require(Shared.Profile.ProfileSchema)
+
+local PLAYER = { level = 8, graduated = true }
+local RANKED_CTX = { mmrByUser = {} }
+
+local function frozen(
+	matchType: string,
+	entries: { MatchResult.Entry },
+	overrides: { [string]: any }?
+)
+	return MatchResult.freeze(Fixtures.result(matchType, entries, overrides))
+end
+
+local function casualWin(userId: number): MatchResult.Result
+	return frozen("Casual", {
+		Fixtures.entry(userId, { score = 45, possession = 45, steals = 2 }),
+		Fixtures.entry(2, { score = 10, possession = 10 }),
+	})
+end
+
+return {
+	["casual settles XP, coins, mastery, pass XP, Career and Casual stats exactly once"] = function()
+		local profile = ProfileSchema.default()
+		local first = MatchSettlement.settle(profile, casualWin(7), 7, PLAYER, nil, 1)
+		Expect.falsy(first.alreadySettled)
+		Expect.deepEqual(first.statsWritten, { "Career", "Casual" })
+		local xp, coins = profile.Progression.LifetimeXP, profile.Wallet.Coins
+		Expect.truthy(xp > 0 and coins > 0)
+		Expect.truthy(profile.MonsterMastery.werewolf.XP > 0)
+		Expect.truthy(profile.BattlePass.XP > 0)
+		Expect.equal(profile.Ranked.RP, 0, "no RP in Casual")
+		local again = MatchSettlement.settle(profile, casualWin(7), 7, PLAYER, nil, 2)
+		Expect.truthy(again.alreadySettled)
+		Expect.equal(profile.Progression.LifetimeXP, xp)
+		Expect.equal(profile.Wallet.Coins, coins)
+		Expect.equal(profile.CareerStats.Matches, 1)
+	end,
+
+	["custom matches settle nothing"] = function()
+		local profile = ProfileSchema.default()
+		local summary = MatchSettlement.settle(
+			profile,
+			frozen("Custom", { Fixtures.entry(7, { score = 45 }) }),
+			7,
+			PLAYER,
+			nil,
+			1
+		)
+		Expect.falsy(summary.grants.official)
+		Expect.equal(profile.Progression.LifetimeXP, 0)
+		Expect.equal(profile.CareerStats.Matches, 0)
+		Expect.equal(next(profile.Entitlements), nil)
+	end,
+
+	["passive or absent players earn no rewards; abandoners neither"] = function()
+		for _, overrides in
+			{
+				{ participation = "passive", participated = false },
+				{ participation = "absent", participated = false },
+				{ finished = false },
+			}
+		do
+			local entry = Fixtures.entry(7, overrides)
+			local result = frozen("Casual", { entry, Fixtures.entry(2, { score = 5 }) })
+			local grants =
+				Eligibility.evaluate(result, MatchResult.entryFor(result, 7) :: any, PLAYER)
+			Expect.falsy(grants.xp)
+			Expect.falsy(grants.coins)
+			Expect.falsy(grants.careerStats)
+			Expect.truthy(#grants.reasons > 0)
+		end
+	end,
+
+	["graduated players cannot farm the Beginner experience"] = function()
+		local result = frozen("Casual", { Fixtures.entry(7, { score = 45 }) }, { beginner = true })
+		local entry = MatchResult.entryFor(result, 7) :: any
+		Expect.falsy(Eligibility.evaluate(result, entry, { level = 5, graduated = true }).official)
+		Expect.truthy(Eligibility.evaluate(result, entry, { level = 3, graduated = false }).xp)
+	end,
+
+	["aborted matches grant nothing"] = function()
+		local result = frozen(
+			"Ranked",
+			{ Fixtures.entry(7, { score = 45 }) },
+			{ completion = "aborted" }
+		)
+		Expect.falsy(
+			Eligibility.evaluate(result, MatchResult.entryFor(result, 7) :: any, PLAYER).official
+		)
+	end,
+
+	["ranked settles RP once, records Ranked stats and the RP in history"] = function()
+		local profile = ProfileSchema.default()
+		local entries = {}
+		for userId = 1, 16 do
+			table.insert(
+				entries,
+				Fixtures.entry(userId, { score = 100 - userId * 5, possession = 50 - userId })
+			)
+		end
+		local result = frozen("Ranked", entries)
+		local summary = MatchSettlement.settle(profile, result, 1, PLAYER, RANKED_CTX, 1)
+		local line = summary.ranked :: MatchSettlement.RankedLine
+		Expect.truthy(line.total > 0, "a win gains RP")
+		Expect.equal(profile.Ranked.RP, line.total)
+		Expect.deepEqual(summary.statsWritten, { "Career", "Ranked" })
+		Expect.equal(profile.MatchHistory[1].RPDelta, line.total)
+		MatchSettlement.settle(profile, result, 1, PLAYER, RANKED_CTX, 2)
+		Expect.equal(profile.Ranked.RP, line.total, "idempotent")
+	end,
+
+	["ranked AFK still pays the fare and cannot gain"] = function()
+		local profile = ProfileSchema.default()
+		profile.Ranked.RP = 1300
+		profile.Ranked.Rank = "Diamond II"
+		local entries =
+			{ Fixtures.entry(1, { score = 90, participation = "passive", participated = false }) }
+		for userId = 2, 16 do
+			table.insert(entries, Fixtures.entry(userId, { score = 80 - userId }))
+		end
+		local summary =
+			MatchSettlement.settle(profile, frozen("Ranked", entries), 1, PLAYER, RANKED_CTX, 1)
+		local line = summary.ranked :: MatchSettlement.RankedLine
+		Expect.truthy(line.total <= 0)
+		Expect.equal(profile.Wallet.Coins, 0, "no coins while passive")
+	end,
+
+	["the Keep the Pumpkin builder turns tracker state into a valid 16-player result"] = function()
+		local tracker = PossessionTracker.new()
+		local config = { STEAL_WINDOW = 3, RECOVERY_IDLE = 4, CHARGED_THROW = 0.6 }
+		local roster = {}
+		for actor = 1, 16 do
+			table.insert(roster, {
+				userId = 5000 + actor,
+				actorId = actor,
+				monster = "ghost",
+				attack = "phase_glide",
+				joinedAt = if actor == 16 then 200 else 0,
+				leftAt = if actor == 15 then 100 else nil,
+			})
+		end
+		local now = 0
+		for actor = 1, 10 do
+			PossessionTracker.gain(tracker, actor, now, config)
+			PossessionTracker.tick(tracker, actor)
+			now += actor
+			PossessionTracker.release(tracker, now, "forcedDrop", actor + 1, nil, config)
+		end
+		local result = KeepThePumpkinResult.build({
+			matchId = "m-keep-0001",
+			matchType = "Casual",
+			beginner = false,
+			map = "crooked_suburb",
+			startedAt = 0,
+			endedAt = 240,
+			completion = "timer",
+			roster = roster,
+			tracker = tracker,
+		})
+		Expect.equal(#result.entries, 16)
+		Expect.equal(result.entries[1].userId, 5010, "most possession wins")
+		local late = MatchResult.entryFor(result, 5016) :: MatchResult.Entry
+		Expect.equal(late.participation, "absent", "joined with 40 s left and did nothing")
+		local leaver = MatchResult.entryFor(result, 5015) :: MatchResult.Entry
+		Expect.falsy(leaver.finished)
+		Expect.equal(result.entries[16].userId, 5015, "abandoner places last")
+		Expect.equal(#MatchResult.validate(result), 0)
+	end,
+}

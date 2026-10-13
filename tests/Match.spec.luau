@@ -8,25 +8,10 @@ local MatchTypes = require(Shared.Match.MatchTypes)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
 local RewardRules = require(Shared.Match.RewardRules)
 
+local Fixtures = require(script.Parent.Fixtures)
+
 local function entry(userId: number, score: number, possession: number?): MatchResult.Entry
-	return {
-		userId = userId,
-		placement = 0,
-		score = score,
-		team = 0,
-		monster = "werewolf",
-		attack = "pounce",
-		possession = possession or score,
-		longestPossession = 0,
-		grabs = 0,
-		steals = 0,
-		recoveries = 0,
-		forcedDrops = 0,
-		chargedThrows = 0,
-		bursts = 0,
-		participated = true,
-		finished = true,
-	}
+	return Fixtures.entry(userId, { score = score, possession = possession or score })
 end
 
 return {
@@ -97,18 +82,21 @@ return {
 	end,
 
 	["frozen results cannot be edited"] = function()
-		local result = MatchResult.freeze({
-			matchId = "m-0001-test",
-			matchType = "Casual",
-			mode = "keep_the_pumpkin",
-			map = "crooked_suburb",
-			startedAt = 0,
-			endedAt = 240,
-			entries = MatchResult.place({ entry(1, 5), entry(2, 9) }),
-		})
+		local result = MatchResult.freeze(Fixtures.result("Casual", { entry(1, 5), entry(2, 9) }))
 		Expect.equal(MatchResult.topThree(result)[1].userId, 2)
 		Expect.errors(function()
 			(result.entries[1] :: any).score = 1000
+		end)
+	end,
+
+	["validation rejects inconsistent results"] = function()
+		local bad = Fixtures.result("Casual", { entry(1, 5), entry(1, 9) })
+		Expect.truthy(#MatchResult.validate(bad) > 0, "duplicate user")
+		local flags = Fixtures.result("Casual", { entry(1, 5) });
+		(flags.entries[1] :: any).participation = "passive"
+		Expect.truthy(#MatchResult.validate(flags) > 0, "participation flags disagree")
+		Expect.errors(function()
+			MatchResult.freeze(bad)
 		end)
 	end,
 

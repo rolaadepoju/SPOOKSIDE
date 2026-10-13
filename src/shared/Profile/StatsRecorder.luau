@@ -11,12 +11,7 @@ local RewardRules = require(Shared.Match.RewardRules)
 
 local StatsRecorder = {}
 
-local function apply(
-	block: ProfileSchema.StatBlock,
-	entry: MatchResult.Entry,
-	mode: string,
-	seconds: number
-)
+local function apply(block: ProfileSchema.StatBlock, entry: MatchResult.Entry, mode: string)
 	local won = entry.placement == 1
 	local top3 = entry.placement <= 3
 	block.Matches += 1
@@ -36,18 +31,26 @@ local function apply(
 		monster = { Seconds = 0, Matches = 0, Wins = 0 }
 		block.PerMonster[entry.monster] = monster
 	end
-	monster.Seconds += seconds
+	monster.Seconds += entry.playedSeconds
 	monster.Matches += 1
 	monster.Wins += if won then 1 else 0
 
+	-- One base pipeline for every mode: shared counters plus the mode's own (captures, returns,
+	-- banked...), so a new mode needs no stat code.
 	local perMode = block.PerMode[mode]
 	if not perMode then
-		perMode = { Matches = 0, Wins = 0, Top3 = 0 }
+		perMode = {}
 		block.PerMode[mode] = perMode
 	end
-	perMode.Matches += 1
-	perMode.Wins += if won then 1 else 0
-	perMode.Top3 += if top3 then 1 else 0
+	local function add(key: string, amount: number)
+		perMode[key] = (perMode[key] or 0) + amount
+	end
+	add("Matches", 1)
+	add("Wins", if won then 1 else 0)
+	add("Top3", if top3 then 1 else 0)
+	for key, amount in entry.modeStats do
+		add(key, amount)
+	end
 end
 
 -- Records `userId`'s result. Returns the ecosystems written (empty for Custom).
@@ -62,17 +65,16 @@ function StatsRecorder.record(
 	if not entry or not RewardRules.isOfficial(result.matchType) then
 		return written
 	end
-	local seconds = math.max(0, result.endedAt - result.startedAt)
 	if RewardRules.grants(result.matchType, "CareerStats") then
-		apply(profile.CareerStats, entry, result.mode, seconds)
+		apply(profile.CareerStats, entry, result.mode)
 		table.insert(written, "Career")
 	end
 	if RewardRules.grants(result.matchType, "CasualStats") then
-		apply(profile.CasualStats, entry, result.mode, seconds)
+		apply(profile.CasualStats, entry, result.mode)
 		table.insert(written, "Casual")
 	end
 	if RewardRules.grants(result.matchType, "RankedStats") then
-		apply(profile.RankedStats, entry, result.mode, seconds)
+		apply(profile.RankedStats, entry, result.mode)
 		table.insert(written, "Ranked")
 	end
 	if RewardRules.grants(result.matchType, "MatchHistory") then

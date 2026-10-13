@@ -122,6 +122,7 @@ function Knockback.knock(
 	-- Who landed it (0 = burst, environment or test): presentation keys hit effects on this.
 	model:SetAttribute("hBy", attackerId or 0)
 	model:SetAttribute("dEnd", 0)
+	Context.hooks.hit(victim.id, attackerId, now, tier, isCarrier)
 	if Config.HIT_STOP > 0 then
 		model:SetAttribute("hStart", now + Config.HIT_STOP)
 	else

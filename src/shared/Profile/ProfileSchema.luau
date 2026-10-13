@@ -16,7 +16,8 @@ export type StatBlock = {
 	ChargedThrows: number,
 	FuseBursts: number,
 	PerMonster: { [string]: { Seconds: number, Matches: number, Wins: number } },
-	PerMode: { [string]: { Matches: number, Wins: number, Top3: number } },
+	-- Per mode: Matches, Wins, Top3 plus that mode's own counters (MatchResult.Entry.modeStats).
+	PerMode: { [string]: { [string]: number } },
 }
 
 export type LedgerEntry = {

@@ -58,6 +58,19 @@ function Rules.released(
 	end
 end
 
+-- Context.hooks.hit target: a hit on the carrier is an impactful event for its attacker.
+function Rules.hit(
+	_victimId: number,
+	attackerId: number?,
+	now: number,
+	_heavy: boolean,
+	onCarrier: boolean
+)
+	if Context.isServer and onCarrier and attackerId then
+		PossessionTracker.noteImpact(Rules.state.tracker, attackerId, now)
+	end
+end
+
 local function burst(carrier: Actor, now: number)
 	local obj = Context.objective
 	if not obj then

@@ -32,6 +32,7 @@ export type PlayerStats = {
 	throws: number,
 	chargedThrows: number,
 	bursts: number,
+	impacts: number, -- hits landed on the carrier (meaningful contests, not raw attack spam)
 	lastEventAt: number, -- last objective or impact event, for participation checks
 }
 
@@ -57,6 +58,7 @@ local function blank(): PlayerStats
 		throws = 0,
 		chargedThrows = 0,
 		bursts = 0,
+		impacts = 0,
 		lastEventAt = -math.huge,
 	}
 end
@@ -152,9 +154,11 @@ function PossessionTracker.finish(state: State, now: number)
 	end
 end
 
--- Records an impactful attack event (a hit that mattered) for participation tracking.
+-- Records an impactful hit (one that landed on the carrier) for contribution and participation.
 function PossessionTracker.noteImpact(state: State, id: number, now: number)
-	PossessionTracker.stats(state, id).lastEventAt = now
+	local stats = PossessionTracker.stats(state, id)
+	stats.impacts += 1
+	stats.lastEventAt = now
 end
 
 return table.freeze(PossessionTracker)

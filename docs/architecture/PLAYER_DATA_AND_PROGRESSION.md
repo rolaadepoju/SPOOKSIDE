@@ -94,11 +94,13 @@ Total pumpkin possession is cumulative seconds and is shown as hours when large.
 | RP | ❌ | ✅ | ❌ |
 | Leaderboards | ✅ | ✅ | ❌ |
 
-Code: `src/shared/Match/RewardRules.luau` encodes this table; the reward service consults it, never ad-hoc `if` checks.
+Code: `src/shared/Match/RewardRules.luau` encodes this table. `src/shared/Match/Eligibility.luau` is the single policy that combines it with the facts that withhold rewards (aborted match, abandon, passive/absent participation from `Match/Participation`, graduated players in Beginner); settlement, stats and presentation all ask it.
+
+Settlement: `src/shared/Profile/MatchSettlement.luau` applies one frozen result to one profile under ledger keys `match:<MatchId>:base` (XP, Coins, stats and history), `match:<MatchId>:progress` (Mastery, Battle Pass XP) and `ranked:<MatchId>:rp` (RP, MMR); replays are no-ops. Rewards come from `Match/MatchRewards` (TUNABLE config). Specs: `tests/Settlement.spec.luau`.
 
 ## 8. Match result and history (LOCKED shape)
 
-The server freezes one `MatchResult` per match: `MatchId`, `MatchType`, `Mode`, `Map`, `SeasonId`, start/end time, and per player: placement, score, team, monster, attack, possession seconds, grabs, steals, forced drops, charged throws, bursts, participation flags.
+The server freezes one `MatchResult` per match (`src/shared/Match/MatchResult.luau`, validated before freezing; Keep the Pumpkin builds it from the gameplay tracker in `Match/KeepThePumpkinResult`). It carries completion (`scoreTarget`, `timer`, `aborted`), the Beginner flag, and per player played seconds, participation and mode-specific counters (`modeStats`, summed per mode by the stat pipeline): `MatchId`, `MatchType`, `Mode`, `Map`, `SeasonId`, start/end time, and per player: placement, score, team, monster, attack, possession seconds, grabs, steals, forced drops, charged throws, bursts, participation flags.
 
 `MatchHistory` entries (capped, newest first): `MatchId`, `MatchType`, `Mode`, `Map`, `At`, `Placement`, `Score`, `Monster`, key objective stats, `RPDelta` (Ranked only).
 

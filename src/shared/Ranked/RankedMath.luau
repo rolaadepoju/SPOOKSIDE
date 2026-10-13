@@ -113,6 +113,32 @@ function RankedMath.compute(input: MatchInput): Breakdown
 	}
 end
 
+-- The tier a displayed rank belongs to ("Gold II" -> "Gold", "Spookside Legend" -> itself).
+function RankedMath.tierOf(rank: string): string
+	local best: string? = nil
+	for _, tier in CONFIG.TIERS do
+		if string.sub(rank, 1, #tier.name) == tier.name and (best == nil or #tier.name > #best) then
+			best = tier.name
+		end
+	end
+	return best or CONFIG.TIERS[1].name
+end
+
+-- Ladder position of a displayed rank, for peak tracking (higher is better).
+function RankedMath.rankOrder(rank: string): number
+	local tierName = RankedMath.tierOf(rank)
+	for index, tier in CONFIG.TIERS do
+		if tier.name == tierName then
+			local numerals = string.match(rank, " (I+)$")
+			local division = if numerals and tier.divisions > 0
+				then tier.divisions - #numerals
+				else 0
+			return index * 10 + division
+		end
+	end
+	return 0
+end
+
 -- Display rank for an RP value below the leaderboard-gated Legend tier.
 function RankedMath.rankFor(rp: number): string
 	local current = CONFIG.TIERS[1]
