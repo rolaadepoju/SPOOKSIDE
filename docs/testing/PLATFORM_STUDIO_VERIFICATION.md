@@ -1,0 +1,72 @@
+# Platform Studio verification
+
+What the cloud session could NOT prove headlessly about the platform layer (`src/server/Platform/`, `src/server/Systems/PlatformSystem.luau`). Everything else (routing, matching policy, races between servers, failure policies, reward rules, remote validation) is covered by the specs in `tests/Platform*.spec.luau` against in-memory fakes. Back to [[00_HOME]]. Architecture: [[PLATFORM_AND_META_SERVICES]].
+
+**Status: nothing on this page has been run.** Use the private dev experience only. Publishing, product creation and visibility changes need the developer's approval.
+
+## 0. Setup
+
+1. Fill `src/server/Platform/Roblox/PlaceConfig.luau` with the dev experience's Router, Beginner, Hub and Match place ids (do not commit ids you are unsure of).
+2. Enable Studio access to API services (MemoryStore, DataStore, Teleport need a published place; TeleportService does not work in local Studio playtests, so §3–§6 need live dev servers).
+3. The persistence layer must call `ProfileBridge.provide(port)`; until then every profile-dependent request answers `PROFILE_NOT_READY` (expected, and a useful first check).
+4. Unconfigured places must print `[Platform] inert` and create no `ReplicatedStorage.PlatformRemotes`.
+
+## 1. MemoryStore (`Roblox/RobloxStores`)
+
+- [ ] `SetAsync`/`GetAsync`/`UpdateAsync`/`RemoveAsync` round-trip a table value on each `spk.v1.*` map.
+- [ ] Entries disappear after their expiration (casual listing after `casual.heartbeatTtlSeconds` with heartbeats stopped).
+- [ ] `ListItemsAsync` paging returns every live key up to the limit; the result shape is `{ key, value }`.
+- [ ] Under contention (two servers updating one key), transforms re-run and the final state is still correct (no double seat hold, no double ticket claim).
+- [ ] Throttling: a burst of requests returns ok=false rather than erroring a handler.
+
+## 2. Remotes and gateway (`Roblox/PlatformRemotes`)
+
+- [ ] Client `PlatformRequest:InvokeServer("query.state")` returns `{ ok = true, data = ... }`.
+- [ ] Malformed payloads, unknown intents and extra keys return `REQUEST_INVALID`; spam returns `RATE_LIMITED`; no server error reaches the client output.
+- [ ] `PlatformPush` delivers `party`, `queue`, `teleportFailed`, `graduation` topics to the right player only.
+- [ ] Payload sizes stay small (no accidental profile dumps).
+
+## 3. Teleports (`RobloxServices.teleport`, `TeleportCoordinator`)
+
+- [ ] Hub → Casual (reserved server) with a party of 2 arrives together; teleport data arrives as a hint only.
+- [ ] Router → Beginner (level 1–4) and Router → Hub (5+); Beginner graduation → Hub.
+- [ ] `TeleportInitFailed` fires the coordinator's failure path (simulate with an invalid access code): Casual seats are released, the player sees `TELEPORT_FAILED`, a retry works.
+- [ ] A player who left mid-teleport does not leave a pending entry (no stuck `TELEPORT_IN_PROGRESS`).
+- [ ] Teleport to a place not in PlaceConfig is refused before any engine call.
+
+## 4. Reserved servers and the match directory
+
+- [ ] `ReserveServer` returns an access code and private server id; the Match server finds itself via `game.PrivateServerId` (`MatchAdmission.identify`).
+- [ ] A reserved server with no directory entry sends every arrival to the Hub.
+- [ ] The access code never appears in any client-visible payload (check `custom.create`, `query.state`, pushes).
+
+## 5. Ranked (`RankedStore`, `RankedRoster`)
+
+- [ ] Two Hubs queueing 16 players form exactly one lobby; one reservation; all 16 arrive.
+- [ ] Only expected players are admitted; a stranger following via the access code is sent back.
+- [ ] Disconnect mid-match → Router sends the same account back within the window; another account cannot.
+- [ ] A forced teleport failure before arrival marks the player excused (no abandon) and they can requeue.
+- [ ] Play Again from a closed Ranked match requeues without visiting the Hub.
+
+## 6. Customs and parties
+
+- [ ] Create → human code only on the client; join from another Hub server by code; friends-only refuses a non-friend (`Player:IsFriendsWith`).
+- [ ] Code expiry and `CUSTOM_FULL` with real players.
+- [ ] Party travel: the destination adopts the party from the store; a member who failed to teleport is dropped.
+
+## 7. Premium, group, purchases
+
+- [ ] Premium monthly claim works for a Premium test account, refuses a non-Premium one; `PlayerMembershipChanged` clears cached facts.
+- [ ] With `group.rolaworksGroupId` = 0 the group claim answers `GROUP_NOT_CONFIGURED` with no Roblox call. With the real id (developer-provided), `GroupService:GetGroupsAsync` membership and rank are read.
+- [ ] `ProcessReceipt` is bound only when products are configured; a test product (created by the developer) grants once, re-delivery does not double-grant, and a forced save failure returns `NotProcessedYet`.
+
+## 8. Leaderboards and live config
+
+- [ ] All-time/season boards write to OrderedDataStores (`IncrementAsync`/`SetAsync`), daily/weekly to MemoryStore sorted maps; pages read best-first.
+- [ ] The live-config DataStore document (`PlatformLiveConfig/current`) applies on reload; a malformed document falls back to defaults with a warning.
+
+## 9. Platform and device checks
+
+- [ ] Slow mobile load: a Ranked player who loads within `ranked.loadTimeoutSeconds` is not a no-show.
+- [ ] Mobile app backgrounding briefly: reconnect within the window works.
+- [ ] Console: every intent is reachable from gamepad UI (no request needs hover or keyboard).

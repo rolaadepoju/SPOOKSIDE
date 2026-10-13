@@ -34,6 +34,9 @@ const result = run("luau-lsp", [
 	"--platform=roblox",
 	`--defs=${defs}`,
 	`--sourcemap=${sourcemap}`,
+	// Engine adapters (Roblox implementations of the platform ports) need the full Roblox type
+	// definitions; they are verified in Studio instead.
+	"--ignore=**/Platform/Roblox/**",
 	...pure.map((dir) => join(root, dir)).filter((dir) => existsSync(dir)),
 ]);
 const lines = result.out.split(/\r?\n/).filter((l) => l && !l.startsWith("[INFO]") && !l.startsWith("[WARN]"));

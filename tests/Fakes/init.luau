@@ -361,9 +361,14 @@ function Fakes.profiles(ProfileSchema: any)
 	return self
 end
 
+-- Strict: an event that breaks its contract (Shared/Analytics/AnalyticsEvents) fails the spec.
 function Fakes.analytics()
+	local AnalyticsEvents =
+		require(game:GetService("ReplicatedStorage").Shared.Analytics.AnalyticsEvents)
 	local self: any = { events = {} }
 	self.emit = function(name: string, payload: any)
+		local problems = AnalyticsEvents.validate(name, payload)
+		assert(#problems == 0, "analytics contract: " .. table.concat(problems, "; "))
 		table.insert(self.events, { name = name, payload = payload })
 	end
 	function self.count(name: string): number
