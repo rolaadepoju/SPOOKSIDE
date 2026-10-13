@@ -43,12 +43,13 @@ No profile data is stored in MemoryStore.
 - **Current Game portal** reads one shared snapshot per Hub instead of a read per player.
 - **Staging pushes** are deduplicated per player (no store traffic at all).
 - **Profile size** is bounded by ledger compaction ([[PERSISTENCE]] §8), so autosave payloads do not grow with matches played.
+- **`account_level` board (fixed 2026-10-13).** It was a `set` write on every settled match (~16 of the ~70 ordered writes per Casual match) even when the level had not moved. `PostMatch` now passes whether the settlement moved the level and `LeaderboardPolicy` skips the write when it provably did not (an unknown change, e.g. a replayed settlement, still writes). Claims that level the account write the board themselves (`LeaderboardWriter.submitLevel`), so the board still follows every level change. Spec: `tests/LevelIntegration.spec.luau`. Caveat: a level write that fails is only repaired by the next level change.
+- **Settlement relay.** One inbox `UpdateAsync` per absent player owned by another server instead of a refused save; retries only while the store refuses ([[PERSISTENCE]] §9).
 
 ## 4. Recommendations (not changed)
 
 | Item | Why | Suggested change |
 |---|---|---|
-| `account_level` board written every match | A `set` write even when the level did not change: ~16 of the ~70 ordered writes per Casual match | Pass the settlement summary's level change to `PostMatch` and skip the write when unchanged (touches the match-service seam) |
 | Autosave writes even when not dirty | Needed: the write refreshes the session lease | Keep. If budgets tighten, raise `AUTOSAVE_SECONDS` together with `STALE_AFTER_SECONDS`/`RELEASE_GRACE_SECONDS` (their ratios are checked by `ProfileStoreConfig.problems`) |
 | Lease release on an empty queue | A holder whose own queue empties keeps the lease up to 15 s | Remove the lease key when the holder has nothing queued (one call) if Ranked hand-over latency matters in practice |
 | Verify limits | Numbers above are from memory | Read `GetRequestBudgetForRequestType` during the Studio checks ([[PERSISTENCE_STUDIO_VERIFICATION]] #10) |

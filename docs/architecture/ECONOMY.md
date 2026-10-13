@@ -46,7 +46,7 @@ XP to the next level: 300, 375, 450, 525 (Beginner, Levels 1–4), then 700, 800
 
 PLAYTEST TARGETS (simulated medians in the report): a new player graduates in **8–16 matches / 40–80 minutes** (enough to meet movement, Dash, Grab/Throw, the Monster Attack, possession, Lit Fuse and a few monsters without a grind); a regular player reaches Level 10 in **40–60 matches**, a casual one within **~5 weeks**. Ranked also needs the tutorial and 10 official Casual matches (LiveConfig, TUNABLE); there is no Robux path.
 
-A player who crosses Level 5 between matches (a Daily or challenge XP claim) still earns from the Beginner match already running; graduated players, and pending players beyond Level 6, earn nothing in Beginner.
+A player who crosses Level 5 between matches (a Daily or challenge XP claim) still earns from the Beginner match already running; graduated players, and pending players beyond Level 6, earn nothing in Beginner. Claim XP levels the account at claim time (`RewardClaim.grant` → `Progression.applyLevels`, with `level_up` analytics and its own level-board write; 2026-10-13); before, it was banked until the next match that paid XP. The simulated results do not change (the report regenerates identically).
 
 ## 5. Match reward formula (BASELINE CANDIDATE)
 
@@ -92,7 +92,7 @@ One claim per UTC day pays the next entry of a 7-step sequence (50, 60 Coins; 10
 
 ### 9.2 Playtime (BASELINE CANDIDATE, changed 2026-10-13)
 
-Milestones of **active official match time** per UTC day: 10 min → 45 Coins, 25 → 40, 45 → 40, 90 → 50, then nothing. Time is credited at settlement (`PlaytimeRewards.creditMatch`, from `Platform/PostMatch`, once per match under `match:<MatchId>:playtime`), only for entries that earned match rewards, scaled by the same engagement factor and capped at 600 s per match. Hub presence, AFK time (with or without an anti-AFK jiggler), passive matches and Customs add nothing. The old presence-tick accrual and its `playtime.afkSeconds` setting were removed.
+Milestones of **active official match time** per UTC day: 10 min → 45 Coins, 25 → 40, 45 → 40, 90 → 50, then nothing. Time is credited at settlement (`PlaytimeRewards.creditMatch`, from `Platform/PostMatch`, once per match under `match:<MatchId>:playtime`), only for entries that earned match rewards, scaled by the same engagement factor and capped at 600 s per match. Hub presence, AFK time (with or without an anti-AFK jiggler), passive matches and Customs add nothing. The old presence-tick accrual and its `playtime.afkSeconds` setting were removed. A relayed settlement (player owned by another server) credits playtime on the owning server under the same key; test places (platform inert) credit it too, so local Studio matches show it.
 
 ### 9.3 Premium, group, milestones, events (PLACEHOLDER values)
 
@@ -132,7 +132,8 @@ Shapes and ranges, never a single tuned number: LOCKED 5/10; Level 5/10 inside p
 
 | Behaviour | Defence | Simulated (vs a legitimate player, same volume) |
 |---|---|---|
-| AFK in matches | passive → no match rewards, no playtime | Daily only |
+| AFK in matches | passive → no match rewards, no playtime, no Career/Casual stats (so no progress towards the Ranked unlock's Casual matches; fixed 2026-10-13) | Daily only |
+| Leaving a losing Ranked match for the Hub | the abandon result is relayed to the server that owns the profile and applied once ([[PERSISTENCE]] §6) | not modelled |
 | Minimum motion (one token action) | engagement floor | ~1/3 of legitimate XP per hour |
 | Objective avoider (fights only) | hits count once in engagement; no objective XP | ~1/2 |
 | Join-in-progress sniping | time factor | below legitimate (was ~150% before) |

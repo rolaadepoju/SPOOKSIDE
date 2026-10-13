@@ -60,9 +60,21 @@ Match: only expected players admitted; RankedRoster load timeout                
 - **Teleport failure** before arrival excuses the player (no abandon) and frees the queue; their staging resets so a requeue publishes again.
 - Ranked math is unchanged.
 
-## 4. Post-match hand-off
+## 4. Post-match flow (one sequence, one timer)
 
-`StagingPublisher.tickMatch` starts a 45 s (TUNABLE) choice window when the match closes. Afterwards everyone still there who has not chosen (a Play Again queue counts as a choice) is teleported to the Hub with purpose `results`. Results and rewards were settled and saved at Ending, so leaving can never lose them. Without a Hub id in PlaceConfig nothing is sent.
+```
+Live ends → Ending: result frozen (no yield); settlement starts on its own thread
+          → Outro → Podium → Scoreboard → Rewards      lifecycle timers, server time only  [results]
+          → Rewards holds ≤ 30 s past its deadline only while settlement is unfinished
+          → Closed → choice window (45 s, TUNABLE)                                          [postMatch]
+                       Ranked: Play Again (ranked.playAgain) | Return to Hub (hub.return)
+                       Casual/Custom: Return to Hub
+          → timeout: everyone who has not chosen → Hub, purpose "results"                   [returning]
+```
+
+- The presentation phases are `MatchLifecycle` durations; the choice window is `StagingPublisher.AUTO_RETURN_SECONDS`, which starts when the match service publishes `Closed`. Nothing else times the hand-off, and no client acknowledgement gates either (a client that fails to play an outro or the results never holds anyone).
+- Settlement (local commit, or the relay for players owned elsewhere: [[PERSISTENCE]] §6) is done before `Closed` in practice (~25 s of results presentation); the Rewards hold covers a slow store and is bounded, so routing never waits forever. Leaving at any point never loses a result: it is committed or relayed by settlement, not by staying.
+- Without a Hub id in PlaceConfig nothing is sent (the window still runs).
 
 ## 5. Seams for the match lane (not changed here)
 
@@ -71,4 +83,5 @@ Match: only expected players admitted; RankedRoster load timeout                
 | `server.match.phase` written on every transition | Wired (staging reads it) |
 | Ready signal → `Staging.loadoutDeadline` | Policy ready; needs a ready remote and the lifecycle deadline update in MatchService |
 | `excuseFailedTeleports`, roster start/abort | Wired (unchanged) |
-| Absent-player settlement through `SettlementRelay` | See [[PERSISTENCE]] §6 |
+| Absent-player settlement through `SettlementRelay` | **Wired** 2026-10-13 (`Match/PlayerSettlement`, [[PERSISTENCE]] §6) |
+| Settled results before the choice window | **Wired**: Rewards holds (≤ 30 s) until settlement finished |

@@ -137,7 +137,7 @@ client intent ──PlatformRequest──▶ RemoteGateway (schema → presence 
 | `Tutorial/TutorialFlow` | Resumable stages advanced by server-observed events; skip only for returning players |
 | `UX/ResultsViews`, `UX/SequenceRegistry` | Top 3, scoreboard and reward/RP view models; presentation sequences with a generic, time-capped fallback |
 | `Modes/ModePlatform` | Per-mode platform data (Custom ranges, code prefix, map markers, counters, result kind, UI keys) |
-| `Platform/PostMatch` | The seam the match service calls after settlement: challenges, Mastery sync, milestones, leaderboards |
+| `Platform/PostMatch` | The step after settlement: challenges, playtime, Mastery sync, milestones, leaderboards. `run(deps, …)` takes only what it needs (`PostMatch.deps(server)` on platform places; `localDeps` on inert/test places: no leaderboard writes) |
 | `Meta/PlaytimeRewards.creditMatch` | Playtime from active official match time, credited by `PostMatch` at settlement (replaced the presence-based `PlatformRuntime.accruePlaytime`, 2026-10-13) |
 
 ## 16. Integration seams for the match service and persistence layer
@@ -151,7 +151,7 @@ The platform never runs gameplay or saves profiles. The local runtime lane plugs
 | Match service (Ranked) | `MatchAdmission.excuseFailedTeleports(ctx, state)` before `RankedRoster.startDecision`/`lock` | During the load wait. Excused players get no result entry; `noShow` players get the abandon result (`finished = false`). |
 | Match service | `RankedRoster.abandonment(roster, userId, now)` | When building `MatchResult` entries: `abandoned`/`noShow` → `finished = false`; `excused` → no entry at all. |
 | Match service (team modes) | `Modes/TeamResult.place(rows, teamScores)` | Instead of `MatchResult.place` when `ModePlatform.get(mode).resultKind == "teamScore"`. |
-| Match service | `MatchSettlement.settle` then `Platform/PostMatch.apply(server, result, userId, summary.grants, summary)` | After freezing the result, per player: challenges, playtime credit, Mastery sync, milestones, leaderboards, balancing analytics. |
+| Match service | `Match/PlayerSettlement.settle` per entry: `MatchSettlement.settle` → `PostMatch.run(PlatformSystem.postMatchDeps(), …)` → commit, or `SettlementRelay` when another server owns the profile | After freezing the result, per player: challenges, playtime credit, Mastery sync, milestones, leaderboards, balancing analytics ([[PERSISTENCE]] §6). |
 | Match service (presentation) | `UX/ResultsViews.topThree/scoreboard/rewards`, `UX/SequenceRegistry.resolve` | Building the Top 3, scoreboard and reward screens; sequences always resolve (generic fallback). |
 | Tutorial gameplay | `TutorialFlow.record(profile, event, amount)` via `ProfileBridge` update | On the server-observed tutorial events (`IntroSeen`, `Moved`, `Jumped`, `Dashed`, `Grabbed`, `Thrown`, `AttackHit`, `PossessionSeconds`, `LitFuseSeen`, `PracticeFinished`). |
 | Match service (rewards) | `LiveOps/RewardModifiers.forMatch(live, events, matchType, now)` → `MatchSettlement` option `modifiers` | Live economy scales × event bonuses on official XP/Coins/Mastery/Pass XP (never RP). |
@@ -166,7 +166,7 @@ The platform never runs gameplay or saves profiles. The local runtime lane plugs
 | Admission | **Wired**: `PlatformSystem.onAdmitted`; MatchService rosters only admitted non-spectators. |
 | `excuseFailedTeleports`, `RankedRoster.startDecision`/`lock` | **Wired** in Waiting (excuse poll every 2 s); abort closes the match with no settlement. |
 | `RankedRoster.abandonment` → results | **Wired** through `Match/Attendance`: excused → no entry; noShow/abandoned → `finished = false`; reconnects keep play time and loadout. |
-| `MatchSettlement.settle` → `PostMatch.apply` | **Wired**, per player, errors contained; PostMatch is idempotent (`match:<id>:boards` guards leaderboard writes). Battle Pass XP only with a running pass and the `battlePass` flag. |
+| `MatchSettlement.settle` → `PostMatch` | **Wired**, per player in parallel, errors contained; PostMatch is idempotent (`match:<id>:boards` guards leaderboard writes) and also runs on inert places (no leaderboards). Battle Pass XP only with a running pass and the `battlePass` flag. Players owned by another server are settled through `SettlementRelay` (**wired** 2026-10-13, [[PERSISTENCE]] §6). |
 | Analytics | **One sink**: `Server/Analytics/AnalyticsService` (never throws); the platform's port is `AnalyticsService.sink()`. |
 | Rate limits | **One token bucket** (`Shared/Util/RateLimiter`) under the named policies of `Platform/RateLimiter`, used by the gateway and the runtime remotes (`loadout`, `settings`). The two remote paths stay separate on purpose: runtime remotes (`ReplicatedStorage.Remotes`) and the platform intent gateway (`PlatformRemotes`). |
 | `TeamResult.place` | Not yet: only Keep the Pumpkin has a runtime; MatchService refuses modes without one. |
