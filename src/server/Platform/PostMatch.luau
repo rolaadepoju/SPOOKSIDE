@@ -1,6 +1,6 @@
 --!strict
--- What the platform does for one player after their match is settled (MatchSettlement is the
--- match service's job). One call, in this order, all idempotent per match:
+-- What happens for one player after their match is settled (MatchSettlement is the match
+-- service's job). One call, in this order, all idempotent per match:
 --   challenges (semantic events, once per match) → playtime credit → Mastery level sync →
 --   milestones → leaderboard writes → analytics.
 -- Custom matches pass straight through: every step asks ProgressionPolicy and does nothing.
@@ -8,8 +8,11 @@
 -- Idempotency: challenges are guarded by `match:<id>:challenges`, playtime by
 -- `match:<id>:playtime`, Mastery sync and milestones are naturally idempotent, and leaderboard
 -- writes (some boards add) by `match:<id>:boards`, granted in the same profile update before any
--- write is sent. Calling apply twice for the same
--- match and player never pays or counts twice.
+-- write is sent. Calling apply twice for the same match and player never pays or counts twice,
+-- whichever server runs it (the Match server, or the owner applying a relayed settlement).
+--
+-- `run` takes only what the step needs, so it also runs where the platform is inert (Studio and
+-- test places): there `localDeps` has no leaderboard port, so test places never write boards.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
@@ -23,8 +26,10 @@ local MonsterMastery = require(Shared.Meta.MonsterMastery)
 local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
 local ProgressionPolicy = require(Shared.Meta.ProgressionPolicy)
 local RewardLedger = require(Shared.Profile.RewardLedger)
+local BattlePass = require(Shared.Seasons.BattlePass)
 local LeaderboardWriter = require(script.Parent.LeaderboardWriter)
 local PlatformServer = require(script.Parent.PlatformServer)
+local Ports = require(script.Parent.Ports)
 
 export type Outcome = {
 	challengesCompleted: { string },
@@ -34,17 +39,54 @@ export type Outcome = {
 	leaderboardWrites: number,
 }
 
+export type Deps = {
+	clock: Ports.Clock,
+	profiles: Ports.ProfilePort,
+	analytics: Ports.AnalyticsSink,
+	leaderboards: Ports.LeaderboardPort?, -- nil: no board writes (inert/test places)
+	milestones: { Milestones.Milestone },
+	currentPass: BattlePass.Pass?,
+}
+
 local PostMatch = {}
 
 function PostMatch.boardsKey(matchId: string): string
 	return "match:" .. matchId .. ":boards"
 end
 
+-- The step's dependencies on a platform server.
+function PostMatch.deps(server: PlatformServer.Server): Deps
+	return {
+		clock = server.ctx.clock,
+		profiles = server.ctx.profiles,
+		analytics = server.ctx.analytics,
+		leaderboards = server.ctx.leaderboards,
+		milestones = server.env.milestones,
+		currentPass = server.env.currentPass,
+	}
+end
+
+-- Where the platform is inert (Studio, test places): profile progression and analytics only.
+function PostMatch.localDeps(
+	profiles: Ports.ProfilePort,
+	analytics: Ports.AnalyticsSink,
+	clock: Ports.Clock
+): Deps
+	return {
+		clock = clock,
+		profiles = profiles,
+		analytics = analytics,
+		leaderboards = nil,
+		milestones = Milestones.DEFAULT,
+		currentPass = nil,
+	}
+end
+
 -- `summary`: the settlement's own Summary when the caller has it; it feeds the balancing
 -- analytics (reward breakdown, level-ups), which a replayed settlement never re-emits, and tells
 -- the leaderboard step whether the account level moved.
-function PostMatch.apply(
-	server: PlatformServer.Server,
+function PostMatch.run(
+	deps: Deps,
 	result: MatchResult.Result,
 	userId: number,
 	grants: Eligibility.Grants,
@@ -60,12 +102,11 @@ function PostMatch.apply(
 	if not ProgressionPolicy.isProgressionEligible(result.matchType) then
 		return outcome
 	end
-	local ctx = server.ctx
 	local entry = MatchResult.entryFor(result, userId)
-	local now = ctx.clock.now()
+	local now = deps.clock.now()
 	local submitBoards = false
 	local levelBefore: number? = nil
-	local ok = ctx.profiles.update(userId, function(profile)
+	local ok = deps.profiles.update(userId, function(profile)
 		levelBefore = profile.Progression.Level
 		outcome.challengesCompleted =
 			ChallengeService.applyMatch(profile, userId, result, grants, now)
@@ -76,8 +117,8 @@ function PostMatch.apply(
 		if entry and grants.mastery then
 			outcome.masteryLevel = MonsterMastery.sync(profile, entry.monster)
 		end
-		outcome.milestones = Milestones.grantReached(profile, server.env.milestones, now)
-		if entry and (grants.leaderboards or grants.rp) then
+		outcome.milestones = Milestones.grantReached(profile, deps.milestones, now)
+		if entry and deps.leaderboards and (grants.leaderboards or grants.rp) then
 			submitBoards =
 				RewardLedger.grant(profile, PostMatch.boardsKey(result.matchId), "match", {}, now)
 		end
@@ -86,8 +127,9 @@ function PostMatch.apply(
 	if not ok then
 		return outcome
 	end
-	local profile = ctx.profiles.get(userId)
-	if profile and submitBoards then
+	local profile = deps.profiles.get(userId)
+	local boards = deps.leaderboards
+	if profile and boards and submitBoards then
 		-- The level board is a `set` of the current level: skip it when this settlement proved
 		-- the level did not move (settlement, then milestones in this step). Unknown → write.
 		local levelChanged: boolean? = nil
@@ -96,7 +138,7 @@ function PostMatch.apply(
 			levelChanged = from ~= profile.Progression.Level
 		end
 		outcome.leaderboardWrites = LeaderboardWriter.submit(
-			{ clock = ctx.clock, leaderboards = ctx.leaderboards },
+			{ clock = deps.clock, leaderboards = boards },
 			result,
 			userId,
 			grants,
@@ -106,26 +148,37 @@ function PostMatch.apply(
 	end
 	if summary then
 		for _, event in EconomyAnalytics.forSettlement(result, userId, summary) do
-			ctx.analytics.emit(event.name, event.payload)
+			deps.analytics.emit(event.name, event.payload)
 		end
-		local pass = server.env.currentPass
+		local pass = deps.currentPass
 		if pass and profile and summary.passXp and not summary.alreadySettled then
 			local passXp = profile.BattlePass.XP
 			for _, event in
 				EconomyAnalytics.forPassProgress(userId, pass, passXp - summary.passXp, passXp)
 			do
-				ctx.analytics.emit(event.name, event.payload)
+				deps.analytics.emit(event.name, event.payload)
 			end
 		end
 	end
 	for _, id in outcome.challengesCompleted do
-		ctx.analytics.emit("challenge_completed", {
+		deps.analytics.emit("challenge_completed", {
 			userId = userId,
 			challengeId = id,
 			period = if string.sub(id, 1, 2) == "w_" then "weekly" else "daily",
 		})
 	end
 	return outcome
+end
+
+-- The step on a platform server (Hub, Beginner, Match).
+function PostMatch.apply(
+	server: PlatformServer.Server,
+	result: MatchResult.Result,
+	userId: number,
+	grants: Eligibility.Grants,
+	summary: MatchSettlement.Summary?
+): Outcome
+	return PostMatch.run(PostMatch.deps(server), result, userId, grants, summary)
 end
 
 return table.freeze(PostMatch)

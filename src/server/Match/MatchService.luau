@@ -12,8 +12,15 @@
 -- `server.match`. On unconfigured places (Studio, production-test) the platform is inert and the
 -- service runs a local Casual match on its own.
 --
---   gameplay tracker → KeepThePumpkinResult (+ Match/Attendance) → MatchSettlement (Eligibility,
---   ledger keys) → PostMatch.apply (challenges, Mastery sync, milestones, leaderboards) → save
+--   gameplay tracker → KeepThePumpkinResult (+ Match/ResultRoster) → Match/PlayerSettlement per
+--   player: this server owns the profile → MatchSettlement (Eligibility, ledger keys) → PostMatch
+--   (challenges, playtime, Mastery sync, milestones, leaderboards) → durable commit; another
+--   server owns it (a Ranked abandoner already in the Hub) → SettlementRelay to its inbox.
+--
+-- The result is frozen at Ending, before any yield, so nothing that happens later changes it.
+-- Settlement then runs on its own thread while the results presentation plays; the Rewards phase
+-- holds (at most SETTLEMENT_HOLD_SECONDS) until it finished, so the post-match choice window
+-- (Platform/StagingPublisher, after Closed) only ever opens on settled, saved results.
 --
 -- Published state (ReplicatedStorage.MatchState attributes): MatchId, MatchType, Mode, Map, Phase,
 -- PhaseEndsAt (server time; workspace:GetServerTimeNow on clients), Cue, Completion.
@@ -40,12 +47,15 @@ local KeepThePumpkinResult = require(Shared.Match.KeepThePumpkinResult)
 local LoadoutRequest = require(Shared.Match.LoadoutRequest)
 local MatchLifecycle = require(Shared.Match.MatchLifecycle)
 local MatchTypes = require(Shared.Match.MatchTypes)
+local ResultRoster = require(Shared.Match.ResultRoster)
 local RankedRoster = require(Shared.Matchmaking.RankedRoster)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
+local MatchResult = require(Shared.Match.MatchResult)
 local MatchSettlement = require(Shared.Profile.MatchSettlement)
 local SpawnMarkers = require(Shared.Spawning.SpawnMarkers)
 local SpawnResolver = require(Shared.Spawning.SpawnResolver)
 local AnalyticsService = require(Server.Analytics.AnalyticsService)
+local PlayerSettlement = require(Server.Match.PlayerSettlement)
 local MatchAdmission = require(Server.Platform.MatchAdmission)
 local PostMatch = require(Server.Platform.PostMatch)
 local RateLimiter = require(Server.Platform.RateLimiter)
@@ -60,6 +70,11 @@ local RUNTIME_MODES: { [string]: boolean } = { keep_the_pumpkin = true }
 local IDENTITY_WAIT_SECONDS = 30
 local EXCUSE_POLL_SECONDS = 2
 local MAX_SETTINGS_KEYS = 32
+-- Longest the Rewards phase waits past its deadline for settlement to finish (TUNABLE). Routing
+-- never waits on presentation, and never forever on settlement either.
+local SETTLEMENT_HOLD_SECONDS = 30
+local RELAY_RETRY_TICK_SECONDS = 5
+local SHUTDOWN_SETTLEMENT_WAIT_SECONDS = 15
 
 -- `canChoose`: a join-in-progress player may pick a loadout once before playing.
 type Member = KeepThePumpkinResult.RosterEntry & { loadout: Loadout.Loadout, canChoose: boolean }
@@ -97,6 +112,28 @@ local function platformNow(): number
 	local server = PlatformSystem.server()
 	return if server then server.ctx.clock.now() else os.time()
 end
+
+-- Settlement progress: started at Ending, done once every entry was settled or relayed.
+local settlement = { started = false, done = false }
+local relayRetrying = false
+
+local settler = PlayerSettlement.new({
+	now = platformNow,
+	isPresent = function(userId: number)
+		return Players:GetPlayerByUserId(userId) ~= nil
+	end,
+	after = function(result, userId, grants, summary)
+		local deps = PlatformSystem.postMatchDeps()
+		if deps then
+			PostMatch.run(deps, result, userId, grants, summary)
+		else
+			warn(string.format("[Match] post-match step for %d skipped: platform starting", userId))
+		end
+	end,
+	log = function(message: string)
+		warn("[Match] " .. message)
+	end,
+})
 
 local function ownershipOf(userId: number): Loadout.Ownership
 	local profile = ProfileService.load(userId)
@@ -206,6 +243,13 @@ local function admit(userId: number)
 		return
 	end
 	ProfileService.load(userId)
+	local profileState = ProfileService.status(userId)
+	if profileState ~= "active" and profileState ~= "readOnly" then
+		-- No usable profile (a storage failure: ProfileSystem sends them away) or they left while
+		-- it loaded. A storage failure is never participation, so it can never become an abandon.
+		log(string.format("%d not rostered: profile %s", userId, tostring(profileState)))
+		return
+	end
 	local loadout = resolveLoadout(userId)
 	local current = state
 	local phase = if current then current.phase else "Waiting"
@@ -361,31 +405,60 @@ local function onUpdateSettings(player: Player, payload: unknown): (boolean, str
 	return ok, if ok then nil else "profileNotReady"
 end
 
--- One player's settlement and post-match step. Errors are contained per player.
-local function settlePlayer(result, entry, rankedContext, pass, modifiers, now: number)
-	local userId = entry.userId
-	local profile = ProfileService.load(userId)
-	local summary = MatchSettlement.settle(
-		profile,
-		result,
-		userId,
-		{ level = profile.Progression.Level, graduated = profile.Beginner.Graduated },
-		rankedContext,
-		now,
-		{ pass = pass, modifiers = modifiers }
-	)
-	local server = PlatformSystem.server()
-	if server then
-		PostMatch.apply(server, result, userId, summary.grants, summary)
+-- A no-show's recorded monster and attack, without yielding while the result is frozen: their
+-- saved loadout when this server already holds their profile, otherwise the safe default.
+local function noShowLoadout(userId: number): Loadout.Loadout
+	if ProfileService.isLoaded(userId) then
+		return resolveLoadout(userId)
 	end
-	ProfileService.save(userId)
-	if not Players:GetPlayerByUserId(userId) then
-		ProfileService.release(userId) -- settled after leaving (see PLAYER_DATA §3.1 item 4)
+	local fallback = Loadout.globalDefault(disabled())
+	assert(fallback, "no playable monster is enabled")
+	return fallback
+end
+
+-- Runs `fn` for every item on its own thread and waits for all of them. Errors are contained per
+-- item, so one player's failure never blocks another's settlement.
+local function eachParallel<T>(items: { T }, fn: (T) -> ())
+	local remaining = #items
+	for _, item in items do
+		task.spawn(function()
+			local ok, err = pcall(function(): any
+				fn(item)
+				return nil
+			end)
+			if not ok then
+				warn("[Match] settlement step failed: " .. tostring(err))
+			end
+			remaining -= 1
+		end)
 	end
-	local line = summary.ranked
+	while remaining > 0 do
+		task.wait()
+	end
+end
+
+-- Where one player's settlement went (also for relays resolved later by a retry or at shutdown).
+local function routed(matchIdOf: string, outcome: PlayerSettlement.Outcome, prefix: string?)
+	AnalyticsService.emit("match_settlement_routed", {
+		matchId = matchIdOf,
+		userId = outcome.userId,
+		route = outcome.route,
+		detail = (prefix or "") .. outcome.detail,
+	})
+end
+
+-- Analytics and the log line for one player's settlement outcome (once per player).
+local function report(result: MatchResult.Result, outcome: PlayerSettlement.Outcome)
+	local entry = MatchResult.entryFor(result, outcome.userId)
+	if not entry then
+		return
+	end
+	routed(result.matchId, outcome)
+	local summary = outcome.summary
+	local line = summary and summary.ranked
 	AnalyticsService.emit("player_match_result", {
 		matchId = result.matchId,
-		userId = userId,
+		userId = outcome.userId,
 		monster = entry.monster,
 		attack = entry.attack,
 		placement = entry.placement,
@@ -394,68 +467,95 @@ local function settlePlayer(result, entry, rankedContext, pass, modifiers, now: 
 		participation = entry.participation,
 		rpDelta = if line then line.total else nil,
 	})
-	if line and result.seasonId then
-		AnalyticsService.emit("ranked_rp_change", {
-			userId = userId,
-			seasonId = result.seasonId,
-			rpDelta = line.total,
-			rank = line.newRank,
-		})
-		if line.oldRank ~= line.newRank then
-			AnalyticsService.emit("rank_changed", {
-				userId = userId,
-				seasonId = result.seasonId,
-				oldRank = line.oldRank,
-				newRank = line.newRank,
-			})
+	if summary then
+		for _, event in PlayerSettlement.rankedEvents(result, outcome.userId, summary) do
+			AnalyticsService.emit(event.name, event.payload)
 		end
 	end
 	log(
 		string.format(
-			"settled %d: place %d score %.1f %s %s xp=%d coins=%d stats=%s",
-			userId,
+			"settled %d (%s: %s): place %d score %.1f %s %s%s",
+			outcome.userId,
+			outcome.route,
+			outcome.detail,
 			entry.placement,
 			entry.score,
 			entry.participation,
 			if entry.finished then "finished" else "abandoned",
-			profile.Progression.LifetimeXP,
-			profile.Wallet.Coins,
-			table.concat(summary.statsWritten, "+")
+			if summary then " stats=" .. table.concat(summary.statsWritten, "+") else ""
 		)
 	)
 end
 
+-- Relays that could not be delivered at settlement are retried in the background until they
+-- land or their window runs out (Match/PlayerSettlement).
+local function retryRelays(result: MatchResult.Result)
+	if relayRetrying then
+		return
+	end
+	relayRetrying = true
+	task.spawn(function()
+		while PlayerSettlement.pendingCount(settler) > 0 do
+			task.wait(RELAY_RETRY_TICK_SECONDS)
+			for _, outcome in PlayerSettlement.retry(settler) do
+				if outcome.route ~= "pending" then
+					routed(result.matchId, outcome, "retry:")
+					log(string.format("relay for %d: %s", outcome.userId, outcome.route))
+				end
+			end
+		end
+		relayRetrying = false
+	end)
+end
+
+-- Every entry, on its own thread: profiles load in parallel (absent players' stores included),
+-- then each player is settled locally or relayed to the server that owns them.
+local function settleAll(result: MatchResult.Result, wallNow: number)
+	local entries = result.entries
+	local rankedContext: MatchSettlement.RankedContext? = nil
+	if result.matchType == "Ranked" then
+		local mmrByUser = {}
+		eachParallel(entries, function(entry)
+			mmrByUser[entry.userId] = ProfileService.load(entry.userId).Ranked.MMR
+		end)
+		rankedContext = { mmrByUser = mmrByUser }
+	end
+	local server = PlatformSystem.server()
+	local pass = if server and FeatureFlags.enabled(live().flags, "battlePass")
+		then server.env.currentPass
+		else nil
+	-- Live economy scales and event bonuses for this match (never RP, never Customs). They travel
+	-- with a relay, so the owning server pays what this server would have.
+	local modifiers =
+		RewardModifiers.forMatch(live(), EventCatalog.EVENTS, result.matchType, wallNow)
+	eachParallel(entries, function(entry)
+		local outcome = PlayerSettlement.settle(settler, {
+			result = result,
+			userId = entry.userId,
+			ranked = rankedContext,
+			pass = pass,
+			modifiers = modifiers,
+		})
+		report(result, outcome)
+	end)
+	if PlayerSettlement.pendingCount(settler) > 0 then
+		retryRelays(result)
+	end
+end
+
+-- Freezes the result now (no yields: a leave during the outro can never change it), then
+-- settles it on its own thread so the presentation keeps running on server time.
 local function settle(now: number)
 	local current = state :: MatchLifecycle.State
 	local wallNow = platformNow()
-	local ranked = platformMatch and platformMatch.roster
 	local endedAt = current.endedAt or now
-	local entries: { KeepThePumpkinResult.RosterEntry } = {}
-	local present: { [number]: boolean } = {}
-	for userId, member in roster do
-		present[userId] = true
-		if member.monster ~= "" then
-			local status = Attendance.status(userId, member, ranked, wallNow)
-			if status and status ~= "excused" then
-				member.status = status
-				table.insert(entries, member)
-			end
-		end
-	end
-	-- Ranked no-shows get the abandon result even though they never reached this server.
-	for _, userId in Attendance.missingRanked(ranked, present, wallNow) do
-		local loadout = resolveLoadout(userId)
-		table.insert(entries, {
-			userId = userId,
-			actorId = userId,
-			monster = loadout.monster,
-			attack = loadout.attack,
-			joinedAt = endedAt,
-			leftAt = endedAt,
-			priorSeconds = 0,
-			status = "noShow",
-		})
-	end
+	local entries = ResultRoster.collect(
+		roster,
+		platformMatch and platformMatch.roster,
+		wallNow,
+		endedAt,
+		noShowLoadout
+	)
 	local result = KeepThePumpkinResult.build({
 		matchId = matchId,
 		matchType = matchType,
@@ -477,27 +577,27 @@ local function settle(now: number)
 		seconds = result.endedAt - result.startedAt,
 		completion = result.completion,
 	})
-	local rankedContext: MatchSettlement.RankedContext? = nil
-	if result.matchType == "Ranked" then
-		local mmrByUser = {}
-		for _, entry in result.entries do
-			mmrByUser[entry.userId] = ProfileService.load(entry.userId).Ranked.MMR
-		end
-		rankedContext = { mmrByUser = mmrByUser }
-	end
-	local server = PlatformSystem.server()
-	local pass = if server and FeatureFlags.enabled(live().flags, "battlePass")
-		then server.env.currentPass
-		else nil
-	-- Live economy scales and event bonuses for this match (never RP, never Customs).
-	local modifiers =
-		RewardModifiers.forMatch(live(), EventCatalog.EVENTS, result.matchType, wallNow)
-	for _, entry in result.entries do
-		local ok, err = pcall(settlePlayer, result, entry, rankedContext, pass, modifiers, wallNow)
+	settlement.started = true
+	task.spawn(function()
+		local ok, err = pcall(function(): any
+			settleAll(result, wallNow)
+			return nil
+		end)
 		if not ok then
-			warn(string.format("[Match] settlement for %d failed: %s", entry.userId, tostring(err)))
+			warn("[Match] settlement failed: " .. tostring(err))
 		end
-	end
+		settlement.done = true
+		log("settlement finished")
+	end)
+end
+
+-- True while the Rewards phase must wait for settlement (bounded by SETTLEMENT_HOLD_SECONDS).
+local function holdForSettlement(current: MatchLifecycle.State, now: number): boolean
+	return current.phase == "Rewards"
+		and settlement.started
+		and not settlement.done
+		and now >= current.phaseEndsAt
+		and now < current.phaseEndsAt + SETTLEMENT_HOLD_SECONDS
 end
 
 -- Ranked on a platform Match server: the roster (expected players, excused teleports, load
@@ -583,6 +683,9 @@ local function step()
 		allLoaded = true,
 		scoreTargetReached = KeepThePumpkinRules.state.winner ~= 0,
 	}
+	if holdForSettlement(current, now) then
+		return
+	end
 	local transitions
 	if current.phase == "Waiting" and rankedFacts(facts) == "abort" then
 		log("Ranked load timeout with too few players: aborted, nobody is charged")
@@ -694,6 +797,21 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?)
 	Remotes.handle("RequestLoadout", onRequestLoadout)
 	Remotes.handle("UpdateSettings", onUpdateSettings)
 	Players.PlayerRemoving:Connect(onLeave)
+	-- A server closing right after the match (everyone left) still finishes settling, and gives
+	-- every relay that has not landed yet one last attempt.
+	game:BindToClose(function()
+		local waited = 0
+		while
+			settlement.started
+			and not settlement.done
+			and waited < SHUTDOWN_SETTLEMENT_WAIT_SECONDS
+		do
+			waited += task.wait(0.25)
+		end
+		for _, outcome in PlayerSettlement.flush(settler) do
+			routed(matchId, outcome, "shutdown:")
+		end
+	end)
 	if platformMatch then
 		-- Only admitted players (MatchAdmission: expected Ranked players, original reconnect
 		-- owners, capacity and phase checks) become part of the match; spectators never do.

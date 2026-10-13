@@ -55,8 +55,14 @@ export type State = "loading" | "active" | "readOnly" | "detached" | "unavailabl
 
 -- Applies one inbox message to the owner's live profile. Must be idempotent (ledger keys): a
 -- message is removed from storage only by the write after it was applied, so a crash in between
--- replays it on the next load.
-export type MessageHandler = (profile: ProfileSchema.Profile, body: any, userId: number) -> ()
+-- replays it on the next load. `messageId` is the id it was delivered under. Returning normally
+-- consumes the message; raising leaves it for a later retry (see MESSAGE_RETRY_SECONDS).
+export type MessageHandler = (
+	profile: ProfileSchema.Profile,
+	body: any,
+	userId: number,
+	messageId: string
+) -> ()
 
 type Entry = {
 	state: State,
@@ -66,7 +72,7 @@ type Entry = {
 	savedAt: number,
 	loadedAt: number,
 	consumed: { [string]: boolean }, -- inbox ids applied in memory, removed by the next write
-	failed: { [string]: boolean }, -- inbox ids whose handler errored this session
+	failed: { [string]: { count: number, at: number } }, -- inbox ids whose handler errored
 	reason: string?,
 	retryAt: number,
 	leaving: boolean, -- released while still loading
@@ -191,11 +197,23 @@ local function notifyLost(userId: number, reason: string)
 end
 
 -- Applies stored messages the owner has not applied yet. Unknown kinds stay in storage for a
--- server that knows them; a handler that errors is retried next session.
+-- server that knows them; a handler that errors is retried on a later write (bounded per
+-- session) and stays in storage for the next session either way.
 local function applyInbox(userId: number, entry: Entry, inbox: { [string]: any })
+	local now = env.now()
 	for _, item in ProfileSession.ordered(inbox) do
 		local id = item.id
-		if entry.consumed[id] or entry.failed[id] then
+		local failure = entry.failed[id]
+		if
+			entry.consumed[id]
+			or (
+				failure
+				and (
+					failure.count >= ProfileStoreConfig.MESSAGE_ATTEMPTS
+					or now - failure.at < ProfileStoreConfig.MESSAGE_RETRY_SECONDS
+				)
+			)
+		then
 			continue
 		end
 		local handler = handlers[tostring(item.message.Kind)]
@@ -203,14 +221,15 @@ local function applyInbox(userId: number, entry: Entry, inbox: { [string]: any }
 			continue
 		end
 		local ok, err = pcall(function(): any
-			handler(entry.profile, item.message.Body, userId)
+			handler(entry.profile, item.message.Body, userId, id)
 			return nil
 		end)
 		if ok then
 			entry.consumed[id] = true
+			entry.failed[id] = nil
 			entry.dirty = true
 		else
-			entry.failed[id] = true
+			entry.failed[id] = { count = (if failure then failure.count else 0) + 1, at = now }
 			log(string.format("message %s for %d failed: %s", id, userId, tostring(err)))
 		end
 	end
@@ -634,7 +653,7 @@ function ProfileService.sendMessage(
 	local handler = handlers[kind]
 	if entry and entry.state == "active" and handler then
 		local ok, err = pcall(function(): any
-			handler(entry.profile, body, userId)
+			handler(entry.profile, body, userId, messageId)
 			return nil
 		end)
 		if not ok then

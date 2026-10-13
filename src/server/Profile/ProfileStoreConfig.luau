@@ -45,6 +45,11 @@ ProfileStoreConfig.UNAVAILABLE_RETRY_SECONDS = 20
 
 -- Offline messages (cross-server updates such as a match settled after the player left).
 ProfileStoreConfig.INBOX_CAP = 32
+-- A message whose handler failed (e.g. the platform was not running yet on a fresh server) is
+-- retried on a later write, at most this often and this many times per session; it stays in
+-- storage until it is applied, so the next session tries again.
+ProfileStoreConfig.MESSAGE_RETRY_SECONDS = 30
+ProfileStoreConfig.MESSAGE_ATTEMPTS = 3
 
 -- Size guard: DataStore values are capped at 4,194,304 characters. Warn far below that.
 ProfileStoreConfig.SIZE_WARN_CHARACTERS = 500_000

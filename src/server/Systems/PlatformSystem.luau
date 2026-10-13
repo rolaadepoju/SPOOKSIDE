@@ -22,6 +22,7 @@ local PlaceDirectory = require(Platform.PlaceDirectory)
 local PlatformRemotes = require(Platform.Roblox.PlatformRemotes)
 local PlatformRuntime = require(Platform.PlatformRuntime)
 local PlatformServer = require(Platform.PlatformServer)
+local PostMatch = require(Platform.PostMatch)
 local ProfileBridge = require(Platform.Roblox.ProfileBridge)
 local PurchaseEntitlements = require(Platform.PurchaseEntitlements)
 local RemoteGateway = require(Platform.RemoteGateway)
@@ -53,6 +54,24 @@ end
 -- This place's role from PlaceConfig (nil = inert). Known after init, before any start().
 function PlatformSystem.role(): string?
 	return placeRole
+end
+
+-- What the post-match step (Platform/PostMatch) runs with on this server: the platform's ports
+-- once it runs; on inert places (Studio, test places) local profile progression and analytics
+-- with no leaderboard writes; nil while a configured platform is still starting (callers wait).
+function PlatformSystem.postMatchDeps(): PostMatch.Deps?
+	local server = running
+	if server then
+		return PostMatch.deps(server)
+	end
+	if placeRole == nil then
+		return PostMatch.localDeps(
+			ProfileBridge.port(),
+			AnalyticsService.sink(),
+			RobloxServices.clock()
+		)
+	end
+	return nil
 end
 
 function PlatformSystem.onAdmitted(listener: AdmissionListener)

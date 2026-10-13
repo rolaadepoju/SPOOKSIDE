@@ -15,6 +15,8 @@ local HttpService = game:GetService("HttpService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Server = ServerScriptService.Server
+local AnalyticsService = require(Server.Analytics.AnalyticsService)
+local PlayerSettlement = require(Server.Match.PlayerSettlement)
 local FeatureFlags = require(game:GetService("ReplicatedStorage").Shared.Flags.FeatureFlags)
 local EventCatalog = require(game:GetService("ReplicatedStorage").Shared.LiveOps.EventCatalog)
 local RewardModifiers = require(game:GetService("ReplicatedStorage").Shared.LiveOps.RewardModifiers)
@@ -100,10 +102,18 @@ function ProfileSystem.init()
 					utcNow()
 				)
 			end,
+			-- A relayed settlement is applied only once this server can run the whole post-match
+			-- step; until then the message waits in the inbox (ProfileService retries it).
+			ready = function()
+				return PlatformSystem.postMatchDeps() ~= nil
+			end,
 			after = function(result, userId, grants, summary)
-				local server = PlatformSystem.server()
-				if server then
-					PostMatch.apply(server, result, userId, grants, summary)
+				local deps = PlatformSystem.postMatchDeps()
+				if deps then
+					PostMatch.run(deps, result, userId, grants, summary)
+				end
+				for _, event in PlayerSettlement.rankedEvents(result, userId, summary) do
+					AnalyticsService.emit(event.name, event.payload)
 				end
 			end,
 			now = utcNow,

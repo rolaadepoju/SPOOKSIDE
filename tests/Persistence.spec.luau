@@ -454,15 +454,15 @@ return {
 		local body = SettlementRelay.encode(result, { level = 3, graduated = false }, {
 			mmrByUser = { [27] = 1100, [28] = 900 },
 		}, 1)
-		local decoded, player, ranked = SettlementRelay.decode(body)
-		Expect.truthy(decoded and table.isfrozen(decoded))
-		Expect.equal(player and player.level, 3)
-		Expect.equal(ranked and ranked.mmrByUser[27], 1100)
+		local decoded = SettlementRelay.decode(body)
+		Expect.truthy(decoded and table.isfrozen(decoded.result))
+		Expect.equal(decoded and decoded.player.level, 3)
+		Expect.equal(decoded and decoded.ranked and decoded.ranked.mmrByUser[27], 1100)
 		body.result.entries[1].placement = 2 -- placements no longer match order
-		local refused, _, _, why = SettlementRelay.decode(body)
+		local refused, why = SettlementRelay.decode(body)
 		Expect.equal(refused, nil)
 		Expect.equal(why, "invalidResult")
-		Expect.equal(select(4, SettlementRelay.decode("junk")), "malformed")
+		Expect.equal(select(2, SettlementRelay.decode("junk")), "malformed")
 	end,
 
 	["duplicate PostMatch and duplicate settlement never pay twice across a save cycle"] = function()

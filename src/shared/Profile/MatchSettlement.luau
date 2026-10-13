@@ -17,6 +17,7 @@ local MatchRewards = require(Shared.Match.MatchRewards)
 local MonsterMastery = require(Shared.Meta.MonsterMastery)
 local RankedMath = require(Shared.Ranked.RankedMath)
 local BattlePass = require(Shared.Seasons.BattlePass)
+local RankedSeasonRollover = require(Shared.Seasons.RankedSeasonRollover)
 local ProfileSchema = require(script.Parent.ProfileSchema)
 local Progression = require(script.Parent.Progression)
 local RewardLedger = require(script.Parent.RewardLedger)
@@ -43,6 +44,9 @@ export type Summary = {
 	levels: Progression.LevelResult?,
 	mastery: MonsterMastery.MasteryResult?,
 	passXp: number?, -- Battle Pass XP added (nil when no pass is running)
+	-- The match's Ranked season had already been closed on this profile (a relayed result applied
+	-- after the season rollover): no RP or MMR moved, so the new season is never touched.
+	seasonClosed: boolean?,
 }
 
 -- What the server knows about the lobby for Ranked math (hidden MMR by userId).
@@ -170,14 +174,31 @@ function MatchSettlement.settle(
 	end
 
 	if grants.rp and ranked and RewardLedger.grant(profile, keys.rp, "match", {}, now) then
-		local line = settleRanked(profile, result, entry, ranked)
-		summary.ranked = line
-		local latest = profile.MatchHistory[1]
-		if latest and latest.MatchId == result.matchId then
-			latest.RPDelta = line.total
+		if MatchSettlement.seasonClosed(profile, result) then
+			summary.seasonClosed = true
+		else
+			local line = settleRanked(profile, result, entry, ranked)
+			summary.ranked = line
+			local latest = profile.MatchHistory[1]
+			if latest and latest.MatchId == result.matchId then
+				latest.RPDelta = line.total
+			end
 		end
 	end
 	return summary
+end
+
+-- True when this profile has already rolled past the match's Ranked season (the season is in its
+-- history and it now plays another one). Applying RP then would write the old season id back and
+-- make the next load roll the profile over a second time.
+function MatchSettlement.seasonClosed(
+	profile: ProfileSchema.Profile,
+	result: MatchResult.Result
+): boolean
+	local seasonId = result.seasonId
+	return seasonId ~= nil
+		and profile.Ranked.SeasonId ~= seasonId
+		and RankedSeasonRollover.history(profile, seasonId) ~= nil
 end
 
 return table.freeze(MatchSettlement)

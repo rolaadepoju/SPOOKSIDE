@@ -79,6 +79,11 @@ local EVENTS: { [string]: Contract } = {
 	match_abandoned = {
 		fields = { matchId = "string", userId = "number", matchType = "string", phase = "string" },
 	},
+	-- Where one player's settlement went (Match/PlayerSettlement): local | relayed | pending |
+	-- skipped | failed. Relay health for persistence monitoring.
+	match_settlement_routed = {
+		fields = { matchId = "string", userId = "number", route = "string", detail = "string" },
+	},
 	reconnect_attempt = { fields = { matchId = "string", userId = "number", matchType = "string" } },
 	reconnect_result = {
 		fields = { matchId = "string", userId = "number", success = "boolean" },
