@@ -7,8 +7,11 @@ local Shared = ReplicatedStorage.Shared
 local EconomyConfig = require(Shared.Economy.EconomyConfig)
 local PassBuilder = require(Shared.Seasons.PassBuilder)
 local PassConfig = require(Shared.Economy.PassConfig)
+local MatchRewards = require(Shared.Match.MatchRewards)
 local Archetypes = require(script.Parent.Archetypes)
+local MatchModel = require(script.Parent.MatchModel)
 local PlayerSim = require(script.Parent.PlayerSim)
+local RankedSim = require(script.Parent.RankedSim)
 local Rng = require(script.Parent.Rng)
 local Stats = require(script.Parent.Stats)
 
@@ -265,6 +268,78 @@ function Scenarios.population(args: { [string]: any })
 		out.mix[id] = #list
 	end
 	return out
+end
+
+-- Match rewards by placement across many synthetic 16-player Casual lobbies: the per-placement
+-- table, winner-to-last ratios and how often genuine players fall short of full engagement.
+function Scenarios.rewards(args: { [string]: any })
+	local rng = Rng.new(args.seed or 3)
+	local matches = args.matches or 4000
+	local byPlace: { [number]: { xp: { number }, coins: { number }, engagement: { number } } } = {}
+	local bottomQuartileShort, bottomQuartile = 0, 0
+	local monsters = { "werewolf", "witch", "ghost", "skeleton" }
+	local attacks = {
+		werewolf = "pounce",
+		witch = "hex_gust",
+		ghost = "phase_glide",
+		skeleton = "rattle_apart",
+	}
+	for m = 1, matches do
+		local seats = {}
+		for i = 1, 16 do
+			local monster = monsters[1 + i % 4]
+			table.insert(
+				seats,
+				{ userId = i, z = Rng.normal(rng), monster = monster, attack = attacks[monster] }
+			)
+		end
+		local result = MatchModel.generate(rng, {
+			matchId = string.format("rw%06d", m),
+			matchType = "Casual",
+			beginner = false,
+			startedAt = 1000,
+			seats = seats :: any,
+		})
+		for _, entry in result.entries do
+			local b = MatchRewards.compute(result, entry)
+			local row = byPlace[entry.placement] or { xp = {}, coins = {}, engagement = {} }
+			byPlace[entry.placement] = row
+			table.insert(row.xp, b.xp)
+			table.insert(row.coins, b.coins)
+			table.insert(row.engagement, b.engagement)
+			if entry.placement >= 13 then
+				bottomQuartile += 1
+				if b.engagement < 1 then
+					bottomQuartileShort += 1
+				end
+			end
+		end
+	end
+	local table16 = {}
+	for place = 1, 16 do
+		local row = byPlace[place]
+		table16[tostring(place)] = {
+			xp = Stats.summarize(row.xp),
+			coins = Stats.summarize(row.coins),
+			engagement = Stats.summarize(row.engagement),
+		}
+	end
+	local first, last = table16["1"], table16["16"]
+	return {
+		matches = matches,
+		byPlacement = table16,
+		winnerToLastXp = (first.xp.mean :: number) / math.max(1, last.xp.mean :: number),
+		winnerToLastCoins = (first.coins.mean :: number) / math.max(1, last.coins.mean :: number),
+		bottomQuartileBelowFullEngagement = bottomQuartileShort / math.max(1, bottomQuartile),
+	}
+end
+
+-- A Ranked season over a population (real RP math), plus fixed-placement probes.
+function Scenarios.ranked(args: { [string]: any })
+	return {
+		season = RankedSim.season(args),
+		fixedPlacement = RankedSim.fixedPlacement(),
+	}
 end
 
 function Scenarios.config()
