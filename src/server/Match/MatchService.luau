@@ -183,6 +183,7 @@ local function applyToBody(userId: number, loadout: Loadout.Loadout)
 	if character then
 		character:SetAttribute("mon", loadout.monster)
 		character:SetAttribute("atk", loadout.attack)
+		character:SetAttribute("skn", loadout.skin)
 	end
 end
 

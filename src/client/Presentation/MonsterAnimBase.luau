@@ -1,19 +1,25 @@
 --!strict
--- Character-framework spike: the shared lifecycle of every monster presentation controller
--- (docs/architecture/MONSTER_AND_ATTACK_EXPANSION.md §7). Each client, per frame.
+-- The shared lifecycle of every monster presentation controller
+-- (docs/architecture/MONSTER_AND_ATTACK_EXPANSION.md §7), on each client, per frame. Proven in the
+-- character spike; this is its production home.
 --
--- Owns what the four controllers used to duplicate: attaching to the imported skin's own
--- Animator, loading the clip set, marker logging, the ragdoll fade-out and recovery fade,
--- speed-matched idle/run locomotion, the upper-body carry layer, and the carrier beacon/tether.
--- Each monster supplies a Profile: its clips and numbers, plus hooks for its signature attack
--- presentation, which stays unique (Pounce contact snap, Hex Gust cone, Phase look, Rattle
--- scatter). Everything is started from replicated, authoritative state; gameplay never waits on
--- these tracks or their markers.
+-- Owns what every monster needs: attaching to the imported skin's own Animator, loading the clip
+-- set once per actor, marker logging, the ragdoll fade-out and recovery fade, speed-matched
+-- idle/run locomotion, the upper-body carry layer, the carrier beacon/tether, and release (every
+-- track, connection and effect cleaned when the actor leaves, respawns, changes monster or skin,
+-- or the match closes). Each monster supplies a Profile: its clips and numbers, plus hooks for its
+-- signature attack presentation. Everything is started from replicated, authoritative state;
+-- gameplay never waits on these tracks or their markers.
 
 local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Presentation = require(script.Parent.Presentation)
-local SkinImported = require(script.Parent.SkinImported)
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local AttackCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("AttackCatalog"))
+local MonsterCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("MonsterCatalog"))
+local Context = require(Shared:WaitForChild("Gameplay"):WaitForChild("Context"))
+local Effects = require(script.Parent.Effects)
+local SkinRig = require(script.Parent.SkinRig)
 
 local MonsterAnimBase = {}
 
@@ -21,6 +27,7 @@ export type State = {
 	model: Model,
 	skin: Model,
 	tracks: { [string]: AnimationTrack },
+	connections: { RBXScriptConnection },
 	markerLog: { string },
 	-- Clock the signature markers are logged against (set by the profile's signature hook).
 	markerClock: number,
@@ -35,9 +42,9 @@ export type Profile = {
 	clips: { [string]: string },
 	-- Track priorities; nil keeps each clip's authored priority.
 	priorities: { [string]: Enum.AnimationPriority }?,
-	-- The signature attack track and the markers logged from it.
-	signatureTrack: string,
-	markers: { string },
+	-- The signature attack track and the markers logged from it (nil: no signature clip).
+	signatureTrack: string?,
+	markers: { string }?,
 	-- Formats one marker log line; default "<Marker> <seconds since markerClock>".
 	formatMarker: ((state: State, marker: string, track: AnimationTrack) -> string)?,
 	runThreshold: number,
@@ -61,34 +68,72 @@ export type Profile = {
 	-- True while the signature owns the upper body (the carry layer yields).
 	blocksCarry: ((state: State) -> boolean)?,
 	-- Starts the carrier beacon/tether and returns its cleanup, or nil if it cannot start yet;
-	-- default Presentation.carrier from the skin's pivot.
+	-- default Effects.carrier from the skin's pivot.
 	attachCarrier: ((state: State, pumpkin: BasePart) -> (() -> ())?)?,
 	-- Every active frame after carry (Witch: the tether follows the casting hand).
 	afterCarry: ((state: State) -> ())?,
+	-- The actor is being released: undo any look the profile applied (Ghost Phase, telegraphs).
+	onRelease: ((state: State) -> ())?,
 }
 
 export type Controller = {
 	profile: Profile,
 	step: (models: { Model }, allModels: { Model }?) -> (),
+	release: (model: Model) -> (),
+	releaseAll: () -> (),
 	stateOf: (model: Model) -> State?,
+	count: () -> number,
 	takeMarkerLog: (model: Model) -> { string },
 	trackStates: (model: Model) -> { [string]: string },
 }
-
-local OBJECTIVE_TAG = "SpikeObjective"
 
 function MonsterAnimBase.num(model: Instance, name: string): number
 	local value = model:GetAttribute(name)
 	return if typeof(value) == "number" then value else 0
 end
 
+-- The pumpkin, cached: re-resolved only when the cached part leaves the DataModel.
+local cachedPumpkin: BasePart? = nil
 function MonsterAnimBase.pumpkin(): BasePart?
-	for _, part in CollectionService:GetTagged(OBJECTIVE_TAG) do
-		if part:IsA("BasePart") then
-			return part
+	local part = cachedPumpkin
+	if part and part.Parent then
+		return part
+	end
+	cachedPumpkin = nil
+	for _, tagged in CollectionService:GetTagged(Context.OBJECTIVE_TAG) do
+		if tagged:IsA("BasePart") then
+			cachedPumpkin = tagged
+			return tagged
 		end
 	end
 	return nil
+end
+
+-- The actor's equipped attack tunables (replicated `atk`), else its monster's starter attack's.
+-- Presentation timing reads the same catalog numbers the server simulates with.
+function MonsterAnimBase.tunables(model: Model): { [string]: number }
+	local attackId = model:GetAttribute("atk")
+	local attack = if typeof(attackId) == "string" then AttackCatalog.get(attackId) else nil
+	if not attack then
+		local monsterId = model:GetAttribute("mon")
+		local monster = if typeof(monsterId) == "string"
+			then MonsterCatalog.get(monsterId) or MonsterCatalog.fromSimKey(monsterId)
+			else nil
+		local starter = monster and monster.starterAttack
+		attack = if starter then AttackCatalog.get(starter) else nil
+	end
+	return if attack then attack.tunables :: any else {}
+end
+
+-- The skin's main body mesh (catalog presentation.skinBody), for inks and material looks.
+function MonsterAnimBase.skinBody(state: State): BasePart?
+	local monsterId = state.model:GetAttribute("mon")
+	local monster = if typeof(monsterId) == "string"
+		then MonsterCatalog.get(monsterId) or MonsterCatalog.fromSimKey(monsterId)
+		else nil
+	local name = monster and monster.presentation.skinBody
+	local body = if name then state.skin:FindFirstChild(name) else nil
+	return if body and body:IsA("BasePart") then body else nil
 end
 
 function MonsterAnimBase.play(track: AnimationTrack?, fade: number)
@@ -119,51 +164,6 @@ function MonsterAnimBase.crownAnchor(skin: Model): Attachment?
 	local rootPart = skin:FindFirstChild("RootPart")
 	local crown = rootPart and rootPart:FindFirstChild("HatAttachment", true)
 	return if crown and crown:IsA("Attachment") then crown else nil
-end
-
-local function attach(profile: Profile, model: Model, skin: Model): State?
-	local controller = skin:FindFirstChildOfClass("AnimationController")
-	if not controller then
-		return nil
-	end
-	local animator = controller:FindFirstChildOfClass("Animator") or Instance.new("Animator")
-	animator.Parent = controller
-	local state: State = {
-		model = model,
-		skin = skin,
-		tracks = {},
-		markerLog = {},
-		markerClock = 0,
-		ragdolled = false,
-		carrierCleanup = nil,
-		custom = if profile.newCustom then profile.newCustom(model) else {},
-	}
-	local priorities = profile.priorities
-	for name, id in profile.clips do
-		local animation = Instance.new("Animation")
-		animation.AnimationId = id
-		local track = animator:LoadAnimation(animation)
-		if priorities then
-			track.Priority = priorities[name] or Enum.AnimationPriority.Action
-		end
-		state.tracks[name] = track
-	end
-	local signature = state.tracks[profile.signatureTrack]
-	if signature then
-		local format = profile.formatMarker
-		for _, marker in profile.markers do
-			signature:GetMarkerReachedSignal(marker):Connect(function()
-				table.insert(
-					state.markerLog,
-					if format
-						then format(state, marker, signature)
-						else string.format("%s %.3f", marker, os.clock() - state.markerClock)
-				)
-			end)
-		end
-	end
-	SkinImported.setPresentation(model, next(profile.clips) ~= nil)
-	return state
 end
 
 local function locomotion(profile: Profile, state: State, root: BasePart?, fade: number)
@@ -203,7 +203,7 @@ local function carry(profile: Profile, state: State, fade: number)
 	if carrying and part and not state.carrierCleanup then
 		state.carrierCleanup = if profile.attachCarrier
 			then profile.attachCarrier(state, part)
-			else Presentation.carrier(state.skin, part, nil, model)
+			else Effects.carrier(state.skin, part, nil, model)
 	elseif not carrying then
 		MonsterAnimBase.clearCarrier(state)
 	end
@@ -211,25 +211,117 @@ end
 
 function MonsterAnimBase.new(profile: Profile): Controller
 	local states: { [Model]: State } = {}
+	-- One Animation object per clip for the whole controller (tracks are per actor).
+	local animations: { [string]: Animation } = {}
+	for name, id in profile.clips do
+		local animation = Instance.new("Animation")
+		animation.Name = profile.name .. "_" .. name
+		animation.AnimationId = id
+		animations[name] = animation
+	end
+	local hasClips = next(profile.clips) ~= nil
+
+	local function release(model: Model)
+		local state = states[model]
+		if not state then
+			return
+		end
+		states[model] = nil
+		if profile.onRelease then
+			profile.onRelease(state)
+		end
+		MonsterAnimBase.clearCarrier(state)
+		for _, connection in state.connections do
+			connection:Disconnect()
+		end
+		for _, track in state.tracks do
+			track:Stop(0)
+			track:Destroy()
+		end
+		SkinRig.setPresentation(model, false)
+	end
+
+	local function attach(model: Model, skin: Model): State?
+		local animationController = skin:FindFirstChildOfClass("AnimationController")
+		if hasClips and not animationController then
+			return nil
+		end
+		local state: State = {
+			model = model,
+			skin = skin,
+			tracks = {},
+			connections = {},
+			markerLog = {},
+			markerClock = 0,
+			ragdolled = false,
+			carrierCleanup = nil,
+			custom = if profile.newCustom then profile.newCustom(model) else {},
+		}
+		if animationController then
+			local animator = animationController:FindFirstChildOfClass("Animator")
+				or Instance.new("Animator")
+			animator.Parent = animationController
+			local priorities = profile.priorities
+			for name, animation in animations do
+				local track = animator:LoadAnimation(animation)
+				if priorities then
+					track.Priority = priorities[name] or Enum.AnimationPriority.Action
+				end
+				state.tracks[name] = track
+			end
+		end
+		local signatureName = profile.signatureTrack
+		local signature = if signatureName then state.tracks[signatureName] else nil
+		if signature then
+			local format = profile.formatMarker
+			for _, marker in profile.markers or {} do
+				table.insert(
+					state.connections,
+					signature:GetMarkerReachedSignal(marker):Connect(function()
+						table.insert(
+							state.markerLog,
+							if format
+								then format(state, marker, signature)
+								else string.format(
+									"%s %.3f",
+									marker,
+									os.clock() - state.markerClock
+								)
+						)
+						if #state.markerLog > 64 then
+							table.remove(state.markerLog, 1) -- bounded when no harness drains it
+						end
+					end)
+				)
+			end
+		end
+		SkinRig.setPresentation(model, hasClips)
+		return state
+	end
 
 	local function step(models: { Model }, allModels: { Model }?)
 		if profile.preStep then
 			profile.preStep(models, allModels or models)
 		end
 		for _, model in models do
-			local skin = SkinImported.get(model)
+			local skin = SkinRig.get(model)
 			local current = states[model]
 			if not skin then
-				states[model] = nil
+				if current then
+					release(model)
+				end
 				continue
 			end
-			if not current or current.skin ~= skin then
-				local attached = attach(profile, model, skin)
-				if not attached then
+			if current and current.skin ~= skin then
+				release(model) -- a rebuilt skin gets a fresh state, never a second one
+				current = nil
+			end
+			if not current then
+				current = attach(model, skin)
+				if not current then
 					continue
 				end
-				states[model] = attached
-				current = attached
+				states[model] = current
 			end
 			local state = current :: State
 
@@ -269,6 +361,16 @@ function MonsterAnimBase.new(profile: Profile): Controller
 		end
 	end
 
+	local function releaseAll()
+		local models = {}
+		for model in states do
+			table.insert(models, model)
+		end
+		for _, model in models do
+			release(model)
+		end
+	end
+
 	-- Harness: the signature marker log for one model (and clears it).
 	local function takeMarkerLog(model: Model): { string }
 		local state = states[model]
@@ -301,8 +403,17 @@ function MonsterAnimBase.new(profile: Profile): Controller
 	return {
 		profile = profile,
 		step = step,
+		release = release,
+		releaseAll = releaseAll,
 		stateOf = function(model: Model): State?
 			return states[model]
+		end,
+		count = function(): number
+			local n = 0
+			for _ in states do
+				n += 1
+			end
+			return n
 		end,
 		takeMarkerLog = takeMarkerLog,
 		trackStates = trackStates,

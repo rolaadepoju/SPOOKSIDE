@@ -49,10 +49,19 @@ end
 
 -- Turns a character model into a simulation actor: catalog monster and attack, carry point,
 -- collision group, actor id and tag. `actorId` is the player's UserId (dummies use their own).
-function CharacterService.prepare(model: Model, actorId: number, monster: string, attack: string)
+-- `skin` (catalog skin id) is published as "skn" for client presentation only; it never touches
+-- the gameplay body.
+function CharacterService.prepare(
+	model: Model,
+	actorId: number,
+	monster: string,
+	attack: string,
+	skin: string?
+)
 	local root = model:WaitForChild("HumanoidRootPart") :: BasePart
 	model:SetAttribute("mon", monster)
 	model:SetAttribute("atk", attack)
+	model:SetAttribute("skn", skin)
 	local carry = (root:FindFirstChild(GameplayConfig.CARRY_ATTACHMENT) :: Attachment?)
 		or Instance.new("Attachment")
 	carry.Name = GameplayConfig.CARRY_ATTACHMENT

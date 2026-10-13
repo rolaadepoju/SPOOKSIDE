@@ -15,9 +15,21 @@
         "$className": "Part",
         "$properties": {
           "Anchored": true,
-          "Size": [2048, 16, 2048],
-          "Position": [0, -8, 0],
-          "Color": [0.39, 0.37, 0.38],
+          "Size": [
+            2048,
+            16,
+            2048
+          ],
+          "Position": [
+            0,
+            -8,
+            0
+          ],
+          "Color": [
+            0.39,
+            0.37,
+            0.38
+          ],
           "Locked": true
         }
       }
@@ -36,6 +48,9 @@
       },
       "Shared": {
         "$path": "src/shared"
+      },
+      "Presentation": {
+        "$path": "src/client/Presentation"
       }
     },
     "ServerScriptService": {

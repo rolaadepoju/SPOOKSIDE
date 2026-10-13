@@ -38,7 +38,13 @@ local function onPlayerAdded(player: Player)
 	InputContexts.build(player, RunService:IsStudio())
 	local function onCharacter(character: Model)
 		local loadout = MatchService.loadoutFor(player.UserId)
-		CharacterService.prepare(character, player.UserId, loadout.monster, loadout.attack)
+		CharacterService.prepare(
+			character,
+			player.UserId,
+			loadout.monster,
+			loadout.attack,
+			loadout.skin
+		)
 	end
 	player.CharacterAdded:Connect(onCharacter)
 	if player.Character then

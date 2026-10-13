@@ -1,15 +1,21 @@
 --!strict
--- Character-framework spike: carrier and INK SNAP presentation prototypes. Throwaway.
+-- Client-only presentation effects (carrier beacon/tether, INK SNAP, Hex Gust). Nothing here
+-- touches gameplay state: every effect is started from server-authoritative replicated state
+-- (holder, confirmed hits, authoritative attack times), never from animation markers, and gameplay
+-- never waits on one. Proven in the character spike (spike Presentation.luau).
 --
--- Client-only presentation (nothing here touches gameplay state). In production these run from
--- server-authoritative events: carrier changes, and the Pounce impact event, never animation
--- markers. Both work with or without a skin.
+-- Effect language (art bible): plum ink, cream, restrained red signal, pumpkin orange; strong
+-- silhouettes; no white flash, no strobe. Comfort settings (Presentation/PresentationSettings):
+-- camera punches scale with CameraShake and stop under ReducedCameraMotion; the full-screen grade
+-- and light pulse are skipped under ReducedFlash.
 
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
-local Presentation = {}
+local PresentationSettings = require(script.Parent.PresentationSettings)
+
+local Effects = {}
 
 -- Palette (art bible: plum ink, cream, restrained red signal, pumpkin orange).
 local PUMPKIN = Color3.fromRGB(255, 140, 0)
@@ -30,7 +36,7 @@ local SLASH_CORE = Color3.fromRGB(255, 90, 52)
 -- point itself is gameplay and is not moved. Returns a cleanup function.
 -- `anchor` overrides where the tether starts (e.g. a skin's own HatAttachment socket); by
 -- default it starts on top of the gameplay Head.
-function Presentation.carrier(
+function Effects.carrier(
 	carrier: Model,
 	pumpkin: BasePart,
 	anchor: Attachment?,
@@ -96,22 +102,24 @@ export type InkSnap = {
 	contact: Vector3,
 	direction: Vector3, -- claw direction (attacker -> victim)
 	camera: Camera?, -- the viewer's camera (rakes are slanted in its screen space)
-	inkTarget: Instance?, -- the body mesh to ink (defaults to SkinMesh, else the whole model)
+	inkTarget: Instance?, -- the body mesh to ink (defaults to the whole attacker)
 }
 
 -- Builds the INK frame state (the f16 `Impact` beat) and returns the instances so a caller can
 -- hold it (review stills) or animate it out (`release`). Never a white flash: the brightest
 -- element is the victim's cream fill at 0.55 transparency.
-function Presentation.inkFrame(snap: InkSnap): { [string]: any }
+function Effects.inkFrame(snap: InkSnap): { [string]: any }
 	local state = {}
-	local grade = Instance.new("ColorCorrectionEffect")
-	grade.Name = "SS_InkSnapGrade"
-	grade.TintColor = PLUM
-	grade.Brightness = 0.06
-	grade.Contrast = 0.3
-	grade.Saturation = -0.15
-	grade.Parent = Lighting
-	state.grade = grade
+	if PresentationSettings.allowsFlash() then
+		local grade = Instance.new("ColorCorrectionEffect")
+		grade.Name = "SS_InkSnapGrade"
+		grade.TintColor = PLUM
+		grade.Brightness = 0.06
+		grade.Contrast = 0.3
+		grade.Saturation = -0.15
+		grade.Parent = Lighting
+		state.grade = grade
+	end
 
 	local ink = Instance.new("Highlight")
 	ink.Name = "SS_InkAttacker"
@@ -120,11 +128,10 @@ function Presentation.inkFrame(snap: InkSnap): { [string]: any }
 	ink.OutlineColor = CREAM
 	ink.OutlineTransparency = 0.2
 	ink.DepthMode = Enum.HighlightDepthMode.Occluded
-	-- the body only: the carved-light eyes stay out of the ink
-	ink.Adornee = snap.inkTarget or snap.attacker:FindFirstChild("SkinMesh") or snap.attacker
+	-- the body only: the carved-light eyes (separate Neon parts) stay out of the ink and lit
+	ink.Adornee = snap.inkTarget or snap.attacker
 	ink.Parent = snap.attacker
 	state.ink = ink
-	-- The carved-light eyes (separate Neon parts) are left out of the ink, so they stay lit.
 
 	local pale = Instance.new("Highlight")
 	pale.Name = "SS_InkVictim"
@@ -187,32 +194,39 @@ function Presentation.inkFrame(snap: InkSnap): { [string]: any }
 		table.insert(state.rakes, slash)
 	end
 
-	local pulse = Instance.new("PointLight")
-	pulse.Name = "SS_InkPulse"
-	pulse.Color = AMBER
-	pulse.Range = 6
-	pulse.Brightness = 1.5
-	pulse.Shadows = false
-	pulse.Parent = holder
-	state.pulse = pulse
+	if PresentationSettings.allowsFlash() then
+		local pulse = Instance.new("PointLight")
+		pulse.Name = "SS_InkPulse"
+		pulse.Color = AMBER
+		pulse.Range = 6
+		pulse.Brightness = 1.5
+		pulse.Shadows = false
+		pulse.Parent = holder
+		state.pulse = pulse
+	end
 	return state
 end
 
 -- Plays the beat out: hold 2 frames, then the grade eases back over ~0.15 s, the silhouettes
--- clear, and the rakes stretch and fade over ~6 frames. Frame-rate independent (tweens).
-function Presentation.release(state: { [string]: any })
+-- clear, and the rakes stretch and fade over ~6 frames. Frame-rate independent (tweens). Every
+-- instance is destroyed within ~0.35 s.
+function Effects.release(state: { [string]: any })
 	task.delay(2 / 30, function()
 		local ease = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-		TweenService:Create(
-			state.grade,
-			ease,
-			{ Brightness = 0, Contrast = 0, Saturation = 0, TintColor = Color3.new(1, 1, 1) }
-		):Play()
+		if state.grade then
+			TweenService:Create(
+				state.grade,
+				ease,
+				{ Brightness = 0, Contrast = 0, Saturation = 0, TintColor = Color3.new(1, 1, 1) }
+			):Play()
+		end
 		TweenService:Create(state.ink, ease, { FillTransparency = 1, OutlineTransparency = 1 })
 			:Play()
 		TweenService:Create(state.pale, ease, { FillTransparency = 1, OutlineTransparency = 1 })
 			:Play()
-		TweenService:Create(state.pulse, TweenInfo.new(4 / 30), { Brightness = 0 }):Play()
+		if state.pulse then
+			TweenService:Create(state.pulse, TweenInfo.new(4 / 30), { Brightness = 0 }):Play()
+		end
 		for _, slash in state.rakes do
 			local grow = slash.Size + UDim2.fromScale(0.25, -0.05)
 			TweenService
@@ -234,22 +248,34 @@ function Presentation.release(state: { [string]: any })
 	end)
 end
 
--- Camera beat (local player only; skipped under a reduced-motion setting): +5 deg FOV punch
--- over ~150 ms and a short decaying impulse of ~0.2 s. Returns immediately.
-function Presentation.cameraPunch(camera: Camera, direction: Vector3, reducedMotion: boolean)
-	if reducedMotion then
+-- Camera beat for the local player: a +5 deg FOV punch over ~150 ms and a short decaying impulse
+-- of ~0.2 s, both scaled by the comfort settings (none under ReducedCameraMotion). Overlapping
+-- punches always return to the camera's resting FOV. Returns immediately.
+local restingFov: number? = nil
+local activePunches = 0
+
+function Effects.cameraPunch(camera: Camera, direction: Vector3)
+	local scale = PresentationSettings.cameraMotionScale()
+	if scale <= 0 then
 		return
 	end
-	local base = camera.FieldOfView
-	TweenService:Create(camera, TweenInfo.new(0.05), { FieldOfView = base + 5 }):Play()
+	if activePunches == 0 then
+		restingFov = camera.FieldOfView
+	end
+	activePunches += 1
+	local base = restingFov :: number
+	TweenService:Create(camera, TweenInfo.new(0.05), { FieldOfView = base + 5 * scale }):Play()
 	task.delay(0.05, function()
 		TweenService
 			:Create(camera, TweenInfo.new(0.1, Enum.EasingStyle.Quad), { FieldOfView = base })
 			:Play()
+		task.delay(0.1, function()
+			activePunches -= 1
+		end)
 	end)
 	-- Impulse along the hit direction, applied after the camera controller each frame.
 	local start = os.clock()
-	local kick = direction.Magnitude > 0 and direction.Unit * 0.35 or Vector3.zero
+	local kick = if direction.Magnitude > 0 then direction.Unit * 0.35 * scale else Vector3.zero
 	local connection
 	connection = RunService.RenderStepped:Connect(function()
 		local t = (os.clock() - start) / 0.2
@@ -312,7 +338,7 @@ local function flatUnit(v: Vector3): Vector3
 end
 
 -- Ground outline of the authoritative cone (`origin` is the gameplay root). Returns cleanup.
-function Presentation.hexTelegraph(
+function Effects.hexTelegraph(
 	origin: Vector3,
 	direction: Vector3,
 	range: number,
@@ -340,7 +366,7 @@ function Presentation.hexTelegraph(
 	end
 	local start = os.clock()
 	local connection = RunService.RenderStepped:Connect(function()
-		local t = math.clamp((os.clock() - start) / duration, 0, 1)
+		local t = math.clamp((os.clock() - start) / math.max(duration, 1e-3), 0, 1)
 		local alpha = 0.75 - 0.4 * t -- fades in across the windup
 		for _, beam in beams do
 			beam.Transparency = NumberSequence.new(alpha)
@@ -354,7 +380,7 @@ end
 
 -- The gust itself at the authoritative release, from the casting hand across the cone. `holdAt`
 -- (review stills only) freezes it at that many seconds; the caller destroys "SS_HexGust".
-function Presentation.hexGust(
+function Effects.hexGust(
 	source: Vector3,
 	direction: Vector3,
 	range: number,
@@ -402,4 +428,4 @@ function Presentation.hexGust(
 	end)
 end
 
-return Presentation
+return Effects

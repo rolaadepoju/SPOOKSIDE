@@ -13,3 +13,5 @@ art/renders/**/*.jpg filter=lfs diff=lfs merge=lfs -text
 *.py text eol=lf
 *.yml text eol=lf
 .gitattributes text eol=lf
+# Studio model files are stored byte-for-byte (they embed base64 mesh data).
+*.rbxmx -text

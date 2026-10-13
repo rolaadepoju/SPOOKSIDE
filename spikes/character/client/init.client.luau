@@ -1,8 +1,10 @@
 --!strict
--- Character-framework spike: client entry (Server Authority). Throwaway.
+-- Character harness: client entry (Server Authority).
 -- Runs the shared greybox simulation for the local character, keeps client-built skins in sync
--- with the experiment variant, and publishes drift measurements as attributes on a local folder
--- so Studio harnesses can read them.
+-- with the experiment variant, drives the PRODUCTION presentation controllers
+-- (src/client/Presentation, mounted at ReplicatedStorage.Presentation) and publishes drift and
+-- track measurements as attributes on a local folder so the Studio Harness can read them. No
+-- presentation logic lives here; only the harness's skin-variant selection and probes.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -10,11 +12,10 @@ local RunService = game:GetService("RunService")
 local Sim = require(ReplicatedStorage:WaitForChild("Greybox"):WaitForChild("Sim"))
 local CharSpike = ReplicatedStorage:WaitForChild("CharSpike")
 local SkinBuilder = require(CharSpike:WaitForChild("SkinBuilder"))
-local MonsterAnimBase = require(CharSpike:WaitForChild("MonsterAnimBase"))
-local WerewolfAnim = require(CharSpike:WaitForChild("WerewolfAnim"))
-local WitchAnim = require(CharSpike:WaitForChild("WitchAnim"))
-local GhostAnim = require(CharSpike:WaitForChild("GhostAnim"))
-local SkeletonAnim = require(CharSpike:WaitForChild("SkeletonAnim"))
+local Presentation = ReplicatedStorage:WaitForChild("Presentation")
+local MonsterAnimBase = require(Presentation:WaitForChild("MonsterAnimBase"))
+local MonsterPresentation = require(Presentation:WaitForChild("MonsterPresentation"))
+local PresentationRegistry = require(Presentation:WaitForChild("PresentationRegistry"))
 local MonsterCatalog = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Catalog"):WaitForChild("MonsterCatalog")
 )
@@ -22,22 +23,27 @@ local HttpService = game:GetService("HttpService")
 
 Sim.init()
 
--- Presentation controllers by catalog animation set. Adding a monster adds one entry here (and
--- its profile module); the per-frame dispatch below never names a monster.
-local CONTROLLERS: { [string]: MonsterAnimBase.Controller } = {
-	werewolf = WerewolfAnim.controller,
-	witch = WitchAnim.controller,
-	ghost = GhostAnim.controller,
-	skeleton = SkeletonAnim.controller,
-}
--- Skins that match no catalog monster (placeholders, experiments) use this controller.
-local FALLBACK_SET = "werewolf"
+-- The production controllers, registered from Presentation/Monsters by key.
+MonsterPresentation.registerAll()
+local CONTROLLERS: { [string]: MonsterAnimBase.Controller } = {}
+for _, monster in MonsterCatalog.playable() do
+	local key = monster.presentation.animationSet
+	local controller = key and MonsterPresentation.controller(key)
+	if key and controller then
+		CONTROLLERS[key] = controller
+	end
+end
+-- Skins that match no catalog monster (placeholders, experiments) use the production fallback.
+local FALLBACK_SET = PresentationRegistry.FALLBACK_KEY
+CONTROLLERS[FALLBACK_SET] =
+	MonsterPresentation.controller(FALLBACK_SET) :: MonsterAnimBase.Controller
 -- Harness probe attribute prefixes (track states "<p>_<model>", marker log "<p>m_<model>").
 local PROBE_PREFIX: { [string]: string } = {
 	werewolf = "ww",
 	witch = "wi",
 	ghost = "gh",
 	skeleton = "sk",
+	generic = "gn",
 }
 
 -- (skin body part name, animation set) for every playable catalog monster with a controller.
@@ -60,6 +66,8 @@ local function animationSetOf(model: Model): string
 	end
 	return FALLBACK_SET
 end
+
+local presentedBy: { [Model]: string } = {}
 
 local probe = Instance.new("Folder")
 probe.Name = "SpikeClientProbe"
@@ -118,7 +126,20 @@ RunService.PreRender:Connect(function()
 		groups[set] = {}
 	end
 	for _, model in models do
-		table.insert(groups[animationSetOf(model)], model)
+		local set = animationSetOf(model)
+		-- A model that moved to another controller (skin swap) is released by the old one.
+		local previous = presentedBy[model]
+		if previous and previous ~= set then
+			CONTROLLERS[previous].release(model)
+		end
+		presentedBy[model] = set
+		table.insert(groups[set], model)
+	end
+	for model, set in presentedBy do
+		if not model.Parent then
+			CONTROLLERS[set].release(model)
+			presentedBy[model] = nil
+		end
 	end
 	for set, controller in CONTROLLERS do
 		controller.step(groups[set], models)
@@ -142,7 +163,7 @@ RunService.PreRender:Connect(function()
 		-- Every controller's track states and marker log per actor, for the harness.
 		for _, model in models do
 			for set, controller in CONTROLLERS do
-				local prefix = PROBE_PREFIX[set]
+				local prefix = PROBE_PREFIX[set] or set
 				probe:SetAttribute(
 					prefix .. "_" .. model.Name,
 					HttpService:JSONEncode(controller.trackStates(model))

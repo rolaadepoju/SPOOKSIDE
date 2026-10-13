@@ -1,23 +1,22 @@
 --!strict
--- Character-framework spike: Skeleton presentation layer (each client). Throwaway.
---
--- A MonsterAnimBase profile. The base plays idle/run/carry from replicated, authoritative state;
--- this profile adds Rattle Apart, started when "collEnd" (the authoritative collapse end) is newly
--- set. With no clips the skin follows the gameplay bones.
+-- Skeleton (The Rattle Bruiser) presentation profile. The base plays idle/run/carry from
+-- replicated, authoritative state; this profile adds Rattle Apart, started when "collEnd" (the
+-- authoritative collapse end) is newly set.
 --
 -- Rattle Apart: the server ragdolls the gameplay body for the whole collapse. The Rattle clip keys
 -- only scatter translations on rest rotations (plus the face), so it plays ON TOP of the ragdoll
--- while the bones follow physics: the chunks burst apart, rattle loose and re-snap at 0.5 s with
--- the server's reassembly. A heavy hit during the collapse clears "collEnd" (no reassembly): the
--- clip stops and the normal ragdoll shows. Any other ragdoll stops every track, as for the other
+-- while the bones follow physics: the chunks burst apart, rattle loose and re-snap with the
+-- server's reassembly. A heavy hit during the collapse clears "collEnd" (no reassembly): the clip
+-- stops and the normal ragdoll shows. Any other ragdoll stops every track, as for the other
 -- monsters. Gameplay never waits on any of this.
 
-local MonsterAnimBase = require(script.Parent.MonsterAnimBase)
-local Presentation = require(script.Parent.Presentation)
+local Effects = require(script.Parent.Parent.Effects)
+local MonsterAnimBase = require(script.Parent.Parent.MonsterAnimBase)
 
 type State = MonsterAnimBase.State
 
--- Rebuilt KeyframeSequences (sampled from Blender, built in Studio), saved under RolaWorks.
+-- Rebuilt KeyframeSequences (sampled from Blender, built in Studio), saved under RolaWorks. The
+-- only production copy of these ids.
 local CLIPS: { [string]: string } = {
 	idle = "rbxassetid://136242297327834",
 	run = "rbxassetid://76878438340651",
@@ -113,7 +112,7 @@ local controller = MonsterAnimBase.new({
 
 	-- Carrier beacon + tether from the crown socket.
 	attachCarrier = function(state: State, part: BasePart): (() -> ())?
-		return Presentation.carrier(
+		return Effects.carrier(
 			state.skin,
 			part,
 			MonsterAnimBase.crownAnchor(state.skin),
@@ -122,17 +121,12 @@ local controller = MonsterAnimBase.new({
 	end,
 })
 
-local SkeletonAnim = {}
+local Skeleton = { key = "skeleton", controller = controller, clips = CLIPS }
 
-SkeletonAnim.CLIPS = CLIPS
-SkeletonAnim.controller = controller
-SkeletonAnim.step = controller.step
-SkeletonAnim.takeMarkerLog = controller.takeMarkerLog
-SkeletonAnim.trackStates = controller.trackStates
-
-function SkeletonAnim.collapsing(model: Model): boolean
+-- Harness: whether the Rattle Apart collapse presentation is running for an actor.
+function Skeleton.collapsing(model: Model): boolean
 	local state = controller.stateOf(model)
 	return state ~= nil and state.custom.collapsing == true
 end
 
-return SkeletonAnim
+return table.freeze(Skeleton)

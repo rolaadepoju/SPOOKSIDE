@@ -19,24 +19,10 @@ local SpikeConfig = require(script.Parent.SpikeConfig)
 local SkinV2 = {}
 
 -- The gameplay joint attachment (inside the part) where each contract bone sits.
-local BONE_ANCHOR = {
-	HumanoidRootPart = "",
-	LowerTorso = "RootRigAttachment",
-	UpperTorso = "WaistRigAttachment",
-	Head = "NeckRigAttachment",
-	LeftUpperArm = "LeftShoulderRigAttachment",
-	LeftLowerArm = "LeftElbowRigAttachment",
-	LeftHand = "LeftWristRigAttachment",
-	RightUpperArm = "RightShoulderRigAttachment",
-	RightLowerArm = "RightElbowRigAttachment",
-	RightHand = "RightWristRigAttachment",
-	LeftUpperLeg = "LeftHipRigAttachment",
-	LeftLowerLeg = "LeftKneeRigAttachment",
-	LeftFoot = "LeftAnkleRigAttachment",
-	RightUpperLeg = "RightHipRigAttachment",
-	RightLowerLeg = "RightKneeRigAttachment",
-	RightFoot = "RightAnkleRigAttachment",
-}
+-- The bone pivots on the gameplay parts: the production table (Presentation/SkinRig).
+local BONE_ANCHOR: { [string]: string } = require(
+	game:GetService("ReplicatedStorage"):WaitForChild("Presentation"):WaitForChild("SkinRig")
+).BONE_ANCHOR
 SkinV2.BONE_ANCHOR = BONE_ANCHOR
 
 type BoneData = { name: string, parent: string, pos: { number } }

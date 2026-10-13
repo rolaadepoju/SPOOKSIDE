@@ -1,20 +1,19 @@
 --!strict
--- Character-framework spike: Witch presentation-layer animation controller (each client).
--- Throwaway.
---
--- A MonsterAnimBase profile. The base plays idle/run/carry from replicated, authoritative state;
--- this profile adds:
---   * Hex Gust when "gsAt" (authoritative release time) appears: the clip's AttackRelease (f6) sits
---     exactly at the end of the 0.2 s server windup at speed 1. The ground telegraph shows the
---     authoritative cone during the windup; the gust ribbons fire on "gsFired";
+-- Witch (The Hat That Walks) presentation profile. The base plays idle/run/carry from replicated,
+-- authoritative state; this profile adds:
+--   * Hex Gust when "gsAt" (authoritative windup start) appears: the clip's AttackRelease (f6)
+--     sits at the end of the server windup at speed 1. The ground telegraph shows the
+--     authoritative cone during the windup; the gust ribbons fire on "gsFired" (the server's
+--     release), never on a client marker;
 --   * the carry tether starts at the casting hand and follows it every frame.
 -- Gameplay never waits on these tracks or their markers; markers are logged for the harness.
 
-local MonsterAnimBase = require(script.Parent.MonsterAnimBase)
-local Presentation = require(script.Parent.Presentation)
+local Effects = require(script.Parent.Parent.Effects)
+local MonsterAnimBase = require(script.Parent.Parent.MonsterAnimBase)
 
 type State = MonsterAnimBase.State
 
+-- Rebuilt KeyframeSequences, saved under RolaWorks. The only production copy of these ids.
 local CLIPS = {
 	idle = "rbxassetid://96794988229251",
 	run = "rbxassetid://133635730011759",
@@ -22,10 +21,13 @@ local CLIPS = {
 	hex = "rbxassetid://131123373436817",
 }
 
--- SimConfig.ABILITIES.witch (server-authoritative)
-local WINDUP = 0.2
-local RANGE = 12
-local HALF_ANGLE = 30
+-- Used only if the equipped attack's catalog tunables lack a value.
+local DEFAULTS = { WINDUP = 0.2, RANGE = 12, HALF_ANGLE = 30 }
+
+local function tune(state: State, name: string): number
+	local value = MonsterAnimBase.tunables(state.model)[name]
+	return if typeof(value) == "number" then value else (DEFAULTS :: any)[name]
+end
 
 local function handWorld(skin: Model): Vector3?
 	local finger = skin:FindFirstChild("X_Finger_2", true)
@@ -73,6 +75,7 @@ local controller = MonsterAnimBase.new({
 	end,
 
 	onRagdoll = clearTelegraph,
+	onRelease = clearTelegraph,
 
 	signature = function(state: State, root: BasePart?)
 		local model = state.model
@@ -82,16 +85,18 @@ local controller = MonsterAnimBase.new({
 		if gsAt > 0 and gsAt ~= custom.gsAt then
 			state.markerClock = os.clock()
 			local track = state.tracks.hex
-			track:Play(0.03)
-			track.TimePosition = 0
+			if track then
+				track:Play(0.03)
+				track.TimePosition = 0
+			end
 			if root then
 				clearTelegraph(state)
-				custom.telegraph = Presentation.hexTelegraph(
+				custom.telegraph = Effects.hexTelegraph(
 					root.Position,
 					gustDirection(model, root),
-					RANGE,
-					HALF_ANGLE,
-					WINDUP
+					tune(state, "RANGE"),
+					tune(state, "HALF_ANGLE"),
+					tune(state, "WINDUP")
 				)
 			end
 		end
@@ -106,7 +111,12 @@ local controller = MonsterAnimBase.new({
 			)
 			local source = handWorld(state.skin) or (root and root.Position)
 			if source and root then
-				Presentation.hexGust(source, gustDirection(model, root), RANGE, HALF_ANGLE)
+				Effects.hexGust(
+					source,
+					gustDirection(model, root),
+					tune(state, "RANGE"),
+					tune(state, "HALF_ANGLE")
+				)
 			end
 		end
 	end,
@@ -122,7 +132,7 @@ local controller = MonsterAnimBase.new({
 		local anchor = Instance.new("Attachment")
 		anchor.Name = "SS_HexHold"
 		anchor.Parent = rootPart
-		local cleanup = Presentation.carrier(state.skin, part, anchor, state.model)
+		local cleanup = Effects.carrier(state.skin, part, anchor, state.model)
 		return function()
 			cleanup()
 			anchor:Destroy()
@@ -141,12 +151,4 @@ local controller = MonsterAnimBase.new({
 	end,
 })
 
-local WitchAnim = {}
-
-WitchAnim.CLIPS = CLIPS
-WitchAnim.controller = controller
-WitchAnim.step = controller.step
-WitchAnim.takeMarkerLog = controller.takeMarkerLog
-WitchAnim.trackStates = controller.trackStates
-
-return WitchAnim
+return table.freeze({ key = "witch", controller = controller, clips = CLIPS })

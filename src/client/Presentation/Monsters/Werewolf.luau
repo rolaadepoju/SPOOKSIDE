@@ -1,38 +1,35 @@
 --!strict
--- Character-framework spike: Werewolf presentation-layer animation controller (each client).
--- Throwaway.
---
--- A MonsterAnimBase profile. The base plays idle/run/carry from replicated, authoritative state;
--- this profile adds Pounce:
+-- Werewolf (The Hunchback Hunter) presentation profile. The base plays idle/run/carry from
+-- replicated, authoritative state; this profile adds Pounce:
 --   * Pounce when "pwStart" (authoritative start) appears. The authored anticipation is squeezed
---     into the 0.15 s server windup, so AttackRelease lands exactly at the end of the windup;
+--     into the server windup, so AttackRelease lands exactly at the end of the windup;
 --   * Ink Snap on the authoritative hit: when the server confirms a hit landed by THIS Werewolf
 --     during its Pounce (the victim's "hBy" stamp, any monster), the clip jumps to its contact
---     pose and the ink frame and camera punch fire on it;
---   * Pounce owns the legs and the upper body while it plays.
+--     pose and the ink frame and camera punch fire on it. Misses never snap;
+--   * Pounce owns the legs and the upper body while it plays (carried Pounce included).
 -- Gameplay never waits on these tracks or their markers; markers are logged for the harness.
 
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
 local HitEvents = require(
-	game:GetService("ReplicatedStorage")
-		:WaitForChild("Shared")
-		:WaitForChild("Gameplay")
-		:WaitForChild("HitEvents")
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Gameplay"):WaitForChild("HitEvents")
 )
-local MonsterAnimBase = require(script.Parent.MonsterAnimBase)
-local Presentation = require(script.Parent.Presentation)
-local SkinImported = require(script.Parent.SkinImported)
+local Effects = require(script.Parent.Parent.Effects)
+local MonsterAnimBase = require(script.Parent.Parent.MonsterAnimBase)
+local SkinRig = require(script.Parent.Parent.SkinRig)
 
 type State = MonsterAnimBase.State
 
--- Rebuilt KeyframeSequences, saved under RolaWorks (dev).
+-- Rebuilt KeyframeSequences, saved under RolaWorks. The only production copy of these ids.
 local CLIPS = {
 	idle = "rbxassetid://107371389190778",
-	run = "rbxassetid://101984463401076", -- v2 bounding lope (v1 83975290573336 superseded)
-	carry = "rbxassetid://118676114644979", -- v2 upper body only (v1 103457365753590 superseded)
+	run = "rbxassetid://101984463401076", -- v2 bounding lope
+	carry = "rbxassetid://118676114644979", -- v2 upper body only
 	pounce = "rbxassetid://133996030685822",
 }
 
-local WINDUP = 0.15 -- SimConfig.ABILITIES.wolf.WINDUP (server-authoritative)
+local DEFAULT_WINDUP = 0.15 -- used only if the catalog has no WINDUP for the equipped attack
 local RELEASE_TIME = 5 / 30 -- AttackRelease in the Pounce clip
 local IMPACT_TIME = 16 / 30 -- Impact (contact pose) in the Pounce clip
 
@@ -41,6 +38,13 @@ local IMPACT_TIME = 16 / 30 -- Impact (contact pose) in the Pounce clip
 local HIT_MEMORY = 0.5 -- seconds
 local hitTracker = HitEvents.new()
 local recentHits: HitEvents.Memory = {}
+local observations: { HitEvents.Observation } = {}
+local alive: { [any]: boolean } = {}
+
+local function windup(state: State): number
+	local value = MonsterAnimBase.tunables(state.model).WINDUP
+	return if typeof(value) == "number" and value > 0 then value else DEFAULT_WINDUP
+end
 
 local function pouncing(state: State): boolean
 	return MonsterAnimBase.isPlaying(state.tracks.pounce)
@@ -61,22 +65,22 @@ local function contact(state: State, victim: Model)
 		return
 	end
 	local direction = victimRoot.Position - attackerRoot.Position
-	local skin = state.skin
-	local body = skin:FindFirstChild("SS_Werewolf_Default_Body")
-	local victimSkin = SkinImported.get(victim)
-	local ink = Presentation.inkFrame({
-		attacker = skin,
-		victim = victimSkin or victim,
-		inkTarget = body,
+	if direction.Magnitude < 1e-3 then
+		direction = attackerRoot.CFrame.LookVector
+	end
+	local ink = Effects.inkFrame({
+		attacker = state.skin,
+		victim = SkinRig.get(victim) or victim,
+		inkTarget = MonsterAnimBase.skinBody(state),
 		contact = victimRoot.Position + Vector3.new(0, 0.6, 0) - direction.Unit * 0.8,
 		direction = direction,
 	})
-	Presentation.release(ink)
-	local localCharacter = game:GetService("Players").LocalPlayer.Character
+	Effects.release(ink)
+	local localCharacter = Players.LocalPlayer and Players.LocalPlayer.Character
 	if localCharacter == attacker or localCharacter == victim then
 		local camera = workspace.CurrentCamera
 		if camera then
-			Presentation.cameraPunch(camera, direction, false)
+			Effects.cameraPunch(camera, direction)
 		end
 	end
 end
@@ -96,7 +100,7 @@ local controller = MonsterAnimBase.new({
 	},
 	-- seconds after the authoritative release (end of windup), and the track time
 	formatMarker = function(state: State, marker: string, track: AnimationTrack): string
-		local sinceRelease = os.clock() - (state.markerClock + WINDUP)
+		local sinceRelease = os.clock() - (state.markerClock + windup(state))
 		return string.format("%s %.3f tp=%.3f", marker, sinceRelease, track.TimePosition)
 	end,
 	runThreshold = 2,
@@ -107,8 +111,8 @@ local controller = MonsterAnimBase.new({
 	end,
 
 	preStep = function(_models: { Model }, allModels: { Model })
-		local observations: { HitEvents.Observation } = {}
-		local alive: { [any]: boolean } = {}
+		table.clear(observations)
+		table.clear(alive)
 		for _, model in allModels do
 			alive[model] = true
 			table.insert(observations, {
@@ -124,31 +128,29 @@ local controller = MonsterAnimBase.new({
 	signature = function(state: State, _root: BasePart?)
 		local custom = state.custom
 		local tracks = state.tracks
+		local track = tracks.pounce
+		if not track then
+			return
+		end
 		local start = MonsterAnimBase.num(state.model, "pwStart")
 		if start > 0 and start ~= custom.pounceStart then
 			custom.pounceStart = start
 			state.markerClock = os.clock()
 			custom.contactDone = false
-			-- The authored anticipation (f0-f5) is squeezed into the 0.15 s server windup, so
+			-- The authored anticipation (f0-f5) is squeezed into the server windup, so
 			-- WindupStart fires and AttackRelease lands exactly at the end of the windup.
-			local track = tracks.pounce
-			track:Play(0.03, 1, RELEASE_TIME / WINDUP)
+			track:Play(0.03, 1, RELEASE_TIME / windup(state))
 			track.TimePosition = 0
 		elseif start == 0 then
 			custom.pounceStart = 0
 		end
-		local pounceTrack = tracks.pounce
-		if
-			pounceTrack.IsPlaying
-			and pounceTrack.TimePosition >= RELEASE_TIME
-			and pounceTrack.Speed ~= 1
-		then
-			pounceTrack:AdjustSpeed(1)
+		if track.IsPlaying and track.TimePosition >= RELEASE_TIME and track.Speed ~= 1 then
+			track:AdjustSpeed(1)
 		end
 		if
-			pounceTrack.IsPlaying
+			track.IsPlaying
 			and not custom.contactDone
-			and pounceTrack.TimePosition >= RELEASE_TIME * 0.5
+			and track.TimePosition >= RELEASE_TIME * 0.5
 		then
 			local aid = MonsterAnimBase.num(state.model, "aid")
 			local victim = HitEvents.takeRecent(
@@ -169,12 +171,4 @@ local controller = MonsterAnimBase.new({
 	blocksCarry = pouncing,
 })
 
-local WerewolfAnim = {}
-
-WerewolfAnim.CLIPS = CLIPS
-WerewolfAnim.controller = controller
-WerewolfAnim.step = controller.step
-WerewolfAnim.takeMarkerLog = controller.takeMarkerLog
-WerewolfAnim.trackStates = controller.trackStates
-
-return WerewolfAnim
+return table.freeze({ key = "werewolf", controller = controller, clips = CLIPS })

@@ -1,17 +1,18 @@
 --!strict
--- Character-framework spike: Ghost presentation layer (each client). Throwaway.
---
--- A MonsterAnimBase profile. The base plays idle/run/carry from replicated, authoritative state;
--- this profile adds Phase Glide: a new authoritative "phEnd" starts the Phase clip and the Phase
--- look (ForceField milk-glass swap plus a short echo trail), which lasts the server duration.
--- The carrier tether hangs from the crown socket. Gameplay never waits on any of this.
+-- Ghost (The Taffy Phantom) presentation profile. The base plays idle/run/carry from replicated,
+-- authoritative state; this profile adds Phase Glide: a new authoritative "phEnd" starts the Phase
+-- clip and the Phase look, which lasts the server duration. The look is a cyan ForceField
+-- material swap plus a short echo trail: Highlights do not render correctly on transparent parts,
+-- so the Phase is never translucency + Highlight. The carrier tether hangs from the crown socket.
+-- Gameplay never waits on any of this.
 
-local MonsterAnimBase = require(script.Parent.MonsterAnimBase)
-local Presentation = require(script.Parent.Presentation)
+local Effects = require(script.Parent.Parent.Effects)
+local MonsterAnimBase = require(script.Parent.Parent.MonsterAnimBase)
 
 type State = MonsterAnimBase.State
 
--- Rebuilt KeyframeSequences (sampled from Blender, built in Studio), saved under RolaWorks.
+-- Rebuilt KeyframeSequences (sampled from Blender, built in Studio), saved under RolaWorks. The
+-- only production copy of these ids.
 local CLIPS: { [string]: string } = {
 	idle = "rbxassetid://72039772377605",
 	run = "rbxassetid://138291475238747",
@@ -19,12 +20,17 @@ local CLIPS: { [string]: string } = {
 	phase = "rbxassetid://121359508122961",
 }
 
-local PHASE_DURATION = 0.6 -- SimConfig.ABILITIES.ghost.DURATION (server-authoritative)
+local DEFAULT_DURATION = 0.6 -- used only if the catalog has no DURATION for the equipped attack
 local PHASE_CYAN = Color3.fromRGB(70, 235, 255)
+
+local function phaseDuration(state: State): number
+	local value = MonsterAnimBase.tunables(state.model).DURATION
+	return if typeof(value) == "number" and value > 0 then value else DEFAULT_DURATION
+end
 
 local function phaseOn(state: State)
 	local custom = state.custom
-	local body = state.skin:FindFirstChild("SS_Ghost_Default_Body") :: BasePart?
+	local body = MonsterAnimBase.skinBody(state)
 	local root = state.skin:FindFirstChild("RootPart") :: BasePart?
 	if not (body and root) then
 		return
@@ -35,6 +41,7 @@ local function phaseOn(state: State)
 		milkGlass.Parent = nil
 	end
 	custom.milkGlass = milkGlass
+	custom.phaseBody = body
 	custom.bodyLook = { material = body.Material, color = body.Color }
 	body.Material = Enum.Material.ForceField
 	body.Color = PHASE_CYAN
@@ -61,7 +68,7 @@ end
 
 local function phaseOff(state: State)
 	local custom = state.custom
-	local body = state.skin:FindFirstChild("SS_Ghost_Default_Body") :: BasePart?
+	local body = custom.phaseBody :: BasePart?
 	if body then
 		if custom.bodyLook then
 			body.Material = custom.bodyLook.material
@@ -70,9 +77,12 @@ local function phaseOff(state: State)
 		if custom.milkGlass then
 			custom.milkGlass.Parent = body
 		end
+	elseif custom.milkGlass then
+		custom.milkGlass:Destroy()
 	end
 	custom.milkGlass = nil
 	custom.bodyLook = nil
+	custom.phaseBody = nil
 	for _, instance in custom.phaseLook or {} do
 		instance:Destroy()
 	end
@@ -114,13 +124,19 @@ local controller = MonsterAnimBase.new({
 		end
 	end,
 
+	onRelease = function(state: State)
+		if state.custom.phaseLook then
+			phaseOff(state)
+		end
+	end,
+
 	-- Phase: a new authoritative end time starts it; the look lasts the server duration.
 	signature = function(state: State, _root: BasePart?)
 		local custom = state.custom
 		local phEnd = MonsterAnimBase.num(state.model, "phEnd")
 		if phEnd > 0 and phEnd ~= custom.phEnd then
 			state.markerClock = os.clock()
-			custom.phaseUntil = state.markerClock + PHASE_DURATION
+			custom.phaseUntil = state.markerClock + phaseDuration(state)
 			local track = state.tracks.phase
 			if track then
 				track:Play(0.03)
@@ -146,7 +162,7 @@ local controller = MonsterAnimBase.new({
 
 	-- Carrier beacon + curl tether from the crown socket.
 	attachCarrier = function(state: State, part: BasePart): (() -> ())?
-		return Presentation.carrier(
+		return Effects.carrier(
 			state.skin,
 			part,
 			MonsterAnimBase.crownAnchor(state.skin),
@@ -155,17 +171,12 @@ local controller = MonsterAnimBase.new({
 	end,
 })
 
-local GhostAnim = {}
+local Ghost = { key = "ghost", controller = controller, clips = CLIPS }
 
-GhostAnim.CLIPS = CLIPS
-GhostAnim.controller = controller
-GhostAnim.step = controller.step
-GhostAnim.takeMarkerLog = controller.takeMarkerLog
-GhostAnim.trackStates = controller.trackStates
-
-function GhostAnim.phaseActive(model: Model): boolean
+-- Harness: whether the Phase look is on for an actor.
+function Ghost.phaseActive(model: Model): boolean
 	local state = controller.stateOf(model)
 	return state ~= nil and state.custom.phaseLook ~= nil
 end
 
-return GhostAnim
+return table.freeze(Ghost)

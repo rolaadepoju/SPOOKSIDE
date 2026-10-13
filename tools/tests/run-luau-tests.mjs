@@ -1,7 +1,7 @@
 // Headless Luau test runner for SPOOKSIDE production code.
 //
 // Builds a virtual DataModel that mirrors default.project.json (src/shared → ReplicatedStorage.Shared,
-// src/server → ServerScriptService.Server) plus tests/ → ServerStorage.Tests, wraps every ModuleScript
+// src/server → ServerScriptService.Server, src/client/Presentation → its client path) plus tests/ → ServerStorage.Tests, wraps every ModuleScript
 // in a function that receives its own `script` node, and runs every *.spec.luau with the Luau CLI.
 // Modules keep normal Roblox requires (`require(script.Parent.X)`), so the code under test is the
 // exact code Rojo syncs. Only pure modules can be tested here: anything that touches Roblox services
@@ -24,6 +24,9 @@ const mounts = [
 	{ path: ["ServerStorage", "Tests"], dir: "tests" },
 	// Greybox config only (parity specs); the greybox Sim itself needs the engine.
 	{ path: ["ReplicatedStorage", "Greybox"], dir: "greybox/shared" },
+	// Client presentation: only its pure modules (registry, ownership book, settings) are required
+	// by specs; the engine-driven controllers are verified in Studio.
+	{ path: ["StarterPlayer", "StarterPlayerScripts", "Client", "Presentation"], dir: "src/client/Presentation" },
 ];
 
 const modules = []; // { id, path: string[], file }

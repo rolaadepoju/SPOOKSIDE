@@ -11,6 +11,9 @@
       },
       "Shared": {
         "$path": "src/shared"
+      },
+      "Presentation": {
+        "$path": "src/client/Presentation"
       }
     },
     "ServerScriptService": {

@@ -15,6 +15,9 @@
     "ReplicatedStorage": {
       "Shared": {
         "$path": "src/shared"
+      },
+      "MonsterSkins": {
+        "$path": "assets/skins"
       }
     },
     "ServerScriptService": {
