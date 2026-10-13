@@ -37,7 +37,7 @@ Simulated progress (BALANCE_REPORT, NEEDS TELEMETRY): regular finishes around **
 
 **Recommendation: no Battle Pass at EA day 1.** EA runs as a **Preseason** (Coin shop, Mastery, events, Ranked preseason if Ranked ships). Season 1 starts when its four headline skins pass QA.
 
-Why: a 50-tier pass bought for Robux with thin content is the worst first impression a cosmetic-only game can make, and the content model shows the S1 pass is about 50 producer-days of work by itself ([[ASSET_PRODUCTION_BACKLOG]] §4). The preseason also gives the first real telemetry on Pass XP rates before money is involved. At the assumed capacity, S1 starts about 8–11 weeks after EA (mid-December 2026 to early January 2027).
+Why: a 50-tier pass bought for Robux with thin content is the worst first impression a cosmetic-only game can make, and the content model shows the S1 pass is about 45–55 producer-days of work by itself ([[ASSET_PRODUCTION_BACKLOG]] §4). The preseason also gives the first real telemetry on Pass XP rates before money is involved. At the assumed capacity, S1 starts about 8–11 weeks after EA (mid-December 2026 to early January 2027).
 
 If the developer wants a pass at EA anyway: run a **Free-only Preseason track** (no Premium purchase) built from the preseason 2D content and the Halloween pumpkin, and keep Premium for S1.
 

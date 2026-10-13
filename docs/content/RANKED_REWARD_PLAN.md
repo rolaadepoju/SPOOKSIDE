@@ -55,7 +55,7 @@ Either way the grant is idempotent, keyed and server-side; history lives in `Ran
 ## 5. No Coins from Ranked (BASELINE CANDIDATE)
 
 - Ranked players already earn Coins per match (with the Ranked XP multiplier on XP).
-- Rank-scaled Coins pay the best players the most, the cohort that already holds surplus (the ranked-focused main ends S1 with the second-largest surplus in [[CONTENT_ECONOMY_SCENARIOS]] §3).
+- Rank-scaled Coins pay the best players the most, the cohort that already holds surplus (the ranked-focused main ends S1 with the largest surplus outside the grinder scenarios in [[CONTENT_ECONOMY_SCENARIOS]] §4).
 - Cosmetic-only rewards keep Ranked about prestige, not farming.
 
 ## 6. Ranked preseason (if Ranked ships at EA)

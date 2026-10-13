@@ -80,7 +80,7 @@ Quantities per release: [[EARLY_ACCESS_CONTENT_SLICE]] §4. Concept briefs: [[MO
 
 **Never:** red, magenta, yellow, cyan, orange or anything a tester confuses with them; animated or flickering eyelights faster than 3 Hz; any team colour once team modes define them (team identity must never depend on eye colour).
 
-**Risk if rejected:** the shop loses its cheapest wanted sink (top of the efficiency table in [[CONTENT_ECONOMY_SCENARIOS]] §5) and Mastery 9 needs another reward (fallback: a second Mastery banner).
+**Risk if rejected:** the shop loses its cheapest wanted sink (top of the efficiency table in [[CONTENT_ECONOMY_SCENARIOS]] §6) and Mastery 9 needs another reward (fallback: a second Mastery banner).
 
 Schema implication (future, not done here): a new `Eyelight` category and a per-monster slot in `Loadout.Cosmetics`.
 

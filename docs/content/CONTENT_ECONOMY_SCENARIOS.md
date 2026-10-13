@@ -153,7 +153,7 @@ Grinders (about 205 hours a season in the simulation, about 4% of the modelled p
 
 1. **Accept it and frame it.** A grinder's wallet is pre-saved for the next drop; new items sell to them on day one, which is a fine launch signal, not a failure.
 2. **Do not feed it.** No Coins from Mastery, Ranked, founder, group, events or promos ([[COIN_SINK_PLAN]] §2).
-3. **Give it somewhere honest to go:** one Prestige (Heirloom-class) Coin skin a season, Finishes for every skin, account-wide Medium items, sets ([[COIN_SINK_PLAN]] §4).
+3. **Give it somewhere honest to go:** one Prestige (Heirloom-class) Coin skin a season, Finishes for every skin, account-wide Medium items, sets ([[COIN_SINK_PLAN]] §3–4).
 4. **Future social sink:** buying a cosmetic *for a friend* with Coins is the one repeatable sink that grows with the community rather than the art team (POST-EA; needs abuse and policy review, [[COIN_SINK_PLAN]] §7).
 5. **Re-express the red flag** (recommendation to the economy lane): replace "grinder unspent Coins ≤ 20,000" with targets content can actually serve, for example *the P75 player's balance at season end ≤ one season's Coin drop* and *the regular cohort keeps a wishlist backlog through week 6* ([[CONTENT_ANALYTICS_PLAN]] §4).
 6. **Never:** wallet caps that delete Coins, repair fees, Casual entry fees, rerolls, "pay Coins or wait" timers, paid random items.

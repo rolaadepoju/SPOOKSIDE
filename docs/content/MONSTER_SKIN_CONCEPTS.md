@@ -304,7 +304,7 @@ Fairness rule: across any two consecutive seasons, every monster gets at least o
 A new monster (the roster scales to 8, 12, 20+) launches with:
 
 - default skin (existing pipeline);
-- its Mastery set ([[MASTERY_REWARD_PLAN]] §5), including its Inkwork skin and Mastery Finish;
+- its Mastery set ([[MASTERY_REWARD_PLAN]] §6), including its Inkwork skin and Mastery Finish;
 - a place in the current family rotation (a pass skin in its launch season or the next);
 - versions of every universal emote and pose already in the catalog (the backfill bill, [[ASSET_PRODUCTION_BACKLOG]] §3).
 
