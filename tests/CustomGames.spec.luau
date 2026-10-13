@@ -134,6 +134,22 @@ return {
 		Expect.equal(CustomGameRegistry.prune(registry, 40), 1)
 	end,
 
+	["friends-only Customs refuse non-friends even with the code"] = function()
+		local registry = CustomGameRegistry.new()
+		CustomGameRegistry.create(
+			registry,
+			config({ privacy = "friends" }) :: any,
+			"KTP-7XQ4",
+			"custom-match-1",
+			"A",
+			LIVE,
+			0
+		)
+		local _, why = CustomGameRegistry.resolve(registry, "KTP-7XQ4", 1)
+		Expect.equal(why, "friendsOnly")
+		Expect.truthy(CustomGameRegistry.resolve(registry, "KTP-7XQ4", 1, true))
+	end,
+
 	["registry refuses invalid configs, taken codes and hosts over the limit"] = function()
 		local registry = CustomGameRegistry.new()
 		local _, bad = CustomGameRegistry.create(

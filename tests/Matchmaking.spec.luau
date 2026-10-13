@@ -159,6 +159,36 @@ return {
 		)
 	end,
 
+	["a bogus party size still takes at least one seat"] = function()
+		Expect.equal(
+			CasualMatchRegistry.evaluate(
+				listing("m-last-001", { players = 15 }),
+				{ partySize = 0 },
+				CONFIG,
+				105
+			),
+			nil
+		)
+		Expect.equal(
+			CasualMatchRegistry.evaluate(
+				listing("m-full-02", { players = 16 }),
+				{ partySize = -3 },
+				CONFIG,
+				105
+			),
+			"full"
+		)
+		Expect.equal(
+			CasualMatchRegistry.evaluate(
+				listing("m-full-03", { players = 15 }),
+				{ partySize = 1.5 },
+				CONFIG,
+				105
+			),
+			nil
+		)
+	end,
+
 	["a valid match is selected: region, then fresh lobby, then fuller"] = function()
 		local now = 105
 		local decision, rejected = CasualMatchRegistry.select({

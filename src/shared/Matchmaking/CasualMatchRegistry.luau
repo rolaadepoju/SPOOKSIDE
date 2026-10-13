@@ -74,6 +74,8 @@ function CasualMatchRegistry.evaluate(
 ): Rejection?
 	local record = listing.record
 	local disabled = FeatureFlags.disabledSet(config.flags)
+	-- Seats asked for. The adapter counts the party server-side; a bogus size still takes a seat.
+	local seats = math.max(1, math.floor(request.partySize))
 	if record.matchType ~= "Casual" then
 		return "notCasual"
 	end
@@ -100,7 +102,7 @@ function CasualMatchRegistry.evaluate(
 	if record.players >= record.capacity then
 		return "full"
 	end
-	if record.players + request.partySize > record.capacity then
+	if record.players + seats > record.capacity then
 		return "noRoomForParty"
 	end
 	if record.phase == "Live" then
@@ -119,7 +121,7 @@ function CasualMatchRegistry.evaluate(
 			record.matchType,
 			record.phase,
 			record.joinPolicy,
-			record.players + request.partySize - 1,
+			record.players + seats - 1,
 			record.capacity
 		)
 	then

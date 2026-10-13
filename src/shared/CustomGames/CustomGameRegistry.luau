@@ -53,6 +53,7 @@ export type Rejection =
 	| "invalidConfig"
 	| "hostLimit"
 	| "codeTaken"
+	| "friendsOnly"
 
 export type Registry = { byCode: { [string]: Entry } }
 
@@ -124,10 +125,13 @@ function CustomGameRegistry.create(
 end
 
 -- A player typed `text`. Returns the server-side destination when they may join.
+-- `friendOfHost` is the server's own friendship check (Player:IsFriendsWith); a "friends"
+-- Custom refuses everyone else, even with the right code.
 function CustomGameRegistry.resolve(
 	registry: Registry,
 	text: unknown,
-	now: number
+	now: number,
+	friendOfHost: boolean?
 ): (Destination?, Rejection?)
 	local code = CustomGameCode.normalize(text)
 	if not code then
@@ -142,6 +146,9 @@ function CustomGameRegistry.resolve(
 	end
 	if entry.expiresAt < now then
 		return nil, "expired"
+	end
+	if entry.config.privacy == "friends" and friendOfHost ~= true then
+		return nil, "friendsOnly"
 	end
 	if entry.players >= entry.config.maxPlayers then
 		return nil, "full"
