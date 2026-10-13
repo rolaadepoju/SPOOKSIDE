@@ -4,6 +4,11 @@
 --   challenges (semantic events, once per match) → Mastery level sync → milestones →
 --   leaderboard writes → analytics.
 -- Custom matches pass straight through: every step asks ProgressionPolicy and does nothing.
+--
+-- Idempotency: challenges are guarded by `match:<id>:challenges`, Mastery sync and milestones
+-- are naturally idempotent, and leaderboard writes (some boards add) by `match:<id>:boards`,
+-- granted in the same profile update before any write is sent. Calling apply twice for the same
+-- match and player never pays or counts twice.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
@@ -13,6 +18,7 @@ local MatchResult = require(Shared.Match.MatchResult)
 local Milestones = require(Shared.Meta.Milestones)
 local MonsterMastery = require(Shared.Meta.MonsterMastery)
 local ProgressionPolicy = require(Shared.Meta.ProgressionPolicy)
+local RewardLedger = require(Shared.Profile.RewardLedger)
 local LeaderboardWriter = require(script.Parent.LeaderboardWriter)
 local PlatformServer = require(script.Parent.PlatformServer)
 
@@ -24,6 +30,10 @@ export type Outcome = {
 }
 
 local PostMatch = {}
+
+function PostMatch.boardsKey(matchId: string): string
+	return "match:" .. matchId .. ":boards"
+end
 
 function PostMatch.apply(
 	server: PlatformServer.Server,
@@ -39,6 +49,7 @@ function PostMatch.apply(
 	local ctx = server.ctx
 	local entry = MatchResult.entryFor(result, userId)
 	local now = ctx.clock.now()
+	local submitBoards = false
 	local ok = ctx.profiles.update(userId, function(profile)
 		outcome.challengesCompleted =
 			ChallengeService.applyMatch(profile, userId, result, grants, now)
@@ -46,13 +57,17 @@ function PostMatch.apply(
 			outcome.masteryLevel = MonsterMastery.sync(profile, entry.monster)
 		end
 		outcome.milestones = Milestones.grantReached(profile, server.env.milestones, now)
+		if entry and (grants.leaderboards or grants.rp) then
+			submitBoards =
+				RewardLedger.grant(profile, PostMatch.boardsKey(result.matchId), "match", {}, now)
+		end
 		return nil
 	end)
 	if not ok then
 		return outcome
 	end
 	local profile = ctx.profiles.get(userId)
-	if profile then
+	if profile and submitBoards then
 		outcome.leaderboardWrites = LeaderboardWriter.submit(ctx, result, userId, grants, profile)
 	end
 	for _, id in outcome.challengesCompleted do
