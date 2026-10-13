@@ -15,8 +15,10 @@ export type Content = {
 		sequences: { MapSequences.Sequence },
 	}?,
 	audio: { [string]: any }?,
-	-- The Blender kit that replaces the blockout proxies (generated Kit.luau).
+	-- The Blender kit the map is built from (generated Kit.luau).
 	kit: { [string]: { status: string, imported: boolean, triangles: number } }?,
+	-- Visual set dressing, ground art and woods placed over the layout (Dressing.luau).
+	dressing: { items: { any }, validate: (MapLayout.Layout) -> { string } }?,
 }
 
 local MapContent = {}
@@ -49,6 +51,7 @@ function MapContent.get(mapId: string): Content?
 		presentation = load(folder, "Presentation"),
 		audio = load(folder, "Audio"),
 		kit = load(folder, "Kit"),
+		dressing = load(folder, "Dressing"),
 	}
 	cache[mapId] = content
 	return content

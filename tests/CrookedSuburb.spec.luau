@@ -125,12 +125,26 @@ return {
 	["every map piece names an imported Blender kit asset, and the map uses the whole kit"] = function()
 		local kit = content().kit :: { [string]: any }
 		assert(kit, "the kit manifest is generated")
-		-- Lantern posts come from the lantern list; the sign board hangs from each sign.
+		-- Lantern posts come from the lantern list; the sign board hangs from each sign. Pass-1
+		-- pieces superseded by their pass-2 versions stay in the kit but are no longer placed.
 		local names = { "CS_LampPost", "CS_Sign_Crooked_Board" }
+		local superseded = { "CS_PumpkinShrine", "CS_BellTower", "CS_WoodsGate", "CS_Fence_Iron" }
 		for _, box in layout().boxes do
 			if box.asset and not table.find(names, box.asset) then
 				table.insert(names, box.asset)
 			end
+		end
+		for _, item in (content().dressing :: any).items do
+			if not table.find(names, item.asset) then
+				table.insert(names, item.asset)
+			end
+		end
+		for _, name in superseded do
+			Expect.falsy(
+				table.find(names, name) ~= nil,
+				name .. " is superseded by its pass-2 version"
+			)
+			table.insert(names, name)
 		end
 		for _, name in names do
 			local asset = kit[name]
@@ -141,6 +155,20 @@ return {
 		end
 		for name in kit do
 			Expect.truthy(table.find(names, name) ~= nil, name .. " is placed in the map")
+		end
+	end,
+
+	["set dressing never blocks a lane, crowds a spawn or walls in the shrine"] = function()
+		local dressing = content().dressing :: any
+		Expect.deepEqual(dressing.validate(layout()), {})
+		local districts = {}
+		for _, item in dressing.items do
+			districts[item.district] = (districts[item.district] or 0) + 1
+		end
+		for _, district in
+			{ "plaza", "row", "lots", "tower", "graveyard", "patch", "woods", "paths", "ground" }
+		do
+			Expect.truthy((districts[district] or 0) > 0, district .. " is dressed")
 		end
 	end,
 

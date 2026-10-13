@@ -1,12 +1,13 @@
 --!strict
 -- DEV ONLY: assembles the Crooked Suburb (workspace.Map) for crooked-suburb.project.json from the
--- production layout data (Shared/Maps/CrookedSuburb/Layout) and the imported Blender kit
--- (ServerStorage.MapKit, RolaWorks-owned meshes sharing one SurfaceAppearance atlas).
+-- production map data (Shared/Maps/CrookedSuburb: Layout, Dressing) and the imported Blender kits
+-- (ServerStorage.MapKit pass 1, ServerStorage.MapKit2 pass 2: RolaWorks-owned meshes, one shared
+-- SurfaceAppearance atlas per pass).
 --
--- Collision and art stay separate: every layout box is an invisible collider, and the kit mesh
--- named by the box sits on it as visual only (Server/Maps/MapVisuals). Pieces the kit does not
--- cover yet (ground, paths, the tower terrace and the hay mound) stay visible greybox named
--- TEMP_*. The markers it writes are the production conventions (Server/Maps/MapMarkers).
+-- Collision and art stay separate: every layout box is an invisible collider with its kit mesh on
+-- it as visual only (Server/Maps/MapVisuals); set dressing, ground art and the woods are visual
+-- placements, a few with simple invisible colliders. The floor is an invisible flat collider under
+-- the authored ground. Markers follow the production conventions (Server/Maps/MapMarkers).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -23,33 +24,79 @@ local content = MapContent.get("crooked_suburb")
 assert(content and content.layout and content.environment, "crooked_suburb content missing")
 local layout = content.layout :: MapLayout.Layout
 local environment = content.environment :: { [string]: any }
-local kit = ServerStorage:WaitForChild("MapKit")
+local dressing = content.dressing :: any
+local kitData = content.kit :: { [string]: any }
+local kits = { ServerStorage:WaitForChild("MapKit"), ServerStorage:WaitForChild("MapKit2") }
 
 -- Kit pieces big enough to stand between the camera and a player (see MapVisuals).
-local OCCLUDERS = {
+local OCCLUDERS: { [string]: boolean } = {
 	CS_House_A = true,
 	CS_House_B = true,
-	CS_BellTower = true,
 	CS_Crypt = true,
-	CS_WoodsGate = true,
 	CS_Tree_Spiral = true,
+	CS_BellTower2 = true,
+	CS_WoodsGate2 = true,
+	CS_Terrace = true,
+	CS_HayMound = true,
+	CS_Tree_Pine = true,
+	CS_Tree_Broad = true,
+	CS_Tree_Dead = true,
+	CS_Tree_Snag = true,
 }
 -- Segment length (studs) of kit pieces that tile along a box's long axis.
-local TILES = { CS_Fence_Iron = 8, CS_Fence_Picket = 8, CS_Hedge_Curl = 11.65 }
+local TILES = { CS_Fence_Iron = 8, CS_Fence_Iron2 = 8, CS_Fence_Picket = 8, CS_Hedge_Curl = 11.65 }
+-- Flat or small pieces that never need to cast a moon shadow (the shadow pass is the expensive
+-- one with ShadowMap; ground, paths and scatter only receive shadows).
+local NO_SHADOW: { [string]: boolean } = {
+	CS_PlazaPaving = true,
+	CS_RingPaving = true,
+	CS_Path_Cobble = true,
+	CS_Path_Flag = true,
+	CS_Path_Dirt = true,
+	CS_Ground_A = true,
+	CS_Ground_B = true,
+	CS_GrassClump = true,
+	CS_LeafPile = true,
+	CS_Roots = true,
+	CS_StonePatch = true,
+	CS_Mushrooms = true,
+	CS_Puddle = true,
+	CS_Undergrowth = true,
+	CS_Rocks = true,
+	CS_PumpkinRow = true,
+	CS_Pumpkin_Cluster = true,
+	CS_GraveMound = true,
+	CS_WoodsBackdrop = true,
+}
 -- Sockets in kit-local studs (Blender sockets in Roblox axes: x = -x, y = z, z = y).
 local LAMP_LIGHT = Vector3.new(-0.95, 7.15, 0)
 local SIGN_HINGE = Vector3.new(-1.5, 4.2, 0)
 local OBJECTIVE_LIGHT = Vector3.new(0, 4, 0)
+-- Pass-1 chimney tops (pass-2 houses carry ChimneyTop sockets in Kit.luau).
+local PASS1_CHIMNEYS: { [string]: Vector3 } = {
+	CS_House_A = Vector3.new(-5.1, 26.9, 2.7),
+	CS_House_B = Vector3.new(-4.1, 27.9, 3.2),
+}
+-- Subtle per-instance SurfaceAppearance tints (within the palette) so a repeated mesh never
+-- reads identically: neutral, cool moonlit, warm candlelit, mossy.
+local TINTS = {
+	Color3.new(1, 1, 1),
+	Color3.new(0.92, 0.95, 1),
+	Color3.new(1, 0.94, 0.9),
+	Color3.new(0.94, 1, 0.95),
+	Color3.new(0.96, 0.92, 0.98),
+}
 
--- Greybox palette (art-bible §5 world palette) for what the kit does not cover yet. Kept darker
--- than the kit's lightest swatches: under the lantern pools a lighter greybox washed to pale
--- lavender and out-shone the art (Studio review).
-local PALETTE = {
-	ground = Color3.fromRGB(38, 34, 50),
-	lane = Color3.fromRGB(66, 62, 80),
-	plaza = Color3.fromRGB(80, 74, 88),
-	walkable = Color3.fromRGB(88, 78, 74),
-	solid = Color3.fromRGB(74, 58, 96),
+-- Per-asset SurfaceAppearance multipliers from the Studio review: the ground stays a dark moonlit
+-- green (not a lit lawn), and harvest pieces stay muted so no decor pumpkin competes with the
+-- objective's glowing orange (art-bible §5).
+local ASSET_TINT: { [string]: Color3 } = {
+	CS_Ground_A = Color3.new(0.5, 0.55, 0.6),
+	CS_Ground_B = Color3.new(0.5, 0.55, 0.6),
+	CS_HayMound = Color3.new(0.72, 0.68, 0.62),
+	CS_HayBales = Color3.new(0.72, 0.68, 0.62),
+	CS_PumpkinRow = Color3.new(0.74, 0.66, 0.7),
+	CS_PumpkinCart = Color3.new(0.78, 0.72, 0.74),
 }
 
 local function v3(p: MapLayout.Point): Vector3
@@ -78,27 +125,23 @@ local function folder(name: string): Folder
 	f.Parent = map
 	return f
 end
-local greybox = folder("Greybox")
 local colliders = folder("Colliders")
 local art = folder("Art")
+local dressed = folder("Dressing")
+local ground = folder("Ground")
 local markers = folder("Markers")
 local cameras = folder("Cameras")
 local lamps = folder("Lanterns")
+local fx = folder("Atmosphere")
 
-local function part(
-	name: string,
-	size: Vector3,
-	cframe: CFrame,
-	color: Color3,
-	parent: Instance
-): Part
+local function part(name: string, size: Vector3, cframe: CFrame, parent: Instance): Part
 	local p = Instance.new("Part")
 	p.Name = name
 	p.Anchored = true
 	p.Size = size
 	p.CFrame = cframe
-	p.Color = color
 	p.Material = Enum.Material.SmoothPlastic
+	p.Color = Color3.fromRGB(74, 58, 96)
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
 	p.Parent = parent
@@ -110,17 +153,73 @@ local function hide(p: BasePart)
 	p.CastShadow = false
 end
 
+local function hash(text: string): number
+	local h = 7
+	for i = 1, #text do
+		h = (h * 31 + string.byte(text, i)) % 1000003
+	end
+	return h
+end
+
+local function template(asset: string): Model
+	for _, kit in kits do
+		local found = kit:FindFirstChild(asset)
+		if found and found:IsA("Model") then
+			return found
+		end
+	end
+	error("kit asset missing from MapKit/MapKit2: " .. asset)
+end
+
 -- A kit model with its pivot (base centre) at `cframe`, visual only.
-local function place(asset: string, cframe: CFrame, name: string, parent: Instance, scale: number?)
-	local template = kit:FindFirstChild(asset)
-	assert(template and template:IsA("Model"), "kit asset missing from MapKit: " .. asset)
-	local model = template:Clone()
+local function place(
+	asset: string,
+	cframe: CFrame,
+	name: string,
+	parent: Instance,
+	opts: { scale: number?, stretch: { number }?, tint: boolean? }?
+): Model
+	local model = template(asset):Clone()
 	model.Name = name
+	local scale = opts and opts.scale
 	if scale and scale ~= 1 then
 		model:ScaleTo(scale)
 	end
+	local stretch = opts and opts.stretch
+	if stretch then
+		for _, mesh in model:GetDescendants() do
+			if mesh:IsA("MeshPart") then
+				local pivot = mesh:GetPivot()
+				local offset = mesh.PivotOffset
+				mesh.Size =
+					Vector3.new(mesh.Size.X * stretch[1], mesh.Size.Y, mesh.Size.Z * stretch[2])
+				mesh.PivotOffset = CFrame.new(
+					offset.Position.X * stretch[1],
+					offset.Position.Y,
+					offset.Position.Z * stretch[2]
+				)
+				mesh:PivotTo(pivot)
+			end
+		end
+	end
 	model:PivotTo(cframe)
 	MapVisuals.prepare(model, OCCLUDERS[asset] == true)
+	if NO_SHADOW[asset] then
+		for _, mesh in model:GetDescendants() do
+			if mesh:IsA("BasePart") then
+				mesh.CastShadow = false
+			end
+		end
+	end
+	local fixed = ASSET_TINT[asset]
+	if fixed or (opts and opts.tint) then
+		local tint = fixed or TINTS[hash(name) % #TINTS + 1]
+		for _, sa in model:GetDescendants() do
+			if sa:IsA("SurfaceAppearance") then
+				sa.Color = tint
+			end
+		end
+	end
 	model:SetAttribute("KitAsset", asset)
 	model.Parent = parent
 	return model
@@ -150,71 +249,83 @@ local function placeTiled(asset: string, base: CFrame, size: Vector3, id: string
 	end
 end
 
--- Ground and lanes (greybox: the kit has no ground or path pieces yet) -----------------------
-local floor = part(
-	"TEMP_Ground",
-	Vector3.new(240, 2, 240),
-	CFrame.new(0, layout.floorY - 1, 0),
-	PALETTE.ground,
-	greybox
-)
+local function smoke(at: CFrame, model: Model)
+	local mesh = model:FindFirstChildWhichIsA("MeshPart", true)
+	if not mesh then
+		return
+	end
+	local anchor = Instance.new("Attachment")
+	anchor.Name = "ChimneySmoke"
+	anchor.Parent = mesh
+	anchor.WorldCFrame = at
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	emitter.Color = ColorSequence.new(Color3.fromRGB(150, 140, 168), Color3.fromRGB(96, 90, 120))
+	emitter.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.15, 0.72),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	emitter.Size = NumberSequence.new(0.8, 3.6)
+	emitter.Lifetime = NumberRange.new(4, 6)
+	emitter.Rate = 1.4
+	emitter.Speed = NumberRange.new(1.2, 1.8)
+	emitter.SpreadAngle = Vector2.new(10, 10)
+	emitter.Acceleration = Vector3.new(0.5, 0.15, 0.2) -- a slow drift with the night air
+	emitter.Rotation = NumberRange.new(0, 360)
+	emitter.RotSpeed = NumberRange.new(-12, 12)
+	emitter.LightInfluence = 1
+	emitter.Parent = anchor
+end
+
+-- Fireflies / candle motes: a few slow warm sparks over a volume (restrained).
+local function motes(name: string, center: Vector3, size: Vector3, rate: number)
+	local volume = part(name, size, CFrame.new(center), fx)
+	hide(volume)
+	volume.CanCollide = false
+	volume.CanQuery = false
+	volume.CanTouch = false
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	emitter.Color = ColorSequence.new(Color3.fromRGB(255, 214, 140), Color3.fromRGB(214, 255, 160))
+	emitter.LightEmission = 1
+	emitter.LightInfluence = 0
+	emitter.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0),
+		NumberSequenceKeypoint.new(0.3, 0.22),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	emitter.Lifetime = NumberRange.new(3, 5)
+	emitter.Rate = rate
+	emitter.Speed = NumberRange.new(0.2, 0.6)
+	emitter.SpreadAngle = Vector2.new(180, 180)
+	emitter.Acceleration = Vector3.new(0, 0.12, 0)
+	emitter.Shape = Enum.ParticleEmitterShape.Box
+	emitter.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	emitter.Parent = volume
+end
+
+-- Floor: a flat invisible collider (the authored ground dips just below it) and a dark far plane
+-- beyond the ground tiles and the woods ---------------------------------------------------------
+local floor =
+	part("Floor", Vector3.new(240, 2, 240), CFrame.new(0, layout.floorY - 1, 0), colliders)
+hide(floor)
 map.PrimaryPart = floor
--- Dark ground to the horizon (the woods fill it; never an empty void under the haze).
 local farGround = part(
 	"TEMP_FarGround",
 	Vector3.new(2048, 1, 2048),
 	CFrame.new(0, layout.floorY - 1.6, 0),
-	Color3.fromRGB(30, 26, 40),
-	greybox
+	ground
 )
+farGround.Color = Color3.fromRGB(20, 26, 26)
 farGround.CanQuery = false
-local function disc(name: string, radius: number, height: number, color: Color3)
-	local d = part(
-		name,
-		Vector3.new(0.1, radius * 2, radius * 2),
-		CFrame.new(0, layout.floorY + height, 0) * CFrame.Angles(0, 0, math.rad(90)),
-		color,
-		greybox
-	)
-	d.Shape = Enum.PartType.Cylinder
-	d.CanCollide = false
-end
-disc("TEMP_RingStreet", 38, 0.02, PALETTE.lane)
-disc("TEMP_PlazaCobbles", 22, 0.04, PALETTE.plaza)
-for _, lane in layout.lanes do
-	if lane.id ~= "inner_ring" then
-		for i = 1, #lane.points - 1 do
-			local a, b = v3(lane.points[i]), v3(lane.points[i + 1])
-			a = Vector3.new(a.X, layout.floorY, a.Z)
-			b = Vector3.new(b.X, layout.floorY, b.Z)
-			local length = (b - a).Magnitude
-			if length > 0.5 then
-				local strip = part(
-					string.format("TEMP_Lane_%s_%d", lane.id, i),
-					Vector3.new(lane.width, 0.06, length + lane.width * 0.5),
-					CFrame.lookAt(
-						(a + b) / 2 + Vector3.new(0, 0.03, 0),
-						b + Vector3.new(0, 0.03, 0)
-					),
-					PALETTE.lane,
-					greybox
-				)
-				strip.CanCollide = false
-			end
-		end
-	end
-end
 
--- Layout boxes: invisible colliders carrying kit art, or greybox ------------------------------
+-- Layout boxes: invisible colliders carrying kit art ------------------------------------------
 for _, box in layout.boxes do
 	local yaw = CFrame.Angles(0, math.rad(box.yaw or 0), 0)
 	local cframe = CFrame.new(v3(box.center)) * yaw
 	local size = v3(box.size)
-	local isGreybox = box.asset == nil and box.partOf == nil and box.kind ~= "boundary"
-	local name = if isGreybox
-		then string.format("TEMP_%s_%s", box.kind, box.id)
-		else "Collider_" .. box.id
-	local parent = if isGreybox then greybox else colliders
+	local name = "Collider_" .. box.id
 	local p: BasePart
 	if box.kind == "ramp" then
 		local wedge = Instance.new("WedgePart")
@@ -222,26 +333,21 @@ for _, box in layout.boxes do
 		wedge.Anchored = true
 		wedge.Size = size
 		wedge.CFrame = cframe
-		wedge.Color = PALETTE.walkable
-		wedge.Material = Enum.Material.SmoothPlastic
-		wedge.Parent = parent
+		wedge.Parent = colliders
 		p = wedge
 	elseif box.shape == "cylinder" then
 		p = part(
 			name,
 			Vector3.new(size.Y, size.X, size.Z),
 			cframe * CFrame.Angles(0, 0, math.rad(90)),
-			PALETTE.walkable,
-			parent
+			colliders
 		)
 		p.Shape = Enum.PartType.Cylinder
 	else
-		p = part(name, size, cframe, PALETTE.solid, parent)
+		p = part(name, size, cframe, colliders)
 	end
 	p:SetAttribute("LayoutId", box.id)
-	if not isGreybox then
-		hide(p)
-	end
+	hide(p)
 	if box.kind == "decor" then
 		p.CanCollide = false
 		p.CanQuery = false
@@ -255,7 +361,23 @@ for _, box in layout.boxes do
 		if TILES[asset] then
 			placeTiled(asset, base, size, box.id)
 		else
-			local model = place(asset, base, string.format("%s_%s", asset, box.id), art, box.scale)
+			local isHouse = string.find(asset, "CS_House_", 1, true) ~= nil
+			local isTree = string.find(asset, "CS_Tree_", 1, true) ~= nil
+			local model = place(asset, base, string.format("%s_%s", asset, box.id), art, {
+				scale = box.scale,
+				tint = isHouse or isTree,
+			})
+			if isHouse then
+				model:AddTag("WindowFlicker")
+				local sockets = kitData[asset] and kitData[asset].sockets
+				local top = sockets and sockets.ChimneyTop0
+				local socket = if top
+					then Vector3.new(top[1], top[2], top[3])
+					else PASS1_CHIMNEYS[asset]
+				if socket then
+					smoke(base * CFrame.new(socket), model)
+				end
+			end
 			if asset == "CS_Sign_Crooked" then
 				-- The hanging board sways gently on the client (Presentation/Ambient).
 				local board =
@@ -269,21 +391,60 @@ for _, box in layout.boxes do
 	end
 end
 
+-- Set dressing, ground art and the woods (visual; simple invisible colliders where needed) -----
+for i, item in dressing.items do
+	local base = CFrame.new(item.x, layout.floorY + (item.y or 0), item.z)
+		* CFrame.Angles(0, math.rad(item.yaw or 0), 0)
+	local parent = if item.district == "ground" or item.district == "paths" then ground else dressed
+	local name = string.format("%s_%s_%d", item.asset, item.district, i)
+	local isTree = string.find(item.asset, "CS_Tree_", 1, true) ~= nil
+	place(item.asset, base, name, parent, {
+		scale = item.scale,
+		stretch = item.stretch,
+		tint = isTree,
+	})
+	local c = item.collider
+	if c then
+		local p: Part
+		if c.radius then
+			local height = c.height or 6
+			p = part(
+				"Collider_" .. name,
+				Vector3.new(height, c.radius * 2, c.radius * 2),
+				CFrame.new(item.x, layout.floorY + height / 2, item.z)
+					* CFrame.Angles(0, 0, math.rad(90)),
+				colliders
+			)
+			p.Shape = Enum.PartType.Cylinder
+		else
+			local s = c.size :: { number }
+			p = part(
+				"Collider_" .. name,
+				Vector3.new(s[1], s[2], s[3]),
+				base * CFrame.new(0, s[2] / 2, 0),
+				colliders
+			)
+		end
+		hide(p)
+		p.CanTouch = false
+	end
+end
+
+-- Atmosphere: fireflies over the patch, the graveyard and the south woods (chimney smoke rides on
+-- the houses) --------------------------------------------------------------------------------
+motes("Fireflies_Patch", Vector3.new(4, 3.5, 72), Vector3.new(40, 4, 22), 3)
+motes("Motes_Graveyard", Vector3.new(68, 3, 0), Vector3.new(28, 4, 56), 2)
+motes("Fireflies_WoodsSouth", Vector3.new(0, 4, 104), Vector3.new(120, 6, 14), 3)
+
 -- Objective: the shrine's pumpkin home and its own warm light ----------------------------------
-local home = part(
-	"PumpkinHome",
-	Vector3.new(4, 0.2, 4),
-	CFrame.new(v3(layout.objective.position)),
-	PALETTE.walkable,
-	markers
-)
+local home =
+	part("PumpkinHome", Vector3.new(4, 0.2, 4), CFrame.new(v3(layout.objective.position)), markers)
 hide(home)
 home.CanCollide = false
 home.CanQuery = false
 home:AddTag("PumpkinHome")
 home:SetAttribute("MarkerId", layout.objective.id)
-local glow =
-	part("ShrineLight", Vector3.one, CFrame.new(OBJECTIVE_LIGHT), PALETTE.walkable, markers)
+local glow = part("ShrineLight", Vector3.one, CFrame.new(OBJECTIVE_LIGHT), markers)
 hide(glow)
 glow.CanCollide = false
 glow.CanQuery = false
@@ -303,7 +464,6 @@ for _, spawn in layout.spawns do
 		"Spawn_" .. spawn.id,
 		Vector3.new(4, 0.2, 4),
 		CFrame.lookAt(position, position + Vector3.new(spawn.facing.x, 0, spawn.facing.z)),
-		PALETTE.lane,
 		markers
 	)
 	hide(marker)
@@ -325,16 +485,9 @@ for _, lantern in layout.lanterns do
 	local lamp = Instance.new("Model")
 	lamp.Name = "Lamp_" .. lantern.id
 	place("CS_LampPost", frame, "CS_LampPost", lamp)
-	local collider =
-		part("Collider", Vector3.new(1, 8.4, 1), frame * CFrame.new(0, 4.2, 0), PALETTE.solid, lamp)
+	local collider = part("Collider", Vector3.new(1, 8.4, 1), frame * CFrame.new(0, 4.2, 0), lamp)
 	hide(collider)
-	local holder = part(
-		"Lantern",
-		Vector3.new(0.9, 1, 0.9),
-		frame * CFrame.new(LAMP_LIGHT),
-		PALETTE.solid,
-		lamp
-	)
+	local holder = part("Lantern", Vector3.new(0.9, 1, 0.9), frame * CFrame.new(LAMP_LIGHT), lamp)
 	hide(holder)
 	holder.CanCollide = false
 	holder.CanQuery = false
@@ -359,7 +512,6 @@ for _, camera in layout.cameras do
 		"Camera_" .. camera.id,
 		Vector3.new(1, 1, 2),
 		CFrame.lookAt(v3(camera.position), v3(camera.lookAt)),
-		PALETTE.lane,
 		cameras
 	)
 	hide(marker)
@@ -374,12 +526,11 @@ end
 map.Parent = workspace
 print(
 	string.format(
-		"[CrookedSuburb] map: %d kit models, %d colliders, %d greybox, %d spawns, %d lamps, %d cams",
+		"[CrookedSuburb] map: %d kit models, %d dressing, %d ground, %d colliders, %d lamps",
 		#art:GetChildren() + #lamps:GetChildren(),
+		#dressed:GetChildren(),
+		#ground:GetChildren(),
 		#colliders:GetChildren(),
-		#greybox:GetChildren(),
-		#layout.spawns,
-		#layout.lanterns,
-		#layout.cameras
+		#layout.lanterns
 	)
 )

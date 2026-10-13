@@ -60,6 +60,10 @@ Router place (profile load → Beginner / Hub / Ranked reconnect), Hub Current G
 
 Done: production layout + rules, lighting profile, intro/outro/countdown presentation, blockout test place (`crooked-suburb.project.json`), Blender kit pass 1 (18 assets, all validated). Next: (1) developer-approved Studio import of the kit and assembly of the real map model over the blockout ([crooked-suburb-kit.md](../art/environment/crooked-suburb-kit.md)); (2) kit pass 2 (house variants, sculpted foliage, AO bakes); (3) Figma title/countdown cards; (4) audio cues; (5) a multi-client route-crowding test and real-device performance capture.
 
+## 7. Crooked Suburb import + art pass 2 DONE 2026-10-13
+
+Done: the pass-1 kit imported for RolaWorks and assembled on invisible colliders (camera occluders via `MapVisuals`); art pass 2 (59 Blender assets, `CS_Kit2` atlas): 10 house variants, hero upgrades, authored ground and paths, district dressing, layered woods, chimney smoke, fireflies, window flicker; layout still passes every 16-player rule; Studio review of intro/outro, lighting, performance (desktop) and a 4-client match with driven chokepoints. Next: (1) leaf sprite + drifting leaves, audio cues, Figma title/countdown cards; (2) device performance capture and a 16-client test; (3) a production map loader (the assembler is still DEV in `dev/crooked-suburb/`); (4) art pass 3 items in [crooked-suburb-kit.md](../art/environment/crooked-suburb-kit.md#known-gaps-next-art-pass).
+
 ## Open items carried forward
 
 - 2-client verification of the migrated simulation and presentation (needs the Studio multi-client Test UI).

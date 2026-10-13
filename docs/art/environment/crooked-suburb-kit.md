@@ -1,6 +1,6 @@
-# Crooked Suburb environment kit (pass 1)
+# Crooked Suburb environment kit (pass 1 + art pass 2)
 
-The first Blender-authored environment kit for **The Crooked Suburb at the Edge of the Woods** ([[art-bible]] §9, §17). It replaces the blockout proxies in `src/shared/Maps/CrookedSuburb/Layout.luau`; every proxy names its kit asset (`ReplacedBy`), and a spec checks that each one exists here. Back to [[ART_PIPELINE]].
+The Blender-authored environment kit for **The Crooked Suburb at the Edge of the Woods** ([[art-bible]] §9, §17). Pass 1 (18 assets, atlas `CS_Kit`) replaced the blockout; **art pass 2** (59 assets, atlas `CS_Kit2`, [below](#art-pass-2-2026-10-13)) gives the map architectural variety, district identity, authored ground, set dressing, upgraded heroes and a layered woods edge. Every map piece names its kit asset and a spec checks that each one exists and is imported. Back to [[ART_PIPELINE]].
 
 ## Source and outputs
 
@@ -70,3 +70,63 @@ Import facts that matter for the next pass:
 - The importer maps Blender (x, y, z) to Roblox (−x, z, y): front −Y becomes −Z and Blender +X becomes Roblox −X. Sockets in Roblox model space: lamp `LightSocket` (−0.95, 7.15, 0), sign `BoardHinge` (−1.5, 4.2, 0), shrine `ObjectiveLight` (0, 4, 0).
 - Pivots import at the base centre (Model WorldPivot = mesh pivot), so `PivotTo` places an asset's base.
 - Roblox colours emissive with `EmissiveTint` (white by default), not with the albedo: the amber candle-glow swatch rendered near-white under the night grade. `CS_KitAtlas` uses `EmissiveTint` (255, 136, 36) and `EmissiveStrength` 0.85 (Studio-verified candle amber). Lantern ignition dims each lamp's own SurfaceAppearance.
+
+## Art pass 2 (2026-10-13)
+
+The first import read as a blockout with meshes (two houses copied around, flat greybox ground, a grid of identical trees). Pass 2 is a full art pass on top of the same gameplay layout.
+
+### Source and outputs
+
+| What | Where | In git |
+|---|---|---|
+| Builder entry (background Blender only) | `tools/blender/environment/crooked_suburb/build_kit2.py` | yes |
+| Atlas, asset container, UV modes, validate/export, renders | `kit2_common.py` | yes |
+| Parametric house builder and the 10 variants | `kit2_houses.py` | yes |
+| Heroes, ground, dressing, woods | `kit2_world.py` | yes |
+| Review renders | `kit2_review.py`, `kit2_world_review.py` → `art/renders/environment/crooked_suburb/pass2/*.png` | LFS |
+| Source scene | `art/blender/environment/crooked_suburb/CS_Kit2.blend` | LFS |
+| Atlas (64 swatches, 8 × 8, 1024²: colour, roughness, emissive) | `art/textures/environment/crooked_suburb/CS_Kit2_*.png` | LFS |
+| Validation + import manifest / RolaWorks ids | `assets/environment/crooked_suburb/manifest2.json`, `imported2.json` | yes |
+| Rojo models (mounted at `ServerStorage.MapKit2`) | `assets/environment/crooked_suburb/kit2/<asset>.rbxmx` | yes |
+
+```bash
+"/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup --python tools/blender/environment/crooked_suburb/build_kit2.py
+```
+
+Options after `--`: `--only houses,heroes,ground,dressing,woods` (subset, review renders only) and `--patch A,B` (also export `CS_Kit2_Patch_NoMat.fbx` with just those assets, for a re-import). The build is deterministic (stable CRC seeds; Python's `hash()` is salted per process and was replaced).
+
+### Material language
+
+`CS_Kit2` keeps the 16 pass-1 swatches (same names and colours, so the pass-1 helpers in `build_kit.py` work unchanged) and adds siding variants (sage, slate, rose, charcoal violet, cream, mustard), roof and trim variants, unlit window glass, a dimmer candle and paper-lantern glow, ground (violet and warm cobbles, curb, grout, dirt, grass, amber and plum leaves), harvest, woods and prop swatches. Variety comes from swatch choices per variant, not from more textures: one material, one `SurfaceAppearance` (`CS_KitAtlas2`, `EmissiveTint` 255/136/36, `EmissiveStrength` 0.85) shared by every pass-2 mesh. UV modes per part: the painted height gradient, per-face shades (each flagstone or cobble its own tone) and narrow per-face bands (ground, dirt) so flat ground never reads as faceted patchwork. Windows are lit selectively (lit, dim or dark glass; the keyhole window always holds a candle).
+
+### What was built (59 assets, all PASS: budget, base, one material, UVs, no exposed inward islands)
+
+- **Houses (10 variants, one parametric builder):** storefront with mansard + dormers + striped awning + hanging sign (C), tall narrow front-gable with shutters and a lean-to (D), steep-roofed cottage with wrap porch and dormers (E), gambrel with bay window (F), turret corner with hip roof and curl balcony (G), saltbox leaner propped on beams (H), spire-roofed tower flank (I), front-gable flank with a bell-cote (J), duplex with two doors and colours (K), front-gable shop with bay display and teal awning (Store). Clapboard courses or half-timber framing deform with their crooked storeys; shingle courses and ridge caps sag with their roofs; chimneys carry `ChimneyTop` sockets (smoke). Each house writes its gameplay collider (body, porch deck, turret/extension solids) in Roblox model space; `Layout.luau` reads it through `Kit.luau`.
+- **Heroes:** `CS_PumpkinShrine2` (star-inlaid two-tier dais on the same collider tiers, gold ring, iron crown with a hanging shrine lamp, lantern pillars on the diagonals, low candle clusters; nothing collides with the pumpkin), `CS_BellTower2` (entrance stair and door lanterns, tall arched windows, crooked gold-rimmed clock, curled balcony, two bells, copper pinnacles, lofted twisted copper spire with dormers and a crescent vane), `CS_Terrace` (buttressed retaining wall with ivy and plaque, flagstone top, stone stairs drawn over the ramp colliders), `CS_WoodsGate2` (root-wrapped pillars, crooked iron double gate, curled arch with a crescent, lanterns).
+- **Ground:** plaza paving (radial flagstones with an eight-point star at the shrine, curb), the cobbled ring street (four quarters), lane tiles in three district styles (cobble with curbs for the Leaning Row, flagstones for the tower and grave gates, worn dirt for the back lanes, patch and graveyard paths), ground tiles (dark grass, moss, rare dirt and leaf drifts, dipping just below the flat floor collider) and scatter (grass, leaves, roots, stones, mushrooms, puddle).
+- **Dressing:** pumpkin rows, an original scarecrow with a lantern, hay bales, the hay mound over its collider, a pumpkin cart, rustic rail fences; varied graves, grave mounds, a plot fence, the crypt garden, iron arches over the grave gates, dead trees and snags; alley string lights, mailboxes, barrels, crates, porch clutter, a notice board, planters, double lanterns, a toy wagon and a rocking horse, a two-way street sign; a light iron fence (`CS_Fence_Iron2`, 612 triangles against pass 1's 1,830).
+- **Woods:** pine, broad tree, undergrowth, rocks and a far-woods silhouette band.
+
+Superseded and no longer placed (kept in the kit and on Roblox): `CS_PumpkinShrine`, `CS_BellTower`, `CS_WoodsGate`, `CS_Fence_Iron`.
+
+### Import (RolaWorks)
+
+Same rules as pass 1. `CS_Puddle.fbx` was imported **with** its material, so the 3D Importer uploaded the three atlas maps exactly once; the other meshes came through one material-free pack (`CS_Kit2_Pack_NoMat.fbx`), then a seven-mesh performance patch (`CS_Kit2_Patch_NoMat.fbx`). In Studio each mesh was wrapped in a Model with its base-centre pivot (from `manifest2.json` bounds: the importer maps Blender (x, y, z) to Roblox (−x, z, y)), given a clone of `CS_KitAtlas2`, size-checked against the manifest, ownership-checked (`MarketplaceService:GetProductInfo`: every mesh, the three maps and the TexturePack are RolaWorks, Group 446344096), and extracted with `extract-skin-templates.mjs --from ServerStorage/MapKit2`.
+
+### Map assembly
+
+`Layout.luau` (gameplay) now places 15 houses of 12 types (the row, eight corner-lot houses, two plaza storefronts, two tall houses flanking the tower), the pass-2 heroes, the terrace and hay-mound meshes on their colliders and the graveyard arches; every 16-player rule still passes (spawns hidden, lanes clear, loops). `Dressing.luau` (visual) holds the ground plan, lane tiles, district clusters and a scattered woods band (one jittered row of mixed species with trunk colliders, undergrowth, roots, rocks, two rings of far silhouettes); `Dressing.validate` keeps every dressing collider out of lanes, spawns and the shrine's clear radius (spec). The DEV builder adds per-instance tints (a repeated house or tree never reads identically), muted tints for ground and harvest pieces (no decor pumpkin competes with the objective), chimney smoke at the Blender sockets, three firefly/mote volumes, and `WindowFlicker` houses (the client's Ambient gutters one house's windows now and then).
+
+### Studio review (single client unless noted)
+
+- Intro (5.47 s) and outro (5.11 s) replayed with the real art: no frame with the camera within 0.5 studs of art, colliders, lanterns or dressing; lanterns ignite outside-in and gutter inside-out, and each lamp's glow is restored afterwards. `intro_shrine` moved off the candle axis earlier; the new shrine frames the pumpkin in its crown.
+- Lighting: Ambient and OutdoorAmbient raised (62/56/88, 118/112/150) after the review: the spawn back lanes were near black. Lantern pools and lit windows stay the warm focal points; the moon stays the cool key.
+- Performance (Studio on this PC, window focused; Studio caps at 60 fps): 60 fps, render CPU ≈ 5 ms, GPU ≈ 10–11 ms in the wide, plaza and Leaning Row views. Scene: 572 kit placements, ≈ 452k triangles (≈ 290k cast shadows), 23 lights (22 lanterns + the shrine, budget 32), 18 particle emitters, two atlases. Measurements taken with the Studio window unfocused are capped at 15 fps by Studio and are not evidence. Device (mobile/console) performance is not measured.
+- Multi-client: a local server with 4 clients (4 players, not 16): distinct spawns (n1, s4, w4, e1), the full map streamed on clients, a clean match from Loadout to Closed with all four settled, and two chokepoints driven with real keyboard input on all four clients (the north alley four abreast and the graveyard gate under the arch): nobody snagged. Inputs were issued per client in quick succession, not frame-synchronised.
+
+### Known gaps (next art pass)
+
+- Pass-1 roofs (House A/B, crypt) are zero-thickness shells: `gable_roof` solidified before vertex normals existed (fixed in pass 2; pass-1 meshes not re-uploaded).
+- The hay mound and some pumpkins still read saturated up close under the patch lanterns; the terrace hides the bell tower's entrance stair from the plaza.
+- No drifting leaves (needs a small leaf sprite texture upload); no audio; title cards are still TEMP (Figma).
+- Device performance capture and a 16-client test are still to do.

@@ -43,6 +43,9 @@
     "ServerStorage": {
       "MapKit": {
         "$path": "assets/environment/crooked_suburb/kit"
+      },
+      "MapKit2": {
+        "$path": "assets/environment/crooked_suburb/kit2"
       }
     }
   }

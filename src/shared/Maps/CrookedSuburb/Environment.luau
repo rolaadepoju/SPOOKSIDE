@@ -18,8 +18,10 @@ return table.freeze({
 		ClockTime = 0,
 		GeographicLatitude = -44,
 		Brightness = 1.8,
-		Ambient = { 52, 44, 74 },
-		OutdoorAmbient = { 92, 84, 120 },
+		-- Raised after the art pass (Studio review): the spawn back lanes read as moonlit dirt roads,
+		-- not black, while the lantern pools stay the warm focal points.
+		Ambient = { 62, 56, 88 },
+		OutdoorAmbient = { 118, 112, 150 },
 		ColorShift_Top = { 140, 156, 190 }, -- cool lavender-teal; never the Hex Gust magenta
 		ColorShift_Bottom = { 46, 34, 64 },
 		EnvironmentDiffuseScale = 0.55,

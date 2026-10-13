@@ -20,9 +20,12 @@
 -- Every box with an `asset` is gameplay collision (an invisible part in the built map) and the
 -- anchor for that Blender kit asset: the mesh's pivot (its base centre, front = local -Z) sits at
 -- the box's base centre with the box's yaw. Fences and hedges tile along the box's long axis.
--- Sizes follow the imported meshes (assets/environment/crooked_suburb/kit). Boxes without an
--- asset are collision only (porches, steps) or still greybox (terrace, ramps, hay mound).
+-- Sizes follow the imported meshes (assets/environment/crooked_suburb/kit, kit2); pass-2 house
+-- colliders come straight from Blender through Kit.luau. Boxes without an asset are collision for
+-- a kit piece (partOf: porches, steps, turrets, ramps, arch posts). Visual-only set dressing,
+-- ground art and the woods live in Dressing.luau.
 
+local Kit = require(script.Parent.Kit)
 local MapLayout = require(script.Parent.Parent.MapLayout)
 
 type Box = MapLayout.Box
@@ -56,59 +59,77 @@ local function box(
 end
 
 -- Kit houses (pivot at the base centre, front = local -Z): the body collider carries the mesh;
--- the porch deck and steps the mesh shows get their own colliders, and House_B's corner turret
--- (local +X, front) a cylinder.
-type HouseSpec = {
-	body: MapLayout.Point,
-	porch: { x: number, width: number, front: number },
-	turret: { x: number, z: number, radius: number, height: number }?,
-}
-local HOUSES: { [string]: HouseSpec } = {
-	CS_House_A = { body = P(16.6, 24, 14.6), porch = { x = 0, width = 6.2, front = 10.2 } },
+-- the porch deck and steps the mesh shows get their own colliders, and turrets and extensions
+-- their own solids. Pass-2 houses read these from Kit.luau (measured in Blender); the two pass-1
+-- houses were fitted by hand. Bodies are at least 16 tall so no roof is in jump reach.
+local PASS1_HOUSES: { [string]: Kit.HouseCollider } = {
+	CS_House_A = {
+		body = { 16.6, 24, 14.6 },
+		porch = { x = 0, width = 6.2, front = 10.2 },
+		extra = {},
+	},
 	CS_House_B = {
-		body = P(13, 26, 13),
+		body = { 13, 26, 13 },
 		porch = { x = 1.2, width = 5, front = 8.8 },
-		turret = { x = 5.4, z = -5.4, radius = 2.4, height = 16 },
+		extra = { { kind = "cylinder", x = 5.4, z = -5.4, radius = 2.4, height = 16 } },
 	},
 }
+local MIN_HOUSE_HEIGHT = 16
 local function house(id: string, asset: string, x: number, z: number, yaw: number)
-	local spec = HOUSES[asset]
+	local kit = Kit[asset]
+	local spec = (kit and kit.collider) or PASS1_HOUSES[asset]
+	assert(spec, "no collider data for house " .. asset)
 	local r = math.rad(yaw)
 	local function at(lx: number, lz: number): (number, number)
 		return x + lx * math.cos(r) + lz * math.sin(r), z - lx * math.sin(r) + lz * math.cos(r)
 	end
-	box(id, "solid", P(x, spec.body.y / 2, z), spec.body, asset, { yaw = yaw })
-	local back = spec.body.z / 2
+	local body = P(spec.body[1], math.max(spec.body[2], MIN_HOUSE_HEIGHT), spec.body[3])
+	box(id, "solid", P(x, body.y / 2, z), body, asset, { yaw = yaw })
+	local back = body.z / 2
 	local porch = spec.porch
-	local deckX, deckZ = at(porch.x, -(back + porch.front) / 2)
-	box(
-		id .. "_porch",
-		"walkable",
-		P(deckX, 0.625, deckZ),
-		P(porch.width, 1.25, porch.front - back),
-		nil,
-		{ yaw = yaw, partOf = id }
-	)
-	local stepsX, stepsZ = at(porch.x, -(porch.front + 1.5))
-	box(
-		id .. "_steps",
-		"ramp",
-		P(stepsX, 0.625, stepsZ),
-		P(porch.width * 0.6, 1.25, 3),
-		nil,
-		{ yaw = yaw, partOf = id }
-	)
-	local turret = spec.turret
-	if turret then
-		local tx, tz = at(turret.x, turret.z)
+	if porch and porch.front > back + 0.5 then
+		local deckX, deckZ = at(porch.x, -(back + porch.front) / 2)
 		box(
-			id .. "_turret",
-			"solid",
-			P(tx, turret.height / 2, tz),
-			P(turret.radius * 2, turret.height, turret.radius * 2),
+			id .. "_porch",
+			"walkable",
+			P(deckX, 0.625, deckZ),
+			P(porch.width, 1.25, porch.front - back),
 			nil,
-			{ shape = "cylinder", partOf = id }
+			{ yaw = yaw, partOf = id }
 		)
+		local stepsX, stepsZ = at(porch.x, -(porch.front + 1.5))
+		box(
+			id .. "_steps",
+			"ramp",
+			P(stepsX, 0.625, stepsZ),
+			P(math.min(porch.width * 0.6, 4), 1.25, 3),
+			nil,
+			{ yaw = yaw, partOf = id }
+		)
+	end
+	for i, e in spec.extra do
+		local ex, ez = at(e.x, e.z)
+		if e.kind == "cylinder" then
+			local radius, height = e.radius :: number, e.height :: number
+			box(
+				string.format("%s_extra%d", id, i),
+				"solid",
+				P(ex, height / 2, ez),
+				P(radius * 2, height, radius * 2),
+				nil,
+				{ shape = "cylinder", partOf = id }
+			)
+		else
+			local size = e.size :: { number }
+			box(
+				string.format("%s_extra%d", id, i),
+				"solid",
+				P(ex, size[2] / 2, ez),
+				P(size[1], size[2], size[3]),
+				nil,
+				{ yaw = yaw, partOf = id }
+			)
+		end
 	end
 end
 
@@ -120,7 +141,7 @@ box(
 	"walkable",
 	P(0, 0.3, 0),
 	P(16, 0.6, 16),
-	"CS_PumpkinShrine",
+	"CS_PumpkinShrine2",
 	{ shape = "cylinder" }
 )
 box("shrine_dais_inner", "walkable", P(0, 0.5, 0), P(13.2, 1, 13.2), nil, {
@@ -142,30 +163,56 @@ end
 
 -- North: the Crooked Bell Tower and its terrace ------------------------------------------------
 -- The clock and door face the plaza (yaw 180).
-box("bell_tower", "solid", P(0, 22, -64), P(15.5, 44, 15.5), "CS_BellTower", { yaw = 180 })
-box("tower_terrace", "walkable", P(0, 2.5, -50), P(40, 5, 10), nil)
-box("terrace_ramp_w", "ramp", P(-25, 2.5, -50), P(8, 5, 10), nil, { yaw = 90 })
-box("terrace_ramp_e", "ramp", P(25, 2.5, -50), P(8, 5, 10), nil, { yaw = -90 })
-box("terrace_rail", "cover", P(0, 6.5, -45.4), P(22, 3, 0.6), "CS_Fence_Iron")
+box("bell_tower", "solid", P(0, 22, -64), P(15.5, 44, 15.5), "CS_BellTower2", { yaw = 180 })
+-- The terrace mesh (retaining wall, flagstones, stairs at both ends) faces the plaza; its stairs
+-- are drawn over the two ramp colliders.
+box("tower_terrace", "walkable", P(0, 2.5, -50), P(40, 5, 10), "CS_Terrace", { yaw = 180 })
+box("terrace_ramp_w", "ramp", P(-25, 2.5, -50), P(8, 5, 10), nil, {
+	yaw = 90,
+	partOf = "tower_terrace",
+})
+box("terrace_ramp_e", "ramp", P(25, 2.5, -50), P(8, 5, 10), nil, {
+	yaw = -90,
+	partOf = "tower_terrace",
+})
+-- Two narrow houses flank the tower (vertical framing for the plaza and the intro).
+house("tower_flank_w", "CS_House_I", -17, -70, 180)
+house("tower_flank_e", "CS_House_J", 17, -70, 180)
+box("terrace_rail", "cover", P(0, 6.5, -45.4), P(22, 3, 0.6), "CS_Fence_Iron2")
 
 -- West: the Leaning Row (three crooked houses, two lantern alleys) ----------------------------
 -- Fronts face the west street (yaw -90); porch steps end at the street's edge.
-for i, z in { -36, 0, 36 } do
-	house("row_house_" .. i, if i == 2 then "CS_House_B" else "CS_House_A", -61, z, -90)
+for i, asset in { "CS_House_D", "CS_House_B", "CS_House_E" } do
+	house("row_house_" .. i, asset, -61, ({ -36, 0, 36 })[i], -90)
 end
 -- Between the row and each west corner lot a 10-wide back passage links the back lane to the
 -- west street's end (lanes row_passage_n/s).
 
 -- East: the Graveyard Edge ---------------------------------------------------------------------
-box("grave_fence_w1", "cover", P(52, 1.5, -22), P(1, 3, 16), "CS_Fence_Iron")
-box("grave_fence_w2", "cover", P(52, 1.5, 0), P(1, 3, 8), "CS_Fence_Iron")
-box("grave_fence_w3", "cover", P(52, 1.5, 22), P(1, 3, 16), "CS_Fence_Iron")
-box("grave_fence_n", "cover", P(68, 1.5, -30), P(32, 3, 1), "CS_Fence_Iron")
-box("grave_fence_s", "cover", P(68, 1.5, 30), P(32, 3, 1), "CS_Fence_Iron")
-box("grave_fence_e1", "cover", P(84, 1.5, -17.5), P(1, 3, 25), "CS_Fence_Iron")
-box("grave_fence_e2", "cover", P(84, 1.5, 17.5), P(1, 3, 25), "CS_Fence_Iron")
+box("grave_fence_w1", "cover", P(52, 1.5, -22), P(1, 3, 16), "CS_Fence_Iron2")
+box("grave_fence_w2", "cover", P(52, 1.5, 0), P(1, 3, 8), "CS_Fence_Iron2")
+box("grave_fence_w3", "cover", P(52, 1.5, 22), P(1, 3, 16), "CS_Fence_Iron2")
+box("grave_fence_n", "cover", P(68, 1.5, -30), P(32, 3, 1), "CS_Fence_Iron2")
+box("grave_fence_s", "cover", P(68, 1.5, 30), P(32, 3, 1), "CS_Fence_Iron2")
+box("grave_fence_e1", "cover", P(84, 1.5, -17.5), P(1, 3, 25), "CS_Fence_Iron2")
+box("grave_fence_e2", "cover", P(84, 1.5, 17.5), P(1, 3, 25), "CS_Fence_Iron2")
 -- The crypt door faces the gates (yaw 90).
 box("grave_crypt", "solid", P(70, 5, 0), P(10.6, 10, 12.6), "CS_Crypt", { yaw = 90 })
+-- Iron arches over both graveyard gates (posts sit in the fence line, outside the 10-wide lanes).
+for i, z in { -9, 9 } do
+	local arch = "grave_arch_" .. i
+	box(arch, "decor", P(52, 5, z), P(1.5, 10, 12.7), "CS_IronArch", { yaw = 90 })
+	for k, dz in { -5.6, 5.6 } do
+		box(
+			string.format("%s_post%d", arch, k),
+			"cover",
+			P(52, 2.2, z + dz),
+			P(1.2, 4.4, 1.2),
+			nil,
+			{ partOf = arch }
+		)
+	end
+end
 local GRAVESTONES = {
 	A = P(2.4, 3.6, 0.7), -- round-top slab
 	B = P(1.9, 3.4, 0.7), -- keyhole stone
@@ -199,31 +246,25 @@ end
 -- Two hedge segments each (squeezed ~5% to keep the blockout footprint: ends at x 26, gap 8).
 box("patch_hedge_w", "cover", P(-15, 1.9, 58), P(22, 3.8, 2.4), "CS_Hedge_Curl")
 box("patch_hedge_e", "cover", P(15, 1.9, 58), P(22, 3.8, 2.4), "CS_Hedge_Curl")
-box("hay_mound", "walkable", P(-14, 2, 70), P(14, 4, 14), nil, { shape = "cylinder" })
-box("hay_mound_ramp", "ramp", P(-14, 2, 79.5), P(6, 4, 5), nil, { yaw = 180 })
-for i, spot in { { 8, 66 }, { 18, 72 }, { 10, 80 }, { 24, 64 }, { -2, 76 }, { -26, 66 } } do
-	box(
-		"patch_pumpkins_" .. i,
-		"decor",
-		P(spot[1], 0.8, spot[2]),
-		P(4, 1.6, 4),
-		"CS_Pumpkin_Cluster",
-		{ yaw = i * 37 }
-	)
-end
-box("woods_gate", "solid", P(0, 6.5, 106), P(21, 13, 3.4), "CS_WoodsGate")
+box("hay_mound", "walkable", P(-14, 2, 70), P(14, 4, 14), "CS_HayMound", { shape = "cylinder" })
+box("hay_mound_ramp", "ramp", P(-14, 2, 79.5), P(6, 4, 5), nil, { yaw = 180, partOf = "hay_mound" })
+-- Pumpkin rows, the scarecrow, hay and fences are set dressing (Dressing.luau).
+box("woods_gate", "solid", P(0, 6.5, 106), P(21, 13, 3.4), "CS_WoodsGate2")
 
 -- Corners: two houses per lot close the districts and hide the spawn lanes. The tall House_B sits
 -- on the compass spawn's line to the shrine and faces the tower or patch path; House_A sits on the
 -- wing spawn's line (east) or backs the Leaning Row (west), facing the lot's lane.
-house("corner_house_nw", "CS_House_B", -50, -74, -90)
-house("corner_house_nw2", "CS_House_A", -68, -62, 0)
+house("corner_house_nw", "CS_House_G", -50, -74, -90)
+house("corner_house_nw2", "CS_House_H", -68, -62, 0)
 house("corner_house_ne", "CS_House_B", 50, -74, 90)
 house("corner_house_ne2", "CS_House_A", 72, -58, 180)
-house("corner_house_sw", "CS_House_B", -50, 74, -90)
-house("corner_house_sw2", "CS_House_A", -68, 62, 180)
-house("corner_house_se", "CS_House_B", 50, 74, 90)
+house("corner_house_sw", "CS_House_F", -50, 74, -90)
+house("corner_house_sw2", "CS_House_K", -68, 62, 180)
+house("corner_house_se", "CS_House_H", 50, 74, 90)
 house("corner_house_se2", "CS_House_A", 72, 58, 0)
+-- Plaza storefronts in the two east pockets, facing the ring street, flanking the grave gates.
+house("plaza_shop_n", "CS_House_C", 45, -24, 90)
+house("plaza_shop_s", "CS_House_Store", 45, 24, 90)
 -- Picket backyard fences behind the east lots (cover; no route crosses them).
 box("yard_fence_ne", "cover", P(72, 1.5, -80), P(16, 3, 1), "CS_Fence_Picket")
 box("yard_fence_se", "cover", P(72, 1.5, 80), P(16, 3, 1), "CS_Fence_Picket")
@@ -241,39 +282,18 @@ for i, spot in { { -37.5, -48, 45 }, { 37.5, -48, -45 }, { -37.5, 48, 135 }, { 3
 	)
 end
 
--- Boundary: the woods (spiral trees) around the outer lanes, invisible walls behind them -------
--- One tree mesh, varied by a fixed per-tree turn and size so the wood line never repeats.
-local function treeYaw(i: number): number
-	return (i * 137) % 360
-end
-local function treeScale(i: number): number
-	return 0.9 + ((i * 7) % 5) * 0.06
-end
-local treeIndex = 0
-for _, edge in { -106, 106 } do
-	for t = -96, 96, 16 do
-		treeIndex += 1
-		box("tree_ns_" .. treeIndex, "solid", P(t, 9, edge), P(3, 18, 3), "CS_Tree_Spiral", {
-			shape = "cylinder",
-			yaw = treeYaw(treeIndex),
-			scale = treeScale(treeIndex),
-		})
-		if math.abs(t) < 96 then
-			treeIndex += 1
-			box("tree_ew_" .. treeIndex, "solid", P(edge, 9, t), P(3, 18, 3), "CS_Tree_Spiral", {
-				shape = "cylinder",
-				yaw = treeYaw(treeIndex),
-				scale = treeScale(treeIndex),
-			})
-		end
-	end
-end
--- Accent trees inside the district (twisted silhouettes against the moon).
-for i, spot in { { -42, -52 }, { 42, -52 }, { -44, 52 }, { 44, 52 }, { 40, 22 } } do
-	box("accent_tree_" .. i, "solid", P(spot[1], 9, spot[2]), P(3, 18, 3), "CS_Tree_Spiral", {
+-- Boundary: the woods (Dressing.luau scatters a layered wood band with trunk colliders), and
+-- invisible walls behind them. Accent trees inside the district, one species each.
+local ACCENT_TREES: { { x: number, z: number, asset: string } } = {
+	{ x = -42, z = -52, asset = "CS_Tree_Broad" },
+	{ x = 42, z = -52, asset = "CS_Tree_Dead" },
+	{ x = -44, z = 52, asset = "CS_Tree_Broad" },
+	{ x = 44, z = 52, asset = "CS_Tree_Pine" },
+}
+for i, spot in ACCENT_TREES do
+	box("accent_tree_" .. i, "solid", P(spot.x, 9, spot.z), P(3, 18, 3), spot.asset, {
 		shape = "cylinder",
-		yaw = treeYaw(40 + i),
-		scale = treeScale(40 + i),
+		yaw = (i * 97) % 360,
 	})
 end
 box("bound_n", "boundary", P(0, 20, -114), P(236, 40, 4), nil)
