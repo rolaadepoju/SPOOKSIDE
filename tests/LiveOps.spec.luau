@@ -31,33 +31,22 @@ return {
 		local hub = Fakes.platform()
 		hub.join(1)
 		hub.join(2)
-		Expect.truthy(
-			hub.request(
-				1,
-				"report.submit",
-				{ targetUserId = 2, category = "harassment", note = "  said\nmean things  " }
-			).ok
-		)
-		local report = hub.ctx.reports.submitted[1]
-		Expect.equal(report.note, "said mean things")
-		Expect.equal(report.placeRole, "Hub")
-		Expect.equal(report.jobId, "job-hub-1")
+		local function report(payload: any): string?
+			hub.ctx.clock.advance(30) -- stay under the report rate limit
+			return hub.request(1, "report.submit", payload).code
+		end
 		Expect.equal(
-			hub.request(1, "report.submit", { targetUserId = 2, category = "harassment" }).code,
-			"REPORT_INVALID"
+			report({ targetUserId = 2, category = "harassment", note = "  said\nmean things  " }),
+			nil
 		)
-		Expect.equal(
-			hub.request(1, "report.submit", { targetUserId = 1, category = "cheating" }).code,
-			"REPORT_INVALID"
-		)
-		Expect.equal(
-			hub.request(1, "report.submit", { targetUserId = 404, category = "cheating" }).code,
-			"REPORT_INVALID"
-		)
-		Expect.equal(
-			hub.request(1, "report.submit", { targetUserId = 2, category = "vibes" }).code,
-			"REPORT_INVALID"
-		)
+		local submitted = hub.ctx.reports.submitted[1]
+		Expect.equal(submitted.note, "said mean things")
+		Expect.equal(submitted.placeRole, "Hub")
+		Expect.equal(submitted.jobId, "job-hub-1")
+		Expect.equal(report({ targetUserId = 2, category = "harassment" }), "REPORT_INVALID") -- cooldown
+		Expect.equal(report({ targetUserId = 1, category = "cheating" }), "REPORT_INVALID") -- self
+		Expect.equal(report({ targetUserId = 404, category = "cheating" }), "REPORT_INVALID") -- never seen
+		Expect.equal(report({ targetUserId = 2, category = "vibes" }), "REPORT_INVALID")
 		-- Daily cap, independent of the request rate limit.
 		local ledger = ReportPolicy.newLedger()
 		for target = 10, 10 + ReportPolicy.DAILY_CAP - 1 do
@@ -66,10 +55,7 @@ return {
 		Expect.equal(ReportPolicy.check(ledger, 1, 99, "other", true, 10), "dailyCap")
 		Expect.equal(ReportPolicy.check(ledger, 1, 99, "other", true, 86400), nil)
 		hub.ctx.reports.down = true
-		Expect.equal(
-			hub.request(1, "report.submit", { targetUserId = 2, category = "cheating" }).code,
-			"SERVICE_UNAVAILABLE"
-		)
+		Expect.equal(report({ targetUserId = 2, category = "cheating" }), "SERVICE_UNAVAILABLE")
 	end,
 
 	["events: active only inside the window AND switched on in live config"] = function()
