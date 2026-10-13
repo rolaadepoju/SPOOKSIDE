@@ -57,7 +57,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 
 ## Testing
 
-[[TESTING]] index:
+[[TESTING]] index (platform layer: [[PLATFORM_STUDIO_VERIFICATION]]):
 - Blender validation
 - Studio real import
 - single-client runtime

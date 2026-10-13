@@ -94,14 +94,29 @@ New events (additive): `tutorial_started`, `queue_left`, `match_joined` (`joinIn
 
 Ranked: level 10, tutorial, 10 Casual matches, lobby 8–16, fill after 60 s, MMR window 150 (+5/s, max 600), load timeout 45 s, reconnect 90 s. Casual: heartbeat TTL 30 s, join cut-off 30 s, reconnect 120 s. Customs: code TTL 1 h, 1 per host, dev maps off. Party: 4 members, invite 60 s, stale 120 s. Playtime AFK 120 s. Premium re-verify 300 s. New reward flags (`playtimeRewards`, `challenges`, `premiumRewards`, `groupRewards`, `promoRewards`) default **off** with `dailyRewards` and `battlePass` until storage and UI are wired.
 
-## 13. Adapters still to build (engine, Studio-verified)
+## 13. Roblox adapter layer (built, NOT Studio-verified)
 
-1. `Remotes` handlers for party, Custom create/join-by-code, Ranked queue/cancel/Play Again, reward claims (parse → rate limit → policy).
-2. MemoryStore: Casual listings (`match/<id>` heartbeat), Custom codes (`custom/<code>`), Ranked queue and `ranked/slot/<UserId>`.
-3. TeleportService: ReserveServer for Casual/Ranked/Custom, party teleports, retry and Hub fallback, server-written teleport data re-validated on arrival.
-4. Membership facts: `Player.MembershipType` and `PlayerMembershipStatusChanged`; `Player:GetRankInGroup` with the configured group id.
-5. Leaderboard writer (OrderedDataStore all-time, MemoryStore sorted maps for daily/weekly/season).
-6. Spawn groups for 3+ teams (`SpawnGroup` currently knows `teamA`/`teamB`): coordinate with the spawn owner before Hoard.
+```
+client intent ──PlatformRequest──▶ RemoteGateway (schema → presence → rate limit → place role
+                                   → maintenance/flag) ──▶ Handlers (party, match, reward, query)
+                                          │ server facts only
+                     ┌────────────────────┼─────────────────────────────┐
+              pure domains          platform services                Ports (interfaces)
+        (src/shared, §2)     Casual/Custom/Ranked/Reconnect stores,   ──▶ Roblox/ implementations
+                             MatchDirectory, PartyTravel,                  (MemoryStore, Teleport,
+                             TeleportCoordinator, ArrivalRouter,          Groups, DataStore...)
+                             MatchAdmission, Membership, Purchases    ──▶ tests/Fakes (headless)
+```
+
+- Code: `src/server/Platform/` (services, `Handlers/`, `Roblox/`), `src/shared/Platform/` (`ErrorCodes`, `Intents`), boot in `src/server/Systems/PlatformSystem.luau`. The system is **inert** until `Platform/Roblox/PlaceConfig` lists the place's id (empty in git).
+- **MemoryStore maps** (`spk.v1.*`, all TTL'd): `casual` (listing + seat holds, TTL = heartbeat TTL), `customs` (`c:<CODE>`, `h:<host>`), `rankedQueue` (`t:<leader>`, `u:<user>` dedupe), `rankedLeases`, `rankedAssignments` (`a:<user>`, `f:<match>:<user>`), `matches` (`ps:<privateServerId>`, `id:<matchId>`), `reconnect` (`slot:<user>`, Ranked only), `parties` (`p:<partyId>` travel snapshots). No profile data lives there.
+- **Atomicity:** capacity checks and seat holds share one `UpdateAsync`; Ranked lobbies commit only if every ticket flips queued → matched, otherwise they roll back; every transform resets its flags because `UpdateAsync` may re-run it.
+- **Teleports:** `TeleportCoordinator` + `TeleportPolicy` (per-purpose retries and cleanup). A Ranked teleport failure excuses the player (no abandon) and frees their queue.
+- **Profiles:** only through `Roblox/ProfileBridge`, which the persistence layer provides; the platform never loads or saves.
+- **Purchases:** `PurchaseEntitlements` via `ProcessReceipt`, bound only when products are configured; idempotent by PurchaseId; granted only after a successful save.
+- **Client results:** `{ ok, code, data }` with `ErrorCodes`; no access codes, MMR or internals in any payload (asserted by specs).
+- Specs: `tests/Platform*.spec.luau` over `tests/Fakes` (retrying transforms, outages, races, failure injection). Studio checks: [[PLATFORM_STUDIO_VERIFICATION]].
+- FUTURE: cross-server party invites (MessagingService), forwarding analytics to Roblox, Casual region preference (no region data source yet).
 
 ## 14. Open items (UNRESOLVED)
 
