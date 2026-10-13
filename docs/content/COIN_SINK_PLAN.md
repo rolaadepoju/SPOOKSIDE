@@ -42,7 +42,7 @@ Working name: **the Curio Cabinet** (PLACEHOLDER; the Hub lane owns Hub naming).
 | Gifting | POST-EA, see §7 |
 | Prices | Stable. No Coin "sales" in EA; if sales ever happen they are rare, short and never countdown-driven |
 
-**Composition of a drop** (from [[CONTENT_ECONOMY_SCENARIOS]] §6): mostly account-wide Medium items (pumpkin skins, eyelights, podium effects) and Finishes, a Costume or two as the headline, one Prestige skin a season, and a few 2D items. Universal emotes sparingly: they cost more with every monster.
+**Composition of a drop** (from [[CONTENT_ECONOMY_SCENARIOS]] §8): mostly account-wide Medium items (pumpkin skins, eyelights, podium effects) and Finishes, a Costume or two as the headline, one Prestige skin a season, and a few 2D items. Universal emotes sparingly: they cost more with every monster.
 
 ## 4. Price bands (PLACEHOLDER; economy lane decides final values)
 
@@ -70,20 +70,30 @@ Rules:
 
 - A Finish of a skin costs less than the skin itself; a Finish of a non-default skin requires owning that skin.
 - Price by work and desirability, never by artificial scarcity.
-- Low and Medium items near the bottom of their bands, Prestige near the top: it keeps light spenders in and gives surplus holders somewhere to go ([[CONTENT_ECONOMY_SCENARIOS]] §7).
+- Low and Medium items near the bottom of their bands, Prestige near the top: it keeps light spenders in and gives surplus holders somewhere to go ([[CONTENT_ECONOMY_SCENARIOS]] §6, §10).
 - No Coin price above `MAX_COIN_PRICE` (50,000, economy config).
 
 ## 5. Attack unlocks vs cosmetics
 
-Regular players get their first alternative attack around day 5 (2,000 Coins) and their second around day 12. A shop full of cosmetics at EA competes with that.
+In the simulation, regular players unlock their first alternative attack around day 5 (2,000 Coins) and their second around day 12. In this plan they become *eligible* about then, but no alternative ships until the attack lane is ready: no earlier than a few weeks into the preseason ([[EARLY_ACCESS_CONTENT_SLICE]] §5).
 
-- That is a fair choice for the player (attacks are sidegrades), as long as it is visible: the Attack Select and Mastery screens always show the Coin price next to the Mastery requirement.
-- The EA day-1 shop is mostly Low and Medium items, so a first purchase never blocks the first attack for long.
-- Watch (NEEDS TELEMETRY): the share of players eligible for an attack who have bought cosmetics but not the attack after 14 days ([[CONTENT_ANALYTICS_PLAN]] §3).
+- **Before attacks arrive,** the early Coin shop carries the sink alone. By week 3 a regular player holds about 7,000–10,000 Coins.
+- **After they arrive,** attacks compete with cosmetics. That is a fair choice for the player (attacks are sidegrades), as long as it is visible: the Attack Select and Mastery screens always show the Coin price next to the Mastery requirement.
+- **Watch** (NEEDS TELEMETRY): the share of players eligible for an attack who have bought cosmetics but not the attack after 14 days ([[CONTENT_ANALYTICS_PLAN]] §3).
 
-## 6. Grinder and main surplus
+## 6. Surplus: what content can and can't do
 
-Summary of [[CONTENT_ECONOMY_SCENARIOS]] §8: accept a grinder's wallet as pre-saved for the next drop; do not feed it with Coin rewards from content sources; give it Prestige skins, Finishes and account-wide items; add gifting later; re-express the economy's red flag around players content can serve (the P75 balance, the regular cohort's backlog). For one-monster mains, the lever is account-wide items and Finishes for the skins they own.
+From [[CONTENT_ECONOMY_SCENARIOS]] §1 and §10:
+
+- **The gap.** At the current Coin earn rate and the assumed capacity, Coins outrun content. A regular player ends Season 1 holding about 27,000–31,000 Coins with nothing they want to buy.
+- **What content can do:**
+  - spend producer-days where they absorb the most (Finishes, pumpkin skins, eyelights once validated, podium effects, one Prestige skin a season);
+  - price High and Prestige items toward the top of their bands;
+  - never pay Coins from content sources;
+  - add gifting later.
+- **What content can't do:** close the gap alone without about twice the production capacity. The economy lane is asked to size the earn rate to sustainable content (fewer Coins in, never Coins deleted) and to re-express the red flag around players content can serve (the P75 balance, the regular cohort's backlog).
+- **Grinders' wallets** are pre-saved for future drops.
+- **One-monster mains:** their lever is account-wide items and Finishes for the skins they own.
 
 ## 7. Gifting (POST-EA, PRODUCT DECISION REQUIRED)
 

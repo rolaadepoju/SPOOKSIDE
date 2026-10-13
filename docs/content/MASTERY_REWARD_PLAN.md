@@ -1,6 +1,6 @@
 # Monster Mastery reward plan
 
-What each Monster Mastery level gives, when players get there, and how the set scales to every future monster. Back to [[EARLY_ACCESS_CONTENT_SLICE]]. Curve and attack bands: [[ECONOMY]] §6–7 (`Economy/MasteryConfig`, `Economy/AttackEconomy`, economy branch). Concepts: [[MONSTER_SKIN_CONCEPTS]], [[PUMPKIN_AND_SOCIAL_COSMETICS]].
+What each Monster Mastery level gives, when players get there, and how the set scales to every future monster. Back to [[EARLY_ACCESS_CONTENT_SLICE]]. Curve and attack bands: [[ECONOMY]] §6–7 (`Economy/MasteryConfig` and `Economy/AttackEconomy` on the economy branch; `Meta/MonsterMastery` is in `src/shared`). Concepts: [[MONSTER_SKIN_CONCEPTS]], [[PUMPKIN_AND_SOCIAL_COSMETICS]].
 
 Tags: LOCKED / BASELINE CANDIDATE / PLACEHOLDER / NEEDS TELEMETRY / PRODUCT DECISION REQUIRED. This plan does not change the Mastery curve, the match share or the attack bands.
 
@@ -43,7 +43,7 @@ Tags: LOCKED / BASELINE CANDIDATE / PLACEHOLDER / NEEDS TELEMETRY / PRODUCT DECI
 Day of the season each Mastery level is reached (model: matches per week × 100 XP × the monster's share of play; curve 500 / 1,250 / 2,250 / 3,500 / 5,000 / 7,500 / 10,500 / 14,500 / 20,000). `*` = after a 56-day season. DERIVED and NEEDS TELEMETRY; calibrated against the balance report in CONTENT_ECONOMY_SCENARIOS.md.
 <!-- content-economy:end mastery-timing -->
 
-**Correction to an input.** The brief says a one-monster main reaches Mastery 10 in about two months. The economy lane's own numbers say otherwise: a regular player who plays *only* one monster gets about 5,200 Mastery XP a week and reaches Mastery 10 around **day 27**. "About two months" is the regular player who plays a favourite *half* the time (day 54), which is the simulation's default "explore" style. The model reproduces the report's first-alternative days and best Mastery levels ([[CONTENT_ECONOMY_SCENARIOS]] §2), so this is a reading of the same data, not a new curve. Content consequence: **Mastery 10 rewards must exist about four weeks after EA**, not eight (grinders rotating all four reach it on every monster around day 19).
+**Correction to an input.** The brief says a one-monster main reaches Mastery 10 in about two months. The economy lane's own numbers say otherwise: a regular player who plays *only* one monster gets about 5,200 Mastery XP a week and reaches Mastery 10 around **day 27**. "About two months" is the regular player who plays a favourite *half* the time (day 54), which is the simulation's default "explore" style. No report anchor covers a pure main's Mastery 10 directly. But the per-match Mastery rate the model uses is checked against the report: the rotating player's Mastery-limited first alternative, and season-end best Mastery for casual, regular and grinder ([[CONTENT_ECONOMY_SCENARIOS]] §2). The day-27 figure is that same rate at a 100% share. It is a reading of the same data, not a new curve, and the model sits within about a day of the report's medians, so use the earlier end for deadlines. Content consequence: **Mastery 10 rewards must exist about four weeks after EA**, not eight (grinders rotating all four reach it on every monster around day 19).
 
 **Content deadlines that follow** (from EA day 1, PLACEHOLDER until telemetry):
 
@@ -54,6 +54,8 @@ Day of the season each Mastery level is reached (model: matches per week × 100 
 | M6–M7 (title, Finish) | day 5–10 | end of week 1–2 |
 | M8–M9 (pose, eyelight) | day 10–19 | end of week 2–3 |
 | M10 (Inkwork skin, epithet, gilded stamp) | day 19–27 | end of week 3–4 |
+
+**Can production meet it?** Not quite, at the assumed 2 producer-equivalents. The Mastery set (built right after the day-1 list, alongside Hallows' Eve) completes about **week 4.3** ([[CONTENT_ECONOMY_SCENARIOS]] §3). That is a few days after the first mains reach Mastery 10 and about 1.5 weeks after grinders do; the "Arrives in update" state covers the gap. At 3 producer-equivalents the set completes about week 2.5, on time. Either way, Mastery comes before shop drops in the build order.
 
 ## 3. Mastery 1–10 structure (BASELINE CANDIDATE)
 
@@ -67,7 +69,7 @@ Day of the season each Mastery level is reached (model: matches per week × 100 
 | 6 | **Mid attack eligibility** + **Title** | account-wide title | second sidegrade; a stronger title | LOW (+ attack lane) |
 | 7 | **Mastery Finish** of the default skin | this monster | the first in-match visible change of look | LOW |
 | 8 | **Specialist attack eligibility** + **Signature victory pose** | this monster | Top 3 presence | MEDIUM |
-| 9 | **Mastery eyelight** (exclusive to this monster) | this monster | a subtle signal that the player really knows this monster | LOW (needs Eyelight approval; fallback: second banner) |
+| 9 | **Mastery eyelight**: a monster-only *pattern* (colour + rim/two-tone), never sold in the shop | this monster | a subtle signal that the player really knows this monster | LOW–MEDIUM (needs Eyelight approval and validation, [[COSMETIC_SYSTEM_PLAN]] §3.1; fallback: second banner) |
 | 10 | **Inkwork skin** + **epithet title** + **gilded sigil stamp** (+ Mastery 10 banner frame when frames exist) | skin: this monster; title, stamp: account-wide | the prestige moment: you *are* The Hunchback Hunter | MEDIUM–HIGH |
 
 **Per monster:** 3 titles, 1 banner, 2 stamps, 1 signature emote, 1 Finish, 1 signature pose, 1 eyelight, 1 skin = 11 items, of which 4 need 3D or animation (emote, Finish, pose, skin).
@@ -96,12 +98,12 @@ Handoff: the economy lane owns `REWARD_PLAN` ([[CONTENT_IMPLEMENTATION_HANDOFF]]
 | 6 Title | Moon-Howler | Brim Reaper | Sticky Fingers | Rattletrap |
 | 7 Finish | Moonlit | Nightshade | Sugar Glass | Fossil |
 | 8 Pose | Tail Flag | Hat Tower | Taffy Spiral | Wrong Way Round |
-| 9 Eyelight | Wolfsbane (violet) | Sage Hex (pale green) | Wisp (lavender) | Bone Candle (cream) |
+| 9 Eyelight | Wolfsbane (violet core, cream rim) | Sage Hex (sage two-tone) | Wisp (lavender core, pale rim) | Bone Candle (cream core, amber rim) |
 | 10 Skin | Inkwork Wolf | Inkwork Witch | Inkwork Ghost | Inkwork Skeleton |
 | 10 Title | The Hunchback Hunter | The Hat That Walks | The Taffy Phantom | The Rattle Bruiser |
 | 10 Stamp | Gilded Wolf Sigil | Gilded Hat Sigil | Gilded Taffy Sigil | Gilded Skull Sigil |
 
-Eyelight colours still need the palette validation in [[COSMETIC_SYSTEM_PLAN]] §3.1 (Sage Hex against the Ghost's mint, Bone Candle against white blow-out).
+Eyelights still need the route and palette validation in [[COSMETIC_SYSTEM_PLAN]] §3.1: Sage Hex against the Ghost's mint, Bone Candle against white blow-out, and every pattern on all four monsters.
 
 ## 5. Attack eligibility and alternatives
 

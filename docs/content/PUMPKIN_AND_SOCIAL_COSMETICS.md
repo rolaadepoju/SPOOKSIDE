@@ -20,7 +20,7 @@ Keep the Pumpkin has **one shared objective**. Whose skin does it wear?
 
 **Recommendation:** Option A at EA, plus two places where everyone sees your choice:
 
-1. **Top 3 podium:** each podium player holds their own pumpkin skin as a trophy prop (the *Pumpkin Hoist* victory pose and the default poses use it).
+1. **Top 3 podium:** each podium player's own pumpkin skin sits on their plinth as a trophy; the *Pumpkin Hoist* victory pose lifts it overhead.
 2. **Locker and profile card:** your pumpkin sits on your player card.
 
 Option B is a post-EA experiment only if a 16-player readability test shows steals stay readable through the swap (it would need the loose pumpkin to always show the default, so "default-looking = up for grabs" stays a rule). Team modes (Capture's home pumpkins) are a separate decision when those modes are built.
@@ -32,6 +32,7 @@ Option B is a post-EA experiment only if a 16-player readability test shows stea
 | Carved openings glow in the objective's orange; the Lit Fuse glow and its orange→red ramp are untouched and smooth | The glow *is* the objective read (art bible §5, rig contract §11) |
 | Squat round pumpkin silhouette within about ±10% of the default's bounds; stem and accessories ≤ about 15% of the height (PLACEHOLDER numbers, set from the real pumpkin mesh) | Approximate gameplay silhouette; a carried pumpkin must still sit in the carry volume |
 | Fuse anchor at the same place; stem restyles never hide it | Fuse readability |
+| Nothing on or around the stem that reads as a wick, candle, lamp or flame, and no numbers or text near it | The stem is where the Lit Fuse lives; a second "flame" or a number there reads as fuse or countdown information |
 | Carry beacon, curl tether, loose-state ground marker and pickup prompt untouched | Recognizable pickup state |
 | Never look like the map's muted, unlit decor pumpkins (the Crooked Suburb kit keeps decor pumpkins muted and non-glowing) | Decor must never be confused with the objective |
 | No element that suggests a timer (clock faces, hourglasses, countdown numbers) | Would be read as fuse information |
@@ -43,15 +44,15 @@ Option B is a post-EA experiment only if a 16-player readability test shows stea
 
 | Pumpkin skin | Concept | Source | Window |
 |---|---|---|---|
-| **Tallow Pumpkin** | wax-dripped shell, a ring of short unlit candle stubs around the stem | Coin shop (Medium) | EA |
+| **Tallow Pumpkin** | wax-dripped shell with frozen drips running down from the shoulders; a plain waxy stem, no wicks or candles | Coin shop (Medium) | EA |
 | **Patchwork Pumpkin** | stitched quilt-fabric shell, button stem, darned seams | Coin shop | EA |
-| **Hallows' Lantern** | the classic crooked-grin jack, candle-stub stem, deeper carving | Hallows' Eve event shop (returns yearly) | Preseason (Halloween 2026) |
-| **Porchlight Pumpkin** | a tiny brass porch lamp for a stem, a house-number plaque "13" | RolaWorks group reward (recommended, [[PREMIUM_AND_GROUP_REWARDS]]) | Preseason |
+| **Hallows' Lantern** | the classic crooked-grin jack with deeper carving and a tall stem that ends in a Curl | Hallows' Eve event shop (returns yearly) | Preseason (Halloween 2026) |
+| **Porchlight Pumpkin** | carved like a little lit house (windows and a round door, glowing with the objective's own light), a brass letterbox slot, a woven welcome-mat band around the base; the stem untouched | RolaWorks group reward (recommended, [[PREMIUM_AND_GROUP_REWARDS]]) | Preseason |
 | **Inkwell Pumpkin** | ink-black shell with bone-cream line art, an ink-drip stem | Coin shop | Preseason (full plan) |
 | **Wax-Sealed Pumpkin** | twine-wrapped, a plum wax seal on the front | S1 pass premium tier 5 | S1 |
 | **Parcel Pumpkin** | brown-paper wrapped, string bow, stamped "THIS SIDE BOO" | S1 pass free tier 12 | S1 |
 | **Dead Letter Pumpkin** | envelope-paper shell with a crooked address, a quill stem | S1 pass premium tier 37 | S1 |
-| **Season Seal Pumpkin** | ink-black shell carved with the season sigil, gilt rim | Ranked, Gold and above ([[RANKED_REWARD_PLAN]]) | S1 |
+| **Season Seal Pumpkin** | ink-black shell carved with the season sigil, gilt rim | Ranked, Diamond and above ([[RANKED_REWARD_PLAN]]) | S1 |
 | **Hoarfrost Pumpkin** | frosted shell, icicle-curl stem, warm glow inside | Longest Night event shop | S1 |
 | **Old Keeper** | a worn, moss-patched, much-loved pumpkin | Milestone: long career possession time | S1 (full plan) |
 | **Bone China Pumpkin** | glazed porcelain, gold-mended cracks | Prestige shop line | S2+ |
@@ -66,6 +67,7 @@ Rejected: turnip or gourd shapes that leave the round silhouette, glass or see-t
 
 - **Length:** 1.5–3 s; loops end by 6 s or on any input. No long forced loops.
 - **Where:** Hub, pre-match, results, and in a live match only while not carrying and not ragdolled; any movement or action input cancels it.
+- **No attack look-alikes in live matches:** an emote that mimics an attack's read (the Skeleton's *Lose Your Head* looks like Rattle Apart) is Hub, pre-match and results only.
 - **Never gameplay:** emotes play on the client skin; the gameplay body, hitbox and timing are unaffected.
 - **Audio:** ≤ 1 s, its own audio category, mutable per player, rate-limited (PLACEHOLDER: one emote sound per 8 s per player).
 - **Rate limit:** server-validated cooldown (PLACEHOLDER: 2 s between emotes).
@@ -98,7 +100,7 @@ Rejected: turnip or gourd shapes that leave the round silhouette, glass or see-t
 | **Stir the Air** | Witch | personality | the casting hand stirs an invisible cauldron, a curl of smoke rises | Coin shop |
 | **Taffy Stretch** | Ghost | personality | stretches tall like pulled taffy and snaps back | Mastery 5 |
 | **Peekaboo** | Ghost | gag | hides behind its own tail curl, peeks out | Coin shop |
-| **Lose Your Head** | Skeleton | gag | the skull pops off, bounces once, is caught and screwed back on | Mastery 5 |
+| **Lose Your Head** | Skeleton | gag | the skull pops off, bounces once, is caught and screwed back on (not in live matches) | Mastery 5 |
 | **Rib Xylophone** | Skeleton | personality | plays a short tune on its ribs (≤ 1 s audio) | Coin shop |
 
 Paired emotes (high-fives, hugs) are POST-EA: they need synchronised positioning and a consent prompt.
@@ -107,7 +109,9 @@ Paired emotes (high-fives, hugs) are POST-EA: they need synchronised positioning
 
 Shown in the Top 3 to everyone in the match ([[PRESENTATION_ARCHITECTURE]] §5): never 16 hero animations, 1st strongest. A pose is 2–4 s, ends on a held key pose for the camera, and keeps the face readable.
 
-### 3.1 Defaults (MUST for EA, joint with the presentation lane)
+### 3.1 Defaults (HIGH VALUE, preseason after the Mastery set, joint with the presentation lane)
+
+A custom victory clip is not required at EA ([PROJECT_STATE.md](../../PROJECT_STATE.md): "the victory slot is supported, with no custom clip required"), so these follow the Mastery set (about weeks 5–7 at the assumed capacity) and the generic fallback covers Top 3 until then.
 
 | Monster | Default pose |
 |---|---|
@@ -153,7 +157,7 @@ Rules: ≤ 20 characters; no rarity words; no meme slang that dates; no edgy or 
 
 - **Mastery:** Werewolf *Night Prowler* (M2), *Moon-Howler* (M6), *The Hunchback Hunter* (M10). Witch *Hexling*, *Brim Reaper*, *The Hat That Walks*. Ghost *Taffy Thief*, *Sticky Fingers*, *The Taffy Phantom*. Skeleton *Bonehead*, *Rattletrap*, *The Rattle Bruiser*.
 - **Ranked:** *S1 Diamond*, *S1 Master*, *S1 Nightmare*, *S1 Legend*.
-- **Pass (S1):** *Postmarked*, *Return to Sender*, *First Class*, *Night Courier*; free: *Pen Pal*, *Special Delivery*, *Night Post*, *Midnight Mail* (tier 50, every finisher).
+- **Pass (S1):** *Postmarked*, *Wrong Address*, *First Class*, *Express Post*; free: *Pen Pal*, *Letter Opener*, *Night Post*, *Midnight Mail* (tier 50, every finisher).
 - **Milestones:** *Pumpkin Keeper* (career possession hours), *Butterfingers* (forced drops survived, opt-in joke), *Fuse Dancer* (Lit Fuse bursts), *Long Haul* (longest possession), *Regular* (official matches played).
 - **Events:** *Lantern Carver* (Hallows' Eve), *Candle Keeper* (Longest Night), *Moth Chaser* (Moth Moon), *Fairgoer* (Firefly Fair).
 - **Founder / community:** *First Night* (founder), *Good Neighbor* (group, optional).
@@ -195,7 +199,7 @@ Postage-style marks (runtime `ProfileBadge`, three slots). A season's pass stamp
 | **Leaf Twirl** | a spiral of plum and amber leaves | Hallows' Eve / autumn |
 | **Bat Garland** | a paper-cut bat garland unfolds across the top of the podium | Coin shop |
 | **Moth Mail** | letters and paper moths flutter up and away | S1 pass premium tier 20 |
-| **Seal Stamp** | a giant wax seal presses down on the plinth and cracks into petals (no shake) | Ranked Platinum, per season sigil |
+| **Wax Press** | a giant wax seal presses down on the plinth and cracks into petals (no shake) | Ranked Platinum, per season sigil |
 | **Carved Plinth** | the plinth rises as carved storybook stone with the winner's monster sigil | Ranked Master (recurring) |
 | **Nightmare Bloom** | violet-black ink blooms behind the winner, two ember eyes open in it | Ranked Nightmare (recurring) |
 | **Legend's Moon** | a huge crooked moon fills the backdrop with the season sigil | Spookside Legend (recurring) |

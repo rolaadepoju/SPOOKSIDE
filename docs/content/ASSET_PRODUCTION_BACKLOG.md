@@ -68,34 +68,54 @@ Every account-wide emote or pose needs a version for every monster, so each one 
 ## 4. Production load against capacity
 
 <!-- content-economy:begin production -->
-| Build window (plan) | 3D | Anim | VFX | 2D | Total producer-days | Available (2 × 4 d/wk) | Producer-equivalents needed | Weeks it takes at 2 producer-equivalents |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| EA day 1 (lean) | 3.0 | 3.0 | 1.0 | 7.7 | **14.7** | 8.0 | 3.7 ⚠ | 1.8 |
-| EA day 1 (full) | 3.0 | 3.0 | 1.0 | 7.7 | **14.7** | 8.0 | 3.7 ⚠ | 1.8 |
-| Preseason (EA to S1) (lean) | 54.5 | 15.2 | 5.8 | 14.9 | **90.3** | 64.0 | 2.8 ⚠ | 11.3 |
-| Preseason (EA to S1) (full) | 67.0 | 26.3 | 5.8 | 16.5 | **115.6** | 64.0 | 3.6 ⚠ | 14.4 |
-| Season 1 (lean) | 30.5 | 8.2 | 13.0 | 13.8 | **65.5** | 64.0 | 2.0 ⚠ | 8.2 |
-| Season 1 (full) | 55.0 | 17.7 | 13.0 | 16.5 | **102.1** | 64.0 | 3.2 ⚠ | 12.8 |
-| Each later season (steady state) (lean) | 34.0 | 11.2 | 6.8 | 14.1 | **66.0** | 64.0 | 2.1 ⚠ | 8.3 |
-| Each later season (steady state) (full) | 62.5 | 16.9 | 6.8 | 16.8 | **102.9** | 64.0 | 3.2 ⚠ | 12.9 |
+| Work package (plan) | 3D | Anim | VFX | 2D | Producer-days | Weeks at 2 producer-equivalents | Producer-equivalents for an 8-week season |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| EA day-1 list (lean) | 3.0 | 0.0 | 0.0 | 7.7 | **10.7** | 1.3 | — |
+| EA day-1 list (full) | 3.0 | 0.0 | 0.0 | 7.7 | **10.7** | 1.3 | — |
+| Mastery set (M5–M10, all four) and Hallows' Eve (lean) | 21.5 | 7.0 | 1.0 | 2.2 | **31.7** | 4.0 | — |
+| Mastery set (M5–M10, all four) and Hallows' Eve (full) | 21.5 | 7.0 | 1.0 | 2.2 | **31.7** | 4.0 | — |
+| Other preseason drops (shop, events, group, milestones) (lean) | 11.0 | 3.0 | 2.8 | 3.8 | **20.6** | 2.6 | — |
+| Other preseason drops (shop, events, group, milestones) (full) | 20.5 | 11.2 | 2.8 | 5.4 | **39.8** | 5.0 | — |
+| Season 1 pass (built in the preseason) (lean) | 20.5 | 8.2 | 2.3 | 10.1 | **40.9** | 5.1 | — |
+| Season 1 pass (built in the preseason) (full) | 30.5 | 11.2 | 2.3 | 10.1 | **54.0** | 6.7 | — |
+| Season 1 in-season (shop, Ranked, and the S2 pass) (lean) | 27.5 | 8.2 | 12.5 | 13.2 | **61.3** | 7.7 | 1.9 |
+| Season 1 in-season (shop, Ranked, and the S2 pass) (full) | 49.5 | 17.7 | 12.5 | 15.8 | **95.5** | 11.9 | 3.0 ⚠ |
+| Each later season (shop, event, Ranked, next pass) (lean) | 32.5 | 11.2 | 6.5 | 13.6 | **63.7** | 8.0 | 2.0 |
+| Each later season (shop, event, Ranked, next pass) (full) | 62.5 | 16.9 | 6.5 | 16.3 | **102.1** | 12.8 | 3.2 ⚠ |
 
-Build window = when content must be made: the S1 pass is built in the preseason, and Season 1 also builds the next season's pass. Window lengths: EA day 1 1 week, preseason 8, seasons 8 (PLACEHOLDER). Effort per item is PLACEHOLDER (content-plan.json `kinds`); attacks are the gameplay lane's and excluded. ⚠ = needs more than the assumed capacity (2 producer-equivalents, PLACEHOLDER).
+Content art and animation only (Figma screens, code and uploads are not counted: see ASSET_PRODUCTION_BACKLOG.md §4). Effort per item and capacity (2 producer-equivalents × 4 days a week) are PLACEHOLDER. ⚠ = a season needs more than the assumed capacity. Attacks are the gameplay lane's and excluded.
 <!-- content-economy:end production -->
 
-**Reading it.**
+**Reading it (at the assumed 2 producer-equivalents; dates in [[CONTENT_ECONOMY_SCENARIOS]] §3):**
 
-- **EA day 1 is overbooked.** The P0 list is about 15 producer-days with about a week left before the October 18–21 target: about four producer-equivalents in parallel. The **day-1 floor** (if the date holds with about two producer-equivalents): every P0 2D item (titles, stamps, banners from one template, founder, Premium welcome), one shop pumpkin skin and the shop eyelights if validated, about 10 producer-days; the second pumpkin skin and any default victory pose the presentation lane has not already made follow in week one.
-- **The preseason is the crunch.** It completes Mastery (Inkwork skins included), stocks the shop and builds the whole S1 pass at once: about 90 producer-days lean, 116 full. At 2 producer-equivalents, Season 1 starts about **11 weeks** after EA (lean) or about 14 (full). Recommendation: start S1 when its pass content passes QA, expected early January 2027 at 2 producer-equivalents.
-- **Steady seasons:** the lean plan fits about 2 producer-equivalents on 8-week seasons; the full plan needs about 3.
+- **EA day 1 is tight.** The day-1 list is about 11 producer-days, about 1.3 weeks from today, so it lands a few days after an October 18–21 launch even with nothing else competing.
+  - If the date must hold, the floor is every P0 2D item (titles, stamps, banners from one template, founder, Premium welcome) plus one shop pumpkin skin: about 9 producer-days.
+  - The second pumpkin skin follows in week 1, then Hallows' Eve, then the Mastery set.
+- **Mastery comes first after that.** With Hallows' Eve, the Mastery set takes until about week 4.3: a few days after the first mains reach Mastery 10 (day 27) and about 1.5 weeks after grinders do (day 19).
+- **The preseason is the crunch.** It completes Mastery, stocks the shop and builds the whole S1 pass. That is about 104 producer-days lean and 136 full, counted from the day-1 list to the end of the pass.
+  - At 2 producer-equivalents, Season 1 can start about **week 12** (lean, mid-January 2027) or **week 16** (full, mid-February).
+  - Recommendation: start S1 when every tier is live and has passed QA, and treat these dates as the earliest possible.
+- **Steady seasons:** the lean plan needs about 2.0 producer-equivalents on 8-week seasons, right at the assumed capacity with no slack. The full plan needs about 3.2.
 
 **Capacity ladder (BASELINE CANDIDATE):**
 
-| Capacity | What fits |
-|---|---|
-| ~1.5 producer-equivalents | Lean plan on 10–11-week seasons, preseason about 15 weeks; fewer pass stamps; shop carried by Finishes, pumpkin skins and eyelights |
-| ~2 | Lean plan on 8-week seasons; S1 about 11 weeks after EA |
-| ~3 | Full plan on 8-week seasons; S1 about 9–10 weeks after EA |
-| ~4 | Full plan with S1 about 8 weeks after EA |
+| Capacity | Season 1 can start | Steady seasons |
+|---|---|---|
+| ~1.5 producer-equivalents | week 16 (lean) / 22 (full) | lean plan on about 10–11-week seasons |
+| ~2 | week 12 (lean) / 16 (full) | lean plan on 8-week seasons, no slack |
+| ~3 | week 8 (lean) / 10 (full) | full plan on 8-week seasons, just short (3.2 needed) |
+| ~4 | week 6 (lean) / 8 (full) | full plan with slack |
+
+**Work this model does not count** (all of it comes on top of the dates above):
+
+- **Figma.** The design system plus the Shop, Locker, Mastery, Battle Pass, profile-card and reward screens, each in Desktop, Mobile and Console frames. The Figma file is blank today, and no production GUI ships before Figma approval (LOCKED, [[FIGMA_UX_MAP]]).
+- **Code** ([[CONTENT_IMPLEMENTATION_HANDOFF]] Phases A–H):
+  - catalog metadata, Locker preview and the shop purchase flow (`Meta/CoinSpend` is not yet integrated);
+  - the client-side pumpkin-skin swap;
+  - Mastery content data;
+  - the Eyelight schema and migration, if approved.
+- **Studio validation** for eyelights, pumpkin-skin readability and every skin's 2-client gate.
+- **Upload approvals and imports** for every asset (developer approval required).
 
 ## 5. Shared material and variation strategy (BASELINE CANDIDATE)
 
@@ -105,7 +125,7 @@ The Crooked Suburb kit proves the pattern: one painted-gradient swatch atlas and
 |---|---|---|
 | Monster skins | One 1024² colour atlas + 512² roughness + a small emissive face/eye texture per skin, as the defaults (≤ 2 `SurfaceAppearance`s) | Characters need authored painting; proven path |
 | **Finishes** | Swap only the colour map; reuse the skin's roughness and emissive maps | One extra 1024² texture per Finish, nothing else |
-| Tint-mask Finishes | `SurfaceAppearance` with `AlphaMode` Overlay lets the part colour show through transparent areas of the colour map. TO VALIDATE: probably too flat for hero Finishes; fine for simple accent recolours | Zero-texture variation where it holds up |
+| Tint-mask Finishes | `SurfaceAppearance` alpha-masked colouring: `AlphaMode` Overlay shows the part colour through transparent areas of the colour map, and newer engine versions add a tint-mask mode with a `SurfaceAppearance` colour. Check the current API reference before relying on either. TO VALIDATE in Studio: probably too flat for hero Finishes, fine for simple accent recolours | Zero-texture variation where it holds up |
 | Costume accessories | Bake accessories into the skin's own atlas when the budget allows; otherwise one 512² accessory atlas per family | Keeps the skin at ≤ 2 `SurfaceAppearance`s (rig contract §10) |
 | Pumpkin skins | A shared **pumpkin kit atlas** (1024² swatch grid like `CS_Kit2`: shells, stems, twine, wax, paper, glaze), one material; hero pumpkins may add a 512² detail map | Most pumpkin skins become mesh + swatch choices |
 | Eyelights | `EmissiveTint` / `EmissiveStrength` on the existing eye material; no texture | Free in memory |
@@ -123,64 +143,69 @@ Classes: **P0** required before EA · **P1** strongly improves retention and dep
 <!-- content-economy:begin backlog-summary -->
 | Priority | Skins | Finishes | Pumpkin skins | Emotes and poses | Podium effects | Eyelights | 2D (titles, stamps, banners) | Alternative attacks | Producer-days (lean / full) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P0 | 0 | 0 | 2 | 4 | 0 | 4 | 35 | 0 | 14.7 / 14.7 |
-| P1 | 5 / 6 | 8 | 2 / 3 | 8 / 11 | 1 | 6 | 29 / 41 | 4 | 46.3 / 61.6 |
-| P2 | 5 / 7 | 0 / 9 | 6 / 8 | 3 / 9 | 6 | 4 | 83 | 4 | 69.6 / 102.1 |
-| P3 | 5 / 8 | 2 / 11 | 6 / 7 | 4 / 8 | 3 | 3 | 72 / 85 | 4 | 66.0 / 102.9 |
+| P0 | 0 | 0 | 2 | 0 | 0 | 0 | 35 | 0 | 10.7 / 10.7 |
+| P1 | 5 / 7 | 8 | 3 / 4 | 12 / 15 | 1 | 7 | 35 / 47 | 4 | 52.2 / 71.5 |
+| P2 | 5 / 6 | 0 / 9 | 5 / 7 | 3 / 9 | 6 | 2 | 78 | 4 | 64.0 / 95.4 |
+| P3 | 5 / 8 | 2 / 11 | 7 | 4 / 8 | 3 | 2 | 71 / 84 | 0 | 63.7 / 102.1 |
 
 Cells show lean / full where they differ. P3 is one later season's steady drop.
 <!-- content-economy:end backlog-summary -->
 
-### 6.1 P0: required before Early Access
+### 6.1 P0: required before Early Access (only where its screen exists at EA)
 
 | Item | Category | Qty | Complexity | Dependency | Source | Why it matters |
 |---|---|---|---|---|---|---|
-| Default victory poses | Animation | 4 (one per monster) | MEDIUM | Presentation lane's Top 3; clip workflow | default | Top 3 is a LOCKED presentation pillar |
-| Shop titles / stamps / banners | 2D | 6 / 6 / 4 | LOW | Figma design system, banner template, minimal shop | Coin shop | First Coin purchases on day 1 |
-| Mastery M2 / M6 titles, M3 banners, M4 stamps | 2D | 8 / 4 / 4 | LOW | Mastery claim screen | Mastery | Mains reach M2–M4 on days 1–3 |
-| Shop pumpkin skins: Tallow, Patchwork | 3D | 2 | LOW–MEDIUM | Pumpkin skin display (viewer's own), readability rules, pumpkin kit atlas | Coin shop | Roster-independent sink; the game's icon |
-| Shop eyelights | VFX | 4 | LOW | Eyelight approval + Studio validation | Coin shop | Cheapest wanted sink; carved-light signature |
-| First Night stamp + title | 2D | 2 | LOW | Promo campaign with a window | founder | Eligibility starts on day 1 |
-| Moonlit Card banner | 2D | 1 | LOW | Premium claim | Premium | Premium welcome |
+| Shop titles / stamps / banners | 2D | 6 / 6 / 4 | LOW | Figma design system, banner template, Shop screen | Coin shop | First Coin purchases on day 1 |
+| Mastery M2 / M6 titles, M3 banners, M4 stamps | 2D | 8 / 4 / 4 | LOW | Mastery screen and claims | Mastery | Mains reach M2–M4 on days 1–3 |
+| Shop pumpkin skins: Tallow, Patchwork (floor: one) | 3D | 2 | LOW–MEDIUM | Pumpkin skin display (viewer's own), readability rules, pumpkin kit atlas | Coin shop | Roster-independent sink; the game's icon |
+| First Night stamp + title | 2D | 2 | LOW | Promo campaign (window + `minLevel`) | founder | The founder window opens on day 1 |
+| Rooftop Moon banner | 2D | 1 | LOW | Premium claim | Premium | Premium welcome |
 
-### 6.2 P1: preseason (EA → S1)
+### 6.2 P1: preseason (EA → S1), in build order
 
 | Item | Category | Qty | Complexity | Dependency | Source | Why it matters |
 |---|---|---|---|---|---|---|
-| Mastery M5 signature emotes | Animation | 4 | MEDIUM | Emote slots, Locker | Mastery | Due end of week 1 |
-| Mastery M7 Finishes | 3D texture | 4 | LOW | Finish support in the skin catalog | Mastery | Due weeks 1–2 |
-| Mastery M8 signature poses | Animation | 4 | MEDIUM | Top 3 cosmetics | Mastery | Due weeks 2–3 |
-| Mastery M9 eyelights | VFX | 4 | LOW | Eyelight approval | Mastery | Due weeks 2–3 |
-| Mastery M10 Inkwork skins + titles + gilded stamps | 3D, 2D | 4 + 4 + 4 | MEDIUM | Skin pipeline | Mastery | Mains reach M10 about day 27, grinders day 19 |
-| Hallows' Eve: free title, stamps, banner; Hallows' Lantern pumpkin, title, stamp in the event shop | 2D, 3D | 4 + 3 | LOW | Event window and quest chain | event | Halloween lands about 10 days after EA |
+| Hallows' Eve: free title, stamps, banner; Hallows' Lantern pumpkin, title, stamp in the event shop | 2D, 3D | 4 + 3 | LOW | Event window and quest chain | event | Halloween lands about 10 days after EA; ready around October 26 at 2 producer-equivalents |
+| Mastery M5 signature emotes | Animation | 4 | MEDIUM | Emote slots, Locker | Mastery | First mains arrive around day 5 |
+| Mastery M7 Finishes | 3D texture | 4 | LOW | Finish support in the skin catalog | Mastery | Day 7–10 |
+| Mastery M8 signature poses | Animation | 4 | MEDIUM | Top 3 cosmetics | Mastery | Day 10–14 |
+| Mastery M9 eyelights (fallback: a second banner) | VFX | 4 | LOW–MEDIUM | Eyelight approval and validation | Mastery | Day 14–19 |
+| Mastery M10 Inkwork skins + titles + gilded stamps | 3D, 2D | 4 + 4 + 4 | MEDIUM | Skin pipeline | Mastery | Mains reach M10 about day 27, grinders day 19; done about week 4.3 at 2 producer-equivalents |
+| Default victory poses | Animation | 4 (one per monster) | MEDIUM | Presentation lane's Top 3 | default | The generic fallback covers Top 3 until then |
 | Shop Finishes: Ember Ash, Inkcap, Smoke Quartz, Bog Oak | 3D texture | 4 | LOW | Finish support | Coin shop | Main-friendly sink |
 | Shop Costume: Plush Prowler (lean), Wind-Up Bruiser (full) | 3D | 1–2 | MEDIUM | Skin pipeline | Coin shop | First shop skins |
 | Shop podium effect: Candle Ring | VFX | 1 | MEDIUM | Top 3 cosmetics | Coin shop | High-band account-wide sink |
-| Shop eyelights / 2D (2 titles, 3 stamps, 2 banners) | VFX, 2D | 2 + 7 | LOW | — | Coin shop | Steady weekly drops |
+| Shop eyelights (if validated) / 2D (2 titles, 3 stamps, 2 banners) | VFX, 2D | 3 + 7 | LOW | — | Coin shop | Steady weekly drops |
 | Shop universal emotes, universal pose, Inkwell pumpkin (full plan) | Animation, 3D | 2 + 1 + 1 | MEDIUM | — | Coin shop | Depth if capacity allows |
 | Porchlight Pumpkin | 3D | 1 | LOW–MEDIUM | Group id configured | group | Community reward |
 | Milestone titles and stamps | 2D | 4 + 4 | LOW | Milestone list | milestone | Long-term goals |
-| Ranked preseason seals and titles (if Ranked ships at EA) | 2D | 9 + 3 | LOW | Ranked preseason | Ranked | Ranked identity from day 1 |
+| Longest Night: free title, stamps, banner; Hoarfrost Pumpkin, title, stamp in the event shop; Hoarfrost Wolf (full) | 2D, 3D | 4 free + 3–4 shop | LOW–MEDIUM | Event window | event | December 21 falls in the preseason at realistic capacity |
+| Ranked preseason seals and titles (full plan, if Ranked ships at EA) | 2D | 9 + 3 | LOW | Ranked preseason | Ranked | Ranked identity from launch |
 | Early-band alternative attacks | Gameplay | 4 | (gameplay lane) | Attack lane design and balance | Mastery + Coins | Gives Mastery 4 its payoff |
 
 ### 6.3 P2: Season 1 (pass built during the preseason)
 
 | Item | Category | Qty | Complexity | Dependency | Source | Why it matters |
 |---|---|---|---|---|---|---|
-| Midnight Mail headline skins | 3D | 4 (3 Costume, 1 Remake) | MEDIUM–HIGH | Pass system, Figma pass screen | Pass premium | The pass's reason to exist |
-| Pass Finishes | 3D texture | 3 premium (full) + 4 Free Postmarked (full) | LOW | Finish support | Pass | Depth for finishers; a Free headline |
+| Midnight Mail headline skins | 3D | 4 (lean: 4 Costumes; full: 3 Costumes + 1 Remake) | MEDIUM–HIGH | Pass system, Figma pass screen | Pass premium | The pass's reason to exist |
+| Pass Finishes | 3D texture | 3 premium + 4 Free *Postage Paid* (full plan only) | LOW | Finish support | Pass | Depth for finishers; a Free headline |
 | Pass pumpkin skins | 3D | 3 (2 premium, 1 free) | LOW–MEDIUM | Pumpkin kit | Pass | Casual-reachable Free pumpkin at tier 12 |
 | Pass emotes / pose / podium / eyelight | Animation, VFX | 3 (1 full) / 1 / 1 / 1 | MEDIUM | — | Pass | Visible tier rewards |
 | Pass 2D: banners, titles, the S1 Stamp Sheet | 2D | 8 / 8 / 35 | LOW | Season sprite sheet | Pass | Coherent filler as a collection |
-| S1 shop: Taffy Shop (lean), Tallow Witch Prestige (full), Finishes, pumpkin skins, emotes and signature poses (full), podium, eyelights, 2D | mixed | see [[EARLY_ACCESS_CONTENT_SLICE]] §4 | MEDIUM–HIGH | — | Coin shop | Keeps the shop moving in-season |
-| Longest Night: free 2D; event shop Hoarfrost Pumpkin, title, stamp, Hoarfrost Wolf (full) | 2D, 3D | 4 free + 4 shop | LOW–MEDIUM | Event | event | Winter moment |
-| Ranked S1: seals, frames, Season Seal Pumpkin, Seal Stamp, Carved Plinth, Nightmare Bloom, Legend's Moon, Nightmare eyelight, titles | 2D, 3D, VFX | 9 + 2 + 1 + 4 + 1 + 4 | LOW–MEDIUM | Ranked season rollover; grant timing decision | Ranked | Ranked prestige |
+| S1 shop: Taffy Shop (lean), Tallow Witch Prestige Remake (full), Finishes (full), pumpkin skins, emotes and signature poses (full), podium, eyelight, 2D | mixed | see [[EARLY_ACCESS_CONTENT_SLICE]] §4 | MEDIUM–HIGH | — | Coin shop | Keeps the shop moving in-season |
+| Ranked S1: seals, Season frame, animated Nightmare and Legend frames, Season Seal Pumpkin, Wax Press, Carved Plinth, Nightmare Bloom, Legend's Moon, titles | 2D, 3D, VFX | 9 + 3 + 1 + 4 + 4 | LOW–MEDIUM | Ranked season rollover; per-tier promo campaigns | Ranked | Ranked prestige |
 | Old Keeper pumpkin (full) | 3D | 1 | LOW–MEDIUM | Milestone metric | milestone | Long-career goal |
 | Mid-band alternative attacks | Gameplay | 4 | (gameplay lane) | — | Mastery + Coins | Mastery 6 payoff |
 
 ### 6.4 P3: each later season
 
-One steady drop, lean (full): pass 4 skins, 0 (7) Finishes, 2 (3) pumpkin skins, 2 (3) universal emotes, 1 pose, 1 podium effect, 1 eyelight, 6 (8) banners, 8 titles, 24 (35) stamps; shop 1 (2) Costume, 0 (1) Heirloom, 2 (4) Finishes, 2 pumpkin skins, 2 eyelights, 1 universal emote, 0 (2) signature emotes, 0 (1) signature pose, 1 podium, 13 2D items; one event (free 2D, a pumpkin skin, 0 (1) skin); Ranked (9 seals, 2 frames, a pumpkin skin, a podium effect, 4 titles); plus the gameplay lane's new attacks.
+One steady drop, lean (full):
+
+- **Pass:** 4 headline skins (lean all Costumes; full 3 Costumes + 1 Remake), 0 (7) Finishes, 3 pumpkin skins, 2 (3) universal emotes, 1 pose, 1 podium effect, 1 eyelight, 6 (8) banners, 8 titles, 24 (35) stamps.
+- **Shop:** 1 (2) Costume, 0 (1) Heirloom, 2 (4) Finishes, 2 pumpkin skins, 1 eyelight, 1 universal emote, 0 (2) signature emotes, 0 (1) signature pose, 1 podium effect, 13 2D items.
+- **One event:** free 2D, a pumpkin skin, 0 (1) skin.
+- **Ranked:** 9 seals, 1 frame, a pumpkin skin, a podium effect, 4 titles.
+- **No new attacks for the launch four** after Season 2. New monsters bring their own.
 
 ## 7. Calibration items (do these first)
 

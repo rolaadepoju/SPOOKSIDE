@@ -12,7 +12,7 @@ Tags: LOCKED / BASELINE CANDIDATE / PLACEHOLDER / NEEDS TELEMETRY / PRODUCT DECI
 
 | | |
 |---|---|
-| **Prerequisites** | Developer decisions on: Eyelight category, Finishes in `SkinCatalog`, banner frames, rarity (none), source stamps ([[CONTENT_DECISION_LOG]]) |
+| **Prerequisites** | Developer decisions on: Eyelight category (and a validated technical route), Finishes in `SkinCatalog`, banner frames, rarity (none), source stamps ([[CONTENT_DECISION_LOG]]); the Figma design system started (the file is blank today) |
 | **Assets** | None yet; id and name lists for the P0 items |
 | **Code eventually touched** | `Catalog/CosmeticCatalog` (category list, metadata fields of [[COSMETIC_SYSTEM_PLAN]] §11, validation), `Catalog/SkinCatalog` (`variantOf`, `class`), `Profile/ProfileSchema` + migrations (a per-monster eyelight slot in `Loadout.Cosmetics`, if approved), `Meta/CosmeticInventory` (slots, compatibility), headless specs |
 | **Figma** | Item card component: name, source stamp, craft class, availability label, owned/equipped/price states |
@@ -35,7 +35,7 @@ Tags: LOCKED / BASELINE CANDIDATE / PLACEHOLDER / NEEDS TELEMETRY / PRODUCT DECI
 | | |
 |---|---|
 | **Prerequisites** | Phases A–B; `Meta/CoinSpend` (economy integration); pumpkin-skin display model decided (viewer's own, [[PUMPKIN_AND_SOCIAL_COSMETICS]] §1.1); Eyelight validation in Studio |
-| **Assets** | Shop titles, stamps, banners (Figma); Tallow and Patchwork pumpkin skins and the pumpkin kit atlas (Blender); shop eyelights; then shop Finishes, Plush Prowler, Candle Ring |
+| **Assets** | Shop titles, stamps, banners (Figma); Tallow and Patchwork pumpkin skins and the pumpkin kit atlas (Blender); then shop Finishes, eyelights (once validated), Plush Prowler, Candle Ring |
 | **Code eventually touched** | Shop view model and purchase intent (one `CoinSpend` transaction, `shop:<id>` key), price data per item within `Economy/CosmeticPricing` bands, 24-hour undo (new), featured shelf config, client pumpkin skin swap on the objective (viewer-local) |
 | **Figma** | Shop: featured shelf, categories, item detail with preview, purchase confirm, owned state, undo |
 | **QA** | Purchase idempotency (replays refused), balance never negative, undo once per item, pumpkin readability (carried, loose, Lit Fuse; decor pumpkins still distinct), eyelight palette against telegraphs on all monsters day and night |
@@ -50,14 +50,14 @@ Tags: LOCKED / BASELINE CANDIDATE / PLACEHOLDER / NEEDS TELEMETRY / PRODUCT DECI
 | **Code eventually touched** | `Meta/MonsterMastery` milestone claims (`mastery:<monster>:<level>`), Mastery content data per monster, "Arrives in update" state for levels whose content is not live, Mastery screen view model |
 | **Figma** | Mastery track per monster: ten levels, reward, scope, claim state, attack row with Coin price |
 | **QA** | Claims idempotent; a level reached before its content ships becomes claimable when it does; attack eligibility still requires Coins |
-| **Acceptance** | All four monsters have a complete M2–M10 set by the end of EA week 4; no Mastery level pays Coins |
+| **Acceptance** | All four monsters have a complete M2–M10 set as early as capacity allows (about week 4.3 at 2 producer-equivalents, week 2.5 at 3); nothing a player has reached stays "Arrives in update" for more than about two weeks; no Mastery level pays Coins |
 
 ## Phase E: Battle Pass Season 1 (*Midnight Mail*)
 
 | | |
 |---|---|
 | **Prerequisites** | Phases A–C; developer decisions: pass at EA (recommend no), tier skips (blocked), Premium Robux price (market review), back-issue policy; capacity check ([[ASSET_PRODUCTION_BACKLOG]] §4) |
-| **Assets** | Four headline skins, Finishes, three pumpkin skins, emotes, pose, Moth Mail podium, Sealing Wax eyelight, banners, titles, the S1 Stamp Sheet ([[BATTLE_PASS_CONTENT_PLAN]] §5); Hub and map seasonal dressing (Hub and map owners) |
+| **Assets** | Four headline skins, Finishes, three pumpkin skins, emotes, pose, Moth Mail podium, Sealing Wax eyelight (if eyelights ship), banners, titles, the S1 Stamp Sheet ([[BATTLE_PASS_CONTENT_PLAN]] §5); Hub and map seasonal dressing (Hub and map owners) |
 | **Code eventually touched** | `Seasons/SeasonCatalog` (S1 dates), `Seasons/PassBuilder` content function for S1, `Seasons/BattlePass` validation, Premium purchase via `ProcessReceipt`, catch-up Route (if approved: a challenge class sized by the economy lane) |
 | **Figma** | Battle Pass screen: both tracks, tier detail, claim, Premium upsell copy with no power language, season exclusive labelling |
 | **QA** | `BattlePass.validate` passes; Premium never changes Pass XP; late Premium purchase grants reached tiers; every tier's item previews; readability of all four skins in a 16-character lineup |
@@ -67,11 +67,11 @@ Tags: LOCKED / BASELINE CANDIDATE / PLACEHOLDER / NEEDS TELEMETRY / PRODUCT DECI
 
 | | |
 |---|---|
-| **Prerequisites** | Ranked live; developer decisions: grant timing (on reaching a tier, recommended), Spookside Legend rule, no Coins |
-| **Assets** | Seal stamp sheet, banner frame and animated variant, Season Seal Pumpkin, Seal Stamp podium; once: Carved Plinth, Nightmare Bloom, Legend's Moon, Nightmare eyelight |
-| **Code eventually touched** | Ranked reward grant from peak rank (`rankedSeason:<SeasonId>:<tier>` keys if option A), `Seasons/RankedSeasonRollover` history, Ranked results presentation (promotion shows the newly earned item), Hub Moon Wall (Hub lane, later) |
+| **Prerequisites** | Ranked live; developer decisions: grant timing (claimable on reaching a tier, recommended), Spookside Legend rule, no Coins |
+| **Assets** | Seal stamp sheet, Season banner frame, Season Seal Pumpkin, Wax Press podium; once: animated Nightmare and Legend frames, Carved Plinth, Nightmare Bloom, Legend's Moon |
+| **Code eventually touched** | Per-tier promo campaigns in `Entitlements/PromoRewards` (`season:S1:<tier>`, `seasonId` + `minPeakRankOrder`: existing conditions), `Seasons/RankedSeasonRollover` history, Ranked results presentation (promotion shows the newly earned item), Hub Moon Wall (Hub lane, later) |
 | **Figma** | Ranked rewards panel per season; promotion reward beat |
-| **QA** | Grants by peak only, idempotent, never from Custom; Nightmare eyelight dogpiling check after launch |
+| **QA** | Grants by peak only, idempotent, never from Custom; no Ranked item visible to other players during live play |
 | **Acceptance** | Every tier's items are granted once per season and stay equippable after rollover |
 
 ## Phase G: Premium, group and founder rewards
@@ -79,8 +79,8 @@ Tags: LOCKED / BASELINE CANDIDATE / PLACEHOLDER / NEEDS TELEMETRY / PRODUCT DECI
 | | |
 |---|---|
 | **Prerequisites** | RolaWorks group id configured (`group.rolaworksGroupId`); founder window dates announced; developer approval of the three recommendations |
-| **Assets** | Moonlit Card banner, Porchlight Pumpkin, First Night stamp and title |
-| **Code eventually touched** | `Entitlements/PremiumRewards` (welcome cosmetic), `Entitlements/GroupRewards` (cosmetic instead of or with Coins: economy lane's config), `Entitlements/PromoRewards` (First Night campaign with window and official-match condition) |
+| **Assets** | Rooftop Moon banner, Porchlight Pumpkin, First Night stamp and title |
+| **Code eventually touched** | `Entitlements/PremiumRewards` (welcome cosmetic), `Entitlements/GroupRewards` (cosmetic instead of or with Coins: economy lane's config), `Entitlements/PromoRewards` (First Night campaign with `opensAt`/`closesAt` and `minLevel = 2`: existing conditions, no new code) |
 | **Figma** | Premium and Group reward screens; founder info card (no countdown) |
 | **QA** | Membership checked fresh on the server; Custom matches never count for the founder condition; claims idempotent |
 | **Acceptance** | Each reward is granted once, never sold, and copy never mentions power or Ranked |

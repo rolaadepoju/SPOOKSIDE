@@ -40,7 +40,7 @@ Tags: LOCKED / BASELINE CANDIDATE / PLACEHOLDER / NEEDS TELEMETRY / PRODUCT DECI
 | Cosmetic diversity | Share of the top item in each slot; share of players still fully default at day 30 | `cosmetic_used_in_match` |
 | Mastery reward claim | Days from reaching a level to claiming its reward; share of reached levels whose content is still pending | `mastery_level_up`, `reward_claimed`, `reward_content_pending` |
 | Pass reward claim | Tier reached vs claimed per track; Free headline reach (tiers 12, 16, 30) | `battle_pass_progress`, `reward_claimed` |
-| Ranked reward equip | Share of eligible players equipping the season pumpkin, frame, title, Nightmare eyelight | equip events |
+| Ranked reward equip | Share of eligible players equipping the season pumpkin, frame, title, Nightmare frame and podium effects | equip events |
 | Attack unlock vs cosmetic spend | Among players eligible for an attack for 14+ days: bought cosmetics but not the attack | `attack_unlocked`, purchases |
 | Catalog saturation | Share of the Coin catalog a player owns (for their monsters and account-wide) | inventory snapshots |
 | Refunds | Undo rate per item | `cosmetic_refunded` |
@@ -58,12 +58,11 @@ Tags: LOCKED / BASELINE CANDIDATE / PLACEHOLDER / NEEDS TELEMETRY / PRODUCT DECI
 | **Grinders saturated** | The grinder cohort owns ≥ 85% of the Coin catalog with a balance above one season drop's value | Expected (CONTENT_ECONOMY_SCENARIOS §8) | Watch only; prestige item each season; gifting later. Not a reason for taxes |
 | **Casuals can't participate** | < 40% of casuals buy any cosmetic by day 21, or < 50% reach Free tier 12 by season end | Prices or pacing exclude them | More Low items; check the catch-up Route ([[BATTLE_PASS_CONTENT_PLAN]] §7) |
 | **Attack vs cosmetic tension** | ≥ 50% of attack-eligible players (14+ days) bought cosmetics but not the attack | Attacks under-valued or not understood | Check Attack Select clarity and trials before touching prices |
-| **Mastery content behind** | Any level shows "Arrives in update" to ≥ 10% of players who reached it, after week 4 | Production behind the curve | Reprioritise the backlog (Mastery before shop) |
+| **Mastery content behind** | Any level shows "Arrives in update" to ≥ 10% of players who reached it, after week 5 (the plan's Mastery set lands about week 4.3 at 2 producer-equivalents) | Production behind the curve | Reprioritise the backlog (Mastery before shop) |
 | **Default fatigue** | ≥ 80% of matches still in default skins at day 30 | Skins not desirable or not affordable | Compare with preview data before acting |
 | **Single-item dominance** | One item ≥ 40% of equips in its slot | Too good, too cheap, or no alternatives | More options in that slot; check readability |
 | **Readability problem** | Player reports tagged "can't see / confusing" mention an item, or QA repro | A cosmetic hurts reads | Pull it behind its feature flag; fix or retire |
 | **Cosmetic advantage** | Any cosmetic correlates with a significant win-rate or placement change after controlling for MMR | A hidden gameplay effect (e.g. harder to see) | Investigate immediately; disable by flag until cleared |
-| **Nightmare dogpiling** | Nightmare players who equip the eyelight place noticeably worse than those who don't | Visible rank invites targeting | Make it profile/results-only ([[RANKED_REWARD_PLAN]] §3) |
 
 ## 5. Review cadence (BASELINE CANDIDATE)
 

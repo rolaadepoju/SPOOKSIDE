@@ -15,7 +15,10 @@ Tags: LOCKED / BASELINE CANDIDATE / PLACEHOLDER / NEEDS TELEMETRY / PRODUCT DECI
 
 Rules:
 
-- **Craft parity (BASELINE CANDIDATE):** each season at least one skin of the highest class sold for Robux is also earnable without Robux (Coins or Mastery), so the best-made skins are never paywalled.
+- **Craft parity (BASELINE CANDIDATE):** each season at least one skin of the highest class sold for Robux (the Premium pass counts) is also earnable without Robux (Coins or Mastery), so the best-made skins are never paywalled.
+  - In the **lean** plan, every pass headline skin is a Costume, so Coin Costumes satisfy parity.
+  - In the **full** plan, the pass's Remake (S1: Night Courier) is paired with a Coin Remake (S1: Tallow Witch); later seasons pair it with the shop's Heirloom.
+- **Robux and Coins never share an item.** A skin is either in the Coin shop or in the Robux Showcase, never both ([[COIN_SINK_PLAN]] §8). The "Suitability" lines below say which catalog suits a concept; production picks one.
 - **Finishes are a complement, never the content model.** A Finish is a named, authored repaint with its own value structure, not a hue rotation. Each skin gets at most three curated Finishes.
 - **Budgets (PROVISIONAL, art bible §13 and rig contract §10):** about 8,000 triangles, ≤ 3 materials and ≤ 2 `SurfaceAppearance`s per skin, a 1024² colour atlas. The Werewolf default already uses 7,946 triangles, so every Werewolf Costume must buy its accessories back from the body (decimation or removed details); budget is part of the concept, not an afterthought.
 
@@ -44,7 +47,7 @@ A family is a cross-monster theme. Families let a set read together in the shop 
 |---|---|---|---|
 | **Midnight Mail** | the night post office: couriers, clerks, lost letters, parcels | plum wax, bone-cream paper, twine, ink postmarks, oiled leather | **Season 1 pass** ([[BATTLE_PASS_CONTENT_PLAN]]) |
 | **Inkwork** | the monster as drawn by the storybook's illustrator | bone-cream paper, bold ink outlines, sparse hatching in shadow planes | **Mastery 10 standard** for every monster, now and future |
-| **Tallow & Wick** | monsters poured from old candle wax | cream and amber wax, drips, curled black wicks (never lit near the head) | Coin shop staple |
+| **Tallow & Wick** | monsters poured from old candle wax | cream and amber wax, drips, curled black wicks, never lit (no flames on any skin) | Coin shop staple |
 | **Attic Toys** | well-loved toys from a monster's attic: plush, tin, wood | felt, stitched seams, lithographed tin, worn paint | Coin shop; Halloween (Dust Sheet) |
 | **Bone China** | glazed porcelain with gold-mended cracks | white glaze, hand-painted moon-and-bat pattern, gold seams | Prestige shop line (Heirloom) |
 | **Hoarfrost** | the coldest night of the year | frosted lavender-white, icicle curls, knitted wool, warm eyes | Longest Night event |
@@ -71,7 +74,7 @@ Each brief lists: fantasy · silhouette changes · materials · signature detail
 - **Signature:** postmark stamps inked on the forearms; a plum wax seal on the satchel flap.
 - **Eyes:** default amber carved-light, set in the cap's shadow so they read as lanterns under a brim.
 - **Animation:** satchel skinned to the upper torso and hump (no physics); cap rigid to the head; check the Pounce wind-up crouch and the carry pose (satchel stays below the carry volume).
-- **Class:** Remake (shoulder clumps re-sculpted around the strap). **Source:** Pass premium. **Suitability:** Pass only (season exclusive).
+- **Class:** Remake in the full plan (shoulder clumps re-sculpted around the strap); Costume in the lean plan (satchel and cap on the default sculpt, triangles bought back from the body). **Source:** Pass premium. **Suitability:** Pass only (season exclusive).
 
 **Tallow Wolf**
 - **Fantasy:** a wolf poured from old candle wax that never quite set.
@@ -80,7 +83,7 @@ Each brief lists: fantasy · silhouette changes · materials · signature detail
 - **Signature:** wax drips frozen mid-run along the forearms; a thumbprint pressed into the shoulder.
 - **Eyes:** warm candle amber deep in the wax, like a flame seen through a candle wall.
 - **Animation:** drips are surface sculpt (no moving geometry); candle stub rigid to the upper torso, well below the carry point.
-- **Class:** Costume. **Source:** Coin shop (High). **Suitability:** Shop ✓, Pass ✓, Robux ✓.
+- **Class:** Costume. **Source:** Coin shop (High). **Suitability:** Coin shop or Robux Showcase (one, not both); Pass ✓.
 
 **Plush Prowler**
 - **Fantasy:** a much-loved plush wolf from the attic, one ear patched.
@@ -89,7 +92,7 @@ Each brief lists: fantasy · silhouette changes · materials · signature detail
 - **Signature:** a cloth tag on the hip with a hand-drawn moon; mismatched button-hole stitching.
 - **Eyes:** carved-light glowing through two stitched button holes.
 - **Animation:** seams are sculpt and texture; the folded ear is a rigid bend of the existing ear bone; check claw readability (claws become felt points, still oversized).
-- **Class:** Costume. **Source:** Coin shop (High), first preseason costume. **Suitability:** Shop ✓, Robux ✓, Pass ✓.
+- **Class:** Costume. **Source:** Coin shop (High), first preseason costume. **Suitability:** Coin shop (planned); Robux Showcase or Pass would also suit.
 
 **Hedge Hound** (Moon Garden)
 - **Fantasy:** a topiary wolf the night gardener keeps trimming and the wolf keeps un-trimming.
@@ -105,7 +108,7 @@ Each brief lists: fantasy · silhouette changes · materials · signature detail
 - **Silhouette:** unchanged except a crest of ink-curl fur along the back ridge and ink-drip claw tips.
 - **Materials:** bone-cream paper body, bold baked ink outlines thick enough for phone size, sparse hatching only in shadow planes.
 - **Signature:** the illustrator's tiny monogram on the hip; a gilded Mastery sigil on the shoulder.
-- **Eyes:** unique bone-cream carved-light (paired Inkwork eyelight).
+- **Eyes:** bone-cream carved-light baked into the skin's own face texture.
 - **Animation:** texture-led; the crest is part of the body mesh.
 - **Class:** Costume. **Source:** Mastery 10 only. **Suitability:** Mastery only (never sold).
 - **Readability check:** ink linework must not become noise at distance; outlines are large-shape only.
@@ -127,10 +130,10 @@ Each brief lists: fantasy · silhouette changes · materials · signature detail
 
 **Dead Letter Clerk** (S1 pass tier 1)
 - **Fantasy:** the creature who runs the dead-letter office and stamps every lost envelope.
-- **Silhouette:** undeliverable letters poke out of the hat band (inside the hat's existing envelope); a pen tucked behind the brim; robe becomes a clerk's smock with sleeve garters.
+- **Silhouette:** undeliverable letters poke out of the hat band (inside the hat's existing envelope; carry clearance re-checked, ≥ 0.22 including throw and wobble); a pen tucked behind the brim; robe becomes a clerk's smock with sleeve garters.
 - **Materials:** teal-black felt hat, bone-cream letters, plum ink stains on the hem, brass rubber-stamp handle.
 - **Signature:** the casting hand holds a rubber stamp; the hat band is a strip of postage stamps.
-- **Eyes:** default crescent glow; pairs with the S1 *Sealing Wax* eyelight.
+- **Eyes:** default crescent glow; pairs with the S1 *Sealing Wax* eyelight if eyelights ship.
 - **Animation:** letters are rigid to the `X_Hat` chain so they follow hat motion; the stamp is rigid to the hand and must clear the Hex Gust cast pose.
 - **Class:** Costume. **Source:** Pass premium. **Suitability:** Pass only.
 
@@ -149,7 +152,7 @@ Each brief lists: fantasy · silhouette changes · materials · signature detail
 - **Materials:** dusty lavender, cream, soft brown speckle.
 - **Signature:** a tiny moth resting on the brim (part of the hat mesh).
 - **Eyes:** pale moon-lavender.
-- **Animation:** antennae ride the last `X_Hat` bone.
+- **Animation:** antennae ride the last `X_Hat` bone; carry clearance re-checked with the antennae at the hat tip (≥ 0.22).
 - **Class:** Costume. **Source:** Moth Moon event. **Suitability:** Event ✓, Shop ✓.
 
 **Husk Witch** (Root Cellar)
@@ -200,7 +203,7 @@ Each brief lists: fantasy · silhouette changes · materials · signature detail
 - **Signature:** a shop label on the wrapper twist: "PULLED AT MIDNIGHT".
 - **Eyes:** carved eyes with sugar-crystal edges, mint irises.
 - **Animation:** texture-led; wrapper rides the last tail bone.
-- **Class:** Costume. **Source:** Coin shop (High), Season 1. **Suitability:** Shop ✓, Robux ✓.
+- **Class:** Costume. **Source:** Coin shop (High), Season 1. **Suitability:** Coin shop (planned) or Robux Showcase, not both.
 
 **Dust Sheet** (Attic Toys, Hallows' Eve)
 - **Fantasy:** the ghost hiding under the attic's dust sheet, and doing it badly.
@@ -254,7 +257,7 @@ Each brief lists: fantasy · silhouette changes · materials · signature detail
 - **Signature:** "MADE IN SPOOKSIDE" printed under the jaw.
 - **Eyes:** ember slits as glowing slots in the tin.
 - **Animation:** the key turns slowly in the idle only (presentation `X_` bone or idle-clip rotation); scatter sends tin pieces with a clatter sound variant.
-- **Class:** Costume. **Source:** Coin shop (High), second preseason costume. **Suitability:** Shop ✓, Robux ✓.
+- **Class:** Costume. **Source:** Coin shop (High), second preseason costume (full plan). **Suitability:** Coin shop (planned) or Robux Showcase, not both.
 
 **Bone China Bruiser** (Prestige)
 - **Fantasy:** a porcelain bruiser: the most fragile-looking fighter, which is the joke.
@@ -290,14 +293,14 @@ Each brief lists: fantasy · silhouette changes · materials · signature detail
 
 ## 5. Skins per monster: recommendation (BASELINE CANDIDATE)
 
-| Point in time | Per monster | Notes |
-|---|---|---|
-| EA day 1 | default only | Realistic for the date; Mastery and shop skins follow in weekly drops |
-| End of preseason | default + Inkwork (Mastery 10) + 2 Finishes (shop, Mastery 7) + 1 shop Costume for two of the four monsters | Mains reach Mastery 10 around day 27 ([[MASTERY_REWARD_PLAN]] §2) |
-| End of Season 1 | 3–4 skins + 3 Finishes | Pass skin each, a second shop skin for two monsters, winter event skin (full plan) |
-| End of year 1 (about 5 seasons) | 8–10 skins + 5–7 Finishes | Families rotate across monsters so no monster falls behind |
+| Point in time | Lean plan (per monster) | Full plan (per monster) | Notes |
+|---|---|---|---|
+| EA day 1 | default only | default only | Mastery and shop skins follow in weekly drops |
+| End of preseason | default + Inkwork (Mastery 10) + 2 Finishes (shop, Mastery 7); one monster also has a shop Costume | as lean, plus a second shop Costume and the Longest Night skin | Mains reach Mastery 10 around day 27 ([[MASTERY_REWARD_PLAN]] §2) |
+| End of Season 1 | 2–3 skins beyond default + 2 Finishes | 3–4 skins + 3–5 Finishes | Every monster gets a pass skin; the S1 shop skins go to monsters without a shop skin yet |
+| End of year 1 (about Season 4) | about 6–7 skins + 3–4 Finishes | about 9–10 skins + 11–13 Finishes | Families rotate across monsters |
 
-Fairness rule: across any two consecutive seasons, every monster gets at least one new skin from a non-Robux source.
+**Fairness rule (BASELINE CANDIDATE):** every monster gets at least one new skin from a non-Robux source (Mastery, Coin shop, event) every year. With about 6.5 eight-week seasons a year, 20 monsters need about three earnable skins a season. The full plan's shop and event skins (four a season) cover that; the lean plan's single shop Costume a season keeps up with about six monsters, so the lean plan has to grow as the roster does.
 
 ## 6. Future monsters: the skin kit a new monster ships with (BASELINE CANDIDATE)
 

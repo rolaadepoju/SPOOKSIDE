@@ -29,21 +29,21 @@ This is a plan. It changes no runtime schema, catalog or config.
 
 Production cost is LOW / MEDIUM / HIGH (detail in [[ASSET_PRODUCTION_BACKLOG]] §1). "Roster" says whether the cost multiplies with every monster added.
 
-| Category | Runtime home (economy branch) | Why players want it | How earned | Cost | Economy role | Readability risk | Roster | EA priority |
+| Category | Runtime home (`src/shared`) | Why players want it | How earned | Cost | Economy role | Readability risk | Roster | EA priority |
 |---|---|---|---|---|---|---|---|---|
 | **Monster skins** (Costume, Remake, Heirloom classes) | `SkinCatalog` | Identity; the most visible thing a player owns | Shop (Coins), Mastery 10, Pass, events | HIGH | Headline sink and pass headline | MEDIUM: silhouette, value, colour | per monster | HIGH VALUE (Mastery 10 + 2 shop in preseason) |
 | **Skin Finishes** (repaint of an existing skin) | `SkinCatalog` (variant of a skin) | Personalise the skin you already love | Shop, Mastery 7, Pass | LOW | Repeatable, scales with every skin | LOW–MEDIUM: value separation | per skin | HIGH VALUE |
-| **Pumpkin skins** | `CosmeticCatalog` `PumpkinSkin` | The game's icon, in every match and on the podium | Shop, Pass, Ranked, events, group, milestone | LOW–MEDIUM | Account-wide sink, roster-independent | HIGH: it is the objective ([[PUMPKIN_AND_SOCIAL_COSMETICS]] §1) | flat | MUST (2 at EA) |
-| **Eyelights** (proposed) | new category | The carved-light signature, made personal | Shop, Mastery 9, Pass, Ranked (Nightmare) | LOW | Cheapest wanted sink per producer-day | MEDIUM: must avoid reserved colours | flat | MUST if approved (§3.1) |
+| **Pumpkin skins** | `CosmeticCatalog` `PumpkinSkin` | The game's icon, in every match and on the podium | Shop, Pass, Ranked, events, group, milestone | LOW–MEDIUM | Account-wide sink, roster-independent | HIGH: it is the objective ([[PUMPKIN_AND_SOCIAL_COSMETICS]] §1) | flat | MUST (2 at EA; floor 1) |
+| **Eyelights** (proposed) | new category | The carved-light signature, made personal | Shop, Mastery 9, Pass | LOW–MEDIUM (depends on the route, §3.1) | Potentially the cheapest wanted sink | MEDIUM: must avoid reserved colours | flat (route A) or per monster (route B) | HIGH VALUE once validated (§3.1) |
 | **Emotes** | `CosmeticCatalog` `Emote` (4 slots) | Social downtime, personality | Mastery 5, Pass, shop, group candidate | MEDIUM | Mid sink | LOW–MEDIUM: audio, spam | universal ones per monster | HIGH VALUE |
-| **Victory poses** | `CosmeticCatalog` `VictoryPose` | Top 3 moment in front of 16 players | Default, Mastery 8, Pass, shop | MEDIUM | Mid–high sink | LOW (results only) | universal ones per monster | MUST: one default per monster |
+| **Victory poses** | `CosmeticCatalog` `VictoryPose` | Top 3 moment in front of 16 players | Default, Mastery 8, Pass, shop | MEDIUM | Mid–high sink | LOW (results only) | universal ones per monster | HIGH VALUE: one default per monster in the preseason, after the Mastery set (a custom clip isn't required at EA) |
 | **Podium effects** | `CosmeticCatalog` `PodiumEffect` | Winning looks earned | Shop, Pass, Ranked | MEDIUM | High sink, account-wide | MEDIUM: flashes, camera | flat | HIGH VALUE |
 | **Titles** | `CosmeticCatalog` `Title` | Say something about yourself; prove achievement | Mastery, Ranked, Pass, milestones, events, founder, shop | LOW | Cheap early rewards; small sink | LOW | flat | MUST |
 | **Banners** | `CosmeticCatalog` `Banner` | Player card on profile and Top 3 | Shop, Mastery 3, Pass, events, Premium | LOW–MEDIUM | Low sink | LOW | flat | MUST |
 | **Stamps** (UI name for profile badges) | `CosmeticCatalog` `ProfileBadge` (3 slots) | Collect and show; achievements | Mastery, Ranked, Pass sheet, events, founder, shop | LOW | Collection; small sink | LOW (badge spam if overused) | flat | MUST |
 | **Banner frames** (proposed) | new category, or baked into banners | Show a Ranked/Mastery achievement on any banner | Ranked, Mastery 10 | LOW | None (earned only) | LOW | flat | S1 (with Ranked) |
 | **Trails** (restrained) | not in catalog | Movement flair | Shop, Pass | MEDIUM | Sink | HIGH at 16 players | per monster for fitted variants | POST-EA, S2 at the earliest (§9) |
-| **Attack VFX variants** | `CosmeticCatalog` `AttackVFX` | Flair on your signature move | Mastery 10, Pass (never Robux at first) | HIGH | Sink, but fragments with every new attack | HIGHEST: telegraph identity | per attack | Avoid in EA and S1 (§8) |
+| **Attack VFX variants** | `CosmeticCatalog` `AttackVFX` | Flair on your signature move | Earned only (per-attack milestone, later the pass); never sold | HIGH | Sink, but fragments with every new attack | HIGHEST: telegraph identity | per attack | Avoid in EA and S1 (§8) |
 | **Card art** (future) | not in catalog | Tarot-style monster card on the profile | Mastery, Pass | LOW–MEDIUM (renders + frame) | Collection | LOW | per skin | POST-EA idea only |
 
 Quantities per release: [[EARLY_ACCESS_CONTENT_SLICE]] §4. Concept briefs: [[MONSTER_SKIN_CONCEPTS]] and [[PUMPKIN_AND_SOCIAL_COSMETICS]].
@@ -52,37 +52,64 @@ Quantities per release: [[EARLY_ACCESS_CONTENT_SLICE]] §4. Concept briefs: [[MO
 
 - **Account-wide** (works on every monster, now and future): pumpkin skins, eyelights bought in the shop, titles, banners, stamps, podium effects, universal emotes and poses.
 - **Monster-specific**: skins, finishes, signature emotes, signature poses, Mastery eyelights.
-- Account-wide content is the **roster-independent sink**. One-monster mains want little of the other monsters' items, so as the roster grows past four, account-wide items carry more of their spending ([[CONTENT_ECONOMY_SCENARIOS]] §4).
+- Account-wide content is the **roster-independent sink**. One-monster mains want little of the other monsters' items, so as the roster grows past four, account-wide items carry more of their spending ([[CONTENT_ECONOMY_SCENARIOS]] §9).
 - **Universal animations are not free.** Every universal emote or pose needs a version per monster, so its cost grows with the roster and every new monster inherits a backfill bill (generated table in [[ASSET_PRODUCTION_BACKLOG]] §3). Rule: keep universal animations to at most about two per season once the roster passes eight; make the rest monster-specific.
 
 ## 3. Proposed category changes (PRODUCT DECISION REQUIRED)
 
 ### 3.1 Eyelights (new)
 
-**What:** a cosmetic that changes the glow colour of the monster's carved-light eyes (and the Witch's grin), keeping the eye shape of the equipped skin.
+**What:** a cosmetic that changes the glow of the monster's carved-light eyes (and the Witch's grin), keeping the eye shape of the equipped skin.
 
-**Why it fits:** carved-light eyes are SPOOKSIDE's signature (art bible §1). Every skin already ships its eyes on a separate emissive material, so an eyelight works on every current and future monster with no new mesh.
+**Why it fits:** carved-light eyes are SPOOKSIDE's signature (art bible §1), and every skin already ships its eyes on a separate emissive material.
 
-**How it would work (TO VALIDATE in Studio):** the eye/face `SurfaceAppearance` already uses an emissive mask with `EmissiveTint` and `EmissiveStrength` (verified for the kit atlas and the monster faces: [crooked-suburb-kit.md](../art/environment/crooked-suburb-kit.md), [ghost-production.md](../art/ghost/ghost-production.md)). An eyelight is a tint and strength pair applied to that material on the client skin. Two lessons already recorded apply: pale colours blow out to white at the importer's emissive strength (Ghost, Skeleton), and the baked emissive colour multiplies with the tint. Validation must prove each palette entry on all four monsters, by day and night, at phone size.
+**The technical catch (TO VALIDATE before any eyelight is promised).**
 
-**Vetted palette (PLACEHOLDER, each entry needs a readability check):**
+- The face materials use an emissive mask with `EmissiveTint` and `EmissiveStrength`, verified for the kit atlas and the monster faces ([crooked-suburb-kit.md](../art/environment/crooked-suburb-kit.md), [ghost-production.md](../art/ghost/ghost-production.md)).
+- Every launch face bakes a *saturated* emissive colour: Werewolf amber, Witch candle-yellow, Ghost mint, Skeleton ember.
+- A tint multiplies that colour. Multiplying can't turn amber into lavender or green, and violet over ember comes out near dark red, which is a reserved colour.
+
+There are two possible routes:
+
+| Route | How | Cost | Risk |
+|---|---|---|---|
+| **A. Neutral mask + tint** | Re-bake each monster's face emissive once as a neutral (near-white) mask; the default look becomes a default tint; each eyelight is a tint + strength pair | One re-bake per monster, then LOW per eyelight; flat with the roster after that | Pale masks blew out to white at the importer's emissive strength (Ghost, Skeleton lessons); needs per-eyelight strength tuning |
+| **B. Swapped face texture** | Each eyelight ships a small face texture per monster | LOW per texture, but per monster per eyelight: grows with the roster | Memory and uploads; still needs palette checks |
+
+Until one route passes on all four monsters, by day and night at phone size, eyelights are **not a day-1 item**. They are a preseason candidate.
+
+**Design space: colour plus pattern.** Hue alone gives about eight safe options (below), and three of those sit close to reserved colours. So an eyelight is a *colour plus a pattern*: a solid glow, a core with a lighter rim, or a two-tone split. Patterns need route A with a gradient mask, or route B.
+
+**Vetted palette (PLACEHOLDER, every entry needs a readability check):**
 
 | Eyelight | Read | Risk to check |
 |---|---|---|
-| Candle Amber | warm default family | none (Werewolf/Skeleton defaults) |
+| Candle Amber | warm default family | none (Werewolf and Skeleton defaults) |
 | Bone Cream | soft, old | blow-out to white |
 | Moon Lavender | cool, calm | none |
-| Wolfsbane Violet | deep, eerie | contrast at night |
+| Violet | deep, eerie | contrast at night |
 | Moss Green | earthy | none |
-| Sage Hex | pale green | close to Ghost's mint |
+| Sage | pale green | close to the Ghost's mint |
 | Rose Quartz | soft pink | distance from Hex Gust magenta |
 | Old Gold | rich warm | distance from Collapse yellow |
 
-**Never:** red, magenta, yellow, cyan, orange or anything a tester confuses with them; animated or flickering eyelights faster than 3 Hz; any team colour once team modes define them (team identity must never depend on eye colour).
+**Named eyelights in the plan:**
 
-**Risk if rejected:** the shop loses its cheapest wanted sink (top of the efficiency table in [[CONTENT_ECONOMY_SCENARIOS]] §6) and Mastery 9 needs another reward (fallback: a second Mastery banner).
+- **Mastery 9 (monster-only *patterns*, never sold in the shop):** *Wolfsbane* (violet core, cream rim), *Sage Hex* (sage two-tone), *Wisp* (lavender core, pale rim), *Bone Candle* (cream core, amber rim).
+- **S1 pass:** *Sealing Wax* (plum-violet; check against magenta).
+- **Shop:** from the palette above.
 
-Schema implication (future, not done here): a new `Eyelight` category and a per-monster slot in `Loadout.Cosmetics`.
+There is no Ranked eyelight: Ranked avoids in-match rank signals ([[RANKED_REWARD_PLAN]] §2).
+
+**Never:**
+
+- red, magenta, yellow, cyan, orange, or anything a tester confuses with them;
+- animation or flicker faster than 3 Hz;
+- any team colour, once team modes define them. Team identity must never depend on eye colour.
+
+**If rejected or infeasible:** the shop loses a cheap sink, and Mastery 9 falls back to a second Mastery banner.
+
+**Schema implication** (future, not done here): a new `Eyelight` category and a per-monster slot in `Loadout.Cosmetics`.
 
 ### 3.2 Stamps (rename in UI only)
 
@@ -147,8 +174,8 @@ SPOOKSIDE names are memorable, playful, spooky and concise.
 - 1–3 words. Item names ≤ 22 characters; titles ≤ 20.
 - A concrete image beats an adjective: *Wax-Sealed Pumpkin*, not *Dark Pumpkin*.
 - Gentle puns are welcome when a 9-year-old can read them: *Brim Reaper*, *Funny Bone*, *This Side Boo*.
-- Monster names point at the monster's personality, not its species: *Plush Prowler*, not *Plush Werewolf*.
-- One family word per set so sets read together: *Tallow* Wolf, *Tallow* Witch.
+- A standalone skin names the monster's personality, not its species: *Plush Prowler*, not *Plush Werewolf*.
+- Inside a family, the family word plus the monster is fine, so sets read together: *Tallow* Wolf, *Tallow* Witch.
 
 **Avoid:** rarity words (*Legendary, Epic, Ultra, Mythic*), adjective stacks (*Dark Shadow Night Wolf*), *Master* outside Ranked (it is a rank name), meme slang, real brands, people or franchises, and gore words (*slayer, butcher, blood*).
 
@@ -177,7 +204,7 @@ Hard rule if they ever ship: timing, range, hitbox and telegraph shape, colour a
 | QA | Every variant needs a 16-player readability pass and an accessibility pass |
 | Value | Real but narrow: only visible during your own attack |
 
-**Recommendation:** none in EA or S1. Earliest S2, as a narrow "Impact Flourish" that restyles only the Ink Snap impact-frame shards *after a hit lands* (claw rakes, hex spirals, bone bursts, ectoplasm shapes), never the wind-up, telegraph or hit volume. First source: Mastery 10 per monster (earned, not sold), then the pass. Never sold for Robux until a season of telemetry shows no readability complaints.
+**Recommendation:** none in EA or S1. Earliest S2, as a narrow "Impact Flourish" that restyles only the Ink Snap impact-frame shards *after a hit lands* (claw rakes, hex spirals, bone bursts, ectoplasm shapes), never the wind-up, telegraph or hit volume. Variants are per attack, so the first source is a per-attack milestone (server-counted uses of that attack in official matches), then the pass. Never sold for Robux: a paid telegraph-adjacent effect invites exactly the pay-to-hide-telegraphs suspicion above.
 
 ## 9. Trails (BASELINE CANDIDATE: post-EA, S2 at the earliest)
 
@@ -198,7 +225,7 @@ SPOOKSIDE is year-round. Halloween is one seasonal layer among several, never th
 
 Rules:
 
-- **No event currency.** Events use free quest chains (Pass XP and cosmetics through the existing challenge/promo paths) and Coins. One currency keeps the economy readable.
+- **No event currency.** Events use free quest chains (cosmetics through the existing challenge and promo paths, plus Pass XP when a pass is running) and Coins. One currency keeps the economy readable.
 - **Event items return yearly.** An event cosmetic missed this year comes back next year (free quest items as returning quests, shop items in the event shop). No "gone forever" event items, so no event FOMO.
 - **The free path matters most:** every event has a free quest chain a casual player can finish in about 6–8 matches across the event.
 - Event dressing in the Hub and maps is seasonal dressing kept separate from gameplay geometry (art bible §9), never glowing saturated orange near play lanes, and Blender-authored.
@@ -232,7 +259,7 @@ Ownership stays where it is: `Inventory.Skins` and `Inventory.Cosmetics` sets wr
 ## 12. Locker preview standards (BASELINE CANDIDATE, Figma owns the screens)
 
 - **Live 3D preview** on the player's own monster (skins, finishes, eyelights, emotes, poses); turntable by drag, stick or swipe, never mouse-only ([[SCREEN_STATE_CONTRACTS]]).
-- **Lighting presets:** Moonlit lane (gameplay lighting), Dark edge, Candle pool. A skin that only looks good in the Locker light is not done.
+- **Lighting presets:** Night lane (gameplay lighting), Dark edge, Candle pool. A skin that only looks good in the Locker light is not done.
 - **Gameplay-distance toggle:** shows the item at match camera distance and phone size, so the player sees what others will see.
 - **Compare with default** (hold to compare).
 - **Pumpkin skins** preview as carried, loose on the ground, and in Lit Fuse (with the fuse glow running).

@@ -18,7 +18,7 @@ Tags: LOCKED / BASELINE CANDIDATE / PLACEHOLDER / NEEDS TELEMETRY / PRODUCT DECI
 | Option | Value to the player | Risk | Verdict |
 |---|---|---|---|
 | Small monthly Coins (current config) | A perk, not a requirement (simulated Premium players unlock attacks and finish the pass on the same days) | Adds slightly to surplus; harmless at this size | **Keep** (economy lane's number) |
-| One-time welcome cosmetic | A visible thank-you | None at 2D scale | **Add**: the *Moonlit Card* banner (moon over rooftops, silver-ink trim) |
+| One-time welcome cosmetic | A visible thank-you | None at 2D scale | **Add**: the *Rooftop Moon* banner (a moon over crooked rooftops, silver-ink trim) |
 | A cosmetic every month | Recurring reason to stay subscribed | Premium-only collection pressure on kids, a monthly production commitment | **No** |
 | Public Premium badge or stamp | Status | Shames non-Premium players; "pay to look important" | **No**; Premium shows only on the Premium screen |
 | Extra Locker preset slots | Convenience | Paywalls a quality-of-life feature | **No**; presets for everyone when built |
@@ -33,11 +33,11 @@ A one-time, meaningful community reward, never a daily farming chest.
 
 | Candidate | Why | Cost | Roster scaling | Verdict |
 |---|---|---|---|---|
-| **Porchlight Pumpkin** (pumpkin skin: a tiny brass porch lamp for a stem, a house-number plaque "13") | The game's icon, desirable, in every match for its owner and on the podium for everyone | LOW–MEDIUM (one pumpkin skin) | none | **Recommended** |
+| **Porchlight Pumpkin** (pumpkin skin: carved like a little lit house with windows and a round door, a brass letterbox slot, a woven welcome-mat band; stem untouched) | The game's icon, desirable, in every match for its owner and on the podium for everyone | LOW–MEDIUM (one pumpkin skin) | none | **Recommended** |
 | Porch Wave (universal emote) | Social, visible to others | MEDIUM, and a new version for every future monster | grows | Strong second; held back by its forever cost |
-| Neighborhood Watch (banner) | Visible on the profile card | LOW | none | Good, less desirable |
+| Lantern Street (banner) | Visible on the profile card | LOW | none | Good, less desirable |
 | Good Neighbor (title) | Cheap, friendly | LOW | none | Add-on only |
-| Lamplighter (stamp) | Collection | LOW | none | Add-on only |
+| Porch Lamp (stamp) | Collection | LOW | none | Add-on only |
 
 **Recommendation:** the **Porchlight Pumpkin**, granted once under the existing group key. Keep it after a player leaves the group (revoking a cosmetic is punitive and complicates ownership). Content preference for the economy lane: replace the 250 group Coins with this cosmetic, or at least never raise them; Coins are the one thing grinders already have too many of.
 
@@ -47,12 +47,12 @@ A one-time, meaningful community reward, never a daily farming chest.
 
 | Question | Answer |
 |---|---|
-| **Eligibility** | Any account that completes **3 official matches** (Casual or Ranked; Customs never count) between EA launch and the **start of Season 1**. Three matches keeps it to players who actually played without becoming a grind |
+| **Eligibility** | Any account that reaches **Level 2** during the **first 60 days after EA launch** (PLACEHOLDER length; a fixed date announced on day 1, independent of the Season 1 date, which is gated on QA and unknown). Level 2 is about 300 XP: two or three official matches, possibly helped by a Daily claim. Custom games grant no XP, so they can't qualify anyone. It keeps the reward to people who actually played without becoming a grind |
 | **Reward** | The **First Night** stamp (with an "Earned" postmark) and the **First Night** title. Profile and name line only: nothing in-match, no skin, no pumpkin skin |
-| **Messaging** | Day 1: "Play 3 matches before Season 1 begins on (date) to receive the First Night stamp and title: a thank-you for being here at the start." On grant: "You were here for SPOOKSIDE's first nights. Thank you. This stamp is yours forever." |
+| **Messaging** | Day 1: "Reach Level 2 before (date) to receive the First Night stamp and title: a thank-you for being here at the start." On grant: "You were here for SPOOKSIDE's first nights. Thank you. This stamp is yours forever." |
 | **No pressure** | The end date is announced once on day 1 and shown on the reward's info card. No countdown timers, no "last chance" pop-ups, no push notifications about it expiring |
 | **Permanence** | Permanent. Never sold, never gifted, never re-run. Each anniversary (the *First Night* event) gives everyone who plays that week a *different* anniversary stamp, so newcomers have their own version of the moment |
-| **Grant path** | A promo campaign key (e.g. `promo:FirstNight`) with a window and an official-match condition, through the existing promo rewards path |
+| **Grant path** | A promo campaign (e.g. `promo:FirstNight`) with `opensAt`/`closesAt` and `minLevel = 2`: conditions `Entitlements/PromoRewards` already checks, so no new code. (A literal "3 official matches" condition would be new code.) |
 
 **Why not more:** a founder *skin* or in-match item would split every future lobby into founders and everyone else forever, and turn a thank-you into scarcity marketing. A stamp and a title are a quiet, honest record.
 
