@@ -36,9 +36,11 @@ local WINDUP = 0.15 -- SimConfig.ABILITIES.wolf.WINDUP (server-authoritative)
 local RELEASE_TIME = 5 / 30 -- AttackRelease in the Pounce clip
 local IMPACT_TIME = 16 / 30 -- Impact (contact pose) in the Pounce clip
 
--- Confirmed hits this frame, from the server's stamps on every actor (not only Werewolves).
+-- Confirmed hits from the server's stamps on every actor (not only Werewolves), remembered
+-- briefly per attacker so a hit seen in the same frame as the Pounce start still snaps.
+local HIT_MEMORY = 0.5 -- seconds
 local hitTracker = HitEvents.new()
-local frameHits: { HitEvents.Event } = {}
+local recentHits: HitEvents.Memory = {}
 
 local function pouncing(state: State): boolean
 	return MonsterAnimBase.isPlaying(state.tracks.pounce)
@@ -115,7 +117,7 @@ local controller = MonsterAnimBase.new({
 				attacker = MonsterAnimBase.num(model, "hBy"),
 			})
 		end
-		frameHits = HitEvents.update(hitTracker, observations)
+		HitEvents.remember(recentHits, HitEvents.update(hitTracker, observations), os.clock())
 		HitEvents.prune(hitTracker, alive)
 	end,
 
@@ -148,10 +150,17 @@ local controller = MonsterAnimBase.new({
 			and not custom.contactDone
 			and pounceTrack.TimePosition >= RELEASE_TIME * 0.5
 		then
-			local hit =
-				HitEvents.firstBy(frameHits, MonsterAnimBase.num(state.model, "aid"), state.model)
-			if hit then
-				contact(state, hit.victim)
+			local aid = MonsterAnimBase.num(state.model, "aid")
+			local victim = HitEvents.takeRecent(
+				recentHits,
+				aid,
+				state.model,
+				os.clock(),
+				HIT_MEMORY,
+				state.markerClock - 1 / 30 -- the hit may be seen a frame before the Pounce start
+			)
+			if victim then
+				contact(state, victim)
 			end
 		end
 	end,

@@ -44,6 +44,22 @@ return {
 		Expect.equal(#HitEvents.update(tracker, frame({ [witch] = { 3, 0 } })), 0)
 	end,
 
+	["a hit seen before the attack presentation is ready is still claimable briefly"] = function()
+		local memory: HitEvents.Memory = {}
+		HitEvents.remember(memory, { { victim = witch, attacker = WOLF_ID } }, 10.0)
+		-- The Pounce presentation becomes ready 0.2 s later: the hit is still there, once.
+		Expect.equal(HitEvents.takeRecent(memory, WOLF_ID, wolf, 10.2, 0.5, 9.9), witch)
+		Expect.equal(HitEvents.takeRecent(memory, WOLF_ID, wolf, 10.25, 0.5, 9.9), nil)
+	end,
+
+	["stale hits and hits from before this attack are never claimed"] = function()
+		local memory: HitEvents.Memory = {}
+		HitEvents.remember(memory, { { victim = ghost, attacker = WOLF_ID } }, 10.0)
+		Expect.equal(HitEvents.takeRecent(memory, WOLF_ID, wolf, 10.9, 0.5, 9.0), nil, "stale")
+		HitEvents.remember(memory, { { victim = ghost, attacker = WOLF_ID } }, 10.0)
+		Expect.equal(HitEvents.takeRecent(memory, WOLF_ID, wolf, 10.1, 0.5, 10.05), nil, "earlier")
+	end,
+
 	["an attacker never contacts itself, and departed actors are pruned"] = function()
 		local tracker = HitEvents.new()
 		HitEvents.update(tracker, frame({}))

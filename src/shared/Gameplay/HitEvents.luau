@@ -44,6 +44,38 @@ function HitEvents.firstBy(events: { Event }, attacker: number, self: any): Even
 	return nil
 end
 
+-- Hits stay claimable for a short window: a hit stamp and the attacker's attack start can arrive
+-- in the same client frame (separate instances replicate independently), so the attack's
+-- presentation may be ready to react a few frames after the hit is first seen.
+export type Memory = { [number]: { victim: any, at: number } }
+
+function HitEvents.remember(memory: Memory, events: { Event }, now: number)
+	for _, event in events do
+		memory[event.attacker] = { victim = event.victim, at = now }
+	end
+end
+
+-- Takes (and forgets) the attacker's most recent hit if it is newer than `window` seconds and was
+-- seen no earlier than `notBefore` (the start of the attack it should belong to).
+function HitEvents.takeRecent(
+	memory: Memory,
+	attacker: number,
+	self: any,
+	now: number,
+	window: number,
+	notBefore: number
+): any?
+	local entry = memory[attacker]
+	if not entry then
+		return nil
+	end
+	memory[attacker] = nil
+	if now - entry.at > window or entry.at < notBefore or entry.victim == self then
+		return nil
+	end
+	return entry.victim
+end
+
 -- Drops victims that are gone so the tracker never grows without bound.
 function HitEvents.prune(tracker: Tracker, alive: { [any]: boolean })
 	for victim in tracker.last do

@@ -1,6 +1,6 @@
 --!strict
 -- Hex Gust (behavior "HexGust"): after a windup, a cone gust light-knocks every monster inside
--- the cone and nudges a loose pumpkin. The cone rules are pure (tests/HexGust.spec.luau); the
+-- the cone and nudges a loose pumpkin. The cone rules are pure (tests/Gameplay.spec.luau); the
 -- server applies them. A carried pumpkin is never nudged.
 
 local Gameplay = script.Parent.Parent
