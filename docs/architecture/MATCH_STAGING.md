@@ -1,0 +1,74 @@
+# Match staging: Current Game and Ranked
+
+The player-facing path from a Hub portal to the post-match choice, as one stage per player that the server pushes and the Figma loading, loadout, transition and results screens render. Back to [[00_HOME]]. Flows: [[PLACE_AND_MATCH_ARCHITECTURE]] §5–6. Platform services: [[PLATFORM_AND_META_SERVICES]]. Hub layer: [[HUB_AND_BEGINNER]].
+
+## 1. Contract (`src/shared/Platform/Staging.luau`, push topic `staging`)
+
+Every push is `{ version, flow, stage, ... }`. The server derives the stage from its own facts; a client never reports one. Pushes are deduplicated per player (`Platform/StagingPublisher`), so the 2 s platform tick costs nothing when nothing changed. Deadlines for the loadout timer and phases are read from the match service's published `ReplicatedStorage.MatchState` (`Phase`, `PhaseEndsAt`), which the client already renders.
+
+| Stage | Where | Extra data |
+|---|---|---|
+| `idle` | Hub | — |
+| `searching` | Hub (Ranked) | `modeId`, `since` (server enqueue time; count up) |
+| `matchFound` | Hub (Ranked) | `modeId`, `mapId` |
+| `teleporting` | Hub | `modeId`, `mapId` (Casual) |
+| `arriving` | Match | Ranked: `expected`, `arrived`, `loadDeadline` |
+| `loadoutSelect` | Match | `modeId`, `mapId` (deadline from `MatchState`) |
+| `quickLoadout` | Match | join-in-progress only, first `QUICK_LOADOUT_SECONDS` (8 s) after arrival |
+| `locked` | Match | — |
+| `transition` | Match | loading transition, map intro, countdown |
+| `playing` | Match | — |
+| `results` | Match | Ending → Outro → Top 3 → Scoreboard → Rewards |
+| `postMatch` | Match | `options` (`playAgain`, `returnHub`, `nextBeginner`), `returnsAt` |
+| `returning` | Match | the automatic return to the Hub started |
+
+Payloads never carry access codes, private server ids or MMR (asserted by a spec).
+
+## 2. Casual: Current Game
+
+**Fresh match** (`flow = casualFresh`):
+
+```
+Hub: casual.join → CasualStore.plan (seat hold) or create (reserve) → teleport      [teleporting]
+Match: admitted (MatchAdmission) → Waiting                                          [arriving]
+       Loadout: RequestLoadout{monster, attack, skin}, timer                       [loadoutSelect]
+       Locked: last valid choice or the safe default (Loadout.resolve)             [locked]
+       Loading → Intro → Countdown                                                 [transition]
+       Live                                                                         [playing]
+       Ending (settle + save) → … → Rewards                                        [results]
+       Closed → choice window, then automatic return to the Hub                    [postMatch → returning]
+```
+
+**Join-in-progress** (`flow = casualJoinInProgress`): the Hub's selection marks the plan `inProgress` when the chosen match is past the lock. On arrival the match service resolves the player's saved loadout (or the safe default) and spawns them safely; they may change it once ([[NEXT_IMPLEMENTATION_PLAN]] §2). The staging shows `quickLoadout` for 8 s, then `playing`. No shared intro or countdown is replayed for them, and current players are never interrupted. A reconnecting player keeps how they first joined (no quick loadout for an original player).
+
+**Ready/timer** (seam for the match lane): `Staging.loadoutDeadline(phaseEndsAt, now, ready, present, grace)` shrinks the remaining loadout timer to a short grace once every present player has locked a choice. It never extends the timer, so an AFK player can never hold the lobby. The match service applies it when it adds a ready signal; nothing here changes the lifecycle.
+
+## 3. Ranked
+
+```
+Hub portal: query.hub.ranked (eligibility, unmet requirements) → ranked.queue      [searching]
+Hub (leased matchmaker): RankedQueue.formMatches → reserve (closed policy, expected roster)
+Hub: assignment polled → push + teleport                                            [matchFound → teleporting]
+Match: only expected players admitted; RankedRoster load timeout                    [arriving: expected/arrived]
+       start → Loadout → Locked → Loading → Intro → Countdown → Live                [loadoutSelect … playing]
+       results (RP lines from settlement)                                           [results]
+       Closed: ranked.playAgain (requeue from the Match server) | hub.return       [postMatch]
+```
+
+- **No Ranked social Hub, no random join-in-progress**: `MatchAdmission` refuses anyone not on the expected roster; `Staging.matchStage` never returns `quickLoadout` for Ranked.
+- **Reconnect** stays as specified ([[PLATFORM_AND_META_SERVICES]] §6): the Router follows a live Ranked slot first; the original player reclaims their slot; slow loaders keep it for the reconnect window.
+- **Teleport failure** before arrival excuses the player (no abandon) and frees the queue; their staging resets so a requeue publishes again.
+- Ranked math is unchanged.
+
+## 4. Post-match hand-off
+
+`StagingPublisher.tickMatch` starts a 45 s (TUNABLE) choice window when the match closes. Afterwards everyone still there who has not chosen (a Play Again queue counts as a choice) is teleported to the Hub with purpose `results`. Results and rewards were settled and saved at Ending, so leaving can never lose them. Without a Hub id in PlaceConfig nothing is sent.
+
+## 5. Seams for the match lane (not changed here)
+
+| Seam | Status |
+|---|---|
+| `server.match.phase` written on every transition | Wired (staging reads it) |
+| Ready signal → `Staging.loadoutDeadline` | Policy ready; needs a ready remote and the lifecycle deadline update in MatchService |
+| `excuseFailedTeleports`, roster start/abort | Wired (unchanged) |
+| Absent-player settlement through `SettlementRelay` | See [[PERSISTENCE]] §6 |

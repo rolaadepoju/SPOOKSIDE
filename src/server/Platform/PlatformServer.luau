@@ -55,6 +55,12 @@ export type Server = {
 	-- Beginner: the phase of the match running on this server (observed from the match service's
 	-- published state; nil when no match runs). Graduation waits for it to close.
 	localPhase: string?,
+	-- Per-player staging stage last pushed (StagingPublisher) and, on Match servers, when the
+	-- match closed (post-match hand-off timer).
+	staging: {
+		players: { [number]: { signature: string, arrivedAt: number, afterLock: boolean } },
+		closedAt: number?,
+	},
 	lastTick: number,
 	random: { NextInteger: (any, number, number) -> number },
 }
@@ -99,6 +105,7 @@ function PlatformServer.new(
 		beats = { signature = "", listingAt = -math.huge, directoryAt = -math.huge },
 		portal = { listings = {}, refreshedAt = -math.huge, ok = true },
 		localPhase = nil,
+		staging = { players = {}, closedAt = nil },
 		lastTick = ctx.clock.now(),
 		random = random,
 	}
@@ -111,13 +118,16 @@ function PlatformServer.new(
 		end
 	end
 	TeleportCoordinator.onGiveUp(coordinator, "casual", function(pending, userId)
+		server.staging.players[userId] = nil
 		releaseSeats(pending)
 		ctx.push.send(userId, "teleportFailed", { code = "TELEPORT_FAILED" })
 	end)
 	TeleportCoordinator.onGiveUp(coordinator, "custom", function(_pending, userId)
+		server.staging.players[userId] = nil
 		ctx.push.send(userId, "teleportFailed", { code = "TELEPORT_FAILED" })
 	end)
 	TeleportCoordinator.onGiveUp(coordinator, "ranked", function(pending, userId)
+		server.staging.players[userId] = nil
 		if pending.request.matchId then
 			RankedStore.markTeleportFailed(ctx, pending.request.matchId, userId)
 		end
@@ -127,6 +137,7 @@ function PlatformServer.new(
 	end)
 	for _, purpose in { "reconnect", "toHub", "graduation", "results", "toBeginner" } do
 		TeleportCoordinator.onGiveUp(coordinator, purpose :: any, function(_pending, userId)
+			server.staging.players[userId] = nil
 			ctx.push.send(userId, "teleportFailed", { code = "TELEPORT_FAILED" })
 		end)
 	end

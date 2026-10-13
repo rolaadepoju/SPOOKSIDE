@@ -26,6 +26,7 @@ local MatchDirectory = require(script.Parent.MatchDirectory)
 local PartyTravel = require(script.Parent.PartyTravel)
 local PlatformServer = require(script.Parent.PlatformServer)
 local RankedStore = require(script.Parent.RankedStore)
+local StagingPublisher = require(script.Parent.StagingPublisher)
 local RateLimiter = require(script.Parent.RateLimiter)
 local MembershipService = require(script.Parent.MembershipService)
 local TeleportCoordinator = require(script.Parent.TeleportCoordinator)
@@ -92,6 +93,13 @@ function PlatformRuntime.pollAssignments(server: Server)
 		end
 		local matchId = entry.matchId
 		local waited = math.max(0, math.floor(ctx.clock.now() - queued.since))
+		StagingPublisher.travel(
+			server,
+			travellers,
+			"ranked",
+			"matchFound",
+			{ modeId = entry.modeId, mapId = entry.mapId }
+		)
 		for _, userId in travellers do
 			ctx.push.send(
 				userId,
@@ -214,6 +222,8 @@ function PlatformRuntime.tick(server: Server)
 		HubPortal.refresh(server)
 	elseif server.role == "Beginner" then
 		BeginnerRuntime.tick(server)
+	elseif server.role == "Match" then
+		StagingPublisher.tickMatch(server)
 	end
 	PlatformRuntime.pollAssignments(server)
 	for _, userId in ctx.players.list() do
@@ -294,6 +304,7 @@ function PlatformRuntime.playerRemoving(server: Server, userId: number)
 	local teleporting = TeleportCoordinator.isPending(server.coordinator, userId)
 	TeleportCoordinator.left(server.coordinator, userId)
 	RateLimiter.forget(server.limiter, userId)
+	StagingPublisher.forget(server, userId)
 	server.activity[userId] = nil
 	MembershipService.forget(server.membership, userId)
 	if server.queued[userId] and not teleporting then

@@ -17,6 +17,7 @@ local PartyTravel = require(script.Parent.Parent.PartyTravel)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
 local RankedStore = require(script.Parent.Parent.RankedStore)
 local ReconnectStore = require(script.Parent.Parent.ReconnectStore)
+local StagingPublisher = require(script.Parent.Parent.StagingPublisher)
 local TeleportCoordinator = require(script.Parent.Parent.TeleportCoordinator)
 
 type Server = PlatformServer.Server
@@ -114,6 +115,13 @@ local function enqueueRanked(
 	end
 	server.queued[userId] =
 		{ modeId = modeId, since = ticket.enqueuedAt, refreshedAt = ticket.enqueuedAt }
+	StagingPublisher.travel(
+		server,
+		group,
+		"ranked",
+		"searching",
+		{ modeId = modeId, since = ticket.enqueuedAt }
+	)
 	for _, member in group do
 		server.ctx.push.send(
 			member,
@@ -201,6 +209,13 @@ function MatchHandlers.routes(): { [string]: any }
 				if not sent.ok then
 					return ErrorCodes.fail(sent.code or "TELEPORT_FAILED")
 				end
+				StagingPublisher.travel(
+					server,
+					members,
+					if plan.inProgress then "casualJoinInProgress" else "casualFresh",
+					"teleporting",
+					{ modeId = plan.modeId, mapId = plan.mapId }
+				)
 				for _, member in members do
 					server.ctx.analytics.emit("match_joined", {
 						matchId = plan.matchId,
@@ -245,6 +260,7 @@ function MatchHandlers.routes(): { [string]: any }
 				end
 				local party = PartyRegistry.partyOf(server.parties, userId)
 				local members: { number } = if party then party.members else { userId }
+				StagingPublisher.travel(server, members, "ranked", "idle")
 				for _, member in members do
 					server.queued[member] = nil
 					server.ctx.push.send(member, "queue", { state = "idle" })
@@ -336,6 +352,7 @@ function MatchHandlers.routes(): { [string]: any }
 				if not sent.ok then
 					return ErrorCodes.fail(sent.code or "TELEPORT_FAILED")
 				end
+				StagingPublisher.travel(server, { userId }, "custom", "teleporting")
 				-- A party leader going into a Custom: members get the human code to follow (their
 				-- own join is checked like anyone's, including friends-only).
 				local party = PartyRegistry.partyOf(server.parties, userId)

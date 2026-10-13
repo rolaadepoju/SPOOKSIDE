@@ -98,6 +98,7 @@ One RemoteFunction `PlatformRequest(intent, payload)` answers `{ ok, code?, data
 | Current Game | `casual.join` | `MATCH_FULL`, `MATCH_ENDING`, `MATCH_NOT_JOINABLE`, `MATCH_UNAVAILABLE`, `PARTY_NOT_LEADER`, `PARTY_BUSY`, `TELEPORT_IN_PROGRESS`, `TELEPORT_FAILED` |
 | Ranked Portal / Queue | `ranked.queue`, `ranked.cancel` | `QUEUE_NOT_ELIGIBLE` (with `data.failed`), `QUEUE_ALREADY_JOINED`, `QUEUE_NOT_JOINED`, `QUEUE_PARTY_NOT_ALLOWED`, `QUEUE_PARTY_TOO_LARGE`, `QUEUE_MODE_UNAVAILABLE`, `BUSY` (already matched) |
 | Match Found | push `queue` (`searching`, `matchFound`, `idle`) | push `teleportFailed` |
+| Loading / Loadout / Transition / Results / Post-match | push `staging` (`{ version, flow, stage, ... }`, [[MATCH_STAGING]] §1); post-match choices `ranked.playAgain`, `hub.return` | push `teleportFailed` (staging resets) |
 | Ranked Results | `ranked.playAgain`, `hub.return` | `QUEUE_NOT_ELIGIBLE`, `NOT_AVAILABLE_HERE` |
 | Create Custom | `custom.create` | `CUSTOM_CONFIG_INVALID`, `CUSTOM_HOST_LIMIT` |
 | Join Code | `custom.join` (optional `spectate = true`); push `partyFollow` (`code`) when your party leader joins a Custom | `CUSTOM_CODE_INVALID`, `CUSTOM_NOT_FOUND`, `CUSTOM_EXPIRED`, `CUSTOM_CLOSED`, `CUSTOM_PRIVATE`, `CUSTOM_FULL` (offer Spectate when the Custom allows it), `CUSTOM_IN_PROGRESS`, `CUSTOM_NO_SPECTATORS` |

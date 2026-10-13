@@ -28,6 +28,7 @@ local RemoteGateway = require(Platform.RemoteGateway)
 local RobloxLeaderboards = require(Platform.Roblox.RobloxLeaderboards)
 local RobloxServices = require(Platform.Roblox.RobloxServices)
 local RobloxStores = require(Platform.Roblox.RobloxStores)
+local StagingPublisher = require(Platform.StagingPublisher)
 local TeleportCoordinator = require(Platform.TeleportCoordinator)
 
 local PlatformSystem = {}
@@ -145,6 +146,7 @@ function PlatformSystem.start()
 				sendHome(userId)
 				return
 			end
+			StagingPublisher.admitted(server, userId, admission.reconnect)
 			for _, listener in admissionListeners do
 				task.spawn(listener, userId, admission)
 			end
