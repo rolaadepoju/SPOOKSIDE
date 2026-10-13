@@ -125,9 +125,34 @@ function RecordStore.otherServer(store: any, clock: any, sessionId: string)
 	return other
 end
 
+-- Drops a message into a player's inbox the way any server does (ProfileSession.deliver), without
+-- going through ProfileService: a stand-in for `sendMessage` on another server.
+function RecordStore.sender(store: any, clock: any)
+	return function(userId: number, messageId: string, kind: string, body: any): (boolean, string)
+		local outcome: any = nil
+		local ok = store.update(ProfileSession.key(userId), function(old)
+			local value, result = ProfileSession.deliver(
+				old,
+				messageId,
+				kind,
+				body,
+				clock.now(),
+				RecordStore.policy()
+			)
+			outcome = result
+			return value
+		end)
+		if not ok or not outcome then
+			return false, "storeUnavailable"
+		end
+		return outcome.kind == "queued" or outcome.kind == "duplicate", outcome.kind
+	end
+end
+
 -- A ProfileService environment over `store` with a manual clock: `wait` advances the clock and
--- runs `onWait` (where a spec lets other servers act while this one is waiting).
-function RecordStore.environment(store: any, clock: any)
+-- runs `onWait` (where a spec lets other servers act while this one is waiting). `prefix` names
+-- the server's session ids, so a spec can play several servers on one store in turn.
+function RecordStore.environment(store: any, clock: any, prefix: string?)
 	local present: { [number]: boolean } = {}
 	local counter = 0
 	local harness: any = { present = present, waits = 0, onWait = nil }
@@ -144,9 +169,9 @@ function RecordStore.environment(store: any, clock: any)
 		end,
 		newSessionId = function()
 			counter += 1
-			return "A-" .. counter
+			return (prefix or "A") .. "-" .. counter
 		end,
-		jobId = "job-A",
+		jobId = "job-" .. (prefix or "A"),
 		placeId = 1,
 		isPresent = function(userId: number)
 			return present[userId] == true
