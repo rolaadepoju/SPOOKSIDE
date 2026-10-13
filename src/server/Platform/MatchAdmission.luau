@@ -1,0 +1,189 @@
+--!strict
+-- Who may enter a reserved Match server. The server identifies itself from the match directory
+-- by its own PrivateServerId (server data), so its match type cannot be relabeled by teleport
+-- data, and every arrival is checked against server records:
+--
+--   Ranked  only expected players (RankedRoster); after the start only the original player may
+--           reclaim their slot. Arrival clears the player's assignment and reconnect pointer.
+--   Casual  capacity and join policy; the seat hold the Hub took is released.
+--   Custom  capacity and join-in-progress; the seat hold is released.
+--   unknown a reserved server with no directory entry admits nobody (send them to the Hub).
+--
+-- This is the adapter the Match server's match service calls; it does not run gameplay.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local LiveConfig = require(Shared.Flags.LiveConfig)
+local MatchTypes = require(Shared.Match.MatchTypes)
+local RankedRoster = require(Shared.Matchmaking.RankedRoster)
+local ReconnectSessions = require(Shared.Sessions.ReconnectSessions)
+local CasualStore = require(script.Parent.CasualStore)
+local CustomStore = require(script.Parent.CustomStore)
+local MatchDirectory = require(script.Parent.MatchDirectory)
+local Ports = require(script.Parent.Ports)
+local RankedStore = require(script.Parent.RankedStore)
+local ReconnectStore = require(script.Parent.ReconnectStore)
+
+export type State = {
+	entry: MatchDirectory.Entry,
+	roster: RankedRoster.Roster?, -- Ranked only
+	sessions: ReconnectSessions.Book, -- Casual/Custom reconnect book (Ranked uses the roster's)
+	phase: MatchTypes.Phase,
+	present: { [number]: boolean },
+	joinInProgress: boolean, -- Custom option / Casual policy
+}
+
+export type Admission = { admit: boolean, reason: string?, reconnect: boolean }
+
+local MatchAdmission = {}
+
+-- Builds the server's state from its own directory entry. Nil = not a registered match.
+function MatchAdmission.identify(
+	ctx: Ports.Context,
+	privateServerId: string,
+	config: LiveConfig.Config
+): State?
+	local entry = MatchDirectory.byPrivateServer(ctx, privateServerId)
+	if not entry or entry.closed then
+		return nil
+	end
+	local roster: RankedRoster.Roster? = nil
+	if entry.matchType == "Ranked" and entry.expectedPlayers then
+		local rules = config.settings.ranked
+		roster = RankedRoster.new({
+			matchId = entry.matchId,
+			matchType = "Ranked",
+			modeId = entry.modeId,
+			mapId = entry.mapId,
+			seasonId = entry.seasonId,
+			expectedPlayers = entry.expectedPlayers,
+			capacity = #entry.expectedPlayers,
+			joinPolicy = "closed",
+			loadTimeoutSeconds = rules.loadTimeoutSeconds,
+			countdownSeconds = rules.countdownSeconds,
+			reconnectWindowSeconds = rules.reconnectWindowSeconds,
+			minPlayersToStart = math.min(rules.lobbyMin, #entry.expectedPlayers),
+		}, ctx.clock.now())
+	end
+	return {
+		entry = entry,
+		roster = roster,
+		sessions = ReconnectSessions.new(entry.matchId, entry.matchType, true),
+		phase = "Waiting",
+		present = {},
+		joinInProgress = true,
+	}
+end
+
+local function count(state: State): number
+	local n = 0
+	for _ in state.present do
+		n += 1
+	end
+	return n
+end
+
+function MatchAdmission.arrive(
+	ctx: Ports.Context,
+	state: State,
+	userId: number,
+	config: LiveConfig.Config
+): Admission
+	local entry = state.entry
+	if entry.matchType == "Ranked" then
+		local roster = state.roster
+		if not roster then
+			return { admit = false, reason = "notExpected", reconnect = false }
+		end
+		-- A retried teleport that lands after the sender gave up is still welcome before the start
+		-- (RankedRoster.arrive clears the excuse).
+		local reconnect = roster.started
+		local ok, why = RankedRoster.arrive(roster, userId, ctx.clock.now())
+		if not ok then
+			return { admit = false, reason = why, reconnect = reconnect }
+		end
+		state.present[userId] = true
+		RankedStore.arrived(ctx, userId)
+		ReconnectStore.clear(ctx, userId)
+		return { admit = true, reconnect = reconnect }
+	end
+
+	-- Casual and Custom: a returning player reclaims their own slot first.
+	local session = state.sessions.sessions[userId]
+	if session then
+		local claim = ReconnectSessions.claim(state.sessions, userId, ctx.clock.now())
+		if not claim.ok then
+			return { admit = false, reason = claim.reason, reconnect = true }
+		end
+		state.present[userId] = true
+		ReconnectStore.clear(ctx, userId)
+		return { admit = true, reconnect = true }
+	end
+	local policy: MatchTypes.JoinPolicy = if state.joinInProgress then "open" else "freshOnly"
+	if not MatchTypes.acceptsJoiner(entry.matchType, state.phase, policy, count(state), 16) then
+		return { admit = false, reason = "notJoinable", reconnect = false }
+	end
+	state.present[userId] = true
+	ReconnectSessions.register(state.sessions, userId, 0, nil)
+	if entry.matchType == "Casual" then
+		CasualStore.arrived(ctx, entry.matchId, userId, config)
+	elseif entry.customCode then
+		CustomStore.heartbeat(ctx, entry.customCode, "lobby", count(state), userId, config)
+	end
+	return { admit = true, reconnect = false }
+end
+
+-- Before the Ranked roster locks, the Match server excuses players whose sender reported a
+-- failed teleport (no abandon penalty for a Roblox failure).
+function MatchAdmission.excuseFailedTeleports(ctx: Ports.Context, state: State): { number }
+	local excused = {}
+	local roster = state.roster
+	if not roster or roster.started then
+		return excused
+	end
+	for _, userId in roster.config.expectedPlayers do
+		if
+			not roster.arrived[userId]
+			and RankedStore.teleportFailed(ctx, state.entry.matchId, userId)
+		then
+			if RankedRoster.excuse(roster, userId) then
+				table.insert(excused, userId)
+			end
+		end
+	end
+	return excused
+end
+
+-- A player left. Holds their slot (and publishes a reconnect pointer) while the match runs.
+function MatchAdmission.leave(
+	ctx: Ports.Context,
+	state: State,
+	userId: number,
+	config: LiveConfig.Config
+)
+	state.present[userId] = nil
+	local now = ctx.clock.now()
+	local entry = state.entry
+	local window = if entry.matchType == "Ranked"
+		then config.settings.ranked.reconnectWindowSeconds
+		else config.settings.casual.reconnectWindowSeconds
+	if state.phase == "Closed" then
+		return
+	end
+	if entry.matchType == "Ranked" and state.roster then
+		RankedRoster.leave(state.roster, userId, now)
+		if not state.roster.started then
+			return
+		end
+	else
+		ReconnectSessions.disconnect(state.sessions, userId, now, window)
+	end
+	ReconnectStore.hold(ctx, userId, {
+		matchId = entry.matchId,
+		matchType = entry.matchType,
+		slot = 0,
+		deadline = now + window,
+	})
+end
+
+return table.freeze(MatchAdmission)

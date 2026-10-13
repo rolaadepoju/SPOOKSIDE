@@ -1,0 +1,235 @@
+--!strict
+-- Custom Games over MemoryStore `customs` (key `c:<CODE>`). The Hub validates the host's config
+-- (pure CustomGameConfig), reserves a Match server, claims an unused human code atomically and
+-- stores code → { public fields, access code, seat holds }. The client only ever receives the
+-- human code and the public view. Joins re-run the pure registry checks (expiry, closed,
+-- friends-only via the server's own friendship check, capacity with seat holds).
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local CustomGameCode = require(Shared.CustomGames.CustomGameCode)
+local CustomGameConfig = require(Shared.CustomGames.CustomGameConfig)
+local CustomGameRegistry = require(Shared.CustomGames.CustomGameRegistry)
+local LiveConfig = require(Shared.Flags.LiveConfig)
+local MatchDirectory = require(script.Parent.MatchDirectory)
+local Ports = require(script.Parent.Ports)
+local SeatHolds = require(script.Parent.SeatHolds)
+
+export type CreateResult = {
+	ok: boolean,
+	reason: string?,
+	code: string?,
+	view: CustomGameRegistry.PublicView?,
+}
+
+export type JoinResult = {
+	ok: boolean,
+	reason: string?,
+	target: Ports.TeleportTarget?,
+	matchId: string?,
+	holdToken: string?,
+}
+
+local CustomStore = {}
+
+CustomStore.CODE_ATTEMPTS = 8
+
+local function key(code: string): string
+	return "c:" .. code
+end
+
+local function hostKey(userId: number): string
+	return "h:" .. userId
+end
+
+local function ttl(config: LiveConfig.Config): number
+	return config.settings.custom.codeTtlSeconds
+end
+
+function CustomStore.create(
+	ctx: Ports.Context,
+	config: CustomGameConfig.CustomGameConfig,
+	live: LiveConfig.Config,
+	random: { NextInteger: (any, number, number) -> number }
+): CreateResult
+	if #CustomGameConfig.validate(config, live) > 0 then
+		return { ok = false, reason = "invalidConfig" }
+	end
+	local now = ctx.clock.now()
+	-- One active Custom per host (custom.maxPerHost), enforced across servers.
+	local okHost, existing = ctx.stores.customs.get(hostKey(config.hostUserId))
+	if not okHost then
+		return { ok = false, reason = "storeUnavailable" }
+	end
+	if
+		typeof(existing) == "table"
+		and existing.expiresAt > now
+		and live.settings.custom.maxPerHost <= 1
+	then
+		return { ok = false, reason = "hostLimit" }
+	end
+	local placeId = ctx.places.placeFor("Match")
+	if not placeId then
+		return { ok = false, reason = "placeNotConfigured" }
+	end
+	local reserved, accessCode, privateServerId = ctx.reservations.reserve(placeId)
+	if not reserved or not accessCode or not privateServerId then
+		return { ok = false, reason = "reserveFailed" }
+	end
+	local matchId = ctx.ids.newId()
+	for _ = 1, CustomStore.CODE_ATTEMPTS do
+		local code = CustomGameCode.generate(random, config.modeId, function()
+			return false
+		end)
+		if not code then
+			break
+		end
+		local registry = CustomGameRegistry.new()
+		local entry =
+			CustomGameRegistry.create(registry, config, code, matchId, accessCode, live, now)
+		if not entry then
+			return { ok = false, reason = "invalidConfig" }
+		end
+		local claimed = false
+		local okWrite = ctx.stores.customs.update(key(code), function(old)
+			if
+				old ~= nil
+				and old.entry
+				and old.entry.expiresAt > now
+				and old.entry.state ~= "closed"
+			then
+				return nil -- collision with a live code: try another
+			end
+			claimed = true
+			return {
+				entry = entry,
+				privateServerId = privateServerId,
+				placeId = placeId,
+				holds = {},
+			}
+		end, ttl(live))
+		if not okWrite then
+			return { ok = false, reason = "storeUnavailable" }
+		end
+		if claimed then
+			ctx.stores.customs.set(
+				hostKey(config.hostUserId),
+				{ code = code, expiresAt = entry.expiresAt },
+				ttl(live)
+			)
+			MatchDirectory.register(ctx, {
+				matchId = matchId,
+				matchType = "Custom",
+				modeId = config.modeId,
+				mapId = config.mapId,
+				placeId = placeId,
+				accessCode = accessCode,
+				privateServerId = privateServerId,
+				customCode = code,
+				createdAt = now,
+				closed = false,
+			})
+			return { ok = true, code = code, view = CustomGameRegistry.publicView(entry) }
+		end
+	end
+	return { ok = false, reason = "codeTaken" }
+end
+
+-- `text` is what the player typed. Friends-only Customs ask the friends port (server-side).
+function CustomStore.join(
+	ctx: Ports.Context,
+	userId: number,
+	text: unknown,
+	live: LiveConfig.Config
+): JoinResult
+	local code = CustomGameCode.normalize(text)
+	if not code then
+		return { ok = false, reason = "invalidCode" }
+	end
+	local okRead, record = ctx.stores.customs.get(key(code))
+	if not okRead then
+		return { ok = false, reason = "storeUnavailable" }
+	end
+	if typeof(record) ~= "table" or typeof(record.entry) ~= "table" then
+		return { ok = false, reason = "notFound" }
+	end
+	local entry: CustomGameRegistry.Entry = record.entry
+	local friend: boolean? = nil
+	if entry.config.privacy == "friends" and entry.hostUserId ~= userId then
+		local okFriends, areFriends = ctx.friends.areFriends(userId, entry.hostUserId)
+		if not okFriends then
+			return { ok = false, reason = "verifyUnavailable" }
+		end
+		friend = areFriends
+	elseif entry.hostUserId == userId then
+		friend = true
+	end
+	local now = ctx.clock.now()
+	local token = ctx.ids.newId()
+	local failure: string? = nil
+	local okUpdate = ctx.stores.customs.update(key(code), function(old)
+		if typeof(old) ~= "table" or typeof(old.entry) ~= "table" then
+			failure = "notFound"
+			return nil
+		end
+		local holds = SeatHolds.prune(old.holds, now)
+		local check: CustomGameRegistry.Entry = table.clone(old.entry)
+		check.players += SeatHolds.count(holds, now)
+		local registry: CustomGameRegistry.Registry = { byCode = { [code] = check } }
+		local _, why = CustomGameRegistry.resolve(registry, code, now, friend)
+		if why then
+			failure = why
+			return nil
+		end
+		holds[token] = { seats = 1, userIds = { userId }, expiresAt = now + SeatHolds.TTL }
+		return {
+			entry = old.entry,
+			privateServerId = old.privateServerId,
+			placeId = old.placeId,
+			holds = holds,
+		}
+	end, ttl(live))
+	if not okUpdate then
+		return { ok = false, reason = "storeUnavailable" }
+	end
+	if failure then
+		return { ok = false, reason = failure }
+	end
+	return {
+		ok = true,
+		matchId = entry.matchId,
+		holdToken = token,
+		target = { placeId = record.placeId, accessCode = entry.accessCode },
+	}
+end
+
+-- The Custom Match server's heartbeat: state and player count (also keeps the code alive).
+function CustomStore.heartbeat(
+	ctx: Ports.Context,
+	code: string,
+	state: CustomGameRegistry.CustomState,
+	players: number,
+	arrivedUserId: number?,
+	live: LiveConfig.Config
+)
+	local now = ctx.clock.now()
+	ctx.stores.customs.update(key(code), function(old)
+		if typeof(old) ~= "table" or typeof(old.entry) ~= "table" then
+			return nil
+		end
+		local registry: CustomGameRegistry.Registry =
+			{ byCode = { [code] = table.clone(old.entry) } }
+		CustomGameRegistry.update(registry, code, state, players, live, now)
+		local holds = if arrivedUserId
+			then SeatHolds.release(old.holds, arrivedUserId, now)
+			else SeatHolds.prune(old.holds, now)
+		return {
+			entry = registry.byCode[code],
+			privateServerId = old.privateServerId,
+			placeId = old.placeId,
+			holds = holds,
+		}
+	end, ttl(live))
+end
+
+return table.freeze(CustomStore)

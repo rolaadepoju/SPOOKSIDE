@@ -232,6 +232,92 @@ function PartyRegistry.leave(registry: Registry, userId: number): (Party?, Rejec
 	return party, nil
 end
 
+-- The leader removes a member. A party left with one member dissolves.
+function PartyRegistry.kick(
+	registry: Registry,
+	leader: number,
+	target: number
+): (Party?, Rejection?)
+	local party = PartyRegistry.partyOf(registry, leader)
+	if not party then
+		return nil, "notMember"
+	end
+	if party.leaderUserId ~= leader then
+		return nil, "notLeader"
+	end
+	if target == leader then
+		return nil, "self"
+	end
+	if not table.find(party.members, target) then
+		return nil, "notMember"
+	end
+	return PartyRegistry.leave(registry, target)
+end
+
+-- What travels with a party between servers (MemoryStore snapshot, see the platform PartyTravel
+-- adapter). Invitations and queue state do not travel.
+export type Snapshot = { partyId: string, leaderUserId: number, members: { number } }
+
+function PartyRegistry.snapshot(party: Party): Snapshot
+	return {
+		partyId = party.partyId,
+		leaderUserId = party.leaderUserId,
+		members = table.clone(party.members),
+	}
+end
+
+-- Re-creates a travelled party on this server with only the members actually present (`here`).
+-- Members who did not arrive are dropped; a leader who did not arrive is replaced. Returns nil
+-- when fewer than two members made it or one of them is already in another party here.
+function PartyRegistry.adopt(
+	registry: Registry,
+	snapshot: Snapshot,
+	here: (number) -> boolean,
+	now: number
+): Party?
+	local existing = registry.parties[snapshot.partyId]
+	if existing then
+		-- Later arrivals join the party already rebuilt here.
+		for _, member in snapshot.members do
+			if here(member) and registry.byUser[member] == nil then
+				table.insert(existing.members, member)
+				existing.lastSeen[member] = now
+				registry.byUser[member] = snapshot.partyId
+			end
+		end
+		return existing
+	end
+	local members = {}
+	for _, member in snapshot.members do
+		if here(member) and registry.byUser[member] == nil and not table.find(members, member) then
+			table.insert(members, member)
+		end
+	end
+	if #members < 2 then
+		return nil
+	end
+	local leader = if table.find(members, snapshot.leaderUserId)
+		then snapshot.leaderUserId
+		else members[1]
+	local lastSeen = {}
+	for _, member in members do
+		lastSeen[member] = now
+		registry.byUser[member] = snapshot.partyId
+	end
+	local party: Party = {
+		partyId = snapshot.partyId,
+		leaderUserId = leader,
+		members = members,
+		lastSeen = lastSeen,
+		queueState = "idle",
+		queueKind = nil,
+		followTarget = nil,
+		createdAt = now,
+	}
+	registry.parties[snapshot.partyId] = party
+	return party
+end
+
 function PartyRegistry.transfer(registry: Registry, leader: number, newLeader: number): Rejection?
 	local party = PartyRegistry.partyOf(registry, leader)
 	if not party then

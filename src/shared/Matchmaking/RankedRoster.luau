@@ -12,7 +12,9 @@ local Shared = script.Parent.Parent
 local ReconnectSessions = require(Shared.Sessions.ReconnectSessions)
 local RankedQueue = require(script.Parent.RankedQueue)
 
-export type AbandonmentState = "none" | "disconnected" | "abandoned" | "noShow"
+-- "excused": the player never arrived because the teleport itself failed (a Roblox failure, not
+-- a choice). They are left out of the match entirely: no result, no abandon penalty.
+export type AbandonmentState = "none" | "disconnected" | "abandoned" | "noShow" | "excused"
 
 export type ArrivalRejection = "notExpected" | "rosterLocked" | "abandoned"
 
@@ -24,6 +26,7 @@ export type Roster = {
 	arrived: { [number]: boolean },
 	started: boolean,
 	noShows: { [number]: boolean },
+	excused: { [number]: boolean },
 	sessions: ReconnectSessions.Book,
 }
 
@@ -36,6 +39,7 @@ function RankedRoster.new(config: RankedQueue.ReservedMatchConfig, now: number):
 		arrived = {},
 		started = false,
 		noShows = {},
+		excused = {},
 		sessions = ReconnectSessions.new(config.matchId, "Ranked", false),
 	}
 end
@@ -54,10 +58,11 @@ function RankedRoster.arrive(
 		return false, "notExpected" -- random joiners never enter a Ranked match
 	end
 	if not roster.started then
+		roster.excused[userId] = nil -- a retried teleport landed after all
 		roster.arrived[userId] = true
 		return true, nil
 	end
-	if roster.noShows[userId] then
+	if roster.noShows[userId] or roster.excused[userId] then
 		return false, "abandoned"
 	end
 	local claim = ReconnectSessions.claim(roster.sessions, userId, now)
@@ -83,13 +88,34 @@ function RankedRoster.startDecision(roster: Roster, now: number): StartDecision
 		return "start"
 	end
 	local arrived = RankedRoster.arrivedCount(roster)
-	if arrived == #roster.config.expectedPlayers then
-		return "start"
+	if arrived == RankedRoster.awaitedCount(roster) then
+		return if arrived >= roster.config.minPlayersToStart then "start" else "abort"
 	end
 	if now - roster.createdAt < roster.config.loadTimeoutSeconds then
 		return "wait"
 	end
 	return if arrived >= roster.config.minPlayersToStart then "start" else "abort"
+end
+
+-- The server that sent this player reported a failed teleport before they ever arrived. Only an
+-- expected player who has not arrived can be excused, and only before the roster locks.
+function RankedRoster.excuse(roster: Roster, userId: number): boolean
+	if roster.started or roster.arrived[userId] or not RankedRoster.isExpected(roster, userId) then
+		return false
+	end
+	roster.excused[userId] = true
+	return true
+end
+
+-- Expected players still able to arrive (not excused).
+function RankedRoster.awaitedCount(roster: Roster): number
+	local count = 0
+	for _, userId in roster.config.expectedPlayers do
+		if not roster.excused[userId] then
+			count += 1
+		end
+	end
+	return count
 end
 
 -- Locks the roster: everyone present gets a session slot, everyone missing is a no-show (they
@@ -101,7 +127,7 @@ function RankedRoster.lock(roster: Roster): { number }
 	for _, userId in roster.config.expectedPlayers do
 		if roster.arrived[userId] then
 			ReconnectSessions.register(roster.sessions, userId, 0, nil)
-		else
+		elseif not roster.excused[userId] then
 			roster.noShows[userId] = true
 			table.insert(missing, userId)
 		end
@@ -120,6 +146,9 @@ end
 function RankedRoster.abandonment(roster: Roster, userId: number, now: number): AbandonmentState
 	if roster.noShows[userId] then
 		return "noShow"
+	end
+	if roster.excused[userId] then
+		return "excused"
 	end
 	ReconnectSessions.expire(roster.sessions, now)
 	local session = roster.sessions.sessions[userId]
