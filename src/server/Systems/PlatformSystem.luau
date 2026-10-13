@@ -1,0 +1,187 @@
+--!strict
+-- Boots the platform layer (routing, matchmaking, parties, Customs, reconnect, rewards, remotes)
+-- on Router, Beginner, Hub and Match places. INERT until `Platform/Roblox/PlaceConfig` lists this
+-- place's id: no remotes, no MemoryStore traffic and no receipt handler on unconfigured places
+-- (Studio test places, the greybox and character harnesses).
+--
+-- Profiles come from the persistence layer through Platform/Roblox/ProfileBridge; until it is
+-- provided, profile-dependent requests answer PROFILE_NOT_READY.
+--
+-- NOT verified in Studio from the cloud session; see docs/testing/PLATFORM_STUDIO_VERIFICATION.md.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Platform = ServerScriptService.Server.Platform
+local AnalyticsEvents = require(ReplicatedStorage.Shared.Analytics.AnalyticsEvents)
+local LiveConfigLoader = require(Platform.LiveConfigLoader)
+local MatchAdmission = require(Platform.MatchAdmission)
+local MembershipService = require(Platform.MembershipService)
+local PlaceConfig = require(Platform.Roblox.PlaceConfig)
+local PlatformRemotes = require(Platform.Roblox.PlatformRemotes)
+local PlatformRuntime = require(Platform.PlatformRuntime)
+local PlatformServer = require(Platform.PlatformServer)
+local ProfileBridge = require(Platform.Roblox.ProfileBridge)
+local PurchaseEntitlements = require(Platform.PurchaseEntitlements)
+local RemoteGateway = require(Platform.RemoteGateway)
+local RobloxLeaderboards = require(Platform.Roblox.RobloxLeaderboards)
+local RobloxServices = require(Platform.Roblox.RobloxServices)
+local RobloxStores = require(Platform.Roblox.RobloxStores)
+local TeleportCoordinator = require(Platform.TeleportCoordinator)
+
+local PlatformSystem = {}
+
+PlatformSystem.TICK_SECONDS = 2
+PlatformSystem.CONFIG_RELOAD_SECONDS = 60
+PlatformSystem.PROFILE_WAIT_SECONDS = 30
+
+local running: PlatformServer.Server? = nil
+
+-- The running server state (nil when inert). The match service sets `match.phase` through it.
+function PlatformSystem.server(): PlatformServer.Server?
+	return running
+end
+
+local function joinPartyHint(player: Player): string?
+	local ok, data = pcall(function()
+		return player:GetJoinData().TeleportData
+	end)
+	if ok and typeof(data) == "table" and typeof(data.partyId) == "string" then
+		return data.partyId
+	end
+	return nil
+end
+
+function PlatformSystem.start()
+	local places = RobloxServices.places(PlaceConfig)
+	local role = places.roleOf(game.PlaceId)
+	if not role then
+		print("[Platform] inert: this place is not in Platform/Roblox/PlaceConfig")
+		return
+	end
+	local configSource = RobloxServices.configSource("PlatformLiveConfig", "current")
+	local loaded = LiveConfigLoader.load(configSource)
+	if #loaded.problems > 0 then
+		warn("[Platform] live config:", table.concat(loaded.problems, "; "))
+	end
+	local ctx = {
+		clock = RobloxServices.clock(),
+		ids = RobloxServices.ids(),
+		jobId = game.JobId,
+		placeId = game.PlaceId,
+		places = places,
+		stores = RobloxStores.all(),
+		teleport = RobloxServices.teleport(),
+		reservations = RobloxServices.reservations(),
+		premium = RobloxServices.premium(),
+		groups = RobloxServices.groups(),
+		friends = RobloxServices.friends(),
+		players = RobloxServices.players(),
+		profiles = ProfileBridge.port(),
+		analytics = RobloxServices.analytics(AnalyticsEvents.validate),
+		push = PlatformRemotes.push(),
+		leaderboards = RobloxLeaderboards.new(),
+		reports = RobloxServices.reports("PlatformReports"),
+	}
+	local server = PlatformServer.new(ctx, role, loaded.config, nil, Random.new())
+	running = server
+	local gateway = RemoteGateway.new(server, {
+		require(Platform.Handlers.PartyHandlers).routes(),
+		require(Platform.Handlers.MatchHandlers).routes(),
+		require(Platform.Handlers.RewardHandlers).routes(),
+		require(Platform.Handlers.QueryHandlers).routes(),
+		require(Platform.Handlers.ProgressHandlers).routes(),
+		require(Platform.Handlers.ModerationHandlers).routes(),
+	})
+	PlatformRemotes.bind(gateway)
+
+	if role == "Match" and game.PrivateServerId ~= "" then
+		server.match = MatchAdmission.identify(ctx, game.PrivateServerId, server.live)
+	end
+
+	local function sendHome(userId: number)
+		local hub = places.placeFor("Hub")
+		if hub then
+			TeleportCoordinator.send(
+				server.coordinator,
+				{ purpose = "results", userIds = { userId }, target = { placeId = hub } }
+			)
+		end
+	end
+
+	local function onPlayer(player: Player)
+		local userId = player.UserId
+		PlatformRuntime.playerAdded(server, userId, joinPartyHint(player))
+		if role == "Match" then
+			local match = server.match
+			local admission = match and MatchAdmission.arrive(ctx, match, userId, server.live)
+			if not admission or not admission.admit then
+				sendHome(userId)
+			end
+			return
+		end
+		task.spawn(function()
+			for _ = 1, PlatformSystem.PROFILE_WAIT_SECONDS do
+				if not player.Parent then
+					return
+				end
+				if PlatformRuntime.route(server, userId).action ~= "wait" then
+					return
+				end
+				task.wait(1)
+			end
+		end)
+	end
+
+	Players.PlayerAdded:Connect(onPlayer)
+	for _, player in Players:GetPlayers() do
+		task.spawn(onPlayer, player)
+	end
+	Players.PlayerRemoving:Connect(function(player: Player)
+		local match = server.match
+		if role == "Match" and match then
+			MatchAdmission.leave(ctx, match, player.UserId, server.live)
+		end
+		PlatformRuntime.playerRemoving(server, player.UserId)
+	end)
+	Players.PlayerMembershipChanged:Connect(function(player: Player)
+		MembershipService.forget(server.membership, player.UserId)
+	end)
+
+	-- Developer products: bound only when real products are configured, so this system never
+	-- takes over ProcessReceipt in a place that does not sell anything through it.
+	if next(server.env.products) ~= nil then
+		local MarketplaceService = game:GetService("MarketplaceService")
+		MarketplaceService.ProcessReceipt = function(receipt: any)
+			local decision = PurchaseEntitlements.process(ctx, server.env, receipt)
+			return if decision == "granted"
+				then Enum.ProductPurchaseDecision.PurchaseGranted
+				else Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+	end
+
+	local sinceReload = 0
+	while true do
+		task.wait(PlatformSystem.TICK_SECONDS)
+		-- Movement is activity for the playtime AFK rule (server-observed, not client-reported).
+		for _, player in Players:GetPlayers() do
+			local character = player.Character
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			if humanoid and humanoid.MoveDirection.Magnitude > 0 then
+				PlatformRuntime.noteActivity(server, player.UserId)
+			end
+		end
+		local ok, err = pcall(PlatformRuntime.tick, server)
+		if not ok then
+			warn("[Platform] tick failed:", err)
+		end
+		sinceReload += PlatformSystem.TICK_SECONDS
+		if sinceReload >= PlatformSystem.CONFIG_RELOAD_SECONDS then
+			sinceReload = 0
+			PlatformServer.setLive(server, LiveConfigLoader.load(configSource).config)
+		end
+	end
+end
+
+return PlatformSystem

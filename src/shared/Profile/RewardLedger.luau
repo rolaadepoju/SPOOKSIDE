@@ -20,6 +20,10 @@ export type Source =
 	| "purchase"
 	| "dailyReward"
 	| "playtime"
+	| "challenge"
+	| "mastery"
+	| "unlock"
+	| "milestone"
 
 export type Rewards = {
 	xp: number?,
@@ -42,6 +46,10 @@ local SOURCES: { [string]: boolean } = {
 	purchase = true,
 	dailyReward = true,
 	playtime = true,
+	challenge = true,
+	mastery = true,
+	unlock = true,
+	milestone = true,
 }
 
 local RewardLedger = {}

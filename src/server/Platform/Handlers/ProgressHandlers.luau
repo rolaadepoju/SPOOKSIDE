@@ -1,0 +1,87 @@
+--!strict
+-- unlock.attack and locker.equip. Prices, Mastery levels and ownership come from server data;
+-- the client names the attack or the cosmetic and the slot, nothing else.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local AttackUnlocks = require(Shared.Meta.AttackUnlocks)
+local CosmeticInventory = require(Shared.Meta.CosmeticInventory)
+local ErrorCodes = require(Shared.Platform.ErrorCodes)
+local FeatureFlags = require(Shared.Flags.FeatureFlags)
+local PlatformServer = require(script.Parent.Parent.PlatformServer)
+
+type Server = PlatformServer.Server
+
+local ProgressHandlers = {}
+
+local function mutate(
+	server: Server,
+	userId: number,
+	domain: string,
+	run: (any) -> string?
+): ErrorCodes.Result
+	local profile, readOnly = server.ctx.profiles.get(userId)
+	if not profile or readOnly then
+		return ErrorCodes.fail("PROFILE_NOT_READY")
+	end
+	local why: string? = nil
+	local ok = server.ctx.profiles.update(userId, function(p)
+		why = run(p)
+		return nil
+	end)
+	if not ok then
+		return ErrorCodes.fail("PROFILE_NOT_READY")
+	end
+	if why then
+		return ErrorCodes.failReason(domain, why)
+	end
+	return ErrorCodes.ok()
+end
+
+function ProgressHandlers.routes(): { [string]: any }
+	return {
+		["unlock.attack"] = {
+			bucket = "reward",
+			blockedInMaintenance = true,
+			handler = function(server: Server, userId: number, payload)
+				local disabled = FeatureFlags.disabledSet(server.live.flags)
+				local result = mutate(server, userId, "unlock", function(p)
+					return AttackUnlocks.unlock(
+						p,
+						payload.attackId,
+						disabled,
+						server.ctx.clock.now()
+					)
+				end)
+				if result.ok then
+					local profile = server.ctx.profiles.get(userId)
+					result.data = { coins = profile.Wallet.Coins, attackId = payload.attackId }
+				end
+				return result
+			end,
+		},
+		["locker.equip"] = {
+			bucket = "query",
+			handler = function(server: Server, userId: number, payload)
+				local disabled = FeatureFlags.disabledSet(server.live.flags)
+				local result = mutate(server, userId, "locker", function(p)
+					return CosmeticInventory.equip(
+						p,
+						server.env.cosmetics,
+						payload.slot,
+						payload.cosmeticId,
+						disabled
+					)
+				end)
+				if result.ok then
+					local profile = server.ctx.profiles.get(userId)
+					result.data =
+						{ equipped = CosmeticInventory.equipped(profile, server.env.cosmetics) }
+				end
+				return result
+			end,
+		},
+	}
+end
+
+return table.freeze(ProgressHandlers)

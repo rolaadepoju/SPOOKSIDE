@@ -1,0 +1,323 @@
+--!strict
+-- The platform's periodic work and player lifecycle on one server, engine-free (the Roblox
+-- bootstrap calls these from Heartbeat/PlayerAdded/PlayerRemoving).
+--
+--   tick: teleport timeouts, Ranked matchmaking (Hubs, under the per-mode lease), assignment
+--         polling for players queued from this server, ticket refresh, party cleanup.
+--   playerAdded / route: adopt a travelling party, then ArrivalRouter after the profile loads.
+--   playerRemoving: release everything the player held on this server.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local FeatureFlags = require(Shared.Flags.FeatureFlags)
+local ModeCatalog = require(Shared.Modes.ModeCatalog)
+local PartyRegistry = require(Shared.Parties.PartyRegistry)
+local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
+local ProgressionPolicy = require(Shared.Meta.ProgressionPolicy)
+local BattlePass = require(Shared.Seasons.BattlePass)
+local RankedSeasonRollover = require(Shared.Seasons.RankedSeasonRollover)
+local ArrivalRouter = require(script.Parent.ArrivalRouter)
+local CasualStore = require(script.Parent.CasualStore)
+local CustomStore = require(script.Parent.CustomStore)
+local MatchAdmission = require(script.Parent.MatchAdmission)
+local MatchDirectory = require(script.Parent.MatchDirectory)
+local PartyTravel = require(script.Parent.PartyTravel)
+local PlatformServer = require(script.Parent.PlatformServer)
+local RankedStore = require(script.Parent.RankedStore)
+local RateLimiter = require(script.Parent.RateLimiter)
+local MembershipService = require(script.Parent.MembershipService)
+local TeleportCoordinator = require(script.Parent.TeleportCoordinator)
+
+type Server = PlatformServer.Server
+
+local PlatformRuntime = {}
+
+PlatformRuntime.LISTING_BEAT_SECONDS = 5 -- well inside the 30 s listing TTL
+PlatformRuntime.DIRECTORY_TOUCH_SECONDS = 60 -- the directory TTL is hours
+PlatformRuntime.TICKET_REFRESH_SECONDS = 60 -- Ranked tickets live RankedStore.TICKET_TTL (300 s)
+
+-- Ranked modes that can be matched right now.
+function PlatformRuntime.rankedModes(server: Server): { string }
+	local modes = {}
+	if
+		not FeatureFlags.enabled(server.live.flags, "ranked")
+		or server.live.flags.maintenance == true
+	then
+		return modes
+	end
+	local disabled = FeatureFlags.disabledSet(server.live.flags)
+	for _, mode in ModeCatalog.all() do
+		if mode.rankedEligible and ModeCatalog.isPlayable(mode.id, disabled) then
+			table.insert(modes, mode.id)
+		end
+	end
+	return modes
+end
+
+-- Sends players queued from this server to their assigned Ranked match.
+function PlatformRuntime.pollAssignments(server: Server)
+	local ctx = server.ctx
+	for leader, queued in table.clone(server.queued) do
+		local entry = RankedStore.assignment(ctx, leader)
+		if not entry then
+			local now = ctx.clock.now()
+			if now - queued.refreshedAt >= PlatformRuntime.TICKET_REFRESH_SECONDS then
+				queued.refreshedAt = now
+				if
+					not RankedStore.refresh(ctx, leader) and not RankedStore.assignment(ctx, leader)
+				then
+					-- The ticket expired or was cancelled elsewhere: stop treating them as queued.
+					server.queued[leader] = nil
+					RankedStore.releasePlayer(ctx, leader) -- free the dedupe key so they can requeue
+					ctx.push.send(leader, "queue", { state = "idle" })
+				end
+			end
+			continue
+		end
+		local party = PartyRegistry.partyOf(server.parties, leader)
+		local travellers = {}
+		local candidates: { number } = if party then party.members else { leader }
+		local expected: { number } = entry.expectedPlayers or {}
+		for _, userId in candidates do
+			if ctx.players.isHere(userId) and table.find(expected, userId) then
+				table.insert(travellers, userId)
+			end
+		end
+		server.queued[leader] = nil
+		if party then
+			PartyRegistry.setQueue(server.parties, party.leaderUserId, "teleporting", "ranked")
+			PartyTravel.depart(ctx, party)
+		end
+		local matchId = entry.matchId
+		local waited = math.max(0, math.floor(ctx.clock.now() - queued.since))
+		for _, userId in travellers do
+			ctx.push.send(
+				userId,
+				"queue",
+				{ state = "matchFound", modeId = entry.modeId, mapId = entry.mapId }
+			)
+			ctx.analytics.emit(
+				"queue_matched",
+				{ userId = userId, queue = "ranked:" .. entry.modeId, waitSeconds = waited }
+			)
+		end
+		TeleportCoordinator.send(server.coordinator, {
+			purpose = "ranked",
+			userIds = travellers,
+			target = MatchDirectory.target(entry),
+			matchId = matchId,
+			partyId = if party then party.partyId else nil,
+			stillValid = function()
+				local current = MatchDirectory.byMatchId(ctx, matchId)
+				return current ~= nil and not current.closed
+			end,
+		})
+	end
+end
+
+-- Movement or gameplay the SERVER observed for this player (character movement, a match action).
+-- Feeds the AFK rule for playtime rewards. Menu requests deliberately do NOT count: a script
+-- pinging a query every minute must not farm playtime.
+function PlatformRuntime.noteActivity(server: Server, userId: number)
+	server.activity[userId] = server.ctx.clock.now()
+end
+
+-- Credits eligible playtime since the last tick to active players (not AFK, not in a Custom).
+function PlatformRuntime.accruePlaytime(server: Server)
+	local ctx = server.ctx
+	local now = ctx.clock.now()
+	local elapsed = math.max(0, now - server.lastTick)
+	server.lastTick = now
+	if elapsed <= 0 then
+		return
+	end
+	local matchType = if server.match then server.match.entry.matchType else nil
+	local activity: ProgressionPolicy.Activity =
+		{ matchType = matchType :: any, place = server.role :: any }
+	for _, userId in ctx.players.list() do
+		local last = server.activity[userId]
+		local afk = last == nil or PlaytimeRewards.isAfk(last, server.live, now)
+		if not afk then
+			ctx.profiles.update(userId, function(profile)
+				PlaytimeRewards.accrue(profile, elapsed, activity, false, now)
+				return nil
+			end)
+		end
+	end
+end
+
+-- A Match server keeps its records alive: the directory entry (so reconnects resolve), its
+-- Casual listing (so Hubs can find it) or its Custom code. If this stops (crash), every record
+-- expires on its own TTL.
+function PlatformRuntime.matchHeartbeat(server: Server)
+	local match = server.match
+	if not match then
+		return
+	end
+	local ctx = server.ctx
+	local now = ctx.clock.now()
+	local entry = match.entry
+	local closed = match.phase == "Closed"
+	local players = MatchAdmission.count(match)
+	-- Throttle: write when something visible changed, or when the record is due a refresh.
+	local signature = match.phase .. "|" .. players .. "|" .. tostring(match.joinInProgress)
+	local beats = server.beats
+	local changed = signature ~= beats.signature
+	if closed or changed or now - beats.directoryAt >= PlatformRuntime.DIRECTORY_TOUCH_SECONDS then
+		MatchDirectory.touch(ctx, entry, closed)
+		beats.directoryAt = now
+	end
+	if not (closed or changed or now - beats.listingAt >= PlatformRuntime.LISTING_BEAT_SECONDS) then
+		return
+	end
+	beats.signature = signature
+	beats.listingAt = now
+	if entry.matchType == "Casual" then
+		if closed then
+			CasualStore.remove(ctx, entry.matchId)
+		else
+			CasualStore.heartbeat(ctx, {
+				record = {
+					matchId = entry.matchId,
+					matchType = "Casual",
+					mode = entry.modeId,
+					map = entry.mapId,
+					phase = match.phase,
+					players = players,
+					capacity = entry.capacity or 16,
+					joinPolicy = if match.joinInProgress then "open" else "freshOnly",
+					heartbeatAt = ctx.clock.now(),
+				},
+				liveEndsAt = match.liveEndsAt,
+			}, server.live)
+		end
+	elseif entry.matchType == "Custom" and entry.customCode then
+		local state: "closed" | "live" | "lobby" = if closed
+			then "closed"
+			elseif match.phase == "Live" then "live"
+			else "lobby"
+		CustomStore.heartbeat(ctx, entry.customCode, state, players, nil, server.live)
+	end
+end
+
+function PlatformRuntime.tick(server: Server)
+	local ctx = server.ctx
+	TeleportCoordinator.tick(server.coordinator)
+	PlatformRuntime.matchHeartbeat(server)
+	PlatformRuntime.accruePlaytime(server)
+	if server.role == "Hub" then
+		for _, modeId in PlatformRuntime.rankedModes(server) do
+			RankedStore.runMatchmaking(ctx, modeId, server.live, server.env.seasonId)
+		end
+	end
+	PlatformRuntime.pollAssignments(server)
+	for _, userId in ctx.players.list() do
+		PartyRegistry.touch(server.parties, userId, ctx.clock.now())
+	end
+	PartyRegistry.cleanup(server.parties, server.live, ctx.clock.now())
+end
+
+-- A player arrived. `partyHint` is the partyId from teleport data: only a hint, the party itself
+-- is read from the store and rebuilt from members physically present.
+function PlatformRuntime.playerAdded(server: Server, userId: number, partyHint: string?)
+	if typeof(partyHint) == "string" and #partyHint <= 96 and server.role ~= "Match" then
+		PartyTravel.adopt(server.ctx, server.parties, partyHint, userId)
+	end
+end
+
+-- Season boundaries applied once per profile when it is ready (idempotent): the Ranked season
+-- rollover and the Battle Pass season switch.
+function PlatformRuntime.applySeasons(server: Server, userId: number)
+	local seasonId = server.env.seasonId
+	local pass = server.env.currentPass
+	if not seasonId and not pass then
+		return
+	end
+	server.ctx.profiles.update(userId, function(profile)
+		if seasonId then
+			RankedSeasonRollover.rollover(profile, seasonId)
+		end
+		if pass then
+			BattlePass.ensureSeason(profile, pass)
+		end
+		return nil
+	end)
+end
+
+-- After the persistence layer loaded the profile: decide and act on the player's place.
+function PlatformRuntime.route(server: Server, userId: number): ArrivalRouter.Decision
+	if server.role == "Match" then
+		return { action = "stay", runGraduation = false, reason = "match", degraded = false }
+	end
+	local decision = ArrivalRouter.decide(server.ctx, userId, server.role)
+	if decision.action ~= "wait" then
+		PlatformRuntime.applySeasons(server, userId)
+	end
+	if decision.action == "teleport" and decision.target and decision.purpose then
+		local deadlineMatch = decision.matchId
+		local sent = TeleportCoordinator.send(server.coordinator, {
+			purpose = decision.purpose,
+			userIds = { userId },
+			target = decision.target,
+			matchId = decision.matchId,
+			stillValid = if decision.purpose == "reconnect"
+				then function()
+					local entry = deadlineMatch
+						and MatchDirectory.byMatchId(server.ctx, deadlineMatch)
+					return entry ~= nil and not entry.closed
+				end
+				else nil,
+		})
+		if not sent.ok then
+			decision.action = "stay"
+			decision.reason = "teleportFailed"
+		end
+	end
+	if decision.action == "stay" and decision.runGraduation then
+		server.ctx.push.send(userId, "graduation", { pending = true })
+	end
+	if decision.action == "stay" and server.role == "Hub" then
+		server.ctx.analytics.emit(
+			"hub_entered",
+			{ userId = userId, graduation = decision.runGraduation }
+		)
+	end
+	return decision
+end
+
+function PlatformRuntime.playerRemoving(server: Server, userId: number)
+	local teleporting = TeleportCoordinator.isPending(server.coordinator, userId)
+	TeleportCoordinator.left(server.coordinator, userId)
+	RateLimiter.forget(server.limiter, userId)
+	server.activity[userId] = nil
+	MembershipService.forget(server.membership, userId)
+	if server.queued[userId] and not teleporting then
+		RankedStore.cancel(server.ctx, userId)
+		server.queued[userId] = nil
+	end
+	if not teleporting then
+		local party = PartyRegistry.partyOf(server.parties, userId)
+		if party and party.queueState == "queued" then
+			RankedStore.cancel(server.ctx, party.leaderUserId)
+			for _, member in party.members do
+				server.queued[member] = nil
+			end
+		end
+		PartyRegistry.leave(server.parties, userId)
+	else
+		-- Travelled with the party: drop the local copy without dissolving the snapshot.
+		local party = PartyRegistry.partyOf(server.parties, userId)
+		if party then
+			local index = table.find(party.members, userId)
+			if index then
+				table.remove(party.members, index)
+			end
+			server.parties.byUser[userId] = nil
+			if #party.members == 0 then
+				server.parties.parties[party.partyId] = nil
+			end
+		end
+	end
+end
+
+return table.freeze(PlatformRuntime)

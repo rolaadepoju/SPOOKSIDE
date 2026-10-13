@@ -1,0 +1,482 @@
+--!strict
+-- In-memory fakes for the platform ports (src/server/Platform/Ports). Deterministic: a manual
+-- clock, TTL expiry on that clock, failure injection, and recorded teleports. Several fake
+-- "servers" can share one store set to model cross-server races.
+
+local Fakes = {}
+
+export type FakeClock = { now: () -> number, advance: (number) -> (), set: (number) -> () }
+
+function Fakes.clock(start: number?): FakeClock
+	local t = start or 1000
+	return {
+		now = function()
+			return t
+		end,
+		advance = function(seconds: number)
+			t += seconds
+		end,
+		set = function(value: number)
+			t = value
+		end,
+	}
+end
+
+-- A MemoryStore-like map. `down = true` makes every call fail (outage); `failNext(n)` fails the
+-- next n calls. Values are deep-copied in and out, like serialization.
+function Fakes.store(clock: FakeClock)
+	local data: { [string]: { value: any, expiresAt: number } } = {}
+	local self: any = { down = false, failures = 0, calls = 0, retryTransforms = true }
+	local function copy(value: any): any
+		if typeof(value) ~= "table" then
+			return value
+		end
+		local out = {}
+		for k, v in value do
+			out[k] = copy(v)
+		end
+		return out
+	end
+	local function live(key: string): any
+		local entry = data[key]
+		if entry and entry.expiresAt <= clock.now() then
+			data[key] = nil
+			entry = nil
+		end
+		return entry
+	end
+	local function failing(): boolean
+		self.calls += 1
+		if self.down then
+			return true
+		end
+		if self.failures > 0 then
+			self.failures -= 1
+			return true
+		end
+		return false
+	end
+	function self.failNext(n: number)
+		self.failures = n
+	end
+	self.get = function(key: string)
+		if failing() then
+			return false, nil
+		end
+		local entry = live(key)
+		return true, entry and copy(entry.value)
+	end
+	self.set = function(key: string, value: any, ttl: number)
+		if failing() then
+			return false
+		end
+		data[key] = { value = copy(value), expiresAt = clock.now() + ttl }
+		return true
+	end
+	self.update = function(key: string, transform: (any) -> any, ttl: number)
+		if failing() then
+			return false, nil
+		end
+		local entry = live(key)
+		if self.retryTransforms and entry then
+			-- Roblox may run a transform more than once; the first run here sees a stale nil.
+			transform(nil)
+		end
+		local new = transform(entry and copy(entry.value))
+		if new == nil then
+			return true, entry and copy(entry.value)
+		end
+		data[key] = { value = copy(new), expiresAt = clock.now() + ttl }
+		return true, copy(new)
+	end
+	self.remove = function(key: string)
+		if failing() then
+			return false
+		end
+		data[key] = nil
+		return true
+	end
+	self.list = function(limit: number)
+		if failing() then
+			return false, {}
+		end
+		local keys = {}
+		for key in data do
+			if live(key) then
+				table.insert(keys, key)
+			end
+		end
+		table.sort(keys)
+		local out = {}
+		for index = 1, math.min(limit, #keys) do
+			table.insert(out, { key = keys[index], value = copy(data[keys[index]].value) })
+		end
+		return true, out
+	end
+	self.raw = data
+	return self
+end
+
+function Fakes.stores(clock: FakeClock)
+	return {
+		casual = Fakes.store(clock),
+		customs = Fakes.store(clock),
+		rankedQueue = Fakes.store(clock),
+		rankedLeases = Fakes.store(clock),
+		rankedAssignments = Fakes.store(clock),
+		matches = Fakes.store(clock),
+		reconnect = Fakes.store(clock),
+		parties = Fakes.store(clock),
+	}
+end
+
+-- Records teleports; `fail = true` (or failUsers[userId]) makes them fail synchronously, and
+-- `asyncFail(userId, reason)` fires the TeleportInitFailed-style callback later.
+function Fakes.teleport()
+	local self: any = { calls = {}, fail = false, failUsers = {}, callbacks = {} }
+	self.teleport = function(target: any, userIds: { number }, data: any)
+		table.insert(self.calls, { target = target, userIds = table.clone(userIds), data = data })
+		if self.fail then
+			return false, "teleport unavailable"
+		end
+		for _, userId in userIds do
+			if self.failUsers[userId] then
+				return false, "teleport failed for " .. userId
+			end
+		end
+		return true, nil
+	end
+	self.onFailure = function(callback: (number, string) -> ())
+		table.insert(self.callbacks, callback)
+	end
+	function self.asyncFail(userId: number, reason: string)
+		for _, callback in self.callbacks do
+			callback(userId, reason)
+		end
+	end
+	return self
+end
+
+function Fakes.reservations()
+	local self: any = { count = 0, fail = false }
+	self.reserve = function(placeId: number)
+		if self.fail then
+			return false, nil, nil
+		end
+		self.count += 1
+		return true, string.format("ACCESS-%d-%d", placeId, self.count), "psid-" .. self.count
+	end
+	return self
+end
+
+function Fakes.places(roles: { [string]: number }?)
+	local map = roles or { Router = 100, Beginner = 101, Hub = 102, Match = 103 }
+	return {
+		placeFor = function(role: string)
+			return map[role]
+		end,
+		roleOf = function(placeId: number)
+			for role, id in map do
+				if id == placeId then
+					return role
+				end
+			end
+			return nil
+		end,
+	}
+end
+
+function Fakes.premium(members: { [number]: boolean }?)
+	local self: any = { members = members or {}, down = false, calls = 0 }
+	self.isPremium = function(userId: number)
+		self.calls += 1
+		if self.down then
+			return false, false
+		end
+		return true, self.members[userId] == true
+	end
+	return self
+end
+
+function Fakes.groups(ranks: { [number]: number }?)
+	local self: any = { ranks = ranks or {}, down = false }
+	self.membership = function(userId: number, _groupId: number)
+		if self.down then
+			return false, false, 0
+		end
+		local rank = self.ranks[userId] or 0
+		return true, rank > 0, rank
+	end
+	return self
+end
+
+function Fakes.friends(pairs: { { number } }?)
+	local self: any = { pairs = pairs or {}, down = false }
+	self.areFriends = function(a: number, b: number)
+		if self.down then
+			return false, false
+		end
+		for _, pair in self.pairs do
+			if (pair[1] == a and pair[2] == b) or (pair[1] == b and pair[2] == a) then
+				return true, true
+			end
+		end
+		return true, false
+	end
+	self.list = function(userId: number)
+		if self.down then
+			return false, {}
+		end
+		local out = {}
+		for _, pair in self.pairs do
+			if pair[1] == userId then
+				table.insert(out, pair[2])
+			elseif pair[2] == userId then
+				table.insert(out, pair[1])
+			end
+		end
+		return true, out
+	end
+	return self
+end
+
+function Fakes.push()
+	local self: any = { sent = {} }
+	self.send = function(userId: number, topic: string, data: any)
+		table.insert(self.sent, { userId = userId, topic = topic, data = data })
+	end
+	function self.last(userId: number, topic: string): any
+		for index = #self.sent, 1, -1 do
+			local item = self.sent[index]
+			if item.userId == userId and item.topic == topic then
+				return item.data
+			end
+		end
+		return nil
+	end
+	return self
+end
+
+function Fakes.leaderboards()
+	local self: any = { boards = {}, down = false }
+	self.write = function(key: string, userId: number, value: number, aggregate: string)
+		if self.down then
+			return false
+		end
+		local board = self.boards[key] or {}
+		self.boards[key] = board
+		board[userId] = if aggregate == "set" then value else (board[userId] or 0) + value
+		return true
+	end
+	self.read = function(key: string, pageSize: number, page: number)
+		if self.down then
+			return false, {}
+		end
+		local rows = {}
+		for userId, value in self.boards[key] or {} do
+			table.insert(rows, { userId = userId, value = value })
+		end
+		table.sort(rows, function(a, b)
+			if a.value ~= b.value then
+				return a.value > b.value
+			end
+			return a.userId < b.userId
+		end)
+		local out = {}
+		for index = (page - 1) * pageSize + 1, math.min(#rows, page * pageSize) do
+			table.insert(out, rows[index])
+		end
+		return true, out
+	end
+	self.scores = function(key: string, userIds: { number })
+		if self.down then
+			return false, {}
+		end
+		local out = {}
+		local board = self.boards[key] or {}
+		for _, userId in userIds do
+			out[userId] = board[userId]
+		end
+		return true, out
+	end
+	return self
+end
+
+function Fakes.reports()
+	local self: any = { submitted = {}, down = false }
+	self.submit = function(report: any)
+		if self.down then
+			return false
+		end
+		table.insert(self.submitted, report)
+		return true
+	end
+	return self
+end
+
+function Fakes.players(userIds: { number }?)
+	local self: any = { here = {} }
+	for _, id in userIds or {} do
+		self.here[id] = true
+	end
+	self.isHere = function(userId: number)
+		return self.here[userId] == true
+	end
+	self.list = function()
+		local out = {}
+		for id in self.here do
+			table.insert(out, id)
+		end
+		table.sort(out)
+		return out
+	end
+	function self.join(userId: number)
+		self.here[userId] = true
+	end
+	function self.leave(userId: number)
+		self.here[userId] = nil
+	end
+	return self
+end
+
+-- Loaded profiles keyed by userId (the persistence layer's job in production).
+function Fakes.profiles(ProfileSchema: any)
+	local self: any = { loaded = {}, readOnly = {}, dirty = {}, commitFails = false, commits = 0 }
+	function self.add(userId: number, mutate: ((any) -> ())?)
+		local profile = ProfileSchema.default()
+		if mutate then
+			mutate(profile)
+		end
+		self.loaded[userId] = profile
+		return profile
+	end
+	self.get = function(userId: number)
+		return self.loaded[userId], self.readOnly[userId] == true
+	end
+	self.update = function(userId: number, mutate: (any) -> any)
+		local profile = self.loaded[userId]
+		if not profile or self.readOnly[userId] then
+			return false, nil
+		end
+		local result = mutate(profile)
+		self.dirty[userId] = true
+		return true, result
+	end
+	self.commit = function(userId: number)
+		if self.commitFails or not self.loaded[userId] then
+			return false
+		end
+		self.commits += 1
+		self.dirty[userId] = nil
+		return true
+	end
+	return self
+end
+
+-- Strict: an event that breaks its contract (Shared/Analytics/AnalyticsEvents) fails the spec.
+function Fakes.analytics()
+	local AnalyticsEvents =
+		require(game:GetService("ReplicatedStorage").Shared.Analytics.AnalyticsEvents)
+	local self: any = { events = {} }
+	self.emit = function(name: string, payload: any)
+		local problems = AnalyticsEvents.validate(name, payload)
+		assert(#problems == 0, "analytics contract: " .. table.concat(problems, "; "))
+		table.insert(self.events, { name = name, payload = payload })
+	end
+	function self.count(name: string): number
+		local n = 0
+		for _, event in self.events do
+			if event.name == name then
+				n += 1
+			end
+		end
+		return n
+	end
+	return self
+end
+
+function Fakes.ids(prefix: string?)
+	local n = 0
+	return {
+		newId = function()
+			n += 1
+			return string.format("%s%06d", prefix or "id-", n)
+		end,
+	}
+end
+
+-- A full context for one fake server. Pass `shared` stores to put two servers on one backend.
+function Fakes.context(options: { [string]: any }?)
+	local opts = options or {}
+	local clock = opts.clock or Fakes.clock()
+	local ReplicatedStorage = game:GetService("ReplicatedStorage")
+	local ProfileSchema = require(ReplicatedStorage.Shared.Profile.ProfileSchema)
+	return {
+		clock = clock,
+		ids = opts.ids or Fakes.ids(opts.idPrefix),
+		jobId = opts.jobId or "job-hub-1",
+		placeId = opts.placeId or 102,
+		places = opts.places or Fakes.places(),
+		stores = opts.stores or Fakes.stores(clock),
+		teleport = opts.teleport or Fakes.teleport(),
+		reservations = opts.reservations or Fakes.reservations(),
+		premium = opts.premium or Fakes.premium(),
+		groups = opts.groups or Fakes.groups(),
+		friends = opts.friends or Fakes.friends(),
+		players = opts.players or Fakes.players(),
+		profiles = opts.profiles or Fakes.profiles(ProfileSchema),
+		analytics = opts.analytics or Fakes.analytics(),
+		push = opts.push or Fakes.push(),
+		reports = opts.reports or Fakes.reports(),
+		leaderboards = opts.leaderboards or Fakes.leaderboards(),
+	}
+end
+
+-- A whole platform server on fakes: context, PlatformServer and the RemoteGateway with every
+-- handler set. `options.role` picks the place role (default Hub); pass `stores` to share a
+-- backend between several fake servers.
+function Fakes.platform(options: { [string]: any }?)
+	local opts = options or {}
+	local ReplicatedStorage = game:GetService("ReplicatedStorage")
+	local Platform = game:GetService("ServerScriptService").Server.Platform
+	local LiveConfig = require(ReplicatedStorage.Shared.Flags.LiveConfig)
+	local PlatformServer = require(Platform.PlatformServer)
+	local RemoteGateway = require(Platform.RemoteGateway)
+	local ctx = Fakes.context(opts)
+	local live = opts.live
+		or LiveConfig.resolve(
+			opts.flags,
+			opts.settings or { ["custom.allowDevMaps"] = true },
+			opts.events
+		)
+	local server =
+		PlatformServer.new(ctx, opts.role or "Hub", live, opts.env, Random.new(opts.seed or 7))
+	local gateway = RemoteGateway.new(server, {
+		require(Platform.Handlers.PartyHandlers).routes(),
+		require(Platform.Handlers.MatchHandlers).routes(),
+		require(Platform.Handlers.RewardHandlers).routes(),
+		require(Platform.Handlers.QueryHandlers).routes(),
+		require(Platform.Handlers.ProgressHandlers).routes(),
+		require(Platform.Handlers.ModerationHandlers).routes(),
+	})
+	local self: any = { ctx = ctx, server = server, gateway = gateway }
+	-- A player joins this server with a loaded profile.
+	function self.join(userId: number, mutate: ((any) -> ())?)
+		ctx.players.join(userId)
+		return ctx.profiles.add(userId, mutate)
+	end
+	function self.request(userId: number, intent: string, payload: any?)
+		return RemoteGateway.handle(gateway, userId, intent, payload)
+	end
+	return self
+end
+
+-- Makes a profile Ranked-eligible.
+function Fakes.rankedReady(profile: any)
+	profile.Progression.Level = 12
+	profile.Tutorial.Completed = true
+	profile.CasualStats.Matches = 20
+	profile.Beginner.Graduated = true
+end
+
+return Fakes

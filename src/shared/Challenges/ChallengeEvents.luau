@@ -1,0 +1,72 @@
+--!strict
+-- Semantic gameplay events for challenges. Challenge code counts THESE, never combat internals:
+-- the events are read from the frozen MatchResult entry (and its per-mode counters), so new
+-- modes feed challenges by adding mode counters, not by touching ChallengeService.
+
+local Shared = script.Parent.Parent
+local MatchResult = require(Shared.Match.MatchResult)
+
+export type EventName =
+	"CompleteMatch"
+	| "WinMatch"
+	| "TopThree"
+	| "PossessionSeconds"
+	| "ForcedDrop"
+	| "Steal"
+	| "Capture"
+	| "Return"
+	| "BankPumpkin"
+	| "PlayMonster"
+
+export type MatchFacts = {
+	matchId: string,
+	matchType: string,
+	mode: string,
+	monster: string,
+	counts: { [EventName]: number },
+}
+
+local ChallengeEvents = {}
+
+ChallengeEvents.NAMES = table.freeze({
+	"CompleteMatch",
+	"WinMatch",
+	"TopThree",
+	"PossessionSeconds",
+	"ForcedDrop",
+	"Steal",
+	"Capture",
+	"Return",
+	"BankPumpkin",
+	"PlayMonster",
+} :: { EventName })
+
+function ChallengeEvents.isEvent(name: string): boolean
+	return table.find(ChallengeEvents.NAMES, name :: any) ~= nil
+end
+
+function ChallengeEvents.fromMatch(result: MatchResult.Result, entry: MatchResult.Entry): MatchFacts
+	local finished = entry.finished
+	local modeStats = entry.modeStats
+	local counts: { [EventName]: number } = {
+		CompleteMatch = if finished then 1 else 0,
+		WinMatch = if finished and entry.placement == 1 then 1 else 0,
+		TopThree = if finished and entry.placement <= 3 then 1 else 0,
+		PossessionSeconds = math.floor(entry.possession),
+		ForcedDrop = entry.forcedDrops,
+		Steal = entry.steals,
+		Capture = modeStats.captures or 0,
+		Return = modeStats.returns or 0,
+		BankPumpkin = modeStats.banked or 0,
+		PlayMonster = if finished then 1 else 0,
+	}
+	return {
+		matchId = result.matchId,
+		matchType = result.matchType,
+		mode = result.mode,
+		monster = entry.monster,
+		counts = counts,
+	}
+end
+
+return table.freeze(ChallengeEvents)

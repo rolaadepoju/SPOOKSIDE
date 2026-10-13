@@ -1,0 +1,98 @@
+--!strict
+-- Map registry (docs/architecture/MODES_AND_MATCH_FLOW.md §8). The data half of the map contract:
+-- routing, the Casual registry and Customs validate map ids here. Authored geometry declares the
+-- same id in `workspace.Map:GetAttribute("MapId")` (Gameplay/MapWorld).
+--
+-- Ids are saved in match history, so an id is never renamed or reused.
+
+export type MapStatus = "live" | "planned" | "dev" | "disabled"
+
+export type MapDef = {
+	id: string,
+	displayName: string,
+	status: MapStatus,
+	-- Mode ids this map can host.
+	supportedModes: { string },
+	maxPlayers: number,
+	featureFlag: string?,
+}
+
+local definitions: { MapDef } = {
+	{
+		-- The first production environment (PRODUCT_BLUEPRINT.md §13). Not built yet.
+		id = "crooked_suburb",
+		displayName = "The Crooked Suburb",
+		status = "planned",
+		supportedModes = { "keep_the_pumpkin", "capture_the_pumpkin", "pumpkin_hoard" },
+		maxPlayers = 16,
+		featureFlag = "map_crooked_suburb",
+	},
+	{
+		-- The greybox arena used by the gameplay test harness. Never offered to players.
+		id = "greybox_arena",
+		displayName = "Greybox Arena",
+		status = "dev",
+		supportedModes = { "keep_the_pumpkin" },
+		maxPlayers = 16,
+		featureFlag = "map_greybox_arena",
+	},
+}
+
+local byId: { [string]: MapDef } = {}
+for _, def in definitions do
+	assert(byId[def.id] == nil, "duplicate map id " .. def.id)
+	assert(def.maxPlayers <= 16, def.id .. " exceeds the 16-player ceiling")
+	table.freeze(def.supportedModes)
+	byId[def.id] = table.freeze(def)
+end
+table.freeze(definitions)
+
+local MapCatalog = {}
+
+function MapCatalog.get(id: string): MapDef?
+	return byId[id]
+end
+
+function MapCatalog.all(): { MapDef }
+	return definitions
+end
+
+function MapCatalog.supports(def: MapDef, modeId: string): boolean
+	return table.find(def.supportedModes, modeId) ~= nil
+end
+
+-- Whether `id` can host `modeId` right now. Dev maps only count when `allowDev` is set (test
+-- servers and developer Customs); flags switch maps off without a code change.
+function MapCatalog.isPlayable(
+	id: string,
+	modeId: string,
+	disabled: { [string]: boolean }?,
+	allowDev: boolean?
+): boolean
+	local def = byId[id]
+	if not def or not MapCatalog.supports(def, modeId) then
+		return false
+	end
+	if not (def.status == "live" or (def.status == "dev" and allowDev == true)) then
+		return false
+	end
+	local flag = def.featureFlag
+	return not (flag and disabled and disabled[flag])
+end
+
+-- Every map that can host `modeId` right now.
+function MapCatalog.playableFor(
+	modeId: string,
+	disabled: { [string]: boolean }?,
+	allowDev: boolean?
+): { string }
+	local ids = {}
+	for _, def in definitions do
+		if MapCatalog.isPlayable(def.id, modeId, disabled, allowDev) then
+			table.insert(ids, def.id)
+		end
+	end
+	return ids
+end
+
+return table.freeze(MapCatalog)

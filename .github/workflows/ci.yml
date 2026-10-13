@@ -27,3 +27,6 @@ jobs:
 
       - name: Type check pure modules
         run: node tools/tests/typecheck.mjs
+
+      - name: Build the production place
+        run: rojo build default.project.json -o SPOOKSIDE.rbxlx

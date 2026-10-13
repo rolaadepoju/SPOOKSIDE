@@ -3,7 +3,9 @@
 -- shape and tunables; rules modules implement it on top of the shared mechanics. Every standard
 -- mode is designed for the universal 16-player ceiling.
 
+local CaptureThePumpkin = require(script.Parent.CaptureThePumpkin)
 local KeepThePumpkin = require(script.Parent.KeepThePumpkin)
+local PumpkinHoard = require(script.Parent.PumpkinHoard)
 
 export type ModeStatus = "live" | "planned" | "disabled"
 
@@ -52,6 +54,7 @@ local definitions: { ModeDef } = {
 		allowsJoinInProgress = true,
 		rankedEligible = true,
 		rankedParties = true,
+		tunables = CaptureThePumpkin,
 	},
 	{
 		id = "pumpkin_hoard",
@@ -65,6 +68,7 @@ local definitions: { ModeDef } = {
 		allowsJoinInProgress = true,
 		rankedEligible = false,
 		rankedParties = false,
+		tunables = PumpkinHoard,
 	},
 }
 

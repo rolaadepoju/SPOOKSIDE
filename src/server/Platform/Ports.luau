@@ -1,0 +1,152 @@
+--!strict
+-- Adapter interfaces between the platform services and Roblox. Services in this folder depend
+-- only on these shapes; `Roblox/` implements them with engine APIs, and the headless specs use
+-- in-memory fakes (tests/Fakes). Nothing here yields by contract except where a Roblox call
+-- would (stores, teleports, membership checks); services treat every port call as fallible.
+--
+-- Every port returns an explicit `ok` first: a Roblox request can fail (throttling, outages), and
+-- the services must fail SAFE (deny, retry later), never fail open.
+
+export type Clock = {
+	now: () -> number, -- server time in seconds (os.time / workspace:GetServerTimeNow)
+}
+
+-- One logical ephemeral map (MemoryStore HashMap in Roblox). Values are plain tables.
+-- `update` is atomic per key: `transform(old)` returns the new value, or nil to leave it as is.
+export type KVStore = {
+	get: (key: string) -> (boolean, any),
+	set: (key: string, value: any, ttl: number) -> boolean,
+	update: (key: string, transform: (any) -> any, ttl: number) -> (boolean, any),
+	remove: (key: string) -> boolean,
+	-- Up to `limit` live entries (order unspecified).
+	list: (limit: number) -> (boolean, { { key: string, value: any } }),
+}
+
+-- Durable server config (DataStore in Roblox). Read-only for the platform.
+export type ConfigSource = {
+	load: () -> (boolean, any),
+}
+
+export type TeleportTarget = {
+	placeId: number,
+	accessCode: string?, -- reserved server
+	jobId: string?, -- a specific public server instance
+}
+
+export type TeleportPort = {
+	-- Starts a teleport for players on THIS server. `data` is server-written but passes through
+	-- the client, so destinations never trust it on its own.
+	teleport: (
+		target: TeleportTarget,
+		userIds: { number },
+		data: { [string]: any }
+	) -> (boolean, string?),
+	-- Async failures (TeleportInitFailed): (userId, reason).
+	onFailure: (callback: (number, string) -> ()) -> (),
+}
+
+export type ReservationPort = {
+	-- Reserves a fresh server of `placeId`. The access code is a SECRET: it is stored server-side
+	-- (MemoryStore) and never sent to a client.
+	reserve: (placeId: number) -> (boolean, string?, string?), -- ok, accessCode, privateServerId
+}
+
+-- Which place id plays which role. Configured per experience; empty until the developer sets it.
+export type PlaceDirectory = {
+	placeFor: (role: string) -> number?,
+	roleOf: (placeId: number) -> string?,
+}
+
+export type PremiumPort = {
+	isPremium: (userId: number) -> (boolean, boolean), -- ok, premium
+}
+
+export type GroupPort = {
+	-- ok, member, rank
+	membership: (userId: number, groupId: number) -> (boolean, boolean, number),
+}
+
+export type FriendsPort = {
+	areFriends: (userId: number, otherUserId: number) -> (boolean, boolean), -- ok, friends
+	list: (userId: number) -> (boolean, { number }), -- ok, friend user ids (bounded)
+}
+
+-- Server → client notifications (one RemoteEvent in Roblox). Payloads are view data only.
+export type ClientPush = {
+	send: (userId: number, topic: string, data: { [string]: any }) -> (),
+}
+
+-- Leaderboard storage (OrderedDataStore / MemoryStore sorted maps in Roblox).
+export type LeaderboardPort = {
+	-- Rows sorted best first: { userId, value }.
+	read: (
+		key: string,
+		pageSize: number,
+		page: number
+	) -> (boolean, { { userId: number, value: number } }),
+	write: (key: string, userId: number, value: number, aggregate: string) -> boolean,
+	-- Values for specific users (friends boards). Missing users are absent.
+	scores: (key: string, userIds: { number }) -> (boolean, { [number]: number }),
+}
+
+-- Players currently on this server.
+export type PlayerDirectory = {
+	isHere: (userId: number) -> boolean,
+	list: () -> { number },
+}
+
+-- Access to profiles the server has already loaded. Owned by the profile/persistence layer; the
+-- platform never loads or saves profiles itself.
+export type ProfilePort = {
+	-- profile (nil while loading), readOnly
+	get: (userId: number) -> (any, boolean),
+	-- Runs `mutate` on the loaded profile and marks it dirty for the persistence layer.
+	update: (userId: number, mutate: (any) -> any) -> (boolean, any),
+	-- Saves now and reports success (purchases are acknowledged only after this succeeds).
+	commit: (userId: number) -> boolean,
+}
+
+-- Moderator-only storage for player reports (a DataStore in Roblox). Never read back by clients.
+export type ReportSink = {
+	submit: (report: { [string]: any }) -> boolean,
+}
+
+export type AnalyticsSink = {
+	emit: (name: string, payload: { [string]: any }) -> (),
+}
+
+export type IdGenerator = {
+	newId: () -> string,
+}
+
+-- Everything a platform service may need, wired once per server.
+export type Context = {
+	clock: Clock,
+	ids: IdGenerator,
+	jobId: string,
+	placeId: number,
+	places: PlaceDirectory,
+	stores: {
+		casual: KVStore,
+		customs: KVStore,
+		rankedQueue: KVStore,
+		rankedLeases: KVStore,
+		rankedAssignments: KVStore,
+		matches: KVStore, -- directory of reserved Match servers (all match types)
+		reconnect: KVStore,
+		parties: KVStore,
+	},
+	teleport: TeleportPort,
+	reservations: ReservationPort,
+	premium: PremiumPort,
+	groups: GroupPort,
+	friends: FriendsPort,
+	players: PlayerDirectory,
+	profiles: ProfilePort,
+	analytics: AnalyticsSink,
+	push: ClientPush,
+	leaderboards: LeaderboardPort,
+	reports: ReportSink,
+}
+
+return {}

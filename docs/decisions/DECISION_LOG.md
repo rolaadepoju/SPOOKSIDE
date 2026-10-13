@@ -14,6 +14,8 @@ Already-established decisions only, each with its canonical source. Back to [[00
 | **Crooked & Candlelit** | The locked art identity, approved 2026-10-08 | [art-bible.md](../art/art-bible.md) §1 |
 | **No external human playtesting until substantial EA assembly** | Testing policy locked 2026-10-07; internal verification continues | [PROJECT_STATE.md](../../PROJECT_STATE.md), "Testing policy" |
 
+| **Authored-mesh rule (2026-10-13)** | Final production-visible assets are Blender-authored meshes; code-built Parts/procedural geometry only for greybox, collision, invisible bodies, markers, tests and placeholders | [art-bible.md](../art/art-bible.md) §17 |
+
 | **Product blueprint (2026-10-12)** | Year-round spooky-cute monster party game; full-game direction for places, modes, Ranked, progression and presentation; supersedes 6–8 player, no-Hub, one-ability, Keep-only and PC-centric assumptions | [[PRODUCT_BLUEPRINT]] |
 | **16-player ceiling** | Hub, Beginner, every standard mode, Ranked and Customs are designed for up to 16; matches may start below 16 | [[PRODUCT_BLUEPRINT]] §3 |
 | **PC, mobile and console first-class** | A system is not done until it works on all three; gameplay reads actions, never devices | [[CROSS_PLATFORM_REQUIREMENTS]] |
@@ -24,6 +26,16 @@ Already-established decisions only, each with its canonical source. Back to [[00
 | **Ranked RP structure** | Placement + objective + impact + lobby − Night Fare − penalties; solo queue for FFA; high ranks never break-even for winners | [[RANKED_SYSTEM]] |
 | **Reward matrix** | Casual and Ranked progress everything (RP Ranked only); Custom grants nothing; Career/Casual/Ranked stats separate; idempotent ledger with provenance | [[PLAYER_DATA_AND_PROGRESSION]] |
 | **Presentation pillar** | Unique map intros/outros, Top 3 then full scoreboard, no cinematic for mid-game joiners | [[PRESENTATION_ARCHITECTURE]] |
+| **Platform services are pure policy plus thin adapters** | Routing, matchmaking, parties, Customs, reconnect and rewards decide in pure `src/shared` modules from server facts; Roblox adapters only gather facts and execute | [[PLATFORM_AND_META_SERVICES]] §1 |
+| **Daily rewards are claim-next** | One claim per UTC day pays the next reward in the sequence; missing days never reset progress | [[PLATFORM_AND_META_SERVICES]] §8 |
+| **One progression gate** | `Meta/ProgressionPolicy` answers every "may this feed progression?" question; Custom is refused first for every channel | [[PLATFORM_AND_META_SERVICES]] §7 |
+| **Membership is never stored** | Premium and group membership are fresh server facts with a max age; only claims are saved | [[PLATFORM_AND_META_SERVICES]] §8 |
+| **Platform adapters inert until configured** | The platform system creates no remotes, MemoryStore traffic or receipt handler until `Platform/Roblox/PlaceConfig` lists the place | [[PLATFORM_AND_META_SERVICES]] §13 |
+| **Ranked teleport failures are excused** | A player whose teleport to a Ranked match fails before arrival is excused (no abandon, no result) and may requeue at once | [[PLATFORM_AND_META_SERVICES]] §13 |
+| **Only Ranked auto-reconnects** | Ranked publishes reconnect pointers the Router follows; Casual and Custom keep the slot in the match but never pull a rejoining player back | [[PLATFORM_AND_META_SERVICES]] §6 |
+| **Attack unlocks are Mastery plus Coins** | No Robux, Premium, group or promo path to an attack; earned attacks need the Mastery level and the Coin price | [[PLATFORM_AND_META_SERVICES]] §14 |
+| **Playtime needs server-observed activity** | Only server-observed movement and gameplay keep a player non-AFK (menu requests do not, so a script cannot farm by pinging); clients never report playtime | [[PLATFORM_AND_META_SERVICES]] §14 |
+| **Slow Ranked loaders keep their slot** | A player still loading when a Ranked match starts has the reconnect window to arrive before counting as a no-show | [[PLATFORM_AND_META_SERVICES]] §6 |
 | **Figma before production UI** | No final GUI in Studio before the Figma screen is approved | [[FIGMA_UX_MAP]] |
 
 New decisions are recorded in their canonical doc first, then indexed here.

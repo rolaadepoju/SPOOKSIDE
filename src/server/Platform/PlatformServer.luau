@@ -1,0 +1,133 @@
+--!strict
+-- One server's platform state: the injected ports, the live config, the teleport coordinator,
+-- this server's parties, rate limits, membership cache and (on Match servers) the admission
+-- state. Built once per server by the Roblox bootstrap (Roblox/PlatformBootstrap) or by specs
+-- with fakes. Engine-free.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local BattlePass = require(Shared.Seasons.BattlePass)
+local CosmeticCatalog = require(Shared.Catalog.CosmeticCatalog)
+local Milestones = require(Shared.Meta.Milestones)
+local LiveConfig = require(Shared.Flags.LiveConfig)
+local PartyRegistry = require(Shared.Parties.PartyRegistry)
+local PromoRewards = require(Shared.Entitlements.PromoRewards)
+local ReportPolicy = require(Shared.Moderation.ReportPolicy)
+local CasualStore = require(script.Parent.CasualStore)
+local MatchAdmission = require(script.Parent.MatchAdmission)
+local MembershipService = require(script.Parent.MembershipService)
+local PageCache = require(script.Parent.PageCache)
+local Ports = require(script.Parent.Ports)
+local PurchaseEntitlements = require(script.Parent.PurchaseEntitlements)
+local RankedStore = require(script.Parent.RankedStore)
+local RateLimiter = require(script.Parent.RateLimiter)
+local TeleportCoordinator = require(script.Parent.TeleportCoordinator)
+
+-- Content and commerce facts configured per experience (empty/nil until real data exists).
+export type Environment = {
+	seasonId: string?, -- current Ranked season id
+	currentPass: BattlePass.Pass?,
+	campaigns: { PromoRewards.Campaign },
+	products: { [number]: PurchaseEntitlements.Product },
+	cosmetics: CosmeticCatalog.Catalog,
+	milestones: { Milestones.Milestone },
+	isCosmetic: (id: string) -> boolean,
+}
+
+export type Server = {
+	ctx: Ports.Context,
+	role: string, -- this place's role: Router | Beginner | Hub | Match
+	live: LiveConfig.Config,
+	env: Environment,
+	limiter: RateLimiter.Limiter,
+	coordinator: TeleportCoordinator.Coordinator,
+	membership: MembershipService.Service,
+	parties: PartyRegistry.Registry,
+	queued: { [number]: { modeId: string, since: number, refreshedAt: number } }, -- Ranked leaders here
+	match: MatchAdmission.State?, -- Match servers only
+	reports: ReportPolicy.Ledger,
+	pages: PageCache.Cache, -- leaderboard pages
+	activity: { [number]: number }, -- userId → last gameplay activity (server-observed)
+	beats: { signature: string, listingAt: number, directoryAt: number }, -- Match heartbeat throttle
+	lastTick: number,
+	random: { NextInteger: (any, number, number) -> number },
+}
+
+local PlatformServer = {}
+
+function PlatformServer.defaultEnvironment(): Environment
+	return {
+		seasonId = nil,
+		currentPass = nil,
+		campaigns = {},
+		products = {},
+		cosmetics = CosmeticCatalog.DEFAULT,
+		milestones = Milestones.DEFAULT,
+		isCosmetic = function(id: string)
+			return CosmeticCatalog.get(CosmeticCatalog.DEFAULT, id) ~= nil
+		end,
+	}
+end
+
+function PlatformServer.new(
+	ctx: Ports.Context,
+	role: string,
+	live: LiveConfig.Config,
+	env: Environment?,
+	random: { NextInteger: (any, number, number) -> number }
+): Server
+	local server: Server = {
+		ctx = ctx,
+		role = role,
+		live = live,
+		env = env or PlatformServer.defaultEnvironment(),
+		limiter = RateLimiter.new(),
+		coordinator = TeleportCoordinator.new(ctx),
+		membership = MembershipService.new(ctx),
+		parties = PartyRegistry.new(ctx.jobId),
+		queued = {},
+		match = nil,
+		reports = ReportPolicy.newLedger(),
+		pages = PageCache.new(30, 200),
+		activity = {},
+		beats = { signature = "", listingAt = -math.huge, directoryAt = -math.huge },
+		lastTick = ctx.clock.now(),
+		random = random,
+	}
+	-- Cleanup when a teleport gives up (TeleportPolicy).
+	local coordinator = server.coordinator
+	local function releaseSeats(pending: TeleportCoordinator.Pending)
+		local request = pending.request
+		if request.matchId and request.holdToken and request.purpose == "casual" then
+			CasualStore.releaseHold(ctx, request.matchId, request.holdToken, server.live)
+		end
+	end
+	TeleportCoordinator.onGiveUp(coordinator, "casual", function(pending, userId)
+		releaseSeats(pending)
+		ctx.push.send(userId, "teleportFailed", { code = "TELEPORT_FAILED" })
+	end)
+	TeleportCoordinator.onGiveUp(coordinator, "custom", function(_pending, userId)
+		ctx.push.send(userId, "teleportFailed", { code = "TELEPORT_FAILED" })
+	end)
+	TeleportCoordinator.onGiveUp(coordinator, "ranked", function(pending, userId)
+		if pending.request.matchId then
+			RankedStore.markTeleportFailed(ctx, pending.request.matchId, userId)
+		end
+		RankedStore.releasePlayer(ctx, userId)
+		server.queued[userId] = nil
+		ctx.push.send(userId, "teleportFailed", { code = "TELEPORT_FAILED" })
+	end)
+	for _, purpose in { "reconnect", "toHub", "graduation", "results", "toBeginner" } do
+		TeleportCoordinator.onGiveUp(coordinator, purpose :: any, function(_pending, userId)
+			ctx.push.send(userId, "teleportFailed", { code = "TELEPORT_FAILED" })
+		end)
+	end
+	return server
+end
+
+-- Swaps in newly loaded live config (the loader runs periodically).
+function PlatformServer.setLive(server: Server, live: LiveConfig.Config)
+	server.live = live
+end
+
+return table.freeze(PlatformServer)

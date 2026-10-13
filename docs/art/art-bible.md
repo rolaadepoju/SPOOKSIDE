@@ -317,3 +317,15 @@ Record every change to a PROVISIONAL target: date, item, old, new, evidence.
 - Never factory-reset or reload an artist's interactive Blender session.
 - Never close or alter unrelated Blender files, and don't change saved preferences.
 - Verify the target process, file and branch or output before any destructive operation.
+
+## 17. Authored-mesh rule for production art (LOCKED, 2026-10-13)
+
+Final production-visible assets prefer **real authored 3D models from the Blender pipeline**: proper topology, UVs and materials, and rigging and animation where needed.
+
+**Never final art when code-built** (Roblox Parts, procedural geometry, placeholder assemblies): monsters, future characters, hero props, buildings, major environment pieces, important cinematic assets, visually important world objects.
+
+**Code-built geometry is fine for:** greyboxing, collision, invisible gameplay bodies, spawn markers, testing, temporary placeholders, simple non-visible helpers.
+
+**Code still owns:** spawning and positioning modeled assets, animating runtime state, controlling materials, driving VFX, assembling gameplay state, running cinematics.
+
+**Gate:** before calling any visible asset production-ready, check whether it should be replaced by a Blender-authored model. A code-built visible asset is a placeholder until that check says otherwise, and the decision is recorded in the asset's production doc.

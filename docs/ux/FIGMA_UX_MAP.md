@@ -6,6 +6,8 @@ Design file: [SPOOKSIDE-UI](https://www.figma.com/design/rKQFL22WY1iGJOyYzX5gtP/
 
 **Rule (LOCKED):** no final production GUI is built in Studio until the screen is approved in Figma. Code may prepare data contracts and state machines only.
 
+Per-screen data, actions, loading/empty/error states and platform notes: [[SCREEN_STATE_CONTRACTS]].
+
 Every screen needs three frames: **Desktop**, **Mobile**, **Console/TV** ([[CROSS_PLATFORM_REQUIREMENTS]] §4).
 
 ## 1. Design system (first)

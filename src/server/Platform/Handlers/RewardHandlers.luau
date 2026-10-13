@@ -1,0 +1,170 @@
+--!strict
+-- reward.* intents. Every claim runs the domain module inside ProfilePort.update on the
+-- server-loaded profile; membership facts are read fresh on the server; reward values come from
+-- server config. The client names WHICH reward, never what it is worth or whether it is owed.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local BattlePass = require(Shared.Seasons.BattlePass)
+local ChallengeService = require(Shared.Challenges.ChallengeService)
+local DailyRewards = require(Shared.Meta.DailyRewards)
+local ErrorCodes = require(Shared.Platform.ErrorCodes)
+local GroupRewards = require(Shared.Entitlements.GroupRewards)
+local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
+local PremiumRewards = require(Shared.Entitlements.PremiumRewards)
+local PromoRewards = require(Shared.Entitlements.PromoRewards)
+local RankedMath = require(Shared.Ranked.RankedMath)
+local RewardClaim = require(Shared.Entitlements.RewardClaim)
+local MembershipService = require(script.Parent.Parent.MembershipService)
+local PlatformServer = require(script.Parent.Parent.PlatformServer)
+
+type Server = PlatformServer.Server
+
+local RewardHandlers = {}
+
+-- Runs `run` on the loaded profile and answers with a client code.
+function RewardHandlers.claim(
+	server: Server,
+	userId: number,
+	run: (any) -> RewardClaim.ClaimResult
+): ErrorCodes.Result
+	local profile, readOnly = server.ctx.profiles.get(userId)
+	if not profile or readOnly then
+		return ErrorCodes.fail("PROFILE_NOT_READY")
+	end
+	local outcome: RewardClaim.ClaimResult? = nil
+	local ok = server.ctx.profiles.update(userId, function(p)
+		outcome = run(p)
+		return nil
+	end)
+	if not ok or not outcome then
+		return ErrorCodes.fail("PROFILE_NOT_READY")
+	end
+	local claimed = outcome :: RewardClaim.ClaimResult
+	if not claimed.ok then
+		return ErrorCodes.failReason("reward", claimed.reason)
+	end
+	server.ctx.analytics.emit("reward_claimed", RewardClaim.analytics(userId, claimed))
+	return ErrorCodes.ok({ rewards = claimed.rewards })
+end
+
+local function now(server: Server): number
+	return server.ctx.clock.now()
+end
+
+function RewardHandlers.routes(): { [string]: any }
+	return {
+		["reward.daily"] = {
+			bucket = "reward",
+			handler = function(server: Server, userId: number)
+				return RewardHandlers.claim(server, userId, function(p)
+					return DailyRewards.claim(p, server.live, now(server))
+				end)
+			end,
+		},
+		["reward.playtime"] = {
+			bucket = "reward",
+			handler = function(server: Server, userId: number, payload)
+				return RewardHandlers.claim(server, userId, function(p)
+					return PlaytimeRewards.claim(p, payload.milestoneId, server.live, now(server))
+				end)
+			end,
+		},
+		["reward.premium"] = {
+			bucket = "reward",
+			handler = function(server: Server, userId: number, payload)
+				local ok, facts = MembershipService.premium(server.membership, userId)
+				if not ok or not facts then
+					return ErrorCodes.fail("REWARD_VERIFYING")
+				end
+				return RewardHandlers.claim(server, userId, function(p)
+					return PremiumRewards.claim(p, payload.kind, facts, server.live, now(server))
+				end)
+			end,
+		},
+		["reward.group"] = {
+			bucket = "reward",
+			handler = function(server: Server, userId: number, payload)
+				local groupId = server.live.settings.group.rolaworksGroupId
+				if groupId == 0 then
+					return ErrorCodes.fail("GROUP_NOT_CONFIGURED")
+				end
+				local ok, facts = MembershipService.group(server.membership, userId, groupId)
+				if not ok or not facts then
+					return ErrorCodes.fail("REWARD_VERIFYING")
+				end
+				return RewardHandlers.claim(server, userId, function(p)
+					return GroupRewards.claim(p, payload.rewardId, facts, server.live, now(server))
+				end)
+			end,
+		},
+		["reward.promo"] = {
+			bucket = "promo",
+			handler = function(server: Server, userId: number, payload)
+				local profile = server.ctx.profiles.get(userId)
+				if not profile then
+					return ErrorCodes.fail("PROFILE_NOT_READY")
+				end
+				local groupId = server.live.settings.group.rolaworksGroupId
+				local member = false
+				if groupId ~= 0 then
+					local ok, facts = MembershipService.group(server.membership, userId, groupId)
+					member = ok and facts ~= nil and facts.member
+				end
+				local facts: PromoRewards.PlayerFacts = {
+					level = profile.Progression.Level,
+					groupMember = member,
+					rankedSeasonId = profile.Ranked.SeasonId,
+					peakRankOrder = RankedMath.rankOrder(profile.Ranked.PeakRank),
+				}
+				return RewardHandlers.claim(server, userId, function(p)
+					return PromoRewards.redeem(
+						p,
+						payload.code,
+						facts,
+						server.live,
+						now(server),
+						server.env.campaigns
+					)
+				end)
+			end,
+		},
+		["reward.battlePass"] = {
+			bucket = "reward",
+			flag = "battlePass",
+			handler = function(server: Server, userId: number, payload)
+				local pass = server.env.currentPass
+				if not pass then
+					return ErrorCodes.fail("FEATURE_DISABLED")
+				end
+				return RewardHandlers.claim(server, userId, function(p)
+					BattlePass.ensureSeason(p, pass)
+					return BattlePass.claim(
+						p,
+						pass,
+						payload.tier,
+						payload.track,
+						server.live,
+						now(server)
+					)
+				end)
+			end,
+		},
+		["reward.challenge"] = {
+			bucket = "reward",
+			handler = function(server: Server, userId: number, payload)
+				return RewardHandlers.claim(server, userId, function(p)
+					return ChallengeService.claim(
+						p,
+						userId,
+						payload.challengeId,
+						server.live,
+						now(server)
+					)
+				end)
+			end,
+		},
+	}
+end
+
+return table.freeze(RewardHandlers)

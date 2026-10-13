@@ -1,0 +1,187 @@
+--!strict
+-- The client→server platform intents and their payload schemas. A client sends
+-- `PlatformRequest:InvokeServer(intent, payload)`; the server parses the payload here FIRST
+-- (types, lengths, ranges, no extra authority), then rate-limits, then rebuilds every fact it
+-- needs from its own state. Payloads never carry XP, Coins, RP, level, placement, membership,
+-- ownership, place ids, access codes or match ids the server did not issue.
+
+export type Intent =
+	"party.invite"
+	| "party.accept"
+	| "party.decline"
+	| "party.leave"
+	| "party.kick"
+	| "party.transfer"
+	| "casual.join"
+	| "ranked.queue"
+	| "ranked.cancel"
+	| "ranked.playAgain"
+	| "custom.create"
+	| "custom.join"
+	| "custom.leave"
+	| "hub.return"
+	| "reward.daily"
+	| "reward.playtime"
+	| "reward.premium"
+	| "reward.group"
+	| "reward.promo"
+	| "reward.battlePass"
+	| "reward.challenge"
+	| "unlock.attack"
+	| "locker.equip"
+	| "query.state"
+	| "query.leaderboard"
+	| "query.profile"
+	| "query.stats"
+	| "report.submit"
+
+type FieldKind = "id" | "userId" | "code" | "int" | "enum" | "table" | "text" | "bool"
+
+type Field = {
+	kind: FieldKind,
+	optional: boolean?,
+	max: number?, -- string length or integer maximum
+	min: number?,
+	values: { string }?, -- enum
+}
+
+local SCHEMAS: { [string]: { [string]: Field } } = {
+	["party.invite"] = { targetUserId = { kind = "userId" } },
+	["party.accept"] = { partyId = { kind = "id", max = 96 } },
+	["party.decline"] = { partyId = { kind = "id", max = 96 } },
+	["party.leave"] = {},
+	["party.kick"] = { targetUserId = { kind = "userId" } },
+	["party.transfer"] = { targetUserId = { kind = "userId" } },
+	["casual.join"] = { modeId = { kind = "id", max = 64, optional = true } },
+	["ranked.queue"] = { modeId = { kind = "id", max = 64 } },
+	["ranked.cancel"] = {},
+	["ranked.playAgain"] = {},
+	["custom.create"] = { config = { kind = "table" } },
+	["custom.join"] = {
+		code = { kind = "code", max = 16 },
+		spectate = { kind = "bool", optional = true },
+	},
+	["custom.leave"] = {},
+	["hub.return"] = {},
+	["reward.daily"] = {},
+	["reward.playtime"] = { milestoneId = { kind = "id", max = 32 } },
+	["reward.premium"] = { kind = { kind = "enum", values = { "monthly", "welcome" } } },
+	["reward.group"] = { rewardId = { kind = "id", max = 32 } },
+	["reward.promo"] = { code = { kind = "code", max = 32 } },
+	["reward.battlePass"] = {
+		tier = { kind = "int", min = 1, max = 500 },
+		track = { kind = "enum", values = { "free", "premium" } },
+	},
+	["reward.challenge"] = { challengeId = { kind = "id", max = 32 } },
+	["unlock.attack"] = { attackId = { kind = "id", max = 64 } },
+	["locker.equip"] = {
+		slot = { kind = "id", max = 80 },
+		cosmeticId = { kind = "id", max = 64, optional = true }, -- nil clears the slot
+	},
+	["query.state"] = {},
+	["query.leaderboard"] = {
+		boardId = { kind = "id", max = 48 },
+		window = { kind = "enum", values = { "allTime", "daily", "weekly", "season" } },
+		scope = { kind = "enum", values = { "global", "friends" } },
+		modeId = { kind = "id", max = 64, optional = true },
+		seasonId = { kind = "id", max = 16, optional = true },
+		page = { kind = "int", min = 1, max = 50, optional = true },
+	},
+	["query.profile"] = { targetUserId = { kind = "userId" } },
+	["query.stats"] = {
+		ecosystem = { kind = "enum", values = { "Career", "Casual", "Ranked" } },
+		historyLimit = { kind = "int", min = 0, max = 20, optional = true },
+	},
+	["report.submit"] = {
+		targetUserId = { kind = "userId" },
+		category = { kind = "id", max = 32 },
+		note = { kind = "text", max = 200, optional = true },
+	},
+}
+
+local Intents = {}
+
+Intents.SCHEMAS = SCHEMAS
+Intents.MAX_KEYS = 8
+
+function Intents.isIntent(value: unknown): boolean
+	return typeof(value) == "string" and SCHEMAS[value] ~= nil
+end
+
+local function validField(field: Field, value: any): boolean
+	local kind = field.kind
+	if kind == "id" then
+		-- Catalog/party ids: letters, digits, _ - : only.
+		return typeof(value) == "string"
+			and #value > 0
+			and #value <= (field.max or 64)
+			and string.match(value, "^[%w_%-:]+$") ~= nil
+	elseif kind == "code" then
+		-- Human-typed codes: printable ASCII, normalized later by the owning domain.
+		return typeof(value) == "string"
+			and #value > 0
+			and #value <= (field.max or 32)
+			and string.match(value, "^[%w%s%-_]+$") ~= nil
+	elseif kind == "text" then
+		return typeof(value) == "string" and #value <= (field.max or 200) and utf8.len(value) ~= nil
+	elseif kind == "userId" then
+		return typeof(value) == "number"
+			and value == value
+			and value >= 1
+			and value <= 2 ^ 53
+			and math.floor(value) == value
+	elseif kind == "int" then
+		return typeof(value) == "number"
+			and value == value
+			and math.floor(value) == value
+			and value >= (field.min or -math.huge)
+			and value <= (field.max or math.huge)
+	elseif kind == "enum" then
+		return typeof(value) == "string" and table.find(field.values or {}, value) ~= nil
+	elseif kind == "table" then
+		return typeof(value) == "table"
+	elseif kind == "bool" then
+		return typeof(value) == "boolean"
+	end
+	return false
+end
+
+-- Returns the cleaned payload (only schema keys), or nil when the intent or payload is invalid.
+-- A missing payload counts as `{}`.
+function Intents.parse(intent: unknown, payload: unknown): { [string]: any }?
+	if not Intents.isIntent(intent) then
+		return nil
+	end
+	local schema = SCHEMAS[intent :: string]
+	local given: { [any]: any }
+	if payload == nil then
+		given = {}
+	elseif typeof(payload) == "table" then
+		given = payload :: any
+	else
+		return nil
+	end
+	local count = 0
+	for key in given do
+		count += 1
+		if count > Intents.MAX_KEYS or typeof(key) ~= "string" or schema[key] == nil then
+			return nil -- unknown keys are an error, not silently ignored: they are someone probing
+		end
+	end
+	local clean: { [string]: any } = {}
+	for name, field in schema do
+		local value = given[name]
+		if value == nil then
+			if not field.optional then
+				return nil
+			end
+		elseif not validField(field, value) then
+			return nil
+		else
+			clean[name] = value
+		end
+	end
+	return clean
+end
+
+return table.freeze(Intents)

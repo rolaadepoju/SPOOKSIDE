@@ -34,7 +34,8 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - [[RANKED_SYSTEM]]: ranks, RP formula, Night Fare, protections
 - [[PRESENTATION_ARCHITECTURE]]: intros, outros, Top 3, results
 - [[CROSS_PLATFORM_REQUIREMENTS]]: input, camera, UI, performance tiers, accessibility
-- [[FIGMA_UX_MAP]]: screen inventory and data contracts
+- [[PLATFORM_AND_META_SERVICES]]: routing, matchmaking, parties, Customs, reconnect, live config, rewards, seasons, challenges, leaderboards (pure policy in `src/shared`)
+- [[FIGMA_UX_MAP]]: screen inventory and data contracts; per-screen states in [[SCREEN_STATE_CONTRACTS]]
 - [[NEXT_IMPLEMENTATION_PLAN]]: ordered plan for characters, MatchService, storage, remotes, Hub/routing
 - [[RUNTIME_ARCHITECTURE]]: gameplay body vs client skin, animation layers, markers
 - [[CHARACTER_PIPELINE]]: Blender → validator → FBX → Studio → RolaWorks clips → gates
@@ -56,7 +57,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 
 ## Testing
 
-[[TESTING]] index:
+[[TESTING]] index (platform layer: [[PLATFORM_STUDIO_VERIFICATION]]):
 - Blender validation
 - Studio real import
 - single-client runtime
