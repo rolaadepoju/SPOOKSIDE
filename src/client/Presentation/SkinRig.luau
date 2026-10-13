@@ -166,10 +166,11 @@ function SkinRig.build(model: Model, template: Instance, parent: Instance): Mode
 	return skin
 end
 
--- Per frame, before render. Drops skins whose gameplay body left.
+-- Per frame, before render. Drops skins whose gameplay body left or streamed out (the caller
+-- rebuilds them when the body streams back in).
 function SkinRig.drive()
 	for model, record in records do
-		if not record.skin.Parent or not model.Parent then
+		if not record.skin.Parent or not model.Parent or record.gameplayRoot.Parent ~= model then
 			record.skin:Destroy()
 			records[model] = nil
 			continue

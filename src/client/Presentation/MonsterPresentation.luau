@@ -4,12 +4,18 @@
 -- resource is released when the actor leaves, respawns, changes monster or skin, or presentation
 -- stops (match close, controller replacement).
 --
---   actors      CollectionService tag (Gameplay/Context.ACTOR_TAG) added/removed signals, plus
---               "mon"/"skn" attribute signals: event-driven, no per-frame Workspace scans
+--   actors      CollectionService tag (Gameplay/Context.ACTOR_TAG) added/removed signals; the
+--               replicated "mon"/"skn" values are compared per tracked actor each frame (two
+--               attribute reads; no Workspace scans). Under Server Authority the client's own
+--               character receives attribute values without firing AttributeChanged, so these
+--               are read, never awaited as signals (verified in Studio 2026-10-13).
 --   resolution  PresentationRegistry (MonsterCatalog presentation key → controller, SkinCatalog
 --               skin → template, generic fallback with a one-time diagnostic)
 --   ownership   ActorBook (one owner per actor; release before reassign)
---   per frame   SkinRig.drive, then each registered controller steps its actors (PreRender)
+--   per frame   SkinRig.drive, then each registered controller steps its actors (PreRender);
+--               a skin that could not be built yet (StreamingEnabled: the body's parts arrive
+--               after the model) or was dropped when the body streamed out is retried every few
+--               frames
 --
 -- Controllers are the profile modules in Presentation/Monsters (each returns { key, controller }),
 -- so a new monster is a catalog entry plus one module. Presentation reads authoritative state only
@@ -41,7 +47,8 @@ local MonsterPresentation = {}
 
 local registry = PresentationRegistry.new() :: PresentationRegistry.Registry<Controller>
 local book = ActorBook.new()
-local tracked: { [Model]: { RBXScriptConnection } } = {}
+type Tracked = { connections: { RBXScriptConnection }, mon: any, skn: any }
+local tracked: { [Model]: Tracked } = {}
 local allModels: { Model } = {}
 local groups: { [string]: { Model } } = {}
 local dirty = false
@@ -138,7 +145,9 @@ local function assign(model: Model, entry: ActorBook.Entry)
 		end
 		return
 	end
-	if SkinRig.build(model, template, folder()) then
+	local skin = SkinRig.build(model, template, folder())
+	if skin then
+		skin:SetAttribute("PresentationKey", entry.key)
 		BodyVisibility.hide(model)
 	end
 end
@@ -162,12 +171,12 @@ end
 
 local function untrack(instance: Instance)
 	local model = instance :: Model
-	local list = tracked[model]
-	if not list then
+	local record = tracked[model]
+	if not record then
 		return
 	end
 	tracked[model] = nil
-	for _, connection in list do
+	for _, connection in record.connections do
 		connection:Disconnect()
 	end
 	dirty = true
@@ -178,25 +187,74 @@ local function track(instance: Instance)
 		return
 	end
 	local model = instance :: Model
-	local function changed()
-		dirty = true
-	end
 	tracked[model] = {
-		model:GetAttributeChangedSignal("mon"):Connect(changed),
-		model:GetAttributeChangedSignal("skn"):Connect(changed),
-		-- A respawned body is a new model; a reparent out of the DataModel releases this one.
-		model.AncestryChanged:Connect(function()
-			if not model:IsDescendantOf(game) then
-				untrack(model)
-			end
-		end),
+		connections = {
+			-- A respawned body is a new model; a reparent out of the DataModel releases this one.
+			model.AncestryChanged:Connect(function()
+				if not model:IsDescendantOf(game) then
+					untrack(model)
+				end
+			end),
+		},
+		mon = model:GetAttribute("mon"),
+		skn = model:GetAttribute("skn"),
 	}
 	dirty = true
 end
 
+local publishCountdown = 0
+local retryCountdown = 0
+
+-- Owned actors that should wear a skin but have none (parts not streamed in yet, or streamed out
+-- and back). Missing templates are not retried (they are logged once in assign).
+local function retryMissingSkins()
+	local templates = options.templates or ReplicatedStorage:FindFirstChild("MonsterSkins")
+	for model, entry in book.owners do
+		local name = entry.template
+		if
+			name
+			and not SkinRig.get(model)
+			and templates
+			and templates:FindFirstChild(name)
+			and model:FindFirstChild("HumanoidRootPart")
+		then
+			assign(model, entry)
+		end
+	end
+end
+
+-- Harness probe (local only): live counters on the skin folder twice a second, so Studio checks
+-- read the running instance's state.
+local function publishStats()
+	local target = skinFolder
+	if not target then
+		return
+	end
+	for name, value in MonsterPresentation.stats() do
+		target:SetAttribute(name, value)
+	end
+end
+
 local function frame()
+	publishCountdown -= 1
+	if publishCountdown <= 0 then
+		publishCountdown = 30
+		publishStats()
+	end
+	for model, record in tracked do
+		local mon, skn = model:GetAttribute("mon"), model:GetAttribute("skn")
+		if mon ~= record.mon or skn ~= record.skn then
+			record.mon, record.skn = mon, skn
+			dirty = true
+		end
+	end
 	if dirty then
 		reconcile()
+	end
+	retryCountdown -= 1
+	if retryCountdown <= 0 then
+		retryCountdown = 10
+		retryMissingSkins()
 	end
 	SkinRig.drive()
 	for _, key in PresentationRegistry.keys(registry) do
@@ -248,8 +306,8 @@ function MonsterPresentation.stop()
 		connection:Disconnect()
 	end
 	table.clear(connections)
-	for model in tracked do
-		for _, connection in tracked[model] do
+	for _, record in tracked do
+		for _, connection in record.connections do
 			connection:Disconnect()
 		end
 	end
