@@ -17,8 +17,11 @@
 -- (spawns) are a sixth loop; the four compass districts each hold four spawns (future Hoard 4×4)
 -- and the west/east halves eight each (future Capture wings).
 --
--- Every box with an `asset` is a TEMPORARY blockout proxy for that Blender kit asset
--- (art/blender/environment/crooked_suburb, manifest in assets/environment/crooked_suburb).
+-- Every box with an `asset` is gameplay collision (an invisible part in the built map) and the
+-- anchor for that Blender kit asset: the mesh's pivot (its base centre, front = local -Z) sits at
+-- the box's base centre with the box's yaw. Fences and hedges tile along the box's long axis.
+-- Sizes follow the imported meshes (assets/environment/crooked_suburb/kit). Boxes without an
+-- asset are collision only (porches, steps) or still greybox (terrace, ramps, hay mound).
 
 local MapLayout = require(script.Parent.Parent.MapLayout)
 
@@ -32,7 +35,12 @@ local function box(
 	center: MapLayout.Point,
 	size: MapLayout.Point,
 	asset: string?,
-	extra: { yaw: number?, shape: ("box" | "cylinder")? }?
+	extra: {
+		yaw: number?,
+		shape: ("box" | "cylinder")?,
+		scale: number?,
+		partOf: string?,
+	}?
 )
 	table.insert(boxes, {
 		id = id,
@@ -42,18 +50,83 @@ local function box(
 		asset = asset,
 		yaw = extra and extra.yaw,
 		shape = extra and extra.shape,
+		scale = extra and extra.scale,
+		partOf = extra and extra.partOf,
 	})
 end
 
+-- Kit houses (pivot at the base centre, front = local -Z): the body collider carries the mesh;
+-- the porch deck and steps the mesh shows get their own colliders, and House_B's corner turret
+-- (local +X, front) a cylinder.
+type HouseSpec = {
+	body: MapLayout.Point,
+	porch: { x: number, width: number, front: number },
+	turret: { x: number, z: number, radius: number, height: number }?,
+}
+local HOUSES: { [string]: HouseSpec } = {
+	CS_House_A = { body = P(16.6, 24, 14.6), porch = { x = 0, width = 6.2, front = 10.2 } },
+	CS_House_B = {
+		body = P(13, 26, 13),
+		porch = { x = 1.2, width = 5, front = 8.8 },
+		turret = { x = 5.4, z = -5.4, radius = 2.4, height = 16 },
+	},
+}
+local function house(id: string, asset: string, x: number, z: number, yaw: number)
+	local spec = HOUSES[asset]
+	local r = math.rad(yaw)
+	local function at(lx: number, lz: number): (number, number)
+		return x + lx * math.cos(r) + lz * math.sin(r), z - lx * math.sin(r) + lz * math.cos(r)
+	end
+	box(id, "solid", P(x, spec.body.y / 2, z), spec.body, asset, { yaw = yaw })
+	local back = spec.body.z / 2
+	local porch = spec.porch
+	local deckX, deckZ = at(porch.x, -(back + porch.front) / 2)
+	box(
+		id .. "_porch",
+		"walkable",
+		P(deckX, 0.625, deckZ),
+		P(porch.width, 1.25, porch.front - back),
+		nil,
+		{ yaw = yaw, partOf = id }
+	)
+	local stepsX, stepsZ = at(porch.x, -(porch.front + 1.5))
+	box(
+		id .. "_steps",
+		"ramp",
+		P(stepsX, 0.625, stepsZ),
+		P(porch.width * 0.6, 1.25, 3),
+		nil,
+		{ yaw = yaw, partOf = id }
+	)
+	local turret = spec.turret
+	if turret then
+		local tx, tz = at(turret.x, turret.z)
+		box(
+			id .. "_turret",
+			"solid",
+			P(tx, turret.height / 2, tz),
+			P(turret.radius * 2, turret.height, turret.radius * 2),
+			nil,
+			{ shape = "cylinder", partOf = id }
+		)
+	end
+end
+
 -- Central contest zone: Lantern Plaza and the Pumpkin Shrine ----------------------------------
+-- Two tiers: the outer step carries the shrine mesh; the pumpkin rests at y 1.1 on the inner one.
+-- The cradle arms and candle posts have no collision, so players reach and grab the pumpkin.
 box(
 	"shrine_dais",
 	"walkable",
-	P(0, 0.5, 0),
-	P(16, 1, 16),
+	P(0, 0.3, 0),
+	P(16, 0.6, 16),
 	"CS_PumpkinShrine",
 	{ shape = "cylinder" }
 )
+box("shrine_dais_inner", "walkable", P(0, 0.5, 0), P(13.2, 1, 13.2), nil, {
+	shape = "cylinder",
+	partOf = "shrine_dais",
+})
 -- Curl benches: low cover around the plaza edge (throw shelter, never a fortress).
 for i, angle in { 30, 150, 270 } do
 	local a = math.rad(angle)
@@ -61,37 +134,27 @@ for i, angle in { 30, 150, 270 } do
 		"plaza_bench_" .. i,
 		"cover",
 		P(math.cos(a) * 17, 1.25, math.sin(a) * 17),
-		P(7, 2.5, 2),
+		P(6.2, 2.5, 2.4),
 		"CS_Bench_Curl",
 		{ yaw = -angle + 90 }
 	)
 end
 
 -- North: the Crooked Bell Tower and its terrace ------------------------------------------------
-box("bell_tower", "solid", P(0, 22, -64), P(16, 44, 14), "CS_BellTower")
+-- The clock and door face the plaza (yaw 180).
+box("bell_tower", "solid", P(0, 22, -64), P(15.5, 44, 15.5), "CS_BellTower", { yaw = 180 })
 box("tower_terrace", "walkable", P(0, 2.5, -50), P(40, 5, 10), nil)
 box("terrace_ramp_w", "ramp", P(-25, 2.5, -50), P(8, 5, 10), nil, { yaw = 90 })
 box("terrace_ramp_e", "ramp", P(25, 2.5, -50), P(8, 5, 10), nil, { yaw = -90 })
-box("terrace_rail", "cover", P(0, 5.75, -45.4), P(22, 1.5, 0.6), "CS_Fence_Iron")
+box("terrace_rail", "cover", P(0, 6.5, -45.4), P(22, 3, 0.6), "CS_Fence_Iron")
 
 -- West: the Leaning Row (three crooked houses, two lantern alleys) ----------------------------
+-- Fronts face the west street (yaw -90); porch steps end at the street's edge.
 for i, z in { -36, 0, 36 } do
-	local tall = i == 2
-	box(
-		"row_house_" .. i,
-		"solid",
-		P(-63, if tall then 13 else 12, z),
-		P(18, if tall then 26 else 24, 20),
-		if tall then "CS_House_B" else "CS_House_A",
-		{ yaw = 90 }
-	)
-	-- The porch is part of the house mesh; these are its collision (deck and steps).
-	box("row_porch_" .. i, "walkable", P(-51, 1.5, z), P(6, 3, 10), nil)
-	box("row_steps_" .. i, "ramp", P(-46, 1.5, z), P(4, 3, 6), nil, { yaw = -90 })
+	house("row_house_" .. i, if i == 2 then "CS_House_B" else "CS_House_A", -61, z, -90)
 end
--- The NW house sits close to the row; a picket fence closes the 9-stud gap (not a route).
-box("row_fence_n", "cover", P(-62, 1.5, -50.5), P(18, 3, 1), "CS_Fence_Picket")
-box("row_fence_s", "cover", P(-62, 1.5, 50.5), P(18, 3, 1), "CS_Fence_Picket")
+-- Between the row and each west corner lot a 10-wide back passage links the back lane to the
+-- west street's end (lanes row_passage_n/s).
 
 -- East: the Graveyard Edge ---------------------------------------------------------------------
 box("grave_fence_w1", "cover", P(52, 1.5, -22), P(1, 3, 16), "CS_Fence_Iron")
@@ -101,7 +164,13 @@ box("grave_fence_n", "cover", P(68, 1.5, -30), P(32, 3, 1), "CS_Fence_Iron")
 box("grave_fence_s", "cover", P(68, 1.5, 30), P(32, 3, 1), "CS_Fence_Iron")
 box("grave_fence_e1", "cover", P(84, 1.5, -17.5), P(1, 3, 25), "CS_Fence_Iron")
 box("grave_fence_e2", "cover", P(84, 1.5, 17.5), P(1, 3, 25), "CS_Fence_Iron")
-box("grave_crypt", "solid", P(70, 5, 0), P(10, 10, 12), "CS_Crypt")
+-- The crypt door faces the gates (yaw 90).
+box("grave_crypt", "solid", P(70, 5, 0), P(10.6, 10, 12.6), "CS_Crypt", { yaw = 90 })
+local GRAVESTONES = {
+	A = P(2.4, 3.6, 0.7), -- round-top slab
+	B = P(1.9, 3.4, 0.7), -- keyhole stone
+	C = P(1.6, 4.4, 1.6), -- crooked obelisk
+}
 for i, spot in
 	{
 		{ 59, -22, 8 },
@@ -115,19 +184,21 @@ for i, spot in
 	}
 do
 	local variant = ({ "A", "B", "C" })[(i - 1) % 3 + 1]
+	local size = GRAVESTONES[variant]
 	box(
 		"gravestone_" .. i,
 		"cover",
-		P(spot[1], 1.75, spot[2]),
-		P(3, 3.5, 1.2),
+		P(spot[1], size.y / 2, spot[2]),
+		size,
 		"CS_Gravestone_" .. variant,
 		{ yaw = spot[3] }
 	)
 end
 
 -- South: the Pumpkin Patch, the hay mound and the Old Gate to the Woods ------------------------
-box("patch_hedge_w", "cover", P(-15, 1.75, 58), P(22, 3.5, 2), "CS_Hedge_Curl")
-box("patch_hedge_e", "cover", P(15, 1.75, 58), P(22, 3.5, 2), "CS_Hedge_Curl")
+-- Two hedge segments each (squeezed ~5% to keep the blockout footprint: ends at x 26, gap 8).
+box("patch_hedge_w", "cover", P(-15, 1.9, 58), P(22, 3.8, 2.4), "CS_Hedge_Curl")
+box("patch_hedge_e", "cover", P(15, 1.9, 58), P(22, 3.8, 2.4), "CS_Hedge_Curl")
 box("hay_mound", "walkable", P(-14, 2, 70), P(14, 4, 14), nil, { shape = "cylinder" })
 box("hay_mound_ramp", "ramp", P(-14, 2, 79.5), P(6, 4, 5), nil, { yaw = 180 })
 for i, spot in { { 8, 66 }, { 18, 72 }, { 10, 80 }, { 24, 64 }, { -2, 76 }, { -26, 66 } } do
@@ -140,16 +211,26 @@ for i, spot in { { 8, 66 }, { 18, 72 }, { 10, 80 }, { 24, 64 }, { -2, 76 }, { -2
 		{ yaw = i * 37 }
 	)
 end
-box("woods_gate", "solid", P(0, 9, 106), P(20, 18, 3), "CS_WoodsGate")
+box("woods_gate", "solid", P(0, 6.5, 106), P(21, 13, 3.4), "CS_WoodsGate")
 
--- Corners: houses that close the districts and hide the spawn lanes ---------------------------
-box("corner_house_nw", "solid", P(-60, 13, -64), P(26, 26, 24), "CS_House_B", { yaw = 180 })
-box("corner_house_ne", "solid", P(60, 12, -64), P(26, 24, 24), "CS_House_A", { yaw = 180 })
-box("corner_house_sw", "solid", P(-60, 12, 64), P(26, 24, 24), "CS_House_A")
-box("corner_house_se", "solid", P(60, 13, 64), P(26, 26, 24), "CS_House_B")
+-- Corners: two houses per lot close the districts and hide the spawn lanes. The tall House_B sits
+-- on the compass spawn's line to the shrine and faces the tower or patch path; House_A sits on the
+-- wing spawn's line (east) or backs the Leaning Row (west), facing the lot's lane.
+house("corner_house_nw", "CS_House_B", -50, -74, -90)
+house("corner_house_nw2", "CS_House_A", -68, -62, 0)
+house("corner_house_ne", "CS_House_B", 50, -74, 90)
+house("corner_house_ne2", "CS_House_A", 72, -58, 180)
+house("corner_house_sw", "CS_House_B", -50, 74, -90)
+house("corner_house_sw2", "CS_House_A", -68, 62, 180)
+house("corner_house_se", "CS_House_B", 50, 74, 90)
+house("corner_house_se2", "CS_House_A", 72, 58, 0)
+-- Picket backyard fences behind the east lots (cover; no route crosses them).
+box("yard_fence_ne", "cover", P(72, 1.5, -80), P(16, 3, 1), "CS_Fence_Picket")
+box("yard_fence_se", "cover", P(72, 1.5, 80), P(16, 3, 1), "CS_Fence_Picket")
 
--- Lamp posts (thin solids) and a crooked sign at each district mouth --------------------------
-for i, spot in { { -40, -40, 45 }, { 40, -40, -45 }, { -40, 40, 135 }, { 40, 40, -135 } } do
+-- A crooked sign at each district mouth ------------------------------------------------------
+-- Just outside the lane corners (a post in a lane is an obstacle for 16 players).
+for i, spot in { { -37.5, -48, 45 }, { 37.5, -48, -45 }, { -37.5, 48, 135 }, { 37.5, 48, -135 } } do
 	box(
 		"district_sign_" .. i,
 		"cover",
@@ -161,25 +242,38 @@ for i, spot in { { -40, -40, 45 }, { 40, -40, -45 }, { -40, 40, 135 }, { 40, 40,
 end
 
 -- Boundary: the woods (spiral trees) around the outer lanes, invisible walls behind them -------
+-- One tree mesh, varied by a fixed per-tree turn and size so the wood line never repeats.
+local function treeYaw(i: number): number
+	return (i * 137) % 360
+end
+local function treeScale(i: number): number
+	return 0.9 + ((i * 7) % 5) * 0.06
+end
 local treeIndex = 0
 for _, edge in { -106, 106 } do
 	for t = -96, 96, 16 do
 		treeIndex += 1
 		box("tree_ns_" .. treeIndex, "solid", P(t, 9, edge), P(3, 18, 3), "CS_Tree_Spiral", {
 			shape = "cylinder",
+			yaw = treeYaw(treeIndex),
+			scale = treeScale(treeIndex),
 		})
 		if math.abs(t) < 96 then
 			treeIndex += 1
 			box("tree_ew_" .. treeIndex, "solid", P(edge, 9, t), P(3, 18, 3), "CS_Tree_Spiral", {
 				shape = "cylinder",
+				yaw = treeYaw(treeIndex),
+				scale = treeScale(treeIndex),
 			})
 		end
 	end
 end
 -- Accent trees inside the district (twisted silhouettes against the moon).
-for i, spot in { { -30, -60 }, { 30, -60 }, { -44, 52 }, { 44, 52 }, { 36, 8 } } do
+for i, spot in { { -42, -52 }, { 42, -52 }, { -44, 52 }, { 44, 52 }, { 40, 22 } } do
 	box("accent_tree_" .. i, "solid", P(spot[1], 9, spot[2]), P(3, 18, 3), "CS_Tree_Spiral", {
 		shape = "cylinder",
+		yaw = treeYaw(40 + i),
+		scale = treeScale(40 + i),
 	})
 end
 box("bound_n", "boundary", P(0, 20, -114), P(236, 40, 4), nil)
@@ -208,8 +302,8 @@ spawn("spawn_s2", -10, 92, -1, 0, "south")
 spawn("spawn_s3", 10, 92, 1, 0, "south")
 spawn("spawn_s4", 62, 92, -1, 0, "south")
 spawn("spawn_w1", -92, -62, 0, 1, "west")
-spawn("spawn_w2", -92, -36, 0, -1, "west")
-spawn("spawn_w3", -92, 36, 0, 1, "west")
+spawn("spawn_w2", -92, -43, 0, -1, "west")
+spawn("spawn_w3", -92, 43, 0, 1, "west")
 spawn("spawn_w4", -92, 62, 0, -1, "west")
 spawn("spawn_e1", 92, -72, 0, 1, "east")
 spawn("spawn_e2", 92, -36, 0, -1, "east")
@@ -233,6 +327,8 @@ local lanes: { MapLayout.Lane } = {
 		width = 14,
 	},
 	{ id = "west_street", points = { P(-43, 0, -46), P(-43, 0, 46) }, width = 10 },
+	{ id = "row_passage_n", points = { P(-85, 0, -49.5), P(-48, 0, -49.5) }, width = 10 },
+	{ id = "row_passage_s", points = { P(-85, 0, 49.5), P(-48, 0, 49.5) }, width = 10 },
 	{ id = "alley_north", points = { P(-38, 0, -18), P(-92, 0, -18) }, width = 16 },
 	{ id = "alley_south", points = { P(-38, 0, 18), P(-92, 0, 18) }, width = 16 },
 	{ id = "tower_path_w", points = { P(-30, 0, -36), P(-30, 0, -92) }, width = 12 },
@@ -267,10 +363,11 @@ local lanterns: { MapLayout.Lantern } = {}
 local function lantern(id: string, x: number, y: number, z: number, order: number)
 	table.insert(lanterns, { id = id, position = P(x, y, z), igniteOrder = order })
 end
-lantern("lamp_alley_n1", -56, 0, -18, 1)
-lantern("lamp_alley_n2", -70, 0, -18, 1)
-lantern("lamp_alley_s1", -56, 0, 18, 1)
-lantern("lamp_alley_s2", -70, 0, 18, 1)
+-- Alley lamps line the alley edges, staggered, so the 16-wide alleys stay clear.
+lantern("lamp_alley_n1", -56, 0, -26.4, 1)
+lantern("lamp_alley_n2", -70, 0, -9.6, 1)
+lantern("lamp_alley_s1", -56, 0, 26.4, 1)
+lantern("lamp_alley_s2", -70, 0, 9.6, 1)
 lantern("lamp_gate_n", 50, 0, -16, 1)
 lantern("lamp_gate_s", 50, 0, 16, 1)
 lantern("lamp_patch_w", -6, 0, 55, 1)
@@ -290,7 +387,8 @@ local cameras: { MapLayout.CameraMarker } = {
 	{ id = "intro_wide", position = P(0, 60, 150), lookAt = P(0, 34, -60), fov = 60 },
 	{ id = "intro_lamps", position = P(-96, 9, -18), lookAt = P(-40, 5, -18), fov = 62 },
 	{ id = "intro_tower", position = P(16, 8, -28), lookAt = P(0, 34, -64), fov = 58 },
-	{ id = "intro_shrine", position = P(0, 8, 20), lookAt = P(0, 2, 0), fov = 55 },
+	-- Off the candle axis so the front candle post never crosses the pumpkin (Studio review).
+	{ id = "intro_shrine", position = P(7, 7.5, 18.5), lookAt = P(0, 2, 0), fov = 55 },
 	{ id = "intro_land", position = P(0, 34, 52), lookAt = P(0, 0, 0), fov = 65 },
 	{ id = "outro_shrine", position = P(9, 6, 13), lookAt = P(0, 3, 0), fov = 55 },
 	{ id = "outro_tower", position = P(0, 22, 26), lookAt = P(0, 34, -64), fov = 60 },

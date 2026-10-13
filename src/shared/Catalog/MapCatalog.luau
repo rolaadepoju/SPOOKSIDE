@@ -28,16 +28,17 @@ export type MapDef = {
 
 local definitions: { MapDef } = {
 	{
-		-- The first production environment (PRODUCT_BLUEPRINT.md §13). Blockout pass with layout,
-		-- lighting and presentation; stays "planned" (never offered) until the Blender kit is
-		-- imported and the map is reviewed. Capture and Hoard are layout-ready, not built.
+		-- The first production environment (PRODUCT_BLUEPRINT.md §13). The Blender kit is imported
+		-- (RolaWorks) and assembled over the layout; ground, paths, terrace and mound are still
+		-- greybox. Stays "planned" (never offered) until the map is reviewed with real players.
+		-- Capture and Hoard are layout-ready, not built.
 		id = "crooked_suburb",
 		displayName = "The Crooked Suburb",
 		status = "planned",
 		supportedModes = { "keep_the_pumpkin", "capture_the_pumpkin", "pumpkin_hoard" },
 		maxPlayers = 16,
 		featureFlag = "map_crooked_suburb",
-		stage = "blockout",
+		stage = "artImport",
 		content = "CrookedSuburb",
 		presentation = { intro = "crooked_suburb_intro", outro = "crooked_suburb_outro" },
 		lightingProfile = "crooked_suburb_night",

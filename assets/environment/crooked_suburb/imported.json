@@ -1,0 +1,35 @@
+{
+  "kit": "crooked_suburb",
+  "pass": 1,
+  "importedOn": "2026-10-13",
+  "creator": { "name": "RolaWorks", "type": "Group", "id": 446344096 },
+  "verification": "MarketplaceService:GetProductInfo(id).Creator checked for every id below in Studio (RolaWorks, Group 446344096).",
+  "models": "assets/environment/crooked_suburb/kit/<asset>.rbxmx (extracted from ServerStorage/MapKit with tools/roblox/extract-skin-templates.mjs --from ServerStorage/MapKit)",
+  "atlas": {
+    "surfaceAppearance": "CS_KitAtlas",
+    "colorMap": 110862611782267,
+    "roughnessMap": 103757705399792,
+    "emissiveMask": 71197505887413,
+    "texturePack": 72010302160798
+  },
+  "meshes": {
+    "CS_BellTower": 107209340507180,
+    "CS_Bench_Curl": 123628415795021,
+    "CS_Crypt": 73031228914357,
+    "CS_Fence_Iron": 112938212772299,
+    "CS_Fence_Picket": 120390105193988,
+    "CS_Gravestone_A": 100949173534588,
+    "CS_Gravestone_B": 135008026097326,
+    "CS_Gravestone_C": 84223126543897,
+    "CS_Hedge_Curl": 91258762433880,
+    "CS_House_A": 133254332046866,
+    "CS_House_B": 129092613298871,
+    "CS_LampPost": 98372418379423,
+    "CS_PumpkinShrine": 101493927409098,
+    "CS_Pumpkin_Cluster": 113585986511940,
+    "CS_Sign_Crooked": 97004170864923,
+    "CS_Sign_Crooked_Board": 95213015991383,
+    "CS_Tree_Spiral": 80233925014307,
+    "CS_WoodsGate": 99192154310161
+  }
+}

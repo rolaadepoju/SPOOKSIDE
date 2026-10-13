@@ -23,8 +23,12 @@ export type Box = {
 	size: Point,
 	yaw: number?, -- degrees about Y (0 = axis aligned; ramps rise toward their local +Z)
 	shape: ("box" | "cylinder")?,
-	-- The Blender kit asset that replaces this blockout proxy (assets manifest), if any.
+	-- The Blender kit asset placed on this box (assets manifest), if any: its pivot sits at the
+	-- box's base centre with the box's yaw, uniformly scaled by `scale` (visual only).
 	asset: string?,
+	scale: number?,
+	-- Collision for the kit asset on another box (a porch, steps, a turret): invisible when built.
+	partOf: string?,
 }
 
 export type Spawn = {

@@ -49,10 +49,10 @@ local function copy(value: any): any
 end
 
 return {
-	["the catalog entry is the identity: planned, blockout, Keep the Pumpkin first"] = function()
+	["the catalog entry is the identity: planned, art import, Keep the Pumpkin first"] = function()
 		local def = MapCatalog.get(MAP) :: MapCatalog.MapDef
-		Expect.equal(def.status, "planned", "never offered to players before art import")
-		Expect.equal(def.stage, "blockout")
+		Expect.equal(def.status, "planned", "never offered to players before the map is reviewed")
+		Expect.equal(def.stage, "artImport")
 		Expect.truthy(MapCatalog.supports(def, "keep_the_pumpkin"))
 		Expect.equal(def.maxPlayers, 16)
 		Expect.falsy(MapCatalog.isPlayable(MAP, "keep_the_pumpkin", nil, true))
@@ -122,10 +122,11 @@ return {
 		Expect.truthy(string.find(problems, "duplicate spawn id", 1, true) ~= nil)
 	end,
 
-	["every blockout proxy names a modelled Blender kit asset"] = function()
+	["every map piece names an imported Blender kit asset, and the map uses the whole kit"] = function()
 		local kit = content().kit :: { [string]: any }
 		assert(kit, "the kit manifest is generated")
-		local names = { "CS_LampPost" } -- lantern posts are built from the lantern list
+		-- Lantern posts come from the lantern list; the sign board hangs from each sign.
+		local names = { "CS_LampPost", "CS_Sign_Crooked_Board" }
 		for _, box in layout().boxes do
 			if box.asset and not table.find(names, box.asset) then
 				table.insert(names, box.asset)
@@ -135,8 +136,26 @@ return {
 			local asset = kit[name]
 			Expect.truthy(asset ~= nil, name .. " is in the kit")
 			Expect.equal(asset.status, "modeled", name)
-			Expect.falsy(asset.imported, name .. " is not imported until the developer approves")
+			Expect.truthy(asset.imported, name .. " is imported")
+			Expect.truthy(typeof(asset.meshId) == "number" and asset.meshId > 0, name .. " mesh id")
 		end
+		for name in kit do
+			Expect.truthy(table.find(names, name) ~= nil, name .. " is placed in the map")
+		end
+	end,
+
+	["the pumpkin rests on the shrine's inner dais, clear of every collider above it"] = function()
+		local l = layout()
+		local objective = l.objective.position
+		local floor = 0
+		for _, box in l.boxes do
+			if MapLayout.inside(box, objective.x, objective.z) then
+				local top = box.center.y + box.size.y / 2
+				Expect.equal(box.kind, "walkable", box.id .. " under the pumpkin")
+				floor = math.max(floor, top)
+			end
+		end
+		Expect.truthy(objective.y >= floor and objective.y - floor < 0.25, "rests on the dais")
 	end,
 
 	["the light budget is respected"] = function()

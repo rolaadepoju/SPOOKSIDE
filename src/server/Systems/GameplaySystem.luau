@@ -17,6 +17,7 @@ local CharacterService = require(Server.Characters.CharacterService)
 local InputContexts = require(Server.Input.InputContexts)
 local MapEnvironment = require(Server.Maps.MapEnvironment)
 local MapMarkers = require(Server.Maps.MapMarkers)
+local MapVisuals = require(Server.Maps.MapVisuals)
 local MatchService = require(Server.Match.MatchService)
 local PumpkinSpawner = require(Server.Objective.PumpkinSpawner)
 
@@ -35,6 +36,8 @@ local function registerCollisionGroups()
 		PhysicsService:CollisionGroupSetCollidable(character, character, false)
 		PhysicsService:CollisionGroupSetCollidable(character, ragdoll, false)
 	end
+	-- Last: map art occluders ignore every group above (characters walk on layout colliders).
+	MapVisuals.registerGroups()
 end
 
 local function onPlayerAdded(player: Player)

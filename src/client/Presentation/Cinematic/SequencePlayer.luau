@@ -28,24 +28,42 @@ export type Handle = { cancel: () -> (), done: () -> boolean }
 
 local SequencePlayer = {}
 
-type LanternRecord = { order: number, light: PointLight, brightness: number, head: BasePart }
+-- A MapLantern holder carries the PointLight; the lamp it hangs in (the holder's parent model)
+-- glows through its atlas's emissive swatch, dimmed with the light.
+type LanternRecord = {
+	order: number,
+	light: PointLight,
+	brightness: number,
+	glow: SurfaceAppearance?,
+	emissive: number,
+}
 
 local function lanternsOf(map: Instance): { LanternRecord }
 	local out = {}
-	for _, head in CollectionService:GetTagged("MapLantern") do
-		if head:IsDescendantOf(map) and head:IsA("BasePart") then
-			local light = head:FindFirstChildOfClass("PointLight")
-			local order = head:GetAttribute("IgniteOrder")
+	for _, holder in CollectionService:GetTagged("MapLantern") do
+		if holder:IsDescendantOf(map) and holder:IsA("BasePart") then
+			local light = holder:FindFirstChildOfClass("PointLight")
+			local order = holder:GetAttribute("IgniteOrder")
 			if light and typeof(order) == "number" then
-				local base = head:GetAttribute("BaseBrightness")
+				local base = holder:GetAttribute("BaseBrightness")
 				if typeof(base) ~= "number" then
 					base = light.Brightness
-					head:SetAttribute("BaseBrightness", base)
+					holder:SetAttribute("BaseBrightness", base)
 				end
-				table.insert(
-					out,
-					{ order = order, light = light, brightness = base :: number, head = head }
-				)
+				local lamp = holder.Parent
+				local glow = lamp and lamp:FindFirstChildWhichIsA("SurfaceAppearance", true)
+				local emissive = holder:GetAttribute("BaseEmissive")
+				if glow and typeof(emissive) ~= "number" then
+					emissive = glow.EmissiveStrength
+					holder:SetAttribute("BaseEmissive", emissive)
+				end
+				table.insert(out, {
+					order = order,
+					light = light,
+					brightness = base :: number,
+					glow = glow,
+					emissive = if typeof(emissive) == "number" then emissive else 0,
+				})
 			end
 		end
 	end
@@ -54,7 +72,10 @@ end
 
 local function setLantern(record: LanternRecord, lit: boolean)
 	record.light.Enabled = lit
-	record.head.Transparency = if lit then 0.25 else 0.7
+	local glow = record.glow
+	if glow then
+		glow.EmissiveStrength = if lit then record.emissive else 0
+	end
 end
 
 local function objectiveLights(map: Instance): { PointLight }

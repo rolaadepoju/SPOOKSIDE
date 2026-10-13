@@ -49,16 +49,24 @@ One shared **painted-gradient palette atlas** (16 swatches in a 4×4 grid: plum 
 
 Self-critique (art-bible §11), pass 1: crooked silhouettes, curls and the carved-light windows read; the shrine stages the objective; the tower holds a hero frame. Still to push in pass 2: window glow is pale cream in the Blender render (judge in Studio lighting before tuning), houses need more unique variants (porch/roof/window mixes from the same modules), foliage and hedge want more sculpted clump shapes, a gate/crypt detail pass, and baked AO per hero asset.
 
-## Collision (per asset in the manifest)
+## Collision and camera
 
-Detailed meshes never carry gameplay collision. Houses, the tower, the crypt and the woods gate keep the layout's invisible box as their collider (mesh `CanCollide` off). Props use `CollisionFidelity = Box`. Shrine: dais only (`Hull`); cradle arms and candles off so players reach the pumpkin. Foliage, pumpkins and the sign board: `CanCollide` off.
+Detailed meshes never carry gameplay collision: every layout box is an invisible collider and the kit mesh sits on it (`Server/Maps/MapVisuals`). Porches, steps, House_B's turret and the shrine's inner dais have their own collider boxes (`partOf`). Large pieces (houses, tower, crypt, woods gate, trees) keep `CanCollide` on in the `MapOccluder` collision group, which collides only with `Default`: the default camera's Poppercam (it occludes on opaque CanCollide parts and casts in `Default`) pulls in front of them, while characters (`SpikeCharacter`) and ragdolls pass through to the colliders. The pumpkin (`Default`) can touch an occluder mesh where it overhangs its collider (eaves, chimneys, foliage). Every other mesh has no collision and no queries. The shrine's cradle arms and candles never block the pumpkin.
 
-## Studio import (needs the developer's approval: it uploads meshes and textures)
+## Studio import (done 2026-10-13, RolaWorks)
 
-Not done: importing uploads assets to Roblox, which needs explicit approval. When approved:
+All 18 meshes and the shared atlas were imported with the 3D Importer under the **RolaWorks** group creator (never the personal account), mesh only; the colour, roughness and emissive maps were uploaded once and applied as one `SurfaceAppearance` (`CS_KitAtlas`) on every mesh. Ownership of every id was checked with `MarketplaceService:GetProductInfo` (Creator RolaWorks, Group 446344096). The ids are recorded in `assets/environment/crooked_suburb/imported.json` and flow into `Kit.luau` (`imported`, `meshId`) through `node tools/roblox/kit-manifest.mjs`.
 
-1. Rebuild the kit (above) so `art/export/environment/crooked_suburb/*.fbx` exist.
-2. In Studio (the RolaWorks dev experience), open **3D Importer** and import each FBX with Scale Unit **Stud**, Anchored on, as in the monster workflow ([character-framework.md](../../spikes/character-framework.md) §12). The FBX carries colour, roughness and emissive maps, so the importer builds the `SurfaceAppearance`.
-3. Check one asset's size against `sizeStuds` in the manifest, and that it faces −Z.
-4. Group the imported models under a `MapKit` folder (ServerStorage), set collision per the table above, then replace each `TEMP_*` proxy in a saved map by its `ReplacedBy` asset at the same CFrame. Keep every marker (SpawnPoint, PumpkinHome, CameraMarker, MapLantern) and the invisible colliders.
-5. Save the assembled map as a Rojo model (`assets/maps/crooked_suburb/Map.rbxmx`, extracted with the same approach as `tools/roblox/extract-skin-templates.mjs`), set `imported = true` in the manifest flow, and move MapCatalog `stage` to `artImport`.
+The models live in the repo as Rojo models, `assets/environment/crooked_suburb/kit/<asset>.rbxmx`, extracted from a saved place:
+
+```bash
+node tools/roblox/extract-skin-templates.mjs --from ServerStorage/MapKit crooked-suburb-test.rbxlx assets/environment/crooked_suburb/kit CS_House_A
+```
+
+`crooked-suburb.project.json` mounts them at `ServerStorage.MapKit`, and the DEV builder (`dev/crooked-suburb/`) assembles `workspace.Map` from the layout: kit meshes on invisible colliders; fences and hedges tiled along their boxes; a kit lamp post per lantern with an invisible `MapLantern` holder at its `LightSocket`; the sign board hung at the sign's hinge and tagged `AmbientSway`. Ground, paths, the tower terrace and the hay mound are still greybox (`TEMP_*`).
+
+Import facts that matter for the next pass:
+
+- The importer maps Blender (x, y, z) to Roblox (−x, z, y): front −Y becomes −Z and Blender +X becomes Roblox −X. Sockets in Roblox model space: lamp `LightSocket` (−0.95, 7.15, 0), sign `BoardHinge` (−1.5, 4.2, 0), shrine `ObjectiveLight` (0, 4, 0).
+- Pivots import at the base centre (Model WorldPivot = mesh pivot), so `PivotTo` places an asset's base.
+- Roblox colours emissive with `EmissiveTint` (white by default), not with the albedo: the amber candle-glow swatch rendered near-white under the night grade. `CS_KitAtlas` uses `EmissiveTint` (255, 136, 36) and `EmissiveStrength` 0.85 (Studio-verified candle amber). Lantern ignition dims each lamp's own SurfaceAppearance.

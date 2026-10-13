@@ -1,0 +1,317 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+	<External>null</External>
+	<External>nil</External>
+<Item class="Model" referent="RBX2CDB95FA7A274262A67881E3836BF9AD">
+				<Properties>
+					<token name="LevelOfDetail">0</token>
+					<CoordinateFrame name="ModelMeshCFrame">
+						<X>0</X>
+						<Y>0</Y>
+						<Z>0</Z>
+						<R00>1</R00>
+						<R01>0</R01>
+						<R02>0</R02>
+						<R10>0</R10>
+						<R11>1</R11>
+						<R12>0</R12>
+						<R20>0</R20>
+						<R21>0</R21>
+						<R22>1</R22>
+					</CoordinateFrame>
+					<SharedString name="ModelMeshData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<Vector3 name="ModelMeshSize">
+						<X>0</X>
+						<Y>0</Y>
+						<Z>0</Z>
+					</Vector3>
+					<token name="ModelStreamingMode">0</token>
+					<bool name="NeedsPivotMigration">false</bool>
+					<Ref name="PrimaryPart">null</Ref>
+					<float name="ScaleFactor">1</float>
+					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<OptionalCoordinateFrame name="WorldPivotData">
+						<CFrame>
+							<X>2.68220901e-07</X>
+							<Y>4.16266155</Y>
+							<Z>0.203326583</Z>
+							<R00>1</R00>
+							<R01>0</R01>
+							<R02>0</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>0</R12>
+							<R20>0</R20>
+							<R21>0</R21>
+							<R22>1</R22>
+						</CFrame>
+					</OptionalCoordinateFrame>
+					<BinaryString name="AttributesSerialize"><![CDATA[AQAAAA4AAABSQlhfUmVpbXBvcnRJZAIkAAAAMjc1ZGI5MTUtYmU4Ny00ZjViLWE0ZmMtZmZm
+NzIxMDYwZjQz]]></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">CS_LampPost</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">136404021184779</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">6b04caae6191572f0ae01ce600000d1b</UniqueId>
+				</Properties>
+				<Item class="MeshPart" referent="RBX105BB34E9312467B85DED8619FEABC37">
+					<Properties>
+						<bool name="DoubleSided">false</bool>
+						<bool name="HasJointOffset">false</bool>
+						<bool name="HasSkinnedMesh">false</bool>
+						<Vector3 name="InitialSize">
+							<X>2.16568542</X>
+							<Y>9.00387192</Y>
+							<Z>1.30000007</Z>
+						</Vector3>
+						<Vector3 name="JointOffset">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<Content name="MeshId"><url>rbxassetid://98372418379423</url></Content>
+						<BinaryString name="PhysicsData"></BinaryString>
+						<token name="RenderFidelity">0</token>
+						<Content name="TextureID"><null></null></Content>
+						<int name="VertexCount">0</int>
+						<SharedString name="AeroMeshData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<token name="FluidFidelityInternal">0</token>
+						<bool name="InertiaMigrated">false</bool>
+						<SharedString name="PhysicalConfigData">y5lBvCTqz0nEm2U5rjBo6w==</SharedString>
+						<Vector3 name="UnscaledCofm">
+							<X>-0.116021968</X>
+							<Y>0.509042561</Y>
+							<Z>7.42618795e-07</Z>
+						</Vector3>
+						<Vector3 name="UnscaledVolInertiaDiags">
+							<X>48.8251381</X>
+							<Y>1.96939909</Y>
+							<Z>49.9789276</Z>
+						</Vector3>
+						<Vector3 name="UnscaledVolInertiaOffDiags">
+							<X>6.41522646</X>
+							<Y>1.07703875e-06</Y>
+							<Z>-8.14997838e-06</Z>
+						</Vector3>
+						<float name="UnscaledVolume">5.30040884</float>
+						<bool name="Anchored">true</bool>
+						<bool name="AudioCanCollide">true</bool>
+						<float name="BackParamA">-0.5</float>
+						<float name="BackParamB">0.5</float>
+						<token name="BackSurface">0</token>
+						<token name="BackSurfaceInput">0</token>
+						<float name="BottomParamA">-0.5</float>
+						<float name="BottomParamB">0.5</float>
+						<token name="BottomSurface">0</token>
+						<token name="BottomSurfaceInput">0</token>
+						<CoordinateFrame name="CFrame">
+							<X>-0.432842463</X>
+							<Y>8.66459751</Y>
+							<Z>0.203326643</Z>
+							<R00>1</R00>
+							<R01>0</R01>
+							<R02>0</R02>
+							<R10>0</R10>
+							<R11>1</R11>
+							<R12>0</R12>
+							<R20>0</R20>
+							<R21>0</R21>
+							<R22>1</R22>
+						</CoordinateFrame>
+						<bool name="CanCollide">false</bool>
+						<bool name="CanQuery">true</bool>
+						<bool name="CanTouch">false</bool>
+						<bool name="CastShadow">true</bool>
+						<string name="CollisionGroup">Default</string>
+						<int name="CollisionGroupId">0</int>
+						<Color3uint8 name="Color3uint8">4288914085</Color3uint8>
+						<PhysicalProperties name="CustomPhysicalProperties">
+							<CustomPhysics>false</CustomPhysics>
+						</PhysicalProperties>
+						<bool name="EnableFluidForces">true</bool>
+						<float name="FrontParamA">-0.5</float>
+						<float name="FrontParamB">0.5</float>
+						<token name="FrontSurface">0</token>
+						<token name="FrontSurfaceInput">0</token>
+						<float name="LeftParamA">-0.5</float>
+						<float name="LeftParamB">0.5</float>
+						<token name="LeftSurface">0</token>
+						<token name="LeftSurfaceInput">0</token>
+						<bool name="Locked">false</bool>
+						<bool name="Massless">false</bool>
+						<token name="Material">272</token>
+						<string name="MaterialVariantSerialized"></string>
+						<CoordinateFrame name="PivotOffset">
+							<X>0.432842731</X>
+							<Y>-4.50193596</Y>
+							<Z>-5.96046448e-08</Z>
+							<R00>1</R00>
+							<R01>-1.99520325e-23</R01>
+							<R02>-2.44929371e-16</R02>
+							<R10>-2.44929371e-16</R10>
+							<R11>-1.62920685e-07</R11>
+							<R12>-1</R12>
+							<R20>-1.99520294e-23</R20>
+							<R21>1</R21>
+							<R22>-1.62920685e-07</R22>
+						</CoordinateFrame>
+						<float name="Reflectance">0</float>
+						<float name="RightParamA">-0.5</float>
+						<float name="RightParamB">0.5</float>
+						<token name="RightSurface">0</token>
+						<token name="RightSurfaceInput">0</token>
+						<int name="RootPriority">0</int>
+						<Vector3 name="RotVelocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<float name="TopParamA">-0.5</float>
+						<float name="TopParamB">0.5</float>
+						<token name="TopSurface">0</token>
+						<token name="TopSurfaceInput">0</token>
+						<float name="Transparency">0</float>
+						<Vector3 name="Velocity">
+							<X>0</X>
+							<Y>0</Y>
+							<Z>0</Z>
+						</Vector3>
+						<Vector3 name="size">
+							<X>2.16568542</X>
+							<Y>9.00387192</Y>
+							<Z>1.30000007</Z>
+						</Vector3>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">CS_LampPost</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">6b04caae6191572f0ae01ce600000d1c</UniqueId>
+					</Properties>
+					<Item class="SurfaceAppearance" referent="RBX6177053C3301484E94B6F7FF973BB9B1">
+						<Properties>
+							<token name="AlphaMode">0</token>
+							<Color3 name="Color">
+								<R>1</R>
+								<G>1</G>
+								<B>1</B>
+							</Color3>
+							<Content name="ColorMap"><url>rbxassetid://110862611782267</url></Content>
+							<Content name="EmissiveMaskContent">
+								<uri>rbxassetid://71197505887413</uri>
+							</Content>
+							<float name="EmissiveStrength">0.850000024</float>
+							<Color3 name="EmissiveTint">
+								<R>1</R>
+								<G>0.533333361</G>
+								<B>0.141176477</B>
+							</Color3>
+							<Content name="MetalnessMap"><null></null></Content>
+							<Content name="NormalMap"><null></null></Content>
+							<token name="ResampleMode">0</token>
+							<Content name="RoughnessMap"><url>rbxassetid://103757705399792</url></Content>
+							<int name="SurfaceSlot">-1</int>
+							<Content name="TexturePack"><url>rbxassetid://72010302160798</url></Content>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+							<string name="Name">CS_KitAtlas</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">6b04caae6191572f0ae01ce600000d1d</UniqueId>
+						</Properties>
+					</Item>
+				</Item>
+			</Item>
+	<SharedStrings>
+		<SharedString md5="yuZpQdnvvUBOTYh1jqZ2cA=="></SharedString>
+		<SharedString md5="y5lBvCTqz0nEm2U5rjBo6w==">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
+aWNZlaEDgJw=</SharedString>
+	</SharedStrings>
+</roblox>

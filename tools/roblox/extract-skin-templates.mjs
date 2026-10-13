@@ -4,12 +4,21 @@
 // uploaded or changed.
 //
 //   node tools/roblox/extract-skin-templates.mjs <place.rbxlx> assets/skins SS_Werewolf_Default_FBX ...
+//   node tools/roblox/extract-skin-templates.mjs --from ServerStorage/MapKit <place.rbxlx> \
+//     assets/environment/crooked_suburb/kit CS_House_A ...
 //
-// Source container: ReplicatedStorage/SpikeAssets (the character harness place).
+// Source container: ReplicatedStorage/SpikeAssets (the character harness place) unless --from
+// names another (the Crooked Suburb kit lives in ServerStorage/MapKit).
 import fs from "fs";
-// Writes ReplicatedStorage/SpikeAssets/<name> subtrees of an .rbxlx as standalone .rbxmx models,
-// carrying the <SharedStrings> each subtree references. Read-only on the source place.
-const [file, outDir, ...names] = process.argv.slice(2);
+// Writes <container>/<name> subtrees of an .rbxlx as standalone .rbxmx models, carrying the
+// <SharedStrings> each subtree references. Read-only on the source place.
+const args = process.argv.slice(2);
+let container = "ReplicatedStorage/SpikeAssets";
+if (args[0] === "--from") {
+  container = args[1];
+  args.splice(0, 2);
+}
+const [file, outDir, ...names] = args;
 const xml = fs.readFileSync(file, "utf8");
 const shared = {};
 const ssBlock = xml.match(/<SharedStrings>([\s\S]*?)<\/SharedStrings>/);
@@ -21,7 +30,7 @@ while ((m = re.exec(xml))) {
   else if (m[0] === "</Item>") {
     const top = stack.pop();
     const path = [...stack.map(s => s.name), top.name].join("/");
-    for (const n of names) if (path === "ReplicatedStorage/SpikeAssets/" + n) found[n] = xml.slice(top.start, re.lastIndex);
+    for (const n of names) if (path === container + "/" + n) found[n] = xml.slice(top.start, re.lastIndex);
   } else if (m[2] !== undefined && stack.length && stack[stack.length - 1].name === null) stack[stack.length - 1].name = m[2];
 }
 fs.mkdirSync(outDir, { recursive: true });
