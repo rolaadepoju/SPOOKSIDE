@@ -84,7 +84,7 @@ Conventions:
 | CA-32 | P | At 480.0: 3–1 impossible (would have ended); 2–0 with `P_1` away | clock | T1 wins (a 2-point gap means no Last Stand) |
 | CA-33 | P | **Overtime:** tied at 480; no capture | 600.0 | Draw (`completion = draw`) |
 | CA-34 | P | Sudden Death; u1 carries `P_2` while `P_1` is away; u1 enters the T1 Hearth | step | Captures (home rule lifted); T1 wins |
-| CA-35 | P | Any reachable sequence | — | Match ends ≤ 630.0 (property test, §4) |
+| CA-35 | P | Any reachable sequence | run to the end | Match ends ≤ 630.0 (property test, §4) |
 | CA-36 | P | **Duplicate event:** the same `Captured` (`seq` n) arrives twice at stats or presentation | consume | One capture counted |
 | CA-37 | P | **Stale server event:** a drop for `P_1` with a `seq` older than the current CARRIED-by-u10 state | apply | Ignored; `P_1` stays carried by u10 |
 | CA-38 | P | Disconnect during Sudden Death (the carrier leaves) | step | Normal drop rule; Sudden Death continues |
