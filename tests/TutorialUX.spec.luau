@@ -11,6 +11,8 @@ local ProfileMigrations = require(Shared.Profile.ProfileMigrations)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local ResultsViews = require(Shared.UX.ResultsViews)
 local SequenceRegistry = require(Shared.UX.SequenceRegistry)
+local LiveConfig = require(Shared.Flags.LiveConfig)
+local Onboarding = require(Shared.Meta.Onboarding)
 local TutorialFlow = require(Shared.Tutorial.TutorialFlow)
 
 local PLAYER = { level = 10, graduated = true }
@@ -124,5 +126,22 @@ return {
 		for moment, sequence in SequenceRegistry.GENERIC do
 			Expect.truthy(sequence.maxSeconds > 0 and sequence.maxSeconds <= 10, moment)
 		end
+	end,
+
+	["onboarding phases follow the profile from first login to the Hub"] = function()
+		local config = LiveConfig.default()
+		local profile = ProfileSchema.default()
+		Expect.equal(Onboarding.snapshot(profile, false, config).phase, "firstLogin")
+		TutorialFlow.record(profile, "IntroSeen")
+		Expect.equal(Onboarding.snapshot(profile, false, config).phase, "tutorial")
+		finishTutorial(profile)
+		Expect.equal(Onboarding.snapshot(profile, false, config).phase, "beginner")
+		profile.Progression.Level = 5
+		local pending = Onboarding.snapshot(profile, false, config)
+		Expect.equal(pending.phase, "graduationPending")
+		Expect.falsy(pending.rankedUnlocked)
+		Expect.deepEqual(pending.rankedRequirements, { "level", "casualMatches" })
+		profile.Beginner.Graduated = true
+		Expect.equal(Onboarding.snapshot(profile, false, config).phase, "hub")
 	end,
 }

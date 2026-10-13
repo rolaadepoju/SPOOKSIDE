@@ -10,6 +10,7 @@ local DailyRewards = require(Shared.Meta.DailyRewards)
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local LeaderboardPolicy = require(Shared.Leaderboards.LeaderboardPolicy)
 local LiveConfig = require(Shared.Flags.LiveConfig)
+local Onboarding = require(Shared.Meta.Onboarding)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local PlayerRouting = require(Shared.Routing.PlayerRouting)
 local ProfileCard = require(Shared.Meta.ProfileCard)
@@ -51,6 +52,7 @@ function QueryHandlers.state(server: Server, userId: number): ErrorCodes.Result
 		xp = profile.Progression.XP,
 		coins = profile.Wallet.Coins,
 		graduation = PlayerRouting.graduationStatus(facts),
+		onboarding = Onboarding.snapshot(profile, readOnly, server.live),
 		ranked = {
 			eligible = eligibility.eligible,
 			failed = eligibility.failed,
