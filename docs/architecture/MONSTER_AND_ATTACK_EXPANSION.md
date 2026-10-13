@@ -77,7 +77,7 @@ Starter attacks (LOCKED behavior, TUNABLE numbers; values from `greybox/shared/S
 ## 6. Unlocks (FUTURE, rules LOCKED)
 
 - Unlock sources: Coins, Monster Mastery, challenges, events, gameplay progression.
-- Default pattern: Mastery requirement + Coin price (TUNABLE per attack).
+- Default pattern: Mastery requirement + Coin price on one of three price bands (early Mastery 4 / 2,000, mid 6 / 4,000, specialist 8 / 7,000 Coins; BASELINE CANDIDATE, `Economy/AttackEconomy`). Every earned attack must sit on a band (spec-enforced); see [[ECONOMY]] §7.
 - Ownership is saved as **ids in a set** in the profile (`Inventory.attacks[id] = true`), never per-monster booleans.
 - Every unlock is a ledger entry with provenance ([[PLAYER_DATA_AND_PROGRESSION]] §5).
 

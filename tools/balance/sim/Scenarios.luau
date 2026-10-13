@@ -7,7 +7,12 @@ local Shared = ReplicatedStorage.Shared
 local EconomyConfig = require(Shared.Economy.EconomyConfig)
 local PassBuilder = require(Shared.Seasons.PassBuilder)
 local PassConfig = require(Shared.Economy.PassConfig)
+local DailyRewards = require(Shared.Meta.DailyRewards)
+local GroupRewards = require(Shared.Entitlements.GroupRewards)
 local MatchRewards = require(Shared.Match.MatchRewards)
+local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
+local PremiumRewards = require(Shared.Entitlements.PremiumRewards)
+local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local Archetypes = require(script.Parent.Archetypes)
 local MatchModel = require(script.Parent.MatchModel)
 local PlayerSim = require(script.Parent.PlayerSim)
@@ -270,6 +275,161 @@ function Scenarios.population(args: { [string]: any })
 	return out
 end
 
+-- Monster Mastery and attack unlocks by play style and roster size (launch 4 vs a future 12):
+-- does attachment pay without forcing a main, and does broad experimentation stay viable?
+function Scenarios.mastery(args: { [string]: any })
+	local out = {}
+	local base = Archetypes.get("regular") :: any
+	local launch = PlayerSim.MONSTERS
+	local grown = table.clone(launch)
+	for _, id in PlayerSim.FUTURE do
+		table.insert(grown, id)
+	end
+	for _, rosterName in { "launch4", "future12" } do
+		local roster = if rosterName == "launch4" then launch else grown
+		for _, style in { "main", "explore", "rotate" } do
+			local archetype = table.clone(base)
+			archetype.id = "regular_" .. style
+			archetype.monsterStyle = style
+			local histories = {}
+			local seed = Rng.new(args.seed or 5)
+			for index = 1, args.players or 16 do
+				local stream = Rng.fork(seed, rosterName .. style .. index)
+				table.insert(
+					histories,
+					PlayerSim.run(archetype, {
+						seed = Rng.nextU32(stream),
+						userId = 7000 + index,
+						days = args.days or PassConfig.SEASON_DAYS,
+						pass = season(),
+						dayMarks = DAY_MARKS,
+						hourMarks = HOUR_MARKS,
+						roster = roster,
+					})
+				)
+			end
+			local best, monstersWithAlt, monstersAtLevel4, firstAlt, secondMonsterAlt, balance =
+				{}, {}, {}, {}, {}, {}
+			for _, h in histories do
+				local levels = {}
+				local withAlt, atFour = 0, 0
+				for _, row in h.perMonster do
+					table.insert(levels, row.level)
+					if row.attacks > 0 then
+						withAlt += 1
+					end
+					if row.level >= 4 then
+						atFour += 1
+					end
+				end
+				table.sort(levels, function(a, b)
+					return a > b
+				end)
+				table.insert(best, levels[1])
+				table.insert(monstersWithAlt, withAlt)
+				table.insert(monstersAtLevel4, atFour)
+				local days = {}
+				for _, d in h.firstAlt do
+					table.insert(days, d)
+				end
+				table.sort(days)
+				table.insert(firstAlt, days[1] or false)
+				table.insert(secondMonsterAlt, days[2] or false)
+				table.insert(balance, h.final.coinsBalance)
+			end
+			out[rosterName .. ":" .. style] = {
+				rosterSize = #roster,
+				bestMastery = Stats.summarize(best),
+				monstersWithAnAlternative = Stats.summarize(monstersWithAlt),
+				monstersAtMastery4 = Stats.summarize(monstersAtLevel4),
+				firstAlternativeDay = Stats.summarize(firstAlt, #histories),
+				secondMonsterAlternativeDay = Stats.summarize(secondMonsterAlt, #histories),
+				coinBalanceAtSeasonEnd = Stats.summarize(balance),
+			}
+		end
+	end
+	return out
+end
+
+-- Non-match faucets in isolation: Daily by claim pattern, Playtime by session length, Premium
+-- and group value, each against the match income of the same player (from the archetype runs'
+-- median Coins per genuine match).
+function Scenarios.meta(args: { [string]: any })
+	local config = PlayerSim.CONFIG
+	local day = 86400
+	local t0 = PlayerSim.T0
+	local weeks = args.weeks or 8
+	-- Daily: every day, every other day, one day in four.
+	local daily = {}
+	for _, pattern in
+		{
+			{ name = "everyDay", every = 1 },
+			{ name = "halfTheDays", every = 2 },
+			{ name = "occasional", every = 4 },
+		}
+	do
+		local profile = ProfileSchema.default()
+		for d = 0, weeks * 7 - 1, pattern.every do
+			DailyRewards.claim(profile, config, t0 + d * day)
+		end
+		daily[pattern.name] = {
+			coins = profile.Wallet.Coins,
+			xp = profile.Progression.LifetimeXP,
+			coinsPerWeek = profile.Wallet.Coins / weeks,
+		}
+	end
+	-- Playtime: active match minutes per day (live time is ~65% of a session).
+	local playtime = {}
+	for _, sessionMinutes in { 30, 60, 120, 240 } do
+		local profile = ProfileSchema.default()
+		PlaytimeRewards.roll(profile, t0)
+		profile.PlaytimeRewards.Seconds = math.floor(sessionMinutes * 60 * 0.65)
+		for _, milestone in PlaytimeRewards.MILESTONES do
+			PlaytimeRewards.claim(profile, milestone.id, config, t0)
+		end
+		playtime[tostring(sessionMinutes)] = {
+			coins = profile.Wallet.Coins,
+			xp = profile.Progression.LifetimeXP,
+			coinsPerSessionMinute = profile.Wallet.Coins / sessionMinutes,
+		}
+	end
+	local premiumMonthly = (PremiumRewards.REWARDS :: any).monthly.coins or 0
+	local premiumWelcome = (PremiumRewards.REWARDS :: any).welcome.coins or 0
+	local group = 0
+	for _, reward in GroupRewards.REWARDS do
+		group += reward.rewards.coins or 0
+	end
+	return {
+		weeks = weeks,
+		daily = daily,
+		playtime = playtime,
+		premium = { monthlyCoins = premiumMonthly, welcomeCoins = premiumWelcome },
+		groupOneTimeCoins = group,
+		matchesBaseline = {
+			-- What one genuine mid-pack match pays, for scale.
+			midpackCoins = MatchRewards.compute(
+				{
+					matchType = "Casual",
+					entries = table.create(16, 0),
+					startedAt = 0,
+					endedAt = 240,
+				} :: any,
+				{
+					placement = 8,
+					playedSeconds = 240,
+					grabs = 2,
+					steals = 1,
+					forcedDrops = 1,
+					recoveries = 0,
+					chargedThrows = 0,
+					possession = 10,
+					modeStats = {},
+				} :: any
+			).coins,
+		},
+	}
+end
+
 -- Match rewards by placement across many synthetic 16-player Casual lobbies: the per-placement
 -- table, winner-to-last ratios and how often genuine players fall short of full engagement.
 function Scenarios.rewards(args: { [string]: any })
@@ -340,6 +500,56 @@ function Scenarios.ranked(args: { [string]: any })
 		season = RankedSim.season(args),
 		fixedPlacement = RankedSim.fixedPlacement(),
 	}
+end
+
+-- Launch content planning targets against what the real catalogs hold today.
+function Scenarios.content()
+	local LaunchContent = require(script.Parent.Parent.content.LaunchContent)
+	local AttackCatalog = require(Shared.Catalog.AttackCatalog)
+	local ChallengeCatalog = require(Shared.Challenges.ChallengeCatalog)
+	local MapCatalog = require(Shared.Catalog.MapCatalog)
+	local ModeCatalog = require(Shared.Modes.ModeCatalog)
+	local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
+	local SkinCatalog = require(Shared.Catalog.SkinCatalog)
+	local function count(list: { any }, keep: (any) -> boolean): number
+		local n = 0
+		for _, item in list do
+			if keep(item) then
+				n += 1
+			end
+		end
+		return n
+	end
+	local have: { [string]: number } = {
+		["Monsters (live)"] = #MonsterCatalog.playable(),
+		["Starter attacks"] = count(AttackCatalog.all(), function(a)
+			return a.unlock.kind == "starter" and a.status == "live"
+		end),
+		["Alternative attacks (earned)"] = count(AttackCatalog.all(), function(a)
+			return a.unlock.kind ~= "starter" and a.status == "live"
+		end),
+		["Modes (live)"] = count(ModeCatalog.all(), function(m)
+			return m.status == "live"
+		end),
+		["Production maps (live)"] = count(MapCatalog.all(), function(m)
+			return m.status == "live"
+		end),
+		["Monster skins beyond defaults"] = count(SkinCatalog.all(), function(skin)
+			return not skin.starter
+		end),
+		["Challenge pool (daily + weekly)"] = #ChallengeCatalog.POOL,
+	}
+	local rows = {}
+	for _, row in LaunchContent do
+		table.insert(rows, {
+			category = row.category,
+			tag = row.tag,
+			target = row.target,
+			have = have[row.category] or 0, -- cosmetic catalogs are empty until designed
+			why = row.why,
+		})
+	end
+	return { rows = rows }
 end
 
 function Scenarios.config()

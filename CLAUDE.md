@@ -37,8 +37,9 @@ SPOOKSIDE is a Roblox game written in strict Luau. The source lives on disk and 
 
 - `node tools/tests/run-luau-tests.mjs [filter]` runs the headless Luau specs in `tests/` against `src/shared`, `src/server` and the greybox config (virtual DataModel, Luau CLI). Only engine-free modules can be tested this way.
 - `node tools/tests/typecheck.mjs` type-checks the pure `src/shared` module roots with luau-lsp (engine globals stubbed).
+- `node tools/balance/run-balance.mjs [--scenario <name>] [--preset <name>]` runs the headless economy simulations against the real production modules; `--report` regenerates `docs/balance/BALANCE_REPORT.md`. See `tools/balance/README.md`.
 
-CI (`.github/workflows/ci.yml`) runs `stylua --check src tests`, `selene src tests`, the headless specs and the type check. Run them before you finish a change. Engine-dependent code is verified in Studio through the MCP.
+CI (`.github/workflows/ci.yml`) runs `stylua --check src tests tools/balance`, `selene src tests tools/balance`, the headless specs, the type check and a balance smoke run. Run them before you finish a change. Engine-dependent code is verified in Studio through the MCP.
 
 ## Architecture
 
@@ -95,6 +96,7 @@ Rules:
 
 - Start from `docs/00_HOME.md`. Use Graphify before broad repo reads.
 - Product direction: `docs/PRODUCT_BLUEPRINT.md` and `docs/architecture/` (16-player ceiling, PC/mobile/console, data-driven monsters and attacks).
+- Economy: every earning/spending number lives in `src/shared/Economy/` with a tuning status; rules in `docs/architecture/ECONOMY.md`, simulated results in `docs/balance/BALANCE_REPORT.md`.
 - The authoritative gameplay simulation lives in `src/shared/Gameplay/` (started by `src/server/Systems/GameplaySystem` when a place has `workspace.Map`). `greybox/shared/Sim.luau` is a facade that starts it with the greybox arena. Client presentation (imported skins, monster profiles, effects) lives in `src/client/Presentation/` with skin templates in `assets/skins/`; `spikes/character/` is a harness over it. See `docs/graph/PROJECT_GRAPH.md`.
 - Canonical docs override the summary and index pages in `docs/graph/`, `docs/indexes/` and `docs/decisions/`.
 - Graphify findings are not permission to refactor code.

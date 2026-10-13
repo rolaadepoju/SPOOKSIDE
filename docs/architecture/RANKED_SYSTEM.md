@@ -117,3 +117,8 @@ Never show micro-coefficients. Promotion and demotion get a strong dedicated pre
 - FFA Ranked is solo queue.
 - Repeated co-queueing of the same small group is flagged (FUTURE analytics).
 - Contribution counters ignore events between the same two players repeated in a short window (feeding detection, FUTURE).
+
+## 7. Simulation findings (2026-10-13, BASELINE)
+
+The balance simulator ran a 960-player season through the real `MatchSettlement` ([[ECONOMY]] §17, [BALANCE_REPORT](../balance/BALANCE_REPORT.md)). With the working numbers: the locked placement shape holds at every tier (Nightmare 1st +46, 2nd +34, 3rd +26, 9th −14, 16th −54 net before performance); repeated 8th/9th at Master and above loses RP; an AFK player stays at 0 RP; rank follows hidden skill (Spearman ≈ 0.83). Average-skill players still climb with volume (≈ +500 RP across a season from three times the matches) because the Night Fare overtakes average placement points only around Diamond: an expected property of a fare ladder, not changed, marked NEEDS TELEMETRY. No RP number was changed.
+

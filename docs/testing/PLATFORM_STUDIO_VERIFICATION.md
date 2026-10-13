@@ -74,7 +74,7 @@ What the cloud session could NOT prove headlessly about the platform layer (`src
 ## 10. Added after the first checklist
 
 - [ ] Match-server heartbeat: a running Casual match stays listed past 30 s (listing refreshed every 5 s or on change) and disappears when the match closes; a crashed server's listing expires within the TTL.
-- [ ] Playtime: walking in the Hub accrues seconds (`Humanoid.MoveDirection`), standing still for `playtime.afkSeconds` stops it, opening menus does not restart it.
+- [ ] Playtime: walking around the Hub adds nothing; after an official match in which the player took part, today's playtime seconds rise by about the time played (once, even if settlement is retried); an idle (passive) match adds nothing ([[ECONOMY]] §9.2).
 - [ ] Reports land in the `PlatformReports` DataStore with server-observed context; nothing is shown to the reported player.
 - [ ] Locker equip and attack unlock round-trip (after real cosmetic content and an earned attack exist).
 - [ ] Season boundaries: with `seasonId`/`currentPass` set in the environment, a profile from the previous season is rolled over exactly once across two server joins.

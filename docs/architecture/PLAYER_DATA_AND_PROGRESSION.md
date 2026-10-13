@@ -110,7 +110,7 @@ Total pumpkin possession is cumulative seconds and is shown as hours when large.
 
 Code: `src/shared/Match/RewardRules.luau` encodes this table. `src/shared/Match/Eligibility.luau` is the single policy that combines it with the facts that withhold rewards (aborted match, abandon, passive/absent participation from `Match/Participation`, graduated players in Beginner); settlement, stats and presentation all ask it.
 
-Settlement: `src/shared/Profile/MatchSettlement.luau` applies one frozen result to one profile under ledger keys `match:<MatchId>:base` (XP, Coins, stats and history), `match:<MatchId>:progress` (Mastery, Battle Pass XP) and `ranked:<MatchId>:rp` (RP, MMR); replays are no-ops. Rewards come from `Match/MatchRewards` (TUNABLE config). Specs: `tests/Settlement.spec.luau`.
+Settlement: `src/shared/Profile/MatchSettlement.luau` applies one frozen result to one profile under ledger keys `match:<MatchId>:base` (XP, Coins, stats and history), `match:<MatchId>:progress` (Mastery, Battle Pass XP) and `ranked:<MatchId>:rp` (RP, MMR); replays are no-ops. Rewards come from `Match/MatchRewards` (formula and values: [[ECONOMY]] §5, numbers in `src/shared/Economy/MatchRewardConfig`). Specs: `tests/Settlement.spec.luau`, `tests/Economy.spec.luau`, `tests/EconomyIdempotency.spec.luau`.
 
 ## 8. Match result and history (LOCKED shape)
 
@@ -120,10 +120,10 @@ The server freezes one `MatchResult` per match (`src/shared/Match/MatchResult.lu
 
 ## 9. Progression curves (TUNABLE)
 
-- Level curve, XP per match (participation + placement + objective), Coins per match, Mastery XP per match are config tables.
+- Level curve, XP per match (participation + placement + objective), Coins per match, Mastery XP per match are config tables in `src/shared/Economy/` with tuning statuses ([[ECONOMY]]).
 - Ranked unlock target Level 10 ([[RANKED_SYSTEM]]).
 - Beginner graduation at Level 5 (LOCKED).
-- Implemented in `src/shared/Profile/Progression.luau`: level curve `300 + 75 × (L − 1)` XP capped at 2,500 per level (max level 200), first-pass placeholders for tuning. `MatchSettlement` converts banked XP into levels after the base grant and reports `reachedGraduation`; it never sets `Beginner.Graduated`. The profile is then *graduation pending* (derived: level ≥ 5 and not graduated) until the Hub runs the sequence and `PlayerRouting.completeGraduation` sets the flag after the match has closed.
+- Implemented in `src/shared/Profile/Progression.luau` from `Economy/AccountProgression`: 300, 375, 450, 525 XP for Levels 1–4, 700–1,100 for 5–9, then 475 + 75 × (L − 1) capped at 2,500 (max level 200); BASELINE CANDIDATE from the simulations ([[ECONOMY]] §4). `MatchSettlement` converts banked XP into levels after the base grant and reports `reachedGraduation`; it never sets `Beginner.Graduated`. The profile is then *graduation pending* (derived: level ≥ 5 and not graduated) until the Hub runs the sequence and `PlayerRouting.completeGraduation` sets the flag after the match has closed.
 - Monster Mastery has one representation: `MonsterMastery[monster] = { XP (cumulative, never spent), Level = levelFor(XP), Claimed }`, owned by `Meta/MonsterMastery` (curve, `addXp` used by settlement, `sync`, milestone claims, attack-unlock gate). Any monster id gets a track on first XP, so new monsters need no migration.
 - Battle Pass XP from matches goes through `Seasons/BattlePass.addXp` for the running pass only; with no pass configured (or the `battlePass` flag off) settlement banks none.
 - The Ranked level default (`LiveConfig` `ranked.minLevel`) and `PlayerRouting.GRADUATION_LEVEL` read `Progression.CONFIG`, so the locked numbers live in one place.

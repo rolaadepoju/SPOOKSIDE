@@ -73,7 +73,7 @@ end
 -- unlock model). They exist only in the simulation; nothing is added to the AttackCatalog.
 local BAND_ORDER = { "early", "mid", "specialist" }
 local FIXTURES: { [string]: AttackCatalog.AttackDef } = {}
-for _, monster in MONSTERS do
+local function addFixtures(monster: string)
 	for _, band in BAND_ORDER do
 		local price = AttackEconomy.BANDS[band]
 		local id = monster .. "_alt_" .. band
@@ -91,6 +91,18 @@ for _, monster in MONSTERS do
 		}
 	end
 end
+for _, monster in MONSTERS do
+	addFixtures(monster)
+end
+-- A hypothetical larger roster (future monsters), for roster-growth scenarios.
+local FUTURE: { string } = {}
+for index = 1, 8 do
+	local id = "future_" .. index
+	table.insert(FUTURE, id)
+	STARTER[id] = id .. "_starter"
+	addFixtures(id)
+end
+PlayerSim.FUTURE = FUTURE
 local function lookup(attackId: string): AttackCatalog.AttackDef?
 	return FIXTURES[attackId] or AttackCatalog.get(attackId)
 end
@@ -135,6 +147,8 @@ export type History = {
 	matchTypes: { [string]: number },
 	passiveMatches: number,
 	unlockOrder: { string },
+	perMonster: { [string]: { level: number, attacks: number } }?,
+	firstAlt: { [string]: number }, -- monster -> day its first alternative attack unlocked
 	-- Challenge outcomes by class: assigned on a play day (or in a week with play), completed.
 	challenges: { [string]: { assigned: number, completed: number } },
 }
@@ -147,6 +161,7 @@ type Options = {
 	dayMarks: { number },
 	hourMarks: { number },
 	sampleMatches: boolean?,
+	roster: { string }?, -- monsters this player can pick (default: the live launch roster)
 }
 
 local function add(sources: Sources, key: string, amount: number)
@@ -163,7 +178,8 @@ function PlayerSim.run(archetype: any, opts: Options): History
 	local pass = opts.pass
 	local skill = math.clamp(Rng.normal(rng, archetype.skill, archetype.skillSd), 0.01, 0.99)
 	local z = Rng.zOf(skill)
-	local favourite = MONSTERS[Rng.int(rng, 1, #MONSTERS)]
+	local roster: { string } = opts.roster or MONSTERS
+	local favourite = roster[Rng.int(rng, 1, #roster)]
 	local spent = 0
 	local seconds = 0
 	local matches = 0
@@ -186,6 +202,7 @@ function PlayerSim.run(archetype: any, opts: Options): History
 		matchTypes = {},
 		passiveMatches = 0,
 		unlockOrder = {},
+		firstAlt = {},
 		challenges = {},
 	}
 	local nextHourMark = 1
@@ -276,7 +293,7 @@ function PlayerSim.run(archetype: any, opts: Options): History
 
 	local function tryUnlocks()
 		-- Priority: the favourite (or the monster played most), then the rest, cheapest band first.
-		local order = table.clone(MONSTERS)
+		local order = table.clone(roster)
 		table.sort(order, function(a, b)
 			local ta, tb = profile.MonsterMastery[a], profile.MonsterMastery[b]
 			local xa, xb = if ta then ta.XP else 0, if tb then tb.XP else 0
@@ -295,6 +312,9 @@ function PlayerSim.run(archetype: any, opts: Options): History
 					if rejection == nil then
 						spent += before - profile.Wallet.Coins
 						table.insert(history.unlockOrder, id)
+						if not history.firstAlt[monster] then
+							history.firstAlt[monster] = day + 1
+						end
 						local count = #history.unlockOrder
 						mark("attack" .. count)
 					elseif rejection ~= "insufficientCoins" then
@@ -318,9 +338,9 @@ function PlayerSim.run(archetype: any, opts: Options): History
 		if style == "main" then
 			return favourite
 		elseif style == "rotate" then
-			return MONSTERS[(matches % #MONSTERS) + 1]
+			return roster[(matches % #roster) + 1]
 		end
-		return if Rng.chance(rng, 0.5) then favourite else Rng.pick(rng, MONSTERS)
+		return if Rng.chance(rng, 0.5) then favourite else Rng.pick(rng, roster)
 	end
 
 	local function equipped(monster: string): string
@@ -709,6 +729,21 @@ function PlayerSim.run(archetype: any, opts: Options): History
 		end
 	end
 	history.final = snapshot()
+	local perMonster = {}
+	for _, monster in roster do
+		local track = profile.MonsterMastery[monster]
+		local owned = 0
+		for _, band in BAND_ORDER do
+			if profile.Inventory.Attacks[monster .. "_alt_" .. band] then
+				owned += 1
+			end
+		end
+		perMonster[monster] = {
+			level = if track then MonsterMastery.levelFor(track.XP) else 1,
+			attacks = owned,
+		}
+	end
+	history.perMonster = perMonster
 	-- Coins can never go negative and spending must match the ledger.
 	if profile.Wallet.Coins < 0 then
 		table.insert(history.anomalies, "negative Coin balance")

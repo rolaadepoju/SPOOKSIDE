@@ -73,7 +73,7 @@ All non-match rewards go through `RewardClaim.grant`: a key per real-world event
 | Reward | Key | Notes |
 |---|---|---|
 | Daily | `daily:<utcDay>` | **Claim-next**: each claim pays the next sequence entry; missing days never reset. `DailyRewards.Streak` stores the claim count. |
-| Playtime | `playtime:<utcDay>:<milestone>` | Server-clock seconds, ≤ 60 per tick, AFK excluded (`isAfk`), Custom excluded |
+| Playtime | `playtime:<utcDay>:<milestone>`; credit guard `match:<MatchId>:playtime` | Active official match seconds credited at settlement by `PostMatch` (earning entries only, scaled by engagement, ≤ 600 s per match); no presence accrual ([[ECONOMY]] §9.2) |
 | Premium | `premium:<YYYY-MM>`, `premium:welcome` | Membership is a fresh server fact (`verifiedAt` ≤ `premium.verifyMaxAgeSeconds`); never stored |
 | Group | `group:rolaworks:<id>` | Fresh membership + rank; `group.rolaworksGroupId` is 0 until set, claims fail closed |
 | Promo | campaign key (`promo:Launch2026`, `creator:Campaign01`, `season:S1:Gold`) | Window, live event, level, group, Ranked season peak |
@@ -93,11 +93,11 @@ Capture: 2 teams of 8, home pumpkins, steal/carry/drop/carrier-stop/return/captu
 
 ## 11. Analytics
 
-New events (additive): `tutorial_started`, `queue_left`, `match_joined` (`joinInProgress`, `partySize`), `match_abandoned`, `reconnect_attempt`, `reconnect_result`, `rank_changed`, `challenge_completed`, `custom_created`. Mapping of the product names: QueueEntered → `queue_joined`; QueueDuration → `waitSeconds` on `queue_matched`/`queue_left`; MonsterSelected/AttackSelected → `loadout_locked`; ModePlayed/MapPlayed → `match_completed`; Win/Placement/PossessionSeconds → `player_match_result`; RPChanged → `ranked_rp_change`; BattlePassTier → `battle_pass_progress`; PremiumRewardClaimed/GroupRewardClaimed → `reward_claimed` with source `premium`/`group`. `platform` is client-reported and used for breakdowns only.
+New events (additive): `tutorial_started`, `queue_left`, `match_joined` (`joinInProgress`, `partySize`), `match_abandoned`, `reconnect_attempt`, `reconnect_result`, `rank_changed`, `challenge_completed`, `custom_created`. Mapping of the product names: QueueEntered → `queue_joined`; QueueDuration → `waitSeconds` on `queue_matched`/`queue_left`; MonsterSelected/AttackSelected → `loadout_locked`; ModePlayed/MapPlayed → `match_completed`; Win/Placement/PossessionSeconds → `player_match_result`; RPChanged → `ranked_rp_change`; BattlePassTier → `battle_pass_progress`; PremiumRewardClaimed/GroupRewardClaimed → `reward_claimed` with source `premium`/`group`. `platform` is client-reported and used for breakdowns only. Economy balancing events (`match_rewards`, `economy_earned`, `economy_spent`, `level_up`, `mastery_level_up`, `attack_unlocked`, `reward_denied`): [[ECONOMY]] §14.
 
 ## 12. Live config defaults (TUNABLE)
 
-Ranked: level 10, tutorial, 10 Casual matches, lobby 8–16, fill after 60 s, MMR window 150 (+5/s, max 600), load timeout 45 s, reconnect 90 s. Casual: heartbeat TTL 30 s, join cut-off 30 s, reconnect 120 s. Customs: code TTL 1 h, 1 per host, dev maps off. Party: 4 members, invite 60 s, stale 120 s. Playtime AFK 120 s. Premium re-verify 300 s. New reward flags (`playtimeRewards`, `challenges`, `premiumRewards`, `groupRewards`, `promoRewards`) default **off** with `dailyRewards` and `battlePass` until storage and UI are wired.
+Ranked: level 10, tutorial, 10 Casual matches, lobby 8–16, fill after 60 s, MMR window 150 (+5/s, max 600), load timeout 45 s, reconnect 90 s. Casual: heartbeat TTL 30 s, join cut-off 30 s, reconnect 120 s. Customs: code TTL 1 h, 1 per host, dev maps off. Party: 4 members, invite 60 s, stale 120 s. Premium re-verify 300 s. Economy: `xpScale`, `coinScale` (0.5–1.5) and `passXpScale` (0.5–2), default 1 ([[ECONOMY]] §15). New reward flags (`playtimeRewards`, `challenges`, `premiumRewards`, `groupRewards`, `promoRewards`) default **off** with `dailyRewards` and `battlePass` until storage and UI are wired.
 
 ## 13. Roblox adapter layer (built, NOT Studio-verified)
 
@@ -128,7 +128,8 @@ client intent ──PlatformRequest──▶ RemoteGateway (schema → presence 
 | Module | Owns |
 |---|---|
 | `Catalog/CosmeticCatalog`, `Meta/CosmeticInventory` | Cosmetic content as data (empty until designed), slots (`Title`, `Banner`, `Emote:1-4`, `VictoryPose`, `PodiumEffect`, `PumpkinSkin`, `AttackVFX:<attack>`, `Badge:1-3`), ownership via the ledger, equip into `Loadout.Cosmetics` |
-| `Meta/AttackUnlocks` | Earned attacks need Mastery level AND Coins; one-step debit + grant under `unlock:attack:<id>`; no Robux/Premium/promo path; trial lending only from server state |
+| `Meta/AttackUnlocks` | Earned attacks need Mastery level AND Coins (price bands in `Economy/AttackEconomy`); one `Meta/CoinSpend` transaction (validate, grant, debit) under `unlock:attack:<id>`; no Robux/Premium/promo path; trial lending only from server state |
+| `src/shared/Economy/*`, `Meta/CoinSpend` | Every economy number with its tuning status, the versioned `EconomyConfig`, and the one Coin spend transaction ([[ECONOMY]]) |
 | `Meta/Milestones` | One-time threshold rewards on server-written metrics (`milestone:<id>`) |
 | `Meta/ProfileCard`, `Meta/StatsViews`, `Meta/Onboarding` | Public and owner profile cards, per-ecosystem stats and history, the new-player phase |
 | `Moderation/ReportPolicy` + `report.submit` | Server-observed report records to a moderator-only sink; cooldown, daily cap, no self or unseen targets |
@@ -137,7 +138,7 @@ client intent ──PlatformRequest──▶ RemoteGateway (schema → presence 
 | `UX/ResultsViews`, `UX/SequenceRegistry` | Top 3, scoreboard and reward/RP view models; presentation sequences with a generic, time-capped fallback |
 | `Modes/ModePlatform` | Per-mode platform data (Custom ranges, code prefix, map markers, counters, result kind, UI keys) |
 | `Platform/PostMatch` | The seam the match service calls after settlement: challenges, Mastery sync, milestones, leaderboards |
-| `PlatformRuntime.accruePlaytime` | Playtime from server-observed activity (character movement, gameplay actions; menu requests do not count); AFK and Customs excluded |
+| `Meta/PlaytimeRewards.creditMatch` | Playtime from active official match time, credited by `PostMatch` at settlement (replaced the presence-based `PlatformRuntime.accruePlaytime`, 2026-10-13) |
 
 ## 16. Integration seams for the match service and persistence layer
 
@@ -150,11 +151,10 @@ The platform never runs gameplay or saves profiles. The local runtime lane plugs
 | Match service (Ranked) | `MatchAdmission.excuseFailedTeleports(ctx, state)` before `RankedRoster.startDecision`/`lock` | During the load wait. Excused players get no result entry; `noShow` players get the abandon result (`finished = false`). |
 | Match service | `RankedRoster.abandonment(roster, userId, now)` | When building `MatchResult` entries: `abandoned`/`noShow` → `finished = false`; `excused` → no entry at all. |
 | Match service (team modes) | `Modes/TeamResult.place(rows, teamScores)` | Instead of `MatchResult.place` when `ModePlatform.get(mode).resultKind == "teamScore"`. |
-| Match service | `MatchSettlement.settle` then `Platform/PostMatch.apply(server, result, userId, summary.grants)` | After freezing the result, per player: challenges, Mastery sync, milestones, leaderboards. |
+| Match service | `MatchSettlement.settle` then `Platform/PostMatch.apply(server, result, userId, summary.grants, summary)` | After freezing the result, per player: challenges, playtime credit, Mastery sync, milestones, leaderboards, balancing analytics. |
 | Match service (presentation) | `UX/ResultsViews.topThree/scoreboard/rewards`, `UX/SequenceRegistry.resolve` | Building the Top 3, scoreboard and reward screens; sequences always resolve (generic fallback). |
-| Gameplay | `PlatformRuntime.noteActivity(server, userId)` | On meaningful player actions (movement is detected by `PlatformSystem` already) for the playtime AFK rule. |
 | Tutorial gameplay | `TutorialFlow.record(profile, event, amount)` via `ProfileBridge` update | On the server-observed tutorial events (`IntroSeen`, `Moved`, `Jumped`, `Dashed`, `Grabbed`, `Thrown`, `AttackHit`, `PossessionSeconds`, `LitFuseSeen`, `PracticeFinished`). |
-| Match service (rewards) | `LiveOps/EventCatalog.multiplier(active, matchType, kind)` | Optional, if an event bonus is active: multiply official XP/Coins/Mastery/Pass XP (never RP). |
+| Match service (rewards) | `LiveOps/RewardModifiers.forMatch(live, events, matchType, now)` → `MatchSettlement` option `modifiers` | Live economy scales × event bonuses on official XP/Coins/Mastery/Pass XP (never RP). |
 
 ### 16.1 Wiring status (2026-10-13, integration branch)
 
@@ -171,9 +171,9 @@ The platform never runs gameplay or saves profiles. The local runtime lane plugs
 | Rate limits | **One token bucket** (`Shared/Util/RateLimiter`) under the named policies of `Platform/RateLimiter`, used by the gateway and the runtime remotes (`loadout`, `settings`). The two remote paths stay separate on purpose: runtime remotes (`ReplicatedStorage.Remotes`) and the platform intent gateway (`PlatformRemotes`). |
 | `TeamResult.place` | Not yet: only Keep the Pumpkin has a runtime; MatchService refuses modes without one. |
 | `ResultsViews`, `SequenceRegistry` | Not yet: presentation migration. |
-| `noteActivity` from gameplay actions, `TutorialFlow.record` | Not yet (movement-based activity only). |
+| `TutorialFlow.record` | Not yet. |
 | Custom options on the Match server (round time, score target, host join-in-progress) | **Open seam**: the directory entry carries no Custom config; the Match server cannot read the host's options yet. |
-| `EventCatalog.multiplier` | Not wired (no events configured). |
+| `RewardModifiers` (live scales + `EventCatalog.multiplier`) | **Wired** in `MatchService` and the `SettlementRelay` owner (2026-10-13); no events configured yet. |
 
 Manual values still needed before any platform flow runs (none are guessed in code): `Platform/Roblox/PlaceConfig` place ids for Router, Beginner, Hub and Match (every slot is `0` until typed in; `Platform/PlaceDirectory` refuses the whole table on a shared id, a non-integer or an unknown role, accepts a partial table, and logs which flows are ready at boot: arrival needs Router+Beginner+Hub, Current Game/Ranked/Customs need Hub+Match); LiveConfig `group.rolaworksGroupId`; developer product ids and kinds (`PlatformServer` environment `products`); the season id and Battle Pass definition (`seasonId`, `currentPass`); the `PlatformLiveConfig` DataStore contents. Until then PlatformSystem stays inert and MatchService runs local matches.
 

@@ -164,3 +164,16 @@ Branched from `integration/full-production` at `915dee9`, in parallel with the l
 - **Checks at close:** 397 headless specs (49 files) pass, including 29 persistence failure specs and a randomized two-server model check (shown to fail when the session check is disabled); stylua, selene, type check clean; `rojo build` of the production and production-test projects succeeds.
 - **Not verified:** anything engine-side. [[PERSISTENCE_STUDIO_VERIFICATION]] and [[HUB_AND_BEGINNER]] §5 list the Studio checks.
 - **Open seam for the match lane:** `MatchService.settlePlayer` should relay results for players owned by another server through `SettlementRelay` ([[PERSISTENCE]] §6); until then those rewards and Ranked abandon penalties are dropped safely.
+
+## 2026-10-13 — Economy and balance (cloud, `cloud/economy-and-balance`)
+
+Branched from `cloud/persistence-and-place-foundations` at `d599a20`, in parallel with the local Crooked Suburb / map session. Not touched: `src/shared/Gameplay`, `src/client/Presentation`, map, art, Blender, persistence protocol. Touched outside the economy modules (small, additive): `src/server/Match/MatchService.luau` (passes the settlement summary and reward modifiers), `src/server/Systems/ProfileSystem.luau` and `Profile/SettlementRelay.luau` (same, relay path), `src/server/Systems/PlatformSystem.luau` / `Platform/PlatformRuntime.luau` / `PlatformServer.luau` (presence playtime accrual removed).
+
+- **Economy config** ([[ECONOMY]]): every earning/spending number in `src/shared/Economy/*` with a tuning status; `EconomyConfig` validates and versions it (`econ-1-baseline-candidate`).
+- **Simulator** (`tools/balance`, README there): seeded players through the real production modules; archetypes, abuse, population percentiles, Mastery by play style and roster, Daily/Playtime/Premium value, a Ranked season, per-placement rewards, launch content targets; presets; `--report` writes [BALANCE_REPORT](../balance/BALANCE_REPORT.md).
+- **Changes the simulations justified:** match rewards scale with time played and engagement (join-in-progress sniping paid ~150% of legitimate XP/hour, minimum-motion farming ~63%; now ~83% and ~32%); playtime counts active official match time credited at settlement (presence/jiggler farming removed); challenge difficulty classes with Pass XP; pass, level, Mastery and attack-band values set as BASELINE CANDIDATES.
+- **Fixes:** attack unlocks debited before granting with no rollback in `ProfilePort.update` (now `Meta/CoinSpend`: validate, grant, debit); a player crossing Level 5 through a claim earned nothing from the Beginner match already running; `EventCatalog` bonuses were never applied (now `LiveOps/RewardModifiers`, with bounded live scales).
+- **Ranked:** simulated, not changed; locked shape holds, AFK stays at 0, rank follows skill (Spearman ≈ 0.83), volume still matters at average skill (NEEDS TELEMETRY).
+- **Analytics:** `match_rewards`, `economy_earned`/`economy_spent`, `level_up`, `mastery_level_up`, `attack_unlocked`, `reward_denied`, all versioned.
+- **Checks at close:** see the final report of this session. Nothing engine-side was run; no Studio verification is claimed.
+- **Red flag left open:** grinders and one-monster mains accumulate Coins with nothing to buy once attacks run out; cosmetic Coin sinks need content.

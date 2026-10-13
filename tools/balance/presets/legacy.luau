@@ -15,7 +15,13 @@ return {
 		OBJECTIVE_COINS_PER_XP = 0,
 	},
 	AccountProgression = { LEVEL_TABLE = { 300, 375, 450, 525, 600, 675, 750, 825, 900 } },
-	MasteryConfig = { LEVEL_XP = { 500, 1250, 2250, 3500, 5000, 7000, 9500, 12500, 16000 } },
+	MasteryConfig = {
+		LEVEL_XP = { 500, 1250, 2250, 3500, 5000, 7000, 9500, 12500, 16000 },
+		REWARD_PLAN = {
+			[3] = { "AttackEligibility", "Title" },
+			[5] = { "AttackEligibility", "Skin" },
+		},
+	},
 	PassConfig = {
 		MATCH_SHARE = 0.5,
 		XP_PER_TIER = 1000,
