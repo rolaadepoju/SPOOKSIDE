@@ -26,8 +26,8 @@ local DAILY_SEQUENCE: { Rewards } = {
 -- Value per minute falls with every milestone and stops at the last one, so long sessions are
 -- never rewarded more than normal ones.
 local PLAYTIME_MILESTONES: { { id: string, seconds: number, rewards: Rewards } } = {
-	{ id = "m10", seconds = 600, rewards = { coins = 40 } },
-	{ id = "m25", seconds = 1500, rewards = { coins = 45 } },
+	{ id = "m10", seconds = 600, rewards = { coins = 45 } },
+	{ id = "m25", seconds = 1500, rewards = { coins = 40 } },
 	{ id = "m45", seconds = 2700, rewards = { coins = 40 } },
 	{ id = "m90", seconds = 5400, rewards = { coins = 50 } },
 }
@@ -54,7 +54,7 @@ return Tuning.deepFreeze({
 	CLAIM_MAX_XP = 5000,
 
 	STATUS = {
-		DAILY_SEQUENCE = "PLACEHOLDER",
+		DAILY_SEQUENCE = "BASELINE_CANDIDATE",
 		PLAYTIME_MILESTONES = "BASELINE_CANDIDATE",
 		PLAYTIME_MATCH_CAP = "TUNABLE",
 		PREMIUM = "PLACEHOLDER",

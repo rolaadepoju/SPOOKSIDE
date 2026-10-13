@@ -102,6 +102,16 @@ return {
 		Expect.equal(hub.ctx.analytics.count("economy_earned"), 1)
 	end,
 
+	["Battle Pass progress is reported only when a tier is crossed"] = function()
+		local PassBuilder = require(Shared.Seasons.PassBuilder)
+		local pass = PassBuilder.build("BP_ANA", "S1", nil)
+		local tier1 = PassBuilder.xpFor(1)
+		Expect.deepEqual(names(EconomyAnalytics.forPassProgress(1, pass, 0, tier1 - 1)), {})
+		local events = EconomyAnalytics.forPassProgress(1, pass, tier1 - 1, tier1 * 3)
+		Expect.deepEqual(names(events), { "battle_pass_progress" })
+		Expect.equal(events[1].payload.tier, 3)
+	end,
+
 	["an attack unlock through the gateway reports the spend"] = function()
 		local hub = Fakes.platform()
 		hub.join(1)

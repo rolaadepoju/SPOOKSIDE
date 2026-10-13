@@ -5,6 +5,7 @@
 -- the UserId, and every economy event names the economy version that produced it.
 
 local Shared = script.Parent.Parent
+local BattlePass = require(Shared.Seasons.BattlePass)
 local EconomyConfig = require(Shared.Economy.EconomyConfig)
 local MatchResult = require(Shared.Match.MatchResult)
 local MatchSettlement = require(Shared.Profile.MatchSettlement)
@@ -97,6 +98,26 @@ function EconomyAnalytics.forSettlement(
 		})
 	end
 	return events
+end
+
+-- `battle_pass_progress` when Pass XP moved the player into a new tier (`before`/`after` are the
+-- pass XP around the grant).
+function EconomyAnalytics.forPassProgress(
+	userId: number,
+	pass: BattlePass.Pass,
+	before: number,
+	after: number
+): { Event }
+	local from, to = BattlePass.tierFor(pass, before), BattlePass.tierFor(pass, after)
+	if to <= from then
+		return {}
+	end
+	return {
+		{
+			name = "battle_pass_progress",
+			payload = { userId = userId, seasonId = pass.seasonId, tier = to },
+		},
+	}
 end
 
 -- Events for a claim (Daily, Playtime, Premium, group, promo, Battle Pass, challenge, Mastery).

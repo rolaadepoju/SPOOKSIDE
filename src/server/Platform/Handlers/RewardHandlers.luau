@@ -46,6 +46,13 @@ function RewardHandlers.claim(
 	for _, event in EconomyAnalytics.forClaim(userId, claimed) do
 		server.ctx.analytics.emit(event.name, event.payload)
 	end
+	local pass = server.env.currentPass
+	if claimed.ok and claimed.passXp and pass then
+		local xp = profile.BattlePass.XP
+		for _, event in EconomyAnalytics.forPassProgress(userId, pass, xp - claimed.passXp, xp) do
+			server.ctx.analytics.emit(event.name, event.payload)
+		end
+	end
 	if not claimed.ok then
 		return ErrorCodes.failReason("reward", claimed.reason)
 	end

@@ -91,6 +91,15 @@ function PostMatch.apply(
 		for _, event in EconomyAnalytics.forSettlement(result, userId, summary) do
 			ctx.analytics.emit(event.name, event.payload)
 		end
+		local pass = server.env.currentPass
+		if pass and profile and summary.passXp and not summary.alreadySettled then
+			local passXp = profile.BattlePass.XP
+			for _, event in
+				EconomyAnalytics.forPassProgress(userId, pass, passXp - summary.passXp, passXp)
+			do
+				ctx.analytics.emit(event.name, event.payload)
+			end
+		end
 	end
 	for _, id in outcome.challengesCompleted do
 		ctx.analytics.emit("challenge_completed", {
