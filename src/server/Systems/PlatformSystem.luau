@@ -18,6 +18,7 @@ local LiveConfigLoader = require(Platform.LiveConfigLoader)
 local MatchAdmission = require(Platform.MatchAdmission)
 local MembershipService = require(Platform.MembershipService)
 local PlaceConfig = require(Platform.Roblox.PlaceConfig)
+local PlaceDirectory = require(Platform.PlaceDirectory)
 local PlatformRemotes = require(Platform.Roblox.PlatformRemotes)
 local PlatformRuntime = require(Platform.PlatformRuntime)
 local PlatformServer = require(Platform.PlatformServer)
@@ -58,7 +59,13 @@ function PlatformSystem.onAdmitted(listener: AdmissionListener)
 end
 
 function PlatformSystem.init()
-	placeRole = RobloxServices.places(PlaceConfig).roleOf(game.PlaceId)
+	local diagnosis = PlaceDirectory.diagnose(PlaceConfig, game.PlaceId)
+	placeRole = diagnosis.role
+	if #diagnosis.problems > 0 then
+		warn("[Platform] " .. diagnosis.summary)
+	else
+		print("[Platform] " .. diagnosis.summary)
+	end
 end
 
 local function joinPartyHint(player: Player): string?
@@ -75,8 +82,7 @@ function PlatformSystem.start()
 	local places = RobloxServices.places(PlaceConfig)
 	local role = placeRole
 	if not role then
-		print("[Platform] inert: this place is not in Platform/Roblox/PlaceConfig")
-		return
+		return -- inert; init logged why
 	end
 	local configSource = RobloxServices.configSource("PlatformLiveConfig", "current")
 	local loaded = LiveConfigLoader.load(configSource)

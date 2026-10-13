@@ -175,7 +175,7 @@ The platform never runs gameplay or saves profiles. The local runtime lane plugs
 | Custom options on the Match server (round time, score target, host join-in-progress) | **Open seam**: the directory entry carries no Custom config; the Match server cannot read the host's options yet. |
 | `EventCatalog.multiplier` | Not wired (no events configured). |
 
-Manual values still needed before any platform flow runs (none are guessed in code): `Platform/Roblox/PlaceConfig` place ids for Router, Beginner, Hub and Match; LiveConfig `group.rolaworksGroupId`; developer product ids and kinds (`PlatformServer` environment `products`); the season id and Battle Pass definition (`seasonId`, `currentPass`); the `PlatformLiveConfig` DataStore contents. Until then PlatformSystem stays inert and MatchService runs local matches.
+Manual values still needed before any platform flow runs (none are guessed in code): `Platform/Roblox/PlaceConfig` place ids for Router, Beginner, Hub and Match (every slot is `0` until typed in; `Platform/PlaceDirectory` refuses the whole table on a shared id, a non-integer or an unknown role, accepts a partial table, and logs which flows are ready at boot: arrival needs Router+Beginner+Hub, Current Game/Ranked/Customs need Hub+Match); LiveConfig `group.rolaworksGroupId`; developer product ids and kinds (`PlatformServer` environment `products`); the season id and Battle Pass definition (`seasonId`, `currentPass`); the `PlatformLiveConfig` DataStore contents. Until then PlatformSystem stays inert and MatchService runs local matches.
 
 ## 17. Open items (UNRESOLVED)
 
