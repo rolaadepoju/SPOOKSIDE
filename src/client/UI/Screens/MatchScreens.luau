@@ -747,9 +747,16 @@ function MatchScreens.start(placeRole: string)
 			if hud.readyCount and typeof(ready) == "number" and typeof(present) == "number" then
 				hud.readyCount.Text = string.format("Ready %d/%d", ready, present)
 			end
-		elseif phase == "Live" and hud.mine then
-			hud.timer.Text = SliceViews.clock(phaseLeft())
-			updateKeepHud()
+		elseif phase == "Live" then
+			local current = layer
+			if current == nil or current.Parent == nil then
+				-- No screen up during Live (a join-in-progress player's "Jump in" closed the quick
+				-- loadout): bring the Keep HUD back.
+				render()
+			elseif hud.mine then
+				hud.timer.Text = SliceViews.clock(phaseLeft())
+				updateKeepHud()
+			end
 		elseif phase == "Rewards" then
 			updateRewards()
 		elseif phase == "Closed" then
