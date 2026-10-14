@@ -19,7 +19,7 @@ Every push is `{ version, flow, stage, ... }`. The server derives the stage from
 | `transition` | Match | loading transition, map intro, countdown |
 | `playing` | Match | — |
 | `results` | Match | Ending → Outro → Top 3 → Scoreboard → Rewards |
-| `postMatch` | Match | `options` (`playAgain`, `returnHub`, `nextBeginner`), `returnsAt` |
+| `postMatch` | Match | `options` (`playAgain`, `returnHub`, `nextBeginner`), `returnsAt`. As of 2026-10-14, Casual sends `returnHub` and the client offers Play again through `casual.playAgain`. Beginner servers send no `postMatch`: they start the next round on the same server (`Match/MatchCycle`). |
 | `returning` | Match | the automatic return to the Hub started |
 
 Payloads never carry access codes, private server ids or MMR (asserted by a spec).
