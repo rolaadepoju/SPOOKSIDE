@@ -120,11 +120,19 @@ local modals: { Modal } = {}
 local BACK_ACTION = "SpooksideMenuBack"
 local GAMEPLAY_CONTEXT = "GameplayInput"
 
+-- On a Hub, gameplay actions (Dash, Grab, Monster Attack) belong to the players in its Casual
+-- round only: a social or queued player in the plaza has them off (their body is never an actor
+-- anyway). The server publishes CasualState; elsewhere there is none and nothing changes.
+local function inPlaza(): boolean
+	local casual = Players.LocalPlayer:GetAttribute("CasualState")
+	return casual == "social" or casual == "queued"
+end
+
 local function syncModalInput()
 	local blocking = #modals > 0
 	local context = Players.LocalPlayer:FindFirstChild(GAMEPLAY_CONTEXT)
 	if context and context:IsA("InputContext") then
-		context.Enabled = not blocking
+		context.Enabled = not blocking and not inPlaza()
 	end
 	if blocking then
 		ContextActionService:BindActionAtPriority(
@@ -200,6 +208,11 @@ function Kit.closeModal(id: string)
 	if stranded then
 		GuiService.SelectedObject = if usable(closed.returnFocus) then closed.returnFocus else nil
 	end
+end
+
+-- Re-applies who owns input after the player's Hub Casual state changed (UiController).
+function Kit.refreshInput()
+	syncModalInput()
 end
 
 function Kit.modalOpen(): boolean

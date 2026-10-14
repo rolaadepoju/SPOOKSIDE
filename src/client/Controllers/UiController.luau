@@ -10,6 +10,7 @@
 
 local UI = script.Parent.Parent:WaitForChild("UI")
 local Session = require(UI:WaitForChild("Session"))
+local Kit = require(UI:WaitForChild("Kit"))
 local Screens = UI:WaitForChild("Screens")
 local BeginnerScreens = require(Screens:WaitForChild("BeginnerScreens"))
 local HubScreen = require(Screens:WaitForChild("HubScreen"))
@@ -61,6 +62,7 @@ function UiController.watchHubTransitions()
 		task.wait(0.1)
 		local now = player:GetAttribute("CasualState")
 		if now ~= last then
+			Kit.refreshInput() -- gameplay actions only inside the round
 			local wasIn = typeof(last) == "string" and IN_GAME[last] == true
 			local isIn = typeof(now) == "string" and IN_GAME[now] == true
 			last = now

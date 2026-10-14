@@ -47,6 +47,7 @@ HubCasualHost.ROTATION = table.freeze({
 -- about 2,960 studs from the plaza.
 HubCasualHost.REGION_OFFSET = Vector3.new(4096, 0, 0)
 HubCasualHost.TICK_SECONDS = 0.25
+HubCasualHost.PLATFORM_WAIT = 30 -- seconds the host waits for the platform (live config, match rules)
 
 local session = HubCasualSession.new()
 local running = false
@@ -206,6 +207,16 @@ end
 
 function HubCasualHost.start()
 	if running then
+		return
+	end
+	-- The environment's match rules ride on the platform's live config (private dev offers
+	-- crooked_suburb through PlaceConfig; production only live catalog maps), so wait for it.
+	local waited = 0
+	while not PlatformSystem.server() and waited < HubCasualHost.PLATFORM_WAIT do
+		waited += task.wait(0.25)
+	end
+	if not PlatformSystem.server() then
+		warn("[HubCasual] the platform did not start: no public Casual on this Hub")
 		return
 	end
 	local entry = HubCasualHost.ROTATION[1]
