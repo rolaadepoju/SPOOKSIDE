@@ -126,7 +126,29 @@ Plus `feat: show a dev-only place-role label`: developers (Studio, private-dev) 
 
 Owner of all four places: Group RolaWorks (446344096) (`GetProductInfo`). Manage Audience still reads "Only available to you and your collaborators"; nothing was released.
 
-**Live retest:** not run yet; the developer runs it (the next exact task in [[SESSION_JOURNAL]]).
+**Live retest:** passed on 2026-10-14 (reported by the developer): Router → Beginner.
+
+## Dev command: `/spk test-level5` (Level 5+ Router → Hub test)
+
+The developer's dev profile is Level 1, so the Level 5+ route needs a prepared profile. `/spk test-level5` (`Profile/DevTestProfile`, dispatched by `Systems/DevInspectorSystem`) raises **the speaker's own** profile to Level 5. It runs only when **all** of these hold, checked on the server:
+
+- a live server, not Studio;
+- universe 10770745836;
+- the profile store is exactly `datastore:SpooksideProfiles/dev`;
+- the speaker's UserId is on the module's allow-list (1400765970 only);
+- this server owns the profile's session.
+
+It uses the normal path: `ProfileService.port().update` on the owned session, then `port().commit`, and reports success only after the commit returns true. It changes Progression only: the missing XP is added the way earned XP is, and `Progression.applyLevels` levels it, giving Level 5, XP 0 and LifetimeXP 1650 from a fresh profile. Coins, Ranked, inventory, purchases, Mastery, Battle Pass, stats, history and `Beginner.Graduated` are untouched, so graduation stays pending exactly as if Level 5 had been earned. The Router then sends the profile to the Hub with the graduation sequence. Running it again changes nothing and commits again. Each run writes one `[DevTest] …` line to the server log, with exact before/after values, and shows a short result above the DEV place label.
+
+**Finding: the dev places run legacy chat.** `TextChatService.ChatVersion` is `LegacyChatService` in every published place (the projects don't set it). TextChatService commands never fire there, so `/spk` had only ever worked in theory. The inspector now also reads `/spk` from `Player.Chatted`, deduplicated when both paths fire.
+
+| Level | Evidence |
+|---|---|
+| HEADLESS VERIFIED | `DevTestProfile.spec` (5), using the real ProfileService on a fake store. It covers: each guard refusing without reading or writing the profile (Studio, production or another universe, `studio`/production/memory stores, a user not on the list); only Progression changing; a valid record shape; a durable write before success; idempotence; a refused write never reported as saved; and the Router decision (`Hub`, `graduationPending`). A mutation run (guard removed, commit skipped, Coins touched) fails the spec each time |
+| STUDIO VERIFIED | Published Beginner place, Play, `/spk test-level5` typed into the real (legacy) chat: one log line `[DevTest] test-level5 for 1400765970: refused (studio); nothing changed` and the on-screen notice. `/spk status` through chat showed level 1, LifetimeXP 0, Coins 0, all unchanged |
+| LIVE | Not run by Claude; the developer runs it (next exact task in [[SESSION_JOURNAL]]) |
+
+All four dev places were republished with this change (owner RolaWorks 446344096, still "Only available to you and your collaborators").
 
 ## Not performed (and why)
 

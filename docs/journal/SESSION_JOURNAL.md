@@ -229,4 +229,19 @@ The developer's first Roblox Player session in the private dev universe was repo
 - **Republished** all four dev places (owner RolaWorks, still collaborator-only). Each cloud place was re-checked in Studio: with a dummy map, Router and Hub print `no match runtime`; Beginner runs its local match; Match passes the gate.
 - **Checks**: 482 specs (57 files, new `RouterArrival.spec`), stylua, selene, type check clean; all Rojo builds.
 
-**Next exact task (developer, Roblox Player):** with the developer's Level 1 account, launch "SPOOKSIDE DEV - Platform Test" from its experience page. Expect a few seconds on an empty Router with no character, the label "DEV · Router place 102083241386412", then a teleport. Then expect "DEV · Beginner place 117252960645693" and the Beginner yard match. Afterwards, check the client log (`%LOCALAPPDATA%\Roblox\logs`, newest `*_Player_*_last.log`) for the Router → Beginner place ids.
+**Result:** the developer reported the live Router → Beginner retest as passed.
+
+**Next exact task (was):** with the developer's Level 1 account, launch "SPOOKSIDE DEV - Platform Test" from its experience page. Expect a few seconds on an empty Router with no character, the label "DEV · Router place 102083241386412", then a teleport. Then expect "DEV · Beginner place 117252960645693" and the Beginner yard match. Afterwards, check the client log (`%LOCALAPPDATA%\Roblox\logs`, newest `*_Player_*_last.log`) for the Router → Beginner place ids.
+
+## 2026-10-13 (late evening, CDT) — Dev-only Level 5 preparation for the Router → Hub test (`integration/full-production`)
+
+- **`/spk test-level5`** (`Profile/DevTestProfile` via `Systems/DevInspectorSystem`) raises the speaker's own dev profile to Level 5 through the normal ProfileService port (owned session, update, durable commit). It works only on live servers of universe 10770745836, with the `dev` store, for allow-listed UserId 1400765970. Progression only; idempotent; one exact `[DevTest]` log line per run. The Router decision itself is unchanged.
+- **Finding**: the published places run legacy chat, so the TextChatService-only `/spk` could not have worked live. `/spk` is now also read from `Player.Chatted`.
+- **Checks**: 487 specs (58 files, new `DevTestProfile.spec`), stylua, selene, type check clean; dev builds pass `build-dev-places.mjs`. Studio: the command through real legacy chat is refused in Studio and nothing changes. All four dev places republished; owner RolaWorks; still collaborator-only.
+
+**Next exact task (developer, Roblox Player):**
+1. Launch the experience; the Router sends you to Beginner.
+2. On Beginner, open chat (`/` key or the chat button) and send `/spk test-level5`.
+3. Wait for "test-level5 OK: Level 1 -> 5, saved. Leave the game now and rejoin." above the DEV label. The F9 Developer Console server log shows the `[DevTest]` line.
+4. Leave at once (if you stay until the Beginner match closes, the Beginner server moves you to the Hub itself).
+5. Rejoin from the experience page. Expect "DEV · Router place …", then "DEV · Hub place 79897567833540". `/spk status` there should show level 5, graduated false.
