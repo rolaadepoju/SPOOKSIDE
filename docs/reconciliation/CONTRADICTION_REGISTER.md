@@ -1,0 +1,97 @@
+# Contradiction register
+
+Every disagreement found during the 2026-10-14 reconciliation, between docs, between docs and runtime, or between lanes. Nothing is silently resolved: each row says who wins under the priority rule in [CANONICAL_STATE](CANONICAL_STATE.md) ("How disagreements were resolved"), the canonical wording or its section, and the patch that will fix the text ([DOC_PATCH_PLAN](DOC_PATCH_PLAN.md) `P-xx`). Runtime file references are on `2bd7ab8`.
+
+**Resolution column:**
+
+- **RUNTIME**: resolved by current implemented, deliberate, tested runtime behaviour.
+- **DECISION-NEW**: resolved by a newer explicit product decision already recorded.
+- **SPEC-NEW**: resolved by a newer specialized design doc.
+- **GAP**: runtime is a stub or missing piece; the spec stands and the work is in [IMPLEMENTATION_HANDOFF](IMPLEMENTATION_HANDOFF.md).
+- **DECISION**: needs the developer (listed in [CANONICAL_STATE](CANONICAL_STATE.md) §21).
+- **CLARIFY**: not a conflict of intent; the text is ambiguous and needs one sentence.
+
+## A. Status and scope
+
+| ID | What disagrees | Says A | Says B / runtime | Resolution | Canonical | Patch |
+|---|---|---|---|---|---|---|
+| C-01 | Project status | [PROJECT_STATE.md](../../PROJECT_STATE.md) (last updated 2026-10-12): "Production gameplay implementation has not started"; "Not built yet: gameplay systems, maps, progression, production UI…"; "Git remote: none configured"; `main` is production and the greybox lives on `greybox/monster-abilities` | Gameplay, match, persistence, platform, economy and Crooked Suburb are in `src/` on `integration/full-production`; a GitHub remote exists; work happens on integration and lane branches | RUNTIME | [CANONICAL_STATE](CANONICAL_STATE.md) §0 | P-01 |
+| C-02 | EA launch slice | PROJECT_STATE: EA "locked" for Oct 18–21, 2026; map "likely Trick-or-Treat Street"; "PC and mobile support" | Map is the Crooked Suburb (MODES §8, implemented); platforms PC/mobile/console (blueprint); the date is not achievable at the quality bar (§18) | DECISION-NEW (map, platforms) + DECISION (date) | §18 | P-01 |
+| C-03 | Roadmap | [ROADMAP](../ROADMAP.md): "[~] Production runtime integration", "[ ] Production Gameplay / Map / UI / Presentation" | Runtime integration, persistence, economy, presentation migration and map art pass 2 are done; UI, Hub, Beginner, audio and QA are not | RUNTIME | §0 | P-02 |
+| C-34 | Home dashboard | [00_HOME](../00_HOME.md): "Next action: production character bodies, then MatchService … branch `integration/production-runtime`"; "Deferred: production map" | Both done; the integration branch is `integration/full-production`; the map exists at art pass 2 | RUNTIME | §0 | P-03 (after this lane; 00_HOME is avoided during the parallel lane) |
+| C-35 | Implementation plan | [NEXT_IMPLEMENTATION_PLAN](../architecture/NEXT_IMPLEMENTATION_PLAN.md) §2 "Remaining: presentation controllers on clients" | Done 2026-10-13 (`src/client/Presentation/`) | RUNTIME | [IMPLEMENTATION_HANDOFF](IMPLEMENTATION_HANDOFF.md) supersedes its ordering | P-04 |
+| C-26 | EA date | PROJECT_STATE "locked" Oct 18–21 | [PRODUCT_BLUEPRINT](../PRODUCT_BLUEPRINT.md) §16 UNRESOLVED; UX handoff §1 and the content slice both call it unrealistic | DECISION | §18: two milestones, no date | P-01 |
+| C-28 | Testing policy vs a closed test | PROJECT_STATE "Testing policy": human and external playtesting deferred until the full EA build is substantially complete; never ask for testers before that | A closed test (CT-1) is a human test before the full EA build; UX Q-22 asks for a font readability test with five players aged 9–15 | DECISION | §18, [FIGMA_PRIORITY_SLICE](FIGMA_PRIORITY_SLICE.md) §6 | P-01 (after the decision) |
+| C-47 | Hub at EA | [UX IMPLEMENTATION_HANDOFF](../ux/IMPLEMENTATION_HANDOFF.md) §1 offers "no Hub at EA (Router → match)" | The next slice includes a minimum Hub (this reconciliation) | SPEC-NEW | [HUB_MINIMUM_SLICE](HUB_MINIMUM_SLICE.md) | P-20 |
+
+## B. Progression and economy
+
+| ID | What disagrees | Says A | Says B / runtime | Resolution | Canonical | Patch |
+|---|---|---|---|---|---|---|
+| C-04 | Attack unlock sources | [PRODUCT_BLUEPRINT](../PRODUCT_BLUEPRINT.md) §6: "Unlock sources (FUTURE): Coins, Monster Mastery, challenges, events, gameplay progression" | [DECISION_LOG](../decisions/DECISION_LOG.md) "Attack unlocks are Mastery plus Coins"; `Meta/AttackUnlocks.luau:70-115` | DECISION-NEW + RUNTIME | [CANONICAL_STATE](CANONICAL_STATE.md) §2 wording | P-05 |
+| C-05 | Attack catalog contract | [MONSTER_AND_ATTACK_EXPANSION](../architecture/MONSTER_AND_ATTACK_EXPANSION.md) §3 `unlock = { kind = "event", source = … }`; §6 same source list as C-04 | Same as C-04. Runtime residue: `UnlockRule` still allows `kind = "event"` (`AttackCatalog.luau:23-28`, `AttackUnlocks.pricingProblems`), with no grant path | DECISION-NEW | §2 | P-06 (doc); code cleanup when the catalog is next touched |
+| C-06 | Who may grant an attack | [PLATFORM_AND_META_SERVICES](../architecture/PLATFORM_AND_META_SERVICES.md) §8: "only Mastery may grant an attack"; `MonsterMastery.claimMilestone` passes `allowAttacks = true` (`MonsterMastery.luau:92`); `RewardClaim.luau:45-46` comment says challenges may | Rule: Mastery level **and** Coins, through `AttackUnlocks` only. `claimMilestone` is unreachable (no intent), and no challenge passes `allowAttacks` | DECISION-NEW | §2 | P-07 (doc); remove `allowAttacks` from the milestone path in Phase 7 (F-08) |
+| C-07 | Non-purchasable gate | BLUEPRINT §11: attacks need "a non-purchasable gate (Mastery **or progression**)" | Mastery is the only gate (bands, floor 2) | DECISION-NEW | §2 | P-05 |
+| C-08 | Mastery 10 timing | [ECONOMY](../architecture/ECONOMY.md) §6: "a one-monster main reaches 10 in about two months at a regular pace" | [MASTERY_REWARD_PLAN](../content/MASTERY_REWARD_PLAN.md) §2: pure main ≈ day 27; ≈ day 54 is the half-time favourite | SPEC-NEW (same curve, read correctly) | §3 wording | P-08 |
+| C-09 | Playtime rule | [UX_SPEC_INDEX](../ux/UX_SPEC_INDEX.md) D-02 describes presence ticks as the current base; [REWARDS_UX](../ux/REWARDS_UX.md) header: older values "live in `src/shared/Meta/*`" | Runtime credits active official match time at settlement (`PlaytimeRewards.creditMatch`); presence accrual removed 2026-10-13 | RUNTIME | §1 | P-09 |
+| C-10 | Mastery curve | UX_SPEC_INDEX D-14: base 7,000/9,500/12,500/16,000 vs economy 7,500/10,500/14,500/20,000 | Runtime uses `Economy/MasteryConfig` (7,500/10,500/14,500/20,000) | RUNTIME | §3 | P-09 |
+| C-13 | Forced drops are Werewolf-only in Keep | PROJECT_STATE Decision 3 and [MODES_AND_MATCH_FLOW](../architecture/MODES_AND_MATCH_FLOW.md) §3 ("heavy hits force a drop") read as universal; the challenge pool has four forced-drop challenges; objective XP and engagement count forced drops; Ranked contribution counts them; the balance simulator assumes 1.4 forced drops per average player | Only an uncarried Pounce lands a heavy hit on a carrier in production; no HeavyDash binding; a thrown pumpkin cannot hit a carrier in a one-pumpkin mode (`Knockback.luau:56-62`, `InputBindings.luau:25-73`, `Combat.luau:85,98`) | RUNTIME (fact) + DECISION (pool) + NEEDS TELEMETRY (economy, Ranked) | §5 | P-10, P-11 |
+| C-21 | Losing earned rewards | [REWARDS_UX](../ux/REWARDS_UX.md) §1 "No loss language… no manipulative loss" | Playtime, completed challenges and reached pass tiers are wiped at rollover (`PlaytimeRewards.roll`, `ChallengeService.roll`, `BattlePass.ensureSeason`) | DECISION (Q-09) | §12 "earned is owned" | P-12 (after the decision) |
+| C-37 | Beginner pacing assumptions | [BALANCE_REPORT](../balance/BALANCE_REPORT.md) assumes 20 s between Beginner matches | Runtime: one match per Beginner server, then a teleport to a fresh server; Waiting has no timer below 2 players (`MatchLifecycle.luau:141-148`) | NEEDS TELEMETRY | §11, [CLOSED_TEST_TELEMETRY](CLOSED_TEST_TELEMETRY.md) | none (regenerate after telemetry) |
+| C-41 | Premium Coins vs "Coins are never bought" | BLUEPRINT §11 allows "modest Coins" for Premium; the Robux-for-Coins question is UNRESOLVED | Premium is a membership perk, not a Coin product; attacks keep the Mastery gate | CLARIFY | §15 | P-13 |
+| C-42 | Coin copy with no sink | [FTUE_AND_BEGINNER](../ux/FTUE_AND_BEGINNER.md) §6.4 beat 2 and [COPY_DECK](../ux/COPY_DECK.md) `beg.intro.coins`: "Coins unlock attacks and style." | In the slice no alternative attack and no Coin shop exist | CLARIFY (slice copy) | §14 | P-14 |
+| C-50 | Coins from content sources | [ECONOMY](../architecture/ECONOMY.md) §3 lists milestones, events and the group as Coin sources | [COIN_SINK_PLAN](../content/COIN_SINK_PLAN.md) §2 recommends content sources pay no Coins | DECISION (economy lane) | §14a | none until decided |
+
+## C. Gameplay, modes and match flow
+
+| ID | What disagrees | Says A | Says B / runtime | Resolution | Canonical | Patch |
+|---|---|---|---|---|---|---|
+| C-11 | Ghost cannot finish the attack lesson | `TutorialFlow` stage `attack` completes on `AttackHit` | Phase Glide never hits (`PhaseGlide.luau:19-51`) | GAP + SPEC-NEW | §4 "use / demonstrate" contract | P-15 |
+| C-12 | Tutorial never advances; Ranked unreachable | [HUB_AND_BEGINNER](../architecture/HUB_AND_BEGINNER.md) §3 lists the tutorial row as if live; [RANKED_SYSTEM](../architecture/RANKED_SYSTEM.md) §1 requires the tutorial | `TutorialFlow.record`/`skip` have no runtime caller; `ranked.requireTutorial = true` (`LiveConfig.luau:73`) so no player can become Ranked-eligible (UX risk R-01) | GAP | [NEXT_PLAYABLE_SLICE](NEXT_PLAYABLE_SLICE.md) §5 | P-16 |
+| C-14 | Fumble rule wording | [TEAM_MODE_SHARED_RULES](../modes/TEAM_MODE_SHARED_RULES.md) §5 attaches Jostles to "a carrier" without saying a possession change clears them, and does not define "separate" hits | Working product direction: possession change clears; two distinct hit events; same attacker allowed | CLARIFY | §6 | P-17 |
+| C-15 | Capture regulation | [CAPTURE_DESIGN](../modes/CAPTURE_DESIGN.md) §6: 480 s; decision log Q3 "480 vs 540" open | Pure contract `Modes/CaptureThePumpkin.luau` still 600 (no runtime) | SPEC-NEW (480 working; 540 telemetry fallback) | §7 | none now (code delta already in the team-mode handoff §2) |
+| C-16 | "Sudden Death" | Capture docs and HUD requirements; code comments in `Modes/CaptureObjective.luau:26,147`, test name in `tests/SeasonsTeams.spec.luau:48`; CAPTURE_DESIGN §11.4 suggests "Midnight Toll" | The game has no death loop | DECISION (recommend LAST LIGHT) | §9 | P-18 (docs after the decision); code comments when the Capture runtime is built |
+| C-17 | Ranked load timeout 30 s vs 45 s | UX_SPEC_INDEX D-08 | Two timers: the roster's 45 s load timeout decides; the lifecycle's 30 s default is a backstop overridden to 49 s on platform Ranked matches (`MatchService.luau:777-781`) | RUNTIME | §10 table | P-19 |
+| C-18 | Ranked countdown | [PLACE_AND_MATCH_ARCHITECTURE](../architecture/PLACE_AND_MATCH_ARCHITECTURE.md) §6 "short countdown"; `ranked.countdownSeconds = 5` | The lifecycle Countdown is 3 s; `countdownSeconds` is never read | RUNTIME (3 s); dead config | §10 | P-19; delete or wire the key later |
+| C-19 | Casual Play Again | MODES §2 "Casual: back to Current Game or Hub"; [MATCH_STAGING](../architecture/MATCH_STAGING.md) §1 lists `playAgain` among options; [POST_MATCH_UX](../ux/POST_MATCH_UX.md) §5.1 Play again primary; HUB_UX §4.2 | Casual `postMatch` offers only `returnHub` (`Staging.luau:94-101`); no Casual requeue; no client UI | GAP | §11 | P-20 |
+| C-20 | Beginner cadence | [FTUE_AND_BEGINNER](../ux/FTUE_AND_BEGINNER.md) §6.2–6.3 loop "Beginner match → results → Play again → Beginner match…" with Yard free play between matches | One match per Beginner server; after `Closed` the server never starts another; `beginner.next` teleports to a fresh public server, which may itself be closed | GAP (blocker) | [NEXT_PLAYABLE_SLICE](NEXT_PLAYABLE_SLICE.md) §5 | P-16 |
+| C-31 | Join-in-progress spawn protection | MODES §7 "safe-spawn picker plus brief spawn protection (TUNABLE)"; HUB_UX `JIP-02` | Runtime picks the safest spawn by distance (protect radius 18, `SpawnResolver.pickSafe`); no protection window | GAP | [NEXT_PLAYABLE_SLICE](NEXT_PLAYABLE_SLICE.md) §6.2 | none (implementation) |
+| C-32 | Join-in-progress cues | [PRESENTATION_ARCHITECTURE](../architecture/PRESENTATION_ARCHITECTURE.md) §6b: joiners get `JoinTransition` and `JoinInProgressOverlay` | Cues are only logged (`MatchService.luau:270-275`); no client consumes them | GAP | §6.2 | none |
+| C-33 | Loadout ready signal | HUB_UX `LS-01` "8/12 ready", all-ready shortens the timer; MATCH_STAGING §2 | No ready remote; `Staging.loadoutDeadline` never called; Loadout is a fixed 20 s | GAP (F-06) | §6.1 | none |
+| C-59 | Join-in-progress can admit players who cannot earn | The Hub admits Casual joiners until 30 s of `Live` remain (`casual.joinCutoffSeconds`, `CasualMatchRegistry.luau:108-116`); HUB_UX `CG-03`/`JIP-*` promise "Join now" | A joiner is `absent` (no XP, Coins, playtime, stats) below max(min(30, match), 0.35 × match) played seconds (`Participation.luau:24-33`): 84 s of a 240 s match. Joining with 31–83 s left pays nothing | GAP (found here) | [NEXT_PLAYABLE_SLICE](NEXT_PLAYABLE_SLICE.md) §6.2: derive the cut-off from the participation threshold | none (LiveConfig change in Phase 5) |
+| C-36 | Keep match length source | `Modes/KeepThePumpkin.MATCH_DURATION = 240` | MatchService reads `MatchLifecycle` Live 240 s; the mode value is never read | RUNTIME (same value; one is dead) | — | none (code hygiene later) |
+| C-48 | Beginner tuning | MODES §9: Beginner matches use "beginner-friendly tuning and bots/fill rules (UNRESOLVED)" | Runtime: identical Keep rules, no bots, start at 2 players | DECISION | [NEXT_PLAYABLE_SLICE](NEXT_PLAYABLE_SLICE.md) §5 recommends identical rules for the slice | P-21 |
+| C-49 | Hub characters | [HUB_UX](../ux/HUB_UX.md) §2.3: move/jump/dash, no plaza knockback, show-off attacks | `GameplaySystem` starts the Keep simulation and a match whenever a place has `workspace.Map`; there is no non-match "social" mode | GAP | [HUB_MINIMUM_SLICE](HUB_MINIMUM_SLICE.md) §5 | none |
+
+## D. Settings, analytics, art and maps
+
+| ID | What disagrees | Says A | Says B / runtime | Resolution | Canonical | Patch |
+|---|---|---|---|---|---|---|
+| C-22 | Audio categories, Reduced Motion | [CROSS_PLATFORM_REQUIREMENTS](../architecture/CROSS_PLATFORM_REQUIREMENTS.md) §7 LOCKED list: Master, Music, SFX, Voice/UI, Ambience; UX specs use a UI "Reduced Motion" | `ControlSettings` stores Master, Music, SFX only; only `ReducedCameraMotion` exists | GAP | §13 minimum set (UI and Ambience now; Voice later) | P-22 |
+| C-23 | Settings persistence | [PLAYER_DATA_AND_PROGRESSION](../architecture/PLAYER_DATA_AND_PROGRESSION.md) §2 persists camera, accessibility, audio, controls; HUB_UX §11 "Settings… reachable in matches and in First Haunt" | Only the match-server `UpdateSettings` remote saves; no client calls it; no Hub or Beginner path; it replaces the whole table | GAP (F-04, F-16) | §13 | none |
+| C-24 | Analytics actually recorded | [UX_ANALYTICS_PLAN](../ux/UX_ANALYTICS_PLAN.md) §2 says existing events (`tutorial_*`, `session_exit`, `reconnect_*`, `client_performance`) "already answer" UX questions; BLUEPRINT §15 analytics boundaries | Those events are defined but never emitted; the sink's buffer is never drained, so no event leaves the server (`AnalyticsService.luau:19-57`) | GAP | [CLOSED_TEST_TELEMETRY](CLOSED_TEST_TELEMETRY.md) | P-23 |
+| C-45 | Quality tiers | CROSS_PLATFORM §5 HIGH/MEDIUM/LOW, decorative effects reduce first | No quality tiers exist | GAP | [CLOSED_TEST_QA_PLAN](CLOSED_TEST_QA_PLAN.md) §4 | none |
+| C-29 | Objective pumpkin art | [art-bible.md](../art/art-bible.md) §17: hero props and visually important objects are Blender meshes; content plans add pumpkin *skins* on top of a base pumpkin | `PumpkinSpawner.spawn` builds an orange SmoothPlastic ball; no Blender objective pumpkin exists | GAP (blocker) | §19 | P-24 |
+| C-30 | "First production map" | Docs call Crooked Suburb the first production map | `MapCatalog` status `planned`; assembled by a DEV builder in `dev/crooked-suburb/`; Current Game answers `unavailable` without a `live` map | GAP | §20 | none |
+| C-25 | Map name | PROJECT_STATE "likely Trick-or-Treat Street" (UX D-13) | Crooked Suburb, implemented | DECISION-NEW | §0 | P-01 |
+| C-27 | Battle Pass at EA | BLUEPRINT §16 open; [ECONOMY](../architecture/ECONOMY.md) §8 and the balance report assume a running season; FTUE §6.1 and `GRAD-04` introduce the Pass after graduation; HUB_UX §4.1 menu has Pass and Shop; challenge cards show Pass XP | Content plan: no pass at EA, Season 1 when production-ready; runtime: no season, flag off | SPEC-NEW (recommendation) + DECISION | §17 | P-25 |
+| C-38 | "Streak" wording | [FIGMA_UX_MAP](../ux/FIGMA_UX_MAP.md) Daily states "claimable, claimed, streak" | `DailyRewards.Streak` is a claim count; UX bans the word | SPEC-NEW (UX) | [REWARDS_UX](../ux/REWARDS_UX.md) §2 | P-26 |
+| C-39 | Quests vs Challenges | FIGMA_UX_MAP and `query.hub.quests` | Player-facing name "Challenges" (UX D-04) | SPEC-NEW | REWARDS_UX §4 | P-26 |
+| C-40 | Hoard seal untagged | [TEAM_MODES](../modes/TEAM_MODES.md) index states "bottom 3 sealed" as fact | BASELINE CANDIDATE + NEEDS TELEMETRY in tuning and design | CLARIFY | §8 | P-17 |
+
+## E. Cross-lane recommendation conflicts (no runtime involved)
+
+The UX lane (2026-10-13) and the content lane (2026-10-13, later and more specialized) recommend different answers. Under the priority rule the content lane's newer specialized recommendation is the working answer; none is approved.
+
+| ID | Topic | UX lane | Content lane | Working answer | Patch |
+|---|---|---|---|---|---|
+| C-53 | Cosmetic rarity | Q-11: four material tiers (Paper, Ink, Moonlit, Candlelit); [MIDNIGHT_PAPER_AND_INK](../ux/MIDNIGHT_PAPER_AND_INK.md) §10 rarity frames; Figma components list "Rarity frames (4)" | C-03: no rarity tiers; source stamps, craft classes, availability labels | No rarity. Figma rarity frames LATER and probably cut | P-27 |
+| C-54 | Coin shop rotation | Q-17: a small Coin shop rotation by EA week 3 | C-20: permanent catalog, featured shelf as merchandising only | Permanent catalog | P-27 |
+| C-55 | Premium contents | Q-04: a monthly Premium-only profile cosmetic + Coins | C-17: monthly Coins + one welcome banner, no monthly cosmetic | Content lane | P-27 |
+| C-56 | Group reward | Q-05: Founding banner + title + 250 Coins | C-18: Porchlight Pumpkin, replacing the 250 Coins | Content lane | P-27 |
+| C-57 | Pass catch-up | Q-03: bonus weeks with `passXpScale` | C-15: a season Route of about 6 tiers, then a rested bonus | Content lane (Route first) | P-27 |
+| C-58 | Locked attack state | Q-16: attack eligibility shows "???" | [MASTERY_REWARD_PLAN](../content/MASTERY_REWARD_PLAN.md) §5: "Arrives in update" | "Arrives in update" | P-27 |
+
+## F. Resolved by current runtime (summary)
+
+C-01, C-03, C-09, C-10, C-17, C-18, C-34, C-35 and the factual half of C-13 are settled by what the code does today. C-04 to C-08, C-25 and the UX/content items in section E are settled by newer decisions or specialized docs. Everything marked GAP is work, not a debate, and is scheduled in [IMPLEMENTATION_HANDOFF](IMPLEMENTATION_HANDOFF.md). Everything marked DECISION is listed in [CANONICAL_STATE](CANONICAL_STATE.md) §21.
