@@ -30,7 +30,10 @@ VERDICTS = ("KEEP", "REVISE", "TEMP", "REJECT", None)
 GROUPS = ("UI", "SFX", "Ambience", "Music")
 
 
-def sound(sid, **spec):
+def sound(sid, base=None, **spec):
+    """Registers a recipe. `base` is a shared defaults dict that per-sound keywords override."""
+    spec = {**(base or {}), **spec}
+
     def deco(fn):
         s = {
             "id": sid,
@@ -109,7 +112,12 @@ def make_loop(x, loop_len, xfade):
 
 def master(x, spec):
     loop = spec["loop"]
-    x = d.dc_remove(x)
+    if loop:
+        # Circular DC removal: filter two periods and keep the second, so no seam step.
+        n = len(x)
+        x = d.dc_remove(np.concatenate([x, x], axis=0))[n:]
+    else:
+        x = d.dc_remove(x)
     if not loop:
         x = d.trim_silence(x, -75, 0.015)
         x = d.fade(x, 0.0004, min(0.02, len(x) / SR * 0.2))

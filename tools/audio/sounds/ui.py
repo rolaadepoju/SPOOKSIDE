@@ -22,7 +22,7 @@ def _room(x, wet=0.09):
 # --- Tier 0: whisper --------------------------------------------------------------------------
 
 
-@sound("SPK_UI_Hover_Subtle", **UI, variants=3, pitch=[0.97, 1.03], target=-38.0, verdict="KEEP",
+@sound("SPK_UI_Hover_Subtle", UI, variants=3, pitch=[0.97, 1.03], target=-38.0, verdict="KEEP",
        notes="Paper card lifting. Rate-limit to one per 80 ms; skip on mobile touch (no hover).")
 def hover(v, rs):
     x = m.paper_slide(rs, 0.05, 3000 + 300 * v, 70)
@@ -30,7 +30,7 @@ def hover(v, rs):
     return _room(d.hp(x, 900, 2), 0.02)
 
 
-@sound("SPK_UI_Focus_Controller", **UI, variants=3, pitch=[0.98, 1.02], target=-33.0, verdict="KEEP",
+@sound("SPK_UI_Focus_Controller", UI, variants=3, pitch=[0.98, 1.02], target=-33.0, verdict="KEEP",
        notes="Gamepad/TV focus move: card straightens onto the candle mat plus a felt tick on D6. "
        "Louder than hover because it is the only focus feedback on console.")
 def focus(v, rs):
@@ -43,14 +43,14 @@ def focus(v, rs):
 # --- Tier 1: snap ------------------------------------------------------------------------------
 
 
-@sound("SPK_UI_Press_Primary", **UI, variants=3, pitch=[0.97, 1.03], target=-27.0, verdict="KEEP",
+@sound("SPK_UI_Press_Primary", UI, variants=3, pitch=[0.97, 1.03], target=-27.0, verdict="KEEP",
        notes="Ink Snap tier 1. Lands on the 70 ms press-in; the ink plip covers the 140 ms Back Out.")
 def press_primary(v, rs):
     x = m.ink_snap(rs, weight=0.5, pitch=1.0 + 0.03 * (v - 1), plip=0.55, crack=0.5, low_cut=260)
     return _room(x, 0.07)
 
 
-@sound("SPK_UI_Press_Secondary", **UI, variants=3, pitch=[0.97, 1.03], target=-30.0, verdict="KEEP",
+@sound("SPK_UI_Press_Secondary", UI, variants=3, pitch=[0.97, 1.03], target=-30.0, verdict="KEEP",
        notes="Lighter sibling of Press_Primary: crack and a small wood knock, no ink.")
 def press_secondary(v, rs):
     x = d.mix(
@@ -60,7 +60,7 @@ def press_secondary(v, rs):
     return _room(d.hp(x, 220, 2))
 
 
-@sound("SPK_UI_Back", **UI, variants=2, pitch=[0.97, 1.02], target=-30.0, verdict="KEEP",
+@sound("SPK_UI_Back", UI, variants=2, pitch=[0.97, 1.02], target=-30.0, verdict="KEEP",
        notes="Card slid back into the deck: falling paper slide, then a lower knock. The ink plip "
        "is reversed (falls) so Back reads as the opposite of Press.")
 def back(v, rs):
@@ -71,14 +71,14 @@ def back(v, rs):
     return _room(d.hp(x, 260, 2), 0.07)
 
 
-@sound("SPK_UI_Tab", **UI, variants=3, pitch=[0.96, 1.04], target=-30.0, verdict="KEEP",
+@sound("SPK_UI_Tab", UI, variants=3, pitch=[0.96, 1.04], target=-30.0, verdict="KEEP",
        notes="Page-tab flick. Three takes so fast tabbing does not machine-gun.")
 def tab(v, rs):
     x = d.mix((m.paper_flick(rs, 1.1 + 0.05 * v, 0.8), 0, 0.9), (m.paper_slide(rs, 0.05, 3400, 80), 0.004, 0.25))
     return _room(d.hp(x, 420, 2), 0.05)
 
 
-@sound("SPK_UI_Open_Panel", **UI, target=-30.0, verdict="KEEP",
+@sound("SPK_UI_Open_Panel", UI, target=-30.0, verdict="KEEP",
        notes="Panel slides 24 u over 200 ms; the plate lands 30 ms after (UI_MOTION_V1).")
 def open_panel(v, rs):
     dur = 0.2
@@ -88,7 +88,7 @@ def open_panel(v, rs):
     return _room(d.mix((slide, 0, 0.8), (land, 0.175, 0.7)))
 
 
-@sound("SPK_UI_Close_Panel", **UI, target=-31.0, verdict="KEEP",
+@sound("SPK_UI_Close_Panel", UI, target=-31.0, verdict="KEEP",
        notes="140 ms Quad In exit; shorter and darker than Open.")
 def close_panel(v, rs):
     dur = 0.13
@@ -101,7 +101,7 @@ def close_panel(v, rs):
 # --- Tier 2: stamp -----------------------------------------------------------------------------
 
 
-@sound("SPK_UI_Select", **UI, variants=3, pitch=[0.98, 1.02], target=-27.0, verdict="KEEP",
+@sound("SPK_UI_Select", UI, variants=3, pitch=[0.98, 1.02], target=-27.0, verdict="KEEP",
        notes="Card/monster selection: Ink Snap plus a felt-mallet A5 (the 2-frame ink wipe).")
 def select(v, rs):
     snap = m.ink_snap(rs, weight=0.55, pitch=1.0 + 0.02 * (v - 1), plip=0.5, low_cut=200)
@@ -109,7 +109,7 @@ def select(v, rs):
     return _room(d.mix((snap, 0, 1.0), (note, 0.006, 0.28)), 0.1)
 
 
-@sound("SPK_UI_Ready_Lock", **UI, target=-23.0, verdict="KEEP",
+@sound("SPK_UI_Ready_Lock", UI, target=-23.0, verdict="KEEP",
        notes="READY! stamp: 180 ms Back Out from 1.25, then a 60 ms settle. Heavy Ink Snap, then a "
        "plucked A3-D4 'locked in' answer with a crooked little bell.")
 def ready_lock(v, rs):
@@ -121,7 +121,7 @@ def ready_lock(v, rs):
     return _room(x, 0.11)
 
 
-@sound("SPK_UI_Success", **UI, target=-26.0, verdict="KEEP",
+@sound("SPK_UI_Success", UI, target=-26.0, verdict="KEEP",
        notes="Moss stamp lands (180 ms): Ink Snap and a rising D5-A5 mallet pair.")
 def success(v, rs):
     snap = m.ink_snap(rs, weight=0.6, pitch=1.05, plip=0.4, low_cut=200)
@@ -130,7 +130,7 @@ def success(v, rs):
     return _room(d.mix((snap, 0, 1.0), (a, 0.01, 0.3), (b, 0.085, 0.34)), 0.1)
 
 
-@sound("SPK_UI_Error", **UI, target=-28.0, verdict="KEEP",
+@sound("SPK_UI_Error", UI, target=-28.0, verdict="KEEP",
        notes="Two muffled knocks a semitone apart with the ±4 u shake. Never a buzzer; always "
        "paired with the rose tone bar and a message.")
 def error(v, rs):
@@ -141,7 +141,7 @@ def error(v, rs):
     return _room(d.hp(x, 220, 2), 0.07)
 
 
-@sound("SPK_UI_Warning", **UI, target=-27.0, verdict="REVISE",
+@sound("SPK_UI_Warning", UI, target=-27.0, verdict="REVISE",
        notes="A heads-up, not a failure: a soft woodblock and a low breathy D4-G#4 (tritone) "
        "wobble. Pair with the amber text. REVISE: the breath tone is sine-based and may read as a "
        "synth pad; a real woodwind or bowed-glass layer would sell it.")
@@ -153,7 +153,7 @@ def warning(v, rs):
     return _room(d.lp(d.hp(x, 220, 2), 5000, 2), 0.1)
 
 
-@sound("SPK_UI_Save", **UI, target=-31.0, verdict="KEEP",
+@sound("SPK_UI_Save", UI, target=-31.0, verdict="KEEP",
        notes="Settings saved: a paper tucked into a folio, a ceramic tick, a tiny charm.")
 def save(v, rs):
     x = d.mix(
@@ -164,7 +164,7 @@ def save(v, rs):
     return _room(d.hp(x, 250, 2))
 
 
-@sound("SPK_UI_Toast", **UI, target=-29.0, verdict="KEEP",
+@sound("SPK_UI_Toast", UI, target=-29.0, verdict="KEEP",
        notes="Toast slides in (160 ms): paper slide and a soft glass F#5. Use for MEDIUM toasts; "
        "LOW toasts may stay silent (NOTIFICATION_SYSTEM_V1).")
 def toast(v, rs):
@@ -173,14 +173,14 @@ def toast(v, rs):
     return _room(d.mix((slide, 0, 0.6), (g, 0.12, 0.3)), 0.1)
 
 
-@sound("SPK_UI_Countdown_Tick", **UI, variants=2, pitch=[0.995, 1.005], target=-27.0, verdict="KEEP",
+@sound("SPK_UI_Countdown_Tick", UI, variants=2, pitch=[0.995, 1.005], target=-27.0, verdict="KEEP",
        notes="Generic UI timer tick (loadout last 5 s, ready timers). A dry A5 woodblock.")
 def countdown_tick(v, rs):
     x = m.woodblock(rs, hz("A5"), 0.22, 0.8)
     return _room(d.hp(x, 300, 2), 0.06)
 
 
-@sound("SPK_UI_Countdown_Final", **UI, target=-24.0, verdict="KEEP",
+@sound("SPK_UI_Countdown_Final", UI, target=-24.0, verdict="KEEP",
        notes="Final UI timer beat: the tick an octave up with a crooked bell.")
 def countdown_final(v, rs):
     blk = m.woodblock(rs, hz("D6"), 0.25, 0.9)
@@ -191,7 +191,7 @@ def countdown_final(v, rs):
 # --- Gains (very frequent: quiet, varied, short) ------------------------------------------------
 
 
-@sound("SPK_UI_Coin_Gain", **UI, variants=4, pitch=[0.97, 1.03], target=-29.0, verdict="KEEP",
+@sound("SPK_UI_Coin_Gain", UI, variants=4, pitch=[0.97, 1.03], target=-29.0, verdict="KEEP",
        notes="One old-metal coin set down on a wooden tray. Play 1-6 staggered 45-70 ms apart, "
        "scaled by amount (MIDNIGHT_PAPER_AND_INK §13). Low and warm; no casino sparkle.")
 def coin_gain(v, rs):
@@ -202,7 +202,7 @@ def coin_gain(v, rs):
     return _room(d.lp(d.hp(x, 300, 2), 7000, 2), 0.07)
 
 
-@sound("SPK_UI_XP_Gain", **UI, variants=3, pitch=[0.98, 1.02], target=-31.0, verdict="KEEP",
+@sound("SPK_UI_XP_Gain", UI, variants=3, pitch=[0.98, 1.02], target=-31.0, verdict="KEEP",
        notes="XP drip: a high ink plip and a glass breath. Pairs with the XP bar fill.")
 def xp_gain(v, rs):
     plip = m.ink_plip(rs, [880, 940, 1000][v], 1.45, 0.05, 0.014)
@@ -210,7 +210,7 @@ def xp_gain(v, rs):
     return _room(d.mix((plip, 0, 0.6), (g, 0.01, 0.18)), 0.1)
 
 
-@sound("SPK_UI_Score_Gain", **UI, variants=4, pitch=[0.98, 1.02], target=-31.0, verdict="KEEP",
+@sound("SPK_UI_Score_Gain", UI, variants=4, pitch=[0.98, 1.02], target=-31.0, verdict="KEEP",
        notes="HUD score count-up tick with the 1.06 squash. Felt tick plus a tiny ink drop. "
        "Rate-limit to about 3 per second during a count-up.")
 def score_gain(v, rs):
@@ -223,7 +223,7 @@ def score_gain(v, rs):
 # --- Tier 2/3 moments ---------------------------------------------------------------------------
 
 
-@sound("SPK_UI_Leader_Change", **UI, target=-26.0, verdict="KEEP",
+@sound("SPK_UI_Leader_Change", UI, target=-26.0, verdict="KEEP",
        notes="Leader plaque flips (220 ms): a card flip whoosh and a stamp. Neutral; the local "
        "player's own lead gain/loss is SPK_KEEP_LeaderChange / _LeaderLost on top.")
 def leader_change(v, rs):
@@ -234,7 +234,7 @@ def leader_change(v, rs):
     return _room(d.mix((flip, 0, 0.7), (snap, 0.2, 0.9)), 0.1)
 
 
-@sound("SPK_UI_Challenge_Progress", **UI, target=-30.0, verdict="KEEP",
+@sound("SPK_UI_Challenge_Progress", UI, target=-30.0, verdict="KEEP",
        notes="'Challenge +1': a short pen tick on paper and a soft F#5 felt note.")
 def challenge_progress(v, rs):
     dur = 0.07
@@ -244,7 +244,7 @@ def challenge_progress(v, rs):
     return _room(d.mix((pen, 0, 0.5), (note, 0.05, 0.4)), 0.1)
 
 
-@sound("SPK_UI_Challenge_Complete", **UI, target=-23.0, verdict="KEEP",
+@sound("SPK_UI_Challenge_Complete", UI, target=-23.0, verdict="KEEP",
        notes="Challenge complete: Ink Snap, a candle catch and a plucked D-F#-A rise.")
 def challenge_complete(v, rs):
     snap = m.ink_snap(rs, weight=0.8, pitch=1.0, plip=0.45, low_cut=160)
@@ -254,7 +254,7 @@ def challenge_complete(v, rs):
     return _room(x, 0.12)
 
 
-@sound("SPK_UI_Reward_Unlock", **UI, target=-22.0, verdict="KEEP",
+@sound("SPK_UI_Reward_Unlock", UI, target=-22.0, verdict="KEEP",
        notes="Reward reveal / claim: tile drops (240 ms), candle catches, stamp lands, crooked bell. "
        "The candle 'fwoomp' is the claim sound from MIDNIGHT_PAPER_AND_INK §13.")
 def reward_unlock(v, rs):
@@ -267,7 +267,7 @@ def reward_unlock(v, rs):
     return _room(x, 0.12)
 
 
-@sound("SPK_UI_Level_Up", **UI, target=-21.0, verdict="KEEP",
+@sound("SPK_UI_Level_Up", UI, target=-21.0, verdict="KEEP",
        notes="Level up (≤ 1.2 s): the bar fills on a rising glass breath, LEVEL stamp lands, then a "
        "plucked D-Lydian answer (A4 D5 F#5 G#5-A5). Storybook, not casino.")
 def level_up(v, rs):
@@ -284,7 +284,7 @@ def level_up(v, rs):
     return _room(d.mix(*layers), 0.13)
 
 
-@sound("SPK_UI_MatchFound", **UI, target=-24.0, verdict="KEEP", priority="P0",
+@sound("SPK_UI_MatchFound", UI, target=-24.0, verdict="KEEP", priority="P0",
        notes="'MATCH FOUND' stamp (staging stage matchFound): soft bell per MIDNIGHT_PAPER_AND_INK §13.")
 def match_found(v, rs):
     snap = m.ink_snap(rs, weight=0.7, pitch=0.95, plip=0.35, low_cut=160)

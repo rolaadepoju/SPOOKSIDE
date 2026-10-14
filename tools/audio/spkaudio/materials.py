@@ -225,9 +225,11 @@ def leaves(rs, dur=0.6, rate=600.0, density_env=None, f_lo=1800, f_hi=7500):
     """Dry leaves: a dense, quiet crackle over a breath of noise."""
     crk = d.crackle(dur, rate, rs, f_lo, f_hi, (0.0003, 0.0012), density_env, 0.9)
     bed = d.bp(d.white(dur, rs), 3500, 0.7) * 0.06
+    x = crk + bed
     if density_env is not None:
-        bed *= np.interp(d.t_axis(dur), np.linspace(0, dur, len(density_env)), density_env)
-    return d.lp(crk + bed, 9000, 2)
+        # Level follows density too: thinning the clicks alone leaves a few loud ones at the end.
+        x *= np.interp(d.t_axis(dur), np.linspace(0, dur, len(density_env)), density_env)
+    return d.lp(x, 9000, 2)
 
 
 def gust(rs, dur=1.5, f0=380.0, f1=900.0, q=2.2, whistle=0.25):
@@ -340,3 +342,54 @@ def hz(name):
         rest = rest[1:]
     midi = 12 * (int(rest) + 1) + _NOTE[letter] + acc
     return 440.0 * 2 ** ((midi - 69) / 12)
+
+
+# ---------------------------------------------------------------------------------------------
+# The pumpkin (Keep the Pumpkin's own voice: hollow gourd + the candle inside)
+# ---------------------------------------------------------------------------------------------
+
+
+def gourd(rs, f=205.0, dur=0.5, hard=1.0, cavity=1.0):
+    """A hollow pumpkin knocked or landing: damped shell modes, a cavity 'boomph', fibrous contact."""
+    ratios = [1.0, 1.62, 2.31, 2.95, 3.84, 5.1]
+    jit = rs.uniform(0.98, 1.02, len(ratios))
+    amps = [0.8, 0.7, 0.6 * hard, 0.5 * hard, 0.38 * hard, 0.25 * hard]
+    taus = [0.09, 0.06, 0.04, 0.03, 0.02, 0.012]
+    shell = d.modal([f * r * j for r, j in zip(ratios, jit)], amps, taus, dur, rs, 0.001)
+    # The rind: a short mid-range knock so the pumpkin still reads on a phone speaker.
+    rind = d.modal([f * 4.4 * jit[0], f * 6.9 * jit[1], f * 9.6], [0.55, 0.4, 0.2], [0.016, 0.01, 0.006], dur, rs)
+    boom = d.thump(dur, f * 0.72, f * 0.55, 0.06) * 0.6 * cavity
+    fib = d.lp(d.bp(d.white(0.05, rs), 1700, 0.8), 3500, 2) * d.env_exp(0.05, 0.007, 0.0005)
+    x = d.mix((shell, 0, 0.8), (rind, 0, 0.7 * hard), (boom, 0, 1.0), (d.fade(fib, 0, 0.01), 0, 0.6 * hard))
+    return d.hp(x, 60, 2)
+
+
+def roll(rs, dur=0.8, f=205.0, start_rate=14.0, end_rate=5.0):
+    """A pumpkin skittering to rest: decaying, slowing bonks over a soft rolling rumble."""
+    out = d.zeros(dur)
+    t, rate, amp = 0.0, start_rate, 1.0
+    while t < dur * 0.85:
+        out = d.place(out, gourd(rs, f * rs.uniform(0.95, 1.06), 0.18, 1.0, 0.4), t, amp * 0.5)
+        frac = t / dur
+        rate = start_rate * (1 - frac) + end_rate * frac
+        t += (1 / rate) * rs.uniform(0.8, 1.25)
+        amp *= 0.82
+    rum = d.lp(d.coloured(dur, rs, -5), 350, 2) * d.env_ar(dur, 0.03, dur * 0.9, 1.5) * 0.25
+    return d.mix((out, 0, 1.0), (rum, 0, 1.0))
+
+
+def ratchet(rs, dur=0.16, rate=34.0, f=1450.0):
+    """A wooden ratchet: rapid dry clicks (the steal)."""
+    out = d.zeros(dur + 0.05)
+    t = 0.0
+    while t < dur:
+        out = d.place(out, bone_clack(rs, f * rs.uniform(0.96, 1.04), 0.04, 0.8), t, rs.uniform(0.7, 1.0))
+        t += 1 / rate
+    return out
+
+
+def sizzle(rs, dur, level=1.0, bright=1.0):
+    """A burning fuse: hissing, fluttering noise (kept below 8 kHz so it never stings)."""
+    x = d.bp(d.white(dur, rs), 3800 * bright, 0.9)
+    x *= d.flutter(dur, rs, 60, 0.85, 0.2) ** 2
+    return d.lp(x, 7500, 2) * level

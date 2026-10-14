@@ -2083,6 +2083,1468 @@
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
    "notes": "XP drip: a high ink plip and a glass breath. Pairs with the XP bar fill."
+  },
+  {
+   "id": "SPK_KEEP_Carry_Loop_Subtle",
+   "event": "KEEP_Carry_Loop_Subtle",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "REVISE",
+   "version": 1,
+   "duration": 6.0,
+   "loop": true,
+   "loopPoints": [
+    0.0,
+    6.0
+   ],
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 12,
+   "rolloffMax": 180,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -38.0,
+    "measure": "integrated"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_Carry_Loop_Subtle_v01.wav",
+     "sha256": "af4a7b325fd5e7c4",
+     "metrics": {
+      "duration_s": 6.0,
+      "channels": 1,
+      "peak_dbfs": -29.64,
+      "true_peak_dbtp": -29.64,
+      "rms_dbfs": -40.62,
+      "crest_db": 11.0,
+      "lufs_m_max": -35.2,
+      "lufs_i": -38.0,
+      "dc_offset": 5.93e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.0,
+      "end_level_dbfs": -36.8,
+      "sub_low": 0.0,
+      "low_mid": 0.001,
+      "phone": 0.999,
+      "presence": 0.0,
+      "air": 0.0,
+      "centroid_hz": 722,
+      "loop": {
+       "jump_pct": 39.16,
+       "hf_pct": 29.5,
+       "spec_db": 4.31
+      }
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::carry_loop (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Loop, on the pumpkin for the whole carry: the carved-light glow, a quiet glass shimmer on D/A so others can locate the carrier. Lit Fuse stage loops layer over it. 6.0 s. REVISE: a sustained sine shimmer risks reading as a hum over long carries; test at game volume."
+  },
+  {
+   "id": "SPK_KEEP_Carry_Start",
+   "event": "KEEP_Carry_Start",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.934,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -25.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_Carry_Start_v01.wav",
+     "sha256": "588492d3e0da1ec7",
+     "metrics": {
+      "duration_s": 0.934,
+      "channels": 1,
+      "peak_dbfs": -12.93,
+      "true_peak_dbtp": -12.92,
+      "rms_dbfs": -32.4,
+      "crest_db": 18.8,
+      "lufs_m_max": -25.0,
+      "lufs_i": null,
+      "dc_offset": 4.32e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.2,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.273,
+      "phone": 0.682,
+      "presence": 0.044,
+      "air": 0.0,
+      "centroid_hz": 1245
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::carry_start (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "LOCAL carrier only, 2D, layered on Pickup: 'it's yours' \u2014 a plucked D4-A4 and an ink plip."
+  },
+  {
+   "id": "SPK_KEEP_ForcedDrop",
+   "event": "KEEP_ForcedDrop",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.073,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 12,
+   "rolloffMax": 180,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -19.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_ForcedDrop_v01.wav",
+     "sha256": "eca37916fbc9f528",
+     "metrics": {
+      "duration_s": 1.073,
+      "channels": 1,
+      "peak_dbfs": -3.23,
+      "true_peak_dbtp": -3.2,
+      "rms_dbfs": -26.09,
+      "crest_db": 22.3,
+      "lufs_m_max": -19.0,
+      "lufs_i": -24.0,
+      "dc_offset": 1.44e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -122.9,
+      "sub_low": 0.062,
+      "low_mid": 0.611,
+      "phone": 0.218,
+      "presence": 0.104,
+      "air": 0.001,
+      "centroid_hz": 1139
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::forced_drop (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Release reason 'forcedDrop' (heavy hit knocks it loose): a hollow bonk and a skittering roll (audio-brief GP-03)."
+  },
+  {
+   "id": "SPK_KEEP_HeavyThrow_Charge",
+   "event": "KEEP_HeavyThrow_Charge",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "REVISE",
+   "version": 1,
+   "duration": 1.6,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 12,
+   "rolloffMax": 180,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -26.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_HeavyThrow_Charge_v01.wav",
+     "sha256": "efe33a6b341628df",
+     "metrics": {
+      "duration_s": 1.6,
+      "channels": 1,
+      "peak_dbfs": -16.86,
+      "true_peak_dbtp": -16.84,
+      "rms_dbfs": -33.78,
+      "crest_db": 16.9,
+      "lufs_m_max": -26.0,
+      "lufs_i": -28.7,
+      "dc_offset": 8.2e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.3,
+      "end_level_dbfs": -117.6,
+      "sub_low": 0.039,
+      "low_mid": 0.197,
+      "phone": 0.721,
+      "presence": 0.04,
+      "air": 0.003,
+      "centroid_hz": 1558
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::heavy_charge (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Starts on charge press (attr chg). Wood tension and candle rise for 0.8 s (THROW_CHARGE_TIME); a soft 'armed' knock at 0.48 s marks the heavy threshold (charge 0.6). Holds quietly to 1.6 s. Stop it on release. REVISE: the synthesised wood-creak layer is the least proven texture; a recorded creak would be stronger."
+  },
+  {
+   "id": "SPK_KEEP_HeavyThrow_Release",
+   "event": "KEEP_HeavyThrow_Release",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.696,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 12,
+   "rolloffMax": 180,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -18.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_HeavyThrow_Release_v01.wav",
+     "sha256": "786e72ea0db33b54",
+     "metrics": {
+      "duration_s": 0.696,
+      "channels": 1,
+      "peak_dbfs": -4.46,
+      "true_peak_dbtp": -4.43,
+      "rms_dbfs": -23.15,
+      "crest_db": 17.2,
+      "lufs_m_max": -18.0,
+      "lufs_i": null,
+      "dc_offset": 4.03e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.208,
+      "low_mid": 0.259,
+      "phone": 0.51,
+      "presence": 0.012,
+      "air": 0.0,
+      "centroid_hz": 800
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::heavy_release (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Throw with charge >= 0.6 (CHARGED_THROW): a deep swing, a heavy snap and the candle roaring as the pumpkin leaves."
+  },
+  {
+   "id": "SPK_KEEP_Impact_Heavy",
+   "event": "KEEP_Impact_Heavy",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.649,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 10,
+   "rolloffMax": 160,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_KEEP_Impact_Heavy",
+   "variants": 2,
+   "pitchRange": [
+    0.97,
+    1.03
+   ],
+   "loudnessTarget": {
+    "lufs": -17.5,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_Impact_Heavy_01_v01.wav",
+     "sha256": "fffb69a717841ca3",
+     "metrics": {
+      "duration_s": 0.649,
+      "channels": 1,
+      "peak_dbfs": -4.23,
+      "true_peak_dbtp": -4.17,
+      "rms_dbfs": -22.33,
+      "crest_db": 16.6,
+      "lufs_m_max": -17.5,
+      "lufs_i": null,
+      "dc_offset": 9.52e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -124.5,
+      "sub_low": 0.203,
+      "low_mid": 0.566,
+      "phone": 0.186,
+      "presence": 0.039,
+      "air": 0.0,
+      "centroid_hz": 690
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "keep/SPK_KEEP_Impact_Heavy_02_v01.wav",
+     "sha256": "4a1b85b339c26e2f",
+     "metrics": {
+      "duration_s": 0.619,
+      "channels": 1,
+      "peak_dbfs": -3.26,
+      "true_peak_dbtp": -3.14,
+      "rms_dbfs": -23.19,
+      "crest_db": 18.6,
+      "lufs_m_max": -18.8,
+      "lufs_i": null,
+      "dc_offset": 8.44e-05,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -116.2,
+      "sub_low": 0.265,
+      "low_mid": 0.476,
+      "phone": 0.219,
+      "presence": 0.03,
+      "air": 0.001,
+      "centroid_hz": 649
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::impact_heavy (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Heavy thrown hit on a player (THROWN_HEAVY_CHARGE; victim hTier 2). The gameplay Ink Snap: heavy stamp, gourd bonk, a low thump, the candle guttering. Lines up with hit-stop 0.12 s."
+  },
+  {
+   "id": "SPK_KEEP_Impact_Light",
+   "event": "KEEP_Impact_Light",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.517,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 10,
+   "rolloffMax": 160,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_KEEP_Impact_Light",
+   "variants": 3,
+   "pitchRange": [
+    0.95,
+    1.05
+   ],
+   "loudnessTarget": {
+    "lufs": -22.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_Impact_Light_01_v01.wav",
+     "sha256": "117e111773767558",
+     "metrics": {
+      "duration_s": 0.517,
+      "channels": 1,
+      "peak_dbfs": -7.15,
+      "true_peak_dbtp": -7.15,
+      "rms_dbfs": -26.56,
+      "crest_db": 18.2,
+      "lufs_m_max": -22.0,
+      "lufs_i": null,
+      "dc_offset": 1.99e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -126.4,
+      "sub_low": 0.035,
+      "low_mid": 0.583,
+      "phone": 0.303,
+      "presence": 0.078,
+      "air": 0.001,
+      "centroid_hz": 1268
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "keep/SPK_KEEP_Impact_Light_02_v01.wav",
+     "sha256": "f2f73d07a5bff305",
+     "metrics": {
+      "duration_s": 0.481,
+      "channels": 1,
+      "peak_dbfs": -6.15,
+      "true_peak_dbtp": -6.11,
+      "rms_dbfs": -26.08,
+      "crest_db": 19.0,
+      "lufs_m_max": -22.0,
+      "lufs_i": null,
+      "dc_offset": 3.99e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.2,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.022,
+      "low_mid": 0.671,
+      "phone": 0.228,
+      "presence": 0.078,
+      "air": 0.001,
+      "centroid_hz": 1072
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "keep/SPK_KEEP_Impact_Light_03_v01.wav",
+     "sha256": "c9ed555109b295d1",
+     "metrics": {
+      "duration_s": 0.495,
+      "channels": 1,
+      "peak_dbfs": -3.29,
+      "true_peak_dbtp": -3.29,
+      "rms_dbfs": -26.45,
+      "crest_db": 21.9,
+      "lufs_m_max": -22.2,
+      "lufs_i": null,
+      "dc_offset": 8.07e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.2,
+      "end_level_dbfs": -124.5,
+      "sub_low": 0.05,
+      "low_mid": 0.617,
+      "phone": 0.217,
+      "presence": 0.115,
+      "air": 0.001,
+      "centroid_hz": 1210
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::impact_light (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Thrown pumpkin lands or bumps something without a heavy hit: a gourd bonk and a dirt/leaf scuff."
+  },
+  {
+   "id": "SPK_KEEP_LeaderChange",
+   "event": "KEEP_LeaderChange",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.512,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -21.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_LeaderChange_v01.wav",
+     "sha256": "6469634afd70638a",
+     "metrics": {
+      "duration_s": 1.512,
+      "channels": 1,
+      "peak_dbfs": -9.79,
+      "true_peak_dbtp": -9.79,
+      "rms_dbfs": -29.27,
+      "crest_db": 18.9,
+      "lufs_m_max": -21.0,
+      "lufs_i": -26.5,
+      "dc_offset": 1.12e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.4,
+      "end_level_dbfs": -126.4,
+      "sub_low": 0.172,
+      "low_mid": 0.084,
+      "phone": 0.727,
+      "presence": 0.01,
+      "air": 0.0,
+      "centroid_hz": 923
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::leader_change (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "LOCAL player takes the lead (derived from MatchState.Scores order), over SPK_UI_Leader_Change: the candle catches and a plucked D-A-D rises with a crooked bell."
+  },
+  {
+   "id": "SPK_KEEP_LeaderLost",
+   "event": "KEEP_LeaderLost",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.002,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -27.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_LeaderLost_v01.wav",
+     "sha256": "ef00347715f33299",
+     "metrics": {
+      "duration_s": 1.002,
+      "channels": 1,
+      "peak_dbfs": -17.86,
+      "true_peak_dbtp": -17.73,
+      "rms_dbfs": -35.65,
+      "crest_db": 17.2,
+      "lufs_m_max": -27.0,
+      "lufs_i": -30.2,
+      "dc_offset": 1.31e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.2,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.112,
+      "phone": 0.839,
+      "presence": 0.049,
+      "air": 0.0,
+      "centroid_hz": 1809
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::leader_lost (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "LOCAL player loses the lead: a soft falling A4-F4 pluck. Informative, never a sad trombone."
+  },
+  {
+   "id": "SPK_KEEP_LitFuse_Burst",
+   "event": "KEEP_LitFuse_Burst",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.613,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 20,
+   "rolloffMax": 260,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -13.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_LitFuse_Burst_v01.wav",
+     "sha256": "cb60c84714c74e56",
+     "metrics": {
+      "duration_s": 1.613,
+      "channels": 1,
+      "peak_dbfs": -3.28,
+      "true_peak_dbtp": -3.27,
+      "rms_dbfs": -21.31,
+      "crest_db": 17.7,
+      "lufs_m_max": -13.4,
+      "lufs_i": -17.1,
+      "dc_offset": 7.05e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.2,
+      "end_level_dbfs": -117.6,
+      "sub_low": 0.374,
+      "low_mid": 0.219,
+      "phone": 0.382,
+      "presence": 0.013,
+      "air": 0.0,
+      "centroid_hz": 706
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::burst (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Burst (objective burstAt): the loudest SFX in the game. The pop is at t=0: a big paper-firework pop with a moderate low end (no explosion boom), the candle flaring, air pushed outward and paper confetti with a comic crooked bell. Duck music ~4 dB for 0.6 s."
+  },
+  {
+   "id": "SPK_KEEP_LitFuse_Stage1",
+   "event": "KEEP_LitFuse_Stage1",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 4.0,
+   "loop": true,
+   "loopPoints": [
+    0.0,
+    4.0
+   ],
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 12,
+   "rolloffMax": 180,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -31.0,
+    "measure": "integrated"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_LitFuse_Stage1_v01.wav",
+     "sha256": "e968ebe4982038e8",
+     "metrics": {
+      "duration_s": 4.0,
+      "channels": 1,
+      "peak_dbfs": -14.14,
+      "true_peak_dbtp": -14.12,
+      "rms_dbfs": -32.81,
+      "crest_db": 18.7,
+      "lufs_m_max": -28.6,
+      "lufs_i": -31.0,
+      "dc_offset": 5.89e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.0,
+      "end_level_dbfs": -34.4,
+      "sub_low": 0.362,
+      "low_mid": 0.494,
+      "phone": 0.129,
+      "presence": 0.005,
+      "air": 0.005,
+      "centroid_hz": 417,
+      "loop": {
+       "jump_pct": 40.38,
+       "hf_pct": 92.4,
+       "spec_db": 2.2
+      }
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::fuse1 (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Loop while fuse stage = 1 (heat >= 0.02). Warm flicker, sparse crackle, a soft gourd 'heartbeat' at 1.5 Hz. 4.0 s = 6 beats. Crossfade 0.25 s between stage loops."
+  },
+  {
+   "id": "SPK_KEEP_LitFuse_Stage2",
+   "event": "KEEP_LitFuse_Stage2",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 3.0,
+   "loop": true,
+   "loopPoints": [
+    0.0,
+    3.0
+   ],
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 12,
+   "rolloffMax": 180,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -27.0,
+    "measure": "integrated"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_LitFuse_Stage2_v01.wav",
+     "sha256": "bf77c0bdd7889393",
+     "metrics": {
+      "duration_s": 3.0,
+      "channels": 1,
+      "peak_dbfs": -12.98,
+      "true_peak_dbtp": -12.93,
+      "rms_dbfs": -29.39,
+      "crest_db": 16.4,
+      "lufs_m_max": -25.5,
+      "lufs_i": -27.0,
+      "dc_offset": 5.84e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.0,
+      "end_level_dbfs": -16.1,
+      "sub_low": 0.274,
+      "low_mid": 0.445,
+      "phone": 0.234,
+      "presence": 0.03,
+      "air": 0.005,
+      "centroid_hz": 699,
+      "loop": {
+       "jump_pct": 98.54,
+       "hf_pct": 97.5,
+       "spec_db": 1.57
+      }
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::fuse2 (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Loop while stage = 2 (heat >= 0.5). Same engine: pulse 2 Hz, denser crackle, the fuse starts to sizzle, a breathy D tension tone. 3.0 s = 6 beats."
+  },
+  {
+   "id": "SPK_KEEP_LitFuse_Stage3",
+   "event": "KEEP_LitFuse_Stage3",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "REVISE",
+   "version": 1,
+   "duration": 2.0,
+   "loop": true,
+   "loopPoints": [
+    0.0,
+    2.0
+   ],
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 12,
+   "rolloffMax": 180,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -23.5,
+    "measure": "integrated"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_LitFuse_Stage3_v01.wav",
+     "sha256": "64fad25667e4604a",
+     "metrics": {
+      "duration_s": 2.0,
+      "channels": 1,
+      "peak_dbfs": -10.35,
+      "true_peak_dbtp": -10.34,
+      "rms_dbfs": -26.57,
+      "crest_db": 16.2,
+      "lufs_m_max": -22.7,
+      "lufs_i": -23.5,
+      "dc_offset": 5.79e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.0,
+      "end_level_dbfs": -16.0,
+      "sub_low": 0.225,
+      "low_mid": 0.399,
+      "phone": 0.267,
+      "presence": 0.095,
+      "air": 0.009,
+      "centroid_hz": 1240,
+      "loop": {
+       "jump_pct": 3.21,
+       "hf_pct": 84.2,
+       "spec_db": 2.38
+      }
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::fuse3 (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Loop while stage = 3 (heat >= 0.8). Pulse 3 Hz (the art bible's ceiling, no faster), busy crackle, a hot sizzle, a wobbling D/G# tritone and a flame whistle: unstable, not an alarm. 2.0 s = 6 beats. REVISE: check the tritone wobble and whistle are not grating over many rounds; fallback is pulse + crackle + sizzle only."
+  },
+  {
+   "id": "SPK_KEEP_NewCarrier",
+   "event": "KEEP_NewCarrier",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.544,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 12,
+   "rolloffMax": 180,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_KEEP_NewCarrier",
+   "variants": 2,
+   "pitchRange": [
+    0.97,
+    1.03
+   ],
+   "loudnessTarget": {
+    "lufs": -17.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_NewCarrier_01_v01.wav",
+     "sha256": "beaf6c68bf7cedbc",
+     "metrics": {
+      "duration_s": 0.538,
+      "channels": 1,
+      "peak_dbfs": -4.59,
+      "true_peak_dbtp": -4.57,
+      "rms_dbfs": -22.97,
+      "crest_db": 16.8,
+      "lufs_m_max": -17.0,
+      "lufs_i": null,
+      "dc_offset": 5.32e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -126.4,
+      "sub_low": 0.002,
+      "low_mid": 0.138,
+      "phone": 0.798,
+      "presence": 0.06,
+      "air": 0.002,
+      "centroid_hz": 1888
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "keep/SPK_KEEP_NewCarrier_02_v01.wav",
+     "sha256": "37b1ed70a5493e8e",
+     "metrics": {
+      "duration_s": 0.544,
+      "channels": 1,
+      "peak_dbfs": -3.74,
+      "true_peak_dbtp": -3.6,
+      "rms_dbfs": -23.01,
+      "crest_db": 17.4,
+      "lufs_m_max": -17.0,
+      "lufs_i": null,
+      "dc_offset": 2.98e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -124.5,
+      "sub_low": 0.002,
+      "low_mid": 0.14,
+      "phone": 0.795,
+      "presence": 0.06,
+      "air": 0.002,
+      "centroid_hz": 1869
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::new_carrier (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Steal (PossessionTracker gain 'steal', carrier changes to another player): a sharp wooden ratchet and a whoosh that must cut through the scrum (audio-brief GP-02)."
+  },
+  {
+   "id": "SPK_KEEP_Pickup",
+   "event": "KEEP_Pickup",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.608,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 12,
+   "rolloffMax": 180,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_KEEP_Pickup",
+   "variants": 3,
+   "pitchRange": [
+    0.96,
+    1.04
+   ],
+   "loudnessTarget": {
+    "lufs": -21.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_Pickup_01_v01.wav",
+     "sha256": "be7573d476f99fa5",
+     "metrics": {
+      "duration_s": 0.581,
+      "channels": 1,
+      "peak_dbfs": -7.33,
+      "true_peak_dbtp": -7.32,
+      "rms_dbfs": -25.0,
+      "crest_db": 15.8,
+      "lufs_m_max": -21.0,
+      "lufs_i": null,
+      "dc_offset": 1.03e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 4.9,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.075,
+      "low_mid": 0.671,
+      "phone": 0.253,
+      "presence": 0.001,
+      "air": 0.0,
+      "centroid_hz": 443
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "keep/SPK_KEEP_Pickup_02_v01.wav",
+     "sha256": "d5c7e8dd7980f1df",
+     "metrics": {
+      "duration_s": 0.608,
+      "channels": 1,
+      "peak_dbfs": -8.68,
+      "true_peak_dbtp": -8.67,
+      "rms_dbfs": -25.19,
+      "crest_db": 14.6,
+      "lufs_m_max": -21.0,
+      "lufs_i": null,
+      "dc_offset": 5.07e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 4.3,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.071,
+      "low_mid": 0.66,
+      "phone": 0.268,
+      "presence": 0.001,
+      "air": 0.0,
+      "centroid_hz": 442
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "keep/SPK_KEEP_Pickup_03_v01.wav",
+     "sha256": "f7be88b02445c435",
+     "metrics": {
+      "duration_s": 0.595,
+      "channels": 1,
+      "peak_dbfs": -7.39,
+      "true_peak_dbtp": -7.38,
+      "rms_dbfs": -25.05,
+      "crest_db": 15.9,
+      "lufs_m_max": -21.0,
+      "lufs_i": null,
+      "dc_offset": 5.33e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 6.3,
+      "end_level_dbfs": -126.4,
+      "sub_low": 0.092,
+      "low_mid": 0.686,
+      "phone": 0.221,
+      "presence": 0.001,
+      "air": 0.0,
+      "centroid_hz": 420
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::pickup (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Grab or recovery (PossessionTracker gain 'grab'/'recovery'): a soft gourd thunk into arms, cloth, and a short candle fwoomp (audio-brief GP-01)."
+  },
+  {
+   "id": "SPK_KEEP_Pumpkin_Appear",
+   "event": "KEEP_Pumpkin_Appear",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.746,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 12,
+   "rolloffMax": 180,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -20.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_Pumpkin_Appear_v01.wav",
+     "sha256": "57f9b436d0738ee3",
+     "metrics": {
+      "duration_s": 1.746,
+      "channels": 1,
+      "peak_dbfs": -8.53,
+      "true_peak_dbtp": -8.52,
+      "rms_dbfs": -28.04,
+      "crest_db": 19.2,
+      "lufs_m_max": -20.0,
+      "lufs_i": -25.5,
+      "dc_offset": 5.02e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.4,
+      "end_level_dbfs": -126.4,
+      "sub_low": 0.255,
+      "low_mid": 0.235,
+      "phone": 0.486,
+      "presence": 0.003,
+      "air": 0.0,
+      "centroid_hz": 693
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::appear (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Pumpkin spawns / the intro beat's pumpkin_cue (t=3.0): the candle inside catches, two crooked bell notes, the gourd settles. Also fills the CrookedSuburb Audio slot pumpkin_cue."
+  },
+  {
+   "id": "SPK_KEEP_Pumpkin_Reset",
+   "event": "KEEP_Pumpkin_Reset",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.192,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 20,
+   "rolloffMax": 260,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -22.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_Pumpkin_Reset_v01.wav",
+     "sha256": "2669e0076d9868d9",
+     "metrics": {
+      "duration_s": 1.192,
+      "channels": 1,
+      "peak_dbfs": -8.68,
+      "true_peak_dbtp": -8.67,
+      "rms_dbfs": -28.44,
+      "crest_db": 19.2,
+      "lufs_m_max": -22.0,
+      "lufs_i": -23.4,
+      "dc_offset": 1.84e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 4.6,
+      "end_level_dbfs": -126.4,
+      "sub_low": 0.203,
+      "low_mid": 0.399,
+      "phone": 0.357,
+      "presence": 0.026,
+      "air": 0.001,
+      "centroid_hz": 797
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::reset (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Objective.reset (out of bounds, loose 10 s, new round): a paper 'poof' where it vanishes, then the candle relighting and a settle where it reappears. Play at the home marker; for out-of-bounds also play the poof at the old position (0.0-0.3 s)."
+  },
+  {
+   "id": "SPK_KEEP_QuickThrow",
+   "event": "KEEP_QuickThrow",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.482,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 12,
+   "rolloffMax": 180,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_KEEP_QuickThrow",
+   "variants": 2,
+   "pitchRange": [
+    0.96,
+    1.04
+   ],
+   "loudnessTarget": {
+    "lufs": -22.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_QuickThrow_01_v01.wav",
+     "sha256": "20be88650543fd4d",
+     "metrics": {
+      "duration_s": 0.482,
+      "channels": 1,
+      "peak_dbfs": -10.64,
+      "true_peak_dbtp": -10.62,
+      "rms_dbfs": -28.36,
+      "crest_db": 15.9,
+      "lufs_m_max": -22.0,
+      "lufs_i": null,
+      "dc_offset": 7.08e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 3.1,
+      "end_level_dbfs": -126.4,
+      "sub_low": 0.005,
+      "low_mid": 0.047,
+      "phone": 0.66,
+      "presence": 0.277,
+      "air": 0.011,
+      "centroid_hz": 3262
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "keep/SPK_KEEP_QuickThrow_02_v01.wav",
+     "sha256": "a543689d8a621979",
+     "metrics": {
+      "duration_s": 0.467,
+      "channels": 1,
+      "peak_dbfs": -7.97,
+      "true_peak_dbtp": -7.57,
+      "rms_dbfs": -28.32,
+      "crest_db": 18.4,
+      "lufs_m_max": -22.0,
+      "lufs_i": null,
+      "dc_offset": 5.57e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 3.6,
+      "end_level_dbfs": -128.9,
+      "sub_low": 0.005,
+      "low_mid": 0.04,
+      "phone": 0.674,
+      "presence": 0.271,
+      "air": 0.01,
+      "centroid_hz": 3324
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::quick_throw (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Throw with charge < 0.6: a quick swish and a light snap. Short and high so it is clearly the opposite of the heavy release."
+  },
+  {
+   "id": "SPK_KEEP_Regrab_SamePlayer",
+   "event": "KEEP_Regrab_SamePlayer",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.675,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 12,
+   "rolloffMax": 180,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -22.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_Regrab_SamePlayer_v01.wav",
+     "sha256": "8e1426fe06dea764",
+     "metrics": {
+      "duration_s": 0.675,
+      "channels": 1,
+      "peak_dbfs": -8.32,
+      "true_peak_dbtp": -8.32,
+      "rms_dbfs": -26.79,
+      "crest_db": 17.1,
+      "lufs_m_max": -22.0,
+      "lufs_i": null,
+      "dc_offset": 1.19e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.273,
+      "low_mid": 0.349,
+      "phone": 0.351,
+      "presence": 0.01,
+      "air": 0.001,
+      "centroid_hz": 707
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::regrab (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "LitFuse HolderChange 'restored' (same player within FUSE_PERSIST 3 s): the fuse flicks back alight; a rising crackle tells them the heat was kept."
+  },
+  {
+   "id": "SPK_KEEP_ScoreTick_Subtle",
+   "event": "KEEP_ScoreTick_Subtle",
+   "category": "SFX",
+   "folder": "keep",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.487,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_KEEP_ScoreTick_Subtle",
+   "variants": 4,
+   "pitchRange": [
+    0.98,
+    1.02
+   ],
+   "loudnessTarget": {
+    "lufs": -35.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "keep/SPK_KEEP_ScoreTick_Subtle_01_v01.wav",
+     "sha256": "5a6cbd3bf44c9ed4",
+     "metrics": {
+      "duration_s": 0.487,
+      "channels": 1,
+      "peak_dbfs": -22.42,
+      "true_peak_dbtp": -22.39,
+      "rms_dbfs": -40.17,
+      "crest_db": 15.3,
+      "lufs_m_max": -35.0,
+      "lufs_i": null,
+      "dc_offset": 2.42e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.0,
+      "phone": 0.998,
+      "presence": 0.002,
+      "air": 0.0,
+      "centroid_hz": 1481
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "keep/SPK_KEEP_ScoreTick_Subtle_02_v01.wav",
+     "sha256": "09ae90ef9d4ccf53",
+     "metrics": {
+      "duration_s": 0.462,
+      "channels": 1,
+      "peak_dbfs": -22.25,
+      "true_peak_dbtp": -22.22,
+      "rms_dbfs": -40.07,
+      "crest_db": 14.9,
+      "lufs_m_max": -35.0,
+      "lufs_i": null,
+      "dc_offset": 5.48e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.0,
+      "phone": 0.999,
+      "presence": 0.001,
+      "air": 0.0,
+      "centroid_hz": 1545
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "keep/SPK_KEEP_ScoreTick_Subtle_03_v01.wav",
+     "sha256": "56a14100310f9d3f",
+     "metrics": {
+      "duration_s": 0.465,
+      "channels": 1,
+      "peak_dbfs": -22.2,
+      "true_peak_dbtp": -22.15,
+      "rms_dbfs": -39.87,
+      "crest_db": 15.2,
+      "lufs_m_max": -35.0,
+      "lufs_i": null,
+      "dc_offset": 1.28e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.0,
+      "phone": 0.999,
+      "presence": 0.001,
+      "air": 0.0,
+      "centroid_hz": 1429
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "keep/SPK_KEEP_ScoreTick_Subtle_04_v01.wav",
+     "sha256": "4e146f885823be0b",
+     "metrics": {
+      "duration_s": 0.468,
+      "channels": 1,
+      "peak_dbfs": -22.86,
+      "true_peak_dbtp": -22.85,
+      "rms_dbfs": -40.05,
+      "crest_db": 14.8,
+      "lufs_m_max": -35.0,
+      "lufs_i": null,
+      "dc_offset": 3.68e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.0,
+      "phone": 0.999,
+      "presence": 0.001,
+      "air": 0.0,
+      "centroid_hz": 1511
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/keep.py::score_tick (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "LOCAL carrier, each whole point scored (rate-limit 1/s). An ember pop in a soft ceramic tick. Very quiet: the carrier hears it every second."
   }
  ],
  "schema": "spookside.audio.manifest/1",

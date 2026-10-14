@@ -73,28 +73,31 @@ def band_energy(x):
 
 
 def loop_seam(x):
-    """How audible the wrap from last sample to first is.
+    """How audible the wrap from last sample to first is, judged against the loop itself.
 
-    jump_ratio: wrap step / median step (≲3 is clean). hf_ratio: high-passed energy in 10 ms
-    around the seam vs the file's median 10 ms window (≲2 is clean). spec_db: band-energy
-    difference between the last and first 250 ms (≲1.5 dB means no obvious change at the seam).
+    jump_pct: percentile of the wrap step among all sample-to-sample steps (clean ≲ 99.9).
+    hf_pct: percentile of high-passed energy in the 10 ms straddling the seam among every 10 ms
+    window of the loop played twice (clean ≲ 99.5; a click is an outlier, a crackle is not).
+    spec_db: band-energy difference between the last and first 0.5 s (information only; rhythmic
+    loops legitimately differ).
     """
     s = as_stereo(x)
-    steps = np.abs(np.diff(s, axis=0))
-    med = np.median(steps) + 1e-12
-    jump = float(np.max(np.abs(s[0] - s[-1])) / med)
-    w = int(0.005 * SR)
-    joined = np.concatenate([s[-w * 4 :], s[: w * 4]])
+    steps = np.max(np.abs(np.diff(s, axis=0)), axis=1)
+    wrap = np.max(np.abs(s[0] - s[-1]))
+    jump_pct = float(100 * np.mean(steps < wrap))
     hpf = signal.butter(4, 4000, "highpass", fs=SR, output="sos")
-    seam = signal.sosfilt(hpf, joined, axis=0)[w * 3 : w * 5]
-    whole = signal.sosfilt(hpf, s, axis=0)
-    nw = len(whole) // (2 * w)
-    win_e = np.array([np.mean(whole[i * 2 * w : (i + 1) * 2 * w] ** 2) for i in range(nw)])
-    hf_ratio = float(np.mean(seam**2) / (np.median(win_e) + 1e-20))
-    q = int(0.25 * SR)
+    two = signal.sosfilt(hpf, np.concatenate([s, s]), axis=0)
+    e = np.sum(two**2, axis=1)
+    w, hop = int(0.01 * SR), int(0.005 * SR)
+    cs = np.concatenate([[0], np.cumsum(e)])
+    starts = np.arange(len(s) // 2, len(s) + len(s) // 2 - w, hop)
+    wins = cs[starts + w] - cs[starts]
+    seam = cs[len(s) + w // 2] - cs[len(s) - w // 2]
+    hf_pct = float(100 * np.mean(wins < seam))
+    q = int(0.5 * SR)
     a, b = band_energy(s[-q:]), band_energy(s[:q])
     spec = max(abs(10 * np.log10((a[k] + 1e-9) / (b[k] + 1e-9))) for k in BAND_NAMES[1:4])
-    return {"jump_ratio": round(jump, 2), "hf_ratio": round(hf_ratio, 2), "spec_db": round(float(spec), 2)}
+    return {"jump_pct": round(jump_pct, 2), "hf_pct": round(hf_pct, 1), "spec_db": round(float(spec), 2)}
 
 
 def analyse(x, loop=False):
@@ -148,7 +151,7 @@ def flags(metrics, spec):
         out.append(f"phone band {metrics['phone']:.2f} < {spec['phone_min']}")
     if spec.get("loop"):
         lp = metrics["loop"]
-        if lp["jump_ratio"] > 4 or lp["hf_ratio"] > 2.5:
+        if lp["jump_pct"] > 99.9 or lp["hf_pct"] > 99.5:
             out.append(f"loop seam {lp}")
     if metrics.get("stereo_corr") is not None and metrics["stereo_corr"] < 0.0:
         out.append("stereo out of phase")
