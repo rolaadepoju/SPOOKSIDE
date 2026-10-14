@@ -1,11 +1,10 @@
 --!strict
 -- The first-time path's screens on Beginner places (and local test places): the first monster
 -- pick (FTUE-02, D-05: before the tutorial; four tarot cards, Pick) and the one-line tutorial
--- prompt for the current stage (TIP strip). Both read Player.SpkData.Tutorial, which the server
+-- prompt for the current stage (TIP strip). Both read PlayerGui.SpkData.Tutorial, which the server
 -- publishes (Systems/TutorialSystem); the pick is a validated loadout.save (or the match's
 -- RequestLoadout where the platform does not run). Pre-Figma runtime layout.
 
-local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -33,15 +32,7 @@ local RESULTS_PHASES: { [string]: boolean } =
 	{ Ending = true, Outro = true, Podium = true, Scoreboard = true, Rewards = true, Closed = true }
 
 local function tutorialView(): { [string]: any }?
-	local holder = Session.player:FindFirstChild("SpkData")
-	local value = holder and holder:FindFirstChild("Tutorial")
-	if not value or not value:IsA("StringValue") or value.Value == "" then
-		return nil
-	end
-	local ok, decoded = pcall(function()
-		return HttpService:JSONDecode(value.Value)
-	end)
-	return if ok then decoded else nil
+	return Session.data("Tutorial")
 end
 
 local function pick(def: MonsterCatalog.MonsterDef)

@@ -1,7 +1,7 @@
 --!strict
 -- The slice's match screens (NEXT_PLAYABLE_SLICE §6.1 steps 3–16), driven only by what the server
 -- publishes: MatchState (Phase, PhaseEndsAt, Ready/Present, ScoreTarget, Carrier, Scores, Results),
--- this player's Player.SpkData.Rewards and the staging pushes. Requests go through the match remotes
+-- this player's own result (PlayerGui.SpkData.Rewards) and the staging pushes. Requests go through the match remotes
 -- (RequestLoadout, ReadyUp) and platform intents (casual.playAgain, hub.return); the server checks
 -- every one. Map intro, countdown and outro stay with Presentation/Cinematic.
 --
@@ -507,9 +507,7 @@ local function rewards()
 end
 
 local function updateRewards()
-	local holder = Session.player:FindFirstChild("SpkData")
-	local value = holder and holder:FindFirstChild("Rewards")
-	local key = if value and value:IsA("StringValue") then value.Value else ""
+	local key = Session.rawData("Rewards")
 	if hud.rewardsShown == key or not hud.rewardLines then
 		return
 	end
@@ -531,6 +529,17 @@ local function updateRewards()
 		then
 			view = decoded
 		end
+	end
+	local placement = SliceViews.placementLine(view)
+	if placement then
+		Kit.text({
+			parent = hud.rewardLines,
+			text = placement,
+			size = Theme.size.bodyL,
+			font = Theme.font.uiBold,
+			color = C.moon200,
+			order = 0,
+		})
 	end
 	for index, line in SliceViews.rewardLines(view) do
 		Kit.text({

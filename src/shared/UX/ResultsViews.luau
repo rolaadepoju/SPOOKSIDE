@@ -107,4 +107,83 @@ function ResultsViews.rewards(summary: MatchSettlement.Summary): RewardSequence
 	}
 end
 
+-- One player's own post-match summary (review P0-5), built from the frozen result and THEIR
+-- settlement outcome only: where they placed, their score, what was saved, a level crossing. The
+-- server publishes it to that player alone (Server/PlayerData, PlayerGui); building it never
+-- settles anything, so reading or re-publishing it can never pay twice.
+--   saved      settled on this server: the reward lines and level change are final
+--   relayed    their profile lives on another server: rewards are added there
+--   pending    still being saved (a relay retrying)
+--   failed     could not be saved
+--   notInMatch they are not in this result (joined after Live, or a stranger)
+export type PlayerResult = {
+	matchId: string,
+	state: "saved" | "relayed" | "pending" | "failed" | "notInMatch",
+	placement: number?,
+	score: number?,
+	possession: number?,
+	players: number,
+	official: boolean?,
+	lines: { RewardLine },
+	withheld: { string },
+	ranked: MatchSettlement.RankedLine?,
+	rankChanged: ("promoted" | "demoted")?,
+	levelFrom: number?,
+	levelTo: number?,
+	graduationReached: boolean?,
+}
+
+function ResultsViews.forPlayer(
+	result: MatchResult.Result,
+	userId: number,
+	route: string,
+	summary: MatchSettlement.Summary?
+): PlayerResult
+	local entry = MatchResult.entryFor(result, userId)
+	local view: PlayerResult = {
+		matchId = result.matchId,
+		state = "notInMatch",
+		placement = nil,
+		score = nil,
+		possession = nil,
+		players = #result.entries,
+		official = nil,
+		lines = {},
+		withheld = {},
+		ranked = nil,
+		rankChanged = nil,
+		levelFrom = nil,
+		levelTo = nil,
+		graduationReached = nil,
+	}
+	if not entry then
+		return view
+	end
+	view.placement = entry.placement
+	view.score = entry.score
+	view.possession = entry.possession
+	if route == "local" and summary then
+		local rewards = ResultsViews.rewards(summary)
+		view.state = "saved"
+		view.official = rewards.official
+		view.lines = rewards.lines
+		view.withheld = rewards.withheld
+		view.ranked = rewards.ranked
+		view.rankChanged = rewards.rankChanged
+		local levels = summary.levels
+		if levels and levels.to > levels.from then
+			view.levelFrom = levels.from
+			view.levelTo = levels.to
+			view.graduationReached = levels.reachedGraduation
+		end
+	elseif route == "relayed" then
+		view.state = "relayed"
+	elseif route == "failed" then
+		view.state = "failed"
+	else
+		view.state = "pending"
+	end
+	return view
+end
+
 return table.freeze(ResultsViews)

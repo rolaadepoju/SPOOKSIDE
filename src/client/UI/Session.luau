@@ -67,6 +67,28 @@ function Session.json(holder: Instance?, name: string): any
 	return if ok then decoded else nil
 end
 
+-- This player's own published value (Server/PlayerData: PlayerGui.SpkData.<name>), decoded.
+function Session.data(name: string): any
+	local playerGui = Session.player:FindFirstChildOfClass("PlayerGui")
+	local holder = playerGui and playerGui:FindFirstChild("SpkData")
+	local value = holder and holder:FindFirstChild(name)
+	if not value or not value:IsA("StringValue") or value.Value == "" then
+		return nil
+	end
+	local ok, decoded = pcall(function()
+		return HttpService:JSONDecode(value.Value)
+	end)
+	return if ok then decoded else nil
+end
+
+-- The raw JSON of a published value ("" when absent), to detect changes cheaply.
+function Session.rawData(name: string): string
+	local playerGui = Session.player:FindFirstChildOfClass("PlayerGui")
+	local holder = playerGui and playerGui:FindFirstChild("SpkData")
+	local value = holder and holder:FindFirstChild(name)
+	return if value and value:IsA("StringValue") then value.Value else ""
+end
+
 function Session.serverNow(): number
 	return workspace:GetServerTimeNow()
 end

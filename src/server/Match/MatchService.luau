@@ -546,12 +546,10 @@ local function report(result: MatchResult.Result, outcome: PlayerSettlement.Outc
 	routed(result.matchId, outcome)
 	local summary = outcome.summary
 	local player = Players:GetPlayerByUserId(outcome.userId)
-	if player and summary then
-		-- Only this player's own breakdown, once their settlement is saved (or relayed). Display
-		-- only: a failure here never touches the settlement or the report below.
-		local view: { [string]: any } = table.clone(ResultsViews.rewards(summary)) :: any
-		view.matchId = result.matchId
-		view.durable = outcome.durable
+	if player then
+		-- Only this player's own result, once their settlement is saved, relayed or pending.
+		-- Display only: a failure here never touches the settlement or the report below.
+		local view = ResultsViews.forPlayer(result, outcome.userId, outcome.route, summary)
 		local ok, err = pcall(function(): any
 			PlayerData.set(player, "Rewards", view)
 			return nil

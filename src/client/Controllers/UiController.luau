@@ -2,9 +2,7 @@
 -- Mounts the slice's runtime screens for this place's role (published by the server as the
 -- ReplicatedStorage attribute PlaceRole): the Router shows the loading card while it routes, the
 -- Hub its minimum shell, and places that run a match (Beginner, Match, local test places) the
--- match screens. Saved settings (Player.SpkData.Settings) apply on every place.
-
-local HttpService = game:GetService("HttpService")
+-- match screens. Saved settings (PlayerGui.SpkData.Settings) apply on every place.
 
 local UI = script.Parent.Parent:WaitForChild("UI")
 local Session = require(UI:WaitForChild("Session"))
@@ -16,34 +14,23 @@ local TravelCard = require(Screens:WaitForChild("TravelCard"))
 
 local UiController = {}
 
-local function settingsValue(): StringValue?
-	local holder = Session.player:FindFirstChild("SpkData")
-	local value = holder and holder:FindFirstChild("Settings")
-	return if value and value:IsA("StringValue") then value else nil
-end
+local lastSettings = ""
 
 local function applySavedSettings()
-	local value = settingsValue()
-	local raw = if value then value.Value else ""
-	if raw == "" then
+	local raw = Session.rawData("Settings")
+	if raw == "" or raw == lastSettings then
 		return
 	end
-	local ok, decoded = pcall(function()
-		return HttpService:JSONDecode(raw)
-	end)
-	if ok then
-		Session.applySettings(decoded)
-	end
+	lastSettings = raw
+	Session.applySettings(Session.data("Settings"))
 end
 
 function UiController.start()
-	applySavedSettings()
 	task.spawn(function()
-		local holder = Session.player:WaitForChild("SpkData", 60)
-		local value = holder and holder:WaitForChild("Settings", 10)
-		if value and value:IsA("StringValue") then
+		-- A snapshot, read whenever it is there (no one-shot event to miss).
+		while true do
 			applySavedSettings()
-			value.Changed:Connect(applySavedSettings)
+			task.wait(2)
 		end
 	end)
 	local role = Session.role()

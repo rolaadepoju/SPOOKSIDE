@@ -135,14 +135,28 @@ local WITHHELD: { [string]: string } = {
 	["graduated players cannot earn in the Beginner experience"] = "You've graduated: earn in Spookside now!",
 }
 
--- The reward step's lines from a player's SpkRewards (UX/ResultsViews.rewards + matchId/durable).
+-- The reward step's lines from the player's own result (UX/ResultsViews.forPlayer).
 function SliceViews.rewardLines(view: { [string]: any }?): { string }
 	local lines = {}
-	if not view then
+	if not view or view.state == "pending" then
 		return { "Saving your rewards…" }
+	elseif view.state == "relayed" then
+		return { "Your rewards were added to your profile." }
+	elseif view.state == "failed" then
+		return { "We couldn't save this match's rewards." }
+	elseif view.state == "notInMatch" then
+		return { "You joined after this match was decided." }
 	end
 	if view.official == false then
 		return { "Custom games don't award progress." }
+	end
+	if typeof(view.levelTo) == "number" then
+		table.insert(
+			lines,
+			if view.graduationReached
+				then string.format("Level %d! Spookside is open.", view.levelTo)
+				else string.format("Level %d!", view.levelTo)
+		)
 	end
 	for _, line in view.lines or {} do
 		local name = REWARD_NAMES[line.kind]
@@ -209,6 +223,20 @@ function SliceViews.rankedChecklist(ranked: { [string]: any }?): { string }
 		table.insert(lines, REQUIREMENTS[failed] or "Keep playing to unlock")
 	end
 	return lines
+end
+
+-- "2nd of 6 · 12.5" for the rewards header (nil when they were not in the result).
+function SliceViews.placementLine(view: { [string]: any }?): string?
+	if not view or typeof(view.placement) ~= "number" then
+		return nil
+	end
+	local n = view.placement
+	local suffix = if n % 10 == 1 and n % 100 ~= 11
+		then "st"
+		elseif n % 10 == 2 and n % 100 ~= 12 then "nd"
+		elseif n % 10 == 3 and n % 100 ~= 13 then "rd"
+		else "th"
+	return string.format("%d%s of %d · %.1f", n, suffix, view.players or n, view.score or 0)
 end
 
 return table.freeze(SliceViews)
