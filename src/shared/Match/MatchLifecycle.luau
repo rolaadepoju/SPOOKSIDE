@@ -19,6 +19,7 @@ export type State = {
 	phaseEndsAt: number, -- server time; math.huge while waiting on a condition
 	startedAt: number?, -- when Live began
 	endedAt: number?, -- when Live ended
+	closedAt: number?, -- when Closed began
 	completion: ("scoreTarget" | "timer" | "aborted")?,
 	durations: Durations,
 }
@@ -106,6 +107,8 @@ local function enter(state: State, to: Phase, now: number, out: { Transition }, 
 	state.phaseEndsAt = if duration then now + duration else math.huge
 	if to == "Live" then
 		state.startedAt = now
+	elseif to == "Closed" then
+		state.closedAt = now
 	end
 end
 

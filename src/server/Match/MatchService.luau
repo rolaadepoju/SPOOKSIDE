@@ -23,7 +23,16 @@
 -- (Platform/StagingPublisher, after Closed) only ever opens on settled, saved results.
 --
 -- Published state (ReplicatedStorage.MatchState attributes): MatchId, MatchType, Mode, Map, Phase,
--- PhaseEndsAt (server time; workspace:GetServerTimeNow on clients), Cue, Completion.
+-- PhaseEndsAt (server time; workspace:GetServerTimeNow on clients), Cue, Completion, Ready and
+-- Present (loadout phase), ScoreTarget, Carrier; children: Scores (JSON, live possession scores)
+-- and Results (JSON: Top 3 and scoreboard from the frozen result). Each player's own reward
+-- breakdown is the Player attribute SpkRewards (JSON, after their settlement). All read-only.
+--
+-- Ready (F-06): when every present player pressed Ready, the loadout timer shrinks to a short
+-- grace (Platform/Staging.loadoutDeadline); it never extends, so an idle player cannot hold it.
+-- Consecutive rounds (C-20): a server that runs its own match (Beginner, local test places)
+-- starts the next round NEXT_ROUND_SECONDS after Closed; a platform Match server never does (it
+-- returns everyone to the Hub, Platform/StagingPublisher).
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -50,6 +59,9 @@ local MatchTypes = require(Shared.Match.MatchTypes)
 local ResultRoster = require(Shared.Match.ResultRoster)
 local RankedRoster = require(Shared.Matchmaking.RankedRoster)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
+local KeepThePumpkin = require(Shared.Modes.KeepThePumpkin)
+local Staging = require(Shared.Platform.Staging)
+local ResultsViews = require(Shared.UX.ResultsViews)
 local MatchResult = require(Shared.Match.MatchResult)
 local MatchSettlement = require(Shared.Profile.MatchSettlement)
 local SpawnMarkers = require(Shared.Spawning.SpawnMarkers)
@@ -76,9 +88,18 @@ local MAX_SETTINGS_KEYS = 32
 local SETTLEMENT_HOLD_SECONDS = 30
 local RELAY_RETRY_TICK_SECONDS = 5
 local SHUTDOWN_SETTLEMENT_WAIT_SECONDS = 15
+local READY_GRACE_SECONDS = 3 -- TUNABLE: loadout time left once everyone is ready
+local SCORE_PUBLISH_SECONDS = 0.5
+-- Seconds between Closed and the next round on a server that runs its own match (TUNABLE). Long
+-- enough for the results choice and for a Beginner graduate to be sent to the Hub first.
+MatchService.NEXT_ROUND_SECONDS = 20
 
 -- `canChoose`: a join-in-progress player may pick a loadout once before playing.
-type Member = KeepThePumpkinResult.RosterEntry & { loadout: Loadout.Loadout, canChoose: boolean }
+type Member = KeepThePumpkinResult.RosterEntry & {
+	loadout: Loadout.Loadout,
+	canChoose: boolean,
+	ready: boolean?,
+}
 
 local state: MatchLifecycle.State? = nil
 local matchId = ""
@@ -94,6 +115,8 @@ local mapCenter = Vector3.zero
 local limiter = RateLimiter.new()
 local lastExcusePoll = -math.huge
 local DEFAULT_LIVE = LiveConfig.default()
+local roundDurations: MatchLifecycle.Durations = {} -- this server's phase overrides, every round
+local lastScorePublish = -math.huge
 
 local function log(message: string)
 	print("[Match] " .. message)
@@ -218,7 +241,52 @@ local function publish(transitionCue: string?)
 		folder:SetAttribute("Cue", transitionCue)
 	end
 	folder:SetAttribute("Completion", current.completion or "")
+	local ready, present = 0, 0
+	for _, member in roster do
+		if member.leftAt == nil then
+			present += 1
+			if member.ready then
+				ready += 1
+			end
+		end
+	end
+	folder:SetAttribute("Ready", ready)
+	folder:SetAttribute("Present", present)
 	syncPlatform()
+end
+
+-- A JSON child of MatchState (StringValue: no attribute size limit to worry about).
+local function publishJson(name: string, value: any)
+	local folder = published
+	if not folder then
+		return
+	end
+	local holder = folder:FindFirstChild(name)
+	if not holder then
+		local created = Instance.new("StringValue")
+		created.Name = name
+		created.Parent = folder
+		holder = created
+	end
+	(holder :: StringValue).Value = if value == nil then "" else HttpService:JSONEncode(value)
+end
+
+-- Live possession scores for the HUD (read-only; scoring happens in KeepThePumpkinRules).
+local function publishScores(now: number)
+	local folder = published
+	if not folder or now - lastScorePublish < SCORE_PUBLISH_SECONDS then
+		return
+	end
+	lastScorePublish = now
+	local rows = {}
+	for actorId, score in KeepThePumpkinRules.state.scores do
+		table.insert(rows, { u = actorId, s = math.floor(score * 10 + 0.5) / 10 })
+	end
+	table.sort(rows, function(a, b)
+		return a.s > b.s
+	end)
+	publishJson("Scores", rows)
+	folder:SetAttribute("Carrier", KeepThePumpkinRules.state.tracker.holder)
 end
 
 local function applyToBody(userId: number, loadout: Loadout.Loadout)
@@ -384,6 +452,25 @@ local function onRequestLoadout(player: Player, payload: unknown): (boolean, str
 	return true, nil
 end
 
+-- Remote: the player is happy with their pick (F-06). Only during the loadout phase; it can only
+-- ever shorten the timer (Staging.loadoutDeadline), never extend it.
+local function onReady(player: Player, _payload: unknown): (boolean, string?)
+	if not RateLimiter.take(limiter, player.UserId, "loadout", time()) then
+		return false, "rateLimited"
+	end
+	local current = state
+	local member = roster[player.UserId]
+	if not current or not member or member.leftAt ~= nil then
+		return false, "notInMatch"
+	end
+	if current.phase ~= "Loadout" then
+		return false, "locked"
+	end
+	member.ready = true
+	publish(nil)
+	return true, nil
+end
+
 -- Remote: comfort and accessibility settings. Sanitized; never affects gameplay.
 local function onUpdateSettings(player: Player, payload: unknown): (boolean, string?)
 	if not RateLimiter.take(limiter, player.UserId, "settings", time()) then
@@ -458,6 +545,14 @@ local function report(result: MatchResult.Result, outcome: PlayerSettlement.Outc
 	end
 	routed(result.matchId, outcome)
 	local summary = outcome.summary
+	local player = Players:GetPlayerByUserId(outcome.userId)
+	if player and summary then
+		-- Only this player's own breakdown, once their settlement is saved (or relayed).
+		local view: { [string]: any } = table.clone(ResultsViews.rewards(summary)) :: any
+		view.matchId = result.matchId
+		view.durable = outcome.durable
+		player:SetAttribute("SpkRewards", HttpService:JSONEncode(view))
+	end
 	local line = summary and summary.ranked
 	AnalyticsService.emit("player_match_result", {
 		matchId = result.matchId,
@@ -571,6 +666,12 @@ local function settle(now: number)
 		roster = entries,
 		tracker = KeepThePumpkinRules.state.tracker,
 	})
+	publishJson("Results", {
+		matchId = result.matchId,
+		completion = result.completion,
+		top = ResultsViews.topThree(result),
+		board = ResultsViews.scoreboard(result),
+	})
 	AnalyticsService.emit("match_completed", {
 		matchId = result.matchId,
 		matchType = result.matchType,
@@ -663,6 +764,9 @@ local function onTransition(transition: MatchLifecycle.Transition, now: number)
 	if transition.to == "Ending" or transition.to == "Closed" then
 		KeepThePumpkinRules.setActive(false)
 	end
+	if transition.to == "Live" then
+		publishScores(math.huge)
+	end
 	if transition.settle then
 		settle(now)
 	end
@@ -687,6 +791,31 @@ local function step()
 		scoreTargetReached = KeepThePumpkinRules.state.winner ~= 0,
 	}
 	if holdForSettlement(current, now) then
+		return
+	end
+	if current.phase == "Loadout" then
+		local ready, present = 0, 0
+		for _, member in roster do
+			if member.leftAt == nil then
+				present += 1
+				ready += if member.ready then 1 else 0
+			end
+		end
+		local deadline =
+			Staging.loadoutDeadline(current.phaseEndsAt, now, ready, present, READY_GRACE_SECONDS)
+		if deadline < current.phaseEndsAt then
+			current.phaseEndsAt = deadline
+			publish(nil)
+		end
+	elseif current.phase == "Live" then
+		publishScores(now)
+	elseif
+		current.phase == "Closed"
+		and not platformMatch
+		and settlement.done
+		and now - (current.closedAt or now) >= MatchService.NEXT_ROUND_SECONDS
+	then
+		MatchService.nextRound()
 		return
 	end
 	local transitions
@@ -766,6 +895,65 @@ function MatchService.debugState(): { [string]: any }
 	}
 end
 
+-- The next round on a server that runs its own match (Beginner, local test places): a fresh match
+-- id and lifecycle for everyone still here, a clean score. Never on a platform Match server, and
+-- only once the previous round is settled.
+function MatchService.nextRound()
+	local previous = state
+	if not previous or previous.phase ~= "Closed" or platformMatch or not settlement.done then
+		return
+	end
+	local present = {}
+	for userId, member in roster do
+		if member.leftAt == nil and Players:GetPlayerByUserId(userId) then
+			table.insert(present, userId)
+		end
+	end
+	table.clear(roster)
+	table.clear(lastRoutes)
+	settlement.started = false
+	settlement.done = false
+	matchId = HttpService:GenerateGUID(false)
+	state = MatchLifecycle.new(matchType, time(), roundDurations)
+	KeepThePumpkinRules.reset()
+	KeepThePumpkinRules.setActive(false)
+	lastScorePublish = -math.huge
+	local folder = published
+	if folder then
+		folder:SetAttribute("MatchId", matchId)
+		folder:SetAttribute("Carrier", 0)
+		publishJson("Scores", {})
+		publishJson("Results", nil)
+	end
+	for _, userId in present do
+		local player = Players:GetPlayerByUserId(userId)
+		if player then
+			player:SetAttribute("SpkRewards", nil)
+		end
+		admit(userId)
+	end
+	log(string.format("next round %s with %d player(s)", matchId, #present))
+	publish("LoadoutSelect")
+end
+
+-- DEV ONLY (Systems/DevInspectorSystem `/spk short`, private dev universe or Studio): ends Live
+-- within `seconds` on a Casual or local match so a full loop can be tested quickly. Never Ranked,
+-- never outside Live, never lengthens a match.
+function MatchService.devShortenLive(seconds: number): boolean
+	local current = state
+	if not current or current.phase ~= "Live" or matchType == "Ranked" then
+		return false
+	end
+	local endsAt = time() + math.max(5, seconds)
+	if endsAt >= current.phaseEndsAt then
+		return false
+	end
+	current.phaseEndsAt = endsAt
+	log(string.format("DEV: Live shortened to end in %d s", math.floor(endsAt - time())))
+	publish(nil)
+	return true
+end
+
 function MatchService.start(map: Instance, kind: MatchTypes.MatchType?)
 	assert(state == nil, "MatchService.start called twice")
 	if not PlaceDirectory.runsMatchRuntime(PlatformSystem.role()) then
@@ -815,8 +1003,10 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?)
 	end
 	spawnPoints = SpawnMarkers.collect(map)
 	mapCenter = if map:IsA("Model") then map:GetPivot().Position else Vector3.zero
+	roundDurations = durations
 	state = MatchLifecycle.new(matchType, time(), durations)
 	KeepThePumpkinRules.setActive(false) -- opens when the match goes Live
+	published = nil
 
 	local folder = Instance.new("Folder")
 	folder.Name = "MatchState"
@@ -824,11 +1014,13 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?)
 	folder:SetAttribute("MatchType", matchType)
 	folder:SetAttribute("Mode", modeId)
 	folder:SetAttribute("Map", mapId)
+	folder:SetAttribute("ScoreTarget", KeepThePumpkin.SCORE_TARGET)
 	folder.Parent = ReplicatedStorage
 	published = folder
 	publish(nil)
 
 	Remotes.handle("RequestLoadout", onRequestLoadout)
+	Remotes.handle("ReadyUp", onReady)
 	Remotes.handle("UpdateSettings", onUpdateSettings)
 	Players.PlayerRemoving:Connect(onLeave)
 	-- A server closing right after the match (everyone left) still finishes settling, and gives
