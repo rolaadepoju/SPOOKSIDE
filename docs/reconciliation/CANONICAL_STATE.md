@@ -54,6 +54,7 @@ The table above is the reconciliation snapshot at `2bd7ab8` and is kept as writt
 | Tutorial | **Fed**: `TutorialSystem` observes server state on Beginner places; Level 5+ can skip on the Hub | `src/server/Systems/TutorialSystem.luau` |
 | Beginner servers | Run consecutive rounds (new matchId each) | `Match/MatchCycle.luau` |
 | Forced-drop challenges | Werewolf-tagged only (D-07 implemented) | `ChallengeCatalog.luau` |
+| Analytics | Still **no delivery** (memory buffer only); 31 of 36 contracts emitted; event names now printed to the server log on the private dev universe for live tests | [ANALYTICS_AUDIT](../testing/ANALYTICS_AUDIT.md) |
 
 ## 1. Playtime
 

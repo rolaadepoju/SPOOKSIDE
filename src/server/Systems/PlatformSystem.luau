@@ -136,6 +136,8 @@ function PlatformSystem.init()
 		print(
 			string.format("[Platform] environment %s (universe %d)", environment.name, game.GameId)
 		)
+		-- Dev universe only: event names in the F9 server log (analytics is not delivered yet).
+		AnalyticsService.setLogNames(environment.name == "private-dev")
 	end
 	if #diagnosis.problems > 0 then
 		warn("[Platform] " .. diagnosis.summary)

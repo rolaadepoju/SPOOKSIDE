@@ -2,8 +2,10 @@
 -- The one server-side analytics sink. Match code calls `emit`; platform services get the same
 -- sink through `sink()` (their Ports.AnalyticsSink). Every event is validated against its contract
 -- (Shared/Analytics/AnalyticsEvents) before it is recorded, so a malformed event is caught where
--- it is produced. The sink is a bounded in-memory buffer (and a Studio log line) until a backend
--- is chosen; swapping the sink never touches emitters.
+-- it is produced. The sink is a bounded in-memory buffer until a backend is chosen; swapping the
+-- sink never touches emitters. NOTHING LEAVES THE SERVER: no event is delivered anywhere yet
+-- (docs/testing/ANALYTICS_AUDIT.md). In Studio, and on the private dev universe
+-- (`setLogNames`), each recorded event's name (never its payload) is printed to the server log.
 --
 -- Analytics never blocks or breaks gameplay: `emit` never yields and never throws.
 
@@ -18,6 +20,7 @@ local AnalyticsService = {}
 
 local BUFFER_LIMIT = 500
 local buffer: { Record } = {}
+local logNames = RunService:IsStudio()
 
 local function record(name: string, payload: { [string]: any }): boolean
 	local problems = AnalyticsEvents.validate(name, payload)
@@ -29,7 +32,7 @@ local function record(name: string, payload: { [string]: any }): boolean
 	if #buffer > BUFFER_LIMIT then
 		table.remove(buffer, 1)
 	end
-	if RunService:IsStudio() then
+	if logNames then
 		print(string.format("[Analytics] %s", name))
 	end
 	return true
@@ -42,6 +45,12 @@ function AnalyticsService.emit(name: string, payload: { [string]: any }): boolea
 		return false
 	end
 	return recorded
+end
+
+-- Prints each recorded event's name to the server log (the private dev universe turns it on, so a
+-- live test can see which events fired in the F9 console). Names only; payloads stay in the buffer.
+function AnalyticsService.setLogNames(enabled: boolean)
+	logNames = enabled or RunService:IsStudio()
 end
 
 -- The platform's view of this sink (Platform/Ports.AnalyticsSink).
