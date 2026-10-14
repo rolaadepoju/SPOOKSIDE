@@ -77,7 +77,7 @@ local function showFirstPick()
 	frame.ZIndex = 50
 	frame.Parent = root
 	pickLayer = frame
-	Kit.text({
+	local title = Kit.text({
 		parent = frame,
 		text = "Choose your monster",
 		size = Theme.size.displayL,
@@ -87,7 +87,7 @@ local function showFirstPick()
 		position = UDim2.new(0.5, 0, 0, 100),
 		anchor = Vector2.new(0.5, 0),
 	})
-	Kit.text({
+	local subtitle = Kit.text({
 		parent = frame,
 		text = "You can change any time in the Locker.",
 		color = C.moon200,
@@ -103,6 +103,15 @@ local function showFirstPick()
 	row.AnchorPoint = Vector2.new(0.5, 0.5)
 	row.Parent = frame
 	Kit.list(row, 24, true, Enum.HorizontalAlignment.Center)
+	-- Phone in landscape (~550 px canvas): headings up, cards scaled to fit below them.
+	local shrink = Instance.new("UIScale")
+	shrink.Parent = row
+	Kit.whenCompact(root, frame, function(compact)
+		title.Position = UDim2.new(0.5, 0, 0, if compact then 8 else 100)
+		subtitle.Position = UDim2.new(0.5, 0, 0, if compact then 66 else 166)
+		row.Position = UDim2.fromScale(0.5, if compact then 0.57 else 0.55)
+		shrink.Scale = if compact then 0.72 else 1
+	end)
 	local first: GuiObject? = nil
 	for index, def in MonsterCatalog.playable() do
 		local holder, face =

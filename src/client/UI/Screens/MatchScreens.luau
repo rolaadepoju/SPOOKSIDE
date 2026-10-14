@@ -155,7 +155,7 @@ local function loadoutSelect(quick: boolean)
 	scrim.BackgroundTransparency = 0.35
 	scrim.Size = UDim2.fromScale(1, 1)
 	scrim.Parent = frame
-	Kit.text({
+	local title = Kit.text({
 		parent = frame,
 		text = if quick then "Jump in" else "Pick your monster",
 		size = Theme.size.displayL,
@@ -270,6 +270,19 @@ local function loadoutSelect(quick: boolean)
 		position = UDim2.new(0.5, 0, 1, -76),
 		anchor = Vector2.new(0.5, 0),
 	})
+	-- Phone in landscape (~550 px canvas): title and timer up, cards scaled into the space above
+	-- READY, so nothing overlaps.
+	local timer, count = hud.timer, hud.readyCount
+	local shrink = Instance.new("UIScale")
+	shrink.Parent = row
+	Kit.whenCompact(root, frame, function(compact)
+		title.Position = UDim2.new(0.5, 0, 0, if compact then 8 else 90)
+		timer.Position = UDim2.new(0.5, 0, 0, if compact then 70 else 156)
+		row.Position = UDim2.fromScale(0.5, if compact then 0.51 else 0.52)
+		shrink.Scale = if compact then 0.72 else 1
+		ready.holder.Position = UDim2.new(0.5, 0, 1, if compact then -40 else -110)
+		count.Position = UDim2.new(0.5, 0, 1, if compact then -34 else -76)
+	end)
 	Kit.focus(ready.button)
 end
 
@@ -446,7 +459,7 @@ local function scoreboard()
 	local results = Session.json(folder, "Results")
 	local _, card = Kit.card({
 		parent = frame,
-		size = UDim2.fromOffset(720, 560),
+		size = UDim2.fromOffset(720, math.min(560, Kit.canvasHeight(root) - 32)),
 		position = UDim2.fromScale(0.5, 0.5),
 		anchor = Vector2.new(0.5, 0.5),
 	})
@@ -459,12 +472,26 @@ local function scoreboard()
 		font = Theme.font.display,
 		order = 0,
 	})
+	-- Up to 16 rows; they scroll when the card is shorter than the board (phones).
+	local rows = Instance.new("ScrollingFrame")
+	rows.Name = "Rows"
+	rows.BackgroundTransparency = 1
+	rows.BorderSizePixel = 0
+	rows.Size = UDim2.new(1, 0, 1, -48)
+	rows.CanvasSize = UDim2.new()
+	rows.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	rows.ScrollingDirection = Enum.ScrollingDirection.Y
+	rows.ScrollBarThickness = 6
+	rows.ScrollBarImageColor3 = C.moon200
+	rows.LayoutOrder = 1
+	rows.Parent = card
+	Kit.list(rows, 4).VerticalAlignment = Enum.VerticalAlignment.Top
 	for index, row in results and results.board or {} do
 		if index > 16 then
 			break
 		end
 		Kit.text({
-			parent = card,
+			parent = rows,
 			text = string.format(
 				"%s   %s   %s   %.1f%s",
 				ordinal(row.placement),

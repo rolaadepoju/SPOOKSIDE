@@ -106,6 +106,37 @@ function Kit.root(gui: ScreenGui): Frame
 	return gui:FindFirstChild("Root") :: Frame
 end
 
+-- The height of a root's reference canvas (its pixels before the viewport scale): ~1080 on a
+-- desktop, ~550 on a phone in landscape below the Roblox top bar.
+function Kit.canvasHeight(root: GuiObject): number
+	local scale = root:FindFirstChildOfClass("UIScale")
+	return root.AbsoluteSize.Y / math.max(if scale then scale.Scale else 1, 0.01)
+end
+
+-- True on short canvases (phones in landscape): screens use their compact layout.
+function Kit.compact(root: GuiObject): boolean
+	return Kit.canvasHeight(root) < 760
+end
+
+-- Calls `apply(compact)` now and again whenever the canvas crosses the compact threshold (window
+-- resizes, phone rotation, a viewport that settles after the screen was built). Stops when
+-- `owner` is destroyed.
+function Kit.whenCompact(root: GuiObject, owner: Instance, apply: (boolean) -> ())
+	local last: boolean? = nil
+	local function check()
+		local now = Kit.compact(root)
+		if now ~= last then
+			last = now
+			apply(now)
+		end
+	end
+	check()
+	local connection = root:GetPropertyChangedSignal("AbsoluteSize"):Connect(check)
+	owner.Destroying:Connect(function()
+		connection:Disconnect()
+	end)
+end
+
 export type Box = {
 	parent: Instance,
 	size: UDim2,

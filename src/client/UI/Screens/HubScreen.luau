@@ -105,7 +105,9 @@ local function refresh()
 	end
 	state = result.data
 	local view = state :: { [string]: any }
-	Session.applySettings(view.settings)
+	if not SettingsPanel.isOpen() then
+		Session.applySettings(view.settings) -- never over a live preview the player is adjusting
+	end
 	local profile = view.profile
 	refs.level.Text = string.format("Level %d", profile.level)
 	refs.setXp(if profile.xpToNext > 0 then profile.xp / profile.xpToNext else 1)
@@ -143,7 +145,7 @@ end
 
 -- Locker: pick the monster you play next (its one starter attack; no paid power, ever).
 local function locker()
-	local body = openPanel("Locker", 560)
+	local body = openPanel("Locker", 520)
 	Kit.list(body, 16, true, Enum.HorizontalAlignment.Center)
 	local saved = state and state.locker and state.locker.loadout or {}
 	for index, def in MonsterCatalog.playable() do
@@ -326,11 +328,12 @@ function HubScreen.start()
 	gui = Kit.screen("SpooksideHub", 10)
 	root = Kit.root(gui)
 
-	-- Profile chip (top-left) and the saved loadout under it.
+	-- Profile chip (top-left) and the saved loadout under it. The left column fits a phone in
+	-- landscape (~550 reference px below the Roblox top bar): 24 + 132 + 54 + five 46 px entries.
 	local _, chip = Kit.card({
 		parent = root,
 		size = UDim2.fromOffset(360, 132),
-		position = UDim2.fromOffset(32, 96),
+		position = UDim2.fromOffset(32, 24),
 		name = "Profile",
 	})
 	Kit.padding(chip, 14)
@@ -354,8 +357,8 @@ function HubScreen.start()
 
 	local _, loadoutCard = Kit.card({
 		parent = root,
-		size = UDim2.fromOffset(360, 60),
-		position = UDim2.fromOffset(32, 244),
+		size = UDim2.fromOffset(360, 54),
+		position = UDim2.fromOffset(32, 168),
 		fill = C.plum700,
 		name = "Loadout",
 	})
@@ -365,10 +368,10 @@ function HubScreen.start()
 	-- Menu entries that exist in the slice (no dead buttons, HUB_MINIMUM_SLICE §4).
 	local menu = Instance.new("Frame")
 	menu.BackgroundTransparency = 1
-	menu.Position = UDim2.fromOffset(32, 328)
-	menu.Size = UDim2.fromOffset(220, 400)
+	menu.Position = UDim2.fromOffset(32, 234)
+	menu.Size = UDim2.fromOffset(220, 262)
 	menu.Parent = root
-	Kit.list(menu, 10)
+	Kit.list(menu, 8).VerticalAlignment = Enum.VerticalAlignment.Top
 	local entries: { { label: string, open: () -> () } } = {
 		{ label = "Locker", open = locker },
 		{ label = "Rewards", open = rewards },
@@ -385,7 +388,7 @@ function HubScreen.start()
 		Kit.button({
 			parent = menu,
 			text = entry.label,
-			size = UDim2.fromOffset(220, 48),
+			size = UDim2.fromOffset(220, 46),
 			order = index,
 			onClick = entry.open,
 		})
