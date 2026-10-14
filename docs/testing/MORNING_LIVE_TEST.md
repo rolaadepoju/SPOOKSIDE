@@ -40,8 +40,8 @@ Keep the F9 Developer Console open on the **Server** log at each step. Every lin
 
 ## 3. Loadout, Ready, Live
 
-1. "Pick your monster": press **Pick** on a card. Each card shows its attack; every monster has one starter attack today. Then press **READY**.
-2. With everyone ready, the loadout timer drops to 3 s. Expect Locked → Loading → Intro → Countdown → Live in the log (`[Match] … -> Live`).
+1. With one player, Waiting turns into Loadout at once (20 s). "Pick your monster": press **Pick** on a card. Each card shows its attack; every monster has one starter attack today. Then press **READY**.
+2. With everyone ready, the loadout timer drops to 3 s. Expect Locked → Loading → Intro (8 s) → Countdown (3 s) → Live in the log (`[Match] Countdown -> Live`). Live is 4 minutes unless shortened.
 3. **Grab the pumpkin and hold it for a few seconds.** A player with no grab or possession is "passive", and passive players earn nothing.
 4. Send `/spk short`. Expect `[Match] DEV: Live shortened to end in 20 s` (or 19 s) in the server log.
 
@@ -49,7 +49,7 @@ Keep the F9 Developer Console open on the **Server** log at each step. Every lin
 
 ## 4. Results and rewards
 
-1. Expect, in order: Ending → Outro → **Top 3** → **Scoreboard** → **Rewards** → Closed.
+1. Expect, in order: Ending → Outro → **Top 3** → **Scoreboard** → **Rewards** → Closed, about 27 s in all (longer only while the settlement is still saving).
 2. The Rewards panel shows your placement and your own lines (XP, Coins, Mastery XP). Amounts are small because the match was shortened. If it says "Saving your rewards…", wait; it must change to the amounts or to an honest failure line.
 3. The server log shows `[Match] settled 1400765970 (local: committed)`.
 
