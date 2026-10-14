@@ -1,7 +1,9 @@
 --!strict
 -- Starts a match place: the frozen gameplay body, the pumpkin, the authoritative simulation,
--- player input contexts and the MatchService. Dormant without a production map (`workspace.Map`,
--- see Gameplay/MapWorld): Hub and Router places never start it.
+-- player input contexts and the MatchService. Only where the place role allows a match runtime
+-- (Platform/PlaceDirectory.runsMatchRuntime: Beginner, Match, or a place outside PlaceConfig);
+-- Router and Hub places never start it, even with map geometry. Dormant without a production map
+-- (`workspace.Map`, see Gameplay/MapWorld).
 
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
@@ -20,6 +22,8 @@ local MapMarkers = require(Server.Maps.MapMarkers)
 local MapVisuals = require(Server.Maps.MapVisuals)
 local MatchService = require(Server.Match.MatchService)
 local PumpkinSpawner = require(Server.Objective.PumpkinSpawner)
+local PlaceDirectory = require(Server.Platform.PlaceDirectory)
+local PlatformSystem = require(script.Parent.PlatformSystem)
 
 local GameplaySystem = {}
 
@@ -81,6 +85,13 @@ local function prepareMap(map: Instance)
 end
 
 function GameplaySystem.start()
+	-- The place role decides (Platform/PlaceDirectory.runsMatchRuntime), never the map: a Router or
+	-- Hub with map-like geometry must not become a match place.
+	local role = PlatformSystem.role()
+	if not PlaceDirectory.runsMatchRuntime(role) then
+		print(string.format("[Gameplay] %s place: no match runtime", tostring(role)))
+		return
+	end
 	local map = workspace:WaitForChild(MAP_NAME, MAP_WAIT)
 	if not map then
 		print("[Gameplay] no workspace.Map in this place; gameplay stays idle")

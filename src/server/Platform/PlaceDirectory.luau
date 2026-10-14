@@ -74,6 +74,15 @@ function PlaceDirectory.validate(config: { [string]: any }): Validation
 	return { ok = #problems == 0, problems = problems, unset = unset, ids = ids }
 end
 
+-- Whether a server of `role` runs the match runtime (pumpkin, gameplay simulation, MatchService)
+-- when it has a map. The place role from PlaceConfig decides, never the map: a Router or a Hub
+-- never starts a match, whatever geometry it contains. Beginner and Match places do. A place with
+-- no role (Studio, test places, harnesses outside a configured universe) does when it has a map,
+-- which is what the local test places rely on.
+function PlaceDirectory.runsMatchRuntime(role: string?): boolean
+	return role == nil or role == "Beginner" or role == "Match"
+end
+
 -- One universe's place setup (Roblox/PlaceConfig entry).
 export type Environment = {
 	name: string, -- "private-dev" today; "production" once the public experience exists

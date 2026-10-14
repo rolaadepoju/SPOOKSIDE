@@ -57,6 +57,7 @@ local SpawnResolver = require(Shared.Spawning.SpawnResolver)
 local AnalyticsService = require(Server.Analytics.AnalyticsService)
 local PlayerSettlement = require(Server.Match.PlayerSettlement)
 local MatchAdmission = require(Server.Platform.MatchAdmission)
+local PlaceDirectory = require(Server.Platform.PlaceDirectory)
 local PostMatch = require(Server.Platform.PostMatch)
 local RateLimiter = require(Server.Platform.RateLimiter)
 local ProfileService = require(Server.Profile.ProfileService)
@@ -767,6 +768,10 @@ end
 
 function MatchService.start(map: Instance, kind: MatchTypes.MatchType?)
 	assert(state == nil, "MatchService.start called twice")
+	if not PlaceDirectory.runsMatchRuntime(PlatformSystem.role()) then
+		warn("[Match] not started: a " .. tostring(PlatformSystem.role()) .. " place runs no match")
+		return
+	end
 	local id = map:GetAttribute("MapId")
 	mapId = if typeof(id) == "string" then id else map.Name
 
