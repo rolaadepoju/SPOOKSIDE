@@ -47,6 +47,11 @@
       "MapKit2": {
         "$path": "assets/environment/crooked_suburb/kit2"
       }
+    },
+    "TextChatService": {
+      "$properties": {
+        "ChatVersion": "TextChatService"
+      }
     }
   }
 }

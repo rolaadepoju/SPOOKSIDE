@@ -1,5 +1,7 @@
 // Builds the four places of the PRIVATE dev universe ("SPOOKSIDE DEV - Platform Test") from the
-// project each role needs, and checks the builds before anyone publishes them
+// project each role needs, and checks the builds before anyone publishes them (right map per role,
+// the place-role gate, Studio-only persistence off, and TextChatService as the chat system, which
+// the /spk developer commands need)
 // (docs/testing/PERSISTENCE_STUDIO_VERIFICATION.md, "Publishing the dev places").
 //
 // The place role is decided at runtime from the PlaceId (Platform/Roblox/PlaceConfig), so every
@@ -64,6 +66,11 @@ for (const { role, project, devMap } of ROLES) {
 	const hasDevMap = built.includes("<string name=\"Name\">DevTestMap</string>");
 	if (hasDevMap !== devMap) {
 		problems.push(`${role}: DevTestMap ${hasDevMap ? "present" : "missing"} in ${output}`);
+	}
+	// Enum.ChatVersion.TextChatService = 1 (LegacyChatService = 0, the engine default).
+	const chat = built.match(/<Item class="TextChatService"[^>]*>\s*<Properties>([\s\S]*?)<\/Properties>/);
+	if (!chat || !chat[1].includes('<token name="ChatVersion">1</token>')) {
+		problems.push(`${role}: ${output} is not set to TextChatService`);
 	}
 	if (!built.includes("runsMatchRuntime")) {
 		problems.push(`${role}: ${output} lacks the place-role match gate`);
