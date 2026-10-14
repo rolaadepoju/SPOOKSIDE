@@ -1,0 +1,143 @@
+"""Builds listening reels from the masters, so review never means opening 180 files.
+
+  python3 tools/audio/build_reels.py
+
+Writes audio/previews/SPK_REEL_<name>.mp3 (48 kHz, ~190 kbps VBR, for listening only) and
+audio/previews/REEL_CUES.md / reel_cues.json with a timestamp for every cue. Loops are auditioned
+across their seam: short loops play three times through, beds play their last 6 s straight into
+their first 6 s, so a seam problem is audible rather than only measured.
+"""
+
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from spkaudio import SR  # noqa: E402
+
+MANIFEST = ROOT / "audio" / "manifests" / "spookside_audio_v1.json"
+MASTERS = ROOT / "audio" / "masters"
+OUT = ROOT / "audio" / "previews"
+
+GAP_VARIANT, GAP_SOUND = 0.45, 1.0
+
+FIRST = [
+    "SPK_UI_Press_Primary",
+    "SPK_UI_Ready_Lock",
+    "SPK_UI_Level_Up",
+    "SPK_KEEP_Pickup",
+    "SPK_KEEP_NewCarrier",
+    "SPK_KEEP_LitFuse_Stage1",
+    "SPK_KEEP_LitFuse_Stage2",
+    "SPK_KEEP_LitFuse_Stage3",
+    "SPK_KEEP_LitFuse_Burst",
+    "SPK_MATCH_Countdown_3",
+    "SPK_MATCH_Countdown_2",
+    "SPK_MATCH_Countdown_1",
+    "SPK_MATCH_Live_Start",
+    "SPK_MATCH_Top3_Third",
+    "SPK_MATCH_Top3_Second",
+    "SPK_MATCH_Top3_First",
+    "SPK_MON_Werewolf_Pounce_Start",
+    "SPK_MON_Werewolf_Pounce_Air",
+    "SPK_MON_Werewolf_Pounce_Land",
+    "SPK_MON_Witch_HexGust_Cast",
+    "SPK_MON_Witch_HexGust_Travel",
+    "SPK_MON_Ghost_Phase_Start",
+    "SPK_MON_Ghost_Phase_End",
+    "SPK_MON_Skeleton_RattleApart_Start",
+    "SPK_MON_Skeleton_RattleApart_Reform",
+]
+
+REELS = {
+    "00_LISTEN_FIRST": lambda e: e["id"] in FIRST,
+    "01_UI_InkSnap": lambda e: e["folder"] == "ui",
+    "02_Keep_Pumpkin": lambda e: e["folder"] == "keep",
+    "03_Match_Lifecycle": lambda e: e["folder"] == "match",
+    "04_Monster_Attacks": lambda e: e["folder"].startswith("monsters/") and e["priority"] == "P0",
+    "05_Monster_Presentation": lambda e: e["folder"].startswith("monsters/") and e["priority"] == "P1",
+    "06_Ambience_OneShots_Tutorial": lambda e: e["folder"].startswith("ambience/") and not e["loop"],
+    "07_Ambience_Beds": lambda e: e["folder"].startswith("ambience/") and e["loop"],
+    "08_Music_Sketch": lambda e: e["folder"] == "music",
+}
+
+
+def stereo(y):
+    return np.stack([y, y], 1) if y.ndim == 1 else y
+
+
+def audition(e, y):
+    """What a reviewer hears for one file."""
+    if not e["loop"]:
+        return stereo(y)
+    y = stereo(y)
+    if len(y) < 12 * SR:
+        return np.concatenate([y, y, y])
+    six = 6 * SR
+    head = y[: 10 * SR].copy()
+    head[-int(0.5 * SR) :] *= np.linspace(1, 0, int(0.5 * SR))[:, None]
+    seam = np.concatenate([y[-six:], y[:six]])
+    seam[: int(0.5 * SR)] *= np.linspace(0, 1, int(0.5 * SR))[:, None]
+    seam[-int(1.0 * SR) :] *= np.linspace(1, 0, int(1.0 * SR))[:, None]
+    return np.concatenate([head, np.zeros((SR, 2)), seam])
+
+
+def build(name, entries):
+    parts, cues, t = [], [], 0.5
+    parts.append(np.zeros((int(0.5 * SR), 2)))
+    for e in entries:
+        for k, f in enumerate(e["files"]):
+            y, _ = sf.read(str(MASTERS / f["file"]), always_2d=False)
+            a = audition(e, y)
+            label = Path(f["file"]).stem
+            if e["loop"]:
+                label += " (loop x3)" if len(y) < 12 * SR else " (10 s, then seam: last 6 s -> first 6 s)"
+            cues.append({"t": round(t, 2), "file": f["file"], "label": label, "status": e["status"], "review": e["review"]})
+            parts.append(a)
+            t += len(a) / SR
+            gap = GAP_VARIANT if k < len(e["files"]) - 1 else GAP_SOUND
+            parts.append(np.zeros((int(gap * SR), 2)))
+            t += gap
+    x = np.concatenate(parts)
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = Path(tmp) / "reel.wav"
+        sf.write(str(wav), x.astype(np.float32), SR, subtype="PCM_24")
+        mp3 = OUT / f"SPK_REEL_{name}.mp3"
+        subprocess.run(
+            ["ffmpeg", "-loglevel", "error", "-y", "-i", str(wav), "-codec:a", "libmp3lame", "-q:a", "2", str(mp3)],
+            check=True,
+        )
+    return {"reel": f"audio/previews/SPK_REEL_{name}.mp3", "duration": round(len(x) / SR, 1), "cues": cues}
+
+
+def main():
+    manifest = json.loads(MANIFEST.read_text())
+    sounds = manifest["sounds"]
+    OUT.mkdir(parents=True, exist_ok=True)
+    reels = {}
+    for name, pick in REELS.items():
+        entries = [e for e in sounds if pick(e)]
+        if name == "00_LISTEN_FIRST":
+            entries = sorted(entries, key=lambda e: FIRST.index(e["id"]))
+        reels[name] = build(name, entries)
+        print(f"{name}: {len(reels[name]['cues'])} cues, {reels[name]['duration']} s")
+    (OUT / "reel_cues.json").write_text(json.dumps(reels, indent=1) + "\n")
+    lines = ["# SPOOKSIDE audio V1 review reels", "", "Generated by `tools/audio/build_reels.py` from the masters. "
+             "MP3 for listening only; the masters are the WAVs in `audio/masters/`.", ""]
+    for name, r in reels.items():
+        lines += [f"## {name} ({r['duration']} s)", "", f"`{r['reel']}`", "", "| Time | Cue | Status | Review |", "|---|---|---|---|"]
+        for c in r["cues"]:
+            mm, ss = divmod(c["t"], 60)
+            lines.append(f"| {int(mm)}:{ss:05.2f} | {c['label']} | {c['status']} | {c['review'] or ''} |")
+        lines.append("")
+    (OUT / "REEL_CUES.md").write_text("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,1617 @@
+{
+ "00_LISTEN_FIRST": {
+  "reel": "audio/previews/SPK_REEL_00_LISTEN_FIRST.mp3",
+  "duration": 92.9,
+  "cues": [
+   {
+    "t": 0.5,
+    "file": "ui/SPK_UI_Press_Primary_01_v01.wav",
+    "label": "SPK_UI_Press_Primary_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 1.36,
+    "file": "ui/SPK_UI_Press_Primary_02_v01.wav",
+    "label": "SPK_UI_Press_Primary_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 2.24,
+    "file": "ui/SPK_UI_Press_Primary_03_v01.wav",
+    "label": "SPK_UI_Press_Primary_03_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 3.65,
+    "file": "ui/SPK_UI_Ready_Lock_v01.wav",
+    "label": "SPK_UI_Ready_Lock_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 5.8,
+    "file": "ui/SPK_UI_Level_Up_v01.wav",
+    "label": "SPK_UI_Level_Up_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 8.87,
+    "file": "keep/SPK_KEEP_Pickup_01_v01.wav",
+    "label": "SPK_KEEP_Pickup_01_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 9.9,
+    "file": "keep/SPK_KEEP_Pickup_02_v01.wav",
+    "label": "SPK_KEEP_Pickup_02_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 10.96,
+    "file": "keep/SPK_KEEP_Pickup_03_v01.wav",
+    "label": "SPK_KEEP_Pickup_03_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 12.56,
+    "file": "keep/SPK_KEEP_NewCarrier_01_v01.wav",
+    "label": "SPK_KEEP_NewCarrier_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 13.54,
+    "file": "keep/SPK_KEEP_NewCarrier_02_v01.wav",
+    "label": "SPK_KEEP_NewCarrier_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 15.09,
+    "file": "keep/SPK_KEEP_LitFuse_Stage1_v01.wav",
+    "label": "SPK_KEEP_LitFuse_Stage1_v01 (loop x3)",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 28.09,
+    "file": "keep/SPK_KEEP_LitFuse_Stage2_v01.wav",
+    "label": "SPK_KEEP_LitFuse_Stage2_v01 (loop x3)",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 38.09,
+    "file": "keep/SPK_KEEP_LitFuse_Stage3_v01.wav",
+    "label": "SPK_KEEP_LitFuse_Stage3_v01 (loop x3)",
+    "status": "REVIEW",
+    "review": "REVISE"
+   },
+   {
+    "t": 45.09,
+    "file": "keep/SPK_KEEP_LitFuse_Burst_v01.wav",
+    "label": "SPK_KEEP_LitFuse_Burst_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 47.7,
+    "file": "match/SPK_MATCH_Countdown_3_v01.wav",
+    "label": "SPK_MATCH_Countdown_3_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 49.53,
+    "file": "match/SPK_MATCH_Countdown_2_v01.wav",
+    "label": "SPK_MATCH_Countdown_2_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 51.37,
+    "file": "match/SPK_MATCH_Countdown_1_v01.wav",
+    "label": "SPK_MATCH_Countdown_1_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 53.18,
+    "file": "match/SPK_MATCH_Live_Start_v01.wav",
+    "label": "SPK_MATCH_Live_Start_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 55.96,
+    "file": "match/SPK_MATCH_Top3_Third_v01.wav",
+    "label": "SPK_MATCH_Top3_Third_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 58.6,
+    "file": "match/SPK_MATCH_Top3_Second_v01.wav",
+    "label": "SPK_MATCH_Top3_Second_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 61.55,
+    "file": "match/SPK_MATCH_Top3_First_v01.wav",
+    "label": "SPK_MATCH_Top3_First_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 65.56,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Pounce_Start_01_v01.wav",
+    "label": "SPK_MON_Werewolf_Pounce_Start_01_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 66.56,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Pounce_Start_02_v01.wav",
+    "label": "SPK_MON_Werewolf_Pounce_Start_02_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 68.11,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Pounce_Air_01_v01.wav",
+    "label": "SPK_MON_Werewolf_Pounce_Air_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 69.2,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Pounce_Air_02_v01.wav",
+    "label": "SPK_MON_Werewolf_Pounce_Air_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 70.87,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Pounce_Land_01_v01.wav",
+    "label": "SPK_MON_Werewolf_Pounce_Land_01_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 71.8,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Pounce_Land_02_v01.wav",
+    "label": "SPK_MON_Werewolf_Pounce_Land_02_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 72.7,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Pounce_Land_03_v01.wav",
+    "label": "SPK_MON_Werewolf_Pounce_Land_03_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 74.17,
+    "file": "monsters/witch/SPK_MON_Witch_HexGust_Cast_01_v01.wav",
+    "label": "SPK_MON_Witch_HexGust_Cast_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 75.83,
+    "file": "monsters/witch/SPK_MON_Witch_HexGust_Cast_02_v01.wav",
+    "label": "SPK_MON_Witch_HexGust_Cast_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 78.14,
+    "file": "monsters/witch/SPK_MON_Witch_HexGust_Travel_01_v01.wav",
+    "label": "SPK_MON_Witch_HexGust_Travel_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 79.36,
+    "file": "monsters/witch/SPK_MON_Witch_HexGust_Travel_02_v01.wav",
+    "label": "SPK_MON_Witch_HexGust_Travel_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 81.14,
+    "file": "monsters/ghost/SPK_MON_Ghost_Phase_Start_01_v01.wav",
+    "label": "SPK_MON_Ghost_Phase_Start_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 82.44,
+    "file": "monsters/ghost/SPK_MON_Ghost_Phase_Start_02_v01.wav",
+    "label": "SPK_MON_Ghost_Phase_Start_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 84.29,
+    "file": "monsters/ghost/SPK_MON_Ghost_Phase_End_01_v01.wav",
+    "label": "SPK_MON_Ghost_Phase_End_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 85.6,
+    "file": "monsters/ghost/SPK_MON_Ghost_Phase_End_02_v01.wav",
+    "label": "SPK_MON_Ghost_Phase_End_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 87.43,
+    "file": "monsters/skeleton/SPK_MON_Skeleton_RattleApart_Start_01_v01.wav",
+    "label": "SPK_MON_Skeleton_RattleApart_Start_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 88.58,
+    "file": "monsters/skeleton/SPK_MON_Skeleton_RattleApart_Start_02_v01.wav",
+    "label": "SPK_MON_Skeleton_RattleApart_Start_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 90.27,
+    "file": "monsters/skeleton/SPK_MON_Skeleton_RattleApart_Reform_01_v01.wav",
+    "label": "SPK_MON_Skeleton_RattleApart_Reform_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 91.29,
+    "file": "monsters/skeleton/SPK_MON_Skeleton_RattleApart_Reform_02_v01.wav",
+    "label": "SPK_MON_Skeleton_RattleApart_Reform_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   }
+  ]
+ },
+ "01_UI_InkSnap": {
+  "reel": "audio/previews/SPK_REEL_01_UI_InkSnap.mp3",
+  "duration": 67.3,
+  "cues": [
+   {
+    "t": 0.5,
+    "file": "ui/SPK_UI_Back_01_v01.wav",
+    "label": "SPK_UI_Back_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 1.41,
+    "file": "ui/SPK_UI_Back_02_v01.wav",
+    "label": "SPK_UI_Back_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 2.89,
+    "file": "ui/SPK_UI_Challenge_Complete_v01.wav",
+    "label": "SPK_UI_Challenge_Complete_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 4.81,
+    "file": "ui/SPK_UI_Challenge_Progress_v01.wav",
+    "label": "SPK_UI_Challenge_Progress_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 6.57,
+    "file": "ui/SPK_UI_Close_Panel_v01.wav",
+    "label": "SPK_UI_Close_Panel_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 8.12,
+    "file": "ui/SPK_UI_Coin_Gain_01_v01.wav",
+    "label": "SPK_UI_Coin_Gain_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 9.04,
+    "file": "ui/SPK_UI_Coin_Gain_02_v01.wav",
+    "label": "SPK_UI_Coin_Gain_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 10.0,
+    "file": "ui/SPK_UI_Coin_Gain_03_v01.wav",
+    "label": "SPK_UI_Coin_Gain_03_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 10.89,
+    "file": "ui/SPK_UI_Coin_Gain_04_v01.wav",
+    "label": "SPK_UI_Coin_Gain_04_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 12.4,
+    "file": "ui/SPK_UI_Countdown_Final_v01.wav",
+    "label": "SPK_UI_Countdown_Final_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 14.47,
+    "file": "ui/SPK_UI_Countdown_Tick_01_v01.wav",
+    "label": "SPK_UI_Countdown_Tick_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 15.36,
+    "file": "ui/SPK_UI_Countdown_Tick_02_v01.wav",
+    "label": "SPK_UI_Countdown_Tick_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 16.8,
+    "file": "ui/SPK_UI_Error_v01.wav",
+    "label": "SPK_UI_Error_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 18.31,
+    "file": "ui/SPK_UI_Focus_Controller_01_v01.wav",
+    "label": "SPK_UI_Focus_Controller_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 19.26,
+    "file": "ui/SPK_UI_Focus_Controller_02_v01.wav",
+    "label": "SPK_UI_Focus_Controller_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 20.22,
+    "file": "ui/SPK_UI_Focus_Controller_03_v01.wav",
+    "label": "SPK_UI_Focus_Controller_03_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 21.68,
+    "file": "ui/SPK_UI_Hover_Subtle_01_v01.wav",
+    "label": "SPK_UI_Hover_Subtle_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 22.44,
+    "file": "ui/SPK_UI_Hover_Subtle_02_v01.wav",
+    "label": "SPK_UI_Hover_Subtle_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 23.2,
+    "file": "ui/SPK_UI_Hover_Subtle_03_v01.wav",
+    "label": "SPK_UI_Hover_Subtle_03_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 24.51,
+    "file": "ui/SPK_UI_Leader_Change_v01.wav",
+    "label": "SPK_UI_Leader_Change_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 26.16,
+    "file": "ui/SPK_UI_Level_Up_v01.wav",
+    "label": "SPK_UI_Level_Up_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 29.24,
+    "file": "ui/SPK_UI_MatchFound_v01.wav",
+    "label": "SPK_UI_MatchFound_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 31.98,
+    "file": "ui/SPK_UI_Open_Panel_v01.wav",
+    "label": "SPK_UI_Open_Panel_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 33.54,
+    "file": "ui/SPK_UI_Press_Primary_01_v01.wav",
+    "label": "SPK_UI_Press_Primary_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 34.4,
+    "file": "ui/SPK_UI_Press_Primary_02_v01.wav",
+    "label": "SPK_UI_Press_Primary_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 35.28,
+    "file": "ui/SPK_UI_Press_Primary_03_v01.wav",
+    "label": "SPK_UI_Press_Primary_03_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 36.69,
+    "file": "ui/SPK_UI_Press_Secondary_01_v01.wav",
+    "label": "SPK_UI_Press_Secondary_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 37.57,
+    "file": "ui/SPK_UI_Press_Secondary_02_v01.wav",
+    "label": "SPK_UI_Press_Secondary_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 38.43,
+    "file": "ui/SPK_UI_Press_Secondary_03_v01.wav",
+    "label": "SPK_UI_Press_Secondary_03_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 39.84,
+    "file": "ui/SPK_UI_Ready_Lock_v01.wav",
+    "label": "SPK_UI_Ready_Lock_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 41.99,
+    "file": "ui/SPK_UI_Reward_Unlock_v01.wav",
+    "label": "SPK_UI_Reward_Unlock_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 44.76,
+    "file": "ui/SPK_UI_Save_v01.wav",
+    "label": "SPK_UI_Save_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 46.34,
+    "file": "ui/SPK_UI_Score_Gain_01_v01.wav",
+    "label": "SPK_UI_Score_Gain_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 47.36,
+    "file": "ui/SPK_UI_Score_Gain_02_v01.wav",
+    "label": "SPK_UI_Score_Gain_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 48.35,
+    "file": "ui/SPK_UI_Score_Gain_03_v01.wav",
+    "label": "SPK_UI_Score_Gain_03_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 49.35,
+    "file": "ui/SPK_UI_Score_Gain_04_v01.wav",
+    "label": "SPK_UI_Score_Gain_04_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 50.89,
+    "file": "ui/SPK_UI_Select_01_v01.wav",
+    "label": "SPK_UI_Select_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 52.01,
+    "file": "ui/SPK_UI_Select_02_v01.wav",
+    "label": "SPK_UI_Select_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 53.13,
+    "file": "ui/SPK_UI_Select_03_v01.wav",
+    "label": "SPK_UI_Select_03_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 54.81,
+    "file": "ui/SPK_UI_Success_v01.wav",
+    "label": "SPK_UI_Success_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 56.72,
+    "file": "ui/SPK_UI_Tab_01_v01.wav",
+    "label": "SPK_UI_Tab_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 57.49,
+    "file": "ui/SPK_UI_Tab_02_v01.wav",
+    "label": "SPK_UI_Tab_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 58.3,
+    "file": "ui/SPK_UI_Tab_03_v01.wav",
+    "label": "SPK_UI_Tab_03_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 59.62,
+    "file": "ui/SPK_UI_Toast_v01.wav",
+    "label": "SPK_UI_Toast_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 61.7,
+    "file": "ui/SPK_UI_Warning_v01.wav",
+    "label": "SPK_UI_Warning_v01",
+    "status": "REVIEW",
+    "review": "REVISE"
+   },
+   {
+    "t": 63.35,
+    "file": "ui/SPK_UI_XP_Gain_01_v01.wav",
+    "label": "SPK_UI_XP_Gain_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 64.49,
+    "file": "ui/SPK_UI_XP_Gain_02_v01.wav",
+    "label": "SPK_UI_XP_Gain_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 65.65,
+    "file": "ui/SPK_UI_XP_Gain_03_v01.wav",
+    "label": "SPK_UI_XP_Gain_03_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   }
+  ]
+ },
+ "02_Keep_Pumpkin": {
+  "reel": "audio/previews/SPK_REEL_02_Keep_Pumpkin.mp3",
+  "duration": 90.5,
+  "cues": [
+   {
+    "t": 0.5,
+    "file": "keep/SPK_KEEP_Carry_Loop_Subtle_v01.wav",
+    "label": "SPK_KEEP_Carry_Loop_Subtle_v01 (loop x3)",
+    "status": "REVIEW",
+    "review": "REVISE"
+   },
+   {
+    "t": 19.5,
+    "file": "keep/SPK_KEEP_Carry_Start_v01.wav",
+    "label": "SPK_KEEP_Carry_Start_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 21.43,
+    "file": "keep/SPK_KEEP_ForcedDrop_v01.wav",
+    "label": "SPK_KEEP_ForcedDrop_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 23.51,
+    "file": "keep/SPK_KEEP_HeavyThrow_Charge_v01.wav",
+    "label": "SPK_KEEP_HeavyThrow_Charge_v01",
+    "status": "REVIEW",
+    "review": "REVISE"
+   },
+   {
+    "t": 26.11,
+    "file": "keep/SPK_KEEP_HeavyThrow_Release_v01.wav",
+    "label": "SPK_KEEP_HeavyThrow_Release_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 27.8,
+    "file": "keep/SPK_KEEP_Impact_Heavy_01_v01.wav",
+    "label": "SPK_KEEP_Impact_Heavy_01_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 28.9,
+    "file": "keep/SPK_KEEP_Impact_Heavy_02_v01.wav",
+    "label": "SPK_KEEP_Impact_Heavy_02_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 30.52,
+    "file": "keep/SPK_KEEP_Impact_Light_01_v01.wav",
+    "label": "SPK_KEEP_Impact_Light_01_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 31.49,
+    "file": "keep/SPK_KEEP_Impact_Light_02_v01.wav",
+    "label": "SPK_KEEP_Impact_Light_02_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 32.42,
+    "file": "keep/SPK_KEEP_Impact_Light_03_v01.wav",
+    "label": "SPK_KEEP_Impact_Light_03_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 33.91,
+    "file": "keep/SPK_KEEP_LeaderChange_v01.wav",
+    "label": "SPK_KEEP_LeaderChange_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 36.43,
+    "file": "keep/SPK_KEEP_LeaderLost_v01.wav",
+    "label": "SPK_KEEP_LeaderLost_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 38.43,
+    "file": "keep/SPK_KEEP_LitFuse_Burst_v01.wav",
+    "label": "SPK_KEEP_LitFuse_Burst_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 41.04,
+    "file": "keep/SPK_KEEP_LitFuse_Stage1_v01.wav",
+    "label": "SPK_KEEP_LitFuse_Stage1_v01 (loop x3)",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 54.04,
+    "file": "keep/SPK_KEEP_LitFuse_Stage2_v01.wav",
+    "label": "SPK_KEEP_LitFuse_Stage2_v01 (loop x3)",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 64.04,
+    "file": "keep/SPK_KEEP_LitFuse_Stage3_v01.wav",
+    "label": "SPK_KEEP_LitFuse_Stage3_v01 (loop x3)",
+    "status": "REVIEW",
+    "review": "REVISE"
+   },
+   {
+    "t": 71.04,
+    "file": "keep/SPK_KEEP_NewCarrier_01_v01.wav",
+    "label": "SPK_KEEP_NewCarrier_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 72.03,
+    "file": "keep/SPK_KEEP_NewCarrier_02_v01.wav",
+    "label": "SPK_KEEP_NewCarrier_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 73.57,
+    "file": "keep/SPK_KEEP_Pickup_01_v01.wav",
+    "label": "SPK_KEEP_Pickup_01_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 74.6,
+    "file": "keep/SPK_KEEP_Pickup_02_v01.wav",
+    "label": "SPK_KEEP_Pickup_02_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 75.66,
+    "file": "keep/SPK_KEEP_Pickup_03_v01.wav",
+    "label": "SPK_KEEP_Pickup_03_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 77.26,
+    "file": "keep/SPK_KEEP_Pumpkin_Appear_v01.wav",
+    "label": "SPK_KEEP_Pumpkin_Appear_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 80.0,
+    "file": "keep/SPK_KEEP_Pumpkin_Reset_v01.wav",
+    "label": "SPK_KEEP_Pumpkin_Reset_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 82.19,
+    "file": "keep/SPK_KEEP_QuickThrow_01_v01.wav",
+    "label": "SPK_KEEP_QuickThrow_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 83.12,
+    "file": "keep/SPK_KEEP_QuickThrow_02_v01.wav",
+    "label": "SPK_KEEP_QuickThrow_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 84.59,
+    "file": "keep/SPK_KEEP_Regrab_SamePlayer_v01.wav",
+    "label": "SPK_KEEP_Regrab_SamePlayer_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 86.27,
+    "file": "keep/SPK_KEEP_ScoreTick_Subtle_01_v01.wav",
+    "label": "SPK_KEEP_ScoreTick_Subtle_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 87.2,
+    "file": "keep/SPK_KEEP_ScoreTick_Subtle_02_v01.wav",
+    "label": "SPK_KEEP_ScoreTick_Subtle_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 88.12,
+    "file": "keep/SPK_KEEP_ScoreTick_Subtle_03_v01.wav",
+    "label": "SPK_KEEP_ScoreTick_Subtle_03_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 89.03,
+    "file": "keep/SPK_KEEP_ScoreTick_Subtle_04_v01.wav",
+    "label": "SPK_KEEP_ScoreTick_Subtle_04_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   }
+  ]
+ },
+ "03_Match_Lifecycle": {
+  "reel": "audio/previews/SPK_REEL_03_Match_Lifecycle.mp3",
+  "duration": 73.5,
+  "cues": [
+   {
+    "t": 0.5,
+    "file": "match/SPK_MAP_CS_BellStinger_v01.wav",
+    "label": "SPK_MAP_CS_BellStinger_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 6.03,
+    "file": "match/SPK_MAP_CS_BellToll_v01.wav",
+    "label": "SPK_MAP_CS_BellToll_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 13.04,
+    "file": "match/SPK_MAP_CS_IntroSting_v01.wav",
+    "label": "SPK_MAP_CS_IntroSting_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 17.76,
+    "file": "match/SPK_MAP_CS_LanternIgnite_v01.wav",
+    "label": "SPK_MAP_CS_LanternIgnite_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 20.59,
+    "file": "match/SPK_MAP_CS_OutroSting_v01.wav",
+    "label": "SPK_MAP_CS_OutroSting_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 25.13,
+    "file": "match/SPK_MATCH_Countdown_1_v01.wav",
+    "label": "SPK_MATCH_Countdown_1_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 26.94,
+    "file": "match/SPK_MATCH_Countdown_2_v01.wav",
+    "label": "SPK_MATCH_Countdown_2_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 28.78,
+    "file": "match/SPK_MATCH_Countdown_3_v01.wav",
+    "label": "SPK_MATCH_Countdown_3_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 30.61,
+    "file": "match/SPK_MATCH_End_v01.wav",
+    "label": "SPK_MATCH_End_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 34.98,
+    "file": "match/SPK_MATCH_Final10_v01.wav",
+    "label": "SPK_MATCH_Final10_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 37.38,
+    "file": "match/SPK_MATCH_Final10_Tick_01_v01.wav",
+    "label": "SPK_MATCH_Final10_Tick_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 38.33,
+    "file": "match/SPK_MATCH_Final10_Tick_02_v01.wav",
+    "label": "SPK_MATCH_Final10_Tick_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 39.8,
+    "file": "match/SPK_MATCH_Final30_v01.wav",
+    "label": "SPK_MATCH_Final30_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 44.06,
+    "file": "match/SPK_MATCH_Intermission_Start_v01.wav",
+    "label": "SPK_MATCH_Intermission_Start_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 46.78,
+    "file": "match/SPK_MATCH_Live_Start_v01.wav",
+    "label": "SPK_MATCH_Live_Start_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 49.56,
+    "file": "match/SPK_MATCH_Loadout_Open_v01.wav",
+    "label": "SPK_MATCH_Loadout_Open_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 52.17,
+    "file": "match/SPK_MATCH_PlayNext_v01.wav",
+    "label": "SPK_MATCH_PlayNext_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 54.09,
+    "file": "match/SPK_MATCH_Ready_All_v01.wav",
+    "label": "SPK_MATCH_Ready_All_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 56.57,
+    "file": "match/SPK_MATCH_ReturnSocial_v01.wav",
+    "label": "SPK_MATCH_ReturnSocial_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 59.41,
+    "file": "match/SPK_MATCH_Rewards_v01.wav",
+    "label": "SPK_MATCH_Rewards_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 62.02,
+    "file": "match/SPK_MATCH_Scoreboard_v01.wav",
+    "label": "SPK_MATCH_Scoreboard_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 63.9,
+    "file": "match/SPK_MATCH_Top3_First_v01.wav",
+    "label": "SPK_MATCH_Top3_First_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 67.91,
+    "file": "match/SPK_MATCH_Top3_Second_v01.wav",
+    "label": "SPK_MATCH_Top3_Second_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 70.86,
+    "file": "match/SPK_MATCH_Top3_Third_v01.wav",
+    "label": "SPK_MATCH_Top3_Third_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   }
+  ]
+ },
+ "04_Monster_Attacks": {
+  "reel": "audio/previews/SPK_REEL_04_Monster_Attacks.mp3",
+  "duration": 41.3,
+  "cues": [
+   {
+    "t": 0.5,
+    "file": "monsters/ghost/SPK_MON_Ghost_Phase_End_01_v01.wav",
+    "label": "SPK_MON_Ghost_Phase_End_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 1.81,
+    "file": "monsters/ghost/SPK_MON_Ghost_Phase_End_02_v01.wav",
+    "label": "SPK_MON_Ghost_Phase_End_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 3.64,
+    "file": "monsters/ghost/SPK_MON_Ghost_Phase_Loop_v01.wav",
+    "label": "SPK_MON_Ghost_Phase_Loop_v01 (loop x3)",
+    "status": "REVIEW",
+    "review": "REVISE"
+   },
+   {
+    "t": 8.24,
+    "file": "monsters/ghost/SPK_MON_Ghost_Phase_Start_01_v01.wav",
+    "label": "SPK_MON_Ghost_Phase_Start_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 9.54,
+    "file": "monsters/ghost/SPK_MON_Ghost_Phase_Start_02_v01.wav",
+    "label": "SPK_MON_Ghost_Phase_Start_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 11.39,
+    "file": "monsters/skeleton/SPK_MON_Skeleton_RattleApart_Burst_01_v01.wav",
+    "label": "SPK_MON_Skeleton_RattleApart_Burst_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 12.53,
+    "file": "monsters/skeleton/SPK_MON_Skeleton_RattleApart_Burst_02_v01.wav",
+    "label": "SPK_MON_Skeleton_RattleApart_Burst_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 14.19,
+    "file": "monsters/skeleton/SPK_MON_Skeleton_RattleApart_Reform_01_v01.wav",
+    "label": "SPK_MON_Skeleton_RattleApart_Reform_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 15.21,
+    "file": "monsters/skeleton/SPK_MON_Skeleton_RattleApart_Reform_02_v01.wav",
+    "label": "SPK_MON_Skeleton_RattleApart_Reform_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 16.79,
+    "file": "monsters/skeleton/SPK_MON_Skeleton_RattleApart_Start_01_v01.wav",
+    "label": "SPK_MON_Skeleton_RattleApart_Start_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 17.93,
+    "file": "monsters/skeleton/SPK_MON_Skeleton_RattleApart_Start_02_v01.wav",
+    "label": "SPK_MON_Skeleton_RattleApart_Start_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 19.62,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Pounce_Air_01_v01.wav",
+    "label": "SPK_MON_Werewolf_Pounce_Air_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 20.71,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Pounce_Air_02_v01.wav",
+    "label": "SPK_MON_Werewolf_Pounce_Air_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 22.38,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Pounce_Hit_01_v01.wav",
+    "label": "SPK_MON_Werewolf_Pounce_Hit_01_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 23.27,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Pounce_Hit_02_v01.wav",
+    "label": "SPK_MON_Werewolf_Pounce_Hit_02_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 24.72,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Pounce_Land_01_v01.wav",
+    "label": "SPK_MON_Werewolf_Pounce_Land_01_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 25.65,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Pounce_Land_02_v01.wav",
+    "label": "SPK_MON_Werewolf_Pounce_Land_02_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 26.55,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Pounce_Land_03_v01.wav",
+    "label": "SPK_MON_Werewolf_Pounce_Land_03_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 28.02,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Pounce_Start_01_v01.wav",
+    "label": "SPK_MON_Werewolf_Pounce_Start_01_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 29.02,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Pounce_Start_02_v01.wav",
+    "label": "SPK_MON_Werewolf_Pounce_Start_02_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 30.57,
+    "file": "monsters/witch/SPK_MON_Witch_HexGust_Cast_01_v01.wav",
+    "label": "SPK_MON_Witch_HexGust_Cast_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 32.23,
+    "file": "monsters/witch/SPK_MON_Witch_HexGust_Cast_02_v01.wav",
+    "label": "SPK_MON_Witch_HexGust_Cast_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 34.54,
+    "file": "monsters/witch/SPK_MON_Witch_HexGust_Impact_01_v01.wav",
+    "label": "SPK_MON_Witch_HexGust_Impact_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 36.13,
+    "file": "monsters/witch/SPK_MON_Witch_HexGust_Impact_02_v01.wav",
+    "label": "SPK_MON_Witch_HexGust_Impact_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 38.27,
+    "file": "monsters/witch/SPK_MON_Witch_HexGust_Travel_01_v01.wav",
+    "label": "SPK_MON_Witch_HexGust_Travel_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 39.49,
+    "file": "monsters/witch/SPK_MON_Witch_HexGust_Travel_02_v01.wav",
+    "label": "SPK_MON_Witch_HexGust_Travel_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   }
+  ]
+ },
+ "05_Monster_Presentation": {
+  "reel": "audio/previews/SPK_REEL_05_Monster_Presentation.mp3",
+  "duration": 42.2,
+  "cues": [
+   {
+    "t": 0.5,
+    "file": "monsters/ghost/SPK_MON_Ghost_Footstep_01_v01.wav",
+    "label": "SPK_MON_Ghost_Footstep_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 1.47,
+    "file": "monsters/ghost/SPK_MON_Ghost_Footstep_02_v01.wav",
+    "label": "SPK_MON_Ghost_Footstep_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 2.44,
+    "file": "monsters/ghost/SPK_MON_Ghost_Footstep_03_v01.wav",
+    "label": "SPK_MON_Ghost_Footstep_03_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 3.41,
+    "file": "monsters/ghost/SPK_MON_Ghost_Footstep_04_v01.wav",
+    "label": "SPK_MON_Ghost_Footstep_04_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 4.93,
+    "file": "monsters/ghost/SPK_MON_Ghost_ResultPose_v01.wav",
+    "label": "SPK_MON_Ghost_ResultPose_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 7.41,
+    "file": "monsters/ghost/SPK_MON_Ghost_Select_v01.wav",
+    "label": "SPK_MON_Ghost_Select_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 9.86,
+    "file": "monsters/ghost/SPK_MON_Ghost_Spawn_v01.wav",
+    "label": "SPK_MON_Ghost_Spawn_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 12.36,
+    "file": "monsters/skeleton/SPK_MON_Skeleton_Footstep_01_v01.wav",
+    "label": "SPK_MON_Skeleton_Footstep_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 12.96,
+    "file": "monsters/skeleton/SPK_MON_Skeleton_Footstep_02_v01.wav",
+    "label": "SPK_MON_Skeleton_Footstep_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 13.56,
+    "file": "monsters/skeleton/SPK_MON_Skeleton_Footstep_03_v01.wav",
+    "label": "SPK_MON_Skeleton_Footstep_03_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 14.16,
+    "file": "monsters/skeleton/SPK_MON_Skeleton_Footstep_04_v01.wav",
+    "label": "SPK_MON_Skeleton_Footstep_04_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 15.31,
+    "file": "monsters/skeleton/SPK_MON_Skeleton_ResultPose_v01.wav",
+    "label": "SPK_MON_Skeleton_ResultPose_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 17.78,
+    "file": "monsters/skeleton/SPK_MON_Skeleton_Select_v01.wav",
+    "label": "SPK_MON_Skeleton_Select_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 19.4,
+    "file": "monsters/skeleton/SPK_MON_Skeleton_Spawn_v01.wav",
+    "label": "SPK_MON_Skeleton_Spawn_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 21.08,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Footstep_01_v01.wav",
+    "label": "SPK_MON_Werewolf_Footstep_01_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 21.68,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Footstep_02_v01.wav",
+    "label": "SPK_MON_Werewolf_Footstep_02_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 22.27,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Footstep_03_v01.wav",
+    "label": "SPK_MON_Werewolf_Footstep_03_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 22.86,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Footstep_04_v01.wav",
+    "label": "SPK_MON_Werewolf_Footstep_04_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 24.0,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_ResultPose_v01.wav",
+    "label": "SPK_MON_Werewolf_ResultPose_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 26.48,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Select_v01.wav",
+    "label": "SPK_MON_Werewolf_Select_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 28.9,
+    "file": "monsters/werewolf/SPK_MON_Werewolf_Spawn_v01.wav",
+    "label": "SPK_MON_Werewolf_Spawn_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 31.37,
+    "file": "monsters/witch/SPK_MON_Witch_Footstep_01_v01.wav",
+    "label": "SPK_MON_Witch_Footstep_01_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 31.97,
+    "file": "monsters/witch/SPK_MON_Witch_Footstep_02_v01.wav",
+    "label": "SPK_MON_Witch_Footstep_02_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 32.57,
+    "file": "monsters/witch/SPK_MON_Witch_Footstep_03_v01.wav",
+    "label": "SPK_MON_Witch_Footstep_03_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 33.17,
+    "file": "monsters/witch/SPK_MON_Witch_Footstep_04_v01.wav",
+    "label": "SPK_MON_Witch_Footstep_04_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 34.32,
+    "file": "monsters/witch/SPK_MON_Witch_ResultPose_v01.wav",
+    "label": "SPK_MON_Witch_ResultPose_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 36.88,
+    "file": "monsters/witch/SPK_MON_Witch_Select_v01.wav",
+    "label": "SPK_MON_Witch_Select_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 39.51,
+    "file": "monsters/witch/SPK_MON_Witch_Spawn_v01.wav",
+    "label": "SPK_MON_Witch_Spawn_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   }
+  ]
+ },
+ "06_Ambience_OneShots_Tutorial": {
+  "reel": "audio/previews/SPK_REEL_06_Ambience_OneShots_Tutorial.mp3",
+  "duration": 64.7,
+  "cues": [
+   {
+    "t": 0.5,
+    "file": "ambience/crooked-suburb/SPK_AMB_CrookedSuburb_DistantDoor_01_v01.wav",
+    "label": "SPK_AMB_CrookedSuburb_DistantDoor_01_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 3.33,
+    "file": "ambience/crooked-suburb/SPK_AMB_CrookedSuburb_DistantDoor_02_v01.wav",
+    "label": "SPK_AMB_CrookedSuburb_DistantDoor_02_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 6.75,
+    "file": "ambience/crooked-suburb/SPK_AMB_CrookedSuburb_SignCreak_01_v01.wav",
+    "label": "SPK_AMB_CrookedSuburb_SignCreak_01_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 9.72,
+    "file": "ambience/crooked-suburb/SPK_AMB_CrookedSuburb_SignCreak_02_v01.wav",
+    "label": "SPK_AMB_CrookedSuburb_SignCreak_02_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 13.16,
+    "file": "ambience/hub/SPK_AMB_Hub_DistantBell_01_v01.wav",
+    "label": "SPK_AMB_Hub_DistantBell_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 18.62,
+    "file": "ambience/hub/SPK_AMB_Hub_DistantBell_02_v01.wav",
+    "label": "SPK_AMB_Hub_DistantBell_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 24.49,
+    "file": "ambience/hub/SPK_AMB_Hub_LeafRustle_01_v01.wav",
+    "label": "SPK_AMB_Hub_LeafRustle_01_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 26.88,
+    "file": "ambience/hub/SPK_AMB_Hub_LeafRustle_02_v01.wav",
+    "label": "SPK_AMB_Hub_LeafRustle_02_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 29.56,
+    "file": "ambience/hub/SPK_AMB_Hub_LeafRustle_03_v01.wav",
+    "label": "SPK_AMB_Hub_LeafRustle_03_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 32.75,
+    "file": "ambience/hub/SPK_AMB_Hub_WindChime_01_v01.wav",
+    "label": "SPK_AMB_Hub_WindChime_01_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 37.19,
+    "file": "ambience/hub/SPK_AMB_Hub_WindChime_02_v01.wav",
+    "label": "SPK_AMB_Hub_WindChime_02_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 41.81,
+    "file": "ambience/hub/SPK_AMB_Hub_WoodCreak_01_v01.wav",
+    "label": "SPK_AMB_Hub_WoodCreak_01_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 44.38,
+    "file": "ambience/hub/SPK_AMB_Hub_WoodCreak_02_v01.wav",
+    "label": "SPK_AMB_Hub_WoodCreak_02_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 46.73,
+    "file": "ambience/hub/SPK_AMB_Hub_WoodCreak_03_v01.wav",
+    "label": "SPK_AMB_Hub_WoodCreak_03_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 49.86,
+    "file": "ambience/beginner/SPK_AMB_Yard_FenceCreak_01_v01.wav",
+    "label": "SPK_AMB_Yard_FenceCreak_01_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 52.42,
+    "file": "ambience/beginner/SPK_AMB_Yard_FenceCreak_02_v01.wav",
+    "label": "SPK_AMB_Yard_FenceCreak_02_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 55.48,
+    "file": "ambience/beginner/SPK_YARD_Scarecrow_Tumble_01_v01.wav",
+    "label": "SPK_YARD_Scarecrow_Tumble_01_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 56.61,
+    "file": "ambience/beginner/SPK_YARD_Scarecrow_Tumble_02_v01.wav",
+    "label": "SPK_YARD_Scarecrow_Tumble_02_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 58.29,
+    "file": "ambience/beginner/SPK_YARD_Tutorial_Hint_v01.wav",
+    "label": "SPK_YARD_Tutorial_Hint_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 60.37,
+    "file": "ambience/beginner/SPK_YARD_Tutorial_Objective_v01.wav",
+    "label": "SPK_YARD_Tutorial_Objective_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   },
+   {
+    "t": 62.45,
+    "file": "ambience/beginner/SPK_YARD_Tutorial_StepComplete_v01.wav",
+    "label": "SPK_YARD_Tutorial_StepComplete_v01",
+    "status": "REVIEW",
+    "review": "KEEP"
+   }
+  ]
+ },
+ "07_Ambience_Beds": {
+  "reel": "audio/previews/SPK_REEL_07_Ambience_Beds.mp3",
+  "duration": 120.5,
+  "cues": [
+   {
+    "t": 0.5,
+    "file": "ambience/crooked-suburb/SPK_AMB_CrookedSuburb_Bed_v01.wav",
+    "label": "SPK_AMB_CrookedSuburb_Bed_v01 (10 s, then seam: last 6 s -> first 6 s)",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 24.5,
+    "file": "ambience/crooked-suburb/SPK_AMB_CrookedSuburb_Town_v01.wav",
+    "label": "SPK_AMB_CrookedSuburb_Town_v01 (10 s, then seam: last 6 s -> first 6 s)",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 48.5,
+    "file": "ambience/crooked-suburb/SPK_AMB_CrookedSuburb_Woods_v01.wav",
+    "label": "SPK_AMB_CrookedSuburb_Woods_v01 (10 s, then seam: last 6 s -> first 6 s)",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 72.5,
+    "file": "ambience/hub/SPK_AMB_Hub_Bed_v01.wav",
+    "label": "SPK_AMB_Hub_Bed_v01 (10 s, then seam: last 6 s -> first 6 s)",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   },
+   {
+    "t": 96.5,
+    "file": "ambience/beginner/SPK_AMB_Yard_Bed_v01.wav",
+    "label": "SPK_AMB_Yard_Bed_v01 (10 s, then seam: last 6 s -> first 6 s)",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   }
+  ]
+ },
+ "08_Music_Sketch": {
+  "reel": "audio/previews/SPK_REEL_08_Music_Sketch.mp3",
+  "duration": 23.0,
+  "cues": [
+   {
+    "t": 0.5,
+    "file": "music/SPK_MUS_Motif_Sketch_v01.wav",
+    "label": "SPK_MUS_Motif_Sketch_v01",
+    "status": "PROTOTYPE",
+    "review": "TEMP"
+   }
+  ]
+ }
+}
