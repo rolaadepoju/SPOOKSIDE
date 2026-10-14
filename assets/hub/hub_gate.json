@@ -1,0 +1,116 @@
+{
+  "asset": "HUB_Gate",
+  "role": "The Hub's Gate (Current Game portal); replaces TEMP_GateStandIn in Maps/HubPlaza",
+  "source": "art/blender/hub/HUB_Gate.blend",
+  "builder": "tools/blender/hub/build_hub_gate.py",
+  "material": "M_CS_Kit2 (the imported CS_KitAtlas2 SurfaceAppearance; nothing new to upload)",
+  "board": {
+    "socket": "BoardSocket",
+    "faceSizeStuds": [
+      3.2,
+      2.0
+    ],
+    "faces": "-Z in Roblox (front)"
+  },
+  "imported": false,
+  "validation": {
+    "name": "HUB_Gate",
+    "status": "modeled",
+    "atlas": 2,
+    "triangles": 6254,
+    "budget": 9000,
+    "materials": 1,
+    "nonManifoldEdges": 0,
+    "inwardIslands": 0,
+    "exposedInwardIslands": 0,
+    "openIslands": 0,
+    "sizeStuds": [
+      18.95,
+      21.52,
+      5.5
+    ],
+    "bounds": {
+      "minX": -8.0,
+      "maxX": 10.95,
+      "minY": -3.0,
+      "maxY": 2.5,
+      "minZ": 0.0,
+      "maxZ": 21.52
+    },
+    "sockets": {
+      "PortalCentre": [
+        -0.0,
+        5.5,
+        -0.6
+      ],
+      "GateLight": [
+        -0.0,
+        9.0,
+        -3.2
+      ],
+      "BoardSocket": [
+        -9.0,
+        3.5,
+        -1.78
+      ]
+    },
+    "pivot": "base",
+    "groundSnap": 0.0,
+    "collision": "mesh CanCollide off (MapOccluder for the camera); colliders below; the arch opening is walkable and the veil never collides",
+    "collider": {
+      "pillars": [
+        {
+          "centre": [
+            6.3,
+            6.6,
+            0
+          ],
+          "size": [
+            3.3,
+            13.2,
+            3.3
+          ]
+        },
+        {
+          "centre": [
+            -6.3,
+            6.6,
+            0
+          ],
+          "size": [
+            3.3,
+            13.2,
+            3.3
+          ]
+        }
+      ],
+      "boardPosts": {
+        "centre": [
+          -9.0,
+          2.45,
+          -1.48
+        ],
+        "size": [
+          3.4,
+          4.9,
+          0.4
+        ]
+      },
+      "steps": {
+        "centre": [
+          0,
+          0.22,
+          -0.9
+        ],
+        "size": [
+          15.0,
+          0.44,
+          4.2
+        ]
+      }
+    },
+    "export": "art/export/hub/HUB_Gate_NoMat.fbx",
+    "problems": [],
+    "result": "PASS"
+  }
+}
