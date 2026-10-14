@@ -1,0 +1,235 @@
+/* Midnight Paper & Ink V1: static-mockup implementation of the SPOOKSIDE UI system.
+   Mirrors docs/ui/UI_TOKENS_V1.md and docs/ui/UI_COMPONENT_LIBRARY_V1.md one to one.
+   Mockup code only: never shipped, never wired into the game. WIP, NOT APPROVED. */
+
+:root {
+  /* Night: the moonlit dark family. Low-chroma blue-ink, matched to the render backgrounds. */
+  --deep-moon: #0E1018; --moon-base: #151827; --night: #1E2336; --night-raised: #2A3048; --night-line: #3A4260;
+  /* Paper: the storybook family. Menus are paper you hold. */
+  --paper: #EFE3CA; --paper-raised: #F8F0DE; --paper-shade: #D9C9A8; --paper-line: #BCA986;
+  /* Ink: text on paper, and every plate. */
+  --ink: #1B1626; --ink-2: #4A4258; --ink-muted: #5E5669;
+  --bone: #F3E9D6; --moon-text: #B9C0D8; --moon-muted: #8A91AB;
+  /* Light */
+  --candle: #F6C55E; --candle-bright: #FFE29A; --candle-deep: #C98E2A;
+  --teal: #5BB8B0; --teal-ink: #1F6E69; --teal-deep: #13283A; --blue: #8FB4F0; --blue-ink: #2F5FA8;
+  --plum-haze: #3B2552; --plum-deep: #24162F;
+  --pumpkin: #F27A1F;
+  /* States */
+  --rose: #F26B82; --rose-ink: #B02A44; --moss: #7DCB7A; --moss-ink: #276A31; --amber: #F0A040; --amber-ink: #84500C;
+  --locked: #5C5568;
+  /* Economy and progress */
+  --copper: #D08A45; --patina: #7CC9AE; --coin-dark: #6B3A17; --silver: #C9CFE0;
+
+  /* Type families. Figtree stands in for Builder Sans (Roblox built-in, not in browsers). */
+  --f-display: "Merriweather", Georgia, serif;
+  --f-ui: "Figtree", "Builder Sans", system-ui, sans-serif;
+  --f-note: "Patrick Hand", "Comic Sans MS", cursive;
+
+  /* Type sizes: Desktop mode (1920x1080 reference). */
+  --fs-display: 88px; --fs-hero: 64px; --fs-title: 40px; --fs-section: 18px; --fs-body: 20px; --fs-compact: 17px;
+  --fs-caption: 15px; --fs-button: 22px; --fs-hud-num: 40px; --fs-hud-label: 14px; --fs-score: 28px; --fs-timer: 48px;
+  --fs-currency: 20px; --fs-rank: 24px; --fs-note: 22px;
+
+  /* Shape */
+  --cut-s: 6px; --cut-m: 10px; --cut-l: 16px; --bw: 3px;
+  --plate-s: 3px 4px; --plate-m: 4px 6px; --plate-l: 6px 10px;
+}
+/* Platform modes (Figma variable modes): phone 844x390 pt reference, TV 1920x1080 at ten feet. */
+.phone {
+  --fs-display: 44px; --fs-hero: 34px; --fs-title: 24px; --fs-section: 13px; --fs-body: 15px; --fs-compact: 14px;
+  --fs-caption: 13px; --fs-button: 16px; --fs-hud-num: 24px; --fs-hud-label: 13px; --fs-score: 18px; --fs-timer: 28px;
+  --fs-currency: 15px; --fs-rank: 16px; --fs-note: 16px; --cut-s: 4px; --cut-m: 7px; --cut-l: 10px; --bw: 2px;
+}
+.tv {
+  --fs-display: 104px; --fs-hero: 76px; --fs-title: 48px; --fs-section: 24px; --fs-body: 28px; --fs-compact: 24px;
+  --fs-caption: 22px; --fs-button: 28px; --fs-hud-num: 48px; --fs-hud-label: 20px; --fs-score: 34px; --fs-timer: 56px;
+  --fs-currency: 26px; --fs-rank: 30px; --fs-note: 28px; --cut-m: 12px; --cut-l: 18px; --bw: 4px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #07080C; font-family: var(--f-ui); color: var(--bone); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; }
+.ic { width: 1em; height: 1em; flex: none; display: inline-block; vertical-align: middle; }
+
+/* Board (review canvas, not part of any screen) */
+.board { display: flex; flex-direction: column; gap: 72px; padding: 64px; }
+.lbl { font: 800 15px/1.3 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: #9AA0B8; margin-bottom: 14px; display: flex; gap: 12px; align-items: center; }
+.lbl b { color: #F6C55E; }
+.lbl .wipchip { background: #F6C55E; color: #1B1626; padding: 4px 8px; border-radius: 3px; font-size: 12px; }
+.frame { position: relative; overflow: hidden; background: var(--moon-base); color: var(--bone); flex: none; }
+.frame.f-desk { width: 1920px; height: 1080px; }
+.frame.f-phone { width: 844px; height: 390px; }
+.frame.f-tablet { width: 1180px; height: 820px; }
+.frame.f-sheet { width: 1920px; }
+.wipmark { position: absolute; left: 0; bottom: 0; z-index: 99; font: 800 11px/1 var(--f-ui); letter-spacing: .12em; color: rgba(243,233,214,.55); background: rgba(14,16,24,.7); padding: 6px 10px; text-transform: uppercase; pointer-events: none; }
+
+/* ---------- Type styles ---------- */
+.t-display { font: 900 var(--fs-display)/1.02 var(--f-display); text-transform: uppercase; letter-spacing: .01em; }
+.t-hero { font: 900 var(--fs-hero)/1.05 var(--f-display); text-transform: uppercase; letter-spacing: .005em; }
+.t-title { font: 900 var(--fs-title)/1.12 var(--f-display); }
+.t-section { font: 800 var(--fs-section)/1.2 var(--f-ui); text-transform: uppercase; letter-spacing: .1em; }
+.t-body { font: 500 var(--fs-body)/1.35 var(--f-ui); }
+.t-compact { font: 500 var(--fs-compact)/1.3 var(--f-ui); }
+.t-caption { font: 600 var(--fs-caption)/1.3 var(--f-ui); letter-spacing: .01em; }
+.t-button { font: 800 var(--fs-button)/1 var(--f-ui); text-transform: uppercase; letter-spacing: .06em; }
+.t-hud-num { font: 800 var(--fs-hud-num)/1 var(--f-ui); font-variant-numeric: tabular-nums; }
+.t-hud-label { font: 800 var(--fs-hud-label)/1.1 var(--f-ui); text-transform: uppercase; letter-spacing: .1em; }
+.t-score { font: 800 var(--fs-score)/1 var(--f-ui); font-variant-numeric: tabular-nums; }
+.t-timer { font: 800 var(--fs-timer)/1 var(--f-ui); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.t-currency { font: 800 var(--fs-currency)/1 var(--f-ui); font-variant-numeric: tabular-nums; }
+.t-rank { font: 900 var(--fs-rank)/1.1 var(--f-display); text-transform: uppercase; letter-spacing: .02em; }
+.t-note { font: 400 var(--fs-note)/1.2 var(--f-note); }
+.c-ink { color: var(--ink); } .c-ink2 { color: var(--ink-2); } .c-inkm { color: var(--ink-muted); }
+.c-bone { color: var(--bone); } .c-moon { color: var(--moon-text); } .c-moonm { color: var(--moon-muted); }
+.c-candle { color: var(--candle); } .c-teal { color: var(--teal); } .c-blue { color: var(--blue); } .c-blueink { color: var(--blue-ink); }
+.c-rose { color: var(--rose); } .c-roseink { color: var(--rose-ink); } .c-moss { color: var(--moss); } .c-mossink { color: var(--moss-ink); }
+.c-pumpkin { color: var(--pumpkin); } .c-copper { color: var(--copper); } .c-tealink { color: var(--teal-ink); } .c-amberink { color: var(--amber-ink); }
+
+/* ---------- Shape system ----------
+   .sh is any cut-paper element. Its first child <i class="bg"> draws the ink edge (::before), the
+   fill (::after) and the hard ink plate (drop-shadow). The rough filter gives a hand-cut edge.
+   In Roblox every one of these is a 9-slice image exported from Figma (docs/ui/UI_COMPONENT_LIBRARY_V1.md). */
+.sh { position: relative; isolation: isolate; --fill: var(--paper); --edge: var(--ink); --plate: var(--ink); --pl: var(--plate-m); --cut: var(--cut-m); }
+.sh > .bg { position: absolute; inset: 0; z-index: -1; filter: url(#rough) drop-shadow(var(--pl) 0 var(--plate)); pointer-events: none; }
+.sh > .bg::before, .sh > .bg::after { content: ""; position: absolute; }
+.sh > .bg::before { inset: 0; background: var(--edge); --c: var(--cut); }
+.sh > .bg::after { inset: var(--bw); background: var(--fill); --c: calc(var(--cut) - 1.5px); }
+.sh.flat > .bg { filter: url(#rough); }
+.sh.no-rough > .bg { filter: drop-shadow(var(--pl) 0 var(--plate)); }
+.sh.thin { --bw: 2px; }
+
+/* Shapes */
+.s-panel > .bg::before, .s-panel > .bg::after { clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, calc(var(--c) * .5) 100%, 0 calc(100% - var(--c) * .5)); }
+.s-ticket > .bg::before, .s-ticket > .bg::after { clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c)); }
+.s-plaque > .bg::before, .s-plaque > .bg::after { clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)); }
+.s-tag > .bg::before, .s-tag > .bg::after { clip-path: polygon(calc(var(--c) * 1.8) 0, 100% 0, 100% 100%, calc(var(--c) * 1.8) 100%, 0 50%); }
+.s-rect > .bg::before, .s-rect > .bg::after { clip-path: none; }
+.s-slip > .bg::before, .s-slip > .bg::after { clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 18%, 100% 36%, calc(100% - 7px) 54%, 100% 72%, calc(100% - 5px) 88%, 100% 100%, 0 100%); }
+.s-arch > .bg::before, .s-arch > .bg::after { clip-path: url(#arch); }
+.s-mark > .bg::before, .s-mark > .bg::after { clip-path: url(#bookmark); }
+.s-circle > .bg::before, .s-circle > .bg::after { border-radius: 50%; }
+
+/* Fills */
+.paper { --fill: var(--paper); --edge: var(--ink); color: var(--ink); }
+.paper-raised { --fill: var(--paper-raised); --edge: var(--ink); color: var(--ink); }
+.paper-shade { --fill: var(--paper-shade); --edge: var(--ink); color: var(--ink); }
+.night { --fill: var(--moon-base); --edge: var(--night-line); --plate: rgba(14,16,24,.85); color: var(--bone); }
+.night-glass { --fill: rgba(21,24,39,.86); --edge: rgba(185,192,216,.28); --plate: rgba(14,16,24,.7); --bw: 2px; color: var(--bone); }
+.candle { --fill: var(--candle); --edge: var(--ink); color: var(--ink); }
+.inkfill { --fill: var(--ink); --edge: var(--ink); color: var(--bone); }
+.danger { --fill: var(--paper-raised); --edge: var(--rose-ink); color: var(--rose-ink); }
+.teal-deep { --fill: var(--teal-deep); --edge: var(--silver); --plate: rgba(6,10,16,.9); color: var(--bone); }
+.pumpkin-fill { --fill: var(--pumpkin); --edge: var(--ink); color: var(--ink); }
+.plate-s { --pl: var(--plate-s); } .plate-l { --pl: var(--plate-l); } .no-plate { --plate: transparent; }
+
+/* Focus: the element sits on a glowing candle mat that follows its shape (gamepad + keyboard). */
+.sh > .ring { position: absolute; inset: -9px; z-index: -2; pointer-events: none; filter: url(#rough) drop-shadow(0 0 10px rgba(246,197,94,.75)); }
+.sh > .ring::before { content: ""; position: absolute; inset: 0; background: var(--candle); --c: calc(var(--cut) + 5px); }
+.s-panel > .ring::before { clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, calc(var(--c) * .5) 100%, 0 calc(100% - var(--c) * .5)); }
+.s-ticket > .ring::before { clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c)); }
+.s-plaque > .ring::before { clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)); }
+.s-arch > .ring::before { clip-path: url(#arch); }
+.s-tag > .ring::before { clip-path: polygon(calc(var(--c) * 1.8) 0, 100% 0, 100% 100%, calc(var(--c) * 1.8) 100%, 0 50%); }
+.s-mark > .ring::before { clip-path: url(#bookmark); }
+.s-circle > .ring::before { border-radius: 50%; }
+.s-rect > .ring::before { clip-path: none; }
+
+/* ---------- Buttons ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 64px; padding: 0 30px; white-space: nowrap; --cut: var(--cut-m); }
+.btn .ic { font-size: 26px; }
+.btn.m { height: 52px; padding: 0 22px; --cut: 8px; }
+.btn.m .t-button { font-size: calc(var(--fs-button) * .85); }
+.btn.s { height: 44px; padding: 0 16px; --cut: 6px; gap: 8px; --pl: var(--plate-s); }
+.btn.s .t-button { font-size: calc(var(--fs-button) * .72); }
+.btn.quiet { padding: 0 8px; height: 48px; color: var(--ink); }
+.btn.quiet span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; text-decoration-color: var(--candle-deep); }
+.btn.quiet.on-night { color: var(--bone); }
+.btn.quiet.on-night span { text-decoration-color: var(--candle); }
+.is-hover { transform: translateY(-3px); --pl: var(--plate-l); }
+.candle.is-hover { --fill: #FAD27A; }
+.paper-raised.is-hover { --fill: #FFF8EA; }
+.is-pressed { transform: translate(3px, 4px) scale(.97); --pl: 1px 1px; }
+.candle.is-pressed { --fill: var(--candle-deep); }
+.paper-raised.is-pressed { --fill: var(--paper-shade); }
+.is-disabled { --fill: var(--paper-shade); --edge: var(--ink-muted); --plate: rgba(27,22,38,.35); color: var(--ink-muted); }
+.is-disabled.btn span { text-decoration: line-through 2px; text-decoration-color: rgba(94,86,105,.0); }
+.glyph { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 7px; border-radius: 50%; background: var(--ink); color: var(--bone); font: 800 16px/1 var(--f-ui); }
+.glyph.key { border-radius: 6px; background: var(--paper-raised); color: var(--ink); border: 2px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.glyph.pad-a { background: #3E8E4B; } .glyph.pad-b { background: #B8424F; } .glyph.pad-x { background: #3B6BB8; } .glyph.pad-y { background: #C9A03A; color: var(--ink); }
+.glyph.pad-lb, .glyph.pad-rb { border-radius: 6px; min-width: 40px; font-size: 13px; background: #3A4260; box-shadow: inset 0 0 0 2px #8A91AB; }
+.glyph.pad-lt, .glyph.pad-rt { border-radius: 9px 9px 4px 4px; min-width: 40px; font-size: 13px; background: #3A4260; box-shadow: inset 0 0 0 2px #8A91AB; }
+
+/* Icon button: an inked seal */
+.ibtn { width: 52px; height: 52px; display: inline-flex; align-items: center; justify-content: center; font-size: 26px; --cut: 0px; }
+.ibtn.s { width: 44px; height: 44px; font-size: 22px; }
+
+/* Loader: carved eyes blinking (static mock shows half-lidded) */
+.eyes { display: inline-block; width: 1.6em; height: .7em; background: currentColor; -webkit-mask: url(#none); }
+
+/* Stamps */
+.stamp { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 3px solid currentColor; font: 900 18px/1 var(--f-display); text-transform: uppercase; letter-spacing: .06em; transform: rotate(-6deg); border-radius: 4px; filter: url(#rough); }
+.stamp.round { border-radius: 50%; padding: 0; width: 84px; height: 84px; justify-content: center; flex-direction: column; gap: 2px; font-size: 14px; }
+.stamp.dbl { box-shadow: inset 0 0 0 2px transparent, 0 0 0 0 transparent; outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* Progress */
+.bar { position: relative; height: 16px; border-radius: 8px; background: var(--paper-shade); border: 2.5px solid var(--ink); overflow: hidden; filter: url(#rough); }
+.bar > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--blue); border-right: 2.5px solid var(--ink); }
+.bar > i.gain { background: repeating-linear-gradient(-45deg, var(--blue) 0 6px, #B9D0F7 6px 12px); }
+.bar.night { background: var(--night); border-color: var(--night-line); }
+.bar.candle > i { background: var(--candle); }
+
+/* Candles (Mastery) */
+.candles { display: flex; align-items: flex-end; gap: 6px; }
+.cdl { position: relative; width: 14px; height: 30px; border: 2.5px solid var(--ink); border-bottom-width: 3px; background: var(--paper-raised); border-radius: 3px 3px 1px 1px; }
+.cdl::before { content: ""; position: absolute; left: 50%; top: -14px; width: 10px; height: 13px; margin-left: -5px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: var(--candle); box-shadow: 0 0 10px 3px rgba(255,226,154,.65); }
+.cdl.off { background: var(--paper-shade); border-color: var(--ink-muted); }
+.cdl.off::before { background: none; box-shadow: none; width: 2px; height: 6px; top: -7px; margin-left: -1px; border-radius: 0; background: var(--ink-muted); }
+.cdl.now::before { background: var(--candle-bright); box-shadow: 0 0 16px 6px rgba(255,226,154,.85); }
+.cdl.big { width: 18px; height: 40px; }
+.cdl.ms { border-color: var(--ink); background: var(--candle-bright); }
+.on-night .cdl { border-color: #0E1018; }
+.on-night .cdl.off { background: var(--night-raised); border-color: var(--night-line); }
+.on-night .cdl.off::before { background: var(--moon-muted); }
+
+/* Coin: copper rim, patina face, crescent stamp */
+.coin { display: inline-block; position: relative; width: 1em; height: 1em; border-radius: 50%; background: var(--patina); box-shadow: inset 0 0 0 .12em var(--copper), inset 0 0 0 .17em var(--coin-dark); flex: none; }
+.coin::after { content: ""; position: absolute; inset: .27em .25em .25em .3em; border-radius: 50%; box-shadow: inset -.12em .02em 0 .02em var(--coin-dark); transform: rotate(-20deg); }
+
+/* Level badge: number in a lantern-cut plaque */
+.lvl { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 8px; background: var(--ink); color: var(--candle-bright); font: 900 20px/1 var(--f-display); clip-path: polygon(50% 0, 100% 22%, 100% 78%, 50% 100%, 0 78%, 0 22%); }
+
+/* Misc helpers */
+.abs { position: absolute; } .row { display: flex; align-items: center; } .col { display: flex; flex-direction: column; }
+.gap4 { gap: 4px; } .gap8 { gap: 8px; } .gap12 { gap: 12px; } .gap16 { gap: 16px; } .gap24 { gap: 24px; } .gap32 { gap: 32px; }
+.grow { flex: 1; } .center { justify-content: center; align-items: center; } .between { justify-content: space-between; }
+.tilt-l { transform: rotate(-1.2deg); } .tilt-r { transform: rotate(.9deg); } .tilt-l2 { transform: rotate(-2.5deg); }
+.divider { height: 0; border-top: 2px dashed rgba(27,22,38,.28); }
+.scrim { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(14,16,24,.55), rgba(14,16,24,.86) 70%); }
+.vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(14,16,24,.65) 100%); pointer-events: none; }
+.grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .05; mix-blend-mode: multiply; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"); }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--candle); border: 2.5px solid var(--ink); box-shadow: 0 0 8px rgba(246,197,94,.8); }
+.guide-safe { position: absolute; border: 2px dashed rgba(91,184,176,.7); pointer-events: none; z-index: 98; }
+.guide-label { position: absolute; font: 700 12px/1 var(--f-ui); color: rgba(91,184,176,.95); letter-spacing: .08em; text-transform: uppercase; }
+.anno { position: absolute; z-index: 97; font: 600 14px/1.3 var(--f-ui); color: #0E1018; background: #9FE3DB; padding: 6px 10px; border-radius: 4px; max-width: 300px; }
+.anno::before { content: attr(data-n); display: inline-flex; width: 20px; height: 20px; border-radius: 50%; background: #0E1018; color: #9FE3DB; font-weight: 800; font-size: 12px; align-items: center; justify-content: center; margin-right: 8px; }
+
+/* Ribbon bookmark (Hub nav): a paper ribbon peeking in from the left edge, V-notched tail. */
+.s-ribbon > .bg::before, .s-ribbon > .bg::after { clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 50%, 100% 100%, 0 100%); }
+.s-ribbon > .ring::before { clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 50%, 100% 100%, 0 100%); }
+.ribbon { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 34px 0 22px; --cut: 0px; }
+.ribbon .ic { font-size: 26px; }
+.ribbon .t-button { font-size: 19px; letter-spacing: .05em; }
+
+/* Gate Ticket (PLAY): a candle admission ticket with bites at both ends and a perforated stub. */
+.ticket > .bg { -webkit-mask: radial-gradient(circle at 0 50%, transparent 17px, #000 18px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 17px, #000 18px) right / 51% 100% no-repeat; mask: radial-gradient(circle at 0 50%, transparent 17px, #000 18px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 17px, #000 18px) right / 51% 100% no-repeat; }
+.ticket > .ring { -webkit-mask: radial-gradient(circle at 0 50%, transparent 25px, #000 26px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 25px, #000 26px) right / 51% 100% no-repeat; }
+.ticket > .ring::before { clip-path: none; border-radius: 6px; }
+.perf { position: absolute; top: 14px; bottom: 14px; width: 0; border-left: 3px dashed rgba(27,22,38,.55); }
+
+/* Night HUD plaque text helpers */
+.hud-k { font: 800 var(--fs-hud-label)/1 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--moon-text); }
+
+.lvlw { display: inline-flex; filter: drop-shadow(2px 0 0 var(--candle)) drop-shadow(-2px 0 0 var(--candle)) drop-shadow(0 2px 0 var(--candle)) drop-shadow(0 -2px 0 var(--candle)); }
+.on-deep .sh { --plate: #2C334D; }
+.bar.silver > i { background: var(--silver); }
