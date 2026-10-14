@@ -38,6 +38,9 @@ export type Intent =
 	| "query.beginner"
 	| "graduation.complete"
 	| "beginner.next"
+	| "loadout.save"
+	| "settings.update"
+	| "casual.playAgain"
 
 type FieldKind = "id" | "userId" | "code" | "int" | "enum" | "table" | "text" | "bool"
 
@@ -100,6 +103,18 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 	["query.beginner"] = {},
 	["graduation.complete"] = {},
 	["beginner.next"] = {},
+	-- Saves the preferred monster, attack and skin outside a match (Hub Locker, the Beginner first
+	-- pick). Validated against the catalog, ownership and flags; a match locks it at its next lock.
+	["loadout.save"] = {
+		monster = { kind = "id", max = 64 },
+		attack = { kind = "id", max = 64 },
+		skin = { kind = "id", max = 64 },
+	},
+	-- Comfort, audio and accessibility settings (Input/ControlSettings: clamped, unknown keys
+	-- dropped, stored keys this server does not know are kept).
+	["settings.update"] = { settings = { kind = "table" } },
+	-- After a Casual match: back to the Hub, which starts the next Current Game on arrival.
+	["casual.playAgain"] = {},
 	["report.submit"] = {
 		targetUserId = { kind = "userId" },
 		category = { kind = "id", max = 32 },

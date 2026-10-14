@@ -52,6 +52,7 @@ local EVENTS: { [string]: Contract } = {
 		},
 		optional = { rpDelta = "number", platform = "string" },
 	},
+	loadout_saved = { fields = { userId = "number", monster = "string", attack = "string" } },
 	loadout_locked = {
 		fields = { matchId = "string", userId = "number", monster = "string", attack = "string" },
 	},

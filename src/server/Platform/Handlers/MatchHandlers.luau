@@ -133,7 +133,7 @@ local function enqueueRanked(
 	return ErrorCodes.ok({ state = "searching", since = ticket.enqueuedAt })
 end
 
-local function toHub(server: Server, userId: number): ErrorCodes.Result
+local function toHub(server: Server, userId: number, autoJoin: boolean?): ErrorCodes.Result
 	local purpose = "toHub"
 	if server.role == "Beginner" then
 		local profile, readOnly = server.ctx.profiles.get(userId)
@@ -157,6 +157,7 @@ local function toHub(server: Server, userId: number): ErrorCodes.Result
 		purpose = purpose :: any,
 		userIds = { userId },
 		target = { placeId = placeId },
+		autoJoin = autoJoin,
 	})
 	return if sent.ok then ErrorCodes.ok() else ErrorCodes.fail(sent.code or "TELEPORT_FAILED")
 end
@@ -377,6 +378,23 @@ function MatchHandlers.routes(): { [string]: any }
 					return ErrorCodes.fail("NOT_AVAILABLE_HERE")
 				end
 				return toHub(server, userId)
+			end,
+		},
+		-- Casual Play Again (slice): back through the Hub, which runs the next Current Game on
+		-- arrival. Only once this Casual match has closed (results are settled and saved by then).
+		["casual.playAgain"] = {
+			bucket = "queue",
+			roles = { "Match" },
+			blockedInMaintenance = true,
+			handler = function(server: Server, userId: number)
+				local match = server.match
+				if not match or match.entry.matchType ~= "Casual" or match.phase ~= "Closed" then
+					return ErrorCodes.fail("NOT_AVAILABLE_HERE")
+				end
+				if TeleportCoordinator.isPending(server.coordinator, userId) then
+					return ErrorCodes.fail("TELEPORT_IN_PROGRESS")
+				end
+				return toHub(server, userId, true)
 			end,
 		},
 		["hub.return"] = {

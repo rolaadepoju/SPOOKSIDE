@@ -15,6 +15,9 @@ export type Request = {
 	matchId: string?,
 	holdToken: string?,
 	partyId: string?,
+	-- Casual Play Again: the Hub starts the next Current Game on arrival. A hint the Hub re-checks
+	-- (it runs an ordinary `casual.join` with every gate), never an instruction.
+	autoJoin: boolean?,
 	-- Re-checked before a retry (e.g. reconnect deadline not passed). Defaults to valid.
 	stillValid: (() -> boolean)?,
 }
@@ -112,6 +115,7 @@ local function teleportData(coordinator: Coordinator, request: Request): { [stri
 		purpose = request.purpose,
 		matchId = request.matchId,
 		partyId = request.partyId,
+		autoJoin = if request.autoJoin then true else nil,
 		from = coordinator.ctx.jobId,
 		issuedAt = coordinator.ctx.clock.now(),
 	}

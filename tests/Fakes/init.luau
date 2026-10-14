@@ -459,6 +459,7 @@ function Fakes.platform(options: { [string]: any }?)
 		require(Platform.Handlers.ProgressHandlers).routes(),
 		require(Platform.Handlers.ModerationHandlers).routes(),
 		require(Platform.Handlers.HubHandlers).routes(),
+		require(Platform.Handlers.LoadoutHandlers).routes(),
 	})
 	local self: any = { ctx = ctx, server = server, gateway = gateway }
 	-- A player joins this server with a loaded profile.

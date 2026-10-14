@@ -101,6 +101,8 @@ function PlatformSystem.init()
 	roles = PlaceDirectory.rolesFor(PlaceConfig, game.GameId)
 	local diagnosis = PlaceDirectory.diagnose(roles, game.PlaceId)
 	placeRole = diagnosis.role
+	-- The role is not a secret: clients read it to pick their screens (Hub HUD vs match screens).
+	game:GetService("ReplicatedStorage"):SetAttribute("PlaceRole", placeRole or "")
 	if placeRole == "Router" then
 		-- A Router only routes: nobody gets a character in its empty world while they wait.
 		game:GetService("Players").CharacterAutoLoads = false
@@ -117,14 +119,17 @@ function PlatformSystem.init()
 	end
 end
 
-local function joinPartyHint(player: Player): string?
+-- Teleport data hints (clients can read and forge teleport data, so these only ever ask the
+-- server to re-check something): the party to rebuild, and Casual Play Again's auto-join.
+local function joinHints(player: Player): (string?, boolean)
 	local ok, data = pcall(function()
 		return player:GetJoinData().TeleportData
 	end)
-	if ok and typeof(data) == "table" and typeof(data.partyId) == "string" then
-		return data.partyId
+	if not ok or typeof(data) ~= "table" then
+		return nil, false
 	end
-	return nil
+	local partyId = if typeof(data.partyId) == "string" then data.partyId else nil
+	return partyId, data.autoJoin == true and data.purpose == "results"
 end
 
 function PlatformSystem.start()
@@ -167,6 +172,7 @@ function PlatformSystem.start()
 		require(Platform.Handlers.ProgressHandlers).routes(),
 		require(Platform.Handlers.ModerationHandlers).routes(),
 		require(Platform.Handlers.HubHandlers).routes(),
+		require(Platform.Handlers.LoadoutHandlers).routes(),
 	})
 	gateway = created
 	PlatformRemotes.bind(created)
@@ -187,7 +193,8 @@ function PlatformSystem.start()
 
 	local function onPlayer(player: Player)
 		local userId = player.UserId
-		PlatformRuntime.playerAdded(server, userId, joinPartyHint(player))
+		local partyHint, autoJoin = joinHints(player)
+		PlatformRuntime.playerAdded(server, userId, partyHint)
 		if role == "Match" then
 			local match = server.match
 			local admission = match and MatchAdmission.arrive(ctx, match, userId, server.live)
@@ -204,7 +211,7 @@ function PlatformSystem.start()
 		task.spawn(function()
 			-- Waits for the profile as long as the player is here; a Router retries failed
 			-- teleports instead of keeping anyone (PlatformRuntime.arrive).
-			PlatformRuntime.arrive(server, userId, function(seconds: number)
+			local settled = PlatformRuntime.arrive(server, userId, function(seconds: number)
 				task.wait(seconds)
 			end, function(decision)
 				print(
@@ -218,6 +225,19 @@ function PlatformSystem.start()
 					)
 				)
 			end)
+			-- Play Again from a Casual match: the next Current Game, as if the player pressed PLAY
+			-- (an ordinary casual.join: rate limits, party rules, profile readiness all apply).
+			if autoJoin and role == "Hub" and settled and settled.action == "stay" then
+				local joined = RemoteGateway.handle(created, userId, "casual.join", {})
+				print(
+					string.format(
+						"[Platform] auto-join for %d after Play Again: ok=%s code=%s",
+						userId,
+						tostring(joined.ok),
+						tostring(joined.code)
+					)
+				)
+			end
 		end)
 	end
 

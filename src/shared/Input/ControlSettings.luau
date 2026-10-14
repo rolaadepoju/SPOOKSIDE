@@ -20,6 +20,9 @@ export type Settings = {
 	MasterVolume: number,
 	MusicVolume: number,
 	SfxVolume: number,
+	AmbienceVolume: number,
+	UiVolume: number,
+	ReducedMotion: boolean, -- UI motion (stamps, slides, pulses); camera motion is separate
 }
 
 local CameraConfig = require(script.Parent.CameraConfig)
@@ -41,6 +44,8 @@ local NUMBERS: { [string]: Range } = {
 	MasterVolume = { min = 0, max = 1, default = 1 },
 	MusicVolume = { min = 0, max = 1, default = 0.8 },
 	SfxVolume = { min = 0, max = 1, default = 1 },
+	AmbienceVolume = { min = 0, max = 1, default = 0.8 },
+	UiVolume = { min = 0, max = 1, default = 1 },
 }
 
 local BOOLEANS: { [string]: boolean } = {
@@ -49,6 +54,7 @@ local BOOLEANS: { [string]: boolean } = {
 	ReducedFlash = false,
 	Subtitles = false,
 	Haptics = true,
+	ReducedMotion = false,
 }
 
 local BUTTON_SIZES = { small = true, default = true, large = true }
@@ -89,6 +95,33 @@ function ControlSettings.sanitize(input: unknown): Settings
 		settings.MobileButtonSize = raw.MobileButtonSize
 	end
 	return settings :: any
+end
+
+-- Applies the known keys present in `input` (validated like `sanitize`) over `current`. Keys this
+-- module does not know (a future `Controls` block) are kept as stored, never wiped.
+function ControlSettings.merge(current: unknown, input: unknown): { [string]: any }
+	local merged: { [string]: any } = {}
+	if typeof(current) == "table" then
+		for key, value in current :: { [any]: any } do
+			if typeof(key) == "string" then
+				merged[key] = value
+			end
+		end
+	end
+	local base: { [string]: any } = ControlSettings.sanitize(merged) :: any
+	for key, value in base do
+		merged[key] = value
+	end
+	if typeof(input) ~= "table" then
+		return merged
+	end
+	local clean: { [string]: any } = ControlSettings.sanitize(input) :: any
+	for key in input :: { [any]: any } do
+		if typeof(key) == "string" and clean[key] ~= nil then
+			merged[key] = clean[key]
+		end
+	end
+	return merged
 end
 
 -- Effective camera-impulse scale: Reduced Camera Motion removes impulses entirely.
