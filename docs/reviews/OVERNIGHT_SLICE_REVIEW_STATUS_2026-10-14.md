@@ -38,8 +38,8 @@ Legend: **FIXED** · **ALREADY FIXED BEFORE REVIEW** · **PARTIALLY FIXED** · *
 | P2-3 A shutdown leaves the directory entry open | **FIXED** | `PlatformRuntime.closeForShutdown` (Match `BindToClose`, wrapped in `pcall`) marks the entry closed and removes the listing. `match.closing` stops MatchService's phase sync from reopening it. A restart under the same reserved id fails `identify`, so the same matchId is never played twice. Spec: `MatchDecline`. The engine's soft-shutdown behaviour itself is not verified. |
 | P2-4 Release write failure on lease hand-off | **STILL OPEN** (accepted) | Worst case is a 90 s wait for the stale takeover. |
 | P2-5 `Beginner.MatchesPlayed` never written | **FIXED** | `MatchSettlement.settle` counts finished Beginner matches behind the base grant (once per matchId). Spec: `BeginnerRounds`. |
-| P2-6 Lone lobbies at low population | **STILL OPEN** | Needs a product decision. Irrelevant to a one-player morning test. |
-| P2-7 An unconfigured universe runs memory profiles | **STILL OPEN** | On the pre-launch checklist: the production universe needs its PlaceConfig entry before publishing. |
+| P2-6 Lone lobbies at low population | **STILL OPEN** | Needs a product decision (memo below). Irrelevant to a one-player morning test. |
+| P2-7 An unconfigured universe runs memory profiles | **STILL OPEN** | On the [pre-launch checklist](../testing/PRE_LAUNCH_CHECKLIST.md): the production universe needs its PlaceConfig entry before publishing. |
 | P2-8 `/spk` in Studio Team Test | No change needed | Studio only. `test-level5` refuses in Studio. |
 | P2-9 No gamepad or touch menu navigation | **PARTIALLY FIXED** | `Kit.focus` sets `GuiService.SelectedObject` on each slice screen's primary button. Buttons are at least 44 px tall. Full gamepad traversal and console certification are not verified. |
 | P2-10 The dev Beginner place runs 1-player, short rounds | Documented | Do not use dev-place timings for pacing. Production Beginner keeps 2 players and 240 s. |
@@ -61,3 +61,17 @@ Legend: **FIXED** · **ALREADY FIXED BEFORE REVIEW** · **PARTIALLY FIXED** · *
 | 10 `Beginner.MatchesPlayed` | Now written (P2-5). |
 | 11 Tutorial skip | A runtime exists (P1-4). |
 | 12 Verification status | Consolidated in [PLATFORM_STUDIO_VERIFICATION](../testing/PLATFORM_STUDIO_VERIFICATION.md). |
+
+## Decision memo: P2-6, lone lobbies at low population
+
+**Today.** Current Game refuses a match in Locked…Countdown or in results. So when two players press PLAY a few seconds apart, the second can be put into a new one-player lobby. That lobby waits, because production needs 2 players to start.
+
+**Options:**
+
+1. **Keep it** and rely on population. This is the simplest option, but it is bad for a closed test with few players.
+2. **Casual servers run consecutive rounds** (as Beginner now does with `MatchCycle`). A player who arrives during Locked, Countdown or results joins that server and waits for the next round on it. Play Again could also stay on the server.
+   - Costs: Casual roster carry-over, a matchId per round (already the pattern) and admission of "next round" arrivals.
+3. **Merge lone lobbies:** move the player in a one-player Waiting lobby into another lobby that is waiting. This needs cross-server coordination and an extra teleport. It is complex.
+
+**Recommendation:** option 2. It reuses tonight's Beginner round cycle and the per-round settlement keys, and it also shortens Play Again. It changes Casual flow, so it waits for the developer's decision.
+
