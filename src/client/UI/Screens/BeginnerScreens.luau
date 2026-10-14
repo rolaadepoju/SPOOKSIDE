@@ -58,10 +58,12 @@ local function pick(def: MonsterCatalog.MonsterDef)
 		ok = Session.invoke("RequestLoadout", payload)
 	end
 	picking = false
-	if ok and pickLayer then
-		pickLayer:Destroy()
-		pickLayer = nil
-		Kit.closeModal("firstPick")
+	if ok then
+		if pickLayer then
+			pickLayer:Destroy()
+			pickLayer = nil
+			Kit.closeModal("firstPick")
+		end
 		Kit.stamp(root, string.upper(def.displayName) .. "!", C.candle400, 1.4)
 	end
 end
@@ -172,6 +174,12 @@ local function update()
 	end
 	if view.firstPick then
 		showFirstPick()
+	elseif pickLayer then
+		-- The server says the monster is chosen (another screen or device saved it): close the
+		-- first pick, so it never keeps gameplay input paused.
+		pickLayer:Destroy()
+		pickLayer = nil
+		Kit.closeModal("firstPick")
 	end
 	local state = Session.matchState()
 	local phase = state and state:GetAttribute("Phase")

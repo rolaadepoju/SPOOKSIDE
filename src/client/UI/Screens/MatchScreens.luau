@@ -126,6 +126,21 @@ end
 
 -- Loadout select -------------------------------------------------------------------------------
 
+-- Marks a card as the current pick (display only).
+local function highlight(monsterId: string)
+	for _, card in hud.cards or {} do
+		local selected = card.Name == monsterId
+		local face = card:FindFirstChild("Face") :: Frame
+		face.BackgroundColor3 = if selected then C.plum700 else C.plum800
+		local stroke = face:FindFirstChildOfClass("UIStroke")
+		if stroke then
+			stroke.Color = if selected then C.candle400 else C.bone100
+		end
+		card.Rotation = if selected then 0 else card:GetAttribute("Tilt") or 0
+	end
+end
+
+-- The player picked a card: the server validates it, applies it and saves it as their preference.
 local function choose(monsterId: string)
 	local def = MonsterCatalog.get(monsterId)
 	if not def then
@@ -138,16 +153,7 @@ local function choose(monsterId: string)
 	})
 	if ok then
 		picked = def.id
-		for _, card in hud.cards or {} do
-			local selected = card.Name == def.id
-			local face = card:FindFirstChild("Face") :: Frame
-			face.BackgroundColor3 = if selected then C.plum700 else C.plum800
-			local stroke = face:FindFirstChildOfClass("UIStroke")
-			if stroke then
-				stroke.Color = if selected then C.candle400 else C.bone100
-			end
-			card.Rotation = if selected then 0 else card:GetAttribute("Tilt") or 0
-		end
+		highlight(def.id)
 	end
 end
 
@@ -244,8 +250,10 @@ local function loadoutSelect(quick: boolean)
 			end,
 		})
 	end
+	-- Only shown: re-sending it would save the body's default monster as the player's choice and
+	-- silently use up a new player's first pick (Beginner FTUE).
 	if typeof(current) == "string" then
-		task.spawn(choose, current)
+		highlight(current)
 	end
 	local ready = Kit.button({
 		parent = frame,
