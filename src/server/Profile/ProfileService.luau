@@ -77,6 +77,7 @@ type Entry = {
 	retryAt: number,
 	leaving: boolean, -- released while still loading
 	transient: boolean, -- loaded for a player who was not on this server (settlement)
+	inboxSeen: number, -- messages in storage at the last load or write (inspection only)
 }
 
 local ProfileService = {}
@@ -201,7 +202,9 @@ end
 -- session) and stays in storage for the next session either way.
 local function applyInbox(userId: number, entry: Entry, inbox: { [string]: any })
 	local now = env.now()
-	for _, item in ProfileSession.ordered(inbox) do
+	local items = ProfileSession.ordered(inbox)
+	entry.inboxSeen = #items
+	for _, item in items do
 		local id = item.id
 		local failure = entry.failed[id]
 		if
@@ -246,6 +249,7 @@ local function newEntry(state: State, profile: ProfileSchema.Profile, transient:
 		loadedAt = now,
 		consumed = {},
 		failed = {},
+		inboxSeen = 0,
 		reason = nil,
 		retryAt = 0,
 		leaving = false,
@@ -704,6 +708,56 @@ function ProfileService.port(): Port
 			return ProfileService.commit(userId)
 		end,
 	}
+end
+
+export type Inspection = {
+	state: State,
+	reason: string?,
+	sessionId: string?, -- this server's lease on the record (nil when it holds none)
+	dirty: boolean,
+	savedAt: number, -- last durable write (load time until the first write)
+	loadedAt: number,
+	transient: boolean,
+	inboxSeen: number,
+	consumed: number, -- applied in memory, removed by the next write
+	failed: number, -- handler errors waiting for a retry
+}
+
+-- Read-only facts about one entry for diagnostics (Systems/DevInspectorSystem). Never the profile.
+function ProfileService.inspect(userId: number): Inspection?
+	local entry = entries[userId]
+	if not entry then
+		return nil
+	end
+	local consumed, failed = 0, 0
+	for _ in entry.consumed do
+		consumed += 1
+	end
+	for _ in entry.failed do
+		failed += 1
+	end
+	return {
+		state = entry.state,
+		reason = entry.reason,
+		sessionId = entry.sessionId,
+		dirty = entry.dirty,
+		savedAt = entry.savedAt,
+		loadedAt = entry.loadedAt,
+		transient = entry.transient,
+		inboxSeen = entry.inboxSeen,
+		consumed = consumed,
+		failed = failed,
+	}
+end
+
+-- Every user with an entry on this server (diagnostics).
+function ProfileService.users(): { number }
+	local users = {}
+	for userId in entries do
+		table.insert(users, userId)
+	end
+	table.sort(users)
+	return users
 end
 
 -- Test seam: forget every loaded profile and go back to a fresh memory store.

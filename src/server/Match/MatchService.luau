@@ -116,6 +116,7 @@ end
 -- Settlement progress: started at Ending, done once every entry was settled or relayed.
 local settlement = { started = false, done = false }
 local relayRetrying = false
+local lastRoutes: { [number]: string } = {} -- userId → "route:detail" (diagnostics)
 
 local settler = PlayerSettlement.new({
 	now = platformNow,
@@ -439,6 +440,7 @@ end
 
 -- Where one player's settlement went (also for relays resolved later by a retry or at shutdown).
 local function routed(matchIdOf: string, outcome: PlayerSettlement.Outcome, prefix: string?)
+	lastRoutes[outcome.userId] = (prefix or "") .. outcome.route .. ":" .. outcome.detail
 	AnalyticsService.emit("match_settlement_routed", {
 		matchId = matchIdOf,
 		userId = outcome.userId,
@@ -734,6 +736,33 @@ local function refusal(managed: boolean): string?
 		end
 	end
 	return nil
+end
+
+-- Read-only match facts for diagnostics (Systems/DevInspectorSystem). No access codes.
+function MatchService.debugState(): { [string]: any }
+	local current = state
+	local routes: { [string]: string } = {}
+	for userId, route in lastRoutes do
+		routes[tostring(userId)] = route
+	end
+	local rostered = 0
+	for _ in roster do
+		rostered += 1
+	end
+	return {
+		matchId = matchId,
+		matchType = matchType,
+		mode = modeId,
+		map = mapId,
+		phase = if current then current.phase else "none",
+		managed = platformMatch ~= nil,
+		rostered = rostered,
+		present = presentCount(),
+		settlementStarted = settlement.started,
+		settlementDone = settlement.done,
+		pendingRelays = PlayerSettlement.pendingCount(settler),
+		routes = routes,
+	}
 end
 
 function MatchService.start(map: Instance, kind: MatchTypes.MatchType?)

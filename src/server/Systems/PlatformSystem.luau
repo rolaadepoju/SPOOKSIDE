@@ -40,6 +40,7 @@ PlatformSystem.PROFILE_WAIT_SECONDS = 30
 
 local running: PlatformServer.Server? = nil
 local placeRole: string? = nil
+local gateway: RemoteGateway.Gateway? = nil
 -- This universe's PlaceConfig environment (nil: Studio's unpublished places, other universes).
 local environment: PlaceDirectory.Environment? = nil
 local roles: { [string]: any } = PlaceDirectory.rolesFor({}, 0)
@@ -62,6 +63,16 @@ end
 -- This universe's PlaceConfig environment (nil = none: Studio's unpublished places, harnesses).
 function PlatformSystem.environment(): PlaceDirectory.Environment?
 	return environment
+end
+
+-- Sends one intent through this server's gateway exactly as a client request would arrive (every
+-- gate applies). For the dev-only harness (Systems/DevInspectorSystem); nil while inert.
+function PlatformSystem.request(userId: number, intent: string, payload: { [string]: any }?): any
+	local current = gateway
+	if not current then
+		return nil
+	end
+	return RemoteGateway.handle(current, userId, intent, payload or {})
 end
 
 -- What the post-match step (Platform/PostMatch) runs with on this server: the platform's ports
@@ -145,7 +156,7 @@ function PlatformSystem.start()
 	}
 	local server = PlatformServer.new(ctx, role, loaded.config, nil, Random.new())
 	running = server
-	local gateway = RemoteGateway.new(server, {
+	local created = RemoteGateway.new(server, {
 		require(Platform.Handlers.PartyHandlers).routes(),
 		require(Platform.Handlers.MatchHandlers).routes(),
 		require(Platform.Handlers.RewardHandlers).routes(),
@@ -154,7 +165,8 @@ function PlatformSystem.start()
 		require(Platform.Handlers.ModerationHandlers).routes(),
 		require(Platform.Handlers.HubHandlers).routes(),
 	})
-	PlatformRemotes.bind(gateway)
+	gateway = created
+	PlatformRemotes.bind(created)
 
 	if role == "Match" and game.PrivateServerId ~= "" then
 		server.match = MatchAdmission.identify(ctx, game.PrivateServerId, server.live)
