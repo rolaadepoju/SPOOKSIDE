@@ -27,6 +27,7 @@ local PlatformSystem = require(Server.Systems.PlatformSystem)
 local PostMatch = require(Server.Platform.PostMatch)
 local ProfileBridge = require(Server.Platform.Roblox.ProfileBridge)
 local ProfileService = require(Server.Profile.ProfileService)
+local PlayerData = require(Server.PlayerData)
 local ProfileStoreConfig = require(Server.Profile.ProfileStoreConfig)
 local RobloxServices = require(Server.Platform.Roblox.RobloxServices)
 local SettlementRelay = require(Server.Profile.SettlementRelay)
@@ -146,7 +147,7 @@ local function loadFor(player: Player)
 		-- The player's own comfort settings for their screens (cosmetic; never trusted back).
 		local profile = ProfileService.get(userId)
 		if profile then
-			player:SetAttribute("SpkSettings", HttpService:JSONEncode(profile.Settings))
+			PlayerData.set(player, "Settings", profile.Settings)
 		end
 		player:SetAttribute("SpkProfileReady", true)
 	end

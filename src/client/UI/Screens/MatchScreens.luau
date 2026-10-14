@@ -1,7 +1,7 @@
 --!strict
 -- The slice's match screens (NEXT_PLAYABLE_SLICE §6.1 steps 3–16), driven only by what the server
 -- publishes: MatchState (Phase, PhaseEndsAt, Ready/Present, ScoreTarget, Carrier, Scores, Results),
--- this player's SpkRewards attribute and the staging pushes. Requests go through the match remotes
+-- this player's Player.SpkData.Rewards and the staging pushes. Requests go through the match remotes
 -- (RequestLoadout, ReadyUp) and platform intents (casual.playAgain, hub.return); the server checks
 -- every one. Map intro, countdown and outro stay with Presentation/Cinematic.
 --
@@ -304,7 +304,7 @@ local function keepHud()
 		text = "",
 		size = Theme.size.bodyL,
 		font = Theme.font.uiBold,
-		order = 1,
+		order = -1,
 	})
 	hud.setBar = Kit.bar(scoreCard, UDim2.new(1, 0, 0, 14), C.candle400)
 	hud.barFill = scoreCard:FindFirstChild("Fill", true)
@@ -503,12 +503,13 @@ local function rewards()
 	hud.rewardLines.LayoutOrder = 1
 	hud.rewardLines.Parent = card
 	Kit.list(hud.rewardLines, 8)
-	hud.rewardsShown = ""
+	hud.rewardsShown = nil -- render at once ("Saving your rewards…" until the server sends them)
 end
 
 local function updateRewards()
-	local raw = Session.player:GetAttribute("SpkRewards")
-	local key = if typeof(raw) == "string" then raw else ""
+	local holder = Session.player:FindFirstChild("SpkData")
+	local value = holder and holder:FindFirstChild("Rewards")
+	local key = if value and value:IsA("StringValue") then value.Value else ""
 	if hud.rewardsShown == key or not hud.rewardLines then
 		return
 	end

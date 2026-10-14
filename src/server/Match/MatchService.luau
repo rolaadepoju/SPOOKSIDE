@@ -26,7 +26,7 @@
 -- PhaseEndsAt (server time; workspace:GetServerTimeNow on clients), Cue, Completion, Ready and
 -- Present (loadout phase), ScoreTarget, Carrier; children: Scores (JSON, live possession scores)
 -- and Results (JSON: Top 3 and scoreboard from the frozen result). Each player's own reward
--- breakdown is the Player attribute SpkRewards (JSON, after their settlement). All read-only.
+-- breakdown is Player.SpkData.Rewards (JSON, after their settlement). All read-only.
 --
 -- Ready (F-06): when every present player pressed Ready, the loadout timer shrinks to a short
 -- grace (Platform/Staging.loadoutDeadline); it never extends, so an idle player cannot hold it.
@@ -68,6 +68,7 @@ local SpawnMarkers = require(Shared.Spawning.SpawnMarkers)
 local SpawnResolver = require(Shared.Spawning.SpawnResolver)
 local AnalyticsService = require(Server.Analytics.AnalyticsService)
 local PlayerSettlement = require(Server.Match.PlayerSettlement)
+local PlayerData = require(Server.PlayerData)
 local MatchAdmission = require(Server.Platform.MatchAdmission)
 local PlaceDirectory = require(Server.Platform.PlaceDirectory)
 local PostMatch = require(Server.Platform.PostMatch)
@@ -547,11 +548,17 @@ local function report(result: MatchResult.Result, outcome: PlayerSettlement.Outc
 	local summary = outcome.summary
 	local player = Players:GetPlayerByUserId(outcome.userId)
 	if player and summary then
-		-- Only this player's own breakdown, once their settlement is saved (or relayed).
+		-- Only this player's own breakdown, once their settlement is saved (or relayed). Display
+		-- only: a failure here never touches the settlement or the report below.
 		local view: { [string]: any } = table.clone(ResultsViews.rewards(summary)) :: any
 		view.matchId = result.matchId
 		view.durable = outcome.durable
-		player:SetAttribute("SpkRewards", HttpService:JSONEncode(view))
+		local ok, err = pcall(PlayerData.set, player, "Rewards", view)
+		if not ok then
+			warn(
+				"[Match] rewards view for " .. outcome.userId .. " not published: " .. tostring(err)
+			)
+		end
 	end
 	local line = summary and summary.ranked
 	AnalyticsService.emit("player_match_result", {
@@ -928,7 +935,7 @@ function MatchService.nextRound()
 	for _, userId in present do
 		local player = Players:GetPlayerByUserId(userId)
 		if player then
-			player:SetAttribute("SpkRewards", nil)
+			PlayerData.set(player, "Rewards", nil)
 		end
 		admit(userId)
 	end
