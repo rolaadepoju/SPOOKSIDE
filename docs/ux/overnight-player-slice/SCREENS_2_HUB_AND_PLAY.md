@@ -42,7 +42,7 @@ The status line under PLAY and the Gate board (when the Hub has one) render `que
 | ID | When (`currentGame`) | Status line | PLAY does |
 |---|---|---|---|
 | `CG-01` | `kind = lobby`, `phase = Waiting` | `Starting soon · 6/16` | `casual.join` |
-| `CG-02` | `kind = lobby`, `phase = Loadout`/`Locked` | `Picking monsters · 11/16` (the portal carries no loadout deadline, so no countdown here) | `casual.join` |
+| `CG-02` | `kind = lobby`, `phase = Loadout` | `Picking monsters · 11/16` (the portal carries no loadout deadline, so no countdown here) | `casual.join` (a late arrival can be bounced, OPS-36) |
 | `CG-03` | `kind = inProgress` | `In progress · 2:10 left` (from `liveEndsAt` via `Countdown`) | `casual.join` (join in progress) |
 | `CG-06` | `kind = newGame` | `New game · be first in` | `casual.join` (the server reserves a new Match server) |
 | `CG-07` | `kind = unavailable` | `Matches are resting. Back soon.` PLAY disabled with that reason | none |
@@ -80,7 +80,7 @@ Removed versus [HUB_UX](../HUB_UX.md) §7.1: **`CG-04` Ending soon, `CG-05` Full
 | **Primary action** | None. |
 | **Secondary actions** | None. |
 | **Copy** | Map and mode names from catalogs · `ld.tip.keep.*` (one of: "Hold the pumpkin to score.", "Too hot? Throw it before it pops.", "Loose pumpkin? Grab it!") · `ld.still` after 20 s. |
-| **Error state** | Teleport gives up (`teleportFailed` push on the Hub): back to `HUB-01` with `HUB-14`. Refused on arrival (match no longer joinable): the Match server sends the player back to the Hub with purpose `results` silently (I); show `HUB-14`'s sibling line "That game just ended. PLAY for the next one." on the next Hub arrival if the client can tell (it cannot today: OPS-13; until then the normal Hub arrival is acceptable). |
+| **Error state** | Teleport gives up (`teleportFailed` push on the Hub): back to `HUB-01` with `HUB-14`. **Refused on arrival**: a Casual arrival during `Locked`, `Loading`, `Intro` or `Countdown` (a 16 s window right after the loadout), or after `Live` ended, is refused `notJoinable` and silently sent back to the Hub (`MatchAdmission.arrive`, `MatchTypes.acceptsJoiner`, I). Pressing PLAY late in a 20 s loadout, or off a portal snapshot up to 10 s old, can land in that window (OPS-36). Client mitigation, no server change: set a "joining" marker before `casual.join` (same carrier as the Play Again marker), clear it when the Match server admits the player; a Hub arrival that still carries it shows `HUB-11P` in its "started without you" variant and re-joins after 3 s unless cancelled. |
 | **Controller** | No nodes. |
 | **Landscape phone** | Map art full-bleed, text block lower-left inside the safe area. |
 | **Accessibility** | No moving art beyond a slow parallax (Reduced Motion: static). No tip walls. |

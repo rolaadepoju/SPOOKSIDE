@@ -15,6 +15,7 @@ Without these, the loop's screens can only show placeholders. In order of how mu
 | # | Runtime work | Unblocks | Contract | Acceptance |
 |---|---|---|---|---|
 | 0.1 | Crooked Suburb production loader + `MapCatalog` status `live` | PLAY (`casual.join` answers `MATCH_UNAVAILABLE` today) | [CANONICAL_STATE](../../reconciliation/CANONICAL_STATE.md) §20 | `casual.join` from the dev Hub lands on a Match server running Crooked Suburb |
+| 0.1b | Admit Casual arrivals in `Locked`…`Countdown` as joiners (quick loadout, no intro replay) | PLAY late in a loadout (today: silent bounce to the Hub) | [CONTRADICTIONS](CONTRADICTIONS.md) OPS-36 | A player who presses PLAY in the last seconds of a loadout plays that match |
 | 0.2 | Results publication at `Ending` + per-player rewards after settlement | `PM-01`, `PM-05`, `PM-10`, `PM-20`, `PM-30`, `PM-30g` | [COMPONENT_MAP](COMPONENT_MAP.md) §4.3 | Every rostered client receives Top 3, scoreboard (with names), completion, winner, and its own reward lines, level and Mastery changes; nothing for spectators; no `passXp` line without a pass |
 | 0.3 | Score snapshot during `Live` (≤ 4 Hz) | `HUD-K` score strip | §4.1 | Leader, own score and target readable on every client; ordering matches `MatchResult.place` |
 | 0.4 | Modal input suspension (client) or action gating outside `Live` (server) + pumpkin home at `Live` | Controller Back on every modal screen; fair starts | [CONTRADICTIONS](CONTRADICTIONS.md) OPS-16 | B on `LS-01`/`PM-40` never dashes; nobody starts `Live` holding the pumpkin |

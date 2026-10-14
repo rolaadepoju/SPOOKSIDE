@@ -28,7 +28,7 @@ No existing file changed. Merging is conflict-free. Not added on purpose (to avo
 
 ## Runtime asks, in priority order (all yours; none were touched here)
 
-1. Crooked Suburb production loader + `live` (PLAY is dead without it).
+1. Crooked Suburb production loader + `live` (PLAY is dead without it). Then admit Casual arrivals that land in `Locked`…`Countdown` as joiners: today they bounce back to the Hub silently (OPS-36).
 2. Results publication at `Ending` + per-player rewards after settlement ([COMPONENT_MAP](COMPONENT_MAP.md) §4.3).
 3. Score snapshot during `Live` (§4.1).
 4. Gameplay input under modal screens: either a client-side suspension that works under Server Authority (verify) or server gating outside `Live`; and send the pumpkin home at `Live`.

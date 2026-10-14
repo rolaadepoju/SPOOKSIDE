@@ -56,7 +56,7 @@ local SCREENS: { Screen } = {
 	},
 	{
 		-- Travel to the Hub failed three times: Back closes the card onto the Beginner HUD,
-		-- whose PLAY becomes "Go to Spookside".
+		-- whose PLAY retries the same trip.
 		id = "GRAD-00",
 		initialFocus = "retry",
 		nodes = { retry = {} },

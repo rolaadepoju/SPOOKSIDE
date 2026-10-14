@@ -174,11 +174,11 @@ The Hub must know the arrival came from **Play again**. Two ways; the first need
 | Field | Spec |
 |---|---|
 | **Purpose** | Turn "Play again" into the next match with no extra decisions, while still landing safely in the Hub. |
-| **Player state** | Hub arrival with the Play Again marker; profile ready. |
+| **Player state** | Hub arrival with the Play Again marker, or with a "joining" marker that the Match server never cleared (the arrival was refused, OPS-36); profile ready. |
 | **Hierarchy** | Travel card stays up → straight into `CG-10` "Finding your next game…" with a 3 s **Cancel** → `casual.join` → `LD-02` travel. The plaza and HUD are not shown unless the player cancels or the join fails. |
 | **Primary action** | None needed (automatic). |
 | **Secondary actions** | **Cancel** (3 s window) → normal Hub (`HUB-01`), PLAY focused. |
-| **Copy** | `pm.findingNext` · `cg.cancel` "Cancel" · join failures as `CG-*` ([SCREENS_2](SCREENS_2_HUB_AND_PLAY.md)). |
+| **Copy** | `pm.findingNext` · `cg.cancel` "Cancel" · `cg.missedStart` "That game started without you. Finding another…" (the bounced-arrival variant, OPS-36) · join failures as `CG-*` ([SCREENS_2](SCREENS_2_HUB_AND_PLAY.md)). |
 | **Error state** | Any `casual.join` refusal or `MATCH_UNAVAILABLE`: drop to the normal Hub with the matching toast; the marker is cleared (no retry loop). `PROFILE_NOT_READY`: wait for ready (≤ 30 s), then join. Party member arriving with a marker: ignore the marker (only the leader starts games). |
 | **Controller** | Initial focus **Cancel**; Back = action `cancel`. Timed (3 s), then the join is sent. |
 | **Landscape phone** | Cancel in the right thumb zone under the "Finding your next game…" line. |

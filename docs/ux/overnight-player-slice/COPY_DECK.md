@@ -106,6 +106,7 @@ Banned in every lesson string: "hit", "knock", "attack a scarecrow", "defeat", a
 | `cg.heading` | Heading to {map} | toast | KEPT |
 | `cg.cancel` | Cancel | button | NEW (`HUB-11P`) |
 | `cg.joiningIn` | Joining in {n}… | toast | NEW (`HUB-11P` 3 s window) |
+| `cg.missedStart` | That game started without you. Finding another… | banner | NEW (`HUB-11P` bounced-arrival variant, OPS-36) |
 | `next.firstMatch` | Play your first Spookside match | toast | KEPT |
 | `next.rewards` | {n} rewards ready | toast | KEPT (only when a reward flag is on) |
 | `cg.endingSoon`, `cg.full`, `cg.partyNoRoom` |: |: | RETIRED for the slice (unreachable, OPS-18) |

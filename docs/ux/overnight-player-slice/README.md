@@ -108,10 +108,12 @@ Gate, not a contradiction: **no production GUI before Figma approval**, and the 
 4. **Controller players dash when they press Back**, and inputs leak into the world under loadout, podium and results screens.
 5. **Unfair starts**: whoever grabs the pumpkin during the intro starts `Live` already carrying it, because nothing sends it home.
 6. **PLAY says "Matches are resting" for everyone** until Crooked Suburb goes `live`.
-7. **Ghost players get stuck on the attack lesson** if the tutorial ships with `AttackHit`; until hooks exist the FTUE is only a first pick plus tips.
-8. **New players stall in First Haunt**: one match per Beginner server, no timer in `Waiting`, no bots; a lone learner can wait indefinitely.
-9. **The Hub is a crowd of stock Roblox avatars**, which undercuts graduation's "welcome to the real Spookside" moment.
+7. **PLAY bounces you back**: pressing PLAY late in the 20 s loadout (or off a portal snapshot up to 10 s old) can land you in the 16 s `Locked`…`Countdown` window, where Casual arrivals are refused and silently sent back to the Hub (OPS-36).
+8. **Ghost players get stuck on the attack lesson** if the tutorial ships with `AttackHit`; until hooks exist the FTUE is only a first pick plus tips.
+9. **New players stall in First Haunt**: one match per Beginner server, no timer in `Waiting`, no bots; a lone learner can wait indefinitely.
 10. **Joining in progress can pay nothing**: Casual admits joiners with 31–83 s left, below the 84 s earning threshold, so "Join now" ends in "this match didn't count" (C-59).
+
+Next in line: the Hub is a crowd of stock Roblox avatars (OPS-06), which undercuts graduation's "welcome to the real Spookside"; a 16-row scoreboard on a 640 × 360 phone; the Play Again marker relies on a client API still to be verified.
 
 ### FIRST 10 UI COMPONENTS TO IMPLEMENT
 
