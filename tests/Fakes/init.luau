@@ -445,6 +445,50 @@ Fakes.TEST_ENVIRONMENT = table.freeze({
 -- A whole platform server on fakes: context, PlatformServer and the RemoteGateway with every
 -- handler set. `options.role` picks the place role (default Hub); pass `stores` to share a
 -- backend between several fake servers.
+-- A Hub's same-server Casual host over the real session (Platform/HubCasualSession) with the round
+-- under the test's control (`host.round`). Every move it decided is recorded in `host.moves`, so a
+-- spec can check that nothing ever travels.
+function Fakes.casualHost(round: any?)
+	local HubCasualSession =
+		require(game:GetService("ServerScriptService").Server.Platform.HubCasualSession)
+	local self: any = {
+		session = HubCasualSession.new(),
+		moves = {},
+		round = round or {
+			matchId = "hub-round-1",
+			modeId = "keep_the_pumpkin",
+			mapId = "crooked_suburb",
+			phase = "Waiting",
+			joinInProgress = true,
+			joinCutoff = 99,
+			participants = 0,
+			capacity = 16,
+			minPlayers = 1,
+			ready = {},
+			settled = false,
+		},
+	}
+	local function apply(decision: any)
+		for _, move in decision.moves do
+			table.insert(self.moves, move)
+		end
+		return HubCasualSession.result(decision)
+	end
+	self.play = function(userId: number)
+		return apply(HubCasualSession.play(self.session, userId, self.round))
+	end
+	self.playNext = function(userId: number)
+		return apply(HubCasualSession.playNext(self.session, userId, self.round))
+	end
+	self.returnToSocial = function(userId: number)
+		return apply(HubCasualSession.returnToSocial(self.session, userId, self.round))
+	end
+	self.view = function(userId: number)
+		return HubCasualSession.view(self.session, userId, self.round)
+	end
+	return self
+end
+
 function Fakes.platform(options: { [string]: any }?)
 	local opts = options or {}
 	local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -476,7 +520,16 @@ function Fakes.platform(options: { [string]: any }?)
 		require(Platform.Handlers.HubHandlers).routes(),
 		require(Platform.Handlers.LoadoutHandlers).routes(),
 	})
+	-- A Hub hosts its own public Casual rotation (pass `casualHost = false` for a Hub without one).
+	if server.role == "Hub" and opts.casualHost ~= false then
+		server.casualHost = opts.casualHost or Fakes.casualHost(opts.casualRound)
+	end
 	local self: any = { ctx = ctx, server = server, gateway = gateway }
+	-- A reserved Casual Match server (the dedicated-session path; public PLAY never reaches it).
+	function self.dedicatedCasual(userId: number, payload: any?)
+		local MatchHandlers = require(Platform.Handlers.MatchHandlers)
+		return MatchHandlers.dedicatedCasual(server, userId, payload or {})
+	end
 	-- A player joins this server with a loaded profile.
 	function self.join(userId: number, mutate: ((any) -> ())?)
 		ctx.players.join(userId)

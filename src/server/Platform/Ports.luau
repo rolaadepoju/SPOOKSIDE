@@ -119,6 +119,16 @@ export type IdGenerator = {
 	newId: () -> string,
 }
 
+-- Hub servers: THIS server's public Casual rotation (Casual/HubCasualHost over
+-- Platform/HubCasualSession). Same-server only: none of these ever reserves, discovers or
+-- teleports. Results are ErrorCodes results; `view` is a CurrentGame.View.
+export type CasualHost = {
+	play: (userId: number) -> { ok: boolean, code: string?, data: any? },
+	playNext: (userId: number) -> { ok: boolean, code: string?, data: any? },
+	returnToSocial: (userId: number) -> { ok: boolean, code: string?, data: any? },
+	view: (userId: number) -> { [string]: any },
+}
+
 -- Everything a platform service may need, wired once per server.
 export type Context = {
 	clock: Clock,

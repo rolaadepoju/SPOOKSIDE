@@ -104,7 +104,7 @@ return {
 		local backend = shared()
 		local hub = on(backend, "hub-a")
 		hub.join(1, Fakes.rankedReady)
-		hub.request(1, "casual.join", {})
+		hub.dedicatedCasual(1, {})
 		local match = on(backend, "match-1", "Match")
 		local state = MatchAdmission.identify(match.ctx, "psid-1", LIVE) :: MatchAdmission.State
 		MatchAdmission.arrive(match.ctx, state, 1, LIVE)

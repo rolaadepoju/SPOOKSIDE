@@ -27,7 +27,7 @@ local function reservedMatch()
 	local stores = Fakes.stores(clock)
 	local hub = Fakes.platform({ clock = clock, stores = stores, live = LIVE, jobId = "hub-1" })
 	hub.join(1)
-	Expect.truthy(hub.request(1, "casual.join", {}).ok)
+	Expect.truthy(hub.dedicatedCasual(1, {}).ok)
 	local matchId = hub.ctx.teleport.calls[1].data.matchId
 	local match = Fakes.platform({
 		clock = clock,

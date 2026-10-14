@@ -18,7 +18,6 @@ local ArrivalRouter = require(script.Parent.ArrivalRouter)
 local BeginnerRuntime = require(script.Parent.BeginnerRuntime)
 local CasualStore = require(script.Parent.CasualStore)
 local CustomStore = require(script.Parent.CustomStore)
-local HubPortal = require(script.Parent.HubPortal)
 local MatchAdmission = require(script.Parent.MatchAdmission)
 local MatchDirectory = require(script.Parent.MatchDirectory)
 local PartyTravel = require(script.Parent.PartyTravel)
@@ -276,9 +275,9 @@ function PlatformRuntime.tick(server: Server)
 			RankedStore.runMatchmaking(ctx, modeId, server.live, server.env.seasonId)
 		end
 	end
-	if server.role == "Hub" then
-		HubPortal.refresh(server)
-	elseif server.role == "Beginner" then
+	-- A Hub hosts its own public Casual rotation (Casual/HubCasualHost): it no longer reads the
+	-- external Casual listings (HubPortal is retired from public Casual).
+	if server.role == "Beginner" then
 		BeginnerRuntime.tick(server)
 	elseif server.role == "Match" then
 		StagingPublisher.tickMatch(server)

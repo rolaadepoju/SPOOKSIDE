@@ -93,7 +93,7 @@ return {
 		local result = hub.request(1, "query.hub")
 		Expect.truthy(result.ok)
 		local state = result.data
-		Expect.equal(state.version, 1)
+		Expect.equal(state.version, 2)
 		for _, section in
 			{
 				"profile",
@@ -132,12 +132,15 @@ return {
 		Expect.equal(actions["graduation.complete"].code, "GRADUATION_NOT_PENDING")
 		party(hub.server, 1, { 2 })
 		local member = hub.request(2, "query.hub").data.actions
-		Expect.equal(member["casual.join"].code, "PARTY_NOT_LEADER")
+		Expect.truthy(
+			member["casual.join"].enabled,
+			"PLAY is per player: parties do not travel into matches"
+		)
 		Fakes.rankedReady(hub.ctx.profiles.get(3) or hub.join(3))
 		Expect.truthy(hub.request(3, "query.hub").data.actions["ranked.queue"].enabled)
 	end,
 
-	["Current Game portal: one shared read, per-player fit, lobby vs in progress"] = function()
+	["the retired external portal still reads listings, but PLAY's Current Game is this Hub's own round"] = function()
 		local hub = Fakes.platform()
 		hub.join(1)
 		HubPortal.refresh(hub.server, true)
@@ -151,8 +154,12 @@ return {
 		Expect.equal(solo.players, 15)
 		Expect.equal(solo.capacity, 16)
 		Expect.equal(HubPortal.view(hub.server, 2).kind, "newGame", "a pair no longer fits")
+		-- An external Casual listing can never hijack public PLAY: the Hub shows its own round.
 		local view = hub.request(1, "query.hub").data.currentGame
-		Expect.equal(view.kind, "lobby")
+		Expect.equal(view.kind, nil)
+		Expect.equal(view.matchId, "hub-round-1")
+		Expect.equal(view.state, "social")
+		Expect.equal(view.action, "play")
 		Expect.equal(view.modeId, "keep_the_pumpkin")
 	end,
 

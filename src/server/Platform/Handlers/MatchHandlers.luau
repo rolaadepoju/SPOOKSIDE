@@ -1,7 +1,13 @@
 --!strict
--- casual.join, ranked.*, custom.*, hub.return. The client names an intent; the server picks the
--- destination (CasualStore, RankedStore, CustomStore, place roles) and the coordinator moves
--- the player or the whole party. Eligibility, MMR and level always come from loaded profiles.
+-- casual.join, casual.playAgain, ranked.*, custom.*, hub.return. The client names an intent; the
+-- server decides. Eligibility, MMR and level always come from loaded profiles.
+--
+-- Public Casual runs on the Hub server itself (docs/architecture/HUB_HOSTED_CASUAL.md): on a Hub,
+-- casual.join (PLAY), casual.playAgain (Play Next) and hub.return (Return to Hub) go to this
+-- server's Casual host (`server.casualHost`) and never reach CasualStore, a reservation or the
+-- TeleportCoordinator. Ranked and Customs still travel to a reserved Match server.
+-- `MatchHandlers.dedicatedCasual` keeps the reserved-Casual-server path for dedicated sessions
+-- (events, tests); no client intent reaches it.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
@@ -15,6 +21,7 @@ local CasualStore = require(script.Parent.Parent.CasualStore)
 local CustomStore = require(script.Parent.Parent.CustomStore)
 local PartyTravel = require(script.Parent.Parent.PartyTravel)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
+local Ports = require(script.Parent.Parent.Ports)
 local RankedStore = require(script.Parent.Parent.RankedStore)
 local ReconnectStore = require(script.Parent.Parent.ReconnectStore)
 local StagingPublisher = require(script.Parent.Parent.StagingPublisher)
@@ -162,71 +169,102 @@ local function toHub(server: Server, userId: number, autoJoin: boolean?): ErrorC
 	return if sent.ok then ErrorCodes.ok() else ErrorCodes.fail(sent.code or "TELEPORT_FAILED")
 end
 
+-- A reserved Casual Match server for `userId` (and their party): CasualStore picks or creates the
+-- match and the coordinator moves them. Dedicated sessions only (events, tests): public PLAY never
+-- calls this; it runs on the Hub server itself (casual.join below).
+function MatchHandlers.dedicatedCasual(
+	server: Server,
+	userId: number,
+	payload: { [string]: any }
+): ErrorCodes.Result
+	local modeId = payload.modeId or "keep_the_pumpkin"
+	local group, party, refusal = MatchHandlers.group(server, userId, "casual", modeId)
+	if refusal then
+		return refusal
+	end
+	local members = group :: { number }
+	local busy = anyBusy(server, members)
+	if busy then
+		return busy
+	end
+	local prefer = if #members == 1
+		then ReconnectStore.casualPreference(server.ctx, userId)
+		else nil
+	local plan = CasualStore.plan(server.ctx, members, payload.modeId, server.live, nil, prefer)
+	if plan.kind == "create" then
+		plan = CasualStore.create(
+			server.ctx,
+			members,
+			plan.modeId :: string,
+			plan.mapId :: string,
+			server.live
+		)
+	end
+	if plan.kind ~= "join" or not plan.target then
+		return fail("casual", plan.reason)
+	end
+	if party then
+		PartyTravel.depart(server.ctx, party)
+	end
+	local sent = TeleportCoordinator.send(server.coordinator, {
+		purpose = "casual",
+		userIds = members,
+		target = plan.target,
+		matchId = plan.matchId,
+		holdToken = plan.holdToken,
+		partyId = if party then party.partyId else nil,
+	})
+	if not sent.ok then
+		return ErrorCodes.fail(sent.code or "TELEPORT_FAILED")
+	end
+	StagingPublisher.travel(
+		server,
+		members,
+		if plan.inProgress then "casualJoinInProgress" else "casualFresh",
+		"teleporting",
+		{ modeId = plan.modeId, mapId = plan.mapId }
+	)
+	for _, member in members do
+		server.ctx.analytics.emit("match_joined", {
+			matchId = plan.matchId,
+			userId = member,
+			matchType = "Casual",
+			joinInProgress = plan.inProgress,
+			partySize = #members,
+		})
+	end
+	return ErrorCodes.ok({ inProgress = plan.inProgress })
+end
+
+-- Hub servers: this server's public Casual rotation, or a clear refusal when it is not running.
+local function casualHost(server: Server): (Ports.CasualHost?, ErrorCodes.Result?)
+	if server.role ~= "Hub" then
+		return nil, ErrorCodes.fail("NOT_AVAILABLE_HERE")
+	end
+	local host = server.casualHost
+	if not host then
+		return nil, ErrorCodes.fail("QUEUE_MODE_UNAVAILABLE")
+	end
+	return host, nil
+end
+
 function MatchHandlers.routes(): { [string]: any }
 	return {
 		["casual.join"] = {
 			bucket = "queue",
 			roles = { "Hub" },
 			blockedInMaintenance = true,
-			handler = function(server: Server, userId: number, payload)
-				local modeId = payload.modeId or "keep_the_pumpkin"
-				local group, party, refusal = MatchHandlers.group(server, userId, "casual", modeId)
-				if refusal then
-					return refusal
+			-- PLAY: join THIS Hub server's Casual round (or queue for its next one). Same server.
+			handler = function(server: Server, userId: number)
+				local host, refusal = casualHost(server)
+				if not host then
+					return refusal :: ErrorCodes.Result
 				end
-				local members = group :: { number }
-				local busy = anyBusy(server, members)
+				local busy = anyBusy(server, { userId })
 				if busy then
 					return busy
 				end
-				local prefer = if #members == 1
-					then ReconnectStore.casualPreference(server.ctx, userId)
-					else nil
-				local plan =
-					CasualStore.plan(server.ctx, members, payload.modeId, server.live, nil, prefer)
-				if plan.kind == "create" then
-					plan = CasualStore.create(
-						server.ctx,
-						members,
-						plan.modeId :: string,
-						plan.mapId :: string,
-						server.live
-					)
-				end
-				if plan.kind ~= "join" or not plan.target then
-					return fail("casual", plan.reason)
-				end
-				if party then
-					PartyTravel.depart(server.ctx, party)
-				end
-				local sent = TeleportCoordinator.send(server.coordinator, {
-					purpose = "casual",
-					userIds = members,
-					target = plan.target,
-					matchId = plan.matchId,
-					holdToken = plan.holdToken,
-					partyId = if party then party.partyId else nil,
-				})
-				if not sent.ok then
-					return ErrorCodes.fail(sent.code or "TELEPORT_FAILED")
-				end
-				StagingPublisher.travel(
-					server,
-					members,
-					if plan.inProgress then "casualJoinInProgress" else "casualFresh",
-					"teleporting",
-					{ modeId = plan.modeId, mapId = plan.mapId }
-				)
-				for _, member in members do
-					server.ctx.analytics.emit("match_joined", {
-						matchId = plan.matchId,
-						userId = member,
-						matchType = "Casual",
-						joinInProgress = plan.inProgress,
-						partySize = #members,
-					})
-				end
-				return ErrorCodes.ok({ inProgress = plan.inProgress })
+				return host.play(userId)
 			end,
 		},
 		["ranked.queue"] = {
@@ -380,13 +418,21 @@ function MatchHandlers.routes(): { [string]: any }
 				return toHub(server, userId)
 			end,
 		},
-		-- Casual Play Again (slice): back through the Hub, which runs the next Current Game on
-		-- arrival. Only once this Casual match has closed (results are settled and saved by then).
+		-- Play Next. On a Hub: queued for this server's next Casual round, back in the Hub while it
+		-- forms (same server). On a dedicated Casual Match server: back through the Hub, which runs
+		-- the next Current Game on arrival, only once the match has closed (results saved by then).
 		["casual.playAgain"] = {
 			bucket = "queue",
-			roles = { "Match" },
+			roles = { "Match", "Hub" },
 			blockedInMaintenance = true,
 			handler = function(server: Server, userId: number)
+				if server.role == "Hub" then
+					local host, refusal = casualHost(server)
+					if not host then
+						return refusal :: ErrorCodes.Result
+					end
+					return host.playNext(userId)
+				end
 				local match = server.match
 				if not match or match.entry.matchType ~= "Casual" or match.phase ~= "Closed" then
 					return ErrorCodes.fail("NOT_AVAILABLE_HERE")
@@ -397,10 +443,19 @@ function MatchHandlers.routes(): { [string]: any }
 				return toHub(server, userId, true)
 			end,
 		},
+		-- Return to Hub. On a Hub: SOCIAL again in this server's Hub (never enrolled, no travel).
+		-- Elsewhere: the trip back to a Hub.
 		["hub.return"] = {
 			bucket = "queue",
-			roles = { "Match", "Beginner" },
+			roles = { "Match", "Beginner", "Hub" },
 			handler = function(server: Server, userId: number)
+				if server.role == "Hub" then
+					local host, refusal = casualHost(server)
+					if not host then
+						return refusal :: ErrorCodes.Result
+					end
+					return host.returnToSocial(userId)
+				end
 				return toHub(server, userId)
 			end,
 		},

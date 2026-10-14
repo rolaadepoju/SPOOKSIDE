@@ -89,13 +89,13 @@ return {
 		local a = twoHubs()
 		a.join(1)
 		a.join(2)
-		local first = a.request(1, "casual.join", {})
+		local first = a.dedicatedCasual(1, {})
 		Expect.truthy(first.ok)
 		local call = a.ctx.teleport.calls[1]
 		Expect.equal(call.target.placeId, 103)
 		Expect.truthy(call.target.accessCode)
 		Expect.falsy(leaks(first, "ACCESS")) -- the client never sees the reserved code
-		local second = a.request(2, "casual.join", {})
+		local second = a.dedicatedCasual(2, {})
 		Expect.truthy(second.ok)
 		Expect.equal(a.ctx.teleport.calls[2].target.accessCode, call.target.accessCode)
 		Expect.equal(a.ctx.analytics.count("match_joined"), 2)
@@ -142,7 +142,7 @@ return {
 	["Casual: crashed match servers disappear when heartbeats stop; holds expire"] = function()
 		local a, _, clock = twoHubs()
 		a.join(1)
-		Expect.truthy(a.request(1, "casual.join", {}).ok)
+		Expect.truthy(a.dedicatedCasual(1, {}).ok)
 		local matchId = a.ctx.teleport.calls[1].data.matchId
 		clock.advance(LIVE.settings.casual.heartbeatTtlSeconds + 1)
 		local ok, listings = CasualStore.snapshot(a.ctx)
@@ -156,20 +156,20 @@ return {
 		local a = twoHubs()
 		a.join(1)
 		a.ctx.teleport.fail = true
-		Expect.equal(a.request(1, "casual.join", {}).code, "TELEPORT_FAILED")
+		Expect.equal(a.dedicatedCasual(1, {}).code, "TELEPORT_FAILED")
 		local matchId = a.ctx.teleport.calls[1].data.matchId
 		local _, record = a.ctx.stores.casual.get(matchId)
 		Expect.equal(SeatHolds.count(record.holds, a.ctx.clock.now()), 0)
 		Expect.truthy(a.ctx.push.last(1, "teleportFailed"))
 		a.ctx.teleport.fail = false
-		Expect.truthy(a.request(1, "casual.join", {}).ok)
+		Expect.truthy(a.dedicatedCasual(1, {}).ok)
 	end,
 
 	["Casual: store outage fails safe"] = function()
 		local a = twoHubs()
 		a.join(1)
 		a.ctx.stores.casual.down = true
-		Expect.equal(a.request(1, "casual.join", {}).code, "SERVICE_UNAVAILABLE")
+		Expect.equal(a.dedicatedCasual(1, {}).code, "SERVICE_UNAVAILABLE")
 		Expect.equal(#a.ctx.teleport.calls, 0)
 	end,
 
@@ -180,8 +180,8 @@ return {
 		local invite = a.request(1, "party.invite", { targetUserId = 2 })
 		Expect.truthy(invite.ok)
 		Expect.truthy(a.request(2, "party.accept", { partyId = invite.data.party.partyId }).ok)
-		Expect.equal(a.request(2, "casual.join", {}).code, "PARTY_NOT_LEADER")
-		Expect.truthy(a.request(1, "casual.join", {}).ok)
+		Expect.equal(a.dedicatedCasual(2, {}).code, "PARTY_NOT_LEADER")
+		Expect.truthy(a.dedicatedCasual(1, {}).ok)
 		Expect.deepEqual(a.ctx.teleport.calls[1].userIds, { 1, 2 })
 		local _, snapshot = a.ctx.stores.parties.get("p:" .. invite.data.party.partyId)
 		Expect.deepEqual(snapshot.snapshot.members, { 1, 2 })
@@ -290,7 +290,7 @@ return {
 	["a running Casual match keeps its listing alive and drops it when closed"] = function()
 		local a, _, clock = twoHubs()
 		a.join(1)
-		a.request(1, "casual.join", {})
+		a.dedicatedCasual(1, {})
 		local matchId = a.ctx.teleport.calls[1].data.matchId
 		local match = Fakes.platform({
 			clock = clock,
@@ -350,7 +350,7 @@ return {
 		local a, _, clock = twoHubs()
 		a.join(1)
 		a.join(2)
-		a.request(1, "casual.join", {})
+		a.dedicatedCasual(1, {})
 		local first = a.ctx.teleport.calls[1].data.matchId
 		local match = Fakes.platform({
 			clock = clock,
@@ -370,11 +370,11 @@ return {
 		PlatformRuntime.matchHeartbeat(match.server)
 		a.ctx.teleport.calls = {}
 		a.server.coordinator.pending = {}
-		Expect.truthy(a.request(1, "casual.join", {}).ok)
+		Expect.truthy(a.dedicatedCasual(1, {}).ok)
 		Expect.equal(a.ctx.teleport.calls[1].data.matchId, first)
 		Expect.truthy(MatchAdmission.arrive(match.ctx, state, 1, LIVE).reconnect)
 		-- Someone else just gets normal selection.
-		Expect.truthy(a.request(2, "casual.join", {}).ok)
+		Expect.truthy(a.dedicatedCasual(2, {}).ok)
 		Expect.equal(a.ctx.teleport.calls[2].data.matchId, "casual-other")
 	end,
 

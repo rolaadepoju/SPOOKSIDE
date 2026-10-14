@@ -84,7 +84,7 @@ return {
 		hub.join(1)
 		Expect.equal(hub.request(1, "made.up", {}).code, "REQUEST_INVALID")
 		Expect.equal(hub.request(99, "query.state", {}).code, "REQUEST_INVALID") -- not on this server
-		Expect.equal(hub.request(1, "hub.return", {}).code, "NOT_AVAILABLE_HERE")
+		Expect.equal(hub.request(1, "beginner.next", {}).code, "NOT_AVAILABLE_HERE") -- a Beginner intent
 		Expect.equal(
 			hub.request(1, "reward.battlePass", { tier = 1, track = "free" }).code,
 			"FEATURE_DISABLED"

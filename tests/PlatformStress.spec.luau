@@ -261,7 +261,7 @@ return {
 		local shared = backend()
 		local h = hub(shared, "hub-1")
 		h.join(1)
-		h.request(1, "casual.join", {})
+		h.dedicatedCasual(1, {})
 		local match = hub(shared, "match-1", "Match")
 		local state = MatchAdmission.identify(match.ctx, "psid-1", LIVE) :: MatchAdmission.State
 		match.server.match = state

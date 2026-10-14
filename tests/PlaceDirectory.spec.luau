@@ -106,7 +106,7 @@ return {
 			Expect.equal(refused.code, "REQUEST_INVALID", field .. " is not part of any intent")
 		end
 		Expect.equal(#hub.ctx.teleport.calls, 0)
-		Expect.truthy(hub.request(1, "casual.join", {}).ok)
+		Expect.truthy(hub.dedicatedCasual(1, {}).ok)
 		local call = hub.ctx.teleport.calls[1]
 		Expect.equal(call.target.placeId, 103, "the configured Match place")
 		Expect.equal(call.target.jobId, nil)

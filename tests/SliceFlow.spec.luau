@@ -41,7 +41,7 @@ return {
 	["private dev: the Hub reserves a map, the Match server sees the same map and the same rule accepts it"] = function()
 		local hub, clock, stores = hubWithMatch(PRIVATE_DEV)
 		hub.join(1)
-		Expect.truthy(hub.request(1, "casual.join", {}).ok)
+		Expect.truthy(hub.dedicatedCasual(1, {}).ok)
 		local match = Fakes.platform({
 			clock = clock,
 			stores = stores,
@@ -69,7 +69,7 @@ return {
 	["production: no Casual on planned or dev maps, so Current Game is unavailable, never a broken match"] = function()
 		local hub = hubWithMatch(PRODUCTION)
 		hub.join(1)
-		Expect.equal(hub.request(1, "casual.join", {}).code, "MATCH_UNAVAILABLE")
+		Expect.equal(hub.dedicatedCasual(1, {}).code, "MATCH_UNAVAILABLE")
 		Expect.equal(#hub.ctx.teleport.calls, 0)
 		Expect.equal(
 			MatchMapRules.refusal("crooked_suburb", "keep_the_pumpkin", "Casual", PRODUCTION),
@@ -160,7 +160,7 @@ return {
 	["Hub PLAY in the dev universe reserves the dev Match place and travels there"] = function()
 		local hub = hubWithMatch()
 		hub.join(1)
-		local result = hub.request(1, "casual.join", {})
+		local result = hub.dedicatedCasual(1, {})
 		Expect.truthy(result.ok, tostring(result.code))
 		Expect.equal(result.data.inProgress, false)
 		local call = hub.ctx.teleport.calls[1]
@@ -255,7 +255,7 @@ return {
 	["Play Again: only after a Casual match closed, back through the Hub with the auto-join hint"] = function()
 		local hub, clock, stores = hubWithMatch(PRIVATE_DEV)
 		hub.join(1)
-		hub.request(1, "casual.join", {})
+		hub.dedicatedCasual(1, {})
 		local match = Fakes.platform({
 			clock = clock,
 			stores = stores,
@@ -286,8 +286,10 @@ return {
 		Expect.truthy(back.ok, tostring(back.code))
 		local plain = match.ctx.teleport.calls[#match.ctx.teleport.calls]
 		Expect.equal(plain.data.autoJoin, nil)
-		-- Never from the Hub itself.
-		Expect.equal(hub.request(1, "casual.playAgain", {}).code, "NOT_AVAILABLE_HERE")
+		-- On a Hub, Play Next is same-server: it never starts a teleport.
+		local before = #hub.ctx.teleport.calls
+		Expect.truthy(hub.request(1, "casual.playAgain", {}).ok)
+		Expect.equal(#hub.ctx.teleport.calls, before)
 	end,
 
 	["the whole loop: PLAY, admitted, closed, Play Again, the next Hub joins a new match"] = function()
@@ -302,7 +304,7 @@ return {
 			jobId = "hub-1",
 		})
 		hub.join(1)
-		local played = hub.request(1, "casual.join", {})
+		local played = hub.dedicatedCasual(1, {})
 		Expect.truthy(played.ok, tostring(played.code))
 		local out = hub.ctx.teleport.calls[#hub.ctx.teleport.calls]
 		Expect.equal(out.target.placeId, 103, "the Match place")
@@ -344,7 +346,7 @@ return {
 			idPrefix = "hub2-", -- match ids are GUIDs in Roblox; the fakes count per server
 		})
 		hub2.join(1)
-		local next = hub2.request(1, "casual.join", {})
+		local next = hub2.dedicatedCasual(1, {})
 		Expect.truthy(next.ok, tostring(next.code))
 		local onward = hub2.ctx.teleport.calls[#hub2.ctx.teleport.calls]
 		Expect.equal(onward.target.placeId, 103)

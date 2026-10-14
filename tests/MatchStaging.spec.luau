@@ -47,7 +47,7 @@ local function casualMatch()
 	local reservations = Fakes.reservations()
 	local hub = Fakes.platform({ clock = clock, stores = stores, reservations = reservations })
 	hub.join(1)
-	assert(hub.request(1, "casual.join", {}).ok, "casual.join failed")
+	assert(hub.dedicatedCasual(1, {}).ok, "casual.join failed")
 	local match = Fakes.platform({
 		clock = clock,
 		stores = stores,
@@ -240,7 +240,7 @@ return {
 	["Match server: everyone left goes home together in one teleport (P2-1)"] = function()
 		local hub, match, state, clock = casualMatch()
 		hub.join(2)
-		assert(hub.request(2, "casual.join", {}).ok, "second casual.join failed")
+		assert(hub.dedicatedCasual(2, {}).ok, "second casual.join failed")
 		admit(match, state, 1)
 		admit(match, state, 2)
 		state.phase = "Closed"
@@ -260,7 +260,7 @@ return {
 	["Match server: a group refused before it starts falls back to one teleport each"] = function()
 		local hub, match, state, clock = casualMatch()
 		hub.join(2)
-		assert(hub.request(2, "casual.join", {}).ok, "second casual.join failed")
+		assert(hub.dedicatedCasual(2, {}).ok, "second casual.join failed")
 		admit(match, state, 1)
 		admit(match, state, 2)
 		state.phase = "Closed"

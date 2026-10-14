@@ -53,8 +53,12 @@ export type Server = {
 	reports: ReportPolicy.Ledger,
 	pages: PageCache.Cache, -- leaderboard pages
 	beats: { signature: string, listingAt: number, directoryAt: number }, -- Match heartbeat throttle
-	-- Hub: the cached Casual listings behind the Current Game portal (HubPortal).
+	-- Hub: the cached Casual listings of the retired external Current Game portal (HubPortal).
+	-- Public Casual runs on the Hub itself now (`casualHost`); nothing refreshes these on a Hub.
 	portal: { listings: { CasualMatchRegistry.Listing }, refreshedAt: number, ok: boolean },
+	-- Hub: this server's own public Casual rotation, set once the host is running (nil until
+	-- then, or when the Hub cannot host Casual: PLAY then answers QUEUE_MODE_UNAVAILABLE).
+	casualHost: Ports.CasualHost?,
 	-- Beginner: the phase of the match running on this server (observed from the match service's
 	-- published state; nil when no match runs). Graduation waits for it to close.
 	localPhase: string?,
@@ -105,6 +109,7 @@ function PlatformServer.new(
 		pages = PageCache.new(30, 200),
 		beats = { signature = "", listingAt = -math.huge, directoryAt = -math.huge },
 		portal = { listings = {}, refreshedAt = -math.huge, ok = true },
+		casualHost = nil,
 		localPhase = nil,
 		staging = { players = {}, closedAt = nil },
 		declined = nil,

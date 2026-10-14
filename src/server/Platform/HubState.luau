@@ -23,13 +23,13 @@ local Onboarding = require(Shared.Meta.Onboarding)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
 local PlayerRouting = require(Shared.Routing.PlayerRouting)
+local CurrentGame = require(Shared.Platform.CurrentGame)
 local PremiumRewards = require(Shared.Entitlements.PremiumRewards)
 local ProfileCard = require(Shared.Meta.ProfileCard)
 local Progression = require(Shared.Profile.Progression)
 local RankedEligibility = require(Shared.Routing.RankedEligibility)
 local RewardClaim = require(Shared.Entitlements.RewardClaim)
 local RewardLedger = require(Shared.Profile.RewardLedger)
-local HubPortal = require(script.Parent.HubPortal)
 local PartyHandlers = require(script.Parent.Handlers.PartyHandlers)
 local PlatformRuntime = require(script.Parent.PlatformRuntime)
 local PlatformServer = require(script.Parent.PlatformServer)
@@ -39,7 +39,7 @@ type Server = PlatformServer.Server
 
 local HubState = {}
 
-HubState.VERSION = 1
+HubState.VERSION = 2 -- 2: currentGame is THIS Hub server's round (CurrentGame.View), not an external listing
 
 -- An action the Hub can offer. `code` is the ErrorCodes value the request would fail with now.
 export type Action = { enabled: boolean, code: string? }
@@ -93,10 +93,41 @@ local function travelBlock(server: Server, userId: number, flag: string?): strin
 	return nil
 end
 
-local PORTAL_CODES: { [string]: string } = {
-	unavailable = "MATCH_UNAVAILABLE",
-	maintenance = "MAINTENANCE",
-}
+-- PLAY's gates (casual.join on a Hub): everyone presses PLAY for themselves, since parties do not
+-- travel into matches, so no party-leader rule. A pending teleport or a Ranked queue still blocks.
+local function playBlock(server: Server, userId: number): string?
+	if server.live.flags.maintenance == true then
+		return "MAINTENANCE"
+	end
+	if TeleportCoordinator.isPending(server.coordinator, userId) then
+		return "TELEPORT_IN_PROGRESS"
+	end
+	if server.queued[userId] then
+		return "QUEUE_ALREADY_JOINED"
+	end
+	return nil
+end
+
+-- The Current Game: THIS Hub server's own Casual round (Ports.CasualHost, a CurrentGame.View).
+-- Without a running host the Hub offers no Casual, and says so (never another server's game).
+local function currentGame(server: Server, userId: number): { [string]: any }
+	local host = server.casualHost
+	if host then
+		return host.view(userId)
+	end
+	return {
+		v = CurrentGame.VERSION,
+		participants = 0,
+		capacity = 0,
+		minPlayers = 0,
+		admission = "unavailable",
+		state = "social",
+		queuedNext = false,
+		ready = false,
+		action = "unavailable",
+		reason = CurrentGame.REASONS.CASUAL_UNAVAILABLE,
+	}
+end
 
 local function playtimeView(profile: any, now: number)
 	local data = profile.PlaytimeRewards
@@ -146,8 +177,7 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 	local graduation = PlayerRouting.graduationStatus(facts)
 	local eligibility = RankedEligibility.check(profile, readOnly, live)
 	local party = PartyRegistry.partyOf(server.parties, userId)
-	local partySize = if party then #party.members else 1
-	local portal = HubPortal.view(server, partySize)
+	local current = currentGame(server, userId)
 	local pass = server.env.currentPass
 	local daily = DailyRewards.status(profile, live, now)
 	local rankedModes = PlatformRuntime.rankedModes(server)
@@ -175,15 +205,10 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 	end)
 
 	-- Actions: what pressing each Hub control would do right now.
-	local travel = travelBlock(server, userId, nil)
 	local readOnlyCode = if readOnly then "PROFILE_NOT_READY" else nil
 	local casualCode = readOnlyCode
-		or travel
-		or (
-			if portal.kind == "unavailable"
-				then PORTAL_CODES[portal.reason or "unavailable"] or "MATCH_UNAVAILABLE"
-				else nil
-		)
+		or playBlock(server, userId)
+		or (if current.admission == "unavailable" then "QUEUE_MODE_UNAVAILABLE" else nil)
 	local rankedCode = readOnlyCode
 		or travelBlock(server, userId, "ranked")
 		or (if #rankedModes == 0 then "QUEUE_MODE_UNAVAILABLE" else nil)
@@ -225,7 +250,7 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 			graduationPending = graduation == "pending",
 			onboarding = Onboarding.snapshot(profile, readOnly, live),
 		},
-		currentGame = portal,
+		currentGame = current,
 		ranked = {
 			eligible = eligibility.eligible,
 			failed = eligibility.failed,
