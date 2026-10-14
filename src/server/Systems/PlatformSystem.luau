@@ -40,6 +40,9 @@ PlatformSystem.PROFILE_WAIT_SECONDS = 30
 
 local running: PlatformServer.Server? = nil
 local placeRole: string? = nil
+-- This universe's PlaceConfig environment (nil: Studio's unpublished places, other universes).
+local environment: PlaceDirectory.Environment? = nil
+local roles: { [string]: any } = PlaceDirectory.rolesFor({}, 0)
 
 -- A player the Match server admitted (MatchAdmission.arrive said yes). The match service rosters
 -- only these on a platform Match server, so a refused joiner never reaches gameplay or results.
@@ -54,6 +57,11 @@ end
 -- This place's role from PlaceConfig (nil = inert). Known after init, before any start().
 function PlatformSystem.role(): string?
 	return placeRole
+end
+
+-- This universe's PlaceConfig environment (nil = none: Studio's unpublished places, harnesses).
+function PlatformSystem.environment(): PlaceDirectory.Environment?
+	return environment
 end
 
 -- What the post-match step (Platform/PostMatch) runs with on this server: the platform's ports
@@ -79,8 +87,15 @@ function PlatformSystem.onAdmitted(listener: AdmissionListener)
 end
 
 function PlatformSystem.init()
-	local diagnosis = PlaceDirectory.diagnose(PlaceConfig, game.PlaceId)
+	environment = PlaceDirectory.environmentFor(PlaceConfig, game.GameId)
+	roles = PlaceDirectory.rolesFor(PlaceConfig, game.GameId)
+	local diagnosis = PlaceDirectory.diagnose(roles, game.PlaceId)
 	placeRole = diagnosis.role
+	if environment then
+		print(
+			string.format("[Platform] environment %s (universe %d)", environment.name, game.GameId)
+		)
+	end
 	if #diagnosis.problems > 0 then
 		warn("[Platform] " .. diagnosis.summary)
 	else
@@ -99,7 +114,7 @@ local function joinPartyHint(player: Player): string?
 end
 
 function PlatformSystem.start()
-	local places = RobloxServices.places(PlaceConfig)
+	local places = RobloxServices.places(roles)
 	local role = placeRole
 	if not role then
 		return -- inert; init logged why

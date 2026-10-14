@@ -4,11 +4,16 @@
 -- implies. Every value here is TUNABLE except the protocol version.
 --
 -- Backend selection is deliberately conservative:
---   * a published server whose place is listed in Platform/Roblox/PlaceConfig → DataStore;
+--   * a published server whose place is listed in Platform/Roblox/PlaceConfig → DataStore, under
+--     its environment's scope (the private dev universe uses "dev"; production will use none);
 --   * any other live server (unconfigured test places, harnesses) → session memory;
---   * Studio → session memory unless STUDIO_MODE opts in. "isolated" uses the same DataStore under
+--   * Studio → session memory unless a developer opts in. "isolated" uses the same DataStore under
 --     a separate scope so Studio play never touches live player data; "live" is the real store
 --     and should only ever be set on the private dev experience.
+--
+-- Opting in from Studio without editing (and so never committing) this file: set the attribute
+-- `SpooksidePersistence = "isolated"` on ServerStorage in the place (`studioOverride`). It is read
+-- only when running in Studio and accepts "isolated" or "memory", never "live".
 
 local ProfileStoreConfig = {}
 
@@ -66,7 +71,20 @@ export type Environment = {
 	isStudio: boolean,
 	placeConfigured: boolean, -- this place id is listed in PlaceConfig
 	studioMode: string?,
+	dataScope: string?, -- the universe's profile scope (PlaceConfig environment), live servers only
 }
+
+-- The ServerStorage attribute a developer sets in Studio to opt in without editing this file.
+ProfileStoreConfig.STUDIO_OVERRIDE_ATTRIBUTE = "SpooksidePersistence"
+
+-- A Studio opt-in read from the place (`STUDIO_OVERRIDE_ATTRIBUTE`). Only "isolated" and "memory"
+-- are honoured; anything else (including "live") is ignored.
+function ProfileStoreConfig.studioOverride(value: unknown): string?
+	if value == "isolated" or value == "memory" then
+		return value :: string
+	end
+	return nil
+end
 
 -- Which store this server uses. Pure so the policy is tested headless.
 function ProfileStoreConfig.select(env: Environment): Backend
@@ -85,6 +103,10 @@ function ProfileStoreConfig.select(env: Environment): Backend
 	end
 	if not env.placeConfigured then
 		return { kind = "memory", scope = nil, reason = "placeNotConfigured" }
+	end
+	local scope = env.dataScope
+	if scope then
+		return { kind = "datastore", scope = scope, reason = "environment:" .. scope }
 	end
 	return { kind = "datastore", scope = nil, reason = "production" }
 end

@@ -1,17 +1,40 @@
 --!strict
--- Server-only place-role table: which PlaceId plays Router, Beginner, Hub and Match. Every slot is
--- 0 ("not set") on purpose: the developer types in the real ids of the private dev experience by
--- hand. Never guess or invent an id here.
+-- Server-only place-role tables, one per Roblox universe, selected at runtime by `game.GameId`
+-- (Platform/PlaceDirectory.environmentFor / rolesFor). A place id only gets a role inside the
+-- universe it belongs to, so ids from one universe can never route players of another, and any
+-- universe not listed here (Studio's unpublished places, harnesses, other experiences) is inert.
 --
--- Rules (Platform/PlaceDirectory validates them at boot and logs a one-line diagnosis):
+-- Never guess or invent an id: every entry is copied from Roblox after the places exist.
+--
+-- Rules (Platform/PlaceDirectory validates each role table at boot and logs a one-line diagnosis):
 --   * each role gets its own place (one id in two slots refuses the whole table);
 --   * any slot may stay 0: the flows that need it stay inert (arrival needs Router, Beginner and
 --     Hub; Current Game, Ranked and Customs need Hub and Match);
---   * a place whose id is not listed runs no platform system at all (Studio, harnesses).
+--   * a place whose id is not listed runs no platform system at all.
+--
+-- Environments:
+--
+--   PRIVATE DEV: "SPOOKSIDE DEV - Platform Test", universe 10770745836, owned by the RolaWorks
+--   group (446344096), private (only RolaWorks collaborators can join; nothing is public).
+--   Created 2026-10-13 for persistence and cross-place verification
+--   (docs/testing/PERSISTENCE_STUDIO_VERIFICATION.md). TEST INFRASTRUCTURE ONLY: these ids must
+--   never be reused as production ids. Live servers there keep profiles under the DataStore scope
+--   "dev"; Studio uses session memory unless a developer opts in to the "studio" scope.
+--
+--   PRODUCTION: does not exist yet. When the public experience is created it gets its own entry
+--   (its universe id, its four place ids, no dataScope) next to this one.
+
+local PRIVATE_DEV_UNIVERSE = 10770745836
 
 return table.freeze({
-	Router = 0,
-	Beginner = 0,
-	Hub = 0,
-	Match = 0,
+	[PRIVATE_DEV_UNIVERSE] = table.freeze({
+		name = "private-dev",
+		dataScope = "dev",
+		places = table.freeze({
+			Router = 102083241386412, -- the universe's start place
+			Beginner = 117252960645693,
+			Hub = 79897567833540,
+			Match = 131727241603398,
+		}),
+	}),
 })

@@ -1,8 +1,11 @@
 --!strict
 -- Place roles from the server-only PlaceConfig, validated. Engine-free so the rules are tested.
 --
--- PlaceConfig holds one slot per role with 0 meaning "not set yet". The developer fills in the
--- real ids of the private dev experience by hand; nothing here guesses an id. Validation refuses
+-- PlaceConfig holds one environment per Roblox universe (keyed by GameId): a name, an optional
+-- profile DataStore scope and a role table. The server uses the entry of the universe it runs in
+-- (`environmentFor`, `rolesFor`); every other universe gets an all-zero role table and stays
+-- inert. In a role table each slot is a place id with 0 meaning "not set yet"; the developer
+-- copies real ids from Roblox by hand and nothing here guesses one. Validation refuses
 -- the whole table (the platform stays inert) when it is ambiguous or malformed, because a wrong
 -- role mapping would teleport players to the wrong place:
 --   * unknown role names, non-integer or negative ids;
@@ -69,6 +72,40 @@ function PlaceDirectory.validate(config: { [string]: any }): Validation
 	end
 	table.sort(problems)
 	return { ok = #problems == 0, problems = problems, unset = unset, ids = ids }
+end
+
+-- One universe's place setup (Roblox/PlaceConfig entry).
+export type Environment = {
+	name: string, -- "private-dev" today; "production" once the public experience exists
+	dataScope: string?, -- profile DataStore scope on live servers (nil = the default scope)
+	places: { [string]: any }, -- role table
+}
+
+local INERT = table.freeze({ Router = 0, Beginner = 0, Hub = 0, Match = 0 })
+
+-- The environment of the universe `gameId`, or nil when it has none (Studio's unpublished places
+-- report GameId 0) or the entry is malformed (refused whole, like a malformed role table).
+function PlaceDirectory.environmentFor(environments: { [any]: any }, gameId: number): Environment?
+	local env = environments[gameId]
+	if
+		typeof(env) ~= "table"
+		or typeof(env.name) ~= "string"
+		or #env.name == 0
+		or typeof(env.places) ~= "table"
+	then
+		return nil
+	end
+	local scope = env.dataScope
+	if scope ~= nil and (typeof(scope) ~= "string" or #scope == 0 or #scope > 50) then
+		return nil
+	end
+	return env :: Environment
+end
+
+-- The role table for the universe `gameId`: its environment's, or all slots 0 (inert).
+function PlaceDirectory.rolesFor(environments: { [any]: any }, gameId: number): { [string]: any }
+	local env = PlaceDirectory.environmentFor(environments, gameId)
+	return if env then env.places else INERT
 end
 
 -- The directory the platform uses. An invalid table yields an empty directory (fully inert).

@@ -9,17 +9,47 @@ local PlaceConfig = require(Server.Platform.Roblox.PlaceConfig)
 local PlaceDirectory = require(Server.Platform.PlaceDirectory)
 
 return {
-	["the committed PlaceConfig has every slot and no real ids"] = function()
-		local validation = PlaceDirectory.validate(PlaceConfig)
-		Expect.truthy(validation.ok)
-		Expect.deepEqual(validation.unset, { "Router", "Beginner", "Hub", "Match" })
-		for _, role in PlaceDirectory.ROLES do
-			Expect.equal(PlaceConfig[role], 0, role .. " stays 0 until set by hand")
+	["the committed PlaceConfig: only the private dev universe, fully set, with its own data scope"] = function()
+		local universes = {}
+		for gameId in PlaceConfig do
+			table.insert(universes, gameId)
 		end
-		local diagnosis = PlaceDirectory.diagnose(PlaceConfig, 0)
-		Expect.equal(diagnosis.role, nil, "Studio / unpublished: inert")
+		Expect.deepEqual(universes, { 10770745836 }, "one environment, the private dev universe")
+		local dev = PlaceDirectory.environmentFor(PlaceConfig, 10770745836) :: any
+		Expect.equal(dev.name, "private-dev")
+		Expect.equal(dev.dataScope, "dev", "dev profiles never share the default scope")
+		local validation = PlaceDirectory.validate(dev.places)
+		Expect.truthy(validation.ok)
+		Expect.deepEqual(validation.unset, {})
+		Expect.equal(dev.places.Router, 102083241386412, "the universe's start place routes")
+		local diagnosis = PlaceDirectory.diagnose(dev.places, dev.places.Hub)
+		Expect.equal(diagnosis.role, "Hub")
 		for flow, ready in diagnosis.flows do
-			Expect.falsy(ready, flow)
+			Expect.truthy(ready, flow)
+		end
+	end,
+
+	["roles come from the universe the server runs in: anything else is inert"] = function()
+		for _, gameId in { 0, 123, 10769820302 } do -- Studio unpublished, unknown, the greybox test
+			Expect.equal(PlaceDirectory.environmentFor(PlaceConfig, gameId), nil)
+			local roles = PlaceDirectory.rolesFor(PlaceConfig, gameId)
+			local validation = PlaceDirectory.validate(roles)
+			Expect.truthy(validation.ok)
+			Expect.deepEqual(validation.unset, { "Router", "Beginner", "Hub", "Match" })
+			-- A dev place id seen from another universe gets no role.
+			Expect.equal(PlaceDirectory.diagnose(roles, 79897567833540).role, nil)
+		end
+		-- Malformed environments are refused whole.
+		for _, broken in
+			{
+				{ [7] = { places = {} } },
+				{ [7] = { name = "", places = {} } },
+				{ [7] = { name = "x", dataScope = 5, places = {} } },
+				{ [7] = { name = "x", dataScope = "", places = {} } },
+				{ [7] = { name = "x" } },
+			} :: { any }
+		do
+			Expect.equal(PlaceDirectory.environmentFor(broken, 7), nil)
 		end
 	end,
 

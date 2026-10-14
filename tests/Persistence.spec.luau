@@ -88,6 +88,35 @@ return {
 		local live = ProfileStoreConfig.select({ isStudio = false, placeConfigured = true })
 		Expect.equal(live.kind, "datastore")
 		Expect.equal(live.scope, nil)
+		-- The private dev universe keeps its profiles under its own scope on live servers.
+		local dev = ProfileStoreConfig.select({
+			isStudio = false,
+			placeConfigured = true,
+			dataScope = "dev",
+		})
+		Expect.equal(dev.kind, "datastore")
+		Expect.equal(dev.scope, "dev")
+		-- In Studio the environment's scope never applies: memory, or "studio" when opted in.
+		local studioDev = ProfileStoreConfig.select({
+			isStudio = true,
+			placeConfigured = true,
+			studioMode = "isolated",
+			dataScope = "dev",
+		})
+		Expect.equal(studioDev.scope, ProfileStoreConfig.STUDIO_SCOPE)
+		Expect.equal(
+			ProfileStoreConfig.select({ isStudio = true, placeConfigured = true, dataScope = "dev" }).kind,
+			"memory"
+		)
+	end,
+
+	["the Studio opt-in attribute accepts isolated or memory, never live"] = function()
+		Expect.equal(ProfileStoreConfig.studioOverride("isolated"), "isolated")
+		Expect.equal(ProfileStoreConfig.studioOverride("memory"), "memory")
+		for _, value in { "live", "", 1, true, nil, "ISOLATED" } :: { any } do
+			Expect.equal(ProfileStoreConfig.studioOverride(value), nil, tostring(value))
+		end
+		Expect.equal(ProfileStoreConfig.STUDIO_MODE, "memory", "the committed default stays memory")
 	end,
 
 	["a new player gets a locked record; release saves and frees it"] = function()

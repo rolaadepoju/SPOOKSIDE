@@ -22,6 +22,7 @@ local EventCatalog = require(game:GetService("ReplicatedStorage").Shared.LiveOps
 local RewardModifiers = require(game:GetService("ReplicatedStorage").Shared.LiveOps.RewardModifiers)
 local DataStoreRecordStore = require(Server.Profile.Roblox.DataStoreRecordStore)
 local PlaceConfig = require(Server.Platform.Roblox.PlaceConfig)
+local PlaceDirectory = require(Server.Platform.PlaceDirectory)
 local PlatformSystem = require(Server.Systems.PlatformSystem)
 local PostMatch = require(Server.Platform.PostMatch)
 local ProfileBridge = require(Server.Platform.Roblox.ProfileBridge)
@@ -55,10 +56,20 @@ function ProfileSystem.init()
 	if #problems > 0 then
 		warn("[Profile] config: " .. table.concat(problems, "; "))
 	end
+	local isStudio = RunService:IsStudio()
+	local environment = PlaceDirectory.environmentFor(PlaceConfig, game.GameId)
 	local backend = ProfileStoreConfig.select({
-		isStudio = RunService:IsStudio(),
-		placeConfigured = RobloxServices.places(PlaceConfig).roleOf(game.PlaceId) ~= nil,
-		studioMode = nil,
+		isStudio = isStudio,
+		placeConfigured = RobloxServices.places(PlaceDirectory.rolesFor(PlaceConfig, game.GameId))
+			.roleOf(game.PlaceId) ~= nil,
+		-- Studio opt-in from the place itself (never from this repo): ServerStorage attribute.
+		studioMode = if isStudio
+			then ProfileStoreConfig.studioOverride(
+				game:GetService("ServerStorage")
+					:GetAttribute(ProfileStoreConfig.STUDIO_OVERRIDE_ATTRIBUTE)
+			)
+			else nil,
+		dataScope = if environment then environment.dataScope else nil,
 	})
 	local store = if backend.kind == "datastore"
 		then DataStoreRecordStore.new(ProfileStoreConfig.DATASTORE_NAME, backend.scope)
