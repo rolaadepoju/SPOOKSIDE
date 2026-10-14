@@ -22,7 +22,7 @@ No existing file changed. Merging is conflict-free. Not added on purpose (to avo
 ## Use these directly
 
 - `MatchScreens.screen(facts)` gives you the screen for any phase on a Match or Beginner place; it reuses `Staging.matchStage`, so client and server never disagree. Use the phase (instant) over staging (2 s tick).
-- `MatchScreens.decision(facts)` gives `PM-40`/`BEG-04` buttons exactly as the runtime allows: Casual Play Again = marker + `hub.return`; Beginner = `beginner.next`; party members wait (a Match server cannot tell who is in a party yet, OPS-40).
+- `MatchScreens.decision(facts)` gives `PM-40`/`BEG-04` buttons exactly as the runtime allows. As aligned at integration: Casual Play Again = `casual.playAgain`; Beginner asks nothing (the next round starts by itself); parties do not travel into matches, so no one waits for a leader. See the README's runtime alignment section.
 - `SliceFocusMaps.get(id)` gives each interactive screen's initial focus, links and Back; `FocusGraph.problems` fails a bad contract in CI.
 - `Countdown.secondsLeft(MatchState.PhaseEndsAt, workspace:GetServerTimeNow())` for every timer.
 

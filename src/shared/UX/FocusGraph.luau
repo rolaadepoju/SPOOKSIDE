@@ -43,6 +43,15 @@ export type Screen = {
 	-- The server moves the player on by itself (a deadline), so a screen without a Back exit
 	-- still cannot hold anyone.
 	timed: boolean?,
+	-- A choice only the player answers (the first pick): answering is the way out, focus can
+	-- always reach it, and nothing answers it for them.
+	required: boolean?,
+	-- The place's base HUD (the Hub): Back has nothing to return to, and the player can always
+	-- walk away from it.
+	root: boolean?,
+	-- Specified but not in the runtime yet: the contract is the design target, with no
+	-- GuiObjects to map until the screen is built.
+	planned: boolean?,
 }
 
 local DIRECTIONS: { Direction } = { "up", "down", "left", "right" }
@@ -132,8 +141,11 @@ function FocusGraph.problems(screen: Screen): { string }
 		if not back.reason or back.reason == "" then
 			fail("Back does nothing but no reason is given")
 		end
-		if not screen.timed then
-			fail("Back does nothing and the screen is not timed: the player could be stuck")
+		if not (screen.timed or screen.required or screen.root) then
+			fail(
+				"Back does nothing and the screen is not timed, a required choice or a base HUD: "
+					.. "the player could be stuck"
+			)
 		end
 	elseif not back.target or back.target == "" then
 		fail("Back %s has no target", back.kind)

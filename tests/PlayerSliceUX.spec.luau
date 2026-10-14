@@ -121,6 +121,17 @@ return {
 		Expect.deepEqual(FocusGraph.problems(screen), {})
 	end,
 
+	["a required choice or a base HUD may leave Back unbound without a timer"] = function()
+		local screen = decision()
+		screen.back = { kind = "none", reason = "the first pick is required" }
+		Expect.truthy(contains(FocusGraph.problems(screen), "not timed"))
+		screen.required = true
+		Expect.deepEqual(FocusGraph.problems(screen), {})
+		screen.required = nil
+		screen.root = true
+		Expect.deepEqual(FocusGraph.problems(screen), {})
+	end,
+
 	["a screen with no focusable nodes is rejected"] = function()
 		local problems = FocusGraph.problems({
 			id = "LD-01",

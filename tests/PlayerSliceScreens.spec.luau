@@ -80,15 +80,15 @@ return {
 		Expect.equal(MatchScreens.screen(onMatch("Closed", { completion = "aborted" })), "PM-37")
 	end,
 
-	["Casual Play Again goes through the Hub; there is no direct rematch"] = function()
+	["Casual Play Again is casual.playAgain through the Hub; there is no direct rematch"] = function()
 		local decision = MatchScreens.decision({
 			place = "match",
 			flow = "casualFresh",
 			options = { "returnHub" },
 		})
-		Expect.equal((decision.primary :: any).action, "playAgainViaHub")
+		Expect.equal((decision.primary :: any).action, "casualPlayAgain")
 		Expect.equal((decision.secondary :: any).action, "returnHub")
-		Expect.falsy(decision.waitingForLeader)
+		Expect.falsy(decision.nextRound)
 	end,
 
 	["Ranked Play Again requeues from the Match server"] = function()
@@ -117,23 +117,14 @@ return {
 		Expect.equal(decision.secondary, nil)
 	end,
 
-	["Beginner offers the next Beginner match and the Yard"] = function()
+	["Beginner asks nothing: the next round starts on the same server by itself"] = function()
 		local decision = MatchScreens.decision({ place = "beginner" })
-		Expect.equal((decision.primary :: any).action, "nextBeginner")
-		Expect.equal((decision.secondary :: any).action, "backToYard")
+		Expect.truthy(decision.nextRound)
+		Expect.equal(decision.primary, nil)
+		Expect.equal(decision.secondary, nil)
 	end,
 
-	["party members wait for the leader and graduation replaces every choice"] = function()
-		local member = MatchScreens.decision({
-			place = "match",
-			flow = "casualFresh",
-			options = { "returnHub" },
-			partyMember = true,
-		})
-		Expect.truthy(member.waitingForLeader)
-		Expect.equal(member.primary, nil)
-		Expect.equal((member.secondary :: any).action, "leaveParty")
-
+	["graduation replaces every choice"] = function()
 		local graduate = MatchScreens.decision({ place = "beginner", graduationPending = true })
 		Expect.truthy(graduate.graduation)
 		Expect.equal(graduate.primary, nil)
@@ -147,19 +138,42 @@ return {
 		end
 	end,
 
-	["focus starts on the primary action where a decision is asked"] = function()
-		Expect.equal((SliceFocusMaps.get("PM-40") :: any).initialFocus, "primary")
-		Expect.equal((SliceFocusMaps.get("BEG-04") :: any).initialFocus, "primary")
-		Expect.equal((SliceFocusMaps.get("HUB-01") :: any).initialFocus, "play")
-		Expect.equal((SliceFocusMaps.get("FTUE-02") :: any).initialFocus, "cards")
+	["focus starts where the runtime screens put it (their primary button)"] = function()
+		local function initial(id: string): string
+			return (SliceFocusMaps.get(id) :: any).initialFocus
+		end
+		Expect.equal(initial("PM-40"), "primary")
+		Expect.equal(initial("HUB-01"), "play")
+		Expect.equal(initial("HUB-PANEL"), "close")
+		Expect.equal(initial("GRAD-01"), "letsGo")
+		Expect.equal(initial("FTUE-02"), "cards")
+		Expect.equal(initial("LS-01"), "ready")
+		Expect.equal(initial("JIP-01"), "jumpIn")
+		Expect.equal(initial("ST-01"), "done")
 		Expect.equal(SliceFocusMaps.get("nope"), nil)
 	end,
 
-	["Back never starts travel on the decision screens"] = function()
-		for _, id in { "PM-40", "BEG-04" } do
-			local back = (SliceFocusMaps.get(id) :: any).back
-			Expect.equal(back.kind, "node", id)
-			Expect.equal(back.target, "secondary", id)
+	["Back never starts travel on the decision screen"] = function()
+		local back = (SliceFocusMaps.get("PM-40") :: any).back
+		Expect.equal(back.kind, "node")
+		Expect.equal(back.target, "secondary")
+	end,
+
+	["contracts promise nothing the runtime does not do"] = function()
+		-- No unready, no Play Again cancel window, no party-leader wait (parties do not travel
+		-- into matches), and no Beginner post-match choice (the next round starts by itself).
+		for _, id in { "LS-03", "HUB-11P", "PM-40-member", "BEG-04" } do
+			Expect.equal(SliceFocusMaps.get(id), nil, id)
 		end
+		-- The first pick is required and nothing picks for the player: no timer bounds it.
+		local first = SliceFocusMaps.get("FTUE-02") :: any
+		Expect.truthy(first.required)
+		Expect.falsy(first.timed)
+		-- Every monster has one starter attack: the loadout has no attack choice.
+		Expect.equal((SliceFocusMaps.get("LS-01") :: any).nodes.attack, nil)
+		-- B on the quick loadout jumps in with the current pick.
+		local jip = (SliceFocusMaps.get("JIP-01") :: any).back
+		Expect.equal(jip.kind, "action")
+		Expect.equal(jip.target, "jumpIn")
 	end,
 }

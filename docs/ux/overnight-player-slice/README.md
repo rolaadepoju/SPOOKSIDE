@@ -33,14 +33,14 @@ Reject in review: generic Roblox simulator UI, neon sci-fi panels, giant flat bu
 | 9 | Contradictions found | [CONTRADICTIONS.md](CONTRADICTIONS.md) |
 | 10 | Morning handoff | [MORNING_HANDOFF.md](MORNING_HANDOFF.md) |
 
-Code on the branch (pure, engine-free, headless-tested; no existing file touched):
+Code (pure, engine-free, headless-tested). Merged into `integration/full-production` on 2026-10-14 and aligned with the runtime at `6368a34` (see [Runtime alignment](#runtime-alignment-at-integration-2026-10-14)):
 
 | Module | What it does | Spec |
 |---|---|---|
 | `src/shared/UX/Countdown.luau` | Server-deadline timers: seconds left (rounded up, never negative), "0:42", "2h 15m", "Starting now" threshold | `tests/PlayerSliceUX.spec.luau` |
-| `src/shared/UX/FocusGraph.luau` | Validates a screen's controller focus contract: initial focus, real links, reachability, no traps, declared Back | same |
-| `src/shared/UX/SliceFocusMaps.luau` | The focus contract of every interactive slice screen | `tests/PlayerSliceScreens.spec.luau` |
-| `src/shared/UX/MatchScreens.luau` | Phase/staging/completion → which slice screen; local results skips; post-match decision buttons (Casual Play Again via the Hub, Beginner `beginner.next`, party members wait, graduation replaces the choice) | same |
+| `src/shared/UX/FocusGraph.luau` | Validates a screen's controller focus contract: initial focus, real links, reachability, no traps, declared Back. A Back that does nothing needs a server deadline, a required choice (the first pick) or a base HUD (the Hub) | same |
+| `src/shared/UX/SliceFocusMaps.luau` | The focus contract of every interactive slice screen: built screens as the runtime has them, unbuilt ones marked `planned` | `tests/PlayerSliceScreens.spec.luau` |
+| `src/shared/UX/MatchScreens.luau` | Phase/staging/completion → which slice screen; local results skips; post-match decision buttons (Casual Play Again = `casual.playAgain`, Ranked `ranked.playAgain`, Back = `hub.return`; Beginner asks nothing because the next round starts by itself; graduation replaces the choice) | same |
 
 ## P0 screen index
 
@@ -133,3 +133,48 @@ Detail and acceptance per step: [IMPLEMENTATION_ORDER.md](IMPLEMENTATION_ORDER.m
 ### SAFE TO MERGE CLOUD BRANCH: YES
 
 Additive only: this folder, one journal file, four new pure modules in `src/shared/UX/` and two new spec files. No existing file is modified, so it merges cleanly onto any later integration tip. Checks on the branch: `stylua --check` clean, the headless specs pass (525, 61 files), the type check is clean (33 pure roots), all five Rojo projects build. Selene ran with a local stand-in for its Roblox standard library because the container could not download the real one (0 errors, 0 warnings); CI runs the real one. Nothing was verified in Studio.
+
+## Runtime alignment at integration (2026-10-14)
+
+This pack was written against `feb2b5c`. When it was merged into `integration/full-production` (runtime `6368a34`, places published from `7699053`), its modules were checked against the runtime. Where a module promised behaviour that contradicts a later runtime decision, the module was changed, not the runtime.
+
+| Module | Change at integration | Why (runtime fact) |
+|---|---|---|
+| `Countdown` | none | Server-deadline countdowns, as the runtime counts (`PhaseEndsAt`, `returnsAt`, `GetServerTimeNow`) |
+| `FocusGraph` | Adds `required`, `root` and `planned` | The first pick is a required choice with no timer; the Hub HUD is a base screen; some specified screens are not built yet |
+| `SliceFocusMaps` | Several contracts changed or removed (below) | Built screens now match `src/client/UI/Screens` and `Kit.focus` |
+| `MatchScreens` | Casual Play Again is `casual.playAgain`; the Beginner decision is `nextRound` (no buttons); the party-leader wait and `leaveParty` are removed | `casual.playAgain` exists (review P1-7); Beginner servers run consecutive rounds (`Match/MatchCycle`); parties do not travel into matches |
+
+**Focus contracts changed:**
+
+- `FTUE-02`:
+  - Required; nothing picks for the player. The 60 s auto-pick is dropped: the runtime never picks for a new player, and the match loadout may not send one for them.
+  - The runtime has one Pick per card. The two-press PICK in [SCREENS_1](SCREENS_1_ARRIVAL_FTUE_GRADUATION.md) is still the Figma target.
+- `HUB-01`: the runtime Hub HUD, with PLAY plus Locker, Rewards, Profile, Settings and Ranked, focus on PLAY and no Back. The View-opened Hub menu of [SCREENS_2](SCREENS_2_HUB_AND_PLAY.md) is still the design target.
+- `HUB-PANEL` and `GRAD-01` (new): a Hub panel focuses Close and B closes it. The welcome card focuses "Let's go".
+- `LS-01`: the rail and READY, with focus on READY. There is no attack choice: every monster has one starter attack.
+- `JIP-01`: B jumps in with the current pick.
+- `ST-01`: one scrolling list and DONE, with focus on DONE. B saves and closes.
+- **Removed:**
+  - `LS-03` (no unready on the server);
+  - `HUB-11P` (the Hub runs `casual.join` at once on a Play Again arrival, with no cancel window);
+  - `PM-40-member` (parties do not travel into matches);
+  - `BEG-04` (no controls; the next round starts by itself).
+- **`planned` (specified, not built):** `FTUE-L4`, `HLP-01`, `BEG-01` (without PLAY), and `PM-20`/`PM-30` (the runtime results screens have no buttons and no local skip).
+- **Not wired yet:**
+  - `PM-40`'s "B moves focus to the secondary" is specified but not bound in the runtime.
+  - `NextSelection*` links from these contracts are not set in the runtime (review P2-9).
+
+**Resolved since `feb2b5c`** (the screen specs, [CONTRADICTIONS](CONTRADICTIONS.md), [STATE_FLOW](STATE_FLOW.md) and [MORNING_HANDOFF](MORNING_HANDOFF.md) describe `feb2b5c`; read them with this list). Commits are in [OVERNIGHT_SLICE_REVIEW_STATUS](../../reviews/OVERNIGHT_SLICE_REVIEW_STATUS_2026-10-14.md):
+
+- the tutorial is fed from server-observed play;
+- results and live scores are replicated;
+- Ready exists and shortens the timer;
+- Beginner servers run consecutive rounds;
+- settings flow end to end and apply from the first session;
+- menus capture input, and B is Back in menus while Dash stays B in play;
+- the pumpkin is locked before Live;
+- the Lit Fuse has stages;
+- refusals carry stable codes the Hub shows;
+- the post-match return is one group teleport;
+- the first pick is only the player's.

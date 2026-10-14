@@ -30,7 +30,7 @@ export type ScreenId =
 	| "PM-30" -- Rewards
 	| "PM-37" -- Aborted
 	| "PM-40" -- Play Again / Back to Hub
-	| "BEG-04" -- Beginner post-match
+	| "BEG-04" -- Beginner post-match: the next round starts by itself (Match/MatchCycle)
 	| "GRAD-00" -- Leaving First Haunt
 	| "LD-04" -- Heading back to the Hub
 
@@ -134,27 +134,25 @@ function MatchScreens.skipTarget(current: ScreenId): ScreenId?
 end
 
 export type Action =
-	"playAgainViaHub" -- mark "play again" for the Hub, then `hub.return`
+	"casualPlayAgain" -- `casual.playAgain`: back to the Hub, which runs the Current Game on arrival
 	| "rankedPlayAgain" -- `ranked.playAgain`
 	| "returnHub" -- `hub.return`
-	| "nextBeginner" -- `beginner.next`
-	| "backToYard" -- close the results; stay in First Haunt
-	| "leaveParty" -- `party.leave`
 
 export type Button = { action: Action, copyKey: string }
 
 export type Decision = {
 	primary: Button?,
 	secondary: Button?,
-	waitingForLeader: boolean,
 	graduation: boolean, -- the choice is replaced by GRAD-00
+	nextRound: boolean, -- Beginner: no choice, the next round starts on this server by itself
 }
 
+-- Parties do not travel into matches, so a Match server has no party to wait for: every
+-- player decides for themselves.
 export type DecisionFacts = {
 	place: Place,
 	flow: Staging.Flow?, -- from the staging push (Match servers)
 	options: { Staging.Option }?, -- `postMatch.options` (Match servers); nil on the Beginner place
-	partyMember: boolean?, -- in a party and not its leader (Match servers cannot tell yet: OPS-40)
 	graduationPending: boolean?,
 }
 
@@ -162,22 +160,18 @@ local function has(options: { Staging.Option }?, option: Staging.Option): boolea
 	return options ~= nil and table.find(options, option) ~= nil
 end
 
--- What PM-40 / BEG-04 offers. Casual Play Again is "back to the Hub, then the Current Game
--- reopens": no direct rematch exists (Staging.options gives Casual only `returnHub`).
+-- What PM-40 / BEG-04 offers. Casual Play Again is the Match intent `casual.playAgain` (only
+-- once the match is Closed): the player returns to the Hub, which runs the Current Game for them
+-- on arrival with every PLAY gate. There is no direct rematch. A Beginner server runs its next
+-- round by itself (Match/MatchCycle), so BEG-04 asks nothing.
 function MatchScreens.decision(facts: DecisionFacts): Decision
-	local decision: Decision = { waitingForLeader = false, graduation = false }
+	local decision: Decision = { graduation = false, nextRound = false }
 	if facts.graduationPending then
 		decision.graduation = true
 		return decision
 	end
-	if facts.partyMember then
-		decision.waitingForLeader = true
-		decision.secondary = { action = "leaveParty", copyKey = "pa.leave" }
-		return decision
-	end
 	if facts.place == "beginner" then
-		decision.primary = { action = "nextBeginner", copyKey = "beg.playAgain" }
-		decision.secondary = { action = "backToYard", copyKey = "beg.backToYard" }
+		decision.nextRound = true
 		return decision
 	end
 	local options = facts.options
@@ -187,7 +181,7 @@ function MatchScreens.decision(facts: DecisionFacts): Decision
 		(facts.flow == "casualFresh" or facts.flow == "casualJoinInProgress")
 		and has(options, "returnHub")
 	then
-		decision.primary = { action = "playAgainViaHub", copyKey = "pm.playAgain" }
+		decision.primary = { action = "casualPlayAgain", copyKey = "pm.playAgain" }
 	end
 	if has(options, "returnHub") then
 		local back: Button = { action = "returnHub", copyKey = "pm.backHub" }

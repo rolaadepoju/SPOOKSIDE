@@ -7,9 +7,15 @@
 -- maps each role to its GuiObject. A role marked `group` moves focus inside itself (a card rail)
 -- and is entered and left as one stop.
 --
--- Screens without focusable controls (loading and travel cards including GRAD-00, the Ending stamp, the outro chip, Top 3,
--- the match transition and the Keep HUD in play) have no entry: any button there either does
--- nothing or skips, as their screen specs say.
+-- Built screens follow the runtime (src/client/UI/Screens, `Kit.openModal`/`Kit.focus`):
+-- initial focus on the screen's primary button, B as Back only where a menu declares one, and
+-- nothing the server does not support (no auto-pick, no unready, no Play Again cancel window, no
+-- party-leader wait: parties do not travel into matches). Entries marked `planned` are specified
+-- screens the runtime has not built yet; they are the design target.
+--
+-- Screens without focusable controls (loading and travel cards including GRAD-00, the Ending
+-- stamp, the outro chip, Top 3, the match transition, the Keep HUD in play and the Beginner
+-- post-match card BEG-04, whose next round starts by itself) have no entry.
 
 local FocusGraph = require(script.Parent.FocusGraph)
 
@@ -17,16 +23,18 @@ type Screen = FocusGraph.Screen
 
 local SCREENS: { Screen } = {
 	{
-		-- First monster choice: two presses to commit, so a button held through loading cannot
-		-- pick. The 60 s auto-pick bounds the screen.
+		-- First monster choice (BeginnerScreens): one Pick per card. Required: B does nothing,
+		-- and nothing picks for the player; the match loadout never sends a pick for them.
 		id = "FTUE-02",
 		initialFocus = "cards",
 		nodes = {
-			cards = { group = true, down = "pick" },
-			pick = { up = "cards" },
+			cards = { group = true },
 		},
-		back = { kind = "none", reason = "the first pick is required; 60 s idle picks for you" },
-		timed = true,
+		back = {
+			kind = "none",
+			reason = "the first pick is required and only the player answers it",
+		},
+		required = true,
 	},
 	{
 		-- Lesson fallback L4: the only control during lessons.
@@ -34,74 +42,88 @@ local SCREENS: { Screen } = {
 		initialFocus = "help",
 		nodes = { help = {} },
 		back = { kind = "close", target = "lesson" },
+		planned = true,
 	},
 	{
 		id = "HLP-01",
 		initialFocus = "close",
 		nodes = { close = {} },
 		back = { kind = "close", target = "opener" },
+		planned = true,
 	},
 	{
-		-- Beginner menu (View/Back in First Haunt).
+		-- Beginner menu (View/Back in First Haunt). No PLAY: Beginner rounds start by themselves
+		-- on the same server (Match/MatchCycle).
 		id = "BEG-01",
-		initialFocus = "play",
+		initialFocus = "monster",
 		nodes = {
-			play = { down = "monster" },
-			monster = { up = "play", down = "road" },
+			monster = { down = "road" },
 			road = { up = "monster", down = "settings" },
 			settings = { up = "road", down = "help" },
 			help = { up = "settings" },
 		},
 		back = { kind = "close", target = "hud" },
+		planned = true,
 	},
 	{
-		-- Hub menu (View/Back in the Hub). Only entries that work in the slice.
+		-- Hub HUD (HubScreen): PLAY on the Current Game card, the menu column on the left. The
+		-- base screen of the Hub, so Back has nothing to close.
 		id = "HUB-01",
 		initialFocus = "play",
 		nodes = {
-			play = { down = "settings" },
-			settings = { up = "play", down = "help" },
-			help = { up = "settings" },
+			play = { left = "locker" },
+			locker = { down = "rewards", right = "play" },
+			rewards = { up = "locker", down = "profile", right = "play" },
+			profile = { up = "rewards", down = "settings", right = "play" },
+			settings = { up = "profile", down = "ranked", right = "play" },
+			ranked = { up = "settings", right = "play" },
+		},
+		back = { kind = "none", reason = "the Hub HUD is the base screen" },
+		root = true,
+	},
+	{
+		-- A Hub panel (Locker, Rewards, Profile, Ranked): focus starts on Close; B closes it.
+		id = "HUB-PANEL",
+		initialFocus = "close",
+		nodes = {
+			close = { down = "content" },
+			content = { group = true, up = "close" },
 		},
 		back = { kind = "close", target = "hud" },
 	},
 	{
-		-- Play Again arrival: 3 s to cancel before the join is sent.
-		id = "HUB-11P",
-		initialFocus = "cancel",
-		nodes = { cancel = {} },
-		back = { kind = "action", target = "cancel" },
-		timed = true,
+		-- First Hub arrival after graduating: Let's go completes graduation; B or Close only
+		-- closes the card.
+		id = "GRAD-01",
+		initialFocus = "letsGo",
+		nodes = {
+			letsGo = { up = "close" },
+			close = { down = "letsGo" },
+		},
+		back = { kind = "close", target = "hud" },
 	},
 	{
-		-- Match loadout. X is READY from anywhere; the timer is the server's.
+		-- Match loadout (MatchScreens): one Pick per card (each monster has one starter attack, so
+		-- there is no attack choice) and READY, focused first. The timer is the server's.
 		id = "LS-01",
-		initialFocus = "rail",
+		initialFocus = "ready",
 		nodes = {
-			rail = { group = true, up = "attack", down = "ready" },
-			attack = { group = true, down = "rail" },
+			rail = { group = true, down = "ready" },
 			ready = { up = "rail" },
 		},
 		back = { kind = "none", reason = "match loadout is timed by the server" },
 		timed = true,
 	},
 	{
-		-- Ready: Change returns to picking; the timer keeps running.
-		id = "LS-03",
-		initialFocus = "change",
-		nodes = { change = {} },
-		back = { kind = "action", target = "unready" },
-		timed = true,
-	},
-	{
-		-- Join in progress: Jump in or change once; 8 s window.
+		-- Join in progress: change the pick or Jump in (focused first); B also jumps in with the
+		-- current pick. The quick loadout closes on its own (Staging.QUICK_LOADOUT_SECONDS).
 		id = "JIP-01",
 		initialFocus = "jumpIn",
 		nodes = {
-			jumpIn = { left = "change" },
-			change = { right = "jumpIn" },
+			rail = { group = true, down = "jumpIn" },
+			jumpIn = { up = "rail" },
 		},
-		back = { kind = "none", reason = "the quick loadout resolves on its own in 8 s" },
+		back = { kind = "action", target = "jumpIn" },
 		timed = true,
 	},
 	{
@@ -114,6 +136,7 @@ local SCREENS: { Screen } = {
 		},
 		back = { kind = "none", reason = "results advance on the server" },
 		timed = true,
+		planned = true,
 	},
 	{
 		id = "PM-30",
@@ -121,9 +144,11 @@ local SCREENS: { Screen } = {
 		nodes = { continue = {} },
 		back = { kind = "none", reason = "results advance on the server" },
 		timed = true,
+		planned = true,
 	},
 	{
-		-- Decision: Back moves focus to the secondary; it never starts travel by itself.
+		-- Decision (Match place): Play again (focused first) and Back to Spookside; the automatic
+		-- return bounds it. Back moves focus to the secondary; it never starts travel by itself.
 		id = "PM-40",
 		initialFocus = "primary",
 		nodes = {
@@ -134,32 +159,13 @@ local SCREENS: { Screen } = {
 		timed = true,
 	},
 	{
-		-- Party member: the leader decides; the automatic return bounds the screen.
-		id = "PM-40-member",
-		initialFocus = "leaveParty",
-		nodes = { leaveParty = {} },
-		back = { kind = "none", reason = "the party leader decides; automatic return" },
-		timed = true,
-	},
-	{
-		id = "BEG-04",
-		initialFocus = "primary",
-		nodes = {
-			primary = { left = "secondary" },
-			secondary = { right = "primary" },
-		},
-		back = { kind = "node", target = "secondary" },
-	},
-	{
-		-- Settings, Sound tab (the other tabs follow the same vertical pattern; LB/RB switch tabs).
+		-- Settings (SettingsPanel): one scrolling list of rows, DONE focused first. B saves and
+		-- closes like DONE.
 		id = "ST-01",
-		initialFocus = "master",
+		initialFocus = "done",
 		nodes = {
-			master = { down = "music" },
-			music = { up = "master", down = "sfx" },
-			sfx = { up = "music", down = "ambience" },
-			ambience = { up = "sfx", down = "reset" },
-			reset = { up = "ambience" },
+			rows = { group = true, down = "done" },
+			done = { up = "rows" },
 		},
 		back = { kind = "close", target = "opener" },
 	},
