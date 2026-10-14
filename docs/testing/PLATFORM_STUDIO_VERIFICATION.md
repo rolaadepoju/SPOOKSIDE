@@ -122,6 +122,18 @@ Manage Audience still reads "Only available to you and your collaborators".
 
 **Republished a third time (2026-10-14, about 04:15 CDT), from `9750016`:** all four places, adding the fix for live scores that froze at the start of Live. On the cloud Beginner in Studio, a held pumpkin's score climbed 1 → 2.7 → 4.4 in `MatchState.Scores`, with the carrier set. Ids, the RolaWorks creator and the fix marker were checked on all four.
 
+**Republished again (2026-10-14, about 04:55 CDT from `2508eb2`, then about 05:40 CDT from `d4d47dd`):**
+
+- the join-in-progress HUD fix;
+- the supplemental UX review fixes: pre-Live grab lock, Lit Fuse stages, settings into the presentation, modal input, refusal codes.
+
+Each place was checked again after reopening: ids, RolaWorks (Group) creator and code markers. In Studio:
+
+- the cloud Hub HUD runs with no errors;
+- on the cloud Beginner, the pumpkin unlocks at Live, the grab works and the fuse stage publishes.
+
+Manage Audience still reads "Only available to you and your collaborators".
+
 **Not run (needs a live Roblox client; the developer's step):**
 
 - Router → Hub at Level 5 and the graduation sequence.

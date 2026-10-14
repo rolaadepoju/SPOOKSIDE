@@ -83,3 +83,28 @@ Legend: **FIXED** · **ALREADY FIXED BEFORE REVIEW** · **PARTIALLY FIXED** · *
 
 **Recommendation:** option 2. It reuses tonight's Beginner round cycle and the per-round settlement keys, and it also shortens Play Again. It changes Casual flow, so it waits for the developer's decision.
 
+
+## Supplemental UX review (cloud/overnight-player-slice-ux, 2026-10-14)
+
+The second cloud lane's ten runtime findings, audited against this branch. Each fix was checked in Studio as noted, and all four dev places were republished from `d4d47dd` at about 05:40 CDT.
+
+| # | Finding | Status | Where / evidence |
+|---|---|---|---|
+| 1 | Tutorial attack stage needs a hit (Ghost's Phase Glide can't) | **ALREADY FIXED** (`789f432`) | The stage event is `AttackDemonstrated`: `Attacks.activate` stamps `abAt` for every attack, including Phase Glide, and `TutorialObserver` records it (never a hit). Progress persists through `ProfileService.port().update` |
+| 2 | No per-player post-match data | **ALREADY FIXED** (P0-5) | `SpkData.Rewards` (placement, score, XP, Coins, Mastery, level from/to, graduation, withheld) plus `MatchState.Results` (Top 3, scoreboard). Settlement never depends on the UI |
+| 3 | No replicated scores | **ALREADY FIXED**, plus a freeze **FIXED** tonight | `MatchState.Scores`, `Carrier`, `PhaseEndsAt`. Live updates had frozen after the first publish: fixed in `9750016` and Studio-verified |
+| 4 | Lit Fuse invisible | **FIXED** (`d4d47dd`) | A discrete stage 0–3 on the objective (`LitFuse.stage`); the raw heat stays on the server. The client glow and the carrier's line follow it; no number. Studio: 1 → 2 → 3 → burst → 0 |
+| 5 | Settings don't reach the client / inconsistent by place | **FIXED** (`e7630da`) | `PresentationSettings` was never fed (camera motion, shake and flash had no effect). Now fed by `Session.applySettings`, and the snapshot is republished after every save on both paths. All P0 settings are present: Master, Music, SFX, Ambience, Menu sounds, Reduced motion, Reduced camera motion, Camera shake, Reduced flash, Interface size |
+| 6 | B = Back vs B = Dash; gameplay input under menus | **FIXED** (`e7630da`) | `Kit` modal stack: the gameplay InputContext is off while a blocking menu is open, and B closes the top menu. Studio: Settings open → disabled and Back bound; DONE → restored. A physical gamepad press is not verified |
+| 7 | Pumpkin grabbable before Live | **FIXED** (`20bbce8`) | The replicated `locked` attribute and the `GrabArbiter` "match not live" denial (server and prediction). The pumpkin is home and unheld at match start and each round. Studio: a grab in Loadout is refused; a grab in Live works |
+| 8 | PLAY failures bounce silently | **FIXED** (`634341e`) | Hub refusals already returned codes. Match-side refusals now travel home as stable codes (`MATCH_DECLINED`, `MATCH_ENDING`, `MATCH_NOT_JOINABLE`, `NOT_AVAILABLE_HERE`) and the Hub shows them. Spec: `MatchDecline` |
+| 9 | Beginner dead server | **ALREADY FIXED** (P0-4) | `MatchCycle` consecutive rounds, Studio-verified on the cloud Beginner |
+| 10 | Parties don't carry into matches | **Not claimed anywhere** (no change) | The slice and the morning test are solo. No doc here says parties persist into matches |
+
+**Is `cloud/overnight-player-slice-ux` still safe to merge? YES.**
+
+- A trial merge onto `d4d47dd` in a throwaway worktree had no conflicts (all of its files are new): 561 specs pass (532 + its 29), the type check is clean, StyLua and Selene are clean, and the production build succeeds.
+- **Two cautions:**
+  - its `src/shared/UX/MatchScreens.luau` (pure screen router) has the same name as the client's `src/client/UI/Screens/MatchScreens.luau`, which is confusing but harmless;
+  - its CONTRADICTIONS and HANDOFF docs describe `feb2b5c`, so items 1–9 above are now stale there.
+- Not merged here: the overnight run stays on its branch.

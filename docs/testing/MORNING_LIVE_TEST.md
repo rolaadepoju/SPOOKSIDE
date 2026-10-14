@@ -12,7 +12,7 @@ Keep the F9 Developer Console open on the **Server** log at each step. Every lin
 
 ## 0. Before you start
 
-1. All four dev places were republished on 2026-10-14 at about 04:15 CDT from `9750016` ([PLATFORM_STUDIO_VERIFICATION](PLATFORM_STUDIO_VERIFICATION.md) §11). If the overnight report lists a later republish, that one wins.
+1. All four dev places were republished on 2026-10-14 at about 05:40 CDT from `d4d47dd` ([PLATFORM_STUDIO_VERIFICATION](PLATFORM_STUDIO_VERIFICATION.md) §11). If the overnight report lists a later republish, that one wins.
 2. Use no second account.
 
 ## 1. Router → Beginner or Hub
@@ -34,7 +34,7 @@ Keep the F9 Developer Console open on the **Server** log at each step. Every lin
    - `[Gameplay] Match place: reserved map crooked_suburb built`;
    - `[Platform] arrival 1400765970 on Match <matchId>: admitted`.
 
-**If PLAY is refused**, the reason stays on the HUD for 6 s, and the Hub server log has `[Platform] casual.join from 1400765970 refused: <CODE> (<reason>)`. A crash shows as `[Platform] casual.join from … crashed: …`; a teleport problem as `[Platform] teleport … failed: …`. Copy those lines.
+**If the Match server sends you back**, the Hub says why under PLAY for 10 s (for example "That game couldn't start. PLAY to try another."). **If PLAY is refused**, the reason stays on the HUD for 6 s, and the Hub server log has `[Platform] casual.join from 1400765970 refused: <CODE> (<reason>)`. A crash shows as `[Platform] casual.join from … crashed: …`; a teleport problem as `[Platform] teleport … failed: …`. Copy those lines.
 
 **Pass:** you are on Crooked Suburb on a reserved Match server.
 
@@ -43,6 +43,8 @@ Keep the F9 Developer Console open on the **Server** log at each step. Every lin
 1. With one player, Waiting turns into Loadout at once (20 s). "Pick your monster": press **Pick** on a card. Each card shows its attack; every monster has one starter attack today. Then press **READY**.
 2. With everyone ready, the loadout timer drops to 3 s. Expect Locked → Loading → Intro (8 s) → Countdown (3 s) → Live in the log (`[Match] Countdown -> Live`). Live is 4 minutes unless shortened.
 3. **Grab the pumpkin and hold it for a few seconds.** A player with no grab or possession is "passive", and passive players earn nothing.
+   - The pumpkin cannot be grabbed before Live; it unlocks at Live.
+   - While you hold it, it glows warmer and redder (the Lit Fuse), and your line changes to "It's heating up!" and then "It's about to burst!".
 4. Send `/spk short`. Expect `[Match] DEV: Live shortened to end in 20 s` (or 19 s) in the server log.
 
 **Pass:** the Keep HUD shows the clock and score, and Live ends about 20 s after `/spk short`.
