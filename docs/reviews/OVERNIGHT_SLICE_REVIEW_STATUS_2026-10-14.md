@@ -41,7 +41,7 @@ Legend: **FIXED** · **ALREADY FIXED BEFORE REVIEW** · **PARTIALLY FIXED** · *
 | P2-6 Lone lobbies at low population | **STILL OPEN** | Needs a product decision (memo below). Irrelevant to a one-player morning test. |
 | P2-7 An unconfigured universe runs memory profiles | **STILL OPEN** | On the [pre-launch checklist](../testing/PRE_LAUNCH_CHECKLIST.md): the production universe needs its PlaceConfig entry before publishing. |
 | P2-8 `/spk` in Studio Team Test | No change needed | Studio only. `test-level5` refuses in Studio. |
-| P2-9 No gamepad or touch menu navigation | **PARTIALLY FIXED** | `Kit.focus` sets `GuiService.SelectedObject` on each slice screen's primary button. Buttons are at least 44 px tall. Full gamepad traversal and console certification are not verified. |
+| P2-9 No gamepad or touch menu navigation | **PARTIALLY FIXED** | `Kit.focus` sets `GuiService.SelectedObject` on each slice screen's primary button, and buttons are at least 44 px tall. Menus capture input: the gameplay InputContext is off while one is open, and B is Back (`Kit.openModal`). Phone canvases use compact layouts. Full focus maps (the cloud lane's `FocusGraph`/`SliceFocusMaps`), a physical-gamepad pass and console certification are not done. |
 | P2-10 The dev Beginner place runs 1-player, short rounds | Documented | Do not use dev-place timings for pacing. Production Beginner keeps 2 players and 240 s. |
 | P2-11 2 s Beginner phase observation | No change needed | — |
 
