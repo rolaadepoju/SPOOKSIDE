@@ -28,8 +28,17 @@ local promptCard: Frame
 local progress: TextLabel
 local picking = false
 
-local RESULTS_PHASES: { [string]: boolean } =
-	{ Ending = true, Outro = true, Podium = true, Scoreboard = true, Rewards = true, Closed = true }
+-- The prompt hides while a match screen owns the player's attention: the loadout modal and the
+-- results sequence.
+local HIDDEN_PHASES: { [string]: boolean } = {
+	Loadout = true,
+	Ending = true,
+	Outro = true,
+	Podium = true,
+	Scoreboard = true,
+	Rewards = true,
+	Closed = true,
+}
 
 local function tutorialView(): { [string]: any }?
 	return Session.data("Tutorial")
@@ -158,7 +167,7 @@ local function update()
 	local line = if view.complete then nil else SliceViews.tutorialPrompt(view.stage, view.monster)
 	local show = line ~= nil
 		and not view.firstPick
-		and not (typeof(phase) == "string" and RESULTS_PHASES[phase])
+		and not (typeof(phase) == "string" and HIDDEN_PHASES[phase])
 	promptCard.Visible = show
 	if show then
 		prompt.Text = line :: string
@@ -175,9 +184,11 @@ function BeginnerScreens.start()
 	root = Kit.root(gui)
 	local holder, face = Kit.card({
 		parent = root,
-		size = UDim2.fromOffset(460, 76),
-		position = UDim2.new(0.5, 0, 0, 100),
-		anchor = Vector2.new(0.5, 0),
+		-- Left of centre, clear of the top-centre match HUD (clock, "Waiting for players") and
+		-- the right-hand Top keepers board.
+		size = UDim2.fromOffset(340, 76),
+		position = UDim2.new(0, 24, 0.4, 0),
+		anchor = Vector2.new(0, 0.5),
 		fill = C.ink900,
 		border = C.candle400,
 		name = "TutorialPrompt",
