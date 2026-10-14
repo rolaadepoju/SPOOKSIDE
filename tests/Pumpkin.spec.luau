@@ -120,6 +120,12 @@ return {
 	["grab denials follow the proven priority"] = function()
 		Expect.equal(GrabArbiter.denial(request({})), nil)
 		Expect.equal(GrabArbiter.denial(request({ hasObjective = false })), "no objective")
+		-- Outside Live the pumpkin is locked, ahead of every other reason (intro safety).
+		Expect.equal(
+			GrabArbiter.denial(request({ closed = true, held = true, distance = 99 })),
+			"match not live"
+		)
+		Expect.equal(GrabArbiter.denial(request({ closed = false })), nil)
 		Expect.equal(GrabArbiter.denial(request({ held = true, distance = 99 })), "already held")
 		Expect.equal(
 			GrabArbiter.denial(request({ noGrabUntil = 11, lockoutUntil = 11 })),

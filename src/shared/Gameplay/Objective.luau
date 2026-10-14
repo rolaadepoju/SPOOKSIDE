@@ -137,6 +137,7 @@ local function deniedReason(actor: Actor, now: number): string?
 	return GrabArbiter.denial({
 		now = now,
 		hasObjective = obj ~= nil,
+		closed = obj ~= nil and obj.part:GetAttribute("locked") == true,
 		held = Objective.holderId() ~= 0,
 		noGrabUntil = if obj then num(obj.part, "noGrab") else 0,
 		lockoutUntil = num(actor.model, "lockEnd"),

@@ -34,6 +34,7 @@
 -- starts the next round NEXT_ROUND_SECONDS after Closed; a platform Match server never does (it
 -- returns everyone to the Hub, Platform/StagingPublisher).
 
+local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -50,6 +51,7 @@ local LiveConfig = require(Shared.Flags.LiveConfig)
 local EventCatalog = require(Shared.LiveOps.EventCatalog)
 local RewardModifiers = require(Shared.LiveOps.RewardModifiers)
 local KeepThePumpkinRules = require(Shared.Gameplay.KeepThePumpkinRules)
+local Objective = require(Shared.Gameplay.Objective)
 local Simulation = require(Shared.Gameplay.Simulation)
 local Attendance = require(Shared.Match.Attendance)
 local KeepThePumpkinResult = require(Shared.Match.KeepThePumpkinResult)
@@ -287,6 +289,19 @@ local function publishScores(now: number)
 	end)
 	publishJson("Scores", rows)
 	folder:SetAttribute("Carrier", KeepThePumpkinRules.state.tracker.holder)
+end
+
+-- Intro safety: the pumpkin can only be grabbed while the match is Live. Outside Live it is
+-- locked (the objective's replicated "locked" attribute, read by GrabArbiter on the server and by
+-- client prediction), and `sendHome` puts it back home with nobody carrying it (match start and
+-- each new round; at the end the last carrier keeps it through the results, scoring closed).
+local function lockObjective(locked: boolean, sendHome: boolean)
+	if sendHome then
+		Objective.reset(time())
+	end
+	for _, part in CollectionService:GetTagged(Simulation.OBJECTIVE_TAG) do
+		part:SetAttribute("locked", locked)
+	end
 end
 
 local function applyToBody(userId: number, loadout: Loadout.Loadout)
@@ -759,9 +774,10 @@ local function onTransition(transition: MatchLifecycle.Transition, now: number)
 	elseif transition.to == "Loading" then
 		placeAtStart()
 	elseif transition.to == "Live" then
-		-- Warm-up scores never count: the round starts clean, and scoring opens.
+		-- Warm-up scores never count: the round starts clean, and scoring and grabs open.
 		KeepThePumpkinRules.reset()
 		KeepThePumpkinRules.setActive(true)
+		lockObjective(false, false)
 		for _, member in roster do
 			Attendance.goLive(member, now)
 		end
@@ -775,6 +791,7 @@ local function onTransition(transition: MatchLifecycle.Transition, now: number)
 	end
 	if transition.to == "Ending" or transition.to == "Closed" then
 		KeepThePumpkinRules.setActive(false)
+		lockObjective(true, false)
 	end
 	if transition.to == "Live" then
 		-- Publish at once (clear the throttle); publishing "at math.huge" would have stored
@@ -943,6 +960,7 @@ function MatchService.nextRound()
 	state = MatchLifecycle.new(matchType, time(), roundDurations)
 	KeepThePumpkinRules.reset()
 	KeepThePumpkinRules.setActive(false)
+	lockObjective(true, true)
 	lastScorePublish = -math.huge
 	local folder = published
 	if folder then
@@ -1039,6 +1057,7 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?)
 	roundDurations = durations
 	state = MatchLifecycle.new(matchType, time(), durations)
 	KeepThePumpkinRules.setActive(false) -- opens when the match goes Live
+	lockObjective(true, true)
 	published = nil
 
 	local folder = Instance.new("Folder")

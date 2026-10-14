@@ -11,6 +11,9 @@ export type Request = {
 	now: number,
 	hasObjective: boolean,
 	held: boolean,
+	-- The match is not Live (waiting, loadout, intro, countdown, results): nobody may grab. Read
+	-- from the objective's replicated "locked" attribute, so client prediction agrees.
+	closed: boolean?,
 	noGrabUntil: number, -- right after a burst nobody may grab
 	lockoutUntil: number, -- this player's re-grab lockout
 	canAct: boolean, -- not stunned, ragdolled or in hit-stop
@@ -20,6 +23,7 @@ export type Request = {
 
 export type Denial =
 	"no objective"
+	| "match not live"
 	| "already held"
 	| "pumpkin just burst"
 	| "lockout"
@@ -32,6 +36,8 @@ local GrabArbiter = {}
 function GrabArbiter.denial(request: Request): Denial?
 	if not request.hasObjective then
 		return "no objective"
+	elseif request.closed then
+		return "match not live"
 	elseif request.held then
 		return "already held"
 	elseif request.now < request.noGrabUntil then
