@@ -41,6 +41,7 @@ export type Intent =
 	| "loadout.save"
 	| "settings.update"
 	| "casual.playAgain"
+	| "tutorial.introSeen"
 
 type FieldKind = "id" | "userId" | "code" | "int" | "enum" | "table" | "text" | "bool"
 
@@ -115,6 +116,9 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 	["settings.update"] = { settings = { kind = "table" } },
 	-- After a Casual match: back to the Hub, which starts the next Current Game on arrival.
 	["casual.playAgain"] = {},
+	-- The client finished (or skipped) the reveal beat. Can only ever complete the tutorial's
+	-- intro stage (F-10); every other stage needs server-observed play.
+	["tutorial.introSeen"] = {},
 	["report.submit"] = {
 		targetUserId = { kind = "userId" },
 		category = { kind = "id", max = 32 },

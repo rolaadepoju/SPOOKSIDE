@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local PlayerRouting = require(Shared.Routing.PlayerRouting)
+local TutorialFlow = require(Shared.Tutorial.TutorialFlow)
 local BeginnerRuntime = require(script.Parent.Parent.BeginnerRuntime)
 local HubState = require(script.Parent.Parent.HubState)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
@@ -73,6 +74,21 @@ function HubHandlers.routes(): { [string]: any }
 					matches = if profile then profile.Beginner.MatchesPlayed else 0,
 				})
 				return ErrorCodes.ok({ graduated = true })
+			end,
+		},
+		["tutorial.introSeen"] = {
+			bucket = "reward",
+			roles = { "Beginner" },
+			handler = function(server: Server, userId: number)
+				local completed = {}
+				local ok = server.ctx.profiles.update(userId, function(profile)
+					completed = TutorialFlow.record(profile, "IntroSeen")
+					return nil
+				end)
+				if not ok then
+					return ErrorCodes.fail("PROFILE_NOT_READY")
+				end
+				return ErrorCodes.ok({ completed = completed })
 			end,
 		},
 		["beginner.next"] = {

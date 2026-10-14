@@ -107,6 +107,20 @@ return {
 		)
 	end,
 
+	["tutorial prompts: every stage but the reveal has one line; the attack names the monster's"] = function()
+		local TutorialFlow = require(ReplicatedStorage.Shared.Tutorial.TutorialFlow)
+		for _, stage in TutorialFlow.STAGES do
+			local line = SliceViews.tutorialPrompt(stage.id, "ghost")
+			if stage.id == "intro" then
+				Expect.equal(line, nil)
+			else
+				Expect.truthy(line and clean(line), stage.id)
+			end
+		end
+		Expect.equal(SliceViews.tutorialPrompt("attack", "ghost"), "Phase Glide through them!")
+		Expect.equal(SliceViews.tutorialPrompt("attack", nil), "Use your monster attack!")
+	end,
+
 	["Ranked shows the real checklist, or the honest not-in-this-test state"] = function()
 		Expect.deepEqual(
 			SliceViews.rankedChecklist({ eligible = false, failed = { "level", "tutorial" } }),

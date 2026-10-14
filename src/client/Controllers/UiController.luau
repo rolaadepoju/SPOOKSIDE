@@ -9,6 +9,7 @@ local HttpService = game:GetService("HttpService")
 local UI = script.Parent.Parent:WaitForChild("UI")
 local Session = require(UI:WaitForChild("Session"))
 local Screens = UI:WaitForChild("Screens")
+local BeginnerScreens = require(Screens:WaitForChild("BeginnerScreens"))
 local HubScreen = require(Screens:WaitForChild("HubScreen"))
 local MatchScreens = require(Screens:WaitForChild("MatchScreens"))
 local TravelCard = require(Screens:WaitForChild("TravelCard"))
@@ -55,6 +56,9 @@ function UiController.start()
 	elseif role == "Hub" then
 		HubScreen.start()
 	else
+		if role == "Beginner" or role == "" then
+			BeginnerScreens.start() -- first pick and tutorial prompts (local test places too)
+		end
 		MatchScreens.start(role)
 	end
 end

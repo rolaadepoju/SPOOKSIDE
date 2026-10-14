@@ -159,6 +159,37 @@ function SliceViews.rewardLines(view: { [string]: any }?): { string }
 	return lines
 end
 
+-- The one-line tutorial prompt for a stage (docs/ux/COPY_DECK.md §3.1). The Yard lines that
+-- need Yard stations ("Follow the lanterns", "Pounce a scarecrow") wait for the Yard; until then
+-- the prompts name the action in a real Beginner match.
+local ATTACKS: { [string]: string } = {
+	werewolf = "Pounce at someone!",
+	witch = "Cast a Hex Gust!",
+	ghost = "Phase Glide through them!",
+	skeleton = "Rattle apart near them!",
+}
+
+local PROMPTS: { [string]: string } = {
+	movement = "Walk around the yard",
+	jump = "Jump!",
+	dash = "Dash!",
+	grab = "Grab the pumpkin",
+	throw = "Throw it! Hold for power",
+	possession = "Hold it to score",
+	litFuse = "Keep holding… it heats up!",
+	practice = "Finish your first match",
+}
+
+function SliceViews.tutorialPrompt(stage: string?, monster: string?): string?
+	if not stage or stage == "intro" then
+		return nil
+	end
+	if stage == "attack" then
+		return (monster and ATTACKS[monster]) or "Use your monster attack!"
+	end
+	return PROMPTS[stage]
+end
+
 -- Ranked's honest locked state for the slice (HUB_MINIMUM_SLICE §3): the real checklist.
 local REQUIREMENTS: { [string]: string } = {
 	level = "Reach Level 10",

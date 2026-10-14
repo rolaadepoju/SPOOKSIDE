@@ -38,7 +38,7 @@ local STAGES: { Stage } = {
 	},
 	{
 		id = "attack",
-		event = "AttackHit",
+		event = "AttackDemonstrated", -- a completed use, never a hit (Ghost has no hit)
 		amount = 1,
 		promptKey = "tutorial.attack",
 		action = "MonsterAttack",

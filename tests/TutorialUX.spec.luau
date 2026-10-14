@@ -36,7 +36,9 @@ return {
 
 	["partial progress survives a reload and completes exactly once"] = function()
 		local profile = ProfileSchema.default()
-		for _, id in { "IntroSeen", "Moved", "Jumped", "Dashed", "Grabbed", "Thrown", "AttackHit" } do
+		for _, id in
+			{ "IntroSeen", "Moved", "Jumped", "Dashed", "Grabbed", "Thrown", "AttackDemonstrated" }
+		do
 			TutorialFlow.record(profile, id)
 		end
 		TutorialFlow.record(profile, "PossessionSeconds", 3)
