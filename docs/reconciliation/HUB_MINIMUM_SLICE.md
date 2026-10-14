@@ -6,6 +6,12 @@ The smallest Main Hub that makes the [NEXT_PLAYABLE_SLICE](NEXT_PLAYABLE_SLICE.m
 
 - **Runtime:** the Hub *role* exists: arrival routing, `query.hub` (a versioned view model with every section and per-intent `{ enabled, code }`), the Current Game portal snapshot, and the intents `casual.join`, `ranked.queue`/`cancel`, `party.*`, `reward.*`, `locker.equip`, `unlock.attack`, `query.profile`/`stats`/`leaderboard`, `graduation.complete`, `report.submit` (`src/shared/Platform/Intents.luau`).
 - **Missing:** a Hub place, any Hub geometry, any client UI, a way to save the loadout or settings from the Hub (no `loadout.save` or settings intent on the gateway; settings save only through the match-server remote), and a non-match "social" mode for characters: `GameplaySystem` starts the Keep simulation **and a match** whenever a place has `workspace.Map` (C-49).
+- **Since 2026-10-14 (overnight slice):**
+  - the Hub place exists, with a **dev** plaza from kit pieces and a stand-in Gate (`Maps/HubPlaza`);
+  - the provisional P0 Hub HUD;
+  - `loadout.save` and `settings.update` on the gateway;
+  - the place role (not `workspace.Map`) decides whether a match runs, so the Hub runs no simulation, pumpkin or attacks.
+  - The hero Gate is modeled in Blender, not yet imported ([hub-gate](../art/hub/hub-gate.md)).
 
 ## 2. Environment minimum (3D)
 
