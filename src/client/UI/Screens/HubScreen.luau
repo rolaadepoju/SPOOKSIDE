@@ -36,6 +36,8 @@ local Controls = require(Ink.Controls)
 local Pieces = require(Ink.Pieces)
 local Type = require(Ink.Type)
 local Focus = require(Ink.Focus)
+local Glyphs = require(Ink.Glyphs)
+local Motion = require(Ink.Motion)
 local Hub = script.Parent:WaitForChild("Hub")
 local GateTicket = require(Hub:WaitForChild("GateTicket"))
 local Books = require(Hub:WaitForChild("Books"))
@@ -108,7 +110,14 @@ local function showCorner()
 	end
 	refs.level.Text = tostring(corner.level)
 	refs.setXp(corner.xpFraction)
-	refs.coins.Text = Pieces.number(corner.coins)
+	-- Coin gain counts up (Ink Snap); spending just shows the new amount.
+	local before = refs.coinValue
+	refs.coinValue = corner.coins
+	if typeof(before) == "number" and corner.coins > before then
+		Motion.count(refs.coins, before, corner.coins, Pieces.number)
+	else
+		refs.coins.Text = Pieces.number(corner.coins)
+	end
 	for index, tab in HubViews.tabs(state) do
 		local control = refs.tabs[index]
 		control.setLocked(tab.locked, tab.flag)
@@ -341,6 +350,36 @@ function HubScreen.start()
 
 	refs.ticket = GateTicket.new(root, 0.26, press)
 
+	-- Controller hints (gamepad only): A Play · Y Locker · X Rewards · View Settings.
+	local hints = Pieces.plaque(root, UDim2.fromOffset(560, 44), nil, nil, "ControllerHints")
+	refs.hints = hints.holder
+	local hintRow = Instance.new("Frame")
+	hintRow.BackgroundTransparency = 1
+	hintRow.Size = UDim2.fromScale(1, 1)
+	hintRow.Parent = hints.content
+	Pieces.list(hintRow, 10, true, Enum.HorizontalAlignment.Center)
+	for index, hint in
+		{
+			{ "confirm", "Play" },
+			{ "locker", "Locker" },
+			{ "rewards", "Rewards" },
+			{ "settings", "Settings" },
+		}
+	do
+		local cap = Glyphs.cap(hintRow, hint[1], 26, true)
+		cap.holder.LayoutOrder = index * 2
+		local label = Type.label({
+			parent = hintRow,
+			text = hint[2],
+			role = Theme.type.caption,
+			size = 16,
+			color = Theme.text.onNight,
+			box = UDim2.fromScale(0, 1),
+			order = index * 2 + 1,
+		})
+		label.AutomaticSize = Enum.AutomaticSize.X
+	end
+
 	Books.init({
 		root = root,
 		state = function()
@@ -369,6 +408,8 @@ function HubScreen.start()
 		Kit.place(refs.corner, layout.corner)
 		Kit.place(refs.seal, layout.seal)
 		refs.ticket.place(layout.ticket)
+		Kit.place(refs.hints, layout.hints)
+		refs.hints.Visible = layout.hints.w > 0 and Glyphs.mode() == "gamepad"
 		for index, rect in layout.tabs do
 			-- The tab's own frame reaches 12 px under the ticket's edge (its plate hides there).
 			Kit.place(refs.tabHolders[index], rect)

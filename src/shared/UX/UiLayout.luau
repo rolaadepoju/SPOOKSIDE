@@ -181,6 +181,7 @@ export type Hub = {
 	seal: Rect,
 	ticket: Rect,
 	tabs: { Rect },
+	hints: Rect, -- the controller hint bar (gamepad only; w = 0 when there is no room)
 	stubFraction: number,
 	compact: boolean,
 }
@@ -216,11 +217,16 @@ function UiLayout.hub(c: Canvas): Hub
 		-- The visible part of each tab; the client tucks 12 more pixels under the ticket's edge.
 		tabs[index] = rect(startX + (index - 1) * (tabW + gap), ticket.y - tabH, tabW, tabH)
 	end
+	-- Controller hints (HUB-SELECTED-controller): bottom centre, clear of the ticket.
+	local hintsW = math.min(560, ticket.x - 16 - mx)
+	local hintsX = math.min((c.w - hintsW) / 2, ticket.x - 16 - hintsW)
+	local hints = rect(hintsX, c.h - my - 44, if hintsW >= 360 then hintsW else 0, 44)
 	return {
 		corner = corner,
 		seal = seal,
 		ticket = ticket,
 		tabs = tabs,
+		hints = hints,
 		stubFraction = 0.26,
 		compact = compact,
 	}
@@ -333,23 +339,24 @@ function UiLayout.monsterSelect(c: Canvas, count: number): Select
 	local title = rect(titleX, my, if compact or titleW < 220 then 0 else titleW, seal)
 	local readyW = atLeast(if compact then 240 else 300, UiLayout.TOUCH_MIN * 3, c)
 	local readyH = atLeast(if compact then 84 else 96, 56, c)
+	-- Monster select is a blocking menu: the Roblox thumbstick and Jump are hidden while it is
+	-- open (UI/Kit, GuiService.TouchControlsEnabled), so READY takes the bottom-right corner.
 	local ready = rect(c.w - mx - readyW, c.h - my - readyH - 22, readyW, readyH)
-	local jump = UiLayout.reserved(c).jump
-	if jump and UiLayout.overlaps(ready, jump) then
-		ready.x = jump.x - UiLayout.TOUCH_GAP / c.s - readyW -- READY never covers Jump
-	end
 	local top = my + math.max(timer.h, seal) + 16
 	local heroW = math.min(c.w * (if compact then 0.36 else 0.42), 760)
 	local hero = rect(mx, top, heroW, c.h - top - my)
-	-- Rail cards keep the doorway's 0.68 aspect and fill the space between the hero and READY.
-	local cardH = math.max(
-		math.min(186, c.h * (if compact then 0.26 else 0.32)),
-		UiLayout.TOUCH_MIN / c.s / 0.69
-	)
-	local cardW = cardH * 0.69
+	-- Rail cards keep the doorway's 0.69 aspect: as large as the design (128×186) when there is
+	-- room, smaller to fit the roster between the hero and READY, never under 60 px / 44 pt wide;
+	-- what still does not fit pages.
 	local railGap = 12
 	local railRight = ready.x - 16
 	local railLeft = hero.x + hero.w + 12
+	local maxH = math.min(186, c.h * (if compact then 0.26 else 0.32))
+	local wanted = math.clamp(count, 1, 8)
+	local fitW = (railRight - railLeft - (wanted - 1) * railGap) / wanted
+	local minW = math.max(60, UiLayout.TOUCH_MIN / c.s)
+	local cardW = math.clamp(fitW, minW, math.max(minW, maxH * 0.69))
+	local cardH = cardW / 0.69
 	local perPage = math.floor((railRight - railLeft + railGap) / (cardW + railGap))
 	perPage = math.clamp(math.min(perPage, count), 1, 8)
 	local rail = {}
@@ -393,8 +400,9 @@ end
 export type Item = { name: string, rect: Rect, touch: boolean?, minPoints: number? }
 
 -- Problems with a set of laid-out items on a canvas: overlaps between them, items outside the
--- safe area, touch targets under their minimum, items on a reserved touch zone.
-function UiLayout.problems(c: Canvas, items: { Item }): { string }
+-- safe area, touch targets under their minimum, items on a reserved touch zone (unless the screen
+-- is a menu that hides the Roblox touch controls: `menu`).
+function UiLayout.problems(c: Canvas, items: { Item }, menu: boolean?): { string }
 	local problems: { string } = {}
 	for index, a in items do
 		if not inside(a.rect, c) then
@@ -416,7 +424,8 @@ function UiLayout.problems(c: Canvas, items: { Item }): { string }
 				table.insert(problems, a.name .. " overlaps " .. b.name)
 			end
 		end
-		for zone, r in UiLayout.reserved(c) do
+		local zones: { [string]: Rect } = if menu then {} else UiLayout.reserved(c)
+		for zone, r in zones do
 			-- Only controls compete with the thumbstick and Jump; art and text may sit over them.
 			if a.touch and UiLayout.overlaps(a.rect, r) then
 				table.insert(problems, a.name .. " sits on the " .. zone)
@@ -427,7 +436,7 @@ function UiLayout.problems(c: Canvas, items: { Item }): { string }
 end
 
 -- The items of each layout, as the specs and the runtime validation record check them.
-function UiLayout.hubItems(h: Hub): { Item }
+function UiLayout.hubItems(h: Hub, c: Canvas): { Item }
 	local items: { Item } = {
 		{ name = "corner", rect = h.corner },
 		{ name = "settings seal", rect = h.seal, touch = true },
@@ -435,6 +444,9 @@ function UiLayout.hubItems(h: Hub): { Item }
 	}
 	for index, tab in h.tabs do
 		table.insert(items, { name = "tab " .. index, rect = tab, touch = true })
+	end
+	if h.hints.w > 0 and not c.touch then
+		table.insert(items, { name = "controller hints", rect = h.hints })
 	end
 	return items
 end

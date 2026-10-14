@@ -113,7 +113,8 @@ end
 
 -- Modal input capture: menus and gameplay never both take a button. While any blocking menu is
 -- open, the player's gameplay InputContext (Dash, Grab, Monster Attack...; Input/InputContexts) is
--- off, so gamepad B never dashes behind a menu, and B is Back: it closes the top menu (or does
+-- off and the Roblox touch controls are hidden, so gamepad B never dashes behind a menu, and B is
+-- Back: it closes the top menu (or does
 -- nothing on a menu that must be answered, like the first pick). Gameplay input returns with the
 -- last menu. B stays Dash in gameplay; nothing is remapped.
 -- Gamepad focus (review P2-9): a menu's root is a selection group that stops at its edges, so
@@ -144,6 +145,9 @@ local function syncModalInput()
 	if context and context:IsA("InputContext") then
 		context.Enabled = not blocking and not inPlaza()
 	end
+	-- The Roblox thumbstick and Jump hide behind a menu too (they would sit on its controls and
+	-- move the body behind it); they return with the last menu.
+	GuiService.TouchControlsEnabled = not blocking
 	if blocking then
 		ContextActionService:BindActionAtPriority(
 			BACK_ACTION,

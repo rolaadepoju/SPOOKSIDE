@@ -92,6 +92,7 @@ export type BoardRow = {
 	name: string,
 	monster: string,
 	held: string, -- time holding the pumpkin, "0:31"
+	steals: string?, -- nil when the board does not carry steals (older servers)
 	score: string,
 	isMe: boolean,
 	left: boolean,
@@ -127,6 +128,7 @@ function PostmatchView.scoreboard(
 			name = nameOf(entry.userId),
 			monster = monsterName(entry.monster),
 			held = PostmatchView.held(entry.possession),
+			steals = if typeof(entry.steals) == "number" then tostring(entry.steals) else nil,
 			score = PostmatchView.points(entry.score),
 			isMe = isMe,
 			left = left,

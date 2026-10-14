@@ -24,6 +24,7 @@ export type ScoreRow = {
 	attack: string,
 	score: number,
 	possession: number,
+	steals: number, -- times they took the pumpkin from a carrier
 	team: number,
 	left: boolean, -- abandoned before the end
 }
@@ -69,6 +70,7 @@ function ResultsViews.scoreboard(result: MatchResult.Result): { ScoreRow }
 			attack = entry.attack,
 			score = entry.score,
 			possession = math.floor(entry.possession),
+			steals = entry.steals,
 			team = entry.team,
 			left = not entry.finished,
 		})

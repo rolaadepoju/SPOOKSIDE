@@ -39,7 +39,7 @@ return {
 	["Hub: corner, Settings seal, Gate Ticket and tabs fit every device and UI size"] = function()
 		each(function(canvas, label)
 			local hub = UiLayout.hub(canvas)
-			clean(UiLayout.problems(canvas, UiLayout.hubItems(hub)), label)
+			clean(UiLayout.problems(canvas, UiLayout.hubItems(hub, canvas)), label)
 			Expect.equal(#hub.tabs, 4, label)
 		end)
 	end,
@@ -102,9 +102,14 @@ return {
 		for _, count in { 4, 8, 12, 20 } do
 			each(function(canvas, label)
 				local select = UiLayout.monsterSelect(canvas, count)
-				clean(UiLayout.problems(canvas, UiLayout.selectItems(select)), label)
+				-- A blocking menu: the Roblox touch controls are hidden while it is open.
+				clean(UiLayout.problems(canvas, UiLayout.selectItems(select), true), label)
 				Expect.truthy(select.perPage >= 1 and select.perPage <= math.min(count, 8), label)
 				Expect.truthy(select.attack.h >= 56, label .. ": attack card too short to read")
+				-- The four launch monsters fit one page on every device at the default UI size.
+				if count == 4 and canvas.s <= UiLayout.scale(canvas.deviceH, 1) + 1e-6 then
+					Expect.equal(select.perPage, 4, label .. ": launch roster on one page")
+				end
 			end)
 		end
 	end,

@@ -273,6 +273,11 @@ function Pieces.toast(
 		})
 	end
 	Motion.enter(shape.holder, Vector2.new(0, -24), Theme.motion.toastIn)
+	if kind == "error" then
+		task.delay(Theme.motion.toastIn, function()
+			Motion.shake(shape.holder, shape.holder.Position) -- ±4 twice; none with Reduced Motion
+		end)
+	end
 	if kind ~= "error" or seconds then
 		task.delay(seconds or (if kind == "success" then 2.5 else 4), function()
 			if shape.holder.Parent then

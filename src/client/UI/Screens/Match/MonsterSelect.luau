@@ -30,6 +30,7 @@ local Controls = require(Ink.Controls)
 local Pieces = require(Ink.Pieces)
 local Type = require(Ink.Type)
 local Focus = require(Ink.Focus)
+local Glyphs = require(Ink.Glyphs)
 local Motion = require(Ink.Motion)
 
 local MonsterSelect = {}
@@ -71,6 +72,13 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	scrim.BackgroundTransparency = Theme.alpha.scrimMenu
 	scrim.Size = UDim2.fromScale(1, 1)
 	scrim.Parent = frame
+	local flash = Instance.new("Frame")
+	flash.Name = "InkDarken"
+	flash.BorderSizePixel = 0
+	flash.Size = UDim2.fromScale(1, 1)
+	flash.Visible = false
+	flash.ZIndex = 20
+	flash.Parent = frame
 
 	-- Header: back seal (Hub), kicker + title; the server's timer and Ready count centred.
 	local header = Instance.new("Frame")
@@ -236,8 +244,15 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		local entries = MonsterSelectView.rail(shown, bodyMonster(), select.perPage)
 		local pages = MonsterSelectView.pages(#entries, select.perPage)
 		page = math.clamp(page, 1, pages)
-		dots.Visible = pages > 1
-		dots.Text = string.format("%d / %d", page, pages)
+		-- Page dots beyond one page; controller players also see the rail's LB / RB.
+		local pad = Glyphs.mode() == "gamepad"
+		dots.Visible = pages > 1 or pad
+		dots.Text = (if pad then "LB · RB  Monster" else "")
+			.. (
+				if pages > 1
+					then (if pad then "   ·   " else "") .. string.format("%d / %d", page, pages)
+					else ""
+			)
 		local slot = 0
 		for _, entry in entries do
 			if entry.page ~= page then
@@ -325,6 +340,7 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		if ok then
 			readied = true
 			ready.holder.Visible = false
+			Motion.inkDarken(flash) -- the one ink-darken frame (none with Reduced Flash)
 			readyStamp = Pieces.stamp({
 				parent = frame,
 				text = "Ready!",

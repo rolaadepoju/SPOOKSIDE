@@ -363,6 +363,7 @@ return {
 					monster = "skeleton",
 					score = 48,
 					possession = 48.2,
+					steals = 6,
 					left = false,
 				},
 				{
@@ -394,6 +395,12 @@ return {
 		Expect.equal(board.youIndex, 2)
 		Expect.equal(board.header, "You placed 2nd of 3")
 		Expect.equal(board.rows[1].held, "0:48")
+		Expect.equal(board.rows[1].steals, "6")
+		Expect.equal(
+			board.rows[2].steals,
+			nil,
+			"a board without steals shows none, never a made-up 0"
+		)
 		Expect.equal(board.rows[2].held, "0:31")
 		Expect.equal(board.rows[3].place, "–")
 		Expect.truthy(board.rows[3].left)

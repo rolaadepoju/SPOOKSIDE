@@ -82,6 +82,7 @@ return {
 		Expect.deepEqual(podium[2].cosmetics, {})
 		local rows = ResultsViews.scoreboard(result)
 		Expect.equal(rows[1].possession, 44)
+		Expect.equal(typeof(rows[1].steals), "number") -- the published board carries steals
 		Expect.truthy(rows[3].left)
 
 		local profile = ProfileSchema.default()

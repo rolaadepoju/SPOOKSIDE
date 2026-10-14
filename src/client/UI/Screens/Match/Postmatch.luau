@@ -6,8 +6,8 @@
 --   Top 3      ribbons over TEMP plinths (the plinths are a 3D stage: EXPORTED/AUTHORED ART
 --              REQUIRED), live portraits, reveal 3rd → 2nd → 1st, the winner 1.6×, skippable,
 --              auto-continue after 6 s with visible progress.
---   Scoreboard a night ledger, one candle YOU row, Held and Score from the board (no invented
---              columns: steals are not on the published board).
+--   Scoreboard a night ledger, one candle YOU row, Held, Steals and Score from the board (real
+--              columns only).
 --   Rewards    "Nice haunting!" with taped paper tiles carrying the settled amounts only.
 --   Choice     under the rewards once the server accepts it: PLAY NEXT / BACK TO TOWN (Hub, same
 --              server), PLAY AGAIN / BACK TO SPOOKSIDE (Match server).
@@ -342,14 +342,45 @@ function Postmatch.scoreboard(root: Frame, folder: Folder, onSkip: () -> ()): Mo
 		}).FontFace =
 			Theme.font.uiBold
 	end
-	-- Columns: # · PLAYER · MONSTER · HELD · SCORE.
+	-- Columns: # · PLAYER · MONSTER · HELD · STEALS · SCORE (Steals only when the board has them).
+	local withSteals = board.rows[1] ~= nil and board.rows[1].steals ~= nil
 	local COLUMNS = {
 		{ key = "place", label = "#", x = 0, w = 0.07, align = Enum.TextXAlignment.Center },
-		{ key = "name", label = "Player", x = 0.09, w = 0.4, align = Enum.TextXAlignment.Left },
-		{ key = "monster", label = "Monster", x = 0.5, w = 0.2, align = Enum.TextXAlignment.Left },
-		{ key = "held", label = "Held", x = 0.7, w = 0.13, align = Enum.TextXAlignment.Right },
-		{ key = "score", label = "Score", x = 0.84, w = 0.15, align = Enum.TextXAlignment.Right },
+		{
+			key = "name",
+			label = "Player",
+			x = 0.09,
+			w = if withSteals then 0.34 else 0.4,
+			align = Enum.TextXAlignment.Left,
+		},
+		{
+			key = "monster",
+			label = "Monster",
+			x = if withSteals then 0.44 else 0.5,
+			w = 0.18,
+			align = Enum.TextXAlignment.Left,
+		},
+		{
+			key = "held",
+			label = "Held",
+			x = if withSteals then 0.62 else 0.7,
+			w = 0.12,
+			align = Enum.TextXAlignment.Right,
+		},
 	}
+	if withSteals then
+		table.insert(COLUMNS, {
+			key = "steals",
+			label = "Steals",
+			x = 0.75,
+			w = 0.1,
+			align = Enum.TextXAlignment.Right,
+		})
+	end
+	table.insert(
+		COLUMNS,
+		{ key = "score", label = "Score", x = 0.86, w = 0.13, align = Enum.TextXAlignment.Right }
+	)
 	local head = Instance.new("Frame")
 	head.Name = "Columns"
 	head.BackgroundTransparency = 1
@@ -399,6 +430,7 @@ function Postmatch.scoreboard(root: Frame, folder: Folder, onSkip: () -> ()): Mo
 			name = row.name,
 			monster = row.monster .. (if row.left then " · Left" else ""),
 			held = row.held,
+			steals = row.steals or "",
 			score = row.score,
 		}
 		for _, column in COLUMNS do
