@@ -134,6 +134,15 @@ Each place was checked again after reopening: ids, RolaWorks (Group) creator and
 
 Manage Audience still reads "Only available to you and your collaborators".
 
+**Final local regression (2026-10-14, about 05:45 CDT, `crooked-suburb.project.json` at `49d7777`):** a full round on the production-built Crooked Suburb.
+
+- The pumpkin was locked before Live; the grab worked at Live.
+- The fuse stage published, and the Lit Fuse burst at 9 s with the score kept.
+- Live scores updated.
+- Live → Ending → Outro → Top 3 → Scoreboard → Rewards → Closed, settled "active finished".
+- The next round started with the pumpkin locked again.
+- 0 client errors. One cosmetic warning: `PlatformClient` waits for platform remotes that an unconfigured test place never has.
+
 **Not run (needs a live Roblox client; the developer's step):**
 
 - Router → Hub at Level 5 and the graduation sequence.
