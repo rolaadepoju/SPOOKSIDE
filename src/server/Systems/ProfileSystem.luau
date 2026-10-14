@@ -142,6 +142,13 @@ local function loadFor(player: Player)
 	local state, reason = ProfileService.status(userId)
 	if state == "unavailable" and player.Parent then
 		kick(userId, KICK_MESSAGES.unavailable, reason)
+	elseif (state == "active" or state == "readOnly") and player.Parent then
+		-- The player's own comfort settings for their screens (cosmetic; never trusted back).
+		local profile = ProfileService.get(userId)
+		if profile then
+			player:SetAttribute("SpkSettings", HttpService:JSONEncode(profile.Settings))
+		end
+		player:SetAttribute("SpkProfileReady", true)
 	end
 end
 

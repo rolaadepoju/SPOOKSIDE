@@ -1,0 +1,120 @@
+--!strict
+-- Player-facing words and states of the slice screens (UX/SliceViews): never backend vocabulary,
+-- PLAY reflects the server's action and portal, the Keep HUD and reward lines read the published
+-- server data only.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Expect = require(script.Parent.Expect)
+local SliceViews = require(ReplicatedStorage.Shared.UX.SliceViews)
+
+local BANNED = { "lease", "server", "datastore", "memorystore", "code", "userid", "request" }
+
+local function clean(text: string): boolean
+	local lower = string.lower(text)
+	for _, word in BANNED do
+		if string.find(lower, word, 1, true) then
+			return false
+		end
+	end
+	return string.match(text, "[A-Z]+_[A-Z_]+") == nil
+end
+
+return {
+	["clock never shows raw or negative seconds"] = function()
+		Expect.equal(SliceViews.clock(130), "2:10")
+		Expect.equal(SliceViews.clock(9.2), "0:10")
+		Expect.equal(SliceViews.clock(-4), "0:00")
+	end,
+
+	["error copy is plain words for every code, known or not"] = function()
+		for _, code in
+			{
+				"PROFILE_NOT_READY",
+				"MATCH_UNAVAILABLE",
+				"MATCH_FULL",
+				"TELEPORT_FAILED",
+				"SERVICE_UNAVAILABLE",
+				"RATE_LIMITED",
+				"SOMETHING_NEW",
+			}
+		do
+			Expect.truthy(clean(SliceViews.errorText(code)), code)
+		end
+		Expect.truthy(clean(SliceViews.errorText(nil)))
+	end,
+
+	["PLAY follows the server's action and the portal"] = function()
+		local blocked = SliceViews.playStatus(
+			{ kind = "newGame" },
+			{ enabled = false, code = "PROFILE_NOT_READY" }
+		)
+		Expect.falsy(blocked.enabled)
+		Expect.equal(blocked.detail, "Loading your stuff…")
+		local fresh = SliceViews.playStatus({ kind = "newGame" }, { enabled = true })
+		Expect.truthy(fresh.enabled)
+		Expect.equal(fresh.detail, "Start a new match")
+		local live = SliceViews.playStatus(
+			{ kind = "inProgress", liveEndsAt = 1130 },
+			{ enabled = true },
+			1000
+		)
+		Expect.equal(live.detail, "Match in progress · 2:10 left")
+		local lobby = SliceViews.playStatus(
+			{ kind = "lobby", players = 3, capacity = 16 },
+			{ enabled = true }
+		)
+		Expect.equal(lobby.detail, "Match starting · 3/16")
+		local none = SliceViews.playStatus({ kind = "unavailable" }, { enabled = true })
+		Expect.falsy(none.enabled)
+		Expect.truthy(clean(none.detail))
+	end,
+
+	["Keep HUD: my score and place, the leader, carrying"] = function()
+		local rows = { { u = 7, s = 30.5 }, { u = 1, s = 12 }, { u = 9, s = 2 } }
+		local hud = SliceViews.keepHud(rows, 1, 45, 1)
+		Expect.equal(hud.myScore, 12)
+		Expect.equal(hud.myPlace, 2)
+		Expect.equal(hud.leaderScore, 30.5)
+		Expect.falsy(hud.leaderIsMe)
+		Expect.truthy(hud.carrying)
+		local first = SliceViews.keepHud(rows, 7, 45, 0)
+		Expect.truthy(first.leaderIsMe)
+		Expect.falsy(first.carrying)
+		local absent = SliceViews.keepHud({}, 3, 45, nil)
+		Expect.equal(absent.myScore, 0)
+		Expect.equal(absent.myPlace, nil)
+	end,
+
+	["reward lines: amounts, withheld reasons in plain words, honest waiting state"] = function()
+		Expect.deepEqual(SliceViews.rewardLines(nil), { "Saving your rewards…" })
+		Expect.deepEqual(
+			SliceViews.rewardLines({
+				official = true,
+				lines = { { kind = "xp", amount = 132 }, { kind = "coins", amount = 47 } },
+				withheld = {},
+			}),
+			{ "+132 XP", "+47 Coins" }
+		)
+		local withheld = SliceViews.rewardLines({
+			official = true,
+			lines = {},
+			withheld = { "insufficient participation" },
+		})
+		Expect.deepEqual(withheld, { "Grab the pumpkin to earn from a match!" })
+		Expect.deepEqual(
+			SliceViews.rewardLines({ official = true, lines = {}, withheld = {} }),
+			{ "No progress this time." }
+		)
+	end,
+
+	["Ranked shows the real checklist, or the honest not-in-this-test state"] = function()
+		Expect.deepEqual(
+			SliceViews.rankedChecklist({ eligible = false, failed = { "level", "tutorial" } }),
+			{ "Reach Level 10", "Finish the First Haunt" }
+		)
+		Expect.deepEqual(
+			SliceViews.rankedChecklist({ eligible = true, failed = {} }),
+			{ "Ranked isn't open in this test yet." }
+		)
+	end,
+}

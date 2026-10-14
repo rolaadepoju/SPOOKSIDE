@@ -486,9 +486,9 @@ local function onUpdateSettings(player: Player, payload: unknown): (boolean, str
 			return false, "tooLarge"
 		end
 	end
-	local clean = ControlSettings.sanitize(payload)
 	local ok = ProfileService.port().update(player.UserId, function(profile)
-		profile.Settings = clean :: any
+		-- Known keys clamped; stored keys this server does not know are kept.
+		profile.Settings = ControlSettings.merge(profile.Settings, payload) :: any
 		return nil
 	end)
 	return ok, if ok then nil else "profileNotReady"
