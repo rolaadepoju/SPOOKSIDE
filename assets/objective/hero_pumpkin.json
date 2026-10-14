@@ -29,9 +29,9 @@
     "bodyRadius": 1.5,
     "bottomBelowCentre": 1.22,
     "bodyCentreFromBoundsCentre": [
-      -0.071,
+      0.071,
       -0.213,
-      0.033
+      -0.033
     ],
     "collision": "none: CanCollide, CanQuery and CanTouch off; the invisible physics ball is the gameplay body",
     "export": "art/export/objective/SPK_HeroPumpkin.fbx",

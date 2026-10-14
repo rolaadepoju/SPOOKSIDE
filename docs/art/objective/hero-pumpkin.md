@@ -48,7 +48,7 @@ Rebuild:
 | Size | 2.78 × 2.87 × 2.84 studs (X, Y up, Z) |
 | Body radius (incl. leaf) | 1.50 studs (the builder's limit is 1.5, set below the art bible's 1.75 carry clearance) |
 | Resting | Lowest point 1.22 below the ball centre (the ball's bottom is 1.25), so it sits on the ground with the ball |
-| Body centre from the mesh's bounding-box centre (Roblox X, Y, Z) | (−0.071, −0.213, 0.033) → the `BodyCentreOffset` attribute |
+| Body centre from the mesh's bounding-box centre (Roblox X, Y, Z) | (0.071, −0.213, −0.033) → the `BodyCentreOffset` attribute (the importer maps Blender (x, y, z) to Roblox (−x, z, y)) |
 | Collision | None: CanCollide, CanQuery and CanTouch off |
 
 **Self-critique (art bible §11):**
@@ -85,7 +85,7 @@ The real mesh's look in Studio lighting is untested until it is imported.
 2. In Studio, open a dev place, then File → Import 3D → `art/export/objective/SPK_HeroPumpkin.fbx`.
    - Set the **Creator to RolaWorks** (group 446344096), never the personal account.
    - Import it as one MeshPart. The FBX carries colour, roughness and emissive maps, so the importer builds a `SurfaceAppearance` (art bible §14: a colour map alone imports as plain Plastic).
-3. Rename the MeshPart `HeroPumpkin`. Add the attribute `BodyCentreOffset` (Vector3) = `-0.071, -0.213, 0.033`.
+3. Rename the MeshPart `HeroPumpkin`. Add the attribute `BodyCentreOffset` (Vector3) = `0.071, -0.213, -0.033`.
 4. Check ownership: `MarketplaceService:GetProductInfo(<meshId>)` → Creator RolaWorks. Do the same for the texture ids.
 5. Right-click → Save to File → `assets/objective/HeroPumpkin.rbxmx`. Then add this to `default.project.json` under `ServerStorage` (and to the test projects that should show it):
    ```json

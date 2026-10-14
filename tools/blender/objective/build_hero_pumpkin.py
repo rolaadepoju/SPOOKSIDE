@@ -475,11 +475,12 @@ def validate(obj):
         "bodyRadius": round(horizontal, 3),
         "bottomBelowCentre": round(-min(zs), 3),
         # The body centre (= the gameplay ball centre) relative to the MeshPart's bounding-box
-        # centre, in Roblox axes (X, Y up, Z = -Blender Y). Weld: mesh.CFrame = ball.CFrame * CFrame.new(-offset).
+        # centre, in Roblox axes: the importer maps Blender (x, y, z) to Roblox (-x, z, y)
+        # (kit2_common.roblox_local). Weld: mesh.CFrame = ball.CFrame * CFrame.new(-offset).
         "bodyCentreFromBoundsCentre": [
-            round(-bbox_centre[0], 3),
+            round(bbox_centre[0], 3),
             round(-bbox_centre[2], 3),
-            round(bbox_centre[1], 3),
+            round(-bbox_centre[1], 3),
         ],
         "collision": "none: CanCollide, CanQuery and CanTouch off; the invisible physics ball is the gameplay body",
         "export": os.path.relpath(os.path.join(EXPORT_DIR, NAME + ".fbx"), REPO).replace("\\", "/"),
