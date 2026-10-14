@@ -6,6 +6,7 @@
 
 local Ports = require(script.Parent.Parent.Ports)
 local RemoteGateway = require(script.Parent.Parent.RemoteGateway)
+local PlayerData = require(script.Parent.Parent.Parent.PlayerData)
 
 local PlatformRemotes = {}
 
@@ -47,6 +48,10 @@ function PlatformRemotes.bind(gateway: RemoteGateway.Gateway, verbose: boolean?)
 	request.OnServerInvoke = function(player: Player, intent: unknown, payload: unknown)
 		local errorsBefore = #gateway.errors
 		local result = RemoteGateway.handle(gateway, player.UserId, intent, payload)
+		if result.ok and intent == "settings.update" and typeof(result.data) == "table" then
+			-- Keep the player's settings snapshot current, so every screen that reads it agrees.
+			task.spawn(PlayerData.set, player, "Settings", (result.data :: any).settings)
+		end
 		if not result.ok then
 			local name = string.sub(tostring(intent), 1, 40)
 			if result.code == "INTERNAL" and #gateway.errors > errorsBefore then

@@ -506,11 +506,16 @@ local function onUpdateSettings(player: Player, payload: unknown): (boolean, str
 			return false, "tooLarge"
 		end
 	end
+	local saved: { [string]: any }? = nil
 	local ok = ProfileService.port().update(player.UserId, function(profile)
 		-- Known keys clamped; stored keys this server does not know are kept.
-		profile.Settings = ControlSettings.merge(profile.Settings, payload) :: any
+		saved = ControlSettings.merge(profile.Settings, payload)
+		profile.Settings = saved :: any
 		return nil
 	end)
+	if ok and saved then
+		task.spawn(PlayerData.set, player, "Settings", saved) -- the snapshot every screen reads
+	end
 	return ok, if ok then nil else "profileNotReady"
 end
 

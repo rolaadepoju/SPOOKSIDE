@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 
 local PlatformClient = require(script.Parent.Parent.Platform.PlatformClient)
+local PresentationSettings = require(script.Parent.Parent.Presentation.PresentationSettings)
 local Kit = require(script.Parent.Kit)
 
 local Session = {}
@@ -121,6 +122,8 @@ function Session.applySettings(values: { [string]: any }?)
 		return
 	end
 	settings = table.clone(values :: any)
+	-- Camera motion, camera shake and reduced flash are read by the presentation (Effects).
+	PresentationSettings.set(settings)
 	Kit.setReducedMotion(settings.ReducedMotion == true)
 	if typeof(settings.UIScale) == "number" then
 		Kit.setUiScale(settings.UIScale)
