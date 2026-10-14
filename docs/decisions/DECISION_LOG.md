@@ -41,6 +41,7 @@ Already-established decisions only, each with its canonical source. Back to [[00
 | **Live economy levers are bounded scales (2026-10-13)** | Only `economy.xpScale` / `coinScale` (0.5–1.5) and `passXpScale` (0.5–2), combined with event bonuses and clamped to 0.5–2, on official match rewards; never RP, never per player | [[ECONOMY]] §15 |
 | **Slow Ranked loaders keep their slot** | A player still loading when a Ranked match starts has the reconnect window to arrive before counting as a no-show | [[PLATFORM_AND_META_SERVICES]] §6 |
 | **In-house session-locked persistence (2026-10-13)** | ProfileStore semantics (lease, release request, hand-over, stale takeover, inbox) built in-house behind `ProfileService`; no external dependency; only `UpdateAsync`; Studio and unconfigured places use memory | [[PERSISTENCE]] §1 |
+| **TextChatService everywhere (2026-10-14)** | Every place sets `TextChatService.ChatVersion = TextChatService` in its Rojo project; no legacy chat. Developer commands are server-side TextChatCommands answered only to allow-listed developers | [[PLACE_AND_MATCH_ARCHITECTURE]] §1 |
 | **Figma before production UI** | No final GUI in Studio before the Figma screen is approved | [[FIGMA_UX_MAP]] |
 
 New decisions are recorded in their canonical doc first, then indexed here.

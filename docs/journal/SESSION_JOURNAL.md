@@ -245,3 +245,22 @@ The developer's first Roblox Player session in the private dev universe was repo
 3. Wait for "test-level5 OK: Level 1 -> 5, saved. Leave the game now and rejoin." above the DEV label. The F9 Developer Console server log shows the `[DevTest]` line.
 4. Leave at once (if you stay until the Beginner match closes, the Beginner server moves you to the Hub itself).
 5. Rejoin from the experience page. Expect "DEV · Router place …", then "DEV · Hub place 79897567833540". `/spk status` there should show level 5, graduated false.
+
+## 2026-10-14 — TextChatService migration and live-ready `/spk` (`integration/full-production`)
+
+From `5615762`. Not touched: `main`, Router routing, progression/economy values, FTUE, Hub UI, Capture/Hoard. Nothing public, no products, no Robux, no assets.
+
+- **Why `/spk` was silent live**: the inspector answered only rank 254+ in the owning group; the developer's account is rank 1 ("Member") in RolaWorks (public groups API). The places also ran legacy chat (`ChatVersion` unset, so engine default).
+- **Migration**: `ChatVersion = TextChatService` in the production, production-test and Crooked Suburb projects; `build-dev-places.mjs` checks it. One command path (server-side TextChatCommand); the legacy `Player.Chatted` hook retired.
+- **Commands**: `Dev/DevCommands` (pure): allow-list access (Studio, or UserId 1400765970 in universe 10770745836), one word and no arguments, 1.5 s rate limit, safe `/spk status`. Answers go to the speaker as a chat system message (`Controllers/DevChatController`) and on the DEV line. `test-level5` keeps its guards, with separate refusals for loading, read-only and not-owned profiles, never updates a Level 5+ profile, and says "LEVEL 5 SAVED — LEAVE AND REJOIN" only after the durable commit.
+- **Studio**: normal chat works; `/spk status` and help answer in chat; `/spk test-level5` is refused ("not available in Studio") and nothing changes; arguments are refused; spam is limited. On the published Router: no character, no gameplay, legacy chat absent, routing unaffected.
+- **Republished** all four dev places from `24eaa12`. Each reads `ChatVersion = TextChatService`; owner RolaWorks; still collaborator-only.
+- **Checks**: 496 specs (59 files; new `DevCommands.spec`, extended `DevTestProfile.spec`), type check 33 roots, stylua, selene, all Rojo builds, dev build validation.
+- **Fallback button**: not built; TextChatService commands work in Studio, so it waits for the live result.
+
+**Next exact task (developer, Roblox Player):**
+1. Launch "SPOOKSIDE DEV - Platform Test". The Router sends you to Beginner, labelled "DEV · Beginner place 117252960645693 · private-dev". If the DEV label is missing, the allow-list did not match; stop and report.
+2. Open chat and send `/spk status`. Expect a system line "SPK STATUS: Beginner place 117252960645693 | scope dev | profile ready | owned by this server | Level 1 | graduated false".
+3. Send `/spk test-level5` and wait for "LEVEL 5 SAVED — LEAVE AND REJOIN".
+4. Leave at once and relaunch from the experience page. Expect Router → Hub, labelled "DEV · Hub place 79897567833540". `/spk status` there shows Level 5 and graduated false.
+5. If the commands answer nothing while normal chat works, the fallback (a DEV-only "Set Level 5" button over the same DevTestProfile path) is the next step.
