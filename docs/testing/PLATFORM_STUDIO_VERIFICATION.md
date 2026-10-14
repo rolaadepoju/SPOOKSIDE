@@ -120,6 +120,8 @@ The Hub → Match → Hub code path, prepared on `integration/full-production`. 
 
 Manage Audience still reads "Only available to you and your collaborators".
 
+**Republished a third time (2026-10-14, about 04:15 CDT), from `9750016`:** all four places, adding the fix for live scores that froze at the start of Live. On the cloud Beginner in Studio, a held pumpkin's score climbed 1 → 2.7 → 4.4 in `MatchState.Scores`, with the carrier set. Ids, the RolaWorks creator and the fix marker were checked on all four.
+
 **Not run (needs a live Roblox client; the developer's step):**
 
 - Router → Hub at Level 5 and the graduation sequence.
