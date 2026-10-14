@@ -33,7 +33,7 @@ Status words on this page: **IMPLEMENTED** (in code, headless-tested), **STUDIO-
 | Hub place, Beginner environment, Router place | **None** (roles and logic exist; no place files, maps or art) | `MapCatalog` has `crooked_suburb`, `greybox_arena`, `dev_greybox_yard` only |
 | Tutorial | Stage machine IMPLEMENTED; **never fed**: `TutorialFlow.record` and `skip` have no runtime caller | `src/shared/Tutorial/TutorialFlow.luau:106,142`; no caller in `src/` |
 | Analytics | Event contracts and emitters IMPLEMENTED; the sink keeps a 500-entry memory buffer and **nothing ever drains it**: no event leaves the server | `src/server/Analytics/AnalyticsService.luau:19-57` |
-| Audio | **None approved.** Intro/outro sound beats are empty slots | [PRESENTATION_ARCHITECTURE](../architecture/PRESENTATION_ARCHITECTURE.md) §9b |
+| Audio | **None approved**, and **no audio direction exists** (the art bible has no audio section; no sound palette, music identity, mix or sourcing policy). Intro/outro sound beats are empty slots | [PRESENTATION_ARCHITECTURE](../architecture/PRESENTATION_ARCHITECTURE.md) §9b, [art-bible.md](../art/art-bible.md) |
 | Alternative attacks, cosmetics, Coin shop, Battle Pass season, products | **None.** All four attacks are `starter`; `SeasonCatalog.SEASONS` empty; `products = {}` | `AttackCatalog.luau:70,89,106,122`; `SeasonCatalog.luau:19`; `PlatformServer.luau:68-80` |
 | Reward feature flags | `dailyRewards`, `playtimeRewards`, `challenges`, `battlePass`, `premiumRewards`, `groupRewards`, `promoRewards`, `attackTrials` all default **off** | `src/shared/Flags/FeatureFlags.luau:12-36` |
 
@@ -80,12 +80,12 @@ Status words on this page: **IMPLEMENTED** (in code, headless-tested), **STUDIO-
 
 | Monster / attack | Demonstrated when (server-observed) | Guaranteed fallback |
 |---|---|---|
-| Werewolf / Pounce | The lunge executed (wind-up not cancelled) and its heavy hit landed on a practice scarecrow | The second completed lunge counts, hit or not |
-| Witch / Hex Gust | The gust released with at least one practice scarecrow inside the cone | The second release counts |
+| Werewolf / Pounce | The lunge executed (wind-up not cancelled) and its path came within the Pounce hit radius (4.5 studs) of a practice scarecrow | The second completed lunge counts, near a scarecrow or not |
+| Witch / Hex Gust | The gust released with at least one practice scarecrow inside the cone (range 12, half-angle 30°) | The second release counts |
 | Ghost / Phase Glide | A glide ran its full duration (not interrupted) and carried the Ghost across the station's broom lane; no hit is involved | The second completed glide anywhere in the station counts |
-| Skeleton / Rattle Apart | The collapse completed and the reassembly shove fired with at least one practice scarecrow in its radius | The second completed collapse counts |
+| Skeleton / Rattle Apart | The collapse completed and the reassembly shove fired with at least one practice scarecrow inside its radius (8 studs) | The second completed collapse counts |
 
-Rules: no lesson copy says "hit" for every monster; the event is emitted by the server behaviour, never reported by the client; the fallback guarantees no stall; every future attack declares its own demonstrate condition as catalog data. Full lesson design: [BEGINNER_PRODUCTION_BRIEF](BEGINNER_PRODUCTION_BRIEF.md) §5. Supersedes FOLLOW-UP F-01's open wording in [FTUE_AND_BEGINNER](../ux/FTUE_AND_BEGINNER.md) §4.7, which already proposed per-attack conditions; this adds the event name, the fallback and the data rule.
+Rules: no lesson copy says "hit" for every monster; the event is emitted on the server from the attack behaviour's own events and server-known positions, never reported by the client; practice scarecrows are station props checked geometrically, not gameplay bodies (Pounce only hits monsters); the fallback guarantees no stall; every future attack declares its own demonstrate condition as catalog data. Full lesson design: [BEGINNER_PRODUCTION_BRIEF](BEGINNER_PRODUCTION_BRIEF.md) §5. Supersedes FOLLOW-UP F-01's open wording in [FTUE_AND_BEGINNER](../ux/FTUE_AND_BEGINNER.md) §4.7, which already proposed per-attack conditions; this adds the event name, the fallback and the data rule.
 
 ## 5. Forced drop and Werewolf bias
 
