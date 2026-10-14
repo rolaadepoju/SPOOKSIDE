@@ -264,3 +264,46 @@ From `5615762`. Not touched: `main`, Router routing, progression/economy values,
 3. Send `/spk test-level5` and wait for "LEVEL 5 SAVED — LEAVE AND REJOIN".
 4. Leave at once and relaunch from the experience page. Expect Router → Hub, labelled "DEV · Hub place 79897567833540". `/spk status` there shows Level 5 and graduated false.
 5. If the commands answer nothing while normal chat works, the fallback (a DEV-only "Set Level 5" button over the same DevTestProfile path) is the next step.
+
+## 2026-10-14 overnight run — the Hub → Match → Hub vertical slice (`integration/full-production`)
+
+From `feb2b5c`, until the 9:40 CDT hard stop. Not touched: `main`, Router routing logic, economy values (except the D-07 challenge pool the brief asked for), persistence and session locking, Keep rules. Nothing public, no products, no Robux, no uploads.
+
+**Built (the slice):**
+
+- **Matches and maps:**
+  - one map rule for Hub and Match server (`MatchMapRules`, code-side `PlaceConfig` `matchMaps`, private-dev `devMinPlayers = 1`);
+  - Match servers build the reserved Crooked Suburb with the production `MapLoader`, and decline (close and send everyone home) when they can't run;
+  - identity retries;
+  - the Match-side join cut-off (Hub 99 s, Match floor 84 s);
+  - READY;
+  - consecutive Beginner rounds;
+  - the shutdown close.
+- **Results and Play Again:** a private per-player results snapshot; Casual Play Again as a Hub `autoJoin` hint.
+- **FTUE:** the tutorial is fed from server-observed play (first pick → `loadout.save`); Level 5+ can skip on the Hub.
+- **UI and tools:**
+  - the dev Hub plaza with the Gate's PLAY prompt;
+  - provisional P0 screens (`src/client/UI`) and the Settings model and panel;
+  - `/spk short`.
+- **Also:**
+  - Werewolf-only forced-drop challenges (D-07);
+  - `Beginner.MatchesPlayed`;
+  - read-only picks survive the lock;
+  - dev-universe diagnostics for refused intents, teleports and Match arrivals, with analytics event names in the log.
+- **Art and briefs:** the hero Keep pumpkin modeled in background Blender, with a runtime hook (not imported); the audio brief (proposed); the analytics audit; a perf snapshot.
+
+**Verified:**
+
+- **Headless:** 529 specs, type check, StyLua, Selene, all Rojo builds, dev build validation, balance report regenerated with no new flags.
+- **Studio:**
+  - cloud Beginner: first pick → tutorial prompt; two rounds; honest withheld rewards; respawn on a safe marker;
+  - cloud Match: decline;
+  - cloud Hub: plaza and HUD;
+  - local Crooked Suburb: map, READY → Live, `/spk short`, Top 3, scoreboard, rewards;
+  - Settings apply;
+  - the hero-pumpkin hook with a stand-in.
+- **Not verified live:** everything after Router → Beginner.
+
+**Published:** all four private dev places from `86d7f1f` at about 02:30 CDT. Owner RolaWorks; audience "Only available to you and your collaborators". Any later republish is listed in the overnight report.
+
+**Next exact task (developer):** [[MORNING_LIVE_TEST]], one account. Status per step: [[VERTICAL_SLICE_STATUS]]. Review mapping: `docs/reviews/OVERNIGHT_SLICE_REVIEW_STATUS_2026-10-14.md`.
