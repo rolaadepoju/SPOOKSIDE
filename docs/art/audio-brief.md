@@ -1,5 +1,7 @@
 # SPOOKSIDE audio brief (PROPOSED, 2026-10-14)
 
+> **Update 2026-10-14:** at the developer's request, a V1 candidate sound set was synthesised from code. It covers UI, Keep the Pumpkin, the match lifecycle, the four attacks, ambience and a music sketch. It lives in `audio/`, the toolkit in `tools/audio/`, and the docs in [docs/audio/](../audio/SPOOKSIDE_AUDIO_DIRECTION_V1.md). That direction lists where it departs from this brief (§10). Nothing is wired into the game or uploaded, and nothing is approved.
+
 The first audio direction for SPOOKSIDE. **Status: PROPOSED.** The developer approves it before any sound is commissioned, made or uploaded. **No audio exists in the game today, and none may be presented as final until it is approved.** It follows the art bible's identity (CROOKED & CANDLELIT, 70% cute, 30% creepy, never realistic horror) and the UI sound concept in [MIDNIGHT_PAPER_AND_INK](../ux/MIDNIGHT_PAPER_AND_INK.md) §13.
 
 ## 1. Identity: "toy-box after dark"

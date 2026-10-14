@@ -65,6 +65,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - Character production pipeline: [[CHARACTER_PIPELINE]], [[ART_PIPELINE]] index
 - Hero Keep pumpkin (modeled, not imported): [hero-pumpkin](art/objective/hero-pumpkin.md)
 - Audio direction (PROPOSED): [audio-brief](art/audio-brief.md)
+- Audio V1 sound language (PROPOSED, nothing uploaded): [SPOOKSIDE_AUDIO_DIRECTION_V1](audio/SPOOKSIDE_AUDIO_DIRECTION_V1.md) · [AUDIO_EVENT_MAP_V1](audio/AUDIO_EVENT_MAP_V1.md) · [AUDIO_IMPORT_MANIFEST_V1](audio/AUDIO_IMPORT_MANIFEST_V1.md) · [AUDIO_PRIVATE_TEST_CHECKLIST_V1](audio/AUDIO_PRIVATE_TEST_CHECKLIST_V1.md). The synthesised candidate set is in `audio/` (masters, reels, manifest); the toolkit is [`tools/audio`](../tools/audio/README.md)
 
 ## UI: Midnight Paper & Ink V1 (WIP, not approved)
 
