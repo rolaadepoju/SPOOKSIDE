@@ -16,6 +16,7 @@ local MatchMapRules = require(Shared.Matchmaking.MatchMapRules)
 local MapCatalog = require(Shared.Catalog.MapCatalog)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
 local MatchAdmission = require(Platform.MatchAdmission)
+local PlatformRuntime = require(Platform.PlatformRuntime)
 local PlaceDirectory = require(Platform.PlaceDirectory)
 local PlaceConfig = require(Platform.Roblox.PlaceConfig)
 
@@ -287,5 +288,67 @@ return {
 		Expect.equal(plain.data.autoJoin, nil)
 		-- Never from the Hub itself.
 		Expect.equal(hub.request(1, "casual.playAgain", {}).code, "NOT_AVAILABLE_HERE")
+	end,
+
+	["the whole loop: PLAY, admitted, closed, Play Again, the next Hub joins a new match"] = function()
+		local clock = Fakes.clock()
+		local stores = Fakes.stores(clock)
+		local reservations = Fakes.reservations() -- one Roblox: private server ids never repeat
+		local hub = Fakes.platform({
+			clock = clock,
+			stores = stores,
+			reservations = reservations,
+			live = PRIVATE_DEV,
+			jobId = "hub-1",
+		})
+		hub.join(1)
+		local played = hub.request(1, "casual.join", {})
+		Expect.truthy(played.ok, tostring(played.code))
+		local out = hub.ctx.teleport.calls[#hub.ctx.teleport.calls]
+		Expect.equal(out.target.placeId, 103, "the Match place")
+		Expect.truthy(out.target.accessCode, "a reserved server")
+		local firstMatch = out.data.matchId
+
+		-- The reserved Match server finds itself, admits the player and lists the match.
+		local match = Fakes.platform({
+			clock = clock,
+			stores = stores,
+			role = "Match",
+			jobId = "match-1",
+			live = PRIVATE_DEV,
+		})
+		local state =
+			MatchAdmission.identify(match.ctx, "psid-1", PRIVATE_DEV) :: MatchAdmission.State
+		Expect.equal(state.entry.matchId, firstMatch)
+		match.server.match = state
+		match.join(1)
+		Expect.truthy(MatchAdmission.arrive(match.ctx, state, 1, PRIVATE_DEV).admit)
+		PlatformRuntime.tick(match.server)
+
+		-- The match ends; Play Again sends the player to a Hub with the auto-join hint.
+		state.phase = "Closed"
+		PlatformRuntime.tick(match.server)
+		local again = match.request(1, "casual.playAgain", {})
+		Expect.truthy(again.ok, tostring(again.code))
+		local home = match.ctx.teleport.calls[#match.ctx.teleport.calls]
+		Expect.equal(home.target.placeId, 102, "a Hub")
+		Expect.equal(home.data.autoJoin, true)
+
+		-- Any Hub server honours the hint with an ordinary casual.join: a new match, never the closed one.
+		local hub2 = Fakes.platform({
+			clock = clock,
+			stores = stores,
+			reservations = reservations,
+			live = PRIVATE_DEV,
+			jobId = "hub-2",
+			idPrefix = "hub2-", -- match ids are GUIDs in Roblox; the fakes count per server
+		})
+		hub2.join(1)
+		local next = hub2.request(1, "casual.join", {})
+		Expect.truthy(next.ok, tostring(next.code))
+		local onward = hub2.ctx.teleport.calls[#hub2.ctx.teleport.calls]
+		Expect.equal(onward.target.placeId, 103)
+		Expect.truthy(onward.data.matchId ~= firstMatch, "the closed match is never offered again")
+		Expect.truthy(onward.target.accessCode ~= out.target.accessCode, "a fresh reserved server")
 	end,
 }
