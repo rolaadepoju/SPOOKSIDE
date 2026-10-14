@@ -83,9 +83,25 @@ return {
 		local replay = MatchSettlement.settle(profile, first, 1, LEARNER, nil, 1001)
 		Expect.truthy(replay.alreadySettled, "round 1 again pays nothing")
 		Expect.equal(profile.Progression.LifetimeXP, afterFirst)
+		Expect.equal(profile.Beginner.MatchesPlayed, 1, "a replay never counts twice")
 		local b = MatchSettlement.settle(profile, second, 1, LEARNER, nil, 1100)
 		Expect.falsy(b.alreadySettled, "round 2 has its own id")
 		Expect.truthy(profile.Progression.LifetimeXP > afterFirst, "round 2 paid")
+		Expect.equal(profile.Beginner.MatchesPlayed, 2, "each finished Beginner round counts once")
+		local left = beginnerResult("m-beginner-round-3", {
+			Fixtures.entry(1, { finished = false, participation = "absent", participated = false }),
+		})
+		MatchSettlement.settle(profile, left, 1, LEARNER, nil, 1200)
+		Expect.equal(profile.Beginner.MatchesPlayed, 2, "a round the player left does not count")
+		local casual = MatchResult.freeze(
+			Fixtures.result(
+				"Casual",
+				{ Fixtures.entry(1, { score = 10 }) },
+				{ matchId = "m-casual-after-beginner" }
+			)
+		)
+		MatchSettlement.settle(profile, casual, 1, LEARNER, nil, 1300)
+		Expect.equal(profile.Beginner.MatchesPlayed, 2, "a Casual match is not a Beginner match")
 	end,
 
 	["a Level 5 crossing waits for the round to close, then the gap sends the graduate to the Hub"] = function()

@@ -152,6 +152,11 @@ function MatchSettlement.settle(
 		coins = if grants.coins then rewards.coins else 0,
 	}, now)
 	summary.statsWritten = StatsRecorder.record(profile, result, userId, nil, grants)
+	-- Finished Beginner matches (onboarding phase and graduation telemetry read the count). Behind
+	-- the base grant, so a replayed settlement never counts twice.
+	if result.beginner and entry.finished then
+		profile.Beginner.MatchesPlayed += 1
+	end
 	if grants.xp then
 		summary.levels = Progression.applyLevels(profile)
 	end
