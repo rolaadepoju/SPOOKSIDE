@@ -197,6 +197,16 @@ function PlatformSystem.start()
 		Random.new()
 	)
 	running = server
+	if role == "Match" then
+		-- Close the entry and listing on shutdown (review P2-3). pcall: a store failure here
+		-- must not cost the profile saves that share the shutdown budget.
+		game:BindToClose(function()
+			local ok, problem = pcall(PlatformRuntime.closeForShutdown, server)
+			if not ok then
+				warn("[Platform] shutdown close failed: " .. tostring(problem))
+			end
+		end)
+	end
 	local created = RemoteGateway.new(server, {
 		require(Platform.Handlers.PartyHandlers).routes(),
 		require(Platform.Handlers.MatchHandlers).routes(),

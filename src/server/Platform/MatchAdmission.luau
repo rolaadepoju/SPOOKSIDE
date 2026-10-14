@@ -38,6 +38,8 @@ export type State = {
 	liveEndsAt: number?, -- server time the Live phase ends (set by the match service)
 	-- Why this server declined to run its match (PlatformRuntime.declineMatch); it admits nobody.
 	declined: string?,
+	-- The server is shutting down (PlatformRuntime.closeForShutdown): the phase stays Closed.
+	closing: boolean?,
 }
 
 -- `spectator`: admitted to watch only (Custom spectators); no slot, no result entry.

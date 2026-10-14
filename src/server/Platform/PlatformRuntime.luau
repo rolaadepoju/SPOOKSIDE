@@ -228,6 +228,21 @@ function PlatformRuntime.declineMatch(server: Server, reason: string): boolean
 	return true
 end
 
+-- The server is shutting down: close its directory entry and listing so no Hub sends anyone here
+-- and a server restarted under the same reserved id never runs this match again (identify refuses
+-- a closed entry, so the same matchId cannot be played twice; review P2-3). Settlement is
+-- MatchService's own BindToClose and is not touched.
+function PlatformRuntime.closeForShutdown(server: Server)
+	local match = server.match
+	if not match or match.closing then
+		return
+	end
+	match.closing = true
+	match.phase = "Closed"
+	match.joinInProgress = false
+	PlatformRuntime.matchHeartbeat(server)
+end
+
 function PlatformRuntime.tick(server: Server)
 	local ctx = server.ctx
 	TeleportCoordinator.tick(server.coordinator)

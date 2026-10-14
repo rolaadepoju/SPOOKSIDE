@@ -164,8 +164,9 @@ local function ownershipOf(userId: number): Loadout.Ownership
 	return { attacks = profile.Inventory.Attacks, skins = profile.Inventory.Skins }
 end
 
--- The loadout a player plays with: their saved one if still valid, else the safe default.
-local function resolveLoadout(userId: number): Loadout.Loadout
+-- The loadout a player plays with: `requested` if given and still valid, else their saved one if
+-- still valid, else the safe default.
+local function resolveLoadout(userId: number, requested: Loadout.Loadout?): Loadout.Loadout
 	local profile = ProfileService.load(userId)
 	local saved = profile.Loadout
 	local last: Loadout.Loadout? = if saved.Monster
@@ -173,7 +174,7 @@ local function resolveLoadout(userId: number): Loadout.Loadout
 			and saved.Skin
 		then { monster = saved.Monster, attack = saved.Attack, skin = saved.Skin }
 		else nil
-	local resolved = Loadout.resolve(nil, last, ownershipOf(userId), disabled())
+	local resolved = Loadout.resolve(requested, last, ownershipOf(userId), disabled())
 	assert(resolved, "no playable monster is enabled")
 	return resolved
 end
@@ -208,8 +209,8 @@ end
 local function syncPlatform()
 	local match = platformMatch
 	local current = state
-	if not match or not current then
-		return
+	if not match or not current or match.closing then
+		return -- shutting down: the platform closed the entry and keeps it closed
 	end
 	match.phase = current.phase
 	if matchType == "Casual" then
@@ -372,7 +373,12 @@ end
 -- Locks every loadout and applies it to the gameplay body.
 local function lockLoadouts()
 	for userId, member in roster do
-		member.loadout = resolveLoadout(userId)
+		-- A writable profile holds the latest pick (this match's remote or the platform's
+		-- loadout.save, e.g. the Beginner first pick). A read-only profile cannot save, so its
+		-- in-match pick lives only on the member (review P2-2).
+		member.loadout = if ProfileService.status(userId) == "readOnly"
+			then resolveLoadout(userId, member.loadout)
+			else resolveLoadout(userId)
 		member.monster = member.loadout.monster
 		member.attack = member.loadout.attack
 		applyToBody(userId, member.loadout)

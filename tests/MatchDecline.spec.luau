@@ -67,6 +67,30 @@ return {
 		Expect.equal(state.declined, "reserved map could not be built")
 	end,
 
+	["a shutdown closes the entry and listing; a restart under the same id never replays it"] = function()
+		local hub, match, state, matchId = reservedMatch()
+		PlatformRuntime.closeForShutdown(match.server)
+		Expect.equal(state.phase, "Closed")
+		Expect.truthy(state.closing, "MatchService's phase sync stops writing over it")
+		PlatformRuntime.tick(match.server)
+		local _, listed = CasualStore.snapshot(hub.ctx)
+		Expect.equal(#listed, 0, "no Hub sends anyone here again")
+		Expect.truthy((MatchDirectory.byMatchId(hub.ctx, matchId) :: any).closed)
+		local restarted = Fakes.platform({
+			clock = match.ctx.clock,
+			stores = match.ctx.stores,
+			role = "Match",
+			jobId = "match-2",
+			live = LIVE,
+		})
+		Expect.equal(
+			MatchAdmission.identify(restarted.ctx, "psid-1", LIVE),
+			nil,
+			"the same reserved id finds a closed entry"
+		)
+		PlatformRuntime.closeForShutdown(match.server) -- idempotent
+	end,
+
 	["a decline before the entry is known is applied the moment it is"] = function()
 		local match = Fakes.platform({ role = "Match", live = LIVE })
 		Expect.truthy(PlatformRuntime.declineMatch(match.server, "no map"))
