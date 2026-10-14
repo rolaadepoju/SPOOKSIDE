@@ -54,7 +54,7 @@ The table above is the reconciliation snapshot at `2bd7ab8` and is kept as writt
 | Tutorial | **Fed**: `TutorialSystem` observes server state on Beginner places; Level 5+ can skip on the Hub | `src/server/Systems/TutorialSystem.luau` |
 | Beginner servers | Run consecutive rounds (new matchId each) | `Match/MatchCycle.luau` |
 | Forced-drop challenges | Werewolf-tagged only (D-07 implemented) | `ChallengeCatalog.luau` |
-| Objective pumpkin | **Hero pumpkin MODELED in Blender** (4,158 tris, carved-light face, Curl stem; validated) and a runtime hook that welds it onto the physics ball; **not imported** (upload needs approval), so the game still shows the placeholder ball | [hero-pumpkin](../art/objective/hero-pumpkin.md) |
+| Objective pumpkin | **Hero pumpkin MODELED in Blender** (4,158 tris, carved-light face, Curl stem; validated) and a runtime hook (Studio-verified with a stand-in template) that welds it onto the physics ball; **not imported** (upload needs approval), so the game still shows the placeholder ball | [hero-pumpkin](../art/objective/hero-pumpkin.md) |
 | Analytics | Still **no delivery** (memory buffer only); 31 of 36 contracts emitted; event names now printed to the server log on the private dev universe for live tests | [ANALYTICS_AUDIT](../testing/ANALYTICS_AUDIT.md) |
 
 ## 1. Playtime

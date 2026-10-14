@@ -67,7 +67,17 @@ Rebuild:
 3. welds it to the ball and adds a warm `CarvedGlow` PointLight (range 8);
 4. makes the ball invisible.
 
-If it is missing, nothing changes. **Not yet verified in Studio:** the template does not exist yet.
+If it is missing, nothing changes.
+
+**Studio-verified (2026-10-14), on a local scratch build with a stand-in MeshPart as the template:**
+
+- the clone became `Pumpkin.Visual` with CanCollide, CanQuery and CanTouch off, Massless on and unanchored;
+- it is welded to the ball and has the `CarvedGlow` light;
+- the ball turned invisible;
+- the welded offset equals −`BodyCentreOffset`;
+- a grab carried the pumpkin with the visual attached.
+
+The real mesh's look in Studio lighting is untested until it is imported.
 
 ## Morning import (developer action; uploads under RolaWorks)
 
