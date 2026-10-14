@@ -119,6 +119,25 @@ export type IdGenerator = {
 	newId: () -> string,
 }
 
+-- Player feedback (Platform/FeedbackPolicy, docs/platform/PLAYER_FEEDBACK_SYSTEM.md). `facts` are
+-- server-only facts about the sender (nil when they are not on this server); `deliver` hands a
+-- report to the authenticated relay and says whether it really arrived (never a guess).
+export type FeedbackFacts = {
+	username: string,
+	displayName: string,
+	build: string,
+	studio: boolean,
+	casualState: string?,
+	modeId: string?,
+	mapId: string?,
+	phase: string?,
+}
+
+export type FeedbackPort = {
+	facts: (userId: number) -> FeedbackFacts?,
+	deliver: (report: { [string]: any }) -> (boolean, string?),
+}
+
 -- Hub servers: THIS server's public Casual rotation (Casual/HubCasualHost over
 -- Platform/HubCasualSession). Same-server only: none of these ever reserves, discovers or
 -- teleports. Results are ErrorCodes results; `view` is a CurrentGame.View.
@@ -157,6 +176,7 @@ export type Context = {
 	push: ClientPush,
 	leaderboards: LeaderboardPort,
 	reports: ReportSink,
+	feedback: FeedbackPort,
 }
 
 return {}

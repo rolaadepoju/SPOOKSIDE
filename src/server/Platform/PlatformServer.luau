@@ -14,6 +14,7 @@ local LiveConfig = require(Shared.Flags.LiveConfig)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local PromoRewards = require(Shared.Entitlements.PromoRewards)
 local ReportPolicy = require(Shared.Moderation.ReportPolicy)
+local FeedbackPolicy = require(script.Parent.FeedbackPolicy)
 local CasualStore = require(script.Parent.CasualStore)
 local MatchAdmission = require(script.Parent.MatchAdmission)
 local MembershipService = require(script.Parent.MembershipService)
@@ -53,6 +54,7 @@ export type Server = {
 	declined: string?,
 	refused: { [number]: string }, -- userId → the refusal code sent home with them
 	reports: ReportPolicy.Ledger,
+	feedback: FeedbackPolicy.Ledger, -- per-player cooldown and session cap
 	pages: PageCache.Cache, -- leaderboard pages
 	beats: { signature: string, listingAt: number, directoryAt: number }, -- Match heartbeat throttle
 	-- Hub: the cached Casual listings of the retired external Current Game portal (HubPortal).
@@ -108,6 +110,7 @@ function PlatformServer.new(
 		queued = {},
 		match = nil,
 		reports = ReportPolicy.newLedger(),
+		feedback = FeedbackPolicy.newLedger(),
 		pages = PageCache.new(30, 200),
 		beats = { signature = "", listingAt = -math.huge, directoryAt = -math.huge },
 		portal = { listings = {}, refreshedAt = -math.huge, ok = true },

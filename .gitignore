@@ -41,3 +41,7 @@ graphify-mcp-spookside.cmd
 
 # Balance simulator output (regenerate with node tools/balance/run-balance.mjs)
 tools/balance/output/
+
+# Feedback relay: local Wrangler state and local secrets (never committed)
+.wrangler/
+.dev.vars

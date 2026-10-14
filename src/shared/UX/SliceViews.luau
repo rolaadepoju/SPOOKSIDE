@@ -34,6 +34,13 @@ local ERRORS: { [string]: string } = {
 	QUEUE_NOT_ELIGIBLE = "Not unlocked yet.",
 	QUEUE_MODE_UNAVAILABLE = "That mode isn't open right now.",
 	CASUAL_IN_MATCH = "You're in a game right now.",
+	-- Player feedback (docs/platform/PLAYER_FEEDBACK_SYSTEM.md). A failed send is never "received".
+	FEEDBACK_INVALID = "That didn't send. Pick a category and try again.",
+	FEEDBACK_EMPTY = "Tell us a little more first.",
+	FEEDBACK_TOO_LONG = "That's a bit long. Keep it under 750 characters.",
+	FEEDBACK_COOLDOWN = "Thanks! You can send more feedback in a moment.",
+	FEEDBACK_LIMIT = "Thanks for all the feedback! That's the limit for this session.",
+	FEEDBACK_UNAVAILABLE = "Couldn't send that right now. Try again in a bit.",
 }
 
 function SliceViews.errorText(code: string?): string
@@ -60,6 +67,41 @@ local BEFORE_NEXT: { [string]: string } = {
 -- The notice after PLAY queued for the next game (the reason code from casual.join).
 function SliceViews.queuedText(reason: string?): string
 	return (reason and NEXT_GAME[reason]) or "You're in the next game."
+end
+
+-- Feedback categories in the order the panel shows them. The ids are the feedback.submit contract
+-- (Platform/FeedbackPolicy.CATEGORY_IDS); the labels are the player's words.
+SliceViews.FEEDBACK_CATEGORIES = table.freeze({
+	table.freeze({ id = "bug", label = "Bug" }),
+	table.freeze({ id = "suggestion", label = "Suggestion" }),
+	table.freeze({ id = "feature", label = "Feature idea" }),
+	table.freeze({ id = "balance", label = "Balance" }),
+	table.freeze({ id = "uiux", label = "UI / UX" }),
+	table.freeze({ id = "other", label = "Other" }),
+})
+SliceViews.FEEDBACK_MAX_CHARACTERS = 750 -- the server limit (FeedbackPolicy.MAX_CHARACTERS)
+SliceViews.FEEDBACK_PRIVACY = "Basic game and device info (your username, level, where you "
+	.. "are in the game, input type) is attached so we can look into it. "
+	.. "Please don't include personal details."
+
+-- What the Feedback panel says after feedback.submit: the text and whether it was sent. Only a
+-- confirmed delivery reads as sent.
+function SliceViews.feedbackResult(result: { [string]: any }?): (string, boolean)
+	if result and result.ok and typeof(result.data) == "table" then
+		local reportId = result.data.reportId
+		if typeof(reportId) == "string" then
+			return "Got it. Thanks for helping improve SPOOKSIDE. Report " .. reportId, true
+		end
+	end
+	local code = if result then result.code else nil
+	if code == "FEEDBACK_COOLDOWN" and result and typeof(result.data) == "table" then
+		local wait = result.data.retryIn
+		if typeof(wait) == "number" and wait > 0 then
+			return string.format("Thanks! You can send more feedback in %d s.", math.ceil(wait)),
+				false
+		end
+	end
+	return SliceViews.errorText(code), false
 end
 
 -- The Hub's Current Game button from THIS server's round (a CurrentGame.View in query.hub's

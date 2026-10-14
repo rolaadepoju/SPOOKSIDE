@@ -1,0 +1,8 @@
+# Cloudflare Worker for the SPOOKSIDE feedback relay (docs/platform/PLAYER_FEEDBACK_SYSTEM.md).
+# Secrets are NOT set here. After `wrangler deploy`, run:
+#   wrangler secret put FEEDBACK_TOKEN
+#   wrangler secret put DISCORD_WEBHOOK_URL
+name = "spookside-feedback-relay"
+main = "worker.mjs"
+compatibility_date = "2026-10-01"
+workers_dev = true

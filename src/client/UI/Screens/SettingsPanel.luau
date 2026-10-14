@@ -2,11 +2,13 @@
 -- Settings essentials for the slice (HUB_MINIMUM_SLICE §3, F-04, F-16): volumes (Master, Music,
 -- SFX, Ambience, UI), accessibility (Reduced Motion, Reduced Camera Motion, Reduced Flash, camera
 -- shake), UI scale. Steppers instead of drag sliders so keyboard, touch and gamepad all work the
--- same. Changes preview at once and are saved when the panel closes (server-clamped).
+-- same. Changes preview at once and are saved when the panel closes (server-clamped). FEEDBACK opens
+-- the player feedback form (FeedbackPanel) after saving.
 
 local Theme = require(script.Parent.Parent.Theme)
 local Kit = require(script.Parent.Parent.Kit)
 local Session = require(script.Parent.Parent.Session)
+local FeedbackPanel = require(script.Parent.FeedbackPanel)
 
 local C = Theme.color
 
@@ -186,13 +188,32 @@ function SettingsPanel.open(onClosed: (() -> ())?)
 			})
 		end
 	end
+	local actions = Instance.new("Frame")
+	actions.Name = "Actions"
+	actions.BackgroundTransparency = 1
+	actions.Size = UDim2.new(1, 0, 0, 60)
+	actions.LayoutOrder = 2
+	actions.Parent = face
+	Kit.list(actions, 16, true, Enum.HorizontalAlignment.Center)
 	local done = Kit.button({
-		parent = face,
+		parent = actions,
 		text = "Done",
 		kind = "primary",
 		size = UDim2.fromOffset(220, 56),
-		order = 2,
+		order = 1,
 		onClick = finish,
+	})
+	Kit.button({
+		parent = actions,
+		text = "Feedback",
+		size = UDim2.fromOffset(180, 56),
+		order = 2,
+		name = "Feedback",
+		onClick = function()
+			Session.saveSettings(values)
+			SettingsPanel.close()
+			FeedbackPanel.open(onClosed)
+		end,
 	})
 	Kit.focus(done.button)
 end

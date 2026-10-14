@@ -28,6 +28,11 @@
         "$path": "dev/production-test/server/DevTestMap.server.luau"
       }
     },
+    "HttpService": {
+      "$properties": {
+        "HttpEnabled": true
+      }
+    },
     "StarterPlayer": {
       "StarterPlayerScripts": {
         "Client": {

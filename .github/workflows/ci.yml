@@ -28,6 +28,9 @@ jobs:
       - name: Type check pure modules
         run: node tools/tests/typecheck.mjs
 
+      - name: Feedback relay tests and secret scans
+        run: node --test tools/feedback-relay/relay.test.mjs
+
       - name: Balance simulator smoke run
         run: node tools/balance/run-balance.mjs --scenario config && node tools/balance/run-balance.mjs --scenario rewards --matches 200
 

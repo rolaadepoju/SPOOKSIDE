@@ -29,6 +29,7 @@ local PurchaseEntitlements = require(Platform.PurchaseEntitlements)
 local RemoteGateway = require(Platform.RemoteGateway)
 local RobloxLeaderboards = require(Platform.Roblox.RobloxLeaderboards)
 local RobloxServices = require(Platform.Roblox.RobloxServices)
+local RobloxFeedback = require(Platform.Roblox.RobloxFeedback)
 local RobloxStores = require(Platform.Roblox.RobloxStores)
 local StagingPublisher = require(Platform.StagingPublisher)
 
@@ -200,6 +201,7 @@ function PlatformSystem.start()
 		push = PlatformRemotes.push(),
 		leaderboards = RobloxLeaderboards.new(),
 		reports = RobloxServices.reports("PlatformReports"),
+		feedback = RobloxFeedback.port(),
 	}
 	-- The universe's code-side match rules ride on the live config (Matchmaking/MatchMapRules).
 	local matchEnvironment = PlaceDirectory.matchEnvironment(environment)
@@ -231,6 +233,7 @@ function PlatformSystem.start()
 		require(Platform.Handlers.ModerationHandlers).routes(),
 		require(Platform.Handlers.HubHandlers).routes(),
 		require(Platform.Handlers.LoadoutHandlers).routes(),
+		require(Platform.Handlers.FeedbackHandlers).routes(),
 	})
 	gateway = created
 	PlatformRemotes.bind(

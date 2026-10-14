@@ -30,6 +30,7 @@ RateLimiter.DEFAULT_POLICIES = table.freeze({
 	reward = table.freeze({ burst = 12, perMinute = 40 }),
 	query = table.freeze({ burst = 15, perMinute = 90 }),
 	report = table.freeze({ burst = 2, perMinute = 4 }),
+	feedback = table.freeze({ burst = 2, perMinute = 4 }), -- FeedbackPolicy adds the 45 s cooldown
 	-- Runtime remotes (Remotes.luau via MatchService)
 	loadout = table.freeze({ burst = 5, perMinute = 60 }),
 	settings = table.freeze({ burst = 3, perMinute = 30 }),

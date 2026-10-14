@@ -25,6 +25,11 @@
         "$path": "src/server"
       }
     },
+    "HttpService": {
+      "$properties": {
+        "HttpEnabled": true
+      }
+    },
     "StarterPlayer": {
       "StarterPlayerScripts": {
         "Client": {

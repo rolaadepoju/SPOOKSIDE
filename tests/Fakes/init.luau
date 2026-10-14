@@ -314,6 +314,32 @@ function Fakes.reports()
 	return self
 end
 
+-- The feedback port: canned server facts per player, and a relay that records what it was given
+-- (`down = true`: delivery fails).
+function Fakes.feedback()
+	local self: any = { delivered = {}, down = false, facts = {} }
+	self.facts = function(userId: number)
+		return {
+			username = "player" .. userId,
+			displayName = "Player " .. userId,
+			build = "place v42",
+			studio = false,
+			casualState = "social",
+			modeId = "keep_the_pumpkin",
+			mapId = "crooked_suburb",
+			phase = "Waiting",
+		}
+	end
+	self.deliver = function(report: any)
+		if self.down then
+			return false, "relay unreachable"
+		end
+		table.insert(self.delivered, report)
+		return true, nil
+	end
+	return self
+end
+
 function Fakes.players(userIds: { number }?)
 	local self: any = { here = {} }
 	for _, id in userIds or {} do
@@ -428,6 +454,7 @@ function Fakes.context(options: { [string]: any }?)
 		analytics = opts.analytics or Fakes.analytics(),
 		push = opts.push or Fakes.push(),
 		reports = opts.reports or Fakes.reports(),
+		feedback = opts.feedback or Fakes.feedback(),
 		leaderboards = opts.leaderboards or Fakes.leaderboards(),
 	}
 end
@@ -519,6 +546,7 @@ function Fakes.platform(options: { [string]: any }?)
 		require(Platform.Handlers.ModerationHandlers).routes(),
 		require(Platform.Handlers.HubHandlers).routes(),
 		require(Platform.Handlers.LoadoutHandlers).routes(),
+		require(Platform.Handlers.FeedbackHandlers).routes(),
 	})
 	-- A Hub hosts its own public Casual rotation (pass `casualHost = false` for a Hub without one).
 	if server.role == "Hub" and opts.casualHost ~= false then

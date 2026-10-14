@@ -34,6 +34,7 @@ export type Intent =
 	| "query.profile"
 	| "query.stats"
 	| "report.submit"
+	| "feedback.submit"
 	| "query.hub"
 	| "query.beginner"
 	| "graduation.complete"
@@ -127,6 +128,17 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 		targetUserId = { kind = "userId" },
 		category = { kind = "id", max = 32 },
 		note = { kind = "text", max = 200, optional = true },
+	},
+	-- Player feedback to the development team (Platform/FeedbackPolicy: at most 750 characters;
+	-- the byte limit here only bounds the request). Input and platform are untrusted hints.
+	["feedback.submit"] = {
+		category = {
+			kind = "enum",
+			values = { "bug", "suggestion", "feature", "balance", "uiux", "other" },
+		},
+		message = { kind = "text", max = 3000 },
+		input = { kind = "enum", values = { "keyboard", "gamepad", "touch" }, optional = true },
+		platform = { kind = "enum", values = { "desktop", "console", "mobile" }, optional = true },
 	},
 }
 

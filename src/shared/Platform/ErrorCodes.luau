@@ -86,6 +86,13 @@ local CODES = {
 	"COSMETIC_INVALID",
 	-- Moderation
 	"REPORT_INVALID",
+	-- Player feedback (Platform/FeedbackPolicy)
+	"FEEDBACK_INVALID",
+	"FEEDBACK_EMPTY",
+	"FEEDBACK_TOO_LONG",
+	"FEEDBACK_COOLDOWN",
+	"FEEDBACK_LIMIT",
+	"FEEDBACK_UNAVAILABLE",
 }
 
 local set: { [string]: boolean } = {}
