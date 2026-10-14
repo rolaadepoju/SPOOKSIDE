@@ -17,7 +17,7 @@
     "name": "HUB_Gate",
     "status": "modeled",
     "atlas": 2,
-    "triangles": 6254,
+    "triangles": 5870,
     "budget": 9000,
     "materials": 1,
     "nonManifoldEdges": 0,

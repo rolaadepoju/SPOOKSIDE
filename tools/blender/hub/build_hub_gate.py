@@ -121,17 +121,26 @@ def pillar(a, sx, rnd):
 
 def arch(a, rnd):
     n = 13
+
+    def off(p, d):
+        # Outward from the arch's spring centre (an ellipse, so this is close enough to normal).
+        nrm = Vector((p.x, 0.0, p.z - SPRING_Z))
+        nrm.normalize()
+        return p + nrm * d
+
     for i in range(n):
         if i == n // 2:
             continue  # the keystone
-        t = (i + 0.5) / n
-        p = arch_point(t)
-        q = arch_point(min(1, t + 0.01))
-        ang = math.degrees(math.atan2(q.z - p.z, q.x - p.x))
-        tilt = rnd.uniform(-4, 4)
-        size = rnd.uniform(0.9, 1.12)
+        # Hand-cut wedges with mortar gaps and uneven depths (bevelled boxes read machine-made).
+        p0 = arch_point((i + 0.05) / n)
+        p1 = arch_point((i + 0.95) / n)
+        inner = 0.52 * rnd.uniform(0.88, 1.08)
+        outer = 0.62 * rnd.uniform(0.9, 1.2)
+        quad = [off(p0, -inner), off(p1, -inner * rnd.uniform(0.92, 1.06)), off(p1, outer), off(p0, outer * rnd.uniform(0.9, 1.1))]
+        depth = 1.25 * rnd.uniform(0.94, 1.04)
+        wedge = prism([(q.x, q.z) for q in quad], -depth, depth)
         swatch = "bone_stone" if i % 2 == 0 else "stone_dark"
-        a.add(box(1.12 * size, 2.5, 1.0 * size, bevel=0.08), swatch, (p.x, 0, p.z), (0, -(ang + tilt), 0), uv="face")
+        a.add(wedge, swatch, (0, 0, 0), (90, 0, 0), uv="face")
     k = arch_point(0.5)
     a.add(deform(box(2.2, 2.9, 2.0, bevel=0.12), taper=(1.18, 1.0)), "marble_pale", (k.x, 0, k.z + 0.1), uv="face")
     # The Gate's carved-light eyes: two big crescents glowing out of the keystone, looking at you.

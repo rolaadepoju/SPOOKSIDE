@@ -25,7 +25,7 @@ It uses the Crooked Suburb **pass-2 atlas (CS_Kit2)**, which is already imported
 ## Design
 
 - **Two crooked stone pillars** banded with timber. They taper and lean in, with a slight twist and sparse moss runners.
-- **A stone voussoir arch** springing from the capitals, with crooked, uneven stones.
+- **A stone voussoir arch** springing from the capitals: hand-cut wedges with mortar gaps and uneven depths.
 - **A marble keystone with two big crescent eyes glowing out of it** (the carved-light DNA): the Gate looks at you.
 - **The portal:** a deep plum veil filling the arch, a glowing rim, and a **Curl spiral of light** across it.
   - Players walk through it; nothing in it collides.
@@ -39,7 +39,7 @@ It uses the Crooked Suburb **pass-2 atlas (CS_Kit2)**, which is already imported
 
 | Check | Result |
 |---|---|
-| Triangles | 6,254 (budget 9,000; under the 20k mesh limit) |
+| Triangles | 5,870 (budget 9,000; under the 20k mesh limit) |
 | Materials | 1 (M_CS_Kit2) |
 | Non-manifold edges / exposed inward islands / open islands | 0 / 0 / 0 |
 | Size (Roblox X, Y up, Z) | 18.95 × 21.52 × 5.5 studs |
@@ -49,8 +49,9 @@ It uses the Crooked Suburb **pass-2 atlas (CS_Kit2)**, which is already imported
 **Self-critique (art bible §11):**
 
 - The first pass read as generic and boxy: square pillars, an arch hanging below its capitals, and a flat beige veil like a blank wall. It was rejected.
-- This pass adds the hood silhouette, taper, lean and twist, a seated arch, the keystone eyes and the swirl.
-- Still to push: hand-shaped voussoirs instead of bevelled boxes, carved detail on the capitals, and a softer outer end to the swirl.
+- The second pass added the hood silhouette, taper, lean and twist, a seated arch, the keystone eyes and the swirl.
+- The third pass replaced the bevelled-box arch stones with wedges.
+- Still to push: carved detail on the capitals and a softer outer end to the swirl.
 
 ## Morning import (developer action; uploads under RolaWorks)
 
