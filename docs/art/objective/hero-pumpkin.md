@@ -24,8 +24,11 @@ Rebuild:
 ## Design
 
 - **Saturated glowing orange.** Only the objective may glow this colour during gameplay (art bible §5). The whole body has a faint emissive glow, and the carved face glows fully.
-- **Carved-light face** (the SPOOKSIDE eye DNA): two crooked, rounded triangle eyes, the left one bigger and tilted out, and a crescent grin with three uncarved teeth. The openings glow warm candle-yellow, deepening to orange inside, and a pale-flesh band rims each cut.
-  - The cut is painted; the mesh has only a gentle 0.06-stud dent behind it. A hard per-vertex carve stair-stepped along the diagonal edges on this grid (first build, rejected).
+- **Carved-light face** (the SPOOKSIDE eye DNA): two big, crooked, rounded triangle eyes (the left one bigger and tilted out) and a crescent grin with two chunky teeth hanging from the upper lip. The openings glow warm candle-yellow, deepening to orange inside, and a pale-flesh band rims each cut.
+  - The carve is painted only. Rejected in review:
+    - a hard per-vertex carve, then a 0.06-stud dent: both stair-stepped along the diagonal edges on this grid;
+    - three tiny notch teeth: they read as missing pixels.
+  - The UVs are warped so the front gets about 1.6× the horizontal texels and the equator band about 1.5× the vertical ones.
 - **The Curl:** a stout stem rises, leans back and rolls into a spiral. A leaf lies on the front-right of the top, with a thin tendril.
 - **Crooked, not machine-made:** ten lobes twist 14° over the height, the top leans toward +X, one side bulges 4%, and the eyes are asymmetric.
 - **Painted vinyl:**
@@ -43,16 +46,16 @@ Rebuild:
 | Non-manifold edges / exposed inward islands / open islands | 0 / 0 / 0 |
 | UVs | all in 0..1 (body strip u 0–0.75; stem and leaf swatches) |
 | Size | 2.78 × 2.87 × 2.84 studs (X, Y up, Z) |
-| Body radius (incl. leaf) | 1.49 studs, inside the 1.5 carry clearance |
+| Body radius (incl. leaf) | 1.50 studs (the builder's limit is 1.5, set below the art bible's 1.75 carry clearance) |
 | Resting | Lowest point 1.22 below the ball centre (the ball's bottom is 1.25), so it sits on the ground with the ball |
-| Body centre from the mesh's bounding-box centre (Roblox X, Y, Z) | (−0.061, −0.213, 0.033) → the `BodyCentreOffset` attribute |
+| Body centre from the mesh's bounding-box centre (Roblox X, Y, Z) | (−0.071, −0.213, 0.033) → the `BodyCentreOffset` attribute |
 | Collision | None: CanCollide, CanQuery and CanTouch off |
 
 **Self-critique (art bible §11):**
 
 - At gameplay distance (`hero_pumpkin_gameplay.png`) it reads at once as the objective: a glowing orange body, a glowing face and the Curl stem.
-- Close up, the face's edges are a little soft: the face uses about 150 × 260 texels of the 1024² strip. A next pass could give the front more texels with a non-uniform u-mapping.
-- The crookedness is mild and could be pushed further.
+- Close up, the face's edges are clean since the UV warp; they are still painted, not modelled.
+- The crookedness is moderate (lean 0.11, 14° rib twist, asymmetric eyes) and could be pushed further.
 - The dark patch in front of the stem in `hero_pumpkin_top.png` is the stem's shadow under the render's moon light, not a mesh fault.
 
 ## Runtime hook (code ready, inert until import)
@@ -72,7 +75,7 @@ If it is missing, nothing changes. **Not yet verified in Studio:** the template 
 2. In Studio, open a dev place, then File → Import 3D → `art/export/objective/SPK_HeroPumpkin.fbx`.
    - Set the **Creator to RolaWorks** (group 446344096), never the personal account.
    - Import it as one MeshPart. The FBX carries colour, roughness and emissive maps, so the importer builds a `SurfaceAppearance` (art bible §14: a colour map alone imports as plain Plastic).
-3. Rename the MeshPart `HeroPumpkin`. Add the attribute `BodyCentreOffset` (Vector3) = `-0.061, -0.213, 0.033`.
+3. Rename the MeshPart `HeroPumpkin`. Add the attribute `BodyCentreOffset` (Vector3) = `-0.071, -0.213, 0.033`.
 4. Check ownership: `MarketplaceService:GetProductInfo(<meshId>)` → Creator RolaWorks. Do the same for the texture ids.
 5. Right-click → Save to File → `assets/objective/HeroPumpkin.rbxmx`. Then add this to `default.project.json` under `ServerStorage` (and to the test projects that should show it):
    ```json

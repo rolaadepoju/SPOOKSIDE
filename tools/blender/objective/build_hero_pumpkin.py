@@ -60,12 +60,12 @@ RZ = 1.13  # vertical half-height (squat)
 LOBES = 10
 GROOVE = 0.085  # groove depth as a fraction of the radius
 TWIST = math.radians(14)  # ribs twist over the height: crooked, never machine-straight
-LEAN = 0.07  # the top leans towards +X
+LEAN = 0.11  # the top leans towards +X
 COLUMNS = 64
 RINGS = 28  # latitude bands, poles excluded
-# A gentle dent behind each opening; the crisp cut is painted (a hard per-vertex carve on this grid
-# stair-steps along the diagonal edges of the eyes and the grin).
-CARVE_DEPTH = 0.06
+# The carve is painted. Geometric carving on this grid stair-steps along the diagonal edges of the
+# eyes and the grin (a hard carve, then a 0.06 dent, both rejected in review), so it is off.
+CARVE_DEPTH = 0.0
 REST_Z = -1.22  # the ball's bottom is -1.25
 
 # UV layout: the body owns u in [0, BODY_U]; the stem and leaf have their own swatch strip.
@@ -114,15 +114,19 @@ def sd_circle(x, y, cx, cy, r):
 
 def face_sdf(theta, phi):
     # Crooked eyes: the left one bigger and tilted out, the right one smaller and tilted in.
-    eye_l = sd_triangle(theta, phi, -0.36, 0.30, 0.150, math.radians(-10)) - 0.045
-    eye_r = sd_triangle(theta, phi, 0.35, 0.33, 0.128, math.radians(14)) - 0.040
+    eye_l = sd_triangle(theta, phi, -0.36, 0.31, 0.168, math.radians(-10)) - 0.05
+    eye_r = sd_triangle(theta, phi, 0.35, 0.34, 0.146, math.radians(14)) - 0.045
     # A crescent grin: inside the lower circle, outside the upper one, clipped at the cheeks.
     grin = np.maximum(sd_circle(theta, phi, 0.0, 0.22, 0.56), -sd_circle(theta, phi, 0.04, 0.43, 0.60))
     grin = np.maximum(grin, np.abs(theta) - 0.60)
-    # Two teeth hanging from the top lip and one from the bottom (rind left uncarved).
-    for cx, cy, hx, hy in ((-0.20, -0.15, 0.052, 0.06), (0.17, -0.13, 0.048, 0.06)):
-        grin = np.maximum(grin, -sd_box(theta, phi, cx, cy, hx, hy))
-    grin = np.maximum(grin, -sd_box(theta, phi, -0.02, -0.33, 0.05, 0.05))
+    # Two chunky, rounded teeth hanging from the upper lip (rind left uncarved). Small notches read
+    # as missing pixels at gameplay distance (first pass, rejected).
+    # Each tooth is anchored 0.04 above the lip arc so it reads as hanging from it.
+    for cx, w, drop in ((-0.17, 0.09, 0.13), (0.21, 0.08, 0.12)):
+        lip = 0.43 - math.sqrt(0.60**2 - (cx - 0.04) ** 2)
+        top, bottom = lip + 0.04, lip - drop
+        tooth = sd_box(theta, phi, cx, (top + bottom) / 2, w - 0.02, (top - bottom) / 2 - 0.02) - 0.02
+        grin = np.maximum(grin, -tooth)
     return np.minimum(np.minimum(eye_l, eye_r), grin)
 
 
@@ -158,7 +162,7 @@ def body_point(theta, phi):
     y = -math.cos(theta) * radius
     p = Vector((x, y, vert))
     # The carved face: push openings inward along the radial direction.
-    if abs(theta) < 1.1 and -0.7 < phi < 0.9:
+    if CARVE_DEPTH > 0 and abs(theta) < 1.1 and -0.7 < phi < 0.9:
         d = float(face_sdf(theta, phi))
         k = float(smoothstep(0.07, -0.09, d))
         if k > 0:
@@ -199,6 +203,30 @@ def build_body(bm):
 # The body strip is padded by one column so the seam column keeps its own texels: body u runs
 # over [0, 1 + 1/COLUMNS] of a turn and the painter uses the same mapping.
 U_SPAN = 1.0 + 1.0 / COLUMNS
+# Texel warps: the front (the face) gets ~1.6x the horizontal texels and the equator band ~1.5x
+# the vertical ones; the back and the tiny polar caps get fewer. Both are monotonic and keep the
+# ends fixed (u(-pi) = 0, u(pi) = 1; v(-pi/2) = 0, v(pi/2) = 1).
+U_WARP = 0.6
+V_WARP = 0.5
+
+
+def u_of(theta):
+    return ((theta + math.pi) + U_WARP * math.sin(theta)) / (2 * math.pi)
+
+
+def v_of(phi):
+    return ((phi + math.pi / 2) + V_WARP * math.sin(2 * phi) / 2) / math.pi
+
+
+def theta_of_u(u):
+    """Inverse of u_of over [-pi, pi + one column] (the padded seam), for the painter."""
+    table = np.linspace(-math.pi, math.pi + 2 * math.pi / COLUMNS, 8192)
+    return np.interp(u, (table + math.pi + U_WARP * np.sin(table)) / (2 * math.pi), table)
+
+
+def phi_of_v(v):
+    table = np.linspace(-math.pi / 2, math.pi / 2, 4096)
+    return np.interp(v, ((table + math.pi / 2) + V_WARP * np.sin(2 * table) / 2) / math.pi, table)
 
 
 def body_uv(face, params):
@@ -212,8 +240,8 @@ def body_uv(face, params):
     for l, theta in zip(face.loops, thetas):
         phi = params[l.vert][1]
         theta = centre if theta is None else theta
-        u = (theta + math.pi) / (2 * math.pi) / U_SPAN
-        v = (phi + math.pi / 2) / math.pi
+        u = u_of(theta) / U_SPAN
+        v = v_of(phi)
         out.append((u * BODY_U, v))
     return out
 
@@ -277,11 +305,12 @@ def paint():
 
     # Body strip.
     body = U < BODY_U + 0.004
-    theta = np.clip(U / BODY_U, 0, 1) * U_SPAN * 2 * np.pi - np.pi
-    phi = V * np.pi - np.pi / 2
-    lob = lobe(theta, V)
+    theta = theta_of_u(np.clip(U / BODY_U, 0, 1) * U_SPAN)
+    phi = phi_of_v(V)
+    height = (phi + np.pi / 2) / np.pi  # the mesh's height parameter (V is warped)
+    lob = lobe(theta, height)
     low, mid, high = srgb_to_linear((190, 64, 10)), srgb_to_linear((255, 132, 18)), srgb_to_linear((255, 184, 64))
-    t = np.clip(V, 0, 1)
+    t = np.clip(height, 0, 1)
     shade = np.where(t < 0.5, t / 0.5, 1.0)
     base = low * (1 - shade[..., None]) + mid * shade[..., None]
     top = np.clip((t - 0.55) / 0.45, 0, 1) ** 1.4
@@ -293,7 +322,7 @@ def paint():
     k = 1 - 0.55 * groove_ao - 0.35 * pole_ao + 0.12 * crown
     # Brush drags along the ribs (vertical), never pixel noise.
     phase = rng.uniform(0, 6.28, 3)
-    streak = 0.04 * np.sin(theta * 31 + phase[0]) * np.sin(V * 5 + phase[1]) + 0.025 * np.sin(theta * 57 + V * 3 + phase[2])
+    streak = 0.04 * np.sin(theta * 31 + phase[0]) * np.sin(height * 5 + phase[1]) + 0.025 * np.sin(theta * 57 + height * 3 + phase[2])
     body_col = np.clip(base * (k + streak)[..., None], 0, 1)
     # The face: carved openings glow; a band of pale flesh rims each cut.
     d = face_sdf(theta, phi)
