@@ -9,6 +9,7 @@
 -- (FIGMA_PRIORITY_SLICE P0-5, P0-12, P0-13) replace it.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TeleportService = game:GetService("TeleportService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MonsterCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("MonsterCatalog"))
@@ -34,6 +35,7 @@ local root: Frame
 local state: { [string]: any }? = nil
 local panel: Frame? = nil
 local graduationShown = false
+local noticeUntil = 0 -- a refusal or PLAY error stays readable until then (os.clock)
 
 local refs: { [string]: any } = {}
 
@@ -118,7 +120,9 @@ local function refresh()
 	local status =
 		SliceViews.playStatus(view.currentGame, view.actions["casual.join"], view.serverTime)
 	refs.play.setEnabled(status.enabled)
-	refs.playDetail.Text = status.detail
+	if os.clock() >= noticeUntil then
+		refs.playDetail.Text = status.detail
+	end
 	local portal = view.currentGame or {}
 	local mode = portal.modeId and ModeCatalog.get(portal.modeId)
 	local map = portal.mapId and MapCatalog.get(portal.mapId)
@@ -140,7 +144,8 @@ local function play()
 		return
 	end
 	refs.playDetail.Text = SliceViews.errorText(result.code)
-	task.delay(6, refresh) -- long enough to read the reason
+	noticeUntil = os.clock() + 6 -- long enough to read the reason
+	task.delay(6, refresh)
 end
 
 -- Locker: pick the monster you play next (its one starter attack; no paid power, ever).
@@ -424,6 +429,16 @@ function HubScreen.start()
 	refs.play.setEnabled(false)
 	Kit.focus(refs.play.button)
 
+	-- Sent back from a Match server that could not take us: say why (a stable code from the
+	-- server, PlatformRuntime.refuse). Display only; the teleport data is never trusted for more.
+	local ok, arrival = pcall(function()
+		return TeleportService:GetLocalPlayerTeleportData()
+	end)
+	if ok and typeof(arrival) == "table" and typeof(arrival.refusal) == "string" then
+		refs.playDetail.Text = SliceViews.errorText(arrival.refusal)
+		noticeUntil = os.clock() + 10
+	end
+
 	Session.on("teleportFailed", function()
 		TravelCard.hide()
 		refs.playDetail.Text = SliceViews.errorText("TELEPORT_FAILED")
@@ -432,6 +447,7 @@ function HubScreen.start()
 	-- The Gate's PLAY prompt runs on the server; a refusal comes back here.
 	Session.on("playFailed", function(data: any)
 		refs.playDetail.Text = SliceViews.errorText(typeof(data) == "table" and data.code or nil)
+		noticeUntil = os.clock() + 6
 	end)
 	Session.on("graduation", function(data: any)
 		if typeof(data) == "table" and data.pending and not graduationShown then

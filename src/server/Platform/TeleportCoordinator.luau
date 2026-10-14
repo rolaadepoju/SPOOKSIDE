@@ -18,6 +18,9 @@ export type Request = {
 	-- Casual Play Again: the Hub starts the next Current Game on arrival. A hint the Hub re-checks
 	-- (it runs an ordinary `casual.join` with every gate), never an instruction.
 	autoJoin: boolean?,
+	-- A Match server refused this arrival: the stable reason code (ErrorCodes) the Hub shows, so
+	-- nobody is bounced back without a word. Display only; nothing reads it as an instruction.
+	refusal: string?,
 	-- Re-checked before a retry (e.g. reconnect deadline not passed). Defaults to valid.
 	stillValid: (() -> boolean)?,
 }
@@ -116,6 +119,7 @@ local function teleportData(coordinator: Coordinator, request: Request): { [stri
 		matchId = request.matchId,
 		partyId = request.partyId,
 		autoJoin = if request.autoJoin then true else nil,
+		refusal = request.refusal,
 		from = coordinator.ctx.jobId,
 		issuedAt = coordinator.ctx.clock.now(),
 	}

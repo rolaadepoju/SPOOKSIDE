@@ -38,6 +38,7 @@ local CODES = {
 	"MATCH_ENDING",
 	"MATCH_NOT_JOINABLE",
 	"MATCH_UNAVAILABLE",
+	"MATCH_DECLINED", -- that Match server could not run its match; PLAY again finds another
 	-- Customs
 	"CUSTOM_CODE_INVALID",
 	"CUSTOM_NOT_FOUND",

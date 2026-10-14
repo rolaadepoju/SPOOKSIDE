@@ -49,7 +49,7 @@ export type Server = {
 	-- Match servers: why the match was declined before the server knew its entry (a late identity
 	-- is declined at once), and arrivals refused here, re-sent home each tick until they leave.
 	declined: string?,
-	refused: { [number]: boolean },
+	refused: { [number]: string }, -- userId → the refusal code sent home with them
 	reports: ReportPolicy.Ledger,
 	pages: PageCache.Cache, -- leaderboard pages
 	beats: { signature: string, listingAt: number, directoryAt: number }, -- Match heartbeat throttle

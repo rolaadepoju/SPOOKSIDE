@@ -179,23 +179,36 @@ end
 
 -- Sends `userId` back to the Hub (purpose "results"). False when there is no Hub or a teleport
 -- for them is already in flight.
-local function sendHome(server: Server, userId: number): boolean
+local function sendHome(server: Server, userId: number, refusal: string?): boolean
 	local hub = server.ctx.places.placeFor("Hub")
 	if not hub or TeleportCoordinator.isPending(server.coordinator, userId) then
 		return false
 	end
-	local sent = TeleportCoordinator.send(
-		server.coordinator,
-		{ purpose = "results", userIds = { userId }, target = { placeId = hub } }
-	)
+	local sent = TeleportCoordinator.send(server.coordinator, {
+		purpose = "results",
+		userIds = { userId },
+		target = { placeId = hub },
+		refusal = refusal,
+	})
 	return sent.ok
 end
 
+-- Admission and decline reasons → the stable codes the Hub shows (ErrorCodes, SliceViews copy).
+PlatformRuntime.REFUSAL_CODES = table.freeze({
+	declined = "MATCH_DECLINED",
+	noIdentity = "MATCH_DECLINED",
+	joinCutoff = "MATCH_ENDING",
+	notJoinable = "MATCH_NOT_JOINABLE",
+	notExpected = "NOT_AVAILABLE_HERE",
+} :: { [string]: string })
+
 -- A Match server refused an arrival (not admitted, or no match here): sent home now, and again on
--- every tick until they leave, so a failed teleport never strands anyone (review P1-3).
-function PlatformRuntime.refuse(server: Server, userId: number)
-	server.refused[userId] = true
-	sendHome(server, userId)
+-- every tick until they leave, so a failed teleport never strands anyone (review P1-3). The reason
+-- travels as a stable code, so the Hub can say why (never a silent bounce).
+function PlatformRuntime.refuse(server: Server, userId: number, reason: string?)
+	local code = (reason and PlatformRuntime.REFUSAL_CODES[reason]) or "MATCH_NOT_JOINABLE"
+	server.refused[userId] = code
+	sendHome(server, userId, code)
 end
 
 -- Review P0-2: this Match server cannot run its reserved match (map not buildable, refused map or
@@ -223,7 +236,7 @@ function PlatformRuntime.declineMatch(server: Server, reason: string): boolean
 	PlatformRuntime.matchHeartbeat(server)
 	for userId in table.clone(match.present) do
 		match.present[userId] = nil
-		PlatformRuntime.refuse(server, userId)
+		PlatformRuntime.refuse(server, userId, "declined")
 	end
 	return true
 end
@@ -247,9 +260,9 @@ function PlatformRuntime.tick(server: Server)
 	local ctx = server.ctx
 	TeleportCoordinator.tick(server.coordinator)
 	PlatformRuntime.matchHeartbeat(server)
-	for userId in table.clone(server.refused) do
+	for userId, code in table.clone(server.refused) do
 		if ctx.players.isHere(userId) then
-			sendHome(server, userId)
+			sendHome(server, userId, code)
 		else
 			server.refused[userId] = nil
 		end

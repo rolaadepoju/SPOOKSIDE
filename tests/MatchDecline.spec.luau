@@ -57,6 +57,7 @@ return {
 		local home = match.ctx.teleport.calls[#match.ctx.teleport.calls]
 		Expect.equal(home.target.placeId, 102, "the present player goes back to the Hub")
 		Expect.equal(home.data.purpose, "results")
+		Expect.equal(home.data.refusal, "MATCH_DECLINED", "the Hub can say why")
 		Expect.equal(next(state.present), nil)
 
 		match.ctx.players.join(2)
@@ -121,6 +122,10 @@ return {
 		local late = MatchAdmission.arrive(match.ctx, state, 7, LIVE)
 		Expect.falsy(late.admit)
 		Expect.equal(late.reason, "joinCutoff")
+		PlatformRuntime.refuse(match.server, 7, late.reason)
+		local home = match.ctx.teleport.calls[#match.ctx.teleport.calls]
+		Expect.equal(home.data.refusal, "MATCH_ENDING", "sent home with a reason, never silently")
+		Expect.equal(match.server.refused[7], "MATCH_ENDING", "retries keep the same reason")
 		-- The original player reconnecting reclaims their slot whatever the time.
 		MatchAdmission.leave(match.ctx, state, 1, LIVE)
 		local back = MatchAdmission.arrive(match.ctx, state, 1, LIVE)

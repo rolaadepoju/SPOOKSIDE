@@ -259,8 +259,8 @@ function PlatformSystem.start()
 		end)
 	end
 
-	local function sendHome(userId: number)
-		PlatformRuntime.refuse(server, userId) -- retried each tick until they leave (P1-3)
+	local function sendHome(userId: number, reason: string?)
+		PlatformRuntime.refuse(server, userId, reason) -- retried each tick until they leave (P1-3)
 	end
 
 	local function onPlayer(player: Player)
@@ -286,7 +286,13 @@ function PlatformSystem.start()
 				)
 			)
 			if not admission or not admission.admit then
-				sendHome(userId)
+				sendHome(
+					userId,
+					if not match
+						then "noIdentity"
+						elseif server.declined then "declined"
+						else admission and admission.reason
+				)
 				return
 			end
 			StagingPublisher.admitted(server, userId, admission.reconnect)
