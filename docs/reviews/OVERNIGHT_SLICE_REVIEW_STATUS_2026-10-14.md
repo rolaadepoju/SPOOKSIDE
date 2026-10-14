@@ -33,7 +33,7 @@ Legend: **FIXED** · **ALREADY FIXED BEFORE REVIEW** · **PARTIALLY FIXED** · *
 
 | # | Status | Notes |
 |---|---|---|
-| P2-1 Serial return teleports | **STILL OPEN** | Harmless at one to four players; batch before larger tests. |
+| P2-1 Serial return teleports | **FIXED** | The post-match auto-return sends everyone leaving in one tick as one `results` teleport per group of up to 16 (`StagingPublisher`), so they land on the same Hub server. A group refused before it starts (someone just left) falls back to one teleport each. `TeleportCoordinator.failed` gives a retried player their own record, so in any group teleport one player's retries never use up the others' attempts or restart their timeout. Specs: `MatchStaging`, `PlatformGateway`. Not run with a live group. |
 | P2-2 The lock drops a read-only profile's in-match pick | **FIXED** (narrowed) | `lockLoadouts` keeps the member's validated pick only for a **read-only** profile. A writable profile still re-resolves from the saved loadout, because the Beginner first pick arrives through the platform's `loadout.save` and would otherwise be lost (the review's suggested fix would have dropped it). |
 | P2-3 A shutdown leaves the directory entry open | **FIXED** | `PlatformRuntime.closeForShutdown` (Match `BindToClose`, wrapped in `pcall`) marks the entry closed and removes the listing. `match.closing` stops MatchService's phase sync from reopening it. A restart under the same reserved id fails `identify`, so the same matchId is never played twice. Spec: `MatchDecline`. The engine's soft-shutdown behaviour itself is not verified. |
 | P2-4 Release write failure on lease hand-off | **STILL OPEN** (accepted) | Worst case is a 90 s wait for the stale takeover. |

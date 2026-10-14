@@ -178,6 +178,8 @@ function TeleportCoordinator.send(coordinator: Coordinator, request: Request): S
 end
 
 -- Async failure for one player (TeleportInitFailed). Retries that player alone, or gives up.
+-- The retry gets its own record, so in a group teleport one player's retries never use up the
+-- others' attempts or restart their timeout (review P2-1).
 function TeleportCoordinator.failed(coordinator: Coordinator, userId: number, reason: string)
 	local pending = coordinator.pending[userId]
 	if not pending then
@@ -186,8 +188,12 @@ function TeleportCoordinator.failed(coordinator: Coordinator, userId: number, re
 	local request = pending.request
 	local valid = request.stillValid == nil or (request.stillValid :: () -> boolean)()
 	if TeleportPolicy.decide(request.purpose, pending.attempts, valid) == "retry" then
-		pending.attempts += 1
-		pending.startedAt = coordinator.ctx.clock.now()
+		pending = {
+			request = request,
+			startedAt = coordinator.ctx.clock.now(),
+			attempts = pending.attempts + 1,
+		}
+		coordinator.pending[userId] = pending
 		local ok = coordinator.ctx.teleport.teleport(
 			request.target,
 			{ userId },

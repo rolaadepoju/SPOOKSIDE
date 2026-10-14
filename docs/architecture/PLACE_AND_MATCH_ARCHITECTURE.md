@@ -81,7 +81,7 @@ Hub → Current Game portal → loadout (Monster + Attack + cosmetics) → ready
   - A Match server builds its reserved map with `Maps/MapLoader`.
   - `devMinPlayers` (private-dev only, never Ranked) lets one developer start a Casual match.
 - **PLAY AGAIN (Casual), implemented:** the Match intent `casual.playAgain` (only in `Closed`) returns the player to a Hub with an `autoJoin` hint. After the arrival is confirmed, the Hub runs Current Game for them server-side. Teleport data stays a hint.
-- **Back to Spookside:** `hub.return`. With no choice, the Match server returns everyone to a Hub 45 s after `Closed`.
+- **Back to Spookside:** `hub.return`. With no choice, the Match server returns everyone to a Hub 45 s after `Closed`. They travel together, one teleport per group of up to 16, so they land on the same Hub server.
 - **LOCKED:** an AFK player never holds the lobby. When the timer expires the server locks the last valid loadout or the safe default (the monster's starter attack, default skin).
 - When the Current Game fills or ends, the Hub reserves a new one. Several Hubs may point at the same Casual match while it has room (TUNABLE).
 

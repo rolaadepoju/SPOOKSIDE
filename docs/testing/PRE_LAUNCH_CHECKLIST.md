@@ -14,7 +14,7 @@ Things that must be true before any public or larger test. Each item names its s
 
 - [ ] The full slice live ([MORNING_LIVE_TEST](MORNING_LIVE_TEST.md)) with one account, then with two or more.
 - [ ] Shutdown of a live Match server closes its entry and listing (`closeForShutdown`), including Roblox's soft-shutdown and migration (review P2-3; engine behaviour unverified).
-- [ ] Batch the post-match return teleports before tests above about 4 players (review P2-1, still open).
+- [ ] A group post-match return live with two or more players: one teleport, one Hub server (review P2-1, fixed in code and specs only).
 - [ ] Lone lobbies at low population: needs a decision (review P2-6; memo in [OVERNIGHT_SLICE_REVIEW_STATUS](../reviews/OVERNIGHT_SLICE_REVIEW_STATUS_2026-10-14.md)).
 - [ ] Persistence check 6 (process kill with a player in) and check 13 (outage at match end) on real services ([PERSISTENCE_STUDIO_VERIFICATION](PERSISTENCE_STUDIO_VERIFICATION.md)).
 

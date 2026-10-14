@@ -182,6 +182,50 @@ return {
 		Expect.deepEqual(gaveUp, { 1, 1 })
 	end,
 
+	["a group teleport retries each player on their own attempts and timeout (P2-1)"] = function()
+		local ctx = Fakes.context({ players = Fakes.players({ 1, 2 }) })
+		local coordinator = TeleportCoordinator.new(ctx)
+		local gaveUp = {}
+		TeleportCoordinator.onGiveUp(coordinator, "results", function(_, userId)
+			table.insert(gaveUp, userId)
+		end)
+		local max = TeleportPolicy.outcome("results").maxAttempts
+		Expect.truthy(
+			TeleportCoordinator.send(
+				coordinator,
+				{ purpose = "results", userIds = { 1, 2 }, target = { placeId = 102 } }
+			).ok
+		)
+		Expect.equal(#ctx.teleport.calls, 1, "one call for the group")
+		-- Player 1 burns through every attempt; player 2's are untouched.
+		for _ = 1, max do
+			ctx.teleport.asyncFail(1, "Flooded")
+		end
+		Expect.deepEqual(gaveUp, { 1 })
+		Expect.truthy(TeleportCoordinator.isPending(coordinator, 2))
+		ctx.teleport.asyncFail(2, "Flooded")
+		Expect.truthy(TeleportCoordinator.isPending(coordinator, 2), "player 2 still retries")
+		Expect.deepEqual(ctx.teleport.calls[#ctx.teleport.calls].userIds, { 2 })
+		Expect.deepEqual(gaveUp, { 1 })
+
+		-- A retry restarts only the retried player's timeout.
+		ctx.players.leave(2)
+		TeleportCoordinator.left(coordinator, 2)
+		ctx.players.join(3)
+		ctx.players.join(4)
+		TeleportCoordinator.send(
+			coordinator,
+			{ purpose = "results", userIds = { 3, 4 }, target = { placeId = 102 } }
+		)
+		local before = #ctx.teleport.calls
+		ctx.clock.advance(TeleportPolicy.TIMEOUT - 5)
+		ctx.teleport.asyncFail(3, "Flooded")
+		ctx.clock.advance(5)
+		TeleportCoordinator.tick(coordinator)
+		Expect.deepEqual(ctx.teleport.calls[#ctx.teleport.calls].userIds, { 4 }, "4 timed out")
+		Expect.equal(#ctx.teleport.calls, before + 2)
+	end,
+
 	["reconnect retries stop once the deadline passes"] = function()
 		local ctx = Fakes.context({ players = Fakes.players({ 1 }) })
 		local coordinator = TeleportCoordinator.new(ctx)

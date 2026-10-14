@@ -237,6 +237,45 @@ return {
 		Expect.equal(#match.ctx.teleport.calls, 1, "sent once")
 	end,
 
+	["Match server: everyone left goes home together in one teleport (P2-1)"] = function()
+		local hub, match, state, clock = casualMatch()
+		hub.join(2)
+		assert(hub.request(2, "casual.join", {}).ok, "second casual.join failed")
+		admit(match, state, 1)
+		admit(match, state, 2)
+		state.phase = "Closed"
+		PlatformRuntime.tick(match.server)
+		clock.advance(StagingPublisher.AUTO_RETURN_SECONDS)
+		PlatformRuntime.tick(match.server)
+		Expect.equal(#match.ctx.teleport.calls, 1, "one teleport")
+		local ids = table.clone(match.ctx.teleport.calls[1].userIds)
+		table.sort(ids)
+		Expect.deepEqual(ids, { 1, 2 })
+		for _, userId in { 1, 2 } do
+			local sent = pushes(match.ctx, userId)
+			Expect.equal(sent[#sent].stage, "returning")
+		end
+	end,
+
+	["Match server: a group refused before it starts falls back to one teleport each"] = function()
+		local hub, match, state, clock = casualMatch()
+		hub.join(2)
+		assert(hub.request(2, "casual.join", {}).ok, "second casual.join failed")
+		admit(match, state, 1)
+		admit(match, state, 2)
+		state.phase = "Closed"
+		PlatformRuntime.tick(match.server)
+		clock.advance(StagingPublisher.AUTO_RETURN_SECONDS)
+		match.ctx.players.leave(2) -- gone, but the runtime has not heard yet
+		PlatformRuntime.tick(match.server)
+		local last = match.ctx.teleport.calls[#match.ctx.teleport.calls]
+		Expect.deepEqual(last.userIds, { 1 })
+		local sent = pushes(match.ctx, 1)
+		Expect.equal(sent[#sent].stage, "returning")
+		sent = pushes(match.ctx, 2)
+		Expect.equal(sent[#sent].stage, "postMatch")
+	end,
+
 	["a reconnect keeps how the player first joined"] = function()
 		local _, match, state = casualMatch()
 		state.phase = "Loadout"

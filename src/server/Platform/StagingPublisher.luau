@@ -93,10 +93,55 @@ function StagingPublisher.forget(server: Server, userId: number)
 	server.staging.players[userId] = nil
 end
 
+type Leaving = { userId: number, flow: Staging.Flow, data: { [string]: any } }
+
+local GROUP_SIZE = 16 -- TeleportCoordinator's per-request limit (the 16-player ceiling)
+
+-- The post-match hand-off: everyone leaving this tick travels together, one teleport per group,
+-- so they land on the same Hub server and a full match is one call, not sixteen (review P2-1).
+-- If a group is refused before it starts (someone just left), each player goes on their own.
+local function returnHome(server: Server, hub: number, leaving: { Leaving }, sentHome: { number })
+	local function send(group: { Leaving }): boolean
+		local userIds = {}
+		for _, player in group do
+			table.insert(userIds, player.userId)
+		end
+		local sent = TeleportCoordinator.send(server.coordinator, {
+			purpose = "results",
+			userIds = userIds,
+			target = { placeId = hub },
+		})
+		if sent.ok then
+			for _, player in group do
+				table.insert(sentHome, player.userId)
+				StagingPublisher.push(server, player.userId, player.flow, "returning", player.data)
+			end
+		end
+		return sent.ok or sent.code == "TELEPORT_FAILED"
+	end
+	local function settle(group: { Leaving })
+		for _, player in group do
+			if not table.find(sentHome, player.userId) then
+				StagingPublisher.push(server, player.userId, player.flow, "postMatch", player.data)
+			end
+		end
+	end
+	for first = 1, #leaving, GROUP_SIZE do
+		local group = table.move(leaving, first, math.min(first + GROUP_SIZE - 1, #leaving), 1, {})
+		if not send(group) and #group > 1 then
+			for _, player in group do
+				send({ player })
+			end
+		end
+		settle(group)
+	end
+end
+
 -- Match side, every platform tick: publish each present player's stage; run the post-match
 -- hand-off. Returns the players sent home this tick.
 function StagingPublisher.tickMatch(server: Server): { number }
 	local sentHome = {}
+	local leaving: { Leaving } = {}
 	local match = server.match
 	if not match then
 		return sentHome
@@ -147,17 +192,13 @@ function StagingPublisher.tickMatch(server: Server): { number }
 			and not server.queued[userId]
 			and not TeleportCoordinator.isPending(server.coordinator, userId)
 		then
-			local sent = TeleportCoordinator.send(server.coordinator, {
-				purpose = "results",
-				userIds = { userId },
-				target = { placeId = hub },
-			})
-			if sent.ok then
-				table.insert(sentHome, userId)
-				stage = "returning"
-			end
+			table.insert(leaving, { userId = userId, flow = playerFlow, data = data })
+			continue
 		end
 		StagingPublisher.push(server, userId, playerFlow, stage, data)
+	end
+	if hub then
+		returnHome(server, hub, leaving, sentHome)
 	end
 	return sentHome
 end
