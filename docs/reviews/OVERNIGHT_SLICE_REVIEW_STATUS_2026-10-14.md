@@ -45,6 +45,14 @@ Legend: **FIXED** · **ALREADY FIXED BEFORE REVIEW** · **PARTIALLY FIXED** · *
 | P2-10 The dev Beginner place runs 1-player, short rounds | Documented | Do not use dev-place timings for pacing. Production Beginner keeps 2 players and 240 s. |
 | P2-11 2 s Beginner phase observation | No change needed | — |
 
+## Found in self-review (not in the review)
+
+| Finding | Status |
+|---|---|
+| Live scores froze at the start of Live: `publishScores(math.huge)` stored `math.huge` as the last publish time, so the throttle refused every later update. The Keep HUD score bar, the Top keepers board and the "You've got the pumpkin!" banner stayed still; scoring itself was unaffected | **FIXED** (`9750016`). Studio: a held pumpkin's score climbed 1 → 2.7 → 4.4 on the cloud Beginner, and the client HUD showed "9.0 / 45 · 1st" on a local build. Republished at about 04:15 CDT |
+| A handler crash and teleport failure reasons left nothing in the server log | **FIXED** (`8f14d51`, `442ad6d`, `32737cf`): crashes are always warned; refused intents and Match arrivals are printed on the dev universe |
+| Phone canvases (~550 px) overflowed the Hub menu, the first pick, the loadout and the scoreboard; Settings was taller than the screen | **FIXED** (`ec73377`, `b2408f2`): compact layouts that follow the canvas, and a scrolling Settings panel |
+
 ## Doc contradictions (review §"Doc contradictions")
 
 | # | Status |

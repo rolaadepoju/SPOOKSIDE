@@ -18,7 +18,7 @@ The first complete player-facing loop, step by step, with how far each step is p
 | 4 | Hub plaza, HUD, PLAY / Gate | Ready (dev plaza) | Studio (cloud Hub) | Reserving fails in Studio as expected; the live reservation and teleport are untested |
 | 5 | Hub → reserved Match server | Ready | Headless (fakes) | Uses `ReserveServer`, then `TeleportAsync` with the access code. Identity is `game.PrivateServerId` against the directory |
 | 6 | Match builds Crooked Suburb, solo start | Ready | Studio (local `crooked-suburb-test`) + headless | `devMinPlayers = 1` (private dev only); a server that can't run declines (Studio, cloud Match) |
-| 7 | Loadout, READY, Live, `/spk short` | Ready | Studio (local) | Each monster has one starter attack; no alternative attacks exist |
+| 7 | Loadout, READY, Live (Keep HUD), `/spk short` | Ready | Studio (local and cloud Beginner) | Each monster has one starter attack; no alternative attacks exist. Live scores update (fixed `9750016`) |
 | 8 | Results: Top 3, scoreboard, rewards | Ready | Studio (local) + headless | Private per-player snapshot; saved / relayed / pending / failed / withheld states |
 | 9 | Match → Hub: Play again, Back to Spookside, 45 s return | Ready | Headless | Play again is a Hub `autoJoin` hint |
 | 10 | Settings saved and applied | Ready | Studio + headless | SoundGroups apply at once; saved through `settings.update` |
