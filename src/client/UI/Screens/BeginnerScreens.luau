@@ -54,6 +54,12 @@ local function pick(def: MonsterCatalog.MonsterDef)
 	local ok
 	if Session.platformAvailable() then
 		ok = Session.request("loadout.save", payload).ok
+		if ok then
+			-- Also wear it now while this server's match is still choosing, so the body and the
+			-- match loadout show the monster just picked (the lock would apply it only at Live).
+			-- The server validates it like any pick and refuses it outside the loadout window.
+			task.spawn(Session.invoke, "RequestLoadout", payload)
+		end
 	else
 		ok = Session.invoke("RequestLoadout", payload)
 	end
