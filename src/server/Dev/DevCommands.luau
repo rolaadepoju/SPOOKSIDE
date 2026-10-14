@@ -1,0 +1,163 @@
+--!strict
+-- DEV ONLY: the `/spk` developer command policy (Systems/DevInspectorSystem runs it through a
+-- server-side TextChatCommand). Engine-free so every rule is headless-tested (DevCommands.spec).
+--
+--   parse     `/spk <command>`: one word after the prefix, no arguments at all, so chat text can
+--             never name a user, an amount, a level or a field. Anything else is malformed or
+--             unknown and answered with help.
+--   mayUse    who gets an answer: anyone in Studio (a local session; profile changes still refuse
+--             there), and on live servers only allow-listed developers (Profile/DevTestProfile) in
+--             the private dev universe. Everyone else is ignored silently.
+--   allow     one command per MIN_INTERVAL seconds per user.
+--   statusText the safe facts `/spk status` shows: place role and id, profile scope, readiness,
+--             whether this server owns the profile, account level, graduation. Never keys, leases
+--             or other players' data.
+
+local Server = script.Parent.Parent
+local DevTestProfile = require(Server.Profile.DevTestProfile)
+
+export type Command =
+	{ kind: "status" }
+	| { kind: "level5" }
+	| { kind: "intent", intent: string }
+	| { kind: "help", problem: ("none" | "empty" | "unknown" | "malformed")? }
+
+export type Access = { studio: boolean, gameId: number, userId: number }
+
+export type Limiter = { last: { [number]: number } }
+
+export type StatusFacts = {
+	role: string?, -- PlaceConfig role; nil = unconfigured place
+	placeId: number,
+	storeName: string, -- ProfileService.adapterName()
+	state: string?, -- ProfileService.status(); nil = no profile entry on this server
+	owned: boolean, -- this server holds the profile's session
+	level: number?,
+	graduated: boolean?,
+}
+
+local DevCommands = {}
+
+DevCommands.PREFIX = "/spk"
+DevCommands.MAX_LENGTH = 64
+DevCommands.MIN_INTERVAL = 1.5 -- TUNABLE: seconds between two commands from one user
+
+-- Ordinary platform intents a developer may send for themselves (every gateway gate applies).
+DevCommands.INTENTS = table.freeze({
+	["query.state"] = true,
+	["query.hub"] = true,
+	["query.beginner"] = true,
+	["casual.join"] = true,
+	["hub.return"] = true,
+	["beginner.next"] = true,
+	["graduation.complete"] = true,
+	["ranked.cancel"] = true,
+})
+
+DevCommands.HELP = "SPK commands: /spk status, /spk test-level5, /spk help"
+
+function DevCommands.parse(text: string): Command
+	if #text > DevCommands.MAX_LENGTH then
+		return { kind = "help", problem = "malformed" }
+	end
+	local words = {}
+	for word in string.gmatch(text, "%S+") do
+		table.insert(words, string.lower(word))
+	end
+	if words[1] ~= DevCommands.PREFIX then
+		return { kind = "help", problem = "malformed" }
+	end
+	if #words == 1 then
+		return { kind = "help", problem = "empty" }
+	end
+	if #words > 2 then
+		return { kind = "help", problem = "malformed" } -- commands take no arguments
+	end
+	local word = words[2]
+	if word == "status" then
+		return { kind = "status" }
+	elseif word == DevTestProfile.COMMAND then
+		return { kind = "level5" }
+	elseif word == "help" then
+		return { kind = "help", problem = "none" }
+	elseif DevCommands.INTENTS[word] then
+		return { kind = "intent", intent = word }
+	end
+	return { kind = "help", problem = "unknown" }
+end
+
+-- The answer to a help command (or to anything that did not parse).
+function DevCommands.helpText(command: Command): string
+	local problem = if command.kind == "help" then command.problem else nil
+	if problem == "unknown" then
+		return "Unknown /spk command. " .. DevCommands.HELP
+	elseif problem == "malformed" then
+		return "Not a valid /spk command (one word, no arguments). " .. DevCommands.HELP
+	end
+	return DevCommands.HELP
+end
+
+function DevCommands.mayUse(access: Access): boolean
+	if access.studio then
+		return true
+	end
+	return access.gameId == DevTestProfile.UNIVERSE_ID
+		and DevTestProfile.DEVELOPERS[access.userId] == true
+end
+
+function DevCommands.limiter(): Limiter
+	return { last = {} }
+end
+
+function DevCommands.allow(limiter: Limiter, userId: number, now: number): boolean
+	local last = limiter.last[userId]
+	if last and now - last < DevCommands.MIN_INTERVAL then
+		return false
+	end
+	limiter.last[userId] = now
+	return true
+end
+
+function DevCommands.forget(limiter: Limiter, userId: number)
+	limiter.last[userId] = nil
+end
+
+-- "dev", "studio", "production" or "memory" from the storage adapter's name.
+function DevCommands.scopeOf(storeName: string): string
+	if storeName == "memory" then
+		return "memory (session only)"
+	end
+	local scope = string.match(storeName, "^datastore:[^/]+/(.+)$")
+	if scope then
+		return scope
+	end
+	return if string.match(storeName, "^datastore:") then "production" else "unknown"
+end
+
+local READINESS: { [string]: string } = {
+	loading = "loading",
+	active = "ready",
+	readOnly = "read-only",
+	detached = "detached",
+	unavailable = "unavailable",
+	lost = "released",
+}
+
+function DevCommands.statusText(facts: StatusFacts): string
+	local readiness = if facts.state then READINESS[facts.state] or "unknown" else "not loaded"
+	local parts = {
+		string.format("SPK STATUS: %s place %d", facts.role or "unconfigured", facts.placeId),
+		"scope " .. DevCommands.scopeOf(facts.storeName),
+		"profile " .. readiness,
+		if facts.owned then "owned by this server" else "not owned by this server",
+	}
+	if facts.level then
+		table.insert(parts, "Level " .. facts.level)
+	end
+	if facts.graduated ~= nil then
+		table.insert(parts, "graduated " .. tostring(facts.graduated))
+	end
+	return table.concat(parts, " | ")
+end
+
+return table.freeze(DevCommands)

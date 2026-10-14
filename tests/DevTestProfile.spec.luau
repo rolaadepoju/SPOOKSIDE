@@ -128,6 +128,7 @@ return {
 		local result = DevTestProfile.run(deps(lines), DEVELOPER)
 		Expect.truthy(result.ok)
 		Expect.equal(result.code, "raised")
+		Expect.equal(result.summary, "LEVEL 5 SAVED — LEAVE AND REJOIN (was Level 2)")
 		Expect.truthy(store.writes > writesBefore, "the commit reached storage")
 
 		local stored = store.record(DEVELOPER).Data
@@ -210,7 +211,86 @@ return {
 		local result = DevTestProfile.run(deps(lines), DEVELOPER) -- never loaded here
 		Expect.falsy(result.ok)
 		Expect.equal(result.code, "profileNotReady")
+		Expect.equal(
+			result.summary,
+			"LEVEL 5 REFUSED: your profile is still loading. Nothing changed."
+		)
 		Expect.equal(store.record(DEVELOPER).Data.Progression.Level, 2)
 		Expect.equal(#lines, 1)
+	end,
+
+	["a read-only profile (newer schema) is refused and never written"] = function()
+		local store = setup()
+		local newer = seeded() :: any
+		newer.Version = ProfileSchema.VERSION + 1
+		store.seed(DEVELOPER, newer)
+		ProfileService.load(DEVELOPER)
+		local writesBefore = store.writes
+		local result = DevTestProfile.run(deps({}), DEVELOPER)
+		Expect.falsy(result.ok)
+		Expect.equal(result.code, "readOnly")
+		Expect.equal(store.writes, writesBefore)
+		Expect.equal(store.record(DEVELOPER).Data.Progression.Level, 2)
+	end,
+
+	["a session this server cannot write is refused before any commit"] = function()
+		local calls = {}
+		local port: DevTestProfile.Port = {
+			get = function(_userId: number)
+				table.insert(calls, "get")
+				return seeded(), false
+			end,
+			update = function(_userId: number, _mutate: (any) -> any)
+				table.insert(calls, "update")
+				return false, nil -- not active here (session lost or detached)
+			end,
+			commit = function(_userId: number)
+				table.insert(calls, "commit")
+				return true
+			end,
+		}
+		local result = DevTestProfile.run(deps({}, { port = port }), DEVELOPER)
+		Expect.falsy(result.ok)
+		Expect.equal(result.code, "notWritable")
+		Expect.deepEqual(calls, { "get", "update" })
+	end,
+
+	["already Level 5+: the profile is not updated at all, only confirmed saved"] = function()
+		local calls = {}
+		local profile = seeded()
+		profile.Progression = { Level = 6, XP = 3, LifetimeXP = Progression.totalXpFor(6) + 3 }
+		local port: DevTestProfile.Port = {
+			get = function(_userId: number)
+				table.insert(calls, "get")
+				return profile, false
+			end,
+			update = function(_userId: number, _mutate: (any) -> any)
+				table.insert(calls, "update")
+				return true, 0
+			end,
+			commit = function(_userId: number)
+				table.insert(calls, "commit")
+				return true
+			end,
+		}
+		local result = DevTestProfile.run(deps({}, { port = port }), DEVELOPER)
+		Expect.truthy(result.ok)
+		Expect.equal(result.code, "alreadyThere")
+		Expect.equal(result.summary, "ALREADY LEVEL 6, NOTHING CHANGED — LEAVE AND REJOIN")
+		Expect.deepEqual(calls, { "get", "commit" })
+		Expect.deepEqual(
+			profile.Progression,
+			{ Level = 6, XP = 3, LifetimeXP = Progression.totalXpFor(6) + 3 }
+		)
+	end,
+
+	["every refusal shows a safe reason"] = function()
+		for code, reason in DevTestProfile.REASONS do
+			Expect.truthy(#reason > 0 and #reason < 80, code)
+			Expect.falsy(string.find(reason, "player_", 1, true), code)
+		end
+		local studio =
+			DevTestProfile.run(deps({}, { studio = true, port = spyPort({}) }), DEVELOPER)
+		Expect.equal(studio.summary, "LEVEL 5 REFUSED: not available in Studio. Nothing changed.")
 	end,
 }

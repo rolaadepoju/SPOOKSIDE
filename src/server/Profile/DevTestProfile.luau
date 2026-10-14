@@ -16,8 +16,8 @@
 -- Progression.applyLevels converts it, so the record stays consistent (Level 5, the leftover XP,
 -- LifetimeXP covering both). Coins, Ranked, inventory, purchases, Mastery, Battle Pass, stats,
 -- history and the graduation flag are untouched: graduation stays pending (it is derived from the
--- level), exactly as for a player who earned Level 5. Idempotent: at Level 5 or above nothing
--- changes, and the command still commits, so a run whose earlier commit failed becomes durable.
+-- level), exactly as for a player who earned Level 5. Idempotent: at Level 5 or above the profile
+-- is not touched; the command still commits, so a run whose earlier commit failed becomes durable.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ProfileSchema = require(ReplicatedStorage.Shared.Profile.ProfileSchema)
@@ -41,7 +41,7 @@ export type Deps = {
 
 export type Result = {
 	ok: boolean,
-	code: string, -- raised | alreadyThere | a refusal | profileNotReady | notWritable | commitFailed
+	code: string, -- raised | alreadyThere | commitFailed | a REASONS key
 	message: string, -- the full line written to the server log
 	summary: string, -- short text for the developer's screen
 }
@@ -99,6 +99,17 @@ function DevTestProfile.raise(profile: ProfileSchema.Profile): number
 	return missing
 end
 
+-- What the developer sees for each refusal (safe to show; no internals).
+DevTestProfile.REASONS = table.freeze({
+	studio = "not available in Studio",
+	wrongUniverse = "not available in this experience",
+	wrongStore = "this server does not use the dev profile scope",
+	notAllowListed = "not allowed for this account",
+	profileNotReady = "your profile is still loading",
+	readOnly = "your profile is read-only on this server",
+	notWritable = "this server does not own your profile",
+})
+
 function DevTestProfile.run(deps: Deps, userId: number): Result
 	local function finish(ok: boolean, code: string, message: string, summary: string): Result
 		local line =
@@ -106,33 +117,33 @@ function DevTestProfile.run(deps: Deps, userId: number): Result
 		deps.log(line)
 		return { ok = ok, code = code, message = line, summary = summary }
 	end
+	local function refuse(code: string): Result
+		return finish(
+			false,
+			code,
+			"refused (" .. code .. "); nothing changed",
+			"LEVEL 5 REFUSED: " .. DevTestProfile.REASONS[code] .. ". Nothing changed."
+		)
+	end
 	local refused = DevTestProfile.refusal(deps, userId)
 	if refused then
-		return finish(
-			false,
-			refused,
-			"refused (" .. refused .. "); nothing changed",
-			"test-level5 refused (" .. refused .. "). Nothing changed."
-		)
+		return refuse(refused)
 	end
 	local profile, readOnly = deps.port.get(userId)
-	if profile == nil or readOnly then
-		return finish(
-			false,
-			"profileNotReady",
-			"refused (profile not owned by this server); nothing changed",
-			"test-level5 refused: profile not ready here. Nothing changed."
-		)
+	if profile == nil then
+		return refuse("profileNotReady")
+	end
+	if readOnly then
+		return refuse("readOnly")
 	end
 	local before = snapshot(profile)
-	local updated, added = deps.port.update(userId, DevTestProfile.raise)
-	if not updated then
-		return finish(
-			false,
-			"notWritable",
-			"refused (profile not writable on this server); nothing changed",
-			"test-level5 refused: profile not writable here. Nothing changed."
-		)
+	local added = 0
+	if before.Level < DevTestProfile.TARGET_LEVEL then
+		local updated, result = deps.port.update(userId, DevTestProfile.raise)
+		if not updated then
+			return refuse("notWritable")
+		end
+		added = result
 	end
 	local after = snapshot(profile)
 	local change = if added > 0
@@ -147,23 +158,33 @@ function DevTestProfile.run(deps: Deps, userId: number): Result
 			added
 		)
 		else string.format("already Level %d, nothing changed", after.Level)
+	-- Already there: no update at all; the commit only confirms the stored copy is current.
 	if not deps.port.commit(userId) then
 		return finish(
 			false,
 			"commitFailed",
 			change .. "; NOT saved yet (storage did not confirm the write), run the command again",
-			"test-level5: NOT saved yet. Run it again."
+			if added > 0
+				then "LEVEL 5 NOT SAVED YET. Run /spk test-level5 again."
+				else string.format(
+					"ALREADY LEVEL %d, SAVE NOT CONFIRMED. Run /spk test-level5 again.",
+					after.Level
+				)
+		)
+	end
+	if added > 0 then
+		return finish(
+			true,
+			"raised",
+			change .. "; saved (durable)",
+			string.format("LEVEL 5 SAVED — LEAVE AND REJOIN (was Level %d)", before.Level)
 		)
 	end
 	return finish(
 		true,
-		if added > 0 then "raised" else "alreadyThere",
+		"alreadyThere",
 		change .. "; saved (durable)",
-		string.format(
-			"test-level5 OK: Level %d -> %d, saved. Leave the game now and rejoin.",
-			before.Level,
-			after.Level
-		)
+		string.format("ALREADY LEVEL %d, NOTHING CHANGED — LEAVE AND REJOIN", after.Level)
 	)
 end
 

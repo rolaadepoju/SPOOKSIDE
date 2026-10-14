@@ -10,26 +10,32 @@
 --     inbox counts and a few progression facts and recent settlement ledger keys;
 --   * it prints one line whenever a profile's lease state changes, so live servers can be followed
 --     in the Developer Console's server log;
---   * `/spk status` (chat) prints the snapshot; `/spk <intent>` sends one allow-listed intent for
---     the speaker through the platform gateway exactly like a client request (every gate applies),
---     because the Hub/Match screens that would send them are not built yet;
+--   * `/spk` developer commands (Dev/DevCommands) arrive through one server-side TextChatCommand
+--     (the places run TextChatService), so the message is never broadcast and the speaker comes
+--     from the server's TextSource. `/spk status` answers safe facts about the speaker's own
+--     place and profile; `/spk <intent>` sends one allow-listed intent for the speaker through the
+--     platform gateway exactly like a client request (every gate applies); `/spk help`;
+--   * answers reach the speaker only: as a chat system message (Controllers/DevChatController,
+--     through the SpooksideDevReply remote) and on a line above the DEV label;
 --   * developers see a small "DEV · <role> place <id>" label, so it is always clear which place
 --     they are in.
--- Only developers can use the command or see the label (Studio, the creator, or rank 254+ in the
--- creator group). The command is read from both chat systems (TextChatService commands, and
--- Player.Chatted for places still on legacy chat, as the dev places are).
+-- Who counts as a developer (DevCommands.mayUse): anyone in Studio, and on live servers only the
+-- allow-listed UserIds in the private dev universe. (Group rank is not used: the developer's
+-- account is a rank-1 member of the owning group, which silenced every command live.)
 -- Nothing here writes a profile, grants anything, or reads another player's data for a client,
 -- except `/spk test-level5`: it hands the speaker's own profile to Profile/DevTestProfile, which
--- has its own guards (live dev-universe server, `dev` store, allow-listed UserId) and raises the
--- level to 5 for the Router → Hub test.
+-- has its own guards (live dev-universe server, `dev` store, allow-listed UserId, owned session)
+-- and raises the level to 5 for the Router → Hub test.
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 local TextChatService = game:GetService("TextChatService")
 
 local Server = script.Parent.Parent
+local DevCommands = require(Server.Dev.DevCommands)
 local MatchService = require(Server.Match.MatchService)
 local DevTestProfile = require(Server.Profile.DevTestProfile)
 local ProfileService = require(Server.Profile.ProfileService)
@@ -38,20 +44,11 @@ local PlatformSystem = require(script.Parent.PlatformSystem)
 local DevInspectorSystem = {}
 
 DevInspectorSystem.FOLDER = "SpooksideDevInspector"
+DevInspectorSystem.REPLY_REMOTE = "SpooksideDevReply" -- read by Controllers/DevChatController
 DevInspectorSystem.TICK_SECONDS = 2
-DevInspectorSystem.MIN_GROUP_RANK = 254
 
--- Intents a developer may send for themselves from chat (all are ordinary client intents).
-local INTENTS: { [string]: boolean } = {
-	["query.state"] = true,
-	["query.hub"] = true,
-	["query.beginner"] = true,
-	["casual.join"] = true,
-	["hub.return"] = true,
-	["beginner.next"] = true,
-	["graduation.complete"] = true,
-	["ranked.cancel"] = true,
-}
+local replyRemote: RemoteEvent? = nil
+local limiter = DevCommands.limiter()
 
 local function enabled(): boolean
 	if RunService:IsStudio() then
@@ -62,16 +59,11 @@ local function enabled(): boolean
 end
 
 local function isDeveloper(player: Player): boolean
-	if RunService:IsStudio() then
-		return true
-	end
-	if game.CreatorType == Enum.CreatorType.User then
-		return player.UserId == game.CreatorId
-	end
-	local ok, rank = pcall(function()
-		return player:GetRankInGroup(game.CreatorId)
-	end)
-	return ok and typeof(rank) == "number" and rank >= DevInspectorSystem.MIN_GROUP_RANK
+	return DevCommands.mayUse({
+		studio = RunService:IsStudio(),
+		gameId = game.GameId,
+		userId = player.UserId,
+	})
 end
 
 local function recentMatchKeys(profile: any): { string }
@@ -181,7 +173,7 @@ local function logChanges(current: { [string]: any })
 	end
 end
 
--- A second line above the place label with the last command's outcome (developers only).
+-- The last answer, on a line above the place label (developers only).
 local function notify(player: Player, text: string)
 	local playerGui = player:FindFirstChild("PlayerGui")
 	local gui = playerGui and playerGui:FindFirstChild("SpooksideDevBanner")
@@ -194,8 +186,9 @@ local function notify(player: Player, text: string)
 		created.Name = "Notice"
 		created.AnchorPoint = Vector2.new(0, 1)
 		created.Position = UDim2.new(0, 8, 1, -34)
-		created.Size = UDim2.fromOffset(0, 22)
-		created.AutomaticSize = Enum.AutomaticSize.X
+		created.Size = UDim2.fromScale(0.6, 0)
+		created.AutomaticSize = Enum.AutomaticSize.Y
+		created.TextWrapped = true
 		created.BackgroundColor3 = Color3.new(0, 0, 0)
 		created.BackgroundTransparency = 0.2
 		created.TextColor3 = Color3.fromRGB(255, 220, 120)
@@ -205,20 +198,54 @@ local function notify(player: Player, text: string)
 		created.Parent = gui
 		label = created
 	end
-	(label :: TextLabel).Text = " " .. text .. " "
+	(label :: TextLabel).Text = text
 end
 
-local function onCommand(userId: number, text: string)
-	local player = Players:GetPlayerByUserId(userId)
-	if not player or not isDeveloper(player) then
+-- An answer for the speaker only: chat system message + the line above the DEV label + log.
+local function reply(player: Player, text: string)
+	print(string.format("[DevInspector] reply to %d: %s", player.UserId, text))
+	notify(player, text)
+	local remote = replyRemote
+	if remote then
+		remote:FireClient(player, text)
+	end
+end
+
+local function statusFor(player: Player): string
+	local userId = player.UserId
+	local state = ProfileService.status(userId)
+	local inspection = ProfileService.inspect(userId)
+	local profile = ProfileService.get(userId)
+	return DevCommands.statusText({
+		role = PlatformSystem.role(),
+		placeId = game.PlaceId,
+		storeName = ProfileService.adapterName(),
+		state = state,
+		owned = state == "active" and inspection ~= nil and inspection.sessionId ~= nil,
+		level = if profile then profile.Progression.Level else nil,
+		graduated = if profile then profile.Beginner.Graduated else nil,
+	})
+end
+
+-- One `/spk` message. `source` is the server's TextSource for the speaker: the only identity used.
+local function onCommand(source: TextSource, text: string)
+	local player = Players:GetPlayerByUserId(source.UserId)
+	if not player then
 		return
 	end
-	local argument = string.match(text, "^/spk%s+(%S+)") or "status"
-	if argument == "status" then
+	if not isDeveloper(player) then
+		print(string.format("[DevInspector] ignored /spk from %d (not a developer)", source.UserId))
+		return
+	end
+	if not DevCommands.allow(limiter, player.UserId, os.clock()) then
+		reply(player, "SPK: too fast, wait a moment and try again.")
+		return
+	end
+	local command = DevCommands.parse(text)
+	if command.kind == "status" then
 		print("[DevInspector] " .. HttpService:JSONEncode(snapshot()))
-		return
-	end
-	if argument == DevTestProfile.COMMAND then
+		reply(player, statusFor(player))
+	elseif command.kind == "level5" then
 		local result = DevTestProfile.run({
 			studio = RunService:IsStudio(),
 			gameId = game.GameId,
@@ -226,27 +253,25 @@ local function onCommand(userId: number, text: string)
 			port = ProfileService.port(),
 			log = print,
 		}, player.UserId)
-		notify(player, result.summary)
-		return
+		reply(player, result.summary)
+	elseif command.kind == "intent" then
+		local result = PlatformSystem.request(player.UserId, command.intent, {})
+		if result == nil then
+			reply(player, "SPK " .. command.intent .. ": the platform is inert on this server.")
+		else
+			reply(
+				player,
+				string.format(
+					"SPK %s: ok=%s code=%s",
+					command.intent,
+					tostring(result.ok),
+					tostring(result.code)
+				)
+			)
+		end
+	else
+		reply(player, DevCommands.helpText(command))
 	end
-	if not INTENTS[argument] then
-		print("[DevInspector] /spk: not an allowed intent: " .. argument)
-		return
-	end
-	local result = PlatformSystem.request(userId, argument, {})
-	if result == nil then
-		print("[DevInspector] /spk: the platform is inert on this server")
-		return
-	end
-	print(
-		string.format(
-			"[DevInspector] %s for %d -> ok=%s code=%s",
-			argument,
-			userId,
-			tostring(result.ok),
-			tostring(result.code)
-		)
-	)
 end
 
 -- A small DEV label naming this server's place role and id, for developers only (a Router and a
@@ -293,46 +318,33 @@ function DevInspectorSystem.start()
 	for _, player in Players:GetPlayers() do
 		task.spawn(showPlaceBanner, player)
 	end
+	Players.PlayerRemoving:Connect(function(player: Player)
+		DevCommands.forget(limiter, player.UserId)
+	end)
 	local folder = Instance.new("Folder")
 	folder.Name = DevInspectorSystem.FOLDER
 	folder.Parent = ServerStorage
-	-- One message can reach both paths (TextChatService may also fire Chatted): run it once.
-	local recent: { [number]: { text: string, at: number } } = {}
-	local function handle(userId: number, text: string)
-		local last = recent[userId]
-		local now = os.clock()
-		if last and last.text == text and now - last.at < 2 then
-			return
-		end
-		recent[userId] = { text = text, at = now }
+
+	local remote = Instance.new("RemoteEvent")
+	remote.Name = DevInspectorSystem.REPLY_REMOTE
+	remote.Parent = ReplicatedStorage
+	replyRemote = remote
+
+	if TextChatService.ChatVersion ~= Enum.ChatVersion.TextChatService then
+		warn("[DevInspector] this place is not on TextChatService: /spk commands will not arrive")
+	end
+	local command = Instance.new("TextChatCommand")
+	command.Name = "SpooksideDevCommand"
+	command.PrimaryAlias = DevCommands.PREFIX
+	command.Parent = TextChatService
+	command.Triggered:Connect(function(source: TextSource, text: string)
 		local ok, err = pcall(function(): any
-			onCommand(userId, text)
+			onCommand(source, text)
 			return nil
 		end)
 		if not ok then
 			warn("[DevInspector] command failed: " .. tostring(err))
 		end
-	end
-	local command = Instance.new("TextChatCommand")
-	command.Name = "SpooksideDevCommand"
-	command.PrimaryAlias = "/spk"
-	command.Parent = TextChatService
-	command.Triggered:Connect(function(source: TextSource, text: string)
-		handle(source.UserId, text)
-	end)
-	local function listen(player: Player)
-		player.Chatted:Connect(function(message: string)
-			if message == "/spk" or string.sub(message, 1, 5) == "/spk " then
-				handle(player.UserId, message)
-			end
-		end)
-	end
-	Players.PlayerAdded:Connect(listen)
-	for _, player in Players:GetPlayers() do
-		listen(player)
-	end
-	Players.PlayerRemoving:Connect(function(player: Player)
-		recent[player.UserId] = nil
 	end)
 	print("[DevInspector] enabled (dev-only diagnostics)")
 	while true do
