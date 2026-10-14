@@ -59,6 +59,7 @@ local MatchTypes = require(Shared.Match.MatchTypes)
 local ResultRoster = require(Shared.Match.ResultRoster)
 local RankedRoster = require(Shared.Matchmaking.RankedRoster)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
+local MatchMapRules = require(Shared.Matchmaking.MatchMapRules)
 local KeepThePumpkin = require(Shared.Modes.KeepThePumpkin)
 local Staging = require(Shared.Platform.Staging)
 local ResultsViews = require(Shared.UX.ResultsViews)
@@ -79,8 +80,6 @@ local PlatformSystem = require(Server.Systems.PlatformSystem)
 
 local MatchService = {}
 
--- The only gameplay runtime built so far (Capture and Hoard are contracts only).
-local RUNTIME_MODES: { [string]: boolean } = { keep_the_pumpkin = true }
 local IDENTITY_WAIT_SECONDS = 30
 local EXCUSE_POLL_SECONDS = 2
 local MAX_SETTINGS_KEYS = 32
@@ -553,7 +552,10 @@ local function report(result: MatchResult.Result, outcome: PlayerSettlement.Outc
 		local view: { [string]: any } = table.clone(ResultsViews.rewards(summary)) :: any
 		view.matchId = result.matchId
 		view.durable = outcome.durable
-		local ok, err = pcall(PlayerData.set, player, "Rewards", view)
+		local ok, err = pcall(function(): any
+			PlayerData.set(player, "Rewards", view)
+			return nil
+		end)
 		if not ok then
 			warn(
 				"[Match] rewards view for " .. outcome.userId .. " not published: " .. tostring(err)
@@ -793,6 +795,7 @@ local function step()
 		players = presentCount(),
 		minPlayers = if typeof(minPlayers) == "number" and not platformMatch
 			then minPlayers
+			elseif platformMatch then MatchMapRules.minPlayers(mode, matchType, live())
 			else mode.minPlayers,
 		allLoaded = true,
 		scoreTargetReached = KeepThePumpkinRules.state.winner ~= 0,
@@ -863,13 +866,20 @@ local function refusal(managed: boolean): string?
 	if not MapCatalog.supports(def, modeId) then
 		return "map " .. mapId .. " does not support " .. modeId
 	end
-	if not RUNTIME_MODES[modeId] or not ModeCatalog.get(modeId) then
+	if not MatchMapRules.RUNTIME_MODES[modeId] or not ModeCatalog.get(modeId) then
 		return "mode " .. modeId .. " has no gameplay runtime yet"
 	end
 	if managed then
-		local allowDev = matchType == "Custom" and live().settings.custom.allowDevMaps
-		if not MapCatalog.isPlayable(mapId, modeId, disabled(), allowDev) then
-			return "map " .. mapId .. " is not playable for " .. modeId .. " here"
+		-- The rule the Hub used to reserve this match (Matchmaking/MatchMapRules).
+		local refused = MatchMapRules.refusal(mapId, modeId, matchType, live())
+		if refused then
+			return string.format(
+				"map %s refused for %s %s here (%s)",
+				mapId,
+				matchType,
+				modeId,
+				refused
+			)
 		end
 	end
 	return nil

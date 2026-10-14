@@ -432,6 +432,16 @@ function Fakes.context(options: { [string]: any }?)
 	}
 end
 
+-- The match rules of the fake environment: its Match place builds the dev maps and Crooked Suburb.
+Fakes.TEST_ENVIRONMENT = table.freeze({
+	name = "test",
+	matchMaps = table.freeze({
+		greybox_arena = true,
+		dev_greybox_yard = true,
+		crooked_suburb = true,
+	}),
+})
+
 -- A whole platform server on fakes: context, PlatformServer and the RemoteGateway with every
 -- handler set. `options.role` picks the place role (default Hub); pass `stores` to share a
 -- backend between several fake servers.
@@ -443,11 +453,16 @@ function Fakes.platform(options: { [string]: any }?)
 	local PlatformServer = require(Platform.PlatformServer)
 	local RemoteGateway = require(Platform.RemoteGateway)
 	local ctx = Fakes.context(opts)
+	-- Default: a test environment whose Match place carries the dev maps (Matchmaking/MatchMapRules).
+	-- Pass `live` (e.g. LiveConfig.default()) for production rules.
 	local live = opts.live
-		or LiveConfig.resolve(
-			opts.flags,
-			opts.settings or { ["custom.allowDevMaps"] = true },
-			opts.events
+		or LiveConfig.withEnvironment(
+			LiveConfig.resolve(
+				opts.flags,
+				opts.settings or { ["custom.allowDevMaps"] = true },
+				opts.events
+			),
+			Fakes.TEST_ENVIRONMENT
 		)
 	local server =
 		PlatformServer.new(ctx, opts.role or "Hub", live, opts.env, Random.new(opts.seed or 7))

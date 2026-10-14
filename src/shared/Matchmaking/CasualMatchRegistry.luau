@@ -17,6 +17,7 @@ local MatchLifecycle = require(Shared.Match.MatchLifecycle)
 local MatchTypes = require(Shared.Match.MatchTypes)
 local Participation = require(Shared.Match.Participation)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
+local MatchMapRules = require(script.Parent.MatchMapRules)
 
 export type JoinInProgressPolicy = MatchTypes.JoinPolicy
 
@@ -103,12 +104,7 @@ function CasualMatchRegistry.evaluate(
 	end
 	if
 		not ModeCatalog.isPlayable(record.mode, disabled)
-		or not MapCatalog.isPlayable(
-			record.map,
-			record.mode,
-			disabled,
-			config.settings.custom.allowDevMaps
-		)
+		or MatchMapRules.refusal(record.map, record.mode, "Casual", config) ~= nil
 	then
 		return "contentDisabled"
 	end
@@ -175,7 +171,7 @@ function CasualMatchRegistry.creationTarget(
 	if not ModeCatalog.isPlayable(modeId, disabled) then
 		return nil, nil
 	end
-	local maps = MapCatalog.playableFor(modeId, disabled, config.settings.custom.allowDevMaps)
+	local maps = MatchMapRules.casualMaps(modeId, config) -- the same rule the Match server applies
 	return modeId, maps[1]
 end
 

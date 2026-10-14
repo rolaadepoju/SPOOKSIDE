@@ -12,19 +12,151 @@ local Fakes = require(script.Parent.Fakes)
 
 local ControlSettings = require(Shared.Input.ControlSettings)
 local LiveConfig = require(Shared.Flags.LiveConfig)
+local MatchMapRules = require(Shared.Matchmaking.MatchMapRules)
+local MapCatalog = require(Shared.Catalog.MapCatalog)
+local ModeCatalog = require(Shared.Modes.ModeCatalog)
 local MatchAdmission = require(Platform.MatchAdmission)
+local PlaceDirectory = require(Platform.PlaceDirectory)
+local PlaceConfig = require(Platform.Roblox.PlaceConfig)
 
-local PRODUCTION = LiveConfig.default() -- no dev maps: what the dev universe's live servers run
+local DEV_UNIVERSE = 10770745836
 
-local function hubWithMatch()
+-- Production rules: no environment, only live maps.
+local PRODUCTION = LiveConfig.default()
+-- What the private dev universe's servers run: the real PlaceConfig entry's match rules.
+local PRIVATE_DEV = LiveConfig.withEnvironment(
+	LiveConfig.default(),
+	PlaceDirectory.matchEnvironment(PlaceDirectory.environmentFor(PlaceConfig, DEV_UNIVERSE))
+)
+
+local function hubWithMatch(live: any?)
 	local clock = Fakes.clock()
 	local stores = Fakes.stores(clock)
-	local hub = Fakes.platform({ clock = clock, stores = stores, live = PRODUCTION })
+	local hub = Fakes.platform({ clock = clock, stores = stores, live = live or PRIVATE_DEV })
 	return hub, clock, stores
 end
 
 return {
-	["Hub PLAY on production defaults reserves a Crooked Suburb Casual match and travels there"] = function()
+	["private dev: the Hub reserves a map, the Match server sees the same map and the same rule accepts it"] = function()
+		local hub, clock, stores = hubWithMatch(PRIVATE_DEV)
+		hub.join(1)
+		Expect.truthy(hub.request(1, "casual.join", {}).ok)
+		local match = Fakes.platform({
+			clock = clock,
+			stores = stores,
+			role = "Match",
+			jobId = "match-1",
+			live = PRIVATE_DEV,
+		})
+		local state =
+			MatchAdmission.identify(match.ctx, "psid-1", PRIVATE_DEV) :: MatchAdmission.State
+		Expect.truthy(state, "the reserved server finds its directory entry")
+		local entry = state.entry
+		Expect.equal(entry.mapId, "crooked_suburb", "the map the dev Match place builds")
+		Expect.equal(entry.matchType, "Casual")
+		Expect.equal(
+			MatchMapRules.refusal(entry.mapId, entry.modeId, entry.matchType, PRIVATE_DEV),
+			nil,
+			"the Match server's check (MatchService.refusal) accepts what the Hub reserved"
+		)
+		Expect.equal(
+			MatchMapRules.minPlayers(ModeCatalog.get(entry.modeId) :: any, "Casual", PRIVATE_DEV),
+			1
+		)
+	end,
+
+	["production: no Casual on planned or dev maps, so Current Game is unavailable, never a broken match"] = function()
+		local hub = hubWithMatch(PRODUCTION)
+		hub.join(1)
+		Expect.equal(hub.request(1, "casual.join", {}).code, "MATCH_UNAVAILABLE")
+		Expect.equal(#hub.ctx.teleport.calls, 0)
+		Expect.equal(
+			MatchMapRules.refusal("crooked_suburb", "keep_the_pumpkin", "Casual", PRODUCTION),
+			"notOffered"
+		)
+		Expect.equal(
+			MatchMapRules.refusal("dev_greybox_yard", "keep_the_pumpkin", "Casual", PRODUCTION),
+			"notOffered"
+		)
+		local devCustoms = LiveConfig.resolve(nil, { ["custom.allowDevMaps"] = true }, nil)
+		Expect.equal(
+			MatchMapRules.refusal("greybox_arena", "keep_the_pumpkin", "Casual", devCustoms),
+			"notOffered",
+			"custom.allowDevMaps never opens Casual"
+		)
+		Expect.equal(
+			MatchMapRules.refusal("greybox_arena", "keep_the_pumpkin", "Custom", devCustoms),
+			nil
+		)
+		Expect.equal(
+			MatchMapRules.refusal("crooked_suburb", "capture_the_pumpkin", "Casual", PRIVATE_DEV),
+			"noRuntime"
+		)
+	end,
+
+	["every map the Hub would create on is one the Match server accepts, in every environment"] = function()
+		local configs = {
+			PRODUCTION,
+			PRIVATE_DEV,
+			LiveConfig.withEnvironment(LiveConfig.default(), Fakes.TEST_ENVIRONMENT),
+			LiveConfig.withEnvironment(
+				LiveConfig.resolve({ map_crooked_suburb = false }, nil, nil),
+				PlaceDirectory.matchEnvironment(
+					PlaceDirectory.environmentFor(PlaceConfig, DEV_UNIVERSE)
+				)
+			),
+		}
+		for index, config in configs do
+			for _, mapId in MatchMapRules.casualMaps("keep_the_pumpkin", config) do
+				Expect.equal(
+					MatchMapRules.refusal(mapId, "keep_the_pumpkin", "Casual", config),
+					nil,
+					tostring(index)
+				)
+				local declared = config.environment and config.environment.matchMaps
+				if declared then
+					Expect.truthy(declared[mapId], "only maps the Match place builds")
+				else
+					Expect.equal(
+						(MapCatalog.get(mapId) :: any).status,
+						"live",
+						"production: live maps only"
+					)
+				end
+			end
+		end
+		Expect.deepEqual(
+			MatchMapRules.casualMaps("keep_the_pumpkin", configs[4]),
+			{},
+			"its flag still switches it off"
+		)
+	end,
+
+	["the solo test override is private-dev only; production and other universes keep 2"] = function()
+		local keep = ModeCatalog.get("keep_the_pumpkin") :: any
+		Expect.equal(keep.minPlayers, 2, "the canonical minimum is unchanged")
+		Expect.equal(MatchMapRules.minPlayers(keep, "Casual", PRIVATE_DEV), 1)
+		Expect.equal(MatchMapRules.minPlayers(keep, "Ranked", PRIVATE_DEV), 2, "never Ranked")
+		Expect.equal(MatchMapRules.minPlayers(keep, "Casual", PRODUCTION), 2)
+		Expect.equal(
+			PlaceDirectory.environmentFor(PlaceConfig, 123456),
+			nil,
+			"another universe has no rules"
+		)
+		local impostor = LiveConfig.withEnvironment(
+			LiveConfig.default(),
+			PlaceDirectory.matchEnvironment(
+				{ name = "production", places = {}, devMinPlayers = 1 } :: any
+			)
+		)
+		Expect.equal(
+			MatchMapRules.minPlayers(keep, "Casual", impostor),
+			2,
+			"only the private-dev environment"
+		)
+	end,
+
+	["Hub PLAY in the dev universe reserves the dev Match place and travels there"] = function()
 		local hub = hubWithMatch()
 		hub.join(1)
 		local result = hub.request(1, "casual.join", {})
@@ -120,7 +252,7 @@ return {
 	end,
 
 	["Play Again: only after a Casual match closed, back through the Hub with the auto-join hint"] = function()
-		local hub, clock, stores = hubWithMatch()
+		local hub, clock, stores = hubWithMatch(PRIVATE_DEV)
 		hub.join(1)
 		hub.request(1, "casual.join", {})
 		local match = Fakes.platform({
@@ -128,15 +260,15 @@ return {
 			stores = stores,
 			role = "Match",
 			jobId = "match-1",
-			live = PRODUCTION,
+			live = PRIVATE_DEV,
 		})
 		local state =
-			MatchAdmission.identify(match.ctx, "psid-1", PRODUCTION) :: MatchAdmission.State
+			MatchAdmission.identify(match.ctx, "psid-1", PRIVATE_DEV) :: MatchAdmission.State
 		Expect.truthy(state, "the reserved server finds its directory entry")
 		Expect.equal(state.entry.mapId, "crooked_suburb")
 		match.server.match = state
 		match.join(1)
-		MatchAdmission.arrive(match.ctx, state, 1, PRODUCTION)
+		MatchAdmission.arrive(match.ctx, state, 1, PRIVATE_DEV)
 		state.phase = "Live"
 		Expect.equal(match.request(1, "casual.playAgain", {}).code, "NOT_AVAILABLE_HERE")
 		state.phase = "Closed"
@@ -148,7 +280,7 @@ return {
 		Expect.equal(call.data.autoJoin, true)
 		-- Back to the Hub without Play Again carries no hint.
 		match.join(2)
-		MatchAdmission.arrive(match.ctx, state, 2, PRODUCTION)
+		MatchAdmission.arrive(match.ctx, state, 2, PRIVATE_DEV)
 		local back = match.request(2, "hub.return", {})
 		Expect.truthy(back.ok, tostring(back.code))
 		local plain = match.ctx.teleport.calls[#match.ctx.teleport.calls]

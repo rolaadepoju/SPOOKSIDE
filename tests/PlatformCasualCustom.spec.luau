@@ -15,7 +15,11 @@ local MatchDirectory = require(Platform.MatchDirectory)
 local PlatformRuntime = require(Platform.PlatformRuntime)
 local SeatHolds = require(Platform.SeatHolds)
 
-local LIVE = LiveConfig.resolve(nil, { ["custom.allowDevMaps"] = true }, nil)
+-- The fakes' test environment: its Match place carries the dev maps (Matchmaking/MatchMapRules).
+local LIVE = LiveConfig.withEnvironment(
+	LiveConfig.resolve(nil, { ["custom.allowDevMaps"] = true }, nil),
+	Fakes.TEST_ENVIRONMENT
+)
 
 local function leaks(value: any, needle: string): boolean
 	if typeof(value) == "string" then

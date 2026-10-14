@@ -15,6 +15,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Platform = ServerScriptService.Server.Platform
 local AnalyticsService = require(ServerScriptService.Server.Analytics.AnalyticsService)
 local LiveConfigLoader = require(Platform.LiveConfigLoader)
+local LiveConfig = require(game:GetService("ReplicatedStorage").Shared.Flags.LiveConfig)
 local MatchAdmission = require(Platform.MatchAdmission)
 local MembershipService = require(Platform.MembershipService)
 local PlaceConfig = require(Platform.Roblox.PlaceConfig)
@@ -162,7 +163,15 @@ function PlatformSystem.start()
 		leaderboards = RobloxLeaderboards.new(),
 		reports = RobloxServices.reports("PlatformReports"),
 	}
-	local server = PlatformServer.new(ctx, role, loaded.config, nil, Random.new())
+	-- The universe's code-side match rules ride on the live config (Matchmaking/MatchMapRules).
+	local matchEnvironment = PlaceDirectory.matchEnvironment(environment)
+	local server = PlatformServer.new(
+		ctx,
+		role,
+		LiveConfig.withEnvironment(loaded.config, matchEnvironment),
+		nil,
+		Random.new()
+	)
 	running = server
 	local created = RemoteGateway.new(server, {
 		require(Platform.Handlers.PartyHandlers).routes(),
@@ -289,7 +298,13 @@ function PlatformSystem.start()
 		sinceReload += PlatformSystem.TICK_SECONDS
 		if sinceReload >= PlatformSystem.CONFIG_RELOAD_SECONDS then
 			sinceReload = 0
-			PlatformServer.setLive(server, LiveConfigLoader.load(configSource).config)
+			PlatformServer.setLive(
+				server,
+				LiveConfig.withEnvironment(
+					LiveConfigLoader.load(configSource).config,
+					matchEnvironment
+				)
+			)
 		end
 	end
 end

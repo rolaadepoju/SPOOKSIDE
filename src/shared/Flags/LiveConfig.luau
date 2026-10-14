@@ -58,10 +58,20 @@ export type Settings = {
 	},
 }
 
+-- Code-side rules of the universe this server runs in (Platform/Roblox/PlaceConfig through
+-- PlaceDirectory.matchEnvironment), attached with LiveConfig.withEnvironment. Never read from the
+-- PlatformLiveConfig document. Matchmaking/MatchMapRules reads it.
+export type Environment = {
+	name: string,
+	matchMaps: { [string]: boolean }?, -- the maps this environment's Match place builds
+	devMinPlayers: number?, -- private-dev test override (MatchMapRules.minPlayers)
+}
+
 export type Config = {
 	flags: FeatureFlags.Flags,
 	settings: Settings,
 	events: { string }, -- active live event ids
+	environment: Environment?, -- code-side universe rules (withEnvironment)
 }
 
 type Kind = "integer" | "number" | "boolean"
@@ -245,6 +255,21 @@ end
 -- The defaults with no overrides.
 function LiveConfig.default(): Config
 	return (LiveConfig.resolve(nil, nil, nil))
+end
+
+-- `config` with this universe's code-side environment rules attached (nil detaches them).
+function LiveConfig.withEnvironment(config: Config, environment: Environment?): Config
+	local copy = table.clone(config)
+	copy.environment = if environment
+		then table.freeze({
+			name = environment.name,
+			matchMaps = if environment.matchMaps
+				then table.freeze(table.clone(environment.matchMaps))
+				else nil,
+			devMinPlayers = environment.devMinPlayers,
+		})
+		else nil
+	return table.freeze(copy)
 end
 
 function LiveConfig.eventActive(config: Config, eventId: string): boolean

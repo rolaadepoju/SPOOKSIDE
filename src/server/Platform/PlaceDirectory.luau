@@ -15,6 +15,7 @@
 --
 -- Destinations always come from here (server config), never from a client payload.
 
+local LiveConfig = require(game:GetService("ReplicatedStorage").Shared.Flags.LiveConfig)
 local Ports = require(script.Parent.Ports)
 
 local PlaceDirectory = {}
@@ -88,6 +89,11 @@ export type Environment = {
 	name: string, -- "private-dev" today; "production" once the public experience exists
 	dataScope: string?, -- profile DataStore scope on live servers (nil = the default scope)
 	places: { [string]: any }, -- role table
+	-- The maps this universe's Match place builds and may run (Matchmaking/MatchMapRules). Absent =
+	-- production rules (live maps only).
+	matchMaps: { string }?,
+	-- Private dev universe only: managed matches start with this many players (test override).
+	devMinPlayers: number?,
 }
 
 local INERT = table.freeze({ Router = 0, Beginner = 0, Hub = 0, Match = 0 })
@@ -109,6 +115,33 @@ function PlaceDirectory.environmentFor(environments: { [any]: any }, gameId: num
 		return nil
 	end
 	return env :: Environment
+end
+
+-- The code-side match rules of an environment, for LiveConfig.withEnvironment. Nil = production
+-- rules. devMinPlayers only ever applies to the private dev universe.
+function PlaceDirectory.matchEnvironment(environment: Environment?): LiveConfig.Environment?
+	if not environment then
+		return nil
+	end
+	local maps: { [string]: boolean }? = nil
+	if typeof(environment.matchMaps) == "table" then
+		local set: { [string]: boolean } = {}
+		for _, id in environment.matchMaps :: { any } do
+			if typeof(id) == "string" then
+				set[id] = true
+			end
+		end
+		maps = set
+	end
+	local minPlayers = environment.devMinPlayers
+	return {
+		name = environment.name,
+		matchMaps = maps,
+		devMinPlayers = if environment.name == "private-dev"
+				and typeof(minPlayers) == "number"
+			then minPlayers
+			else nil,
+	}
 end
 
 -- The role table for the universe `gameId`: its environment's, or all slots 0 (inert).

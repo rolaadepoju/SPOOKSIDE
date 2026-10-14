@@ -15,7 +15,11 @@ local RankedRoster = require(Shared.Matchmaking.RankedRoster)
 local RankedStore = require(Platform.RankedStore)
 local SeatHolds = require(Platform.SeatHolds)
 
-local LIVE = LiveConfig.resolve(nil, { ["custom.allowDevMaps"] = true }, nil)
+-- The fakes' test environment: its Match place carries the dev maps (Matchmaking/MatchMapRules).
+local LIVE = LiveConfig.withEnvironment(
+	LiveConfig.resolve(nil, { ["custom.allowDevMaps"] = true }, nil),
+	Fakes.TEST_ENVIRONMENT
+)
 
 local function backend()
 	local clock = Fakes.clock()

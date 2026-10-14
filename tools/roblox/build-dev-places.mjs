@@ -46,6 +46,21 @@ const placeIdOf = (role) => {
 	return match ? match[1] : null;
 };
 
+// Every map the dev universe declares for its Match place (PlaceConfig matchMaps, the shared
+// Matchmaking/MatchMapRules contract) must have a builder in Maps/MapLoader, or the Hub would
+// reserve matches the Match place cannot build.
+const declared = (placeConfig.match(/matchMaps = {([^}]*)}/) || [null, ""])[1].match(/"([^"]+)"/g) || [];
+const loader = read("src/server/Maps/MapLoader.luau");
+for (const quoted of declared) {
+	const id = quoted.slice(1, -1);
+	if (!loader.includes(`\t${id} = build`)) {
+		problems.push(`PlaceConfig matchMaps lists ${id}, but Maps/MapLoader has no builder for it`);
+	}
+}
+if (declared.length === 0) {
+	problems.push("PlaceConfig private-dev declares no matchMaps: Current Game would be unavailable");
+}
+
 // The Studio-only persistence opt-in must never ship: memory in Studio, set per session only.
 const storeConfig = read("src/server/Profile/ProfileStoreConfig.luau");
 if (!/^ProfileStoreConfig\.STUDIO_MODE = "memory"\r?$/m.test(storeConfig)) {

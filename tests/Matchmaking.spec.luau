@@ -11,7 +11,12 @@ local RankedRoster = require(Shared.Matchmaking.RankedRoster)
 local ReconnectSessions = require(Shared.Sessions.ReconnectSessions)
 
 -- Dev maps on, so the greybox arena stands in for a live production map.
-local CONFIG = LiveConfig.resolve(nil, { ["custom.allowDevMaps"] = true }, nil)
+-- A test environment whose Match place carries the greybox arena (Matchmaking/MatchMapRules).
+local TEST_ENVIRONMENT = { name = "test", matchMaps = { greybox_arena = true } }
+local CONFIG = LiveConfig.withEnvironment(
+	LiveConfig.resolve(nil, { ["custom.allowDevMaps"] = true }, nil),
+	TEST_ENVIRONMENT
+)
 
 local function listing(id: string, overrides: { [string]: any }?): CasualMatchRegistry.Listing
 	local record: { [string]: any } = {
@@ -150,7 +155,7 @@ return {
 		)
 		Expect.equal(
 			CasualMatchRegistry.evaluate(
-				listing("m-planned1", { map = "unknown_map" }),
+				listing("m-planned1", { map = "crooked_suburb" }),
 				SOLO,
 				CONFIG,
 				now
@@ -222,14 +227,9 @@ return {
 		)
 		Expect.equal(decision.kind, "create")
 		Expect.equal(decision.modeId, "keep_the_pumpkin")
-		Expect.equal(decision.mapId, "crooked_suburb", "the live map comes first")
-		-- Production defaults: the live map only.
-		local live = CasualMatchRegistry.select({}, SOLO, LiveConfig.default(), 105)
-		Expect.equal(live.kind, "create")
-		Expect.equal(live.mapId, "crooked_suburb")
-		-- With the only live map switched off, the Hub is told it cannot create one.
-		local off = LiveConfig.resolve({ map_crooked_suburb = false }, nil, nil)
-		local none = CasualMatchRegistry.select({}, SOLO, off, 105)
+		Expect.equal(decision.mapId, "greybox_arena")
+		-- With no live map (production defaults today) the Hub is told it cannot create one.
+		local none = CasualMatchRegistry.select({}, SOLO, LiveConfig.default(), 105)
 		Expect.equal(none.kind, "unavailable")
 		Expect.equal(none.reason, "noPlayableMap")
 	end,
@@ -253,15 +253,14 @@ return {
 			nil,
 			{ ["custom.allowDevMaps"] = true, ["casual.joinCutoffSeconds"] = 150 },
 			nil
-		)
+		) -- the cut-off needs no environment
 		Expect.equal(CasualMatchRegistry.joinCutoffSeconds(strict), 150)
 	end,
 
 	["join-in-progress can be switched off live"] = function()
-		local off = LiveConfig.resolve(
-			{ joinInProgress = false },
-			{ ["custom.allowDevMaps"] = true },
-			nil
+		local off = LiveConfig.withEnvironment(
+			LiveConfig.resolve({ joinInProgress = false }, { ["custom.allowDevMaps"] = true }, nil),
+			TEST_ENVIRONMENT
 		)
 		Expect.equal(
 			CasualMatchRegistry.evaluate(

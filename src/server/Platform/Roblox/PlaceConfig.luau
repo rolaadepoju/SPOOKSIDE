@@ -30,6 +30,12 @@ return table.freeze({
 	[PRIVATE_DEV_UNIVERSE] = table.freeze({
 		name = "private-dev",
 		dataScope = "dev",
+		-- The maps the dev Match place builds (Maps/MapLoader; default.project.json carries the kit).
+		-- Matchmaking/MatchMapRules lets Casual run exactly these here, so production stays strict.
+		matchMaps = { "crooked_suburb" },
+		-- TEST OVERRIDE (private dev only, remove for closed tests with several accounts): managed
+		-- Casual matches start with one player, so one developer can run Hub → Match → Hub alone.
+		devMinPlayers = 1,
 		places = table.freeze({
 			Router = 102083241386412, -- the universe's start place
 			Beginner = 117252960645693,
