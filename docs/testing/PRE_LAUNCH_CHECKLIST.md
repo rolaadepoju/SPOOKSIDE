@@ -22,6 +22,7 @@ Things that must be true before any public or larger test. Each item names its s
 
 - [ ] Figma approval of every P0 screen; the code screens rebuilt to the frames ([FIGMA_PRIORITY_SLICE](../reconciliation/FIGMA_PRIORITY_SLICE.md) §8–9).
 - [ ] The hero pumpkin imported and checked in Studio lighting ([hero-pumpkin](../art/objective/hero-pumpkin.md)).
+- [ ] The Hub Gate imported and integrated into `HubPlaza`: colliders, PLAY at the portal, light, live board ([hub-gate](../art/hub/hub-gate.md)).
 - [ ] Final environments replace the dev Hub plaza, the woods-gate stand-in and the Beginner greybox yard.
 - [ ] Audio approved and implemented on the four SoundGroups ([audio-brief](../art/audio-brief.md)).
 

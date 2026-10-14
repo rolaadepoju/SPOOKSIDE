@@ -50,7 +50,7 @@ The table above is the reconciliation snapshot at `2bd7ab8` and is kept as writt
 | Casual maps | One rule for Hub and Match server (`Matchmaking/MatchMapRules`); the private dev universe offers `crooked_suburb` through code-side `PlaceConfig` `matchMaps`; `MapCatalog` stays `planned` for production | `MatchMapRules.luau`, `PlaceConfig.luau` |
 | Crooked Suburb | Built by the production `Maps/MapLoader` (the DEV builder now calls it); a Match server builds its reserved map | `src/server/Maps/MapLoader.luau` |
 | Production client UI | **P0 slice screens implemented** in code with the Midnight Paper & Ink tokens (Hub HUD, PLAY / Current Game, first pick, tutorial prompt, loadout + Ready, Keep HUD, Top 3, scoreboard, rewards, Play again / Back to Spookside, Settings). **Not Figma-approved**; cut corners and final type wait for Figma | `src/client/UI/` |
-| Hub place | A **dev** Hub plaza assembled from Crooked Suburb kit pieces with a stand-in Gate (`TEMP_GateStandIn`) and a PLAY prompt; not the final Hub | `src/server/Maps/HubPlaza.luau` |
+| Hub place | A **dev** Hub plaza assembled from Crooked Suburb kit pieces with a stand-in Gate (`TEMP_GateStandIn`) and a PLAY prompt; not the final Hub. The hero **Gate is modeled** in Blender on the CS_Kit2 atlas (6,254 tris, validated) but **not imported or integrated** | `src/server/Maps/HubPlaza.luau`, [hub-gate](../art/hub/hub-gate.md) |
 | Tutorial | **Fed**: `TutorialSystem` observes server state on Beginner places; Level 5+ can skip on the Hub | `src/server/Systems/TutorialSystem.luau` |
 | Beginner servers | Run consecutive rounds (new matchId each) | `Match/MatchCycle.luau` |
 | Forced-drop challenges | Werewolf-tagged only (D-07 implemented) | `ChallengeCatalog.luau` |

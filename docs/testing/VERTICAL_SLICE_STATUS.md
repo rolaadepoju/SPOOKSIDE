@@ -37,6 +37,6 @@ The first complete player-facing loop, step by step, with how far each step is p
 ## Manual actions for the developer
 
 1. Run the morning live test with one account ([MORNING_LIVE_TEST](MORNING_LIVE_TEST.md)) and report PASS/FAIL per step with the F9 lines.
-2. When ready, import the hero pumpkin under RolaWorks ([hero-pumpkin](../art/objective/hero-pumpkin.md)). This is an upload, so it is your call.
+2. When ready, import the hero pumpkin ([hero-pumpkin](../art/objective/hero-pumpkin.md)) and the Hub Gate ([hub-gate](../art/hub/hub-gate.md)) under RolaWorks. These are uploads, so they are your call.
 3. Approve or redirect the audio brief ([audio-brief](../art/audio-brief.md)).
 4. Decide whether to merge the review branch `cloud/overnight-slice-review` (docs only).
