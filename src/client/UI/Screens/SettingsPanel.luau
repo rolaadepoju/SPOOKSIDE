@@ -82,8 +82,8 @@ function SettingsPanel.open(onClosed: (() -> ())?)
 			onClosed()
 		end
 	end
-	Kit.openModal("settings", finish)
 	local root = Kit.root(gui)
+	Kit.openModal("settings", finish, root)
 	local scrim = Instance.new("Frame")
 	scrim.BackgroundColor3 = C.ink950
 	scrim.BackgroundTransparency = 0.3

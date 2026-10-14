@@ -30,7 +30,7 @@ Things that must be true before any public or larger test. Each item names its s
 
 - [ ] An analytics sink chosen and implemented. Until then nothing is delivered ([ANALYTICS_AUDIT](ANALYTICS_AUDIT.md)).
 - [ ] Quality tiers and a device pass on PC, console, a phone and a low-end phone ([PERF_SNAPSHOT_2026-10-14](PERF_SNAPSHOT_2026-10-14.md)).
-- [ ] Gamepad focus maps, the console title-safe pass and the phone thumb-zone review (review P2-9).
+- [ ] Gamepad focus maps, a physical-gamepad pass (menus trap focus and return it in code; review P2-9), the console title-safe pass and the phone thumb-zone review.
 
 ## Dev tools that must stay inert in production
 

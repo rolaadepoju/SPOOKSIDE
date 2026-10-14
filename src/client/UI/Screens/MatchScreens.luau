@@ -155,7 +155,7 @@ local function loadoutSelect(quick: boolean)
 	local frame = newLayer("Loadout")
 	-- A blocking menu: gameplay input waits. B on the quick (join-in-progress) loadout jumps in
 	-- with the current pick; the match loadout has its own timer and READY.
-	Kit.openModal("loadout", if quick then clearLayer else nil)
+	Kit.openModal("loadout", if quick then clearLayer else nil, frame)
 	local scrim = Instance.new("Frame")
 	scrim.BackgroundColor3 = C.ink950
 	scrim.BackgroundTransparency = 0.35

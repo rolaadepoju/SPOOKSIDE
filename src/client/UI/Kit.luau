@@ -12,6 +12,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local Theme = require(script.Parent.Theme)
 
@@ -107,7 +108,14 @@ end
 -- off, so gamepad B never dashes behind a menu, and B is Back: it closes the top menu (or does
 -- nothing on a menu that must be answered, like the first pick). Gameplay input returns with the
 -- last menu. B stays Dash in gameplay; nothing is remapped.
-type Modal = { id: string, onBack: (() -> ())? }
+-- Gamepad focus (review P2-9): a menu's root is a selection group that stops at its edges, so
+-- focus never wanders to buttons behind it, and closing a menu puts focus back where it was.
+type Modal = {
+	id: string,
+	onBack: (() -> ())?,
+	root: GuiObject?,
+	returnFocus: GuiObject?,
+}
 local modals: { Modal } = {}
 local BACK_ACTION = "SpooksideMenuBack"
 local GAMEPLAY_CONTEXT = "GameplayInput"
@@ -146,27 +154,51 @@ Players.LocalPlayer.ChildAdded:Connect(function(child: Instance)
 	end
 end)
 
+local function usable(object: GuiObject?): boolean
+	return object ~= nil and object:IsDescendantOf(game) and object.Visible
+end
+
 -- A blocking menu opened: gameplay input pauses; `onBack` (B) closes it, if it can be closed.
-function Kit.openModal(id: string, onBack: (() -> ())?)
+-- `root` (the menu's frame) keeps gamepad focus inside the menu while it is open.
+function Kit.openModal(id: string, onBack: (() -> ())?, root: GuiObject?)
+	local returnFocus = GuiService.SelectedObject
 	for index = #modals, 1, -1 do
 		if modals[index].id == id then
+			-- Reopened in place (a panel swapped for another): focus still returns to the start.
+			returnFocus = modals[index].returnFocus
 			table.remove(modals, index)
 		end
 	end
-	table.insert(modals, { id = id, onBack = onBack })
+	if root then
+		root.SelectionGroup = true
+		root.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
+		root.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
+		root.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
+		root.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
+	end
+	table.insert(modals, { id = id, onBack = onBack, root = root, returnFocus = returnFocus })
 	syncModalInput()
 end
 
 function Kit.closeModal(id: string)
-	local changed = false
+	local closed: Modal? = nil
 	for index = #modals, 1, -1 do
 		if modals[index].id == id then
-			table.remove(modals, index)
-			changed = true
+			closed = table.remove(modals, index)
 		end
 	end
-	if changed then
-		syncModalInput()
+	if not closed then
+		return
+	end
+	syncModalInput()
+	-- Focus goes back where it was, unless the player already moved it somewhere still on screen.
+	local selected = GuiService.SelectedObject
+	local root = closed.root
+	local stranded = selected == nil
+		or not usable(selected)
+		or (root ~= nil and (selected == root or selected:IsDescendantOf(root)))
+	if stranded then
+		GuiService.SelectedObject = if usable(closed.returnFocus) then closed.returnFocus else nil
 	end
 end
 
@@ -433,9 +465,14 @@ function Kit.button(o: ButtonOptions): Button
 	}
 end
 
--- Gamepad and console focus on a screen's main action (§ focus: every screen has a start).
+-- Gamepad and console focus on a screen's main action (§ focus: every screen has a start). Also
+-- for a PC player whose last input was a gamepad, so focus is never lost after a menu closes.
 function Kit.focus(button: GuiObject)
-	if GuiService:IsTenFootInterface() or GuiService.SelectedObject ~= nil then
+	if
+		GuiService:IsTenFootInterface()
+		or GuiService.SelectedObject ~= nil
+		or string.find(UserInputService:GetLastInputType().Name, "Gamepad", 1, true) ~= nil
+	then
 		GuiService.SelectedObject = button
 	end
 end
