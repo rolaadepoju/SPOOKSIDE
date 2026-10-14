@@ -8,6 +8,13 @@
 --
 -- WinMatch is deliberately absent from the pool: a single win in a 16-player lobby is out of
 -- reach for many genuine players on a given day, so Top 3 stands in for "play to win".
+--
+-- Forced drops are Werewolf-only in Keep the Pumpkin (an uncarried Pounce is the only heavy hit a
+-- carrier can receive; docs/reconciliation/CANONICAL_STATE.md §5, decision D-07), so the one
+-- forced-drop challenge is Werewolf-tagged (easy slot, monster weight) and the universal slots use
+-- steals, recoveries (snatching a loose pumpkin, which every monster can do) and possession.
+-- Recovery targets keep each slot's expected match count (tools/balance: 0.7 recoveries per
+-- match against 1.4 forced drops).
 
 local Shared = script.Parent.Parent
 local ChallengeConfig = require(Shared.Economy.ChallengeConfig)
@@ -45,8 +52,15 @@ local ENTRIES: { ChallengeEntry } = {
 	-- Easy daily: one short session.
 	{ id = "d_e_complete_2", class = "easyDaily", event = "CompleteMatch", target = 2 },
 	{ id = "d_e_possess_20", class = "easyDaily", event = "PossessionSeconds", target = 20 },
-	{ id = "d_e_drop_2", class = "easyDaily", event = "ForcedDrop", target = 2 },
+	{ id = "d_e_recover_1", class = "easyDaily", event = "Recover", target = 1 },
 	{ id = "d_e_steal_1", class = "easyDaily", event = "Steal", target = 1 },
+	{
+		id = "d_e_werewolf_drop_2",
+		class = "easyDaily",
+		event = "ForcedDrop",
+		target = 2,
+		monster = "werewolf",
+	},
 	{
 		id = "d_e_werewolf_1",
 		class = "easyDaily",
@@ -79,19 +93,19 @@ local ENTRIES: { ChallengeEntry } = {
 	{ id = "d_n_complete_5", class = "normalDaily", event = "CompleteMatch", target = 5 },
 	{ id = "d_n_top3_1", class = "normalDaily", event = "TopThree", target = 1 },
 	{ id = "d_n_possess_60", class = "normalDaily", event = "PossessionSeconds", target = 60 },
-	{ id = "d_n_drop_5", class = "normalDaily", event = "ForcedDrop", target = 5 },
+	{ id = "d_n_recover_3", class = "normalDaily", event = "Recover", target = 3 },
 	{ id = "d_n_steal_3", class = "normalDaily", event = "Steal", target = 3 },
 	-- Hard daily: a longer session or a strong one.
 	{ id = "d_h_complete_10", class = "hardDaily", event = "CompleteMatch", target = 10 },
 	{ id = "d_h_top3_3", class = "hardDaily", event = "TopThree", target = 3 },
 	{ id = "d_h_possess_150", class = "hardDaily", event = "PossessionSeconds", target = 150 },
-	{ id = "d_h_drop_10", class = "hardDaily", event = "ForcedDrop", target = 10 },
+	{ id = "d_h_recover_5", class = "hardDaily", event = "Recover", target = 5 },
 	{ id = "d_h_steal_6", class = "hardDaily", event = "Steal", target = 6 },
 	-- Weekly.
 	{ id = "w_complete_12", class = "weekly", event = "CompleteMatch", target = 12 },
 	{ id = "w_top3_3", class = "weekly", event = "TopThree", target = 3 },
 	{ id = "w_possess_200", class = "weekly", event = "PossessionSeconds", target = 200 },
-	{ id = "w_drop_12", class = "weekly", event = "ForcedDrop", target = 12 },
+	{ id = "w_recover_6", class = "weekly", event = "Recover", target = 6 },
 	{ id = "w_steal_8", class = "weekly", event = "Steal", target = 8 },
 	-- Team modes (selected only while the mode is playable).
 	{
@@ -137,6 +151,10 @@ local ChallengeCatalog = {}
 ChallengeCatalog.POOL = POOL
 ChallengeCatalog.define = define
 
+-- The monsters that can force a drop in Keep the Pumpkin today (Werewolf's uncarried Pounce).
+-- A forced-drop challenge outside a team mode must name one of them.
+ChallengeCatalog.FORCED_DROP_MONSTERS = table.freeze({ werewolf = true } :: { [string]: boolean })
+
 function ChallengeCatalog.validate(pool: { ChallengeDef }): { string }
 	local problems = {}
 	local ids: { [string]: boolean } = {}
@@ -163,6 +181,13 @@ function ChallengeCatalog.validate(pool: { ChallengeDef }): { string }
 		end
 		if def.monster and not MonsterCatalog.get(def.monster) then
 			table.insert(problems, def.id .. ": unknown monster")
+		end
+		if
+			def.event == "ForcedDrop"
+			and def.mode == nil
+			and not (def.monster and ChallengeCatalog.FORCED_DROP_MONSTERS[def.monster])
+		then
+			table.insert(problems, def.id .. ": forced drops need a monster that can force one")
 		end
 		for _, problem in RewardClaim.problems(def.rewards, false) do
 			table.insert(problems, def.id .. ": " .. problem)

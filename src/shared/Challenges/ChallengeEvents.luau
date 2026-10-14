@@ -13,6 +13,7 @@ export type EventName =
 	| "PossessionSeconds"
 	| "ForcedDrop"
 	| "Steal"
+	| "Recover"
 	| "Capture"
 	| "Return"
 	| "BankPumpkin"
@@ -35,6 +36,7 @@ ChallengeEvents.NAMES = table.freeze({
 	"PossessionSeconds",
 	"ForcedDrop",
 	"Steal",
+	"Recover",
 	"Capture",
 	"Return",
 	"BankPumpkin",
@@ -55,6 +57,7 @@ function ChallengeEvents.fromMatch(result: MatchResult.Result, entry: MatchResul
 		PossessionSeconds = math.floor(entry.possession),
 		ForcedDrop = entry.forcedDrops,
 		Steal = entry.steals,
+		Recover = entry.recoveries,
 		Capture = modeStats.captures or 0,
 		Return = modeStats.returns or 0,
 		BankPumpkin = modeStats.banked or 0,

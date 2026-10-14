@@ -249,4 +249,68 @@ return {
 		Expect.equal(writes[1].boardId, "ranked_rp")
 		Expect.equal(writes[1].aggregate, "set")
 	end,
+
+	["forced drops are Werewolf-only; recoveries count for every monster (D-07)"] = function()
+		local forcedDrop = 0
+		for _, def in ChallengeCatalog.POOL do
+			if def.event == "ForcedDrop" then
+				forcedDrop += 1
+				Expect.equal(def.monster, "werewolf", def.id)
+				Expect.equal(def.class, "easyDaily", def.id)
+			end
+		end
+		Expect.equal(forcedDrop, 1)
+		local universal = ChallengeCatalog.define({
+			id = "d_any_drop_2",
+			class = "easyDaily",
+			event = "ForcedDrop",
+			target = 2,
+		})
+		Expect.truthy(
+			table.find(
+				ChallengeCatalog.validate({ universal }),
+				"d_any_drop_2: forced drops need a monster that can force one"
+			) ~= nil
+		)
+
+		local pool = {
+			ChallengeCatalog.define({
+				id = "d_werewolf_drop_2",
+				class = "easyDaily",
+				event = "ForcedDrop",
+				target = 2,
+				monster = "werewolf",
+			}),
+			ChallengeCatalog.define({
+				id = "d_recover_1",
+				class = "normalDaily",
+				event = "Recover",
+				target = 1,
+			}),
+		}
+		local profile = ProfileSchema.default()
+		local witch = match("Casual", "m-witch-01", {
+			score = 45,
+			possession = 45,
+			monster = "witch",
+			attack = "hex_gust",
+			forcedDrops = 3,
+			recoveries = 1,
+		})
+		Expect.deepEqual(
+			ChallengeService.applyMatch(profile, 1, witch, grantsFor(witch), NOW, pool),
+			{ "d_recover_1" },
+			"a Witch's recovery counts; its forced drops do not"
+		)
+		Expect.equal(profile.Challenges.Daily.Progress.d_werewolf_drop_2, nil)
+		local werewolf = match("Casual", "m-werewolf-01", {
+			score = 45,
+			possession = 45,
+			forcedDrops = 2,
+		})
+		Expect.deepEqual(
+			ChallengeService.applyMatch(profile, 1, werewolf, grantsFor(werewolf), NOW, pool),
+			{ "d_werewolf_drop_2" }
+		)
+	end,
 }

@@ -95,7 +95,7 @@ Copy rules: never "Keep playing to…", "Only X more minutes!", "Don't stop now"
 - Daily and weekly challenges count semantic events from **official** matches (Casual, Ranked, Beginner). **Custom games never count** (LOCKED); the Challenges screen footer and the Customs create screen both say so.
 - No challenge can require Robux, a paid cosmetic or Premium (LOCKED, `ChallengeCatalog.validate`).
 - No challenge rewards losing, feeding or attack spam; win-only challenges are excluded ([[ECONOMY]] §10).
-- **Monster fairness caveat:** forced-drop challenges are effectively Werewolf-only today ([UX_SPEC_INDEX](UX_SPEC_INDEX.md) D-06). Until gameplay or the pool changes, the card for such a challenge shows a Werewolf face icon as a hint, so nobody grinds a Witch at an impossible goal (Q-15).
+- **Monster fairness:** forced drops are Werewolf-only today ([UX_SPEC_INDEX](UX_SPEC_INDEX.md) D-06). In Keep the Pumpkin forced-drop challenges are Werewolf-tagged (easy slot, quarter weight; `d_e_werewolf_drop_2`); universal slots use steal, recovery and possession goals; team modes may use carrier-stop goals (decision D-07, `ChallengeCatalog.validate` rejects an untagged one). The card shows the Werewolf face icon like every monster-tagged challenge, so nobody grinds a Witch at an impossible goal.
 - Assignment (economy branch, BASELINE CANDIDATE): each day one **easy**, one **normal**, one **hard** daily; each week three **weeklies**. Rewards come from the class (e.g. easy 25 Coins + 300 Pass XP; weekly 150 Coins + 1,500 Pass XP).
 
 ### 4.2 Layout
