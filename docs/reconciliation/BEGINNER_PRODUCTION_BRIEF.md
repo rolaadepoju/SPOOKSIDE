@@ -41,12 +41,12 @@ Never: a grey box, floating 3D arrows (except the L3 fallback), text walls, Tool
 
 ## 4. 16-player support
 
-- **Up to 16 learners at once** (a fresh server filling with new players). 16 `YardSpawn` points in a crescent on the porch and lawn, facing the lantern path.
+- **The server ceiling is 16 players in total**, split between the Yard and the match street. The Yard must handle all 16 at once (a fresh server filling with new players): 16 `YardSpawn` points in a crescent on the porch and lawn, facing the lantern path.
 - **Personal practice objects** (F-11): each learner gets their own practice pumpkin and their own reaction state at each station. Other learners' objects render translucent for them. Station props (scarecrows, fence, wheelbarrow) are shared meshes with per-learner reactions played on that learner's client.
 - **No player-to-player knockback in the Yard**; learners can see each other (it feels alive) but cannot shove, steal or block each other.
 - **Not rostered:** a learner is added to the Beginner match only after the `practice` stage completes and they pass the gate.
 - **Practice pumpkins need N objective instances in one simulation**, each owned by one learner. That is the same capability Capture and Hoard need ([TEAM_MODE_IMPLEMENTATION_HANDOFF](../modes/TEAM_MODE_IMPLEMENTATION_HANDOFF.md) Phase C, "N objectives"), so building it once serves both.
-- Performance worst case: 16 learners, 16 practice pumpkins, up to 16 personal fuses, plus a 16-player match on the street in the same place. Measured in [CLOSED_TEST_QA_PLAN](CLOSED_TEST_QA_PLAN.md) §3.
+- Performance cases (16 players in total): all 16 in the Yard (16 practice pumpkins, up to 16 personal fuses); and a split such as 6 learners in the Yard while 10 play the match on the street. Measured in [CLOSED_TEST_QA_PLAN](CLOSED_TEST_QA_PLAN.md) §3.
 
 ## 5. Attack demonstration station (canonical contract)
 
@@ -143,4 +143,4 @@ No Beginner-only rules (Beginner matches use the same Keep rules, [NEXT_PLAYABLE
 - A fresh profile completes the Yard as each of the four monsters on keyboard, emulated touch and gamepad; the Ghost completes `attack` without hitting anything.
 - Four learners in the Yard at once cannot affect each other; a learner in the Yard is never rostered; a Lit Fuse burst never leaves the Ring.
 - Every visible asset in the Yard is a Blender mesh (code-built geometry only for colliders, markers and volumes).
-- With 16 learners and a 16-player match on the street, server step time and client frame time stay within the targets in [CLOSED_TEST_QA_PLAN](CLOSED_TEST_QA_PLAN.md) §3.
+- With 16 players in the Yard, and with a Yard/match split of 16 players in total, server step time and client frame time stay within the targets in [CLOSED_TEST_QA_PLAN](CLOSED_TEST_QA_PLAN.md) §3.
