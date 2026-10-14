@@ -209,7 +209,7 @@ No shared intro or countdown is replayed and current players are never interrupt
 | `JIP-02` Safe spawn | Spawned by `SpawnResolver.pickSafe` | Ink wipe straight to the gameplay camera behind the player; a faint candle shimmer on the player during spawn protection (TUNABLE) | Play | Protection ends | n/a | Reduced Flash: shimmer is a static outline |
 | `JIP-03` Match-in-progress overlay | First 3 s after spawn | Top banner: map name, mode, `Match in progress · 2:10 left`, and the leader's progress `Leader 31 / 45` | None | Fades after 3 s | n/a | Phone: compact one-line banner under the score bar |
 
-Edge: if the match passes the join cut-off or ends while the player travels, the match refuses them and they return to the Hub with `That game just ended. PLAY for the next one.` (`ERR-08`).
+Edge: the Hub stops offering a Live match 99 s before it ends (the 84 s participation floor plus a 15 s travel margin, `CasualMatchRegistry.joinCutoffSeconds`). If the match passes the floor or ends while the player travels, the Match server refuses them (`MatchAdmission`, `joinCutoff`) and they return to the Hub with `That game just ended. PLAY for the next one.` (`ERR-08`).
 
 ### 7.4 Parties and the Current Game
 

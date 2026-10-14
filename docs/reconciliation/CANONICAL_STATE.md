@@ -39,6 +39,22 @@ Status words on this page: **IMPLEMENTED** (in code, headless-tested), **STUDIO-
 
 **Bottom line.** The server-side game is far ahead of everything a player sees. The loop runs in Studio as a server process with no UI, on a DEV-assembled map, with a placeholder pumpkin, and no place routing outside Studio yet.
 
+### Since this snapshot (overnight run, 2026-10-14, `integration/full-production`)
+
+The table above is the reconciliation snapshot at `2bd7ab8` and is kept as written. These rows have changed since; the fix-by-fix trace is in [OVERNIGHT_SLICE_REVIEW_STATUS](../reviews/OVERNIGHT_SLICE_REVIEW_STATUS_2026-10-14.md).
+
+| Area | Now | Evidence |
+|---|---|---|
+| Session-locked persistence | Real-DataStore checks 1–5, 7, 8, 10–12 and S/O/N/C/R/M **PASS** in Studio against live services; 6 was replaced by the stale-lease takeover (S), 9 has no developer product to test, 13 is headless only | [PERSISTENCE_STUDIO_VERIFICATION](../testing/PERSISTENCE_STUDIO_VERIFICATION.md) |
+| Platform layer | **Active on the private dev universe** (GameId 10770745836): `PlaceConfig` holds the four dev place ids. Router → Beginner passed live; Hub → Match → Hub is code-complete and Studio-checked per place, **not live-verified** | `PlaceConfig.luau`, [PLATFORM_STUDIO_VERIFICATION](../testing/PLATFORM_STUDIO_VERIFICATION.md) |
+| Casual maps | One rule for Hub and Match server (`Matchmaking/MatchMapRules`); the private dev universe offers `crooked_suburb` through code-side `PlaceConfig` `matchMaps`; `MapCatalog` stays `planned` for production | `MatchMapRules.luau`, `PlaceConfig.luau` |
+| Crooked Suburb | Built by the production `Maps/MapLoader` (the DEV builder now calls it); a Match server builds its reserved map | `src/server/Maps/MapLoader.luau` |
+| Production client UI | **P0 slice screens implemented** in code with the Midnight Paper & Ink tokens (Hub HUD, PLAY / Current Game, first pick, tutorial prompt, loadout + Ready, Keep HUD, Top 3, scoreboard, rewards, Play again / Back to Spookside, Settings). **Not Figma-approved**; cut corners and final type wait for Figma | `src/client/UI/` |
+| Hub place | A **dev** Hub plaza assembled from Crooked Suburb kit pieces with a stand-in Gate (`TEMP_GateStandIn`) and a PLAY prompt; not the final Hub | `src/server/Maps/HubPlaza.luau` |
+| Tutorial | **Fed**: `TutorialSystem` observes server state on Beginner places; Level 5+ can skip on the Hub | `src/server/Systems/TutorialSystem.luau` |
+| Beginner servers | Run consecutive rounds (new matchId each) | `Match/MatchCycle.luau` |
+| Forced-drop challenges | Werewolf-tagged only (D-07 implemented) | `ChallengeCatalog.luau` |
+
 ## 1. Playtime
 
 **Canonical rule (IMPLEMENTED).** Playtime counts **active official match time only**. A match entry earns playtime when it is an official match (Casual, including Beginner matches, or Ranked), the player finished it with active participation (`grants.xp`), and only for the seconds played from `Live`. The seconds are scaled by the engagement factor (0.25–1), capped at 600 per match, and credited once at settlement under `match:<MatchId>:playtime`. **Nothing else counts:** not the Hub, not the Beginner Yard or free play, not the Router, not Customs, not AFK, not an anti-AFK jiggler, not passive or absent match entries.
@@ -106,7 +122,7 @@ Light hits never drop the pumpkin; no Fumble logic exists in `src/`.
 |---|---|---|
 | Keep the Pumpkin rules | **Unchanged.** Heavy hit drops, light never does; Lit Fuse is the universal possession rotator. No Fumble in Keep unless separately approved | BASELINE (current runtime) |
 | Tutorial | Teach the universal truth: the pumpkin comes loose, whoever is closest snatches it ([FTUE_AND_BEGINNER](../ux/FTUE_AND_BEGINNER.md) §4.10, already correct). Werewolf alone gets the extra "Pounce the carrier" line. `TIP-04` "Heavy hits knock it loose!" stays (it describes being hit) | SPECIFIED |
-| Challenges | Take forced-drop challenges out of the **universal** Keep pool. Keep them only as Werewolf-tagged monster challenges (the easy-slot, quarter-weight rule that already exists) and, once team modes exist, as team-mode "carrier stop" challenges where any monster can cause a Fumble. Replace the universal slots with steal / recover / possession goals | DECISION (economy lane owns the pool) |
+| Challenges | Take forced-drop challenges out of the **universal** Keep pool. Keep them only as Werewolf-tagged monster challenges (the easy-slot, quarter-weight rule that already exists) and, once team modes exist, as team-mode "carrier stop" challenges where any monster can cause a Fumble. Replace the universal slots with steal / recover / possession goals | IMPLEMENTED 2026-10-14 (`ChallengeCatalog`: `d_e_werewolf_drop_2` plus `Recover` goals; `validate` rejects an untagged one; balance completion within the documented bands) |
 | Economy and Ranked | Keep the objective-XP and contribution weights for now; add per-monster XP/hour, Coins/hour and RP-contribution telemetry; re-weight only if the Werewolf gap is material. Ask the economy lane to make the simulator's forced-drop rate per monster | NEEDS TELEMETRY |
 | Capture and Hoard | Fumble rule (§6) makes every monster able to stop a carrier | BASELINE CANDIDATE |
 | Monster balance | Measure per-monster win rate, possession share and steal share in Keep before considering any non-Werewolf drop option | NEEDS TELEMETRY |
@@ -337,7 +353,7 @@ Ranked by how soon they block work. Recommendations are in the linked sections.
 | D-04 | Lone new player fallback (Q-23): Beginner minimum and what a solo learner does | Phase 2 | Start at 2; after 90 s alone in the Yard, offer a Casual match with Beginner tips |
 | D-05 | First monster pick before the Yard (Q-02) | Phase 2 | Pick first |
 | D-06 | Beginner join-in-progress (Q-06) | Phase 2 | Yes, Casual rules |
-| D-07 | Forced-drop challenges out of the universal Keep pool (Q-15) | Enabling Challenges | Yes (§5) |
+| D-07 | Forced-drop challenges out of the universal Keep pool (Q-15) | Enabling Challenges | Yes (§5); implemented 2026-10-14 |
 | D-08 | Display font (Q-22) with the testing policy constraint | Figma approval | Provisional internal pick, kid test in CT-1 |
 | D-09 | LAST LIGHT for Capture overtime (+ Last Stand label) | Capture copy, not the slice | Yes (§9) |
 | D-10 | Coins for Robux | Monetization, not the slice | No through Season 1 |

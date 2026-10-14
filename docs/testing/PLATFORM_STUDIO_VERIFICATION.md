@@ -29,7 +29,7 @@ What the cloud session could NOT prove headlessly about the platform layer (`src
 ## 3. Teleports (`RobloxServices.teleport`, `TeleportCoordinator`)
 
 - [ ] Hub → Casual (reserved server) with a party of 2 arrives together; teleport data arrives as a hint only.
-- [ ] Router → Beginner (level 1–4) and Router → Hub (5+); Beginner graduation → Hub. (Router → Beginner seen once on live servers, 2026-10-14, pre-fix build: [[PERSISTENCE_STUDIO_VERIFICATION]] "First live Roblox Player test"; retest pending.)
+- [ ] Router → Beginner (level 1–4) and Router → Hub (5+); Beginner graduation → Hub. **Router → Beginner PASSED live** (developer retest, 2026-10-14, [[PERSISTENCE_STUDIO_VERIFICATION]]). Router → Hub (Level 5 through `/spk test-level5`) and graduation are **not yet run live**: first steps of [[MORNING_LIVE_TEST]].
 - [ ] `TeleportInitFailed` fires the coordinator's failure path (simulate with an invalid access code): Casual seats are released, the player sees `TELEPORT_FAILED`, a retry works.
 - [ ] A player who left mid-teleport does not leave a pending entry (no stuck `TELEPORT_IN_PROGRESS`).
 - [ ] Teleport to a place not in PlaceConfig is refused before any engine call.
@@ -80,3 +80,31 @@ What the cloud session could NOT prove headlessly about the platform layer (`src
 - [ ] Season boundaries: with `seasonId`/`currentPass` set in the environment, a profile from the previous season is rolled over exactly once across two server joins.
 - [ ] Party queue: a team-Ranked party member leaving cancels the ticket for everyone (`ranked/queue` key gone).
 - [ ] `PlatformClient` (client) can call `query.state` and receives `queue`/`party` pushes on PC, mobile and console clients.
+
+## 11. Overnight vertical slice (2026-10-14)
+
+The Hub → Match → Hub code path, prepared on `integration/full-production`. Review findings and their status: [OVERNIGHT_SLICE_REVIEW_STATUS](../reviews/OVERNIGHT_SLICE_REVIEW_STATUS_2026-10-14.md). The morning test is [[MORNING_LIVE_TEST]].
+
+**Verified in Studio (MCP), each place on its own; TeleportService does not run in Studio:**
+
+- **Cloud Hub (79897567833540):** a dev plaza from 52 kit models, the Hub HUD (Level, Coins, PLAY), the Gate's PLAY prompt. Reserving a Casual server fails in Studio, as expected.
+- **Cloud Match (131727241603398), no reservation:** "Match server declined its match: no registered match"; arrivals are refused and re-sent home every tick.
+- **Cloud Beginner (117252960645693):**
+  - first-pick screen → `loadout.save` → the tutorial prompt "Jump! First Haunt 2 / 9";
+  - two consecutive rounds, each under its own matchId;
+  - a passive round's rewards view honestly withheld ("insufficient participation");
+  - respawn during Live on a spawn marker away from the pumpkin.
+- **Local `crooked-suburb-test`:**
+  - the production `MapLoader` built the map;
+  - loadout and Ready → Locked → Live;
+  - `/spk short` ended Live in 20 s;
+  - Top 3, scoreboard, Rewards panel and the next round.
+
+**Not run (needs a live Roblox client; the developer's step):**
+
+- Router → Hub at Level 5 and the graduation sequence.
+- Hub PLAY / Gate → reserved Match server → Crooked Suburb solo start (private-dev `devMinPlayers = 1`).
+- Results and rewards on a live Match server.
+- Play again (Hub `autoJoin`) and Back to Spookside.
+- A shutdown closing a live Match entry.
+

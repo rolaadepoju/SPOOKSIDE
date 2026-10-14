@@ -1,0 +1,63 @@
+# Overnight slice review: fix status (2026-10-14)
+
+The status of every finding in the independent review of `feb2b5c`. The review itself is `docs/reviews/OVERNIGHT_SLICE_REVIEW_2026-10-14.md` on the branch `cloud/overnight-slice-review` (commit `4159ddd`, docs only). It is not merged here, because merging it is the developer's call.
+
+Each status was traced through the runtime path, not only through specs. "Studio" means verified in Roblox Studio through the MCP, on a local build or a cloud dev place. **No live client test was run.** Nothing here claims the live Hub → Match → Hub path passed; the morning test is in [MORNING_LIVE_TEST](../testing/MORNING_LIVE_TEST.md).
+
+Legend: **FIXED** · **ALREADY FIXED BEFORE REVIEW** · **PARTIALLY FIXED** · **STILL OPEN**.
+
+## P0
+
+| # | Finding | Status | Runtime trace | Evidence |
+|---|---|---|---|---|
+| P0-1 | The Hub and the Match server disagree on Casual maps | **FIXED** (`b6b61f2`, `e896009`) | One predicate, `Matchmaking/MatchMapRules.refusal`. The Hub uses it in `CasualMatchRegistry.creationTarget`/`evaluate`, and the Match server's `MatchService` refusal uses it too. The universe's maps are code-side (`PlaceConfig` private-dev `matchMaps = { "crooked_suburb" }` → `PlaceDirectory.matchEnvironment` → `LiveConfig.withEnvironment`), never the live-config DataStore. Production is strict: `crooked_suburb` stays `planned` in `MapCatalog`. A Match server builds its reserved map with the production `Maps/MapLoader` (`GameplaySystem.reservedMap`). | Specs: `Matchmaking` (C-59 contract), `SliceFlow`. `tools/roblox/build-dev-places.mjs` fails if a declared map has no `MapLoader` builder. Studio: `crooked-suburb-test` built the map through `MapLoader`. |
+| P0-2 | A Match server that refuses to run becomes a black hole | **FIXED** (`0f01ee3`) | `PlatformRuntime.declineMatch` closes the listing and directory entry, refuses arrivals and sends players home. It is called on every MatchService and GameplaySystem early return after identity, and it is applied late if the decline came before identity. | Spec: `MatchDecline`. Studio, cloud Match place (no reservation): "Match server declined its match: no registered match", with refused arrivals retried. |
+| P0-3 | A solo test cannot start a managed match | **FIXED** (`b6b61f2`) | `MatchMapRules.minPlayers` gives `min(devMinPlayers, mode.minPlayers)` only in the `private-dev` environment and never for Ranked. Only PlaceConfig's private-dev entry sets `devMinPlayers = 1`. | Specs: `Matchmaking`, `SliceFlow`. |
+| P0-4 | Beginner servers die after one match | **FIXED** (`cc31135`, `7f9bc48`) | `MatchCycle.shouldRestart` (Closed, settled, 20 s gap, never on a platform Match server) → `MatchService.nextRound` (new matchId, cleared roster and settlement, reset rules, re-admits present players). Graduates leave in the gap (`PlayerRouting.duringBeginnerMatch`). | Spec: `BeginnerRounds` (two rounds settle once each under their own ids; a replay pays nothing). Studio, cloud Beginner place: "next round 9253db16… with 1 player(s)", round 2 played and published its own result. |
+| P0-5 | No server → client channel for results or rewards | **FIXED** (`cc31135`, `4ab678c`, `da687ed`) | Shared results: the `MatchState` folder carries `Scores` and `Results` JSON plus attributes. Private rewards: `ResultsViews.forPlayer` (saved / relayed / pending / failed / notInMatch) is written to the player's own `PlayerGui.SpkData.Rewards`. That ScreenGui replicates to that player only, and it is a snapshot a late client still reads. | Spec: `PlayerResults`. Studio: Top 3, scoreboard and the Rewards panel shown; a passive player's view said `withheld: insufficient participation`. |
+
+## P1
+
+| # | Finding | Status | Runtime trace | Evidence |
+|---|---|---|---|---|
+| P1-1 | The join cut-off (30 s) is far below the reward floor (84 s) | **FIXED** (`eb03899`, `0f01ee3`) | Hub: `CasualMatchRegistry.joinCutoffSeconds` = `Participation.thresholdSeconds(240)` (84 s) + a 15 s travel margin = 99 s. Match: `MatchAdmission.arrive` refuses a Casual Live joiner with less than the threshold left (`joinCutoff`). Reconnects are checked first and keep their seat. | Specs: `Matchmaking`, `MatchDecline`. |
+| P1-2 | Match identity is read once | **FIXED** (`0f01ee3`) | `PlatformSystem` identifies asynchronously: 6 attempts with a 3 s backoff. Arrivals wait up to 30 s for identity, and a decline requested before identity is applied once it resolves. | Code trace; spec `MatchDecline` covers the late decline. |
+| P1-3 | Refused arrivals can be stranded | **FIXED** (`0f01ee3`) | `PlatformRuntime.refuse` records `server.refused`. Each tick re-sends them home until they leave, and `playerRemoving` clears the record. | Spec: `MatchDecline` (a failed teleport is retried on the next tick). |
+| P1-4 | The tutorial is never invoked | **FIXED** (`789f432`, `e1d480e`) | `TutorialSystem` (Beginner and unconfigured places) feeds server-observed play through `TutorialObserver` (pure) into `TutorialFlow`. The first pick counts as IntroSeen. Progress is written through `ProfileService.port().update` and published to `SpkData.Tutorial`. A Level 5+ player can skip on the Hub (`tutorial.skip`). | Specs: `TutorialObserver`, `TutorialUX`. Studio, cloud Beginner: first-pick screen → `loadout.save` → "Jump! First Haunt 2 / 9". A full nine-stage playthrough was not run in Studio. |
+| P1-5 | Pushes are lost before the client listens | **FIXED** (`e1d480e`) | Screens rebuild from snapshots (`query.hub`, `MatchState`, `SpkData`), not from pushes. `PlatformClient.request` waits up to 8 s for the remotes, and `on` connects whenever they appear. | Studio: Hub HUD and Beginner screens populated after a cold start. |
+| P1-6 | "Ready" does not exist on the server | **FIXED** (`cc31135`) | `ReadyUp` remote → `member.ready`. `Staging.loadoutDeadline` can only shorten the loadout timer, to a 3 s grace once everyone is ready. The `Ready` and `Present` attributes are published. | Studio: Ready → Locked. |
+| P1-7 | Casual "Play Again" and kept disconnect rewards | **FIXED** as the review recommended (`5133b5d`) | The Match intent `casual.playAgain` is accepted only on a Casual match in `Closed`. It returns the player to the Hub with an `autoJoin` hint. The Hub treats teleport data as a hint only: after the arrival decides "stay", it runs `casual.join` server-side. Leavers keep history only: the S11 copy in `NEXT_PLAYABLE_SLICE.md` now says so. | Spec: `SliceFlow`. Not live-verified (needs real teleports). |
+| P1-8 | No safe spawn for join-in-progress and respawn | **ALREADY FIXED BEFORE REVIEW** | The gameplay sim places every newly registered character (a joiner or a respawn): `ActorTracker` computes `spawnCFrame` from `MapWorld.spawnFor` = `SpawnResolver.pickSafe` against live actors and the pumpkin, and `ActorRules.step` applies it on that actor's first server step. The review's `grep SpawnLocation` missed that maps author `SpawnPoint`-tagged markers (`MapLoader` tags them; the dev yard has 16). | Studio tonight, cloud Beginner place: a reset during Live respawned exactly on marker Spawn03, 55 studs from the pumpkin (protect radius 18). |
+
+## P2
+
+| # | Status | Notes |
+|---|---|---|
+| P2-1 Serial return teleports | **STILL OPEN** | Harmless at one to four players; batch before larger tests. |
+| P2-2 The lock drops a read-only profile's in-match pick | **FIXED** (narrowed) | `lockLoadouts` keeps the member's validated pick only for a **read-only** profile. A writable profile still re-resolves from the saved loadout, because the Beginner first pick arrives through the platform's `loadout.save` and would otherwise be lost (the review's suggested fix would have dropped it). |
+| P2-3 A shutdown leaves the directory entry open | **FIXED** | `PlatformRuntime.closeForShutdown` (Match `BindToClose`, wrapped in `pcall`) marks the entry closed and removes the listing. `match.closing` stops MatchService's phase sync from reopening it. A restart under the same reserved id fails `identify`, so the same matchId is never played twice. Spec: `MatchDecline`. The engine's soft-shutdown behaviour itself is not verified. |
+| P2-4 Release write failure on lease hand-off | **STILL OPEN** (accepted) | Worst case is a 90 s wait for the stale takeover. |
+| P2-5 `Beginner.MatchesPlayed` never written | **FIXED** | `MatchSettlement.settle` counts finished Beginner matches behind the base grant (once per matchId). Spec: `BeginnerRounds`. |
+| P2-6 Lone lobbies at low population | **STILL OPEN** | Needs a product decision. Irrelevant to a one-player morning test. |
+| P2-7 An unconfigured universe runs memory profiles | **STILL OPEN** | On the pre-launch checklist: the production universe needs its PlaceConfig entry before publishing. |
+| P2-8 `/spk` in Studio Team Test | No change needed | Studio only. `test-level5` refuses in Studio. |
+| P2-9 No gamepad or touch menu navigation | **PARTIALLY FIXED** | `Kit.focus` sets `GuiService.SelectedObject` on each slice screen's primary button. Buttons are at least 44 px tall. Full gamepad traversal and console certification are not verified. |
+| P2-10 The dev Beginner place runs 1-player, short rounds | Documented | Do not use dev-place timings for pacing. Production Beginner keeps 2 players and 240 s. |
+| P2-11 2 s Beginner phase observation | No change needed | — |
+
+## Doc contradictions (review §"Doc contradictions")
+
+| # | Status |
+|---|---|
+| 1 Beginner post-match push | Updated: Beginner servers run consecutive rounds on the same server, and graduates leave in the gap. No `nextBeginner` push exists. |
+| 2 Casual Play Again | Implemented as the Hub `autoJoin` hint (P1-7). |
+| 3 Disconnect rewards | `NEXT_PLAYABLE_SLICE` S11 now says leavers keep history only. |
+| 4 Join-in-progress window | `HUB_UX` cut-off line updated to the 99 s Hub cut-off and the Match-side refusal. |
+| 5 Beginner minimum | Production 2 is unchanged. The dev place's 1 is a dev override (P2-10). |
+| 6 "GameplaySystem starts whenever `workspace.Map` exists" | `CLAUDE.md` orientation updated: the place role decides. |
+| 7 PlaceConfig all zero | Stale lines in `CANONICAL_STATE` and `NEXT_PLAYABLE_SLICE` marked with the four dev ids. |
+| 8 Beginner JIP | Recorded. Beginner has no cut-off; the Casual cut-off does not apply there. |
+| 9 Read-only beginners | Recorded. They are routed to the Hub. |
+| 10 `Beginner.MatchesPlayed` | Now written (P2-5). |
+| 11 Tutorial skip | A runtime exists (P1-4). |
+| 12 Verification status | Consolidated in [PLATFORM_STUDIO_VERIFICATION](../testing/PLATFORM_STUDIO_VERIFICATION.md). |
