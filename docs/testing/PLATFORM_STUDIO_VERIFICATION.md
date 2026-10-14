@@ -177,6 +177,16 @@ Each place was checked after reopening: ids, RolaWorks (Group) creator and every
 
 Manage Audience still reads "Only available to you and your collaborators".
 
+**Final republish (2026-10-14, about 08:30 CDT, from `7699053`):** all four places. Hub, Match and Beginner went out from `b64c04d` at about 08:05, then all four from `7699053`. These builds add three client fixes found with real clicks:
+
+- the match loadout highlight follows the body;
+- a new player's settings start at the model defaults (Music and Ambience 80%);
+- a Beginner's first pick is worn at once.
+
+Each place was checked after reopening: ids, RolaWorks (Group) creator and every code marker. In Studio on the published Beginner, a fresh profile picked Skeleton by click during Loadout. The body became Skeleton at once and the loadout highlighted Skeleton. With nothing saved, the sound groups start at Music 0.80 and Ambience 0.80.
+
+Manage Audience still reads "Only available to you and your collaborators".
+
 **Full tutorial, real keyboard input (production test place, `60ff814`):** all 10 stages over three rounds, to `tutorial_complete`, with 0 errors. This run found the stuck Lit Fuse stage, now fixed.
 
 **Not run (needs a live Roblox client; the developer's step):**

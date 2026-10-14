@@ -54,6 +54,17 @@ Legend: **FIXED** · **ALREADY FIXED BEFORE REVIEW** · **PARTIALLY FIXED** · *
 | A handler crash and teleport failure reasons left nothing in the server log | **FIXED** (`8f14d51`, `442ad6d`, `32737cf`): crashes are always warned; refused intents and Match arrivals are printed on the dev universe |
 | The tutorial could stick at the Lit Fuse stage for the rest of a server session. Found in a full Studio FTUE run with real keyboard input. The observer reported a condition (Lit Fuse seen, moved 12 studs) only once. One long hold reaches heat 0.5 (~4.5 s) before 5 s of possession, so the Lit Fuse was seen during the possession stage, dropped by `TutorialFlow.record`, and never reported again | **FIXED** (`TutorialObserver.events(memory, observation, wanted)`): conditions are reported only while their stage is current; actions are unchanged. Specs reproduce it (they failed before the fix). Studio, production test place: all 10 stages with keyboard input over three rounds; possession → Lit Fuse in one hold; `tutorial_complete`; 0 errors. Design note: FTUE_AND_BEGINNER §9 asks for the burst; the code credits heat ≥ 0.5 while holding (unchanged) |
 | A new player's first pick was used up without their choice, and the first-pick screen then blocked play. Found on the published Beginner place in Studio. Opening the match loadout re-sent the body's spawn monster (`mon` = werewolf) as `RequestLoadout`, which saves it as the player's preference. The tutorial saw a monster and moved on, but the first-pick screen only closed on its own click: it stayed over the match through Live with gameplay input paused (no dash, grab or attack) | **FIXED**: the loadout screen only highlights the current monster and never sends a pick for the player. The first pick closes whenever the server says the monster is chosen. Studio (production test place): the pick stays pending through Loadout. A real click on Witch closes it and applies it, with gameplay input on at Live. A pick saved through the remote closes the screen by itself |
+| Three smaller client issues found while rehearsing the morning test with real clicks in Studio:
+
+1. After a first pick, the match loadout still highlighted the spawn monster.
+2. A new player's sound groups started at 100% while Settings showed Music and Ambience at 80%.
+3. On a platform place, the first pick was saved to the profile only, so the body stayed Werewolf until the lock. | **FIXED** (`ee211b3`, `f63ea8b`, `7699053`):
+
+1. The loadout highlight follows the body.
+2. Settings go through `ControlSettings.sanitize`.
+3. The first pick is also sent to the match, which validates it.
+
+Studio on the published Beginner: Skeleton picked by click during Loadout is worn at once and highlighted. Music 0.80 and Ambience 0.80 with nothing saved |
 | Phone canvases (~550 px) overflowed the Hub menu, the first pick, the loadout and the scoreboard; Settings was taller than the screen | **FIXED** (`ec73377`, `b2408f2`): compact layouts that follow the canvas, and a scrolling Settings panel |
 
 ## Doc contradictions (review §"Doc contradictions")
