@@ -76,3 +76,35 @@ This keeps the matching order of [FIGMA_FILE_PLAN](../ux/FIGMA_FILE_PLAN.md) §3
 - Every P0 page has its state map, focus map (C), copy keys from [COPY_DECK](../ux/COPY_DECK.md) and an annotations frame linking the spec section.
 - Contrast table re-checked on the chosen font and sizes.
 - Each page marked **Approved** on the 00 Cover index by the developer. Nothing counts as approved because it was drawn.
+
+## 9. Runtime screens built ahead of Figma (2026-10-14, overnight slice)
+
+The developer asked for the P0 runtime screens tonight, so that the Hub → Match → Hub slice can be played before Figma exists. They are built in code (`src/client/UI/`) on the Midnight Paper & Ink tokens (`UI/Theme`, `UI/Kit`).
+
+**Every one of them is PROVISIONAL: not Figma-approved and not final.** This is a deliberate, recorded exception to the §1 gate, scoped to this slice. When a frame below is approved, its screen is rebuilt to the frame. Approval is never implied by the code existing.
+
+| Code screen | P0 frame(s) it stands in for | Provisional today | Must change once approved |
+|---|---|---|---|
+| `HubScreen`: Level and Coins chips, PLAY / Current Game card and status line, Unlock Ranked checklist, daily-rewards note, error line held for 6 s | P0-9 `HUB-01`, P0-10 `CG-01…09`, `ERR-08` | Straight-cornered cards (Kit has no 9-slice yet), system UI font, no HubRail or PocketBook menu, no Next Up card | Cut-corner 9-slice cards, the chosen display font (Q-22), HubRail/PocketBook/TabBar, input glyphs |
+| `HubScreen.graduation`: "You've graduated from the First Haunt…" and LET'S GO | P0-8 `GRAD-01…05` (short form) | One card, no storyboard, no Reduced Motion variant | Full graduation storyboard |
+| `TravelCard` | `LD-02`, `CG-12` | Text card only | Travel card art and motion |
+| `MatchScreens`: "Waiting for players" | `LD-03` / waiting state | Text card | Skeleton and loading mark (blinking carved eyes) |
+| `MatchScreens`: loadout select (four cards, Pick, READY with ready count, server timer; quick "Jump in" variant) | P0-5 `LS-01`, `LS-05`, `JIP-01` | Cards tilt but have no hero stage; starter attack only (no alternative attacks exist) | `Card/Monster`, `Card/Attack` components, rail with teasers, hero-stage lighting |
+| `MatchScreens`: Keep HUD (clock card, score card, Top keepers board, "You've got the pumpkin! Keep it!") | P0-4 page 21 | No touch-layout sizing presets, no glyph hints, no TIME!/WINS! stamp art | Score bar to 16 players, touch layouts S/D/L, glyphs, Reduced Flash variant |
+| `MatchScreens`: Top 3, Scoreboard, Rewards, Closed (PLAY AGAIN / Back to Spookside; Beginner "Nice haunting! Next match in…") | P0-6 `PM-10`, `PM-20`, `PM-30` compact, `PM-35`, `PM-40` | Text rows; reward lines from `SliceViews.rewardLines` (honest saved / relayed / pending / failed / withheld states) | Podium art and poses, the reveal storyboard, TV two-column scoreboard above 12 rows |
+| `BeginnerScreens`: first pick, tutorial prompt note ("First Haunt n / 9", left of centre), pick stamp | P0-7 `FTUE-02`, prompt-note anatomy | No lesson lanterns or fallback ladder; text prompt only | Prompt-note component, lesson frames per stage, ×4 attack lessons |
+| `SettingsPanel` (Music, Sound effects, Ambience, Menu sounds, Reduced motion, Reduced camera motion, Camera shake, Reduced flash, Interface size; Done) | P0-12 essentials | One list, no tabs, steppers rather than sliders, no live preview, no Reset | Tabs (Camera, Accessibility, Audio, Controls), `Slider/Ink`, `Toggle/Lantern`, live UI-scale preview |
+| "Loading your stuff…" | `LD-01` | Text only | Loading mark and skeletons |
+
+**Common to all of them:**
+
+- Primary buttons are upper case and at least 44 px tall.
+- `Kit.focus` gives gamepad initial focus on each screen's primary button.
+- Reduced Motion and `UIScale` come from the saved settings.
+
+**Not done (P2-9):**
+
+- full gamepad focus maps;
+- the console title-safe pass;
+- phone thumb-zone review (P0-14).
+

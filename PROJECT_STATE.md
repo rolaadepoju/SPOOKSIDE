@@ -611,7 +611,7 @@ Installed versions:
   - **Team Create:** off; builds are published from the repo with *Publish As*
   - **Studio API access:** on (HTTP, third-party sales and teleports off)
   - Test infrastructure only: wired into `PlaceConfig` under its own universe entry with profile scope `dev`. Verification record: `docs/testing/PERSISTENCE_STUDIO_VERIFICATION.md`.
-  - **Builds:** `node tools/roblox/build-dev-places.mjs` (Router/Hub from `default.project.json`, Beginner/Match from `production-test.project.json` with the DEV GREYBOX YARD). Republished 2026-10-14 (UTC) with the place-role gate, the Router arrival loop and the dev place label, then again from `24eaa12` on TextChatService (`ChatVersion = TextChatService`, set in the Rojo projects) with `/spk` answered only to allow-listed developer UserId 1400765970.
+  - **Builds:** `node tools/roblox/build-dev-places.mjs`. Since 2026-10-14 the Router, Hub and Match places build from `default.project.json` (the Match place carries the Crooked Suburb kit and builds its reserved map), and Beginner from `production-test.project.json` (DEV GREYBOX YARD). Earlier builds used `production-test` for Match too. Republished 2026-10-14 (UTC) with the place-role gate, the Router arrival loop and the dev place label, then again from `24eaa12` on TextChatService (`ChatVersion = TextChatService`, set in the Rojo projects) with `/spk` answered only to allow-listed developer UserId 1400765970.
 - **Dev test assets (2026-10-08, character-framework spike):** owned by RolaWorks and off sale. Not production assets.
 
   | Asset | ID |
@@ -619,7 +619,7 @@ Installed versions:
   | SPOOKSIDE DEV - Animation Marker Test | 97335531929808 |
   | SPOOKSIDE DEV - Animation Playback Test | 81163407061992 |
 
-  No mesh assets have been uploaded.
+  No mesh assets were uploaded for the spike. The Crooked Suburb kit meshes and atlases were imported under RolaWorks on 2026-10-13 (ids in `assets/environment/crooked_suburb/`). The hero Keep pumpkin is modeled but **not imported** (`docs/art/objective/hero-pumpkin.md`).
 - **Character spike place:** `character-spike.rbxlx`, local and never published, served on port **34875**.
 
 ## Blender
@@ -638,19 +638,25 @@ Installed versions:
 - The Figma MCP is authenticated and verified.
 - Design file: https://www.figma.com/design/rKQFL22WY1iGJOyYzX5gtP/SPOOKSIDE-UI?node-id=0-1&p=f&m=draw
 - The file is currently blank. It will become the source of truth for UI design.
+- The P0 slice screens exist in code ahead of Figma (2026-10-14, at the developer's request). They are **provisional, not approved**: `docs/reconciliation/FIGMA_PRIORITY_SLICE.md` §9.
 
-## Not built yet
+## Not built yet (updated 2026-10-14)
 
-None of the following exist yet in production `src/`. The throwaway greybox on `greybox/monster-abilities` is not production code.
+The production code now has the gameplay simulation, Keep the Pumpkin, the four monsters, persistence, the platform (Router, Beginner, Hub, Match), progression and economy, and provisional P0 slice screens. Current state: `docs/reconciliation/CANONICAL_STATE.md` ("Since this snapshot") and `docs/reviews/OVERNIGHT_SLICE_REVIEW_STATUS_2026-10-14.md`.
 
-- gameplay systems
-- the production character framework and skin pipeline
-- final Blender monster models
-- final Figma UI
-- maps
-- monsters
-- progression systems
-- production UI
+Still missing:
+
+- **Approved UI.** Figma is blank; the code-built screens are provisional.
+- **Audio.** None exists; the brief is proposed in `docs/art/audio-brief.md`.
+- **Analytics delivery.** Events are validated and buffered, never sent (`docs/testing/ANALYTICS_AUDIT.md`).
+- **Quality tiers (HIGH / MEDIUM / LOW) and any device performance test** (`docs/testing/PERF_SNAPSHOT_2026-10-14.md`).
+- **Final environments:**
+  - the Beginner Yard (dev greybox yard only);
+  - the Hub (a dev plaza from kit pieces with a stand-in Gate);
+  - the hero pumpkin import (modeled, not uploaded).
+- **Content:** alternative attacks, cosmetics, Shop and Battle Pass content.
+- **Modes and lobbies:** the Capture and Hoard runtimes (Keep the Pumpkin is the only runtime mode); a live Ranked queue (needs 8 accounts); Customs UI.
+- **Live verification of Hub → Match → Hub** (prepared: `docs/testing/MORNING_LIVE_TEST.md`).
 
 ## Preproduction decision log
 
