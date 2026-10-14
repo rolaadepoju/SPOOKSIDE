@@ -25,10 +25,14 @@ local Participation = {}
 Participation.MIN_PLAY_FRACTION = 0.35 -- TUNABLE
 Participation.MIN_PLAY_SECONDS = 30 -- TUNABLE floor for short matches
 
-function Participation.evaluate(activity: Activity, matchSeconds: number): Level
+-- Seconds a player must have played in a match of `matchSeconds` to count at all.
+function Participation.thresholdSeconds(matchSeconds: number): number
 	local needed = math.min(Participation.MIN_PLAY_SECONDS, matchSeconds)
-	needed = math.max(needed, Participation.MIN_PLAY_FRACTION * matchSeconds)
-	if activity.playedSeconds < needed then
+	return math.max(needed, Participation.MIN_PLAY_FRACTION * matchSeconds)
+end
+
+function Participation.evaluate(activity: Activity, matchSeconds: number): Level
+	if activity.playedSeconds < Participation.thresholdSeconds(matchSeconds) then
 		return "absent"
 	end
 	local did = activity.grabs

@@ -150,7 +150,7 @@ return {
 		)
 		Expect.equal(
 			CasualMatchRegistry.evaluate(
-				listing("m-planned1", { map = "crooked_suburb" }),
+				listing("m-planned1", { map = "unknown_map" }),
 				SOLO,
 				CONFIG,
 				now
@@ -222,11 +222,39 @@ return {
 		)
 		Expect.equal(decision.kind, "create")
 		Expect.equal(decision.modeId, "keep_the_pumpkin")
-		Expect.equal(decision.mapId, "greybox_arena")
-		-- With no live map (production defaults today) the Hub is told it cannot create one.
-		local none = CasualMatchRegistry.select({}, SOLO, LiveConfig.default(), 105)
+		Expect.equal(decision.mapId, "crooked_suburb", "the live map comes first")
+		-- Production defaults: the live map only.
+		local live = CasualMatchRegistry.select({}, SOLO, LiveConfig.default(), 105)
+		Expect.equal(live.kind, "create")
+		Expect.equal(live.mapId, "crooked_suburb")
+		-- With the only live map switched off, the Hub is told it cannot create one.
+		local off = LiveConfig.resolve({ map_crooked_suburb = false }, nil, nil)
+		local none = CasualMatchRegistry.select({}, SOLO, off, 105)
 		Expect.equal(none.kind, "unavailable")
 		Expect.equal(none.reason, "noPlayableMap")
+	end,
+
+	["join-in-progress closes when a joiner could no longer earn (C-59)"] = function()
+		local cutoff = CasualMatchRegistry.joinCutoffSeconds(CONFIG)
+		-- 0.35 of the 240 s Live (84 s) plus the travel margin; above the old 30 s LiveConfig floor.
+		Expect.equal(cutoff, 84 + CasualMatchRegistry.JOIN_TRAVEL_MARGIN_SECONDS)
+		local now = 105 -- listings heartbeat at 100
+		local function liveListing(left: number)
+			return listing("m-jip-0001", { phase = "Live", liveEndsAt = now + left })
+		end
+		Expect.equal(
+			CasualMatchRegistry.evaluate(liveListing(cutoff - 1), SOLO, CONFIG, now),
+			"joinCutoff",
+			"too little time left to reach the participation threshold"
+		)
+		Expect.equal(CasualMatchRegistry.evaluate(liveListing(cutoff + 1), SOLO, CONFIG, now), nil)
+		-- A larger LiveConfig value still wins (it is a floor, never lowered by the derivation).
+		local strict = LiveConfig.resolve(
+			nil,
+			{ ["custom.allowDevMaps"] = true, ["casual.joinCutoffSeconds"] = 150 },
+			nil
+		)
+		Expect.equal(CasualMatchRegistry.joinCutoffSeconds(strict), 150)
 	end,
 
 	["join-in-progress can be switched off live"] = function()

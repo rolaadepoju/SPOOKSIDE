@@ -13,7 +13,9 @@ local Shared = script.Parent.Parent
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local MapCatalog = require(Shared.Catalog.MapCatalog)
+local MatchLifecycle = require(Shared.Match.MatchLifecycle)
 local MatchTypes = require(Shared.Match.MatchTypes)
+local Participation = require(Shared.Match.Participation)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
 
 export type JoinInProgressPolicy = MatchTypes.JoinPolicy
@@ -65,6 +67,20 @@ local ENDING_PHASES: { [string]: boolean } = {
 	Closed = true,
 }
 
+-- Seconds of travel and loading between the Hub's choice and the joiner playing (TUNABLE).
+CasualMatchRegistry.JOIN_TRAVEL_MARGIN_SECONDS = 15
+
+-- No join-in-progress once less Live time remains than a joiner needs to count as a participant
+-- (Match/Participation: 0.35 of the Live length, 84 s of a 240 s match) plus the travel margin:
+-- "if we let you in, you can earn" (C-59). LiveConfig's `casual.joinCutoffSeconds` stays a floor;
+-- no reward or participation number changes.
+function CasualMatchRegistry.joinCutoffSeconds(config: LiveConfig.Config): number
+	local liveSeconds = MatchLifecycle.DEFAULT_DURATIONS.Live
+	local earnable = Participation.thresholdSeconds(liveSeconds)
+		+ CasualMatchRegistry.JOIN_TRAVEL_MARGIN_SECONDS
+	return math.max(config.settings.casual.joinCutoffSeconds, earnable)
+end
+
 -- Why `listing` cannot take this request right now, or nil when it can.
 function CasualMatchRegistry.evaluate(
 	listing: Listing,
@@ -110,7 +126,7 @@ function CasualMatchRegistry.evaluate(
 			return "notJoinable"
 		end
 		local endsAt = listing.liveEndsAt
-		if endsAt and endsAt - now < config.settings.casual.joinCutoffSeconds then
+		if endsAt and endsAt - now < CasualMatchRegistry.joinCutoffSeconds(config) then
 			return "joinCutoff"
 		end
 	end
