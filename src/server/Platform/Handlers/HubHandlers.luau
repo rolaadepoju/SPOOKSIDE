@@ -91,6 +91,24 @@ function HubHandlers.routes(): { [string]: any }
 				return ErrorCodes.ok({ completed = completed })
 			end,
 		},
+		["tutorial.skip"] = {
+			bucket = "reward",
+			roles = { "Hub" },
+			handler = function(server: Server, userId: number)
+				local skipped = false
+				local ok = server.ctx.profiles.update(userId, function(profile)
+					skipped = TutorialFlow.skip(profile)
+					return nil
+				end)
+				if not ok then
+					return ErrorCodes.fail("PROFILE_NOT_READY")
+				end
+				if not skipped then
+					return ErrorCodes.fail("NOT_AVAILABLE_HERE")
+				end
+				return ErrorCodes.ok({ completed = true })
+			end,
+		},
 		["beginner.next"] = {
 			bucket = "queue",
 			roles = { "Beginner" },

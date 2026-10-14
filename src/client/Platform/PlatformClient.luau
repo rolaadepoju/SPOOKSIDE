@@ -1,22 +1,33 @@
 --!strict
--- Client wrapper for the platform remotes, for future UI (Figma-first; no UI is built here).
--- Sends intents only and returns the server's `{ ok, code?, data? }`; listens to push topics.
--- The server decides everything; nothing the client computes is trusted.
+-- Client wrapper for the platform remotes. Sends intents only and returns the server's
+-- `{ ok, code?, data? }`; listens to push topics. The server decides everything; nothing the
+-- client computes is trusted.
+--
+-- Review P1-5: the server creates the remotes after it reads its live config, so a client can
+-- start first. `request` waits a few seconds for them instead of failing at once, and `on`
+-- connects as soon as they appear. Pushes are hints: screens rebuild their state from snapshots
+-- (query.hub, MatchState, PlayerGui.SpkData), never from a push they may have missed.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local PlatformClient = {}
 
-local listeners: { [string]: { (any) -> () } } = {}
-local connected = false
+PlatformClient.WAIT_SECONDS = 8
 
-local function remotes(): Instance?
-	return ReplicatedStorage:FindFirstChild("PlatformRemotes")
+local listeners: { [string]: { (any) -> () } } = {}
+local connecting = false
+
+local function remotes(wait: boolean): Instance?
+	local folder = ReplicatedStorage:FindFirstChild("PlatformRemotes")
+	if folder or not wait then
+		return folder
+	end
+	return ReplicatedStorage:WaitForChild("PlatformRemotes", PlatformClient.WAIT_SECONDS)
 end
 
 -- True once the server's platform system is running on this place.
 function PlatformClient.available(): boolean
-	return remotes() ~= nil
+	return remotes(false) ~= nil
 end
 
 -- Sends an intent. Returns `{ ok = false, code = "SERVICE_UNAVAILABLE" }` when the platform is
@@ -25,7 +36,7 @@ function PlatformClient.request(
 	intent: string,
 	payload: { [string]: any }?
 ): { ok: boolean, code: string?, data: any? }
-	local folder = remotes()
+	local folder = remotes(true)
 	local remote = folder and folder:FindFirstChild("PlatformRequest")
 	if not remote then
 		return { ok = false, code = "SERVICE_UNAVAILABLE" }
@@ -39,24 +50,25 @@ function PlatformClient.request(
 	return result
 end
 
--- Subscribes to a push topic ("party", "queue", "teleportFailed", "graduation", "partyInvite").
+-- Subscribes to a push topic ("party", "queue", "staging", "teleportFailed", "graduation",
+-- "playFailed", "partyInvite"). Connects once, whenever the remotes exist.
 function PlatformClient.on(topic: string, callback: (any) -> ())
 	local list = listeners[topic] or {}
 	table.insert(list, callback)
 	listeners[topic] = list
-	if connected then
+	if connecting then
 		return
 	end
-	local folder = remotes()
-	local push = folder and folder:FindFirstChild("PlatformPush")
-	if push then
-		connected = true
-		(push :: any).OnClientEvent:Connect(function(name: string, data: any)
+	connecting = true
+	task.spawn(function()
+		local folder = remotes(false) or ReplicatedStorage:WaitForChild("PlatformRemotes")
+		local event: any = folder:WaitForChild("PlatformPush")
+		event.OnClientEvent:Connect(function(name: string, data: any)
 			for _, fn in listeners[name] or {} do
 				task.spawn(fn, data)
 			end
 		end)
-	end
+	end)
 end
 
 return PlatformClient

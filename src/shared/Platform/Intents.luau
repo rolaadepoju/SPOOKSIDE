@@ -42,6 +42,7 @@ export type Intent =
 	| "settings.update"
 	| "casual.playAgain"
 	| "tutorial.introSeen"
+	| "tutorial.skip"
 
 type FieldKind = "id" | "userId" | "code" | "int" | "enum" | "table" | "text" | "bool"
 
@@ -119,6 +120,9 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 	-- The client finished (or skipped) the reveal beat. Can only ever complete the tutorial's
 	-- intro stage (F-10); every other stage needs server-observed play.
 	["tutorial.introSeen"] = {},
+	-- Players already past the Beginner levels (graduated or Level 5+) may mark the First Haunt
+	-- done without playing it (FTUE_AND_BEGINNER §1, TutorialFlow.canSkip); never first-timers.
+	["tutorial.skip"] = {},
 	["report.submit"] = {
 		targetUserId = { kind = "userId" },
 		category = { kind = "id", max = 32 },
