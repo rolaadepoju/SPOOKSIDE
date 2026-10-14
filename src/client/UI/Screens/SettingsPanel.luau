@@ -79,14 +79,19 @@ function SettingsPanel.open(onClosed: (() -> ())?)
 	scrim.BackgroundTransparency = 0.3
 	scrim.Size = UDim2.fromScale(1, 1)
 	scrim.Parent = root
-	local _, face = Kit.card({
+	-- Fits the screen: the reference canvas is only ~650 px tall on a phone in landscape, so the
+	-- card takes the height available (up to 700) and the rows scroll.
+	local holder, face = Kit.card({
 		parent = root,
-		size = UDim2.fromOffset(720, 700),
+		size = UDim2.new(0, 720, 1, -48),
 		position = UDim2.fromScale(0.5, 0.5),
 		anchor = Vector2.new(0.5, 0.5),
 		fill = C.plum800,
 		name = "Settings",
 	})
+	local cap = Instance.new("UISizeConstraint")
+	cap.MaxSize = Vector2.new(720, 700)
+	cap.Parent = holder
 	Kit.padding(face, 32)
 	Kit.list(face, 10)
 	Kit.text({
@@ -97,12 +102,25 @@ function SettingsPanel.open(onClosed: (() -> ())?)
 		color = C.bone100,
 		order = 0,
 	})
+	local rows = Instance.new("ScrollingFrame")
+	rows.Name = "Rows"
+	rows.BackgroundTransparency = 1
+	rows.BorderSizePixel = 0
+	rows.Size = UDim2.new(1, 0, 1, -150)
+	rows.CanvasSize = UDim2.new()
+	rows.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	rows.ScrollingDirection = Enum.ScrollingDirection.Y
+	rows.ScrollBarThickness = 6
+	rows.ScrollBarImageColor3 = C.moon200
+	rows.LayoutOrder = 1
+	rows.Parent = face
+	Kit.list(rows, 6).VerticalAlignment = Enum.VerticalAlignment.Top
 	for index, row in ROWS do
 		local line = Instance.new("Frame")
 		line.BackgroundTransparency = 1
-		line.Size = UDim2.new(1, 0, 0, 44)
+		line.Size = UDim2.new(1, -12, 0, 48) -- clear of the scroll bar
 		line.LayoutOrder = index
-		line.Parent = face
+		line.Parent = rows
 		Kit.text({
 			parent = line,
 			text = row.label,
@@ -128,7 +146,7 @@ function SettingsPanel.open(onClosed: (() -> ())?)
 			Kit.button({
 				parent = line,
 				text = "Switch",
-				size = UDim2.fromOffset(110, 40),
+				size = UDim2.fromOffset(110, 44),
 				position = UDim2.new(1, -110, 0, 2),
 				onClick = function()
 					set(not values[row.key])
@@ -141,7 +159,7 @@ function SettingsPanel.open(onClosed: (() -> ())?)
 			Kit.button({
 				parent = line,
 				text = "−",
-				size = UDim2.fromOffset(48, 40),
+				size = UDim2.fromOffset(48, 44),
 				position = UDim2.new(0.55, 0, 0, 2),
 				onClick = function()
 					set(math.clamp(math.floor((values[row.key] - step) * 10 + 0.5) / 10, low, high))
@@ -150,7 +168,7 @@ function SettingsPanel.open(onClosed: (() -> ())?)
 			Kit.button({
 				parent = line,
 				text = "+",
-				size = UDim2.fromOffset(48, 40),
+				size = UDim2.fromOffset(48, 44),
 				position = UDim2.new(0.55, 150, 0, 2),
 				onClick = function()
 					set(math.clamp(math.floor((values[row.key] + step) * 10 + 0.5) / 10, low, high))
@@ -163,7 +181,7 @@ function SettingsPanel.open(onClosed: (() -> ())?)
 		text = "Done",
 		kind = "primary",
 		size = UDim2.fromOffset(220, 56),
-		order = #ROWS + 1,
+		order = 2,
 		onClick = function()
 			Session.saveSettings(values)
 			SettingsPanel.close()

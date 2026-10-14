@@ -678,7 +678,7 @@ function MatchScreens.start(placeRole: string)
 	Kit.button({
 		parent = root,
 		text = "Settings",
-		size = UDim2.fromOffset(130, 42),
+		size = UDim2.fromOffset(130, 44),
 		position = UDim2.new(1, -24, 0, 24),
 		anchor = Vector2.new(1, 0),
 		onClick = function()
