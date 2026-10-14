@@ -100,6 +100,18 @@ The Hub → Match → Hub code path, prepared on `integration/full-production`. 
   - `/spk short` ended Live in 20 s;
   - Top 3, scoreboard, Rewards panel and the next round.
 
+**Published (2026-10-14, about 02:30 CDT), from the build at `86d7f1f`:**
+
+- Router (`_1`, 102083241386412), Hub (`_3`, 79897567833540) and Match (`_4`, 131727241603398) from `default.project.json`.
+- Beginner (`_2`, 117252960645693) from `production-test.project.json`.
+- Each was reopened from Roblox and checked:
+  - its placeId and GameId 10770745836;
+  - creator RolaWorks (Group), via `GetProductInfo`;
+  - `ChatVersion = TextChatService`;
+  - tonight's code markers present (`closeForShutdown`, `setLogNames`, the hero-pumpkin hook, `HIDDEN_PHASES`, the `MatchesPlayed` count);
+  - the Hub and the Match carry `MapKit2`; the Match has no static map.
+- Manage Audience still reads "Only available to you and your collaborators". Nothing was released or shared, no products or monetization were added, and no Robux were spent.
+
 **Not run (needs a live Roblox client; the developer's step):**
 
 - Router → Hub at Level 5 and the graduation sequence.
