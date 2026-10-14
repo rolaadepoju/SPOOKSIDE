@@ -26,7 +26,7 @@ Everything from the final whistle to the player's next decision: Ending → Outr
 | Scoreboard | `Scoreboard` | `PM-20` | Continue (local) |
 | Rewards | `Rewards` | `PM-30` (+ Ranked beats, [RANKED_UX](RANKED_UX.md) §4) | Advance reveals; claim post-match claimables |
 | Decision | `Closed` (`postMatch` with `options`, `returnsAt`) | `PM-40` | Choose the next action |
-| Return | `returning` | Travel card | n/a |
+| Return | `returning` | Travel card (Ranked, Custom; a Hub-hosted Casual round returns on the same server behind the "Back to the Hub…" card, [[HUB_HOSTED_CASUAL]] §7) | n/a |
 
 **Local skip semantics (SPEC):** skipping moves *this player's* view to the next screen early. If the player gets ahead of the server, they wait on the Rewards summary with a calm line `Next game options in 0:05` (from the server deadline); decision buttons appear only when `postMatch` arrives, because the server accepts the choices only then.
 
@@ -101,10 +101,12 @@ Shown at `postMatch` with the server's `options` and `returnsAt`. Primary action
 
 ### 5.1 Casual
 
+> **Updated 2026-10-14:** public Casual runs in the Hub server, so the decision never travels ([[HUB_HOSTED_CASUAL]] §7). No `Finding your next game…`, no travel card, no auto-press on arrival. With no choice within 45 s (`CasualDecideBy`) the player returns to the plaza on the same server.
+
 | Option | Behaviour | Status |
 |---|---|---|
-| **Play again** (primary) | Straight into the next Current Game: `Finding your next game…` → travel → loadout. Party: the leader's choice moves the party | Needs a runtime path from the match server (FOLLOW-UP F-05; [UX_SPEC_INDEX](UX_SPEC_INDEX.md) D-09). Until it exists, Play again = return to the Hub and auto-press PLAY on arrival |
-| **Back to Hub** (secondary) | `hub.return` | Exists |
+| **Play next** (primary) | `casual.playAgain`: queued for the next round on the same Hub server; back in the plaza while it forms, then its loadout | Exists (2026-10-14) |
+| **Back to Hub** (secondary) | `hub.return`: back to the social plaza on the same server, not enrolled | Exists |
 | Party member | Buttons replaced by `Waiting for your party leader…` + **Leave party** | n/a |
 
 ### 5.2 Ranked
@@ -134,7 +136,7 @@ No Rewards step: the `PM-36` panel stands in its place.
 |---|---|
 | Player disconnects during results | Rewards already committed; next arrival shows nothing extra (no replay of results) |
 | Player leaves the experience after `Ending` | Same; graduation, if earned, plays on the next Hub arrival (interrupted variant) |
-| Return teleport fails | Stay on the decision screen: `Couldn't get you to the Hub. Trying again…`; then **Try again** |
+| Return teleport fails (Match place only; a Hub-hosted Casual return never teleports) | Stay on the decision screen: `Couldn't get you to the Hub. Trying again…`; then **Try again** |
 | Results view model missing (presentation error) | Generic fallback sequence (`UX/SequenceRegistry` resolves a time-capped generic) with the scoreboard and a single `Rewards added` line |
 | The player was AFK all match | `PM-35` withheld reason; no shaming copy |
 | Server shuts down during results | Roblox's own disconnect; rewards were saved at `Ending` |

@@ -1,5 +1,8 @@
 # Contradictions and gaps found (player slice, 2026-10-14)
 
+> **Updated 2026-10-14:** public Casual now runs inside the Hub server. PLAY joins that server's own round and never travels: no "Finding server", "Teleporting", travel card or auto-join on arrival for Casual; Play again is **Play next** (the next same-server round) and Back to Hub stays on the same server. Travel states here still apply to Ranked and Custom. Canonical: [HUB_HOSTED_CASUAL](../../architecture/HUB_HOSTED_CASUAL.md).
+
+
 Everything found while auditing docs and runtime for the player slice, at `integration/full-production` `feb2b5c`. This **adds to** the reconciliation register ([CONTRADICTION_REGISTER](../../reconciliation/CONTRADICTION_REGISTER.md), `C-xx`, written at `2bd7ab8`). Rows here use `OPS-xx`. Where a row restates a `C-xx` it is because that row is still true at `feb2b5c` and matters for the slice, or because the runtime moved since.
 
 **Blocker** means the slice's player-facing loop cannot work as specified until it is resolved. Owner lanes: **Local** (the local runtime builder: match, platform, profile, routing), **Gameplay** (`src/shared/Gameplay`), **Design** (Figma), **Docs**.

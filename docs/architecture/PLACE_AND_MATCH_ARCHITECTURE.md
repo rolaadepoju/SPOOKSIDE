@@ -2,6 +2,8 @@
 
 How players move between places and servers. Product rules come from [[PRODUCT_BLUEPRINT]]; mode and match lifecycle details are in [[MODES_AND_MATCH_FLOW]]. Back to [[00_HOME]].
 
+> **Updated 2026-10-14:** public Casual runs in the Hub server (no teleport). See [[HUB_HOSTED_CASUAL]], which is canonical for public Casual.
+
 Tags: **LOCKED** / **TUNABLE** / **FUTURE** / **UNRESOLVED** (defined in [[PRODUCT_BLUEPRINT]]).
 
 ## 1. Places (LOCKED shape, names TUNABLE)
@@ -12,12 +14,12 @@ One Roblox experience, several places. Every place runs the same production code
 |---|---|---|
 | `Router` (start place) | Loads the profile, decides the destination (Beginner, Hub, reconnect into a live Ranked match), teleports. Shows only a loading transition. | 16 |
 | `Beginner` | First Haunt neighborhood for levels 1–4. Plays official Casual-rules matches with beginner tuning. | 16 |
-| `Hub` | Main Hub: 16-player social space with every portal and menu. | 16 |
-| `Match` | Runs one match (Casual, Ranked or Custom) in a reserved server. | 16 |
+| `Hub` | Main Hub: 16-player social space with every portal and menu, and its own public Casual rotation in a gameplay region ([[HUB_HOSTED_CASUAL]]). | 16 |
+| `Match` | Runs one match in a reserved server: Ranked, Custom, events and testing. Public Casual does not use it. | 16 |
 
 - **LOCKED:** the role is resolved on the server from `game.PlaceId` against a server-side table. Clients never choose a role.
 - **LOCKED (2026-10-14):** every place runs TextChatService (`TextChatService.ChatVersion = TextChatService` in the Rojo projects; default channels and commands on). Legacy chat is not used; the private dev universe's `/spk` developer commands are TextChatCommands (docs/testing/PERSISTENCE_STUDIO_VERIFICATION.md).
-- **LOCKED:** the role decides what runs, never the place's content. Only `Beginner` and `Match` run the match runtime (pumpkin, simulation, MatchService; `PlaceDirectory.runsMatchRuntime`). `Router` and `Hub` never do, even with map geometry in the workspace. A Router keeps no one: no character, waits for the profile as long as the player is there (never routing a placeholder), and routes again with backoff when a teleport fails (`PlatformRuntime.arrive`).
+- **LOCKED:** the role decides what runs, never the place's content. `Beginner` and `Match` run the match runtime (pumpkin, simulation, MatchService) via `PlaceDirectory.runsMatchRuntime`. The `Hub` hosts public Casual by role via `PlaceDirectory.hostsPublicCasual` (2026-10-14, [[HUB_HOSTED_CASUAL]]), not because a map exists. `Router` never runs it, even with map geometry in the workspace. A Router keeps no one: no character, waits for the profile as long as the player is there (never routing a placeholder), and routes again with backoff when a teleport fails (`PlatformRuntime.arrive`).
 - **TUNABLE:** whether `Router` is a separate place or the Hub place doing routing on join. A separate router keeps the Hub from flashing for players who are about to be moved; it costs one extra teleport. Start with a separate router.
 - **FUTURE:** more `Match` places if one place file becomes too large for every map (maps can also stream in from `ServerStorage` within one place).
 
@@ -39,12 +41,12 @@ join experience → Router
 | Server | Created by | Trust boundary |
 |---|---|---|
 | Hub / Beginner | Roblox matchmaking (public servers) | Normal public servers |
-| Casual `Match` | `TeleportService:ReserveServer` by a Hub server | Reserved; only teleports carrying the access code reach it |
+| Public Casual | No separate server: hosted inside the Hub server (`Casual/HubCasualHost`, [[HUB_HOSTED_CASUAL]]); no `ReserveServer` | Same as the Hub; only a player's own PLAY enrolls them |
 | Ranked `Match` | Ranked matchmaker (a server holding the queue lock) | Reserved; roster fixed at creation |
 | Custom `Match` | Hub server on behalf of the host | Reserved; join code → access code mapping server-side |
 
 - **LOCKED:** every teleport into a `Match` server carries server-written teleport data (match id, match type, expected roster entry). The `Match` server re-validates it against the match record in MemoryStore. Teleport data is never trusted on its own, because clients can read it.
-- **LOCKED:** clients never receive reserved access codes. They ask a Hub server to join "the current game", "party", or "code ABCD-12"; the server performs the teleport.
+- **LOCKED:** clients never receive reserved access codes. They ask a Hub server to join a "party" or "code ABCD-12"; the server performs the teleport. Public Casual's Current Game is the Hub's own round and never teleports.
 
 ## 4. Match registry (FUTURE, shape LOCKED)
 
@@ -53,7 +55,7 @@ Cross-server state lives in `MemoryStoreService` (sorted maps and queues), with 
 | Key space | Value | Writer |
 |---|---|---|
 | `match/<MatchId>` | `MatchRecord`: type, mode, map, state, player count, capacity, join policy, access code, heartbeat | The `Match` server (heartbeat every few seconds) |
-| `hubgame/<HubJobId>` | The `MatchId` that hub's Current Game portal points at | Hub server |
+| `hubgame/<HubJobId>` | **Retired from public Casual (2026-10-14).** The Hub hosts its own round; PLAY does not use a Casual listing ([[HUB_HOSTED_CASUAL]] §10) | (none for public Casual) |
 | `custom/<Code>` | `MatchId` + host + expiry | Hub server that created the custom |
 | `ranked/queue/<bucket>` | queued tickets | Hub servers |
 | `ranked/slot/<UserId>` | `MatchId` + reconnect deadline | Ranked `Match` server |
@@ -62,7 +64,7 @@ The `MatchRecord` type is defined in code at `src/shared/Match/MatchTypes.luau` 
 
 ## 5. Casual: Current Game (LOCKED flow)
 
-Each Hub server keeps one **Current Game**: a Casual `Match` server it reserved, shown in the Hub as mode, map, player count and match state.
+Each Hub server keeps one **Current Game**: its own public Casual round, hosted in the Hub server itself in a gameplay region far from the plaza, shown in the Hub as mode, map, player count and match state. No teleport, no reserved server ([[HUB_HOSTED_CASUAL]], canonical since 2026-10-14).
 
 ```
 Hub → Current Game portal → loadout (Monster + Attack + cosmetics) → ready/timer
@@ -72,18 +74,18 @@ Hub → Current Game portal → loadout (Monster + Attack + cosmetics) → ready
 - If the Current Game is between matches or not started, joiners enter the **fresh-match** flow.
 - If it is mid-match and its join policy allows, joiners enter **join-in-progress**: quick loadout (or saved loadout) → short loading transition → safe spawn → play. No match-start cinematic, no interruption for current players. Optional personal overlay: map, mode, MATCH IN PROGRESS.
 - **TUNABLE:** join-in-progress cut-off, minimum players to start, ready timer length. **Implemented (2026-10-14):**
-  - The Hub stops offering a Live match once it has less than the reward floor plus a travel margin left: `Participation.thresholdSeconds` (84 s of a 240 s match) + 15 s = 99 s, via `CasualMatchRegistry.joinCutoffSeconds`.
-  - The Match server refuses a Casual joiner who could no longer earn (`MatchAdmission`, `joinCutoff`). Reconnects keep their seat.
+  - PLAY stops joining a Live round once it has less than the reward floor plus a 15 s margin left: `Participation.thresholdSeconds` (84 s of a 240 s match) + 15 s = 99 s, via `CasualMatchRegistry.joinCutoffSeconds`. Past it, PLAY queues for the next round (`ROUND_CLOSING`).
+  - A dedicated Match server refuses a Casual joiner who could no longer earn (`MatchAdmission`, `joinCutoff`). Reconnects keep their seat.
   - READY can only shorten the loadout timer, to a 3 s grace once everyone is ready.
 - **LOCKED (2026-10-14): one map rule.** The Hub and the Match server decide map playability with the same predicate, `Matchmaking/MatchMapRules`.
   - A universe's code-side `PlaceConfig` may declare its own `matchMaps`; the private dev universe declares `crooked_suburb`. This never comes from the live-config DataStore.
   - Production offers only `live` catalog maps.
   - A Match server builds its reserved map with `Maps/MapLoader`.
   - `devMinPlayers` (private-dev only, never Ranked) lets one developer start a Casual match.
-- **PLAY AGAIN (Casual), implemented:** the Match intent `casual.playAgain` (only in `Closed`) returns the player to a Hub with an `autoJoin` hint. After the arrival is confirmed, the Hub runs Current Game for them server-side. Teleport data stays a hint.
-- **Back to Spookside:** `hub.return`. With no choice, the Match server returns everyone to a Hub 45 s after `Closed`. They travel together, one teleport per group of up to 16, so they land on the same Hub server.
+- **PLAY NEXT (Casual), implemented (2026-10-14):** `casual.playAgain` (only in `Closed`) queues the player for the next round on the same Hub server. No teleport.
+- **Return to Hub:** `hub.return` on a Hub puts the player back in the social plaza (SOCIAL) on the same server. With no choice, the player returns to SOCIAL 45 s after `Closed` (`CasualDecideBy`). On a dedicated `Match` server, the 45 s return still teleports everyone to a Hub together, one teleport per group of up to 16, so they land on the same Hub server.
 - **LOCKED:** an AFK player never holds the lobby. When the timer expires the server locks the last valid loadout or the safe default (the monster's starter attack, default skin).
-- When the Current Game fills or ends, the Hub reserves a new one. Several Hubs may point at the same Casual match while it has room (TUNABLE).
+- When the round is full or ending, PLAY queues the player for the next round on the same server (`ROUND_FULL`, `ROUND_ENDING`). The Hub never reserves a server for public Casual, and Hubs do not share a Casual round.
 
 ## 6. Ranked (LOCKED flow)
 

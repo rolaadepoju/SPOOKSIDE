@@ -4,7 +4,9 @@
 -- MapKit2). Code only places assets; every visible piece is a kit mesh. The floor and the bounds are
 -- invisible colliders. NOT the final Hub: the hero Gate (H-01) is a separate Blender asset still to
 -- be made, so the kit's woods gate stands in for it (tagged TEMP_GateStandIn), and the layout is a
--- placeholder for the Hub blockout. It never becomes workspace.Map (a Hub never runs a match).
+-- placeholder for the Hub blockout. It never becomes workspace.Map: the Hub's Casual round plays on
+-- its own map in a gameplay region far away (Casual/HubCasualHost,
+-- docs/architecture/HUB_HOSTED_CASUAL.md).
 --
 -- Gameplay contract: a 16-point spawn crescent facing the Gate (≤ 6 s walk), the Gate's PLAY
 -- prompt (Systems/HubSystem runs an ordinary casual.join for whoever triggers it), no pumpkin, no

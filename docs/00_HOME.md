@@ -15,7 +15,9 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 
 **Product direction (2026-10-12):** [[PRODUCT_BLUEPRINT]] is the canonical full-game blueprint (16-player ceiling, PC/mobile/console first-class, Hub, modes, Ranked, progression). It supersedes older 6–8 player, no-Hub, one-ability and PC-centric assumptions.
 
-**Vertical slice (2026-10-14):** Router → Hub → Match → Hub is code-complete on `integration/full-production` and checked in Studio place by place; the first live run is the [[MORNING_LIVE_TEST]]. Status per step: [[VERTICAL_SLICE_STATUS]]. Review: [OVERNIGHT_SLICE_REVIEW](reviews/OVERNIGHT_SLICE_REVIEW_2026-10-14.md); fixes: [OVERNIGHT_SLICE_REVIEW_STATUS](reviews/OVERNIGHT_SLICE_REVIEW_STATUS_2026-10-14.md).
+**Public Casual runs in the Hub server (2026-10-14):** PLAY joins the Hub server's own round in a gameplay region far from the plaza, then returns everyone to the plaza on the same server; no teleport ([[HUB_HOSTED_CASUAL]]). Custom and Ranked keep reserved Match servers. Player feedback: [[PLAYER_FEEDBACK_SYSTEM]].
+
+**Vertical slice (2026-10-14):** Router → Hub → same-server Casual → Hub is code-complete on `integration/full-production` and checked in Studio on the cloud Hub identity; the first live run is the [[MORNING_LIVE_TEST]]. Status per step: [[VERTICAL_SLICE_STATUS]]. Review: [OVERNIGHT_SLICE_REVIEW](reviews/OVERNIGHT_SLICE_REVIEW_2026-10-14.md); fixes: [OVERNIGHT_SLICE_REVIEW_STATUS](reviews/OVERNIGHT_SLICE_REVIEW_STATUS_2026-10-14.md).
 
 **Earlier next action:** production character bodies, then MatchService ([[NEXT_IMPLEMENTATION_PLAN]]). The gameplay simulation, spawns, match lifecycle, results, settlement and Ranked contribution are in `src/` (branch `integration/production-runtime`); see [[SESSION_JOURNAL]] and [[GRAPHIFY_G4_FINDINGS]].
 
@@ -30,6 +32,8 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 
 - [[PRODUCT_BLUEPRINT]]: what the game is (canonical product direction)
 - [[PLACE_AND_MATCH_ARCHITECTURE]]: places, routing, Casual/Ranked/Custom servers, parties, reconnect
+- [[HUB_HOSTED_CASUAL]]: public Casual inside the Hub server (canonical for PLAY, the Current Game contract and the participant states)
+- [PLAYER_FEEDBACK_SYSTEM](platform/PLAYER_FEEDBACK_SYSTEM.md): Settings → Feedback, server validation, the Discord relay and its setup
 - [[MODES_AND_MATCH_FLOW]]: mode framework, match lifecycle, Keep/Capture/Hoard, map contract
 - [[MONSTER_AND_ATTACK_EXPANSION]]: MonsterCatalog, AttackCatalog, loadout, shared presentation base
 - [[PLAYER_DATA_AND_PROGRESSION]]: profile schema, migrations, reward ledger, stats, reward matrix

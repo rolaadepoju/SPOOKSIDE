@@ -1,0 +1,189 @@
+# Hub-hosted public Casual
+
+**Status: LOCKED (2026-10-14).** Public Casual runs **inside the Hub server**. Normal PLAY never
+teleports, never reserves a server and never looks for another server. Custom and Ranked stay on
+dedicated reserved Match servers; Beginner stays its own place. This page is canonical for public
+Casual and overrides older text in [[PLACE_AND_MATCH_ARCHITECTURE]], [[PLATFORM_AND_META_SERVICES]],
+[[HUB_AND_BEGINNER]], [[MATCH_STAGING]], the UX pack and the reconciliation pages wherever they say
+PLAY teleports to a Match server. Back to [[00_HOME]].
+
+> A teleport, a "Finding server" or a "Teleporting" screen after a normal PLAY is a **bug**.
+
+## 1. Places and who hosts what
+
+| Place | Role | Hosts |
+|---|---|---|
+| Router | `Router` | Routing only (Beginner, Hub, Ranked reconnect). No match runtime. |
+| Beginner | `Beginner` | Beginner Casual-rules matches, its own place (unchanged). |
+| Hub | `Hub` | The social plaza **and** its own public Casual rotation (`Casual/HubCasualHost`). |
+| Match | `Match` | Ranked, Custom, events and testing on reserved servers (unchanged). |
+
+`PlaceDirectory.hostsPublicCasual(role)` is true for `Hub` only. `PlaceDirectory.runsMatchRuntime`
+is unchanged (Beginner, Match and unconfigured test places with a `workspace.Map`); "any place with
+a `workspace.Map` starts Keep" is not reintroduced: the Hub hosts by role, not because a map exists.
+
+## 2. One shared match runtime, three hosts
+
+`Match/MatchService` is the only match runtime. `Match/MatchRuntime.mount(map, kind, host?)` does
+the place setup every host shares (prepare map, collision groups, StarterCharacter template,
+pumpkin, `Simulation.init`, `MatchService.start`).
+
+| Host | Where | Roster | Next round |
+|---|---|---|---|
+| Dedicated | Match place | platform admission (`MatchAdmission`) | none: the server closes after the match |
+| Local | Beginner, unconfigured Studio places | everyone present | restarts for whoever is present |
+| Hub | `Casual/HubCasualHost` | only players who pressed PLAY (`MatchService.enroll`) | `canStartNextRound` once settlement finished |
+
+With a Hub host, `MatchService` skips PlayerAdded admission and start-of-match placement, calls
+`host.onTransition` after each phase publish, and asks `host.canStartNextRound()` before a new
+round. `MatchService.enroll`, `withdraw` (Waiting or Loadout only), `isMember` and `roundFacts`
+are the host API.
+
+## 3. Map topology, mount, reset, streaming
+
+- **Topology (option A):** Crooked Suburb is mounted **once** at server start by
+  `MapLoader.build(mapId, { offset = REGION_OFFSET })`, `REGION_OFFSET = (4096, 0, 0)`. The plaza
+  spans about ±110 studs; the map's widest piece (a 2,048-stud far-ground plane) still leaves about
+  2,960 studs of gap.
+- **Mount:** the map stays mounted between rounds. Rotation entries (`HubCasualHost.ROTATION`) are
+  `{ modeId, mapId }`; today only Keep the Pumpkin on Crooked Suburb has a production runtime.
+  Another map would mount into its own region the same way.
+- **Reset:** each round is a fresh `MatchService` round (new matchId, new pumpkin state, scores
+  cleared). Bodies are reset by respawning (`LoadCharacter`) on every transition between social and
+  actor, which clears ragdoll, carry, cooldowns and attributes; the client's "Through the Gate"
+  card covers it.
+- **Streaming:** StreamingEnabled with the default target radius (1,024) never streams the plaza and
+  the gameplay region to the same client together. The gameplay client waits up to 60 s for the
+  map instance before binding (`GameplayController`). Not yet measured on a phone; see risks.
+
+## 4. Participant state model (`Platform/HubCasualSession`, pure)
+
+```
+SOCIAL ──PLAY──▶ QUEUED (Waiting) ──Loadout──▶ LOADOUT ──Ready──▶ READY
+   ▲                                                 └── lock ──▶ PLAYING ──end──▶ POSTMATCH
+   │◀──────────── Return to Hub / 45 s ─────────────────────────────────────────────┘
+   └── Play Next: QUEUED for the next round, back in the plaza while it forms
+```
+
+| State | Body | HUD | Gameplay input |
+|---|---|---|---|
+| `social` | social body in the plaza (`SpkSocialBody` tag, monster on show, never an actor) | Hub HUD | off |
+| `queued` | social body | Hub HUD + ticket | off |
+| `loadout`, `ready` | social body | loadout screen | off |
+| `playing` | actor in the gameplay region (`SpikeActor` + `aid`) | match HUD | on |
+| `postmatch` | actor until they choose | results, then PLAY NEXT / RETURN TO HUB | on |
+
+A social player is never enrolled by anything but their own PLAY. Pre-Live phases never move a
+body into the region; the move happens at the lock.
+
+## 5. PLAY by round phase
+
+| Round | Admission | PLAY does |
+|---|---|---|
+| Waiting, Loadout | `open` | enroll now (Loadout: straight to monster choice) |
+| Locked … Live, before the cut-off | `joinInProgress` | enroll as a joiner and enter the region now (quick loadout) |
+| Live, past the cut-off (99 s left: participation threshold 84 s + 15 s margin, `CasualMatchRegistry.joinCutoffSeconds`) | `closing` | queue for the next round, reason `ROUND_CLOSING` |
+| mode or live flag without join-in-progress | `closed` | queue, reason `JOIN_CLOSED` |
+| Ending … Closed (results) | `closed` | queue, reason `ROUND_ENDING` |
+| roster full (16) | `full` | queue, reason `ROUND_FULL` |
+| no round (host not running) | `unavailable` | `QUEUE_MODE_UNAVAILABLE` |
+
+PLAY never fails silently and never teleports. The Ranked queue, a pending teleport (Custom or
+Ranked) and maintenance still block it (`HubState.playBlock`). Party size no longer blocks PLAY.
+
+## 6. Current Game contract (`Shared/Platform/CurrentGame`, VERSION 1)
+
+Published per player in `SpkData.CurrentGame` and in `query.hub`'s `currentGame`:
+
+`v, matchId, modeId, mapId, phase, endsAt, participants, capacity, minPlayers, admission, state,
+queuedNext, ready, action, reason, decideBy`
+
+- `admission`: `open | joinInProgress | closing | closed | full | unavailable`.
+- `state`: the player's state from §4.
+- `action` (what the button says): `play | joinNow | nextGame | closing | youreIn | live | unavailable`.
+- `reason`: `ROUND_ENDING | ROUND_CLOSING | ROUND_FULL | JOIN_CLOSED | CASUAL_UNAVAILABLE`.
+
+Player copy comes from `UX/SliceViews.currentGame` and `queuedText`: PLAY, JOIN NOW, YOU'RE IN,
+LIVE; never "Finding server", "Teleporting" or any travel word (spec-enforced).
+
+## 7. Loadout, Ready, postmatch
+
+- Loadout is PLAY → choose monster → READY. Each monster has its one canonical attack; there is no
+  attack choice.
+- Joiners in progress get the quick loadout (`CasualJoiner` attribute).
+- Results run Ending → Outro → Top 3 → Scoreboard → Rewards → Closed. In Closed, the player sees
+  **PLAY NEXT** (`casual.playAgain`: queue for the next same-server round) and **RETURN TO HUB**
+  (`hub.return`: back to SOCIAL, not enrolled). No choice within **45 s** (`CasualDecideBy`) →
+  SOCIAL. Both stay on the same server. `hub.return` while playing is refused (`CASUAL_IN_MATCH`).
+
+## 8. Profiles and settlement
+
+The Hub keeps every profile for the whole session: no release, no reacquire, no session handoff.
+Settlement is the ordinary local one (`PostMatch` with local deps), exactly once per player per
+matchId (idempotent; verified "local: committed" once per round). Persistence guarantees are
+unchanged: session locking, lease, stale takeover, old-owner refusal, newer-schema read-only,
+corrupt refusal, profile-ready gating.
+
+## 9. Keep the Pumpkin
+
+**Unchanged.** Same rules, scoring, fuse, burst, timer and score target as the dedicated runtime.
+The win condition did not change. Mockup copy such as "First to 2,000" is not an instruction.
+
+## 10. What was retired from public Casual, what stays
+
+| Piece | Public Casual | Still used for |
+|---|---|---|
+| `TeleportService` / `TeleportCoordinator` | **not used** | Router, Ranked, Custom, dedicated sessions |
+| `ReserveServer` | **not used** | Ranked, Custom |
+| `CasualMatchRegistry` discovery (MemoryStore listing) | **retired** | `MatchHandlers.dedicatedCasual` (no intent reaches it); `joinCutoffSeconds` rule |
+| `CasualStore` | **not used** | dedicated Casual sessions (tests, events) |
+| `HubPortal` refresh on the Hub tick | **removed** | module kept for dedicated portals |
+| Match place | not used by PLAY | Ranked, Custom, events, testing |
+
+`casual.join` on a Hub calls `CasualHost.play`; `casual.playAgain` on a Hub calls `playNext`;
+`hub.return` on a Hub calls `returnToSocial`. Specs assert that none of them reaches a teleport,
+a reservation or the Casual store (`tests/HubCasualPlatform.spec.luau`), and that an external
+listing cannot hijack PLAY.
+
+## 11. Developer commands
+
+- `/spk status` adds `Casual <state> · <mode> on <map> · <phase> · next yes/no`.
+- `/spk short` shortens the current round's Live (dev universe 10770745836, allow-listed account,
+  live dev scope only; production duration config untouched). Works on the Hub's own round.
+
+## 12. Verification
+
+- Specs: `HubCasual.spec` (19), `HubCasualPlatform.spec` (9), plus migrated Customs, SliceFlow,
+  MatchStaging, PlatformSecurity, PlaceDirectory, HubBeginner, DevCommands and SliceViews specs.
+- Studio, on the real Hub place identity (79897567833540, branch Rojo-synced, not published):
+  hosting log, SOCIAL plaza body, PLAY → loadout with no teleport, READY → region, full Keep Live
+  (grab, carry, score, fuse stages, burst, ability), `/spk short`, Top 3 → Scoreboard → Rewards →
+  Closed, settlement once, 45 s auto-return, Play Next into a new round, Return to Hub, three
+  consecutive rounds, isolation dummy (social bodies are never hit or scored), input off in the plaza.
+- Not verified: a 2-client session (the Studio MCP plays single-client), a physical gamepad or
+  phone pass, a live server with real players.
+
+## 13. Risks and limits
+
+- **One server carries both** the plaza and the round: 16 players total, server CPU shared with the
+  simulation. Measure frame time with a full round before the private playtest grows.
+- **Streaming on phones** across the region gap is unmeasured.
+- **Social bodies are physical**: an actor can push a social body only if they are close, which
+  the region gap prevents; still watch for exploits once real clients run.
+- **Rotation** has one entry; adding modes needs each mode's runtime to support the Hub host.
+
+## 14. UI handoff (P0.5, Midnight Paper and Ink)
+
+The runtime UI today is the slice Kit (TEMP/WIP: Frame, UICorner, UIStroke). The Midnight Paper
+and Ink pass should build on these contracts, not on the old portal or travel screens:
+
+- **Current Game card:** reads `CurrentGame.View` (`action`, `reason`, `participants/capacity`,
+  `endsAt`). Labels PLAY, JOIN NOW, YOU'RE IN, LIVE; queued copy from `SliceViews.queuedText`.
+- **Ticket:** shown while `queued`; **Leave** withdraws (Waiting or Loadout only).
+- **Transition card:** "Through the Gate…" (social → playing) and "Back to the Hub…" (back), driven
+  by the `CasualState` attribute; never travel words. Timeout 6 s.
+- **Loadout:** monster grid + READY; quick variant for joiners. Countdown from `endsAt`.
+- **Postmatch:** PLAY NEXT (primary), RETURN TO HUB, the `CasualDecideBy` countdown.
+- **Settings → Feedback:** see [[PLAYER_FEEDBACK_SYSTEM]] (`docs/platform/`).
+- Remove from mockups: "Finding server", "Teleporting", "Match found → travelling", any server
+  browser for public Casual.

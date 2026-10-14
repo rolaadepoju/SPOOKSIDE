@@ -2,6 +2,8 @@
 
 The next production milestone, defined as one end-to-end loop a new player can play on PC, phone and console. It is the content of the private closed test (CT-1, [CANONICAL_STATE](CANONICAL_STATE.md) §18). Runtime facts are from `2bd7ab8`; build order is in [IMPLEMENTATION_HANDOFF](IMPLEMENTATION_HANDOFF.md).
 
+> **Updated 2026-10-14:** public Casual runs in the Hub server (no teleport). See [HUB_HOSTED_CASUAL](../architecture/HUB_HOSTED_CASUAL.md). The Hub → Match travel steps in §6 no longer apply to the Current Game.
+
 ## 1. The loop
 
 ```
@@ -62,6 +64,8 @@ Required changes, all MISSING today:
 7. **Beginner join-in-progress (D-06):** yes, with the Casual JIP flow and the derived cut-off (§6.2).
 
 ## 6. Current Game flow (Hub → match → next action)
+
+> **Stale (2026-10-14):** public Casual no longer travels. PLAY joins this Hub server's own round: no `CasualStore` plan or reservation, no `TeleportCoordinator` hop, no `LD-02` travel card or `CG-12` arriving. Play again is PLAY NEXT (`casual.playAgain`), which queues the next round on the same server; no auto-join bounce and no extra teleport. See [HUB_HOSTED_CASUAL](../architecture/HUB_HOSTED_CASUAL.md) §4–7. The match steps (loadout through rewards) and Keep the Pumpkin rules below are unchanged.
 
 Status per step: **I** implemented, **S** specified only, **M** missing.
 
@@ -143,7 +147,7 @@ Status per step: **I** implemented, **S** specified only, **M** missing.
 | Client UI: HUD, select, results, Hub, rewards, settings, errors | None | Built from approved Figma screens | 5–7 |
 | Ready signal, loadout save, JIP protection and cues | Policies or nothing | F-06, F-07, §6.2 | 5 |
 | Results wiring (`ResultsViews`, `SequenceRegistry`) | View models only | Published to clients | 7 |
-| Play again (Casual) | Return to Hub only | §6.1 auto-join | 7 |
+| Play again (Casual) | Return to Hub only (superseded 2026-10-14: PLAY NEXT queues the next same-server Hub round, [HUB_HOSTED_CASUAL](../architecture/HUB_HOSTED_CASUAL.md) §7) | §6.1 auto-join (no longer needed) | 7 |
 | Rollover policy | Rewards lost at rollover | "Earned is owned" (if those rewards are on) | 7 |
 | Settings: save path, UI and Ambience volumes, UI Reduced Motion | Match-server remote only | F-04, F-16 | 5 |
 | Audio minimum set | None | [ASSET_PRIORITY_SLICE](ASSET_PRIORITY_SLICE.md) audio | 1–7 |
@@ -154,4 +158,4 @@ Status per step: **I** implemented, **S** specified only, **M** missing.
 
 **Must be done before CT-1:** everything in §8; Figma P0; the decisions D-01, D-02, D-03 (if Playtime/Challenges are on), D-04, D-05, D-06; QA plan pass; telemetry flowing.
 
-**Can wait until after CT-1:** pre-credit (F-02), tip seen counts beyond a session (F-03 can start session-scoped), the Next Up priorities 3 and 6, Party screens beyond the leader-travel toast, Mastery and Profile screens (P1), the direct Match-to-Match Play again, the lone-player Casual fallback (required before EA-1), quality tiers if the phone test passes without them.
+**Can wait until after CT-1:** pre-credit (F-02), tip seen counts beyond a session (F-03 can start session-scoped), the Next Up priorities 3 and 6, Party screens beyond the leader-travel toast, Mastery and Profile screens (P1), the direct Match-to-Match Play again (moot for public Casual since 2026-10-14: PLAY NEXT stays on the Hub server), the lone-player Casual fallback (required before EA-1), quality tiers if the phone test passes without them.

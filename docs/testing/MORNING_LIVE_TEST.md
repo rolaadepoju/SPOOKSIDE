@@ -1,80 +1,114 @@
-# Morning live test: Router → Hub → Match → Hub (one player)
+# Live test: same-server Casual in the Hub (one player)
 
-The first live run of the full slice on the private dev universe "SPOOKSIDE DEV - Platform Test" (GameId 10770745836, group RolaWorks, collaborators only). Run it with **one account** (UserId 1400765970) in the Roblox Player. Nothing here has passed live yet: the code path is prepared and each place was checked in Studio ([PLATFORM_STUDIO_VERIFICATION](PLATFORM_STUDIO_VERIFICATION.md) §11).
+The live run of the slice on the private dev universe "SPOOKSIDE DEV - Platform Test" (GameId
+10770745836, group RolaWorks, collaborators only), with **one account** (UserId 1400765970) in the
+Roblox Player. Public Casual now runs **inside the Hub server**
+([HUB_HOSTED_CASUAL](../architecture/HUB_HOSTED_CASUAL.md)): PLAY never teleports.
+
+> **A teleport, a loading screen, "Finding server", "Teleporting", or the DEV label changing to the
+> Match place after a normal PLAY is a FAIL.** Stop there and send the log.
 
 What makes a one-player test possible, in the dev universe only:
 
-- `PlaceConfig` private-dev sets `devMinPlayers = 1`, so a Casual match starts with one player. This is never applied to Ranked or production.
-- `matchMaps = { "crooked_suburb" }`, so the Hub and the Match server both offer Crooked Suburb.
-- `/spk short` ends a Live Casual match 20 s later.
+- `PlaceConfig` private-dev sets `devMinPlayers = 1`, so the Hub's Casual round starts with one
+  player. Never applied to Ranked or production.
+- `matchMaps = { "crooked_suburb" }`, so the Hub's rotation offers Crooked Suburb.
+- `/spk short` ends the current Live round about 20 s later (dev universe, allow-listed account).
 
-Keep the F9 Developer Console open on the **Server** log at each step. Every line quoted below is a real log or UI string.
+Keep the F9 Developer Console open on the **Server** log. The Server log of one Hub server keeps
+its earlier lines for the whole test: if it suddenly starts over, you changed servers (FAIL).
 
 ## 0. Before you start
 
-1. All four dev places were republished on 2026-10-14 at about 08:30 CDT from `7699053` ([PLATFORM_STUDIO_VERIFICATION](PLATFORM_STUDIO_VERIFICATION.md) §11). If the overnight report lists a later republish, that one wins.
-2. Use no second account.
+1. The four dev places were republished on 2026-10-14 from the commit named in the latest run
+   report (search it for "DEV PLACES REPUBLISHED"). That republish wins over anything older.
+2. Use no second account. Do not configure network simulation.
 
-## 1. Router → Beginner or Hub
+## 1. Router → Hub
 
-1. Launch the experience. The Router shows "Lighting the lanterns…" while it routes you (it keeps no one).
-2. Where you land, send `/spk status` in chat.
-   - **Level 1–4:** you land on Beginner (`DEV · Beginner place 117252960645693`). A "Choose your monster" screen may show; pick any. Then send `/spk test-level5` and wait for `LEVEL 5 SAVED — LEAVE AND REJOIN`. Leave at once and relaunch. If you stay instead, the Beginner server sends you to the Hub itself after the current round closes.
-   - **Level 5+:** go to step 3.
-3. Expect Router → Hub: `DEV · Hub place 79897567833540`. `/spk status` shows `Level 5` (or more).
-4. **First Hub arrival after Level 5:** a card says "You've graduated from the First Haunt. Spookside is open: press PLAY for your first match here." Press **LET'S GO**. This completes graduation once.
+1. Launch the experience. The Router shows "Lighting the lanterns…" while it routes you.
+2. **Level 1–4:** you land on Beginner (`DEV · Beginner place 117252960645693`). Send
+   `/spk test-level5`, wait for `LEVEL 5 SAVED — LEAVE AND REJOIN`, leave, relaunch.
+3. **Level 5+:** you land on the Hub: the top-left label reads `DEV · Hub place 79897567833540 ·
+   private-dev`. First Hub arrival after Level 5 shows the graduation card once; press **LET'S GO**.
+4. The Server log shows `[HubCasual] hosting keep_the_pumpkin on crooked_suburb in this Hub server
+   (gameplay region at 4096, 0, 0)`.
+5. Send `/spk status`. Expect `SPK STATUS: Hub place 79897567833540 | … | Casual social ·
+   keep_the_pumpkin on crooked_suburb · Waiting · next no` (the phase may differ if a round is on).
 
-**Pass:** you are on the Hub plaza with the HUD showing Level, Coins and **PLAY**, and the graduation card appeared once.
+**Pass:** you stand in the plaza with the HUD (Level, Coins, **Current Game / PLAY**); you are a
+social body (no pumpkin, no attacks: gameplay input is off in the plaza).
 
-## 2. Hub → Match
+## 2. PLAY (same server)
 
-1. Press **PLAY** on the HUD (or walk to the woods gate and use its **PLAY** prompt).
-2. The travel card shows; the server log shows the Casual reservation and the teleport.
-3. You arrive on the Match place (`DEV · Match place 131727241603398`). The Match server log shows:
-   - `[Gameplay] Match place: reserved map crooked_suburb built`;
-   - `[Platform] arrival 1400765970 on Match <matchId>: admitted`.
+1. Press **PLAY** on the HUD (or hold the **PLAY** prompt at the woods gate).
+2. Expect **no travel card and no loading screen**. The DEV label still reads
+   `Hub place 79897567833540`. The Server log shows `[HubCasual] now loadout` (or `now queued`).
+3. If a round is already running, the button says **JOIN NOW** (join in progress, you go straight
+   in), or the HUD says why you are in the next one (for example "This game is underway. You're in
+   the next one."). Either is a pass; a teleport is not.
 
-**If the Match server sends you back**, the Hub says why under PLAY for 10 s (for example "That game couldn't start. PLAY to try another."). **If PLAY is refused**, the reason stays on the HUD for 6 s, and the Hub server log has `[Platform] casual.join from 1400765970 refused: <CODE> (<reason>)`. A crash shows as `[Platform] casual.join from … crashed: …`; a teleport problem as `[Platform] teleport … failed: …`. Copy those lines.
+## 3. Loadout, Ready, Through the Gate
 
-**Pass:** you are on Crooked Suburb on a reserved Match server.
+1. "Pick your monster": press **Pick** on a card (each card shows its one attack), then **READY**.
+2. A **"Through the Gate…"** card covers the move; you appear on Crooked Suburb. The DEV label still
+   reads `Hub place 79897567833540`. The Server log continues with the same earlier lines above.
+3. `/spk status` shows `Casual playing · keep_the_pumpkin on crooked_suburb · <phase>`.
 
-## 3. Loadout, Ready, Live
+## 4. Keep the Pumpkin, Live
 
-1. With one player, Waiting turns into Loadout at once (20 s). "Pick your monster": press **Pick** on a card. Each card shows its attack; every monster has one starter attack today. Then press **READY**.
-2. With everyone ready, the loadout timer drops to 3 s. Expect Locked → Loading → Intro (8 s) → Countdown (3 s) → Live in the log (`[Match] Countdown -> Live`). Live is 4 minutes unless shortened.
-3. **Grab the pumpkin and hold it for a few seconds.** A player with no grab or possession is "passive", and passive players earn nothing.
-   - The pumpkin cannot be grabbed before Live; it unlocks at Live.
-   - While you hold it, it glows warmer and redder (the Lit Fuse), and your line changes to "It's heating up!" and then "It's about to burst!".
-4. Send `/spk short`. Expect `[Match] DEV: Live shortened to end in 20 s` (or 19 s) in the server log.
+1. Locked → Loading → Intro → Countdown → Live (`[Match] Countdown -> Live`). Live is 4 minutes.
+2. **Grab the pumpkin and hold it a few seconds** (passive players earn nothing). It cannot be
+   grabbed before Live. Holding it heats it up (the Lit Fuse): "It's heating up!", then "It's about
+   to burst!".
+3. Use your monster's attack once.
+4. Send `/spk short`. Expect `[Match] DEV: Live shortened to end in 20 s` (or 19 s).
 
-**Pass:** the Keep HUD shows the clock and score, and Live ends about 20 s after `/spk short`.
+**Pass:** the Keep HUD shows the clock and score; Live ends about 20 s after `/spk short`.
 
-## 4. Results and rewards
+## 5. Results and rewards
 
-1. Expect, in order: Ending → Outro → **Top 3** → **Scoreboard** → **Rewards** → Closed, about 27 s in all (longer only while the settlement is still saving).
-2. The Rewards panel shows your placement and your own lines (XP, Coins, Mastery XP). Amounts are small because the match was shortened. If it says "Saving your rewards…", wait; it must change to the amounts or to an honest failure line.
-3. The server log shows `[Match] settled 1400765970 (local: committed)`.
+1. Ending → Outro → **Top 3** → **Scoreboard** → **Rewards** → Closed, about 27 s in all.
+2. The Rewards panel shows your own lines (XP, Coins, Mastery XP), small because Live was short.
+3. The Server log shows `[Match] settled 1400765970 (local: committed)` **once** for this round.
 
-**Pass:** your rewards show once and come from the server's settlement.
+## 6. Back to the Hub, then a second round
 
-## 5. Match → Hub
+1. In Closed you see **Play next**, **Back to Hub** and "Back to the Hub in 0:4x".
+2. Press **Back to Hub**. A **"Back to the Hub…"** card shows; you are in the plaza again, on the
+   **same server** (DEV label unchanged, Server log unbroken). `/spk status` shows `Casual social`
+   and a higher Level/XP; the HUD Coins rose by the Rewards amount.
+3. Press **PLAY** again and repeat steps 3–5 for a **second round on the same server**. In its
+   Closed state press **Play next** this time: you return to the plaza queued for round three
+   (`/spk status` shows `Casual queued`), then go through the gate again when it locks. You may
+   stop after it starts.
+4. (Optional) In a Closed state press nothing: after 45 s you are back in the plaza as `social`.
 
-1. When Closed, choose either button:
-   - **PLAY AGAIN:** the travel card says "Finding your next match…". You land on the Hub, and the Hub runs Current Game for you; you should travel to a new Match server without pressing anything. Repeat step 3 if you want a second match.
-   - **Back to Spookside:** you return to the Hub.
-   - **No press:** after 45 s the server returns you to the Hub itself.
-2. On the Hub, `/spk status` shows a higher Level/XP. The HUD Coins rose by the amount on the Rewards panel.
+**Pass:** two consecutive rounds on one Hub server, each settled once, no teleport.
 
-**Pass:** you are back on the Hub with the rewards applied, with no duplicate payment and no kick.
+## 7. Feedback (Settings → Feedback)
+
+1. Open **Settings** → **Feedback**. Pick **Bug**, write a short line, press **SEND**.
+2. Until the relay and Roblox secrets are set up
+   ([PLAYER_FEEDBACK_SYSTEM](../platform/PLAYER_FEEDBACK_SYSTEM.md) §7) expect "Couldn't send that
+   right now. Try again in a bit." and `[Feedback] SPK-FB-… bug from 1400765970: not delivered
+   (relay not configured)` in the Server log. That is a pass for this test.
+3. Once set up: expect "Got it. Thanks for helping improve SPOOKSIDE. Report SPK-FB-XXXXXX" and the
+   same id in the Discord channel.
+4. Press SEND again at once: expect "Thanks! You can send more feedback in N s."
 
 ## What to send back
 
-- PASS or FAIL for steps 1–5, plus the first failing step's exact on-screen text and the server log lines around it (F9 → Server). Every `[Platform]`, `[Match]`, `[Gameplay]` and `[Analytics]` line is useful. On the dev universe, analytics prints event names only.
-- Whether any screen was blank or stuck for more than 10 s.
+- PASS or FAIL for steps 1–7, plus the first failing step's exact on-screen text and the Server
+  log lines around it. Every `[HubCasual]`, `[Platform]`, `[Match]`, `[Feedback]` and `[Gameplay]`
+  line helps.
+- Whether any screen was blank or stuck for more than 10 s, and whether the frame rate dropped
+  when the round started.
 
 ## Known limits (not failures)
 
-- The Hub plaza, the woods-gate stand-in and the orange objective ball are dev placeholders, not final art.
-- UI uses the Midnight Paper & Ink tokens but is not Figma-approved. Cut corners and final type are pending.
-- Daily rewards, playtime and challenges are off in this test ("Daily rewards aren't on in this test yet.").
-- Ranked needs 8 accounts and stays locked.
+- The plaza, the woods-gate stand-in and the orange objective ball are dev placeholders.
+- UI is the slice Kit (TEMP/WIP), not the Midnight Paper & Ink final pass.
+- Daily rewards, playtime and challenges are off ("Daily rewards aren't on in this test yet.").
+- Ranked needs 8 accounts and stays locked. Custom games still travel to a reserved Match server;
+  that is expected and not part of this test.

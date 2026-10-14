@@ -22,7 +22,9 @@ Already-established decisions only, each with its canonical source. Back to [[00
 | **Third person only** | No first-person gameplay; bounded zoom; camera-based aim | [[PRODUCT_BLUEPRINT]] §4 |
 | **Data-driven roster** | MonsterCatalog and AttackCatalog; one equipped attack from a growing per-monster set; attacks are sidegrades, never sold for Robux | [[MONSTER_AND_ATTACK_EXPANSION]] |
 | **Mode framework** | Keep the Pumpkin (16 FFA), Capture the Pumpkin (8v8), Pumpkin Hoard (16) share one mechanics layer and one match lifecycle | [[MODES_AND_MATCH_FLOW]] |
-| **Places** | Router, Beginner (levels 1–4), 16-player Main Hub, reserved Match servers; graduation never mid-match | [[PLACE_AND_MATCH_ARCHITECTURE]] |
+| **Places** | Router, Beginner (levels 1–4), 16-player Main Hub (also hosts public Casual), reserved Match servers for Ranked, Custom, events and tests; graduation never mid-match | [[PLACE_AND_MATCH_ARCHITECTURE]] |
+| **Public Casual runs in the Hub server (2026-10-14)** | PLAY joins the Hub server's own rotating round in a far gameplay region; no teleport, reservation or external discovery; Play next / Return to Hub stay on the server; the Hub keeps the profile and settles locally once; Keep unchanged | [[HUB_HOSTED_CASUAL]] |
+| **Player feedback through an authenticated relay (2026-10-14)** | Client sends category + message (+ two enum hints); the server attaches context; 45 s cooldown, 12 per session; the relay alone holds the Discord webhook; no rewards for reports | [PLAYER_FEEDBACK_SYSTEM](../platform/PLAYER_FEEDBACK_SYSTEM.md) |
 | **Ranked RP structure** | Placement + objective + impact + lobby − Night Fare − penalties; solo queue for FFA; high ranks never break-even for winners | [[RANKED_SYSTEM]] |
 | **Reward matrix** | Casual and Ranked progress everything (RP Ranked only); Custom grants nothing; Career/Casual/Ranked stats separate; idempotent ledger with provenance | [[PLAYER_DATA_AND_PROGRESSION]] |
 | **Presentation pillar** | Unique map intros/outros, Top 3 then full scoreboard, no cinematic for mid-game joiners | [[PRESENTATION_ARCHITECTURE]] |

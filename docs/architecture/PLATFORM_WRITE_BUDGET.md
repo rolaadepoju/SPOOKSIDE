@@ -26,9 +26,9 @@ Profiles use only `UpdateAsync` (atomic session checks), never `SetAsync`/`GetAs
 
 | Path | Call | Cadence | Notes |
 |---|---|---|---|
-| Casual listing heartbeat | `UpdateAsync` | ≤ 12/min per Match server | only when phase/players/policy changed or every 5 s (TTL 30 s) |
+| Casual listing heartbeat | `UpdateAsync` | ≤ 12/min per Match server | only when phase/players/policy changed or every 5 s (TTL 30 s); dedicated Casual sessions only since 2026-10-14 (public Casual runs in the Hub, [[HUB_HOSTED_CASUAL]]) |
 | Match directory | `SetAsync` | ≤ 1/min per Match server | plus on every visible change |
-| Current Game portal | sorted map `GetRangeAsync` (items returned, 1 unit when empty) | 6/min per **Hub** (one shared snapshot, not per player) | `HubPortal.REFRESH_SECONDS = 10`; was hash-map `ListItemsAsync` until 2026-10-13 (below) |
+| Current Game portal | sorted map `GetRangeAsync` (items returned, 1 unit when empty) | **0 on a Hub since 2026-10-14**: the `HubPortal` refresh on the Hub tick was removed (the Hub hosts its own round, [[HUB_HOSTED_CASUAL]]) | was 6/min per Hub (`HubPortal.REFRESH_SECONDS = 10`); was hash-map `ListItemsAsync` until 2026-10-13 (below) |
 | Ranked lease | `UpdateAsync` | 30/min, **only on servers holding a queued ticket** | changed 2026-10-13 (below) |
 | Ranked queue list | sorted map `GetRangeAsync` | 30/min on the lease holder only | sorted map since 2026-10-13 |
 | Ranked assignment poll | `GetAsync` | 30/min per queued party leader | ticket refresh 1/min |
@@ -40,7 +40,7 @@ No profile data is stored in MemoryStore.
 ## 3. Changes made in this review
 
 - **Ranked lease contention (fixed).** Every Hub called `UpdateAsync` on the single lease key every 2 s per Ranked mode even with nobody queued anywhere, so lease traffic grew with the number of Hubs, not players. Now only servers holding a locally queued ticket (Hubs, and Match servers after Play Again) compete. Liveness holds because every live ticket's home server refreshes it and is therefore one of the competitors; a ticket whose home dies expires. Worst-case extra latency is one lease lifetime (15 s) when the previous holder's own queue empties. Spec: `tests/PlatformRanked.spec.luau` ("idle Hubs make no lease requests…").
-- **Current Game portal** reads one shared snapshot per Hub instead of a read per player.
+- **Current Game portal** reads one shared snapshot per Hub instead of a read per player. (Since 2026-10-14 the Hub no longer refreshes the portal at all.)
 - **Staging pushes** are deduplicated per player (no store traffic at all).
 - **Profile size** is bounded by ledger compaction ([[PERSISTENCE]] §8), so autosave payloads do not grow with matches played.
 - **`account_level` board (fixed 2026-10-13).** It was a `set` write on every settled match (~16 of the ~70 ordered writes per Casual match) even when the level had not moved. `PostMatch` now passes whether the settlement moved the level and `LeaderboardPolicy` skips the write when it provably did not (an unknown change, e.g. a replayed settlement, still writes). Claims that level the account write the board themselves (`LeaderboardWriter.submitLevel`), so the board still follows every level change. Spec: `tests/LevelIntegration.spec.luau`. Caveat: a level write that fails is only repaired by the next level change.

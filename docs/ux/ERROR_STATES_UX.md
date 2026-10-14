@@ -33,11 +33,11 @@ During `Live` gameplay only connection loss may interrupt the screen.
 | `ERR-05` | Already claimed | `REWARD_ALREADY_CLAIMED`, `ALREADY_OWNED` | Inline → claimed state | `Already collected.` | n/a | Refresh the view |
 | `ERR-06` | Membership being checked | `REWARD_VERIFYING` | Inline | `Checking your membership…` → `Couldn't check right now. Try again in a bit.` | **Try again** | One automatic retry |
 | `ERR-07` | Queue unavailable | `QUEUE_MODE_UNAVAILABLE`, Ranked `FEATURE_DISABLED`, `rankedDisabled` | Panel state (`RK-15`) | `Ranked is resting. Back soon.` | n/a | Re-enabled by live config |
-| `ERR-08` | Current Game can't take you | `MATCH_FULL`, `MATCH_ENDING`, `MATCH_NOT_JOINABLE` | PLAY status line / toast | `That game just filled up. Finding another…` / `That game is wrapping up. Finding another…` | n/a | Auto re-select once, then toast + PLAY re-enabled ([HUB_UX](HUB_UX.md) §7.5) |
-| `ERR-09` | No matches available | `MATCH_UNAVAILABLE` | PLAY disabled with reason (`CG-07`) | `Matches are resting. Back soon.` | n/a | Portal refresh |
+| `ERR-08` | Current Game can't take you | `MATCH_FULL`, `MATCH_ENDING`, `MATCH_NOT_JOINABLE` | PLAY status line / toast | `That game just filled up. Finding another…` / `That game is wrapping up. Finding another…` | n/a | Auto re-select once, then toast + PLAY re-enabled ([HUB_UX](HUB_UX.md) §7.5). **Stale for public Casual (2026-10-14):** there is no other server to find; PLAY queues for the next round on the same Hub with a reason (`ROUND_FULL`, `ROUND_ENDING`, `ROUND_CLOSING`, `JOIN_CLOSED`) and copy from `SliceViews.queuedText`, never "Finding…" ([[HUB_HOSTED_CASUAL]] §5) |
+| `ERR-09` | No matches available | `MATCH_UNAVAILABLE` | PLAY disabled with reason (`CG-07`) | `Matches are resting. Back soon.` | n/a | Current Game state update (the Hub's own round since 2026-10-14; no portal refresh) |
 | `ERR-10` | Party problem | `PARTY_*` codes | Inline in Party panel / toast | See §4 | Context actions (Leave party, Re-invite) | n/a |
-| `ERR-11` | Already travelling | `TELEPORT_IN_PROGRESS` | None (PLAY already shows `Joining…`) | n/a | n/a | n/a |
-| `ERR-12` | Travel failed | `TELEPORT_FAILED`, push `teleportFailed` | Back in the Hub with a banner; on a Match server, an inline line on the decision screen | `Couldn't reach that game. Try again?` (Ranked adds `You weren't penalized.`) | **Try again** | Retry policy is server-side (`TeleportPolicy`) |
+| `ERR-11` | Already travelling (Ranked, Custom; public Casual never teleports) | `TELEPORT_IN_PROGRESS` | None (PLAY already shows `Joining…`) | n/a | n/a | n/a |
+| `ERR-12` | Travel failed (Ranked, Custom, graduation; public Casual never teleports) | `TELEPORT_FAILED`, push `teleportFailed` | Back in the Hub with a banner; on a Match server, an inline line on the decision screen | `Couldn't reach that game. Try again?` (Ranked adds `You weren't penalized.`) | **Try again** | Retry policy is server-side (`TeleportPolicy`) |
 | `ERR-13` | Disconnected | Roblox connection lost | Roblox's own disconnect screen (we cannot draw over it) | n/a | Reconnect (Roblox) | Ranked: next join routes back (`ERR-14`); Casual: Next Up offers rejoin (F-21) |
 | `ERR-14` | Ranked reconnect available | Router finds a live Ranked slot | Travel card `RK-12` | `Rejoining your Ranked match…` + time left | n/a | Automatic |
 | `ERR-15` | Reconnect no longer possible | `RECONNECT_EXPIRED`, `RECONNECT_NOT_FOUND`, `RECONNECT_DENIED` | Hub banner | Ranked: `Your Ranked match moved on. Leaving a match counts as a loss.` Casual/Custom: `That game has ended.` | n/a | n/a |
@@ -117,9 +117,9 @@ During `Live` gameplay only connection loss may interrupt the screen.
 | ID | When | Shows |
 |---|---|---|
 | `LD-01` | Router loading | Logo, blinking carved eyes, one flavour line |
-| `LD-02` | Travel to a Casual/Custom match | Map art, mode, map name, one mode tip |
+| `LD-02` | Travel to a Custom match (public Casual no longer travels since 2026-10-14: it uses the same-server "Through the Gate…" card, [[HUB_HOSTED_CASUAL]] §14) | Map art, mode, map name, one mode tip |
 | `LD-03` | Arriving on a match server | Continues `LD-02`; Ranked shows the roster ring (`RK-08`) |
-| `LD-04` | Return to Hub | The lantern bridge at night, `Heading back to the Hub…` |
+| `LD-04` | Return to Hub from a Match server (after a Hub-hosted Casual round: the same-server "Back to the Hub…" card instead) | The lantern bridge at night, `Heading back to the Hub…` |
 | `LD-GRAD` | Graduation travel | [FTUE_AND_BEGINNER](FTUE_AND_BEGINNER.md) §7.3 |
 
 Rules: no tip walls (one line), no fake progress percentages, after 20 s a calm `Still on the way…`; travel cards never show server names or ids.

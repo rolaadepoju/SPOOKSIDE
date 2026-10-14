@@ -10,7 +10,8 @@ The smallest Main Hub that makes the [NEXT_PLAYABLE_SLICE](NEXT_PLAYABLE_SLICE.m
   - the Hub place exists, with a **dev** plaza from kit pieces and a stand-in Gate (`Maps/HubPlaza`);
   - the provisional P0 Hub HUD;
   - `loadout.save` and `settings.update` on the gateway;
-  - the place role (not `workspace.Map`) decides whether a match runs, so the Hub runs no simulation, pumpkin or attacks.
+  - the place role (not `workspace.Map`) decides whether a match runs, so the plaza runs no simulation, pumpkin or attacks.
+  - **Superseded in part (2026-10-14):** the Hub now hosts its own public Casual round by role (`PlaceDirectory.hostsPublicCasual`) in a gameplay region far from the plaza. PLAY enrolls the player on the same server; no teleport, no portal snapshot, no `CasualStore`. Plaza players stay social bodies. See [HUB_HOSTED_CASUAL](../architecture/HUB_HOSTED_CASUAL.md).
   - The hero Gate is modeled in Blender, not yet imported ([hub-gate](../art/hub/hub-gate.md)).
 
 ## 2. Environment minimum (3D)
@@ -33,7 +34,7 @@ Hub rules (F-17, needs runtime): Move, Jump and Dash everywhere; **no player-to-
 
 | Entry | Player can | Runtime today | Slice work |
 |---|---|---|---|
-| **PLAY / Current Game** | One input from anywhere (HUD PLAY, console Y, or walk into the Gate); see `CG-01…09` states; join fresh or in progress | `casual.join`, `HubPortal`, `CasualStore` (I, Studio-unverified); `unavailable` until Crooked Suburb is `live` | HUD, Gate board, travel cards; Crooked Suburb `live` |
+| **PLAY / Current Game** | One input from anywhere (HUD PLAY, console Y, or walk into the Gate); see `CG-01…09` states; join fresh or in progress | `casual.join` → this Hub's own round (`Casual/HubCasualHost`, 2026-10-14; `HubPortal` and `CasualStore` no longer used by PLAY); `unavailable` until Crooked Suburb is `live` | HUD, Gate board, "Through the Gate" transition card (no travel cards for Casual); Crooked Suburb `live` |
 | **Ranked portal** | See the Ranked card in "More ways to play": locked checklist with progress (`RK-01`: Level 10, tutorial, 10 Casual matches); when eligible, an honest not-in-this-test state | `query.hub.ranked` eligibility and unmet requirements (I); eligibility impossible until tutorial hooks exist (C-12) | `RK-01` and a CT-1 variant of `RK-15` with the copy `Ranked isn't open in this test yet.` (not "resting", which reads as an outage); queue behind a flag for internal QA accounts only |
 | **Locker entry** | Pick the saved monster (four monsters, one starter attack each, default skins); see each monster's Mastery level and its 1–10 track | `query.hub.locker`, `mastery` (I); **no intent saves a loadout outside a match** | `loadout.save` intent validated by `Loadout` (F-07); Locker variant of Monster + Attack Select; Mastery track view (P1 screen, but the level number shows from day one) |
 | **Rewards and Challenges** | Claim Daily; see Playtime credit and claim milestones; see and claim daily/weekly challenges | `reward.daily`, `reward.playtime`, `reward.challenge` (I); flags off | Rewards panel (Figma P0-13); flags on per [NEXT_PLAYABLE_SLICE](NEXT_PLAYABLE_SLICE.md) §4; no Pass XP chips while no pass runs |
@@ -67,7 +68,7 @@ Hub rules (F-17, needs runtime): Move, Jump and Dash everywhere; **no player-to-
 | A **social mode** for the Hub: characters spawn from the saved loadout with their skins; movement only; no objective, no match, no hits | `GameplaySystem` would start a Keep match on any place with a map | Runtime / gameplay |
 | `loadout.save` and `settings.update` intents through the gateway | F-07, F-16 | Runtime |
 | Arrival purpose on the `graduation` push (first-time vs interrupted) | Full vs short graduation sequence (F-18) | Runtime |
-| **Auto-join on arrival** for Play again | [NEXT_PLAYABLE_SLICE](NEXT_PLAYABLE_SLICE.md) §6.1 | Runtime |
+| ~~**Auto-join on arrival** for Play again~~ Not needed since 2026-10-14: PLAY NEXT queues the next round on the same Hub server ([HUB_HOSTED_CASUAL](../architecture/HUB_HOSTED_CASUAL.md) §7) | [NEXT_PLAYABLE_SLICE](NEXT_PLAYABLE_SLICE.md) §6.1 | Runtime |
 | `query.hub` additions for Next Up priority 2 (Casual rejoin target and time left) | F-21 | Runtime |
 
 ## 6. HUD for the slice
@@ -85,7 +86,7 @@ Hub rules (F-17, needs runtime): Move, Jump and Dash everywhere; **no player-to-
 
 ## 7. Arrivals for the slice
 
-`HUB-10` normal, `HUB-11` back from a match (or straight into the auto-join), `HUB-13` graduation, `HUB-14` failed teleport, `HUB-15` profile still loading, `HUB-16` read-only profile, `HUB-17` followed a party. No season card. No other modal.
+`HUB-10` normal, `HUB-11` back from a match (after a Hub-hosted Casual round this is a same-server return to the plaza, not an arrival), `HUB-13` graduation, `HUB-14` failed teleport, `HUB-15` profile still loading, `HUB-16` read-only profile, `HUB-17` followed a party. No season card. No other modal.
 
 ## 8. Acceptance
 
@@ -93,4 +94,4 @@ Hub rules (F-17, needs runtime): Move, Jump and Dash everywhere; **no player-to-
 - Every visible menu entry opens a working screen; nothing on screen is a fake or dead system.
 - A graduated player who arrives for the first time sees the graduation sequence once and then the Gate; a reconnect during the sequence replays the short variant.
 - Changing a setting in the Hub persists across a rejoin and applies in the next match.
-- 16 clients in the Hub: no knockback between players, the Gate board matches `query.hub.currentGame`, the portal refresh costs one MemoryStore list call per 10 s ([HUB_AND_BEGINNER](../architecture/HUB_AND_BEGINNER.md) §5).
+- 16 clients in the Hub: no knockback between players, the Gate board matches `query.hub.currentGame` (this Hub's own round; the Hub no longer refreshes a Casual portal listing since 2026-10-14, [HUB_HOSTED_CASUAL](../architecture/HUB_HOSTED_CASUAL.md)).

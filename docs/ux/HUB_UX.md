@@ -2,6 +2,8 @@
 
 The Main Hub as a 16-player social 3D space and the HUD and menus layered on it, including the Current Game flow (fresh and join-in-progress), Customs, Party, Profile and stats, Leaderboards, Settings and Help. Back to [UX_SPEC_INDEX](UX_SPEC_INDEX.md). Runtime contract: [[HUB_AND_BEGINNER]] §2 (`query.hub`), [[MATCH_STAGING]] (staging pushes). Figma pages 03, 04, 17–20, 25 ([FIGMA_FILE_PLAN](FIGMA_FILE_PLAN.md)).
 
+> **Updated 2026-10-14:** public Casual runs in the Hub server (no teleport). See [[HUB_HOSTED_CASUAL]]. §7's travel states are superseded for the Current Game.
+
 ## 1. Goals
 
 1. **"What should I do next?" always has an answer on screen**, and the default answer is **PLAY** (the Current Game).
@@ -150,15 +152,17 @@ Rules: dismissing a card hides that item for the session; the card never opens a
 | ID | Entry | Player sees | Interaction | Exit | Failure | Platforms |
 |---|---|---|---|---|---|---|
 | `HUB-10` Normal arrival | Router → Hub, profile ready, graduated | Loading ink wipe out; spawn facing the Gate; HUD deals in (≤ 400 ms); Next Up | Free | n/a | n/a | n/a |
-| `HUB-11` Back from a match | `hub.return` or the automatic post-match return | Same as `HUB-10`, spawn near the Gate; no rewards recap (results already showed it) | Free | n/a | n/a | n/a |
+| `HUB-11` Back from a match | `hub.return` or the automatic post-match return | Same as `HUB-10`, spawn near the Gate; no rewards recap (results already showed it). After a Hub-hosted Casual round this is a same-server return to SOCIAL behind the "Back to the Hub…" card, not an arrival ([[HUB_HOSTED_CASUAL]] §7) | Free | n/a | n/a | n/a |
 | `HUB-12` New season | First arrival after a new Battle Pass season starts (seen-flag F-03) | Season card: season art, name, `See the Pass` (primary) / `Later` | Either | Closes | Pass flag off: card not shown | One modal, B closes |
 | `HUB-13` Graduation | Graduation pending | [FTUE_AND_BEGINNER](FTUE_AND_BEGINNER.md) §7 | | | | |
-| `HUB-14` After a failed teleport | Return after `TELEPORT_FAILED` | Banner `Couldn't reach that game. You're back in the Hub.` (6 s) | PLAY again | n/a | n/a | n/a |
+| `HUB-14` After a failed teleport | Return after `TELEPORT_FAILED` (Ranked or Custom; public Casual never teleports) | Banner `Couldn't reach that game. You're back in the Hub.` (6 s) | PLAY again | n/a | n/a | n/a |
 | `HUB-15` Profile still loading | `query.hub` → `PROFILE_NOT_READY` | HUD skeleton; profile chip shows blinking eyes; PLAY disabled with `Loading your stuff…`; walking allowed | n/a | Profile ready → `HUB-10` HUD | Not ready after 30 s → `ERR-02` | n/a |
 | `HUB-16` Read-only profile | Profile loaded read-only | Banner `Your progress can't save right now. You can still play.`; claim buttons disabled with that reason; Ranked locked (`readOnlyProfile`) | Play Casual | n/a | n/a | n/a |
 | `HUB-17` Followed a party | Arrival with a party | Party chip expands for 3 s showing the members here | n/a | n/a | A member failed to travel → toast `Sam didn't make it. Re-invite?` | n/a |
 
 ## 7. Current Game
+
+> **Stale (2026-10-14):** public Casual no longer travels. PLAY joins this Hub server's own round; see [[HUB_HOSTED_CASUAL]]. The board now reads `CurrentGame.View` (`action`, `reason`, `admission`) instead of `kind`/`stale`; there is no `CG-11` travel, `LD-02` card, `CG-12` arriving, "Finding another…" re-selection or other server: a closing, full or ending round queues the player for the next one (`ROUND_CLOSING`, `ROUND_FULL`, `ROUND_ENDING`, `JOIN_CLOSED`), and party size no longer blocks PLAY. Social → match uses the "Through the Gate…" transition card. Loadout, Ready, lock, intro, join-in-progress (quick loadout, safe spawn, overlay) and the 99 s cut-off still apply. The travel and teleport states below apply only to Ranked and Custom.
 
 ### 7.1 Portal states (the Gate board and PLAY's status line)
 

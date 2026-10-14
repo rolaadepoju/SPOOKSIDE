@@ -77,7 +77,7 @@ Every mode reuses the shared systems (movement, monsters, attacks, Dash, Grab/Th
 
 - **Beginner experience** for levels 1–4 (a "First Haunt" neighborhood, not a sterile tutorial box). Graduation at level 5 never transfers mid-match.
 - **Main Hub**: a 16-player 3D social hub with the Current Game portal, Ranked Portal, Customs, Locker, Shop, Battle Pass, rewards, quests, Mastery, profile, leaderboards, party, settings and tutorial access.
-- **Casual** fresh-match and join-in-progress flows; **Ranked** reserved-server flow with no Ranked social hub; **Customs** by join code.
+- **Casual** fresh-match and join-in-progress flows, hosted inside the Hub server (no teleport; [[HUB_HOSTED_CASUAL]], 2026-10-14); **Ranked** reserved-server flow with no Ranked social hub; **Customs** by join code.
 
 Details: [[PLACE_AND_MATCH_ARCHITECTURE]], [[MODES_AND_MATCH_FLOW]].
 

@@ -1,5 +1,8 @@
 # State transitions (player slice)
 
+> **Updated 2026-10-14:** public Casual now runs inside the Hub server. PLAY joins that server's own round and never travels: no "Finding server", "Teleporting", travel card or auto-join on arrival for Casual; Play again is **Play next** (the next same-server round) and Back to Hub stays on the same server. Travel states here still apply to Ranked and Custom. Canonical: [HUB_HOSTED_CASUAL](../../architecture/HUB_HOSTED_CASUAL.md).
+
+
 Part of the [overnight player-slice spec](README.md). Four diagrams: the player's journey across places, the per-player screen machine on a match-running place (what `src/shared/UX/MatchScreens.luau` implements), the results/decision machine, and graduation. Every transition names its trigger; triggers in `code` are runtime facts at `feb2b5c`, and *italic* triggers are missing runtime (see [CONTRADICTIONS.md](CONTRADICTIONS.md)).
 
 ## 1. Journey across places

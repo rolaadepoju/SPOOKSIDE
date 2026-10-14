@@ -1,7 +1,8 @@
 --!strict
 -- The Hub place's world for the slice: builds the development plaza (Maps/HubPlaza) and turns the
 -- Gate's PLAY prompt into an ordinary casual.join through the platform gateway (every gate applies;
--- the prompt only says who pressed it). Hub places only; a Hub never runs a match or a pumpkin.
+-- the prompt only says who pressed it). Hub places only. The plaza itself never holds a match or
+-- a pumpkin: the Hub's own Casual round plays in its gameplay region (Casual/HubCasualHost).
 
 local ServerScriptService = game:GetService("ServerScriptService")
 

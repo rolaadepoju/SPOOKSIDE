@@ -20,7 +20,7 @@ Every module below is **pure policy** in `src/shared/`: no Roblox services, serv
 | Maps | `Catalog/MapCatalog` | Map ids, status (`live`/`planned`/`dev`), supported modes, flags |
 | Routing | `Routing/PlayerRouting` | Router/Beginner decisions, graduation pending, Ranked reconnect first |
 | | `Routing/RankedEligibility` | Level 10, tutorial, Casual-match requirements with progress |
-| Casual | `Matchmaking/CasualMatchRegistry` | Current Game joinability, selection, creation request, in-memory registry |
+| Casual | `Matchmaking/CasualMatchRegistry` | Join cut-off rule; listing selection and creation request for dedicated Casual sessions only (retired from public Casual, which the Hub hosts: [[HUB_HOSTED_CASUAL]]) |
 | Ranked | `Matchmaking/RankedQueue` | Tickets, solo/party rules, MMR-window lobbies, reserved config, Play Again |
 | | `Matchmaking/RankedRoster` | Expected players, load timeout, no-shows, abandonment |
 | Sessions | `Sessions/ReconnectSessions` | Slots, deadlines, reclaim (owner only) for Casual/Ranked/Custom |
@@ -45,6 +45,8 @@ Specs: `tests/Routing`, `LiveConfig`, `Matchmaking`, `Parties`, `CustomGames`, `
 
 ## 4. Casual Current Game
 
+> **Updated 2026-10-14:** public Casual runs in the Hub server; PLAY joins that Hub's own round and never selects or creates a listing ([[HUB_HOSTED_CASUAL]]). The selection below remains only behind `MatchHandlers.dedicatedCasual` (no intent reaches it); `joinCutoffSeconds` still sets the Hub's cut-off.
+
 `CasualMatchRegistry.select(listings, request, config, now)` rejects: not Casual, stale heartbeat, mode/map disabled, ending phases (`Ending` → `Closed`), full, no room for the party, closed/fresh-only policies, Live with join-in-progress off, Live within the cut-off. It prefers the same region, then fresh lobbies over matches in progress, then the fuller match. With nothing suitable it returns `create` with a playable mode and map, or `unavailable` (today: no `live` production map yet). Listings come only from Match servers via server storage.
 
 ## 5. Ranked orchestration
@@ -54,7 +56,7 @@ Queue → `formMatches` (oldest ticket anchors; MMR windows widen with wait; a f
 ## 6. Reconnect (LOCKED security rule)
 
 - **Slow loaders (Ranked):** players still loading when the load timeout starts the match keep their slot for the reconnect window, like a disconnect; only never arriving inside it makes them a no-show (abandon result). A failed teleport is *excused* instead (no result at all).
-- **Casual rejoin:** a Casual disconnect leaves a soft preference; the next Current Game press tries that match first if it still accepts the player. Nothing auto-routes a Casual or Custom player back.
+- **Casual rejoin:** a Casual disconnect leaves a soft preference; the next Current Game press tries that match first if it still accepts the player. Nothing auto-routes a Casual or Custom player back. On a Hub, PLAY joins that Hub's own round ([[HUB_HOSTED_CASUAL]]).
 - **Party follow:** a party leader joining a Custom pushes the human code to members, who join under the normal checks.
 
 
@@ -114,7 +116,7 @@ client intent ──PlatformRequest──▶ RemoteGateway (schema → presence 
 ```
 
 - Code: `src/server/Platform/` (services, `Handlers/`, `Roblox/`), `src/shared/Platform/` (`ErrorCodes`, `Intents`), boot in `src/server/Systems/PlatformSystem.luau`. The system is **inert** until `Platform/Roblox/PlaceConfig` lists the place's id (empty in git).
-- **MemoryStore maps** (`spk.v1.*`, all TTL'd): `casual` (listing + seat holds, TTL = heartbeat TTL), `customs` (`c:<CODE>`, `h:<host>`), `rankedQueue` (`t:<leader>`, `u:<user>` dedupe), `rankedLeases`, `rankedAssignments` (`a:<user>`, `f:<match>:<user>`), `matches` (`ps:<privateServerId>`, `id:<matchId>`), `reconnect` (`slot:<user>`, Ranked only), `parties` (`p:<partyId>` travel snapshots). No profile data lives there.
+- **MemoryStore maps** (`spk.v1.*`, all TTL'd): `casual` (listing + seat holds, TTL = heartbeat TTL; dedicated Casual sessions only, not public Casual), `customs` (`c:<CODE>`, `h:<host>`), `rankedQueue` (`t:<leader>`, `u:<user>` dedupe), `rankedLeases`, `rankedAssignments` (`a:<user>`, `f:<match>:<user>`), `matches` (`ps:<privateServerId>`, `id:<matchId>`), `reconnect` (`slot:<user>`, Ranked only), `parties` (`p:<partyId>` travel snapshots). No profile data lives there.
 - **Atomicity:** capacity checks and seat holds share one `UpdateAsync`; Ranked lobbies commit only if every ticket flips queued → matched, otherwise they roll back; every transform resets its flags because `UpdateAsync` may re-run it.
 - **Teleports:** `TeleportCoordinator` + `TeleportPolicy` (per-purpose retries and cleanup). A Ranked teleport failure excuses the player (no abandon) and frees their queue.
 - **Profiles:** only through `Roblox/ProfileBridge`, which the persistence layer provides; the platform never loads or saves.

@@ -1,5 +1,8 @@
 # Copy deck
 
+> **Updated 2026-10-14:** public Casual now runs inside the Hub server. PLAY joins that server's own round and never travels: no "Finding server", "Teleporting", travel card or auto-join on arrival for Casual; Play again is **Play next** (the next same-server round) and Back to Hub stays on the same server. Travel states here still apply to Ranked and Custom. Canonical: [HUB_HOSTED_CASUAL](../architecture/HUB_HOSTED_CASUAL.md).
+
+
 Production copy for the UX set, with localization keys and length budgets. Back to [UX_SPEC_INDEX](UX_SPEC_INDEX.md). Strings here are **SPEC** for English; translators work from the keys. Error copy lives in [ERROR_STATES_UX](ERROR_STATES_UX.md) (keys `err.*`).
 
 ## 1. Voice

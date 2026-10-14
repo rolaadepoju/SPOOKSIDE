@@ -1,5 +1,8 @@
 # Copy deck (player slice)
 
+> **Updated 2026-10-14:** public Casual now runs inside the Hub server. PLAY joins that server's own round and never travels: no "Finding server", "Teleporting", travel card or auto-join on arrival for Casual; Play again is **Play next** (the next same-server round) and Back to Hub stays on the same server. Travel states here still apply to Ranked and Custom. Canonical: [HUB_HOSTED_CASUAL](../../architecture/HUB_HOSTED_CASUAL.md).
+
+
 Every player-facing string the slice's screens use, with its key, its length budget and whether it is **KEPT** from [the full copy deck](../COPY_DECK.md), **CHANGED** here, or **NEW**. Voice, localization rules and budgets are unchanged from the full deck §1–2: short, playful, slightly spooky, clear; second person; numbers as digits; glyphs are images, never "Press E"; placeholders never start a sentence.
 
 Budgets (English characters; translations may run +35%): prompt ≤ 32 · stamp ≤ 22 · button ≤ 14 · tip/toast/inline ≤ 48 · banner ≤ 80 · card body ≤ 90. Every string below was counted against its budget.

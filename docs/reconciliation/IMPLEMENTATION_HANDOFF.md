@@ -2,6 +2,8 @@
 
 The phased build order for the [NEXT_PLAYABLE_SLICE](NEXT_PLAYABLE_SLICE.md), from the real-persistence gate to a closed test (CT-1). Each phase lists the files it will likely touch, the docs, its dependencies, acceptance, tests, Studio requirements and manual asset work. Facts are from `2bd7ab8`; re-read the merged code before starting each phase. Back to [CANONICAL_STATE](CANONICAL_STATE.md).
 
+> **Updated 2026-10-14:** public Casual runs in the Hub server (no teleport). See [HUB_HOSTED_CASUAL](../architecture/HUB_HOSTED_CASUAL.md). Casual teleports, the Play again auto-join on arrival and "no match starts in the Hub" below are superseded; PLAY NEXT queues the next same-server round. Ranked and Custom teleports are unchanged.
+
 ## 0. Read first
 
 - **Owners.** *Local lane* = the session doing persistence, profile ownership, SettlementRelay and cross-place routing. *Runtime* = MatchService, platform intents, Hub/Beginner runtime. *Gameplay* = `src/shared/Gameplay`, attack behaviours, tutorial events. *Design* = Figma. *Art* = Blender. *Audio*. With one developer these are sessions, not people; the split exists to avoid two sessions editing the same files.
@@ -27,7 +29,7 @@ These touch no file the local lane owns and unblock the longest poles:
 | **Files** | Owned by the local lane: `src/server/Profile/*`, `src/server/Match/PlayerSettlement.luau`, `src/server/Platform/Roblox/PlaceConfig.luau` (the four dev place ids, typed in, never guessed) |
 | **Docs** | [PERSISTENCE_STUDIO_VERIFICATION](../testing/PERSISTENCE_STUDIO_VERIFICATION.md), [PLATFORM_STUDIO_VERIFICATION](../testing/PLATFORM_STUDIO_VERIFICATION.md) (updated by the local lane) |
 | **Depends on** | The private RolaWorks dev places (Router, Beginner, Hub, Match) |
-| **Acceptance** | Persistence checks 1–10, then 11–13 across Match → Hub; Platform §0–§4 and reconnect; Router → Beginner for a Level 1 profile and → Hub for Level 5+; a Level 5 graduate lands in the Hub with the `graduation` push; Casual and Ranked teleports work between dev places |
+| **Acceptance** | Persistence checks 1–10, then 11–13 across Match → Hub; Platform §0–§4 and reconnect; Router → Beginner for a Level 1 profile and → Hub for Level 5+; a Level 5 graduate lands in the Hub with the `graduation` push; Casual and Ranked teleports work between dev places (Casual superseded 2026-10-14: it no longer teleports) |
 | **Tests** | Existing persistence, relay and platform specs stay green |
 | **Studio** | Private dev experience, *Studio Access to API Services* on, `STUDIO_MODE = "isolated"` locally (never committed) |
 | **Manual assets** | None |
@@ -74,6 +76,8 @@ If the spike fails, switch D-01 to the reserved-server Beginner option: the Yard
 | **Studio** | Hub with 1, 4, then 16 clients (16 on live dev servers where practical) |
 | **Manual assets** | H-01 Gate; plaza dressing from the kit; Hub ambience |
 
+> **Stale (2026-10-14):** the Hub now hosts its own public Casual round by role in a gameplay region far from the plaza, so "no match starts in the Hub" holds for the plaza only, and the Play again auto-join on arrival is no longer needed (PLAY NEXT stays on the same server). See [HUB_HOSTED_CASUAL](../architecture/HUB_HOSTED_CASUAL.md).
+
 ## Phase 4: Figma P0 screens
 
 | | |
@@ -97,7 +101,7 @@ Phase 4 runs in parallel with Phases 1–3; Phases 5–7 consume its approvals i
 | **Files** | New `src/client/Controllers/{Hud,Staging,Loadout,Settings}Controller.luau` and a `src/client/UI/` component layer built from the approved Figma components; `src/client/Platform/PlatformClient.luau` (now required); `src/server/Match/MatchService.luau` (ready remote and `Staging.loadoutDeadline`, F-06; spawn protection window for joiners; consuming nothing new from the client except intents); `src/shared/Input/ControlSettings.luau` (new keys: `UiVolume`, `AmbienceVolume`, `ReducedMotion`, `Tips`, `CompactResults`, F-04) |
 | **Docs** | [HUB_UX](../ux/HUB_UX.md) §3, §7; [LOCKER_AND_MASTERY_UX](../ux/LOCKER_AND_MASTERY_UX.md) §2; P-22 (Wave 2, needs approval of the LOCKED audio list), P-31b and P-32 (Wave 4) |
 | **Depends on** | Phases 2–3; Figma P0-3, P0-5, P0-9, P0-10, P0-12 approved |
-| **Acceptance** | PLAY → travel → select → Ready → lock → intro on all three input types; Ready shortens and never extends the timer; join-in-progress: quick selection, safe spawn with protection, the personal overlay, no intro replay for anyone; settings screen changes and persists from the Hub, First Haunt and matches; Locker saves the monster |
+| **Acceptance** | PLAY → travel → select → Ready → lock → intro on all three input types (since 2026-10-14 there is no travel for Casual: PLAY → loadout on the same Hub server); Ready shortens and never extends the timer; join-in-progress: quick selection, safe spawn with protection, the personal overlay, no intro replay for anyone; settings screen changes and persists from the Hub, First Haunt and matches; Locker saves the monster |
 | **Tests** | Ready-signal spec; spawn-protection spec (ends on attack, dash or grab); settings sanitize specs for the new keys; client state machines from Phase 4 |
 | **Studio** | 2-client fresh match; 2 + 2 join-in-progress; settings on each place role |
 | **Manual assets** | UI and icon exports; UI audio set |
@@ -120,7 +124,7 @@ Phase 4 runs in parallel with Phases 1–3; Phases 5–7 consume its approvals i
 | | |
 |---|---|
 | **Owner** | Runtime + client |
-| **Files** | `src/server/Match/MatchService.luau` (publish `UX/ResultsViews.topThree/scoreboard/rewards` and resolve `UX/SequenceRegistry`; the seam marked "Not yet" in [PLATFORM_AND_META_SERVICES](../architecture/PLATFORM_AND_META_SERVICES.md) §16.1); new `src/client/Controllers/ResultsController.luau` (Top 3 podium with the generic pose fallback, scoreboard, full and compact rewards, withheld, aborted, `PM-40`); Play again auto-join (server half in Phase 3); `BEG-04`; graduation client sequence `GRAD-00…05` and `LD-GRAD`; Rewards panel client (Daily, Playtime, Challenges); rollover **"earned is owned"** in `src/shared/Meta/PlaytimeRewards.luau`, `src/shared/Challenges/ChallengeService.luau` and `src/shared/Seasons/BattlePass.luau` (if D-03); Mastery rewards granted at settlement and `allowAttacks` removed from `MonsterMastery.claimMilestone` (F-08, C-06); forced-drop challenge pool change (economy lane, if D-07) |
+| **Files** | `src/server/Match/MatchService.luau` (publish `UX/ResultsViews.topThree/scoreboard/rewards` and resolve `UX/SequenceRegistry`; the seam marked "Not yet" in [PLATFORM_AND_META_SERVICES](../architecture/PLATFORM_AND_META_SERVICES.md) §16.1); new `src/client/Controllers/ResultsController.luau` (Top 3 podium with the generic pose fallback, scoreboard, full and compact rewards, withheld, aborted, `PM-40`); Play again auto-join (server half in Phase 3; superseded 2026-10-14 by same-server PLAY NEXT); `BEG-04`; graduation client sequence `GRAD-00…05` and `LD-GRAD`; Rewards panel client (Daily, Playtime, Challenges); rollover **"earned is owned"** in `src/shared/Meta/PlaytimeRewards.luau`, `src/shared/Challenges/ChallengeService.luau` and `src/shared/Seasons/BattlePass.luau` (if D-03); Mastery rewards granted at settlement and `allowAttacks` removed from `MonsterMastery.claimMilestone` (F-08, C-06); forced-drop challenge pool change (economy lane, if D-07) |
 | **Docs** | P-12 (Wave 2), P-20b (Wave 4); [POST_MATCH_UX](../ux/POST_MATCH_UX.md), [REWARDS_UX](../ux/REWARDS_UX.md) |
 | **Depends on** | Phases 5–6; Figma P0-6, P0-8, P0-13 approved; decisions D-03, D-07, D-14 |
 | **Acceptance** | Results never wait on a client and never lose anything when skipped or left; Play again lands in the next Current Game loadout with the party; a Beginner Level 5 crossing shows `PM-30g`, then `GRAD-00`, then the Hub sequence once; reached rewards are never lost at a rollover (if D-03); no Mastery path grants an attack |
@@ -169,4 +173,4 @@ The longest poles are Figma (blank today), the objective pumpkin and audio (noth
 
 ## What waits until after CT-1
 
-Everything in [CANONICAL_STATE](CANONICAL_STATE.md) §22, plus: pre-credit (F-02), persisted tip counts (F-03 can start session-scoped), Mastery and Profile screens beyond the P1 minimum, direct Match-to-Match Play again, the lone-player Casual fallback (required before EA-1), the "First Haunt dusk" grade, default victory poses, quality tiers beyond the two-step fallback.
+Everything in [CANONICAL_STATE](CANONICAL_STATE.md) §22, plus: pre-credit (F-02), persisted tip counts (F-03 can start session-scoped), Mastery and Profile screens beyond the P1 minimum, direct Match-to-Match Play again (moot for public Casual since 2026-10-14), the lone-player Casual fallback (required before EA-1), the "First Haunt dusk" grade, default victory poses, quality tiers beyond the two-step fallback.

@@ -21,10 +21,10 @@ Reason codes in the tables below are the domain reasons; the client actually rec
 | Screen | Required data | Actions (intents) | Empty / error states | Platform notes |
 |---|---|---|---|---|
 | **Main Hub HUD** | level, XP %, coins, party summary, unclaimed counts (daily, playtime, pass, quests), Ranked unlock progress | open menus, open party | error: profile read-only (`readOnlyProfile`) banner | Mobile: menus behind one Hub button; Console: radial or bumper-cycled menu |
-| **Current Game** | mode, map, players/capacity, phase, phase deadline, in-progress flag | `JoinCurrentGame` | empty: "starting a new game" (`create`); errors `full`, `noRoomForParty`, `ending`, `joinCutoff`, `notJoinable`, `unavailable` | Phase deadline is a server timestamp; client renders the countdown |
+| **Current Game** | mode, map, players/capacity, phase, phase deadline, in-progress flag | `JoinCurrentGame` | empty: "starting a new game" (`create`); errors `full`, `noRoomForParty`, `ending`, `joinCutoff`, `notJoinable`, `unavailable`. **Updated 2026-10-14:** the Current Game is this Hub server's own round (`CurrentGame.View`: `admission`, `state`, `action`, `reason`); a full, closing or ending round queues the player for the next one with a reason, never another server ([[HUB_HOSTED_CASUAL]] §5–6) | Phase deadline is a server timestamp; client renders the countdown |
 | **Level Up** | old/new level, unlocks | dismiss | none | Must not block results input on console; auto-advance timer |
 | **Tutorial / Graduation** | tutorial steps, graduation pending flag | continue, skip step (FUTURE) | none | Graduation plays only after a match closes, never mid-match |
-| **Loading transition** | type: fresh match, join-in-progress, teleport, reconnect | none | error: teleport failed → returning to Hub | Same on all platforms; no input required |
+| **Loading transition** | type: fresh match, join-in-progress, teleport, reconnect (public Casual: a same-server "Through the Gate…" / "Back to the Hub…" card, never a teleport, since 2026-10-14) | none | error: teleport failed → returning to Hub | Same on all platforms; no input required |
 
 ## Loadout
 
@@ -95,7 +95,7 @@ One RemoteFunction `PlatformRequest(intent, payload)` answers `{ ok, code?, data
 | Main Hub (all panels) | `query.hub`: one versioned view model with every Hub section and `actions[intent] = { enabled, code }` ([[HUB_AND_BEGINNER]] §2) | `PROFILE_NOT_READY`, `NOT_AVAILABLE_HERE` (not a Hub) |
 | Graduation | `graduation.complete` when the sequence ends or is dismissed | `GRADUATION_NOT_PENDING` |
 | Beginner HUD | `query.beginner` (`next`: `tutorial` / `play` / `wait` / `graduate`), `beginner.next` after the match closes | `MATCH_IN_PROGRESS`, `PARTY_NOT_LEADER`, `NOT_AVAILABLE_HERE` |
-| Current Game | `casual.join` | `MATCH_FULL`, `MATCH_ENDING`, `MATCH_NOT_JOINABLE`, `MATCH_UNAVAILABLE`, `PARTY_NOT_LEADER`, `PARTY_BUSY`, `TELEPORT_IN_PROGRESS`, `TELEPORT_FAILED` |
+| Current Game | `casual.join` | `MATCH_FULL`, `MATCH_ENDING`, `MATCH_NOT_JOINABLE`, `MATCH_UNAVAILABLE`, `PARTY_NOT_LEADER`, `PARTY_BUSY`, `TELEPORT_IN_PROGRESS`, `TELEPORT_FAILED`. On a Hub since 2026-10-14 PLAY never teleports: `TELEPORT_IN_PROGRESS` only means a pending Ranked or Custom teleport; queued reasons and `QUEUE_MODE_UNAVAILABLE` are in [[HUB_HOSTED_CASUAL]] §5 |
 | Ranked Portal / Queue | `ranked.queue`, `ranked.cancel` | `QUEUE_NOT_ELIGIBLE` (with `data.failed`), `QUEUE_ALREADY_JOINED`, `QUEUE_NOT_JOINED`, `QUEUE_PARTY_NOT_ALLOWED`, `QUEUE_PARTY_TOO_LARGE`, `QUEUE_MODE_UNAVAILABLE`, `BUSY` (already matched) |
 | Match Found | push `queue` (`searching`, `matchFound`, `idle`) | push `teleportFailed` |
 | Loading / Loadout / Transition / Results / Post-match | push `staging` (`{ version, flow, stage, ... }`, [[MATCH_STAGING]] §1); post-match choices `ranked.playAgain`, `hub.return` | push `teleportFailed` (staging resets) |

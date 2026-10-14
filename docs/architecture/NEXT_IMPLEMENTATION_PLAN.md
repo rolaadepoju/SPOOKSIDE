@@ -47,7 +47,7 @@ One `Remotes` module creating the server's RemoteEvents/Functions; every handler
 |---|---|---|
 | `RequestLoadout` | `{monster, attack, skin}` | phase is Loadout, `Loadout.check` against the profile's ownership and flags |
 | `UpdateSettings` | settings table | `ControlSettings.sanitize`, size cap, rate limit |
-| `JoinCurrentGame` / `JoinByCode` / `QueueRanked` | intent, code text | eligibility (level, tutorial, Ranked unlock), party rules, capacity; teleports server-side only |
+| `JoinCurrentGame` / `JoinByCode` / `QueueRanked` | intent, code text | eligibility (level, tutorial, Ranked unlock), party rules, capacity; teleports server-side only (code and Ranked; since 2026-10-14 the Current Game is the Hub's own round and never teleports, [[HUB_HOSTED_CASUAL]]) |
 | gameplay | nothing new | Move, Jump, Dash, Grab/Throw and Monster Attack stay InputActions read by the simulation; hits, scores and results are server-only |
 
 Clients never send scores, possession, XP, Coins, RP, placements, wins or stat totals; no remote accepts them.
@@ -55,6 +55,8 @@ Clients never send scores, possession, XP, Coins, RP, placements, wins or stat t
 ## 5. Router, Hub and Current Game (engine, cloud)
 
 Router place (profile load → Beginner / Hub / Ranked reconnect), Hub Current Game portal reserving a Casual Match server (`TeleportService:ReserveServer`) and a MemoryStore match registry with heartbeats, Customs by join code, then the Ranked queue. Follow [[PLACE_AND_MATCH_ARCHITECTURE]] §2–9. The policy for all of it (routing, Casual registry, Ranked queue and roster, parties, Customs, reconnect) is already in `src/shared` ([[PLATFORM_AND_META_SERVICES]]); this step builds the engine adapters listed there in §13. Verify with the private dev experience only; publishing anything else needs the developer's approval.
+
+> **Superseded 2026-10-14:** the Hub no longer reserves a Casual Match server or reads a Casual registry. Public Casual runs inside the Hub server; see [[HUB_HOSTED_CASUAL]]. Reserved Match servers remain for Customs and Ranked.
 
 ## 6. Crooked Suburb vertical slice — blockout, presentation and kit pass 1 DONE 2026-10-13
 

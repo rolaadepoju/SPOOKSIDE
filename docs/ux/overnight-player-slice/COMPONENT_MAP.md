@@ -1,5 +1,8 @@
 # Runtime UI component map (player slice)
 
+> **Updated 2026-10-14:** public Casual now runs inside the Hub server. PLAY joins that server's own round and never travels: no "Finding server", "Teleporting", travel card or auto-join on arrival for Casual; Play again is **Play next** (the next same-server round) and Back to Hub stays on the same server. Travel states here still apply to Ranked and Custom. Canonical: [HUB_HOSTED_CASUAL](../../architecture/HUB_HOSTED_CASUAL.md).
+
+
 How the slice's screens should be built in `src/client`, what each piece reads and sends, and the data contracts the runtime still has to publish. Part of the [overnight player-slice spec](README.md). It follows the project's two-phase bootstrap: one controller per UI area in `src/client/Controllers/` with `init` (wiring, no yields) and `start` (loops), pure logic in `src/shared/UX/` with headless specs.
 
 **Figma gate (LOCKED):** no production GUI before its Figma screen is approved. Anything built before approval is visibly labelled TEMP in code and on screen (as `TEMP_MapPresentation` already is). The pure modules below are allowed now.

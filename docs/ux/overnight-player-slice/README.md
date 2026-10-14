@@ -1,5 +1,8 @@
 # Overnight player slice: canonical UX for the first playable loop
 
+> **Updated 2026-10-14:** public Casual now runs inside the Hub server. PLAY joins that server's own round and never travels: no "Finding server", "Teleporting", travel card or auto-join on arrival for Casual; Play again is **Play next** (the next same-server round) and Back to Hub stays on the same server. Travel states here still apply to Ranked and Custom. Canonical: [HUB_HOSTED_CASUAL](../../architecture/HUB_HOSTED_CASUAL.md).
+
+
 The implementation-ready player-facing spec for the **first playable vertical slice only**, written overnight on 2026-10-14 on `cloud/overnight-player-slice-ux` from `integration/full-production` at `feb2b5c`. It consolidates the earlier UX set ([UX_SPEC_INDEX](../UX_SPEC_INDEX.md)) and the reconciliation pack ([CANONICAL_STATE](../../reconciliation/CANONICAL_STATE.md)) against the runtime as it is **today**, and fixes what had gone stale. Back to [00_HOME](../../00_HOME.md).
 
 **Precedence.** For the slice's screens, this pack wins over the older UX docs; every place it differs is listed in [CONTRADICTIONS.md](CONTRADICTIONS.md) §B. Runtime facts beat both. Locked product rules (art bible, cross-platform requirements, Level 5 graduation, server authority) are never changed here.

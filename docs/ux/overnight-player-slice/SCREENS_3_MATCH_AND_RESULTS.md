@@ -1,5 +1,8 @@
 # Screens 3: Keep HUD, ending, Top 3, scoreboard, rewards, Play Again
 
+> **Updated 2026-10-14:** public Casual now runs inside the Hub server. PLAY joins that server's own round and never travels: no "Finding server", "Teleporting", travel card or auto-join on arrival for Casual; Play again is **Play next** (the next same-server round) and Back to Hub stays on the same server. Travel states here still apply to Ranked and Custom. Canonical: [HUB_HOSTED_CASUAL](../../architecture/HUB_HOSTED_CASUAL.md).
+
+
 Part of the [overnight player-slice spec](README.md). Same 13-field blocks; runtime facts from `feb2b5c`; **I** implemented, **M** missing. Copy keys: [COPY_DECK.md](COPY_DECK.md). Focus contracts: [INPUT_MATRIX.md](INPUT_MATRIX.md) and `src/shared/UX/SliceFocusMaps.luau`.
 
 Screens here: `HUD-K` Keep HUD (with `TIP-*` and `JIP-03` slots) · `PM-01` Ending stamp · `PM-05` Outro placement chip · `PM-10` Top 3 · `PM-20` Scoreboard · `PM-30` Rewards · `PM-40` Play Again / Hub decision · `HUB-11P` Play Again arrival.

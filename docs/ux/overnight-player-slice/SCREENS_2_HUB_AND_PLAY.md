@@ -1,5 +1,8 @@
 # Screens 2: Hub HUD, PLAY / Current Game, Monster + Attack select, Ready, match loading
 
+> **Updated 2026-10-14:** public Casual now runs inside the Hub server. PLAY joins that server's own round and never travels: no "Finding server", "Teleporting", travel card or auto-join on arrival for Casual; Play again is **Play next** (the next same-server round) and Back to Hub stays on the same server. Travel states here still apply to Ranked and Custom. Canonical: [HUB_HOSTED_CASUAL](../../architecture/HUB_HOSTED_CASUAL.md).
+
+
 Part of the [overnight player-slice spec](README.md). Same 13-field blocks; runtime facts from `feb2b5c`; **I** implemented, **M** missing. Copy keys: [COPY_DECK.md](COPY_DECK.md). Focus contracts: [INPUT_MATRIX.md](INPUT_MATRIX.md) and `src/shared/UX/SliceFocusMaps.luau`.
 
 Screens here: `HUB-01` Hub HUD · `CG-01…07` PLAY status and `CG-10` joining · `LD-02` match travel · `LS-01` Monster select · `LS-02` Attack strip · `LS-03` Ready · `LS-05` Locked · `MT-01` match transition (Loading → Intro → Countdown) · `JIP-01` quick loadout.

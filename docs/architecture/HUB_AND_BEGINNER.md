@@ -2,6 +2,8 @@
 
 The non-art runtime for the Main Hub and the Beginner place (levels 1–4): boot, arrival, the state/action layer the Figma screens consume, and the graduation hand-off. Back to [[00_HOME]]. Place rules: [[PLACE_AND_MATCH_ARCHITECTURE]]. Screen contracts: [[SCREEN_STATE_CONTRACTS]]. Persistence: [[PERSISTENCE]].
 
+> **Updated 2026-10-14:** public Casual runs in the Hub server (no teleport). See [[HUB_HOSTED_CASUAL]].
+
 **No environment art and no final UI here.** The Hub and Beginner places get their geometry from Blender-authored assets and their screens from Figma; this layer is what both plug into.
 
 ## 1. Boot (both places)
@@ -23,13 +25,13 @@ A player whose profile is not ready is never routed: `ArrivalRouter` answers `wa
 
 ## 2. Hub state and actions (`query.hub`)
 
-`Platform/HubState.build` returns one versioned view model (`version = 1`) per player, built only from server state. Adding a field is compatible; changing or removing one bumps the version.
+`Platform/HubState.build` returns one versioned view model (`version = 2` since 2026-10-14: `currentGame` is this Hub's own round) per player, built only from server state. Adding a field is compatible; changing or removing one bumps the version.
 
 | Section | Contents | Screen |
 |---|---|---|
 | `profile` | level, XP, XP to next level, coins, own profile card | HUD, Profile |
 | `arrival` | graduation status, `graduationPending`, onboarding snapshot | Tutorial / Graduation |
-| `currentGame` | `kind` (`lobby` / `inProgress` / `newGame` / `unavailable`), mode, map, phase, players/capacity, `liveEndsAt`, `stale` | Current Game |
+| `currentGame` | this Hub server's own round as a `CurrentGame.View` (`admission`, `state`, `action`, `reason`, mode, map, phase, participants/capacity, `endsAt`; [[HUB_HOSTED_CASUAL]] §6) | Current Game |
 | `ranked` | eligibility and unmet requirements, rank, RP, peak, season, playable Ranked modes, queue state | Ranked Portal |
 | `customs` | enabled | Customs |
 | `party` | members, leader, invites, queue state | Party |
@@ -44,7 +46,7 @@ A player whose profile is not ready is never routed: `ArrivalRouter` answers `wa
 
 Never included: MMR, ledger keys, access codes, private server ids, other players' data (asserted by a spec). Membership (Premium, group) is not shown as a fact because it is only ever verified at claim time.
 
-**Current Game portal** (`Platform/HubPortal`): one `CasualStore.snapshot` per Hub every 10 s (TUNABLE), shared by every player there; each player's view re-runs `CasualMatchRegistry.select` with their party size against that snapshot. The join (`casual.join`) always re-reads and holds seats atomically, so a stale portal can look wrong but can never let anyone in wrongly. A failed refresh keeps the last snapshot and sets `stale`.
+**Current Game** (2026-10-14): the Hub hosts its own public Casual round (`Casual/HubCasualHost`), and `casual.join` on a Hub enrolls the player in it, or queues them for the next round, on the same server: no teleport, no reservation, no `CasualStore` or `CasualMatchRegistry` listing. The `HubPortal` refresh on the Hub tick was removed (the module stays for dedicated portals). See [[HUB_HOSTED_CASUAL]].
 
 **Graduation** (`graduation.complete`, Hub only): the client calls it when the graduation sequence finishes or is dismissed. It sets `Beginner.Graduated` through `PlayerRouting.completeGraduation`, emits `beginner_graduated` once, and answers `GRADUATION_NOT_PENDING` below Level 5 or on a repeat. Until then graduation is *pending* (derived from the profile), so a disconnect simply replays the sequence on the next Hub arrival.
 
@@ -79,4 +81,4 @@ Beginner match: … Live → Ending → … → Rewards (settled + saved) → Cl
 
 ## 5. Studio-only checks
 
-With PlaceConfig set on the dev experience: Router → Beginner for a fresh account; a Level 5 test profile finishing a Beginner match lands in the Hub with the graduation push; a self-teleport of a Level 6 account into the Beginner place bounces to the Hub; `query.hub` answers within one frame on a 16-player Hub; the portal refresh shows one MemoryStore list call per 10 s.
+With PlaceConfig set on the dev experience: Router → Beginner for a fresh account; a Level 5 test profile finishing a Beginner match lands in the Hub with the graduation push; a self-teleport of a Level 6 account into the Beginner place bounces to the Hub; `query.hub` answers within one frame on a 16-player Hub. (The old portal-refresh check is gone: the Hub no longer lists Casual matches.)

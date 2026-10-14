@@ -1,5 +1,8 @@
 # Figma file plan
 
+> **Updated 2026-10-14:** public Casual now runs inside the Hub server. PLAY joins that server's own round and never travels: no "Finding server", "Teleporting", travel card or auto-join on arrival for Casual; Play again is **Play next** (the next same-server round) and Back to Hub stays on the same server. Travel states here still apply to Ranked and Custom. Canonical: [HUB_HOSTED_CASUAL](../architecture/HUB_HOSTED_CASUAL.md).
+
+
 The page and frame architecture for the production Figma file. Back to [UX_SPEC_INDEX](UX_SPEC_INDEX.md). **Figma is the source of truth for every production screen** (LOCKED, [FIGMA_UX_MAP](FIGMA_UX_MAP.md)): this plan says *what to draw*; the docs it links say *what each state must do*. Existing file: SPOOKSIDE-UI ([FIGMA_UX_MAP](FIGMA_UX_MAP.md) has the link; blank as of 2026-10-11, not inspected in this lane).
 
 ## 1. Conventions

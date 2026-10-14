@@ -2,6 +2,8 @@
 
 The player-facing path from a Hub portal to the post-match choice, as one stage per player that the server pushes and the Figma loading, loadout, transition and results screens render. Back to [[00_HOME]]. Flows: [[PLACE_AND_MATCH_ARCHITECTURE]] §5–6. Platform services: [[PLATFORM_AND_META_SERVICES]]. Hub layer: [[HUB_AND_BEGINNER]].
 
+> **Updated 2026-10-14:** public Casual runs in the Hub server (no teleport). See [[HUB_HOSTED_CASUAL]]. The Hub-to-Match staging below applies to Ranked, Custom and dedicated Casual sessions (tests, events), not to normal PLAY.
+
 ## 1. Contract (`src/shared/Platform/Staging.luau`, push topic `staging`)
 
 Every push is `{ version, flow, stage, ... }`. The server derives the stage from its own facts; a client never reports one. Pushes are deduplicated per player (`Platform/StagingPublisher`), so the 2 s platform tick costs nothing when nothing changed. Deadlines for the loadout timer and phases are read from the match service's published `ReplicatedStorage.MatchState` (`Phase`, `PhaseEndsAt`), which the client already renders.
@@ -11,7 +13,7 @@ Every push is `{ version, flow, stage, ... }`. The server derives the stage from
 | `idle` | Hub | — |
 | `searching` | Hub (Ranked) | `modeId`, `since` (server enqueue time; count up) |
 | `matchFound` | Hub (Ranked) | `modeId`, `mapId` |
-| `teleporting` | Hub | `modeId`, `mapId` (Casual) |
+| `teleporting` | Hub | `modeId`, `mapId` (dedicated Casual only; never after a public Casual PLAY) |
 | `arriving` | Match | Ranked: `expected`, `arrived`, `loadDeadline` |
 | `loadoutSelect` | Match | `modeId`, `mapId` (deadline from `MatchState`) |
 | `quickLoadout` | Match | join-in-progress only, first `QUICK_LOADOUT_SECONDS` (8 s) after arrival |
@@ -25,6 +27,8 @@ Every push is `{ version, flow, stage, ... }`. The server derives the stage from
 Payloads never carry access codes, private server ids or MMR (asserted by a spec).
 
 ## 2. Casual: Current Game
+
+> **Stale for public Casual (2026-10-14):** PLAY no longer travels. It joins this Hub server's own round (SOCIAL → QUEUED → LOADOUT → READY → PLAYING → POSTMATCH, driven by `CurrentGame` and the `CasualState` attribute); see [[HUB_HOSTED_CASUAL]] §4–7. The `CasualStore` plan, reservation and teleport below apply only to dedicated Casual sessions.
 
 **Fresh match** (`flow = casualFresh`):
 
@@ -71,6 +75,8 @@ Live ends → Ending: result frozen (no yield); settlement starts on its own thr
                        Casual/Custom: Return to Hub
           → timeout: everyone who has not chosen → Hub, purpose "results"                   [returning]
 ```
+
+On a Hub-hosted public Casual round there is no teleport: Closed offers PLAY NEXT (`casual.playAgain`, queue the next same-server round) and RETURN TO HUB (`hub.return`, back to SOCIAL), and the 45 s timeout returns the player to SOCIAL on the same server ([[HUB_HOSTED_CASUAL]] §7).
 
 - The presentation phases are `MatchLifecycle` durations; the choice window is `StagingPublisher.AUTO_RETURN_SECONDS`, which starts when the match service publishes `Closed`. Nothing else times the hand-off, and no client acknowledgement gates either (a client that fails to play an outro or the results never holds anyone).
 - Settlement (local commit, or the relay for players owned elsewhere: [[PERSISTENCE]] §6) is done before `Closed` in practice (~25 s of results presentation); the Rewards hold covers a slow store and is bounded, so routing never waits forever. Leaving at any point never loses a result: it is committed or relayed by settlement, not by staying.

@@ -14,7 +14,8 @@ Things that must be true before any public or larger test. Each item names its s
 
 - [ ] The full slice live ([MORNING_LIVE_TEST](MORNING_LIVE_TEST.md)) with one account, then with two or more.
 - [ ] Shutdown of a live Match server closes its entry and listing (`closeForShutdown`), including Roblox's soft-shutdown and migration (review P2-3; engine behaviour unverified).
-- [ ] A group post-match return live with two or more players: one teleport, one Hub server (review P2-1, fixed in code and specs only).
+- [ ] Same-server Casual live with two or more players on one Hub server: PLAY, join in progress, Play next, Back to Hub, the 45 s return; no teleport at any point ([HUB_HOSTED_CASUAL](../architecture/HUB_HOSTED_CASUAL.md)). Replaces the old group-teleport return check (review P2-1), which now applies only to dedicated Match sessions.
+- [ ] Hub frame time and memory with the plaza and a full 16-player round on one server; phone streaming across the gameplay-region gap.
 - [ ] Lone lobbies at low population: needs a decision (review P2-6; memo in [OVERNIGHT_SLICE_REVIEW_STATUS](../reviews/OVERNIGHT_SLICE_REVIEW_STATUS_2026-10-14.md)).
 - [ ] Persistence check 6 (process kill with a player in) and check 13 (outage at match end) on real services ([PERSISTENCE_STUDIO_VERIFICATION](PERSISTENCE_STUDIO_VERIFICATION.md)).
 
@@ -31,6 +32,11 @@ Things that must be true before any public or larger test. Each item names its s
 - [ ] An analytics sink chosen and implemented. Until then nothing is delivered ([ANALYTICS_AUDIT](ANALYTICS_AUDIT.md)).
 - [ ] Quality tiers and a device pass on PC, console, a phone and a low-end phone ([PERF_SNAPSHOT_2026-10-14](PERF_SNAPSHOT_2026-10-14.md)).
 - [ ] Gamepad focus maps, a physical-gamepad pass (menus trap focus and return it in code; review P2-9), the console title-safe pass and the phone thumb-zone review.
+
+## Player feedback
+
+- [ ] Relay deployed, `FEEDBACK_TOKEN` and `DISCORD_WEBHOOK_URL` set as host secrets, Roblox secrets `spk_feedback_relay_url` and `spk_feedback_relay_token` set with the relay domain, smoke test passed ([PLAYER_FEEDBACK_SYSTEM](../platform/PLAYER_FEEDBACK_SYSTEM.md) §7).
+- [ ] A channel owner triages reports; a relay-side global rate limit sized for public traffic; a privacy-policy line about the attached context (§8).
 
 ## Dev tools that must stay inert in production
 

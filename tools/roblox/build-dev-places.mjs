@@ -8,8 +8,11 @@
 // place carries the same production code; the projects differ only in what a role needs:
 //   Router, Hub, Match  default.project.json        production code + the Crooked Suburb kit; a
 //                                                    Match server builds the map its reservation
-//                                                    names (Maps/MapLoader); Router and Hub never
-//                                                    start a match
+//                                                    names (Maps/MapLoader); a Hub builds the same
+//                                                    map far from its plaza at runtime and hosts
+//                                                    its own public Casual round there
+//                                                    (docs/architecture/HUB_HOSTED_CASUAL.md); a
+//                                                    Router never starts a match
 //   Beginner            production-test.project.json + DevTestMap: the DEV GREYBOX YARD until the
 //                                                    First Haunt map exists
 //
