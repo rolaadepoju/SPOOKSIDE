@@ -611,6 +611,7 @@ Installed versions:
   - **Team Create:** off; builds are published from the repo with *Publish As*
   - **Studio API access:** on (HTTP, third-party sales and teleports off)
   - Test infrastructure only: wired into `PlaceConfig` under its own universe entry with profile scope `dev`. Verification record: `docs/testing/PERSISTENCE_STUDIO_VERIFICATION.md`.
+  - **Builds:** `node tools/roblox/build-dev-places.mjs` (Router/Hub from `default.project.json`, Beginner/Match from `production-test.project.json` with the DEV GREYBOX YARD). Republished 2026-10-14 (UTC) with the place-role gate, the Router arrival loop and the dev place label.
 - **Dev test assets (2026-10-08, character-framework spike):** owned by RolaWorks and off sale. Not production assets.
 
   | Asset | ID |

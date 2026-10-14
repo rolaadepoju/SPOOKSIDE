@@ -218,3 +218,15 @@ From `2bd7ab8`. Not touched: `main`, maps/art/Blender, economy numbers, Ranked m
 - **Checks at close**: 475 specs pass; stylua, selene, type check clean; all five Rojo builds; balance smoke.
 
 **Next exact task:** a live session in the dev universe with a Roblox client (Router → Beginner arrival, then Hub/Match with two accounts) to take the remaining checks to LIVE GAME SERVER level.
+
+## 2026-10-13 (evening, CDT) — First live Roblox Player test: diagnosis and place-role hardening (`integration/full-production`)
+
+The developer's first Roblox Player session in the private dev universe was reported as failed: the player appeared in DEV GREYBOX YARD as the Werewolf in a Keep match, with no Router → Beginner teleport seen.
+
+- **Diagnosis**: the client log shows Router join → `doTeleport` → Beginner join within 3.4 s. Routing worked. The yard was the Beginner place's own local match. The published Router held the right build (no map, no `DevTestMap`). Nothing identified the place, and the Router's empty world made the hand-off easy to miss. Evidence: [[PERSISTENCE_STUDIO_VERIFICATION]] "First live Roblox Player test".
+- **Latent defects fixed anyway**: the match runtime now starts by place role only (`PlaceDirectory.runsMatchRuntime`: Router and Hub never, even with map geometry). Router arrivals wait for the profile while the player is present and retry failed teleports with backoff (`PlatformRuntime.arrive`; it used to give up after 30 s). The Router no longer spawns characters. Developers see a "DEV · <role> place <id>" label.
+- **Tooling**: `tools/roblox/build-dev-places.mjs` builds each dev place from its project and checks the builds (yard only on Beginner/Match, gate present, `STUDIO_MODE = "memory"`).
+- **Republished** all four dev places (owner RolaWorks, still collaborator-only). Each cloud place was re-checked in Studio: with a dummy map, Router and Hub print `no match runtime`; Beginner runs its local match; Match passes the gate.
+- **Checks**: 482 specs (57 files, new `RouterArrival.spec`), stylua, selene, type check clean; all Rojo builds.
+
+**Next exact task (developer, Roblox Player):** with the developer's Level 1 account, launch "SPOOKSIDE DEV - Platform Test" from its experience page. Expect a few seconds on an empty Router with no character, the label "DEV · Router place 102083241386412", then a teleport. Then expect "DEV · Beginner place 117252960645693" and the Beginner yard match. Afterwards, check the client log (`%LOCALAPPDATA%\Roblox\logs`, newest `*_Player_*_last.log`) for the Router → Beginner place ids.

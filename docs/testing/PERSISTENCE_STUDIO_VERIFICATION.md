@@ -25,10 +25,12 @@ What the headless specs cannot prove about [[PERSISTENCE]]: real `UpdateAsync` b
 
 | Role | PlaceId | Published build | Notes |
 |---|---|---|---|
-| Router (start place) | 102083241386412 | `default.project.json` | |
-| Beginner | 117252960645693 | `production-test.project.json` | Production code + the DEV test map (solo-capable 40 s matches) |
-| Hub | 79897567833540 | `default.project.json` | |
-| Match | 131727241603398 | `production-test.project.json` | Production code + the DEV test map; Casual/Ranked stay refused there until a map is `live` |
+| Router (start place) | 102083241386412 | `default.project.json` | No map. Only routes: never starts gameplay, no character while it waits |
+| Beginner | 117252960645693 | `production-test.project.json` | Production code + the DEV GREYBOX YARD (`DevTestMap`, solo-capable 40 s matches) |
+| Hub | 79897567833540 | `default.project.json` | No map; never starts a match, even with map geometry |
+| Match | 131727241603398 | `production-test.project.json` | Production code + the DEV GREYBOX YARD; Casual/Ranked stay refused there until a map is `live` |
+
+**Publishing the dev places.** `node tools/roblox/build-dev-places.mjs` builds `spookside-dev-<role>.rbxlx` from the project each role needs, takes the ids from `PlaceConfig`, and refuses builds where the greybox yard is in the wrong place, the place-role gate is missing, or `STUDIO_MODE` is not `"memory"`. Then, per file: open it in Studio, *File → Publish As* → RolaWorks → "SPOOKSIDE DEV - Platform Test" → overwrite the place whose name ends `_1` (Router), `_2` (Beginner), `_3` (Hub) or `_4` (Match), and check the reopened place's `game.PlaceId`. Every place runs the same code; the role comes from the PlaceId, never from the map.
 
 The four ids live in `Platform/Roblox/PlaceConfig` under the universe's own entry (environment `private-dev`), so they never apply in any other universe. Live servers there keep profiles under the DataStore scope **`dev`**; Studio uses session memory unless the place has the ServerStorage attribute `SpooksidePersistence = "isolated"` (scope **`studio`**). That attribute was set only in local, never-published Studio sessions and removed afterwards; no published version contains it.
 
@@ -87,9 +89,48 @@ An earlier run with Play Solo showed why: a solo Studio session (like a live ser
 | An absent player settled locally did acquire, commit and release on one key within seconds | `DataStore request was added to queue … Key = player_<id>` | `fix: settle absent players with one releasing write` |
 | `beginner.next` answered `NOT_AVAILABLE_HERE` while the profile was loading | Readiness check R | `fix: answer PROFILE_NOT_READY for beginner.next while loading`; re-verified live-service during check 7 |
 
+## First live Roblox Player test (2026-10-14 01:47 UTC)
+
+**Reported:** launching "SPOOKSIDE DEV - Platform Test" put the developer straight into DEV GREYBOX YARD as the Werewolf with a Keep match running; no Router → Beginner teleport was noticed in about 80 s. Classified as a failure.
+
+**What the evidence shows (LIVE GAME SERVER, Roblox Player client log `…_Player_0627A_last.log`):**
+
+| UTC | Client log |
+|---|---|
+| 01:47:12.751 | Joining game, place 102083241386412 (Router) |
+| 01:47:16.077 | `doTeleport` |
+| 01:47:17.110 | `Teleported.` |
+| 01:47:17.134 | Joining game, place 117252960645693 (Beginner) |
+| 01:48:12.523 | Client disconnect |
+
+The Router routed the Level 1 profile to Beginner 3.4 s after the join. The yard and the Keep match were the **Beginner** place, which runs its local Beginner match on the DEV GREYBOX YARD by design. Dev-scope record `player_1400765970`: Level 1, no match history, `Session = nil` (released). The published Router had no map and no `DevTestMap` (checked before any change), so the wrong build had **not** been published to the Router.
+
+**Classification:** mostly a misidentification. Nothing showed which place the player was in, and the Router's empty world, where a character fell for about 3 s, looked like nothing happened. Reviewing the path turned up three latent defects, fixed although none caused this report:
+
+| Defect | Fix |
+|---|---|
+| `GameplaySystem`/`MatchService` started a match on **any** place with a `workspace.Map`, whatever its role: a Router or Hub carrying map geometry would have run the pumpkin, the simulation and the match lifecycle | `fix: gate the match runtime by place role, never by the map` (`PlaceDirectory.runsMatchRuntime`: Beginner and Match yes, Router and Hub never, unconfigured places keep local matches) |
+| The arrival loop gave up after 30 s of waiting for the profile and never retried a failed teleport: a slow hand-off or one failed `TeleportAsync` stranded the player on the Router | `fix: keep routing Router arrivals until the player leaves` (`PlatformRuntime.arrive`: waits while the player is here, never routes a placeholder, retries after 2/5/10/20/30 s; Beginner and Hub still decide once) |
+| The Router spawned characters into its empty world | Same commit: `Players.CharacterAutoLoads = false` on Router servers |
+
+Plus `feat: show a dev-only place-role label`: developers (Studio, private-dev) see "DEV · <role> place <id> · private-dev" at the bottom left.
+
+**After the fixes (2026-10-14 ≈02:05–02:16 UTC):** all four places rebuilt with `build-dev-places.mjs` and republished. Each reopened cloud place was checked in Studio:
+
+| Place | Cloud content | Studio Play (STUDIO VERIFIED) |
+|---|---|---|
+| Router | creator Group 446344096; no `DevTestMap`, no map (workspace = Terrain + Camera); gate and arrival loop present; `STUDIO_MODE = "memory"`; no persistence attribute | With a dummy `workspace.Map` injected for the test: `[Gameplay] Router place: no match runtime`, no pumpkin, no `MatchState`, no character, label "DEV · Router place 102083241386412 · private-dev"; the Level 1 profile routed `toBeginner` and retried with backoff (Studio cannot teleport). The dummy map was removed and the reopened cloud place confirmed clean |
+| Hub | same checks | With a dummy map: `[Gameplay] Hub place: no match runtime`, no pumpkin, no `MatchState`; dummy removed, cloud place confirmed clean |
+| Beginner | `DevTestMap` present, gates present | Local Keep match on `dev_greybox_yard`, player registered as Werewolf, `arrival … stay (notGraduated)` |
+| Match | `DevTestMap` present, gates present | Role Match, gate passed (pumpkin spawned); no registered match in Studio, so no match ran, and the player was sent away (fails in Studio) |
+
+Owner of all four places: Group RolaWorks (446344096) (`GetProductInfo`). Manage Audience still reads "Only available to you and your collaborators"; nothing was released.
+
+**Live retest:** not run yet; the developer runs it (the next exact task in [[SESSION_JOURNAL]]).
+
 ## Not performed (and why)
 
-- **Anything on a live game server**: Router → Beginner/Hub, Hub → Match, Match → Hub teleports, party/reconnect context, TeleportData validation in flight, live Beginner/Hub arrival. TeleportService does not run in Studio and live servers start only for a connected Roblox client; control of the Roblox Player was not granted in this session. Routing decisions were observed in Studio (a Level-1 profile on the Hub was routed to Beginner; the teleport fails in Studio as expected); destination allow-listing and forged destinations are HEADLESS VERIFIED (`PlaceDirectory.spec`, `PlatformSecurity.spec`).
+- **Most of the live game server checks**: Router → Hub, Hub → Match, Match → Hub teleports, party/reconnect context, TeleportData validation in flight, live Beginner/Hub arrival. TeleportService does not run in Studio and live servers start only for a connected Roblox client; control of the Roblox Player was not granted in this session. The only live game server evidence is the developer's own session above (Router → Beginner, pre-fix build). Routing decisions were observed in Studio (a Level-1 profile on the Hub was routed to Beginner; the teleport fails in Studio as expected); destination allow-listing and forged destinations are HEADLESS VERIFIED (`PlaceDirectory.spec`, `PlatformSecurity.spec`).
 - **Router → Hub / graduation live**: needs a Level 5+ profile in the `dev` scope; not created.
 - **Hub → Match with a real match**: no map is `live` (Crooked Suburb is `planned`), so Current Game answers `noPlayableMap`; Ranked needs `lobbyMin` (8) accounts.
 - **Check 6** (process kill), **9** (no products), **13** (outage at match end on real services).

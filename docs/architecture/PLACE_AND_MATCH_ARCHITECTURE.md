@@ -16,6 +16,7 @@ One Roblox experience, several places. Every place runs the same production code
 | `Match` | Runs one match (Casual, Ranked or Custom) in a reserved server. | 16 |
 
 - **LOCKED:** the role is resolved on the server from `game.PlaceId` against a server-side table. Clients never choose a role.
+- **LOCKED:** the role decides what runs, never the place's content. Only `Beginner` and `Match` run the match runtime (pumpkin, simulation, MatchService; `PlaceDirectory.runsMatchRuntime`). `Router` and `Hub` never do, even with map geometry in the workspace. A Router keeps no one: no character, waits for the profile as long as the player is there (never routing a placeholder), and routes again with backoff when a teleport fails (`PlatformRuntime.arrive`).
 - **TUNABLE:** whether `Router` is a separate place or the Hub place doing routing on join. A separate router keeps the Hub from flashing for players who are about to be moved; it costs one extra teleport. Start with a separate router.
 - **FUTURE:** more `Match` places if one place file becomes too large for every map (maps can also stream in from `ServerStorage` within one place).
 

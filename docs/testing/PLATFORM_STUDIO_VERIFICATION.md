@@ -29,7 +29,7 @@ What the cloud session could NOT prove headlessly about the platform layer (`src
 ## 3. Teleports (`RobloxServices.teleport`, `TeleportCoordinator`)
 
 - [ ] Hub → Casual (reserved server) with a party of 2 arrives together; teleport data arrives as a hint only.
-- [ ] Router → Beginner (level 1–4) and Router → Hub (5+); Beginner graduation → Hub.
+- [ ] Router → Beginner (level 1–4) and Router → Hub (5+); Beginner graduation → Hub. (Router → Beginner seen once on live servers, 2026-10-14, pre-fix build: [[PERSISTENCE_STUDIO_VERIFICATION]] "First live Roblox Player test"; retest pending.)
 - [ ] `TeleportInitFailed` fires the coordinator's failure path (simulate with an invalid access code): Casual seats are released, the player sees `TELEPORT_FAILED`, a retry works.
 - [ ] A player who left mid-teleport does not leave a pending entry (no stuck `TELEPORT_IN_PROGRESS`).
 - [ ] Teleport to a place not in PlaceConfig is refused before any engine call.
