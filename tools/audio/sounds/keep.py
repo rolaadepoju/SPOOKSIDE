@@ -218,10 +218,11 @@ def fuse_engine(rs, stage):
     X = 0.25
     n = d.n_of(L)
     # Perfectly periodic pulse layer: identical pulse every beat, wrapped around the loop end.
+    # Beats sit half a beat in, so the loop point falls in the quiet between two pulses.
     beat = _pulse(rs, stage)
     pulses = np.zeros(n + len(beat) + d.n_of(1 / rate))
     for k in range(int(round(L * rate))):
-        i = int(round(k * n / (L * rate)))
+        i = int(round((k + 0.5) * n / (L * rate)))
         pulses[i : i + len(beat)] += beat * (1.0 if k % 2 == 0 else 0.85)
     wrapped = pulses[:n].copy()
     tail = pulses[n:]

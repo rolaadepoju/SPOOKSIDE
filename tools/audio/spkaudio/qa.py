@@ -75,9 +75,11 @@ def band_energy(x):
 def loop_seam(x):
     """How audible the wrap from last sample to first is, judged against the loop itself.
 
-    jump_pct: percentile of the wrap step among all sample-to-sample steps (clean ≲ 99.9).
-    hf_pct: percentile of high-passed energy in the 10 ms straddling the seam among every 10 ms
-    window of the loop played twice (clean ≲ 99.5; a click is an outlier, a crackle is not).
+    jump_pct: percentile of the wrap step among all sample-to-sample steps (information).
+    local_jump: wrap step / mean step within 2 ms of the seam (≈1 continuous; > 4 a splice).
+    hf_pct: percentile of >9 kHz energy in the 10 ms straddling the seam among every 10 ms window
+    of the loop played twice (clean ≲ 99.5). A click is broadband and an outlier there; crickets,
+    leaves and crackle sit below ~7 kHz in this set, so they do not trip it.
     spec_db: band-energy difference between the last and first 0.5 s (information only; rhythmic
     loops legitimately differ).
     """
@@ -85,7 +87,12 @@ def loop_seam(x):
     steps = np.max(np.abs(np.diff(s, axis=0)), axis=1)
     wrap = np.max(np.abs(s[0] - s[-1]))
     jump_pct = float(100 * np.mean(steps < wrap))
-    hpf = signal.butter(4, 4000, "highpass", fs=SR, output="sos")
+    # Local continuity: the wrap step against the steps within 2 ms either side of it.
+    k = int(0.002 * SR)
+    near = np.concatenate([steps[-k:], steps[:k]])
+    local_jump = float(wrap / (np.mean(near) + 1e-12))
+    # Clicks are broadband; content (crickets, leaves, crackle) lives below ~7 kHz in this set.
+    hpf = signal.butter(4, 9000, "highpass", fs=SR, output="sos")
     two = signal.sosfilt(hpf, np.concatenate([s, s]), axis=0)
     e = np.sum(two**2, axis=1)
     w, hop = int(0.01 * SR), int(0.005 * SR)
@@ -97,7 +104,12 @@ def loop_seam(x):
     q = int(0.5 * SR)
     a, b = band_energy(s[-q:]), band_energy(s[:q])
     spec = max(abs(10 * np.log10((a[k] + 1e-9) / (b[k] + 1e-9))) for k in BAND_NAMES[1:4])
-    return {"jump_pct": round(jump_pct, 2), "hf_pct": round(hf_pct, 1), "spec_db": round(float(spec), 2)}
+    return {
+        "jump_pct": round(jump_pct, 2),
+        "local_jump": round(local_jump, 2),
+        "hf_pct": round(hf_pct, 1),
+        "spec_db": round(float(spec), 2),
+    }
 
 
 def analyse(x, loop=False):
@@ -151,8 +163,13 @@ def flags(metrics, spec):
         out.append(f"phone band {metrics['phone']:.2f} < {spec['phone_min']}")
     if spec.get("loop"):
         lp = metrics["loop"]
-        if lp["jump_pct"] > 99.9 or lp["hf_pct"] > 99.5:
+        # A splice click is both locally discontinuous and a broadband outlier; content that merely
+        # happens to sit on the seam (a crackle, a chirp) is continuous.
+        if lp["local_jump"] > 4 or (lp["hf_pct"] > 99.5 and lp["local_jump"] > 2):
             out.append(f"loop seam {lp}")
-    if metrics.get("stereo_corr") is not None and metrics["stereo_corr"] < 0.0:
-        out.append("stereo out of phase")
+    if metrics.get("stereo_corr") is not None:
+        if metrics["stereo_corr"] < -0.1:
+            out.append("stereo out of phase")
+        elif metrics["stereo_corr"] < 0.25:
+            out.append(f"stereo too wide (L/R corr {metrics['stereo_corr']})")
     return out

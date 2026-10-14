@@ -2139,7 +2139,8 @@
       "centroid_hz": 722,
       "loop": {
        "jump_pct": 39.16,
-       "hf_pct": 29.5,
+       "local_jump": 0.49,
+       "hf_pct": 63.9,
        "spec_db": 4.31
       }
      },
@@ -2790,30 +2791,31 @@
    "files": [
     {
      "file": "keep/SPK_KEEP_LitFuse_Stage1_v01.wav",
-     "sha256": "e968ebe4982038e8",
+     "sha256": "5cc24ef4c8ffca12",
      "metrics": {
       "duration_s": 4.0,
       "channels": 1,
-      "peak_dbfs": -14.14,
-      "true_peak_dbtp": -14.12,
-      "rms_dbfs": -32.81,
-      "crest_db": 18.7,
-      "lufs_m_max": -28.6,
+      "peak_dbfs": -15.42,
+      "true_peak_dbtp": -15.42,
+      "rms_dbfs": -33.16,
+      "crest_db": 17.7,
+      "lufs_m_max": -28.8,
       "lufs_i": -31.0,
-      "dc_offset": 5.89e-08,
+      "dc_offset": 5.88e-08,
       "clipped_samples": 0,
       "lead_silence_ms": 0.0,
-      "end_level_dbfs": -34.4,
-      "sub_low": 0.362,
-      "low_mid": 0.494,
-      "phone": 0.129,
+      "end_level_dbfs": -34.6,
+      "sub_low": 0.355,
+      "low_mid": 0.503,
+      "phone": 0.126,
       "presence": 0.005,
       "air": 0.005,
-      "centroid_hz": 417,
+      "centroid_hz": 412,
       "loop": {
-       "jump_pct": 40.38,
-       "hf_pct": 92.4,
-       "spec_db": 2.2
+       "jump_pct": 39.86,
+       "local_jump": 0.2,
+       "hf_pct": 91.7,
+       "spec_db": 6.64
       }
      },
      "qa_flags": []
@@ -2857,30 +2859,31 @@
    "files": [
     {
      "file": "keep/SPK_KEEP_LitFuse_Stage2_v01.wav",
-     "sha256": "bf77c0bdd7889393",
+     "sha256": "99ec79225458ad70",
      "metrics": {
       "duration_s": 3.0,
       "channels": 1,
-      "peak_dbfs": -12.98,
-      "true_peak_dbtp": -12.93,
-      "rms_dbfs": -29.39,
-      "crest_db": 16.4,
-      "lufs_m_max": -25.5,
+      "peak_dbfs": -14.3,
+      "true_peak_dbtp": -14.13,
+      "rms_dbfs": -29.47,
+      "crest_db": 15.2,
+      "lufs_m_max": -26.0,
       "lufs_i": -27.0,
-      "dc_offset": 5.84e-08,
+      "dc_offset": 5.85e-08,
       "clipped_samples": 0,
       "lead_silence_ms": 0.0,
-      "end_level_dbfs": -16.1,
-      "sub_low": 0.274,
-      "low_mid": 0.445,
-      "phone": 0.234,
-      "presence": 0.03,
+      "end_level_dbfs": -16.4,
+      "sub_low": 0.26,
+      "low_mid": 0.469,
+      "phone": 0.224,
+      "presence": 0.029,
       "air": 0.005,
-      "centroid_hz": 699,
+      "centroid_hz": 687,
       "loop": {
-       "jump_pct": 98.54,
-       "hf_pct": 97.5,
-       "spec_db": 1.57
+       "jump_pct": 98.53,
+       "local_jump": 1.54,
+       "hf_pct": 99.7,
+       "spec_db": 1.61
       }
      },
      "qa_flags": []
@@ -2924,30 +2927,31 @@
    "files": [
     {
      "file": "keep/SPK_KEEP_LitFuse_Stage3_v01.wav",
-     "sha256": "64fad25667e4604a",
+     "sha256": "47c30dff1771a075",
      "metrics": {
       "duration_s": 2.0,
       "channels": 1,
-      "peak_dbfs": -10.35,
-      "true_peak_dbtp": -10.34,
-      "rms_dbfs": -26.57,
-      "crest_db": 16.2,
-      "lufs_m_max": -22.7,
+      "peak_dbfs": -10.56,
+      "true_peak_dbtp": -10.55,
+      "rms_dbfs": -26.62,
+      "crest_db": 16.1,
+      "lufs_m_max": -22.5,
       "lufs_i": -23.5,
-      "dc_offset": 5.79e-08,
+      "dc_offset": 5.82e-08,
       "clipped_samples": 0,
       "lead_silence_ms": 0.0,
-      "end_level_dbfs": -16.0,
-      "sub_low": 0.225,
-      "low_mid": 0.399,
-      "phone": 0.267,
-      "presence": 0.095,
-      "air": 0.009,
-      "centroid_hz": 1240,
+      "end_level_dbfs": -16.4,
+      "sub_low": 0.233,
+      "low_mid": 0.405,
+      "phone": 0.256,
+      "presence": 0.092,
+      "air": 0.008,
+      "centroid_hz": 1201,
       "loop": {
-       "jump_pct": 3.21,
-       "hf_pct": 84.2,
-       "spec_db": 2.38
+       "jump_pct": 0.59,
+       "local_jump": 0.0,
+       "hf_pct": 95.0,
+       "spec_db": 0.46
       }
      },
      "qa_flags": []
@@ -6027,6 +6031,1255 @@
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
    "notes": "At gsFired (the cone fires instantly; there is no projectile): the hex wind sweeping the cone, a spiralling gust with paper flutter. Play at the cone's mid-point if possible."
+  },
+  {
+   "id": "SPK_AMB_CrookedSuburb_Bed",
+   "event": "AMB_CrookedSuburb_Bed",
+   "category": "Ambience",
+   "folder": "ambience/crooked-suburb",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 60.0,
+   "loop": true,
+   "loopPoints": [
+    0.0,
+    60.0
+   ],
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -26.0,
+    "measure": "integrated"
+   },
+   "files": [
+    {
+     "file": "ambience/crooked-suburb/SPK_AMB_CrookedSuburb_Bed_v01.wav",
+     "sha256": "11f65a4b438f9673",
+     "metrics": {
+      "duration_s": 60.0,
+      "channels": 2,
+      "peak_dbfs": -8.68,
+      "true_peak_dbtp": -8.6,
+      "rms_dbfs": -30.73,
+      "crest_db": 22.1,
+      "lufs_m_max": -20.5,
+      "lufs_i": -26.0,
+      "dc_offset": 5.87e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.0,
+      "end_level_dbfs": -22.9,
+      "sub_low": 0.227,
+      "low_mid": 0.064,
+      "phone": 0.511,
+      "presence": 0.191,
+      "air": 0.0,
+      "centroid_hz": 2256,
+      "stereo_corr": 0.418,
+      "side_mid_db": -3.9,
+      "loop": {
+       "jump_pct": 81.23,
+       "local_jump": 0.62,
+       "hf_pct": 95.3,
+       "spec_db": 5.59
+      }
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/ambience.py::cs_bed (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Crooked Suburb match bed, 60 s stereo loop (also the map's 'ambience' slot): moonlit wind with more movement, leaves on the rises, sparse far crickets, chimes on the peaks. Playful-eerie, not dead. Zone layers _Woods and _Town add on top near those areas."
+  },
+  {
+   "id": "SPK_AMB_CrookedSuburb_DistantDoor",
+   "event": "AMB_CrookedSuburb_DistantDoor",
+   "category": "Ambience",
+   "folder": "ambience/crooked-suburb",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 2.419,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 20,
+   "rolloffMax": 260,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_AMB_CrookedSuburb_DistantDoor",
+   "variants": 2,
+   "pitchRange": [
+    0.96,
+    1.04
+   ],
+   "loudnessTarget": {
+    "lufs": -31.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "ambience/crooked-suburb/SPK_AMB_CrookedSuburb_DistantDoor_01_v01.wav",
+     "sha256": "147dbfc86bf4d446",
+     "metrics": {
+      "duration_s": 2.379,
+      "channels": 1,
+      "peak_dbfs": -22.89,
+      "true_peak_dbtp": -22.88,
+      "rms_dbfs": -40.75,
+      "crest_db": 16.5,
+      "lufs_m_max": -31.0,
+      "lufs_i": -33.9,
+      "dc_offset": 6.07e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 109.2,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.004,
+      "low_mid": 0.906,
+      "phone": 0.089,
+      "presence": 0.0,
+      "air": 0.0,
+      "centroid_hz": 287
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "ambience/crooked-suburb/SPK_AMB_CrookedSuburb_DistantDoor_02_v01.wav",
+     "sha256": "2401225409e1fb37",
+     "metrics": {
+      "duration_s": 2.419,
+      "channels": 1,
+      "peak_dbfs": -21.95,
+      "true_peak_dbtp": -21.94,
+      "rms_dbfs": -40.89,
+      "crest_db": 17.6,
+      "lufs_m_max": -31.0,
+      "lufs_i": -33.9,
+      "dc_offset": 5.93e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 149.8,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.001,
+      "low_mid": 0.878,
+      "phone": 0.12,
+      "presence": 0.0,
+      "air": 0.0,
+      "centroid_hz": 297
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/ambience.py::cs_door (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Somewhere a door creaks and shuts: the town is lived in."
+  },
+  {
+   "id": "SPK_AMB_CrookedSuburb_SignCreak",
+   "event": "AMB_CrookedSuburb_SignCreak",
+   "category": "Ambience",
+   "folder": "ambience/crooked-suburb",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 2.526,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 20,
+   "rolloffMax": 260,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_AMB_CrookedSuburb_SignCreak",
+   "variants": 2,
+   "pitchRange": [
+    0.95,
+    1.05
+   ],
+   "loudnessTarget": {
+    "lufs": -30.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "ambience/crooked-suburb/SPK_AMB_CrookedSuburb_SignCreak_01_v01.wav",
+     "sha256": "93a603998919e66a",
+     "metrics": {
+      "duration_s": 2.526,
+      "channels": 1,
+      "peak_dbfs": -27.08,
+      "true_peak_dbtp": -27.0,
+      "rms_dbfs": -43.09,
+      "crest_db": 14.7,
+      "lufs_m_max": -30.0,
+      "lufs_i": -33.4,
+      "dc_offset": 5.88e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 29.0,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.0,
+      "phone": 0.975,
+      "presence": 0.024,
+      "air": 0.0,
+      "centroid_hz": 1971
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "ambience/crooked-suburb/SPK_AMB_CrookedSuburb_SignCreak_02_v01.wav",
+     "sha256": "54e04bc231303907",
+     "metrics": {
+      "duration_s": 2.441,
+      "channels": 1,
+      "peak_dbfs": -25.96,
+      "true_peak_dbtp": -25.9,
+      "rms_dbfs": -42.96,
+      "crest_db": 15.8,
+      "lufs_m_max": -30.0,
+      "lufs_i": -32.9,
+      "dc_offset": 5.91e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 29.5,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.0,
+      "phone": 0.98,
+      "presence": 0.02,
+      "air": 0.0,
+      "centroid_hz": 1957
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/ambience.py::cs_sign (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "A crooked shop sign swinging on its iron hooks: two slow creaks."
+  },
+  {
+   "id": "SPK_AMB_CrookedSuburb_Town",
+   "event": "AMB_CrookedSuburb_Town",
+   "category": "Ambience",
+   "folder": "ambience/crooked-suburb",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 40.0,
+   "loop": true,
+   "loopPoints": [
+    0.0,
+    40.0
+   ],
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -30.0,
+    "measure": "integrated"
+   },
+   "files": [
+    {
+     "file": "ambience/crooked-suburb/SPK_AMB_CrookedSuburb_Town_v01.wav",
+     "sha256": "3e194df6d0176279",
+     "metrics": {
+      "duration_s": 40.0,
+      "channels": 2,
+      "peak_dbfs": -11.2,
+      "true_peak_dbtp": -11.19,
+      "rms_dbfs": -32.22,
+      "crest_db": 21.0,
+      "lufs_m_max": -18.8,
+      "lufs_i": -30.0,
+      "dc_offset": 5.88e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.0,
+      "end_level_dbfs": -29.0,
+      "sub_low": 0.257,
+      "low_mid": 0.439,
+      "phone": 0.299,
+      "presence": 0.0,
+      "air": 0.0,
+      "centroid_hz": 467,
+      "stereo_corr": 0.252,
+      "side_mid_db": -2.2,
+      "loop": {
+       "jump_pct": 37.46,
+       "local_jump": 0.8,
+       "hf_pct": 76.3,
+       "spec_db": 1.88
+      }
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/ambience.py::cs_town (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Zone layer among the houses, 40 s stereo loop: chimney fires behind walls, far-off doors and knocks, a clink, a weathervane creak: the town is lived in, never abandoned."
+  },
+  {
+   "id": "SPK_AMB_CrookedSuburb_Woods",
+   "event": "AMB_CrookedSuburb_Woods",
+   "category": "Ambience",
+   "folder": "ambience/crooked-suburb",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 40.0,
+   "loop": true,
+   "loopPoints": [
+    0.0,
+    40.0
+   ],
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -29.0,
+    "measure": "integrated"
+   },
+   "files": [
+    {
+     "file": "ambience/crooked-suburb/SPK_AMB_CrookedSuburb_Woods_v01.wav",
+     "sha256": "6c0d7a902740cfb3",
+     "metrics": {
+      "duration_s": 40.0,
+      "channels": 2,
+      "peak_dbfs": -12.1,
+      "true_peak_dbtp": -11.79,
+      "rms_dbfs": -34.95,
+      "crest_db": 22.8,
+      "lufs_m_max": -24.7,
+      "lufs_i": -29.0,
+      "dc_offset": 5.9e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.0,
+      "end_level_dbfs": -19.5,
+      "sub_low": 0.063,
+      "low_mid": 0.027,
+      "phone": 0.635,
+      "presence": 0.273,
+      "air": 0.0,
+      "centroid_hz": 3047,
+      "stereo_corr": 0.444,
+      "side_mid_db": -4.1,
+      "loop": {
+       "jump_pct": 82.52,
+       "local_jump": 0.69,
+       "hf_pct": 95.7,
+       "spec_db": 6.0
+      }
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/ambience.py::cs_woods (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Zone layer near the woods' edge, 40 s stereo loop over the bed: wind in the trees (brighter, more whistle), denser leaves, closer crickets. Fade in/out by distance to the tree line."
+  },
+  {
+   "id": "SPK_AMB_Hub_Bed",
+   "event": "AMB_Hub_Bed",
+   "category": "Ambience",
+   "folder": "ambience/hub",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 60.0,
+   "loop": true,
+   "loopPoints": [
+    0.0,
+    60.0
+   ],
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -27.0,
+    "measure": "integrated"
+   },
+   "files": [
+    {
+     "file": "ambience/hub/SPK_AMB_Hub_Bed_v01.wav",
+     "sha256": "0cafe1e75bfe0b85",
+     "metrics": {
+      "duration_s": 60.0,
+      "channels": 2,
+      "peak_dbfs": -7.75,
+      "true_peak_dbtp": -7.75,
+      "rms_dbfs": -30.21,
+      "crest_db": 22.5,
+      "lufs_m_max": -22.6,
+      "lufs_i": -27.0,
+      "dc_offset": 5.86e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.0,
+      "end_level_dbfs": -22.9,
+      "sub_low": 0.349,
+      "low_mid": 0.232,
+      "phone": 0.317,
+      "presence": 0.092,
+      "air": 0.0,
+      "centroid_hz": 1225,
+      "stereo_corr": 0.456,
+      "side_mid_db": -4.3,
+      "loop": {
+       "jump_pct": 74.07,
+       "local_jump": 1.23,
+       "hf_pct": 26.6,
+       "spec_db": 5.61
+      }
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/ambience.py::hub_bed (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Hub plaza night bed, 60 s stereo loop: soft wind, a hearth behind the walls, a well dripping now and then, distant chimes on gust peaks. Warm and safe-ish; nothing recurring spooky. Add Hub one-shots every 8-25 s at random emitters."
+  },
+  {
+   "id": "SPK_AMB_Hub_DistantBell",
+   "event": "AMB_Hub_DistantBell",
+   "category": "Ambience",
+   "folder": "ambience/hub",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 5.011,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 20,
+   "rolloffMax": 260,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_AMB_Hub_DistantBell",
+   "variants": 2,
+   "pitchRange": [
+    0.98,
+    1.02
+   ],
+   "loudnessTarget": {
+    "lufs": -30.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "ambience/hub/SPK_AMB_Hub_DistantBell_01_v01.wav",
+     "sha256": "5a5fb94ee9fe8044",
+     "metrics": {
+      "duration_s": 5.011,
+      "channels": 1,
+      "peak_dbfs": -24.23,
+      "true_peak_dbtp": -24.22,
+      "rms_dbfs": -39.03,
+      "crest_db": 14.2,
+      "lufs_m_max": -30.0,
+      "lufs_i": -35.5,
+      "dc_offset": 6.05e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.3,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.044,
+      "low_mid": 0.374,
+      "phone": 0.582,
+      "presence": 0.0,
+      "air": 0.0,
+      "centroid_hz": 466
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "ambience/hub/SPK_AMB_Hub_DistantBell_02_v01.wav",
+     "sha256": "6c464f96f5112d84",
+     "metrics": {
+      "duration_s": 4.864,
+      "channels": 1,
+      "peak_dbfs": -23.73,
+      "true_peak_dbtp": -23.73,
+      "rms_dbfs": -40.99,
+      "crest_db": 16.7,
+      "lufs_m_max": -30.0,
+      "lufs_i": -36.2,
+      "dc_offset": 5.86e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.5,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.184,
+      "phone": 0.816,
+      "presence": 0.0,
+      "air": 0.0,
+      "centroid_hz": 769
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/ambience.py::hub_bell (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "A far tower bell, once. At most every 60-120 s."
+  },
+  {
+   "id": "SPK_AMB_Hub_LeafRustle",
+   "event": "AMB_Hub_LeafRustle",
+   "category": "Ambience",
+   "folder": "ambience/hub",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 2.228,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 20,
+   "rolloffMax": 260,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_AMB_Hub_LeafRustle",
+   "variants": 3,
+   "pitchRange": [
+    0.95,
+    1.05
+   ],
+   "loudnessTarget": {
+    "lufs": -31.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "ambience/hub/SPK_AMB_Hub_LeafRustle_01_v01.wav",
+     "sha256": "8c7ab444b77b2fd5",
+     "metrics": {
+      "duration_s": 1.939,
+      "channels": 1,
+      "peak_dbfs": -17.39,
+      "true_peak_dbtp": -17.38,
+      "rms_dbfs": -43.01,
+      "crest_db": 24.2,
+      "lufs_m_max": -31.0,
+      "lufs_i": -33.5,
+      "dc_offset": 5.98e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 28.4,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.003,
+      "low_mid": 0.011,
+      "phone": 0.681,
+      "presence": 0.304,
+      "air": 0.0,
+      "centroid_hz": 3338
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "ambience/hub/SPK_AMB_Hub_LeafRustle_02_v01.wav",
+     "sha256": "742c8adcb245c773",
+     "metrics": {
+      "duration_s": 2.228,
+      "channels": 1,
+      "peak_dbfs": -20.22,
+      "true_peak_dbtp": -20.12,
+      "rms_dbfs": -43.17,
+      "crest_db": 21.6,
+      "lufs_m_max": -31.0,
+      "lufs_i": -34.0,
+      "dc_offset": 5.76e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 27.5,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.005,
+      "low_mid": 0.013,
+      "phone": 0.679,
+      "presence": 0.303,
+      "air": 0.0,
+      "centroid_hz": 3258
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "ambience/hub/SPK_AMB_Hub_LeafRustle_03_v01.wav",
+     "sha256": "fdc84d9467d9d4f3",
+     "metrics": {
+      "duration_s": 2.191,
+      "channels": 1,
+      "peak_dbfs": -20.26,
+      "true_peak_dbtp": -20.13,
+      "rms_dbfs": -43.44,
+      "crest_db": 21.9,
+      "lufs_m_max": -31.0,
+      "lufs_i": -33.8,
+      "dc_offset": 6e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 21.1,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.005,
+      "low_mid": 0.012,
+      "phone": 0.713,
+      "presence": 0.27,
+      "air": 0.0,
+      "centroid_hz": 3301
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/ambience.py::hub_leaves (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "A swirl of leaves near a tree emitter."
+  },
+  {
+   "id": "SPK_AMB_Hub_WindChime",
+   "event": "AMB_Hub_WindChime",
+   "category": "Ambience",
+   "folder": "ambience/hub",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 3.997,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 20,
+   "rolloffMax": 260,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_AMB_Hub_WindChime",
+   "variants": 2,
+   "pitchRange": [
+    0.99,
+    1.01
+   ],
+   "loudnessTarget": {
+    "lufs": -31.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "ambience/hub/SPK_AMB_Hub_WindChime_01_v01.wav",
+     "sha256": "d5b7df46aeb98a2b",
+     "metrics": {
+      "duration_s": 3.997,
+      "channels": 1,
+      "peak_dbfs": -24.99,
+      "true_peak_dbtp": -24.98,
+      "rms_dbfs": -40.79,
+      "crest_db": 14.8,
+      "lufs_m_max": -31.0,
+      "lufs_i": -34.4,
+      "dc_offset": 5.85e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.4,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.0,
+      "phone": 0.997,
+      "presence": 0.003,
+      "air": 0.0,
+      "centroid_hz": 1436
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "ambience/hub/SPK_AMB_Hub_WindChime_02_v01.wav",
+     "sha256": "273c866db02ede70",
+     "metrics": {
+      "duration_s": 3.616,
+      "channels": 1,
+      "peak_dbfs": -27.94,
+      "true_peak_dbtp": -27.93,
+      "rms_dbfs": -41.87,
+      "crest_db": 12.9,
+      "lufs_m_max": -31.0,
+      "lufs_i": -34.2,
+      "dc_offset": 5.8e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.4,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.0,
+      "phone": 0.998,
+      "presence": 0.002,
+      "air": 0.0,
+      "centroid_hz": 2161
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/ambience.py::hub_chime (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "A porch wind chime caught by a gust (D-Lydian tubes)."
+  },
+  {
+   "id": "SPK_AMB_Hub_WoodCreak",
+   "event": "AMB_Hub_WoodCreak",
+   "category": "Ambience",
+   "folder": "ambience/hub",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 2.124,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 20,
+   "rolloffMax": 260,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_AMB_Hub_WoodCreak",
+   "variants": 3,
+   "pitchRange": [
+    0.95,
+    1.05
+   ],
+   "loudnessTarget": {
+    "lufs": -31.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "ambience/hub/SPK_AMB_Hub_WoodCreak_01_v01.wav",
+     "sha256": "3aab7a204ac2baf4",
+     "metrics": {
+      "duration_s": 2.123,
+      "channels": 1,
+      "peak_dbfs": -17.63,
+      "true_peak_dbtp": -17.62,
+      "rms_dbfs": -40.46,
+      "crest_db": 21.3,
+      "lufs_m_max": -31.0,
+      "lufs_i": -33.7,
+      "dc_offset": 4.66e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 35.0,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.02,
+      "low_mid": 0.461,
+      "phone": 0.518,
+      "presence": 0.0,
+      "air": 0.0,
+      "centroid_hz": 696
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "ambience/hub/SPK_AMB_Hub_WoodCreak_02_v01.wav",
+     "sha256": "c0366d5c13b9f4bd",
+     "metrics": {
+      "duration_s": 1.902,
+      "channels": 1,
+      "peak_dbfs": -14.78,
+      "true_peak_dbtp": -14.76,
+      "rms_dbfs": -40.28,
+      "crest_db": 23.8,
+      "lufs_m_max": -31.0,
+      "lufs_i": -34.3,
+      "dc_offset": 5.02e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 40.1,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.014,
+      "low_mid": 0.532,
+      "phone": 0.453,
+      "presence": 0.0,
+      "air": 0.0,
+      "centroid_hz": 686
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "ambience/hub/SPK_AMB_Hub_WoodCreak_03_v01.wav",
+     "sha256": "36a50e240bac7cad",
+     "metrics": {
+      "duration_s": 2.124,
+      "channels": 1,
+      "peak_dbfs": -16.72,
+      "true_peak_dbtp": -16.71,
+      "rms_dbfs": -40.33,
+      "crest_db": 22.0,
+      "lufs_m_max": -31.0,
+      "lufs_i": -33.7,
+      "dc_offset": 4.23e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 33.5,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.026,
+      "low_mid": 0.523,
+      "phone": 0.451,
+      "presence": 0.0,
+      "air": 0.0,
+      "centroid_hz": 602
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/ambience.py::hub_creak (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "A beam or porch board settling. Every 15-40 s at a random building emitter."
+  },
+  {
+   "id": "SPK_AMB_Yard_Bed",
+   "event": "AMB_Yard_Bed",
+   "category": "Ambience",
+   "folder": "ambience/beginner",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 60.0,
+   "loop": true,
+   "loopPoints": [
+    0.0,
+    60.0
+   ],
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -28.0,
+    "measure": "integrated"
+   },
+   "files": [
+    {
+     "file": "ambience/beginner/SPK_AMB_Yard_Bed_v01.wav",
+     "sha256": "e0d882ffb8b216bb",
+     "metrics": {
+      "duration_s": 60.0,
+      "channels": 2,
+      "peak_dbfs": -11.9,
+      "true_peak_dbtp": -11.87,
+      "rms_dbfs": -30.79,
+      "crest_db": 18.9,
+      "lufs_m_max": -20.0,
+      "lufs_i": -28.0,
+      "dc_offset": 5.87e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.0,
+      "end_level_dbfs": -28.5,
+      "sub_low": 0.45,
+      "low_mid": 0.1,
+      "phone": 0.379,
+      "presence": 0.056,
+      "air": 0.0,
+      "centroid_hz": 1028,
+      "stereo_corr": 0.423,
+      "side_mid_db": -3.9,
+      "loop": {
+       "jump_pct": 39.17,
+       "local_jump": 1.75,
+       "hf_pct": 9.4,
+       "spec_db": 6.33
+      }
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/ambience.py::yard_bed (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Beginner 'The Yard' bed, 60 s stereo loop: a gentle breeze, a garden chime that rings a little more often (friendly, curious), soft crickets, a fence creak now and then. Calmer than a match."
+  },
+  {
+   "id": "SPK_AMB_Yard_FenceCreak",
+   "event": "AMB_Yard_FenceCreak",
+   "category": "Ambience",
+   "folder": "ambience/beginner",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 2.111,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 20,
+   "rolloffMax": 260,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_AMB_Yard_FenceCreak",
+   "variants": 2,
+   "pitchRange": [
+    0.95,
+    1.05
+   ],
+   "loudnessTarget": {
+    "lufs": -31.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "ambience/beginner/SPK_AMB_Yard_FenceCreak_01_v01.wav",
+     "sha256": "8332cb6bb42c9702",
+     "metrics": {
+      "duration_s": 2.111,
+      "channels": 1,
+      "peak_dbfs": -16.61,
+      "true_peak_dbtp": -16.6,
+      "rms_dbfs": -40.75,
+      "crest_db": 22.4,
+      "lufs_m_max": -31.0,
+      "lufs_i": -33.9,
+      "dc_offset": 5.02e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 36.7,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.012,
+      "low_mid": 0.529,
+      "phone": 0.458,
+      "presence": 0.0,
+      "air": 0.0,
+      "centroid_hz": 782
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "ambience/beginner/SPK_AMB_Yard_FenceCreak_02_v01.wav",
+     "sha256": "7c5a65c44281f8a6",
+     "metrics": {
+      "duration_s": 2.06,
+      "channels": 1,
+      "peak_dbfs": -16.68,
+      "true_peak_dbtp": -16.66,
+      "rms_dbfs": -40.63,
+      "crest_db": 22.3,
+      "lufs_m_max": -31.0,
+      "lufs_i": -33.8,
+      "dc_offset": 5.19e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 35.6,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.013,
+      "low_mid": 0.506,
+      "phone": 0.481,
+      "presence": 0.0,
+      "air": 0.0,
+      "centroid_hz": 796
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/ambience.py::yard_fence (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "The garden gate or fence leaning in the breeze."
+  },
+  {
+   "id": "SPK_YARD_Scarecrow_Tumble",
+   "event": "YARD_Scarecrow_Tumble",
+   "category": "SFX",
+   "folder": "ambience/beginner",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.681,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 10,
+   "rolloffMax": 160,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_YARD_Scarecrow_Tumble",
+   "variants": 2,
+   "pitchRange": [
+    0.95,
+    1.05
+   ],
+   "loudnessTarget": {
+    "lufs": -21.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "ambience/beginner/SPK_YARD_Scarecrow_Tumble_01_v01.wav",
+     "sha256": "93a464b5442e8d8b",
+     "metrics": {
+      "duration_s": 0.681,
+      "channels": 1,
+      "peak_dbfs": -6.81,
+      "true_peak_dbtp": -6.73,
+      "rms_dbfs": -27.01,
+      "crest_db": 18.9,
+      "lufs_m_max": -21.0,
+      "lufs_i": null,
+      "dc_offset": 8.35e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.016,
+      "low_mid": 0.345,
+      "phone": 0.546,
+      "presence": 0.09,
+      "air": 0.003,
+      "centroid_hz": 1510
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "ambience/beginner/SPK_YARD_Scarecrow_Tumble_02_v01.wav",
+     "sha256": "ae7d42884cb893b0",
+     "metrics": {
+      "duration_s": 0.681,
+      "channels": 1,
+      "peak_dbfs": -8.08,
+      "true_peak_dbtp": -8.07,
+      "rms_dbfs": -26.91,
+      "crest_db": 17.6,
+      "lufs_m_max": -21.0,
+      "lufs_i": null,
+      "dc_offset": 2.66e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.016,
+      "low_mid": 0.342,
+      "phone": 0.544,
+      "presence": 0.094,
+      "air": 0.003,
+      "centroid_hz": 1468
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/ambience.py::scarecrow (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "FTUE practice target: a scarecrow hit by an attack tumbles comically (straw rustle, a wooden post knock, a cloth flop)."
+  },
+  {
+   "id": "SPK_YARD_Tutorial_Hint",
+   "event": "YARD_Tutorial_Hint",
+   "category": "UI",
+   "folder": "ambience/beginner",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.077,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -30.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "ambience/beginner/SPK_YARD_Tutorial_Hint_v01.wav",
+     "sha256": "0ebd3040b1677f65",
+     "metrics": {
+      "duration_s": 1.077,
+      "channels": 1,
+      "peak_dbfs": -21.13,
+      "true_peak_dbtp": -20.95,
+      "rms_dbfs": -36.17,
+      "crest_db": 14.4,
+      "lufs_m_max": -30.0,
+      "lufs_i": -33.1,
+      "dc_offset": 5.89e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 2.8,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.0,
+      "low_mid": 0.0,
+      "phone": 0.992,
+      "presence": 0.007,
+      "air": 0.001,
+      "centroid_hz": 1021
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/ambience.py::tut_hint (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "A hint appears (idle too long): a soft glass note and a paper whisper. Gentle nudge."
+  },
+  {
+   "id": "SPK_YARD_Tutorial_Objective",
+   "event": "YARD_Tutorial_Objective",
+   "category": "UI",
+   "folder": "ambience/beginner",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.084,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -25.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "ambience/beginner/SPK_YARD_Tutorial_Objective_v01.wav",
+     "sha256": "14a6be3d24545fe3",
+     "metrics": {
+      "duration_s": 1.084,
+      "channels": 1,
+      "peak_dbfs": -13.14,
+      "true_peak_dbtp": -12.3,
+      "rms_dbfs": -33.71,
+      "crest_db": 19.5,
+      "lufs_m_max": -25.0,
+      "lufs_i": -27.4,
+      "dc_offset": 5.9e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.0,
+      "low_mid": 0.003,
+      "phone": 0.931,
+      "presence": 0.065,
+      "air": 0.0,
+      "centroid_hz": 1751
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/ambience.py::tut_objective (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "A new FTUE objective card ('[Attack] Pounce a scarecrow'): a card placed and a curious plucked D-E-A question (unresolved, inviting). Never childish."
+  },
+  {
+   "id": "SPK_YARD_Tutorial_StepComplete",
+   "event": "YARD_Tutorial_StepComplete",
+   "category": "UI",
+   "folder": "ambience/beginner",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.268,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -23.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "ambience/beginner/SPK_YARD_Tutorial_StepComplete_v01.wav",
+     "sha256": "dcde878f4fbc3b2e",
+     "metrics": {
+      "duration_s": 1.268,
+      "channels": 1,
+      "peak_dbfs": -10.06,
+      "true_peak_dbtp": -10.06,
+      "rms_dbfs": -31.27,
+      "crest_db": 20.6,
+      "lufs_m_max": -23.0,
+      "lufs_i": -28.2,
+      "dc_offset": 2.82e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -128.9,
+      "sub_low": 0.001,
+      "low_mid": 0.062,
+      "phone": 0.885,
+      "presence": 0.052,
+      "air": 0.0,
+      "centroid_hz": 1603
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/ambience.py::tut_step (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "A tutorial step completed: an Ink Snap tick-mark and the answer to the objective's question (D-E-A resolving to F#-D)."
   }
  ],
  "schema": "spookside.audio.manifest/1",
