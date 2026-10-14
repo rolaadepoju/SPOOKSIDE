@@ -138,6 +138,10 @@ function BeginnerRuntime.next(server: Server, userId: number): NextResult
 	if not placeId then
 		return { ok = false, reason = "placeNotConfigured", travellers = {} }
 	end
+	if not ctx.profiles.get(userId) then
+		-- Still loading (or unavailable): say so instead of "not a Beginner".
+		return { ok = false, reason = "profileNotReady", travellers = {} }
+	end
 	local party = PartyRegistry.partyOf(server.parties, userId)
 	if party and party.leaderUserId ~= userId then
 		return { ok = false, reason = "notLeader", travellers = {} }

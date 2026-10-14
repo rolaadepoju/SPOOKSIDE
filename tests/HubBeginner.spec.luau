@@ -252,6 +252,15 @@ return {
 		Expect.equal(hub.ctx.teleport.calls[1].target.placeId, 101)
 	end,
 
+	["beginner.next while the caller's profile is still loading answers PROFILE_NOT_READY"] = function()
+		-- Found in Studio on a real loading profile: it answered NOT_AVAILABLE_HERE.
+		local beginner = Fakes.platform({ role = "Beginner" })
+		beginner.ctx.players.join(31) -- on the server, profile not loaded yet
+		beginner.server.localPhase = "Closed"
+		Expect.equal(beginner.request(31, "beginner.next").code, "PROFILE_NOT_READY")
+		Expect.equal(#beginner.ctx.teleport.calls, 0, "nobody travels")
+	end,
+
 	["beginner.next: refused mid-match; the party's Beginner members travel together"] = function()
 		local beginner = Fakes.platform({ role = "Beginner" })
 		beginner.join(1, function(p)

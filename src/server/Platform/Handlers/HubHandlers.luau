@@ -20,6 +20,7 @@ local NEXT_CODES: { [string]: string } = {
 	placeNotConfigured = "SERVICE_UNAVAILABLE",
 	notLeader = "PARTY_NOT_LEADER",
 	notBeginner = "NOT_AVAILABLE_HERE",
+	profileNotReady = "PROFILE_NOT_READY",
 	teleportFailed = "TELEPORT_FAILED",
 }
 
