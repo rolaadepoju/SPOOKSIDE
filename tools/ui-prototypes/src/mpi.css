@@ -232,3 +232,4 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 
 .lvlw { display: inline-flex; filter: drop-shadow(2px 0 0 var(--candle)) drop-shadow(-2px 0 0 var(--candle)) drop-shadow(0 2px 0 var(--candle)) drop-shadow(0 -2px 0 var(--candle)); }
 .on-deep .sh { --plate: #2C334D; }
+.bar.silver > i { background: var(--silver); }

@@ -57,10 +57,13 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 2100, height: 1200 }, deviceScaleFactor: 1 });
 await page.goto(pathToFileURL(join(here, "build", "board.html")).href, { waitUntil: "networkidle" });
 await page.evaluate(() => document.fonts.ready);
+const page2 = await browser.newPage({ viewport: { width: 2100, height: 1200 }, deviceScaleFactor: 2 });
+await page2.goto(pathToFileURL(join(here, "build", "board.html")).href, { waitUntil: "networkidle" });
+await page2.evaluate(() => document.fonts.ready);
 mkdirSync(outDir, { recursive: true });
 for (const f of frames) {
   if (filter && !f.id.includes(filter)) continue;
-  const el = await page.$(`#fr-${f.id}`);
+  const el = await (f.phone ? page2 : page).$(`#fr-${f.id}`);
   const path = join(outDir, `${f.id}.${png ? "png" : "jpg"}`);
   await el.screenshot(png ? { path } : { path, type: "jpeg", quality: 86 });
   console.log("rendered", path);
