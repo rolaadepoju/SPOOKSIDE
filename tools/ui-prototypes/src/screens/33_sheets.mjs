@@ -1,0 +1,89 @@
+// FINAL PASS · micro-feedback sheet, implementation annotation sheet, before/after. WIP, NOT APPROVED.
+import { ic, sh, btn, frame, kb, pad, world, actor, portrait, coin, xp, candles, bar, lvl, M, MONSTERS, monsterCard } from "../kit.mjs";
+import { stamp, plaque, toast, challengeCard } from "../parts.mjs";
+import { gateTicket, ticketTabs } from "./30_hub_final.mjs";
+import { hudStrip } from "./32_match_final.mjs";
+
+const T = (size, w = 800, extra = "") => `font:${w} ${size}px/1 var(--f-ui);${extra}`;
+const arrowR = `<span style="font-size:28px;color:var(--candle);margin:0 10px">→</span>`;
+const cell = (title, before, after, timing) => `<div class="col" style="width:440px;height:250px;padding:14px 16px;background:#11141F;border:2px solid #2A3048;gap:10px">
+  <span class="t-section c-candle" style="font-size:13px">${title}</span>
+  <div class="row grow" style="align-items:center;justify-content:center">${before}${arrowR}${after}</div>
+  <span class="t-caption c-moonm" style="font-size:12.5px">${timing}</span></div>`;
+const sm = (html, s = 0.6, w = 160, h = 100) => `<div style="width:${w}px;height:${h}px;position:relative;display:flex;align-items:center;justify-content:center"><div style="transform:scale(${s})">${html}</div></div>`;
+const plaqueN = (lbl, v, col = "var(--bone)", extra = "") => plaque(`<div class="col center" style="padding:6px 16px;gap:3px"><span style="${T(12, 800, `letter-spacing:.12em;color:${lbl === "YOU" ? "var(--candle)" : "var(--moon-text)"}`)}">${lbl}</span><span style="${T(30, 800, `color:${col};font-variant-numeric:tabular-nums`)}">${v}</span></div>`, { style: extra });
+const fuse = (n) => plaque(`<div class="row gap8" style="padding:6px 12px">${ic("pumpkin", "c-pumpkin", "font-size:20px;--icon-cut:var(--moon-base)")}<span class="row" style="gap:3px">${[0, 1, 2].map((i) => `<i style="width:14px;height:7px;border:2px solid var(--bone);background:${i < n ? (n === 3 ? "#FF5A1A" : "var(--candle)") : "transparent"};transform:skewX(-20deg)"></i>`).join("")}</span><span style="${T(11, 900, `letter-spacing:.1em;color:${n === 3 ? "#FF7A3A" : "var(--moon-text)"}`)}">${["", "LIT", "HOT", "POP!"][n]}</span></div>`);
+
+const CELLS = [
+  ["Button press", btn({ label: "Ready", size: "s", icon: "ready" }), btn({ label: "Ready", size: "s", icon: "ready", state: "is-pressed" }), "squash 0.97 + plate → 1 u + candle-deep fill · 70 ms in, 140 ms Back out"],
+  ["Controller focus", sm(sh("s-ticket paper plate-s", `<div class="row center" style="height:52px;gap:8px;color:var(--ink);padding:0 14px">${ic("locker", "", "font-size:22px")}<span style="${T(15, 800)}">LOCKER</span></div>`, { tag: "button" }), 0.9), sm(sh("s-ticket paper plate-s is-hover", `<div class="row center" style="height:52px;gap:8px;color:var(--ink);padding:0 14px">${pad("A")}<span style="${T(15, 800)}">LOCKER</span></div>`, { tag: "button", focus: true }), 0.9), "candle mat fades in, lift 3 u, tilt → 0°, glyph swaps in · 110 ms"],
+  ["Monster picked", sm(monsterCard(M.witch, { w: 110, h: 160, compact: true, sub: false }), 0.85, 120, 150), sm(monsterCard(M.witch, { state: "selected", w: 110, h: 160, compact: true, sub: false }), 0.85, 120, 150), "card straightens + PICKED stamp lands (180 ms + 60 ms settle)"],
+  ["Ready locked", sm(sh("s-ticket candle plate-s", `<div class="row center" style="height:100%"><span style="font:900 26px/1 var(--f-display)">READY</span></div>`, { style: "width:170px;height:60px;--cut:10px" }), 0.85, 170), stamp("Ready!", { color: "var(--moss-ink)", icon: "ready", size: 22 }), "button gives way to the stamp, one ink-darken frame (none with Reduced Flash)"],
+  ["Score +gain", plaqueN("YOU", "860"), `<div style="position:relative">${plaqueN("YOU", "940")}<div class="abs" style="right:-30px;top:-14px">${stamp("+80", { bg: "var(--candle)", size: 14, rot: 8 })}</div></div>`, "count up 300–600 ms, then squash 1.06 → 1; +n stamp fades in 1 s"],
+  ["Leader changed", plaqueN("LEADER", "BoneDaddy", "var(--bone)"), `<div style="transform:rotate(-2deg)">${plaqueN("YOU LEAD", "by 20", "var(--candle)")}</div>`, "plaque flips (scaleY 1 → 0 → 1, 220 ms); no sound spam"],
+  ["Coin +gain", plaque(`<div class="row gap8" style="padding:6px 12px">${coin(22)}<span class="t-currency">1,240</span></div>`), `<div style="position:relative">${plaque(`<div class="row gap8" style="padding:6px 12px">${coin(22)}<span class="t-currency">1,360</span></div>`)}<div class="abs" style="right:-24px;top:-16px">${stamp("+120", { bg: "var(--candle)", size: 13, rot: -8 })}</div></div>`, "coin turns once (6 frames), count up, stamp; spending shows −n in moon text"],
+  ["XP +gain", `<div style="width:150px">${bar(56, { cls: "night" })}</div>`, `<div style="width:150px">${bar(56, { cls: "night", gain: 15 })}</div>`, "striped gain segment fills forward, then turns solid · ≤ 800 ms"],
+  ["Challenge progress", `<span style="${T(18, 800, "color:var(--bone)")}">47 / 60</span>`, `<span class="row gap8" style="${T(18, 800, "color:var(--bone)")}">52 / 60<span style="color:var(--candle);font-size:22px">${ic("ready")}</span></span>`, "number ticks, candle tick mark on the slip · LOW toast at most"],
+  ["Challenge complete", sm(challengeCard({ title: "Knock it loose 3 times", progress: 2, of: 3, w: 560 }), 0.27, 160), sm(challengeCard({ title: "Knock it loose 3 times", progress: 3, of: 3, state: "complete", w: 560 }), 0.27, 160), "tube fills candle, Claim appears with a ≤ 1 Hz glow"],
+  ["Reward unlocked", sm(sh("s-panel paper-raised plate-s", `<div class="col center" style="width:110px;height:120px">${ic("lock", "", "font-size:34px;color:var(--ink-muted)")}</div>`, { style: "--cut:10px" }), 0.85, 130, 130), `<div style="position:relative">${sh("s-panel paper-raised plate-s", `<div class="col center" style="width:110px;height:120px;font-size:46px;color:var(--ink)">${ic("pounce")}</div>`, { style: "--cut:10px" })}<div class="abs" style="right:-18px;top:-10px">${stamp("New", { color: "var(--teal-ink)", icon: "new", size: 12, rot: 8 })}</div></div>`, "tile drops 12 u, art reveals, NEW stamp · MEDIUM toast if outside results"],
+  ["Success toast", "", sm(toast("Equipped", { icon: "equipped", w: 300 }), 0.85, 300), "LOW · 2.5 s · slides from its edge (fade with Reduced Motion)"],
+  ["Warning toast", "", sm(toast("Saving paused", { priority: "med", icon: "warning", sub: "We'll keep trying", w: 330 }), 0.8, 300), "MEDIUM · 4 s · one at a time"],
+  ["Error toast", "", sm(toast("Purchase didn't go through", { priority: "high", icon: "error", sub: "No Coins were spent.", w: 380 }), 0.72, 300), "HIGH · stays until resolved · error shake ±4 u twice"],
+  ["Lit Fuse escalation", `<div class="col gap8">${fuse(1)}${fuse(2)}</div>`, fuse(3), "discrete stages only: LIT → HOT → POP!; the world pumpkin carries the heat"],
+  ["Level up", `<span class="row gap8">${lvl(7, 40)}</span>`, stamp("Level 8", { bg: "var(--candle)", icon: "level", size: 22 }), "bar fills, stamp lands, bar restarts from the remainder · ≤ 1.2 s"],
+];
+const micro = `<div class="abs" style="inset:0;background:#07080C"></div>
+  <div class="abs col gap8" style="left:40px;top:28px"><span class="t-section c-candle">Ink Snap · micro-feedback</span><span style="${T(30, 800, "color:var(--bone)")}">Every change lands like a stamp: fast in, tiny overshoot, settle, faster out.</span></div>
+  <div class="abs" style="left:40px;top:110px;display:grid;grid-template-columns:repeat(4,440px);gap:16px 18px">${CELLS.map(([t, b, a, tm]) => cell(t, b, a, tm)).join("")}</div>`;
+
+// ---------- Implementation annotation sheet ----------
+const guide = (x, y, w, h, caps, label, dy = 34) => {
+  const [l, r, t, b] = caps;
+  const line = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#9FE3DB" stroke-width="2" stroke-dasharray="6 5"/>`;
+  return `<svg class="abs" style="left:${x}px;top:${y}px;overflow:visible;z-index:20" width="${w}" height="${h}">
+    ${l ? line(l, -14, l, h + 14) : ""}${r ? line(w - r, -14, w - r, h + 14) : ""}${t ? line(-14, t, w + 14, t) : ""}${b ? line(-14, h - b, w + 14, h - b) : ""}
+    <text x="0" y="${h + dy}" fill="#9FE3DB" font-family="Figtree" font-weight="800" font-size="14">${label}</text></svg>`;
+};
+const tag = (t, c) => `<span style="${T(12, 900, `letter-spacing:.08em;padding:3px 7px;background:${c};color:#0E1018`)}">${t}</span>`;
+const EX = tag("EXPORTED 9-SLICE", "#9FE3DB"), RT = tag("RUNTIME TEXT", "#F3E9D6"), IC = tag("ICON", "#F6C55E"), W3 = tag("3D WORLD", "#C9A2F0"), ART = tag("EXPORTED ART (fixed)", "#F26B82");
+const block = (x, y, title, tags, lines) => `<div class="abs col gap8" style="left:${x}px;top:${y}px;width:420px"><span style="${T(17, 800, "color:var(--bone)")}">${title}</span><div class="row gap8" style="flex-wrap:wrap">${tags.join("")}</div>${lines.map((l) => `<span class="t-caption c-moon" style="font-size:13.5px">${l}</span>`).join("")}</div>`;
+const impl = `<div class="abs" style="inset:0;background:#0B0D15"></div>
+  <div class="abs col gap8" style="left:40px;top:24px"><span class="t-section c-candle">Implementation annotations · 9-slice caps (dashed) · classification</span><span style="${T(26, 800, "color:var(--bone)")}">If it says EXPORTED, do not rebuild it with Frame + UICorner + UIStroke.</span></div>
+  <div class="abs" style="left:60px;top:150px">${gateTicket("live")}</div>${guide(60, 150, 540, 170, [60, 150, 26, 26], "Gate Ticket 540×170 · caps L60 R150 T26 B26 · min 360×120")}
+  ${block(640, 140, "Gate Ticket (PLAY + Current Game)", [EX, RT, IC], ["Face + plate: two 9-slices from one silhouette (plate ink, offset 6,10).", "Bites, cuts and the perforation live in the caps; only the text area stretches.", "Text: Section 14 · Hero 64 (46 for 2-word labels) · Compact 17. Stub word 14 caps.", "Phone: 0.58× (313×99 pt), labels 40/23 pt. Focus mat outset 9, 4 u on TV."])}
+  <div class="abs" style="left:1140px;top:150px">${ticketTabs("live").replace(/<div style="position:relative;z-index:1">[\s\S]*$/, "</div>")}</div>
+  ${block(1140, 250, "Index tab (Locker · Rewards · Profile · Ranked)", [EX, RT, IC], ["117×62 · caps L14 R14 T14 B10 · overlaps the ticket top by 12.", "Icon 22, label 15 caps · focus: lift 10, candle mat · phone 72×50 pt."])}
+  <div class="abs" style="left:60px;top:430px">${hudStrip()}</div>${guide(60, 430, 170, 74, [14, 14, 14, 14], "Night plaque · caps 14 all sides · 90% Moon Base", 120)}
+  ${block(640, 420, "Keep HUD strip", [EX, RT], ["Three plaques, gap 10; objective plaque 8 below. Top margin 24 (below the Roblox bar).", "YOU 13/40 · timer 50 · LEADER 13/17/28 · text shadow (0,2) 55% black.", "Phone 0.6×: timer 32 pt, labels 13 pt; min plaque height 44 pt.", "Edge: moon line 35%, plate night 85% (0,4)."])}
+  <div class="abs" style="left:1160px;top:430px">${monsterCard(M.werewolf, { w: 160, h: 240 })}</div>
+  ${block(1360, 420, "Doorway card", [ART, RT], ["Fixed 2:3 art at two sizes (128×186 rail, 220×330 hero), ScaleType.Fit. Not 9-slice: the arch distorts.", "Portrait window is a separate masked image (approved Blender render).", "Name 15–26 Merriweather Black; Picked stamp is a stamp asset."])}
+  <div class="abs" style="left:60px;top:640px">${sh("s-panel paper-raised plate-s", "", { style: "width:240px;height:270px;--cut:16px" })}</div>${guide(60, 640, 240, 270, [20, 32, 32, 20], "Reward tile / paper panel · caps L20 R32 T32 B20")}
+  ${block(340, 640, "Reward tile · panels", [EX, RT, IC], ["Tape is a separate 58×22 image; Curl watermark is an icon at 6%.", "Amount: Score 34 with candle misprint copy offset (3,2).", "Night sheets (places) use the same silhouette, ink-tinted."])}
+  <div class="abs" style="left:800px;top:660px">${stamp("Ready!", { color: "var(--moss-ink)", icon: "ready", size: 26 })}</div>${guide(800, 660, 160, 54, [12, 12, 12, 12], "Stamp frame · caps 12 · Rotation −6°")}
+  <div class="abs" style="left:1040px;top:650px">${sh("s-ticket candle plate-s", "", { style: "width:180px;height:64px;--cut:10px", focus: true })}</div>${guide(1031, 641, 198, 82, [24, 24, 24, 24], "Focus mat · shape + 9 u outset · caps = shape caps + 9")}
+  ${block(1380, 720, "Focus · stamps · Curl", [EX, IC], ["Focus mat: one 9-slice per silhouette with the glow baked in (no UIStroke glow). SelectionImageObject or one follower frame.", "Stamps: 9-slice frame + runtime TextLabel, rotated as a group.", "Curl and carved eyes: icons (tintable), animated by sprite sheet."])}
+  ${block(60, 960, "Top 3 stage", [W3, EX], ["Plinths and monsters are a 3D stage (Blender plinths, live skins posed); name ribbons are 9-slice UI anchored to plinth points."])}
+  ${block(560, 960, "Never runtime-drawn", [ART], ["crooked paper edges · ticket bites · doorway arches · plinths · stamps · inked borders · candle halos"])}
+  ${block(1060, 960, "Runtime-drawn is fine for", [RT], ["text, numbers, progress fills (inside an exported tube), scrims, hairline dividers, cooldown rings (UIGradient on an exported ring)"])}`;
+
+// ---------- Before / after ----------
+const runtimeBtn = (l, w = 220, h = 46, primary = false) => `<div style="width:${w}px;height:${h}px;border-radius:4px;background:${primary ? "#F6C55E" : "#3B2552"};border:${primary ? 3 : 2}px solid ${primary ? "#140B1F" : "rgba(243,233,214,.7)"};box-shadow:0 4px 0 rgba(20,11,31,.8);display:flex;align-items:center;justify-content:center;font:${primary ? 700 : 500} ${primary ? 22 : 18}px var(--f-ui);color:${primary ? "#140B1F" : "#F3E9D6"}">${l}</div>`;
+const runtimeHub = `${world("hub", { seed: 11 })}<div class="pt pt-gate abs" style="left:700px;top:250px;width:520px;height:600px"></div>${actor("werewolf", 820, 690, 330)}${actor("witch", 470, 600, 210)}<div class="vignette"></div>
+  <div class="abs col" style="left:32px;top:24px;gap:12px">
+    <div style="width:360px;height:132px;border-radius:4px;background:#2B1A3B;border:2px solid rgba(243,233,214,.7);box-shadow:0 4px 0 rgba(20,11,31,.8);padding:14px;display:flex;flex-direction:column;gap:6px"><span style="font:700 22px var(--f-ui)">Nightowl_42</span><span style="font:500 18px var(--f-ui);color:#CFC6E8">Level 7</span><div style="height:10px;background:#1F5A63;border-radius:4px"><div style="width:62%;height:100%;background:#F6C55E;border-radius:4px"></div></div><span style="font:500 16px var(--f-ui);color:#E39A3B">1,240 Coins</span></div>
+    <div style="width:360px;height:54px;border-radius:4px;background:#3B2552;border:2px solid rgba(243,233,214,.7);padding:14px;font:700 18px var(--f-ui)">Werewolf · Pounce</div>
+    ${["Locker", "Rewards", "Profile", "Settings", "Ranked"].map((l) => runtimeBtn(l)).join("")}</div>
+  <div class="abs col" style="right:32px;bottom:40px;width:420px;height:190px;border-radius:4px;background:#2B1A3B;border:2px solid rgba(243,233,214,.7);padding:18px;gap:8px"><span style="font:500 18px var(--f-ui);color:#CFC6E8">Current Game</span>${runtimeBtn("PLAY", 384, 72, true)}<span style="font:500 16px var(--f-ui);color:#D8C9AE">In progress · 2:10 left</span></div>`;
+const finalHub = `${world("hub", { seed: 11 })}<div class="pt pt-gate abs" style="left:700px;top:250px;width:520px;height:600px"></div>${actor("werewolf", 820, 690, 330)}${actor("witch", 470, 600, 210)}<div class="vignette"></div>
+  <div class="abs" style="left:32px;top:76px">${sh("s-plaque night-glass plate-s", `<div class="row gap12" style="padding:8px 16px 8px 8px"><div style="position:relative;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 50% 70%,#3A4468,#161A2A);border:3px solid var(--bone);overflow:hidden">${portrait("werewolf", "position:absolute;inset:6% -14% -30%")}</div><div class="col gap4"><span style="${T(18)}">Nightowl_42</span><div class="row gap8">${lvl(7, 28)}${bar(62, { cls: "night", h: 8, style: "width:110px;border-width:2px" })}<span class="row gap4">${coin(19)}<span style="${T(17)}">1,240</span></span></div></div></div>`, { style: "--cut:10px" })}</div>
+  <div class="abs col center" style="left:400px;top:80px;gap:3px">${sh("ibtn s-circle night-glass", ic("settings"), { tag: "button", style: "--edge:rgba(243,233,214,.4)" })}<span style="${T(11, 800, "letter-spacing:.08em;color:var(--moon-text)")}">SETTINGS</span></div>
+  <div class="abs" style="right:44px;bottom:48px">${ticketTabs("live")}</div>`;
+const beforeAfter = `<div class="abs" style="inset:0;background:#07080C"></div>
+  ${[["CURRENT RUNTIME (reconstructed from src/client/UI at 1674e8d)", runtimeHub], ["RECOMMENDED · Midnight Paper & Ink, final Hub", finalHub]].map(([t, h], i) => `<div class="abs col gap8" style="left:${40 + i * 940}px;top:40px"><span class="t-section ${i ? "c-candle" : "c-moon"}">${t}</span><div style="position:relative;width:900px;height:506px;overflow:hidden;border:2px solid #2A3048"><div style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform:scale(${900 / 1920});transform-origin:0 0">${h}</div></div></div>`).join("")}
+  <div class="abs col gap8" style="left:40px;top:620px;width:1840px">${["Same world, same data. Runtime: one 4 px plum rectangle for every surface, a 520 px column of identical buttons, PLAY as a stretched button.", "Recommended: night plaque for you (top-left), and one object for PLAY + Current Game + destinations (bottom-right). The middle and the whole left side belong to the town.", "Footprint from component sizes at 1920×1080: runtime ≈ 9.5% in a full-height column plus a card; recommended ≈ 7.5% in two corners."].map((l) => `<span class="t-body c-bone" style="font-size:19px">${l}</span>`).join("")}</div>`;
+
+export const frames = [
+  frame({ id: "MICRO-FEEDBACK-sheet", title: "Micro-feedback · Ink Snap", body: micro, extra: 'style="height:1200px"', final: true }),
+  frame({ id: "IMPLEMENTATION-ANNOTATION-sheet", title: "Implementation annotations", body: impl, extra: 'style="height:1080px"', final: true }),
+  frame({ id: "BEFORE-AFTER-hub", title: "Before / after · Hub", body: beforeAfter, final: true }),
+];

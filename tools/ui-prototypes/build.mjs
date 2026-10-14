@@ -17,6 +17,7 @@ const args = process.argv.slice(2);
 const outIdx = args.indexOf("--out");
 const outDir = outIdx >= 0 ? args[outIdx + 1] : join(here, "build", "out");
 const png = args.includes("--png");
+const finalOnly = args.includes("--final");
 const filter = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--out") || "";
 
 const css = readFileSync(join(here, "src", "mpi.css"), "utf8");
@@ -63,6 +64,7 @@ await page2.evaluate(() => document.fonts.ready);
 mkdirSync(outDir, { recursive: true });
 for (const f of frames) {
   if (filter && !f.id.includes(filter)) continue;
+  if (finalOnly && !f.final) continue;
   const el = await (f.phone ? page2 : page).$(`#fr-${f.id}`);
   const path = join(outDir, `${f.id}.${png ? "png" : "jpg"}`);
   await el.screenshot(png ? { path } : { path, type: "jpeg", quality: 86 });

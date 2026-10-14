@@ -171,8 +171,8 @@ export const nameTag = (name, x, y, { you = false } = {}) =>
   `<div class="abs t-caption" style="left:${x}px;top:${y}px;transform:translateX(-50%);padding:3px 10px;background:rgba(14,16,24,.72);border-radius:3px;color:${you ? "var(--candle)" : "var(--bone)"};white-space:nowrap">${name}</div>`;
 
 // ---------- Frame + board ----------
-export function frame({ id, title, cls = "f-desk", body, note = "", extra = "" }) {
-  return { id, phone: cls.includes("f-phone"), html: `<section class="item" data-id="${id}">
+export function frame({ id, title, cls = "f-desk", body, note = "", extra = "", final = false }) {
+  return { id, final, phone: cls.includes("f-phone"), html: `<section class="item" data-id="${id}">
   <div class="lbl"><span class="wipchip">WIP · NOT APPROVED</span><b>${id}</b><span>${title}</span>${note ? `<span style="color:#6E7590;text-transform:none;letter-spacing:0;font-weight:600">${note}</span>` : ""}</div>
   <div class="frame ${cls}" id="fr-${id}" ${extra}>${body}<div class="wipmark">WIP · not approved · Midnight Paper &amp; Ink V1</div></div>
 </section>` };
