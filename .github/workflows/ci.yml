@@ -28,6 +28,9 @@ jobs:
       - name: Type check pure modules
         run: node tools/tests/typecheck.mjs
 
+      - name: Static UI checks
+        run: node tools/tests/ui-static-checks.mjs
+
       - name: Feedback relay tests and secret scans
         run: node --test tools/feedback-relay/relay.test.mjs
 
