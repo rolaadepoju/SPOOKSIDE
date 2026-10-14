@@ -15,7 +15,9 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 
 **Product direction (2026-10-12):** [[PRODUCT_BLUEPRINT]] is the canonical full-game blueprint (16-player ceiling, PC/mobile/console first-class, Hub, modes, Ranked, progression). It supersedes older 6–8 player, no-Hub, one-ability and PC-centric assumptions.
 
-**Next action:** production character bodies, then MatchService ([[NEXT_IMPLEMENTATION_PLAN]]). The gameplay simulation, spawns, match lifecycle, results, settlement and Ranked contribution are in `src/` (branch `integration/production-runtime`); see [[SESSION_JOURNAL]] and [[GRAPHIFY_G4_FINDINGS]].
+**Vertical slice (2026-10-14):** Router → Hub → Match → Hub is code-complete on `integration/full-production` and checked in Studio place by place; the first live run is the [[MORNING_LIVE_TEST]]. Status per step: [[VERTICAL_SLICE_STATUS]]. Review fixes: [OVERNIGHT_SLICE_REVIEW_STATUS](reviews/OVERNIGHT_SLICE_REVIEW_STATUS_2026-10-14.md).
+
+**Earlier next action:** production character bodies, then MatchService ([[NEXT_IMPLEMENTATION_PLAN]]). The gameplay simulation, spawns, match lifecycle, results, settlement and Ranked contribution are in `src/` (branch `integration/production-runtime`); see [[SESSION_JOURNAL]] and [[GRAPHIFY_G4_FINDINGS]].
 
 ## Core gameplay
 
@@ -60,10 +62,12 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 
 - **Crooked & Candlelit** identity, **carved-light eyes**, **Ink Snap** impact language: [art-bible.md](art/art-bible.md)
 - Character production pipeline: [[CHARACTER_PIPELINE]], [[ART_PIPELINE]] index
+- Hero Keep pumpkin (modeled, not imported): [hero-pumpkin](art/objective/hero-pumpkin.md)
+- Audio direction (PROPOSED): [audio-brief](art/audio-brief.md)
 
 ## Testing
 
-[[TESTING]] index (platform layer: [[PLATFORM_STUDIO_VERIFICATION]]; persistence: [[PERSISTENCE_STUDIO_VERIFICATION]]):
+[[TESTING]] index (platform layer: [[PLATFORM_STUDIO_VERIFICATION]]; persistence: [[PERSISTENCE_STUDIO_VERIFICATION]]; slice: [[VERTICAL_SLICE_STATUS]], [[MORNING_LIVE_TEST]]; [[ANALYTICS_AUDIT]]; [PERF_SNAPSHOT](testing/PERF_SNAPSHOT_2026-10-14.md)):
 - Blender validation
 - Studio real import
 - single-client runtime
