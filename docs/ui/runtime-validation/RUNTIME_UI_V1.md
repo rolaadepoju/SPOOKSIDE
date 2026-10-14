@@ -135,6 +135,8 @@ uploaded (no image upload without approval). Replacing it is data only: put the 
 | Scoreboard rows show monster names, not per-row portraits | ACCEPTABLE RUNTIME ADAPTATION (12 ViewportFrames per sheet is too heavy) |
 | Match places' monster select has no back seal (timed by the server); the Hub's tucks it away | ACCEPTABLE RUNTIME ADAPTATION |
 | HUD menu seal is the Settings gear (the only menu in a match) | ACCEPTABLE RUNTIME ADAPTATION |
+| The "≡ = Settings" shortcut is View (ButtonSelect): Roblox reserves Menu (ButtonStart) | ACCEPTABLE RUNTIME ADAPTATION |
+| Menu buttons show glyphs for gamepad only (no keyboard key is bound to menu actions) | ACCEPTABLE RUNTIME ADAPTATION |
 | Text shadow is a contextual UIStroke at 55%, not a (0,2) drop shadow | ACCEPTABLE RUNTIME ADAPTATION |
 
 ## 6. Known limits

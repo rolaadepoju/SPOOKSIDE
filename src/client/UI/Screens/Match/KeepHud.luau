@@ -366,7 +366,21 @@ function KeepHud.mount(root: Frame, folder: Folder, openSettings: () -> ()): Mou
 		end
 	end
 
+	local lastCanvas: UiLayout.Canvas? = nil
+	local lastSize = Session.settings().MobileButtonSize
+	table.insert(
+		cleanups,
+		Session.onSettings(function()
+			-- The touch button size changed in Settings: rebuild the buttons at the new size.
+			local size = Session.settings().MobileButtonSize
+			if size ~= lastSize and lastCanvas and alive then
+				lastSize = size
+				buildActions(lastCanvas)
+			end
+		end)
+	)
 	Kit.layout(root, frame, function(canvas)
+		lastCanvas = canvas
 		local layout = UiLayout.hud(canvas)
 		Kit.place(you.holder, layout.you)
 		Kit.place(timer.holder, layout.timer)

@@ -538,6 +538,9 @@ return {
 			Expect.equal(glyph.label, nil)
 		end
 		Expect.falsy(InputGlyphs.menu("confirm", "touch").show)
+		Expect.falsy(InputGlyphs.menu("back", "keyboard").show, "no unbound key promised")
+		Expect.equal(InputGlyphs.menu("confirm", "gamepad").label, "A")
+		Expect.equal(InputGlyphs.menu("settings", "gamepad").label, "View")
 		Expect.equal(InputGlyphs.forAction("GrabThrow", "keyboard").label, "E")
 		Expect.equal(InputGlyphs.forAction("MonsterAttack", "keyboard").label, "Q")
 		Expect.equal(InputGlyphs.forAction("Dash", "keyboard").label, "Shift")

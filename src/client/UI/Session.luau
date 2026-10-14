@@ -99,6 +99,7 @@ end
 -- Settings ------------------------------------------------------------------------------------
 
 local settings: { [string]: any } = {}
+local settingsListeners: { () -> () } = {}
 local GROUPS = { "Music", "SFX", "Ambience", "UI" }
 local GROUP_KEYS: { [string]: string } = {
 	Music = "MusicVolume",
@@ -137,10 +138,24 @@ function Session.applySettings(values: { [string]: any }?)
 		local own = settings[GROUP_KEYS[name]]
 		soundGroup(name).Volume = master * (if typeof(own) == "number" then own else 1)
 	end
+	for _, listener in settingsListeners do
+		task.spawn(listener)
+	end
 end
 
 function Session.settings(): { [string]: any }
 	return table.clone(settings)
+end
+
+-- Calls `fn()` whenever settings are applied (a preview or a save). Returns a disconnect.
+function Session.onSettings(fn: () -> ()): () -> ()
+	table.insert(settingsListeners, fn)
+	return function()
+		local index = table.find(settingsListeners, fn)
+		if index then
+			table.remove(settingsListeners, index)
+		end
+	end
 end
 
 -- Saves through the gateway where the platform runs, else through the match remote.

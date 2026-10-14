@@ -442,6 +442,10 @@ function HubScreen.start()
 	end)
 	TravelCard.listen()
 
+	if start then
+		Focus.start(start) -- controller and TV players start on PLAY
+	end
+
 	-- The Hub chrome only while the route says so (social, queued, or monster select tucked away).
 	Router.watch(function(route)
 		local visible = route.hubChrome

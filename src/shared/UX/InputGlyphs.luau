@@ -104,9 +104,11 @@ function InputGlyphs.forAction(actionId: string, mode: Mode, bound: string?): Gl
 	return { show = true, keyCode = keyCode, label = InputGlyphs.label(keyCode) }
 end
 
--- Menu glyphs (UI navigation, not gameplay): confirm and back per mode; none on touch.
+-- Menu glyphs (UI navigation, not gameplay): gamepad only. Mouse and touch players press the
+-- control itself, and no keyboard key is bound to a menu action (Escape is the Roblox menu), so
+-- showing one would promise a key that does nothing.
 local MENU: { [Mode]: { [string]: string } } = {
-	keyboard = { confirm = "Return", back = "Escape" },
+	keyboard = {},
 	gamepad = {
 		confirm = "ButtonA",
 		back = "ButtonB",
