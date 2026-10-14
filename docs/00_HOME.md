@@ -68,6 +68,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 
 ## UI: Midnight Paper & Ink V1 (WIP, not approved)
 
+- [FINAL_PASS_V1_1](ui/FINAL_PASS_V1_1.md): **latest** · Hub decision (hybrid: Gate Ticket with Current Game + index tabs, profile corner, optional world tags), core match UI, HUD stress test, implementation measurements and 9-slice caps ([final-pass renders](ui/previews/final-pass/))
 - [MIDNIGHT_PAPER_AND_INK_V1](ui/MIDNIGHT_PAPER_AND_INK_V1.md): the production UI language ("paper in the hand, ink on the night"), with 41 mockup frames in [ui/previews](ui/previews/) built from [`tools/ui-prototypes`](../tools/ui-prototypes/README.md)
 - [UI_VISUAL_AUDIT_V1](ui/UI_VISUAL_AUDIT_V1.md) · [UI_TOKENS_V1](ui/UI_TOKENS_V1.md) · [UI_COMPONENT_LIBRARY_V1](ui/UI_COMPONENT_LIBRARY_V1.md) · [P0_SCREEN_REVIEW_V1](ui/P0_SCREEN_REVIEW_V1.md) · [FIGMA_HANDOFF_V1](ui/FIGMA_HANDOFF_V1.md)
 - Systems: [motion](ui/UI_MOTION_V1.md) · [icons](ui/UI_ICON_DIRECTION_V1.md) · [mobile/controller](ui/MOBILE_CONTROLLER_UI_V1.md) · [rewards](ui/REWARDS_PRESENTATION_V1.md) · [Mastery](ui/MASTERY_UI_V1.md) · [challenges](ui/CHALLENGE_UI_V1.md) · [Locker](ui/LOCKER_COLLECTION_UI_V1.md) · [currency](ui/CURRENCY_UI_V1.md) · [notifications](ui/NOTIFICATION_SYSTEM_V1.md) · [Ranked](ui/RANKED_VISUAL_SYSTEM_V1.md) · [Custom](ui/CUSTOM_VISUAL_SYSTEM_V1.md) · [shop framework](ui/SHOP_VISUAL_FRAMEWORK_V1.md) · [marketplace art](ui/MARKETPLACE_ART_TEMPLATES_V1.md)
