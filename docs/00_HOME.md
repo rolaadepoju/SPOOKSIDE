@@ -66,6 +66,13 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - Hero Keep pumpkin (modeled, not imported): [hero-pumpkin](art/objective/hero-pumpkin.md)
 - Audio direction (PROPOSED): [audio-brief](art/audio-brief.md)
 
+## UI: Midnight Paper & Ink V1 (WIP, not approved)
+
+- [MIDNIGHT_PAPER_AND_INK_V1](ui/MIDNIGHT_PAPER_AND_INK_V1.md): the production UI language ("paper in the hand, ink on the night"), with 41 mockup frames in [ui/previews](ui/previews/) built from [`tools/ui-prototypes`](../tools/ui-prototypes/README.md)
+- [UI_VISUAL_AUDIT_V1](ui/UI_VISUAL_AUDIT_V1.md) · [UI_TOKENS_V1](ui/UI_TOKENS_V1.md) · [UI_COMPONENT_LIBRARY_V1](ui/UI_COMPONENT_LIBRARY_V1.md) · [P0_SCREEN_REVIEW_V1](ui/P0_SCREEN_REVIEW_V1.md) · [FIGMA_HANDOFF_V1](ui/FIGMA_HANDOFF_V1.md)
+- Systems: [motion](ui/UI_MOTION_V1.md) · [icons](ui/UI_ICON_DIRECTION_V1.md) · [mobile/controller](ui/MOBILE_CONTROLLER_UI_V1.md) · [rewards](ui/REWARDS_PRESENTATION_V1.md) · [Mastery](ui/MASTERY_UI_V1.md) · [challenges](ui/CHALLENGE_UI_V1.md) · [Locker](ui/LOCKER_COLLECTION_UI_V1.md) · [currency](ui/CURRENCY_UI_V1.md) · [notifications](ui/NOTIFICATION_SYSTEM_V1.md) · [Ranked](ui/RANKED_VISUAL_SYSTEM_V1.md) · [Custom](ui/CUSTOM_VISUAL_SYSTEM_V1.md) · [shop framework](ui/SHOP_VISUAL_FRAMEWORK_V1.md) · [marketplace art](ui/MARKETPLACE_ART_TEMPLATES_V1.md)
+- Gates and lists: [PRIVATE_PLAYTEST_UI_GATE_V1](ui/PRIVATE_PLAYTEST_UI_GATE_V1.md) · [PUBLIC_LAUNCH_UI_GATE_V1](ui/PUBLIC_LAUNCH_UI_GATE_V1.md) · [COMPLETE_UI_INVENTORY_V1](ui/COMPLETE_UI_INVENTORY_V1.md) · [UI_ASSET_EXPORT_MATRIX_V1](ui/UI_ASSET_EXPORT_MATRIX_V1.md) · [UI_COPY_REVIEW_V1](ui/UI_COPY_REVIEW_V1.md)
+
 ## Testing
 
 [[TESTING]] index (platform layer: [[PLATFORM_STUDIO_VERIFICATION]]; persistence: [[PERSISTENCE_STUDIO_VERIFICATION]]; slice: [[VERTICAL_SLICE_STATUS]], [[MORNING_LIVE_TEST]]; [[ANALYTICS_AUDIT]]; [PERF_SNAPSHOT](testing/PERF_SNAPSHOT_2026-10-14.md)):
@@ -79,7 +86,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 
 - phone/performance
 - production map (contract in [[MODES_AND_MATCH_FLOW]] §8)
-- final UI (Figma first, [[FIGMA_UX_MAP]])
+- final UI (Figma first, [[FIGMA_UX_MAP]]; V1 direction in [MIDNIGHT_PAPER_AND_INK_V1](ui/MIDNIGHT_PAPER_AND_INK_V1.md), Figma writes blocked by the plan's MCP quota)
 - persistence Studio verification ([[PERSISTENCE_STUDIO_VERIFICATION]]; built and headless-tested, [[PERSISTENCE]])
 - audio
 - FTUE / Beginner experience
