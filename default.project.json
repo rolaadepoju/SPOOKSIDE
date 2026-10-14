@@ -32,6 +32,19 @@
         }
       }
     },
+    "Lighting": {
+      "$properties": {
+        "Technology": "ShadowMap"
+      }
+    },
+    "ServerStorage": {
+      "MapKit": {
+        "$path": "assets/environment/crooked_suburb/kit"
+      },
+      "MapKit2": {
+        "$path": "assets/environment/crooked_suburb/kit2"
+      }
+    },
     "TextChatService": {
       "$properties": {
         "ChatVersion": "TextChatService"

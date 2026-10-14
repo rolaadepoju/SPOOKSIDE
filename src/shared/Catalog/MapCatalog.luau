@@ -29,12 +29,13 @@ export type MapDef = {
 local definitions: { MapDef } = {
 	{
 		-- The first production environment (PRODUCT_BLUEPRINT.md §13). The Blender kit is imported
-		-- (RolaWorks) and assembled over the layout; ground, paths, terrace and mound are still
-		-- greybox. Stays "planned" (never offered) until the map is reviewed with real players.
-		-- Capture and Hoard are layout-ready, not built.
+		-- (RolaWorks) and built by the production loader (Server/Maps/MapLoader) on Match servers.
+		-- Live for the first playable slice (docs/reconciliation/NEXT_PLAYABLE_SLICE.md §4), which only
+		-- runs in the private dev universe; known art gaps stay listed in the kit doc. Capture and
+		-- Hoard are layout-ready, not built.
 		id = "crooked_suburb",
 		displayName = "The Crooked Suburb",
-		status = "planned",
+		status = "live",
 		supportedModes = { "keep_the_pumpkin", "capture_the_pumpkin", "pumpkin_hoard" },
 		maxPlayers = 16,
 		featureFlag = "map_crooked_suburb",

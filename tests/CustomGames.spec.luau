@@ -49,7 +49,7 @@ return {
 			"mode unavailable"
 		)
 		Expect.equal(
-			CustomGameConfig.validate(config({ mapId = "crooked_suburb" }) :: any, LIVE)[1],
+			CustomGameConfig.validate(config({ mapId = "unknown_map" }) :: any, LIVE)[1],
 			"map unavailable for mode"
 		)
 		Expect.equal(

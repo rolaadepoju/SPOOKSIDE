@@ -6,10 +6,12 @@
 //
 // The place role is decided at runtime from the PlaceId (Platform/Roblox/PlaceConfig), so every
 // place carries the same production code; the projects differ only in what a role needs:
-//   Router, Hub       default.project.json          no map: a Router only routes, a Hub never
-//                                                    starts a match (no DEV GREYBOX YARD)
-//   Beginner, Match   production-test.project.json  + DevTestMap: the DEV GREYBOX YARD harness
-//                                                    builds workspace.Map so matches can run
+//   Router, Hub, Match  default.project.json        production code + the Crooked Suburb kit; a
+//                                                    Match server builds the map its reservation
+//                                                    names (Maps/MapLoader); Router and Hub never
+//                                                    start a match
+//   Beginner            production-test.project.json + DevTestMap: the DEV GREYBOX YARD until the
+//                                                    First Haunt map exists
 //
 //   node tools/roblox/build-dev-places.mjs
 //
@@ -28,7 +30,7 @@ const ROLES = [
 	{ role: "Router", project: "default.project.json", devMap: false },
 	{ role: "Beginner", project: "production-test.project.json", devMap: true },
 	{ role: "Hub", project: "default.project.json", devMap: false },
-	{ role: "Match", project: "production-test.project.json", devMap: true },
+	{ role: "Match", project: "default.project.json", devMap: false },
 ];
 
 const problems = [];
@@ -71,6 +73,9 @@ for (const { role, project, devMap } of ROLES) {
 	const chat = built.match(/<Item class="TextChatService"[^>]*>\s*<Properties>([\s\S]*?)<\/Properties>/);
 	if (!chat || !chat[1].includes('<token name="ChatVersion">1</token>')) {
 		problems.push(`${role}: ${output} is not set to TextChatService`);
+	}
+	if (role === "Match" && !built.includes("<string name=\"Name\">MapKit2</string>")) {
+		problems.push(`${role}: ${output} lacks the Crooked Suburb kit (ServerStorage.MapKit2)`);
 	}
 	if (!built.includes("runsMatchRuntime")) {
 		problems.push(`${role}: ${output} lacks the place-role match gate`);

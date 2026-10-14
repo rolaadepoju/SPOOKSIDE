@@ -49,13 +49,17 @@ local function copy(value: any): any
 end
 
 return {
-	["the catalog entry is the identity: planned, art import, Keep the Pumpkin first"] = function()
+	["the catalog entry is the identity: live for the slice, art import, Keep the Pumpkin first"] = function()
 		local def = MapCatalog.get(MAP) :: MapCatalog.MapDef
-		Expect.equal(def.status, "planned", "never offered to players before the map is reviewed")
+		Expect.equal(def.status, "live", "the first playable slice's Current Game map")
 		Expect.equal(def.stage, "artImport")
 		Expect.truthy(MapCatalog.supports(def, "keep_the_pumpkin"))
 		Expect.equal(def.maxPlayers, 16)
-		Expect.falsy(MapCatalog.isPlayable(MAP, "keep_the_pumpkin", nil, true))
+		Expect.truthy(MapCatalog.isPlayable(MAP, "keep_the_pumpkin"))
+		Expect.falsy(
+			MapCatalog.isPlayable(MAP, "keep_the_pumpkin", { map_crooked_suburb = true }),
+			"its flag still switches it off without a code change"
+		)
 		Expect.equal(layout().mapId, MAP)
 		Expect.equal((def.presentation :: any).intro, "crooked_suburb_intro")
 	end,

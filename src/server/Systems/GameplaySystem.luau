@@ -2,8 +2,9 @@
 -- Starts a match place: the frozen gameplay body, the pumpkin, the authoritative simulation,
 -- player input contexts and the MatchService. Only where the place role allows a match runtime
 -- (Platform/PlaceDirectory.runsMatchRuntime: Beginner, Match, or a place outside PlaceConfig);
--- Router and Hub places never start it, even with map geometry. Dormant without a production map
--- (`workspace.Map`, see Gameplay/MapWorld).
+-- Router and Hub places never start it, even with map geometry. A Match place builds the map its
+-- reservation names (Maps/MapLoader) and never plays any other; other places use the map a place
+-- script provides (`workspace.Map`, see Gameplay/MapWorld) and stay dormant without one.
 
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
@@ -18,6 +19,7 @@ local Server = script.Parent.Parent
 local CharacterService = require(Server.Characters.CharacterService)
 local InputContexts = require(Server.Input.InputContexts)
 local MapEnvironment = require(Server.Maps.MapEnvironment)
+local MapLoader = require(Server.Maps.MapLoader)
 local MapMarkers = require(Server.Maps.MapMarkers)
 local MapVisuals = require(Server.Maps.MapVisuals)
 local MatchService = require(Server.Match.MatchService)
@@ -29,6 +31,7 @@ local GameplaySystem = {}
 
 local MAP_NAME = "Map"
 local MAP_WAIT = 5 -- seconds; a dev or map-loading script may still be placing the map
+local IDENTITY_WAIT = 30 -- seconds a Match server waits for its directory entry
 
 local function registerCollisionGroups()
 	local ragdoll = Simulation.RAGDOLL_GROUP
@@ -84,6 +87,32 @@ local function prepareMap(map: Instance)
 	print(string.format("[Map] %s markers checked: %d problem(s)", mapId :: string, #problems))
 end
 
+-- A Match server's map: the one its directory entry names, built by the production loader. Nil
+-- when this server is not a registered match (Studio, a stray public server) or the map cannot be
+-- built here; no match runs then and admission sends arrivals back to the Hub.
+local function reservedMap(): Instance?
+	local waited = 0
+	while waited < IDENTITY_WAIT do
+		local server = PlatformSystem.server()
+		local match = server and server.match
+		if match then
+			local mapId = match.entry.mapId
+			local map = MapLoader.build(mapId)
+			print(
+				string.format(
+					"[Gameplay] Match place: reserved map %s %s",
+					mapId,
+					if map then "built" else "could not be built"
+				)
+			)
+			return map
+		end
+		waited += task.wait(0.5)
+	end
+	print("[Gameplay] Match place without a registered match: no map, no match")
+	return nil
+end
+
 function GameplaySystem.start()
 	-- The place role decides (Platform/PlaceDirectory.runsMatchRuntime), never the map: a Router or
 	-- Hub with map-like geometry must not become a match place.
@@ -92,7 +121,9 @@ function GameplaySystem.start()
 		print(string.format("[Gameplay] %s place: no match runtime", tostring(role)))
 		return
 	end
-	local map = workspace:WaitForChild(MAP_NAME, MAP_WAIT)
+	local map = if role == "Match"
+		then reservedMap()
+		else workspace:WaitForChild(MAP_NAME, MAP_WAIT)
 	if not map then
 		print("[Gameplay] no workspace.Map in this place; gameplay stays idle")
 		return
