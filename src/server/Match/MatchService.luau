@@ -777,7 +777,10 @@ local function onTransition(transition: MatchLifecycle.Transition, now: number)
 		KeepThePumpkinRules.setActive(false)
 	end
 	if transition.to == "Live" then
-		publishScores(math.huge)
+		-- Publish at once (clear the throttle); publishing "at math.huge" would have stored
+		-- math.huge as the last publish and silenced every later score update this round.
+		lastScorePublish = -math.huge
+		publishScores(time())
 	end
 	if transition.settle then
 		settle(now)
