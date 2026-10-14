@@ -274,6 +274,17 @@ function PlatformSystem.start()
 			end
 			local match = server.match
 			local admission = match and MatchAdmission.arrive(ctx, match, userId, server.live)
+			print(
+				string.format(
+					"[Platform] arrival %d on Match %s: %s%s",
+					userId,
+					if match then match.entry.matchId else "(no identity)",
+					if admission and admission.admit then "admitted" else "refused",
+					if admission and admission.reason
+						then " (" .. tostring(admission.reason) .. ")"
+						else ""
+				)
+			)
 			if not admission or not admission.admit then
 				sendHome(userId)
 				return
