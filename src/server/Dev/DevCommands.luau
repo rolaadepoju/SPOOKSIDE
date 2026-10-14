@@ -9,6 +9,9 @@
 --             there), and on live servers only allow-listed developers (Profile/DevTestProfile) in
 --             the private dev universe. Everyone else is ignored silently.
 --   allow     one command per MIN_INTERVAL seconds per user.
+--   short     DEV test helper: ends the running Live phase of a Casual or local match in
+--             SHORT_SECONDS (MatchService.devShortenLive: never Ranked, never longer, nothing
+--             else changes; production balance config untouched).
 --   statusText the safe facts `/spk status` shows: place role and id, profile scope, readiness,
 --             whether this server owns the profile, account level, graduation. Never keys, leases
 --             or other players' data.
@@ -19,6 +22,7 @@ local DevTestProfile = require(Server.Profile.DevTestProfile)
 export type Command =
 	{ kind: "status" }
 	| { kind: "level5" }
+	| { kind: "short" }
 	| { kind: "intent", intent: string }
 	| { kind: "help", problem: ("none" | "empty" | "unknown" | "malformed")? }
 
@@ -54,7 +58,8 @@ DevCommands.INTENTS = table.freeze({
 	["ranked.cancel"] = true,
 })
 
-DevCommands.HELP = "SPK commands: /spk status, /spk test-level5, /spk help"
+DevCommands.HELP = "SPK commands: /spk status, /spk test-level5, /spk short, /spk help"
+DevCommands.SHORT_SECONDS = 20 -- `/spk short`: the running Live phase ends this soon
 
 function DevCommands.parse(text: string): Command
 	if #text > DevCommands.MAX_LENGTH then
@@ -78,6 +83,8 @@ function DevCommands.parse(text: string): Command
 		return { kind = "status" }
 	elseif word == DevTestProfile.COMMAND then
 		return { kind = "level5" }
+	elseif word == "short" then
+		return { kind = "short" }
 	elseif word == "help" then
 		return { kind = "help", problem = "none" }
 	elseif DevCommands.INTENTS[word] then

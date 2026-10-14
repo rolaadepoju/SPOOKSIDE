@@ -254,6 +254,17 @@ local function onCommand(source: TextSource, text: string)
 			log = print,
 		}, player.UserId)
 		reply(player, result.summary)
+	elseif command.kind == "short" then
+		local shortened = MatchService.devShortenLive(DevCommands.SHORT_SECONDS)
+		reply(
+			player,
+			if shortened
+				then string.format(
+					"SPK: this match ends in %d s (dev test).",
+					DevCommands.SHORT_SECONDS
+				)
+				else "SPK: no live Casual match to shorten here."
+		)
 	elseif command.kind == "intent" then
 		local result = PlatformSystem.request(player.UserId, command.intent, {})
 		if result == nil then

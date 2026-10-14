@@ -18,6 +18,12 @@ return {
 		Expect.deepEqual(DevCommands.parse("/SPK   Status "), { kind = "status" })
 		Expect.deepEqual(DevCommands.parse("/spk test-level5"), { kind = "level5" })
 		Expect.deepEqual(DevCommands.parse("/spk help"), { kind = "help", problem = "none" })
+		Expect.deepEqual(DevCommands.parse("/spk short"), { kind = "short" })
+		Expect.deepEqual(
+			DevCommands.parse("/spk short 1"),
+			{ kind = "help", problem = "malformed" },
+			"the dev helper takes no duration from chat"
+		)
 		Expect.deepEqual(
 			DevCommands.parse("/spk query.state"),
 			{ kind = "intent", intent = "query.state" }
