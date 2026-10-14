@@ -9,6 +9,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local ControlSettings = require(Shared:WaitForChild("Input"):WaitForChild("ControlSettings"))
 local PlatformClient = require(script.Parent.Parent.Platform.PlatformClient)
 local PresentationSettings = require(script.Parent.Parent.Presentation.PresentationSettings)
 local Kit = require(script.Parent.Kit)
@@ -121,7 +123,9 @@ function Session.applySettings(values: { [string]: any }?)
 	if typeof(values) ~= "table" then
 		return
 	end
-	settings = table.clone(values :: any)
+	-- Missing keys take the model's defaults, so a new player's first session already matches
+	-- what the Settings panel shows (Music and Ambience start at 80%, not 100%).
+	settings = ControlSettings.sanitize(values) :: any
 	-- Camera motion, camera shake and reduced flash are read by the presentation (Effects).
 	PresentationSettings.set(settings)
 	Kit.setReducedMotion(settings.ReducedMotion == true)
