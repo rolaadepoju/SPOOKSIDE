@@ -72,11 +72,30 @@ function RobloxServices.teleport(): Ports.TeleportPort
 				options:SetTeleportData(data)
 				TeleportService:TeleportAsync(target.placeId, list, options)
 			end)
+			if not ok then
+				-- Server log only: the reason a teleport could not start (the coordinator retries).
+				warn(
+					string.format(
+						"[Platform] teleport to place %d (%s) failed: %s",
+						target.placeId,
+						tostring(data.purpose),
+						tostring(err)
+					)
+				)
+			end
 			return ok, if ok then nil else tostring(err)
 		end,
 		onFailure = function(callback: (number, string) -> ())
 			TeleportService.TeleportInitFailed:Connect(
-				function(p: Player, result: EnumItem, _message: string)
+				function(p: Player, result: EnumItem, message: string)
+					warn(
+						string.format(
+							"[Platform] teleport for %d failed: %s %s",
+							p.UserId,
+							result.Name,
+							tostring(message)
+						)
+					)
 					callback(p.UserId, result.Name)
 				end
 			)
