@@ -128,6 +128,7 @@ end
 
 -- Marks a card as the current pick (display only).
 local function highlight(monsterId: string)
+	hud.shown = monsterId
 	for _, card in hud.cards or {} do
 		local selected = card.Name == monsterId
 		local face = card:FindFirstChild("Face") :: Frame
@@ -165,6 +166,7 @@ local function loadoutSelect(quick: boolean)
 	local scrim = Instance.new("Frame")
 	scrim.BackgroundColor3 = C.ink950
 	scrim.BackgroundTransparency = 0.35
+	scrim.Name = "Scrim"
 	scrim.Size = UDim2.fromScale(1, 1)
 	scrim.Parent = frame
 	local title = Kit.text({
@@ -189,6 +191,7 @@ local function loadoutSelect(quick: boolean)
 		anchor = Vector2.new(0.5, 0),
 	})
 	local row = Instance.new("Frame")
+	row.Name = "Cards"
 	row.BackgroundTransparency = 1
 	row.Size = UDim2.fromOffset(920, 360)
 	row.Position = UDim2.fromScale(0.5, 0.52)
@@ -251,7 +254,8 @@ local function loadoutSelect(quick: boolean)
 		})
 	end
 	-- Only shown: re-sending it would save the body's default monster as the player's choice and
-	-- silently use up a new player's first pick (Beginner FTUE).
+	-- silently use up a new player's first pick (Beginner FTUE). The update loop keeps the
+	-- highlight on the body's monster, so a pick made elsewhere (the first pick) shows here too.
 	if typeof(current) == "string" then
 		highlight(current)
 	end
@@ -769,6 +773,11 @@ function MatchScreens.start(placeRole: string)
 				string.format("%d here", if typeof(present) == "number" then present else 1)
 		elseif phase == "Loadout" and hud.timer then
 			hud.timer.Text = SliceViews.clock(phaseLeft())
+			local body = Session.player.Character
+			local monster = body and body:GetAttribute("mon")
+			if hud.cards and typeof(monster) == "string" and monster ~= hud.shown then
+				highlight(monster)
+			end
 			local ready, present = folder:GetAttribute("Ready"), folder:GetAttribute("Present")
 			if hud.readyCount and typeof(ready) == "number" and typeof(present) == "number" then
 				hud.readyCount.Text = string.format("Ready %d/%d", ready, present)
