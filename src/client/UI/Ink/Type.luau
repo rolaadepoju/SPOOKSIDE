@@ -1,0 +1,79 @@
+--!strict
+-- Text in Midnight Paper & Ink: every label takes a Theme type role (display serif only for the
+-- big moments, Builder Sans for everything functional) and a colour role. `caps` roles are
+-- written upper case here, so copy tables keep their natural case.
+
+local Theme = require(script.Parent.Parent.Theme)
+
+local Type = {}
+
+export type Options = {
+	parent: Instance?,
+	text: string,
+	role: Theme.TypeRole?,
+	size: number?, -- overrides the role's size (fit-to-box cases)
+	color: Color3?,
+	align: Enum.TextXAlignment?,
+	alignY: Enum.TextYAlignment?,
+	wrap: boolean?,
+	box: UDim2?,
+	position: UDim2?,
+	anchor: Vector2?,
+	order: number?,
+	name: string?,
+	shadow: boolean?, -- HUD text over the world: the (0, 2) ink shadow at 55%
+	scaled: boolean?, -- shrink to fit the box (TextScaled with the role size as the cap)
+	zIndex: number?,
+}
+
+function Type.caseFor(role: Theme.TypeRole, text: string): string
+	return if role.caps then string.upper(text) else text
+end
+
+function Type.label(o: Options): TextLabel
+	local role = o.role or Theme.type.body
+	local label = Instance.new("TextLabel")
+	label.Name = o.name or "Text"
+	label.BackgroundTransparency = 1
+	label.FontFace = role.font
+	label.TextSize = o.size or role.size
+	label.TextColor3 = o.color or Theme.text.onNight
+	label.Text = Type.caseFor(role, o.text)
+	label.TextXAlignment = o.align or Enum.TextXAlignment.Left
+	label.TextYAlignment = o.alignY or Enum.TextYAlignment.Center
+	label.TextWrapped = o.wrap == true
+	label.RichText = false
+	label.Size = o.box or UDim2.new(1, 0, 0, math.ceil((o.size or role.size) * 1.25))
+	label.Position = o.position or UDim2.new()
+	label.AnchorPoint = o.anchor or Vector2.zero
+	label.LayoutOrder = o.order or 0
+	if o.zIndex then
+		label.ZIndex = o.zIndex
+	end
+	if o.scaled then
+		label.TextScaled = true
+		local cap = Instance.new("UITextSizeConstraint")
+		cap.MaxTextSize = o.size or role.size
+		cap.MinTextSize = math.max(10, math.floor((o.size or role.size) * 0.5))
+		cap.Parent = label
+	end
+	if o.shadow then
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = Theme.surface.scrim
+		stroke.Transparency = Theme.alpha.textShadow
+		stroke.Thickness = 1.5
+		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+		stroke.Parent = label
+	end
+	if o.parent then
+		label.Parent = o.parent
+	end
+	return label
+end
+
+-- Sets text in the label's role case.
+function Type.set(label: TextLabel, role: Theme.TypeRole, text: string)
+	label.Text = Type.caseFor(role, text)
+end
+
+return table.freeze(Type)

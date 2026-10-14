@@ -1,0 +1,483 @@
+--!strict
+-- Where the runtime UI's major pieces sit, as plain rectangles (docs/ui/FINAL_PASS_V1_1.md §5):
+-- the Hub corner, Settings seal, Gate Ticket and its tabs; the Keep HUD strip, objective plaque,
+-- action row and the phone's right-thumb buttons; monster select's hero, attack card, rail and
+-- READY. The client screens place their frames from these rects, and the headless specs check the
+-- same rects on desktop, 16:10 laptop, tablet, phone and TV canvases at every UI scale: nothing
+-- overlaps, nothing leaves the safe area, touch targets keep their minimum size, and nothing sits
+-- on the Roblox thumbstick zone or Jump button.
+--
+-- Units: canvas pixels (the 1080p reference canvas, UI/Kit.screen) inside the safe area
+-- (ScreenGui.ScreenInsets = CoreUISafeInsets). `s` converts canvas pixels to device points.
+
+local UiLayout = {}
+
+export type Rect = { x: number, y: number, w: number, h: number }
+
+export type Canvas = {
+	w: number, -- safe area width in canvas pixels
+	h: number,
+	s: number, -- canvas pixel → device point
+	touch: boolean, -- touch is the preferred input (on-screen buttons, larger targets)
+	tv: boolean, -- ten-foot interface (TV-safe margins)
+	originX: number, -- the safe area's top-left in device points
+	originY: number,
+	deviceW: number, -- the full viewport in device points
+	deviceH: number,
+}
+
+export type Device = {
+	name: string,
+	w: number, -- viewport in device points
+	h: number,
+	insets: { left: number, top: number, right: number, bottom: number }, -- CoreUISafeInsets
+	touch: boolean,
+	tv: boolean,
+}
+
+-- Touch minimums in device points (UI_TOKENS_V1 §2) and the canvas fit (UI/Kit.screen).
+UiLayout.TOUCH_MIN = 44
+UiLayout.TAB_TUCK = 12 -- tab pixels hidden under the ticket's top edge
+UiLayout.TOUCH_GAP = 14 -- between the phone's action buttons (FINAL_PASS_V1_1 §5)
+UiLayout.REFERENCE_HEIGHT = 1080
+UiLayout.FIT_MIN = 0.6
+UiLayout.FIT_MAX = 1.25
+UiLayout.SCALE_MIN = 0.8 -- the player's UI size setting
+UiLayout.SCALE_MAX = 1.4
+
+-- The canvas scale for a viewport height and the player's UI size setting (UI/Kit.screen).
+function UiLayout.scale(viewportHeight: number, setting: number?): number
+	local fit =
+		math.clamp(viewportHeight / UiLayout.REFERENCE_HEIGHT, UiLayout.FIT_MIN, UiLayout.FIT_MAX)
+	return fit * math.clamp(setting or 1, UiLayout.SCALE_MIN, UiLayout.SCALE_MAX)
+end
+
+function UiLayout.canvasFor(device: Device, setting: number?): Canvas
+	local s = UiLayout.scale(device.h, setting)
+	local i = device.insets
+	return {
+		w = (device.w - i.left - i.right) / s,
+		h = (device.h - i.top - i.bottom) / s,
+		s = s,
+		touch = device.touch,
+		tv = device.tv,
+		originX = i.left,
+		originY = i.top,
+		deviceW = device.w,
+		deviceH = device.h,
+	}
+end
+
+-- Test and validation devices (landscape; points as Roblox reports them).
+UiLayout.DEVICES = table.freeze({
+	{
+		name = "desktop 16:9",
+		w = 1920,
+		h = 1080,
+		insets = { left = 0, top = 58, right = 0, bottom = 0 },
+		touch = false,
+		tv = false,
+	},
+	{
+		name = "laptop 16:10",
+		w = 1280,
+		h = 800,
+		insets = { left = 0, top = 58, right = 0, bottom = 0 },
+		touch = false,
+		tv = false,
+	},
+	{
+		name = "laptop 1366",
+		w = 1366,
+		h = 768,
+		insets = { left = 0, top = 58, right = 0, bottom = 0 },
+		touch = false,
+		tv = false,
+	},
+	{
+		name = "ultrawide",
+		w = 2560,
+		h = 1080,
+		insets = { left = 0, top = 58, right = 0, bottom = 0 },
+		touch = false,
+		tv = false,
+	},
+	{
+		name = "tablet 4:3",
+		w = 1024,
+		h = 768,
+		insets = { left = 0, top = 58, right = 0, bottom = 20 },
+		touch = true,
+		tv = false,
+	},
+	{
+		name = "phone 19.5:9",
+		w = 844,
+		h = 390,
+		insets = { left = 47, top = 44, right = 47, bottom = 21 },
+		touch = true,
+		tv = false,
+	},
+	{
+		name = "phone small",
+		w = 667,
+		h = 375,
+		insets = { left = 0, top = 44, right = 0, bottom = 0 },
+		touch = true,
+		tv = false,
+	},
+	{
+		name = "TV 1080p",
+		w = 1920,
+		h = 1080,
+		insets = { left = 0, top = 58, right = 0, bottom = 0 },
+		touch = false,
+		tv = true,
+	},
+} :: { Device })
+
+local function rect(x: number, y: number, w: number, h: number): Rect
+	return { x = x, y = y, w = w, h = h }
+end
+
+-- Safe margins (FINAL_PASS_V1_1 §5): desktop 32, phone 16 pt, TV title-safe 96×54.
+function UiLayout.margins(c: Canvas): (number, number)
+	if c.tv then
+		return 96, 54
+	elseif c.touch then
+		local m = math.max(16 / c.s, 16)
+		return m, m
+	end
+	return 32, 24
+end
+
+-- A size in canvas pixels that is at least `points` device points.
+local function atLeast(canvasPx: number, points: number, c: Canvas): number
+	return math.max(canvasPx, points / c.s)
+end
+
+-- The Roblox thumbstick zone and Jump button (touch only), in canvas pixels. Approximations of
+-- the default TouchGui (dynamic thumbstick: the lower-left of the screen; Jump: 70 pt at
+-- (w-95, h-90) on small screens, 120 pt at (w-170, h-210) otherwise). Device-checked in Studio.
+function UiLayout.reserved(c: Canvas): { [string]: Rect }
+	if not c.touch then
+		return {}
+	end
+	local small = math.min(c.deviceW, c.deviceH) <= 500
+	local jumpSize = if small then 70 else 120
+	local jumpX = c.deviceW - (if small then 95 else 170)
+	local jumpY = c.deviceH - (if small then 90 else 210)
+	local function toCanvas(x: number, y: number, w: number, h: number): Rect
+		return rect((x - c.originX) / c.s, (y - c.originY) / c.s, w / c.s, h / c.s)
+	end
+	return {
+		thumbstick = toCanvas(0, c.deviceH * 0.45, c.deviceW * 0.4, c.deviceH * 0.55),
+		jump = toCanvas(jumpX, jumpY, jumpSize, jumpSize),
+	}
+end
+
+export type Hub = {
+	corner: Rect,
+	seal: Rect,
+	ticket: Rect,
+	tabs: { Rect },
+	stubFraction: number,
+	compact: boolean,
+}
+
+-- The Hub (HUB-SELECTED-final): your corner top-left, the Gate Ticket bottom-right with its four
+-- index tabs riding on its top edge.
+function UiLayout.hub(c: Canvas): Hub
+	local mx, my = UiLayout.margins(c)
+	local compact = c.h < 760
+	local cornerW, cornerH = 330, 72
+	local corner = rect(mx, my, cornerW, cornerH)
+	local sealSize = atLeast(52, UiLayout.TOUCH_MIN, c)
+	local seal = rect(mx + cornerW + 12, my + (cornerH - sealSize) / 2, sealSize, sealSize)
+	local ticketW = math.min(540, c.w * 0.5)
+	local ticketH = math.max(120, ticketW * 170 / 540)
+	local right = if c.tv then mx else mx + 12
+	local bottom = if c.tv then my else math.max(my, 48 * (if compact then 0.5 else 1))
+	local ticket = rect(c.w - right - ticketW, c.h - bottom - ticketH, ticketW, ticketH)
+	if c.touch then
+		-- Keep the ticket clear of the Jump button: lift it above when they would meet.
+		local jump = UiLayout.reserved(c).jump
+		if jump and UiLayout.overlaps(ticket, jump) then
+			ticket.y = math.min(ticket.y, jump.y - ticketH - 8)
+		end
+	end
+	local tabH = atLeast(50, UiLayout.TOUCH_MIN + 6, c)
+	local gap = 6
+	local tabW = math.min(117, (ticketW - 20 - 3 * gap) / 4)
+	local tabs = {}
+	local rowW = 4 * tabW + 3 * gap
+	local startX = ticket.x + ticketW - 20 - rowW
+	for index = 1, 4 do
+		-- The visible part of each tab; the client tucks 12 more pixels under the ticket's edge.
+		tabs[index] = rect(startX + (index - 1) * (tabW + gap), ticket.y - tabH, tabW, tabH)
+	end
+	return {
+		corner = corner,
+		seal = seal,
+		ticket = ticket,
+		tabs = tabs,
+		stubFraction = 0.26,
+		compact = compact,
+	}
+end
+
+export type Hud = {
+	you: Rect,
+	timer: Rect,
+	leader: Rect,
+	objective: Rect,
+	seal: Rect,
+	tip: Rect,
+	actionRow: { Rect }?, -- keyboard and gamepad: Grab, Attack, Dash plaques
+	touch: { [string]: Rect }?, -- touch: GrabThrow, MonsterAttack, Dash buttons
+}
+
+-- The Keep HUD (KEEP-HUD-final): strip top-centre, objective under it, Settings seal top-right,
+-- the action row bottom-right (keyboard/gamepad) or the right-thumb buttons (touch).
+function UiLayout.hud(c: Canvas, buttonScale: number?): Hud
+	local mx, my = UiLayout.margins(c)
+	local stripY = if c.tv then my else math.max(my, 16)
+	local youW, timerW, leaderW, gap = 150, 150, 220, 10
+	local total = youW + timerW + leaderW + 2 * gap
+	local x0 = (c.w - total) / 2
+	local you = rect(x0, stripY, youW, 74)
+	local timer = rect(x0 + youW + gap, stripY + 3, timerW, 68)
+	local leader = rect(x0 + youW + timerW + 2 * gap, stripY, leaderW, 74)
+	local objective = rect((c.w - 360) / 2, stripY + 74 + 8, 360, 40)
+	local sealSize = atLeast(52, UiLayout.TOUCH_MIN, c)
+	local seal = rect(c.w - mx - sealSize, stripY, sealSize, sealSize)
+	local tip = rect((c.w - 420) / 2, objective.y + objective.h + 12, 420, 40)
+	if not c.touch then
+		local widths = { 150, 190, 150 }
+		local h = 44
+		local rowW = widths[1] + widths[2] + widths[3] + 2 * gap
+		local x = c.w - mx - rowW
+		local y = c.h - math.max(my, 36) - h
+		local row = {}
+		for index, w in widths do
+			row[index] = rect(x, y, w, h)
+			x += w + gap
+		end
+		return {
+			you = you,
+			timer = timer,
+			leader = leader,
+			objective = objective,
+			seal = seal,
+			tip = tip,
+			actionRow = row,
+			touch = nil,
+		}
+	end
+	-- Right thumb (FINAL_PASS_V1_1 §1): Grab biggest, Attack and Dash around it, Jump stays the
+	-- Roblox button. The left thumb never leaves the stick.
+	local jump = UiLayout.reserved(c).jump :: Rect
+	-- Settings' touch button size scales them, never under the minimums (Grab 72, others 58 pt).
+	local k = buttonScale or 1
+	local grab = math.max(72, 88 * k) / c.s
+	local attack = math.max(58, 64 * k) / c.s
+	local dash = math.max(58, 58 * k) / c.s
+	local spacing = UiLayout.TOUCH_GAP / c.s
+	-- Bottom row ends at Jump's left edge: Dash, then Grab (biggest). Attack sits above Grab's
+	-- right side, over Jump, kept inside the safe area.
+	local bottom = math.min(jump.y + jump.h, c.h - my)
+	local grabRect = rect(jump.x - spacing - grab, bottom - grab, grab, grab)
+	local dashRect = rect(grabRect.x - spacing - dash, bottom - dash, dash, dash)
+	local attackRect = rect(
+		math.min(jump.x + jump.w / 2 - attack / 2, c.w - mx - attack),
+		math.min(grabRect.y, jump.y) - spacing - attack,
+		attack,
+		attack
+	)
+	return {
+		you = you,
+		timer = timer,
+		leader = leader,
+		objective = objective,
+		seal = seal,
+		tip = tip,
+		actionRow = nil,
+		touch = { GrabThrow = grabRect, MonsterAttack = attackRect, Dash = dashRect },
+	}
+end
+
+export type Select = {
+	back: Rect,
+	title: Rect,
+	timer: Rect,
+	hero: Rect,
+	name: Rect,
+	attack: Rect,
+	rail: { Rect },
+	ready: Rect,
+	perPage: number,
+	compact: boolean,
+}
+
+-- Monster select (MONSTER-SELECT-final): hero left, name + one attack card right, the rail and a
+-- big READY along the bottom right. `count` cards show per page (page dots beyond).
+function UiLayout.monsterSelect(c: Canvas, count: number): Select
+	local mx, my = UiLayout.margins(c)
+	local compact = c.h < 760
+	local seal = atLeast(52, UiLayout.TOUCH_MIN, c)
+	local back = rect(mx, my, seal, seal)
+	-- The title hides on short canvases (phones): the timer pill takes the top centre alone.
+	local timer = rect((c.w - 300) / 2, my, 300, if compact then 52 else 60)
+	local titleX = mx + seal + 16
+	local titleW = math.min(420, timer.x - 16 - titleX)
+	local title = rect(titleX, my, if compact or titleW < 220 then 0 else titleW, seal)
+	local readyW = atLeast(if compact then 240 else 300, UiLayout.TOUCH_MIN * 3, c)
+	local readyH = atLeast(if compact then 84 else 96, 56, c)
+	local ready = rect(c.w - mx - readyW, c.h - my - readyH - 22, readyW, readyH)
+	local jump = UiLayout.reserved(c).jump
+	if jump and UiLayout.overlaps(ready, jump) then
+		ready.x = jump.x - UiLayout.TOUCH_GAP / c.s - readyW -- READY never covers Jump
+	end
+	local top = my + math.max(timer.h, seal) + 16
+	local heroW = math.min(c.w * (if compact then 0.36 else 0.42), 760)
+	local hero = rect(mx, top, heroW, c.h - top - my)
+	-- Rail cards keep the doorway's 0.68 aspect and fill the space between the hero and READY.
+	local cardH = math.max(
+		math.min(186, c.h * (if compact then 0.26 else 0.32)),
+		UiLayout.TOUCH_MIN / c.s / 0.69
+	)
+	local cardW = cardH * 0.69
+	local railGap = 12
+	local railRight = ready.x - 16
+	local railLeft = hero.x + hero.w + 12
+	local perPage = math.floor((railRight - railLeft + railGap) / (cardW + railGap))
+	perPage = math.clamp(math.min(perPage, count), 1, 8)
+	local rail = {}
+	local railW = perPage * cardW + (perPage - 1) * railGap
+	local x = railRight - railW
+	local railY = c.h - my - cardH - 22
+	for index = 1, perPage do
+		rail[index] = rect(x + (index - 1) * (cardW + railGap), railY, cardW, cardH)
+	end
+	-- Name and the attack card share what is left above the rail.
+	local rightX = hero.x + hero.w + 24
+	local rightW = c.w - mx - rightX
+	local room = railY - 12 - top
+	local nameH = math.min(if compact then 110 else 150, room * 0.48)
+	local attackH = math.min(if compact then 92 else 104, room - nameH - 12)
+	local name = rect(rightX, top, rightW, nameH)
+	local attack = rect(rightX, top + nameH + 12, math.min(rightW, 580), attackH)
+	return {
+		back = back,
+		title = title,
+		timer = timer,
+		hero = hero,
+		name = name,
+		attack = attack,
+		rail = rail,
+		ready = ready,
+		perPage = perPage,
+		compact = compact,
+	}
+end
+
+function UiLayout.overlaps(a: Rect, b: Rect): boolean
+	return a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h
+end
+
+local function inside(r: Rect, c: Canvas): boolean
+	local eps = 0.5
+	return r.x >= -eps and r.y >= -eps and r.x + r.w <= c.w + eps and r.y + r.h <= c.h + eps
+end
+
+export type Item = { name: string, rect: Rect, touch: boolean?, minPoints: number? }
+
+-- Problems with a set of laid-out items on a canvas: overlaps between them, items outside the
+-- safe area, touch targets under their minimum, items on a reserved touch zone.
+function UiLayout.problems(c: Canvas, items: { Item }): { string }
+	local problems: { string } = {}
+	for index, a in items do
+		if not inside(a.rect, c) then
+			table.insert(problems, a.name .. " leaves the safe area")
+		end
+		if c.touch and a.touch then
+			local minimum = a.minPoints or UiLayout.TOUCH_MIN
+			local wPt, hPt = a.rect.w * c.s, a.rect.h * c.s
+			if wPt < minimum - 0.01 or hPt < minimum - 0.01 then
+				table.insert(
+					problems,
+					string.format("%s is %.0f×%.0f pt, under %d pt", a.name, wPt, hPt, minimum)
+				)
+			end
+		end
+		for other = index + 1, #items do
+			local b = items[other]
+			if UiLayout.overlaps(a.rect, b.rect) then
+				table.insert(problems, a.name .. " overlaps " .. b.name)
+			end
+		end
+		for zone, r in UiLayout.reserved(c) do
+			-- Only controls compete with the thumbstick and Jump; art and text may sit over them.
+			if a.touch and UiLayout.overlaps(a.rect, r) then
+				table.insert(problems, a.name .. " sits on the " .. zone)
+			end
+		end
+	end
+	return problems
+end
+
+-- The items of each layout, as the specs and the runtime validation record check them.
+function UiLayout.hubItems(h: Hub): { Item }
+	local items: { Item } = {
+		{ name = "corner", rect = h.corner },
+		{ name = "settings seal", rect = h.seal, touch = true },
+		{ name = "gate ticket", rect = h.ticket, touch = true, minPoints = 56 },
+	}
+	for index, tab in h.tabs do
+		table.insert(items, { name = "tab " .. index, rect = tab, touch = true })
+	end
+	return items
+end
+
+function UiLayout.hudItems(h: Hud): { Item }
+	local items: { Item } = {
+		{ name = "you", rect = h.you },
+		{ name = "timer", rect = h.timer },
+		{ name = "leader", rect = h.leader },
+		{ name = "objective", rect = h.objective },
+		{ name = "settings seal", rect = h.seal, touch = true },
+	}
+	local row = h.actionRow
+	if row then
+		for index, r in row do
+			table.insert(items, { name = "action " .. index, rect = r })
+		end
+	end
+	local touch = h.touch
+	if touch then
+		for name, r in touch do
+			table.insert(items, { name = name, rect = r, touch = true, minPoints = 58 })
+		end
+	end
+	return items
+end
+
+function UiLayout.selectItems(s: Select): { Item }
+	local items: { Item } = {
+		{ name = "back", rect = s.back, touch = true },
+		{ name = "timer", rect = s.timer },
+		{ name = "hero", rect = s.hero },
+		{ name = "name", rect = s.name },
+		{ name = "attack card", rect = s.attack },
+		{ name = "ready", rect = s.ready, touch = true, minPoints = 56 },
+	}
+	if s.title.w > 0 then
+		table.insert(items, { name = "title", rect = s.title })
+	end
+	for index, r in s.rail do
+		table.insert(items, { name = "rail " .. index, rect = r, touch = true })
+	end
+	return items
+end
+
+return table.freeze(UiLayout)

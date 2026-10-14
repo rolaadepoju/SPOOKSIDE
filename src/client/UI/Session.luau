@@ -128,7 +128,7 @@ function Session.applySettings(values: { [string]: any }?)
 	settings = ControlSettings.sanitize(values) :: any
 	-- Camera motion, camera shake and reduced flash are read by the presentation (Effects).
 	PresentationSettings.set(settings)
-	Kit.setReducedMotion(settings.ReducedMotion == true)
+	Kit.setReducedMotion(settings.ReducedMotion == true, settings.ReducedFlash == true)
 	if typeof(settings.UIScale) == "number" then
 		Kit.setUiScale(settings.UIScale)
 	end
