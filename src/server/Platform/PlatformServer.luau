@@ -35,6 +35,8 @@ export type Environment = {
 	isCosmetic: (id: string) -> boolean,
 }
 
+export type CasualHost = Ports.CasualHost
+
 export type Server = {
 	ctx: Ports.Context,
 	role: string, -- this place's role: Router | Beginner | Hub | Match

@@ -1,6 +1,8 @@
 --!strict
 -- Runs the gameplay simulation on this client for its own character (Server Authority prediction).
--- Dormant without a production map, like GameplaySystem on the server.
+-- Dormant without a production map, like GameplaySystem on the server. A Hub builds its public
+-- Casual map after it starts, so the wait is generous; the client simulates only its own actor
+-- (a social body is never one).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -12,7 +14,7 @@ local GameplayController = {}
 
 function GameplayController.start()
 	-- StreamingEnabled: the map container may arrive shortly after the client starts.
-	local map = workspace:WaitForChild("Map", 10)
+	local map = workspace:WaitForChild("Map", 60)
 	if not map then
 		return
 	end

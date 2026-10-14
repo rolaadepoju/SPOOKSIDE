@@ -1,0 +1,113 @@
+--!strict
+-- The shared match runtime's place setup (docs/architecture/HUB_HOSTED_CASUAL.md §2): one
+-- implementation for every host, never duplicated. A dedicated Match server (Ranked, Custom), a
+-- Beginner or test place, and a Hub's public Casual rotation all mount their map here: the map's
+-- lighting profile and marker check, the collision groups, the frozen gameplay body, the pumpkin,
+-- the authoritative simulation and the match service. Bodies follow the host's choice at every
+-- spawn: a simulation actor, or (on a Hub) a social body that is never part of the match.
+
+local PhysicsService = game:GetService("PhysicsService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Gameplay = ReplicatedStorage.Shared.Gameplay
+local MapContent = require(ReplicatedStorage.Shared.Maps.MapContent)
+local MatchTypes = require(ReplicatedStorage.Shared.Match.MatchTypes)
+local MapWorld = require(Gameplay.MapWorld)
+local Simulation = require(Gameplay.Simulation)
+local Server = script.Parent.Parent
+local CharacterService = require(Server.Characters.CharacterService)
+local InputContexts = require(Server.Input.InputContexts)
+local MapEnvironment = require(Server.Maps.MapEnvironment)
+local MapMarkers = require(Server.Maps.MapMarkers)
+local MapVisuals = require(Server.Maps.MapVisuals)
+local PumpkinSpawner = require(Server.Objective.PumpkinSpawner)
+local MatchService = require(script.Parent.MatchService)
+
+local MatchRuntime = {}
+
+-- What a player's body is at a spawn: a simulation actor, or a Hub social body.
+export type Body = "actor" | "social"
+
+local function registerCollisionGroups()
+	local ragdoll = Simulation.RAGDOLL_GROUP
+	PhysicsService:RegisterCollisionGroup(ragdoll)
+	PhysicsService:CollisionGroupSetCollidable(ragdoll, ragdoll, false)
+	if Simulation.CHARACTER_GROUP ~= "Default" then
+		local character = Simulation.CHARACTER_GROUP
+		PhysicsService:RegisterCollisionGroup(character)
+		PhysicsService:CollisionGroupSetCollidable(character, character, false)
+		PhysicsService:CollisionGroupSetCollidable(character, ragdoll, false)
+	end
+	-- Last: map art occluders ignore every group above (characters walk on layout colliders).
+	MapVisuals.registerGroups()
+end
+
+-- The map's lighting profile and a marker check against the layout rules (Shared/Maps).
+local function prepareMap(map: Instance)
+	local mapId = map:GetAttribute("MapId")
+	local content = if typeof(mapId) == "string" then MapContent.get(mapId) else nil
+	if not content then
+		return
+	end
+	if content.environment then
+		MapEnvironment.apply(content.environment)
+	end
+	local cameras = {}
+	for _, sequence in if content.presentation then content.presentation.sequences else {} do
+		for _, beat in sequence.beats do
+			if beat.kind == "camera" and beat.marker and not table.find(cameras, beat.marker) then
+				table.insert(cameras, beat.marker)
+			end
+		end
+	end
+	local problems = MapMarkers.check(map, cameras)
+	print(string.format("[Map] %s markers checked: %d problem(s)", mapId :: string, #problems))
+end
+
+-- Readies `map` for play and starts the match service (with a Hub host on a Hub).
+function MatchRuntime.mount(map: Instance, kind: MatchTypes.MatchType?, host: MatchService.Host?)
+	prepareMap(map)
+	registerCollisionGroups()
+	CharacterService.installTemplate()
+	PumpkinSpawner.spawn(map)
+	Simulation.init(MapWorld.fromMap(map, "keep_the_pumpkin"))
+	MatchService.start(map, kind, host)
+end
+
+-- Every player's body from now on: `bodyFor` decides at each spawn. Players already here respawn
+-- once, as the gameplay template (they spawned before it existed).
+function MatchRuntime.bindBodies(bodyFor: (userId: number) -> Body)
+	local function onPlayerAdded(player: Player)
+		InputContexts.build(player, RunService:IsStudio())
+		local function onCharacter(character: Model)
+			local userId = player.UserId
+			local loadout = MatchService.loadoutFor(userId)
+			if bodyFor(userId) == "social" then
+				CharacterService.prepareSocial(character, loadout.monster, loadout.skin)
+			else
+				CharacterService.prepare(
+					character,
+					userId,
+					loadout.monster,
+					loadout.attack,
+					loadout.skin
+				)
+			end
+		end
+		player.CharacterAdded:Connect(onCharacter)
+		if player.Character then
+			onCharacter(player.Character)
+		end
+	end
+	Players.PlayerAdded:Connect(onPlayerAdded)
+	for _, player in Players:GetPlayers() do
+		task.spawn(function()
+			onPlayerAdded(player)
+			player:LoadCharacter()
+		end)
+	end
+end
+
+return table.freeze(MatchRuntime)

@@ -319,6 +319,18 @@ function HubCasualSession.result(decision: Decision): { ok: boolean, code: strin
 	return { ok = true, data = { state = decision.state, reason = decision.reason } }
 end
 
+-- The host could not carry out an enrollment (the round filled first, or the profile cannot play):
+-- the player is SOCIAL again. Returns whether they were in the gameplay region (body to move back).
+function HubCasualSession.forceSocial(session: Session, userId: number): boolean
+	local entry = session.entries[userId]
+	if not entry then
+		return false
+	end
+	local wasInGame = CurrentGame.inGame(entry.state)
+	toSocial(entry)
+	return wasInGame
+end
+
 -- The player left the server.
 function HubCasualSession.leave(session: Session, userId: number)
 	session.entries[userId] = nil

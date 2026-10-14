@@ -132,4 +132,30 @@ return {
 			"SPK STATUS: Hub place 1 | scope dev | profile not loaded | not owned by this server"
 		)
 	end,
+
+	["status on a Hub adds the speaker's part in this server's Casual rotation"] = function()
+		local text = DevCommands.statusText({
+			role = "Hub",
+			placeId = 79897567833540,
+			storeName = "datastore:SpooksideProfiles/dev",
+			state = "active",
+			owned = true,
+			level = 6,
+			casual = {
+				state = "playing",
+				modeId = "keep_the_pumpkin",
+				mapId = "crooked_suburb",
+				phase = "Live",
+				queuedNext = false,
+			},
+		})
+		Expect.truthy(
+			string.find(
+				text,
+				"Casual playing · keep_the_pumpkin on crooked_suburb · Live · next no",
+				1,
+				true
+			)
+		)
+	end,
 }

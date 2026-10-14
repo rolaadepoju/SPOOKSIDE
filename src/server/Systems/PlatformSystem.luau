@@ -54,6 +54,18 @@ function PlatformSystem.server(): PlatformServer.Server?
 	return running
 end
 
+-- Hub: this server's own public Casual rotation (Casual/HubCasualHost), handed to the platform
+-- whenever both exist, so PLAY, Play Next and Return to Hub reach it (Handlers/MatchHandlers).
+local casualHost: PlatformServer.CasualHost? = nil
+
+function PlatformSystem.setCasualHost(host: PlatformServer.CasualHost)
+	casualHost = host
+	local server = running
+	if server then
+		server.casualHost = host
+	end
+end
+
 PlatformSystem.IDENTIFY_ATTEMPTS = 6 -- TUNABLE: directory reads before a Match server gives up
 PlatformSystem.IDENTIFY_BACKOFF = 3 -- seconds between them (about 15 s in all)
 
@@ -199,6 +211,7 @@ function PlatformSystem.start()
 		Random.new()
 	)
 	running = server
+	server.casualHost = casualHost
 	if role == "Match" then
 		-- Close the entry and listing on shutdown (review P2-3). pcall: a store failure here
 		-- must not cost the profile saves that share the shutdown budget.

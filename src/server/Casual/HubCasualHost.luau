@@ -1,0 +1,254 @@
+--!strict
+-- A Hub server's own public Casual rotation (docs/architecture/HUB_HOSTED_CASUAL.md). The Hub is
+-- both the social space and the host of its Casual game: PLAY joins THIS server's round, the round
+-- plays in a gameplay region far from the plaza, and everyone comes back to the plaza afterwards.
+-- Nobody travels: no TeleportService, no reserved server, no external Casual discovery, and the
+-- Hub keeps every profile the whole time (no release, no reacquire), so settlement stays the
+-- ordinary local one, exactly once per player per match.
+--
+--   Platform/HubCasualSession  decides: who is in, what PLAY / Play Next / Return to Hub do
+--   Match/MatchRuntime + MatchService  plays: one shared runtime, this module as its Hub host
+--   this module                carries it out: roster, bodies, publishing
+--
+-- Bodies: a SOCIAL player is a social body in the plaza (CharacterService.prepareSocial: their
+-- monster on show, never a simulation actor). Entering the round respawns them as an actor; the
+-- simulation places a new actor on a safe spawn of the gameplay map (Gameplay/ActorRules). Leaving
+-- respawns them as a social body at the plaza's spawns. The respawn is what resets everything a
+-- round can leave on a body (ragdoll, carry, cooldowns); the client covers it with its same-server
+-- transition card, never with travel copy.
+--
+-- Published per player: attributes CasualState, CasualJoiner (the matchId they joined in progress,
+-- for the quick loadout) and CasualDecideBy (server time of the automatic return), and the Current
+-- Game view in SpkData.CurrentGame (Shared/Platform/CurrentGame).
+
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Server = ServerScriptService:WaitForChild("Server")
+local MapLoader = require(Server.Maps.MapLoader)
+local MatchRuntime = require(Server.Match.MatchRuntime)
+local MatchService = require(Server.Match.MatchService)
+local HubCasualSession = require(Server.Platform.HubCasualSession)
+local PlatformServer = require(Server.Platform.PlatformServer)
+local PlayerData = require(Server.PlayerData)
+local PlatformSystem = require(Server.Systems.PlatformSystem)
+
+local HubCasualHost = {}
+
+-- The rotation: one entry per round, in order. Keep the Pumpkin on Crooked Suburb is the only mode
+-- and map with a production runtime today; Hoard, Capture and more maps join here when they exist.
+HubCasualHost.ROTATION = table.freeze({
+	table.freeze({ modeId = "keep_the_pumpkin", mapId = "crooked_suburb" }),
+})
+-- The gameplay region's place in the world: far enough from the plaza (±110 studs) that the two
+-- never stream to the same client (StreamingTargetRadius 1024 by default) and nothing reaches
+-- across. The map's widest piece is a 2,048-stud far-ground plane, so its nearest edge is still
+-- about 2,960 studs from the plaza.
+HubCasualHost.REGION_OFFSET = Vector3.new(4096, 0, 0)
+HubCasualHost.TICK_SECONDS = 0.25
+
+local session = HubCasualSession.new()
+local running = false
+local published: { [number]: string } = {}
+
+local function round(): HubCasualSession.Round?
+	return MatchService.roundFacts() :: any
+end
+
+local function serverNow(): number
+	return workspace:GetServerTimeNow()
+end
+
+local function respawn(userId: number)
+	local player = Players:GetPlayerByUserId(userId)
+	if player then
+		task.spawn(function()
+			player:LoadCharacter()
+		end)
+	end
+end
+
+-- Carries out a session decision's moves. An enrollment the runtime refuses (the round filled,
+-- the profile cannot play) puts the player back to SOCIAL and skips their other moves.
+local function apply(moves: { HubCasualSession.Move })
+	local refused: { [number]: boolean } = {}
+	for _, move in moves do
+		local userId = move.userId
+		if refused[userId] then
+			continue
+		end
+		if move.kind == "enroll" then
+			if MatchService.enroll(userId) then
+				local player = Players:GetPlayerByUserId(userId)
+				if player then
+					task.spawn(PlayerData.set, player, "Rewards", nil) -- this round's results only
+				end
+			else
+				refused[userId] = true
+				if HubCasualSession.forceSocial(session, userId) then
+					respawn(userId)
+				end
+				print(string.format("[HubCasual] %d could not join this round", userId))
+			end
+		elseif move.kind == "withdraw" then
+			MatchService.withdraw(userId)
+		elseif move.kind == "enterGameplay" or move.kind == "toSocial" then
+			respawn(userId)
+		end
+	end
+end
+
+local function publishPlayer(player: Player, current: HubCasualSession.Round?)
+	local userId = player.UserId
+	local view = HubCasualSession.view(session, userId, current)
+	local entry = HubCasualSession.entry(session, userId)
+	player:SetAttribute("CasualState", view.state)
+	player:SetAttribute(
+		"CasualJoiner",
+		if entry and entry.joiner and entry.state == "playing" then entry.matchId else nil
+	)
+	player:SetAttribute("CasualDecideBy", view.decideBy)
+	local signature = HttpService:JSONEncode(view)
+	if published[userId] ~= signature then
+		published[userId] = signature
+		task.spawn(PlayerData.set, player, "CurrentGame", view)
+	end
+end
+
+local function publishAll()
+	local current = round()
+	for _, player in Players:GetPlayers() do
+		publishPlayer(player, current)
+	end
+end
+
+local function tick()
+	local current = round()
+	if current then
+		apply(HubCasualSession.update(session, current, serverNow()))
+	end
+	publishAll()
+end
+
+-- A platform answer (Handlers/MatchHandlers) after carrying the decision out.
+local function answer(
+	decision: HubCasualSession.Decision
+): { ok: boolean, code: string?, data: any? }
+	apply(decision.moves)
+	publishAll()
+	if decision.ok then
+		print(
+			string.format(
+				"[HubCasual] now %s%s",
+				decision.state,
+				if decision.reason then " (" .. decision.reason .. ")" else ""
+			)
+		)
+	end
+	return HubCasualSession.result(decision)
+end
+
+local port: PlatformServer.CasualHost = {
+	play = function(userId: number)
+		return answer(HubCasualSession.play(session, userId, round()))
+	end,
+	playNext = function(userId: number)
+		return answer(HubCasualSession.playNext(session, userId, round()))
+	end,
+	returnToSocial = function(userId: number)
+		return answer(HubCasualSession.returnToSocial(session, userId, round()))
+	end,
+	view = function(userId: number)
+		return HubCasualSession.view(session, userId, round())
+	end,
+}
+
+-- The shared runtime's Hub host hooks (Match/MatchService.Host). They never yield.
+local hooks: MatchService.Host = {
+	onTransition = function(_transition)
+		task.spawn(tick) -- the lock takes everyone in at once, not a tick later
+	end,
+	canStartNextRound = function()
+		local current = round()
+		return current ~= nil and HubCasualSession.canStartNextRound(session, current)
+	end,
+	onNewRound = function(_matchId: string)
+		task.spawn(function()
+			local current = round()
+			if current then
+				apply(HubCasualSession.startRound(session, current))
+			end
+			publishAll()
+		end)
+	end,
+}
+
+-- A player's participation, for diagnostics (`/spk status`). Safe facts only.
+function HubCasualHost.statusFor(userId: number): { [string]: any }?
+	if not running then
+		return nil
+	end
+	local current = round()
+	local view = HubCasualSession.view(session, userId, current)
+	return {
+		state = view.state,
+		modeId = view.modeId,
+		mapId = view.mapId,
+		phase = view.phase,
+		queuedNext = view.queuedNext,
+	}
+end
+
+function HubCasualHost.isRunning(): boolean
+	return running
+end
+
+function HubCasualHost.start()
+	if running then
+		return
+	end
+	local entry = HubCasualHost.ROTATION[1]
+	local map = MapLoader.build(entry.mapId, { offset = HubCasualHost.REGION_OFFSET })
+	if not map then
+		warn("[HubCasual] the Casual map could not be built here: PLAY answers unavailable")
+		return
+	end
+	MatchRuntime.mount(map, "Casual", hooks)
+	-- Bodies: social in the plaza, actors only while in the round's gameplay region.
+	MatchRuntime.bindBodies(function(userId: number)
+		local state = HubCasualSession.state(session, userId)
+		return if state == "playing" or state == "postmatch" then "actor" else "social"
+	end)
+	if not MatchService.roundFacts() then
+		warn(
+			"[HubCasual] the match runtime refused this Hub's Casual rotation; PLAY is unavailable"
+		)
+		return
+	end
+	running = true
+	PlatformSystem.setCasualHost(port)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		HubCasualSession.leave(session, player.UserId)
+		published[player.UserId] = nil
+	end)
+	task.spawn(function()
+		while true do
+			task.wait(HubCasualHost.TICK_SECONDS)
+			local ok, err = pcall(tick)
+			if not ok then
+				warn("[HubCasual] tick failed: " .. tostring(err))
+			end
+		end
+	end)
+	print(
+		string.format(
+			"[HubCasual] hosting %s on %s in this Hub server (gameplay region at %s)",
+			entry.modeId,
+			entry.mapId,
+			tostring(HubCasualHost.REGION_OFFSET)
+		)
+	)
+end
+
+return HubCasualHost

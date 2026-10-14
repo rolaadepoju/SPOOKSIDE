@@ -33,6 +33,7 @@ local ERRORS: { [string]: string } = {
 	REQUEST_INVALID = "That didn't work. Try again.",
 	QUEUE_NOT_ELIGIBLE = "Not unlocked yet.",
 	QUEUE_MODE_UNAVAILABLE = "That mode isn't open right now.",
+	CASUAL_IN_MATCH = "You're in a game right now.",
 }
 
 function SliceViews.errorText(code: string?): string
@@ -40,6 +41,80 @@ function SliceViews.errorText(code: string?): string
 end
 
 export type PlayStatus = { enabled: boolean, label: string, detail: string }
+
+-- Why PLAY queued for this Hub's next game instead (Shared/Platform/CurrentGame.REASONS).
+local NEXT_GAME: { [string]: string } = {
+	ROUND_ENDING = "This game is wrapping up. You're in the next one.",
+	ROUND_CLOSING = "This game is nearly over. You're in the next one.",
+	ROUND_FULL = "This game is full. You're in the next one.",
+	JOIN_CLOSED = "This game is underway. You're in the next one.",
+}
+-- The same reasons, shown before pressing PLAY.
+local BEFORE_NEXT: { [string]: string } = {
+	ROUND_ENDING = "This game is wrapping up. PLAY for the next one.",
+	ROUND_CLOSING = "This game is nearly over. PLAY for the next one.",
+	ROUND_FULL = "This game is full. PLAY for the next one.",
+	JOIN_CLOSED = "This game is underway. PLAY for the next one.",
+}
+
+-- The notice after PLAY queued for the next game (the reason code from casual.join).
+function SliceViews.queuedText(reason: string?): string
+	return (reason and NEXT_GAME[reason]) or "You're in the next game."
+end
+
+-- The Hub's Current Game button from THIS server's round (a CurrentGame.View in query.hub's
+-- `currentGame` or SpkData.CurrentGame) and `actions["casual.join"]`. Same server: nothing here
+-- ever talks about finding or travelling to another game. Words only; the view decides.
+function SliceViews.currentGame(
+	view: { [string]: any }?,
+	action: { enabled: boolean, code: string? }?,
+	serverNow: number?
+): PlayStatus
+	if action and not action.enabled then
+		return { enabled = false, label = "PLAY", detail = SliceViews.errorText(action.code) }
+	end
+	if not view then
+		return { enabled = false, label = "PLAY", detail = "Loading your stuff…" }
+	end
+	local left = if typeof(view.endsAt) == "number" and serverNow
+		then SliceViews.clock(view.endsAt - serverNow)
+		else nil
+	local kind = view.action
+	if kind == "play" then
+		return {
+			enabled = true,
+			label = "PLAY",
+			detail = if view.phase == "Loadout" and left
+				then "Picking monsters · " .. left
+				else string.format("Starting soon · %d here", view.participants or 0),
+		}
+	elseif kind == "joinNow" then
+		return {
+			enabled = true,
+			label = "JOIN NOW",
+			detail = "Match in progress" .. (if left then " · " .. left .. " left" else ""),
+		}
+	elseif kind == "closing" or kind == "nextGame" then
+		return {
+			enabled = true,
+			label = "PLAY",
+			detail = (view.reason and BEFORE_NEXT[view.reason]) or "PLAY for the next game.",
+		}
+	elseif kind == "youreIn" then
+		local detail = if view.queuedNext
+			then "You're in the next game."
+			elseif view.phase == "Waiting" then string.format(
+				"Waiting for players · %d/%d",
+				view.participants or 0,
+				view.minPlayers or 1
+			)
+			else "Pick your monster"
+		return { enabled = false, label = "YOU'RE IN", detail = detail }
+	elseif kind == "live" then
+		return { enabled = false, label = "LIVE", detail = "You're in a game" }
+	end
+	return { enabled = false, label = "PLAY", detail = SliceViews.errorText("MATCH_UNAVAILABLE") }
+end
 
 -- The PLAY button and its status line from query.hub's `currentGame` and `actions["casual.join"]`.
 function SliceViews.playStatus(

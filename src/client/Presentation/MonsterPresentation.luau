@@ -4,7 +4,8 @@
 -- resource is released when the actor leaves, respawns, changes monster or skin, or presentation
 -- stops (match close, controller replacement).
 --
---   actors      CollectionService tag (Gameplay/Context.ACTOR_TAG) added/removed signals; the
+--   actors      CollectionService tags (Gameplay/Context.ACTOR_TAG, and SOCIAL_TAG for a Hub's
+--               social bodies, presented the same way but never gameplay) added/removed; the
 --               replicated "mon"/"skn" values are compared per tracked actor each frame (two
 --               attribute reads; no Workspace scans). Under Server Authority the client's own
 --               character receives attribute values without firing AttributeChanged, so these
@@ -282,16 +283,12 @@ function MonsterPresentation.start(startOptions: Options?)
 	running = true
 	options = startOptions or {}
 	MonsterPresentation.registerAll()
-	table.insert(
-		connections,
-		CollectionService:GetInstanceAddedSignal(Context.ACTOR_TAG):Connect(track)
-	)
-	table.insert(
-		connections,
-		CollectionService:GetInstanceRemovedSignal(Context.ACTOR_TAG):Connect(untrack)
-	)
-	for _, instance in CollectionService:GetTagged(Context.ACTOR_TAG) do
-		track(instance)
+	for _, tag in { Context.ACTOR_TAG, Context.SOCIAL_TAG } do
+		table.insert(connections, CollectionService:GetInstanceAddedSignal(tag):Connect(track))
+		table.insert(connections, CollectionService:GetInstanceRemovedSignal(tag):Connect(untrack))
+		for _, instance in CollectionService:GetTagged(tag) do
+			track(instance)
+		end
 	end
 	table.insert(connections, RunService.PreRender:Connect(frame))
 end

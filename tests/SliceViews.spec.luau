@@ -20,6 +20,63 @@ local function clean(text: string): boolean
 end
 
 return {
+	["the Current Game button reads THIS Hub server's round and never talks about travel"] = function()
+		local function view(action: string, extra: { [string]: any }?): { [string]: any }
+			local value: { [string]: any } = {
+				action = action,
+				phase = "Waiting",
+				participants = 1,
+				minPlayers = 2,
+				queuedNext = false,
+			}
+			for key, override in extra or {} do
+				value[key] = override
+			end
+			return value
+		end
+		local forming = SliceViews.currentGame(view("play"), { enabled = true }, 100)
+		Expect.truthy(forming.enabled)
+		Expect.equal(forming.label, "PLAY")
+		Expect.equal(forming.detail, "Starting soon · 1 here")
+		local picking =
+			SliceViews.currentGame(view("play", { phase = "Loadout", endsAt = 112 }), nil, 100)
+		Expect.equal(picking.detail, "Picking monsters · 0:12")
+		local live =
+			SliceViews.currentGame(view("joinNow", { phase = "Live", endsAt = 230 }), nil, 100)
+		Expect.equal(live.label, "JOIN NOW")
+		Expect.equal(live.detail, "Match in progress · 2:10 left")
+		local closing =
+			SliceViews.currentGame(view("closing", { reason = "ROUND_CLOSING" }), nil, 0)
+		Expect.equal(closing.detail, "This game is nearly over. PLAY for the next one.")
+		local inIt = SliceViews.currentGame(view("youreIn"), nil, 0)
+		Expect.falsy(inIt.enabled)
+		Expect.equal(inIt.label, "YOU'RE IN")
+		Expect.equal(inIt.detail, "Waiting for players · 1/2")
+		Expect.equal(
+			SliceViews.currentGame(view("youreIn", { queuedNext = true }), nil, 0).detail,
+			"You're in the next game."
+		)
+		Expect.equal(SliceViews.currentGame(view("live"), nil, 0).label, "LIVE")
+		Expect.falsy(SliceViews.currentGame(view("unavailable"), nil, 0).enabled)
+		Expect.equal(
+			SliceViews.currentGame(view("play"), { enabled = false, code = "PROFILE_NOT_READY" }, 0).detail,
+			"Loading your stuff…"
+		)
+		Expect.equal(
+			SliceViews.queuedText("ROUND_FULL"),
+			"This game is full. You're in the next one."
+		)
+		-- Same server: no copy here ever mentions finding, travelling or teleporting.
+		for _, kind in
+			{ "play", "joinNow", "closing", "nextGame", "youreIn", "live", "unavailable" }
+		do
+			local detail = string.lower(SliceViews.currentGame(view(kind), nil, 0).detail)
+			for _, word in { "finding", "teleport", "travel", "server", "heading" } do
+				Expect.falsy(string.find(detail, word, 1, true), kind .. ": " .. word)
+			end
+		end
+	end,
+
 	["clock never shows raw or negative seconds"] = function()
 		Expect.equal(SliceViews.clock(130), "2:10")
 		Expect.equal(SliceViews.clock(9.2), "0:10")

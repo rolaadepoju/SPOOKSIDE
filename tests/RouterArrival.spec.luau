@@ -61,6 +61,16 @@ return {
 		Expect.falsy(PlaceDirectory.runsMatchRuntime("Lobby"), "an unknown role runs nothing")
 	end,
 
+	["only the Hub hosts a public Casual rotation, deliberately, by role"] = function()
+		Expect.truthy(PlaceDirectory.hostsPublicCasual("Hub"), "the Hub hosts its own Casual")
+		for _, role in { "Router", "Beginner", "Match", "Lobby" } do
+			Expect.falsy(PlaceDirectory.hostsPublicCasual(role), role)
+		end
+		Expect.falsy(PlaceDirectory.hostsPublicCasual(nil), "an unconfigured place")
+		-- Hosting is opt-in per player: the Hub still never runs a match for everyone on it.
+		Expect.falsy(PlaceDirectory.runsMatchRuntime("Hub"))
+	end,
+
 	["Router: a Level 1 profile is sent to Beginner as soon as it is ready"] = function()
 		local router = Fakes.platform({ role = "Router" })
 		router.join(1)

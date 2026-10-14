@@ -37,6 +37,7 @@ local TextChatService = game:GetService("TextChatService")
 local Server = script.Parent.Parent
 local DevCommands = require(Server.Dev.DevCommands)
 local MatchService = require(Server.Match.MatchService)
+local HubCasualHost = require(Server.Casual.HubCasualHost)
 local DevTestProfile = require(Server.Profile.DevTestProfile)
 local ProfileService = require(Server.Profile.ProfileService)
 local PlatformSystem = require(script.Parent.PlatformSystem)
@@ -224,6 +225,7 @@ local function statusFor(player: Player): string
 		owned = state == "active" and inspection ~= nil and inspection.sessionId ~= nil,
 		level = if profile then profile.Progression.Level else nil,
 		graduated = if profile then profile.Beginner.Graduated else nil,
+		casual = HubCasualHost.statusFor(userId) :: any,
 	})
 end
 

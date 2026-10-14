@@ -76,6 +76,21 @@ function CharacterService.prepare(
 	model:AddTag(Simulation.ACTOR_TAG)
 end
 
+-- A Hub social body (docs/architecture/HUB_HOSTED_CASUAL.md): the same frozen gameplay template,
+-- presented as the player's monster and skin, but never a simulation actor: no actor id, no actor
+-- tag, no carry point. It cannot grab or score, its attacks do nothing and nothing can hit it.
+-- Entering the Hub's Casual round respawns the player as an actor (CharacterService.prepare).
+function CharacterService.prepareSocial(model: Model, monster: string, skin: string?)
+	model:SetAttribute("mon", monster)
+	model:SetAttribute("skn", skin)
+	for _, descendant in model:GetDescendants() do
+		if descendant:IsA("BasePart") then
+			descendant.CollisionGroup = Simulation.CHARACTER_GROUP
+		end
+	end
+	model:AddTag(Simulation.SOCIAL_TAG)
+end
+
 -- A server-owned test body (harness dummies, bots later).
 function CharacterService.spawnDummy(
 	actorId: number,

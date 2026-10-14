@@ -38,6 +38,14 @@ export type StatusFacts = {
 	owned: boolean, -- this server holds the profile's session
 	level: number?,
 	graduated: boolean?,
+	-- Hub only: the speaker's part in this server's public Casual rotation.
+	casual: {
+		state: string,
+		modeId: string?,
+		mapId: string?,
+		phase: string?,
+		queuedNext: boolean,
+	}?,
 }
 
 local DevCommands = {}
@@ -163,6 +171,20 @@ function DevCommands.statusText(facts: StatusFacts): string
 	end
 	if facts.graduated ~= nil then
 		table.insert(parts, "graduated " .. tostring(facts.graduated))
+	end
+	local casual = facts.casual
+	if casual then
+		table.insert(
+			parts,
+			string.format(
+				"Casual %s · %s on %s · %s · next %s",
+				casual.state,
+				casual.modeId or "none",
+				casual.mapId or "none",
+				casual.phase or "none",
+				if casual.queuedNext then "yes" else "no"
+			)
+		)
 	end
 	return table.concat(parts, " | ")
 end

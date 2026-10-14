@@ -46,6 +46,23 @@ local hud: { [string]: any } = {}
 local picked: string? = nil
 local closedSeenAt = 0
 local returnsAt: number? = nil
+local quickShownFor: string? = nil -- Hub: the matchId whose quick loadout this joiner already saw
+
+-- On a Hub the match screens belong to the players in its Casual round only (the server publishes
+-- each player's CasualState); a social or queued player keeps the Hub shell. Elsewhere there is no
+-- CasualState and everyone on the server is in the match.
+local function casualState(): string?
+	local value = Session.player:GetAttribute("CasualState")
+	return if typeof(value) == "string" then value else nil
+end
+
+local function inRound(): boolean
+	if role ~= "Hub" then
+		return true
+	end
+	local casual = casualState()
+	return casual == "loadout" or casual == "ready" or casual == "playing" or casual == "postmatch"
+end
 
 local function nameOf(userId: number): string
 	local player = Players:GetPlayerByUserId(userId)
@@ -628,7 +645,38 @@ local function postMatch()
 		align = Enum.TextXAlignment.Center,
 		order = 3,
 	})
-	if role == "Match" then
+	if role == "Hub" then
+		-- Same server: Play Next queues this Hub's next game and goes back to the plaza while it
+		-- forms; Back to Hub is social again. Neither ever travels.
+		local again = Kit.button({
+			parent = card,
+			text = "Play next",
+			name = "PlayNext",
+			kind = "primary",
+			size = UDim2.fromOffset(300, 64),
+			order = 1,
+			onClick = function()
+				local result = Session.request("casual.playAgain", {})
+				if not result.ok then
+					hud.countdown.Text = SliceViews.errorText(result.code)
+				end
+			end,
+		})
+		Kit.button({
+			parent = card,
+			text = "Back to Hub",
+			name = "BackToHub",
+			size = UDim2.fromOffset(300, 52),
+			order = 2,
+			onClick = function()
+				local result = Session.request("hub.return", {})
+				if not result.ok then
+					hud.countdown.Text = SliceViews.errorText(result.code)
+				end
+			end,
+		})
+		Kit.focus(again.button)
+	elseif role == "Match" then
 		local again = Kit.button({
 			parent = card,
 			text = "Play again",
@@ -675,7 +723,12 @@ local function updateCountdown()
 	if not hud.countdown then
 		return
 	end
-	if role == "Match" then
+	if role == "Hub" then
+		local at = Session.player:GetAttribute("CasualDecideBy")
+		hud.countdown.Text = if typeof(at) == "number"
+			then "Back to the Hub in " .. SliceViews.clock(at - Session.serverNow())
+			else ""
+	elseif role == "Match" then
 		local at = returnsAt
 		hud.countdown.Text = if at
 			then "Back to Spookside in " .. SliceViews.clock(at - Session.serverNow())
@@ -689,7 +742,23 @@ end
 -- Phase routing --------------------------------------------------------------------------------
 
 local function render()
+	if not inRound() then
+		clearLayer()
+		gui.Enabled = false
+		return
+	end
+	gui.Enabled = true
 	local phase: any = folder:GetAttribute("Phase")
+	if role == "Hub" and casualState() == "playing" then
+		-- A join-in-progress player picks once (quick loadout), then plays; never the full loadout.
+		local joined = Session.player:GetAttribute("CasualJoiner")
+		local matchId = folder:GetAttribute("MatchId")
+		if joined ~= nil and joined == matchId and quickShownFor ~= matchId then
+			quickShownFor = matchId
+			loadoutSelect(true)
+			return
+		end
+	end
 	if phase == "Waiting" then
 		waiting()
 	elseif phase == "Loadout" then
@@ -760,12 +829,22 @@ function MatchScreens.start(placeRole: string)
 	TravelCard.listen()
 	render()
 	local accumulator = 0
+	local lastCasual = casualState()
 	RunService.Heartbeat:Connect(function(dt: number)
 		accumulator += dt
 		if accumulator < 0.1 then
 			return
 		end
 		accumulator = 0
+		-- Read, not awaited: the Hub moves this player in and out of its round (CasualState).
+		local casual = casualState()
+		if casual ~= lastCasual then
+			lastCasual = casual
+			render()
+		end
+		if not inRound() then
+			return
+		end
 		local phase: any = folder:GetAttribute("Phase")
 		if phase == "Waiting" and hud.count then
 			local present = folder:GetAttribute("Present")

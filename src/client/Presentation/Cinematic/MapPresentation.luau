@@ -11,6 +11,7 @@
 --   Podium          hand-off: camera and world restored, `onHandoff` listeners run (Top 3 later)
 --   any other phase cancels whatever is playing and restores the world
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -146,6 +147,14 @@ local function onPhase(state: Folder, phase: string)
 	end
 end
 
+-- On a Hub only players in the round's gameplay region see its cinematics (the server publishes
+-- each player's CasualState); a social player in the plaza keeps their own camera. Elsewhere there
+-- is no CasualState and everyone on the server is in the match.
+local function watchesMatch(): boolean
+	local casual = Players.LocalPlayer:GetAttribute("CasualState")
+	return casual == nil or casual == "playing" or casual == "postmatch"
+end
+
 function MapPresentation.start()
 	local state = ReplicatedStorage:WaitForChild("MatchState", 60)
 	if not (state and state:IsA("Folder")) then
@@ -154,6 +163,13 @@ function MapPresentation.start()
 	local folder = state :: Folder
 	-- Phase is read each frame (a cheap attribute read) rather than trusted to change signals.
 	RunService.Heartbeat:Connect(function()
+		if not watchesMatch() then
+			if lastPhase ~= "Social" then
+				cancel()
+				lastPhase = "Social" -- the current phase plays again once they enter the round
+			end
+			return
+		end
 		local phase = folder:GetAttribute("Phase")
 		if typeof(phase) == "string" then
 			local ok, err = pcall(onPhase, folder, phase)

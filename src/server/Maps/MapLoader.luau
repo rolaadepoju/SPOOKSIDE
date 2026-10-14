@@ -1,7 +1,9 @@
 --!strict
 -- Builds a production map (workspace.Map) from its shared content data and the imported Blender
--- kits. Match servers build the map their reservation names (Systems/GameplaySystem); test places
--- call it with `dev = true` (solo start, a longer Live for walking the routes).
+-- kits. Match servers build the map their reservation names (Systems/GameplaySystem); a Hub builds
+-- its public Casual map far from the plaza with `offset` (Casual/HubCasualHost); test places call it
+-- with `dev = true` (solo start, a longer Live for walking the routes). One builder serves every
+-- host: the offset moves the whole finished map, markers included, before it is parented.
 --
 -- Crooked Suburb: the layout and dressing data (Shared/Maps/CrookedSuburb: Layout, Dressing) over
 -- the imported kits (ServerStorage.MapKit pass 1, ServerStorage.MapKit2 pass 2: RolaWorks-owned
@@ -102,7 +104,7 @@ end
 
 -- Crooked Suburb from its layout, dressing and kit. Nil (with a warning) when its content or the
 -- kits are missing from this place.
-local function buildCrookedSuburb(dev: boolean): Model?
+local function buildCrookedSuburb(dev: boolean, placement: Vector3?): Model?
 	local content = MapContent.get("crooked_suburb")
 	if not (content and content.layout and content.environment) then
 		warn("[MapLoader] crooked_suburb content missing")
@@ -551,6 +553,9 @@ local function buildCrookedSuburb(dev: boolean): Model?
 		marker:AddTag("CameraMarker")
 	end
 
+	if placement and placement.Magnitude > 0 then
+		map:PivotTo(map:GetPivot() + placement) -- every part and marker moves with it
+	end
 	map.Parent = workspace
 	print(
 		string.format(
@@ -565,7 +570,7 @@ local function buildCrookedSuburb(dev: boolean): Model?
 	return map
 end
 
-local BUILDERS: { [string]: (dev: boolean) -> Model? } = {
+local BUILDERS: { [string]: (dev: boolean, offset: Vector3?) -> Model? } = {
 	crooked_suburb = buildCrookedSuburb,
 }
 
@@ -576,7 +581,7 @@ end
 
 -- Builds `mapId` into workspace.Map and returns it. An existing workspace.Map with the same MapId
 -- is returned as is; a different one is never replaced. Nil when the map cannot be built here.
-function MapLoader.build(mapId: string, options: { dev: boolean? }?): Model?
+function MapLoader.build(mapId: string, options: { dev: boolean?, offset: Vector3? }?): Model?
 	local existing = workspace:FindFirstChild("Map")
 	if existing then
 		if existing:GetAttribute("MapId") == mapId and existing:IsA("Model") then
@@ -596,7 +601,7 @@ function MapLoader.build(mapId: string, options: { dev: boolean? }?): Model?
 		warn("[MapLoader] no builder for map " .. mapId)
 		return nil
 	end
-	return builder(options ~= nil and options.dev == true)
+	return builder(options ~= nil and options.dev == true, if options then options.offset else nil)
 end
 
 return table.freeze(MapLoader)

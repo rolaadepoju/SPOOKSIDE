@@ -114,6 +114,7 @@ function Simulation.getActorByModel(model: Model): Types.Actor?
 end
 
 Simulation.ACTOR_TAG = Context.ACTOR_TAG
+Simulation.SOCIAL_TAG = Context.SOCIAL_TAG
 Simulation.OBJECTIVE_TAG = Context.OBJECTIVE_TAG
 Simulation.RAGDOLL_GROUP = Context.RAGDOLL_GROUP
 Simulation.CHARACTER_GROUP = Ragdoll.CHARACTER_GROUP

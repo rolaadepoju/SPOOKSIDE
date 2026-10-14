@@ -76,12 +76,21 @@ function PlaceDirectory.validate(config: { [string]: any }): Validation
 end
 
 -- Whether a server of `role` runs the match runtime (pumpkin, gameplay simulation, MatchService)
--- when it has a map. The place role from PlaceConfig decides, never the map: a Router or a Hub
--- never starts a match, whatever geometry it contains. Beginner and Match places do. A place with
--- no role (Studio, test places, harnesses outside a configured universe) does when it has a map,
--- which is what the local test places rely on.
+-- for everyone on it when it has a map. The place role from PlaceConfig decides, never the map: a
+-- Router never starts a match, whatever geometry it contains. Beginner and Match places do. A place
+-- with no role (Studio, test places, harnesses outside a configured universe) does when it has a
+-- map, which is what the local test places rely on. A Hub never runs it for everyone: see
+-- hostsPublicCasual.
 function PlaceDirectory.runsMatchRuntime(role: string?): boolean
 	return role == nil or role == "Beginner" or role == "Match"
+end
+
+-- Whether a server of `role` hosts its own public Casual rotation (docs/architecture/
+-- HUB_HOSTED_CASUAL.md): the Hub, deliberately, by role. It builds its own Casual map far from the
+-- plaza and only players who press PLAY take part; social players stay social. Map geometry alone
+-- never makes a place host anything.
+function PlaceDirectory.hostsPublicCasual(role: string?): boolean
+	return role == "Hub"
 end
 
 -- One universe's place setup (Roblox/PlaceConfig entry).

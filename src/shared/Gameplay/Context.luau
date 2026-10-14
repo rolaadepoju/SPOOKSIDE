@@ -16,6 +16,9 @@ type ReleaseReason = Types.ReleaseReason
 local Context = {}
 
 Context.ACTOR_TAG = "SpikeActor"
+-- A Hub social body: presented as its monster, never a simulation actor (it cannot grab, score,
+-- attack or be hit). Server/Characters/CharacterService.prepareSocial.
+Context.SOCIAL_TAG = "SpkSocialBody"
 Context.OBJECTIVE_TAG = "SpikeObjective"
 Context.RAGDOLL_GROUP = "SpikeRagdoll"
 

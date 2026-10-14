@@ -5,6 +5,11 @@
 -- checklist). Shop, Battle Pass and Customs are absent, never faked. Every number and state comes
 -- from query.hub; every action is an intent the server validates.
 --
+-- The Current Game is THIS Hub server's own Casual round (docs/architecture/HUB_HOSTED_CASUAL.md):
+-- PLAY joins it here, on the same server. The ticket reads the server's CurrentGame view (query.hub,
+-- kept live from SpkData.CurrentGame) and never talks about finding or travelling to a game. While
+-- the player is in the round (loadout, play, results) this shell steps aside for the match screens.
+--
 -- Pre-Figma runtime layout (Midnight Paper & Ink tokens via UI/Kit); the approved Figma screens
 -- (FIGMA_PRIORITY_SLICE P0-5, P0-12, P0-13) replace it.
 
@@ -98,6 +103,26 @@ local function openPanel(title: string, height: number): Frame
 	return body
 end
 
+-- The ticket from a CurrentGame view (query.hub, or the live SpkData.CurrentGame snapshot).
+local function showTicket(view: { [string]: any }?, action: { enabled: boolean, code: string? }?)
+	if not refs.play then
+		return
+	end
+	local status = SliceViews.currentGame(view, action, Session.serverNow())
+	refs.play.setEnabled(status.enabled)
+	refs.play.setText(status.label)
+	if os.clock() >= noticeUntil then
+		refs.playDetail.Text = status.detail
+	end
+	local mode = view and view.modeId and ModeCatalog.get(view.modeId)
+	local map = view and view.mapId and MapCatalog.get(view.mapId)
+	refs.playWhat.Text = if mode and map
+		then string.format("%s · %s", mode.displayName, map.displayName)
+		else "Current Game"
+	-- Queued players may step back out (Return to Hub before the lock).
+	refs.leave.holder.Visible = view ~= nil and view.state == "queued"
+end
+
 local function refresh()
 	local result = Session.request("query.hub")
 	if not result.ok then
@@ -119,35 +144,40 @@ local function refresh()
 	local loadout = view.locker and view.locker.loadout or {}
 	refs.loadout.Text =
 		string.format("%s · %s", monsterName(loadout.Monster), attackName(loadout.Attack))
-	local status =
-		SliceViews.playStatus(view.currentGame, view.actions["casual.join"], view.serverTime)
-	refs.play.setEnabled(status.enabled)
-	if os.clock() >= noticeUntil then
-		refs.playDetail.Text = status.detail
-	end
-	local portal = view.currentGame or {}
-	local mode = portal.modeId and ModeCatalog.get(portal.modeId)
-	local map = portal.mapId and MapCatalog.get(portal.mapId)
-	refs.playWhat.Text = if mode and map
-		then string.format("%s · %s", mode.displayName, map.displayName)
-		else "Current Game"
+	refs.playAction = view.actions["casual.join"]
+	showTicket(view.currentGame, refs.playAction)
 	if view.arrival and view.arrival.graduationPending and not graduationShown then
 		graduationShown = true
 		HubScreen.graduation()
 	end
 end
 
+-- PLAY: join this Hub server's game (same server; the server answers with the new state).
 local function play()
 	refs.play.setEnabled(false)
-	refs.playDetail.Text = "Finding a game…"
 	local result = Session.request("casual.join", {})
 	if result.ok then
-		TravelCard.show("Heading to the match…")
+		local data = result.data or {}
+		if data.reason then
+			refs.playDetail.Text = SliceViews.queuedText(data.reason)
+			noticeUntil = os.clock() + 6
+		end
+		refresh()
 		return
 	end
 	refs.playDetail.Text = SliceViews.errorText(result.code)
 	noticeUntil = os.clock() + 6 -- long enough to read the reason
 	task.delay(6, refresh)
+end
+
+-- Leave the queue: SOCIAL again, on the same server (hub.return on a Hub).
+local function leave()
+	local result = Session.request("hub.return", {})
+	if not result.ok then
+		refs.playDetail.Text = SliceViews.errorText(result.code)
+		noticeUntil = os.clock() + 6
+	end
+	refresh()
 end
 
 -- Locker: pick the monster you play next (its one starter attack; no paid power, ever).
@@ -404,7 +434,7 @@ function HubScreen.start()
 	-- PLAY / Current Game (bottom-right).
 	local _, playCard = Kit.card({
 		parent = root,
-		size = UDim2.fromOffset(420, 190),
+		size = UDim2.fromOffset(420, 246),
 		position = UDim2.new(1, -32, 1, -40),
 		anchor = Vector2.new(1, 1),
 		name = "CurrentGame",
@@ -428,6 +458,15 @@ function HubScreen.start()
 		size = Theme.size.caption,
 		order = 3,
 	})
+	refs.leave = Kit.button({
+		parent = playCard,
+		text = "Leave",
+		name = "Leave",
+		size = UDim2.fromOffset(120, 44),
+		order = 4,
+		onClick = leave,
+	})
+	refs.leave.holder.Visible = false
 	refs.play.setEnabled(false)
 	Kit.focus(refs.play.button)
 
@@ -463,6 +502,23 @@ function HubScreen.start()
 		while gui.Parent do
 			refresh()
 			task.wait(REFRESH_SECONDS)
+		end
+	end)
+	-- The live ticket and the hand-over to the match screens: the server's own snapshot of this
+	-- player's Current Game (SpkData.CurrentGame) and participation (the CasualState attribute).
+	local lastTicket = ""
+	task.spawn(function()
+		while gui.Parent do
+			local casual = Session.player:GetAttribute("CasualState")
+			gui.Enabled = casual == nil or casual == "social" or casual == "queued"
+			local raw = Session.rawData("CurrentGame")
+			if raw ~= "" and raw ~= lastTicket then
+				lastTicket = raw
+				showTicket(Session.data("CurrentGame"), refs.playAction)
+			elseif raw ~= "" and os.clock() >= noticeUntil then
+				showTicket(Session.data("CurrentGame"), refs.playAction) -- countdowns tick
+			end
+			task.wait(0.5)
 		end
 	end)
 end

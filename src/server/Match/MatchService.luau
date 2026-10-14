@@ -33,6 +33,14 @@
 -- Consecutive rounds (C-20): a server that runs its own match (Beginner, local test places)
 -- starts the next round NEXT_ROUND_SECONDS after Closed; a platform Match server never does (it
 -- returns everyone to the Hub, Platform/StagingPublisher).
+--
+-- Hosts (docs/architecture/HUB_HOSTED_CASUAL.md). This is the one shared match runtime for every
+-- kind of server; what differs is who takes part and what happens between rounds:
+--   dedicated  a platform Match place (Ranked, Custom): admitted players only, one match.
+--   local      Beginner and unconfigured test places: everyone on the server, rounds repeat.
+--   hub        a Hub's public Casual rotation (a `Host` passed to start): only players the host
+--              enrolls (they pressed PLAY), the environment's minimum (private dev: 1), the host
+--              moves bodies in and out of the gameplay region and says when the next round starts.
 
 local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
@@ -63,6 +71,7 @@ local ResultRoster = require(Shared.Match.ResultRoster)
 local RankedRoster = require(Shared.Matchmaking.RankedRoster)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
 local MatchMapRules = require(Shared.Matchmaking.MatchMapRules)
+local CasualMatchRegistry = require(Shared.Matchmaking.CasualMatchRegistry)
 local KeepThePumpkin = require(Shared.Modes.KeepThePumpkin)
 local Staging = require(Shared.Platform.Staging)
 local ResultsViews = require(Shared.UX.ResultsViews)
@@ -102,6 +111,14 @@ type Member = KeepThePumpkinResult.RosterEntry & {
 	ready: boolean?,
 }
 
+-- A Hub's public Casual host (Casual/HubCasualHost). Called on the match thread; must not yield.
+export type Host = {
+	onTransition: (transition: MatchLifecycle.Transition) -> (),
+	canStartNextRound: () -> boolean,
+	onNewRound: (matchId: string) -> (),
+}
+
+local host: Host? = nil
 local state: MatchLifecycle.State? = nil
 local matchId = ""
 local matchType: MatchTypes.MatchType = "Casual"
@@ -777,7 +794,9 @@ local function onTransition(transition: MatchLifecycle.Transition, now: number)
 	if transition.to == "Locked" then
 		lockLoadouts()
 	elseif transition.to == "Loading" then
-		placeAtStart()
+		if not host then
+			placeAtStart() -- a Hub host moves its participants into the gameplay region itself
+		end
 	elseif transition.to == "Live" then
 		-- Warm-up scores never count: the round starts clean, and scoring and grabs open.
 		KeepThePumpkinRules.reset()
@@ -808,6 +827,9 @@ local function onTransition(transition: MatchLifecycle.Transition, now: number)
 		settle(now)
 	end
 	publish(transition.cue)
+	if host then
+		host.onTransition(transition)
+	end
 end
 
 local function step()
@@ -821,9 +843,11 @@ local function step()
 	local now = time()
 	local facts: MatchLifecycle.Facts = {
 		players = presentCount(),
-		minPlayers = if typeof(minPlayers) == "number" and not platformMatch
+		minPlayers = if typeof(minPlayers) == "number"
+				and not platformMatch
+				and not host
 			then minPlayers
-			elseif platformMatch then MatchMapRules.minPlayers(mode, matchType, live())
+			elseif platformMatch or host then MatchMapRules.minPlayers(mode, matchType, live())
 			else mode.minPlayers,
 		allLoaded = true,
 		scoreTargetReached = KeepThePumpkinRules.state.winner ~= 0,
@@ -847,6 +871,12 @@ local function step()
 		end
 	elseif current.phase == "Live" then
 		publishScores(now)
+	elseif host and current.phase == "Closed" then
+		-- A Hub's rotation: the next round once this one is settled and every result choice is made.
+		if settlement.done and host.canStartNextRound() then
+			MatchService.nextRound()
+			return
+		end
 	elseif
 		MatchCycle.shouldRestart(
 			current.phase,
@@ -951,10 +981,13 @@ function MatchService.nextRound()
 	if not previous or previous.phase ~= "Closed" or platformMatch or not settlement.done then
 		return
 	end
+	-- Everyone still here plays on, except on a Hub: its host enrolls the next round's players.
 	local present = {}
-	for userId, member in roster do
-		if member.leftAt == nil and Players:GetPlayerByUserId(userId) then
-			table.insert(present, userId)
+	if not host then
+		for userId, member in roster do
+			if member.leftAt == nil and Players:GetPlayerByUserId(userId) then
+				table.insert(present, userId)
+			end
 		end
 	end
 	table.clear(roster)
@@ -983,6 +1016,84 @@ function MatchService.nextRound()
 	end
 	log(string.format("next round %s with %d player(s)", matchId, #present))
 	publish("LoadoutSelect")
+	local hub = host
+	if hub then
+		hub.onNewRound(matchId)
+	end
+end
+
+-- Hub host: a player who pressed PLAY joins this round (as a join-in-progress player after the
+-- lock). False when the round is full or their profile cannot play.
+function MatchService.enroll(userId: number): boolean
+	if not host or not state then
+		return false
+	end
+	local existing = roster[userId]
+	if existing and existing.leftAt == nil then
+		return true
+	end
+	local mode = ModeCatalog.get(modeId)
+	if mode and presentCount() >= mode.maxPlayers then
+		return false
+	end
+	admit(userId)
+	local member = roster[userId]
+	if member then
+		publish(nil)
+	end
+	return member ~= nil
+end
+
+-- Hub host: a player went back to the Hub before the lock; they are not part of this round.
+function MatchService.withdraw(userId: number): boolean
+	local current = state
+	if not host or not current or not roster[userId] then
+		return false
+	end
+	if current.phase ~= "Waiting" and current.phase ~= "Loadout" then
+		return false
+	end
+	roster[userId] = nil
+	publish(nil)
+	return true
+end
+
+function MatchService.isMember(userId: number): boolean
+	local member = roster[userId]
+	return member ~= nil and member.leftAt == nil
+end
+
+-- The round's facts for a Hub host (Platform/HubCasualSession.Round). Server time for clocks.
+function MatchService.roundFacts(): { [string]: any }?
+	local current = state
+	if not current then
+		return nil
+	end
+	local mode = ModeCatalog.get(modeId)
+	local ready: { [number]: boolean } = {}
+	for userId, member in roster do
+		if member.ready and member.leftAt == nil then
+			ready[userId] = true
+		end
+	end
+	local now = time()
+	local open = current.phaseEndsAt ~= math.huge
+	return {
+		matchId = matchId,
+		modeId = modeId,
+		mapId = mapId,
+		phase = current.phase,
+		endsAt = if open then workspace:GetServerTimeNow() + (current.phaseEndsAt - now) else nil,
+		liveLeft = if current.phase == "Live" and open then current.phaseEndsAt - now else nil,
+		joinInProgress = joinInProgressOpen(),
+		-- The same cut-off public Casual always had: a joiner can still earn (C-59).
+		joinCutoff = CasualMatchRegistry.joinCutoffSeconds(live()),
+		participants = presentCount(),
+		capacity = if mode then mode.maxPlayers else 16,
+		minPlayers = if mode then MatchMapRules.minPlayers(mode, matchType, live()) else 1,
+		ready = ready,
+		settled = settlement.done,
+	}
 end
 
 -- DEV ONLY (Systems/DevInspectorSystem `/spk short`, private dev universe or Studio): ends Live
@@ -1003,10 +1114,18 @@ function MatchService.devShortenLive(seconds: number): boolean
 	return true
 end
 
-function MatchService.start(map: Instance, kind: MatchTypes.MatchType?)
+function MatchService.start(map: Instance, kind: MatchTypes.MatchType?, hubHost: Host?)
 	assert(state == nil, "MatchService.start called twice")
-	if not PlaceDirectory.runsMatchRuntime(PlatformSystem.role()) then
-		warn("[Match] not started: a " .. tostring(PlatformSystem.role()) .. " place runs no match")
+	local role = PlatformSystem.role()
+	if hubHost then
+		-- A Hub hosts its rotation deliberately, by role; social players never take part.
+		if not PlaceDirectory.hostsPublicCasual(role) then
+			warn("[Match] not started: a " .. tostring(role) .. " place hosts no public Casual")
+			return
+		end
+		host = hubHost
+	elseif not PlaceDirectory.runsMatchRuntime(role) then
+		warn("[Match] not started: a " .. tostring(role) .. " place runs no match")
 		return
 	end
 	local id = map:GetAttribute("MapId")
@@ -1038,7 +1157,8 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?)
 		matchId = HttpService:GenerateGUID(false)
 		matchType = kind or "Casual"
 	end
-	local reason = refusal(managed)
+	-- A Hub offers only what its environment allows (MatchMapRules), like a managed match.
+	local reason = refusal(managed or host ~= nil)
 	if reason then
 		warn("[Match] not started: " .. reason)
 		if managed then
@@ -1109,14 +1229,14 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?)
 				admit(userId)
 			end
 		end
-	else
+	elseif not host then
 		Players.PlayerAdded:Connect(function(player: Player)
 			admit(player.UserId)
 		end)
 		for _, player in Players:GetPlayers() do
 			admit(player.UserId)
 		end
-	end
+	end -- a Hub host enrolls only the players who press PLAY (MatchService.enroll)
 	local accumulator = 0
 	RunService.Heartbeat:Connect(function(deltaTime: number)
 		accumulator += deltaTime
@@ -1133,7 +1253,10 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?)
 			modeId,
 			mapId,
 			#Simulation.getActors(),
-			if managed then ", platform-managed" else ", local (platform inert)"
+			if managed
+				then ", platform-managed"
+				elseif host then ", Hub public Casual (players join with PLAY)"
+				else ", local (platform inert)"
 		)
 	)
 end
