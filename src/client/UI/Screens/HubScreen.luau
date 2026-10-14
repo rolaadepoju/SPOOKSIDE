@@ -138,7 +138,7 @@ local function play()
 		return
 	end
 	refs.playDetail.Text = SliceViews.errorText(result.code)
-	task.delay(2, refresh)
+	task.delay(6, refresh) -- long enough to read the reason
 end
 
 -- Locker: pick the monster you play next (its one starter attack; no paid power, ever).
