@@ -304,6 +304,6 @@ From `feb2b5c`, until the 9:40 CDT hard stop. Not touched: `main`, Router routin
   - the hero-pumpkin hook with a stand-in.
 - **Not verified live:** everything after Router → Beginner.
 
-**Published:** all four private dev places from `86d7f1f` at about 02:30 CDT. Owner RolaWorks; audience "Only available to you and your collaborators". Any later republish is listed in the overnight report.
+**Published:** all four private dev places from `86d7f1f` at about 02:30 CDT, then again from `b2408f2` at about 03:45 CDT (diagnostics and phone layouts). Owner RolaWorks; audience "Only available to you and your collaborators".
 
 **Next exact task (developer):** [[MORNING_LIVE_TEST]], one account. Status per step: [[VERTICAL_SLICE_STATUS]]. Review mapping: `docs/reviews/OVERNIGHT_SLICE_REVIEW_STATUS_2026-10-14.md`.

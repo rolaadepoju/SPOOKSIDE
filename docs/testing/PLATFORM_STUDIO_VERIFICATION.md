@@ -112,6 +112,14 @@ The Hub → Match → Hub code path, prepared on `integration/full-production`. 
   - the Hub and the Match carry `MapKit2`; the Match has no static map.
 - Manage Audience still reads "Only available to you and your collaborators". Nothing was released or shared, no products or monetization were added, and no Robux were spent.
 
+**Republished again (2026-10-14, about 03:45 CDT), from `b2408f2`:** all four places, adding the dev-universe diagnostics (refused intents, teleport reasons, Match arrivals) and the compact phone layouts. Each was checked again after reopening: ids, RolaWorks (Group) creator, TextChatService and the new code markers. In Studio:
+
+- the Hub shows the new left column with Level and Coins, and logs the Studio teleport failure reason;
+- the Match declines with no reservation (arrival refused, players sent home);
+- the Beginner shows the first pick, with no errors.
+
+Manage Audience still reads "Only available to you and your collaborators".
+
 **Not run (needs a live Roblox client; the developer's step):**
 
 - Router → Hub at Level 5 and the graduation sequence.
