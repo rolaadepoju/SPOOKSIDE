@@ -304,6 +304,6 @@ From `feb2b5c`, until the 9:40 CDT hard stop. Not touched: `main`, Router routin
   - the hero-pumpkin hook with a stand-in.
 - **Not verified live:** everything after Router → Beginner.
 
-**Published:** all four private dev places from `86d7f1f` at about 02:30 CDT, then from `b2408f2` at about 03:45 CDT (diagnostics and phone layouts), from `9750016` at about 04:15 CDT (the live-score fix found in self-review), from `2508eb2` (the join-in-progress HUD) and from `d4d47dd` at about 05:40 CDT (the supplemental UX review fixes: pre-Live grab lock, Lit Fuse stages, settings into the presentation, modal input for menus, refusal codes). Owner RolaWorks; audience "Only available to you and your collaborators".
+**Published:** all four private dev places from `86d7f1f` at about 02:30 CDT, then from `b2408f2` at about 03:45 CDT (diagnostics and phone layouts), from `9750016` at about 04:15 CDT (the live-score fix found in self-review), from `2508eb2` (the join-in-progress HUD) from `d4d47dd` at about 05:40 CDT (the supplemental UX review fixes: pre-Live grab lock, Lit Fuse stages, settings into the presentation, modal input for menus, refusal codes) and from `305d96b` at about 06:10 CDT (copy for every PLAY failure). Owner RolaWorks; audience "Only available to you and your collaborators".
 
 **Next exact task (developer):** [[MORNING_LIVE_TEST]], one account. Status per step: [[VERTICAL_SLICE_STATUS]]. Review mapping: `docs/reviews/OVERNIGHT_SLICE_REVIEW_STATUS_2026-10-14.md`.

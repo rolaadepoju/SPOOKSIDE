@@ -143,6 +143,22 @@ Manage Audience still reads "Only available to you and your collaborators".
 - The next round started with the pumpkin locked again.
 - 0 client errors. One cosmetic warning: `PlatformClient` waits for platform remotes that an unconfigured test place never has.
 
+**Final republish (2026-10-14, about 06:10 CDT, from `305d96b`):** all four places, adding:
+
+- copy for every PLAY failure code (`QUEUE_MODE_UNAVAILABLE`, `MATCH_DECLINED`, refusal codes);
+- no idle wait warning from `PlatformClient` (the cosmetic warning above).
+
+Each place was checked after reopening:
+
+| Place | Id | Checks |
+|---|---|---|
+| Router | 102083241386412 | GameId 10770745836, RolaWorks (Group) creator, code markers |
+| Hub | 79897567833540 | same |
+| Match | 131727241603398 | same, plus `MapKit2` |
+| Beginner | 117252960645693 | same |
+
+Manage Audience still reads "Only available to you and your collaborators".
+
 **Not run (needs a live Roblox client; the developer's step):**
 
 - Router → Hub at Level 5 and the graduation sequence.

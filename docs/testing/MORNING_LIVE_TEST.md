@@ -12,7 +12,7 @@ Keep the F9 Developer Console open on the **Server** log at each step. Every lin
 
 ## 0. Before you start
 
-1. All four dev places were republished on 2026-10-14 at about 05:40 CDT from `d4d47dd` ([PLATFORM_STUDIO_VERIFICATION](PLATFORM_STUDIO_VERIFICATION.md) §11). If the overnight report lists a later republish, that one wins.
+1. All four dev places were republished on 2026-10-14 at about 06:10 CDT from `305d96b` ([PLATFORM_STUDIO_VERIFICATION](PLATFORM_STUDIO_VERIFICATION.md) §11). If the overnight report lists a later republish, that one wins.
 2. Use no second account.
 
 ## 1. Router → Beginner or Hub
