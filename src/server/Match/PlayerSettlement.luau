@@ -212,12 +212,16 @@ function PlayerSettlement.settle(settler: Settler, request: Request): Outcome
 			log(settler, string.format("post-match step for %d failed: %s", userId, tostring(err)))
 		end
 	end
-	local durable = ProfileService.commit(userId)
-	if not deps.isPresent(userId) then
-		ProfileService.release(userId) -- settled after leaving: let the session go
-	end
+	-- Present: a durable commit (they keep playing here). Settled after leaving: the release is
+	-- itself a durable write that stores the effects and lets the session go, so one request
+	-- instead of a commit plus a release on the same key (DataStore writes to one key queue when
+	-- they come faster than one per few seconds).
+	local present = deps.isPresent(userId)
+	local durable = if present
+		then ProfileService.commit(userId)
+		else ProfileService.release(userId)
 	if durable then
-		return outcome(userId, "local", true, summary, "committed")
+		return outcome(userId, "local", true, summary, if present then "committed" else "released")
 	end
 	-- The write was not confirmed (store errors, or the session moved mid-settlement). The relay
 	-- is idempotent: it lands the effects for whoever owns the profile next, or is a no-op where

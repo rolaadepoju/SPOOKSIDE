@@ -695,6 +695,37 @@ return {
 		Expect.equal(#profile.MatchHistory, 1)
 	end,
 
+	["an absent player settled here costs one write after the acquire: the release stores it"] = function()
+		-- Found in Studio on the real DataStore: commit then release on one key queued the second
+		-- request (DataStore writes to one key are rate limited). The release alone is durable.
+		local w = world()
+		local seeded = rankedProfile()
+		w.store.seed(20, seeded)
+		local match = become(w, "MATCH")
+		local r = result("Ranked", { finisher(21, 80), abandoner(20) })
+		local writes = w.store.writes
+		local outcome =
+			PlayerSettlement.settle(match.settler, { result = r, userId = 20, ranked = MMR })
+		Expect.equal(outcome.route, "local")
+		Expect.equal(outcome.detail, "released")
+		Expect.truthy(outcome.durable)
+		Expect.equal(w.store.writes, writes + 2, "acquire + one releasing write")
+		Expect.equal(w.store.record(20).Session, nil)
+		Expect.equal(stored(w, 20).Ranked.RP, settledCopy(seeded, r, 20, MMR).Ranked.RP)
+		-- A failed releasing write falls back to the relay (never lost, never doubled).
+		w.store.seed(22, rankedProfile())
+		ProfileService.load(22)
+		w.store.failWrites = true
+		local failed = PlayerSettlement.settle(match.settler, {
+			result = result("Ranked", { finisher(21, 80), abandoner(22) }, "m-relay-0003"),
+			userId = 22,
+			ranked = MMR,
+		})
+		w.store.failWrites = false
+		Expect.equal(failed.route, "pending", "store refused both the release and the relay")
+		Expect.falsy(failed.durable)
+	end,
+
 	["reconnect race: the player rejoins the match server while the relay is in flight"] = function()
 		local w = world()
 		local seeded = rankedProfile()

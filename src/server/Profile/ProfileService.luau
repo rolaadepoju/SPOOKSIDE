@@ -556,21 +556,22 @@ function ProfileService.commit(userId: number): boolean
 end
 
 -- Saves and frees the session (player left). Safe to call in any state; a load still in flight
--- releases as soon as it completes.
-function ProfileService.release(userId: number)
+-- releases as soon as it completes. True only when a held session was written and freed (the
+-- write is durable); false when there was nothing to write or the final write failed.
+function ProfileService.release(userId: number): boolean
 	local entry = entries[userId]
 	if not entry then
-		return
+		return false
 	end
 	if entry.state == "loading" then
 		entry.leaving = true
-		return
+		return false
 	end
 	if entry.state == "active" then
-		releaseNow(userId, entry)
-		return
+		return releaseNow(userId, entry)
 	end
 	entries[userId] = nil
+	return false
 end
 
 -- One autosave pass: refreshes every lease that is due (this is also when release requests from
