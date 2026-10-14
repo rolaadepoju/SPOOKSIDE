@@ -61,6 +61,7 @@ local function pick(def: MonsterCatalog.MonsterDef)
 	if ok and pickLayer then
 		pickLayer:Destroy()
 		pickLayer = nil
+		Kit.closeModal("firstPick")
 		Kit.stamp(root, string.upper(def.displayName) .. "!", C.candle400, 1.4)
 	end
 end
@@ -77,6 +78,7 @@ local function showFirstPick()
 	frame.ZIndex = 50
 	frame.Parent = root
 	pickLayer = frame
+	Kit.openModal("firstPick", nil) -- must be answered: B does nothing, gameplay input waits
 	local title = Kit.text({
 		parent = frame,
 		text = "Choose your monster",

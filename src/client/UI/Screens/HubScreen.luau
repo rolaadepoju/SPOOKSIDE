@@ -52,6 +52,7 @@ end
 local function closePanel()
 	local current = panel
 	panel = nil
+	Kit.closeModal("hubPanel")
 	if current then
 		current:Destroy()
 	end
@@ -69,6 +70,7 @@ local function openPanel(title: string, height: number): Frame
 	})
 	holder.ZIndex = 10
 	panel = holder
+	Kit.openModal("hubPanel", closePanel) -- B closes it; gameplay input waits
 	Kit.padding(face, 28)
 	Kit.list(face, 12)
 	Kit.text({

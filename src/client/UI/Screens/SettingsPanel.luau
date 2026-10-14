@@ -54,6 +54,7 @@ end
 function SettingsPanel.close()
 	local gui = open
 	open = nil
+	Kit.closeModal("settings")
 	if gui then
 		gui:Destroy()
 	end
@@ -73,6 +74,15 @@ function SettingsPanel.open(onClosed: (() -> ())?)
 	end
 	local gui = Kit.screen("SpooksideSettings", 60)
 	open = gui
+	-- Saves what is shown and closes (DONE, or B on a gamepad: a preview is never left unsaved).
+	local function finish()
+		Session.saveSettings(values)
+		SettingsPanel.close()
+		if onClosed then
+			onClosed()
+		end
+	end
+	Kit.openModal("settings", finish)
 	local root = Kit.root(gui)
 	local scrim = Instance.new("Frame")
 	scrim.BackgroundColor3 = C.ink950
@@ -182,13 +192,7 @@ function SettingsPanel.open(onClosed: (() -> ())?)
 		kind = "primary",
 		size = UDim2.fromOffset(220, 56),
 		order = 2,
-		onClick = function()
-			Session.saveSettings(values)
-			SettingsPanel.close()
-			if onClosed then
-				onClosed()
-			end
-		end,
+		onClick = finish,
 	})
 	Kit.focus(done.button)
 end

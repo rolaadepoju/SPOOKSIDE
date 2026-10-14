@@ -8,6 +8,7 @@
 -- Reduced Motion (Settings.ReducedMotion) removes every animation here; nothing gameplay-relevant
 -- is ever only shown by motion.
 
+local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -99,6 +100,78 @@ function Kit.screen(name: string, order: number): ScreenGui
 	end
 	gui.Parent = playerGui
 	return gui
+end
+
+-- Modal input capture: menus and gameplay never both take a button. While any blocking menu is
+-- open, the player's gameplay InputContext (Dash, Grab, Monster Attack...; Input/InputContexts) is
+-- off, so gamepad B never dashes behind a menu, and B is Back: it closes the top menu (or does
+-- nothing on a menu that must be answered, like the first pick). Gameplay input returns with the
+-- last menu. B stays Dash in gameplay; nothing is remapped.
+type Modal = { id: string, onBack: (() -> ())? }
+local modals: { Modal } = {}
+local BACK_ACTION = "SpooksideMenuBack"
+local GAMEPLAY_CONTEXT = "GameplayInput"
+
+local function syncModalInput()
+	local blocking = #modals > 0
+	local context = Players.LocalPlayer:FindFirstChild(GAMEPLAY_CONTEXT)
+	if context and context:IsA("InputContext") then
+		context.Enabled = not blocking
+	end
+	if blocking then
+		ContextActionService:BindActionAtPriority(
+			BACK_ACTION,
+			function(_, inputState: Enum.UserInputState)
+				if inputState == Enum.UserInputState.Begin then
+					local top = modals[#modals]
+					if top and top.onBack then
+						task.spawn(top.onBack)
+					end
+				end
+				return Enum.ContextActionResult.Sink
+			end,
+			false,
+			Enum.ContextActionPriority.High.Value,
+			Enum.KeyCode.ButtonB
+		)
+	else
+		ContextActionService:UnbindAction(BACK_ACTION)
+	end
+end
+
+-- A context rebuilt by the server while a menu is open starts disabled too.
+Players.LocalPlayer.ChildAdded:Connect(function(child: Instance)
+	if child.Name == GAMEPLAY_CONTEXT then
+		syncModalInput()
+	end
+end)
+
+-- A blocking menu opened: gameplay input pauses; `onBack` (B) closes it, if it can be closed.
+function Kit.openModal(id: string, onBack: (() -> ())?)
+	for index = #modals, 1, -1 do
+		if modals[index].id == id then
+			table.remove(modals, index)
+		end
+	end
+	table.insert(modals, { id = id, onBack = onBack })
+	syncModalInput()
+end
+
+function Kit.closeModal(id: string)
+	local changed = false
+	for index = #modals, 1, -1 do
+		if modals[index].id == id then
+			table.remove(modals, index)
+			changed = true
+		end
+	end
+	if changed then
+		syncModalInput()
+	end
+end
+
+function Kit.modalOpen(): boolean
+	return #modals > 0
 end
 
 -- The layout root of a screen (where children go).
