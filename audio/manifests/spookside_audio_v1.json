@@ -8524,6 +8524,67 @@
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
    "notes": "A tutorial step completed: an Ink Snap tick-mark and the answer to the objective's question (D-E-A resolving to F#-D)."
+  },
+  {
+   "id": "SPK_MUS_Motif_Sketch",
+   "event": "MUS_Motif_Sketch",
+   "category": "Music",
+   "folder": "music",
+   "priority": "P2",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
+   "version": 1,
+   "duration": 21.501,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -21.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "music/SPK_MUS_Motif_Sketch_v01.wav",
+     "sha256": "2c73e83b68c697bc",
+     "metrics": {
+      "duration_s": 21.501,
+      "channels": 2,
+      "peak_dbfs": -10.46,
+      "true_peak_dbtp": -10.44,
+      "rms_dbfs": -29.24,
+      "crest_db": 18.6,
+      "lufs_m_max": -21.0,
+      "lufs_i": -24.9,
+      "dc_offset": 5.85e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 7.7,
+      "end_level_dbfs": -128.9,
+      "sub_low": 0.017,
+      "low_mid": 0.214,
+      "phone": 0.724,
+      "presence": 0.044,
+      "air": 0.0,
+      "centroid_hz": 1502,
+      "stereo_corr": 0.719,
+      "side_mid_db": -7.9
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/music.py::motif_sketch (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Direction sketch only: 8 bars at 100 BPM in D (D | C/D | Bb | A | D | E/D | Bb | A-D). Pizzicato melody, plucked low bass, felt-mallet comping, brushes. Shows the harmonic identity, not production music: synthesised instruments, no composer."
   }
  ],
  "schema": "spookside.audio.manifest/1",
