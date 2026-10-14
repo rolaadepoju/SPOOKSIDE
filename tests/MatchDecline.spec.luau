@@ -16,6 +16,8 @@ local CasualStore = require(Platform.CasualStore)
 local MatchAdmission = require(Platform.MatchAdmission)
 local MatchDirectory = require(Platform.MatchDirectory)
 local PlatformRuntime = require(Platform.PlatformRuntime)
+local ErrorCodes = require(Shared.Platform.ErrorCodes)
+local SliceViews = require(Shared.UX.SliceViews)
 
 local LIVE = LiveConfig.withEnvironment(LiveConfig.default(), Fakes.TEST_ENVIRONMENT)
 
@@ -135,5 +137,13 @@ return {
 		state.liveEndsAt = match.ctx.clock.now() + floor + 30
 		match.ctx.players.join(8)
 		Expect.truthy(MatchAdmission.arrive(match.ctx, state, 8, LIVE).admit)
+	end,
+
+	["every refusal sends home a known code with its own player copy"] = function()
+		local fallback = SliceViews.errorText(nil)
+		for reason, code in PlatformRuntime.REFUSAL_CODES do
+			Expect.truthy(ErrorCodes.isCode(code), reason .. " → " .. code)
+			Expect.truthy(SliceViews.errorText(code) ~= fallback, code .. " has its own copy")
+		end
 	end,
 }
