@@ -220,7 +220,11 @@ function PlatformSystem.start()
 		require(Platform.Handlers.LoadoutHandlers).routes(),
 	})
 	gateway = created
-	PlatformRemotes.bind(created)
+	PlatformRemotes.bind(
+		created,
+		game:GetService("RunService"):IsStudio()
+			or (environment ~= nil and environment.name == "private-dev")
+	)
 
 	if pendingDecline then
 		PlatformRuntime.declineMatch(server, pendingDecline)

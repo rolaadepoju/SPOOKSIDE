@@ -39,10 +39,39 @@ function PlatformRemotes.push(): Ports.ClientPush
 	}
 end
 
-function PlatformRemotes.bind(gateway: RemoteGateway.Gateway)
+-- `verbose` (Studio and the private dev universe): every refused intent is printed with its code,
+-- so a live test can read why PLAY or Play again failed in the F9 server log. A handler crash
+-- (INTERNAL) is always warned with its message. Server log only; the client still gets the code.
+function PlatformRemotes.bind(gateway: RemoteGateway.Gateway, verbose: boolean?)
 	local request = PlatformRemotes.folder():FindFirstChild("PlatformRequest") :: RemoteFunction
 	request.OnServerInvoke = function(player: Player, intent: unknown, payload: unknown)
-		return RemoteGateway.handle(gateway, player.UserId, intent, payload)
+		local errorsBefore = #gateway.errors
+		local result = RemoteGateway.handle(gateway, player.UserId, intent, payload)
+		if not result.ok then
+			local name = string.sub(tostring(intent), 1, 40)
+			if result.code == "INTERNAL" and #gateway.errors > errorsBefore then
+				warn(
+					string.format(
+						"[Platform] %s from %d crashed: %s",
+						name,
+						player.UserId,
+						gateway.errors[#gateway.errors].message
+					)
+				)
+			elseif verbose then
+				local reason = typeof(result.data) == "table" and (result.data :: any).reason or nil
+				print(
+					string.format(
+						"[Platform] %s from %d refused: %s%s",
+						name,
+						player.UserId,
+						tostring(result.code),
+						if reason then " (" .. tostring(reason) .. ")" else ""
+					)
+				)
+			end
+		end
+		return result
 	end
 end
 
