@@ -418,3 +418,54 @@ def chord(rs, notes, kind="pluck", dur=1.2, spread=0.018, gain=1.0, **kw):
     for i, n in enumerate(notes):
         layers.append((fn(rs, hz(n), dur, **kw), i * spread + rs.uniform(0, 0.004), gain / (1 + 0.15 * i)))
     return d.mix(*layers)
+
+
+# ---------------------------------------------------------------------------------------------
+# Monster materials
+# ---------------------------------------------------------------------------------------------
+
+
+def scrape(rs, dur=0.12, f=2000.0, rate=140.0, q=1.6):
+    """A claw dragging on wood: band-passed friction with jittery stick-slip."""
+    x = d.bp(d.white(dur, rs), f, q)
+    x *= d.flutter(dur, rs, rate, 0.95, 0.0) ** 2.5
+    return d.fade(x * d.env_ar(dur, dur * 0.15, dur * 0.85, 1.5), 0.0, 0.008)
+
+
+def rake(rs, n=3, gap=0.045, f=2300.0):
+    """Claw rakes: a few quick scrapes, each a touch higher (the red slash shards)."""
+    return d.mix(*[(scrape(rs, 0.07, f * (1 + 0.08 * i), 160, 1.8), i * gap, 1.0 - 0.15 * i) for i in range(n)])
+
+
+# The Skeleton's 'bone xylophone': five crooked pitches (D-Dorian-ish, slightly off).
+BONE_NOTES = [1180.0, 1330.0, 1495.0, 1760.0, 1990.0]
+
+
+def bone_note(rs, i=None, hard=1.0):
+    f = BONE_NOTES[rs.integers(0, len(BONE_NOTES)) if i is None else i] * rs.uniform(0.985, 1.015)
+    tone = d.modal([f, f * 3.0, f * 5.6], [1.0, 0.28, 0.08], [0.05, 0.018, 0.007], 0.18, rs)
+    return d.mix((tone, 0, 0.6), (bone_clack(rs, f * 1.35, 0.06, hard), 0, 0.7))
+
+
+def clatter(rs, dur=0.3, count=18, spread=1.0, accelerate=False):
+    """Pieces scattering (or, accelerate=True, flying back together): bone notes and clacks."""
+    times = np.sort(rs.uniform(0, 1, count)) ** (0.5 if not accelerate else 2.2)
+    if accelerate:
+        times = 1 - times[::-1]
+    out = d.zeros(dur + 0.2)
+    for k, t in enumerate(times):
+        amp = (1 - 0.5 * t) if not accelerate else (0.5 + 0.5 * t)
+        out = d.place(out, bone_note(rs, None, rs.uniform(0.6, 1.0)), t * dur * spread, amp * rs.uniform(0.6, 1.0))
+    return out
+
+
+def taffy(rs, dur=0.35, f0=420.0, f1=760.0, wobble=7.0):
+    """A taffy stretch in soft glass: glassy partials gliding together with a rubbery wobble."""
+    t = d.t_axis(dur)
+    depth = 0.012 * (t / dur) ** 1.5
+    traj = d.env_points(dur, [(0, f0), (dur * 0.75, f1), (dur, f1 * 1.02)], "log") * (1 + depth * np.sin(2 * np.pi * wobble * t))
+    tone = np.zeros_like(t)
+    for r, a in ((1.0, 1.0), (2.32, 0.35), (4.25, 0.1)):
+        tone += a * d.sine(traj * r, dur)
+    env = d.env_points(dur, [(0, 0), (0.03, 1), (dur * 0.8, 0.8), (dur, 0)]) ** 1.2
+    return d.lp(tone * env, 6000, 2)
