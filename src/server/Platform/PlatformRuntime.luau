@@ -272,6 +272,55 @@ function PlatformRuntime.route(server: Server, userId: number): ArrivalRouter.De
 	return decision
 end
 
+-- Seconds a Router waits before routing a player again after a teleport did not take them away
+-- (it failed, or gave up after its own retries). The last value repeats. TUNABLE.
+PlatformRuntime.ROUTER_RETRY_SECONDS = { 2, 5, 10, 20, 30 }
+
+-- A player's arrival on a Router, Beginner or Hub server, from join until it is decided. Routes
+-- once the profile is ready, waiting as long as the player is here (a profile hand-off from the
+-- previous server can take a minute or more, and a profile that cannot load is sent away by the
+-- persistence layer, never routed as a default). Beginner and Hub stop at the first decision. A
+-- Router keeps no one: a teleport that failed, or a started one that gave up later, is routed
+-- again with backoff while the player is still here. `wait` yields (task.wait in Roblox).
+-- Returns the last decision, nil when the player left before one.
+function PlatformRuntime.arrive(
+	server: Server,
+	userId: number,
+	wait: (seconds: number) -> (),
+	observe: ((decision: ArrivalRouter.Decision) -> ())?
+): ArrivalRouter.Decision?
+	local ctx = server.ctx
+	local steps = PlatformRuntime.ROUTER_RETRY_SECONDS
+	local attempts = 0
+	local last: ArrivalRouter.Decision? = nil
+	while ctx.players.isHere(userId) do
+		if TeleportCoordinator.isPending(server.coordinator, userId) then
+			wait(1) -- a teleport is in flight: it takes them away, or gives up and we route again
+			continue
+		end
+		if attempts > 0 then
+			wait(steps[math.clamp(attempts, 1, #steps)])
+			if not ctx.players.isHere(userId) then
+				break
+			end
+		end
+		local decision = PlatformRuntime.route(server, userId)
+		last = decision
+		if decision.action == "wait" then
+			wait(1)
+			continue
+		end
+		if observe then
+			observe(decision)
+		end
+		if server.role ~= "Router" then
+			return decision
+		end
+		attempts += 1
+	end
+	return last
+end
+
 function PlatformRuntime.playerRemoving(server: Server, userId: number)
 	local teleporting = TeleportCoordinator.isPending(server.coordinator, userId)
 	TeleportCoordinator.left(server.coordinator, userId)

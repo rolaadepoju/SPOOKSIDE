@@ -36,7 +36,6 @@ local PlatformSystem = {}
 
 PlatformSystem.TICK_SECONDS = 2
 PlatformSystem.CONFIG_RELOAD_SECONDS = 60
-PlatformSystem.PROFILE_WAIT_SECONDS = 30
 
 local running: PlatformServer.Server? = nil
 local placeRole: string? = nil
@@ -102,6 +101,10 @@ function PlatformSystem.init()
 	roles = PlaceDirectory.rolesFor(PlaceConfig, game.GameId)
 	local diagnosis = PlaceDirectory.diagnose(roles, game.PlaceId)
 	placeRole = diagnosis.role
+	if placeRole == "Router" then
+		-- A Router only routes: nobody gets a character in its empty world while they wait.
+		game:GetService("Players").CharacterAutoLoads = false
+	end
 	if environment then
 		print(
 			string.format("[Platform] environment %s (universe %d)", environment.name, game.GameId)
@@ -199,15 +202,22 @@ function PlatformSystem.start()
 			return
 		end
 		task.spawn(function()
-			for _ = 1, PlatformSystem.PROFILE_WAIT_SECONDS do
-				if not player.Parent then
-					return
-				end
-				if PlatformRuntime.route(server, userId).action ~= "wait" then
-					return
-				end
-				task.wait(1)
-			end
+			-- Waits for the profile as long as the player is here; a Router retries failed
+			-- teleports instead of keeping anyone (PlatformRuntime.arrive).
+			PlatformRuntime.arrive(server, userId, function(seconds: number)
+				task.wait(seconds)
+			end, function(decision)
+				print(
+					string.format(
+						"[Platform] arrival %d on %s: %s%s (%s)",
+						userId,
+						role,
+						decision.action,
+						if decision.purpose then " " .. decision.purpose else "",
+						decision.reason
+					)
+				)
+			end)
 		end)
 	end
 
