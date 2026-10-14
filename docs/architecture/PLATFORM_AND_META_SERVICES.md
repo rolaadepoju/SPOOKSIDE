@@ -153,7 +153,7 @@ The platform never runs gameplay or saves profiles. The local runtime lane plugs
 | Match service (team modes) | `Modes/TeamResult.place(rows, teamScores)` | Instead of `MatchResult.place` when `ModePlatform.get(mode).resultKind == "teamScore"`. |
 | Match service | `Match/PlayerSettlement.settle` per entry: `MatchSettlement.settle` → `PostMatch.run(PlatformSystem.postMatchDeps(), …)` → commit, or `SettlementRelay` when another server owns the profile | After freezing the result, per player: challenges, playtime credit, Mastery sync, milestones, leaderboards, balancing analytics ([[PERSISTENCE]] §6). |
 | Match service (presentation) | `UX/ResultsViews.topThree/scoreboard/rewards`, `UX/SequenceRegistry.resolve` | Building the Top 3, scoreboard and reward screens; sequences always resolve (generic fallback). |
-| Tutorial gameplay | `TutorialFlow.record(profile, event, amount)` via `ProfileBridge` update | On the server-observed tutorial events (`IntroSeen`, `Moved`, `Jumped`, `Dashed`, `Grabbed`, `Thrown`, `AttackHit`, `PossessionSeconds`, `LitFuseSeen`, `PracticeFinished`). |
+| Tutorial gameplay | `TutorialFlow.record(profile, event, amount)` via `ProfileBridge` update | On the server-observed tutorial events (`IntroSeen`, `Moved`, `Jumped`, `Dashed`, `Grabbed`, `Thrown`, `AttackDemonstrated`, `PossessionSeconds`, `LitFuseSeen`, `PracticeFinished`). Conditions (`Moved`, `LitFuseSeen`) count only while their stage is current (`TutorialObserver`). |
 | Match service (rewards) | `LiveOps/RewardModifiers.forMatch(live, events, matchType, now)` → `MatchSettlement` option `modifiers` | Live economy scales × event bonuses on official XP/Coins/Mastery/Pass XP (never RP). |
 
 ### 16.1 Wiring status (2026-10-13, integration branch)

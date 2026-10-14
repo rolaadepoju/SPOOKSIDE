@@ -94,6 +94,57 @@ return {
 		)
 	end,
 
+	["a condition met before its stage is not used up: the Lit Fuse heats during possession"] = function()
+		-- Found in a Studio FTUE run: one long hold reaches heat 0.5 (~4.5 s) before 5 s of
+		-- possession, so the Lit Fuse used to be seen during the possession stage, dropped, and
+		-- never reported again: the tutorial stuck for the rest of that server.
+		local profile = ProfileSchema.default()
+		for _, stage in TutorialFlow.STAGES do
+			if stage.id == "possession" then
+				break
+			end
+			profile.Tutorial.Steps[stage.id] = true
+		end
+		local memory = TutorialObserver.memory()
+		local function feed(obs: TutorialObserver.Observation)
+			local stage = TutorialFlow.status(profile).stage
+			local wanted = stage and stage.event
+			for _, item in TutorialObserver.events(memory, obs, wanted) do
+				TutorialFlow.record(profile, item.event, item.amount)
+			end
+		end
+		local function stageId(): string?
+			local stage = TutorialFlow.status(profile).stage
+			return stage and stage.id
+		end
+		feed(observation())
+		Expect.equal(stageId(), "possession")
+		feed(observation({ grabs = 1, holding = true, possession = 4.5, heat = 0.5 }))
+		Expect.equal(stageId(), "possession")
+		feed(observation({ grabs = 1, holding = true, possession = 5.1, heat = 0.57 }))
+		Expect.equal(stageId(), "litFuse")
+		feed(observation({ grabs = 1, holding = true, possession = 5.6, heat = 0.62 }))
+		Expect.equal(stageId(), "practice", "the still-hot hold completes the Lit Fuse stage")
+	end,
+
+	["moving before the movement stage still counts once it is taught"] = function()
+		local memory = TutorialObserver.memory()
+		TutorialObserver.events(memory, observation(), "IntroSeen")
+		Expect.deepEqual(
+			names(TutorialObserver.events(memory, observation({ travelled = 20 }), "IntroSeen")),
+			{}
+		)
+		Expect.deepEqual(
+			names(TutorialObserver.events(memory, observation({ travelled = 20 }), "Moved")),
+			{ "Moved" }
+		)
+		Expect.deepEqual(
+			names(TutorialObserver.events(memory, observation({ travelled = 30 }), "Moved")),
+			{},
+			"once"
+		)
+	end,
+
 	["the attack stage completes on use, so the Ghost never needs a hit"] = function()
 		local stage = TutorialFlow.STAGES[7]
 		Expect.equal(stage.id, "attack")

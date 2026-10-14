@@ -13,14 +13,14 @@ The first complete player-facing loop, step by step, with how far each step is p
 | # | Step | Code | Proof | Notes |
 |---|---|---|---|---|
 | 1 | Router routes by level | Ready | **Live** (Router → Beginner, developer retest) | Router → Hub at Level 5 is not live-run yet |
-| 2 | Beginner: first pick, tutorial prompt, rounds, rewards | Ready | Studio (cloud Beginner) + headless | First pick → `loadout.save` → "First Haunt 1 / 9"; consecutive rounds under new matchIds; honest withheld view |
+| 2 | Beginner: first pick, tutorial prompt, rounds, rewards | Ready | Studio (cloud Beginner; full tutorial on the production test place) + headless | First pick → `loadout.save` → "First Haunt 1 / 9"; consecutive rounds under new matchIds; honest withheld view. The whole tutorial (10 stages) was played with keyboard input to `tutorial_complete`, after fixing a stuck Lit Fuse stage |
 | 3 | Level 5 → Hub, graduation once | Ready | Headless | Via `/spk test-level5` or the Beginner gap; graduation card with LET'S GO |
 | 4 | Hub plaza, HUD, PLAY / Gate | Ready (dev plaza) | Studio (cloud Hub) | Reserving fails in Studio as expected; the live reservation and teleport are untested |
 | 5 | Hub → reserved Match server | Ready | Headless (fakes) | Uses `ReserveServer`, then `TeleportAsync` with the access code. Identity is `game.PrivateServerId` against the directory |
 | 6 | Match builds Crooked Suburb, solo start | Ready | Studio (local `crooked-suburb-test`) + headless | `devMinPlayers = 1` (private dev only); a server that can't run declines (Studio, cloud Match) |
 | 7 | Loadout, READY, Live (Keep HUD), `/spk short` | Ready | Studio (local and cloud Beginner) | Each monster has one starter attack; no alternative attacks exist. Live scores update (fixed `9750016`) |
 | 8 | Results: Top 3, scoreboard, rewards | Ready | Studio (local) + headless | Private per-player snapshot; saved / relayed / pending / failed / withheld states |
-| 9 | Match → Hub: Play again, Back to Spookside, 45 s return | Ready | Headless | Play again is a Hub `autoJoin` hint |
+| 9 | Match → Hub: Play again, Back to Spookside, 45 s return | Ready | Headless | Play again is a Hub `autoJoin` hint. The auto-return sends everyone as one group teleport (review P2-1) |
 | 10 | Settings saved and applied | Ready | Studio + headless | SoundGroups apply at once; saved through `settings.update` |
 
 ## Known blockers and limits

@@ -125,7 +125,9 @@ local function observe(player: Player, watch: Watch, phase: string?)
 		matchFinished = phase == "Closed",
 	}
 	watch.jumped = false
-	local events = TutorialObserver.events(watch.memory, observation)
+	local loaded = ProfileService.get(player.UserId)
+	local current = loaded and TutorialFlow.status(loaded).stage
+	local events = TutorialObserver.events(watch.memory, observation, current and current.event)
 	if #events == 0 then
 		return
 	end

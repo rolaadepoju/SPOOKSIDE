@@ -64,10 +64,19 @@ end
 
 -- The events since the last call. The first call only records the baseline (a player who joins
 -- with a cooldown already set has not demonstrated anything yet).
-function TutorialObserver.events(memory: Memory, now: Observation): { Event }
+--
+-- `wanted` is the event the current stage waits for (TutorialFlow.status). Conditions (Moved,
+-- LitFuseSeen) are reported once, and only while their stage is current: one met early, like a
+-- long hold heating the fuse during the possession stage, is not used up and lost. Without
+-- `wanted` they are reported as soon as they are met. Actions (dash, grab, throw...) are counted
+-- whenever they happen; one at the wrong stage is ignored, and the player can simply repeat it.
+function TutorialObserver.events(memory: Memory, now: Observation, wanted: string?): { Event }
 	local out: { Event } = {}
 	local function add(event: string, amount: number?)
 		table.insert(out, { event = event, amount = amount or 1 })
+	end
+	local function taught(event: string): boolean
+		return wanted == nil or wanted == event
 	end
 	if not memory.primed then
 		memory.primed = true
@@ -78,7 +87,7 @@ function TutorialObserver.events(memory: Memory, now: Observation): { Event }
 		memory.possession = now.possession
 		return out
 	end
-	if not memory.moved and now.travelled >= TutorialObserver.MOVE_STUDS then
+	if not memory.moved and now.travelled >= TutorialObserver.MOVE_STUDS and taught("Moved") then
 		memory.moved = true
 		add("Moved")
 	end
@@ -116,7 +125,12 @@ function TutorialObserver.events(memory: Memory, now: Observation): { Event }
 		add("PossessionSeconds", whole)
 		memory.possession = now.possession
 	end
-	if not memory.fuseSeen and now.holding and now.heat >= TutorialObserver.LIT_FUSE_HEAT then
+	if
+		not memory.fuseSeen
+		and now.holding
+		and now.heat >= TutorialObserver.LIT_FUSE_HEAT
+		and taught("LitFuseSeen")
+	then
 		memory.fuseSeen = true
 		add("LitFuseSeen")
 	end
