@@ -71,7 +71,17 @@ Hub → Current Game portal → loadout (Monster + Attack + cosmetics) → ready
 
 - If the Current Game is between matches or not started, joiners enter the **fresh-match** flow.
 - If it is mid-match and its join policy allows, joiners enter **join-in-progress**: quick loadout (or saved loadout) → short loading transition → safe spawn → play. No match-start cinematic, no interruption for current players. Optional personal overlay: map, mode, MATCH IN PROGRESS.
-- **TUNABLE:** join-in-progress cut-off (e.g. not in the last N seconds), minimum players to start, ready timer length.
+- **TUNABLE:** join-in-progress cut-off, minimum players to start, ready timer length. **Implemented (2026-10-14):**
+  - The Hub stops offering a Live match once it has less than the reward floor plus a travel margin left: `Participation.thresholdSeconds` (84 s of a 240 s match) + 15 s = 99 s, via `CasualMatchRegistry.joinCutoffSeconds`.
+  - The Match server refuses a Casual joiner who could no longer earn (`MatchAdmission`, `joinCutoff`). Reconnects keep their seat.
+  - READY can only shorten the loadout timer, to a 3 s grace once everyone is ready.
+- **LOCKED (2026-10-14): one map rule.** The Hub and the Match server decide map playability with the same predicate, `Matchmaking/MatchMapRules`.
+  - A universe's code-side `PlaceConfig` may declare its own `matchMaps`; the private dev universe declares `crooked_suburb`. This never comes from the live-config DataStore.
+  - Production offers only `live` catalog maps.
+  - A Match server builds its reserved map with `Maps/MapLoader`.
+  - `devMinPlayers` (private-dev only, never Ranked) lets one developer start a Casual match.
+- **PLAY AGAIN (Casual), implemented:** the Match intent `casual.playAgain` (only in `Closed`) returns the player to a Hub with an `autoJoin` hint. After the arrival is confirmed, the Hub runs Current Game for them server-side. Teleport data stays a hint.
+- **Back to Spookside:** `hub.return`. With no choice, the Match server returns everyone to a Hub 45 s after `Closed`.
 - **LOCKED:** an AFK player never holds the lobby. When the timer expires the server locks the last valid loadout or the safe default (the monster's starter attack, default skin).
 - When the Current Game fills or ends, the Hub reserves a new one. Several Hubs may point at the same Casual match while it has room (TUNABLE).
 
@@ -119,6 +129,9 @@ Ranked math and seasons: [[RANKED_SYSTEM]].
 - Every teleport is wrapped with retry and a fallback to Hub. `TeleportInitFailed` is handled.
 - Results and rewards are committed **before** players are teleported out. A teleport failure can never lose a reward; a reward write failure is retried from the reward ledger ([[PLAYER_DATA_AND_PROGRESSION]] §5).
 - The last `Match` server player leaving ends the match record (TTL catches crashes).
+- **A Match server that cannot run its reserved match closes itself (2026-10-14):** `PlatformRuntime.declineMatch` covers an unbuildable map, a refused map, or no identity after its retries (6 attempts, 3 s apart). It closes the listing and directory entry, refuses arrivals and sends everyone home, retrying every tick until they leave.
+- **On shutdown** a Match server closes its directory entry and listing (`closeForShutdown`), so a restart under the same reserved id never replays the match.
+- **Beginner servers run round after round** (`Match/MatchCycle`): 20 s after a settled `Closed`, a new round starts under a new matchId. Graduates leave in the gap.
 
 ## 11. Open questions (UNRESOLVED)
 
