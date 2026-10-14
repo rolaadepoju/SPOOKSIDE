@@ -54,6 +54,7 @@ local Simulation = require(Shared.Gameplay.Simulation)
 local Attendance = require(Shared.Match.Attendance)
 local KeepThePumpkinResult = require(Shared.Match.KeepThePumpkinResult)
 local LoadoutRequest = require(Shared.Match.LoadoutRequest)
+local MatchCycle = require(Shared.Match.MatchCycle)
 local MatchLifecycle = require(Shared.Match.MatchLifecycle)
 local MatchTypes = require(Shared.Match.MatchTypes)
 local ResultRoster = require(Shared.Match.ResultRoster)
@@ -90,9 +91,7 @@ local RELAY_RETRY_TICK_SECONDS = 5
 local SHUTDOWN_SETTLEMENT_WAIT_SECONDS = 15
 local READY_GRACE_SECONDS = 3 -- TUNABLE: loadout time left once everyone is ready
 local SCORE_PUBLISH_SECONDS = 0.5
--- Seconds between Closed and the next round on a server that runs its own match (TUNABLE). Long
--- enough for the results choice and for a Beginner graduate to be sent to the Hub first.
-MatchService.NEXT_ROUND_SECONDS = 20
+MatchService.NEXT_ROUND_SECONDS = MatchCycle.NEXT_ROUND_SECONDS
 
 -- `canChoose`: a join-in-progress player may pick a loadout once before playing.
 type Member = KeepThePumpkinResult.RosterEntry & {
@@ -818,10 +817,13 @@ local function step()
 	elseif current.phase == "Live" then
 		publishScores(now)
 	elseif
-		current.phase == "Closed"
-		and not platformMatch
-		and settlement.done
-		and now - (current.closedAt or now) >= MatchService.NEXT_ROUND_SECONDS
+		MatchCycle.shouldRestart(
+			current.phase,
+			current.closedAt,
+			now,
+			platformMatch ~= nil,
+			settlement.done
+		)
 	then
 		MatchService.nextRound()
 		return
