@@ -96,15 +96,21 @@ Ranked) and maintenance still block it (`HubState.playBlock`). Party size no lon
 Published per player in `SpkData.CurrentGame` and in `query.hub`'s `currentGame`:
 
 `v, matchId, modeId, mapId, phase, endsAt, participants, capacity, minPlayers, admission, state,
-queuedNext, ready, action, reason, decideBy`
+queuedNext, ready, action, primary, secondary, reason, decideBy`
 
 - `admission`: `open | joinInProgress | closing | closed | full | unavailable`.
 - `state`: the player's state from §4.
-- `action` (what the button says): `play | joinNow | nextGame | closing | youreIn | live | unavailable`.
+- `primary` / `secondary` (the recommended action, ids only, `CurrentGame.actions`):
+  `JOIN_UPCOMING | OPEN_LOADOUT | JOIN_CURRENT | QUEUE_NEXT | ALREADY_ENROLLED | DISABLED | READY |
+  RETURN_SOCIAL | PLAY_NEXT`. `CurrentGame.INTENTS` names the request each one sends
+  (`casual.join`, `ReadyUp`, `hub.return`, `casual.playAgain`); the server decides the outcome from
+  its own state, never from the id or any copy.
+- `action` (legacy, kept for older clients): `play | joinNow | nextGame | closing | youreIn | live | unavailable`.
 - `reason`: `ROUND_ENDING | ROUND_CLOSING | ROUND_FULL | JOIN_CLOSED | CASUAL_UNAVAILABLE`.
 
-Player copy comes from `UX/SliceViews.currentGame` and `queuedText`: PLAY, JOIN NOW, YOU'RE IN,
-LIVE; never "Finding server", "Teleporting" or any travel word (spec-enforced).
+Player copy comes from `UX/GateTicketView` (the Gate Ticket) and `SliceViews.queuedText`: PLAY,
+JOIN NOW, NEXT GAME, READY, YOU'RE IN, QUEUED, and STEP IN only as the word after a press; never
+"Finding server", "Teleporting" or any travel word (spec- and static-check-enforced).
 
 ## 7. Loadout, Ready, postmatch
 
@@ -172,18 +178,18 @@ listing cannot hijack PLAY.
   the region gap prevents; still watch for exploits once real clients run.
 - **Rotation** has one entry; adding modes needs each mode's runtime to support the Hub host.
 
-## 14. UI handoff (P0.5, Midnight Paper and Ink)
+## 14. Runtime UI (Midnight Paper and Ink)
 
-The runtime UI today is the slice Kit (TEMP/WIP: Frame, UICorner, UIStroke). The Midnight Paper
-and Ink pass should build on these contracts, not on the old portal or travel screens:
+Built: see [RUNTIME_UI_V1](../ui/runtime-validation/RUNTIME_UI_V1.md). In short:
 
-- **Current Game card:** reads `CurrentGame.View` (`action`, `reason`, `participants/capacity`,
-  `endsAt`). Labels PLAY, JOIN NOW, YOU'RE IN, LIVE; queued copy from `SliceViews.queuedText`.
-- **Ticket:** shown while `queued`; **Leave** withdraws (Waiting or Loadout only).
-- **Transition card:** "Through the Gate…" (social → playing) and "Back to the Hub…" (back), driven
-  by the `CasualState` attribute; never travel words. Timeout 6 s.
-- **Loadout:** monster grid + READY; quick variant for joiners. Countdown from `endsAt`.
-- **Postmatch:** PLAY NEXT (primary), RETURN TO HUB, the `CasualDecideBy` countdown.
+- **Gate Ticket** (`Screens/Hub/GateTicket`, `UX/GateTicketView`) is the Current Game: the big word
+  says what pressing does, the status line where the round is, the stub its state. Enrolled players
+  press again to leave (RETURN_SOCIAL) before the lock.
+- **Monster select** opens for `loadout`/`ready` players; on a Hub, Back tucks it away and the
+  ticket reads READY to reopen it. Join-in-progress players get the quick select once.
+- **Through the Gate** (`Screens/GateTransition`) covers the same-server respawn both ways, driven
+  by `CasualState`; never travel words; at least 1.2 s, at most 6 s.
+- **Postmatch** ends in PLAY NEXT (primary) and BACK TO TOWN with the `CasualDecideBy` countdown.
+- **Routing** (`UX/UiRoute`): the Hub chrome and the match screens are never up together; social
+  and queued players never see the round's screens.
 - **Settings → Feedback:** see [[PLAYER_FEEDBACK_SYSTEM]] (`docs/platform/`).
-- Remove from mockups: "Finding server", "Teleporting", "Match found → travelling", any server
-  browser for public Casual.

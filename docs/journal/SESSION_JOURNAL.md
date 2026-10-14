@@ -356,3 +356,21 @@ From `feb2b5c`, until the 9:40 CDT hard stop. Not touched: `main`, Router routin
 **Published:** all four private dev places at about 16:00 CDT from `2a9742b` (Router v36, Beginner v38, Hub v39, Match v34). Each reopened from the cloud and checked: place id, universe 10770745836, RolaWorks group 446344096, `HubCasualHost`, `FeedbackPolicy`, `FeedbackPanel`, HttpEnabled. Manage Audience: "Only available to you and your collaborators".
 
 **Next exact task (developer):** [[MORNING_LIVE_TEST]] (same-server flow; a teleport after PLAY is a FAIL). For Discord feedback: [PLAYER_FEEDBACK_SYSTEM](../platform/PLAYER_FEEDBACK_SYSTEM.md) §7.
+
+## 2026-10-14 (evening): Midnight Paper & Ink runtime UI
+
+**Branch:** `integration/full-production`, from `e74ac6f`. Main untouched. Cloud session: no Studio MCP and no computer control were available.
+
+**What changed** ([RUNTIME_UI_V1](../ui/runtime-validation/RUNTIME_UI_V1.md)):
+
+- The approved final-pass UI is the runtime UI: V1.1 tokens (`UI/Theme`), the TEMP shape kit and primitives (`UI/Ink`), the hybrid Hub (your corner + Settings seal, the Gate Ticket with Locker · Rewards · Profile · Ranked tabs and night books; the sidebar is gone), monster select (hero, one attack card, paged rail, READY), the Keep HUD (YOU · timer · LEADER from live scores, Lit Fuse pips, tips, real glyphs, right-thumb touch buttons), Top 3 → Scoreboard → Rewards → PLAY NEXT / BACK TO TOWN, the same-server "Through the Gate" card, restyled Settings and Feedback.
+- The Current Game carries copy-free action ids (`primary`/`secondary`); the results board carries steals; menus hide the Roblox touch controls while open; the fuse glow never pulses past 3 Hz.
+- Rules live in pure `src/shared/UX` view models (GateTicketView, HubViews, SettingsView, UiRoute, UiLayout, KeepHudView, MonsterSelectView, PostmatchView, InputGlyphs, MotionPolicy); `tools/tests/ui-static-checks.mjs` joins CI.
+
+**Verified (headless only):** 652 specs (the 33 required UI specs mapped in RUNTIME_UI_V1 §3), StyLua, Selene, pure type check, a full-Roblox-definitions type check of the client UI (scratch tool, not a repo gate), static UI checks, all seven Rojo projects, dev build validation, balance smoke, 48 layout-rect renders.
+
+**Not verified:** anything in Studio (flow, two clients, phone emulation, controller, HUD readability, fonts, touch bindings). REAL CONTROLLER TEST: NO. No screenshots.
+
+**Not published:** the dev places still run `2a9742b`; republishing waits for the Studio checklist (RUNTIME_UI_V1 §7).
+
+**Next exact task (developer):** run RUNTIME_UI_V1 §7 in Studio on the production test place, then republish the four private dev places (collaborators only).

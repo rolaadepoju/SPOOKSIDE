@@ -37,9 +37,10 @@ SPOOKSIDE is a Roblox game written in strict Luau. The source lives on disk and 
 
 - `node tools/tests/run-luau-tests.mjs [filter]` runs the headless Luau specs in `tests/` against `src/shared`, `src/server` and the greybox config (virtual DataModel, Luau CLI). Only engine-free modules can be tested this way.
 - `node tools/tests/typecheck.mjs` type-checks the pure `src/shared` module roots with luau-lsp (engine globals stubbed).
+- `node tools/tests/ui-static-checks.mjs` checks the client UI source for rules only the source shows (no Hub sidebar, no per-frame UI work, no travel copy on same-server screens, one owner per ScreenGui, TEMP art centralized). `node tools/tests/ui-layout-render.mjs` regenerates the layout-rect SVGs in `docs/ui/runtime-validation/layout/`.
 - `node tools/balance/run-balance.mjs [--scenario <name>] [--preset <name>]` runs the headless economy simulations against the real production modules; `--report` regenerates `docs/balance/BALANCE_REPORT.md`. See `tools/balance/README.md`.
 
-CI (`.github/workflows/ci.yml`) runs `stylua --check src tests tools/balance`, `selene src tests tools/balance`, the headless specs, the type check and a balance smoke run. Run them before you finish a change. Engine-dependent code is verified in Studio through the MCP.
+CI (`.github/workflows/ci.yml`) runs `stylua --check src tests tools/balance`, `selene src tests tools/balance`, the headless specs, the type check, the static UI checks and a balance smoke run. Run them before you finish a change. Engine-dependent code is verified in Studio through the MCP.
 
 ## Architecture
 
@@ -98,6 +99,6 @@ Rules:
 - Start from `docs/00_HOME.md`. Use Graphify before broad repo reads.
 - Product direction: `docs/PRODUCT_BLUEPRINT.md` and `docs/architecture/` (16-player ceiling, PC/mobile/console, data-driven monsters and attacks).
 - Economy: every earning/spending number lives in `src/shared/Economy/` with a tuning status; rules in `docs/architecture/ECONOMY.md`, simulated results in `docs/balance/BALANCE_REPORT.md`.
-- The authoritative gameplay simulation lives in `src/shared/Gameplay/` (started by `src/server/Systems/GameplaySystem` when the place role runs a match runtime, `PlaceDirectory.runsMatchRuntime`: Beginner, Match and unconfigured test places with a `workspace.Map`; a Match server builds its reserved map with `src/server/Maps/MapLoader`). `greybox/shared/Sim.luau` is a facade that starts it with the greybox arena. Client presentation (imported skins, monster profiles, effects) lives in `src/client/Presentation/` with skin templates in `assets/skins/`; `spikes/character/` is a harness over it. See `docs/graph/PROJECT_GRAPH.md`.
+- The authoritative gameplay simulation lives in `src/shared/Gameplay/` (started by `src/server/Systems/GameplaySystem` when the place role runs a match runtime, `PlaceDirectory.runsMatchRuntime`: Beginner, Match and unconfigured test places with a `workspace.Map`; a Match server builds its reserved map with `src/server/Maps/MapLoader`). `greybox/shared/Sim.luau` is a facade that starts it with the greybox arena. Client presentation (imported skins, monster profiles, effects) lives in `src/client/Presentation/` with skin templates in `assets/skins/`; `spikes/character/` is a harness over it. The runtime UI (Midnight Paper & Ink) lives in `src/client/UI/`: tokens in `Theme`, primitives in `UI/Ink` (the TEMP shape kit is `Ink/Shapes`), screens in `UI/Screens`, routed by `UI/Router` over the pure `src/shared/UX` view models; see `docs/ui/runtime-validation/RUNTIME_UI_V1.md`. See `docs/graph/PROJECT_GRAPH.md`.
 - Canonical docs override the summary and index pages in `docs/graph/`, `docs/indexes/` and `docs/decisions/`.
 - Graphify findings are not permission to refactor code.

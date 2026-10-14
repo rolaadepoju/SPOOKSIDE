@@ -135,6 +135,11 @@ Edges that stretch must be drawn with low-frequency wobble (one gentle bend per 
 
 ## 9. Implementation order for local
 
+Runtime status: items 1–8 are implemented with TEMP art (see
+[RUNTIME_UI_V1](runtime-validation/RUNTIME_UI_V1.md)); the exported 9-slice art, icons and the Top 3
+stage are still required, and the Studio checklist there has not run yet.
+
+
 1. `Theme.luau` token swap + material rule (night places, paper things, candle = act/you) + Merriweather display, Builder Sans everywhere else.
 2. Shape kit: 9-slice face + plate loader in `Kit` (TEMP exports may be rendered from `tools/ui-prototypes` at 2× until the hand-inked Figma exports exist; label them TEMP).
 3. Keep HUD strip, objective plaque with Lit Fuse pips, action row with live glyphs, first-3 tips.
