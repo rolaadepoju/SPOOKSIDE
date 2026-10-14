@@ -12,8 +12,11 @@
 --     in the Developer Console's server log;
 --   * `/spk status` (chat) prints the snapshot; `/spk <intent>` sends one allow-listed intent for
 --     the speaker through the platform gateway exactly like a client request (every gate applies),
---     because the Hub/Match screens that would send them are not built yet.
--- Only developers can use the command (Studio, the creator, or rank 254+ in the creator group).
+--     because the Hub/Match screens that would send them are not built yet;
+--   * developers see a small "DEV · <role> place <id>" label, so it is always clear which place
+--     they are in.
+-- Only developers can use the command or see the label (Studio, the creator, or rank 254+ in the
+-- creator group).
 -- Nothing here writes a profile, grants anything, or reads another player's data for a client.
 
 local HttpService = game:GetService("HttpService")
@@ -203,9 +206,49 @@ local function onCommand(source: TextSource, text: string)
 	)
 end
 
+-- A small DEV label naming this server's place role and id, for developers only (a Router and a
+-- Beginner place can look alike, which made a working Router → Beginner hand-off read as a
+-- failure in the first live test). Diagnostics, not product UI.
+local function showPlaceBanner(player: Player)
+	if not isDeveloper(player) then
+		return
+	end
+	local playerGui = player:WaitForChild("PlayerGui", 10)
+	if not playerGui then
+		return
+	end
+	local environment = PlatformSystem.environment()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "SpooksideDevBanner"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 1000
+	local label = Instance.new("TextLabel")
+	label.AnchorPoint = Vector2.new(0, 1)
+	label.Position = UDim2.new(0, 8, 1, -8)
+	label.Size = UDim2.fromOffset(380, 22)
+	label.BackgroundColor3 = Color3.new(0, 0, 0)
+	label.BackgroundTransparency = 0.35
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.Font = Enum.Font.Code
+	label.TextSize = 14
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Text = string.format(
+		" DEV · %s place %d · %s",
+		PlatformSystem.role() or "unconfigured",
+		game.PlaceId,
+		if environment then environment.name else "no environment"
+	)
+	label.Parent = gui
+	gui.Parent = playerGui
+end
+
 function DevInspectorSystem.start()
 	if not enabled() then
 		return
+	end
+	Players.PlayerAdded:Connect(showPlaceBanner)
+	for _, player in Players:GetPlayers() do
+		task.spawn(showPlaceBanner, player)
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = DevInspectorSystem.FOLDER
