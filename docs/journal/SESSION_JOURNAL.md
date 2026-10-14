@@ -294,7 +294,7 @@ From `feb2b5c`, until the 9:40 CDT hard stop. Not touched: `main`, Router routin
 
 **Verified:**
 
-- **Headless:** 529 specs, type check, StyLua, Selene, all Rojo builds, dev build validation, balance report regenerated with no new flags.
+- **Headless (final, 08:35 CDT at `6614b77`):** 539 specs pass, the type check, StyLua, Selene, all seven Rojo projects, dev build validation and the CI balance smoke are clean. The balance report was regenerated overnight with no new flags.
 - **Studio:**
   - cloud Beginner: first pick → tutorial prompt; two rounds; honest withheld rewards; respawn on a safe marker;
   - cloud Match: decline;
@@ -304,6 +304,33 @@ From `feb2b5c`, until the 9:40 CDT hard stop. Not touched: `main`, Router routin
   - the hero-pumpkin hook with a stand-in.
 - **Not verified live:** everything after Router → Beginner.
 
-**Published:** all four private dev places from `86d7f1f` at about 02:30 CDT, then from `b2408f2` at about 03:45 CDT (diagnostics and phone layouts), from `9750016` at about 04:15 CDT (the live-score fix found in self-review), from `2508eb2` (the join-in-progress HUD), from `d4d47dd` at about 05:40 CDT (the supplemental UX review fixes: pre-Live grab lock, Lit Fuse stages, settings into the presentation, modal input for menus, refusal codes) from `305d96b` at about 06:10 CDT (copy for every PLAY failure), from `8fa145f` at about 07:30 CDT, and finally from `7699053` at about 08:30 CDT. The final build adds the loadout highlight following the body, settings defaults from the start, and the first pick worn at once. That last build adds the group post-match return, gamepad focus in menus, and two FTUE fixes found with real input in Studio: a stuck Lit Fuse stage and a first pick used up by the loadout screen. Owner RolaWorks; audience "Only available to you and your collaborators".
+**Published:** all four private dev places, owner RolaWorks, audience "Only available to you and your collaborators". Each publish was checked after reopening: ids, creator and code markers.
+
+| About (CDT) | Commit | What it added |
+|---|---|---|
+| 02:30 | `86d7f1f` | First slice publish |
+| 03:45 | `b2408f2` | Diagnostics and phone layouts |
+| 04:15 | `9750016` | The live-score fix found in self-review |
+| 04:55 | `2508eb2` | The join-in-progress HUD |
+| 05:40 | `d4d47dd` | Supplemental UX review fixes: pre-Live grab lock, Lit Fuse stages, settings into the presentation, modal input for menus, refusal codes |
+| 06:10 | `305d96b` | Copy for every PLAY failure |
+| 07:15 and 07:30 | `60ff814`, `8fa145f` | Group post-match return, gamepad focus in menus, the stuck-Lit-Fuse fix, the first-pick fix |
+| 08:30 (final) | `7699053` | Loadout highlight follows the body, settings defaults from the start, first pick worn at once |
+
+**Morning, after the review fixes (06:00–08:40):**
+
+- **Review P2-1 fixed:** the post-match return is one group teleport, with per-player retries in group teleports.
+- **P2-9 advanced:** menus trap gamepad focus and return it on close.
+- **Real-input Studio passes**, the most productive part of the morning:
+  - the whole tutorial was played with the keyboard to `tutorial_complete`;
+  - the first pick and the loadout were driven with mouse clicks on the published Beginner;
+  - Settings DONE and Hub panels and PLAY were tried by click.
+- **Five player-facing bugs found and fixed:**
+  - the tutorial could stick at the Lit Fuse stage for a whole server session;
+  - the match loadout silently used up a new player's first pick, leaving the first-pick screen over Live with gameplay input paused;
+  - the stale loadout highlight;
+  - sound groups ignoring the settings defaults;
+  - the first pick not worn until Live.
+- **UX lane:** the trial merge onto `f63ea8b` was still clean (568 specs).
 
 **Next exact task (developer):** [[MORNING_LIVE_TEST]], one account. Status per step: [[VERTICAL_SLICE_STATUS]]. Review mapping: `docs/reviews/OVERNIGHT_SLICE_REVIEW_STATUS_2026-10-14.md`.
