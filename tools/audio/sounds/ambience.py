@@ -165,10 +165,10 @@ def bed(L, X, build):
 # --- Beds ---------------------------------------------------------------------------------------
 
 
-@sound("SPK_AMB_Hub_Bed", BED, folder="ambience/hub", target=-27.0, verdict="KEEP",
+@sound("SPK_AMB_Hub_Bed", BED, folder="ambience/hub", target=-27.0, verdict="TEMP", status="PROTOTYPE",
        notes="Hub plaza night bed, 60 s stereo loop: soft wind, a hearth behind the walls, a well "
        "dripping now and then, distant chimes on gust peaks. Warm and safe-ish; nothing recurring "
-       "spooky. Add Hub one-shots every 8-25 s at random emitters.")
+       "spooky. Add Hub one-shots every 8-25 s at random emitters. TEMP: synthesised bed, unheard; long-session ambience should be recorded or properly generated.")
 def hub_bed(v, rs):
     def build(T):
         g = gust_env(rs, T, 0.3, 0.1)
@@ -182,10 +182,10 @@ def hub_bed(v, rs):
     return bed(60.0, 3.0, build)
 
 
-@sound("SPK_AMB_CrookedSuburb_Bed", BED, folder="ambience/crooked-suburb", target=-26.0, verdict="KEEP",
+@sound("SPK_AMB_CrookedSuburb_Bed", BED, folder="ambience/crooked-suburb", target=-26.0, verdict="TEMP", status="PROTOTYPE",
        notes="Crooked Suburb match bed, 60 s stereo loop (also the map's 'ambience' slot): moonlit "
        "wind with more movement, leaves on the rises, sparse far crickets, chimes on the peaks. "
-       "Playful-eerie, not dead. Zone layers _Woods and _Town add on top near those areas.")
+       "Playful-eerie, not dead. Zone layers _Woods and _Town add on top near those areas. TEMP: synthesised bed, unheard; see the final sound-design brief.")
 def cs_bed(v, rs):
     def build(T):
         g = gust_env(rs, T, 0.25, 0.14)
@@ -198,9 +198,9 @@ def cs_bed(v, rs):
     return bed(60.0, 3.0, build)
 
 
-@sound("SPK_AMB_CrookedSuburb_Woods", BED, folder="ambience/crooked-suburb", target=-29.0, verdict="KEEP",
+@sound("SPK_AMB_CrookedSuburb_Woods", BED, folder="ambience/crooked-suburb", target=-29.0, verdict="TEMP", status="PROTOTYPE",
        notes="Zone layer near the woods' edge, 40 s stereo loop over the bed: wind in the trees "
-       "(brighter, more whistle), denser leaves, closer crickets. Fade in/out by distance to the tree line.")
+       "(brighter, more whistle), denser leaves, closer crickets. Fade in/out by distance to the tree line. TEMP: synthesised; real night woods recordings would be stronger.")
 def cs_woods(v, rs):
     def build(T):
         g = gust_env(rs, T, 0.3, 0.18)
@@ -212,9 +212,9 @@ def cs_woods(v, rs):
     return bed(40.0, 3.0, build)
 
 
-@sound("SPK_AMB_CrookedSuburb_Town", BED, folder="ambience/crooked-suburb", target=-30.0, verdict="KEEP",
+@sound("SPK_AMB_CrookedSuburb_Town", BED, folder="ambience/crooked-suburb", target=-30.0, verdict="TEMP", status="PROTOTYPE",
        notes="Zone layer among the houses, 40 s stereo loop: chimney fires behind walls, far-off "
-       "doors and knocks, a clink, a weathervane creak: the town is lived in, never abandoned.")
+       "doors and knocks, a clink, a weathervane creak: the town is lived in, never abandoned. TEMP: synthesised town life is thin; record or generate distant domestic sounds.")
 def cs_town(v, rs):
     def build(T):
         g = gust_env(rs, T, 0.3, 0.1)
@@ -226,10 +226,10 @@ def cs_town(v, rs):
     return bed(40.0, 3.0, build)
 
 
-@sound("SPK_AMB_Yard_Bed", BED, folder="ambience/beginner", target=-28.0, verdict="KEEP",
+@sound("SPK_AMB_Yard_Bed", BED, folder="ambience/beginner", target=-28.0, verdict="TEMP", status="PROTOTYPE",
        notes="Beginner 'The Yard' bed, 60 s stereo loop: a gentle breeze, a garden chime that rings "
        "a little more often (friendly, curious), soft crickets, a fence creak now and then. Calmer "
-       "than a match.")
+       "than a match. TEMP: synthesised bed, unheard.")
 def yard_bed(v, rs):
     def build(T):
         g = gust_env(rs, T, 0.35, 0.08)
@@ -257,13 +257,13 @@ def hub_bell(v, rs):
 
 
 @sound("SPK_AMB_Hub_WoodCreak", ONE, allow_lead=True, folder="ambience/hub", variants=3, pitch=[0.95, 1.05], target=-31.0,
-       verdict="KEEP", notes="A beam or porch board settling. Every 15-40 s at a random building emitter.")
+       verdict="TEMP", status="PROTOTYPE", notes="A beam or porch board settling. Every 15-40 s at a random building emitter. TEMP: stick-slip creak model; record real wood creaks.")
 def hub_creak(v, rs):
     return _far(m.creak(rs, rs.uniform(0.5, 0.9), rs.uniform(25, 40), rs.uniform(8, 16), rs.uniform(330, 480)), 0.3, 3000)
 
 
 @sound("SPK_AMB_Hub_LeafRustle", ONE, allow_lead=True, folder="ambience/hub", variants=3, pitch=[0.95, 1.05], target=-31.0,
-       verdict="KEEP", notes="A swirl of leaves near a tree emitter.")
+       verdict="TEMP", status="PROTOTYPE", notes="A swirl of leaves near a tree emitter. TEMP: synthesised leaves.")
 def hub_leaves(v, rs):
     dur = rs.uniform(0.8, 1.4)
     env = np.concatenate([np.linspace(0, 1, 4), np.linspace(1, 0, 6)])
@@ -283,7 +283,7 @@ def hub_chime(v, rs):
 
 
 @sound("SPK_AMB_CrookedSuburb_SignCreak", ONE, allow_lead=True, folder="ambience/crooked-suburb", variants=2, pitch=[0.95, 1.05],
-       target=-30.0, verdict="KEEP", notes="A crooked shop sign swinging on its iron hooks: two slow creaks.")
+       target=-30.0, verdict="TEMP", status="PROTOTYPE", notes="A crooked shop sign swinging on its iron hooks: two slow creaks. TEMP: record a real swinging sign on iron hooks.")
 def cs_sign(v, rs):
     a = m.creak(rs, 0.7, 35, 12, 520)
     b = m.creak(rs, 0.6, 30, 10, 560)
@@ -292,7 +292,7 @@ def cs_sign(v, rs):
 
 
 @sound("SPK_AMB_CrookedSuburb_DistantDoor", ONE, allow_lead=True, folder="ambience/crooked-suburb", variants=2, pitch=[0.96, 1.04],
-       target=-31.0, verdict="KEEP", notes="Somewhere a door creaks and shuts: the town is lived in.")
+       target=-31.0, verdict="TEMP", status="PROTOTYPE", notes="Somewhere a door creaks and shuts: the town is lived in. TEMP: record a real door at distance.")
 def cs_door(v, rs):
     x = d.mix((m.creak(rs, 0.5, 30, 14, 380), 0, 1.0), (m.wood_knock(rs, 250, 1.6, 0.5, 1.0), 0.52, 0.6))
     return _far(x, 0.5, 2600)
@@ -302,7 +302,7 @@ def cs_door(v, rs):
 
 
 @sound("SPK_AMB_Yard_FenceCreak", ONE, allow_lead=True, folder="ambience/beginner", variants=2, pitch=[0.95, 1.05],
-       target=-31.0, verdict="KEEP", notes="The garden gate or fence leaning in the breeze.")
+       target=-31.0, verdict="TEMP", status="PROTOTYPE", notes="The garden gate or fence leaning in the breeze. TEMP: record a real gate or fence creak.")
 def yard_fence(v, rs):
     return _far(m.creak(rs, 0.8, 28, 12, 450), 0.25, 3500)
 
@@ -335,10 +335,10 @@ def tut_hint(v, rs):
     return m.room(d.mix((m.paper_slide(rs, 0.12, 2400, 50), 0, 0.5), (m.glass(rs, hz("A5"), 0.8, 1.6), 0.05, 0.4)), 0.14)
 
 
-@sound("SPK_YARD_Scarecrow_Tumble", ONE, folder="ambience/beginner", rolloff="impact", target=-21.0, verdict="KEEP",
+@sound("SPK_YARD_Scarecrow_Tumble", ONE, folder="ambience/beginner", rolloff="impact", target=-21.0, verdict="TEMP", status="PROTOTYPE",
        variants=2, pitch=[0.95, 1.05], group="SFX",
        notes="FTUE practice target: a scarecrow hit by an attack tumbles comically (straw rustle, a "
-       "wooden post knock, a cloth flop).")
+       "wooden post knock, a cloth flop). TEMP: straw and cloth want real Foley.")
 def scarecrow(v, rs):
     straw = m.leaves(rs, 0.5, 900, [1, 0.8, 0.5, 0.2, 0], 1400, 6000)
     post = m.wood_knock(rs, 300 + 40 * v, 1.2, 0.3, 1.0)

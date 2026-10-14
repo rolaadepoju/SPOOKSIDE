@@ -33,10 +33,10 @@ def _room(x, wet=0.06):
 # --- WEREWOLF · The Hunchback Hunter · Pounce ---------------------------------------------------
 
 
-@sound("SPK_MON_Werewolf_Pounce_Start", W, variants=2, pitch=[0.96, 1.04], verdict="REVISE", target=-21.0,
+@sound("SPK_MON_Werewolf_Pounce_Start", W, variants=2, pitch=[0.96, 1.04], verdict="TEMP", status="PROTOTYPE", target=-21.0,
        notes="At WindupStart (0.15 s before AttackRelease / pwStart): fur and body coil, a short nasal "
        "huff (no growl), then claws bite the boards and push off at 0.15 s. REVISE: the synthesised "
-       "huff is the weakest layer (may read as a sneeze); a performed breath would sell the coil.")
+       "huff is the weakest layer (may read as a sneeze); a performed breath would sell the coil. TEMP: organic coil (fur, breath) needs Foley and a performed huff.")
 def ww_start(v, rs):
     coil = m.cloth(rs, 0.16, 900, 22)
     huff = d.lp(d.bp(d.coloured(0.12, rs, -2.0), 520, 1.2), 1500, 2) * d.env_ar(0.12, 0.02, 0.1, 1.5)
@@ -55,9 +55,9 @@ def ww_air(v, rs):
     return _room(d.mix((rush, 0, 1.0), (fur, 0.04, 0.5)), 0.04)
 
 
-@sound("SPK_MON_Werewolf_Pounce_Land", W, variants=3, pitch=[0.95, 1.05], verdict="KEEP", target=-19.0,
+@sound("SPK_MON_Werewolf_Pounce_Land", W, variants=3, pitch=[0.95, 1.05], verdict="TEMP", status="PROTOTYPE", target=-19.0,
        notes="At pwEnd (or the Impact marker, +0.367 s) when it lands, hit or miss: a heavy padded "
-       "thud, a dirt scuff and a claw skid. Padded: no hard click.")
+       "thud, a dirt scuff and a claw skid. Padded: no hard click. TEMP: needs recorded padded body-fall and claw-skid Foley.")
 def ww_land(v, rs):
     thud = m.warm_thump(rs, 105 * [1, 1.06, 0.95][v], 48, 0.07, 0.4)
     pad = d.lp(m.wood_knock(rs, 380, 0.35, 0.3, 0.7), 2200, 2)
@@ -67,10 +67,10 @@ def ww_land(v, rs):
     return _room(x, 0.05)
 
 
-@sound("SPK_MON_Werewolf_Pounce_Hit", W, variants=2, pitch=[0.97, 1.03], rolloff="impact", verdict="KEEP",
+@sound("SPK_MON_Werewolf_Pounce_Hit", W, variants=2, pitch=[0.97, 1.03], rolloff="impact", verdict="TEMP", status="PROTOTYPE",
        target=-17.0,
        notes="On the authoritative knock (victim hBy/hTier 2), layered over Land: the gameplay Ink "
-       "Snap plus three claw rakes (the red slash shards).")
+       "Snap plus three claw rakes (the red slash shards). TEMP: the Ink Snap layer is fine; the claw rakes want real claw/wood scrapes.")
 def ww_hit(v, rs):
     snap = m.ink_snap(rs, 1.1, 0.85, 0.45, 0.9, 130)
     rk = m.rake(rs, 3, 0.04, 2100 + 150 * v)

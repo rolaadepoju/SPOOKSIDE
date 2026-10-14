@@ -1778,7 +1778,7 @@
    "files": [
     {
      "file": "ui/SPK_UI_Tab_01_v01.wav",
-     "sha256": "cdc90f2e2dcf66db",
+     "sha256": "576dd7ebb8ec3fed",
      "metrics": {
       "duration_s": 0.327,
       "channels": 1,
@@ -1794,16 +1794,16 @@
       "end_level_dbfs": -128.9,
       "sub_low": 0.0,
       "low_mid": 0.037,
-      "phone": 0.689,
-      "presence": 0.268,
+      "phone": 0.688,
+      "presence": 0.269,
       "air": 0.006,
-      "centroid_hz": 3133
+      "centroid_hz": 3132
      },
      "qa_flags": []
     },
     {
      "file": "ui/SPK_UI_Tab_02_v01.wav",
-     "sha256": "41ff3e69995a8faa",
+     "sha256": "b5ee504b34e08b05",
      "metrics": {
       "duration_s": 0.361,
       "channels": 1,
@@ -1820,15 +1820,15 @@
       "sub_low": 0.0,
       "low_mid": 0.024,
       "phone": 0.628,
-      "presence": 0.34,
+      "presence": 0.339,
       "air": 0.009,
-      "centroid_hz": 3514
+      "centroid_hz": 3513
      },
      "qa_flags": []
     },
     {
      "file": "ui/SPK_UI_Tab_03_v01.wav",
-     "sha256": "48659052172b59d8",
+     "sha256": "957708df5c92e725",
      "metrics": {
       "duration_s": 0.314,
       "channels": 1,
@@ -2217,8 +2217,8 @@
    "category": "SFX",
    "folder": "keep",
    "priority": "P0",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 1.073,
    "loop": false,
@@ -2268,7 +2268,7 @@
    "origin": "synthesised by tools/audio/sounds/keep.py::forced_drop (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "Release reason 'forcedDrop' (heavy hit knocks it loose): a hollow bonk and a skittering roll (audio-brief GP-03)."
+   "notes": "Release reason 'forcedDrop' (heavy hit knocks it loose): a hollow bonk and a skittering roll (audio-brief GP-03). TEMP: needs a recorded pumpkin bounce-and-roll."
   },
   {
    "id": "SPK_KEEP_HeavyThrow_Charge",
@@ -2394,8 +2394,8 @@
    "category": "SFX",
    "folder": "keep",
    "priority": "P0",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 0.649,
    "loop": false,
@@ -2470,7 +2470,7 @@
    "origin": "synthesised by tools/audio/sounds/keep.py::impact_heavy (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "Heavy thrown hit on a player (THROWN_HEAVY_CHARGE; victim hTier 2). The gameplay Ink Snap: heavy stamp, gourd bonk, a low thump, the candle guttering. Lines up with hit-stop 0.12 s."
+   "notes": "Heavy thrown hit on a player (THROWN_HEAVY_CHARGE; victim hTier 2). The gameplay Ink Snap: heavy stamp, gourd bonk, a low thump, the candle guttering. Lines up with hit-stop 0.12 s. TEMP: synthesised gourd under the Ink Snap; needs real pumpkin impact Foley."
   },
   {
    "id": "SPK_KEEP_Impact_Light",
@@ -2478,8 +2478,8 @@
    "category": "SFX",
    "folder": "keep",
    "priority": "P0",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 0.517,
    "loop": false,
@@ -2579,7 +2579,7 @@
    "origin": "synthesised by tools/audio/sounds/keep.py::impact_light (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "Thrown pumpkin lands or bumps something without a heavy hit: a gourd bonk and a dirt/leaf scuff."
+   "notes": "Thrown pumpkin lands or bumps something without a heavy hit: a gourd bonk and a dirt/leaf scuff. TEMP: synthesised gourd; record real pumpkins dropped on grass, dirt and boards."
   },
   {
    "id": "SPK_KEEP_LeaderChange",
@@ -3052,8 +3052,8 @@
    "category": "SFX",
    "folder": "keep",
    "priority": "P0",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 0.608,
    "loop": false,
@@ -3153,7 +3153,7 @@
    "origin": "synthesised by tools/audio/sounds/keep.py::pickup (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "Grab or recovery (PossessionTracker gain 'grab'/'recovery'): a soft gourd thunk into arms, cloth, and a short candle fwoomp (audio-brief GP-01)."
+   "notes": "Grab or recovery (PossessionTracker gain 'grab'/'recovery'): a soft gourd thunk into arms, cloth, and a short candle fwoomp (audio-brief GP-01). TEMP: a modal gourd is a stand-in; record real pumpkin Foley (hands on rind, lifts)."
   },
   {
    "id": "SPK_KEEP_Pumpkin_Appear",
@@ -3674,8 +3674,8 @@
    "category": "Music",
    "folder": "match",
    "priority": "P1",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 3.724,
    "loop": false,
@@ -3725,7 +3725,7 @@
    "origin": "synthesised by tools/audio/sounds/match.py::cs_intro (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "Slot intro_sting (bus music, t=0.2 of crooked_suburb_intro): a short storybook opening on plucks, a low mallet and a breathy woodwind colour. 3 s."
+   "notes": "Slot intro_sting (bus music, t=0.2 of crooked_suburb_intro): a short storybook opening on plucks, a low mallet and a breathy woodwind colour. 3 s. TEMP: music sting sketch; a composer replaces it."
   },
   {
    "id": "SPK_MAP_CS_LanternIgnite",
@@ -3792,8 +3792,8 @@
    "category": "Music",
    "folder": "match",
    "priority": "P1",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 3.537,
    "loop": false,
@@ -3843,7 +3843,7 @@
    "origin": "synthesised by tools/audio/sounds/match.py::cs_outro (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "Slot outro_sting (bus music, outro t=0): the intro phrase answered downward, settling on D. 2.5 s."
+   "notes": "Slot outro_sting (bus music, outro t=0): the intro phrase answered downward, settling on D. 2.5 s. TEMP: music sting sketch; a composer replaces it."
   },
   {
    "id": "SPK_MATCH_Countdown_1",
@@ -5205,7 +5205,8 @@
       "centroid_hz": 2146,
       "loop": {
        "jump_pct": 73.53,
-       "hf_pct": 48.3,
+       "local_jump": 1.51,
+       "hf_pct": 44.1,
        "spec_db": 1.4
       }
      },
@@ -6047,8 +6048,8 @@
    "category": "SFX",
    "folder": "monsters/werewolf",
    "priority": "P1",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 0.145,
    "loop": false,
@@ -6173,7 +6174,7 @@
    "origin": "synthesised by tools/audio/sounds/presentation.py::ww_step (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "Footstep marker (run lope): a padded paw thump and a claw tick. Rate-limit to the marker."
+   "notes": "Footstep marker (run lope): a padded paw thump and a claw tick. Rate-limit to the marker. TEMP: needs padded-paw Foley."
   },
   {
    "id": "SPK_MON_Werewolf_Pounce_Air",
@@ -6265,8 +6266,8 @@
    "category": "SFX",
    "folder": "monsters/werewolf",
    "priority": "P0",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 0.444,
    "loop": false,
@@ -6341,7 +6342,7 @@
    "origin": "synthesised by tools/audio/sounds/monsters.py::ww_hit (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "On the authoritative knock (victim hBy/hTier 2), layered over Land: the gameplay Ink Snap plus three claw rakes (the red slash shards)."
+   "notes": "On the authoritative knock (victim hBy/hTier 2), layered over Land: the gameplay Ink Snap plus three claw rakes (the red slash shards). TEMP: the Ink Snap layer is fine; the claw rakes want real claw/wood scrapes."
   },
   {
    "id": "SPK_MON_Werewolf_Pounce_Land",
@@ -6349,8 +6350,8 @@
    "category": "SFX",
    "folder": "monsters/werewolf",
    "priority": "P0",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 0.481,
    "loop": false,
@@ -6450,7 +6451,7 @@
    "origin": "synthesised by tools/audio/sounds/monsters.py::ww_land (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "At pwEnd (or the Impact marker, +0.367 s) when it lands, hit or miss: a heavy padded thud, a dirt scuff and a claw skid. Padded: no hard click."
+   "notes": "At pwEnd (or the Impact marker, +0.367 s) when it lands, hit or miss: a heavy padded thud, a dirt scuff and a claw skid. Padded: no hard click. TEMP: needs recorded padded body-fall and claw-skid Foley."
   },
   {
    "id": "SPK_MON_Werewolf_Pounce_Start",
@@ -6458,8 +6459,8 @@
    "category": "SFX",
    "folder": "monsters/werewolf",
    "priority": "P0",
-   "status": "REVIEW",
-   "review": "REVISE",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 0.554,
    "loop": false,
@@ -6534,7 +6535,7 @@
    "origin": "synthesised by tools/audio/sounds/monsters.py::ww_start (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "At WindupStart (0.15 s before AttackRelease / pwStart): fur and body coil, a short nasal huff (no growl), then claws bite the boards and push off at 0.15 s. REVISE: the synthesised huff is the weakest layer (may read as a sneeze); a performed breath would sell the coil."
+   "notes": "At WindupStart (0.15 s before AttackRelease / pwStart): fur and body coil, a short nasal huff (no growl), then claws bite the boards and push off at 0.15 s. REVISE: the synthesised huff is the weakest layer (may read as a sneeze); a performed breath would sell the coil. TEMP: organic coil (fur, breath) needs Foley and a performed huff."
   },
   {
    "id": "SPK_MON_Werewolf_ResultPose",
@@ -6719,8 +6720,8 @@
    "category": "SFX",
    "folder": "monsters/witch",
    "priority": "P1",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 0.15,
    "loop": false,
@@ -6845,7 +6846,7 @@
    "origin": "synthesised by tools/audio/sounds/presentation.py::wi_step (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "Footstep marker f0/f8: a scuttle under the robe: a robe swish and a soft heel tap."
+   "notes": "Footstep marker f0/f8: a scuttle under the robe: a robe swish and a soft heel tap. TEMP: needs robe and soft-shoe Foley."
   },
   {
    "id": "SPK_MON_Witch_HexGust_Cast",
@@ -7282,8 +7283,8 @@
    "category": "Ambience",
    "folder": "ambience/crooked-suburb",
    "priority": "P1",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 60.0,
    "loop": true,
@@ -7344,7 +7345,7 @@
    "origin": "synthesised by tools/audio/sounds/ambience.py::cs_bed (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "Crooked Suburb match bed, 60 s stereo loop (also the map's 'ambience' slot): moonlit wind with more movement, leaves on the rises, sparse far crickets, chimes on the peaks. Playful-eerie, not dead. Zone layers _Woods and _Town add on top near those areas."
+   "notes": "Crooked Suburb match bed, 60 s stereo loop (also the map's 'ambience' slot): moonlit wind with more movement, leaves on the rises, sparse far crickets, chimes on the peaks. Playful-eerie, not dead. Zone layers _Woods and _Town add on top near those areas. TEMP: synthesised bed, unheard; see the final sound-design brief."
   },
   {
    "id": "SPK_AMB_CrookedSuburb_DistantDoor",
@@ -7352,8 +7353,8 @@
    "category": "Ambience",
    "folder": "ambience/crooked-suburb",
    "priority": "P1",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 2.419,
    "loop": false,
@@ -7428,7 +7429,7 @@
    "origin": "synthesised by tools/audio/sounds/ambience.py::cs_door (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "Somewhere a door creaks and shuts: the town is lived in."
+   "notes": "Somewhere a door creaks and shuts: the town is lived in. TEMP: record a real door at distance."
   },
   {
    "id": "SPK_AMB_CrookedSuburb_SignCreak",
@@ -7436,8 +7437,8 @@
    "category": "Ambience",
    "folder": "ambience/crooked-suburb",
    "priority": "P1",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 2.526,
    "loop": false,
@@ -7512,7 +7513,7 @@
    "origin": "synthesised by tools/audio/sounds/ambience.py::cs_sign (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "A crooked shop sign swinging on its iron hooks: two slow creaks."
+   "notes": "A crooked shop sign swinging on its iron hooks: two slow creaks. TEMP: record a real swinging sign on iron hooks."
   },
   {
    "id": "SPK_AMB_CrookedSuburb_Town",
@@ -7520,8 +7521,8 @@
    "category": "Ambience",
    "folder": "ambience/crooked-suburb",
    "priority": "P1",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 40.0,
    "loop": true,
@@ -7582,7 +7583,7 @@
    "origin": "synthesised by tools/audio/sounds/ambience.py::cs_town (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "Zone layer among the houses, 40 s stereo loop: chimney fires behind walls, far-off doors and knocks, a clink, a weathervane creak: the town is lived in, never abandoned."
+   "notes": "Zone layer among the houses, 40 s stereo loop: chimney fires behind walls, far-off doors and knocks, a clink, a weathervane creak: the town is lived in, never abandoned. TEMP: synthesised town life is thin; record or generate distant domestic sounds."
   },
   {
    "id": "SPK_AMB_CrookedSuburb_Woods",
@@ -7590,8 +7591,8 @@
    "category": "Ambience",
    "folder": "ambience/crooked-suburb",
    "priority": "P1",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 40.0,
    "loop": true,
@@ -7652,7 +7653,7 @@
    "origin": "synthesised by tools/audio/sounds/ambience.py::cs_woods (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "Zone layer near the woods' edge, 40 s stereo loop over the bed: wind in the trees (brighter, more whistle), denser leaves, closer crickets. Fade in/out by distance to the tree line."
+   "notes": "Zone layer near the woods' edge, 40 s stereo loop over the bed: wind in the trees (brighter, more whistle), denser leaves, closer crickets. Fade in/out by distance to the tree line. TEMP: synthesised; real night woods recordings would be stronger."
   },
   {
    "id": "SPK_AMB_Hub_Bed",
@@ -7660,8 +7661,8 @@
    "category": "Ambience",
    "folder": "ambience/hub",
    "priority": "P1",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 60.0,
    "loop": true,
@@ -7722,7 +7723,7 @@
    "origin": "synthesised by tools/audio/sounds/ambience.py::hub_bed (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "Hub plaza night bed, 60 s stereo loop: soft wind, a hearth behind the walls, a well dripping now and then, distant chimes on gust peaks. Warm and safe-ish; nothing recurring spooky. Add Hub one-shots every 8-25 s at random emitters."
+   "notes": "Hub plaza night bed, 60 s stereo loop: soft wind, a hearth behind the walls, a well dripping now and then, distant chimes on gust peaks. Warm and safe-ish; nothing recurring spooky. Add Hub one-shots every 8-25 s at random emitters. TEMP: synthesised bed, unheard; long-session ambience should be recorded or properly generated."
   },
   {
    "id": "SPK_AMB_Hub_DistantBell",
@@ -7814,8 +7815,8 @@
    "category": "Ambience",
    "folder": "ambience/hub",
    "priority": "P1",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 2.228,
    "loop": false,
@@ -7915,7 +7916,7 @@
    "origin": "synthesised by tools/audio/sounds/ambience.py::hub_leaves (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "A swirl of leaves near a tree emitter."
+   "notes": "A swirl of leaves near a tree emitter. TEMP: synthesised leaves."
   },
   {
    "id": "SPK_AMB_Hub_WindChime",
@@ -8007,8 +8008,8 @@
    "category": "Ambience",
    "folder": "ambience/hub",
    "priority": "P1",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 2.124,
    "loop": false,
@@ -8108,7 +8109,7 @@
    "origin": "synthesised by tools/audio/sounds/ambience.py::hub_creak (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "A beam or porch board settling. Every 15-40 s at a random building emitter."
+   "notes": "A beam or porch board settling. Every 15-40 s at a random building emitter. TEMP: stick-slip creak model; record real wood creaks."
   },
   {
    "id": "SPK_AMB_Yard_Bed",
@@ -8116,8 +8117,8 @@
    "category": "Ambience",
    "folder": "ambience/beginner",
    "priority": "P1",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 60.0,
    "loop": true,
@@ -8178,7 +8179,7 @@
    "origin": "synthesised by tools/audio/sounds/ambience.py::yard_bed (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "Beginner 'The Yard' bed, 60 s stereo loop: a gentle breeze, a garden chime that rings a little more often (friendly, curious), soft crickets, a fence creak now and then. Calmer than a match."
+   "notes": "Beginner 'The Yard' bed, 60 s stereo loop: a gentle breeze, a garden chime that rings a little more often (friendly, curious), soft crickets, a fence creak now and then. Calmer than a match. TEMP: synthesised bed, unheard."
   },
   {
    "id": "SPK_AMB_Yard_FenceCreak",
@@ -8186,8 +8187,8 @@
    "category": "Ambience",
    "folder": "ambience/beginner",
    "priority": "P1",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 2.111,
    "loop": false,
@@ -8262,7 +8263,7 @@
    "origin": "synthesised by tools/audio/sounds/ambience.py::yard_fence (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "The garden gate or fence leaning in the breeze."
+   "notes": "The garden gate or fence leaning in the breeze. TEMP: record a real gate or fence creak."
   },
   {
    "id": "SPK_YARD_Scarecrow_Tumble",
@@ -8270,8 +8271,8 @@
    "category": "SFX",
    "folder": "ambience/beginner",
    "priority": "P1",
-   "status": "REVIEW",
-   "review": "KEEP",
+   "status": "PROTOTYPE",
+   "review": "TEMP",
    "version": 1,
    "duration": 0.681,
    "loop": false,
@@ -8346,7 +8347,7 @@
    "origin": "synthesised by tools/audio/sounds/ambience.py::scarecrow (seeded, no samples)",
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
-   "notes": "FTUE practice target: a scarecrow hit by an attack tumbles comically (straw rustle, a wooden post knock, a cloth flop)."
+   "notes": "FTUE practice target: a scarecrow hit by an attack tumbles comically (straw rustle, a wooden post knock, a cloth flop). TEMP: straw and cloth want real Foley."
   },
   {
    "id": "SPK_YARD_Tutorial_Hint",

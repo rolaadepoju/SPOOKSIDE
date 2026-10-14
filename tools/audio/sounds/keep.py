@@ -32,9 +32,9 @@ def appear(v, rs):
     return _room(x, 0.1)
 
 
-@sound("SPK_KEEP_Pickup", K3, variants=3, pitch=[0.96, 1.04], status="REVIEW", verdict="KEEP", target=-21.0,
+@sound("SPK_KEEP_Pickup", K3, variants=3, pitch=[0.96, 1.04], verdict="TEMP", status="PROTOTYPE", target=-21.0,
        notes="Grab or recovery (PossessionTracker gain 'grab'/'recovery'): a soft gourd thunk into "
-       "arms, cloth, and a short candle fwoomp (audio-brief GP-01).")
+       "arms, cloth, and a short candle fwoomp (audio-brief GP-01). TEMP: a modal gourd is a stand-in; record real pumpkin Foley (hands on rind, lifts).")
 def pickup(v, rs):
     th = m.gourd(rs, 225 * [1, 1.04, 0.97][v], 0.35, 0.6, 0.9)
     fw = m.candle_fwoomp(rs, 0.3, 2000, 0.3)
@@ -113,19 +113,17 @@ def heavy_release(v, rs):
     return _room(x, 0.06)
 
 
-@sound("SPK_KEEP_Impact_Light", K3, variants=3, pitch=[0.95, 1.05], rolloff="impact", status="REVIEW",
-       verdict="KEEP", target=-22.0,
-       notes="Thrown pumpkin lands or bumps something without a heavy hit: a gourd bonk and a dirt/leaf scuff.")
+@sound("SPK_KEEP_Impact_Light", K3, variants=3, pitch=[0.95, 1.05], rolloff="impact", verdict="TEMP", status="PROTOTYPE", target=-22.0,
+       notes="Thrown pumpkin lands or bumps something without a heavy hit: a gourd bonk and a dirt/leaf scuff. TEMP: synthesised gourd; record real pumpkins dropped on grass, dirt and boards.")
 def impact_light(v, rs):
     b = m.gourd(rs, 200 * [1, 1.06, 0.95][v], 0.45, 1.2, 0.6)
     sc = m.leaves(rs, 0.18, 900, np.linspace(1, 0, 6), 1500, 6000)
     return _room(d.mix((b, 0, 1.0), (sc, 0.005, 1.4)), 0.05)
 
 
-@sound("SPK_KEEP_Impact_Heavy", K3, variants=2, pitch=[0.97, 1.03], rolloff="impact", status="REVIEW",
-       verdict="KEEP", target=-17.5,
+@sound("SPK_KEEP_Impact_Heavy", K3, variants=2, pitch=[0.97, 1.03], rolloff="impact", verdict="TEMP", status="PROTOTYPE", target=-17.5,
        notes="Heavy thrown hit on a player (THROWN_HEAVY_CHARGE; victim hTier 2). The gameplay Ink "
-       "Snap: heavy stamp, gourd bonk, a low thump, the candle guttering. Lines up with hit-stop 0.12 s.")
+       "Snap: heavy stamp, gourd bonk, a low thump, the candle guttering. Lines up with hit-stop 0.12 s. TEMP: synthesised gourd under the Ink Snap; needs real pumpkin impact Foley.")
 def impact_heavy(v, rs):
     b = m.gourd(rs, 185 * [1, 0.95][v], 0.6, 1.4, 0.8)
     snap = m.ink_snap(rs, 1.2, 0.9, 0.55, 1.0, 90)
@@ -136,9 +134,9 @@ def impact_heavy(v, rs):
     return _room(x, 0.07)
 
 
-@sound("SPK_KEEP_ForcedDrop", K3, status="REVIEW", verdict="KEEP", target=-19.0,
+@sound("SPK_KEEP_ForcedDrop", K3, verdict="TEMP", status="PROTOTYPE", target=-19.0,
        notes="Release reason 'forcedDrop' (heavy hit knocks it loose): a hollow bonk and a "
-       "skittering roll (audio-brief GP-03).")
+       "skittering roll (audio-brief GP-03). TEMP: needs a recorded pumpkin bounce-and-roll.")
 def forced_drop(v, rs):
     b = m.gourd(rs, 195, 0.5, 1.4, 0.7)
     r = m.roll(rs, 0.9, 205, 15, 5)

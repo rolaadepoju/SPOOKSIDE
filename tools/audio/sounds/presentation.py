@@ -74,8 +74,8 @@ for _mon, _title in (("werewolf", "Werewolf"), ("witch", "Witch"), ("ghost", "Gh
           notes=f"{_title} strikes its Top 3 / results pose: the leitmotif, a rank stamp and a plucked D chord.")(_res)
 
 
-@sound("SPK_MON_Werewolf_Footstep", step("werewolf"), target=-33.0, verdict="KEEP",
-       notes="Footstep marker (run lope): a padded paw thump and a claw tick. Rate-limit to the marker.")
+@sound("SPK_MON_Werewolf_Footstep", step("werewolf"), target=-33.0, verdict="TEMP", status="PROTOTYPE",
+       notes="Footstep marker (run lope): a padded paw thump and a claw tick. Rate-limit to the marker. TEMP: needs padded-paw Foley.")
 def ww_step(v, rs):
     pad = d.lp(m.wood_knock(rs, 300 * rs.uniform(0.9, 1.1), 0.35, 0.15, 0.7), 1800, 2)
     claw = m.bone_clack(rs, 2600 * rs.uniform(0.9, 1.1), 0.03, 0.4)
@@ -83,8 +83,8 @@ def ww_step(v, rs):
     return d.mix((pad, 0, 0.8), (dirt, 0, 0.6), (claw, 0.012, 0.2))
 
 
-@sound("SPK_MON_Witch_Footstep", step("witch"), target=-34.0, verdict="KEEP",
-       notes="Footstep marker f0/f8: a scuttle under the robe: a robe swish and a soft heel tap.")
+@sound("SPK_MON_Witch_Footstep", step("witch"), target=-34.0, verdict="TEMP", status="PROTOTYPE",
+       notes="Footstep marker f0/f8: a scuttle under the robe: a robe swish and a soft heel tap. TEMP: needs robe and soft-shoe Foley.")
 def wi_step(v, rs):
     robe = m.cloth(rs, 0.12, 1700, 30)
     tap = d.lp(m.wood_knock(rs, 640 * rs.uniform(0.9, 1.1), 0.4, 0.12, 0.6), 3000, 2)

@@ -226,9 +226,9 @@ def return_social(v, rs):
 MAP = {"group": "Music", "folder": "match", "spatial": False, "status": "REVIEW", "priority": "P1"}
 
 
-@sound("SPK_MAP_CS_IntroSting", MAP, verdict="KEEP", target=-19.0,
+@sound("SPK_MAP_CS_IntroSting", MAP, verdict="TEMP", status="PROTOTYPE", target=-19.0,
        notes="Slot intro_sting (bus music, t=0.2 of crooked_suburb_intro): a short storybook "
-       "opening on plucks, a low mallet and a breathy woodwind colour. 3 s.")
+       "opening on plucks, a low mallet and a breathy woodwind colour. 3 s. TEMP: music sting sketch; a composer replaces it.")
 def cs_intro(v, rs):
     root = m.mallet(rs, hz("D2") * 2, 3.0, 0.35)
     line = [("A3", 0.0), ("D4", 0.22), ("E4", 0.44), ("F#4", 0.66), ("G#4", 0.88), ("A4", 1.1)]
@@ -259,9 +259,9 @@ def cs_bell_stinger(v, rs):
     return _room(d.mix((b, 0, 0.8), (hi, 0.0, 0.15)), 0.18, "hall")
 
 
-@sound("SPK_MAP_CS_OutroSting", MAP, verdict="KEEP", target=-20.0,
+@sound("SPK_MAP_CS_OutroSting", MAP, verdict="TEMP", status="PROTOTYPE", target=-20.0,
        notes="Slot outro_sting (bus music, outro t=0): the intro phrase answered downward, settling "
-       "on D. 2.5 s.")
+       "on D. 2.5 s. TEMP: music sting sketch; a composer replaces it.")
 def cs_outro(v, rs):
     line = [("A4", 0.0), ("G#4", 0.2), ("F#4", 0.4), ("E4", 0.6), ("D4", 0.85)]
     pl = d.mix(*[(m.pluck(rs, hz(n), 1.2, 0.4), t, 0.45) for n, t in line])
