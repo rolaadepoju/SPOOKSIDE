@@ -13,6 +13,7 @@
 --
 -- Pre-Figma runtime layout (Midnight Paper & Ink tokens); Figma P0-4, P0-6, P0-9, P0-10 replace it.
 
+local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,6 +23,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MonsterCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("MonsterCatalog"))
 local AttackCatalog = require(Shared.Catalog:WaitForChild("AttackCatalog"))
 local SliceViews = require(Shared:WaitForChild("UX"):WaitForChild("SliceViews"))
+local Simulation = require(Shared:WaitForChild("Gameplay"):WaitForChild("Simulation"))
 
 local Theme = require(script.Parent.Parent.Theme)
 local Kit = require(script.Parent.Parent.Kit)
@@ -380,6 +382,18 @@ local function updateKeepHud()
 		hud.barFill.BackgroundColor3 = if view.carrying then C.pumpkin500 else C.candle400
 	end
 	hud.carry.Visible = view.carrying
+	if view.carrying then
+		-- The Lit Fuse in words for the carrier (the pumpkin itself glows; never a number).
+		local fuse = 0
+		for _, tagged in CollectionService:GetTagged(Simulation.OBJECTIVE_TAG) do
+			local stage = tagged:GetAttribute("fuse")
+			fuse = if typeof(stage) == "number" then stage else 0
+		end
+		hud.carry.Text = if fuse >= 3
+			then "It's about to burst!"
+			elseif fuse >= 2 then "It's heating up!"
+			else "You've got the pumpkin! Keep it!"
+	end
 	for index = 1, 3 do
 		local row = view.rows[index]
 		hud.top[index].Text = if row

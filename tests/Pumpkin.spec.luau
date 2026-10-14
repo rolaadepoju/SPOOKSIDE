@@ -188,4 +188,19 @@ return {
 		Expect.equal(PossessionTracker.gain(t, 1, 1.5, KeepThePumpkin), "grab")
 		Expect.equal(PossessionTracker.stats(t, 1).steals, 0)
 	end,
+
+	["the fuse is presented as four stages, rising with heat, never as a number"] = function()
+		Expect.equal(LitFuse.stage(0), 0, "cold")
+		Expect.equal(LitFuse.stage(0.01), 0)
+		Expect.equal(LitFuse.stage(0.3), 1, "warming")
+		Expect.equal(LitFuse.stage(0.6), 2, "hot")
+		Expect.equal(LitFuse.stage(0.95), 3, "about to burst")
+		Expect.equal(LitFuse.stage(1), 3)
+		local last = 0
+		for i = 0, 100 do
+			local stage = LitFuse.stage(i / 100)
+			Expect.truthy(stage >= last, "never falls as heat rises")
+			last = stage
+		end
+	end,
 }

@@ -79,6 +79,21 @@ function LitFuse.fraction(state: State, config: Config): number
 	return math.clamp(state.heat / config.FUSE_TIME, 0, 1)
 end
 
+-- The presentation stage of a heat fraction (0..1): 0 cold, 1 warming, 2 hot, 3 about to burst.
+-- The only fuse state the server replicates (on the objective, "fuse"): enough for the carried
+-- pumpkin to show its heat building, never the raw heat or a number (art bible §6).
+LitFuse.STAGE_THRESHOLDS = table.freeze({ 0.02, 0.5, 0.8 })
+
+function LitFuse.stage(fraction: number): number
+	local stage = 0
+	for index, threshold in LitFuse.STAGE_THRESHOLDS do
+		if fraction >= threshold then
+			stage = index
+		end
+	end
+	return stage
+end
+
 -- Forgets saved records that can no longer be restored, so long matches don't accumulate them.
 function LitFuse.prune(state: State, now: number, config: Config)
 	for key, record in state.records do

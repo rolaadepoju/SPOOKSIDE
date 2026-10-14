@@ -35,6 +35,20 @@ Rules.state = {
 -- Scoring and the Lit Fuse run only while the match is Live. The match service closes the gate
 -- outside Live (warm-up, presentation phases); harnesses without a match service leave it open.
 local active = true
+local publishedFuse = -1
+
+-- The carried pumpkin's Lit Fuse stage, replicated on the objective (LitFuse.stage): 0 whenever
+-- nobody carries it or scoring is closed. Written only when it changes.
+local function publishFuse(stage: number)
+	if stage == publishedFuse then
+		return
+	end
+	local obj = Context.objective
+	if obj then
+		publishedFuse = stage
+		obj.part:SetAttribute("fuse", stage)
+	end
+end
 
 function Rules.setActive(on: boolean)
 	active = on
@@ -45,6 +59,7 @@ function Rules.isActive(): boolean
 end
 
 function Rules.reset()
+	publishedFuse = -1 -- republish the stage on the next step
 	local state = Rules.state
 	table.clear(state.scores)
 	LitFuse.reset(state.fuse)
@@ -110,6 +125,7 @@ end
 -- Possession scoring and the Lit Fuse, once per server step.
 function Rules.step(now: number, deltaTime: number)
 	if not active then
+		publishFuse(0)
 		return
 	end
 	local mode = Context.mode
@@ -164,10 +180,12 @@ function Rules.step(now: number, deltaTime: number)
 	end
 
 	if holder == 0 then
+		publishFuse(0)
 		return
 	end
 	local carrier = Context.actors[holder]
 	if not carrier then
+		publishFuse(0)
 		return
 	end
 	local rate = PhaseGlide.heatRate(carrier, now)
@@ -184,6 +202,11 @@ function Rules.step(now: number, deltaTime: number)
 	if LitFuse.advance(fuse, deltaTime, rate, mode :: any) then
 		burst(carrier, now)
 	end
+	publishFuse(
+		if Objective.holderId() == holder
+			then LitFuse.stage(LitFuse.fraction(fuse, mode :: any))
+			else 0
+	)
 end
 
 -- 0..1 fuse heat for presentation (never shown as a number).
