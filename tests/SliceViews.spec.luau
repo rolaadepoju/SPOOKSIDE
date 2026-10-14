@@ -131,4 +131,27 @@ return {
 			{ "Ranked isn't open in this test yet." }
 		)
 	end,
+
+	["every reason PLAY can fail with has its own player copy"] = function()
+		local ErrorCodes = require(game:GetService("ReplicatedStorage").Shared.Platform.ErrorCodes)
+		local fallback = SliceViews.errorText(nil)
+		for _, reason in
+			{
+				"full",
+				"noRoomForParty",
+				"ending",
+				"joinCutoff",
+				"notJoinable",
+				"stale",
+				"notCasual",
+				"contentDisabled",
+				"modeMismatch",
+				"noPlayableMap",
+				"modeUnavailable",
+			}
+		do
+			local code = ErrorCodes.fromReason("casual", reason)
+			Expect.truthy(SliceViews.errorText(code) ~= fallback, reason .. " → " .. code)
+		end
+	end,
 }

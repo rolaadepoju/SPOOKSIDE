@@ -61,7 +61,10 @@ function PlatformClient.on(topic: string, callback: (any) -> ())
 	end
 	connecting = true
 	task.spawn(function()
-		local folder = remotes(false) or ReplicatedStorage:WaitForChild("PlatformRemotes")
+		-- An explicit timeout: places without the platform (local test places) never get the remotes,
+		-- and the listeners simply stay idle there instead of warning about an infinite yield.
+		local folder = remotes(false)
+			or ReplicatedStorage:WaitForChild("PlatformRemotes", math.huge)
 		local event: any = folder:WaitForChild("PlatformPush")
 		event.OnClientEvent:Connect(function(name: string, data: any)
 			for _, fn in listeners[name] or {} do

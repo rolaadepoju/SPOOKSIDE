@@ -32,6 +32,7 @@ local ERRORS: { [string]: string } = {
 	NOT_AVAILABLE_HERE = "Not available here.",
 	REQUEST_INVALID = "That didn't work. Try again.",
 	QUEUE_NOT_ELIGIBLE = "Not unlocked yet.",
+	QUEUE_MODE_UNAVAILABLE = "That mode isn't open right now.",
 }
 
 function SliceViews.errorText(code: string?): string
