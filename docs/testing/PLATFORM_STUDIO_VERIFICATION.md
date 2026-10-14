@@ -159,6 +159,26 @@ Each place was checked after reopening:
 
 Manage Audience still reads "Only available to you and your collaborators".
 
+**Republished twice more (2026-10-14):** about 07:15 CDT from `60ff814`, then about 07:30 CDT from `8fa145f`. These add:
+
+- the group post-match return (review P2-1);
+- menus that keep gamepad focus inside and return it on close (P2-9);
+- the tutorial fix: a condition met early no longer sticks the tutorial;
+- the first-pick fix: never used up by the loadout screen, and closed when the server has a pick.
+
+Each place was checked after reopening: ids, RolaWorks (Group) creator and every new code marker. In Studio on the published places:
+
+- **Beginner, fresh memory profile:** the first pick stays pending through Loadout. A real mouse click on Ghost closes it and applies Ghost, and at Live gameplay input is on.
+- **Hub:**
+  - a real click opens the Locker panel, which is a stop-at-edge selection group;
+  - Close shuts it;
+  - PLAY by click shows "Couldn't reach the game right now. Try again." (Studio cannot reserve).
+  - Gamepad B cannot be simulated in Studio (core-bound key), so B = Back remains code-checked.
+
+Manage Audience still reads "Only available to you and your collaborators".
+
+**Full tutorial, real keyboard input (production test place, `60ff814`):** all 10 stages over three rounds, to `tutorial_complete`, with 0 errors. This run found the stuck Lit Fuse stage, now fixed.
+
 **Not run (needs a live Roblox client; the developer's step):**
 
 - Router → Hub at Level 5 and the graduation sequence.
