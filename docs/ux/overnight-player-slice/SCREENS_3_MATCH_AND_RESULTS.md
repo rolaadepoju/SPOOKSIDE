@@ -9,7 +9,7 @@ Screens here: `HUD-K` Keep HUD (with `TIP-*` and `JIP-03` slots) · `PM-01` Endi
 Server phases and default durations (`MatchLifecycle.DEFAULT_DURATIONS`, I). The UI reads `ReplicatedStorage.MatchState` `Phase` and `PhaseEndsAt` (server wall time) and never hardcodes a number below.
 
 ```
-Live ≤ 240 s (or first carrier to 45 s of possession)
+Live ≤ 240 s by default (DevLiveSeconds off the platform: 40 s on the dev Beginner yard), or first carrier to 45 s
  → Ending 1 s      result frozen; settlement starts on its own thread      PM-01 stamp
  → Outro 5 s       Crooked Suburb outro (authored 4.2 s, then held black)  PM-05 chip
  → Podium 7 s                                                             PM-10 Top 3
@@ -60,7 +60,7 @@ Unchanged from [FTUE_AND_BEGINNER](../FTUE_AND_BEGINNER.md) §5 except: tips run
 | **Primary action** | None. |
 | **Secondary actions** | None. |
 | **Copy** | `pm.time` "TIME!" · `pm.winner` "WINNER!" · `pm.winnerName` "{name}" (second line) · fallback `pm.over` "MATCH OVER!" when the winner is not known. |
-| **Error state** | Winner not published (M): show `MATCH OVER!`. Aborted (`Completion == "aborted"`, Ranked only): skip to `PM-37` "Match cancelled. Nothing was lost." |
+| **Error state** | Winner not published (M): show `MATCH OVER!`. Aborts happen only from `Waiting` straight to `Closed` (Ranked load timeout), so this screen never sees one; `PM-37` shows at `Closed`. |
 | **Controller** | No nodes. Inputs pressed during the stamp do not carry into the next screen. |
 | **Landscape phone** | Stamp centred at `type/display-xl` (40 pt), name at `heading-m`, both inside the safe area. |
 | **Accessibility** | Reduced Flash: no darken frame, stamp only. Reduced Motion: stamp appears without overshoot. Sound (bell) has a caption with Subtitles on. |
@@ -126,13 +126,13 @@ Unchanged from [FTUE_AND_BEGINNER](../FTUE_AND_BEGINNER.md) §5 except: tips run
 
 | Field | Spec |
 |---|---|
-| **Purpose** | Show what this match earned, honestly and quickly, and celebrate level-ups. Rewards are already saved; this only reveals them. |
+| **Purpose** | Show what this match earned, honestly and quickly, and celebrate level-ups. Settlement started at `Ending` and is normally saved before this screen appears; the screen only reveals. |
 | **Player state** | Phase `Rewards` (8 s, may hold ≤ 30 s while settlement finishes), or reached early by local skip. |
 | **Hierarchy** | Reveal order (LOCKED): XP bar (+ amount, level number) → Coins (stamps into the chip) → placement/objective breakdown (on focus/Details) → Monster Mastery candle row (+ amount) → Level Up stamp if any → `PM-30g` graduation beat if Level 5 was crossed in a Beginner match. **Hidden in the slice:** Pass XP (no pass runs), challenges and playtime lines unless their flags are on. Withheld reasons replace the lines when the player earned nothing. |
 | **Primary action** | **Continue** (or wait). |
 | **Secondary actions** | A / tap advances one beat; hold 0.5 s skips to the end state. |
 | **Copy** | `pm.xp` "+{n} XP" · `pm.coins` "+{n} Coins" · `pm.mastery` "+{n} {monster} Mastery" · `pm.levelUp` "LEVEL {n}" · `pm.rankedGoal` "Level 10 opens Ranked" (only below 10 and only after graduation) · `pm.coinsNote` "Save Coins for attacks and style, coming soon." (first results only) · `pm.withheld.left`, `pm.withheld.passive` · `pm.saving` "Saving your rewards…" · `pm.nextIn` "Next game options in {time}". |
-| **Error state** | Deadline in the past (settlement hold): show `pm.saving` with the blinking-eyes mark instead of a countdown (OPS-09). Summary missing for this player (relay, or publication not built): one line "Rewards added" and no numbers (results already committed server-side; nothing is lost). Custom (not in the slice): `pm.custom`. |
+| **Error state** | Deadline in the past (settlement hold): show `pm.saving` with the blinking-eyes mark instead of a countdown (OPS-09). Summary missing for this player (relay, or publication not built): one line "Rewards added" and no numbers (settlement runs server-side whatever the screen does; nothing is lost). Custom (not in the slice): `pm.custom`. |
 | **Controller** | Initial focus **Continue**; Back does nothing (server-paced, timed). A advances a beat; hold A skips all. |
 | **Landscape phone** | One column of lines in the centre-left 60%; Coins chip top-right animates the stamp; Continue in the right thumb zone. Compact card after the first 5 official matches: all lines count up together (≤ 2 s). |
 | **Accessibility** | Every amount is text; bars also show "320 / 450 XP". Reduced Motion: final values set with one stamp, no count-ups. Reduced Flash: no ink-darken on stamps. Sounds (coin clinks ≤ 6, level bell) all have visual twins; captions with Subtitles on. |
@@ -150,7 +150,7 @@ Unchanged from [FTUE_AND_BEGINNER](../FTUE_AND_BEGINNER.md) §5 except: tips run
 |---|---|
 | **Purpose** | One obvious next step that keeps the player playing, with an equally clear way back to the Hub. |
 | **Player state** | Phase `Closed`; staging push `postMatch { options, returnsAt }` (I on a configured Match place). `returnsAt` = `Closed` + 45 s (TUNABLE). |
-| **Hierarchy** | 1. **Play again** (primary, right / A). 2. **Back to Hub** (secondary, left / B). 3. Line under them: "Back to the Hub in 0:24" (from `returnsAt`). 4. Party member variant: buttons replaced by "Waiting for your party leader…" + **Leave party**. |
+| **Hierarchy** | 1. **Play again** (primary, right / A). 2. **Back to Hub** (secondary, left / B). 3. Line under them: "Back to the Hub in 0:24" (from `returnsAt`). 4. Party member variant (once the runtime can tell, OPS-40): buttons replaced by "Waiting for your party leader…" + **Leave party**. |
 | **Primary action** | **Play again** → the client marks "play again" for the Hub (see "Carrying the choice") and sends `hub.return`; the card becomes "Finding your next game…". |
 | **Secondary actions** | **Back to Hub** → `hub.return` with no mark. Doing nothing → automatic return at `returnsAt` with no mark (normal Hub arrival). |
 | **Copy** | `pm.playAgain` "Play again" · `pm.backHub` "Back to Hub" · `pm.returning` "Back to the Hub in {time}" · `pm.findingNext` "Finding your next game…" · `pm.waitLeader` "Waiting for your party leader…" · `pa.leave` "Leave party". |
@@ -159,7 +159,7 @@ Unchanged from [FTUE_AND_BEGINNER](../FTUE_AND_BEGINNER.md) §5 except: tips run
 | **Landscape phone** | Both buttons ≥ 56 pt in the right thumb zone, Play again rightmost; the countdown line above them; the results summary stays visible behind on the left. |
 | **Accessibility** | The countdown is text (no shrinking ring only). The primary is distinguished by fill and position, not colour alone. Reduced Motion: no button deal-in. |
 | **Transition in / out** | In: replaces `PM-30` at `Closed`. Out: ink wipe into the travel card (`LD-04` "Heading back to the Hub…"); on Hub arrival with the mark → `HUB-11P`. |
-| **Runtime data** | `staging` push `postMatch` with `options` and `returnsAt` (I); `hub.return` (I, any phase on a Match place); `teleportFailed` push (I). Party role from `query.state.party` (I, valid on every role). |
+| **Runtime data** | `staging` push `postMatch` with `options` and `returnsAt` (I); `hub.return` (I, any phase on a Match place); `teleportFailed` push (I). Party role: **M** on Match servers (they never adopt parties, so `query.state.party` is nil and `party.leave` answers `PARTY_NOT_MEMBER`, OPS-40); until then every player sees both buttons. `hub.return` pushes no staging, so `LD-04` is shown locally on the press. |
 | **Analytics** | Proposed `ux_post_match_choice { matchType, choice (playAgain/hub/auto), secondsToChoose }`. |
 
 ### Carrying the choice across the teleport
@@ -168,6 +168,8 @@ The Hub must know the arrival came from **Play again**. Two ways; the first need
 
 1. **Client-carried (recommended for the slice):** before sending `hub.return`, the Match client stores a short-lived marker in a client-side teleport setting that survives teleports within the same game session; the Hub client reads and clears it on arrival. **Verify the exact API in the current Roblox documentation and in Studio before building** (the candidate is `TeleportService:SetTeleportSetting` / `GetTeleportSetting`). It carries no authority: the Hub still sends a normal `casual.join` that the server validates.
 2. **Server-carried (later, runtime lane):** `hub.return { playAgain = true }` makes the Match server teleport with purpose `playAgain`, and the Hub's arrival push carries it. Needs `Intents` schema, `MatchHandlers`, `PlatformRuntime` changes (owned by the local lane).
+
+The teleport data's `purpose` (probably readable by the arriving client, OPS-45) cannot tell the two choices apart today: `hub.return` and the automatic return both use `results`.
 
 ## HUB-11P Play Again arrival (Hub)
 
@@ -189,11 +191,11 @@ The Hub must know the arrival came from **Play again**. Two ways; the first need
 
 ## BEG-04 Beginner post-match (Beginner place)
 
-The Beginner place publishes **no** staging pushes and runs one match per server (I). After `Closed`, Level 1–4 players stay on that server indefinitely; Level 5+ are teleported to the Hub within about 2 s (graduation). So:
+The Beginner place publishes **no** staging pushes and runs one match per server (I). After `Closed`, Level 1–4 players stay on that server indefinitely (read-only profiles are sent to the Hub whenever no match runs); Level 5+ are teleported to the Hub within about 2 s (graduation). So:
 
 | Option | Behaviour |
 |---|---|
-| **Play again** (primary) | `beginner.next` → a fresh public Beginner server (allowed in `Waiting` or `Closed`, I). Card: "Finding your next match…". |
+| **Play again** (primary) | `beginner.next` → a public Beginner server Roblox picks (allowed in `Waiting` or `Closed`, I); not guaranteed fresh, it may be one whose single match already closed (OPS-42). Card: "Finding your next match…". |
 | **Back to Yard** (secondary) | Dismiss results; `BEG-01` with PLAY (which also calls `beginner.next` while this server has no next match). |
 | Party member | "Your party leader picks the next match" (`PARTY_NOT_LEADER`). |
 | Graduation pending | Both replaced by `GRAD-00`. |

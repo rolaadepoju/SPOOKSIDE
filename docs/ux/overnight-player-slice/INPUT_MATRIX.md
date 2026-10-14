@@ -50,9 +50,9 @@ Touch buttons exist as slots in data but are not bound until the production HUD 
 | `PM-20` scoreboard | `ownRow` | ownRow ↔ continue | none (server-paced) | Enter = Continue | 16 rows fit without horizontal scroll; Continue bottom-right | A Continue | Must be suspended |
 | `PM-30` rewards | `continue` | single | none (server-paced) | Enter advances a beat | Lines centre-left, Continue bottom-right | A advances; hold A skips | Must be suspended |
 | `PM-40` decision | `primary` (Play again) | primary ↔ secondary | focus → secondary | Click; Enter = primary | Both ≥ 56 pt bottom-right, primary rightmost | A primary, B moves to secondary | Must be suspended |
-| `PM-40-member` | `leaveParty` | single | none (leader decides; auto-return) | Click | Bottom-right | A | Must be suspended |
+| `PM-40-member` (future, OPS-40) | `leaveParty` | single | none (leader decides; auto-return) | Click | Bottom-right | A | Must be suspended |
 | `BEG-04` | `primary` (Play again) | primary ↔ secondary | focus → secondary | as `PM-40` | as `PM-40` | as `PM-40` | Must be suspended |
-| `GRAD-00` (after failures) | `retry` | single | close → `BEG-01` | Enter | Try again bottom-right | A | Live in First Haunt behind the card |
+| `GRAD-00` / `LD-GRAD` | none | none | ignored (the server retries the trip itself) | ignored | ignored | ignored | Must be suspended |
 | `GRAD-01` sequence | none | none | any button skips after 1 s | any key | tap | any button | Must be suspended |
 | `ST-01` settings | first option of the tab (Sound → `master`) | vertical list; LB/RB tabs; Reset last | close → opener | Click, drag, arrows; Q/E tabs | Rows ≥ 48 pt; sliders with − / + ends ≥ 44 pt | D-pad; left/right adjusts in 10% steps | Suspended (overlay; the match keeps running) |
 

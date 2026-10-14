@@ -109,11 +109,11 @@ Gate, not a contradiction: **no production GUI before Figma approval**, and the 
 5. **Unfair starts**: whoever grabs the pumpkin during the intro starts `Live` already carrying it, because nothing sends it home.
 6. **PLAY says "Matches are resting" for everyone** until Crooked Suburb goes `live`.
 7. **PLAY bounces you back**: pressing PLAY late in the 20 s loadout (or off a portal snapshot up to 10 s old) can land you in the 16 s `Locked`…`Countdown` window, where Casual arrivals are refused and silently sent back to the Hub (OPS-36).
-8. **Ghost players get stuck on the attack lesson** if the tutorial ships with `AttackHit`; until hooks exist the FTUE is only a first pick plus tips.
-9. **New players stall in First Haunt**: one match per Beginner server, no timer in `Waiting`, no bots; a lone learner can wait indefinitely.
-10. **Joining in progress can pay nothing**: Casual admits joiners with 31–83 s left, below the 84 s earning threshold, so "Join now" ends in "this match didn't count" (C-59).
+8. **Friends get split up after every match**: a party is not carried through the Match server, so it is gone when everyone returns to the Hub (OPS-40). Closed-test players will mostly play in groups.
+9. **New players stall in First Haunt**: one match per Beginner server, no timer in `Waiting`, no bots, and `beginner.next` can land on another server whose match already closed (OPS-42); a lone learner can wait indefinitely.
+10. **Ghost players get stuck on the attack lesson** if the tutorial ships with `AttackHit`; until hooks exist the FTUE is only a first pick plus tips.
 
-Next in line: the Hub is a crowd of stock Roblox avatars (OPS-06), which undercuts graduation's "welcome to the real Spookside"; a 16-row scoreboard on a 640 × 360 phone; the Play Again marker relies on a client API still to be verified.
+Next in line: joining in progress can pay nothing (joiners admitted with 31–83 s left, below the 84 s earning threshold, C-59); the Hub is a crowd of stock Roblox avatars (OPS-06); read-only players see PLAY disabled in the Hub (OPS-37); a 16-row scoreboard on a 640 × 360 phone; the Play Again marker relies on a client API still to be verified.
 
 ### FIRST 10 UI COMPONENTS TO IMPLEMENT
 

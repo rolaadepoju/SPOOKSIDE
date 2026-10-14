@@ -52,19 +52,19 @@ GameplayController (prediction), DevChatController (DEV only).
 | Screen | Controller | Reads | Sends | Data status |
 |---|---|---|---|---|
 | `LD-01` loading | LoadingController | first successful `query.*`; `PROFILE_NOT_READY` answers | `query.state` / `query.hub` / `query.beginner` polls (≤ 1 / 2 s) | I (no push for readiness) |
-| `FTUE-02` first pick | BeginnerController | `MonsterCatalog`; `query.beginner.tutorial` | `RequestLoadout` (Waiting/Loadout only) → `loadout.save` (F-07) | **M** save outside a match |
+| `FTUE-02` first pick | BeginnerController | `MonsterCatalog`; `query.beginner.tutorial` | `RequestLoadout` (Waiting/Loadout, or one change after a late admission; answers ok even when the write is refused, OPS-43) → `loadout.save` (F-07) | **M** save outside a match |
 | `FTUE-L` lessons | BeginnerController | `query.beginner.tutorial { stage, index, total, progress }`; `InputBindings` | none (server-observed events) | **M** stage events (OPS-01) |
-| `BEG-01` Beginner HUD | BeginnerController | `query.beginner` (`next`, `levelsToGo`, `matchRunning`); `MatchState` | `beginner.next` | I |
-| `GRAD-00` / `LD-GRAD` | ResultsController / LoadingController | push `graduation { pending, leaving }`; push `teleportFailed` | `hub.return` (retry path) | I |
+| `BEG-01` Beginner HUD | BeginnerController | `query.beginner` (`next`, `levelsToGo`, `matchRunning`); `MatchState` | `beginner.next` | I (`next` is always `tutorial` today, OPS-44) |
+| `GRAD-00` / `LD-GRAD` | ResultsController / LoadingController | push `graduation { pending, leaving }`; push `teleportFailed` | none (the server re-sends the teleport every 2 s, OPS-41) | I |
 | `GRAD-01` | GraduationController | push `graduation { pending }`; `query.hub.arrival` | `graduation.complete` (once) | I |
 | `HUB-01` | HubController | `query.hub` (profile, currentGame, party, readOnly, actions) | `casual.join` | I |
 | `CG-10` / `HUB-11P` | HubController | `casual.join` answer; push `staging teleporting`; Play Again marker | `casual.join` | I (marker API: verify) |
-| `LD-02` / `LD-04` | LoadingController | push `staging` (`teleporting`, `returning`); `MapCatalog`/`ModeCatalog` | none | I |
+| `LD-02` / `LD-04` | LoadingController | push `staging` (`teleporting`; `returning` only on the 45 s auto-return, so after a Play again / Back to Hub press the client shows `LD-04` itself); `MapCatalog`/`ModeCatalog` | none | I |
 | `LS-01…05`, `JIP-01` | LoadoutController | `MatchState.Phase/PhaseEndsAt`; character `mon`/`atk`/`skn`; catalogs; push `staging quickLoadout` | `RequestLoadout` | I (ready signal **M**) |
 | `MT-01` | MapPresentationController (exists) + MatchFlowController | `MatchState` | none | I (Loading cover **M**) |
 | `HUD-K` | MatchHudController | `MatchState.PhaseEndsAt`; pumpkin `holder`; character `abCd`/`dCd` changes; **score snapshot (§4)** | none | **M** scores, heat |
 | `PM-01…30` | ResultsController | `MatchState.Completion`; **results publication (§4)** | none | **M** |
-| `PM-40` | ResultsController | push `staging postMatch { options, returnsAt }`; `query.state.party` | `hub.return`, `ranked.playAgain` (not in slice), `party.leave` | I |
+| `PM-40` | ResultsController | push `staging postMatch { options, returnsAt }`; party role (**M** on Match servers, OPS-40) | `hub.return`, `ranked.playAgain` (not in slice) | I (party variant M) |
 | `BEG-04` | ResultsController | `MatchState.Phase == Closed` | `beginner.next` | I |
 | `ST-01` | SettingsScreenController | `query.hub.settings` (Hub only) | `UpdateSettings` (Beginner/Match only) | **M** read/write elsewhere (OPS-08) |
 
@@ -135,3 +135,7 @@ rewards = {                                  -- per player, after settlement
 | Republish `PhaseEndsAt` when the Rewards hold extends it | `PM-30` (OPS-09) | M |
 | Hub social mode with monster presentation | `HUB-01` (OPS-06) | M |
 | `Beginner.MatchesPlayed` incremented at settlement | analytics, `Onboarding` (OPS-07) | M |
+| Parties survive a match (kept through the Match server, or re-formed on return) | playing together; the `PM-40` party variant (OPS-40) | M |
+| `RequestLoadout` reports a refused profile write | honest `FTUE-02` / `LS-01` saves (OPS-43) | M |
+| Admit Casual arrivals in `Locked`…`Countdown` as joiners | PLAY reliability (OPS-36) | M |
+| Back off the graduation re-send loop after repeated failures | `GRAD-00` (OPS-41) | M |

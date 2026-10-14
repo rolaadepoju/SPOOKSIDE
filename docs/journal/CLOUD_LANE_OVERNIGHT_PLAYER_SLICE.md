@@ -13,13 +13,17 @@ Dedicated report for the `cloud/overnight-player-slice-ux` lane (kept out of [[S
 
 ## Delivered
 
-- Screen-by-screen canonical spec for 19 P0 screens (13 fields each), component map with the runtime data contracts still missing, state diagrams (parsed with the Mermaid parser), slice copy deck with budgets, mobile/controller matrix, accessibility checklist, implementation order, contradictions (`OPS-01…36`), morning handoff.
+- Screen-by-screen canonical spec for 19 P0 screens (13 fields each), component map with the runtime data contracts still missing, state diagrams (parsed with the Mermaid parser), slice copy deck with budgets, mobile/controller matrix, accessibility checklist, implementation order, contradictions (`OPS-01…45`), morning handoff.
 - Code: `Countdown` (server-deadline timers), `FocusGraph` (focus-contract validator), `SliceFocusMaps` (contracts for every interactive slice screen), `MatchScreens` (phase/staging → screen, local skip rules, post-match decision). 29 specs.
 
 ## Findings that matter most
 
-- No results, scores or Lit Fuse heat reach clients; settings never apply on the client; gameplay input is live under every menu and B is also Dash; the pumpkin is not sent home at `Live`; Crooked Suburb is still `planned`, so PLAY cannot start a match; a Casual arrival during `Locked`…`Countdown` is bounced to the Hub silently (OPS-36); the tutorial is never fed and still waits for `AttackHit`.
+- No results, scores or Lit Fuse heat reach clients; settings never apply on the client; gameplay input is live under every menu and B is also Dash; the pumpkin is not sent home at `Live`; Crooked Suburb is still `planned`, so PLAY cannot start a match; a Casual arrival during `Locked`…`Countdown` is bounced to the Hub silently (OPS-36); the tutorial is never fed and still waits for `AttackHit`; parties do not survive a match (OPS-40); the graduation teleport is re-sent every 2 s forever on failure (OPS-41).
 - Since the reconciliation (`2bd7ab8`): the Hub no longer starts a match but now has no monster presentation at all (stock avatars); `PlaceConfig` holds real dev-universe ids.
+
+## Review
+
+An independent fact-check pass of every runtime claim in the pack against `src/` found about 30 corrections (code tables, read-only behaviour, `beginner.next` server choice, graduation retry loop, party scope on Match servers, live-config qualifiers); all were applied before the final push.
 
 ## Checks
 

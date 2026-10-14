@@ -154,7 +154,7 @@ export type DecisionFacts = {
 	place: Place,
 	flow: Staging.Flow?, -- from the staging push (Match servers)
 	options: { Staging.Option }?, -- `postMatch.options` (Match servers); nil on the Beginner place
-	partyMember: boolean?, -- in a party and not its leader
+	partyMember: boolean?, -- in a party and not its leader (Match servers cannot tell yet: OPS-40)
 	graduationPending: boolean?,
 }
 

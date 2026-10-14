@@ -22,7 +22,7 @@ No existing file changed. Merging is conflict-free. Not added on purpose (to avo
 ## Use these directly
 
 - `MatchScreens.screen(facts)` gives you the screen for any phase on a Match or Beginner place; it reuses `Staging.matchStage`, so client and server never disagree. Use the phase (instant) over staging (2 s tick).
-- `MatchScreens.decision(facts)` gives `PM-40`/`BEG-04` buttons exactly as the runtime allows: Casual Play Again = marker + `hub.return`; Beginner = `beginner.next`; party members wait.
+- `MatchScreens.decision(facts)` gives `PM-40`/`BEG-04` buttons exactly as the runtime allows: Casual Play Again = marker + `hub.return`; Beginner = `beginner.next`; party members wait (a Match server cannot tell who is in a party yet, OPS-40).
 - `SliceFocusMaps.get(id)` gives each interactive screen's initial focus, links and Back; `FocusGraph.problems` fails a bad contract in CI.
 - `Countdown.secondsLeft(MatchState.PhaseEndsAt, workspace:GetServerTimeNow())` for every timer.
 
@@ -35,6 +35,7 @@ No existing file changed. Merging is conflict-free. Not added on purpose (to avo
 5. Settings: gateway `settings.get`/`settings.update` (merge) on every role, `AmbienceVolume`, a client loader that calls `PresentationSettings.set`.
 6. Pumpkin heat stage attribute.
 7. `PhaseEndsAt` republish during the Rewards hold; `loadout.save`; tutorial stage events with `AttackDemonstrated`.
+8. Keep parties together through a match (OPS-40); make `RequestLoadout` report a refused save (OPS-43); back off the graduation re-send loop after repeated failures (OPS-41).
 
 ## Calls I made that you may want to overrule
 
@@ -47,13 +48,16 @@ No existing file changed. Merging is conflict-free. Not added on purpose (to avo
 | One "Reduced motion" toggle → `ReducedCameraMotion`, also used for UI motion | No new key; simpler for 9–15 | SCREENS_4 `ST-01` |
 | In First Haunt, console PLAY is via the View menu, not Y | Y is the monster attack where `GameplayInput` exists | SCREENS_1 `BEG-01` |
 | Removed `CG-04`, `CG-05`, `CG-09` and their copy | The client can never receive them | OPS-18 |
-| A few strings shortened to their budgets ("Back to Yard", "Try again", party toasts) | Button ≤ 14, toast ≤ 48 | COPY_DECK |
+| A few strings shortened to their budgets ("Back to Yard", party toasts) | Button ≤ 14, toast ≤ 48 | COPY_DECK |
+| `GRAD-00` has no retry button | The server re-sends the graduation teleport every 2 s; a client retry would collide, and Beginner PLAY cannot do it | SCREENS_1, OPS-41 |
+| The Hub follows `query.hub` and disables PLAY for read-only profiles | The view model says so, even though `casual.join` would accept them; decide which is intended | SCREENS_2, OPS-37 |
 
 ## Verify in Studio before relying on them (APIs I did not invent, but did not run)
 
 - A `ReplicatedFirst` loading script for `LD-01` (needs a project mapping) and `TeleportService`'s teleport GUI for travel cards.
 - A client-side teleport setting that survives teleports in one game session (candidate `TeleportService:SetTeleportSetting` / `GetTeleportSetting`) for the Play Again marker.
 - `ScreenGui.ScreenInsets` / top-bar inset behaviour on phones and consoles.
+- `TeleportService:GetLocalPlayerTeleportData()` for the arrival `purpose` the server already sends (OPS-45).
 - Whether the client can suspend the server-created `GameplayInput` context under Server Authority.
 - `GuiService` selection with automatic selection disabled, and the View button for the menu, on a real controller.
 

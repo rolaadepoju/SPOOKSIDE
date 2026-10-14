@@ -7,7 +7,7 @@
 -- maps each role to its GuiObject. A role marked `group` moves focus inside itself (a card rail)
 -- and is entered and left as one stop.
 --
--- Screens without focusable controls (loading cards, the Ending stamp, the outro chip, Top 3,
+-- Screens without focusable controls (loading and travel cards including GRAD-00, the Ending stamp, the outro chip, Top 3,
 -- the match transition and the Keep HUD in play) have no entry: any button there either does
 -- nothing or skips, as their screen specs say.
 
@@ -53,14 +53,6 @@ local SCREENS: { Screen } = {
 			help = { up = "settings" },
 		},
 		back = { kind = "close", target = "hud" },
-	},
-	{
-		-- Travel to the Hub failed three times: Back closes the card onto the Beginner HUD,
-		-- whose PLAY retries the same trip.
-		id = "GRAD-00",
-		initialFocus = "retry",
-		nodes = { retry = {} },
-		back = { kind = "close", target = "BEG-01" },
 	},
 	{
 		-- Hub menu (View/Back in the Hub). Only entries that work in the slice.

@@ -4,7 +4,7 @@ Every player-facing string the slice's screens use, with its key, its length bud
 
 Budgets (English characters; translations may run +35%): prompt ≤ 32 · stamp ≤ 22 · button ≤ 14 · tip/toast/inline ≤ 48 · banner ≤ 80 · card body ≤ 90. Every string below was counted against its budget.
 
-Names of monsters, attacks, maps and modes come from catalogs (`displayName`, `title`, `role`, `description`) and are localized there.
+Names of monsters, attacks, maps and modes come from catalogs (`displayName`, `title`, `role`, `description`). Today they are English literals in the catalogs; localization keys still need adding there (OPS-39).
 
 ## 1. Loading (`ld.*`)
 
@@ -75,9 +75,7 @@ Banned in every lesson string: "hit", "knock", "attack a scarecrow", "defeat", a
 | `grad.results.level` | Level 5! | stamp | KEPT (the number comes from `graduationLevel`) |
 | `grad.results.open` | Spookside is open. | toast | KEPT |
 | `grad.leaving` | Spookside is calling… | stamp | KEPT |
-| `grad.travelFailed` | Couldn't reach Spookside. | toast | NEW |
-| `grad.retry` | Try again | button | **CHANGED** ("Go to Spookside" is 15 characters, over budget; the line above says where) |
-| `grad.retryLine` | Spookside is waiting. | toast | NEW (Beginner HUD status line while graduation travel is pending after failures) |
+| `grad.travelFailed`, `grad.retry`, `grad.retryLine` | n/a | n/a | RETIRED (the server re-sends the graduation teleport every 2 s, so the card needs no retry, OPS-41) |
 | `grad.welcome` | WELCOME TO SPOOKSIDE | stamp | KEPT (20) |
 | `grad.welcome.sub` | You're one of us now. | toast | KEPT |
 | `grad.cta` | Play your first Spookside match | toast | KEPT |
@@ -116,7 +114,8 @@ Banned in every lesson string: "hit", "knock", "attack a scarecrow", "defeat", a
 | Key | String | Budget | Status |
 |---|---|---|---|
 | `ls.title` | Choose your monster | stamp | KEPT |
-| `ls.waiting` | Waiting for {n} more | toast | NEW |
+| `ls.waiting` | Waiting for more monsters… | toast | NEW |
+| `ls.here` | {n} here | caption | NEW |
 | `ls.startsIn` | Starts in {time} | toast | NEW |
 | `ls.ready` | READY | button | KEPT |
 | `ls.readyDone` | Ready! | stamp | NEW |
@@ -216,7 +215,7 @@ Banned in every lesson string: "hit", "knock", "attack a scarecrow", "defeat", a
 | `pm.returning` | Back to the Hub in {time} | toast | KEPT |
 | `pm.findingNext` | Finding your next game… | toast | KEPT |
 | `pm.waitLeader` | Waiting for your party leader… | toast | KEPT |
-| `pa.leave` | Leave party | button | NEW key (string from the full deck's party copy) |
+| `pa.leave` | Leave party | button | NEW key; hidden on Match servers until parties travel into matches (OPS-40) |
 | `pm.hubFailed` | Couldn't get you to the Hub. Trying again… | toast | NEW |
 
 ## 10. Errors (`err.*`)
@@ -227,11 +226,12 @@ Banned in every lesson string: "hit", "knock", "attack a scarecrow", "defeat", a
 | `err.loadingLong` | Still loading. Your progress is safe. | toast | NEW (`ERR-01b`) |
 | `err.profileUnavailable` | We couldn't load your SPOOKSIDE save. Your progress is safe. Please rejoin in a minute. (Ref {ref}) | kick | KEPT + ref (F-23) |
 | `err.sessionMoved` | You joined SPOOKSIDE somewhere else, so this session closed. Your progress is safe. (Ref {ref}) | kick | KEPT + ref (F-23) |
-| `err.readOnly` | Your progress can't save right now. You can still play. | banner | KEPT |
+| `err.readOnly.hub` | Your progress can't save right now. Try rejoining soon. | banner | NEW (Hub: the view model disables PLAY for read-only, OPS-37) |
+| `err.readOnly.play` | Your progress can't save right now. You can still play. | banner | KEPT (First Haunt and matches) |
 | `err.travelFailed` | Couldn't reach that game. Try again? | toast | KEPT |
 | `err.partyLeader` | Your party leader starts games. | toast | KEPT |
 | `err.partyBusy` | Someone in your party is busy. Try again soon. | toast | **CHANGED** (the old string is 52, over the 48 toast budget) |
-| `err.partyNoRoom` | No room for your whole party. Try again? | toast | NEW (`MATCH_FULL` for a party) |
+| `err.partyNoRoom` | n/a | n/a | RETIRED (`MATCH_FULL` does not reach `casual.join` callers in practice, OPS-18) |
 | `err.tooFast` | One sec… | button | KEPT |
 | `err.maintenance` | Spookside is getting a tune-up. Back soon. | toast | KEPT |
 | `err.generic` | Something went bump. Try again. | toast | KEPT |

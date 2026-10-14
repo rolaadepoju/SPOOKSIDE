@@ -9,7 +9,7 @@ Part of the [overnight player-slice spec](README.md). Use it as the review gate 
 | Setting (player label → key) | Must change | Where it matters most in the slice |
 |---|---|---|
 | **Reduced motion** → `ReducedCameraMotion` (also drives UI motion in the slice) | Camera glides → cuts or held stills; FOV punch off; slides → 150 ms fades; card flips → cross-fades; tilt animations stop (static tilt stays); count-ups → final value with one stamp; scale effects capped at 1.02; ink wipes → fades | `MT-01` intro, `GRAD-01` crossing, `PM-10` podium orbit, `PM-30` count-ups, `LS-01` card turns |
-| **Camera shake** → `CameraShake` 0–100% | Scales every camera impulse; 0% = none (Reduced motion forces 0) | Ink Snap impacts, Lit Fuse burst, heavy hits |
+| **Camera shake** → `CameraShake` 0–100% | Scales every camera impulse; 0% = none (Reduced motion forces 0). Today 0% also turns cinematic glides into cuts (OPS-38); shake should only scale shake | Ink Snap impacts, Lit Fuse burst, heavy hits |
 | **Reduced flash** → `ReducedFlash` | No ink-darken frame on stamps; glows at 50%; no pulsing (static glow); Ink Snap grade and light pulse off (I in `Effects`) | `PM-01` stamp, level-up stamps, claim glows, Lit Fuse burst, `JIP` shimmer |
 | **Subtitles** → `Subtitles` | A caption line for every meaningful sound: bell, countdown ticks, last-30-s sting, Lit Fuse heat and burst, crowd/lanterns in graduation | `HUD-K`, `MT-01`, `GRAD-01`, `PM-*` |
 | **UI size** → `UIScale` 0.8–1.4 | Multiplies every ScreenGui on top of automatic scaling; panels clamp so Close, tabs and primary buttons stay on screen | Every screen; check at 0.8 and 1.4 |

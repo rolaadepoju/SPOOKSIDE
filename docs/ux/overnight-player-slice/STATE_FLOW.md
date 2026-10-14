@@ -26,7 +26,7 @@ flowchart TD
     end
 
     G0 -->|"teleport, purpose graduation"| HG
-    G0 -->|"3 failed attempts"| BH
+    G0 -.->|"attempt fails: server re-sends every 2 s"| G0
 
     subgraph Hub["Hub place"]
       HG[GRAD-01 ≤ 8 s] -->|"graduation.complete once"| H
@@ -103,7 +103,7 @@ Rules the machine enforces (see `tests/PlayerSliceScreens.spec.luau`):
 flowchart LR
     C([Closed]) --> GP{graduation pending?}
     GP -->|yes| G[GRAD-00: no buttons]
-    GP -->|no| PM{party member?}
+    GP -->|no| PM{"party member? (not detectable on Match servers yet)"}
     PM -->|yes| W["Waiting for your party leader… + Leave party"]
     PM -->|no| PL{place}
     PL -->|Beginner| BG["Play again → beginner.next · Back to Yard"]
@@ -129,7 +129,7 @@ stateDiagram-v2
     Pending --> Results: match finishes (PM-30g in Rewards)
     Results --> Leaving: Closed (GRAD-00, push graduation leaving)
     Leaving --> Travel: teleport, purpose graduation (≤ 3 attempts)
-    Travel --> Leaving: all attempts failed (Try again)
+    Travel --> Leaving: attempts fail, server re-sends on its next 2 s tick
     Travel --> Sequence: Hub arrival, push graduation pending
     Pending --> Sequence: next join (Router routes Level ≥ 5 to the Hub)
     Sequence --> Graduated: graduation.complete (end or skip)

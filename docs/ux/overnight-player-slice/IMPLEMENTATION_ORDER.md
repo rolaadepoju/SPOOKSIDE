@@ -24,6 +24,7 @@ Without these, the loop's screens can only show placeholders. In order of how mu
 | 0.7 | Republish `PhaseEndsAt` when the Rewards hold extends | `PM-30` timer honesty | OPS-09 | No past deadline on screen during a slow save |
 | 0.8 | `loadout.save` on every role | `FTUE-02`, a later Hub Locker | F-07 | First pick saved before any match and used at the first lock |
 | 0.9 | Tutorial stage events incl. `AttackDemonstrated` per attack | `FTUE-L` | OPS-01 | Each monster completes the attack lesson; the second completed use always counts |
+| 0.10 | Parties survive a match | playing together; the `PM-40` party variant | OPS-40 | A party of 3 plays a Casual match and is still a party back in the Hub; members see "Waiting for your party leader…" |
 
 ## Step 1: client foundations (allowed now; pure parts already on this branch)
 
