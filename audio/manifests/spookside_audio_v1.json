@@ -4933,6 +4933,140 @@
    "notes": "3rd doorway rises: a soft creak, one candle lights, a plucked D-A dyad and a paper rank stamp."
   },
   {
+   "id": "SPK_MON_Ghost_Footstep",
+   "event": "MON_Ghost_Footstep",
+   "category": "SFX",
+   "folder": "monsters/ghost",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.52,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 6,
+   "rolloffMax": 70,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_MON_Ghost_Footstep",
+   "variants": 4,
+   "pitchRange": [
+    0.94,
+    1.06
+   ],
+   "loudnessTarget": {
+    "lufs": -37.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "monsters/ghost/SPK_MON_Ghost_Footstep_01_v01.wav",
+     "sha256": "7bc6250cf144537f",
+     "metrics": {
+      "duration_s": 0.52,
+      "channels": 1,
+      "peak_dbfs": -24.67,
+      "true_peak_dbtp": -24.57,
+      "rms_dbfs": -43.72,
+      "crest_db": 18.8,
+      "lufs_m_max": -37.0,
+      "lufs_i": null,
+      "dc_offset": 5.92e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 3.0,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.001,
+      "phone": 0.768,
+      "presence": 0.211,
+      "air": 0.02,
+      "centroid_hz": 3273
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "monsters/ghost/SPK_MON_Ghost_Footstep_02_v01.wav",
+     "sha256": "7f94e83b67e4583b",
+     "metrics": {
+      "duration_s": 0.52,
+      "channels": 1,
+      "peak_dbfs": -25.29,
+      "true_peak_dbtp": -25.16,
+      "rms_dbfs": -43.52,
+      "crest_db": 18.1,
+      "lufs_m_max": -37.0,
+      "lufs_i": null,
+      "dc_offset": 5.9e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 2.6,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.001,
+      "phone": 0.747,
+      "presence": 0.229,
+      "air": 0.023,
+      "centroid_hz": 3182
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "monsters/ghost/SPK_MON_Ghost_Footstep_03_v01.wav",
+     "sha256": "a989aee1cd2ca6a3",
+     "metrics": {
+      "duration_s": 0.52,
+      "channels": 1,
+      "peak_dbfs": -25.47,
+      "true_peak_dbtp": -25.22,
+      "rms_dbfs": -43.59,
+      "crest_db": 17.9,
+      "lufs_m_max": -37.0,
+      "lufs_i": null,
+      "dc_offset": 5.92e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 3.1,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.001,
+      "phone": 0.767,
+      "presence": 0.214,
+      "air": 0.019,
+      "centroid_hz": 3124
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "monsters/ghost/SPK_MON_Ghost_Footstep_04_v01.wav",
+     "sha256": "59b71d838120ce3c",
+     "metrics": {
+      "duration_s": 0.52,
+      "channels": 1,
+      "peak_dbfs": -23.89,
+      "true_peak_dbtp": -23.78,
+      "rms_dbfs": -43.58,
+      "crest_db": 19.5,
+      "lufs_m_max": -37.0,
+      "lufs_i": null,
+      "dc_offset": 5.93e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 2.6,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.001,
+      "phone": 0.747,
+      "presence": 0.229,
+      "air": 0.023,
+      "centroid_hz": 3246
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/presentation.py::gh_step (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "The Ghost floats, so no step: a faint glass breath on the run cycle (audio-brief CH-03). Quietest of the four; drop it entirely if it clutters."
+  },
+  {
    "id": "SPK_MON_Ghost_Phase_End",
    "event": "MON_Ghost_Phase_End",
    "category": "SFX",
@@ -5166,6 +5300,317 @@
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
    "notes": "At WindupStart (PhaseStart lands at 0.1 s): an anticipation squash, then the body stretches like taffy in soft glass while the air pulls in. Satisfying on its own: no hit needed."
+  },
+  {
+   "id": "SPK_MON_Ghost_ResultPose",
+   "event": "MON_Ghost_ResultPose",
+   "category": "SFX",
+   "folder": "monsters/ghost",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.476,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -22.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "monsters/ghost/SPK_MON_Ghost_ResultPose_v01.wav",
+     "sha256": "e04811454ba048f0",
+     "metrics": {
+      "duration_s": 1.476,
+      "channels": 1,
+      "peak_dbfs": -14.41,
+      "true_peak_dbtp": -14.4,
+      "rms_dbfs": -30.37,
+      "crest_db": 15.4,
+      "lufs_m_max": -22.0,
+      "lufs_i": -26.6,
+      "dc_offset": 6.55e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 1.0,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.042,
+      "phone": 0.94,
+      "presence": 0.017,
+      "air": 0.001,
+      "centroid_hz": 1126
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/presentation.py::ghost_result (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Ghost strikes its Top 3 / results pose: the leitmotif, a rank stamp and a plucked D chord."
+  },
+  {
+   "id": "SPK_MON_Ghost_Select",
+   "event": "MON_Ghost_Select",
+   "category": "UI",
+   "folder": "monsters/ghost",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.454,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -25.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "monsters/ghost/SPK_MON_Ghost_Select_v01.wav",
+     "sha256": "2dca45089ab6978c",
+     "metrics": {
+      "duration_s": 1.454,
+      "channels": 1,
+      "peak_dbfs": -19.51,
+      "true_peak_dbtp": -19.37,
+      "rms_dbfs": -33.18,
+      "crest_db": 13.2,
+      "lufs_m_max": -25.0,
+      "lufs_i": -29.4,
+      "dc_offset": 1.58e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.003,
+      "phone": 0.992,
+      "presence": 0.005,
+      "air": 0.0,
+      "centroid_hz": 1067
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/presentation.py::ghost_select (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Ghost card chosen in loadout / Locker, layered with SPK_UI_Select: the Ghost's leitmotif."
+  },
+  {
+   "id": "SPK_MON_Ghost_Spawn",
+   "event": "MON_Ghost_Spawn",
+   "category": "SFX",
+   "folder": "monsters/ghost",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.505,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 10,
+   "rolloffMax": 140,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -23.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "monsters/ghost/SPK_MON_Ghost_Spawn_v01.wav",
+     "sha256": "19374c032851e604",
+     "metrics": {
+      "duration_s": 1.505,
+      "channels": 1,
+      "peak_dbfs": -16.46,
+      "true_peak_dbtp": -16.44,
+      "rms_dbfs": -30.95,
+      "crest_db": 14.1,
+      "lufs_m_max": -23.0,
+      "lufs_i": -26.8,
+      "dc_offset": 9.86e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.2,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.095,
+      "low_mid": 0.055,
+      "phone": 0.835,
+      "presence": 0.012,
+      "air": 0.001,
+      "centroid_hz": 992
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/presentation.py::ghost_spawn (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Ghost spawns into the map (or respawns after OOB): a paper-and-candle poof, then the leitmotif."
+  },
+  {
+   "id": "SPK_MON_Skeleton_Footstep",
+   "event": "MON_Skeleton_Footstep",
+   "category": "SFX",
+   "folder": "monsters/skeleton",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.15,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 6,
+   "rolloffMax": 70,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_MON_Skeleton_Footstep",
+   "variants": 4,
+   "pitchRange": [
+    0.94,
+    1.06
+   ],
+   "loudnessTarget": {
+    "lufs": -33.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "monsters/skeleton/SPK_MON_Skeleton_Footstep_01_v01.wav",
+     "sha256": "c1e84d6dd24a1c16",
+     "metrics": {
+      "duration_s": 0.15,
+      "channels": 1,
+      "peak_dbfs": -13.69,
+      "true_peak_dbtp": -13.64,
+      "rms_dbfs": -32.87,
+      "crest_db": 17.8,
+      "lufs_m_max": -33.0,
+      "lufs_i": null,
+      "dc_offset": 5.63e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.0,
+      "phone": 0.985,
+      "presence": 0.015,
+      "air": 0.0,
+      "centroid_hz": 939
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "monsters/skeleton/SPK_MON_Skeleton_Footstep_02_v01.wav",
+     "sha256": "b695fbf67a841a56",
+     "metrics": {
+      "duration_s": 0.15,
+      "channels": 1,
+      "peak_dbfs": -14.08,
+      "true_peak_dbtp": -14.08,
+      "rms_dbfs": -32.9,
+      "crest_db": 17.5,
+      "lufs_m_max": -33.0,
+      "lufs_i": null,
+      "dc_offset": 2.1e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.2,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.0,
+      "phone": 0.985,
+      "presence": 0.015,
+      "air": 0.0,
+      "centroid_hz": 963
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "monsters/skeleton/SPK_MON_Skeleton_Footstep_03_v01.wav",
+     "sha256": "e12747894efeabe5",
+     "metrics": {
+      "duration_s": 0.15,
+      "channels": 1,
+      "peak_dbfs": -14.89,
+      "true_peak_dbtp": -14.88,
+      "rms_dbfs": -33.04,
+      "crest_db": 16.9,
+      "lufs_m_max": -33.0,
+      "lufs_i": null,
+      "dc_offset": 3.29e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.0,
+      "low_mid": 0.0,
+      "phone": 0.984,
+      "presence": 0.015,
+      "air": 0.0,
+      "centroid_hz": 958
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "monsters/skeleton/SPK_MON_Skeleton_Footstep_04_v01.wav",
+     "sha256": "df4acf5c9f8d80ac",
+     "metrics": {
+      "duration_s": 0.15,
+      "channels": 1,
+      "peak_dbfs": -13.95,
+      "true_peak_dbtp": -13.79,
+      "rms_dbfs": -33.03,
+      "crest_db": 17.7,
+      "lufs_m_max": -33.0,
+      "lufs_i": null,
+      "dc_offset": 5.58e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -240.0,
+      "sub_low": 0.0,
+      "low_mid": 0.73,
+      "phone": 0.255,
+      "presence": 0.016,
+      "air": 0.0,
+      "centroid_hz": 959
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/presentation.py::sk_step (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Footstep marker f0/f10: a heavy knuckle-stride knock with a dry bone click on top."
   },
   {
    "id": "SPK_MON_Skeleton_RattleApart_Burst",
@@ -5418,6 +5863,317 @@
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
    "notes": "At Collapse (collEnd set): the skull pops, the pieces scatter as a falling bone-xylophone clatter, the jaw chatters and a cloth flop. Comedic, never a crunch."
+  },
+  {
+   "id": "SPK_MON_Skeleton_ResultPose",
+   "event": "MON_Skeleton_ResultPose",
+   "category": "SFX",
+   "folder": "monsters/skeleton",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.464,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -22.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "monsters/skeleton/SPK_MON_Skeleton_ResultPose_v01.wav",
+     "sha256": "9a5c199e6e6befed",
+     "metrics": {
+      "duration_s": 1.464,
+      "channels": 1,
+      "peak_dbfs": -10.93,
+      "true_peak_dbtp": -10.67,
+      "rms_dbfs": -32.02,
+      "crest_db": 20.2,
+      "lufs_m_max": -22.0,
+      "lufs_i": -25.9,
+      "dc_offset": 2.18e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.002,
+      "low_mid": 0.232,
+      "phone": 0.709,
+      "presence": 0.056,
+      "air": 0.001,
+      "centroid_hz": 1609
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/presentation.py::skeleton_result (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Skeleton strikes its Top 3 / results pose: the leitmotif, a rank stamp and a plucked D chord."
+  },
+  {
+   "id": "SPK_MON_Skeleton_Select",
+   "event": "MON_Skeleton_Select",
+   "category": "UI",
+   "folder": "monsters/skeleton",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.624,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -25.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "monsters/skeleton/SPK_MON_Skeleton_Select_v01.wav",
+     "sha256": "e136769abaf3dd60",
+     "metrics": {
+      "duration_s": 0.624,
+      "channels": 1,
+      "peak_dbfs": -13.17,
+      "true_peak_dbtp": -13.1,
+      "rms_dbfs": -31.66,
+      "crest_db": 16.8,
+      "lufs_m_max": -25.0,
+      "lufs_i": null,
+      "dc_offset": 5.47e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.0,
+      "low_mid": 0.013,
+      "phone": 0.941,
+      "presence": 0.045,
+      "air": 0.0,
+      "centroid_hz": 1873
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/presentation.py::skeleton_select (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Skeleton card chosen in loadout / Locker, layered with SPK_UI_Select: the Skeleton's leitmotif."
+  },
+  {
+   "id": "SPK_MON_Skeleton_Spawn",
+   "event": "MON_Skeleton_Spawn",
+   "category": "SFX",
+   "folder": "monsters/skeleton",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.68,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 10,
+   "rolloffMax": 140,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -23.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "monsters/skeleton/SPK_MON_Skeleton_Spawn_v01.wav",
+     "sha256": "09437776fcd8f004",
+     "metrics": {
+      "duration_s": 0.68,
+      "channels": 1,
+      "peak_dbfs": -12.15,
+      "true_peak_dbtp": -12.14,
+      "rms_dbfs": -28.87,
+      "crest_db": 15.5,
+      "lufs_m_max": -23.0,
+      "lufs_i": null,
+      "dc_offset": 8.34e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.176,
+      "low_mid": 0.145,
+      "phone": 0.624,
+      "presence": 0.034,
+      "air": 0.0,
+      "centroid_hz": 1240
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/presentation.py::skeleton_spawn (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Skeleton spawns into the map (or respawns after OOB): a paper-and-candle poof, then the leitmotif."
+  },
+  {
+   "id": "SPK_MON_Werewolf_Footstep",
+   "event": "MON_Werewolf_Footstep",
+   "category": "SFX",
+   "folder": "monsters/werewolf",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.145,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 6,
+   "rolloffMax": 70,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_MON_Werewolf_Footstep",
+   "variants": 4,
+   "pitchRange": [
+    0.94,
+    1.06
+   ],
+   "loudnessTarget": {
+    "lufs": -33.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "monsters/werewolf/SPK_MON_Werewolf_Footstep_01_v01.wav",
+     "sha256": "5a42ad97fd987bc9",
+     "metrics": {
+      "duration_s": 0.145,
+      "channels": 1,
+      "peak_dbfs": -16.06,
+      "true_peak_dbtp": -16.01,
+      "rms_dbfs": -31.79,
+      "crest_db": 13.6,
+      "lufs_m_max": -33.0,
+      "lufs_i": null,
+      "dc_offset": 6.07e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.002,
+      "low_mid": 0.577,
+      "phone": 0.319,
+      "presence": 0.099,
+      "air": 0.002,
+      "centroid_hz": 1556
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "monsters/werewolf/SPK_MON_Werewolf_Footstep_02_v01.wav",
+     "sha256": "43b3683fb78b0f6f",
+     "metrics": {
+      "duration_s": 0.144,
+      "channels": 1,
+      "peak_dbfs": -14.99,
+      "true_peak_dbtp": -14.94,
+      "rms_dbfs": -31.47,
+      "crest_db": 14.3,
+      "lufs_m_max": -33.0,
+      "lufs_i": null,
+      "dc_offset": 1.19e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.002,
+      "low_mid": 0.611,
+      "phone": 0.323,
+      "presence": 0.061,
+      "air": 0.002,
+      "centroid_hz": 1273
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "monsters/werewolf/SPK_MON_Werewolf_Footstep_03_v01.wav",
+     "sha256": "a1a44a75fd884271",
+     "metrics": {
+      "duration_s": 0.142,
+      "channels": 1,
+      "peak_dbfs": -13.25,
+      "true_peak_dbtp": -13.24,
+      "rms_dbfs": -31.45,
+      "crest_db": 15.9,
+      "lufs_m_max": -33.0,
+      "lufs_i": null,
+      "dc_offset": 1.38e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.2,
+      "end_level_dbfs": -240.0,
+      "sub_low": 0.001,
+      "low_mid": 0.662,
+      "phone": 0.262,
+      "presence": 0.072,
+      "air": 0.002,
+      "centroid_hz": 1196
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "monsters/werewolf/SPK_MON_Werewolf_Footstep_04_v01.wav",
+     "sha256": "a1c48dc4608bf660",
+     "metrics": {
+      "duration_s": 0.141,
+      "channels": 1,
+      "peak_dbfs": -12.06,
+      "true_peak_dbtp": -12.05,
+      "rms_dbfs": -31.41,
+      "crest_db": 17.0,
+      "lufs_m_max": -33.0,
+      "lufs_i": null,
+      "dc_offset": 5.42e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.2,
+      "end_level_dbfs": -240.0,
+      "sub_low": 0.001,
+      "low_mid": 0.645,
+      "phone": 0.304,
+      "presence": 0.048,
+      "air": 0.002,
+      "centroid_hz": 1252
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/presentation.py::ww_step (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Footstep marker (run lope): a padded paw thump and a claw tick. Rate-limit to the marker."
   },
   {
    "id": "SPK_MON_Werewolf_Pounce_Air",
@@ -5781,6 +6537,317 @@
    "notes": "At WindupStart (0.15 s before AttackRelease / pwStart): fur and body coil, a short nasal huff (no growl), then claws bite the boards and push off at 0.15 s. REVISE: the synthesised huff is the weakest layer (may read as a sneeze); a performed breath would sell the coil."
   },
   {
+   "id": "SPK_MON_Werewolf_ResultPose",
+   "event": "MON_Werewolf_ResultPose",
+   "category": "SFX",
+   "folder": "monsters/werewolf",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.481,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -22.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "monsters/werewolf/SPK_MON_Werewolf_ResultPose_v01.wav",
+     "sha256": "f7337c6d084ca53f",
+     "metrics": {
+      "duration_s": 1.481,
+      "channels": 1,
+      "peak_dbfs": -11.26,
+      "true_peak_dbtp": -11.22,
+      "rms_dbfs": -31.09,
+      "crest_db": 19.2,
+      "lufs_m_max": -22.0,
+      "lufs_i": -26.3,
+      "dc_offset": 1.66e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.117,
+      "low_mid": 0.26,
+      "phone": 0.596,
+      "presence": 0.027,
+      "air": 0.0,
+      "centroid_hz": 1174
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/presentation.py::werewolf_result (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Werewolf strikes its Top 3 / results pose: the leitmotif, a rank stamp and a plucked D chord."
+  },
+  {
+   "id": "SPK_MON_Werewolf_Select",
+   "event": "MON_Werewolf_Select",
+   "category": "UI",
+   "folder": "monsters/werewolf",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.414,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -25.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "monsters/werewolf/SPK_MON_Werewolf_Select_v01.wav",
+     "sha256": "627910c48c21a4f6",
+     "metrics": {
+      "duration_s": 1.414,
+      "channels": 1,
+      "peak_dbfs": -14.71,
+      "true_peak_dbtp": -14.57,
+      "rms_dbfs": -33.98,
+      "crest_db": 18.8,
+      "lufs_m_max": -25.0,
+      "lufs_i": -29.0,
+      "dc_offset": 1.83e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.047,
+      "low_mid": 0.247,
+      "phone": 0.636,
+      "presence": 0.07,
+      "air": 0.0,
+      "centroid_hz": 1529
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/presentation.py::werewolf_select (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Werewolf card chosen in loadout / Locker, layered with SPK_UI_Select: the Werewolf's leitmotif."
+  },
+  {
+   "id": "SPK_MON_Werewolf_Spawn",
+   "event": "MON_Werewolf_Spawn",
+   "category": "SFX",
+   "folder": "monsters/werewolf",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.469,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 10,
+   "rolloffMax": 140,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -23.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "monsters/werewolf/SPK_MON_Werewolf_Spawn_v01.wav",
+     "sha256": "7aaa039f6faf0588",
+     "metrics": {
+      "duration_s": 1.469,
+      "channels": 1,
+      "peak_dbfs": -13.01,
+      "true_peak_dbtp": -13.0,
+      "rms_dbfs": -31.5,
+      "crest_db": 18.2,
+      "lufs_m_max": -23.0,
+      "lufs_i": -26.9,
+      "dc_offset": 9.86e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.2,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.173,
+      "low_mid": 0.243,
+      "phone": 0.543,
+      "presence": 0.034,
+      "air": 0.0,
+      "centroid_hz": 1109
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/presentation.py::werewolf_spawn (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Werewolf spawns into the map (or respawns after OOB): a paper-and-candle poof, then the leitmotif."
+  },
+  {
+   "id": "SPK_MON_Witch_Footstep",
+   "event": "MON_Witch_Footstep",
+   "category": "SFX",
+   "folder": "monsters/witch",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.15,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 6,
+   "rolloffMax": 70,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_MON_Witch_Footstep",
+   "variants": 4,
+   "pitchRange": [
+    0.94,
+    1.06
+   ],
+   "loudnessTarget": {
+    "lufs": -34.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "monsters/witch/SPK_MON_Witch_Footstep_01_v01.wav",
+     "sha256": "d3c01864a0c9dcfa",
+     "metrics": {
+      "duration_s": 0.15,
+      "channels": 1,
+      "peak_dbfs": -14.48,
+      "true_peak_dbtp": -14.45,
+      "rms_dbfs": -32.82,
+      "crest_db": 17.2,
+      "lufs_m_max": -34.0,
+      "lufs_i": null,
+      "dc_offset": 3.68e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 2.9,
+      "end_level_dbfs": -240.0,
+      "sub_low": 0.011,
+      "low_mid": 0.195,
+      "phone": 0.791,
+      "presence": 0.003,
+      "air": 0.0,
+      "centroid_hz": 863
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "monsters/witch/SPK_MON_Witch_Footstep_02_v01.wav",
+     "sha256": "cfe83f54567b70da",
+     "metrics": {
+      "duration_s": 0.15,
+      "channels": 1,
+      "peak_dbfs": -16.72,
+      "true_peak_dbtp": -16.7,
+      "rms_dbfs": -32.77,
+      "crest_db": 15.3,
+      "lufs_m_max": -34.0,
+      "lufs_i": null,
+      "dc_offset": 3.89e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 2.2,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.032,
+      "low_mid": 0.131,
+      "phone": 0.833,
+      "presence": 0.004,
+      "air": 0.0,
+      "centroid_hz": 855
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "monsters/witch/SPK_MON_Witch_Footstep_03_v01.wav",
+     "sha256": "6aef92414bef14b2",
+     "metrics": {
+      "duration_s": 0.15,
+      "channels": 1,
+      "peak_dbfs": -16.11,
+      "true_peak_dbtp": -16.1,
+      "rms_dbfs": -32.59,
+      "crest_db": 15.7,
+      "lufs_m_max": -34.0,
+      "lufs_i": null,
+      "dc_offset": 2.06e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 3.3,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.019,
+      "low_mid": 0.066,
+      "phone": 0.914,
+      "presence": 0.001,
+      "air": 0.0,
+      "centroid_hz": 806
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "monsters/witch/SPK_MON_Witch_Footstep_04_v01.wav",
+     "sha256": "dfbe300787e8982f",
+     "metrics": {
+      "duration_s": 0.15,
+      "channels": 1,
+      "peak_dbfs": -15.93,
+      "true_peak_dbtp": -15.92,
+      "rms_dbfs": -32.67,
+      "crest_db": 15.7,
+      "lufs_m_max": -34.0,
+      "lufs_i": null,
+      "dc_offset": 6.85e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 3.3,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.043,
+      "low_mid": 0.169,
+      "phone": 0.785,
+      "presence": 0.003,
+      "air": 0.0,
+      "centroid_hz": 788
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/presentation.py::wi_step (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Footstep marker f0/f8: a scuttle under the robe: a robe swish and a soft heel tap."
+  },
+  {
    "id": "SPK_MON_Witch_HexGust_Cast",
    "event": "MON_Witch_HexGust_Cast",
    "category": "SFX",
@@ -6031,6 +7098,183 @@
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
    "notes": "At gsFired (the cone fires instantly; there is no projectile): the hex wind sweeping the cone, a spiralling gust with paper flutter. Play at the cone's mid-point if possible."
+  },
+  {
+   "id": "SPK_MON_Witch_ResultPose",
+   "event": "MON_Witch_ResultPose",
+   "category": "SFX",
+   "folder": "monsters/witch",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.567,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -22.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "monsters/witch/SPK_MON_Witch_ResultPose_v01.wav",
+     "sha256": "e6cd58a133dd35cd",
+     "metrics": {
+      "duration_s": 1.567,
+      "channels": 1,
+      "peak_dbfs": -12.57,
+      "true_peak_dbtp": -12.56,
+      "rms_dbfs": -29.66,
+      "crest_db": 16.5,
+      "lufs_m_max": -22.0,
+      "lufs_i": -25.4,
+      "dc_offset": 5.87e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 6.2,
+      "end_level_dbfs": -128.9,
+      "sub_low": 0.001,
+      "low_mid": 0.099,
+      "phone": 0.876,
+      "presence": 0.024,
+      "air": 0.001,
+      "centroid_hz": 1063
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/presentation.py::witch_result (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Witch strikes its Top 3 / results pose: the leitmotif, a rank stamp and a plucked D chord."
+  },
+  {
+   "id": "SPK_MON_Witch_Select",
+   "event": "MON_Witch_Select",
+   "category": "UI",
+   "folder": "monsters/witch",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.622,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -25.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "monsters/witch/SPK_MON_Witch_Select_v01.wav",
+     "sha256": "ee4d97a4c1ddbb42",
+     "metrics": {
+      "duration_s": 1.622,
+      "channels": 1,
+      "peak_dbfs": -17.25,
+      "true_peak_dbtp": -17.2,
+      "rms_dbfs": -32.37,
+      "crest_db": 14.6,
+      "lufs_m_max": -25.0,
+      "lufs_i": -28.1,
+      "dc_offset": 2.18e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.0,
+      "low_mid": 0.006,
+      "phone": 0.987,
+      "presence": 0.006,
+      "air": 0.0,
+      "centroid_hz": 1033
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/presentation.py::witch_select (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Witch card chosen in loadout / Locker, layered with SPK_UI_Select: the Witch's leitmotif."
+  },
+  {
+   "id": "SPK_MON_Witch_Spawn",
+   "event": "MON_Witch_Spawn",
+   "category": "SFX",
+   "folder": "monsters/witch",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.684,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": true,
+   "rolloffMode": "InverseTapered",
+   "rolloffMin": 10,
+   "rolloffMax": 140,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -23.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "monsters/witch/SPK_MON_Witch_Spawn_v01.wav",
+     "sha256": "8722752f7e1e818a",
+     "metrics": {
+      "duration_s": 1.684,
+      "channels": 1,
+      "peak_dbfs": -12.32,
+      "true_peak_dbtp": -12.31,
+      "rms_dbfs": -29.81,
+      "crest_db": 16.9,
+      "lufs_m_max": -23.0,
+      "lufs_i": -26.7,
+      "dc_offset": 2.22e-09,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.5,
+      "end_level_dbfs": -126.4,
+      "sub_low": 0.14,
+      "low_mid": 0.102,
+      "phone": 0.74,
+      "presence": 0.012,
+      "air": 0.0,
+      "centroid_hz": 877
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/presentation.py::witch_spawn (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Witch spawns into the map (or respawns after OOB): a paper-and-candle poof, then the leitmotif."
   },
   {
    "id": "SPK_AMB_CrookedSuburb_Bed",
