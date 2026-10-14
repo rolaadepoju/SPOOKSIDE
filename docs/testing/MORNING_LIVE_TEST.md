@@ -30,9 +30,11 @@ Keep the F9 Developer Console open on the **Server** log at each step. Every lin
 
 1. Press **PLAY** on the HUD (or walk to the woods gate and use its **PLAY** prompt).
 2. The travel card shows; the server log shows the Casual reservation and the teleport.
-3. You arrive on the Match place (`DEV · Match place 131727241603398`). The server log shows `[Gameplay] Match place: reserved map crooked_suburb built`.
+3. You arrive on the Match place (`DEV · Match place 131727241603398`). The Match server log shows:
+   - `[Gameplay] Match place: reserved map crooked_suburb built`;
+   - `[Platform] arrival 1400765970 on Match <matchId>: admitted`.
 
-**If PLAY is refused**, the reason stays on the HUD for 6 s. Note it and the server log line.
+**If PLAY is refused**, the reason stays on the HUD for 6 s, and the Hub server log has `[Platform] casual.join from 1400765970 refused: <CODE> (<reason>)`. A crash shows as `[Platform] casual.join from … crashed: …`; a teleport problem as `[Platform] teleport … failed: …`. Copy those lines.
 
 **Pass:** you are on Crooked Suburb on a reserved Match server.
 
@@ -65,7 +67,7 @@ Keep the F9 Developer Console open on the **Server** log at each step. Every lin
 
 ## What to send back
 
-- PASS or FAIL for steps 1–5, plus the first failing step's exact on-screen text and the server log lines around it (F9 → Server).
+- PASS or FAIL for steps 1–5, plus the first failing step's exact on-screen text and the server log lines around it (F9 → Server). Every `[Platform]`, `[Match]`, `[Gameplay]` and `[Analytics]` line is useful. On the dev universe, analytics prints event names only.
 - Whether any screen was blank or stuck for more than 10 s.
 
 ## Known limits (not failures)
