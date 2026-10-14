@@ -334,3 +334,25 @@ From `feb2b5c`, until the 9:40 CDT hard stop. Not touched: `main`, Router routin
 - **UX lane:** the trial merge onto `f63ea8b` was still clean (568 specs).
 
 **Next exact task (developer):** [[MORNING_LIVE_TEST]], one account. Status per step: [[VERTICAL_SLICE_STATUS]]. Review mapping: `docs/reviews/OVERNIGHT_SLICE_REVIEW_STATUS_2026-10-14.md`.
+
+## 2026-10-14 (afternoon): public Casual in the Hub server, player feedback
+
+**Branch:** `integration/full-production`, from `5e16b3b`. Main untouched.
+
+**What changed:**
+
+- **Public Casual runs inside the Hub server** ([[HUB_HOSTED_CASUAL]]). PLAY enrolls the player in the Hub server's own Keep the Pumpkin round on Crooked Suburb, mounted once at (4096, 0, 0) far from the plaza. Loadout, Ready, "Through the Gate…", Live, results, rewards, then Play next or Back to Hub, all on the same server; the 45 s timeout returns to the plaza. No teleport, reservation or Casual listing for normal PLAY. Custom and Ranked keep reserved Match servers; Beginner is unchanged. Keep rules and win condition unchanged.
+- New pieces: `Shared/Platform/CurrentGame` (contract), `Platform/HubCasualSession` (pure states and decisions), `Casual/HubCasualHost` (engine host), `Match/MatchRuntime` (shared place setup), `MatchService` host API (`enroll`, `withdraw`, `roundFacts`), social bodies (`SpkSocialBody`), plaza input gating.
+- **Player feedback** ([PLAYER_FEEDBACK_SYSTEM](../platform/PLAYER_FEEDBACK_SYSTEM.md)): Settings → Feedback (TEMP/WIP panel), `feedback.submit` with server-attached context, 45 s cooldown, 12 per session, mention neutralising, Roblox experience secrets for the relay, and `tools/feedback-relay` (the only holder of the Discord webhook). Discord delivery waits for the manual setup in §7.
+
+**Commits:** `217bc2a`, `35a4263`, `fa894cb`, `2ffbb8d`, `2a9742b`, plus this journal commit.
+
+**Verified:**
+
+- Headless: 611 specs, type check, StyLua, Selene, relay tests (13), all seven Rojo projects, dev build validation, balance smoke.
+- Studio, on the real Hub place identity (branch synced, before publishing): hosting log; social plaza body; PLAY → loadout with no teleport; READY → gameplay region; full Keep Live; `/spk short`; results and rewards with one settlement; 45 s auto-return; Play next into a new round; Back to Hub; three consecutive rounds; social bodies never hit or scored; gameplay input off in the plaza. After the feedback work: Settings → Feedback by real clicks, honest "Couldn't send" (`not delivered (relay not configured)`), cooldown on resend, then PLAY → Ghost → READY → Live at x 4188 on the same place.
+- **Not verified:** two clients, a physical gamepad or phone, live servers.
+
+**Published:** all four private dev places at about 16:00 CDT from `2a9742b` (Router v36, Beginner v38, Hub v39, Match v34). Each reopened from the cloud and checked: place id, universe 10770745836, RolaWorks group 446344096, `HubCasualHost`, `FeedbackPolicy`, `FeedbackPanel`, HttpEnabled. Manage Audience: "Only available to you and your collaborators".
+
+**Next exact task (developer):** [[MORNING_LIVE_TEST]] (same-server flow; a teleport after PLAY is a FAIL). For Discord feedback: [PLAYER_FEEDBACK_SYSTEM](../platform/PLAYER_FEEDBACK_SYSTEM.md) §7.

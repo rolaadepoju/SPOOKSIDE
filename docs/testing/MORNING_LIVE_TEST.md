@@ -20,8 +20,8 @@ its earlier lines for the whole test: if it suddenly starts over, you changed se
 
 ## 0. Before you start
 
-1. The four dev places were republished on 2026-10-14 from the commit named in the latest run
-   report (search it for "DEV PLACES REPUBLISHED"). That republish wins over anything older.
+1. The four dev places were republished on 2026-10-14 at about 16:00 CDT from `2a9742b` (code
+   identical to `2ffbb8d`): Router v36, Beginner v38, Hub v39, Match v34. A later republish wins.
 2. Use no second account. Do not configure network simulation.
 
 ## 1. Router → Hub
