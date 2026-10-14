@@ -44,4 +44,22 @@ return {
 		Expect.equal(ControlSettings.lookSensitivity(settings, "touch"), 0.5)
 		Expect.equal(ControlSettings.lookSensitivity(settings, "keyboard"), 1)
 	end,
+
+	["a settings save merges: clamps what it knows, keeps what it does not, ignores the rest"] = function()
+		local stored = { MusicVolume = 0.3, UIScale = 1.2, Controls = { jump = "Space" } }
+		local merged = ControlSettings.merge(stored, {
+			MusicVolume = 4, -- clamped to the range
+			ReducedMotion = true,
+			Hacked = 99, -- not a setting: never stored
+		})
+		Expect.equal(merged.MusicVolume, 1)
+		Expect.equal(merged.ReducedMotion, true)
+		Expect.equal(merged.UIScale, 1.2, "untouched keys keep their stored value")
+		Expect.deepEqual(merged.Controls, { jump = "Space" }, "a future block is never wiped")
+		Expect.equal(merged.Hacked, nil)
+		Expect.equal(stored.MusicVolume, 0.3, "the stored table is not mutated")
+		-- A non-table payload changes nothing; an empty profile gets the defaults.
+		Expect.equal(ControlSettings.merge(stored, "loud").MusicVolume, 0.3)
+		Expect.equal(ControlSettings.merge(nil, {}).MusicVolume, 0.8)
+	end,
 }
