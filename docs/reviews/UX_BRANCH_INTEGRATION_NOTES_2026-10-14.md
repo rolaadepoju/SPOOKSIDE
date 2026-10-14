@@ -1,5 +1,7 @@
 # Integrating cloud/overnight-player-slice-ux (morning notes, 2026-10-14)
 
+**Merged on 2026-10-14** into `integration/full-production` (merge `2774555`). Its modules were aligned with the runtime at `6368a34` in the next commit; the alignment is listed in the lane [README](../ux/overnight-player-slice/README.md#runtime-alignment-at-integration-2026-10-14). The notes below were written before the merge.
+
 The second cloud lane (5 commits on `feb2b5c`) adds only new files: UX docs under `docs/ux/overnight-player-slice/`, four pure modules in `src/shared/UX/` and 29 specs.
 
 **Merge: safe.** Trial merges had no conflicts, and all checks were clean (StyLua, Selene, the type check and the build):

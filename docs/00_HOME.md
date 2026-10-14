@@ -15,7 +15,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 
 **Product direction (2026-10-12):** [[PRODUCT_BLUEPRINT]] is the canonical full-game blueprint (16-player ceiling, PC/mobile/console first-class, Hub, modes, Ranked, progression). It supersedes older 6–8 player, no-Hub, one-ability and PC-centric assumptions.
 
-**Vertical slice (2026-10-14):** Router → Hub → Match → Hub is code-complete on `integration/full-production` and checked in Studio place by place; the first live run is the [[MORNING_LIVE_TEST]]. Status per step: [[VERTICAL_SLICE_STATUS]]. Review fixes: [OVERNIGHT_SLICE_REVIEW_STATUS](reviews/OVERNIGHT_SLICE_REVIEW_STATUS_2026-10-14.md).
+**Vertical slice (2026-10-14):** Router → Hub → Match → Hub is code-complete on `integration/full-production` and checked in Studio place by place; the first live run is the [[MORNING_LIVE_TEST]]. Status per step: [[VERTICAL_SLICE_STATUS]]. Review: [OVERNIGHT_SLICE_REVIEW](reviews/OVERNIGHT_SLICE_REVIEW_2026-10-14.md); fixes: [OVERNIGHT_SLICE_REVIEW_STATUS](reviews/OVERNIGHT_SLICE_REVIEW_STATUS_2026-10-14.md).
 
 **Earlier next action:** production character bodies, then MatchService ([[NEXT_IMPLEMENTATION_PLAN]]). The gameplay simulation, spawns, match lifecycle, results, settlement and Ranked contribution are in `src/` (branch `integration/production-runtime`); see [[SESSION_JOURNAL]] and [[GRAPHIFY_G4_FINDINGS]].
 
@@ -44,6 +44,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - [[PLATFORM_AND_META_SERVICES]]: routing, matchmaking, parties, Customs, reconnect, live config, rewards, seasons, challenges, leaderboards (pure policy in `src/shared`)
 - [[FIGMA_UX_MAP]]: screen inventory and data contracts; per-screen states in [[SCREEN_STATE_CONTRACTS]]
 - [[UX_SPEC_INDEX]]: the UX specification set (FTUE, Beginner, graduation, Hub, rewards, loadout, Locker, Mastery, Ranked, post-match, Midnight Paper & Ink, Figma file plan, implementation handoff)
+- [Overnight player slice UX](ux/overnight-player-slice/README.md): the canonical UX for the first playable loop. It covers screens, copy, input matrix and focus contracts, and its pure modules live in `src/shared/UX`. Its runtime alignment section lists what changed at integration
 - [[NEXT_IMPLEMENTATION_PLAN]]: ordered plan for characters, MatchService, storage, remotes, Hub/routing
 - [[RUNTIME_ARCHITECTURE]]: gameplay body vs client skin, animation layers, markers
 - [[CHARACTER_PIPELINE]]: Blender → validator → FBX → Studio → RolaWorks clips → gates
