@@ -1,0 +1,32 @@
+{
+	"_about": "PLANNING-ONLY spending scenarios (NEEDS TELEMETRY). Each scenario earns like one simulated archetype (economy-baseline.json) and wants a share of the Coin-priced catalog: `account` for account-wide items, `favourite` for items of the monster it plays most, `other` for items of its other monsters. A want rate is multiplied by the category's appeal unless `ignoreAppeal` is set. Attack policy says which alternative attacks it buys: mainAll (every alternative of its one monster), favAllOthersEarly (every alternative of its favourite plus the early band of the others), favEarly, all, none. Expected values only: no randomness.",
+	"appeal": {
+		"_about": "PLACEHOLDER: how much of a category a player who likes the item type actually wants.",
+		"profile": 0.5,
+		"banner": 0.6,
+		"eyelight": 0.75,
+		"pumpkin": 0.85,
+		"finish": 0.8,
+		"skin": 1.0,
+		"animation": 0.75,
+		"podium": 0.65
+	},
+	"targets": {
+		"_about": "Planning targets for a healthy sink, not economy rules (CONTENT_ANALYTICS_PLAN.md revisits them with telemetry).",
+		"surplusCeiling": 20000,
+		"surplusCeilingSource": "BALANCE_REPORT playtest target 'Grinder unspent Coins at season end <= 20,000'"
+	},
+	"preseasonCoinShare": {
+		"_about": "Share of a season's Coins earned in the preseason weeks without a running pass (no Free-track Coins). BALANCE_REPORT reward-source budget: Pass free is 1-4% of season Coins, so preseason weekly earning is scaled by 0.97.",
+		"value": 0.97
+	},
+	"list": [
+		{ "id": "light", "label": "Light spender", "archetype": "casual", "style": "explore", "want": { "account": 0.15, "favourite": 0.4, "other": 0.05 }, "attacks": "favEarly" },
+		{ "id": "main", "label": "One-monster main (regular pace)", "archetype": "regular", "style": "main", "want": { "account": 0.35, "favourite": 0.9, "other": 0 }, "attacks": "mainAll" },
+		{ "id": "multi", "label": "Multi-monster regular", "archetype": "regular", "style": "explore", "want": { "account": 0.4, "favourite": 0.7, "other": 0.25 }, "attacks": "favAllOthersEarly" },
+		{ "id": "rankedMain", "label": "Ranked-focused main", "archetype": "rankedFocused", "style": "main", "want": { "account": 0.3, "favourite": 0.75, "other": 0 }, "attacks": "mainAll" },
+		{ "id": "collector", "label": "Collector (engaged)", "archetype": "engaged", "style": "explore", "want": { "account": 0.9, "favourite": 0.95, "other": 0.8 }, "attacks": "favAllOthersEarly" },
+		{ "id": "grinder", "label": "Grinder", "archetype": "grinder", "style": "rotate", "want": { "account": 0.6, "favourite": 0.6, "other": 0.6 }, "attacks": "all" },
+		{ "id": "completionist", "label": "Completionist (grinder pace, wants everything)", "archetype": "grinder", "style": "rotate", "want": { "account": 1, "favourite": 1, "other": 1 }, "ignoreAppeal": true, "attacks": "all" }
+	]
+}

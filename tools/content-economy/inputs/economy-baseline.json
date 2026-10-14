@@ -1,0 +1,97 @@
+{
+	"_about": "PLANNING-ONLY INPUTS. Documented economy values copied from the economy lane's published outputs, never from production code paths at runtime. Each value names its source and tuning status. When the economy changes, update this file from the new BALANCE_REPORT / ECONOMY doc and rerun `node tools/content-economy/run.mjs --write`. Nothing here is read by the game.",
+	"economyVersion": {
+		"value": "econ-1-baseline-candidate",
+		"status": "BASELINE CANDIDATE",
+		"source": "docs/balance/BALANCE_REPORT.md (branch cloud/economy-and-balance @ b170ea1)"
+	},
+	"seasonDays": {
+		"value": 56,
+		"status": "PLACEHOLDER",
+		"source": "PassConfig.SEASON_DAYS via docs/architecture/ECONOMY.md section 8"
+	},
+	"archetypes": {
+		"_about": "Season (56-day) medians from BALANCE_REPORT 'Progression by archetype'. matchesPerWeek is DERIVED from tools/balance/sim/Archetypes.luau (daysPerWeek x mean matches per play day). All play patterns are NEEDS TELEMETRY guesses of the economy lane.",
+		"status": "BASELINE CANDIDATE (simulated, NEEDS TELEMETRY)",
+		"source": "docs/balance/BALANCE_REPORT.md; tools/balance/sim/Archetypes.luau",
+		"list": {
+			"new": { "label": "New / beginner", "seasonCoins": 7458, "hours": 10.5, "matchesPerWeek": 13.5, "style": "explore" },
+			"casual": { "label": "Casual", "seasonCoins": 7855, "hours": 10.4, "matchesPerWeek": 13.5, "style": "explore" },
+			"regular": { "label": "Regular", "seasonCoins": 26586, "hours": 35.5, "matchesPerWeek": 52.25, "style": "explore" },
+			"premiumRegular": { "label": "Regular with Premium + group", "seasonCoins": 26579, "hours": 34.8, "matchesPerWeek": 52.25, "style": "explore" },
+			"mixed": { "label": "Mixed Casual + Ranked", "seasonCoins": 25125, "hours": 35.3, "matchesPerWeek": 47.5, "style": "rotate" },
+			"rankedFocused": { "label": "Ranked-focused", "seasonCoins": 30121, "hours": 46.8, "matchesPerWeek": 60.5, "style": "main" },
+			"highSkill": { "label": "High skill", "seasonCoins": 33695, "hours": 43.1, "matchesPerWeek": 60.5, "style": "main" },
+			"engaged": { "label": "Engaged", "seasonCoins": 49556, "hours": 82.4, "matchesPerWeek": 117, "style": "explore" },
+			"grinder": { "label": "Grinder", "seasonCoins": 100827, "hours": 205, "matchesPerWeek": 297.5, "style": "rotate" }
+		}
+	},
+	"xpPerMatch": {
+		"value": 100,
+		"status": "DERIVED (NEEDS TELEMETRY)",
+		"source": "Mean of BALANCE_REPORT 'Match rewards by placement' over 16 places (about 97 XP), rounded; Ranked x1.15 ignored. Mastery XP = match XP x MasteryConfig.MATCH_SHARE (1.0)."
+	},
+	"masteryLevelXp": {
+		"value": [0, 500, 1250, 2250, 3500, 5000, 7500, 10500, 14500, 20000],
+		"status": "BASELINE CANDIDATE",
+		"source": "MasteryConfig.LEVEL_XP (cumulative XP for levels 1..10); docs/architecture/ECONOMY.md section 6"
+	},
+	"masteryMatchShare": {
+		"value": 1.0,
+		"status": "BASELINE CANDIDATE",
+		"source": "MasteryConfig.MATCH_SHARE"
+	},
+	"styleShare": {
+		"_about": "Share of matches played on a given monster, from the balance sim's monster styles: main = one monster; explore = favourite half the time, the rest spread over the other three; rotate = even.",
+		"status": "BASELINE CANDIDATE (sim assumption)",
+		"source": "tools/balance/sim/Archetypes.luau monsterStyle; BALANCE_REPORT Mastery section",
+		"main": { "favourite": 1.0, "other": 0.0 },
+		"explore": { "favourite": 0.5, "other": 0.1667 },
+		"rotate": { "favourite": 0.25, "other": 0.25 }
+	},
+	"attackBands": {
+		"status": "BASELINE CANDIDATE",
+		"source": "Economy/AttackEconomy.BANDS; ECONOMY.md section 7",
+		"early": { "mastery": 4, "coins": 2000 },
+		"mid": { "mastery": 6, "coins": 4000 },
+		"specialist": { "mastery": 8, "coins": 7000 }
+	},
+	"cosmeticBands": {
+		"status": "PLACEHOLDER",
+		"source": "Economy/CosmeticPricing.BANDS; ECONOMY.md section 11.1. Eyelight is NOT in production config: it is this lane's proposed band (PRODUCT DECISION REQUIRED).",
+		"Title": [500, 1000],
+		"ProfileBadge": [500, 1000],
+		"Banner": [750, 1500],
+		"Emote": [1500, 2500],
+		"PumpkinSkin": [2000, 3500],
+		"VictoryPose": [2500, 4000],
+		"PodiumEffect": [3000, 5000],
+		"AttackVFX": [3000, 5000],
+		"SkinRecolor": [2000, 3000],
+		"SkinStandard": [4000, 6000],
+		"SkinPremiumEarnable": [8000, 12000],
+		"Eyelight": [1500, 2500]
+	},
+	"pass": {
+		"status": "BASELINE CANDIDATE / PLACEHOLDER (Free-track Coins)",
+		"source": "Economy/PassConfig; ECONOMY.md section 8",
+		"tiers": 50,
+		"xpPerTier": 1800,
+		"freeTrackCoins": { "every": 5, "coins": 100 }
+	},
+	"premiumCoins": { "monthly": 150, "welcome": 100, "status": "PLACEHOLDER", "source": "MetaRewardConfig.PREMIUM" },
+	"groupCoins": { "once": 250, "status": "PLACEHOLDER", "source": "MetaRewardConfig.GROUP" },
+	"anchors": {
+		"_about": "Published simulation results this model must reproduce (calibration). Day anchors are [median, P10, P90].",
+		"source": "docs/balance/BALANCE_REPORT.md",
+		"grinderUnspentWith12Attacks": 48827,
+		"simAttacksPerLaunchMonster": 3,
+		"regularFirstAltDay": [5, 4, 7],
+		"regularMainFirstAltDay": [4, 3, 6],
+		"regularRotateFirstAltDay": [12, 9, 15],
+		"casualBestMastery": 6,
+		"grinderBestMastery": 10,
+		"regularBestMastery": 10,
+		"regularCoinsPerHour": 741
+	}
+}
