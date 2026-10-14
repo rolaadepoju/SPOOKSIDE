@@ -1,57 +1,32 @@
 --!strict
--- Settings essentials for the slice (HUB_MINIMUM_SLICE §3, F-04, F-16): volumes (Master, Music,
--- SFX, Ambience, UI), accessibility (Reduced Motion, Reduced Camera Motion, Reduced Flash, camera
--- shake), UI scale. Steppers instead of drag sliders so keyboard, touch and gamepad all work the
--- same. Changes preview at once and are saved when the panel closes (server-clamped). FEEDBACK opens
--- the player feedback form (FeedbackPanel) after saving.
+-- Settings (ST-01): a night sheet of real settings (UX/SettingsView rows over the
+-- Input/ControlSettings schema): volumes (Master, Music, Sound effects, Ambience, Menu sounds),
+-- comfort (Reduced motion, Reduced camera motion, Camera shake, Reduced flash), Interface size and,
+-- on touch devices, the touch button size. − / + steppers and On/Off toggles work the same on
+-- keyboard, touch and gamepad. Changes preview at once and are saved when the sheet closes (DONE or
+-- B), clamped by the server. FEEDBACK saves, then opens the feedback form.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local SettingsView = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX"):WaitForChild("SettingsView")
+)
 local Theme = require(script.Parent.Parent.Theme)
 local Kit = require(script.Parent.Parent.Kit)
 local Session = require(script.Parent.Parent.Session)
+local Ink = script.Parent.Parent:WaitForChild("Ink")
+local Shapes = require(Ink.Shapes)
+local Controls = require(Ink.Controls)
+local Pieces = require(Ink.Pieces)
+local Type = require(Ink.Type)
+local Focus = require(Ink.Focus)
+local Glyphs = require(Ink.Glyphs)
+local Motion = require(Ink.Motion)
 local FeedbackPanel = require(script.Parent.FeedbackPanel)
-
-local C = Theme.color
 
 local SettingsPanel = {}
 
-type Row = { key: string, label: string, kind: "volume" | "toggle" | "scale" | "unit" }
-
-local ROWS: { Row } = {
-	{ key = "MasterVolume", label = "Master volume", kind = "volume" },
-	{ key = "MusicVolume", label = "Music", kind = "volume" },
-	{ key = "SfxVolume", label = "Sound effects", kind = "volume" },
-	{ key = "AmbienceVolume", label = "Ambience", kind = "volume" },
-	{ key = "UiVolume", label = "Menu sounds", kind = "volume" },
-	{ key = "ReducedMotion", label = "Reduced motion", kind = "toggle" },
-	{ key = "ReducedCameraMotion", label = "Reduced camera motion", kind = "toggle" },
-	{ key = "CameraShake", label = "Camera shake", kind = "unit" },
-	{ key = "ReducedFlash", label = "Reduced flash", kind = "toggle" },
-	{ key = "UIScale", label = "Interface size", kind = "scale" },
-}
-
-local DEFAULTS: { [string]: any } = {
-	MasterVolume = 1,
-	MusicVolume = 0.8,
-	SfxVolume = 1,
-	AmbienceVolume = 0.8,
-	UiVolume = 1,
-	ReducedMotion = false,
-	ReducedCameraMotion = false,
-	CameraShake = 1,
-	ReducedFlash = false,
-	UIScale = 1,
-}
-
 local open: ScreenGui? = nil
-
-local function valueText(row: Row, value: any): string
-	if row.kind == "toggle" then
-		return if value then "On" else "Off"
-	elseif row.kind == "scale" then
-		return string.format("%d%%", math.floor(value * 100 + 0.5))
-	end
-	return string.format("%d%%", math.floor(value * 100 + 0.5))
-end
 
 function SettingsPanel.close()
 	local gui = open
@@ -66,15 +41,108 @@ function SettingsPanel.isOpen(): boolean
 	return open ~= nil
 end
 
+local function row(
+	parent: Instance,
+	spec: SettingsView.Row,
+	values: { [string]: any },
+	order: number,
+	apply: () -> ()
+): GuiObject
+	local line = Instance.new("Frame")
+	line.Name = spec.key
+	line.BackgroundTransparency = 1
+	line.Size = UDim2.new(1, -12, 0, 56) -- clear of the scroll bar
+	line.LayoutOrder = order
+	line.Parent = parent
+	Type.label({
+		parent = line,
+		text = spec.label,
+		role = Theme.type.body,
+		color = Theme.text.onNight,
+		box = UDim2.fromScale(0.5, 1),
+	})
+	local divider = Instance.new("Frame")
+	divider.Name = "Divider"
+	divider.BorderSizePixel = 0
+	divider.BackgroundColor3 = Theme.line.moon
+	divider.BackgroundTransparency = Theme.alpha.moonLine
+	divider.Size = UDim2.new(1, 0, 0, 1)
+	divider.Position = UDim2.fromScale(0, 1)
+	divider.Parent = line
+	if spec.kind == "toggle" then
+		-- The state is written (On / Off), never colour alone.
+		local button: Controls.Button
+		button = Controls.button({
+			parent = line,
+			text = SettingsView.format(spec, values[spec.key]),
+			style = if values[spec.key] == true then "candle" else "quiet",
+			size = UDim2.fromOffset(120, 44),
+			position = UDim2.fromScale(1, 0.5),
+			anchor = Vector2.new(1, 0.5),
+			name = "Toggle",
+			small = true,
+			onClick = function()
+				values[spec.key] = SettingsView.step(spec, values[spec.key], 1)
+				button.setText(SettingsView.format(spec, values[spec.key]))
+				button.setStyle(if values[spec.key] == true then "candle" else "quiet")
+				apply()
+			end,
+		})
+		return button.button
+	end
+	local box = Instance.new("Frame")
+	box.Name = "Stepper"
+	box.BackgroundTransparency = 1
+	box.Size = UDim2.fromOffset(260, 48)
+	box.AnchorPoint = Vector2.new(1, 0.5)
+	box.Position = UDim2.fromScale(1, 0.5)
+	box.Parent = line
+	local readout = Type.label({
+		parent = box,
+		text = SettingsView.format(spec, values[spec.key]),
+		role = Theme.type.currency,
+		color = Theme.text.onNight,
+		align = Enum.TextXAlignment.Center,
+		box = UDim2.new(1, -112, 1, 0),
+		position = UDim2.fromOffset(56, 0),
+		name = "Value",
+	})
+	local function change(direction: number)
+		values[spec.key] = SettingsView.step(spec, values[spec.key], direction)
+		readout.Text = SettingsView.format(spec, values[spec.key])
+		apply()
+	end
+	local minus = Controls.button({
+		parent = box,
+		text = "−",
+		style = "quiet",
+		size = UDim2.fromOffset(48, 48),
+		name = "Minus",
+		onClick = function()
+			change(-1)
+		end,
+	})
+	local plus = Controls.button({
+		parent = box,
+		text = "+",
+		style = "quiet",
+		size = UDim2.fromOffset(48, 48),
+		position = UDim2.fromScale(1, 0),
+		anchor = Vector2.new(1, 0),
+		name = "Plus",
+		onClick = function()
+			change(1)
+		end,
+	})
+	minus.button.NextSelectionRight = plus.button
+	plus.button.NextSelectionLeft = minus.button
+	return plus.button
+end
+
 function SettingsPanel.open(onClosed: (() -> ())?)
 	SettingsPanel.close()
-	local values = Session.settings()
-	for key, default in DEFAULTS do
-		if values[key] == nil then
-			values[key] = default
-		end
-	end
-	local gui = Kit.screen("SpooksideSettings", 60)
+	local values = SettingsView.values(Session.settings())
+	local gui = Kit.screen("SpooksideSettings", Theme.layer.settings)
 	open = gui
 	-- Saves what is shown and closes (DONE, or B on a gamepad: a preview is never left unsaved).
 	local function finish()
@@ -85,129 +153,91 @@ function SettingsPanel.open(onClosed: (() -> ())?)
 		end
 	end
 	local root = Kit.root(gui)
-	Kit.openModal("settings", finish, root)
 	local scrim = Instance.new("Frame")
-	scrim.BackgroundColor3 = C.ink950
-	scrim.BackgroundTransparency = 0.3
+	scrim.Name = "Scrim"
+	scrim.BackgroundColor3 = Theme.surface.scrim
+	scrim.BackgroundTransparency = Theme.alpha.scrimMenu
+	scrim.BorderSizePixel = 0
 	scrim.Size = UDim2.fromScale(1, 1)
 	scrim.Parent = root
-	-- Fits the screen: the reference canvas is only ~650 px tall on a phone in landscape, so the
-	-- card takes the height available (up to 700) and the rows scroll.
-	local holder, face = Kit.card({
+	local canvas = Kit.canvas(root)
+	local height = math.min(720, canvas.h - 32)
+	local sheet = Shapes.new({
+		kind = "sheet",
+		material = "night",
 		parent = root,
-		size = UDim2.new(0, 720, 1, -48),
+		size = UDim2.fromOffset(math.min(760, canvas.w - 32), height),
 		position = UDim2.fromScale(0.5, 0.5),
 		anchor = Vector2.new(0.5, 0.5),
-		fill = C.plum800,
 		name = "Settings",
+		plate = "night",
+		padding = 28,
 	})
-	local cap = Instance.new("UISizeConstraint")
-	cap.MaxSize = Vector2.new(720, 700)
-	cap.Parent = holder
-	Kit.padding(face, 32)
-	Kit.list(face, 10)
-	Kit.text({
-		parent = face,
+	sheet.setFill(Theme.surface.night, Theme.alpha.nightSheet)
+	Kit.openModal("settings", finish, sheet.holder)
+	Type.label({
+		parent = sheet.content,
 		text = "Settings",
-		size = Theme.size.displayL,
-		font = Theme.font.display,
-		color = C.bone100,
-		order = 0,
+		role = Theme.type.screen,
+		color = Theme.text.onNight,
+		box = UDim2.new(1, 0, 0, 36),
 	})
+	local glyph = Glyphs.cap(sheet.content, "back", 26, true)
+	glyph.holder.AnchorPoint = Vector2.new(1, 0)
+	glyph.holder.Position = UDim2.fromScale(1, 0)
+
 	local rows = Instance.new("ScrollingFrame")
 	rows.Name = "Rows"
 	rows.BackgroundTransparency = 1
 	rows.BorderSizePixel = 0
-	rows.Size = UDim2.new(1, 0, 1, -150)
+	rows.Position = UDim2.fromOffset(0, 48)
+	rows.Size = UDim2.new(1, 0, 1, -48 - 76)
 	rows.CanvasSize = UDim2.new()
 	rows.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	rows.ScrollingDirection = Enum.ScrollingDirection.Y
 	rows.ScrollBarThickness = 6
-	rows.ScrollBarImageColor3 = C.moon200
-	rows.LayoutOrder = 1
-	rows.Parent = face
-	Kit.list(rows, 6).VerticalAlignment = Enum.VerticalAlignment.Top
-	for index, row in ROWS do
-		local line = Instance.new("Frame")
-		line.BackgroundTransparency = 1
-		line.Size = UDim2.new(1, -12, 0, 48) -- clear of the scroll bar
-		line.LayoutOrder = index
-		line.Parent = rows
-		Kit.text({
-			parent = line,
-			text = row.label,
-			size = Theme.size.bodyM,
-			box = UDim2.fromScale(0.55, 1),
-		})
-		local valueLabel = Kit.text({
-			parent = line,
-			text = valueText(row, values[row.key]),
-			size = Theme.size.bodyM,
-			font = Theme.font.uiBold,
-			color = C.candle400,
-			align = Enum.TextXAlignment.Center,
-			box = UDim2.new(0, 90, 1, 0),
-			position = UDim2.new(0.55, 54, 0, 0),
-		})
-		local function set(value: any)
-			values[row.key] = value
-			valueLabel.Text = valueText(row, value)
-			Session.applySettings(values)
-		end
-		if row.kind == "toggle" then
-			Kit.button({
-				parent = line,
-				text = "Switch",
-				size = UDim2.fromOffset(110, 44),
-				position = UDim2.new(1, -110, 0, 2),
-				onClick = function()
-					set(not values[row.key])
-				end,
-			})
-		else
-			local step = if row.kind == "scale" then 0.1 else 0.1
-			local low = if row.kind == "scale" then 0.8 else 0
-			local high = if row.kind == "scale" then 1.4 else 1
-			Kit.button({
-				parent = line,
-				text = "−",
-				size = UDim2.fromOffset(48, 44),
-				position = UDim2.new(0.55, 0, 0, 2),
-				onClick = function()
-					set(math.clamp(math.floor((values[row.key] - step) * 10 + 0.5) / 10, low, high))
-				end,
-			})
-			Kit.button({
-				parent = line,
-				text = "+",
-				size = UDim2.fromOffset(48, 44),
-				position = UDim2.new(0.55, 150, 0, 2),
-				onClick = function()
-					set(math.clamp(math.floor((values[row.key] + step) * 10 + 0.5) / 10, low, high))
-				end,
-			})
-		end
+	rows.ScrollBarImageColor3 = Theme.text.onNightSecondary
+	rows.Selectable = false
+	rows.Parent = sheet.content
+	Pieces.list(rows, 2, false).VerticalAlignment = Enum.VerticalAlignment.Top
+
+	local function apply()
+		Session.applySettings(values) -- preview at once; saved on close
 	end
+	local order = 0
+	local section = ""
+	for _, spec in SettingsView.rows(Glyphs.mode() == "touch") do
+		if spec.section ~= section then
+			section = spec.section
+			order += 1
+			Type.label({
+				parent = rows,
+				text = section,
+				role = Theme.type.section,
+				color = Theme.text.onNightSecondary,
+				box = UDim2.new(1, 0, 0, 36),
+				alignY = Enum.TextYAlignment.Bottom,
+				order = order,
+			})
+		end
+		order += 1
+		row(rows, spec, values, order, apply)
+	end
+
 	local actions = Instance.new("Frame")
 	actions.Name = "Actions"
 	actions.BackgroundTransparency = 1
 	actions.Size = UDim2.new(1, 0, 0, 60)
-	actions.LayoutOrder = 2
-	actions.Parent = face
-	Kit.list(actions, 16, true, Enum.HorizontalAlignment.Center)
-	local done = Kit.button({
-		parent = actions,
-		text = "Done",
-		kind = "primary",
-		size = UDim2.fromOffset(220, 56),
-		order = 1,
-		onClick = finish,
-	})
-	Kit.button({
+	actions.AnchorPoint = Vector2.new(0, 1)
+	actions.Position = UDim2.fromScale(0, 1)
+	actions.Parent = sheet.content
+	Pieces.list(actions, 16, true, Enum.HorizontalAlignment.Right)
+	local feedback = Controls.button({
 		parent = actions,
 		text = "Feedback",
-		size = UDim2.fromOffset(180, 56),
-		order = 2,
+		style = "paper",
+		size = UDim2.fromOffset(190, 56),
+		order = 1,
 		name = "Feedback",
 		onClick = function()
 			Session.saveSettings(values)
@@ -215,7 +245,19 @@ function SettingsPanel.open(onClosed: (() -> ())?)
 			FeedbackPanel.open(onClosed)
 		end,
 	})
-	Kit.focus(done.button)
+	local done = Controls.button({
+		parent = actions,
+		text = "Done",
+		style = "candle",
+		size = UDim2.fromOffset(220, 56),
+		order = 2,
+		onClick = finish,
+	})
+	done.button.NextSelectionLeft = feedback.button
+	feedback.button.NextSelectionRight = done.button
+	Motion.enter(sheet.holder, Vector2.new(0, 24), Theme.motion.modalIn)
+	local start = Focus.apply("ST-01", { rows = rows, done = done.button })
+	Kit.focus(start or done.button)
 end
 
 return SettingsPanel

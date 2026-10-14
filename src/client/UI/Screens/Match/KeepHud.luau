@@ -1,0 +1,487 @@
+--!strict
+-- The Keep HUD (FINAL_PASS_V1_1 §4, KEEP-HUD-final): one strip (YOU · timer · LEADER) from the
+-- server's live scores, the objective plaque (who has the pumpkin, Lit Fuse pips: LIT / HOT /
+-- POP!, never a number), contextual tips (first 3 triggers, 3 s), and the actions: a compact row
+-- with the real bound keys / buttons on keyboard and gamepad, or the right-thumb buttons on touch
+-- (Grab biggest; Jump stays the Roblox button). Numbers come from UX/KeepHudView over
+-- MatchState; rects from UX/UiLayout. Event-driven, plus a 4 Hz tick for the clock only.
+--
+-- Touch: each button is bound to the player's server-built GameplayInput action through a
+-- client InputBinding (UIButton), so a tap is the same action a key press is. DEVICE-CHECK
+-- REQUIRED: verify on a phone in Studio's device emulator and on a real device.
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local AttackCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("AttackCatalog"))
+local MonsterCatalog = require(Shared.Catalog:WaitForChild("MonsterCatalog"))
+local Simulation = require(Shared:WaitForChild("Gameplay"):WaitForChild("Simulation"))
+local UX = Shared:WaitForChild("UX")
+local InputGlyphs = require(UX:WaitForChild("InputGlyphs"))
+local KeepHudView = require(UX:WaitForChild("KeepHudView"))
+local SettingsView = require(UX:WaitForChild("SettingsView"))
+local UiLayout = require(UX:WaitForChild("UiLayout"))
+
+local UI = script.Parent.Parent.Parent
+local Theme = require(UI.Theme)
+local Kit = require(UI.Kit)
+local Session = require(UI.Session)
+local Ink = UI:WaitForChild("Ink")
+local Shapes = require(Ink.Shapes)
+local Controls = require(Ink.Controls)
+local Pieces = require(Ink.Pieces)
+local Type = require(Ink.Type)
+local Icons = require(Ink.Icons)
+local Glyphs = require(Ink.Glyphs)
+local Motion = require(Ink.Motion)
+
+local KeepHud = {}
+
+export type Mounted = { frame: Frame, destroy: () -> (), enableChoice: (() -> ())? }
+
+local tipCounts: { [string]: number } = {} -- the session's tip tally (first 3 triggers each)
+
+local function nameOf(userId: number): string
+	local player = Players:GetPlayerByUserId(userId)
+	return if player then player.DisplayName else "A monster"
+end
+
+local function attackName(): string
+	local body = Session.player.Character
+	local monster = body and body:GetAttribute("mon")
+	local def = typeof(monster) == "string" and MonsterCatalog.get(monster) or nil
+	local attack = def and def.starterAttack and AttackCatalog.get(def.starterAttack)
+	return if attack then attack.displayName else "Attack"
+end
+
+local function fuseStage(): number
+	for _, tagged in CollectionService:GetTagged(Simulation.OBJECTIVE_TAG) do
+		local stage = tagged:GetAttribute("fuse")
+		if typeof(stage) == "number" then
+			return stage
+		end
+	end
+	return 0
+end
+
+-- Binds an on-screen button to a GameplayInput action (the engine fires the same InputAction a
+-- key does). Rebinds when the server rebuilds the context. Returns a cleanup.
+local function bindTouch(actionId: string, button: GuiButton): () -> ()
+	local actionName = InputGlyphs.actionName(actionId)
+	local binding: InputBinding? = nil
+	local function attach()
+		if binding then
+			binding:Destroy()
+			binding = nil
+		end
+		local context = Session.player:FindFirstChild("GameplayInput")
+		local action = actionName and context and context:FindFirstChild(actionName)
+		if action and action:IsA("InputAction") then
+			local made = Instance.new("InputBinding")
+			made.Name = "TouchButton"
+			made.UIButton = button
+			made.Parent = action
+			binding = made
+		end
+	end
+	attach()
+	local watcher = Session.player.ChildAdded:Connect(function(child)
+		if child.Name == "GameplayInput" then
+			task.defer(attach)
+		end
+	end)
+	return function()
+		watcher:Disconnect()
+		if binding then
+			binding:Destroy()
+		end
+	end
+end
+
+local function plaque(parent: Instance, name: string): Shapes.Shape
+	return Pieces.plaque(parent, UDim2.fromOffset(150, 74), nil, nil, name)
+end
+
+function KeepHud.mount(root: Frame, folder: Folder, openSettings: () -> ()): Mounted
+	local frame = Instance.new("Frame")
+	frame.Name = "KeepHud"
+	frame.BackgroundTransparency = 1
+	frame.Size = UDim2.fromScale(1, 1)
+	frame.Parent = root
+	local alive = true
+	local cleanups: { () -> () } = {}
+
+	-- Strip: YOU · timer · LEADER.
+	local you = plaque(frame, "You")
+	Type.label({
+		parent = you.content,
+		text = "You",
+		role = Theme.type.hudLabel,
+		size = 13,
+		color = Theme.state.focus,
+		align = Enum.TextXAlignment.Center,
+		box = UDim2.new(1, 0, 0, 18),
+		position = UDim2.fromOffset(0, 4),
+	})
+	local youScore = Type.label({
+		parent = you.content,
+		text = "0",
+		role = Theme.type.hudNumber,
+		color = Theme.text.onNight,
+		align = Enum.TextXAlignment.Center,
+		box = UDim2.new(1, -8, 0, 44),
+		position = UDim2.fromOffset(4, 22),
+		scaled = true,
+		shadow = true,
+		name = "Score",
+	})
+	local timer = plaque(frame, "Timer")
+	local clock = Type.label({
+		parent = timer.content,
+		text = "",
+		role = Theme.type.timer,
+		color = Theme.text.onNight,
+		align = Enum.TextXAlignment.Center,
+		box = UDim2.new(1, -8, 1, -8),
+		position = UDim2.fromOffset(4, 4),
+		scaled = true,
+		shadow = true,
+		name = "Clock",
+	})
+	local leader = plaque(frame, "Leader")
+	local leaderLabel = Type.label({
+		parent = leader.content,
+		text = "Leader",
+		role = Theme.type.hudLabel,
+		size = 13,
+		color = Theme.text.onNightSecondary,
+		align = Enum.TextXAlignment.Center,
+		box = UDim2.new(1, 0, 0, 18),
+		position = UDim2.fromOffset(0, 4),
+	})
+	local leaderLine = Type.label({
+		parent = leader.content,
+		text = "",
+		role = Theme.type.score,
+		color = Theme.text.onNight,
+		align = Enum.TextXAlignment.Center,
+		box = UDim2.new(1, -16, 0, 40),
+		position = UDim2.fromOffset(8, 24),
+		scaled = true,
+		shadow = true,
+		name = "Line",
+	})
+
+	-- Objective plaque: who has it + the Lit Fuse.
+	local objective = Pieces.plaque(frame, UDim2.fromOffset(360, 40), nil, nil, "Objective")
+	local objectiveRow = Instance.new("Frame")
+	objectiveRow.Name = "Row"
+	objectiveRow.BackgroundTransparency = 1
+	objectiveRow.Size = UDim2.fromScale(1, 1)
+	objectiveRow.Parent = objective.content
+	Pieces.list(objectiveRow, 8, true, Enum.HorizontalAlignment.Center)
+	Icons.new("pumpkin", 22, objectiveRow).LayoutOrder = 0
+	local objectiveText = Type.label({
+		parent = objectiveRow,
+		text = "",
+		role = Theme.type.caption,
+		size = 17,
+		color = Theme.text.onNight,
+		box = UDim2.fromScale(0, 1),
+		order = 1,
+		shadow = true,
+		name = "Text",
+	})
+	objectiveText.AutomaticSize = Enum.AutomaticSize.X
+	objectiveText.FontFace = Theme.font.uiBold
+	local fuse, setFuse = Pieces.fusePips(objectiveRow, 2)
+
+	local seal = Controls.seal({
+		parent = frame,
+		icon = "gear",
+		size = 52,
+		name = "SettingsSeal",
+		onClick = openSettings,
+	})
+
+	-- Tip line (first 3 triggers of each, 3 s).
+	local tip = Shapes.new({
+		kind = "tag",
+		material = "paperRaised",
+		parent = frame,
+		size = UDim2.fromOffset(420, 40),
+		name = "Tip",
+		plate = "s",
+		padding = 8,
+	})
+	tip.holder.Visible = false
+	local tipText = Type.label({
+		parent = tip.content,
+		text = "",
+		role = Theme.type.caption,
+		size = 16,
+		color = Theme.text.onPaper,
+		align = Enum.TextXAlignment.Center,
+		box = UDim2.fromScale(1, 1),
+		scaled = true,
+	})
+	local tipToken = 0
+	local function showTip(event: string)
+		local text = KeepHudView.tip(event, tipCounts)
+		if not text then
+			return
+		end
+		tipToken += 1
+		local mine = tipToken
+		tipText.Text = text
+		tip.holder.Visible = true
+		Motion.stamp(tip.holder)
+		task.delay(KeepHudView.TIP_SECONDS, function()
+			if mine == tipToken and tip.holder.Parent then
+				tip.holder.Visible = false
+			end
+		end)
+	end
+
+	-- Actions: a row of night plaques (keyboard/gamepad) or touch buttons, rebuilt per mode.
+	local actions = Instance.new("Frame")
+	actions.Name = "Actions"
+	actions.BackgroundTransparency = 1
+	actions.Size = UDim2.fromScale(1, 1)
+	actions.Parent = frame
+	local grabLabel: TextLabel? = nil
+	local grabShape: Shapes.Shape? = nil
+	local touchCleanups: { () -> () } = {}
+
+	local function clearActions()
+		for _, cleanup in touchCleanups do
+			cleanup()
+		end
+		table.clear(touchCleanups)
+		for _, child in actions:GetChildren() do
+			child:Destroy()
+		end
+		grabLabel, grabShape = nil, nil
+	end
+
+	local ICONS: { [string]: Icons.Name } =
+		{ GrabThrow = "rewards", MonsterAttack = "flame", Dash = "back" }
+	local function labelFor(id: string, carrying: boolean): string
+		if id == "GrabThrow" then
+			return if carrying then "Throw" else "Grab"
+		elseif id == "MonsterAttack" then
+			return attackName()
+		end
+		return "Dash"
+	end
+
+	local function buildActions(canvas: UiLayout.Canvas)
+		clearActions()
+		local settings = Session.settings()
+		local size = SettingsView.BUTTON_SCALE[settings.MobileButtonSize or "default"] or 1
+		local layout = UiLayout.hud(canvas, size)
+		if layout.touch then
+			for id, rect in layout.touch do
+				local isGrab = id == "GrabThrow"
+				local shape = Shapes.new({
+					kind = "seal",
+					material = if isGrab then "candle" else "night",
+					parent = actions,
+					name = id,
+					plate = "night",
+				})
+				Kit.place(shape.holder, rect)
+				local icon = Icons.new(
+					ICONS[id],
+					math.floor(rect.w * 0.42),
+					shape.content,
+					if isGrab then Theme.text.onCandle else Theme.text.onNight
+				)
+				icon.AnchorPoint = Vector2.new(0.5, 0.5)
+				icon.Position = UDim2.fromScale(0.5, 0.5)
+				local label = Type.label({
+					parent = shape.holder,
+					text = labelFor(id, false),
+					role = Theme.type.hudLabel,
+					color = Theme.text.onNight,
+					align = Enum.TextXAlignment.Center,
+					box = UDim2.new(1, 40, 0, 18),
+					position = UDim2.new(0.5, 0, 1, 2),
+					anchor = Vector2.new(0.5, 0),
+					shadow = true,
+				})
+				local button = Instance.new("ImageButton")
+				button.Name = "Touch"
+				button.BackgroundTransparency = 1
+				button.ImageTransparency = 1
+				button.Size = UDim2.fromScale(1, 1)
+				button.ZIndex = 8
+				button.Parent = shape.holder
+				button.MouseButton1Down:Connect(function()
+					Motion.pressIn(shape.holder)
+				end)
+				button.MouseButton1Up:Connect(function()
+					Motion.pressOut(shape.holder)
+				end)
+				table.insert(touchCleanups, bindTouch(id, button))
+				if isGrab then
+					grabLabel, grabShape = label, shape
+				end
+			end
+			return
+		end
+		local plaques = layout.actionRow :: { UiLayout.Rect }
+		for index, rect in plaques do
+			local id = InputGlyphs.ACTION_ROW[index]
+			local shape = Pieces.plaque(actions, UDim2.fromOffset(rect.w, rect.h), nil, nil, id)
+			Kit.place(shape.holder, rect)
+			local row = Instance.new("Frame")
+			row.BackgroundTransparency = 1
+			row.Size = UDim2.fromScale(1, 1)
+			row.Parent = shape.content
+			local pad = Instance.new("UIPadding")
+			pad.PaddingLeft = UDim.new(0, 8)
+			pad.PaddingRight = UDim.new(0, 10)
+			pad.Parent = row
+			Pieces.list(row, 8, true)
+			local cap = Glyphs.cap(row, id, 28)
+			cap.holder.LayoutOrder = 0
+			Icons.new(ICONS[id], 20, row, Theme.text.onNight).LayoutOrder = 1
+			local label = Type.label({
+				parent = row,
+				text = labelFor(id, false),
+				role = Theme.type.hudLabel,
+				size = 15,
+				color = Theme.text.onNight,
+				box = UDim2.fromScale(0, 1),
+				order = 2,
+				shadow = true,
+			})
+			label.AutomaticSize = Enum.AutomaticSize.X
+			if id == "GrabThrow" then
+				grabLabel, grabShape = label, shape
+			end
+		end
+	end
+
+	Kit.layout(root, frame, function(canvas)
+		local layout = UiLayout.hud(canvas)
+		Kit.place(you.holder, layout.you)
+		Kit.place(timer.holder, layout.timer)
+		Kit.place(leader.holder, layout.leader)
+		Kit.place(objective.holder, layout.objective)
+		Kit.place(seal, layout.seal)
+		Kit.place(tip.holder, layout.tip)
+		buildActions(canvas)
+	end)
+
+	-- Live numbers: scores, the carrier and the fuse from the server; the clock ticks at 4 Hz.
+	local lastObjective: KeepHudView.Objective? = nil
+	local lastScore = -1
+	local lastLeader = ""
+	local function update()
+		if not alive then
+			return
+		end
+		local rows = Session.json(folder, "Scores") or {}
+		local target = folder:GetAttribute("ScoreTarget")
+		local carrier = folder:GetAttribute("Carrier")
+		local endsAt = folder:GetAttribute("PhaseEndsAt")
+		local hud = KeepHudView.build(
+			rows,
+			Session.player.UserId,
+			if typeof(target) == "number" then target else nil,
+			if typeof(carrier) == "number" then carrier else 0,
+			fuseStage(),
+			if typeof(endsAt) == "number" then endsAt - Session.serverNow() else 0,
+			nameOf
+		)
+		clock.Text = hud.timer
+		local scoreText = hud.you.score .. (hud.you.target or "")
+		if scoreText ~= youScore.Text then
+			youScore.Text = scoreText
+			if hud.you.value > lastScore and lastScore >= 0 then
+				Motion.squash(you.holder) -- score gain: a tiny squash, never a flash
+			end
+			lastScore = hud.you.value
+		end
+		local leaderKey = if hud.leader
+			then hud.leader.label .. hud.leader.name .. hud.leader.score
+			else ""
+		if leaderKey ~= lastLeader then
+			local changedHands = hud.leader ~= nil
+				and lastLeader ~= ""
+				and not string.find(lastLeader, hud.leader.name, 1, true)
+			lastLeader = leaderKey
+			local function swap()
+				if hud.leader then
+					leaderLabel.Text = string.upper(hud.leader.label)
+					leaderLabel.TextColor3 = if hud.leader.isMe
+						then Theme.state.focus
+						else Theme.text.onNightSecondary
+					leaderLine.Text = hud.leader.name .. "  " .. hud.leader.score
+				else
+					leaderLabel.Text = "LEADER"
+					leaderLine.Text = "—"
+				end
+			end
+			if changedHands then
+				Motion.flip(leaderLine, swap)
+			else
+				swap()
+			end
+		end
+		local o = hud.objective
+		objectiveText.Text = o.text
+		objectiveText.TextColor3 = if o.kind == "loose"
+			then Theme.text.onNight
+			else Theme.accent.objective
+		fuse.Visible = o.fuse.stage > 0
+		setFuse(o.fuse.stage, o.fuse.word)
+		-- Stage 3 is urgent but calm: the plaque edge turns warning; no flashing.
+		objective.setEdge(if o.fuse.urgent then Theme.state.danger else Theme.line.moon, 2)
+		if grabLabel then
+			grabLabel.Text = string.upper(if hud.carrying then "Throw" else "Grab")
+		end
+		if grabShape and grabShape.kind == "plaque" then
+			grabShape.setEdge(if hud.carrying then Theme.accent.objective else Theme.line.moon, 2)
+		end
+		local event = KeepHudView.tipEvent(lastObjective, o)
+		lastObjective = o
+		if event then
+			showTip(event)
+		end
+	end
+
+	local scores = folder:FindFirstChild("Scores")
+	if scores and scores:IsA("StringValue") then
+		local connection = scores.Changed:Connect(update)
+		table.insert(cleanups, function()
+			connection:Disconnect()
+		end)
+	end
+	local carrierConnection = folder:GetAttributeChangedSignal("Carrier"):Connect(update)
+	table.insert(cleanups, function()
+		carrierConnection:Disconnect()
+	end)
+	task.spawn(function()
+		while alive do
+			update()
+			task.wait(0.25)
+		end
+	end)
+
+	local function destroy()
+		alive = false
+		clearActions()
+		for _, cleanup in cleanups do
+			cleanup()
+		end
+		frame:Destroy()
+	end
+	return { frame = frame, destroy = destroy, enableChoice = nil }
+end
+
+return KeepHud

@@ -14,8 +14,9 @@
 -- screens the runtime has not built yet; they are the design target.
 --
 -- Screens without focusable controls (loading and travel cards including GRAD-00, the Ending
--- stamp, the outro chip, Top 3, the match transition, the Keep HUD in play and the Beginner
--- post-match card BEG-04, whose next round starts by itself) have no entry.
+-- stamp, the outro chip, Through the Gate, the Keep HUD in play, the rewards sheet before the
+-- choice opens and the Beginner post-match card BEG-04, whose next round starts by itself) have
+-- no entry.
 
 local FocusGraph = require(script.Parent.FocusGraph)
 
@@ -66,19 +67,21 @@ local SCREENS: { Screen } = {
 		planned = true,
 	},
 	{
-		-- Hub HUD (HubScreen): PLAY on the Current Game card, the menu column on the left. The
-		-- base screen of the Hub, so Back has nothing to close.
+		-- Hub (HubScreen, FINAL_PASS_V1_1 §2): PLAY on the Gate Ticket first; Up reaches the index
+		-- tabs riding on the ticket (Locker · Rewards · Profile · Ranked), Left/Right moves across
+		-- them, Down returns to PLAY; the Settings seal sits by the corner, left of the tab row. The
+		-- Hub is the base screen, so Back has nothing to close (Y/X/View are shortcuts instead).
 		id = "HUB-01",
 		initialFocus = "play",
 		nodes = {
-			play = { left = "locker" },
-			locker = { down = "rewards", right = "play" },
-			rewards = { up = "locker", down = "profile", right = "play" },
-			profile = { up = "rewards", down = "settings", right = "play" },
-			settings = { up = "profile", down = "ranked", right = "play" },
-			ranked = { up = "settings", right = "play" },
+			play = { up = "locker" },
+			locker = { left = "settings", right = "rewards", down = "play" },
+			rewards = { left = "locker", right = "profile", down = "play" },
+			profile = { left = "rewards", right = "ranked", down = "play" },
+			ranked = { left = "profile", down = "play" },
+			settings = { right = "locker", down = "play" },
 		},
-		back = { kind = "none", reason = "the Hub HUD is the base screen" },
+		back = { kind = "none", reason = "the Hub is the base screen" },
 		root = true,
 	},
 	{
@@ -103,15 +106,29 @@ local SCREENS: { Screen } = {
 		back = { kind = "close", target = "hud" },
 	},
 	{
-		-- Match loadout (MatchScreens): one Pick per card (each monster has one starter attack, so
-		-- there is no attack choice) and READY, focused first. The timer is the server's.
+		-- Monster select (Match/MonsterSelect) on a match place: the rail of doorway cards (one
+		-- monster each; each has exactly one attack, so there is no attack choice) and READY,
+		-- focused first. The timer is the server's; LB/RB step the rail.
 		id = "LS-01",
 		initialFocus = "ready",
 		nodes = {
-			rail = { group = true, down = "ready" },
-			ready = { up = "rail" },
+			rail = { group = true, down = "ready", right = "ready" },
+			ready = { up = "rail", left = "rail" },
 		},
 		back = { kind = "none", reason = "match loadout is timed by the server" },
+		timed = true,
+	},
+	{
+		-- Monster select on a Hub, before the lock: the body is still in the plaza, so Back (or the
+		-- back seal) tucks the select away and the Gate Ticket reads READY to reopen it.
+		id = "LS-01-HUB",
+		initialFocus = "ready",
+		nodes = {
+			back = { down = "rail", right = "ready" },
+			rail = { group = true, up = "back", down = "ready", right = "ready" },
+			ready = { up = "rail", left = "rail" },
+		},
+		back = { kind = "close", target = "hud" },
 		timed = true,
 	},
 	{
@@ -127,28 +144,30 @@ local SCREENS: { Screen } = {
 		timed = true,
 	},
 	{
-		-- Scoreboard: the own row is a read-only focus stop so a controller player can find it.
+		-- Top 3 (Match/Postmatch): CONTINUE skips ahead to the scoreboard (B too); the screen
+		-- continues by itself after 6 s.
+		id = "PM-10",
+		initialFocus = "continue",
+		nodes = { continue = {} },
+		back = { kind = "action", target = "skip" },
+		timed = true,
+	},
+	{
+		-- Scoreboard: the own row is a read-only focus stop so a controller player can find it;
+		-- CONTINUE moves on to the rewards.
 		id = "PM-20",
-		initialFocus = "ownRow",
+		initialFocus = "continue",
 		nodes = {
 			ownRow = { down = "continue" },
 			continue = { up = "ownRow" },
 		},
 		back = { kind = "none", reason = "results advance on the server" },
 		timed = true,
-		planned = true,
 	},
 	{
-		id = "PM-30",
-		initialFocus = "continue",
-		nodes = { continue = {} },
-		back = { kind = "none", reason = "results advance on the server" },
-		timed = true,
-		planned = true,
-	},
-	{
-		-- Decision (Match place): Play again (focused first) and Back to Spookside; the automatic
-		-- return bounds it. Back moves focus to the secondary; it never starts travel by itself.
+		-- The choice under the rewards (Match/Postmatch): PLAY NEXT / PLAY AGAIN focused first, BACK
+		-- TO TOWN / BACK TO SPOOKSIDE beside it; the automatic return bounds it. Back moves focus
+		-- to the secondary; it never chooses by itself.
 		id = "PM-40",
 		initialFocus = "primary",
 		nodes = {

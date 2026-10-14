@@ -1,0 +1,512 @@
+--!strict
+-- The Hub's books, opened from the Gate Ticket's index tabs (FINAL_PASS_V1_1 §2): Locker, Rewards,
+-- Profile and Ranked, each a night sheet (places are night) holding paper things. One book at a
+-- time; B / Esc / the close seal closes it and focus returns to its tab. Every number comes from
+-- query.hub (UX/HubViews), every action is an intent the server validates. Ranked is the
+-- server's honest lock: a checklist, no queue, no shortcut.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local MonsterCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("MonsterCatalog"))
+local UX = Shared:WaitForChild("UX")
+local HubViews = require(UX:WaitForChild("HubViews"))
+local MonsterSelectView = require(UX:WaitForChild("MonsterSelectView"))
+local SliceViews = require(UX:WaitForChild("SliceViews"))
+
+local UI = script.Parent.Parent.Parent
+local Theme = require(UI.Theme)
+local Kit = require(UI.Kit)
+local Session = require(UI.Session)
+local Ink = UI:WaitForChild("Ink")
+local Shapes = require(Ink.Shapes)
+local Controls = require(Ink.Controls)
+local Pieces = require(Ink.Pieces)
+local Type = require(Ink.Type)
+local Icons = require(Ink.Icons)
+local Focus = require(Ink.Focus)
+local Motion = require(Ink.Motion)
+
+local Books = {}
+
+export type Context = {
+	root: Frame,
+	state: () -> { [string]: any }?,
+	refresh: () -> (),
+	onOpened: (string?) -> (), -- the open tab id (nil when closed)
+}
+
+local open: { id: string, holder: Frame }? = nil
+local context: Context
+
+local TITLES: { [string]: { kicker: string, title: string } } = {
+	locker = { kicker = "Your monster", title = "Locker" },
+	rewards = { kicker = "Today", title = "Rewards" },
+	profile = { kicker = Session.player.DisplayName, title = "Profile" },
+	ranked = { kicker = "Locked", title = "Ranked" },
+	welcome = { kicker = "First Haunt complete", title = "Welcome" },
+}
+
+function Books.close()
+	local current = open
+	open = nil
+	Kit.closeModal("hubBook")
+	if current then
+		current.holder:Destroy()
+	end
+	if context then
+		context.onOpened(nil)
+	end
+end
+
+function Books.current(): string?
+	return if open then open.id else nil
+end
+
+-- A night sheet on the left of the Hub (or centred on short canvases) with its kicker, title and
+-- close seal. Returns the scrolling body and the close button.
+local function sheet(id: string): (ScrollingFrame, TextButton, Frame)
+	Books.close()
+	local canvas = Kit.canvas(context.root)
+	local compact = canvas.h < 760
+	local width = math.min(780, canvas.w - 64)
+	local height = math.min(if compact then canvas.h - 24 else 560, canvas.h - 48)
+	local shape = Shapes.new({
+		kind = "sheet",
+		material = "night",
+		parent = context.root,
+		size = UDim2.fromOffset(width, height),
+		position = if compact
+			then UDim2.fromScale(0.5, 0.5)
+			else UDim2.fromOffset(32, math.max(140, (canvas.h - height) / 2)),
+		anchor = if compact then Vector2.new(0.5, 0.5) else Vector2.zero,
+		name = "Book_" .. id,
+		plate = "night",
+		padding = 24,
+		zIndex = 20,
+	})
+	shape.setFill(Theme.surface.night, Theme.alpha.nightSheet)
+	local holder = shape.holder
+	open = { id = id, holder = holder }
+	local titles = TITLES[id]
+	Type.label({
+		parent = shape.content,
+		text = titles.kicker,
+		role = Theme.type.kicker,
+		color = Theme.text.onNightSecondary,
+		box = UDim2.new(1, -80, 0, 18),
+	})
+	Type.label({
+		parent = shape.content,
+		text = titles.title,
+		role = Theme.type.screen,
+		color = Theme.text.onNight,
+		box = UDim2.new(1, -80, 0, 36),
+		position = UDim2.fromOffset(0, 18),
+	})
+	local _, close = Controls.seal({
+		parent = shape.content,
+		icon = "close",
+		size = math.max(48, 44 / canvas.s),
+		position = UDim2.fromScale(1, 0),
+		anchor = Vector2.new(1, 0),
+		name = "Close",
+		onClick = Books.close,
+	})
+	local body = Instance.new("ScrollingFrame")
+	body.Name = "Body"
+	body.BackgroundTransparency = 1
+	body.BorderSizePixel = 0
+	body.Position = UDim2.fromOffset(0, 72)
+	body.Size = UDim2.new(1, 0, 1, -72)
+	body.CanvasSize = UDim2.new()
+	body.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	body.ScrollingDirection = Enum.ScrollingDirection.Y
+	body.ScrollBarThickness = 6
+	body.ScrollBarImageColor3 = Theme.text.onNightSecondary
+	body.Selectable = false
+	body.Parent = shape.content
+	Kit.openModal("hubBook", Books.close, holder)
+	Motion.enter(holder, Vector2.new(-24, 0), Theme.motion.panelIn)
+	context.onOpened(id)
+	return body, close, holder
+end
+
+local function focusMap(close: TextButton, content: GuiObject?)
+	local start = Focus.apply("HUB-PANEL", { close = close, content = content })
+	if start then
+		Focus.start(start)
+	end
+end
+
+-- Locker: pick the monster you play next. Each monster has one attack (its starter attack); no
+-- paid power, ever.
+local function locker()
+	local body, close = sheet("locker")
+	local state = context.state()
+	local saved = state and state.locker and state.locker.loadout or {}
+	local rail = Instance.new("Frame")
+	rail.Name = "Rail"
+	rail.BackgroundTransparency = 1
+	rail.Size = UDim2.new(1, 0, 0, 250)
+	rail.LayoutOrder = 1
+	rail.Parent = body
+	Pieces.list(rail, 16, true, Enum.HorizontalAlignment.Left).VerticalAlignment =
+		Enum.VerticalAlignment.Top
+	local first: GuiObject? = nil
+	for index, def in MonsterCatalog.playable() do
+		local isPicked = saved.Monster == def.id
+		local card = Pieces.doorway({
+			parent = rail,
+			monsterId = def.id,
+			name = def.displayName,
+			size = UDim2.fromOffset(160, 235),
+			order = index,
+			tilt = if isPicked then 0 else ({ -1.2, 0.8, -0.6, 1 })[index] or 0,
+		})
+		if isPicked then
+			Pieces.stamp({
+				parent = card.holder,
+				text = "Picked",
+				tone = "success",
+				size = 16,
+				icon = "check",
+				position = UDim2.fromOffset(12, 6),
+			})
+		end
+		local hit = Instance.new("TextButton")
+		hit.Name = "Pick"
+		hit.Text = ""
+		hit.BackgroundTransparency = 1
+		hit.Size = UDim2.fromScale(1, 1)
+		hit.ZIndex = 8
+		hit.Parent = card.holder
+		Focus.prepare(hit)
+		first = first or hit
+		hit.Activated:Connect(function()
+			if isPicked then
+				return
+			end
+			local result = Session.request("loadout.save", {
+				monster = def.id,
+				attack = def.starterAttack or "",
+				skin = def.defaultSkin or "",
+			})
+			if result.ok then
+				context.refresh()
+				locker()
+			else
+				Pieces.toast(context.root, "error", SliceViews.errorText(result.code))
+			end
+		end)
+	end
+	local attack = MonsterSelectView.attack(saved.Monster or "")
+	if attack then
+		local card, set = Pieces.attackCard(body, UDim2.new(1, -8, 0, 104))
+		card.holder.LayoutOrder = 2
+		set(attack.name, attack.line, attack.carrierTag)
+	end
+	local listLayout = Pieces.list(body, 16, false)
+	listLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+	focusMap(close, rail)
+	if first then
+		Focus.start(first)
+	end
+end
+
+-- Rewards: taped paper tiles for the daily reward and today's playtime milestones.
+local function rewards()
+	local body, close = sheet("rewards")
+	local view = HubViews.rewards(context.state())
+	if view.note then
+		Type.label({
+			parent = body,
+			text = view.note,
+			role = Theme.type.body,
+			color = Theme.text.onNightSecondary,
+			wrap = true,
+		})
+		focusMap(close, nil)
+		Focus.start(close)
+		return
+	end
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.fromOffset(170, 196)
+	grid.CellPadding = UDim2.fromOffset(18, 22)
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = body
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0, 14)
+	pad.PaddingLeft = UDim.new(0, 4)
+	pad.Parent = body
+	for index, tile in view.tiles do
+		local shape = Shapes.new({
+			kind = "panel",
+			material = "paperRaised",
+			parent = body,
+			name = tile.id,
+			plate = "s",
+			padding = 12,
+			order = index,
+		})
+		local tape = Instance.new("Frame")
+		tape.Name = "Tape"
+		tape.BorderSizePixel = 0
+		tape.BackgroundColor3 = Theme.surface.paperShade
+		tape.BackgroundTransparency = 0.15
+		tape.Size = UDim2.fromOffset(58, 20)
+		tape.AnchorPoint = Vector2.new(0.5, 0.5)
+		tape.Position = UDim2.fromScale(0.5, 0)
+		tape.Rotation = -3
+		tape.ZIndex = 6
+		tape:SetAttribute("TempArt", "tape")
+		tape.Parent = shape.holder
+		local watermark = Instance.new("CanvasGroup")
+		watermark.Name = "CurlWatermark"
+		watermark.BackgroundTransparency = 1
+		watermark.GroupTransparency = 0.9
+		watermark.Size = UDim2.fromOffset(56, 56)
+		watermark.AnchorPoint = Vector2.new(1, 1)
+		watermark.Position = UDim2.fromScale(1, 1)
+		watermark.Parent = shape.content
+		Icons.new("curl", 56, watermark, Theme.text.onPaper)
+		Pieces.list(shape.content, 6, false, Enum.HorizontalAlignment.Center)
+		Type.label({
+			parent = shape.content,
+			text = tile.title,
+			role = Theme.type.hudLabel,
+			color = Theme.text.onPaperSecondary,
+			align = Enum.TextXAlignment.Center,
+			wrap = true,
+			order = 1,
+		})
+		Type.label({
+			parent = shape.content,
+			text = tile.amount,
+			role = Theme.type.score,
+			size = 24,
+			color = Theme.text.onPaper,
+			align = Enum.TextXAlignment.Center,
+			scaled = true,
+			order = 2,
+		})
+		if tile.state == "claim" and tile.intent then
+			local intent = tile.intent :: string
+			local payload = tile.payload or {}
+			Controls.button({
+				parent = shape.content,
+				text = "Claim",
+				style = "candle",
+				small = true,
+				size = UDim2.fromOffset(120, 44),
+				order = 3,
+				onClick = function()
+					local result = Session.request(intent, payload)
+					if result.ok then
+						Pieces.toast(context.root, "success", "Claimed")
+					else
+						Pieces.toast(context.root, "error", SliceViews.errorText(result.code))
+					end
+					context.refresh()
+					task.delay(0.3, function()
+						if Books.current() == "rewards" then
+							rewards()
+						end
+					end)
+				end,
+			})
+		elseif tile.state == "claimed" then
+			Pieces.stamp({
+				parent = shape.content,
+				text = "Claimed",
+				tone = "success",
+				size = 15,
+				icon = "check",
+			}).LayoutOrder =
+				3
+		else
+			Type.label({
+				parent = shape.content,
+				text = tile.note or "Later",
+				role = Theme.type.caption,
+				color = Theme.text.onPaperMuted,
+				align = Enum.TextXAlignment.Center,
+				order = 3,
+			})
+		end
+	end
+	focusMap(close, body)
+end
+
+local function ledger(body: Instance, rows: { HubViews.Stat }, order: number)
+	local block = Instance.new("Frame")
+	block.Name = "Ledger"
+	block.BackgroundTransparency = 1
+	block.AutomaticSize = Enum.AutomaticSize.Y
+	block.Size = UDim2.fromScale(1, 0)
+	block.LayoutOrder = order
+	block.Parent = body
+	Pieces.list(block, 0, false)
+	for index, row in rows do
+		local line = Instance.new("Frame")
+		line.Name = row.label
+		line.BackgroundTransparency = 1
+		line.Size = UDim2.new(1, -8, 0, 40)
+		line.LayoutOrder = index
+		line.Parent = block
+		Type.label({
+			parent = line,
+			text = row.label,
+			role = Theme.type.body,
+			color = Theme.text.onNightSecondary,
+			box = UDim2.fromScale(0.6, 1),
+		})
+		Type.label({
+			parent = line,
+			text = row.value,
+			role = Theme.type.currency,
+			color = Theme.text.onNight,
+			align = Enum.TextXAlignment.Right,
+			box = UDim2.fromScale(0.4, 1),
+			position = UDim2.fromScale(0.6, 0),
+		})
+		local divider = Instance.new("Frame")
+		divider.BorderSizePixel = 0
+		divider.BackgroundColor3 = Theme.line.moon
+		divider.BackgroundTransparency = Theme.alpha.moonLine
+		divider.Size = UDim2.new(1, 0, 0, 1)
+		divider.Position = UDim2.fromScale(0, 1)
+		divider.Parent = line
+	end
+end
+
+-- Profile: the numbers the server keeps (no invented stats).
+local function profile()
+	local body, close = sheet("profile")
+	local view = HubViews.profile(context.state())
+	Pieces.list(body, 18, false).VerticalAlignment = Enum.VerticalAlignment.Top
+	ledger(body, view.stats, 1)
+	if #view.mastery > 0 then
+		Type.label({
+			parent = body,
+			text = "Mastery",
+			role = Theme.type.section,
+			color = Theme.text.onNight,
+			order = 2,
+		})
+		ledger(body, view.mastery, 3)
+	end
+	focusMap(close, nil)
+	Focus.start(close)
+end
+
+-- Ranked: the server's eligibility as a checklist. Locked until the server says otherwise.
+local function ranked()
+	local body, close = sheet("ranked")
+	local view = HubViews.ranked(context.state())
+	Pieces.list(body, 12, false).VerticalAlignment = Enum.VerticalAlignment.Top
+	local lockRow = Instance.new("Frame")
+	lockRow.BackgroundTransparency = 1
+	lockRow.Size = UDim2.new(1, 0, 0, 40)
+	lockRow.LayoutOrder = 0
+	lockRow.Parent = body
+	Icons.new(if view.locked then "lock" else "ranked", 28, lockRow, Theme.text.onNight)
+	Type.label({
+		parent = lockRow,
+		text = if view.locked then "Locked" else "Unlocked",
+		role = Theme.type.section,
+		color = Theme.text.onNight,
+		box = UDim2.new(1, -40, 1, 0),
+		position = UDim2.fromOffset(40, 0),
+	})
+	for index, line in view.lines do
+		local row = Instance.new("Frame")
+		row.BackgroundTransparency = 1
+		row.Size = UDim2.new(1, 0, 0, 40)
+		row.LayoutOrder = index
+		row.Parent = body
+		local box = Instance.new("Frame")
+		box.BackgroundColor3 = Theme.surface.paperRaised
+		box.BorderSizePixel = 0
+		box.Size = UDim2.fromOffset(26, 26)
+		box.Position = UDim2.fromOffset(0, 7)
+		box:SetAttribute("TempArt", "checkbox")
+		box.Parent = row
+		if line.done then
+			Icons.new("check", 26, box)
+		end
+		Type.label({
+			parent = row,
+			text = (if line.done then "Done · " else "") .. line.text,
+			role = Theme.type.body,
+			color = if line.done then Theme.text.onNightSecondary else Theme.text.onNight,
+			box = UDim2.new(1, -40, 1, 0),
+			position = UDim2.fromOffset(40, 0),
+		})
+	end
+	Type.label({
+		parent = body,
+		text = view.note,
+		role = Theme.type.compact,
+		color = Theme.text.onNightSecondary,
+		wrap = true,
+		order = 10,
+	})
+	focusMap(close, nil)
+	Focus.start(close)
+end
+
+local OPENERS: { [string]: () -> () } = {
+	locker = locker,
+	rewards = rewards,
+	profile = profile,
+	ranked = ranked,
+}
+
+function Books.open(id: string)
+	local opener = OPENERS[id]
+	if not opener then
+		return
+	end
+	if open and open.id == id then
+		Books.close() -- the same tab again closes its book
+		return
+	end
+	opener()
+end
+
+-- First Hub arrival after graduating (GRAD-01): the welcome card, then the Gate.
+function Books.welcome(onDone: () -> ())
+	local body, close = sheet("welcome")
+	Pieces.list(body, 16, false).VerticalAlignment = Enum.VerticalAlignment.Top
+	Type.label({
+		parent = body,
+		text = "You've graduated from the First Haunt. Spookside is open: press PLAY for your first game here.",
+		role = Theme.type.body,
+		color = Theme.text.onNight,
+		wrap = true,
+		order = 1,
+	})
+	local go = Controls.button({
+		parent = body,
+		text = "Let's go",
+		style = "candle",
+		size = UDim2.fromOffset(240, 60),
+		order = 2,
+		onClick = function()
+			Session.request("graduation.complete", {})
+			Books.close()
+			onDone()
+		end,
+	})
+	local start = Focus.apply("GRAD-01", { letsGo = go.button, close = close })
+	if start then
+		Focus.start(start)
+	end
+end
+
+function Books.init(ctx: Context)
+	context = ctx
+end
+
+return Books

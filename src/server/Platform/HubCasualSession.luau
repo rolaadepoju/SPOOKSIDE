@@ -342,6 +342,8 @@ function HubCasualSession.view(session: Session, userId: number, round: Round?):
 	local admission: CurrentGame.Admission, reason: string? = HubCasualSession.admission(round)
 	local state: CurrentGame.State = entry.state
 	local inThisRound = round ~= nil and entry.matchId == round.matchId
+	local primary: CurrentGame.ActionId, secondary: CurrentGame.ActionId? =
+		CurrentGame.actions(state, admission, if round then round.phase else nil)
 	return {
 		v = CurrentGame.VERSION,
 		matchId = if round then round.matchId else nil,
@@ -357,6 +359,8 @@ function HubCasualSession.view(session: Session, userId: number, round: Round?):
 		queuedNext = entry.next,
 		ready = inThisRound and round ~= nil and round.ready[userId] == true,
 		action = CurrentGame.action(state, admission),
+		primary = primary,
+		secondary = secondary,
 		reason = if state == "social" or entry.next then reason else nil,
 		decideBy = entry.decideBy,
 	}

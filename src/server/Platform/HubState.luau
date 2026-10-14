@@ -125,6 +125,7 @@ local function currentGame(server: Server, userId: number): { [string]: any }
 		queuedNext = false,
 		ready = false,
 		action = "unavailable",
+		primary = "DISABLED",
 		reason = CurrentGame.REASONS.CASUAL_UNAVAILABLE,
 	}
 end

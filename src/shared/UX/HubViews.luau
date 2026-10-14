@@ -1,0 +1,255 @@
+--!strict
+-- The Hub's chrome and books from query.hub (Platform/HubState): your corner, the four index tabs
+-- on the Gate Ticket (Locker · Rewards · Profile · Ranked), and what each book shows. Pure and
+-- read-only: every number is the server's (no demo stats), every claim is an intent the server
+-- validates, and Ranked's lock is the server's eligibility verdict (the client can never unlock
+-- it, and there is no Robux shortcut).
+
+local Shared = script.Parent.Parent
+local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
+local SliceViews = require(script.Parent.SliceViews)
+
+local HubViews = {}
+
+export type Corner = { level: number, xpFraction: number, coins: number }
+
+function HubViews.corner(state: { [string]: any }?): Corner?
+	local profile = state and state.profile
+	if typeof(profile) ~= "table" then
+		return nil
+	end
+	local toNext = profile.xpToNext or 0
+	return {
+		level = profile.level or 1,
+		xpFraction = if toNext > 0 then math.clamp((profile.xp or 0) / toNext, 0, 1) else 1,
+		coins = profile.coins or 0,
+	}
+end
+
+export type TabId = "locker" | "rewards" | "profile" | "ranked"
+
+export type Tab = {
+	id: TabId,
+	label: string,
+	icon: string,
+	locked: boolean,
+	flag: string?, -- "Lv 10" on a locked Ranked tab
+	dot: boolean, -- something new to claim
+}
+
+-- Four tabs at most (FINAL_PASS_V1_1 §2): a fifth destination becomes a MORE tab.
+HubViews.MAX_TABS = 4
+HubViews.TAB_ORDER = table.freeze({ "locker", "rewards", "profile", "ranked" } :: { TabId })
+
+local function claimable(state: { [string]: any }?): boolean
+	local actions = state and state.actions or {}
+	for _, id in { "reward.daily", "reward.playtime" } do
+		local action = actions[id]
+		if typeof(action) == "table" and action.enabled then
+			return true
+		end
+	end
+	return false
+end
+
+function HubViews.tabs(state: { [string]: any }?): { Tab }
+	local ranked = HubViews.ranked(state)
+	return {
+		{
+			id = "locker",
+			label = "Locker",
+			icon = "locker",
+			locked = false,
+			flag = nil,
+			dot = false,
+		},
+		{
+			id = "rewards",
+			label = "Rewards",
+			icon = "rewards",
+			locked = false,
+			flag = nil,
+			dot = claimable(state),
+		},
+		{
+			id = "profile",
+			label = "Profile",
+			icon = "profile",
+			locked = false,
+			flag = nil,
+			dot = false,
+		},
+		{
+			id = "ranked",
+			label = "Ranked",
+			icon = "ranked",
+			locked = ranked.locked,
+			flag = ranked.flag,
+			dot = false,
+		},
+	}
+end
+
+export type RankedLine = { text: string, done: boolean }
+
+export type Ranked = {
+	locked: boolean,
+	flag: string?,
+	lines: { RankedLine },
+	note: string,
+}
+
+local REQUIREMENTS: { { id: string, text: string } } = {
+	{ id = "level", text = "Reach Level 10" },
+	{ id = "tutorial", text = "Finish the First Haunt" },
+	{ id = "casualMatches", text = "Play 10 Spookside matches" },
+}
+
+-- Ranked from the server's eligibility (`ranked.eligible`, `ranked.failed`). Without data it is
+-- locked: nothing here can open it.
+function HubViews.ranked(state: { [string]: any }?): Ranked
+	local ranked = state and state.ranked
+	if typeof(ranked) ~= "table" then
+		return { locked = true, flag = "Lv 10", lines = {}, note = "Loading…" }
+	end
+	local failed: { [string]: boolean } = {}
+	for _, id in ranked.failed or {} do
+		failed[id] = true
+	end
+	local lines = {}
+	for _, requirement in REQUIREMENTS do
+		local text = requirement.text
+		if requirement.id == "level" and typeof(ranked.level) == "number" then
+			text = string.format("Reach Level 10 · you're Level %d", ranked.level)
+		elseif requirement.id == "casualMatches" and typeof(ranked.casualMatches) == "number" then
+			text = string.format(
+				"Play 10 Spookside matches · %d/10",
+				math.min(ranked.casualMatches, 10)
+			)
+		end
+		table.insert(lines, { text = text, done = not failed[requirement.id] })
+	end
+	local eligible = ranked.eligible == true
+	return {
+		locked = not eligible,
+		flag = if failed.level then "Lv 10" else nil,
+		lines = lines,
+		note = if eligible
+			then SliceViews.rankedChecklist(ranked)[1]
+			else "Ranked opens when every line is ticked.",
+	}
+end
+
+export type RewardTile = {
+	id: string,
+	title: string,
+	amount: string, -- "+50 Coins"
+	state: "claim" | "claimed" | "later",
+	intent: string?,
+	payload: { [string]: any }?,
+	note: string?,
+}
+
+local function amountText(rewards: { [string]: any }?): string
+	if typeof(rewards) ~= "table" then
+		return ""
+	end
+	local parts = {}
+	if typeof(rewards.coins) == "number" and rewards.coins > 0 then
+		table.insert(parts, string.format("+%d Coins", rewards.coins))
+	end
+	if typeof(rewards.xp) == "number" and rewards.xp > 0 then
+		table.insert(parts, string.format("+%d XP", rewards.xp))
+	end
+	return table.concat(parts, " · ")
+end
+
+-- The Rewards book: the daily reward and today's playtime milestones, each a taped paper tile.
+-- Only systems that are on appear; `note` says so plainly when none is.
+function HubViews.rewards(state: { [string]: any }?): { tiles: { RewardTile }, note: string? }
+	local rewards = state and state.rewards
+	local actions = state and state.actions or {}
+	local tiles: { RewardTile } = {}
+	local daily = rewards and rewards.daily
+	if typeof(daily) == "table" and daily.enabled then
+		table.insert(tiles, {
+			id = "daily",
+			title = "Daily reward",
+			amount = amountText(daily.nextReward),
+			state = if daily.claimable then "claim" else "later",
+			intent = if daily.claimable then "reward.daily" else nil,
+			payload = {},
+			note = if daily.claimable then nil else "Back tomorrow",
+		})
+	end
+	local playtime = rewards and rewards.playtime
+	local playtimeOn = typeof(actions["reward.playtime"]) == "table"
+		and actions["reward.playtime"].code ~= "FEATURE_DISABLED"
+	if typeof(playtime) == "table" and playtimeOn then
+		for _, milestone in playtime.milestones or {} do
+			local minutes = math.floor((milestone.seconds or 0) / 60)
+			local tileState: "claim" | "claimed" | "later" = if milestone.claimed
+				then "claimed"
+				elseif milestone.reached then "claim"
+				else "later"
+			table.insert(tiles, {
+				id = "playtime:" .. tostring(milestone.id),
+				title = string.format("Play %d min today", minutes),
+				amount = amountText(milestone.rewards),
+				state = tileState,
+				intent = if tileState == "claim" then "reward.playtime" else nil,
+				payload = { milestoneId = milestone.id },
+				note = if tileState == "later"
+					then SliceViews.clock(
+						math.max(0, (milestone.seconds or 0) - (playtime.secondsToday or 0))
+					) .. " to go"
+					else nil,
+			})
+		end
+	end
+	return {
+		tiles = tiles,
+		note = if #tiles == 0 then "Rewards aren't on in this test yet." else nil,
+	}
+end
+
+export type Stat = { label: string, value: string }
+
+-- The Profile book: level, XP, Coins, the career numbers the server keeps, Mastery. Real data
+-- only; a stat the server does not track is not shown.
+function HubViews.profile(state: { [string]: any }?): { stats: { Stat }, mastery: { Stat } }
+	local profile = state and state.profile
+	local card = profile and profile.card
+	local stats: { Stat } = {}
+	if typeof(profile) == "table" then
+		table.insert(stats, { label = "Level", value = tostring(profile.level or 1) })
+		table.insert(stats, {
+			label = "XP",
+			value = string.format("%d / %d", profile.xp or 0, profile.xpToNext or 0),
+		})
+		table.insert(stats, { label = "Coins", value = tostring(profile.coins or 0) })
+	end
+	local career = typeof(card) == "table" and card.career or nil
+	if typeof(career) == "table" then
+		table.insert(stats, { label = "Matches", value = tostring(career.matches or 0) })
+		table.insert(stats, { label = "Wins", value = tostring(career.wins or 0) })
+		table.insert(stats, { label = "Top 3", value = tostring(career.top3 or 0) })
+		table.insert(stats, {
+			label = "Pumpkin held",
+			value = string.format("%.2f h", career.possessionHours or 0),
+		})
+	end
+	local mastery: { Stat } = {}
+	for _, entry in (state and state.mastery) or {} do
+		local def = MonsterCatalog.get(entry.monster)
+		if def then
+			table.insert(mastery, {
+				label = def.displayName,
+				value = string.format("Mastery %d", entry.level or 0),
+			})
+		end
+	end
+	return { stats = stats, mastery = mastery }
+end
+
+return table.freeze(HubViews)

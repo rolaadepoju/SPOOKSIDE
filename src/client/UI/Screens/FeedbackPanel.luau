@@ -1,7 +1,7 @@
 --!strict
--- Settings → Feedback (docs/platform/PLAYER_FEEDBACK_SYSTEM.md). TEMP/WIP UI: built from the slice
--- Kit (Frame, UICorner, UIStroke) until the Midnight Paper and Ink pass replaces it; the flow and
--- the feedback.submit contract stay.
+-- Settings → Feedback (docs/platform/PLAYER_FEEDBACK_SYSTEM.md), in Midnight Paper & Ink: a night
+-- sheet, the six categories as paper tickets (the chosen one candle), the message written on a
+-- paper slip, the privacy line, and SEND / CLOSE.
 --
 -- The player picks a category and writes up to 750 characters. The client sends only the category,
 -- the message and two untrusted hints (last input type, coarse platform); the server attaches
@@ -15,8 +15,12 @@ local Theme = require(script.Parent.Parent.Theme)
 local Kit = require(script.Parent.Parent.Kit)
 local Session = require(script.Parent.Parent.Session)
 local SliceViews = require(ReplicatedStorage.Shared.UX.SliceViews)
-
-local C = Theme.color
+local Ink = script.Parent.Parent:WaitForChild("Ink")
+local Shapes = require(Ink.Shapes)
+local Controls = require(Ink.Controls)
+local Pieces = require(Ink.Pieces)
+local Type = require(Ink.Type)
+local Motion = require(Ink.Motion)
 
 local FeedbackPanel = {}
 
@@ -71,7 +75,7 @@ end
 
 function FeedbackPanel.open(onClosed: (() -> ())?)
 	FeedbackPanel.close()
-	local gui = Kit.screen("SpooksideFeedback", 61)
+	local gui = Kit.screen("SpooksideFeedback", Theme.layer.feedback)
 	open = gui
 	local function finish()
 		FeedbackPanel.close()
@@ -80,136 +84,153 @@ function FeedbackPanel.open(onClosed: (() -> ())?)
 		end
 	end
 	local root = Kit.root(gui)
-	Kit.openModal("feedback", finish, root)
 	local scrim = Instance.new("Frame")
-	scrim.BackgroundColor3 = C.ink950
-	scrim.BackgroundTransparency = 0.3
+	scrim.Name = "Scrim"
+	scrim.BackgroundColor3 = Theme.surface.scrim
+	scrim.BackgroundTransparency = Theme.alpha.scrimMenu
+	scrim.BorderSizePixel = 0
 	scrim.Size = UDim2.fromScale(1, 1)
 	scrim.Parent = root
-	local holder, face = Kit.card({
+	local canvas = Kit.canvas(root)
+	local sheet = Shapes.new({
+		kind = "sheet",
+		material = "night",
 		parent = root,
-		size = UDim2.new(0, 720, 1, -48),
+		size = UDim2.fromOffset(math.min(760, canvas.w - 32), math.min(720, canvas.h - 32)),
 		position = UDim2.fromScale(0.5, 0.5),
 		anchor = Vector2.new(0.5, 0.5),
-		fill = C.plum800,
 		name = "Feedback",
+		plate = "night",
+		padding = 28,
 	})
-	local cap = Instance.new("UISizeConstraint")
-	cap.MaxSize = Vector2.new(720, 700)
-	cap.Parent = holder
-	Kit.padding(face, 32)
-	Kit.list(face, 10)
-	Kit.text({
-		parent = face,
+	sheet.setFill(Theme.surface.night, Theme.alpha.nightSheet)
+	Kit.openModal("feedback", finish, sheet.holder)
+	Type.label({
+		parent = sheet.content,
+		text = "Settings",
+		role = Theme.type.kicker,
+		color = Theme.text.onNightSecondary,
+		box = UDim2.new(1, 0, 0, 18),
+	})
+	Type.label({
+		parent = sheet.content,
 		text = "Feedback",
-		size = Theme.size.displayL,
-		font = Theme.font.display,
-		color = C.bone100,
-		order = 0,
+		role = Theme.type.screen,
+		color = Theme.text.onNight,
+		box = UDim2.new(1, 0, 0, 36),
+		position = UDim2.fromOffset(0, 18),
 	})
 	-- The form scrolls on short screens (a phone in landscape); the actions stay put.
 	local body = Instance.new("ScrollingFrame")
 	body.Name = "Body"
 	body.BackgroundTransparency = 1
 	body.BorderSizePixel = 0
-	body.Size = UDim2.new(1, 0, 1, -150)
+	body.Position = UDim2.fromOffset(0, 64)
+	body.Size = UDim2.new(1, 0, 1, -64 - 76)
 	body.CanvasSize = UDim2.new()
 	body.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	body.ScrollingDirection = Enum.ScrollingDirection.Y
 	body.ScrollBarThickness = 6
-	body.ScrollBarImageColor3 = C.moon200
-	body.LayoutOrder = 1
-	body.Parent = face
-	Kit.list(body, 8).VerticalAlignment = Enum.VerticalAlignment.Top
+	body.ScrollBarImageColor3 = Theme.text.onNightSecondary
+	body.Selectable = false
+	body.Parent = sheet.content
+	Pieces.list(body, 10, false).VerticalAlignment = Enum.VerticalAlignment.Top
 
 	local category: string? = nil
 	local sending = false
-	local send: Kit.Button? = nil
+	local send: Controls.Button? = nil
 
-	Kit.text({ parent = body, text = "What's it about?", size = Theme.size.bodyM, order = 1 })
+	Type.label({
+		parent = body,
+		text = "What's it about?",
+		role = Theme.type.section,
+		color = Theme.text.onNightSecondary,
+		order = 1,
+	})
 	local grid = Instance.new("Frame")
 	grid.Name = "Categories"
 	grid.BackgroundTransparency = 1
-	grid.Size = UDim2.new(1, -12, 0, 100)
+	grid.Size = UDim2.new(1, -12, 0, 112)
 	grid.LayoutOrder = 2
 	grid.Parent = body
 	local layout = Instance.new("UIGridLayout")
-	layout.CellSize = UDim2.new(1 / 3, -8, 0, 44)
-	layout.CellPadding = UDim2.fromOffset(8, 8)
+	layout.CellSize = UDim2.new(1 / 3, -12, 0, 48)
+	layout.CellPadding = UDim2.fromOffset(12, 12)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = grid
-	local choices: { [string]: Kit.Button } = {}
+	local choices: { [string]: Controls.Button } = {}
 
-	Kit.text({ parent = body, text = "Tell us more", size = Theme.size.bodyM, order = 3 })
+	Type.label({
+		parent = body,
+		text = "Tell us more",
+		role = Theme.type.section,
+		color = Theme.text.onNightSecondary,
+		order = 3,
+	})
+	local slip = Shapes.new({
+		kind = "slip",
+		material = "paperRaised",
+		parent = body,
+		size = UDim2.new(1, -16, 0, 160),
+		name = "Slip",
+		plate = "s",
+		order = 4,
+	})
 	local box = Instance.new("TextBox")
 	box.Name = "Message"
-	box.BackgroundColor3 = C.ink900
+	box.BackgroundTransparency = 1
 	box.BorderSizePixel = 0
-	box.Size = UDim2.new(1, -12, 0, 150)
+	box.Size = UDim2.fromScale(1, 1)
 	box.ClearTextOnFocus = false
 	box.MultiLine = true
 	box.TextWrapped = true
 	box.TextXAlignment = Enum.TextXAlignment.Left
 	box.TextYAlignment = Enum.TextYAlignment.Top
 	box.FontFace = Theme.font.ui
-	box.TextSize = Theme.size.bodyM
-	box.TextColor3 = C.bone100
-	box.PlaceholderColor3 = C.bone500
+	box.TextSize = Theme.type.body.size
+	box.TextColor3 = Theme.text.onPaper
+	box.PlaceholderColor3 = Theme.text.onPaperMuted
 	box.PlaceholderText = "What happened, or what would make SPOOKSIDE better?"
 	box.Text = ""
-	box.LayoutOrder = 4
-	box.Parent = body
-	local boxCorner = Instance.new("UICorner")
-	boxCorner.CornerRadius = UDim.new(0, 4)
-	boxCorner.Parent = box
-	local boxStroke = Instance.new("UIStroke")
-	boxStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	boxStroke.Color = C.bone100
-	boxStroke.Transparency = 0.5
-	boxStroke.Thickness = Theme.border
-	boxStroke.Parent = box
-	Kit.padding(box, 10)
+	box.ZIndex = 4
+	box.Parent = slip.content
+	Kit.padding(box, 12)
 
-	local counter = Kit.text({
+	local counter = Type.label({
 		parent = body,
 		text = "",
-		size = Theme.size.caption,
-		color = C.bone300,
+		role = Theme.type.caption,
+		color = Theme.text.onNightSecondary,
 		align = Enum.TextXAlignment.Right,
-		box = UDim2.new(1, -12, 0, 20),
+		box = UDim2.new(1, -16, 0, 20),
 		order = 5,
 	})
-	Kit.text({
+	Type.label({
 		parent = body,
 		text = SliceViews.FEEDBACK_PRIVACY,
-		size = Theme.size.caption,
-		color = C.bone300,
+		role = Theme.type.caption,
+		color = Theme.text.onNightSecondary,
 		wrap = true,
-		box = UDim2.new(1, -12, 0, 0),
+		box = UDim2.new(1, -16, 0, 0),
 		order = 6,
 	})
-	local status = Kit.text({
+	local status = Type.label({
 		parent = body,
 		text = "",
-		size = Theme.size.bodyM,
-		font = Theme.font.uiBold,
-		color = C.candle400,
+		role = Theme.type.body,
+		color = Theme.text.onNight,
 		wrap = true,
-		box = UDim2.new(1, -12, 0, 0),
+		box = UDim2.new(1, -16, 0, 0),
 		order = 7,
+		name = "Status",
 	})
+	status.FontFace = Theme.font.uiBold
 
 	local function refresh()
 		local count = length(box.Text)
 		counter.Text = string.format("%d / %d", count, SliceViews.FEEDBACK_MAX_CHARACTERS)
 		for id, choice in choices do
-			local chosen = id == category
-			choice.button.BackgroundColor3 = if chosen then C.teal600 else C.plum700
-			local stroke = choice.button:FindFirstChildOfClass("UIStroke")
-			if stroke then
-				stroke.Color = if chosen then C.candle400 else C.bone100
-				stroke.Transparency = if chosen then 0 else 0.3
-			end
+			choice.setStyle(if id == category then "candle" else "paper")
 		end
 		local trimmed = string.match(box.Text, "^%s*(.-)%s*$") or ""
 		if send then
@@ -218,9 +239,11 @@ function FeedbackPanel.open(onClosed: (() -> ())?)
 	end
 
 	for index, entry in SliceViews.FEEDBACK_CATEGORIES do
-		choices[entry.id] = Kit.button({
+		choices[entry.id] = Controls.button({
 			parent = grid,
 			text = entry.label,
+			style = "paper",
+			small = true,
 			size = UDim2.fromScale(1, 1),
 			order = index,
 			name = entry.id,
@@ -245,21 +268,30 @@ function FeedbackPanel.open(onClosed: (() -> ())?)
 	actions.Name = "Actions"
 	actions.BackgroundTransparency = 1
 	actions.Size = UDim2.new(1, 0, 0, 60)
-	actions.LayoutOrder = 2
-	actions.Parent = face
-	Kit.list(actions, 16, true, Enum.HorizontalAlignment.Center)
-	send = Kit.button({
+	actions.AnchorPoint = Vector2.new(0, 1)
+	actions.Position = UDim2.fromScale(0, 1)
+	actions.Parent = sheet.content
+	Pieces.list(actions, 16, true, Enum.HorizontalAlignment.Right)
+	local done = Controls.button({
+		parent = actions,
+		text = "Close",
+		style = "paper",
+		size = UDim2.fromOffset(180, 56),
+		order = 1,
+		onClick = finish,
+	})
+	send = Controls.button({
 		parent = actions,
 		text = "Send",
-		kind = "primary",
+		style = "candle",
 		size = UDim2.fromOffset(220, 56),
-		order = 1,
+		order = 2,
 		onClick = function()
 			if sending or category == nil then
 				return
 			end
 			sending = true
-			status.TextColor3 = C.bone300
+			status.TextColor3 = Theme.text.onNightSecondary
 			status.Text = "Sending…"
 			refresh()
 			local result = Session.request("feedback.submit", {
@@ -272,9 +304,10 @@ function FeedbackPanel.open(onClosed: (() -> ())?)
 				return -- closed while sending
 			end
 			sending = false
+			-- Only a server-confirmed delivery reads as sent (SliceViews.feedbackResult).
 			local text, sent = SliceViews.feedbackResult(result)
-			status.TextColor3 = if sent then C.moss400 else C.rose400
-			status.Text = text
+			status.TextColor3 = if sent then Theme.state.success else Theme.state.danger
+			status.Text = (if sent then "Sent · " else "Not sent · ") .. text
 			if sent then
 				box.Text = ""
 				category = nil
@@ -282,14 +315,8 @@ function FeedbackPanel.open(onClosed: (() -> ())?)
 			refresh()
 		end,
 	})
-	local done = Kit.button({
-		parent = actions,
-		text = "Close",
-		size = UDim2.fromOffset(180, 56),
-		order = 2,
-		onClick = finish,
-	})
 	refresh()
+	Motion.enter(sheet.holder, Vector2.new(0, 24), Theme.motion.modalIn)
 	Kit.focus(done.button)
 end
 

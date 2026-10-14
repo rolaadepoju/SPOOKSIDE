@@ -2,7 +2,8 @@
 -- Loading and travel cards (LD-01 profile readiness, LD-02 travel; NEXT_PLAYABLE_SLICE §6–§7): a
 -- full-screen ink card with the carved-eyes mark and one line, driven by the server's staging
 -- pushes ("teleporting", "returning") and used as the teleport GUI so the trip shows the same
--- card. Pre-Figma runtime layout.
+-- card. Cross-server only: the Router, Ranked and Custom matches. Public Casual never travels; its
+-- same-server card is Screens/GateTransition.
 
 local TeleportService = game:GetService("TeleportService")
 
@@ -14,11 +15,17 @@ local C = Theme.color
 
 local TravelCard = {}
 
+-- A dedicated Match server's postmatch choices leave that server (never shown for Casual).
+TravelCard.LINES = table.freeze({
+	PLAY_NEXT = "Finding your next match…",
+	RETURN_SOCIAL = "Back to Spookside…",
+})
+
 local current: ScreenGui? = nil
 
 local function build(line: string): ScreenGui
 	local gui = Kit.screen("SpooksideTravel", 100)
-	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.None -- the backdrop covers the whole display
 	local root = Kit.root(gui)
 	local back = Instance.new("Frame")
 	back.Name = "Backdrop"

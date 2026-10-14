@@ -39,6 +39,53 @@ export type Action =
 	| "live" -- in the match or its results right now
 	| "unavailable"
 
+-- The recommended action for this player, semantic and copy-free (the client picks the words):
+--   JOIN_UPCOMING     enroll in the forming round (it is still waiting for players)
+--   OPEN_LOADOUT      enroll in the round that is choosing monsters (opens monster select)
+--   JOIN_CURRENT      join the round in progress now (join in progress)
+--   QUEUE_NEXT        this round cannot take them: PLAY queues for the next one
+--   ALREADY_ENROLLED  already in (this round, the next one, or playing it): nothing to press
+--   DISABLED          no round runs here right now
+--   READY             choosing a monster: Ready up
+--   RETURN_SOCIAL     step back out to the social Hub (leave the queue, or after the results)
+--   PLAY_NEXT         after the results: queue for this Hub's next round
+-- The server decides what each request does from its own state; an action id never grants
+-- anything, it only says what the Gate Ticket offers.
+export type ActionId =
+	"JOIN_UPCOMING"
+	| "OPEN_LOADOUT"
+	| "JOIN_CURRENT"
+	| "QUEUE_NEXT"
+	| "ALREADY_ENROLLED"
+	| "DISABLED"
+	| "READY"
+	| "RETURN_SOCIAL"
+	| "PLAY_NEXT"
+
+CurrentGame.ACTION_IDS = table.freeze({
+	"JOIN_UPCOMING",
+	"OPEN_LOADOUT",
+	"JOIN_CURRENT",
+	"QUEUE_NEXT",
+	"ALREADY_ENROLLED",
+	"DISABLED",
+	"READY",
+	"RETURN_SOCIAL",
+	"PLAY_NEXT",
+} :: { ActionId })
+
+-- The request each action sends (platform intent, or the match remote for READY). None carries
+-- the action id or any copy: the server re-derives everything from the player's state.
+CurrentGame.INTENTS = table.freeze({
+	JOIN_UPCOMING = "casual.join",
+	OPEN_LOADOUT = "casual.join",
+	JOIN_CURRENT = "casual.join",
+	QUEUE_NEXT = "casual.join",
+	READY = "ReadyUp",
+	RETURN_SOCIAL = "hub.return",
+	PLAY_NEXT = "casual.playAgain",
+} :: { [string]: string })
+
 -- Why PLAY queued for the next round instead of joining now (never a silent failure).
 CurrentGame.REASONS = table.freeze({
 	ROUND_ENDING = "ROUND_ENDING", -- the round is in its results
@@ -62,7 +109,9 @@ export type View = {
 	state: State,
 	queuedNext: boolean,
 	ready: boolean,
-	action: Action,
+	action: Action, -- legacy button meaning (kept for older clients)
+	primary: ActionId, -- what the Gate Ticket offers now
+	secondary: ActionId?, -- the second choice where there is one (leave the queue, back to town)
 	reason: string?,
 	decideBy: number?, -- postmatch: server time the automatic return to the Hub happens
 }
@@ -97,6 +146,33 @@ function CurrentGame.action(state: State, admission: Admission): Action
 		return "unavailable"
 	end
 	return "nextGame"
+end
+
+-- The recommended action (and the second choice) for `state` given the round's admission and
+-- phase. Pure and copy-free: the Hub's ticket and the postmatch screen pick the words.
+function CurrentGame.actions(
+	state: State,
+	admission: Admission,
+	phase: string?
+): (ActionId, ActionId?)
+	local primary: ActionId = "QUEUE_NEXT" -- closing, closed or full: PLAY queues for the next round
+	local secondary: ActionId? = nil
+	if state == "postmatch" then
+		primary, secondary = "PLAY_NEXT", "RETURN_SOCIAL"
+	elseif state == "playing" then
+		primary = "ALREADY_ENROLLED" -- the round has them until it ends
+	elseif state == "loadout" then
+		primary, secondary = "READY", "RETURN_SOCIAL"
+	elseif state == "queued" or state == "ready" then
+		primary, secondary = "ALREADY_ENROLLED", "RETURN_SOCIAL"
+	elseif admission == "open" then
+		primary = if phase == "Loadout" then "OPEN_LOADOUT" else "JOIN_UPCOMING"
+	elseif admission == "joinInProgress" then
+		primary = "JOIN_CURRENT"
+	elseif admission == "unavailable" then
+		primary = "DISABLED"
+	end
+	return primary, secondary
 end
 
 return table.freeze(CurrentGame)

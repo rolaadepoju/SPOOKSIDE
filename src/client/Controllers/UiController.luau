@@ -5,14 +5,20 @@
 -- this player is in it), and places that run a match (Beginner, Match, local test places) the
 -- match screens. Saved settings (PlayerGui.SpkData.Settings) apply on every place.
 --
+-- One route at a time (UI/Router over UX/UiRoute): the Hub chrome and the match screens follow it,
+-- so a social player never sees the Keep HUD and a player in the round never sees the Hub chrome.
+--
 -- Hub: entering or leaving the round respawns the body on the same server (Casual/HubCasualHost).
--- The "Through the Gate" card covers that respawn; it is a same-server transition, never travel.
+-- The "Through the Gate" card (Screens/GateTransition) covers that respawn; it is a same-server
+-- transition, never travel. TravelCard stays for the Router and cross-server Ranked/Custom only.
 
 local UI = script.Parent.Parent:WaitForChild("UI")
 local Session = require(UI:WaitForChild("Session"))
 local Kit = require(UI:WaitForChild("Kit"))
+local Router = require(UI:WaitForChild("Router"))
 local Screens = UI:WaitForChild("Screens")
 local BeginnerScreens = require(Screens:WaitForChild("BeginnerScreens"))
+local GateTransition = require(Screens:WaitForChild("GateTransition"))
 local HubScreen = require(Screens:WaitForChild("HubScreen"))
 local MatchScreens = require(Screens:WaitForChild("MatchScreens"))
 local TravelCard = require(Screens:WaitForChild("TravelCard"))
@@ -32,47 +38,30 @@ end
 
 -- Hub only: the same-server transition card while the body moves between the plaza and the round.
 local IN_GAME: { [string]: boolean } = { playing = true, postmatch = true }
-local TRANSITION_TIMEOUT = 6 -- seconds; the card never stays up longer than this
+
+local function haulSaved(): boolean
+	local rewards = Session.data("Rewards")
+	return typeof(rewards) == "table" and rewards.state == "saved"
+end
 
 function UiController.watchHubTransitions()
 	local player = Session.player
 	local last = player:GetAttribute("CasualState")
-	local token = 0
-	local function cover(line: string)
-		token += 1
-		local mine = token
-		TravelCard.show(line)
-		local spawned = false
-		local connection = player.CharacterAdded:Connect(function()
-			spawned = true
-		end)
-		task.spawn(function()
-			local started = os.clock()
-			while not spawned and os.clock() - started < TRANSITION_TIMEOUT do
-				task.wait(0.1)
-			end
-			connection:Disconnect()
-			task.wait(0.8) -- the new body settles on its spawn before the card lifts
-			if mine == token then
-				TravelCard.hide()
-			end
-		end)
-	end
-	while true do
-		task.wait(0.1)
+	player:GetAttributeChangedSignal("CasualState"):Connect(function()
 		local now = player:GetAttribute("CasualState")
-		if now ~= last then
-			Kit.refreshInput() -- gameplay actions only inside the round
-			local wasIn = typeof(last) == "string" and IN_GAME[last] == true
-			local isIn = typeof(now) == "string" and IN_GAME[now] == true
-			last = now
-			if isIn and not wasIn then
-				cover("Through the Gate…")
-			elseif wasIn and not isIn then
-				cover("Back to the Hub…")
-			end
+		if now == last then
+			return
 		end
-	end
+		Kit.refreshInput() -- gameplay actions only inside the round
+		local wasIn = typeof(last) == "string" and IN_GAME[last] == true
+		local isIn = typeof(now) == "string" and IN_GAME[now] == true
+		last = now
+		if isIn and not wasIn then
+			GateTransition.through()
+		elseif wasIn and not isIn then
+			GateTransition.back(haulSaved())
+		end
+	end)
 end
 
 function UiController.start()
@@ -91,10 +80,12 @@ function UiController.start()
 			TravelCard.show("Still lighting the lanterns…")
 		end)
 	elseif role == "Hub" then
+		Router.start(role)
 		HubScreen.start()
 		task.spawn(MatchScreens.start, role)
-		task.spawn(UiController.watchHubTransitions)
+		UiController.watchHubTransitions()
 	else
+		Router.start(role)
 		if role == "Beginner" or role == "" then
 			BeginnerScreens.start() -- first pick and tutorial prompts (local test places too)
 		end
