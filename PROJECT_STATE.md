@@ -602,6 +602,15 @@ Installed versions:
   - **Privacy:** Private and not discoverable, with no monetization
   - **Team Create:** on, the dialog's default
   - It holds only the greybox content. No production SPOOKSIDE experience exists yet.
+- **Private dev platform experience (2026-10-13, authorized by the developer for persistence verification):**
+  - **Name:** SPOOKSIDE DEV - Platform Test
+  - **Owner:** the RolaWorks group (446344096), checked per place with `GetProductInfo`
+  - **Universe id:** 10770745836
+  - **Places:** Router (start) 102083241386412, Beginner 117252960645693, Hub 79897567833540, Match 131727241603398
+  - **Privacy:** private ("Only available to you and your collaborators"), not released, no monetization, no products
+  - **Team Create:** off; builds are published from the repo with *Publish As*
+  - **Studio API access:** on (HTTP, third-party sales and teleports off)
+  - Test infrastructure only: wired into `PlaceConfig` under its own universe entry with profile scope `dev`. Verification record: `docs/testing/PERSISTENCE_STUDIO_VERIFICATION.md`.
 - **Dev test assets (2026-10-08, character-framework spike):** owned by RolaWorks and off sale. Not production assets.
 
   | Asset | ID |

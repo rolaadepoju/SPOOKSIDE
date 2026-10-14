@@ -2,11 +2,11 @@
 
 What the cloud session could NOT prove headlessly about the platform layer (`src/server/Platform/`, `src/server/Systems/PlatformSystem.luau`). Everything else (routing, matching policy, races between servers, failure policies, reward rules, remote validation) is covered by the specs in `tests/Platform*.spec.luau` against in-memory fakes. Back to [[00_HOME]]. Architecture: [[PLATFORM_AND_META_SERVICES]].
 
-**Status: nothing on this page has been run.** Use the private dev experience only. Publishing, product creation and visibility changes need the developer's approval.
+**Status (2026-10-13):** the private dev universe exists and `PlaceConfig` is set (universe 10770745836; ids and evidence in [[PERSISTENCE_STUDIO_VERIFICATION]]). Run from Studio against its real services: §0 setup; §1 partly (the sorted-map KVStore API shape, and the Current Game snapshot read through it); the idle-Hub MemoryStore budget (it failed and was fixed: listed maps are sorted maps now). Routing decisions were observed in Studio (a Level-1 profile on the Hub is sent towards Beginner; TeleportService fails in Studio as documented). **Not run:** everything that needs a live game server and a Roblox client (§2–§10 teleports, reserved servers, Ranked, Customs, parties, purchases). Use the private dev experience only. Publishing, product creation and visibility changes need the developer's approval.
 
 ## 0. Setup
 
-1. Fill `src/server/Platform/Roblox/PlaceConfig.luau` with the dev experience's Router, Beginner, Hub and Match place ids (do not commit ids you are unsure of).
+1. ~~Fill `PlaceConfig`~~ Done 2026-10-13: the private dev universe's entry (keyed by GameId).
 2. Enable Studio access to API services (MemoryStore, DataStore, Teleport need a published place; TeleportService does not work in local Studio playtests, so §3–§6 need live dev servers).
 3. The persistence layer must call `ProfileBridge.provide(port)`; until then every profile-dependent request answers `PROFILE_NOT_READY` (expected, and a useful first check).
 4. Unconfigured places must print `[Platform] inert` and create no `ReplicatedStorage.PlatformRemotes`.

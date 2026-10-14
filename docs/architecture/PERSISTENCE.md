@@ -121,7 +121,7 @@ A match settles every entry of its frozen result, including players who already 
 
 | Profile state on the Match server | Route |
 |---|---|
-| `active` (owned here; for an absent player whose lock was free, a settlement-only session) | `MatchSettlement.settle` → post-match step (`PostMatch.run`) → `ProfileService.commit` (durable, with retries) → release if the player is gone |
+| `active` (owned here; for an absent player whose lock was free, a settlement-only session) | `MatchSettlement.settle` → post-match step (`PostMatch.run`) → player still here: `ProfileService.commit` (durable, with retries); player gone: one releasing write (`ProfileService.release` is itself durable and frees the session) |
 | `detached` (another server owns it: the Ranked abandoner already in a Hub), `readOnly` (newer schema), `unavailable`, `lost`, released mid-load | `SettlementRelay.relay` → `ProfileService.sendMessage` → the player's inbox, message id `settle:<MatchId>` |
 | `active` but the commit was **not** confirmed (store errors, session taken over mid-settlement) | The relay as well: idempotent, it lands the effects for whoever owns the profile next, or is a no-op where they already landed |
 | Custom or aborted match | Skipped: no load, no relay, no write (nothing official to settle) |
@@ -141,10 +141,12 @@ Match-server timing: the result is frozen at Ending without yielding (`Match/Res
 
 **Residual risk (UNRESOLVED):** a relay is durable only once delivered. If the DataStore stays unavailable for the whole 15-minute window, or the Match server dies before delivery, that settlement is lost (logged as `failed`): the abandon penalty is missed, never doubled. A durable outbox would need a second store; not built.
 
+Evaluated 2026-10-13 (after the real-service runs): the window is the time between Ending and a delivered `UpdateAsync` (a second or two when the store is healthy), so the retry-only design is sufficient for private testing. The two ways to close it are both larger than a fix: (1) writing a provisional abandon to the leaver's inbox when they leave is unsafe, because a Ranked leaver may reconnect and finish inside the window, and a consumed provisional penalty cannot be taken back; (2) a durable outbox (a `SettlementOutbox/<MatchId>` record written at Ending, plus a sweeper on other servers that finishes outboxes of dead Match servers) is a new subsystem with its own budget. Neither was built. Related: a match whose server shuts down before Ending (everyone left, crash) settles nothing, by design (an emptied match aborts).
+
 ## 7. Studio and dev safety
 
-- Studio uses **session memory** unless `ProfileStoreConfig.STUDIO_MODE` is changed locally: `"isolated"` uses the real DataStore under scope `studio` (never touches player data), `"live"` is the real store (private dev experience only). Never commit `"live"`.
-- A published place that is not in `Platform/Roblox/PlaceConfig` also uses memory, so harness and test places can never write production profiles.
+- Studio uses **session memory** by default. To test real persistence, set the ServerStorage attribute `SpooksidePersistence = "isolated"` in the Studio session of a published dev place (read only in Studio; "isolated" or "memory", never "live"): the real DataStore under scope `studio`, never touching live-server data. Never publish a place with the attribute set. (`ProfileStoreConfig.STUDIO_MODE` remains the committed default, `"memory"`; editing it is no longer needed.)
+- `Platform/Roblox/PlaceConfig` is keyed by universe (GameId). A place outside a configured universe, or an unconfigured place in one, uses memory, so harness and test places can never write profiles. The private dev universe (10770745836, [[PERSISTENCE_STUDIO_VERIFICATION]]) keeps live-server profiles under the scope `dev`; the future public universe gets its own entry with the default scope.
 - Studio's empty `JobId` is harmless: session ids are per-acquisition GUIDs.
 
 ## 8. Size budget
@@ -158,4 +160,4 @@ Match-server timing: the result is frozen at Ending without yielding (`Match/Res
 
 See [[PLATFORM_WRITE_BUDGET]] for every DataStore and MemoryStore write path. Profile traffic per player: one `UpdateAsync` to load (more only while waiting on another server), one per `AUTOSAVE_SECONDS` (60 s), one per `commit`, one to release. A full 16-player server makes about 16–20 profile `UpdateAsync` calls a minute against a budget of `60 + 10 × players` (220) per minute.
 
-Match end (2026-10-13): per present player one `commit` (no change from the old `save`); per absent player whose lock is free one acquire + commit + release (as before); per absent player owned elsewhere **one** inbox delivery instead of a refused save (plus one acquire attempt that writes nothing), and retries only while the store refuses. The owner applies a relay in its regular autosave write. A worst-case 16-player Ranked match where everyone left costs at most ~48 `UpdateAsync` calls spread over the settlement, inside one minute's budget.
+Match end (2026-10-13): per present player one `commit` (no change from the old `save`); per absent player whose lock is free one acquire + one releasing write (was acquire + commit + release, which queued on the per-key write limit; found on the real DataStore 2026-10-13); per absent player owned elsewhere **one** inbox delivery instead of a refused save (plus one acquire attempt that writes nothing), and retries only while the store refuses. The owner applies a relay in its regular autosave write. A worst-case 16-player Ranked match where everyone left costs at most ~48 `UpdateAsync` calls spread over the settlement, inside one minute's budget.

@@ -28,9 +28,9 @@ Profiles use only `UpdateAsync` (atomic session checks), never `SetAsync`/`GetAs
 |---|---|---|---|
 | Casual listing heartbeat | `UpdateAsync` | ≤ 12/min per Match server | only when phase/players/policy changed or every 5 s (TTL 30 s) |
 | Match directory | `SetAsync` | ≤ 1/min per Match server | plus on every visible change |
-| Current Game portal | `ListItemsAsync` | 6/min per **Hub** (one shared snapshot, not per player) | `HubPortal.REFRESH_SECONDS = 10` |
+| Current Game portal | sorted map `GetRangeAsync` (items returned, 1 unit when empty) | 6/min per **Hub** (one shared snapshot, not per player) | `HubPortal.REFRESH_SECONDS = 10`; was hash-map `ListItemsAsync` until 2026-10-13 (below) |
 | Ranked lease | `UpdateAsync` | 30/min, **only on servers holding a queued ticket** | changed 2026-10-13 (below) |
-| Ranked queue list | `ListItemsAsync` | 30/min on the lease holder only | |
+| Ranked queue list | sorted map `GetRangeAsync` | 30/min on the lease holder only | sorted map since 2026-10-13 |
 | Ranked assignment poll | `GetAsync` | 30/min per queued party leader | ticket refresh 1/min |
 | Windowed leaderboards | sorted map `UpdateAsync` | per settled player | Casual ≤ 7 |
 | Customs, reconnect, parties | event-driven | on create/join/leave/travel | TTL'd |
@@ -44,7 +44,8 @@ No profile data is stored in MemoryStore.
 - **Staging pushes** are deduplicated per player (no store traffic at all).
 - **Profile size** is bounded by ledger compaction ([[PERSISTENCE]] §8), so autosave payloads do not grow with matches played.
 - **`account_level` board (fixed 2026-10-13).** It was a `set` write on every settled match (~16 of the ~70 ordered writes per Casual match) even when the level had not moved. `PostMatch` now passes whether the settlement moved the level and `LeaderboardPolicy` skips the write when it provably did not (an unknown change, e.g. a replayed settlement, still writes). Claims that level the account write the board themselves (`LeaderboardWriter.submitLevel`), so the board still follows every level change. Spec: `tests/LevelIntegration.spec.luau`. Caveat: a level write that fails is only repaired by the next level change.
-- **Settlement relay.** One inbox `UpdateAsync` per absent player owned by another server instead of a refused save; retries only while the store refuses ([[PERSISTENCE]] §9).
+- **Settlement relay.** One inbox `UpdateAsync` per absent player owned by another server instead of a refused save; retries only while the store refuses ([[PERSISTENCE]] §9). An absent player settled on the match server costs one releasing write instead of a commit plus a release (2026-10-13).
+- **MemoryStore listing (fixed 2026-10-13, found with real services in the private dev universe).** Hash-map `ListItemsAsync` costs partitions scanned + items returned, so an idle Hub listing the Casual map every 10 s exhausted the universe quota (1000 + 120 × concurrent users per minute, the same in Studio) and would have failed every other platform MemoryStore request. The two listed maps (`spk.v1.casual`, `spk.v1.rankedQueue`) are now sorted maps: `GetRangeAsync` costs the items returned (1 when empty) and sorted-map `UpdateAsync` costs 1 unit instead of 2+. Verified: 90 s idle Hub with no quota errors.
 
 ## 4. Recommendations (not changed)
 

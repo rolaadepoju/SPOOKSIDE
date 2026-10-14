@@ -204,3 +204,17 @@ On top of the merge `539083d` (local runtime + cloud persistence/economy). Not t
 - **Studio (local `production-test`, unpublished, memory backend):** idle and engaged official matches through the real MatchService (XP, Coins, playtime, Mastery, challenges, analytics, one settlement each), relay consumption through ProfileSystem's handler (queued → duplicate → applied once → re-delivery no-op). Real-DataStore checks (1–13 in [[PERSISTENCE_STUDIO_VERIFICATION]]) not run: they need the published private dev experience.
 
 **Next exact task:** open the private dev experience in Studio with `STUDIO_MODE = "isolated"` (local only, never committed) and run [[PERSISTENCE_STUDIO_VERIFICATION]] 1–10; once `PlaceConfig` has the four place ids, run 11–13 (relay across Match → Hub).
+
+## 2026-10-13 — Private dev universe and real-service persistence verification (`integration/full-production`)
+
+From `2bd7ab8`. Not touched: `main`, maps/art/Blender, economy numbers, Ranked math, UI. Nothing public, no Robux, no products, no new assets.
+
+- **Private dev universe created** (RolaWorks, private, Team Create off): "SPOOKSIDE DEV - Platform Test", universe 10770745836; Router 102083241386412 (start place), Beginner 117252960645693, Hub 79897567833540, Match 131727241603398. The existing greybox experience was not reused: its start place is the greybox test, and the Router must be the start place.
+- **PlaceConfig keyed by universe** (GameId): the dev ids only ever apply inside that universe; its live servers keep profiles under scope `dev`. Studio opts in to the real store with a ServerStorage attribute (`SpooksidePersistence = "isolated"`) instead of a source edit, so isolated mode can never be committed.
+- **Dev-only inspector** (`Systems/DevInspectorSystem`, Studio + private-dev only): read-only lease/dirty/autosave/inbox snapshot and `/spk` for allow-listed ordinary intents.
+- **Real-service checks (Studio, real DataStore/MemoryStore of the dev universe)**: acquisition, autosave cadence, release on stop, rapid rejoin, two-server hand-over with kick of the old owner, stale takeover, old-owner write refused, newer-schema and corrupt records, readiness while loading and during an outage, the API-off outage (kick, nothing written, never rostered), a real cross-process settlement relay from a running two-player match server with exactly-once consumption and replay safety, and a Ranked abandon (synthetic result) charged once (RP 500 → 450).
+- **Bugs found and fixed**: idle Hubs exhausted the universe MemoryStore quota (hash-map listing → sorted maps); an absent player's local settlement queued on the per-key write limit (commit + release → one releasing write); `beginner.next` answered the wrong code while loading.
+- **Not performed**: anything on a live game server (teleports, live arrival); control of the Roblox Player was not granted. Ranked with real players needs 8 accounts; Current Game needs a `live` map.
+- **Checks at close**: 475 specs pass; stylua, selene, type check clean; all five Rojo builds; balance smoke.
+
+**Next exact task:** a live session in the dev universe with a Roblox client (Router → Beginner arrival, then Hub/Match with two accounts) to take the remaining checks to LIVE GAME SERVER level.
