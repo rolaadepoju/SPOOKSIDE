@@ -30,7 +30,7 @@ def paper_flick(rs, bright=1.0, size=1.0):
     out = d.zeros(dur)
     out = d.place(out, paper_crack(rs, bright), 0.0)
     crinkle = d.crackle(0.03 * size, 380, rs, 2500 * bright, 7000, (0.0004, 0.0015))
-    out = d.place(out, d.lp(crinkle, 9000), 0.002, 0.35)
+    out = d.place(out, d.fade(d.lp(crinkle, 9000), 0.0, 0.004), 0.002, 0.35)
     card = d.thump(0.06 * size, 260 / size, 170 / size, 0.012 * size)
     out = d.place(out, card, 0.0, 0.35)
     return out
@@ -393,3 +393,28 @@ def sizzle(rs, dur, level=1.0, bright=1.0):
     x = d.bp(d.white(dur, rs), 3800 * bright, 0.9)
     x *= d.flutter(dur, rs, 60, 0.85, 0.2) ** 2
     return d.lp(x, 7500, 2) * level
+
+
+def town_bell(rs, f=hz("D4"), dur=3.5, soft=1.0, crooked=3.0, bright=1.0):
+    """A crooked town bell: hum, prime, minor-third tierce, quint, nominal and upper partials.
+
+    The minor-third tierce is what makes a real church bell sound faintly sour; here it is the
+    'crooked' colour of the Crooked Suburb's bell tower. Kept soft-struck and low-passed.
+    """
+    ratios = [0.5, 1.0, 1.183, 1.506, 2.0, 2.514, 2.662, 3.011, 4.166]
+    b = bright
+    amps = [0.6 / b, 0.8, 0.55, 0.3 * b, 0.7 * b / soft, 0.25 * b / soft, 0.2 * b / soft, 0.15 * b / soft, 0.08 * b / soft]
+    s = dur / 3.5
+    taus = [2.6 * s, 1.8 * s, 1.3 * s, 0.9 * s, 0.8 * s, 0.45 * s, 0.4 * s, 0.3 * s, 0.18 * s]
+    x = d.modal([f * r for r in ratios], amps, taus, dur, rs, 0.002, crooked, 0.35)
+    strike = d.lp(d.bp(d.white(0.06, rs), 1800, 0.8), 4000, 2) * d.env_exp(0.06, 0.008, 0.0005)
+    return d.lp(d.mix((x, 0, 1.0), (d.fade(strike, 0, 0.02), 0, 0.15)), 6500, 2)
+
+
+def chord(rs, notes, kind="pluck", dur=1.2, spread=0.018, gain=1.0, **kw):
+    """Strums or rolls a chord (notes as names), with a slight human spread between notes."""
+    fn = {"pluck": pluck, "mallet": mallet, "bell": small_bell, "glass": glass}[kind]
+    layers = []
+    for i, n in enumerate(notes):
+        layers.append((fn(rs, hz(n), dur, **kw), i * spread + rs.uniform(0, 0.004), gain / (1 + 0.15 * i)))
+    return d.mix(*layers)

@@ -3545,6 +3545,1388 @@
    "rights": "original; generated from project code; no third-party audio",
    "robloxAssetId": null,
    "notes": "LOCAL carrier, each whole point scored (rate-limit 1/s). An ember pop in a soft ceramic tick. Very quiet: the carrier hears it every second."
+  },
+  {
+   "id": "SPK_MAP_CS_BellStinger",
+   "event": "MAP_CS_BellStinger",
+   "category": "SFX",
+   "folder": "match",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 4.528,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -20.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MAP_CS_BellStinger_v01.wav",
+     "sha256": "52157d3172201dcf",
+     "metrics": {
+      "duration_s": 4.528,
+      "channels": 1,
+      "peak_dbfs": -13.78,
+      "true_peak_dbtp": -13.78,
+      "rms_dbfs": -30.1,
+      "crest_db": 15.8,
+      "lufs_m_max": -20.0,
+      "lufs_i": -26.5,
+      "dc_offset": 5.28e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.3,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.026,
+      "low_mid": 0.419,
+      "phone": 0.555,
+      "presence": 0.0,
+      "air": 0.0,
+      "centroid_hz": 479
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::cs_bell_stinger (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Slot bell_stinger (bus sfx, t=2.0): one strike of the crooked tower bell on D4, with a high answering strike. ~4 s tail."
+  },
+  {
+   "id": "SPK_MAP_CS_BellToll",
+   "event": "MAP_CS_BellToll",
+   "category": "SFX",
+   "folder": "match",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 6.008,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -19.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MAP_CS_BellToll_v01.wav",
+     "sha256": "1bc39776b685c059",
+     "metrics": {
+      "duration_s": 6.008,
+      "channels": 1,
+      "peak_dbfs": -11.74,
+      "true_peak_dbtp": -11.73,
+      "rms_dbfs": -27.48,
+      "crest_db": 15.4,
+      "lufs_m_max": -19.0,
+      "lufs_i": -23.8,
+      "dc_offset": 4.46e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.2,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.007,
+      "low_mid": 0.272,
+      "phone": 0.721,
+      "presence": 0.0,
+      "air": 0.0,
+      "centroid_hz": 536
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::cs_bell_toll (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Slot bell_toll (bus sfx, outro t=0.4): two slow tolls of the tower bell on D4 (an A3 bell measured 2% phone-band energy, inaudible on phones). Ends the match on the town."
+  },
+  {
+   "id": "SPK_MAP_CS_IntroSting",
+   "event": "MAP_CS_IntroSting",
+   "category": "Music",
+   "folder": "match",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 3.724,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -19.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MAP_CS_IntroSting_v01.wav",
+     "sha256": "06a26a3625c8e8ba",
+     "metrics": {
+      "duration_s": 3.724,
+      "channels": 1,
+      "peak_dbfs": -11.84,
+      "true_peak_dbtp": -11.77,
+      "rms_dbfs": -27.35,
+      "crest_db": 14.8,
+      "lufs_m_max": -19.0,
+      "lufs_i": -23.7,
+      "dc_offset": 1.22e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.2,
+      "end_level_dbfs": -128.9,
+      "sub_low": 0.246,
+      "low_mid": 0.311,
+      "phone": 0.43,
+      "presence": 0.013,
+      "air": 0.0,
+      "centroid_hz": 647
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::cs_intro (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Slot intro_sting (bus music, t=0.2 of crooked_suburb_intro): a short storybook opening on plucks, a low mallet and a breathy woodwind colour. 3 s."
+  },
+  {
+   "id": "SPK_MAP_CS_LanternIgnite",
+   "event": "MAP_CS_LanternIgnite",
+   "category": "SFX",
+   "folder": "match",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.831,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -21.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MAP_CS_LanternIgnite_v01.wav",
+     "sha256": "403369681c18b211",
+     "metrics": {
+      "duration_s": 1.831,
+      "channels": 1,
+      "peak_dbfs": -10.55,
+      "true_peak_dbtp": -10.55,
+      "rms_dbfs": -28.73,
+      "crest_db": 16.9,
+      "lufs_m_max": -21.0,
+      "lufs_i": -24.7,
+      "dc_offset": 4.05e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.2,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.297,
+      "low_mid": 0.275,
+      "phone": 0.383,
+      "presence": 0.002,
+      "air": 0.0,
+      "centroid_hz": 570
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::cs_lanterns (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Slot lantern_ignite (bus sfx, t=1.1): the street lanterns catch one after another, receding (each later one quieter and duller)."
+  },
+  {
+   "id": "SPK_MAP_CS_OutroSting",
+   "event": "MAP_CS_OutroSting",
+   "category": "Music",
+   "folder": "match",
+   "priority": "P1",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 3.537,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -20.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MAP_CS_OutroSting_v01.wav",
+     "sha256": "1a9ca4d7171756cd",
+     "metrics": {
+      "duration_s": 3.537,
+      "channels": 1,
+      "peak_dbfs": -10.32,
+      "true_peak_dbtp": -10.31,
+      "rms_dbfs": -28.1,
+      "crest_db": 17.1,
+      "lufs_m_max": -20.0,
+      "lufs_i": -23.9,
+      "dc_offset": 1e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.2,
+      "end_level_dbfs": -124.5,
+      "sub_low": 0.119,
+      "low_mid": 0.557,
+      "phone": 0.299,
+      "presence": 0.025,
+      "air": 0.0,
+      "centroid_hz": 737
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::cs_outro (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Slot outro_sting (bus music, outro t=0): the intro phrase answered downward, settling on D. 2.5 s."
+  },
+  {
+   "id": "SPK_MATCH_Countdown_1",
+   "event": "MATCH_Countdown_1",
+   "category": "SFX",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.808,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -20.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_Countdown_1_v01.wav",
+     "sha256": "4d2ec0629c4b3103",
+     "metrics": {
+      "duration_s": 0.808,
+      "channels": 1,
+      "peak_dbfs": -3.63,
+      "true_peak_dbtp": -3.63,
+      "rms_dbfs": -26.05,
+      "crest_db": 21.6,
+      "lufs_m_max": -20.0,
+      "lufs_i": null,
+      "dc_offset": 1.11e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.004,
+      "low_mid": 0.346,
+      "phone": 0.632,
+      "presence": 0.019,
+      "air": 0.0,
+      "centroid_hz": 980
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::count1 (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Countdown '1': heaviest stamp, pluck A3. Never replays if the client snaps forward."
+  },
+  {
+   "id": "SPK_MATCH_Countdown_2",
+   "event": "MATCH_Countdown_2",
+   "category": "SFX",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.842,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -20.5,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_Countdown_2_v01.wav",
+     "sha256": "31642b6dddcb91de",
+     "metrics": {
+      "duration_s": 0.842,
+      "channels": 1,
+      "peak_dbfs": -5.67,
+      "true_peak_dbtp": -5.64,
+      "rms_dbfs": -26.81,
+      "crest_db": 20.2,
+      "lufs_m_max": -20.5,
+      "lufs_i": null,
+      "dc_offset": 4.03e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -121.6,
+      "sub_low": 0.003,
+      "low_mid": 0.292,
+      "phone": 0.674,
+      "presence": 0.031,
+      "air": 0.0,
+      "centroid_hz": 990
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::count2 (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Countdown '2': the same gesture, slightly heavier, pluck F#3."
+  },
+  {
+   "id": "SPK_MATCH_Countdown_3",
+   "event": "MATCH_Countdown_3",
+   "category": "SFX",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.827,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -21.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_Countdown_3_v01.wav",
+     "sha256": "ca9bb205ffba9a3c",
+     "metrics": {
+      "duration_s": 0.827,
+      "channels": 1,
+      "peak_dbfs": -4.73,
+      "true_peak_dbtp": -4.7,
+      "rms_dbfs": -27.4,
+      "crest_db": 21.8,
+      "lufs_m_max": -21.0,
+      "lufs_i": null,
+      "dc_offset": 2.48e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -128.9,
+      "sub_low": 0.005,
+      "low_mid": 0.127,
+      "phone": 0.847,
+      "presence": 0.022,
+      "air": 0.0,
+      "centroid_hz": 1161
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::count3 (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Countdown '3' stamp on the server deadline (PhaseEndsAt - 3). Woodblock A5, pluck D3."
+  },
+  {
+   "id": "SPK_MATCH_End",
+   "event": "MATCH_End",
+   "category": "SFX",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 3.378,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -16.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_End_v01.wav",
+     "sha256": "f0b7a4735d1129d7",
+     "metrics": {
+      "duration_s": 3.378,
+      "channels": 1,
+      "peak_dbfs": -8.29,
+      "true_peak_dbtp": -8.28,
+      "rms_dbfs": -25.75,
+      "crest_db": 16.7,
+      "lufs_m_max": -16.0,
+      "lufs_i": -22.7,
+      "dc_offset": 4.52e-09,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -128.9,
+      "sub_low": 0.023,
+      "low_mid": 0.431,
+      "phone": 0.545,
+      "presence": 0.0,
+      "air": 0.0,
+      "centroid_hz": 495
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::match_end (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "TIME! / '<NAME> WINS!' stamp (phase Ending, cue MatchEnding; 180 ms stamp, 1.5 s hold): heavy Ink Snap, a town-bell strike, and the candles snuffing (a falling breath)."
+  },
+  {
+   "id": "SPK_MATCH_Final10",
+   "event": "MATCH_Final10",
+   "category": "SFX",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.398,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -20.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_Final10_v01.wav",
+     "sha256": "932d1b48f43d7e8f",
+     "metrics": {
+      "duration_s": 1.398,
+      "channels": 1,
+      "peak_dbfs": -10.03,
+      "true_peak_dbtp": -9.93,
+      "rms_dbfs": -28.13,
+      "crest_db": 17.6,
+      "lufs_m_max": -20.0,
+      "lufs_i": -22.9,
+      "dc_offset": 4.59e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -126.4,
+      "sub_low": 0.001,
+      "low_mid": 0.043,
+      "phone": 0.928,
+      "presence": 0.028,
+      "air": 0.0,
+      "centroid_hz": 1088
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::final10 (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Start of the final 10 s: three quickening woodblocks over a low pluck, then per-second SPK_MATCH_Final10_Tick. Escalates without beeping."
+  },
+  {
+   "id": "SPK_MATCH_Final10_Tick",
+   "event": "MATCH_Final10_Tick",
+   "category": "SFX",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.494,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": "SPK_MATCH_Final10_Tick",
+   "variants": 2,
+   "pitchRange": [
+    0.995,
+    1.005
+   ],
+   "loudnessTarget": {
+    "lufs": -27.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_Final10_Tick_01_v01.wav",
+     "sha256": "0ac63ecadfd71321",
+     "metrics": {
+      "duration_s": 0.494,
+      "channels": 1,
+      "peak_dbfs": -14.0,
+      "true_peak_dbtp": -13.99,
+      "rms_dbfs": -30.41,
+      "crest_db": 14.4,
+      "lufs_m_max": -27.0,
+      "lufs_i": null,
+      "dc_offset": 4.76e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.0,
+      "low_mid": 0.0,
+      "phone": 1.0,
+      "presence": 0.0,
+      "air": 0.0,
+      "centroid_hz": 597
+     },
+     "qa_flags": []
+    },
+    {
+     "file": "match/SPK_MATCH_Final10_Tick_02_v01.wav",
+     "sha256": "074b2597def120ef",
+     "metrics": {
+      "duration_s": 0.474,
+      "channels": 1,
+      "peak_dbfs": -13.93,
+      "true_peak_dbtp": -13.92,
+      "rms_dbfs": -30.19,
+      "crest_db": 13.9,
+      "lufs_m_max": -27.0,
+      "lufs_i": null,
+      "dc_offset": 4.43e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.0,
+      "low_mid": 0.0,
+      "phone": 1.0,
+      "presence": 0.0,
+      "air": 0.0,
+      "centroid_hz": 564
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::final10_tick (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Once per second for the last 9 s (TEAM_MODE_HUD_REQUIREMENTS final 10 s tick). A dry low woodblock; alternate the two takes like a clock's tick-tock."
+  },
+  {
+   "id": "SPK_MATCH_Final30",
+   "event": "MATCH_Final30",
+   "category": "SFX",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 3.26,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -21.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_Final30_v01.wav",
+     "sha256": "67d866f8412cd9f6",
+     "metrics": {
+      "duration_s": 3.26,
+      "channels": 1,
+      "peak_dbfs": -14.14,
+      "true_peak_dbtp": -14.13,
+      "rms_dbfs": -29.44,
+      "crest_db": 14.6,
+      "lufs_m_max": -21.0,
+      "lufs_i": -25.3,
+      "dc_offset": 5.84e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 7.7,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.0,
+      "low_mid": 0.582,
+      "phone": 0.417,
+      "presence": 0.0,
+      "air": 0.0,
+      "centroid_hz": 567
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::final30 (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "'Last 30 seconds!' (client derives from PhaseEndsAt while Live; copy key hud.final). A crooked tower bell double-strike and a paper slide. A heads-up, not an alarm."
+  },
+  {
+   "id": "SPK_MATCH_Intermission_Start",
+   "event": "MATCH_Intermission_Start",
+   "category": "UI",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.72,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -27.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_Intermission_Start_v01.wav",
+     "sha256": "0ebde7f598a836f9",
+     "metrics": {
+      "duration_s": 1.72,
+      "channels": 1,
+      "peak_dbfs": -18.33,
+      "true_peak_dbtp": -18.32,
+      "rms_dbfs": -36.77,
+      "crest_db": 18.0,
+      "lufs_m_max": -27.0,
+      "lufs_i": -30.6,
+      "dc_offset": 5.9e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 10.4,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.004,
+      "low_mid": 0.088,
+      "phone": 0.879,
+      "presence": 0.029,
+      "air": 0.0,
+      "centroid_hz": 1556
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::intermission (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Phase Waiting / Beginner next round (NEXT_ROUND_SECONDS): a page turns and a low plucked D-A settles. Calm."
+  },
+  {
+   "id": "SPK_MATCH_Live_Start",
+   "event": "MATCH_Live_Start",
+   "category": "SFX",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.78,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -16.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_Live_Start_v01.wav",
+     "sha256": "be677353498482a3",
+     "metrics": {
+      "duration_s": 1.78,
+      "channels": 1,
+      "peak_dbfs": -5.67,
+      "true_peak_dbtp": -5.63,
+      "rms_dbfs": -24.78,
+      "crest_db": 18.6,
+      "lufs_m_max": -16.0,
+      "lufs_i": -22.5,
+      "dc_offset": 1.65e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -124.5,
+      "sub_low": 0.149,
+      "low_mid": 0.202,
+      "phone": 0.619,
+      "presence": 0.02,
+      "air": 0.0,
+      "centroid_hz": 925
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::live_start (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "GO! (phase Live after Countdown; cue MatchStart): the biggest Ink Snap, a bright D-A-D bell chord, a candle whoosh outward. Duck ambience ~3 dB for 0.8 s."
+  },
+  {
+   "id": "SPK_MATCH_Loadout_Open",
+   "event": "MATCH_Loadout_Open",
+   "category": "UI",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.609,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -25.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_Loadout_Open_v01.wav",
+     "sha256": "1d97a0b7c3f6a8f9",
+     "metrics": {
+      "duration_s": 1.609,
+      "channels": 1,
+      "peak_dbfs": -14.3,
+      "true_peak_dbtp": -14.25,
+      "rms_dbfs": -32.84,
+      "crest_db": 17.9,
+      "lufs_m_max": -25.0,
+      "lufs_i": -28.9,
+      "dc_offset": 5.89e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 2.2,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.0,
+      "low_mid": 0.002,
+      "phone": 0.934,
+      "presence": 0.062,
+      "air": 0.002,
+      "centroid_hz": 1566
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::loadout_open (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Cue LoadoutSelect: a hand of monster cards fans out (three slides) and a soft bell."
+  },
+  {
+   "id": "SPK_MATCH_PlayNext",
+   "event": "MATCH_PlayNext",
+   "category": "UI",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.918,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -24.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_PlayNext_v01.wav",
+     "sha256": "f1993ee9021b38d1",
+     "metrics": {
+      "duration_s": 0.918,
+      "channels": 1,
+      "peak_dbfs": -11.72,
+      "true_peak_dbtp": -11.71,
+      "rms_dbfs": -31.38,
+      "crest_db": 19.1,
+      "lufs_m_max": -24.0,
+      "lufs_i": null,
+      "dc_offset": 1.11e-06,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.001,
+      "low_mid": 0.326,
+      "phone": 0.646,
+      "presence": 0.027,
+      "air": 0.0,
+      "centroid_hz": 1489
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::play_next (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Play Again / next match chosen (intent casual.playAgain): an Ink Snap and a rising plucked A-D-F#: forward motion."
+  },
+  {
+   "id": "SPK_MATCH_Ready_All",
+   "event": "MATCH_Ready_All",
+   "category": "UI",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.483,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -23.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_Ready_All_v01.wav",
+     "sha256": "af6729d20cd55cbf",
+     "metrics": {
+      "duration_s": 1.483,
+      "channels": 1,
+      "peak_dbfs": -14.29,
+      "true_peak_dbtp": -14.14,
+      "rms_dbfs": -32.04,
+      "crest_db": 17.2,
+      "lufs_m_max": -23.0,
+      "lufs_i": -25.4,
+      "dc_offset": 5.03e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 0.1,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.001,
+      "low_mid": 0.338,
+      "phone": 0.608,
+      "presence": 0.052,
+      "air": 0.0,
+      "centroid_hz": 1377
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::ready_all (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "MatchState.Ready == Present (loadout shrinks to READY_GRACE_SECONDS): three small stamps land in a row and a plucked D-major-Lydian chord answers."
+  },
+  {
+   "id": "SPK_MATCH_ReturnSocial",
+   "event": "MATCH_ReturnSocial",
+   "category": "UI",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.841,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -26.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_ReturnSocial_v01.wav",
+     "sha256": "a1be910656635dbd",
+     "metrics": {
+      "duration_s": 1.841,
+      "channels": 1,
+      "peak_dbfs": -15.7,
+      "true_peak_dbtp": -15.62,
+      "rms_dbfs": -35.53,
+      "crest_db": 19.3,
+      "lufs_m_max": -26.0,
+      "lufs_i": -28.9,
+      "dc_offset": 5.96e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 5.9,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.001,
+      "low_mid": 0.535,
+      "phone": 0.451,
+      "presence": 0.013,
+      "air": 0.0,
+      "centroid_hz": 946
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::return_social (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Back to Hub (intent hub.return, staging 'returning'): a page closes, a soft door-ish wood knock and a warm, settled low D chord."
+  },
+  {
+   "id": "SPK_MATCH_Rewards",
+   "event": "MATCH_Rewards",
+   "category": "UI",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.61,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -25.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_Rewards_v01.wav",
+     "sha256": "0b2f262506ae192b",
+     "metrics": {
+      "duration_s": 1.61,
+      "channels": 1,
+      "peak_dbfs": -13.68,
+      "true_peak_dbtp": -13.67,
+      "rms_dbfs": -32.89,
+      "crest_db": 18.9,
+      "lufs_m_max": -25.0,
+      "lufs_i": -30.2,
+      "dc_offset": 1.07e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 3.4,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.185,
+      "low_mid": 0.188,
+      "phone": 0.61,
+      "presence": 0.007,
+      "air": 0.0,
+      "centroid_hz": 887
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::rewards (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Cue Rewards screen opens: a candle catches and a soft bell. Individual lines use SPK_UI_Coin_Gain / XP_Gain / Reward_Unlock / Level_Up."
+  },
+  {
+   "id": "SPK_MATCH_Scoreboard",
+   "event": "MATCH_Scoreboard",
+   "category": "UI",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 0.878,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -27.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_Scoreboard_v01.wav",
+     "sha256": "6ab28cd79b4dca59",
+     "metrics": {
+      "duration_s": 0.878,
+      "channels": 1,
+      "peak_dbfs": -15.57,
+      "true_peak_dbtp": -15.52,
+      "rms_dbfs": -34.51,
+      "crest_db": 18.0,
+      "lufs_m_max": -27.0,
+      "lufs_i": null,
+      "dc_offset": 5.93e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 6.2,
+      "end_level_dbfs": -138.5,
+      "sub_low": 0.002,
+      "low_mid": 0.057,
+      "phone": 0.889,
+      "presence": 0.05,
+      "air": 0.002,
+      "centroid_hz": 1663
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::scoreboard (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "Cue Scoreboard: the sheet slides up and rows deal in 25 ms apart (max 400 ms): a long paper slide and a quick soft deal of cards."
+  },
+  {
+   "id": "SPK_MATCH_Top3_First",
+   "event": "MATCH_Top3_First",
+   "category": "Music",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 3.007,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -17.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_Top3_First_v01.wav",
+     "sha256": "ac66d42139e5ecb7",
+     "metrics": {
+      "duration_s": 3.007,
+      "channels": 1,
+      "peak_dbfs": -5.73,
+      "true_peak_dbtp": -5.72,
+      "rms_dbfs": -25.53,
+      "crest_db": 19.4,
+      "lufs_m_max": -17.0,
+      "lufs_i": -21.9,
+      "dc_offset": 3.68e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 44.4,
+      "end_level_dbfs": -124.5,
+      "sub_low": 0.214,
+      "low_mid": 0.225,
+      "phone": 0.542,
+      "presence": 0.009,
+      "air": 0.0,
+      "centroid_hz": 798
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::top3_first (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "1st, clearly the strongest: a deeper creak, three candles lighting one by one, a heavy rank stamp, a full D-Lydian chord with a low mallet root, a bell pair and a small paper flourish. Storybook victory: no coins, no jackpot, no drop."
+  },
+  {
+   "id": "SPK_MATCH_Top3_Second",
+   "event": "MATCH_Top3_Second",
+   "category": "Music",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.953,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -20.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_Top3_Second_v01.wav",
+     "sha256": "5ae7ff14aedb7bd6",
+     "metrics": {
+      "duration_s": 1.953,
+      "channels": 1,
+      "peak_dbfs": -8.5,
+      "true_peak_dbtp": -8.48,
+      "rms_dbfs": -28.73,
+      "crest_db": 19.7,
+      "lufs_m_max": -20.0,
+      "lufs_i": -24.2,
+      "dc_offset": 1.46e-07,
+      "clipped_samples": 0,
+      "lead_silence_ms": 32.0,
+      "end_level_dbfs": -124.5,
+      "sub_low": 0.271,
+      "low_mid": 0.199,
+      "phone": 0.512,
+      "presence": 0.009,
+      "air": 0.0,
+      "centroid_hz": 730
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::top3_second (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "2nd: the same gesture one step up: two candles, a D-F#-A chord, a small bell."
+  },
+  {
+   "id": "SPK_MATCH_Top3_Third",
+   "event": "MATCH_Top3_Third",
+   "category": "Music",
+   "folder": "match",
+   "priority": "P0",
+   "status": "REVIEW",
+   "review": "KEEP",
+   "version": 1,
+   "duration": 1.642,
+   "loop": false,
+   "loopPoints": null,
+   "spatial": false,
+   "rolloffMode": null,
+   "rolloffMin": null,
+   "rolloffMax": null,
+   "volumeBaseline": 0.5,
+   "variationGroup": null,
+   "variants": 1,
+   "pitchRange": [
+    1.0,
+    1.0
+   ],
+   "loudnessTarget": {
+    "lufs": -22.0,
+    "measure": "momentary_max"
+   },
+   "files": [
+    {
+     "file": "match/SPK_MATCH_Top3_Third_v01.wav",
+     "sha256": "87d92cf341c7d407",
+     "metrics": {
+      "duration_s": 1.642,
+      "channels": 1,
+      "peak_dbfs": -9.74,
+      "true_peak_dbtp": -9.73,
+      "rms_dbfs": -30.37,
+      "crest_db": 20.1,
+      "lufs_m_max": -22.0,
+      "lufs_i": -24.8,
+      "dc_offset": 5.09e-08,
+      "clipped_samples": 0,
+      "lead_silence_ms": 31.3,
+      "end_level_dbfs": -132.5,
+      "sub_low": 0.311,
+      "low_mid": 0.252,
+      "phone": 0.412,
+      "presence": 0.013,
+      "air": 0.0,
+      "centroid_hz": 723
+     },
+     "qa_flags": []
+    }
+   ],
+   "origin": "synthesised by tools/audio/sounds/match.py::top3_third (seeded, no samples)",
+   "rights": "original; generated from project code; no third-party audio",
+   "robloxAssetId": null,
+   "notes": "3rd doorway rises: a soft creak, one candle lights, a plucked D-A dyad and a paper rank stamp."
   }
  ],
  "schema": "spookside.audio.manifest/1",
