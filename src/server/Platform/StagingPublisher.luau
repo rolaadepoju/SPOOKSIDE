@@ -109,7 +109,10 @@ function StagingPublisher.tickMatch(server: Server): { number }
 	if match.phase == "Closed" then
 		server.staging.closedAt = server.staging.closedAt or now
 	end
-	local closedFor = if server.staging.closedAt then now - server.staging.closedAt else 0
+	local closedFor = if match.declined
+		then math.huge
+		elseif server.staging.closedAt then now - server.staging.closedAt
+		else 0
 	local hub = ctx.places.placeFor("Hub")
 	for userId in match.present do
 		if match.spectating[userId] then

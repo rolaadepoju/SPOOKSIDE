@@ -31,7 +31,6 @@ local RobloxLeaderboards = require(Platform.Roblox.RobloxLeaderboards)
 local RobloxServices = require(Platform.Roblox.RobloxServices)
 local RobloxStores = require(Platform.Roblox.RobloxStores)
 local StagingPublisher = require(Platform.StagingPublisher)
-local TeleportCoordinator = require(Platform.TeleportCoordinator)
 
 local PlatformSystem = {}
 
@@ -53,6 +52,31 @@ local admissionListeners: { AdmissionListener } = {}
 -- The running server state (nil when inert). The match service sets `match.phase` through it.
 function PlatformSystem.server(): PlatformServer.Server?
 	return running
+end
+
+PlatformSystem.IDENTIFY_ATTEMPTS = 6 -- TUNABLE: directory reads before a Match server gives up
+PlatformSystem.IDENTIFY_BACKOFF = 3 -- seconds between them (about 15 s in all)
+
+local identifying = false
+local pendingDecline: string? = nil
+
+-- True while a Match server is still reading its directory entry (arrivals wait for it).
+function PlatformSystem.identifying(): boolean
+	return identifying
+end
+
+-- Review P0-2: this Match server cannot run its reserved match. Closes the listing and the
+-- directory entry, refuses arrivals and sends everyone back to the Hub (PlatformRuntime.declineMatch).
+-- Idempotent; safe before the platform started (applied when it does).
+function PlatformSystem.declineMatch(reason: string)
+	local server = running
+	if not server then
+		pendingDecline = pendingDecline or reason
+		return
+	end
+	if PlatformRuntime.declineMatch(server, reason) then
+		warn("[Platform] Match server declined its match: " .. reason)
+	end
 end
 
 -- This place's role from PlaceConfig (nil = inert). Known after init, before any start().
@@ -186,18 +210,41 @@ function PlatformSystem.start()
 	gateway = created
 	PlatformRemotes.bind(created)
 
+	if pendingDecline then
+		PlatformRuntime.declineMatch(server, pendingDecline)
+	end
+	-- Review P1-2: one failed read is not "no match". Retry for a short while; a decline that came
+	-- first (no map, no identity in time) is applied as soon as the entry is known.
 	if role == "Match" and game.PrivateServerId ~= "" then
-		server.match = MatchAdmission.identify(ctx, game.PrivateServerId, server.live)
+		identifying = true
+		task.spawn(function()
+			for attempt = 1, PlatformSystem.IDENTIFY_ATTEMPTS do
+				local match = MatchAdmission.identify(ctx, game.PrivateServerId, server.live)
+				if match then
+					server.match = match
+					print(
+						string.format("[Platform] Match server identified: %s", match.entry.matchId)
+					)
+					if server.declined then
+						PlatformRuntime.declineMatch(server, server.declined)
+					end
+					break
+				end
+				if attempt < PlatformSystem.IDENTIFY_ATTEMPTS then
+					task.wait(PlatformSystem.IDENTIFY_BACKOFF)
+				end
+			end
+			identifying = false
+			if not server.match then
+				warn(
+					"[Platform] reserved server with no directory entry: arrivals go back to the Hub"
+				)
+			end
+		end)
 	end
 
 	local function sendHome(userId: number)
-		local hub = places.placeFor("Hub")
-		if hub then
-			TeleportCoordinator.send(
-				server.coordinator,
-				{ purpose = "results", userIds = { userId }, target = { placeId = hub } }
-			)
-		end
+		PlatformRuntime.refuse(server, userId) -- retried each tick until they leave (P1-3)
 	end
 
 	local function onPlayer(player: Player)
@@ -205,6 +252,10 @@ function PlatformSystem.start()
 		local partyHint, autoJoin = joinHints(player)
 		PlatformRuntime.playerAdded(server, userId, partyHint)
 		if role == "Match" then
+			local waited = 0
+			while identifying and not server.match and waited < 30 and player.Parent do
+				waited += task.wait(0.5) -- the directory read is still going
+			end
 			local match = server.match
 			local admission = match and MatchAdmission.arrive(ctx, match, userId, server.live)
 			if not admission or not admission.admit then

@@ -14,12 +14,15 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local LiveConfig = require(Shared.Flags.LiveConfig)
+local MatchLifecycle = require(Shared.Match.MatchLifecycle)
 local MatchTypes = require(Shared.Match.MatchTypes)
+local Participation = require(Shared.Match.Participation)
 local RankedRoster = require(Shared.Matchmaking.RankedRoster)
 local ReconnectSessions = require(Shared.Sessions.ReconnectSessions)
 local CasualStore = require(script.Parent.CasualStore)
 local CustomStore = require(script.Parent.CustomStore)
 local MatchDirectory = require(script.Parent.MatchDirectory)
+
 local Ports = require(script.Parent.Ports)
 local RankedStore = require(script.Parent.RankedStore)
 local ReconnectStore = require(script.Parent.ReconnectStore)
@@ -33,6 +36,8 @@ export type State = {
 	spectating: { [number]: boolean },
 	joinInProgress: boolean, -- Custom option / Casual policy
 	liveEndsAt: number?, -- server time the Live phase ends (set by the match service)
+	-- Why this server declined to run its match (PlatformRuntime.declineMatch); it admits nobody.
+	declined: string?,
 }
 
 -- `spectator`: admitted to watch only (Custom spectators); no slot, no result entry.
@@ -106,6 +111,9 @@ function MatchAdmission.arrive(
 	config: LiveConfig.Config
 ): Admission
 	local entry = state.entry
+	if state.declined then
+		return { admit = false, reason = "declined", reconnect = false }
+	end
 	if entry.matchType == "Ranked" then
 		local roster = state.roster
 		if not roster then
@@ -134,6 +142,17 @@ function MatchAdmission.arrive(
 		state.present[userId] = true
 		ReconnectStore.clear(ctx, userId)
 		return { admit = true, reconnect = true }
+	end
+	-- The Hub stops offering a Live Casual match once a joiner could no longer earn; the match
+	-- enforces the same participation floor itself (a slow teleport can land after it).
+	if
+		entry.matchType == "Casual"
+		and state.phase == "Live"
+		and state.liveEndsAt ~= nil
+		and state.liveEndsAt - ctx.clock.now()
+			< Participation.thresholdSeconds(MatchLifecycle.DEFAULT_DURATIONS.Live)
+	then
+		return { admit = false, reason = "joinCutoff", reconnect = false }
 	end
 	local policy: MatchTypes.JoinPolicy = if state.joinInProgress then "open" else "freshOnly"
 	local capacity = math.clamp(entry.capacity or 16, 1, 16)

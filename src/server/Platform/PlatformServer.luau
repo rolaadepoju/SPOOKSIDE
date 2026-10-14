@@ -46,6 +46,10 @@ export type Server = {
 	parties: PartyRegistry.Registry,
 	queued: { [number]: { modeId: string, since: number, refreshedAt: number } }, -- Ranked leaders here
 	match: MatchAdmission.State?, -- Match servers only
+	-- Match servers: why the match was declined before the server knew its entry (a late identity
+	-- is declined at once), and arrivals refused here, re-sent home each tick until they leave.
+	declined: string?,
+	refused: { [number]: boolean },
 	reports: ReportPolicy.Ledger,
 	pages: PageCache.Cache, -- leaderboard pages
 	beats: { signature: string, listingAt: number, directoryAt: number }, -- Match heartbeat throttle
@@ -103,6 +107,8 @@ function PlatformServer.new(
 		portal = { listings = {}, refreshedAt = -math.huge, ok = true },
 		localPhase = nil,
 		staging = { players = {}, closedAt = nil },
+		declined = nil,
+		refused = {},
 		random = random,
 	}
 	-- Cleanup when a teleport gives up (TeleportPolicy).

@@ -983,6 +983,7 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?)
 	local managed, identity = platformIdentity()
 	if managed and not identity then
 		warn("[Match] platform Match place without a registered match: no match runs here")
+		PlatformSystem.declineMatch("no registered match")
 		return
 	end
 	if identity then
@@ -996,6 +997,9 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?)
 			warn(
 				string.format("[Match] reserved map %s, but this place has %s", entry.mapId, mapId)
 			)
+			PlatformSystem.declineMatch(
+				"reserved map " .. entry.mapId .. " is not this place's map"
+			)
 			return
 		end
 	else
@@ -1005,6 +1009,9 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?)
 	local reason = refusal(managed)
 	if reason then
 		warn("[Match] not started: " .. reason)
+		if managed then
+			PlatformSystem.declineMatch(reason)
+		end
 		return
 	end
 

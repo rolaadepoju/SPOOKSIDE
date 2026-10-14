@@ -177,10 +177,68 @@ function PlatformRuntime.matchHeartbeat(server: Server)
 	end
 end
 
+-- Sends `userId` back to the Hub (purpose "results"). False when there is no Hub or a teleport
+-- for them is already in flight.
+local function sendHome(server: Server, userId: number): boolean
+	local hub = server.ctx.places.placeFor("Hub")
+	if not hub or TeleportCoordinator.isPending(server.coordinator, userId) then
+		return false
+	end
+	local sent = TeleportCoordinator.send(
+		server.coordinator,
+		{ purpose = "results", userIds = { userId }, target = { placeId = hub } }
+	)
+	return sent.ok
+end
+
+-- A Match server refused an arrival (not admitted, or no match here): sent home now, and again on
+-- every tick until they leave, so a failed teleport never strands anyone (review P1-3).
+function PlatformRuntime.refuse(server: Server, userId: number)
+	server.refused[userId] = true
+	sendHome(server, userId)
+end
+
+-- Review P0-2: this Match server cannot run its reserved match (map not buildable, refused map or
+-- mode, no runtime, no registered entry). It closes itself at once: the directory entry is marked
+-- closed and the Casual listing removed (so no Hub sends anyone here again), every arrival is
+-- refused, and everyone present goes back to the Hub. Nothing is settled: no match ever started.
+-- Idempotent. Before the server knows its entry, the reason is kept and applied when it does.
+-- Returns true when this call declined it.
+function PlatformRuntime.declineMatch(server: Server, reason: string): boolean
+	local match = server.match
+	if not match then
+		if server.declined then
+			return false
+		end
+		server.declined = reason
+		return true
+	end
+	if match.declined then
+		return false
+	end
+	match.declined = reason
+	server.declined = reason
+	match.phase = "Closed"
+	match.joinInProgress = false
+	PlatformRuntime.matchHeartbeat(server)
+	for userId in table.clone(match.present) do
+		match.present[userId] = nil
+		PlatformRuntime.refuse(server, userId)
+	end
+	return true
+end
+
 function PlatformRuntime.tick(server: Server)
 	local ctx = server.ctx
 	TeleportCoordinator.tick(server.coordinator)
 	PlatformRuntime.matchHeartbeat(server)
+	for userId in table.clone(server.refused) do
+		if ctx.players.isHere(userId) then
+			sendHome(server, userId)
+		else
+			server.refused[userId] = nil
+		end
+	end
 	-- Only servers holding a locally queued ticket (Hubs, and Match servers after Play Again)
 	-- compete for the matchmaking lease. Every live ticket's home server is one of them (tickets
 	-- expire once their home stops refreshing), so matchmaking runs whenever anyone waits, and
@@ -322,6 +380,7 @@ function PlatformRuntime.arrive(
 end
 
 function PlatformRuntime.playerRemoving(server: Server, userId: number)
+	server.refused[userId] = nil
 	local teleporting = TeleportCoordinator.isPending(server.coordinator, userId)
 	TeleportCoordinator.left(server.coordinator, userId)
 	RateLimiter.forget(server.limiter, userId)

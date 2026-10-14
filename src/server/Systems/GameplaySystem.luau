@@ -31,7 +31,7 @@ local GameplaySystem = {}
 
 local MAP_NAME = "Map"
 local MAP_WAIT = 5 -- seconds; a dev or map-loading script may still be placing the map
-local IDENTITY_WAIT = 30 -- seconds a Match server waits for its directory entry
+local IDENTITY_WAIT = 40 -- seconds a Match server waits for its directory entry
 
 local function registerCollisionGroups()
 	local ragdoll = Simulation.RAGDOLL_GROUP
@@ -105,11 +105,15 @@ local function reservedMap(): Instance?
 					if map then "built" else "could not be built"
 				)
 			)
+			if not map then
+				PlatformSystem.declineMatch("reserved map " .. mapId .. " could not be built here")
+			end
 			return map
 		end
 		waited += task.wait(0.5)
 	end
 	print("[Gameplay] Match place without a registered match: no map, no match")
+	PlatformSystem.declineMatch("no registered match")
 	return nil
 end
 

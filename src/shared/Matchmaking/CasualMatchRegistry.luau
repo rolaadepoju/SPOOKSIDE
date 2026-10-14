@@ -12,7 +12,6 @@
 local Shared = script.Parent.Parent
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local LiveConfig = require(Shared.Flags.LiveConfig)
-local MapCatalog = require(Shared.Catalog.MapCatalog)
 local MatchLifecycle = require(Shared.Match.MatchLifecycle)
 local MatchTypes = require(Shared.Match.MatchTypes)
 local Participation = require(Shared.Match.Participation)
