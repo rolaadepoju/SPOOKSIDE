@@ -41,3 +41,6 @@ graphify-mcp-spookside.cmd
 
 # Balance simulator output (regenerate with node tools/balance/run-balance.mjs)
 tools/balance/output/
+
+# Roblox audio exports, regenerated from audio/masters by tools/audio/export_roblox.py
+audio/export/

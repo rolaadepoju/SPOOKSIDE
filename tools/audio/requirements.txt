@@ -1,0 +1,6 @@
+# SPOOKSIDE audio toolkit (tools/audio). Python 3.11+.
+numpy>=2.0
+scipy>=1.13
+numba>=0.60
+soundfile>=0.12
+matplotlib>=3.8
