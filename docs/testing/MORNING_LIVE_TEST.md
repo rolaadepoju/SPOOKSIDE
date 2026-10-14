@@ -17,9 +17,9 @@ Keep the F9 Developer Console open on the **Server** log at each step. Every lin
 
 ## 1. Router → Beginner or Hub
 
-1. Launch the experience. The Router routes you; the DEV label reads `DEV · Router place 102083241386412 · private-dev`.
-2. Send `/spk status` in chat.
-   - **Level 1–4:** you land on Beginner (`DEV · Beginner place 117252960645693`). A "Choose your monster" screen may show; pick any. Then send `/spk test-level5` and wait for `LEVEL 5 SAVED — LEAVE AND REJOIN`. Leave at once and relaunch.
+1. Launch the experience. The Router shows "Lighting the lanterns…" while it routes you (it keeps no one).
+2. Where you land, send `/spk status` in chat.
+   - **Level 1–4:** you land on Beginner (`DEV · Beginner place 117252960645693`). A "Choose your monster" screen may show; pick any. Then send `/spk test-level5` and wait for `LEVEL 5 SAVED — LEAVE AND REJOIN`. Leave at once and relaunch. If you stay instead, the Beginner server sends you to the Hub itself after the current round closes.
    - **Level 5+:** go to step 3.
 3. Expect Router → Hub: `DEV · Hub place 79897567833540`. `/spk status` shows `Level 5` (or more).
 4. **First Hub arrival after Level 5:** a card says "You've graduated from the First Haunt. Spookside is open: press PLAY for your first match here." Press **LET'S GO**. This completes graduation once.
