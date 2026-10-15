@@ -32,3 +32,6 @@ assets/ui/lettering/*.svg text eol=lf
 assets/audio/**/*.wav filter=lfs diff=lfs merge=lfs -text
 assets/audio/**/*.ogg filter=lfs diff=lfs merge=lfs -text
 docs/audio/review/**/*.png filter=lfs diff=lfs merge=lfs -text
+# Marketing media (docs/marketing): ad exports and covers.
+docs/marketing/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+docs/marketing/**/*.png filter=lfs diff=lfs merge=lfs -text
