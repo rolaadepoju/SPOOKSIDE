@@ -61,9 +61,12 @@ export type RankedContext = { mmrByUser: { [number]: number } }
 -- `battlePass` flag are live; without one, no Pass XP is banked (it would belong to no season).
 -- `modifiers`: LiveOps/RewardModifiers for this match (live scales, event bonuses); never RP.
 export type Modifiers = { xp: number, coins: number, mastery: number, passXp: number }
+-- `masteryTrack`: which monster ids have a Mastery track (default MonsterMastery.hasTrack, the
+-- catalog). Only the balance simulation passes its own, for the future roster it models.
 export type Options = {
 	pass: BattlePass.Pass?,
 	modifiers: Modifiers?,
+	masteryTrack: ((monsterId: string) -> boolean)?,
 }
 
 local MatchSettlement = {}
@@ -172,7 +175,8 @@ function MatchSettlement.settle(
 		if granted then
 			-- Mastery goes to the monster this entry played (locked for the whole round), never
 			-- to the saved loadout or another monster; only catalog monsters have a track.
-			if grants.mastery and MonsterMastery.hasTrack(entry.monster) then
+			local hasTrack = (options and options.masteryTrack) or MonsterMastery.hasTrack
+			if grants.mastery and hasTrack(entry.monster) then
 				summary.mastery = MonsterMastery.addXp(profile, entry.monster, rewards.masteryXp)
 			elseif grants.mastery then
 				grants.mastery = false

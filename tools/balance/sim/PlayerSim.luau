@@ -103,6 +103,12 @@ for index = 1, 8 do
 	addFixtures(id)
 end
 PlayerSim.FUTURE = FUTURE
+
+-- The simulated roster (launch monsters plus the modelled future ones) all have Mastery tracks;
+-- production settlement only knows catalog monsters (MonsterMastery.hasTrack).
+local function simulatedTrack(_monsterId: string): boolean
+	return true
+end
 local function lookup(attackId: string): AttackCatalog.AttackDef?
 	return FIXTURES[attackId] or AttackCatalog.get(attackId)
 end
@@ -427,7 +433,7 @@ function PlayerSim.run(archetype: any, opts: Options): History
 			{ level = profile.Progression.Level, graduated = graduated },
 			rankedContext,
 			settleAt,
-			{ pass = pass }
+			{ pass = pass, masteryTrack = simulatedTrack }
 		)
 		-- The same post-match steps the platform runs (Platform/PostMatch).
 		local completed =
@@ -491,7 +497,7 @@ function PlayerSim.run(archetype: any, opts: Options): History
 				{ level = profile.Progression.Level, graduated = graduated },
 				rankedContext,
 				settleAt + 5,
-				{ pass = pass }
+				{ pass = pass, masteryTrack = simulatedTrack }
 			)
 			ChallengeService.applyMatch(profile, userId, result, again.grants, settleAt + 5)
 			PlaytimeRewards.creditMatch(profile, result, focalEntry, again.grants, settleAt + 5)

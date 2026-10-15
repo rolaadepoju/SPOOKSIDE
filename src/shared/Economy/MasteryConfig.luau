@@ -20,8 +20,10 @@ return Tuning.deepFreeze({
 	CANDLES = 10,
 	-- Cumulative Mastery XP that lights candles 1..10 (= Mastery levels 2..11; level 1 at 0).
 	-- Early candles gate the first attack bands quickly; candles 9 and 10 are long-term attachment
-	-- goals (a one-monster main lights the 9th in about two months, the 10th in about three).
-	LEVEL_XP = { 500, 1250, 2250, 3500, 5000, 7500, 10500, 14500, 20000, 28000 },
+	-- goals. Simulated regular player (tools/balance, scenario mastery): a one-monster main lights
+	-- the 9th candle in about five weeks and the 10th, the capstone, in about eight; a player who
+	-- spreads play over the roster reaches 9 in a season and 10 well after it.
+	LEVEL_XP = { 500, 1250, 2250, 3500, 5000, 7500, 10500, 14500, 20000, 36000 },
 	-- Mastery XP for the monster played, as a share of the match's account XP.
 	MATCH_SHARE = 1.0,
 	-- Keyed by Mastery LEVEL (candle + 1). AttackEligibility levels match Economy/AttackEconomy's

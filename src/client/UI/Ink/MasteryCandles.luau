@@ -510,8 +510,10 @@ function MasteryCandles.shrine(o: Options): Shrine
 			tone = "candle",
 			size = o.lineSize or 22,
 			tilt = -4,
-			position = UDim2.fromScale(0.5, 0),
-			anchor = Vector2.new(0.5, 0),
+			-- Just above the shelf's top-right corner, clear of the flames (callers keep that row
+			-- free: the postmatch band's kicker stops at 60% of the width).
+			position = UDim2.new(1, -4, 0, 2),
+			anchor = Vector2.new(1, 1),
 			name = "LitLine",
 		})
 		if line then
