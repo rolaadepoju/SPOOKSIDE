@@ -527,3 +527,38 @@ video recordings.
   graduation live.
 - Set Max Players = 1 on the Tutorial place (Creator Hub, needs a logged-in browser; cosmetic).
 - Decide whether the UI textures should be re-uploaded under RolaWorks.
+
+## 2026-10-15 (morning): private-test readiness run
+
+Branch `integration/full-production` (main untouched). Started at bc18bc8.
+
+**Shipped:**
+
+- **Art:** FK_GroundSkirt and YARD_DoorInterior (Blender) imported under RolaWorks; The First
+  Knock and the Yard now build with **0 TEMP** world pieces (d20f830).
+- **Ownership:** the 32 UI textures re-uploaded under RolaWorks and swapped in `Art.luau` /
+  `ui_art.json`, each verified (name, Image type, group creator, preload)
+  ([UI_TEXTURE_OWNERSHIP_MIGRATION](../ui/UI_TEXTURE_OWNERSHIP_MIGRATION.md)). The 15 display
+  lettering images uploaded under RolaWorks (not wired). 32 skin assets remain user-owned.
+- **Audio plumbing (silent):** Master > Music/SFX/Ambience/UI SoundGroups, one registry, hooks
+  wired; every cue id is 0 because nobody has listened to the sounds yet
+  ([AUDIO_RUNTIME](../audio/AUDIO_RUNTIME.md), [AUDIO_REVIEW_2026-10-15](../audio/AUDIO_REVIEW_2026-10-15.md)).
+- **Playtest readiness:** analytics funnel emits, feedback sanitiser fix, closed-test checklist,
+  custom-font feasibility (NO) with the lettering fallback, monetization groundwork (docs only).
+- **Fixes from live and device review:** Top 3 figures were posed inside the backdrop (kit
+  attachments still in Blender's Z-up frame) → fd54f41; through-walls pumpkin locator for
+  back-street spawns → fb76e13; Top 3 ribbons above the footer on short screens → 2d6385d; phone
+  rewards row kept its fit scale → cb49068; phone Hub tabs → 68bde7d; Top 3 lighting → 5a2b93d.
+
+**Verified:** two clients in Studio (per-player doors, unlock UI, Mastery, selection, READY,
+cooldowns, Hub social isolation, graduation isolation); four clients (Server + 4, focused client
+59.9-60 FPS, server heartbeat 59.6 Hz, client memory 0.9-1.4 GB, 72 lights none casting shadows);
+live Roblox Player rounds on the published builds (Router → Hub, Locker persistence, hover ≠
+selection, READY, cooldown dials, scored round, rewards once, candle 2 lit and persisted);
+iPhone 17 Pro, iPhone 7 and iPad layouts. Screen ratings:
+[SCREEN_AUDIT_2026-10-15](../ui/runtime-validation/SCREEN_AUDIT_2026-10-15.md).
+
+**Not done / blocked:** no human has listened to the audio, so no sound is integrated; Tutorial
+Max Players = 1 needs a Creator Hub sign-in (Studio has no place settings; Tutorial servers are
+already reserved per player); feedback relay needs its deploy and secrets; no physical controller;
+eight clients exceed this machine's memory (1.6 GB free with four).
