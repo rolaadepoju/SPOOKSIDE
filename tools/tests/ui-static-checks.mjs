@@ -19,6 +19,7 @@
 //      builds the objective's look or its Lit Fuse light, for Keep and The First Knock alike (the
 //      tutorial reveals it through PumpkinPresenter.reveal); the server attaches no visual to the
 //      gameplay body, which keeps its standardized size.
+//  11. No Mastery on the live Keep HUD.
 //
 // Usage: node tools/tests/ui-static-checks.mjs
 
@@ -171,6 +172,15 @@ for (const name of DENSE) {
 	if (!/BODY_SIZE = 2\.5\b/.test(spawner) || !/SetAttribute\("TempArt", true\)/.test(spawner)) {
 		problems.push("src/server/Objective/PumpkinSpawner.luau: the body stays the standardized 2.5-stud ball, its look marked TempArt");
 	}
+}
+
+// 11. Mastery is never on the live Keep HUD: the candles live in the Locker, Monster Select's pips
+//     and the postmatch progress band only (docs/architecture/ECONOMY.md §6).
+{
+	const code = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+	const hud = files.find((f) => f.rel.endsWith("Screens/Match/KeepHud.luau"));
+	if (!hud) problems.push("src/client/UI/Screens/Match/KeepHud.luau: missing");
+	else if (/Mastery/i.test(code(hud.source))) fail(hud.rel, "shows Mastery on the live Keep HUD");
 }
 
 if (problems.length > 0) {

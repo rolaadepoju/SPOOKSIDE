@@ -22,6 +22,8 @@ local MonsterMastery = require(Shared.Meta.MonsterMastery)
 local MasteryView = {}
 
 MasteryView.CANDLES = MonsterMastery.CANDLES
+-- The player's own published snapshot (Server/PlayerData value): { [monsterId] = Mastery XP }.
+MasteryView.DATA_NAME = MonsterMastery.DATA_NAME
 -- Authored milestone candles (presentation only).
 MasteryView.MILESTONES = table.freeze({ 5, 10 })
 -- The short line of the candle-lit moment (postmatch).
@@ -223,6 +225,81 @@ function MasteryView.postmatch(result: any, matchId: string?): Moment?
 		addedText = string.format("+%s Mastery XP", MasteryView.number(added)),
 		heading = after.name .. " Mastery",
 	}
+end
+
+-- The candle-lit moment as timed beats (seconds from the start), so the client only plays them
+-- and the reduced forms are tested headless:
+--   warm    the glowing candle's wax warms to its end state (1 when this match lit it)
+--   spark   the wick sparks                         (none with Reduced Motion or Reduced Flash)
+--   flame   the flame catches (CANDLE_FLARE; a plain appearance under Reduced Motion/Flash)
+--   halo    warm light spreads around it (a short fade, kept under Reduced Motion)
+--   react   a small monster-specific reaction        (none with Reduced Motion)
+--   glow    the next candle starts glowing toward the new progress
+--   ripple  candle 10: every flame flares in turn    (none with Reduced Motion or Reduced Flash)
+--   seal    candle 10: the Mastered seal lands
+--   line    the short "Mastered candle X" line (always shown when a candle was lit)
+-- Reduced Motion puts every kept beat at 0: the final state and the line appear at once.
+export type BeatKind =
+	"warm"
+	| "spark"
+	| "flame"
+	| "halo"
+	| "react"
+	| "glow"
+	| "ripple"
+	| "seal"
+	| "line"
+export type Beat = { at: number, kind: BeatKind, candle: number? }
+
+MasteryView.BEAT = table.freeze({ warm = 0.5, step = 0.8, catch = 0.12, react = 0.3, seal = 0.3 })
+
+function MasteryView.beats(moment: Moment, reduced: boolean, flashAllowed: boolean): { Beat }
+	local beats: { Beat } = {}
+	local B = MasteryView.BEAT
+	local function add(at: number, kind: BeatKind, candle: number?)
+		table.insert(beats, { at = if reduced then 0 else at, kind = kind, candle = candle })
+	end
+	local warming = moment.before.current
+	if warming then
+		add(0, "warm", warming)
+	end
+	local lit = moment.newlyLit
+	for index, candle in lit do
+		local base = B.warm + (index - 1) * B.step
+		if not reduced and flashAllowed then
+			add(base, "spark", candle)
+		end
+		add(base + B.catch, "flame", candle)
+		add(base + B.catch, "halo", candle)
+		if not reduced then
+			add(base + B.react, "react", candle)
+		end
+	end
+	local finish = if #lit > 0 then B.warm + #lit * B.step else 0
+	if moment.after.current and #lit > 0 then
+		add(finish, "glow", moment.after.current)
+	end
+	if moment.masteredNow then
+		if not reduced and flashAllowed then
+			add(finish, "ripple", nil)
+		end
+		add(finish + B.seal, "seal", nil)
+	end
+	if moment.line then
+		add(finish, "line", lit[#lit])
+	end
+	-- Stable by time: beats at the same moment keep their story order.
+	local order: { [Beat]: number } = {}
+	for index, beat in beats do
+		order[beat] = index
+	end
+	table.sort(beats, function(a, b)
+		if a.at ~= b.at then
+			return a.at < b.at
+		end
+		return order[a] < order[b]
+	end)
+	return beats
 end
 
 export type Pips = { lit: number, total: number, mastered: boolean, label: string }

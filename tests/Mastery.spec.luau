@@ -517,6 +517,77 @@ return {
 		Expect.equal(quiet.line, nil, "progress without a new candle: no line")
 	end,
 
+	["the candle-lit moment: full beats, and restrained under Reduced Motion and Reduced Flash"] = function()
+		local function moment(before: number, after: number, from: number, to: number)
+			return MasteryView.postmatch({
+				matchId = "m-beats",
+				state = "saved",
+				mastery = {
+					monster = "werewolf",
+					xpBefore = before,
+					xpAfter = after,
+					added = after - before,
+					candlesBefore = from,
+					candlesAfter = to,
+				},
+			}, "m-beats") :: MasteryView.Moment
+		end
+		local function kinds(beats: { MasteryView.Beat }): { string }
+			local out = {}
+			for _, beat in beats do
+				table.insert(out, beat.kind)
+			end
+			return out
+		end
+		local crossing = moment(LEVEL_XP[4] - 20, LEVEL_XP[4] + 80, 3, 4)
+		local full = MasteryView.beats(crossing, false, true)
+		Expect.deepEqual(kinds(full), { "warm", "spark", "flame", "halo", "react", "glow", "line" })
+		for index = 2, #full do
+			Expect.truthy(full[index].at >= full[index - 1].at, "in time order")
+		end
+		Expect.equal(full[1].candle, 4, "the glowing candle warms to its end")
+		Expect.equal(full[#full - 1].candle, 5, "then the next candle starts to glow")
+		local reduced = MasteryView.beats(crossing, true, true)
+		Expect.deepEqual(kinds(reduced), { "warm", "flame", "halo", "glow", "line" })
+		for _, beat in reduced do
+			Expect.equal(beat.at, 0, "Reduced Motion: the final state and the line at once")
+		end
+		local noFlash = MasteryView.beats(crossing, false, false)
+		Expect.deepEqual(kinds(noFlash), { "warm", "flame", "halo", "react", "glow", "line" })
+		-- Candle 10: the ripple and the seal; restrained forms keep only the seal and the line.
+		local tenth = moment(LEVEL_XP[10] - 10, LEVEL_XP[10] + 50, 9, 10)
+		Expect.deepEqual(
+			kinds(MasteryView.beats(tenth, false, true)),
+			{ "warm", "spark", "flame", "halo", "react", "ripple", "line", "seal" }
+		)
+		Expect.deepEqual(
+			kinds(MasteryView.beats(tenth, true, false)),
+			{ "warm", "flame", "halo", "seal", "line" }
+		)
+		-- Progress without a new candle: only the warmth moves; no line, nothing lights.
+		Expect.deepEqual(kinds(MasteryView.beats(moment(600, 700, 1, 1), false, true)), { "warm" })
+	end,
+
+	["account progress starts where the match started inside the level"] = function()
+		local function account(xp: number, added: number, levelTo: number?)
+			return PostmatchView.account({
+				matchId = "m-acct",
+				state = "saved",
+				levelTo = levelTo,
+				account = { level = 7, xp = xp, xpToNext = 1000, added = added },
+			}, "m-acct") :: PostmatchView.Account
+		end
+		local steady = account(600, 200)
+		Expect.near(steady.startFraction, 0.4, 1e-9)
+		Expect.near(steady.fraction, 0.6, 1e-9)
+		Expect.falsy(steady.levelUp)
+		local up = account(50, 200, 7)
+		Expect.truthy(up.levelUp)
+		Expect.equal(up.startFraction, 0, "a level-up starts the new level empty")
+		Expect.equal(up.levelText, "Level 7")
+		Expect.equal(up.addedText, "+200 XP")
+	end,
+
 	["Monster Select pips and the Profile summary read only server data"] = function()
 		Expect.equal(MasteryView.pips(nil, "witch"), nil, "nothing published yet: hidden")
 		local data = { witch = LEVEL_XP[4], ghost = 0 }

@@ -290,6 +290,7 @@ end
 export type Account = {
 	level: number,
 	fraction: number, -- 0..1 into the level after this match
+	startFraction: number, -- where this match started inside that level (0 after a level-up)
 	added: number,
 	levelUp: boolean, -- this match crossed into `level`
 	addedText: string, -- "+180 XP"
@@ -310,11 +311,17 @@ function PostmatchView.account(result: any, matchId: string?): Account?
 	local toNext = if typeof(account.xpToNext) == "number" then account.xpToNext else 0
 	local xp = if typeof(account.xp) == "number" then account.xp else 0
 	local added = if typeof(account.added) == "number" then math.max(0, account.added) else 0
+	local levelUp = typeof(result.levelTo) == "number" and result.levelTo == level
 	return {
 		level = level,
 		fraction = if toNext > 0 then math.clamp(xp / toNext, 0, 1) else 1,
+		startFraction = if levelUp
+				or toNext <= 0
+				or xp < added
+			then 0
+			else math.clamp((xp - added) / toNext, 0, 1),
 		added = added,
-		levelUp = typeof(result.levelTo) == "number" and result.levelTo == level,
+		levelUp = levelUp,
 		addedText = string.format("+%d XP", math.floor(added)),
 		levelText = string.format("Level %d", level),
 	}
