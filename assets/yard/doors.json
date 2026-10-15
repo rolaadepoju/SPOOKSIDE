@@ -1,0 +1,88 @@
+{
+  "atlas": {
+    "color": "rbxassetid://110862611782267",
+    "roughness": "rbxassetid://103757705399792",
+    "note": "the Crooked Suburb kit atlas, already uploaded; these meshes use its swatch UVs"
+  },
+  "doors": {
+    "YARD_Door_Werewolf": {
+      "frame": "YARD_Door_Werewolf_Frame",
+      "leaf": "YARD_Door_Werewolf_Leaf",
+      "triangles": 1158,
+      "hingeFromPivot": [
+        2.3,
+        0.0,
+        -0.15
+      ],
+      "opening": [
+        4.6,
+        7.0
+      ],
+      "export": "art/export/yard/YARD_Door_Werewolf.fbx"
+    },
+    "YARD_Door_Witch": {
+      "frame": "YARD_Door_Witch_Frame",
+      "leaf": "YARD_Door_Witch_Leaf",
+      "triangles": 2014,
+      "hingeFromPivot": [
+        2.3,
+        0.0,
+        -0.15
+      ],
+      "opening": [
+        4.6,
+        7.0
+      ],
+      "export": "art/export/yard/YARD_Door_Witch.fbx"
+    },
+    "YARD_Door_Ghost": {
+      "frame": "YARD_Door_Ghost_Frame",
+      "leaf": "YARD_Door_Ghost_Leaf",
+      "triangles": 1444,
+      "hingeFromPivot": [
+        2.3,
+        0.0,
+        -0.15
+      ],
+      "opening": [
+        4.6,
+        7.0
+      ],
+      "export": "art/export/yard/YARD_Door_Ghost.fbx"
+    },
+    "YARD_Door_Skeleton": {
+      "frame": "YARD_Door_Skeleton_Frame",
+      "leaf": "YARD_Door_Skeleton_Leaf",
+      "triangles": 1996,
+      "hingeFromPivot": [
+        2.3,
+        0.0,
+        -0.15
+      ],
+      "opening": [
+        4.6,
+        7.0
+      ],
+      "export": "art/export/yard/YARD_Door_Skeleton.fbx"
+    },
+    "YARD_GradGate": {
+      "frame": "YARD_GradGate_Frame",
+      "leaves": [
+        "YARD_GradGate_LeafL",
+        "YARD_GradGate_LeafR"
+      ],
+      "triangles": 3478,
+      "hingeLFromPivot": [
+        5.0,
+        0.0,
+        -0.1
+      ],
+      "hingeRFromPivot": [
+        -5.0,
+        0.0,
+        -0.1
+      ],
+      "export": "art/export/yard/YARD_GradGate.fbx"
+    }
+  }
+}
