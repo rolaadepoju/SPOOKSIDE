@@ -205,6 +205,9 @@ export type Rewards = {
 	tiles: { Tile },
 	levelUp: number?,
 	notes: { string }, -- withheld reasons, saving states (plain words)
+	-- The server saved this match and it paid nothing (withheld, or no progress): the sheet shows
+	-- the inked empty-haul slip with its NO HAUL stamp. False while saving and on every other state.
+	emptyHaul: boolean,
 }
 
 -- Account XP and Monster Mastery are separate progress and are labelled as such. There is no
@@ -237,6 +240,7 @@ function PostmatchView.rewards(
 			tiles = {},
 			levelUp = nil,
 			notes = { "Saving your haul…" },
+			emptyHaul = false,
 		}
 	end
 	local kicker: string? = nil
@@ -284,6 +288,7 @@ function PostmatchView.rewards(
 			then result.levelTo
 			else nil,
 		notes = notes,
+		emptyHaul = result.state == "saved" and not haul,
 	}
 end
 

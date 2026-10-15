@@ -10,7 +10,9 @@
 --              skippable, auto-continue after 6 s with visible progress.
 --   Scoreboard a night ledger, one candle YOU row, Held, Steals and Score from the board (real
 --              columns only).
---   Rewards    "Nice haunting!" with taped paper tiles carrying the settled amounts only.
+--   Rewards    "Nice haunting!" with taped paper tiles carrying the settled amounts only; with no
+--              prizes, a torn paper haul slip carries the notes (a saved empty haul: an inked
+--              empty hand and a NO HAUL stamp).
 --   Choice     under the rewards once the server accepts it: PLAY NEXT / BACK TO TOWN (Hub, same
 --              server), PLAY AGAIN / BACK TO SPOOKSIDE (Match server).
 
@@ -28,6 +30,7 @@ local Theme = require(UI.Theme)
 local Kit = require(UI.Kit)
 local Session = require(UI.Session)
 local Ink = UI:WaitForChild("Ink")
+local Art = require(Ink.Art)
 local Shapes = require(Ink.Shapes)
 local Controls = require(Ink.Controls)
 local Pieces = require(Ink.Pieces)
@@ -698,10 +701,23 @@ function Postmatch.scoreboard(root: Frame, folder: Folder, onSkip: () -> ()): Mo
 		line.BackgroundTransparency = if row.isMe then 0 else 1
 		line.Size = UDim2.new(1, -12, 0, 42)
 		line.LayoutOrder = index
-		-- The candle row is a soft slip, not a hard bar (the ledger itself stays clean).
-		local soft = Instance.new("UICorner")
-		soft.CornerRadius = UDim.new(0, 10)
-		soft.Parent = line
+		-- The candle row is a torn candle-paper slip (slip_torn), not a hard bar (the ledger itself
+		-- stays clean). Until that texture is uploaded, a soft rounded TEMP slip.
+		local candleSlip = if row.isMe then Art.label("slip_torn") else nil
+		if candleSlip then
+			line.BackgroundTransparency = 1
+			candleSlip.Name = "CandleSlip"
+			candleSlip.ImageColor3 = Theme.surface.candle
+			candleSlip.AnchorPoint = Vector2.new(0.5, 0.5)
+			candleSlip.Position = UDim2.fromScale(0.5, 0.5)
+			candleSlip.Size = UDim2.fromScale(1, 1) -- the ledger scroller clips anything past the row
+			candleSlip.ZIndex = 1
+			candleSlip.Parent = line
+		else
+			local soft = Instance.new("UICorner")
+			soft.CornerRadius = UDim.new(0, 10)
+			soft.Parent = line
+		end
 		line.Parent = rows
 		local ink = if row.isMe then Theme.text.onCandle else Theme.text.onNight
 		local alpha = if row.left then Theme.alpha.left else 0
@@ -730,6 +746,7 @@ function Postmatch.scoreboard(root: Frame, folder: Folder, onSkip: () -> ()): Mo
 				align = column.align,
 				box = UDim2.fromScale(column.w, 1),
 				position = UDim2.fromScale(column.x, 0),
+				zIndex = 2, -- over the candle slip
 			})
 			label.TextTransparency = alpha
 			if column.key == "name" and row.isMe then
@@ -800,6 +817,73 @@ export type ChoiceContext = {
 -- First Knock's welcome reward). Each lands with PAPER_SETTLE in turn; its amount counts up once
 -- it has landed.
 local SLIP_LEAN: { [string]: number } = { xp = -3, coins = 2.5, mastery = -1.5, passXp = 3 }
+
+-- The haul slip's slot in the prize row (it takes the row's place when there are no prizes).
+local HAUL_SLIP_H = 156
+local HAUL_SLIP_LEAN = -1.2
+
+-- No prizes to lay out: a torn paper slip pinned where the haul would be, carrying the sheet's
+-- notes in a hand-written line. A saved empty haul gets an inked empty hand and, once the slip has
+-- landed, a NO HAUL rubber stamp; while the haul is still saving (or any other note) the slip holds
+-- a candle and no stamp. Built from Ink/Shapes (slip_torn) and Ink/Pieces (stamp_frame) only.
+local function haulSlip(row: Frame, view: PostmatchView.Rewards)
+	local slot = Instance.new("Frame")
+	slot.Name = "HaulSlip"
+	slot.BackgroundTransparency = 1
+	slot.Size = UDim2.fromOffset(600, HAUL_SLIP_H)
+	slot.LayoutOrder = 1
+	slot.Parent = row
+	local slip = Shapes.new({
+		kind = "slip",
+		material = "paperRaised",
+		parent = slot,
+		size = UDim2.fromOffset(540, 118),
+		position = UDim2.new(0.5, 0, 0.5, 10),
+		anchor = Vector2.new(0.5, 0.5),
+		name = "Slip",
+		plate = "m",
+		padding = 14,
+		tilt = HAUL_SLIP_LEAN,
+	})
+	local icon =
+		Icons.new(if view.emptyHaul then "grab" else "candle", 60, slip.content, Theme.text.onPaper)
+	icon.AnchorPoint = Vector2.new(0, 0.5)
+	icon.Position = UDim2.new(0, 8, 0.5, 0)
+	icon.Rotation = if view.emptyHaul then -10 else 0
+	Type.label({
+		parent = slip.content,
+		text = table.concat(view.notes, "\n"),
+		role = Theme.type.note,
+		size = 26,
+		color = Theme.text.onPaper,
+		wrap = true,
+		box = UDim2.new(1, -96, 1, 0),
+		position = UDim2.fromOffset(88, 0),
+		name = "Line",
+	})
+	local holder = slip.holder
+	Motion.paperSettle(holder, HAUL_SLIP_LEAN, 0.18, function()
+		if view.emptyHaul and holder.Parent then
+			Pieces.stamp({
+				parent = holder,
+				text = "No haul",
+				tone = "ink",
+				size = 28,
+				tilt = -9,
+				position = UDim2.new(1, -10, 0, -4),
+				anchor = Vector2.new(1, 0.5),
+				name = "NoHaulStamp",
+			}).ZIndex =
+				6 -- over the slip's face and line (siblings sort by ZIndex)
+		end
+		-- Once pinned, the slip sways a touch like the prizes (off under Reduced Motion).
+		task.delay(0.3, function()
+			if holder.Parent then
+				Motion.sway(holder, HAUL_SLIP_LEAN, 0.5, 2.8)
+			end
+		end)
+	end)
+end
 
 function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mounted
 	local frame = layer(root, "Rewards")
@@ -945,7 +1029,13 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 			}).LayoutOrder =
 				99
 		end
-		notes.Text = table.concat(view.notes, "\n")
+		local hasTiles = #view.tiles > 0
+		if not hasTiles then
+			-- No prizes: the notes go on the inked haul slip instead of a bare line on the sheet.
+			haulSlip(tiles, view)
+		end
+		notes.Text = if hasTiles then table.concat(view.notes, "\n") else ""
+		notes.Visible = hasTiles
 		titleLabel.Text = view.title
 		marginNote.Text = view.marginNote or ""
 		marginNote.Visible = view.marginNote ~= nil
@@ -960,18 +1050,17 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 			Session.data("Rewards"),
 			folder:GetAttribute("MatchId") :: any
 		)
+		-- The row is the prizes (280) or the haul slip (HAUL_SLIP_H); both scale to fit alike.
 		local room = math.min(fullHeight + bandH, Kit.canvas(root).h - 24)
-		local hasTiles = #view.tiles > 0
-		local notesBand = if #view.notes > 0 then 84 else 0
+		local rowH = if hasTiles then 280 else HAUL_SLIP_H
+		local notesBand = if hasTiles and #view.notes > 0 then 84 else 0
 		local fixed = 2 * 28 + 104 + 16 + 60 + notesBand + bandH
-		local fit = if hasTiles then math.clamp((room - fixed) / 280, 0.4, 1) else 1
+		local fit = math.clamp((room - fixed) / rowH, 0.4, 1)
 		tileScale.Scale = fit
-		local below = if hasTiles then 104 + math.floor(280 * fit) + 12 else 110
+		local below = 104 + math.floor(rowH * fit) + 12
 		band.Position = UDim2.fromOffset(0, below)
 		notes.Position = UDim2.fromOffset(0, below + bandH)
-		local height = if hasTiles
-			then fixed + math.floor(280 * fit)
-			else math.min(room, 2 * 28 + 110 + notesBand + bandH + 16 + 60)
+		local height = fixed + math.floor(rowH * fit)
 		shape.holder.Size = UDim2.fromOffset(shape.holder.Size.X.Offset, height)
 	end
 	render()

@@ -1,8 +1,9 @@
 --!strict
 -- The runtime UI kit: screens (the 1080p reference canvas inside the device safe area), the modal
 -- stack (menus pause gameplay input and own B as Back) and the legacy helpers older screens use
--- (card, button, text, list, stamp, bar), now drawn with the Midnight Paper & Ink primitives in
--- UI/Ink (Shapes, Controls, Type, Motion). New screens use UI/Ink directly.
+-- (button, text, list, stamp, bar), now drawn with the Midnight Paper & Ink primitives in UI/Ink
+-- (Controls, Type, Motion). There is no generic card: every panel and slip is an Ink/Shapes kind.
+-- New screens use UI/Ink directly.
 --
 -- Reduced Motion and Reduced Flash (Settings) go to UI/Ink/Motion, which asks the pure
 -- UX/MotionPolicy what each animation becomes; nothing gameplay-relevant is shown by motion alone.
@@ -18,7 +19,6 @@ local MenuInput = require(UX:WaitForChild("MenuInput"))
 local UiLayout = require(UX:WaitForChild("UiLayout"))
 local Theme = require(script.Parent.Theme)
 local Ink = script.Parent:WaitForChild("Ink")
-local Shapes = require(Ink:WaitForChild("Shapes"))
 local Motion = require(Ink:WaitForChild("Motion"))
 local Controls = require(Ink:WaitForChild("Controls"))
 local Type = require(Ink:WaitForChild("Type"))
@@ -396,40 +396,6 @@ function Kit.place(object: GuiObject, rect: { x: number, y: number, w: number, h
 	object.AnchorPoint = Vector2.zero
 	object.Position = UDim2.fromOffset(rect.x, rect.y)
 	object.Size = UDim2.fromOffset(rect.w, rect.h)
-end
-
-export type Box = {
-	parent: Instance,
-	size: UDim2,
-	position: UDim2?,
-	anchor: Vector2?,
-	fill: Color3?,
-	border: Color3?,
-	borderAlpha: number?,
-	name: string?,
-	transparency: number?,
-}
-
--- A panel (Ink/Shapes): night by default (places), paper when asked (things). Returns
--- (holder, content).
-function Kit.card(box: Box): (Frame, Frame)
-	local paper = box.fill == Theme.surface.paper or box.fill == Theme.surface.paperRaised
-	local shape = Shapes.new({
-		kind = "panel",
-		material = if paper then "paperRaised" else "night",
-		parent = box.parent,
-		size = box.size,
-		position = box.position,
-		anchor = box.anchor,
-		name = box.name or "Card",
-	})
-	if box.fill and not paper then
-		shape.setFill(box.fill, box.transparency or Theme.alpha.nightSheet)
-	end
-	if box.border then
-		shape.setEdge(box.border, Theme.shape.border)
-	end
-	return shape.holder, shape.content
 end
 
 function Kit.padding(parent: Instance, px: number)
