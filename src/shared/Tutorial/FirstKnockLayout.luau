@@ -109,6 +109,8 @@ Layout.PREVIEW_COOLDOWN = 4.5 -- seconds between two previews of the same displa
 Layout.ARENA_GATE = table.freeze({ z = -143, width = 7, height = 10 })
 Layout.ARENA = table.freeze({ center = p(0, 0, -172), radius = 19, entry = p(0, 0, -157) })
 Layout.BELL = p(-32, 0, -176)
+-- The hero bell's frame (FirstKnockKit.FK_HeroBell), outside the ring wall, facing the ring.
+Layout.BELL_STAND = p(-27, 0, -161)
 
 -- 11-12 The reward and the town gate ------------------------------------------------------------
 Layout.EXIT_GATE = table.freeze({ z = -198, width = 9, height = 10 })

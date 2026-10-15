@@ -1,7 +1,8 @@
 --!strict
 -- THE YARD on the client (docs/architecture/THE_YARD.md): the Monster Hall's doors in THIS
 -- player's own roster states, the CHOOSE prompt at a door on offer, the Keep Gate swinging as a
--- round goes through it, and this player's own graduation beat. It only reads what the server
+-- round goes through it, and this player's own graduation beat (the hero bell swings: Cinematic/
+-- BellSwing; the path candles wake). It only reads what the server
 -- publishes: the player's roster (PlayerGui.SpkData.Roster via Platform/RosterClient), the match
 -- phase (ReplicatedStorage.MatchState) and the player's graduation view
 -- (PlayerGui.SpkData.YardGraduation). Every other player sees their own doors on the same models;
@@ -28,6 +29,7 @@ local Layout = require(YardFolder:WaitForChild("Layout"))
 local YardGraduation = require(YardFolder:WaitForChild("YardGraduation"))
 local Presentation = script.Parent.Parent
 local PresentationSettings = require(Presentation:WaitForChild("PresentationSettings"))
+local BellSwing = require(script.Parent:WaitForChild("BellSwing"))
 local TitleCard = require(script.Parent:WaitForChild("TitleCard"))
 local Client = Presentation.Parent
 local RosterClient = require(Client:WaitForChild("Platform"):WaitForChild("RosterClient"))
@@ -47,6 +49,7 @@ YardPresentation.AUDIO_HOOKS = table.freeze({
 local CANDLE = Color3.fromRGB(255, 186, 102)
 local COLD = Color3.fromRGB(120, 130, 170)
 local WINDOW_DARK = Color3.fromRGB(28, 22, 30)
+local FLAME_DIM = Color3.fromRGB(150, 96, 54)
 local DOOR_SECONDS = 0.9
 local GATE_ANGLE = 100
 local GATE_SECONDS = 1.3
@@ -417,21 +420,36 @@ end
 
 -- The graduation beat (this player only) ------------------------------------------------------
 
-type Candle = { order: number, light: PointLight }
+-- A candle: its light, and (the Blender YARD_Candle) its untextured FlameCup, dim or awake.
+type Candle = { order: number, light: PointLight, cup: BasePart? }
 local candles: { Candle } = {}
+
+local function wake(candle: Candle, awake: boolean)
+	candle.light.Brightness = if awake then 1.6 else 0.35
+	candle.light.Range = if awake then 10 else 7
+	local cup = candle.cup
+	if cup then
+		cup.Color = if awake then CANDLE else FLAME_DIM
+	end
+end
 
 local function takeCandle(instance: Instance)
 	local order = instance:GetAttribute("IgniteOrder")
 	local flame = instance:FindFirstChild("Flame", true)
 	local light = flame and flame:FindFirstChildOfClass("PointLight")
 	if typeof(order) == "number" and light then
-		table.insert(candles, { order = order, light = light })
+		local cup = instance:FindFirstChild("FlameCup", true)
+		local candle: Candle = {
+			order = order,
+			light = light,
+			cup = if cup and cup:IsA("BasePart") then cup else nil,
+		}
+		table.insert(candles, candle)
 		table.sort(candles, function(a, b)
 			return a.order < b.order
 		end)
 		if graduating then
-			light.Brightness = 1.6
-			light.Range = 10
+			wake(candle, true)
 		end
 	end
 end
@@ -445,8 +463,7 @@ local function setCandles(awake: boolean)
 				task.wait(step)
 			end
 			lastOrder = candle.order
-			candle.light.Brightness = if awake then 1.6 else 0.35
-			candle.light.Range = if awake then 10 else 7
+			wake(candle, awake)
 		end
 	end)
 end
@@ -457,6 +474,11 @@ local function ringBell(yard: Instance)
 	if glow and glow:IsA("PointLight") then
 		glow.Brightness = if PresentationSettings.allowsFlash() then 5 else 2
 		TweenService:Create(glow, TweenInfo.new(1.6), { Brightness = 0 }):Play()
+	end
+	for _, bell in CollectionService:GetTagged("YardBell") do
+		if bell:IsA("Model") and bell:IsDescendantOf(yard) then
+			BellSwing.ring(bell, reduced())
+		end
 	end
 end
 
