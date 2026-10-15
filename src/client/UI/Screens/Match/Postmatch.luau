@@ -235,6 +235,9 @@ function Postmatch.top3(root: Frame, folder: Folder, onSkip: () -> ()): Mounted
 	-- Stage mode: one column per plinth, placed on its medallion on screen (below), carrying the
 	-- printed shared rank and the ribbon; the stage and the posed monsters are the presenter's.
 	local stagedColumns: { [number]: Frame } = {}
+	local COLUMN_H, COLUMN_ANCHOR_Y = 150, 0.3
+	local COLUMN_BELOW_ANCHOR = COLUMN_H * (1 - COLUMN_ANCHOR_Y) -- ribbon bottom below the medallion
+	local FOOTER_CLEAR = 24 + 64 + 10 -- the footer's inset and height, plus a gap
 	for _, slot in slots do
 		if not staged then
 			continue
@@ -242,8 +245,8 @@ function Postmatch.top3(root: Frame, folder: Folder, onSkip: () -> ()): Mounted
 		local column = Instance.new("Frame")
 		column.Name = "Place" .. slot.placement
 		column.BackgroundTransparency = 1
-		column.AnchorPoint = Vector2.new(0.5, 0.3)
-		column.Size = UDim2.fromOffset(columnWidth(slot) + ribbonExtra(slot), 150)
+		column.AnchorPoint = Vector2.new(0.5, COLUMN_ANCHOR_Y)
+		column.Size = UDim2.fromOffset(columnWidth(slot) + ribbonExtra(slot), COLUMN_H)
 		column.Parent = frame
 		local fitColumn = Instance.new("UIScale")
 		fitColumn.Parent = column
@@ -296,10 +299,17 @@ function Postmatch.top3(root: Frame, folder: Folder, onSkip: () -> ()): Mounted
 				gap = math.min(gap, xs[index] - xs[index - 1])
 			end
 			local shrink = if gap < math.huge then math.clamp(gap / 400, 0.5, 1) else 1
+			-- On a short screen the medallions project into the footer band: lift a column until its
+			-- ribbon clears the footer (phone review: CONTINUE sat on the winner's ribbon).
+			local lowest = canvas.h - FOOTER_CLEAR - COLUMN_BELOW_ANCHOR * shrink
 			for _, column in stagedColumns do
 				local scale = column:FindFirstChildOfClass("UIScale")
 				if scale then
 					scale.Scale = shrink
+				end
+				local at = column.Position
+				if at.Y.Offset > lowest then
+					column.Position = UDim2.fromOffset(at.X.Offset, lowest)
 				end
 			end
 		end)
