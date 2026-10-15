@@ -1,9 +1,9 @@
 --!strict
 -- The one runtime registry of SPOOKSIDE's authored UI textures (Midnight Paper & Ink). The PNGs are
 -- drawn by tools/ui-art/generate.mjs into assets/ui/, listed with their 9-slice margins in
--- assets/ui/ui_art.json. Every texture is PENDING UPLOAD (no upload without the user's approval),
--- so every id below is 0 and every caller keeps its TEMP Ink rendering (Ink/Shapes frames, Ink/Icons
--- frame glyphs, the Focus stroke mat).
+-- assets/ui/ui_art.json. Uploaded 2026-10-15 (Studio image upload, creator: the developer account
+-- that owns RolaWorks). An id of 0 means pending: that caller keeps its TEMP Ink rendering
+-- (Ink/Shapes frames, Ink/Icons frame glyphs, the Focus stroke mat).
 --
 -- To ship a texture: upload the PNG, put its id in assets/ui/ui_art.json AND here (same name, same
 -- slice; tools/tests/ui-static-checks.mjs rule 12 fails if the two disagree). Nothing else changes:
@@ -71,38 +71,38 @@ end
 
 -- Mirrors assets/ui/ui_art.json (one line per texture; rule 12 reads these lines).
 local ENTRIES: { [string]: Entry } = {
-	frame_panel_torn = entry(0, 48, 48, 208, 208, 0.5),
-	frame_panel_plate = entry(0, 48, 48, 208, 208, 0.5),
-	frame_sheet_night = entry(0, 48, 48, 208, 208, 0.5),
-	button_plate_rest = entry(0, 36, 36, 156, 92, 0.5),
-	button_plate_hover = entry(0, 36, 36, 156, 92, 0.5),
-	button_plate_press = entry(0, 36, 36, 156, 92, 0.5),
-	button_plate_disabled = entry(0, 36, 36, 156, 92, 0.5),
-	button_plate_shadow = entry(0, 36, 36, 156, 92, 0.5),
-	tab_index = entry(0, 28, 30, 132, 84, 0.5),
-	tab_index_plate = entry(0, 28, 30, 132, 84, 0.5),
-	slip_torn = entry(0, 40, 36, 216, 92, 0.5),
-	stamp_frame = entry(0, 28, 28, 164, 68, 0.5),
-	seal_wax = entry(0),
-	dial_candle_ring = entry(0),
-	focus_mat = entry(0, 56, 56, 168, 104, 0.5),
-	glow_soft = entry(0),
-	overlay_paper_grain = entry(0),
-	wipe_ink = entry(0),
-	icon_locker = entry(0),
-	icon_rewards = entry(0),
-	icon_profile = entry(0),
-	icon_ranked = entry(0),
-	icon_settings = entry(0),
-	icon_grab = entry(0),
-	icon_dash = entry(0),
-	icon_flame = entry(0),
-	icon_candle = entry(0),
-	icon_bell = entry(0),
-	icon_lock = entry(0),
-	icon_check = entry(0),
-	icon_close = entry(0),
-	icon_back = entry(0),
+	frame_panel_torn = entry(129501567420323, 48, 48, 208, 208, 0.5),
+	frame_panel_plate = entry(123408984466121, 48, 48, 208, 208, 0.5),
+	frame_sheet_night = entry(100471896373604, 48, 48, 208, 208, 0.5),
+	button_plate_rest = entry(130681556398250, 36, 36, 156, 92, 0.5),
+	button_plate_hover = entry(90376234924754, 36, 36, 156, 92, 0.5),
+	button_plate_press = entry(92901136209537, 36, 36, 156, 92, 0.5),
+	button_plate_disabled = entry(82388360612333, 36, 36, 156, 92, 0.5),
+	button_plate_shadow = entry(70374589602400, 36, 36, 156, 92, 0.5),
+	tab_index = entry(85420954716778, 28, 30, 132, 84, 0.5),
+	tab_index_plate = entry(111686191706495, 28, 30, 132, 84, 0.5),
+	slip_torn = entry(71506433205236, 40, 36, 216, 92, 0.5),
+	stamp_frame = entry(119672508664506, 28, 28, 164, 68, 0.5),
+	seal_wax = entry(109142162108778),
+	dial_candle_ring = entry(127785438946881),
+	focus_mat = entry(114957438894103, 56, 56, 168, 104, 0.5),
+	glow_soft = entry(129164532528177),
+	overlay_paper_grain = entry(134622944618435),
+	wipe_ink = entry(139041854347437),
+	icon_locker = entry(97410340127583),
+	icon_rewards = entry(123293139357069),
+	icon_profile = entry(139857109219354),
+	icon_ranked = entry(138974544577052),
+	icon_settings = entry(102211495174985),
+	icon_grab = entry(85417200776886),
+	icon_dash = entry(88183827085017),
+	icon_flame = entry(73848337556643),
+	icon_candle = entry(81758484094250),
+	icon_bell = entry(114274209563454),
+	icon_lock = entry(73298443908407),
+	icon_check = entry(112615711976271),
+	icon_close = entry(90411858073646),
+	icon_back = entry(77377922022361),
 }
 
 -- The paper grain overlay tiles at this canvas size (the manifest's `tile`).

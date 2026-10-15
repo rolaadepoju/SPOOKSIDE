@@ -10,8 +10,8 @@
 				256,
 				256
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 129501567420323,
+			"status": "uploaded",
 			"use": "Shapes panel face (paper, tinted by material)",
 			"tint": "material",
 			"sliceCenter": {
@@ -29,8 +29,8 @@
 				256,
 				256
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 123408984466121,
+			"status": "uploaded",
 			"use": "Shapes panel / sheet plate (tinted ink or scrim)",
 			"tint": "plate",
 			"sliceCenter": {
@@ -48,8 +48,8 @@
 				256,
 				256
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 100471896373604,
+			"status": "uploaded",
 			"use": "Shapes sheet face (night, colours baked)",
 			"tint": "baked",
 			"sliceCenter": {
@@ -67,8 +67,8 @@
 				192,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 130681556398250,
+			"status": "uploaded",
 			"use": "Shapes ticket face, rest",
 			"tint": "material",
 			"sliceCenter": {
@@ -86,8 +86,8 @@
 				192,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 90376234924754,
+			"status": "uploaded",
 			"use": "Shapes ticket face, hover and gamepad focus",
 			"tint": "material",
 			"sliceCenter": {
@@ -105,8 +105,8 @@
 				192,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 92901136209537,
+			"status": "uploaded",
 			"use": "Shapes ticket face, pressed",
 			"tint": "material",
 			"sliceCenter": {
@@ -124,8 +124,8 @@
 				192,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 82388360612333,
+			"status": "uploaded",
 			"use": "Shapes ticket face, disabled (hatched, broken edge)",
 			"tint": "material",
 			"sliceCenter": {
@@ -143,8 +143,8 @@
 				192,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 70374589602400,
+			"status": "uploaded",
 			"use": "Shapes ticket plate",
 			"tint": "plate",
 			"sliceCenter": {
@@ -162,8 +162,8 @@
 				160,
 				112
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 85420954716778,
+			"status": "uploaded",
 			"use": "Shapes tab face (Gate Ticket index tabs)",
 			"tint": "material",
 			"sliceCenter": {
@@ -181,8 +181,8 @@
 				160,
 				112
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 111686191706495,
+			"status": "uploaded",
 			"use": "Shapes tab plate",
 			"tint": "plate",
 			"sliceCenter": {
@@ -200,8 +200,8 @@
 				256,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 71506433205236,
+			"status": "uploaded",
 			"use": "Shapes slip face (tutorial slip, receipts, tooltips)",
 			"tint": "material",
 			"sliceCenter": {
@@ -219,8 +219,8 @@
 				192,
 				96
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 119672508664506,
+			"status": "uploaded",
 			"use": "Shapes stamp face (rubber stamp, double border)",
 			"tint": "material",
 			"sliceCenter": {
@@ -238,8 +238,8 @@
 				256,
 				256
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 109142162108778,
+			"status": "uploaded",
 			"use": "Shapes seal face and plate (round icon buttons)",
 			"tint": "material",
 			"sliceCenter": null,
@@ -252,8 +252,8 @@
 				256,
 				256
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 127785438946881,
+			"status": "uploaded",
 			"use": "ActionCooldown dial rim (candle ring, tinted)",
 			"tint": "material",
 			"sliceCenter": null,
@@ -266,8 +266,8 @@
 				224,
 				160
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 114957438894103,
+			"status": "uploaded",
 			"use": "Focus mat (gamepad SelectionImageObject, candle glow baked)",
 			"tint": "material",
 			"sliceCenter": {
@@ -285,8 +285,8 @@
 				128,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 129164532528177,
+			"status": "uploaded",
 			"use": "Feel candle glow behind hovered / focused controls",
 			"tint": "material",
 			"sliceCenter": null,
@@ -299,8 +299,8 @@
 				256,
 				256
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 134622944618435,
+			"status": "uploaded",
 			"use": "Paper grain overlay (ScaleType Tile, 128 px tiles)",
 			"tint": "baked",
 			"sliceCenter": null,
@@ -314,8 +314,8 @@
 				512,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 139041854347437,
+			"status": "uploaded",
 			"use": "Motion ink wipe sprite (panel entry and exit)",
 			"tint": "baked",
 			"sliceCenter": null,
@@ -328,8 +328,8 @@
 				128,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 97410340127583,
+			"status": "uploaded",
 			"use": "Icons locker (white, tinted ink on paper / bone on night)",
 			"tint": "material",
 			"sliceCenter": null,
@@ -342,8 +342,8 @@
 				128,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 123293139357069,
+			"status": "uploaded",
 			"use": "Icons rewards (white, tinted ink on paper / bone on night)",
 			"tint": "material",
 			"sliceCenter": null,
@@ -356,8 +356,8 @@
 				128,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 139857109219354,
+			"status": "uploaded",
 			"use": "Icons profile (white, tinted ink on paper / bone on night)",
 			"tint": "material",
 			"sliceCenter": null,
@@ -370,8 +370,8 @@
 				128,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 138974544577052,
+			"status": "uploaded",
 			"use": "Icons ranked (white, tinted ink on paper / bone on night)",
 			"tint": "material",
 			"sliceCenter": null,
@@ -384,8 +384,8 @@
 				128,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 102211495174985,
+			"status": "uploaded",
 			"use": "Icons gear (white, tinted ink on paper / bone on night)",
 			"tint": "material",
 			"sliceCenter": null,
@@ -398,8 +398,8 @@
 				128,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 85417200776886,
+			"status": "uploaded",
 			"use": "Icons grab (white, tinted ink on paper / bone on night)",
 			"tint": "material",
 			"sliceCenter": null,
@@ -412,8 +412,8 @@
 				128,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 88183827085017,
+			"status": "uploaded",
 			"use": "Icons dash (white, tinted ink on paper / bone on night)",
 			"tint": "material",
 			"sliceCenter": null,
@@ -426,8 +426,8 @@
 				128,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 73848337556643,
+			"status": "uploaded",
 			"use": "Icons flame (white, tinted ink on paper / bone on night)",
 			"tint": "material",
 			"sliceCenter": null,
@@ -440,8 +440,8 @@
 				128,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 81758484094250,
+			"status": "uploaded",
 			"use": "Icons candle (white, tinted ink on paper / bone on night)",
 			"tint": "material",
 			"sliceCenter": null,
@@ -454,8 +454,8 @@
 				128,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 114274209563454,
+			"status": "uploaded",
 			"use": "Icons bell (white, tinted ink on paper / bone on night)",
 			"tint": "material",
 			"sliceCenter": null,
@@ -468,8 +468,8 @@
 				128,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 73298443908407,
+			"status": "uploaded",
 			"use": "Icons lock (white, tinted ink on paper / bone on night)",
 			"tint": "material",
 			"sliceCenter": null,
@@ -482,8 +482,8 @@
 				128,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 112615711976271,
+			"status": "uploaded",
 			"use": "Icons check (white, tinted ink on paper / bone on night)",
 			"tint": "material",
 			"sliceCenter": null,
@@ -496,8 +496,8 @@
 				128,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 90411858073646,
+			"status": "uploaded",
 			"use": "Icons close (white, tinted ink on paper / bone on night)",
 			"tint": "material",
 			"sliceCenter": null,
@@ -510,8 +510,8 @@
 				128,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 77377922022361,
+			"status": "uploaded",
 			"use": "Icons back (white, tinted ink on paper / bone on night)",
 			"tint": "material",
 			"sliceCenter": null,
