@@ -12,7 +12,11 @@ Not posted anywhere. No TikTok login was used. The user decides when to post.
 | `TikTok_Copy.md` | Captions, hashtags, CTA | — | — |
 | `source/` | Rebuild kit: `edit.py` (Blender VSE timeline), `lettering_ad.mjs` (the ad's words in SPOOKSIDE lettering), the lettering PNGs, `shade.png` | — | — |
 
-C (progression cut) was not made: the time went to the final private-test verification.
+C (progression cut) was not made. The only progression footage (`docs/recordings/2026-10-15/`
+FirstKnock_StarterChoice, Level2-4Unlock, YardOverview, Graduation_Live) is Studio captures with the
+editor panels in frame, from builds before the Top 3 stage was lit. Capturing it fresh needs an
+account that has not graduated yet, to replay The First Knock and the Yard live. Do that before
+the next ad pass.
 
 ## Structure
 
