@@ -306,6 +306,16 @@ local function addAmbientLights(model: Model)
 		p.Brightness = 1.3
 		return p
 	end)
+	-- A soft front fill on the plinths: under the night grade the posed monsters read as dark
+	-- silhouettes (live Hub review: the Witch on plinth 1).
+	light(model, "Top3Light_Fill", CFrame.new(0, 6, -11), function()
+		local p = Instance.new("PointLight")
+		p.Color = CANDLE
+		p.Range = 18
+		p.Brightness = 0.9
+		p.Shadows = false
+		return p
+	end)
 	light(model, "Top3Light_Candles", CFrame.new(0, 2.4, -7.5), function()
 		local p = Instance.new("PointLight")
 		p.Color = CANDLE
@@ -316,7 +326,9 @@ local function addAmbientLights(model: Model)
 	end)
 end
 
--- One warm key per winner (shared rank 1), dark until that winner is revealed.
+-- One warm key per winner (shared rank 1), dark until that winner is revealed: it flares to
+-- WINNER_PEAK on the reveal and settles at WINNER_KEY.
+local WINNER_KEY, WINNER_PEAK = 4, 6
 local function winnerLight(model: Model, plinth: number): SpotLight
 	local top = vec(Top3StageView.PLACES[plinth].top)
 	local from = top + Vector3.new(0, 9, -9)
@@ -463,11 +475,15 @@ local function reveal(state: Live, model: Model, entry: Top3StageView.Cast, spot
 	end
 	if spot then
 		if reduced or noFlash then
-			spot.Brightness = 2.4
+			spot.Brightness = WINNER_KEY
 		else
-			spot.Brightness = 5
+			spot.Brightness = WINNER_PEAK
 			TweenService
-				:Create(spot, TweenInfo.new(0.6, Enum.EasingStyle.Sine), { Brightness = 2.4 })
+				:Create(
+					spot,
+					TweenInfo.new(0.6, Enum.EasingStyle.Sine),
+					{ Brightness = WINNER_KEY }
+				)
 				:Play()
 		end
 	end
