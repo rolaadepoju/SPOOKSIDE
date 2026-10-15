@@ -146,7 +146,7 @@ Layout.LAMPS = table.freeze({
 	{ at = p(9, 0, 240), yaw = 0 },
 })
 
--- Spawns: a ring around the bell, facing out into the yard.
+-- Spawn markers: a ring around the bell, facing out into the yard (the bell yard's dressing).
 Layout.SPAWN_RADIUS = 16
 Layout.SPAWNS = table.freeze((function()
 	local list = {}
@@ -160,6 +160,27 @@ Layout.SPAWNS = table.freeze((function()
 				Layout.CENTER.z + math.sin(a) * Layout.SPAWN_RADIUS
 			)
 		)
+	end
+	return list
+end)() :: { Point })
+
+-- Arrivals: where SOCIAL bodies appear (the Yard's SpawnLocations; docs/architecture/THE_YARD.md
+-- §2). Bodies in the Yard are always social: only a player who pressed PLAY becomes a round actor,
+-- and the round places its actors in the arena itself. Two arcs on the bell yard's west side,
+-- every one facing the Monster Hall, so the first thing a player sees is their monster in front of
+-- the doors (the bell tower never stands between them and the Hall).
+Layout.ARRIVAL_FACING = p(-55, 0, 186) -- the Monster Hall's display line, mid-way along it
+Layout.ARRIVALS = table.freeze((function()
+	local list = {}
+	for ring, radius in { 15, 21 } do
+		for i = 0, 7 do
+			local degrees = 112 + (i + (ring - 1) * 0.5) * (136 / 7.5)
+			local a = math.rad(degrees)
+			table.insert(
+				list,
+				p(Layout.CENTER.x + math.cos(a) * radius, 0, Layout.CENTER.z + math.sin(a) * radius)
+			)
+		end
 	end
 	return list
 end)() :: { Point })
@@ -180,25 +201,6 @@ Layout.DISTRICTS = table.freeze({
 } :: { Rect })
 
 -- Rules ------------------------------------------------------------------------------------------
-
--- Where a body belongs in a match phase: the arena while a round is in play (from the lock to the
--- rewards), the Yard between rounds. Spawns, out-of-bounds respawns and the return after a round
--- all follow it.
-local IN_ARENA: { [string]: boolean } = {
-	Locked = true,
-	Loading = true,
-	Intro = true,
-	Countdown = true,
-	Live = true,
-	Ending = true,
-	Outro = true,
-	Podium = true,
-	Scoreboard = true,
-	Rewards = true,
-}
-function Layout.zoneFor(phase: string?): "yard" | "arena"
-	return if phase ~= nil and IN_ARENA[phase] then "arena" else "yard"
-end
 
 -- Whether the Keep Gate shows open (the round's players go through it, and come back).
 function Layout.keepGateOpen(phase: string?): boolean

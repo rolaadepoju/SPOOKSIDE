@@ -37,8 +37,9 @@
 -- Hosts (docs/architecture/HUB_HOSTED_CASUAL.md). This is the one shared match runtime for every
 -- kind of server; what differs is who takes part and what happens between rounds:
 --   dedicated  a platform Match place (Ranked, Custom): admitted players only, one match.
---   local      Beginner and unconfigured test places: everyone on the server, rounds repeat.
---   hub        a Hub's public Casual rotation (a `Host` passed to start): only players the host
+--   local      unconfigured test places: everyone on the server, rounds repeat.
+--   hub        a same-server social space (a `Host` passed to start): the Hub's public Casual and
+--              THE YARD (the Beginner place, docs/architecture/THE_YARD.md): only players the host
 --              enrolls (they pressed PLAY), the environment's minimum (private dev: 1), the host
 --              moves bodies in and out of the gameplay region and says when the next round starts.
 
@@ -1176,9 +1177,10 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?, hubHost:
 	assert(state == nil, "MatchService.start called twice")
 	local role = PlatformSystem.role()
 	if hubHost then
-		-- A Hub hosts its rotation deliberately, by role; social players never take part.
-		if not PlaceDirectory.hostsPublicCasual(role) then
-			warn("[Match] not started: a " .. tostring(role) .. " place hosts no public Casual")
+		-- A same-server social space (the Hub, THE YARD) hosts its rounds deliberately, by role;
+		-- social players never take part.
+		if not PlaceDirectory.hostsSameServerCasual(role) then
+			warn("[Match] not started: a " .. tostring(role) .. " place hosts no same-server round")
 			return
 		end
 		host = hubHost
@@ -1215,8 +1217,9 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?, hubHost:
 		matchId = HttpService:GenerateGUID(false)
 		matchType = kind or "Casual"
 	end
-	-- A Hub offers only what its environment allows (MatchMapRules), like a managed match.
-	local reason = refusal(managed or host ~= nil)
+	-- A Hub offers only what its environment allows (MatchMapRules), like a managed match. THE
+	-- YARD's arena is its own fixed map (Beginner/YardService), as it always was.
+	local reason = refusal(managed or (host ~= nil and role == "Hub"))
 	if reason then
 		warn("[Match] not started: " .. reason)
 		if managed then

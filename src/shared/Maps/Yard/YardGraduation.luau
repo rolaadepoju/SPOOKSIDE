@@ -53,8 +53,20 @@ end
 -- round; true once they may leave (walked through the open gate, or timed out). Never true while
 -- a round is in play: a running round cancels any unreleased beat.
 function YardGraduation.release(state: State, userId: number, phase: string?, now: number): boolean
+	return YardGraduation.releaseFor(state, userId, not YardGraduation.outsideRound(phase), now)
+end
+
+-- The same, from the player's own participation (THE YARD as a social space, §2): `inRound` is
+-- true while THIS player takes part in a round (queued, choosing, playing or on its results).
+-- Other players' rounds never hold a graduate: they walk out of the social Yard.
+function YardGraduation.releaseFor(
+	state: State,
+	userId: number,
+	inRound: boolean,
+	now: number
+): boolean
 	local beat = state.beats[userId]
-	if not YardGraduation.outsideRound(phase) then
+	if inRound then
 		if beat and not beat.released then
 			state.beats[userId] = nil
 		end

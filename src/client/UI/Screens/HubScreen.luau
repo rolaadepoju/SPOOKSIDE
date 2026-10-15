@@ -321,7 +321,9 @@ local function bindShortcuts(on: boolean)
 	)
 end
 
-function HubScreen.start()
+-- `variant`: "hub" or "yard" (THE YARD). TODO(yard): hide the Ranked tab, skip the Hub welcome
+-- book and wake PLAY once on the first Yard visit (query.hub's `yard.firstVisit`).
+function HubScreen.start(_variant: string?)
 	gui = Kit.screen("SpooksideHub", Theme.layer.hud)
 	root = Kit.root(gui)
 	refs.tabs = {}

@@ -26,7 +26,7 @@ export type MatchView =
 
 export type Facts = {
 	role: string, -- "Router" | "Tutorial" | "Beginner" | "Hub" | "Match" | "" (test places)
-	casual: string?, -- Hub only: CurrentGame.State
+	casual: string?, -- Hub and Yard (Beginner role): CurrentGame.State
 	phase: string?, -- MatchState.Phase (nil when this place runs no match)
 	quickLoadout: boolean?, -- a join-in-progress player who has not picked yet this round
 	selectHidden: boolean?, -- the player tucked monster select away (Hub, before the lock)
@@ -88,12 +88,21 @@ local function matchView(facts: Facts): MatchView
 	return view
 end
 
+-- Same-server social spaces: the Hub and THE YARD (the Beginner place, internal name; docs/
+-- architecture/THE_YARD.md). Both follow the player's own CasualState, never the server's phase:
+-- arriving there never shows a match screen, and only participants see the round.
+local SOCIAL_HOSTS: { [string]: boolean } = { Hub = true, Beginner = true }
+
+function UiRoute.socialHost(role: string?): boolean
+	return role ~= nil and SOCIAL_HOSTS[role] == true
+end
+
 function UiRoute.route(facts: Facts): Route
 	local role = facts.role
 	if role == "Router" then
 		return { hubChrome = false, match = "none", settingsSeal = false }
 	end
-	if role ~= "Hub" then
+	if not UiRoute.socialHost(role) then
 		local view: MatchView = matchView(facts)
 		return { hubChrome = false, match = view, settingsSeal = view ~= "none" }
 	end

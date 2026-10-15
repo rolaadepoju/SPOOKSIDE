@@ -138,7 +138,7 @@ export type FeedbackPort = {
 	deliver: (report: { [string]: any }) -> (boolean, string?),
 }
 
--- Hub servers: THIS server's public Casual rotation (Casual/HubCasualHost over
+-- Hub and Beginner (THE YARD) servers: THIS server's same-server rounds (Casual/HubCasualHost over
 -- Platform/HubCasualSession). Same-server only: none of these ever reserves, discovers or
 -- teleports. Results are ErrorCodes results; `view` is a CurrentGame.View.
 export type CasualHost = {
@@ -161,6 +161,8 @@ export type BodyPort = {
 -- BeginnerRuntime.tick asks it about each graduation-pending player once no round is in play; the
 -- first ask begins that player's beat, and `release` answers true once they walked through the
 -- open Graduation Gate or the beat timed out. Without a Yard the hand-off is immediate.
+-- With the Yard's round host running (`casualHost`), "no round in play" is the player's OWN state
+-- (they are SOCIAL again): other players' rounds never hold a graduate.
 export type BeginnerYard = {
 	release: (userId: number) -> boolean,
 }

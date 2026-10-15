@@ -1,45 +1,46 @@
 --!strict
--- The Beginner place's world and its rounds (docs/architecture/THE_YARD.md). A Beginner server
--- builds THE YARD (Beginner/YardWorld) and, directly north of it, the Beginner Keep arena: the real
--- Crooked Suburb match map at the origin (Maps/MapLoader, as workspace.Map). It then runs the one
--- shared match runtime over that arena (Match/MatchRuntime, the local host: everyone present plays,
--- rounds repeat through Match/MatchCycle). Nothing about the match contracts changes; this module
--- only decides where bodies stand between rounds and runs the graduation beat.
+-- THE YARD (the Beginner place; "Beginner" is internal terminology only): docs/architecture/
+-- THE_YARD.md. A Yard server builds the Yard (Beginner/YardWorld) and, directly north of it, the
+-- Yard's Keep arena: the real Crooked Suburb match map at the origin (Maps/MapLoader, as
+-- workspace.Map). The Yard is a SOCIAL space with the Hub's exact player flow: it runs the one
+-- shared same-server round host (Casual/HubCasualHost over Platform/HubCasualSession) with the
+-- Yard's options, never a second implementation:
 --
---   bodies       between rounds (Waiting, Loadout, Closed) bodies spawn and respawn in the Yard; from
---                the lock to the rewards in the arena (Maps/Yard/Layout.zoneFor). The match service
---                places everyone on the arena's starts at Loading as always; at Closed this module
---                brings everyone back into the Yard (the pumpkin goes home first).
+--   SOCIAL ──PLAY──▶ QUEUED / LOADOUT ──READY──▶ PLAYING (the arena) ──▶ POSTMATCH ──▶ SOCIAL
+--
+--   nobody is enrolled by anything but their own PLAY: no auto-queue, no auto-start, no
+--   auto-requeue (Play Next is a press; after a progression moment only BACK TO THE YARD)
+--
+--   bodies       social in the Yard (CharacterService.prepareSocial: their monster on show, never an
+--                actor, never hit, never scored), spawned at the Yard's arrivals (YardWorld
+--                SpawnLocations); a round actor only while the player is in the round (the host)
 --   displays     the four launch monsters stand at their Monster Hall doors as display bodies
---                (CharacterService.spawnDisplay: never actors, never hit, never scored).
 --   doors        per player, on the client, from that player's own published roster
---                (Presentation/Cinematic/YardPresentation over Shared/Maps/Yard/DoorState).
+--   policy       Maps/Yard/YardFlow: a round that crossed a roster milestone (Level 2, 3, 4 or 5)
+--                ends back in the social Yard so the moment is seen (the platform refuses a
+--                graduate's PLAY itself)
 --   graduation   server-authoritative: Platform/BeginnerRuntime.tick asks `release` for each
---                graduation-pending player once no round is in play; the first ask begins their
---                beat (Maps/Yard/YardGraduation), published to them alone in
---                PlayerGui.SpkData.YardGraduation; walking into the open gate's threshold (checked
---                here, on the server) or the timeout releases them, and the platform sends them to
---                the Hub through the existing graduation hand-off (purpose `graduation`, the
---                `graduation` push, the Hub's sequence and `graduation.complete`).
+--                graduation-pending player once THEIR round is over (they are social again; other
+--                players' rounds never hold them); the first ask begins their beat, published to
+--                them alone in PlayerGui.SpkData.YardGraduation; walking into the open gate's
+--                threshold (checked here) or the timeout releases them, and the platform sends them
+--                to the Hub through the existing graduation hand-off.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Shared = ReplicatedStorage.Shared
 local Loadout = require(Shared.Catalog.Loadout)
-local Objective = require(Shared.Gameplay.Objective)
-local Simulation = require(Shared.Gameplay.Simulation)
 local Layout = require(Shared.Maps.Yard.Layout)
+local YardFlow = require(Shared.Maps.Yard.YardFlow)
 local YardGraduation = require(Shared.Maps.Yard.YardGraduation)
-local MatchMapRules = require(Shared.Matchmaking.MatchMapRules)
-local ModeCatalog = require(Shared.Modes.ModeCatalog)
 local Server = ServerScriptService:WaitForChild("Server")
 local CharacterService = require(Server.Characters.CharacterService)
+local HubCasualHost = require(Server.Casual.HubCasualHost)
 local MapLoader = require(Server.Maps.MapLoader)
-local MatchRuntime = require(Server.Match.MatchRuntime)
 local PlayerData = require(Server.PlayerData)
+local ProfileService = require(Server.Profile.ProfileService)
 local PlatformSystem = require(Server.Systems.PlatformSystem)
 local YardWorld = require(script.Parent.YardWorld)
 
@@ -48,41 +49,35 @@ local YardService = {}
 YardService.ARENA_MAP = "crooked_suburb"
 YardService.DATA_NAME = "YardGraduation" -- PlayerGui.SpkData.YardGraduation (own player only)
 YardService.TICK_SECONDS = 0.2
-YardService.PLATFORM_WAIT = 30 -- seconds a Beginner server waits for the platform (live config)
 -- Arena dressing this close to the Yard is cleared (the woods backdrop rings run through it).
 YardService.CLEAR_RECT = table.freeze({ xMin = -84, xMax = 84, zMin = 116, zMax = 320 })
 
 local graduation = YardGraduation.new()
 local running = false
 local published: { [number]: string } = {}
-local spawnIndex = 0
+local levelAtEntry: { [number]: number } = {} -- the account level as the player's round began
 
 local function serverNow(): number
 	return workspace:GetServerTimeNow()
 end
 
-local function phase(): string?
-	local folder = ReplicatedStorage:FindFirstChild("MatchState")
-	local value = folder and folder:GetAttribute("Phase")
-	return if typeof(value) == "string" then value else nil
+local function levelOf(userId: number): number?
+	local profile = ProfileService.get(userId)
+	return if profile then profile.Progression.Level else nil
 end
 
-local function nextYardSpawn(): CFrame
-	spawnIndex += 1
-	return YardWorld.spawnFrame(spawnIndex)
+-- Whether this player takes part in a round right now (anything but SOCIAL).
+local function inRound(userId: number): boolean
+	return HubCasualHost.stateOf(userId) ~= "social"
 end
 
--- The arena's spawn rules, wrapped: the arena while a round is in play, the Yard otherwise.
-local function adjustSpawns(world: Simulation.World)
-	local arenaSpawn = world.spawnFor
-	local arenaRespawn = world.respawnFor or arenaSpawn
-	world.spawnFor = function(id: number): CFrame
-		return if Layout.zoneFor(phase()) == "arena" then arenaSpawn(id) else nextYardSpawn()
-	end
-	world.respawnFor = function(id: number): CFrame
-		return if Layout.zoneFor(phase()) == "arena" then arenaRespawn(id) else nextYardSpawn()
-	end
-end
+-- The Yard's rules on top of the shared flow (HubCasualSession.Policy over Maps/Yard/YardFlow).
+-- (A graduate's PLAY is refused by the platform itself: Handlers/MatchHandlers, YardFlow.playBlock.)
+local policy = {
+	holdAfter = function(userId: number): boolean
+		return YardFlow.holdNext(levelAtEntry[userId], levelOf(userId))
+	end,
+}
 
 -- The woods backdrop of the arena runs through the Yard's ground: clear the pieces that stand in it.
 local function clearArenaOverlap(arena: Instance)
@@ -104,38 +99,6 @@ local function clearArenaOverlap(arena: Instance)
 	end
 	if cleared > 0 then
 		print(string.format("[Yard] cleared %d arena dressing piece(s) inside the Yard", cleared))
-	end
-end
-
--- Players a round needs: the canonical mode minimum, the private dev universe's declared test
--- value (MatchMapRules), and 1 in an unconfigured Studio session so one developer can play.
-local function applyMinPlayers(arena: Instance)
-	local mode = ModeCatalog.get("keep_the_pumpkin")
-	if not mode then
-		return
-	end
-	local server = PlatformSystem.server()
-	local minimum = if server
-		then MatchMapRules.minPlayers(mode, "Casual", server.live)
-		elseif PlatformSystem.role() == nil and RunService:IsStudio() then 1
-		else mode.minPlayers
-	if minimum < mode.minPlayers then
-		arena:SetAttribute("DevMinPlayers", minimum)
-	end
-end
-
--- After a round: the pumpkin goes home, and every body comes back into the Yard.
-local function returnToYard()
-	if Objective.holderId() ~= 0 then
-		Objective.reset(time())
-	end
-	for _, player in Players:GetPlayers() do
-		local character = player.Character
-		local root = character and character:FindFirstChild("HumanoidRootPart")
-		if character and root and root:IsA("BasePart") then
-			character:PivotTo(nextYardSpawn())
-			root.AssemblyLinearVelocity = Vector3.zero
-		end
 	end
 end
 
@@ -165,6 +128,16 @@ local function tick()
 		end
 	end
 	for _, player in Players:GetPlayers() do
+		local userId = player.UserId
+		-- The level a round began at, for its progression moment (YardFlow.holdNext).
+		local state = HubCasualHost.stateOf(userId)
+		if state == "playing" then
+			if levelAtEntry[userId] == nil then
+				levelAtEntry[userId] = levelOf(userId)
+			end
+		elseif state ~= "postmatch" then
+			levelAtEntry[userId] = nil
+		end
 		publish(player, now)
 	end
 end
@@ -174,7 +147,7 @@ local port = {
 	release = function(userId: number): boolean
 		local now = serverNow()
 		local fresh = graduation.beats[userId] == nil
-		local released = YardGraduation.release(graduation, userId, phase(), now)
+		local released = YardGraduation.releaseFor(graduation, userId, inRound(userId), now)
 		if fresh and graduation.beats[userId] then
 			print(string.format("[Yard] graduation beat for %d: the gate opens", userId))
 			local player = Players:GetPlayerByUserId(userId)
@@ -204,54 +177,27 @@ function YardService.start()
 		return
 	end
 	running = true
-	if PlatformSystem.role() ~= nil then
-		-- The round's player minimum rides on the platform's live config: wait for it.
-		local waited = 0
-		while not PlatformSystem.server() and waited < YardService.PLATFORM_WAIT do
-			waited += task.wait(0.25)
-		end
-	end
 	local existing = workspace:FindFirstChild("Map")
 	if existing and existing:GetAttribute("MapId") ~= YardService.ARENA_MAP then
-		existing:Destroy() -- a place file may carry an edit-time map; the Beginner builds its own
+		existing:Destroy() -- a place file may carry an edit-time map; the Yard builds its own
 	end
 	local world = YardWorld.build()
 	local arena = MapLoader.build(YardService.ARENA_MAP, {
 		offset = Vector3.new(Layout.ARENA_OFFSET.x, Layout.ARENA_OFFSET.y, Layout.ARENA_OFFSET.z),
 	})
-	if not arena then
-		warn("[Yard] the Beginner Keep arena could not be built here: the Yard has no rounds")
-		return
+	if arena then
+		clearArenaOverlap(arena)
+	else
+		warn("[Yard] the Yard's Keep arena could not be built here: PLAY answers unavailable")
 	end
-	clearArenaOverlap(arena)
-	applyMinPlayers(arena)
-	MatchRuntime.mount(arena, nil, nil, adjustSpawns)
-	MatchRuntime.bindBodies(function()
-		return "actor"
-	end)
+	-- The display monsters need the gameplay template whether or not rounds can run.
+	CharacterService.installTemplate()
 	spawnDisplays(world.displays)
 	PlatformSystem.setBeginnerYard(port)
-
-	local function onPhase()
-		local current = phase()
-		if not YardGraduation.outsideRound(current) then
-			YardGraduation.roundStarted(graduation)
-		end
-		if current == "Closed" then
-			returnToYard()
-		end
-	end
-	task.spawn(function()
-		local folder = ReplicatedStorage:WaitForChild("MatchState", 30)
-		if folder then
-			folder:GetAttributeChangedSignal("Phase"):Connect(onPhase)
-		else
-			warn("[Yard] no MatchState: the match runtime did not start")
-		end
-	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		YardGraduation.leave(graduation, player.UserId)
 		published[player.UserId] = nil
+		levelAtEntry[player.UserId] = nil
 	end)
 	task.spawn(function()
 		while true do
@@ -264,17 +210,19 @@ function YardService.start()
 	end)
 	print(
 		string.format(
-			"[Yard] Beginner Yard running: %s arena at %s, %d TEMP parts in the Yard",
+			"[Yard] the Yard is up: a social space, %s arena at (%d, %d, %d), %d TEMP parts",
 			YardService.ARENA_MAP,
-			string.format(
-				"(%d, %d, %d)",
-				Layout.ARENA_OFFSET.x,
-				Layout.ARENA_OFFSET.y,
-				Layout.ARENA_OFFSET.z
-			),
+			Layout.ARENA_OFFSET.x,
+			Layout.ARENA_OFFSET.y,
+			Layout.ARENA_OFFSET.z,
 			world.tempCount
 		)
 	)
+	if arena then
+		-- The Hub's own same-server host with the Yard's arena and policy (it waits for the
+		-- platform: PLAY is a platform intent). Social bodies from now on; no round until a PLAY.
+		HubCasualHost.start({ label = "Yard", map = arena, policy = policy })
+	end
 end
 
 return YardService

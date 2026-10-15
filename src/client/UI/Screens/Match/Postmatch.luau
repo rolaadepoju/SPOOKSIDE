@@ -14,7 +14,8 @@
 --              prizes, a torn paper haul slip carries the notes (a saved empty haul: an inked
 --              empty hand and a NO HAUL stamp).
 --   Choice     under the rewards once the server accepts it: PLAY NEXT / BACK TO TOWN (Hub, same
---              server), PLAY AGAIN / BACK TO SPOOKSIDE (Match server).
+--              server), PLAY NEXT / BACK TO THE YARD (the Yard; only BACK TO THE YARD after a
+--              round that earned a progression moment), PLAY AGAIN / BACK TO SPOOKSIDE (Match).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -1228,12 +1229,13 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 			end)
 			return
 		end
-		local choice = PostmatchView.choice(ctx.role)
+		local choice = PostmatchView.choice(ctx.role, Session.data("CurrentGame"))
 		if not choice then
 			return
 		end
 		local spec = choice :: PostmatchView.Choice
 		buttons.Visible = true
+		local onlyWay = spec.secondary == nil -- the Yard's progression moment: one way on
 		local function send(action: string)
 			local intent = if action == "PLAY_NEXT" then "casual.playAgain" else "hub.return"
 			local result = Session.request(intent, {})
@@ -1248,36 +1250,41 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 				ctx.sent(action)
 			end
 		end
-		local secondary = Controls.button({
-			parent = buttons,
-			text = spec.secondaryLabel,
-			style = "paper",
-			glyph = "back",
-			small = true,
-			size = UDim2.fromOffset(250, 56),
-			order = 1,
-			name = "Secondary",
-			onClick = function()
-				send(spec.secondary) -- RETURN_SOCIAL → hub.return (CurrentGame.INTENTS)
-			end,
-		})
+		local secondary = if onlyWay
+			then nil
+			else Controls.button({
+				parent = buttons,
+				text = spec.secondaryLabel or "",
+				style = "paper",
+				glyph = "back",
+				small = true,
+				size = UDim2.fromOffset(250, 56),
+				order = 1,
+				name = "Secondary",
+				onClick = function()
+					send(spec.secondary :: string) -- RETURN_SOCIAL → hub.return
+				end,
+			})
 		local primary = Controls.button({
 			parent = buttons,
 			text = spec.primaryLabel,
 			style = "candle",
 			glyph = "confirm",
-			lettering = true, -- PLAY NEXT in SPOOKSIDE lettering once uploaded (UI agent)
+			lettering = not onlyWay, -- PLAY NEXT in SPOOKSIDE lettering once uploaded (UI agent)
 			size = UDim2.fromOffset(250, 56),
 			order = 2,
 			name = "Primary",
 			onClick = function()
-				send(spec.primary) -- PLAY_NEXT → casual.playAgain (CurrentGame.INTENTS)
+				send(spec.primary) -- PLAY_NEXT → casual.playAgain, RETURN_SOCIAL → hub.return
 			end,
 		})
-		choiceStart =
-			Focus.apply("PM-40", { primary = primary.button, secondary = secondary.button })
+		choiceStart = Focus.apply("PM-40", {
+			primary = primary.button,
+			secondary = if secondary then secondary.button else nil,
+		}) or primary.button
+		local back = if secondary then secondary.button else primary.button
 		Kit.openModal("results", function()
-			Focus.start(secondary.button)
+			Focus.start(back)
 		end, frame)
 		if choiceStart then
 			Focus.start(choiceStart)

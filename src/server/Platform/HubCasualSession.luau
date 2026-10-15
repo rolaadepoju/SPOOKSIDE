@@ -2,6 +2,11 @@
 -- Hub-hosted public Casual (docs/architecture/HUB_HOSTED_CASUAL.md): who in THIS Hub server takes
 -- part in its rotating Casual round, and what PLAY, Ready, Play Next and Return to Hub do.
 --
+-- Shared by every same-server social host: the Hub and THE YARD (the Beginner place, internal name;
+-- docs/architecture/THE_YARD.md) run this exact state machine. The Yard adds only a Policy: a
+-- round that earned a progression moment ends back in the social space (holdAfter: the results
+-- offer only the way back, never Play Next).
+--
 -- Pure and server-authoritative. The engine host (Casual/HubCasualHost) feeds it the round's facts
 -- from the shared match runtime (Match/MatchService) and carries out what it decides: add to or take
 -- out of the round's roster, move a body into the gameplay region or back to the Hub. Public Casual
@@ -48,9 +53,18 @@ export type Entry = {
 	next: boolean, -- queued for the next round
 	joiner: boolean, -- admitted after the loadout lock (quick loadout, then play)
 	decideBy: number?, -- postmatch: when the automatic return to the Hub happens
+	hold: boolean?, -- postmatch: the results lead back to the social space only (no Play Next)
 }
 
-export type Config = { postmatchSeconds: number }
+-- A host's own rule on top of the shared flow (the Yard's; the Hub has none), asked on the server
+-- only, from the server's own state (the loaded profile), never from a client.
+--   holdAfter  asked through the player's results (until true): true when they must go back
+--              to the social space before playing again (a progression moment to see)
+export type Policy = {
+	holdAfter: ((userId: number) -> boolean)?,
+}
+
+export type Config = { postmatchSeconds: number, policy: Policy? }
 
 export type Session = {
 	entries: { [number]: Entry },
@@ -96,7 +110,14 @@ function HubCasualSession.new(config: Config?): Session
 end
 
 local function social(): Entry
-	return { state = "social", matchId = nil, next = false, joiner = false, decideBy = nil }
+	return {
+		state = "social",
+		matchId = nil,
+		next = false,
+		joiner = false,
+		decideBy = nil,
+		hold = nil,
+	}
 end
 
 local function entryOf(session: Session, userId: number): Entry
@@ -147,6 +168,7 @@ local function toSocial(entry: Entry)
 	entry.next = false
 	entry.joiner = false
 	entry.decideBy = nil
+	entry.hold = nil
 end
 
 local function queueNext(entry: Entry)
@@ -155,6 +177,7 @@ local function queueNext(entry: Entry)
 	entry.next = true
 	entry.joiner = false
 	entry.decideBy = nil
+	entry.hold = nil
 end
 
 -- PLAY: "join this Hub server's game". Never a travel; never a silent failure.
@@ -200,6 +223,10 @@ end
 -- Hub it is simply PLAY.
 function HubCasualSession.playNext(session: Session, userId: number, round: Round?): Decision
 	local entry = entryOf(session, userId)
+	if entry.state == "postmatch" and entry.hold then
+		-- A progression moment waits in the social space first: back there, not queued.
+		return HubCasualSession.returnToSocial(session, userId, round)
+	end
 	if entry.state == "postmatch" then
 		local stillHere = round ~= nil and entry.matchId == round.matchId
 		queueNext(entry)
@@ -260,6 +287,15 @@ function HubCasualSession.update(session: Session, round: Round, now: number): {
 		elseif RESULTS[phase] then
 			if state == "playing" then
 				entry.state = "postmatch"
+			end
+			if entry.state == "postmatch" and not entry.hold then
+				-- Asked through the results: the round's settlement (the level it earned) lands
+				-- during them. Once held, held until the player is back in the social space.
+				local policy = session.config.policy
+				local holdAfter = policy and policy.holdAfter
+				if holdAfter and holdAfter(userId) then
+					entry.hold = true
+				end
 			end
 			if entry.state == "postmatch" and phase == "Closed" then
 				if not entry.decideBy then
@@ -359,6 +395,9 @@ function HubCasualSession.view(session: Session, userId: number, round: Round?):
 	local inThisRound = round ~= nil and entry.matchId == round.matchId
 	local primary: CurrentGame.ActionId, secondary: CurrentGame.ActionId? =
 		CurrentGame.actions(state, admission, if round then round.phase else nil)
+	if state == "postmatch" and entry.hold then
+		primary, secondary = "RETURN_SOCIAL", nil -- the moment waits in the social space
+	end
 	return {
 		v = CurrentGame.VERSION,
 		matchId = if round then round.matchId else nil,

@@ -26,6 +26,7 @@ local CODES = {
 	"MAINTENANCE",
 	"MATCH_IN_PROGRESS",
 	"GRADUATION_NOT_PENDING",
+	"GRADUATION_IN_PROGRESS", -- the Yard: a Level 5 graduate is on their way to the town
 	"INTERNAL",
 	-- Queue / matchmaking
 	"QUEUE_NOT_ELIGIBLE",

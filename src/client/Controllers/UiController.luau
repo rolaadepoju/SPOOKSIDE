@@ -9,7 +9,7 @@
 -- One route at a time (UI/Router over UX/UiRoute): the Hub chrome and the match screens follow it,
 -- so a social player never sees the Keep HUD and a player in the round never sees the Hub chrome.
 --
--- Hub: entering or leaving the round respawns the body on the same server (Casual/HubCasualHost).
+-- Hub and Yard: entering or leaving the round respawns the body on the same server (Casual/HubCasualHost).
 -- The "Through the Gate" card (Screens/GateTransition) covers that respawn; it is a same-server
 -- transition, never travel. TravelCard stays for the Router and cross-server Ranked/Custom only.
 
@@ -91,15 +91,22 @@ function UiController.start()
 		-- The First Knock: its own world presentation and screens, never the match screens.
 		task.spawn(FirstKnockPresentation.start)
 		TutorialScreens.start()
-	elseif role == "Hub" then
+	elseif role == "Hub" or role == "Beginner" then
+		-- The Hub and THE YARD (the Beginner place; "Beginner" is internal only) run the SAME
+		-- social shell: the Gate Ticket's PLAY, the tabs, Settings and Feedback, Monster Select,
+		-- the results, the same-server "Through the Gate" card. The Yard is its variant (no
+		-- Ranked tab) plus its own moments (the roster choice, the progression stamps).
 		Router.start(role)
-		HubScreen.start()
+		HubScreen.start(if role == "Beginner" then "yard" else "hub")
 		task.spawn(MatchScreens.start, role)
 		UiController.watchHubTransitions()
+		if role == "Beginner" then
+			BeginnerScreens.start() -- the roster choice and the Yard's progression moments
+		end
 	else
 		Router.start(role)
-		if role == "Beginner" or role == "" then
-			BeginnerScreens.start() -- first pick and tutorial prompts (local test places too)
+		if role == "" then
+			BeginnerScreens.start() -- first pick on local test places
 		end
 		MatchScreens.start(role)
 	end

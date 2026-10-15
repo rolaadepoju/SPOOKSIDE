@@ -34,6 +34,7 @@ local ERRORS: { [string]: string } = {
 	QUEUE_NOT_ELIGIBLE = "Not unlocked yet.",
 	QUEUE_MODE_UNAVAILABLE = "That mode isn't open right now.",
 	CASUAL_IN_MATCH = "You're in a game right now.",
+	GRADUATION_IN_PROGRESS = "The town is waiting. Walk through the gate.",
 	MATCH_IN_PROGRESS = "Your monster is set for this game. Change it after.",
 	-- The launch roster (Meta/MonsterRoster).
 	MONSTER_NOT_OWNED = "That monster is still locked.",

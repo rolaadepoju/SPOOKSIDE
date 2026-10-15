@@ -335,19 +335,32 @@ end
 export type Choice = {
 	primary: string, -- CurrentGame.ActionId
 	primaryLabel: string,
-	secondary: string,
-	secondaryLabel: string,
+	secondary: string?, -- nil: one way on (a progression moment waits in the Yard)
+	secondaryLabel: string?,
 }
 
--- The choice after the results. Hub (same server): PLAY NEXT queues this Hub's next round and
--- BACK TO TOWN is social again; neither travels. A Match server's choice leaves that server.
-function PostmatchView.choice(role: string): Choice?
-	if role == "Hub" then
+-- The choice after the results. Hub and THE YARD (same server): PLAY NEXT queues this server's
+-- next round and BACK TO TOWN / BACK TO THE YARD is social again; neither travels and neither
+-- happens by itself before the player presses (the 45 s fallback is the way back, never a round).
+-- A Match server's choice leaves that server. `current` is the player's own CurrentGame view: when
+-- the server offers only the way back (a round that earned a progression moment in the Yard), the
+-- choice is that one button.
+function PostmatchView.choice(role: string, current: { [string]: any }?): Choice?
+	local back = if role == "Beginner" then "BACK TO THE YARD" else "BACK TO TOWN"
+	if role == "Hub" or role == "Beginner" then
+		if
+			typeof(current) == "table"
+			and current.state == "postmatch"
+			and current.primary == "RETURN_SOCIAL"
+			and current.secondary == nil
+		then
+			return { primary = "RETURN_SOCIAL", primaryLabel = back }
+		end
 		return {
 			primary = "PLAY_NEXT",
 			primaryLabel = "PLAY NEXT",
 			secondary = "RETURN_SOCIAL",
-			secondaryLabel = "BACK TO TOWN",
+			secondaryLabel = back,
 		}
 	elseif role == "Match" then
 		return {
@@ -357,7 +370,7 @@ function PostmatchView.choice(role: string): Choice?
 			secondaryLabel = "BACK TO SPOOKSIDE",
 		}
 	end
-	return nil -- Beginner and test places: the next round starts by itself
+	return nil -- unconfigured test places: their local rounds repeat by themselves
 end
 
 return table.freeze(PostmatchView)
