@@ -16,7 +16,7 @@ today is listed as not reviewed, not rated.
 | Keep HUD (score, timer, leader, carry pill, action chips / touch buttons) | PLAYER-READY | Desktop, iPhone 17 Pro, iPad. Dash and ability chips grey out on cooldown. |
 | Pumpkin locator (new, fb76e13) | PLAYER-READY | One pumpkin-orange outline through walls while Live; hidden for the carrier and Hub plaza players. Live: grabbed in ~25 s from a back-street spawn (minutes before). |
 | Top Keepers podium (3D stage) | PLAYER-READY | Two bugs fixed today: the figures were posed inside the backdrop (kit Place1-3 attachments, fd54f41) and every stage light sat ~600 studs above the stage (attachment WorldCFrame set before parenting, 4b6e3eb), so the podium had never been lit. Now warm and readable; ribbons clear CONTINUE on short screens (2d6385d). On a phone the title shrinks to clear the winner's head. |
-| Scoreboard | REVIEW | Clear and correct; a one-player board is a mostly empty sheet. |
+| Scoreboard | PLAYER-READY | Clear and correct; the sheet now sizes to its rows (a one-player board was a mostly empty 760-high sheet). |
 | Rewards ("Nice haunting!") desktop / tablet | PLAYER-READY | +XP slip, coin token, Mastery card, Account and Mastery band with the candle stamp ("CANDLE 2 LIT"). |
 | Rewards on phones | PLAYER-READY | The prize row lost its fit scale and ran under the Mastery band (fixed cb49068); then the band left the row at its 0.4 floor (tiny prizes, "MASTE"). On a compact canvas the prizes now sit beside the band (71a6003): the row scales to ~0.6 and every word fits. |
 | Rewards, empty haul ("No haul this time") | PLAYER-READY | Honest: "Grab the pumpkin to earn from a match!", no reward granted. |
@@ -30,6 +30,6 @@ today is listed as not reviewed, not rated.
 **Not reviewed today:** Settings panel, Profile, Rewards book, Ranked tab (locked), Custom games,
 Router loading card (seen only in passing), the feedback form (its relay is not deployed).
 
-**Generic-looking elements still present:** the one-player scoreboard sheet; the default Roblox
+**Generic-looking elements still present:** the default Roblox
 character sounds (footsteps, jump) on the gameplay body, since every SPOOKSIDE cue is silent until
 audio is approved.

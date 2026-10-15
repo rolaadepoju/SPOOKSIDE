@@ -604,7 +604,10 @@ function Postmatch.scoreboard(root: Frame, folder: Folder, onSkip: () -> ()): Mo
 	local frame = layer(root, "Scoreboard")
 	local board =
 		PostmatchView.scoreboard(Session.json(folder, "Results"), Session.player.UserId, nameOf)
-	local shape = sheet(frame, root, 1000, 760, "scoreboard")
+	-- As tall as its rows (padding, title, column heads, 44 per row, footer), so a one-player round
+	-- is not a mostly empty sheet; a full 16-player board scrolls inside the 760 cap.
+	local wanted = math.clamp(2 * 28 + 92 + #board.rows * 44 + 72, 340, 760)
+	local shape = sheet(frame, root, 1000, wanted, "scoreboard")
 	local content = shape.content
 	Type.label({
 		parent = content,
