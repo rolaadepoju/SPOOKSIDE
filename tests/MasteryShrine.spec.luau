@@ -276,6 +276,43 @@ return {
 		Expect.falsy(ahead)
 	end,
 
+	["a growing flame keeps its base on the wick tip"] = function()
+		local G = MasteryShrineView.GEOMETRY
+		for _, scale in { 1, MasteryShrineView.MILESTONE_FLAME } do
+			for _, grow in { 0.2, 1, 1.35 } do
+				local flame = MasteryShrineView.flameOffset(scale, grow)
+				Expect.near(flame[2] - G.flameSize[2] * scale * grow / 2, 0, 1e-6)
+				local core = MasteryShrineView.flameOffset(scale, grow, true)
+				local coreH = G.flameSize[2] * scale * MasteryShrineView.CORE * grow
+				Expect.near(core[2] - coreH / 2, 0, 1e-6)
+			end
+		end
+		-- At rest it is the template's own centre.
+		Expect.deepEqual(MasteryShrineView.flameOffset(1, 1), { 0.003, 0.275, 0 })
+	end,
+
+	["the plaque lettering hides for the camera push and returns on Continue"] = function()
+		local m = moment(LEVEL_XP[3] - 10, LEVEL_XP[3] + 10, 2, 3)
+		local ignition = MasteryShrineView.ignition(m, false, true) :: MasteryShrineView.Ignition
+		local held = false
+		local heldDuringStamp = false
+		for _, beat in ignition.beats do
+			held = MasteryShrineView.plaqueHeld(held, beat.kind)
+			if beat.kind == "stamp" then
+				heldDuringStamp = held
+			end
+		end
+		Expect.truthy(heldDuringStamp, "hidden while the camera is pushed in")
+		Expect.falsy(held, "shown again once Continue is up")
+		-- Reduced Motion never pushes, so it never hides.
+		local reduced = MasteryShrineView.ignition(m, true, true) :: MasteryShrineView.Ignition
+		held = false
+		for _, beat in reduced.beats do
+			held = MasteryShrineView.plaqueHeld(held, beat.kind)
+			Expect.falsy(held)
+		end
+	end,
+
 	["idle motion per monster, with a gentle default"] = function()
 		Expect.equal(MasteryShrineView.idle("werewolf").kind, "breathe")
 		Expect.equal(MasteryShrineView.idle("witch").kind, "sway")

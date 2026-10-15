@@ -19,7 +19,8 @@
 --   Motion     one-shot and looping tweens only, never a per-frame callback; every tween and
 --              animation stops with the scene (destroy, or the holder leaving the tree). Reduced
 --              Motion: no camera push or settle, no idle sway or flicker, the clip held still;
---              ignition, fades and light changes stay. Reduced Flash: no spark, no flare.
+--              ignition, fades and light changes stay. Reduced Flash: no spark, no flare, no
+--              flicker. Both are read once at `new`; `setReduced` applies a later change.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -121,6 +122,8 @@ type CandleParts = {
 	flameSize: Vector3,
 	coreSize: Vector3,
 	tip: Vector3,
+	turn: CFrame, -- the wick tip, turned this candle's way
+	scale: number, -- MILESTONE_FLAME or 1
 	state: MasteryShrineView.CandleState,
 }
 
@@ -148,6 +151,8 @@ export type Shrine = {
 		ignition: MasteryShrineView.Ignition,
 		after: MasteryView.Track
 	) -> (),
+	-- Applies a changed Reduced Motion / Reduced Flash setting: re-runs the idle and the candles.
+	setReduced: (reduced: boolean, flash: boolean) -> (),
 	destroy: () -> (),
 }
 
@@ -256,12 +261,9 @@ local function monsterFigure(
 	return figure, (if root and root:IsA("BasePart") then root else nil), track
 end
 
-function MasteryShrinePresenter.new(o: Options): Shrine?
-	local kit = findKit()
-	if not kit then
-		return nil
-	end
+local function build(o: Options, kit: Kit, made: { viewport: ViewportFrame? }): Shrine
 	local alive = true
+	local reduced, flash = o.reduced, o.flash
 	local tweens: { Tween } = {}
 	local loops: { [Instance]: Tween } = {}
 	local connections: { RBXScriptConnection } = {}
@@ -287,7 +289,7 @@ function MasteryShrinePresenter.new(o: Options): Shrine?
 		if old then
 			old:Cancel()
 		end
-		if not alive or o.reduced then
+		if not alive or reduced then
 			return
 		end
 		local tween = TweenService:Create(instance, ti, goal)
@@ -308,6 +310,7 @@ function MasteryShrinePresenter.new(o: Options): Shrine?
 	viewport.BackgroundTransparency = 1
 	viewport.Size = UDim2.fromScale(1, 1)
 	viewport.ZIndex = o.zIndex or 2
+	made.viewport = viewport
 	viewport.Parent = o.parent
 	local world = Instance.new("WorldModel")
 	world.Parent = viewport
@@ -317,6 +320,15 @@ function MasteryShrinePresenter.new(o: Options): Shrine?
 
 	-- The shrine, moved so its pivot (the monster's stand point) is the world origin.
 	local model = kit.model:Clone()
+	-- A kit that keeps its wick and flame templates inside the shrine model would otherwise show
+	-- them at their authored spot in every scene: the scene places its own clones.
+	for _, name in MasteryShrineView.TEMPLATES do
+		local stray = model:FindFirstChild(name)
+		while stray do
+			stray:Destroy()
+			stray = model:FindFirstChild(name)
+		end
+	end
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
 			quiet(d)
@@ -367,7 +379,9 @@ function MasteryShrinePresenter.new(o: Options): Shrine?
 		end
 		local flameSize = kit.flame.Size * scale
 		flame.Size = flameSize
-		flame.CFrame = turn * CFrame.new(vec(G.flameCentre) * scale) * kit.flame.CFrame.Rotation
+		flame.CFrame = turn
+			* CFrame.new(vec(MasteryShrineView.flameOffset(scale, 1)))
+			* kit.flame.CFrame.Rotation
 		flame.Material = Enum.Material.Neon
 		flame.Color = rgb(MasteryShrineView.FLAME.outer)
 		flame.Transparency = 1
@@ -375,10 +389,10 @@ function MasteryShrinePresenter.new(o: Options): Shrine?
 		flame.Parent = model
 		local core = flame:Clone()
 		-- Uniformly smaller (the template's local axes may not be world-up), set a touch forward.
-		local coreSize = flameSize * 0.58
+		local coreSize = flameSize * MasteryShrineView.CORE
 		core.Size = coreSize
 		core.CFrame = turn
-			* CFrame.new(0, G.flameCentre[2] * scale * 0.58, -0.03)
+			* CFrame.new(vec(MasteryShrineView.flameOffset(scale, 1, true)))
 			* kit.flame.CFrame.Rotation
 		core.Color = rgb(MasteryShrineView.FLAME.core)
 		core.Name = "FlameCore"
@@ -402,16 +416,32 @@ function MasteryShrinePresenter.new(o: Options): Shrine?
 			flameSize = flameSize,
 			coreSize = coreSize,
 			tip = tip,
+			turn = turn,
+			scale = scale,
 			state = "unlit",
 		}
 	end
+	local flameRotation = kit.flame.CFrame.Rotation
+	-- The flame's and core's CFrames at `grow` times their size, base on the wick tip.
+	local function flameAt(c: CandleParts, grow: number): (CFrame, CFrame)
+		return c.turn
+			* CFrame.new(vec(MasteryShrineView.flameOffset(c.scale, grow)))
+			* flameRotation,
+			c.turn
+				* CFrame.new(vec(MasteryShrineView.flameOffset(c.scale, grow, true)))
+				* flameRotation
+	end
 
-	local figure, root, track = monsterFigure(world, o.monster, o.skin, o.reduced)
+	local figure, root, track = monsterFigure(world, o.monster, o.skin, reduced)
 	local rootHome = root and root.CFrame
 
 	-- Idle personality (MasteryShrineView.idle): looping tweens on the root, none when reduced.
 	local function idle()
-		if not (root and rootHome) or o.reduced then
+		if root and rootHome then
+			stopLoop(root)
+			root.CFrame = rootHome
+		end
+		if not (root and rootHome) or reduced then
 			return
 		end
 		local motion = MasteryShrineView.idle(o.monster)
@@ -489,7 +519,7 @@ function MasteryShrinePresenter.new(o: Options): Shrine?
 	end
 	local function apply(view: MasteryShrineView.Camera, seconds: number?)
 		local goal = CFrame.lookAt(vec(view.eye), vec(view.target))
-		if seconds and seconds > 0 and not o.reduced then
+		if seconds and seconds > 0 and not reduced then
 			play(camera, info(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
 				CFrame = goal,
 				FieldOfView = view.fov,
@@ -527,7 +557,11 @@ function MasteryShrinePresenter.new(o: Options): Shrine?
 	end
 
 	local function flicker(c: CandleParts)
-		-- A slow, uneven breath in the flame (never under Reduced Motion).
+		-- A slow, uneven breath in the flame (never under Reduced Motion or Reduced Flash).
+		if not flash then
+			stopLoop(c.flame)
+			return
+		end
 		local seconds = 0.55 + (c.index % 4) * 0.13
 		loop(
 			c.flame,
@@ -542,6 +576,7 @@ function MasteryShrinePresenter.new(o: Options): Shrine?
 		local lit = view.state == "lit"
 		c.flame.Size = c.flameSize
 		c.core.Size = c.coreSize
+		c.flame.CFrame, c.core.CFrame = flameAt(c, 1)
 		c.flame.Transparency = if lit then 0.05 else 1
 		c.core.Transparency = if lit then 0 else 1
 		c.halo.Transparency = if lit then 0.8 else 1
@@ -600,18 +635,24 @@ function MasteryShrinePresenter.new(o: Options): Shrine?
 		c.ember.Transparency = 1
 		stopLoop(c.ember)
 		c.wax.Color = rgb(MasteryShrineView.WAX.lit)
-		if o.reduced or quick then
+		if reduced or quick then
 			c.flame.Transparency = 1
 			c.core.Transparency = 1
 			play(c.flame, info(0.25), { Transparency = 0.05 })
 			play(c.core, info(0.25), { Transparency = 0 })
 		else
+			-- Grows from the wick: size and centre together, so the base never leaves the tip.
+			local flameFrom, coreFrom = flameAt(c, 0.2)
+			local flameTo, coreTo = flameAt(c, 1)
 			c.flame.Size = c.flameSize * 0.2
 			c.core.Size = c.coreSize * 0.2
+			c.flame.CFrame = flameFrom
+			c.core.CFrame = coreFrom
 			c.flame.Transparency = 0.05
 			c.core.Transparency = 0
-			play(c.flame, info(0.32, Enum.EasingStyle.Back), { Size = c.flameSize })
-			play(c.core, info(0.32, Enum.EasingStyle.Back), { Size = c.coreSize })
+			local grow = info(0.32, Enum.EasingStyle.Back)
+			play(c.flame, grow, { Size = c.flameSize, CFrame = flameTo })
+			play(c.core, grow, { Size = c.coreSize, CFrame = coreTo })
 		end
 		task.delay(0.35, function()
 			if alive and c.state == "lit" then
@@ -628,7 +669,7 @@ function MasteryShrinePresenter.new(o: Options): Shrine?
 	end
 
 	local function react()
-		if not (root and rootHome) or o.reduced then
+		if not (root and rootHome) or reduced then
 			return
 		end
 		local home = rootHome :: CFrame
@@ -685,7 +726,7 @@ function MasteryShrinePresenter.new(o: Options): Shrine?
 			stopLoop(c.ember)
 			c.ember.Transparency = 0.7
 			play(c.ember, info(0.35, Enum.EasingStyle.Sine), { Transparency = 0.05 })
-		elseif b.kind == "spark" and c and o.flash then
+		elseif b.kind == "spark" and c and flash then
 			local spark = ball("Spark", 0.06, rgb(MasteryShrineView.FLAME.core), 0, model)
 			spark.Position = c.tip + Vector3.new(0, 0.05, 0)
 			local pop =
@@ -720,11 +761,14 @@ function MasteryShrinePresenter.new(o: Options): Shrine?
 				if each.state == "lit" then
 					task.delay((i - 1) * T.wakeStep, function()
 						if alive then
+							local flared = flameAt(each, 1.35)
+							local rest = flameAt(each, 1)
 							each.flame.Size = each.flameSize * 1.35
+							each.flame.CFrame = flared
 							play(
 								each.flame,
 								info(0.35, Enum.EasingStyle.Sine),
-								{ Size = each.flameSize }
+								{ Size = each.flameSize, CFrame = rest }
 							)
 						end
 					end)
@@ -733,7 +777,7 @@ function MasteryShrinePresenter.new(o: Options): Shrine?
 		elseif b.kind == "seal" then
 			light(MasteryShrineView.lighting(MasteryShrineView.CANDLES, true), 0.6)
 			seal.Transparency = 1
-			if o.reduced then
+			if reduced then
 				seal.CFrame = sealHome
 				play(seal, info(0.3), { Transparency = 0 })
 			else
@@ -747,7 +791,7 @@ function MasteryShrinePresenter.new(o: Options): Shrine?
 		elseif b.kind == "settle" then
 			focusCandle = nil
 			framing = o.framing
-			apply(cameraFor(o.framing, nil), 0.8)
+			apply(cameraFor(o.framing, nil), T.settleCamera)
 		elseif b.kind == "continue" then
 			-- Settle on the final state, whatever a late frame skipped: every lit flame up, the
 			-- next candle's ember, the seal when all ten are lit.
@@ -805,8 +849,44 @@ function MasteryShrinePresenter.new(o: Options): Shrine?
 		aspect = aspect,
 		highlight = highlight,
 		beat = beat,
+		setReduced = function(nowReduced: boolean, nowFlash: boolean)
+			if not alive or (nowReduced == reduced and nowFlash == flash) then
+				return
+			end
+			reduced, flash = nowReduced, nowFlash
+			if track then
+				track:AdjustSpeed(if reduced then 0 else 1)
+			end
+			idle()
+			if lastTrack then
+				set(lastTrack :: MasteryView.Track)
+			end
+			apply(cameraFor(framing, focusCandle))
+		end,
 		destroy = destroy,
 	}
+end
+
+-- Builds the shrine scene, or returns nil (the UI keeps the 2D candles): the kit is missing or
+-- incomplete, or the build failed part way (a partial scene is removed, one warning). Never throws.
+function MasteryShrinePresenter.new(o: Options): Shrine?
+	local kit = findKit()
+	if not kit then
+		return nil
+	end
+	local made: { viewport: ViewportFrame? } = { viewport = nil }
+	local ok, result = pcall(build, o, kit, made)
+	if ok then
+		return result
+	end
+	if made.viewport then
+		made.viewport:Destroy()
+	end
+	warnOnce(
+		"build",
+		"the shrine scene failed to build (" .. tostring(result) .. "): the 2D candles stay"
+	)
+	return nil
 end
 
 return table.freeze(MasteryShrinePresenter)

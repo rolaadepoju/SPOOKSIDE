@@ -166,10 +166,12 @@ local function masteryShrine(
 	})
 	-- The moon behind the monster's head, its teal night around it.
 	disc(niche.content, "Moon", P.moonText, UDim2.fromOffset(104, 104), UDim2.new(0.5, 4, 0, 62), 3)
-	local portrait =
-		Pieces.portrait(niche.content, monsterId or "werewolf", UDim2.new(1, 0, 0, 170), 12)
-	portrait.Position = UDim2.fromOffset(0, 8)
-	portrait.ZIndex = 4
+	-- No monster known: the moon alone, never another monster's face.
+	if monsterId then
+		local portrait = Pieces.portrait(niche.content, monsterId, UDim2.new(1, 0, 0, 170), 12)
+		portrait.Position = UDim2.fromOffset(0, 8)
+		portrait.ZIndex = 4
+	end
 	-- The crescent cradle: a dark-wood bowl, its horns up, a gold bead along it.
 	local cradle = Instance.new("Frame")
 	cradle.Name = "Cradle"

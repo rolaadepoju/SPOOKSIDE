@@ -35,6 +35,28 @@ ProgressBand.SHRINE_H = 118
 ProgressBand.ACCOUNT_SHARE = 0.3 -- the account column's share of the band
 ProgressBand.START_DELAY = 0.9 -- seconds: after the haul's prizes have landed
 
+-- Per band: which render is current (a delayed start from an older render does nothing) and the
+-- candle moment it opened (closed by the next render and when the band goes).
+type BandState = { token: number, closeMoment: (() -> ())? }
+local states: { [Frame]: BandState } = setmetatable({}, { __mode = "k" }) :: any
+
+local function stateOf(band: Frame): BandState
+	local state = states[band]
+	if not state then
+		state = { token = 0, closeMoment = nil }
+		states[band] = state
+	end
+	return state :: BandState
+end
+
+local function closeMoment(state: BandState)
+	local close = state.closeMoment
+	state.closeMoment = nil
+	if close then
+		close()
+	end
+end
+
 -- A blank band frame for the rewards sheet (the caller parents and positions it).
 function ProgressBand.new(parent: Instance): Frame
 	local band = Instance.new("Frame")
@@ -43,6 +65,12 @@ function ProgressBand.new(parent: Instance): Frame
 	band.Size = UDim2.fromScale(1, 0)
 	band.Visible = false
 	band.Parent = parent
+	-- Leaving the sheet ends whatever this band started.
+	band.Destroying:Once(function()
+		local state = stateOf(band)
+		state.token += 1
+		closeMoment(state)
+	end)
 	return band
 end
 
@@ -57,6 +85,11 @@ function ProgressBand.render(
 	matchId: string?,
 	fixedWidth: number?
 ): number
+	-- A re-render replaces the last one: its delayed start is void and its moment closes.
+	local state = stateOf(band)
+	state.token += 1
+	local token = state.token
+	closeMoment(state)
 	for _, child in band:GetChildren() do
 		child:Destroy()
 	end
@@ -125,7 +158,7 @@ function ProgressBand.render(
 		-- From where this match started inside the level (0 after a level-up) to where it ended.
 		setTube(account.startFraction)
 		task.delay(delay, function()
-			if band.Parent then
+			if state.token == token and band.Parent then
 				setTube(account.fraction)
 			end
 		end)
@@ -200,8 +233,11 @@ function ProgressBand.render(
 		position = UDim2.fromOffset(0, height - lineH),
 		name = "Added",
 	})
+	local function current(): boolean
+		return state.token == token and band.Parent ~= nil and shrine.holder.Parent ~= nil
+	end
 	task.delay(delay, function()
-		if not band.Parent then
+		if not current() then
 			return
 		end
 		local function settled()
@@ -214,12 +250,17 @@ function ProgressBand.render(
 		end
 		if shrine.threeD and #mastery.newlyLit > 0 then
 			-- A new candle: the moment over the sheet, then the row shows where it ended.
-			MasteryMoment.open(root, mastery, function()
-				if band.Parent then
+			local close: (() -> ())? = nil
+			close = MasteryMoment.open(root, mastery, function()
+				if state.closeMoment == close then
+					state.closeMoment = nil
+				end
+				if current() then
 					shrine.set(mastery.after)
 					settled()
 				end
 			end)
+			state.closeMoment = close
 			return
 		end
 		local seconds = shrine.play(mastery)
