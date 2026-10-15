@@ -732,4 +732,22 @@ return {
 		Expect.equal(result.code, "noMonster")
 		ProfileService.resetForTests()
 	end,
+
+	["the Hub's mastery rows read the XP the server sends (Platform/HubState)"] = function()
+		local third = MonsterMastery.thresholdFor(3) :: number
+		-- HubState sends { monster, xp, level }: the XP decides, exactly as the snapshot would.
+		local hub = { mastery = { { monster = "witch", xp = third + 5, level = 4 } } }
+		local track = MasteryView.fromHub(hub, "witch")
+		Expect.equal(track.xp, third + 5)
+		Expect.equal(track.lit, 3)
+		Expect.equal(track.lit, (MasteryView.fromData({ witch = third + 5 }, "witch") :: any).lit)
+		-- An older view with only a level falls back to that level's threshold.
+		Expect.equal(
+			MasteryView.fromHub({ mastery = { { monster = "witch", level = 4 } } }, "witch").lit,
+			3
+		)
+		-- A monster with no row, or no state, is a cold track.
+		Expect.equal(MasteryView.fromHub(hub, "ghost").lit, 0)
+		Expect.equal(MasteryView.fromHub(nil, "witch").lit, 0)
+	end,
 }
