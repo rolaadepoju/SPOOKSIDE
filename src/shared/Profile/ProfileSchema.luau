@@ -90,8 +90,20 @@ export type Profile = {
 	-- version without touching completed players' history. Profiles created before the First Knock
 	-- shipped are grandfathered at version 1 by migration 2, without the reward.
 	Onboarding: Onboarding,
+	-- How the launch roster was unlocked (Meta/MonsterRoster). Ownership itself is
+	-- Inventory.Monsters; this records why each launch monster is owned, so every unlock happens
+	-- once. Profiles from before roster progression own all four (migration 3, Grandfathered).
+	Roster: Roster,
 	Entitlements: { [string]: LedgerEntry },
 	Settings: { [string]: any },
+}
+
+export type Roster = {
+	-- Launch monster id → how it was unlocked: "starter" (The First Knock or the first pick),
+	-- "level2" / "level3" (the player's choice), "level4" (the last one, automatic), "level5"
+	-- (graduation completes the roster) or "legacy" (owned before roster progression).
+	Unlocked: { [string]: string },
+	Grandfathered: boolean,
 }
 
 export type Onboarding = {
@@ -104,7 +116,7 @@ export type Onboarding = {
 
 local ProfileSchema = {}
 
-ProfileSchema.VERSION = 2
+ProfileSchema.VERSION = 3
 ProfileSchema.MATCH_HISTORY_LIMIT = 20 -- TUNABLE
 
 function ProfileSchema.newStatBlock(): StatBlock
@@ -174,6 +186,8 @@ function ProfileSchema.default(): Profile
 			CompletedAt = 0,
 			Grandfathered = false,
 		},
+		-- A brand-new player owns no monster until The First Knock's starter pick.
+		Roster = { Unlocked = {}, Grandfathered = false },
 		Entitlements = {},
 		Settings = {},
 	}

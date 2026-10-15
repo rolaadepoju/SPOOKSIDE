@@ -16,13 +16,16 @@ export type Loadout = {
 	skin: string,
 }
 
--- What the player owns. Starter attacks and starter skins are owned implicitly, so a fresh
--- profile with empty sets can still play every live monster.
+-- What the player owns. Starter attacks and starter skins are owned implicitly. `monsters` is the
+-- player's monster set (Profile Inventory.Monsters, Meta/MonsterRoster): when it is given, only
+-- those monsters may be played; when it is nil (catalog checks, display dummies, harnesses)
+-- monster ownership is not checked.
 export type Ownership = {
 	attacks: { [string]: boolean },
 	skins: { [string]: boolean },
 	-- Attacks lent by an active Attack Trial (FUTURE); same shape as `attacks`.
 	trials: { [string]: boolean }?,
+	monsters: { [string]: boolean }?,
 }
 
 -- Feature flags that are switched OFF (server-controlled). Absent means enabled.
@@ -31,6 +34,7 @@ export type DisabledFlags = { [string]: boolean }
 export type Rejection =
 	"unknownMonster"
 	| "monsterUnavailable"
+	| "monsterNotOwned"
 	| "unknownAttack"
 	| "attackNotForMonster"
 	| "attackUnavailable"
@@ -68,6 +72,12 @@ function Loadout.monsterAvailable(monsterId: string, disabled: DisabledFlags?): 
 	return def ~= nil and def.status == "live" and not flagOff(def.featureFlag, disabled)
 end
 
+-- True when `ownership` allows playing `monsterId` (always, when it carries no monster set).
+function Loadout.ownsMonster(monsterId: string, ownership: Ownership): boolean
+	local monsters = ownership.monsters
+	return monsters == nil or monsters[monsterId] == true
+end
+
 -- Checks one loadout. Returns nil when valid, otherwise the first reason it is not.
 function Loadout.check(loadout: Loadout, ownership: Ownership, disabled: DisabledFlags?): Rejection?
 	local monster = MonsterCatalog.get(loadout.monster)
@@ -75,6 +85,8 @@ function Loadout.check(loadout: Loadout, ownership: Ownership, disabled: Disable
 		return "unknownMonster"
 	elseif monster.status ~= "live" or flagOff(monster.featureFlag, disabled) then
 		return "monsterUnavailable"
+	elseif not Loadout.ownsMonster(monster.id, ownership) then
+		return "monsterNotOwned"
 	end
 
 	local attack = AttackCatalog.get(loadout.attack)
@@ -129,8 +141,10 @@ function Loadout.globalDefault(disabled: DisabledFlags?): Loadout?
 end
 
 -- Resolves what a player actually plays with, in order: the requested loadout, the last valid
--- loadout, the requested monster's default, the last monster's default, then the global default.
--- Also returns why the request was rejected, if it was.
+-- loadout, the requested monster's default, the last monster's default, the first owned monster's
+-- default, then the global default. With a monster set every step is an owned monster; the global
+-- default is then only a loaner for a player who owns no playable monster yet (before The First
+-- Knock's pick), so a body always has one. Also returns why the request was rejected, if it was.
 function Loadout.resolve(
 	requested: Loadout?,
 	lastValid: Loadout?,
@@ -147,10 +161,23 @@ function Loadout.resolve(
 	if lastValid and Loadout.check(lastValid, ownership, disabled) == nil then
 		return lastValid, rejection
 	end
-	local fallback = (requested and Loadout.defaultFor(requested.monster, disabled))
-		or (lastValid and Loadout.defaultFor(lastValid.monster, disabled))
-		or Loadout.globalDefault(disabled)
-	return fallback, rejection
+	local function ownedDefault(monsterId: string?): Loadout?
+		if not monsterId or not Loadout.ownsMonster(monsterId, ownership) then
+			return nil
+		end
+		return Loadout.defaultFor(monsterId, disabled)
+	end
+	local fallback = ownedDefault(if requested then requested.monster else nil)
+		or ownedDefault(if lastValid then lastValid.monster else nil)
+	if not fallback then
+		for _, monster in MonsterCatalog.playable() do
+			fallback = ownedDefault(monster.id)
+			if fallback then
+				break
+			end
+		end
+	end
+	return fallback or Loadout.globalDefault(disabled), rejection
 end
 
 -- Strict shape check for untrusted remote payloads, before any lookup.

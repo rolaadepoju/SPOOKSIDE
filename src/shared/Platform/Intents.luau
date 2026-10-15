@@ -40,6 +40,7 @@ export type Intent =
 	| "graduation.complete"
 	| "beginner.next"
 	| "loadout.save"
+	| "roster.choose"
 	| "settings.update"
 	| "casual.playAgain"
 	| "tutorial.introSeen"
@@ -108,13 +109,18 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 	["query.beginner"] = {},
 	["graduation.complete"] = {},
 	["beginner.next"] = {},
-	-- Saves the preferred monster, attack and skin outside a match (Hub Locker, the Beginner first
-	-- pick). Validated against the catalog, ownership and flags; a match locks it at its next lock.
+	-- Saves the preferred (equipped) monster, attack and skin outside a round (the Hub Locker).
+	-- Validated against the catalog, ownership (only owned monsters) and flags; refused while the
+	-- player's own round runs; a match locks it at its next lock.
 	["loadout.save"] = {
 		monster = { kind = "id", max = 64 },
 		attack = { kind = "id", max = 64 },
 		skin = { kind = "id", max = 64 },
 	},
+	-- The launch roster's open unlock choice (Meta/MonsterRoster): the starter when the player owns
+	-- none, or the Level 2 / Level 3 pick. The server decides which choice is open and what is on
+	-- offer; the client names one monster. Never costs anything; refused while their round plays.
+	["roster.choose"] = { monster = { kind = "id", max = 64 } },
 	-- Comfort, audio and accessibility settings (Input/ControlSettings: clamped, unknown keys
 	-- dropped, stored keys this server does not know are kept).
 	["settings.update"] = { settings = { kind = "table" } },

@@ -4,8 +4,9 @@
 -- tested headless:
 --
 --   needsTutorial      TutorialVersionCompleted is below the current tutorial version.
---   chooseFirstMonster the Monster Hall pick equips a live launch monster (starter attack, default
---                      skin). It never removes or locks anything: every live monster stays usable.
+--   chooseFirstMonster the Monster Hall pick: the starter. It becomes owned (Meta/MonsterRoster:
+--                      the only launch monster a new player owns after the tutorial; the rest
+--                      unlock at Levels 2-4) and is equipped (starter attack, default skin).
 --   completeAndReward  one mutation that marks the tutorial complete and pays the welcome reward
 --                      exactly once (ledger key `tutorial:v<version>`). Safe to repeat: a replay
 --                      after a double request, a reconnect or a failed transfer pays nothing.
@@ -16,6 +17,7 @@
 local Shared = script.Parent.Parent
 local Loadout = require(Shared.Catalog.Loadout)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
+local MonsterRoster = require(Shared.Meta.MonsterRoster)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RewardClaim = require(Shared.Entitlements.RewardClaim)
 local RewardLedger = require(Shared.Profile.RewardLedger)
@@ -58,10 +60,11 @@ export type FirstPick = {
 	loadout: Loadout.Loadout?,
 }
 
--- The Monster Hall choice. Validates against the live launch roster and feature flags, then
--- equips the monster's starter attack and default skin. Ownership and every other monster are left
--- untouched (picking first never locks the rest). Refused once the tutorial is complete, so a
--- completed player cannot re-pick through the tutorial.
+-- The Monster Hall choice: the starter. Validates against the live launch roster and feature
+-- flags, makes it the player's owned starter (MonsterRoster.grantStarter: a pick from an earlier,
+-- unfinished run is replaced; a monster owned any other way is never taken) and equips its starter
+-- attack and default skin. Refused once the tutorial is complete, so a completed player cannot
+-- re-pick (or pick up another monster) through the tutorial.
 function Onboarding.chooseFirstMonster(
 	profile: Profile,
 	monsterId: unknown,
@@ -77,9 +80,10 @@ function Onboarding.chooseFirstMonster(
 		return { ok = false, reason = "unknownMonster" }
 	end
 	local loadout = Loadout.defaultFor(monsterId, disabled)
-	if not loadout then
+	if not loadout or not MonsterRoster.isLaunch(monsterId) then
 		return { ok = false, reason = "monsterUnavailable" }
 	end
+	MonsterRoster.grantStarter(profile, loadout.monster)
 	profile.Loadout.Monster = loadout.monster
 	profile.Loadout.Attack = loadout.attack
 	profile.Loadout.Skin = loadout.skin

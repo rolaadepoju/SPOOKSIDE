@@ -19,6 +19,7 @@ local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local GroupRewards = require(Shared.Entitlements.GroupRewards)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local MonsterMastery = require(Shared.Meta.MonsterMastery)
+local MonsterRoster = require(Shared.Meta.MonsterRoster)
 local Onboarding = require(Shared.Meta.Onboarding)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
@@ -33,6 +34,7 @@ local RewardLedger = require(Shared.Profile.RewardLedger)
 local PartyHandlers = require(script.Parent.Handlers.PartyHandlers)
 local PlatformRuntime = require(script.Parent.PlatformRuntime)
 local PlatformServer = require(script.Parent.PlatformServer)
+local RoundGate = require(script.Parent.RoundGate)
 local TeleportCoordinator = require(script.Parent.TeleportCoordinator)
 
 type Server = PlatformServer.Server
@@ -268,8 +270,11 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 		},
 		customs = { enabled = FeatureFlags.enabled(live.flags, "customs") },
 		party = PartyHandlers.view(party),
+		-- The Locker: the saved (equipped) loadout and the launch roster (owned, locked with the
+		-- level each unlocks at, the open choice). Equipping is `loadout.save`.
 		locker = {
 			loadout = copy(profile.Loadout),
+			roster = MonsterRoster.view(profile, RoundGate.choiceBlock(server, userId) ~= nil),
 			attacksOwned = count(profile.Inventory.Attacks),
 			skinsOwned = count(profile.Inventory.Skins),
 			cosmetics = CosmeticInventory.owned(profile, catalog),
@@ -299,6 +304,12 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 		settings = copy(profile.Settings),
 		actions = {
 			["casual.join"] = action(casualCode),
+			["loadout.save"] = action(readOnlyCode or RoundGate.lockerBlock(server, userId)),
+			["roster.choose"] = action(
+				readOnlyCode
+					or RoundGate.choiceBlock(server, userId)
+					or (if MonsterRoster.pending(profile) then nil else "ROSTER_NO_CHOICE")
+			),
 			["ranked.queue"] = action(rankedCode),
 			["ranked.cancel"] = action(if queued then nil else "QUEUE_NOT_JOINED"),
 			["custom.create"] = action(customsCode),

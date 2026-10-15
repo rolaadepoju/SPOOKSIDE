@@ -38,6 +38,25 @@ local MIGRATIONS: { (Raw) -> Raw } = {
 		}
 		return old
 	end,
+	-- Version 3 adds Roster: new players now own one starter and unlock the rest of the launch
+	-- roster by level (Meta/MonsterRoster). Every profile from before that played all four, so it
+	-- is grandfathered: it owns the four launch monsters (as they were on 2026-10-15; this list is
+	-- history and never follows later catalog changes) and never loses access. Nothing else moves:
+	-- no Coins, no XP, no other inventory. Only the step runs on stored profiles; a new profile is
+	-- created at the current version with an empty roster.
+	[3] = function(old: Raw): Raw
+		local inventory = if typeof(old.Inventory) == "table" then old.Inventory else {}
+		old.Inventory = inventory
+		local monsters = if typeof(inventory.Monsters) == "table" then inventory.Monsters else {}
+		inventory.Monsters = monsters
+		local unlocked = {}
+		for _, monster in { "werewolf", "witch", "ghost", "skeleton" } do
+			monsters[monster] = true
+			unlocked[monster] = "legacy"
+		end
+		old.Roster = { Unlocked = unlocked, Grandfathered = true }
+		return old
+	end,
 }
 
 local function deepCopy(value: any): any

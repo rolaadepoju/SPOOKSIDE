@@ -203,6 +203,22 @@ function RobloxServices.reports(storeName: string): Ports.ReportSink
 	}
 end
 
+-- The player's character on this server (Characters/CharacterService): an equip from the Locker
+-- shows at once on a Hub social body. Gameplay actors are never touched.
+function RobloxServices.bodies(): Ports.BodyPort
+	local CharacterService = require(script.Parent.Parent.Parent.Characters.CharacterService)
+	return {
+		wearSocial = function(userId: number, monster: string, skin: string)
+			local target = player(userId)
+			if not target then
+				return false
+			end
+			local ok, worn = pcall(CharacterService.wearSocial, target, monster, skin)
+			return ok and worn == true
+		end,
+	}
+end
+
 function RobloxServices.configSource(storeName: string, key: string): Ports.ConfigSource
 	local DataStoreService = game:GetService("DataStoreService")
 	return {

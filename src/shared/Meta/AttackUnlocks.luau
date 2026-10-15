@@ -148,8 +148,9 @@ function AttackUnlocks.pricingProblems(def: AttackCatalog.AttackDef): { string }
 	return problems
 end
 
--- Ownership for Loadout checks, including attacks lent by an active Attack Trial (FUTURE: the
--- trial set comes from a server-side trial state, never from the client).
+-- Ownership for Loadout checks: owned monsters (Meta/MonsterRoster), attacks and skins, including
+-- attacks lent by an active Attack Trial (FUTURE: the trial set comes from a server-side trial
+-- state, never from the client).
 function AttackUnlocks.ownership(
 	profile: ProfileSchema.Profile,
 	trials: { [string]: boolean }?
@@ -162,7 +163,12 @@ function AttackUnlocks.ownership(
 			lent[attackId] = true
 		end
 	end
-	return { attacks = profile.Inventory.Attacks, skins = profile.Inventory.Skins, trials = lent }
+	return {
+		attacks = profile.Inventory.Attacks,
+		skins = profile.Inventory.Skins,
+		trials = lent,
+		monsters = profile.Inventory.Monsters,
+	}
 end
 
 return table.freeze(AttackUnlocks)

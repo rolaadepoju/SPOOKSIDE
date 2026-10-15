@@ -91,6 +91,20 @@ function CharacterService.prepareSocial(model: Model, monster: string, skin: str
 	model:AddTag(Simulation.SOCIAL_TAG)
 end
 
+-- The Locker's equip, shown at once (no respawn, reset, match or teleport): a social body takes the
+-- newly equipped monster and skin, and the client presentation reskins it from the attributes.
+-- Only a social body: a simulation actor's monster is its round's locked loadout and is never
+-- swapped here. Returns whether a social body took it.
+function CharacterService.wearSocial(player: Player, monster: string, skin: string?): boolean
+	local character = player.Character
+	if not character or not character:HasTag(Simulation.SOCIAL_TAG) then
+		return false
+	end
+	character:SetAttribute("mon", monster)
+	character:SetAttribute("skn", skin)
+	return true
+end
+
 -- A server-owned test body (harness dummies, bots later).
 function CharacterService.spawnDummy(
 	actorId: number,

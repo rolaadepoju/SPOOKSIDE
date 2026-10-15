@@ -212,6 +212,7 @@ function PlatformSystem.start()
 		leaderboards = RobloxLeaderboards.new(),
 		reports = RobloxServices.reports("PlatformReports"),
 		feedback = RobloxFeedback.port(),
+		bodies = RobloxServices.bodies(),
 	}
 	-- The universe's code-side match rules ride on the live config (Matchmaking/MatchMapRules).
 	local matchEnvironment = PlaceDirectory.matchEnvironment(environment)
@@ -245,6 +246,7 @@ function PlatformSystem.start()
 		require(Platform.Handlers.LoadoutHandlers).routes(),
 		require(Platform.Handlers.FeedbackHandlers).routes(),
 		require(Platform.Handlers.TutorialHandlers).routes(),
+		require(Platform.Handlers.RosterHandlers).routes(),
 	})
 	gateway = created
 	PlatformRemotes.bind(

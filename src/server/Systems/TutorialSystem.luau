@@ -5,9 +5,10 @@
 -- records the resulting events with Tutorial/TutorialFlow through the normal profile port. Nothing
 -- a client sends can complete a stage, except the reveal beat (`tutorial.introSeen`, intro only).
 --
--- Publishes Player.SpkData.Tutorial for that player's prompt and first pick (D-05: the first
--- monster is chosen before the tutorial). Beginner places and places outside PlaceConfig (local
--- test places) only; never the Hub, Router or a Match server.
+-- Publishes Player.SpkData.Tutorial for that player's prompt. The first monster is the launch
+-- roster's starter (The First Knock, or the Beginner choice screen on a place without it:
+-- Systems/RosterSystem). Beginner places and places outside PlaceConfig (local test places) only;
+-- never the Hub, Router or a Match server.
 --
 -- Slice note: the Yard (practice stations, scarecrows) does not exist yet, so the stages complete
 -- in a real Beginner match with the same server-observed events the Yard will use.
@@ -54,7 +55,6 @@ local function publish(player: Player, watch: Watch)
 	local status = TutorialFlow.status(profile)
 	local stage = status.stage
 	local view = {
-		firstPick = profile.Loadout.Monster == nil and not profile.Tutorial.Completed,
 		complete = status.complete,
 		stage = stage and stage.id,
 		action = stage and stage.action,
@@ -65,7 +65,6 @@ local function publish(player: Player, watch: Watch)
 		monster = profile.Loadout.Monster,
 	}
 	local key = table.concat({
-		tostring(view.firstPick),
 		tostring(view.complete),
 		tostring(view.stage),
 		tostring(view.progress),
