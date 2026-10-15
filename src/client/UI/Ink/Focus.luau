@@ -15,6 +15,7 @@ local UX = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX")
 local SliceFocusMaps = require(UX:WaitForChild("SliceFocusMaps"))
 local Theme = require(script.Parent.Parent.Theme)
 local Glyphs = require(script.Parent.Glyphs)
+local Art = require(script.Parent.Art)
 
 local Focus = {}
 
@@ -25,9 +26,22 @@ local function outset(): number
 end
 
 -- The candle mat a control shows while focused (one per control: SelectionImageObject must not
--- be shared across differently shaped controls).
-function Focus.mat(round: boolean?): Frame
+-- be shared across differently shaped controls). The authored mat (Ink/Art focus_mat: a hand-drawn
+-- candle line with its glow baked in) once uploaded; until then the TEMP stroke frame.
+function Focus.mat(round: boolean?): GuiObject
 	local pad = outset()
+	-- The authored line sits 17 canvas px inside the texture's edge (34 source px at 2x).
+	local glowPad = 17
+	if not round and Art.ready("focus_mat") then
+		local image = Instance.new("ImageLabel")
+		image.Name = "FocusMat"
+		image.BackgroundTransparency = 1
+		image.ImageColor3 = Theme.state.focus
+		image.Size = UDim2.new(1, (pad + glowPad) * 2, 1, (pad + glowPad) * 2)
+		image.Position = UDim2.fromOffset(-(pad + glowPad), -(pad + glowPad))
+		Art.apply(image, "focus_mat")
+		return image
+	end
 	local mat = Instance.new("Frame")
 	mat.Name = "FocusMat"
 	mat.BackgroundTransparency = 1
@@ -62,6 +76,17 @@ end
 function Focus.prepare(control: GuiObject, round: boolean?)
 	control.Selectable = true
 	control.SelectionImageObject = Focus.mat(round)
+end
+
+-- The player's default selection adornment is the candle mat too, so a control that never asked
+-- for one (a ScrollingFrame, a stray button) still never shows Roblox's default blue box.
+local installed = false
+function Focus.installDefault(playerGui: PlayerGui)
+	if installed then
+		return
+	end
+	installed = true
+	playerGui.SelectionImageObject = Focus.mat()
 end
 
 -- Gamepad and TV start focus on a screen's main control (every screen has a start). Touch and

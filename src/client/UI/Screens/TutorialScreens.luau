@@ -233,6 +233,7 @@ end
 local function showSlip(prompt: FirstKnockView.Prompt?, stage: string)
 	if not prompt then
 		slip.holder.Visible = false
+		Motion.stopIdle(slip.holder)
 		return
 	end
 	lineLabel.Text = prompt.line
@@ -247,7 +248,15 @@ local function showSlip(prompt: FirstKnockView.Prompt?, stage: string)
 	if wasHidden or stage ~= slipStage then
 		slipStage = stage
 		slip.holder.Position = slipRest
-		Motion.paperSettle(slip.holder, -0.6)
+		local holder = slip.holder
+		Motion.paperSettle(holder, -0.6, nil, function()
+			-- Settled, the slip sways a touch on its pin (off under Reduced Motion).
+			task.delay(0.3, function()
+				if holder.Visible and slipStage == stage then
+					Motion.sway(holder, -0.6, 0.5)
+				end
+			end)
+		end)
 	end
 end
 
@@ -309,12 +318,23 @@ end
 
 -- The welcome reward ----------------------------------------------------------------------------
 
+-- A tutorial sheet leaves: its paper slides away and its scrim lifts, then the layer is gone.
+local function dismissSheet(layer: Frame, sheetName: string)
+	local sheet = layer:FindFirstChild(sheetName)
+	Motion.dismiss(
+		layer,
+		if sheet and sheet:IsA("GuiObject") then sheet else nil,
+		"tutorialSheet",
+		layer:FindFirstChild("Scrim") :: Frame?
+	)
+end
+
 local function closeReward()
 	local layer = rewardLayer
 	rewardLayer = nil
 	if layer then
 		Kit.closeModal("firstKnockReward")
-		layer:Destroy()
+		dismissSheet(layer, "Sheet")
 	end
 end
 
@@ -463,7 +483,7 @@ local function closeConfirm()
 	confirmLayer = nil
 	if layer then
 		Kit.closeModal("firstKnockConfirm")
-		layer:Destroy()
+		dismissSheet(layer, "Card")
 	end
 end
 
@@ -585,7 +605,7 @@ local function closeNotice()
 	notice = nil
 	if frame then
 		Kit.closeModal("firstKnockGate")
-		frame:Destroy()
+		dismissSheet(frame, "Card")
 	end
 end
 

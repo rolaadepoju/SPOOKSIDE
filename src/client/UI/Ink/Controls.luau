@@ -12,6 +12,7 @@ local Type = require(script.Parent.Type)
 local Icons = require(script.Parent.Icons)
 local Focus = require(script.Parent.Focus)
 local Glyphs = require(script.Parent.Glyphs)
+local Feel = require(script.Parent.Feel)
 
 local Controls = {}
 
@@ -44,23 +45,6 @@ local function hitArea(holder: Frame, name: string?): TextButton
 	hit.ZIndex = 5
 	hit.Parent = holder
 	return hit
-end
-
-local function wirePress(hit: TextButton, target: GuiObject, enabled: () -> boolean)
-	hit.MouseButton1Down:Connect(function()
-		if enabled() then
-			Motion.pressIn(target)
-		end
-	end)
-	hit.MouseButton1Up:Connect(function()
-		Motion.pressOut(target)
-	end)
-	hit.MouseLeave:Connect(function()
-		Motion.pressOut(target)
-	end)
-	hit.SelectionGained:Connect(function()
-		Motion.tween(target, Theme.motion.focus, { Rotation = 0 })
-	end)
 end
 
 export type ButtonOptions = {
@@ -146,9 +130,15 @@ function Controls.button(o: ButtonOptions): Button
 	local hit = hitArea(holder)
 	Focus.prepare(hit)
 	local enabled = true
-	wirePress(hit, holder, function()
-		return enabled
-	end)
+	local feel = Feel.wire({
+		hit = hit,
+		holder = holder,
+		shape = shape,
+		straighten = true,
+		enabled = function()
+			return enabled
+		end,
+	})
 	hit.Activated:Connect(function()
 		if enabled then
 			o.onClick()
@@ -181,6 +171,7 @@ function Controls.button(o: ButtonOptions): Button
 				shape.setMaterial("paperShade")
 				label.TextColor3 = Theme.text.onPaperMuted
 			end
+			feel.refresh()
 		end,
 		setStyle = setStyle,
 		enabled = function()
@@ -235,9 +226,7 @@ function Controls.seal(o: SealOptions): (Frame, TextButton)
 	end
 	local hit = hitArea(shape.holder)
 	Focus.prepare(hit, true)
-	wirePress(hit, shape.holder, function()
-		return true
-	end)
+	Feel.wire({ hit = hit, holder = shape.holder, shape = shape, round = true })
 	hit.Activated:Connect(o.onClick)
 	return shape.holder, hit
 end
@@ -338,15 +327,7 @@ function Controls.tab(o: TabOptions): Tab
 	local hit = hitArea(holder)
 	hit.Size = UDim2.new(1, 0, 1, -o.tuck)
 	Focus.prepare(hit)
-	wirePress(hit, holder, function()
-		return true
-	end)
-	hit.SelectionGained:Connect(function()
-		Motion.lift(shape.face, UDim2.new(), true, 4)
-	end)
-	hit.SelectionLost:Connect(function()
-		Motion.lift(shape.face, UDim2.new(), false)
-	end)
+	Feel.wire({ hit = hit, holder = holder, shape = shape })
 	hit.Activated:Connect(o.onClick)
 	return {
 		holder = holder,

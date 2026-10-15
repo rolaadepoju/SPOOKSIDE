@@ -3,9 +3,10 @@
 -- Curl, carved eyes, Coin (copper rim, patina face), XP lantern, pumpkin, lock, tab glyphs.
 -- None is uploaded yet (no image upload without approval), so each name falls back to a TEMP
 -- shape built from a few frames and carries `TempArt = "icon:<name>"`. To ship the real art, put
--- the uploaded image ids in ART; callers do not change.
+-- the uploaded image ids in Ink/Art; callers do not change.
 
 local Theme = require(script.Parent.Parent.Theme)
+local Art = require(script.Parent.Art)
 
 local Icons = {}
 
@@ -25,8 +26,35 @@ export type Name =
 	| "eyes"
 	| "flame"
 	| "close"
+	| "grab"
+	| "dash"
+	| "candle"
+	| "bell"
 
-local ART: { [Name]: string? } = {}
+-- The authored hand-inked icon for each name (Ink/Art, assets/ui/icon_*.png): white brush strokes
+-- tinted by `color`. Shown once uploaded; the coin, XP lantern, pumpkin, curl and carved eyes are
+-- coloured prints still to come and keep their TEMP shapes.
+local ART: { [Name]: Art.Name } = {
+	locker = "icon_locker",
+	rewards = "icon_rewards",
+	profile = "icon_profile",
+	ranked = "icon_ranked",
+	gear = "icon_settings",
+	grab = "icon_grab",
+	dash = "icon_dash",
+	flame = "icon_flame",
+	candle = "icon_candle",
+	bell = "icon_bell",
+	lock = "icon_lock",
+	check = "icon_check",
+	close = "icon_close",
+	back = "icon_back",
+}
+
+local function artFor(name: Name): string?
+	local art = ART[name]
+	return if art then Art.image(art) else nil
+end
 
 local P = Theme.palette
 
@@ -169,12 +197,45 @@ local BUILDERS: { [Name]: (Frame, Color3?) -> () } = {
 		part(icon, c, UDim2.fromScale(0.56, 0.56), UDim2.fromScale(0.5, 0.64), true)
 		part(icon, c, UDim2.fromScale(0.3, 0.4), UDim2.fromScale(0.5, 0.32), false, 45)
 	end,
+	grab = function(icon, color)
+		local c = color or P.ink
+		part(icon, c, UDim2.fromScale(0.7, 0.36), UDim2.fromScale(0.5, 0.74), true)
+		for index, x in { 0.24, 0.42, 0.6, 0.78 } do
+			part(
+				icon,
+				c,
+				UDim2.fromScale(0.12, 0.44),
+				UDim2.fromScale(x, 0.36),
+				false,
+				(index - 2.5) * 8
+			)
+		end
+	end,
+	dash = function(icon, color)
+		local c = color or P.ink
+		part(icon, c, UDim2.fromScale(0.14, 0.48), UDim2.fromScale(0.64, 0.34), false, -45)
+		part(icon, c, UDim2.fromScale(0.14, 0.48), UDim2.fromScale(0.64, 0.66), false, 45)
+		for _, y in { 0.34, 0.5, 0.66 } do
+			part(icon, c, UDim2.fromScale(0.36, 0.08), UDim2.fromScale(0.26, y))
+		end
+	end,
+	candle = function(icon, color)
+		local c = color or P.ink
+		part(icon, c, UDim2.fromScale(0.36, 0.46), UDim2.fromScale(0.5, 0.7))
+		part(icon, c, UDim2.fromScale(0.16, 0.24), UDim2.fromScale(0.5, 0.26), false, 45)
+	end,
+	bell = function(icon, color)
+		local c = color or P.ink
+		part(icon, c, UDim2.fromScale(0.56, 0.56), UDim2.fromScale(0.5, 0.46), true)
+		part(icon, c, UDim2.fromScale(0.8, 0.1), UDim2.fromScale(0.5, 0.72))
+		part(icon, c, UDim2.fromScale(0.16, 0.16), UDim2.fromScale(0.5, 0.86), true)
+	end,
 }
 
 -- An icon `size` canvas pixels square. `color` tints monochrome icons (ink on paper, bone on
 -- night); the coin, XP lantern, pumpkin and carved eyes keep their own colours.
 function Icons.new(name: Name, size: number, parent: Instance?, color: Color3?): GuiObject
-	local image = ART[name]
+	local image = artFor(name)
 	if image then
 		local label = Instance.new("ImageLabel")
 		label.Name = "Icon"
@@ -204,7 +265,7 @@ end
 function Icons.tempNames(): { string }
 	local names: { string } = {}
 	for name: Name in BUILDERS do
-		if not ART[name] then
+		if not artFor(name) then
 			table.insert(names, name)
 		end
 	end

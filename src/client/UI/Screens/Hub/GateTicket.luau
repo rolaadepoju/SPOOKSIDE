@@ -20,6 +20,7 @@ local Icons = require(Ink.Icons)
 local Focus = require(Ink.Focus)
 local Glyphs = require(Ink.Glyphs)
 local Controls = require(Ink.Controls)
+local Feel = require(Ink.Feel)
 
 local GateTicket = {}
 
@@ -216,21 +217,8 @@ function GateTicket.new(
 	hit.ZIndex = 8
 	hit.Parent = holder
 	Focus.prepare(hit)
-	hit.MouseButton1Down:Connect(function()
-		Motion.pressIn(holder)
-	end)
-	hit.MouseButton1Up:Connect(function()
-		Motion.pressOut(holder)
-	end)
-	hit.MouseLeave:Connect(function()
-		Motion.pressOut(holder)
-	end)
-	hit.SelectionGained:Connect(function()
-		Motion.tween(holder, Theme.motion.focus, { Rotation = 0 })
-	end)
-	hit.SelectionLost:Connect(function()
-		Motion.tween(holder, Theme.motion.focus, { Rotation = 0 })
-	end)
+	-- PLAY / READY / JOIN NOW: the shared Ink feel (lift, thicker edge, candle glow, squash).
+	Feel.wire({ hit = hit, holder = holder, shape = shape })
 	hit.Activated:Connect(onPress)
 
 	local lastWord = ""

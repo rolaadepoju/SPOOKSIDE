@@ -394,6 +394,7 @@ function KeepHud.mount(
 				button.Name = "Touch"
 				button.BackgroundTransparency = 1
 				button.ImageTransparency = 1
+				button.Selectable = false -- a thumb target only: never a gamepad focus stop
 				button.Size = UDim2.fromScale(1, 1)
 				button.ZIndex = 8
 				button.Parent = shape.holder

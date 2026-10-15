@@ -25,6 +25,8 @@ local Motion = require(Ink.Motion)
 local FeedbackPanel = {}
 
 local open: ScreenGui? = nil
+local openSheet: GuiObject? = nil
+local openScrim: Frame? = nil
 
 -- The player's last input, as the coarse hint feedback.submit accepts.
 local function inputHint(): string
@@ -65,7 +67,8 @@ function FeedbackPanel.close()
 	open = nil
 	Kit.closeModal("feedback")
 	if gui then
-		gui:Destroy()
+		-- The note slides away and the scrim lifts, then the layer is gone.
+		Motion.dismiss(gui, openSheet, "feedback", openScrim)
 	end
 end
 
@@ -84,7 +87,7 @@ function FeedbackPanel.open(onClosed: (() -> ())?)
 		end
 	end
 	local root = Kit.root(gui)
-	Kit.backdrop(root, Theme.alpha.scrimMenu)
+	openScrim = Kit.backdrop(root, Theme.alpha.scrimMenu)
 	local canvas = Kit.canvas(root)
 	local sheet = Shapes.new({
 		kind = "sheet",
@@ -98,6 +101,7 @@ function FeedbackPanel.open(onClosed: (() -> ())?)
 		padding = 28,
 	})
 	sheet.setFill(Theme.surface.night, Theme.alpha.nightSheet)
+	openSheet = sheet.holder
 	Kit.openModal("feedback", finish, sheet.holder)
 	Type.label({
 		parent = sheet.content,
@@ -310,7 +314,7 @@ function FeedbackPanel.open(onClosed: (() -> ())?)
 		end,
 	})
 	refresh()
-	Motion.enter(sheet.holder, Vector2.new(0, 24), Theme.motion.modalIn)
+	Motion.panelIn(sheet.holder, "feedback")
 	Kit.focus(done.button)
 end
 

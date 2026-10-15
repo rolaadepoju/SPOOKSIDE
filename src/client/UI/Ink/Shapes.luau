@@ -12,9 +12,10 @@
 -- plate cut a little off-true, and on opaque paper a second hand-cut layer so the edge is never a
 -- clean programmer rectangle. Ticket bites and perforations, doorway arches, stamps, inked borders
 -- and candle glows are approximated, never presented as final. To ship the real art, put the
--- uploaded image ids in ART below; nothing else changes.
+-- uploaded image ids in Ink/Art (and assets/ui/ui_art.json); nothing else changes.
 
 local Theme = require(script.Parent.Parent.Theme)
+local Art = require(script.Parent.Art)
 
 local Shapes = {}
 
@@ -33,6 +34,22 @@ export type Kind =
 	| "stamp" -- PICKED, READY!, NEW, LIVE…
 	| "tube" -- progress bars (the only rounded ends)
 
+local KINDS: { Kind } = {
+	"panel",
+	"sheet",
+	"ticket",
+	"gateTicket",
+	"plaque",
+	"doorway",
+	"ribbon",
+	"tab",
+	"slip",
+	"tag",
+	"seal",
+	"stamp",
+	"tube",
+}
+
 export type Material =
 	"paper"
 	| "paperRaised"
@@ -46,40 +63,60 @@ export type Material =
 
 export type PlateSize = "s" | "m" | "l" | "night" | "none"
 
--- Exported 9-slice art per kind (FINAL_PASS_V1_1 §7: exported at 2×, SliceScale 0.5, caps in
--- source pixels). `image` stays nil until the user approves and uploads the exports.
-type Art = { image: string?, plate: string?, sliceCenter: Rect, sliceScale: number }
-local ART: { [Kind]: Art } = {
-	panel = { image = nil, plate = nil, sliceCenter = Rect.new(40, 64, 192, 216), sliceScale = 0.5 },
-	sheet = { image = nil, plate = nil, sliceCenter = Rect.new(40, 64, 192, 216), sliceScale = 0.5 },
-	ticket = { image = nil, plate = nil, sliceCenter = Rect.new(32, 32, 160, 96), sliceScale = 0.5 },
-	gateTicket = {
-		image = nil,
-		plate = nil,
-		sliceCenter = Rect.new(120, 52, 780, 288),
-		sliceScale = 0.5,
-	},
-	plaque = {
-		image = nil,
-		plate = nil,
-		sliceCenter = Rect.new(28, 28, 100, 100),
-		sliceScale = 0.5,
-	},
-	doorway = { image = nil, plate = nil, sliceCenter = Rect.new(0, 0, 0, 0), sliceScale = 1 },
-	ribbon = { image = nil, plate = nil, sliceCenter = Rect.new(40, 24, 320, 88), sliceScale = 0.5 },
-	tab = { image = nil, plate = nil, sliceCenter = Rect.new(28, 28, 206, 104), sliceScale = 0.5 },
-	slip = { image = nil, plate = nil, sliceCenter = Rect.new(40, 64, 192, 216), sliceScale = 0.5 },
-	tag = { image = nil, plate = nil, sliceCenter = Rect.new(40, 32, 216, 96), sliceScale = 0.5 },
-	seal = { image = nil, plate = nil, sliceCenter = Rect.new(0, 0, 0, 0), sliceScale = 1 },
-	stamp = { image = nil, plate = nil, sliceCenter = Rect.new(24, 24, 136, 56), sliceScale = 0.5 },
-	tube = { image = nil, plate = nil, sliceCenter = Rect.new(16, 14, 240, 18), sliceScale = 0.5 },
+-- Authored 9-slice art per kind (Ink/Art: tools/ui-art/generate.mjs, assets/ui/ui_art.json). A
+-- kind draws its texture only once Art has an uploaded id for its face; until then it keeps the TEMP
+-- frames below. `states` are the button faces Ink/Feel swaps (rest, hover, press, disabled);
+-- `baked` art carries its own night colours and is used for night materials only.
+export type State = "rest" | "hover" | "press" | "disabled"
+type KindArt = {
+	face: string, -- Art.Name
+	plate: string?,
+	baked: boolean?,
+	states: { [string]: string }?, -- State → Art.Name
 }
+local PANEL_ART: KindArt = { face = "frame_panel_torn", plate = "frame_panel_plate" }
+local ART: { [string]: KindArt } = {
+	panel = PANEL_ART,
+	sheet = { face = "frame_sheet_night", plate = "frame_panel_plate", baked = true },
+	ticket = {
+		face = "button_plate_rest",
+		plate = "button_plate_shadow",
+		states = {
+			rest = "button_plate_rest",
+			hover = "button_plate_hover",
+			press = "button_plate_press",
+			disabled = "button_plate_disabled",
+		},
+	},
+	tab = { face = "tab_index", plate = "tab_index_plate" },
+	slip = { face = "slip_torn", plate = "slip_torn" },
+	stamp = { face = "stamp_frame", plate = "stamp_frame" },
+	seal = { face = "seal_wax", plate = "seal_wax" },
+}
+
+local function nightMaterial(material: Material): boolean
+	return material == "night" or material == "nightRaised"
+end
+
+-- The texture a kind draws for a material, or nil (TEMP frames) while it is pending upload. A baked
+-- night sheet in a paper material falls back to the tinted paper panel.
+local function artFor(kind: Kind, material: Material): KindArt?
+	local art = ART[kind]
+	if art and art.baked and not nightMaterial(material) then
+		art = PANEL_ART
+	end
+	if art and Art.ready(art.face) then
+		return art
+	end
+	return nil
+end
 
 -- Every kind still rendered by the TEMP fallback (docs and the runtime validation record).
 function Shapes.tempArtKinds(): { string }
 	local kinds = {}
-	for kind, art in ART do
-		if art.image == nil then
+	for _, kind in KINDS do
+		local art = ART[kind]
+		if not art or not Art.ready(art.face) then
 			table.insert(kinds, kind)
 		end
 	end
@@ -168,6 +205,9 @@ export type Shape = {
 	setEdge: (Color3?, number?) -> (),
 	setFill: (Color3, number?) -> (),
 	setPlateVisible: (boolean) -> (),
+	-- Shows a button state's authored face (Ink/Feel). False when this shape has no state art
+	-- uploaded (Feel then animates the TEMP edge and plate instead).
+	setState: (State) -> boolean,
 }
 
 local function corner(target: GuiObject, radius: UDim)
@@ -443,7 +483,7 @@ end
 function Shapes.new(o: Options): Shape
 	local kind: Kind = o.kind
 	local material: Material = o.material or "paper"
-	local art = ART[kind]
+	local art = artFor(kind, material)
 	local holder = Instance.new("Frame")
 	holder.Name = o.name or kind
 	holder.BackgroundTransparency = 1
@@ -462,21 +502,25 @@ function Shapes.new(o: Options): Shape
 	local face: GuiObject
 	local recolour: { Frame } = {}
 
-	if art.image then
+	if art then
 		local image = Instance.new("ImageLabel")
 		image.Name = "Face"
 		image.BackgroundTransparency = 1
-		image.Image = art.image
-		image.ScaleType = Enum.ScaleType.Slice
-		image.SliceCenter = art.sliceCenter
-		image.SliceScale = art.sliceScale
+		Art.apply(image, art.face)
 		image.Size = UDim2.fromScale(1, 1)
 		image.ZIndex = 2
+		local look = LOOKS[material]
+		image.ImageColor3 = if art.baked then Color3.new(1, 1, 1) else look.fill
+		image.ImageTransparency = if art.baked then 0 else look.fillAlpha
 		face = image
 		if plateSize ~= "none" then
-			local p = image:Clone()
+			local p = Instance.new("ImageLabel")
 			p.Name = "Plate"
-			p.Image = art.plate or art.image
+			p.BackgroundTransparency = 1
+			p.Size = UDim2.fromScale(1, 1)
+			if not (art.plate and Art.apply(p, art.plate)) then
+				Art.apply(p, art.face)
+			end
 			p.ImageColor3 = if plateSize == "night" then Theme.surface.scrim else Theme.line.ink
 			p.ImageTransparency = if plateSize == "night" then Theme.alpha.plateNight else 0
 			p.Position = UDim2.fromOffset(PLATES[plateSize].X, PLATES[plateSize].Y)
@@ -535,6 +579,13 @@ function Shapes.new(o: Options): Shape
 		applyLook(f, look)
 		if radius then
 			corner(f, radius)
+		end
+		-- The authored paper grain over a paper face once it is uploaded (clipped to the corners).
+		if look.fillAlpha == 0 and not nightMaterial(material) then
+			local grain = Art.grain(f)
+			if grain and radius then
+				corner(grain, radius)
+			end
 		end
 		if kind == "doorway" then
 			recolour = doorwayCap(holder, f, plate, look)
@@ -607,7 +658,12 @@ function Shapes.new(o: Options): Shape
 			material = next
 			local look = LOOKS[next]
 			if face:IsA("ImageLabel") then
+				if art and art.baked then
+					face.ImageTransparency = look.fillAlpha
+					return
+				end
 				face.ImageColor3 = look.fill
+				face.ImageTransparency = look.fillAlpha
 			else
 				applyLook(face, look)
 				for _, piece in recolour do
@@ -640,7 +696,9 @@ function Shapes.new(o: Options): Shape
 		end,
 		setFill = function(color: Color3, alpha: number?)
 			if face:IsA("ImageLabel") then
-				face.ImageColor3 = color
+				if not (art and art.baked) then
+					face.ImageColor3 = color
+				end
 				face.ImageTransparency = alpha or 0
 			else
 				face.BackgroundColor3 = color
@@ -655,6 +713,14 @@ function Shapes.new(o: Options): Shape
 			if plate then
 				plate.Visible = on
 			end
+		end,
+		setState = function(state: State): boolean
+			local states = art and art.states
+			local name = states and states[state]
+			if not name or not face:IsA("ImageLabel") then
+				return false
+			end
+			return Art.apply(face :: ImageLabel, name)
 		end,
 	}
 	return shape

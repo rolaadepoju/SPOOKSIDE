@@ -17,6 +17,7 @@ local MotionPolicy = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX"):WaitForChild("MotionPolicy")
 )
 local Theme = require(script.Parent.Parent.Theme)
+local Art = require(script.Parent.Art)
 
 local M = Theme.motion
 
@@ -24,10 +25,12 @@ local Motion = {}
 
 local reducedMotion = false
 local reducedFlash = false
+local syncIdles: () -> ()
 
 function Motion.setReduced(motion: boolean, flash: boolean)
 	reducedMotion = motion
 	reducedFlash = flash
+	syncIdles()
 end
 
 function Motion.reduced(): boolean
@@ -271,6 +274,7 @@ end
 -- PAPER_SETTLE: a slip drops from above, overshoots its lean the other way, and settles onto it.
 -- `after` runs when it has landed (counts start then).
 function Motion.paperSettle(object: GuiObject, lean: number, delay: number?, after: (() -> ())?)
+	Motion.stopIdle(object) -- a slip swaying from its last drop lands from rest again
 	local rest = object.Position
 	if not revealing() then
 		object.Rotation = lean
@@ -395,6 +399,324 @@ function Motion.ghostGlide(object: GuiObject, from: Vector2, delay: number?)
 			Position = rest,
 		}):Play()
 	end)
+end
+
+-- Panel entry and exit ----------------------------------------------------------------------------
+-- Every major panel arrives and leaves with its own authored move (MotionPolicy.PANELS: paper slide,
+-- unfold, stamp, ink wipe). One-shot tweens only. Under Reduced Motion a panel snaps in and out
+-- (its scrim may still fade: a fade is a state change, not movement).
+
+export type Panel = MotionPolicy.Panel
+
+-- The ink brush that wipes off (reveal) or over (cover) a panel. The authored wipe_ink sprite once
+-- uploaded (its ragged hairs lead the stroke); until then an ink slab with a soft gradient edge.
+local function inkWipe(object: GuiObject, reveal: boolean, seconds: number, done: (() -> ())?)
+	local clip = Instance.new("Frame")
+	clip.Name = "InkWipe"
+	clip.BackgroundTransparency = 1
+	clip.ClipsDescendants = true
+	clip.AnchorPoint = Vector2.new(0.5, 0.5)
+	clip.Position = UDim2.fromScale(0.5, 0.5)
+	clip.Size = UDim2.new(1, 14, 1, 14) -- past the plate
+	clip.ZIndex = 60
+	local tween: Tween
+	local sprite = Art.label("wipe_ink")
+	if sprite then
+		-- The sprite is ink for its first ~77 % and hairs after: covering, it runs in from the left
+		-- hairs first; revealing, it is turned round and runs off to the right.
+		sprite.Size = UDim2.fromScale(1.6, 1.2)
+		sprite.AnchorPoint = Vector2.new(0, 0.5)
+		sprite.Rotation = if reveal then 180 else 0
+		sprite.ZIndex = 60
+		sprite.Position = if reveal then UDim2.fromScale(-0.37, 0.5) else UDim2.fromScale(-1.6, 0.5)
+		sprite.Parent = clip
+		tween = TweenService:Create(
+			sprite,
+			info(seconds, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut),
+			{ Position = if reveal then UDim2.fromScale(1, 0.5) else UDim2.fromScale(0, 0.5) }
+		)
+	else
+		local slab = Instance.new("Frame")
+		slab.Name = "Slab"
+		slab.BorderSizePixel = 0
+		slab.BackgroundColor3 = Theme.line.ink
+		slab.Size = UDim2.fromScale(1, 1)
+		slab.ZIndex = 60
+		slab:SetAttribute("TempArt", "inkWipe")
+		local round = Instance.new("UICorner")
+		round.CornerRadius = UDim.new(0, 20)
+		round.Parent = slab
+		-- A soft brush edge: transparent on one side, ink on the other; the offset carries it across.
+		local gradient = Instance.new("UIGradient")
+		gradient.Transparency = if reveal
+			then NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.4, 1),
+				NumberSequenceKeypoint.new(0.6, 0),
+				NumberSequenceKeypoint.new(1, 0),
+			})
+			else NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0),
+				NumberSequenceKeypoint.new(0.4, 0),
+				NumberSequenceKeypoint.new(0.6, 1),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+		gradient.Offset = Vector2.new(-1, 0)
+		gradient.Parent = slab
+		slab.Parent = clip
+		tween = TweenService:Create(
+			gradient,
+			info(seconds, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut),
+			{ Offset = Vector2.new(1, 0) }
+		)
+	end
+	clip.Parent = object
+	tween.Completed:Once(function()
+		if reveal then
+			clip:Destroy()
+		end
+		if done then
+			done()
+		end
+	end)
+	tween:Play()
+end
+
+-- A panel arrives with its authored move. `object` must already sit at its resting Position and
+-- Rotation; it is visible when this returns (Reduced Motion: it simply is).
+function Motion.panelIn(object: GuiObject, panel: Panel)
+	object.Visible = true
+	if Motion.plan("panel").mode ~= "full" then
+		return
+	end
+	local style = MotionPolicy.entrance(panel)
+	local rest = object.Position
+	local lean = object.Rotation
+	local scale = Motion.scaleOf(object)
+	scale.Scale = 1
+	if style == "paperSlide" then
+		object.Position = rest + UDim2.fromOffset(-10, 44)
+		object.Rotation = lean - 2.5
+		TweenService:Create(object, info(0.26, Enum.EasingStyle.Quint), {
+			Position = rest,
+			Rotation = lean,
+		}):Play()
+	elseif style == "unfold" then
+		scale.Scale = 0.84
+		object.Rotation = lean - 3
+		object.Position = rest + UDim2.fromOffset(0, 18)
+		TweenService:Create(scale, info(0.28, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		TweenService:Create(object, info(0.24, Enum.EasingStyle.Quint), {
+			Position = rest,
+			Rotation = lean,
+		}):Play()
+	elseif style == "stamp" then
+		Motion.stamp(object, lean)
+	else
+		object.Position = rest + UDim2.fromOffset(0, 12)
+		TweenService:Create(object, info(0.3, Enum.EasingStyle.Quint), { Position = rest }):Play()
+		inkWipe(object, true, 0.34)
+	end
+end
+
+-- A panel leaves with its authored move, then `done` runs (destroy it there). The panel stops
+-- taking input at once. Reduced Motion: `done` runs now.
+function Motion.panelOut(object: GuiObject, panel: Panel, done: () -> ())
+	object.Interactable = false
+	local plan = Motion.plan("exit")
+	if plan.mode ~= "full" or not object.Parent then
+		done()
+		return
+	end
+	local style = MotionPolicy.entrance(panel)
+	local seconds = plan.seconds
+	local finished = false
+	local function finish()
+		if not finished then
+			finished = true
+			done()
+		end
+	end
+	local scale = Motion.scaleOf(object)
+	if style == "paperSlide" then
+		TweenService
+			:Create(object, info(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				Position = object.Position + UDim2.fromOffset(12, 70),
+				Rotation = object.Rotation + 3,
+			})
+			:Play()
+		TweenService:Create(scale, info(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			Scale = 0.94,
+		}):Play()
+	elseif style == "unfold" then
+		TweenService:Create(scale, info(seconds, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+			Scale = 0.8,
+		}):Play()
+		TweenService
+			:Create(object, info(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				Rotation = object.Rotation + 2,
+			})
+			:Play()
+	elseif style == "stamp" then
+		TweenService
+			:Create(scale, info(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Scale = 1.08,
+			})
+			:Play()
+	else
+		inkWipe(object, false, seconds + 0.06, finish)
+	end
+	task.delay(seconds + 0.08, finish)
+end
+
+-- Closes a mounted screen part: its panel leaves (above), its scrim fades, then `container` (the
+-- layer, frame or ScreenGui that holds both) is destroyed. Safe to call on something already gone.
+function Motion.dismiss(container: Instance, panel: GuiObject?, kind: Panel, scrim: GuiObject?)
+	if container:IsA("GuiObject") then
+		container.Interactable = false
+	end
+	if scrim and scrim:IsA("Frame") then
+		Motion.fade(scrim, { BackgroundTransparency = 1 }, Theme.motion.panelOut)
+	end
+	local function gone()
+		if container.Parent then
+			container:Destroy()
+		end
+	end
+	if panel and panel.Parent then
+		Motion.panelOut(panel, kind, gone)
+	else
+		gone()
+	end
+end
+
+-- Idle micro-motion ----------------------------------------------------------------------------------
+-- Alive touches on resting things: a slip sways on its pin, a ready candle rim flickers. Tween
+-- loops and tween-chained legs only (never a per-frame loop), all far under the 1 Hz UI pulse cap.
+-- Reduced Motion stops every one of them (Reduced Flash stops the flicker) and they come back when
+-- the setting is turned off again; each thing rests in its still pose meanwhile.
+
+type Idle = {
+	kind: MotionPolicy.Kind,
+	start: (Idle) -> (),
+	rest: () -> (),
+	tween: Tween?,
+}
+local idles: { [Instance]: Idle } = {}
+
+local function allowed(kind: MotionPolicy.Kind): boolean
+	return Motion.plan(kind).mode == "full"
+end
+
+local function halt(entry: Idle)
+	local tween = entry.tween
+	entry.tween = nil
+	if tween then
+		tween:Cancel()
+	end
+	entry.rest()
+end
+
+function syncIdles()
+	for _, entry in idles do
+		if allowed(entry.kind) then
+			if not entry.tween then
+				entry.start(entry)
+			end
+		elseif entry.tween then
+			halt(entry)
+		end
+	end
+end
+
+local function register(target: Instance, entry: Idle)
+	Motion.stopIdle(target)
+	idles[target] = entry
+	target.Destroying:Once(function()
+		if idles[target] == entry then
+			idles[target] = nil
+			local tween = entry.tween
+			entry.tween = nil
+			if tween then
+				tween:Cancel()
+			end
+		end
+	end)
+	if allowed(entry.kind) then
+		entry.start(entry)
+	end
+end
+
+-- Stops a thing's idle motion and puts it back in its still pose.
+function Motion.stopIdle(target: Instance)
+	local entry = idles[target]
+	if entry then
+		idles[target] = nil
+		halt(entry)
+	end
+end
+
+-- PAPER SWAY: a pinned slip rocks gently around its lean (±`degrees`, one leg every `seconds`).
+function Motion.sway(object: GuiObject, lean: number, degrees: number?, seconds: number?)
+	local swing = degrees or 0.7
+	local leg = seconds or MotionPolicy.plan("idle", false, false).seconds
+	register(object, {
+		kind = "idle",
+		tween = nil,
+		start = function(entry)
+			object.Rotation = lean - swing
+			local tween = TweenService:Create(
+				object,
+				TweenInfo.new(leg, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+				{ Rotation = lean + swing }
+			)
+			entry.tween = tween
+			tween:Play()
+		end,
+		rest = function()
+			object.Rotation = lean
+		end,
+	})
+end
+
+-- CANDLE FLICKER: a candle-lit edge breathes between `low` and `high` transparency in uneven legs
+-- (0.5–1.1 s each, chained on Completed), never faster than the 1 Hz UI pulse cap.
+function Motion.flicker(target: UIStroke | GuiObject, property: string, low: number, high: number)
+	local random = Random.new()
+	local entry: Idle
+	entry = {
+		kind = "flicker",
+		tween = nil,
+		start = function(self)
+			local function leg()
+				if idles[target] ~= self or not allowed("flicker") then
+					return
+				end
+				local goal = { [property] = random:NextNumber(low, high) }
+				local tween = TweenService:Create(
+					target,
+					info(
+						random:NextNumber(0.5, 1.1),
+						Enum.EasingStyle.Sine,
+						Enum.EasingDirection.InOut
+					),
+					goal
+				)
+				self.tween = tween
+				tween.Completed:Once(function(state: Enum.PlaybackState)
+					if state == Enum.PlaybackState.Completed and self.tween == tween then
+						leg()
+					end
+				end)
+				tween:Play()
+			end
+			leg()
+		end,
+		rest = function()
+			(target :: any)[property] = low
+		end,
+	}
+	register(target, entry)
 end
 
 return table.freeze(Motion)

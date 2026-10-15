@@ -30,6 +30,7 @@ local Controls = require(Ink.Controls)
 local Pieces = require(Ink.Pieces)
 local Type = require(Ink.Type)
 local Focus = require(Ink.Focus)
+local Feel = require(Ink.Feel)
 local Motion = require(Ink.Motion)
 
 local RosterChoice = {}
@@ -57,7 +58,7 @@ function RosterChoice.mount(
 	layer.Size = UDim2.fromScale(1, 1)
 	layer.ZIndex = 60
 	layer.Parent = root
-	Kit.backdrop(layer, Theme.alpha.scrimMenu)
+	local scrim = Kit.backdrop(layer, Theme.alpha.scrimMenu)
 	local sheet = Shapes.new({
 		kind = "sheet",
 		material = "night",
@@ -134,7 +135,7 @@ function RosterChoice.mount(
 		end
 		alive = false
 		Kit.closeModal(MODAL)
-		layer:Destroy()
+		Motion.dismiss(layer, sheet.holder, "rosterChoice", scrim)
 		onClosed(result)
 	end
 
@@ -207,6 +208,7 @@ function RosterChoice.mount(
 		hit.ZIndex = 10
 		hit.Parent = card.holder
 		Focus.prepare(hit)
+		Feel.wire({ hit = hit, holder = card.holder, shape = card, straighten = true })
 		hits[id] = hit
 		-- Hover and focus describe a monster; a click, A or a tap picks it.
 		hit.MouseEnter:Connect(function()
@@ -292,7 +294,8 @@ function RosterChoice.mount(
 			else nil,
 		layer
 	)
-	Motion.paperSettle(sheet.holder, -0.6)
+	sheet.holder.Rotation = -0.6
+	Motion.panelIn(sheet.holder, "rosterChoice")
 	refreshConfirm()
 	local first = screen.options[1]
 	if first then
@@ -317,7 +320,7 @@ function RosterChoice.mount(
 			if alive then
 				alive = false
 				Kit.closeModal(MODAL)
-				layer:Destroy()
+				Motion.dismiss(layer, sheet.holder, "rosterChoice", scrim)
 			end
 		end,
 	}

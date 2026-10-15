@@ -25,6 +25,9 @@ export type Kind =
 	| "inkDarken" -- the one dark frame under a stamp
 	| "pulse" -- a looping glow (Lit Fuse stage 3 edge, Claim)
 	| "wake" -- READY AGAIN on an action (Candle Wake): its rim flares, the dial snaps a touch
+	| "exit" -- a panel leaving (paper slides off, folds, lifts, ink covers it)
+	| "idle" -- tween-looped micro-motion on a resting thing (a slip's sway)
+	| "flicker" -- a candle's idle flicker (a dial rim breathing)
 
 export type Mode = "full" | "fade" | "instant" | "none"
 
@@ -42,6 +45,7 @@ local INSTANT: { [string]: boolean } = {
 	count = true,
 	squash = true,
 	flip = true,
+	exit = true, -- a leaving panel is simply gone (its scrim may still fade)
 }
 -- Motion that simply does not happen (the message or state carries it).
 local DROPPED: { [string]: boolean } = { shake = true }
@@ -67,9 +71,20 @@ local FULL: { [string]: number } = {
 	inkDarken = 1 / 30,
 	pulse = 1,
 	wake = 0.22,
+	exit = 0.16,
+	idle = 2.8, -- one sway leg: far slower than the 1 Hz UI pulse cap
+	flicker = 0.5, -- the shortest flicker leg (≤ 1 Hz)
 }
 
 function MotionPolicy.plan(kind: Kind, reducedMotion: boolean, reducedFlash: boolean): Plan
+	-- Idle micro-motion is decoration only: Reduced Motion stops it, and a flicker is a light
+	-- change, so Reduced Flash stops that too. The thing rests still in its final state.
+	if kind == "idle" or kind == "flicker" then
+		if reducedMotion or (kind == "flicker" and reducedFlash) then
+			return { mode = "none", seconds = 0 }
+		end
+		return { mode = "full", seconds = FULL[kind] }
+	end
 	if kind == "inkDarken" or kind == "pulse" then
 		if reducedFlash or (kind == "pulse" and reducedMotion) then
 			return { mode = "none", seconds = 0 }
@@ -87,6 +102,40 @@ function MotionPolicy.plan(kind: Kind, reducedMotion: boolean, reducedFlash: boo
 		return { mode = "none", seconds = 0 }
 	end
 	return { mode = "instant", seconds = 0 }
+end
+
+-- How each major panel arrives and leaves (UI overhaul 2026-10-15). One authored move per panel,
+-- played by UI/Ink/Motion.panelIn / panelOut; under Reduced Motion every one of them snaps.
+--   paperSlide  paper slides in on a slight lean and settles; leaves by sliding down and away
+--   unfold      a sheet unfolds from a little smaller, turned a touch; folds back as it goes
+--   stamp       pressed down like a rubber stamp; lifts off as it goes
+--   inkWipe     an ink brush stroke wipes off it left to right; wipes back over it as it goes
+export type Entrance = "paperSlide" | "unfold" | "stamp" | "inkWipe"
+export type Panel =
+	"book" -- the Hub books: Locker, Rewards, Profile, Ranked
+	| "monsterSelect"
+	| "scoreboard"
+	| "rewards" -- the postmatch reward sheet
+	| "settings"
+	| "feedback"
+	| "tutorialSheet" -- The First Knock's welcome reward, starter confirmation and gate notice
+	| "rosterChoice"
+	| "travel" -- the cross-server travel card
+
+MotionPolicy.PANELS = table.freeze({
+	book = "paperSlide",
+	monsterSelect = "unfold",
+	scoreboard = "inkWipe",
+	rewards = "unfold",
+	settings = "inkWipe",
+	feedback = "paperSlide",
+	tutorialSheet = "paperSlide", -- arrives with Motion.paperSettle (its PAPER_SETTLE drop)
+	rosterChoice = "unfold",
+	travel = "stamp", -- the carved-eyes mark is pressed onto the ink card
+} :: { [Panel]: Entrance })
+
+function MotionPolicy.entrance(panel: Panel): Entrance
+	return MotionPolicy.PANELS[panel] or "paperSlide"
 end
 
 -- A pulse rate within the caps (UI pulses ≤ 1 Hz, world lights ≤ 3 Hz).

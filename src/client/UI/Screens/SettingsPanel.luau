@@ -27,13 +27,16 @@ local FeedbackPanel = require(script.Parent.FeedbackPanel)
 local SettingsPanel = {}
 
 local open: ScreenGui? = nil
+local openSheet: GuiObject? = nil
+local openScrim: Frame? = nil
 
 function SettingsPanel.close()
 	local gui = open
 	open = nil
 	Kit.closeModal("settings")
 	if gui then
-		gui:Destroy()
+		-- Ink wipes back over the sheet and the scrim lifts, then the layer is gone.
+		Motion.dismiss(gui, openSheet, "settings", openScrim)
 	end
 end
 
@@ -153,7 +156,7 @@ function SettingsPanel.open(onClosed: (() -> ())?)
 		end
 	end
 	local root = Kit.root(gui)
-	Kit.backdrop(root, Theme.alpha.scrimMenu)
+	openScrim = Kit.backdrop(root, Theme.alpha.scrimMenu)
 	local canvas = Kit.canvas(root)
 	local height = math.min(720, canvas.h - 32)
 	local sheet = Shapes.new({
@@ -168,6 +171,7 @@ function SettingsPanel.open(onClosed: (() -> ())?)
 		padding = 28,
 	})
 	sheet.setFill(Theme.surface.night, Theme.alpha.nightSheet)
+	openSheet = sheet.holder
 	Kit.openModal("settings", finish, sheet.holder)
 	Type.label({
 		parent = sheet.content,
@@ -249,7 +253,7 @@ function SettingsPanel.open(onClosed: (() -> ())?)
 	})
 	done.button.NextSelectionLeft = feedback.button
 	feedback.button.NextSelectionRight = done.button
-	Motion.enter(sheet.holder, Vector2.new(0, 24), Theme.motion.modalIn)
+	Motion.panelIn(sheet.holder, "settings")
 	local start = Focus.apply("ST-01", { rows = rows, done = done.button })
 	Kit.focus(start or done.button)
 end
