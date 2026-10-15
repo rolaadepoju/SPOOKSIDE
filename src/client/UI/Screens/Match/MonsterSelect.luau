@@ -29,6 +29,7 @@ local MapCatalog = require(Shared.Catalog:WaitForChild("MapCatalog"))
 local ModeCatalog = require(Shared:WaitForChild("Modes"):WaitForChild("ModeCatalog"))
 local UX = Shared:WaitForChild("UX")
 local MonsterSelectView = require(UX:WaitForChild("MonsterSelectView"))
+local Lettering = require(UX:WaitForChild("Lettering"))
 local RosterView = require(UX:WaitForChild("RosterView"))
 local SliceViews = require(UX:WaitForChild("SliceViews"))
 local UiLayout = require(UX:WaitForChild("UiLayout"))
@@ -244,6 +245,19 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		scaled = true,
 		shadow = true,
 	})
+	-- The name in SPOOKSIDE lettering when its image is uploaded (Shared/UX/Lettering), held to the
+	-- word's aspect and left-aligned like the text; the label above stays as the fallback.
+	local nameArt = Instance.new("ImageLabel")
+	nameArt.Name = "NameLettering"
+	nameArt.BackgroundTransparency = 1
+	nameArt.ScaleType = Enum.ScaleType.Fit
+	nameArt.ImageColor3 = Theme.text.onNight
+	nameArt.Size = UDim2.fromScale(1, 0.6)
+	nameArt.Position = UDim2.fromScale(0, 0.16)
+	nameArt.Visible = false
+	nameArt.Parent = name
+	local nameAspect = Instance.new("UIAspectRatioConstraint")
+	nameAspect.Parent = nameArt
 	local epithet = Type.label({
 		parent = name,
 		text = "",
@@ -296,6 +310,14 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		end
 		portraitFor = monsterId
 		Type.set(nameText, Theme.type.display, heroView.name)
+		local lettering = Lettering.forMonster(monsterId)
+		local letteringImage = lettering and Lettering.image(lettering.name)
+		if lettering and letteringImage then
+			nameArt.Image = letteringImage
+			nameAspect.AspectRatio = lettering.w / lettering.h
+		end
+		nameArt.Visible = letteringImage ~= nil
+		nameText.Visible = letteringImage == nil
 		epithet.Text = heroView.epithet
 		local attack = heroView.attack
 		if attack then
@@ -312,6 +334,7 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 			else 0.45
 		portrait = fresh
 		Motion.fade(nameText, { TextTransparency = 0 }, Theme.motion.select)
+		Motion.fade(nameArt, { ImageTransparency = 0 }, Theme.motion.select)
 	end
 
 	local function showCaption()

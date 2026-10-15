@@ -330,6 +330,18 @@ if (existsSync(REGISTRY)) {
 	const named = new Set([...source.matchAll(/name = "([a-z0-9_]+)"/g)].map((m) => m[1]));
 	for (const e of entries) if (!named.has(e.name)) problems.push(`Lettering.luau: no entry for ${e.name}`);
 	for (const n of named) if (!entries.some((e) => e.name === n)) problems.push(`Lettering.luau: ${n} is not in lettering.json`);
+	const sized = new Map(
+		[...source.matchAll(/name = "([a-z0-9_]+)",\s*text = "[^"]*",\s*id = \d+,\s*w = (\d+),\s*h = (\d+)/g)].map((m) => [
+			m[1],
+			[Number(m[2]), Number(m[3])],
+		]),
+	);
+	for (const e of entries) {
+		const wh = sized.get(e.name);
+		if (wh && (wh[0] !== e.size[0] || wh[1] !== e.size[1]))
+			problems.push(`Lettering.luau: ${e.name} is ${wh.join("x")}, lettering.json says ${e.size.join("x")}`);
+		else if (!wh) problems.push(`Lettering.luau: ${e.name} has no w/h`);
+	}
 } else {
 	problems.push("src/shared/UX/Lettering.luau is missing");
 }

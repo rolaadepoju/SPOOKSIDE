@@ -22,6 +22,15 @@ return {
 		Expect.equal((Lettering.get("button_play") :: any).text, "PLAY")
 	end,
 
+	["uploaded lettering answers its asset and keeps a real aspect"] = function()
+		for _, entry in Lettering.ENTRIES do
+			Expect.truthy(entry.w > 0 and entry.h > 0, entry.name .. " has a size")
+			if entry.id ~= 0 then
+				Expect.equal(Lettering.image(entry.name), "rbxassetid://" .. tostring(entry.id))
+			end
+		end
+	end,
+
 	["every launch monster has its name lettering"] = function()
 		for _, id in { "werewolf", "witch", "ghost", "skeleton" } do
 			local entry = Lettering.forMonster(id)

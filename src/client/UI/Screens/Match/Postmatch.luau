@@ -124,15 +124,16 @@ function Postmatch.top3(root: Frame, folder: Folder, onSkip: () -> ()): Mounted
 	})
 	-- A phone frames the stage larger, so the title shrinks there to clear the winner's head.
 	local compactTitle = staged ~= nil and Kit.compact(root)
-	Type.label({
+	-- SPOOKSIDE lettering (its cap height is 53% of the image, so the box matches the 64/44 text).
+	Type.lettering("result_top_keepers", {
 		parent = frame,
 		text = "Top Keepers",
 		role = Theme.type.display,
 		size = if compactTitle then 44 else 64,
 		color = Theme.text.onNight,
 		align = Enum.TextXAlignment.Center,
-		box = UDim2.fromOffset(900, if compactTitle then 48 else 72),
-		position = UDim2.new(0.5, 0, 0, 46),
+		box = UDim2.fromOffset(900, if compactTitle then 56 else 80),
+		position = UDim2.new(0.5, 0, 0, 52), -- clear of the kicker (the lettering fills its box)
 		anchor = Vector2.new(0.5, 0),
 		scaled = true,
 		shadow = true,

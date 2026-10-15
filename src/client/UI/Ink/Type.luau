@@ -3,7 +3,11 @@
 -- big moments, Builder Sans for everything functional) and a colour role. `caps` roles are
 -- written upper case here, so copy tables keep their natural case.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
 local Theme = require(script.Parent.Parent.Theme)
+local Lettering =
+	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX"):WaitForChild("Lettering"))
 
 local Type = {}
 
@@ -74,6 +78,34 @@ function Type.label(o: Options): TextLabel
 		label.Parent = o.parent
 	end
 	return label
+end
+
+-- A hero word in SPOOKSIDE display lettering (Shared/UX/Lettering): the uploaded image fitted to
+-- the box and tinted with `color`, or, while that image is pending, the same label in the TEMP
+-- display font. `o.text` stays the word the image says. The box should be no larger than the
+-- word needs: the image fits inside it (ScaleType Fit), centred.
+function Type.lettering(name: string, o: Options): GuiObject
+	local image = Lettering.image(name)
+	if not image then
+		return Type.label(o)
+	end
+	local art = Instance.new("ImageLabel")
+	art.Name = o.name or "Lettering"
+	art.BackgroundTransparency = 1
+	art.Image = image
+	art.ImageColor3 = o.color or Theme.text.onNight
+	art.ScaleType = Enum.ScaleType.Fit
+	art.Size = o.box or UDim2.new(1, 0, 0, math.ceil((o.size or Theme.type.display.size) * 1.25))
+	art.Position = o.position or UDim2.new()
+	art.AnchorPoint = o.anchor or Vector2.zero
+	art.LayoutOrder = o.order or 0
+	if o.zIndex then
+		art.ZIndex = o.zIndex
+	end
+	if o.parent then
+		art.Parent = o.parent
+	end
+	return art
 end
 
 -- Sets text in the label's role case.
