@@ -214,6 +214,19 @@ MasteryShrineView.GEOMETRY = table.freeze({
 MasteryShrineView.FLAME_REACH = 0.62
 -- A milestone's flame is this much bigger.
 MasteryShrineView.MILESTONE_FLAME = 1.3
+-- The bright inner core's size against its flame.
+MasteryShrineView.CORE = 0.58
+
+-- Where a flame's (or its core's) centre sits from the wick tip, in the candle's turned frame, for
+-- a candle `scale` (MILESTONE_FLAME or 1) and a momentary `grow` (a catch or a flare tweens it). A
+-- part scales about its centre, so the centre moves with the size and the base stays on the tip.
+function MasteryShrineView.flameOffset(scale: number, grow: number, core: boolean?): Vec
+	local c = MasteryShrineView.GEOMETRY.flameCentre
+	if core then
+		return { 0, c[2] * scale * MasteryShrineView.CORE * grow, -0.03 }
+	end
+	return { c[1] * scale * grow, c[2] * scale * grow, c[3] * scale * grow }
+end
 
 -- Roman numerals ----------------------------------------------------------------------------------
 
@@ -388,7 +401,21 @@ MasteryShrineView.IGNITION = table.freeze({
 	masteredContinue = 3.5,
 	-- Reduced Motion starts sooner (no push to wait for).
 	reducedLead = 0.3,
+	-- The settle beat's camera ease back (seconds).
+	settleCamera = 0.8,
 })
+
+-- Whether the paper plaque's lettering is held hidden after `kind` (it was `held` before): the
+-- camera push moves the plaque away from a label placed for the resting view, so the label hides
+-- on "focus" and comes back on "continue" (the settle beat re-places it once its ease is done).
+function MasteryShrineView.plaqueHeld(held: boolean, kind: BeatKind): boolean
+	if kind == "focus" then
+		return true
+	elseif kind == "continue" then
+		return false
+	end
+	return held
+end
 
 -- Which candle a postmatch moment ignites: the highest candle this match lit (the settled
 -- before/after XP through MasteryView.postmatch), the others caught first. Nil when no candle was

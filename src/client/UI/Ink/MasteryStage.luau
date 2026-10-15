@@ -73,6 +73,8 @@ export type Stage = {
 	set: (track: MasteryView.Track) -> (),
 	play: (moment: MasteryView.Moment, hooks: Hooks?) -> number,
 	focusTarget: GuiObject?,
+	-- A changed Reduced Motion / Reduced Flash setting (read once at `new` otherwise).
+	setReduced: (reduced: boolean, flash: boolean) -> (),
 	destroy: () -> (),
 }
 
@@ -127,7 +129,6 @@ function MasteryStage.new(o: Options): Stage
 	holder.Name = o.name or "MasteryStage"
 	holder.BackgroundTransparency = 1
 	holder.BorderSizePixel = 0
-	holder.ClipsDescendants = true
 	holder.Size = UDim2.fromOffset(w, h)
 	holder.Position = o.position or UDim2.new()
 	holder.AnchorPoint = o.anchor or Vector2.zero
@@ -152,7 +153,10 @@ function MasteryStage.new(o: Options): Stage
 	})
 
 	-- The 2D fallback: the TEMP candle shelf, under the words.
+	-- Only the 3D scene clips (its rounded night backdrop): the 2D shelf's "CANDLE III LIT" line
+	-- stands just above the shelf, which starts at the top of a band's stage.
 	local flat: MasteryCandles.Shrine? = nil
+	holder.ClipsDescendants = presenter ~= nil
 	if presenter then
 		backdrop(holder)
 	else
@@ -257,11 +261,18 @@ function MasteryStage.new(o: Options): Stage
 		end
 	end
 
-	-- The name on the paper plaque, where the plaque lands in this view.
+	-- The name on the paper plaque, where the plaque lands in this view. Held hidden while the
+	-- ignition's camera is pushed in (MasteryShrineView.plaqueHeld): it is placed for the resting
+	-- view, and would float off the plaque during the push.
 	local currentName = ""
+	local plaqueHeld = false
 	local function placePlaque()
 		local label = plaqueLabel
 		if not (label and presenter) then
+			return
+		end
+		if plaqueHeld then
+			label.Visible = false
 			return
 		end
 		local cam = presenter.cameraNow()
@@ -292,11 +303,18 @@ function MasteryStage.new(o: Options): Stage
 	local tooltip: Frame? = nil
 	local tipLabel: TextLabel? = nil
 	local lastTrack: MasteryView.Track? = nil
+	local shownIndex: number? = nil
+	-- Hides the tip for `index` (nil: whatever is shown). Leaving one candle after entering the
+	-- next (mouse, or focus moving along the row) must not hide the newer one's tip.
 	local function hideTip(index: number?)
+		if index ~= nil and index ~= shownIndex then
+			return
+		end
+		shownIndex = nil
 		if tooltip then
 			tooltip.Visible = false
 		end
-		if presenter and index then
+		if presenter then
 			presenter.highlight(nil)
 		end
 	end
@@ -316,6 +334,7 @@ function MasteryStage.new(o: Options): Stage
 		local u = target.Position.X.Scale + target.Size.X.Scale / 2
 		tip.Position = UDim2.new(math.clamp(u, 0.18, 0.82), 0, target.Position.Y.Scale, -6)
 		tip.Visible = true
+		shownIndex = index
 		if presenter then
 			presenter.highlight(index)
 		end
@@ -490,7 +509,8 @@ function MasteryStage.new(o: Options): Stage
 	end
 
 	local function play(moment: MasteryView.Moment, hooks: Hooks?): number
-		local ignition = MasteryShrineView.ignition(moment, Motion.reduced(), Motion.flashAllowed())
+		-- The same settings the scene was built with (or last given), so the beats and the scene agree.
+		local ignition = MasteryShrineView.ignition(moment, reduced, flash)
 		if not presenter then
 			setWords(moment.before)
 			local seconds = if flat then flat.play(moment) else 0
@@ -529,6 +549,20 @@ function MasteryStage.new(o: Options): Stage
 					return
 				end
 				shrine.beat(b, run, moment.after)
+				local wasHeld = plaqueHeld
+				plaqueHeld = MasteryShrineView.plaqueHeld(plaqueHeld, b.kind)
+				if plaqueHeld and not wasHeld then
+					placePlaque()
+				end
+				if b.kind == "settle" then
+					-- Back on the plaque once the camera has eased home.
+					task.delay(MasteryShrineView.IGNITION.settleCamera, function()
+						if alive and plaqueHeld then
+							plaqueHeld = false
+							placePlaque()
+						end
+					end)
+				end
 				if b.kind == "stamp" then
 					stamp(run.stamp)
 				elseif b.kind == "seal" then
@@ -555,10 +589,18 @@ function MasteryStage.new(o: Options): Stage
 		set = set,
 		play = play,
 		focusTarget = focusTarget,
+		setReduced = function(nowReduced: boolean, nowFlash: boolean)
+			reduced, flash = nowReduced, nowFlash
+			if presenter then
+				presenter.setReduced(nowReduced, nowFlash)
+			end
+		end,
 		destroy = function()
 			alive = false
 			if presenter then
 				presenter.destroy()
+			elseif flat then
+				flat.destroy()
 			end
 			holder:Destroy()
 		end,

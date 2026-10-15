@@ -92,9 +92,14 @@ end
 -- Gamepad and TV start focus on a screen's main control (every screen has a start). Touch and
 -- mouse players never get a stray focus ring.
 function Focus.start(control: GuiObject)
-	if Glyphs.mode() == "gamepad" or GuiService:IsTenFootInterface() then
+	if Focus.directional() then
 		GuiService.SelectedObject = control
 	end
+end
+
+-- Whether the player is moving a selection (gamepad last, or a TV): screens own its focus then.
+function Focus.directional(): boolean
+	return Glyphs.mode() == "gamepad" or GuiService:IsTenFootInterface()
 end
 
 -- Applies a declared focus contract: `controls` maps each role of `contractId` to its GuiObject

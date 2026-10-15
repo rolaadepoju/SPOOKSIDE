@@ -70,6 +70,22 @@ function MasteryMoment.open(
 	veil.ZIndex = MasteryMoment.Z
 	veil.Parent = root
 	Motion.fade(veil, { BackgroundTransparency = 0.3 }, 0.3)
+	-- A controller must not keep pressing the sheet's buttons behind the veil: while the moment
+	-- is up the selection lives on the veil (an invisible ring, a group it cannot leave) until
+	-- Continue takes it.
+	if Focus.directional() then
+		local noRing = Instance.new("Frame")
+		noRing.Name = "NoRing"
+		noRing.BackgroundTransparency = 1
+		veil.SelectionImageObject = noRing
+		veil.SelectionGroup = true
+		veil.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
+		veil.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
+		veil.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
+		veil.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
+		veil.Selectable = true
+		GuiService.SelectedObject = veil
+	end
 
 	local cardW = math.floor(math.min(canvas.w - 48, 980))
 	local footH = 72
@@ -113,10 +129,13 @@ function MasteryMoment.open(
 		if open == close then
 			open = nil
 		end
+		-- Read before the veil goes: destroying the selected Continue (or the veil) clears it.
+		local selected = GuiService.SelectedObject
+		local ours = selected == nil or selected == veil or selected:IsDescendantOf(veil)
 		stage.destroy()
 		veil:Destroy()
-		if previous and previous.Parent and GuiService.SelectedObject == nil then
-			GuiService.SelectedObject = previous
+		if ours then
+			GuiService.SelectedObject = if previous and previous.Parent then previous else nil
 		end
 		if closed then
 			closed()
@@ -149,12 +168,9 @@ function MasteryMoment.open(
 			veil.Activated:Connect(close)
 		end,
 	})
-	-- Never holds the postmatch: it closes by itself shortly after Continue shows.
-	task.delay(math.max(seconds, 1) + 0.2, function()
-		if not done and root.Parent then
-			close()
-		end
-	end)
+	-- Never holds the postmatch: it closes by itself shortly after Continue shows (always through
+	-- close, even when the screen has gone, so `closed` runs and `open` is cleared).
+	task.delay(math.max(seconds, 1) + 0.2, close)
 	return close
 end
 
