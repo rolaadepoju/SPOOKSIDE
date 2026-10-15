@@ -140,6 +140,14 @@ def body_point(k, s, phi):
     fade = min(1.0, c * 1.6) ** 0.6 if c > 0 else 0.0  # grooves soften toward the poles
     radius = R * blended(LOBE_BULGE, k, s, p) * env * (1 - GROOVE * fade * (1 - p))
     radius *= 1 + 0.035 * math.cos(theta - 2.0) * c  # one side fuller
+    # Small imperfections: a soft, low-frequency lumpiness so no lobe is a perfect surface
+    # (about ±1.2% of the radius, smooth across the grooves, never noise).
+    t_ = (phi + math.pi / 2) / math.pi
+    lump = (
+        math.sin(theta * 3 + t_ * 5.3 + 0.7) * math.sin(t_ * math.pi * 2.0 + theta * 1.3)
+        + 0.6 * math.sin(theta * 5 - t_ * 7.1 + 2.1) * math.cos(t_ * math.pi * 3.0)
+    )
+    radius *= 1 + 0.008 * lump * c
     if sn >= 0:
         z = H_TOP * sn ** 0.85 * (1 + blended(LOBE_LIFT, k, s, p) * sn)
     else:
@@ -398,6 +406,20 @@ def paint():
     ph1, ph2 = rng.uniform(0, 6.28, LOBES), rng.uniform(0, 6.28, LOBES)
     streak = 0.03 * np.sin(s * np.pi * 7 + ph1[k]) * np.sin(t * np.pi * 2.2 + ph2[k]) + 0.018 * np.sin(s * np.pi * 15 + t * 4 + ph2[k])
     col *= (1 + streak)[..., None]
+    # Small painted imperfections: a few soft burnt freckles and scuffs on the lobes (never noise),
+    # and dry, lighter streaks along the upper crowns where the skin tightens toward the stem.
+    marks = np.zeros_like(U)
+    for _ in range(46):
+        cu, cv = rng.uniform(0.02, BODY_U - 0.02), rng.uniform(0.12, 0.86)
+        r = rng.uniform(0.0035, 0.009)
+        stretch = rng.uniform(1.0, 2.6)  # scuffs run along the lobes
+        d2 = ((U - cu) / r) ** 2 + ((V - cv) / (r * stretch)) ** 2
+        marks = np.maximum(marks, np.exp(-d2) * rng.uniform(0.35, 0.8))
+    burnt = srgb_to_linear((118, 44, 14))
+    m = (marks * 0.42)[..., None]
+    col = col * (1 - m) + burnt * m
+    dry = (p**6 * smoothstep(0.68, 0.9, t) * (0.5 + 0.5 * np.sin(s * np.pi * 9 + ph1[k])))[..., None]
+    col = col * (1 - 0.18 * dry) + srgb_to_linear((250, 184, 96)) * 0.18 * dry
     # The stem well turns green-brown and shaded; the blossom end darkens.
     ring = smoothstep(0.9, 0.985, t)[..., None]
     col = col * (1 - 0.65 * ring) + srgb_to_linear((112, 88, 34)) * 0.65 * ring

@@ -18,6 +18,9 @@
       },
       "MonsterSkins": {
         "$path": "assets/skins"
+      },
+      "ObjectiveArt": {
+        "$path": "assets/objective/ObjectiveArt.rbxmx"
       }
     },
     "ServerScriptService": {

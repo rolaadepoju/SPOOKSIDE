@@ -43,6 +43,7 @@ type Entry = {
 	light: PointLight,
 	pose: PumpkinVisual.Pose,
 	held: boolean,
+	carryLift: number,
 	blendFrom: CFrame?,
 	blendStart: number,
 	burstStart: number?,
@@ -107,6 +108,9 @@ local function adopt(entry: Entry, model: Model)
 			end
 			if d.Name == PumpkinVisual.BODY then
 				local surface = d:FindFirstChildWhichIsA("SurfaceAppearance")
+				if surface then
+					surface.Color = rgb(PumpkinVisual.BODY_TINT)
+				end
 				entry.surface = surface
 				entry.light.Parent = d
 			end
@@ -188,6 +192,7 @@ local function track(instance: Instance)
 		light = light,
 		pose = PumpkinVisual.newPose(yaw),
 		held = false,
+		carryLift = 0,
 		blendFrom = nil,
 		blendStart = 0,
 		burstStart = nil,
@@ -356,7 +361,9 @@ local function update(entry: Entry, now: number, dt: number)
 
 	local scale = PumpkinVisual.SCALE
 	local sxz, sy = frame.scaleXZ * scale, frame.scaleY * scale
-	local root = CFrame.new(body.Position + Vector3.new(0, frame.lift, 0))
+	local liftTarget = if held then PumpkinVisual.CARRY_LIFT else 0
+	entry.carryLift += (liftTarget - entry.carryLift) * math.min(1, dt * 12)
+	local root = CFrame.new(body.Position + Vector3.new(0, frame.lift + entry.carryLift, 0))
 		* rotationFor(entry, held, now)
 	local function place(piece: Piece, extra: CFrame?)
 		local p = piece.offset.Position

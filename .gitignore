@@ -50,3 +50,6 @@ tools/balance/output/
 dev/hero-pumpkin/client/HeroPumpkinPreviewData/
 # Hero pumpkin review intermediates (render_hero_pumpkin_review.py composes them into the review images)
 docs/art/review/hero-pumpkin/_parts/
+
+# Agent worktrees (isolated parallel work; merged back into the branch)
+.claude/worktrees/

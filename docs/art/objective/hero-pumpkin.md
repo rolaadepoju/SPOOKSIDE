@@ -2,7 +2,16 @@
 
 The Blender-authored look of the Keep the Pumpkin objective ([[art-bible]] §1, §5, §6, §17). It is **one visual system shared by every place that runs Keep**: Hub Casual, the dedicated Match servers, and The First Knock tutorial. The 2.5-stud physics ball from `src/server/Objective/PumpkinSpawner.luau` stays the gameplay body everywhere.
 
-**Status (2026-10-14): v2 MODELED and validated in Blender; runtime system built and Studio-verified on its fallback path; NOT IMPORTED.** Importing uploads two meshes and three images to Roblox under RolaWorks, which needs the developer's approval. Until then every client shows the TEMP orange ball (marked `TempArt`), never as final art. **The upload is the only blocker.**
+**Status (2026-10-15): v2 IMPORTED under RolaWorks and live in the shared presenter.** The template `ReplicatedStorage.ObjectiveArt.HeroPumpkin` is `assets/objective/ObjectiveArt.rbxmx`, mounted by every Rojo project that runs Keep. The TEMP orange ball (marked `TempArt`) only shows if the art is missing.
+
+| Asset | Id (all owned by RolaWorks, group 446344096; checked with `GetProductInfo`) |
+|---|---|
+| Body mesh | `rbxassetid://99088119625500` |
+| Stem mesh | `rbxassetid://118639085633034` |
+| Colour map | `rbxassetid://78958067573984` |
+| Roughness map | `rbxassetid://87825944495911` |
+| Emissive mask | `rbxassetid://102693267165108` |
+| Raw import model | `rbxassetid://113385070476779` |
 
 ## Source and outputs
 
@@ -120,11 +129,14 @@ The numbers are in `docs/art/review/hero-pumpkin/carry_clearance_<monster>.json`
 | State | Seams (EmissiveStrength) | Fuse light | Pulse | Other |
 |---|---|---|---|---|
 | NORMAL | 0 | off | none | nothing glows |
-| LIT | 0.45, amber | 0.9, range 7 | 0.6 Hz breathing | faint warm seams |
-| HOT | 1.3, orange | 1.8, range 10 | 1.1 Hz | stronger groove glow |
-| NEAR POP | 3.0, red-orange | 2.8, range 13 | 1.8 Hz plus a 1.618× harmonic (irregular, under the 3 Hz cap) | slight squash (6%) |
-| BURST | flares to 4, then out | warm flare to 5, gone in 0.6 s | none | clench to 72% height, snap out to 118%, settle |
+| LIT | 8, amber | 0.9, range 7 | 0.6 Hz breathing | faint warm seams |
+| HOT | 20, orange | 1.8, range 10 | 1.1 Hz | stronger groove glow |
+| NEAR POP | 42, red-orange | 2.8, range 13 | 1.8 Hz plus a 1.618× harmonic (irregular, under the 3 Hz cap) | slight squash (6%) |
+| BURST | flares to 60, then out | warm flare to 5, gone in 0.6 s | none | clench to 72% height, snap out to 118%, settle |
 
+- The EmissiveStrength values are calibrated in Studio: Roblox needs about 8 for faint warm seams, 20 for strong and 50 for bright (the Blender render analogs were 0.45, 1.3 and 3.0).
+- The Body's SurfaceAppearance tint `PumpkinVisual.BODY_TINT` (152, 122, 110) keeps it a rich orange. Untinted, the painted map overexposed to a glowing yellow with a bloom halo under the yard's night grade and lamps; the plain orange ball did the same in a side-by-side Studio comparison.
+- While carried, the visual rides `PumpkinVisual.CARRY_LIFT` (0.22 studs) above the body. Visual only: it opens the Witch hat clearance from 0.18 to about 0.4 studs.
 - No white flash, no beeps, no screen shake, no particles.
 - Reduced Flash holds the pulse steady and softens the flares.
 - Reduced Motion drops the squash, the tumble and the stem flick.
@@ -179,7 +191,7 @@ The preview has no SurfaceAppearance, so it can't show the seam glow.
 
 **Blocked:** Studio refuses EditableMesh for this universe: "EditableMesh is not accessible. Go to the Security Tab in Experience Settings to enable this API." That is an experience setting, so it needs the developer's go-ahead. The import makes the preview unnecessary.
 
-## Import (developer approval required: uploads under RolaWorks)
+## Import (done 2026-10-15; how to redo it)
 
 Files to upload:
 

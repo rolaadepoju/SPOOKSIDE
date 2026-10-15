@@ -50,6 +50,15 @@ PumpkinVisual.PART_PHYSICS = table.freeze({
 -- Werewolf's hands grip it).
 PumpkinVisual.SCALE = 1
 
+-- While carried the visual rides this far above the body (visual only; the carry point is
+-- gameplay): it opens the Witch hat's clearance from 0.18 to about 0.4 studs in her carry loop.
+PumpkinVisual.CARRY_LIFT = 0.22
+
+-- The Body's SurfaceAppearance.Color: the painted map under the night grade and warm lamps
+-- overexposed to a glowing yellow with a bloom halo (Studio, the tutorial yard, 2026-10-15); this
+-- tint keeps a rich orange with readable grooves, so the Lit Fuse seams are what glows.
+PumpkinVisual.BODY_TINT = table.freeze({ 152, 122, 110 })
+
 export type Source = "hero" | "devPreview" | "temp"
 
 -- The art a client shows: the imported hero art when it exists; in Studio, a DEV preview built
@@ -97,7 +106,8 @@ end
 export type RGB = { number } -- 0..255
 
 export type Look = {
-	seam: number, -- Body SurfaceAppearance.EmissiveStrength (the groove mask)
+	seam: number, -- Body SurfaceAppearance.EmissiveStrength on the groove mask (calibrated in Studio:
+	-- about 8 reads as faint warm seams, 20 strong, 50 bright)
 	tint: RGB, -- EmissiveTint
 	light: number, -- FuseGlow brightness (0 = off)
 	range: number,
@@ -120,7 +130,7 @@ PumpkinVisual.LOOKS = table.freeze({
 		squash = 0,
 	}),
 	lit = table.freeze({
-		seam = 0.45,
+		seam = 8,
 		tint = { 255, 150, 56 },
 		light = 0.9,
 		range = 7,
@@ -130,7 +140,7 @@ PumpkinVisual.LOOKS = table.freeze({
 		squash = 0,
 	}),
 	hot = table.freeze({
-		seam = 1.3,
+		seam = 20,
 		tint = { 255, 104, 28 },
 		light = 1.8,
 		range = 10,
@@ -140,7 +150,7 @@ PumpkinVisual.LOOKS = table.freeze({
 		squash = 0,
 	}),
 	nearPop = table.freeze({
-		seam = 3.0,
+		seam = 42,
 		tint = { 255, 62, 18 },
 		light = 2.8,
 		range = 13,
@@ -218,7 +228,7 @@ end
 -- No white, no strobe, no particles.
 PumpkinVisual.BURST_SECONDS = 0.6
 PumpkinVisual.BURST_LIGHT = 5
-PumpkinVisual.BURST_SEAM = 4
+PumpkinVisual.BURST_SEAM = 60
 
 function PumpkinVisual.burstFrame(
 	elapsed: number,

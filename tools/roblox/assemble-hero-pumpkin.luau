@@ -14,12 +14,12 @@
 -- Numbers: assets/objective/hero_pumpkin.json (validation.parts / stemBaseFromBody, Roblox axes).
 
 local IMAGES = {
-	color = 0, -- art/textures/objective/SPK_HeroPumpkin_v2_Color.png
-	roughness = 0, -- art/textures/objective/SPK_HeroPumpkin_v2_Roughness.png
-	emissiveMask = 0, -- art/textures/objective/SPK_HeroPumpkin_v2_EmissiveMask.png
+	color = 78958067573984, -- art/textures/objective/SPK_HeroPumpkin_v2_Color.png
+	roughness = 87825944495911, -- art/textures/objective/SPK_HeroPumpkin_v2_Roughness.png
+	emissiveMask = 102693267165108, -- art/textures/objective/SPK_HeroPumpkin_v2_EmissiveMask.png
 }
-local BODY_CENTRE = Vector3.new(-0.088, -0.163, 0.041)
-local STEM_CENTRE = Vector3.new(-0.174, 0.954, 0)
+-- The stem's flick pivot from the ball centre (stemBaseFromBody). The parts' own offsets come from
+-- the import itself: import with "Set Pivot to Scene Origin", so the model's pivot is the ball centre.
 local STEM_BASE = Vector3.new(-0.09, 0.538, 0)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,7 +28,11 @@ for key, id in IMAGES do
 	assert(id > 0, "fill in the uploaded image id for " .. key)
 end
 local imported = workspace:FindFirstChild("SPK_HeroPumpkin_v2")
-assert(imported, "import art/export/objective/SPK_HeroPumpkin_v2.fbx into Workspace first")
+assert(
+	imported and imported:IsA("Model"),
+	"import art/export/objective/SPK_HeroPumpkin_v2.fbx into Workspace first"
+)
+local pivot = imported:GetPivot()
 
 local function find(suffix: string): MeshPart
 	for _, d in imported:GetDescendants() do
@@ -57,10 +61,10 @@ local function surface(part: MeshPart, emissive: boolean)
 	sa.Parent = part
 end
 
-local function prepare(part: MeshPart, name: string, centre: Vector3): MeshPart
+local function prepare(part: MeshPart, name: string): MeshPart
 	local copy = part:Clone()
 	copy.Name = name
-	copy.CFrame = CFrame.new(centre)
+	copy.CFrame = pivot:ToObjectSpace(part.CFrame) -- the ball centre at the origin
 	copy.Anchored = true
 	copy.CanCollide = false
 	copy.CanQuery = false
@@ -72,14 +76,14 @@ end
 
 local model = Instance.new("Model")
 model.Name = "HeroPumpkin"
-local body = prepare(find("_Body"), "Body", BODY_CENTRE)
+local body = prepare(find("_Body"), "Body")
 surface(body, true)
 body.Parent = model
-local stem = prepare(find("_Stem"), "Stem", STEM_CENTRE)
+local stem = prepare(find("_Stem"), "Stem")
 surface(stem, false)
 local base = Instance.new("Attachment")
 base.Name = "StemBase"
-base.Position = STEM_BASE - STEM_CENTRE
+base.Position = STEM_BASE - stem.Position
 base.Parent = stem
 stem.Parent = model
 model.WorldPivot = CFrame.new() -- the ball centre

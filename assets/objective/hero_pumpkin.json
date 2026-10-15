@@ -19,9 +19,20 @@
   },
   "roblox": {
     "template": "ReplicatedStorage.ObjectiveArt.HeroPumpkin (Model; WorldPivot at the ball centre)",
-    "children": "Body (MeshPart + SurfaceAppearance with EmissiveMaskContent), Stem (MeshPart + SurfaceAppearance; Attachment StemBase at stemBaseFromBody)"
+    "children": "Body (MeshPart + SurfaceAppearance with EmissiveMaskContent), Stem (MeshPart + SurfaceAppearance; Attachment StemBase at stemBaseFromBody)",
+    "assets": {
+      "creator": "RolaWorks (group 446344096)",
+      "importedAt": "2026-10-15",
+      "bodyMesh": "rbxassetid://99088119625500",
+      "stemMesh": "rbxassetid://118639085633034",
+      "colorMap": "rbxassetid://78958067573984",
+      "roughnessMap": "rbxassetid://87825944495911",
+      "emissiveMask": "rbxassetid://102693267165108",
+      "importModel": "rbxassetid://113385070476779"
+    },
+    "templateFile": "assets/objective/ObjectiveArt.rbxmx (mounted as ReplicatedStorage.ObjectiveArt)"
   },
-  "imported": false,
+  "imported": true,
   "validation": {
     "name": "SPK_HeroPumpkin_v2",
     "status": "modeled",
@@ -33,23 +44,23 @@
     "exposedInwardIslands": 0,
     "openIslands": 0,
     "sizeStuds": [
-      2.88,
+      2.89,
       2.73,
       2.84
     ],
-    "horizontalRadius": 1.647,
+    "horizontalRadius": 1.648,
     "bottomBelowCentre": 1.22,
     "topAboveCentre": 1.507,
     "parts": {
       "SPK_HeroPumpkin_v2_Body": {
         "triangles": 3888,
         "boundsCentreFromBody": [
-          -0.088,
+          -0.093,
           -0.163,
-          0.041
+          0.04
         ],
         "sizeStuds": [
-          2.88,
+          2.89,
           2.11,
           2.84
         ]
@@ -59,7 +70,7 @@
         "boundsCentreFromBody": [
           -0.174,
           0.954,
-          0.0
+          0
         ],
         "sizeStuds": [
           1.35,
@@ -71,7 +82,7 @@
     "stemBaseFromBody": [
       -0.09,
       0.538,
-      0.0
+      0
     ],
     "collision": "none: the presenter's parts are anchored with CanCollide, CanQuery and CanTouch off; the invisible physics ball is the gameplay body",
     "export": "art/export/objective/SPK_HeroPumpkin_v2.fbx",
