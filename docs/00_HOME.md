@@ -70,6 +70,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - **Crooked & Candlelit** identity, **carved-light eyes**, **Ink Snap** impact language: [art-bible.md](art/art-bible.md)
 - Character production pipeline: [[CHARACTER_PIPELINE]], [[ART_PIPELINE]] index
 - Hero Keep pumpkin (v2 modeled, shared presenter built, not imported): [hero-pumpkin](art/objective/hero-pumpkin.md)
+- Postmatch Top 3 stage (modeled, presenter built with TEMP stand-in, not imported): [top3-stage](art/top3/top3-stage.md)
 - Audio direction (PROPOSED): [audio-brief](art/audio-brief.md)
 
 ## UI: Midnight Paper & Ink V1 (WIP, not approved)
