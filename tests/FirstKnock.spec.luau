@@ -16,6 +16,8 @@ local Shared = ReplicatedStorage.Shared
 local AttackCatalog = require(Shared.Catalog.AttackCatalog)
 local Loadout = require(Shared.Catalog.Loadout)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
+local AttackUnlocks = require(Shared.Meta.AttackUnlocks)
+local MonsterRoster = require(Shared.Meta.MonsterRoster)
 local TutorialRewardConfig = require(Shared.Economy.TutorialRewardConfig)
 local KeepThePumpkin = require(Shared.Modes.KeepThePumpkin)
 local Onboarding = require(Shared.Onboarding.Onboarding)
@@ -286,17 +288,24 @@ return {
 		Expect.equal(p.ctx.analytics.count("loadout_saved"), 1)
 	end,
 
-	["12 the first choice never locks the other launch monsters"] = function()
+	["12 the first choice is the starter: the only launch monster owned after the tutorial"] = function()
 		local p = tutorialPlace()
 		newcomer(p, 1)
 		playTo(p, 1, "MONSTER_ATTACK", "ghost")
 		local profile = p.ctx.profiles.get(1)
-		local ownership = { attacks = profile.Inventory.Attacks, skins = profile.Inventory.Skins }
+		local ownership = AttackUnlocks.ownership(profile)
 		for _, def in MonsterCatalog.playable() do
 			local loadout = Loadout.defaultFor(def.id) :: any
 			Expect.truthy(loadout, def.id)
-			Expect.equal(Loadout.check(loadout, ownership), nil, def.id .. " stays playable")
+			Expect.equal(
+				Loadout.check(loadout, ownership),
+				if def.id == "ghost" then nil else "monsterNotOwned",
+				def.id
+			)
 		end
+		Expect.equal(profile.Roster.Unlocked.ghost, "starter")
+		-- The others unlock by level (Meta/MonsterRoster), never through the tutorial.
+		Expect.equal(MonsterRoster.unlockLevel(profile, "witch"), 2)
 	end,
 
 	-- The attack lesson, per monster (abAt: activation, never a hit) ------------------------------

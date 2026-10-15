@@ -148,6 +148,15 @@ export type CasualHost = {
 	view: (userId: number) -> { [string]: any },
 }
 
+-- The player's character on THIS server (Characters/CharacterService in Roblox). Presentation of
+-- a decision the server already made and saved: it never changes a gameplay actor's monster, so a
+-- round can never be hot-swapped through it.
+export type BodyPort = {
+	-- Shows `monster` and `skin` on the player's social body at once (the Hub plaza). Returns
+	-- false when they have no social body here (a gameplay actor keeps its locked monster).
+	wearSocial: (userId: number, monster: string, skin: string) -> boolean,
+}
+
 -- Everything a platform service may need, wired once per server.
 export type Context = {
 	clock: Clock,
@@ -177,6 +186,7 @@ export type Context = {
 	leaderboards: LeaderboardPort,
 	reports: ReportSink,
 	feedback: FeedbackPort,
+	bodies: BodyPort,
 }
 
 return {}

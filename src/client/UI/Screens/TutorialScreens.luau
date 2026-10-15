@@ -9,8 +9,9 @@
 -- Everything shown comes from the server: the player's own PlayerGui.SpkData.FirstKnock view
 -- (Tutorial/FirstKnockService), the world state on workspace.Map.FirstKnock and the pumpkin's
 -- replicated attributes. The client's position only picks which line to show (near the door, at
--- a display); every decision is the server's. Requests: tutorial.pickMonster (CHOOSE at a door)
--- and tutorial.leave ("Try again"), both checked by the server.
+-- a display); every decision is the server's. Requests: tutorial.pickMonster (CHOOSE at a door,
+-- then YES on the "START WITH GHOST?" confirmation: the starter is permanent) and tutorial.leave
+-- ("Try again"), both checked by the server.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -69,7 +70,6 @@ local glyph: Glyphs.Cap? = nil
 local glyphAction: string? = nil
 local choose: Controls.Button
 local chooseFor: string? = nil
-local picking = false -- a tutorial.pickMonster request is in flight
 local chooseWidth = 170
 local slipRest = UDim2.new() -- the slip's laid-out position (a settle always lands here)
 local slipHigh = true -- the top band while no Keep strip or plaque shows
@@ -84,6 +84,8 @@ local lastRaw = ""
 local view: { [string]: any }? = nil
 local resetAllowed: boolean? = nil
 local leaving = false
+local showConfirm: (string) -> () -- the starter confirmation (below)
+local lastOfferSeq: number? = nil -- the server's CHOOSE counter seen last
 
 local function myPosition(): Vector3?
 	local body = Session.player.Character
@@ -188,13 +190,8 @@ local function buildSlip()
 		name = "Choose",
 		onClick = function()
 			local monster = chooseFor
-			-- One request in flight: rapid clicks never stack picks on the server.
-			if monster and not picking then
-				picking = true
-				task.spawn(function()
-					Session.request("tutorial.pickMonster", { monster = monster })
-					picking = false
-				end)
+			if monster then
+				showConfirm(monster) -- never the pick itself: YES sends it
 			end
 		end,
 	})
@@ -424,9 +421,7 @@ local function showReward(rewards: { [string]: number }, paid: boolean, monster:
 	end
 	Type.label({
 		parent = content,
-		text = if paid
-			then "Every monster is yours to try in town. Change any time in the Locker."
-			else "Welcome back. Every monster is yours to try in town.",
+		text = FirstKnockView.rewardNote(paid),
 		role = Theme.type.body,
 		color = Theme.text.onNightSecondary,
 		align = Enum.TextXAlignment.Center,
@@ -453,6 +448,134 @@ local function showReward(rewards: { [string]: number }, paid: boolean, monster:
 			closeReward()
 		end
 	end)
+end
+
+-- The starter confirmation ("START WITH GHOST?") ------------------------------------------------
+-- After CHOOSE at a door (the CHOOSE button, or Grab at a display: the server's `offer`). The one
+-- confirmation in the tutorial, because the starter is permanent: only YES sends
+-- tutorial.pickMonster; LOOK AGAIN (or B) closes it and the player walks on.
+
+local confirmLayer: Frame? = nil
+local confirmSending = false
+
+local function closeConfirm()
+	local layer = confirmLayer
+	confirmLayer = nil
+	if layer then
+		Kit.closeModal("firstKnockConfirm")
+		layer:Destroy()
+	end
+end
+
+function showConfirm(monster: string)
+	local def = MonsterCatalog.get(monster)
+	if not def or confirmLayer then
+		return
+	end
+	local layer = Instance.new("Frame")
+	layer.Name = "StarterConfirm"
+	layer.BackgroundTransparency = 1
+	layer.Size = UDim2.fromScale(1, 1)
+	layer.ZIndex = 42
+	layer.Parent = root
+	confirmLayer = layer
+	Kit.backdrop(layer, Theme.alpha.scrimMenu)
+	local card = Shapes.new({
+		kind = "sheet",
+		material = "night",
+		parent = layer,
+		size = UDim2.fromOffset(720, 400),
+		name = "Card",
+		plate = "night",
+		padding = 20,
+	})
+	local content = card.content
+	local stage = Instance.new("Frame")
+	stage.Name = "Portrait"
+	stage.BackgroundTransparency = 1
+	stage.Size = UDim2.new(0.34, 0, 1, -84)
+	stage.Parent = content
+	Pieces.portrait(stage, def.id, UDim2.fromScale(1, 1), 20)
+	local words = Instance.new("Frame")
+	words.Name = "Words"
+	words.BackgroundTransparency = 1
+	words.Position = UDim2.fromScale(0.36, 0)
+	words.Size = UDim2.new(0.64, 0, 1, -84)
+	words.Parent = content
+	Type.label({
+		parent = words,
+		text = string.upper(def.title),
+		role = Theme.type.kicker,
+		color = Theme.text.onNightSecondary,
+		box = UDim2.new(1, 0, 0, 20),
+		position = UDim2.fromScale(0, 0.18),
+	})
+	Type.label({
+		parent = words,
+		text = FirstKnockView.confirmTitle(def.displayName),
+		role = Theme.type.title,
+		color = Theme.palette.candleBright,
+		box = UDim2.new(1, 0, 0, 64),
+		position = UDim2.new(0, 0, 0.18, 22),
+		scaled = true,
+		shadow = true,
+	})
+	Type.label({
+		parent = words,
+		text = FirstKnockView.CONFIRM_LINE,
+		role = Theme.type.body,
+		color = Theme.text.onNight,
+		box = UDim2.new(1, 0, 0, 52),
+		position = UDim2.new(0, 0, 0.18, 92),
+		wrap = true,
+	})
+	local yes = Controls.button({
+		parent = content,
+		text = FirstKnockView.CONFIRM_YES,
+		style = "candle",
+		size = UDim2.fromOffset(300, 60),
+		position = UDim2.new(1, 0, 1, -64),
+		anchor = Vector2.new(1, 0),
+		glyph = "confirm",
+		name = "Yes",
+		onClick = function()
+			if confirmSending then
+				return
+			end
+			confirmSending = true
+			task.spawn(function()
+				local reply = Session.request("tutorial.pickMonster", { monster = def.id })
+				confirmSending = false
+				if confirmLayer ~= layer then
+					return
+				end
+				closeConfirm()
+				if not reply.ok then
+					Pieces.toast(root, "warning", "Couldn't choose that one", "Try again.")
+				end
+			end)
+		end,
+	})
+	Controls.button({
+		parent = content,
+		text = FirstKnockView.CONFIRM_NO,
+		style = "quiet",
+		size = UDim2.fromOffset(220, 60),
+		position = UDim2.new(1, -316, 1, -64),
+		anchor = Vector2.new(1, 0),
+		glyph = "back",
+		name = "LookAgain",
+		onClick = closeConfirm,
+	})
+	Kit.layout(root, layer, function(canvas)
+		card.holder.AnchorPoint = Vector2.new(0.5, 0.5)
+		card.holder.Position = UDim2.fromOffset(canvas.w / 2, canvas.h / 2)
+		card.holder.Size =
+			UDim2.fromOffset(math.min(720, canvas.w - 48), math.min(400, canvas.h - 32))
+	end)
+	Kit.openModal("firstKnockConfirm", closeConfirm, layer)
+	Kit.focus(yes.button)
+	Motion.paperSettle(card.holder, -0.6)
 end
 
 -- The gate notice ("Try again") -----------------------------------------------------------------
@@ -638,8 +761,24 @@ local function update()
 		closeNotice()
 		TravelCard.show(FirstKnockView.LEAVING)
 	end
+	-- CHOOSE pressed with Grab at a display (the server's counter): ask before picking. The first
+	-- view read only sets the baseline, so a late attach never pops an old question.
+	local offerSeq = if typeof(current.offerSeq) == "number" then current.offerSeq else 0
+	if lastOfferSeq ~= nil and offerSeq ~= lastOfferSeq and stage == "MONSTER_CHOICE" then
+		if typeof(current.offer) == "string" then
+			showConfirm(current.offer)
+		end
+	end
+	lastOfferSeq = offerSeq
+	if stage ~= "MONSTER_CHOICE" then
+		closeConfirm() -- chosen (or the stage moved on): the question is answered
+	end
 	local fact = facts(current, stage)
-	local prompt = if rewardLayer or notice then nil else FirstKnockView.prompt(fact)
+	local prompt = if rewardLayer
+			or notice
+			or confirmLayer
+		then nil
+		else FirstKnockView.prompt(fact)
 	showSlip(prompt, stage)
 	chooseFor = fact.display
 	local choosing = prompt ~= nil and fact.display ~= nil

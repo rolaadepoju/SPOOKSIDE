@@ -53,6 +53,10 @@ local EVENTS: { [string]: Contract } = {
 		optional = { rpDelta = "number", platform = "string" },
 	},
 	loadout_saved = { fields = { userId = "number", monster = "string", attack = "string" } },
+	-- A launch monster unlocked (Meta/MonsterRoster): source "starter", "level2"…"level5", once each.
+	monster_unlocked = {
+		fields = { userId = "number", monster = "string", source = "string", level = "number" },
+	},
 	loadout_locked = {
 		fields = { matchId = "string", userId = "number", monster = "string", attack = "string" },
 	},

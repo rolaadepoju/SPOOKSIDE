@@ -40,7 +40,7 @@ A player whose profile is not ready is never routed: `ArrivalRouter` answers `wa
 | `ranked` | eligibility and unmet requirements, rank, RP, peak, season, playable Ranked modes, queue state | Ranked Portal |
 | `customs` | enabled | Customs |
 | `party` | members, leader, invites, queue state | Party |
-| `locker` | saved loadout, owned counts, owned cosmetics by category | Locker |
+| `locker` | saved (equipped) loadout, `roster` (`MonsterRoster.view`: owned, locked with the level each unlocks at, the open choice), owned counts, owned cosmetics by category | Locker |
 | `shop` | `open` and configured product ids/kinds (empty until real products exist) | Shop |
 | `battlePass` | season, tier, XP, next tier XP, premium owned (only with a running pass and the flag) | Battle Pass |
 | `rewards` | daily status, playtime (today's seconds, milestones reached/claimed, reset time), Premium claimed flags, group configured + rewards claimed | Rewards |
@@ -52,6 +52,12 @@ A player whose profile is not ready is never routed: `ArrivalRouter` answers `wa
 Never included: MMR, ledger keys, access codes, private server ids, other players' data (asserted by a spec). Membership (Premium, group) is not shown as a fact because it is only ever verified at claim time.
 
 **Current Game** (2026-10-14): the Hub hosts its own public Casual round (`Casual/HubCasualHost`), and `casual.join` on a Hub enrolls the player in it, or queues them for the next round, on the same server: no teleport, no reservation, no `CasualStore` or `CasualMatchRegistry` listing. The `HubPortal` refresh on the Hub tick was removed (the module stays for dedicated portals). See [[HUB_HOSTED_CASUAL]].
+
+### 2.1 Locker equip and the active round (2026-10-15)
+
+- **Equip** is `loadout.save` (`Platform/Handlers/LoadoutHandlers`): the server validates the catalog, flags and ownership (an unowned monster answers `MONSTER_NOT_OWNED`), saves the profile and shows the monster at once on the player's Hub social body (`Ports.BodyPort` → `Characters/CharacterService.wearSocial`, which never touches a gameplay actor): no rejoin, reset, match or teleport. The Locker book keeps OWNED, PREVIEWED (hover, focus or a tap; never saved), EQUIPPED (stamp) and LOCKED (veiled, "Unlocks at Level N") apart; EQUIP saves the previewed owned monster.
+- **Active round decision: the Locker is read-only while the player is enrolled in their Hub round** (Current Game state `loadout`, `ready`, `playing` or `postmatch`). Monster Select owns the pick until the lock and its READY saves the preferred monster; `loadout.save` answers `MATCH_IN_PROGRESS` (`Platform/RoundGate.lockerBlock`; `actions["loadout.save"]` carries it) and the book says the monster is set for this game. Back in the plaza (social, or queued for the next round) it opens again. On Beginner the Locker intent is refused only while the server's match is in play (Locked → Live); a save before the lock is what that lock uses. No competitive hot-swap is possible.
+- Specs: `tests/Locker.spec.luau`.
 
 **Graduation** (`graduation.complete`, Hub only): the client calls it when the graduation sequence finishes or is dismissed. It sets `Beginner.Graduated` through `PlayerRouting.completeGraduation`, emits `beginner_graduated` once, and answers `GRADUATION_NOT_PENDING` below Level 5 or on a repeat. Until then graduation is *pending* (derived from the profile), so a disconnect simply replays the sequence on the next Hub arrival.
 
@@ -68,6 +74,7 @@ Never included: MMR, ledger keys, access codes, private server ids, other player
 | Next match | After `Closed`, `beginner.next` sends the caller (and, if they lead a party, its Beginner members) to a fresh public Beginner server. Refused mid-match (`MATCH_IN_PROGRESS`). | `HubHandlers` |
 | Tutorial | Stages advance only on server-observed events and live in the profile, so any reconnect resumes at the first unfinished stage. Completing The First Knock also sets `Tutorial.Completed` (`Onboarding.completeAndReward`), so a first-time player is not taught the same basics twice | `Tutorial/TutorialFlow` |
 | HUD | `query.beginner`: status, levels to go, tutorial stage/progress, whether a match runs, and `next` (`tutorial` / `play` / `wait` / `graduate`) | `BeginnerRuntime.view` |
+| Launch roster choices | Level 2 and Level 3 choose the next launch monster (`roster.choose`), Level 4 unlocks the last one, Level 5 owns all four ([[PLAYER_DATA_AND_PROGRESSION]] §2.1). A choice waits while the round is in play and is offered between rounds | `Systems/RosterSystem`, [§3.1](#31-the-unlock-choice-interim-screen) |
 
 ```
 Beginner match: … Live → Ending → … → Rewards (settled + saved) → Closed
@@ -76,6 +83,12 @@ Beginner match: … Live → Ending → … → Rewards (settled + saved) → Cl
                                                                    → Hub arrival: push graduation
                                                                    → client sequence → graduation.complete
 ```
+
+### 3.1 The unlock choice (interim screen)
+
+The Yard's Monster Hall doors will present the Level 2 and Level 3 choices physically (another lane builds that world). Until then `src/client/UI/Screens/Beginner/RosterChoice.luau` (mounted by `BeginnerScreens`) does it on Beginner and local test places: it opens between rounds (match phase Waiting or Closed) when the published roster says a choice is open and available; hover or focus describes a monster, a click, A or a tap picks it, and one candle button names the choice ("Unlock Witch"). "Later" puts it off (a "New monster" slip reopens it, and it opens again after the next round). A place without The First Knock offers the starter the same way ("Start with Ghost").
+
+**Client API for the door presentation:** `src/client/Platform/RosterClient.luau`. Read `RosterClient.pending()` (`{ kind, key, level, options, available }`: which doors are open and whether the choice can be made now), listen with `RosterClient.onChanged(fn)`, play the door beat, then call `RosterClient.choose(monsterId)` (yields; returns `{ ok, code?, data? }`; `data.grants` lists what unlocked, including the Level 4 monster when the Level 3 choice completes the roster). The server re-checks everything.
 
 ## 4. Not built here (other lanes or later)
 

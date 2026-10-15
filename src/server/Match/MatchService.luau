@@ -52,6 +52,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Shared = ReplicatedStorage.Shared
 local Server = ServerScriptService.Server
 local Loadout = require(Shared.Catalog.Loadout)
+local AttackUnlocks = require(Shared.Meta.AttackUnlocks)
 local MapCatalog = require(Shared.Catalog.MapCatalog)
 local ControlSettings = require(Shared.Input.ControlSettings)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
@@ -85,6 +86,7 @@ local PlayerData = require(Server.PlayerData)
 local MatchAdmission = require(Server.Platform.MatchAdmission)
 local PlaceDirectory = require(Server.Platform.PlaceDirectory)
 local PostMatch = require(Server.Platform.PostMatch)
+local RoundGate = require(Server.Platform.RoundGate)
 local RateLimiter = require(Server.Platform.RateLimiter)
 local ProfileService = require(Server.Profile.ProfileService)
 local Remotes = require(Server.Remotes)
@@ -105,10 +107,16 @@ local SCORE_PUBLISH_SECONDS = 0.5
 MatchService.NEXT_ROUND_SECONDS = MatchCycle.NEXT_ROUND_SECONDS
 
 -- `canChoose`: a join-in-progress player may pick a loadout once before playing.
+-- Monster Select (docs/ui/runtime-validation/RUNTIME_UI_V1.md §2): `selection` is the pending pick
+-- (a click, A or tap; never a hover or focus), held for this round only and never saved;
+-- `committed` is what READY confirmed (saved as the player's preferred monster too). The lock
+-- plays the commitment, else the pending pick, else the saved preference, each validated again.
 type Member = KeepThePumpkinResult.RosterEntry & {
 	loadout: Loadout.Loadout,
 	canChoose: boolean,
 	ready: boolean?,
+	selection: Loadout.Loadout?,
+	committed: Loadout.Loadout?,
 }
 
 -- A Hub's public Casual host (Casual/HubCasualHost). Called on the match thread; must not yield.
@@ -178,9 +186,9 @@ local settler = PlayerSettlement.new({
 	end,
 })
 
+-- Owned monsters (Meta/MonsterRoster), attacks and skins: only owned monsters can be played.
 local function ownershipOf(userId: number): Loadout.Ownership
-	local profile = ProfileService.load(userId)
-	return { attacks = profile.Inventory.Attacks, skins = profile.Inventory.Skins }
+	return AttackUnlocks.ownership(ProfileService.load(userId))
 end
 
 -- The loadout a player plays with: `requested` if given and still valid, else their saved one if
@@ -405,12 +413,10 @@ end
 -- Locks every loadout and applies it to the gameplay body.
 local function lockLoadouts()
 	for userId, member in roster do
-		-- A writable profile holds the latest pick (this match's remote or the platform's
-		-- loadout.save, e.g. the Beginner first pick). A read-only profile cannot save, so its
-		-- in-match pick lives only on the member (review P2-2).
-		member.loadout = if ProfileService.status(userId) == "readOnly"
-			then resolveLoadout(userId, member.loadout)
-			else resolveLoadout(userId)
+		-- What READY committed, else the pending pick (the timer ran out before READY), else the
+		-- saved preference; each validated again against what the player owns now. Both live on
+		-- the member, so a read-only profile that cannot save still plays its pick (review P2-2).
+		member.loadout = resolveLoadout(userId, member.committed or member.selection)
 		member.monster = member.loadout.monster
 		member.attack = member.loadout.attack
 		applyToBody(userId, member.loadout)
@@ -451,7 +457,21 @@ local function placeAtStart()
 	end
 end
 
--- Remote: a player asks for a loadout. Applied to the body right away during warm-up.
+-- The player's preferred (Locker-equipped) monster becomes `loadout` (refused silently for a
+-- read-only profile: its pick still plays this round from the member).
+local function savePreference(userId: number, loadout: Loadout.Loadout)
+	ProfileService.port().update(userId, function(profile)
+		profile.Loadout.Monster = loadout.monster
+		profile.Loadout.Attack = loadout.attack
+		profile.Loadout.Skin = loadout.skin
+		return nil
+	end)
+end
+
+-- Remote: Monster Select's pick (UX/MonsterSelectView: a click, A or tap; hover and focus never
+-- reach the server). Before the lock it is only the pending selection: validated (an unowned
+-- monster is refused), held for this round, never saved and never put on the body; READY commits
+-- it. For a join-in-progress player it is their JUMP IN: committed and played at once.
 local function onRequestLoadout(player: Player, payload: unknown): (boolean, string?)
 	if not RateLimiter.take(limiter, player.UserId, "loadout", time()) then
 		return false, "rateLimited"
@@ -472,26 +492,26 @@ local function onRequestLoadout(player: Player, payload: unknown): (boolean, str
 	if not loadout then
 		return false, rejection
 	end
-	-- Saved as the player's preference (refused silently for read-only profiles).
-	ProfileService.port().update(player.UserId, function(profile)
-		profile.Loadout.Monster = loadout.monster
-		profile.Loadout.Attack = loadout.attack
-		profile.Loadout.Skin = loadout.skin
-		return nil
-	end)
-	member.loadout = loadout
-	if joining then
-		member.canChoose = false
-		member.monster = loadout.monster
-		member.attack = loadout.attack
+	if not joining then
+		member.selection = loadout
+		return true, nil
 	end
+	savePreference(player.UserId, loadout)
+	member.committed = loadout
+	member.loadout = loadout
+	member.canChoose = false
+	member.monster = loadout.monster
+	member.attack = loadout.attack
 	applyToBody(player.UserId, loadout)
 	return true, nil
 end
 
--- Remote: the player is happy with their pick (F-06). Only during the loadout phase; it can only
--- ever shorten the timer (Staging.loadoutDeadline), never extend it.
-local function onReady(player: Player, _payload: unknown): (boolean, string?)
+-- Remote: READY (F-06). Only during the loadout phase; it can only ever shorten the timer
+-- (Staging.loadoutDeadline), never extend it. READY is the confirmation: it commits the monster
+-- the player selected (the payload, validated: an unowned monster is refused and nothing changes;
+-- without one, the pending selection or the saved preference) for THIS round, makes it their
+-- preferred monster (saved; the Locker shows it) and shows it on their body now.
+local function onReady(player: Player, payload: unknown): (boolean, string?)
 	if not RateLimiter.take(limiter, player.UserId, "loadout", time()) then
 		return false, "rateLimited"
 	end
@@ -503,9 +523,40 @@ local function onReady(player: Player, _payload: unknown): (boolean, string?)
 	if current.phase ~= "Loadout" then
 		return false, "locked"
 	end
+	local chosen: Loadout.Loadout? = member.selection
+	if payload ~= nil then
+		local loadout, rejection = LoadoutRequest.validate(
+			payload,
+			current.phase,
+			false,
+			ownershipOf(player.UserId),
+			disabled()
+		)
+		if not loadout then
+			return false, rejection
+		end
+		chosen = loadout
+	end
+	local committed = resolveLoadout(player.UserId, chosen)
+	member.selection = committed
+	member.committed = committed
+	member.loadout = committed
+	savePreference(player.UserId, committed)
+	applyToBody(player.UserId, committed)
 	member.ready = true
 	publish(nil)
 	return true, nil
+end
+
+-- Whether `userId` is in this server's round while it is being played (Locked → Live). Their
+-- loadout is locked then, and roster unlock choices wait until the round is over.
+function MatchService.inPlay(userId: number): boolean
+	local current = state
+	local member = roster[userId]
+	return current ~= nil
+		and member ~= nil
+		and member.leftAt == nil
+		and RoundGate.inPlay(current.phase)
 end
 
 -- Remote: comfort and accessibility settings. Sanitized; never affects gameplay.

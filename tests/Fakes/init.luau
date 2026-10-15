@@ -378,11 +378,18 @@ function Fakes.profiles(ProfileSchema: any)
 		return profile
 	end
 	-- A returning player: The First Knock is done (Onboarding version 1), so routing follows the
-	-- level exactly as before the tutorial existed. Most specs are about these players.
+	-- level exactly as before the tutorial existed, and they own the whole launch roster (as every
+	-- profile from before roster progression does, ProfileMigrations step 3). Most specs are about
+	-- these players; roster specs build new players with `addNew`.
 	function self.add(userId: number, mutate: ((any) -> ())?)
 		return self.addNew(userId, function(profile)
 			profile.Onboarding.TutorialVersionCompleted = 1
 			profile.Onboarding.TutorialRewardVersionClaimed = 1
+			for _, monster in { "werewolf", "witch", "ghost", "skeleton" } do
+				profile.Inventory.Monsters[monster] = true
+				profile.Roster.Unlocked[monster] = "legacy"
+			end
+			profile.Roster.Grandfathered = true
 			if mutate then
 				mutate(profile)
 			end
@@ -406,6 +413,20 @@ function Fakes.profiles(ProfileSchema: any)
 		end
 		self.commits += 1
 		self.dirty[userId] = nil
+		return true
+	end
+	return self
+end
+
+-- The player's character on this server: records every social-body change. `social[userId] = false`
+-- makes that player a gameplay actor (nothing is worn).
+function Fakes.bodies()
+	local self: any = { worn = {}, social = {} }
+	self.wearSocial = function(userId: number, monster: string, skin: string)
+		if self.social[userId] == false then
+			return false
+		end
+		table.insert(self.worn, { userId = userId, monster = monster, skin = skin })
 		return true
 	end
 	return self
@@ -468,6 +489,7 @@ function Fakes.context(options: { [string]: any }?)
 		reports = opts.reports or Fakes.reports(),
 		feedback = opts.feedback or Fakes.feedback(),
 		leaderboards = opts.leaderboards or Fakes.leaderboards(),
+		bodies = opts.bodies or Fakes.bodies(),
 	}
 end
 
@@ -560,6 +582,7 @@ function Fakes.platform(options: { [string]: any }?)
 		require(Platform.Handlers.LoadoutHandlers).routes(),
 		require(Platform.Handlers.FeedbackHandlers).routes(),
 		require(Platform.Handlers.TutorialHandlers).routes(),
+		require(Platform.Handlers.RosterHandlers).routes(),
 	})
 	-- A Hub hosts its own public Casual rotation (pass `casualHost = false` for a Hub without one).
 	if server.role == "Hub" and opts.casualHost ~= false then

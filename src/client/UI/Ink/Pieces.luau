@@ -425,6 +425,44 @@ function Pieces.doorway(o: DoorwayOptions): Shapes.Shape
 	return shape
 end
 
+-- A locked doorway (the launch roster, Meta/MonsterRoster): a night veil over the card with the
+-- lock and the line saying when it unlocks ("Unlocks at Level 2"). The card underneath stays
+-- previewable; only selecting it is refused. `width` is the card's width in pixels.
+function Pieces.lockVeil(holder: GuiObject, line: string, width: number): Frame
+	local veil = Instance.new("Frame")
+	veil.Name = "LockVeil"
+	veil.BackgroundColor3 = Theme.surface.scrim
+	veil.BackgroundTransparency = 0.38
+	veil.BorderSizePixel = 0
+	veil.Size = UDim2.fromScale(1, 1)
+	veil.ZIndex = 7
+	veil:SetAttribute("TempArt", "lockVeil")
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0, 8)
+	round.Parent = veil
+	veil.Parent = holder
+	local lockSize = math.clamp(math.floor(width * 0.24), 18, 40)
+	local lock = Icons.new("lock", lockSize, veil, Theme.text.onNight)
+	lock.AnchorPoint = Vector2.new(0.5, 0.5)
+	lock.Position = UDim2.fromScale(0.5, 0.38)
+	lock.ZIndex = 8
+	local label = Type.label({
+		parent = veil,
+		text = line,
+		role = Theme.type.caption,
+		size = math.clamp(math.floor(width * 0.1), 11, 16),
+		color = Theme.text.onNight,
+		align = Enum.TextXAlignment.Center,
+		box = UDim2.new(1, -8, 0.3, 0),
+		position = UDim2.new(0, 4, 0.54, 0),
+		wrap = true,
+		shadow = true,
+		name = "UnlockLine",
+	})
+	label.ZIndex = 8
+	return veil
+end
+
 -- The one attack card (paper): icon tile with its signal stripe, name, one line, carrier tag.
 function Pieces.attackCard(
 	parent: Instance,

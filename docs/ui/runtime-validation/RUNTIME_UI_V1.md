@@ -29,9 +29,9 @@ below claims in-engine verification. §7 is the Studio checklist that still has 
 | Layout (every major rect) | `UX/UiLayout` + `Kit.layout` / `Kit.place` | the device safe area (`ScreenInsets = CoreUISafeInsets`) |
 | Hub: your corner + Settings seal | `Screens/HubScreen.luau` | `query.hub` profile (`UX/HubViews.corner`) |
 | Gate Ticket (Current Game) | `Screens/Hub/GateTicket.luau`, `UX/GateTicketView` | `SpkData.CurrentGame` (`primary`/`secondary` action ids) |
-| Index tabs + books (Locker, Rewards, Profile, Ranked) | `Screens/Hub/Books.luau`, `UX/HubViews` | `query.hub`; claims via `reward.daily` / `reward.playtime`; picks via `loadout.save` |
+| Index tabs + books (Locker, Rewards, Profile, Ranked) | `Screens/Hub/Books.luau`, `UX/HubViews`, `UX/RosterView` | `query.hub` (locker `roster`); claims via `reward.daily` / `reward.playtime`; EQUIP via `loadout.save` (live on the plaza body) |
 | Settings, Feedback | `Screens/SettingsPanel.luau` (`UX/SettingsView`), `Screens/FeedbackPanel.luau` | `Input/ControlSettings`; `feedback.submit` |
-| Monster select (hero, one attack card, rail, READY) | `Screens/Match/MonsterSelect.luau`, `UX/MonsterSelectView` | `RequestLoadout`, `ReadyUp`; PICKED follows the body's `mon` |
+| Monster select (hero, one attack card, rail, READY) | `Screens/Match/MonsterSelect.luau`, `UX/MonsterSelectView` | `RequestLoadout` (pending selection), `ReadyUp` (commits the selection); `SpkData.Roster` (owned / locked) |
 | Keep HUD (strip, objective, Lit Fuse, tips, actions) | `Screens/Match/KeepHud.luau`, `UX/KeepHudView` | `MatchState` Scores, Carrier, PhaseEndsAt (no ScoreTarget: Keep is timer-based since 2026-10-14); objective `fuse` |
 | Touch actions (right thumb) | `KeepHud` (InputBinding `UIButton` under each server-built InputAction) | `Settings.MobileButtonSize` |
 | Action cooldowns: READY or NOT READY on Dash, Grab/Throw and the Monster Attack (§8) | `UI/Ink/ActionCooldown` (dial + tracker), `Screens/Match/ActionWatch`, `UX/ActionCooldownView` | body `dCd`, `abCd`, `lockEnd`, stun/ragdoll/attack state; pumpkin `holder`, `locked`, `noGrab`; `GameplayInput.Enabled`; `Gameplay/Simulation.clock()` |
@@ -56,6 +56,8 @@ podium cards, text scoreboard and reward list, and the Hub's use of the travel c
 - **Menus** (`UI/Kit`): a blocking menu pauses `GameplayInput` (as before), takes B as Back, and now
   also hides the Roblox touch controls (`GuiService.TouchControlsEnabled`) until the last menu closes.
   On a Hub the plaza players (social, queued, still choosing) have gameplay input off.
+- **Monster Select semantics** (2026-10-15, `UX/MonsterSelectView`, `tests/MonsterSelect.spec.luau`): HOVER IS NOT SELECTION, FOCUS IS NOT SELECTION. Mouse hover, controller focus and LB / RB browsing only preview (the hero, tagged PREVIEW); a click, A or a tap selects (the SELECTED card and caption); previewing others afterwards never changes the selection; READY (Y) commits the selected monster: `ReadyUp` carries it, the server commits it for this round and saves it as the preferred (Locker-equipped) monster. No "are you sure". Locked monsters (the launch roster) are veiled with "Unlocks at Level N", previewable, never selectable; the server refuses them too. The settled selection also goes to the server (`RequestLoadout`, never saved, never worn) so the lock plays it if the timer runs out before READY; it survives tucking the Hub select away. JUMP IN (and B) on the quick select commits it. The old PICKED stamp (the body's monster) is gone.
+- **Locker** (2026-10-15): OWNED / PREVIEWED / EQUIPPED / LOCKED kept apart; EQUIP saves the previewed owned monster and the plaza body wears it at once; read-only while the player is in their round ([[HUB_AND_BEGINNER]] §2.1).
 - **Focus contracts** (`UX/SliceFocusMaps`): HUB-01 is the ticket + tab row + Settings seal; LS-01,
   LS-01-HUB, JIP-01, PM-10, PM-20, PM-40 and ST-01 are built and applied by `Ink/Focus.apply`.
 
@@ -84,7 +86,7 @@ test the pure rules the screens follow, not the rendered GuiObjects.
 | 16 | No numeric heat | MatchUi "Lit Fuse never shows a number" |
 | 17 | Exactly the canonical attack per monster | MatchUi "exactly the canonical attack" |
 | 18 | Ready flow works | MatchUi "the Ready flow still works" |
-| 19 | Selection stays synchronized | MatchUi "stays synchronized with the server's applied pick" |
+| 19 | Preview, selection and READY stay apart | MatchUi "keeps the preview, the selection and READY's commitment apart"; MonsterSelect.spec (rapid check) |
 | 20 | Top 3 gets real placement data | MatchUi "Top 3 receives real placement data" |
 | 21 | Scoreboard highlights YOU | MatchUi "exactly one YOU row" |
 | 22 | Rewards use settled data | MatchUi "settled result only, and never double up" |

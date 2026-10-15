@@ -1,17 +1,23 @@
 --!strict
 -- loadout.save and settings.update: the two profile preferences a player changes outside a match
--- (the Hub Locker and settings screen, the Beginner first pick). Everything is validated here
--- against server state: catalog, ownership and flags for a loadout (Catalog/Loadout), ranges for
--- settings (Input/ControlSettings). A match locks the saved loadout at its next lock; nothing here
--- changes a running match.
+-- (the Hub Locker and the settings screen). Everything is validated here against server state:
+-- catalog, ownership (only owned monsters: Meta/MonsterRoster) and flags for a loadout
+-- (Catalog/Loadout), ranges for settings (Input/ControlSettings).
+--
+-- The Locker equip (docs/architecture/HUB_AND_BEGINNER.md §2.1): validated, saved, then shown at
+-- once on the player's Hub social body (Ports.BodyPort): no rejoin, reset, match or teleport. It is
+-- refused while the player's own round holds their pick (Platform/RoundGate: never a competitive
+-- hot-swap); a match uses the saved loadout at its next lock.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Loadout = require(Shared.Catalog.Loadout)
+local AttackUnlocks = require(Shared.Meta.AttackUnlocks)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local ControlSettings = require(Shared.Input.ControlSettings)
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
+local RoundGate = require(script.Parent.Parent.RoundGate)
 
 type Server = PlatformServer.Server
 
@@ -40,12 +46,21 @@ function LoadoutHandlers.routes(): { [string]: any }
 				end
 				local loadout: Loadout.Loadout =
 					{ monster = payload.monster, attack = payload.attack, skin = payload.skin }
-				local ownership: Loadout.Ownership =
-					{ attacks = profile.Inventory.Attacks, skins = profile.Inventory.Skins }
-				local rejection =
-					Loadout.check(loadout, ownership, FeatureFlags.disabledSet(server.live.flags))
+				local rejection = Loadout.check(
+					loadout,
+					AttackUnlocks.ownership(profile),
+					FeatureFlags.disabledSet(server.live.flags)
+				)
 				if rejection then
-					return { ok = false, code = "REQUEST_INVALID", data = { reason = rejection } }
+					return {
+						ok = false,
+						code = ErrorCodes.fromReason("loadout", rejection),
+						data = { reason = rejection },
+					}
+				end
+				local blocked = RoundGate.lockerBlock(server, userId)
+				if blocked then
+					return ErrorCodes.fail(blocked)
 				end
 				local ok = ctx.profiles.update(userId, function(live)
 					live.Loadout.Monster = loadout.monster
@@ -61,7 +76,9 @@ function LoadoutHandlers.routes(): { [string]: any }
 					monster = loadout.monster,
 					attack = loadout.attack,
 				})
-				return ErrorCodes.ok({ loadout = loadout })
+				-- The social body wears it now (a gameplay actor never changes here).
+				local worn = ctx.bodies.wearSocial(userId, loadout.monster, loadout.skin)
+				return ErrorCodes.ok({ loadout = loadout, worn = worn })
 			end,
 		},
 		["settings.update"] = {

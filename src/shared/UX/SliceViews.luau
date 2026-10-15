@@ -34,6 +34,11 @@ local ERRORS: { [string]: string } = {
 	QUEUE_NOT_ELIGIBLE = "Not unlocked yet.",
 	QUEUE_MODE_UNAVAILABLE = "That mode isn't open right now.",
 	CASUAL_IN_MATCH = "You're in a game right now.",
+	MATCH_IN_PROGRESS = "Your monster is set for this game. Change it after.",
+	-- The launch roster (Meta/MonsterRoster).
+	MONSTER_NOT_OWNED = "That monster is still locked.",
+	ROSTER_NO_CHOICE = "No new monster to choose right now.",
+	ALREADY_OWNED = "You already have that one.",
 	-- Player feedback (docs/platform/PLAYER_FEEDBACK_SYSTEM.md). A failed send is never "received".
 	FEEDBACK_INVALID = "That didn't send. Pick a category and try again.",
 	FEEDBACK_EMPTY = "Tell us a little more first.",

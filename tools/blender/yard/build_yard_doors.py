@@ -139,7 +139,7 @@ def door_witch():
     brim = K.deform(K.cyl(4.2, 4.2, 0.35, 20), taper=(1.0, 0.75))
     frame.add(brim, "ink_shingle", (0, -0.4, h + 0.9), (6, 0, 0))
     cone = K.deform(K.cyl(2.9, 0.18, 6.5, 14), lean=(1.4, 0.4), twist=25)
-    frame.add(cone, "ink_shingle", (0, 0.2, h + 1.0))
+    frame.add(cone, "ink_shingle", (0, 0.2, h + 1.0 + 3.25))  # cyl is centred on its location
     frame.add(K.deform(K.cyl(2.95, 2.75, 0.7, 14), lean=(0.1, 0)), "door_plum", (0, 0.2, h + 1.4))  # hat band
     frame.add(K.box(0.9, 0.2, 0.7, bevel=0.05), "old_gold", (0, -2.55, h + 1.45))  # buckle
     # Charms hanging from the brim: little curls and a candle bauble on threads.
@@ -153,7 +153,7 @@ def door_witch():
     arch = arch_points(w + 0.2, h, 1.0, 12)
     frame.add(K.tube(arch, 0.22, 7), "door_plum", (0, -0.5, 0))
     frame.add(K.box(w + 0.6, 1.0, 0.3, bevel=0.05), "aged_cream", (0, 0, 0.15))
-    window(frame, 0, h + 2.3, -2.4, 0.45)
+    window(frame, 0.2, h + 2.6, -2.2, 0.45)
     plank_leaf(leaf, w, h, "door_plum", rise=0.8, planks=3)
     leaf.add(K.curl(0.25, 0.45, 0.07, turns=1.2, sides=6), "old_gold", (w * 0.5, -0.25, h * 0.72), (90, 0, 0))
     return frame, leaf
@@ -178,7 +178,7 @@ def door_ghost():
         drip = [Vector((side * (w / 2 + 1.1), -0.5, h * 0.55)), Vector((side * (w / 2 + 1.25), -0.6, h * 0.35)), Vector((side * (w / 2 + 1.15), -0.55, h * 0.22))]
         frame.add(K.tube(drip, [0.22, 0.16, 0.2], 6), "bone_stone")
     # A wispy glow ring inside the arch (teal-cream window of light).
-    halo = [Vector(p.x * 0.86, -0.7, p.z * 0.96 + 0.1) for p in pts[3:22]]
+    halo = [Vector((p.x * 0.86, -0.7, p.z * 0.96 + 0.1)) for p in pts[3:22]]
     frame.add(K.tube(halo, 0.08, 6), "candle_glow")
     frame.add(K.box(w + 0.8, 1.0, 0.25, bevel=0.06), "aged_cream", (0, 0, 0.12))
     # The leaf: one rounded, slightly warped slab (no planks), with a soft porthole.
@@ -317,9 +317,9 @@ def main():
         }
     gf, gl, gr = grad_gate()
     gx = 0
-    gate = build_object(gf, mat, (gx, 14, 0))
-    lleaf = build_object(gl, mat, (gx - 5.0, 14 - 0.1, 0))
-    rleaf = build_object(gr, mat, (gx + 5.0, 14 - 0.1, 0))
+    gate = build_object(gf, mat, (gx, 34, 0))
+    lleaf = build_object(gl, mat, (gx - 5.0, 34 - 0.1, 0))
+    rleaf = build_object(gr, mat, (gx + 5.0, 34 - 0.1, 0))
     placed.append(("YARD_GradGate", gate, [lleaf, rleaf]))
     manifest["doors"]["YARD_GradGate"] = {
         "frame": gate.name, "leaves": [lleaf.name, rleaf.name],
@@ -345,9 +345,9 @@ def main():
         next(n for n in ground.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Roughness"].default_value = 1.0
     lamp = K.warm_light((0, -14, 9), energy=2600, radius=2.0)
     lamp.data.color = (1.0, 0.82, 0.58)
-    K.render("YARD_Doors_Front", (0, -46, 8.5), (0, 0, 5.5), lens=40)
-    K.render("YARD_Doors_ThreeQuarter", (22, -36, 12), (0, 0, 5), lens=40)
-    K.render("YARD_GradGate", (8, -16, 8), (0, 14, 6), lens=35)
+    K.render("YARD_Doors_Front", (0, -62, 9), (0, 0, 6), lens=40)
+    K.render("YARD_Doors_ThreeQuarter", (30, -48, 14), (0, 0, 5), lens=40)
+    K.render("YARD_GradGate", (8, 4, 8), (0, 34, 6), lens=35)
     # The design sheet: the same lineup as pure silhouettes against a moonlit sky.
     sil = bpy.data.materials.new("M_Silhouette")
     sil.use_nodes = True
@@ -361,7 +361,7 @@ def main():
             o.data.materials[0] = sil
     bpy.context.scene.world.node_tree.nodes.get("Background").inputs["Color"].default_value = (0.32, 0.27, 0.42, 1)
     K.RENDER_DIR = REFERENCE_DIR
-    K.render("MonsterDoors_DesignSheet", (0, -46, 8.5), (0, 0, 5.5), lens=40)
+    K.render("MonsterDoors_DesignSheet", (0, -62, 9), (0, 0, 6), lens=40)
     for _name, frame, leaves in placed:
         for o in [frame] + leaves:
             o.data.materials[0] = saved[o.name]

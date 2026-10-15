@@ -12,7 +12,8 @@
 --   Grabbed        the pumpkin's holder became the runner
 --   Quick/Heavy    a throw by the runner (the simulation's release hook), split by its charge
 --   FuseBurst      the pumpkin's burstAt changed (the real Lit Fuse burst)
---   (pick)         Grab pressed on a display's mat: TutorialSessions.pick validates and equips
+--   (offer)        Grab pressed on a display's mat: the client asks "START WITH GHOST?"; only its
+--                  YES sends tutorial.pickMonster (TutorialSessions.pick validates and equips)
 --   AttackUsed     the runner's abAt changed after the lesson began (no hit needed: Ghost)
 --   BellRang       the final test's clock ran out; the real Keep score is passed in
 --
@@ -91,6 +92,10 @@ type Run = {
 	gateSent: boolean,
 	dashSealed: boolean, -- the dash gate shut behind the runner (the yard holds a burst)
 	arenaSealed: boolean, -- the arena gate shut while the final clock runs
+	-- The Monster Hall: the display the runner last pressed CHOOSE at, and a counter so the client
+	-- opens its confirmation once per press (the pick itself is only ever tutorial.pickMonster).
+	offer: string?,
+	offerSeq: number,
 	connections: { RBXScriptConnection },
 }
 
@@ -172,6 +177,23 @@ end
 
 -- Stage entry: what the world does when the runner reaches each stage ---------------------------
 
+-- The confirmed starter, worn as the attack lesson begins (the presentation reskins from these
+-- attributes). The pick came through tutorial.pickMonster and is already saved and owned.
+local function wear(run: Run)
+	local current = session()
+	local monster = current and current.flow.monster
+	local loadout = if monster then Loadout.defaultFor(monster) else nil
+	local player = Players:GetPlayerByUserId(run.userId)
+	local body = player and player.Character
+	if loadout and body then
+		body:SetAttribute("mon", loadout.monster)
+		body:SetAttribute("atk", loadout.attack)
+		body:SetAttribute("skn", loadout.skin)
+		body:SetAttribute("abCd", 0)
+		cue(run, "chosen")
+	end
+end
+
 local function enter(run: Run, stage: string)
 	run.stageSeen = stage
 	setState("Stage", stage)
@@ -187,6 +209,8 @@ local function enter(run: Run, stage: string)
 		homePumpkin("GRAB")
 		openGate("Hall", true)
 	elseif stage == "MONSTER_ATTACK" then
+		run.offer = nil
+		wear(run)
 		local actor = actorOf(run.userId)
 		local at = actor and actor.model:GetAttribute("abAt")
 		run.attackBaseline = if typeof(at) == "number" then at else 0
@@ -247,26 +271,11 @@ local function knock(run: Run)
 	end)
 end
 
-local function pick(run: Run, monster: string)
-	local server = platform()
-	if not server then
-		return
-	end
-	local reply = TutorialSessions.pick(server, run.userId, monster)
-	if not reply.ok then
-		return
-	end
-	local loadout = reply.data.loadout
-	local player = Players:GetPlayerByUserId(run.userId)
-	local body = player and player.Character
-	if body then
-		-- The chosen monster, worn now (the presentation reskins from these attributes).
-		body:SetAttribute("mon", loadout.monster)
-		body:SetAttribute("atk", loadout.attack)
-		body:SetAttribute("skn", loadout.skin)
-		body:SetAttribute("abCd", 0)
-	end
-	cue(run, "chosen")
+-- CHOOSE at a display: the client asks "START WITH GHOST?" (TutorialScreens); nothing is picked
+-- here. A permanent choice is only ever the confirmation's YES (tutorial.pickMonster).
+local function offer(run: Run, monster: string)
+	run.offer = monster
+	run.offerSeq += 1
 end
 
 -- The runner's body: Grab presses (knock, choose), attack activations ---------------------------
@@ -290,7 +299,7 @@ local function bindBody(run: Run, character: Model)
 			if press and press.kind == "knock" then
 				knock(run)
 			elseif press and press.kind == "pick" then
-				pick(run, press.monster)
+				offer(run, press.monster)
 			end
 		end)
 	)
@@ -477,6 +486,8 @@ local function newRun(userId: number): Run
 		gateSent = false,
 		dashSealed = false,
 		arenaSealed = false,
+		offer = nil,
+		offerSeq = 0,
 		connections = {},
 	}
 end
@@ -688,6 +699,8 @@ local function viewFor(userId: number): { [string]: any }?
 		view.cueAt = run.cueAt
 		view.door = run.door
 		view.running = run.finalRunning
+		view.offer = run.offer
+		view.offerSeq = run.offerSeq
 		view.resetLocked = current ~= nil and FirstKnockFlow.resetLocked(current.flow)
 		if current and current.completion == "committed" then
 			view.rewards = current.rewards or {}

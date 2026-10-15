@@ -9,6 +9,8 @@
 --             there), and on live servers only allow-listed developers (Profile/DevTestProfile) in
 --             the private dev universe. Everyone else is ignored silently.
 --   allow     one command per MIN_INTERVAL seconds per user.
+--   test-level2 / test-level3 / test-level4   the launch roster's unlock path (Profile/
+--             DevLevelProfile: the speaker's own profile, guarded like the tutorial tools)
 --   tutorial-status / tutorial-reset / tutorial-complete   The First Knock's dev tools
 --             (Profile/DevTutorialProfile: the speaker's own profile, guarded like test-level5)
 --   test-mastery / test-mastery-near / test-mastery-reset   the Mastery candles dev tools
@@ -22,6 +24,7 @@
 --             or other players' data.
 
 local Server = script.Parent.Parent
+local DevLevelProfile = require(Server.Profile.DevLevelProfile)
 local DevMasteryProfile = require(Server.Profile.DevMasteryProfile)
 local DevTestProfile = require(Server.Profile.DevTestProfile)
 local DevTutorialProfile = require(Server.Profile.DevTutorialProfile)
@@ -29,6 +32,7 @@ local DevTutorialProfile = require(Server.Profile.DevTutorialProfile)
 export type Command =
 	{ kind: "status" }
 	| { kind: "level5" }
+	| { kind: "level", level: number }
 	| { kind: "short" }
 	| { kind: "tutorial", action: DevTutorialProfile.Action }
 	| { kind: "mastery", action: DevMasteryProfile.Action }
@@ -47,6 +51,8 @@ export type StatusFacts = {
 	owned: boolean, -- this server holds the profile's session
 	level: number?,
 	graduated: boolean?,
+	-- The launch roster in a few words (DevLevelProfile.rosterLine).
+	roster: string?,
 	-- Hub only: the speaker's part in this server's public Casual rotation.
 	casual: {
 		state: string,
@@ -75,9 +81,10 @@ DevCommands.INTENTS = table.freeze({
 	["ranked.cancel"] = true,
 })
 
-DevCommands.HELP = "SPK commands: /spk status, /spk test-level5, /spk short, "
-	.. "/spk tutorial-status, /spk tutorial-reset, /spk tutorial-complete, "
-	.. "/spk test-mastery, /spk test-mastery-near, /spk test-mastery-reset, /spk help"
+DevCommands.HELP = "SPK commands: /spk status, /spk test-level2, /spk test-level3, "
+	.. "/spk test-level4, /spk test-level5, /spk short, /spk tutorial-status, "
+	.. "/spk tutorial-reset, /spk tutorial-complete, /spk test-mastery, "
+	.. "/spk test-mastery-near, /spk test-mastery-reset, /spk help"
 DevCommands.SHORT_SECONDS = 20 -- `/spk short`: the running Live phase ends this soon
 
 function DevCommands.parse(text: string): Command
@@ -102,6 +109,8 @@ function DevCommands.parse(text: string): Command
 		return { kind = "status" }
 	elseif word == DevTestProfile.COMMAND then
 		return { kind = "level5" }
+	elseif DevLevelProfile.COMMANDS[word] then
+		return { kind = "level", level = DevLevelProfile.COMMANDS[word] }
 	elseif word == "short" then
 		return { kind = "short" }
 	elseif DevTutorialProfile.COMMANDS[word] then
@@ -186,6 +195,9 @@ function DevCommands.statusText(facts: StatusFacts): string
 	end
 	if facts.graduated ~= nil then
 		table.insert(parts, "graduated " .. tostring(facts.graduated))
+	end
+	if facts.roster then
+		table.insert(parts, facts.roster)
 	end
 	local casual = facts.casual
 	if casual then

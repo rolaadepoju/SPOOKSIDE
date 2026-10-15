@@ -84,6 +84,8 @@ local CODES = {
 	"ALREADY_OWNED",
 	"COSMETIC_NOT_OWNED",
 	"COSMETIC_INVALID",
+	"MONSTER_NOT_OWNED", -- a loadout names a monster the player has not unlocked
+	"ROSTER_NO_CHOICE", -- roster.choose with no unlock choice open (or a monster not on offer)
 	-- Moderation
 	"REPORT_INVALID",
 	-- Player feedback (Platform/FeedbackPolicy)
@@ -211,6 +213,15 @@ MAP.report = {
 	duplicate = "REPORT_INVALID",
 	dailyCap = "RATE_LIMITED",
 }
+MAP.roster = {
+	unknownMonster = "REQUEST_INVALID",
+	noChoicePending = "ROSTER_NO_CHOICE",
+	notOffered = "ROSTER_NO_CHOICE",
+	alreadyOwned = "ALREADY_OWNED",
+}
+MAP.loadout = {
+	monsterNotOwned = "MONSTER_NOT_OWNED",
+}
 MAP.locker = {
 	unknownSlot = "COSMETIC_INVALID",
 	unknownCosmetic = "COSMETIC_INVALID",
@@ -230,6 +241,8 @@ local DEFAULTS: { [string]: Code } = {
 	unlock = "UNLOCK_NOT_ELIGIBLE",
 	locker = "COSMETIC_INVALID",
 	report = "REPORT_INVALID",
+	roster = "ROSTER_NO_CHOICE",
+	loadout = "REQUEST_INVALID",
 }
 
 local ErrorCodes = {}

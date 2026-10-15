@@ -14,13 +14,16 @@ local MasteryConfig = require(script.Parent.MasteryConfig)
 local MatchRewardConfig = require(script.Parent.MatchRewardConfig)
 local MetaRewardConfig = require(script.Parent.MetaRewardConfig)
 local PassConfig = require(script.Parent.PassConfig)
+local RosterUnlockConfig = require(script.Parent.RosterUnlockConfig)
 local Tuning = require(script.Parent.Tuning)
 local TutorialRewardConfig = require(script.Parent.TutorialRewardConfig)
 
 local EconomyConfig = {}
 
 -- econ-2: adds the one-time First Knock welcome reward (TutorialRewardConfig, PLACEHOLDER).
-EconomyConfig.VERSION = "econ-2-baseline-candidate"
+-- econ-3: the welcome XP is a third of Level 1 → 2, and the launch roster unlocks by level at no
+-- cost (RosterUnlockConfig).
+EconomyConfig.VERSION = "econ-3-baseline-candidate"
 
 EconomyConfig.DOMAINS = table.freeze({
 	AccountProgression = AccountProgression,
@@ -32,6 +35,7 @@ EconomyConfig.DOMAINS = table.freeze({
 	ChallengeConfig = ChallengeConfig,
 	CosmeticPricing = CosmeticPricing,
 	TutorialRewardConfig = TutorialRewardConfig,
+	RosterUnlockConfig = RosterUnlockConfig,
 } :: { [string]: any })
 
 local function checkAmounts(problems: { string }, label: string, value: any)
@@ -185,6 +189,32 @@ function EconomyConfig.validate(domains: { [string]: any }?): { string }
 	end
 	if (welcome.xp or 0) >= account.LEVEL_TABLE[1] then
 		table.insert(problems, "TutorialRewardConfig: WELCOME xp must stay below one level")
+	end
+
+	-- The launch roster is earned by playing: free, one starter, a choice per choice level, the
+	-- last one by itself, and complete at graduation.
+	local roster = d.RosterUnlockConfig
+	if roster then
+		if roster.COINS ~= 0 or roster.ROBUX ~= 0 then
+			table.insert(problems, "RosterUnlockConfig: launch monsters cost no Coins or Robux")
+		end
+		if roster.COMPLETE_LEVEL ~= account.GRADUATION_LEVEL then
+			table.insert(problems, "RosterUnlockConfig: the roster completes at graduation")
+		end
+		local last = 1
+		for _, level in roster.CHOICE_LEVELS do
+			if level <= last then
+				table.insert(problems, "RosterUnlockConfig: CHOICE_LEVELS must rise from Level 2")
+				break
+			end
+			last = level
+		end
+		if roster.FINAL_LEVEL <= last or roster.FINAL_LEVEL > roster.COMPLETE_LEVEL then
+			table.insert(problems, "RosterUnlockConfig: FINAL_LEVEL comes after the choices")
+		end
+		if #roster.LAUNCH ~= 1 + #roster.CHOICE_LEVELS + 1 then
+			table.insert(problems, "RosterUnlockConfig: starter + choices + final must be LAUNCH")
+		end
 	end
 	return problems
 end
