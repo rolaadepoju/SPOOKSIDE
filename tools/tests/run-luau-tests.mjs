@@ -54,7 +54,8 @@ end
 
 const out = buildBundle({ epilogue }).source;
 
-const outDir = join(tmpdir(), "spookside-luau-tests");
+// One directory per process, so parallel runs (several worktrees) never share a bundle.
+const outDir = join(tmpdir(), `spookside-luau-tests-${process.pid}`);
 mkdirSync(outDir, { recursive: true });
 const bundle = join(outDir, "bundle.luau");
 writeFileSync(bundle, out);

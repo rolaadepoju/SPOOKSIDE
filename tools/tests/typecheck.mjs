@@ -11,7 +11,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const work = join(tmpdir(), "spookside-typecheck");
+// One directory per process, so parallel runs (several worktrees) never share stubs.
+const work = join(tmpdir(), `spookside-typecheck-${process.pid}`);
 mkdirSync(work, { recursive: true });
 
 const defs = join(work, "stubs.d.luau");

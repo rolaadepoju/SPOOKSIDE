@@ -60,7 +60,7 @@ end
 print("JSON" .. encode(out))
 `;
 
-const bundle = join(tmpdir(), "spookside-ui-layout.luau");
+const bundle = join(tmpdir(), `spookside-ui-layout-${process.pid}.luau`);
 writeFileSync(bundle, buildBundle({ epilogue }).source);
 const stdout = execFileSync(process.env.LUAU ?? "luau", [bundle], { cwd: root, encoding: "utf8" });
 const line = stdout.split("\n").find((l) => l.startsWith("JSON"));
