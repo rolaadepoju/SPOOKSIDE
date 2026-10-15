@@ -21,7 +21,9 @@ below claims in-engine verification. §7 is the Studio checklist that still has 
 |---|---|---|
 | Tokens (night places, paper things, candle = act/you) | `src/client/UI/Theme.luau` | — |
 | TEMP shape kit (face + plate, 9-slice slots) | `UI/Ink/Shapes.luau` | — |
-| Ink Snap motion | `UI/Ink/Motion.luau` over `UX/MotionPolicy` | Settings: Reduced Motion, Reduced Flash |
+| Ink Snap motion, panel entry/exit, idle sway/flicker (§10) | `UI/Ink/Motion.luau` over `UX/MotionPolicy` | Settings: Reduced Motion, Reduced Flash |
+| Authored UI art registry (§10, pending upload) | `UI/Ink/Art.luau` | `assets/ui/ui_art.json` (`tools/ui-art/generate.mjs`) |
+| Button feel: hover, press, focus, disabled (§10) | `UI/Ink/Feel.luau` | — |
 | Type roles, icons, glyphs, focus mat | `UI/Ink/Type`, `Icons`, `Glyphs`, `Focus` | `UserInputService.PreferredInput`, live `GameplayInput` bindings |
 | Buttons, seals, index tabs, steppers, toggles | `UI/Ink/Controls.luau` | — |
 | Plaques, Coin chip, level hex, XP tube, stamps, toasts, doorway cards, attack card, Lit Fuse pips, live portraits | `UI/Ink/Pieces.luau` | `ReplicatedStorage.MonsterSkins` (ViewportFrame) |
@@ -109,8 +111,9 @@ Layout evidence: [layout/](layout/README.md) holds 48 SVG wireframes of the real
 ## 4. TEMP_ART register (EXPORTED ART REQUIRED)
 
 Everything below is drawn at runtime from Frames and carries a `TempArt` attribute; nothing was
-uploaded (no image upload without approval). Replacing it is data only: put the uploaded ids in the
-`ART` tables of `Ink/Shapes.luau` and `Ink/Icons.luau`.
+uploaded (no image upload without approval). Since the 2026-10-15 overhaul (§10) the authored
+textures for most of it exist in `assets/ui/` and replacing the TEMP look is data only: put the
+uploaded ids in `assets/ui/ui_art.json` and `src/client/UI/Ink/Art.luau` (ui-static-checks rule 12).
 
 | Item | Where | Replace with |
 |---|---|---|
@@ -289,3 +292,104 @@ Headless: `tests/Mastery.spec.luau` (model, anti-farming, payload, view, beats, 
 8. Profile book: "N / 10 candles" per monster (or "Mastered · 10 / 10") and "Candles lit N / 40".
 9. Phone emulation (iPhone 17 Pro): every Mastery text ≥ 13 pt, the band fits above the footer, the Locker page fits the sheet width.
 10. Leave and rejoin: the Locker shows the same candles (persistence).
+
+## 10. UI overhaul: authored art, button feel, panel motion (2026-10-15)
+
+Goal: the runtime UI stops reading as generic Roblox UI. Headless gates pass (stylua, selene, 828
+specs, type check, static UI checks incl. new rules 12–13, dev-place builds); the client UI also
+analyzes clean against the full Roblox definitions (luau-lsp 1.69) apart from two pre-existing
+`pcall` notes. **Nothing here has been seen in Studio yet**: the checklist below has to run.
+
+### Authored UI art: PENDING UPLOAD
+
+`node tools/ui-art/generate.mjs` draws the texture set from code (pure Node, built-in zlib only:
+seeded noise, dip-pen brush strokes, torn outlines, its own PNG encoder; no web, Toolbox or
+generated-image art) into `assets/ui/` (Git LFS), with `assets/ui/preview/contact_sheet.png` for
+review (every texture on night and on paper). `--check` regenerates in memory and diffs (exact
+float output can differ across Node versions, so it is a local tool, not a CI gate).
+
+| Texture | Use | 9-slice (source px, SliceScale 0.5) |
+|---|---|---|
+| `frame_panel_torn`, `frame_panel_plate` | panel face (tinted) and its plate | 48, 48, 208, 208 |
+| `frame_sheet_night` | night sheets (colours baked) | 48, 48, 208, 208 |
+| `button_plate_rest` / `_hover` / `_press` / `_disabled`, `button_plate_shadow` | ticket buttons by state, and their plate | 36, 36, 156, 92 |
+| `tab_index`, `tab_index_plate` | Gate Ticket index tabs | 28, 30, 132, 84 |
+| `slip_torn` | slips (tutorial slip, receipts, tooltips) | 40, 36, 216, 92 |
+| `stamp_frame` | rubber stamps (double border, distressed) | 28, 28, 164, 68 |
+| `seal_wax` | round seal buttons | none |
+| `dial_candle_ring` | the action dial's candle ring | none |
+| `focus_mat` | gamepad focus mat (glow baked) | 56, 56, 168, 104 |
+| `glow_soft` | Feel's candle glow | none |
+| `overlay_paper_grain` | tiled grain on paper faces (128 px tiles) | tile |
+| `wipe_ink` | the ink-wipe sprite (panel entry/exit) | none |
+| `icon_locker`, `rewards`, `profile`, `ranked`, `settings`, `grab`, `dash`, `flame`, `candle`, `bell`, `lock`, `check`, `close`, `back` | Ink/Icons (white, tinted) | none |
+
+`assets/ui/ui_art.json` lists every file with `id: 0`, `status: "pending-upload"`, its tint mode and
+slice. `src/client/UI/Ink/Art.luau` is the one runtime registry (rule 12 keeps the two identical and
+bans `rbxassetid` anywhere else in the UI). While an id is 0 the caller keeps its TEMP Ink look;
+once ids are set (after approval), Shapes, Icons, Focus, Feel, Motion and ActionCooldown switch with
+no other change. Still TEMP with no authored texture yet: Gate Ticket bites, plaques, doorway arch,
+ribbon, tag, tube, and the coloured icons (coin, XP lantern, pumpkin, curl, carved eyes).
+
+### Button feel (`Ink/Feel`)
+
+One primitive for every important control: Controls buttons (PLAY NEXT, READY, EQUIP, CHOOSE,
+YES / LOOK AGAIN, claims, DONE, toggles, steppers), seals (Settings, close, back), the index tabs,
+the Gate Ticket (PLAY / JOIN NOW / READY) and the doorway cards (Locker, Monster Select, roster
+choice). States: rest · hover (plate deepens, ink edge +1, soft candle glow) · focus (as hover, a
+stronger glow, the candle focus mat) · press (squash 0.97, the face sinks onto its plate, edge
++1.5; gamepad A / keyboard get a short press blip) · disabled (no lift, no glow, the hatched
+disabled face once uploaded; still focusable and shakes on press). Tilted cards level while
+hovered or focused. `PlayerGui.SelectionImageObject` is the candle mat, so no control ever shows the
+default selection box; the touch-only HUD buttons are not selectable. Rule 13 fails a screen that
+hand-builds a button without Feel (or `Selectable = false`), or sets `AutoButtonColor = true`.
+
+### Panel entry and exit (`Ink/Motion.panelIn` / `panelOut` / `dismiss`, `UX/MotionPolicy.PANELS`)
+
+| Panel | In / out |
+|---|---|
+| Hub books (Locker, Rewards, Profile, Ranked), Feedback | paper slide: in on a lean and settles / slides down and away |
+| Monster Select (rail + attack card), postmatch rewards, roster choice | unfold: from 0.84 with a turn / folds back |
+| Scoreboard, Settings | ink wipe: a brush stroke wipes off left to right / wipes back over it |
+| Tutorial sheets (welcome reward, starter confirmation, gate notice) | PAPER_SETTLE drop (as before) / paper slide away |
+| Travel card | the ink washes in, the carved-eyes mark is stamped / the mark lifts, the ink washes away |
+
+Exits stop input at once (`Interactable = false`), fade the scrim, then destroy. One-shot tweens
+only. Reduced Motion: panels snap in and out (`plan("exit")` is instant); scrims may still fade.
+
+### Alive touches (`Motion.sway`, `Motion.flicker`)
+
+The tutorial objective slip and the reward prizes sway gently on their pins once settled (±0.5–0.7°,
+2.6 s+ legs, tween loop); a READY action dial's candle ring flickers (Completed-chained legs of
+0.5–1.1 s, never above the 1 Hz UI pulse cap). Reduced Motion stops both (Reduced Flash stops the
+flicker), live: they rest still and come back when the setting is turned off. Specs: MatchUi
+"every major panel has an authored entry and exit…" and "idle micro-motion stays under the pulse
+cap…".
+
+### Studio checklist (overhaul)
+
+Build `rojo build production-test.project.json -o production-test.rbxlx` (and the Hub dev place for
+the books), play solo. With ids still 0 everything below is the TEMP look plus the new motion.
+
+1. **Desktop (mouse)**: hover every ticket button, seal and index tab: the plate deepens, the ink
+   edge thickens, a soft candle ring wakes; press squashes and sinks; leaving restores exactly (no
+   stuck glow, no drifting plate). Disabled CLAIM / EQUIP: no hover response, shake on click.
+2. Hover the Locker, Monster Select and roster cards: a tilted card levels, its plate lifts; hover
+   never selects (Monster Select rule unchanged).
+3. Open and close each book, Settings, Feedback; finish a round through Top 3 → Scoreboard →
+   Rewards → PLAY NEXT: every panel arrives and leaves with its move, nothing clickable during an
+   exit, no double panels left behind, scrims fade out. Switching books quickly never leaves one.
+4. **Gamepad**: focus every control on HUB-01, LS-01, PM-20, PM-40, ST-01: the candle mat shows
+   (never Roblox's blue box), A gives a press blip, B closes books / Settings with their exit.
+5. **Phone / tablet emulation**: taps press and release cleanly (no stuck hover glow after a tap),
+   exits do not block the next tap target, the HUD touch seals are never gamepad stops.
+6. **Reduced Motion on**: panels snap in and out, no sway, no flicker, no squash; **Reduced Flash
+   on** (motion off): the slip still sways, the dial ring does not flicker. Toggle both while a
+   tutorial slip is up: the sway stops and resumes live.
+7. **Keep HUD**: the READY dials' candle ring flickers subtly, hides while cooling, PRESSED and
+   DISABLED; Candle Wake still plays at READY AGAIN.
+8. **Travel card** (Router/Ranked/Custom): the ink washes in, the eyes stamp, the teleport screen
+   shows the full card.
+9. After the textures are uploaded (approval needed): set the ids, then repeat 1–4 checking the torn
+   panel and night sheet 9-slices at small and large sizes (corners never stretch), the four button
+   faces, the wax seal, the stamp, the focus mat outset and the ink-wipe sprite direction.
