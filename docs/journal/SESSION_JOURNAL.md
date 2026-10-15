@@ -539,7 +539,8 @@ Branch `integration/full-production` (main untouched). Started at bc18bc8.
 - **Ownership:** the 32 UI textures re-uploaded under RolaWorks and swapped in `Art.luau` /
   `ui_art.json`, each verified (name, Image type, group creator, preload)
   ([UI_TEXTURE_OWNERSHIP_MIGRATION](../ui/UI_TEXTURE_OWNERSHIP_MIGRATION.md)). The 15 display
-  lettering images uploaded under RolaWorks (not wired). 32 skin assets remain user-owned.
+  lettering images uploaded under RolaWorks (9ec4e2e). The four monster skins' 32 meshes and
+  textures moved to RolaWorks (ade099a): all 240 referenced asset ids are now group-owned.
 - **Audio plumbing (silent):** Master > Music/SFX/Ambience/UI SoundGroups, one registry, hooks
   wired; every cue id is 0 because nobody has listened to the sounds yet
   ([AUDIO_RUNTIME](../audio/AUDIO_RUNTIME.md), [AUDIO_REVIEW_2026-10-15](../audio/AUDIO_REVIEW_2026-10-15.md)).
@@ -548,7 +549,11 @@ Branch `integration/full-production` (main untouched). Started at bc18bc8.
 - **Fixes from live and device review:** Top 3 figures were posed inside the backdrop (kit
   attachments still in Blender's Z-up frame) → fd54f41; through-walls pumpkin locator for
   back-street spawns → fb76e13; Top 3 ribbons above the footer on short screens → 2d6385d; phone
-  rewards row kept its fit scale → cb49068; phone Hub tabs → 68bde7d; Top 3 lighting → 5a2b93d.
+  rewards row kept its fit scale → cb49068; phone Hub tabs → 68bde7d; Top 3 lighting → 5a2b93d;
+  phone rewards put the prizes beside the progress band → 71a6003; Top 3 title on phones →
+  ad29e87; the scoreboard sheet sizes to its rows → 204f9ea.
+- **Marketing:** TikTok hero (15.0 s) and hook (7.8 s) cuts from real gameplay, with cover and
+  copy, in `docs/marketing/tiktok/2026-10-15/` (20ea6d5). Not posted.
 
 **Verified:** two clients in Studio (per-player doors, unlock UI, Mastery, selection, READY,
 cooldowns, Hub social isolation, graduation isolation); four clients (Server + 4, focused client
