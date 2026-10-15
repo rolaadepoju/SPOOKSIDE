@@ -4,6 +4,28 @@
 
 It replaces the DEV GREYBOX YARD (`dev/production-test/server/DevTestMap.server.luau`), which now serves only `production-test.project.json`.
 
+> **"Beginner" is internal terminology only.** Code, logs, place roles and dev tooling may say Beginner; nothing a player reads ever does. The player-facing name of the place is **THE YARD**. No player-facing copy may say BEGINNER, BEGINNER QUEUE/MATCH, NEW PLAYER LOBBY, TRAINING LOBBY, LEVEL 1–4 SERVER, TUTORIAL AREA, ROOKIE or STARTER SERVER (static-check enforced).
+
+## 0. Audit (2026-10-15): why the Yard forced players into rounds
+
+The owner's correction: the Yard must be a smaller, warmer, Hub-like **social** space with the **same** player flow as the Hub's same-server Casual (SOCIAL → PLAY → QUEUED/LOADOUT → PLAYING → POSTMATCH → SOCIAL). Before this change it behaved like "spawn → automatically thrown into a match". The causes, found in the code:
+
+| # | Where | What forced the round |
+|---|---|---|
+| 1 | `Beginner/YardService.start` | Mounted the match runtime with **no host** (`MatchRuntime.mount(arena, nil, nil, adjust)`): the **local** host of `Match/MatchService`, whose `start` admits **every** player on `PlayerAdded` and every present player at boot. Nobody chose to play. |
+| 2 | `YardService.start` | `MatchRuntime.bindBodies(function() return "actor" end)`: every body was a simulation actor from the moment it spawned, so every player was part of the round's logic (grab, score, be hit) whether they wanted it or not. |
+| 3 | `Match/MatchService.nextRound` + `Match/MatchCycle.shouldRestart` | The local host restarts a round `NEXT_ROUND_SECONDS` (20 s) after Closed for **everyone still present**: auto-requeue, with no PLAY AGAIN. |
+| 4 | `YardService` `adjustSpawns` / `returnToYard`, `Maps/Yard/Layout.zoneFor` | Bodies were moved by the **server phase**, not by the player's choice: into the arena at Loading, back to the Yard at Closed. |
+| 5 | `Shared/UX/UiRoute.route` | Every non-Hub role followed **MatchState.Phase** alone: on a Beginner server every client saw Waiting → monster select → HUD → results, i.e. the match screens on arrival. |
+| 6 | `Shared/UX/PostmatchView.choice` | Returned **nil** for Beginner ("the next round starts by itself"), so the results ended on the "No haul" sheet with the `Screens/MatchScreens` countdown "Next match in …". |
+| 7 | `Controllers/UiController` | Beginner mounted `MatchScreens` + `BeginnerScreens` only: **no** Hub shell (no Gate Ticket, PLAY, Locker, Profile, Rewards, Settings seal), so there was nothing to choose with. |
+| 8 | `Platform/Handlers/MatchHandlers` | `casual.join` / `casual.playAgain` were Hub-only (`casualHost` refused other roles); `hub.return` on Beginner meant "travel to the Hub". |
+| 9 | `Platform/RoundGate`, `Platform/BeginnerRuntime` | Locker, roster choice and the graduation hand-off keyed on the **server's** phase (`server.localPhase`), so a player who was not playing still waited for everyone else's round. |
+
+**How the Hub does it (the model to share).** `Casual/HubCasualHost` mounts the one shared runtime with a **Host** (`MatchService.Host`): only players who press PLAY are enrolled (`MatchService.enroll`); bodies are **social** (`CharacterService.prepareSocial`, `SpkSocialBody` tag, never an actor) unless the player's state is `playing`/`postmatch`; the pure `Platform/HubCasualSession` decides PLAY / Play Next / Return per player (SOCIAL, QUEUED, LOADOUT, READY, PLAYING, POSTMATCH) and publishes `CasualState`, `CasualDecideBy` and `SpkData.CurrentGame`. The client runs `Screens/HubScreen` (Gate Ticket over `UX/GateTicketView`, tabs, `Books`, `SettingsPanel`, Feedback), `UI/Router` over `UX/UiRoute` hides the round's screens from social and queued players, and `Screens/GateTransition` covers the same-server respawn. `query.hub` (`Platform/HubState`) feeds the shell.
+
+**The refactor (§2, §2a):** the Yard is now a **variant** of that runtime, not a fork. `HubCasualHost.start(options)` takes the Yard's prebuilt arena, its log label and its milestone rules; `PlaceDirectory.hostsSameServerCasual` admits Hub and Beginner; the platform routes `casual.join`, `casual.playAgain`, `hub.return` and `query.hub` to the host on both; `UiRoute` treats both roles as social hosts; the client mounts the same `HubScreen` with a Yard variant. Points 1–9 are removed at the source, not delayed.
+
 ## 1. Layout (studs, floor y = 0, north = −Z)
 
 The arena is Crooked Suburb built by `Maps/MapLoader` at the **origin, unmoved** (its walls at ±114, its Old Gate to the Woods at z 106). The Yard sits directly south, 16 studs clear of the arena's south wall. Data: `src/shared/Maps/Yard/Layout.luau` (spec-checked).
