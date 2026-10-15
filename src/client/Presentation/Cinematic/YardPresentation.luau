@@ -30,7 +30,7 @@ local Presentation = script.Parent.Parent
 local PresentationSettings = require(Presentation:WaitForChild("PresentationSettings"))
 local AudioPlayer = require(Presentation:WaitForChild("Audio"):WaitForChild("AudioPlayer"))
 local BellSwing = require(script.Parent:WaitForChild("BellSwing"))
-local TitleCard = require(script.Parent:WaitForChild("TitleCard"))
+local MapTitle = require(script.Parent:WaitForChild("MapTitle"))
 local Client = Presentation.Parent
 local RosterClient = require(Client:WaitForChild("Platform"):WaitForChild("RosterClient"))
 local Theme = require(Client:WaitForChild("UI"):WaitForChild("Theme"))
@@ -538,10 +538,9 @@ local function onGraduation(yard: Instance, raw: string)
 		ringBell(yard)
 		refreshDoors(true)
 		setCandles(true)
-		TitleCard.show(
+		MapTitle.banner(
 			if typeof(view.line) == "string" then view.line else YardGraduation.LINE,
-			3.2,
-			true
+			3.2
 		)
 		local openAt = if typeof(view.openAt) == "number" then view.openAt else 0
 		task.delay(math.max(0, openAt - workspace:GetServerTimeNow()), function()

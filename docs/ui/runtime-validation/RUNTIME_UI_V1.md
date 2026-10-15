@@ -128,7 +128,7 @@ uploaded ids in `assets/ui/ui_art.json` and `src/client/UI/Ink/Art.luau` (ui-sta
 | Mastery candles (wax, drips, wick, flame, halo, V / X collars, shelf, pips) and the progress band rule | `Ink/MasteryCandles` (TempArt `masteryCandle` / `masteryShrine` / `masteryPips: FINAL_ART_REQUIRED`), `Match/ProgressBand` (`inkRule`) | exported candle prints; the states and beats stay |
 | Winner halo (three rings) and the Curl sweep | `Match/Postmatch` (`winnerHalo: FINAL_ART_REQUIRED`) | the lit Blender podium stage |
 | Monster result poses (rest pose today) | Top 3 portraits (`CUSTOM_RESULT_ANIMATION_REQUIRED`) | FINAL_ANIMATION_REQUIRED per monster |
-| Title, objective and 3-2-1-GO cards (rounded ink slabs) | `Presentation/Cinematic/TitleCard` (TEMP_) | the Figma intro and countdown art |
+| Map title fallback banner (frames, `TempArt = mapSign`) for maps without an uploaded drawn sign; the Crooked Suburb sign is pending upload | `Presentation/Cinematic/MapTitle` | the uploaded `map_<id>` sign (Lettering) |
 | Action cooldown dial: ink shroud, veil, rim, numeral badge | `Ink/ActionCooldown` (TempArt `cooldownDial`) | the exported cooldown ring + runtime UIGradient (FINAL_PASS_V1_1 §6) |
 
 ## 5. Discrepancies against the final-pass renders

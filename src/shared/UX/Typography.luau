@@ -1,7 +1,7 @@
 --!strict
 -- The one definition of every typeface the game shows (docs/ui/SPOOKSIDE_DISPLAY_TYPEFACE.md).
--- Screens never name a font: the client Theme (UI/Theme) and the cinematic title cards
--- (Presentation/Cinematic/TitleCard) build their Font objects from these entries, and CI rejects a
+-- Screens never name a font: the client Theme (UI/Theme) and the cinematic map titles
+-- (Presentation/Cinematic/MapTitle) build their Font objects from these entries, and CI rejects a
 -- font family or Enum.Font anywhere else in the client (tools/tests/ui-static-checks.mjs).
 --
 -- DISPLAY is TEMP_FONT. SPOOKSIDE will have its own custom display typeface (chunky, crooked,

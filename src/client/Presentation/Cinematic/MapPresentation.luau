@@ -5,7 +5,7 @@
 -- or skips presentation cannot hold the match.
 --
 --   Intro phase     the map's authored intro (UX/SequenceRegistry → Maps/<content>/Presentation),
---                   joined part-way by late clients; generic title cards when none is authored
+--                   joined part-way by late clients; the map sign and mode line (MapTitle) when none is authored
 --   Countdown       3-2-1 cards against PhaseEndsAt, then GO on Live
 --   Outro phase     the authored outro, holding its last frame
 --   Podium          hand-off: camera and world restored, `onHandoff` listeners run (the Top 3
@@ -24,7 +24,7 @@ local MatchLifecycle = require(Shared:WaitForChild("Match"):WaitForChild("MatchL
 local ModeCatalog = require(Shared:WaitForChild("Modes"):WaitForChild("ModeCatalog"))
 local SequenceRegistry = require(Shared:WaitForChild("UX"):WaitForChild("SequenceRegistry"))
 local SequencePlayer = require(script.Parent.SequencePlayer)
-local TitleCard = require(script.Parent.TitleCard)
+local MapTitle = require(script.Parent.MapTitle)
 
 local MapPresentation = {}
 
@@ -91,9 +91,11 @@ local function play(moment: "MapIntro" | "MapOutro", state: Folder, phaseName: s
 	if not (sequence and map) then
 		-- Generic: the title cards only, no camera takeover.
 		if moment == "MapIntro" then
-			TitleCard.show(text.mapTitle, 2.2, true)
+			MapTitle.sign(mapId, text.mapTitle, 2.2)
 			if text.modeTitle ~= "" then
-				TitleCard.show(text.modeTitle, 1.8)
+				task.delay(0.4, function()
+					MapTitle.line(text.modeTitle, 1.8, "mode")
+				end)
 			end
 		end
 		return
@@ -114,6 +116,7 @@ local function play(moment: "MapIntro" | "MapOutro", state: Folder, phaseName: s
 	local content = MapContent.get(mapId)
 	current = SequencePlayer.play(sequence, {
 		map = map,
+		mapId = mapId,
 		strings = text,
 		audio = content and content.audio,
 	}, offset, cap, moment == "MapOutro")
@@ -130,7 +133,7 @@ local function countdown(state: Folder)
 			local left = math.ceil(endsAt - workspace:GetServerTimeNow())
 			if left >= 1 and left <= 3 and not shown[left] then
 				shown[left] = true
-				TitleCard.show(tostring(left), 0.8, true)
+				MapTitle.count(tostring(left), 0.8)
 			end
 			task.wait(0.05)
 		end
@@ -152,11 +155,11 @@ local function onPhase(state: Folder, phase: string)
 	elseif phase == "Countdown" then
 		countdown(state)
 	elseif phase == "Live" and previous == "Countdown" then
-		TitleCard.show("GO!", 0.7, true)
+		MapTitle.count("GO!", 0.7)
 	elseif phase == "Outro" then
 		play("MapOutro", state, "Outro")
 	elseif phase == "Podium" then
-		TitleCard.clear()
+		MapTitle.clear()
 		for _, listener in handoffListeners do
 			task.spawn(listener)
 		end
