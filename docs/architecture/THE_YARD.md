@@ -49,16 +49,48 @@ The four launch monsters stand at their doors as **display bodies** (`CharacterS
 
 ## 4. Art contract (`ServerStorage.YardKit`)
 
-Authored by `tools/blender/yard/build_yard_doors.py`. Until the Folder exists (it is not mapped in any project yet), TEMP parts with the same names, structure and attachments stand in, each with a `TempArt` attribute; swapping in the art needs no code change.
+The art is authored by two scripts, both run in background Blender only:
 
-| Model | Required | Notes |
-|---|---|---|
-| `YARD_Door_Werewolf`, `_Witch`, `_Ghost`, `_Skeleton` | parts `Frame`, `Leaf`; Attachment `Hinge` on the Leaf at the hinge edge | WorldPivot at the doorway's ground centre, front −Z. Opening 4.6 × 7. The leaf swings about the Hinge's position in the pivot's rotation, inward (+Z). |
-| `YARD_GradGate` | parts `Frame`, `LeafL`, `LeafR`; Attachments `HingeL`, `HingeR` | Same pivot rule; the leaves swing out of the Yard (+Z). |
+- `tools/blender/yard/build_yard_doors.py`: the doors and the graduation gate (manifest `assets/yard/doors.json`).
+- `tools/blender/yard/build_yard_props.py`: the props (manifest `assets/yard/props.json`).
 
-The Blender export (`assets/yard/doors.json`) names its meshes `YARD_Door_<Monster>_Frame` / `_Leaf` and `YARD_GradGate_Frame` / `_LeafL` / `_LeafR`: the Studio import renames them to `Frame`, `Leaf`, `LeafL`, `LeafR` inside each model and adds the hinge Attachments at the manifest's `hingeFromPivot` (doors: (2.3, 0, −0.15); gate: `HingeL` (5, 0, −0.1), `HingeR` (−5, 0, −0.1)). The TEMP stand-ins hinge on the same sides.
+Both use the shared helpers in `tools/blender/props_common.py`. `Beginner/YardWorld` asks `Maps/PropKit` for each model. Until the Folder exists (it is not mapped in any project yet), TEMP parts with the same names, structure and attachments stand in, each with a `TempArt` attribute. Swapping in the art needs no code change.
 
-A model missing a required part or attachment is refused with a warning and the TEMP stand-in is used. Code-made state dressing is added to every door unless the art carries it: `LockBar`, `Interior` (TEMP), and lights `Lamp/Glow` and `InteriorLamp/InteriorGlow` on the Frame. Plaques (`TEMP_Plaque`), path candles (`TEMP_Candle_*`), display steps and the Keep Gate leaves are TEMP. Every client-animated piece is a Persistent model.
+| Model | Required | Replaces | Tris | Status |
+|---|---|---|---|---|
+| `YARD_Door_Werewolf`, `_Witch`, `_Ghost`, `_Skeleton` | parts `Frame`, `Leaf`; Attachment `Hinge` on the Leaf at the hinge edge | TEMP door (same names) | 1158 / 2014 / 1444 / 1996 | Blender done, not imported |
+| `YARD_GradGate` | parts `Frame`, `LeafL`, `LeafR`; Attachments `HingeL`, `HingeR` | TEMP gate (same names) | 3478 | Blender done, not imported |
+| `YARD_KeepGate` | parts `LeafL`, `LeafR`; Attachments `HingeL`, `HingeR` | `TEMP_GateLeaves_Keep` (the kit iron arch stays) | 2292 | Blender done, not imported |
+| `YARD_Plaque` | parts `Frame`, `Plaque` | `TEMP_Plaque` (the client writes on the `Plaque` part) | 912 | Blender done, not imported |
+| `YARD_LockBar` | part `LockBar` | the code-made lock bar | 510 | Blender done, not imported |
+| `YARD_Candle` | parts `Wax`, `FlameCup`; Attachment `Flame` | `TEMP_Candle_*` (×12) | 604 | Blender done, not imported |
+| `YARD_DisplayStep` | part `Step` | `TEMP_Step_*` (×4); an invisible drum keeps the collision | 428 | Blender done, not imported |
+| `YARD_HeroBell` | parts `Frame`, `Yoke`, `Bell`; Attachment `Axle` | new: a copy of `FirstKnockKit.FK_HeroBell` (no new meshes) at `Layout.BELL_STAND` (0, 162), facing the Keep path, with an invisible collider | 2240 | Blender done, not imported |
+| `Interior` | — | the per-door neon glow card | — | TEMP (code-made light card) |
+
+Placement and motion:
+
+- **Doors and gates.** WorldPivot at the ground centre of the doorway or gateway, front −Z. A door's opening is 4.6 × 7. Each leaf swings about its Hinge's position, in the pivot's rotation: door leaves swing inward (+Z), the graduation gate out of the Yard (+Z), and the Keep Gate toward the arena (−Z; its pivot keeps an identity rotation).
+- **Plaque.** It goes inside its door model as `Plaque`. Its `Frame` is renamed `PlaqueFrame`, so the door's own `Frame` stays the only one.
+- **Lock bar.** Placed where the TEMP bar was, and hidden unless the door is LOCKED.
+- **Candles.** The tagged model carries `IgniteOrder`. The light sits in its `Flame` attachment. `FlameCup` carries no texture: the server makes it dim Neon, and the client switches it between dim and candle colour with the light.
+- **Bell.** The model is tagged `YardBell`. The graduation beat swings every part but the Frame about the `Axle` (`Cinematic/BellSwing`; skipped under Reduced Motion).
+
+**Import (needs the user; the scripts upload nothing):**
+
+1. In Studio, open the 3D Importer and import each `art/export/yard/YARD_*.fbx` as a Model, with creator **RolaWorks** (group 446344096).
+2. Rename the meshes inside each model: `YARD_Door_<Monster>_Frame` / `_Leaf` → `Frame` / `Leaf`, `YARD_GradGate_*` and `YARD_KeepGate_*` → `Frame` / `LeafL` / `LeafR`, and every `YARD_<Prop>_<Part>` → `<Part>`.
+3. Give each MeshPart the kit SurfaceAppearance (ColorMap 110862611782267, RoughnessMap 103757705399792), except `FlameCup`.
+4. Set each model's WorldPivot from the manifests' `boundsCentreFromPivot`.
+5. Add the Attachments:
+   - door `Hinge` at (2.3, 0, −0.15);
+   - graduation gate `HingeL` at (5, 0, −0.1) and `HingeR` at (−5, 0, −0.1);
+   - Keep Gate `HingeL` at (5, 0, 0) and `HingeR` at (−5, 0, 0);
+   - candle `Flame` at (0, 1.34, 0);
+   - bell `Axle` at (0, 8.4, 0).
+6. Put the models in a Folder `ServerStorage.YardKit`, then extract them with `node tools/roblox/extract-skin-templates.mjs --from ServerStorage/YardKit …` into `assets/yard/kit/` and map that folder in `default.project.json`.
+
+A model missing a required part or attachment is refused with one warning (`Maps/PropKit`), and its TEMP stand-in is used. Code-made state dressing is added to every door unless the art carries it: `LockBar`, `Interior`, and the lights `Lamp/Glow` and `InteriorLamp/InteriorGlow` on the Frame. Every client-animated piece is a Persistent model.
 
 Audio hooks (no SoundIds assigned): `SoundService.YardAudio.Yard_Bell`, `Yard_DoorWake`, `Yard_DoorOpen`, `Yard_Choose`, `Yard_GateOpen`.
 
@@ -76,10 +108,10 @@ Level 5 finishes Beginner, never mid-round. Server-authoritative (`Shared/Maps/Y
 | Area | Modules |
 |---|---|
 | Shared, pure (spec: `tests/Yard.spec.luau`) | `Maps/Yard/Layout`, `Maps/Yard/DoorState`, `Maps/Yard/YardGraduation` |
-| Server | `Beginner/YardWorld` (builds `workspace.Yard`), `Beginner/YardService` (arena, rounds, bodies, displays, graduation port); `Systems/GameplaySystem`; `Platform/BeginnerRuntime` + `Ports.BeginnerYard`; `Match/MatchRuntime.mount(…, adjust)`; `Characters/CharacterService.spawnDisplay` |
-| Client | `Controllers/YardController`, `Presentation/Cinematic/YardPresentation` |
+| Server | `Beginner/YardWorld` (builds `workspace.Yard`; YardKit props via `Maps/PropKit`), `Beginner/YardService` (arena, rounds, bodies, displays, graduation port); `Systems/GameplaySystem`; `Platform/BeginnerRuntime` + `Ports.BeginnerYard`; `Match/MatchRuntime.mount(…, adjust)`; `Characters/CharacterService.spawnDisplay` |
+| Client | `Controllers/YardController`, `Presentation/Cinematic/YardPresentation`, `Cinematic/BellSwing` |
 | Build | `tools/roblox/build-dev-places.mjs` builds Beginner from `default.project.json` and checks for `MapKit2`, `YardWorld`, `YardService`, `YardPresentation` and `MapLoader` and the absence of `DevTestMap` |
 
 ## 7. Not verified yet
 
-Nothing here has run in Studio: the build, the lighting, the door swings and hinge directions, the prompts, display bodies, streaming, the return at Closed, multi-client door isolation and the graduation beat all need the Studio checklist. The final Blender doors and gate are not imported; `ServerStorage.YardKit` is not mapped in any Rojo project.
+Nothing here has run in Studio: the build, the lighting, the door swings and hinge directions, the prompts, display bodies, streaming, the return at Closed, multi-client door isolation and the graduation beat all need the Studio checklist. The final Blender doors, gates and props are not imported, and `ServerStorage.YardKit` is not mapped in any Rojo project. The kit-art code paths (Keep Gate leaves, plaques, lock bars, candles with flame cups, display steps, the hero bell swing) have never run in Studio.
