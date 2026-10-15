@@ -86,15 +86,17 @@ Beginner match: … Live → Ending → … → Rewards (settled + saved) → Cl
                                                                    → client sequence → graduation.complete
 ```
 
-### 3.1 The unlock choice (interim screen)
+### 3.1 The unlock choice (sheet and doors)
 
-The Yard's Monster Hall doors will present the Level 2 and Level 3 choices physically (another lane builds that world). Until then `src/client/UI/Screens/Beginner/RosterChoice.luau` (mounted by `BeginnerScreens`) does it on Beginner and local test places: it opens between rounds (match phase Waiting or Closed) when the published roster says a choice is open and available; hover or focus describes a monster, a click, A or a tap picks it, and one candle button names the choice ("Unlock Witch"). "Later" puts it off (a "New monster" slip reopens it, and it opens again after the next round). A place without The First Knock offers the starter the same way ("Start with Ghost").
+The Yard's Monster Hall doors present the Level 2 and Level 3 choices physically (a CHOOSE ProximityPrompt, [THE_YARD](THE_YARD.md) §3). Alongside them, `src/client/UI/Screens/Beginner/RosterChoice.luau` (mounted by `BeginnerScreens`) does it on Beginner and local test places: it opens between rounds (match phase Waiting or Closed) when the published roster says a choice is open and available; hover or focus describes a monster, a click, A or a tap picks it, and one candle button names the choice ("Unlock Witch"). "Later" puts it off (a "New monster" slip reopens it, and it opens again after the next round). A place without The First Knock offers the starter the same way ("Start with Ghost").
 
 **Client API for the door presentation:** `src/client/Platform/RosterClient.luau`. Read `RosterClient.pending()` (`{ kind, key, level, options, available }`: which doors are open and whether the choice can be made now), listen with `RosterClient.onChanged(fn)`, play the door beat, then call `RosterClient.choose(monsterId)` (yields; returns `{ ok, code?, data? }`; `data.grants` lists what unlocked, including the Level 4 monster when the Level 3 choice completes the roster). The server re-checks everything.
 
+**Verified in Studio (2026-10-15, the Beginner place):** starter sheet → Witch only; a Level 2 sheet that waits for the round to end, LATER, then the Ghost door's CHOOSE prompt; the Level 3 sheet with the last two; the Level 4 auto-unlock to roster 4/4. Details: [THE_YARD](THE_YARD.md) §7. Level 5 graduation is not yet verified.
+
 ## 4. Not built here (other lanes or later)
 
-- Hub environment art and the Figma screens (the Beginner world is [THE_YARD](THE_YARD.md); its hero doors are Blender work in progress).
+- Hub environment art and the Figma screens (the Beginner world is [THE_YARD](THE_YARD.md); its Blender doors and props are imported).
 - The tutorial gameplay hooks that call `TutorialFlow.record` (gameplay lane, [[PLATFORM_AND_META_SERVICES]] §16).
 - Cross-server party invites (MessagingService, FUTURE).
 - A solo tutorial replay from the Hub (FUTURE, [[PLACE_AND_MATCH_ARCHITECTURE]] §2).

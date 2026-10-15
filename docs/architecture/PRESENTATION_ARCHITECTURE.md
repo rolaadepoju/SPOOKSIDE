@@ -60,7 +60,7 @@ The Podium phase builds a 3D stage on each client that watches the round: `Prese
   - The cast comes from the server's frozen `Results.top`. The plinth is the server's placement, and the shared rank drives the winner light, reveal beat and printed rank.
   - Empty plinths are left empty for fewer than three players. Contested entries stand nowhere.
   - The module also holds the kit contract and the camera framing.
-- **Art** is the Blender stage `ReplicatedStorage.Top3Kit.Top3Stage` ([top3-stage](../art/top3/top3-stage.md)), which is not imported yet. Until then the presenter builds a TEMP stand-in with the same names, marked `TempArt`.
+- **Art** is the Blender stage `ReplicatedStorage.Top3Kit.Top3Stage` ([top3-stage](../art/top3/top3-stage.md)), imported under RolaWorks on 2026-10-15 (`assets/top3/Top3Kit.rbxmx`) but not yet seen in a Podium phase. Without the kit the presenter builds a TEMP stand-in with the same names, marked `TempArt`.
 - **Figures** are skin-template clones, anchored on `Place1`–`Place3`. They play the profile's `victory` clip if it exists, else `idle`. No victory clips exist yet, so this is CUSTOM_RESULT_ANIMATION_REQUIRED.
 - **The UI** (`UI/Screens/Match/Postmatch.top3`) prints the ribbons and ranks on each plinth's medallion, projected through the cinematic camera. It falls back to its 2D TEMP plinths when no stage could be built.
 - **Accessibility:** Reduced Motion cuts the rise and glide and holds the pose. Reduced Flash drops the winner-light flare.
@@ -133,4 +133,4 @@ One visual system for the Keep the Pumpkin objective in every place that runs Ke
 - The visual follows the body with anchored parts that have collision, query and touch off, so it can never change gameplay. The ball is hidden only locally while a real model stands in for it.
 - It reads only the body's replicated state (`holder`, `fuse`, `burstAt`, `resetAt`) and compares the cues every frame: Studio showed that the predicted objective's attribute signals don't fire on the client.
 - CI enforces one presenter and no server visual (`tools/tests/ui-static-checks.mjs` rule 10).
-- The v2 Blender hero model is **not imported** (the upload awaits approval), so every client shows the TEMP ball.
+- The v2 Blender hero model is **uploaded under RolaWorks** (template `assets/objective/ObjectiveArt.rbxmx`) and shown in The First Knock and normal Keep; the TEMP orange ball is retired.

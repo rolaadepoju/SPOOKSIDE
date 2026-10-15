@@ -30,8 +30,8 @@ The first complete player-facing loop, step by step, with how far each step is p
 - **No 2-client run yet** (the Studio MCP plays one client). One Hub server carries the plaza and the round; frame time with a full round is unmeasured.
 - **Placeholders (dev only, not final):**
   - the Hub plaza and the woods-gate stand-in;
-  - the orange objective ball (TEMP: the v2 hero pumpkin and its shared presenter are ready; the import waits for upload approval);
-  - the Beginner's greybox yard.
+  - (2026-10-15) the orange objective ball is retired: the v2 hero pumpkin is uploaded and shown;
+  - (2026-10-15) the Beginner's greybox yard is replaced by [THE_YARD](../architecture/THE_YARD.md), with its Blender props imported (4 TEMP parts left).
 - **The UI is provisional**, not Figma-approved ([FIGMA_PRIORITY_SLICE](../reconciliation/FIGMA_PRIORITY_SLICE.md) §9).
 - **No audio** (brief proposed). **No analytics delivery** (audit). **No device performance proof** (snapshot only).
 - **Ranked** needs 8 accounts. **Customs** have no UI. **Daily, Playtime and Challenges** are off in this test.

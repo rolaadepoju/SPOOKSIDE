@@ -1,6 +1,6 @@
 # THE YARD (the Beginner place)
 
-**Status (2026-10-15): built in code, not yet played in Studio.** The Beginner place (levels 1–4) is THE YARD: a compact, crooked monster training yard just inside town, built at runtime beside the Beginner Keep arena (the real Crooked Suburb match map). Beginners play real Keep the Pumpkin rounds in the arena, meet in the Yard between rounds, unlock their roster at the Monster Hall doors, and graduate through the Graduation Gate at Level 5. Back to [[00_HOME]]. Platform rules: [[HUB_AND_BEGINNER]].
+**Status (2026-10-15): built, art imported, roster flow played in Studio (§7); graduation not yet verified.** The Beginner place (levels 1–4) is THE YARD: a compact, crooked monster training yard just inside town, built at runtime beside the Beginner Keep arena (the real Crooked Suburb match map). Beginners play real Keep the Pumpkin rounds in the arena, meet in the Yard between rounds, unlock their roster at the Monster Hall doors, and graduate through the Graduation Gate at Level 5. Back to [[00_HOME]]. Platform rules: [[HUB_AND_BEGINNER]].
 
 It replaces the DEV GREYBOX YARD (`dev/production-test/server/DevTestMap.server.luau`), which now serves only `production-test.project.json`.
 
@@ -11,7 +11,7 @@ The arena is Crooked Suburb built by `Maps/MapLoader` at the **origin, unmoved**
 | Piece | Where |
 |---|---|
 | Yard bounds (invisible walls) | x −64…64, z 130…246 |
-| Keep Gate (north edge, toward the arena) | (0, 130), 12 wide; kit iron arch + TEMP leaves; a dirt path runs on to the Old Gate at (0, 106) |
+| Keep Gate (north edge, toward the arena) | (0, 130), 12 wide; kit iron arch + `YARD_KeepGate` leaves; a dirt path runs on to the Old Gate at (0, 106) |
 | Bell yard (centre) | the kit bell tower `CS_BellTower2` at (0, 186), footprint 16; ring paving; plaza radius 24 |
 | Spawns | 16 on a ring of radius 16 around the bell |
 | Monster Hall (west) | x −64…−40; doors at x −63.2, z 159 / 177 / 195 / 213 (Werewolf, Witch, Ghost, Skeleton), facing +X; display monsters at x −55; a kit house behind each door |
@@ -54,18 +54,18 @@ The art is authored by two scripts, both run in background Blender only:
 - `tools/blender/yard/build_yard_doors.py`: the doors and the graduation gate (manifest `assets/yard/doors.json`).
 - `tools/blender/yard/build_yard_props.py`: the props (manifest `assets/yard/props.json`).
 
-Both use the shared helpers in `tools/blender/props_common.py`. `Beginner/YardWorld` asks `Maps/PropKit` for each model. Until the Folder exists (it is not mapped in any project yet), TEMP parts with the same names, structure and attachments stand in, each with a `TempArt` attribute. Swapping in the art needs no code change.
+Both use the shared helpers in `tools/blender/props_common.py`. `Beginner/YardWorld` asks `Maps/PropKit` for each model. A model that is missing falls back to TEMP parts with the same names, structure and attachments, each with a `TempArt` attribute. With the kit imported (2026-10-15) the Yard builds with 4 TEMP parts (95 before the import).
 
 | Model | Required | Replaces | Tris | Status |
 |---|---|---|---|---|
-| `YARD_Door_Werewolf`, `_Witch`, `_Ghost`, `_Skeleton` | parts `Frame`, `Leaf`; Attachment `Hinge` on the Leaf at the hinge edge | TEMP door (same names) | 1158 / 2014 / 1444 / 1996 | Blender done, not imported |
-| `YARD_GradGate` | parts `Frame`, `LeafL`, `LeafR`; Attachments `HingeL`, `HingeR` | TEMP gate (same names) | 3478 | Blender done, not imported |
-| `YARD_KeepGate` | parts `LeafL`, `LeafR`; Attachments `HingeL`, `HingeR` | `TEMP_GateLeaves_Keep` (the kit iron arch stays) | 2292 | Blender done, not imported |
-| `YARD_Plaque` | parts `Frame`, `Plaque` | `TEMP_Plaque` (the client writes on the `Plaque` part) | 912 | Blender done, not imported |
-| `YARD_LockBar` | part `LockBar` | the code-made lock bar | 510 | Blender done, not imported |
-| `YARD_Candle` | parts `Wax`, `FlameCup`; Attachment `Flame` | `TEMP_Candle_*` (×12) | 604 | Blender done, not imported |
-| `YARD_DisplayStep` | part `Step` | `TEMP_Step_*` (×4); an invisible drum keeps the collision | 428 | Blender done, not imported |
-| `YARD_HeroBell` | parts `Frame`, `Yoke`, `Bell`; Attachment `Axle` | new: a copy of `FirstKnockKit.FK_HeroBell` (no new meshes) at `Layout.BELL_STAND` (0, 162), facing the Keep path, with an invisible collider | 2240 | Blender done, not imported |
+| `YARD_Door_Werewolf`, `_Witch`, `_Ghost`, `_Skeleton` | parts `Frame`, `Leaf`; Attachment `Hinge` on the Leaf at the hinge edge | TEMP door (same names) | 1158 / 2014 / 1444 / 1996 | Imported |
+| `YARD_GradGate` | parts `Frame`, `LeafL`, `LeafR`; Attachments `HingeL`, `HingeR` | TEMP gate (same names) | 3478 | Imported |
+| `YARD_KeepGate` | parts `LeafL`, `LeafR`; Attachments `HingeL`, `HingeR` | `TEMP_GateLeaves_Keep` (the kit iron arch stays) | 2292 | Imported |
+| `YARD_Plaque` | parts `Frame`, `Plaque` | `TEMP_Plaque` (the client writes on the `Plaque` part) | 912 | Imported |
+| `YARD_LockBar` | part `LockBar` | the code-made lock bar | 510 | Imported |
+| `YARD_Candle` | parts `Wax`, `FlameCup`; Attachment `Flame` | `TEMP_Candle_*` (×12) | 604 | Imported |
+| `YARD_DisplayStep` | part `Step` | `TEMP_Step_*` (×4); an invisible drum keeps the collision | 428 | Imported |
+| `YARD_HeroBell` | parts `Frame`, `Yoke`, `Bell`; Attachment `Axle` | new: a copy of `FirstKnockKit.FK_HeroBell` (no new meshes) at `Layout.BELL_STAND` (0, 162), facing the Keep path, with an invisible collider | 2240 | Imported |
 | `Interior` | — | the per-door neon glow card | — | TEMP (code-made light card) |
 
 Placement and motion:
@@ -76,19 +76,7 @@ Placement and motion:
 - **Candles.** The tagged model carries `IgniteOrder`. The light sits in its `Flame` attachment. `FlameCup` carries no texture: the server makes it dim Neon, and the client switches it between dim and candle colour with the light.
 - **Bell.** The model is tagged `YardBell`. The graduation beat swings every part but the Frame about the `Axle` (`Cinematic/BellSwing`; skipped under Reduced Motion).
 
-**Import (needs the user; the scripts upload nothing):**
-
-1. In Studio, open the 3D Importer and import each `art/export/yard/YARD_*.fbx` as a Model, with creator **RolaWorks** (group 446344096).
-2. Rename the meshes inside each model: `YARD_Door_<Monster>_Frame` / `_Leaf` → `Frame` / `Leaf`, `YARD_GradGate_*` and `YARD_KeepGate_*` → `Frame` / `LeafL` / `LeafR`, and every `YARD_<Prop>_<Part>` → `<Part>`.
-3. Give each MeshPart the kit SurfaceAppearance (ColorMap 110862611782267, RoughnessMap 103757705399792), except `FlameCup`.
-4. Set each model's WorldPivot from the manifests' `boundsCentreFromPivot`.
-5. Add the Attachments:
-   - door `Hinge` at (2.3, 0, −0.15);
-   - graduation gate `HingeL` at (5, 0, −0.1) and `HingeR` at (−5, 0, −0.1);
-   - Keep Gate `HingeL` at (5, 0, 0) and `HingeR` at (−5, 0, 0);
-   - candle `Flame` at (0, 1.34, 0);
-   - bell `Axle` at (0, 8.4, 0).
-6. Put the models in a Folder `ServerStorage.YardKit`, then extract them with `node tools/roblox/extract-skin-templates.mjs --from ServerStorage/YardKit …` into `assets/yard/kit/` and map that folder in `default.project.json`.
+**Import (done 2026-10-15).** The 10 models were imported with the 3D Importer under **RolaWorks** (group 446344096; mesh ownership checked with `GetProductInfo`), plus `YARD_HeroBell`, a copy of `FK_HeroBell`. `tools/roblox/assemble-prop-kits.luau` (generated from `assets/yard/doors.json` and `props.json` by `node tools/roblox/gen-assemble-prop-kits.mjs`) renamed the parts, copied the kit atlas, placed the attachments and set the pivots. The Folder is saved as `assets/yard/YardKit.rbxmx` and mounted at `ServerStorage.YardKit` in `default.project.json`, `production-test.project.json` and `crooked-suburb.project.json`. The display step's atlas emissive was zeroed (it glowed white). To re-import after a Blender change, follow the same steps as [THE_FIRST_KNOCK](../tutorial/THE_FIRST_KNOCK.md) §Art and save over the `.rbxmx`.
 
 A model missing a required part or attachment is refused with one warning (`Maps/PropKit`), and its TEMP stand-in is used. Code-made state dressing is added to every door unless the art carries it: `LockBar`, `Interior`, and the lights `Lamp/Glow` and `InteriorLamp/InteriorGlow` on the Frame. Every client-animated piece is a Persistent model.
 
@@ -112,6 +100,14 @@ Level 5 finishes Beginner, never mid-round. Server-authoritative (`Shared/Maps/Y
 | Client | `Controllers/YardController`, `Presentation/Cinematic/YardPresentation`, `Cinematic/BellSwing` |
 | Build | `tools/roblox/build-dev-places.mjs` builds Beginner from `default.project.json` and checks for `MapKit2`, `YardWorld`, `YardService`, `YardPresentation` and `MapLoader` and the absence of `DevTestMap` |
 
-## 7. Not verified yet
+## 7. Verification
 
-Nothing here has run in Studio: the build, the lighting, the door swings and hinge directions, the prompts, display bodies, streaming, the return at Closed, multi-client door isolation and the graduation beat all need the Studio checklist. The final Blender doors, gates and props are not imported, and `ServerStorage.YardKit` is not mapped in any Rojo project. The kit-art code paths (Keep Gate leaves, plaques, lock bars, candles with flame cups, display steps, the hero bell swing) have never run in Studio.
+**Studio (play mode, the Beginner place, 2026-10-15), with the imported YardKit:**
+
+- A fresh profile with the tutorial completed by dev command (no starter) got the Yard's starter sheet "Choose your monster". START WITH WITCH left the Witch as the only owned monster; Monster Select showed the others as "Unlocks at Level 2".
+- `/spk test-level2` mid-round: nothing interrupted the round. After the round the Level 2 sheet "A new monster wants in" (with LATER) appeared. LATER, then CHOOSE at the Ghost door (ProximityPrompt, E), unlocked the Ghost (`monster_unlocked`); the remaining two then read "Unlocks at Level 3".
+- `/spk test-level3`: the sheet offered the last two ("Pick one of the last two. The other joins you at Level 4."); Skeleton picked.
+- `/spk test-level4`: the Werewolf unlocked automatically, roster 4/4.
+- Stills: `docs/art/review/ingame/Yard_*.png` (starter choice, Level 3 choice, Monster Hall with the kit).
+
+**Not verified yet:** the Level 5 graduation beat and hand-off (`/spk test-level5` is refused in Studio by design; it needs the live dev universe), multi-client door isolation, streaming, the published Beginner place running this build (not yet republished) and phone/console input on the doors.

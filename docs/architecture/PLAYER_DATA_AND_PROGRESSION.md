@@ -61,6 +61,7 @@ The four launch monsters (Werewolf, Witch, Ghost, Skeleton) are earned by playin
 - **Mid-round:** a player who levels during a round finishes it first: `roster.choose` answers `MATCH_IN_PROGRESS` while their round is in play (Locked → Live, `Platform/RoundGate`), and `Systems/RosterSystem` runs the automatic unlocks (Level 4, Level 5) only outside play.
 - **Client:** `Systems/RosterSystem` publishes `PlayerGui.SpkData.Roster` (`MonsterRoster.view`: owned, locked with "Unlocks at Level N", the open choice and whether it can be made now). `src/client/Platform/RosterClient` is the one client API (`view`, `pending`, `owns`, `choose`, `onChanged`); on places without the platform `choose` uses the match-side `ChooseMonster` remote with the same rules.
 - **Analytics:** `monster_unlocked { userId, monster, source, level }` once per unlock.
+- **Verified in Studio (2026-10-15):** The First Knock starter (Ghost; `/spk status` "roster 1/4 (ghost)") and, on the Beginner place, the starter → Level 2 → Level 3 choices and the Level 4 auto-unlock to 4/4, with the Level 2 choice held until the round ended ([THE_FIRST_KNOCK](../tutorial/THE_FIRST_KNOCK.md), [THE_YARD](THE_YARD.md) §7). Not yet verified: the Level 5 grant at graduation (`/spk test-level5` is refused in Studio by design).
 
 ## 3. Storage (LOCKED 2026-10-13)
 

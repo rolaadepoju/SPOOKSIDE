@@ -9,7 +9,7 @@ Real Studio captures of [The First Knock](../THE_FIRST_KNOCK.md) on the Tutorial
 - The Claude app window sat over the right part of the viewport during recording, so every clip is cropped to the unobstructed 1152×824 region, without audio.
 - Input was the real keyboard input in play mode, through the Studio MCP.
 
-The pumpkin in every capture is the **TEMP orange ball**: the hero pumpkin mesh is not imported yet (upload approval; see [hero-pumpkin](../../art/objective/hero-pumpkin.md)).
+The pumpkin in every capture here is the **TEMP orange ball** and the props are the TEMP stand-ins: these captures predate the 2026-10-15 imports of the hero pumpkin ([hero-pumpkin](../../art/objective/hero-pumpkin.md)) and the FirstKnockKit. Stills with the imported art: `docs/art/review/ingame/`.
 
 | File | Shows | Source |
 |---|---|---|

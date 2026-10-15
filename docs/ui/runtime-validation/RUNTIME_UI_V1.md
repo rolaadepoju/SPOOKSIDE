@@ -22,7 +22,7 @@ below claims in-engine verification. §7 is the Studio checklist that still has 
 | Tokens (night places, paper things, candle = act/you) | `src/client/UI/Theme.luau` | — |
 | TEMP shape kit (face + plate, 9-slice slots) | `UI/Ink/Shapes.luau` | — |
 | Ink Snap motion, panel entry/exit, idle sway/flicker (§10) | `UI/Ink/Motion.luau` over `UX/MotionPolicy` | Settings: Reduced Motion, Reduced Flash |
-| Authored UI art registry (§10, pending upload) | `UI/Ink/Art.luau` | `assets/ui/ui_art.json` (`tools/ui-art/generate.mjs`) |
+| Authored UI art registry (§10, uploaded 2026-10-15) | `UI/Ink/Art.luau` | `assets/ui/ui_art.json` (`tools/ui-art/generate.mjs`) |
 | Button feel: hover, press, focus, disabled (§10) | `UI/Ink/Feel.luau` | — |
 | Type roles, icons, glyphs, focus mat | `UI/Ink/Type`, `Icons`, `Glyphs`, `Focus` | `UserInputService.PreferredInput`, live `GameplayInput` bindings |
 | Buttons, seals, index tabs, steppers, toggles | `UI/Ink/Controls.luau` | — |
@@ -188,6 +188,14 @@ Results, screenshots and clips: [studio-review/README.md](studio-review/README.m
 | 5. HUD readability in the Crooked Suburb | PASS on the plaza; the spawn corner is too dark (world lighting) |
 | 6. Fonts | PASS: Merriweather Heavy (TEMP_FONT) and Builder Sans render, no fallback seen |
 
+Follow-up checks (Studio play mode, 2026-10-15):
+
+| Check | Result |
+|---|---|
+| Monster Select hover vs select | PASS: hover shows PREVIEW · <name> while the SELECTED stamp stays on the committed monster; a click selects; the locked loadout uses the selected monster (Ghost). The READY button path was not clicked separately. Still: `docs/art/review/ingame/MonsterSelect_Selected.png` |
+| HUD attack label after a server re-wear | PASS after fix `7ce8567`: KeepHud's 4 Hz tick relabels, because replicated attribute writes on the predicted body don't fire `AttributeChanged` on the client |
+| Gameplay bodies and the player's avatar | PASS after fix `ba469cb`: bodies never wear the avatar (`LoadCharacterAppearance` off, `CanLoadCharacterAppearance` per player) |
+
 ### Original checklist
 
 Build `rojo build production-test.project.json -o production-test.rbxlx` (or the Crooked Suburb
@@ -278,7 +286,9 @@ Build `rojo build production-test.project.json -o production-test.rbxlx`, play s
    flare; the wipe itself still runs.
 9. **First Knock**: the Monster Hall pick relabels the attack and restores it to READY.
 
-## 9. Mastery candles: Studio checklist (2026-10-15, not yet run)
+## 9. Mastery candles: Studio checklist (2026-10-15, mostly not yet run)
+
+Run so far (Studio, 2026-10-15): `/spk test-mastery` answered "MASTERY: WITCH 1/10 candles (500 XP)". The Locker Mastery page and the postmatch Mastery band (it needs a scored round) have not been seen yet.
 
 Headless: `tests/Mastery.spec.luau` (model, anti-farming, payload, view, beats, dev tools) and `ui-static-checks` rule 11. The client modules also type-check against the full Roblox API definitions (luau-lsp 1.69). **No Studio run yet.** Set up as the 2026-10-14 review did: `rojo serve default.project.json` into Studio as the Hub place (`79897567833540`, in-memory profile store), so the Locker, Hub Casual and the `/spk test-mastery` tools (Studio + session-memory profiles) all run.
 
@@ -298,9 +308,16 @@ Headless: `tests/Mastery.spec.luau` (model, anti-farming, payload, view, beats, 
 Goal: the runtime UI stops reading as generic Roblox UI. Headless gates pass (stylua, selene, 828
 specs, type check, static UI checks incl. new rules 12–13, dev-place builds); the client UI also
 analyzes clean against the full Roblox definitions (luau-lsp 1.69) apart from two pre-existing
-`pcall` notes. **Nothing here has been seen in Studio yet**: the checklist below has to run.
+`pcall` notes. **Partly seen in Studio (2026-10-15)**: the torn-paper slip, the attack card and the
+HUD icons (including the authored grab/dash icons) rendered with the uploaded art during the First
+Knock and Yard runs. The rest of the checklist below has not been run.
 
-### Authored UI art: PENDING UPLOAD
+### Authored UI art: UPLOADED (2026-10-15)
+
+All 32 textures are uploaded. Their ids are set in `src/client/UI/Ink/Art.luau` and in
+`assets/ui/ui_art.json` (`status: "uploaded"`). **Owner:** they were uploaded through Studio's image
+upload, so the creator is the developer's user account (immaNickuh), **not** the RolaWorks group
+like the meshes. This is recorded as an open ownership item.
 
 `node tools/ui-art/generate.mjs` draws the texture set from code (pure Node, built-in zlib only:
 seeded noise, dip-pen brush strokes, torn outlines, its own PNG encoder; no web, Toolbox or
@@ -324,11 +341,10 @@ float output can differ across Node versions, so it is a local tool, not a CI ga
 | `wipe_ink` | the ink-wipe sprite (panel entry/exit) | none |
 | `icon_locker`, `rewards`, `profile`, `ranked`, `settings`, `grab`, `dash`, `flame`, `candle`, `bell`, `lock`, `check`, `close`, `back` | Ink/Icons (white, tinted) | none |
 
-`assets/ui/ui_art.json` lists every file with `id: 0`, `status: "pending-upload"`, its tint mode and
-slice. `src/client/UI/Ink/Art.luau` is the one runtime registry (rule 12 keeps the two identical and
-bans `rbxassetid` anywhere else in the UI). While an id is 0 the caller keeps its TEMP Ink look;
-once ids are set (after approval), Shapes, Icons, Focus, Feel, Motion and ActionCooldown switch with
-no other change. Still TEMP with no authored texture yet: Gate Ticket bites, plaques, doorway arch,
+`assets/ui/ui_art.json` lists every file with its id, status, tint mode and slice.
+`src/client/UI/Ink/Art.luau` is the one runtime registry (rule 12 keeps the two identical and
+bans `rbxassetid` anywhere else in the UI). An id of 0 keeps the caller's TEMP Ink look; with the
+ids set, Shapes, Icons, Focus, Feel, Motion and ActionCooldown use the art with no other change. Still TEMP with no authored texture yet: Gate Ticket bites, plaques, doorway arch,
 ribbon, tag, tube, and the coloured icons (coin, XP lantern, pumpkin, curl, carved eyes).
 
 ### Button feel (`Ink/Feel`)
@@ -369,7 +385,7 @@ cap…".
 ### Studio checklist (overhaul)
 
 Build `rojo build production-test.project.json -o production-test.rbxlx` (and the Hub dev place for
-the books), play solo. With ids still 0 everything below is the TEMP look plus the new motion.
+the books), play solo. The ids are set, so everything below runs with the uploaded art.
 
 1. **Desktop (mouse)**: hover every ticket button, seal and index tab: the plate deepens, the ink
    edge thickens, a soft candle ring wakes; press squashes and sinks; leaving restores exactly (no
@@ -390,6 +406,6 @@ the books), play solo. With ids still 0 everything below is the TEMP look plus t
    DISABLED; Candle Wake still plays at READY AGAIN.
 8. **Travel card** (Router/Ranked/Custom): the ink washes in, the eyes stamp, the teleport screen
    shows the full card.
-9. After the textures are uploaded (approval needed): set the ids, then repeat 1–4 checking the torn
+9. With the uploaded textures (ids set 2026-10-15): repeat 1–4 checking the torn
    panel and night sheet 9-slices at small and large sizes (corners never stretch), the four button
    faces, the wax seal, the stamp, the focus mat outset and the ink-wipe sprite direction.

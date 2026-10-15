@@ -2,7 +2,7 @@
 
 The postmatch podium: a crooked little storybook theatre in the Crooked Suburb style. The three best monsters of the round stand on it while the Top 3 ribbons print their names, scores and ranks ([PRESENTATION_ARCHITECTURE](../../architecture/PRESENTATION_ARCHITECTURE.md) §5). It replaces the 2D TEMP plinths in `UI/Screens/Match/Postmatch`.
 
-**Status: MODELED in Blender (2026-10-15). INTEGRATED in code with a TEMP stand-in. NOT IMPORTED.** The import uploads 8 meshes under RolaWorks and needs the developer's approval. Until then every client builds the TEMP stand-in, whose parts carry a `TempArt` attribute. Nothing here has run in Studio yet.
+**Status: MODELED in Blender, INTEGRATED in code, IMPORTED under RolaWorks (2026-10-15). NOT YET SEEN IN GAME.** The 8 meshes were imported with creator RolaWorks (ownership checked with `GetProductInfo`), assembled by `tools/roblox/assemble-top3-stage.luau`, saved as `assets/top3/Top3Kit.rbxmx` and mounted at `ReplicatedStorage.Top3Kit` in `default.project.json`, `production-test.project.json` and `crooked-suburb.project.json`. The stage has not been seen in a Studio Podium phase yet, so the checklist below is still open. Without the kit, clients build the TEMP stand-in, whose parts carry a `TempArt` attribute. (`assets/top3/stage.json` still reads `"imported": false`; step 5 below is not done for that field.)
 
 ## Source and outputs
 
@@ -73,7 +73,7 @@ Runtime behaviour (Podium phase only, local to each client, nothing collides):
 - **Reduced Motion:** no rise or glide, everyone appears at once, and the pose is held still.
 - **Reduced Flash:** the winner's light comes on without the flare.
 
-## Import (developer action; uploads under RolaWorks)
+## Import (done 2026-10-15; repeat these steps after a Blender change)
 
 1. Rebuild with the command above. The FBX files are gitignored.
 2. In Studio, File → Import 3D → `art/export/top3/TOP3_Stage.fbx`.

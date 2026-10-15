@@ -40,8 +40,8 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - [[ECONOMY]]: currencies, reward sources, sinks, Mastery, attacks, Battle Pass, challenges, anti-farm, live tuning; simulated results in [BALANCE_REPORT](balance/BALANCE_REPORT.md)
 - [[PERSISTENCE]]: session-locked profile storage, cross-server settlement relay, failure matrix, Studio safety, size budget
 - [[HUB_AND_BEGINNER]]: Hub and Beginner boot, arrival, Hub state/action contract, graduation hand-off
-- [THE_YARD](architecture/THE_YARD.md): the Beginner place (levels 1-4) world: the Yard beside the real Keep arena, the per-player Monster Hall doors, the graduation gate
-- [THE_FIRST_KNOCK](tutorial/THE_FIRST_KNOCK.md): the one-time first-player tutorial in its own private Tutorial place, before Beginner (routing, beats, onboarding data, welcome reward, verification)
+- [THE_YARD](architecture/THE_YARD.md): the Beginner place (levels 1-4) world: the Yard beside the real Keep arena, the per-player Monster Hall doors, the graduation gate (roster unlocks to 4/4 played in Studio 2026-10-15; graduation not yet verified)
+- [THE_FIRST_KNOCK](tutorial/THE_FIRST_KNOCK.md): the one-time first-player tutorial in its own private Tutorial place, before Beginner (routing, beats, onboarding data, welcome reward, verification; starter flow played in Studio 2026-10-15, live teleports not yet verified)
 - [[MATCH_STAGING]]: Current Game and Ranked staging stages, join-in-progress, post-match hand-off
 - [[PLATFORM_WRITE_BUDGET]]: every DataStore/MemoryStore path, cadence and budget
 - [[RANKED_SYSTEM]]: ranks, RP formula, Night Fare, protections
@@ -69,8 +69,9 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 
 - **Crooked & Candlelit** identity, **carved-light eyes**, **Ink Snap** impact language: [art-bible.md](art/art-bible.md)
 - Character production pipeline: [[CHARACTER_PIPELINE]], [[ART_PIPELINE]] index
-- Hero Keep pumpkin (v2 modeled, shared presenter built, not imported): [hero-pumpkin](art/objective/hero-pumpkin.md)
-- Postmatch Top 3 stage (modeled, presenter built with TEMP stand-in, not imported): [top3-stage](art/top3/top3-stage.md)
+- Hero Keep pumpkin (uploaded under RolaWorks, in The First Knock and Keep; the orange ball is retired): [hero-pumpkin](art/objective/hero-pumpkin.md)
+- Postmatch Top 3 stage (imported under RolaWorks; not yet seen in a Podium phase): [top3-stage](art/top3/top3-stage.md)
+- First Knock and Yard hero props (imported under RolaWorks 2026-10-15; 1 and 4 TEMP pieces left): [THE_FIRST_KNOCK](tutorial/THE_FIRST_KNOCK.md) §Art, [THE_YARD](architecture/THE_YARD.md) §4; in-game stills in `docs/art/review/ingame/`
 - Audio direction (PROPOSED): [audio-brief](art/audio-brief.md)
 
 ## UI: Midnight Paper & Ink V1 (WIP, not approved)
