@@ -56,6 +56,8 @@ Authored by `tools/blender/yard/build_yard_doors.py`. Until the Folder exists (i
 | `YARD_Door_Werewolf`, `_Witch`, `_Ghost`, `_Skeleton` | parts `Frame`, `Leaf`; Attachment `Hinge` on the Leaf at the hinge edge | WorldPivot at the doorway's ground centre, front −Z. Opening 4.6 × 7. The leaf swings about the Hinge's position in the pivot's rotation, inward (+Z). |
 | `YARD_GradGate` | parts `Frame`, `LeafL`, `LeafR`; Attachments `HingeL`, `HingeR` | Same pivot rule; the leaves swing out of the Yard (+Z). |
 
+The Blender export (`assets/yard/doors.json`) names its meshes `YARD_Door_<Monster>_Frame` / `_Leaf` and `YARD_GradGate_Frame` / `_LeafL` / `_LeafR`: the Studio import renames them to `Frame`, `Leaf`, `LeafL`, `LeafR` inside each model and adds the hinge Attachments at the manifest's `hingeFromPivot` (doors: (2.3, 0, −0.15); gate: `HingeL` (5, 0, −0.1), `HingeR` (−5, 0, −0.1)). The TEMP stand-ins hinge on the same sides.
+
 A model missing a required part or attachment is refused with a warning and the TEMP stand-in is used. Code-made state dressing is added to every door unless the art carries it: `LockBar`, `Interior` (TEMP), and lights `Lamp/Glow` and `InteriorLamp/InteriorGlow` on the Frame. Plaques (`TEMP_Plaque`), path candles (`TEMP_Candle_*`), display steps and the Keep Gate leaves are TEMP. Every client-animated piece is a Persistent model.
 
 Audio hooks (no SoundIds assigned): `SoundService.YardAudio.Yard_Bell`, `Yard_DoorWake`, `Yard_DoorOpen`, `Yard_Choose`, `Yard_GateOpen`.

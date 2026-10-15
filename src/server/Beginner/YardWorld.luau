@@ -498,7 +498,7 @@ function YardWorld.build(): World
 			local hingeCF = gradPivot * CFrame.new(side * gradHalf, 0, 0)
 			local leafHeight = grad.height - 2.4
 			local leaf = tempPart(
-				if side < 0 then "LeafL" else "LeafR",
+				if side > 0 then "LeafL" else "LeafR",
 				Vector3.new(gradHalf, 0.35, 0.35),
 				hingeCF * CFrame.new(-side * gradHalf / 2, leafHeight * 0.55, 0),
 				IRON,
@@ -507,7 +507,7 @@ function YardWorld.build(): World
 				"graduation gate: YardKit.YARD_GradGate (Blender)"
 			)
 			local hinge = Instance.new("Attachment")
-			hinge.Name = if side < 0 then "HingeL" else "HingeR"
+			hinge.Name = if side > 0 then "HingeL" else "HingeR"
 			hinge.Parent = leaf
 			hinge.WorldCFrame = hingeCF
 			for b = 1, 6 do
