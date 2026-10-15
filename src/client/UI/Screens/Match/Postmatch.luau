@@ -122,14 +122,16 @@ function Postmatch.top3(root: Frame, folder: Folder, onSkip: () -> ()): Mounted
 		anchor = Vector2.new(0.5, 0),
 		shadow = true,
 	})
+	-- A phone frames the stage larger, so the title shrinks there to clear the winner's head.
+	local compactTitle = staged ~= nil and Kit.compact(root)
 	Type.label({
 		parent = frame,
 		text = "Top Keepers",
 		role = Theme.type.display,
-		size = 64,
+		size = if compactTitle then 44 else 64,
 		color = Theme.text.onNight,
 		align = Enum.TextXAlignment.Center,
-		box = UDim2.fromOffset(900, 72),
+		box = UDim2.fromOffset(900, if compactTitle then 48 else 72),
 		position = UDim2.new(0.5, 0, 0, 46),
 		anchor = Vector2.new(0.5, 0),
 		scaled = true,
