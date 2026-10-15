@@ -61,3 +61,10 @@ TexturePacks. Publishing to the group experience asks to grant the experience us
 (granted for the private dev universe on 2026-10-15), and they load. Moving them to RolaWorks means
 re-importing each skin through Studio with Creator = RolaWorks and re-saving the templates; it was
 left for a separate pass so the hero monster visuals are not put at risk in this run.
+
+**Migration plan for the skins (next pass).** Each skin's FBX is in `art/export/<monster>/default/`.
+Import it through the Asset Manager with Creator = RolaWorks (as the props and UI textures were),
+read the new MeshPart `MeshId` and SurfaceAppearance `ColorMap` / `RoughnessMap` /
+`EmissiveMaskContent` / `TexturePack` ids from the imported model, check the new meshes match the
+templates (MeshPart sizes, bone names), then substitute the ids in `assets/skins/*.rbxmx` (7-8 per
+skin) and verify the four monsters in Studio and live before committing.
