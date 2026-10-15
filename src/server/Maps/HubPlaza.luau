@@ -74,8 +74,14 @@ local function heroGate(parent: Instance, colliders: Instance): Model?
 	end
 	local frame = HubPlaza.GATE_FRAME
 	gate.Name = "HubGate"
-	gate.PrimaryPart = gate:FindFirstChild("Frame") :: BasePart
+	-- The rig is in model space about the Blender scene origin (the gate's foot), which the import
+	-- keeps as the model's WorldPivot. Place by that pivot, then keep it when Frame becomes the
+	-- PrimaryPart: Frame's own pivot is its centre, ~11 studs up (live review: the gate sank into
+	-- the plaza with only its roof showing).
 	gate:PivotTo(frame)
+	local framePrimary = gate:FindFirstChild("Frame") :: BasePart
+	framePrimary.PivotOffset = framePrimary.CFrame:ToObjectSpace(gate:GetPivot())
+	gate.PrimaryPart = framePrimary
 	-- The pivots the presenter turns parts about, and the sockets (on the frame).
 	for name, pivot in HubGateRig.PIVOTS do
 		local attachment = Instance.new("Attachment")
