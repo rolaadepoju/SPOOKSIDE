@@ -1,20 +1,31 @@
 {
-  "asset": "SPK_HeroPumpkin",
-  "role": "Keep the Pumpkin objective visual (welded to the invisible physics ball)",
-  "source": "art/blender/objective/SPK_HeroPumpkin.blend",
-  "builder": "tools/blender/objective/build_hero_pumpkin.py",
+  "asset": "SPK_HeroPumpkin_v2",
+  "version": 2,
+  "supersedes": "SPK_HeroPumpkin (v1: art/blender/objective/SPK_HeroPumpkin.blend, assets/objective/hero_pumpkin_v1.json)",
+  "role": "Keep the Pumpkin objective visual, shared by Keep (Hub Casual, Match) and The First Knock; follows the invisible physics ball",
+  "source": "art/blender/objective/SPK_HeroPumpkin_v2.blend",
+  "builder": "tools/blender/objective/build_hero_pumpkin_v2.py",
+  "parts": {
+    "Body": "SPK_HeroPumpkin_v2_Body",
+    "Stem": "SPK_HeroPumpkin_v2_Stem"
+  },
   "material": {
-    "name": "M_SPK_HeroPumpkin",
+    "name": "M_SPK_HeroPumpkin_v2",
     "size": 1024,
-    "color": "art/textures/objective/SPK_HeroPumpkin_Color.png",
-    "roughness": "art/textures/objective/SPK_HeroPumpkin_Roughness.png",
-    "emissive": "art/textures/objective/SPK_HeroPumpkin_Emissive.png"
+    "color": "art/textures/objective/SPK_HeroPumpkin_v2_Color.png",
+    "roughness": "art/textures/objective/SPK_HeroPumpkin_v2_Roughness.png",
+    "emissiveMask": "art/textures/objective/SPK_HeroPumpkin_v2_EmissiveMask.png",
+    "emissiveMaskOn": "Body only (the Stem's SurfaceAppearance has no emissive mask)"
+  },
+  "roblox": {
+    "template": "ReplicatedStorage.ObjectiveArt.HeroPumpkin (Model; WorldPivot at the ball centre)",
+    "children": "Body (MeshPart + SurfaceAppearance with EmissiveMaskContent), Stem (MeshPart + SurfaceAppearance; Attachment StemBase at stemBaseFromBody)"
   },
   "imported": false,
   "validation": {
-    "name": "SPK_HeroPumpkin",
+    "name": "SPK_HeroPumpkin_v2",
     "status": "modeled",
-    "triangles": 4158,
+    "triangles": 4488,
     "budget": 5000,
     "materials": 1,
     "nonManifoldEdges": 0,
@@ -22,19 +33,48 @@
     "exposedInwardIslands": 0,
     "openIslands": 0,
     "sizeStuds": [
-      2.78,
-      2.87,
+      2.88,
+      2.73,
       2.84
     ],
-    "bodyRadius": 1.5,
+    "horizontalRadius": 1.647,
     "bottomBelowCentre": 1.22,
-    "bodyCentreFromBoundsCentre": [
-      0.071,
-      -0.213,
-      -0.033
+    "topAboveCentre": 1.507,
+    "parts": {
+      "SPK_HeroPumpkin_v2_Body": {
+        "triangles": 3888,
+        "boundsCentreFromBody": [
+          -0.088,
+          -0.163,
+          0.041
+        ],
+        "sizeStuds": [
+          2.88,
+          2.11,
+          2.84
+        ]
+      },
+      "SPK_HeroPumpkin_v2_Stem": {
+        "triangles": 600,
+        "boundsCentreFromBody": [
+          -0.174,
+          0.954,
+          0.0
+        ],
+        "sizeStuds": [
+          1.35,
+          1.11,
+          1.12
+        ]
+      }
+    },
+    "stemBaseFromBody": [
+      -0.09,
+      0.538,
+      0.0
     ],
-    "collision": "none: CanCollide, CanQuery and CanTouch off; the invisible physics ball is the gameplay body",
-    "export": "art/export/objective/SPK_HeroPumpkin.fbx",
+    "collision": "none: the presenter's parts are anchored with CanCollide, CanQuery and CanTouch off; the invisible physics ball is the gameplay body",
+    "export": "art/export/objective/SPK_HeroPumpkin_v2.fbx",
     "problems": [],
     "result": "PASS"
   }

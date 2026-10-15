@@ -61,6 +61,7 @@ Rojo projects:
 | `greybox-monsters.project.json` / `.place.project.json` | **Gameplay test harness**: greybox arena and dummies; mounts `src/shared`. |
 | `crooked-suburb.project.json` | **Crooked Suburb test place**: the production project plus the imported Blender kits (`ServerStorage.MapKit`, `MapKit2` from `assets/environment/crooked_suburb/kit*`) and the DEV map assembler in `dev/crooked-suburb/` (built from `Shared/Maps/CrookedSuburb/Layout` and `Dressing`), ShadowMap lighting, solo start. Build with `rojo build crooked-suburb.project.json -o crooked-suburb-test.rbxlx`. |
 | `production-test.project.json` | **Production runtime test place**: the production project plus a throwaway greybox map built by `dev/production-test/` (DEV ONLY), short rounds, solo start. Build with `rojo build production-test.project.json -o production-test.rbxlx` and play in Studio. |
+| `hero-pumpkin-preview.project.json` | **Hero pumpkin DEV preview**: the production project plus `dev/hero-pumpkin/client`, which rebuilds the v2 Blender mesh locally with EditableMesh (no upload) and registers it with `PumpkinPresenter.useDevPreview`. Studio only; needs the experience setting "Allow Mesh / Image APIs". Serve it with `rojo serve hero-pumpkin-preview.project.json`. |
 
 Rojo turns `init.server.luau` and `init.client.luau` into the folder's own Script or LocalScript. Their sibling folders become children of that script, so the entry scripts reach them with `script:FindFirstChild("Systems")` or `script:FindFirstChild("Controllers")`.
 

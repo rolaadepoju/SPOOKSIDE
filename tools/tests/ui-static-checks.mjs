@@ -14,6 +14,11 @@
 //      comes from src/shared/UX/Typography (the display face is TEMP_FONT, replaced in one place).
 //   8. Dense text never uses the expressive display face: body, HUD, settings, buttons and labels
 //      take the companion face (Theme.type roles).
+//   9. Keep the Pumpkin is timer-based: no score cap anywhere at runtime.
+//  10. One hero pumpkin: Presentation/Objective/PumpkinPresenter is the only client code that
+//      builds the objective's look or its Lit Fuse light, for Keep and The First Knock alike (the
+//      tutorial reveals it through PumpkinPresenter.reveal); the server attaches no visual to the
+//      gameplay body, which keeps its standardized size.
 //
 // Usage: node tools/tests/ui-static-checks.mjs
 
@@ -139,6 +144,32 @@ for (const name of DENSE) {
 		for (const m of text.matchAll(/"((?:[^"\\\n]|\\.)*)"/g)) {
 			if (/first to\b|\bfirst-to\b/i.test(m[1])) fail(rel, `first-to copy: "${m[1]}"`);
 		}
+	}
+}
+
+// 10. One hero pumpkin presenter; no server-side pumpkin visual.
+{
+	const code = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+	const OWNER = "src/client/Presentation/Objective/PumpkinPresenter.luau";
+	const VISUAL = /"(FuseGlow|RevealGlow|CarvedGlow|HeroPumpkin|ObjectiveArt)"|PumpkinVisual\.(LIGHT_NAME|ART_NAME|ART_FOLDER)/;
+	if (!client.some((f) => f.rel === OWNER)) problems.push(`${OWNER}: missing (the hero pumpkin presenter)`);
+	for (const { rel, source } of client) {
+		if (rel !== OWNER && VISUAL.test(code(source))) fail(rel, "builds pumpkin visuals or Fuse lights; only PumpkinPresenter may");
+	}
+	const firstKnock = client.find((f) => f.rel.endsWith("Cinematic/FirstKnockPresentation.luau"));
+	if (!firstKnock || !/PumpkinPresenter\.reveal\(\)/.test(code(firstKnock.source))) {
+		problems.push("src/client/Presentation/Cinematic/FirstKnockPresentation.luau: the tutorial must reveal the shared hero pumpkin (PumpkinPresenter.reveal)");
+	}
+	for (const file of walk(join(root, "src", "server"))) {
+		const rel = relative(root, file).replaceAll("\\", "/");
+		const text = code(readFileSync(file, "utf8"));
+		if (/"(HeroPumpkin|ObjectiveArt|CarvedGlow)"|WeldConstraint[\s\S]{0,200}OBJECTIVE_TAG/.test(text)) {
+			fail(rel, "attaches a pumpkin visual on the server; the body stays the gameplay body only");
+		}
+	}
+	const spawner = code(readFileSync(join(root, "src", "server", "Objective", "PumpkinSpawner.luau"), "utf8"));
+	if (!/BODY_SIZE = 2\.5\b/.test(spawner) || !/SetAttribute\("TempArt", true\)/.test(spawner)) {
+		problems.push("src/server/Objective/PumpkinSpawner.luau: the body stays the standardized 2.5-stud ball, its look marked TempArt");
 	}
 }
 

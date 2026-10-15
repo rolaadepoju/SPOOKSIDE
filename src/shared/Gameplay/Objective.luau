@@ -48,6 +48,8 @@ function Objective.reset(now: number)
 	obj.part.AssemblyLinearVelocity = Vector3.zero
 	obj.part.AssemblyAngularVelocity = Vector3.zero
 	obj.part:SetAttribute("thrownBy", 0)
+	-- Presentation cue: the pumpkin came home (the client plays its respawn beat).
+	obj.part:SetAttribute("resetAt", now)
 	if holder ~= 0 then
 		Context.hooks.released(holder, now, "reset", nil, nil)
 	end

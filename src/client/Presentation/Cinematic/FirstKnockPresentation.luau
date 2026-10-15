@@ -21,7 +21,8 @@ local FirstKnockAudio = require(Tutorial:WaitForChild("FirstKnockAudio"))
 local FirstKnockView = require(Shared:WaitForChild("UX"):WaitForChild("FirstKnockView"))
 local Layout = require(Tutorial:WaitForChild("FirstKnockLayout"))
 local PresentationSettings = require(script.Parent.Parent:WaitForChild("PresentationSettings"))
-
+local PumpkinPresenter =
+	require(script.Parent.Parent:WaitForChild("Objective"):WaitForChild("PumpkinPresenter"))
 local Theme = require(script.Parent.Parent.Parent:WaitForChild("UI"):WaitForChild("Theme"))
 
 local FirstKnockPresentation = {}
@@ -353,30 +354,11 @@ local function ringBell(map: Instance)
 	end
 end
 
--- The pumpkin's reveal past the gate: a warm swell of light (gentle under Reduced Flash).
+-- The pumpkin's reveal past the gate: the hero pumpkin's own reveal beat (the shared presenter
+-- every Keep match uses: it settles in, flicks its stem and swells warm) plus the audio hook.
 local function revealPumpkin()
 	FirstKnockPresentation.play("Tutorial_PumpkinReveal")
-	for _, tagged in CollectionService:GetTagged("SpikeObjective") do
-		if tagged:IsA("BasePart") then
-			local light = Instance.new("PointLight")
-			light.Name = "RevealGlow"
-			light.Color = Theme.palette.pumpkin
-			light.Range = 16
-			light.Brightness = 0
-			light.Shadows = false
-			light.Parent = tagged
-			local peak = if PresentationSettings.allowsFlash() then 3 else 1.2
-			local rise = TweenService:Create(light, TweenInfo.new(0.5), { Brightness = peak })
-			rise.Completed:Once(function()
-				local fall = TweenService:Create(light, TweenInfo.new(1.6), { Brightness = 0 })
-				fall.Completed:Once(function()
-					light:Destroy()
-				end)
-				fall:Play()
-			end)
-			rise:Play()
-		end
-	end
+	PumpkinPresenter.reveal()
 end
 
 local function watchDisplays(map: Instance)

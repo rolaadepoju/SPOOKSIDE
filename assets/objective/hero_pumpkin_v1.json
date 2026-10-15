@@ -1,0 +1,41 @@
+{
+  "asset": "SPK_HeroPumpkin",
+  "role": "Keep the Pumpkin objective visual (welded to the invisible physics ball)",
+  "source": "art/blender/objective/SPK_HeroPumpkin.blend",
+  "builder": "tools/blender/objective/build_hero_pumpkin.py",
+  "material": {
+    "name": "M_SPK_HeroPumpkin",
+    "size": 1024,
+    "color": "art/textures/objective/SPK_HeroPumpkin_Color.png",
+    "roughness": "art/textures/objective/SPK_HeroPumpkin_Roughness.png",
+    "emissive": "art/textures/objective/SPK_HeroPumpkin_Emissive.png"
+  },
+  "imported": false,
+  "validation": {
+    "name": "SPK_HeroPumpkin",
+    "status": "modeled",
+    "triangles": 4158,
+    "budget": 5000,
+    "materials": 1,
+    "nonManifoldEdges": 0,
+    "inwardIslands": 0,
+    "exposedInwardIslands": 0,
+    "openIslands": 0,
+    "sizeStuds": [
+      2.78,
+      2.87,
+      2.84
+    ],
+    "bodyRadius": 1.5,
+    "bottomBelowCentre": 1.22,
+    "bodyCentreFromBoundsCentre": [
+      0.071,
+      -0.213,
+      -0.033
+    ],
+    "collision": "none: CanCollide, CanQuery and CanTouch off; the invisible physics ball is the gameplay body",
+    "export": "art/export/objective/SPK_HeroPumpkin.fbx",
+    "problems": [],
+    "result": "PASS"
+  }
+}

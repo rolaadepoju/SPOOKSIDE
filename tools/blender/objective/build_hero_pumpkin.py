@@ -1,4 +1,4 @@
-"""The Keep the Pumpkin objective: the hero pumpkin. Background Blender only:
+"""SUPERSEDED by build_hero_pumpkin_v2.py (kept for history). The Keep the Pumpkin objective, v1:
 
   blender -b --factory-startup --python tools/blender/objective/build_hero_pumpkin.py
 
@@ -49,7 +49,7 @@ BLEND = os.path.join(REPO, "art", "blender", "objective", NAME + ".blend")
 TEX_DIR = os.path.join(REPO, "art", "textures", "objective")
 EXPORT_DIR = os.path.join(REPO, "art", "export", "objective")
 RENDER_DIR = os.path.join(REPO, "art", "renders", "objective")
-MANIFEST = os.path.join(REPO, "assets", "objective", "hero_pumpkin.json")
+MANIFEST = os.path.join(REPO, "assets", "objective", "hero_pumpkin_v1.json")
 
 TEX = 1024
 BUDGET = 5000  # one hero object, always on screen; a default monster skin is 8,000

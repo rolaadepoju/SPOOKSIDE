@@ -1,0 +1,18 @@
+{
+  "monster": "Skeleton",
+  "carryPointBlender": [
+    -0.0,
+    0.0,
+    7.692
+  ],
+  "pumpkinBottomZ": 6.472,
+  "pumpkinTopZ": 9.199,
+  "monsterTopZ_frame36": 6.37,
+  "worstFrame": {
+    "frame": 39,
+    "overlaps": 0,
+    "nearest": 0.478
+  },
+  "touchingBones": {},
+  "result": "CLEAR"
+}

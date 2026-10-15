@@ -45,3 +45,8 @@ tools/balance/output/
 # Feedback relay: local Wrangler state and local secrets (never committed)
 .wrangler/
 .dev.vars
+
+# Hero pumpkin Studio-preview data (regenerate with tools/blender/objective/export_pumpkin_preview_luau.py)
+dev/hero-pumpkin/client/HeroPumpkinPreviewData/
+# Hero pumpkin review intermediates (render_hero_pumpkin_review.py composes them into the review images)
+docs/art/review/hero-pumpkin/_parts/

@@ -1,0 +1,21 @@
+{
+  "monster": "Werewolf",
+  "carryPointBlender": [
+    -0.0,
+    0.0,
+    7.692
+  ],
+  "pumpkinBottomZ": 6.472,
+  "pumpkinTopZ": 9.199,
+  "monsterTopZ_frame36": 7.018,
+  "worstFrame": {
+    "frame": 33,
+    "overlaps": 38,
+    "nearest": 0.002
+  },
+  "touchingBones": {
+    "LeftHand": 36,
+    "RightHand": 30
+  },
+  "result": "HANDS GRIP ONLY"
+}
