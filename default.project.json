@@ -44,6 +44,9 @@
       "StarterPlayerScripts": {
         "Client": {
           "$path": "src/client"
+        },
+        "RbxCharacterSounds": {
+          "$path": "src/playerscripts/RbxCharacterSounds.client.luau"
         }
       }
     },
