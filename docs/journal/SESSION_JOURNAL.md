@@ -554,6 +554,14 @@ Branch `integration/full-production` (main untouched). Started at bc18bc8.
   ad29e87; the scoreboard sheet sizes to its rows → 204f9ea.
 - **Marketing:** TikTok hero (15.0 s) and hook (7.8 s) cuts from real gameplay, with cover and
   copy, in `docs/marketing/tiktok/2026-10-15/` (20ea6d5). Not posted.
+- **Late morning:** SPOOKSIDE lettering on the Top 3 title and the Monster Select names
+  (16878b0); the Hub Ranked book showed no progress live because the view read `{current, target}`
+  as numbers (62a733c, 93b255d: targets from live config, an honest note when Ranked is off);
+  Profile "Pumpkin held" in minutes; an aborted round has its own withheld line (5361157). A
+  private listening sheet for the 82 REVIEW sounds:
+  https://claude.ai/artifact/7HYtGgP2GmwazZmvzaaoMj (verdicts in its store for Claude to apply).
+  All five places republished on 0be0978 and checked live (Ranked "you're Level 5 · 8/10",
+  Profile "1 min", lettering, two rounds, level-up to 6).
 
 **Verified:** two clients in Studio (per-player doors, unlock UI, Mastery, selection, READY,
 cooldowns, Hub social isolation, graduation isolation); four clients (Server + 4, focused client
