@@ -13,7 +13,7 @@ Tags: **LOCKED** / **TUNABLE** / **FUTURE** / **UNRESOLVED**.
 - **Custom grants nothing.** Eligibility is decided from the server-side match type.
 - **Career ≠ Casual ≠ Ranked.** Three stat ecosystems, never mixed.
 
-## 2. Schema (version 2)
+## 2. Schema (version 3)
 
 Code: `src/shared/Profile/` — `ProfileSchema.luau` (types + default), `ProfileMigrations.luau` (versioned load, reconcile, read-only newer versions), `RewardLedger.luau` (idempotent grants with provenance) and `StatsRecorder.luau` (Career/Casual/Ranked stats and match history from a frozen MatchResult). Tests: `tests/Profile.spec.luau`. Storage: session-locked DataStore persistence, see [[PERSISTENCE]].
 
@@ -22,7 +22,7 @@ Code: `src/shared/Profile/` — `ProfileSchema.luau` (types + default), `Profile
 | `Version` | Integer schema version |
 | `Progression` | `Level`, `XP` (into current level), `LifetimeXP` |
 | `Wallet` | `Coins`; `Currencies` map for future currencies |
-| `Inventory` | `Monsters`, `Attacks`, `Skins`, `Cosmetics` as id sets |
+| `Inventory` | `Monsters`, `Attacks`, `Skins`, `Cosmetics` as id sets (`Monsters` is the one monster ownership set since v3, [§2.1](#21-launch-roster-locked-2026-10-15)) |
 | `Loadout` | `Monster`, `Attack`, `Skin`, plus `PerMonster` last-used attack/skin |
 | `MonsterMastery` | map monster id → `{ XP, Level, Claimed }` |
 | `BattlePass` | `SeasonId`, `XP`, `Premium`, `ClaimedFree`, `ClaimedPremium` |
@@ -35,12 +35,32 @@ Code: `src/shared/Profile/` — `ProfileSchema.luau` (types + default), `Profile
 | `Beginner` | `Graduated`, `GraduatedAt`, `MatchesPlayed` |
 | `Tutorial` | `Completed`, `Steps` set (the Beginner `TutorialFlow`; completing The First Knock also sets `Completed`) |
 | `Onboarding` | The First Knock (version 2, 2026-10-14): `TutorialVersionCompleted`, `TutorialRewardVersionClaimed` (versions, 0 = never), `FirstMonsterChoice`, `CompletedAt`, `Grandfathered`. Rules in `src/shared/Onboarding/Onboarding.luau` (`isComplete`, `needsTutorial`, `chooseFirstMonster`, `completeAndReward`, `devReset`, `devComplete`, `status`); see [THE_FIRST_KNOCK](../tutorial/THE_FIRST_KNOCK.md) |
+| `Roster` | v3 (2026-10-15): `Unlocked` (launch monster id → how it was unlocked: `starter`, `level2`, `level3`, `level4`, `level5`, `legacy`) and `Grandfathered`. Rules in `src/shared/Meta/MonsterRoster.luau`, [§2.1](#21-launch-roster-locked-2026-10-15) |
 | `Entitlements` | Ledger of granted reward keys with provenance ([§5](#5-reward-ledger-and-entitlements)) |
 | `Settings` | Camera, accessibility, audio, controls, UI scale ([[CROSS_PLATFORM_REQUIREMENTS]]) |
 
 - `DailyRewards.Streak` counts claims made (daily rewards are claim-next; a missed day never resets it). Claim rules for daily, playtime, Premium, group, promo, Battle Pass, challenges and Mastery: [[PLATFORM_AND_META_SERVICES]] §8.
 - **TUNABLE:** list caps (match history 20; match-scoped ledger keys compacted to the newest 500, [[PERSISTENCE]] §8).
 - **FUTURE:** cosmetics loadout slots (title, banner, emote, victory pose, trail, pumpkin skin).
+
+### 2.1 Launch roster (LOCKED 2026-10-15)
+
+The four launch monsters (Werewolf, Witch, Ghost, Skeleton) are earned by playing, never sold (no Coins, no Robux: `Economy/RosterUnlockConfig`, [[ECONOMY]] §9.5). Rules: `src/shared/Meta/MonsterRoster.luau`; specs: `tests/Roster.spec.luau`.
+
+| When | What the player owns |
+|---|---|
+| The First Knock | the ONE starter they pick (and confirm) in the Monster Hall: `Onboarding.chooseFirstMonster` → `MonsterRoster.grantStarter` |
+| Level 2 | they choose one of the remaining three |
+| Level 3 | they choose one of the remaining two |
+| Level 4 | the last one unlocks by itself |
+| Level 5 | all four (graduation; also completes any choice never made) |
+| Profile older than v3 | all four (`legacy`, migration 3): access is never taken away |
+
+- **Ownership** is `Inventory.Monsters`. `Catalog/Loadout.check` refuses an unowned monster (`monsterNotOwned`) wherever a loadout is chosen: Monster Select (`RequestLoadout`, `ReadyUp`), the Locker (`loadout.save`, code `MONSTER_NOT_OWNED`) and the match lock (`Loadout.resolve` never plays an unowned monster; only a player who owns none yet gets the catalog's first monster as a loaner).
+- **Choices** are server-authoritative: `roster.choose { monster }` (`Platform/Handlers/RosterHandlers`); the server decides which choice is open (`MonsterRoster.pending`: the starter where no First Knock ran, else Level 2, then Level 3) and what is on offer. A pending choice is derived from the level and `Roster.Unlocked`, so it survives every disconnect; each milestone is recorded once, so nothing unlocks twice. `ROSTER_NO_CHOICE` when none is open.
+- **Mid-round:** a player who levels during a round finishes it first: `roster.choose` answers `MATCH_IN_PROGRESS` while their round is in play (Locked → Live, `Platform/RoundGate`), and `Systems/RosterSystem` runs the automatic unlocks (Level 4, Level 5) only outside play.
+- **Client:** `Systems/RosterSystem` publishes `PlayerGui.SpkData.Roster` (`MonsterRoster.view`: owned, locked with "Unlocks at Level N", the open choice and whether it can be made now). `src/client/Platform/RosterClient` is the one client API (`view`, `pending`, `owns`, `choose`, `onChanged`); on places without the platform `choose` uses the match-side `ChooseMonster` remote with the same rules.
+- **Analytics:** `monster_unlocked { userId, monster, source, level }` once per unlock.
 
 ## 3. Storage (LOCKED 2026-10-13)
 
@@ -68,6 +88,7 @@ The requirements the persistence layer meets ([[PERSISTENCE]] §5 maps each to a
 - A profile whose version is **newer** than the server knows is loaded read-only and never saved (protects data during staged rollouts).
 - Migrations are pure functions with headless tests.
 - **Migration 2 (2026-10-14)** adds `Onboarding` and **grandfathers** every existing profile: marked complete at tutorial and reward version 1, `Grandfathered = true`, with **no reward** paid. Existing players never see The First Knock; its welcome reward is granted only by completing it (`Onboarding.completeAndReward`), never by migration. A genuinely new profile is created at version 2 and never runs this step.
+- **Migration 3 (2026-10-15)** adds `Roster` and **grandfathers** every existing profile: `Inventory.Monsters` gains Werewolf, Witch, Ghost and Skeleton (`Roster.Unlocked` = `legacy`, `Grandfathered = true`). Nothing else changes (no Coins, XP or other inventory). The list is history: it never follows later catalog changes. A new profile is created at version 3 owning no monster until its First Knock starter. A v3 profile on an older server loads read-only and is never saved.
 
 ## 5. Reward ledger and entitlements (LOCKED)
 

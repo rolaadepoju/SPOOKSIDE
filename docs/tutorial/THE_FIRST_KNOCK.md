@@ -39,7 +39,7 @@ The First Knock is SPOOKSIDE's first-time player experience. It is a short, worl
 | GRAB | Past the gate, the hero pumpkin is revealed (`PumpkinPresenter.reveal`) | Grab |
 | THROW_QUICK, THROW_HEAVY | — | Quick tap and charged throw (the real throw charge) |
 | LIT_FUSE | The real fuse heats up in their hands and bursts ("IT'S HOT. HOLD ON…" → "POP!") | Lit Fuse, without punishment |
-| MONSTER_CHOICE | The Monster Hall: four display monsters on plinths, each showing its real attack when you come near; stand at a door and CHOOSE | All four launch monsters |
+| MONSTER_CHOICE | The Monster Hall: four display monsters on plinths, each showing its real attack when you come near; stand at a door and CHOOSE. A confirmation asks "START WITH GHOST?" ("You'll unlock the others as you grow.", YES — THIS ONE / LOOK AGAIN); only YES sends `tutorial.pickMonster` | All four launch monsters; the one they start with |
 | MONSTER_ATTACK | — | Their chosen monster's attack. Ghost's Phase Glide counts without a hit. |
 | FINAL_TEST | A 35-second timed Keep in a ring, sealed while the clock runs; the bell ends it. No score: it simply runs again (no fail state). | Keep the Pumpkin |
 | REWARD | The Welcome sheet: coins, XP and "Your first monster" | — |
@@ -57,11 +57,12 @@ The First Knock is SPOOKSIDE's first-time player experience. It is a short, worl
 
 - **Profile v2** adds `Onboarding`: tutorial version completed, reward version claimed, first monster, `Grandfathered`.
 - **Migration 2** marks every existing profile complete and grandfathered, with **no reward**. Existing players never see the tutorial.
-- **Welcome reward** (`Shared/Economy/TutorialRewardConfig`): 100 Coins + 150 XP. **PLACEHOLDER, pending approval.**
+- **Welcome reward** (`Shared/Economy/TutorialRewardConfig`): 100 Coins + 100 XP (a third of Level 1 → 2, so it never reaches Level 2 by itself; 150 XP until 2026-10-15). **PLACEHOLDER, pending approval.**
   - It is paid exactly once through Entitlements/RewardClaim under the ledger key `tutorial:v1`.
   - `Onboarding.completeAndReward` commits completion and reward together.
   - Never Battle Pass XP or season currency: the reward shape has no field for them.
-- **First monster:** `Onboarding.chooseFirstMonster` records the pick. Every other launch monster stays available as before.
+- **First monster = the starter (2026-10-15):** `Onboarding.chooseFirstMonster` records the pick, equips it and makes it the **only launch monster owned** after the tutorial (`Meta/MonsterRoster.grantStarter`; a re-pick in a restarted, unfinished run replaces it). The others unlock at Levels 2–4 and all four are owned at Level 5 ([[PLAYER_DATA_AND_PROGRESSION]] §2.1). Profiles from before (schema v2 or older) own all four (migration 3).
+- **The confirmation:** CHOOSE at a door (the CHOOSE button, or Grab at a display) never picks by itself: the server only publishes an `offer` (`FirstKnockService`, view `offer`/`offerSeq`), the client asks "START WITH GHOST?", and only YES sends `tutorial.pickMonster`. The starter is worn when the attack lesson begins. This is the one confirmation in the tutorial, because the choice is permanent.
 - **Server authority:** every step is observed on the server (`FirstKnockObserver`) from the real simulation. The client only presents.
 
 ## Code map
@@ -71,7 +72,7 @@ The First Knock is SPOOKSIDE's first-time player experience. It is a short, worl
 | Shared, pure (headless specs) | `Tutorial/FirstKnockFlow`, `FirstKnockLayout`, `DashGate`, `FirstKnockObserver`, `FirstKnockAudio` (11 hooks, no SoundIds); `UX/FirstKnockView`; `UX/UiLayout.firstKnock`; `Onboarding/Onboarding`; `Economy/TutorialRewardConfig` |
 | Server | `Tutorial/FirstKnockWorld` (Crooked Suburb kit via `Maps/KitPlacer`), `FirstKnockService` (the run, stages, gates, displays), `TutorialSessions` (sessions, reward, transfer); `Platform/Handlers/TutorialHandlers`; `GameplaySystem` starts the service when `PlaceDirectory.runsTutorial` |
 | Client | `UI/Screens/TutorialScreens` (slip, stamps, reward sheet, gate notice, travel card); `Presentation/Cinematic/FirstKnockPresentation` (gates, lanterns, sign, name boards, bell, audio hooks); the hero pumpkin via `Presentation/Objective/PumpkinPresenter` ([hero-pumpkin](../art/objective/hero-pumpkin.md)) |
-| Dev | `/spk tutorial-status`, `/spk tutorial-reset`, `/spk tutorial-complete` (`Server/Profile/DevTutorialProfile`). Changes are allowed only in Studio memory profiles, or on the private dev universe in the `dev` scope for an allow-listed developer. |
+| Dev | `/spk tutorial-status`, `/spk tutorial-reset`, `/spk tutorial-complete` (`Server/Profile/DevTutorialProfile`); `/spk test-level2`, `test-level3`, `test-level4` (`Server/Profile/DevLevelProfile`) for the roster unlocks after the tutorial. Changes are allowed only in Studio memory profiles, or on the private dev universe in the `dev` scope for an allow-listed developer. |
 | Specs | `tests/FirstKnock.spec.luau`, plus the routing, profile and progression specs |
 
 ## Verification

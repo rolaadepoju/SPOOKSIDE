@@ -15,7 +15,7 @@ Tags: **LOCKED** (product rule, change needs a [[DECISION_LOG]] entry) / **BASEL
 
 ## 2. Where the numbers live
 
-One production economy, split by domain in `src/shared/Economy/`. Each module is a frozen data table plus a `STATUS` map giving every value a tag; `EconomyConfig` lists the domains, validates cross-domain invariants and names the revision (`VERSION`, carried by every economy analytics event; bump it whenever earning or spending rates change). Current: `econ-2-baseline-candidate` (2026-10-14, adds the First Knock welcome reward, §9.4).
+One production economy, split by domain in `src/shared/Economy/`. Each module is a frozen data table plus a `STATUS` map giving every value a tag; `EconomyConfig` lists the domains, validates cross-domain invariants and names the revision (`VERSION`, carried by every economy analytics event; bump it whenever earning or spending rates change). Current: `econ-3-baseline-candidate` (2026-10-15: the First Knock welcome XP drops to 100, §9.4, and `RosterUnlockConfig` records that the launch roster unlocks by level at no cost, §9.5). Before: `econ-2-baseline-candidate` (2026-10-14, adds the First Knock welcome reward).
 
 | Module | Holds | Read by |
 |---|---|---|
@@ -101,7 +101,11 @@ Premium: 150 Coins a month and a 100 Coins welcome, membership read fresh by the
 
 ### 9.4 First Knock welcome reward (PLACEHOLDER, added 2026-10-14)
 
-`TutorialRewardConfig.WELCOME`: **100 Coins + 150 XP**, PLACEHOLDER and pending the developer's approval. It is paid **exactly once**, on completing The First Knock ([THE_FIRST_KNOCK](../tutorial/THE_FIRST_KNOCK.md)), through `Entitlements/RewardClaim` under the ledger key `tutorial:v1` (source `tutorial`); a replay, reconnect or failed transfer pays nothing. **Never Battle Pass XP or season currency:** the reward shape has no field for them, and `EconomyConfig.validate` allows only Coins and XP, Coins within the per-claim ceiling and XP below one level (150 is half of Level 1 → 2). Profiles grandfathered by migration 2 never receive it ([[PLAYER_DATA_AND_PROGRESSION]] §4). No title is granted: the cosmetic catalog has no title content yet. The balance report (`econ-2-baseline-candidate`) lists it with its PLACEHOLDER status.
+`TutorialRewardConfig.WELCOME`: **100 Coins + 100 XP** (100 XP since 2026-10-15; it was 150), PLACEHOLDER and pending the developer's approval. It is paid **exactly once**, on completing The First Knock ([THE_FIRST_KNOCK](../tutorial/THE_FIRST_KNOCK.md)), through `Entitlements/RewardClaim` under the ledger key `tutorial:v1` (source `tutorial`); a replay, reconnect or failed transfer pays nothing. **Never Battle Pass XP or season currency:** the reward shape has no field for them, and `EconomyConfig.validate` allows only Coins and XP, Coins within the per-claim ceiling and XP below one level (100 is a third of Level 1 → 2, so the welcome alone never reaches Level 2 and its monster choice; the Level 2 choice is earned in Beginner play). Profiles grandfathered by migration 2 never receive it ([[PLAYER_DATA_AND_PROGRESSION]] §4). No title is granted: the cosmetic catalog has no title content yet. The balance report (`econ-3-baseline-candidate`) lists it with its PLACEHOLDER status.
+
+### 9.5 Launch roster unlocks (LOCKED, added 2026-10-15)
+
+The four launch monsters are earned by playing and are never sold: `RosterUnlockConfig` (LOCKED) has `COINS = 0` and `ROBUX = 0`, and `EconomyConfig.validate` refuses any other value. A new player owns the one starter picked in The First Knock, chooses one of the remaining three at Level 2 and one of the remaining two at Level 3, gets the last one automatically at Level 4 and owns all four by Level 5 (graduation). Rules: `Meta/MonsterRoster`; profile data and the legacy grandfathering: [[PLAYER_DATA_AND_PROGRESSION]] §2.1. Nothing on that path touches the Wallet.
 
 ## 10. Challenges (BASELINE CANDIDATE)
 
