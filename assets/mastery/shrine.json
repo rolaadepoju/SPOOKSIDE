@@ -1,0 +1,1271 @@
+{
+  "asset": "MasteryShrine",
+  "role": "The Mastery shrine, the Candle Moon (Presentation/Mastery/MasteryShrinePresenter); replaces the 2D TEMP candle shelf",
+  "builder": "tools/blender/mastery/build_mastery_shrine.py",
+  "source": "art/blender/mastery/MasteryShrine.blend",
+  "atlas": {
+    "color": "rbxassetid://110862611782267",
+    "roughness": "rbxassetid://103757705399792",
+    "note": "the Crooked Suburb kit atlas (pass 1), already uploaded; these meshes use its swatch UVs. No new texture."
+  },
+  "imported": false,
+  "axes": "Roblox model space from the shared pivot (the monster's stand point on the ground): X, Y up, Z; front -Z; the viewer's right is -X",
+  "triangles": 9746,
+  "triangleBudget": 11000,
+  "standFromPivot": [
+    -0.0,
+    0.36,
+    0.0
+  ],
+  "importFile": "art/export/mastery/MASTERY_Shrine.fbx",
+  "templateFiles": {
+    "CandleWick": "art/export/mastery/MASTERY_Wick.fbx",
+    "CandleFlame": "art/export/mastery/MASTERY_Flame.fbx"
+  },
+  "contract": {
+    "container": "ReplicatedStorage.MasteryKit (assets/mastery/MasteryKit.rbxmx)",
+    "model": "MasteryShrine",
+    "primaryPart": "Mantle",
+    "parts": [
+      "Mantle",
+      "Rear",
+      "MoonGlass",
+      "Seal",
+      "Candle01",
+      "Candle02",
+      "Candle03",
+      "Candle04",
+      "Candle05",
+      "Candle06",
+      "Candle07",
+      "Candle08",
+      "Candle09",
+      "Candle10"
+    ],
+    "templates": [
+      "CandleWick",
+      "CandleFlame"
+    ],
+    "rename": {
+      "MASTERY_Mantle": "Mantle",
+      "MASTERY_Rear": "Rear",
+      "MASTERY_MoonGlass": "MoonGlass",
+      "MASTERY_Seal": "Seal",
+      "MASTERY_Candle01": "Candle01",
+      "MASTERY_Candle02": "Candle02",
+      "MASTERY_Candle03": "Candle03",
+      "MASTERY_Candle04": "Candle04",
+      "MASTERY_Candle05": "Candle05",
+      "MASTERY_Candle06": "Candle06",
+      "MASTERY_Candle07": "Candle07",
+      "MASTERY_Candle08": "Candle08",
+      "MASTERY_Candle09": "Candle09",
+      "MASTERY_Candle10": "Candle10",
+      "MASTERY_Wick": "CandleWick",
+      "MASTERY_Flame": "CandleFlame"
+    },
+    "surfaceAppearance": "the kit SurfaceAppearance on Mantle, Rear, Seal and CandleWick. NOT on MoonGlass, CandleFlame or Candle01-10: runtime colours those (wax by state, Neon flame and moon)",
+    "note": "Import MASTERY_Shrine.fbx with 'Set Pivot to Scene Origin' and keep the parts where they land (the code finds the pivot from Mantle's centre, centreFromPivot below). Import MASTERY_Wick.fbx and MASTERY_Flame.fbx alone and put them in the kit as CandleWick and CandleFlame (anywhere: the code places clones). Every MeshPart: Anchored, CanCollide/CanTouch/CanQuery off, CastShadow off. No attachments are required: wick, flame and plaque points are in this manifest and in src/shared/UX/MasteryShrineView.luau."
+  },
+  "plaque": {
+    "centreFromPivot": [
+      -0.0,
+      0.74,
+      -3.54
+    ],
+    "tiltDegrees": -3.5,
+    "sizeStuds": [
+      2.15,
+      0.72
+    ]
+  },
+  "moon": {
+    "centreFromPivot": [
+      -0.25,
+      7.35,
+      3.02
+    ],
+    "radiusStuds": 2.45
+  },
+  "wickTemplate": {
+    "tipFromBase": [
+      -0.05,
+      0.245,
+      0.0
+    ],
+    "centreFromPivot": [
+      -0.022,
+      0.1,
+      0.003
+    ]
+  },
+  "flameTemplate": {
+    "centreFromPivot": [
+      0.003,
+      0.275,
+      0.0
+    ],
+    "sizeStuds": [
+      0.256,
+      0.55,
+      0.236
+    ]
+  },
+  "framings": {
+    "note": "centre is Roblox model space; width/height in studs kept in view at any aspect; fov vertical; pitch = degrees the eye sits above the centre; yaw = degrees the eye swings to the viewer's right (focus: toward the middle, centred on the candle's flame + lift)",
+    "portrait": {
+      "centre": [
+        -0.0,
+        4.55,
+        -0.8
+      ],
+      "width": 16.4,
+      "height": 10.9,
+      "fov": 30,
+      "pitch": 6,
+      "yaw": 4,
+      "at16x9": {
+        "eye": [
+          -1.411,
+          6.676,
+          -20.979
+        ],
+        "target": [
+          -0.0,
+          4.55,
+          -0.8
+        ],
+        "fovDegrees": 30
+      }
+    },
+    "row": {
+      "centre": [
+        -0.0,
+        4.2,
+        -1.6
+      ],
+      "width": 16.8,
+      "height": 5.4,
+      "fov": 22,
+      "pitch": 7,
+      "yaw": 0,
+      "at16x9": {
+        "eye": [
+          -0.0,
+          7.162,
+          -25.727
+        ],
+        "target": [
+          -0.0,
+          4.2,
+          -1.6
+        ],
+        "fovDegrees": 22
+      }
+    },
+    "mastered": {
+      "centre": [
+        -0.15,
+        5.6,
+        -0.6
+      ],
+      "width": 17.4,
+      "height": 13.0,
+      "fov": 30,
+      "pitch": 5,
+      "yaw": 0,
+      "at16x9": {
+        "eye": [
+          -0.15,
+          7.714,
+          -24.766
+        ],
+        "target": [
+          -0.15,
+          5.6,
+          -0.6
+        ],
+        "fovDegrees": 30
+      }
+    },
+    "focus": {
+      "width": 5.8,
+      "height": 3.9,
+      "fov": 26,
+      "pitch": 7,
+      "yaw": 9,
+      "lift": -0.35,
+      "inward": 0.9,
+      "at16x9": {
+        "eye": [
+          4.125,
+          4.286,
+          -10.654
+        ],
+        "target": [
+          2.814,
+          3.257,
+          -2.374
+        ],
+        "fovDegrees": 26
+      }
+    }
+  },
+  "lights": {
+    "note": "ViewportFrames render one directional light and ambient only: these are the review lights; runtime maps them to LightDirection/LightColor/Ambient (UX/MasteryShrineView.lighting) and flame halos",
+    "moonBack": {
+      "at": [
+        -0.25,
+        7.65,
+        1.82
+      ],
+      "color": [
+        168,
+        189,
+        255
+      ]
+    },
+    "candleWarm": [
+      255,
+      199,
+      122
+    ]
+  },
+  "ui": {
+    "note": "Locker (portrait) framing at 16:9. safe: (u0, v0, u1, v1) with v DOWN from the top; hitBoxes: (u0, v0, u1, v1) with v UP from the bottom, one per candle I..X (UX/MasteryShrineView mirrors both)",
+    "safe": {
+      "NAME": [
+        0.03,
+        0.04,
+        0.36,
+        0.2
+      ],
+      "CANDLES": [
+        0.66,
+        0.04,
+        0.97,
+        0.2
+      ],
+      "MASTERED / PLAQUE": [
+        0.36,
+        0.84,
+        0.64,
+        0.98
+      ]
+    },
+    "hitMinHalfWidth": 0.0275,
+    "hitBoxesPortrait16x9": [
+      [
+        0.1466,
+        0.4047,
+        0.2016,
+        0.6279
+      ],
+      [
+        0.2017,
+        0.3255,
+        0.2567,
+        0.5829
+      ],
+      [
+        0.2609,
+        0.2669,
+        0.3193,
+        0.4752
+      ],
+      [
+        0.3281,
+        0.2311,
+        0.3983,
+        0.4851
+      ],
+      [
+        0.4029,
+        0.1937,
+        0.4762,
+        0.4929
+      ],
+      [
+        0.4984,
+        0.2018,
+        0.5767,
+        0.4311
+      ],
+      [
+        0.5832,
+        0.2253,
+        0.655,
+        0.4479
+      ],
+      [
+        0.658,
+        0.2814,
+        0.7298,
+        0.5551
+      ],
+      [
+        0.7379,
+        0.3389,
+        0.8025,
+        0.5854
+      ],
+      [
+        0.8052,
+        0.4231,
+        0.8698,
+        0.7541
+      ]
+    ]
+  },
+  "wax": {
+    "unlit": [
+      172,
+      174,
+      196
+    ],
+    "current": [
+      214,
+      196,
+      176
+    ],
+    "lit": [
+      246,
+      226,
+      188
+    ]
+  },
+  "candles": [
+    {
+      "index": 1,
+      "numeral": "I",
+      "part": "Candle01",
+      "milestone": false,
+      "heightStuds": 1.2,
+      "radiusStuds": 0.22,
+      "leanDegrees": -5.0,
+      "wickDegrees": 9,
+      "base": "cup",
+      "drips": 2,
+      "footFromPivot": [
+        6.25,
+        3.732,
+        -1.31
+      ],
+      "wickBaseFromPivot": [
+        6.349,
+        4.868,
+        -1.31
+      ],
+      "wickTipFromPivot": [
+        6.282,
+        5.109,
+        -1.31
+      ],
+      "wickUp": [
+        -0.0698,
+        0.9976,
+        0.0
+      ],
+      "wickRight": [
+        -0.9976,
+        -0.0698,
+        0.0
+      ]
+    },
+    {
+      "index": 2,
+      "numeral": "II",
+      "part": "Candle02",
+      "milestone": false,
+      "heightStuds": 1.5,
+      "radiusStuds": 0.23,
+      "leanDegrees": 3.0,
+      "wickDegrees": -11,
+      "base": "puddle",
+      "drips": 3,
+      "footFromPivot": [
+        5.05,
+        2.982,
+        -1.892
+      ],
+      "wickBaseFromPivot": [
+        4.975,
+        4.42,
+        -1.892
+      ],
+      "wickTipFromPivot": [
+        4.959,
+        4.67,
+        -1.892
+      ],
+      "wickUp": [
+        0.1392,
+        0.9903,
+        0.0
+      ],
+      "wickRight": [
+        -0.9903,
+        0.1392,
+        0.0
+      ]
+    },
+    {
+      "index": 3,
+      "numeral": "III",
+      "part": "Candle03",
+      "milestone": false,
+      "heightStuds": 0.95,
+      "radiusStuds": 0.25,
+      "leanDegrees": -2.0,
+      "wickDegrees": 6,
+      "base": "saucer",
+      "drips": 1,
+      "footFromPivot": [
+        3.75,
+        2.477,
+        -2.374
+      ],
+      "wickBaseFromPivot": [
+        3.781,
+        3.366,
+        -2.374
+      ],
+      "wickTipFromPivot": [
+        3.714,
+        3.607,
+        -2.374
+      ],
+      "wickUp": [
+        -0.0698,
+        0.9976,
+        0.0
+      ],
+      "wickRight": [
+        -0.9976,
+        -0.0698,
+        0.0
+      ]
+    },
+    {
+      "index": 4,
+      "numeral": "IV",
+      "part": "Candle04",
+      "milestone": false,
+      "heightStuds": 1.38,
+      "radiusStuds": 0.21,
+      "leanDegrees": 5.5,
+      "wickDegrees": -7,
+      "base": "cup",
+      "drips": 2,
+      "footFromPivot": [
+        2.4,
+        2.204,
+        -2.711
+      ],
+      "wickBaseFromPivot": [
+        2.273,
+        3.518,
+        -2.711
+      ],
+      "wickTipFromPivot": [
+        2.23,
+        3.764,
+        -2.711
+      ],
+      "wickUp": [
+        0.0262,
+        0.9997,
+        0.0
+      ],
+      "wickRight": [
+        -0.9997,
+        0.0262,
+        0.0
+      ]
+    },
+    {
+      "index": 5,
+      "numeral": "V",
+      "part": "Candle05",
+      "milestone": true,
+      "heightStuds": 1.8,
+      "radiusStuds": 0.28,
+      "leanDegrees": 0.0,
+      "wickDegrees": 2,
+      "base": "saucer",
+      "drips": 3,
+      "footFromPivot": [
+        0.95,
+        1.892,
+        -2.892
+      ],
+      "wickBaseFromPivot": [
+        0.95,
+        3.632,
+        -2.892
+      ],
+      "wickTipFromPivot": [
+        0.891,
+        3.875,
+        -2.892
+      ],
+      "wickUp": [
+        -0.0349,
+        0.9994,
+        0.0
+      ],
+      "wickRight": [
+        -0.9994,
+        -0.0349,
+        0.0
+      ]
+    },
+    {
+      "index": 6,
+      "numeral": "VI",
+      "part": "Candle06",
+      "milestone": false,
+      "heightStuds": 1.1,
+      "radiusStuds": 0.22,
+      "leanDegrees": -4.0,
+      "wickDegrees": 12,
+      "base": "puddle",
+      "drips": 2,
+      "footFromPivot": [
+        -0.8,
+        2.008,
+        -2.9
+      ],
+      "wickBaseFromPivot": [
+        -0.727,
+        3.045,
+        -2.9
+      ],
+      "wickTipFromPivot": [
+        -0.811,
+        3.281,
+        -2.9
+      ],
+      "wickUp": [
+        -0.1392,
+        0.9903,
+        0.0
+      ],
+      "wickRight": [
+        -0.9903,
+        -0.1392,
+        0.0
+      ]
+    },
+    {
+      "index": 7,
+      "numeral": "VII",
+      "part": "Candle07",
+      "milestone": false,
+      "heightStuds": 1.02,
+      "radiusStuds": 0.25,
+      "leanDegrees": 2.0,
+      "wickDegrees": -8,
+      "base": "cup",
+      "drips": 2,
+      "footFromPivot": [
+        -2.2,
+        2.232,
+        -2.747
+      ],
+      "wickBaseFromPivot": [
+        -2.234,
+        3.191,
+        -2.747
+      ],
+      "wickTipFromPivot": [
+        -2.258,
+        3.44,
+        -2.747
+      ],
+      "wickUp": [
+        0.1045,
+        0.9945,
+        0.0
+      ],
+      "wickRight": [
+        -0.9945,
+        0.1045,
+        0.0
+      ]
+    },
+    {
+      "index": 8,
+      "numeral": "VIII",
+      "part": "Candle08",
+      "milestone": false,
+      "heightStuds": 1.55,
+      "radiusStuds": 0.21,
+      "leanDegrees": -6.0,
+      "wickDegrees": 7,
+      "base": "saucer",
+      "drips": 1,
+      "footFromPivot": [
+        -3.6,
+        2.748,
+        -2.419
+      ],
+      "wickBaseFromPivot": [
+        -3.444,
+        4.23,
+        -2.419
+      ],
+      "wickTipFromPivot": [
+        -3.499,
+        4.474,
+        -2.419
+      ],
+      "wickUp": [
+        -0.0175,
+        0.9998,
+        0.0
+      ],
+      "wickRight": [
+        -0.9998,
+        -0.0175,
+        0.0
+      ]
+    },
+    {
+      "index": 9,
+      "numeral": "IX",
+      "part": "Candle09",
+      "milestone": false,
+      "heightStuds": 1.3,
+      "radiusStuds": 0.23,
+      "leanDegrees": 4.0,
+      "wickDegrees": -12,
+      "base": "puddle",
+      "drips": 3,
+      "footFromPivot": [
+        -4.9,
+        3.263,
+        -1.956
+      ],
+      "wickBaseFromPivot": [
+        -4.986,
+        4.5,
+        -1.956
+      ],
+      "wickTipFromPivot": [
+        -5.002,
+        4.749,
+        -1.956
+      ],
+      "wickUp": [
+        0.1392,
+        0.9903,
+        0.0
+      ],
+      "wickRight": [
+        -0.9903,
+        0.1392,
+        0.0
+      ]
+    },
+    {
+      "index": 10,
+      "numeral": "X",
+      "part": "Candle10",
+      "milestone": true,
+      "heightStuds": 2.2,
+      "radiusStuds": 0.31,
+      "leanDegrees": 1.5,
+      "wickDegrees": -4,
+      "base": "saucer",
+      "drips": 4,
+      "footFromPivot": [
+        -6.2,
+        4.056,
+        -1.337
+      ],
+      "wickBaseFromPivot": [
+        -6.256,
+        6.196,
+        -1.337
+      ],
+      "wickTipFromPivot": [
+        -6.295,
+        6.443,
+        -1.337
+      ],
+      "wickUp": [
+        0.0436,
+        0.999,
+        0.0
+      ],
+      "wickRight": [
+        -0.999,
+        0.0436,
+        0.0
+      ]
+    }
+  ],
+  "pieces": [
+    {
+      "name": "MASTERY_Mantle",
+      "status": "modeled",
+      "triangles": 4400,
+      "budget": 5200,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        14.318,
+        4.943,
+        7.209
+      ],
+      "bounds": {
+        "minX": -7.08,
+        "maxX": 7.23,
+        "minY": -3.75,
+        "maxY": 3.46,
+        "maxZ": 4.94
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/mastery/MASTERY_Mantle.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        -0.075,
+        2.471,
+        -0.143
+      ]
+    },
+    {
+      "name": "MASTERY_Rear",
+      "status": "modeled",
+      "triangles": 1816,
+      "budget": 3200,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        12.087,
+        14.42,
+        1.71
+      ],
+      "bounds": {
+        "minX": -5.92,
+        "maxX": 6.17,
+        "minY": 2.04,
+        "maxY": 3.75,
+        "maxZ": 14.42
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/mastery/MASTERY_Rear.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        -0.126,
+        7.21,
+        2.895
+      ]
+    },
+    {
+      "name": "MASTERY_MoonGlass",
+      "status": "modeled",
+      "triangles": 92,
+      "budget": 200,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        4.9,
+        4.9,
+        0.08
+      ],
+      "bounds": {
+        "minX": -2.2,
+        "maxX": 2.7,
+        "minY": 3.02,
+        "maxY": 3.1,
+        "maxZ": 9.8
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/mastery/MASTERY_MoonGlass.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        -0.25,
+        7.35,
+        3.06
+      ]
+    },
+    {
+      "name": "MASTERY_Seal",
+      "status": "modeled",
+      "triangles": 172,
+      "budget": 400,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        0.599,
+        0.525,
+        0.251
+      ],
+      "bounds": {
+        "minX": 0.52,
+        "maxX": 1.12,
+        "minY": -3.71,
+        "maxY": -3.45,
+        "maxZ": 0.86
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/mastery/MASTERY_Seal.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        -0.818,
+        0.602,
+        -3.58
+      ]
+    },
+    {
+      "name": "MASTERY_Candle01",
+      "status": "modeled",
+      "triangles": 302,
+      "budget": 420,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        0.646,
+        1.253,
+        0.481
+      ],
+      "bounds": {
+        "minX": -6.64,
+        "maxX": -5.99,
+        "minY": -1.55,
+        "maxY": -1.07,
+        "maxZ": 4.97
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/mastery/MASTERY_Candle01.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        6.314,
+        4.339,
+        -1.311
+      ]
+    },
+    {
+      "name": "MASTERY_Candle02",
+      "status": "modeled",
+      "triangles": 384,
+      "budget": 420,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        0.648,
+        1.557,
+        0.558
+      ],
+      "bounds": {
+        "minX": -5.31,
+        "maxX": -4.66,
+        "minY": -2.19,
+        "maxY": -1.63,
+        "maxZ": 4.53
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/mastery/MASTERY_Candle02.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        4.983,
+        3.747,
+        -1.912
+      ]
+    },
+    {
+      "name": "MASTERY_Candle03",
+      "status": "modeled",
+      "triangles": 220,
+      "budget": 420,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        0.56,
+        1.012,
+        0.595
+      ],
+      "bounds": {
+        "minX": -4.03,
+        "maxX": -3.47,
+        "minY": -2.68,
+        "maxY": -2.09,
+        "maxZ": 3.48
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/mastery/MASTERY_Candle03.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        3.754,
+        2.973,
+        -2.386
+      ]
+    },
+    {
+      "name": "MASTERY_Candle04",
+      "status": "modeled",
+      "triangles": 302,
+      "budget": 420,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        0.588,
+        1.444,
+        0.506
+      ],
+      "bounds": {
+        "minX": -2.65,
+        "maxX": -2.06,
+        "minY": -3.0,
+        "maxY": -2.49,
+        "maxZ": 3.63
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/mastery/MASTERY_Candle04.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        2.353,
+        2.905,
+        -2.744
+      ]
+    },
+    {
+      "name": "MASTERY_Candle05",
+      "status": "modeled",
+      "triangles": 384,
+      "budget": 420,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        0.659,
+        1.852,
+        0.657
+      ],
+      "bounds": {
+        "minX": -1.28,
+        "maxX": -0.62,
+        "minY": -3.26,
+        "maxY": -2.6,
+        "maxZ": 3.74
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/mastery/MASTERY_Candle05.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        0.951,
+        2.817,
+        -2.928
+      ]
+    },
+    {
+      "name": "MASTERY_Candle06",
+      "status": "modeled",
+      "triangles": 302,
+      "budget": 420,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        0.522,
+        1.174,
+        0.551
+      ],
+      "bounds": {
+        "minX": 0.53,
+        "maxX": 1.05,
+        "minY": -3.2,
+        "maxY": -2.65,
+        "maxZ": 3.17
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/mastery/MASTERY_Candle06.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        -0.791,
+        2.578,
+        -2.927
+      ]
+    },
+    {
+      "name": "MASTERY_Candle07",
+      "status": "modeled",
+      "triangles": 302,
+      "budget": 420,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        0.575,
+        1.091,
+        0.549
+      ],
+      "bounds": {
+        "minX": 1.91,
+        "maxX": 2.48,
+        "minY": -3.02,
+        "maxY": -2.47,
+        "maxZ": 3.31
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/mastery/MASTERY_Candle07.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        -2.193,
+        2.767,
+        -2.744
+      ]
+    },
+    {
+      "name": "MASTERY_Candle08",
+      "status": "modeled",
+      "triangles": 220,
+      "budget": 420,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        0.583,
+        1.626,
+        0.509
+      ],
+      "bounds": {
+        "minX": 3.24,
+        "maxX": 3.82,
+        "minY": -2.7,
+        "maxY": -2.19,
+        "maxZ": 4.35
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/mastery/MASTERY_Candle08.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        -3.532,
+        3.536,
+        -2.441
+      ]
+    },
+    {
+      "name": "MASTERY_Candle09",
+      "status": "modeled",
+      "triangles": 384,
+      "budget": 420,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        0.662,
+        1.357,
+        0.552
+      ],
+      "bounds": {
+        "minX": 4.64,
+        "maxX": 5.3,
+        "minY": -2.27,
+        "maxY": -1.72,
+        "maxZ": 4.6
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/mastery/MASTERY_Candle09.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        -4.968,
+        3.924,
+        -1.992
+      ]
+    },
+    {
+      "name": "MASTERY_Candle10",
+      "status": "modeled",
+      "triangles": 466,
+      "budget": 520,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        0.703,
+        2.266,
+        0.695
+      ],
+      "bounds": {
+        "minX": 5.87,
+        "maxX": 6.57,
+        "minY": -1.7,
+        "maxY": -1.01,
+        "maxZ": 6.31
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/mastery/MASTERY_Candle10.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        -6.219,
+        5.18,
+        -1.353
+      ]
+    },
+    {
+      "name": "MASTERY_Wick",
+      "status": "modeled",
+      "triangles": 36,
+      "budget": 80,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        0.098,
+        0.281,
+        0.054
+      ],
+      "bounds": {
+        "minX": -0.03,
+        "maxX": 0.07,
+        "minY": -0.02,
+        "maxY": 0.03,
+        "maxZ": 0.24
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/mastery/MASTERY_Wick.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        -0.022,
+        0.1,
+        0.003
+      ]
+    },
+    {
+      "name": "MASTERY_Flame",
+      "status": "modeled",
+      "triangles": 160,
+      "budget": 200,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        0.256,
+        0.55,
+        0.236
+      ],
+      "bounds": {
+        "minX": -0.13,
+        "maxX": 0.12,
+        "minY": -0.12,
+        "maxY": 0.12,
+        "maxZ": 0.55
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/mastery/MASTERY_Flame.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        0.003,
+        0.275,
+        0.0
+      ]
+    }
+  ]
+}
