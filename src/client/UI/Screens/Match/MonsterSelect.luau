@@ -32,6 +32,7 @@ local Type = require(Ink.Type)
 local Focus = require(Ink.Focus)
 local Glyphs = require(Ink.Glyphs)
 local Motion = require(Ink.Motion)
+local MasterySelectPips = require(script.Parent.MasterySelectPips) -- MASTERY HOOK
 
 local MonsterSelect = {}
 
@@ -160,6 +161,7 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	})
 	falloff.Parent = pool
 	pool.Parent = hero
+	local masteryPips = MasterySelectPips.mount(hero) -- MASTERY HOOK: candles lit, subtle
 	local portrait: ViewportFrame? = nil
 
 	local name = Instance.new("Frame")
@@ -222,6 +224,7 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		if attack then
 			setAttack(attack.name, attack.line, attack.carrierTag)
 		end
+		masteryPips.show(monsterId) -- MASTERY HOOK
 		if portrait then
 			portrait:Destroy()
 		end

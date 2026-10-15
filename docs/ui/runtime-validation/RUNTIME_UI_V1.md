@@ -36,6 +36,7 @@ below claims in-engine verification. §7 is the Studio checklist that still has 
 | Touch actions (right thumb) | `KeepHud` (InputBinding `UIButton` under each server-built InputAction) | `Settings.MobileButtonSize` |
 | Action cooldowns: READY or NOT READY on Dash, Grab/Throw and the Monster Attack (§8) | `UI/Ink/ActionCooldown` (dial + tracker), `Screens/Match/ActionWatch`, `UX/ActionCooldownView` | body `dCd`, `abCd`, `lockEnd`, stun/ragdoll/attack state; pumpkin `holder`, `locked`, `noGrab`; `GameplayInput.Enabled`; `Gameplay/Simulation.clock()` |
 | Top 3, Scoreboard, Rewards, choice | `Screens/Match/Postmatch.luau`, `UX/PostmatchView` | `MatchState.Results` (now with steals), `SpkData.Rewards` |
+| Mastery candles (ten per monster, 2026-10-15) | `UI/Ink/MasteryCandles` (shrine + pips), `Screens/Hub/MasteryPanel` (Locker page), `Screens/Match/MasterySelectPips` (Monster Select), `Screens/Match/ProgressBand` (postmatch Account and Mastery progress), `UX/MasteryView` | `query.hub` `mastery`, `SpkData.Mastery` (snapshot), `SpkData.Rewards` `mastery` / `account` (settled before/after) |
 | Through the Gate (same server) | `Screens/GateTransition.luau` | `CasualState` changes |
 | Router / Ranked / Custom travel card | `Screens/TravelCard.luau` (unchanged role) | staging pushes |
 
@@ -119,6 +120,7 @@ uploaded (no image upload without approval). Replacing it is data only: put the 
 | Curl wipe on Through the Gate | `GateTransition` (ink scrim fade) | Curl sprite sheet |
 | Display typeface (TEMP_FONT: Merriweather Heavy) | `Shared/UX/Typography.DISPLAY` (the one definition) | the custom SPOOKSIDE Display face ([SPOOKSIDE_DISPLAY_TYPEFACE](../SPOOKSIDE_DISPLAY_TYPEFACE.md)) |
 | Reward prizes: XP receipt slip, Coin token on a tag, Mastery doorway with a candle tag, Pass rosette | `Match/Postmatch` `rewardArtifact` (TempArt `…: FINAL_ART_REQUIRED`) | exported prints |
+| Mastery candles (wax, drips, wick, flame, halo, V / X collars, shelf, pips) and the progress band rule | `Ink/MasteryCandles` (TempArt `masteryCandle` / `masteryShrine` / `masteryPips: FINAL_ART_REQUIRED`), `Match/ProgressBand` (`inkRule`) | exported candle prints; the states and beats stay |
 | Winner halo (three rings) and the Curl sweep | `Match/Postmatch` (`winnerHalo: FINAL_ART_REQUIRED`) | the lit Blender podium stage |
 | Monster result poses (rest pose today) | Top 3 portraits (`CUSTOM_RESULT_ANIMATION_REQUIRED`) | FINAL_ANIMATION_REQUIRED per monster |
 | Title, objective and 3-2-1-GO cards (rounded ink slabs) | `Presentation/Cinematic/TitleCard` (TEMP_) | the Figma intro and countdown art |
@@ -141,7 +143,8 @@ uploaded (no image upload without approval). Replacing it is data only: put the 
 | Live-JIP ticket word is JOIN NOW (render: PLAY); next-round queue reads QUEUED (render: YOU'RE IN) | ACCEPTABLE RUNTIME ADAPTATION (the brief's copy set) |
 | HUD shows the score alone, with no denominator (the render showed "/2,000"): Keep is timer-based since 2026-10-14, so there is no target | ACCEPTABLE RUNTIME ADAPTATION (the real rule) |
 | Monster hero is a live ViewportFrame of the default skin in its rest pose, not a beauty render | ACCEPTABLE RUNTIME ADAPTATION |
-| No Mastery candles in monster select; no title-unlock tile or challenge slip in Rewards | ACCEPTABLE RUNTIME ADAPTATION (that data is not published to match screens) |
+| Monster select shows Mastery as a subtle candles-lit row only (published as `SpkData.Mastery`, 2026-10-15); no title-unlock tile or challenge slip in Rewards | ACCEPTABLE RUNTIME ADAPTATION (that data is not published to match screens) |
+| The rewards sheet shows no Pass XP tile: no Battle Pass at launch (`battlePass` off), so no Pass XP is banked or shown (it showed an unbanked amount before 2026-10-15) | FIX NOW (done) |
 | "Back through the Gate" shows "Your haul is saved." (when saved), not a next-game countdown | ACCEPTABLE RUNTIME ADAPTATION (no next-round time is published) |
 | Scoreboard rows show monster names, not per-row portraits | ACCEPTABLE RUNTIME ADAPTATION (12 ViewportFrames per sheet is too heavy) |
 | Match places' monster select has no back seal (timed by the server); the Hub's tucks it away | ACCEPTABLE RUNTIME ADAPTATION |
@@ -269,3 +272,18 @@ Build `rojo build production-test.project.json -o production-test.rbxlx`, play s
 8. **Reduced Motion / Reduced Flash**: READY AGAIN is a short rim fade (nothing moves) / no bright
    flare; the wipe itself still runs.
 9. **First Knock**: the Monster Hall pick relabels the attack and restores it to READY.
+
+## 9. Mastery candles: Studio checklist (2026-10-15, not yet run)
+
+Headless: `tests/Mastery.spec.luau` (model, anti-farming, payload, view, beats, dev tools) and `ui-static-checks` rule 11. The client modules also type-check against the full Roblox API definitions (luau-lsp 1.69). **No Studio run yet.** Set up as the 2026-10-14 review did: `rojo serve default.project.json` into Studio as the Hub place (`79897567833540`, in-memory profile store), so the Locker, Hub Casual and the `/spk test-mastery` tools (Studio + session-memory profiles) all run.
+
+1. Locker → the Mastery page under the attack card: portrait, name, epithet · attack, ten candles on the shelf, "No candles lit yet", "500 Mastery XP to candle 1", total. Scroll (and controller Down) reaches it.
+2. `/spk test-mastery` ten times (reopen the Locker each time): one more candle lit each time, the next one glows; candle 5 and 10 collars (V, X); at 10 "All ten candles lit" and the MASTERED seal; an 11th run answers UNCHANGED.
+3. `/spk test-mastery-reset`, then `/spk test-mastery-near`, play one Casual round with that monster and grab the pumpkin: the rewards sheet shows ACCOUNT XP, Coins and Mastery prizes, then the band: Account (level hex, tube, +XP) | <Monster> Mastery (candle warms, sparks, catches, warm light, the monster reaction, "MASTERED CANDLE 1" stamp, the next candle glows).
+4. Repeat the reaction check for Werewolf (hop), Witch (teal flicker), Ghost (drift), Skeleton (rattle); for candle 10 (`test-mastery` ×9 then `-near`): ripple and the MASTERED seal.
+5. Settings → Reduced Motion on: the band shows the final candles and the line at once, no spark, reaction or ripple. Reduced Flash on (motion off): no spark or flare.
+6. Idle a whole round (no grab, no hit): no Mastery band moment, no candle change. Play a round as a different monster: only that monster's candles move.
+7. Monster Select (Hub PLAY): the candles-lit pips at the hero's feet follow the shown monster (hover / LB-RB), hidden before the snapshot arrives; nothing Mastery on the Keep HUD.
+8. Profile book: "N / 10 candles" per monster (or "Mastered · 10 / 10") and "Candles lit N / 40".
+9. Phone emulation (iPhone 17 Pro): every Mastery text ≥ 13 pt, the band fits above the footer, the Locker page fits the sheet width.
+10. Leave and rejoin: the Locker shows the same candles (persistence).

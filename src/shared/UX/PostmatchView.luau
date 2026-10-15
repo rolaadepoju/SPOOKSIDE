@@ -207,11 +207,13 @@ export type Rewards = {
 	notes: { string }, -- withheld reasons, saving states (plain words)
 }
 
+-- Account XP and Monster Mastery are separate progress and are labelled as such. There is no
+-- Battle Pass at launch (FeatureFlags.battlePass is off, so settlement banks no Pass XP), and the
+-- postmatch haul never shows a Pass XP tile.
 local TILE_LABELS: { [string]: string } = {
-	xp = "XP",
+	xp = "ACCOUNT XP",
 	coins = "COINS",
 	mastery = "MASTERY",
-	passXp = "PASS XP",
 }
 
 -- The reward tiles from THIS match's settled result only (`matchId` must match): amounts are the
@@ -282,6 +284,46 @@ function PostmatchView.rewards(
 			then result.levelTo
 			else nil,
 		notes = notes,
+	}
+end
+
+export type Account = {
+	level: number,
+	fraction: number, -- 0..1 into the level after this match
+	startFraction: number, -- where this match started inside that level (0 after a level-up)
+	added: number,
+	levelUp: boolean, -- this match crossed into `level`
+	addedText: string, -- "+180 XP"
+	levelText: string, -- "Level 7"
+}
+
+-- Account progress after THIS match's saved result (SpkData.Rewards `account`), separate from
+-- Mastery: the level, the way into it and the XP this match added. Nil when no XP was paid.
+function PostmatchView.account(result: any, matchId: string?): Account?
+	if typeof(result) ~= "table" or matchId == nil or result.matchId ~= matchId then
+		return nil
+	end
+	local account = result.account
+	if result.state ~= "saved" or typeof(account) ~= "table" then
+		return nil
+	end
+	local level = if typeof(account.level) == "number" then account.level else 1
+	local toNext = if typeof(account.xpToNext) == "number" then account.xpToNext else 0
+	local xp = if typeof(account.xp) == "number" then account.xp else 0
+	local added = if typeof(account.added) == "number" then math.max(0, account.added) else 0
+	local levelUp = typeof(result.levelTo) == "number" and result.levelTo == level
+	return {
+		level = level,
+		fraction = if toNext > 0 then math.clamp(xp / toNext, 0, 1) else 1,
+		startFraction = if levelUp
+				or toNext <= 0
+				or xp < added
+			then 0
+			else math.clamp((xp - added) / toNext, 0, 1),
+		added = added,
+		levelUp = levelUp,
+		addedText = string.format("+%d XP", math.floor(added)),
+		levelText = string.format("Level %d", level),
 	}
 end
 

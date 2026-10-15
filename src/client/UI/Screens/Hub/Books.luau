@@ -26,6 +26,7 @@ local Type = require(Ink.Type)
 local Icons = require(Ink.Icons)
 local Focus = require(Ink.Focus)
 local Motion = require(Ink.Motion)
+local MasteryPanel = require(script.Parent.MasteryPanel) -- MASTERY HOOK
 
 local Books = {}
 
@@ -236,6 +237,8 @@ local function locker()
 		card.outer.LayoutOrder = 2
 		set(attack.name, attack.line, attack.carrierTag)
 	end
+	-- MASTERY HOOK: the monster's Mastery page (Screens/Hub/MasteryPanel), after its attack.
+	MasteryPanel.mount(body, saved.Monster or "", state, 3, context.root)
 	local listLayout = Pieces.list(body, 16, false)
 	listLayout.VerticalAlignment = Enum.VerticalAlignment.Top
 	focusMap(close, rail)

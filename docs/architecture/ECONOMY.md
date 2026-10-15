@@ -21,7 +21,7 @@ One production economy, split by domain in `src/shared/Economy/`. Each module is
 |---|---|---|
 | `AccountProgression` | level curve (table for 1–9, formula after), LOCKED 5/10 | `Profile/Progression`, `Match/Eligibility`, Routing, LiveConfig |
 | `MatchRewardConfig` | match XP/Coins formula | `Match/MatchRewards` |
-| `MasteryConfig` | Mastery curve, match share, reward plan | `Meta/MonsterMastery`, `Match/MatchRewards` |
+| `MasteryConfig` | the ten candles, Mastery curve, match share, reward plan | `Meta/MonsterMastery`, `Match/MatchRewards` |
 | `AttackEconomy` | attack price bands, Mastery floor, trial length | `Meta/AttackUnlocks` |
 | `PassConfig` | tiers, XP per tier, Pass XP sources, Free-track Coins | `Seasons/PassBuilder`, `Match/MatchRewards`, `Challenges/ChallengeService` |
 | `ChallengeConfig` | difficulty classes and their rewards | `Challenges/ChallengeCatalog` |
@@ -37,7 +37,7 @@ Ranked RP math stays in `src/shared/Ranked/` ([[RANKED_SYSTEM]]); it is analysed
 |---|---|---|---|
 | **Coins** | official matches, Daily, Playtime, challenges, Free-track pass tiers, Premium (modest), group (once), the First Knock welcome (once), milestones, events | attack unlocks (with Mastery), cosmetics | Never bought with Robux while that question is UNRESOLVED ([[PRODUCT_BLUEPRINT]] §11); the Premium pass track therefore pays no Coins. |
 | **Account XP** | official matches, Daily, challenges, the First Knock welcome (once) | nothing (levels) | Level 5 graduation, Level 10 Ranked (LOCKED). |
-| **Mastery XP** (per monster) | official matches as that monster (share of match XP) | nothing (cumulative, never spent) | Gates attack bands; rewards attachment, never stats. |
+| **Mastery XP** (per monster) | official matches as that monster (share of match XP) | nothing (cumulative, never spent) | Lights the monster's ten candles (§6); gates attack bands; rewards attachment, never stats. Separate from account XP. |
 | **Battle Pass XP** (per season) | official matches (share of match XP), challenge claims | nothing (tiers) | Premium ownership never changes the rate. |
 | **RP** | Ranked only | nothing | Separate system, [[RANKED_SYSTEM]]. |
 
@@ -67,19 +67,44 @@ Coins = 20 x participation + placement Coins + objective XP x 0.2              x
 - Raw attack counts are never an input. A winner earns ~3× a genuine last place (bounded 1.5–4× by spec), never 10×.
 - Only Eligibility decides whether anything is paid (Custom, aborted, abandoned and passive/absent entries get nothing).
 
-## 6. Monster Mastery (BASELINE CANDIDATE)
+## 6. Monster Mastery: ten candles (LOCKED model, BASELINE CANDIDATE curve)
 
-Cumulative Mastery XP for levels 2–10: 500, 1,250, 2,250, 3,500, 5,000, 7,500, 10,500, 14,500, 20,000. Early levels arrive quickly so a favourite monster's first alternative attack is reachable within a week of regular play; late levels are a long-term goal (a one-monster main reaches 10 in about two months at a regular pace). The reward plan (PLACEHOLDER content) puts attack **eligibility** at 4, 6 and 8 and cosmetics, titles, banners, badges and skins elsewhere; Mastery never grants stats. Any monster id gets a track on first XP, so new monsters need no migration.
+**Every monster has 10 Mastery candles** (LOCKED, 2026-10-15; `MasteryConfig.CANDLES`). Candle *n* lights when that monster's cumulative Mastery XP reaches `LEVEL_XP[n]`, so **candles lit = thresholds passed (0–10)**. Players only ever see candles: no rarity tiers, no "Level N" bars, no Coins from Mastery, no stats, nothing pay-to-win. The internal Mastery *level* kept for stored data, ledger keys (`mastery:<monster>:<level>`) and the attack bands is **candles lit + 1** (1–11); `Meta/MonsterMastery` owns the one conversion (`candlesFor`, `thresholdFor`, `candleForLevel`, `levelForCandles`). `EconomyConfig.validate` keeps exactly one increasing threshold per candle.
+
+| Candle | Cumulative Mastery XP | Level | Notes |
+|---|---|---|---|
+| 1 | 500 | 2 | |
+| 2 | 1,250 | 3 | |
+| 3 | 2,250 | 4 | early attack band eligible |
+| 4 | 3,500 | 5 | |
+| 5 | 5,000 | 6 | milestone (authored candle); mid attack band eligible |
+| 6 | 7,500 | 7 | |
+| 7 | 10,500 | 8 | specialist attack band eligible |
+| 8 | 14,500 | 9 | |
+| 9 | 20,000 | 10 | |
+| 10 | **36,000** | 11 | milestone, capstone: all ten lit = **Mastered** (added 2026-10-15) |
+
+Status: `CANDLES` LOCKED; `LEVEL_XP` and `MATCH_SHARE` BASELINE CANDIDATE; `REWARD_PLAN` PLACEHOLDER. Candles 1–9 keep the earlier curve (levels 2–10) unchanged, so no earning rate and no attack gate moved; the tenth is new. Simulated regular player (`--scenario mastery`, 56-day season): a one-monster main lights the 9th candle around week 5 and the 10th around week 8 (median); a player spreading play over the four launch monsters lights 9 on their favourite within the season and 10 after it; a rotator reaches 6–7. The 10th was set at 36,000 rather than 28,000 because at 28,000 every simulated main was mastered by week 6, which is not a long-term goal.
+
+**XP sources.** Only official matches (Casual, Ranked, Beginner while eligible): Mastery XP = the match's account XP × `MATCH_SHARE` (1.0) × the live Mastery modifier, written by `Profile/MatchSettlement` under the match's `match:<MatchId>:progress` ledger key to **the monster that entry played** (locked for the round), never the saved loadout. Nothing else adds Mastery XP (no claim, purchase, Premium, pass or promo path); the dev tools below are dev-universe/Studio only.
+
+**Anti-farming (spec: `tests/Mastery.spec.luau`).** One grant per round (replays, retries and relays find the ledger key); switching monsters between rounds never mixes XP; nothing for Custom, aborted matches, abandons, passive (AFK idling: present, no objective or impact action) or absent (late join, early leave) entries (`Match/Eligibility` over `Match/Participation`), graduated players in Beginner, Hub social players (never on the roster) or anyone who never locked a monster in (left out of the result by `Match/ResultRoster`); a result naming no catalog monster creates no track (`MonsterMastery.hasTrack`). Mastery is stored in the profile (`MonsterMastery[monster] = { XP, Level, Claimed }`), so it survives leave and rejoin, and it never moves account XP or levels (nor do they move it).
+
+**Rewards.** None is implemented at launch, so none is shown: the view model's `nextReward` is always nil and `REWARD_PLAN` stays planning data (attack eligibility at levels 4, 6, 8 = candles 3, 5, 7; cosmetics elsewhere; the tenth candle has no planned content yet). **Future attack hook:** `MonsterMastery.eligibilityCandle(band)` names the candle that makes a sidegrade attack of an `AttackEconomy` band eligible (early 3, mid 5, specialist 7); launch has one attack per monster, so nothing offers an attack choice. Any monster id gets a track on its first official match, so new monsters need no migration.
+
+**Presentation.** `UX/MasteryView` (pure) turns XP into candles: unlit, the glowing current candle with its progress, lit, the milestone candles 5 and 10, mastered at 10. The Locker shows the full Mastery page (`Screens/Hub/MasteryPanel`), Monster Select a subtle candles-lit row (`Screens/Match/MasterySelectPips`), the postmatch the monster played's candles beside account progress (`Screens/Match/ProgressBand`, from the settled before/after in `SpkData.Rewards`), the Profile the candles lit per monster and in all; never the live Keep HUD (`ui-static-checks` rule 11). The server publishes the player's own snapshot (`SpkData.Mastery`) on load and after every settlement it applies.
+
+**Dev tools (`Profile/DevMasteryProfile`).** `/spk test-mastery` lights the next candle of the speaker's saved monster (XP set to exactly the next threshold), `/spk test-mastery-near` sets it 1 XP short so the next official match plays the candle-lit moment, `/spk test-mastery-reset` sets it to 0. Speaker's own profile only, no arguments, Mastery only; live servers of the private dev universe in the `dev` store for allow-listed developers, or Studio with session-memory profiles; committed before success is reported.
 
 ## 7. Attack unlocks (BASELINE CANDIDATE bands, LOCKED pattern)
 
-| Band | Mastery | Coins | Meant for |
-|---|---|---|---|
-| early | 4 | 2,000 | first alternative while still learning a monster |
-| mid | 6 | 4,000 | players who keep playing it |
-| specialist | 8 | 7,000 | dedicated players |
+| Band | Mastery level | Candle lit | Coins | Meant for |
+|---|---|---|---|---|
+| early | 4 | 3 | 2,000 | first alternative while still learning a monster |
+| mid | 6 | 5 | 4,000 | players who keep playing it |
+| specialist | 8 | 7 | 7,000 | dedicated players |
 
-Every earned attack sits on a band (spec-enforced) with a Mastery floor of 2, so no attack can ever be bought outright, even if Coins later become purchasable. Starters are free and owned by everyone. Premium, group, promo, purchases and the Battle Pass cannot grant attacks (`RewardClaim`, `BattlePass.validate`). Attack Trials (lend an unowned attack for a few matches, `TRIAL_MATCHES`, EXPERIMENTAL) are the relief valve for broad rosters: with 12 monsters a player rotating everything would wait ~5 weeks for a first alternative.
+Every earned attack sits on a band (spec-enforced) with a Mastery floor of level 2 (the first candle), so no attack can ever be bought outright, even if Coins later become purchasable. Starters are free and owned by everyone. Premium, group, promo, purchases and the Battle Pass cannot grant attacks (`RewardClaim`, `BattlePass.validate`). Attack Trials (lend an unowned attack for a few matches, `TRIAL_MATCHES`, EXPERIMENTAL) are the relief valve for broad rosters: with 12 monsters a player rotating everything would wait ~5 weeks for a first alternative.
 
 ## 8. Battle Pass (BASELINE CANDIDATE)
 
@@ -127,7 +152,7 @@ Shapes and ranges, never a single tuned number: LOCKED 5/10; Level 5/10 inside p
 
 ## 14. Analytics
 
-`match_rewards` (breakdown, engagement, time factor, participation as the AFK classification, applied modifiers), `economy_earned` / `economy_spent` (by source/sink), `level_up`, `mastery_level_up`, `attack_unlocked`, `reward_denied` (with reason), plus the existing `reward_claimed`, `challenge_completed`, `battle_pass_progress` and Ranked events. Built by `Analytics/EconomyAnalytics` from authoritative data, UserId only, emitted once per match (never on a replay), tagged with `EconomyConfig.VERSION`.
+`match_rewards` (breakdown, engagement, time factor, participation as the AFK classification, applied modifiers), `economy_earned` / `economy_spent` (by source/sink), `level_up`, `mastery_level_up` (levels, plus `candles` lit after the grant), `attack_unlocked`, `reward_denied` (with reason), plus the existing `reward_claimed`, `challenge_completed`, `battle_pass_progress` and Ranked events. Built by `Analytics/EconomyAnalytics` from authoritative data, UserId only, emitted once per match (never on a replay), tagged with `EconomyConfig.VERSION`.
 
 ## 15. Live tuning
 
@@ -137,7 +162,7 @@ Shapes and ranges, never a single tuned number: LOCKED 5/10; Level 5/10 inside p
 
 | Behaviour | Defence | Simulated (vs a legitimate player, same volume) |
 |---|---|---|
-| AFK in matches | passive → no match rewards, no playtime, no Career/Casual stats (so no progress towards the Ranked unlock's Casual matches; fixed 2026-10-13) | Daily only |
+| AFK in matches | passive → no match rewards, no Mastery, no playtime, no Career/Casual stats (so no progress towards the Ranked unlock's Casual matches; fixed 2026-10-13) | Daily only |
 | Leaving a losing Ranked match for the Hub | the abandon result is relayed to the server that owns the profile and applied once ([[PERSISTENCE]] §6) | not modelled |
 | Minimum motion (one token action) | engagement floor | ~1/3 of legitimate XP per hour |
 | Objective avoider (fights only) | hits count once in engagement; no objective XP | ~1/2 |

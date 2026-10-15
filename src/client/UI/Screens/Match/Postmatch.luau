@@ -34,6 +34,7 @@ local Icons = require(Ink.Icons)
 local Focus = require(Ink.Focus)
 local Motion = require(Ink.Motion)
 local RewardArtifacts = require(Ink.RewardArtifacts)
+local ProgressBand = require(script.Parent.ProgressBand) -- MASTERY HOOK
 
 local Postmatch = {}
 
@@ -741,6 +742,7 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 	-- left-aligned row pushed the XP slip's tape onto the sheet edge).
 	Pieces.list(tiles, 24, true, Enum.HorizontalAlignment.Center).VerticalAlignment =
 		Enum.VerticalAlignment.Top
+	local band = ProgressBand.new(content) -- MASTERY HOOK: Account | Mastery progress under the haul
 	local notes = Type.label({
 		parent = content,
 		text = "",
@@ -838,16 +840,25 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 		-- height comes from the content (padding, title, the row, notes, footer), and on a short
 		-- screen the row scales to fit between the title and the footer (Studio review, phone: the
 		-- prizes ran under the buttons when the sheet was the full height minus a fixed amount).
+		-- MASTERY HOOK: the band's height (0 when there is nothing to show) joins the sheet.
+		local bandH = ProgressBand.render(
+			band,
+			root,
+			Session.data("Rewards"),
+			folder:GetAttribute("MatchId") :: any
+		)
+		local room = math.min(fullHeight + bandH, Kit.canvas(root).h - 24)
 		local hasTiles = #view.tiles > 0
 		local notesBand = if #view.notes > 0 then 84 else 0
-		local fixed = 2 * 28 + 104 + 16 + 60 + notesBand
-		local fit = if hasTiles then math.clamp((fullHeight - fixed) / 280, 0.4, 1) else 1
+		local fixed = 2 * 28 + 104 + 16 + 60 + notesBand + bandH
+		local fit = if hasTiles then math.clamp((room - fixed) / 280, 0.4, 1) else 1
 		tileScale.Scale = fit
-		notes.Position =
-			UDim2.fromOffset(0, if hasTiles then 104 + math.floor(280 * fit) + 12 else 110)
+		local below = if hasTiles then 104 + math.floor(280 * fit) + 12 else 110
+		band.Position = UDim2.fromOffset(0, below)
+		notes.Position = UDim2.fromOffset(0, below + bandH)
 		local height = if hasTiles
 			then fixed + math.floor(280 * fit)
-			else math.min(fullHeight, 2 * 28 + 110 + notesBand + 16 + 60)
+			else math.min(room, 2 * 28 + 110 + notesBand + bandH + 16 + 60)
 		shape.holder.Size = UDim2.fromOffset(shape.holder.Size.X.Offset, height)
 	end
 	render()

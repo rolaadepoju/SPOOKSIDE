@@ -45,13 +45,13 @@ Medians. L5/L10 in matches and minutes or days; attacks are the hypothetical ear
 | Archetype | L5 matches | L5 min | L10 matches | L10 day | 1st alt day | 2nd alt day | Pass | Best Mastery | Coins earned | Coins/h | Hours |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Casual | 9 | 53 | 41 | 20 | 18 | 40 | tier 19 | 6 | 8343 | 718 | 11.6 |
-| Engaged | 7 | 39 | 43 | 3 | 2 | 6 | day 29 | 10 | 49592 | 529 | 94.9 |
-| Grinder | 7 | 39 | 44 | 2 | 2 | 2 | day 18 | 10 | 102483 | 426 | 238.7 |
-| High skill | 6 | 34 | 32 | 3 | 2 | 9 | day 39 | 10 | 34417 | 686 | 51.1 |
+| Engaged | 7 | 39 | 43 | 3 | 2 | 6 | day 29 | 11 | 49592 | 529 | 94.9 |
+| Grinder | 7 | 39 | 44 | 2 | 2 | 2 | day 18 | 11 | 102483 | 426 | 238.7 |
+| High skill | 6 | 34 | 32 | 3 | 2 | 9 | day 39 | 11 | 34417 | 686 | 51.1 |
 | Mixed Casual + Ranked | 8 | 45 | 42 | 6 | 11 | 11 | day 48 | 7 | 25452 | 644 | 39.5 |
 | New / beginner | 12 | 69 | 51 | 21 | 17 | 46 | tier 14 | 6 | 7524 | 583 | 13.3 |
 | Regular with Premium + group | 8 | 48 | 42 | 6 | 5 | 11 | day 47 | 10 | 28357 | 648 | 44.5 |
-| Ranked-focused | 8 | 45 | 41 | 4 | 3 | 10 | day 41 | 10 | 30640 | 596 | 51.3 |
+| Ranked-focused | 8 | 45 | 41 | 4 | 3 | 10 | day 41 | 11 | 30640 | 596 | 51.3 |
 | Regular | 9 | 50 | 43 | 5 | 4 | 12 | day 47 | 10 | 27160 | 641 | 43.0 |
 
 ## Population percentiles (P10 / P25 / P50 / P75 / P90)
@@ -63,7 +63,7 @@ Medians. L5/L10 in matches and minutes or days; attacks are the hypothetical ear
 | Day 1 | 2 / 3 / 4 / 6 / 7 | 261 / 395 / 717 / 1123 / 1428 | 1 / 1 / 2 / 2 / 3 | 0 / 0 / 2 / 3 / 4 | 0 / 0 / 0 / 0 / 0 | 0.4 / 0.6 / 0.9 / 1.1 / 1.7 |
 | Day 7 | 5 / 6 / 7 / 12 / 17 | 861 / 1236 / 2098 / 4576 / 7157 | 2 / 2 / 3 / 6 / 7 | 1 / 3 / 5 / 11 / 14 | 0 / 0 / 0 / 1 / 2 | 1.2 / 1.8 / 2.9 / 6.7 / 12.1 |
 | Day 30 | 8 / 11 / 14 / 26 / 38 | 2682 / 4092 / 6803 / 16802 / 27518 | 4 / 4 / 6 / 10 / 10 | 5 / 9 / 15 / 36 / 50 | 1 / 1 / 2 / 5 / 8 | 4.2 / 6.1 / 9.6 / 26.4 / 52.3 |
-| Day 56 | 12 / 15 / 20 / 38 / 59 | 4511 / 7213 / 11915 / 30594 / 50380 | 5 / 6 / 7 / 10 / 10 | 9 / 15 / 27 / 50 / 50 | 1 / 2 / 3 / 8 / 11 | 7.5 / 11.4 / 17.6 / 49.1 / 95.9 |
+| Day 56 | 12 / 15 / 20 / 38 / 59 | 4511 / 7213 / 11915 / 30594 / 50380 | 5 / 6 / 7 / 11 / 11 | 9 / 15 / 27 / 50 / 50 | 1 / 2 / 3 / 8 / 11 | 7.5 / 11.4 / 17.6 / 49.1 / 95.9 |
 
 ## Reward-source budget (share of season Coins, %)
 
@@ -113,10 +113,10 @@ Dailies on play days; weeklies for weeks with play.
 | Roster | Style | Best Mastery | Monsters with an alternative | 1st alternative day | 2nd monster's alternative day | Unspent Coins |
 | --- | --- | --- | --- | --- | --- | --- |
 | Future (12) | explore | 10 (9–10) | 2 (1–5) | 6 (4–7) | 49 (35–53), 6/16 never | 12310 |
-| Future (12) | main | 10 (10–10) | 1 (1–1) | 3 (3–5) | never (16/16) | 13372 |
+| Future (12) | main | 11 (10–11) | 1 (1–1) | 3 (3–5) | never (16/16) | 13372 |
 | Future (12) | rotate | 5 (4–5) | 12 (12–12) | 32 (27–36) | 33 (31–38) | 3518 |
 | Launch (4) | explore | 10 (10–10) | 4 (4–4) | 5 (3–7) | 20 (18–24) | 3396 |
-| Launch (4) | main | 10 (10–10) | 1 (1–1) | 3 (3–4) | never (16/16) | 13914 |
+| Launch (4) | main | 11 (10–11) | 1 (1–1) | 3 (3–4) | never (16/16) | 13914 |
 | Launch (4) | rotate | 7 (7–8) | 4 (4–4) | 11 (9–16) | 11 (10–18) | 2701 |
 
 ## Ranked (real RP math; 960 players, 7107 matches)
@@ -239,6 +239,7 @@ A planning model (tools/balance/content/LaunchContent.luau), not a launch decisi
 | ChallengeConfig | MONSTER_WEIGHT | BASELINE_CANDIDATE |
 | CosmeticPricing | BANDS | PLACEHOLDER |
 | CosmeticPricing | MAX_COIN_PRICE | TUNABLE |
+| MasteryConfig | CANDLES | LOCKED |
 | MasteryConfig | LEVEL_XP | BASELINE_CANDIDATE |
 | MasteryConfig | MATCH_SHARE | BASELINE_CANDIDATE |
 | MasteryConfig | REWARD_PLAN | PLACEHOLDER |

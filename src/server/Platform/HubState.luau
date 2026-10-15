@@ -157,8 +157,9 @@ local function masteryView(profile: any)
 		table.insert(list, {
 			monster = def.id,
 			level = level,
+			candles = MonsterMastery.candlesFor(xp), -- 0..10, what the Locker shows
 			xp = xp,
-			nextLevelXp = MonsterMastery.LEVEL_XP[level], -- nil at max level
+			nextLevelXp = MonsterMastery.LEVEL_XP[level], -- the next candle's threshold; nil at 10
 			claimed = if track then copy(track.Claimed) else {},
 		})
 	end
