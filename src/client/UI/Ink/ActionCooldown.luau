@@ -32,6 +32,7 @@ local ActionCooldownView = require(
 local Theme = require(script.Parent.Parent.Theme)
 local Motion = require(script.Parent.Motion)
 local Type = require(script.Parent.Type)
+local Art = require(script.Parent.Art)
 
 local ActionCooldown = {}
 
@@ -185,6 +186,53 @@ function ActionCooldown.dial(o: Options): Dial
 	rim.Parent = rimFrame
 	rimFrame.Parent = holder
 
+	-- The candle ring: a soft candle halo just outside the rim that flickers (Motion.flicker, tween
+	-- legs ≤ 1 Hz) while the action is READY; still under Reduced Motion / Reduced Flash, hidden in
+	-- every other state. The authored dial_candle_ring texture once uploaded.
+	local haloImage = Art.label("dial_candle_ring")
+	local halo: GuiObject
+	local haloTarget: Instance
+	local haloProperty: string
+	if haloImage then
+		haloImage.Name = "CandleRing"
+		haloImage.AnchorPoint = Vector2.new(0.5, 0.5)
+		haloImage.Position = UDim2.fromScale(0.5, 0.5)
+		haloImage.Size = UDim2.fromScale(1.22, 1.22)
+		haloImage.ImageColor3 = Theme.palette.candleBright
+		haloImage.ZIndex = 3
+		halo, haloTarget, haloProperty = haloImage, haloImage, "ImageTransparency"
+	else
+		local ring = Instance.new("Frame")
+		ring.Name = "CandleRing"
+		ring.BackgroundTransparency = 1
+		ring.AnchorPoint = Vector2.new(0.5, 0.5)
+		ring.Position = UDim2.fromScale(0.5, 0.5)
+		ring.Size = UDim2.new(1, 4, 1, 4)
+		ring.ZIndex = 3
+		local ringCorner = Instance.new("UICorner")
+		ringCorner.CornerRadius = UDim.new(1, 0)
+		ringCorner.Parent = ring
+		local ringStroke = Instance.new("UIStroke")
+		ringStroke.Color = Theme.palette.candleBright
+		ringStroke.Thickness = math.max(2, thickness + 1)
+		ringStroke.Transparency = 0.6
+		ringStroke.Parent = ring
+		halo, haloTarget, haloProperty = ring, ringStroke, "Transparency"
+	end
+	halo.Visible = false
+	halo.Parent = holder
+	local flickering = false
+	local function candle(on: boolean)
+		halo.Visible = on
+		if on and not flickering then
+			flickering = true
+			Motion.flicker(haloTarget :: any, haloProperty, 0.55, 0.85)
+		elseif not on and flickering then
+			flickering = false
+			Motion.stopIdle(haloTarget)
+		end
+	end
+
 	-- The final-seconds badge: a small ink disc at the bottom-right edge with the numeral.
 	local showNumeral = o.numeral ~= false
 	local badge = disc(holder, "Badge", Theme.surface.scrim, 0.12)
@@ -274,6 +322,7 @@ function ActionCooldown.dial(o: Options): Dial
 		end
 		shroud.Visible = view.remaining > 0 or state == "PRESSED"
 		veil.Visible = state == "DISABLED"
+		candle(state == "READY")
 		local color = palette.rim[state]
 		if color and state == "READY_AGAIN" and (previous == nil or previous.state ~= state) then
 			Motion.candleWake(holder, rim, color)

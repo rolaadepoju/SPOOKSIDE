@@ -511,6 +511,50 @@ return {
 		Expect.equal(MotionPolicy.plan("panel", false, false).seconds, 0.2)
 	end,
 
+	["every major panel has an authored entry and exit that snaps under Reduced Motion"] = function()
+		local entrances = { paperSlide = true, unfold = true, stamp = true, inkWipe = true }
+		for _, panel in
+			{
+				"book",
+				"monsterSelect",
+				"scoreboard",
+				"rewards",
+				"settings",
+				"feedback",
+				"tutorialSheet",
+				"rosterChoice",
+				"travel",
+			}
+		do
+			Expect.truthy(entrances[MotionPolicy.entrance(panel :: any)], panel)
+		end
+		-- Full motion: the exit is quicker than the entry (things leave faster than they came).
+		Expect.equal(MotionPolicy.plan("exit", false, false).mode, "full")
+		Expect.truthy(
+			MotionPolicy.plan("exit", false, false).seconds
+				< MotionPolicy.plan("panel", false, false).seconds
+		)
+		-- Reduced Motion: panels fade or snap in, and simply go.
+		Expect.equal(MotionPolicy.plan("panel", true, false).mode, "fade")
+		Expect.equal(MotionPolicy.plan("exit", true, false).mode, "instant")
+	end,
+
+	["idle micro-motion stays under the pulse cap and stops under Reduced Motion / Flash"] = function()
+		Expect.equal(MotionPolicy.plan("idle", false, false).mode, "full")
+		Expect.equal(MotionPolicy.plan("flicker", false, false).mode, "full")
+		-- One leg of either is at least half a second: never faster than the 1 Hz UI pulse cap.
+		Expect.truthy(MotionPolicy.plan("idle", false, false).seconds >= 0.5)
+		Expect.truthy(MotionPolicy.plan("flicker", false, false).seconds >= 0.5)
+		Expect.equal(MotionPolicy.plan("idle", true, false).mode, "none")
+		Expect.equal(MotionPolicy.plan("flicker", true, false).mode, "none")
+		Expect.equal(
+			MotionPolicy.plan("flicker", false, true).mode,
+			"none",
+			"a flicker is a light change"
+		)
+		Expect.equal(MotionPolicy.plan("idle", false, true).mode, "full", "a sway is not a flash")
+	end,
+
 	["controller focus maps exist and are sound for every major screen"] = function()
 		for _, id in
 			{

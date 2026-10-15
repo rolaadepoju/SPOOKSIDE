@@ -26,6 +26,7 @@ local Pieces = require(Ink.Pieces)
 local Type = require(Ink.Type)
 local Icons = require(Ink.Icons)
 local Focus = require(Ink.Focus)
+local Feel = require(Ink.Feel)
 local Motion = require(Ink.Motion)
 local MasteryPanel = require(script.Parent.MasteryPanel) -- MASTERY HOOK
 
@@ -54,7 +55,11 @@ function Books.close()
 	open = nil
 	Kit.closeModal("hubBook")
 	if current then
-		current.holder:Destroy()
+		-- The book slides down off the table, then is gone.
+		local holder = current.holder
+		Motion.panelOut(holder, "book", function()
+			holder:Destroy()
+		end)
 	end
 	if context then
 		context.onOpened(nil)
@@ -159,7 +164,7 @@ local function sheet(id: string): (ScrollingFrame, TextButton, Frame)
 	task.defer(fitToContent)
 	task.delay(0.25, fitToContent)
 	Kit.openModal("hubBook", Books.close, holder)
-	Motion.enter(holder, Vector2.new(-24, 0), Theme.motion.panelIn)
+	Motion.panelIn(holder, "book")
 	context.onOpened(id)
 	return body, close, holder
 end
@@ -362,6 +367,7 @@ function locker(previewId: string?)
 		hit.ZIndex = 10
 		hit.Parent = card.holder
 		Focus.prepare(hit)
+		Feel.wire({ hit = hit, holder = card.holder, shape = card, straighten = true })
 		if id == preview or not focusTarget then
 			focusTarget = hit
 		end

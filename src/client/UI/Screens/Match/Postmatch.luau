@@ -61,7 +61,13 @@ local function layer(root: Frame, name: string): Frame
 	return frame
 end
 
-local function sheet(frame: Frame, root: Frame, width: number, height: number): Shapes.Shape
+local function sheet(
+	frame: Frame,
+	root: Frame,
+	width: number,
+	height: number,
+	panel: Motion.Panel
+): Shapes.Shape
 	local canvas = Kit.canvas(root)
 	local shape = Shapes.new({
 		kind = "sheet",
@@ -75,7 +81,7 @@ local function sheet(frame: Frame, root: Frame, width: number, height: number): 
 		padding = 28,
 	})
 	shape.setFill(Theme.surface.night, Theme.alpha.nightSheet)
-	Motion.enter(shape.holder, Vector2.new(0, 24), Theme.motion.panelIn)
+	Motion.panelIn(shape.holder, panel)
 	return shape
 end
 
@@ -488,7 +494,7 @@ function Postmatch.scoreboard(root: Frame, folder: Folder, onSkip: () -> ()): Mo
 	local frame = layer(root, "Scoreboard")
 	local board =
 		PostmatchView.scoreboard(Session.json(folder, "Results"), Session.player.UserId, nameOf)
-	local shape = sheet(frame, root, 1000, 760)
+	local shape = sheet(frame, root, 1000, 760, "scoreboard")
 	local content = shape.content
 	Type.label({
 		parent = content,
@@ -677,7 +683,12 @@ function Postmatch.scoreboard(root: Frame, folder: Folder, onSkip: () -> ()): Mo
 		frame = frame,
 		destroy = function()
 			Kit.closeModal("results")
-			frame:Destroy()
+			Motion.dismiss(
+				frame,
+				shape.holder,
+				"scoreboard",
+				frame:FindFirstChild("Scrim") :: Frame?
+			)
 		end,
 	}
 end
@@ -698,7 +709,7 @@ local SLIP_LEAN: { [string]: number } = { xp = -3, coins = 2.5, mastery = -1.5, 
 function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mounted
 	local frame = layer(root, "Rewards")
 	local alive = true
-	local shape = sheet(frame, root, 1060, 600)
+	local shape = sheet(frame, root, 1060, 600, "rewards")
 	local fullHeight = shape.holder.Size.Y.Offset
 	local content = shape.content
 	local kicker = Type.label({
@@ -814,11 +825,18 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 				RewardArtifacts.new(slot, tile.kind, tile.label, myMonster)
 			set("+0")
 			local target = tile.amount
-			Motion.paperSettle(artifact, SLIP_LEAN[tile.kind] or 0, (index - 1) * 0.2, function()
+			local lean = SLIP_LEAN[tile.kind] or 0
+			Motion.paperSettle(artifact, lean, (index - 1) * 0.2, function()
 				Motion.count(amountSlot, 0, target, function(n: number)
 					local text = string.format("+%d", math.floor(n + 0.5))
 					set(text)
 					return text
+				end)
+				-- Once settled, the prize sways a touch on its tape (off under Reduced Motion).
+				task.delay(0.3, function()
+					if artifact.Parent then
+						Motion.sway(artifact, lean, 0.6, 2.6 + index * 0.35)
+					end
 				end)
 			end)
 		end
@@ -930,7 +948,7 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 		destroy = function()
 			alive = false
 			Kit.closeModal("results")
-			frame:Destroy()
+			Motion.dismiss(frame, shape.holder, "rewards", frame:FindFirstChild("Scrim") :: Frame?)
 		end,
 		enableChoice = enableChoice,
 	}

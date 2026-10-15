@@ -69,7 +69,8 @@ end
 -- A full-screen layer in PlayerGui: the device safe area (CoreUISafeInsets: clear of the Roblox
 -- top bar, notches and home indicators) holding a 1080p reference canvas scaled to the viewport.
 function Kit.screen(name: string, order: number): ScreenGui
-	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui") :: PlayerGui
+	Focus.installDefault(playerGui)
 	local existing = playerGui:FindFirstChild(name)
 	if existing then
 		existing:Destroy()

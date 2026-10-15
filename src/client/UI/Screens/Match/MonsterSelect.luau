@@ -43,6 +43,7 @@ local Controls = require(Ink.Controls)
 local Pieces = require(Ink.Pieces)
 local Type = require(Ink.Type)
 local Focus = require(Ink.Focus)
+local Feel = require(Ink.Feel)
 local Glyphs = require(Ink.Glyphs)
 local Motion = require(Ink.Motion)
 local MasterySelectPips = require(script.Parent.MasterySelectPips) -- MASTERY HOOK
@@ -116,7 +117,7 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	local committing = false
 	local sendToken = 0
 
-	Kit.backdrop(frame, Theme.alpha.scrimMenu)
+	local scrim = Kit.backdrop(frame, Theme.alpha.scrimMenu)
 	local flash = Instance.new("Frame")
 	flash.Name = "InkDarken"
 	flash.BorderSizePixel = 0
@@ -385,6 +386,7 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 			hit.ZIndex = 8
 			hit.Parent = card.holder
 			Focus.prepare(hit)
+			Feel.wire({ hit = hit, holder = card.holder, shape = card, straighten = true })
 			local id = entry.id
 			-- Preview only: hover and controller focus never select.
 			hit.MouseEnter:Connect(function()
@@ -567,6 +569,9 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 
 	showHero()
 	showCaption()
+	-- The rail and the attack card unfold onto the table (Reduced Motion: they are simply there).
+	Motion.panelIn(rail, "monsterSelect")
+	Motion.panelIn(attackCard.holder, "monsterSelect")
 
 	-- LB / RB browse the rail: the preview (and the controller's focus) moves, never the selection.
 	local function browse(delta: number)
@@ -655,7 +660,8 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		alive = false
 		ContextActionService:UnbindAction(SHORTCUTS)
 		Kit.closeModal("select")
-		frame:Destroy()
+		-- The rail folds away and the scrim lifts, then the select is gone.
+		Motion.dismiss(frame, rail, "monsterSelect", scrim)
 	end
 	return { frame = frame, destroy = destroy, enableChoice = nil }
 end

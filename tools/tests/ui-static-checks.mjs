@@ -20,6 +20,8 @@
 //      tutorial reveals it through PumpkinPresenter.reveal); the server attaches no visual to the
 //      gameplay body, which keeps its standardized size.
 //  11. No Mastery on the live Keep HUD.
+//  12. Authored UI art lives in one registry (Ink/Art) that matches assets/ui/ui_art.json.
+//  13. One button feel: hand-built clickables go through Ink/Feel; no AutoButtonColor.
 //
 // Usage: node tools/tests/ui-static-checks.mjs
 
@@ -181,6 +183,66 @@ for (const name of DENSE) {
 	const hud = files.find((f) => f.rel.endsWith("Screens/Match/KeepHud.luau"));
 	if (!hud) problems.push("src/client/UI/Screens/Match/KeepHud.luau: missing");
 	else if (/Mastery/i.test(code(hud.source))) fail(hud.rel, "shows Mastery on the live Keep HUD");
+}
+
+// 12. Authored UI art is centralized: assets/ui/ui_art.json (tools/ui-art/generate.mjs) and
+//     src/client/UI/Ink/Art.luau list the same textures with the same ids and 9-slice margins, and
+//     no other UI module names an rbxassetid (every caller asks Ink/Art, and keeps its TEMP look
+//     while an id is 0).
+{
+	const artRel = "src/client/UI/Ink/Art.luau";
+	const art = files.find((f) => f.rel === artRel);
+	const manifestPath = join(root, "assets", "ui", "ui_art.json");
+	let manifest = null;
+	try {
+		manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+	} catch {
+		problems.push("assets/ui/ui_art.json: missing or unreadable (run node tools/ui-art/generate.mjs)");
+	}
+	if (!art) problems.push(`${artRel}: missing (the one UI art registry)`);
+	if (art && manifest) {
+		const entries = new Map();
+		for (const m of art.source.matchAll(/^\t(\w+) = entry\((\d+)(?:, (\d+), (\d+), (\d+), (\d+), ([\d.]+))?\),$/gm)) {
+			entries.set(m[1], { id: Number(m[2]), slice: m[3] ? [m[3], m[4], m[5], m[6]].map(Number) : null, scale: m[7] ? Number(m[7]) : 1 });
+		}
+		const listed = new Set();
+		for (const asset of manifest.assets ?? []) {
+			listed.add(asset.name);
+			const entry = entries.get(asset.name);
+			if (!entry) {
+				problems.push(`${artRel}: no entry for ${asset.name} (assets/ui/ui_art.json)`);
+				continue;
+			}
+			if (entry.id !== asset.id) problems.push(`${artRel}: ${asset.name} id ${entry.id} ≠ manifest ${asset.id}`);
+			if ((asset.id === 0) !== (asset.status === "pending-upload")) problems.push(`assets/ui/ui_art.json: ${asset.name} status must be pending-upload exactly while its id is 0`);
+			const slice = asset.sliceCenter ? [asset.sliceCenter.left, asset.sliceCenter.top, asset.sliceCenter.right, asset.sliceCenter.bottom] : null;
+			if (JSON.stringify(slice) !== JSON.stringify(entry.slice) || (slice && entry.scale !== asset.sliceScale)) {
+				problems.push(`${artRel}: ${asset.name} 9-slice differs from the manifest`);
+			}
+		}
+		for (const name of entries.keys()) if (!listed.has(name)) problems.push(`${artRel}: ${name} is not in assets/ui/ui_art.json`);
+	}
+	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+	for (const { rel, source } of files) {
+		if (rel !== artRel && /rbxassetid:\/\//.test(strip(source))) fail(rel, "names an rbxassetid; UI art ids live only in Ink/Art");
+	}
+}
+
+// 13. One button feel: every clickable a screen builds by hand is wired through Ink/Feel (hover,
+//     press, focus and disabled feedback) or is a non-selectable thumb target; nothing keeps
+//     Roblox's AutoButtonColor.
+{
+	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+	for (const { rel, source } of files.filter((f) => !f.rel.includes("/UI/Ink/"))) {
+		const code = strip(source);
+		const buttons = (code.match(/Instance\.new\("(TextButton|ImageButton)"\)/g) ?? []).length;
+		if (buttons === 0) continue;
+		const wired = (code.match(/Feel\.wire\(/g) ?? []).length + (code.match(/\.Selectable = false/g) ?? []).length;
+		if (wired < buttons) fail(rel, `${buttons} hand-built button(s) but ${wired} wired through Ink/Feel (or marked Selectable = false)`);
+	}
+	for (const { rel, source } of files) {
+		if (/AutoButtonColor = true/.test(strip(source))) fail(rel, "AutoButtonColor = true (use Ink/Feel)");
+	}
 }
 
 if (problems.length > 0) {

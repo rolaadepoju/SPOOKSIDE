@@ -4,12 +4,17 @@
 -- pushes ("teleporting", "returning") and used as the teleport GUI so the trip shows the same
 -- card. Cross-server only: the Router, Ranked and Custom matches. Public Casual never travels; its
 -- same-server card is Screens/GateTransition.
+--
+-- Motion (UI overhaul 2026-10-15): the ink washes in and the carved-eyes mark is pressed onto it
+-- like a stamp (MotionPolicy.PANELS.travel); leaving, the mark lifts and the ink washes away.
+-- Reduced Motion: the card snaps in and out (the ink still fades: a fade is a state change).
 
 local TeleportService = game:GetService("TeleportService")
 
 local Theme = require(script.Parent.Parent.Theme)
 local Kit = require(script.Parent.Parent.Kit)
 local Session = require(script.Parent.Parent.Session)
+local Motion = require(script.Parent.Parent:WaitForChild("Ink"):WaitForChild("Motion"))
 
 local C = Theme.color
 
@@ -32,6 +37,14 @@ local function build(line: string): ScreenGui
 	back.BackgroundColor3 = C.ink950
 	back.Size = UDim2.fromScale(1, 1)
 	back.Parent = root
+	-- The mark (eyes and line) rides in its own frame so it can be stamped and lifted as one.
+	local mark = Instance.new("Frame")
+	mark.Name = "Mark"
+	mark.BackgroundTransparency = 1
+	mark.AnchorPoint = Vector2.new(0.5, 0.5)
+	mark.Position = UDim2.fromScale(0.5, 0.5)
+	mark.Size = UDim2.fromScale(1, 1)
+	mark.Parent = back
 	-- The carved-eyes mark (reserved motif for loading, §5): two warm slits.
 	for index, x in { -46, 46 } do
 		local eye = Instance.new("Frame")
@@ -45,10 +58,10 @@ local function build(line: string): ScreenGui
 		local corner = Instance.new("UICorner")
 		corner.CornerRadius = UDim.new(1, 0)
 		corner.Parent = eye
-		eye.Parent = back
+		eye.Parent = mark
 	end
 	Kit.text({
-		parent = back,
+		parent = mark,
 		text = line,
 		name = "Line",
 		size = Theme.size.headingM,
@@ -62,6 +75,13 @@ local function build(line: string): ScreenGui
 	return gui
 end
 
+local function parts(gui: ScreenGui): (Frame?, Frame?)
+	local back = gui:FindFirstChild("Backdrop", true)
+	local mark = back and back:FindFirstChild("Mark")
+	return if back and back:IsA("Frame") then back else nil,
+		if mark and mark:IsA("Frame") then mark else nil
+end
+
 function TravelCard.show(line: string)
 	local existing = current
 	if existing and existing.Parent then
@@ -73,16 +93,26 @@ function TravelCard.show(line: string)
 	end
 	local gui = build(line)
 	current = gui
+	-- The teleport GUI is cloned while the card is fully inked (before the wash-in starts).
 	pcall(function()
 		TeleportService:SetTeleportGui(gui:Clone())
 	end)
+	local back, mark = parts(gui)
+	if back then
+		back.BackgroundTransparency = 1
+		Motion.fade(back, { BackgroundTransparency = 0 }, Theme.motion.reveal)
+	end
+	if mark then
+		Motion.panelIn(mark, "travel")
+	end
 end
 
 function TravelCard.hide()
 	local gui = current
 	current = nil
 	if gui then
-		gui:Destroy()
+		local back, mark = parts(gui)
+		Motion.dismiss(gui, mark, "travel", back)
 	end
 end
 
