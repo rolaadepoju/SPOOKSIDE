@@ -282,6 +282,8 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	local function showHero()
 		local monsterId = MonsterSelectView.shown(selection)
 		local heroView = monsterId and MonsterSelectView.hero(monsterId)
+		-- Nothing previewed or selected (a profile owning no monster yet): no blank attack card.
+		attackCard.holder.Visible = heroView ~= nil and heroView.attack ~= nil
 		if not monsterId or not heroView then
 			return
 		end

@@ -389,7 +389,9 @@ local function showReward(rewards: { [string]: number }, paid: boolean, monster:
 	tiles.Name = "Tiles"
 	tiles.BackgroundTransparency = 1
 	tiles.Size = UDim2.new(1, 0, 0, 260)
-	tiles.Position = UDim2.fromOffset(0, 100)
+	-- Top-centre anchor: the compact UIScale shrinks about it, keeping the row centred on phones.
+	tiles.AnchorPoint = Vector2.new(0.5, 0)
+	tiles.Position = UDim2.new(0.5, 0, 0, 100)
 	tiles.Parent = content
 	Pieces.list(tiles, 28, true, Enum.HorizontalAlignment.Center).VerticalAlignment =
 		Enum.VerticalAlignment.Top

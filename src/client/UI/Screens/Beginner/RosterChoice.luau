@@ -103,7 +103,10 @@ function RosterChoice.mount(
 	row.Name = "Options"
 	row.BackgroundTransparency = 1
 	row.Size = UDim2.new(1, 0, 0, 270)
-	row.Position = UDim2.fromOffset(0, 112)
+	-- Anchored top-centre: the UIScale below shrinks the row about its anchor, so the cards stay
+	-- centred on narrow screens (top-left, they drifted left on a phone).
+	row.AnchorPoint = Vector2.new(0.5, 0)
+	row.Position = UDim2.new(0.5, 0, 0, 112)
 	row.Parent = content
 	Pieces.list(row, 28, true, Enum.HorizontalAlignment.Center).VerticalAlignment =
 		Enum.VerticalAlignment.Top
