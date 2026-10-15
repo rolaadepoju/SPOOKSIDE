@@ -73,6 +73,18 @@ function PlatformSystem.setCasualHost(host: PlatformServer.CasualHost)
 	end
 end
 
+-- Beginner: the Yard's graduation beat (Beginner/YardService), handed to the platform whenever
+-- both exist, so BeginnerRuntime.tick waits for each graduate's gate beat before the hand-off.
+local beginnerYard: PlatformServer.BeginnerYard? = nil
+
+function PlatformSystem.setBeginnerYard(yard: PlatformServer.BeginnerYard)
+	beginnerYard = yard
+	local server = running
+	if server then
+		server.beginnerYard = yard
+	end
+end
+
 PlatformSystem.IDENTIFY_ATTEMPTS = 6 -- TUNABLE: directory reads before a Match server gives up
 PlatformSystem.IDENTIFY_BACKOFF = 3 -- seconds between them (about 15 s in all)
 
@@ -225,6 +237,7 @@ function PlatformSystem.start()
 	)
 	running = server
 	server.casualHost = casualHost
+	server.beginnerYard = beginnerYard
 	if role == "Match" then
 		-- Close the entry and listing on shutdown (review P2-3). pcall: a store failure here
 		-- must not cost the profile saves that share the shutdown budget.

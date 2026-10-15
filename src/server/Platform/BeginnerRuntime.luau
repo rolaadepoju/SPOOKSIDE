@@ -11,7 +11,9 @@
 --                finish results and rewards, stay "graduation pending" (derived from the
 --                profile), and only once the match has closed (or none is running) are they sent
 --                to the Hub with purpose "graduation", where the sequence plays and
---                `graduation.complete` sets the flag.
+--                `graduation.complete` sets the flag. With the Yard built (server.beginnerYard) the
+--                hand-off waits for that player's own gate beat: they walk through the Graduation
+--                Gate, or it times out (docs/architecture/THE_YARD.md §5).
 --   next match   after the match closes, players still at levels 1-4 ask `beginner.next`: they (and
 --                their party, Beginner members only) go to a fresh public Beginner server.
 --   tutorial     progress lives in the profile (TutorialFlow), so any reconnect resumes it.
@@ -108,6 +110,12 @@ function BeginnerRuntime.tick(server: Server): { number }
 		local facts = PlayerRouting.factsFromProfile(profile, readOnly)
 		local route = PlayerRouting.duringBeginnerMatch(facts, phase)
 		if route.destination ~= "Hub" then
+			continue
+		end
+		-- The Yard's graduation beat first (Maps/Yard/YardGraduation): the gate opens for them and
+		-- they walk through it, or it times out. Only graduates wait; nobody else is held.
+		local yard = server.beginnerYard
+		if route.runGraduation and yard and not yard.release(userId) then
 			continue
 		end
 		local result = TeleportCoordinator.send(server.coordinator, {

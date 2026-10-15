@@ -105,6 +105,34 @@ function CharacterService.wearSocial(player: Player, monster: string, skin: stri
 	return true
 end
 
+-- A display monster (the Yard's Monster Hall): the same frozen template as a social body, anchored
+-- where it stands. Never a simulation actor: it cannot grab, score, attack or be hit, and it never
+-- streams out (the client presents it as `monster` in `skin`).
+function CharacterService.spawnDisplay(
+	name: string,
+	monster: string,
+	skin: string?,
+	at: CFrame
+): Model
+	local reference = templateReference
+	assert(reference, "installTemplate first")
+	local display = reference:Clone()
+	display.Name = name
+	display:PivotTo(at)
+	CharacterService.prepareSocial(display, monster, skin)
+	local humanoid = display:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	end
+	local root = display:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		root.Anchored = true
+	end
+	display.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+	display.Parent = workspace
+	return display
+end
+
 -- A server-owned test body (harness dummies, bots later).
 function CharacterService.spawnDummy(
 	actorId: number,

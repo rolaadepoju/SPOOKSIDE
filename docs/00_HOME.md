@@ -40,6 +40,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - [[ECONOMY]]: currencies, reward sources, sinks, Mastery, attacks, Battle Pass, challenges, anti-farm, live tuning; simulated results in [BALANCE_REPORT](balance/BALANCE_REPORT.md)
 - [[PERSISTENCE]]: session-locked profile storage, cross-server settlement relay, failure matrix, Studio safety, size budget
 - [[HUB_AND_BEGINNER]]: Hub and Beginner boot, arrival, Hub state/action contract, graduation hand-off
+- [THE_YARD](architecture/THE_YARD.md): the Beginner place (levels 1-4) world: the Yard beside the real Keep arena, the per-player Monster Hall doors, the graduation gate
 - [THE_FIRST_KNOCK](tutorial/THE_FIRST_KNOCK.md): the one-time first-player tutorial in its own private Tutorial place, before Beginner (routing, beats, onboarding data, welcome reward, verification)
 - [[MATCH_STAGING]]: Current Game and Ranked staging stages, join-in-progress, post-match hand-off
 - [[PLATFORM_WRITE_BUDGET]]: every DataStore/MemoryStore path, cadence and budget

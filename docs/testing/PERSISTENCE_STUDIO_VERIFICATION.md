@@ -26,7 +26,7 @@ What the headless specs cannot prove about [[PERSISTENCE]]: real `UpdateAsync` b
 | Role | PlaceId | Published build | Notes |
 |---|---|---|---|
 | Router (start place) | 102083241386412 | `default.project.json` | No map. Only routes: never starts gameplay, no character while it waits |
-| Beginner | 117252960645693 | `production-test.project.json` | Production code + the DEV GREYBOX YARD (`DevTestMap`, solo-capable 40 s matches) |
+| Beginner | 117252960645693 | `default.project.json` | Production code + the Crooked Suburb kit: THE YARD and the Beginner Keep arena are built at runtime ([THE_YARD](../architecture/THE_YARD.md); since 2026-10-15, replacing the DEV GREYBOX YARD `DevTestMap`) |
 | Hub | 79897567833540 | `default.project.json` | No map; never starts a match, even with map geometry |
 | Match | 131727241603398 | `production-test.project.json` | Production code + the DEV GREYBOX YARD; Casual/Ranked stay refused there until a map is `live` |
 

@@ -4,6 +4,8 @@ The non-art runtime for the Main Hub and the Beginner place (levels 1–4): boot
 
 > **Updated 2026-10-14:** public Casual runs in the Hub server (no teleport). See [[HUB_HOSTED_CASUAL]].
 >
+> **Updated 2026-10-15:** the Beginner place is now **THE YARD** around the real Crooked Suburb Keep arena, and the graduation hand-off waits for the graduate's own gate beat. See [THE_YARD](THE_YARD.md).
+>
 > **Updated 2026-10-14:** first-time players now play **The First Knock** once, solo, in the private `Tutorial` place, and arrive in Beginner afterwards with the tutorial already complete. Existing profiles are grandfathered and never see it. See [THE_FIRST_KNOCK](../tutorial/THE_FIRST_KNOCK.md).
 
 **No environment art and no final UI here.** The Hub and Beginner places get their geometry from Blender-authored assets and their screens from Figma; this layer is what both plug into.
@@ -70,7 +72,7 @@ Never included: MMR, ledger keys, access codes, private server ids, other player
 | Protected matchmaking | Beginner servers are public servers of the Beginner place; only levels 1–4 are ever admitted, and `beginner.next` moves only the party's Beginner-level members | arrival + `BeginnerRuntime.next` |
 | The match | The local match service runs one Beginner match per server (`beginner = true` on the result, official Casual rules). The platform only **observes** the published `ReplicatedStorage.MatchState.Phase` into `server.localPhase`; it never touches gameplay. | `PlatformSystem` loop |
 | Level 5 mid-match | Never moved while a match runs (any phase except `Waiting` / `Closed`), whether match XP or a claim (Daily, challenge: claims level the account at once since 2026-10-13) took them there. Results and rewards finish; the profile is graduation pending. | `BeginnerRuntime.tick` → `PlayerRouting.duringBeginnerMatch` |
-| Graduation hand-off | Once the match is `Closed` (or none is running), pending players are teleported to the Hub with purpose `graduation` and a `graduation` push (`leaving = true`) | `BeginnerRuntime.tick` |
+| Graduation hand-off | Once the match is `Closed` (or none is running), pending players get their own Yard gate beat (walk through the Graduation Gate, or 14 s), then are teleported to the Hub with purpose `graduation` and a `graduation` push (`leaving = true`) | `BeginnerRuntime.tick` + `Ports.BeginnerYard` ([THE_YARD](THE_YARD.md) §5) |
 | Next match | After `Closed`, `beginner.next` sends the caller (and, if they lead a party, its Beginner members) to a fresh public Beginner server. Refused mid-match (`MATCH_IN_PROGRESS`). | `HubHandlers` |
 | Tutorial | Stages advance only on server-observed events and live in the profile, so any reconnect resumes at the first unfinished stage. Completing The First Knock also sets `Tutorial.Completed` (`Onboarding.completeAndReward`), so a first-time player is not taught the same basics twice | `Tutorial/TutorialFlow` |
 | HUD | `query.beginner`: status, levels to go, tutorial stage/progress, whether a match runs, and `next` (`tutorial` / `play` / `wait` / `graduate`) | `BeginnerRuntime.view` |
@@ -92,7 +94,7 @@ The Yard's Monster Hall doors will present the Level 2 and Level 3 choices physi
 
 ## 4. Not built here (other lanes or later)
 
-- Hub and Beginner environment art, lighting, collision and the Figma screens.
+- Hub environment art and the Figma screens (the Beginner world is [THE_YARD](THE_YARD.md); its hero doors are Blender work in progress).
 - The tutorial gameplay hooks that call `TutorialFlow.record` (gameplay lane, [[PLATFORM_AND_META_SERVICES]] §16).
 - Cross-server party invites (MessagingService, FUTURE).
 - A solo tutorial replay from the Hub (FUTURE, [[PLACE_AND_MATCH_ARCHITECTURE]] §2).
