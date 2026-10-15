@@ -18,7 +18,8 @@
 --   YARD_DisplayStep      `Step` (visual; an invisible drum collides); TEMP: TEMP_Step_*
 --   YARD_HeroBell         a copy of FirstKnockKit.FK_HeroBell: `Frame`, `Yoke`, `Bell`; `Axle`
 --                         (no TEMP stand-in: the kit tower carries a bell of its own)
---   Interior              per door, the code-made glow card (unless the art model carries it)
+--   YARD_DoorInterior     per door, `Vestibule` and `Interior` (the glow the client shows while the
+--                         door is open); TEMP: an `Interior` Neon card
 --
 -- Every piece the client animates (doors, gates, candles, the bell) is a Persistent model, so
 -- StreamingEnabled never withholds it. Per-player door states and the graduation beat are
@@ -61,6 +62,7 @@ local STONE = Color3.fromRGB(84, 80, 96)
 local CANDLE = Color3.fromRGB(255, 186, 102)
 local WAX = Color3.fromRGB(226, 214, 188)
 local FLAME_DIM = Color3.fromRGB(150, 96, 54) -- a candle flame before the graduation wakes it
+local INTERIOR_GLOW = Color3.fromRGB(255, 168, 92) -- the warm light beyond an open door
 local MOON = Color3.fromRGB(150, 168, 228)
 local DOOR_LEAF: { [string]: Color3 } = {
 	werewolf = Color3.fromRGB(78, 56, 44), -- raked dark wood
@@ -718,15 +720,27 @@ function YardWorld.build(): World
 			bar.Transparency = 1
 		end
 		if not made:FindFirstChild("Interior") then
-			local interior = tempPart(
-				"Interior",
-				Vector3.new(opening.width - 0.2, opening.height - 0.2, 0.2),
-				pivot * CFrame.new(0, opening.height / 2, 1.6),
-				Color3.fromRGB(255, 168, 92),
-				Enum.Material.Neon,
-				made,
-				"door interior glow card: FINAL_BLENDER_ASSET_REQUIRED"
-			)
+			-- YARD_DoorInterior: the vestibule stays as art; its `Interior` glow (found by name under
+			-- the door model) is what the client shows while the door stands open.
+			local kitInterior = fromKit("YARD_DoorInterior", { "Vestibule", "Interior" }, {})
+			local interior: BasePart
+			if kitInterior then
+				kitInterior:PivotTo(pivot)
+				kitInterior.Name = "DoorInterior"
+				interior = kitInterior:FindFirstChild("Interior") :: BasePart
+				PropKit.glow(interior, INTERIOR_GLOW, true)
+				kitInterior.Parent = made
+			else
+				interior = tempPart(
+					"Interior",
+					Vector3.new(opening.width - 0.2, opening.height - 0.2, 0.2),
+					pivot * CFrame.new(0, opening.height / 2, 1.6),
+					INTERIOR_GLOW,
+					Enum.Material.Neon,
+					made,
+					"door interior: YardKit.YARD_DoorInterior (Blender)"
+				)
+			end
 			interior.Transparency = 1
 		end
 		local frame = made:FindFirstChild("Frame") :: BasePart

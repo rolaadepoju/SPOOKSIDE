@@ -54,7 +54,7 @@ The art is authored by two scripts, both run in background Blender only:
 - `tools/blender/yard/build_yard_doors.py`: the doors and the graduation gate (manifest `assets/yard/doors.json`).
 - `tools/blender/yard/build_yard_props.py`: the props (manifest `assets/yard/props.json`).
 
-Both use the shared helpers in `tools/blender/props_common.py`. `Beginner/YardWorld` asks `Maps/PropKit` for each model. A model that is missing falls back to TEMP parts with the same names, structure and attachments, each with a `TempArt` attribute. With the kit imported (2026-10-15) the Yard builds with 4 TEMP parts (95 before the import).
+Both use the shared helpers in `tools/blender/props_common.py`. `Beginner/YardWorld` asks `Maps/PropKit` for each model. A model that is missing falls back to TEMP parts with the same names, structure and attachments, each with a `TempArt` attribute. With the kit imported (2026-10-15) the Yard builds with 4 TEMP parts (95 before the import): the four `Interior` glow cards, which `YARD_DoorInterior` (authored, not yet imported) replaces.
 
 | Model | Required | Replaces | Tris | Status |
 |---|---|---|---|---|
@@ -66,13 +66,14 @@ Both use the shared helpers in `tools/blender/props_common.py`. `Beginner/YardWo
 | `YARD_Candle` | parts `Wax`, `FlameCup`; Attachment `Flame` | `TEMP_Candle_*` (×12) | 604 | Imported |
 | `YARD_DisplayStep` | part `Step` | `TEMP_Step_*` (×4); an invisible drum keeps the collision | 428 | Imported |
 | `YARD_HeroBell` | parts `Frame`, `Yoke`, `Bell`; Attachment `Axle` | new: a copy of `FirstKnockKit.FK_HeroBell` (no new meshes) at `Layout.BELL_STAND` (0, 162), facing the Keep path, with an invisible collider | 2240 | Imported |
-| `Interior` | — | the per-door neon glow card | — | TEMP (code-made light card) |
+| `YARD_DoorInterior` | parts `Vestibule`, `Interior` | the per-door TEMP `Interior` Neon card: plaster reveals, a boarded ceiling, an inner arched doorway, a hung lantern and a coat stand (pointed hat, cloak) in silhouette before the warm `Interior` light, all clear of the leaf's 22° and 96° swings and standing on the house's stoop | 1620 | Authored, awaiting import |
 
 Placement and motion:
 
 - **Doors and gates.** WorldPivot at the ground centre of the doorway or gateway, front −Z. A door's opening is 4.6 × 7. Each leaf swings about its Hinge's position, in the pivot's rotation: door leaves swing inward (+Z), the graduation gate out of the Yard (+Z), and the Keep Gate toward the arena (−Z; its pivot keeps an identity rotation).
 - **Plaque.** It goes inside its door model as `Plaque`. Its `Frame` is renamed `PlaqueFrame`, so the door's own `Frame` stays the only one.
 - **Lock bar.** Placed where the TEMP bar was, and hidden unless the door is LOCKED.
+- **Door interior.** Pivoted to the door's pivot and parented inside the door model as `DoorInterior`. `Interior` carries no texture: the server makes it warm Neon and hides it, and the client shows it (0.15 transparency) while the door is ajar or open, with `InteriorGlow`.
 - **Candles.** The tagged model carries `IgniteOrder`. The light sits in its `Flame` attachment. `FlameCup` carries no texture: the server makes it dim Neon, and the client switches it between dim and candle colour with the light.
 - **Bell.** The model is tagged `YardBell`. The graduation beat swings every part but the Frame about the `Axle` (`Cinematic/BellSwing`; skipped under Reduced Motion).
 

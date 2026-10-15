@@ -263,6 +263,59 @@
       "export": "art/export/yard/YARD_DisplayStep.fbx",
       "problems": [],
       "result": "PASS"
+    },
+    "YARD_DoorInterior": {
+      "contract": "Vestibule + Interior (the warm light beyond; untextured, the code makes it Neon and shows it while the door is open); pivot = the doorway's ground centre, front -Z (the Yard); visual only",
+      "parts": {
+        "Vestibule": {
+          "mesh": "YARD_DoorInterior_Vestibule",
+          "triangles": 1540,
+          "sizeStuds": [
+            6.5,
+            8.86,
+            2.2
+          ],
+          "boundsCentreFromPivot": [
+            -0.0,
+            4.43,
+            1.4
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "origin": "base",
+          "texture": "atlas"
+        },
+        "Interior": {
+          "mesh": "YARD_DoorInterior_Interior",
+          "triangles": 80,
+          "sizeStuds": [
+            3.9,
+            7.5,
+            0.08
+          ],
+          "boundsCentreFromPivot": [
+            -0.0,
+            4.35,
+            2.36
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "origin": "base",
+          "texture": "none: the code colours it (warm Neon while the door is open)"
+        }
+      },
+      "attachments": {},
+      "triangles": 1620,
+      "budget": 2500,
+      "export": "art/export/yard/YARD_DoorInterior.fbx",
+      "problems": [],
+      "result": "PASS"
     }
   }
 }
