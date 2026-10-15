@@ -11,6 +11,7 @@ approval. Back to [00_HOME](../00_HOME.md). Related:
 - [ECONOMY](ECONOMY.md) §1 (no pay-to-win, LOCKED), §11 (Coin sinks), §18 (open decisions)
 - [PLAYER_DATA_AND_PROGRESSION](PLAYER_DATA_AND_PROGRESSION.md) (ledger)
 - [SHOP_VISUAL_FRAMEWORK_V1](../ui/SHOP_VISUAL_FRAMEWORK_V1.md)
+- [STORE_PROTOTYPE](STORE_PROTOTYPE.md) (the read-only Curiosity Shop shell behind `storePreview`, OFF)
 
 ## 1. Principles
 
