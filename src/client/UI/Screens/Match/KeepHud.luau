@@ -489,12 +489,20 @@ function KeepHud.mount(
 	-- Never a real key, so the first update always draws the plaque (even with no leader yet: "—").
 	local UNDRAWN = "<undrawn>"
 	local lastLeader = UNDRAWN
+	local lastAttack = attackName()
 	local function update()
 		if not alive then
 			return
 		end
-		-- (A new monster, The First Knock's Monster Hall pick, relabels the attack through
-		-- ActionWatch: the body's `mon` and `atk` are among what it watches.)
+		-- A new monster (The First Knock's Monster Hall pick, a re-wear) relabels the attack. The
+		-- server writes `mon`/`atk` on the predicted body, and on the client those replicated writes
+		-- don't fire AttributeChanged (only locally predicted ones do), so ActionWatch can miss them:
+		-- this tick notices and repaints every action.
+		local attack = attackName()
+		if attack ~= lastAttack then
+			lastAttack = attack
+			watch.refresh()
+		end
 		local rows = Session.json(folder, "Scores") or {}
 		local carrier = folder:GetAttribute("Carrier")
 		local endsAt = folder:GetAttribute("PhaseEndsAt")
