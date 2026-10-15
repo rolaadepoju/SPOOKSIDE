@@ -605,3 +605,42 @@ Branch `integration/full-production` (main untouched). Started at daf242e.
   torn down on the next round ([PERF_MULTICLIENT_2026-10-15](../testing/PERF_MULTICLIENT_2026-10-15.md));
   8 clients do not fit in RAM. Owner design correction received: the Yard becomes a Hub-like
   social space (no auto-queue); in progress.
+
+## 2026-10-15 (15:45 CDT): usage-limit wrap-up checkpoint
+
+Wrap-up reason: the usage panel showed the 5-hour window at 84% and the weekly window at 81%, with
+two background agents still running. Work stopped here so nothing would be cut off mid-change.
+
+- **Integration HEAD:** the journal commit that follows a23a3c6, on `integration/full-production`
+  (pushed; main untouched, and the remote has no main branch). All gates pass on a23a3c6: stylua,
+  selene, 954/954 headless specs, typecheck, ui-static-checks (including the audio `--check`), the
+  ui-art and lettering checks, the default / production-test / crooked-suburb Rojo builds, the dev
+  place builds, the balance config run, and the relay tests (13/13).
+- **Last published commit (all five private places): 14849e6.** HEAD adds only the Curiosity Shop
+  prototype (flag `storePreview` OFF, no purchase path), launch-art candidates and docs. The private
+  build is the known-good 14849e6. HEAD is not published, on purpose: no new runtime is visible.
+- **Unmerged WIP branches (pushed, NOT in integration):**
+  - `worktree-agent-a6457690bfeced4eb` @ e5306cd: **the Yard becomes a Hub-like social space**
+    (the owner's design correction). Server: Hub same-server host reused, no auto-enrol, no
+    auto-restart, milestone rounds return only to the Yard, Level 5 refuses PLAY. Client: the Hub
+    screens are mounted in the Yard. **5 specs fail** (HubBeginner query.hub, two MatchUi, SliceFlow
+    PLAY-on-Beginner, Yard zoneFor). These test the old behaviour. Missing: Yard variant of HubScreen
+    (hide Ranked, skip the welcome book, first-visit PLAY wake), BeginnerScreens roster-choice trigger
+    by player state, new specs, a forbidden-word ("Beginner") static check, docs (THE_YARD §2/5/7,
+    HUB_AND_BEGINNER, HUB_HOSTED_CASUAL), then Studio single-client and 2-client validation.
+    Audit of the old flow: THE_YARD.md §0 on that branch.
+  - `worktree-agent-a0d8644835bc75f1c` @ b638c93: Skeleton carrier glow scaled per monster
+    (`MonsterCatalog.carrierGlow`, `PumpkinVisual.carrierLook`, PumpkinPresenter dims the fuse
+    light while carried). Gates pass (955/955). Not looked at in Studio. Profile book spacing,
+    starter confirm card and tutorial respawn facing were not changed. Respawn: `FirstKnockService.spawnFor`
+    already faces -Z; suspect a client camera timing issue (needs a Studio repro).
+- **This afternoon:** 4-client Studio snapshot (PERF_MULTICLIENT_2026-10-15), audio repetition and
+  gap audit (AUDIO_RUNTIME.md), retention presentation audit (docs/design/RETENTION_PRESENTATION_AUDIT.md).
+- **Not done:** TikTok hero V2 / progression cut (today's footage shows the old auto-starting Yard
+  and the blown-out Skeleton glow; recapture after both branches land), reduced-motion runtime
+  check (spec-covered only), real controller, 8 clients (RAM), feedback relay (owner webhook and
+  Cloudflare deploy), human listening of the audio in context.
+
+**Next action:** in the Yard worktree branch, update the 5 failing specs to the new rules, then
+finish the HubScreen Yard variant, run all gates, merge into integration, publish all five places,
+and validate in Studio (single client, then 2 clients) and live.
