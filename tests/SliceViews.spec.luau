@@ -83,6 +83,12 @@ return {
 			withheld = { "insufficient participation" },
 		})
 		Expect.deepEqual(withheld, { "Grab the pumpkin to earn from a match!" })
+		-- Every reason Match/Eligibility can give has its own words (no generic fallback).
+		for _, reason in { "match aborted", "abandoned", "insufficient participation" } do
+			local said =
+				SliceViews.rewardLines({ official = true, lines = {}, withheld = { reason } })
+			Expect.truthy(said[1] ~= "Some rewards didn't count this time.", reason)
+		end
 		Expect.deepEqual(
 			SliceViews.rewardLines({ official = true, lines = {}, withheld = {} }),
 			{ "No progress this time." }

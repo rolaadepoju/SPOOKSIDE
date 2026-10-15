@@ -161,6 +161,7 @@ local REWARD_NAMES: { [string]: string } = {
 -- Eligibility reasons (Match/Eligibility) in plain words.
 local WITHHELD: { [string]: string } = {
 	abandoned = "You left before the end, so this one didn't count.",
+	["match aborted"] = "The round ended early, so it didn't count.",
 	["insufficient participation"] = "Grab the pumpkin to earn from a match!",
 	["graduated players cannot earn in the Beginner experience"] = "You've graduated: earn in Spookside now!",
 }
