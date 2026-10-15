@@ -573,7 +573,9 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	showCaption()
 	-- The rail and the attack card unfold onto the table (Reduced Motion: they are simply there).
 	Motion.panelIn(rail, "monsterSelect")
-	Motion.panelIn(attackCard.holder, "monsterSelect")
+	if attackCard.holder.Visible then -- hidden while nothing is shown (showHero)
+		Motion.panelIn(attackCard.holder, "monsterSelect")
+	end
 
 	-- LB / RB browse the rail: the preview (and the controller's focus) moves, never the selection.
 	local function browse(delta: number)
