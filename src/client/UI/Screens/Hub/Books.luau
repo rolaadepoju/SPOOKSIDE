@@ -12,6 +12,7 @@ local MonsterCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("Mons
 local UX = Shared:WaitForChild("UX")
 local HubViews = require(UX:WaitForChild("HubViews"))
 local MonsterSelectView = require(UX:WaitForChild("MonsterSelectView"))
+local RosterView = require(UX:WaitForChild("RosterView"))
 local SliceViews = require(UX:WaitForChild("SliceViews"))
 
 local UI = script.Parent.Parent.Parent
@@ -169,12 +170,36 @@ local function focusMap(close: TextButton, content: GuiObject?)
 	end
 end
 
--- Locker: pick the monster you play next. Each monster has one attack (its starter attack); no
--- paid power, ever.
-local function locker()
+-- Locker: the monster you play next. OWNED, PREVIEWED, EQUIPPED and LOCKED are kept apart:
+--   previewed  hover, controller focus or a tap on a card shows it in the panel (name, attack,
+--              what state it is in); nothing is saved
+--   equipped   EQUIP saves the previewed monster (loadout.save: the server validates ownership,
+--              saves the profile and shows it on your plaza body at once); the EQUIPPED stamp
+--   owned      every other monster you have unlocked
+--   locked     veiled, with the level it unlocks at (the launch roster, Meta/MonsterRoster)
+-- During your own round the Locker is read-only: Monster Select holds the pick until the lock and
+-- the server refuses an equip (no hot-swap), so the panel says so. Each monster has one attack
+-- (its starter attack); no paid power, ever.
+local locker: (string?) -> ()
+
+function locker(previewId: string?)
 	local body, close = sheet("locker")
 	local state = context.state()
-	local saved = state and state.locker and state.locker.loadout or {}
+	local view = state and state.locker or {}
+	local roster = view.roster
+	local saved = view.loadout or {}
+	local equipped: string? = (if typeof(roster) == "table" then roster.equipped else nil)
+		or saved.Monster
+	local owned = RosterView.owned(roster)
+	local lines = RosterView.lines(roster)
+	local action = state and state.actions and state.actions["loadout.save"]
+	local inRound = typeof(action) == "table" and action.enabled == false
+	local playable = MonsterCatalog.playable()
+	local preview: string = previewId or equipped or (playable[1] and playable[1].id) or ""
+	local function isOwned(id: string): boolean
+		return owned == nil or owned[id] == true
+	end
+
 	local rail = Instance.new("Frame")
 	rail.Name = "Rail"
 	rail.BackgroundTransparency = 1
@@ -183,64 +208,179 @@ local function locker()
 	rail.Parent = body
 	Pieces.list(rail, 16, true, Enum.HorizontalAlignment.Left).VerticalAlignment =
 		Enum.VerticalAlignment.Top
-	local first: GuiObject? = nil
-	for index, def in MonsterCatalog.playable() do
-		local isPicked = saved.Monster == def.id
-		local card = Pieces.doorway({
-			parent = rail,
-			monsterId = def.id,
-			name = def.displayName,
-			size = UDim2.fromOffset(160, 235),
-			order = index,
-			tilt = if isPicked then 0 else ({ -1.2, 0.8, -0.6, 1 })[index] or 0,
-		})
-		if isPicked then
-			Pieces.stamp({
-				parent = card.holder,
-				text = "Picked",
-				tone = "success",
-				size = 16,
-				icon = "check",
-				position = UDim2.fromOffset(12, 6),
-			})
+
+	-- The preview panel: what the previewed monster is, and EQUIP.
+	local panel = Instance.new("Frame")
+	panel.Name = "Preview"
+	panel.BackgroundTransparency = 1
+	panel.Size = UDim2.new(1, -8, 0, 84)
+	panel.LayoutOrder = 2
+	panel.Parent = body
+	local stateLine = Type.label({
+		parent = panel,
+		text = "",
+		role = Theme.type.kicker,
+		color = Theme.text.onNightSecondary,
+		box = UDim2.new(1, -240, 0, 18),
+		name = "State",
+	})
+	local nameLine = Type.label({
+		parent = panel,
+		text = "",
+		role = Theme.type.section,
+		color = Theme.text.onNight,
+		box = UDim2.new(1, -240, 0, 32),
+		position = UDim2.fromOffset(0, 20),
+		name = "Monster",
+	})
+	local epithetLine = Type.label({
+		parent = panel,
+		text = "",
+		role = Theme.type.caption,
+		color = Theme.state.focus,
+		box = UDim2.new(1, -240, 0, 22),
+		position = UDim2.fromOffset(0, 54),
+		name = "Epithet",
+	})
+	local equip: Controls.Button
+	local attackCard, setAttack = Pieces.attackCard(body, UDim2.new(1, -8, 0, 104))
+	attackCard.outer.LayoutOrder = 3
+
+	local marks: { [string]: Frame } = {}
+	local function showPreview(id: string)
+		preview = id
+		local def = MonsterCatalog.get(id)
+		if not def then
+			return
 		end
-		local hit = Instance.new("TextButton")
-		hit.Name = "Pick"
-		hit.Text = ""
-		hit.BackgroundTransparency = 1
-		hit.Size = UDim2.fromScale(1, 1)
-		hit.ZIndex = 8
-		hit.Parent = card.holder
-		Focus.prepare(hit)
-		first = first or hit
-		hit.Activated:Connect(function()
-			if isPicked then
+		for markId, mark in marks do
+			mark.Visible = markId == id
+		end
+		nameLine.Text = def.displayName
+		epithetLine.Text = def.title
+		local attack = MonsterSelectView.attack(id)
+		if attack then
+			setAttack(attack.name, attack.line, attack.carrierTag)
+		end
+		local text, enabled
+		if not isOwned(id) then
+			stateLine.Text = string.upper(lines[id] or RosterView.LOCKED)
+			text, enabled = "Locked", false
+		elseif id == equipped then
+			stateLine.Text = "EQUIPPED"
+			text, enabled = "Equipped", false
+		elseif inRound then
+			stateLine.Text = "SET FOR THIS GAME · CHANGE IT AFTER"
+			text, enabled = "Equip", false
+		else
+			stateLine.Text = "PREVIEWING · OWNED"
+			text, enabled = "Equip " .. def.displayName, true
+		end
+		equip.setText(text)
+		equip.setEnabled(enabled)
+	end
+
+	local equipping = false
+	equip = Controls.button({
+		parent = panel,
+		text = "Equip",
+		style = "candle",
+		size = UDim2.fromOffset(224, 56),
+		position = UDim2.new(1, 0, 0, 14),
+		anchor = Vector2.new(1, 0),
+		glyph = "confirm",
+		name = "Equip",
+		onClick = function()
+			local def = MonsterCatalog.get(preview)
+			if equipping or not def then
 				return
 			end
+			equipping = true
 			local result = Session.request("loadout.save", {
 				monster = def.id,
 				attack = def.starterAttack or "",
 				skin = def.defaultSkin or "",
 			})
+			equipping = false
 			if result.ok then
+				Pieces.toast(context.root, "success", def.displayName .. " equipped")
 				context.refresh()
-				locker()
+				if Books.current() == "locker" then
+					locker(def.id)
+				end
 			else
 				Pieces.toast(context.root, "error", SliceViews.errorText(result.code))
+				context.refresh()
 			end
+		end,
+	})
+
+	local focusTarget: GuiObject? = nil
+	for index, def in playable do
+		local id = def.id
+		local isEquipped = id == equipped
+		local card = Pieces.doorway({
+			parent = rail,
+			monsterId = id,
+			name = def.displayName,
+			size = UDim2.fromOffset(160, 235),
+			order = index,
+			tilt = if isEquipped then 0 else ({ -1.2, 0.8, -0.6, 1 })[index] or 0,
+		})
+		if not isOwned(id) then
+			Pieces.lockVeil(card.holder, lines[id] or RosterView.LOCKED, 160)
+		elseif isEquipped then
+			card.setEdge(Theme.state.selected, 3)
+			Pieces.stamp({
+				parent = card.holder,
+				text = "Equipped",
+				tone = "success",
+				size = 15,
+				icon = "check",
+				position = UDim2.fromOffset(10, 6),
+			}).ZIndex =
+				9
+		end
+		-- The previewed card's candle underline (moves with the preview, no redraw).
+		local mark = Instance.new("Frame")
+		mark.Name = "PreviewMark"
+		mark.BorderSizePixel = 0
+		mark.BackgroundColor3 = Theme.state.focus
+		mark.AnchorPoint = Vector2.new(0.5, 0)
+		mark.Position = UDim2.new(0.5, 0, 1, 4)
+		mark.Size = UDim2.new(0.6, 0, 0, 4)
+		mark.Visible = false
+		mark:SetAttribute("TempArt", "previewMark")
+		mark.Parent = card.holder
+		marks[id] = mark
+		local hit = Instance.new("TextButton")
+		hit.Name = "Preview"
+		hit.Text = ""
+		hit.BackgroundTransparency = 1
+		hit.Size = UDim2.fromScale(1, 1)
+		hit.ZIndex = 10
+		hit.Parent = card.holder
+		Focus.prepare(hit)
+		if id == preview or not focusTarget then
+			focusTarget = hit
+		end
+		-- Previewing only: hover, focus and a tap never equip.
+		hit.MouseEnter:Connect(function()
+			showPreview(id)
+		end)
+		hit.SelectionGained:Connect(function()
+			showPreview(id)
+		end)
+		hit.Activated:Connect(function()
+			showPreview(id)
 		end)
 	end
-	local attack = MonsterSelectView.attack(saved.Monster or "")
-	if attack then
-		local card, set = Pieces.attackCard(body, UDim2.new(1, -8, 0, 104))
-		card.outer.LayoutOrder = 2
-		set(attack.name, attack.line, attack.carrierTag)
-	end
+	showPreview(preview)
 	local listLayout = Pieces.list(body, 16, false)
 	listLayout.VerticalAlignment = Enum.VerticalAlignment.Top
 	focusMap(close, rail)
-	if first then
-		Focus.start(first)
+	if focusTarget then
+		Focus.start(focusTarget)
 	end
 end
 
@@ -497,7 +637,9 @@ local function ranked()
 end
 
 local OPENERS: { [string]: () -> () } = {
-	locker = locker,
+	locker = function()
+		locker(nil)
+	end,
 	rewards = rewards,
 	profile = profile,
 	ranked = ranked,
