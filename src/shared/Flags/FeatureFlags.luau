@@ -17,6 +17,9 @@ local DEFAULTS: Flags = table.freeze({
 	parties = true,
 	battlePass = false, -- not built yet
 	dailyRewards = false, -- not built yet
+	-- The Curiosity Shop PROTOTYPE shell (docs/architecture/STORE_PROTOTYPE.md): a read-only
+	-- preview of cosmetics. It sells nothing and has no purchase path; OFF until the owner asks.
+	storePreview = false,
 	-- Reward sources (policy in src/shared/Meta and Entitlements; storage and UI not wired yet)
 	playtimeRewards = false,
 	challenges = false,

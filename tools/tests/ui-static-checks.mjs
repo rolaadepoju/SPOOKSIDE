@@ -23,6 +23,7 @@
 //  12. Authored UI art lives in one registry (Ink/Art) that matches assets/ui/ui_art.json.
 //  13. One button feel: hand-built clickables go through Ink/Feel; no AutoButtonColor.
 //  14. One sound path: only Presentation/Audio/AudioPlayer makes Sounds; cue ids live in the registry.
+//  15. No purchase prompt anywhere in src (no live product; the store prototype is read-only).
 //
 // Usage: node tools/tests/ui-static-checks.mjs
 
@@ -280,6 +281,26 @@ for (const name of DENSE) {
 		for (const m of code.matchAll(/AudioPlayer\.(?:play|setLoop)\(\s*"(\w+)"/g)) {
 			if (!known.has(m[1])) fail(rel, `plays unknown cue "${m[1]}" (not in ${registryRel})`);
 		}
+	}
+}
+
+// 15. No purchase prompt anywhere (docs/architecture/STORE_PROTOTYPE.md): no product or game pass
+//     is configured, so no code may open a Roblox purchase prompt. The Curiosity Shop prototype
+//     is read-only and its action stays disabled. Lifting this needs the owner's approval and the
+//     MONETIZATION_GROUNDWORK §8 checklist.
+{
+	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+	for (const dir of ["client", "shared", "server"]) {
+		for (const file of walk(join(root, "src", dir))) {
+			const rel = relative(root, file).replaceAll("\\", "/");
+			if (/Prompt\w*Purchase|PromptBundle|PromptSubscription/.test(strip(readFileSync(file, "utf8")))) {
+				fail(rel, "opens a Roblox purchase prompt; there is no live product (STORE_PROTOTYPE)");
+			}
+		}
+	}
+	const shop = files.find((f) => f.rel.endsWith("Screens/Hub/CuriosityShop.luau"));
+	if (shop && !/purchase\.setEnabled\(false\)/.test(shop.source)) {
+		fail(shop.rel, "the prototype's purchase action must start disabled");
 	}
 }
 

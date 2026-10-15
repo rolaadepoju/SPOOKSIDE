@@ -15,6 +15,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Platform = ServerScriptService.Server.Platform
 local AnalyticsService = require(ServerScriptService.Server.Analytics.AnalyticsService)
 local LiveConfigLoader = require(Platform.LiveConfigLoader)
+local FeatureFlags = require(game:GetService("ReplicatedStorage").Shared.Flags.FeatureFlags)
 local LiveConfig = require(game:GetService("ReplicatedStorage").Shared.Flags.LiveConfig)
 local MatchAdmission = require(Platform.MatchAdmission)
 local MembershipService = require(Platform.MembershipService)
@@ -194,6 +195,23 @@ local function joinHints(player: Player): (string?, boolean)
 	return partyId, data.autoJoin == true and data.purpose == "results"
 end
 
+-- Studio only: Workspace attribute DevStorePreview = true (set before Play) opens the Curiosity
+-- Shop PROTOTYPE (flag storePreview, docs/architecture/STORE_PROTOTYPE.md) without touching the
+-- live config document. A live server never reads it. The shop is read-only either way.
+local function withStudioFlags(config: LiveConfig.Config): LiveConfig.Config
+	if
+		not game:GetService("RunService"):IsStudio()
+		or workspace:GetAttribute("DevStorePreview") ~= true
+	then
+		return config
+	end
+	local flags: { [string]: any } = table.clone(config.flags)
+	flags.storePreview = true
+	local out = table.clone(config)
+	out.flags = FeatureFlags.resolve(flags)
+	return table.freeze(out)
+end
+
 function PlatformSystem.start()
 	local places = RobloxServices.places(roles)
 	local role = placeRole
@@ -231,7 +249,7 @@ function PlatformSystem.start()
 	local server = PlatformServer.new(
 		ctx,
 		role,
-		LiveConfig.withEnvironment(loaded.config, matchEnvironment),
+		withStudioFlags(LiveConfig.withEnvironment(loaded.config, matchEnvironment)),
 		nil,
 		Random.new()
 	)
@@ -429,9 +447,11 @@ function PlatformSystem.start()
 			sinceReload = 0
 			PlatformServer.setLive(
 				server,
-				LiveConfig.withEnvironment(
-					LiveConfigLoader.load(configSource).config,
-					matchEnvironment
+				withStudioFlags(
+					LiveConfig.withEnvironment(
+						LiveConfigLoader.load(configSource).config,
+						matchEnvironment
+					)
 				)
 			)
 		end
