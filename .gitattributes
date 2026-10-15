@@ -15,3 +15,6 @@ art/renders/**/*.jpg filter=lfs diff=lfs merge=lfs -text
 .gitattributes text eol=lf
 # Studio model files are stored byte-for-byte (they embed base64 mesh data).
 *.rbxmx -text
+# Studio review captures and clips (docs/ui/runtime-validation/studio-review) are binary media.
+docs/ui/runtime-validation/studio-review/**/*.png filter=lfs diff=lfs merge=lfs -text
+docs/ui/runtime-validation/studio-review/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
