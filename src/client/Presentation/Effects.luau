@@ -10,9 +10,13 @@
 -- and light pulse are skipped under ReducedFlash.
 
 local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local CameraConfig = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Input"):WaitForChild("CameraConfig")
+)
 local PresentationSettings = require(script.Parent.PresentationSettings)
 
 local Effects = {}
@@ -248,9 +252,11 @@ function Effects.release(state: { [string]: any })
 	end)
 end
 
--- Camera beat for the local player: a +5 deg FOV punch over ~150 ms and a short decaying impulse
--- of ~0.2 s, both scaled by the comfort settings (none under ReducedCameraMotion). Overlapping
--- punches always return to the camera's resting FOV. Returns immediately.
+-- Camera beat for the local player: a CameraConfig.MAX_FOV_PUNCH (4 deg) FOV punch over ~150 ms
+-- and a short decaying impulse of ~0.2 s, both scaled by the comfort settings (none under
+-- ReducedCameraMotion). Overlapping punches always return to the camera's resting FOV. The
+-- shoulder camera recomputes its frame from its own yaw and pitch, so the impulse never
+-- accumulates. Returns immediately.
 local restingFov: number? = nil
 local activePunches = 0
 
@@ -264,7 +270,11 @@ function Effects.cameraPunch(camera: Camera, direction: Vector3)
 	end
 	activePunches += 1
 	local base = restingFov :: number
-	TweenService:Create(camera, TweenInfo.new(0.05), { FieldOfView = base + 5 * scale }):Play()
+	TweenService:Create(
+		camera,
+		TweenInfo.new(0.05),
+		{ FieldOfView = base + CameraConfig.MAX_FOV_PUNCH * scale }
+	):Play()
 	task.delay(0.05, function()
 		TweenService
 			:Create(camera, TweenInfo.new(0.1, Enum.EasingStyle.Quad), { FieldOfView = base })

@@ -41,7 +41,27 @@ Working default bindings (TUNABLE):
 - Gamepad camera uses stick sensitivity curves; touch uses drag on the free screen area. Equivalent visibility across platforms.
 - Reduced Camera Motion and Camera Shake settings scale every authored impulse and FOV punch.
 
-Code: `src/shared/Input/CameraConfig.luau` (zoom limits shared by every platform, minimum zoom above first person, FOV punch cap) and `src/shared/Input/ControlSettings.luau` (per-device sensitivity, gamepad deadzone, invert, zoom preference, Reduced Camera Motion, Camera Shake, UI scale, mobile button size, volumes; `sanitize` clamps untrusted values). Specs: `tests/Controls.spec.luau`.
+Code: `src/shared/Input/CameraConfig.luau` (every camera tunable: zoom limits, shoulder framing, FOV, collision, look rates, FOV punch cap) and `src/shared/Input/ControlSettings.luau` (per-device sensitivity, gamepad deadzone, invert, zoom preference, Reduced Camera Motion, Camera Shake, UI scale, mobile button size, volumes; `sanitize` clamps untrusted values). Specs: `tests/Controls.spec.luau`, `tests/Camera.spec.luau`.
+
+### 3a. The gameplay shoulder camera (implemented 2026-10-15, Studio check pending)
+
+SPOOKSIDE owns its third-person camera. Shift Lock is never offered (`StarterPlayer.EnableMouseLockOption` is off; it was bound to Left Shift, which is Dash).
+
+| Piece | Owns |
+|---|---|
+| `Shared/UX/CameraPolicy` (pure) | Who owns the camera and the pointer, from facts: **shoulder** whenever the local body is a simulation actor (The First Knock, the Beginner Yard, Casual Keep on a Match server and in the Hub's round, Ranked, Custom); **standard** (Roblox's own camera, free cursor) for a Hub social body; **cinematic** (hands off) while an authored sequence holds the camera |
+| `Shared/Input/CameraRig` (pure) | Look input to yaw/pitch (mouse px, stick with deadzone and curve, touch drag rate), pitch limits, basis, collision easing |
+| `client/Camera/ShoulderCamera` | The Scriptable camera: pivot at head height, `SHOULDER_OFFSET` right, `DISTANCE` behind; look from the locked mouse, the right stick or a touch drag (a `TouchDelta` binding below the touch thumbstick's sinking context, like Roblox's camera) |
+| `client/Controllers/CameraController` | Applies the decision every frame: camera type, cursor lock, the body's facing, restores on hand-back |
+
+Rules:
+
+- **Mouse:** cursor locked to the centre and hidden in gameplay; the mouse turns the camera. **Gamepad:** never locked, the right stick turns it. **Touch:** never locked; a drag on free screen area turns it.
+- **Released, framing kept:** any UI/Kit modal (Monster Select, the Hub books, Settings, Feedback, Results/Postmatch, the tutorial reward sheet and gate notice, the first pick), the results and select routes even before their modal, a pointer request (`Kit.requestPointer`: The First Knock's CHOOSE), the Roblox menu, or **holding Alt** (to click the HUD's Settings seal). Closing them restores the lock with the first mouse deltas dropped (no jolt).
+- **Hub plaza:** Roblox's standard camera and a free cursor, by decision: a social space full of pointer UI with nothing aimed and its gameplay actions off. Its zoom is held between `MIN_ZOOM` and `MAX_ZOOM` (no first person).
+- **Facing:** over the shoulder the body faces the camera's yaw through the engine's own synced rotation input (`UserGameSettings.RotationType`, which the Server Authority PlayerModule replicates as its `RotationAction` / ControlState and applies in the simulation on both sides). Nothing sets a body CFrame from the camera. Facing returns to physics while ragdolled or in hit-stop (the PlayerModule would otherwise hold a ragdoll upright) and while a fresh body waits for its spawn placement.
+- **Collision** mirrors Roblox's Poppercam rules the maps are authored against (Maps/MapVisuals): opaque collidable parts block (kit occluders, terrain), characters and the pumpkin body never do, see-through collidable parts (invisible layout colliders) are passed, non-collidable art never blocks. It pulls in at once and relaxes out.
+- **No moonwalking** (Presentation/Stride): backing up plays the run clip in reverse; strafes and diagonals turn the skin's hips toward the movement (presentation only).
 
 ## 4. UI (LOCKED rules, visuals Figma-owned)
 

@@ -251,6 +251,24 @@ function Kit.modalOpen(): boolean
 	return #modals > 0
 end
 
+-- Pointer requests: a screen with a control to click while no menu is open (The First Knock's
+-- CHOOSE) asks for the pointer by id, and the gameplay camera (Controllers/CameraController via
+-- UX/CameraPolicy) frees the locked cursor while any request stands. Menus need no request: an
+-- open modal frees it already.
+local pointerRequests: { [string]: boolean } = {}
+
+function Kit.requestPointer(id: string, on: boolean)
+	if on then
+		pointerRequests[id] = true
+	else
+		pointerRequests[id] = nil
+	end
+end
+
+function Kit.pointerNeeded(): boolean
+	return next(pointerRequests) ~= nil
+end
+
 -- The layout root of a screen (where children go).
 function Kit.root(gui: ScreenGui): Frame
 	return gui:FindFirstChild("Root") :: Frame
