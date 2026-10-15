@@ -8,7 +8,24 @@
     "roughness": "rbxassetid://103757705399792",
     "note": "the Crooked Suburb kit atlas (pass 1), already uploaded; these meshes use its swatch UVs"
   },
-  "imported": false,
+  "imported": true,
+  "roblox": {
+    "creator": "RolaWorks (group 446344096)",
+    "importedAt": "2026-10-15",
+    "template": "ReplicatedStorage.Top3Kit.Top3Stage",
+    "templateFile": "assets/top3/Top3Kit.rbxmx (mounted as ReplicatedStorage.Top3Kit)",
+    "meshes": {
+      "Floor": "rbxassetid://124587054292728",
+      "Backdrop": "rbxassetid://104867413960282",
+      "Plinth1": "rbxassetid://120324935959667",
+      "Plinth2": "rbxassetid://135480626136807",
+      "Plinth3": "rbxassetid://72194318155770",
+      "Arch": "rbxassetid://136366397897788",
+      "Lanterns": "rbxassetid://117565167863191",
+      "Candles": "rbxassetid://115485127253349"
+    },
+    "note": "MeshId per part, read from assets/top3/Top3Kit.rbxmx by a script (never hand-typed). A Blender rebuild needs a re-import; then refresh these ids."
+  },
   "axes": "Roblox model space from the stage pivot (deck centre on the ground): X, Y up, Z; front -Z",
   "triangles": 7536,
   "triangleBudget": 8000,
