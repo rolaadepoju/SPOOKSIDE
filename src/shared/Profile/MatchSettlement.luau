@@ -42,6 +42,11 @@ export type Summary = {
 	statsWritten: { string },
 	ranked: RankedLine?,
 	levels: Progression.LevelResult?,
+	-- The account's level and XP into that level after this grant (nil when no XP was granted):
+	-- the postmatch shows account progress from it, separate from Mastery.
+	account: { level: number, xp: number }?,
+	-- The Mastery XP added to the monster played, with its XP and candles before and after (nil
+	-- when no Mastery was granted). Separate from account XP: it never moves Progression.
 	mastery: MonsterMastery.MasteryResult?,
 	passXp: number?, -- Battle Pass XP added (nil when no pass is running)
 	-- The match's Ranked season had already been closed on this profile (a relayed result applied
@@ -159,13 +164,19 @@ function MatchSettlement.settle(
 	end
 	if grants.xp then
 		summary.levels = Progression.applyLevels(profile)
+		summary.account = { level = profile.Progression.Level, xp = profile.Progression.XP }
 	end
 
 	if grants.mastery or grants.battlePassXp then
 		local granted = RewardLedger.grant(profile, keys.progress, "match", {}, now)
 		if granted then
-			if grants.mastery then
+			-- Mastery goes to the monster this entry played (locked for the whole round), never
+			-- to the saved loadout or another monster; only catalog monsters have a track.
+			if grants.mastery and MonsterMastery.hasTrack(entry.monster) then
 				summary.mastery = MonsterMastery.addXp(profile, entry.monster, rewards.masteryXp)
+			elseif grants.mastery then
+				grants.mastery = false
+				table.insert(grants.reasons, "no Mastery track for " .. entry.monster)
 			end
 			local pass = options and options.pass
 			if grants.battlePassXp and pass then

@@ -8,6 +8,7 @@
 local Shared = script.Parent.Parent
 local MatchResult = require(Shared.Match.MatchResult)
 local MatchSettlement = require(Shared.Profile.MatchSettlement)
+local Progression = require(Shared.Profile.Progression)
 
 export type PodiumSlot = {
 	placement: number,
@@ -88,11 +89,14 @@ function ResultsViews.rewards(summary: MatchSettlement.Summary): RewardSequence
 		if summary.grants.coins then
 			table.insert(lines, { kind = "coins", amount = rewards.coins })
 		end
-		if summary.grants.mastery then
-			table.insert(lines, { kind = "mastery", amount = rewards.masteryXp })
+		-- Only what was actually banked: the Mastery XP added to the monster played, and Pass XP
+		-- only while a pass is running (no pass: nothing was banked, so nothing is shown).
+		local mastery = summary.mastery
+		if summary.grants.mastery and mastery then
+			table.insert(lines, { kind = "mastery", amount = mastery.xpAfter - mastery.xpBefore })
 		end
-		if summary.grants.battlePassXp then
-			table.insert(lines, { kind = "passXp", amount = rewards.passXp })
+		if summary.grants.battlePassXp and summary.passXp then
+			table.insert(lines, { kind = "passXp", amount = summary.passXp })
 		end
 	end
 	local ranked = summary.ranked
@@ -118,6 +122,22 @@ end
 --   pending    still being saved (a relay retrying)
 --   failed     could not be saved
 --   notInMatch they are not in this result (joined after Live, or a stranger)
+-- The monster played's Mastery around this match's grant (saved settlements only): cumulative
+-- Mastery XP and candles lit before and after, as settlement wrote them. The postmatch candles
+-- animate from these; the client never adds anything up itself.
+export type MasteryProgress = {
+	monster: string,
+	xpBefore: number,
+	xpAfter: number,
+	added: number,
+	candlesBefore: number,
+	candlesAfter: number,
+}
+
+-- Account progress after this match's XP (saved settlements that paid XP): level, XP into it and
+-- the XP that level needs. Separate from Mastery.
+export type AccountProgress = { level: number, xp: number, xpToNext: number, added: number }
+
 export type PlayerResult = {
 	matchId: string,
 	state: "saved" | "relayed" | "pending" | "failed" | "notInMatch",
@@ -133,6 +153,8 @@ export type PlayerResult = {
 	levelFrom: number?,
 	levelTo: number?,
 	graduationReached: boolean?,
+	mastery: MasteryProgress?,
+	account: AccountProgress?,
 }
 
 function ResultsViews.forPlayer(
@@ -157,6 +179,8 @@ function ResultsViews.forPlayer(
 		levelFrom = nil,
 		levelTo = nil,
 		graduationReached = nil,
+		mastery = nil,
+		account = nil,
 	}
 	if not entry then
 		return view
@@ -177,6 +201,26 @@ function ResultsViews.forPlayer(
 			view.levelFrom = levels.from
 			view.levelTo = levels.to
 			view.graduationReached = levels.reachedGraduation
+		end
+		local mastery = summary.mastery
+		if mastery and summary.grants.mastery then
+			view.mastery = {
+				monster = mastery.monster,
+				xpBefore = mastery.xpBefore,
+				xpAfter = mastery.xpAfter,
+				added = mastery.xpAfter - mastery.xpBefore,
+				candlesBefore = mastery.candlesBefore,
+				candlesAfter = mastery.candlesAfter,
+			}
+		end
+		local account = summary.account
+		if account and summary.rewards and summary.grants.xp then
+			view.account = {
+				level = account.level,
+				xp = account.xp,
+				xpToNext = Progression.xpToNext(account.level),
+				added = summary.rewards.xp,
+			}
 		end
 	elseif route == "relayed" then
 		view.state = "relayed"

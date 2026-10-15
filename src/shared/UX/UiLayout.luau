@@ -52,6 +52,15 @@ function UiLayout.scale(viewportHeight: number, setting: number?): number
 	return fit * math.clamp(setting or 1, UiLayout.SCALE_MIN, UiLayout.SCALE_MAX)
 end
 
+-- Meaningful text never renders under MIN_TEXT_POINTS device points (UI_TOKENS_V1: 13 pt). A
+-- role's canvas size is kept where it is already readable and raised on small fits (a phone's 0.6
+-- canvas turns a 14 px label into 8.4 pt, so it becomes 22 px).
+UiLayout.MIN_TEXT_POINTS = 13
+
+function UiLayout.readablePx(px: number, s: number): number
+	return math.max(px, math.ceil(UiLayout.MIN_TEXT_POINTS / math.max(s, 0.01)))
+end
+
 function UiLayout.canvasFor(device: Device, setting: number?): Canvas
 	local s = UiLayout.scale(device.h, setting)
 	local i = device.insets

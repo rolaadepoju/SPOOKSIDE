@@ -84,7 +84,19 @@ function EconomyConfig.validate(domains: { [string]: any }?): { string }
 		end
 	end
 
-	if not increasing(d.MasteryConfig.LEVEL_XP) then
+	-- The ten candles (LOCKED): one cumulative threshold per candle, each costing more than the
+	-- last, so candles lit = thresholds passed and the tenth candle is the end of the track.
+	local mastery = d.MasteryConfig
+	if mastery.CANDLES ~= 10 then
+		table.insert(problems, "MasteryConfig: every monster has 10 Mastery candles (LOCKED)")
+	end
+	if #mastery.LEVEL_XP ~= mastery.CANDLES then
+		table.insert(problems, "MasteryConfig: LEVEL_XP needs exactly one threshold per candle")
+	end
+	if (mastery.LEVEL_XP[1] or 0) <= 0 then
+		table.insert(problems, "MasteryConfig: the first candle must cost Mastery XP")
+	end
+	if not increasing(mastery.LEVEL_XP) then
 		table.insert(problems, "MasteryConfig: LEVEL_XP must increase")
 	end
 	if d.PassConfig.TIERS < 1 or d.PassConfig.XP_PER_TIER <= 0 then

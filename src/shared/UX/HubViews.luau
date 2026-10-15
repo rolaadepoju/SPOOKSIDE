@@ -7,6 +7,7 @@
 
 local Shared = script.Parent.Parent
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
+local MasteryView = require(script.Parent.MasteryView)
 local SliceViews = require(script.Parent.SliceViews)
 
 local HubViews = {}
@@ -239,15 +240,26 @@ function HubViews.profile(state: { [string]: any }?): { stats: { Stat }, mastery
 			value = string.format("%.2f h", career.possessionHours or 0),
 		})
 	end
+	-- Mastery as candles (ten per monster), never a level number; then the total across monsters.
 	local mastery: { Stat } = {}
 	for _, entry in (state and state.mastery) or {} do
-		local def = MonsterCatalog.get(entry.monster)
+		local def = if typeof(entry) == "table" then MonsterCatalog.get(entry.monster) else nil
 		if def then
+			local track = MasteryView.fromHub(state, def.id)
 			table.insert(mastery, {
 				label = def.displayName,
-				value = string.format("Mastery %d", entry.level or 0),
+				value = if track.mastered
+					then "Mastered · 10 / 10"
+					else string.format("%d / %d candles", track.lit, track.total),
 			})
 		end
+	end
+	if #mastery > 0 then
+		local summary = MasteryView.summary(state)
+		table.insert(mastery, {
+			label = "Candles lit",
+			value = string.format("%d / %d", summary.lit, summary.total),
+		})
 	end
 	return { stats = stats, mastery = mastery }
 end

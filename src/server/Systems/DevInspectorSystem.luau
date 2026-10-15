@@ -27,7 +27,9 @@
 -- has its own guards (live dev-universe server, `dev` store, allow-listed UserId, owned session)
 -- and raises the level to 5 for the Router → Hub test; and `/spk tutorial-reset` /
 -- `tutorial-complete` (Profile/DevTutorialProfile, the same guards; Studio only with
--- session-memory profiles) for replaying The First Knock.
+-- session-memory profiles) for replaying The First Knock; and `/spk test-mastery`,
+-- `test-mastery-near` / `test-mastery-reset` (Profile/DevMasteryProfile, the same guards) for
+-- testing the Mastery candles of the speaker's saved monster.
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -40,11 +42,14 @@ local Server = script.Parent.Parent
 local DevCommands = require(Server.Dev.DevCommands)
 local MatchService = require(Server.Match.MatchService)
 local HubCasualHost = require(Server.Casual.HubCasualHost)
+local DevMasteryProfile = require(Server.Profile.DevMasteryProfile)
 local DevTestProfile = require(Server.Profile.DevTestProfile)
 local DevTutorialProfile = require(Server.Profile.DevTutorialProfile)
 local FirstKnockService = require(Server.Tutorial.FirstKnockService)
 local ProfileService = require(Server.Profile.ProfileService)
 local PlatformSystem = require(script.Parent.PlatformSystem)
+local PlayerData = require(Server.PlayerData)
+local MonsterMastery = require(ReplicatedStorage.Shared.Meta.MonsterMastery)
 
 local DevInspectorSystem = {}
 
@@ -281,6 +286,20 @@ local function onCommand(source: TextSource, text: string)
 			)
 		end
 		reply(player, summary)
+	elseif command.kind == "mastery" then
+		local result = DevMasteryProfile.run({
+			studio = RunService:IsStudio(),
+			gameId = game.GameId,
+			storeName = ProfileService.adapterName(),
+			port = ProfileService.port(),
+			log = print,
+		}, player.UserId, command.action)
+		local profile = ProfileService.get(player.UserId)
+		if result.ok and profile then
+			-- The candles the player sees (Locker, Monster Select) follow at once.
+			PlayerData.set(player, MonsterMastery.DATA_NAME, MonsterMastery.snapshot(profile))
+		end
+		reply(player, result.summary)
 	elseif command.kind == "short" then
 		local shortened = MatchService.devShortenLive(DevCommands.SHORT_SECONDS)
 		reply(

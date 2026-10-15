@@ -94,6 +94,7 @@ function EconomyAnalytics.forSettlement(
 				monster = mastery.monster,
 				fromLevel = mastery.from,
 				toLevel = mastery.to,
+				candles = mastery.candlesAfter,
 			},
 		})
 	end

@@ -33,6 +33,17 @@ local function summary(): any
 		rewards = { xp = 132, coins = 47, masteryXp = 132, passXp = 0 },
 		statsWritten = {},
 		levels = { from = 4, to = 5, reachedGraduation = true },
+		account = { level = 5, xp = 12 },
+		-- Settlement's Mastery result: the line shows what was actually added to the monster.
+		mastery = {
+			monster = "werewolf",
+			from = 1,
+			to = 2,
+			xpBefore = 400,
+			xpAfter = 532,
+			candlesBefore = 0,
+			candlesAfter = 1,
+		},
 	}
 end
 

@@ -159,6 +159,7 @@ local EVENTS: { [string]: Contract } = {
 			fromLevel = "number",
 			toLevel = "number",
 		},
+		optional = { candles = "number" }, -- candles lit after the grant (toLevel - 1, 0..10)
 	},
 	attack_unlocked = {
 		fields = {

@@ -11,6 +11,9 @@
 --   allow     one command per MIN_INTERVAL seconds per user.
 --   tutorial-status / tutorial-reset / tutorial-complete   The First Knock's dev tools
 --             (Profile/DevTutorialProfile: the speaker's own profile, guarded like test-level5)
+--   test-mastery / test-mastery-near / test-mastery-reset   the Mastery candles dev tools
+--             (Profile/DevMasteryProfile: the speaker's own profile and saved monster, guarded like
+--             the tutorial tools)
 --   short     DEV test helper: ends the running Live phase of a Casual or local match in
 --             SHORT_SECONDS (MatchService.devShortenLive: never Ranked, never longer, nothing
 --             else changes; production balance config untouched).
@@ -19,6 +22,7 @@
 --             or other players' data.
 
 local Server = script.Parent.Parent
+local DevMasteryProfile = require(Server.Profile.DevMasteryProfile)
 local DevTestProfile = require(Server.Profile.DevTestProfile)
 local DevTutorialProfile = require(Server.Profile.DevTutorialProfile)
 
@@ -27,6 +31,7 @@ export type Command =
 	| { kind: "level5" }
 	| { kind: "short" }
 	| { kind: "tutorial", action: DevTutorialProfile.Action }
+	| { kind: "mastery", action: DevMasteryProfile.Action }
 	| { kind: "intent", intent: string }
 	| { kind: "help", problem: ("none" | "empty" | "unknown" | "malformed")? }
 
@@ -71,7 +76,8 @@ DevCommands.INTENTS = table.freeze({
 })
 
 DevCommands.HELP = "SPK commands: /spk status, /spk test-level5, /spk short, "
-	.. "/spk tutorial-status, /spk tutorial-reset, /spk tutorial-complete, /spk help"
+	.. "/spk tutorial-status, /spk tutorial-reset, /spk tutorial-complete, "
+	.. "/spk test-mastery, /spk test-mastery-near, /spk test-mastery-reset, /spk help"
 DevCommands.SHORT_SECONDS = 20 -- `/spk short`: the running Live phase ends this soon
 
 function DevCommands.parse(text: string): Command
@@ -100,6 +106,8 @@ function DevCommands.parse(text: string): Command
 		return { kind = "short" }
 	elseif DevTutorialProfile.COMMANDS[word] then
 		return { kind = "tutorial", action = DevTutorialProfile.COMMANDS[word] }
+	elseif DevMasteryProfile.COMMANDS[word] then
+		return { kind = "mastery", action = DevMasteryProfile.COMMANDS[word] }
 	elseif word == "help" then
 		return { kind = "help", problem = "none" }
 	elseif DevCommands.INTENTS[word] then

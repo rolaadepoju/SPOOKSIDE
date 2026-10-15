@@ -18,6 +18,7 @@ local Server = ServerScriptService.Server
 local AnalyticsService = require(Server.Analytics.AnalyticsService)
 local PlayerSettlement = require(Server.Match.PlayerSettlement)
 local FeatureFlags = require(game:GetService("ReplicatedStorage").Shared.Flags.FeatureFlags)
+local MonsterMastery = require(game:GetService("ReplicatedStorage").Shared.Meta.MonsterMastery)
 local EventCatalog = require(game:GetService("ReplicatedStorage").Shared.LiveOps.EventCatalog)
 local RewardModifiers = require(game:GetService("ReplicatedStorage").Shared.LiveOps.RewardModifiers)
 local DataStoreRecordStore = require(Server.Profile.Roblox.DataStoreRecordStore)
@@ -124,6 +125,17 @@ function ProfileSystem.init()
 				if deps then
 					PostMatch.run(deps, result, userId, grants, summary)
 				end
+				-- The relayed match moved their Mastery: refresh their own candles snapshot.
+				local player = Players:GetPlayerByUserId(userId)
+				local profile = ProfileService.get(userId)
+				if player and profile then
+					task.spawn(
+						PlayerData.set,
+						player,
+						MonsterMastery.DATA_NAME,
+						MonsterMastery.snapshot(profile)
+					)
+				end
 				for _, event in PlayerSettlement.rankedEvents(result, userId, summary) do
 					AnalyticsService.emit(event.name, event.payload)
 				end
@@ -148,6 +160,8 @@ local function loadFor(player: Player)
 		local profile = ProfileService.get(userId)
 		if profile then
 			PlayerData.set(player, "Settings", profile.Settings)
+			-- Their own Mastery candles (Monster Select, Locker): read-only display data.
+			PlayerData.set(player, MonsterMastery.DATA_NAME, MonsterMastery.snapshot(profile))
 		end
 		player:SetAttribute("SpkProfileReady", true)
 	end

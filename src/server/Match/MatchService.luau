@@ -76,6 +76,7 @@ local Staging = require(Shared.Platform.Staging)
 local ResultsViews = require(Shared.UX.ResultsViews)
 local MatchResult = require(Shared.Match.MatchResult)
 local MatchSettlement = require(Shared.Profile.MatchSettlement)
+local MonsterMastery = require(Shared.Meta.MonsterMastery)
 local SpawnMarkers = require(Shared.Spawning.SpawnMarkers)
 local SpawnResolver = require(Shared.Spawning.SpawnResolver)
 local AnalyticsService = require(Server.Analytics.AnalyticsService)
@@ -593,6 +594,13 @@ local function report(result: MatchResult.Result, outcome: PlayerSettlement.Outc
 		local view = ResultsViews.forPlayer(result, outcome.userId, outcome.route, summary)
 		local ok, err = pcall(function(): any
 			PlayerData.set(player, "Rewards", view)
+			-- Settled here: refresh their own Mastery candles snapshot (Monster Select, Locker).
+			local profile = if outcome.route == "local"
+				then ProfileService.get(outcome.userId)
+				else nil
+			if profile then
+				PlayerData.set(player, MonsterMastery.DATA_NAME, MonsterMastery.snapshot(profile))
+			end
 			return nil
 		end)
 		if not ok then

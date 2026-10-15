@@ -7,6 +7,6 @@ return {
 		TAIL_BASE = 820,
 		TAIL_CAP = 3250,
 	},
-	MasteryConfig = { LEVEL_XP = { 650, 1625, 2925, 4550, 6500, 9750, 13650, 18850, 26000 } },
+	MasteryConfig = { LEVEL_XP = { 650, 1625, 2925, 4550, 6500, 9750, 13650, 18850, 26000, 36400 } },
 	PassConfig = { XP_PER_TIER = 2350 },
 }
