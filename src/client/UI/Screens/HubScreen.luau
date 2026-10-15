@@ -43,6 +43,13 @@ local GateTicket = require(Hub:WaitForChild("GateTicket"))
 local Books = require(Hub:WaitForChild("Books"))
 local SettingsPanel = require(script.Parent.SettingsPanel)
 local TravelCard = require(script.Parent.TravelCard)
+-- The physical Gate in the plaza answers the same ticket (its board prints the ticket's words).
+local HubGatePresentation = require(
+	script.Parent.Parent.Parent
+		:WaitForChild("Presentation")
+		:WaitForChild("Cinematic")
+		:WaitForChild("HubGatePresentation")
+)
 
 local HubScreen = {}
 
@@ -96,8 +103,15 @@ local function showTicket()
 	if now < noticeUntil and notice ~= "" then
 		ticket.status = notice
 	end
-	refs.ticket.render(ticket, kickerFor(current))
+	local kicker = kickerFor(current)
+	refs.ticket.render(ticket, kicker)
 	refs.lastTicket = ticket
+	HubGatePresentation.show(ticket.state, {
+		word = ticket.word,
+		status = ticket.status,
+		kicker = kicker,
+		enabled = ticket.enabled,
+	})
 end
 
 local function showCorner()
@@ -166,12 +180,14 @@ local function press()
 	elseif action == "ALREADY_ENROLLED" then
 		-- Already in: the ticket only acknowledges the press. Leaving is the explicit Leave chip.
 		refs.ticket.stamp()
+		HubGatePresentation.pressed()
 		return
 	end
 	-- JOIN_UPCOMING, OPEN_LOADOUT, JOIN_CURRENT, QUEUE_NEXT: PLAY on this server.
 	local result = Session.request("casual.join", {})
 	if result.ok then
 		local data = result.data or {}
+		HubGatePresentation.pressed() -- the gate answers an accepted press (bell, a nudge)
 		if data.reason then
 			say(SliceViews.queuedText(data.reason))
 		elseif data.state == "playing" then

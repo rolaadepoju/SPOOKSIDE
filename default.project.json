@@ -64,6 +64,9 @@
       },
       "YardKit": {
         "$path": "assets/yard/YardKit.rbxmx"
+      },
+      "HubKit": {
+        "$path": "assets/hub/kit"
       }
     },
     "TextChatService": {

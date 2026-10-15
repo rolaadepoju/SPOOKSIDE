@@ -1,75 +1,107 @@
 # The Gate (Hub hero asset)
 
-The Hub's Current Game portal: centre stage, the warmest and brightest light in the Hub. A live board shows mode, map, players and state, and walking through the Gate is PLAY ([HUB_UX](../../ux/HUB_UX.md) §2; [HUB_MINIMUM_SLICE](../../reconciliation/HUB_MINIMUM_SLICE.md): "Required, hero asset … Blender, new"). It replaces the stand-in, the Crooked Suburb woods gate tagged `TEMP_GateStandIn` in `src/server/Maps/HubPlaza.luau`.
+The Hub's Current Game entrance: centre stage, the warmest light in the Hub, a live board with the Current Game, and walking up to it is PLAY ([HUB_UX](../../ux/HUB_UX.md) §2; [HUB_MINIMUM_SLICE](../../reconciliation/HUB_MINIMUM_SLICE.md): "Required, hero asset … Blender, new"). It replaces the stand-in, the Crooked Suburb woods gate tagged `TEMP_GateStandIn` in `src/server/Maps/HubPlaza.luau`.
 
-**Status: MODELED and validated in Blender (2026-10-14); NOT IMPORTED; NOT INTEGRATED.** The import uploads one mesh under RolaWorks, which needs the developer's approval. The Hub keeps the stand-in until then.
+**Status (2026-10-15): v2 MODELED and validated in Blender; code integrated with a clean fallback; NOT IMPORTED.** The import uploads meshes under RolaWorks, which the lead does. Until `ServerStorage.HubKit.HUB_Gate` exists the Hub places the stand-in exactly as before.
 
-## Source and outputs
+## Why v2 (critique of v1, 2026-10-14)
 
-| What | Where | In git |
+v1 was two stone pillars banded with timber, a stone voussoir arch with a keystone, and a plum veil with a glowing spiral filling the arch. Against the brief:
+
+- **Generic silhouette.** Two symmetric pillars and a round arch is every monument gate; screenshot it without UI and it reads "gate", not "SPOOKSIDE".
+- **A portal, not a town.** The glowing spiral veil is a teleport effect. The Hub's Casual round plays on this server, and the Gate must never suggest travel.
+- **No mechanism.** Nothing moves, so the Gate cannot answer the player. The leaves, bell and board give it something to do.
+- **Cold centre.** The warm light was a rim on a dark veil; the middle of the Gate was a flat plum wall.
+
+## Design (v2)
+
+A crooked, asymmetric storybook **town entrance** that works like a machine. Sheet: `docs/art/reference/hub/HubGate_DesignSheet.png` (silhouette closed / open / side, and the lit states).
+
+- **Left, the gatehouse tower.** It's slate-blue and half-timbered and leans out over the street. It has a shingled pent skirt, a jettied open belfry with a **bell**, a lit arched window, a twisted teal spire with a Curl and a crescent vane, and a big wooden **cog** on its face. The cog's chain runs to the left jamb and a stone counterweight hangs from it. This is the tallest, coolest part of the silhouette.
+- **Right, the board post.** A stubby crooked stone post with a candle **lantern** on top and a bracket arm. The live **Current Game board** hangs from the arm on two chains.
+- **Between them.** A sagging timber lintel and a bowed "eyebrow" timber rise to the **town crest**: a carved medallion with the gold Curl, under a little shingled birdhouse hood whose point faces the plaza. A lantern hangs over the threshold.
+- **Two hinged plank leaves**, of unequal width and height. The crooked tops rise to a peak where they meet. Iron strap hinges end in Curls. Each leaf has a carved crescent window lit from behind, so the closed Gate has two sleepy eyes. They swing **away from the plaza** on real pivots.
+- **A worn flagstone threshold** with a candle stand at each front corner.
+
+The centre is warm and active: the leaves, crescents, lanterns, candles and the inner light behind the leaves. The outer silhouette is cool and moonlit: the tower, spire and stone. There is no veil, no swirl, no neon and no pumpkin orange.
+
+## Parts, budget, validation (Blender, 2026-10-15)
+
+| Part | Origin | Triangles |
 |---|---|---|
-| Builder (background Blender only) | `tools/blender/hub/build_hub_gate.py` | yes |
-| Source scene | `art/blender/hub/HUB_Gate.blend` | LFS |
-| Import file (material-free, UVs kept) | `art/export/hub/HUB_Gate_NoMat.fbx` | no (regenerated) |
-| Review renders | `art/renders/hub/hub_gate_{front,three_quarter,player_eye}.png` | LFS |
-| Validation, sockets, colliders | `assets/hub/hub_gate.json` | yes |
+| `Frame` (tower, post, lintel, crest, threshold, stands, chain) | base centre | 5,876 |
+| `LeafL` | its hinge | 720 |
+| `LeafR` | its hinge | 600 |
+| `Bell` | its axle | 356 |
+| `Cog` | its axle | 376 |
+| `Board` | its hook | 408 |
+| `Candles` (every flame; the code tints it) | base centre | 224 |
+| **Total** | | **8,560** (budget 9,000; every mesh far under the 20k limit) |
 
-Rebuild:
+- Materials: one (M_CS_Kit2, the imported **CS_KitAtlas2**). The import needs no new texture.
+- Non-manifold edges and exposed inward islands: 0 on every part.
+- Size: 23.7 × 30.3 × 7.3 studs (X, Y up, Z). The opening is about 9 studs wide.
+- Pivots, sockets and colliders are in `assets/hub/hub_gate.json` → `rig`. The builder also generates them into `src/shared/Maps/Hub/HubGateRig.luau` for the code, so the two never drift.
 
-```bash
-"/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup --python tools/blender/hub/build_hub_gate.py
-```
+**Render critique** (`art/renders/hub/hub_gate_{front,three_quarter,player_eye,open,back}.png`, read after each pass):
 
-It uses the Crooked Suburb **pass-2 atlas (CS_Kit2)**, which is already imported as `CS_KitAtlas2`. The import needs no new texture and the Gate matches the kit. The atlas PNGs are loaded by the builder, never rewritten.
+- **Pass 1.** The stacked straight beams and the flat hood read as a torii, which was wrong. The tower was a plain box. The crescents read as angry brows. The front camera cropped the spire, and the Gate was 448 tris over budget.
+- **Pass 2.** The upper beam became a bowed timber arch rising to the crest. The tower got a pent skirt, studs and a jettied belfry. The crescents now tilt outward. Smaller Curls brought it under budget.
+- **Pass 3.** The crest got a smooth full-density Curl. The hood was turned so its gable faces the plaza (a triangle, not a lid). A stray side window that read as a speaker was removed.
+- **Still to push:**
+  - The right post is plain.
+  - The Blender review renders show the lit glass white. In Roblox the CS_KitAtlas2 EmissiveTint makes it candle amber.
+  - The lit states in the sheet differ mostly by light, which the runtime adds.
+  - The side depth is thin, which is natural for a gate.
 
-## Design
+## Import (lead; uploads under RolaWorks)
 
-- **Two crooked stone pillars** banded with timber. They taper and lean in, with a slight twist and sparse moss runners.
-- **A stone voussoir arch** springing from the capitals: hand-cut wedges with mortar gaps and uneven depths.
-- **A marble keystone with two big crescent eyes glowing out of it** (the carved-light DNA): the Gate looks at you.
-- **The portal:** a deep plum veil filling the arch, a glowing rim, and a **Curl spiral of light** across it.
-  - Players walk through it; nothing in it collides.
-  - The glow swatches take the kit's candle-amber EmissiveTint in Roblox. The Blender renders show them paler.
-- **A crooked shingled hood** over the arch (a storybook lychgate) on timber posts, with Curl finials and a gold crescent moon under the ridge.
-- **Two hanging lanterns** inside the arch, and shallow stone steps.
-- **The live board:** a dark-wood signboard on iron posts to the right, with a teal face for the Current Game SurfaceGui.
-- **No pumpkin orange** anywhere: it belongs to matches.
+1. Rebuild (the FBX is gitignored):
+   `"/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup --python tools/blender/hub/build_hub_gate.py`
+2. In Studio: File → Import 3D → `art/export/hub/HUB_Gate_NoMat.fbx`.
+   - Set **Creator to RolaWorks** and use **Set Pivot to Scene Origin**.
+   - Keep the seven MeshPart names: `Frame LeafL LeafR Bell Cog Board Candles`.
+   - Name the Model `HUB_Gate`.
+3. Copy the kit's `CS_KitAtlas2` SurfaceAppearance (from any pass-2 kit mesh) onto every part **except `Candles`**. The code colours `Candles` and turns it Neon.
+4. Check ownership: `MarketplaceService:GetProductInfo(<meshId>)` → RolaWorks.
+5. Save the model as **`assets/hub/kit/HUB_Gate.rbxmx`** (the folder maps to `ServerStorage.HubKit` in `default.project.json`). Then set `"imported": true` in `assets/hub/hub_gate.json`.
+   - **No attachments are needed.** `Maps/HubPlaza` adds them from `HubGateRig`.
 
-## Validation (Blender, 2026-10-14)
+## Integration (code, done; inert until the import)
 
-| Check | Result |
-|---|---|
-| Triangles | 5,870 (budget 9,000; under the 20k mesh limit) |
-| Materials | 1 (M_CS_Kit2) |
-| Non-manifold edges / exposed inward islands / open islands | 0 / 0 / 0 |
-| Size (Roblox X, Y up, Z) | 18.95 × 21.52 × 5.5 studs |
-| Sockets (Roblox model space) | `PortalCentre` (0, 5.5, −0.6); `GateLight` (0, 9, −3.2); `BoardSocket` (−9, 3.5, −1.78), a 3.2 × 2.0 stud face looking −Z |
-| Colliders (Roblox model space; the mesh never collides) | pillars 3.3 × 13.2 × 3.3 at (±6.3, 6.6, 0); board posts 3.4 × 4.9 × 0.4 at (−9, 2.45, −1.48); steps 15 × 0.44 × 4.2 at (0, 0.22, −0.9) |
+- **`Maps/HubPlaza`.** When `ServerStorage.HubKit.HUB_Gate` has every part, the plaza does the following. Otherwise it places the stand-in as before (`Maps/PropKit` warns once).
+  - Places the Gate facing the spawn crescent (`GATE_FRAME`, yaw 180°).
+  - Adds the pivot attachments (`HingeL/R`, `BellAxle`, `CogAxle`, `BoardHook`) and the socket attachments.
+  - Makes the meshes visual-only (the frame occludes the camera, `MapOccluder`) and adds the rig's invisible colliders (tower, post, jambs, sill).
+  - Lights `Candles`, puts the Hub's warmest light (`GateLight`) behind the leaves, and adds an invisible `BoardFace` part for the board.
+  - Moves the PLAY prompt to `PortalCentre` and moves the notice board aside.
+  - Tags the Gate `HubGate`, with streaming Persistent.
+- **Gate states.** `Shared/UX/HubGateView` (pure, specs in `tests/HubGate.spec.luau`) maps this player's Gate Ticket state to a mood:
 
-**Self-critique (art bible §11):**
+  | Mood | Ticket states | Leaves | Lights |
+  |---|---|---|---|
+  | asleep | loading | shut | low |
+  | resting | blocked, resting | shut | low candles |
+  | waiting | closing, ending, full, underway | a crack open | — |
+  | inviting | upcoming, loadout, live | ajar | candles lit, bell wakes |
+  | called | enrolled, queued | well open | — |
+  | ready | picking, ready, stepping | wide open | the way through lit |
+  | away | in the round | left open | — |
 
-- The first pass read as generic and boxy: square pillars, an arch hanging below its capitals, and a flat beige veil like a blank wall. It was rejected.
-- The second pass added the hood silhouette, taper, lean and twist, a seated arch, the keystone eyes and the swirl.
-- The third pass replaced the bevelled-box arch stones with wedges.
-- Still to push: carved detail on the capitals and a softer outer end to the swirl.
+  - Coming back from a round plays the **return** beat: the leaves swing in from wide open and settle heavily, the bell gives a soft ring and the candles flare once.
+- **The ticket and the Gate are one object.**
+  - `UI/Screens/HubScreen` hands every ticket it prints to `Presentation/Cinematic/HubGatePresentation.show`, and every accepted press to `.pressed`. A press nudges the leaves and the bell answers.
+  - The hanging board prints the ticket's own kicker, word and status in a SurfaceGui, and the world PLAY prompt speaks the same word.
+  - The Gate Ticket architecture is unchanged.
+- **Motion.**
+  - The hinges have weight: Back easing overruns and settles, and heavier swings take longer.
+  - The cog winds with the leaves (2.4° per leaf degree), and the board answers the bell.
+  - There is no per-frame work: tweens only.
+  - Reduced Motion snaps the leaves and keeps the bell and board still. Reduced Flash skips the candle flare.
+- **The stand-in.** Without the hero, only the Gate light and the prompt's word follow the mood.
 
-## Morning import (developer action; uploads under RolaWorks)
+**Needs Studio** (never verified here):
 
-1. Rebuild with the command above (the FBX is gitignored).
-2. In Studio, File → Import 3D → `art/export/hub/HUB_Gate_NoMat.fbx`.
-   - Set the **Creator to RolaWorks**.
-   - The FBX has no material, so nothing new is uploaded besides the mesh.
-3. Add the kit's `CS_KitAtlas2` SurfaceAppearance to the MeshPart (copy it from any pass-2 kit mesh). Check the glow swatches look candle amber.
-4. Check ownership with `MarketplaceService:GetProductInfo(<meshId>)` → RolaWorks.
-5. Save it as `assets/hub/HubGate.rbxmx` and record `"imported": true` and the mesh id in `assets/hub/hub_gate.json`.
-
-## Integration (code, after the import; not written yet)
-
-In `Maps/HubPlaza`:
-
-1. When `ServerStorage.HubArt.HubGate` exists, place it instead of the stand-in. Set the mesh's CanCollide off (MapOccluder group, as the kit does) and add invisible colliders from `collider`.
-2. Move the PLAY `ProximityPrompt` to `PortalCentre` and add the 1 s step-back walk-in trigger (HUB_UX §2).
-3. Put the Hub's brightest warm light at `GateLight`.
-4. Add a SurfaceGui board part at `BoardSocket`, fed by the same Current Game view the HUD uses.
-
-This needs a Hub republish.
+- The import itself, pivots after "Set Pivot to Scene Origin", and the leaves turning about the right axis and direction.
+- Board text legibility from the spawn crescent, and the candle Neon look.
+- The Hub republish.
