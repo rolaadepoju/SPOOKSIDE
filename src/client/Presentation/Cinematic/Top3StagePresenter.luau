@@ -291,8 +291,10 @@ local function light(model: Model, name: string, at: CFrame, make: () -> Light):
 	local origin = floor:FindFirstChild(Top3StageView.ORIGIN) :: Attachment
 	local a = Instance.new("Attachment")
 	a.Name = name
-	a.WorldCFrame = origin.WorldCFrame * at
+	-- Parent first: an unparented attachment's WorldCFrame becomes relative to the part once it is
+	-- parented, which put every stage light ~600 studs above the stage (the podium was never lit).
 	a.Parent = floor
+	a.WorldCFrame = origin.WorldCFrame * at
 	local l = make()
 	l.Parent = a
 	return l
@@ -326,15 +328,15 @@ local function addAmbientLights(model: Model)
 	end)
 end
 
--- One warm key per winner (shared rank 1), dark until that winner is revealed: it flares to
--- WINNER_PEAK on the reveal and settles at WINNER_KEY.
-local WINNER_KEY, WINNER_PEAK = 4, 6
-local function winnerLight(model: Model, plinth: number): SpotLight
+-- One warm key per placed figure, dark until it is revealed. A winner's (shared rank 1) flares to
+-- WINNER_PEAK and settles at WINNER_KEY; the others come up at PLACED_KEY.
+local WINNER_KEY, WINNER_PEAK, PLACED_KEY = 2.4, 5, 1.6
+local function keyLight(model: Model, plinth: number): SpotLight
 	local top = vec(Top3StageView.PLACES[plinth].top)
 	local from = top + Vector3.new(0, 9, -9)
 	return light(
 			model,
-			"Top3Light_Winner" .. plinth,
+			"Top3Light_Key" .. plinth,
 			CFrame.lookAt(from, top),
 			function()
 				local s = Instance.new("SpotLight")
@@ -473,7 +475,9 @@ local function reveal(state: Live, model: Model, entry: Top3StageView.Cast, spot
 			table.insert(state.tracks, track)
 		end
 	end
-	if spot then
+	if spot and not entry.winner then
+		spot.Brightness = PLACED_KEY
+	elseif spot then
 		if reduced or noFlash then
 			spot.Brightness = WINNER_KEY
 		else
@@ -560,7 +564,7 @@ function Top3StagePresenter.ensure(): Handle?
 	end
 	local reduced = settings()
 	for _, entry in cast do
-		local spot = if entry.winner then winnerLight(model, entry.plinth) else nil
+		local spot = keyLight(model, entry.plinth)
 		local delay = Top3StageView.revealDelay(entry, reduced)
 		if delay <= 0 then
 			reveal(state2, model, entry, spot)
