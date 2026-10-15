@@ -992,7 +992,9 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 		)
 		kicker.Text = view.kicker or string.upper(modeName())
 		for _, child in tiles:GetChildren() do
-			if not child:IsA("UIListLayout") then
+			-- Keep the row's layout and its fit scale (phone review: clearing the UIScale too left
+			-- the prizes full size while the progress band moved up for the shrunk row).
+			if not (child:IsA("UIListLayout") or child == tileScale) then
 				child:Destroy()
 			end
 		end
