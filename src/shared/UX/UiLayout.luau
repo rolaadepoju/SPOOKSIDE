@@ -326,6 +326,93 @@ function UiLayout.hud(c: Canvas, buttonScale: number?): Hud
 	}
 end
 
+-- The First Knock (Screens/TutorialScreens), over the Keep HUD's rects: one objective slip where
+-- the HUD's tip line sits (its tips are off there), a CHOOSE button inside the slip at a Monster
+-- Hall door, the arrival title, the welcome reward sheet and the gate notice.
+export type FirstKnock = {
+	slip: Rect,
+	choose: Rect,
+	title: Rect,
+	sheet: Rect,
+	notice: Rect,
+	noticeButton: Rect,
+	lineSize: number, -- the slip's line, canvas pixels
+}
+
+UiLayout.FIRST_KNOCK_LINE_MIN_POINTS = 16 -- the objective line is never smaller than this
+
+function UiLayout.firstKnock(c: Canvas): FirstKnock
+	local mx, my = UiLayout.margins(c)
+	local stripY = if c.tv then my else math.max(my, 16)
+	local chooseW = atLeast(170, 120, c)
+	local chooseH = atLeast(56, 48, c)
+	local slipH = math.max(88, chooseH + 20)
+	-- Below the strip and the objective plaque (stripY + 74 + 8 + 40), where the tip line sits,
+	-- and clear of the right-thumb buttons on a narrow phone.
+	local slipY = stripY + 134
+	local right = c.w - mx
+	local touch = UiLayout.hud(c).touch
+	if touch then
+		for _, r in touch do
+			if r.y < slipY + slipH and r.y + r.h > slipY then
+				right = math.min(right, r.x - 16)
+			end
+		end
+	end
+	local slipW = math.min(780, right - mx)
+	local slipX = math.max(mx, math.min((c.w - slipW) / 2, right - slipW))
+	local slip = rect(slipX, slipY, slipW, slipH)
+	local choose =
+		rect(slip.x + slip.w - chooseW - 12, slip.y + (slipH - chooseH) / 2, chooseW, chooseH)
+	local titleW = math.min(1000, c.w - 2 * mx)
+	local title = rect((c.w - titleW) / 2, math.max(slip.y + slip.h + 20, c.h * 0.26), titleW, 150)
+	local sheetW = math.min(1040, c.w - 2 * mx)
+	local sheetH = math.min(600, c.h - 2 * my)
+	local sheet = rect((c.w - sheetW) / 2, (c.h - sheetH) / 2, sheetW, sheetH)
+	local noticeW = math.min(760, c.w - 2 * mx)
+	local buttonW, buttonH = atLeast(220, 120, c), atLeast(60, 48, c)
+	local noticeH = 96 + buttonH
+	local notice =
+		rect((c.w - noticeW) / 2, math.min(c.h * 0.5, c.h - my - noticeH), noticeW, noticeH)
+	local noticeButton = rect(
+		notice.x + (notice.w - buttonW) / 2,
+		notice.y + notice.h - buttonH - 14,
+		buttonW,
+		buttonH
+	)
+	return {
+		slip = slip,
+		choose = choose,
+		title = title,
+		sheet = sheet,
+		notice = notice,
+		noticeButton = noticeButton,
+		lineSize = math.max(30, UiLayout.FIRST_KNOCK_LINE_MIN_POINTS / c.s),
+	}
+end
+
+-- What shows together in the Monster Hall: the HUD's always-on pieces, the slip and CHOOSE.
+function UiLayout.firstKnockItems(f: FirstKnock, h: Hud): { Item }
+	local items: { Item } = {
+		{ name = "objective", rect = h.objective },
+		{ name = "settings seal", rect = h.seal, touch = true },
+		{ name = "slip", rect = f.slip },
+	}
+	local row = h.actionRow
+	if row then
+		for index, r in row do
+			table.insert(items, { name = "action " .. index, rect = r })
+		end
+	end
+	local touch = h.touch
+	if touch then
+		for name, r in touch do
+			table.insert(items, { name = name, rect = r, touch = true, minPoints = 58 })
+		end
+	end
+	return items
+end
+
 export type Select = {
 	back: Rect,
 	title: Rect,

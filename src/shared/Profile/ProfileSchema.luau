@@ -85,13 +85,26 @@ export type Profile = {
 	},
 	Beginner: { Graduated: boolean, GraduatedAt: number, MatchesPlayed: number },
 	Tutorial: { Completed: boolean, Steps: { [string]: boolean } },
+	-- The one-time First Knock tutorial (Onboarding/Onboarding, docs/tutorial/THE_FIRST_KNOCK.md).
+	-- Versions, not booleans: a later tutorial revision can be offered by raising the current
+	-- version without touching completed players' history. Profiles created before the First Knock
+	-- shipped are grandfathered at version 1 by migration 2, without the reward.
+	Onboarding: Onboarding,
 	Entitlements: { [string]: LedgerEntry },
 	Settings: { [string]: any },
 }
 
+export type Onboarding = {
+	TutorialVersionCompleted: number, -- 0 = never completed
+	TutorialRewardVersionClaimed: number, -- 0 = no tutorial reward claimed
+	FirstMonsterChoice: string?, -- the monster picked in the Monster Hall (presentation only)
+	CompletedAt: number, -- server time of completion, 0 if never
+	Grandfathered: boolean, -- marked complete by migration (existed before the tutorial)
+}
+
 local ProfileSchema = {}
 
-ProfileSchema.VERSION = 1
+ProfileSchema.VERSION = 2
 ProfileSchema.MATCH_HISTORY_LIMIT = 20 -- TUNABLE
 
 function ProfileSchema.newStatBlock(): StatBlock
@@ -154,6 +167,13 @@ function ProfileSchema.default(): Profile
 		},
 		Beginner = { Graduated = false, GraduatedAt = 0, MatchesPlayed = 0 },
 		Tutorial = { Completed = false, Steps = {} },
+		Onboarding = {
+			TutorialVersionCompleted = 0,
+			TutorialRewardVersionClaimed = 0,
+			FirstMonsterChoice = nil,
+			CompletedAt = 0,
+			Grandfathered = false,
+		},
 		Entitlements = {},
 		Settings = {},
 	}

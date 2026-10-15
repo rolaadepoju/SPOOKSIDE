@@ -25,6 +25,7 @@ export type Source =
 	| "unlock"
 	| "milestone"
 	| "shop"
+	| "tutorial"
 
 export type Rewards = {
 	xp: number?,
@@ -52,6 +53,7 @@ local SOURCES: { [string]: boolean } = {
 	unlock = true,
 	milestone = true,
 	shop = true, -- cosmetics bought with Coins (Meta/CoinSpend)
+	tutorial = true, -- the one-time First Knock welcome reward (Onboarding/Onboarding)
 }
 
 local RewardLedger = {}

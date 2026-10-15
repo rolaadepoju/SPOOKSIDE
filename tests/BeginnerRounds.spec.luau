@@ -105,7 +105,7 @@ return {
 	end,
 
 	["a Level 5 crossing waits for the round to close, then the gap sends the graduate to the Hub"] = function()
-		local profile = ProfileSchema.default()
+		local profile = Fixtures.onboarded(ProfileSchema.default())
 		profile.Progression.Level = 4
 		profile.Progression.XP = Progression.xpToNext(4) - 1
 		profile.Progression.LifetimeXP = Progression.totalXpFor(4) + profile.Progression.XP

@@ -19,7 +19,8 @@ local Session = {}
 
 Session.player = Players.LocalPlayer
 
--- "Router" | "Beginner" | "Hub" | "Match" | "" (a place outside PlaceConfig, e.g. a test place).
+-- "Router" | "Tutorial" | "Beginner" | "Hub" | "Match" | "" (a place outside PlaceConfig, e.g. a
+-- test place).
 function Session.role(): string
 	local role = ReplicatedStorage:GetAttribute("PlaceRole")
 	if role == nil then

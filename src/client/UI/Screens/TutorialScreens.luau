@@ -1,0 +1,667 @@
+--!strict
+-- The First Knock's screens on a Tutorial place (docs/tutorial/THE_FIRST_KNOCK.md). World-led and
+-- minimal: the real Keep HUD (Match/KeepHud: the action buttons on touch, the objective plaque
+-- once the pumpkin lessons start, the score strip only in the final test), one objective slip
+-- with the real input glyph (UX/FirstKnockView words, UX/UiLayout.firstKnock rects), a short
+-- arrival title, stamps for finished beats, the welcome reward sheet (Ink/RewardArtifacts) and the
+-- gate notice ("Try again" after a failed transfer). No sidebar, no checklist.
+--
+-- Everything shown comes from the server: the player's own PlayerGui.SpkData.FirstKnock view
+-- (Tutorial/FirstKnockService), the world state on workspace.Map.FirstKnock and the pumpkin's
+-- replicated attributes. The client's position only picks which line to show (near the door, at
+-- a display); every decision is the server's. Requests: tutorial.pickMonster (CHOOSE at a door)
+-- and tutorial.leave ("Try again"), both checked by the server.
+
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Catalog = Shared:WaitForChild("Catalog")
+local AttackCatalog = require(Catalog:WaitForChild("AttackCatalog"))
+local MonsterCatalog = require(Catalog:WaitForChild("MonsterCatalog"))
+local UX = Shared:WaitForChild("UX")
+local FirstKnockView = require(UX:WaitForChild("FirstKnockView"))
+local UiLayout = require(UX:WaitForChild("UiLayout"))
+local Tutorial = Shared:WaitForChild("Tutorial")
+local FirstKnockFlow = require(Tutorial:WaitForChild("FirstKnockFlow"))
+local Layout = require(Tutorial:WaitForChild("FirstKnockLayout"))
+
+local UI = script.Parent.Parent
+local Theme = require(UI.Theme)
+local Kit = require(UI.Kit)
+local Session = require(UI.Session)
+local Ink = UI:WaitForChild("Ink")
+local Shapes = require(Ink.Shapes)
+local Controls = require(Ink.Controls)
+local Pieces = require(Ink.Pieces)
+local Type = require(Ink.Type)
+local Glyphs = require(Ink.Glyphs)
+local Motion = require(Ink.Motion)
+local RewardArtifacts = require(Ink.RewardArtifacts)
+local KeepHud = require(script.Parent:WaitForChild("Match"):WaitForChild("KeepHud"))
+local SettingsPanel = require(script.Parent.SettingsPanel)
+local TravelCard = require(script.Parent.TravelCard)
+local FirstKnockPresentation = require(
+	UI.Parent
+		:WaitForChild("Presentation")
+		:WaitForChild("Cinematic")
+		:WaitForChild("FirstKnockPresentation")
+)
+
+local TutorialScreens = {}
+
+TutorialScreens.DATA = "FirstKnock"
+TutorialScreens.TICK = 0.1 -- seconds between reads of the published view (no per-frame UI work)
+TutorialScreens.REWARD_SECONDS = 5.5 -- the sheet closes itself before the town gate opens
+
+local gui: ScreenGui
+local root: Frame
+local hudFolder: Folder
+local hud: KeepHud.Mounted
+local slip: Shapes.Shape
+local slipRow: Frame
+local lineLabel: TextLabel
+local asideLabel: TextLabel
+local glyph: Glyphs.Cap? = nil
+local glyphAction: string? = nil
+local choose: Controls.Button
+local chooseFor: string? = nil
+local chooseWidth = 170
+local slipRest = UDim2.new() -- the slip's laid-out position (a settle always lands here)
+local slipStage = ""
+local notice: Frame? = nil
+local rewardLayer: Frame? = nil
+local rewardShown = false
+local titleShown = false
+local lastStage = ""
+local lastRaw = ""
+local view: { [string]: any }? = nil
+local resetAllowed: boolean? = nil
+local leaving = false
+
+local function myPosition(): Vector3?
+	local body = Session.player.Character
+	local rootPart = body and body:FindFirstChild("HumanoidRootPart")
+	return if rootPart and rootPart:IsA("BasePart") then rootPart.Position else nil
+end
+
+local function pumpkin(): BasePart?
+	for _, tagged in CollectionService:GetTagged("SpikeObjective") do
+		if tagged:IsA("BasePart") then
+			return tagged
+		end
+	end
+	return nil
+end
+
+local function worldState(): Instance?
+	local map = workspace:FindFirstChild("Map")
+	return map and map:FindFirstChild("FirstKnock")
+end
+
+local function attackName(): string?
+	local body = Session.player.Character
+	local attack = body and body:GetAttribute("atk")
+	local def = if typeof(attack) == "string" then AttackCatalog.get(attack) else nil
+	return if def then def.displayName else nil
+end
+
+-- Roblox's Reset Character: off for the reward and the gate (the server locks those stages).
+local function setReset(allowed: boolean)
+	if resetAllowed == allowed then
+		return
+	end
+	local ok = pcall(function()
+		StarterGui:SetCore("ResetButtonCallback", allowed)
+	end)
+	if ok then
+		resetAllowed = allowed
+	end
+end
+
+-- The objective slip ----------------------------------------------------------------------------
+
+local function buildSlip()
+	slip = Shapes.new({
+		kind = "slip",
+		material = "paperRaised",
+		parent = root,
+		size = UDim2.fromOffset(780, 88),
+		name = "ObjectiveSlip",
+		plate = "m",
+		padding = 10,
+		tilt = -0.6,
+	})
+	slipRow = Instance.new("Frame")
+	slipRow.Name = "Row"
+	slipRow.BackgroundTransparency = 1
+	slipRow.Size = UDim2.new(1, -16, 0, 44)
+	slipRow.Position = UDim2.fromOffset(8, 4)
+	slipRow.Parent = slip.content
+	Pieces.list(slipRow, 12, true, Enum.HorizontalAlignment.Center)
+	lineLabel = Type.label({
+		parent = slipRow,
+		text = "",
+		role = Theme.type.screen,
+		size = 30,
+		color = Theme.text.onPaper,
+		box = UDim2.fromScale(0, 1),
+		order = 2,
+		name = "Line",
+	})
+	lineLabel.AutomaticSize = Enum.AutomaticSize.X
+	asideLabel = Type.label({
+		parent = slip.content,
+		text = "",
+		role = Theme.type.caption,
+		size = 17,
+		color = Theme.text.onPaperSecondary,
+		align = Enum.TextXAlignment.Center,
+		box = UDim2.new(1, -16, 0, 22),
+		position = UDim2.fromOffset(8, 50),
+		name = "Aside",
+	})
+	choose = Controls.button({
+		parent = root,
+		text = "Choose",
+		style = "candle",
+		small = true,
+		name = "Choose",
+		onClick = function()
+			local monster = chooseFor
+			if monster then
+				task.spawn(Session.request, "tutorial.pickMonster", { monster = monster })
+			end
+		end,
+	})
+	choose.holder.Visible = false
+	Kit.layout(root, slip.holder, function(canvas)
+		local rects = UiLayout.firstKnock(canvas)
+		Kit.place(slip.holder, rects.slip)
+		slipRest = slip.holder.Position
+		Kit.place(choose.holder, rects.choose)
+		chooseWidth = rects.choose.w
+		lineLabel.TextSize = math.min(rects.lineSize, 40)
+	end)
+	slip.holder.Visible = false
+end
+
+local function setGlyph(action: string?)
+	if action == glyphAction then
+		return
+	end
+	glyphAction = action
+	if glyph then
+		glyph.holder:Destroy()
+		glyph = nil
+	end
+	if action then
+		local cap = Glyphs.cap(slipRow, action, 36)
+		cap.holder.LayoutOrder = 1
+		glyph = cap
+	end
+end
+
+local function touchAside(action: string?): string?
+	if not action or Glyphs.mode() ~= "touch" then
+		return nil
+	end
+	local labels: { [string]: string } =
+		{ GrabThrow = "the Grab button", MonsterAttack = "your attack button", Dash = "Dash" }
+	return "Tap " .. (labels[action] or "the button")
+end
+
+local function showSlip(prompt: FirstKnockView.Prompt?, stage: string)
+	if not prompt then
+		slip.holder.Visible = false
+		return
+	end
+	lineLabel.Text = prompt.line
+	setGlyph(prompt.action)
+	local aside = prompt.aside or touchAside(prompt.action)
+	asideLabel.Text = aside or ""
+	asideLabel.Visible = aside ~= nil
+	local wasHidden = not slip.holder.Visible
+	slip.holder.Visible = true
+	-- A new beat (or the slip coming back) drops it in; line changes within a beat just swap the
+	-- words. The settle always starts from the laid-out rest, so repeats never walk the slip away.
+	if wasHidden or stage ~= slipStage then
+		slipStage = stage
+		slip.holder.Position = slipRest
+		Motion.paperSettle(slip.holder, -0.6)
+	end
+end
+
+-- Arrival title and stamps ----------------------------------------------------------------------
+
+local function showTitle()
+	if titleShown then
+		return
+	end
+	titleShown = true
+	FirstKnockPresentation.play("Tutorial_Arrival")
+	local holder = Instance.new("Frame")
+	holder.Name = "Title"
+	holder.BackgroundTransparency = 1
+	holder.Parent = root
+	Kit.layout(root, holder, function(canvas)
+		Kit.place(holder, UiLayout.firstKnock(canvas).title)
+	end)
+	local title = Type.label({
+		parent = holder,
+		text = FirstKnockView.TITLE,
+		role = Theme.type.hero,
+		color = Theme.palette.candleBright,
+		align = Enum.TextXAlignment.Center,
+		box = UDim2.new(1, 0, 0, 96),
+		scaled = true,
+		shadow = true,
+	})
+	title.TextTransparency = 1
+	Motion.fade(title, { TextTransparency = 0 }, 0.8)
+	task.delay(1.2, FirstKnockPresentation.igniteLanterns)
+	task.delay(4, function()
+		Motion.fade(title, { TextTransparency = 1 }, 1)
+		task.delay(1.1, function()
+			holder:Destroy()
+		end)
+	end)
+end
+
+local function stampFinished(stage: string)
+	local text = FirstKnockView.stamp(stage)
+	if not text then
+		return
+	end
+	local stamp = Pieces.stamp({
+		parent = root,
+		text = text,
+		tone = "candle",
+		size = 34,
+		tilt = -5,
+		position = UDim2.fromScale(0.5, 0.36),
+		anchor = Vector2.new(0.5, 0.5),
+		name = "BeatStamp",
+	})
+	task.delay(1.3, function()
+		stamp:Destroy()
+	end)
+end
+
+-- The welcome reward ----------------------------------------------------------------------------
+
+local function closeReward()
+	local layer = rewardLayer
+	rewardLayer = nil
+	if layer then
+		Kit.closeModal("firstKnockReward")
+		layer:Destroy()
+	end
+end
+
+local function showReward(rewards: { [string]: number }, paid: boolean, monster: string?)
+	if rewardShown then
+		return
+	end
+	rewardShown = true
+	FirstKnockPresentation.play("Tutorial_Reward")
+	local layer = Instance.new("Frame")
+	layer.Name = "WelcomeReward"
+	layer.BackgroundTransparency = 1
+	layer.Size = UDim2.fromScale(1, 1)
+	layer.ZIndex = 40
+	layer.Parent = root
+	rewardLayer = layer
+	Kit.backdrop(layer, Theme.alpha.scrimResults)
+	local sheet = Shapes.new({
+		kind = "sheet",
+		material = "night",
+		parent = layer,
+		size = UDim2.fromOffset(1040, 600),
+		name = "Sheet",
+		plate = "night",
+		padding = 24,
+	})
+	Kit.layout(root, layer, function(canvas)
+		Kit.place(sheet.holder, UiLayout.firstKnock(canvas).sheet)
+	end)
+	local content = sheet.content
+	Type.label({
+		parent = content,
+		text = FirstKnockView.REWARD_KICKER,
+		role = Theme.type.kicker,
+		color = Theme.text.onNightSecondary,
+		align = Enum.TextXAlignment.Center,
+		box = UDim2.new(1, 0, 0, 20),
+		position = UDim2.fromOffset(0, 6),
+	})
+	Type.label({
+		parent = content,
+		text = FirstKnockView.REWARD_TITLE,
+		role = Theme.type.title,
+		color = Theme.palette.candleBright,
+		align = Enum.TextXAlignment.Center,
+		box = UDim2.new(1, 0, 0, 56),
+		position = UDim2.fromOffset(0, 30),
+		scaled = true,
+		shadow = true,
+	})
+	local tiles = Instance.new("Frame")
+	tiles.Name = "Tiles"
+	tiles.BackgroundTransparency = 1
+	tiles.Size = UDim2.new(1, 0, 0, 260)
+	tiles.Position = UDim2.fromOffset(0, 100)
+	tiles.Parent = content
+	Pieces.list(tiles, 28, true, Enum.HorizontalAlignment.Center).VerticalAlignment =
+		Enum.VerticalAlignment.Top
+	local shrink = Instance.new("UIScale")
+	shrink.Parent = tiles
+	Kit.whenCompact(root, layer, function(compact)
+		shrink.Scale = if compact then 0.72 else 1
+	end)
+	local entries: { { kind: string, label: string, amount: number } } = {}
+	if paid then
+		if (rewards.coins or 0) > 0 then
+			table.insert(entries, { kind = "coins", label = "Coins", amount = rewards.coins })
+		end
+		if (rewards.xp or 0) > 0 then
+			table.insert(entries, { kind = "xp", label = "XP", amount = rewards.xp })
+		end
+	end
+	if monster then
+		table.insert(entries, { kind = "mastery", label = "Your first monster", amount = 0 })
+	end
+	for index, entry in entries do
+		local slot = Instance.new("Frame")
+		slot.Name = entry.kind
+		slot.BackgroundTransparency = 1
+		slot.Size = UDim2.fromOffset(220, 250)
+		slot.LayoutOrder = index
+		slot.Parent = tiles
+		local artifact, amountSlot, set =
+			RewardArtifacts.new(slot, entry.kind, entry.label, monster)
+		if entry.kind == "mastery" then
+			local def = monster and MonsterCatalog.get(monster)
+			set(if def then string.upper(def.displayName) else "")
+		else
+			set("+0")
+			local target = entry.amount
+			Motion.paperSettle(
+				artifact,
+				({ -3, 2.5, -1.5 })[index] or 0,
+				(index - 1) * 0.2,
+				function()
+					Motion.count(amountSlot, 0, target, function(n: number)
+						local text = string.format("+%d", math.floor(n + 0.5))
+						set(text)
+						return text
+					end)
+				end
+			)
+		end
+	end
+	Type.label({
+		parent = content,
+		text = if paid
+			then "Every monster is yours to try in town. Change any time in the Locker."
+			else "Welcome back. Every monster is yours to try in town.",
+		role = Theme.type.body,
+		color = Theme.text.onNightSecondary,
+		align = Enum.TextXAlignment.Center,
+		box = UDim2.new(1, 0, 0, 26),
+		position = UDim2.new(0, 0, 1, -108),
+		wrap = true,
+	})
+	local onward = Controls.button({
+		parent = content,
+		text = "On to town",
+		style = "candle",
+		size = UDim2.fromOffset(260, 60),
+		position = UDim2.new(0.5, 0, 1, -64),
+		anchor = Vector2.new(0.5, 0),
+		glyph = "confirm",
+		name = "OnToTown",
+		onClick = closeReward,
+	})
+	Kit.openModal("firstKnockReward", closeReward, layer)
+	Kit.focus(onward.button)
+	Motion.paperSettle(sheet.holder, -0.8)
+	task.delay(TutorialScreens.REWARD_SECONDS, function()
+		if rewardLayer == layer then
+			closeReward()
+		end
+	end)
+end
+
+-- The gate notice ("Try again") -----------------------------------------------------------------
+
+local function closeNotice()
+	local frame = notice
+	notice = nil
+	if frame then
+		Kit.closeModal("firstKnockGate")
+		frame:Destroy()
+	end
+end
+
+local function tryAgain()
+	if leaving then
+		return
+	end
+	leaving = true
+	local reply = Session.request("tutorial.leave", {})
+	if reply and reply.ok then
+		closeNotice()
+		TravelCard.show(FirstKnockView.LEAVING)
+	end
+	task.delay(2, function()
+		leaving = false
+	end)
+end
+
+local function showNotice()
+	if notice then
+		return
+	end
+	local frame = Instance.new("Frame")
+	frame.Name = "GateNotice"
+	frame.BackgroundTransparency = 1
+	frame.Size = UDim2.fromScale(1, 1)
+	frame.ZIndex = 45
+	frame.Parent = root
+	notice = frame
+	local card = Shapes.new({
+		kind = "panel",
+		material = "night",
+		parent = frame,
+		size = UDim2.fromOffset(760, 160),
+		name = "Card",
+		plate = "night",
+		padding = 16,
+	})
+	local line = Type.label({
+		parent = card.content,
+		text = FirstKnockView.GATE_FAILED,
+		role = Theme.type.screen,
+		color = Theme.text.onNight,
+		align = Enum.TextXAlignment.Center,
+		box = UDim2.new(1, 0, 0, 40),
+		position = UDim2.fromOffset(0, 8),
+		scaled = true,
+		shadow = true,
+	})
+	local _ = line
+	local button = Controls.button({
+		parent = frame,
+		text = FirstKnockView.TRY_AGAIN,
+		style = "candle",
+		glyph = "confirm",
+		name = "TryAgain",
+		onClick = tryAgain,
+	})
+	Kit.layout(root, frame, function(canvas)
+		local rects = UiLayout.firstKnock(canvas)
+		Kit.place(card.holder, rects.notice)
+		Kit.place(button.holder, rects.noticeButton)
+	end)
+	Kit.openModal("firstKnockGate", nil, frame)
+	Kit.focus(button.button)
+	Motion.paperSettle(card.holder, 0.6)
+end
+
+-- The published view -> what shows ---------------------------------------------------------------
+
+local function syncHud(current: { [string]: any }, stage: string)
+	local index = FirstKnockFlow.indexOf(stage :: any)
+	-- The objective plaque while the pumpkin is in play: its lessons and the final test.
+	local pumpkinInPlay = (
+		index >= FirstKnockFlow.indexOf("GRAB") and index <= FirstKnockFlow.indexOf("LIT_FUSE")
+	) or stage == "FINAL_TEST"
+	local final = stage == "FINAL_TEST" and current.running == true
+	if hud.setSections then
+		hud.setSections(final, pumpkinInPlay)
+	end
+	local part = pumpkin()
+	local holder = part and part:GetAttribute("holder")
+	hudFolder:SetAttribute("Carrier", if typeof(holder) == "number" then holder else 0)
+	local state = worldState()
+	local endsAt = state and state:GetAttribute("FinalEndsAt")
+	hudFolder:SetAttribute("PhaseEndsAt", if typeof(endsAt) == "number" then endsAt else 0)
+	local scores = hudFolder:FindFirstChild("Scores") :: StringValue
+	local encoded = if final
+		then string.format('[{"u":%d,"s":%d}]', Session.player.UserId, current.score or 0)
+		else "[]"
+	if scores.Value ~= encoded then
+		scores.Value = encoded
+	end
+end
+
+local function facts(current: { [string]: any }, stage: string): FirstKnockView.Facts
+	local position = myPosition()
+	local at = if position then { x = position.X, y = position.Y, z = position.Z } else nil
+	local display = if at and stage == "MONSTER_CHOICE" then Layout.displayAt(at) else nil
+	local def = if display then MonsterCatalog.get(display.monster) else nil
+	local part = pumpkin()
+	local holder = part and part:GetAttribute("holder")
+	local fuse = part and part:GetAttribute("fuse")
+	local state = worldState()
+	local gate = state and state:GetAttribute("Dash")
+	return {
+		stage = stage,
+		carrying = holder == Session.player.UserId,
+		fuse = if typeof(fuse) == "number" then fuse else 0,
+		nearDoor = at ~= nil and Layout.atDoor(at),
+		knocked = current.door == "answering",
+		gate = if typeof(gate) == "string" then gate else nil,
+		display = if display then display.monster else nil,
+		displayName = if def then def.displayName else nil,
+		attackName = attackName(),
+		cue = current.cue,
+		running = current.running == true,
+		transfer = current.transfer,
+		completion = current.completion,
+	}
+end
+
+local function update()
+	local raw = Session.rawData(TutorialScreens.DATA)
+	if raw ~= lastRaw then
+		lastRaw = raw
+		view = Session.data(TutorialScreens.DATA)
+	end
+	local current = view
+	if not current then
+		return
+	end
+	if current.mode == "leaving" then
+		TravelCard.show(FirstKnockView.LEAVING)
+		slip.holder.Visible = false
+		return
+	elseif current.mode == "waiting" then
+		TravelCard.show("Opening your own door…")
+		slip.holder.Visible = false
+		return
+	end
+	local stage = current.stage :: string
+	if stage == "ARRIVAL" then
+		showTitle()
+	elseif not titleShown then
+		titleShown = true -- a respawn or late attach past the arrival: no title again
+	end
+	if stage ~= lastStage then
+		if lastStage ~= "" then
+			stampFinished(lastStage)
+		end
+		lastStage = stage
+	end
+	setReset(current.resetLocked ~= true)
+	syncHud(current, stage)
+	if current.rewards and (stage == "GATE_OPEN" or stage == "COMPLETE") then
+		showReward(current.rewards, current.paid == true, current.monster)
+	end
+	local transfer = current.transfer
+	if transfer == "failed" then
+		TravelCard.hide()
+		showNotice()
+	elseif transfer == "sending" then
+		closeNotice()
+		TravelCard.show(FirstKnockView.LEAVING)
+	end
+	local fact = facts(current, stage)
+	local prompt = if rewardLayer or notice then nil else FirstKnockView.prompt(fact)
+	showSlip(prompt, stage)
+	chooseFor = fact.display
+	local choosing = prompt ~= nil and fact.display ~= nil
+	choose.holder.Visible = choosing
+	-- The line makes room for CHOOSE inside the slip.
+	slipRow.Size = UDim2.new(1, if choosing then -(chooseWidth + 32) else -16, 0, 44)
+end
+
+function TutorialScreens.start()
+	gui = Kit.screen("SpooksideFirstKnock", 25)
+	root = Kit.root(gui)
+	hudFolder = Instance.new("Folder")
+	hudFolder.Name = "HudState"
+	local scores = Instance.new("StringValue")
+	scores.Name = "Scores"
+	scores.Value = "[]"
+	scores.Parent = hudFolder
+	hudFolder:SetAttribute("Carrier", 0)
+	hudFolder:SetAttribute("PhaseEndsAt", 0)
+	hudFolder.Parent = gui
+	hud = KeepHud.mount(root, hudFolder, function()
+		SettingsPanel.open()
+	end, { tips = false })
+	if hud.setSections then
+		hud.setSections(false, false)
+	end
+	buildSlip()
+	Session.on("tutorialReward", function(data: any)
+		if typeof(data) == "table" and typeof(data.rewards) == "table" then
+			showReward(data.rewards, data.paid == true, data.monster)
+		end
+	end)
+	Session.on("teleportFailed", function()
+		local current = view
+		if
+			current
+			and current.mode == "run"
+			and FirstKnockFlow.indexOf(current.stage) >= FirstKnockFlow.indexOf("GATE_OPEN")
+		then
+			TravelCard.hide()
+			showNotice()
+		end
+	end)
+	task.spawn(function()
+		while gui.Parent do
+			local ok, problem = pcall(update)
+			if not ok then
+				warn("[FirstKnock] screens: " .. tostring(problem))
+			end
+			task.wait(TutorialScreens.TICK)
+		end
+	end)
+end
+
+return TutorialScreens

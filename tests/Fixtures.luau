@@ -5,6 +5,15 @@ local MatchResult = require(ReplicatedStorage.Shared.Match.MatchResult)
 
 local Fixtures = {}
 
+-- A returning player's profile: The First Knock is done (Onboarding version 1), so routing goes
+-- by level exactly as before the tutorial existed. Returns the same profile.
+function Fixtures.onboarded<T>(profile: T): T
+	local onboarding = (profile :: any).Onboarding
+	onboarding.TutorialVersionCompleted = 1
+	onboarding.TutorialRewardVersionClaimed = 1
+	return profile
+end
+
 function Fixtures.entry(userId: number, overrides: { [string]: any }?): MatchResult.Entry
 	local entry: { [string]: any } = {
 		userId = userId,

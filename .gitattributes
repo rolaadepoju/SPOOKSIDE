@@ -18,3 +18,7 @@ art/renders/**/*.jpg filter=lfs diff=lfs merge=lfs -text
 # Studio review captures and clips (docs/ui/runtime-validation/studio-review) are binary media.
 docs/ui/runtime-validation/studio-review/**/*.png filter=lfs diff=lfs merge=lfs -text
 docs/ui/runtime-validation/studio-review/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+# Review renders, Studio captures and clips for art and the tutorial are binary media.
+docs/art/review/**/*.png filter=lfs diff=lfs merge=lfs -text
+docs/tutorial/runtime-review/**/*.png filter=lfs diff=lfs merge=lfs -text
+docs/tutorial/runtime-review/**/*.mp4 filter=lfs diff=lfs merge=lfs -text

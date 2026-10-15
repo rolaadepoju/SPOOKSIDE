@@ -44,6 +44,8 @@ export type Intent =
 	| "casual.playAgain"
 	| "tutorial.introSeen"
 	| "tutorial.skip"
+	| "tutorial.pickMonster"
+	| "tutorial.leave"
 
 type FieldKind = "id" | "userId" | "code" | "int" | "enum" | "table" | "text" | "bool"
 
@@ -124,6 +126,12 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 	-- Players already past the Beginner levels (graduated or Level 5+) may mark the First Haunt
 	-- done without playing it (FTUE_AND_BEGINNER §1, TutorialFlow.canSkip); never first-timers.
 	["tutorial.skip"] = {},
+	-- The First Knock (Tutorial place only): the Monster Hall choice. Accepted only while the
+	-- server's tutorial stage is the monster choice; validated against the live launch roster.
+	["tutorial.pickMonster"] = { monster = { kind = "id", max = 64 } },
+	-- The First Knock: walk through the open gate again after a failed transfer ("Try again").
+	-- Refused until the server has committed the tutorial completion.
+	["tutorial.leave"] = {},
 	["report.submit"] = {
 		targetUserId = { kind = "userId" },
 		category = { kind = "id", max = 32 },

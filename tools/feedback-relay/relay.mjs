@@ -31,7 +31,7 @@ export const CATEGORIES = Object.freeze({
   other: { label: "Other", color: 0xa8977d },
 });
 
-const ROLES = new Set(["Router", "Beginner", "Hub", "Match"]); // PlayerRouting.PlaceRole
+const ROLES = new Set(["Router", "Tutorial", "Beginner", "Hub", "Match"]); // PlayerRouting.PlaceRole
 const ENVIRONMENTS = new Set(["private-test", "production", "studio"]);
 const INPUTS = new Set(["keyboard", "gamepad", "touch"]);
 const PLATFORMS = new Set(["desktop", "console", "mobile"]);

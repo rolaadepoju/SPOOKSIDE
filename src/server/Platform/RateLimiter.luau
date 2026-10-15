@@ -34,6 +34,8 @@ RateLimiter.DEFAULT_POLICIES = table.freeze({
 	-- Runtime remotes (Remotes.luau via MatchService)
 	loadout = table.freeze({ burst = 5, perMinute = 60 }),
 	settings = table.freeze({ burst = 3, perMinute = 30 }),
+	-- The First Knock's pick and leave: generous for a real player, cheap to refuse when spammed.
+	tutorial = table.freeze({ burst = 4, perMinute = 30 }),
 } :: { [string]: Policy })
 
 function RateLimiter.new(policies: { [string]: Policy }?): Limiter

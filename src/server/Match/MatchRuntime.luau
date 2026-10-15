@@ -66,24 +66,40 @@ local function prepareMap(map: Instance)
 	print(string.format("[Map] %s markers checked: %d problem(s)", mapId :: string, #problems))
 end
 
--- Readies `map` for play and starts the match service (with a Hub host on a Hub).
-function MatchRuntime.mount(map: Instance, kind: MatchTypes.MatchType?, host: MatchService.Host?)
+-- Readies `map` for play without a match: the lighting profile and marker check, the collision
+-- groups, the gameplay body template, the pumpkin and the authoritative simulation. The First Knock
+-- (Tutorial/FirstKnockService) uses this alone: the real mechanics, no match service, no settlement;
+-- `adjust` lets it replace the map's spawn rules (its checkpoints) before the simulation starts.
+function MatchRuntime.mountWorld(map: Instance, adjust: ((world: Simulation.World) -> ())?)
 	prepareMap(map)
 	registerCollisionGroups()
 	CharacterService.installTemplate()
 	PumpkinSpawner.spawn(map)
-	Simulation.init(MapWorld.fromMap(map, "keep_the_pumpkin"))
+	local world = MapWorld.fromMap(map, "keep_the_pumpkin")
+	if adjust then
+		adjust(world)
+	end
+	Simulation.init(world)
+end
+
+-- Readies `map` for play and starts the match service (with a Hub host on a Hub).
+function MatchRuntime.mount(map: Instance, kind: MatchTypes.MatchType?, host: MatchService.Host?)
+	MatchRuntime.mountWorld(map)
 	MatchService.start(map, kind, host)
 end
 
+export type LoadoutSource = (userId: number) -> { monster: string, attack: string, skin: string }
+
 -- Every player's body from now on: `bodyFor` decides at each spawn. Players already here respawn
--- once, as the gameplay template (they spawned before it existed).
-function MatchRuntime.bindBodies(bodyFor: (userId: number) -> Body)
+-- once, as the gameplay template (they spawned before it existed). `loadoutFor` defaults to the
+-- match service's resolution (the saved profile loadout, validated).
+function MatchRuntime.bindBodies(bodyFor: (userId: number) -> Body, loadoutFor: LoadoutSource?)
+	local resolve: LoadoutSource = loadoutFor or MatchService.loadoutFor
 	local function onPlayerAdded(player: Player)
 		InputContexts.build(player, RunService:IsStudio())
 		local function onCharacter(character: Model)
 			local userId = player.UserId
-			local loadout = MatchService.loadoutFor(userId)
+			local loadout = resolve(userId)
 			if bodyFor(userId) == "social" then
 				CharacterService.prepareSocial(character, loadout.monster, loadout.skin)
 			else

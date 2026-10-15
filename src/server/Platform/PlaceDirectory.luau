@@ -20,13 +20,16 @@ local Ports = require(script.Parent.Ports)
 
 local PlaceDirectory = {}
 
-PlaceDirectory.ROLES = table.freeze({ "Router", "Beginner", "Hub", "Match" })
+PlaceDirectory.ROLES = table.freeze({ "Router", "Beginner", "Hub", "Match", "Tutorial" })
 
-local KNOWN: { [string]: boolean } = { Router = true, Beginner = true, Hub = true, Match = true }
+local KNOWN: { [string]: boolean } =
+	{ Router = true, Beginner = true, Hub = true, Match = true, Tutorial = true }
 
 -- The places each player-facing flow needs.
 local FLOWS: { [string]: { string } } = {
-	arrival = { "Router", "Beginner", "Hub" }, -- Router sends 1-4 to Beginner, 5+ to the Hub
+	-- Router sends first-time players to the Tutorial, then 1-4 to Beginner, 5+ to the Hub.
+	arrival = { "Router", "Tutorial", "Beginner", "Hub" },
+	tutorial = { "Tutorial", "Beginner", "Hub" }, -- the First Knock and its hand-off
 	beginner = { "Beginner", "Hub" }, -- Beginner place plus the graduation hand-off
 	casual = { "Hub", "Match" },
 	ranked = { "Hub", "Match" },
@@ -93,6 +96,12 @@ function PlaceDirectory.hostsPublicCasual(role: string?): boolean
 	return role == "Hub"
 end
 
+-- Whether a server of `role` runs the First Knock (docs/tutorial/THE_FIRST_KNOCK.md): the solo
+-- tutorial world with the real gameplay simulation but no match (no MatchService, no settlement).
+function PlaceDirectory.runsTutorial(role: string?): boolean
+	return role == "Tutorial"
+end
+
 -- One universe's place setup (Roblox/PlaceConfig entry).
 export type Environment = {
 	name: string, -- "private-dev" today; "production" once the public experience exists
@@ -105,7 +114,7 @@ export type Environment = {
 	devMinPlayers: number?,
 }
 
-local INERT = table.freeze({ Router = 0, Beginner = 0, Hub = 0, Match = 0 })
+local INERT = table.freeze({ Router = 0, Beginner = 0, Hub = 0, Match = 0, Tutorial = 0 })
 
 -- The environment of the universe `gameId`, or nil when it has none (Studio's unpublished places
 -- report GameId 0) or the entry is malformed (refused whole, like a malformed role table).

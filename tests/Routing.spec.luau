@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Expect = require(script.Parent.Expect)
+local Fixtures = require(script.Parent.Fixtures)
 
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local PlayerRouting = require(Shared.Routing.PlayerRouting)
@@ -10,7 +11,7 @@ local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RankedEligibility = require(Shared.Routing.RankedEligibility)
 
 local function profileAt(level: number, graduated: boolean?)
-	local profile = ProfileSchema.default()
+	local profile = Fixtures.onboarded(ProfileSchema.default())
 	profile.Progression.Level = level
 	profile.Beginner.Graduated = graduated == true
 	return profile

@@ -16,6 +16,7 @@
 export type Purpose =
 	"toHub"
 	| "toBeginner"
+	| "toTutorial"
 	| "casual"
 	| "ranked"
 	| "custom"
@@ -48,6 +49,17 @@ local OUTCOMES: { [string]: Outcome } = {
 		releaseQueue = false,
 		keepReconnect = false,
 		reservedDestination = false,
+	},
+	-- The First Knock: a reserved Tutorial server per player (it is solo). Nothing in the profile
+	-- changes on failure (completion is derived from the profile), so the Router simply routes
+	-- there again on its next attempt or the next join.
+	toTutorial = {
+		maxAttempts = 2,
+		releaseSeats = false,
+		excuseRanked = false,
+		releaseQueue = false,
+		keepReconnect = false,
+		reservedDestination = true,
 	},
 	graduation = {
 		maxAttempts = 3,

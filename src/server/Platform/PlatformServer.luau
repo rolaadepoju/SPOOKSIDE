@@ -40,7 +40,7 @@ export type CasualHost = Ports.CasualHost
 
 export type Server = {
 	ctx: Ports.Context,
-	role: string, -- this place's role: Router | Beginner | Hub | Match
+	role: string, -- this place's role: Router | Beginner | Hub | Match | Tutorial
 	live: LiveConfig.Config,
 	env: Environment,
 	limiter: RateLimiter.Limiter,
@@ -73,6 +73,9 @@ export type Server = {
 		closedAt: number?,
 	},
 	random: { NextInteger: (any, number, number) -> number },
+	-- Tutorial servers: each present player's First Knock session (Tutorial/TutorialSessions owns
+	-- the shape; kept loose here so the platform core does not depend on the tutorial).
+	tutorial: { sessions: { [number]: any } },
 }
 
 local PlatformServer = {}
@@ -120,6 +123,7 @@ function PlatformServer.new(
 		declined = nil,
 		refused = {},
 		random = random,
+		tutorial = { sessions = {} },
 	}
 	-- Cleanup when a teleport gives up (TeleportPolicy).
 	local coordinator = server.coordinator
@@ -147,7 +151,7 @@ function PlatformServer.new(
 		server.queued[userId] = nil
 		ctx.push.send(userId, "teleportFailed", { code = "TELEPORT_FAILED" })
 	end)
-	for _, purpose in { "reconnect", "toHub", "graduation", "results", "toBeginner" } do
+	for _, purpose in { "reconnect", "toHub", "graduation", "results", "toBeginner", "toTutorial" } do
 		TeleportCoordinator.onGiveUp(coordinator, purpose :: any, function(_pending, userId)
 			server.staging.players[userId] = nil
 			ctx.push.send(userId, "teleportFailed", { code = "TELEPORT_FAILED" })

@@ -15,10 +15,12 @@ local MatchRewardConfig = require(script.Parent.MatchRewardConfig)
 local MetaRewardConfig = require(script.Parent.MetaRewardConfig)
 local PassConfig = require(script.Parent.PassConfig)
 local Tuning = require(script.Parent.Tuning)
+local TutorialRewardConfig = require(script.Parent.TutorialRewardConfig)
 
 local EconomyConfig = {}
 
-EconomyConfig.VERSION = "econ-1-baseline-candidate"
+-- econ-2: adds the one-time First Knock welcome reward (TutorialRewardConfig, PLACEHOLDER).
+EconomyConfig.VERSION = "econ-2-baseline-candidate"
 
 EconomyConfig.DOMAINS = table.freeze({
 	AccountProgression = AccountProgression,
@@ -29,6 +31,7 @@ EconomyConfig.DOMAINS = table.freeze({
 	AttackEconomy = AttackEconomy,
 	ChallengeConfig = ChallengeConfig,
 	CosmeticPricing = CosmeticPricing,
+	TutorialRewardConfig = TutorialRewardConfig,
 } :: { [string]: any })
 
 local function checkAmounts(problems: { string }, label: string, value: any)
@@ -155,6 +158,21 @@ function EconomyConfig.validate(domains: { [string]: any }?): { string }
 	local floor = match.ENGAGEMENT.FLOOR
 	if floor <= 0 or floor > 1 or match.ENGAGEMENT.FULL < 1 then
 		table.insert(problems, "MatchRewardConfig: engagement FLOOR must be in (0, 1], FULL >= 1")
+	end
+
+	-- The tutorial welcome is a modest one-time gift: Coins and XP only (never Pass XP), inside
+	-- the per-claim ceiling, and never enough XP on its own to skip Level 1.
+	local welcome = d.TutorialRewardConfig.WELCOME
+	for field in welcome do
+		if field ~= "coins" and field ~= "xp" then
+			table.insert(problems, "TutorialRewardConfig: WELCOME may only pay coins and xp")
+		end
+	end
+	if (welcome.coins or 0) > d.MetaRewardConfig.CLAIM_MAX_COINS then
+		table.insert(problems, "TutorialRewardConfig: WELCOME coins exceed CLAIM_MAX_COINS")
+	end
+	if (welcome.xp or 0) >= account.LEVEL_TABLE[1] then
+		table.insert(problems, "TutorialRewardConfig: WELCOME xp must stay below one level")
 	end
 	return problems
 end

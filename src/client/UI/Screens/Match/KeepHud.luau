@@ -39,7 +39,18 @@ local Motion = require(Ink.Motion)
 
 local KeepHud = {}
 
-export type Mounted = { frame: Frame, destroy: () -> (), enableChoice: (() -> ())? }
+export type Mounted = {
+	frame: Frame,
+	destroy: () -> (),
+	enableChoice: (() -> ())?,
+	-- Shows or hides the score strip (YOU · timer · LEADER) and the objective plaque; the actions
+	-- and the Settings seal always stay. The First Knock reveals them as its lessons reach them.
+	setSections: ((strip: boolean, objective: boolean) -> ())?,
+}
+
+-- The First Knock (Screens/TutorialScreens) mounts the real HUD with its own contextual tips off:
+-- its one objective line does that job there.
+export type Options = { tips: boolean? }
 
 local tipCounts: { [string]: number } = {} -- the session's tip tally (first 3 triggers each)
 
@@ -104,7 +115,13 @@ local function plaque(parent: Instance, name: string): Shapes.Shape
 	return Pieces.plaque(parent, UDim2.fromOffset(150, 74), nil, nil, name)
 end
 
-function KeepHud.mount(root: Frame, folder: Folder, openSettings: () -> ()): Mounted
+function KeepHud.mount(
+	root: Frame,
+	folder: Folder,
+	openSettings: () -> (),
+	options: Options?
+): Mounted
+	local tipsOn = options == nil or options.tips ~= false
 	local frame = Instance.new("Frame")
 	frame.Name = "KeepHud"
 	frame.BackgroundTransparency = 1
@@ -233,6 +250,9 @@ function KeepHud.mount(root: Frame, folder: Folder, openSettings: () -> ()): Mou
 	})
 	local tipToken = 0
 	local function showTip(event: string)
+		if not tipsOn then
+			return
+		end
 		local text = KeepHudView.tip(event, tipCounts)
 		if not text then
 			return
@@ -401,9 +421,18 @@ function KeepHud.mount(root: Frame, folder: Folder, openSettings: () -> ()): Mou
 	-- Never a real key, so the first update always draws the plaque (even with no leader yet: "—").
 	local UNDRAWN = "<undrawn>"
 	local lastLeader = UNDRAWN
+	local lastAttack = attackName()
 	local function update()
 		if not alive then
 			return
+		end
+		-- The body's monster changed (The First Knock's Monster Hall pick): relabel the attack.
+		local attack = attackName()
+		if attack ~= lastAttack then
+			lastAttack = attack
+			if lastCanvas then
+				buildActions(lastCanvas)
+			end
 		end
 		local rows = Session.json(folder, "Scores") or {}
 		local carrier = folder:GetAttribute("Carrier")
@@ -500,7 +529,13 @@ function KeepHud.mount(root: Frame, folder: Folder, openSettings: () -> ()): Mou
 		end
 		frame:Destroy()
 	end
-	return { frame = frame, destroy = destroy, enableChoice = nil }
+	local function setSections(strip: boolean, objectiveOn: boolean)
+		you.holder.Visible = strip
+		timer.holder.Visible = strip
+		leader.holder.Visible = strip
+		objective.holder.Visible = objectiveOn
+	end
+	return { frame = frame, destroy = destroy, enableChoice = nil, setSections = setSections }
 end
 
 return KeepHud

@@ -1,4 +1,4 @@
-// Builds the four places of the PRIVATE dev universe ("SPOOKSIDE DEV - Platform Test") from the
+// Builds the five places of the PRIVATE dev universe ("SPOOKSIDE DEV - Platform Test") from the
 // project each role needs, and checks the builds before anyone publishes them (right map per role,
 // the place-role gate, Studio-only persistence off, and TextChatService as the chat system, which
 // the /spk developer commands need)
@@ -15,6 +15,8 @@
 //                                                    Router never starts a match
 //   Beginner            production-test.project.json + DevTestMap: the DEV GREYBOX YARD until the
 //                                                    First Haunt map exists
+//   Tutorial            default.project.json        The First Knock builds its own world at
+//                                                    runtime (Tutorial/FirstKnockWorld) from the kit
 //
 //   node tools/roblox/build-dev-places.mjs
 //
@@ -34,6 +36,7 @@ const ROLES = [
 	{ role: "Beginner", project: "production-test.project.json", devMap: true },
 	{ role: "Hub", project: "default.project.json", devMap: false },
 	{ role: "Match", project: "default.project.json", devMap: false },
+	{ role: "Tutorial", project: "default.project.json", devMap: false },
 ];
 
 const problems = [];
@@ -92,8 +95,11 @@ for (const { role, project, devMap } of ROLES) {
 	if (!chat || !chat[1].includes('<token name="ChatVersion">1</token>')) {
 		problems.push(`${role}: ${output} is not set to TextChatService`);
 	}
-	if (role === "Match" && !built.includes("<string name=\"Name\">MapKit2</string>")) {
+	if ((role === "Match" || role === "Tutorial") && !built.includes("<string name=\"Name\">MapKit2</string>")) {
 		problems.push(`${role}: ${output} lacks the Crooked Suburb kit (ServerStorage.MapKit2)`);
+	}
+	if (role === "Tutorial" && !built.includes("<string name=\"Name\">FirstKnockWorld</string>")) {
+		problems.push(`${role}: ${output} lacks The First Knock (Tutorial/FirstKnockWorld)`);
 	}
 	if (!built.includes("runsMatchRuntime")) {
 		problems.push(`${role}: ${output} lacks the place-role match gate`);

@@ -42,7 +42,7 @@ return {
 	["the scaffold's version-0 shape migrates and keeps coins"] = function()
 		local loaded = ProfileMigrations.load({ version = 0, coins = 250 })
 		Expect.equal(loaded.migratedFrom, 0)
-		Expect.equal(loaded.profile.Version, 1)
+		Expect.equal(loaded.profile.Version, ProfileSchema.VERSION)
 		Expect.equal(loaded.profile.Wallet.Coins, 250)
 	end,
 

@@ -45,9 +45,15 @@ export type SendResult = { ok: boolean, code: string? }
 -- Purposes that may only land on one public place role.
 local REQUIRED_ROLE: { [string]: string } = {
 	toBeginner = "Beginner",
+	toTutorial = "Tutorial",
 	toHub = "Hub",
 	graduation = "Hub",
 	results = "Hub",
+}
+
+-- Purposes whose reserved destination is not a Match server (default "Match").
+local RESERVED_ROLE: { [string]: string } = {
+	toTutorial = "Tutorial", -- The First Knock: one reserved Tutorial server per player
 }
 
 local TeleportCoordinator = {}
@@ -87,7 +93,7 @@ function TeleportCoordinator.validate(coordinator: Coordinator, request: Request
 	end
 	if outcome.reservedDestination then
 		if
-			role ~= "Match"
+			role ~= (RESERVED_ROLE[request.purpose] or "Match")
 			or typeof(request.target.accessCode) ~= "string"
 			or #request.target.accessCode == 0
 		then

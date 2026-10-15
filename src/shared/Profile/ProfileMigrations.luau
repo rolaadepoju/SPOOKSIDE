@@ -23,6 +23,21 @@ local MIGRATIONS: { (Raw) -> Raw } = {
 		end
 		return profile
 	end,
+	-- Version 2 adds Onboarding (the First Knock tutorial). Every profile that existed before the
+	-- tutorial shipped is grandfathered: marked complete at tutorial and reward version 1 so
+	-- existing players are never sent back through it. Nothing is paid: the tutorial reward is
+	-- granted only by completing the tutorial (Onboarding.completeAndReward), never by migration.
+	-- A genuinely new profile never runs this step (it is created at the current version).
+	[2] = function(old: Raw): Raw
+		old.Onboarding = {
+			TutorialVersionCompleted = 1,
+			TutorialRewardVersionClaimed = 1,
+			FirstMonsterChoice = nil,
+			CompletedAt = 0,
+			Grandfathered = true,
+		}
+		return old
+	end,
 }
 
 local function deepCopy(value: any): any

@@ -170,7 +170,7 @@ function Fakes.reservations()
 end
 
 function Fakes.places(roles: { [string]: number }?)
-	local map = roles or { Router = 100, Beginner = 101, Hub = 102, Match = 103 }
+	local map = roles or { Router = 100, Beginner = 101, Hub = 102, Match = 103, Tutorial = 104 }
 	return {
 		placeFor = function(role: string)
 			return map[role]
@@ -368,13 +368,25 @@ end
 -- Loaded profiles keyed by userId (the persistence layer's job in production).
 function Fakes.profiles(ProfileSchema: any)
 	local self: any = { loaded = {}, readOnly = {}, dirty = {}, commitFails = false, commits = 0 }
-	function self.add(userId: number, mutate: ((any) -> ())?)
+	-- A brand-new profile: it has not played The First Knock yet (routes to the Tutorial).
+	function self.addNew(userId: number, mutate: ((any) -> ())?)
 		local profile = ProfileSchema.default()
 		if mutate then
 			mutate(profile)
 		end
 		self.loaded[userId] = profile
 		return profile
+	end
+	-- A returning player: The First Knock is done (Onboarding version 1), so routing follows the
+	-- level exactly as before the tutorial existed. Most specs are about these players.
+	function self.add(userId: number, mutate: ((any) -> ())?)
+		return self.addNew(userId, function(profile)
+			profile.Onboarding.TutorialVersionCompleted = 1
+			profile.Onboarding.TutorialRewardVersionClaimed = 1
+			if mutate then
+				mutate(profile)
+			end
+		end)
 	end
 	self.get = function(userId: number)
 		return self.loaded[userId], self.readOnly[userId] == true
@@ -547,6 +559,7 @@ function Fakes.platform(options: { [string]: any }?)
 		require(Platform.Handlers.HubHandlers).routes(),
 		require(Platform.Handlers.LoadoutHandlers).routes(),
 		require(Platform.Handlers.FeedbackHandlers).routes(),
+		require(Platform.Handlers.TutorialHandlers).routes(),
 	})
 	-- A Hub hosts its own public Casual rotation (pass `casualHost = false` for a Hub without one).
 	if server.role == "Hub" and opts.casualHost ~= false then
@@ -558,10 +571,15 @@ function Fakes.platform(options: { [string]: any }?)
 		local MatchHandlers = require(Platform.Handlers.MatchHandlers)
 		return MatchHandlers.dedicatedCasual(server, userId, payload or {})
 	end
-	-- A player joins this server with a loaded profile.
+	-- A player joins this server with a loaded profile (a returning player: The First Knock done).
 	function self.join(userId: number, mutate: ((any) -> ())?)
 		ctx.players.join(userId)
 		return ctx.profiles.add(userId, mutate)
+	end
+	-- A brand-new player joins (their profile has not played The First Knock).
+	function self.joinNew(userId: number, mutate: ((any) -> ())?)
+		ctx.players.join(userId)
+		return ctx.profiles.addNew(userId, mutate)
 	end
 	function self.request(userId: number, intent: string, payload: any?)
 		return RemoteGateway.handle(gateway, userId, intent, payload)

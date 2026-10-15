@@ -147,7 +147,7 @@ return {
 	end,
 
 	["reaching Level 5 in a Beginner match still pays that match and stays pending until Closed"] = function()
-		local profile = require(Shared.Profile.ProfileSchema).default()
+		local profile = Fixtures.onboarded(require(Shared.Profile.ProfileSchema).default())
 		at(profile, 4, 10)
 		local result = MatchResult.freeze(Fixtures.result("Casual", {
 			Fixtures.entry(9, { score = 60, grabs = 2, possession = 30 }),

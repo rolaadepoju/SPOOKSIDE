@@ -1,6 +1,6 @@
 --!strict
 -- Boots the platform layer (routing, matchmaking, parties, Customs, reconnect, rewards, remotes)
--- on Router, Beginner, Hub and Match places. INERT until `Platform/Roblox/PlaceConfig` lists this
+-- on Router, Tutorial, Beginner, Hub and Match places. INERT until `Platform/Roblox/PlaceConfig` lists this
 -- place's id: no remotes, no MemoryStore traffic and no receipt handler on unconfigured places
 -- (Studio test places, the greybox and character harnesses).
 --
@@ -49,6 +49,12 @@ local roles: { [string]: any } = PlaceDirectory.rolesFor({}, 0)
 -- only these on a platform Match server, so a refused joiner never reaches gameplay or results.
 export type AdmissionListener = (userId: number, admission: MatchAdmission.Admission) -> ()
 local admissionListeners: { AdmissionListener } = {}
+
+-- Every arrival decision on a Router, Tutorial, Beginner or Hub server (after the profile loaded).
+-- The First Knock (Tutorial/FirstKnockService) starts a session when a Tutorial server keeps a
+-- player who still needs it.
+export type ArrivalListener = (userId: number, decision: any) -> ()
+local arrivalListeners: { ArrivalListener } = {}
 
 -- The running server state (nil when inert). The match service sets `match.phase` through it.
 function PlatformSystem.server(): PlatformServer.Server?
@@ -132,6 +138,10 @@ end
 
 function PlatformSystem.onAdmitted(listener: AdmissionListener)
 	table.insert(admissionListeners, listener)
+end
+
+function PlatformSystem.onArrival(listener: ArrivalListener)
+	table.insert(arrivalListeners, listener)
 end
 
 function PlatformSystem.init()
@@ -234,6 +244,7 @@ function PlatformSystem.start()
 		require(Platform.Handlers.HubHandlers).routes(),
 		require(Platform.Handlers.LoadoutHandlers).routes(),
 		require(Platform.Handlers.FeedbackHandlers).routes(),
+		require(Platform.Handlers.TutorialHandlers).routes(),
 	})
 	gateway = created
 	PlatformRemotes.bind(
@@ -333,6 +344,9 @@ function PlatformSystem.start()
 						decision.reason
 					)
 				)
+				for _, listener in arrivalListeners do
+					task.spawn(listener, userId, decision)
+				end
 			end)
 			-- Play Again from a Casual match: the next Current Game, as if the player pressed PLAY
 			-- (an ordinary casual.join: rate limits, party rules, profile readiness all apply).

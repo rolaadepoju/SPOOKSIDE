@@ -25,7 +25,9 @@
 -- Nothing here writes a profile, grants anything, or reads another player's data for a client,
 -- except `/spk test-level5`: it hands the speaker's own profile to Profile/DevTestProfile, which
 -- has its own guards (live dev-universe server, `dev` store, allow-listed UserId, owned session)
--- and raises the level to 5 for the Router → Hub test.
+-- and raises the level to 5 for the Router → Hub test; and `/spk tutorial-reset` /
+-- `tutorial-complete` (Profile/DevTutorialProfile, the same guards; Studio only with
+-- session-memory profiles) for replaying The First Knock.
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -39,6 +41,8 @@ local DevCommands = require(Server.Dev.DevCommands)
 local MatchService = require(Server.Match.MatchService)
 local HubCasualHost = require(Server.Casual.HubCasualHost)
 local DevTestProfile = require(Server.Profile.DevTestProfile)
+local DevTutorialProfile = require(Server.Profile.DevTutorialProfile)
+local FirstKnockService = require(Server.Tutorial.FirstKnockService)
 local ProfileService = require(Server.Profile.ProfileService)
 local PlatformSystem = require(script.Parent.PlatformSystem)
 
@@ -257,6 +261,26 @@ local function onCommand(source: TextSource, text: string)
 			log = print,
 		}, player.UserId)
 		reply(player, result.summary)
+	elseif command.kind == "tutorial" then
+		local result = DevTutorialProfile.run({
+			studio = RunService:IsStudio(),
+			gameId = game.GameId,
+			storeName = ProfileService.adapterName(),
+			port = ProfileService.port(),
+			log = print,
+			now = os.time(),
+		}, player.UserId, command.action)
+		local summary = result.summary
+		if command.action == "status" and PlatformSystem.role() == "Tutorial" then
+			local session = FirstKnockService.debugState()
+			summary ..= string.format(
+				" | here: stage %s, completion %s, transfer %s",
+				tostring(session.stage),
+				tostring(session.completion),
+				tostring(session.transfer)
+			)
+		end
+		reply(player, summary)
 	elseif command.kind == "short" then
 		local shortened = MatchService.devShortenLive(DevCommands.SHORT_SECONDS)
 		reply(

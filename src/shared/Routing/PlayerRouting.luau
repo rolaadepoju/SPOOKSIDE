@@ -5,8 +5,14 @@
 -- cannot fake its level, its graduation or its destination.
 --
 --   live Ranked reconnect slot                → Match (Ranked, original slot)
+--   First Knock not completed (first-ever)   → Tutorial (the one-time tutorial place)
 --   Level 1-4                                → Beginner
 --   Level 5+                                 → Hub (with the graduation sequence if still pending)
+--
+-- The tutorial check reads Onboarding.TutorialVersionCompleted (Onboarding/Onboarding). Profiles
+-- that existed before the tutorial shipped are grandfathered complete by migration, so only new
+-- players see it. A read-only profile (newer schema) never goes to the tutorial: it could not save
+-- the completion and would loop.
 --
 -- Graduation never interrupts a match. A player who reaches Level 5 in a Beginner match is
 -- "graduation pending" (level ≥ 5, `Beginner.Graduated` still false) until the match has closed;
@@ -15,12 +21,13 @@
 
 local Shared = script.Parent.Parent
 local MatchTypes = require(Shared.Match.MatchTypes)
+local Onboarding = require(Shared.Onboarding.Onboarding)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local Progression = require(Shared.Profile.Progression)
 
-export type PlaceRole = "Router" | "Beginner" | "Hub" | "Match"
+export type PlaceRole = "Router" | "Beginner" | "Hub" | "Match" | "Tutorial"
 
-export type DestinationType = "Beginner" | "Hub" | "RankedReconnect" | "Stay"
+export type DestinationType = "Beginner" | "Hub" | "Tutorial" | "RankedReconnect" | "Stay"
 
 export type RoutingReason =
 	"beginnerLevel" -- levels 1-4 play in the Beginner place
@@ -30,6 +37,8 @@ export type RoutingReason =
 	| "inMatch" -- never moved while a match is still running
 	| "readOnlyProfile" -- newer profile than this server knows: safest place is the Hub
 	| "notGraduated" -- a Beginner server keeps players below Level 5
+	| "tutorialIncomplete" -- the one-time First Knock has not been completed
+	| "tutorialComplete" -- a Tutorial server keeps only players who still need it
 
 export type GraduationStatus = "beginner" | "pending" | "graduated"
 
@@ -39,6 +48,7 @@ export type RoutingFacts = {
 	graduated: boolean,
 	readOnly: boolean,
 	reconnectMatchId: string?, -- from the server-side Ranked slot lookup
+	tutorialDone: boolean, -- Onboarding: the First Knock is completed (or grandfathered)
 }
 
 export type PlayerRoute = {
@@ -63,6 +73,7 @@ function PlayerRouting.factsFromProfile(
 		graduated = profile.Beginner.Graduated,
 		readOnly = readOnly,
 		reconnectMatchId = if MatchTypes.isMatchId(reconnectMatchId) then reconnectMatchId else nil,
+		tutorialDone = Onboarding.isComplete(profile),
 	}
 end
 
@@ -95,6 +106,9 @@ function PlayerRouting.onJoin(facts: RoutingFacts): PlayerRoute
 	if facts.readOnly then
 		return route("Hub", "readOnlyProfile")
 	end
+	if not facts.tutorialDone then
+		return route("Tutorial", "tutorialIncomplete")
+	end
 	local status = PlayerRouting.graduationStatus(facts)
 	if status == "beginner" then
 		return route("Beginner", "beginnerLevel")
@@ -107,6 +121,9 @@ end
 -- A Beginner server's admission check on join: graduated (or Level 5+) profiles are re-routed and
 -- can never farm the Beginner experience.
 function PlayerRouting.admitToBeginner(facts: RoutingFacts): PlayerRoute
+	if not facts.tutorialDone and not facts.readOnly then
+		return route("Tutorial", "tutorialIncomplete")
+	end
 	local status = PlayerRouting.graduationStatus(facts)
 	if status == "beginner" and not facts.readOnly then
 		return route("Stay", "notGraduated")
@@ -117,6 +134,26 @@ function PlayerRouting.admitToBeginner(facts: RoutingFacts): PlayerRoute
 		nil,
 		status == "pending"
 	)
+end
+
+-- A Tutorial server's admission check on join: only players who still need the First Knock stay.
+-- A completed (or grandfathered) player who joins the tutorial place directly is sent on as the
+-- Router would send them (Beginner below Level 5, otherwise the Hub), so it can never be replayed
+-- for its reward. A read-only profile leaves too: it could not save the completion.
+function PlayerRouting.admitToTutorial(facts: RoutingFacts): PlayerRoute
+	if not facts.tutorialDone and not facts.readOnly then
+		return route("Stay", "tutorialIncomplete")
+	end
+	if facts.readOnly then
+		return route("Hub", "readOnlyProfile")
+	end
+	local status = PlayerRouting.graduationStatus(facts)
+	if status == "beginner" then
+		return route("Beginner", "tutorialComplete")
+	elseif status == "pending" then
+		return route("Hub", "graduationPending", nil, true)
+	end
+	return route("Hub", "tutorialComplete")
 end
 
 -- Asked by a Beginner match server whenever the player's level changes, and again when the match

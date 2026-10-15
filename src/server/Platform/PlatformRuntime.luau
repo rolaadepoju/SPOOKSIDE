@@ -398,7 +398,12 @@ function PlatformRuntime.arrive(
 		if observe then
 			observe(decision)
 		end
-		if server.role ~= "Router" then
+		-- A Router keeps no one, and a Tutorial server keeps only players who still need the
+		-- tutorial: a completed player whose transfer failed is routed again with the same backoff
+		-- (they also get a Try again button). Beginner and Hub stop at the first decision.
+		local keepsRouting = server.role == "Router"
+			or (server.role == "Tutorial" and decision.reason ~= "tutorialIncomplete")
+		if not keepsRouting then
 			return decision
 		end
 		attempts += 1

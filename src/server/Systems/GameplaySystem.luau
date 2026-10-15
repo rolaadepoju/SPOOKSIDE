@@ -7,9 +7,12 @@
 --     and never plays any other.
 --   * Beginner and places outside PlaceConfig: the map a place script provides (`workspace.Map`, see
 --     Gameplay/MapWorld); dormant without one. Everyone on the server plays.
+--   * Tutorial: The First Knock (Tutorial/FirstKnockService) builds its own world and runs the real
+--     simulation without a match: one solo runner, no match service, no settlement.
 --   * Router: no gameplay.
 
 local Server = script.Parent.Parent
+local FirstKnockService = require(Server.Tutorial.FirstKnockService)
 local HubCasualHost = require(Server.Casual.HubCasualHost)
 local MapLoader = require(Server.Maps.MapLoader)
 local MatchRuntime = require(Server.Match.MatchRuntime)
@@ -56,6 +59,10 @@ function GameplaySystem.start()
 	local role = PlatformSystem.role()
 	if PlaceDirectory.hostsPublicCasual(role) then
 		HubCasualHost.start()
+		return
+	end
+	if PlaceDirectory.runsTutorial(role) then
+		FirstKnockService.start()
 		return
 	end
 	-- The place role decides (Platform/PlaceDirectory.runsMatchRuntime), never the map: a Router

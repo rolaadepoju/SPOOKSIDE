@@ -35,7 +35,7 @@ return {
 			local roles = PlaceDirectory.rolesFor(PlaceConfig, gameId)
 			local validation = PlaceDirectory.validate(roles)
 			Expect.truthy(validation.ok)
-			Expect.deepEqual(validation.unset, { "Router", "Beginner", "Hub", "Match" })
+			Expect.deepEqual(validation.unset, { "Router", "Beginner", "Hub", "Match", "Tutorial" })
 			-- A dev place id seen from another universe gets no role.
 			Expect.equal(PlaceDirectory.diagnose(roles, 79897567833540).role, nil)
 		end
@@ -54,7 +54,7 @@ return {
 	end,
 
 	["a full table maps each role and reports every flow ready"] = function()
-		local config = { Router = 11, Beginner = 12, Hub = 13, Match = 14 }
+		local config = { Router = 11, Beginner = 12, Hub = 13, Match = 14, Tutorial = 15 }
 		local directory = PlaceDirectory.new(config)
 		Expect.equal(directory.placeFor("Hub"), 13)
 		Expect.equal(directory.roleOf(14), "Match")

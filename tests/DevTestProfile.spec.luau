@@ -32,6 +32,7 @@ end
 -- A Level 2 profile with progress elsewhere that must survive untouched.
 local function seeded(): ProfileSchema.Profile
 	local profile = ProfileSchema.default()
+	profile.Onboarding.TutorialVersionCompleted = 1 -- a returning player (routes by level)
 	profile.Progression = { Level = 2, XP = 100, LifetimeXP = 400 }
 	profile.Wallet.Coins = 77
 	profile.Inventory.Attacks["hex_gust"] = true

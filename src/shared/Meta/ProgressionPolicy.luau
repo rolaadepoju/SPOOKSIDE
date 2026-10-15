@@ -18,7 +18,7 @@ export type Channel =
 -- Where the activity happens. `matchType` is nil outside a match (Hub, Beginner free roam).
 export type Activity = {
 	matchType: MatchTypes.MatchType?,
-	place: "Router" | "Beginner" | "Hub" | "Match",
+	place: "Router" | "Tutorial" | "Beginner" | "Hub" | "Match",
 }
 
 local ProgressionPolicy = {}

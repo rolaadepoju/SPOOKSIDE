@@ -9,6 +9,8 @@
 --             there), and on live servers only allow-listed developers (Profile/DevTestProfile) in
 --             the private dev universe. Everyone else is ignored silently.
 --   allow     one command per MIN_INTERVAL seconds per user.
+--   tutorial-status / tutorial-reset / tutorial-complete   The First Knock's dev tools
+--             (Profile/DevTutorialProfile: the speaker's own profile, guarded like test-level5)
 --   short     DEV test helper: ends the running Live phase of a Casual or local match in
 --             SHORT_SECONDS (MatchService.devShortenLive: never Ranked, never longer, nothing
 --             else changes; production balance config untouched).
@@ -18,11 +20,13 @@
 
 local Server = script.Parent.Parent
 local DevTestProfile = require(Server.Profile.DevTestProfile)
+local DevTutorialProfile = require(Server.Profile.DevTutorialProfile)
 
 export type Command =
 	{ kind: "status" }
 	| { kind: "level5" }
 	| { kind: "short" }
+	| { kind: "tutorial", action: DevTutorialProfile.Action }
 	| { kind: "intent", intent: string }
 	| { kind: "help", problem: ("none" | "empty" | "unknown" | "malformed")? }
 
@@ -66,7 +70,8 @@ DevCommands.INTENTS = table.freeze({
 	["ranked.cancel"] = true,
 })
 
-DevCommands.HELP = "SPK commands: /spk status, /spk test-level5, /spk short, /spk help"
+DevCommands.HELP = "SPK commands: /spk status, /spk test-level5, /spk short, "
+	.. "/spk tutorial-status, /spk tutorial-reset, /spk tutorial-complete, /spk help"
 DevCommands.SHORT_SECONDS = 20 -- `/spk short`: the running Live phase ends this soon
 
 function DevCommands.parse(text: string): Command
@@ -93,6 +98,8 @@ function DevCommands.parse(text: string): Command
 		return { kind = "level5" }
 	elseif word == "short" then
 		return { kind = "short" }
+	elseif DevTutorialProfile.COMMANDS[word] then
+		return { kind = "tutorial", action = DevTutorialProfile.COMMANDS[word] }
 	elseif word == "help" then
 		return { kind = "help", problem = "none" }
 	elseif DevCommands.INTENTS[word] then

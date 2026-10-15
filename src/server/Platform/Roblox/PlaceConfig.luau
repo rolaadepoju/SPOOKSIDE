@@ -8,8 +8,8 @@
 --
 -- Rules (Platform/PlaceDirectory validates each role table at boot and logs a one-line diagnosis):
 --   * each role gets its own place (one id in two slots refuses the whole table);
---   * any slot may stay 0: the flows that need it stay inert (arrival needs Router, Beginner and
---     Hub; Current Game, Ranked and Customs need Hub and Match);
+--   * any slot may stay 0: the flows that need it stay inert (arrival needs Router, Tutorial,
+--     Beginner and Hub; Current Game, Ranked and Customs need Hub and Match);
 --   * a place whose id is not listed runs no platform system at all.
 --
 -- Environments:
@@ -41,6 +41,9 @@ return table.freeze({
 			Beginner = 117252960645693,
 			Hub = 79897567833540,
 			Match = 131727241603398,
+			-- The First Knock (one-time solo tutorial). Created 2026-10-15 in this universe, owned
+			-- by RolaWorks; private like the rest (docs/tutorial/THE_FIRST_KNOCK.md).
+			Tutorial = 78418564011821,
 		}),
 	}),
 })

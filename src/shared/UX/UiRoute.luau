@@ -25,7 +25,7 @@ export type MatchView =
 	| "choice" -- Play Next / Back to town (Hub), Play again / Back to Spookside (Match)
 
 export type Facts = {
-	role: string, -- "Router" | "Beginner" | "Hub" | "Match" | "" (test places)
+	role: string, -- "Router" | "Tutorial" | "Beginner" | "Hub" | "Match" | "" (test places)
 	casual: string?, -- Hub only: CurrentGame.State
 	phase: string?, -- MatchState.Phase (nil when this place runs no match)
 	quickLoadout: boolean?, -- a join-in-progress player who has not picked yet this round

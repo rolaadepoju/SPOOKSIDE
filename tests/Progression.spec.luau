@@ -60,7 +60,7 @@ return {
 	end,
 
 	["reaching Level 5 leaves graduation pending for the Hub sequence"] = function()
-		local profile = ProfileSchema.default()
+		local profile = Fixtures.onboarded(ProfileSchema.default())
 		profile.Progression.XP = xpToLevel(CONFIG.GRADUATION_LEVEL)
 		local levels = Progression.applyLevels(profile)
 		Expect.truthy(levels.reachedGraduation)

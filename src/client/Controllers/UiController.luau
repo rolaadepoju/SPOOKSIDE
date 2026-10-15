@@ -1,6 +1,7 @@
 --!strict
 -- Mounts the slice's runtime screens for this place's role (published by the server as the
--- ReplicatedStorage attribute PlaceRole): the Router shows the loading card while it routes, the
+-- ReplicatedStorage attribute PlaceRole): the Router shows the loading card while it routes, a
+-- Tutorial place The First Knock (Screens/TutorialScreens), the
 -- Hub its minimum shell plus the match screens of its own public Casual round (shown only while
 -- this player is in it), and places that run a match (Beginner, Match, local test places) the
 -- match screens. Saved settings (PlayerGui.SpkData.Settings) apply on every place.
@@ -22,6 +23,13 @@ local GateTransition = require(Screens:WaitForChild("GateTransition"))
 local HubScreen = require(Screens:WaitForChild("HubScreen"))
 local MatchScreens = require(Screens:WaitForChild("MatchScreens"))
 local TravelCard = require(Screens:WaitForChild("TravelCard"))
+local TutorialScreens = require(Screens:WaitForChild("TutorialScreens"))
+local FirstKnockPresentation = require(
+	script.Parent.Parent
+		:WaitForChild("Presentation")
+		:WaitForChild("Cinematic")
+		:WaitForChild("FirstKnockPresentation")
+)
 
 local UiController = {}
 
@@ -79,6 +87,10 @@ function UiController.start()
 		task.delay(20, function()
 			TravelCard.show("Still lighting the lanterns…")
 		end)
+	elseif role == "Tutorial" then
+		-- The First Knock: its own world presentation and screens, never the match screens.
+		task.spawn(FirstKnockPresentation.start)
+		TutorialScreens.start()
 	elseif role == "Hub" then
 		Router.start(role)
 		HubScreen.start()

@@ -1,11 +1,14 @@
 --!strict
--- Player arrival on a Router, Hub or Beginner server, after the persistence layer has loaded the
+-- Player arrival on a Router, Tutorial, Hub or Beginner server, after the persistence layer has loaded the
 -- profile (read through ProfilePort; this module never loads or saves profiles).
 --
 --   1. a live Ranked/Custom/Casual reconnect slot for THIS user → back to that match
---   2. otherwise PlayerRouting (levels 1-4 Beginner, 5+ Hub, graduation pending derived from the
---      profile so it survives disconnects)
+--   2. otherwise PlayerRouting (the First Knock until it is completed, then levels 1-4 Beginner,
+--      5+ Hub, graduation pending derived from the profile so it survives disconnects). A Beginner
+--      server admits with admitToBeginner and a Tutorial server with admitToTutorial, so a direct
+--      join to either place is re-routed exactly as the Router would route it.
 --   3. stay when already on the right place; never move anyone based on client input
+--   The First Knock is solo, so its destination is a reserved Tutorial server per player.
 --
 -- A failed reconnect-store read does not block the player: they are routed normally and the
 -- decision is marked `degraded` so the server can retry the lookup shortly after.
@@ -49,6 +52,7 @@ function ArrivalRouter.decide(ctx: Ports.Context, userId: number, currentRole: s
 	local facts = PlayerRouting.factsFromProfile(profile, readOnly, nil)
 	local route = if currentRole == "Beginner"
 		then PlayerRouting.admitToBeginner(facts)
+		elseif currentRole == "Tutorial" then PlayerRouting.admitToTutorial(facts)
 		else PlayerRouting.onJoin(facts)
 	local destination: string = route.destination
 	if destination == "Stay" or destination == currentRole then
@@ -64,12 +68,25 @@ function ArrivalRouter.decide(ctx: Ports.Context, userId: number, currentRole: s
 		result.degraded = true
 		return result
 	end
+	local target: Ports.TeleportTarget = { placeId = placeId }
+	if destination == "Tutorial" then
+		-- The First Knock is solo: each player gets their own reserved Tutorial server. A failed
+		-- reservation is a failed teleport (the Router retries with its backoff).
+		local reserved, accessCode = ctx.reservations.reserve(placeId)
+		if not reserved or typeof(accessCode) ~= "string" then
+			local result = decision("stay", "teleportFailed")
+			result.degraded = true
+			return result
+		end
+		target.accessCode = accessCode
+	end
 	local result = decision("teleport", route.reason)
 	result.purpose = if destination == "Beginner"
 		then "toBeginner"
+		elseif destination == "Tutorial" then "toTutorial"
 		elseif route.runGraduation then "graduation"
 		else "toHub"
-	result.target = { placeId = placeId }
+	result.target = target
 	result.runGraduation = route.runGraduation
 	result.degraded = not okStore
 	return result
