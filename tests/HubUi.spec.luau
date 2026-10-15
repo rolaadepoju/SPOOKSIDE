@@ -110,6 +110,21 @@ return {
 		Expect.falsy(ranked.lines[1].done)
 		Expect.truthy(ranked.lines[2].done, "tutorial is not in the failed list")
 		Expect.equal(ranked.lines[3].text, "Play 10 Spookside matches · 6/10")
+		-- The target follows live config, and every line ticked but still locked (Ranked switched
+		-- off) says so instead of asking for more ticks.
+		local tuned = HubViews.ranked({
+			ranked = {
+				failed = { "level" },
+				level = { current = 3, target = 8 },
+				casualMatches = { current = 20, target = 15 },
+			},
+		})
+		Expect.equal(tuned.flag, "Lv 8")
+		Expect.equal(tuned.lines[1].text, "Reach Level 8 · you're Level 3")
+		Expect.equal(tuned.lines[3].text, "Play 15 Spookside matches · 15/15")
+		local off = HubViews.ranked({ ranked = { failed = { "rankedDisabled" } } })
+		Expect.truthy(off.locked)
+		Expect.equal(off.note, "Ranked isn't open in this test yet.")
 		-- A bare number reads as the current value too.
 		local bare =
 			HubViews.ranked({ ranked = { failed = { "level" }, level = 4, casualMatches = 12 } })

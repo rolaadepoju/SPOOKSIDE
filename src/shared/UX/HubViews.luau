@@ -119,6 +119,7 @@ function HubViews.ranked(state: { [string]: any }?): Ranked
 	end
 	-- The server sends RankedEligibility progress ({current, target}); a bare number is the current
 	-- value. Either way the line shows where the player is.
+	-- The target comes from live config (RankedEligibility); 10 is the default when it is absent.
 	local function current(value: any): number?
 		if typeof(value) == "number" then
 			return value
@@ -127,25 +128,45 @@ function HubViews.ranked(state: { [string]: any }?): Ranked
 		end
 		return nil
 	end
-	local level = current(ranked.level)
-	local matches = current(ranked.casualMatches)
+	local function target(value: any): number
+		return if typeof(value) == "table" and typeof(value.target) == "number"
+			then value.target
+			else 10
+	end
+	local level, levelTarget = current(ranked.level), target(ranked.level)
+	local matches, matchesTarget = current(ranked.casualMatches), target(ranked.casualMatches)
 	local lines = {}
+	local allTicked = true
 	for _, requirement in REQUIREMENTS do
 		local text = requirement.text
-		if requirement.id == "level" and level then
-			text = string.format("Reach Level 10 · you're Level %d", level)
-		elseif requirement.id == "casualMatches" and matches then
-			text = string.format("Play 10 Spookside matches · %d/10", math.min(matches, 10))
+		if requirement.id == "level" then
+			text = if level
+				then string.format("Reach Level %d · you're Level %d", levelTarget, level)
+				else string.format("Reach Level %d", levelTarget)
+		elseif requirement.id == "casualMatches" then
+			text = if matches
+				then string.format(
+					"Play %d Spookside matches · %d/%d",
+					matchesTarget,
+					math.min(matches, matchesTarget),
+					matchesTarget
+				)
+				else string.format("Play %d Spookside matches", matchesTarget)
 		end
-		table.insert(lines, { text = text, done = not failed[requirement.id] })
+		local done = not failed[requirement.id]
+		allTicked = allTicked and done
+		table.insert(lines, { text = text, done = done })
 	end
 	local eligible = ranked.eligible == true
 	return {
 		locked = not eligible,
-		flag = if failed.level then "Lv 10" else nil,
+		flag = if failed.level then string.format("Lv %d", levelTarget) else nil,
 		lines = lines,
+		-- Every line ticked but still locked: Ranked itself is switched off (or the profile is
+		-- read-only), so the note must not ask for more ticks.
 		note = if eligible
 			then SliceViews.rankedChecklist(ranked)[1]
+			elseif allTicked then "Ranked isn't open in this test yet."
 			else "Ranked opens when every line is ticked.",
 	}
 end
