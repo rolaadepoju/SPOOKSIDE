@@ -1146,6 +1146,7 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 			text = spec.primaryLabel,
 			style = "candle",
 			glyph = "confirm",
+			lettering = true, -- PLAY NEXT in SPOOKSIDE lettering once uploaded (UI agent)
 			size = UDim2.fromOffset(250, 56),
 			order = 2,
 			name = "Primary",

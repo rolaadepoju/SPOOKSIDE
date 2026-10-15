@@ -1,0 +1,273 @@
+--!strict
+-- The Profile book (Screens/Hub/ProfileBook): a crooked town record book with three bookmarked
+-- spreads, built only from query.hub (Platform/HubState `profile.card`, `locker`, `mastery`).
+-- Pure and read-only: every number is the server's; a stat the server does not keep is not shown,
+-- and a part with no data says so instead of inventing one.
+--
+--   keeper   who you are: name, level and XP, Coins, the equipped monster (its live portrait),
+--            the monster you have played most. No title line: titles are cosmetics and none is
+--            designed yet (Catalog/CosmeticCatalog's default list is empty).
+--   record   the Keep record the server keeps: matches, wins, Top 3, pumpkin held; the last
+--            haunts (mode, map, placement, monster) from the match history
+--   candles  Mastery: ten candles per launch monster, and the total
+
+local Shared = script.Parent.Parent
+local MapCatalog = require(Shared.Catalog.MapCatalog)
+local ModeCatalog = require(Shared.Modes.ModeCatalog)
+local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
+local HubViews = require(script.Parent.HubViews)
+local MasteryView = require(script.Parent.MasteryView)
+local UiLayout = require(script.Parent.UiLayout)
+
+local ProfileBookView = {}
+
+export type PageId = "keeper" | "record" | "candles"
+
+export type Page = { id: PageId, label: string, icon: string }
+
+local function pageEntry(id: PageId, label: string, icon: string): Page
+	return table.freeze({ id = id, label = label, icon = icon })
+end
+
+ProfileBookView.PAGES = table.freeze({
+	pageEntry("keeper", "Keeper", "profile"),
+	pageEntry("record", "Record", "pumpkin"),
+	pageEntry("candles", "Candles", "candle"),
+})
+
+export type Keeper = {
+	name: string,
+	handle: string?, -- "@username" when it differs from the display name
+	level: number,
+	xp: number,
+	xpToNext: number,
+	xpFraction: number, -- 0..1
+	xpText: string,
+	coins: number,
+	monster: string?, -- the equipped monster's id (its portrait), nil before one is saved
+	monsterName: string?,
+	monsterTitle: string?,
+	favorite: string?, -- "Most played: Witch" (from the server's career seconds)
+}
+
+export type Stat = { label: string, value: string }
+
+export type Haunt = {
+	place: string, -- "1st"
+	top3: boolean,
+	line: string, -- "Keep the Pumpkin · The Crooked Suburb"
+	monster: string?, -- "Witch"
+}
+
+export type Record = {
+	stats: { Stat },
+	haunts: { Haunt },
+	empty: string?, -- said when the server has no career yet
+}
+
+export type CandleRow = {
+	monster: string,
+	name: string,
+	lit: number,
+	total: number,
+	mastered: boolean,
+	line: string, -- "3 of 10 candles lit"
+}
+
+export type Candles = { rows: { CandleRow }, lit: number, total: number, text: string }
+
+export type Book = {
+	loading: boolean, -- no profile from the server yet
+	keeper: Keeper?,
+	record: Record,
+	candles: Candles,
+}
+
+-- "1st", "2nd", "3rd", "4th", "11th", "22nd".
+function ProfileBookView.ordinal(n: number): string
+	local value = math.floor(n)
+	local tens = value % 100
+	local suffix = "th"
+	if tens < 11 or tens > 13 then
+		local last = value % 10
+		suffix = if last == 1
+			then "st"
+			elseif last == 2 then "nd"
+			elseif last == 3 then "rd"
+			else "th"
+	end
+	return tostring(value) .. suffix
+end
+
+local function monsterName(id: any): string?
+	local def = if typeof(id) == "string" then MonsterCatalog.get(id) else nil
+	return if def then def.displayName else nil
+end
+
+local function equipped(state: { [string]: any }): string?
+	local locker = state.locker
+	if typeof(locker) ~= "table" then
+		return nil
+	end
+	local roster = locker.roster
+	if typeof(roster) == "table" and typeof(roster.equipped) == "string" then
+		return roster.equipped
+	end
+	local loadout = locker.loadout
+	if typeof(loadout) == "table" and typeof(loadout.Monster) == "string" then
+		return loadout.Monster
+	end
+	return nil
+end
+
+function ProfileBookView.build(
+	state: { [string]: any }?,
+	player: { displayName: string, name: string }
+): Book
+	local profile = state and state.profile
+	local card = if typeof(profile) == "table" then profile.card else nil
+	local keeper: Keeper? = nil
+	if typeof(profile) == "table" then
+		local toNext = profile.xpToNext or 0
+		local xp = profile.xp or 0
+		local monster = equipped(state :: any)
+		local def = if monster then MonsterCatalog.get(monster) else nil
+		local favorite = monsterName(typeof(card) == "table" and card.favoriteMonster)
+		keeper = {
+			name = player.displayName,
+			handle = if player.name ~= player.displayName then "@" .. player.name else nil,
+			level = profile.level or 1,
+			xp = xp,
+			xpToNext = toNext,
+			xpFraction = if toNext > 0 then math.clamp(xp / toNext, 0, 1) else 1,
+			xpText = if toNext > 0 then string.format("%d / %d XP", xp, toNext) else "Top level",
+			coins = profile.coins or 0,
+			monster = if def then def.id else nil,
+			monsterName = if def then def.displayName else nil,
+			monsterTitle = if def then def.title else nil,
+			favorite = if favorite then "Most played: " .. favorite else nil,
+		}
+	end
+
+	local record: Record = { stats = {}, haunts = {}, empty = nil }
+	local career = if typeof(card) == "table" then card.career else nil
+	if typeof(career) == "table" then
+		record.stats = {
+			{ label = "Matches", value = tostring(career.matches or 0) },
+			{ label = "Wins", value = tostring(career.wins or 0) },
+			{ label = "Top 3", value = tostring(career.top3 or 0) },
+			{ label = "Pumpkin held", value = HubViews.heldTime(career.possessionHours or 0) },
+		}
+	end
+	local recent = if typeof(card) == "table" then card.recent else nil
+	for _, entry in (if typeof(recent) == "table" then recent else {}) :: { any } do
+		if typeof(entry) ~= "table" or typeof(entry.placement) ~= "number" then
+			continue
+		end
+		local mode = if typeof(entry.mode) == "string" then ModeCatalog.get(entry.mode) else nil
+		local map = if typeof(entry.map) == "string" then MapCatalog.get(entry.map) else nil
+		local parts = {}
+		table.insert(parts, if mode then mode.displayName else "A round")
+		if map then
+			table.insert(parts, map.displayName)
+		end
+		table.insert(record.haunts, {
+			place = ProfileBookView.ordinal(entry.placement),
+			top3 = entry.placement >= 1 and entry.placement <= 3,
+			line = table.concat(parts, " · "),
+			monster = monsterName(entry.monster),
+		})
+	end
+	if #record.stats == 0 then
+		record.empty = "Your record starts with your first game."
+	elseif #record.haunts == 0 then
+		record.empty = "No haunts yet. Press PLAY and it starts here."
+	end
+
+	local summary = MasteryView.summary(state)
+	local rows: { CandleRow } = {}
+	for _, row in summary.rows do
+		local track = MasteryView.fromHub(state, row.monster)
+		table.insert(rows, {
+			monster = row.monster,
+			name = row.name,
+			lit = row.lit,
+			total = MasteryView.CANDLES,
+			mastered = row.mastered,
+			line = track.litText,
+		})
+	end
+	return {
+		loading = keeper == nil,
+		keeper = keeper,
+		record = record,
+		candles = { rows = rows, lit = summary.lit, total = summary.total, text = summary.text },
+	}
+end
+
+-- LB / RB: the next bookmark, stopping at the ends (a book does not wrap).
+function ProfileBookView.step(page: PageId, delta: number): PageId
+	local index = 1
+	for i, entry in ProfileBookView.PAGES do
+		if entry.id == page then
+			index = i
+		end
+	end
+	local nextIndex = math.clamp(index + delta, 1, #ProfileBookView.PAGES)
+	return ProfileBookView.PAGES[nextIndex].id
+end
+
+export type Rect = UiLayout.Rect
+export type Layout = {
+	book: Rect, -- the cover board
+	page: Rect, -- the paper pages inside it (relative to the book)
+	tabs: { Rect }, -- the bookmarks on the book's top edge (relative to the book)
+	close: Rect, -- the close seal (relative to the book)
+	spread: boolean, -- two facing pages; false: one column that scrolls
+}
+
+ProfileBookView.TAB_TUCK = 10 -- bookmark pixels hidden behind the cover's top edge
+
+-- The book on a canvas (UX/UiLayout.Canvas): as large as the Hub allows, two facing pages when
+-- there is room for both (a phone's landscape canvas has it), one scrolling page otherwise. The
+-- bookmarks and the close seal keep their touch size.
+function ProfileBookView.layout(c: UiLayout.Canvas): Layout
+	local mx, my = UiLayout.margins(c)
+	local tabH = math.max(48, 44 / c.s)
+	local w = math.min(1080, c.w - 2 * mx)
+	local h = math.min(660, c.h - 2 * my - tabH + ProfileBookView.TAB_TUCK)
+	local x = math.max(mx, (c.w - w) / 2)
+	local y = math.max(my + tabH - ProfileBookView.TAB_TUCK, (c.h - h) / 2)
+	local book = { x = x, y = y, w = w, h = h }
+	local seal = math.max(48, 44 / c.s)
+	local inset = 18
+	local page = { x = inset, y = inset, w = w - 2 * inset, h = h - 2 * inset }
+	local tabW = math.max(150, 88 / c.s)
+	local tabs = {}
+	for index = 1, #ProfileBookView.PAGES do
+		table.insert(tabs, {
+			x = 28 + (index - 1) * (tabW + 10),
+			y = -tabH + ProfileBookView.TAB_TUCK,
+			w = tabW,
+			h = tabH,
+		})
+	end
+	local close = { x = w - seal - 8, y = -seal * 0.5, w = seal, h = seal }
+	return { book = book, page = page, tabs = tabs, close = close, spread = page.w >= 760 }
+end
+
+-- The book's controls in canvas space (for the layout specs: no overlap, inside, touch size).
+function ProfileBookView.items(l: Layout): { UiLayout.Item }
+	local function abs(r: Rect): Rect
+		return { x = l.book.x + r.x, y = l.book.y + r.y, w = r.w, h = r.h }
+	end
+	local items: { UiLayout.Item } = {
+		{ name = "close", rect = abs(l.close), touch = true },
+	}
+	for index, tab in l.tabs do
+		table.insert(items, { name = "bookmark " .. index, rect = abs(tab), touch = true })
+	end
+	return items
+end
+
+return table.freeze(ProfileBookView)

@@ -387,6 +387,51 @@ function Motion.candleWake(dial: GuiObject, rim: UIStroke, rest: Color3)
 	end
 end
 
+-- CANDLE_CONFIRM: a choice is locked in (READY): a warm candle glow blooms once behind the control
+-- and fades. Never white, never a loop. Reduced Flash: no glow (the stamp still says it). Reduced
+-- Motion: the glow fades in and out without growing.
+function Motion.candleConfirm(holder: GuiObject)
+	if not Motion.flashAllowed() then
+		return
+	end
+	local glow = Art.label("glow_soft")
+	if not glow then
+		return -- pending art: the stamp and the locked face carry it
+	end
+	glow.Name = "CandleConfirm"
+	glow.AnchorPoint = Vector2.new(0.5, 0.5)
+	glow.Position = UDim2.fromScale(0.5, 0.5)
+	glow.Size = UDim2.new(1, 40, 1, 40)
+	glow.ImageColor3 = Theme.palette.candleBright
+	glow.ImageTransparency = 0.15
+	glow.ZIndex = 0
+	glow.Parent = holder
+	if Motion.plan("wake").mode == "full" then
+		TweenService
+			:Create(glow, info(0.5, Enum.EasingStyle.Quad), { Size = UDim2.new(1, 110, 1, 90) })
+			:Play()
+	end
+	TweenService:Create(glow, info(0.6, Enum.EasingStyle.Sine), { ImageTransparency = 1 }):Play()
+	task.delay(0.65, function()
+		glow:Destroy()
+	end)
+end
+
+-- PAGE_TURN: a book's page changes (the Profile book's bookmarks): the new page slides in a short
+-- way from the side it was turned from and settles; the old one is already gone. Reduced Motion:
+-- it simply shows.
+function Motion.pageTurn(page: GuiObject, direction: number)
+	local plan = Motion.plan("select")
+	if plan.mode ~= "full" then
+		return
+	end
+	local rest = page.Position
+	page.Position = rest + UDim2.fromOffset(28 * direction, 0)
+	page.Rotation = 1.2 * direction
+	TweenService:Create(page, info(0.22, Enum.EasingStyle.Back), { Position = rest, Rotation = 0 })
+		:Play()
+end
+
 -- GHOST_GLIDE: a long soft drift sideways into place (the Ghost's own entrance).
 function Motion.ghostGlide(object: GuiObject, from: Vector2, delay: number?)
 	local rest = object.Position

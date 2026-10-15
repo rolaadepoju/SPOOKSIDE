@@ -1,0 +1,149 @@
+--!strict
+-- The Profile book (UX/ProfileBookView): three spreads built only from the server's numbers, no
+-- invented stat or title, honest empty states, bookmark stepping that stops at the covers, and a
+-- layout whose bookmarks and close seal fit every validation device at touch size.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Expect = require(script.Parent.Expect)
+
+local Shared = ReplicatedStorage.Shared
+local ProfileBookView = require(Shared.UX.ProfileBookView)
+local SliceFocusMaps = require(Shared.UX.SliceFocusMaps)
+local UiLayout = require(Shared.UX.UiLayout)
+
+local PLAYER = { displayName = "Rola", name = "rola_w" }
+
+local function hubState(): { [string]: any }
+	return {
+		profile = {
+			level = 7,
+			xp = 260,
+			xpToNext = 520,
+			coins = 1240,
+			card = {
+				title = "some_title_id",
+				favoriteMonster = "witch",
+				career = { matches = 31, wins = 4, top3 = 12, possessionHours = 0.42 },
+				recent = {
+					{
+						mode = "keep_the_pumpkin",
+						map = "crooked_suburb",
+						placement = 1,
+						monster = "witch",
+						matchType = "casual",
+						at = 0,
+					},
+					{
+						mode = "keep_the_pumpkin",
+						map = "crooked_suburb",
+						placement = 12,
+						monster = "ghost",
+						matchType = "casual",
+						at = 0,
+					},
+				},
+			},
+		},
+		locker = { roster = { equipped = "werewolf" }, loadout = { Monster = "ghost" } },
+		mastery = { { monster = "werewolf", xp = 0 }, { monster = "witch", level = 4 } },
+	}
+end
+
+return {
+	["the keeper spread is who you are, from the server only"] = function()
+		local book = ProfileBookView.build(hubState(), PLAYER)
+		Expect.equal(book.loading, false)
+		local keeper = book.keeper :: ProfileBookView.Keeper
+		Expect.equal(keeper.name, "Rola")
+		Expect.equal(keeper.handle, "@rola_w")
+		Expect.equal(keeper.level, 7)
+		Expect.equal(keeper.xpFraction, 0.5)
+		Expect.equal(keeper.xpText, "260 / 520 XP")
+		Expect.equal(keeper.coins, 1240)
+		Expect.equal(keeper.monster, "werewolf", "the roster's equipped monster wins")
+		Expect.equal(keeper.favorite, "Most played: Witch")
+		Expect.equal((keeper :: any).title, nil, "no designed titles: never shown")
+		local same = ProfileBookView.build(hubState(), { displayName = "rola_w", name = "rola_w" })
+		Expect.equal((same.keeper :: ProfileBookView.Keeper).handle, nil)
+	end,
+
+	["the record spread keeps only tracked stats and real haunts"] = function()
+		local record = ProfileBookView.build(hubState(), PLAYER).record
+		local labels = {}
+		for _, stat in record.stats do
+			labels[stat.label] = stat.value
+		end
+		Expect.equal(labels.Matches, "31")
+		Expect.equal(labels.Wins, "4")
+		Expect.equal(labels["Top 3"], "12")
+		Expect.equal(labels["Pumpkin held"], "25 min")
+		Expect.equal(labels.Steals, nil)
+		Expect.equal(#record.stats, 4)
+		Expect.equal(#record.haunts, 2)
+		Expect.equal(record.haunts[1].place, "1st")
+		Expect.equal(record.haunts[1].top3, true)
+		Expect.equal(record.haunts[1].line, "Keep the Pumpkin · The Crooked Suburb")
+		Expect.equal(record.haunts[1].monster, "Witch")
+		Expect.equal(record.haunts[2].place, "12th")
+		Expect.equal(record.haunts[2].top3, false)
+		Expect.equal(record.empty, nil)
+	end,
+
+	["the candles spread is the four launch monsters' Mastery"] = function()
+		local candles = ProfileBookView.build(hubState(), PLAYER).candles
+		Expect.equal(#candles.rows, 4)
+		Expect.equal(candles.total, 40)
+		local byId = {}
+		for _, row in candles.rows do
+			byId[row.monster] = row
+		end
+		Expect.equal(byId.witch.lit, 3, "an older view's level 4 = three candles")
+		Expect.equal(byId.werewolf.lit, 0)
+		Expect.equal(byId.skeleton.lit, 0, "never played: unlit, not missing")
+		Expect.equal(candles.lit, 3)
+		Expect.equal(candles.text, "3 of 40 candles lit")
+	end,
+
+	["no data: loading, and the record says it has not started"] = function()
+		local book = ProfileBookView.build(nil, PLAYER)
+		Expect.equal(book.loading, true)
+		Expect.equal(book.keeper, nil)
+		Expect.equal(#book.record.stats, 0)
+		Expect.truthy(book.record.empty)
+		local fresh = ProfileBookView.build({
+			profile = { level = 1, xp = 0, xpToNext = 100, coins = 0, card = { career = {} } },
+		}, PLAYER)
+		Expect.equal(fresh.record.stats[1].value, "0")
+		Expect.equal(fresh.record.empty, "No haunts yet. Press PLAY and it starts here.")
+		Expect.equal((fresh.keeper :: ProfileBookView.Keeper).monster, nil)
+	end,
+
+	["ordinals and bookmark steps"] = function()
+		Expect.equal(ProfileBookView.ordinal(1), "1st")
+		Expect.equal(ProfileBookView.ordinal(2), "2nd")
+		Expect.equal(ProfileBookView.ordinal(3), "3rd")
+		Expect.equal(ProfileBookView.ordinal(11), "11th")
+		Expect.equal(ProfileBookView.ordinal(13), "13th")
+		Expect.equal(ProfileBookView.ordinal(22), "22nd")
+		Expect.equal(ProfileBookView.step("keeper", 1), "record")
+		Expect.equal(ProfileBookView.step("candles", 1), "candles", "a book does not wrap")
+		Expect.equal(ProfileBookView.step("keeper", -1), "keeper")
+		Expect.equal(ProfileBookView.step("candles", -1), "record")
+		Expect.truthy(SliceFocusMaps.get("HUB-PROFILE"), "the book has a focus contract")
+	end,
+
+	["the book fits every device: bookmarks and close at touch size, inside, apart"] = function()
+		for _, device in UiLayout.DEVICES do
+			for _, setting in { 0.8, 1, 1.4 } do
+				local canvas = UiLayout.canvasFor(device, setting)
+				local layout = ProfileBookView.layout(canvas)
+				local where = string.format("%s @%.1f", device.name, setting)
+				local problems = UiLayout.problems(canvas, ProfileBookView.items(layout), true)
+				Expect.equal(#problems, 0, where .. ": " .. table.concat(problems, "; "))
+				local book = layout.book
+				Expect.truthy(book.x >= 0 and book.x + book.w <= canvas.w + 0.5, where .. " width")
+				Expect.truthy(book.y >= 0 and book.y + book.h <= canvas.h + 0.5, where .. " height")
+				Expect.truthy(book.h >= 300, where .. " pages tall enough")
+			end
+		end
+	end,
+}

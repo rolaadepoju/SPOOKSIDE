@@ -1,7 +1,7 @@
 --!strict
 -- Plays one authored map sequence (Shared/Maps/MapSequences) on this client: camera beats against
--- the map's CameraMarker parts, lantern ignition by IgniteOrder, the objective light, temporary
--- title cards, fades and audio cue slots. Capped at the registry's maxSeconds, cancellable at any
+-- the map's CameraMarker parts, lantern ignition by IgniteOrder, the objective light, the map sign
+-- and its mode / objective lines (MapTitle), fades and audio cue slots. Capped at the registry's maxSeconds, cancellable at any
 -- time, and always restores the world (every lantern lit, the objective light at rest, camera,
 -- overlays) on finish, cancel or error. Presentation never feeds gameplay.
 
@@ -15,10 +15,11 @@ local MapSequences = require(
 )
 local AudioPlayer = require(script.Parent.Parent.Audio.AudioPlayer)
 local CinematicCamera = require(script.Parent.CinematicCamera)
-local TitleCard = require(script.Parent.TitleCard)
+local MapTitle = require(script.Parent.MapTitle)
 
 export type Context = {
 	map: Instance,
+	mapId: string?, -- the map's drawn title sign (Shared/UX/Lettering `map_<id>`), if any
 	strings: { [string]: string },
 	audio: { [string]: any }?,
 }
@@ -148,7 +149,7 @@ function SequencePlayer.play(
 			local holder = light.Parent :: Instance
 			light.Brightness = holder:GetAttribute("BaseBrightness") :: number
 		end
-		TitleCard.clear()
+		MapTitle.clear()
 		CinematicCamera.restore()
 	end
 
@@ -231,10 +232,18 @@ function SequencePlayer.play(
 		elseif beat.kind == "title" then
 			local text = context.strings[beat.text :: string]
 			if text then
-				TitleCard.show(text, seconds, beat.text == "mapTitle")
+				if beat.text == "mapTitle" then
+					MapTitle.sign(context.mapId, text, seconds)
+				else
+					MapTitle.line(
+						text,
+						seconds,
+						if beat.text == "objective" then "objective" else "mode"
+					)
+				end
 			end
 		elseif beat.kind == "fade" then
-			TitleCard.fade(beat.value :: number, seconds)
+			MapTitle.fade(beat.value :: number, seconds)
 		elseif beat.kind == "sound" then
 			playCue(context.audio, beat.cue :: string)
 		end
@@ -247,7 +256,7 @@ function SequencePlayer.play(
 		for _, record in lanterns do
 			setLantern(record, record.order <= state.lanterns)
 		end
-		TitleCard.fade(state.fade, 0)
+		MapTitle.fade(state.fade, 0)
 		if state.camera then
 			local frame, fov = markerFrame(context.map, state.camera.marker :: string)
 			if frame then

@@ -29,6 +29,7 @@ local Focus = require(Ink.Focus)
 local Feel = require(Ink.Feel)
 local Motion = require(Ink.Motion)
 local MasteryPanel = require(script.Parent.MasteryPanel) -- MASTERY HOOK
+local ProfileBook = require(script.Parent.ProfileBook)
 
 local Books = {}
 
@@ -230,6 +231,7 @@ local function noteSlip(parent: Instance, o: NoteSlip): Frame
 				anchor = Vector2.new(1, 0.5),
 				icon = o.stampIcon,
 				name = "Stamp",
+				lettering = true, -- LOCKED / UNLOCKED; other words keep their label
 			}).ZIndex =
 				6 -- over the slip's face and line (siblings sort by ZIndex)
 		end
@@ -417,6 +419,7 @@ function locker(previewId: string?)
 				size = 15,
 				icon = "check",
 				position = UDim2.fromOffset(10, 6),
+				lettering = true,
 			}).ZIndex =
 				9
 		end
@@ -585,70 +588,18 @@ local function rewards()
 	focusMap(close, body)
 end
 
-local function ledger(body: Instance, rows: { HubViews.Stat }, order: number)
-	local block = Instance.new("Frame")
-	block.Name = "Ledger"
-	block.BackgroundTransparency = 1
-	block.AutomaticSize = Enum.AutomaticSize.Y
-	block.Size = UDim2.fromScale(1, 0)
-	block.LayoutOrder = order
-	block.Parent = body
-	Pieces.list(block, 0, false)
-	for index, row in rows do
-		local line = Instance.new("Frame")
-		line.Name = row.label
-		line.BackgroundTransparency = 1
-		line.Size = UDim2.new(1, -8, 0, 40)
-		line.LayoutOrder = index
-		line.Parent = block
-		Type.label({
-			parent = line,
-			text = row.label,
-			role = Theme.type.body,
-			color = Theme.text.onNightSecondary,
-			box = UDim2.fromScale(0.6, 1),
-		})
-		Type.label({
-			parent = line,
-			text = row.value,
-			role = Theme.type.currency,
-			color = Theme.text.onNight,
-			align = Enum.TextXAlignment.Right,
-			box = UDim2.fromScale(0.4, 1),
-			position = UDim2.fromScale(0.6, 0),
-		})
-		local divider = Instance.new("Frame")
-		divider.BorderSizePixel = 0
-		divider.BackgroundColor3 = Theme.line.moon
-		divider.BackgroundTransparency = Theme.alpha.moonLine
-		divider.Size = UDim2.new(1, 0, 0, 1)
-		divider.Position = UDim2.fromScale(0, 1)
-		divider.Parent = line
-	end
-end
-
--- Profile: the numbers the server keeps (no invented stats).
+-- Profile: the town record book (Screens/Hub/ProfileBook: Keeper · Record · Candles), only the
+-- numbers the server keeps.
 local function profile()
-	local body, close = sheet("profile")
-	local view = HubViews.profile(context.state())
-	Pieces.list(body, 18, false).VerticalAlignment = Enum.VerticalAlignment.Top
-	if #view.stats == 0 and #view.mastery == 0 then
-		-- No numbers from the server yet: an inked note slip, never an empty sheet.
-		noteSlip(body, { icon = "profile", line = "Loading…" })
-	end
-	ledger(body, view.stats, 1)
-	if #view.mastery > 0 then
-		Type.label({
-			parent = body,
-			text = "Mastery",
-			role = Theme.type.section,
-			color = Theme.text.onNight,
-			order = 2,
-		})
-		ledger(body, view.mastery, 3)
-	end
-	focusMap(close, nil)
-	Focus.start(close)
+	Books.close()
+	local book = ProfileBook.open(context.root, context.state(), {
+		displayName = Session.player.DisplayName,
+		name = Session.player.Name,
+	}, Books.close)
+	open = { id = "profile", holder = book.holder }
+	Kit.openModal("hubBook", Books.close, book.holder)
+	Motion.panelIn(book.holder, "book")
+	context.onOpened("profile")
 end
 
 -- Ranked: the server's eligibility as a checklist. Locked until the server says otherwise.
