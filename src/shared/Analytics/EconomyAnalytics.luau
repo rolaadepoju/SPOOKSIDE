@@ -63,6 +63,7 @@ function EconomyAnalytics.forSettlement(
 			coinModifier = if rewards and rewards.coinModifier ~= 1
 				then rewards.coinModifier
 				else nil,
+			beginner = if result.beginner then true else nil,
 		},
 	})
 	if paidXp > 0 or paidCoins > 0 then

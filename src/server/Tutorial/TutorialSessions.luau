@@ -28,6 +28,7 @@ local Shared = ReplicatedStorage.Shared
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local FirstKnockFlow = require(Shared.Tutorial.FirstKnockFlow)
+local MonsterRoster = require(Shared.Meta.MonsterRoster)
 local Onboarding = require(Shared.Onboarding.Onboarding)
 local RewardLedger = require(Shared.Profile.RewardLedger)
 local TutorialRewardConfig = require(Shared.Economy.TutorialRewardConfig)
@@ -213,6 +214,18 @@ function TutorialSessions.complete(server: Server, userId: number): Completion
 		userId = userId,
 		seconds = math.max(0, ctx.clock.now() - session.startedAt),
 	})
+	-- StarterChosen: announced once the starter is durable (a pick from an unfinished run is
+	-- replaced, and nothing partial is saved), and only when it is owned as the starter.
+	local starter = session.flow.monster
+	local profile = ctx.profiles.get(userId)
+	if starter and profile and profile.Roster.Unlocked[starter] == MonsterRoster.STARTER then
+		ctx.analytics.emit("monster_unlocked", {
+			userId = userId,
+			monster = starter,
+			source = MonsterRoster.STARTER,
+			level = profile.Progression.Level,
+		})
+	end
 	ctx.push.send(userId, "tutorialReward", {
 		rewards = session.rewards or {},
 		paid = session.rewardPaid,

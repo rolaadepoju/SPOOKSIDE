@@ -310,6 +310,21 @@ function HubCasualSession.startRound(session: Session, round: Round): { Move }
 	return moves
 end
 
+-- The `match_joined` analytics payload for an enrollment the host carried out (CasualJoined on a
+-- Hub: same server, no travel). Nil for any other move, or when the player is not rostered.
+function HubCasualSession.joinedEvent(session: Session, move: Move): { [string]: any }?
+	local entry = session.entries[move.userId]
+	if move.kind ~= "enroll" or not entry or not entry.matchId then
+		return nil
+	end
+	return {
+		matchId = entry.matchId,
+		userId = move.userId,
+		matchType = "Casual",
+		joinInProgress = move.joiner == true,
+	}
+end
+
 -- The client's answer for a decision (an ErrorCodes result): the new state, and why PLAY queued
 -- for the next round when it did. Never a destination: nothing here travels.
 function HubCasualSession.result(decision: Decision): { ok: boolean, code: string?, data: any? }

@@ -26,6 +26,7 @@ local Players = game:GetService("Players")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Server = ServerScriptService:WaitForChild("Server")
+local AnalyticsService = require(Server.Analytics.AnalyticsService)
 local MapLoader = require(Server.Maps.MapLoader)
 local MatchRuntime = require(Server.Match.MatchRuntime)
 local MatchService = require(Server.Match.MatchService)
@@ -81,6 +82,10 @@ local function apply(moves: { HubCasualSession.Move })
 		end
 		if move.kind == "enroll" then
 			if MatchService.enroll(userId) then
+				local joined = HubCasualSession.joinedEvent(session, move)
+				if joined then
+					AnalyticsService.emit("match_joined", joined)
+				end
 				local player = Players:GetPlayerByUserId(userId)
 				if player then
 					task.spawn(PlayerData.set, player, "Rewards", nil) -- this round's results only

@@ -14,7 +14,8 @@
 -- an attempt counts once it is valid, whether or not delivery then succeeds. Reports never grant
 -- Coins, XP, Mastery, items or cosmetics.
 --
--- Untrusted text. The message is trimmed, control characters are dropped, line breaks are capped,
+-- Untrusted text. The message is trimmed, control and invisible format characters (zero-width,
+-- bidi overrides) are dropped, line breaks are capped,
 -- and anything Discord would treat as a mention (@everyone, @here, <@id>, <@&role>, <#channel>) is
 -- broken with a zero-width space. The relay forbids every mention as well (allowed_mentions), so
 -- this is defence in depth.
@@ -95,6 +96,33 @@ function FeedbackPolicy.neutralizeMentions(text: string): string
 	return out
 end
 
+-- Invisible format characters a player could type to pad a message past the minimum, hide text or
+-- reorder how a developer reads it: soft hyphen, zero-width spaces and joiners, bidi marks,
+-- embeddings, overrides and isolates, word joiners and the BOM. The relay does not count
+-- zero-width spaces, so a message made only of them used to pass here and then fail delivery.
+local function isInvisible(codepoint: number): boolean
+	return codepoint == 0x00AD
+		or (codepoint >= 0x200B and codepoint <= 0x200F)
+		or (codepoint >= 0x202A and codepoint <= 0x202E)
+		or (codepoint >= 0x2060 and codepoint <= 0x2064)
+		or (codepoint >= 0x2066 and codepoint <= 0x2069)
+		or codepoint == 0xFEFF
+end
+
+local function stripInvisible(text: string): string
+	-- Every invisible character above starts with lead byte 0xC2, 0xE2 or 0xEF.
+	if not string.find(text, "[\194\226\239]") then
+		return text
+	end
+	local kept = {}
+	for _, codepoint in utf8.codes(text) do
+		if not isInvisible(codepoint) then
+			table.insert(kept, utf8.char(codepoint))
+		end
+	end
+	return table.concat(kept)
+end
+
 -- The player's message made safe to show a developer, or nil with a reason code when it cannot be
 -- a report (wrong type, empty, too long once trimmed).
 function FeedbackPolicy.sanitize(message: unknown): (string?, string?)
@@ -106,6 +134,7 @@ function FeedbackPolicy.sanitize(message: unknown): (string?, string?)
 	-- Drop control characters except line breaks and tabs (tabs become spaces).
 	text = string.gsub(text, "\t", " ")
 	text = string.gsub(text, "[%z\1-\8\11-\31\127]", "")
+	text = stripInvisible(text)
 	-- Trim and cap blank lines.
 	text = string.gsub(text, "^%s+", "")
 	text = string.gsub(text, "%s+$", "")

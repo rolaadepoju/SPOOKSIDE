@@ -57,7 +57,7 @@ function RosterSystem.refresh(player: Player)
 			granted = MonsterRoster.sync(live)
 			return nil
 		end)
-		RosterHandlers.announce(AnalyticsService.sink(), userId, profile.Progression.Level, granted)
+		RosterHandlers.announce(AnalyticsService.sink(), userId, profile, granted)
 	end
 	local view = MonsterRoster.view(profile, inPlay)
 	local encoded = HttpService:JSONEncode(view)

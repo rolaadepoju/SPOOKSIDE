@@ -27,3 +27,4 @@ docs/art/reference/**/*.png filter=lfs diff=lfs merge=lfs -text
 assets/ui/**/*.png filter=lfs diff=lfs merge=lfs -text
 # Sprint recordings (docs/recordings), binary media.
 docs/recordings/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+assets/ui/lettering/*.svg text eol=lf

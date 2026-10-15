@@ -264,7 +264,19 @@ function MatchHandlers.routes(): { [string]: any }
 				if busy then
 					return busy
 				end
-				return host.play(userId)
+				local result = host.play(userId)
+				local data = if result.ok and typeof(result.data) == "table"
+					then result.data
+					else nil
+				server.ctx.analytics.emit("hub_play_pressed", {
+					userId = userId,
+					ok = result.ok,
+					outcome = if data
+						then tostring(data.state)
+						else tostring(result.code or "unknown"),
+					reason = if data and typeof(data.reason) == "string" then data.reason else nil,
+				})
+				return result
 			end,
 		},
 		["ranked.queue"] = {
