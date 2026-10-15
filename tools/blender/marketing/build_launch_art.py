@@ -98,7 +98,7 @@ def reset(res_x, res_y, samples=64):
     for attr, value in (("taa_render_samples", 16 if PREVIEW else samples), ("use_raytracing", True),
                         ("use_shadows", True), ("volumetric_end", 260.0), ("volumetric_tile_size", "4"),
                         ("use_volumetric_shadows", True), ("shadow_ray_count", 2), ("shadow_step_count", 8),
-                        ("fast_gi_method", "GLOBAL_ILLUMINATION")):
+                        ("fast_gi_method", "GLOBAL_ILLUMINATION"), ("shadow_pool_size", "1024")):
         try:
             setattr(ee, attr, value)
         except (AttributeError, TypeError):
@@ -493,9 +493,6 @@ def flame_at(template, tip, scale=1.0, big=False):
         f.visible_shadow = False
         bpy.context.scene.collection.objects.link(f)
         made.append(f)
-    bpy.context.view_layer.update()
-    print("FLAME", [tuple(round(v, 2) for v in m.matrix_world.translation) for m in made], made[0].hide_render,
-          made[0].hide_viewport, made[0].parent, len(made[0].data.vertices))
     return made
 
 
@@ -646,9 +643,10 @@ def icon_A():
     rig, objs = monster("werewolf", "Carry", 30, loc=(0, 0, 0), rz=-6)
     pumpkin(carry_point(rig), rz=-20, state="NearPop")
     camera((1.1, -8.2, 4.6), (0.0, 0, 5.5), lens=32)
-    light("AREA", (5, -6, 6), 700, CREAM, target=(0, 0, 4), size=4)  # warm key
-    light("AREA", (-5, 6, 9), 1600, MOONLIGHT, target=(0, 0, 5), size=4)  # cool rim
-    light("AREA", (5, 5, 6), 1100, SIGNAL["werewolf"], target=(0, 0, 4.5), size=3)  # pounce-red rim
+    light("AREA", (5, -6, 6), 900, CREAM, target=(0, 0, 4), size=4)  # warm key
+    light("AREA", (0.4, -3.6, 4.6), 260, (1.0, 0.6, 0.3), target=(0, -0.8, 4.4), size=1.5)  # warm fill on the face
+    light("AREA", (-5, 6, 9), 2400, MOONLIGHT, target=(0, 0, 5), size=4)  # cool rim
+    light("AREA", (5, 5, 6), 1600, SIGNAL["werewolf"], target=(0, 0, 4.5), size=3)  # pounce-red rim
     raw = render("icon_A")
     arr = post(raw, final_path("icon_A"), bloom=0.55, threshold=0.62, vignette=0.42, size=(512, 512))
     icon_review("icon_A", arr)
@@ -678,13 +676,13 @@ def icon_C():
     world(top=(0.04, 0.03, 0.07), horizon=(0.24, 0.10, 0.28), glow=(0.10, 0.26, 0.30), strength=1.0)
     studio(subject=(0, 0, 3.5), back_y=16, glow=(0.12, 0.30, 0.34), edge=(0.03, 0.02, 0.05), radius=13,
            glow_at=(0.0, 6.0))
-    rig, objs = monster("witch", "HexGust", 12, loc=(0, 1.4, 0), rz=-10)
-    pumpkin((1.3, -1.4, 1.25), rz=10, state="Lit")
-    moon_disc((-0.4, 15.5, 6.8), 3.4, strength=1.5)
-    camera((1.0, -9.4, 2.7), (0.25, 0, 3.8), lens=38)
-    light("AREA", (5, -6, 7), 900, CREAM, target=(0, 0, 3), size=4)
-    light("AREA", (-5, 6, 8), 1400, MOONLIGHT, target=(0, 0, 4), size=4)
-    light("AREA", (5, 5, 5), 900, SIGNAL["witch"], target=(0, 0, 4), size=3)
+    rig, objs = monster("witch", "HexGust", 26, loc=(0, 1.4, 0), rz=-10)
+    pumpkin((1.6, -1.6, 1.25), rz=10, state="Lit")
+    moon_disc((-0.6, 15.5, 7.6), 5.0, strength=1.8)
+    camera((1.0, -9.8, 2.9), (0.2, 0, 4.0), lens=38)
+    light("AREA", (5, -6, 7), 1300, CREAM, target=(0, 0, 3), size=4)
+    light("AREA", (-5, 6, 8), 2600, MOONLIGHT, target=(0, 0, 4.5), size=4)
+    light("AREA", (5, 5, 6), 1600, SIGNAL["witch"], target=(0, 0, 4.5), size=3)
     light("POINT", (0.5, -4, 0.6), 100, CANDLE, size=0.6)
     raw = render("icon_C")
     arr = post(raw, final_path("icon_C"), bloom=0.5, threshold=0.65, vignette=0.42, size=(512, 512))
@@ -728,12 +726,12 @@ def thumb_keep_chaos():
     suburb_backdrop()
     kit_emissive_boost(2.0)
     # Facing: rz = 0 faces the camera (-Y); +rz turns the face toward +X.
-    ww, wobjs = monster("werewolf", "Carry", 20, loc=(0.0, -1.0, 0), rz=-16)
-    pumpkin(carry_point(ww), rz=-20, state="Hot")
-    wi, wiobjs = monster("witch", "HexGust", 14, loc=(-7.6, -3.2, 0), rz=52)
-    gh, ghobjs = monster("ghost", "Phase", 12, loc=(7.2, -3.8, 0.8), rz=-56)
-    sk, skobjs = monster("skeleton", "Run", 6, loc=(4.6, -8.6, 0), rz=-38)
-    camera((0.6, -19.5, 3.4), (0.0, -2.0, 4.8), lens=28)
+    ww, wobjs = monster("werewolf", "Carry", 20, loc=(-1.2, -1.0, 0), rz=-12)
+    pumpkin(carry_point(ww), rz=-20, state="NearPop")
+    wi, wiobjs = monster("witch", "HexGust", 14, loc=(-6.4, -4.2, 0), rz=34)
+    gh, ghobjs = monster("ghost", "Phase", 12, loc=(7.4, 1.0, 2.2), rz=-42)
+    sk, skobjs = monster("skeleton", "Run", 6, loc=(4.2, -4.6, 0), rz=-34)
+    camera((0.4, -21.0, 3.6), (0.4, -2.0, 4.9), lens=28)
     sun((52, 0, 205), 1.4, MOONLIGHT, angle=2)  # moon key
     light("AREA", (6, -10, 9), 1800, CREAM, target=(0, 0, 4), size=6)  # warm key on the cast
     light("AREA", (-6, 10, 10), 2400, MOONLIGHT, target=(0, 0, 4), size=6)  # cool rim
@@ -759,7 +757,7 @@ def thumb_roster():
     kit_emissive_boost(2.5)
     moon_disc((0, 120, 40), 12, strength=1.6, face=(0, -20, 5))
     picks = (
-        ("werewolf", "Pounce", 12, (-9.0, -1.0, 0), 12),
+        ("werewolf", "Pounce", 4, (-9.0, -1.0, 0), 12),
         ("witch", "HexGust", 6, (-3.0, 1.5, 0), -4),
         ("ghost", "Phase", 10, (3.0, 1.0, 0.6), -10),
         ("skeleton", "Rattle", 6, (9.0, -1.0, 0), -22),
@@ -781,7 +779,8 @@ def thumb_mastery():
     """MASTERY: the Candle Moon shrine with the Witch on the dais; seven candles lit, three to go."""
     reset(1920, 1080, samples=64)
     world(top=(0.03, 0.025, 0.06), horizon=(0.16, 0.08, 0.22), glow=(0.08, 0.20, 0.24), strength=0.8)
-    ground((0.06, 0.045, 0.09))
+    studio(subject=(0, 0, 6), back_y=12, glow=(0.12, 0.30, 0.34), edge=(0.04, 0.025, 0.06), radius=22,
+           glow_at=(0.25, 7.4), floor_near=(0.14, 0.09, 0.17))
     objs, _ = append("mastery/MasteryShrine.blend")
     template = objs["MASTERY_Flame"]
     template.hide_render = True
@@ -860,9 +859,9 @@ def thumb_yard():
             o.location = Vector((x, y, base.z))
         light("POINT", (x, y - 0.2, 1.8), 45, CANDLE, size=0.15, name="LA_PathCandle")
     gh, ghobjs = monster("ghost", "Idle", 30, loc=(5.2, -3.2, 0.3), rz=-12)
-    ww, _ = monster("werewolf", "Idle", 10, loc=(-15.5, -1.2, 0), rz=18)
+    ww, _ = monster("werewolf", "Idle", 10, loc=(-12.8, -3.0, 0), rz=16)
     wi, _ = monster("witch", "Idle", 40, loc=(-5.2, -3.6, 0), rz=8)
-    sk, _ = monster("skeleton", "Idle", 50, loc=(15.5, -1.2, 0), rz=-18)
+    sk, _ = monster("skeleton", "Idle", 50, loc=(12.8, -3.0, 0), rz=-16)
     camera((0, -31, 5.0), (0, 0, 5.4), lens=33)
     sun((55, 0, 195), 1.2, MOONLIGHT, angle=2)
     light("AREA", (0, -18, 12), 1600, CREAM, target=(0, 0, 3), size=10)
