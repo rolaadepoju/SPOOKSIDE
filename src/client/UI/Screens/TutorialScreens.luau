@@ -69,6 +69,8 @@ local choose: Controls.Button
 local chooseFor: string? = nil
 local chooseWidth = 170
 local slipRest = UDim2.new() -- the slip's laid-out position (a settle always lands here)
+local slipHigh = true -- the top band while no Keep strip or plaque shows
+local slipRects: UiLayout.FirstKnock? = nil
 local slipStage = ""
 local notice: Frame? = nil
 local rewardLayer: Frame? = nil
@@ -121,6 +123,19 @@ local function setReset(allowed: boolean)
 end
 
 -- The objective slip ----------------------------------------------------------------------------
+
+-- Puts the slip (and CHOOSE) in its slot: the top band, or under the Keep strip and plaque.
+local function placeSlip()
+	local rects = slipRects
+	if not rects then
+		return
+	end
+	Kit.place(slip.holder, if slipHigh then rects.slipHigh else rects.slip)
+	slipRest = slip.holder.Position
+	local c = if slipHigh then rects.chooseHigh else rects.choose
+	Kit.place(choose.holder, c)
+	chooseWidth = c.w
+end
 
 local function buildSlip()
 	slip = Shapes.new({
@@ -178,10 +193,8 @@ local function buildSlip()
 	choose.holder.Visible = false
 	Kit.layout(root, slip.holder, function(canvas)
 		local rects = UiLayout.firstKnock(canvas)
-		Kit.place(slip.holder, rects.slip)
-		slipRest = slip.holder.Position
-		Kit.place(choose.holder, rects.choose)
-		chooseWidth = rects.choose.w
+		slipRects = rects
+		placeSlip()
 		lineLabel.TextSize = math.min(rects.lineSize, 40)
 	end)
 	slip.holder.Visible = false
@@ -521,6 +534,11 @@ local function syncHud(current: { [string]: any }, stage: string)
 	local final = stage == "FINAL_TEST" and current.running == true
 	if hud.setSections then
 		hud.setSections(final, pumpkinInPlay)
+	end
+	local high = not (final or pumpkinInPlay)
+	if high ~= slipHigh then
+		slipHigh = high
+		placeSlip()
 	end
 	local part = pumpkin()
 	local holder = part and part:GetAttribute("holder")

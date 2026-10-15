@@ -860,6 +860,13 @@ return {
 					{},
 					label
 				)
+				-- The top-band slot (no strip or plaque on screen) clears the seal and the thumbs.
+				Expect.deepEqual(
+					UiLayout.problems(canvas, UiLayout.firstKnockItems(fk, hud, true)),
+					{},
+					label .. " (top band)"
+				)
+				Expect.truthy(fk.slipHigh.y < fk.slip.y, label .. ": the top band is higher")
 				Expect.truthy(
 					fk.lineSize * canvas.s >= UiLayout.FIRST_KNOCK_LINE_MIN_POINTS - 0.01,
 					label .. ": the line is never microscopic"

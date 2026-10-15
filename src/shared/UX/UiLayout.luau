@@ -330,8 +330,10 @@ end
 -- the HUD's tip line sits (its tips are off there), a CHOOSE button inside the slip at a Monster
 -- Hall door, the arrival title, the welcome reward sheet and the gate notice.
 export type FirstKnock = {
-	slip: Rect,
+	slip: Rect, -- under the Keep strip and the objective plaque (the pumpkin is in play)
 	choose: Rect,
+	slipHigh: Rect, -- the top band, while no Keep strip or plaque shows
+	chooseHigh: Rect,
 	title: Rect,
 	sheet: Rect,
 	notice: Rect,
@@ -347,23 +349,32 @@ function UiLayout.firstKnock(c: Canvas): FirstKnock
 	local chooseW = atLeast(170, 120, c)
 	local chooseH = atLeast(56, 48, c)
 	local slipH = math.max(88, chooseH + 20)
-	-- Below the strip and the objective plaque (stripY + 74 + 8 + 40), where the tip line sits,
-	-- and clear of the right-thumb buttons on a narrow phone.
-	local slipY = stripY + 134
-	local right = c.w - mx
-	local touch = UiLayout.hud(c).touch
-	if touch then
-		for _, r in touch do
-			if r.y < slipY + slipH and r.y + r.h > slipY then
+	local hud = UiLayout.hud(c)
+	-- A slip at `y`, centred, kept left of anything on its band on the right (the right-thumb
+	-- buttons on a narrow phone, the settings seal at the top), with CHOOSE at its right end.
+	local function slipAt(y: number, blockers: { Rect }): (Rect, Rect)
+		local right = c.w - mx
+		for _, r in blockers do
+			if r.y < y + slipH and r.y + r.h > y then
 				right = math.min(right, r.x - 16)
 			end
 		end
+		local w = math.min(780, right - mx)
+		local s = rect(math.max(mx, math.min((c.w - w) / 2, right - w)), y, w, slipH)
+		return s, rect(s.x + s.w - chooseW - 12, s.y + (slipH - chooseH) / 2, chooseW, chooseH)
 	end
-	local slipW = math.min(780, right - mx)
-	local slipX = math.max(mx, math.min((c.w - slipW) / 2, right - slipW))
-	local slip = rect(slipX, slipY, slipW, slipH)
-	local choose =
-		rect(slip.x + slip.w - chooseW - 12, slip.y + (slipH - chooseH) / 2, chooseW, chooseH)
+	local blockers: { Rect } = { hud.seal }
+	local touch = hud.touch
+	if touch then
+		for _, r in touch do
+			table.insert(blockers, r)
+		end
+	end
+	-- Below the strip and the objective plaque (stripY + 74 + 8 + 40), where the tip line sits.
+	local slip, choose = slipAt(stripY + 134, blockers)
+	-- With neither on screen it takes the top band: on a landscape phone the lower slot sits
+	-- across the middle of the view (Studio, iPhone 17 Pro).
+	local slipHigh, chooseHigh = slipAt(stripY, blockers)
 	local titleW = math.min(1000, c.w - 2 * mx)
 	local title = rect((c.w - titleW) / 2, math.max(slip.y + slip.h + 20, c.h * 0.26), titleW, 150)
 	local sheetW = math.min(1040, c.w - 2 * mx)
@@ -383,6 +394,8 @@ function UiLayout.firstKnock(c: Canvas): FirstKnock
 	return {
 		slip = slip,
 		choose = choose,
+		slipHigh = slipHigh,
+		chooseHigh = chooseHigh,
 		title = title,
 		sheet = sheet,
 		notice = notice,
@@ -391,13 +404,16 @@ function UiLayout.firstKnock(c: Canvas): FirstKnock
 	}
 end
 
--- What shows together in the Monster Hall: the HUD's always-on pieces, the slip and CHOOSE.
-function UiLayout.firstKnockItems(f: FirstKnock, h: Hud): { Item }
+-- What shows together: the HUD's always-on pieces and the slip with CHOOSE. `high`: the slip in
+-- the top band, with no objective plaque (arrival to the dash gate, the Monster Hall).
+function UiLayout.firstKnockItems(f: FirstKnock, h: Hud, high: boolean?): { Item }
 	local items: { Item } = {
-		{ name = "objective", rect = h.objective },
 		{ name = "settings seal", rect = h.seal, touch = true },
-		{ name = "slip", rect = f.slip },
+		{ name = "slip", rect = if high then f.slipHigh else f.slip },
 	}
+	if not high then
+		table.insert(items, { name = "objective", rect = h.objective })
+	end
 	local row = h.actionRow
 	if row then
 		for index, r in row do
