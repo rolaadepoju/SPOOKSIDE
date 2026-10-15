@@ -31,6 +31,18 @@ return {
 		end
 	end,
 
+	["words are found by what they say; map signs only by map"] = function()
+		Expect.equal((Lettering.forWord("Ready") :: any).name, "button_ready")
+		Expect.equal((Lettering.forWord("YOU'RE IN") :: any).name, "button_youre_in")
+		Expect.equal((Lettering.forWord("Equipped") :: any).name, "stamp_equipped")
+		Expect.equal(Lettering.forWord("Next game"), nil) -- not drawn: the TEMP_FONT label stays
+		Expect.equal(Lettering.forWord("The Crooked Suburb"), nil)
+		local sign = Lettering.forMap("crooked_suburb") :: any
+		Expect.truthy(sign and sign.baked, "the Crooked Suburb sign carries its own colours")
+		Expect.equal(sign.text, "THE CROOKED SUBURB")
+		Expect.equal(Lettering.forMap("greybox_arena"), nil)
+	end,
+
 	["every launch monster has its name lettering"] = function()
 		for _, id in { "werewolf", "witch", "ghost", "skeleton" } do
 			local entry = Lettering.forMonster(id)

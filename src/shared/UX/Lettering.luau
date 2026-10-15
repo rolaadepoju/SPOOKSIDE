@@ -1,15 +1,21 @@
 --!strict
 -- SPOOKSIDE display lettering (docs/ui/CUSTOM_FONT_FEASIBILITY.md): the image fallback for a
 -- custom display typeface, which Roblox cannot load at runtime. Each hero word is a pre-drawn
--- image (tools/ui-art/lettering.mjs â†’ assets/ui/lettering/, manifest lettering.json). Faces are
--- white; a caller tints them with ImageColor3.
+-- image (tools/ui-art/lettering.mjs → assets/ui/lettering/, manifest lettering.json). Word faces
+-- are white; a caller tints them with ImageColor3. Map signs (`baked`) carry their own colours.
 --
--- The single registry for those images. All 15 are uploaded under RolaWorks (2026-10-15, verified:
--- name, Image type, group creator, preload). Wired: TOP KEEPERS (Postmatch, through Ink/Type
--- `lettering`) and the four monster names (Monster Select). An entry whose id is 0 answers nil
--- from `image`, so a caller keeps its TEMP_FONT text (Shared/UX/Typography DISPLAY).
--- `node tools/ui-art/lettering.mjs --check` keeps the names here in step with the manifest; set an
--- id here and in lettering.json together.
+-- The single registry for those images. Uploaded under RolaWorks (2026-10-15): the logo, TOP
+-- KEEPERS, THE BELL!, THROUGH THE GATE, the four monster names and NEW. Re-cut on letterforms v2
+-- (2026-10-15), so pending again: PLAY, READY, PLAY NEXT, MASTERED, UNLOCKED, LOCKED. New and
+-- pending: JUMP IN, JOIN NOW, YOU'RE IN, EQUIPPED, PICKED and the Crooked Suburb map sign.
+--
+-- Wired: TOP KEEPERS (Postmatch), the monster names and READY / JUMP IN (Monster Select), the Gate
+-- Ticket's word (PLAY, READY, JOIN NOW, YOU'RE IN), PLAY NEXT (results), the EQUIPPED / PICKED /
+-- READY stamps (Ink/Pieces.stamp) and the map sign (Presentation/Cinematic/MapTitle). An entry
+-- whose id is 0 answers nil from `image`, so a caller keeps its TEMP_FONT text
+-- (Shared/UX/Typography DISPLAY); the text is always the semantic label.
+-- `node tools/ui-art/lettering.mjs --check` keeps the names, sizes and ids here in step with the
+-- manifest; set an id here and in lettering.json together.
 
 export type Entry = {
 	name: string,
@@ -17,15 +23,19 @@ export type Entry = {
 	id: number, -- 0 = pending upload
 	w: number, -- source pixels (2x art), as in lettering.json: w / h is the image's aspect
 	h: number,
+	baked: boolean?, -- carries its own colours: never tint it
 }
 
 local Lettering = {}
 
 local ENTRIES: { Entry } = {
 	{ name = "logo_spookside", text = "SPOOKSIDE", id = 132800388998823, w = 972, h = 195 },
-	{ name = "button_play", text = "PLAY", id = 134806521230666, w = 557, h = 225 },
-	{ name = "button_ready", text = "READY", id = 73829762895344, w = 691, h = 225 },
-	{ name = "button_play_next", text = "PLAY NEXT", id = 121441576818648, w = 857, h = 180 },
+	{ name = "button_play", text = "PLAY", id = 0, w = 555, h = 225 },
+	{ name = "button_ready", text = "READY", id = 0, w = 698, h = 225 },
+	{ name = "button_play_next", text = "PLAY NEXT", id = 0, w = 855, h = 180 },
+	{ name = "button_jump_in", text = "JUMP IN", id = 0, w = 796, h = 225 },
+	{ name = "button_join_now", text = "JOIN NOW", id = 0, w = 900, h = 206 },
+	{ name = "button_youre_in", text = "YOU'RE IN", id = 0, w = 889, h = 206 },
 	{ name = "result_top_keepers", text = "TOP KEEPERS", id = 140022497773489, w = 1007, h = 173 },
 	{ name = "result_the_bell", text = "THE BELL!", id = 94691052042905, w = 965, h = 225 },
 	{
@@ -39,16 +49,30 @@ local ENTRIES: { Entry } = {
 	{ name = "monster_witch", text = "WITCH", id = 89757304106104, w = 599, h = 206 },
 	{ name = "monster_ghost", text = "GHOST", id = 76996773760549, w = 661, h = 206 },
 	{ name = "monster_skeleton", text = "SKELETON", id = 77881922716233, w = 939, h = 206 },
-	{ name = "stamp_mastered", text = "MASTERED", id = 130397981838045, w = 736, h = 158 },
-	{ name = "stamp_unlocked", text = "UNLOCKED", id = 96052383823268, w = 746, h = 158 },
-	{ name = "stamp_locked", text = "LOCKED", id = 111837766230609, w = 576, h = 158 },
+	{ name = "stamp_mastered", text = "MASTERED", id = 0, w = 741, h = 158 },
+	{ name = "stamp_unlocked", text = "UNLOCKED", id = 0, w = 737, h = 158 },
+	{ name = "stamp_locked", text = "LOCKED", id = 0, w = 568, h = 158 },
 	{ name = "stamp_new", text = "NEW", id = 89674445444144, w = 338, h = 158 },
+	{ name = "stamp_equipped", text = "EQUIPPED", id = 0, w = 694, h = 158 },
+	{ name = "stamp_picked", text = "PICKED", id = 0, w = 517, h = 158 },
+	{
+		name = "map_crooked_suburb",
+		text = "THE CROOKED SUBURB",
+		id = 0,
+		w = 971,
+		h = 246,
+		baked = true,
+	},
 }
 
 local byName: { [string]: Entry } = {}
+local byText: { [string]: Entry } = {}
 for _, entry in ENTRIES do
 	table.freeze(entry)
 	byName[entry.name] = entry
+	if not entry.baked and not byText[entry.text] then
+		byText[entry.text] = entry
+	end
 end
 table.freeze(ENTRIES)
 
@@ -71,6 +95,17 @@ end
 -- The registry entry for a launch monster's name lettering (`monster_<id>`), if there is one.
 function Lettering.forMonster(monsterId: string): Entry?
 	return byName["monster_" .. monsterId]
+end
+
+-- The word lettering that says `text` in any case ("Ready" finds READY), if there is one. Map
+-- signs are not words: ask `forMap`.
+function Lettering.forWord(text: string): Entry?
+	return byText[string.upper(text)]
+end
+
+-- A map's title sign (`map_<mapId>`), if one is drawn.
+function Lettering.forMap(mapId: string): Entry?
+	return byName["map_" .. mapId]
 end
 
 return table.freeze(Lettering)
