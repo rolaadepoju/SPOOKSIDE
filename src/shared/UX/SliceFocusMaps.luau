@@ -95,6 +95,20 @@ local SCREENS: { Screen } = {
 		back = { kind = "close", target = "hud" },
 	},
 	{
+		-- The Profile book (Screens/Hub/ProfileBook): three bookmarks on its top edge (Keeper ·
+		-- Record · Candles) and the close seal. Focus starts on the open bookmark; A opens a
+		-- bookmark's spread, LB / RB turn the pages too; the pages are read-only. B closes it.
+		id = "HUB-PROFILE",
+		initialFocus = "keeper",
+		nodes = {
+			keeper = { right = "record" },
+			record = { left = "keeper", right = "candles" },
+			candles = { left = "record", right = "close" },
+			close = { left = "candles" },
+		},
+		back = { kind = "close", target = "hud" },
+	},
+	{
 		-- First Hub arrival after graduating: Let's go completes graduation; B or Close only
 		-- closes the card.
 		id = "GRAD-01",

@@ -157,22 +157,28 @@ function Controls.button(o: ButtonOptions): Button
 		local entry = if o.lettering then Lettering.forWord(text) else nil
 		local image = entry and Lettering.image(entry.name)
 		if entry and image then
-			local picture = art
-			if not picture then
-				picture = Instance.new("ImageLabel")
+			local shown: ImageLabel
+			if art then
+				shown = art
+			else
+				local picture = Instance.new("ImageLabel")
 				picture.Name = "Lettering"
 				picture.BackgroundTransparency = 1
 				picture.ScaleType = Enum.ScaleType.Fit
 				picture.Size = UDim2.fromScale(0.86, 1.18) -- the image's padding sits in the plate
 				picture.LayoutOrder = 2
-				artAspect = Instance.new("UIAspectRatioConstraint")
-				artAspect.Parent = picture
+				local aspect = Instance.new("UIAspectRatioConstraint")
+				aspect.Parent = picture
+				artAspect = aspect
 				picture.Parent = row
 				art = picture
+				shown = picture
 			end
-			local shown = picture :: ImageLabel
-			shown.Image = image;
-			(artAspect :: UIAspectRatioConstraint).AspectRatio = entry.w / entry.h
+			shown.Image = image
+			local aspect = artAspect
+			if aspect then
+				aspect.AspectRatio = entry.w / entry.h
+			end
 			shown.ImageColor3 = letteringTint(style)
 			shown.Visible = true
 			label.Visible = false

@@ -129,6 +129,8 @@ uploaded ids in `assets/ui/ui_art.json` and `src/client/UI/Ink/Art.luau` (ui-sta
 | Winner halo (three rings) and the Curl sweep | `Match/Postmatch` (`winnerHalo: FINAL_ART_REQUIRED`) | the lit Blender podium stage |
 | Monster result poses (rest pose today) | Top 3 portraits (`CUSTOM_RESULT_ANIMATION_REQUIRED`) | FINAL_ANIMATION_REQUIRED per monster |
 | Map title fallback banner (frames, `TempArt = mapSign`) for maps without an uploaded drawn sign; the Crooked Suburb sign is pending upload | `Presentation/Cinematic/MapTitle` | the uploaded `map_<id>` sign (Lettering) |
+| Profile book (Keeper · Record · Candles): plum board, paper pages, centre gutter, photo window and tape | `Hub/ProfileBook` (Shapes + TempArt `bookGutter` / `photoWindow` / `tape`); data `Shared/UX/ProfileBookView` | exported book board, page and tape art |
+| Lettering faces (PLAY, READY, PLAY NEXT, JUMP IN, JOIN NOW, YOU'RE IN, EQUIPPED, PICKED, stamps re-cut on letterforms v2) | TEMP_FONT labels until each id is set in `Shared/UX/Lettering` | the uploaded lettering images |
 | Action cooldown dial: ink shroud, veil, rim, numeral badge | `Ink/ActionCooldown` (TempArt `cooldownDial`) | the exported cooldown ring + runtime UIGradient (FINAL_PASS_V1_1 §6) |
 
 ## 5. Discrepancies against the final-pass renders
