@@ -270,19 +270,21 @@ return {
 		end
 	end,
 
-	["monster selection stays synchronized with the server's applied pick"] = function()
-		local rail = MonsterSelectView.rail("witch", "werewolf")
-		local picked, selected = {}, {}
-		for _, entry in rail do
-			if entry.picked then
-				table.insert(picked, entry.id)
+	["monster selection keeps the preview, the selection and READY's commitment apart"] = function()
+		local selection = MonsterSelectView.newSelection(nil, "werewolf")
+		MonsterSelectView.preview(selection, "witch") -- browsing
+		local shown, selected = {}, {}
+		for _, entry in MonsterSelectView.rail(selection) do
+			if entry.shown then
+				table.insert(shown, entry.id)
 			end
 			if entry.selected then
 				table.insert(selected, entry.id)
 			end
 		end
-		Expect.deepEqual(picked, { "werewolf" }, "PICKED is the body's monster, from the server")
-		Expect.deepEqual(selected, { "witch" }, "browsing only previews")
+		Expect.deepEqual(shown, { "witch" }, "the hero previews what is browsed")
+		Expect.deepEqual(selected, { "werewolf" }, "browsing only previews")
+		Expect.equal(MonsterSelectView.ready(selection), "werewolf")
 		Expect.equal(MonsterSelectView.step("werewolf", 1), "witch")
 		Expect.equal(
 			MonsterSelectView.step("werewolf", -1),

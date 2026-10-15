@@ -2,12 +2,23 @@
 -- Monster select (FINAL_PASS_V1_1 §4, MONSTER-SELECT-final): the hero monster dominates (a live
 -- 3D portrait), its name in the display serif with the epithet, ONE paper attack card (each
 -- monster has exactly one attack: no attack selector), a rail of doorway cards that pages beyond
--- its room, and a big READY. Picking a card asks the server (RequestLoadout); the PICKED stamp
--- follows the monster the server applied to the body, so what the rail shows is always the
--- server's pick. READY asks the server (ReadyUp). Rects come from UX/UiLayout.
+-- its room, and a big READY. Rects come from UX/UiLayout.
 --
--- Hub, before the lock: Back (B or the back seal) tucks the select away; the Gate Ticket reads
--- READY to reopen it. Join in progress (`quick`): pick, then JUMP IN.
+-- HOVER IS NOT SELECTION. FOCUS IS NOT SELECTION. The state machine is UX/MonsterSelectView:
+--   mouse       hover previews (the hero only); a click selects; hovering others afterwards only
+--               previews; READY commits the selected monster
+--   controller  focus (and LB / RB browsing) previews; A selects; moving focus keeps the
+--               selection; READY (or Y) commits
+--   touch       a tap selects (there is no hover); READY commits
+-- READY is the confirmation (no "are you sure"): ReadyUp carries the selected monster and the
+-- server commits it for this round and saves it as the player's preferred (Locker) monster. The
+-- pending selection also goes to the server (RequestLoadout, debounced) so the lock plays it if the
+-- timer runs out first; it is never saved. Locked monsters (the player's roster, PlayerGui.SpkData.
+-- Roster through Platform/RosterClient) show when they unlock and can be previewed, never selected.
+--
+-- Hub, before the lock: Back (B or the back seal) tucks the select away and the Gate Ticket reads
+-- READY to reopen it; the selection is kept for the round. Join in progress (`quick`): select,
+-- then JUMP IN commits (B jumps in with the current selection).
 
 local ContextActionService = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,6 +29,7 @@ local MapCatalog = require(Shared.Catalog:WaitForChild("MapCatalog"))
 local ModeCatalog = require(Shared:WaitForChild("Modes"):WaitForChild("ModeCatalog"))
 local UX = Shared:WaitForChild("UX")
 local MonsterSelectView = require(UX:WaitForChild("MonsterSelectView"))
+local RosterView = require(UX:WaitForChild("RosterView"))
 local SliceViews = require(UX:WaitForChild("SliceViews"))
 local UiLayout = require(UX:WaitForChild("UiLayout"))
 
@@ -25,6 +37,7 @@ local UI = script.Parent.Parent.Parent
 local Theme = require(UI.Theme)
 local Kit = require(UI.Kit)
 local Session = require(UI.Session)
+local RosterClient = require(UI.Parent:WaitForChild("Platform"):WaitForChild("RosterClient"))
 local Ink = UI:WaitForChild("Ink")
 local Controls = require(Ink.Controls)
 local Pieces = require(Ink.Pieces)
@@ -46,11 +59,40 @@ export type Options = {
 export type Mounted = { frame: Frame, destroy: () -> (), enableChoice: (() -> ())? }
 
 local SHORTCUTS = "SpooksideSelectShortcuts"
+local SEND_DELAY = 0.35 -- seconds a selection must settle before it is sent (rate limit friendly)
+
+-- The selection survives tucking the select away and reopening it within the same round.
+local remembered: { matchId: string, monster: string }? = nil
 
 local function bodyMonster(): string?
 	local body = Session.player.Character
 	local monster = body and body:GetAttribute("mon")
 	return if typeof(monster) == "string" then monster else nil
+end
+
+local function loadoutFor(monsterId: string?): { [string]: string }?
+	local def = monsterId and MonsterCatalog.get(monsterId)
+	if not def then
+		return nil
+	end
+	return { monster = def.id, attack = def.starterAttack or "", skin = def.defaultSkin or "" }
+end
+
+local TAG_COLORS: { [string]: Color3 } = {
+	selected = Theme.state.selected,
+	ready = Theme.state.success,
+	preview = Theme.text.onNightSecondary,
+	locked = Theme.text.onNightMuted,
+}
+
+-- The words for a refused pick or READY (server reasons are never shown raw).
+local function refusalText(reason: string?): string
+	if reason == "monsterNotOwned" then
+		return "That monster is still locked."
+	elseif reason == "locked" then
+		return "Too late to change: the game is starting."
+	end
+	return SliceViews.errorText(reason)
 end
 
 function MonsterSelect.mount(root: Frame, o: Options): Mounted
@@ -60,10 +102,18 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	frame.Size = UDim2.fromScale(1, 1)
 	frame.Parent = root
 	local playable = MonsterCatalog.playable()
-	local shown: string = bodyMonster() or (playable[1] and playable[1].id) or ""
-	local readied = false
+	local matchId = o.folder:GetAttribute("MatchId")
+	local roster = RosterClient.view()
+	local lines = RosterView.lines(roster)
+	local kept = remembered
+	local start = if kept and kept.matchId == matchId
+		then kept.monster
+		else bodyMonster() or (if typeof(roster) == "table" then roster.equipped else nil)
+	local selection = MonsterSelectView.newSelection(RosterView.owned(roster), start)
 	local page = 1
 	local alive = true
+	local committing = false
+	local sendToken = 0
 
 	Kit.backdrop(frame, Theme.alpha.scrimMenu)
 	local flash = Instance.new("Frame")
@@ -161,18 +211,32 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	falloff.Parent = pool
 	pool.Parent = hero
 	local portrait: ViewportFrame? = nil
+	local portraitFor: string? = nil
 
 	local name = Instance.new("Frame")
 	name.Name = "Name"
 	name.BackgroundTransparency = 1
 	name.Parent = frame
+	-- What the hero shows: SELECTED, PREVIEW, READY, or when a locked monster unlocks.
+	local tag = Type.label({
+		parent = name,
+		text = "",
+		role = Theme.type.kicker,
+		size = 14,
+		color = Theme.text.onNightSecondary,
+		box = UDim2.fromScale(1, 0.16),
+		scaled = true,
+		shadow = true,
+		name = "HeroTag",
+	})
 	local nameText = Type.label({
 		parent = name,
 		text = "",
 		role = Theme.type.display,
 		size = 112,
 		color = Theme.text.onNight,
-		box = UDim2.fromScale(1, 0.72),
+		box = UDim2.fromScale(1, 0.6),
+		position = UDim2.fromScale(0, 0.16),
 		scaled = true,
 		shadow = true,
 	})
@@ -182,8 +246,8 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		role = Theme.type.title,
 		size = 32,
 		color = Theme.state.focus,
-		box = UDim2.fromScale(1, 0.28),
-		position = UDim2.fromScale(0, 0.72),
+		box = UDim2.fromScale(1, 0.24),
+		position = UDim2.fromScale(0, 0.76),
 		scaled = true,
 		shadow = true,
 	})
@@ -209,13 +273,22 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	-- READY (or JUMP IN).
 	local ready: Controls.Button
 	local readyStamp: Frame? = nil
+	local readyRole: TextLabel
 
-	local function showHero(monsterId: string)
-		shown = monsterId
-		local heroView = MonsterSelectView.hero(monsterId)
-		if not heroView then
+	-- The hero shows the preview, else the selection; the tag says which.
+	local function showHero()
+		local monsterId = MonsterSelectView.shown(selection)
+		local heroView = monsterId and MonsterSelectView.hero(monsterId)
+		if not monsterId or not heroView then
 			return
 		end
+		local heroTag = MonsterSelectView.heroTag(selection, lines[monsterId])
+		tag.Text = if heroTag then string.upper(heroTag.text) else ""
+		tag.TextColor3 = if heroTag then TAG_COLORS[heroTag.tone] else Theme.text.onNightSecondary
+		if portraitFor == monsterId then
+			return
+		end
+		portraitFor = monsterId
 		Type.set(nameText, Theme.type.display, heroView.name)
 		epithet.Text = heroView.epithet
 		local attack = heroView.attack
@@ -225,14 +298,24 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		if portrait then
 			portrait:Destroy()
 		end
-		portrait = Pieces.portrait(hero, monsterId, UDim2.fromScale(1, 0.96), 25)
+		local fresh = Pieces.portrait(hero, monsterId, UDim2.fromScale(1, 0.96), 25)
+		-- A locked monster stands back in the dark: previewable, not yet yours.
+		fresh.ImageTransparency = if MonsterSelectView.isOwned(selection, monsterId)
+			then 0
+			else 0.45
+		portrait = fresh
 		Motion.fade(nameText, { TextTransparency = 0 }, Theme.motion.select)
 	end
 
-	local layoutCanvas: UiLayout.Canvas? = nil
-	local pick: (string) -> ()
+	local function showCaption()
+		readyRole.Text = MonsterSelectView.readyCaption(selection) or ""
+	end
 
-	-- The rail's cards for the current page, marking the server-applied pick.
+	local layoutCanvas: UiLayout.Canvas? = nil
+	local choose: (string) -> ()
+
+	-- The rail's cards for the current page: SELECTED (the pending pick), READY (committed) and
+	-- locked cards with the level they unlock at.
 	local function drawRail()
 		for _, child in rail:GetChildren() do
 			if child:IsA("Frame") then
@@ -245,13 +328,13 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 			return
 		end
 		local select = UiLayout.monsterSelect(canvas, #playable)
-		local entries = MonsterSelectView.rail(shown, bodyMonster(), select.perPage)
+		local entries = MonsterSelectView.rail(selection, select.perPage, lines)
 		local pages = MonsterSelectView.pages(#entries, select.perPage)
 		page = math.clamp(page, 1, pages)
 		-- Page dots beyond one page; controller players also see the rail's LB / RB.
 		local pad = Glyphs.mode() == "gamepad"
 		dots.Visible = pages > 1 or pad
-		dots.Text = (if pad then "LB · RB  Monster" else "")
+		dots.Text = (if pad then "LB · RB  Browse" else "")
 			.. (
 				if pages > 1
 					then (if pad then "   ·   " else "") .. string.format("%d / %d", page, pages)
@@ -278,13 +361,15 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 			if entry.selected then
 				card.setEdge(Theme.state.selected, 3)
 			end
-			if entry.picked then
+			if not entry.owned then
+				Pieces.lockVeil(card.holder, entry.lockLine or RosterView.LOCKED, rect.w)
+			elseif entry.committed or entry.selected then
 				Pieces.stamp({
 					parent = card.holder,
-					text = "Picked",
-					tone = "success",
-					size = math.max(12, math.floor(rect.w * 0.12)),
-					icon = "check",
+					text = if entry.committed then "Ready" else "Selected",
+					tone = if entry.committed then "success" else "candle",
+					size = math.max(12, math.floor(rect.w * 0.11)),
+					icon = if entry.committed then "check" else nil,
 					position = UDim2.fromOffset(8, 4),
 				}).ZIndex =
 					9 -- over the doorway's face and window
@@ -297,68 +382,126 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 			hit.ZIndex = 8
 			hit.Parent = card.holder
 			Focus.prepare(hit)
-			hit.SelectionGained:Connect(function()
-				if shown ~= entry.id then
-					showHero(entry.id)
-				end
-			end)
+			local id = entry.id
+			-- Preview only: hover and controller focus never select.
 			hit.MouseEnter:Connect(function()
-				if shown ~= entry.id then
-					showHero(entry.id)
-				end
+				MonsterSelectView.preview(selection, id)
+				showHero()
 			end)
+			hit.MouseLeave:Connect(function()
+				MonsterSelectView.endPreview(selection, id)
+				showHero()
+			end)
+			hit.SelectionGained:Connect(function()
+				MonsterSelectView.preview(selection, id)
+				showHero()
+			end)
+			hit.SelectionLost:Connect(function()
+				MonsterSelectView.endPreview(selection, id)
+				showHero()
+			end)
+			-- Selection: a click, A or a tap.
 			hit.Activated:Connect(function()
-				pick(entry.id)
+				choose(id)
 			end)
-			cards[entry.id] = { holder = card.holder, hit = hit }
+			cards[id] = { holder = card.holder, hit = hit }
 		end
 	end
 
-	function pick(monsterId: string)
-		local def = MonsterCatalog.get(monsterId)
-		if not def or readied then
+	-- The pending selection goes to the server once it settles (never on hover or focus), so the
+	-- lock plays it if the timer runs out before READY. A join-in-progress pick waits for JUMP IN.
+	local function sendSelection()
+		if o.quick then
 			return
 		end
-		showHero(def.id)
-		local ok = Session.invoke("RequestLoadout", {
-			monster = def.id,
-			attack = def.starterAttack or "",
-			skin = def.defaultSkin or "",
-		})
-		if not ok then
-			Pieces.toast(frame, "warning", "Couldn't pick that one", "Try again.")
-		end
-		-- The PICKED stamp follows the body's monster when the server applies it (see below).
+		sendToken += 1
+		local token = sendToken
+		task.delay(SEND_DELAY, function()
+			if token ~= sendToken or not alive or selection.readied then
+				return
+			end
+			local payload = loadoutFor(selection.selected)
+			if payload then
+				local ok, reason = Session.invoke("RequestLoadout", payload)
+				if not ok and alive and reason ~= "rateLimited" then
+					Pieces.toast(frame, "warning", "Couldn't pick that one", refusalText(reason))
+				end
+			end
+		end)
 	end
 
+	function choose(monsterId: string)
+		local changed, why = MonsterSelectView.select(selection, monsterId)
+		if why == "locked" then
+			Pieces.toast(frame, "warning", lines[monsterId] or RosterView.LOCKED)
+			return
+		elseif why == "readied" then
+			return
+		end
+		if changed then
+			local current = selection.selected
+			if typeof(matchId) == "string" and current then
+				remembered = { matchId = matchId, monster = current }
+			end
+			drawRail()
+			sendSelection()
+			local card = current and cards[current]
+			if card then
+				Focus.start(card.hit) -- the redrawn card keeps the controller's focus
+			end
+		end
+		showHero()
+		showCaption()
+	end
+
+	-- READY (or JUMP IN): commits the selected monster, never the preview.
 	local function onReady()
+		if committing or selection.readied then
+			return
+		end
+		committing = true
+		local monsterId = MonsterSelectView.ready(selection)
+		local payload = loadoutFor(monsterId)
 		if o.quick then
-			if o.onDone then
-				o.onDone()
+			local ok, reason = Session.invoke("RequestLoadout", payload)
+			committing = false
+			if ok or payload == nil then
+				if o.onDone then
+					o.onDone()
+				end
+			else
+				Pieces.toast(
+					frame,
+					"warning",
+					"Couldn't jump in with that one",
+					refusalText(reason)
+				)
 			end
 			return
 		end
-		if readied then
+		local ok, reason = Session.invoke("ReadyUp", payload)
+		committing = false
+		if not ok then
+			Pieces.toast(frame, "warning", refusalText(reason))
 			return
 		end
-		local ok, reason = Session.invoke("ReadyUp")
-		if ok then
-			readied = true
-			ready.holder.Visible = false
-			Motion.inkDarken(flash) -- the one ink-darken frame (none with Reduced Flash)
-			readyStamp = Pieces.stamp({
-				parent = frame,
-				text = "Ready!",
-				tone = "paper",
-				size = 40,
-				icon = "check",
-				position = ready.holder.Position,
-				anchor = Vector2.zero,
-				tilt = -4,
-			})
-		else
-			Pieces.toast(frame, "warning", SliceViews.errorText(reason))
-		end
+		MonsterSelectView.confirm(selection, monsterId)
+		sendToken += 1 -- nothing pending is sent after READY
+		ready.holder.Visible = false
+		Motion.inkDarken(flash) -- the one ink-darken frame (none with Reduced Flash)
+		readyStamp = Pieces.stamp({
+			parent = frame,
+			text = "Ready!",
+			tone = "paper",
+			size = 40,
+			icon = "check",
+			position = ready.holder.Position,
+			anchor = Vector2.zero,
+			tilt = -4,
+		})
+		drawRail()
+		showHero()
+		showCaption()
 	end
 	ready = Controls.button({
 		parent = frame,
@@ -367,9 +510,11 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		glyph = "ready",
 		display = true,
 		name = "Ready",
-		onClick = onReady,
+		onClick = function()
+			task.spawn(onReady)
+		end,
 	})
-	local readyRole = Type.label({
+	readyRole = Type.label({
 		parent = frame,
 		text = "",
 		role = Theme.type.caption,
@@ -408,20 +553,54 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		readyRole.Size = UDim2.fromOffset(select.ready.w, 20)
 		drawRail()
 		local contract = if o.quick then "JIP-01" elseif o.hub then "LS-01-HUB" else "LS-01"
-		local start = Focus.apply(
+		local initial = Focus.apply(
 			contract,
 			{ back = backButton, rail = rail, ready = ready.button, jumpIn = ready.button }
 		)
-		if start then
-			Focus.start(start)
+		if initial then
+			Focus.start(initial)
 		end
 	end)
 
-	showHero(shown)
+	showHero()
+	showCaption()
+
+	-- LB / RB browse the rail: the preview (and the controller's focus) moves, never the selection.
+	local function browse(delta: number)
+		local nextId = MonsterSelectView.step(MonsterSelectView.shown(selection), delta)
+		if not nextId then
+			return
+		end
+		local canvas = layoutCanvas
+		if canvas then
+			local select = UiLayout.monsterSelect(canvas, #playable)
+			for _, entry in MonsterSelectView.rail(selection, select.perPage, lines) do
+				if entry.id == nextId and entry.page ~= page then
+					page = entry.page
+					drawRail()
+				end
+			end
+		end
+		local card = cards[nextId]
+		if card then
+			Focus.start(card.hit) -- focus gained → preview
+		end
+		MonsterSelectView.preview(selection, nextId)
+		showHero()
+	end
 
 	-- A blocking menu: gameplay input waits. B tucks the select away on a Hub (before the lock),
-	-- jumps in on the quick select, does nothing on a timed match select.
-	Kit.openModal("select", if o.quick then o.onDone elseif o.hub then o.onBack else nil, frame)
+	-- jumps in with the current selection on the quick select, does nothing on a timed match select.
+	Kit.openModal(
+		"select",
+		if o.quick
+			then function()
+				task.spawn(onReady)
+			end
+			elseif o.hub then o.onBack
+			else nil,
+		frame
+	)
 	ContextActionService:BindActionAtPriority(
 		SHORTCUTS,
 		function(_, state: Enum.UserInputState, input: InputObject)
@@ -429,13 +608,7 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 				return Enum.ContextActionResult.Pass
 			end
 			if input.KeyCode == Enum.KeyCode.ButtonL1 or input.KeyCode == Enum.KeyCode.ButtonR1 then
-				local next = MonsterSelectView.step(
-					shown,
-					if input.KeyCode == Enum.KeyCode.ButtonL1 then -1 else 1
-				)
-				if next then
-					pick(next)
-				end
+				browse(if input.KeyCode == Enum.KeyCode.ButtonL1 then -1 else 1)
 			elseif input.KeyCode == Enum.KeyCode.ButtonY then
 				task.spawn(onReady)
 			end
@@ -448,8 +621,8 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		Enum.KeyCode.ButtonY
 	)
 
-	-- The server's facts: timer, Ready count, the body's applied monster (PICKED), ready state.
-	local lastPicked = bodyMonster()
+	-- The server's facts: timer, Ready count, and the player's roster (a monster unlocked while
+	-- the select is open shows at once; nothing here changes the selection on its own).
 	task.spawn(function()
 		while alive do
 			local endsAt = o.folder:GetAttribute("PhaseEndsAt")
@@ -461,14 +634,15 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 			timerText.Text = if o.quick
 				then "Pick, then jump in"
 				else SliceViews.clock(left) .. (if count then "   " .. count else "")
-			readyRole.Text = if readied then "Waiting for the others" else ""
-			local picked = bodyMonster()
-			if picked ~= lastPicked then
-				lastPicked = picked
-				if picked then
-					showHero(picked)
-				end
+			local latest = RosterClient.view()
+			if latest ~= roster then
+				roster = latest
+				lines = RosterView.lines(latest)
+				MonsterSelectView.setOwned(selection, RosterView.owned(latest))
+				portraitFor = nil
 				drawRail()
+				showHero()
+				showCaption()
 			end
 			task.wait(0.25)
 		end
