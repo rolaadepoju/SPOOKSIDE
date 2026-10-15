@@ -37,6 +37,7 @@ export type Environment = {
 }
 
 export type CasualHost = Ports.CasualHost
+export type BeginnerYard = Ports.BeginnerYard
 
 export type Server = {
 	ctx: Ports.Context,
@@ -66,6 +67,8 @@ export type Server = {
 	-- Beginner: the phase of the match running on this server (observed from the match service's
 	-- published state; nil when no match runs). Graduation waits for it to close.
 	localPhase: string?,
+	-- Beginner: the Yard's graduation beat, set once the Yard is built (nil: hand off at once).
+	beginnerYard: Ports.BeginnerYard?,
 	-- Per-player staging stage last pushed (StagingPublisher) and, on Match servers, when the
 	-- match closed (post-match hand-off timer).
 	staging: {
@@ -119,6 +122,7 @@ function PlatformServer.new(
 		portal = { listings = {}, refreshedAt = -math.huge, ok = true },
 		casualHost = nil,
 		localPhase = nil,
+		beginnerYard = nil,
 		staging = { players = {}, closedAt = nil },
 		declined = nil,
 		refused = {},

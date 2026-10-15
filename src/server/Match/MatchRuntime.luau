@@ -82,9 +82,15 @@ function MatchRuntime.mountWorld(map: Instance, adjust: ((world: Simulation.Worl
 	Simulation.init(world)
 end
 
--- Readies `map` for play and starts the match service (with a Hub host on a Hub).
-function MatchRuntime.mount(map: Instance, kind: MatchTypes.MatchType?, host: MatchService.Host?)
-	MatchRuntime.mountWorld(map)
+-- Readies `map` for play and starts the match service (with a Hub host on a Hub). `adjust` (the
+-- Beginner Yard) may wrap the map's spawn rules before the simulation starts, as mountWorld's does.
+function MatchRuntime.mount(
+	map: Instance,
+	kind: MatchTypes.MatchType?,
+	host: MatchService.Host?,
+	adjust: ((world: Simulation.World) -> ())?
+)
+	MatchRuntime.mountWorld(map, adjust)
 	MatchService.start(map, kind, host)
 end
 

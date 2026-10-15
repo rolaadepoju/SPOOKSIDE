@@ -5,7 +5,11 @@
 --     take part; everyone else stays a social body in the plaza.
 --   * Match: a dedicated server (Ranked, Custom) builds the map its reservation names (Maps/MapLoader)
 --     and never plays any other.
---   * Beginner and places outside PlaceConfig: the map a place script provides (`workspace.Map`, see
+--   * Beginner: THE YARD (Beginner/YardService, docs/architecture/THE_YARD.md) builds the Yard and
+--     the Beginner Keep arena (Crooked Suburb via Maps/MapLoader) and runs consecutive local Keep
+--     rounds in the arena. Everyone on the server plays. In an unconfigured Studio session, set the
+--     workspace attribute `DevYard` = true to build the Yard the same way.
+--   * Places outside PlaceConfig: the map a place script provides (`workspace.Map`, see
 --     Gameplay/MapWorld); dormant without one. Everyone on the server plays.
 --   * Tutorial: The First Knock (Tutorial/FirstKnockService) builds its own world and runs the real
 --     simulation without a match: one solo runner, no match service, no settlement.
@@ -18,6 +22,8 @@ local MapLoader = require(Server.Maps.MapLoader)
 local MatchRuntime = require(Server.Match.MatchRuntime)
 local PlaceDirectory = require(Server.Platform.PlaceDirectory)
 local PlatformSystem = require(script.Parent.PlatformSystem)
+local YardService = require(Server.Beginner.YardService)
+local RunService = game:GetService("RunService")
 
 local GameplaySystem = {}
 
@@ -63,6 +69,13 @@ function GameplaySystem.start()
 	end
 	if PlaceDirectory.runsTutorial(role) then
 		FirstKnockService.start()
+		return
+	end
+	if
+		role == "Beginner"
+		or (role == nil and RunService:IsStudio() and workspace:GetAttribute("DevYard") == true)
+	then
+		YardService.start()
 		return
 	end
 	-- The place role decides (Platform/PlaceDirectory.runsMatchRuntime), never the map: a Router

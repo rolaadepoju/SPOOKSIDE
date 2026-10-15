@@ -13,8 +13,10 @@
 //                                                    its own public Casual round there
 //                                                    (docs/architecture/HUB_HOSTED_CASUAL.md); a
 //                                                    Router never starts a match
-//   Beginner            production-test.project.json + DevTestMap: the DEV GREYBOX YARD until the
-//                                                    First Haunt map exists
+//   Beginner            default.project.json        THE YARD (Beginner/YardWorld) and the Beginner
+//                                                    Keep arena (Crooked Suburb via Maps/MapLoader),
+//                                                    both built at runtime (docs/architecture/
+//                                                    THE_YARD.md); never the DevTestMap greybox
 //   Tutorial            default.project.json        The First Knock builds its own world at
 //                                                    runtime (Tutorial/FirstKnockWorld) from the kit
 //
@@ -33,7 +35,7 @@ const read = (path) => readFileSync(join(root, path), "utf8");
 
 const ROLES = [
 	{ role: "Router", project: "default.project.json", devMap: false },
-	{ role: "Beginner", project: "production-test.project.json", devMap: true },
+	{ role: "Beginner", project: "default.project.json", devMap: false },
 	{ role: "Hub", project: "default.project.json", devMap: false },
 	{ role: "Match", project: "default.project.json", devMap: false },
 	{ role: "Tutorial", project: "default.project.json", devMap: false },
@@ -95,11 +97,18 @@ for (const { role, project, devMap } of ROLES) {
 	if (!chat || !chat[1].includes('<token name="ChatVersion">1</token>')) {
 		problems.push(`${role}: ${output} is not set to TextChatService`);
 	}
-	if ((role === "Match" || role === "Tutorial") && !built.includes("<string name=\"Name\">MapKit2</string>")) {
+	if ((role === "Match" || role === "Tutorial" || role === "Beginner") && !built.includes("<string name=\"Name\">MapKit2</string>")) {
 		problems.push(`${role}: ${output} lacks the Crooked Suburb kit (ServerStorage.MapKit2)`);
 	}
 	if (role === "Tutorial" && !built.includes("<string name=\"Name\">FirstKnockWorld</string>")) {
 		problems.push(`${role}: ${output} lacks The First Knock (Tutorial/FirstKnockWorld)`);
+	}
+	if (role === "Beginner") {
+		for (const name of ["YardWorld", "YardService", "YardPresentation", "MapLoader"]) {
+			if (!built.includes(`<string name="Name">${name}</string>`)) {
+				problems.push(`${role}: ${output} lacks ${name} (THE YARD)`);
+			}
+		}
 	}
 	if (!built.includes("runsMatchRuntime")) {
 		problems.push(`${role}: ${output} lacks the place-role match gate`);

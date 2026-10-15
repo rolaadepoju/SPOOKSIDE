@@ -157,6 +157,14 @@ export type BodyPort = {
 	wearSocial: (userId: number, monster: string, skin: string) -> boolean,
 }
 
+-- Beginner servers: the Yard's graduation beat (Beginner/YardService over Maps/Yard/YardGraduation).
+-- BeginnerRuntime.tick asks it about each graduation-pending player once no round is in play; the
+-- first ask begins that player's beat, and `release` answers true once they walked through the
+-- open Graduation Gate or the beat timed out. Without a Yard the hand-off is immediate.
+export type BeginnerYard = {
+	release: (userId: number) -> boolean,
+}
+
 -- Everything a platform service may need, wired once per server.
 export type Context = {
 	clock: Clock,
