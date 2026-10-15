@@ -8,7 +8,8 @@
 --                   joined part-way by late clients; generic title cards when none is authored
 --   Countdown       3-2-1 cards against PhaseEndsAt, then GO on Live
 --   Outro phase     the authored outro, holding its last frame
---   Podium          hand-off: camera and world restored, `onHandoff` listeners run (Top 3 later)
+--   Podium          hand-off: camera and world restored, `onHandoff` listeners run (the Top 3
+--                   stage, Top3StagePresenter); leaving Podium runs `onHandoffEnd` listeners
 --   any other phase cancels whatever is playing and restores the world
 
 local Players = game:GetService("Players")
@@ -28,11 +29,23 @@ local TitleCard = require(script.Parent.TitleCard)
 local MapPresentation = {}
 
 local handoffListeners: { () -> () } = {}
+local handoffEndListeners: { () -> () } = {}
 local current: SequencePlayer.Handle? = nil
 local lastPhase = ""
 
 function MapPresentation.onHandoff(listener: () -> ())
 	table.insert(handoffListeners, listener)
+end
+
+-- Runs when the Podium hand-off ends (the next phase, or this player leaving the round).
+function MapPresentation.onHandoffEnd(listener: () -> ())
+	table.insert(handoffEndListeners, listener)
+end
+
+local function endHandoff()
+	for _, listener in handoffEndListeners do
+		task.spawn(listener)
+	end
 end
 
 local function cancel()
@@ -131,6 +144,9 @@ local function onPhase(state: Folder, phase: string)
 	local previous = lastPhase
 	lastPhase = phase
 	cancel()
+	if previous == "Podium" then
+		endHandoff()
+	end
 	if phase == "Intro" then
 		play("MapIntro", state, "Intro")
 	elseif phase == "Countdown" then
@@ -166,6 +182,9 @@ function MapPresentation.start()
 		if not watchesMatch() then
 			if lastPhase ~= "Social" then
 				cancel()
+				if lastPhase == "Podium" then
+					endHandoff()
+				end
 				lastPhase = "Social" -- the current phase plays again once they enter the round
 			end
 			return

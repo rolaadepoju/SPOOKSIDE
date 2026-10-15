@@ -23,7 +23,7 @@ Tags: **LOCKED** / **TUNABLE** / **FUTURE** / **UNRESOLVED**.
 | `MapIntroController` | client | Per-map intro sequence. |
 | `MapOutroController` | client | Per-map end-of-match event. |
 | `TitleCardController` | client | Map name, mode, objective cards. |
-| `TopThreeController` | client | Podium presentation. |
+| `TopThreeController` | client | Podium presentation. Implemented as `Presentation/Cinematic/Top3StagePresenter` (§5b). |
 | `ResultsPresentationController` | client | Scoreboard, reward breakdown, level up, mastery, RP and promotion/demotion. |
 | `TutorialSequenceController` | client | Beginner beats. |
 
@@ -52,6 +52,20 @@ Map end events: blackout, bell tower, moon reaction, pumpkin burst, environment 
 - 1st is strongest; 2nd and 3rd are still meaningful.
 - Never 16 separate hero animations. Then the full scoreboard (up to 16 rows).
 
+## 5b. Top 3 stage (implemented 2026-10-15, not verified in Studio)
+
+The Podium phase builds a 3D stage on each client that watches the round: `Presentation/Cinematic/Top3StagePresenter`, started from `MapPresentation.onHandoff` and cleared by `onHandoffEnd`. The Top 3 screen calls the same idempotent `ensure()`, so the build order doesn't matter.
+
+- **Pure rules** live in `Shared/UX/Top3StageView` (headless specs in `tests/Top3Stage.spec.luau`):
+  - The cast comes from the server's frozen `Results.top`. The plinth is the server's placement, and the shared rank drives the winner light, reveal beat and printed rank.
+  - Empty plinths are left empty for fewer than three players. Contested entries stand nowhere.
+  - The module also holds the kit contract and the camera framing.
+- **Art** is the Blender stage `ReplicatedStorage.Top3Kit.Top3Stage` ([top3-stage](../art/top3/top3-stage.md)), which is not imported yet. Until then the presenter builds a TEMP stand-in with the same names, marked `TempArt`.
+- **Figures** are skin-template clones, anchored on `Place1`–`Place3`. They play the profile's `victory` clip if it exists, else `idle`. No victory clips exist yet, so this is CUSTOM_RESULT_ANIMATION_REQUIRED.
+- **The UI** (`UI/Screens/Match/Postmatch.top3`) prints the ribbons and ranks on each plinth's medallion, projected through the cinematic camera. It falls back to its 2D TEMP plinths when no stage could be built.
+- **Accessibility:** Reduced Motion cuts the rise and glide and holds the pose. Reduced Flash drops the winner-light flare.
+- **Authority:** nothing here decides placement or rewards.
+
 ## 6. Rewards presentation (LOCKED order, TUNABLE pacing)
 
 XP → Coins → placement/objective bonuses → Monster Mastery → Battle Pass XP → Challenges → Personal Best → Level Up → Unlocks. Ranked adds RP breakdown ([[RANKED_SYSTEM]] §5), rank progress and promotion/demotion.
@@ -78,7 +92,7 @@ Ink Snap: dark plum separation, directional impact graphics, restrained FOV punc
 
 ## 9b. Map intro, countdown and outro (implemented 2026-10-13)
 
-Sequences are data (`Shared/Maps/MapSequences`: camera, lanterns, objective, title, fade, sound beats against the map's camera markers), registered in `UX/SequenceRegistry` with a hard cap, and played by `src/client/Presentation/Cinematic/`: `SequencePlayer` (capped, cancellable, restores lanterns, lights, overlays and camera on finish, cancel or error), `CinematicCamera` (cuts instead of glides under Reduced Camera Motion), `TitleCard` (TEMPORARY cards pending Figma), `MapPresentation` (Intro → authored intro joined part-way by late clients; Countdown → 3-2-1 against the server deadline; Live → GO; Outro → authored outro held until Podium; Podium → `onHandoff` for the future Top 3), `Ambient` (sign sway, lantern flicker, an occasional window gutter on `WindowFlicker` houses; tag-tracked, culled, capped). Crooked Suburb intro (5.6 s of the 8 s Intro): moon and tower over the woods → lanterns ignite outside-in → down a lantern alley → bell tower → the shrine's pumpkin light → map, mode and objective cards → pull-back to the players. Outro (4.2 s of 5 s): shrine flare, bell toll, lanterns gutter out inside-out (each lamp's own SurfaceAppearance glow dims with its light), camera climbs to the tower and the moon, fade, hold. Audio cues are empty slots until sounds are approved. `PhaseEndsAt` is published in server wall time (`workspace:GetServerTimeNow()`). Verified in Studio (single client).
+Sequences are data (`Shared/Maps/MapSequences`: camera, lanterns, objective, title, fade, sound beats against the map's camera markers), registered in `UX/SequenceRegistry` with a hard cap, and played by `src/client/Presentation/Cinematic/`: `SequencePlayer` (capped, cancellable, restores lanterns, lights, overlays and camera on finish, cancel or error), `CinematicCamera` (cuts instead of glides under Reduced Camera Motion), `TitleCard` (TEMPORARY cards pending Figma), `MapPresentation` (Intro → authored intro joined part-way by late clients; Countdown → 3-2-1 against the server deadline; Live → GO; Outro → authored outro held until Podium; Podium → `onHandoff` builds the Top 3 stage, leaving Podium → `onHandoffEnd` clears it (§5b)), `Ambient` (sign sway, lantern flicker, an occasional window gutter on `WindowFlicker` houses; tag-tracked, culled, capped). Crooked Suburb intro (5.6 s of the 8 s Intro): moon and tower over the woods → lanterns ignite outside-in → down a lantern alley → bell tower → the shrine's pumpkin light → map, mode and objective cards → pull-back to the players. Outro (4.2 s of 5 s): shrine flare, bell toll, lanterns gutter out inside-out (each lamp's own SurfaceAppearance glow dims with its light), camera climbs to the tower and the moon, fade, hold. Audio cues are empty slots until sounds are approved. `PhaseEndsAt` is published in server wall time (`workspace:GetServerTimeNow()`). Verified in Studio (single client).
 
 ## 10. Production client presentation (implemented 2026-10-13)
 

@@ -3,9 +3,11 @@
 -- server's frozen board (MatchState.Results) and this player's own settled result
 -- (SpkData.Rewards). Pure view models in UX/PostmatchView; reading them never settles anything.
 --
---   Top 3      ribbons over TEMP plinths (the plinths are a 3D stage: EXPORTED/AUTHORED ART
---              REQUIRED), live portraits, reveal 3rd → 2nd → 1st, the winner 1.6×, skippable,
---              auto-continue after 6 s with visible progress.
+--   Top 3      ribbons on the 3D stage (Presentation/Cinematic/Top3StagePresenter: the Blender
+--              Top3Kit or its TEMP stand-in, the monsters posed on the plinths), each ribbon and
+--              printed rank on its plinth's medallion; without the stage (it could not be built)
+--              the TEMP 2D plinths and live portraits. Reveal 3rd → 2nd → 1st, the winner 1.6×,
+--              skippable, auto-continue after 6 s with visible progress.
 --   Scoreboard a night ledger, one candle YOU row, Held, Steals and Score from the board (real
 --              columns only).
 --   Rewards    "Nice haunting!" with taped paper tiles carrying the settled amounts only.
@@ -35,6 +37,13 @@ local Focus = require(Ink.Focus)
 local Motion = require(Ink.Motion)
 local RewardArtifacts = require(Ink.RewardArtifacts)
 local ProgressBand = require(script.Parent.ProgressBand) -- MASTERY HOOK
+local Top3StagePresenter = require(
+	UI.Parent
+		:WaitForChild("Presentation")
+		:WaitForChild("Cinematic")
+		:WaitForChild("Top3StagePresenter")
+)
+local Top3StageView = require(UX:WaitForChild("Top3StageView"))
 
 local Postmatch = {}
 
@@ -83,6 +92,12 @@ end
 
 function Postmatch.top3(root: Frame, folder: Folder, onSkip: () -> ()): Mounted
 	local frame = layer(root, "Top3")
+	-- The 3D stage when the presenter can build it (Podium, this player in the round).
+	local staged = Top3StagePresenter.ensure()
+	local veil = frame:FindFirstChild("Scrim")
+	if staged and veil and veil:IsA("Frame") then
+		veil.BackgroundTransparency = Theme.alpha.scrimStage
+	end
 	local results = Session.json(folder, "Results")
 	local slots = PostmatchView.top3(results, Session.player.UserId, nameOf)
 	local board = PostmatchView.scoreboard(results, Session.player.UserId, nameOf)
@@ -162,7 +177,7 @@ function Postmatch.top3(root: Frame, folder: Folder, onSkip: () -> ()): Mounted
 	type Reveal = {
 		column: Frame,
 		ribbon: Frame,
-		portrait: GuiObject,
+		portrait: GuiObject?,
 		flames: { Frame },
 		halo: Frame?,
 		curl: GuiObject?,
@@ -171,7 +186,119 @@ function Postmatch.top3(root: Frame, folder: Folder, onSkip: () -> ()): Mounted
 		tilt: number,
 	}
 	local reveals: { [number]: Reveal } = {}
+	local function ribbonFor(column: Frame, slot: PostmatchView.Slot): Shapes.Shape
+		local ribbon = Shapes.new({
+			kind = "ribbon",
+			material = if slot.isMe then "candle" else "paperRaised",
+			parent = column,
+			size = UDim2.new(1, ribbonExtra(slot), 0, if slot.rank == 1 then 62 else 52),
+			position = UDim2.fromScale(0.5, 1),
+			anchor = Vector2.new(0.5, 1),
+			name = "Ribbon",
+			plate = "s",
+			padding = 10,
+			tilt = ({ -1, 1, -1.5 })[slot.placement],
+		})
+		Type.label({
+			parent = ribbon.content,
+			text = slot.name .. (if slot.isMe then "  · YOU" else ""),
+			role = Theme.type.section,
+			size = if slot.rank == 1 then 24 else 19,
+			color = Theme.text.onPaper,
+			box = UDim2.fromScale(0.68, 1),
+			scaled = true,
+		}).Text = slot.name
+			.. (if slot.isMe then "  · YOU" else "")
+			.. (if slot.tied then "  · TIED" else "") -- an equal final score is shared, never hidden
+		Type.label({
+			parent = ribbon.content,
+			text = slot.score,
+			role = Theme.type.score,
+			size = if slot.rank == 1 then 32 else 24,
+			color = Theme.text.onPaper,
+			align = Enum.TextXAlignment.Right,
+			box = UDim2.fromScale(0.32, 1),
+			position = UDim2.fromScale(0.68, 0),
+			scaled = true,
+		})
+		return ribbon
+	end
+	-- Stage mode: one column per plinth, placed on its medallion on screen (below), carrying the
+	-- printed shared rank and the ribbon; the stage and the posed monsters are the presenter's.
+	local stagedColumns: { [number]: Frame } = {}
 	for _, slot in slots do
+		if not staged then
+			continue
+		end
+		local column = Instance.new("Frame")
+		column.Name = "Place" .. slot.placement
+		column.BackgroundTransparency = 1
+		column.AnchorPoint = Vector2.new(0.5, 0.3)
+		column.Size = UDim2.fromOffset(columnWidth(slot) + ribbonExtra(slot), 150)
+		column.Parent = frame
+		local fitColumn = Instance.new("UIScale")
+		fitColumn.Parent = column
+		Type.label({
+			parent = column,
+			text = slot.plinth,
+			role = Theme.type.display,
+			size = if slot.rank == 1 then 56 else 44,
+			color = if slot.rank == 1 then Theme.state.focus else Theme.text.onNight,
+			align = Enum.TextXAlignment.Center,
+			box = UDim2.fromOffset(140, 64),
+			position = UDim2.new(0.5, 0, 0, 8),
+			anchor = Vector2.new(0.5, 0),
+			scaled = true,
+			shadow = true,
+		})
+		local ribbon = ribbonFor(column, slot)
+		column.Visible = false
+		ribbon.holder.Visible = false
+		stagedColumns[slot.placement] = column
+		reveals[slot.placement] = {
+			column = column,
+			ribbon = ribbon.holder,
+			portrait = nil,
+			flames = {},
+			halo = nil,
+			curl = nil,
+			monster = slot.monster,
+			rank = slot.rank,
+			tilt = ({ -1, 1, -1.5 })[slot.placement] or 0,
+		}
+	end
+	if staged then
+		-- Each column on its plinth's medallion (re-placed on every resize); ribbons shrink when
+		-- the plinths stand close on a small screen so neighbours never overlap.
+		Kit.layout(root, frame, function(canvas)
+			local origin = frame.AbsolutePosition
+			local xs: { number } = {}
+			for placement, column in stagedColumns do
+				local point = staged.anchor(placement)
+				if point then
+					local x = (point.X - origin.X) / canvas.s
+					column.Position = UDim2.fromOffset(x, (point.Y - origin.Y) / canvas.s)
+					table.insert(xs, x)
+				end
+			end
+			table.sort(xs)
+			local gap = math.huge
+			for index = 2, #xs do
+				gap = math.min(gap, xs[index] - xs[index - 1])
+			end
+			local shrink = if gap < math.huge then math.clamp(gap / 400, 0.5, 1) else 1
+			for _, column in stagedColumns do
+				local scale = column:FindFirstChildOfClass("UIScale")
+				if scale then
+					scale.Scale = shrink
+				end
+			end
+		end)
+	end
+	for _, slot in slots do
+		if staged then
+			continue
+		end
 		local column = Instance.new("Frame")
 		column.Name = "Place" .. slot.placement
 		column.BackgroundTransparency = 1
@@ -314,40 +441,7 @@ function Postmatch.top3(root: Frame, folder: Folder, onSkip: () -> ()): Mounted
 			sweep.Visible = false
 			curl = sweep
 		end
-		local ribbon = Shapes.new({
-			kind = "ribbon",
-			material = if slot.isMe then "candle" else "paperRaised",
-			parent = column,
-			size = UDim2.new(1, ribbonExtra(slot), 0, if slot.rank == 1 then 62 else 52),
-			position = UDim2.fromScale(0.5, 1),
-			anchor = Vector2.new(0.5, 1),
-			name = "Ribbon",
-			plate = "s",
-			padding = 10,
-			tilt = ({ -1, 1, -1.5 })[slot.placement],
-		})
-		Type.label({
-			parent = ribbon.content,
-			text = slot.name .. (if slot.isMe then "  · YOU" else ""),
-			role = Theme.type.section,
-			size = if slot.rank == 1 then 24 else 19,
-			color = Theme.text.onPaper,
-			box = UDim2.fromScale(0.68, 1),
-			scaled = true,
-		}).Text = slot.name
-			.. (if slot.isMe then "  · YOU" else "")
-			.. (if slot.tied then "  · TIED" else "") -- an equal final score is shared, never hidden
-		Type.label({
-			parent = ribbon.content,
-			text = slot.score,
-			role = Theme.type.score,
-			size = if slot.rank == 1 then 32 else 24,
-			color = Theme.text.onPaper,
-			align = Enum.TextXAlignment.Right,
-			box = UDim2.fromScale(0.32, 1),
-			position = UDim2.fromScale(0.68, 0),
-			scaled = true,
-		})
+		local ribbon = ribbonFor(column, slot)
 		column.Visible = false
 		ribbon.holder.Visible = false
 		reveals[slot.placement] = {
@@ -377,7 +471,7 @@ function Postmatch.top3(root: Frame, folder: Folder, onSkip: () -> ()): Mounted
 		scrim.BackgroundTransparency = 1
 		Motion.fade(scrim, { BackgroundTransparency = math.max(0, rest - 0.1) }, 0.45)
 	end
-	local START: { [number]: number } = { [3] = 0.35, [2] = 1.05, [1] = 1.85 }
+	local START: { [number]: number } = Top3StageView.REVEAL_SECONDS -- the stage's figures share them
 	local RISE: { [number]: number } = { [3] = 60, [2] = 80, [1] = 120 }
 	for _, placement in PostmatchView.REVEAL_ORDER do
 		local parts = reveals[placement]
@@ -419,8 +513,9 @@ function Postmatch.top3(root: Frame, folder: Folder, onSkip: () -> ()): Mounted
 				end
 			end
 		end, RISE[parts.rank] or RISE[placement])
-		if parts.monster == "ghost" then
-			Motion.ghostGlide(parts.portrait, Vector2.new(-70, -12), delay + 0.3)
+		local portrait = parts.portrait
+		if parts.monster == "ghost" and portrait then
+			Motion.ghostGlide(portrait, Vector2.new(-70, -12), delay + 0.3)
 		end
 	end
 	-- Footer: where I placed, CONTINUE (skip), the auto-continue progress.
