@@ -46,6 +46,7 @@ local Focus = require(Ink.Focus)
 local Feel = require(Ink.Feel)
 local Glyphs = require(Ink.Glyphs)
 local Motion = require(Ink.Motion)
+local AudioPlayer = require(UI.Parent.Presentation.Audio.AudioPlayer) -- AUDIO HOOK
 local MasterySelectPips = require(script.Parent.MasterySelectPips) -- MASTERY HOOK
 
 local MonsterSelect = {}
@@ -496,6 +497,7 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		sendToken += 1 -- nothing pending is sent after READY
 		ready.holder.Visible = false
 		Motion.inkDarken(flash) -- the one ink-darken frame (none with Reduced Flash)
+		AudioPlayer.play("UI_Ready") -- AUDIO HOOK: the server accepted READY (silent until approved)
 		readyStamp = Pieces.stamp({
 			parent = frame,
 			text = "Ready!",

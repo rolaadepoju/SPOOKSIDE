@@ -32,6 +32,7 @@ local Type = require(Ink.Type)
 local Focus = require(Ink.Focus)
 local Feel = require(Ink.Feel)
 local Motion = require(Ink.Motion)
+local AudioPlayer = require(UI.Parent.Presentation.Audio.AudioPlayer)
 
 local RosterChoice = {}
 
@@ -244,6 +245,7 @@ function RosterChoice.mount(
 				local result = RosterClient.choose(id)
 				sending = false
 				if result.ok then
+					AudioPlayer.play("Roster_Unlock") -- the server unlocked it (silent until approved)
 					close(id)
 				elseif alive then
 					Pieces.toast(layer, "error", SliceViews.errorText(result.code))

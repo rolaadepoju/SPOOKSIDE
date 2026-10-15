@@ -60,6 +60,7 @@ export type ButtonOptions = {
 	glyph: string?, -- a menu glyph shown on the left for controller players ("confirm", "back"…)
 	small: boolean?,
 	display: boolean?, -- the big moment word (READY, JUMP IN) in the display face (TEMP_FONT)
+	sound: Feel.Sound?, -- the press sound; default: back for a back glyph, primary for candle
 	onClick: () -> (),
 }
 
@@ -135,6 +136,10 @@ function Controls.button(o: ButtonOptions): Button
 		holder = holder,
 		shape = shape,
 		straighten = true,
+		sound = o.sound or (if o.glyph == "back"
+			then "back"
+			elseif style == "candle" then "primary"
+			else "secondary"),
 		enabled = function()
 			return enabled
 		end,
@@ -226,7 +231,13 @@ function Controls.seal(o: SealOptions): (Frame, TextButton)
 	end
 	local hit = hitArea(shape.holder)
 	Focus.prepare(hit, true)
-	Feel.wire({ hit = hit, holder = shape.holder, shape = shape, round = true })
+	Feel.wire({
+		hit = hit,
+		holder = shape.holder,
+		shape = shape,
+		round = true,
+		sound = if o.icon == "back" or o.icon == "close" then "back" else "secondary",
+	})
 	hit.Activated:Connect(o.onClick)
 	return shape.holder, hit
 end
@@ -327,7 +338,7 @@ function Controls.tab(o: TabOptions): Tab
 	local hit = hitArea(holder)
 	hit.Size = UDim2.new(1, 0, 1, -o.tuck)
 	Focus.prepare(hit)
-	Feel.wire({ hit = hit, holder = holder, shape = shape })
+	Feel.wire({ hit = hit, holder = holder, shape = shape, sound = "tab" })
 	hit.Activated:Connect(o.onClick)
 	return {
 		holder = holder,

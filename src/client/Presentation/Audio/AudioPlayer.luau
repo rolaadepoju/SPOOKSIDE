@@ -1,0 +1,248 @@
+--!strict
+-- The only client code that turns a sound cue (Shared/Audio/SoundRegistry) into a Sound
+-- (docs/audio/AUDIO_RUNTIME.md). It owns the SoundGroups (SoundService.Master > Music, SFX,
+-- Ambience, UI, volumes from Shared/Audio/AudioMix and the Settings sliders), the per-cue rate
+-- limits (Shared/Audio/CueThrottle) and the looping channels.
+--
+-- A cue whose registry id is 0 is silent: every call returns at once, nothing is created and no
+-- task is scheduled. Hooks all over the client call in here today and stay silent until a human
+-- approves and uploads each sound.
+
+local Debris = game:GetService("Debris")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local AudioShared = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Audio")
+local AudioMix = require(AudioShared:WaitForChild("AudioMix"))
+local CueThrottle = require(AudioShared:WaitForChild("CueThrottle"))
+local SoundRegistry = require(AudioShared:WaitForChild("SoundRegistry"))
+
+local AudioPlayer = {}
+
+export type Press = "primary" | "secondary" | "back" | "tab" | "none"
+export type PlayOptions = {
+	parent: Instance?, -- a BasePart or Attachment plays a spatial cue in 3D there
+	volume: number?, -- multiplies the cue's own volume
+}
+
+local LOOP_FADE = 0.08
+local ONE_SHOT_LIFETIME = 30 -- seconds; a Sound that never ends (failed load) is still cleaned up
+
+local throttle = CueThrottle.new()
+local random = Random.new()
+local groups: { [string]: SoundGroup } = {}
+local masked: { [string]: number } = {}
+local inStudio = RunService:IsStudio()
+
+local function masterGroup(): SoundGroup
+	local found = SoundService:FindFirstChild(AudioMix.MASTER)
+	if found and found:IsA("SoundGroup") then
+		return found
+	end
+	local group = Instance.new("SoundGroup")
+	group.Name = AudioMix.MASTER
+	group.Volume = 1
+	group.Parent = SoundService
+	return group
+end
+
+-- The SoundGroup for `name` (under Master), created on first use.
+function AudioPlayer.group(name: AudioMix.Group): SoundGroup
+	local cached = groups[name]
+	if cached and cached.Parent then
+		return cached
+	end
+	local master = masterGroup()
+	local found = master:FindFirstChild(name)
+	local group: SoundGroup
+	if found and found:IsA("SoundGroup") then
+		group = found
+	else
+		group = Instance.new("SoundGroup")
+		group.Name = name
+		group.Parent = master
+	end
+	groups[name] = group
+	return group
+end
+
+local applied = false
+
+local function setVolumes(settings: { [string]: any }?)
+	local volumes = AudioMix.volumes(settings) :: any
+	masterGroup().Volume = volumes.Master
+	for _, name in AudioMix.GROUPS do
+		AudioPlayer.group(name).Volume = volumes[name]
+	end
+end
+
+-- Applies the Settings sliders (UI/Session.applySettings calls this on every preview and save).
+function AudioPlayer.applySettings(settings: { [string]: any }?)
+	applied = true
+	setVolumes(settings)
+end
+
+-- Creates the groups at the Settings defaults unless the player's own settings already arrived.
+function AudioPlayer.ensureGroups()
+	if not applied then
+		setVolumes(nil)
+	end
+end
+
+local function spatialParent(parent: Instance?): Instance?
+	if parent and (parent:IsA("BasePart") or parent:IsA("Attachment")) then
+		return parent
+	end
+	return nil
+end
+
+local function build(name: string, entry: SoundRegistry.Cue, uri: string, o: PlayOptions?): Sound
+	local sound = Instance.new("Sound")
+	sound.Name = name
+	sound.SoundId = uri
+	sound.Volume = entry.volume * (if o and o.volume then o.volume else 1)
+	sound.PlaybackSpeed = random:NextNumber(entry.pitch[1], entry.pitch[2])
+	sound.Looped = entry.loop
+	sound.SoundGroup = AudioPlayer.group(entry.group)
+	local at = if entry.spatial then spatialParent(o and o.parent) else nil
+	if at then
+		local rolloff = entry.rolloff
+		sound.RollOffMode = Enum.RollOffMode.InverseTapered
+		if rolloff then
+			sound.RollOffMinDistance = rolloff[1]
+			sound.RollOffMaxDistance = rolloff[2]
+		end
+		sound.Parent = at
+	else
+		sound.Parent = SoundService
+	end
+	return sound
+end
+
+local function note(name: string)
+	if inStudio then
+		SoundService:SetAttribute("LastAudioCue", name)
+	end
+end
+
+-- Plays a one-shot cue. Returns the Sound, or nil when the cue is silent (id 0), unknown,
+-- masked by a bigger moment or rate-limited.
+function AudioPlayer.play(name: string, o: PlayOptions?): Sound?
+	local entry = SoundRegistry.get(name)
+	local uri = SoundRegistry.uri(name)
+	if not entry or not uri then
+		return nil
+	end
+	local now = os.clock()
+	local until_ = masked[name]
+	if until_ and now < until_ then
+		return nil
+	end
+	if
+		not CueThrottle.allow(
+			throttle,
+			name,
+			now,
+			{ gap = entry.gap, burst = entry.burst, window = entry.window }
+		)
+	then
+		return nil
+	end
+	for _, other in entry.masks or {} do
+		masked[other] = now + 0.35
+	end
+	local sound = build(name, entry, uri, o)
+	if not entry.loop then
+		Debris:AddItem(sound, ONE_SHOT_LIFETIME)
+		sound.Ended:Once(function()
+			sound:Destroy()
+		end)
+	end
+	sound:Play()
+	note(name)
+	return sound
+end
+
+-- Looping channels (the Lit Fuse on a pumpkin, a map bed): one loop per channel key. Setting the
+-- same cue again is a no-op; a different cue (or nil) fades the old loop out.
+type Channel = { name: string, parent: Instance?, sound: Sound }
+local channels: { [string]: Channel } = {}
+
+local function fadeOut(sound: Sound)
+	local tween = TweenService:Create(sound, TweenInfo.new(LOOP_FADE), { Volume = 0 })
+	tween.Completed:Once(function()
+		sound:Destroy()
+	end)
+	tween:Play()
+end
+
+function AudioPlayer.setLoop(channel: string, name: string?, o: PlayOptions?)
+	local current = channels[channel]
+	local parent = o and o.parent
+	if current and current.name == name and current.parent == parent then
+		return
+	end
+	if current then
+		channels[channel] = nil
+		fadeOut(current.sound)
+	end
+	if not name then
+		return
+	end
+	local entry = SoundRegistry.get(name)
+	local uri = SoundRegistry.uri(name)
+	if not entry or not uri then
+		return
+	end
+	local sound = build(name, entry, uri, o)
+	sound.Looped = true
+	sound:Play()
+	channels[channel] = { name = name, parent = parent, sound = sound }
+	note(name)
+end
+
+-- UI hooks (Ink/Feel, Ink/Motion) -------------------------------------------------------------
+
+-- Hover: a touch "hover" is a tap, never a sound; sweeps are rate-limited by the registry rule.
+function AudioPlayer.hover()
+	if SoundRegistry.silent("UI_Hover") then
+		return
+	end
+	if UserInputService:GetLastInputType() == Enum.UserInputType.Touch then
+		return
+	end
+	AudioPlayer.play("UI_Hover")
+end
+
+-- Gamepad focus: only where the focus comes to rest (CueThrottle.SETTLE), never while a held
+-- stick races through a list.
+function AudioPlayer.focus()
+	if SoundRegistry.silent("UI_Focus") then
+		return
+	end
+	local token = CueThrottle.mark(throttle, "UI_Focus")
+	task.delay(CueThrottle.SETTLE, function()
+		if CueThrottle.settled(throttle, "UI_Focus", token) then
+			AudioPlayer.play("UI_Focus")
+		end
+	end)
+end
+
+local PRESS: { [string]: string } = {
+	primary = "UI_Press_Primary",
+	secondary = "UI_Press_Secondary",
+	back = "UI_Back",
+	tab = "UI_Tab",
+}
+
+function AudioPlayer.press(kind: Press?)
+	local name = PRESS[kind or "secondary"]
+	if name then
+		AudioPlayer.play(name)
+	end
+end
+
+return AudioPlayer

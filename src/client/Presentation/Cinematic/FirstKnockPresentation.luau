@@ -11,7 +11,6 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -22,6 +21,7 @@ local FirstKnockView = require(Shared:WaitForChild("UX"):WaitForChild("FirstKnoc
 local Layout = require(Tutorial:WaitForChild("FirstKnockLayout"))
 local BellSwing = require(script.Parent:WaitForChild("BellSwing"))
 local PresentationSettings = require(script.Parent.Parent:WaitForChild("PresentationSettings"))
+local AudioPlayer = require(script.Parent.Parent:WaitForChild("Audio"):WaitForChild("AudioPlayer"))
 local PumpkinPresenter =
 	require(script.Parent.Parent:WaitForChild("Objective"):WaitForChild("PumpkinPresenter"))
 local Theme = require(script.Parent.Parent.Parent:WaitForChild("UI"):WaitForChild("Theme"))
@@ -42,16 +42,13 @@ local function reduced(): boolean
 	return PresentationSettings.get().ReducedMotion == true
 end
 
--- Audio hooks: play the named Sound when one exists (none are assigned yet).
+-- Audio hooks: each is a cue of the same name in Shared/Audio/SoundRegistry, in the group
+-- FirstKnockAudio assigns, played through AudioPlayer (silent until approved and uploaded).
 function FirstKnockPresentation.play(hook: string)
 	if not FirstKnockAudio.isHook(hook) then
 		return
 	end
-	local folder = SoundService:FindFirstChild(FirstKnockAudio.FOLDER)
-	local sound = folder and folder:FindFirstChild(hook)
-	if sound and sound:IsA("Sound") then
-		SoundService:PlayLocalSound(sound)
-	end
+	AudioPlayer.play(hook)
 	if RunService:IsStudio() then
 		print("[FirstKnock] audio hook " .. hook)
 	end

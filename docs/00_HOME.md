@@ -73,7 +73,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - Hero Keep pumpkin (uploaded under RolaWorks, in The First Knock and Keep; the orange ball is retired): [hero-pumpkin](art/objective/hero-pumpkin.md)
 - Postmatch Top 3 stage (imported under RolaWorks; not yet seen in a Podium phase): [top3-stage](art/top3/top3-stage.md)
 - First Knock and Yard hero props (imported under RolaWorks 2026-10-15; 1 and 4 TEMP pieces left): [THE_FIRST_KNOCK](tutorial/THE_FIRST_KNOCK.md) §Art, [THE_YARD](architecture/THE_YARD.md) §4; in-game stills in `docs/art/review/ingame/`
-- Audio direction (PROPOSED): [audio-brief](art/audio-brief.md)
+- Audio direction (PROPOSED): [audio-brief](art/audio-brief.md) · runtime (SoundGroups, the one sound registry, silent hooks): [AUDIO_RUNTIME](audio/AUDIO_RUNTIME.md) · objective review of the generated set (nobody has listened yet): [AUDIO_REVIEW_2026-10-15](audio/AUDIO_REVIEW_2026-10-15.md)
 
 ## UI: Midnight Paper & Ink V1 (WIP, not approved)
 
@@ -99,7 +99,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - production map (contract in [[MODES_AND_MATCH_FLOW]] §8)
 - final UI (Figma first, [[FIGMA_UX_MAP]]; V1 direction in [MIDNIGHT_PAPER_AND_INK_V1](ui/MIDNIGHT_PAPER_AND_INK_V1.md), Figma writes blocked by the plan's MCP quota)
 - persistence Studio verification ([[PERSISTENCE_STUDIO_VERIFICATION]]; built and headless-tested, [[PERSISTENCE]])
-- audio
+- audio: hooks wired and silent; human listening, approval and upload of `assets/audio/review/` pending
 - FTUE / Beginner experience
 - full EA integration; the launch slice is UNRESOLVED ([[PRODUCT_BLUEPRINT]] §16)
 

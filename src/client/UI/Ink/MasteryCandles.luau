@@ -32,6 +32,7 @@ local Shapes = require(Ink.Shapes)
 local Pieces = require(Ink.Pieces)
 local Motion = require(Ink.Motion)
 local Type = require(Ink.Type)
+local AudioPlayer = require(Ink.Parent.Parent.Presentation.Audio.AudioPlayer)
 
 local MasteryCandles = {}
 
@@ -489,6 +490,10 @@ function MasteryCandles.shrine(o: Options): Shrine
 	end
 
 	local function catch(candle: Candle)
+		-- The candle catches: its ignition cue (the tenth gets the stronger one); silent until approved.
+		AudioPlayer.play(
+			if candle.index >= MasteryView.CANDLES then "Mastery_CandleTen" else "Mastery_CandleLit"
+		)
 		candle.setState("lit", 1)
 		candle.ember.Visible = false
 		Motion.candleFlare(candle.flame) -- none with Reduced Motion or Reduced Flash

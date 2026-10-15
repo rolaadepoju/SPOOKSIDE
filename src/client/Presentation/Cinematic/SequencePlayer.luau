@@ -7,14 +7,13 @@
 
 local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
-local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MapSequences = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Maps"):WaitForChild("MapSequences")
 )
-local PresentationSettings = require(script.Parent.Parent.PresentationSettings)
+local AudioPlayer = require(script.Parent.Parent.Audio.AudioPlayer)
 local CinematicCamera = require(script.Parent.CinematicCamera)
 local TitleCard = require(script.Parent.TitleCard)
 
@@ -108,21 +107,16 @@ local function markerFrame(map: Instance, id: string): (CFrame?, number)
 	return nil, 70
 end
 
+-- A map's audio slot (Maps/<map>/Audio) names a cue in the sound registry. It plays through
+-- AudioPlayer in the cue's own SoundGroup, so Master and that group's slider apply (Ambience
+-- follows the Ambience slider, never Sound effects); a silent cue (id 0) plays nothing.
 local function playCue(audio: { [string]: any }?, cue: string)
 	local slot = audio and audio[cue]
-	if not slot or not slot.soundId then
-		return -- empty slot: no audio authored/approved yet
+	if typeof(slot) ~= "table" or typeof(slot.cue) ~= "string" then
+		return
 	end
-	local settings = PresentationSettings.get()
-	local bus = if slot.bus == "music" then settings.MusicVolume else settings.SfxVolume
-	local sound = Instance.new("Sound")
-	sound.SoundId = slot.soundId
-	sound.Volume = slot.volume * bus * settings.MasterVolume
-	sound.Parent = SoundService
-	sound.Ended:Once(function()
-		sound:Destroy()
-	end)
-	sound:Play()
+	local volume = if typeof(slot.volume) == "number" then slot.volume else 1
+	AudioPlayer.play(slot.cue, { volume = volume })
 end
 
 -- Starts `sequence` at `offset` seconds, stopping by `cap` seconds. With `hold`, the last frame

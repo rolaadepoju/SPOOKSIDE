@@ -22,6 +22,7 @@
 //  11. No Mastery on the live Keep HUD.
 //  12. Authored UI art lives in one registry (Ink/Art) that matches assets/ui/ui_art.json.
 //  13. One button feel: hand-built clickables go through Ink/Feel; no AutoButtonColor.
+//  14. One sound path: only Presentation/Audio/AudioPlayer makes Sounds; cue ids live in the registry.
 //
 // Usage: node tools/tests/ui-static-checks.mjs
 
@@ -242,6 +243,31 @@ for (const name of DENSE) {
 	}
 	for (const { rel, source } of files) {
 		if (/AutoButtonColor = true/.test(strip(source))) fail(rel, "AutoButtonColor = true (use Ink/Feel)");
+	}
+}
+
+// 14. One sound path: only Presentation/Audio/AudioPlayer creates Sounds or SoundGroups, sets a
+//     SoundId or plays a local sound, so every sound sits in its SoundGroup (Master and the
+//     group's Settings slider always apply). Cue ids live only in Shared/Audio/SoundRegistry, and
+//     a non-zero id there must be an approved master in assets/audio/audio_manifest.json.
+{
+	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+	const playerRel = "src/client/Presentation/Audio/AudioPlayer.luau";
+	const registryRel = "src/shared/Audio/SoundRegistry.luau";
+	const all = [...walk(join(root, "src", "client")), ...walk(join(root, "src", "shared")), ...walk(join(root, "src", "server"))];
+	for (const file of all) {
+		const rel = relative(root, file).replaceAll("\\", "/");
+		if (rel === playerRel) continue;
+		const code = strip(readFileSync(file, "utf8"));
+		if (/Instance\.new\("Sound(Group)?"\)/.test(code)) fail(rel, "creates a Sound or SoundGroup; play cues through Presentation/Audio/AudioPlayer");
+		if (/\.SoundId\s*=|PlayLocalSound\(/.test(code)) fail(rel, "sets a SoundId or plays a local sound; use Presentation/Audio/AudioPlayer");
+	}
+	const registry = strip(readFileSync(join(root, registryRel), "utf8"));
+	const ids = [...registry.matchAll(/\bid = (\d+)/g)].map((m) => Number(m[1])).filter((id) => id !== 0);
+	if (ids.length > 0) {
+		const manifest = JSON.parse(readFileSync(join(root, "assets", "audio", "audio_manifest.json"), "utf8"));
+		const approved = new Set(manifest.masters.filter((m) => m.status === "approved").map((m) => m.robloxId));
+		for (const id of ids) if (!approved.has(id)) fail(registryRel, `cue id ${id} is not an approved master in assets/audio/audio_manifest.json`);
 	}
 }
 

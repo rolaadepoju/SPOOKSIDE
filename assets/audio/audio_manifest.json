@@ -1,0 +1,4622 @@
+{
+ "schema": "spookside.audio.review-manifest/1",
+ "reviewed": "2026-10-15",
+ "note": "Objective metrics only; nobody has listened to these files. Nothing is uploaded or approved. status stays pending-human-review until a human listens; robloxId stays 0 until an approved upload.",
+ "source": "regenerated locally from origin/cloud/audio-system-v1 tools/audio (seeded synthesis, no samples)",
+ "masters": [
+  {
+   "name": "SPK_UI_Back",
+   "event": "UI_Back",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Back_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.459,
+      "peakDbfs": -14.71,
+      "truePeakDbtp": -14.68,
+      "lufsIntegrated": -30.0,
+      "lufsMomentaryMax": -30.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 630,
+      "below200HzShare": 0.0,
+      "attackMs": 40.0,
+      "crestDb": 19.2,
+      "noiseFloorDbfs": -61.0,
+      "headSilenceS": 0.003,
+      "tailSilenceS": 0.187,
+      "startRmsDbfs": -47.9,
+      "endRmsDbfs": -107.3,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Back_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.476,
+      "peakDbfs": -14.59,
+      "truePeakDbtp": -14.57,
+      "lufsIntegrated": -30.0,
+      "lufsMomentaryMax": -30.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 628,
+      "below200HzShare": 0.0,
+      "attackMs": 43.0,
+      "crestDb": 19.6,
+      "noiseFloorDbfs": -50.9,
+      "headSilenceS": 0.002,
+      "tailSilenceS": 0.246,
+      "startRmsDbfs": -45.3,
+      "endRmsDbfs": -109.6,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Challenge_Complete",
+   "event": "UI_Challenge_Complete",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Challenge_Complete_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.923,
+      "peakDbfs": -12.15,
+      "truePeakDbtp": -12.14,
+      "lufsIntegrated": -25.7,
+      "lufsMomentaryMax": -23.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 943,
+      "below200HzShare": 0.27,
+      "attackMs": 3.0,
+      "crestDb": 17.1,
+      "noiseFloorDbfs": -58.2,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.231,
+      "startRmsDbfs": -20.0,
+      "endRmsDbfs": -106.1,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Challenge_Progress",
+   "event": "UI_Challenge_Progress",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Challenge_Progress_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.763,
+      "peakDbfs": -23.21,
+      "truePeakDbtp": -23.21,
+      "lufsIntegrated": -32.5,
+      "lufsMomentaryMax": -30.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 740,
+      "below200HzShare": 0.0,
+      "attackMs": 48.0,
+      "crestDb": 12.4,
+      "noiseFloorDbfs": -50.7,
+      "headSilenceS": 0.001,
+      "tailSilenceS": 0.259,
+      "startRmsDbfs": -42.4,
+      "endRmsDbfs": -116.5,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Close_Panel",
+   "event": "UI_Close_Panel",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Close_Panel_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.553,
+      "peakDbfs": -16.58,
+      "truePeakDbtp": -16.54,
+      "lufsIntegrated": -32.5,
+      "lufsMomentaryMax": -31.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 604,
+      "below200HzShare": 0.0,
+      "attackMs": 29.0,
+      "crestDb": 19.4,
+      "noiseFloorDbfs": -59.1,
+      "headSilenceS": 0.004,
+      "tailSilenceS": 0.265,
+      "startRmsDbfs": -50.5,
+      "endRmsDbfs": -110.2,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Coin_Gain",
+   "event": "UI_Coin_Gain",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Coin_Gain_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.47,
+      "peakDbfs": -16.8,
+      "truePeakDbtp": -16.72,
+      "lufsIntegrated": -29.0,
+      "lufsMomentaryMax": -29.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1909,
+      "below200HzShare": 0.0,
+      "attackMs": 2.0,
+      "crestDb": 18.0,
+      "noiseFloorDbfs": -45.1,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.18,
+      "startRmsDbfs": -25.1,
+      "endRmsDbfs": -114.2,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Coin_Gain_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.51,
+      "peakDbfs": -17.54,
+      "truePeakDbtp": -17.53,
+      "lufsIntegrated": -31.6,
+      "lufsMomentaryMax": -29.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 2057,
+      "below200HzShare": 0.0,
+      "attackMs": 2.0,
+      "crestDb": 17.8,
+      "noiseFloorDbfs": -48.0,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.204,
+      "startRmsDbfs": -26.0,
+      "endRmsDbfs": -110.2,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Coin_Gain_03_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.435,
+      "peakDbfs": -16.62,
+      "truePeakDbtp": -16.59,
+      "lufsIntegrated": -29.0,
+      "lufsMomentaryMax": -29.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 2193,
+      "below200HzShare": 0.0,
+      "attackMs": 3.0,
+      "crestDb": 18.1,
+      "noiseFloorDbfs": -44.7,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.144,
+      "startRmsDbfs": -24.8,
+      "endRmsDbfs": -112.9,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Coin_Gain_04_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.512,
+      "peakDbfs": -14.77,
+      "truePeakDbtp": -14.75,
+      "lufsIntegrated": -31.4,
+      "lufsMomentaryMax": -29.0,
+      "clippedSamples": 0,
+      "dcOffset": 2e-06,
+      "spectralCentroidHz": 1999,
+      "below200HzShare": 0.0,
+      "attackMs": 3.0,
+      "crestDb": 20.4,
+      "noiseFloorDbfs": -49.0,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.228,
+      "startRmsDbfs": -23.6,
+      "endRmsDbfs": -107.3,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Countdown_Final",
+   "event": "UI_Countdown_Final",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Countdown_Final_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.072,
+      "peakDbfs": -11.39,
+      "truePeakDbtp": -11.39,
+      "lufsIntegrated": -29.4,
+      "lufsMomentaryMax": -24.0,
+      "clippedSamples": 0,
+      "dcOffset": 2e-06,
+      "spectralCentroidHz": 1245,
+      "below200HzShare": 0.0,
+      "attackMs": 1.0,
+      "crestDb": 20.1,
+      "noiseFloorDbfs": -40.4,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.209,
+      "startRmsDbfs": -18.3,
+      "endRmsDbfs": -103.7,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Countdown_Tick",
+   "event": "UI_Countdown_Tick",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Countdown_Tick_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.438,
+      "peakDbfs": -13.87,
+      "truePeakDbtp": -13.84,
+      "lufsIntegrated": -27.0,
+      "lufsMomentaryMax": -27.0,
+      "clippedSamples": 0,
+      "dcOffset": 6e-06,
+      "spectralCentroidHz": 885,
+      "below200HzShare": 0.0,
+      "attackMs": 1.0,
+      "crestDb": 16.4,
+      "noiseFloorDbfs": -61.3,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.193,
+      "startRmsDbfs": -19.7,
+      "endRmsDbfs": -107.3,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Countdown_Tick_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.437,
+      "peakDbfs": -13.55,
+      "truePeakDbtp": -13.55,
+      "lufsIntegrated": -27.0,
+      "lufsMomentaryMax": -27.0,
+      "clippedSamples": 0,
+      "dcOffset": 5e-06,
+      "spectralCentroidHz": 885,
+      "below200HzShare": 0.0,
+      "attackMs": 1.0,
+      "crestDb": 16.7,
+      "noiseFloorDbfs": -61.3,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.191,
+      "startRmsDbfs": -19.7,
+      "endRmsDbfs": -106.7,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Error",
+   "event": "UI_Error",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Error_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.511,
+      "peakDbfs": -15.23,
+      "truePeakDbtp": -15.21,
+      "lufsIntegrated": -29.6,
+      "lufsMomentaryMax": -28.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 532,
+      "below200HzShare": 0.0,
+      "attackMs": 2.0,
+      "crestDb": 16.3,
+      "noiseFloorDbfs": -52.2,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.224,
+      "startRmsDbfs": -21.2,
+      "endRmsDbfs": -112.2,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Focus_Controller",
+   "event": "UI_Focus_Controller",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Focus_Controller_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.504,
+      "peakDbfs": -16.71,
+      "truePeakDbtp": -16.71,
+      "lufsIntegrated": -35.1,
+      "lufsMomentaryMax": -33.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1184,
+      "below200HzShare": 0.0,
+      "attackMs": 17.0,
+      "crestDb": 21.6,
+      "noiseFloorDbfs": -39.6,
+      "headSilenceS": 0.003,
+      "tailSilenceS": 0.25,
+      "startRmsDbfs": -47.7,
+      "endRmsDbfs": -109.8,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Focus_Controller_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.503,
+      "peakDbfs": -17.92,
+      "truePeakDbtp": -17.87,
+      "lufsIntegrated": -35.5,
+      "lufsMomentaryMax": -33.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1190,
+      "below200HzShare": 0.0,
+      "attackMs": 15.0,
+      "crestDb": 20.3,
+      "noiseFloorDbfs": -44.2,
+      "headSilenceS": 0.002,
+      "tailSilenceS": 0.247,
+      "startRmsDbfs": -47.9,
+      "endRmsDbfs": -109.7,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Focus_Controller_03_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.46,
+      "peakDbfs": -17.16,
+      "truePeakDbtp": -17.04,
+      "lufsIntegrated": -33.0,
+      "lufsMomentaryMax": -33.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1180,
+      "below200HzShare": 0.0,
+      "attackMs": 16.0,
+      "crestDb": 20.4,
+      "noiseFloorDbfs": -45.3,
+      "headSilenceS": 0.003,
+      "tailSilenceS": 0.206,
+      "startRmsDbfs": -49.9,
+      "endRmsDbfs": -109.6,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Hover_Subtle",
+   "event": "UI_Hover_Subtle",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Hover_Subtle_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.317,
+      "peakDbfs": -20.89,
+      "truePeakDbtp": -20.88,
+      "lufsIntegrated": -38.0,
+      "lufsMomentaryMax": -38.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 3540,
+      "below200HzShare": 0.0,
+      "attackMs": 11.0,
+      "crestDb": 22.0,
+      "noiseFloorDbfs": -61.6,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.233,
+      "startRmsDbfs": -42.9,
+      "endRmsDbfs": -121.4,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Hover_Subtle_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.307,
+      "peakDbfs": -21.09,
+      "truePeakDbtp": -21.04,
+      "lufsIntegrated": -38.0,
+      "lufsMomentaryMax": -38.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 3765,
+      "below200HzShare": 0.0,
+      "attackMs": 11.0,
+      "crestDb": 21.8,
+      "noiseFloorDbfs": -62.6,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.226,
+      "startRmsDbfs": -46.2,
+      "endRmsDbfs": -120.0,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Hover_Subtle_03_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.307,
+      "peakDbfs": -20.66,
+      "truePeakDbtp": -20.63,
+      "lufsIntegrated": -38.0,
+      "lufsMomentaryMax": -38.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 4064,
+      "below200HzShare": 0.0,
+      "attackMs": 14.0,
+      "crestDb": 22.2,
+      "noiseFloorDbfs": -46.2,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.235,
+      "startRmsDbfs": -42.3,
+      "endRmsDbfs": -120.4,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Leader_Change",
+   "event": "UI_Leader_Change",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Leader_Change_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.652,
+      "peakDbfs": -13.12,
+      "truePeakDbtp": -13.1,
+      "lufsIntegrated": -28.2,
+      "lufsMomentaryMax": -26.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 786,
+      "below200HzShare": 0.27,
+      "attackMs": 167.0,
+      "crestDb": 19.2,
+      "noiseFloorDbfs": -56.8,
+      "headSilenceS": 0.008,
+      "tailSilenceS": 0.228,
+      "startRmsDbfs": -68.9,
+      "endRmsDbfs": -111.1,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Level_Up",
+   "event": "UI_Level_Up",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Level_Up_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 2.075,
+      "peakDbfs": -7.17,
+      "truePeakDbtp": -7.17,
+      "lufsIntegrated": -25.2,
+      "lufsMomentaryMax": -21.3,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 862,
+      "below200HzShare": 0.1,
+      "attackMs": 109.0,
+      "crestDb": 23.0,
+      "noiseFloorDbfs": -47.2,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.145,
+      "startRmsDbfs": -48.4,
+      "endRmsDbfs": -98.2,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_MatchFound",
+   "event": "UI_MatchFound",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_MatchFound_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.747,
+      "peakDbfs": -17.46,
+      "truePeakDbtp": -17.45,
+      "lufsIntegrated": -27.7,
+      "lufsMomentaryMax": -24.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 777,
+      "below200HzShare": 0.0,
+      "attackMs": 251.0,
+      "crestDb": 13.5,
+      "noiseFloorDbfs": -38.3,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.278,
+      "startRmsDbfs": -26.6,
+      "endRmsDbfs": -109.4,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Open_Panel",
+   "event": "UI_Open_Panel",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Open_Panel_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.556,
+      "peakDbfs": -14.94,
+      "truePeakDbtp": -14.94,
+      "lufsIntegrated": -32.0,
+      "lufsMomentaryMax": -30.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1342,
+      "below200HzShare": 0.1,
+      "attackMs": 46.0,
+      "crestDb": 20.8,
+      "noiseFloorDbfs": -60.3,
+      "headSilenceS": 0.005,
+      "tailSilenceS": 0.219,
+      "startRmsDbfs": -60.5,
+      "endRmsDbfs": -109.9,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Press_Primary",
+   "event": "UI_Press_Primary",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Press_Primary_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.413,
+      "peakDbfs": -9.71,
+      "truePeakDbtp": -9.71,
+      "lufsIntegrated": -27.0,
+      "lufsMomentaryMax": -27.0,
+      "clippedSamples": 0,
+      "dcOffset": 3e-06,
+      "spectralCentroidHz": 470,
+      "below200HzShare": 0.27,
+      "attackMs": 13.0,
+      "crestDb": 20.0,
+      "noiseFloorDbfs": -64.7,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.15,
+      "startRmsDbfs": -19.9,
+      "endRmsDbfs": -108.6,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Press_Primary_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.43,
+      "peakDbfs": -9.26,
+      "truePeakDbtp": -9.26,
+      "lufsIntegrated": -27.0,
+      "lufsMomentaryMax": -27.0,
+      "clippedSamples": 0,
+      "dcOffset": 2e-06,
+      "spectralCentroidHz": 474,
+      "below200HzShare": 0.26,
+      "attackMs": 13.0,
+      "crestDb": 20.7,
+      "noiseFloorDbfs": -65.3,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.167,
+      "startRmsDbfs": -20.3,
+      "endRmsDbfs": -106.2,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Press_Primary_03_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.408,
+      "peakDbfs": -8.17,
+      "truePeakDbtp": -8.16,
+      "lufsIntegrated": -27.0,
+      "lufsMomentaryMax": -27.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 484,
+      "below200HzShare": 0.25,
+      "attackMs": 13.0,
+      "crestDb": 21.6,
+      "noiseFloorDbfs": -66.0,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.133,
+      "startRmsDbfs": -20.6,
+      "endRmsDbfs": -104.1,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Press_Secondary",
+   "event": "UI_Press_Secondary",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Press_Secondary_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.425,
+      "peakDbfs": -10.89,
+      "truePeakDbtp": -10.89,
+      "lufsIntegrated": -30.0,
+      "lufsMomentaryMax": -30.0,
+      "clippedSamples": 0,
+      "dcOffset": 4e-06,
+      "spectralCentroidHz": 823,
+      "below200HzShare": 0.0,
+      "attackMs": 3.0,
+      "crestDb": 22.5,
+      "noiseFloorDbfs": -58.9,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.209,
+      "startRmsDbfs": -19.9,
+      "endRmsDbfs": -104.8,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Press_Secondary_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.413,
+      "peakDbfs": -11.31,
+      "truePeakDbtp": -11.3,
+      "lufsIntegrated": -30.0,
+      "lufsMomentaryMax": -30.0,
+      "clippedSamples": 0,
+      "dcOffset": 2e-06,
+      "spectralCentroidHz": 816,
+      "below200HzShare": 0.0,
+      "attackMs": 2.0,
+      "crestDb": 21.9,
+      "noiseFloorDbfs": -62.8,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.182,
+      "startRmsDbfs": -19.7,
+      "endRmsDbfs": -105.9,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Press_Secondary_03_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.415,
+      "peakDbfs": -12.28,
+      "truePeakDbtp": -12.27,
+      "lufsIntegrated": -30.0,
+      "lufsMomentaryMax": -30.0,
+      "clippedSamples": 0,
+      "dcOffset": 2e-06,
+      "spectralCentroidHz": 795,
+      "below200HzShare": 0.0,
+      "attackMs": 2.0,
+      "crestDb": 20.9,
+      "noiseFloorDbfs": -60.9,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.197,
+      "startRmsDbfs": -21.1,
+      "endRmsDbfs": -107.9,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Ready_Lock",
+   "event": "UI_Ready_Lock",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Ready_Lock_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.145,
+      "peakDbfs": -8.11,
+      "truePeakDbtp": -8.11,
+      "lufsIntegrated": -28.1,
+      "lufsMomentaryMax": -23.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 1208,
+      "below200HzShare": 0.0,
+      "attackMs": 7.0,
+      "crestDb": 22.3,
+      "noiseFloorDbfs": -49.5,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.117,
+      "startRmsDbfs": -16.7,
+      "endRmsDbfs": -101.5,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Reward_Unlock",
+   "event": "UI_Reward_Unlock",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Reward_Unlock_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.77,
+      "peakDbfs": -10.05,
+      "truePeakDbtp": -10.03,
+      "lufsIntegrated": -26.8,
+      "lufsMomentaryMax": -22.1,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 908,
+      "below200HzShare": 0.11,
+      "attackMs": 142.0,
+      "crestDb": 20.1,
+      "noiseFloorDbfs": -43.8,
+      "headSilenceS": 0.006,
+      "tailSilenceS": 0.176,
+      "startRmsDbfs": -63.4,
+      "endRmsDbfs": -103.8,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Save",
+   "event": "UI_Save",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Save_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.585,
+      "peakDbfs": -19.76,
+      "truePeakDbtp": -19.66,
+      "lufsIntegrated": -32.3,
+      "lufsMomentaryMax": -31.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1672,
+      "below200HzShare": 0.0,
+      "attackMs": 62.0,
+      "crestDb": 17.6,
+      "noiseFloorDbfs": -51.5,
+      "headSilenceS": 0.003,
+      "tailSilenceS": 0.22,
+      "startRmsDbfs": -52.1,
+      "endRmsDbfs": -115.5,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Score_Gain",
+   "event": "UI_Score_Gain",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Score_Gain_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.567,
+      "peakDbfs": -22.46,
+      "truePeakDbtp": -22.46,
+      "lufsIntegrated": -32.7,
+      "lufsMomentaryMax": -31.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 660,
+      "below200HzShare": 0.0,
+      "attackMs": 10.0,
+      "crestDb": 12.6,
+      "noiseFloorDbfs": -53.3,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.268,
+      "startRmsDbfs": -30.1,
+      "endRmsDbfs": -113.5,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Score_Gain_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.541,
+      "peakDbfs": -19.81,
+      "truePeakDbtp": -19.8,
+      "lufsIntegrated": -33.0,
+      "lufsMomentaryMax": -31.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 664,
+      "below200HzShare": 0.0,
+      "attackMs": 4.0,
+      "crestDb": 15.0,
+      "noiseFloorDbfs": -45.3,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.29,
+      "startRmsDbfs": -26.4,
+      "endRmsDbfs": -110.7,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Score_Gain_03_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.546,
+      "peakDbfs": -21.13,
+      "truePeakDbtp": -21.12,
+      "lufsIntegrated": -32.9,
+      "lufsMomentaryMax": -31.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 660,
+      "below200HzShare": 0.0,
+      "attackMs": 9.0,
+      "crestDb": 13.7,
+      "noiseFloorDbfs": -51.0,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.271,
+      "startRmsDbfs": -27.6,
+      "endRmsDbfs": -112.8,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Score_Gain_04_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.541,
+      "peakDbfs": -20.18,
+      "truePeakDbtp": -20.18,
+      "lufsIntegrated": -33.1,
+      "lufsMomentaryMax": -31.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 662,
+      "below200HzShare": 0.0,
+      "attackMs": 4.0,
+      "crestDb": 14.6,
+      "noiseFloorDbfs": -45.8,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.283,
+      "startRmsDbfs": -26.1,
+      "endRmsDbfs": -111.3,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Select",
+   "event": "UI_Select",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Select_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.668,
+      "peakDbfs": -11.58,
+      "truePeakDbtp": -11.57,
+      "lufsIntegrated": -30.1,
+      "lufsMomentaryMax": -27.0,
+      "clippedSamples": 0,
+      "dcOffset": 2e-06,
+      "spectralCentroidHz": 879,
+      "below200HzShare": 0.0,
+      "attackMs": 13.0,
+      "crestDb": 20.3,
+      "noiseFloorDbfs": -40.6,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.237,
+      "startRmsDbfs": -22.5,
+      "endRmsDbfs": -104.1,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Select_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.677,
+      "peakDbfs": -11.51,
+      "truePeakDbtp": -11.5,
+      "lufsIntegrated": -30.5,
+      "lufsMomentaryMax": -27.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 879,
+      "below200HzShare": 0.0,
+      "attackMs": 14.0,
+      "crestDb": 20.4,
+      "noiseFloorDbfs": -40.8,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.222,
+      "startRmsDbfs": -22.0,
+      "endRmsDbfs": -104.2,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Select_03_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.675,
+      "peakDbfs": -12.84,
+      "truePeakDbtp": -12.83,
+      "lufsIntegrated": -30.0,
+      "lufsMomentaryMax": -27.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 879,
+      "below200HzShare": 0.0,
+      "attackMs": 14.0,
+      "crestDb": 19.1,
+      "noiseFloorDbfs": -39.9,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.241,
+      "startRmsDbfs": -22.1,
+      "endRmsDbfs": -105.6,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Success",
+   "event": "UI_Success",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Success_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.907,
+      "peakDbfs": -13.53,
+      "truePeakDbtp": -13.52,
+      "lufsIntegrated": -30.2,
+      "lufsMomentaryMax": -26.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 775,
+      "below200HzShare": 0.0,
+      "attackMs": 13.0,
+      "crestDb": 18.5,
+      "noiseFloorDbfs": -53.0,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.185,
+      "startRmsDbfs": -24.3,
+      "endRmsDbfs": -105.5,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Tab",
+   "event": "UI_Tab",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Tab_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.327,
+      "peakDbfs": -9.71,
+      "truePeakDbtp": -9.65,
+      "lufsIntegrated": -30.0,
+      "lufsMomentaryMax": -30.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 2375,
+      "below200HzShare": 0.0,
+      "attackMs": 0.0,
+      "crestDb": 24.6,
+      "noiseFloorDbfs": -62.7,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.156,
+      "startRmsDbfs": -20.6,
+      "endRmsDbfs": -108.7,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Tab_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.361,
+      "peakDbfs": -9.41,
+      "truePeakDbtp": -9.19,
+      "lufsIntegrated": -30.0,
+      "lufsMomentaryMax": -30.0,
+      "clippedSamples": 0,
+      "dcOffset": 8e-06,
+      "spectralCentroidHz": 2771,
+      "below200HzShare": 0.0,
+      "attackMs": 1.0,
+      "crestDb": 25.4,
+      "noiseFloorDbfs": -66.1,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.18,
+      "startRmsDbfs": -20.7,
+      "endRmsDbfs": -110.9,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Tab_03_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.314,
+      "peakDbfs": -7.04,
+      "truePeakDbtp": -6.94,
+      "lufsIntegrated": -30.0,
+      "lufsMomentaryMax": -30.0,
+      "clippedSamples": 0,
+      "dcOffset": 2e-06,
+      "spectralCentroidHz": 2534,
+      "below200HzShare": 0.0,
+      "attackMs": 2.0,
+      "crestDb": 27.0,
+      "noiseFloorDbfs": -60.5,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.154,
+      "startRmsDbfs": -20.3,
+      "endRmsDbfs": -104.7,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_Toast",
+   "event": "UI_Toast",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_Toast_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.08,
+      "peakDbfs": -21.53,
+      "truePeakDbtp": -21.53,
+      "lufsIntegrated": -31.5,
+      "lufsMomentaryMax": -29.2,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 756,
+      "below200HzShare": 0.0,
+      "attackMs": 52.0,
+      "crestDb": 14.1,
+      "noiseFloorDbfs": -44.8,
+      "headSilenceS": 0.005,
+      "tailSilenceS": 0.261,
+      "startRmsDbfs": -62.9,
+      "endRmsDbfs": -113.6,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_UI_XP_Gain",
+   "event": "UI_XP_Gain",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ui/SPK_UI_XP_Gain_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.686,
+      "peakDbfs": -16.35,
+      "truePeakDbtp": -16.34,
+      "lufsIntegrated": -34.7,
+      "lufsMomentaryMax": -31.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 908,
+      "below200HzShare": 0.0,
+      "attackMs": 1.0,
+      "crestDb": 19.9,
+      "noiseFloorDbfs": -43.2,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.244,
+      "startRmsDbfs": -22.6,
+      "endRmsDbfs": -109.0,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_XP_Gain_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.712,
+      "peakDbfs": -16.17,
+      "truePeakDbtp": -16.16,
+      "lufsIntegrated": -35.4,
+      "lufsMomentaryMax": -31.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 1006,
+      "below200HzShare": 0.0,
+      "attackMs": 1.0,
+      "crestDb": 20.5,
+      "noiseFloorDbfs": -42.1,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.269,
+      "startRmsDbfs": -22.0,
+      "endRmsDbfs": -109.3,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ui/SPK_UI_XP_Gain_03_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.689,
+      "peakDbfs": -16.66,
+      "truePeakDbtp": -16.65,
+      "lufsIntegrated": -33.9,
+      "lufsMomentaryMax": -31.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 1118,
+      "below200HzShare": 0.0,
+      "attackMs": 1.0,
+      "crestDb": 20.0,
+      "noiseFloorDbfs": -51.0,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.208,
+      "startRmsDbfs": -22.7,
+      "endRmsDbfs": -110.5,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_KEEP_Carry_Start",
+   "event": "KEEP_Carry_Start",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_Carry_Start_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.934,
+      "peakDbfs": -12.93,
+      "truePeakDbtp": -12.92,
+      "lufsIntegrated": -29.0,
+      "lufsMomentaryMax": -25.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 826,
+      "below200HzShare": 0.0,
+      "attackMs": 76.0,
+      "crestDb": 19.5,
+      "noiseFloorDbfs": -56.0,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.164,
+      "startRmsDbfs": -24.5,
+      "endRmsDbfs": -108.2,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_KEEP_HeavyThrow_Release",
+   "event": "KEEP_HeavyThrow_Release",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_HeavyThrow_Release_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.696,
+      "peakDbfs": -4.46,
+      "truePeakDbtp": -4.43,
+      "lufsIntegrated": -19.9,
+      "lufsMomentaryMax": -18.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 800,
+      "below200HzShare": 0.26,
+      "attackMs": 7.0,
+      "crestDb": 18.7,
+      "noiseFloorDbfs": -47.0,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.169,
+      "startRmsDbfs": -16.9,
+      "endRmsDbfs": -100.3,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_KEEP_LeaderChange",
+   "event": "KEEP_LeaderChange",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_LeaderChange_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.512,
+      "peakDbfs": -9.79,
+      "truePeakDbtp": -9.79,
+      "lufsIntegrated": -26.5,
+      "lufsMomentaryMax": -21.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 948,
+      "below200HzShare": 0.02,
+      "attackMs": 115.0,
+      "crestDb": 19.5,
+      "noiseFloorDbfs": -44.3,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.184,
+      "startRmsDbfs": -40.6,
+      "endRmsDbfs": -103.3,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_KEEP_LeaderLost",
+   "event": "KEEP_LeaderLost",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_LeaderLost_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.002,
+      "peakDbfs": -17.86,
+      "truePeakDbtp": -17.73,
+      "lufsIntegrated": -30.2,
+      "lufsMomentaryMax": -27.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1268,
+      "below200HzShare": 0.0,
+      "attackMs": 1.0,
+      "crestDb": 17.8,
+      "noiseFloorDbfs": -58.2,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.174,
+      "startRmsDbfs": -27.5,
+      "endRmsDbfs": -113.3,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_KEEP_LitFuse_Burst",
+   "event": "KEEP_LitFuse_Burst",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_LitFuse_Burst_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.613,
+      "peakDbfs": -3.28,
+      "truePeakDbtp": -3.27,
+      "lufsIntegrated": -17.1,
+      "lufsMomentaryMax": -13.4,
+      "clippedSamples": 0,
+      "dcOffset": 7e-06,
+      "spectralCentroidHz": 712,
+      "below200HzShare": 0.37,
+      "attackMs": 17.0,
+      "crestDb": 18.0,
+      "noiseFloorDbfs": -46.4,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.106,
+      "startRmsDbfs": -12.3,
+      "endRmsDbfs": -93.6,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_KEEP_LitFuse_Stage1",
+   "event": "KEEP_LitFuse_Stage1",
+   "group": "SFX",
+   "loop": true,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_LitFuse_Stage1_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 4.0,
+      "peakDbfs": -15.42,
+      "truePeakDbtp": -15.42,
+      "lufsIntegrated": -31.0,
+      "lufsMomentaryMax": -28.9,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 369,
+      "below200HzShare": 0.59,
+      "attackMs": 345.0,
+      "crestDb": 17.7,
+      "noiseFloorDbfs": -40.8,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.0,
+      "startRmsDbfs": -35.6,
+      "endRmsDbfs": -37.8,
+      "loopSeamRatio": 0.04
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_KEEP_LitFuse_Stage2",
+   "event": "KEEP_LitFuse_Stage2",
+   "group": "SFX",
+   "loop": true,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_LitFuse_Stage2_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 3.0,
+      "peakDbfs": -14.3,
+      "truePeakDbtp": -14.13,
+      "lufsIntegrated": -27.0,
+      "lufsMomentaryMax": -26.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 743,
+      "below200HzShare": 0.43,
+      "attackMs": 259.0,
+      "crestDb": 15.2,
+      "noiseFloorDbfs": -33.2,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.0,
+      "startRmsDbfs": -28.4,
+      "endRmsDbfs": -28.5,
+      "loopSeamRatio": 0.81
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_KEEP_NewCarrier",
+   "event": "KEEP_NewCarrier",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_NewCarrier_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.538,
+      "peakDbfs": -4.59,
+      "truePeakDbtp": -4.57,
+      "lufsIntegrated": -17.9,
+      "lufsMomentaryMax": -17.0,
+      "clippedSamples": 0,
+      "dcOffset": 5e-06,
+      "spectralCentroidHz": 1612,
+      "below200HzShare": 0.17,
+      "attackMs": 119.0,
+      "crestDb": 18.4,
+      "noiseFloorDbfs": -60.6,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.121,
+      "startRmsDbfs": -16.8,
+      "endRmsDbfs": -100.7,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_NewCarrier_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.544,
+      "peakDbfs": -3.74,
+      "truePeakDbtp": -3.6,
+      "lufsIntegrated": -18.1,
+      "lufsMomentaryMax": -17.0,
+      "clippedSamples": 0,
+      "dcOffset": 3e-06,
+      "spectralCentroidHz": 1539,
+      "below200HzShare": 0.18,
+      "attackMs": 1.0,
+      "crestDb": 19.3,
+      "noiseFloorDbfs": -60.2,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.134,
+      "startRmsDbfs": -15.9,
+      "endRmsDbfs": -101.6,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_KEEP_Pumpkin_Appear",
+   "event": "KEEP_Pumpkin_Appear",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_Pumpkin_Appear_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.746,
+      "peakDbfs": -8.53,
+      "truePeakDbtp": -8.52,
+      "lufsIntegrated": -25.5,
+      "lufsMomentaryMax": -20.1,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1006,
+      "below200HzShare": 0.08,
+      "attackMs": 109.0,
+      "crestDb": 19.5,
+      "noiseFloorDbfs": -44.6,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.102,
+      "startRmsDbfs": -29.6,
+      "endRmsDbfs": -100.4,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_KEEP_Pumpkin_Reset",
+   "event": "KEEP_Pumpkin_Reset",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_Pumpkin_Reset_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.192,
+      "peakDbfs": -8.68,
+      "truePeakDbtp": -8.67,
+      "lufsIntegrated": -23.4,
+      "lufsMomentaryMax": -22.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 515,
+      "below200HzShare": 0.37,
+      "attackMs": 378.0,
+      "crestDb": 19.8,
+      "noiseFloorDbfs": -47.2,
+      "headSilenceS": 0.004,
+      "tailSilenceS": 0.128,
+      "startRmsDbfs": -59.6,
+      "endRmsDbfs": -100.5,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_KEEP_QuickThrow",
+   "event": "KEEP_QuickThrow",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_QuickThrow_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.482,
+      "peakDbfs": -10.64,
+      "truePeakDbtp": -10.62,
+      "lufsIntegrated": -22.0,
+      "lufsMomentaryMax": -22.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 3814,
+      "below200HzShare": 0.0,
+      "attackMs": 74.0,
+      "crestDb": 17.7,
+      "noiseFloorDbfs": -60.5,
+      "headSilenceS": 0.003,
+      "tailSilenceS": 0.172,
+      "startRmsDbfs": -47.4,
+      "endRmsDbfs": -106.5,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_QuickThrow_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.467,
+      "peakDbfs": -7.97,
+      "truePeakDbtp": -7.57,
+      "lufsIntegrated": -22.0,
+      "lufsMomentaryMax": -22.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 3665,
+      "below200HzShare": 0.0,
+      "attackMs": 76.0,
+      "crestDb": 20.3,
+      "noiseFloorDbfs": -62.9,
+      "headSilenceS": 0.004,
+      "tailSilenceS": 0.142,
+      "startRmsDbfs": -48.2,
+      "endRmsDbfs": -105.5,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_KEEP_Regrab_SamePlayer",
+   "event": "KEEP_Regrab_SamePlayer",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_Regrab_SamePlayer_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.675,
+      "peakDbfs": -8.32,
+      "truePeakDbtp": -8.32,
+      "lufsIntegrated": -24.0,
+      "lufsMomentaryMax": -22.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 1333,
+      "below200HzShare": 0.27,
+      "attackMs": 49.0,
+      "crestDb": 18.5,
+      "noiseFloorDbfs": -55.9,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.182,
+      "startRmsDbfs": -20.0,
+      "endRmsDbfs": -107.8,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_KEEP_ScoreTick_Subtle",
+   "event": "KEEP_ScoreTick_Subtle",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_ScoreTick_Subtle_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.487,
+      "peakDbfs": -22.42,
+      "truePeakDbtp": -22.39,
+      "lufsIntegrated": -35.0,
+      "lufsMomentaryMax": -35.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1380,
+      "below200HzShare": 0.0,
+      "attackMs": 1.0,
+      "crestDb": 17.7,
+      "noiseFloorDbfs": -45.1,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.298,
+      "startRmsDbfs": -29.8,
+      "endRmsDbfs": -115.7,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_ScoreTick_Subtle_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.462,
+      "peakDbfs": -22.25,
+      "truePeakDbtp": -22.22,
+      "lufsIntegrated": -35.0,
+      "lufsMomentaryMax": -35.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 1431,
+      "below200HzShare": 0.0,
+      "attackMs": 1.0,
+      "crestDb": 17.8,
+      "noiseFloorDbfs": -54.8,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.259,
+      "startRmsDbfs": -30.2,
+      "endRmsDbfs": -116.8,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_ScoreTick_Subtle_03_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.465,
+      "peakDbfs": -22.2,
+      "truePeakDbtp": -22.15,
+      "lufsIntegrated": -35.0,
+      "lufsMomentaryMax": -35.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 1324,
+      "below200HzShare": 0.0,
+      "attackMs": 5.0,
+      "crestDb": 17.7,
+      "noiseFloorDbfs": -58.8,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.243,
+      "startRmsDbfs": -30.4,
+      "endRmsDbfs": -115.1,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/keep/SPK_KEEP_ScoreTick_Subtle_04_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.468,
+      "peakDbfs": -22.86,
+      "truePeakDbtp": -22.85,
+      "lufsIntegrated": -35.0,
+      "lufsMomentaryMax": -35.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1420,
+      "below200HzShare": 0.0,
+      "attackMs": 4.0,
+      "crestDb": 17.2,
+      "noiseFloorDbfs": -44.9,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.281,
+      "startRmsDbfs": -31.1,
+      "endRmsDbfs": -115.8,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MAP_CS_BellStinger",
+   "event": "MAP_CS_BellStinger",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MAP_CS_BellStinger_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 4.528,
+      "peakDbfs": -13.78,
+      "truePeakDbtp": -13.78,
+      "lufsIntegrated": -26.5,
+      "lufsMomentaryMax": -20.1,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 393,
+      "below200HzShare": 0.09,
+      "attackMs": 179.0,
+      "crestDb": 16.3,
+      "noiseFloorDbfs": -47.5,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.57,
+      "startRmsDbfs": -24.5,
+      "endRmsDbfs": -107.8,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MAP_CS_BellToll",
+   "event": "MAP_CS_BellToll",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MAP_CS_BellToll_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 6.008,
+      "peakDbfs": -11.74,
+      "truePeakDbtp": -11.73,
+      "lufsIntegrated": -23.8,
+      "lufsMomentaryMax": -19.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 522,
+      "below200HzShare": 0.01,
+      "attackMs": 24.0,
+      "crestDb": 15.7,
+      "noiseFloorDbfs": -43.7,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.569,
+      "startRmsDbfs": -21.6,
+      "endRmsDbfs": -105.7,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MAP_CS_LanternIgnite",
+   "event": "MAP_CS_LanternIgnite",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MAP_CS_LanternIgnite_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.831,
+      "peakDbfs": -10.55,
+      "truePeakDbtp": -10.55,
+      "lufsIntegrated": -24.7,
+      "lufsMomentaryMax": -21.3,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 452,
+      "below200HzShare": 0.47,
+      "attackMs": 242.0,
+      "crestDb": 18.2,
+      "noiseFloorDbfs": -58.5,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.467,
+      "startRmsDbfs": -31.4,
+      "endRmsDbfs": -109.1,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MATCH_Countdown_1",
+   "event": "MATCH_Countdown_1",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MATCH_Countdown_1_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.808,
+      "peakDbfs": -3.63,
+      "truePeakDbtp": -3.63,
+      "lufsIntegrated": -24.3,
+      "lufsMomentaryMax": -20.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 1002,
+      "below200HzShare": 0.01,
+      "attackMs": 3.0,
+      "crestDb": 22.4,
+      "noiseFloorDbfs": -49.8,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.121,
+      "startRmsDbfs": -12.5,
+      "endRmsDbfs": -100.1,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MATCH_Countdown_2",
+   "event": "MATCH_Countdown_2",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MATCH_Countdown_2_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.842,
+      "peakDbfs": -5.67,
+      "truePeakDbtp": -5.64,
+      "lufsIntegrated": -24.5,
+      "lufsMomentaryMax": -20.5,
+      "clippedSamples": 0,
+      "dcOffset": 4e-06,
+      "spectralCentroidHz": 919,
+      "below200HzShare": 0.26,
+      "attackMs": 7.0,
+      "crestDb": 21.1,
+      "noiseFloorDbfs": -52.1,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.147,
+      "startRmsDbfs": -14.4,
+      "endRmsDbfs": -98.5,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MATCH_Countdown_3",
+   "event": "MATCH_Countdown_3",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MATCH_Countdown_3_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.827,
+      "peakDbfs": -4.73,
+      "truePeakDbtp": -4.7,
+      "lufsIntegrated": -25.0,
+      "lufsMomentaryMax": -21.0,
+      "clippedSamples": 0,
+      "dcOffset": 2e-06,
+      "spectralCentroidHz": 1466,
+      "below200HzShare": 0.01,
+      "attackMs": 6.0,
+      "crestDb": 22.7,
+      "noiseFloorDbfs": -51.2,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.135,
+      "startRmsDbfs": -15.3,
+      "endRmsDbfs": -98.5,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MATCH_End",
+   "event": "MATCH_End",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MATCH_End_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 3.378,
+      "peakDbfs": -8.29,
+      "truePeakDbtp": -8.28,
+      "lufsIntegrated": -22.7,
+      "lufsMomentaryMax": -16.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 394,
+      "below200HzShare": 0.11,
+      "attackMs": 4.0,
+      "crestDb": 17.5,
+      "noiseFloorDbfs": -45.9,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.48,
+      "startRmsDbfs": -16.5,
+      "endRmsDbfs": -102.3,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MATCH_Final10",
+   "event": "MATCH_Final10",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MATCH_Final10_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.398,
+      "peakDbfs": -10.03,
+      "truePeakDbtp": -9.93,
+      "lufsIntegrated": -22.9,
+      "lufsMomentaryMax": -20.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1363,
+      "below200HzShare": 0.01,
+      "attackMs": 283.0,
+      "crestDb": 18.1,
+      "noiseFloorDbfs": -49.9,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.142,
+      "startRmsDbfs": -18.3,
+      "endRmsDbfs": -103.9,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MATCH_Final10_Tick",
+   "event": "MATCH_Final10_Tick",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MATCH_Final10_Tick_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.494,
+      "peakDbfs": -14.0,
+      "truePeakDbtp": -13.99,
+      "lufsIntegrated": -27.0,
+      "lufsMomentaryMax": -27.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 589,
+      "below200HzShare": 0.0,
+      "attackMs": 1.0,
+      "crestDb": 16.4,
+      "noiseFloorDbfs": -45.6,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.26,
+      "startRmsDbfs": -19.1,
+      "endRmsDbfs": -105.3,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/match/SPK_MATCH_Final10_Tick_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.474,
+      "peakDbfs": -13.93,
+      "truePeakDbtp": -13.92,
+      "lufsIntegrated": -27.0,
+      "lufsMomentaryMax": -27.0,
+      "clippedSamples": 0,
+      "dcOffset": 4e-06,
+      "spectralCentroidHz": 555,
+      "below200HzShare": 0.0,
+      "attackMs": 1.0,
+      "crestDb": 16.3,
+      "noiseFloorDbfs": -46.2,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.227,
+      "startRmsDbfs": -19.7,
+      "endRmsDbfs": -105.9,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MATCH_Final30",
+   "event": "MATCH_Final30",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MATCH_Final30_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 3.26,
+      "peakDbfs": -14.14,
+      "truePeakDbtp": -14.13,
+      "lufsIntegrated": -25.3,
+      "lufsMomentaryMax": -21.3,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 453,
+      "below200HzShare": 0.0,
+      "attackMs": 348.0,
+      "crestDb": 15.3,
+      "noiseFloorDbfs": -45.3,
+      "headSilenceS": 0.012,
+      "tailSilenceS": 0.531,
+      "startRmsDbfs": -73.0,
+      "endRmsDbfs": -108.6,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MATCH_Intermission_Start",
+   "event": "MATCH_Intermission_Start",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MATCH_Intermission_Start_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.72,
+      "peakDbfs": -18.33,
+      "truePeakDbtp": -18.32,
+      "lufsIntegrated": -30.6,
+      "lufsMomentaryMax": -27.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1261,
+      "below200HzShare": 0.01,
+      "attackMs": 54.0,
+      "crestDb": 18.4,
+      "noiseFloorDbfs": -58.1,
+      "headSilenceS": 0.015,
+      "tailSilenceS": 0.194,
+      "startRmsDbfs": -81.9,
+      "endRmsDbfs": -114.9,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MATCH_Live_Start",
+   "event": "MATCH_Live_Start",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MATCH_Live_Start_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.78,
+      "peakDbfs": -5.67,
+      "truePeakDbtp": -5.63,
+      "lufsIntegrated": -22.5,
+      "lufsMomentaryMax": -16.0,
+      "clippedSamples": 0,
+      "dcOffset": 2e-06,
+      "spectralCentroidHz": 887,
+      "below200HzShare": 0.03,
+      "attackMs": 4.0,
+      "crestDb": 19.1,
+      "noiseFloorDbfs": -37.8,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.2,
+      "startRmsDbfs": -13.8,
+      "endRmsDbfs": -99.9,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MATCH_Loadout_Open",
+   "event": "MATCH_Loadout_Open",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MATCH_Loadout_Open_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.609,
+      "peakDbfs": -14.3,
+      "truePeakDbtp": -14.25,
+      "lufsIntegrated": -28.9,
+      "lufsMomentaryMax": -25.1,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 985,
+      "below200HzShare": 0.0,
+      "attackMs": 142.0,
+      "crestDb": 18.5,
+      "noiseFloorDbfs": -40.4,
+      "headSilenceS": 0.003,
+      "tailSilenceS": 0.215,
+      "startRmsDbfs": -47.2,
+      "endRmsDbfs": -106.7,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MATCH_PlayNext",
+   "event": "MATCH_PlayNext",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MATCH_PlayNext_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.918,
+      "peakDbfs": -11.72,
+      "truePeakDbtp": -11.71,
+      "lufsIntegrated": -27.5,
+      "lufsMomentaryMax": -24.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 1304,
+      "below200HzShare": 0.0,
+      "attackMs": 6.0,
+      "crestDb": 19.7,
+      "noiseFloorDbfs": -56.3,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.122,
+      "startRmsDbfs": -20.0,
+      "endRmsDbfs": -105.6,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MATCH_Ready_All",
+   "event": "MATCH_Ready_All",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MATCH_Ready_All_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.483,
+      "peakDbfs": -14.29,
+      "truePeakDbtp": -14.14,
+      "lufsIntegrated": -25.4,
+      "lufsMomentaryMax": -23.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 1095,
+      "below200HzShare": 0.0,
+      "attackMs": 87.0,
+      "crestDb": 17.8,
+      "noiseFloorDbfs": -59.8,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.215,
+      "startRmsDbfs": -26.4,
+      "endRmsDbfs": -110.0,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MATCH_ReturnSocial",
+   "event": "MATCH_ReturnSocial",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MATCH_ReturnSocial_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.841,
+      "peakDbfs": -15.7,
+      "truePeakDbtp": -15.62,
+      "lufsIntegrated": -28.9,
+      "lufsMomentaryMax": -26.1,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1069,
+      "below200HzShare": 0.0,
+      "attackMs": 162.0,
+      "crestDb": 19.8,
+      "noiseFloorDbfs": -64.4,
+      "headSilenceS": 0.008,
+      "tailSilenceS": 0.311,
+      "startRmsDbfs": -68.2,
+      "endRmsDbfs": -111.2,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MATCH_Rewards",
+   "event": "MATCH_Rewards",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MATCH_Rewards_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.61,
+      "peakDbfs": -13.68,
+      "truePeakDbtp": -13.67,
+      "lufsIntegrated": -30.2,
+      "lufsMomentaryMax": -25.1,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1172,
+      "below200HzShare": 0.05,
+      "attackMs": 93.0,
+      "crestDb": 19.2,
+      "noiseFloorDbfs": -44.6,
+      "headSilenceS": 0.005,
+      "tailSilenceS": 0.115,
+      "startRmsDbfs": -64.2,
+      "endRmsDbfs": -106.2,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MATCH_Scoreboard",
+   "event": "MATCH_Scoreboard",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/match/SPK_MATCH_Scoreboard_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.878,
+      "peakDbfs": -15.57,
+      "truePeakDbtp": -15.52,
+      "lufsIntegrated": -30.0,
+      "lufsMomentaryMax": -27.2,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 2486,
+      "below200HzShare": 0.0,
+      "attackMs": 80.0,
+      "crestDb": 18.9,
+      "noiseFloorDbfs": -51.1,
+      "headSilenceS": 0.009,
+      "tailSilenceS": 0.202,
+      "startRmsDbfs": -66.2,
+      "endRmsDbfs": -113.7,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Ghost_Phase_End",
+   "event": "MON_Ghost_Phase_End",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/ghost/SPK_MON_Ghost_Phase_End_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.863,
+      "peakDbfs": -12.15,
+      "truePeakDbtp": -12.13,
+      "lufsIntegrated": -23.4,
+      "lufsMomentaryMax": -22.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 707,
+      "below200HzShare": 0.0,
+      "attackMs": 41.0,
+      "crestDb": 16.1,
+      "noiseFloorDbfs": -47.4,
+      "headSilenceS": 0.001,
+      "tailSilenceS": 0.216,
+      "startRmsDbfs": -37.7,
+      "endRmsDbfs": -102.9,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/monsters/ghost/SPK_MON_Ghost_Phase_End_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.829,
+      "peakDbfs": -12.38,
+      "truePeakDbtp": -12.37,
+      "lufsIntegrated": -23.4,
+      "lufsMomentaryMax": -22.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 682,
+      "below200HzShare": 0.0,
+      "attackMs": 39.0,
+      "crestDb": 15.7,
+      "noiseFloorDbfs": -48.9,
+      "headSilenceS": 0.001,
+      "tailSilenceS": 0.183,
+      "startRmsDbfs": -38.0,
+      "endRmsDbfs": -103.5,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Ghost_Phase_Start",
+   "event": "MON_Ghost_Phase_Start",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/ghost/SPK_MON_Ghost_Phase_Start_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.852,
+      "peakDbfs": -13.9,
+      "truePeakDbtp": -13.85,
+      "lufsIntegrated": -22.6,
+      "lufsMomentaryMax": -21.1,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 963,
+      "below200HzShare": 0.0,
+      "attackMs": 104.0,
+      "crestDb": 13.4,
+      "noiseFloorDbfs": -48.8,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.177,
+      "startRmsDbfs": -32.3,
+      "endRmsDbfs": -109.6,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/monsters/ghost/SPK_MON_Ghost_Phase_Start_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.848,
+      "peakDbfs": -12.87,
+      "truePeakDbtp": -12.81,
+      "lufsIntegrated": -22.5,
+      "lufsMomentaryMax": -21.1,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1022,
+      "below200HzShare": 0.0,
+      "attackMs": 100.0,
+      "crestDb": 14.6,
+      "noiseFloorDbfs": -50.8,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.169,
+      "startRmsDbfs": -32.2,
+      "endRmsDbfs": -108.0,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Ghost_ResultPose",
+   "event": "MON_Ghost_ResultPose",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/ghost/SPK_MON_Ghost_ResultPose_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.476,
+      "peakDbfs": -14.41,
+      "truePeakDbtp": -14.4,
+      "lufsIntegrated": -26.6,
+      "lufsMomentaryMax": -22.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1232,
+      "below200HzShare": 0.02,
+      "attackMs": 256.0,
+      "crestDb": 16.0,
+      "noiseFloorDbfs": -44.5,
+      "headSilenceS": 0.001,
+      "tailSilenceS": 0.212,
+      "startRmsDbfs": -41.4,
+      "endRmsDbfs": -111.5,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Ghost_Select",
+   "event": "MON_Ghost_Select",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/ghost/SPK_MON_Ghost_Select_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.454,
+      "peakDbfs": -19.51,
+      "truePeakDbtp": -19.37,
+      "lufsIntegrated": -29.4,
+      "lufsMomentaryMax": -25.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1241,
+      "below200HzShare": 0.0,
+      "attackMs": 151.0,
+      "crestDb": 13.7,
+      "noiseFloorDbfs": -44.8,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.184,
+      "startRmsDbfs": -33.6,
+      "endRmsDbfs": -111.6,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Ghost_Spawn",
+   "event": "MON_Ghost_Spawn",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/ghost/SPK_MON_Ghost_Spawn_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.505,
+      "peakDbfs": -16.46,
+      "truePeakDbtp": -16.44,
+      "lufsIntegrated": -26.8,
+      "lufsMomentaryMax": -23.1,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1221,
+      "below200HzShare": 0.0,
+      "attackMs": 51.0,
+      "crestDb": 14.5,
+      "noiseFloorDbfs": -44.9,
+      "headSilenceS": 0.001,
+      "tailSilenceS": 0.136,
+      "startRmsDbfs": -40.4,
+      "endRmsDbfs": -108.9,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Skeleton_RattleApart_Burst",
+   "event": "MON_Skeleton_RattleApart_Burst",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/skeleton/SPK_MON_Skeleton_RattleApart_Burst_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.686,
+      "peakDbfs": -12.78,
+      "truePeakDbtp": -12.78,
+      "lufsIntegrated": -26.4,
+      "lufsMomentaryMax": -24.0,
+      "clippedSamples": 0,
+      "dcOffset": 3e-06,
+      "spectralCentroidHz": 1965,
+      "below200HzShare": 0.0,
+      "attackMs": 2.0,
+      "crestDb": 18.2,
+      "noiseFloorDbfs": -51.3,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.184,
+      "startRmsDbfs": -21.7,
+      "endRmsDbfs": -105.2,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/monsters/skeleton/SPK_MON_Skeleton_RattleApart_Burst_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.659,
+      "peakDbfs": -11.54,
+      "truePeakDbtp": -11.41,
+      "lufsIntegrated": -26.5,
+      "lufsMomentaryMax": -24.0,
+      "clippedSamples": 0,
+      "dcOffset": 3e-06,
+      "spectralCentroidHz": 1966,
+      "below200HzShare": 0.0,
+      "attackMs": 0.0,
+      "crestDb": 19.2,
+      "noiseFloorDbfs": -50.5,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.141,
+      "startRmsDbfs": -21.4,
+      "endRmsDbfs": -105.1,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Skeleton_RattleApart_Reform",
+   "event": "MON_Skeleton_RattleApart_Reform",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening",
+    "SPK_MON_Skeleton_RattleApart_Reform_02_v01: 79 ms leading silence (late onset)"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/skeleton/SPK_MON_Skeleton_RattleApart_Reform_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.574,
+      "peakDbfs": -3.43,
+      "truePeakDbtp": -3.39,
+      "lufsIntegrated": -18.4,
+      "lufsMomentaryMax": -18.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1714,
+      "below200HzShare": 0.1,
+      "attackMs": 150.0,
+      "crestDb": 20.8,
+      "noiseFloorDbfs": -51.1,
+      "headSilenceS": 0.004,
+      "tailSilenceS": 0.138,
+      "startRmsDbfs": -29.5,
+      "endRmsDbfs": -98.5,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/monsters/skeleton/SPK_MON_Skeleton_RattleApart_Reform_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.574,
+      "peakDbfs": -3.28,
+      "truePeakDbtp": -3.23,
+      "lufsIntegrated": -18.7,
+      "lufsMomentaryMax": -18.6,
+      "clippedSamples": 0,
+      "dcOffset": 5e-06,
+      "spectralCentroidHz": 1588,
+      "below200HzShare": 0.06,
+      "attackMs": 67.0,
+      "crestDb": 21.2,
+      "noiseFloorDbfs": -58.6,
+      "headSilenceS": 0.079,
+      "tailSilenceS": 0.122,
+      "startRmsDbfs": -120.0,
+      "endRmsDbfs": -98.5,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Skeleton_RattleApart_Start",
+   "event": "MON_Skeleton_RattleApart_Start",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/skeleton/SPK_MON_Skeleton_RattleApart_Start_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.696,
+      "peakDbfs": -8.69,
+      "truePeakDbtp": -8.51,
+      "lufsIntegrated": -19.8,
+      "lufsMomentaryMax": -19.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1826,
+      "below200HzShare": 0.0,
+      "attackMs": 105.0,
+      "crestDb": 17.6,
+      "noiseFloorDbfs": -50.2,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.173,
+      "startRmsDbfs": -28.0,
+      "endRmsDbfs": -106.1,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/monsters/skeleton/SPK_MON_Skeleton_RattleApart_Start_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.692,
+      "peakDbfs": -8.9,
+      "truePeakDbtp": -8.84,
+      "lufsIntegrated": -19.6,
+      "lufsMomentaryMax": -19.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1959,
+      "below200HzShare": 0.0,
+      "attackMs": 316.0,
+      "crestDb": 17.3,
+      "noiseFloorDbfs": -50.5,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.153,
+      "startRmsDbfs": -26.4,
+      "endRmsDbfs": -106.6,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Skeleton_ResultPose",
+   "event": "MON_Skeleton_ResultPose",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/skeleton/SPK_MON_Skeleton_ResultPose_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.464,
+      "peakDbfs": -10.93,
+      "truePeakDbtp": -10.67,
+      "lufsIntegrated": -25.9,
+      "lufsMomentaryMax": -22.0,
+      "clippedSamples": 0,
+      "dcOffset": 2e-06,
+      "spectralCentroidHz": 1082,
+      "below200HzShare": 0.21,
+      "attackMs": 254.0,
+      "crestDb": 21.1,
+      "noiseFloorDbfs": -61.6,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.283,
+      "startRmsDbfs": -21.2,
+      "endRmsDbfs": -106.8,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Skeleton_Select",
+   "event": "MON_Skeleton_Select",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/skeleton/SPK_MON_Skeleton_Select_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.624,
+      "peakDbfs": -13.17,
+      "truePeakDbtp": -13.1,
+      "lufsIntegrated": -27.0,
+      "lufsMomentaryMax": -25.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 2126,
+      "below200HzShare": 0.0,
+      "attackMs": 31.0,
+      "crestDb": 18.5,
+      "noiseFloorDbfs": -48.9,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.205,
+      "startRmsDbfs": -28.9,
+      "endRmsDbfs": -109.1,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Skeleton_Spawn",
+   "event": "MON_Skeleton_Spawn",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/skeleton/SPK_MON_Skeleton_Spawn_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.68,
+      "peakDbfs": -12.15,
+      "truePeakDbtp": -12.14,
+      "lufsIntegrated": -24.3,
+      "lufsMomentaryMax": -23.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 1794,
+      "below200HzShare": 0.09,
+      "attackMs": 126.0,
+      "crestDb": 16.7,
+      "noiseFloorDbfs": -45.6,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.188,
+      "startRmsDbfs": -37.4,
+      "endRmsDbfs": -109.5,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Werewolf_Pounce_Air",
+   "event": "MON_Werewolf_Pounce_Air",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/werewolf/SPK_MON_Werewolf_Pounce_Air_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.637,
+      "peakDbfs": -8.32,
+      "truePeakDbtp": -8.3,
+      "lufsIntegrated": -22.9,
+      "lufsMomentaryMax": -22.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 913,
+      "below200HzShare": 0.05,
+      "attackMs": 137.0,
+      "crestDb": 18.8,
+      "noiseFloorDbfs": -57.1,
+      "headSilenceS": 0.006,
+      "tailSilenceS": 0.175,
+      "startRmsDbfs": -66.0,
+      "endRmsDbfs": -103.7,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/monsters/werewolf/SPK_MON_Werewolf_Pounce_Air_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.67,
+      "peakDbfs": -10.23,
+      "truePeakDbtp": -10.22,
+      "lufsIntegrated": -22.7,
+      "lufsMomentaryMax": -22.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 899,
+      "below200HzShare": 0.05,
+      "attackMs": 189.0,
+      "crestDb": 17.2,
+      "noiseFloorDbfs": -58.1,
+      "headSilenceS": 0.012,
+      "tailSilenceS": 0.2,
+      "startRmsDbfs": -69.8,
+      "endRmsDbfs": -108.1,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Werewolf_ResultPose",
+   "event": "MON_Werewolf_ResultPose",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/werewolf/SPK_MON_Werewolf_ResultPose_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.481,
+      "peakDbfs": -11.26,
+      "truePeakDbtp": -11.22,
+      "lufsIntegrated": -26.3,
+      "lufsMomentaryMax": -22.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 954,
+      "below200HzShare": 0.09,
+      "attackMs": 125.0,
+      "crestDb": 19.8,
+      "noiseFloorDbfs": -56.2,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.192,
+      "startRmsDbfs": -25.9,
+      "endRmsDbfs": -106.1,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Werewolf_Select",
+   "event": "MON_Werewolf_Select",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/werewolf/SPK_MON_Werewolf_Select_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.414,
+      "peakDbfs": -14.71,
+      "truePeakDbtp": -14.57,
+      "lufsIntegrated": -29.0,
+      "lufsMomentaryMax": -25.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1118,
+      "below200HzShare": 0.02,
+      "attackMs": 155.0,
+      "crestDb": 19.3,
+      "noiseFloorDbfs": -57.5,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.189,
+      "startRmsDbfs": -28.5,
+      "endRmsDbfs": -113.3,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Werewolf_Spawn",
+   "event": "MON_Werewolf_Spawn",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/werewolf/SPK_MON_Werewolf_Spawn_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.469,
+      "peakDbfs": -13.01,
+      "truePeakDbtp": -13.0,
+      "lufsIntegrated": -26.9,
+      "lufsMomentaryMax": -23.1,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1149,
+      "below200HzShare": 0.07,
+      "attackMs": 59.0,
+      "crestDb": 18.5,
+      "noiseFloorDbfs": -57.4,
+      "headSilenceS": 0.001,
+      "tailSilenceS": 0.105,
+      "startRmsDbfs": -38.3,
+      "endRmsDbfs": -106.7,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Witch_HexGust_Cast",
+   "event": "MON_Witch_HexGust_Cast",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/witch/SPK_MON_Witch_HexGust_Cast_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.208,
+      "peakDbfs": -8.37,
+      "truePeakDbtp": -8.26,
+      "lufsIntegrated": -24.3,
+      "lufsMomentaryMax": -21.2,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1301,
+      "below200HzShare": 0.0,
+      "attackMs": 217.0,
+      "crestDb": 20.7,
+      "noiseFloorDbfs": -41.3,
+      "headSilenceS": 0.005,
+      "tailSilenceS": 0.096,
+      "startRmsDbfs": -56.8,
+      "endRmsDbfs": -101.7,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/monsters/witch/SPK_MON_Witch_HexGust_Cast_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.309,
+      "peakDbfs": -11.41,
+      "truePeakDbtp": -11.32,
+      "lufsIntegrated": -24.6,
+      "lufsMomentaryMax": -21.2,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1153,
+      "below200HzShare": 0.0,
+      "attackMs": 210.0,
+      "crestDb": 17.8,
+      "noiseFloorDbfs": -39.0,
+      "headSilenceS": 0.004,
+      "tailSilenceS": 0.219,
+      "startRmsDbfs": -51.6,
+      "endRmsDbfs": -103.0,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Witch_HexGust_Impact",
+   "event": "MON_Witch_HexGust_Impact",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/witch/SPK_MON_Witch_HexGust_Impact_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.139,
+      "peakDbfs": -7.03,
+      "truePeakDbtp": -7.01,
+      "lufsIntegrated": -23.4,
+      "lufsMomentaryMax": -19.0,
+      "clippedSamples": 0,
+      "dcOffset": 4e-06,
+      "spectralCentroidHz": 947,
+      "below200HzShare": 0.0,
+      "attackMs": 6.0,
+      "crestDb": 18.8,
+      "noiseFloorDbfs": -40.3,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.174,
+      "startRmsDbfs": -14.3,
+      "endRmsDbfs": -100.4,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/monsters/witch/SPK_MON_Witch_HexGust_Impact_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.14,
+      "peakDbfs": -6.6,
+      "truePeakDbtp": -6.59,
+      "lufsIntegrated": -23.3,
+      "lufsMomentaryMax": -19.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 939,
+      "below200HzShare": 0.0,
+      "attackMs": 7.0,
+      "crestDb": 19.1,
+      "noiseFloorDbfs": -39.2,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.176,
+      "startRmsDbfs": -14.1,
+      "endRmsDbfs": -100.1,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Witch_HexGust_Travel",
+   "event": "MON_Witch_HexGust_Travel",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/witch/SPK_MON_Witch_HexGust_Travel_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.772,
+      "peakDbfs": -10.56,
+      "truePeakDbtp": -10.33,
+      "lufsIntegrated": -23.2,
+      "lufsMomentaryMax": -21.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1837,
+      "below200HzShare": 0.09,
+      "attackMs": 238.0,
+      "crestDb": 18.4,
+      "noiseFloorDbfs": -51.4,
+      "headSilenceS": 0.009,
+      "tailSilenceS": 0.191,
+      "startRmsDbfs": -67.4,
+      "endRmsDbfs": -108.6,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/monsters/witch/SPK_MON_Witch_HexGust_Travel_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 0.776,
+      "peakDbfs": -9.82,
+      "truePeakDbtp": -9.69,
+      "lufsIntegrated": -23.1,
+      "lufsMomentaryMax": -21.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1678,
+      "below200HzShare": 0.05,
+      "attackMs": 120.0,
+      "crestDb": 19.0,
+      "noiseFloorDbfs": -51.9,
+      "headSilenceS": 0.008,
+      "tailSilenceS": 0.185,
+      "startRmsDbfs": -64.5,
+      "endRmsDbfs": -107.9,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Witch_ResultPose",
+   "event": "MON_Witch_ResultPose",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/witch/SPK_MON_Witch_ResultPose_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.567,
+      "peakDbfs": -12.57,
+      "truePeakDbtp": -12.56,
+      "lufsIntegrated": -25.4,
+      "lufsMomentaryMax": -22.2,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 938,
+      "below200HzShare": 0.01,
+      "attackMs": 219.0,
+      "crestDb": 17.1,
+      "noiseFloorDbfs": -39.8,
+      "headSilenceS": 0.006,
+      "tailSilenceS": 0.212,
+      "startRmsDbfs": -65.4,
+      "endRmsDbfs": -106.5,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Witch_Select",
+   "event": "MON_Witch_Select",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/witch/SPK_MON_Witch_Select_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.622,
+      "peakDbfs": -17.25,
+      "truePeakDbtp": -17.2,
+      "lufsIntegrated": -28.1,
+      "lufsMomentaryMax": -25.1,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 953,
+      "below200HzShare": 0.0,
+      "attackMs": 232.0,
+      "crestDb": 15.1,
+      "noiseFloorDbfs": -41.3,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.245,
+      "startRmsDbfs": -28.7,
+      "endRmsDbfs": -110.3,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_MON_Witch_Spawn",
+   "event": "MON_Witch_Spawn",
+   "group": "SFX",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/monsters/witch/SPK_MON_Witch_Spawn_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.684,
+      "peakDbfs": -12.32,
+      "truePeakDbtp": -12.31,
+      "lufsIntegrated": -26.7,
+      "lufsMomentaryMax": -23.3,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 958,
+      "below200HzShare": 0.0,
+      "attackMs": 61.0,
+      "crestDb": 17.5,
+      "noiseFloorDbfs": -40.6,
+      "headSilenceS": 0.001,
+      "tailSilenceS": 0.217,
+      "startRmsDbfs": -37.0,
+      "endRmsDbfs": -104.4,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_AMB_Hub_DistantBell",
+   "event": "AMB_Hub_DistantBell",
+   "group": "Ambience",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ambience/hub/SPK_AMB_Hub_DistantBell_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 5.011,
+      "peakDbfs": -24.23,
+      "truePeakDbtp": -24.22,
+      "lufsIntegrated": -35.5,
+      "lufsMomentaryMax": -30.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 363,
+      "below200HzShare": 0.21,
+      "attackMs": 85.0,
+      "crestDb": 14.8,
+      "noiseFloorDbfs": -51.2,
+      "headSilenceS": 0.001,
+      "tailSilenceS": 0.872,
+      "startRmsDbfs": -37.4,
+      "endRmsDbfs": -121.2,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ambience/hub/SPK_AMB_Hub_DistantBell_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 4.864,
+      "peakDbfs": -23.73,
+      "truePeakDbtp": -23.73,
+      "lufsIntegrated": -36.2,
+      "lufsMomentaryMax": -30.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 550,
+      "below200HzShare": 0.0,
+      "attackMs": 206.0,
+      "crestDb": 17.3,
+      "noiseFloorDbfs": -55.2,
+      "headSilenceS": 0.001,
+      "tailSilenceS": 1.001,
+      "startRmsDbfs": -38.2,
+      "endRmsDbfs": -119.9,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_AMB_Hub_WindChime",
+   "event": "AMB_Hub_WindChime",
+   "group": "Ambience",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ambience/hub/SPK_AMB_Hub_WindChime_01_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 3.997,
+      "peakDbfs": -24.99,
+      "truePeakDbtp": -24.98,
+      "lufsIntegrated": -34.4,
+      "lufsMomentaryMax": -31.2,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1406,
+      "below200HzShare": 0.0,
+      "attackMs": 442.0,
+      "crestDb": 15.8,
+      "noiseFloorDbfs": -59.9,
+      "headSilenceS": 0.001,
+      "tailSilenceS": 1.069,
+      "startRmsDbfs": -45.2,
+      "endRmsDbfs": -115.9,
+      "loopSeamRatio": 0.0
+     }
+    },
+    {
+     "file": "assets/audio/review/ambience/hub/SPK_AMB_Hub_WindChime_02_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 3.616,
+      "peakDbfs": -27.94,
+      "truePeakDbtp": -27.93,
+      "lufsIntegrated": -34.2,
+      "lufsMomentaryMax": -31.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 2173,
+      "below200HzShare": 0.0,
+      "attackMs": 304.0,
+      "crestDb": 13.9,
+      "noiseFloorDbfs": -50.9,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 1.159,
+      "startRmsDbfs": -42.6,
+      "endRmsDbfs": -119.9,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_YARD_Tutorial_Hint",
+   "event": "YARD_Tutorial_Hint",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ambience/beginner/SPK_YARD_Tutorial_Hint_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.077,
+      "peakDbfs": -21.13,
+      "truePeakDbtp": -20.95,
+      "lufsIntegrated": -33.1,
+      "lufsMomentaryMax": -30.2,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 898,
+      "below200HzShare": 0.0,
+      "attackMs": 49.0,
+      "crestDb": 15.0,
+      "noiseFloorDbfs": -43.3,
+      "headSilenceS": 0.004,
+      "tailSilenceS": 0.272,
+      "startRmsDbfs": -57.5,
+      "endRmsDbfs": -113.5,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_YARD_Tutorial_Objective",
+   "event": "YARD_Tutorial_Objective",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ambience/beginner/SPK_YARD_Tutorial_Objective_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.084,
+      "peakDbfs": -13.14,
+      "truePeakDbtp": -12.3,
+      "lufsIntegrated": -27.4,
+      "lufsMomentaryMax": -25.0,
+      "clippedSamples": 0,
+      "dcOffset": 1e-06,
+      "spectralCentroidHz": 1299,
+      "below200HzShare": 0.0,
+      "attackMs": 3.0,
+      "crestDb": 20.6,
+      "noiseFloorDbfs": -58.8,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.3,
+      "startRmsDbfs": -24.5,
+      "endRmsDbfs": -109.1,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "SPK_YARD_Tutorial_StepComplete",
+   "event": "YARD_Tutorial_StepComplete",
+   "group": "UI",
+   "loop": false,
+   "classification": "REVIEW",
+   "status": "pending-human-review",
+   "robloxId": 0,
+   "generator": {
+    "status": "REVIEW",
+    "verdict": "KEEP"
+   },
+   "notes": [
+    "objective checks pass; pending human listening"
+   ],
+   "files": [
+    {
+     "file": "assets/audio/review/ambience/beginner/SPK_YARD_Tutorial_StepComplete_v01.wav",
+     "metrics": {
+      "sampleRate": 48000,
+      "channels": 1,
+      "durationS": 1.268,
+      "peakDbfs": -10.06,
+      "truePeakDbtp": -10.06,
+      "lufsIntegrated": -28.2,
+      "lufsMomentaryMax": -23.0,
+      "clippedSamples": 0,
+      "dcOffset": 0.0,
+      "spectralCentroidHz": 1248,
+      "below200HzShare": 0.0,
+      "attackMs": 6.0,
+      "crestDb": 21.2,
+      "noiseFloorDbfs": -43.8,
+      "headSilenceS": 0.0,
+      "tailSilenceS": 0.171,
+      "startRmsDbfs": -20.4,
+      "endRmsDbfs": -101.6,
+      "loopSeamRatio": 0.0
+     }
+    }
+   ]
+  }
+ ],
+ "notCopied": [
+  {
+   "name": "SPK_UI_Warning",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "generator author marked REVISE"
+   ]
+  },
+  {
+   "name": "SPK_KEEP_Carry_Loop_Subtle",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "generator author marked REVISE"
+   ]
+  },
+  {
+   "name": "SPK_KEEP_ForcedDrop",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: synthetic body impact"
+   ]
+  },
+  {
+   "name": "SPK_KEEP_HeavyThrow_Charge",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "generator author marked REVISE"
+   ]
+  },
+  {
+   "name": "SPK_KEEP_Impact_Heavy",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: synthetic body impact"
+   ]
+  },
+  {
+   "name": "SPK_KEEP_Impact_Light",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: synthetic body impact"
+   ]
+  },
+  {
+   "name": "SPK_KEEP_LitFuse_Stage3",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "generator author marked REVISE"
+   ]
+  },
+  {
+   "name": "SPK_KEEP_Pickup",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "generator marked PROTOTYPE/TEMP"
+   ]
+  },
+  {
+   "name": "SPK_MAP_CS_IntroSting",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: synthesised music"
+   ]
+  },
+  {
+   "name": "SPK_MAP_CS_OutroSting",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: synthesised music"
+   ]
+  },
+  {
+   "name": "SPK_MATCH_Top3_First",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: synthesised music"
+   ]
+  },
+  {
+   "name": "SPK_MATCH_Top3_Second",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: synthesised music"
+   ]
+  },
+  {
+   "name": "SPK_MATCH_Top3_Third",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: synthesised music"
+   ]
+  },
+  {
+   "name": "SPK_MON_Ghost_Footstep",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: synthetic footstep"
+   ]
+  },
+  {
+   "name": "SPK_MON_Ghost_Phase_Loop",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "generator author marked REVISE"
+   ]
+  },
+  {
+   "name": "SPK_MON_Skeleton_Footstep",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: synthetic footstep"
+   ]
+  },
+  {
+   "name": "SPK_MON_Werewolf_Footstep",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: synthetic footstep"
+   ]
+  },
+  {
+   "name": "SPK_MON_Werewolf_Pounce_Hit",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: synthetic body impact"
+   ]
+  },
+  {
+   "name": "SPK_MON_Werewolf_Pounce_Land",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: synthetic body impact"
+   ]
+  },
+  {
+   "name": "SPK_MON_Werewolf_Pounce_Start",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "generator marked PROTOTYPE/TEMP"
+   ]
+  },
+  {
+   "name": "SPK_MON_Witch_Footstep",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: synthetic footstep"
+   ]
+  },
+  {
+   "name": "SPK_AMB_CrookedSuburb_Bed",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: ambience bed"
+   ]
+  },
+  {
+   "name": "SPK_AMB_CrookedSuburb_DistantDoor",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "generator marked PROTOTYPE/TEMP"
+   ]
+  },
+  {
+   "name": "SPK_AMB_CrookedSuburb_SignCreak",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "generator marked PROTOTYPE/TEMP"
+   ]
+  },
+  {
+   "name": "SPK_AMB_CrookedSuburb_Town",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: ambience bed"
+   ]
+  },
+  {
+   "name": "SPK_AMB_CrookedSuburb_Woods",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: ambience bed"
+   ]
+  },
+  {
+   "name": "SPK_AMB_Hub_Bed",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: ambience bed"
+   ]
+  },
+  {
+   "name": "SPK_AMB_Hub_LeafRustle",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "generator marked PROTOTYPE/TEMP"
+   ]
+  },
+  {
+   "name": "SPK_AMB_Hub_WoodCreak",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "generator marked PROTOTYPE/TEMP"
+   ]
+  },
+  {
+   "name": "SPK_AMB_Yard_Bed",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: ambience bed"
+   ]
+  },
+  {
+   "name": "SPK_AMB_Yard_FenceCreak",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "generator marked PROTOTYPE/TEMP"
+   ]
+  },
+  {
+   "name": "SPK_YARD_Scarecrow_Tumble",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: synthetic body impact"
+   ]
+  },
+  {
+   "name": "SPK_MUS_Motif_Sketch",
+   "classification": "TEMP_AUDIO",
+   "reasons": [
+    "default TEMP family: synthesised music"
+   ]
+  }
+ ]
+}
