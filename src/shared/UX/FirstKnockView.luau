@@ -17,6 +17,23 @@ FirstKnockView.TRY_AGAIN = "Try again"
 FirstKnockView.SAVING = "SEALING YOUR NAME IN THE BOOK…"
 FirstKnockView.LEAVING = "THROUGH THE GATE…"
 
+-- The starter confirmation after CHOOSE at a door (a permanent choice: the starter is the only
+-- launch monster owned after the tutorial; Meta/MonsterRoster). Only YES sends the pick.
+FirstKnockView.CONFIRM_LINE = "You'll unlock the others as you grow."
+FirstKnockView.CONFIRM_YES = "Yes — this one"
+FirstKnockView.CONFIRM_NO = "Look again"
+
+function FirstKnockView.confirmTitle(displayName: string): string
+	return "START WITH " .. string.upper(displayName) .. "?"
+end
+
+-- The welcome sheet's closing line (paid: a first-time completion; else a replay).
+function FirstKnockView.rewardNote(paid: boolean): string
+	return if paid
+		then "Your other monsters unlock as you level up. Change any time in the Locker."
+		else "Welcome back. Your monsters wait for you in town."
+end
+
 export type Facts = {
 	stage: string,
 	carrying: boolean, -- this player holds the pumpkin

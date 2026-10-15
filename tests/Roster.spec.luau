@@ -21,6 +21,7 @@ local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RosterUnlockConfig = require(Shared.Economy.RosterUnlockConfig)
 local RosterView = require(Shared.UX.RosterView)
 local TutorialRewardConfig = require(Shared.Economy.TutorialRewardConfig)
+local FirstKnockView = require(Shared.UX.FirstKnockView)
 
 local LAUNCH = { "werewolf", "witch", "ghost", "skeleton" }
 
@@ -329,6 +330,14 @@ return {
 			tutorial.request(2, "roster.choose", { monster = "witch" }).code,
 			"NOT_AVAILABLE_HERE"
 		)
+	end,
+
+	["The First Knock asks once before the permanent starter pick"] = function()
+		Expect.equal(FirstKnockView.confirmTitle("Ghost"), "START WITH GHOST?")
+		Expect.equal(FirstKnockView.CONFIRM_LINE, "You'll unlock the others as you grow.")
+		Expect.equal(FirstKnockView.CONFIRM_YES, "Yes — this one")
+		Expect.equal(FirstKnockView.CONFIRM_NO, "Look again")
+		Expect.falsy(string.find(FirstKnockView.rewardNote(true), "Every monster"))
 	end,
 
 	["roster.choose on a Hub waits while the player's round is in play"] = function()
