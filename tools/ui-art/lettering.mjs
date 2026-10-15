@@ -290,6 +290,12 @@ function sheet(rendered) {
 const files = new Map();
 const rendered = [];
 const entries = [];
+// Uploaded ids (and their status) are kept from the current manifest, as tools/ui-art/generate.mjs
+// does for the UI textures: regenerating never forgets an upload.
+const previous = existsSync(join(OUT, "lettering.json"))
+	? JSON.parse(readFileSync(join(OUT, "lettering.json"), "utf8"))
+	: null;
+const known = new Map((previous?.assets ?? []).map((a) => [a.name, a]));
 for (const word of WORDS) {
 	const r = render(word);
 	rendered.push(r);
@@ -302,8 +308,8 @@ for (const word of WORDS) {
 		svg: `${word.name}.svg`,
 		size: [r.shape.w, r.shape.h],
 		capHeight: word.cap,
-		id: 0,
-		status: "pending-upload",
+		id: known.get(word.name)?.id ?? 0,
+		status: known.get(word.name)?.status ?? "pending-upload",
 		use: word.use,
 	});
 }

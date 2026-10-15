@@ -13,8 +13,8 @@
 				195
 			],
 			"capHeight": 104,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 132800388998823,
+			"status": "uploaded",
 			"use": "Logo wordmark (title, loading, Hub sign)"
 		},
 		{
@@ -27,8 +27,8 @@
 				225
 			],
 			"capHeight": 120,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 134806521230666,
+			"status": "uploaded",
 			"use": "PLAY button face"
 		},
 		{
@@ -41,8 +41,8 @@
 				225
 			],
 			"capHeight": 120,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 73829762895344,
+			"status": "uploaded",
 			"use": "READY button face"
 		},
 		{
@@ -55,8 +55,8 @@
 				180
 			],
 			"capHeight": 96,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 121441576818648,
+			"status": "uploaded",
 			"use": "Results Play Next"
 		},
 		{
@@ -69,8 +69,8 @@
 				173
 			],
 			"capHeight": 92,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 140022497773489,
+			"status": "uploaded",
 			"use": "Results Top 3 header"
 		},
 		{
@@ -83,8 +83,8 @@
 				225
 			],
 			"capHeight": 120,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 94691052042905,
+			"status": "uploaded",
 			"use": "Round-end hero word"
 		},
 		{
@@ -97,8 +97,8 @@
 				120
 			],
 			"capHeight": 64,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 138127270556320,
+			"status": "uploaded",
 			"use": "Graduation hero line"
 		},
 		{
@@ -111,8 +111,8 @@
 				206
 			],
 			"capHeight": 110,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 121924864215392,
+			"status": "uploaded",
 			"use": "Monster name (Monster Select, doors, results)"
 		},
 		{
@@ -125,8 +125,8 @@
 				206
 			],
 			"capHeight": 110,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 89757304106104,
+			"status": "uploaded",
 			"use": "Monster name"
 		},
 		{
@@ -139,8 +139,8 @@
 				206
 			],
 			"capHeight": 110,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 76996773760549,
+			"status": "uploaded",
 			"use": "Monster name"
 		},
 		{
@@ -153,8 +153,8 @@
 				206
 			],
 			"capHeight": 110,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 77881922716233,
+			"status": "uploaded",
 			"use": "Monster name"
 		},
 		{
@@ -167,8 +167,8 @@
 				158
 			],
 			"capHeight": 84,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 130397981838045,
+			"status": "uploaded",
 			"use": "Mastery stamp (all ten candles)"
 		},
 		{
@@ -181,8 +181,8 @@
 				158
 			],
 			"capHeight": 84,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 96052383823268,
+			"status": "uploaded",
 			"use": "Unlock stamp"
 		},
 		{
@@ -195,8 +195,8 @@
 				158
 			],
 			"capHeight": 84,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 111837766230609,
+			"status": "uploaded",
 			"use": "Locked stamp"
 		},
 		{
@@ -209,8 +209,8 @@
 				158
 			],
 			"capHeight": 84,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 89674445444144,
+			"status": "uploaded",
 			"use": "New-item stamp"
 		}
 	]

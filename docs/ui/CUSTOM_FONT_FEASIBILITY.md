@@ -54,7 +54,7 @@ face, Builder Sans, as the typeface doc already requires.
 | 2. Words | Logo `SPOOKSIDE`; `PLAY`, `READY`, `PLAY NEXT`; results `TOP KEEPERS`, `THE BELL!`, `THROUGH THE GATE`; monster names `WEREWOLF`, `WITCH`, `GHOST`, `SKELETON`; stamps `MASTERED`, `UNLOCKED`, `LOCKED`, `NEW` | `WORDS` in the generator |
 | 3. Output | One PNG per word for the runtime, at 2x art with a white face so `ImageColor3` tints it paper, candle or bone. One SVG per word as the editable vector source. A review sheet. The manifest | `assets/ui/lettering/*.png` (Git LFS via `assets/ui/**/*.png`), `*.svg`, `preview/lettering_sheet.png`, `lettering.json` |
 | 4. Registry | `Shared/UX/Lettering`: name → text and id. `image(name)` returns nil while the id is 0, so callers keep their TEMP_FONT text. `forMonster(id)` | `src/shared/UX/Lettering.luau`, spec `tests/Lettering.spec.luau` |
-| 5. Upload | **Not done. It needs the owner's approval.** Upload the PNGs as Images, then put each id in both `lettering.json` and `Lettering.luau` | Creator Dashboard |
+| 5. Upload | **Done 2026-10-15.** All 15 PNGs uploaded as Images under RolaWorks (Studio Asset Manager), each id in both `lettering.json` and `Lettering.luau`; verified in Studio (asset name, Image type, creator group 446344096, PreloadAsync Success 15/15). The generator keeps uploaded ids when it regenerates | Studio Asset Manager |
 | 6. Wire | Each screen asks `Lettering.image(name)`. It shows an `ImageLabel` (`ScaleType.Fit`, `ImageColor3` = theme material) when one exists, else today's TextLabel. Set the label's `Text` or accessible name to `entry.text` | Screens, later, by the UI owner. **Not wired in this change** |
 
 Rules:
