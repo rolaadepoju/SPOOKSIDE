@@ -291,6 +291,28 @@ def silhouette_sheet(models, name, reference_dir, cam_at, look_at, lens=40):
             o.data.materials[0] = saved[o.name]
 
 
+def render_far(name, cam_at, look_at, lens=35, clip_end=4000.0):
+    """build_kit's render with a far clip for landscape pieces (the default camera stops at 100)."""
+    scene = bpy.context.scene
+    cam_data = bpy.data.cameras.new("Cam_" + name)
+    cam_data.lens = lens
+    cam_data.clip_end = clip_end
+    cam = bpy.data.objects.new("Cam_" + name, cam_data)
+    cam.location = cam_at
+    cam.rotation_euler = (Vector(look_at) - Vector(cam_at)).to_track_quat("-Z", "Y").to_euler()
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    os.makedirs(K.RENDER_DIR, exist_ok=True)
+    scene.render.filepath = os.path.join(K.RENDER_DIR, name + ".png")
+    bpy.ops.render.render(write_still=True)
+
+
+def set_hidden(objects, hidden):
+    for o in objects:
+        o.hide_render = hidden
+        o.hide_viewport = hidden
+
+
 def review_scene(review_dir):
     K.RENDER_DIR = review_dir
     K.setup_render_scene()

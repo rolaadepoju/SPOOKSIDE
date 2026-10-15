@@ -636,6 +636,38 @@
       "export": "art/export/firstknock/FK_HeroBell.fbx",
       "problems": [],
       "result": "PASS"
+    },
+    "FK_GroundSkirt": {
+      "contract": "Ground; pivot = the middle of the ground tiles at floor height (Roblox (0, floorY, -120)), front -Z; visual only",
+      "parts": {
+        "Ground": {
+          "mesh": "FK_GroundSkirt_Ground",
+          "triangles": 2240,
+          "sizeStuds": [
+            1476.0,
+            69.96,
+            1636.0
+          ],
+          "boundsCentreFromPivot": [
+            -0.0,
+            8.98,
+            0.0
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "origin": "base",
+          "texture": "atlas (moss foliage, lower band)"
+        }
+      },
+      "attachments": {},
+      "triangles": 2240,
+      "budget": 2500,
+      "export": "art/export/firstknock/FK_GroundSkirt.fbx",
+      "problems": [],
+      "result": "PASS"
     }
   }
 }

@@ -5,7 +5,7 @@ The First Knock is SPOOKSIDE's first-time player experience. It is a short, worl
 **Status (2026-10-15):**
 
 - Implemented and played end to end in Studio with real input. The starter flow (Monster Hall CHOOSE → confirm → attack lesson → final test → gate) was replayed on 2026-10-15 with the imported art.
-- The hero props (`FirstKnockKit`) and the hero pumpkin are imported under RolaWorks and in use. The world builds with 1 TEMP piece (`TEMP_FarGround`).
+- The hero props (`FirstKnockKit`) and the hero pumpkin are imported under RolaWorks and in use. The world built with 1 TEMP piece (`TEMP_FarGround`) until `FK_GroundSkirt` (authored, not yet imported) replaces it.
 - The Tutorial place exists in the private dev universe as "SPOOKSIDE DEV - The First Knock".
 - The live cross-place teleports (Router → Tutorial → Beginner) are not yet verified on published servers, and the dev places have not been republished with this build.
 - Reward amounts are PLACEHOLDER, pending approval.
@@ -83,7 +83,7 @@ The world is the Crooked Suburb kit (`MapKit`, `MapKit2`) plus the tutorial's ow
 | `FK_NameBoard` | `Frame`, `Face` | `TEMP_NameBoard_*` (×4) | 1320 | Imported |
 | `FK_Plinth` | `Plinth` | `TEMP_Plinth_*` (×4); an invisible drum keeps the collision | 1356 | Imported |
 | `FK_HeroBell` | `Frame`, `Yoke`, `Bell` (`Axle` on Bell) | new: a bell frame beside the ring (`FirstKnockLayout.BELL_STAND`), swung when the final test ends | 2240 | Imported |
-| `TEMP_FarGround` | — | the dark plane past the woods | — | TEMP_ART, no asset planned |
+| `FK_GroundSkirt` | `Ground` | `TEMP_FarGround`, the flat dark plane past the woods: one sheet of land around the ground tiles (pivot at their middle, (0, floorY, -120)), flat under the woods, then a low inner ridge and a taller crowned outer ridge closing the horizon, falling away behind them; moss swatch kept in its dark band; no collision, no shadow | 2240 | Authored, awaiting import |
 
 How the code uses each part:
 
@@ -95,7 +95,7 @@ How the code uses each part:
 
 **Import (done 2026-10-15).** The 9 models were imported with the 3D Importer under **RolaWorks** (group 446344096; the meshes are owned by the RolaWorks group, checked with `GetProductInfo`). `tools/roblox/assemble-prop-kits.luau` (generated from the manifests by `node tools/roblox/gen-assemble-prop-kits.mjs`; never hand-edited) renamed the parts, copied the kit atlas, placed the attachments and set the pivots, and also copied `FK_HeroBell` into `YardKit` as `YARD_HeroBell`. The Folder is saved as `assets/firstknock/FirstKnockKit.rbxmx` and mounted at `ServerStorage.FirstKnockKit` in `default.project.json`, `production-test.project.json` and `crooked-suburb.project.json`. To re-import after a Blender change: re-export the FBX, import it the same way ("Set Pivot to Scene Origin", left in Workspace), run the assembly script in Edit mode, and save the Folder over the `.rbxmx`.
 
-The build log says `[FirstKnock] world built: … N TEMP pieces, kits present, FirstKnockKit present|missing`. In Studio on 2026-10-15 it reported 1 TEMP piece, `TEMP_FarGround`. The bell stand was moved to (-30, -160) so it clears a ring lamp.
+The build log says `[FirstKnock] world built: … N TEMP pieces, kits present, FirstKnockKit present|missing`. In Studio on 2026-10-15 it reported 1 TEMP piece, `TEMP_FarGround`; once `FK_GroundSkirt` is imported it should report 0. The bell stand was moved to (-30, -160) so it clears a ring lamp.
 
 ## Code map
 

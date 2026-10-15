@@ -23,6 +23,8 @@ names the server builder (src/server/Tutorial/FirstKnockWorld.luau) and the clie
   FK_Plinth      the display plinth: a two-tier stone drum, gold ring inlay, iron cleats, moss
   FK_HeroBell    a freestanding bell frame: Frame (A-legs, roof cap), Yoke and Bell (both origins
                  on the axle, so the bell and its headstock swing together)
+  FK_GroundSkirt the far ground (replaces the flat TEMP_FarGround plane): Ground, one sheet of land
+                 around the ground tiles, flat under the woods, then low ridges closing the horizon
 
 Units: studs, Z up, front = -Y; Roblox axes after export are (-x, z, y) (front -Z). The Crooked
 Suburb kit atlas (no new textures). Writes:
@@ -39,6 +41,8 @@ import os
 import random
 import sys
 
+import bmesh
+import bpy
 from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -405,6 +409,133 @@ def hero_bell(prefix="FK_HeroBell"):
     return m
 
 
+# The far ground: an authored skirt of land around the walkable ground tiles, replacing the flat
+# TEMP_FarGround plane. FirstKnockWorld tiles CS_Ground_A/B (40 x 40) over x -80..80 and
+# z -280..40 (Roblox); the skirt's pivot sits at the middle of that, Roblox (0, floorY, -120), and
+# its inner edge tucks 4 studs under the tiles. Outward it stays flat past the woods backdrop, then
+# rolls up into low wooded-looking ridges that close the horizon and falls away behind them (so its
+# outer edge never shows). One mesh, moss foliage swatch, kept in the dark lower band of it.
+SKIRT_HALF = (78.0, 158.0)  # the inner rounded rectangle (Blender x, y), just inside the tiles
+SKIRT_CORNER = 24.0
+SKIRT_RINGS = [-4, 2, 10, 22, 40, 65, 100, 135, 170, 205, 245, 290, 340, 390, 450, 540, 660]
+SKIRT_FLAT_Z = -0.3  # just under the tiles' -0.12 borders
+
+
+def _skirt_perimeter():
+    """(point, outward normal) samples around the inner rounded rectangle, denser on the corners
+    (they grow with distance while the straight runs keep their length)."""
+    hx, hy, r = SKIRT_HALF[0] - SKIRT_CORNER, SKIRT_HALF[1] - SKIRT_CORNER, SKIRT_CORNER
+    out = []
+    corners = [((hx, hy), 0), ((-hx, hy), 90), ((-hx, -hy), 180), ((hx, -hy), 270)]
+    sides = [5, 10, 5, 10]  # after each corner, the run to the next one (short top, long left, ...)
+    for (c, start), side_n in zip(corners, sides):
+        cx, cy = c
+        for i in range(10):
+            a = math.radians(start + 90 * i / 10)
+            n = Vector((math.cos(a), math.sin(a), 0))
+            out.append((Vector((cx, cy, 0)) + n * r, n))
+        a = math.radians(start + 90)
+        n = Vector((math.cos(a), math.sin(a), 0))
+        p0 = Vector((cx, cy, 0)) + n * r
+        nxt = corners[(corners.index((c, start)) + 1) % 4][0]
+        p1 = Vector((nxt[0], nxt[1], 0)) + n * r
+        for i in range(side_n):
+            out.append((p0.lerp(p1, i / side_n), n))
+    return out
+
+
+def _smooth(t):
+    t = min(max(t, 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def _skirt_height(d, theta, rng_off):
+    """Height (studs) at distance d past the inner edge and angle theta around the centre: a flat
+    ring under the woods, a low inner ridge, then a taller outer ridge with a lumpy, crowned crest
+    (two overlapping silhouettes on the horizon), falling away behind it."""
+    if d <= 10:
+        return SKIRT_FLAT_Z
+    near = SKIRT_FLAT_Z + 0.9 * (math.sin(theta * 11 + d * 0.13) + 1) * _smooth((d - 10) / 40)
+    if d < 65:
+        return near + rng_off * 0.2
+    inner = (8 + 5 * math.sin(5 * theta + 0.3) + 3 * math.sin(11 * theta + 1.7)) * math.exp(-(((d - 170) / 60) ** 2))
+    crest = 26 + 10 * math.sin(3 * theta + 1.1) + 6 * math.sin(7 * theta + 2.3) + 3.5 * abs(math.sin(17 * theta + 0.6)) ** 0.6
+    outer = crest * _smooth((d - 210) / 150)
+    fall = _smooth((d - 400) / 260)
+    return (near + inner + outer + rng_off) * (1 - fall) - 26 * fall
+
+
+def ground_skirt():
+    m = C.Model(
+        "FK_GroundSkirt",
+        "Ground; pivot = the middle of the ground tiles at floor height (Roblox (0, floorY, -120)), front -Z; visual only",
+    )
+    a = K.Asset("FK_GroundSkirt_Ground")
+    rng = random.Random(77)
+    perim = _skirt_perimeter()
+    n = len(perim)
+    bm = bmesh.new()
+    rows = []
+    for d in SKIRT_RINGS:
+        row = []
+        for i, (p, nrm) in enumerate(perim):
+            q = p + nrm * d
+            if 10 < d < 600:  # break the grid up; the tucked-under rings stay exact
+                tangent = Vector((-nrm.y, nrm.x, 0))
+                q += tangent * rng.uniform(-0.25, 0.25) * min(40.0, 4 + d * 0.06) + nrm * rng.uniform(-0.2, 0.2) * d * 0.08
+            theta = math.atan2(q.y, q.x)
+            q.z = _skirt_height(d, theta, rng.uniform(-1.2, 1.2) if d > 40 else 0.0)
+            row.append(bm.verts.new(q))
+        rows.append(row)
+    for a_row, b_row in zip(rows, rows[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((a_row[i], a_row[j], b_row[j], b_row[i]))
+    bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="ALTERNATE")
+    a.add(bm, "moss_foliage")
+    m.part("Ground", a, texture="atlas (moss foliage, lower band)")
+    return m
+
+
+def tile_stand_in():
+    """Review only (never exported): the ground tiles' footprint, 160 x 320 at -0.12."""
+    bm = bmesh.new()
+    bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=1)
+    bmesh.ops.scale(bm, vec=(80, 160, 1), verts=bm.verts)
+    mesh = bpy.data.meshes.new("_review_tiles")
+    bm.to_mesh(mesh)
+    bm.free()
+    mat = bpy.data.materials.new("M_ReviewTiles")
+    mat.use_nodes = True
+    next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (0.02, 0.035, 0.03, 1)
+    mesh.materials.append(mat)
+    obj = bpy.data.objects.new("_review_tiles", mesh)
+    obj.location = (0, 0, -0.12)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
+def skirt_uvs(model):
+    """Keep the skirt in the dark lower band of its swatch: the flat ring matches the tiles' dark
+    grass, the ridge tops lift a little toward the swatch's middle."""
+    obj = model.objects["Ground"]
+    mesh = obj.data
+    # An open sheet has no inside for recalc_face_normals to go by: make sure it faces up.
+    if sum(p.normal.z * p.area for p in mesh.polygons) < 0:
+        mesh.flip_normals()
+    sw = K.S["moss_foliage"]
+    col, row = sw % K.GRID, sw // K.GRID
+    cell, margin = 1.0 / K.GRID, K.MARGIN
+    uv = mesh.uv_layers[0].data
+    for poly in mesh.polygons:
+        for li in poly.loop_indices:
+            co = mesh.vertices[mesh.loops[li].vertex_index].co
+            v = 0.08 + 0.45 * min(max((co.z - SKIRT_FLAT_Z) / 36.0, 0.0), 1.0)
+            # finalize's u wobble is tuned for props; at landscape scale it would stripe the swatch.
+            u = 0.5 + 0.3 * math.sin(co.x * 0.006 + co.y * 0.004)
+            uv[li].uv = ((col + margin + u * (1 - 2 * margin)) * cell, (row + margin + v * (1 - 2 * margin)) * cell)
+
+
 # ------------------------------------------------------------------------------------------------
 
 
@@ -419,6 +550,7 @@ def models():
         name_board(),
         plinth(),
         hero_bell(),
+        ground_skirt(),
     ]
 
 
@@ -432,6 +564,7 @@ LAYOUT = {
     "FK_KnockSign": (-26, -13, 0),
     "FK_NameBoard": (-12, -13, 3.2),
     "FK_Plinth": (0, -13, 0),
+    "FK_GroundSkirt": (0, 0, 0),  # the props stand in its hole
 }
 
 
@@ -440,6 +573,9 @@ def main():
     C.clear_scene()
     mat = C.kit_material()
     built = [m.build(mat, LAYOUT[m.name]) for m in models()]
+    skirt = next(m for m in built if m.name == "FK_GroundSkirt")
+    skirt_uvs(skirt)
+    props = [m for m in built if m is not skirt]
     manifest = {
         "kit": "ServerStorage.FirstKnockKit",
         "builder": "tools/blender/firstknock/build_firstknock_props.py",
@@ -463,6 +599,7 @@ def main():
         print(f"PROP {entry['result']} {m.name}: {entry['triangles']} tris " + ", ".join(f"{k} {v['triangles']}" for k, v in entry["parts"].items()), problems)
 
     C.review_scene(REVIEW_DIR)
+    C.set_hidden(skirt.all(), True)
     K.warm_light((-36, -7, 8), energy=1400, radius=1.5)
     K.warm_light((18, -6, 9), energy=1200, radius=1.5)
     K.warm_light((33, -5, 6), energy=900, radius=1.0)
@@ -473,7 +610,19 @@ def main():
     K.render("FK_KnockSign_NameBoard_Plinth", (-13, -40, 7), (-13, -13, 3.0), lens=28)
     K.render("FK_Gates", (-9, -34, 7), (-9, 0, 4.5), lens=35)
     K.render("FK_TownGate_HeroBell", (26, -30, 9), (25, 0, 6), lens=35)
-    C.silhouette_sheet(built, "FirstKnockProps_DesignSheet", REFERENCE_DIR, (-1, -78, 12), (-1, -4, 5), lens=30)
+    C.silhouette_sheet(props, "FirstKnockProps_DesignSheet", REFERENCE_DIR, (-1, -78, 12), (-1, -4, 5), lens=30)
+    # The skirt alone (no review ground: it would cover the skirt's flat ring), with a stand-in for
+    # the ground tiles' footprint so the hole reads.
+    C.set_hidden(skirt.all(), False)
+    hidden = [o for m in props for o in m.all()] + [o for o in bpy.data.objects if o.name == "RenderGround"]
+    C.set_hidden(hidden, True)
+    tiles = tile_stand_in()
+    K.RENDER_DIR = REVIEW_DIR  # silhouette_sheet pointed it at the reference folder
+    C.render_far("FK_GroundSkirt_Overview", (900, -1300, 900), (0, -60, 0), lens=30)
+    C.render_far("FK_GroundSkirt_EyeLevel", (0, -150, 6), (0, -600, 14), lens=24)
+    C.render_far("FK_GroundSkirt_EyeLevelSide", (-70, 20, 6), (-600, 60, 12), lens=24)
+    bpy.data.objects.remove(tiles)
+    C.set_hidden(hidden, False)
     C.save_blend(BLEND)
     os.makedirs(os.path.dirname(MANIFEST), exist_ok=True)
     with open(MANIFEST, "w", encoding="utf-8", newline="\n") as fh:

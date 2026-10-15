@@ -16,7 +16,7 @@
 --   FK_NameBoard    Frame, Face                                TEMP_NameBoard_*
 --   FK_Plinth       Plinth                                     TEMP_Plinth_*
 --   FK_HeroBell     Frame, Yoke, Bell; Attachment Axle         none (the kit tower's own bell)
---   TEMP_FarGround  a dark plane past the woods                TEMP_ART (no asset planned)
+--   FK_GroundSkirt  Ground (the land past the woods)           TEMP_FarGround, a dark plane
 --
 -- Every TEMP piece carries a `TempArt` attribute saying what replaces it. Gate leaves, the door,
 -- the sign and the bell are animated by the client (Presentation/Cinematic/FirstKnockPresentation)
@@ -67,6 +67,7 @@ export type World = {
 }
 
 local P = Layout.FLOOR_Y
+local SKIRT_Z = -120 -- FK_GroundSkirt pivot: the middle of the ground tiles (z 40 .. -280)
 local IRON = Color3.fromRGB(38, 34, 50)
 local WOOD = Color3.fromRGB(70, 50, 46)
 local STONE = Color3.fromRGB(84, 80, 96)
@@ -261,15 +262,27 @@ function FirstKnockWorld.build(): World
 		kit(asset, yawAt(x, z, yaw), nil, { tint = true, scale = scale })
 	end
 
-	-- Floor, ground and the far plane -----------------------------------------------------------
+	-- Floor, ground and the far ground --------------------------------------------------------------
 	local floor = part("Floor", Vector3.new(160, 2, 300), CFrame.new(0, P - 1, -95), colliders)
 	invisible(floor)
 	map.PrimaryPart = floor
-	local far =
-		part("TEMP_FarGround", Vector3.new(1400, 1, 1400), CFrame.new(0, P - 1.6, -95), temp)
-	far.Color = Color3.fromRGB(20, 26, 26)
-	far.CanQuery = false
-	far:SetAttribute("TempArt", "far plane: TEMP_ART")
+	-- FK_GroundSkirt: the land around the tiles (flat under the woods, low ridges on the horizon);
+	-- its pivot is the middle of the tiled ground at floor height.
+	local propKit = PropKit.new(FirstKnockWorld.KIT, "FirstKnock")
+	local skirt = propKit.clone("FK_GroundSkirt", { "Ground" }, {})
+	if skirt then
+		skirt:PivotTo(CFrame.new(0, P, SKIRT_Z))
+		skirt.Name = "FarGround"
+		local ground = skirt:FindFirstChild("Ground") :: BasePart
+		ground.CastShadow = false
+		skirt.Parent = art
+	else
+		local far =
+			part("TEMP_FarGround", Vector3.new(1400, 1, 1400), CFrame.new(0, P - 1.6, -95), temp)
+		far.Color = Color3.fromRGB(20, 26, 26)
+		far.CanQuery = false
+		far:SetAttribute("TempArt", "far ground: FirstKnockKit.FK_GroundSkirt (Blender)")
+	end
 	for gx = -60, 60, 40 do
 		for gz = 20, -260, -40 do
 			local leafy = (gx // 40 + gz // 40) % 3 == 0
@@ -351,8 +364,7 @@ function FirstKnockWorld.build(): World
 		lantern(spot[1], spot[2], 0, spot[3], "Path" .. i)
 	end
 
-	-- FirstKnockKit (Blender hero props), each with a TEMP stand-in of the same names ------------
-	local propKit = PropKit.new(FirstKnockWorld.KIT, "FirstKnock")
+	-- FirstKnockKit (Blender hero props; `propKit` above), each with a TEMP stand-in of the same names
 
 	-- The eye slit's light, dark until the door answers (the client lights the slit and the light).
 	local function slitGlow(slit: BasePart)
