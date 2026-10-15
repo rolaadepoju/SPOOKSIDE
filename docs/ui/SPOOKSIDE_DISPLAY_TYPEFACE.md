@@ -7,6 +7,11 @@ names Merriweather as the display face ([FINAL_PASS_V1_1](FINAL_PASS_V1_1.md),
 [UI_TOKENS_V1](UI_TOKENS_V1.md), [MIDNIGHT_PAPER_AND_INK_V1](MIDNIGHT_PAPER_AND_INK_V1.md)). Back to
 [00_HOME](../00_HOME.md).
 
+> **2026-10-15 feasibility:** Roblox does not let an experience upload a custom font file. Display
+> lettering therefore ships as pre-drawn images (`tools/ui-art/lettering.mjs`,
+> `Shared/UX/Lettering`) until that changes. See [CUSTOM_FONT_FEASIBILITY](CUSTOM_FONT_FEASIBILITY.md).
+> The "uploaded font family" swap described below is not possible today.
+
 ## Runtime today
 
 | Face | Where it is defined | Status | Used for |
