@@ -21,6 +21,9 @@
       },
       "ObjectiveArt": {
         "$path": "assets/objective/ObjectiveArt.rbxmx"
+      },
+      "Top3Kit": {
+        "$path": "assets/top3/Top3Kit.rbxmx"
       }
     },
     "ServerScriptService": {
@@ -49,6 +52,14 @@
     "TextChatService": {
       "$properties": {
         "ChatVersion": "TextChatService"
+      }
+    },
+    "ServerStorage": {
+      "FirstKnockKit": {
+        "$path": "assets/firstknock/FirstKnockKit.rbxmx"
+      },
+      "YardKit": {
+        "$path": "assets/yard/YardKit.rbxmx"
       }
     }
   }

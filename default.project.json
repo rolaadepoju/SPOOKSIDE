@@ -21,6 +21,9 @@
       },
       "ObjectiveArt": {
         "$path": "assets/objective/ObjectiveArt.rbxmx"
+      },
+      "Top3Kit": {
+        "$path": "assets/top3/Top3Kit.rbxmx"
       }
     },
     "ServerScriptService": {
@@ -55,6 +58,12 @@
       },
       "MapKit2": {
         "$path": "assets/environment/crooked_suburb/kit2"
+      },
+      "FirstKnockKit": {
+        "$path": "assets/firstknock/FirstKnockKit.rbxmx"
+      },
+      "YardKit": {
+        "$path": "assets/yard/YardKit.rbxmx"
       }
     },
     "TextChatService": {
