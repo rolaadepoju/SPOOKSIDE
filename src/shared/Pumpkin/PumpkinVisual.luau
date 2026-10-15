@@ -86,6 +86,30 @@ function PumpkinVisual.hidesBody(source: Source): boolean
 	return source ~= "temp"
 end
 
+-- Locator -------------------------------------------------------------------------------------
+
+-- A pumpkin-coloured outline drawn through walls, so a player who spawns in a back street behind a
+-- house still knows where the pumpkin is (live Hub playtest: "Grab the pumpkin!" with only a wall
+-- in view). Shown while the round is Live to players in it (no Hub CasualState, or "playing"),
+-- never to the carrier: it rides on their own head.
+PumpkinVisual.LOCATOR_NAME = "PumpkinLocator"
+PumpkinVisual.LOCATOR_TRANSPARENCY = 0.2
+
+function PumpkinVisual.locatorVisible(
+	phase: unknown,
+	casualState: unknown,
+	holder: unknown,
+	localUserId: number
+): boolean
+	if phase ~= "Live" then
+		return false
+	end
+	if casualState ~= nil and casualState ~= "playing" then
+		return false
+	end
+	return holder ~= localUserId
+end
+
 -- Lit Fuse ------------------------------------------------------------------------------------
 
 export type State = "normal" | "lit" | "hot" | "nearPop" | "burst"

@@ -37,6 +37,19 @@ return {
 		)
 	end,
 
+	["the locator shows the pumpkin through walls only to players in a Live round, never its carrier"] = function()
+		Expect.truthy(PumpkinVisual.locatorVisible("Live", nil, 0, 7), "loose, Beginner/Match")
+		Expect.truthy(
+			PumpkinVisual.locatorVisible("Live", "playing", 9, 7),
+			"someone else holds it"
+		)
+		Expect.falsy(PumpkinVisual.locatorVisible("Live", nil, 7, 7), "the carrier wears it")
+		Expect.falsy(PumpkinVisual.locatorVisible("Countdown", nil, 0, 7), "only while Live")
+		Expect.falsy(PumpkinVisual.locatorVisible(nil, nil, 0, 7), "no match: The First Knock")
+		Expect.falsy(PumpkinVisual.locatorVisible("Live", "social", 0, 7), "Hub plaza player")
+		Expect.falsy(PumpkinVisual.locatorVisible("Live", "postmatch", 0, 7))
+	end,
+
 	["missing hero art falls back to the TEMP ball, which stays visible"] = function()
 		Expect.equal(PumpkinVisual.chooseSource(false, false, false), "temp")
 		Expect.equal(PumpkinVisual.chooseSource(false, false, true), "temp")

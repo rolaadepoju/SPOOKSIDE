@@ -20,6 +20,7 @@
 -- Join-in-progress is safe: a new visual takes the body's current state without the respawn beat.
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -41,6 +42,8 @@ type Entry = {
 	stemBase: Vector3,
 	surface: SurfaceAppearance?,
 	light: PointLight,
+	locator: Highlight,
+	locatorOn: boolean,
 	pose: PumpkinVisual.Pose,
 	held: boolean,
 	carryLift: number,
@@ -166,6 +169,7 @@ local function untrack(body: BasePart)
 		entry.model:Destroy()
 	end
 	entry.light:Destroy()
+	entry.locator:Destroy()
 	if body.Parent then
 		body.LocalTransparencyModifier = 0
 	end
@@ -180,6 +184,15 @@ local function track(instance: Instance)
 	light.Name = PumpkinVisual.LIGHT_NAME
 	light.Shadows = false
 	light.Enabled = false
+	-- The through-walls locator (PumpkinVisual.locatorVisible): one outline per pumpkin, toggled
+	-- only when its rule changes.
+	local locator = Instance.new("Highlight")
+	locator.Name = PumpkinVisual.LOCATOR_NAME
+	locator.FillTransparency = 1
+	locator.OutlineColor = rgb(PumpkinVisual.LOOKS.burst.lightColor)
+	locator.OutlineTransparency = PumpkinVisual.LOCATOR_TRANSPARENCY
+	locator.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	locator.Enabled = false
 	local _, yaw = body.CFrame:ToOrientation()
 	local entry: Entry = {
 		body = body,
@@ -190,6 +203,8 @@ local function track(instance: Instance)
 		stemBase = Vector3.zero,
 		surface = nil,
 		light = light,
+		locator = locator,
+		locatorOn = false,
 		pose = PumpkinVisual.newPose(yaw),
 		held = false,
 		carryLift = 0,
@@ -205,6 +220,8 @@ local function track(instance: Instance)
 	}
 	entries[body] = entry
 	buildVisual(entry)
+	locator.Adornee = entry.model or body
+	locator.Parent = body
 	table.insert(
 		entry.connections,
 		body.Destroying:Connect(function()
@@ -268,6 +285,17 @@ local function update(entry: Entry, now: number, dt: number)
 	readCues(entry, now)
 	local holder = body:GetAttribute("holder")
 	local held = type(holder) == "number" and holder ~= 0
+	local matchState = ReplicatedStorage:FindFirstChild("MatchState")
+	local locate = PumpkinVisual.locatorVisible(
+		matchState and matchState:GetAttribute("Phase"),
+		Players.LocalPlayer:GetAttribute("CasualState"),
+		holder,
+		Players.LocalPlayer.UserId
+	)
+	if locate ~= entry.locatorOn then
+		entry.locatorOn = locate
+		entry.locator.Enabled = locate
+	end
 
 	-- The Lit Fuse look, then the one-shot beats layered on top.
 	local bursting = entry.burstStart ~= nil

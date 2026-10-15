@@ -128,7 +128,7 @@ One visual system for the Keep the Pumpkin objective in every place that runs Ke
 |---|---|---|
 | Gameplay body (`src/server/Objective/PumpkinSpawner`) | server | The standardized 2.5-stud ball: position, collision, queries, pickup, throws, scoring, Lit Fuse state. **No visual is welded or attached.** Its own orange look is a TEMP placeholder (`TempArt`). |
 | `Shared/Pumpkin/PumpkinVisual` (pure) | shared | The contract: art source and finality (`chooseSource`, `isFinal`), the Lit Fuse looks, burst and respawn motion, the visual-only pose |
-| `Presentation/Objective/PumpkinPresenter` | client | The only client code that builds the pumpkin's look or its Fuse light; started by `Controllers/PumpkinController` (which replaced `FuseController`). The First Knock reveals it through `PumpkinPresenter.reveal()` |
+| `Presentation/Objective/PumpkinPresenter` | client | The only client code that builds the pumpkin's look or its Fuse light; started by `Controllers/PumpkinController` (which replaced `FuseController`). The First Knock reveals it through `PumpkinPresenter.reveal()`. It also owns the through-walls locator (one AlwaysOnTop outline per pumpkin, shown while Live to players in the round and never to the carrier: `PumpkinVisual.locatorVisible`) |
 
 - The visual follows the body with anchored parts that have collision, query and touch off, so it can never change gameplay. The ball is hidden only locally while a real model stands in for it.
 - It reads only the body's replicated state (`holder`, `fuse`, `burstAt`, `resetAt`) and compares the cues every frame: Studio showed that the predicted objective's attribute signals don't fire on the client.
