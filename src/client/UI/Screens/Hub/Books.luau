@@ -14,6 +14,7 @@ local HubViews = require(UX:WaitForChild("HubViews"))
 local MonsterSelectView = require(UX:WaitForChild("MonsterSelectView"))
 local RosterView = require(UX:WaitForChild("RosterView"))
 local SliceViews = require(UX:WaitForChild("SliceViews"))
+local StoreView = require(UX:WaitForChild("StoreView"))
 
 local UI = script.Parent.Parent.Parent
 local Theme = require(UI.Theme)
@@ -30,6 +31,7 @@ local Feel = require(Ink.Feel)
 local Motion = require(Ink.Motion)
 local MasteryPanel = require(script.Parent.MasteryPanel) -- MASTERY HOOK
 local ProfileBook = require(script.Parent.ProfileBook)
+local CuriosityShop = require(script.Parent.CuriosityShop) -- STORE PROTOTYPE HOOK (storePreview)
 
 local Books = {}
 
@@ -461,6 +463,22 @@ function locker(previewId: string?)
 	showPreview(preview)
 	-- MASTERY HOOK: the monster's Mastery page (Screens/Hub/MasteryPanel), after its preview.
 	MasteryPanel.mount(body, saved.Monster or "", state, 3, context.root)
+	-- STORE PROTOTYPE HOOK: the Curiosity Shop's door, only while the server's storePreview flag
+	-- is on (OFF by default). The shop is read-only and sells nothing.
+	if StoreView.build(state).open then
+		Controls.button({
+			parent = body,
+			text = "Curiosity Shop (prototype)",
+			style = "paper",
+			small = true,
+			size = UDim2.fromOffset(300, 52),
+			order = 4,
+			name = "CuriosityShopDoor",
+			onClick = function()
+				Books.open("store")
+			end,
+		})
+	end
 	local listLayout = Pieces.list(body, 16, false)
 	listLayout.VerticalAlignment = Enum.VerticalAlignment.Top
 	focusMap(close, rail)
@@ -602,6 +620,27 @@ local function profile()
 	context.onOpened("profile")
 end
 
+-- The Curiosity Shop PROTOTYPE (Screens/Hub/CuriosityShop): a read-only preview over the whole
+-- Hub canvas, reached from the Locker while storePreview is on. Closing it returns to the Locker.
+local function store()
+	Books.close()
+	if not StoreView.build(context.state()).open then
+		return -- the flag went off since the Locker drew its door
+	end
+	local function back()
+		Books.close()
+		locker(nil)
+	end
+	local shop = CuriosityShop.open(context.root, context.state(), back)
+	open = { id = "store", holder = shop.holder }
+	Kit.openModal("hubBook", back, shop.holder)
+	Motion.panelIn(shop.holder, "book")
+	context.onOpened("store")
+	if shop.start then
+		Focus.start(shop.start)
+	end
+end
+
 -- Ranked: the server's eligibility as a checklist. Locked until the server says otherwise.
 local function ranked()
 	local body, close = sheet("ranked")
@@ -664,6 +703,7 @@ local OPENERS: { [string]: () -> () } = {
 	rewards = rewards,
 	profile = profile,
 	ranked = ranked,
+	store = store,
 }
 
 function Books.open(id: string)

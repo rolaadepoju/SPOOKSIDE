@@ -95,6 +95,22 @@ local SCREENS: { Screen } = {
 		back = { kind = "close", target = "hud" },
 	},
 	{
+		-- The Curiosity Shop PROTOTYPE (Screens/Hub/CuriosityShop, behind storePreview): focus
+		-- starts on the shelf's hanging tags (Left/Right moves along them, focus previews in the
+		-- mirror); Left from the shelf reaches the mirror (LB / RB turn the look); Down reaches the
+		-- catalog page's action, which stays disabled ("Not available in this test") and only
+		-- reads. B closes the shop back to the Locker.
+		id = "STORE-01",
+		initialFocus = "shelf",
+		nodes = {
+			close = { down = "shelf" },
+			shelf = { group = true, up = "close", left = "mirror", down = "action" },
+			mirror = { right = "shelf", up = "close" },
+			action = { up = "shelf", left = "mirror" },
+		},
+		back = { kind = "close", target = "HUB-PANEL" },
+	},
+	{
 		-- The Profile book (Screens/Hub/ProfileBook): three bookmarks on its top edge (Keeper ·
 		-- Record · Candles) and the close seal. Focus starts on the open bookmark; A opens a
 		-- bookmark's spread, LB / RB turn the pages too; the pages are read-only. B closes it.

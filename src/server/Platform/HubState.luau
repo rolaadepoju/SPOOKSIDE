@@ -69,6 +69,18 @@ local function count(set: { [string]: any }): number
 	return n
 end
 
+-- The ids in a { [id]: true } set, sorted (a stable list for the client).
+local function keys(set: { [string]: any }): { string }
+	local out = {}
+	for id, owned in set do
+		if owned == true then
+			table.insert(out, id)
+		end
+	end
+	table.sort(out)
+	return out
+end
+
 -- Gates shared by every travel action, in the order the gateway and handlers apply them.
 local function travelBlock(server: Server, userId: number, flag: string?): string?
 	if server.live.flags.maintenance == true then
@@ -278,9 +290,13 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 			roster = MonsterRoster.view(profile, RoundGate.choiceBlock(server, userId) ~= nil),
 			attacksOwned = count(profile.Inventory.Attacks),
 			skinsOwned = count(profile.Inventory.Skins),
+			skins = keys(profile.Inventory.Skins),
 			cosmetics = CosmeticInventory.owned(profile, catalog),
 		},
 		shop = { open = #products > 0, products = products },
+		-- The Curiosity Shop PROTOTYPE (docs/architecture/STORE_PROTOTYPE.md): a read-only preview
+		-- behind `storePreview` (OFF by default). It never sells or grants anything.
+		store = { preview = FeatureFlags.enabled(live.flags, "storePreview") },
 		battlePass = if pass and FeatureFlags.enabled(live.flags, "battlePass")
 			then BattlePass.progress(profile, pass)
 			else nil,
