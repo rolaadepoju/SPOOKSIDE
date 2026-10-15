@@ -108,12 +108,12 @@ local ENTRIES: { [string]: Entry } = {
 	icon_check = entry(136505688455743),
 	icon_close = entry(119353536389762),
 	icon_back = entry(139886373610364),
-	-- Rendered prints (tools/blender/ui/build_reward_art.py, assets/ui/rewards/): pending upload.
-	reward_coin_icon = entry(0),
-	reward_coin_hero = entry(0),
-	reward_xp_icon = entry(0),
-	reward_xp_hero = entry(0),
-	reward_board = entry(0, 200, 160, 824, 400, 0.5),
+	-- Rendered prints (tools/blender/ui/build_reward_art.py, assets/ui/rewards/): uploaded under RolaWorks 2026-10-15.
+	reward_coin_icon = entry(72738010784373),
+	reward_coin_hero = entry(119529820583854),
+	reward_xp_icon = entry(99281630924821),
+	reward_xp_hero = entry(91446918911942),
+	reward_board = entry(76903579765616, 200, 160, 824, 400, 0.5),
 }
 
 -- The paper grain overlay tiles at this canvas size (the manifest's `tile`).

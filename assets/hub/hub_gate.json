@@ -6,7 +6,7 @@
   "builder": "tools/blender/hub/build_hub_gate.py",
   "importFile": "art/export/hub/HUB_Gate_NoMat.fbx",
   "material": "M_CS_Kit2: the imported CS_KitAtlas2 SurfaceAppearance on every part except Candles (nothing new to upload)",
-  "imported": false,
+  "imported": true,
   "contract": {
     "container": "ServerStorage.HubKit (assets/hub/kit/, default.project.json)",
     "model": "HUB_Gate",
@@ -31,9 +31,9 @@
       "kind": "static",
       "triangles": 5876,
       "originFromPivot": [
-        -0.0,
-        0.0,
-        0.0
+        0,
+        0,
+        0
       ],
       "sizeStuds": [
         23.67,
@@ -49,8 +49,8 @@
       "triangles": 720,
       "originFromPivot": [
         4.7,
-        0.0,
-        0.0
+        0,
+        0
       ],
       "sizeStuds": [
         4.86,
@@ -66,8 +66,8 @@
       "triangles": 600,
       "originFromPivot": [
         -4.45,
-        0.0,
-        0.0
+        0,
+        0
       ],
       "sizeStuds": [
         4.52,
@@ -100,7 +100,7 @@
       "triangles": 376,
       "originFromPivot": [
         8.009,
-        7.0,
+        7,
         -2.008
       ],
       "sizeStuds": [
@@ -133,9 +133,9 @@
       "kind": "flames",
       "triangles": 224,
       "originFromPivot": [
-        -0.0,
-        0.0,
-        0.0
+        0,
+        0,
+        0
       ],
       "sizeStuds": [
         13.06,
@@ -162,16 +162,16 @@
         "part": "LeafL",
         "at": [
           4.7,
-          0.0,
-          0.0
+          0,
+          0
         ]
       },
       "HingeR": {
         "part": "LeafR",
         "at": [
           -4.45,
-          0.0,
-          0.0
+          0,
+          0
         ]
       },
       "BellAxle": {
@@ -186,7 +186,7 @@
         "part": "Cog",
         "at": [
           8.009,
-          7.0,
+          7,
           -2.008
         ]
       },
@@ -201,12 +201,12 @@
     },
     "sockets": {
       "PortalCentre": [
-        -0.0,
+        0,
         4.5,
         -0.6
       ],
       "GateLight": [
-        -0.0,
+        0,
         5.5,
         2.2
       ],
@@ -241,7 +241,7 @@
         ],
         "size": [
           5.8,
-          15.0,
+          15,
           5.8
         ]
       },
@@ -262,13 +262,13 @@
         "name": "JambL",
         "centre": [
           5.18,
-          6.0,
-          0.0
+          6,
+          0
         ],
         "size": [
           0.9,
           11.2,
-          1.0
+          1
         ]
       },
       {
@@ -276,18 +276,18 @@
         "centre": [
           -4.95,
           5.8,
-          0.0
+          0
         ],
         "size": [
           0.9,
           10.8,
-          1.0
+          1
         ]
       },
       {
         "name": "Sill",
         "centre": [
-          -0.0,
+          0,
           0.2,
           -0.35
         ],
@@ -298,5 +298,20 @@
         ]
       }
     ]
+  },
+  "importedOn": "2026-10-15",
+  "meshIds": {
+    "Bell": 85646889519579,
+    "Board": 98204960017020,
+    "Candles": 126855529002687,
+    "Cog": 129707469030391,
+    "Frame": 129556834140502,
+    "LeafL": 128142000838191,
+    "LeafR": 90719086237816
+  },
+  "creator": {
+    "name": "RolaWorks",
+    "type": "Group",
+    "id": 446344096
   }
 }

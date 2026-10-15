@@ -524,8 +524,8 @@
 				128,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 72738010784373,
+			"status": "uploaded",
 			"use": "the SPOOKSIDE Coin at 16-64 px (HUD corner, Profile, coin chips)",
 			"tint": "baked",
 			"sliceCenter": null,
@@ -539,8 +539,8 @@
 				512,
 				512
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 119529820583854,
+			"status": "uploaded",
 			"use": "the Coin's results print (it stamps down on the prize board)",
 			"tint": "baked",
 			"sliceCenter": null,
@@ -554,8 +554,8 @@
 				128,
 				128
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 99281630924821,
+			"status": "uploaded",
 			"use": "the Account XP tally tag at 16-64 px",
 			"tint": "baked",
 			"sliceCenter": null,
@@ -569,8 +569,8 @@
 				512,
 				512
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 91446918911942,
+			"status": "uploaded",
 			"use": "the Account XP tally tag's results print (it lands first)",
 			"tint": "baked",
 			"sliceCenter": null,
@@ -584,8 +584,8 @@
 				1024,
 				512
 			],
-			"id": 0,
-			"status": "pending-upload",
+			"id": 76903579765616,
+			"status": "uploaded",
 			"use": "the crooked prize board behind the results prizes (9-slice: the candles stay in the corners)",
 			"tint": "baked",
 			"sliceCenter": {
