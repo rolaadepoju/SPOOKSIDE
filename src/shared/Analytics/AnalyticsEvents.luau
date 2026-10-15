@@ -57,6 +57,9 @@ local EVENTS: { [string]: Contract } = {
 	monster_unlocked = {
 		fields = { userId = "number", monster = "string", source = "string", level = "number" },
 	},
+	-- The unlock that left no launch monster locked (AllMonstersOwned). Once per account in
+	-- practice: an unlock never repeats and nothing removes a level-unlocked monster.
+	roster_completed = { fields = { userId = "number", level = "number", monsters = "number" } },
 	loadout_locked = {
 		fields = { matchId = "string", userId = "number", monster = "string", attack = "string" },
 	},
@@ -104,6 +107,12 @@ local EVENTS: { [string]: Contract } = {
 		fields = { userId = "number", graduation = "boolean" },
 		optional = { platform = "string" },
 	},
+	-- The Hub's PLAY (casual.join on a Hub server) and what it decided: the Casual state it left
+	-- the player in ("loadout" | "queued" | "playing" | …) or the refusal code. Same server.
+	hub_play_pressed = {
+		fields = { userId = "number", ok = "boolean", outcome = "string" },
+		optional = { reason = "string" },
+	},
 	teleport_started = { fields = { purpose = "string", players = "number" } },
 	teleport_failed = { fields = { userId = "number", purpose = "string", attempts = "number" } },
 	purchase_granted = { fields = { userId = "number", productKind = "string" } },
@@ -134,6 +143,7 @@ local EVENTS: { [string]: Contract } = {
 			monster = "string",
 			xpModifier = "number", -- live scale x event bonus, present when not 1
 			coinModifier = "number",
+			beginner = "boolean", -- true for a Beginner (Yard) round, absent otherwise
 		},
 	},
 	economy_earned = {

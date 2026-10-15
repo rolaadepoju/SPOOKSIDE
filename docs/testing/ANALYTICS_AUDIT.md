@@ -2,6 +2,8 @@
 
 What the analytics pipeline really does today, so that no doc, dashboard or test plan assumes delivery that does not exist. Source: `src/server/Analytics/AnalyticsService.luau` and `src/shared/Analytics/AnalyticsEvents.luau` on `integration/full-production`.
 
+> 2026-10-15: [ANALYTICS_EVENTS](ANALYTICS_EVENTS.md) maps the closed-playtest funnel onto these events. It adds two events, `roster_completed` and `hub_play_pressed`, and one field, `match_rewards.beginner`. It also adds the Hub-hosted Casual `match_joined`. `tutorial_started` is emitted by `Tutorial/TutorialSessions`.
+
 ## Delivery: none
 
 - **Nothing leaves the server.** `AnalyticsService` validates each event against its contract and keeps it in a bounded 500-entry in-memory buffer. `drain()` has no runtime caller. Events are lost when the server shuts down.
@@ -24,7 +26,7 @@ What the analytics pipeline really does today, so that no doc, dashboard or test
 | Match | `loadout_saved`, `loadout_locked`, `match_started`, `match_completed`, `match_abandoned`, `player_match_result`, `match_settlement_routed` | `LoadoutHandlers`, `MatchService` |
 | Economy and progression | `match_rewards`, `economy_earned`, `economy_spent`, `level_up`, `mastery_level_up`, `battle_pass_progress`, `reward_claimed`, `reward_denied`, `attack_unlocked`, `challenge_completed`, `purchase_granted` | `EconomyAnalytics` via `PostMatch`, `RewardHandlers`, `ProgressHandlers`; `PurchaseEntitlements` |
 | Ranked | `ranked_rp_change`, `rank_changed` | `PlayerSettlement` |
-| **Declared, never emitted** | `session_exit`, `tutorial_started`, `reconnect_attempt`, `reconnect_result`, `client_performance` | none |
+| **Declared, never emitted** | `session_exit`, `reconnect_attempt`, `reconnect_result`, `client_performance` | none |
 
 Seen in Studio tonight, on a Beginner round: `loadout_locked`, `tutorial_step`, `loadout_saved`, `match_started`, `match_completed`, `match_rewards`, `match_settlement_routed`, `player_match_result`.
 

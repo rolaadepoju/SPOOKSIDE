@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local MonsterRoster = require(Shared.Meta.MonsterRoster)
+local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
 local Ports = require(script.Parent.Parent.Ports)
 local RoundGate = require(script.Parent.Parent.RoundGate)
@@ -23,19 +24,29 @@ export type Deps = {
 
 local RosterHandlers = {}
 
--- One analytics event per unlock (a choice, and the automatic unlocks).
+-- One analytics event per unlock (a choice, the starter, and the automatic unlocks), and
+-- `roster_completed` when these grants left no launch monster locked. `profile` is the live
+-- profile after the grants.
 function RosterHandlers.announce(
 	analytics: Ports.AnalyticsSink,
 	userId: number,
-	level: number,
+	profile: ProfileSchema.Profile,
 	grants: { MonsterRoster.Grant }
 )
+	local level = profile.Progression.Level
 	for _, item in grants do
 		analytics.emit("monster_unlocked", {
 			userId = userId,
 			monster = item.monster,
 			source = item.source,
 			level = level,
+		})
+	end
+	if #grants > 0 and #MonsterRoster.locked(profile) == 0 then
+		analytics.emit("roster_completed", {
+			userId = userId,
+			level = level,
+			monsters = #MonsterRoster.launch(),
 		})
 	end
 end
@@ -64,7 +75,7 @@ function RosterHandlers.settle(deps: Deps, userId: number, monster: unknown): Er
 			data = { reason = result.reason },
 		}
 	end
-	RosterHandlers.announce(deps.analytics, userId, profile.Progression.Level, result.grants)
+	RosterHandlers.announce(deps.analytics, userId, profile, result.grants)
 	-- Saved now (best effort): a lost write only leaves the same choice open again, never a second
 	-- unlock, because the record and the ownership change together.
 	deps.profiles.commit(userId)
