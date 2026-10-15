@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage.Shared
 local Expect = require(script.Parent.Expect)
 
 local KeepThePumpkin = require(Shared.Modes.KeepThePumpkin)
+local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local LitFuse = require(Shared.Pumpkin.LitFuse)
 local MotionPolicy = require(Shared.UX.MotionPolicy)
 local PumpkinVisual = require(Shared.Pumpkin.PumpkinVisual)
@@ -55,6 +56,31 @@ return {
 		Expect.truthy(PumpkinVisual.lessonLocatorVisible(true, nil), "no holder attribute yet")
 		Expect.falsy(PumpkinVisual.lessonLocatorVisible(true, 7), "held: it rides on the carrier")
 		Expect.falsy(PumpkinVisual.lessonLocatorVisible(false, 0), "outside the lessons")
+	end,
+
+	["the carrier glow is full by default and softened, never removed, on a pale monster"] = function()
+		local full = PumpkinVisual.carrierLook(nil)
+		Expect.equal(full.lightScale, 1)
+		Expect.equal(full.outlineTransparency, PumpkinVisual.CARRIER_OUTLINE_TRANSPARENCY)
+		local skeleton = MonsterCatalog.get("skeleton")
+		assert(skeleton, "the Skeleton is in the catalog")
+		local glow = skeleton.presentation.carrierGlow
+		assert(glow, "the bone-white Skeleton declares a carrier glow")
+		local pale = PumpkinVisual.carrierLook(glow)
+		Expect.truthy(pale.lightScale < 1, "less light on the Skeleton's head")
+		Expect.truthy(pale.outlineTransparency > full.outlineTransparency, "a softer beacon")
+		Expect.truthy(pale.outlineTransparency < 1, "the carrier still reads")
+		for _, id in { "werewolf", "witch" } do
+			local def = MonsterCatalog.get(id)
+			assert(def, id)
+			Expect.equal(PumpkinVisual.carrierLook(def.presentation.carrierGlow).lightScale, 1, id)
+		end
+		Expect.equal(
+			PumpkinVisual.carrierLook(0).lightScale,
+			PumpkinVisual.CARRIER_GLOW_FLOOR,
+			"clamped to the floor"
+		)
+		Expect.equal(PumpkinVisual.carrierLook(0 / 0).lightScale, 1, "NaN is the default")
 	end,
 
 	["missing hero art falls back to the TEMP ball, which stays visible"] = function()
