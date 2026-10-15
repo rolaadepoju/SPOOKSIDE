@@ -210,4 +210,56 @@ return {
 			Expect.truthy(SliceViews.errorText(code) ~= SliceViews.errorText(nil), code)
 		end
 	end,
+
+	["invisible characters cannot pad a report or reorder what a developer reads"] = function()
+		local zwsp, rlo, bom = "\u{200B}", "\u{202E}", "\u{FEFF}"
+		-- Only invisible characters: empty, refused before anything is sent (the relay would
+		-- otherwise refuse it after the cooldown was spent).
+		Expect.equal(
+			select(2, FeedbackPolicy.sanitize(string.rep(zwsp, 10) .. bom .. "\u{00AD}")),
+			"FEEDBACK_EMPTY"
+		)
+		Expect.equal(
+			select(2, FeedbackPolicy.sanitize("a" .. zwsp .. zwsp .. "b")),
+			"FEEDBACK_EMPTY"
+		)
+		local clean = FeedbackPolicy.sanitize("price " .. rlo .. "001$\u{2066}ok\u{2069}") :: string
+		Expect.falsy(contains(clean, rlo))
+		Expect.falsy(contains(clean, "\u{2066}"))
+		Expect.equal(clean, "price 001$ok")
+		-- Ordinary non-ASCII text (accents, emoji, the euro sign) is untouched.
+		Expect.equal(FeedbackPolicy.sanitize("café 🎃 €5"), "café 🎃 €5")
+	end,
+
+	["a full-length, mention-heavy report still fits the relay's own limits"] = function()
+		local hub = Fakes.platform()
+		hub.join(1)
+		local message = string.rep("<@", FeedbackPolicy.MAX_CHARACTERS // 2)
+		Expect.truthy(submit(hub, 1, { category = "other", message = message }).ok)
+		local delivered = hub.ctx.feedback.delivered[1].message
+		-- The relay counts characters without the zero-width spaces the server added (1–750).
+		local visible = utf8.len((string.gsub(delivered, "\u{200B}", ""))) :: number
+		Expect.equal(visible, FeedbackPolicy.MAX_CHARACTERS)
+		Expect.falsy(contains(delivered, "<@"))
+	end,
+
+	["a report carries exactly the fields the relay accepts"] = function()
+		local hub = Fakes.platform()
+		hub.join(1)
+		Expect.truthy(submit(hub, 1, { category = "bug", message = "shape check" }).ok)
+		local report = hub.ctx.feedback.delivered[1]
+		local relayFields: { [string]: boolean } = {
+			reportId = true,
+			category = true,
+			categoryLabel = true,
+			message = true,
+			context = true,
+			hints = true,
+		}
+		for key in report do
+			Expect.truthy(relayFields[key], "unexpected report field " .. tostring(key))
+		end
+		Expect.truthy(string.match(report.reportId, "^SPK%-FB%-[A-HJKMNP-Z2-9]+$"))
+		Expect.equal(#report.reportId, #"SPK-FB-" + 6)
+	end,
 }
