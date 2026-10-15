@@ -69,6 +69,7 @@ local glyph: Glyphs.Cap? = nil
 local glyphAction: string? = nil
 local choose: Controls.Button
 local chooseFor: string? = nil
+local picking = false -- a tutorial.pickMonster request is in flight
 local chooseWidth = 170
 local slipRest = UDim2.new() -- the slip's laid-out position (a settle always lands here)
 local slipHigh = true -- the top band while no Keep strip or plaque shows
@@ -187,8 +188,13 @@ local function buildSlip()
 		name = "Choose",
 		onClick = function()
 			local monster = chooseFor
-			if monster then
-				task.spawn(Session.request, "tutorial.pickMonster", { monster = monster })
+			-- One request in flight: rapid clicks never stack picks on the server.
+			if monster and not picking then
+				picking = true
+				task.spawn(function()
+					Session.request("tutorial.pickMonster", { monster = monster })
+					picking = false
+				end)
 			end
 		end,
 	})

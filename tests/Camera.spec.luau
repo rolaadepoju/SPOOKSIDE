@@ -8,6 +8,7 @@ local CameraConfig = require(ReplicatedStorage.Shared.Input.CameraConfig)
 local CameraRig = require(ReplicatedStorage.Shared.Input.CameraRig)
 local ControlSettings = require(ReplicatedStorage.Shared.Input.ControlSettings)
 local CameraPolicy = require(ReplicatedStorage.Shared.UX.CameraPolicy)
+local MenuInput = require(ReplicatedStorage.Shared.UX.MenuInput)
 local UiRoute = require(ReplicatedStorage.Shared.UX.UiRoute)
 
 type Facts = CameraPolicy.Facts
@@ -262,6 +263,26 @@ return {
 		Expect.falsy(CameraRig.cuts(1, 0.5, 1), "running follows")
 		local y = CameraRig.follow(0, 1, 1 / 60)
 		Expect.truthy(y > 0 and y < 1, "jumps ease vertically")
+	end,
+
+	["menus take gameplay actions, but never cut a held press (a charge throws on release)"] = function()
+		Expect.truthy(MenuInput.actionEnabled(false, false), "no menu: live")
+		Expect.falsy(MenuInput.actionEnabled(true, false), "menu: off (B never dashes)")
+		Expect.truthy(MenuInput.actionEnabled(true, true), "held as the menu opened: live")
+		-- Let go under the menu: the sync runs again with held = false and the menu takes it.
+		Expect.falsy(MenuInput.actionEnabled(true, false))
+		Expect.truthy(MenuInput.actionEnabled(false, false), "back with the last menu")
+	end,
+
+	["the Hub plaza keeps gameplay actions off; the round and other places keep them"] = function()
+		for _, state in { "social", "queued", "loadout", "ready" } do
+			Expect.falsy(MenuInput.contextEnabled(state), state)
+		end
+		for _, state in { "playing", "postmatch" } do
+			Expect.truthy(MenuInput.contextEnabled(state), state)
+		end
+		Expect.truthy(MenuInput.contextEnabled(nil), "places without CasualState")
+		Expect.truthy(MenuInput.contextEnabled(42), "junk is not a plaza state")
 	end,
 
 	["see-through collidable parts never block: invisible colliders, faded parts"] = function()
