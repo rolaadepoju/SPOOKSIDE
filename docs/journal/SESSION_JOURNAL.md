@@ -374,3 +374,50 @@ From `feb2b5c`, until the 9:40 CDT hard stop. Not touched: `main`, Router routin
 **Not published:** the dev places still run `2a9742b`; republishing waits for the Studio checklist (RUNTIME_UI_V1 §7).
 
 **Next exact task (developer):** run RUNTIME_UI_V1 §7 in Studio on the production test place, then republish the four private dev places (collaborators only).
+
+## 2026-10-14 (night): runtime UI Studio validation and fix pass
+
+**Branch:** `integration/full-production`, from `a9d2d21`. Main untouched.
+
+**Commits:** `5dfb1f2` (Keep is timer-based), `90f0a16` (shape language, typography, rewards and
+Top 3, Studio fixes), `b3408a4` (Studio review screenshots, clips and index, in Git LFS), plus this
+journal commit.
+
+**Decided (owner):** Keep the Pumpkin is timer-based. The 45-point cap (`SCORE_TARGET`, added in
+`a0d4213`) and the HUD "/45" are gone; ties share a rank on screen ([[DECISION_LOG]]).
+
+**Verified in Studio** ([studio-review](../ui/runtime-validation/studio-review/README.md)):
+
+- Solo on the Hub place: PLAY → select → READY → Live (no `ScoreTarget` published) → Lit Fuse 1–3
+  → burst; a natural 240 s timer end and `/spk short`; Top 3 → Scoreboard → Rewards; settlement
+  once; PLAY NEXT into the next round on the same server; the 45 s auto-return.
+- Two clients: isolation (B social with JOIN NOW while A plays), JOIN NOW → JUMP IN, a real 9 = 9
+  tie shown as "=1" for both.
+- iPhone 17 Pro and iPad emulation.
+
+**Fixed from the captures:**
+
+- Scrims missing the top-bar strip.
+- Tied players on "2" and "1" stands, overlapping podium ribbons, and an off-centre 2-player podium.
+- The phone ticket covering Jump.
+- Phone prizes under the footer buttons.
+- Hard-cornered countdown cards and tick boxes; flat halo and candle pool.
+- The dev SPK notice covering the results footer.
+
+**Open:**
+
+- Phone typography renders 6.5–9.6 pt for small roles, below the 13 pt token (P1, needs a phone type
+  ramp).
+- The spawn corner of the gameplay region is very dark (world lighting).
+- No physical controller test.
+- The JIP server log names the join-time default monster.
+
+**Published:** all four private dev places at about 20:25 CDT from `b3408a4`. Each was reopened from
+the cloud and checked: place id, universe 10770745836, RolaWorks group 446344096, and code markers
+(full-bleed backdrop, no score cap, tick boxes, HubCasualHost/FeedbackPolicy on the Hub, DevTestMap
+on Beginner, MatchService reports no score target). Manage Audience: "Only available to you, your
+collaborators, and early testers". Studio showed its Compatibility → Voxel lighting migration
+notice on Beginner.
+
+**Next exact task (developer):** review `docs/ui/runtime-validation/studio-review/` and decide the
+phone type ramp.
