@@ -28,6 +28,9 @@ type Record = {
 	presentation: boolean,
 	wasPresentation: boolean,
 	blendStart: number,
+	-- Presentation-only hip turn (radians about the gameplay root's up axis, Presentation/Stride):
+	-- the skin leads a strafe while the gameplay body keeps facing the camera.
+	yaw: number,
 	worlds: { [Bone]: CFrame }, -- reused every frame
 }
 
@@ -161,6 +164,7 @@ function SkinRig.build(model: Model, template: Instance, parent: Instance): Mode
 		presentation = false,
 		wasPresentation = false,
 		blendStart = 0,
+		yaw = 0,
 		worlds = {},
 	}
 	return skin
@@ -175,7 +179,6 @@ function SkinRig.drive()
 			records[model] = nil
 			continue
 		end
-		record.root.CFrame = record.gameplayRoot.CFrame * record.rootOffset
 		local ragEnd = model:GetAttribute("ragEnd")
 		local usePresentation = record.presentation
 			and not (typeof(ragEnd) == "number" and ragEnd > 0)
@@ -186,9 +189,19 @@ function SkinRig.drive()
 		local blend = if usePresentation
 			then math.clamp((os.clock() - record.blendStart) / PRESENTATION_BLEND, 0, 1)
 			else 0
+		-- The hip turn only while clips own the pose (scaled by the blend back from a ragdoll);
+		-- the root bone carries it and every presented bone follows it.
+		local yaw = record.yaw * blend
+		local base = if yaw ~= 0
+			then record.gameplayRoot.CFrame * CFrame.Angles(0, yaw, 0)
+			else record.gameplayRoot.CFrame
+		record.root.CFrame = base * record.rootOffset
 		local worlds = record.worlds
 		for _, entry in record.entries do
-			local goal = entry.part.CFrame * CFrame.new(entry.anchor) * entry.restRotation
+			local frame = if entry.parent == nil and entry.part == record.gameplayRoot
+				then base
+				else entry.part.CFrame
+			local goal = frame * CFrame.new(entry.anchor) * entry.restRotation
 			local parentWorld = if entry.parent then worlds[entry.parent] else record.root.CFrame
 			if entry.parent and not parentWorld then
 				parentWorld = entry.parent.TransformedWorldCFrame
@@ -207,6 +220,18 @@ function SkinRig.setPresentation(model: Model, enabled: boolean)
 	local record = records[model]
 	if record then
 		record.presentation = enabled
+		if not enabled then
+			record.yaw = 0
+		end
+	end
+end
+
+-- The skin's hip turn for this model (Presentation/Stride via MonsterAnimBase): presentation
+-- only, applied while clips own the pose.
+function SkinRig.setYaw(model: Model, yaw: number)
+	local record = records[model]
+	if record then
+		record.yaw = yaw
 	end
 end
 

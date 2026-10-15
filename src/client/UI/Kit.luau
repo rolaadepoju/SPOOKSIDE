@@ -13,8 +13,9 @@ local Players = game:GetService("Players")
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local UiLayout =
-	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX"):WaitForChild("UiLayout"))
+local UX = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX")
+local MenuInput = require(UX:WaitForChild("MenuInput"))
+local UiLayout = require(UX:WaitForChild("UiLayout"))
 local Theme = require(script.Parent.Theme)
 local Ink = script.Parent:WaitForChild("Ink")
 local Shapes = require(Ink:WaitForChild("Shapes"))
@@ -130,11 +131,13 @@ function Kit.backdrop(parent: Instance, transparency: number): Frame
 end
 
 -- Modal input capture: menus and gameplay never both take a button. While any blocking menu is
--- open, the player's gameplay InputContext (Dash, Grab, Monster Attack...; Input/InputContexts) is
+-- open, the player's gameplay actions (Dash, Grab, Monster Attack...; Input/InputContexts) are
 -- off and the Roblox touch controls are hidden, so gamepad B never dashes behind a menu, and B is
 -- Back: it closes the top menu (or does
 -- nothing on a menu that must be answered, like the first pick). Gameplay input returns with the
--- last menu. B stays Dash in gameplay; nothing is remapped.
+-- last menu. B stays Dash in gameplay; nothing is remapped. A menu never cuts a press: an action
+-- held as the menu opens stays live until it is let go (UX/MenuInput), so a charged throw is
+-- thrown by its own release, never by a menu opening.
 -- Gamepad focus (review P2-9): a menu's root is a selection group that stops at its edges, so
 -- focus never wanders to buttons behind it, and closing a menu puts focus back where it was.
 type Modal = {
@@ -151,17 +154,35 @@ local GAMEPLAY_CONTEXT = "GameplayInput"
 -- round only: a social, queued or still-choosing player is in the plaza with them off (their body
 -- only enters the round at the lock, so it is never an actor before). The server publishes
 -- CasualState; elsewhere there is none and nothing changes.
-local PLAZA: { [string]: boolean } = { social = true, queued = true, loadout = true, ready = true }
-local function inPlaza(): boolean
-	local casual = Players.LocalPlayer:GetAttribute("CasualState")
-	return typeof(casual) == "string" and PLAZA[casual] == true
+local releaseWatch: { [InputAction]: boolean } = {}
+local syncModalInput: () -> ()
+
+-- A held action stays live under a menu until it is let go; then the menu takes it.
+local function afterRelease(action: InputAction)
+	if releaseWatch[action] then
+		return
+	end
+	releaseWatch[action] = true
+	action.Released:Once(function()
+		releaseWatch[action] = nil
+		syncModalInput()
+	end)
 end
 
-local function syncModalInput()
+function syncModalInput()
 	local blocking = #modals > 0
 	local context = Players.LocalPlayer:FindFirstChild(GAMEPLAY_CONTEXT)
 	if context and context:IsA("InputContext") then
-		context.Enabled = not blocking and not inPlaza()
+		context.Enabled = MenuInput.contextEnabled(Players.LocalPlayer:GetAttribute("CasualState"))
+		for _, action in context:GetChildren() do
+			if action:IsA("InputAction") then
+				local held = blocking and action.Enabled and action:GetState() == true
+				action.Enabled = MenuInput.actionEnabled(blocking, held)
+				if held then
+					afterRelease(action)
+				end
+			end
+		end
 	end
 	-- The Roblox thumbstick and Jump hide behind a menu too (they would sit on its controls and
 	-- move the body behind it); they return with the last menu.
@@ -249,6 +270,24 @@ end
 
 function Kit.modalOpen(): boolean
 	return #modals > 0
+end
+
+-- Pointer requests: a screen with a control to click while no menu is open (The First Knock's
+-- CHOOSE) asks for the pointer by id, and the gameplay camera (Controllers/CameraController via
+-- UX/CameraPolicy) frees the locked cursor while any request stands. Menus need no request: an
+-- open modal frees it already.
+local pointerRequests: { [string]: boolean } = {}
+
+function Kit.requestPointer(id: string, on: boolean)
+	if on then
+		pointerRequests[id] = true
+	else
+		pointerRequests[id] = nil
+	end
+end
+
+function Kit.pointerNeeded(): boolean
+	return next(pointerRequests) ~= nil
 end
 
 -- The layout root of a screen (where children go).

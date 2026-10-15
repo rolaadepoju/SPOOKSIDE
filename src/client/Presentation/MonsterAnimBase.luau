@@ -5,7 +5,8 @@
 --
 -- Owns what every monster needs: attaching to the imported skin's own Animator, loading the clip
 -- set once per actor, marker logging, the ragdoll fade-out and recovery fade, speed-matched
--- idle/run locomotion, the upper-body carry layer, the carrier beacon/tether, and release (every
+-- idle/run locomotion read against the facing (Stride: backpedal and hip turn over the shoulder),
+-- the upper-body carry layer, the carrier beacon/tether, and release (every
 -- track, connection and effect cleaned when the actor leaves, respawns, changes monster or skin,
 -- or the match closes). Each monster supplies a Profile: its clips and numbers, plus hooks for its
 -- signature attack presentation. Everything is started from replicated, authoritative state;
@@ -20,6 +21,7 @@ local MonsterCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("Mons
 local Context = require(Shared:WaitForChild("Gameplay"):WaitForChild("Context"))
 local Effects = require(script.Parent.Effects)
 local SkinRig = require(script.Parent.SkinRig)
+local Stride = require(script.Parent.Stride)
 
 local MonsterAnimBase = {}
 
@@ -33,6 +35,11 @@ export type State = {
 	markerClock: number,
 	ragdolled: boolean,
 	carrierCleanup: (() -> ())?,
+	-- The run read against the facing (Stride): reversed while backing up, the skin's hips turned
+	-- toward a strafe. `strideAt` is the clock of the last hip update.
+	backpedal: boolean,
+	hips: number,
+	strideAt: number,
 	-- Per-monster fields, owned by the profile's hooks.
 	custom: { [string]: any },
 }
@@ -166,24 +173,47 @@ function MonsterAnimBase.crownAnchor(skin: Model): Attachment?
 	return if crown and crown:IsA("Attachment") then crown else nil
 end
 
+-- Eases the skin's hips toward `target` (Stride) and hands the yaw to SkinRig.
+local function turnHips(state: State, target: number)
+	local now = os.clock()
+	local dt = math.clamp(now - state.strideAt, 0, 0.1)
+	state.strideAt = now
+	local hips = Stride.approach(state.hips, target, dt)
+	if target == 0 and math.abs(hips) < 1e-3 then
+		hips = 0
+	end
+	state.hips = hips
+	SkinRig.setYaw(state.model, hips)
+end
+
 local function locomotion(profile: Profile, state: State, root: BasePart?, fade: number)
 	local tracks = state.tracks
 	if profile.blocksLocomotion and profile.blocksLocomotion(state) then
 		MonsterAnimBase.stop(tracks.idle, 0.05)
 		MonsterAnimBase.stop(tracks.run, 0.05)
+		state.backpedal = false
+		turnHips(state, 0) -- the signature owns the legs and faces its own way
 		return
 	end
 	local velocity = if root then root.AssemblyLinearVelocity else Vector3.zero
 	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
-	if speed > profile.runThreshold then
+	if root and speed > profile.runThreshold then
+		-- Over the shoulder the body faces the camera: backing up reverses the run (never a
+		-- moonwalk) and strafes lead with the hips.
+		local look = root.CFrame.LookVector
+		local angle = Stride.angle(look.X, look.Z, velocity.X, velocity.Z)
+		state.backpedal = Stride.backward(angle, state.backpedal)
 		MonsterAnimBase.stop(tracks.idle, fade)
 		MonsterAnimBase.play(tracks.run, fade)
 		if tracks.run then
-			tracks.run:AdjustSpeed(math.clamp(speed / profile.runReference, 0.7, 1.7))
+			tracks.run:AdjustSpeed(Stride.rate(speed, profile.runReference, state.backpedal))
 		end
+		turnHips(state, Stride.hipYaw(angle, state.backpedal))
 	else
+		state.backpedal = false
 		MonsterAnimBase.stop(tracks.run, fade)
 		MonsterAnimBase.play(tracks.idle, fade)
+		turnHips(state, 0)
 	end
 end
 
@@ -255,6 +285,9 @@ function MonsterAnimBase.new(profile: Profile): Controller
 			markerClock = 0,
 			ragdolled = false,
 			carrierCleanup = nil,
+			backpedal = false,
+			hips = 0,
+			strideAt = os.clock(),
 			custom = if profile.newCustom then profile.newCustom(model) else {},
 		}
 		if animationController then
@@ -340,6 +373,8 @@ function MonsterAnimBase.new(profile: Profile): Controller
 				end
 				MonsterAnimBase.clearCarrier(state)
 				state.ragdolled = true
+				state.backpedal = false
+				state.hips = 0 -- SkinRig ignores the yaw while the bones follow physics
 				continue
 			end
 			local recovering = state.ragdolled

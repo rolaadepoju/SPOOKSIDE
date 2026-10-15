@@ -55,6 +55,8 @@ TutorialScreens.DATA = "FirstKnock"
 TutorialScreens.TICK = 0.1 -- seconds between reads of the published view (no per-frame UI work)
 TutorialScreens.REWARD_SECONDS = 5.5 -- the sheet closes itself before the town gate opens
 
+local CHOOSE_POINTER = "firstKnockChoose"
+
 local gui: ScreenGui
 local root: Frame
 local hudFolder: Folder
@@ -67,6 +69,7 @@ local glyph: Glyphs.Cap? = nil
 local glyphAction: string? = nil
 local choose: Controls.Button
 local chooseFor: string? = nil
+local picking = false -- a tutorial.pickMonster request is in flight
 local chooseWidth = 170
 local slipRest = UDim2.new() -- the slip's laid-out position (a settle always lands here)
 local slipHigh = true -- the top band while no Keep strip or plaque shows
@@ -185,8 +188,13 @@ local function buildSlip()
 		name = "Choose",
 		onClick = function()
 			local monster = chooseFor
-			if monster then
-				task.spawn(Session.request, "tutorial.pickMonster", { monster = monster })
+			-- One request in flight: rapid clicks never stack picks on the server.
+			if monster and not picking then
+				picking = true
+				task.spawn(function()
+					Session.request("tutorial.pickMonster", { monster = monster })
+					picking = false
+				end)
 			end
 		end,
 	})
@@ -595,10 +603,14 @@ local function update()
 	if current.mode == "leaving" then
 		TravelCard.show(FirstKnockView.LEAVING)
 		slip.holder.Visible = false
+		choose.holder.Visible = false
+		Kit.requestPointer(CHOOSE_POINTER, false)
 		return
 	elseif current.mode == "waiting" then
 		TravelCard.show("Opening your own door…")
 		slip.holder.Visible = false
+		choose.holder.Visible = false
+		Kit.requestPointer(CHOOSE_POINTER, false)
 		return
 	end
 	local stage = current.stage :: string
@@ -632,6 +644,8 @@ local function update()
 	chooseFor = fact.display
 	local choosing = prompt ~= nil and fact.display ~= nil
 	choose.holder.Visible = choosing
+	-- CHOOSE is clicked: over the shoulder the cursor is locked, so it asks for the pointer.
+	Kit.requestPointer(CHOOSE_POINTER, choosing)
 	-- The line makes room for CHOOSE inside the slip.
 	slipRow.Size = UDim2.new(1, if choosing then -(chooseWidth + 32) else -16, 0, 44)
 end
