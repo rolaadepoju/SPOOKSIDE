@@ -169,6 +169,79 @@ local function sheet(id: string): (ScrollingFrame, TextButton, Frame)
 	return body, close, holder
 end
 
+-- A book's empty, loading or locked state is never a bare line on the night sheet: it is a torn
+-- paper note slip (slip_torn) pinned in the book with the book's inked icon, the line in the
+-- hand-written note face and, once the slip has landed, an optional rubber stamp (stamp_frame).
+-- PAPER_SETTLE in, then a gentle sway on its pin; Reduced Motion: it simply rests there.
+type NoteSlip = {
+	icon: Icons.Name,
+	line: string,
+	stamp: string?,
+	tone: ("candle" | "ink" | "paper" | "success")?,
+	stampIcon: Icons.Name?,
+	order: number?,
+}
+local NOTE_LEAN = -1
+
+local function noteSlip(parent: Instance, o: NoteSlip): Frame
+	local slot = Instance.new("Frame")
+	slot.Name = "NoteSlip"
+	slot.BackgroundTransparency = 1
+	slot.Size = UDim2.new(1, -8, 0, 132) -- room above the slip for its stamp
+	slot.LayoutOrder = o.order or 0
+	slot.Parent = parent
+	local slip = Shapes.new({
+		kind = "slip",
+		material = "paperRaised",
+		parent = slot,
+		size = UDim2.new(1, -40, 0, 96),
+		position = UDim2.new(0.5, 0, 0, 24),
+		anchor = Vector2.new(0.5, 0),
+		name = "Slip",
+		plate = "m",
+		padding = 14,
+		tilt = NOTE_LEAN,
+	})
+	local icon = Icons.new(o.icon, 52, slip.content, Theme.text.onPaper)
+	icon.AnchorPoint = Vector2.new(0, 0.5)
+	icon.Position = UDim2.new(0, 6, 0.5, 0)
+	icon.Rotation = -6
+	Type.label({
+		parent = slip.content,
+		text = o.line,
+		role = Theme.type.note,
+		size = 24,
+		color = Theme.text.onPaper,
+		wrap = true,
+		box = UDim2.new(1, -80, 1, 0),
+		position = UDim2.fromOffset(76, 0),
+		name = "Line",
+	})
+	local holder = slip.holder
+	Motion.paperSettle(holder, NOTE_LEAN, 0.15, function()
+		if o.stamp and holder.Parent then
+			Pieces.stamp({
+				parent = holder,
+				text = o.stamp,
+				tone = o.tone or "ink",
+				size = 22,
+				tilt = -8,
+				position = UDim2.new(1, -12, 0, -2),
+				anchor = Vector2.new(1, 0.5),
+				icon = o.stampIcon,
+				name = "Stamp",
+			}).ZIndex =
+				6 -- over the slip's face and line (siblings sort by ZIndex)
+		end
+		task.delay(0.3, function()
+			if holder.Parent then
+				Motion.sway(holder, NOTE_LEAN, 0.4, 3)
+			end
+		end)
+	end)
+	return slot
+end
+
 local function focusMap(close: TextButton, content: GuiObject?)
 	local start = Focus.apply("HUB-PANEL", { close = close, content = content })
 	if start then
@@ -398,13 +471,8 @@ local function rewards()
 	local body, close = sheet("rewards")
 	local view = HubViews.rewards(context.state())
 	if view.note then
-		Type.label({
-			parent = body,
-			text = view.note,
-			role = Theme.type.body,
-			color = Theme.text.onNightSecondary,
-			wrap = true,
-		})
+		-- Nothing on offer: the rewards ribbon on an inked note slip, stamped NOT YET.
+		noteSlip(body, { icon = "rewards", line = view.note, stamp = "Not yet" })
 		focusMap(close, nil)
 		Focus.start(close)
 		return
@@ -564,6 +632,10 @@ local function profile()
 	local body, close = sheet("profile")
 	local view = HubViews.profile(context.state())
 	Pieces.list(body, 18, false).VerticalAlignment = Enum.VerticalAlignment.Top
+	if #view.stats == 0 and #view.mastery == 0 then
+		-- No numbers from the server yet: an inked note slip, never an empty sheet.
+		noteSlip(body, { icon = "profile", line = "Loading…" })
+	end
 	ledger(body, view.stats, 1)
 	if #view.mastery > 0 then
 		Type.label({
@@ -584,19 +656,15 @@ local function ranked()
 	local body, close = sheet("ranked")
 	local view = HubViews.ranked(context.state())
 	Pieces.list(body, 12, false).VerticalAlignment = Enum.VerticalAlignment.Top
-	local lockRow = Instance.new("Frame")
-	lockRow.BackgroundTransparency = 1
-	lockRow.Size = UDim2.new(1, 0, 0, 40)
-	lockRow.LayoutOrder = 0
-	lockRow.Parent = body
-	Icons.new(if view.locked then "lock" else "ranked", 28, lockRow, Theme.text.onNight)
-	Type.label({
-		parent = lockRow,
-		text = if view.locked then "Locked" else "Unlocked",
-		role = Theme.type.section,
-		color = Theme.text.onNight,
-		box = UDim2.new(1, -40, 1, 0),
-		position = UDim2.fromOffset(40, 0),
+	-- The state and its line on an inked note slip, stamped LOCKED (or UNLOCKED), the checklist
+	-- under it.
+	noteSlip(body, {
+		icon = if view.locked then "lock" else "ranked",
+		line = view.note,
+		stamp = if view.locked then "Locked" else "Unlocked",
+		tone = if view.locked then "ink" else "success",
+		stampIcon = if view.locked then "lock" else "check",
+		order = 0,
 	})
 	for index, line in view.lines do
 		local row = Instance.new("Frame")
@@ -633,14 +701,6 @@ local function ranked()
 			position = UDim2.fromOffset(40, 0),
 		})
 	end
-	Type.label({
-		parent = body,
-		text = view.note,
-		role = Theme.type.compact,
-		color = Theme.text.onNightSecondary,
-		wrap = true,
-		order = 10,
-	})
 	focusMap(close, nil)
 	Focus.start(close)
 end

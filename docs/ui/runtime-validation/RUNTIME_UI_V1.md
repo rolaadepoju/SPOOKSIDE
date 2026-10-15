@@ -382,6 +382,25 @@ flicker), live: they rest still and come back when the setting is turned off. Sp
 "every major panel has an authored entry and exit…" and "idle micro-motion stays under the pulse
 cap…".
 
+### Empty, locked and prompt surfaces (2026-10-15, follow-up)
+
+No player-facing state is a bare line on a dark card any more:
+
+| Surface | Now |
+|---|---|
+| Postmatch rewards with no prizes | a torn paper haul slip (`slip_torn`) carries the notes in the note face; a saved empty haul (`PostmatchView.rewards().emptyHaul`) shows an inked empty hand and lands a NO HAUL stamp once the slip settles; while saving, a candle and no stamp |
+| Scoreboard YOU row | a candle-tinted `slip_torn` (TEMP rounded row while pending) |
+| Hub Rewards book, rewards off | the rewards icon on an inked note slip, stamped NOT YET |
+| Hub Ranked book | the lock (or ranked) icon and the book's line on a note slip, stamped LOCKED / UNLOCKED, the checklist under it |
+| Hub Profile book, no data yet | a note slip ("Loading…") instead of an empty sheet |
+| Beginner First Haunt prompt | a pinned torn paper slip with a candle (was `Kit.card`, now removed) |
+| Beginner "New monster" | the candle ticket (Feel) pinned on its own torn slip |
+
+Slips arrive with PAPER_SETTLE and sway on their pins; Reduced Motion: they rest still, stamps snap.
+Still plain by design: `Kit.stamp` display words (WELCOME TO SPOOKSIDE, joined monsters), the
+TEMP candle pools, plinth slabs, winner halo and status dots (TempArt-marked details).
+**Not yet seen in Studio.**
+
 ### Studio checklist (overhaul)
 
 Build `rojo build production-test.project.json -o production-test.rbxlx` (and the Hub dev place for
