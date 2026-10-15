@@ -1,0 +1,380 @@
+{
+  "asset": "Top3Stage",
+  "role": "The postmatch Top 3 stage (Presentation/Cinematic/Top3StagePresenter); replaces the TEMP stand-in",
+  "builder": "tools/blender/top3/build_top3_stage.py",
+  "source": "art/blender/top3/Top3Stage.blend",
+  "atlas": {
+    "color": "rbxassetid://110862611782267",
+    "roughness": "rbxassetid://103757705399792",
+    "note": "the Crooked Suburb kit atlas (pass 1), already uploaded; these meshes use its swatch UVs"
+  },
+  "imported": false,
+  "axes": "Roblox model space from the stage pivot (deck centre on the ground): X, Y up, Z; front -Z",
+  "triangles": 7536,
+  "triangleBudget": 8000,
+  "deckTop": 1.2,
+  "importFile": "art/export/top3/TOP3_Stage.fbx",
+  "contract": {
+    "container": "ReplicatedStorage.Top3Kit",
+    "model": "Top3Stage",
+    "primaryPart": "Floor",
+    "rename": {
+      "TOP3_Floor": "Floor",
+      "TOP3_Backdrop": "Backdrop",
+      "TOP3_Plinth1": "Plinth1",
+      "TOP3_Plinth2": "Plinth2",
+      "TOP3_Plinth3": "Plinth3",
+      "TOP3_Arch": "Arch",
+      "TOP3_Lanterns": "Lanterns",
+      "TOP3_Candles": "Candles"
+    },
+    "attachmentsOnFloor": [
+      "StageOrigin",
+      "Place1",
+      "Place2",
+      "Place3"
+    ],
+    "note": "Import with 'Set Pivot to Scene Origin'. StageOrigin sits at the pivot; PlaceN at places.PlaceN.topFromPivot, rotated by yawDegrees about Y. Every MeshPart: Anchored, CanCollide/CanTouch/CanQuery off, the kit SurfaceAppearance."
+  },
+  "places": {
+    "Place1": {
+      "plinth": "TOP3_Plinth1",
+      "topFromPivot": [
+        -0.16,
+        6.0,
+        0.0
+      ],
+      "medallionFromPivot": [
+        -0.036,
+        2.72,
+        -2.267
+      ],
+      "yawDegrees": 0.0,
+      "heightAboveDeck": 4.8,
+      "capStuds": [
+        4.84,
+        4.43
+      ]
+    },
+    "Place2": {
+      "plinth": "TOP3_Plinth2",
+      "topFromPivot": [
+        7.999,
+        4.6,
+        0.776
+      ],
+      "medallionFromPivot": [
+        7.592,
+        2.328,
+        -1.263
+      ],
+      "yawDegrees": 7.0,
+      "heightAboveDeck": 3.4,
+      "capStuds": [
+        4.44,
+        4.09
+      ]
+    },
+    "Place3": {
+      "plinth": "TOP3_Plinth3",
+      "topFromPivot": [
+        -7.978,
+        3.6,
+        0.775
+      ],
+      "medallionFromPivot": [
+        -7.552,
+        2.048,
+        -1.258
+      ],
+      "yawDegrees": -8.0,
+      "heightAboveDeck": 2.4,
+      "capStuds": [
+        4.44,
+        4.09
+      ]
+    }
+  },
+  "pieces": [
+    {
+      "name": "TOP3_Floor",
+      "status": "modeled",
+      "triangles": 834,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        28.05,
+        1.27,
+        14.29
+      ],
+      "bounds": {
+        "minX": -14.03,
+        "maxX": 14.03,
+        "minY": -7.79,
+        "maxY": 6.5,
+        "maxZ": 1.27
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/top3/TOP3_Floor.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        -0.0,
+        0.636,
+        -0.643
+      ]
+    },
+    {
+      "name": "TOP3_Backdrop",
+      "status": "modeled",
+      "triangles": 672,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        28.0,
+        15.49,
+        1.3
+      ],
+      "bounds": {
+        "minX": -14.0,
+        "maxX": 14.0,
+        "minY": 5.2,
+        "maxY": 6.5,
+        "maxZ": 16.59
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/top3/TOP3_Backdrop.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        -0.0,
+        8.847,
+        5.85
+      ]
+    },
+    {
+      "name": "TOP3_Plinth1",
+      "status": "modeled",
+      "triangles": 764,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        5.62,
+        6.22,
+        5.03
+      ],
+      "bounds": {
+        "minX": -2.81,
+        "maxX": 2.81,
+        "minY": -2.51,
+        "maxY": 2.51,
+        "maxZ": 7.42
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/top3/TOP3_Plinth1.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        -0.0,
+        4.31,
+        0.0
+      ]
+    },
+    {
+      "name": "TOP3_Plinth2",
+      "status": "modeled",
+      "triangles": 656,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        5.62,
+        3.44,
+        5.19
+      ],
+      "bounds": {
+        "minX": -10.61,
+        "maxX": -4.99,
+        "minY": -1.79,
+        "maxY": 3.39,
+        "maxZ": 4.64
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/top3/TOP3_Plinth2.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        7.8,
+        2.918,
+        0.8
+      ]
+    },
+    {
+      "name": "TOP3_Plinth3",
+      "status": "modeled",
+      "triangles": 656,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        5.68,
+        2.44,
+        5.26
+      ],
+      "bounds": {
+        "minX": 4.96,
+        "maxX": 10.64,
+        "minY": -1.83,
+        "maxY": 3.43,
+        "maxZ": 3.64
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/top3/TOP3_Plinth3.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        -7.8,
+        2.421,
+        0.8
+      ]
+    },
+    {
+      "name": "TOP3_Arch",
+      "status": "modeled",
+      "triangles": 1746,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        31.5,
+        16.92,
+        2.8
+      ],
+      "bounds": {
+        "minX": -15.75,
+        "maxX": 15.75,
+        "minY": -6.85,
+        "maxY": -4.05,
+        "maxZ": 18.12
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/top3/TOP3_Arch.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        -0.0,
+        9.662,
+        -5.45
+      ]
+    },
+    {
+      "name": "TOP3_Lanterns",
+      "status": "modeled",
+      "triangles": 872,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        27.44,
+        4.15,
+        1.1
+      ],
+      "bounds": {
+        "minX": -13.72,
+        "maxX": 13.72,
+        "minY": -7.1,
+        "maxY": -6.0,
+        "maxZ": 14.25
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/top3/TOP3_Lanterns.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        -0.0,
+        12.177,
+        -6.55
+      ]
+    },
+    {
+      "name": "TOP3_Candles",
+      "status": "modeled",
+      "triangles": 1336,
+      "budget": 2500,
+      "materials": 1,
+      "nonManifoldEdges": 0,
+      "inwardIslands": 0,
+      "exposedInwardIslands": 0,
+      "openIslands": 0,
+      "sizeStuds": [
+        26.82,
+        1.62,
+        2.48
+      ],
+      "bounds": {
+        "minX": -13.41,
+        "maxX": 13.41,
+        "minY": -7.58,
+        "maxY": -5.09,
+        "maxZ": 2.8
+      },
+      "sockets": {},
+      "pivot": "stage",
+      "groundSnap": 0.0,
+      "collision": "CollisionFidelity Box",
+      "export": "art/export/top3/TOP3_Candles.fbx",
+      "problems": [],
+      "result": "PASS",
+      "centreFromPivot": [
+        -0.0,
+        1.99,
+        -6.335
+      ]
+    }
+  ]
+}
