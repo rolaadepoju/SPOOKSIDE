@@ -6,6 +6,11 @@
 -- (Grab biggest; Jump stays the Roblox button). Numbers come from UX/KeepHudView over
 -- MatchState; rects from UX/UiLayout. Event-driven, plus a 4 Hz tick for the clock only.
 --
+-- READY or NOT READY: every action button (key cap row, gamepad glyph row, touch seal) carries
+-- one Ink/ActionCooldown dial over its icon, fed by Match/ActionWatch from the simulation's own
+-- state and rules (UX/ActionCooldownView): the cooldown wipe, Grab ↔ THROW, disabled when a
+-- press would do nothing, the small Candle Wake when it is ready again.
+--
 -- Touch: each button is bound to the player's server-built GameplayInput action through a
 -- client InputBinding (UIButton), so a tap is the same action a key press is. DEVICE-CHECK
 -- REQUIRED: verify on a phone in Studio's device emulator and on a real device.
@@ -15,10 +20,11 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local AttackCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("AttackCatalog"))
-local MonsterCatalog = require(Shared.Catalog:WaitForChild("MonsterCatalog"))
-local Simulation = require(Shared:WaitForChild("Gameplay"):WaitForChild("Simulation"))
+local Gameplay = Shared:WaitForChild("Gameplay")
+local Actor = require(Gameplay:WaitForChild("Actor"))
+local Simulation = require(Gameplay:WaitForChild("Simulation"))
 local UX = Shared:WaitForChild("UX")
+local ActionCooldownView = require(UX:WaitForChild("ActionCooldownView"))
 local InputGlyphs = require(UX:WaitForChild("InputGlyphs"))
 local KeepHudView = require(UX:WaitForChild("KeepHudView"))
 local SettingsView = require(UX:WaitForChild("SettingsView"))
@@ -36,6 +42,8 @@ local Type = require(Ink.Type)
 local Icons = require(Ink.Icons)
 local Glyphs = require(Ink.Glyphs)
 local Motion = require(Ink.Motion)
+local ActionCooldown = require(Ink:WaitForChild("ActionCooldown"))
+local ActionWatch = require(script.Parent:WaitForChild("ActionWatch"))
 
 local KeepHud = {}
 
@@ -59,11 +67,10 @@ local function nameOf(userId: number): string
 	return if player then player.DisplayName else "A monster"
 end
 
+-- The attack the body really uses (its locked `atk`, else its monster's starter: Actor.attackOf).
 local function attackName(): string
 	local body = Session.player.Character
-	local monster = body and body:GetAttribute("mon")
-	local def = typeof(monster) == "string" and MonsterCatalog.get(monster) or nil
-	local attack = def and def.starterAttack and AttackCatalog.get(def.starterAttack)
+	local attack = if body then Actor.attackOfBody(body) else nil
 	return if attack then attack.displayName else "Attack"
 end
 
@@ -269,14 +276,23 @@ function KeepHud.mount(
 		end)
 	end
 
-	-- Actions: a row of night plaques (keyboard/gamepad) or touch buttons, rebuilt per mode.
+	-- Actions: a row of night plaques (keyboard/gamepad) or touch buttons, rebuilt per mode. Each
+	-- button carries an Ink/ActionCooldown dial over its icon; ActionWatch feeds every view.
 	local actions = Instance.new("Frame")
 	actions.Name = "Actions"
 	actions.BackgroundTransparency = 1
 	actions.Size = UDim2.fromScale(1, 1)
 	actions.Parent = frame
-	local grabLabel: TextLabel? = nil
-	local grabShape: Shapes.Shape? = nil
+
+	type Slot = {
+		shape: Shapes.Shape,
+		dial: ActionCooldown.Dial,
+		label: TextLabel,
+		cap: Glyphs.Cap?, -- keyboard and gamepad rows
+		touch: boolean,
+		carrying: boolean?, -- GrabThrow: the carrying look last painted
+	}
+	local slots: { [string]: Slot } = {}
 	local touchCleanups: { () -> () } = {}
 
 	local function clearActions()
@@ -284,22 +300,53 @@ function KeepHud.mount(
 			cleanup()
 		end
 		table.clear(touchCleanups)
+		table.clear(slots)
 		for _, child in actions:GetChildren() do
 			child:Destroy()
 		end
-		grabLabel, grabShape = nil, nil
 	end
 
 	local ICONS: { [string]: Icons.Name } =
 		{ GrabThrow = "rewards", MonsterAttack = "flame", Dash = "back" }
-	local function labelFor(id: string, carrying: boolean): string
+	local function labelFor(id: string, context: string?): string
 		if id == "GrabThrow" then
-			return if carrying then "Throw" else "Grab"
+			return context or "Grab"
 		elseif id == "MonsterAttack" then
 			return attackName()
 		end
 		return "Dash"
 	end
+
+	-- Paints one action's view on its button: the dial, the word (Grab ↔ THROW, the attack's own
+	-- name), the key cap, and the carrying look (pumpkin seal fill on touch, pumpkin edge on the
+	-- plaque). Not ready (cooling or disabled) mutes the word and dims the cap.
+	local function applyView(id: string, view: ActionCooldownView.View)
+		local slot = slots[id]
+		if not slot then
+			return
+		end
+		slot.dial.set(view)
+		local ready = ActionCooldownView.offered(view)
+		slot.label.Text = string.upper(labelFor(id, view.context))
+		slot.label.TextColor3 = if ready then Theme.text.onNight else Theme.text.onNightMuted
+		local cap = slot.cap
+		if cap then
+			cap.setDim(not ready)
+		end
+		local carrying = view.context ~= nil
+		if id == "GrabThrow" and slot.carrying ~= carrying then
+			slot.carrying = carrying
+			if not slot.touch then
+				slot.shape.setEdge(if carrying then Theme.accent.objective else Theme.line.moon, 2)
+			elseif carrying then
+				slot.shape.setFill(Theme.accent.objective)
+			else
+				slot.shape.setMaterial("candle")
+			end
+		end
+	end
+	local watch = ActionWatch.start(applyView)
+	table.insert(cleanups, watch.destroy)
 
 	local function buildActions(canvas: UiLayout.Canvas)
 		clearActions()
@@ -325,9 +372,16 @@ function KeepHud.mount(
 				)
 				icon.AnchorPoint = Vector2.new(0.5, 0.5)
 				icon.Position = UDim2.fromScale(0.5, 0.5)
+				-- The dial covers the seal's face: its rim rides just inside the seal's edge.
+				local dial = ActionCooldown.dial({
+					parent = shape.content,
+					face = if isGrab then "candle" else "night",
+					rim = 3,
+					zIndex = 2,
+				})
 				local label = Type.label({
 					parent = shape.holder,
-					text = labelFor(id, false),
+					text = labelFor(id, nil),
 					role = Theme.type.hudLabel,
 					color = Theme.text.onNight,
 					align = Enum.TextXAlignment.Center,
@@ -345,49 +399,63 @@ function KeepHud.mount(
 				button.Parent = shape.holder
 				button.MouseButton1Down:Connect(function()
 					Motion.pressIn(shape.holder)
+					watch.press(id :: ActionCooldownView.ActionId)
 				end)
 				button.MouseButton1Up:Connect(function()
 					Motion.pressOut(shape.holder)
 				end)
 				table.insert(touchCleanups, bindTouch(id, button))
-				if isGrab then
-					grabLabel, grabShape = label, shape
-				end
+				slots[id] = { shape = shape, dial = dial, label = label, cap = nil, touch = true }
 			end
-			return
-		end
-		local plaques = layout.actionRow :: { UiLayout.Rect }
-		for index, rect in plaques do
-			local id = InputGlyphs.ACTION_ROW[index]
-			local shape = Pieces.plaque(actions, UDim2.fromOffset(rect.w, rect.h), nil, nil, id)
-			Kit.place(shape.holder, rect)
-			local row = Instance.new("Frame")
-			row.BackgroundTransparency = 1
-			row.Size = UDim2.fromScale(1, 1)
-			row.Parent = shape.content
-			local pad = Instance.new("UIPadding")
-			pad.PaddingLeft = UDim.new(0, 8)
-			pad.PaddingRight = UDim.new(0, 10)
-			pad.Parent = row
-			Pieces.list(row, 8, true)
-			local cap = Glyphs.cap(row, id, 28)
-			cap.holder.LayoutOrder = 0
-			Icons.new(ICONS[id], 20, row, Theme.text.onNight).LayoutOrder = 1
-			local label = Type.label({
-				parent = row,
-				text = labelFor(id, false),
-				role = Theme.type.hudLabel,
-				size = 15,
-				color = Theme.text.onNight,
-				box = UDim2.fromScale(0, 1),
-				order = 2,
-				shadow = true,
-			})
-			label.AutomaticSize = Enum.AutomaticSize.X
-			if id == "GrabThrow" then
-				grabLabel, grabShape = label, shape
+		else
+			local plaques = layout.actionRow :: { UiLayout.Rect }
+			for index, rect in plaques do
+				local id = InputGlyphs.ACTION_ROW[index]
+				local shape = Pieces.plaque(actions, UDim2.fromOffset(rect.w, rect.h), nil, nil, id)
+				Kit.place(shape.holder, rect)
+				local row = Instance.new("Frame")
+				row.BackgroundTransparency = 1
+				row.Size = UDim2.fromScale(1, 1)
+				row.Parent = shape.content
+				local pad = Instance.new("UIPadding")
+				pad.PaddingLeft = UDim.new(0, 8)
+				pad.PaddingRight = UDim.new(0, 10)
+				pad.Parent = row
+				Pieces.list(row, 8, true)
+				local cap = Glyphs.cap(row, id, 28)
+				cap.holder.LayoutOrder = 0
+				-- The icon sits in a 36 px well; the cooldown dial rings it (FINAL_PASS_V1_1 §5).
+				local well = Instance.new("Frame")
+				well.Name = "Well"
+				well.BackgroundTransparency = 1
+				well.Size = UDim2.fromOffset(UiLayout.ACTION_DIAL, UiLayout.ACTION_DIAL)
+				well.LayoutOrder = 1
+				well.Parent = row
+				local icon = Icons.new(ICONS[id], 22, well, Theme.text.onNight)
+				icon.AnchorPoint = Vector2.new(0.5, 0.5)
+				icon.Position = UDim2.fromScale(0.5, 0.5)
+				local dial = ActionCooldown.dial({
+					parent = well,
+					rim = 2,
+					numeralSize = 16,
+					zIndex = 2,
+				})
+				local label = Type.label({
+					parent = row,
+					text = labelFor(id, nil),
+					role = Theme.type.hudLabel,
+					size = 15,
+					color = Theme.text.onNight,
+					box = UDim2.fromScale(0, 1),
+					order = 2,
+					shadow = true,
+				})
+				label.AutomaticSize = Enum.AutomaticSize.X
+				slots[id] = { shape = shape, dial = dial, label = label, cap = cap, touch = false }
 			end
 		end
+		-- Paint the new buttons with every action's current view at once.
+		watch.refresh()
 	end
 
 	local lastCanvas: UiLayout.Canvas? = nil
@@ -421,19 +489,12 @@ function KeepHud.mount(
 	-- Never a real key, so the first update always draws the plaque (even with no leader yet: "—").
 	local UNDRAWN = "<undrawn>"
 	local lastLeader = UNDRAWN
-	local lastAttack = attackName()
 	local function update()
 		if not alive then
 			return
 		end
-		-- The body's monster changed (The First Knock's Monster Hall pick): relabel the attack.
-		local attack = attackName()
-		if attack ~= lastAttack then
-			lastAttack = attack
-			if lastCanvas then
-				buildActions(lastCanvas)
-			end
-		end
+		-- (A new monster, The First Knock's Monster Hall pick, relabels the attack through
+		-- ActionWatch: the body's `mon` and `atk` are among what it watches.)
 		local rows = Session.json(folder, "Scores") or {}
 		local carrier = folder:GetAttribute("Carrier")
 		local endsAt = folder:GetAttribute("PhaseEndsAt")
@@ -490,12 +551,7 @@ function KeepHud.mount(
 		setFuse(o.fuse.stage, o.fuse.word)
 		-- Stage 3 is urgent but calm: the plaque edge turns warning; no flashing.
 		objective.setEdge(if o.fuse.urgent then Theme.state.danger else Theme.line.moon, 2)
-		if grabLabel then
-			grabLabel.Text = string.upper(if hud.carrying then "Throw" else "Grab")
-		end
-		if grabShape and grabShape.kind == "plaque" then
-			grabShape.setEdge(if hud.carrying then Theme.accent.objective else Theme.line.moon, 2)
-		end
+		-- Grab ↔ THROW follows the body's own (predicted) carry through ActionWatch, not this tick.
 		local event = KeepHudView.tipEvent(lastObjective, o)
 		lastObjective = o
 		if event then

@@ -44,6 +44,11 @@ UiLayout.FIT_MIN = 0.6
 UiLayout.FIT_MAX = 1.25
 UiLayout.SCALE_MIN = 0.8 -- the player's UI size setting
 UiLayout.SCALE_MAX = 1.4
+-- The action row's cooldown dial around each 22 px icon (FINAL_PASS_V1_1 §5: "cooldown ring 36").
+UiLayout.ACTION_DIAL = 36
+-- Action row plaques (Grab/Throw, the attack's own name, Dash): key cap 28 (Shift is the widest
+-- cap), the dial, the word in 15 px caps (RATTLE APART is the longest attack name).
+UiLayout.ACTION_ROW_WIDTHS = table.freeze({ 165, 228, 180 })
 
 -- The canvas scale for a viewport height and the player's UI size setting (UI/Kit.screen).
 function UiLayout.scale(viewportHeight: number, setting: number?): number
@@ -273,7 +278,7 @@ function UiLayout.hud(c: Canvas, buttonScale: number?): Hud
 	local seal = rect(c.w - mx - sealSize, stripY, sealSize, sealSize)
 	local tip = rect((c.w - 420) / 2, objective.y + objective.h + 12, 420, 40)
 	if not c.touch then
-		local widths = { 150, 190, 150 }
+		local widths = UiLayout.ACTION_ROW_WIDTHS
 		local h = 44
 		local rowW = widths[1] + widths[2] + widths[3] + 2 * gap
 		local x = c.w - mx - rowW

@@ -95,6 +95,9 @@ end
 export type Cap = {
 	holder: Frame,
 	set: (Mode) -> (),
+	-- Dims the cap while its action is not ready (cooling, disabled): the key is still the key, it
+	-- just does nothing yet. Survives mode changes.
+	setDim: (boolean) -> (),
 }
 
 -- A glyph cap `size` canvas pixels tall for a gameplay action (InputBindings id) or a menu glyph
@@ -165,6 +168,12 @@ function Glyphs.cap(parent: Instance, id: string, size: number, menu: boolean?, 
 		corner.CornerRadius = if mode == "gamepad" then UDim.new(1, 0) else UDim.new(0, 4)
 		text.Text = glyph.label or ""
 	end
+	local function setDim(dim: boolean)
+		key.BackgroundTransparency = if dim then 0.55 else 0
+		stroke.Transparency = if dim then 0.5 else 0
+		text.TextTransparency = if dim then 0.45 else 0
+		image.ImageTransparency = if dim then 0.55 else 0
+	end
 	holder.Parent = parent
 	if live ~= false then
 		local stop = Glyphs.watch(set)
@@ -172,7 +181,7 @@ function Glyphs.cap(parent: Instance, id: string, size: number, menu: boolean?, 
 	else
 		set(current)
 	end
-	return { holder = holder, set = set }
+	return { holder = holder, set = set, setDim = setDim }
 end
 
 return Glyphs
