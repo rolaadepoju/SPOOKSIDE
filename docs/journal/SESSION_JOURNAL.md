@@ -575,3 +575,27 @@ iPhone 17 Pro, iPhone 7 and iPad layouts. Screen ratings:
 Max Players = 1 needs a Creator Hub sign-in (Studio has no place settings; Tutorial servers are
 already reserved per player); feedback relay needs its deploy and secrets; no physical controller;
 eight clients exceed this machine's memory (1.6 GB free with four).
+
+## 2026-10-15 (afternoon): Presentation & Feel V2 (checkpoint 14:50)
+
+Branch `integration/full-production` (main untouched). Started at daf242e.
+
+- **Audio:** the owner's listening-sheet verdicts were recovered exactly (82/82 REVIEW sounds
+  approved, one take each; `assets/audio/audio_approval_2026-10-15.json`). All 82 chosen takes
+  uploaded to RolaWorks through Creator Hub (type Audio, group 446344096, verified 82/82; ids in
+  `assets/audio/audio_uploads_2026-10-15.json`) and wired through SoundRegistry (`--check` in CI).
+  Stock Roblox character sounds are muted on monsters. In Studio: all ids preload, cues play in
+  their SoundGroups, a 20-hover sweep plays 2 hovers. Not yet listened to in context by a human.
+- **Hero art imported under RolaWorks:** Hub Gate v2 (7 meshes, ServerStorage.HubKit), the Candle
+  Moon Mastery shrine (16 meshes, ReplicatedStorage.MasteryKit), Rewards V2 prints (coin, XP tag,
+  prize board), 12 re-cut lettering words (PLAY, READY, PLAY NEXT, JUMP IN, JOIN NOW, YOU'RE IN,
+  stamps, the Crooked Suburb map sign).
+- **Screens:** PLAY/READY lettering, map title v2 (TitleCard removed), Profile book v2 (Keeper,
+  Record, Candles), Rewards V2 prize board sequence, Mastery 3D shrine in the Locker, postmatch
+  band and ignition moment (13 review findings fixed).
+- **Live fixes:** the Hub Gate sank into the plaza (pivot) → e3b0105; Top 3 winner light too hot
+  for the Skeleton → 870b830. Tutorial Max Players = 1 set in Creator Hub (verified).
+- **Live First Knock run (fresh profile):** routing to The First Knock works; findings handed to a
+  fix agent: the pumpkin is easy to run past at GRAB, the camera sits behind the dash gate, the
+  Lit Fuse burst can throw the player over the yard fence, and arrival shows an unloaded void.
+- **Open:** feedback relay (needs the owner's Discord webhook + Cloudflare deploy); real controller.
