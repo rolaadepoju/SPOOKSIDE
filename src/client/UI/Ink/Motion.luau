@@ -250,6 +250,8 @@ end
 --   PAPER_SETTLE  slips and cards: drop in, flap past the lean, settle onto it
 --   WOOD_HEAVY    stands and plinths: rise with weight, a small knock, then still
 --   CANDLE_FLARE  candles: a quick flare up, a breath back down
+--   CANDLE_WAKE   an action ready again: its rim flares, the dial snaps a touch (Motion.candleWake;
+--                 Reduced Motion: a short fade)
 --   GHOST_GLIDE   the Ghost: a long, soft drift into place
 --   LIGHT_BOUNCE  small rewards and counters: Motion.squash
 Motion.PROFILES = table.freeze({
@@ -257,6 +259,7 @@ Motion.PROFILES = table.freeze({
 	"PAPER_SETTLE",
 	"WOOD_HEAVY",
 	"CANDLE_FLARE",
+	"CANDLE_WAKE",
 	"GHOST_GLIDE",
 	"LIGHT_BOUNCE",
 })
@@ -347,6 +350,31 @@ function Motion.candleFlare(flame: GuiObject, delay: number?)
 			TweenService:Create(scale, info(0.42, Enum.EasingStyle.Sine), { Scale = 1 }):Play()
 		end)
 	end)
+end
+
+-- CANDLE_WAKE: an action is READY AGAIN (UI/Ink/ActionCooldown). Small and once: the dial snaps
+-- 0.9 → 1 with a little overshoot (Ink Snap) while its rim flares candle-bright and settles on
+-- `rest`. Never a big flash. Reduced Motion: nothing moves, the rim just fades in. Reduced Flash:
+-- no brightening, the rim lands on its resting colour.
+function Motion.candleWake(dial: GuiObject, rim: UIStroke, rest: Color3)
+	local plan = Motion.plan("wake")
+	if plan.mode ~= "full" then
+		rim.Color = rest
+		rim.Transparency = 1
+		TweenService:Create(rim, info(plan.seconds), { Transparency = 0 }):Play()
+		return
+	end
+	local scale = Motion.scaleOf(dial)
+	scale.Scale = 0.9
+	TweenService:Create(scale, info(plan.seconds, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	rim.Transparency = 0
+	if Motion.flashAllowed() then
+		rim.Color = Theme.palette.candleBright
+		TweenService:Create(rim, info(plan.seconds * 2, Enum.EasingStyle.Sine), { Color = rest })
+			:Play()
+	else
+		rim.Color = rest
+	end
 end
 
 -- GHOST_GLIDE: a long soft drift sideways into place (the Ghost's own entrance).

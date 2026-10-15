@@ -34,6 +34,7 @@ below claims in-engine verification. §7 is the Studio checklist that still has 
 | Monster select (hero, one attack card, rail, READY) | `Screens/Match/MonsterSelect.luau`, `UX/MonsterSelectView` | `RequestLoadout`, `ReadyUp`; PICKED follows the body's `mon` |
 | Keep HUD (strip, objective, Lit Fuse, tips, actions) | `Screens/Match/KeepHud.luau`, `UX/KeepHudView` | `MatchState` Scores, Carrier, PhaseEndsAt (no ScoreTarget: Keep is timer-based since 2026-10-14); objective `fuse` |
 | Touch actions (right thumb) | `KeepHud` (InputBinding `UIButton` under each server-built InputAction) | `Settings.MobileButtonSize` |
+| Action cooldowns: READY or NOT READY on Dash, Grab/Throw and the Monster Attack (§8) | `UI/Ink/ActionCooldown` (dial + tracker), `Screens/Match/ActionWatch`, `UX/ActionCooldownView` | body `dCd`, `abCd`, `lockEnd`, stun/ragdoll/attack state; pumpkin `holder`, `locked`, `noGrab`; `GameplayInput.Enabled`; `Gameplay/Simulation.clock()` |
 | Top 3, Scoreboard, Rewards, choice | `Screens/Match/Postmatch.luau`, `UX/PostmatchView` | `MatchState.Results` (now with steals), `SpkData.Rewards` |
 | Through the Gate (same server) | `Screens/GateTransition.luau` | `CasualState` changes |
 | Router / Ranked / Custom travel card | `Screens/TravelCard.luau` (unchanged role) | staging pushes |
@@ -121,6 +122,7 @@ uploaded (no image upload without approval). Replacing it is data only: put the 
 | Winner halo (three rings) and the Curl sweep | `Match/Postmatch` (`winnerHalo: FINAL_ART_REQUIRED`) | the lit Blender podium stage |
 | Monster result poses (rest pose today) | Top 3 portraits (`CUSTOM_RESULT_ANIMATION_REQUIRED`) | FINAL_ANIMATION_REQUIRED per monster |
 | Title, objective and 3-2-1-GO cards (rounded ink slabs) | `Presentation/Cinematic/TitleCard` (TEMP_) | the Figma intro and countdown art |
+| Action cooldown dial: ink shroud, veil, rim, numeral badge | `Ink/ActionCooldown` (TempArt `cooldownDial`) | the exported cooldown ring + runtime UIGradient (FINAL_PASS_V1_1 §6) |
 
 ## 5. Discrepancies against the final-pass renders
 
@@ -133,7 +135,7 @@ uploaded (no image upload without approval). Replacing it is data only: put the 
 | Crooked edges, bites, perforations, chamfers, plates, stamps, focus glow are plain TEMP frames | BLOCKED BY FINAL ART |
 | Top 3 plinths, starburst, candle halo; podium is UI over ViewportFrames, not the Blender stage | BLOCKED BY FINAL ART |
 | Hub world tags at physical destinations (Locker wardrobe, notice board, Ranked gate) | BLOCKED BY FINAL ART (Blender props) |
-| Action cooldown ring on the Keep HUD actions | BLOCKED BY FINAL ART (exported ring); the `abCd` clock also needs a Studio check |
+| Action cooldown ring on the Keep HUD actions: built as a TEMP runtime dial on every action and input (§8); the clock question is answered (`Simulation.clock`) and still needs its Studio check | FIX NOW (done); the exported ring art is BLOCKED BY FINAL ART |
 | Icons (Curl, Coin, XP lantern, tab glyphs) are TEMP shapes | BLOCKED BY ASSET UPLOAD |
 | Curl wipe and transition monster line-up | BLOCKED BY ASSET UPLOAD |
 | Live-JIP ticket word is JOIN NOW (render: PLAY); next-round queue reads QUEUED (render: YOU'RE IN) | ACCEPTABLE RUNTIME ADAPTATION (the brief's copy set) |
@@ -198,3 +200,72 @@ test place) and save screenshots under `docs/ui/runtime-validation/studio-review
 6. Fonts: confirm the TEMP_FONT display face (Merriweather Heavy) and Builder Sans weights render (no fallback).
 
 Republishing the private dev places waited for this list (checks 1–3 and 5–6 run; 4 needs hardware).
+
+## 8. Action cooldowns: READY or NOT READY (2026-10-15)
+
+One data-driven system for Dash, Grab/Throw and the Monster Attack, on key caps, gamepad glyphs and
+touch seals alike. Headless gates pass; **nothing here has been seen in Studio yet** (the checklist
+below has to run).
+
+| Piece | Module | Role |
+|---|---|---|
+| View model (pure) | `src/shared/UX/ActionCooldownView.luau` | `input(id, facts)` applies the simulation's own rules; `step(memory, input)` returns the state, the remaining share, a final-seconds numeral and when to look again |
+| Dial + tracker | `src/client/UI/Ink/ActionCooldown.luau` | the radial wipe ON the icon (two UIGradient rotations tweened once per cooldown), rim, veil, numeral badge; `track` steps the model on events and at `nextCheck` only |
+| Watcher | `src/client/UI/Screens/Match/ActionWatch.luau` | reads the local body, the pumpkin and `GameplayInput.Enabled`; rebinds on respawn |
+| Clock | `Gameplay/Simulation.clock()` | the newest simulated frame's `time()` |
+| Candle Wake | `Ink/Motion.candleWake`, `UX/MotionPolicy` kind `wake` | READY AGAIN: rim flare + 0.9 → 1 snap; Reduced Motion: a 0.12 s rim fade; Reduced Flash: no brightening |
+
+**The clock.** `dCd` (Dash, `Config.DASH_COOLDOWN`), `abCd` (the attack's catalog `COOLDOWN`),
+`lockEnd` (re-grab lockout) and the pumpkin's `noGrab` are written inside the simulation step with
+its `time()`. The server and the predicting client share that clock frame for frame (prediction
+compares these attributes; the physics-authority spike measured zero mispredictions on dash
+cooldown runs), so the client compares them with `Simulation.clock()`, its newest simulated frame:
+right for a press it predicted and for a server snapshot alike. They are never compared with
+`GetServerTimeNow()` (MatchState's clock).
+
+**States.** READY · CONTEXT (Grab reads THROW while carrying) · PRESSED (≤ 0.25 s waiting for the
+simulation's answer) · COOLING (ink shroud wipes away clockwise; 6–8 s attacks show a small 3, 2, 1
+badge in their last three seconds, Dash never) · READY_AGAIN (0.45 s, the Candle Wake) · DISABLED
+(a press would do nothing: menu open, no body, pumpkin held by someone else, match not live, stun,
+ragdoll, hit-stop, the body's own attack, an attack `blocked` while carrying). A running cooldown
+always shows through a transient stun; a context block (the menu) veils it while it keeps running.
+
+**No flicker.** A cooldown end that moves by under 0.25 s is the same cooldown (re-timed, never
+restarted); one withdrawn within 0.5 s of its start was a refused prediction (back to READY, no
+wake); spam pressed during a cooldown never shows PRESSED; a cooldown first seen part-way shows its
+true share.
+
+**Specs.** `tests/ActionCooldown.spec.luau` (states, numeral, wake, reconciliation, each action's
+rules, Reduced Motion) and `tests/GameplayCooldowns.spec.luau`: the production per-actor step
+(`Simulation.stepActor`) on the server path refuses Dash and attack spam, starts and restores each
+cooldown (Werewolf, Witch, Ghost and Skeleton from the catalog), and the HUD offers each action in
+14 situations exactly when that step takes the press.
+
+### Studio checklist (action cooldowns)
+
+Build `rojo build production-test.project.json -o production-test.rbxlx`, play solo.
+
+1. **Clock** (Werewolf, keyboard): after Shift, run on the client
+   `require(game.ReplicatedStorage.Shared.Gameplay.Simulation).clock()` and read the body's `dCd`:
+   `dCd - clock()` must be ≈ 1.2 and fall to 0; the wipe must take ≈ 1.2 s, matching the next
+   accepted dash. Same with Q: `abCd - clock()` ≈ 7.
+2. **Desktop**, each monster (Werewolf 7 s, Witch 6 s, Ghost 6 s, Skeleton 8 s): the attack plaque's
+   36 px dial wipes clockwise from 12 o'clock, the Q cap and the name dim, a small 3 · 2 · 1 badge
+   in the last seconds, a small wake at the end. Mash Q and Shift during cooldowns: no extra
+   activations (server log), no flicker, no PRESSED during cooling. Labels fit their plaques
+   (RATTLE APART, THROW, SHIFT) at UI size 0.8 and 1.4.
+3. **Controller**: the same with Y / B / X glyph images dimming while not ready.
+   **REAL CONTROLLER TEST: NO** until hardware is attached.
+4. **Phone** (iPhone 17 Pro, iPhone SE, iPad emulation): the shroud covers each seal, its rim rides
+   inside the seal edge, the Grab seal turns pumpkin while carrying and reads THROW; taps during a
+   cooldown do nothing and never flash.
+5. **Carrying**: grab → THROW (pumpkin edge or fill); throw → Grab cools 0.6 s then wakes; let the
+   fuse burst → Grab cools 2 s for the carrier, 0.5 s for everyone else; another player carrying →
+   your Grab is veiled until it drops. Skeleton's attack while carrying drops the pumpkin.
+6. **Menu open**: open Settings mid-cooldown → every action veils (input is off), the wipe keeps
+   running underneath and is at the right place on close.
+7. **Respawn / out of bounds**: actions veil while there is no actor body, then come back READY on
+   the new body; a stun or ragdoll veils Dash and the attack until it ends.
+8. **Reduced Motion / Reduced Flash**: READY AGAIN is a short rim fade (nothing moves) / no bright
+   flare; the wipe itself still runs.
+9. **First Knock**: the Monster Hall pick relabels the attack and restores it to READY.

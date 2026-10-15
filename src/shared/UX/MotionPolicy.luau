@@ -24,6 +24,7 @@ export type Kind =
 	| "curl" -- the Through the Gate wipe
 	| "inkDarken" -- the one dark frame under a stamp
 	| "pulse" -- a looping glow (Lit Fuse stage 3 edge, Claim)
+	| "wake" -- READY AGAIN on an action (Candle Wake): its rim flares, the dial snaps a touch
 
 export type Mode = "full" | "fade" | "instant" | "none"
 
@@ -31,7 +32,7 @@ export type Plan = { mode: Mode, seconds: number }
 
 -- Movement that a cross-fade replaces under Reduced Motion.
 local FADES: { [string]: boolean } =
-	{ panel = true, modal = true, toast = true, reveal = true, curl = true }
+	{ panel = true, modal = true, toast = true, reveal = true, curl = true, wake = true }
 -- Movement whose end state applies at once.
 local INSTANT: { [string]: boolean } = {
 	press = true,
@@ -65,6 +66,7 @@ local FULL: { [string]: number } = {
 	curl = 0.35,
 	inkDarken = 1 / 30,
 	pulse = 1,
+	wake = 0.22,
 }
 
 function MotionPolicy.plan(kind: Kind, reducedMotion: boolean, reducedFlash: boolean): Plan

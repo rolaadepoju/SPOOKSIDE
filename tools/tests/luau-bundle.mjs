@@ -195,6 +195,21 @@ Vector3 = {
 	yAxis = v3(0, 1, 0),
 	zAxis = v3(0, 0, 1),
 }
+-- CFrame stand-in: a position and a facing only (what the gameplay state helpers read: the upright
+-- after a ragdoll, aim fallbacks). No rotation maths beyond lookAt.
+local function cframe(position, look)
+	return { Position = position, LookVector = look, UpVector = v3(0, 1, 0) }
+end
+CFrame = {
+	new = function(x, y, z)
+		local position = if type(x) == "table" then x else v3(x or 0, y or 0, z or 0)
+		return cframe(position, v3(0, 0, -1))
+	end,
+	lookAt = function(at, target)
+		local facing = target - at
+		return cframe(at, if facing.Magnitude > 0 then facing.Unit else v3(0, 0, -1))
+	end,
+}
 RaycastParams = {
 	new = function()
 		return {}
