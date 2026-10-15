@@ -43,7 +43,9 @@ return table.freeze({
 		StarCount = 1600,
 		CelestialBodiesShown = true,
 	}),
-	bloom = table.freeze({ Intensity = 0.55, Size = 22, Threshold = 1.7 }),
+	-- Threshold 1.7 -> 2.4 (lighting audit 2026-10-15): pale skins (Ghost, Skeleton) next to a
+	-- lantern crossed 1.7 and bloomed into a white halo; lamp glass and neon still bloom at 2.4.
+	bloom = table.freeze({ Intensity = 0.55, Size = 22, Threshold = 2.4 }),
 	grade = table.freeze({
 		Saturation = 0.06,
 		Contrast = 0.08,
