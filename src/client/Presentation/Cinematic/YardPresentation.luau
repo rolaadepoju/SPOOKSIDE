@@ -465,7 +465,13 @@ local function gradCollider(yard: Instance): BasePart?
 	return if found and found:IsA("BasePart") then found else nil
 end
 
+local gradOpen = false
+
 local function setGradGate(yard: Instance, open: boolean)
+	if gradOpen == open then
+		return
+	end
+	gradOpen = open
 	local gate = gates.Grad
 	if gate then
 		swingTo(gate, if open then GATE_ANGLE else 0, GATE_SECONDS)
