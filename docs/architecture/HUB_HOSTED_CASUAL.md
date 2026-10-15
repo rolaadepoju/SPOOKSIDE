@@ -132,8 +132,15 @@ corrupt refusal, profile-ready gating.
 
 ## 9. Keep the Pumpkin
 
-**Unchanged.** Same rules, scoring, fuse, burst, timer and score target as the dedicated runtime.
-The win condition did not change. Mockup copy such as "First to 2,000" is not an instruction.
+**Same rules as the dedicated runtime.** Hosting Casual in the Hub did not change Keep's rules,
+scoring, fuse, burst or timer.
+
+**Win condition changed separately (2026-10-14):** the score cap was removed by an explicit owner
+decision, and Keep the Pumpkin is now **timer-based**. Hold the pumpkin to earn points; when time
+runs out, the player with the highest score wins. No score ends the round: a round ends when the
+timer expires, when `/spk short` ends a private-dev test round, or for administrative/shutdown
+reasons. This applies to Hub-hosted and dedicated rounds alike ([[MODES_AND_MATCH_FLOW]] §3).
+Mockup copy such as "First to 2,000" is not an instruction.
 
 ## 10. What was retired from public Casual, what stays
 

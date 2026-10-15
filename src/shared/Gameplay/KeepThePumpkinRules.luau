@@ -28,8 +28,6 @@ Rules.state = {
 	fuse = LitFuse.new(),
 	scores = {} :: { [number]: number },
 	tracker = PossessionTracker.new(),
-	targetLogged = false,
-	winner = 0,
 }
 
 -- Scoring and the Lit Fuse run only while the match is Live. The match service closes the gate
@@ -64,8 +62,6 @@ function Rules.reset()
 	table.clear(state.scores)
 	LitFuse.reset(state.fuse)
 	state.tracker = PossessionTracker.new()
-	state.targetLogged = false
-	state.winner = 0
 end
 
 -- Context.hooks.released target: the objective lost its holder.
@@ -192,13 +188,7 @@ function Rules.step(now: number, deltaTime: number)
 	state.scores[holder] = (state.scores[holder] or 0) + deltaTime
 	PossessionTracker.tick(state.tracker, deltaTime)
 	Context.monsterCounters(Actor.monsterOf(carrier)).held += deltaTime
-	if not state.targetLogged and state.scores[holder] >= mode.SCORE_TARGET then
-		state.targetLogged = true
-		state.winner = holder
-		Context.log(
-			string.format("SCORE TARGET reached by %d (%s)", holder, Actor.monsterOf(carrier))
-		)
-	end
+	-- No score ends the round: Keep is timer-based (the match lifecycle ends Live on the clock).
 	if LitFuse.advance(fuse, deltaTime, rate, mode :: any) then
 		burst(carrier, now)
 	end

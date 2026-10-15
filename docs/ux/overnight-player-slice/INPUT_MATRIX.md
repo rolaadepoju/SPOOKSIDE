@@ -71,7 +71,7 @@ HUB-01                                         LS-01
 └──────────────────────────────────────────┘
 HUD-K                                          PM-40
 ┌──────────────────────────────────────────┐  ┌──────────────────────────────────────────┐
-│[Roblox]   [Lead 31][You 12]/45  2:10     │  │ Rewards summary (left)                   │
+│[Roblox]   [Lead 31][You 12]     2:10     │  │ Rewards summary (left)                   │
 │                                          │  │                                          │
 │            centre 60% × 60% clear        │  │                  Back to the Hub in 0:24 │
 │                                    [Atk] │  │               [Back to Hub] [Play again] │

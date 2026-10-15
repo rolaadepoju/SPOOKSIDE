@@ -60,9 +60,11 @@ Up to 16-player FFA. Source of the proven mechanics: `greybox/shared/Sim.luau` a
 - **Lit Fuse:** heat rises while held; at max the pumpkin bursts away and launches the carrier; earned score stays; the same player re-grabbing quickly restores their saved heat; a different player starts fresh. Strong visual/audio feedback, no numeric heat UI.
 - Contested grabs: closest wins; exact ties are a deterministic seeded coin flip.
 
-**TUNABLE (old 6–8 player values are starting points only):** score target, match timer, fuse time, fuse persistence, burst launch, throw speeds and charge, pickup protection, re-grab lockout, carrier knockback multiplier, OOB penalty, loose-pumpkin respawn time.
+**Win condition (LOCKED, owner decision 2026-10-14): timer-based.** Hold the pumpkin to earn points. When time runs out, the player with the highest score wins. There is **no score cap**: no score ends the round (the old `SCORE_TARGET = 45` was removed from `src/shared/Modes/KeepThePumpkin.luau`). A round ends only when the configured timer expires (240 s Live), when `/spk short` ends a private-dev test round, or for administrative/shutdown reasons. Results rank by final score at the timer; equal final scores share a rank ("=1"). The server's deterministic tie order (finishers, score, possession, forced drops, lower userId; `MatchResult.place`) is settlement and Ranked ordering only, not a gameplay victory rule. `MatchLifecycle` keeps a generic `scoreTarget` completion for possible future modes; Keep never uses it.
 
-**UNRESOLVED at 16 players:** whether one pumpkin is enough (the mode stays "one shared pumpkin" until testing says otherwise), and whether the score target scales with player count.
+**TUNABLE (old 6–8 player values are starting points only):** match timer, fuse time, fuse persistence, burst launch, throw speeds and charge, pickup protection, re-grab lockout, carrier knockback multiplier, OOB penalty, loose-pumpkin respawn time.
+
+**UNRESOLVED at 16 players:** whether one pumpkin is enough (the mode stays "one shared pumpkin" until testing says otherwise). (Whether a score target scales with player count is moot: Keep has no score target since 2026-10-14.)
 
 ## 4. Capture the Pumpkin (FUTURE)
 

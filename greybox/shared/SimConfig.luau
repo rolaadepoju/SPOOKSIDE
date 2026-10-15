@@ -69,7 +69,7 @@ return table.freeze({
 	BURST_NO_GRAB = 0.5, -- nobody can grab the pumpkin right after a burst
 	BURST_LOCKOUT = 2.0, -- the carrier who burst waits longer to re-grab
 	BURST_HEAVY = true, -- greybox question: is a heavy (ragdoll) burst better than a light one?
-	SCORE_TARGET = 45, -- logged when reached; there's no round flow in the greybox
+
 	CONTRIBUTION_WINDOW = 1.5, -- an ability used this recently "assisted" a possession gain
 
 	-- Monster abilities (the four launch monsters). The Sim reads attacks from the production

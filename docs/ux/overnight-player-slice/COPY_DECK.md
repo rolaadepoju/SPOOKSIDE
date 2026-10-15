@@ -168,12 +168,12 @@ Banned in every lesson string: "hit", "knock", "attack a scarecrow", "defeat", a
 
 | Key | String | Budget | Status |
 |---|---|---|---|
-| `hud.target` | / {target} | caption | NEW |
+| `hud.target` | n/a | n/a | RETIRED (2026-10-14: Keep is timer-based; the HUD shows the score alone, no denominator) |
 | `hud.you` | You | caption | NEW |
 | `hud.final` | Last 30 seconds! | stamp | NEW |
 | `hud.loose` | Loose! | stamp | NEW (world marker) |
 | `hud.carrying` | You have it! | stamp | NEW (first carry of a match) |
-| `tip.objective` | Hold the pumpkin to score. First to {target} wins. | banner | KEPT |
+| `tip.objective` | Hold the pumpkin to earn points. When time runs out, the highest score wins. | banner | **CHANGED** (2026-10-14: Keep is timer-based, no score target) |
 | `tip.scoring` | You're scoring! Keep away from them. | toast | KEPT |
 | `tip.lightHit` | Light hits can't knock it loose. | toast | KEPT |
 | `tip.heavyHit` | Heavy hits knock it loose! | toast | KEPT |

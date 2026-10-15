@@ -82,8 +82,8 @@ Status per step: **I** implemented, **S** specified only, **M** missing.
 | 7 | Transition | `Loading` 4 s, start spawns assigned | loading transition | I · M client |
 | 8 | Crooked Suburb intro | `Intro` 8 s; authored 5.6 s intro; late loaders join part-way | `MapPresentation` | I, STUDIO-VERIFIED · title cards TEMP |
 | 9 | Countdown | `Countdown` 3 s | 3-2-1, GO at `Live` | I · countdown card TEMP |
-| 10 | Match | `Live` ≤ 240 s or first to 45 s possession | Keep HUD | I server · **M HUD** |
-| 11 | End | `Ending` 1 s: result frozen, settlement on its own thread | `TIME!` / `WINS!` stamp | I · M stamp |
+| 10 | Match | `Live` 240 s, timer-based (2026-10-14): no score cap; when time runs out the highest score wins | Keep HUD | I server · **M HUD** |
+| 11 | End | `Ending` 1 s: result frozen, settlement on its own thread | `TIME!` stamp (Keep always ends on the timer) | I · M stamp |
 | 12 | Outro | `Outro` 5 s; authored 4.2 s | `MapPresentation` | I, STUDIO-VERIFIED |
 | 13 | Top 3 | `Podium` 7 s | `PM-10` podium (`UX/ResultsViews.topThree`) | I view model · **M wiring and client** |
 | 14 | Scoreboard | `Scoreboard` 6 s | `PM-20` | I view model · M |
@@ -101,10 +101,10 @@ Status per step: **I** implemented, **S** specified only, **M** missing.
 | 3 | Quick selection | Saved or default loadout resolved at once; may change once; staging `quickLoadout` 8 s | `JIP-01`: **Jump in as {monster}** / **Change** | I server · M client |
 | 4 | No shared intro interruption | Joiners get `JoinTransition` + `JoinInProgressOverlay` cues; the intro is never replayed for anyone | personal transition only | I cues (logged only) · **M client** |
 | 5 | Safe spawn | `SpawnResolver.pickSafe`: farthest from every actor and the pumpkin (protect radius 18) | `JIP-02` ink wipe | I · **spawn protection M** (2 s, ends on attack, dash or grab; TUNABLE) |
-| 6 | Personal "match already in progress" state | n/a | `JIP-03` 3 s banner: map, mode, `Match in progress · 2:10 left`, leader's progress | M |
+| 6 | Personal "match already in progress" state | n/a | `JIP-03` 3 s banner: map, mode, `Match in progress · 2:10 left`, leader's score (no target) | M |
 | 7 | Reward proration | Base XP/Coins × share of `Live` played; placement and objective not prorated; **absent** below max(min(30 s, match), 0.35 × match) played | `PM-35` withheld reason when absent | I |
 
-**Cut-off fix (C-59):** the Hub admits joiners until 30 s of `Live` remain, but a 240 s match needs 84 s of play to count. Recommendation: close Casual join-in-progress when the remaining `Live` time is below the participation threshold (0.35 × the match's `Live` length, 84 s today), so "if we let you in, you can earn". Because a match can also end early on the score target, `JIP-01` shows one line when the leader is past 75% of the target: `Late join: this one may end soon.` A LiveConfig change plus a small selection rule; no economy number changes.
+**Cut-off fix (C-59):** the Hub admits joiners until 30 s of `Live` remain, but a 240 s match needs 84 s of play to count. Recommendation: close Casual join-in-progress when the remaining `Live` time is below the participation threshold (0.35 × the match's `Live` length, 84 s today), so "if we let you in, you can earn". (An earlier version added a `JIP-01` line, `Late join: this one may end soon.`, when the leader passed 75% of the score target. Dropped 2026-10-14: Keep is timer-based and never ends early on score.) A LiveConfig change plus a small selection rule; no economy number changes.
 
 ## 7. First session: production state flow
 

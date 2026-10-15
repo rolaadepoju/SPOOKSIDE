@@ -92,7 +92,7 @@ Replicated during `Live` at ≤ 4 Hz, only when it changes (attributes on `Repli
 
 ```
 score = {
-  target = 45,                               -- KeepThePumpkin.SCORE_TARGET
+  -- no target: Keep is timer-based since 2026-10-14 (SCORE_TARGET removed; the HUD shows the score alone)
   leader = { userId, score },                -- score in seconds, 0.1 precision
   top = { { userId, score }, ... },          -- up to 4, ordered by the same rule as MatchResult.place
   -- every client also needs its own score; either the full list (≤ 16 entries) or a per-player
@@ -110,8 +110,8 @@ Pushed to every rostered player at `Ending` (frozen result) and per player once 
 
 ```
 results = {                                  -- at Ending, same for everyone
-  matchId, mode, map, completion,            -- completion: "timer" | "scoreTarget" | "aborted"
-  winnerUserId?,                             -- for "scoreTarget"
+  matchId, mode, map, completion,            -- completion: "timer" | "scoreTarget" | "aborted" (Keep: never "scoreTarget")
+  winnerUserId?,                             -- for "scoreTarget" (never set for timer-based Keep)
   topThree = ResultsViews.topThree(result),  -- + display names (players may have left)
   scoreboard = ResultsViews.scoreboard(result), -- + display names
   entrants = #result.entries,

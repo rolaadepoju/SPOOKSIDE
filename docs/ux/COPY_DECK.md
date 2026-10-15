@@ -65,7 +65,7 @@ Rules: second person, present tense; one idea per line; spooky flavour in **noun
 
 | Key | String |
 |---|---|
-| `tip.objective` | Hold the pumpkin to score. First to {target} wins. |
+| `tip.objective` | Hold the pumpkin to earn points. When time runs out, the highest score wins. |
 | `tip.scoring` | You're scoring! Keep away from them. |
 | `tip.lightHit` | Light hits can't knock it loose. |
 | `tip.heavyHit` | Heavy hits knock it loose! |
@@ -136,7 +136,7 @@ Rules: second person, present tense; one idea per line; spooky flavour in **noun
 | `jip.jumpIn` | Jump in as {monster} |
 | `jip.change` | Change |
 | `jip.overlay` | Match in progress · {time} left |
-| `jip.leader` | Leader {score} / {target} |
+| `jip.leader` | Leader {score} |
 | `ls.title` | Choose your monster |
 | `ls.ready` | READY |
 | `ls.change` | Change |

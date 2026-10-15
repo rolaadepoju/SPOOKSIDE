@@ -15,7 +15,6 @@ local phases = MatchLifecycle.DEFAULT_DURATIONS
 return table.freeze({
 	-- Match length (real config)
 	LIVE_SECONDS = KeepThePumpkin.MATCH_DURATION,
-	SCORE_TARGET = KeepThePumpkin.SCORE_TARGET,
 	PRE_SECONDS = phases.Loadout + phases.Locked + phases.Loading + phases.Intro + phases.Countdown,
 	POST_SECONDS = phases.Ending
 		+ phases.Outro

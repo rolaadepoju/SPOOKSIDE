@@ -66,7 +66,7 @@ Details: [[MONSTER_AND_ATTACK_EXPANSION]].
 
 | Mode | Format | Status |
 |---|---|---|
-| **Keep the Pumpkin** | Up to 16 FFA. Flagship. | LOCKED core rules, TUNABLE numbers |
+| **Keep the Pumpkin** | Up to 16 FFA. Flagship. Timer-based: hold the pumpkin to earn points; when time runs out, the highest score wins (no score cap, 2026-10-14). | LOCKED core rules, TUNABLE numbers |
 | **Capture the Pumpkin** | 8v8 team mode. Steal the enemy pumpkin, carry it home. | LOCKED direction, FUTURE build |
 | **Pumpkin Hoard** | 16 players; 4 teams of 4 is the working format. Collect, bank, steal, raid. | FUTURE, format UNRESOLVED |
 | Future modes | Plug into the shared mode framework | FUTURE |
@@ -145,4 +145,4 @@ These older assumptions are replaced by this blueprint. The old text stays in it
 | "PC and mobile support" | EA launch priorities | PC, mobile and console all first-class |
 | Maps for small player counts (120×120 greybox arena) | `greybox/shared/SimConfig.luau` | Dense 16-player playgrounds |
 | "No ranked mode and no skill-based matchmaking at Early Access" | PROJECT_STATE Decision 2 | Ranked is part of the product; its launch timing is part of the UNRESOLVED launch slice |
-| Score target 45 s, fuse 9 s | greybox | TUNABLE starting values only |
+| Score target 45 s, fuse 9 s | greybox | Fuse 9 s is a TUNABLE starting value only. Keep has **no score target** (removed 2026-10-14): the round runs to the timer and the highest score wins |

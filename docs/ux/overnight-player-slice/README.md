@@ -95,7 +95,7 @@ Only the ones that stop the player-facing loop from working as specified:
 
 1. **Tutorial attack objective (OPS-01).** The brief and the canonical contract say "Use your monster attack"; the runtime still completes the stage on `AttackHit`, which Ghost's Phase Glide can never produce (and nothing feeds the tutorial at all).
 2. **Results never reach the client (OPS-03).** The presentation architecture says the server publishes the frozen result; nothing does. Top 3, scoreboard, rewards, the winner stamp and the graduation beat have no data.
-3. **Keep HUD has no scores (OPS-04).** The HUD is specified with own score, leader and target; no score is replicated.
+3. **Keep HUD has no scores (OPS-04).** The HUD is specified with own score and leader (no target: Keep is timer-based since 2026-10-14); no score is replicated.
 4. **Lit Fuse heat is invisible to clients (OPS-05).** LOCKED strong heat feedback on the pumpkin; heat is server-only.
 5. **Settings never apply (OPS-08).** LOCKED accessibility settings must be honoured; the client never loads them, can only read them in the Hub and can only save them on Beginner/Match places (full replace).
 6. **B is both Back and Dash, with gameplay live under every menu (OPS-16).** The controller rule "B = back, always" cannot hold while gameplay input is ungated outside `Live`.

@@ -48,7 +48,7 @@ Reason codes in the tables below are the domain reasons; the client actually rec
 | Screen | Required data | Actions | Empty / error | Platform notes |
 |---|---|---|---|---|
 | **Customs** | your active Custom (public view), party follow target | create, join by code, follow party | empty: no Custom yet | Code shown large; no access code ever exists on the client |
-| **Create Custom** | allowed modes, maps per mode, ranges (players 2–16, round time, score target), toggles (Lit Fuse, abilities, spectators, join-in-progress, privacy, teams) | `CreateCustom(config)` | refusals: field problems from validation, `hostLimit`, `customsDisabled` | Steppers and toggles, not free-text numbers, so console works |
+| **Create Custom** | allowed modes, maps per mode, ranges (players 2–16, round time, score target; Keep is timer-based, so a Keep score target is not applied), toggles (Lit Fuse, abilities, spectators, join-in-progress, privacy, teams) | `CreateCustom(config)` | refusals: field problems from validation, `hostLimit`, `customsDisabled` | Steppers and toggles, not free-text numbers, so console works |
 | **Join Code** | none (text entry) | `JoinByCode(text)` | `invalidCode`, `notFound`, `expired`, `closed`, `friendsOnly`, `full`, `inProgress` | Unambiguous alphabet; on-screen keyboard friendly; dash optional |
 | **Party** | members, leader, pending invites with expiry, queue state | invite, accept, decline, leave, transfer, disband | errors `duplicateInvite`, `partyFull`, `partyBusy`, `inviteExpired`, `alreadyInParty`, `notLeader` | Invite list uses the Roblox friend picker where possible |
 

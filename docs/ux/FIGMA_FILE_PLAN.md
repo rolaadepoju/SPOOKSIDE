@@ -96,7 +96,7 @@ Ranked theme board · `RK-01` … `RK-16` · Queue chip on the HUD · `RK-20` �
 `LB-01` (Casual, Ranked) · Filters · Own row pinned · Empty and unavailable states · Hall of Haunts statue labels.
 
 ### 21 Match HUD: Keep the Pumpkin
-Score bar (up to 16 players: own score, leader, target) · Carrying state · Heat shown on the pumpkin only (references, LOCKED: no numeric heat) · Loose-pumpkin marker · Out-of-bounds reset · Last 30 s · Countdown 3-2-1/GO · `TIME!`/`WINS!` stamp · Touch layout at Small/Default/Large button sizes (P, Ps, T) · Gamepad and keyboard glyph hints · `JIP-03` overlay and `TIP-*` placement · Ranked variant · Reduced Flash variants.
+Score bar (up to 16 players: own score, leader; no target or denominator: Keep is timer-based since 2026-10-14) · Carrying state · Heat shown on the pumpkin only (references, LOCKED: no numeric heat) · Loose-pumpkin marker · Out-of-bounds reset · Last 30 s · Countdown 3-2-1/GO · `TIME!` stamp (Keep always ends on the timer) · Touch layout at Small/Default/Large button sizes (P, Ps, T) · Gamepad and keyboard glyph hints · `JIP-03` overlay and `TIP-*` placement · Ranked variant · Reduced Flash variants.
 
 ### 22 Match HUD: Capture (FUTURE)
 Placeholder frames: team score bar (shape + colour team indicators, LOCKED readability rule), flag/home states, carrier marker. Not designed until the mode is greenlit.

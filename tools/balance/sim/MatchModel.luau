@@ -78,16 +78,10 @@ function MatchModel.generate(rng: Rng.Rng, spec: Spec): (MatchResult.Result, num
 		total += w
 	end
 
-	-- The match ends at the score target or the timer, whichever comes first.
+	-- Keep is timer-based: every match runs to the clock (no score ends the round).
 	local held = Assumptions.HELD_SHARE
-	local topShare = 0
-	for index = 1, n do
-		topShare = math.max(topShare, weights[index] / total)
-	end
-	local toTarget = Assumptions.SCORE_TARGET / (held * topShare)
-	local live = math.min(Assumptions.LIVE_SECONDS, toTarget)
-	local completion = if toTarget < Assumptions.LIVE_SECONDS then "scoreTarget" else "timer"
-	live = math.floor(live + 0.5)
+	local live = math.floor(Assumptions.LIVE_SECONDS + 0.5)
+	local completion = "timer"
 
 	local entries = {}
 	for index, seat in seats do

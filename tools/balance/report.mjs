@@ -418,7 +418,7 @@ ${flags.length === 0 ? "None: every target is inside its range for this run." : 
 
 	out.push(`## Modelling assumptions (NEEDS TELEMETRY)
 
-From \`tools/balance/sim/Assumptions.luau\` and \`Archetypes.luau\`: match timing comes from the real lifecycle and mode config (live up to 240 s, score target 45 s, ~63 s of pre/post phases); queue and teleport time between matches 20/45/75 s (Beginner/Casual/Ranked); lobby sizes 6–12 (Beginner), 10–16 (Casual), 12–16 (Ranked); performance = skill + noise (sd 0.9); pumpkin held 75% of live time; per-match event rates for an average player: 3 grabs, 1.4 steals, 1.4 forced drops, 0.8 charged throws, 0.7 recoveries, 3 hits. Archetype play patterns (days per week, matches per day, claim diligence) are guesses. Replace each with Early Access telemetry before treating any number here as more than a starting point.
+From \`tools/balance/sim/Assumptions.luau\` and \`Archetypes.luau\`: match timing comes from the real lifecycle and mode config (Keep is timer-based: live runs the full 240 s, no score target since 2026-10-14; ~63 s of pre/post phases); queue and teleport time between matches 20/45/75 s (Beginner/Casual/Ranked); lobby sizes 6–12 (Beginner), 10–16 (Casual), 12–16 (Ranked); performance = skill + noise (sd 0.9); pumpkin held 75% of live time; per-match event rates for an average player: 3 grabs, 1.4 steals, 1.4 forced drops, 0.8 charged throws, 0.7 recoveries, 3 hits. Archetype play patterns (days per week, matches per day, claim diligence) are guesses. Replace each with Early Access telemetry before treating any number here as more than a starting point.
 `);
 
 	const dir = join(root, "docs", "balance");

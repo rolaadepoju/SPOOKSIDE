@@ -12,7 +12,8 @@ Screens here: `HUD-K` Keep HUD (with `TIP-*` and `JIP-03` slots) · `PM-01` Endi
 Server phases and default durations (`MatchLifecycle.DEFAULT_DURATIONS`, I). The UI reads `ReplicatedStorage.MatchState` `Phase` and `PhaseEndsAt` (server wall time) and never hardcodes a number below.
 
 ```
-Live ≤ 240 s by default (DevLiveSeconds off the platform: 40 s on the dev Beginner yard), or first carrier to 45 s
+Live 240 s by default (DevLiveSeconds off the platform: 40 s on the dev Beginner yard); timer-based
+                   since 2026-10-14: no score ends the round, the highest score at the timer wins
  → Ending 1 s      result frozen; settlement starts on its own thread      PM-01 stamp
  → Outro 5 s       Crooked Suburb outro (authored 4.2 s, then held black)  PM-05 chip
  → Podium 7 s                                                             PM-10 Top 3
@@ -35,16 +36,16 @@ Two runtime facts every results screen must handle:
 |---|---|
 | **Purpose** | Answer three questions at a glance, on a phone, mid-chaos: who has the pumpkin, who is winning and by how much, and how long is left. Everything else stays out of the way. |
 | **Player state** | Match phase `Live` (rostered, or joined in progress). Also shown, minimal, during `Countdown` (timer area shows 3-2-1, owned by the presentation cards). |
-| **Hierarchy** | 1. **Score strip** top-centre: the leader's portrait + score, the player's own score (always, highlighted), and the target `/ 45`; up to 3 rival pips. 2. **Time left** next to it (`2:10`); in the last 30 s it switches to its "final" state. 3. **Carrier state**: when the player carries, their own score chip glows objective orange and ticks; when someone else carries, that player's world marker (beacon, I) is the signal; when loose, a "Loose!" marker on the pumpkin (world space) and an edge arrow if off-screen. 4. Ability and dash cooldown rings on their buttons/glyphs. 5. Transient slots: `TIP-*` (top-centre under the strip, 3 s), `JIP-03` banner, out-of-bounds note. |
+| **Hierarchy** | 1. **Score strip** top-centre: the leader's portrait + score, the player's own score (always, highlighted), shown alone with no target denominator (Keep is timer-based since 2026-10-14); up to 3 rival pips. 2. **Time left** next to it (`2:10`); in the last 30 s it switches to its "final" state. 3. **Carrier state**: when the player carries, their own score chip glows objective orange and ticks; when someone else carries, that player's world marker (beacon, I) is the signal; when loose, a "Loose!" marker on the pumpkin (world space) and an edge arrow if off-screen. 4. Ability and dash cooldown rings on their buttons/glyphs. 5. Transient slots: `TIP-*` (top-centre under the strip, 3 s), `JIP-03` banner, out-of-bounds note. |
 | **Primary action** | Gameplay (no UI button is primary). |
 | **Secondary actions** | Settings overlay (pause-free) from the menu button / Start-adjacent binding; the game never pauses. |
-| **Copy** | `hud.timeLeft` "{time}" · `hud.final` "Last 30 seconds!" (stamp, once) · `hud.target` "/ {target}" · `hud.you` "You" · `hud.loose` "Loose!" · `hud.carrying` "You have it!" (first carry of a match only) · `hud.oob` "Fell off! You'll be right back." (= `tip.fell` on first occurrence) · tips `tip.*`. |
+| **Copy** | `hud.timeLeft` "{time}" · `hud.final` "Last 30 seconds!" (stamp, once) · ~~`hud.target` "/ {target}"~~ (retired 2026-10-14: Keep has no target) · `hud.you` "You" · `hud.loose` "Loose!" · `hud.carrying` "You have it!" (first carry of a match only) · `hud.oob` "Fell off! You'll be right back." (= `tip.fell` on first occurrence) · tips `tip.*`. |
 | **Error state** | Score data missing (publication not built or stale > 2 s): hide the strip's numbers and show only time left and the carrier markers; never show zeros that look real. Phase timer missing (`PhaseEndsAt` −1): hide the clock. Connection loss is Roblox's own screen. |
 | **Controller** | No focusable nodes in play. The settings overlay has its own contract (`ST-01`). Glyph hints on the attack/dash/grab glyph cluster show the active pad's glyphs (Y attack, B dash, X grab, A jump; `InputBindings`). |
 | **Landscape phone** | Score strip top-centre at ≤ 44 pt tall, inside the safe area and clear of Roblox's top-bar buttons; time left on the strip's right. Touch cluster bottom-right: Jump (largest), Dash left of it, Grab above-left (charge ring while held), Attack above (cooldown ring + attack icon); thumbstick bottom-left (dynamic origin). Centre 60% × 60% holds no persistent UI. `MobileButtonSize` scales the cluster (Small/Default/Large). Touch buttons are not bound today (`InputContexts` comment: bound by the production HUD, M). |
 | **Accessibility** | The player's own row is marked by outline + "You", not colour. Carrier = beacon + orange chip + a "carrying" icon (shape). Last-30 s state uses a stamp and a sound with a caption, no flashing; pulses ≤ 1 Hz. Lit Fuse heat is shown **only on the pumpkin** (LOCKED: no numeric heat UI). Reduced Flash: no full-strip flash on score changes, only the number stamp. Reduced Motion: numbers update without count-up. |
 | **Transition in / out** | In: `GO!` at `Live` (TEMP card today) → strip deals in (200 ms). Out: `Ending` → the strip freezes and fades under the `PM-01` stamp. |
-| **Runtime data** | Phase timer: `MatchState.PhaseEndsAt` during `Live` (I). Target: `KeepThePumpkin.SCORE_TARGET` = 45 (I, shared constant). Carrier: `workspace.Pumpkin` attribute `holder` (I, 0 = loose). **Per-player scores and the leader: M** (no attribute, no leaderstats, no remote; OPS-04). Attack cooldown: character attribute `abCd` changes on use (I) but is written in the server simulation's `time()`, not server wall time, so the ring runs locally for the attack's catalog `COOLDOWN` from the moment `abCd` changes (OPS-10). Fuse heat for the pumpkin's visual heat states: **M** (`LitFuse` state is server-only; OPS-05). |
+| **Runtime data** | Phase timer: `MatchState.PhaseEndsAt` during `Live` (I). Target: none (`KeepThePumpkin.SCORE_TARGET` removed 2026-10-14; Keep is timer-based). Carrier: `workspace.Pumpkin` attribute `holder` (I, 0 = loose). **Per-player scores and the leader: M** (no attribute, no leaderstats, no remote; OPS-04). Attack cooldown: character attribute `abCd` changes on use (I) but is written in the server simulation's `time()`, not server wall time, so the ring runs locally for the attack's catalog `COOLDOWN` from the moment `abCd` changes (OPS-10). Fuse heat for the pumpkin's visual heat states: **M** (`LitFuse` state is server-only; OPS-05). |
 | **Analytics** | Proposed `ux_tip_shown { tipId, matchIndex }`, `ux_first_possession { matchIndex, secondsIntoLive }` (server). |
 
 ### First-time tips (`TIP-*`) inside the HUD
@@ -59,7 +60,7 @@ Unchanged from [FTUE_AND_BEGINNER](../FTUE_AND_BEGINNER.md) §5 except: tips run
 |---|---|
 | **Purpose** | Make the end unmistakable in under a second and tell everyone *why* it ended. |
 | **Player state** | Phase `Ending` (1 s). Result frozen on the server; settlement started. |
-| **Hierarchy** | A stamp over the frozen frame: `TIME!` when `Completion == "timer"`; `WINNER!` with the winner's name on a second line when `Completion == "scoreTarget"`. Ink-plum darken behind (never white). |
+| **Hierarchy** | A stamp over the frozen frame: `TIME!` when `Completion == "timer"` (every Keep round: Keep is timer-based since 2026-10-14); `WINNER!` with the winner's name on a second line when `Completion == "scoreTarget"` (only for a future mode with a score target; Keep never completes this way). Ink-plum darken behind (never white). |
 | **Primary action** | None. |
 | **Secondary actions** | None. |
 | **Copy** | `pm.time` "TIME!" · `pm.winner` "WINNER!" · `pm.winnerName` "{name}" (second line) · fallback `pm.over` "MATCH OVER!" when the winner is not known. |
@@ -68,7 +69,7 @@ Unchanged from [FTUE_AND_BEGINNER](../FTUE_AND_BEGINNER.md) §5 except: tips run
 | **Landscape phone** | Stamp centred at `type/display-xl` (40 pt), name at `heading-m`, both inside the safe area. |
 | **Accessibility** | Reduced Flash: no darken frame, stamp only. Reduced Motion: stamp appears without overshoot. Sound (bell) has a caption with Subtitles on. |
 | **Transition in / out** | In: HUD freezes. Out: `Outro` starts the map outro; the stamp fades with the first cut. |
-| **Runtime data** | `MatchState.Completion` (I: `scoreTarget`/`timer`/`aborted`). Winner's user id: **M** (part of the results publication). |
+| **Runtime data** | `MatchState.Completion` (I: `scoreTarget`/`timer`/`aborted`; Keep publishes `timer`). Winner's user id: **M** (part of the results publication). |
 | **Analytics** | None client-side; server `match_completed` (I). |
 
 ## PM-05 Outro placement chip

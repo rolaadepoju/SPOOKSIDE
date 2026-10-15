@@ -67,7 +67,7 @@ return {
 		end
 	end,
 
-	["reaching the score target ends Live early"] = function()
+	["a mode that reports a score target can end Live early (Keep never does: it is timer-based)"] = function()
 		local state = MatchLifecycle.new("Casual", 0)
 		run(state, 0, 40, FULL)
 		Expect.equal(state.phase, "Live")

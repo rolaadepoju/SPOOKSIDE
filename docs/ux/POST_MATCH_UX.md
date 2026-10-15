@@ -20,7 +20,7 @@ Everything from the final whistle to the player's next decision: Ending → Outr
 
 | Step | Server phase / staging | Screen | Player can |
 |---|---|---|---|
-| Ending | `Ending` (`results`) | Gameplay freezes; `TIME!` or `{name} WINS!` stamp over the frozen frame (Ink Snap darken, never white) | n/a |
+| Ending | `Ending` (`results`) | Gameplay freezes; `TIME!` or `{name} WINS!` stamp over the frozen frame (Ink Snap darken, never white). Keep is timer-based since 2026-10-14, so a Keep round always shows `TIME!` | n/a |
 | Outro | `Outro` | The map's authored end event ([PRESENTATION_ARCHITECTURE](../architecture/PRESENTATION_ARCHITECTURE.md) §9b); UI hidden except a small placement chip `You placed 4th` from the frozen result | Skip to Top 3 (local) after 1 s |
 | Top 3 | `Podium` | `PM-10` | Skip to scoreboard (local) |
 | Scoreboard | `Scoreboard` | `PM-20` | Continue (local) |
@@ -41,7 +41,7 @@ Everything from the final whistle to the player's next decision: Ending → Outr
 | 1st | Strongest: camera favours it, its stamp is display-xl, its podium effect plays first. 2nd and 3rd still get their own moment (LOCKED) |
 | Your placement | If you're not in the Top 3, a small card bottom-right: `You placed 7th of 14` |
 | Fewer than 3 players | Empty podium steps stay dark (no fake entries) |
-| Ties | Placement comes from the frozen result (ties already resolved server-side); the UI never re-sorts |
+| Ties | Keep ranks by final score when time runs out (2026-10-14). Equal final scores share a rank: `=1` on the scoreboard, `You tied for 1st of 12`, tied slots marked on Top 3. The server's deterministic tie order (`MatchResult.place`) is kept for row order, settlement and Ranked only; it is not a gameplay victory rule. The UI never re-sorts |
 | Reduced Camera Motion | Fixed wide shot, no orbit |
 
 Never 16 separate hero animations (LOCKED).

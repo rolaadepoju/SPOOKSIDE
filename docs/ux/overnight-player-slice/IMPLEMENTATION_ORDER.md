@@ -20,7 +20,7 @@ Without these, the loop's screens can only show placeholders. In order of how mu
 | 0.1 | Crooked Suburb production loader + `MapCatalog` status `live` | PLAY (`casual.join` answers `MATCH_UNAVAILABLE` today) | [CANONICAL_STATE](../../reconciliation/CANONICAL_STATE.md) §20 | `casual.join` from the dev Hub lands on a Match server running Crooked Suburb |
 | 0.1b | Admit Casual arrivals in `Locked`…`Countdown` as joiners (quick loadout, no intro replay) | PLAY late in a loadout (today: silent bounce to the Hub) | [CONTRADICTIONS](CONTRADICTIONS.md) OPS-36 | A player who presses PLAY in the last seconds of a loadout plays that match |
 | 0.2 | Results publication at `Ending` + per-player rewards after settlement | `PM-01`, `PM-05`, `PM-10`, `PM-20`, `PM-30`, `PM-30g` | [COMPONENT_MAP](COMPONENT_MAP.md) §4.3 | Every rostered client receives Top 3, scoreboard (with names), completion, winner, and its own reward lines, level and Mastery changes; nothing for spectators; no `passXp` line without a pass |
-| 0.3 | Score snapshot during `Live` (≤ 4 Hz) | `HUD-K` score strip | §4.1 | Leader, own score and target readable on every client; ordering matches `MatchResult.place` |
+| 0.3 | Score snapshot during `Live` (≤ 4 Hz) | `HUD-K` score strip | §4.1 | Leader and own score readable on every client (no target: Keep is timer-based since 2026-10-14); ordering matches `MatchResult.place` |
 | 0.4 | Modal input suspension (client) or action gating outside `Live` (server) + pumpkin home at `Live` | Controller Back on every modal screen; fair starts | [CONTRADICTIONS](CONTRADICTIONS.md) OPS-16 | B on `LS-01`/`PM-40` never dashes; nobody starts `Live` holding the pumpkin |
 | 0.5 | Settings: `settings.get`/`settings.update` (merge) on every role, `AmbienceVolume`, client loader calling `PresentationSettings.set` | `ST-01`; every Reduced X check | §4.4 | A setting changed in the Hub persists and applies in the next match; Reduced Flash removes the Ink Snap grade in a match |
 | 0.6 | Pumpkin heat stage attribute | Lit Fuse heat on the pumpkin | §4.2 | Heat stages visible on every client; never shown as a number |
@@ -78,7 +78,7 @@ In build order; each is used by several slice screens.
 5. **Loading card** (`LD-01`/`LD-02`/`LD-04`, carved-eyes mark, flavour line, teleport GUI): every place change.
 6. **Card/Monster rail + hero stage**: `FTUE-02`, `LS-01`.
 7. **Card/Attack** (equipped, teaser): `LS-02`.
-8. **Keep HUD strip** (leader, own score, target, clock, carrier state) + **touch cluster**: `HUD-K`.
+8. **Keep HUD strip** (leader, own score, clock, carrier state; no target since 2026-10-14) + **touch cluster**: `HUD-K`.
 9. **Results stack** (`Row/Score`, stamps, reward lines with count-up and Reduced-motion variant): `PM-01…30`, `PM-30g`.
 10. **Toast/Banner/Inline error presenter** (one queue, max 3, per-platform positions): every error state.
 

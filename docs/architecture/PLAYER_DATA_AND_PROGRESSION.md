@@ -114,7 +114,7 @@ Settlement: `src/shared/Profile/MatchSettlement.luau` applies one frozen result 
 
 ## 8. Match result and history (LOCKED shape)
 
-The server freezes one `MatchResult` per match (`src/shared/Match/MatchResult.luau`, validated before freezing; Keep the Pumpkin builds it from the gameplay tracker in `Match/KeepThePumpkinResult`). It carries completion (`scoreTarget`, `timer`, `aborted`), the Beginner flag, and per player played seconds, participation and mode-specific counters (`modeStats`, summed per mode by the stat pipeline): `MatchId`, `MatchType`, `Mode`, `Map`, `SeasonId`, start/end time, and per player: placement, score, team, monster, attack, possession seconds, grabs, steals, forced drops, charged throws, bursts, participation flags.
+The server freezes one `MatchResult` per match (`src/shared/Match/MatchResult.luau`, validated before freezing; Keep the Pumpkin builds it from the gameplay tracker in `Match/KeepThePumpkinResult`). It carries completion (`scoreTarget`, `timer`, `aborted`; Keep is timer-based since 2026-10-14 and never completes on `scoreTarget`, which stays for possible future modes), the Beginner flag, and per player played seconds, participation and mode-specific counters (`modeStats`, summed per mode by the stat pipeline): `MatchId`, `MatchType`, `Mode`, `Map`, `SeasonId`, start/end time, and per player: placement, score, team, monster, attack, possession seconds, grabs, steals, forced drops, charged throws, bursts, participation flags.
 
 `MatchHistory` entries (capped, newest first): `MatchId`, `MatchType`, `Mode`, `Map`, `At`, `Placement`, `Score`, `Monster`, key objective stats, `RPDelta` (Ranked only).
 

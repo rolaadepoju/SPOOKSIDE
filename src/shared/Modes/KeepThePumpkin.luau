@@ -7,9 +7,9 @@
 -- final 16-player balance.
 
 return table.freeze({
-	-- Match (new, TUNABLE)
-	MATCH_DURATION = 240, -- seconds; the match also ends when someone reaches SCORE_TARGET
-	SCORE_TARGET = 45, -- greybox value (seconds of possession)
+	-- Match (new, TUNABLE). Timer-based (decision 2026-10-14): hold the pumpkin to earn points;
+	-- when time runs out the highest score wins. There is no score cap: no score ends the round.
+	MATCH_DURATION = 240, -- seconds
 
 	-- Grab and carry (greybox)
 	GRAB_RANGE = 7,

@@ -24,7 +24,7 @@
 --
 -- Published state (ReplicatedStorage.MatchState attributes): MatchId, MatchType, Mode, Map, Phase,
 -- PhaseEndsAt (server time; workspace:GetServerTimeNow on clients), Cue, Completion, Ready and
--- Present (loadout phase), ScoreTarget, Carrier; children: Scores (JSON, live possession scores)
+-- Present (loadout phase), Carrier; children: Scores (JSON, live possession scores)
 -- and Results (JSON: Top 3 and scoreboard from the frozen result). Each player's own reward
 -- breakdown is Player.SpkData.Rewards (JSON, after their settlement). All read-only.
 --
@@ -72,7 +72,6 @@ local RankedRoster = require(Shared.Matchmaking.RankedRoster)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
 local MatchMapRules = require(Shared.Matchmaking.MatchMapRules)
 local CasualMatchRegistry = require(Shared.Matchmaking.CasualMatchRegistry)
-local KeepThePumpkin = require(Shared.Modes.KeepThePumpkin)
 local Staging = require(Shared.Platform.Staging)
 local ResultsViews = require(Shared.UX.ResultsViews)
 local MatchResult = require(Shared.Match.MatchResult)
@@ -850,7 +849,7 @@ local function step()
 			elseif platformMatch or host then MatchMapRules.minPlayers(mode, matchType, live())
 			else mode.minPlayers,
 		allLoaded = true,
-		scoreTargetReached = KeepThePumpkinRules.state.winner ~= 0,
+		scoreTargetReached = false, -- Keep is timer-based: no score ends the round
 	}
 	if holdForSettlement(current, now) then
 		return
@@ -1191,7 +1190,6 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?, hubHost:
 	folder:SetAttribute("MatchType", matchType)
 	folder:SetAttribute("Mode", modeId)
 	folder:SetAttribute("Map", mapId)
-	folder:SetAttribute("ScoreTarget", KeepThePumpkin.SCORE_TARGET)
 	folder.Parent = ReplicatedStorage
 	published = folder
 	publish(nil)

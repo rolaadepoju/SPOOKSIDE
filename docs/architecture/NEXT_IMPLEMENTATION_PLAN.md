@@ -22,7 +22,7 @@ Done: `src/server/Match/MatchService` drives the lifecycle, locks loadouts (prof
 
 `src/server/Systems/MatchService.luau` owns one match per Match server:
 
-- holds the `MatchLifecycle` state and calls `advance` on Heartbeat with facts from the roster and `KeepThePumpkinRules.state.winner`;
+- holds the `MatchLifecycle` state and calls `advance` on Heartbeat with facts from the roster (Keep always reports `scoreTargetReached = false`: it is timer-based since 2026-10-14 and `KeepThePumpkinRules` no longer marks a winner);
 - on `Locked`: resolves every loadout (`Loadout.resolve` with ownership from the profile and `FeatureFlags.disabledSet`), writes `mon`/`atk`, assigns start spawns (`SpawnResolver.assign`);
 - on `Live`: enables input; on transitions publishes `{phase, phaseEndsAt, cue}` to clients;
 - on the settle transition: `KeepThePumpkinResult.build` → `MatchSettlement.settle` for every profile → save → analytics `match_completed` and `player_match_result`;

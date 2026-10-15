@@ -250,7 +250,7 @@ Lessons that only make sense with other players are taught **when they first bec
 
 | ID | Trigger (server-observed or HUD-local) | Copy (`tip.*`) | Visual cue |
 |---|---|---|---|
-| `TIP-01` | Map intro objective card in a Beginner match | `Hold the pumpkin to score. First to 45 wins.` (target from mode config) | The intro's objective card, Beginner variant |
+| `TIP-01` | Map intro objective card in a Beginner match | `Hold the pumpkin to earn points. When time runs out, the highest score wins.` (Keep is timer-based since 2026-10-14; no score target) | The intro's objective card, Beginner variant |
 | `TIP-02` | First time the player gains the pumpkin in a match | `You're scoring! Keep away from them.` | Score element glows |
 | `TIP-03` | First light hit taken while carrying (kept it) | `Light hits can't knock it loose.` | n/a |
 | `TIP-04` | First forced drop suffered (heavy hit) | `Heavy hits knock it loose!` | n/a |
