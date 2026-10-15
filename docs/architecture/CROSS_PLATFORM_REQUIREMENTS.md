@@ -20,6 +20,8 @@ Tags: **LOCKED** / **TUNABLE** / **FUTURE** / **UNRESOLVED**.
 - Actions use the Roblox **Input Action System** (`InputContext` / `InputAction` / `InputBinding`) under Server Authority, proven in the greybox (`greybox/server/init.server.luau`). Contexts are created per player on the server, as the Server Authority model requires.
 - All bindings come from one data table (`src/shared/Input/InputBindings.luau`) listing, per action, its keyboard keys, gamepad buttons and touch button slot. No `KeyCode` literals in gameplay code.
 - Touch buttons are bound to the same actions as keys and pad buttons. Their layout is Figma-owned; their **existence** is guaranteed by the binding table (every gameplay action has a touch slot).
+- Menus and gameplay never both take a button (`src/shared/UX/MenuInput.luau`, applied by `UI/Kit`): the Hub plaza keeps the gameplay actions off, a blocking menu turns each action off (gamepad B is Back there), and a menu never cuts a held press: an action held as the menu opens stays live until the player lets go, so a charged throw is thrown by its own release, never by a menu opening.
+- No engine Shift Lock: its default key is Left Shift, which is Dash. The game's own camera locks the cursor (§3a).
 - **UNRESOLVED:** throw aim assist strength per input method ([PROJECT_STATE.md](../../PROJECT_STATE.md) Decision 2: "Not locked yet"). The architecture keeps an `aimAssist` profile per input type so tuning never edits gameplay code.
 - **Rebinding (FUTURE):** stored in `Settings.Controls` as action → binding overrides, validated against the action list.
 
