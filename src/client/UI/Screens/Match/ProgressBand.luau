@@ -1,8 +1,10 @@
 --!strict
 -- The postmatch progress band under the haul: ACCOUNT progress on the left (level hex, XP tube,
--- the XP this match added) and the monster played's MASTERY on the right (its ten-candle shrine
--- warming by the Mastery XP this match added, and the candle-lit moment when a threshold was
--- crossed), split by an inked rule so the two never read as one bar. No Pass XP, no Battle Pass.
+-- the XP this match added) and the monster played's MASTERY on the right (the Candle Moon shrine's
+-- candle row, Ink/MasteryStage, warming by the Mastery XP this match added), split by an inked rule
+-- so the two never read as one bar. When this match lit a candle and the 3D kit is imported, the
+-- band opens the candle moment over the sheet (Screens/Match/MasteryMoment); without the kit the 2D
+-- row plays it in place. No Pass XP, no Battle Pass.
 --
 -- Built only from THIS match's saved result (SpkData.Rewards: UX/ResultsViews.forPlayer `account`
 -- and `mastery`, both written by settlement) through UX/PostmatchView.account and
@@ -24,7 +26,8 @@ local Ink = UI:WaitForChild("Ink")
 local Pieces = require(Ink.Pieces)
 local Type = require(Ink.Type)
 local Motion = require(Ink.Motion)
-local MasteryCandles = require(Ink.MasteryCandles)
+local MasteryStage = require(Ink.MasteryStage)
+local MasteryMoment = require(script.Parent.MasteryMoment)
 
 local ProgressBand = {}
 
@@ -174,13 +177,17 @@ function ProgressBand.render(
 		box = UDim2.fromOffset(columnW * 0.6, kickerH),
 		name = "Kicker",
 	})
-	local shrine = MasteryCandles.shrine({
+	local shrine = MasteryStage.new({
 		parent = column,
 		width = columnW,
 		height = ProgressBand.SHRINE_H,
 		position = UDim2.fromOffset(0, kickerH + 6),
+		monster = mastery.monster,
+		framing = "row",
+		labels = false,
+		interactive = false,
 		name = "Shrine",
-		lineSize = px(18),
+		px = px,
 	})
 	shrine.set(mastery.before)
 	local caption = Type.label({
@@ -197,15 +204,26 @@ function ProgressBand.render(
 		if not band.Parent then
 			return
 		end
-		local seconds = shrine.play(mastery)
-		task.delay(if Motion.reduced() then 0 else seconds, function()
+		local function settled()
 			if caption.Parent then
 				local after = mastery.after
 				caption.Text = mastery.addedText
 					.. "  ·  "
 					.. (if after.nextText then after.nextText else after.litText)
 			end
-		end)
+		end
+		if shrine.threeD and #mastery.newlyLit > 0 then
+			-- A new candle: the moment over the sheet, then the row shows where it ended.
+			MasteryMoment.open(root, mastery, function()
+				if band.Parent then
+					shrine.set(mastery.after)
+					settled()
+				end
+			end)
+			return
+		end
+		local seconds = shrine.play(mastery)
+		task.delay(if Motion.reduced() then 0 else seconds, settled)
 	end)
 	return height
 end

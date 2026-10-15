@@ -38,7 +38,7 @@ below claims in-engine verification. §7 is the Studio checklist that still has 
 | Touch actions (right thumb) | `KeepHud` (InputBinding `UIButton` under each server-built InputAction) | `Settings.MobileButtonSize` |
 | Action cooldowns: READY or NOT READY on Dash, Grab/Throw and the Monster Attack (§8) | `UI/Ink/ActionCooldown` (dial + tracker), `Screens/Match/ActionWatch`, `UX/ActionCooldownView` | body `dCd`, `abCd`, `lockEnd`, stun/ragdoll/attack state; pumpkin `holder`, `locked`, `noGrab`; `GameplayInput.Enabled`; `Gameplay/Simulation.clock()` |
 | Top 3, Scoreboard, Rewards, choice | `Screens/Match/Postmatch.luau`, `UX/PostmatchView` | `MatchState.Results` (now with steals), `SpkData.Rewards` |
-| Mastery candles (ten per monster, 2026-10-15) | `UI/Ink/MasteryCandles` (shrine + pips), `Screens/Hub/MasteryPanel` (Locker page), `Screens/Match/MasterySelectPips` (Monster Select), `Screens/Match/ProgressBand` (postmatch Account and Mastery progress), `UX/MasteryView` | `query.hub` `mastery`, `SpkData.Mastery` (snapshot), `SpkData.Rewards` `mastery` / `account` (settled before/after) |
+| Mastery candles (ten per monster, 2026-10-15; Mastery V2, the Candle Moon shrine, [mastery-shrine.md](../../art/mastery/mastery-shrine.md)) | `UI/Ink/MasteryStage` over `Presentation/Mastery/MasteryShrinePresenter` (3D shrine in a ViewportFrame; falls back to `UI/Ink/MasteryCandles` while `ReplicatedStorage.MasteryKit` is not imported), `Screens/Hub/MasteryPanel` (Locker page), `Screens/Match/MasterySelectPips` (Monster Select), `Screens/Match/ProgressBand` (postmatch Account and Mastery progress) + `Screens/Match/MasteryMoment` (the candle ignition over the sheet), `UX/MasteryView`, `UX/MasteryShrineView` | `query.hub` `mastery`, `SpkData.Mastery` (snapshot), `SpkData.Rewards` `mastery` / `account` (settled before/after) |
 | Through the Gate (same server) | `Screens/GateTransition.luau` | `CasualState` changes |
 | Router / Ranked / Custom travel card | `Screens/TravelCard.luau` (unchanged role) | staging pushes |
 
@@ -124,7 +124,7 @@ uploaded ids in `assets/ui/ui_art.json` and `src/client/UI/Ink/Art.luau` (ui-sta
 | Hero candle pool, attack icon tile, reward tape, checkbox, stub stamp | MonsterSelect, Pieces, Postmatch, Books, GateTicket | exported art |
 | Curl wipe on Through the Gate | `GateTransition` (ink scrim fade) | Curl sprite sheet |
 | Display typeface (TEMP_FONT: Merriweather Heavy) | `Shared/UX/Typography.DISPLAY` (the one definition) | the custom SPOOKSIDE Display face ([SPOOKSIDE_DISPLAY_TYPEFACE](../SPOOKSIDE_DISPLAY_TYPEFACE.md)) |
-| Reward prizes: XP receipt slip, Coin token on a tag, Mastery doorway with a candle tag, Pass rosette | `Match/Postmatch` `rewardArtifact` (TempArt `…: FINAL_ART_REQUIRED`) | exported prints |
+| Reward prizes: XP receipt slip, Coin token on a tag, Mastery pocket Candle Moon (portrait before the moon, crescent cradle, one lit candle, amount on the plaque), Pass rosette | `Match/Postmatch` `rewardArtifact` (TempArt `…: FINAL_ART_REQUIRED`) | exported prints |
 | Mastery candles (wax, drips, wick, flame, halo, V / X collars, shelf, pips) and the progress band rule | `Ink/MasteryCandles` (TempArt `masteryCandle` / `masteryShrine` / `masteryPips: FINAL_ART_REQUIRED`), `Match/ProgressBand` (`inkRule`) | exported candle prints; the states and beats stay |
 | Winner halo (three rings) and the Curl sweep | `Match/Postmatch` (`winnerHalo: FINAL_ART_REQUIRED`) | the lit Blender podium stage |
 | Monster result poses (rest pose today) | Top 3 portraits (`CUSTOM_RESULT_ANIMATION_REQUIRED`) | FINAL_ANIMATION_REQUIRED per monster |
@@ -289,6 +289,8 @@ Build `rojo build production-test.project.json -o production-test.rbxlx`, play s
 9. **First Knock**: the Monster Hall pick relabels the attack and restores it to READY.
 
 ## 9. Mastery candles: Studio checklist (2026-10-15, mostly not yet run)
+
+> **Mastery V2 (2026-10-15):** the Locker page, the postmatch band and the candle moment now use the Candle Moon shrine (3D, `UI/Ink/MasteryStage`). The Locker page drops the portrait column and the epithet/attack line; it shows only MASTERY + name, "N / 10 candles", the way to the next candle and MASTERED over the scene. Its own Studio checklist is in [docs/art/mastery/mastery-shrine.md](../../art/mastery/mastery-shrine.md). Until `ReplicatedStorage.MasteryKit` is imported, every surface keeps the 2D candles below, so the checks below still apply to that fallback.
 
 Run so far (Studio, 2026-10-15): `/spk test-mastery` answered "MASTERY: WITCH 1/10 candles (500 XP)". The Locker Mastery page and the postmatch Mastery band (it needs a scored round) have not been seen yet.
 
