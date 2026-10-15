@@ -392,6 +392,16 @@ lantern("lamp_gate_n", 50, 0, -16, 1)
 lantern("lamp_gate_s", 50, 0, 16, 1)
 lantern("lamp_patch_w", -6, 0, 55, 1)
 lantern("lamp_patch_e", 6, 0, 55, 1)
+-- Back-lane lamps (lighting audit 2026-10-15): the spawns sit on the outer lanes, which read
+-- near-black in play; one lamp between each district's spawn pairs, just outside the 14-wide lane.
+lantern("lamp_back_n1", -36, 0, -101.5, 1)
+lantern("lamp_back_n2", 36, 0, -101.5, 1)
+lantern("lamp_back_s1", -36, 0, 101.5, 1)
+lantern("lamp_back_s2", 36, 0, 101.5, 1)
+lantern("lamp_back_e1", 101.5, 0, -54, 1)
+lantern("lamp_back_e2", 101.5, 0, 54, 1)
+lantern("lamp_back_w1", -101.5, 0, -52.5, 1)
+lantern("lamp_back_w2", -101.5, 0, 52.5, 1)
 lantern("lamp_terrace_w", -14, 5, -46, 2)
 lantern("lamp_terrace_e", 14, 5, -46, 2)
 for i = 1, 8 do
