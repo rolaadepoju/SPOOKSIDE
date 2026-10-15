@@ -13,6 +13,8 @@
 --             DevLevelProfile: the speaker's own profile, guarded like the tutorial tools)
 --   tutorial-status / tutorial-reset / tutorial-complete   The First Knock's dev tools
 --             (Profile/DevTutorialProfile: the speaker's own profile, guarded like test-level5)
+--   test-fresh  makes the speaker's own profile a never-played one for routing, The First Knock,
+--             the roster and graduation (Profile/DevFreshProfile, guarded like the tutorial tools)
 --   test-mastery / test-mastery-near / test-mastery-reset   the Mastery candles dev tools
 --             (Profile/DevMasteryProfile: the speaker's own profile and saved monster, guarded like
 --             the tutorial tools)
@@ -24,6 +26,7 @@
 --             or other players' data.
 
 local Server = script.Parent.Parent
+local DevFreshProfile = require(Server.Profile.DevFreshProfile)
 local DevLevelProfile = require(Server.Profile.DevLevelProfile)
 local DevMasteryProfile = require(Server.Profile.DevMasteryProfile)
 local DevTestProfile = require(Server.Profile.DevTestProfile)
@@ -33,6 +36,7 @@ export type Command =
 	{ kind: "status" }
 	| { kind: "level5" }
 	| { kind: "level", level: number }
+	| { kind: "fresh" }
 	| { kind: "short" }
 	| { kind: "tutorial", action: DevTutorialProfile.Action }
 	| { kind: "mastery", action: DevMasteryProfile.Action }
@@ -82,7 +86,7 @@ DevCommands.INTENTS = table.freeze({
 })
 
 DevCommands.HELP = "SPK commands: /spk status, /spk test-level2, /spk test-level3, "
-	.. "/spk test-level4, /spk test-level5, /spk short, /spk tutorial-status, "
+	.. "/spk test-level4, /spk test-level5, /spk test-fresh, /spk short,/spk tutorial-status, "
 	.. "/spk tutorial-reset, /spk tutorial-complete, /spk test-mastery, "
 	.. "/spk test-mastery-near, /spk test-mastery-reset, /spk help"
 DevCommands.SHORT_SECONDS = 20 -- `/spk short`: the running Live phase ends this soon
@@ -111,6 +115,8 @@ function DevCommands.parse(text: string): Command
 		return { kind = "level5" }
 	elseif DevLevelProfile.COMMANDS[word] then
 		return { kind = "level", level = DevLevelProfile.COMMANDS[word] }
+	elseif word == DevFreshProfile.COMMAND then
+		return { kind = "fresh" }
 	elseif word == "short" then
 		return { kind = "short" }
 	elseif DevTutorialProfile.COMMANDS[word] then

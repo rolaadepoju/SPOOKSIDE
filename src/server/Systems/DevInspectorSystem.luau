@@ -26,7 +26,9 @@
 -- except `/spk test-level5`: it hands the speaker's own profile to Profile/DevTestProfile, which
 -- has its own guards (live dev-universe server, `dev` store, allow-listed UserId, owned session)
 -- and raises the level to 5 for the Router → Hub test; `/spk test-level2|3|4`
--- (Profile/DevLevelProfile) for the launch roster's unlock path; and `/spk tutorial-reset` /
+-- (Profile/DevLevelProfile) for the launch roster's unlock path; `/spk test-fresh`
+-- (Profile/DevFreshProfile, the same guards as the tutorial tools) for replaying the
+-- brand-new-player path with the speaker's own profile; and `/spk tutorial-reset` /
 -- `tutorial-complete` (Profile/DevTutorialProfile, the same guards; Studio only with
 -- session-memory profiles) for replaying The First Knock; and `/spk test-mastery`,
 -- `test-mastery-near` / `test-mastery-reset` (Profile/DevMasteryProfile, the same guards) for
@@ -43,6 +45,7 @@ local Server = script.Parent.Parent
 local DevCommands = require(Server.Dev.DevCommands)
 local MatchService = require(Server.Match.MatchService)
 local HubCasualHost = require(Server.Casual.HubCasualHost)
+local DevFreshProfile = require(Server.Profile.DevFreshProfile)
 local DevLevelProfile = require(Server.Profile.DevLevelProfile)
 local DevMasteryProfile = require(Server.Profile.DevMasteryProfile)
 local DevTestProfile = require(Server.Profile.DevTestProfile)
@@ -277,6 +280,15 @@ local function onCommand(source: TextSource, text: string)
 			port = ProfileService.port(),
 			log = print,
 		}, player.UserId, command.level)
+		reply(player, result.summary)
+	elseif command.kind == "fresh" then
+		local result = DevFreshProfile.run({
+			studio = RunService:IsStudio(),
+			gameId = game.GameId,
+			storeName = ProfileService.adapterName(),
+			port = ProfileService.port(),
+			log = print,
+		}, player.UserId)
 		reply(player, result.summary)
 	elseif command.kind == "tutorial" then
 		local result = DevTutorialProfile.run({

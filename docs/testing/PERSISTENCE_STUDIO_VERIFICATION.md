@@ -170,6 +170,25 @@ It uses the normal path: `ProfileService.port().update` on the owned session, th
 
 **Published place check (2026-10-14).** All four dev places were republished from `24eaa12` and reopened from Roblox. Each reads `ChatVersion = TextChatService` and contains `Dev/DevCommands` and `DevChatController`. Router and Hub have no map and no `DevTestMap`; Beginner and Match have `DevTestMap`. `STUDIO_MODE = "memory"` and no persistence attribute in all four. Every place's creator is Group RolaWorks (446344096). Manage Audience still reads "Only available to you and your collaborators". Nothing was released, no products or monetization were added, no assets were uploaded and no Robux were spent.
 
+## Dev command: `/spk test-fresh` (replay the brand-new-player path)
+
+The developer's dev profile is already Level 5+, graduated and owns all four launch monsters (legacy grant), so the new-player path can't be replayed with it. `/spk test-fresh` (`Profile/DevFreshProfile`, dispatched by `Systems/DevInspectorSystem`) makes **the speaker's own** profile look like a player who has never played, for the parts that routing, The First Knock, the roster and graduation read. It takes no argument and has the same guards as `/spk tutorial-reset` (`DevTutorialProfile.refusal`): Studio only with session-memory profiles, or a live server of universe 10770745836 on the `dev` scope for an allow-listed developer. It then needs a ready, writable profile owned by this server. The change goes through `port().update` on the owned session and `port().commit`, and is reported as saved only after the commit returns true. The server log line is `[DevTest] test-fresh for <id>: <every changed field>; ... saved (durable)`.
+
+| Changes | Kept |
+|---|---|
+| `Progression` → Level 1, XP 0, LifetimeXP 0. LifetimeXP is reset too, so it stays consistent with the level (any XP earned later adds up the normal way). | Coins and currencies, every ledger key except `tutorial:v1` (purchases, match settlements), Robux-related data |
+| `Beginner.Graduated` → false, `GraduatedAt` → 0 (the only graduation record: "pending" is derived from the level, so reaching Level 5 again graduates again) | `Beginner.MatchesPlayed`, stats, match history |
+| Every launch monster removed from `Inventory.Monsters` and `Roster.Unlocked` (starter, level choices, legacy); `Roster.Grandfathered` → false. The profile stays at the current schema version, so migration 3 (the legacy grant of all four) never runs on it again | Non-launch monsters, attacks, skins, cosmetics |
+| `Loadout.Monster/Attack/Skin` → default (none) | `Loadout.PerMonster`, equipped cosmetics |
+| `Onboarding.devReset`, exactly as `/spk tutorial-reset`: tutorial versions 0, first monster cleared, not grandfathered, the `tutorial:v1` ledger key removed (the welcome reward can be paid again) | Ranked, Battle Pass, daily/playtime rewards, challenges, `Tutorial` (TutorialFlow), Settings, **Monster Mastery** |
+
+After leaving and rejoining, the Router sends the profile to The First Knock; the Monster Hall pick is the starter-only grant; the welcome reward pays again; Level 2/3 choices and the Level 4 unlock follow; and reaching Level 5 is "graduation pending" again. Replies: `FRESH PROFILE SAVED (coins/Mastery kept) — LEAVE AND REJOIN`, `ALREADY FRESH, NOTHING CHANGED — LEAVE AND REJOIN`, `FRESH PROFILE NOT SAVED YET. Run /spk test-fresh again.` and `FRESH PROFILE REFUSED: <safe reason>. Nothing changed.`
+
+| Level | Evidence |
+|---|---|
+| HEADLESS VERIFIED | `tests/DevFresh.spec.luau`: on a veteran profile (pre-roster save loaded through the migrations, Level 7, graduated, all four legacy) the profile becomes Level 1 with no launch monster, needs the tutorial, routes to the Tutorial; the tutorial pick then grants only the starter and pays the welcome reward again; Level 5 later is graduation pending and completes; coins, purchases, Ranked, Battle Pass, stats and Mastery unchanged; a `ProfileMigrations.load` round trip does not re-grant the four; every guard refuses without changing anything; an unconfirmed commit is never reported as saved |
+| STUDIO / LIVE | Not run yet |
+
 ## Not performed (and why)
 
 - **Most of the live game server checks**: Router → Hub, Hub → Match, Match → Hub teleports, party/reconnect context, TeleportData validation in flight, live Beginner/Hub arrival. TeleportService does not run in Studio and live servers start only for a connected Roblox client; control of the Roblox Player was not granted in this session. The only live game server evidence is the developer's own session above (Router → Beginner, pre-fix build). Routing decisions were observed in Studio (a Level-1 profile on the Hub was routed to Beginner; the teleport fails in Studio as expected); destination allow-listing and forged destinations are HEADLESS VERIFIED (`PlaceDirectory.spec`, `PlatformSecurity.spec`).
