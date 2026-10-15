@@ -599,3 +599,9 @@ Branch `integration/full-production` (main untouched). Started at daf242e.
   fix agent: the pumpkin is easy to run past at GRAB, the camera sits behind the dash gate, the
   Lit Fuse burst can throw the player over the yard fence, and arrival shows an unloaded void.
 - **Open:** feedback relay (needs the owner's Discord webhook + Cloudflare deploy); real controller.
+- **15:30 checkpoint:** First Knock fixes verified live (arrival loaded, outline, camera push-in,
+  burst stays in the yard). Store prototype (flag off, no purchase path) and launch-art candidates
+  merged. 4-client Studio test: server 59.9 Hz, focused client 60 fps at ≈ 1 GB, results viewports
+  torn down on the next round ([PERF_MULTICLIENT_2026-10-15](../testing/PERF_MULTICLIENT_2026-10-15.md));
+  8 clients do not fit in RAM. Owner design correction received: the Yard becomes a Hub-like
+  social space (no auto-queue); in progress.
