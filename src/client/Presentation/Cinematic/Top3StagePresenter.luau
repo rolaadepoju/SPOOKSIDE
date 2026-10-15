@@ -37,6 +37,7 @@ local MonsterPresentation = require(Presentation:WaitForChild("MonsterPresentati
 local PresentationRegistry = require(Presentation:WaitForChild("PresentationRegistry"))
 local PresentationSettings = require(Presentation:WaitForChild("PresentationSettings"))
 local CinematicCamera = require(script.Parent:WaitForChild("CinematicCamera"))
+local AudioPlayer = require(Presentation:WaitForChild("Audio"):WaitForChild("AudioPlayer"))
 
 local Top3StagePresenter = {}
 
@@ -448,6 +449,11 @@ local function reveal(state: Live, model: Model, entry: Top3StageView.Cast, spot
 		return
 	end
 	local reduced, noFlash = settings()
+	-- The monster's result pose sting as it takes its plinth (Reduced Motion reveals everyone at
+	-- once, so only the winners' sound then).
+	if not reduced or entry.winner then
+		AudioPlayer.monster(entry.monster, "ResultPose")
+	end
 	local placeAttachment = floorOf(model):FindFirstChild("Place" .. entry.plinth) :: Attachment
 	local skin, root = figure(entry, state.folder)
 	if skin and root then

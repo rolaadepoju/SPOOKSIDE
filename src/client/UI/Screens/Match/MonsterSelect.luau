@@ -476,6 +476,7 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 			end
 			drawRail()
 			sendSelection()
+			AudioPlayer.monster(current, "Select") -- AUDIO HOOK: the monster's own pick sting
 			local card = current and cards[current]
 			if card then
 				Focus.start(card.hit) -- the redrawn card keeps the controller's focus

@@ -47,8 +47,19 @@ local Top3StagePresenter = require(
 		:WaitForChild("Top3StagePresenter")
 )
 local Top3StageView = require(UX:WaitForChild("Top3StageView"))
+local AudioPlayer = require(
+	UI.Parent:WaitForChild("Presentation"):WaitForChild("Audio"):WaitForChild("AudioPlayer")
+)
 
 local Postmatch = {}
+
+-- The sound each reward slip makes as its amount starts counting up (Shared/Audio/SoundRegistry).
+local GAIN_SOUND: { [string]: string } = {
+	coins = "Rewards_Coin",
+	xp = "Rewards_XP",
+	passXp = "Rewards_XP",
+	mastery = "Rewards_Score",
+}
 
 export type Mounted = { frame: Frame, destroy: () -> (), enableChoice: (() -> ())? }
 
@@ -1028,6 +1039,10 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 			local target = tile.amount
 			local lean = SLIP_LEAN[tile.kind] or 0
 			Motion.paperSettle(artifact, lean, (index - 1) * 0.2, function()
+				local gain = GAIN_SOUND[tile.kind]
+				if gain and target > 0 then
+					AudioPlayer.play(gain)
+				end
 				Motion.count(amountSlot, 0, target, function(n: number)
 					local text = string.format("+%d", math.floor(n + 0.5))
 					set(text)
@@ -1042,6 +1057,7 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 			end)
 		end
 		if view.levelUp then
+			AudioPlayer.play("Rewards_LevelUp") -- masks the stamp's own sound
 			Pieces.stamp({
 				parent = tiles,
 				text = "Level " .. view.levelUp,
@@ -1124,7 +1140,12 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 			local result = Session.request(intent, {})
 			if not result.ok then
 				countdown.Text = SliceViews.errorText(result.code)
-			elseif ctx.sent then
+				return
+			end
+			if action == "PLAY_NEXT" then
+				AudioPlayer.play("Match_PlayNext") -- the server took the Play Again
+			end
+			if ctx.sent then
 				ctx.sent(action)
 			end
 		end
