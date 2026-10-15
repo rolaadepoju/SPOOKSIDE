@@ -29,6 +29,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkAudioIds } from "../audio/audio-ids.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ui = join(root, "src", "client", "UI");
@@ -248,8 +249,10 @@ for (const name of DENSE) {
 
 // 14. One sound path: only Presentation/Audio/AudioPlayer creates Sounds or SoundGroups, sets a
 //     SoundId or plays a local sound, so every sound sits in its SoundGroup (Master and the
-//     group's Settings slider always apply). Cue ids live only in Shared/Audio/SoundRegistry, and
-//     a non-zero id there must be an approved master in assets/audio/audio_manifest.json.
+//     group's Settings slider always apply). Asset ids live only in Shared/Audio/SoundRegistry's
+//     ASSETS, only on owner-approved sounds, equal to the manifest's robloxId and the verified
+//     upload map (tools/audio/audio-ids.mjs, also `node tools/audio/apply-uploads.mjs --check`),
+//     and every cue the client names literally exists in the registry.
 {
 	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
 	const playerRel = "src/client/Presentation/Audio/AudioPlayer.luau";
@@ -262,12 +265,21 @@ for (const name of DENSE) {
 		if (/Instance\.new\("Sound(Group)?"\)/.test(code)) fail(rel, "creates a Sound or SoundGroup; play cues through Presentation/Audio/AudioPlayer");
 		if (/\.SoundId\s*=|PlayLocalSound\(/.test(code)) fail(rel, "sets a SoundId or plays a local sound; use Presentation/Audio/AudioPlayer");
 	}
+	// Ids: only owner-approved sounds hold one, registry = manifest = verified upload map.
+	for (const problem of checkAudioIds(root)) fail(registryRel, problem);
+	// Every literal cue a client plays exists in the registry (a typo would be silently silent).
 	const registry = strip(readFileSync(join(root, registryRel), "utf8"));
-	const ids = [...registry.matchAll(/\bid = (\d+)/g)].map((m) => Number(m[1])).filter((id) => id !== 0);
-	if (ids.length > 0) {
-		const manifest = JSON.parse(readFileSync(join(root, "assets", "audio", "audio_manifest.json"), "utf8"));
-		const approved = new Set(manifest.masters.filter((m) => m.status === "approved").map((m) => m.robloxId));
-		for (const id of ids) if (!approved.has(id)) fail(registryRel, `cue id ${id} is not an approved master in assets/audio/audio_manifest.json`);
+	const tutorial = readFileSync(join(root, "src", "shared", "Tutorial", "FirstKnockAudio.luau"), "utf8");
+	const known = new Set([
+		...[...registry.matchAll(/^\t(\w+) = cue\(/gm)].map((m) => m[1]),
+		...[...tutorial.matchAll(/^\t(Tutorial_\w+) = "/gm)].map((m) => m[1]),
+	]);
+	for (const file of walk(join(root, "src", "client"))) {
+		const rel = relative(root, file).replaceAll("\\", "/");
+		const code = strip(readFileSync(file, "utf8"));
+		for (const m of code.matchAll(/AudioPlayer\.(?:play|setLoop)\(\s*"(\w+)"/g)) {
+			if (!known.has(m[1])) fail(rel, `plays unknown cue "${m[1]}" (not in ${registryRel})`);
+		}
 	}
 }
 

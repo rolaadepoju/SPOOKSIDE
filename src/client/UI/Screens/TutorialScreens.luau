@@ -41,6 +41,9 @@ local Glyphs = require(Ink.Glyphs)
 local Motion = require(Ink.Motion)
 local RewardArtifacts = require(Ink.RewardArtifacts)
 local KeepHud = require(script.Parent:WaitForChild("Match"):WaitForChild("KeepHud"))
+local AudioPlayer = require(
+	UI.Parent:WaitForChild("Presentation"):WaitForChild("Audio"):WaitForChild("AudioPlayer")
+)
 local SettingsPanel = require(script.Parent.SettingsPanel)
 local TravelCard = require(script.Parent.TravelCard)
 local FirstKnockPresentation = require(
@@ -246,6 +249,9 @@ local function showSlip(prompt: FirstKnockView.Prompt?, stage: string)
 	-- A new beat (or the slip coming back) drops it in; line changes within a beat just swap the
 	-- words. The settle always starts from the laid-out rest, so repeats never walk the slip away.
 	if wasHidden or stage ~= slipStage then
+		if stage ~= slipStage then
+			AudioPlayer.play("Tutorial_Objective") -- a new beat's objective lands
+		end
 		slipStage = stage
 		slip.holder.Position = slipRest
 		local holder = slip.holder
@@ -301,6 +307,7 @@ local function stampFinished(stage: string)
 	if not text then
 		return
 	end
+	AudioPlayer.play("Tutorial_StepComplete") -- a finished beat (masks the stamp's own sound)
 	local stamp = Pieces.stamp({
 		parent = root,
 		text = text,

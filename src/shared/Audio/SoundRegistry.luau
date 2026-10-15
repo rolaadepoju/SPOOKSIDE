@@ -2,28 +2,37 @@
 -- The one runtime registry of SPOOKSIDE's sounds (the audio counterpart of UI/Ink/Art). Every
 -- sound the game can play is a named cue here; the client (Audio/AudioPlayer) is the only code that
 -- turns a cue into a Sound, and no other module may name an rbxassetid for audio
--- (tools/tests/ui-static-checks.mjs rule 14).
+-- (tools/tests/ui-static-checks.mjs rule 14). docs/audio/AUDIO_RUNTIME.md has the mapping table.
 --
--- An id of 0 means silent: the hook is wired and fires, nothing plays. No audio is uploaded or
--- approved yet (docs/audio/AUDIO_REVIEW_2026-10-15.md). To ship a cue: a human listens to its
--- master in assets/audio/review/, approves it, uploads it, and puts the asset id here AND in
--- assets/audio/audio_manifest.json (robloxId). Nothing else changes.
+-- Two tables:
 --
--- `source` names the reviewed master (the generator's SPK id) when one exists, `review` is that
--- master's objective classification (REVIEW = passes the objective checks, pending a human ear;
--- TEMP_AUDIO = placeholder quality by policy or by the generator's own notes; GAP = no master
--- exists for this cue yet, `nearest` names the closest one).
+--   ASSETS  the owner-approved masters (assets/audio/audio_approval_2026-10-15.json, the chosen
+--           take of each): the ONLY sounds that can ever hold an asset id. Each row keeps the
+--           sound's group and the measured loudness of the chosen take (integrated LUFS, true peak
+--           dBTP) for level matching. `node tools/audio/apply-uploads.mjs <map.json>` writes the
+--           ids here and into assets/audio/audio_manifest.json; `--check` (run by the static
+--           checks) fails when the two disagree or an id sits on anything unapproved.
+--   cues    every hook's sound. `source` names the approved master it plays (a cue with no source
+--           is silent by design); `pending` names the master a silent cue waits for (unapproved
+--           or not made yet), for the docs only. A cue's id is its source's id: 0 = silent.
+--
+-- Levels: each cue sits in a mix tier (gameplay-critical > world > UI, ambience a low bed) with a
+-- target loudness; its Sound.Volume is the gain from the master's measured loudness to that
+-- target, capped so the true peak stays under HEADROOM and the gain under MAX_VOLUME.
 --
 -- Pure data: replicated to clients, no secrets.
 
 local Mix = require(script.Parent.AudioMix)
 local FirstKnockAudio = require(script.Parent.Parent.Tutorial.FirstKnockAudio)
 
-export type Review = "REVIEW" | "TEMP_AUDIO" | "REJECT" | "GAP"
+export type Tier = "critical" | "world" | "ui" | "ambience"
+
+export type Asset = { id: number, group: Mix.Group, lufs: number, peak: number }
 
 export type Cue = {
 	id: number,
 	group: Mix.Group,
+	tier: Tier,
 	volume: number,
 	pitch: { number }, -- PlaybackSpeed range { min, max }
 	loop: boolean,
@@ -33,14 +42,14 @@ export type Cue = {
 	burst: number?, -- at most this many attempts per `window` seconds
 	window: number?,
 	masks: { string }?, -- cues this one silences for a moment (a bigger beat over a smaller one)
-	source: string?,
-	nearest: string?,
-	review: Review,
+	source: string?, -- the approved master (an ASSETS key); nil = silent by design
+	pending: string?, -- what a silent cue waits for (documentation)
 }
 
 type Options = {
-	id: number?,
-	volume: number?,
+	source: string?,
+	pending: string?,
+	level: number?, -- target loudness (LUFS) when it differs from the tier's
 	pitch: { number }?,
 	loop: boolean?,
 	spatial: boolean?,
@@ -49,16 +58,125 @@ type Options = {
 	burst: number?,
 	window: number?,
 	masks: { string }?,
-	source: string?,
-	nearest: string?,
-	review: Review?,
 }
 
-local function cue(group: Mix.Group, o: Options): Cue
+local function asset(id: number, group: Mix.Group, lufs: number, peak: number): Asset
+	return table.freeze({ id = id, group = group, lufs = lufs, peak = peak })
+end
+
+-- stylua: ignore start
+local ASSETS: { [string]: Asset } = {
+	SPK_AMB_Hub_DistantBell = asset(91727525184977, "Ambience", -35.5, -24.2),
+	SPK_AMB_Hub_WindChime = asset(79315903300965, "Ambience", -34.2, -27.9),
+	SPK_KEEP_Carry_Start = asset(128179498645849, "SFX", -29.0, -12.9),
+	SPK_KEEP_HeavyThrow_Release = asset(126975101807485, "SFX", -19.9, -4.4),
+	SPK_KEEP_LeaderChange = asset(84816688584855, "SFX", -26.5, -9.8),
+	SPK_KEEP_LeaderLost = asset(71465189267740, "SFX", -30.2, -17.7),
+	SPK_KEEP_LitFuse_Burst = asset(82285598087008, "SFX", -17.1, -3.3),
+	SPK_KEEP_LitFuse_Stage1 = asset(124995789245621, "SFX", -31.0, -15.4),
+	SPK_KEEP_LitFuse_Stage2 = asset(85300912962506, "SFX", -27.0, -14.1),
+	SPK_KEEP_NewCarrier = asset(130020541933179, "SFX", -17.9, -4.6),
+	SPK_KEEP_Pumpkin_Appear = asset(118567055790187, "SFX", -25.5, -8.5),
+	SPK_KEEP_Pumpkin_Reset = asset(76170558578905, "SFX", -23.4, -8.7),
+	SPK_KEEP_QuickThrow = asset(131694131263085, "SFX", -22.0, -7.6),
+	SPK_KEEP_Regrab_SamePlayer = asset(72523395703349, "SFX", -24.0, -8.3),
+	SPK_KEEP_ScoreTick_Subtle = asset(110013414030216, "SFX", -35.0, -22.2),
+	SPK_MAP_CS_BellStinger = asset(101362716432028, "SFX", -26.5, -13.8),
+	SPK_MAP_CS_BellToll = asset(106279400199939, "SFX", -23.8, -11.7),
+	SPK_MAP_CS_LanternIgnite = asset(108880055498899, "SFX", -24.7, -10.6),
+	SPK_MATCH_Countdown_1 = asset(129248077047648, "SFX", -24.3, -3.6),
+	SPK_MATCH_Countdown_2 = asset(135019435121617, "SFX", -24.5, -5.6),
+	SPK_MATCH_Countdown_3 = asset(90592547120829, "SFX", -25.0, -4.7),
+	SPK_MATCH_End = asset(97060428174746, "SFX", -22.7, -8.3),
+	SPK_MATCH_Final10 = asset(130501956452988, "SFX", -22.9, -9.9),
+	SPK_MATCH_Final10_Tick = asset(126174170211161, "SFX", -27.0, -13.9),
+	SPK_MATCH_Final30 = asset(105918317020130, "SFX", -25.3, -14.1),
+	SPK_MATCH_Intermission_Start = asset(139232073108983, "UI", -30.6, -18.3),
+	SPK_MATCH_Live_Start = asset(140138290869932, "SFX", -22.5, -5.6),
+	SPK_MATCH_Loadout_Open = asset(83239438731870, "UI", -28.9, -14.3),
+	SPK_MATCH_PlayNext = asset(93850544131500, "UI", -27.5, -11.7),
+	SPK_MATCH_Ready_All = asset(129206617688736, "UI", -25.4, -14.1),
+	SPK_MATCH_ReturnSocial = asset(79593985393821, "UI", -28.9, -15.6),
+	SPK_MATCH_Rewards = asset(89794770015606, "UI", -30.2, -13.7),
+	SPK_MATCH_Scoreboard = asset(115397153314382, "UI", -30.0, -15.5),
+	SPK_MON_Ghost_Phase_End = asset(76087220443762, "SFX", -23.4, -12.4),
+	SPK_MON_Ghost_Phase_Start = asset(111980825462513, "SFX", -22.5, -12.8),
+	SPK_MON_Ghost_ResultPose = asset(79889657116493, "SFX", -26.6, -14.4),
+	SPK_MON_Ghost_Select = asset(123191717105947, "UI", -29.4, -19.4),
+	SPK_MON_Ghost_Spawn = asset(88119598807491, "SFX", -26.8, -16.4),
+	SPK_MON_Skeleton_RattleApart_Burst = asset(91842623435625, "SFX", -26.5, -11.4),
+	SPK_MON_Skeleton_RattleApart_Reform = asset(130134178991859, "SFX", -18.7, -3.2),
+	SPK_MON_Skeleton_RattleApart_Start = asset(87855985813653, "SFX", -19.6, -8.8),
+	SPK_MON_Skeleton_ResultPose = asset(85030194530457, "SFX", -25.9, -10.7),
+	SPK_MON_Skeleton_Select = asset(129605063188816, "UI", -27.0, -13.1),
+	SPK_MON_Skeleton_Spawn = asset(73341580201168, "SFX", -24.3, -12.1),
+	SPK_MON_Werewolf_Pounce_Air = asset(74636613902160, "SFX", -22.7, -10.2),
+	SPK_MON_Werewolf_ResultPose = asset(90374714590888, "SFX", -26.3, -11.2),
+	SPK_MON_Werewolf_Select = asset(98251824156946, "UI", -29.0, -14.6),
+	SPK_MON_Werewolf_Spawn = asset(75802098052613, "SFX", -26.9, -13.0),
+	SPK_MON_Witch_HexGust_Cast = asset(97943815797701, "SFX", -24.6, -11.3),
+	SPK_MON_Witch_HexGust_Impact = asset(75720302831933, "SFX", -23.3, -6.6),
+	SPK_MON_Witch_HexGust_Travel = asset(137374612483337, "SFX", -23.2, -10.3),
+	SPK_MON_Witch_ResultPose = asset(128737151231232, "SFX", -25.4, -12.6),
+	SPK_MON_Witch_Select = asset(135934229032071, "UI", -28.1, -17.2),
+	SPK_MON_Witch_Spawn = asset(81124376857286, "SFX", -26.7, -12.3),
+	SPK_UI_Back = asset(119719556782532, "UI", -30.0, -14.7),
+	SPK_UI_Challenge_Complete = asset(136584720031981, "UI", -25.7, -12.1),
+	SPK_UI_Challenge_Progress = asset(140697416721508, "UI", -32.5, -23.2),
+	SPK_UI_Close_Panel = asset(100469589867090, "UI", -32.5, -16.5),
+	SPK_UI_Coin_Gain = asset(102302740965315, "UI", -31.4, -14.8),
+	SPK_UI_Countdown_Final = asset(91945644731669, "UI", -29.4, -11.4),
+	SPK_UI_Countdown_Tick = asset(122173271070520, "UI", -27.0, -13.6),
+	SPK_UI_Error = asset(132233734789710, "UI", -29.6, -15.2),
+	SPK_UI_Focus_Controller = asset(111850036892761, "UI", -33.0, -17.0),
+	SPK_UI_Hover_Subtle = asset(131602605137836, "UI", -38.0, -21.0),
+	SPK_UI_Leader_Change = asset(134563589286621, "UI", -28.2, -13.1),
+	SPK_UI_Level_Up = asset(97031115053970, "UI", -25.2, -7.2),
+	SPK_UI_MatchFound = asset(120437364462119, "UI", -27.7, -17.4),
+	SPK_UI_Open_Panel = asset(114922125326662, "UI", -32.0, -14.9),
+	SPK_UI_Press_Primary = asset(130561900504904, "UI", -27.0, -8.2),
+	SPK_UI_Press_Secondary = asset(126195703110909, "UI", -30.0, -12.3),
+	SPK_UI_Ready_Lock = asset(70582703629257, "UI", -28.1, -8.1),
+	SPK_UI_Reward_Unlock = asset(84710601696471, "UI", -26.8, -10.0),
+	SPK_UI_Save = asset(86742866642451, "UI", -32.3, -19.7),
+	SPK_UI_Score_Gain = asset(134284946490215, "UI", -32.9, -21.1),
+	SPK_UI_Select = asset(87580149578789, "UI", -30.0, -12.8),
+	SPK_UI_Success = asset(77149538036858, "UI", -30.2, -13.5),
+	SPK_UI_Tab = asset(98770942899364, "UI", -30.0, -9.2),
+	SPK_UI_Toast = asset(89773417816778, "UI", -31.5, -21.5),
+	SPK_UI_XP_Gain = asset(134508690238757, "UI", -34.7, -16.3),
+	SPK_YARD_Tutorial_Hint = asset(132933007948272, "UI", -33.1, -20.9),
+	SPK_YARD_Tutorial_Objective = asset(82400408685261, "UI", -27.4, -12.3),
+	SPK_YARD_Tutorial_StepComplete = asset(131155483985781, "UI", -28.2, -10.1),
+}
+-- stylua: ignore end
+
+-- Mix tiers: the target loudness (LUFS, before the SoundGroup sliders) of a cue in each tier.
+local TIER_LEVEL: { [Tier]: number } = {
+	critical = -21,
+	world = -24,
+	ui = -31,
+	ambience = -38,
+}
+local HEADROOM = -1 -- dBTP: a gain never pushes the chosen take's true peak above this
+local MAX_VOLUME = 2 -- at most +6 dB over the master
+local MIN_VOLUME = 0.05
+
+-- The Sound.Volume that brings `source` to `level` LUFS within the headroom and gain caps.
+local function volumeFor(source: Asset, level: number): number
+	local gainDb = math.min(level - source.lufs, HEADROOM - source.peak)
+	return math.clamp(10 ^ (gainDb / 20), MIN_VOLUME, MAX_VOLUME)
+end
+
+local function cue(group: Mix.Group, tier: Tier, o: Options): Cue
+	local source = if o.source then ASSETS[o.source] else nil
+	assert(o.source == nil or source ~= nil, "unapproved sound source " .. tostring(o.source))
+	local level = o.level or TIER_LEVEL[tier]
 	return table.freeze({
-		id = o.id or 0,
+		id = if source then source.id else 0,
 		group = group,
-		volume = o.volume or 0.5,
+		tier = tier,
+		volume = if source then volumeFor(source, level) else 0.5,
 		pitch = table.freeze(table.clone(o.pitch or { 1, 1 })),
 		loop = o.loop == true,
 		spatial = o.spatial == true,
@@ -68,210 +186,437 @@ local function cue(group: Mix.Group, o: Options): Cue
 		window = o.window,
 		masks = if o.masks then table.freeze(table.clone(o.masks)) else nil,
 		source = o.source,
-		nearest = o.nearest,
-		review = o.review or (if o.source then "REVIEW" :: Review else "GAP" :: Review),
+		pending = o.pending,
 	})
 end
 
 local PUMPKIN = { 12, 180 }
 local ATTACK = { 10, 140 }
-local IMPACT = { 10, 160 }
 local WORLD = { 20, 260 }
+local VARY = { 0.97, 1.03 }
 
 local cues: { [string]: Cue } = {
-	-- UI: the shared button feel (Ink/Feel) and panel motion (Ink/Motion). Subtle and throttled.
-	UI_Hover = cue("UI", {
+	-- UI: the shared button feel (Ink/Feel), panel motion (Ink/Motion), toasts (Ink/Pieces).
+	UI_Hover = cue("UI", "ui", {
 		source = "SPK_UI_Hover_Subtle",
-		pitch = { 0.97, 1.03 },
-		volume = 0.35,
+		level = -38,
+		pitch = VARY,
 		gap = 0.08,
 		burst = 3,
 		window = 0.6,
 	}),
-	UI_Focus = cue(
+	UI_Focus = cue("UI", "ui", { source = "SPK_UI_Focus_Controller", level = -34, gap = 0.12 }),
+	UI_Press_Primary = cue(
 		"UI",
-		{ source = "SPK_UI_Focus_Controller", pitch = { 0.98, 1.02 }, gap = 0.12 }
+		"ui",
+		{ source = "SPK_UI_Press_Primary", level = -29, pitch = VARY }
 	),
-	UI_Press_Primary = cue("UI", { source = "SPK_UI_Press_Primary", pitch = { 0.97, 1.03 } }),
-	UI_Press_Secondary = cue("UI", { source = "SPK_UI_Press_Secondary", pitch = { 0.97, 1.03 } }),
-	UI_Back = cue("UI", { source = "SPK_UI_Back", pitch = { 0.97, 1.02 } }),
-	UI_Tab = cue("UI", { source = "SPK_UI_Tab", pitch = { 0.96, 1.04 }, gap = 0.08 }),
-	UI_Ready = cue("UI", { source = "SPK_UI_Ready_Lock", gap = 0.5, masks = { "UI_Stamp" } }),
-	UI_Paper_Open = cue("UI", { source = "SPK_UI_Open_Panel", gap = 0.15 }),
-	UI_Paper_Close = cue("UI", { source = "SPK_UI_Close_Panel", gap = 0.15 }),
-	UI_Stamp = cue("UI", { nearest = "SPK_UI_Select", gap = 0.12, burst = 3, window = 0.8 }),
+	UI_Press_Secondary = cue("UI", "ui", { source = "SPK_UI_Press_Secondary", pitch = VARY }),
+	UI_Back = cue("UI", "ui", { source = "SPK_UI_Back", pitch = VARY }),
+	UI_Tab = cue(
+		"UI",
+		"ui",
+		{ source = "SPK_UI_Tab", pitch = VARY, gap = 0.08, burst = 4, window = 0.6 }
+	),
+	UI_Ready = cue(
+		"UI",
+		"ui",
+		{ source = "SPK_UI_Ready_Lock", level = -29, gap = 0.5, masks = { "UI_Stamp" } }
+	),
+	UI_Paper_Open = cue("UI", "ui", { source = "SPK_UI_Open_Panel", level = -33, gap = 0.15 }),
+	UI_Paper_Close = cue("UI", "ui", { source = "SPK_UI_Close_Panel", level = -33, gap = 0.15 }),
+	UI_Stamp = cue("UI", "ui", { source = "SPK_UI_Select", gap = 0.12, burst = 3, window = 0.8 }),
+	UI_Toast = cue(
+		"UI",
+		"ui",
+		{ source = "SPK_UI_Toast", level = -32, gap = 0.3, burst = 3, window = 2 }
+	),
+	UI_Error = cue(
+		"UI",
+		"ui",
+		{ source = "SPK_UI_Error", level = -30, gap = 0.3, burst = 3, window = 2 }
+	),
+	UI_Success = cue("UI", "ui", { source = "SPK_UI_Success", level = -30, gap = 0.3 }),
+	UI_LeaderChange = cue("UI", "ui", { source = "SPK_UI_Leader_Change", gap = 2 }),
+	UI_MatchFound = cue("UI", "ui", { source = "SPK_UI_MatchFound", level = -29, gap = 2 }),
 
 	-- Progression moments.
-	Mastery_CandleLit = cue("UI", { nearest = "SPK_UI_Challenge_Complete", gap = 0.1 }),
-	Mastery_CandleTen = cue(
+	Mastery_CandleLit = cue(
 		"UI",
-		{ nearest = "SPK_UI_Level_Up", gap = 1, masks = { "Mastery_CandleLit", "UI_Stamp" } }
+		"ui",
+		{ source = "SPK_UI_Challenge_Complete", level = -30, gap = 0.1, burst = 4, window = 1.5 }
 	),
-	Roster_Unlock = cue("UI", { source = "SPK_UI_Reward_Unlock", gap = 1, masks = { "UI_Stamp" } }),
+	Mastery_CandleTen = cue("UI", "ui", {
+		source = "SPK_UI_Level_Up",
+		level = -28,
+		gap = 1,
+		masks = { "Mastery_CandleLit", "UI_Stamp" },
+	}),
+	Roster_Unlock = cue(
+		"UI",
+		"ui",
+		{ source = "SPK_UI_Reward_Unlock", level = -29, gap = 1, masks = { "UI_Stamp" } }
+	),
+	Rewards_Coin = cue(
+		"UI",
+		"ui",
+		{ source = "SPK_UI_Coin_Gain", level = -32, pitch = VARY, gap = 0.3 }
+	),
+	Rewards_XP = cue("UI", "ui", { source = "SPK_UI_XP_Gain", level = -33, gap = 0.3 }),
+	Rewards_Score = cue("UI", "ui", { source = "SPK_UI_Score_Gain", level = -33, gap = 0.3 }),
+	Rewards_LevelUp = cue(
+		"UI",
+		"ui",
+		{ source = "SPK_UI_Level_Up", level = -28, gap = 1, masks = { "UI_Stamp" } }
+	),
 
 	-- The Yard (Presentation/Cinematic/YardPresentation hooks): monster doors and graduation.
-	Yard_Bell = cue("SFX", { nearest = "SPK_MAP_CS_BellToll", gap = 1 }),
-	Yard_DoorWake = cue("SFX", { gap = 0.3 }),
-	Yard_DoorOpen = cue("SFX", { gap = 0.3 }),
-	Yard_Choose = cue("UI", { nearest = "SPK_UI_Select", gap = 0.5 }),
-	Yard_GateOpen = cue("SFX", { gap = 1 }),
+	Yard_Bell = cue("SFX", "world", { source = "SPK_MAP_CS_BellToll", gap = 1 }),
+	Yard_DoorWake = cue("SFX", "world", { pending = "a door master (none recorded)", gap = 0.3 }),
+	Yard_DoorOpen = cue("SFX", "world", { pending = "a door master (none recorded)", gap = 0.3 }),
+	Yard_Choose = cue("UI", "ui", { source = "SPK_UI_Select", gap = 0.5 }),
+	Yard_GateOpen = cue("SFX", "world", { pending = "a gate master (none recorded)", gap = 1 }),
+
+	-- The First Knock's screens (UI/Screens/TutorialScreens) and the Keep HUD's contextual tips.
+	Tutorial_Objective = cue(
+		"UI",
+		"ui",
+		{ source = "SPK_YARD_Tutorial_Objective", level = -29, gap = 1 }
+	),
+	Tutorial_StepComplete = cue("UI", "ui", {
+		source = "SPK_YARD_Tutorial_StepComplete",
+		level = -29,
+		gap = 1,
+		masks = { "UI_Stamp" },
+	}),
+	Tutorial_Hint = cue(
+		"UI",
+		"ui",
+		{ source = "SPK_YARD_Tutorial_Hint", level = -33, gap = 3, masks = { "UI_Stamp" } }
+	),
 
 	-- Keep the Pumpkin (PumpkinAudioCues from the objective's replicated attributes).
-	Pumpkin_Pickup = cue("SFX", {
-		source = "SPK_KEEP_Pickup",
-		review = "TEMP_AUDIO",
-		pitch = { 0.96, 1.04 },
+	Pumpkin_Pickup = cue("SFX", "critical", {
+		source = "SPK_KEEP_Carry_Start",
+		pitch = { 0.98, 1.02 },
 		spatial = true,
 		rolloff = PUMPKIN,
 		gap = 0.15,
 	}),
-	Pumpkin_Throw = cue("SFX", {
+	Pumpkin_NewCarrier = cue("SFX", "critical", {
+		source = "SPK_KEEP_NewCarrier",
+		level = -19,
+		pitch = VARY,
+		spatial = true,
+		rolloff = PUMPKIN,
+		gap = 0.15,
+	}),
+	Pumpkin_Regrab = cue(
+		"SFX",
+		"critical",
+		{ source = "SPK_KEEP_Regrab_SamePlayer", spatial = true, rolloff = PUMPKIN, gap = 0.15 }
+	),
+	Pumpkin_Throw = cue("SFX", "critical", {
 		source = "SPK_KEEP_QuickThrow",
 		pitch = { 0.96, 1.04 },
 		spatial = true,
 		rolloff = PUMPKIN,
 		gap = 0.15,
 	}),
-	Pumpkin_ThrowHeavy = cue(
-		"SFX",
-		{ source = "SPK_KEEP_HeavyThrow_Release", spatial = true, rolloff = PUMPKIN, gap = 0.15 }
-	),
-	Pumpkin_Impact = cue("SFX", {
-		source = "SPK_KEEP_Impact_Light",
-		review = "TEMP_AUDIO",
-		pitch = { 0.95, 1.05 },
+	Pumpkin_ThrowHeavy = cue("SFX", "critical", {
+		source = "SPK_KEEP_HeavyThrow_Release",
+		level = -19,
 		spatial = true,
-		rolloff = IMPACT,
+		rolloff = PUMPKIN,
 		gap = 0.15,
 	}),
-	Pumpkin_Reset = cue(
-		"SFX",
-		{ source = "SPK_KEEP_Pumpkin_Reset", spatial = true, rolloff = WORLD, gap = 0.5 }
-	),
-	Fuse_Stage1 = cue(
-		"SFX",
-		{ source = "SPK_KEEP_LitFuse_Stage1", loop = true, spatial = true, rolloff = PUMPKIN }
-	),
-	Fuse_Stage2 = cue(
-		"SFX",
-		{ source = "SPK_KEEP_LitFuse_Stage2", loop = true, spatial = true, rolloff = PUMPKIN }
-	),
-	Fuse_Stage3 = cue("SFX", {
-		source = "SPK_KEEP_LitFuse_Stage3",
-		review = "TEMP_AUDIO",
+	Pumpkin_Impact = cue("SFX", "critical", {
+		pending = "SPK_KEEP_Impact_Light (TEMP_AUDIO, not approved)",
+		spatial = true,
+		rolloff = PUMPKIN,
+		gap = 0.15,
+	}),
+	Pumpkin_Reset = cue("SFX", "critical", {
+		source = "SPK_KEEP_Pumpkin_Reset",
+		level = -22,
+		spatial = true,
+		rolloff = WORLD,
+		gap = 0.5,
+	}),
+	Fuse_Stage1 = cue("SFX", "critical", {
+		source = "SPK_KEEP_LitFuse_Stage1",
+		level = -27,
 		loop = true,
 		spatial = true,
 		rolloff = PUMPKIN,
 	}),
-	Fuse_Burst = cue(
+	Fuse_Stage2 = cue("SFX", "critical", {
+		source = "SPK_KEEP_LitFuse_Stage2",
+		level = -25,
+		loop = true,
+		spatial = true,
+		rolloff = PUMPKIN,
+	}),
+	-- No approved Stage 3 loop (SPK_KEEP_LitFuse_Stage3 is TEMP_AUDIO): the Stage 2 loop runs a
+	-- touch faster and louder so the escalation never drops to silence at the most urgent moment.
+	Fuse_Stage3 = cue("SFX", "critical", {
+		source = "SPK_KEEP_LitFuse_Stage2",
+		pending = "SPK_KEEP_LitFuse_Stage3 (TEMP_AUDIO, not approved)",
+		level = -23,
+		pitch = { 1.12, 1.12 },
+		loop = true,
+		spatial = true,
+		rolloff = PUMPKIN,
+	}),
+	Fuse_Burst = cue("SFX", "critical", {
+		source = "SPK_KEEP_LitFuse_Burst",
+		level = -17,
+		spatial = true,
+		rolloff = WORLD,
+		gap = 0.5,
+	}),
+
+	-- Live scores (ScoreAudioCues over MatchState.Scores): the local carrier's points and the lead.
+	Keep_ScoreTick = cue("SFX", "world", {
+		source = "SPK_KEEP_ScoreTick_Subtle",
+		level = -35,
+		pitch = { 0.98, 1.02 },
+		gap = 0.9,
+		burst = 6,
+		window = 8,
+	}),
+	Keep_LeaderTaken = cue(
 		"SFX",
-		{ source = "SPK_KEEP_LitFuse_Burst", spatial = true, rolloff = WORLD, gap = 0.5 }
+		"world",
+		{ source = "SPK_KEEP_LeaderChange", level = -25, gap = 3, masks = { "UI_LeaderChange" } }
+	),
+	Keep_LeaderLost = cue(
+		"SFX",
+		"world",
+		{ source = "SPK_KEEP_LeaderLost", level = -28, gap = 3, masks = { "UI_LeaderChange" } }
 	),
 
-	-- Monster abilities (the actor's replicated abAt) and heavy hits (hTier 2).
-	Ability_Werewolf = cue("SFX", {
-		source = "SPK_MON_Werewolf_Pounce_Start",
-		review = "TEMP_AUDIO",
+	-- Monster abilities (MonsterAudioCues from the actor's replicated attributes), heavy hits.
+	Ability_Werewolf = cue("SFX", "critical", {
+		source = "SPK_MON_Werewolf_Pounce_Air",
 		pitch = { 0.96, 1.04 },
 		spatial = true,
 		rolloff = ATTACK,
 		gap = 0.2,
 	}),
-	Ability_Witch = cue("SFX", {
+	Ability_Witch = cue("SFX", "critical", {
 		source = "SPK_MON_Witch_HexGust_Cast",
-		pitch = { 0.97, 1.03 },
+		pitch = VARY,
 		spatial = true,
 		rolloff = ATTACK,
 		gap = 0.2,
 	}),
-	Ability_Ghost = cue("SFX", {
+	Ability_Ghost = cue("SFX", "critical", {
 		source = "SPK_MON_Ghost_Phase_Start",
-		pitch = { 0.97, 1.03 },
+		pitch = VARY,
 		spatial = true,
 		rolloff = ATTACK,
 		gap = 0.2,
 	}),
-	Ability_Skeleton = cue("SFX", {
+	Ability_Skeleton = cue("SFX", "critical", {
 		source = "SPK_MON_Skeleton_RattleApart_Start",
-		pitch = { 0.97, 1.03 },
+		pitch = VARY,
 		spatial = true,
 		rolloff = ATTACK,
 		gap = 0.2,
 	}),
-	Hit_Heavy = cue("SFX", {
-		source = "SPK_KEEP_Impact_Heavy",
-		review = "TEMP_AUDIO",
-		pitch = { 0.97, 1.03 },
+	Witch_GustTravel = cue("SFX", "critical", {
+		source = "SPK_MON_Witch_HexGust_Travel",
+		pitch = VARY,
 		spatial = true,
-		rolloff = IMPACT,
+		rolloff = ATTACK,
+		gap = 0.2,
+	}),
+	Witch_GustImpact = cue("SFX", "critical", {
+		source = "SPK_MON_Witch_HexGust_Impact",
+		pitch = VARY,
+		spatial = true,
+		rolloff = ATTACK,
+		gap = 0.1,
+		burst = 3,
+		window = 0.5,
+	}),
+	Ghost_PhaseEnd = cue("SFX", "critical", {
+		source = "SPK_MON_Ghost_Phase_End",
+		pitch = VARY,
+		spatial = true,
+		rolloff = ATTACK,
+		gap = 0.2,
+	}),
+	Skeleton_Burst = cue("SFX", "critical", {
+		source = "SPK_MON_Skeleton_RattleApart_Burst",
+		level = -24,
+		pitch = VARY,
+		spatial = true,
+		rolloff = ATTACK,
+		gap = 0.2,
+	}),
+	Skeleton_Reform = cue("SFX", "critical", {
+		source = "SPK_MON_Skeleton_RattleApart_Reform",
+		pitch = VARY,
+		spatial = true,
+		rolloff = ATTACK,
+		gap = 0.2,
+	}),
+	Hit_Heavy = cue("SFX", "critical", {
+		pending = "SPK_KEEP_Impact_Heavy (TEMP_AUDIO, not approved)",
+		spatial = true,
+		rolloff = ATTACK,
 		gap = 0.15,
 	}),
 
 	-- Match lifecycle (MatchState Cue / Phase / PhaseEndsAt; MatchAudioCues).
-	Match_LoadoutOpen = cue("UI", { source = "SPK_MATCH_Loadout_Open", gap = 1 }),
-	Match_ReadyAll = cue("UI", { source = "SPK_MATCH_Ready_All", gap = 2 }),
-	Match_Countdown3 = cue("SFX", { source = "SPK_MATCH_Countdown_3", gap = 0.5 }),
-	Match_Countdown2 = cue("SFX", { source = "SPK_MATCH_Countdown_2", gap = 0.5 }),
-	Match_Countdown1 = cue("SFX", { source = "SPK_MATCH_Countdown_1", gap = 0.5 }),
-	Match_LiveStart = cue("SFX", { source = "SPK_MATCH_Live_Start", gap = 1 }),
-	Match_Final30 = cue("SFX", { source = "SPK_MATCH_Final30", gap = 1 }),
-	Match_Final10 = cue("SFX", { source = "SPK_MATCH_Final10", gap = 1 }),
-	Match_Final10Tick = cue("SFX", { source = "SPK_MATCH_Final10_Tick", gap = 0.5 }),
-	Match_End = cue("SFX", { source = "SPK_MATCH_End", gap = 1 }),
-	Match_Top3 = cue("Music", { source = "SPK_MATCH_Top3_First", review = "TEMP_AUDIO", gap = 1 }),
-	Match_Scoreboard = cue("UI", { source = "SPK_MATCH_Scoreboard", gap = 1 }),
-	Match_Rewards = cue("UI", { source = "SPK_MATCH_Rewards", gap = 1 }),
-	Match_Return = cue("UI", { source = "SPK_MATCH_ReturnSocial", gap = 1 }),
+	Match_Intermission = cue("UI", "ui", { source = "SPK_MATCH_Intermission_Start", gap = 2 }),
+	Match_LoadoutOpen = cue(
+		"UI",
+		"ui",
+		{ source = "SPK_MATCH_Loadout_Open", level = -30, gap = 1 }
+	),
+	Match_LoadoutTick = cue(
+		"UI",
+		"ui",
+		{ source = "SPK_UI_Countdown_Tick", level = -31, gap = 0.5 }
+	),
+	Match_LoadoutFinal = cue(
+		"UI",
+		"ui",
+		{ source = "SPK_UI_Countdown_Final", level = -30, gap = 0.5 }
+	),
+	Match_ReadyAll = cue("UI", "ui", { source = "SPK_MATCH_Ready_All", level = -29, gap = 2 }),
+	Match_Countdown3 = cue("SFX", "world", { source = "SPK_MATCH_Countdown_3", gap = 0.5 }),
+	Match_Countdown2 = cue("SFX", "world", { source = "SPK_MATCH_Countdown_2", gap = 0.5 }),
+	Match_Countdown1 = cue("SFX", "world", { source = "SPK_MATCH_Countdown_1", gap = 0.5 }),
+	Match_LiveStart = cue(
+		"SFX",
+		"world",
+		{ source = "SPK_MATCH_Live_Start", level = -22, gap = 1 }
+	),
+	Match_Final30 = cue("SFX", "world", { source = "SPK_MATCH_Final30", gap = 1 }),
+	Match_Final10 = cue("SFX", "world", { source = "SPK_MATCH_Final10", gap = 1 }),
+	Match_Final10Tick = cue(
+		"SFX",
+		"world",
+		{ source = "SPK_MATCH_Final10_Tick", level = -27, gap = 0.5 }
+	),
+	Match_End = cue("SFX", "world", { source = "SPK_MATCH_End", level = -23, gap = 1 }),
+	Match_Top3 = cue(
+		"Music",
+		"world",
+		{ pending = "SPK_MATCH_Top3_First (TEMP_AUDIO, not approved)", gap = 1 }
+	),
+	Match_Scoreboard = cue("UI", "ui", { source = "SPK_MATCH_Scoreboard", gap = 1 }),
+	Match_Rewards = cue("UI", "ui", { source = "SPK_MATCH_Rewards", level = -30, gap = 1 }),
+	Match_Return = cue("UI", "ui", { source = "SPK_MATCH_ReturnSocial", level = -30, gap = 1 }),
+	Match_PlayNext = cue("UI", "ui", { source = "SPK_MATCH_PlayNext", level = -29, gap = 1 }),
 
 	-- Crooked Suburb presentation slots (Maps/CrookedSuburb/Audio, played by SequencePlayer).
-	Map_CS_IntroSting = cue("Music", { source = "SPK_MAP_CS_IntroSting", review = "TEMP_AUDIO" }),
-	Map_CS_LanternIgnite = cue("SFX", { source = "SPK_MAP_CS_LanternIgnite" }),
-	Map_CS_BellStinger = cue("SFX", { source = "SPK_MAP_CS_BellStinger" }),
-	Map_CS_PumpkinCue = cue("SFX", { source = "SPK_KEEP_Pumpkin_Appear" }),
-	Map_CS_OutroSting = cue("Music", { source = "SPK_MAP_CS_OutroSting", review = "TEMP_AUDIO" }),
-	Map_CS_BellToll = cue("SFX", { source = "SPK_MAP_CS_BellToll" }),
+	Map_CS_IntroSting = cue(
+		"Music",
+		"world",
+		{ pending = "SPK_MAP_CS_IntroSting (TEMP_AUDIO, not approved)" }
+	),
+	Map_CS_LanternIgnite = cue(
+		"SFX",
+		"world",
+		{ source = "SPK_MAP_CS_LanternIgnite", level = -25 }
+	),
+	Map_CS_BellStinger = cue("SFX", "world", { source = "SPK_MAP_CS_BellStinger" }),
+	Map_CS_PumpkinCue = cue("SFX", "world", { source = "SPK_KEEP_Pumpkin_Appear" }),
+	Map_CS_OutroSting = cue(
+		"Music",
+		"world",
+		{ pending = "SPK_MAP_CS_OutroSting (TEMP_AUDIO, not approved)" }
+	),
+	Map_CS_BellToll = cue("SFX", "world", { source = "SPK_MAP_CS_BellToll" }),
 	Map_CS_Ambience = cue(
 		"Ambience",
-		{ source = "SPK_AMB_CrookedSuburb_Bed", review = "TEMP_AUDIO", loop = true }
+		"ambience",
+		{ pending = "SPK_AMB_CrookedSuburb_Bed (TEMP_AUDIO, not approved)", loop = true }
+	),
+
+	-- The Hub's sparse one-shots (Presentation/Audio/HubAmbience, Shared/Audio/AmbienceSchedule).
+	Hub_DistantBell = cue("Ambience", "ambience", { source = "SPK_AMB_Hub_DistantBell", gap = 20 }),
+	Hub_WindChime = cue(
+		"Ambience",
+		"ambience",
+		{ source = "SPK_AMB_Hub_WindChime", level = -39, gap = 8 }
 	),
 }
 
--- The First Knock's hooks (Tutorial/FirstKnockAudio), in the group that module assigns.
-local TUTORIAL_NEAREST: { [string]: string } = {
-	Tutorial_FinalBell = "SPK_MAP_CS_BellToll",
-	Tutorial_Bell = "SPK_AMB_Hub_DistantBell",
-	Tutorial_Reward = "SPK_UI_Reward_Unlock",
-	Tutorial_PumpkinReveal = "SPK_KEEP_Pumpkin_Appear",
+-- Monster presentation: the card picked (Select), the body entering the map (Spawn) and the Top 3
+-- pose (ResultPose), one approved master per monster.
+local MONSTERS: { [string]: string } = {
+	werewolf = "Werewolf",
+	witch = "Witch",
+	ghost = "Ghost",
+	skeleton = "Skeleton",
 }
-for hook in FirstKnockAudio.HOOKS do
-	cues[hook] = cue(
-		FirstKnockAudio.GROUPS[hook] :: Mix.Group,
-		{ nearest = TUTORIAL_NEAREST[hook], gap = 0.3 }
+for _, key in MONSTERS do
+	cues["Select_" .. key] = cue(
+		"UI",
+		"ui",
+		{ source = "SPK_MON_" .. key .. "_Select", level = -30, gap = 0.4, burst = 3, window = 2 }
 	)
+	cues["Spawn_" .. key] = cue("SFX", "world", {
+		source = "SPK_MON_" .. key .. "_Spawn",
+		level = -26,
+		spatial = true,
+		rolloff = ATTACK,
+		gap = 0.3,
+		burst = 3,
+		window = 2,
+	})
+	cues["ResultPose_" .. key] =
+		cue("SFX", "world", { source = "SPK_MON_" .. key .. "_ResultPose", level = -27, gap = 0.3 })
 end
 
-local ABILITY: { [string]: string } = {
-	werewolf = "Ability_Werewolf",
-	witch = "Ability_Witch",
-	ghost = "Ability_Ghost",
-	skeleton = "Ability_Skeleton",
+-- The First Knock's hooks (Tutorial/FirstKnockAudio), in the group that module assigns.
+local TUTORIAL: { [string]: Options } = {
+	Tutorial_FinalBell = { source = "SPK_MAP_CS_BellToll" },
+	Tutorial_Bell = { source = "SPK_MAP_CS_LanternIgnite", level = -25 }, -- the lanterns wake
+	Tutorial_Reward = { source = "SPK_UI_Reward_Unlock", level = -29 },
+	Tutorial_PumpkinReveal = { source = "SPK_KEEP_Pumpkin_Appear" },
+	Tutorial_Arrival = { pending = "a title sting (no music approved)" },
+	Tutorial_Knock = { pending = "a door knock master (none recorded)" },
+	Tutorial_DoorOpen = { pending = "a door master (none recorded)" },
+	Tutorial_DashGate = { pending = "a gate master (none recorded)" },
+	Tutorial_LitFuseLesson = { pending = "nothing: the pumpkin's own fuse loop already sounds" },
+	Tutorial_MonsterPreview = { pending = "nothing: the display's ability cue already sounds" },
+	Tutorial_GateOpen = { pending = "a gate master (none recorded)" },
 }
+for hook in FirstKnockAudio.HOOKS do
+	local group: Mix.Group = FirstKnockAudio.GROUPS[hook] :: any
+	local tier: Tier = if FirstKnockAudio.GROUPS[hook] == "UI" then "ui" else "world"
+	local o = table.clone(TUTORIAL[hook] or {})
+	o.gap = 0.3
+	cues[hook] = cue(group, tier, o)
+end
 
 local SoundRegistry = {}
 
+SoundRegistry.ASSETS = table.freeze(ASSETS)
 SoundRegistry.CUES = table.freeze(cues)
+SoundRegistry.TIER_LEVEL = table.freeze(TIER_LEVEL)
+SoundRegistry.HEADROOM = HEADROOM
+SoundRegistry.MAX_VOLUME = MAX_VOLUME
+SoundRegistry.volumeFor = volumeFor
 
 function SoundRegistry.get(name: string): Cue?
 	return cues[name]
 end
 
--- True when the cue is unknown or has no approved asset yet (id 0): nothing may play.
+-- True when the cue is unknown or has no uploaded approved asset (id 0): nothing may play.
 function SoundRegistry.silent(name: string): boolean
 	local entry = cues[name]
 	return entry == nil or entry.id <= 0
 end
 
--- The SoundId for an approved cue, or nil while it is silent.
+-- The SoundId for a playable cue, or nil while it is silent.
 function SoundRegistry.uri(name: string): string?
 	local entry = cues[name]
 	if entry == nil or entry.id <= 0 then
@@ -282,7 +627,15 @@ end
 
 -- The ability cue for a monster id (MonsterCatalog), or nil.
 function SoundRegistry.abilityCue(monster: any): string?
-	return if typeof(monster) == "string" then ABILITY[monster] else nil
+	local key = if typeof(monster) == "string" then MONSTERS[monster] else nil
+	return if key then "Ability_" .. key else nil
+end
+
+-- A monster's presentation cue ("Select", "Spawn" or "ResultPose"), or nil.
+function SoundRegistry.monsterCue(monster: any, kind: string): string?
+	local key = if typeof(monster) == "string" then MONSTERS[monster] else nil
+	local name = if key then kind .. "_" .. key else nil
+	return if name and cues[name] then name else nil
 end
 
 function SoundRegistry.names(): { string }

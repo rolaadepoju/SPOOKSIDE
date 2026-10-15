@@ -15,6 +15,14 @@ local Icons = require(script.Parent.Icons)
 
 local Presentation = script.Parent.Parent.Parent:WaitForChild("Presentation")
 local PresentationRegistry = require(Presentation:WaitForChild("PresentationRegistry"))
+local AudioPlayer = require(Presentation:WaitForChild("Audio"):WaitForChild("AudioPlayer"))
+
+-- The sound each toast kind lands with (Shared/Audio/SoundRegistry; rate-limited per cue).
+local TOAST_SOUND: { [string]: string } = {
+	success = "UI_Success",
+	warning = "UI_Toast",
+	error = "UI_Error",
+}
 
 local Pieces = {}
 
@@ -302,6 +310,10 @@ function Pieces.toast(
 		})
 	end
 	Motion.enter(shape.holder, Vector2.new(0, -24), Theme.motion.toastIn)
+	local sound = TOAST_SOUND[kind]
+	if sound then
+		AudioPlayer.play(sound)
+	end
 	if kind == "error" then
 		task.delay(Theme.motion.toastIn, function()
 			Motion.shake(shape.holder, shape.holder.Position) -- ±4 twice; none with Reduced Motion

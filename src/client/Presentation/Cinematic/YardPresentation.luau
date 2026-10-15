@@ -224,6 +224,7 @@ local function choose(rig: DoorRig)
 	end
 	choosing = true
 	play("Yard_Choose")
+	AudioPlayer.monster(rig.monster, "Select") -- the chosen monster's own pick sting, layered
 	task.spawn(function()
 		local result = RosterClient.choose(rig.monster)
 		if not result.ok then

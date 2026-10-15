@@ -15,6 +15,12 @@ local Theme = require(script.Parent.Parent.Theme)
 local Kit = require(script.Parent.Parent.Kit)
 local Session = require(script.Parent.Parent.Session)
 local Motion = require(script.Parent.Parent:WaitForChild("Ink"):WaitForChild("Motion"))
+local AudioPlayer = require(
+	script.Parent.Parent.Parent
+		:WaitForChild("Presentation")
+		:WaitForChild("Audio")
+		:WaitForChild("AudioPlayer")
+)
 
 local C = Theme.color
 
@@ -122,7 +128,9 @@ function TravelCard.listen()
 		if typeof(data) ~= "table" then
 			return
 		end
-		if data.stage == "teleporting" then
+		if data.stage == "matchFound" then
+			AudioPlayer.play("UI_MatchFound") -- a Ranked match was reserved; the trip follows
+		elseif data.stage == "teleporting" then
 			TravelCard.show("Heading to the match…")
 		elseif data.stage == "returning" then
 			TravelCard.show("Back to Spookside…")

@@ -4,9 +4,9 @@
 -- Ambience, UI, volumes from Shared/Audio/AudioMix and the Settings sliders), the per-cue rate
 -- limits (Shared/Audio/CueThrottle) and the looping channels.
 --
--- A cue whose registry id is 0 is silent: every call returns at once, nothing is created and no
--- task is scheduled. Hooks all over the client call in here today and stay silent until a human
--- approves and uploads each sound.
+-- A cue whose registry id is 0 (no approved, uploaded source) is silent: every call returns at
+-- once, nothing is created and no task is scheduled. Every Sound gets its cue's SoundGroup, so the
+-- group's Settings slider (and Master) always apply.
 
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -136,6 +136,13 @@ function AudioPlayer.play(name: string, o: PlayOptions?): Sound?
 	if not entry or not uri then
 		return nil
 	end
+	if entry.loop then
+		-- A loop played as a one-shot would never end: loops go through setLoop (a channel).
+		if inStudio then
+			warn("[Audio] " .. name .. " is a loop; play it with AudioPlayer.setLoop")
+		end
+		return nil
+	end
 	local now = os.clock()
 	local until_ = masked[name]
 	if until_ and now < until_ then
@@ -155,12 +162,10 @@ function AudioPlayer.play(name: string, o: PlayOptions?): Sound?
 		masked[other] = now + 0.35
 	end
 	local sound = build(name, entry, uri, o)
-	if not entry.loop then
-		Debris:AddItem(sound, ONE_SHOT_LIFETIME)
-		sound.Ended:Once(function()
-			sound:Destroy()
-		end)
-	end
+	Debris:AddItem(sound, ONE_SHOT_LIFETIME)
+	sound.Ended:Once(function()
+		sound:Destroy()
+	end)
 	sound:Play()
 	note(name)
 	return sound
@@ -202,6 +207,12 @@ function AudioPlayer.setLoop(channel: string, name: string?, o: PlayOptions?)
 	sound:Play()
 	channels[channel] = { name = name, parent = parent, sound = sound }
 	note(name)
+end
+
+-- A monster's presentation cue ("Select", "Spawn", "ResultPose"); nothing for an unknown monster.
+function AudioPlayer.monster(monster: any, kind: string, o: PlayOptions?): Sound?
+	local name = SoundRegistry.monsterCue(monster, kind)
+	return if name then AudioPlayer.play(name, o) else nil
 end
 
 -- UI hooks (Ink/Feel, Ink/Motion) -------------------------------------------------------------

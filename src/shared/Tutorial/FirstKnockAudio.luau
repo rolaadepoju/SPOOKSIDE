@@ -1,9 +1,8 @@
 --!strict
--- The First Knock's audio hooks (docs/tutorial/THE_FIRST_KNOCK.md §Audio). Names only: no SoundId
--- is assigned anywhere yet (no audio upload without approval). The client presentation fires each
--- hook at its beat (Presentation/Cinematic/FirstKnockPresentation); each hook is a cue of the same
--- name in Shared/Audio/SoundRegistry (in the group below), silent while its id is 0. Putting the
--- approved asset id in the registry is the only step left.
+-- The First Knock's audio hooks (docs/tutorial/THE_FIRST_KNOCK.md §Audio). Names only: the client
+-- presentation fires each hook at its beat (Presentation/Cinematic/FirstKnockPresentation); each
+-- hook is a cue of the same name in Shared/Audio/SoundRegistry (in the group below), which maps it
+-- to an approved sound or leaves it silent (docs/audio/AUDIO_RUNTIME.md).
 
 local FirstKnockAudio = {}
 
@@ -25,7 +24,7 @@ FirstKnockAudio.HOOKS = table.freeze({
 -- The sound group each hook belongs to (Settings volumes apply per group).
 FirstKnockAudio.GROUPS = table.freeze({
 	Tutorial_Arrival = "Music",
-	Tutorial_Bell = "Ambience",
+	Tutorial_Bell = "SFX", -- the lanterns waking (SPK_MAP_CS_LanternIgnite, a world SFX)
 	Tutorial_Knock = "SFX",
 	Tutorial_DoorOpen = "SFX",
 	Tutorial_DashGate = "SFX",

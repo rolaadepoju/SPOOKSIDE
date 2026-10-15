@@ -1,7 +1,7 @@
 {
  "schema": "spookside.audio.review-manifest/1",
  "reviewed": "2026-10-15",
- "note": "Objective metrics only; nobody has listened to these files. Nothing is uploaded or approved. status stays pending-human-review until a human listens; robloxId stays 0 until an approved upload.",
+ "note": "Objective metrics per take. The owner listened to all 82 masters on 2026-10-15 and approved each with one chosen take (assets/audio/audio_approval_2026-10-15.json): status approved, chosenTake/chosenFile name the take, robloxId is its verified RolaWorks upload (assets/audio/audio_uploads_2026-10-15.json), written by tools/audio/apply-uploads.mjs. Nothing outside the approval record may hold an id (apply-uploads.mjs --check, static check rule 14).",
  "source": "regenerated locally from origin/cloud/audio-system-v1 tools/audio (seeded synthesis, no samples)",
  "masters": [
   {
@@ -10,8 +10,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 119719556782532,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Back_01_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -76,8 +78,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 136584720031981,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Challenge_Complete_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -118,8 +122,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 140697416721508,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Challenge_Progress_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -160,8 +166,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 100469589867090,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Close_Panel_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -202,8 +210,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 102302740965315,
+   "chosenTake": 4,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Coin_Gain_04_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -316,8 +326,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 91945644731669,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Countdown_Final_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -358,8 +370,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 122173271070520,
+   "chosenTake": 2,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Countdown_Tick_02_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -424,8 +438,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 132233734789710,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Error_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -466,8 +482,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 111850036892761,
+   "chosenTake": 3,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Focus_Controller_03_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -556,8 +574,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 131602605137836,
+   "chosenTake": 2,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Hover_Subtle_02_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -646,8 +666,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 134563589286621,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Leader_Change_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -688,8 +710,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 97031115053970,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Level_Up_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -730,8 +754,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 120437364462119,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_MatchFound_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -772,8 +798,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 114922125326662,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Open_Panel_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -814,8 +842,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 130561900504904,
+   "chosenTake": 3,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Press_Primary_03_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -904,8 +934,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 126195703110909,
+   "chosenTake": 3,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Press_Secondary_03_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -994,8 +1026,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 70582703629257,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Ready_Lock_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1036,8 +1070,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 84710601696471,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Reward_Unlock_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1078,8 +1114,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 86742866642451,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Save_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1120,8 +1158,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 134284946490215,
+   "chosenTake": 3,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Score_Gain_03_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1234,8 +1274,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 87580149578789,
+   "chosenTake": 3,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Select_03_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1324,8 +1366,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 77149538036858,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Success_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1366,8 +1410,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 98770942899364,
+   "chosenTake": 2,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Tab_02_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1456,8 +1502,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 89773417816778,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_Toast_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1498,8 +1546,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 134508690238757,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ui/SPK_UI_XP_Gain_01_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1588,8 +1638,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 128179498645849,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/keep/SPK_KEEP_Carry_Start_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1630,8 +1682,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 126975101807485,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/keep/SPK_KEEP_HeavyThrow_Release_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1672,8 +1726,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 84816688584855,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/keep/SPK_KEEP_LeaderChange_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1714,8 +1770,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 71465189267740,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/keep/SPK_KEEP_LeaderLost_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1756,8 +1814,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 82285598087008,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/keep/SPK_KEEP_LitFuse_Burst_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1798,8 +1858,10 @@
    "group": "SFX",
    "loop": true,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 124995789245621,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/keep/SPK_KEEP_LitFuse_Stage1_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1840,8 +1902,10 @@
    "group": "SFX",
    "loop": true,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 85300912962506,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/keep/SPK_KEEP_LitFuse_Stage2_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1882,8 +1946,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 130020541933179,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/keep/SPK_KEEP_NewCarrier_01_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1948,8 +2014,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 118567055790187,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/keep/SPK_KEEP_Pumpkin_Appear_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -1990,8 +2058,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 76170558578905,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/keep/SPK_KEEP_Pumpkin_Reset_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2032,8 +2102,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 131694131263085,
+   "chosenTake": 2,
+   "chosenFile": "assets/audio/review/keep/SPK_KEEP_QuickThrow_02_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2098,8 +2170,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 72523395703349,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/keep/SPK_KEEP_Regrab_SamePlayer_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2140,8 +2214,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 110013414030216,
+   "chosenTake": 2,
+   "chosenFile": "assets/audio/review/keep/SPK_KEEP_ScoreTick_Subtle_02_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2254,8 +2330,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 101362716432028,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/match/SPK_MAP_CS_BellStinger_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2296,8 +2374,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 106279400199939,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/match/SPK_MAP_CS_BellToll_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2338,8 +2418,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 108880055498899,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/match/SPK_MAP_CS_LanternIgnite_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2380,8 +2462,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 129248077047648,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/match/SPK_MATCH_Countdown_1_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2422,8 +2506,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 135019435121617,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/match/SPK_MATCH_Countdown_2_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2464,8 +2550,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 90592547120829,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/match/SPK_MATCH_Countdown_3_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2506,8 +2594,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 97060428174746,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/match/SPK_MATCH_End_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2548,8 +2638,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 130501956452988,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/match/SPK_MATCH_Final10_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2590,8 +2682,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 126174170211161,
+   "chosenTake": 2,
+   "chosenFile": "assets/audio/review/match/SPK_MATCH_Final10_Tick_02_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2656,8 +2750,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 105918317020130,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/match/SPK_MATCH_Final30_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2698,8 +2794,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 139232073108983,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/match/SPK_MATCH_Intermission_Start_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2740,8 +2838,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 140138290869932,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/match/SPK_MATCH_Live_Start_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2782,8 +2882,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 83239438731870,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/match/SPK_MATCH_Loadout_Open_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2824,8 +2926,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 93850544131500,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/match/SPK_MATCH_PlayNext_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2866,8 +2970,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 129206617688736,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/match/SPK_MATCH_Ready_All_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2908,8 +3014,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 79593985393821,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/match/SPK_MATCH_ReturnSocial_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2950,8 +3058,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 89794770015606,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/match/SPK_MATCH_Rewards_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -2992,8 +3102,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 115397153314382,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/match/SPK_MATCH_Scoreboard_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3034,8 +3146,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 76087220443762,
+   "chosenTake": 2,
+   "chosenFile": "assets/audio/review/monsters/ghost/SPK_MON_Ghost_Phase_End_02_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3100,8 +3214,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 111980825462513,
+   "chosenTake": 2,
+   "chosenFile": "assets/audio/review/monsters/ghost/SPK_MON_Ghost_Phase_Start_02_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3166,8 +3282,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 79889657116493,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/monsters/ghost/SPK_MON_Ghost_ResultPose_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3208,8 +3326,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 123191717105947,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/monsters/ghost/SPK_MON_Ghost_Select_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3250,8 +3370,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 88119598807491,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/monsters/ghost/SPK_MON_Ghost_Spawn_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3292,8 +3414,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 91842623435625,
+   "chosenTake": 2,
+   "chosenFile": "assets/audio/review/monsters/skeleton/SPK_MON_Skeleton_RattleApart_Burst_02_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3358,8 +3482,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 130134178991859,
+   "chosenTake": 2,
+   "chosenFile": "assets/audio/review/monsters/skeleton/SPK_MON_Skeleton_RattleApart_Reform_02_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3425,8 +3551,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 87855985813653,
+   "chosenTake": 2,
+   "chosenFile": "assets/audio/review/monsters/skeleton/SPK_MON_Skeleton_RattleApart_Start_02_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3491,8 +3619,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 85030194530457,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/monsters/skeleton/SPK_MON_Skeleton_ResultPose_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3533,8 +3663,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 129605063188816,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/monsters/skeleton/SPK_MON_Skeleton_Select_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3575,8 +3707,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 73341580201168,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/monsters/skeleton/SPK_MON_Skeleton_Spawn_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3617,8 +3751,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 74636613902160,
+   "chosenTake": 2,
+   "chosenFile": "assets/audio/review/monsters/werewolf/SPK_MON_Werewolf_Pounce_Air_02_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3683,8 +3819,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 90374714590888,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/monsters/werewolf/SPK_MON_Werewolf_ResultPose_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3725,8 +3863,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 98251824156946,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/monsters/werewolf/SPK_MON_Werewolf_Select_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3767,8 +3907,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 75802098052613,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/monsters/werewolf/SPK_MON_Werewolf_Spawn_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3809,8 +3951,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 97943815797701,
+   "chosenTake": 2,
+   "chosenFile": "assets/audio/review/monsters/witch/SPK_MON_Witch_HexGust_Cast_02_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3875,8 +4019,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 75720302831933,
+   "chosenTake": 2,
+   "chosenFile": "assets/audio/review/monsters/witch/SPK_MON_Witch_HexGust_Impact_02_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -3941,8 +4087,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 137374612483337,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/monsters/witch/SPK_MON_Witch_HexGust_Travel_01_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -4007,8 +4155,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 128737151231232,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/monsters/witch/SPK_MON_Witch_ResultPose_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -4049,8 +4199,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 135934229032071,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/monsters/witch/SPK_MON_Witch_Select_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -4091,8 +4243,10 @@
    "group": "SFX",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 81124376857286,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/monsters/witch/SPK_MON_Witch_Spawn_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -4133,8 +4287,10 @@
    "group": "Ambience",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 91727525184977,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ambience/hub/SPK_AMB_Hub_DistantBell_01_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -4199,8 +4355,10 @@
    "group": "Ambience",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 79315903300965,
+   "chosenTake": 2,
+   "chosenFile": "assets/audio/review/ambience/hub/SPK_AMB_Hub_WindChime_02_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -4265,8 +4423,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 132933007948272,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ambience/beginner/SPK_YARD_Tutorial_Hint_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -4307,8 +4467,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 82400408685261,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ambience/beginner/SPK_YARD_Tutorial_Objective_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"
@@ -4349,8 +4511,10 @@
    "group": "UI",
    "loop": false,
    "classification": "REVIEW",
-   "status": "pending-human-review",
-   "robloxId": 0,
+   "status": "approved",
+   "robloxId": 131155483985781,
+   "chosenTake": 1,
+   "chosenFile": "assets/audio/review/ambience/beginner/SPK_YARD_Tutorial_StepComplete_v01.wav",
    "generator": {
     "status": "REVIEW",
     "verdict": "KEEP"

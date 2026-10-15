@@ -1,6 +1,6 @@
 # Audio runtime
 
-**Status 2026-10-15: wired, silent.** Every hook below fires today and plays nothing, because every cue id in the registry is 0. No sound has been approved or uploaded. The candidate masters and their objective review are in [AUDIO_REVIEW_2026-10-15](AUDIO_REVIEW_2026-10-15.md).
+**Status 2026-10-15: wired to the approved sounds.** The owner listened to the 82 REVIEW masters and approved every one with a chosen take ([audio_approval_2026-10-15.json](../../assets/audio/audio_approval_2026-10-15.json)). The chosen takes are uploaded under RolaWorks ([audio_uploads_2026-10-15.json](../../assets/audio/audio_uploads_2026-10-15.json), type and creator verified in Studio by the lead) and their ids are in the registry and the manifest. Nobody has heard them **in the game** yet: the levels below are computed from the measured loudness, not set by ear (see "Studio listening still to do"). The candidate review is in [AUDIO_REVIEW_2026-10-15](AUDIO_REVIEW_2026-10-15.md).
 
 ## Sound groups
 
@@ -13,24 +13,64 @@
 | Ambience | Ambience (`AmbienceVolume`) |
 | UI | Menu sounds (`UiVolume`) |
 
-- The numbers come from the pure `src/shared/Audio/AudioMix.luau`, which `tests/Audio.spec.luau` covers.
+- The numbers come from the pure `src/shared/Audio/AudioMix.luau`.
 - Master's own SoundGroup stays at volume 1. The master factor is folded into each child group, so the result is right whether or not the engine compounds nested SoundGroup volumes.
 - `UI/Session.applySettings` calls `AudioPlayer.applySettings` on every preview and save. `Controllers/AudioController` creates the groups at the defaults if the player's settings have not arrived yet.
-
-**Fixed 2026-10-15.** `Presentation/Cinematic/SequencePlayer` used to create raw Sounds outside every group and scale them by hand. A map's `ambience` slot was scaled by the Sound effects slider. Map slots (`Maps/<map>/Audio`) now name registry cues, and those cues play in their own group. The Crooked Suburb bed is in Ambience and the stings are in Music.
+- **Routing (checked 2026-10-15).** `Presentation/Cinematic/SequencePlayer` plays a map slot (`Maps/<map>/Audio`) by name through `AudioPlayer.play`, which gives every Sound its cue's SoundGroup: the Crooked Suburb bed is Ambience (never the Sound effects slider), the stings are Music, the bells, lanterns and pumpkin beat are SFX. UI cues are UI. `tests/Audio.spec.luau` ("routing") checks that every cue follows exactly its own slider and each map slot's group; static check rule 14 fails any Sound made outside `AudioPlayer`. `AudioPlayer.play` refuses a looping cue (a loop played as a one-shot would never end): loops go through `setLoop`.
 
 ## One registry, one player
 
 | Module | Role |
 |---|---|
-| `src/shared/Audio/SoundRegistry.luau` | Every cue: id (0 = silent), group, volume, pitch range, loop, spatial roll-off, rate limit, masks, the reviewed master (`source`) or the nearest one for a GAP (`nearest`), and its review class |
+| `src/shared/Audio/SoundRegistry.luau` | `ASSETS`: the 82 approved sounds, the only ones that can hold an asset id, with each chosen take's group, LUFS and true peak. `cues`: every hook's sound (`source` = an approved sound; no source = silent by design, `pending` says what it waits for), group, mix tier, level, pitch range, loop, spatial roll-off, rate limit, masks |
 | `src/shared/Audio/CueThrottle.luau` | Per-cue gap and burst limits, plus focus settling |
-| `src/shared/Audio/PumpkinAudioCues.luau` | Pumpkin attribute diff to cues (pickup, throw, heavy throw, impact, reset, burst, fuse loop) |
-| `src/shared/Audio/MatchAudioCues.luau` | Match phase cue to sound, the 3 / 2 / 1 and final-seconds beats from the server deadline, everyone ready |
+| `src/shared/Audio/PumpkinAudioCues.luau` | Pumpkin attribute diff to cues (pickup / re-grab / new carrier, throw, heavy throw, impact, reset, burst, fuse loop) |
+| `src/shared/Audio/ScoreAudioCues.luau` | Live board (`MatchState.Scores`, `Carrier`) to the score tick and the lead taken / lost / changed |
+| `src/shared/Audio/MonsterAudioCues.luau` | An ability use (`abAt`) to its timed beats per monster |
+| `src/shared/Audio/MatchAudioCues.luau` | Match phase cue to sound, the intermission, the loadout / 3-2-1 / final-seconds beats from the server deadline, everyone ready |
+| `src/shared/Audio/AmbienceSchedule.luau` | The Hub's sparse random one-shots |
+| `src/shared/Audio/CharacterSounds.luau` | The stock humanoid sound names that are suppressed |
 | `src/client/Presentation/Audio/AudioPlayer.luau` | The only code that creates a Sound or a SoundGroup (static check rule 14) |
 | `src/client/Presentation/Audio/GameAudio.luau` | Follows the replicated pumpkin, actor and MatchState attributes |
+| `src/client/Presentation/Audio/HubAmbience.luau` | Schedules the Hub one-shots (Hub place only) |
+| `src/client/Controllers/CharacterSoundsController.luau` | Mutes any stock character sound that still appears |
 
-A silent cue returns at once. It creates nothing and schedules nothing.
+A silent cue returns at once. It creates nothing and schedules nothing. Audio is client-only presentation: nothing here is sent to the server or feeds gameplay.
+
+## Mix
+
+Each cue sits in a tier with a target loudness; its `Sound.Volume` is the gain from the chosen take's measured integrated loudness to the target, capped so the take's true peak stays under -1 dBTP and the gain under +6 dB (`SoundRegistry.volumeFor`). A cue may set its own `level` inside its tier.
+
+| Tier | Target (LUFS, before the sliders) | Cues |
+|---|---|---|
+| critical | -21 (Burst -17, the loudest; fuse loops -27 / -25 / -23) | pumpkin beats, abilities and their follow-ups |
+| world | -24 (score tick -35, lead lost -28) | match countdown / final seconds / end, map and Yard bells, monster spawns and result poses, the lead |
+| ui | -31 (hover -38, focus -34) | buttons, panels, stamps, toasts, rewards, monster select, tutorial cards |
+| ambience | -38 | the Hub's bell and chime |
+
+`tests/Audio.spec.luau` ("mix") checks the hierarchy (tier means critical > world > UI > ambience, the quietest one-shot gameplay beat above the loudest UI cue, the burst the loudest one-shot) and the headroom cap. This assumes `Sound.Volume` is a linear gain with 1 = unity; it is a starting point for the Studio pass, not a mix done by ear.
+
+## Cue mapping (2026-10-15)
+
+Remaps where the old source was never approved, and why:
+
+| Cue | Was | Now | Why |
+|---|---|---|---|
+| `Pumpkin_Pickup` | SPK_KEEP_Pickup (TEMP) | SPK_KEEP_Carry_Start | the approved "it's yours" pluck; played 3D at the pumpkin for everyone |
+| `Ability_Werewolf` | SPK_MON_Werewolf_Pounce_Start (TEMP) | SPK_MON_Werewolf_Pounce_Air | the lunge's air rush; plays on the release (`pwStart`), after the windup |
+| `Mastery_CandleLit` | nearest SPK_UI_Challenge_Complete | same, now its source | "Ink Snap, a candle catch and a plucked rise": a small warm candle beat |
+| `Mastery_CandleTen` | nearest SPK_UI_Level_Up | same, now its source | the larger beat for the tenth candle |
+| `Yard_Bell` | nearest SPK_MAP_CS_BellToll | same, now its source | the tower bell's two slow tolls |
+| `Yard_Choose`, `UI_Stamp` | nearest SPK_UI_Select | same, now its source | the Ink Snap selection; the chosen monster's own Select plays over Yard_Choose |
+| `Tutorial_Bell` | nearest SPK_AMB_Hub_DistantBell | SPK_MAP_CS_LanternIgnite (group now SFX) | the beat is "the lane's lanterns wake, one by one": literally the lantern ignite |
+| `Tutorial_FinalBell` / `_Reward` / `_PumpkinReveal` | nearest | BellToll / Reward_Unlock / Pumpkin_Appear | the same beats as the Keep map and the reward claim |
+| `Fuse_Stage3` | SPK_KEEP_LitFuse_Stage3 (TEMP) | SPK_KEEP_LitFuse_Stage2 at 1.12x speed, +2 dB | silence at the most urgent stage would read as the fuse going out; **verify by ear** |
+
+Left silent (no approved sound honestly fits; `pending` names what each waits for): `Pumpkin_Impact`, `Hit_Heavy` (Impact_Light / Impact_Heavy are TEMP), `Match_Top3` (Top3 stings are TEMP; the monsters' ResultPose sounds carry the podium), `Map_CS_IntroSting`, `Map_CS_OutroSting`, `Map_CS_Ambience` (TEMP sting and bed), `Yard_DoorWake`, `Yard_DoorOpen`, `Yard_GateOpen`, `Tutorial_Knock`, `Tutorial_DoorOpen`, `Tutorial_DashGate`, `Tutorial_GateOpen` (no door, knock or gate master), `Tutorial_Arrival` (no music), `Tutorial_LitFuseLesson` and `Tutorial_MonsterPreview` (the pumpkin's fuse loop and the display monster's ability cue already sound there).
+
+**Dash** has no cue: no approved sound is a dash. The Werewolf's Pounce_Air is the closest whoosh, but it is that monster's ability signature; reusing it for every monster's Dash would blur both. Dash stays silent until a dash master is made and approved.
+
+**Approved but not hooked:** `SPK_UI_Challenge_Progress` (no challenge UI exists at runtime) and `SPK_UI_Save` (the Settings sheet saves on every close, changed or not; a save chime each time would be noise until it knows a value changed). The spec pins this list.
 
 ## Hooks
 
@@ -38,32 +78,61 @@ A silent cue returns at once. It creates nothing and schedules nothing.
 |---|---|---|
 | Hover | `UI/Ink/Feel` (every Ink control) | `UI_Hover`: at most 3 per 0.6 s sweep and 80 ms apart; never on touch |
 | Gamepad focus | `UI/Ink/Feel` | `UI_Focus`: plays only where focus rests (90 ms settle) |
-| Press | `UI/Ink/Feel` via `Controls` | `UI_Press_Primary` (candle buttons), `UI_Press_Secondary`, `UI_Back` (back glyph, back/close seals), `UI_Tab` (index tabs); a disabled control is silent |
-| Ready accepted | `Screens/Match/MonsterSelect` (one hook) | `UI_Ready` (masks the stamp) |
-| Panel open / close | `UI/Ink/Motion.panelIn` / `panelOut` | `UI_Paper_Open` / `UI_Paper_Close` (`UI_Stamp` for stamp panels) |
-| Stamp | `UI/Ink/Motion.stamp` | `UI_Stamp` |
-| Mastery candle lit | `UI/Ink/MasteryCandles` (flame catches) | `Mastery_CandleLit`; candle 10 plays `Mastery_CandleTen` |
-| Roster unlock | `Screens/Beginner/RosterChoice` (server accepted) | `Roster_Unlock` |
-| Yard doors and graduation | `Presentation/Cinematic/YardPresentation` | `Yard_Bell`, `Yard_DoorWake`, `Yard_DoorOpen`, `Yard_Choose`, `Yard_GateOpen` |
-| The First Knock | `Presentation/Cinematic/FirstKnockPresentation` | the 11 `Tutorial_*` hooks, in `FirstKnockAudio.GROUPS` |
-| Pumpkin | `GameAudio` (objective attributes) | `Pumpkin_Pickup`, `_Throw`, `_ThrowHeavy`, `_Impact`, `_Reset`, `Fuse_Burst`; `Fuse_Stage1..3` loop while carried (3D at the pumpkin) |
-| Abilities, heavy hits | `GameAudio` (actor `abAt`, `hStart` + `hTier` 2) | `Ability_Werewolf`, `_Witch`, `_Ghost`, `_Skeleton`, `Hit_Heavy` |
-| Match lifecycle | `GameAudio` (MatchState) | `Match_LoadoutOpen`, `_ReadyAll`, `_Countdown3/2/1`, `_LiveStart`, `_Final30`, `_Final10`, `_Final10Tick`, `_End`, `_Top3`, `_Scoreboard`, `_Rewards`, `_Return` |
+| Press | `UI/Ink/Feel` via `Controls` | `UI_Press_Primary`, `UI_Press_Secondary`, `UI_Back`, `UI_Tab`; a disabled control is silent |
+| Ready accepted | `Screens/Match/MonsterSelect` | `UI_Ready` (masks the stamp) |
+| Monster picked | `Screens/Match/MonsterSelect.choose`, `Cinematic/YardPresentation.choose` | `Select_<Monster>` (+ `Yard_Choose` in the Yard) |
+| Panel open / close, stamp | `UI/Ink/Motion` | `UI_Paper_Open` / `UI_Paper_Close`, `UI_Stamp` |
+| Toast | `UI/Ink/Pieces.toast` | success `UI_Success`, warning `UI_Toast`, error `UI_Error` |
+| Mastery candle lit | `UI/Ink/MasteryCandles` | `Mastery_CandleLit`; candle 10 `Mastery_CandleTen` |
+| Roster unlock | `Screens/Beginner/RosterChoice` | `Roster_Unlock` |
+| Rewards count-up | `Screens/Match/Postmatch` (each slip as it starts counting) | coins `Rewards_Coin`, Account XP `Rewards_XP`, Mastery `Rewards_Score`; a level up `Rewards_LevelUp` |
+| Play Again accepted | `Screens/Match/Postmatch` | `Match_PlayNext` |
+| Match found (Ranked) | `Screens/TravelCard` (staging `matchFound`) | `UI_MatchFound` |
+| Contextual tip | `Screens/Match/KeepHud.showTip` | `Tutorial_Hint` |
+| First Knock objective / finished beat | `Screens/TutorialScreens` (new slip beat, beat stamp) | `Tutorial_Objective`, `Tutorial_StepComplete` |
+| Yard doors and graduation | `Cinematic/YardPresentation` | `Yard_*` |
+| The First Knock | `Cinematic/FirstKnockPresentation` | the 11 `Tutorial_*` hooks, in `FirstKnockAudio.GROUPS` |
+| Top 3 | `Cinematic/Top3StagePresenter.reveal` (each figure takes its plinth; Reduced Motion: winners only) | `ResultPose_<Monster>` |
+| Pumpkin | `GameAudio` (objective attributes) | `Pumpkin_Pickup`, `_Regrab` (same player within FUSE_PERSIST), `_NewCarrier` (another player within STEAL_WINDOW of a non-throw drop), `_Throw`, `_ThrowHeavy`, `_Impact`, `_Reset`, `Fuse_Burst`; `Fuse_Stage1..3` loop while carried (3D at the pumpkin) |
+| Spawn | `GameAudio` (actor `spawned` turns true) | `Spawn_<Monster>` at the body |
+| Abilities | `GameAudio` (actor `abAt`, `MonsterAudioCues`) | Werewolf `Ability_Werewolf` at the release; Witch `Ability_Witch`, `Witch_GustTravel` on `gsFired`, `Witch_GustImpact` on each monster the gust hits; Ghost `Ability_Ghost`, `Ghost_PhaseEnd` at `phEnd`; Skeleton `Ability_Skeleton`, `Skeleton_Burst` +0.05 s, `Skeleton_Reform` 0.15 s before `collEnd` unless a heavy hit broke the collapse |
+| Heavy hits | `GameAudio` (victim `hitImmEnd`, `hTier` 2) | `Hit_Heavy` (silent) |
+| Live board | `GameAudio` (`MatchState.Scores`, `Carrier`) | `Keep_ScoreTick` (local carrier, each whole point), `Keep_LeaderTaken`, `Keep_LeaderLost`, `UI_LeaderChange` (anyone else; ties never count) |
+| Match lifecycle | `GameAudio` (MatchState) | `Match_Intermission` (back to Waiting), `_LoadoutOpen`, `_LoadoutTick` / `_LoadoutFinal` (last 5 s), `_ReadyAll`, `_Countdown3/2/1`, `_LiveStart`, `_Final30`, `_Final10`, `_Final10Tick`, `_End`, `_Top3`, `_Scoreboard`, `_Rewards`, `_Return` |
 | Crooked Suburb sequences | `SequencePlayer` (map slots) | `Map_CS_*` |
+| Hub ambience | `HubAmbience` (Hub place only) | `Hub_DistantBell` every 60-120 s, `Hub_WindChime` every 20-45 s, random, 2D, Ambience |
 
 Sound is never the only signal. Every hook sits on a beat that already has a visual.
 
+## Anti-spam
+
+Every cue has a gap; frequent ones also have a burst limit where every attempt counts, so a continuous sweep stays quiet. The spec ("throttle") simulates 20 attempts in one second: hover plays at most 3, tabs 4, stamps 3; score ticks at most 2 (and a 30-second carry at most 6); the loadout, countdown and final-ten ticks at most 2; a gust hitting a crowd 3; sixteen bodies spawning at once 3 per monster.
+
+## Default character sounds
+
+The stock Roblox humanoid sounds (Running footsteps, Jumping, Landing, FreeFalling, Climbing, Swimming, Splash, GettingUp, Died) are suppressed for every character. No approved footstep, jump or landing master exists, and none of the approved sounds honestly fits those, so there is no replacement yet.
+
+1. **Override (primary).** `src/playerscripts/RbxCharacterSounds.client.luau` is an empty LocalScript mounted as `StarterPlayer.StarterPlayerScripts.RbxCharacterSounds` in the production, production-test, Crooked Suburb and hero-pumpkin projects. A player script of that name in StarterPlayerScripts takes the place of the engine's default, so the default never runs and never creates the sounds. This is the standard way to replace a default player script and costs nothing at runtime.
+2. **Safety net.** `Controllers/CharacterSoundsController` watches every player's character and mutes (Volume 0, held at 0) any sound with one of those names that still appears under the HumanoidRootPart, re-applied on every respawn, in case a place is built without the override or the engine changes how it adds them.
+
+It never creates a sound and never touches ours: no registry cue uses one of those names (spec). The gameplay cues (abilities, pumpkin, spawns) are untouched.
+
 ## Shipping a sound
 
-1. A human listens to the master in `assets/audio/review/` (see the review's "What needs a human ear").
-2. If it is approved, set its manifest entry in `assets/audio/audio_manifest.json` to `status: approved`. Uploading it needs the developer's explicit approval.
-3. Put the asset id in the master's `robloxId` and in the cue's `id` in `SoundRegistry`. Static check rule 14 fails when a non-zero registry id is not an approved manifest master.
-4. Nothing else changes. The hook starts playing.
+1. A human listens to the master and the owner approves it with a chosen take in an `assets/audio/audio_approval_*.json` record.
+2. With the owner's explicit approval, the lead uploads the chosen take and records the verified id in an `assets/audio/audio_uploads_*.json` map.
+3. `node tools/audio/apply-uploads.mjs <map.json>` writes the ids into the registry's `ASSETS` and the manifest's `robloxId` (marking the master approved with its chosen take). It refuses any name that is not approved.
+4. `node tools/audio/apply-uploads.mjs --check` (also static check rule 14, so CI) fails when an id sits on an unapproved sound, the registry and manifest disagree, a non-zero id differs from the verified upload map, or a cue's source is not approved.
+5. Map the cue in `cues` (`source = "<SPK name>"`). Every cue with that source plays it.
 
-## Studio verification still to run
+## Studio listening still to do
 
-None of this has been played in Studio yet. Still to check:
+Nothing in this pass was listened to; the lead verifies by ear:
 
-- With all ids at 0, nothing is created under SoundService except `Master` and its four groups. In Studio, `SoundService:GetAttribute("LastAudioCue")` names the last cue that played, so it only appears after a non-zero id.
-- Moving the five sliders changes the four group volumes.
-- After one test id is set locally, a sweep across the Hub buttons plays at most 3 hovers.
+- The overall level and the tier balance (critical over world over UI, ambience low), especially the boosted cues (Carry_Start pickup, monster selects, the score tick) and whether +6 dB boosts distort.
+- `Fuse_Stage3` (Stage 2 at 1.12x): does it read as an escalation, and does the loop seam hold at that speed?
+- The Pounce air rush lining up with the lunge, Ghost Phase_End on the TrailOff, and the Skeleton Reform snap on the reassembly.
+- Score tick and lead sounds in a real match: not tiring over a long carry.
+- The Hub bell and chime: frequency feels sparse, not looping.
+- Footsteps, jumps and landings are silent on every monster (check `HumanoidRootPart` has no audible Running/Jumping/Landing sounds), and every approved cue still plays.
+- A sweep across the Hub buttons plays at most 3 hovers.

@@ -40,6 +40,9 @@
         },
         "DevHeroPumpkin": {
           "$path": "dev/hero-pumpkin/client"
+        },
+        "RbxCharacterSounds": {
+          "$path": "src/playerscripts/RbxCharacterSounds.client.luau"
         }
       }
     },

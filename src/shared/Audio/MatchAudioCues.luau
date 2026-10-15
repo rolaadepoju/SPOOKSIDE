@@ -1,10 +1,11 @@
 --!strict
 -- Which match-lifecycle sounds the published MatchState asks for (Match/MatchLifecycle cues,
 -- Phase, PhaseEndsAt, Ready, Present). Pure: the client (Audio/GameAudio) samples the state and
--- plays the named cues (Audio/SoundRegistry), each silent until an approved asset id exists.
+-- plays the named cues (Audio/SoundRegistry).
 --
--- Timer beats are derived from the server deadline: a beat plays when the remaining time crosses
--- its mark between two samples. The first sample never plays (joining mid-countdown is silent), and
+-- Timer beats (the loadout's last 5 s, the 3 / 2 / 1 countdown, the final 30 / 10 s) are derived
+-- from the server deadline: a beat plays when the remaining time crosses its mark between two
+-- samples. The first sample never plays (joining mid-countdown is silent), and
 -- when one step crosses several marks (a hitch, a snap forward) only the latest one plays, so
 -- nothing is ever replayed in a burst.
 
@@ -30,6 +31,15 @@ local COUNTDOWN: { Mark } = {
 	{ at = 1, cue = "Match_Countdown1" },
 }
 
+-- The loadout timer's last seconds (UI timer ticks; the final second has its own beat).
+local LOADOUT: { Mark } = {
+	{ at = 5, cue = "Match_LoadoutTick" },
+	{ at = 4, cue = "Match_LoadoutTick" },
+	{ at = 3, cue = "Match_LoadoutTick" },
+	{ at = 2, cue = "Match_LoadoutTick" },
+	{ at = 1, cue = "Match_LoadoutFinal" },
+}
+
 local LIVE: { Mark } = { { at = 30, cue = "Match_Final30" }, { at = 10, cue = "Match_Final10" } }
 for second = 9, 1, -1 do
 	table.insert(LIVE, { at = second, cue = "Match_Final10Tick" })
@@ -47,6 +57,7 @@ function MatchAudioCues.timer(phase: any, before: number?, after: number): strin
 	local marks: { Mark }? = if phase == "Countdown"
 		then COUNTDOWN
 		elseif phase == "Live" then LIVE
+		elseif phase == "Loadout" then LOADOUT
 		else nil
 	if not marks then
 		return nil
@@ -59,6 +70,17 @@ function MatchAudioCues.timer(phase: any, before: number?, after: number): strin
 	end
 	return latest
 end
+
+-- The sound for a live phase change (nil = none): a new round's intermission (back to Waiting).
+function MatchAudioCues.forPhase(before: any, after: any): string?
+	if after == "Waiting" and typeof(before) == "string" and before ~= "Waiting" then
+		return "Match_Intermission"
+	end
+	return nil
+end
+
+-- Which phases run a timer with beats (GameAudio samples PhaseEndsAt in these).
+MatchAudioCues.TIMED = table.freeze({ Loadout = true, Countdown = true, Live = true })
 
 -- Everyone present is ready during loadout (fires once per rising edge).
 function MatchAudioCues.allReady(phase: any, ready: any, present: any): boolean

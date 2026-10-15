@@ -42,6 +42,9 @@ local Type = require(Ink.Type)
 local Icons = require(Ink.Icons)
 local Glyphs = require(Ink.Glyphs)
 local Motion = require(Ink.Motion)
+local AudioPlayer = require(
+	UI.Parent:WaitForChild("Presentation"):WaitForChild("Audio"):WaitForChild("AudioPlayer")
+)
 local ActionCooldown = require(Ink:WaitForChild("ActionCooldown"))
 local ActionWatch = require(script.Parent:WaitForChild("ActionWatch"))
 
@@ -268,6 +271,7 @@ function KeepHud.mount(
 		local mine = tipToken
 		tipText.Text = text
 		tip.holder.Visible = true
+		AudioPlayer.play("Tutorial_Hint") -- a contextual tip appears (masks the stamp's sound)
 		Motion.stamp(tip.holder)
 		task.delay(KeepHudView.TIP_SECONDS, function()
 			if mine == tipToken and tip.holder.Parent then

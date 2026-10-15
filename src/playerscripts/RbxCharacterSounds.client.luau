@@ -1,0 +1,7 @@
+--!strict
+-- Intentionally empty. A script named RbxCharacterSounds in StarterPlayerScripts takes the place of
+-- the engine's default one (which gives every humanoid stock footstep, jump, landing, falling,
+-- climbing, swimming, splash, getting-up and death sounds). SPOOKSIDE's characters are monsters
+-- with no approved footstep or movement sounds, so the stock humanoid sounds are suppressed; see
+-- Shared/Audio/CharacterSounds and docs/audio/AUDIO_RUNTIME.md §Default character sounds.
+-- Controllers/CharacterSoundsController mutes any default sound that appears anyway.
