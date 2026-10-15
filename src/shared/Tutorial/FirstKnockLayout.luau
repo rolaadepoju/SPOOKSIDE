@@ -110,7 +110,8 @@ Layout.ARENA_GATE = table.freeze({ z = -143, width = 7, height = 10 })
 Layout.ARENA = table.freeze({ center = p(0, 0, -172), radius = 19, entry = p(0, 0, -157) })
 Layout.BELL = p(-32, 0, -176)
 -- The hero bell's frame (FirstKnockKit.FK_HeroBell), outside the ring wall, facing the ring.
-Layout.BELL_STAND = p(-27, 0, -161)
+-- Clear of the ring lamp at (-22, -166): at (-27, -161) the lamp post stood inside the frame.
+Layout.BELL_STAND = p(-30, 0, -160)
 
 -- 11-12 The reward and the town gate ------------------------------------------------------------
 Layout.EXIT_GATE = table.freeze({ z = -198, width = 9, height = 10 })

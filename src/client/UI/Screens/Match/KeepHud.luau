@@ -307,7 +307,7 @@ function KeepHud.mount(
 	end
 
 	local ICONS: { [string]: Icons.Name } =
-		{ GrabThrow = "rewards", MonsterAttack = "flame", Dash = "back" }
+		{ GrabThrow = "grab", MonsterAttack = "flame", Dash = "dash" }
 	local function labelFor(id: string, context: string?): string
 		if id == "GrabThrow" then
 			return context or "Grab"
