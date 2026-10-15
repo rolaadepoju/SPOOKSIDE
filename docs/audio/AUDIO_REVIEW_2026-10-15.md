@@ -277,3 +277,7 @@ Before any id goes into `src/shared/Audio/SoundRegistry.luau`, a person must lis
 7. **Everything TEMP_AUDIO** needs replacement by recorded or professionally designed audio before launch: footsteps, body impacts, ambience beds, music.
 
 Listening protocol: import a REVIEW master locally in Studio (no upload) or play the WAV; mark the result in `assets/audio/audio_manifest.json` (status `approved` or `rejected`); only after approval upload it and put the id in the registry and the manifest (`tools/tests/ui-static-checks.mjs` rule 14 checks they agree).
+
+## Listening pass (for the owner)
+
+A private listening sheet holds all 82 REVIEW sounds (121 takes): https://claude.ai/artifact/7HYtGgP2GmwazZmvzaaoMj. Play each take, click the take to ship, then mark the sound Approve, Needs work or Reject (with an optional note). Verdicts save in the sheet's own store (`verdicts/<sound name>`: `verdict`, `take`, `note`), where Claude reads them. Only sounds marked Approve, and only the chosen take, get uploaded under RolaWorks and wired into `AudioCues` (their ids replace the 0s). Until that pass, every cue stays silent.
