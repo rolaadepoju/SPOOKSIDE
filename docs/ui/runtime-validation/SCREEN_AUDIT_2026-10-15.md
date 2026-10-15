@@ -27,8 +27,14 @@ today is listed as not reviewed, not rated.
 | Mastery door card on the rewards sheet | TEMP | Tagged `masteryDoor: FINAL_ART_REQUIRED`. |
 | Map title cards (`TEMP_MapPresentation`) | TEMP | The generic title-card ScreenGui is still the TEMP presenter. |
 
-**Not reviewed today:** Settings panel, Profile, Rewards book, Ranked tab (locked), Custom games,
-Router loading card (seen only in passing), the feedback form (its relay is not deployed).
+| Hub Rewards book | PLAYER-READY | Honest: "Rewards aren't on in this test yet." with a NOT YET stamp. |
+| Hub Profile book | REVIEW | Real numbers only. "Pumpkin held" read "0.03 h" live (two minutes); it now reads seconds, minutes, then hours ("1 min"). A plain list of rows: the weakest-looking Hub book. |
+| Hub Ranked book (locked) | PLAYER-READY | Live it showed no progress: the server sends `{current, target}` and the view read only numbers, so "you're Level 5" and "8/10" never appeared (fixture used numbers too). Fixed; the done tick is now inked (a paper-white check was invisible). |
+| Settings | PLAYER-READY | Sound groups, comfort toggles, FEEDBACK and DONE. |
+| Feedback form | REVIEW | Six topics, a 750-character note, SEND disabled until filled, a clear note on what is attached. Not submitted: its relay is not deployed. |
+
+**Not reviewed today:** Custom games, Router loading card (seen only in passing). Lettering on
+the Top 3 title and the Monster Select names (16878b0) was checked in Studio on desktop and iPhone 7.
 
 **Generic-looking elements still present:** the default Roblox
 character sounds (footsteps, jump) on the gameplay body, since every SPOOKSIDE cue is silent until

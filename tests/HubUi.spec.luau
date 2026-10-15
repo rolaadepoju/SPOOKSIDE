@@ -26,8 +26,9 @@ local function hubState(extra: { [string]: any }?): { [string]: any }
 		ranked = {
 			eligible = false,
 			failed = { "level", "casualMatches" },
-			level = 7,
-			casualMatches = 6,
+			-- The shape Platform/HubState sends (RankedEligibility progress).
+			level = { current = 7, target = 10 },
+			casualMatches = { current = 6, target = 10 },
 		},
 		rewards = {
 			daily = { enabled = true, claimable = true, nextReward = { coins = 60 } },
@@ -109,6 +110,11 @@ return {
 		Expect.falsy(ranked.lines[1].done)
 		Expect.truthy(ranked.lines[2].done, "tutorial is not in the failed list")
 		Expect.equal(ranked.lines[3].text, "Play 10 Spookside matches · 6/10")
+		-- A bare number reads as the current value too.
+		local bare =
+			HubViews.ranked({ ranked = { failed = { "level" }, level = 4, casualMatches = 12 } })
+		Expect.equal(bare.lines[1].text, "Reach Level 10 · you're Level 4")
+		Expect.equal(bare.lines[3].text, "Play 10 Spookside matches · 10/10")
 		-- No data, malformed data or a client-side level: still locked.
 		Expect.truthy(HubViews.ranked(nil).locked)
 		Expect.truthy(HubViews.ranked({ ranked = "eligible" }).locked)
@@ -140,6 +146,15 @@ return {
 		Expect.equal(off.note, "Rewards aren't on in this test yet.")
 	end,
 
+	["Pumpkin held reads in seconds, minutes, then hours"] = function()
+		Expect.equal(HubViews.heldTime(0), "0 s")
+		Expect.equal(HubViews.heldTime(45 / 3600), "45 s")
+		Expect.equal(HubViews.heldTime(0.03), "1 min") -- 108 s, the live profile that read "0.03 h"
+		Expect.equal(HubViews.heldTime(59.9 / 60), "59 min")
+		Expect.equal(HubViews.heldTime(3.42), "3.4 h")
+		Expect.equal(HubViews.heldTime(-1), "0 s")
+	end,
+
 	["Profile book shows only numbers the server keeps"] = function()
 		local view = HubViews.profile(hubState())
 		local labels = {}
@@ -149,7 +164,7 @@ return {
 		Expect.equal(labels.Level, "7")
 		Expect.equal(labels.Coins, "1240")
 		Expect.equal(labels.Matches, "31")
-		Expect.equal(labels["Pumpkin held"], "0.42 h")
+		Expect.equal(labels["Pumpkin held"], "25 min")
 		Expect.equal(labels.Steals, nil) -- not tracked on the profile: never invented
 		Expect.equal(view.mastery[1].label, "Werewolf")
 		local corner = HubViews.corner(hubState()) :: HubViews.Corner

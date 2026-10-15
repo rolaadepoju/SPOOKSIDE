@@ -690,11 +690,12 @@ local function ranked()
 		edge.Parent = box
 		box.Parent = row
 		if line.done then
-			Icons.new("check", 26, box)
+			-- Inked, so the tick reads on the paper box (a paper-white check vanished; live review).
+			Icons.new("check", 26, box, Theme.line.ink)
 		end
 		Type.label({
 			parent = row,
-			text = (if line.done then "Done · " else "") .. line.text,
+			text = line.text,
 			role = Theme.type.body,
 			color = if line.done then Theme.text.onNightSecondary else Theme.text.onNight,
 			box = UDim2.new(1, -40, 1, 0),

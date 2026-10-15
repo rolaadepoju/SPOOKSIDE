@@ -117,16 +117,25 @@ function HubViews.ranked(state: { [string]: any }?): Ranked
 	for _, id in ranked.failed or {} do
 		failed[id] = true
 	end
+	-- The server sends RankedEligibility progress ({current, target}); a bare number is the current
+	-- value. Either way the line shows where the player is.
+	local function current(value: any): number?
+		if typeof(value) == "number" then
+			return value
+		elseif typeof(value) == "table" and typeof(value.current) == "number" then
+			return value.current
+		end
+		return nil
+	end
+	local level = current(ranked.level)
+	local matches = current(ranked.casualMatches)
 	local lines = {}
 	for _, requirement in REQUIREMENTS do
 		local text = requirement.text
-		if requirement.id == "level" and typeof(ranked.level) == "number" then
-			text = string.format("Reach Level 10 · you're Level %d", ranked.level)
-		elseif requirement.id == "casualMatches" and typeof(ranked.casualMatches) == "number" then
-			text = string.format(
-				"Play 10 Spookside matches · %d/10",
-				math.min(ranked.casualMatches, 10)
-			)
+		if requirement.id == "level" and level then
+			text = string.format("Reach Level 10 · you're Level %d", level)
+		elseif requirement.id == "casualMatches" and matches then
+			text = string.format("Play 10 Spookside matches · %d/10", math.min(matches, 10))
 		end
 		table.insert(lines, { text = text, done = not failed[requirement.id] })
 	end
@@ -216,6 +225,18 @@ end
 
 export type Stat = { label: string, value: string }
 
+-- Time with the pumpkin, in the unit a player reads: "45 s", "25 min", then "3.4 h" (the server
+-- keeps hours; most players hold it for minutes, and "0.03 h" read as nothing).
+function HubViews.heldTime(hours: number): string
+	local seconds = math.floor(math.max(hours, 0) * 3600 + 0.5)
+	if seconds < 60 then
+		return string.format("%d s", seconds)
+	elseif seconds < 3600 then
+		return string.format("%d min", seconds // 60)
+	end
+	return string.format("%.1f h", seconds / 3600)
+end
+
 -- The Profile book: level, XP, Coins, the career numbers the server keeps, Mastery. Real data
 -- only; a stat the server does not track is not shown.
 function HubViews.profile(state: { [string]: any }?): { stats: { Stat }, mastery: { Stat } }
@@ -237,7 +258,7 @@ function HubViews.profile(state: { [string]: any }?): { stats: { Stat }, mastery
 		table.insert(stats, { label = "Top 3", value = tostring(career.top3 or 0) })
 		table.insert(stats, {
 			label = "Pumpkin held",
-			value = string.format("%.2f h", career.possessionHours or 0),
+			value = HubViews.heldTime(career.possessionHours or 0),
 		})
 	end
 	-- Mastery as candles (ten per monster), never a level number; then the total across monsters.
