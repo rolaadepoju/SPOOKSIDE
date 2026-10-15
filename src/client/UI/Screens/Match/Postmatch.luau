@@ -895,6 +895,10 @@ local function haulSlip(row: Frame, view: PostmatchView.Rewards)
 	end)
 end
 
+-- Rewards on a compact (phone) canvas: the prize row's share of the sheet beside the band, the gap
+-- between them, and the row's natural width (three 220 slots, two 24 gaps).
+local SIDE_ROW_SHARE, SIDE_GAP, ROW_W = 0.42, 20, 3 * 220 + 2 * 24
+
 function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mounted
 	local frame = layer(root, "Rewards")
 	local alive = true
@@ -1056,23 +1060,44 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 		-- screen the row scales to fit between the title and the footer (Studio review, phone: the
 		-- prizes ran under the buttons when the sheet was the full height minus a fixed amount).
 		-- MASTERY HOOK: the band's height (0 when there is nothing to show) joins the sheet.
+		-- A phone's sheet is short and wide: the prizes and the band sit side by side there, or
+		-- the band leaves the prize row at its 0.4 floor (iPhone review: tiny prizes, "MASTE").
+		local canvas = Kit.canvas(root)
+		local contentW = shape.holder.Size.X.Offset - 2 * 28
+		local side = hasTiles and Kit.compact(root)
+		local sideRowW = SIDE_ROW_SHARE * contentW
 		local bandH = ProgressBand.render(
 			band,
 			root,
 			Session.data("Rewards"),
-			folder:GetAttribute("MatchId") :: any
+			folder:GetAttribute("MatchId") :: any,
+			if side then contentW - sideRowW - SIDE_GAP else nil
 		)
+		side = side and bandH > 0
+		tiles.AnchorPoint = if side then Vector2.new(0, 0) else Vector2.new(0.5, 0)
+		tiles.Position = if side then UDim2.fromOffset(0, 104) else UDim2.new(0.5, 0, 0, 104)
+		-- At its natural width: the UIScale (fit <= sideRowW / ROW_W) brings it inside the column.
+		tiles.Size = if side then UDim2.fromOffset(ROW_W, 280) else UDim2.new(1, 0, 0, 280)
 		-- The row is the prizes (280) or the haul slip (HAUL_SLIP_H); both scale to fit alike.
-		local room = math.min(fullHeight + bandH, Kit.canvas(root).h - 24)
+		local room = math.min(fullHeight + bandH, canvas.h - 24)
 		local rowH = if hasTiles then 280 else HAUL_SLIP_H
 		local notesBand = if hasTiles and #view.notes > 0 then 84 else 0
-		local fixed = 2 * 28 + 104 + 16 + 60 + notesBand + bandH
+		local fixed = 2 * 28 + 104 + 16 + 60 + notesBand + if side then 0 else bandH
 		local fit = math.clamp((room - fixed) / rowH, 0.4, 1)
+		if side then
+			-- Beside the band: the row is as tall as the band allows, and as wide as its column.
+			fit = math.clamp(math.min(fit, sideRowW / ROW_W), 0.4, 1)
+		end
 		tileScale.Scale = fit
 		local below = 104 + math.floor(rowH * fit) + 12
-		band.Position = UDim2.fromOffset(0, below)
-		notes.Position = UDim2.fromOffset(0, below + bandH)
-		local height = fixed + math.floor(rowH * fit)
+		band.Position = if side
+			then UDim2.fromOffset(sideRowW + SIDE_GAP, 104)
+			else UDim2.fromOffset(0, below)
+		local blockH = if side
+			then math.max(math.floor(rowH * fit), bandH)
+			else math.floor(rowH * fit)
+		notes.Position = UDim2.fromOffset(0, if side then 104 + blockH + 12 else below + bandH)
+		local height = fixed + blockH
 		shape.holder.Size = UDim2.fromOffset(shape.holder.Size.X.Offset, height)
 	end
 	render()

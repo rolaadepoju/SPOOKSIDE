@@ -44,8 +44,16 @@ function ProgressBand.new(parent: Instance): Frame
 end
 
 -- Fills `band` from this match's saved result. Returns the height it needs (canvas px), 0 when
--- there is nothing to show (not saved yet, a Custom, nothing paid).
-function ProgressBand.render(band: Frame, root: GuiObject, result: any, matchId: string?): number
+-- there is nothing to show (not saved yet, a Custom, nothing paid). `fixedWidth` (canvas px) is
+-- the band's width when the caller lays it beside something else (a phone's rewards sheet);
+-- otherwise the band spans its parent.
+function ProgressBand.render(
+	band: Frame,
+	root: GuiObject,
+	result: any,
+	matchId: string?,
+	fixedWidth: number?
+): number
 	for _, child in band:GetChildren() do
 		child:Destroy()
 	end
@@ -60,7 +68,7 @@ function ProgressBand.render(band: Frame, root: GuiObject, result: any, matchId:
 	local function px(size: number): number
 		return UiLayout.readablePx(size, s)
 	end
-	local width = band.AbsoluteSize.X / math.max(s, 0.01)
+	local width = fixedWidth or band.AbsoluteSize.X / math.max(s, 0.01)
 	if width < 300 then
 		width = 960
 	end
@@ -68,7 +76,9 @@ function ProgressBand.render(band: Frame, root: GuiObject, result: any, matchId:
 	local kickerH = math.ceil(kickerPx * 1.35)
 	local lineH = math.ceil(linePx * 1.4)
 	local height = kickerH + 6 + ProgressBand.SHRINE_H + 6 + lineH
-	band.Size = UDim2.new(1, 0, 0, height)
+	band.Size = if fixedWidth
+		then UDim2.fromOffset(fixedWidth, height)
+		else UDim2.new(1, 0, 0, height)
 	band.Visible = true
 	local delay = if Motion.reduced() then 0 else ProgressBand.START_DELAY
 
