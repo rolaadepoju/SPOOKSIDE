@@ -2,7 +2,7 @@
 	<Meta name="ExplicitAutoJoints">true</Meta>
 	<External>null</External>
 	<External>nil</External>
-	<Item class="Folder" referent="RBX92E9C34CCA194C698339A1C6073DF9A3">
+	<Item class="Folder" referent="801">
 		<Properties>
 			<Color3 name="IconTint">
 				<R>0</R>
@@ -17,7 +17,7 @@
 			<int64 name="SourceAssetId">-1</int64>
 			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 		</Properties>
-		<Item class="Model" referent="RBXA6BB59E8A2494F428DD8BE21F1D986D8">
+		<Item class="Model" referent="802">
 			<Properties>
 				<token name="LevelOfDetail">0</token>
 				<CoordinateFrame name="ModelMeshCFrame">
@@ -42,7 +42,7 @@
 				</Vector3>
 				<token name="ModelStreamingMode">0</token>
 				<bool name="NeedsPivotMigration">false</bool>
-				<Ref name="PrimaryPart">RBX3F7157E878CB4F4E93E23D744BE63EA8</Ref>
+				<Ref name="PrimaryPart">803</Ref>
 				<float name="ScaleFactor">1</float>
 				<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 				<OptionalCoordinateFrame name="WorldPivotData">
@@ -69,7 +69,7 @@
 				<int64 name="SourceAssetId">-1</int64>
 				<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 			</Properties>
-			<Item class="MeshPart" referent="RBX3F7157E878CB4F4E93E23D744BE63EA8">
+			<Item class="MeshPart" referent="803">
 				<Properties>
 					<bool name="DoubleSided">false</bool>
 					<bool name="HasJointOffset">false</bool>
@@ -158,17 +158,17 @@
 					<string name="MaterialVariantSerialized"></string>
 					<CoordinateFrame name="PivotOffset">
 						<X>0</X>
-						<Y>-0.635539353</Y>
+						<Y>-0.635539055</Y>
 						<Z>0.642713547</Z>
 						<R00>1</R00>
-						<R01>-1.99520325e-23</R01>
-						<R02>-2.44929371e-16</R02>
-						<R10>-2.44929371e-16</R10>
-						<R11>-1.62920685e-07</R11>
-						<R12>-1</R12>
-						<R20>-1.99520294e-23</R20>
-						<R21>1</R21>
-						<R22>-1.62920685e-07</R22>
+						<R01>0</R01>
+						<R02>0</R02>
+						<R10>0</R10>
+						<R11>1</R11>
+						<R12>0</R12>
+						<R20>0</R20>
+						<R21>0</R21>
+						<R22>1</R22>
 					</CoordinateFrame>
 					<float name="Reflectance">0</float>
 					<float name="RightParamA">-0.5</float>
@@ -204,7 +204,7 @@
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 				</Properties>
-				<Item class="SurfaceAppearance" referent="RBXA7885D5AB1214991B174C3A6BB1A15E2">
+				<Item class="SurfaceAppearance" referent="804">
 					<Properties>
 						<token name="AlphaMode">0</token>
 						<Color3 name="Color">
@@ -237,12 +237,12 @@
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					</Properties>
 				</Item>
-				<Item class="Attachment" referent="RBX720B428590C741E494D85EA6B32D8EEA">
+				<Item class="Attachment" referent="RBXA29CC0856E3D4E6695D197812E605526">
 					<Properties>
 						<CoordinateFrame name="CFrame">
 							<X>0</X>
-							<Y>9.20000076</Y>
-							<Z>6.49989891</Z>
+							<Y>-0.635539055</Y>
+							<Z>0.642713547</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -263,47 +263,21 @@
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					</Properties>
 				</Item>
-				<Item class="Attachment" referent="RBXEEAF470A06934B1AABAD99120ECA5B46">
-					<Properties>
-						<CoordinateFrame name="CFrame">
-							<X>7.99900007</X>
-							<Y>13.8000011</Y>
-							<Z>7.27589893</Z>
-							<R00>0.992546141</R00>
-							<R01>0</R01>
-							<R02>0.121869348</R02>
-							<R10>0</R10>
-							<R11>1</R11>
-							<R12>-0</R12>
-							<R20>-0.121869348</R20>
-							<R21>0</R21>
-							<R22>0.992546141</R22>
-						</CoordinateFrame>
-						<bool name="Visible">false</bool>
-						<BinaryString name="AttributesSerialize"></BinaryString>
-						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-						<bool name="DefinesCapabilities">false</bool>
-						<string name="Name">Place2</string>
-						<BinaryString name="SerializedOverrides"></BinaryString>
-						<int64 name="SourceAssetId">-1</int64>
-						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					</Properties>
-				</Item>
-				<Item class="Attachment" referent="RBX30FE7FF153A4415FB0637DD672A8E2F8">
+				<Item class="Attachment" referent="RBXA0032DA9DB0C479C8E6AEA418B12B1B4">
 					<Properties>
 						<CoordinateFrame name="CFrame">
 							<X>-0.159999996</X>
-							<Y>15.2000008</Y>
-							<Z>6.49989891</Z>
+							<Y>-0.635540009</Y>
+							<Z>6.64271355</Z>
 							<R00>1</R00>
-							<R01>0</R01>
-							<R02>0</R02>
-							<R10>0</R10>
-							<R11>1</R11>
-							<R12>0</R12>
-							<R20>0</R20>
-							<R21>0</R21>
-							<R22>1</R22>
+							<R01>-1.99520325e-23</R01>
+							<R02>-2.44929371e-16</R02>
+							<R10>-2.44929371e-16</R10>
+							<R11>-1.62920685e-07</R11>
+							<R12>-1</R12>
+							<R20>-1.99520294e-23</R20>
+							<R21>1</R21>
+							<R22>-1.62920685e-07</R22>
 						</CoordinateFrame>
 						<bool name="Visible">false</bool>
 						<BinaryString name="AttributesSerialize"></BinaryString>
@@ -315,21 +289,47 @@
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					</Properties>
 				</Item>
-				<Item class="Attachment" referent="RBX8663EE4EC9794741BA64716FC39954AA">
+				<Item class="Attachment" referent="RBX76115E67454246C4BD3B82D258D34049">
+					<Properties>
+						<CoordinateFrame name="CFrame">
+							<X>7.99900007</X>
+							<Y>-1.41154003</Y>
+							<Z>5.24271393</Z>
+							<R00>0.992546141</R00>
+							<R01>-1.99520325e-23</R01>
+							<R02>0.121869348</R02>
+							<R10>0.121869348</R10>
+							<R11>-1.62920685e-07</R11>
+							<R12>-0.992546141</R12>
+							<R20>1.98550385e-08</R20>
+							<R21>1</R21>
+							<R22>-1.61706296e-07</R22>
+						</CoordinateFrame>
+						<bool name="Visible">false</bool>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<string name="Name">Place2</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					</Properties>
+				</Item>
+				<Item class="Attachment" referent="RBX91F1B125CEC541558A0DB19597A0C2F9">
 					<Properties>
 						<CoordinateFrame name="CFrame">
 							<X>-7.97800016</X>
-							<Y>12.8000011</Y>
-							<Z>7.27489901</Z>
+							<Y>-1.41053963</Y>
+							<Z>4.24271297</Z>
 							<R00>0.990268052</R00>
-							<R01>0</R01>
+							<R01>-1.99520325e-23</R01>
 							<R02>-0.139173105</R02>
-							<R10>0</R10>
-							<R11>1</R11>
-							<R12>0</R12>
-							<R20>0.139173105</R20>
-							<R21>0</R21>
-							<R22>0.990268052</R22>
+							<R10>-0.139173105</R10>
+							<R11>-1.62920685e-07</R11>
+							<R12>-0.990268052</R12>
+							<R20>-2.26741772e-08</R20>
+							<R21>1</R21>
+							<R22>-1.61335151e-07</R22>
 						</CoordinateFrame>
 						<bool name="Visible">false</bool>
 						<BinaryString name="AttributesSerialize"></BinaryString>
@@ -342,7 +342,7 @@
 					</Properties>
 				</Item>
 			</Item>
-			<Item class="MeshPart" referent="RBX7E1BA47637A24C8BA92BA94B3543C77D">
+			<Item class="MeshPart" referent="809">
 				<Properties>
 					<bool name="DoubleSided">false</bool>
 					<bool name="HasJointOffset">false</bool>
@@ -477,7 +477,7 @@
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 				</Properties>
-				<Item class="SurfaceAppearance" referent="RBX756264BECBC0401F84BE44B7F5153773">
+				<Item class="SurfaceAppearance" referent="810">
 					<Properties>
 						<token name="AlphaMode">0</token>
 						<Color3 name="Color">
@@ -511,7 +511,7 @@
 					</Properties>
 				</Item>
 			</Item>
-			<Item class="MeshPart" referent="RBX430BC2C9AB8141C391F9A68668615516">
+			<Item class="MeshPart" referent="811">
 				<Properties>
 					<bool name="DoubleSided">false</bool>
 					<bool name="HasJointOffset">false</bool>
@@ -646,7 +646,7 @@
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 				</Properties>
-				<Item class="SurfaceAppearance" referent="RBX76D81DB3C9D34885A137E012A365567D">
+				<Item class="SurfaceAppearance" referent="812">
 					<Properties>
 						<token name="AlphaMode">0</token>
 						<Color3 name="Color">
@@ -680,7 +680,7 @@
 					</Properties>
 				</Item>
 			</Item>
-			<Item class="MeshPart" referent="RBX6B737353ABDE4E59A8F8D1F5C8F47834">
+			<Item class="MeshPart" referent="813">
 				<Properties>
 					<bool name="DoubleSided">false</bool>
 					<bool name="HasJointOffset">false</bool>
@@ -815,7 +815,7 @@
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 				</Properties>
-				<Item class="SurfaceAppearance" referent="RBX355CA98ED3DC4A938A8D65B7B6457374">
+				<Item class="SurfaceAppearance" referent="814">
 					<Properties>
 						<token name="AlphaMode">0</token>
 						<Color3 name="Color">
@@ -849,7 +849,7 @@
 					</Properties>
 				</Item>
 			</Item>
-			<Item class="MeshPart" referent="RBX96036D0D932648FCA2004FB6619D4E07">
+			<Item class="MeshPart" referent="815">
 				<Properties>
 					<bool name="DoubleSided">false</bool>
 					<bool name="HasJointOffset">false</bool>
@@ -984,7 +984,7 @@
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 				</Properties>
-				<Item class="SurfaceAppearance" referent="RBX226B2234052241B2966462D7697DF768">
+				<Item class="SurfaceAppearance" referent="816">
 					<Properties>
 						<token name="AlphaMode">0</token>
 						<Color3 name="Color">
@@ -1018,7 +1018,7 @@
 					</Properties>
 				</Item>
 			</Item>
-			<Item class="MeshPart" referent="RBXECD2FC0EAFFE4E35B0981C44FB2548A2">
+			<Item class="MeshPart" referent="817">
 				<Properties>
 					<bool name="DoubleSided">false</bool>
 					<bool name="HasJointOffset">false</bool>
@@ -1153,7 +1153,7 @@
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 				</Properties>
-				<Item class="SurfaceAppearance" referent="RBX56583FF02787410DAFAFDE859B813E84">
+				<Item class="SurfaceAppearance" referent="818">
 					<Properties>
 						<token name="AlphaMode">0</token>
 						<Color3 name="Color">
@@ -1187,7 +1187,7 @@
 					</Properties>
 				</Item>
 			</Item>
-			<Item class="MeshPart" referent="RBXDD18AAE04E1941628D0B01706C2D466B">
+			<Item class="MeshPart" referent="819">
 				<Properties>
 					<bool name="DoubleSided">false</bool>
 					<bool name="HasJointOffset">false</bool>
@@ -1322,7 +1322,7 @@
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 				</Properties>
-				<Item class="SurfaceAppearance" referent="RBX381C79FC78EC4AAFA6EA4623230383F8">
+				<Item class="SurfaceAppearance" referent="820">
 					<Properties>
 						<token name="AlphaMode">0</token>
 						<Color3 name="Color">
@@ -1356,7 +1356,7 @@
 					</Properties>
 				</Item>
 			</Item>
-			<Item class="MeshPart" referent="RBX2247218FD4F4444DB88D07B7F11DD668">
+			<Item class="MeshPart" referent="821">
 				<Properties>
 					<bool name="DoubleSided">false</bool>
 					<bool name="HasJointOffset">false</bool>
@@ -1491,7 +1491,7 @@
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 				</Properties>
-				<Item class="SurfaceAppearance" referent="RBXFAC6E5C50DB0453E92E153D0BA1E5712">
+				<Item class="SurfaceAppearance" referent="822">
 					<Properties>
 						<token name="AlphaMode">0</token>
 						<Color3 name="Color">

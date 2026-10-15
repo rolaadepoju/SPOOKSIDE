@@ -205,7 +205,7 @@ NWM4NDJlM2Uz]]></BinaryString>
 							<Content name="EmissiveMaskContent">
 								<null></null>
 							</Content>
-							<float name="EmissiveStrength">1</float>
+							<float name="EmissiveStrength">0.3</float>
 							<Color3 name="EmissiveTint">
 								<R>1</R>
 								<G>1</G>

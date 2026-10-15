@@ -30,7 +30,9 @@ assert(
 	imported and imported:IsA("Model"),
 	"import art/export/top3/TOP3_Stage.fbx into Workspace first"
 )
-local pivot = imported:GetPivot()
+-- The importer's pivot keeps Blender's Z-up rotation (its LookVector points up): keep its position
+-- (the scene origin: deck centre on the ground) on world axes, front -Z.
+local pivot = CFrame.new(imported:GetPivot().Position)
 
 local atlas: SurfaceAppearance? = nil
 local kit = ServerStorage:FindFirstChild("MapKit")
@@ -68,12 +70,12 @@ for _, name in NAMES do
 end
 local floor = model:FindFirstChild("Floor") :: MeshPart
 model.PrimaryPart = floor
-model.WorldPivot = pivot
+floor.PivotOffset = floor.CFrame:Inverse() * pivot -- with a PrimaryPart, the pivot lives here
 local function attach(name: string, cf: CFrame)
 	local a = Instance.new("Attachment")
 	a.Name = name
+	a.Parent = floor -- parent first: WorldCFrame is only world-relative once parented
 	a.WorldCFrame = pivot * cf
-	a.Parent = floor
 end
 attach("StageOrigin", CFrame.identity)
 for name, p in PLACES do

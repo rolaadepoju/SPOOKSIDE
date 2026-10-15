@@ -107,11 +107,17 @@ local function updateChoice()
 		choice = nil
 		current = nil
 	end
-	if current and screen then
-		current.setAvailable(screen.available)
-	end
 	local now = phase()
 	local between = now == nil or CHOICE_PHASES[now] == true
+	if current and screen and not (screen.available and between) then
+		-- The round started with the sheet open: it must never cover play (or swallow its input).
+		-- It opens again after the round, when the choice is available.
+		current.destroy()
+		choice = nil
+		current = nil
+	elseif current and screen then
+		current.setAvailable(screen.available)
+	end
 	if screen and key and not current and screen.available and between then
 		if laterFor ~= key or screen.kind == "starter" then
 			openChoice(screen, key)
