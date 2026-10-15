@@ -6,6 +6,8 @@
 
 A **copper coin with a patina face and a crescent punched in**: copper rim `#D08A45`, patina face `#7CC9AE`, dark crescent `#6B3A17`, ink outline. Deliberately not gold: gold collides with the candle CTA and reads simulator. Fallback if playtesters don't read it as money at a glance: warm brass with the same crescent.
 
+**Rewards V2 (2026-10-15).** The final Coin is a rendered print, `assets/ui/rewards/reward_coin_{icon,hero}.png`, from `tools/blender/ui/build_reward_art.py` (pending upload). It keeps this identity in a warm brass body: the patina field, the punched crescent and the ink outline. It adds the embossed town mark, a crooked house whose chimney smoke rolls into the Curl. See [REWARDS_PRESENTATION_V1](REWARDS_PRESENTATION_V1.md#rewards-v2-the-prize-scene-the-coin-and-the-xp-tag-2026-10-15).
+
 ## Where it shows
 
 | Surface | Form |

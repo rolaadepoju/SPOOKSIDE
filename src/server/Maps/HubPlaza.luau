@@ -2,11 +2,14 @@
 -- DEVELOPMENT Hub plaza for the first playable slice (docs/reconciliation/HUB_MINIMUM_SLICE.md §2):
 -- a moonlit town square assembled in code from the Crooked Suburb Blender kit (ServerStorage.MapKit,
 -- MapKit2). Code only places assets; every visible piece is a kit mesh. The floor and the bounds are
--- invisible colliders. NOT the final Hub: the hero Gate (H-01) is a separate Blender asset still to
--- be made, so the kit's woods gate stands in for it (tagged TEMP_GateStandIn), and the layout is a
--- placeholder for the Hub blockout. It never becomes workspace.Map: the Hub's Casual round plays on
--- its own map in a gameplay region far away (Casual/HubCasualHost,
--- docs/architecture/HUB_HOSTED_CASUAL.md).
+-- invisible colliders. NOT the final Hub: the layout is a placeholder for the Hub blockout. The
+-- hero Gate (H-01) is the Blender HUB_Gate (tools/blender/hub/build_hub_gate.py) from
+-- ServerStorage.HubKit once it is imported (assets/hub/kit/); until then the kit's woods gate
+-- stands in for it (tagged TEMP_GateStandIn). The hero carries the moving parts and the board its
+-- client presenter drives (Presentation/Cinematic/HubGatePresentation, tag HubGate); its meshes
+-- never collide (the colliders come from Shared/Maps/Hub/HubGateRig). The plaza never becomes
+-- workspace.Map: the Hub's Casual round plays on its own map in a gameplay region far away
+-- (Casual/HubCasualHost, docs/architecture/HUB_HOSTED_CASUAL.md).
 --
 -- Gameplay contract: a 16-point spawn crescent facing the Gate (≤ 6 s walk), the Gate's PLAY
 -- prompt (Systems/HubSystem runs an ordinary casual.join for whoever triggers it), no pumpkin, no
@@ -16,14 +19,21 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local MapContent = require(ReplicatedStorage.Shared.Maps.MapContent)
+local HubGateRig = require(ReplicatedStorage.Shared.Maps.Hub.HubGateRig)
 local MapEnvironment = require(script.Parent.MapEnvironment)
 local MapVisuals = require(script.Parent.MapVisuals)
+local PropKit = require(script.Parent.PropKit)
 
 local HubPlaza = {}
 
 HubPlaza.NAME = "HubPlaza"
 HubPlaza.GATE_POSITION = Vector3.new(0, 0, -34)
+-- The hero faces the spawn crescent: its front (model -Z) turned to world +Z.
+HubPlaza.GATE_FRAME = CFrame.new(HubPlaza.GATE_POSITION) * CFrame.Angles(0, math.pi, 0)
 HubPlaza.SPAWNS = 16
+HubPlaza.KIT = "HubKit" -- ServerStorage.HubKit (assets/hub/kit/: the imported HUB_Gate)
+HubPlaza.GATE_TAG = "HubGate" -- the hero Gate model, for its client presenter
+HubPlaza.CANDLE = Color3.fromRGB(255, 196, 120)
 
 local function template(kits: { Instance }, asset: string): Model?
 	for _, kit in kits do
@@ -47,6 +57,73 @@ local function collider(name: string, size: Vector3, cframe: CFrame, parent: Ins
 	p.CanQuery = false
 	p.Parent = parent
 	return p
+end
+
+-- A position from HubGateRig (model space) as a CFrame offset.
+local function at(point: { number }): CFrame
+	return CFrame.new(point[1], point[2], point[3])
+end
+
+-- The Blender hero Gate from ServerStorage.HubKit, placed, rigged and given its colliders, or nil
+-- (not imported yet, or a part missing: PropKit warns once) so the TEMP stand-in is placed.
+local function heroGate(parent: Instance, colliders: Instance): Model?
+	local kit = PropKit.new(HubPlaza.KIT, "HubPlaza")
+	local gate = kit.clone(HubGateRig.MODEL, HubGateRig.PARTS, {})
+	if not gate then
+		return nil
+	end
+	local frame = HubPlaza.GATE_FRAME
+	gate.Name = "HubGate"
+	gate.PrimaryPart = gate:FindFirstChild("Frame") :: BasePart
+	gate:PivotTo(frame)
+	-- The pivots the presenter turns parts about, and the sockets (on the frame).
+	for name, pivot in HubGateRig.PIVOTS do
+		local attachment = Instance.new("Attachment")
+		attachment.Name = name
+		attachment.Parent = gate:FindFirstChild(pivot.part)
+		attachment.WorldCFrame = frame * at(pivot.at)
+	end
+	local framePart = gate.PrimaryPart :: BasePart
+	for name, point in HubGateRig.SOCKETS do
+		local attachment = Instance.new("Attachment")
+		attachment.Name = name
+		attachment.Parent = framePart
+		attachment.WorldCFrame = frame * at(point)
+	end
+	-- The frame occludes the camera like the kit's buildings, but its mesh never collides (a hull
+	-- would close the opening): the rig's colliders below do the blocking. The moving parts never
+	-- block or occlude anything (PropKit made every part visual-only).
+	framePart.CanQuery = true
+	framePart.CollisionGroup = MapVisuals.OCCLUDER_GROUP
+	-- The candles carry no texture: lit by colour and Neon (each client dims them by mood).
+	local candles = gate:FindFirstChild("Candles")
+	if candles and candles:IsA("BasePart") then
+		PropKit.glow(candles, HubPlaza.CANDLE, true)
+	end
+	-- An invisible holder for the inner light behind the leaves, and the live board's face.
+	local holder =
+		collider("GateLightHolder", Vector3.one, frame * at(HubGateRig.SOCKETS.GateLight), gate)
+	holder.CanCollide = false
+	local size = HubGateRig.BOARD_FACE
+	local face = collider(
+		"BoardFace",
+		Vector3.new(size[1], size[2], 0.05),
+		frame * at(HubGateRig.SOCKETS.BoardFace),
+		gate
+	)
+	face.CanCollide = false
+	for _, box in HubGateRig.COLLIDERS do
+		collider(
+			"Gate" .. box.name,
+			Vector3.new(box.size[1], box.size[2], box.size[3]),
+			frame * at(box.centre),
+			colliders
+		)
+	end
+	gate.ModelStreamingMode = Enum.ModelStreamingMode.Persistent -- every client rigs every part
+	gate:AddTag(HubPlaza.GATE_TAG)
+	gate.Parent = parent
+	return gate
 end
 
 -- Builds the plaza (once) and returns it, or nil when the kit is missing from this place.
@@ -121,17 +198,20 @@ function HubPlaza.build(): Model?
 	end
 	place("CS_PlazaPaving", CFrame.new(0, 0.02, 0))
 
-	-- The Gate (TEMP stand-in for the hero asset H-01) and its PLAY prompt.
-	local gate = place("CS_WoodsGate2", CFrame.new(HubPlaza.GATE_POSITION), true)
-	if gate then
-		gate:AddTag("TEMP_GateStandIn")
+	-- The Gate: the Blender hero (ServerStorage.HubKit.HUB_Gate) when it is imported, else the
+	-- TEMP stand-in (the kit's woods gate), and its PLAY prompt either way.
+	local hero = heroGate(art, colliders)
+	local promptAt = CFrame.new(HubPlaza.GATE_POSITION + Vector3.new(0, 4, 3))
+	if hero then
+		count += 1
+		promptAt = HubPlaza.GATE_FRAME * at(HubGateRig.SOCKETS.PortalCentre)
+	else
+		local gate = place("CS_WoodsGate2", CFrame.new(HubPlaza.GATE_POSITION), true)
+		if gate then
+			gate:AddTag("TEMP_GateStandIn")
+		end
 	end
-	local gatePrompt = collider(
-		"GatePrompt",
-		Vector3.new(8, 8, 2),
-		CFrame.new(HubPlaza.GATE_POSITION + Vector3.new(0, 4, 3)),
-		plaza
-	)
+	local gatePrompt = collider("GatePrompt", Vector3.new(8, 8, 2), promptAt, plaza)
 	gatePrompt.CanCollide = false
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "PlayPrompt"
@@ -141,12 +221,22 @@ function HubPlaza.build(): Model?
 	prompt.MaxActivationDistance = 14
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = gatePrompt
+	-- The Hub's warmest light: behind the hero's leaves (into the town), or on the stand-in's
+	-- prompt. Each client turns it up and down with its own gate mood (HubGatePresentation).
 	local gateLight = Instance.new("PointLight")
-	gateLight.Color = Color3.fromRGB(255, 196, 120)
+	gateLight.Name = "GateLight"
+	gateLight.Color = HubPlaza.CANDLE
 	gateLight.Range = 28
 	gateLight.Brightness = 2.2
-	gateLight.Parent = gatePrompt
-	place("CS_NoticeBoard", CFrame.new(16, 0, -30) * CFrame.Angles(0, math.rad(-20), 0))
+	gateLight.Parent = if hero
+		then hero:FindFirstChild("GateLightHolder") or gatePrompt
+		else gatePrompt
+	-- The notice board steps aside for the hero's hanging board.
+	place(
+		"CS_NoticeBoard",
+		CFrame.new(if hero then 24 else 16, 0, if hero then -26 else -30)
+			* CFrame.Angles(0, math.rad(-20), 0)
+	)
 
 	-- Houses in a crescent around the square, lamps on the paving edge, benches and planters.
 	local houses = {

@@ -634,6 +634,23 @@ const SET = [
 	})),
 ];
 
+// Rendered prints: modelled and rendered by a background-Blender builder (never drawn here), listed
+// in the same manifest so Ink/Art serves them like the drawn set. This script never rewrites them;
+// --check only verifies each file exists at its listed size. Colours are baked (no tint).
+const REWARD_BUILDER = "tools/blender/ui/build_reward_art.py";
+const RENDERED = [
+	{ name: "reward_coin_icon", file: "rewards/reward_coin_icon.png", size: [128, 128], use: "the SPOOKSIDE Coin at 16-64 px (HUD corner, Profile, coin chips)", slice: null, sliceScale: 1, builder: REWARD_BUILDER },
+	{ name: "reward_coin_hero", file: "rewards/reward_coin_hero.png", size: [512, 512], use: "the Coin's results print (it stamps down on the prize board)", slice: null, sliceScale: 1, builder: REWARD_BUILDER },
+	{ name: "reward_xp_icon", file: "rewards/reward_xp_icon.png", size: [128, 128], use: "the Account XP tally tag at 16-64 px", slice: null, sliceScale: 1, builder: REWARD_BUILDER },
+	{ name: "reward_xp_hero", file: "rewards/reward_xp_hero.png", size: [512, 512], use: "the Account XP tally tag's results print (it lands first)", slice: null, sliceScale: 1, builder: REWARD_BUILDER },
+	{ name: "reward_board", file: "rewards/reward_board.png", size: [1024, 512], use: "the crooked prize board behind the results prizes (9-slice: the candles stay in the corners)", slice: slice(200, 160, 824, 400), sliceScale: 0.5, builder: REWARD_BUILDER },
+];
+
+// A PNG's width and height from its IHDR chunk.
+function pngSize(buffer) {
+	return [buffer.readUInt32BE(16), buffer.readUInt32BE(20)];
+}
+
 function contactSheet(images) {
 	const cell = 176;
 	const cols = 8;
@@ -736,6 +753,33 @@ function main() {
 			sliceScale: entry.sliceScale,
 			...(entry.tile ? { tile: entry.tile } : {}),
 		});
+	}
+	for (const entry of RENDERED) {
+		const path = join(OUT, entry.file);
+		if (!existsSync(path)) {
+			stale.push(`${entry.file} (missing: run ${entry.builder})`);
+		} else {
+			const [w, h] = pngSize(readFileSync(path));
+			if (w !== entry.size[0] || h !== entry.size[1]) stale.push(`${entry.file} (${w}x${h}, expected ${entry.size.join("x")}: run ${entry.builder})`);
+		}
+		const kept = known.get(entry.name);
+		const id = kept && Number.isInteger(kept.id) ? kept.id : 0;
+		assets.push({
+			name: entry.name,
+			file: entry.file,
+			size: entry.size,
+			id,
+			status: id === 0 ? "pending-upload" : "uploaded",
+			use: entry.use,
+			tint: "baked",
+			sliceCenter: entry.slice,
+			sliceScale: entry.sliceScale,
+			builder: entry.builder,
+		});
+	}
+	if (!CHECK && stale.length) {
+		console.log(`ui-art: rendered prints missing or the wrong size: ${stale.join(", ")}`);
+		process.exit(1);
 	}
 	const manifest = {
 		$comment:

@@ -1,116 +1,302 @@
 {
   "asset": "HUB_Gate",
-  "role": "The Hub's Gate (Current Game portal); replaces TEMP_GateStandIn in Maps/HubPlaza",
+  "version": 2,
+  "role": "The Hub's Gate (Current Game entrance); replaces TEMP_GateStandIn in Maps/HubPlaza",
   "source": "art/blender/hub/HUB_Gate.blend",
   "builder": "tools/blender/hub/build_hub_gate.py",
-  "material": "M_CS_Kit2 (the imported CS_KitAtlas2 SurfaceAppearance; nothing new to upload)",
-  "board": {
-    "socket": "BoardSocket",
-    "faceSizeStuds": [
-      3.2,
-      2.0
-    ],
-    "faces": "-Z in Roblox (front)"
-  },
+  "importFile": "art/export/hub/HUB_Gate_NoMat.fbx",
+  "material": "M_CS_Kit2: the imported CS_KitAtlas2 SurfaceAppearance on every part except Candles (nothing new to upload)",
   "imported": false,
-  "validation": {
-    "name": "HUB_Gate",
-    "status": "modeled",
-    "atlas": 2,
-    "triangles": 5870,
-    "budget": 9000,
-    "materials": 1,
-    "nonManifoldEdges": 0,
-    "inwardIslands": 0,
-    "exposedInwardIslands": 0,
-    "openIslands": 0,
-    "sizeStuds": [
-      18.95,
-      21.52,
-      5.5
+  "contract": {
+    "container": "ServerStorage.HubKit (assets/hub/kit/, default.project.json)",
+    "model": "HUB_Gate",
+    "parts": [
+      "Frame",
+      "LeafL",
+      "LeafR",
+      "Bell",
+      "Cog",
+      "Board",
+      "Candles"
     ],
-    "bounds": {
-      "minX": -8.0,
-      "maxX": 10.95,
-      "minY": -3.0,
-      "maxY": 2.5,
-      "minZ": 0.0,
-      "maxZ": 21.52
+    "note": "Import the FBX with 'Set Pivot to Scene Origin'; name the Model HUB_Gate and keep the seven MeshPart names. Every part except Candles gets a copy of the kit's CS_KitAtlas2 SurfaceAppearance; Candles stays plain (the code tints it). No attachments are needed: Maps/HubPlaza adds them from Shared/Maps/Hub/HubGateRig (generated with this file)."
+  },
+  "axes": "Roblox model space from the pivot (threshold base centre): X, Y up, Z; the front (plaza side) is -Z",
+  "triangles": 8560,
+  "budget": 9000,
+  "result": "PASS",
+  "problems": [],
+  "parts": {
+    "Frame": {
+      "kind": "static",
+      "triangles": 5876,
+      "originFromPivot": [
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "sizeStuds": [
+        23.67,
+        30.34,
+        7.28
+      ],
+      "nonManifoldEdges": 0,
+      "exposedInwardIslands": 0,
+      "problems": []
+    },
+    "LeafL": {
+      "kind": "hinge",
+      "triangles": 720,
+      "originFromPivot": [
+        4.7,
+        0.0,
+        0.0
+      ],
+      "sizeStuds": [
+        4.86,
+        8.37,
+        0.88
+      ],
+      "nonManifoldEdges": 0,
+      "exposedInwardIslands": 0,
+      "problems": []
+    },
+    "LeafR": {
+      "kind": "hinge",
+      "triangles": 600,
+      "originFromPivot": [
+        -4.45,
+        0.0,
+        0.0
+      ],
+      "sizeStuds": [
+        4.52,
+        7.81,
+        0.89
+      ],
+      "nonManifoldEdges": 0,
+      "exposedInwardIslands": 0,
+      "problems": []
+    },
+    "Bell": {
+      "kind": "bell",
+      "triangles": 356,
+      "originFromPivot": [
+        9.1,
+        18.9,
+        0.9
+      ],
+      "sizeStuds": [
+        2.26,
+        2.51,
+        2.32
+      ],
+      "nonManifoldEdges": 0,
+      "exposedInwardIslands": 0,
+      "problems": []
+    },
+    "Cog": {
+      "kind": "cog",
+      "triangles": 376,
+      "originFromPivot": [
+        8.009,
+        7.0,
+        -2.008
+      ],
+      "sizeStuds": [
+        3.66,
+        3.61,
+        0.69
+      ],
+      "nonManifoldEdges": 0,
+      "exposedInwardIslands": 0,
+      "problems": []
+    },
+    "Board": {
+      "kind": "board",
+      "triangles": 408,
+      "originFromPivot": [
+        -10.75,
+        9.5,
+        -0.25
+      ],
+      "sizeStuds": [
+        4.51,
+        3.79,
+        0.44
+      ],
+      "nonManifoldEdges": 0,
+      "exposedInwardIslands": 0,
+      "problems": []
+    },
+    "Candles": {
+      "kind": "flames",
+      "triangles": 224,
+      "originFromPivot": [
+        -0.0,
+        0.0,
+        0.0
+      ],
+      "sizeStuds": [
+        13.06,
+        9.15,
+        3.19
+      ],
+      "nonManifoldEdges": 0,
+      "exposedInwardIslands": 0,
+      "problems": []
+    }
+  },
+  "rig": {
+    "parts": [
+      "Frame",
+      "LeafL",
+      "LeafR",
+      "Bell",
+      "Cog",
+      "Board",
+      "Candles"
+    ],
+    "pivots": {
+      "HingeL": {
+        "part": "LeafL",
+        "at": [
+          4.7,
+          0.0,
+          0.0
+        ]
+      },
+      "HingeR": {
+        "part": "LeafR",
+        "at": [
+          -4.45,
+          0.0,
+          0.0
+        ]
+      },
+      "BellAxle": {
+        "part": "Bell",
+        "at": [
+          9.1,
+          18.9,
+          0.9
+        ]
+      },
+      "CogAxle": {
+        "part": "Cog",
+        "at": [
+          8.009,
+          7.0,
+          -2.008
+        ]
+      },
+      "BoardHook": {
+        "part": "Board",
+        "at": [
+          -10.75,
+          9.5,
+          -0.25
+        ]
+      }
     },
     "sockets": {
       "PortalCentre": [
         -0.0,
-        5.5,
+        4.5,
         -0.6
       ],
       "GateLight": [
         -0.0,
-        9.0,
-        -3.2
+        5.5,
+        2.2
       ],
-      "BoardSocket": [
-        -9.0,
-        3.5,
-        -1.78
+      "LanternLight": [
+        0.35,
+        9.161,
+        -0.55
+      ],
+      "PostLight": [
+        -7.5,
+        11.45,
+        0.4
+      ],
+      "BoardFace": [
+        -10.75,
+        7.15,
+        -0.44
       ]
     },
-    "pivot": "base",
-    "groundSnap": 0.0,
-    "collision": "mesh CanCollide off (MapOccluder for the camera); colliders below; the arch opening is walkable and the veil never collides",
-    "collider": {
-      "pillars": [
-        {
-          "centre": [
-            6.3,
-            6.6,
-            0
-          ],
-          "size": [
-            3.3,
-            13.2,
-            3.3
-          ]
-        },
-        {
-          "centre": [
-            -6.3,
-            6.6,
-            0
-          ],
-          "size": [
-            3.3,
-            13.2,
-            3.3
-          ]
-        }
-      ],
-      "boardPosts": {
+    "boardFace": [
+      3.6,
+      2.2
+    ],
+    "leafLimit": 105,
+    "colliders": [
+      {
+        "name": "Tower",
         "centre": [
-          -9.0,
-          2.45,
-          -1.48
+          8.55,
+          7.5,
+          0.6
         ],
         "size": [
-          3.4,
-          4.9,
-          0.4
+          5.8,
+          15.0,
+          5.8
         ]
       },
-      "steps": {
+      {
+        "name": "Post",
         "centre": [
-          0,
-          0.22,
-          -0.9
+          -7.25,
+          5.3,
+          0.4
         ],
         "size": [
-          15.0,
-          0.44,
-          4.2
+          3.3,
+          10.6,
+          3.3
+        ]
+      },
+      {
+        "name": "JambL",
+        "centre": [
+          5.18,
+          6.0,
+          0.0
+        ],
+        "size": [
+          0.9,
+          11.2,
+          1.0
+        ]
+      },
+      {
+        "name": "JambR",
+        "centre": [
+          -4.95,
+          5.8,
+          0.0
+        ],
+        "size": [
+          0.9,
+          10.8,
+          1.0
+        ]
+      },
+      {
+        "name": "Sill",
+        "centre": [
+          -0.0,
+          0.2,
+          -0.35
+        ],
+        "size": [
+          10.4,
+          0.4,
+          3.4
         ]
       }
-    },
-    "export": "art/export/hub/HUB_Gate_NoMat.fbx",
-    "problems": [],
-    "result": "PASS"
+    ]
   }
 }

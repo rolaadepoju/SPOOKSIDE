@@ -48,6 +48,11 @@ export type Name =
 	| "icon_check"
 	| "icon_close"
 	| "icon_back"
+	| "reward_coin_icon"
+	| "reward_coin_hero"
+	| "reward_xp_icon"
+	| "reward_xp_hero"
+	| "reward_board"
 
 export type Entry = { id: number, sliceCenter: Rect?, sliceScale: number }
 
@@ -103,6 +108,12 @@ local ENTRIES: { [string]: Entry } = {
 	icon_check = entry(136505688455743),
 	icon_close = entry(119353536389762),
 	icon_back = entry(139886373610364),
+	-- Rendered prints (tools/blender/ui/build_reward_art.py, assets/ui/rewards/): pending upload.
+	reward_coin_icon = entry(0),
+	reward_coin_hero = entry(0),
+	reward_xp_icon = entry(0),
+	reward_xp_hero = entry(0),
+	reward_board = entry(0, 200, 160, 824, 400, 0.5),
 }
 
 -- The paper grain overlay tiles at this canvas size (the manifest's `tile`).
