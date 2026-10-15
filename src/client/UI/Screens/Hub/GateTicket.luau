@@ -7,9 +7,9 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local GateTicketView = require(
-	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX"):WaitForChild("GateTicketView")
-)
+local UX = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX")
+local GateTicketView = require(UX:WaitForChild("GateTicketView"))
+local Lettering = require(UX:WaitForChild("Lettering"))
 local UI = script.Parent.Parent.Parent
 local Theme = require(UI.Theme)
 local Ink = UI:WaitForChild("Ink")
@@ -108,6 +108,19 @@ function GateTicket.new(
 		scaled = true,
 		name = "Word",
 	})
+	-- The word in SPOOKSIDE lettering (PLAY, READY, JOIN NOW, YOU'RE IN) once its image is
+	-- uploaded: a pale cut-paper face with its ink outline on the candle, held to the word's
+	-- aspect and left-aligned like the text. The label stays the fallback (and the semantic word)
+	-- for words not drawn (NEXT GAME, QUEUED, STEP IN) and while an image is pending.
+	local wordArt = Instance.new("ImageLabel")
+	wordArt.Name = "WordLettering"
+	wordArt.BackgroundTransparency = 1
+	wordArt.ScaleType = Enum.ScaleType.Fit
+	wordArt.ImageColor3 = Theme.surface.paperRaised
+	wordArt.Visible = false
+	wordArt.Parent = wordRow
+	local wordAspect = Instance.new("UIAspectRatioConstraint")
+	wordAspect.Parent = wordArt
 	local function placeWord(mode: Glyphs.Mode)
 		-- Controller players see the A glyph before the word (HUB-SELECTED-controller).
 		local shown = mode == "gamepad"
@@ -115,6 +128,9 @@ function GateTicket.new(
 		glyph.holder.Visible = shown
 		word.Position = UDim2.fromOffset(if shown then 40 else 0, 0)
 		word.Size = UDim2.new(1, if shown then -40 else 0, 1, 0)
+		-- The image's own padding (about a quarter of a cap) sits outside the row's box.
+		wordArt.Position = UDim2.new(0, if shown then 30 else -10, -0.2, 0)
+		wordArt.Size = UDim2.new(1, if shown then -30 else 10, 1.4, 0)
 	end
 	local stopGlyph = Glyphs.watch(placeWord)
 	holder.Destroying:Connect(stopGlyph)
@@ -227,7 +243,15 @@ function GateTicket.new(
 		if ticket.word ~= lastWord then
 			lastWord = ticket.word
 			word.Text = ticket.word
-			Motion.stamp(word)
+			local entry = Lettering.forWord(ticket.word)
+			local image = entry and Lettering.image(entry.name)
+			if entry and image then
+				wordArt.Image = image
+				wordAspect.AspectRatio = entry.w / entry.h
+			end
+			wordArt.Visible = image ~= nil
+			word.Visible = image == nil
+			Motion.stamp(if image then wordArt else word)
 		end
 		status.Text = ticket.status
 		local leaving = ticket.leave ~= nil and onLeave ~= nil

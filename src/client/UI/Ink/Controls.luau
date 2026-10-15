@@ -5,6 +5,10 @@
 -- until the exports exist), all gamepad-focusable with the candle mat, all pressing with the Ink
 -- Snap squash. A disabled control stays focusable and says why elsewhere, never just greys out.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Lettering =
+	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX"):WaitForChild("Lettering"))
 local Theme = require(script.Parent.Parent.Theme)
 local Shapes = require(script.Parent.Shapes)
 local Motion = require(script.Parent.Motion)
@@ -60,6 +64,10 @@ export type ButtonOptions = {
 	glyph: string?, -- a menu glyph shown on the left for controller players ("confirm", "back"…)
 	small: boolean?,
 	display: boolean?, -- the big moment word (READY, JUMP IN) in the display face (TEMP_FONT)
+	-- The face is SPOOKSIDE lettering (Shared/UX/Lettering) whenever an uploaded image says the
+	-- button's text (READY, JUMP IN, PLAY NEXT); otherwise, and while pending, the text label.
+	-- The text stays the semantic label either way.
+	lettering: boolean?,
 	sound: Feel.Sound?, -- the press sound; default: back for a back glyph, primary for candle
 	onClick: () -> (),
 }
@@ -73,7 +81,21 @@ export type Button = {
 	setEnabled: (boolean) -> (),
 	setStyle: (Style) -> (),
 	enabled: () -> boolean,
+	-- Locks a committed choice (READY): the face clears for the stamp the caller lands on it, a
+	-- press only nudges it, and it stays focusable and lit (never the disabled look).
+	lock: () -> (),
 }
+
+-- The tint of a lettering face per style: a pale cut-paper face on candle and night, candle on
+-- paper; the ink outline in the image does the edge.
+local function letteringTint(style: Style): Color3
+	if style == "paper" then
+		return Theme.palette.candleDeep
+	elseif style == "danger" then
+		return Theme.state.dangerInk
+	end
+	return Theme.surface.paperRaised
+end
 
 function Controls.button(o: ButtonOptions): Button
 	local style: Style = o.style or "paper"
@@ -128,9 +150,44 @@ function Controls.button(o: ButtonOptions): Button
 		order = 2,
 	})
 	label.AutomaticSize = Enum.AutomaticSize.X
+	-- The lettering face: fitted to the row's height at the word's own aspect, beside the glyph.
+	local art: ImageLabel? = nil
+	local artAspect: UIAspectRatioConstraint? = nil
+	local function showLettering(text: string)
+		local entry = if o.lettering then Lettering.forWord(text) else nil
+		local image = entry and Lettering.image(entry.name)
+		if entry and image then
+			local picture = art
+			if not picture then
+				picture = Instance.new("ImageLabel")
+				picture.Name = "Lettering"
+				picture.BackgroundTransparency = 1
+				picture.ScaleType = Enum.ScaleType.Fit
+				picture.Size = UDim2.fromScale(0.86, 1.18) -- the image's padding sits in the plate
+				picture.LayoutOrder = 2
+				artAspect = Instance.new("UIAspectRatioConstraint")
+				artAspect.Parent = picture
+				picture.Parent = row
+				art = picture
+			end
+			local shown = picture :: ImageLabel
+			shown.Image = image;
+			(artAspect :: UIAspectRatioConstraint).AspectRatio = entry.w / entry.h
+			shown.ImageColor3 = letteringTint(style)
+			shown.Visible = true
+			label.Visible = false
+		else
+			if art then
+				art.Visible = false
+			end
+			label.Visible = true
+		end
+	end
+	showLettering(o.text)
 	local hit = hitArea(holder)
 	Focus.prepare(hit)
 	local enabled = true
+	local locked = false
 	local feel = Feel.wire({
 		hit = hit,
 		holder = holder,
@@ -145,7 +202,9 @@ function Controls.button(o: ButtonOptions): Button
 		end,
 	})
 	hit.Activated:Connect(function()
-		if enabled then
+		if locked then
+			Motion.squash(holder) -- already committed: a nudge, not an error
+		elseif enabled then
 			o.onClick()
 		else
 			Motion.shake(holder, holder.Position)
@@ -155,6 +214,9 @@ function Controls.button(o: ButtonOptions): Button
 		style = next
 		shape.setMaterial(STYLE_MATERIAL[next])
 		label.TextColor3 = textColor(next)
+		if art then
+			art.ImageColor3 = letteringTint(next)
+		end
 	end
 	if style == "danger" then
 		shape.setEdge(Theme.state.dangerInk, Theme.shape.borderStrong)
@@ -166,6 +228,7 @@ function Controls.button(o: ButtonOptions): Button
 		label = label,
 		setText = function(text: string)
 			Type.set(label, role, text)
+			showLettering(text)
 		end,
 		setEnabled = function(on: boolean)
 			enabled = on
@@ -175,12 +238,19 @@ function Controls.button(o: ButtonOptions): Button
 			else
 				shape.setMaterial("paperShade")
 				label.TextColor3 = Theme.text.onPaperMuted
+				if art then
+					art.ImageColor3 = Theme.surface.paperShade
+				end
 			end
 			feel.refresh()
 		end,
 		setStyle = setStyle,
 		enabled = function()
 			return enabled
+		end,
+		lock = function()
+			locked = true
+			row.Visible = false
 		end,
 	}
 end

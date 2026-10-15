@@ -230,6 +230,7 @@ local function noteSlip(parent: Instance, o: NoteSlip): Frame
 				anchor = Vector2.new(1, 0.5),
 				icon = o.stampIcon,
 				name = "Stamp",
+				lettering = true, -- LOCKED / UNLOCKED; other words keep their label
 			}).ZIndex =
 				6 -- over the slip's face and line (siblings sort by ZIndex)
 		end
@@ -417,6 +418,7 @@ function locker(previewId: string?)
 				size = 15,
 				icon = "check",
 				position = UDim2.fromOffset(10, 6),
+				lettering = true,
 			}).ZIndex =
 				9
 		end

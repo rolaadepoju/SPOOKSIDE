@@ -5,6 +5,8 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Lettering =
+	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX"):WaitForChild("Lettering"))
 local Theme = require(script.Parent.Parent.Theme)
 local Shapes = require(script.Parent.Shapes)
 local Motion = require(script.Parent.Motion)
@@ -178,10 +180,14 @@ export type StampOptions = {
 	anchor: Vector2?,
 	name: string?,
 	icon: Icons.Name?,
+	-- The word in SPOOKSIDE lettering (Shared/UX/Lettering) when an uploaded image says `text`
+	-- (EQUIPPED, PICKED, READY, NEW, LOCKED…), inked in the stamp's colour; the text label while it
+	-- is pending. Only where the hand-cut word reads better than type (big, short, celebratory).
+	lettering: boolean?,
 }
 
--- A stamp (PICKED, READY!, NEW, LIVE, LEVEL 8): exported 9-slice frame + runtime text, rotated as
--- a group. TEMP frame until the art exists. Lands with the Ink Snap stamp motion.
+-- A stamp (PICKED, READY!, NEW, LIVE, LEVEL 8): exported 9-slice frame + runtime text or
+-- lettering, rotated as a group. Lands with the Ink Snap stamp motion.
 function Pieces.stamp(o: StampOptions): Frame
 	local tone = o.tone or "ink"
 	local role = Theme.type.stamp
@@ -219,17 +225,35 @@ function Pieces.stamp(o: StampOptions): Frame
 	if o.icon then
 		Icons.new(o.icon, math.floor(textSize * 0.8), row, inkColor)
 	end
-	local label = Type.label({
-		parent = row,
-		text = o.text,
-		role = role,
-		size = textSize,
-		color = inkColor,
-		box = UDim2.fromScale(0, 1),
-		order = 1,
-	})
-	label.AutomaticSize = Enum.AutomaticSize.X
-	label.ZIndex = 4
+	local entry = if o.lettering then Lettering.forWord(o.text) else nil
+	local image = entry and Lettering.image(entry.name)
+	if entry and image then
+		-- The image carries padding around the letters (~0.53 cap of its height): sized so its
+		-- capitals match the label's, overhanging the stamp's edge a touch like a real impression.
+		local height = math.floor(textSize * 1.3)
+		local art = Instance.new("ImageLabel")
+		art.Name = "Lettering"
+		art.BackgroundTransparency = 1
+		art.Image = image
+		art.ImageColor3 = inkColor
+		art.ScaleType = Enum.ScaleType.Fit
+		art.Size = UDim2.fromOffset(math.floor(height * entry.w / entry.h), height)
+		art.LayoutOrder = 1
+		art.ZIndex = 4
+		art.Parent = row
+	else
+		local label = Type.label({
+			parent = row,
+			text = o.text,
+			role = role,
+			size = textSize,
+			color = inkColor,
+			box = UDim2.fromScale(0, 1),
+			order = 1,
+		})
+		label.AutomaticSize = Enum.AutomaticSize.X
+		label.ZIndex = 4
+	end
 	Motion.stamp(shape.holder, o.tilt or -6)
 	return shape.holder
 end

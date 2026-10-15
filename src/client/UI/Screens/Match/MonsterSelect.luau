@@ -290,7 +290,6 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 
 	-- READY (or JUMP IN).
 	local ready: Controls.Button
-	local readyStamp: Frame? = nil
 	local readyRole: TextLabel
 
 	-- The hero shows the preview, else the selection; the tag says which.
@@ -396,11 +395,12 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 			elseif entry.committed or entry.selected then
 				Pieces.stamp({
 					parent = card.holder,
-					text = if entry.committed then "Ready" else "Selected",
+					text = if entry.committed then "Ready" else "Picked",
 					tone = if entry.committed then "success" else "candle",
 					size = math.max(12, math.floor(rect.w * 0.11)),
 					icon = if entry.committed then "check" else nil,
 					position = UDim2.fromOffset(8, 4),
+					lettering = true,
 				}).ZIndex =
 					9 -- over the doorway's face and window
 			end
@@ -485,17 +485,22 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		showCaption()
 	end
 
-	-- READY (or JUMP IN): commits the selected monster, never the preview.
+	-- READY (or JUMP IN): commits the selected monster, never the preview. The press: the button
+	-- holds compressed while the server answers; on its yes the state locks (the button stays,
+	-- focusable, a press only nudges it), the READY stamp lands on it in ink, a candle glow
+	-- confirms it and the Ready cue plays. On a no it springs back and says why.
 	local function onReady()
 		if committing or selection.readied then
 			return
 		end
 		committing = true
+		Motion.pressIn(ready.holder)
 		local monsterId = MonsterSelectView.ready(selection)
 		local payload = loadoutFor(monsterId)
 		if o.quick then
 			local ok, reason = Session.invoke("RequestLoadout", payload)
 			committing = false
+			Motion.pressOut(ready.holder)
 			if ok or payload == nil then
 				if o.onDone then
 					o.onDone()
@@ -512,25 +517,32 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		end
 		local ok, reason = Session.invoke("ReadyUp", payload)
 		committing = false
+		Motion.pressOut(ready.holder)
 		if not ok then
 			Pieces.toast(frame, "warning", refusalText(reason))
 			return
 		end
 		MonsterSelectView.confirm(selection, monsterId)
 		sendToken += 1 -- nothing pending is sent after READY
-		ready.holder.Visible = false
+		ready.lock()
 		Motion.inkDarken(flash) -- the one ink-darken frame (none with Reduced Flash)
-		AudioPlayer.play("UI_Ready") -- AUDIO HOOK: the server accepted READY (silent until approved)
-		readyStamp = Pieces.stamp({
-			parent = frame,
-			text = "Ready!",
-			tone = "paper",
-			size = 40,
+		-- AUDIO HOOK: the server accepted READY (silent until approved). UI_Ready masks the stamp's
+		-- own UI_Stamp, so the lock is one sound.
+		AudioPlayer.play("UI_Ready")
+		Motion.candleConfirm(ready.holder)
+		Pieces.stamp({
+			parent = ready.holder,
+			text = "Ready",
+			tone = "success",
+			size = math.clamp(math.floor(ready.holder.AbsoluteSize.Y * 0.42), 24, 40),
 			icon = "check",
-			position = ready.holder.Position,
-			anchor = Vector2.zero,
+			position = UDim2.fromScale(0.5, 0.5),
+			anchor = Vector2.new(0.5, 0.5),
 			tilt = -4,
-		})
+			name = "ReadyStamp",
+			lettering = true,
+		}).ZIndex =
+			9 -- over the face; a Frame, so presses still reach the button
 		drawRail()
 		showHero()
 		showCaption()
@@ -541,6 +553,7 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		style = "candle",
 		glyph = "ready",
 		display = true,
+		lettering = true, -- READY / JUMP IN in SPOOKSIDE lettering once uploaded
 		name = "Ready",
 		onClick = function()
 			task.spawn(onReady)
@@ -578,9 +591,6 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		dots.Size = UDim2.fromOffset(last.x + last.w - first.x, 20)
 		ready.holder.Position = UDim2.fromOffset(select.ready.x, select.ready.y)
 		ready.holder.Size = UDim2.fromOffset(select.ready.w, select.ready.h)
-		if readyStamp then
-			readyStamp.Position = ready.holder.Position
-		end
 		readyRole.Position = UDim2.fromOffset(select.ready.x, select.ready.y + select.ready.h + 2)
 		readyRole.Size = UDim2.fromOffset(select.ready.w, 20)
 		drawRail()
