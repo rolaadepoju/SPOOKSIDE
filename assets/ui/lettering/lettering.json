@@ -27,8 +27,8 @@
 				225
 			],
 			"capHeight": 120,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 129034932646206,
+			"status": "uploaded",
 			"use": "PLAY: the Gate Ticket face"
 		},
 		{
@@ -41,8 +41,8 @@
 				225
 			],
 			"capHeight": 120,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 90189030103048,
+			"status": "uploaded",
 			"use": "READY: Monster Select, the Gate Ticket, the Ready lock stamp"
 		},
 		{
@@ -55,8 +55,8 @@
 				180
 			],
 			"capHeight": 96,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 98290190668927,
+			"status": "uploaded",
 			"use": "Results Play Next"
 		},
 		{
@@ -69,8 +69,8 @@
 				225
 			],
 			"capHeight": 120,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 99815257495570,
+			"status": "uploaded",
 			"use": "JUMP IN: the join-in-progress select"
 		},
 		{
@@ -83,8 +83,8 @@
 				206
 			],
 			"capHeight": 110,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 86225181747667,
+			"status": "uploaded",
 			"use": "JOIN NOW: the Gate Ticket face"
 		},
 		{
@@ -97,8 +97,8 @@
 				206
 			],
 			"capHeight": 110,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 135581727418758,
+			"status": "uploaded",
 			"use": "YOU'RE IN: the Gate Ticket face"
 		},
 		{
@@ -209,8 +209,8 @@
 				158
 			],
 			"capHeight": 84,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 139731435359758,
+			"status": "uploaded",
 			"use": "Mastery stamp (all ten candles)"
 		},
 		{
@@ -223,8 +223,8 @@
 				158
 			],
 			"capHeight": 84,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 118386613311106,
+			"status": "uploaded",
 			"use": "Unlock stamp"
 		},
 		{
@@ -237,8 +237,8 @@
 				158
 			],
 			"capHeight": 84,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 81133064571410,
+			"status": "uploaded",
 			"use": "Locked stamp"
 		},
 		{
@@ -265,8 +265,8 @@
 				158
 			],
 			"capHeight": 84,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 87592355181834,
+			"status": "uploaded",
 			"use": "Locker EQUIPPED stamp"
 		},
 		{
@@ -279,8 +279,8 @@
 				158
 			],
 			"capHeight": 84,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 133937590676145,
+			"status": "uploaded",
 			"use": "Monster Select PICKED stamp"
 		},
 		{
@@ -294,8 +294,8 @@
 			],
 			"capHeight": 58,
 			"baked": true,
-			"id": 0,
-			"status": "pending-upload",
+			"id": 140149712151460,
+			"status": "uploaded",
 			"use": "Map intro title sign (Presentation/Cinematic/MapTitle)"
 		}
 	]
