@@ -23,6 +23,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ModeCatalog = require(Shared:WaitForChild("Modes"):WaitForChild("ModeCatalog"))
 local UX = Shared:WaitForChild("UX")
 local PostmatchView = require(UX:WaitForChild("PostmatchView"))
+local RewardSceneView = require(UX:WaitForChild("RewardSceneView"))
 local SliceViews = require(UX:WaitForChild("SliceViews"))
 
 local UI = script.Parent.Parent.Parent
@@ -904,6 +905,43 @@ end
 -- Rewards on a compact (phone) canvas: the prize row's share of the sheet beside the band, the gap
 -- between them, and the row's natural width (three 220 slots, two 24 gaps).
 local SIDE_ROW_SHARE, SIDE_GAP, ROW_W = 0.42, 20, 3 * 220 + 2 * 24
+-- The prize row's top on the sheet: the prize board's candles stand in the band above it.
+local ROW_Y = 124
+
+-- One prize arrives by its scene beat (UX/RewardSceneView): the XP tag lands (PAPER_SETTLE), the
+-- Coin stamps down (INK_SNAP), the Mastery artifact appears; its amount counts up once it is down,
+-- then it sways a touch on the board (off under Reduced Motion).
+local function arrive(
+	artifact: GuiObject,
+	beat: RewardSceneView.Beat,
+	lean: number,
+	resolve: () -> (),
+	swayAt: number
+)
+	local function settled()
+		resolve()
+		task.delay(0.3, function()
+			if artifact.Parent then
+				Motion.sway(artifact, lean, 0.6, swayAt)
+			end
+		end)
+	end
+	if beat.motion ~= "stamp" or Motion.reduced() then
+		-- MASTERY HOOK: "appear" lands like paper until the Mastery presentation gives the
+		-- mastery artifact its own entrance.
+		Motion.paperSettle(artifact, lean, beat.at, settled)
+		return
+	end
+	artifact.Visible = false
+	task.delay(beat.at, function()
+		if not artifact.Parent then
+			return
+		end
+		artifact.Visible = true
+		Motion.stamp(artifact, lean)
+		task.delay(0.2, settled)
+	end)
+end
 
 function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mounted
 	local frame = layer(root, "Rewards")
@@ -938,11 +976,15 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 		position = UDim2.new(0.7, 0, 0, 20),
 		name = "MarginNote",
 	})
+	-- The dark crooked prize board under the row (sized around it in render; behind the prizes).
+	local board = RewardArtifacts.board(content)
+	board.ZIndex = 0
+	local sceneEndsAt = 0 -- os.clock() when the scene's choice beat comes (CONTINUE / PLAY NEXT)
 	local tiles = Instance.new("Frame")
 	tiles.Name = "Tiles"
 	tiles.BackgroundTransparency = 1
 	tiles.AnchorPoint = Vector2.new(0.5, 0)
-	tiles.Position = UDim2.new(0.5, 0, 0, 104)
+	tiles.Position = UDim2.new(0.5, 0, 0, ROW_Y)
 	tiles.Size = UDim2.new(1, 0, 0, 280)
 	tiles.Parent = content
 	-- The prize row shrinks (never below 0.4) when a short screen cannot hold it above the footer.
@@ -1015,41 +1057,72 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 				myMonster = row.monster
 			end
 		end
-		for index, tile in view.tiles do
+		-- The prize scene (UX/RewardSceneView): the board settles, the XP tag lands, the Level
+		-- stamp follows it, the Coin stamps down, the Mastery artifact appears; each amount counts
+		-- up once its prize is down, and the choice waits for the scene's end (≤ 4 s).
+		local ordered = RewardSceneView.order(view.tiles)
+		local kinds = {}
+		for _, tile in ordered do
+			table.insert(kinds, tile.kind)
+		end
+		local plan = RewardSceneView.sequence(kinds, Motion.reduced(), view.levelUp ~= nil)
+		sceneEndsAt = os.clock() + plan.total
+		local arrivals = {}
+		for index, tile in ordered do
 			local slot = Instance.new("Frame")
 			slot.Name = tile.kind
 			slot.BackgroundTransparency = 1
-			slot.Size = UDim2.fromOffset(220, 250)
-			slot.LayoutOrder = index
+			slot.Size = UDim2.fromOffset(RewardSceneView.SLOT_W, 250)
+			slot.LayoutOrder = index * 2
 			slot.Parent = tiles
 			local artifact, amountSlot, set =
 				RewardArtifacts.new(slot, tile.kind, tile.label, myMonster)
 			set("+0")
 			local target = tile.amount
-			local lean = SLIP_LEAN[tile.kind] or 0
-			Motion.paperSettle(artifact, lean, (index - 1) * 0.2, function()
-				Motion.count(amountSlot, 0, target, function(n: number)
-					local text = string.format("+%d", math.floor(n + 0.5))
-					set(text)
-					return text
-				end)
-				-- Once settled, the prize sways a touch on its tape (off under Reduced Motion).
-				task.delay(0.3, function()
-					if artifact.Parent then
-						Motion.sway(artifact, lean, 0.6, 2.6 + index * 0.35)
-					end
-				end)
-			end)
+			arrivals[index] = {
+				artifact = artifact,
+				lean = SLIP_LEAN[tile.kind] or 0,
+				resolve = function()
+					Motion.count(amountSlot, 0, target, function(n: number)
+						local text = string.format("+%d", math.floor(n + 0.5))
+						set(text)
+						return text
+					end)
+				end,
+			}
 		end
+		local levelStamp: GuiObject? = nil
 		if view.levelUp then
-			Pieces.stamp({
+			local stamp = Pieces.stamp({
 				parent = tiles,
 				text = "Level " .. view.levelUp,
 				tone = "candle",
 				size = 30,
 				tilt = 6,
-			}).LayoutOrder =
-				99
+			})
+			-- Right after the XP tag (its slot is LayoutOrder 2), else at the end of the row.
+			stamp.LayoutOrder = if ordered[1] and ordered[1].kind == "xp" then 3 else 99
+			Motion.scaleOf(stamp).Scale = if plan.total > 0 then 0.01 else 1 -- keeps its place
+			levelStamp = stamp
+		end
+		local boardShown = #view.tiles > 0
+		board.Visible = boardShown
+		local function playScene()
+			for _, beat in plan.beats do
+				if beat.step == "board" and boardShown then
+					Motion.woodHeavy(board, beat.at, nil, 24)
+				elseif beat.step == "prize" and beat.index then
+					local entry = arrivals[beat.index]
+					arrive(entry.artifact, beat, entry.lean, entry.resolve, 2.6 + beat.index * 0.35)
+				elseif beat.step == "level" and levelStamp then
+					local stamp = levelStamp
+					task.delay(beat.at, function()
+						if stamp.Parent then
+							Motion.stamp(stamp, stamp.Rotation)
+						end
+					end)
+				end
+			end
 		end
 		local hasTiles = #view.tiles > 0
 		if not hasTiles then
@@ -1081,36 +1154,61 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 		)
 		side = side and bandH > 0
 		tiles.AnchorPoint = if side then Vector2.new(0, 0) else Vector2.new(0.5, 0)
-		tiles.Position = if side then UDim2.fromOffset(0, 104) else UDim2.new(0.5, 0, 0, 104)
+		tiles.Position = if side then UDim2.fromOffset(0, ROW_Y) else UDim2.new(0.5, 0, 0, ROW_Y)
 		-- At its natural width: the UIScale (fit <= sideRowW / ROW_W) brings it inside the column.
 		tiles.Size = if side then UDim2.fromOffset(ROW_W, 280) else UDim2.new(1, 0, 0, 280)
 		-- The row is the prizes (280) or the haul slip (HAUL_SLIP_H); both scale to fit alike.
 		local room = math.min(fullHeight + bandH, canvas.h - 24)
 		local rowH = if hasTiles then 280 else HAUL_SLIP_H
 		local notesBand = if hasTiles and #view.notes > 0 then 84 else 0
-		local fixed = 2 * 28 + 104 + 16 + 60 + notesBand + if side then 0 else bandH
+		local fixed = 2 * 28 + ROW_Y + 16 + 60 + notesBand + if side then 0 else bandH
 		local fit = math.clamp((room - fixed) / rowH, 0.4, 1)
 		if side then
 			-- Beside the band: the row is as tall as the band allows, and as wide as its column.
 			fit = math.clamp(math.min(fit, sideRowW / ROW_W), 0.4, 1)
 		end
 		tileScale.Scale = fit
-		local below = 104 + math.floor(rowH * fit) + 12
+		local below = ROW_Y + math.floor(rowH * fit) + 12
 		band.Position = if side
-			then UDim2.fromOffset(sideRowW + SIDE_GAP, 104)
+			then UDim2.fromOffset(sideRowW + SIDE_GAP, ROW_Y)
 			else UDim2.fromOffset(0, below)
 		local blockH = if side
 			then math.max(math.floor(rowH * fit), bandH)
 			else math.floor(rowH * fit)
-		notes.Position = UDim2.fromOffset(0, if side then 104 + blockH + 12 else below + bandH)
+		notes.Position = UDim2.fromOffset(0, if side then ROW_Y + blockH + 12 else below + bandH)
 		local height = fixed + blockH
 		shape.holder.Size = UDim2.fromOffset(shape.holder.Size.X.Offset, height)
+		-- The board around the (scaled) row, whichever layout: its slots are centred in the row.
+		local rowFrameW = if side then ROW_W else contentW
+		local rect = RewardSceneView.board(
+			if side then 0 else contentW * (1 - fit) / 2,
+			ROW_Y,
+			rowFrameW,
+			rowH,
+			#view.tiles,
+			fit,
+			true
+		)
+		board.Position = UDim2.fromOffset(rect.x, rect.y)
+		board.Size = UDim2.fromOffset(rect.w, rect.h)
+		playScene()
 	end
 	render()
 	local choiceStart: GuiObject? = nil
 
 	local function enableChoice()
 		if buttons.Visible then
+			return
+		end
+		-- CONTINUE / PLAY NEXT come in once the prize scene has played (it never holds them back
+		-- more than the scene's 4 s; Reduced Motion: at once).
+		local wait = sceneEndsAt - os.clock()
+		if wait > 0 then
+			task.delay(wait, function()
+				if alive then
+					enableChoice()
+				end
+			end)
 			return
 		end
 		local choice = PostmatchView.choice(ctx.role)

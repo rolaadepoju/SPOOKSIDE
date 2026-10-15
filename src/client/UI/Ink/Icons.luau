@@ -51,9 +51,21 @@ local ART: { [Name]: Art.Name } = {
 	back = "icon_back",
 }
 
+-- The coloured prints rendered from Blender models (tools/blender/ui/build_reward_art.py): the
+-- SPOOKSIDE Coin and the Account XP tally tag. Their colours are baked, so `color` never tints them.
+local PRINTS: { [Name]: Art.Name } = {
+	coin = "reward_coin_icon",
+	xp = "reward_xp_icon",
+}
+
+local function printFor(name: Name): string?
+	local art = PRINTS[name]
+	return if art then Art.image(art) else nil
+end
+
 local function artFor(name: Name): string?
 	local art = ART[name]
-	return if art then Art.image(art) else nil
+	return if art then Art.image(art) else printFor(name)
 end
 
 local P = Theme.palette
@@ -242,7 +254,7 @@ function Icons.new(name: Name, size: number, parent: Instance?, color: Color3?):
 		label.BackgroundTransparency = 1
 		label.Image = image
 		label.Size = UDim2.fromOffset(size, size)
-		if color then
+		if color and not printFor(name) then
 			label.ImageColor3 = color
 		end
 		if parent then

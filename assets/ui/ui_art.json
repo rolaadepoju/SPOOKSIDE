@@ -516,6 +516,86 @@
 			"tint": "material",
 			"sliceCenter": null,
 			"sliceScale": 1
+		},
+		{
+			"name": "reward_coin_icon",
+			"file": "rewards/reward_coin_icon.png",
+			"size": [
+				128,
+				128
+			],
+			"id": 0,
+			"status": "pending-upload",
+			"use": "the SPOOKSIDE Coin at 16-64 px (HUD corner, Profile, coin chips)",
+			"tint": "baked",
+			"sliceCenter": null,
+			"sliceScale": 1,
+			"builder": "tools/blender/ui/build_reward_art.py"
+		},
+		{
+			"name": "reward_coin_hero",
+			"file": "rewards/reward_coin_hero.png",
+			"size": [
+				512,
+				512
+			],
+			"id": 0,
+			"status": "pending-upload",
+			"use": "the Coin's results print (it stamps down on the prize board)",
+			"tint": "baked",
+			"sliceCenter": null,
+			"sliceScale": 1,
+			"builder": "tools/blender/ui/build_reward_art.py"
+		},
+		{
+			"name": "reward_xp_icon",
+			"file": "rewards/reward_xp_icon.png",
+			"size": [
+				128,
+				128
+			],
+			"id": 0,
+			"status": "pending-upload",
+			"use": "the Account XP tally tag at 16-64 px",
+			"tint": "baked",
+			"sliceCenter": null,
+			"sliceScale": 1,
+			"builder": "tools/blender/ui/build_reward_art.py"
+		},
+		{
+			"name": "reward_xp_hero",
+			"file": "rewards/reward_xp_hero.png",
+			"size": [
+				512,
+				512
+			],
+			"id": 0,
+			"status": "pending-upload",
+			"use": "the Account XP tally tag's results print (it lands first)",
+			"tint": "baked",
+			"sliceCenter": null,
+			"sliceScale": 1,
+			"builder": "tools/blender/ui/build_reward_art.py"
+		},
+		{
+			"name": "reward_board",
+			"file": "rewards/reward_board.png",
+			"size": [
+				1024,
+				512
+			],
+			"id": 0,
+			"status": "pending-upload",
+			"use": "the crooked prize board behind the results prizes (9-slice: the candles stay in the corners)",
+			"tint": "baked",
+			"sliceCenter": {
+				"left": 200,
+				"top": 160,
+				"right": 824,
+				"bottom": 400
+			},
+			"sliceScale": 0.5,
+			"builder": "tools/blender/ui/build_reward_art.py"
 		}
 	]
 }
