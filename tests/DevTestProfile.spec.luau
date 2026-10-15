@@ -118,6 +118,27 @@ return {
 		Expect.equal(DevTestProfile.TARGET_LEVEL, PlayerRouting.GRADUATION_LEVEL)
 	end,
 
+	["Studio may graduate a session-memory profile (nothing durable), never a stored one"] = function()
+		Expect.equal(
+			DevTestProfile.refusal(
+				deps({}, { studio = true, storeName = "memory", port = spyPort({}) }),
+				1
+			),
+			nil
+		)
+		Expect.equal(
+			DevTestProfile.refusal(
+				deps({}, {
+					studio = true,
+					storeName = "datastore:SpooksideProfiles/studio",
+					port = spyPort({}),
+				}),
+				DEVELOPER
+			),
+			"studio"
+		)
+	end,
+
 	["raises Progression only, through the owned session, and saves before reporting"] = function()
 		local store = setup()
 		store.seed(DEVELOPER, seeded())

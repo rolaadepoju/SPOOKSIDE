@@ -47,6 +47,7 @@ local folder: Folder
 local role = ""
 local current: Mounted? = nil
 local currentView = "none"
+local graduating = false -- this player's Yard graduation beat is running (the world takes over)
 local currentMatch: string? = nil
 local closedSeenAt = 0
 local returnsAt: number? = nil
@@ -191,7 +192,7 @@ local function show(view: string)
 	end
 	clear()
 	currentView = view
-	gui.Enabled = view ~= "none" and view ~= "cinematic"
+	gui.Enabled = view ~= "none" and view ~= "cinematic" and not graduating
 	if view == "waiting" then
 		current = waiting()
 	elseif view == "select" or view == "quickSelect" then
@@ -265,6 +266,26 @@ function MatchScreens.start(placeRole: string)
 	TravelCard.listen()
 	Router.watch(function(route)
 		show(route.match)
+	end)
+	-- The Yard's graduation beat (PlayerGui.SpkData.YardGraduation, Cinematic/YardPresentation) is
+	-- the world's moment: the results card would cover the bell, the doors and the opening gate, so
+	-- the match layer steps aside while this player's beat runs and comes back if it is cancelled.
+	task.spawn(function()
+		local holder = Session.player:WaitForChild("PlayerGui"):WaitForChild("SpkData", math.huge)
+		local value = holder:WaitForChild("YardGraduation", math.huge)
+		local function update()
+			local view = Session.data("YardGraduation")
+			local stage = if typeof(view) == "table" then view.stage else nil
+			local now = typeof(stage) == "string" and stage ~= "none"
+			if now ~= graduating then
+				graduating = now
+				gui.Enabled = currentView ~= "none"
+					and currentView ~= "cinematic"
+					and not graduating
+			end
+		end
+		value.Changed:Connect(update)
+		update()
 	end)
 end
 

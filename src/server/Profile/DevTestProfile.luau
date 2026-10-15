@@ -68,7 +68,9 @@ end
 -- Why the command may not run for `userId` here; nil when it may.
 function DevTestProfile.refusal(deps: Deps, userId: number): string?
 	if deps.studio then
-		return "studio"
+		-- Studio with session-memory profiles (nothing durable) may graduate, as test-level2-4 may:
+		-- it is the only way to play the Yard's graduation beat in Studio. Any stored scope is not.
+		return if deps.storeName == "memory" then nil else "studio"
 	end
 	if deps.gameId ~= DevTestProfile.UNIVERSE_ID then
 		return "wrongUniverse"
