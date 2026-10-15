@@ -50,3 +50,14 @@ depends on them, and deleting is not needed for ownership).
 | icon_check | `icon_check.png` | 112615711976271 | 136505688455743 | Icons check (white, tinted ink on paper / bone on night) |
 | icon_close | `icon_close.png` | 90411858073646 | 119353536389762 | Icons close (white, tinted ink on paper / bone on night) |
 | icon_back | `icon_back.png` | 77377922022361 | 139886373610364 | Icons back (white, tinted ink on paper / bone on night) |
+
+## Other assets still owned by the user account (found 2026-10-15, not migrated)
+
+A creator check (`GetProductInfo`) on every `rbxassetid` referenced from `src/` and the asset
+folders (177 ids) found 145 owned by RolaWorks and **32 owned by immaNickuh**. All 32 belong to
+the four monster skins in `assets/skins/` (the `ReplicatedStorage.MonsterSkins` templates): the
+default Body/Face/Eyes/Fur/Glow colour maps (Image), the skin meshes (`SS_*`, Mesh) and their
+TexturePacks. Publishing to the group experience asks to grant the experience use of these
+(granted for the private dev universe on 2026-10-15), and they load. Moving them to RolaWorks means
+re-importing each skin through Studio with Creator = RolaWorks and re-saving the templates; it was
+left for a separate pass so the hero monster visuals are not put at risk in this run.
