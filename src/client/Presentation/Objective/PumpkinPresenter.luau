@@ -60,6 +60,7 @@ type Entry = {
 local entries: { [BasePart]: Entry } = {}
 local devPreview: (() -> Model?)? = nil
 local warnedTemp = false
+local lesson = false -- a First Knock pumpkin lesson is running (setLesson)
 
 local GRAB_BLEND = 0.15 -- seconds to turn into (or out of) the carrier's facing
 local REVEAL_RISE, REVEAL_FALL = 0.5, 1.6
@@ -291,7 +292,7 @@ local function update(entry: Entry, now: number, dt: number)
 		Players.LocalPlayer:GetAttribute("CasualState"),
 		holder,
 		Players.LocalPlayer.UserId
-	)
+	) or PumpkinVisual.lessonLocatorVisible(lesson, holder)
 	if locate ~= entry.locatorOn then
 		entry.locatorOn = locate
 		entry.locator.Enabled = locate
@@ -419,6 +420,13 @@ function PumpkinPresenter.reveal()
 		entry.revealStart = now
 		entry.spawnStart = now
 	end
+end
+
+-- The First Knock says whether one of its pumpkin lessons runs (FirstKnockLayout.pumpkinLesson):
+-- the locator then outlines the loose pumpkin (PumpkinVisual.lessonLocatorVisible). Match and Hub
+-- rules are untouched: nothing else ever sets this.
+function PumpkinPresenter.setLesson(on: boolean)
+	lesson = on
 end
 
 -- Studio only: a dev place registers a builder for a local preview of the Blender export (no asset

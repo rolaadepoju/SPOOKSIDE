@@ -82,6 +82,27 @@ function FirstKnockObserver.finalEnds(now: number, endsAt: number): boolean
 	return endsAt > 0 and now >= endsAt
 end
 
+-- The play-area safety net: given where the runner is and since when they have been outside the
+-- stage's play area (nil while inside), returns the new "outside since" and whether the server
+-- returns them to the stage checkpoint now. A short grace lets a launch arc touch the margin.
+function FirstKnockObserver.leftArea(
+	stage: string,
+	position: Layout.Point,
+	outSince: number?,
+	now: number
+): (number?, boolean)
+	if Layout.inPlayArea(stage, position) then
+		return nil, false
+	end
+	if outSince == nil then
+		return now, false
+	end
+	if now - outSince >= Layout.OUT_OF_AREA_GRACE then
+		return nil, true
+	end
+	return outSince, false
+end
+
 -- The runner's real Keep score at the bell (possession seconds from KeepThePumpkinRules).
 function FirstKnockObserver.finalScore(scores: { [number]: number }, runner: number): number
 	return scores[runner] or 0

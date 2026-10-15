@@ -110,6 +110,16 @@ function PumpkinVisual.locatorVisible(
 	return holder ~= localUserId
 end
 
+-- The First Knock's pumpkin lessons (no match runs there, so `locatorVisible` stays off): while a
+-- lesson runs (FirstKnockLayout.pumpkinLesson) the same outline shows whenever the pumpkin is
+-- loose, so a runner coming through the dash gate cannot miss it (live playtest).
+function PumpkinVisual.lessonLocatorVisible(lesson: boolean, holder: unknown): boolean
+	if not lesson then
+		return false
+	end
+	return not (type(holder) == "number" and holder ~= 0)
+end
+
 -- Lit Fuse ------------------------------------------------------------------------------------
 
 export type State = "normal" | "lit" | "hot" | "nearPop" | "burst"

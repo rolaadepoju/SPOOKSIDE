@@ -32,7 +32,11 @@ local Layout = {}
 
 Layout.FLOOR_Y = 0
 Layout.OUT_OF_BOUNDS_DEPTH = 30
-Layout.WALL_HEIGHT = 16 -- invisible bounds: higher than any jump, a dash or a burst launch
+-- Invisible bounds: far higher than any jump, dash or burst launch. A live playtest saw a Lit Fuse
+-- burst carry a ragdolled runner over the old 16-stud yard wall, so the walls are tall and the
+-- service also returns anyone who leaves the stage's play area (Layout.inPlayArea).
+Layout.WALL_HEIGHT = 48
+Layout.RING_WALL_THICKNESS = 2 -- the yard and ring walls: a flung body never tunnels through
 
 -- 0 Arrival and 1 the lane ---------------------------------------------------------------------
 Layout.SPAWN = p(0, 0, 4)
@@ -40,6 +44,26 @@ Layout.LANE = table.freeze({ zFront = 10, zBack = -46, halfWidth = 7 })
 Layout.ARRIVED_DISTANCE = 8 -- studs walked from the spawn that count as having arrived
 Layout.ARRIVED_SECONDS = 8 -- or this long after the arrival (no camera metric to fail)
 Layout.SIGN = p(6.8, 0, -15)
+-- Arrival under StreamingEnabled: the server streams the spawn's street to the player before the
+-- arrival body spawns, and tags the largest part of each ground tile and house this close to the
+-- spawn; the client keeps its arrival veil up until it holds every tagged part (or the cap ran
+-- out), so the arrival never opens on a void with only the lanterns in it.
+Layout.ARRIVAL_TAG = "FirstKnockArrival"
+Layout.ARRIVAL_COUNT = "ArrivalAnchors" -- map attribute: how many parts carry ARRIVAL_TAG
+Layout.ARRIVAL_ANCHOR_RADIUS = 36
+Layout.ARRIVAL_VEIL_MAX = 6 -- seconds: the veil never holds longer than this
+
+-- True once the arrival may show: the map is here with every anchor (or it has none), or the cap
+-- ran out. `expected` is the map's ARRIVAL_COUNT attribute (nil while no map has arrived).
+function Layout.arrivalReady(present: number, expected: unknown, waited: number): boolean
+	if waited >= Layout.ARRIVAL_VEIL_MAX then
+		return true
+	end
+	if type(expected) ~= "number" then
+		return false -- no map yet
+	end
+	return present >= expected
+end
 -- Lanterns along the lane, lit in this order on arrival.
 Layout.LANTERNS = table.freeze({
 	p(-7.5, 0, -2),
@@ -139,6 +163,128 @@ Layout.CHECKPOINTS = table.freeze({
 Layout.PUMPKIN_HOMES = table.freeze({
 	FINAL_TEST = p(0, 0, -172),
 } :: { [string]: Point })
+
+-- The pumpkin lessons in the yard: while one runs and nobody holds the pumpkin, the client draws
+-- its through-walls locator (live playtest: runners dashed straight past the low pumpkin).
+Layout.PUMPKIN_LESSONS = table.freeze({
+	GRAB = true,
+	THROW_QUICK = true,
+	THROW_HEAVY = true,
+	LIT_FUSE = true,
+} :: { [string]: boolean })
+
+function Layout.pumpkinLesson(stage: unknown): boolean
+	return type(stage) == "string" and Layout.PUMPKIN_LESSONS[stage] == true
+end
+
+-- The play area ---------------------------------------------------------------------------------
+-- The walkable stations as flat shapes (the walls' inner faces) and which of them each stage may
+-- use. A runner outside every allowed area for longer than OUT_OF_AREA_GRACE (thrown over a wall,
+-- squeezed through a seam) is returned to the stage checkpoint by the server.
+export type Area = {
+	kind: "rect" | "circle",
+	xMin: number,
+	xMax: number,
+	zMin: number,
+	zMax: number,
+	center: Point,
+	radius: number,
+}
+
+local function rect(xMin: number, xMax: number, zMin: number, zMax: number): Area
+	return table.freeze({
+		kind = "rect" :: "rect",
+		xMin = xMin,
+		xMax = xMax,
+		zMin = zMin,
+		zMax = zMax,
+		center = p(0, 0, 0),
+		radius = 0,
+	})
+end
+
+local function circle(center: Point, radius: number): Area
+	return table.freeze({
+		kind = "circle" :: "circle",
+		xMin = 0,
+		xMax = 0,
+		zMin = 0,
+		zMax = 0,
+		center = center,
+		radius = radius,
+	})
+end
+
+Layout.OUT_OF_AREA_MARGIN = 3 -- studs of slack past an area's edge (walls, a body's width)
+Layout.OUT_OF_AREA_GRACE = 0.6 -- seconds outside before the runner is returned
+
+local laneEdge = Layout.LANE.halfWidth + 2
+local passageHalf = Layout.ARENA_GATE.width / 2 + 0.6
+local exitHalf = Layout.EXIT_GATE.width / 2 + 0.6
+local alleyHalf = Layout.DASH_CORRIDOR.halfWidth
+local yardTop = Layout.YARD.center.z + Layout.YARD.radius
+local ringTop = Layout.ARENA.center.z + Layout.ARENA.radius
+local ringBottom = Layout.ARENA.center.z - Layout.ARENA.radius
+Layout.AREAS = table.freeze({
+	lane = rect(-laneEdge, laneEdge, Layout.DOOR.center.z, Layout.LANE.zFront),
+	alley = rect(-alleyHalf, alleyHalf, yardTop, Layout.DOOR.center.z),
+	yard = circle(Layout.YARD.center, Layout.YARD.radius + 1),
+	hall = rect(
+		-Layout.HALL.halfWidth,
+		Layout.HALL.halfWidth,
+		Layout.HALL.zBack,
+		Layout.HALL.zFront
+	),
+	passage = rect(-passageHalf, passageHalf, ringTop, Layout.ARENA_GATE.z),
+	arena = circle(Layout.ARENA.center, Layout.ARENA.radius + 1),
+	exit = rect(-exitHalf, exitHalf, Layout.EXIT_GATE.z - 14, ringBottom),
+} :: { [string]: Area })
+
+-- Every area up to the stage's frontier (a gate behind the runner may still stand open).
+local LANE_ONLY = table.freeze({ "lane" })
+local TO_YARD = table.freeze({ "lane", "alley", "yard" })
+local TO_HALL = table.freeze({ "lane", "alley", "yard", "hall" })
+local TO_RING = table.freeze({ "lane", "alley", "yard", "hall", "passage", "arena" })
+local EVERYWHERE = table.freeze({ "lane", "alley", "yard", "hall", "passage", "arena", "exit" })
+Layout.STAGE_AREAS = table.freeze({
+	ARRIVAL = LANE_ONLY,
+	KNOCK = LANE_ONLY,
+	DASH = TO_YARD,
+	GRAB = TO_YARD,
+	THROW_QUICK = TO_YARD,
+	THROW_HEAVY = TO_YARD,
+	LIT_FUSE = TO_YARD,
+	MONSTER_CHOICE = TO_HALL,
+	MONSTER_ATTACK = TO_HALL,
+	FINAL_TEST = TO_RING,
+	REWARD = EVERYWHERE,
+	GATE_OPEN = EVERYWHERE,
+	COMPLETE = EVERYWHERE,
+} :: { [string]: { string } })
+
+function Layout.inArea(area: Area, point: Point, margin: number): boolean
+	if area.kind == "circle" then
+		return Layout.flatDistance(point, area.center) <= area.radius + margin
+	end
+	return point.x >= area.xMin - margin
+		and point.x <= area.xMax + margin
+		and point.z >= area.zMin - margin
+		and point.z <= area.zMax + margin
+end
+
+-- True while `point` is inside the play area the stage allows (an unknown stage allows anywhere).
+function Layout.inPlayArea(stage: string, point: Point): boolean
+	local names = Layout.STAGE_AREAS[stage]
+	if not names then
+		return true
+	end
+	for _, name in names do
+		if Layout.inArea(Layout.AREAS[name], point, Layout.OUT_OF_AREA_MARGIN) then
+			return true
+		end
+	end
+	return false
+end
 
 function Layout.checkpoint(stage: string): Point
 	return Layout.CHECKPOINTS[stage] or Layout.SPAWN

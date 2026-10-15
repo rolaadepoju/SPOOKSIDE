@@ -661,6 +661,77 @@ return {
 		Expect.equal(Layout.pumpkinHome("GRAB").z, Layout.PUMPKIN_HOME.z)
 	end,
 
+	["a runner thrown out of the stage's play area goes back to its checkpoint"] = function()
+		local function at(x: number, z: number): Layout.Point
+			return { x = x, y = 0, z = z }
+		end
+		-- Every checkpoint lies inside its stage's play area, and so does the pumpkin's home
+		-- wherever the pumpkin is played with.
+		for _, stage in FirstKnockFlow.STAGES do
+			Expect.truthy(
+				Layout.inPlayArea(stage, Layout.checkpoint(stage)),
+				stage .. " checkpoint"
+			)
+			if Layout.pumpkinLesson(stage) or stage == "FINAL_TEST" then
+				Expect.truthy(
+					Layout.inPlayArea(stage, Layout.pumpkinHome(stage)),
+					stage .. " pumpkin"
+				)
+			end
+		end
+		-- The yard lessons: the yard, the alley and the lane behind are fine; over the fence is not.
+		local yard = Layout.YARD.center
+		Expect.truthy(Layout.inPlayArea("LIT_FUSE", at(yard.x + Layout.YARD.radius, yard.z)))
+		Expect.truthy(Layout.inPlayArea("LIT_FUSE", at(0, Layout.DASH_GATE.z)))
+		Expect.falsy(Layout.inPlayArea("LIT_FUSE", at(yard.x + Layout.YARD.radius + 8, yard.z)))
+		Expect.falsy(Layout.inPlayArea("LIT_FUSE", at(14, -60)), "behind the alley's houses")
+		Expect.falsy(Layout.inPlayArea("LIT_FUSE", at(0, -125)), "the hall before its gate opens")
+		Expect.truthy(Layout.inPlayArea("MONSTER_CHOICE", at(0, -125)))
+		Expect.falsy(Layout.inPlayArea("KNOCK", at(0, Layout.DASH_GATE.z)), "the door is shut")
+		Expect.truthy(Layout.inPlayArea("DASH", at(0, Layout.DASH_GATE.z)))
+		-- The ring during the final test, the town gate only after the reward.
+		local ring = Layout.ARENA.center
+		Expect.truthy(Layout.inPlayArea("FINAL_TEST", at(ring.x - Layout.ARENA.radius, ring.z)))
+		Expect.falsy(Layout.inPlayArea("FINAL_TEST", at(ring.x - Layout.ARENA.radius - 8, ring.z)))
+		Expect.falsy(Layout.inPlayArea("FINAL_TEST", at(0, Layout.EXIT_GATE.z - 4)))
+		Expect.truthy(Layout.inPlayArea("GATE_OPEN", at(0, Layout.EXIT_GATE.z - 4)))
+		-- A short grace, then the return; coming back in clears it.
+		local out = at(yard.x + Layout.YARD.radius + 10, yard.z)
+		local since, now = Observer.leftArea("LIT_FUSE", out, nil, 10)
+		Expect.equal(since, 10)
+		Expect.falsy(now)
+		since, now = Observer.leftArea("LIT_FUSE", out, since, 10 + Layout.OUT_OF_AREA_GRACE / 2)
+		Expect.equal(since, 10)
+		Expect.falsy(now)
+		since, now = Observer.leftArea("LIT_FUSE", out, since, 10.01 + Layout.OUT_OF_AREA_GRACE)
+		Expect.equal(since, nil)
+		Expect.truthy(now, "returned to the checkpoint")
+		since, now = Observer.leftArea("LIT_FUSE", Layout.PUMPKIN_HOME, 10, 50)
+		Expect.equal(since, nil)
+		Expect.falsy(now, "inside again: nothing happens")
+		-- The bounds outgrow a burst launch (HEAVY_VERTICAL 40 at Roblox gravity rises ~4 studs).
+		Expect.truthy(Layout.WALL_HEIGHT >= 40)
+		Expect.truthy(Layout.RING_WALL_THICKNESS >= 2)
+	end,
+
+	["the yard lessons outline the loose pumpkin; the arrival waits for the street"] = function()
+		for _, stage in { "GRAB", "THROW_QUICK", "THROW_HEAVY", "LIT_FUSE" } do
+			Expect.truthy(Layout.pumpkinLesson(stage), stage)
+		end
+		for _, stage in { "ARRIVAL", "KNOCK", "DASH", "MONSTER_CHOICE", "FINAL_TEST", "REWARD" } do
+			Expect.falsy(Layout.pumpkinLesson(stage), stage)
+		end
+		Expect.falsy(Layout.pumpkinLesson(nil))
+		-- The arrival veil: held until the map and every anchor are here, never past the cap.
+		Expect.falsy(Layout.arrivalReady(0, nil, 0), "no map yet")
+		Expect.falsy(Layout.arrivalReady(3, 8, 1), "the street is still streaming")
+		Expect.truthy(Layout.arrivalReady(8, 8, 1))
+		Expect.truthy(Layout.arrivalReady(0, 0, 0), "a map without kits has no anchors")
+		Expect.truthy(Layout.arrivalReady(0, nil, Layout.ARRIVAL_VEIL_MAX), "capped")
+		Expect.truthy(Layout.arrivalReady(2, 8, Layout.ARRIVAL_VEIL_MAX), "capped")
+		Expect.truthy(Layout.ARRIVAL_VEIL_MAX <= 8, "a veil, never a loading screen")
+	end,
+
 	["32 every stage has a softlock recovery"] = function()
 		-- Dash: the gate slows after each failed try, then gives up and stays open.
 		local gate = DashGate.new(0)

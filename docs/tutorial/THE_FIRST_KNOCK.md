@@ -52,7 +52,14 @@ The First Knock is SPOOKSIDE's first-time player experience. It is a short, worl
 - the pumpkin never strands (out of reach at rest, it goes home);
 - gates seal behind the player only once they and the camera are 16 studs clear;
 - the reset button is locked during the run;
-- a runner who leaves frees the server for a waiting player.
+- a runner who leaves frees the server for a waiting player;
+- the play-area safety net: the invisible bounds are 48 studs tall (the yard and ring walls 2 studs thick), and a runner outside the stage's play area (`FirstKnockLayout.inPlayArea`, the stations up to the stage's frontier) for 0.6 s is returned to the stage checkpoint by the server (`FirstKnockObserver.leftArea`). A live playtest saw a Lit Fuse burst throw a runner over the old 16-stud yard wall. The burst itself is unchanged.
+
+**Readability fixes from the live playtest:**
+
+- *The pumpkin lessons* (GRAB, THROW_QUICK, THROW_HEAVY, LIT_FUSE): the hero pumpkin's through-walls `PumpkinLocator` outline shows whenever the pumpkin is loose (`FirstKnockLayout.pumpkinLesson`, `PumpkinVisual.lessonLocatorVisible`, set by `FirstKnockPresentation` through `PumpkinPresenter.setLesson`). Match and Hub locator rules are unchanged.
+- *Gate leaves and the camera:* a shut gate's leaves (Door, Dash, Hall, Arena, Town) become client-local camera occluders in the `MapOccluder` group (`MapLayout.OCCLUDER_GROUP`), like the kit houses, so the shoulder camera pulls in front of them rather than ending up behind the planks. Swinging or open leaves are art only, and the server's collider alone blocks bodies.
+- *Arrival under streaming:* the server calls `RequestStreamAroundAsync` on the spawn before it spawns the arrival body. The client holds a night veil (`SpooksideFirstKnockVeil`) until every part the server tagged `FirstKnockArrival` near the spawn has streamed in (`FirstKnockLayout.arrivalReady`, capped at 6 s). The THE FIRST KNOCK title waits for the veil.
 
 ## Data, reward and grandfathering
 

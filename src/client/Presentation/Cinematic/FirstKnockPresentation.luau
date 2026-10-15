@@ -19,6 +19,7 @@ local Tutorial = Shared:WaitForChild("Tutorial")
 local FirstKnockAudio = require(Tutorial:WaitForChild("FirstKnockAudio"))
 local FirstKnockView = require(Shared:WaitForChild("UX"):WaitForChild("FirstKnockView"))
 local Layout = require(Tutorial:WaitForChild("FirstKnockLayout"))
+local MapLayout = require(Shared:WaitForChild("Maps"):WaitForChild("MapLayout"))
 local BellSwing = require(script.Parent:WaitForChild("BellSwing"))
 local PresentationSettings = require(script.Parent.Parent:WaitForChild("PresentationSettings"))
 local AudioPlayer = require(script.Parent.Parent:WaitForChild("Audio"):WaitForChild("AudioPlayer"))
@@ -62,7 +63,36 @@ end
 -- Gates ------------------------------------------------------------------------------------------
 
 type Leaf = { hinge: CFrame, dir: number, parts: { { part: BasePart, offset: CFrame } } }
-type Gate = { id: string, leaves: { Leaf }, angle: number, applied: number }
+type Gate = {
+	id: string,
+	leaves: { Leaf },
+	angle: number,
+	applied: number,
+	occluding: boolean?,
+}
+
+-- Camera occlusion (Server/Maps/MapVisuals): a shut gate's leaves stop the shoulder camera the way
+-- the kit buildings do (CanCollide and CanQuery in the occluder group, which never collides with
+-- characters), so standing by a shut gate never puts the camera behind its planks (live
+-- playtest). Client-local and only while shut: then the leaves stand on the server's own shut
+-- collider, which alone blocks bodies; a swinging or open leaf is art only, and the server's
+-- copies never move, so the server's pumpkin never meets a leaf.
+local SHUT_ANGLE = 0.5 -- degrees: a leaf this close to closed counts as shut
+
+local function setOccluding(gate: Gate, on: boolean)
+	if gate.occluding == on then
+		return
+	end
+	gate.occluding = on
+	for _, leaf in gate.leaves do
+		for _, entry in leaf.parts do
+			local part = entry.part
+			part.CollisionGroup = if on then MapLayout.OCCLUDER_GROUP else "Default"
+			part.CanCollide = on
+			part.CanQuery = on
+		end
+	end
+end
 
 local gates: { [string]: Gate } = {}
 
@@ -91,6 +121,7 @@ local function eachTagged(tag: string, map: Instance, take: (Instance) -> ())
 end
 
 local function apply(gate: Gate)
+	setOccluding(gate, math.abs(gate.angle) < SHUT_ANGLE)
 	if math.abs(gate.angle - gate.applied) < 0.01 then
 		return
 	end
@@ -140,7 +171,7 @@ local function takeGate(model: Instance)
 		end
 	end
 	-- A fresh copy arrives closed; it takes the state it should be in at once.
-	local gate: Gate = { id = id, leaves = leaves, angle = 0, applied = 0 }
+	local gate: Gate = { id = id, leaves = leaves, angle = 0, applied = 0, occluding = nil }
 	gates[id] = gate
 	gate.angle = (gateTarget(id))
 	apply(gate)
@@ -450,8 +481,10 @@ function FirstKnockPresentation.start()
 			ringBell(map)
 		end
 	end)
+	PumpkinPresenter.setLesson(Layout.pumpkinLesson(attr("Stage")))
 	folder:GetAttributeChangedSignal("Stage"):Connect(function()
 		local stage = attr("Stage")
+		PumpkinPresenter.setLesson(Layout.pumpkinLesson(stage))
 		if stage == "GRAB" then
 			revealPumpkin()
 		elseif stage == "LIT_FUSE" then
