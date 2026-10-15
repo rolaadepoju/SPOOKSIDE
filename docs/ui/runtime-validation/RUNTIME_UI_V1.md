@@ -315,9 +315,9 @@ Knock and Yard runs. The rest of the checklist below has not been run.
 ### Authored UI art: UPLOADED (2026-10-15)
 
 All 32 textures are uploaded. Their ids are set in `src/client/UI/Ink/Art.luau` and in
-`assets/ui/ui_art.json` (`status: "uploaded"`). **Owner:** they were uploaded through Studio's image
-upload, so the creator is the developer's user account (immaNickuh), **not** the RolaWorks group
-like the meshes. This is recorded as an open ownership item.
+`assets/ui/ui_art.json` (`status: "uploaded"`). **Owner: RolaWorks** (group 446344096). The first upload was
+user-owned (immaNickuh); on 2026-10-15 all 32 were re-uploaded under RolaWorks and verified, see
+[UI_TEXTURE_OWNERSHIP_MIGRATION.md](../UI_TEXTURE_OWNERSHIP_MIGRATION.md).
 
 `node tools/ui-art/generate.mjs` draws the texture set from code (pure Node, built-in zlib only:
 seeded noise, dip-pen brush strokes, torn outlines, its own PNG encoder; no web, Toolbox or

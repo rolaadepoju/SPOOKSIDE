@@ -10,7 +10,7 @@
 				256,
 				256
 			],
-			"id": 129501567420323,
+			"id": 94174113076288,
 			"status": "uploaded",
 			"use": "Shapes panel face (paper, tinted by material)",
 			"tint": "material",
@@ -29,7 +29,7 @@
 				256,
 				256
 			],
-			"id": 123408984466121,
+			"id": 82015307347697,
 			"status": "uploaded",
 			"use": "Shapes panel / sheet plate (tinted ink or scrim)",
 			"tint": "plate",
@@ -48,7 +48,7 @@
 				256,
 				256
 			],
-			"id": 100471896373604,
+			"id": 83356566160965,
 			"status": "uploaded",
 			"use": "Shapes sheet face (night, colours baked)",
 			"tint": "baked",
@@ -67,7 +67,7 @@
 				192,
 				128
 			],
-			"id": 130681556398250,
+			"id": 98792989992072,
 			"status": "uploaded",
 			"use": "Shapes ticket face, rest",
 			"tint": "material",
@@ -86,7 +86,7 @@
 				192,
 				128
 			],
-			"id": 90376234924754,
+			"id": 116419570916641,
 			"status": "uploaded",
 			"use": "Shapes ticket face, hover and gamepad focus",
 			"tint": "material",
@@ -105,7 +105,7 @@
 				192,
 				128
 			],
-			"id": 92901136209537,
+			"id": 87079864879841,
 			"status": "uploaded",
 			"use": "Shapes ticket face, pressed",
 			"tint": "material",
@@ -124,7 +124,7 @@
 				192,
 				128
 			],
-			"id": 82388360612333,
+			"id": 83412327577322,
 			"status": "uploaded",
 			"use": "Shapes ticket face, disabled (hatched, broken edge)",
 			"tint": "material",
@@ -143,7 +143,7 @@
 				192,
 				128
 			],
-			"id": 70374589602400,
+			"id": 118704352251678,
 			"status": "uploaded",
 			"use": "Shapes ticket plate",
 			"tint": "plate",
@@ -162,7 +162,7 @@
 				160,
 				112
 			],
-			"id": 85420954716778,
+			"id": 107172711905724,
 			"status": "uploaded",
 			"use": "Shapes tab face (Gate Ticket index tabs)",
 			"tint": "material",
@@ -181,7 +181,7 @@
 				160,
 				112
 			],
-			"id": 111686191706495,
+			"id": 122189846330706,
 			"status": "uploaded",
 			"use": "Shapes tab plate",
 			"tint": "plate",
@@ -200,7 +200,7 @@
 				256,
 				128
 			],
-			"id": 71506433205236,
+			"id": 133938262159597,
 			"status": "uploaded",
 			"use": "Shapes slip face (tutorial slip, receipts, tooltips)",
 			"tint": "material",
@@ -219,7 +219,7 @@
 				192,
 				96
 			],
-			"id": 119672508664506,
+			"id": 81553895924988,
 			"status": "uploaded",
 			"use": "Shapes stamp face (rubber stamp, double border)",
 			"tint": "material",
@@ -238,7 +238,7 @@
 				256,
 				256
 			],
-			"id": 109142162108778,
+			"id": 116024592660850,
 			"status": "uploaded",
 			"use": "Shapes seal face and plate (round icon buttons)",
 			"tint": "material",
@@ -252,7 +252,7 @@
 				256,
 				256
 			],
-			"id": 127785438946881,
+			"id": 82372436729024,
 			"status": "uploaded",
 			"use": "ActionCooldown dial rim (candle ring, tinted)",
 			"tint": "material",
@@ -266,7 +266,7 @@
 				224,
 				160
 			],
-			"id": 114957438894103,
+			"id": 80160622196603,
 			"status": "uploaded",
 			"use": "Focus mat (gamepad SelectionImageObject, candle glow baked)",
 			"tint": "material",
@@ -285,7 +285,7 @@
 				128,
 				128
 			],
-			"id": 129164532528177,
+			"id": 99902538189242,
 			"status": "uploaded",
 			"use": "Feel candle glow behind hovered / focused controls",
 			"tint": "material",
@@ -299,7 +299,7 @@
 				256,
 				256
 			],
-			"id": 134622944618435,
+			"id": 80053469450171,
 			"status": "uploaded",
 			"use": "Paper grain overlay (ScaleType Tile, 128 px tiles)",
 			"tint": "baked",
@@ -314,7 +314,7 @@
 				512,
 				128
 			],
-			"id": 139041854347437,
+			"id": 74582644811430,
 			"status": "uploaded",
 			"use": "Motion ink wipe sprite (panel entry and exit)",
 			"tint": "baked",
@@ -328,7 +328,7 @@
 				128,
 				128
 			],
-			"id": 97410340127583,
+			"id": 114006945910772,
 			"status": "uploaded",
 			"use": "Icons locker (white, tinted ink on paper / bone on night)",
 			"tint": "material",
@@ -342,7 +342,7 @@
 				128,
 				128
 			],
-			"id": 123293139357069,
+			"id": 79300812806778,
 			"status": "uploaded",
 			"use": "Icons rewards (white, tinted ink on paper / bone on night)",
 			"tint": "material",
@@ -356,7 +356,7 @@
 				128,
 				128
 			],
-			"id": 139857109219354,
+			"id": 96061327150059,
 			"status": "uploaded",
 			"use": "Icons profile (white, tinted ink on paper / bone on night)",
 			"tint": "material",
@@ -370,7 +370,7 @@
 				128,
 				128
 			],
-			"id": 138974544577052,
+			"id": 92438572051789,
 			"status": "uploaded",
 			"use": "Icons ranked (white, tinted ink on paper / bone on night)",
 			"tint": "material",
@@ -384,7 +384,7 @@
 				128,
 				128
 			],
-			"id": 102211495174985,
+			"id": 75470034618349,
 			"status": "uploaded",
 			"use": "Icons gear (white, tinted ink on paper / bone on night)",
 			"tint": "material",
@@ -398,7 +398,7 @@
 				128,
 				128
 			],
-			"id": 85417200776886,
+			"id": 114413011559539,
 			"status": "uploaded",
 			"use": "Icons grab (white, tinted ink on paper / bone on night)",
 			"tint": "material",
@@ -412,7 +412,7 @@
 				128,
 				128
 			],
-			"id": 88183827085017,
+			"id": 128665462350775,
 			"status": "uploaded",
 			"use": "Icons dash (white, tinted ink on paper / bone on night)",
 			"tint": "material",
@@ -426,7 +426,7 @@
 				128,
 				128
 			],
-			"id": 73848337556643,
+			"id": 80774994396146,
 			"status": "uploaded",
 			"use": "Icons flame (white, tinted ink on paper / bone on night)",
 			"tint": "material",
@@ -440,7 +440,7 @@
 				128,
 				128
 			],
-			"id": 81758484094250,
+			"id": 119171548508398,
 			"status": "uploaded",
 			"use": "Icons candle (white, tinted ink on paper / bone on night)",
 			"tint": "material",
@@ -454,7 +454,7 @@
 				128,
 				128
 			],
-			"id": 114274209563454,
+			"id": 88625871919029,
 			"status": "uploaded",
 			"use": "Icons bell (white, tinted ink on paper / bone on night)",
 			"tint": "material",
@@ -468,7 +468,7 @@
 				128,
 				128
 			],
-			"id": 73298443908407,
+			"id": 102055678660886,
 			"status": "uploaded",
 			"use": "Icons lock (white, tinted ink on paper / bone on night)",
 			"tint": "material",
@@ -482,7 +482,7 @@
 				128,
 				128
 			],
-			"id": 112615711976271,
+			"id": 136505688455743,
 			"status": "uploaded",
 			"use": "Icons check (white, tinted ink on paper / bone on night)",
 			"tint": "material",
@@ -496,7 +496,7 @@
 				128,
 				128
 			],
-			"id": 90411858073646,
+			"id": 119353536389762,
 			"status": "uploaded",
 			"use": "Icons close (white, tinted ink on paper / bone on night)",
 			"tint": "material",
@@ -510,7 +510,7 @@
 				128,
 				128
 			],
-			"id": 77377922022361,
+			"id": 139886373610364,
 			"status": "uploaded",
 			"use": "Icons back (white, tinted ink on paper / bone on night)",
 			"tint": "material",
