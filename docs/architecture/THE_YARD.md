@@ -80,7 +80,7 @@ Placement and motion:
 
 A model missing a required part or attachment is refused with one warning (`Maps/PropKit`), and its TEMP stand-in is used. Code-made state dressing is added to every door unless the art carries it: `LockBar`, `Interior`, and the lights `Lamp/Glow` and `InteriorLamp/InteriorGlow` on the Frame. Every client-animated piece is a Persistent model.
 
-Audio hooks (no SoundIds assigned): `SoundService.YardAudio.Yard_Bell`, `Yard_DoorWake`, `Yard_DoorOpen`, `Yard_Choose`, `Yard_GateOpen`.
+Audio hooks (cues in `Shared/Audio/SoundRegistry`, silent until an approved id is set; see [AUDIO_RUNTIME](../audio/AUDIO_RUNTIME.md)): `Yard_Bell`, `Yard_DoorWake`, `Yard_DoorOpen`, `Yard_Choose`, `Yard_GateOpen`.
 
 ## 5. Graduation
 

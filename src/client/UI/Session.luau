@@ -1,19 +1,19 @@
 --!strict
 -- Client facts and calls the slice screens share: this place's role (published by the server),
 -- platform intents and pushes, the match remotes, the published match state and the player's
--- settings applied locally (UI scale, Reduced Motion, sound-group volumes). Everything here only
+-- settings applied locally (UI scale, Reduced Motion, sound-group volumes via Audio/AudioPlayer). Everything here only
 -- reads server-published data or asks the server; nothing the client computes is trusted.
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SoundService = game:GetService("SoundService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ControlSettings = require(Shared:WaitForChild("Input"):WaitForChild("ControlSettings"))
 local PlatformClient = require(script.Parent.Parent.Platform.PlatformClient)
 local PresentationSettings = require(script.Parent.Parent.Presentation.PresentationSettings)
 local Kit = require(script.Parent.Kit)
+local AudioPlayer = require(script.Parent.Parent.Presentation.Audio.AudioPlayer)
 
 local Session = {}
 
@@ -101,25 +101,6 @@ end
 
 local settings: { [string]: any } = {}
 local settingsListeners: { () -> () } = {}
-local GROUPS = { "Music", "SFX", "Ambience", "UI" }
-local GROUP_KEYS: { [string]: string } = {
-	Music = "MusicVolume",
-	SFX = "SfxVolume",
-	Ambience = "AmbienceVolume",
-	UI = "UiVolume",
-}
-
--- Sound groups for every future sound (Music, SFX, Ambience, UI), each times Master.
-local function soundGroup(name: string): SoundGroup
-	local existing = SoundService:FindFirstChild(name)
-	if existing and existing:IsA("SoundGroup") then
-		return existing
-	end
-	local group = Instance.new("SoundGroup")
-	group.Name = name
-	group.Parent = SoundService
-	return group
-end
 
 function Session.applySettings(values: { [string]: any }?)
 	if typeof(values) ~= "table" then
@@ -134,11 +115,8 @@ function Session.applySettings(values: { [string]: any }?)
 	if typeof(settings.UIScale) == "number" then
 		Kit.setUiScale(settings.UIScale)
 	end
-	local master = if typeof(settings.MasterVolume) == "number" then settings.MasterVolume else 1
-	for _, name in GROUPS do
-		local own = settings[GROUP_KEYS[name]]
-		soundGroup(name).Volume = master * (if typeof(own) == "number" then own else 1)
-	end
+	-- Sound groups: SoundService.Master > Music, SFX, Ambience, UI, each its own slider x Master.
+	AudioPlayer.applySettings(settings)
 	for _, listener in settingsListeners do
 		task.spawn(listener)
 	end

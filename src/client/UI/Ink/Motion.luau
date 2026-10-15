@@ -9,6 +9,10 @@
 -- no pulses. Nothing gameplay-relevant is ever carried by motion alone.
 --
 -- Cheap by design: one-shot tweens only, no per-frame loops; a count-up drives a NumberValue.
+--
+-- Sound: a panel arriving or leaving plays the paper open / close cue and a stamp plays the stamp
+-- cue (Presentation/Audio/AudioPlayer; silent until approved, rate-limited). Sound is not motion:
+-- it plays under Reduced Motion too.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -18,6 +22,7 @@ local MotionPolicy = require(
 )
 local Theme = require(script.Parent.Parent.Theme)
 local Art = require(script.Parent.Art)
+local AudioPlayer = require(script.Parent.Parent.Parent.Presentation.Audio.AudioPlayer)
 
 local M = Theme.motion
 
@@ -121,6 +126,7 @@ end
 -- A stamp lands: from 1.25 to 1 with a Back Out, then settles (UI_MOTION_V1: Ready lock, Picked,
 -- reward reveal, level up). Reduced Motion: it simply appears.
 function Motion.stamp(object: GuiObject, settleRotation: number?)
+	AudioPlayer.play("UI_Stamp")
 	local scale = Motion.scaleOf(object)
 	if Motion.plan("stamp").mode ~= "full" then
 		scale.Scale = 1
@@ -486,6 +492,9 @@ end
 -- Rotation; it is visible when this returns (Reduced Motion: it simply is).
 function Motion.panelIn(object: GuiObject, panel: Panel)
 	object.Visible = true
+	AudioPlayer.play(
+		if MotionPolicy.entrance(panel) == "stamp" then "UI_Stamp" else "UI_Paper_Open"
+	)
 	if Motion.plan("panel").mode ~= "full" then
 		return
 	end
@@ -523,6 +532,7 @@ end
 -- taking input at once. Reduced Motion: `done` runs now.
 function Motion.panelOut(object: GuiObject, panel: Panel, done: () -> ())
 	object.Interactable = false
+	AudioPlayer.play("UI_Paper_Close")
 	local plan = Motion.plan("exit")
 	if plan.mode ~= "full" or not object.Parent then
 		done()

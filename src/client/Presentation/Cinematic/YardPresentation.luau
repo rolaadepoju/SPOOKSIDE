@@ -18,7 +18,6 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -29,6 +28,7 @@ local Layout = require(YardFolder:WaitForChild("Layout"))
 local YardGraduation = require(YardFolder:WaitForChild("YardGraduation"))
 local Presentation = script.Parent.Parent
 local PresentationSettings = require(Presentation:WaitForChild("PresentationSettings"))
+local AudioPlayer = require(Presentation:WaitForChild("Audio"):WaitForChild("AudioPlayer"))
 local BellSwing = require(script.Parent:WaitForChild("BellSwing"))
 local TitleCard = require(script.Parent:WaitForChild("TitleCard"))
 local Client = Presentation.Parent
@@ -37,7 +37,7 @@ local Theme = require(Client:WaitForChild("UI"):WaitForChild("Theme"))
 
 local YardPresentation = {}
 
-YardPresentation.AUDIO_FOLDER = "YardAudio" -- SoundService.YardAudio.<hook> when sounds exist
+-- Audio hooks: cues in Shared/Audio/SoundRegistry, played through Presentation/Audio/AudioPlayer.
 YardPresentation.AUDIO_HOOKS = table.freeze({
 	"Yard_Bell",
 	"Yard_DoorWake",
@@ -62,12 +62,9 @@ local function reduced(): boolean
 	return PresentationSettings.get().ReducedMotion == true
 end
 
+-- Each hook is a cue of the same name in Shared/Audio/SoundRegistry (silent until approved).
 local function play(hook: string)
-	local folder = SoundService:FindFirstChild(YardPresentation.AUDIO_FOLDER)
-	local sound = folder and folder:FindFirstChild(hook)
-	if sound and sound:IsA("Sound") then
-		SoundService:PlayLocalSound(sound)
-	end
+	AudioPlayer.play(hook)
 	if RunService:IsStudio() then
 		print("[Yard] audio hook " .. hook)
 	end

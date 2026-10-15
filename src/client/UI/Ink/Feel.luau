@@ -15,15 +15,22 @@
 -- With the authored button plates uploaded (Ink/Art button_plate_*), the face swaps to the state's
 -- texture (Shapes.setState); until then the TEMP edge and plate are animated. Reduced Motion: every
 -- change lands at once (no squash, no lift), the state is still shown.
+--
+-- Sound (Presentation/Audio/AudioPlayer, cues in Shared/Audio/SoundRegistry, silent until approved):
+-- hover whispers (rate-limited, so a sweep across a row is not a slot machine; never on touch),
+-- gamepad focus ticks only where the focus comes to rest, and a press plays its `sound` kind
+-- (primary, secondary, back, tab or none). A disabled control makes no sound.
 
 local Theme = require(script.Parent.Parent.Theme)
 local Art = require(script.Parent.Art)
 local Motion = require(script.Parent.Motion)
 local Shapes = require(script.Parent.Shapes)
+local AudioPlayer = require(script.Parent.Parent.Parent.Presentation.Audio.AudioPlayer)
 
 local Feel = {}
 
 export type State = "rest" | "hover" | "focus" | "press" | "disabled"
+export type Sound = AudioPlayer.Press
 
 export type Options = {
 	hit: GuiButton,
@@ -33,6 +40,7 @@ export type Options = {
 	round: boolean?, -- a round control (seals): a round glow
 	straighten: boolean?, -- a tilted control levels while hovered or focused
 	enabled: (() -> boolean)?,
+	sound: Sound?, -- the press sound (default "secondary")
 }
 
 export type Handle = {
@@ -197,6 +205,9 @@ function Feel.wire(o: Options): Handle
 	hit.MouseEnter:Connect(function()
 		hovering = true
 		refresh()
+		if current == "hover" then
+			AudioPlayer.hover()
+		end
 	end)
 	hit.MouseLeave:Connect(function()
 		hovering = false
@@ -206,6 +217,9 @@ function Feel.wire(o: Options): Handle
 	hit.SelectionGained:Connect(function()
 		focused = true
 		refresh()
+		if enabled() then
+			AudioPlayer.focus()
+		end
 	end)
 	hit.SelectionLost:Connect(function()
 		focused = false
@@ -217,6 +231,9 @@ function Feel.wire(o: Options): Handle
 		lastDown = os.clock()
 		pressing = true
 		refresh()
+		if enabled() then
+			AudioPlayer.press(o.sound)
+		end
 	end)
 	hit.MouseButton1Up:Connect(function()
 		pressing = false
@@ -229,6 +246,7 @@ function Feel.wire(o: Options): Handle
 		end
 		pressing = true
 		refresh()
+		AudioPlayer.press(o.sound)
 		task.delay(Theme.motion.pressIn + 0.03, function()
 			pressing = false
 			if hit.Parent then

@@ -1,13 +1,11 @@
 --!strict
 -- The First Knock's audio hooks (docs/tutorial/THE_FIRST_KNOCK.md §Audio). Names only: no SoundId
 -- is assigned anywhere yet (no audio upload without approval). The client presentation fires each
--- hook at its beat (Presentation/Cinematic/FirstKnockPresentation); a hook plays the Sound named
--- after it in SoundService.FirstKnockAudio when one exists, and is silent otherwise. Dropping the
--- approved Sounds into that folder (with the sound groups from Settings) is the only step left.
+-- hook at its beat (Presentation/Cinematic/FirstKnockPresentation); each hook is a cue of the same
+-- name in Shared/Audio/SoundRegistry (in the group below), silent while its id is 0. Putting the
+-- approved asset id in the registry is the only step left.
 
 local FirstKnockAudio = {}
-
-FirstKnockAudio.FOLDER = "FirstKnockAudio"
 
 -- Hook -> the beat that fires it.
 FirstKnockAudio.HOOKS = table.freeze({

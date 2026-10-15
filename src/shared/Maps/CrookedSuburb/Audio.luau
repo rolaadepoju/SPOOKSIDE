@@ -1,17 +1,19 @@
 --!strict
--- Audio hooks for the Crooked Suburb. Every cue is a slot: nil until a sound is authored and
--- approved (no audio is uploaded or bought without the developer's approval). Players and
--- sequences call cues by name and silently skip empty slots. Volumes follow the player's
--- ControlSettings (SfxVolume, MusicVolume) through the cue's `bus`.
+-- Audio hooks for the Crooked Suburb. Every slot names a cue in the one sound registry
+-- (Shared/Audio/SoundRegistry), which is silent (id 0) until a sound is approved and uploaded (no
+-- audio is uploaded or bought without the developer's approval). Sequences call slots by name;
+-- the client plays them through Audio/AudioPlayer in the cue's SoundGroup, so Master and the
+-- group's own Settings slider (Music, Sound effects, Ambience) always apply. `volume` scales the
+-- cue's own volume for this map.
 
-export type Cue = { soundId: string?, bus: "sfx" | "music" | "ambience", volume: number }
+export type Cue = { cue: string, volume: number }
 
 return table.freeze({
-	ambience = { soundId = nil, bus = "ambience", volume = 0.5 } :: Cue, -- night crickets, wind in the woods
-	intro_sting = { soundId = nil, bus = "music", volume = 0.8 } :: Cue,
-	lantern_ignite = { soundId = nil, bus = "sfx", volume = 0.6 } :: Cue,
-	bell_stinger = { soundId = nil, bus = "sfx", volume = 0.8 } :: Cue,
-	pumpkin_cue = { soundId = nil, bus = "sfx", volume = 0.7 } :: Cue,
-	outro_sting = { soundId = nil, bus = "music", volume = 0.8 } :: Cue,
-	bell_toll = { soundId = nil, bus = "sfx", volume = 0.9 } :: Cue,
+	ambience = { cue = "Map_CS_Ambience", volume = 1 } :: Cue, -- night crickets, wind in the woods
+	intro_sting = { cue = "Map_CS_IntroSting", volume = 1 } :: Cue,
+	lantern_ignite = { cue = "Map_CS_LanternIgnite", volume = 1 } :: Cue,
+	bell_stinger = { cue = "Map_CS_BellStinger", volume = 1 } :: Cue,
+	pumpkin_cue = { cue = "Map_CS_PumpkinCue", volume = 1 } :: Cue,
+	outro_sting = { cue = "Map_CS_OutroSting", volume = 1 } :: Cue,
+	bell_toll = { cue = "Map_CS_BellToll", volume = 1 } :: Cue,
 } :: { [string]: Cue })
