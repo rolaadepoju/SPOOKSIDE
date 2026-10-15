@@ -12,7 +12,7 @@
 --
 -- The candle-lit moment (`play`) runs MasteryView.beats: the wick sparks, the flame catches
 -- (CANDLE_FLARE), warm light spreads, the candle gives a small monster-specific reaction (Werewolf
--- hop, Witch hex-flicker, Ghost drift, Skeleton rattle) and a short "MASTERED CANDLE X" stamp
+-- hop, Witch hex-flicker, Ghost drift, Skeleton rattle) and a short "CANDLE X LIT" stamp
 -- lands. Candle 10 adds a ripple through all ten flames and the seal. Reduced Motion: the final
 -- state and the line appear at once (no spark, reaction or ripple); Reduced Flash: no spark or
 -- flare. One-shot tweens only (no per-frame work).

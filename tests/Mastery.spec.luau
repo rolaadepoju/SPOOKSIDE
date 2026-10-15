@@ -424,7 +424,7 @@ return {
 		-- The moment the client plays comes only from that payload and this match id.
 		local moment = MasteryView.postmatch(view, "m-payload-01") :: MasteryView.Moment
 		Expect.deepEqual(moment.newlyLit, { 3 })
-		Expect.equal(moment.line, "Mastered candle 3")
+		Expect.equal(moment.line, "Candle 3 lit")
 		Expect.falsy(moment.masteredNow)
 		Expect.equal(moment.heading, "Witch Mastery")
 		Expect.equal(moment.before.lit, 2)
@@ -499,7 +499,7 @@ return {
 		}, "m-ten") :: MasteryView.Moment
 		Expect.truthy(moment.masteredNow)
 		Expect.deepEqual(moment.newlyLit, { 10 })
-		Expect.equal(moment.line, "Mastered candle 10")
+		Expect.equal(moment.line, "Candle 10 lit")
 		Expect.equal(moment.addedText, "+100 Mastery XP")
 		local quiet = MasteryView.postmatch({
 			matchId = "m-quiet",

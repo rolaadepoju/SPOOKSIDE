@@ -27,7 +27,7 @@ MasteryView.DATA_NAME = MonsterMastery.DATA_NAME
 -- Authored milestone candles (presentation only).
 MasteryView.MILESTONES = table.freeze({ 5, 10 })
 -- The short line of the candle-lit moment (postmatch).
-MasteryView.LIT_LINE = "Mastered candle %d"
+MasteryView.LIT_LINE = "Candle %d lit"
 
 export type CandleState = "unlit" | "glow" | "lit"
 
@@ -180,7 +180,7 @@ export type Moment = {
 	added: number,
 	newlyLit: { number }, -- candles this match lit, in order (usually none or one)
 	masteredNow: boolean, -- this match lit the tenth candle
-	line: string?, -- "Mastered candle 4" for the highest candle lit this match
+	line: string?, -- "Candle 4 lit" for the highest candle lit this match
 	addedText: string, -- "+132 Mastery XP"
 	heading: string, -- "Werewolf Mastery"
 }
@@ -237,7 +237,7 @@ end
 --   glow    the next candle starts glowing toward the new progress
 --   ripple  candle 10: every flame flares in turn    (none with Reduced Motion or Reduced Flash)
 --   seal    candle 10: the Mastered seal lands
---   line    the short "Mastered candle X" line (always shown when a candle was lit)
+--   line    the short "Candle X lit" line (always shown when a candle was lit)
 -- Reduced Motion puts every kept beat at 0: the final state and the line appear at once.
 export type BeatKind =
 	"warm"
