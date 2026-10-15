@@ -71,7 +71,7 @@ MTM2OTMwNDI0]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Content name="MeshId"><url>rbxassetid://78987918624500</url></Content>
+						<Content name="MeshId"><url>rbxassetid://89608687362956</url></Content>
 						<BinaryString name="PhysicsData"></BinaryString>
 						<token name="RenderFidelity">0</token>
 						<Content name="TextureID"><null></null></Content>
@@ -201,7 +201,7 @@ MTM2OTMwNDI0]]></BinaryString>
 								<G>1</G>
 								<B>1</B>
 							</Color3>
-							<Content name="ColorMap"><url>rbxassetid://70648064429891</url></Content>
+							<Content name="ColorMap"><url>rbxassetid://82781908329041</url></Content>
 							<Content name="EmissiveMaskContent">
 								<null></null>
 							</Content>
@@ -214,9 +214,9 @@ MTM2OTMwNDI0]]></BinaryString>
 							<Content name="MetalnessMap"><null></null></Content>
 							<Content name="NormalMap"><null></null></Content>
 							<token name="ResampleMode">0</token>
-							<Content name="RoughnessMap"><url>rbxassetid://100163138543870</url></Content>
+							<Content name="RoughnessMap"><url>rbxassetid://138637116324090</url></Content>
 							<int name="SurfaceSlot">-1</int>
-							<Content name="TexturePack"><url>rbxassetid://93850399245223</url></Content>
+							<Content name="TexturePack"><url>rbxassetid://123598478128122</url></Content>
 							<BinaryString name="AttributesSerialize"></BinaryString>
 							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 							<bool name="DefinesCapabilities">false</bool>
@@ -290,7 +290,7 @@ MTM2OTMwNDI0]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Content name="MeshId"><url>rbxassetid://73037587234613</url></Content>
+						<Content name="MeshId"><url>rbxassetid://70746610922896</url></Content>
 						<BinaryString name="PhysicsData"></BinaryString>
 						<token name="RenderFidelity">0</token>
 						<Content name="TextureID"><null></null></Content>
@@ -420,9 +420,9 @@ MTM2OTMwNDI0]]></BinaryString>
 								<G>1</G>
 								<B>1</B>
 							</Color3>
-							<Content name="ColorMap"><url>rbxassetid://80798559422655</url></Content>
+							<Content name="ColorMap"><url>rbxassetid://75891114115072</url></Content>
 							<Content name="EmissiveMaskContent">
-								<uri>rbxassetid://81935594428775</uri>
+								<uri>rbxassetid://77627380940045</uri>
 							</Content>
 							<float name="EmissiveStrength">1.5</float>
 							<Color3 name="EmissiveTint">
@@ -435,7 +435,7 @@ MTM2OTMwNDI0]]></BinaryString>
 							<token name="ResampleMode">0</token>
 							<Content name="RoughnessMap"><null></null></Content>
 							<int name="SurfaceSlot">-1</int>
-							<Content name="TexturePack"><url>rbxassetid://133498625375815</url></Content>
+							<Content name="TexturePack"><url>rbxassetid://110137170789200</url></Content>
 							<BinaryString name="AttributesSerialize"></BinaryString>
 							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 							<bool name="DefinesCapabilities">false</bool>

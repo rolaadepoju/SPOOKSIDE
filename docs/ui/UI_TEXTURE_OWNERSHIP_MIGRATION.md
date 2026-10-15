@@ -51,20 +51,26 @@ depends on them, and deleting is not needed for ownership).
 | icon_close | `icon_close.png` | 90411858073646 | 119353536389762 | Icons close (white, tinted ink on paper / bone on night) |
 | icon_back | `icon_back.png` | 77377922022361 | 139886373610364 | Icons back (white, tinted ink on paper / bone on night) |
 
-## Other assets still owned by the user account (found 2026-10-15, not migrated)
+## Monster skins: migrated too (2026-10-15)
 
-A creator check (`GetProductInfo`) on every `rbxassetid` referenced from `src/` and the asset
-folders (177 ids) found 145 owned by RolaWorks and **32 owned by immaNickuh**. All 32 belong to
-the four monster skins in `assets/skins/` (the `ReplicatedStorage.MonsterSkins` templates): the
-default Body/Face/Eyes/Fur/Glow colour maps (Image), the skin meshes (`SS_*`, Mesh) and their
-TexturePacks. Publishing to the group experience asks to grant the experience use of these
-(granted for the private dev universe on 2026-10-15), and they load. Moving them to RolaWorks means
-re-importing each skin through Studio with Creator = RolaWorks and re-saving the templates; it was
-left for a separate pass so the hero monster visuals are not put at risk in this run.
+A creator check over every `rbxassetid` referenced from `src/` and the asset folders first found 32
+owned by immaNickuh, all in the four monster skins (`assets/skins/*.rbxmx`, the
+`ReplicatedStorage.MonsterSkins` templates): per skin the Body and Face/Eyes/Glow meshes, their
+colour maps, the body roughness map, the face emissive mask and two TexturePacks.
 
-**Migration plan for the skins (next pass).** Each skin's FBX is in `art/export/<monster>/default/`.
-Import it through the Asset Manager with Creator = RolaWorks (as the props and UI textures were),
-read the new MeshPart `MeshId` and SurfaceAppearance `ColorMap` / `RoughnessMap` /
-`EmissiveMaskContent` / `TexturePack` ids from the imported model, check the new meshes match the
-templates (MeshPart sizes, bone names), then substitute the ids in `assets/skins/*.rbxmx` (7-8 per
-skin) and verify the four monsters in Studio and live before committing.
+Each skin's FBX (`art/export/<monster>/default/`, textures from `art/textures/<monster>/default/`)
+was re-imported through Studio's 3D importer with Creator = RolaWorks. For every skin the imported
+MeshParts had exactly the template's `MeshSize` and the same SurfaceAppearance slots; the 8 new ids
+per skin (read from the imported model saved as XML) replaced the old ones in the template text, so
+every other template property (rig, attachments, emissive tuning) is unchanged. All 32 new ids
+verified (name, type, creator 446344096); the four templates render textured in Studio.
+
+**Result:** a creator check over all 240 asset ids referenced by the game now finds **240 owned by
+RolaWorks and none by a user account**.
+
+| Skin | Old ids (immaNickuh) → new ids (RolaWorks) |
+|---|---|
+| Ghost | mesh 111351995003355→82366169347758, 112962511007849→81598884034846; colour 81896711840418→109649172162281, 90823158168472→134768485740235; roughness 89107803576602→105530614249824; emissive 91346081220586→73570918284006; packs 109471798334309→86630922225914, 99783919117906→84482061518680 |
+| Witch | mesh 78987918624500→89608687362956, 73037587234613→70746610922896; colour 70648064429891→82781908329041, 80798559422655→75891114115072; roughness 100163138543870→138637116324090; emissive 81935594428775→77627380940045; packs 93850399245223→123598478128122, 133498625375815→110137170789200 |
+| Werewolf | mesh 85356628231191→122792022994766, 115477737663891→106384591158648; colour 128047576272926→124522627349961, 81904616424853→73110162473526; roughness 74174345828026→103042738996943; emissive 123405786243414→88888270119791; packs 92873276603682→82241206814499, 74743469387584→97009777901928 |
+| Skeleton | mesh 94387090313610→102126330864129, 136047208318482→107735139028767; colour 113912498352343→76628321882402, 117278230861104→112332873298110; roughness 131320571617849→134577361323324; emissive 123858517614468→109901548337675; packs 123948471996969→76418778952646, 80187000932527→91460348825053 |
