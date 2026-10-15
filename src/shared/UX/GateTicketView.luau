@@ -48,12 +48,14 @@ export type Ticket = {
 	enabled: boolean, -- pressing does something
 	primary: CurrentGame.ActionId,
 	secondary: CurrentGame.ActionId?,
+	-- The explicit, restrained way out of an enrollment ("Leave", "Leave queue"). Pressing the
+	-- ticket itself never unenrolls.
+	leave: string?,
 	material: "candle" | "disabled",
 }
 
 export type Options = {
 	pressed: boolean?, -- the player just pressed and the server accepted: STEP IN
-	leaveArmed: boolean?, -- an enrolled player pressed once: the next press leaves
 	readyCount: number?, -- MatchState.Ready while the round is choosing monsters
 }
 
@@ -67,6 +69,14 @@ local function ticket(
 	secondary: CurrentGame.ActionId?
 ): Ticket
 	local enabled = primary ~= "DISABLED"
+	local leave: string? = nil
+	if secondary == "RETURN_SOCIAL" then
+		if state == "picking" or state == "ready" then
+			leave = "Leave"
+		elseif state == "queued" or state == "enrolled" then
+			leave = "Leave queue"
+		end
+	end
 	return {
 		state = state,
 		word = word,
@@ -77,6 +87,7 @@ local function ticket(
 		enabled = enabled,
 		primary = primary,
 		secondary = secondary,
+		leave = leave,
 		material = if enabled then "candle" else "disabled",
 	}
 end
@@ -211,9 +222,6 @@ function GateTicketView.build(
 			)
 		end
 		t.check = true
-		if o.leaveArmed then
-			t.status = "Press again to leave · or wait here"
-		end
 		return t
 	end
 
@@ -298,7 +306,8 @@ function GateTicketView.allCopy(): { string }
 		"Into the Gate…",
 		"Loading your stuff…",
 		"Games are resting. Back soon.",
-		"Press again to leave · or wait here",
+		"Leave",
+		"Leave queue",
 		"You're in the next game · we'll bring you",
 		"Pick your monster",
 		"Starting soon",

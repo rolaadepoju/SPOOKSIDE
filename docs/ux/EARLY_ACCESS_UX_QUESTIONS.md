@@ -1,5 +1,8 @@
 # Early Access UX and product questions
 
+> **TEMP_FONT (2026-10-14):** Merriweather is a temporary display stand-in, not SPOOKSIDE branding. SPOOKSIDE will have its own display typeface; see [SPOOKSIDE_DISPLAY_TYPEFACE](../ui/SPOOKSIDE_DISPLAY_TYPEFACE.md).
+
+
 Decisions this spec could not make without the developer or real players. Each has a recommendation, the evidence that would settle it, and what changes in the UX if the answer goes the other way. Back to [UX_SPEC_INDEX](UX_SPEC_INDEX.md). Nothing here is decided; the canonical docs stay as they are until a decision is recorded in [DECISION_LOG](../decisions/DECISION_LOG.md).
 
 Owner key: **Dev** = the developer (product call), **Runtime** = local integration lane, **Gameplay**, **Content** (Figma/Blender).

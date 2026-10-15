@@ -1,5 +1,8 @@
 # Midnight Paper & Ink V1.1: final visual pass
 
+> **TEMP_FONT (2026-10-14):** Merriweather is a temporary display stand-in, not SPOOKSIDE branding. SPOOKSIDE will have its own display typeface; see [SPOOKSIDE_DISPLAY_TYPEFACE](SPOOKSIDE_DISPLAY_TYPEFACE.md).
+
+
 **WIP, NOT APPROVED.** Final cloud pass on top of [Midnight Paper & Ink V1](MIDNIGHT_PAPER_AND_INK_V1.md): the Hub decision, core match UI polish, a gameplay readability stress test and the implementation handoff. Renders: [previews/final-pass/](previews/final-pass/) (30 frames). Source: `tools/ui-prototypes/src/screens/3*.mjs` (`node tools/ui-prototypes/build.mjs --final`). Figma was not touched this pass (quota exhausted). Back to [00_HOME](../00_HOME.md).
 
 ## 1. Rule changes from V1
@@ -83,7 +86,7 @@ Controller: initial focus PLAY; Up → tab row (Locker); Left/Right across tabs;
 | Gate Ticket | 540×170, right 44 bottom 48 | left 40 (incl. 18 bite), stub 140 | 360×120 | candle, ink 3 u, bites r18, cuts 14 TL/BR, plate (6,10), perforation 3 u dashed | kicker 14 caps; big word serif 64 (46 two-word); status 17 bold; stub 14 caps in 2.5 u box −6° | Curl 48; dot 12 | 0.58× = 313×99, words 40/23 | mat +9 (TV +12), lift 3 | whole ticket |
 | Index tab | 117×62, overlaps ticket by 12 | 0/14 | 80×50 | paper, ink 3 u, cuts 8, plate (3,4); open = candle | 15 caps +6% | 22 | 72×50 row above the ticket | lift 10 + mat | 50 visible ≥ 44 |
 | Monster card | rail 128×186 · hero 220×330 | window inset 8–10 | 60×86 | raised paper, ink 3 u, arch apex 47%, plate (4,6) | name serif 15/26 | n/a | 60×86 | straighten + lift + mat | card |
-| Keep HUD strip | YOU ≥ 150×74 · timer ≈ 150×68 · LEADER ≥ 190×74 · gap 10; objective ≈ 330×40, 8 below; top 24 | 7/18 | plaque h 44 | 90% Moon Base, moon-line 35%, plate night (0,4); text shadow (0,2) 55% | labels 13 caps; YOU 40; target 16 Moon Text; timer 50; leader 17 + 28 | pumpkin 24; pips 16×8 | 0.6× (timer ≈ 32 pt) | n/a | n/a |
+| Keep HUD strip | YOU ≥ 150×74 · timer ≈ 150×68 · LEADER ≥ 190×74 · gap 10; objective ≈ 330×40, 8 below; top 24 | 7/18 | plaque h 44 | 90% Moon Base, moon-line 35%, plate night (0,4); text shadow (0,2) 55% | labels 13 caps; YOU 40; ~~target 16 Moon Text~~ (no target since 2026-10-14: Keep is timer-based, the score shows alone); timer 50; leader 17 + 28 | pumpkin 24; pips 16×8 | 0.6× (timer ≈ 32 pt) | n/a | n/a |
 | Action row | 3 plaques 44 h, gap 10, right 32 bottom 36 | 6/12 | n/a | night plaque; carrying = pumpkin edge | 15 caps | 24 + glyph 30; cooldown ring 36 | Grab 88 · Attack 64 · Dash 58 · Jump (Roblox) | n/a | ≥ 58 pt, ≥ 14 pt apart |
 | Top 3 UI | ribbons 1st 430×62, 2nd/3rd ≈ 300×52 | 12/30/12/18 | 220×44 | ribbon 9-slice; self = candle | header 14 + serif 54; name 24/19; score 32/24 | n/a | ribbons 0.6× | Continue only | Continue ≥ 56 |
 | Reward tile | 240×270, gap 24 | 18 | 118×138 | raised paper, cut TR 16, ink 3, plate (3,4); tape 58×22; Curl watermark 64 @ 6% | amount 34 + candle misprint (3,2); label 13 caps | art 84 | 0.5× | mat +9 | n/a |

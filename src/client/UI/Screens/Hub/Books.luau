@@ -126,6 +126,36 @@ local function sheet(id: string): (ScrollingFrame, TextButton, Frame)
 	body.ScrollBarImageColor3 = Theme.text.onNightSecondary
 	body.Selectable = false
 	body.Parent = shape.content
+	-- A short book (one line, a checklist) shrinks to its content instead of a tall empty slab;
+	-- a long one keeps the full height and scrolls.
+	-- (The canvas size never reports less than the window, so the children are measured.)
+	local function contentPx(): number
+		local layout = body:FindFirstChildWhichIsA("UIGridStyleLayout")
+		if layout then
+			return layout.AbsoluteContentSize.Y
+		end
+		local top = body.AbsolutePosition.Y - body.CanvasPosition.Y
+		local bottom = 0
+		for _, child in body:GetChildren() do
+			if child:IsA("GuiObject") and child.Visible then
+				bottom = math.max(bottom, child.AbsolutePosition.Y + child.AbsoluteSize.Y - top)
+			end
+		end
+		return bottom
+	end
+	local function fitToContent()
+		if not holder.Parent then
+			return
+		end
+		local needed = 72 + contentPx() / math.max(canvas.s, 0.01) + 2 * 24 + 8
+		holder.Size = UDim2.fromOffset(width, math.clamp(needed, math.min(220, height), height))
+	end
+	body:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(fitToContent)
+	body.ChildAdded:Connect(function()
+		task.defer(fitToContent)
+	end)
+	task.defer(fitToContent)
+	task.delay(0.25, fitToContent)
 	Kit.openModal("hubBook", Books.close, holder)
 	Motion.enter(holder, Vector2.new(-24, 0), Theme.motion.panelIn)
 	context.onOpened(id)
@@ -203,7 +233,7 @@ local function locker()
 	local attack = MonsterSelectView.attack(saved.Monster or "")
 	if attack then
 		local card, set = Pieces.attackCard(body, UDim2.new(1, -8, 0, 104))
-		card.holder.LayoutOrder = 2
+		card.outer.LayoutOrder = 2
 		set(attack.name, attack.line, attack.carrierTag)
 	end
 	local listLayout = Pieces.list(body, 16, false)
@@ -425,12 +455,22 @@ local function ranked()
 		row.Size = UDim2.new(1, 0, 0, 40)
 		row.LayoutOrder = index
 		row.Parent = body
+		-- A hand-inked tick box: soft corners, an ink edge, set slightly crooked (never a hard
+		-- white square; Studio review).
 		local box = Instance.new("Frame")
 		box.BackgroundColor3 = Theme.surface.paperRaised
 		box.BorderSizePixel = 0
 		box.Size = UDim2.fromOffset(26, 26)
 		box.Position = UDim2.fromOffset(0, 7)
+		box.Rotation = if index % 2 == 0 then 2.5 else -2
 		box:SetAttribute("TempArt", "checkbox")
+		local soft = Instance.new("UICorner")
+		soft.CornerRadius = UDim.new(0, 6)
+		soft.Parent = box
+		local edge = Instance.new("UIStroke")
+		edge.Color = Theme.line.ink
+		edge.Thickness = 2
+		edge.Parent = box
 		box.Parent = row
 		if line.done then
 			Icons.new("check", 26, box)

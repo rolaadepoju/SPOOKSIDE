@@ -115,6 +115,7 @@ function KeepHud.mount(root: Frame, folder: Folder, openSettings: () -> ()): Mou
 
 	-- Strip: YOU · timer · LEADER.
 	local you = plaque(frame, "You")
+	you.holder.Rotation = -1
 	Type.label({
 		parent = you.content,
 		text = "You",
@@ -138,6 +139,7 @@ function KeepHud.mount(root: Frame, folder: Folder, openSettings: () -> ()): Mou
 		name = "Score",
 	})
 	local timer = plaque(frame, "Timer")
+	timer.holder.Rotation = 0.6
 	local clock = Type.label({
 		parent = timer.content,
 		text = "",
@@ -151,6 +153,7 @@ function KeepHud.mount(root: Frame, folder: Folder, openSettings: () -> ()): Mou
 		name = "Clock",
 	})
 	local leader = plaque(frame, "Leader")
+	leader.holder.Rotation = -0.8
 	local leaderLabel = Type.label({
 		parent = leader.content,
 		text = "Leader",
@@ -175,7 +178,8 @@ function KeepHud.mount(root: Frame, folder: Folder, openSettings: () -> ()): Mou
 	})
 
 	-- Objective plaque: who has it + the Lit Fuse.
-	local objective = Pieces.plaque(frame, UDim2.fromOffset(360, 40), nil, nil, "Objective")
+	local objective = Pieces.plaque(frame, UDim2.fromOffset(360, 40), nil, nil, "Objective", true)
+	objective.holder.Rotation = 1 -- a physical marker sign, not a HUD box
 	local objectiveRow = Instance.new("Frame")
 	objectiveRow.Name = "Row"
 	objectiveRow.BackgroundTransparency = 1
@@ -394,26 +398,26 @@ function KeepHud.mount(root: Frame, folder: Folder, openSettings: () -> ()): Mou
 	-- Live numbers: scores, the carrier and the fuse from the server; the clock ticks at 4 Hz.
 	local lastObjective: KeepHudView.Objective? = nil
 	local lastScore = -1
-	local lastLeader = ""
+	-- Never a real key, so the first update always draws the plaque (even with no leader yet: "—").
+	local UNDRAWN = "<undrawn>"
+	local lastLeader = UNDRAWN
 	local function update()
 		if not alive then
 			return
 		end
 		local rows = Session.json(folder, "Scores") or {}
-		local target = folder:GetAttribute("ScoreTarget")
 		local carrier = folder:GetAttribute("Carrier")
 		local endsAt = folder:GetAttribute("PhaseEndsAt")
 		local hud = KeepHudView.build(
 			rows,
 			Session.player.UserId,
-			if typeof(target) == "number" then target else nil,
 			if typeof(carrier) == "number" then carrier else 0,
 			fuseStage(),
 			if typeof(endsAt) == "number" then endsAt - Session.serverNow() else 0,
 			nameOf
 		)
 		clock.Text = hud.timer
-		local scoreText = hud.you.score .. (hud.you.target or "")
+		local scoreText = hud.you.score -- the score alone: Keep has no target (timer-based)
 		if scoreText ~= youScore.Text then
 			youScore.Text = scoreText
 			if hud.you.value > lastScore and lastScore >= 0 then
@@ -427,6 +431,7 @@ function KeepHud.mount(root: Frame, folder: Folder, openSettings: () -> ()): Mou
 		if leaderKey ~= lastLeader then
 			local changedHands = hud.leader ~= nil
 				and lastLeader ~= ""
+				and lastLeader ~= UNDRAWN
 				and not string.find(lastLeader, hud.leader.name, 1, true)
 			lastLeader = leaderKey
 			local function swap()

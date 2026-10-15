@@ -35,23 +35,27 @@ local function list(
 end
 Pieces.list = list
 
--- A night plaque (HUD, chips, the profile corner). Returns the shape; children go in `content`.
+-- A night plaque (HUD, chips, the profile corner). `sign`: a little physical sign (opaque,
+-- hand-cut, pinned with two nails) for the profile corner and the objective. Returns the shape;
+-- children go in `content`.
 function Pieces.plaque(
 	parent: Instance,
 	size: UDim2,
 	position: UDim2?,
 	anchor: Vector2?,
-	name: string?
+	name: string?,
+	sign: boolean?
 ): Shapes.Shape
 	return Shapes.new({
 		kind = "plaque",
-		material = "night",
+		material = if sign then "nightRaised" else "night",
 		parent = parent,
 		size = size,
 		position = position,
 		anchor = anchor,
 		name = name or "Plaque",
-		plate = "night",
+		plate = if sign then "m" else "night",
+		sign = sign,
 	})
 end
 
@@ -205,6 +209,7 @@ function Pieces.stamp(o: StampOptions): Frame
 	row.BackgroundTransparency = 1
 	row.AutomaticSize = Enum.AutomaticSize.X
 	row.Size = UDim2.fromScale(0, 1)
+	row.ZIndex = 4 -- above the opaque face (a lower row would hide the stamp's word)
 	row.Parent = shape.holder
 	local pad = Instance.new("UIPadding")
 	pad.PaddingLeft = UDim.new(0, 12)
@@ -302,7 +307,8 @@ function Pieces.portrait(
 	viewport.Size = size
 	viewport.Ambient = Color3.fromRGB(150, 150, 170)
 	viewport.LightColor = Theme.palette.candleBright
-	viewport.LightDirection = Vector3.new(-0.6, -1, -0.8)
+	-- Candle light from above the camera's shoulder (the camera sits on the monster's front, -Z).
+	viewport.LightDirection = Vector3.new(-0.5, -1, 0.7)
 	viewport.Parent = parent
 	local templates = ReplicatedStorage:FindFirstChild("MonsterSkins")
 	local name = PresentationRegistry.templateFor(monsterId, nil)
@@ -332,7 +338,8 @@ function Pieces.portrait(
 			descendant:Destroy()
 		end
 	end
-	model:PivotTo(CFrame.Angles(0, math.rad(yaw or 200), 0))
+	-- Templates face -Z, toward the camera; a small yaw gives the three-quarter view.
+	model:PivotTo(CFrame.Angles(0, math.rad(yaw or 20), 0))
 	model.Parent = world
 	local boxCFrame, boxSize = model:GetBoundingBox()
 	local camera = Instance.new("Camera")
@@ -372,17 +379,35 @@ function Pieces.doorway(o: DoorwayOptions): Shapes.Shape
 	})
 	local window = Instance.new("Frame")
 	window.Name = "Window"
-	window.BackgroundColor3 = Theme.surface.nightRaised
+	window.BackgroundTransparency = 1
 	window.BorderSizePixel = 0
 	window.Size = UDim2.new(1, -16, 0.74, -8)
 	window.Position = UDim2.fromOffset(8, 8)
-	window.ClipsDescendants = true
 	window.ZIndex = 4
 	window.Parent = shape.content
-	local windowEdge = Instance.new("UIStroke")
-	windowEdge.Color = Theme.line.ink
-	windowEdge.Thickness = 2
-	windowEdge.Parent = window
+	-- TEMP arch window: a round-topped cap over a square body (the exported doorway art replaces it).
+	local archTop = Instance.new("Frame")
+	archTop.Name = "ArchTop"
+	archTop.BorderSizePixel = 0
+	archTop.BackgroundColor3 = Theme.surface.nightRaised
+	archTop.Size = UDim2.fromScale(1, 0.6)
+	archTop.ZIndex = 4
+	local archRound = Instance.new("UICorner")
+	archRound.CornerRadius = UDim.new(0.5, 0)
+	archRound.Parent = archTop
+	archTop:SetAttribute("TempArt", "doorwayWindow")
+	archTop.Parent = window
+	local archBody = Instance.new("Frame")
+	archBody.Name = "ArchBody"
+	archBody.BorderSizePixel = 0
+	archBody.BackgroundColor3 = Theme.surface.nightRaised
+	archBody.Position = UDim2.fromScale(0, 0.32)
+	archBody.Size = UDim2.fromScale(1, 0.68)
+	archBody.ZIndex = 4
+	local bodyRound = Instance.new("UICorner")
+	bodyRound.CornerRadius = UDim.new(0, 8)
+	bodyRound.Parent = archBody
+	archBody.Parent = window
 	local portrait = Pieces.portrait(window, o.monsterId, UDim2.fromScale(1, 1))
 	portrait.ZIndex = 5
 	Type.label({
@@ -408,6 +433,7 @@ function Pieces.attackCard(
 ): (Shapes.Shape, (string, string, string?) -> ())
 	local shape = Shapes.new({
 		kind = "panel",
+		tilt = -1.2, -- a physical card on the table, not a flat box
 		material = "paperRaised",
 		parent = parent,
 		size = size,
@@ -434,6 +460,13 @@ function Pieces.attackCard(
 	stripe.AnchorPoint = Vector2.new(0, 1)
 	stripe.Parent = tile
 	tile:SetAttribute("TempArt", "attackIcon")
+	local tileRound = Instance.new("UICorner")
+	tileRound.CornerRadius = UDim.new(0, 10)
+	tileRound.Parent = tile
+	-- TEMP mark until each attack's exported icon exists (UI_ICON_DIRECTION).
+	local mark = Icons.new("flame", 30, tile, Theme.state.focus)
+	mark.AnchorPoint = Vector2.new(0.5, 0.5)
+	mark.Position = UDim2.fromScale(0.5, 0.45)
 	local text = Instance.new("Frame")
 	text.Name = "Text"
 	text.BackgroundTransparency = 1

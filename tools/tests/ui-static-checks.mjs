@@ -10,6 +10,10 @@
 //   5. TEMP art is centralized: only UI/Ink builds silhouettes from UIStroke edges, apart from the
 //      listed TEMP details that carry a TempArt attribute.
 //   6. No stale "Early Access" / "Public Beta" player-facing copy in the client.
+//   7. One typeface definition: no font family path or Enum.Font anywhere in src/client; every face
+//      comes from src/shared/UX/Typography (the display face is TEMP_FONT, replaced in one place).
+//   8. Dense text never uses the expressive display face: body, HUD, settings, buttons and labels
+//      take the companion face (Theme.type roles).
 //
 // Usage: node tools/tests/ui-static-checks.mjs
 
@@ -88,6 +92,53 @@ for (const { rel, source } of files.filter((f) => !f.rel.includes("/UI/Ink/"))) 
 for (const { rel, source } of files) {
 	for (const text of strings(source)) {
 		if (/early access|public beta|\bEA\b/i.test(text)) fail(rel, `stale launch-stage copy: "${text}"`);
+	}
+}
+
+// 7. One typeface definition.
+const client = walk(join(root, "src", "client")).map((file) => ({
+	rel: relative(root, file).replaceAll("\\", "/"),
+	source: readFileSync(file, "utf8"),
+}));
+for (const { rel, source } of client) {
+	const code = source.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+	if (/rbxasset:\/\/fonts\/families\//.test(code)) fail(rel, "names a font family; use Shared/UX/Typography");
+	if (/Enum\.Font\./.test(code)) fail(rel, "uses Enum.Font; use Shared/UX/Typography");
+}
+const typography = readFileSync(join(root, "src", "shared", "UX", "Typography.luau"), "utf8");
+if (!/DISPLAY = table\.freeze\(\{[\s\S]*?status = "TEMP_FONT"/.test(typography)) {
+	problems.push("src/shared/UX/Typography.luau: the display face must stay marked TEMP_FONT until SPOOKSIDE Display exists");
+}
+
+// 8. Dense roles never use the display face.
+const theme = files.find((f) => f.rel.endsWith("UI/Theme.luau"));
+const DENSE = ["screen", "section", "body", "compact", "caption", "button", "buttonSmall", "hudNumber", "hudLabel", "score", "timer", "currency", "kicker", "tab"];
+for (const name of DENSE) {
+	const m = theme && theme.source.match(new RegExp("\\b" + name + " = role\\(Theme\\.font\\.(\\w+)"));
+	if (!m) problems.push(`src/client/UI/Theme.luau: type role "${name}" not found`);
+	else if (m[1] === "display") problems.push(`src/client/UI/Theme.luau: dense role "${name}" uses the display face`);
+}
+
+// 9. Keep the Pumpkin is timer-based (decision 2026-10-14): no score cap anywhere at runtime.
+{
+	const read = (rel) => readFileSync(join(root, ...rel.split("/")), "utf8");
+	const code = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+	if (/SCORE_TARGET/.test(code(read("src/shared/Modes/KeepThePumpkin.luau")))) {
+		problems.push("src/shared/Modes/KeepThePumpkin.luau: Keep has no score cap (timer-based)");
+	}
+	if (/SCORE_TARGET|winner\s*=/.test(code(read("src/shared/Gameplay/KeepThePumpkinRules.luau")))) {
+		problems.push("src/shared/Gameplay/KeepThePumpkinRules.luau: no score-threshold winner");
+	}
+	const service = code(read("src/server/Match/MatchService.luau"));
+	if (!/scoreTargetReached = false/.test(service) || /"ScoreTarget"/.test(service)) {
+		problems.push("src/server/Match/MatchService.luau: Keep must report no score target and publish none");
+	}
+	for (const { rel, source } of client) {
+		const text = code(source);
+		if (/"ScoreTarget"/.test(text)) fail(rel, "reads a score target (Keep is timer-based)");
+		for (const m of text.matchAll(/"((?:[^"\\\n]|\\.)*)"/g)) {
+			if (/first to\b|\bfirst-to\b/i.test(m[1])) fail(rel, `first-to copy: "${m[1]}"`);
+		}
 	}
 }
 

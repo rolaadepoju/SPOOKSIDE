@@ -48,7 +48,6 @@ local HubScreen = {}
 
 local REFRESH_SECONDS = 10
 local NOTICE_SECONDS = 6
-local LEAVE_ARM_SECONDS = 3
 local PRESSED_SECONDS = 3
 
 local gui: ScreenGui
@@ -58,7 +57,6 @@ local graduationShown = false
 local noticeUntil = 0 -- a refusal or queued notice stays readable until then (os.clock)
 local notice = ""
 local pressedUntil = 0 -- STEP IN after an accepted press, until the state moves
-local leaveArmedUntil = 0
 local refs: { [string]: any } = {}
 
 local function view(): { [string]: any }?
@@ -93,7 +91,6 @@ local function showTicket()
 	local now = os.clock()
 	local ticket = GateTicketView.build(current, joinAction(), Session.serverNow(), {
 		pressed = now < pressedUntil,
-		leaveArmed = now < leaveArmedUntil,
 		readyCount = readyCount(),
 	})
 	if now < noticeUntil and notice ~= "" then
@@ -167,18 +164,8 @@ local function press()
 		Router.setSelectHidden(false) -- back to monster select, where READY is pressed
 		return
 	elseif action == "ALREADY_ENROLLED" then
-		if os.clock() < leaveArmedUntil and ticket.secondary == "RETURN_SOCIAL" then
-			leaveArmedUntil = 0
-			local result = Session.request("hub.return", {})
-			if not result.ok then
-				say(SliceViews.errorText(result.code))
-			end
-			refresh()
-			return
-		end
-		leaveArmedUntil = os.clock() + LEAVE_ARM_SECONDS
-		showTicket()
-		task.delay(LEAVE_ARM_SECONDS, showTicket)
+		-- Already in: the ticket only acknowledges the press. Leaving is the explicit Leave chip.
+		refs.ticket.stamp()
 		return
 	end
 	-- JOIN_UPCOMING, OPEN_LOADOUT, JOIN_CURRENT, QUEUE_NEXT: PLAY on this server.
@@ -197,6 +184,15 @@ local function press()
 	say(SliceViews.errorText(result.code))
 end
 
+-- The ticket's explicit Leave / Leave queue chip: back to the social Hub (the server decides).
+local function leave()
+	local result = Session.request("hub.return", {})
+	if not result.ok then
+		say(SliceViews.errorText(result.code))
+	end
+	refresh()
+end
+
 -- First Hub arrival after graduating: the welcome book, then the Gate.
 function HubScreen.graduation()
 	Books.welcome(function()
@@ -206,7 +202,8 @@ function HubScreen.graduation()
 end
 
 local function buildCorner()
-	local plaque = Pieces.plaque(root, UDim2.fromOffset(330, 72), nil, nil, "Corner")
+	local plaque = Pieces.plaque(root, UDim2.fromOffset(330, 72), nil, nil, "Corner", true)
+	plaque.holder.Rotation = -1.2 -- a crooked little sign, not a dashboard box (TEMP tilt)
 	refs.corner = plaque.holder
 	local content = plaque.content
 	local pad = Instance.new("UIPadding")
@@ -332,6 +329,7 @@ function HubScreen.start()
 		local holder = Instance.new("Frame")
 		holder.Name = tab.id
 		holder.BackgroundTransparency = 1
+		holder.Rotation = ({ -1.8, 1.1, -0.9, 1.5 })[index] or 0 -- hand-cut tabs, never in step
 		holder.Parent = root
 		local control = Controls.tab({
 			parent = holder,
@@ -348,7 +346,7 @@ function HubScreen.start()
 		refs.tabHolders[index] = holder
 	end
 
-	refs.ticket = GateTicket.new(root, 0.26, press)
+	refs.ticket = GateTicket.new(root, 0.26, press, leave)
 
 	-- Controller hints (gamepad only): A Play · Y Locker · X Rewards · View Settings.
 	local hints = Pieces.plaque(root, UDim2.fromOffset(560, 44), nil, nil, "ControllerHints")

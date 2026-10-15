@@ -2,8 +2,9 @@
 -- The Keep the Pumpkin HUD (docs/ui/FINAL_PASS_V1_1.md §4, KEEP-HUD-final): one strip (YOU · timer
 -- · LEADER), an objective plaque that says who has the pumpkin with the Lit Fuse pips, and a
 -- compact action row. Built only from what the server publishes on ReplicatedStorage.MatchState
--- (Scores, ScoreTarget, Carrier, PhaseEndsAt) and the objective's "fuse" stage. Pure, so the
--- numbers are the runtime's own: no invented target, no demo scores.
+-- (Scores, Carrier, PhaseEndsAt) and the objective's "fuse" stage. Pure, so the numbers are the
+-- runtime's own. Keep is timer-based (decision 2026-10-14): the YOU plaque shows the score alone,
+-- never a target or denominator, and nothing says a score ends the round.
 --
 -- Lit Fuse: three discrete stages (LIT, HOT, POP!), shown as pips plus a word. Never a number,
 -- never a meter (art bible §6); the world pumpkin carries the heat.
@@ -29,7 +30,7 @@ export type Objective = {
 }
 
 export type Hud = {
-	you: { score: string, value: number, target: string?, place: number? },
+	you: { score: string, value: number, place: number? },
 	leader: { name: string, score: string, isMe: boolean, label: string }?,
 	timer: string,
 	objective: Objective,
@@ -68,12 +69,10 @@ function KeepHudView.fuse(stage: number?): Fuse
 	}
 end
 
--- `target` is the server's ScoreTarget when the mode has one; without it the YOU plaque shows
--- the score alone (no invented "/2,000").
+-- The HUD for this player: scores ranked by the server, the clock, who carries the pumpkin.
 function KeepHudView.build(
 	rows: { Row },
 	myId: number,
-	target: number?,
 	carrier: number?,
 	fuseStage: number?,
 	secondsLeft: number,
@@ -114,9 +113,6 @@ function KeepHudView.build(
 		you = {
 			score = KeepHudView.points(mine),
 			value = math.floor(mine),
-			target = if typeof(target) == "number" and target > 0
-				then "/" .. KeepHudView.points(target)
-				else nil,
 			place = place,
 		},
 		leader = leader,
@@ -134,7 +130,7 @@ KeepHudView.TIP_SECONDS = 3
 local TIPS: { [string]: string } = {
 	carry = "Keep it! Holding it scores.",
 	hot = "Too hot? Throw it!",
-	loose = "Grab the pumpkin!",
+	loose = "It's loose! Get there first.", -- never the objective line itself (the plaque says that)
 }
 
 -- The tip for an event, or nil once it has shown TIP_LIMIT times. Counts the showing.

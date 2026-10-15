@@ -19,6 +19,7 @@ local Type = require(Ink.Type)
 local Icons = require(Ink.Icons)
 local Focus = require(Ink.Focus)
 local Glyphs = require(Ink.Glyphs)
+local Controls = require(Ink.Controls)
 
 local GateTicket = {}
 
@@ -40,7 +41,12 @@ export type Ticket = {
 	stamp: () -> (),
 }
 
-function GateTicket.new(parent: Instance, stubFraction: number, onPress: () -> ()): Ticket
+function GateTicket.new(
+	parent: Instance,
+	stubFraction: number,
+	onPress: () -> (),
+	onLeave: (() -> ())?
+): Ticket
 	local shape = Shapes.new({
 		kind = "gateTicket",
 		material = "candle",
@@ -48,7 +54,9 @@ function GateTicket.new(parent: Instance, stubFraction: number, onPress: () -> (
 		name = "GateTicket",
 		plate = "l",
 		stubFraction = stubFraction,
-		tilt = -1,
+		-- No tilt: a rotated object stops clipping, and the bites are notches clipped into the
+		-- paper. The off-true plate and the hand-cut layer keep it crooked.
+		tilt = 0,
 	})
 	local holder = shape.holder
 	local body = Instance.new("Frame")
@@ -142,6 +150,26 @@ function GateTicket.new(parent: Instance, stubFraction: number, onPress: () -> (
 		name = "StatusText",
 	})
 	status.FontFace = Theme.font.uiBold
+	-- A sibling above the ticket's own press area (which covers the whole ticket), over the right
+	-- end of the status line.
+	local leaveChip = Controls.button({
+		parent = holder,
+		text = "Leave",
+		style = "quiet",
+		small = true,
+		size = UDim2.new(0, 132, 0.24, 0),
+		position = UDim2.new(1 - stubFraction, -16, 0.84, 0),
+		anchor = Vector2.new(1, 0.5),
+		name = "Leave",
+		onClick = function()
+			if onLeave then
+				onLeave()
+			end
+		end,
+	})
+	leaveChip.holder.ZIndex = 9
+	leaveChip.button.ZIndex = 10
+	leaveChip.holder.Visible = false
 
 	local stub = Instance.new("Frame")
 	stub.Name = "Stub"
@@ -201,7 +229,7 @@ function GateTicket.new(parent: Instance, stubFraction: number, onPress: () -> (
 		Motion.tween(holder, Theme.motion.focus, { Rotation = 0 })
 	end)
 	hit.SelectionLost:Connect(function()
-		Motion.tween(holder, Theme.motion.focus, { Rotation = -1 })
+		Motion.tween(holder, Theme.motion.focus, { Rotation = 0 })
 	end)
 	hit.Activated:Connect(onPress)
 
@@ -214,6 +242,12 @@ function GateTicket.new(parent: Instance, stubFraction: number, onPress: () -> (
 			Motion.stamp(word)
 		end
 		status.Text = ticket.status
+		local leaving = ticket.leave ~= nil and onLeave ~= nil
+		leaveChip.holder.Visible = leaving
+		if ticket.leave then
+			leaveChip.setText(ticket.leave)
+		end
+		status.Size = UDim2.new(1, if leaving then -168 else -20, 1, 0)
 		dot.BackgroundColor3 = DOTS[ticket.dot]
 		stubText.Text = string.upper(ticket.stub)
 		check.Visible = ticket.check
@@ -231,7 +265,7 @@ function GateTicket.new(parent: Instance, stubFraction: number, onPress: () -> (
 			holder.Size = UDim2.fromOffset(rect.w, rect.h)
 		end,
 		stamp = function()
-			Motion.stamp(holder, -1)
+			Motion.stamp(holder, 0) -- level: a rotated ticket stops clipping its bites
 		end,
 	}
 end

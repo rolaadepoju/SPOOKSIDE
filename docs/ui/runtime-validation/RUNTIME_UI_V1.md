@@ -1,9 +1,13 @@
 # Midnight Paper & Ink: runtime UI V1 (implementation and validation record)
 
+> **TEMP_FONT (2026-10-14):** Merriweather is a temporary display stand-in, not SPOOKSIDE branding. SPOOKSIDE will have its own display typeface; see [SPOOKSIDE_DISPLAY_TYPEFACE](../SPOOKSIDE_DISPLAY_TYPEFACE.md).
+
+
 Branch `integration/full-production`, starting commit `e74ac6f`. The approved direction
 ([FINAL_PASS_V1_1](../FINAL_PASS_V1_1.md), [previews/final-pass](../previews/final-pass/)) is now the
 Roblox runtime UI. Gameplay rules are unchanged; only presentation and the copy-free Current Game
-action ids changed. Back to [00_HOME](../../00_HOME.md).
+action ids changed. (Keep's win condition changed separately on 2026-10-14: it is timer-based with
+no score cap, so the HUD shows the score alone.) Back to [00_HOME](../../00_HOME.md).
 
 **Verification status.** Every headless gate passes (652 specs, lint, both type checks, static UI
 checks, all seven Rojo builds, dev-place validation, balance smoke). The client UI also type-checks
@@ -28,7 +32,7 @@ below claims in-engine verification. §7 is the Studio checklist that still has 
 | Index tabs + books (Locker, Rewards, Profile, Ranked) | `Screens/Hub/Books.luau`, `UX/HubViews` | `query.hub`; claims via `reward.daily` / `reward.playtime`; picks via `loadout.save` |
 | Settings, Feedback | `Screens/SettingsPanel.luau` (`UX/SettingsView`), `Screens/FeedbackPanel.luau` | `Input/ControlSettings`; `feedback.submit` |
 | Monster select (hero, one attack card, rail, READY) | `Screens/Match/MonsterSelect.luau`, `UX/MonsterSelectView` | `RequestLoadout`, `ReadyUp`; PICKED follows the body's `mon` |
-| Keep HUD (strip, objective, Lit Fuse, tips, actions) | `Screens/Match/KeepHud.luau`, `UX/KeepHudView` | `MatchState` Scores, ScoreTarget, Carrier, PhaseEndsAt; objective `fuse` |
+| Keep HUD (strip, objective, Lit Fuse, tips, actions) | `Screens/Match/KeepHud.luau`, `UX/KeepHudView` | `MatchState` Scores, Carrier, PhaseEndsAt (no ScoreTarget: Keep is timer-based since 2026-10-14); objective `fuse` |
 | Touch actions (right thumb) | `KeepHud` (InputBinding `UIButton` under each server-built InputAction) | `Settings.MobileButtonSize` |
 | Top 3, Scoreboard, Rewards, choice | `Screens/Match/Postmatch.luau`, `UX/PostmatchView` | `MatchState.Results` (now with steals), `SpkData.Rewards` |
 | Through the Gate (same server) | `Screens/GateTransition.luau` | `CasualState` changes |
@@ -73,7 +77,7 @@ test the pure rules the screens follow, not the rendered GuiObjects.
 | 11 | Social player gets no Keep HUD | MatchUi "a social player … never receives the Keep HUD" |
 | 12 | Keep participant gets the Keep HUD | MatchUi "a Keep participant receives the Keep HUD" |
 | 13 | HUD uses real runtime score state | MatchUi "reads the runtime's real scores" |
-| 14 | HUD does not need target 2000 | MatchUi "never needs a 2,000 target" |
+| 14 | HUD shows the score alone (no target, no denominator) | MatchUi "Keep HUD shows the score alone: no target, no denominator (timer-based Keep)" |
 | 15 | Lit Fuse has 3 stages | MatchUi "three visual stages" |
 | 16 | No numeric heat | MatchUi "Lit Fuse never shows a number" |
 | 17 | Exactly the canonical attack per monster | MatchUi "exactly the canonical attack" |
@@ -112,6 +116,11 @@ uploaded (no image upload without approval). Replacing it is data only: put the 
 | Top 3 plinths, winner candles | `Match/Postmatch` (marked "plinth: EXPORTED/AUTHORED ART REQUIRED") | the Blender podium stage with live skins |
 | Hero candle pool, attack icon tile, reward tape, checkbox, stub stamp | MonsterSelect, Pieces, Postmatch, Books, GateTicket | exported art |
 | Curl wipe on Through the Gate | `GateTransition` (ink scrim fade) | Curl sprite sheet |
+| Display typeface (TEMP_FONT: Merriweather Heavy) | `Shared/UX/Typography.DISPLAY` (the one definition) | the custom SPOOKSIDE Display face ([SPOOKSIDE_DISPLAY_TYPEFACE](../SPOOKSIDE_DISPLAY_TYPEFACE.md)) |
+| Reward prizes: XP receipt slip, Coin token on a tag, Mastery doorway with a candle tag, Pass rosette | `Match/Postmatch` `rewardArtifact` (TempArt `…: FINAL_ART_REQUIRED`) | exported prints |
+| Winner halo (three rings) and the Curl sweep | `Match/Postmatch` (`winnerHalo: FINAL_ART_REQUIRED`) | the lit Blender podium stage |
+| Monster result poses (rest pose today) | Top 3 portraits (`CUSTOM_RESULT_ANIMATION_REQUIRED`) | FINAL_ANIMATION_REQUIRED per monster |
+| Title, objective and 3-2-1-GO cards (rounded ink slabs) | `Presentation/Cinematic/TitleCard` (TEMP_) | the Figma intro and countdown art |
 
 ## 5. Discrepancies against the final-pass renders
 
@@ -128,7 +137,7 @@ uploaded (no image upload without approval). Replacing it is data only: put the 
 | Icons (Curl, Coin, XP lantern, tab glyphs) are TEMP shapes | BLOCKED BY ASSET UPLOAD |
 | Curl wipe and transition monster line-up | BLOCKED BY ASSET UPLOAD |
 | Live-JIP ticket word is JOIN NOW (render: PLAY); next-round queue reads QUEUED (render: YOU'RE IN) | ACCEPTABLE RUNTIME ADAPTATION (the brief's copy set) |
-| HUD target is the server's ScoreTarget (45), not the render's "/2,000" | ACCEPTABLE RUNTIME ADAPTATION (real data) |
+| HUD shows the score alone, with no denominator (the render showed "/2,000"): Keep is timer-based since 2026-10-14, so there is no target | ACCEPTABLE RUNTIME ADAPTATION (the real rule) |
 | Monster hero is a live ViewportFrame of the default skin in its rest pose, not a beauty render | ACCEPTABLE RUNTIME ADAPTATION |
 | No Mastery candles in monster select; no title-unlock tile or challenge slip in Rewards | ACCEPTABLE RUNTIME ADAPTATION (that data is not published to match screens) |
 | "Back through the Gate" shows "Your haul is saved." (when saved), not a next-game countdown | ACCEPTABLE RUNTIME ADAPTATION (no next-round time is published) |
@@ -138,6 +147,8 @@ uploaded (no image upload without approval). Replacing it is data only: put the 
 | The "≡ = Settings" shortcut is View (ButtonSelect): Roblox reserves Menu (ButtonStart) | ACCEPTABLE RUNTIME ADAPTATION |
 | Menu buttons show glyphs for gamepad only (no keyboard key is bound to menu actions) | ACCEPTABLE RUNTIME ADAPTATION |
 | Text shadow is a contextual UIStroke at 55%, not a (0,2) drop shadow | ACCEPTABLE RUNTIME ADAPTATION |
+| Studio pass: scrims stopped under the Roblox top bar; tied players stood on "2" and "1"; the winner ribbon overlapped 2nd's; the phone ticket covered Jump; phone prizes ran under the buttons; hard-cornered countdown cards; flat halo and candle pool | FIX NOW (done, [studio-review](studio-review/README.md)) |
+| Phone type renders at 6.5–9.6 pt for small roles at the 0.6 fit (UI_TOKENS_V1: 13 pt minimum) | FIX NOW (open, P1: needs a phone type ramp) |
 
 ## 6. Known limits
 
@@ -150,11 +161,27 @@ uploaded (no image upload without approval). Replacing it is data only: put the 
   only takes effect on the next cue. It does not block Settings, and every cue slot is empty today
   (no approved audio), so it is inert until the audio pass routes cues through the groups.
 - The audio branch was not merged; the Settings volume rows drive the existing sound groups.
+- The gameplay region's spawn corner is very dark (world lighting, not UI).
+- A join-in-progress player is registered with their saved monster at JOIN NOW and swapped when
+  they pick; the server log names the first monster only (the actor itself is right).
 
-## 7. Studio checklist (not run in this session)
+## 7. Studio validation (run 2026-10-14)
+
+Results, screenshots and clips: [studio-review/README.md](studio-review/README.md).
+
+| Check | Result |
+|---|---|
+| 1. Full solo flow on the Hub place (same server, no teleport) | PASS: PLAY → select → READY → gate → Live → grab / Lit Fuse 1–3 / burst → `/spk short` and a natural 240 s timer end → Top 3 → Scoreboard → Rewards → PLAY NEXT (next round, same server) and the 45 s auto-return; settlement once each round |
+| 2. Two players (Server + 2 Clients) | PASS: B stays social with JOIN NOW while A plays; JOIN NOW → JUMP IN → both Live; per-client HUDs; tie shown as "=1" for both; both auto-returned; the server reset to a fresh round |
+| 3. Phone (iPhone 17 Pro) and tablet (iPad 10th gen) emulation | Layout PASS after two fixes (ticket vs Jump, prizes vs footer); touch cluster clear of Jump; menus hide touch controls. Type size FAIL against the 13 pt token (open P1) |
+| 4. Controller | NOT RUN: no physical controller attached. **REAL CONTROLLER TEST: NO** |
+| 5. HUD readability in the Crooked Suburb | PASS on the plaza; the spawn corner is too dark (world lighting) |
+| 6. Fonts | PASS: Merriweather Heavy (TEMP_FONT) and Builder Sans render, no fallback seen |
+
+### Original checklist
 
 Build `rojo build production-test.project.json -o production-test.rbxlx` (or the Crooked Suburb
-test place) and save screenshots under `docs/ui/runtime-validation/studio/`.
+test place) and save screenshots under `docs/ui/runtime-validation/studio-review/`.
 
 1. Full flow, one player: Hub (corner, ticket, tabs, books, Settings, Feedback) → PLAY → monster
    select (pick, READY, tuck away + reopen from the ticket) → Through the Gate → Keep HUD (score,
@@ -168,6 +195,6 @@ test place) and save screenshots under `docs/ui/runtime-validation/studio/`.
 4. Controller: focus starts on PLAY, Up/Left/Right/Down follow HUB-01, Y/X/View shortcuts, B closes
    books and Settings, LB/RB/Y on monster select, B skips Top 3. **REAL CONTROLLER TEST: NO** so far.
 5. HUD readability in the Crooked Suburb (dark lane, lit windows, a busy fight) at UI size 0.8 and 1.4.
-6. Fonts: confirm Merriweather Heavy and Builder Sans weights render (no fallback).
+6. Fonts: confirm the TEMP_FONT display face (Merriweather Heavy) and Builder Sans weights render (no fallback).
 
-Republishing the private dev places waits for this list to pass.
+Republishing the private dev places waited for this list (checks 1–3 and 5–6 run; 4 needs hardware).

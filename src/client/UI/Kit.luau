@@ -111,6 +111,24 @@ function Kit.screen(name: string, order: number): ScreenGui
 	return gui
 end
 
+-- A full-bleed scrim under a screen's content. The canvas sits in the safe area, but a scrim must
+-- also cover the Roblox top bar strip and any notch edge, so it overdraws past the safe area on
+-- every side (a ScreenGui never clips; the viewport cuts the overdraw). Studio review: the results
+-- scrim stopped under the top bar and left a bright band of the town above the Top 3.
+local BLEED = 400
+function Kit.backdrop(parent: Instance, transparency: number): Frame
+	local scrim = Instance.new("Frame")
+	scrim.Name = "Scrim"
+	scrim.BorderSizePixel = 0
+	scrim.BackgroundColor3 = Theme.surface.scrim
+	scrim.BackgroundTransparency = transparency
+	scrim.AnchorPoint = Vector2.new(0.5, 0.5)
+	scrim.Position = UDim2.fromScale(0.5, 0.5)
+	scrim.Size = UDim2.new(1, BLEED * 2, 1, BLEED * 2)
+	scrim.Parent = parent
+	return scrim
+end
+
 -- Modal input capture: menus and gameplay never both take a button. While any blocking menu is
 -- open, the player's gameplay InputContext (Dash, Grab, Monster Attack...; Input/InputContexts) is
 -- off and the Roblox touch controls are hidden, so gamepad B never dashes behind a menu, and B is
@@ -264,15 +282,24 @@ function Kit.whenCompact(root: GuiObject, owner: Instance, apply: (boolean) -> (
 	end
 	check()
 	local connection = root:GetPropertyChangedSignal("AbsoluteSize"):Connect(check)
+	local uiScale = root:FindFirstChildOfClass("UIScale")
+	local rescaled = if uiScale
+		then uiScale:GetPropertyChangedSignal("Scale"):Connect(check)
+		else nil
 	owner.Destroying:Connect(function()
 		connection:Disconnect()
+		if rescaled then
+			rescaled:Disconnect()
+		end
 	end)
 end
 
 -- The canvas a root lays out on (UX/UiLayout.Canvas): its safe-area size in canvas pixels, the
 -- point scale and the input facts the layouts depend on.
 function Kit.canvas(root: GuiObject): UiLayout.Canvas
-	local s = Kit.scale()
+	-- The scale the root really has (its UIScale), so a layout never mixes two fits.
+	local applied = root:FindFirstChildOfClass("UIScale")
+	local s = if applied then applied.Scale else Kit.scale()
 	local gui = root:FindFirstAncestorOfClass("ScreenGui")
 	local camera = workspace.CurrentCamera
 	local device = if camera then camera.ViewportSize else Vector2.new(1920, 1080)
@@ -292,7 +319,8 @@ function Kit.canvas(root: GuiObject): UiLayout.Canvas
 end
 
 -- Calls `apply(canvas)` now and whenever the canvas changes (resize, rotation, UI size setting,
--- a switch between touch and other input). Stops when `owner` is destroyed.
+-- a switch between touch and other input). Stops when `owner` is destroyed. A new fit or UI size
+-- changes the root's UIScale without changing its absolute size, so both are watched.
 function Kit.layout(root: GuiObject, owner: Instance, apply: (UiLayout.Canvas) -> ())
 	local pending = false
 	local function run()
@@ -309,11 +337,16 @@ function Kit.layout(root: GuiObject, owner: Instance, apply: (UiLayout.Canvas) -
 	end
 	apply(Kit.canvas(root))
 	local resized = root:GetPropertyChangedSignal("AbsoluteSize"):Connect(run)
+	local uiScale = root:FindFirstChildOfClass("UIScale")
+	local rescaled = if uiScale then uiScale:GetPropertyChangedSignal("Scale"):Connect(run) else nil
 	local stopWatching = Glyphs.watch(function()
 		run()
 	end)
 	owner.Destroying:Connect(function()
 		resized:Disconnect()
+		if rescaled then
+			rescaled:Disconnect()
+		end
 		stopWatching()
 	end)
 end

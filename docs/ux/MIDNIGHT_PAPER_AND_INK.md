@@ -1,5 +1,8 @@
 # Midnight Paper & Ink: design system specification
 
+> **TEMP_FONT (2026-10-14):** Merriweather is a temporary display stand-in, not SPOOKSIDE branding. SPOOKSIDE will have its own display typeface; see [SPOOKSIDE_DISPLAY_TYPEFACE](../ui/SPOOKSIDE_DISPLAY_TYPEFACE.md).
+
+
 The production spec for SPOOKSIDE's UI identity, written to be rebuilt as the Figma foundations and component library ([FIGMA_FILE_PLAN](FIGMA_FILE_PLAN.md) pages 01–02). Back to [UX_SPEC_INDEX](UX_SPEC_INDEX.md). Tags: [UX_SPEC_INDEX](UX_SPEC_INDEX.md) §3.1.
 
 **Figma is the source of truth** for every final visual ([FIGMA_UX_MAP](FIGMA_UX_MAP.md)). This page fixes the *system*: roles, scales, states and rules. Exact values marked **RECOMMENDATION** are starting points the Figma pass may move; values marked **SPEC** are rules the Figma pass keeps.

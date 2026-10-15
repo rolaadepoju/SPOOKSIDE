@@ -127,6 +127,16 @@ UiLayout.DEVICES = table.freeze({
 		tv = false,
 	},
 	{
+		-- Studio Device Simulator, iPhone 17 Pro landscape (measured: safe area 749 × 323 under
+		-- the 58 pt top bar; Jump at 654, 233, 70 pt).
+		name = "phone studio iPhone 17 Pro",
+		w = 749,
+		h = 381,
+		insets = { left = 0, top = 58, right = 0, bottom = 0 },
+		touch = true,
+		tv = false,
+	},
+	{
 		name = "TV 1080p",
 		w = 1920,
 		h = 1080,
@@ -158,20 +168,24 @@ end
 
 -- The Roblox thumbstick zone and Jump button (touch only), in canvas pixels. Approximations of
 -- the default TouchGui (dynamic thumbstick: the lower-left of the screen; Jump: 70 pt at
--- (w-95, h-90) on small screens, 120 pt at (w-170, h-210) otherwise). Device-checked in Studio.
+-- (w-95, h-90) on small screens, 120 pt at (w-170, h-210) otherwise). The TouchGui sits in the
+-- same CoreUISafeInsets area as our screens, so w and h are the safe area, not the viewport:
+-- Studio's iPhone 17 Pro showed Jump at safe y 233 (323 - 90) under the 58 pt top bar, where the
+-- viewport formula (381 - 90) missed it and the Gate Ticket covered the button.
 function UiLayout.reserved(c: Canvas): { [string]: Rect }
 	if not c.touch then
 		return {}
 	end
 	local small = math.min(c.deviceW, c.deviceH) <= 500
 	local jumpSize = if small then 70 else 120
-	local jumpX = c.deviceW - (if small then 95 else 170)
-	local jumpY = c.deviceH - (if small then 90 else 210)
+	local safeW, safeH = c.w * c.s, c.h * c.s
+	local jumpX = safeW - (if small then 95 else 170)
+	local jumpY = safeH - (if small then 90 else 210)
 	local function toCanvas(x: number, y: number, w: number, h: number): Rect
-		return rect((x - c.originX) / c.s, (y - c.originY) / c.s, w / c.s, h / c.s)
+		return rect(x / c.s, y / c.s, w / c.s, h / c.s)
 	end
 	return {
-		thumbstick = toCanvas(0, c.deviceH * 0.45, c.deviceW * 0.4, c.deviceH * 0.55),
+		thumbstick = toCanvas(0, safeH * 0.45, safeW * 0.4, safeH * 0.55),
 		jump = toCanvas(jumpX, jumpY, jumpSize, jumpSize),
 	}
 end

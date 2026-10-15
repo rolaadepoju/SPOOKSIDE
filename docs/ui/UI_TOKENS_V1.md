@@ -1,5 +1,8 @@
 # UI tokens V1
 
+> **TEMP_FONT (2026-10-14):** Merriweather is a temporary display stand-in, not SPOOKSIDE branding. SPOOKSIDE will have its own display typeface; see [SPOOKSIDE_DISPLAY_TYPEFACE](SPOOKSIDE_DISPLAY_TYPEFACE.md).
+
+
 **WIP, NOT APPROVED.** Implementation-ready token set for [Midnight Paper & Ink V1](MIDNIGHT_PAPER_AND_INK_V1.md). The same values live in [`tools/ui-prototypes/src/mpi.css`](../../tools/ui-prototypes/src/mpi.css) and are meant to become the Figma variable collections in [FIGMA_HANDOFF_V1](FIGMA_HANDOFF_V1.md) §3 and, later, `src/client/UI/Theme.luau`. Preview: [TOKENS](previews/TOKENS.jpg), [TYPE](previews/TYPE.jpg), [SHAPES](previews/SHAPES.jpg).
 
 ## 1. Colour

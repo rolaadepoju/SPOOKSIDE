@@ -39,6 +39,31 @@ function PostmatchView.held(seconds: number?): string
 	return string.format("%d:%02d", whole // 60, whole % 60)
 end
 
+-- Shared ranks for equal final scores (Keep is timer-based: the highest score when time runs out
+-- wins). The server still orders ties deterministically for settlement and Ranked
+-- (MatchResult.place); that order is presentation, never a claim that one tied player won more.
+local function sharedRanks(entries: { any }): ({ [any]: number }, { [any]: boolean })
+	local rank: { [any]: number } = {}
+	local tied: { [any]: boolean } = {}
+	for _, a in entries do
+		if typeof(a) == "table" and a.left ~= true and typeof(a.score) == "number" then
+			local above, same = 0, 0
+			for _, b in entries do
+				if typeof(b) == "table" and b.left ~= true and typeof(b.score) == "number" then
+					if b.score > a.score then
+						above += 1
+					elseif b.score == a.score and b ~= a then
+						same += 1
+					end
+				end
+			end
+			rank[a] = above + 1
+			tied[a] = same > 0
+		end
+	end
+	return rank, tied
+end
+
 local function monsterName(id: string?): string
 	local def = id and MonsterCatalog.get(id)
 	return if def then def.displayName else "Monster"
@@ -52,22 +77,30 @@ export type Slot = {
 	monsterName: string,
 	score: string,
 	isMe: boolean,
-	scale: number, -- plinth height relative to 2nd/3rd
+	rank: number, -- the shared rank: equal final scores stand on the same step
+	plinth: string, -- the number on the stand ("=1" for a shared first)
+	scale: number, -- plinth height relative to 2nd/3rd, by shared rank
+	tied: boolean, -- the same final score as another player on the podium
 }
 
 -- Top 3 in placement order (1, 2, 3); missing places are absent (a 2-player match has two).
+-- Placement only orders the stage left to right; height, number and the winner's light follow
+-- the shared rank, so tied players stand level (Studio review: a tie for first showed a "2").
 function PostmatchView.top3(
 	results: { [string]: any }?,
 	myId: number,
 	nameOf: (number) -> string
 ): { Slot }
 	local slots = {}
+	local rank, tied = sharedRanks((results and results.top) or {})
 	for _, entry in (results and results.top) or {} do
 		if
 			typeof(entry) == "table"
 			and typeof(entry.placement) == "number"
 			and entry.placement <= 3
 		then
+			local shared = rank[entry] or entry.placement
+			local isTied = tied[entry] == true
 			table.insert(slots, {
 				placement = entry.placement,
 				userId = entry.userId,
@@ -76,7 +109,10 @@ function PostmatchView.top3(
 				monsterName = monsterName(entry.monster),
 				score = PostmatchView.points(entry.score),
 				isMe = entry.userId == myId,
-				scale = if entry.placement == 1 then PostmatchView.WINNER_SCALE else 1,
+				rank = shared,
+				plinth = (if isTied then "=" else "") .. tostring(shared),
+				scale = if shared == 1 then PostmatchView.WINNER_SCALE else 1,
+				tied = isTied,
 			})
 		end
 	end
@@ -115,7 +151,9 @@ function PostmatchView.scoreboard(
 	local rows: { BoardRow } = {}
 	local youIndex: number? = nil
 	local myPlacement: number? = nil
+	local myTied = false
 	local board = (results and results.board) or {}
+	local rank, tied = sharedRanks(board)
 	for _, entry in board do
 		if typeof(entry) ~= "table" then
 			continue
@@ -123,7 +161,10 @@ function PostmatchView.scoreboard(
 		local isMe = entry.userId == myId and youIndex == nil
 		local left = entry.left == true
 		table.insert(rows, {
-			place = if left then "–" else tostring(entry.placement),
+			place = if left
+				then "–"
+				elseif tied[entry] then "=" .. tostring(rank[entry])
+				else tostring(rank[entry] or entry.placement),
 			userId = entry.userId,
 			name = nameOf(entry.userId),
 			monster = monsterName(entry.monster),
@@ -136,14 +177,20 @@ function PostmatchView.scoreboard(
 		})
 		if isMe then
 			youIndex = #rows
-			myPlacement = entry.placement
+			myPlacement = if left then entry.placement else rank[entry] or entry.placement
+			myTied = tied[entry] == true
 		end
 	end
 	return {
 		rows = rows,
 		youIndex = youIndex,
-		header = if myPlacement
-			then string.format("You placed %s of %d", PostmatchView.ordinal(myPlacement), #rows)
+		header = if myPlacement and myTied
+			then string.format("You tied for %s of %d", PostmatchView.ordinal(myPlacement), #rows)
+			elseif myPlacement then string.format(
+				"You placed %s of %d",
+				PostmatchView.ordinal(myPlacement),
+				#rows
+			)
 			else nil,
 	}
 end
@@ -154,6 +201,7 @@ export type Rewards = {
 	state: string, -- PlayerResult.state, or "waiting" before the server publishes it
 	kicker: string?, -- "2ND OF 12 · KEEP THE PUMPKIN"
 	title: string,
+	marginNote: string?, -- "Here's your haul." only when there is a haul to show
 	tiles: { Tile },
 	levelUp: number?,
 	notes: { string }, -- withheld reasons, saving states (plain words)
@@ -183,6 +231,7 @@ function PostmatchView.rewards(
 			state = "waiting",
 			kicker = nil,
 			title = "Nice haunting!",
+			marginNote = nil,
 			tiles = {},
 			levelUp = nil,
 			notes = { "Saving your haul…" },
@@ -221,10 +270,13 @@ function PostmatchView.rewards(
 			end
 		end
 	end
+	-- An empty or withheld haul never celebrates: the title and margin note say so honestly.
+	local haul = #tiles > 0
 	return {
 		state = result.state,
 		kicker = kicker,
-		title = "Nice haunting!",
+		title = if haul then "Nice haunting!" else "No haul this time",
+		marginNote = if haul then "Here's your haul." else nil,
 		tiles = tiles,
 		levelUp = if result.state == "saved" and typeof(result.levelTo) == "number"
 			then result.levelTo

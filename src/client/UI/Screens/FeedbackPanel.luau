@@ -84,13 +84,7 @@ function FeedbackPanel.open(onClosed: (() -> ())?)
 		end
 	end
 	local root = Kit.root(gui)
-	local scrim = Instance.new("Frame")
-	scrim.Name = "Scrim"
-	scrim.BackgroundColor3 = Theme.surface.scrim
-	scrim.BackgroundTransparency = Theme.alpha.scrimMenu
-	scrim.BorderSizePixel = 0
-	scrim.Size = UDim2.fromScale(1, 1)
-	scrim.Parent = root
+	Kit.backdrop(root, Theme.alpha.scrimMenu)
 	local canvas = Kit.canvas(root)
 	local sheet = Shapes.new({
 		kind = "sheet",

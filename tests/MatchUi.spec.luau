@@ -158,9 +158,8 @@ return {
 
 	["Keep HUD reads the runtime's real scores, place, leader and carrier"] = function()
 		local rows = { { u = 7, s = 31.8 }, { u = 1, s = 12.4 }, { u = 9, s = 2 } }
-		local hud = KeepHudView.build(rows, 1, 45, 7, 2, 130, names)
+		local hud = KeepHudView.build(rows, 1, 7, 2, 130, names)
 		Expect.equal(hud.you.score, "12")
-		Expect.equal(hud.you.target, "/45")
 		Expect.equal(hud.you.place, 2)
 		Expect.equal(hud.timer, "2:10")
 		local leader = hud.leader :: any
@@ -170,30 +169,25 @@ return {
 		Expect.equal(hud.objective.kind, "other")
 		Expect.equal(hud.objective.text, "BoneDaddy has it")
 		Expect.falsy(hud.carrying)
-		local mine = KeepHudView.build(rows, 7, 45, 7, 1, 10, names)
+		local mine = KeepHudView.build(rows, 7, 7, 1, 10, names)
 		Expect.truthy(mine.carrying)
 		Expect.equal(mine.objective.text, "You have it")
 		Expect.equal((mine.leader :: any).label, "YOU LEAD")
 		Expect.equal((mine.leader :: any).score, "by 19")
-		local loose = KeepHudView.build({}, 3, 45, 0, 3, 0, names)
+		local loose = KeepHudView.build({}, 3, 0, 3, 0, names)
 		Expect.equal(loose.you.score, "0")
 		Expect.equal(loose.leader, nil)
 		Expect.equal(loose.objective.text, "Grab the pumpkin!")
 		Expect.equal(loose.objective.fuse.stage, 0, "no carrier, no fuse")
 	end,
 
-	["Keep HUD never needs a 2,000 target: it shows the server's target or none"] = function()
-		local rows = { { u = 1, s = 860 } }
-		local none = KeepHudView.build(rows, 1, nil, 0, 0, 60, names)
-		Expect.equal(none.you.target, nil)
+	["Keep HUD shows the score alone: no target, no denominator (timer-based Keep)"] = function()
+		local none = KeepHudView.build({ { u = 1, s = 860 } }, 1, 0, 0, 60, names)
 		Expect.equal(none.you.score, "860")
-		local server = KeepHudView.build(rows, 1, 45, 0, 0, 60, names)
-		Expect.equal(server.you.target, "/45")
-		local big = KeepHudView.build({ { u = 1, s = 1240 } }, 1, 2000, 0, 0, 60, names)
+		Expect.equal((none.you :: any).target, nil)
+		local big = KeepHudView.build({ { u = 1, s = 1240 } }, 1, 0, 0, 60, names)
 		Expect.equal(big.you.score, "1,240")
-		Expect.equal(big.you.target, "/2,000")
-		-- Nothing in the view is hard-coded to a target: 0 or a bad value means no target.
-		Expect.equal(KeepHudView.build(rows, 1, 0, 0, 0, 60, names).you.target, nil)
+		Expect.equal(string.find(big.you.score, "/", 1, true), nil)
 	end,
 
 	["Lit Fuse has three visual stages with words: LIT, HOT, POP!"] = function()
@@ -219,7 +213,7 @@ return {
 			for _, text in { fuse.word or "" } do
 				Expect.equal(string.match(text, "%d"), nil, "stage " .. stage)
 			end
-			local hud = KeepHudView.build({ { u = 1, s = 3 } }, 1, nil, 1, stage, 30, names)
+			local hud = KeepHudView.build({ { u = 1, s = 3 } }, 1, 1, stage, 30, names)
 			Expect.equal(string.match(hud.objective.text, "%d"), nil)
 		end
 	end,
@@ -231,13 +225,15 @@ return {
 		end
 		Expect.equal(KeepHudView.tip("hot", counts), nil)
 		Expect.equal(KeepHudView.tip("carry", counts), "Keep it! Holding it scores.")
-		local loose = KeepHudView.build({}, 1, nil, 0, 0, 0, names).objective
-		local carrying = KeepHudView.build({}, 1, nil, 1, 0, 0, names).objective
-		local hot = KeepHudView.build({}, 1, nil, 1, 2, 0, names).objective
+		local loose = KeepHudView.build({}, 1, 0, 0, 0, names).objective
+		local carrying = KeepHudView.build({}, 1, 1, 0, 0, names).objective
+		local hot = KeepHudView.build({}, 1, 1, 2, 0, names).objective
 		Expect.equal(KeepHudView.tipEvent(loose, carrying), "carry")
 		Expect.equal(KeepHudView.tipEvent(carrying, hot), "hot")
 		Expect.equal(KeepHudView.tipEvent(hot, loose), "loose")
 		Expect.equal(KeepHudView.tipEvent(hot, hot), nil)
+		-- A tip adds something: it never repeats the objective plaque under it (Studio check).
+		Expect.truthy(KeepHudView.tip("loose", {}) ~= loose.text)
 	end,
 
 	["monster select shows exactly the canonical attack per monster; no attack selector"] = function()
@@ -345,9 +341,12 @@ return {
 		Expect.equal(slots[1].name, "BoneDaddy")
 		Expect.equal(slots[1].score, "48")
 		Expect.equal(slots[1].scale, PostmatchView.WINNER_SCALE)
+		Expect.equal(slots[1].plinth, "1")
 		Expect.equal(slots[2].score, "31.8")
 		Expect.truthy(slots[2].isMe)
 		Expect.equal(slots[2].scale, 1)
+		Expect.equal(slots[2].rank, 2)
+		Expect.equal(slots[2].plinth, "2")
 		Expect.deepEqual(PostmatchView.REVEAL_ORDER, { 3, 2, 1 })
 		Expect.equal(PostmatchView.TOP3_AUTO_SECONDS, 6)
 		Expect.equal(#PostmatchView.top3(nil, 1, names), 0, "no board, no invented podium")
@@ -454,6 +453,9 @@ return {
 			withheld = { "insufficient participation" },
 		}, "m1", nil)
 		Expect.deepEqual(withheld.notes, { "Grab the pumpkin to earn from a match!" })
+		-- An empty haul never celebrates (Studio check): no "Nice haunting!", no "Here's your haul."
+		Expect.equal(withheld.title, "No haul this time")
+		Expect.equal(withheld.marginNote, nil)
 	end,
 
 	["Play Next queues this Hub's next round on the same server; Back to Town is social"] = function()

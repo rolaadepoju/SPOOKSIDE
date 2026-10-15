@@ -13,6 +13,9 @@
 -- viewport and the player's UI size setting), so a phone in landscape gets the doc's ~0.6× sizes
 -- from the same tokens.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Typography = require(ReplicatedStorage.Shared.UX.Typography)
+
 local Theme = {}
 
 local function hex(value: string): Color3
@@ -133,18 +136,23 @@ Theme.alpha = table.freeze({
 	left = 0.5, -- a player who left, on the scoreboard
 })
 
--- Built-in Roblox families only (FINAL_PASS_V1_1 §1): Merriweather Black for display moments,
--- Builder Sans for every functional word and number, Patrick Hand for one-line margin notes.
-local MERRIWEATHER = "rbxasset://fonts/families/Merriweather.json"
-local BUILDER = "rbxasset://fonts/families/BuilderSans.json"
+-- Typefaces come from the one shared definition (Shared/UX/Typography). The display face is
+-- TEMP_FONT: a readable built-in stand-in for the future SPOOKSIDE Display typeface, used only for
+-- expressive moments (PLAY, READY, monster names, result moments, stamps). Builder Sans carries
+-- every functional word and number; Patrick Hand the one-line margin notes.
+local function face(entry: Typography.Face, weight: string?): Font
+	return Font.new(entry.family, (Enum.FontWeight :: any)[weight or entry.weight])
+end
+local COMPANION, WEIGHTS = Typography.COMPANION, Typography.COMPANION_WEIGHTS
 Theme.font = table.freeze({
-	display = Font.new(MERRIWEATHER, Enum.FontWeight.Heavy),
-	ui = Font.new(BUILDER, Enum.FontWeight.Medium),
-	uiSemi = Font.new(BUILDER, Enum.FontWeight.SemiBold),
-	uiBold = Font.new(BUILDER, Enum.FontWeight.Bold),
-	uiHeavy = Font.new(BUILDER, Enum.FontWeight.ExtraBold),
-	note = Font.new("rbxasset://fonts/families/PatrickHand.json"),
+	display = face(Typography.DISPLAY), -- TEMP_FONT
+	ui = face(COMPANION, WEIGHTS.ui),
+	uiSemi = face(COMPANION, WEIGHTS.uiSemi),
+	uiBold = face(COMPANION, WEIGHTS.uiBold),
+	uiHeavy = face(COMPANION, WEIGHTS.uiHeavy),
+	note = face(Typography.NOTE),
 })
+Theme.displayFontStatus = Typography.DISPLAY.status -- "TEMP_FONT" until SPOOKSIDE Display exists
 
 -- Type roles (UI_TOKENS_V1 §3, desktop px). `caps` roles are written in upper case by the
 -- component; `tracking` is extra letter spacing in percent (applied where Roblox supports it).

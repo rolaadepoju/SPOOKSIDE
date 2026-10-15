@@ -187,9 +187,10 @@ local function notify(player: Player, text: string)
 		created.Name = "Notice"
 		created.AnchorPoint = Vector2.new(0, 1)
 		created.Position = UDim2.new(0, 8, 1, -34)
-		created.Size = UDim2.fromScale(0.6, 0)
-		created.AutomaticSize = Enum.AutomaticSize.Y
-		created.TextWrapped = true
+		-- Fits its text, so it never runs across the screens behind it (it covered the results
+		-- footer in the Studio review); explicit line breaks still stack.
+		created.Size = UDim2.new()
+		created.AutomaticSize = Enum.AutomaticSize.XY
 		created.BackgroundColor3 = Color3.new(0, 0, 0)
 		created.BackgroundTransparency = 0.2
 		created.TextColor3 = Color3.fromRGB(255, 220, 120)

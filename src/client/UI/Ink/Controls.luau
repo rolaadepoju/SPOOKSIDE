@@ -75,6 +75,7 @@ export type ButtonOptions = {
 	icon: Icons.Name?,
 	glyph: string?, -- a menu glyph shown on the left for controller players ("confirm", "back"…)
 	small: boolean?,
+	display: boolean?, -- the big moment word (READY, JUMP IN) in the display face (TEMP_FONT)
 	onClick: () -> (),
 }
 
@@ -100,7 +101,11 @@ function Controls.button(o: ButtonOptions): Button
 		anchor = o.anchor,
 		name = o.name or "Button",
 		order = o.order,
-		plate = if style == "quiet" then "night" else "s",
+		plate = if style == "quiet"
+			then "night"
+			elseif o.display then "l"
+			elseif style == "candle" then "m"
+			else "s",
 		padding = 10,
 	})
 	local holder = shape.holder
@@ -116,7 +121,10 @@ function Controls.button(o: ButtonOptions): Button
 	list.Padding = UDim.new(0, 8)
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Parent = row
-	local role = if o.small then Theme.type.buttonSmall else Theme.type.button
+	local role = if o.display
+		then Theme.type.hero
+		elseif o.small then Theme.type.buttonSmall
+		else Theme.type.button
 	if o.glyph then
 		local cap = Glyphs.cap(row, o.glyph, math.floor(role.size * 1.2), true)
 		cap.holder.LayoutOrder = 0

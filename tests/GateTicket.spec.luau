@@ -238,7 +238,7 @@ return {
 		Expect.equal(full.state, "full")
 	end,
 
-	["queued for the next round renders QUEUED with a tick; press again to leave"] = function()
+	["queued for the next round renders QUEUED with a tick and an explicit Leave queue"] = function()
 		local session = HubCasualSession.new()
 		HubCasualSession.play(session, 1, round("Podium"))
 		local ticket = ticketFor(session, 1, round("Podium"))
@@ -249,8 +249,16 @@ return {
 		Expect.truthy(ticket.check)
 		Expect.equal(ticket.primary, "ALREADY_ENROLLED")
 		Expect.equal(ticket.secondary, "RETURN_SOCIAL")
-		local armed = ticketFor(session, 1, round("Podium"), { leaveArmed = true })
-		Expect.equal(armed.status, "Press again to leave · or wait here")
+		-- Leaving is an explicit secondary action, never a second press on the ticket.
+		Expect.equal(ticket.leave, "Leave queue")
+		local loadout = HubCasualSession.new()
+		HubCasualSession.play(loadout, 2, round("Loadout"))
+		Expect.equal(ticketFor(loadout, 2, round("Loadout")).leave, "Leave")
+		Expect.equal(
+			ticketFor(HubCasualSession.new(), 3, round("Waiting")).leave,
+			nil,
+			"social: no leave"
+		)
 	end,
 
 	["Ready renders YOU'RE IN with the READY stub and the server's countdown"] = function()

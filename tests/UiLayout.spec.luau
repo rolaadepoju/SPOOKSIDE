@@ -36,6 +36,40 @@ return {
 		Expect.truthy(math.abs(large.h * large.s - small.h * small.s) < 0.01, "same safe area")
 	end,
 
+	["Jump sits in the safe area the TouchGui shares with the screens (Studio-measured)"] = function()
+		local phone: UiLayout.Device? = nil
+		for _, device in UiLayout.DEVICES do
+			if device.name == "phone studio iPhone 17 Pro" then
+				phone = device
+			end
+		end
+		assert(phone, "the measured Studio phone is a validation device")
+		local canvas = UiLayout.canvasFor(phone, 1)
+		local jump = UiLayout.reserved(canvas).jump
+		-- Measured in Studio: 654, 233, 70 × 70 in safe-area points (not 291 from the viewport).
+		Expect.truthy(math.abs(jump.x * canvas.s - 654) < 0.5, "jump x")
+		Expect.truthy(math.abs(jump.y * canvas.s - 233) < 0.5, "jump y")
+		Expect.truthy(math.abs(jump.w * canvas.s - 70) < 0.5, "jump size")
+		local hub = UiLayout.hub(canvas)
+		Expect.falsy(UiLayout.overlaps(hub.ticket, jump), "the Gate Ticket never covers Jump")
+		-- The runtime canvas (UI/Kit.canvas) reads the ScreenGui, whose AbsolutePosition is 0, 0
+		-- inside CoreUISafeInsets; Jump must still land at safe y 233, not the viewport's 291.
+		local live: UiLayout.Canvas = {
+			w = 749 / canvas.s,
+			h = 323 / canvas.s,
+			s = canvas.s,
+			touch = true,
+			tv = false,
+			originX = 0,
+			originY = 0,
+			deviceW = 749,
+			deviceH = 381,
+		}
+		local liveJump = UiLayout.reserved(live).jump
+		Expect.truthy(math.abs(liveJump.y * live.s - 233) < 0.5, "jump y on the runtime canvas")
+		Expect.falsy(UiLayout.overlaps(UiLayout.hub(live).ticket, liveJump), "runtime ticket clear")
+	end,
+
 	["Hub: corner, Settings seal, Gate Ticket and tabs fit every device and UI size"] = function()
 		each(function(canvas, label)
 			local hub = UiLayout.hub(canvas)

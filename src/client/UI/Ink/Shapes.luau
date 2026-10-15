@@ -7,10 +7,12 @@
 -- hand-inked Figma exports: the face (fill + ink edge, tintable) and the plate (same silhouette,
 -- ink-tinted, offset). Those exports are not uploaded yet (no asset upload without approval), so
 -- each kind falls back to a TEMP runtime approximation built from Frames, and every instance it
--- builds carries the attribute `TempArt = <kind>`. TEMP shapes are square-cornered and plain on
--- purpose: crooked paper edges, ticket bites and perforations, doorway arches, stamps, inked
--- borders and candle glows are approximated, never presented as final. To ship the real art, put
--- the uploaded image ids in ART below; nothing else changes.
+-- builds carries the attribute `TempArt = <kind>`. The TEMP fallback approximates the approved
+-- silhouette (soft, crooked, hand-cut; user direction 2026-10-14): per-kind rounded corners, an ink
+-- plate cut a little off-true, and on opaque paper a second hand-cut layer so the edge is never a
+-- clean programmer rectangle. Ticket bites and perforations, doorway arches, stamps, inked borders
+-- and candle glows are approximated, never presented as final. To ship the real art, put the
+-- uploaded image ids in ART below; nothing else changes.
 
 local Theme = require(script.Parent.Parent.Theme)
 
@@ -150,6 +152,7 @@ export type Options = {
 	padding: number?,
 	tilt: number?, -- degrees; tilts the whole object (rotated GuiObjects do not clip children)
 	stubFraction: number?, -- gateTicket: the stub's share of the width (perforation position)
+	sign: boolean?, -- plaque: a little sign pinned with two nails (profile corner, objective)
 	zIndex: number?,
 	order: number?,
 }
@@ -157,6 +160,7 @@ export type Options = {
 export type Shape = {
 	kind: Kind,
 	holder: Frame,
+	outer: Frame, -- what the parent lays out: the holder, or its level slot when tilted in a layout
 	face: GuiObject,
 	plate: GuiObject?,
 	content: Frame,
@@ -172,13 +176,52 @@ local function corner(target: GuiObject, radius: UDim)
 	c.Parent = target
 end
 
+-- TEMP softness per kind (canvas px): soft and a little bubbly, never full pills (only seals and
+-- tubes are round).
+local RADIUS: { [Kind]: number } = {
+	panel = 18,
+	sheet = 22,
+	ticket = 16,
+	gateTicket = 20,
+	plaque = 16,
+	doorway = 14,
+	ribbon = 14,
+	tab = 14,
+	slip = 12,
+	tag = 18,
+	stamp = 10,
+}
+
+-- How far the ink plate is cut off-true (degrees): every silhouette reads hand-cut.
+local PLATE_SKEW: { [Kind]: number } = {
+	panel = 0.7,
+	sheet = 0.35,
+	ticket = 1.6,
+	gateTicket = 1.1,
+	plaque = 1.4,
+	doorway = 1.2,
+	ribbon = 1.8,
+	tab = 2.2,
+	slip = 1.5,
+	tag = 1.8,
+	stamp = 1.5,
+}
+
 local function roundness(kind: Kind): UDim?
-	if kind == "seal" then
-		return UDim.new(1, 0)
-	elseif kind == "tube" then
+	if kind == "seal" or kind == "tube" then
 		return UDim.new(1, 0)
 	end
-	return nil -- everything else keeps square TEMP corners (the chamfers are exported art)
+	local radius = RADIUS[kind]
+	return if radius then UDim.new(0, radius) else nil
+end
+
+-- A stable left or right lean from a shape's name, so neighbours never lean the same way in step.
+local function lean(name: string): number
+	local sum = 0
+	for index = 1, #name do
+		sum += string.byte(name, index) * index
+	end
+	return if sum % 2 == 0 then 1 else -1
 end
 
 -- Doorway cards are fixed 2:3 art (FINAL_PASS_V1_1 §5). TEMP: the arch is a circle cap clipped
@@ -231,25 +274,42 @@ local function doorwayCap(holder: Frame, face: Frame, plate: GuiObject?, look: L
 	return { circle, seam }
 end
 
--- The Gate Ticket's bites and perforation (TEMP): two ink half-moons at the ends and a dashed
--- line at the stub.
+-- A round notch cut into the ticket: an ink circle clipped to the paper, so only the half-moon
+-- inside the edge shows. `height` is the circle's share of the ticket height.
+local function notch(clip: Frame, name: string, x: number, y: number, height: number)
+	local bite = Instance.new("Frame")
+	bite.Name = name
+	bite.BorderSizePixel = 0
+	bite.BackgroundColor3 = Theme.line.ink
+	bite.AnchorPoint = Vector2.new(0.5, 0.5)
+	bite.Position = UDim2.fromScale(x, y)
+	bite.Size = UDim2.fromScale(0, height)
+	local aspect = Instance.new("UIAspectRatioConstraint")
+	aspect.AspectRatio = 1
+	aspect.DominantAxis = Enum.DominantAxis.Height
+	-- The default FitWithinMaxSize would fit the circle inside the 0-wide frame (0 × 0).
+	aspect.AspectType = Enum.AspectType.ScaleWithParentSize
+	aspect.Parent = bite
+	corner(bite, UDim.new(1, 0))
+	bite.ZIndex = 3
+	bite.Parent = clip
+end
+
+-- The Gate Ticket's bites and perforation (TEMP): a deep half-moon bite at each end, two small
+-- notches where the stub tears off, and a dashed line between them.
 local function gateDetails(face: Frame, stubFraction: number)
-	for _, x in { 0, 1 } do
-		local bite = Instance.new("Frame")
-		bite.Name = if x == 0 then "BiteLeft" else "BiteRight"
-		bite.BorderSizePixel = 0
-		bite.BackgroundColor3 = Theme.line.ink
-		bite.AnchorPoint = Vector2.new(0.5, 0.5)
-		bite.Position = UDim2.fromScale(x, 0.5)
-		bite.Size = UDim2.fromScale(0, 0.22)
-		local aspect = Instance.new("UIAspectRatioConstraint")
-		aspect.AspectRatio = 1
-		aspect.DominantAxis = Enum.DominantAxis.Height
-		aspect.Parent = bite
-		corner(bite, UDim.new(1, 0))
-		bite.ZIndex = 3
-		bite.Parent = face
-	end
+	local clip = Instance.new("Frame")
+	clip.Name = "Bites"
+	clip.BackgroundTransparency = 1
+	clip.Size = UDim2.fromScale(1, 1)
+	clip.ClipsDescendants = true
+	clip.ZIndex = 3
+	clip:SetAttribute("TempArt", "ticketBites")
+	clip.Parent = face
+	notch(clip, "BiteLeft", 0, 0.5, 0.3)
+	notch(clip, "BiteRight", 1, 0.5, 0.3)
+	notch(clip, "StubTop", 1 - stubFraction, 0, 0.14)
+	notch(clip, "StubBottom", 1 - stubFraction, 1, 0.14)
 	local perforation = Instance.new("Frame")
 	perforation.Name = "Perforation"
 	perforation.BackgroundTransparency = 1
@@ -273,6 +333,90 @@ local function gateDetails(face: Frame, stubFraction: number)
 		dash.Parent = perforation
 	end
 	perforation.Parent = face
+end
+
+-- Two nails pinning a sign (profile corner, objective): a plaque reads as a physical sign.
+local function nails(holder: Frame)
+	for _, x in { 0, 1 } do
+		local nail = Instance.new("Frame")
+		nail.Name = "Nail"
+		nail.BorderSizePixel = 0
+		nail.BackgroundColor3 = Theme.palette.bone
+		nail.AnchorPoint = Vector2.new(0.5, 0.5)
+		nail.Position = UDim2.new(x, if x == 0 then 8 else -8, 0, 8) -- the corners, clear of a portrait
+		nail.Size = UDim2.fromOffset(9, 9)
+		nail.ZIndex = 6
+		corner(nail, UDim.new(1, 0))
+		local head = Instance.new("UIStroke")
+		head.Color = Theme.line.ink
+		head.Thickness = 1.5
+		head.Parent = nail
+		nail:SetAttribute("TempArt", "signNail")
+		nail.Parent = holder
+	end
+end
+
+-- A toast is a luggage tag: a punched hole near its left end.
+local function tagHole(holder: Frame)
+	local hole = Instance.new("Frame")
+	hole.Name = "TagHole"
+	hole.BorderSizePixel = 0
+	hole.BackgroundColor3 = Theme.line.ink
+	hole.AnchorPoint = Vector2.new(0.5, 0.5)
+	hole.Position = UDim2.new(0, 14, 0.5, 0)
+	hole.Size = UDim2.fromOffset(10, 10)
+	hole.ZIndex = 4
+	corner(hole, UDim.new(1, 0))
+	hole:SetAttribute("TempArt", "tagHole")
+	hole.Parent = holder
+end
+
+-- A rubber stamp: a second, thinner inked border just inside the first.
+local function stampBorder(face: GuiObject)
+	local inner = Instance.new("Frame")
+	inner.Name = "InnerBorder"
+	inner.BackgroundTransparency = 1
+	inner.AnchorPoint = Vector2.new(0.5, 0.5)
+	inner.Position = UDim2.fromScale(0.5, 0.5)
+	inner.Size = UDim2.new(1, -8, 1, -8)
+	inner.ZIndex = 3
+	corner(inner, UDim.new(0, 6))
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Theme.line.ink
+	stroke.Thickness = 1.5
+	stroke.Transparency = 0.2
+	stroke.Parent = inner
+	inner:SetAttribute("TempArt", "stampBorder")
+	inner.Parent = face
+end
+
+-- A ribbon has forked tails peeking out behind both ends (a banner, not a bar).
+local function ribbonTails(holder: Frame, look: Look): { Frame }
+	local tails = {}
+	for _, x in { 0, 1 } do
+		local tail = Instance.new("Frame")
+		tail.Name = "Tail"
+		tail.BorderSizePixel = 0
+		tail.BackgroundColor3 = look.fill
+		tail.AnchorPoint = Vector2.new(0.5, 0.5)
+		tail.Position = UDim2.new(x, if x == 0 then 4 else -4, 0.62, 0)
+		tail.Size = UDim2.fromScale(0, 0.7)
+		tail.Rotation = 45
+		local aspect = Instance.new("UIAspectRatioConstraint")
+		aspect.AspectRatio = 1
+		aspect.DominantAxis = Enum.DominantAxis.Height
+		aspect.AspectType = Enum.AspectType.ScaleWithParentSize
+		aspect.Parent = tail
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = Theme.line.ink
+		stroke.Thickness = 2
+		stroke.Parent = tail
+		tail.ZIndex = 1
+		tail:SetAttribute("TempArt", "ribbonTail")
+		tail.Parent = holder
+		table.insert(tails, tail)
+	end
+	return tails
 end
 
 local function applyLook(face: GuiObject, look: Look)
@@ -348,8 +492,14 @@ function Shapes.new(o: Options): Shape
 			local p = Instance.new("Frame")
 			p.Name = "Plate"
 			p.BorderSizePixel = 0
+			-- Paper casts a slate plate: pure ink vanishes on night sheets and the dark world, so the
+			-- chunky physical edge would read as flat paper.
+			local paperLike = material == "paper"
+				or material == "paperRaised"
+				or material == "paperShade"
 			p.BackgroundColor3 = if plateSize == "night"
 				then Theme.surface.scrim
+				elseif paperLike then Theme.palette.nightLine
 				else Theme.line.ink
 			p.BackgroundTransparency = if plateSize == "night" then Theme.alpha.plateNight else 0
 			p.Size = UDim2.fromScale(1, 1)
@@ -358,8 +508,24 @@ function Shapes.new(o: Options): Shape
 			if radius then
 				corner(p, radius)
 			end
+			p.Rotation = (PLATE_SKEW[kind] or 0) * lean(holder.Name)
 			p.Parent = holder
 			plate = p
+		end
+		if look.fillAlpha == 0 and radius and kind ~= "doorway" and kind ~= "seal" then
+			-- Hand-cut: a second paper layer turned the other way peeks past the inked edge at two
+			-- corners, so the silhouette is never a clean rectangle. Opaque fills only.
+			local cut = Instance.new("Frame")
+			cut.Name = "Cut"
+			cut.BorderSizePixel = 0
+			cut.BackgroundColor3 = look.fill
+			cut.Size = UDim2.fromScale(1, 1)
+			cut.Rotation = -0.6 * (PLATE_SKEW[kind] or 1) * lean(holder.Name)
+			cut.ZIndex = 2
+			corner(cut, UDim.new(0, (RADIUS[kind] or 12) + 6))
+			cut:SetAttribute("TempArt", "handCut")
+			cut.Parent = holder
+			table.insert(recolour, cut)
 		end
 		local f = Instance.new("Frame")
 		f.Name = "Face"
@@ -374,6 +540,16 @@ function Shapes.new(o: Options): Shape
 			recolour = doorwayCap(holder, f, plate, look)
 		elseif kind == "gateTicket" then
 			gateDetails(f, o.stubFraction or 0.26)
+		elseif kind == "plaque" and o.sign then
+			nails(holder)
+		elseif kind == "tag" then
+			tagHole(holder)
+		elseif kind == "stamp" then
+			stampBorder(f)
+		elseif kind == "ribbon" then
+			for _, tail in ribbonTails(holder, look) do
+				table.insert(recolour, tail)
+			end
 		end
 		face = f
 	end
@@ -393,14 +569,37 @@ function Shapes.new(o: Options): Shape
 		pad.Parent = content
 	end
 	content.Parent = holder
-	if o.parent then
-		holder.Parent = o.parent
+	local parent = o.parent
+	local tilt = o.tilt or 0
+	local outer = holder
+	if
+		parent
+		and tilt ~= 0
+		and kind ~= "stamp"
+		and parent:FindFirstChildWhichIsA("UIGridStyleLayout") ~= nil
+	then
+		-- A layout child never renders its Rotation, so a tilted shape in a list or grid sits in
+		-- a level slot (the layout child) and leans inside it.
+		local slot = Instance.new("Frame")
+		slot.Name = holder.Name .. "Slot"
+		slot.BackgroundTransparency = 1
+		slot.Size = holder.Size
+		slot.LayoutOrder = holder.LayoutOrder
+		holder.AnchorPoint = Vector2.new(0.5, 0.5)
+		holder.Position = UDim2.fromScale(0.5, 0.5)
+		holder.Size = UDim2.fromScale(1, 1)
+		holder.Parent = slot
+		slot.Parent = parent
+		outer = slot
+	elseif parent then
+		holder.Parent = parent
 	end
 
 	local shape: Shape
 	shape = {
 		kind = kind,
 		holder = holder,
+		outer = outer,
 		face = face,
 		plate = plate,
 		content = content,

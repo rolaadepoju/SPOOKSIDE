@@ -44,6 +44,11 @@ function Type.label(o: Options): TextLabel
 	label.TextWrapped = o.wrap == true
 	label.RichText = false
 	label.Size = o.box or UDim2.new(1, 0, 0, math.ceil((o.size or role.size) * 1.25))
+	if o.wrap then
+		-- A wrapped label grows to its lines (never shrinks below its box), so a sentence is
+		-- never cut to its first line.
+		label.AutomaticSize = Enum.AutomaticSize.Y
+	end
 	label.Position = o.position or UDim2.new()
 	label.AnchorPoint = o.anchor or Vector2.zero
 	label.LayoutOrder = o.order or 0

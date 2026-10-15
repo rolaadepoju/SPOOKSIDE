@@ -58,15 +58,7 @@ end
 
 -- The objective line from the round the player is entering (its own rules).
 local function objective(): string
-	local folder = Session.matchState()
-	local target = folder and folder:GetAttribute("ScoreTarget")
-	if typeof(target) == "number" and target > 0 then
-		return string.format(
-			"Hold the pumpkin to score. First to %d wins. Too hot? Throw it!",
-			target
-		)
-	end
-	return "Hold the pumpkin to score. Too hot? Throw it!"
+	return "Hold the pumpkin to earn points. When time runs out, the highest score wins."
 end
 
 local function names(): (string, string)
@@ -130,6 +122,8 @@ local function build(
 		size = UDim2.fromOffset(560, 84),
 		name = "ModeStamp",
 		plate = "s",
+		-- Breathing room inside the stamp: a scaled title never runs edge to edge (Studio review).
+		padding = 14,
 		order = 2,
 		tilt = -3,
 	})

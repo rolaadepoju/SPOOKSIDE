@@ -1,5 +1,8 @@
 # UI visual audit V1: the runtime UI as it is today
 
+> **TEMP_FONT (2026-10-14):** Merriweather is a temporary display stand-in, not SPOOKSIDE branding. SPOOKSIDE will have its own display typeface; see [SPOOKSIDE_DISPLAY_TYPEFACE](SPOOKSIDE_DISPLAY_TYPEFACE.md).
+
+
 Audit of the provisional runtime UI on `integration/full-production` at `1674e8d` (`src/client/UI/`: `Theme.luau`, `Kit.luau`, `Screens/*`). Source-only: nothing was run in Studio for this audit, so every finding comes from the code, its sizes and its strings. Part of the [Midnight Paper & Ink V1](MIDNIGHT_PAPER_AND_INK_V1.md) pass. Back to [00_HOME](../00_HOME.md).
 
 **Short version:** the runtime UI is honest and functional, and it was explicitly built as TEMP. Visually it has no identity. With the logo hidden, a screenshot reads as "a Roblox game with a dark theme". Every surface is the same 4 px-radius plum rectangle with a bone stroke. The only thing that says SPOOKSIDE is the blackletter stamp, and that is the least readable element on screen.

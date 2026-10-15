@@ -6,12 +6,20 @@
 -- plum ink bar; no white flash.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+
+-- The display face from the one shared definition (TEMP_FONT until SPOOKSIDE Display exists).
+local Typography =
+	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX"):WaitForChild("Typography"))
+local DISPLAY_FONT =
+	Font.new(Typography.DISPLAY.family, (Enum.FontWeight :: any)[Typography.DISPLAY.weight])
 
 local TitleCard = {}
 
 local INK = Color3.fromRGB(28, 14, 34)
 local CREAM = Color3.fromRGB(240, 222, 186)
+local PLATE = Color3.fromRGB(10, 6, 14)
 
 local gui: ScreenGui? = nil
 local fadeFrame: Frame? = nil
@@ -55,7 +63,26 @@ end
 
 local order = 0
 
+-- One rounded slab of the card: the ink face or the darker offset plate under it.
+local function slab(bar: Frame, name: string, color: Color3, offset: Vector2, radius: number): Frame
+	local piece = Instance.new("Frame")
+	piece.Name = name
+	piece.BackgroundColor3 = color
+	piece.BackgroundTransparency = 0.2
+	piece.BorderSizePixel = 0
+	piece.Position = UDim2.fromOffset(offset.X, offset.Y)
+	piece.Size = UDim2.fromScale(1, 1)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, radius)
+	corner.Parent = piece
+	piece.Parent = bar
+	return piece
+end
+
 -- Shows `text` for `seconds`. `big` cards are the map title; others are mode/objective lines.
+-- Each card is a soft, chunky ink slab on an offset plate, set by hand at a slight alternating
+-- tilt (the shape language of the runtime UI; this module stays self-contained because the
+-- character harness mounts Presentation without UI/Ink). The 3-2-1 numerals are cards too.
 function TitleCard.show(text: string, seconds: number, big: boolean?)
 	local _, _, list = ensure()
 	order += 1
@@ -64,22 +91,28 @@ function TitleCard.show(text: string, seconds: number, big: boolean?)
 	bar.LayoutOrder = order
 	bar.AutomaticSize = Enum.AutomaticSize.X
 	bar.Size = UDim2.fromOffset(0, if big then 64 else 40)
-	bar.BackgroundColor3 = INK
-	bar.BackgroundTransparency = 0.2
-	bar.BorderSizePixel = 0
-	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft = UDim.new(0, 24)
-	padding.PaddingRight = UDim.new(0, 24)
-	padding.Parent = bar
+	bar.BackgroundTransparency = 1
+	-- A list layout ignores its children's Rotation, so the tilt goes on the slabs and the text.
+	local tilt = if order % 2 == 0 then -1.2 else 1
+	local radius = if big then 18 else 13
+	local plate = slab(bar, "Plate", PLATE, Vector2.new(4, 5), radius)
+	local face = slab(bar, "Face", INK, Vector2.zero, radius)
+	plate.Rotation = tilt
+	face.Rotation = tilt
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.AutomaticSize = Enum.AutomaticSize.X
 	label.Size = UDim2.fromScale(0, 1)
-	label.Font = Enum.Font.GothamBlack
+	label.FontFace = DISPLAY_FONT
 	label.Text = text
 	label.TextColor3 = CREAM
 	label.TextScaled = false
 	label.TextSize = if big then 44 else 26
+	label.Rotation = tilt
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft = UDim.new(0, 24)
+	padding.PaddingRight = UDim.new(0, 24)
+	padding.Parent = label
 	label.Parent = bar
 	local scale = Instance.new("UIScale")
 	scale.Scale = 1.25
@@ -89,7 +122,8 @@ function TitleCard.show(text: string, seconds: number, big: boolean?)
 	task.delay(math.max(0.1, seconds), function()
 		if bar.Parent then
 			local out = TweenInfo.new(0.2)
-			TweenService:Create(bar, out, { BackgroundTransparency = 1 }):Play()
+			TweenService:Create(plate, out, { BackgroundTransparency = 1 }):Play()
+			TweenService:Create(face, out, { BackgroundTransparency = 1 }):Play()
 			TweenService:Create(label, out, { TextTransparency = 1 }):Play()
 			task.delay(0.22, function()
 				bar:Destroy()

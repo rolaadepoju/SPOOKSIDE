@@ -65,13 +65,7 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	local page = 1
 	local alive = true
 
-	local scrim = Instance.new("Frame")
-	scrim.Name = "Scrim"
-	scrim.BorderSizePixel = 0
-	scrim.BackgroundColor3 = Theme.surface.scrim
-	scrim.BackgroundTransparency = Theme.alpha.scrimMenu
-	scrim.Size = UDim2.fromScale(1, 1)
-	scrim.Parent = frame
+	Kit.backdrop(frame, Theme.alpha.scrimMenu)
 	local flash = Instance.new("Frame")
 	flash.Name = "InkDarken"
 	flash.BorderSizePixel = 0
@@ -147,14 +141,24 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	pool.Name = "CandlePool"
 	pool.BorderSizePixel = 0
 	pool.BackgroundColor3 = Theme.palette.candleDeep
-	pool.BackgroundTransparency = 0.82
-	pool.AnchorPoint = Vector2.new(0.5, 1)
-	pool.Position = UDim2.fromScale(0.5, 1)
-	pool.Size = UDim2.fromScale(0.86, 0.12)
+	-- Under the model's feet (the portrait frames the body down to ~0.9 of its height), so it
+	-- reads as the lit spot the monster stands in, not a stray bar.
+	pool.AnchorPoint = Vector2.new(0.5, 0.5)
+	pool.Position = UDim2.fromScale(0.5, 0.86)
+	pool.Size = UDim2.fromScale(0.6, 0.08)
 	pool:SetAttribute("TempArt", "heroStage")
 	local poolRound = Instance.new("UICorner")
 	poolRound.CornerRadius = UDim.new(1, 0)
 	poolRound.Parent = pool
+	-- The light falls off to nothing at both ends, so it reads as a lit spot on the ground rather
+	-- than a flat pill (Studio review).
+	local falloff = Instance.new("UIGradient")
+	falloff.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.5, 0.7),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	falloff.Parent = pool
 	pool.Parent = hero
 	local portrait: ViewportFrame? = nil
 
@@ -221,7 +225,7 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		if portrait then
 			portrait:Destroy()
 		end
-		portrait = Pieces.portrait(hero, monsterId, UDim2.fromScale(1, 0.96), 205)
+		portrait = Pieces.portrait(hero, monsterId, UDim2.fromScale(1, 0.96), 25)
 		Motion.fade(nameText, { TextTransparency = 0 }, Theme.motion.select)
 	end
 
@@ -282,7 +286,8 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 					size = math.max(12, math.floor(rect.w * 0.12)),
 					icon = "check",
 					position = UDim2.fromOffset(8, 4),
-				})
+				}).ZIndex =
+					9 -- over the doorway's face and window
 			end
 			local hit = Instance.new("TextButton")
 			hit.Name = "Pick"
@@ -360,6 +365,7 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		text = if o.quick then "Jump in" else "Ready",
 		style = "candle",
 		glyph = "ready",
+		display = true,
 		name = "Ready",
 		onClick = onReady,
 	})

@@ -243,4 +243,130 @@ function Motion.enter(object: GuiObject, from: Vector2, seconds: number?)
 	Motion.tween(object, seconds or M.panelIn, { Position = rest }, Enum.EasingStyle.Quint)
 end
 
+-- Material profiles (the motion vocabulary): each material moves its own way, never one shared
+-- Back-out everywhere. Under Reduced Motion every profile lands on its final state at once (the
+-- "reveal" plan), so nothing is carried by motion alone.
+--   INK_SNAP      stamps and ticks: Motion.stamp (fast overshoot, crooked settle)
+--   PAPER_SETTLE  slips and cards: drop in, flap past the lean, settle onto it
+--   WOOD_HEAVY    stands and plinths: rise with weight, a small knock, then still
+--   CANDLE_FLARE  candles: a quick flare up, a breath back down
+--   GHOST_GLIDE   the Ghost: a long, soft drift into place
+--   LIGHT_BOUNCE  small rewards and counters: Motion.squash
+Motion.PROFILES = table.freeze({
+	"INK_SNAP",
+	"PAPER_SETTLE",
+	"WOOD_HEAVY",
+	"CANDLE_FLARE",
+	"GHOST_GLIDE",
+	"LIGHT_BOUNCE",
+})
+
+local function revealing(): boolean
+	return Motion.plan("reveal").mode == "full"
+end
+
+-- PAPER_SETTLE: a slip drops from above, overshoots its lean the other way, and settles onto it.
+-- `after` runs when it has landed (counts start then).
+function Motion.paperSettle(object: GuiObject, lean: number, delay: number?, after: (() -> ())?)
+	local rest = object.Position
+	if not revealing() then
+		object.Rotation = lean
+		object.Visible = true
+		if after then
+			after()
+		end
+		return
+	end
+	object.Visible = false
+	task.delay(delay or 0, function()
+		if not object.Parent then
+			return
+		end
+		object.Position = rest - UDim2.fromOffset(0, 46)
+		object.Rotation = lean - 9
+		object.Visible = true
+		TweenService:Create(object, info(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			Position = rest,
+			Rotation = lean + 3,
+		}):Play()
+		task.delay(0.22, function()
+			TweenService:Create(object, info(0.26, Enum.EasingStyle.Sine), { Rotation = lean })
+				:Play()
+			if after then
+				after()
+			end
+		end)
+	end)
+end
+
+-- WOOD_HEAVY: a stand rises from below with weight, knocks once and is still.
+function Motion.woodHeavy(object: GuiObject, delay: number?, after: (() -> ())?, rise: number?)
+	local rest = object.Position
+	if not revealing() then
+		object.Visible = true
+		if after then
+			after()
+		end
+		return
+	end
+	object.Visible = false
+	task.delay(delay or 0, function()
+		if not object.Parent then
+			return
+		end
+		object.Position = rest + UDim2.fromOffset(0, rise or 70)
+		object.Visible = true
+		TweenService:Create(
+			object,
+			info(0.34, Enum.EasingStyle.Quart),
+			{ Position = rest - UDim2.fromOffset(0, 5) }
+		):Play()
+		task.delay(0.34, function()
+			TweenService
+				:Create(object, info(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+					Position = rest,
+				})
+				:Play()
+			if after then
+				after()
+			end
+		end)
+	end)
+end
+
+-- CANDLE_FLARE: the flame grows bright for a moment and breathes back (no flash, no loop).
+function Motion.candleFlare(flame: GuiObject, delay: number?)
+	if not revealing() or not Motion.flashAllowed() then
+		return
+	end
+	local scale = Motion.scaleOf(flame)
+	task.delay(delay or 0, function()
+		scale.Scale = 0.4
+		TweenService:Create(scale, info(0.16, Enum.EasingStyle.Quad), { Scale = 1.5 }):Play()
+		task.delay(0.16, function()
+			TweenService:Create(scale, info(0.42, Enum.EasingStyle.Sine), { Scale = 1 }):Play()
+		end)
+	end)
+end
+
+-- GHOST_GLIDE: a long soft drift sideways into place (the Ghost's own entrance).
+function Motion.ghostGlide(object: GuiObject, from: Vector2, delay: number?)
+	local rest = object.Position
+	if not revealing() then
+		object.Visible = true
+		return
+	end
+	object.Visible = false
+	task.delay(delay or 0, function()
+		if not object.Parent then
+			return
+		end
+		object.Position = rest + UDim2.fromOffset(from.X, from.Y)
+		object.Visible = true
+		TweenService:Create(object, info(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+			Position = rest,
+		}):Play()
+	end)
+end
+
 return table.freeze(Motion)

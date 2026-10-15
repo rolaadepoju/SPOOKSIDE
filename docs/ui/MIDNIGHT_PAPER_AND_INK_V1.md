@@ -1,5 +1,8 @@
 # Midnight Paper & Ink V1
 
+> **TEMP_FONT (2026-10-14):** Merriweather is a temporary display stand-in, not SPOOKSIDE branding. SPOOKSIDE will have its own display typeface; see [SPOOKSIDE_DISPLAY_TYPEFACE](SPOOKSIDE_DISPLAY_TYPEFACE.md).
+
+
 **Status: WIP, NOT APPROVED.** SPOOKSIDE's production UI language, V1. It refines and partly supersedes [docs/ux/MIDNIGHT_PAPER_AND_INK.md](../ux/MIDNIGHT_PAPER_AND_INK.md) (the earlier system spec). Where the two disagree, this page wins once approved; the differences are listed in §6. Back to [00_HOME](../00_HOME.md).
 
 Visual source: the static mockup board in [`tools/ui-prototypes/`](../../tools/ui-prototypes/) (41 frames), rendered to [docs/ui/previews/](previews/). Figma stays the intended source of truth; see [FIGMA_HANDOFF_V1](FIGMA_HANDOFF_V1.md) for why the frames are not in Figma yet.

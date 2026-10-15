@@ -1,5 +1,8 @@
 # Figma handoff V1
 
+> **TEMP_FONT (2026-10-14):** Merriweather is a temporary display stand-in, not SPOOKSIDE branding. SPOOKSIDE will have its own display typeface; see [SPOOKSIDE_DISPLAY_TYPEFACE](SPOOKSIDE_DISPLAY_TYPEFACE.md).
+
+
 **Status: WIP, NOT APPROVED.** How the Midnight Paper & Ink V1 system gets into the `SPOOKSIDE-UI` Figma file. Back to [00_HOME](../00_HOME.md).
 
 ## 1. Access found on 2026-10-14
