@@ -3,6 +3,8 @@
 How players move between places and servers. Product rules come from [[PRODUCT_BLUEPRINT]]; mode and match lifecycle details are in [[MODES_AND_MATCH_FLOW]]. Back to [[00_HOME]].
 
 > **Updated 2026-10-14:** public Casual runs in the Hub server (no teleport). See [[HUB_HOSTED_CASUAL]], which is canonical for public Casual.
+>
+> **Updated 2026-10-14:** first-ever players play The First Knock once, in the private `Tutorial` place, before Beginner. See [THE_FIRST_KNOCK](../tutorial/THE_FIRST_KNOCK.md), which is canonical for the tutorial.
 
 Tags: **LOCKED** / **TUNABLE** / **FUTURE** / **UNRESOLVED** (defined in [[PRODUCT_BLUEPRINT]]).
 
@@ -12,14 +14,15 @@ One Roblox experience, several places. Every place runs the same production code
 
 | Place role | Purpose | Max players |
 |---|---|---|
-| `Router` (start place) | Loads the profile, decides the destination (Beginner, Hub, reconnect into a live Ranked match), teleports. Shows only a loading transition. | 16 |
+| `Router` (start place) | Loads the profile, decides the destination (Tutorial, Beginner, Hub, reconnect into a live Ranked match), teleports. Shows only a loading transition. | 16 |
+| `Tutorial` | The First Knock: the one-time first-player tutorial ([THE_FIRST_KNOCK](../tutorial/THE_FIRST_KNOCK.md)). Runs the real gameplay simulation, but no match, MatchService or settlement. Dev place id 78418564011821 in the private universe 10770745836 (RolaWorks). | 1 in practice (a reserved server per player) |
 | `Beginner` | First Haunt neighborhood for levels 1–4. Plays official Casual-rules matches with beginner tuning. | 16 |
 | `Hub` | Main Hub: 16-player social space with every portal and menu, and its own public Casual rotation in a gameplay region ([[HUB_HOSTED_CASUAL]]). | 16 |
 | `Match` | Runs one match in a reserved server: Ranked, Custom, events and testing. Public Casual does not use it. | 16 |
 
 - **LOCKED:** the role is resolved on the server from `game.PlaceId` against a server-side table. Clients never choose a role.
 - **LOCKED (2026-10-14):** every place runs TextChatService (`TextChatService.ChatVersion = TextChatService` in the Rojo projects; default channels and commands on). Legacy chat is not used; the private dev universe's `/spk` developer commands are TextChatCommands (docs/testing/PERSISTENCE_STUDIO_VERIFICATION.md).
-- **LOCKED:** the role decides what runs, never the place's content. `Beginner` and `Match` run the match runtime (pumpkin, simulation, MatchService) via `PlaceDirectory.runsMatchRuntime`. The `Hub` hosts public Casual by role via `PlaceDirectory.hostsPublicCasual` (2026-10-14, [[HUB_HOSTED_CASUAL]]), not because a map exists. `Router` never runs it, even with map geometry in the workspace. A Router keeps no one: no character, waits for the profile as long as the player is there (never routing a placeholder), and routes again with backoff when a teleport fails (`PlatformRuntime.arrive`).
+- **LOCKED:** the role decides what runs, never the place's content. `Beginner` and `Match` run the match runtime (pumpkin, simulation, MatchService) via `PlaceDirectory.runsMatchRuntime`. The `Hub` hosts public Casual by role via `PlaceDirectory.hostsPublicCasual` (2026-10-14, [[HUB_HOSTED_CASUAL]]), not because a map exists. `Router` never runs it, even with map geometry in the workspace. `Tutorial` runs The First Knock instead, via `PlaceDirectory.runsTutorial` (`GameplaySystem` starts `Tutorial/FirstKnockService`; 2026-10-14). A Router keeps no one: no character, waits for the profile as long as the player is there (never routing a placeholder), and routes again with backoff when a teleport fails (`PlatformRuntime.arrive`).
 - **TUNABLE:** whether `Router` is a separate place or the Hub place doing routing on join. A separate router keeps the Hub from flashing for players who are about to be moved; it costs one extra teleport. Start with a separate router.
 - **FUTURE:** more `Match` places if one place file becomes too large for every map (maps can also stream in from `ServerStorage` within one place).
 
@@ -28,10 +31,14 @@ One Roblox experience, several places. Every place runs the same production code
 ```
 join experience → Router
   ├ live Ranked reconnect slot for this user?     → Match (Ranked, original slot)
+  ├ First Knock not completed (first-ever player) → Tutorial (reserved server per player)
   ├ Level < 5 and not graduated                   → Beginner
   └ otherwise                                     → Hub
 ```
 
+- **First-player routing (2026-10-14):** `Shared/Routing/PlayerRouting` reads `Onboarding.needsTutorial` (`Shared/Onboarding/Onboarding`). `Server/Platform/ArrivalRouter` reserves one Tutorial server per player, so the tutorial is solo; `TeleportPolicy.toTutorial` uses a reserved destination. Existing profiles are grandfathered complete by migration 2 ([[PLAYER_DATA_AND_PROGRESSION]] §4), so only new players see it. A read-only (newer-schema) profile never goes to the Tutorial.
+- A Tutorial server keeps only players who still need it (`PlayerRouting.admitToTutorial`): a completed player is sent on as the Router would send them (Beginner below Level 5, otherwise the Hub). A Beginner server sends a tutorial-incomplete player to the Tutorial.
+- At the end of The First Knock the town gate transfers the player on through the same routing (Beginner, or the Hub at Level 5+). Completion and the welcome reward are committed first; if the teleport fails the player stays, completed, and `tutorial.leave` is **Try again**. `tutorial.pickMonster` records the first monster. **Not yet verified live:** the published Router → Tutorial → Beginner teleports.
 - Level 5+ players are **never** routed to Beginner and cannot farm it. A Beginner server rejects (re-routes) a graduated profile on join.
 - A player who reaches Level 5 **during** a Beginner match finishes it: match → results → rewards → graduation presentation → Hub. Never transferred mid-match.
 - Tutorial replay is reachable from the Hub as a non-rewarding solo practice (FUTURE), not by re-entering Beginner.
@@ -41,6 +48,7 @@ join experience → Router
 | Server | Created by | Trust boundary |
 |---|---|---|
 | Hub / Beginner | Roblox matchmaking (public servers) | Normal public servers |
+| Tutorial | The Router's `ArrivalRouter` (one reserved server per player, `toTutorial`) | Reserved; admission re-checked on join (`PlayerRouting.admitToTutorial`) |
 | Public Casual | No separate server: hosted inside the Hub server (`Casual/HubCasualHost`, [[HUB_HOSTED_CASUAL]]); no `ReserveServer` | Same as the Hub; only a player's own PLAY enrolls them |
 | Ranked `Match` | Ranked matchmaker (a server holding the queue lock) | Reserved; roster fixed at creation |
 | Custom `Match` | Hub server on behalf of the host | Reserved; join code → access code mapping server-side |

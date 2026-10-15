@@ -104,3 +104,18 @@ Rules:
 - **Assets:** the approved Blender-authored skins are Rojo model files in `assets/skins/` (ReplicatedStorage.MonsterSkins), extracted unchanged from the character harness place by `tools/roblox/extract-skin-templates.mjs` (existing RolaWorks asset ids; nothing uploaded). Code never builds visible monster geometry.
 - **16 actors:** no per-frame Workspace scans; tag events, two attribute reads per actor, a cached pumpkin lookup, one Animation object per clip per controller, bounded marker logs, reused per-frame tables.
 - The character spike (`spikes/character/`) is now a harness over these modules (mounted at `ReplicatedStorage.Presentation`); only its skin-variant experiments and probes remain spike-only.
+
+## 10b. Objective pumpkin presentation (implemented 2026-10-14)
+
+One visual system for the Keep the Pumpkin objective in every place that runs Keep (Hub Casual, dedicated Match servers, The First Knock). Canonical: [hero-pumpkin](../art/objective/hero-pumpkin.md).
+
+| Piece | Side | Owns |
+|---|---|---|
+| Gameplay body (`src/server/Objective/PumpkinSpawner`) | server | The standardized 2.5-stud ball: position, collision, queries, pickup, throws, scoring, Lit Fuse state. **No visual is welded or attached.** Its own orange look is a TEMP placeholder (`TempArt`). |
+| `Shared/Pumpkin/PumpkinVisual` (pure) | shared | The contract: art source and finality (`chooseSource`, `isFinal`), the Lit Fuse looks, burst and respawn motion, the visual-only pose |
+| `Presentation/Objective/PumpkinPresenter` | client | The only client code that builds the pumpkin's look or its Fuse light; started by `Controllers/PumpkinController` (which replaced `FuseController`). The First Knock reveals it through `PumpkinPresenter.reveal()` |
+
+- The visual follows the body with anchored parts that have collision, query and touch off, so it can never change gameplay. The ball is hidden only locally while a real model stands in for it.
+- It reads only the body's replicated state (`holder`, `fuse`, `burstAt`, `resetAt`) and compares the cues every frame: Studio showed that the predicted objective's attribute signals don't fire on the client.
+- CI enforces one presenter and no server visual (`tools/tests/ui-static-checks.mjs` rule 10).
+- The v2 Blender hero model is **not imported** (the upload awaits approval), so every client shows the TEMP ball.

@@ -15,7 +15,7 @@ Tags: **LOCKED** (product rule, change needs a [[DECISION_LOG]] entry) / **BASEL
 
 ## 2. Where the numbers live
 
-One production economy, split by domain in `src/shared/Economy/`. Each module is a frozen data table plus a `STATUS` map giving every value a tag; `EconomyConfig` lists the domains, validates cross-domain invariants and names the revision (`VERSION`, carried by every economy analytics event; bump it whenever earning or spending rates change).
+One production economy, split by domain in `src/shared/Economy/`. Each module is a frozen data table plus a `STATUS` map giving every value a tag; `EconomyConfig` lists the domains, validates cross-domain invariants and names the revision (`VERSION`, carried by every economy analytics event; bump it whenever earning or spending rates change). Current: `econ-2-baseline-candidate` (2026-10-14, adds the First Knock welcome reward, §9.4).
 
 | Module | Holds | Read by |
 |---|---|---|
@@ -27,6 +27,7 @@ One production economy, split by domain in `src/shared/Economy/`. Each module is
 | `ChallengeConfig` | difficulty classes and their rewards | `Challenges/ChallengeCatalog` |
 | `MetaRewardConfig` | Daily sequence, Playtime milestones, Premium, group, claim ceilings | `Meta/DailyRewards`, `Meta/PlaytimeRewards`, `Entitlements/*` |
 | `CosmeticPricing` | Coin price bands per cosmetic kind, price ceiling | `Meta/CoinSpend`, content planning |
+| `TutorialRewardConfig` | the one-time First Knock welcome reward (§9.4) | `Tutorial/TutorialSessions` → `Onboarding.completeAndReward` |
 
 Ranked RP math stays in `src/shared/Ranked/` ([[RANKED_SYSTEM]]); it is analysed by the same tooling but is not an "economy" value.
 
@@ -34,8 +35,8 @@ Ranked RP math stays in `src/shared/Ranked/` ([[RANKED_SYSTEM]]); it is analysed
 
 | Currency | Earned from | Spent on | Notes |
 |---|---|---|---|
-| **Coins** | official matches, Daily, Playtime, challenges, Free-track pass tiers, Premium (modest), group (once), milestones, events | attack unlocks (with Mastery), cosmetics | Never bought with Robux while that question is UNRESOLVED ([[PRODUCT_BLUEPRINT]] §11); the Premium pass track therefore pays no Coins. |
-| **Account XP** | official matches, Daily, challenges | nothing (levels) | Level 5 graduation, Level 10 Ranked (LOCKED). |
+| **Coins** | official matches, Daily, Playtime, challenges, Free-track pass tiers, Premium (modest), group (once), the First Knock welcome (once), milestones, events | attack unlocks (with Mastery), cosmetics | Never bought with Robux while that question is UNRESOLVED ([[PRODUCT_BLUEPRINT]] §11); the Premium pass track therefore pays no Coins. |
+| **Account XP** | official matches, Daily, challenges, the First Knock welcome (once) | nothing (levels) | Level 5 graduation, Level 10 Ranked (LOCKED). |
 | **Mastery XP** (per monster) | official matches as that monster (share of match XP) | nothing (cumulative, never spent) | Gates attack bands; rewards attachment, never stats. |
 | **Battle Pass XP** (per season) | official matches (share of match XP), challenge claims | nothing (tiers) | Premium ownership never changes the rate. |
 | **RP** | Ranked only | nothing | Separate system, [[RANKED_SYSTEM]]. |
@@ -98,6 +99,10 @@ Milestones of **active official match time** per UTC day: 10 min → 45 Coins, 2
 
 Premium: 150 Coins a month and a 100 Coins welcome, membership read fresh by the server; about 1% of a regular player's monthly Coins (the simulated Premium regular unlocks attacks and finishes the pass on the same days as a non-Premium one): a perk, not a requirement. Whether it should be a little more visible is a product call; the cosmetic perks matter more than the Coins. Group: a one-time 250 Coins founding reward, not a recurring faucet. Milestones: one-time rewards on server-written stats (content empty). Events: windowed bonuses through the live modifiers (§15).
 
+### 9.4 First Knock welcome reward (PLACEHOLDER, added 2026-10-14)
+
+`TutorialRewardConfig.WELCOME`: **100 Coins + 150 XP**, PLACEHOLDER and pending the developer's approval. It is paid **exactly once**, on completing The First Knock ([THE_FIRST_KNOCK](../tutorial/THE_FIRST_KNOCK.md)), through `Entitlements/RewardClaim` under the ledger key `tutorial:v1` (source `tutorial`); a replay, reconnect or failed transfer pays nothing. **Never Battle Pass XP or season currency:** the reward shape has no field for them, and `EconomyConfig.validate` allows only Coins and XP, Coins within the per-claim ceiling and XP below one level (150 is half of Level 1 → 2). Profiles grandfathered by migration 2 never receive it ([[PLAYER_DATA_AND_PROGRESSION]] §4). No title is granted: the cosmetic catalog has no title content yet. The balance report (`econ-2-baseline-candidate`) lists it with its PLACEHOLDER status.
+
 ## 10. Challenges (BASELINE CANDIDATE)
 
 Each day a player gets one **easy**, one **normal** and one **hard** daily; each week three **weeklies**. Rewards and Pass XP come from the class (easy 25 Coins/40 XP, normal 40/60, hard 60/90, weekly 150/250). Objectives are semantic match events only (complete matches, Top 3, possession seconds, steals, recoveries, forced drops, team-mode captures/banks): never Robux, Premium, paid cosmetics, losing on purpose or raw attack counts. WinMatch is excluded (a win in a 16-player lobby is out of reach for many genuine players on a given day). Monster-specific challenges appear only in the easy slot at a quarter weight (about one day in four). In Keep the Pumpkin forced-drop challenges are Werewolf-tagged (`d_e_werewolf_drop_2`, because only an uncarried Pounce forces a drop there); universal slots use steal, recovery and possession goals, with recovery targets at half the old forced-drop targets (0.7 recoveries against 1.4 forced drops per simulated match); team modes may use carrier-stop goals. `ChallengeCatalog.validate` rejects an untagged forced-drop challenge (decision D-07). Simulated completion: casual ~80% easy / ~45% normal / ~10% hard; regular ~90 / ~87 / ~45; weeklies are reachable for a regular player and occasionally for a casual one.
@@ -114,7 +119,7 @@ Attack unlocks (§7) and cosmetics. Cosmetic Coin price bands (PLACEHOLDER, `Cos
 
 ## 12. Duplicate protection
 
-Every source is keyed (table in [[PLATFORM_AND_META_SERVICES]] §8 plus `match:<MatchId>:playtime`, `unlock:attack:<id>`, `shop:<id>`). `tests/EconomyIdempotency.spec.luau` replays every path (settlement Casual/Ranked, PostMatch, SettlementRelay twice and after a local settle, Daily, Playtime, Premium, group, promo, pass tier, Mastery milestone, challenge, purchase receipts) and compares everything of value. Two servers writing one profile are prevented by the session lock ([[PERSISTENCE]], `tests/PersistenceModel.spec.luau`).
+Every source is keyed (table in [[PLATFORM_AND_META_SERVICES]] §8 plus `match:<MatchId>:playtime`, `unlock:attack:<id>`, `shop:<id>`, `tutorial:v1`). `tests/EconomyIdempotency.spec.luau` replays every path (settlement Casual/Ranked, PostMatch, SettlementRelay twice and after a local settle, Daily, Playtime, Premium, group, promo, pass tier, Mastery milestone, challenge, purchase receipts) and compares everything of value. Two servers writing one profile are prevented by the session lock ([[PERSISTENCE]], `tests/PersistenceModel.spec.luau`).
 
 ## 13. Invariants (`tests/Economy.spec.luau`)
 

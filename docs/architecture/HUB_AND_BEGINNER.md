@@ -3,6 +3,8 @@
 The non-art runtime for the Main Hub and the Beginner place (levels 1–4): boot, arrival, the state/action layer the Figma screens consume, and the graduation hand-off. Back to [[00_HOME]]. Place rules: [[PLACE_AND_MATCH_ARCHITECTURE]]. Screen contracts: [[SCREEN_STATE_CONTRACTS]]. Persistence: [[PERSISTENCE]].
 
 > **Updated 2026-10-14:** public Casual runs in the Hub server (no teleport). See [[HUB_HOSTED_CASUAL]].
+>
+> **Updated 2026-10-14:** first-time players now play **The First Knock** once, solo, in the private `Tutorial` place, and arrive in Beginner afterwards with the tutorial already complete. Existing profiles are grandfathered and never see it. See [THE_FIRST_KNOCK](../tutorial/THE_FIRST_KNOCK.md).
 
 **No environment art and no final UI here.** The Hub and Beginner places get their geometry from Blender-authored assets and their screens from Figma; this layer is what both plug into.
 
@@ -17,8 +19,11 @@ player joins → ProfileSystem.load (session lock; kick with a code if it cannot
              → PlatformRuntime.playerAdded (adopt a travelling party)
              → PlatformRuntime.route every second until the profile is ready:
                  ArrivalRouter: live Ranked reconnect slot first → that match
+                 Router/Hub: First Knock not completed → Tutorial (reserved server per player)
                  Hub:      levels 1–4 → Beginner; graduation pending → stay + push `graduation`
-                 Beginner: level 5+ or graduated → Hub at once (re-entry prevention)
+                 Beginner: First Knock not completed → Tutorial;
+                           level 5+ or graduated → Hub at once (re-entry prevention)
+                 Tutorial: completed → Beginner (levels 1–4) or Hub (admitToTutorial)
 ```
 
 A player whose profile is not ready is never routed: `ArrivalRouter` answers `wait`, every profile-dependent intent answers `PROFILE_NOT_READY`, and `query.hub` does too.
@@ -54,14 +59,14 @@ Never included: MMR, ledger keys, access codes, private server ids, other player
 
 | Concern | Rule | Where |
 |---|---|---|
-| Eligibility | Levels 1–4 and not graduated | `PlayerRouting.admitToBeginner` |
+| Eligibility | Levels 1–4, not graduated, and The First Knock completed (or grandfathered); a first-time player is sent to the Tutorial place first | `PlayerRouting.admitToBeginner` |
 | Re-entry prevention | A level 5+ or graduated player arriving (even by teleporting themselves) is sent to the Hub at once | `ArrivalRouter` on the Beginner role |
 | Protected matchmaking | Beginner servers are public servers of the Beginner place; only levels 1–4 are ever admitted, and `beginner.next` moves only the party's Beginner-level members | arrival + `BeginnerRuntime.next` |
 | The match | The local match service runs one Beginner match per server (`beginner = true` on the result, official Casual rules). The platform only **observes** the published `ReplicatedStorage.MatchState.Phase` into `server.localPhase`; it never touches gameplay. | `PlatformSystem` loop |
 | Level 5 mid-match | Never moved while a match runs (any phase except `Waiting` / `Closed`), whether match XP or a claim (Daily, challenge: claims level the account at once since 2026-10-13) took them there. Results and rewards finish; the profile is graduation pending. | `BeginnerRuntime.tick` → `PlayerRouting.duringBeginnerMatch` |
 | Graduation hand-off | Once the match is `Closed` (or none is running), pending players are teleported to the Hub with purpose `graduation` and a `graduation` push (`leaving = true`) | `BeginnerRuntime.tick` |
 | Next match | After `Closed`, `beginner.next` sends the caller (and, if they lead a party, its Beginner members) to a fresh public Beginner server. Refused mid-match (`MATCH_IN_PROGRESS`). | `HubHandlers` |
-| Tutorial | Stages advance only on server-observed events and live in the profile, so any reconnect resumes at the first unfinished stage | `Tutorial/TutorialFlow` |
+| Tutorial | Stages advance only on server-observed events and live in the profile, so any reconnect resumes at the first unfinished stage. Completing The First Knock also sets `Tutorial.Completed` (`Onboarding.completeAndReward`), so a first-time player is not taught the same basics twice | `Tutorial/TutorialFlow` |
 | HUD | `query.beginner`: status, levels to go, tutorial stage/progress, whether a match runs, and `next` (`tutorial` / `play` / `wait` / `graduate`) | `BeginnerRuntime.view` |
 
 ```
@@ -81,4 +86,4 @@ Beginner match: … Live → Ending → … → Rewards (settled + saved) → Cl
 
 ## 5. Studio-only checks
 
-With PlaceConfig set on the dev experience: Router → Beginner for a fresh account; a Level 5 test profile finishing a Beginner match lands in the Hub with the graduation push; a self-teleport of a Level 6 account into the Beginner place bounces to the Hub; `query.hub` answers within one frame on a 16-player Hub. (The old portal-refresh check is gone: the Hub no longer lists Casual matches.)
+With PlaceConfig set on the dev experience: Router → Tutorial → Beginner for a fresh account (since 2026-10-14; not yet verified live), Router → Beginner for a returning level 1–4 account; a Level 5 test profile finishing a Beginner match lands in the Hub with the graduation push; a self-teleport of a Level 6 account into the Beginner place bounces to the Hub; `query.hub` answers within one frame on a 16-player Hub. (The old portal-refresh check is gone: the Hub no longer lists Casual matches.)

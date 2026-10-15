@@ -13,7 +13,7 @@ Tags: **LOCKED** / **TUNABLE** / **FUTURE** / **UNRESOLVED**.
 - **Custom grants nothing.** Eligibility is decided from the server-side match type.
 - **Career ≠ Casual ≠ Ranked.** Three stat ecosystems, never mixed.
 
-## 2. Schema (version 1)
+## 2. Schema (version 2)
 
 Code: `src/shared/Profile/` — `ProfileSchema.luau` (types + default), `ProfileMigrations.luau` (versioned load, reconcile, read-only newer versions), `RewardLedger.luau` (idempotent grants with provenance) and `StatsRecorder.luau` (Career/Casual/Ranked stats and match history from a frozen MatchResult). Tests: `tests/Profile.spec.luau`. Storage: session-locked DataStore persistence, see [[PERSISTENCE]].
 
@@ -33,7 +33,8 @@ Code: `src/shared/Profile/` — `ProfileSchema.luau` (types + default), `Profile
 | `MatchHistory` | Most recent official matches, capped list ([§8](#8-match-history)) |
 | `Ranked` | `SeasonId`, `MMR`, `RP`, `Rank`, `PlacementsPlayed`, `PeakRank`, `History` ([[RANKED_SYSTEM]]) |
 | `Beginner` | `Graduated`, `GraduatedAt`, `MatchesPlayed` |
-| `Tutorial` | `Completed`, `Steps` set |
+| `Tutorial` | `Completed`, `Steps` set (the Beginner `TutorialFlow`; completing The First Knock also sets `Completed`) |
+| `Onboarding` | The First Knock (version 2, 2026-10-14): `TutorialVersionCompleted`, `TutorialRewardVersionClaimed` (versions, 0 = never), `FirstMonsterChoice`, `CompletedAt`, `Grandfathered`. Rules in `src/shared/Onboarding/Onboarding.luau` (`isComplete`, `needsTutorial`, `chooseFirstMonster`, `completeAndReward`, `devReset`, `devComplete`, `status`); see [THE_FIRST_KNOCK](../tutorial/THE_FIRST_KNOCK.md) |
 | `Entitlements` | Ledger of granted reward keys with provenance ([§5](#5-reward-ledger-and-entitlements)) |
 | `Settings` | Camera, accessibility, audio, controls, UI scale ([[CROSS_PLATFORM_REQUIREMENTS]]) |
 
@@ -66,13 +67,15 @@ The requirements the persistence layer meets ([[PERSISTENCE]] §5 maps each to a
 - On load: `reconcile(migrate(raw))`. `migrate` runs every step from the stored version up. `reconcile` fills missing fields from the default without overwriting existing values.
 - A profile whose version is **newer** than the server knows is loaded read-only and never saved (protects data during staged rollouts).
 - Migrations are pure functions with headless tests.
+- **Migration 2 (2026-10-14)** adds `Onboarding` and **grandfathers** every existing profile: marked complete at tutorial and reward version 1, `Grandfathered = true`, with **no reward** paid. Existing players never see The First Knock; its welcome reward is granted only by completing it (`Onboarding.completeAndReward`), never by migration. A genuinely new profile is created at version 2 and never runs this step.
 
 ## 5. Reward ledger and entitlements (LOCKED)
 
 - Every grant goes through one server function: `grant(profile, grantKey, source, rewards)`.
-- `grantKey` is unique per real-world event, e.g. `match:<MatchId>:<UserId>`, `group:rolaworks:join`, `premium:2026-10`, `code:<CODE>`, `bp:<season>:<tier>:free`.
+- `grantKey` is unique per real-world event, e.g. `match:<MatchId>:<UserId>`, `group:rolaworks:join`, `premium:2026-10`, `code:<CODE>`, `bp:<season>:<tier>:free`, `tutorial:v1`.
 - If the key is already in `Entitlements`, the grant is a no-op and returns "already granted".
-- Each entry records `source` (`match`, `group`, `premium`, `code`, `creator`, `event`, `anniversary`, `rankedSeason`, `battlePass`, `purchase`), timestamp and a compact reward summary.
+- Each entry records `source` (`match`, `group`, `premium`, `code`, `creator`, `event`, `anniversary`, `rankedSeason`, `battlePass`, `purchase`, `tutorial`, among others in `RewardLedger.SOURCES`), timestamp and a compact reward summary.
+- **The First Knock welcome reward** (2026-10-14) is paid once through `Entitlements/RewardClaim` under `tutorial:v1` (source `tutorial`). `Onboarding.completeAndReward` marks completion and pays it in one mutation, and the server commits before showing the reward or moving the player. Amounts: [[ECONOMY]] §9.4.
 - Group membership and Premium are verified on the server (`Player:IsInGroup`, `Player.MembershipType`). Never from the client.
 - Purchases (FUTURE) use `ProcessReceipt` with the receipt id as the grant key.
 
@@ -123,6 +126,7 @@ The server freezes one `MatchResult` per match (`src/shared/Match/MatchResult.lu
 - Level curve, XP per match (participation + placement + objective), Coins per match, Mastery XP per match are config tables in `src/shared/Economy/` with tuning statuses ([[ECONOMY]]).
 - Ranked unlock target Level 10 ([[RANKED_SYSTEM]]).
 - Beginner graduation at Level 5 (LOCKED).
+- **Routing reads onboarding first, then level (2026-10-14):** after a live Ranked reconnect slot, a profile that still needs The First Knock (`Onboarding.needsTutorial`) goes to the Tutorial place; then levels 1–4 go to Beginner and Level 5+ to the Hub (`PlayerRouting`, [[PLACE_AND_MATCH_ARCHITECTURE]] §2).
 - Implemented in `src/shared/Profile/Progression.luau` from `Economy/AccountProgression`: 300, 375, 450, 525 XP for Levels 1–4, 700–1,100 for 5–9, then 475 + 75 × (L − 1) capped at 2,500 (max level 200); BASELINE CANDIDATE from the simulations ([[ECONOMY]] §4). `MatchSettlement` converts banked XP into levels after the base grant and reports `reachedGraduation`; it never sets `Beginner.Graduated`. Claim XP (daily, playtime, challenges, Mastery, promos, Battle Pass) levels the account at claim time through `RewardClaim.grant` (2026-10-13; before, it waited for the next settled match), so a claim can make a player graduation pending or reach the Level 10 Ranked target at once; routing still never moves anyone mid-match. The profile is then *graduation pending* (derived: level ≥ 5 and not graduated) until the Hub runs the sequence and `PlayerRouting.completeGraduation` sets the flag after the match has closed.
 - Monster Mastery has one representation: `MonsterMastery[monster] = { XP (cumulative, never spent), Level = levelFor(XP), Claimed }`, owned by `Meta/MonsterMastery` (curve, `addXp` used by settlement, `sync`, milestone claims, attack-unlock gate). Any monster id gets a track on first XP, so new monsters need no migration.
 - Battle Pass XP from matches goes through `Seasons/BattlePass.addXp` for the running pass only; with no pass configured (or the `battlePass` flag off) settlement banks none.

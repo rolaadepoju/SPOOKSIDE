@@ -421,3 +421,62 @@ notice on Beginner.
 
 **Next exact task (developer):** review `docs/ui/runtime-validation/studio-review/` and decide the
 phone type ramp.
+
+## 2026-10-14 (late night): The First Knock and the shared hero pumpkin
+
+**Branch:** `integration/full-production`, from `fb44230`. Main untouched.
+
+**Commits:** `f5b5f95` (The First Knock), `185ec87` (hero pumpkin v2 and the shared presenter),
+`ba54244` (phone slip fix), `70dadd9` (tutorial doc and Studio runtime review), plus this docs
+commit.
+
+**What changed:**
+
+- **The First Knock** ([THE_FIRST_KNOCK](../tutorial/THE_FIRST_KNOCK.md)): a one-time, solo,
+  world-led tutorial in a new private `Tutorial` place (78418564011821, universe 10770745836,
+  RolaWorks). First-ever players go Router → Tutorial (a reserved server per player) → Beginner;
+  returning players route by level as before. It runs the real Keep simulation, observed on the
+  server (`FirstKnockService`, `TutorialSessions`).
+- **Data:** profile v2 adds `Onboarding`; migration 2 grandfathers every existing profile as
+  complete, with no reward. The welcome reward (100 Coins + 150 XP, PLACEHOLDER, pending
+  approval) is paid once under `tutorial:v1`; `EconomyConfig.VERSION` is now
+  `econ-2-baseline-candidate`. Dev commands: `/spk tutorial-status`, `tutorial-reset`,
+  `tutorial-complete`.
+- **Hero pumpkin v2** ([hero-pumpkin](../art/objective/hero-pumpkin.md)): remodelled in background
+  Blender (4,488 tris, no face, groove emissive mask) after v1 was judged NEEDS REWORK. One shared
+  client presenter (`PumpkinPresenter` over the `PumpkinVisual` contract, started by
+  `PumpkinController`, which replaced `FuseController`) for Hub Casual, Match servers and The
+  First Knock. The server body stays the standardized 2.5-stud ball with nothing welded; its
+  orange look is marked TEMP.
+
+**Verified in Studio** (single client, keyboard input, the Tutorial place):
+
+- Every beat for real: the knock, the dash gate (shut on a walk, a dash through, giving up), grab,
+  quick and heavy throws, a Lit Fuse burst, the Monster Hall previews, choices of Witch, Ghost
+  (Phase Glide, no hit) and Skeleton, the 35 s final test, the reward paid once, the gate and
+  crossing it.
+- The gate teleport fails in Studio ("Request Context Failure"); the notice and **Try again**
+  worked and the completion stayed committed.
+- The pumpkin presenter on its TEMP fallback: one Fuse light, the HOT and NEAR POP pulses, the
+  burst and reset cues, the out-of-bounds reset. Found and fixed: the predicted objective's
+  attribute signals don't fire on the client, so the cues are compared every frame.
+
+**Fixed from the captures:** on a landscape phone (iPhone 17 Pro, device simulator) the tutorial
+slip sat across the middle of the view; with no Keep strip or plaque showing it now takes the top
+band (`UiLayout.firstKnock().slipHigh`, spec-checked on every device).
+
+**Not verified:** the live Router → Tutorial → Beginner teleports and the live dev commands (they
+need the published private places); a physical controller; the hero pumpkin mesh in-engine.
+
+**Not published:** the five dev place builds (`node tools/roblox/build-dev-places.mjs`, all checks ok)
+are ready, but Studio's Publish As was not run from this session (its permission guard refused it as
+a production deploy), so the private places still run the previous build.
+
+**Open (developer):**
+
+- Publish all five private dev places together (Router, Tutorial, Beginner, Hub, Match): profile
+  v2 must reach every place at once, or an older server would open a v2 profile read-only.
+- Approve the hero pumpkin upload (two meshes, three images under RolaWorks).
+- Approve the welcome reward amounts.
+- Rename the Tutorial place on the Creator Hub to "SPOOKSIDE DEV - The First Knock".
+- Run the live cross-place teleports once the private places are published.
