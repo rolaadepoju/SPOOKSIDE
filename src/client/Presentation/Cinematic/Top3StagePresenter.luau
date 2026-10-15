@@ -331,7 +331,9 @@ end
 
 -- One warm key per placed figure, dark until it is revealed. A winner's (shared rank 1) flares to
 -- WINNER_PEAK and settles at WINNER_KEY; the others come up at PLACED_KEY.
-local WINNER_KEY, WINNER_PEAK, PLACED_KEY = 2.4, 5, 1.6
+-- (2.4 / 5 blew a bone-white Skeleton out to a glowing yellow shape on an iPhone review; the Witch
+-- and Werewolf still read warm at these values.)
+local WINNER_KEY, WINNER_PEAK, PLACED_KEY = 2.0, 3.2, 1.5
 local function keyLight(model: Model, plinth: number): SpotLight
 	local top = vec(Top3StageView.PLACES[plinth].top)
 	local from = top + Vector3.new(0, 9, -9)
