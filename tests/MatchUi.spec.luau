@@ -429,6 +429,7 @@ return {
 		Expect.equal(view.tiles[1].amount, 180)
 		Expect.equal(view.tiles[2].label, "COINS")
 		Expect.equal(view.levelUp, 8)
+		Expect.equal(view.emptyHaul, false)
 		Expect.deepEqual(
 			PostmatchView.rewards(settled, "m1", "Keep the Pumpkin"),
 			view,
@@ -439,6 +440,7 @@ return {
 		local waiting = PostmatchView.rewards(nil, "m1", nil)
 		Expect.equal(waiting.state, "waiting")
 		Expect.deepEqual(waiting.notes, { "Saving your haul…" })
+		Expect.equal(waiting.emptyHaul, false, "saving is never stamped NO HAUL")
 		-- Still being saved: no amounts until the server says saved.
 		local pending = PostmatchView.rewards(
 			{ matchId = "m1", state = "pending", lines = settled.lines, withheld = {} },
@@ -447,6 +449,7 @@ return {
 		)
 		Expect.equal(#pending.tiles, 0)
 		Expect.deepEqual(pending.notes, { "Saving your rewards…" })
+		Expect.equal(pending.emptyHaul, false)
 		local withheld = PostmatchView.rewards({
 			matchId = "m1",
 			state = "saved",
@@ -458,6 +461,8 @@ return {
 		-- An empty haul never celebrates (Studio check): no "Nice haunting!", no "Here's your haul."
 		Expect.equal(withheld.title, "No haul this time")
 		Expect.equal(withheld.marginNote, nil)
+		-- The saved empty haul is the one the inked NO HAUL slip is for.
+		Expect.equal(withheld.emptyHaul, true)
 	end,
 
 	["Play Next queues this Hub's next round on the same server; Back to Town is social"] = function()
