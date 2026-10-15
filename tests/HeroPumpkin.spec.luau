@@ -50,6 +50,13 @@ return {
 		Expect.falsy(PumpkinVisual.locatorVisible("Live", "postmatch", 0, 7))
 	end,
 
+	["The First Knock's pumpkin lessons outline the loose pumpkin"] = function()
+		Expect.truthy(PumpkinVisual.lessonLocatorVisible(true, 0), "loose at its home")
+		Expect.truthy(PumpkinVisual.lessonLocatorVisible(true, nil), "no holder attribute yet")
+		Expect.falsy(PumpkinVisual.lessonLocatorVisible(true, 7), "held: it rides on the carrier")
+		Expect.falsy(PumpkinVisual.lessonLocatorVisible(false, 0), "outside the lessons")
+	end,
+
 	["missing hero art falls back to the TEMP ball, which stays visible"] = function()
 		Expect.equal(PumpkinVisual.chooseSource(false, false, false), "temp")
 		Expect.equal(PumpkinVisual.chooseSource(false, false, true), "temp")

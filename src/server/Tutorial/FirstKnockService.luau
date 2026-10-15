@@ -92,6 +92,7 @@ type Run = {
 	gateSent: boolean,
 	dashSealed: boolean, -- the dash gate shut behind the runner (the yard holds a burst)
 	arenaSealed: boolean, -- the arena gate shut while the final clock runs
+	outSince: number?, -- when the runner left the stage's play area (Layout.inPlayArea)
 	-- The Monster Hall: the display the runner last pressed CHOOSE at, and a counter so the client
 	-- opens its confirmation once per press (the pick itself is only ever tutorial.pickMonster).
 	offer: string?,
@@ -464,6 +465,41 @@ local function respawn(userId: number)
 	end
 end
 
+-- The safety net: a runner thrown out of the stage's play area (a Lit Fuse burst over a wall)
+-- stands at the stage checkpoint again, the lesson state untouched. A pumpkin they carried out
+-- goes home first.
+local function returnToCheckpoint(run: Run, actor: any, stage: string)
+	if Objective.holderId() == run.userId then
+		Objective.reset(now())
+	end
+	local model = actor.model :: Model
+	model:PivotTo(spawnFor(run.userId))
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.AssemblyLinearVelocity = Vector3.zero
+			part.AssemblyAngularVelocity = Vector3.zero
+		end
+	end
+	print(
+		string.format("[FirstKnock] %d left the %s area: back at its checkpoint", run.userId, stage)
+	)
+end
+
+-- Arrival streaming: the spawn's street is streamed to the player before their arrival body
+-- spawns, so the arrival never opens on an empty void (StreamingEnabled). Yields; gives up after
+-- the timeout and spawns anyway.
+local ARRIVAL_STREAM_TIMEOUT = 6
+
+local function streamArrival(player: Player)
+	local spawnAt = v(Layout.SPAWN, 3)
+	local ok, problem = pcall(function()
+		player:RequestStreamAroundAsync(spawnAt, ARRIVAL_STREAM_TIMEOUT)
+	end)
+	if not ok then
+		warn("[FirstKnock] arrival streaming failed: " .. tostring(problem))
+	end
+end
+
 -- The runner -------------------------------------------------------------------------------------
 
 local function newRun(userId: number): Run
@@ -486,6 +522,7 @@ local function newRun(userId: number): Run
 		gateSent = false,
 		dashSealed = false,
 		arenaSealed = false,
+		outSince = nil,
 		offer = nil,
 		offerSeq = 0,
 		connections = {},
@@ -524,7 +561,19 @@ local function startRun(userId: number)
 	waiting[userId] = nil
 	visitors[userId] = nil
 	print(string.format("[FirstKnock] %d starts The First Knock", userId))
-	respawn(userId) -- as the runner's actor, at the arrival
+	-- As the runner's actor, at the arrival, once the street around it has streamed in. The arrival
+	-- clock starts with that body, not with the wait.
+	task.spawn(function()
+		local player = Players:GetPlayerByUserId(userId)
+		if player then
+			streamArrival(player)
+		end
+		if runner == run then
+			run.arrivedAt = now()
+			run.spawnPosition = nil
+			respawn(userId)
+		end
+	end)
 end
 
 local function endRun(userId: number)
@@ -562,6 +611,12 @@ local function observe(run: Run)
 		return
 	end
 	local position = actor.root.Position
+	local outSince, returnNow = Observer.leftArea(stage, point(position), run.outSince, t)
+	run.outSince = outSince
+	if returnNow then
+		returnToCheckpoint(run, actor, stage)
+		return
+	end
 	if stage == "ARRIVAL" then
 		run.spawnPosition = run.spawnPosition or position
 		local moved = (position - (run.spawnPosition :: Vector3)).Magnitude

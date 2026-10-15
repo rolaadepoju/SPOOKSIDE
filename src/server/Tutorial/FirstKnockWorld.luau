@@ -43,6 +43,8 @@ FirstKnockWorld.GATE_TAG = "FirstKnockGate"
 FirstKnockWorld.LANTERN_TAG = "FirstKnockLantern"
 FirstKnockWorld.DISPLAY_TAG = "FirstKnockDisplay"
 FirstKnockWorld.BELL_TAG = "FirstKnockBell"
+FirstKnockWorld.ARRIVAL_TAG = Layout.ARRIVAL_TAG -- the spawn area's key parts (the arrival veil)
+FirstKnockWorld.ARRIVAL_COUNT = Layout.ARRIVAL_COUNT -- map attribute: how many carry the tag
 -- The FirstKnockKit model each gate's art comes from.
 FirstKnockWorld.GATE_ART = table.freeze({
 	Door = "FK_KnockDoor",
@@ -164,9 +166,17 @@ function FirstKnockWorld.build(): World
 		return p
 	end
 
-	-- An invisible wall from (x1, z1) to (x2, z2), Layout.WALL_HEIGHT tall.
+	-- An invisible wall from (x1, z1) to (x2, z2), Layout.WALL_HEIGHT tall, overlapping its
+	-- neighbours by `pad` (default: its thickness) so corners close.
 	local wallCount = 0
-	local function wall(x1: number, z1: number, x2: number, z2: number, thickness: number?)
+	local function wall(
+		x1: number,
+		z1: number,
+		x2: number,
+		z2: number,
+		thickness: number?,
+		pad: number?
+	)
 		local dx, dz = x2 - x1, z2 - z1
 		local length = math.sqrt(dx * dx + dz * dz)
 		if length < 0.05 then
@@ -178,7 +188,7 @@ function FirstKnockWorld.build(): World
 		local cframe = CFrame.lookAt(center, center + Vector3.new(dx, 0, dz))
 		local w = part(
 			"Wall_" .. wallCount,
-			Vector3.new(thickness or 1, height, length + (thickness or 1)),
+			Vector3.new(thickness or 1, height, length + (pad or thickness or 1)),
 			cframe,
 			colliders
 		)
@@ -188,8 +198,11 @@ function FirstKnockWorld.build(): World
 	end
 
 	-- A ring of walls around `center`, leaving gaps (half-widths) at the given angles (degrees,
-	-- 0 = +X, 90 = +Z).
+	-- 0 = +X, 90 = +Z). Each segment is RING_WALL_THICKNESS thick, grown outward: its inner face
+	-- stays at `radius` - 0.5, where a one-stud wall had it.
 	local function ringWall(center: Layout.Point, radius: number, gaps: { { number } })
+		local thickness = Layout.RING_WALL_THICKNESS
+		local inward = radius - 0.5 + thickness / 2
 		local segments = 28
 		for i = 0, segments - 1 do
 			local a0 = i / segments * math.pi * 2
@@ -207,7 +220,16 @@ function FirstKnockWorld.build(): World
 				end
 			end
 			if not open then
-				wall(x0, z0, x1, z1)
+				-- Pushed out to the thick wall's centre line (the gaps above are measured on `radius`).
+				local push = inward / radius
+				wall(
+					center.x + (x0 - center.x) * push,
+					center.z + (z0 - center.z) * push,
+					center.x + (x1 - center.x) * push,
+					center.z + (z1 - center.z) * push,
+					thickness,
+					1 -- as the one-stud ring: the gaps keep their width
+				)
 			end
 		end
 	end
@@ -251,12 +273,42 @@ function FirstKnockWorld.build(): World
 		) * CFrame.Angles(0, math.rad(90), 0)
 		placer.placeTiled(asset, center, Vector3.new(length, 1, 0.5), tostring(kitCount), art)
 	end
+	-- Arrival anchors: the largest part of each piece near the spawn (the ground under it, the
+	-- houses around it) carries ARRIVAL_TAG. Parts stream one by one, so the client holds its
+	-- arrival veil until it holds every tagged part (the map's `ArrivalAnchors` count).
+	local anchorCount = 0
+	local function anchorNearSpawn(model: Model?, x: number, z: number)
+		if not model then
+			return
+		end
+		if
+			Layout.flatDistance(Layout.SPAWN, { x = x, y = P, z = z })
+			> Layout.ARRIVAL_ANCHOR_RADIUS
+		then
+			return
+		end
+		local biggest: BasePart? = nil
+		local volume = 0
+		for _, descendant in model:GetDescendants() do
+			if descendant:IsA("BasePart") then
+				local size = descendant.Size
+				if size.X * size.Y * size.Z > volume then
+					biggest, volume = descendant, size.X * size.Y * size.Z
+				end
+			end
+		end
+		if biggest then
+			biggest:AddTag(FirstKnockWorld.ARRIVAL_TAG)
+			anchorCount += 1
+		end
+	end
 	local function house(asset: string, x: number, z: number, yaw: number)
 		-- Occluders: the camera can swing behind the hall's houses from the ring's passage.
 		local model = kit(asset, yawAt(x, z, yaw), nil, { tint = true, occluder = true })
 		if model then
 			model:AddTag("WindowFlicker")
 		end
+		anchorNearSpawn(model, x, z)
 	end
 	local function tree(asset: string, x: number, z: number, yaw: number, scale: number?)
 		kit(asset, yawAt(x, z, yaw), nil, { tint = true, scale = scale })
@@ -286,10 +338,11 @@ function FirstKnockWorld.build(): World
 	for gx = -60, 60, 40 do
 		for gz = 20, -260, -40 do
 			local leafy = (gx // 40 + gz // 40) % 3 == 0
-			kit(
+			local tile = kit(
 				if leafy then "CS_Ground_B" else "CS_Ground_A",
 				yawAt(gx, gz, ((gx + gz) // 40 % 4) * 90)
 			)
+			anchorNearSpawn(tile, gx, gz)
 		end
 	end
 
@@ -901,6 +954,7 @@ function FirstKnockWorld.build(): World
 		tree(spot[3], spot[1], spot[2], i * 67)
 	end
 
+	map:SetAttribute(FirstKnockWorld.ARRIVAL_COUNT, anchorCount)
 	map.Parent = workspace
 	for name, value in
 		{

@@ -266,6 +266,61 @@ local function showSlip(prompt: FirstKnockView.Prompt?, stage: string)
 	end
 end
 
+-- The arrival veil --------------------------------------------------------------------------------
+-- A plain night veil from the first frame until the spawn's street has streamed in
+-- (Layout.arrivalReady: every part the server tagged near the spawn, capped in time), so the
+-- arrival never opens on a void with only the lanterns. The title waits for it.
+
+local veilGui: ScreenGui? = nil
+local veilStart = 0
+local veilLifted = false
+
+local function buildVeil()
+	veilStart = os.clock()
+	local layer = Kit.screen("SpooksideFirstKnockVeil", 26)
+	layer.ScreenInsets = Enum.ScreenInsets.None
+	layer.IgnoreGuiInset = true
+	local veil = Instance.new("Frame")
+	veil.Name = "Veil"
+	veil.BorderSizePixel = 0
+	veil.BackgroundColor3 = Theme.palette.deepMoon
+	veil.BackgroundTransparency = 0
+	veil.Size = UDim2.fromScale(1, 1)
+	veil.Parent = layer
+	veilGui = layer
+end
+
+local function streamedIn(): boolean
+	local map = workspace:FindFirstChild("Map")
+	if not map then
+		return Layout.arrivalReady(0, nil, os.clock() - veilStart)
+	end
+	local present = 0
+	for _, part in CollectionService:GetTagged(Layout.ARRIVAL_TAG) do
+		if part:IsDescendantOf(map) then
+			present += 1
+		end
+	end
+	return Layout.arrivalReady(
+		present,
+		map:GetAttribute(Layout.ARRIVAL_COUNT),
+		os.clock() - veilStart
+	)
+end
+
+local function liftVeil()
+	veilLifted = true
+	local layer = veilGui
+	veilGui = nil
+	local veil = layer and layer:FindFirstChild("Veil")
+	if layer and veil then
+		Motion.fade(veil, { BackgroundTransparency = 1 }, 0.6)
+		task.delay(0.7, function()
+			layer:Destroy()
+		end)
+	end
+end
+
 -- Arrival title and stamps ----------------------------------------------------------------------
 
 local function showTitle()
@@ -743,6 +798,9 @@ local function facts(current: { [string]: any }, stage: string): FirstKnockView.
 end
 
 local function update()
+	if not veilLifted and streamedIn() then
+		liftVeil()
+	end
 	local raw = Session.rawData(TutorialScreens.DATA)
 	if raw ~= lastRaw then
 		lastRaw = raw
@@ -767,7 +825,9 @@ local function update()
 	end
 	local stage = current.stage :: string
 	if stage == "ARRIVAL" then
-		showTitle()
+		if veilLifted then
+			showTitle()
+		end
 	elseif not titleShown then
 		titleShown = true -- a respawn or late attach past the arrival: no title again
 	end
@@ -819,6 +879,7 @@ local function update()
 end
 
 function TutorialScreens.start()
+	buildVeil()
 	gui = Kit.screen("SpooksideFirstKnock", 25)
 	root = Kit.root(gui)
 	hudFolder = Instance.new("Folder")

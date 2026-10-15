@@ -74,6 +74,11 @@ export type MarkerSet = {
 
 local MapLayout = {}
 
+-- The collision group of visual pieces that stop the camera (Server/Maps/MapVisuals): it collides
+-- with Default (camera rays, the pumpkin), never with characters. Shared so client-moved art (The
+-- First Knock's shut gate leaves) can take the same treatment.
+MapLayout.OCCLUDER_GROUP = "MapOccluder"
+
 -- TUNABLE layout rules for the 16-player envelope.
 MapLayout.RULES = table.freeze({
 	FFA_SPAWNS = 16,
