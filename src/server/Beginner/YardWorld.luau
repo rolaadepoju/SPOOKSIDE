@@ -68,6 +68,11 @@ local function v(point: Layout.Point, lift: number?): Vector3
 	return Vector3.new(point.x, point.y + (lift or 0), point.z)
 end
 
+-- A TempArt tag: string attributes stop at 50 characters (SetAttribute errors beyond that).
+local function tempTag(replacement: string): string
+	return string.sub(replacement, 1, 50)
+end
+
 local function yawAt(x: number, z: number, degrees: number): CFrame
 	return CFrame.new(x, P, z) * CFrame.Angles(0, math.rad(degrees), 0)
 end
@@ -156,7 +161,7 @@ function YardWorld.build(): World
 		p.CanCollide = false
 		p.CanQuery = false
 		p.CanTouch = false
-		p:SetAttribute("TempArt", replacement)
+		p:SetAttribute("TempArt", tempTag(replacement))
 		tempCount += 1
 		return p
 	end
@@ -356,7 +361,7 @@ function YardWorld.build(): World
 		local leaves = Instance.new("Model")
 		leaves.Name = "TEMP_GateLeaves_" .. id
 		leaves:SetAttribute("GateId", id)
-		leaves:SetAttribute("TempArt", id .. " gate leaves: FINAL_BLENDER_ASSET_REQUIRED")
+		leaves:SetAttribute("TempArt", tempTag(id .. " gate leaves: FINAL_BLENDER_ASSET_REQUIRED"))
 		leaves:SetAttribute("OpenToward", -1) -- out toward the arena (-Z)
 		leaves:AddTag(YardWorld.GATE_TAG)
 		leaves.WorldPivot = CFrame.new(v(center))
@@ -470,7 +475,7 @@ function YardWorld.build(): World
 	else
 		local stand = Instance.new("Model")
 		stand.Name = "YARD_GradGate"
-		stand:SetAttribute("TempArt", "graduation gate: YardKit.YARD_GradGate (Blender)")
+		stand:SetAttribute("TempArt", tempTag("graduation gate: YardKit.YARD_GradGate (Blender)"))
 		stand.WorldPivot = gradPivot
 		local frame = tempPart(
 			"Frame",
@@ -602,7 +607,7 @@ function YardWorld.build(): World
 		else
 			local stand = Instance.new("Model")
 			stand.Name = door.asset
-			stand:SetAttribute("TempArt", replacement)
+			stand:SetAttribute("TempArt", tempTag(replacement))
 			stand.WorldPivot = pivot
 			local frame = tempPart(
 				"Frame",

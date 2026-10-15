@@ -102,6 +102,9 @@ export type LoadoutSource = (userId: number) -> { monster: string, attack: strin
 function MatchRuntime.bindBodies(bodyFor: (userId: number) -> Body, loadoutFor: LoadoutSource?)
 	local resolve: LoadoutSource = loadoutFor or MatchService.loadoutFor
 	local function onPlayerAdded(player: Player)
+		-- Copied from StarterPlayer only on join: a player here before the template was installed
+		-- would otherwise respawn wearing their avatar's clothing and accessories.
+		player.CanLoadCharacterAppearance = false
 		InputContexts.build(player, RunService:IsStudio())
 		local function onCharacter(character: Model)
 			local userId = player.UserId

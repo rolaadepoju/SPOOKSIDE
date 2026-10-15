@@ -39,6 +39,9 @@ function CharacterService.installTemplate()
 	if templateReference then
 		return
 	end
+	-- With appearance loading on, Roblox dresses even a StarterCharacter in the player's avatar
+	-- (clothing and accessories over the monster skin). The body is never the avatar.
+	StarterPlayer.LoadCharacterAppearance = false
 	local template = buildTemplate()
 	template.Parent = StarterPlayer
 	local reference = template:Clone()
