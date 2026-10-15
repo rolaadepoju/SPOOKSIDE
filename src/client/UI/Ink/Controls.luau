@@ -300,6 +300,14 @@ function Controls.tab(o: TabOptions): Tab
 		scaled = true,
 	})
 	label.AutomaticSize = Enum.AutomaticSize.X
+	-- A narrow tab (a phone's Hub: four tabs in ~70 px each) drops its icon rather than letting the
+	-- word run past the paper edge. Re-checked only when a size changes.
+	local function fitIcon()
+		local need = label.AbsoluteSize.X + iconHolder.AbsoluteSize.X + list.Padding.Offset
+		iconHolder.Visible = row.AbsoluteSize.X >= need
+	end
+	row:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitIcon)
+	label:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitIcon)
 	local dot = Instance.new("Frame")
 	dot.Name = "NewDot"
 	dot.BorderSizePixel = 0
