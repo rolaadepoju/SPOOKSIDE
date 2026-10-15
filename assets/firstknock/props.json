@@ -1,0 +1,641 @@
+{
+  "kit": "ServerStorage.FirstKnockKit",
+  "builder": "tools/blender/firstknock/build_firstknock_props.py",
+  "source": "art/blender/firstknock/FK_Props.blend",
+  "creator": "RolaWorks (group); import with the 3D Importer, never uploaded by this script",
+  "atlas": {
+    "color": "rbxassetid://110862611782267",
+    "roughness": "rbxassetid://103757705399792",
+    "note": "the Crooked Suburb kit atlas, already uploaded; these meshes use its swatch UVs"
+  },
+  "axes": "Roblox model space: x = -blender x, y = blender z, z = blender y; front -Z",
+  "importRename": "inside each model rename <Model>_<Part> meshes to <Part> (e.g. FK_KnockDoor_Leaf -> Leaf); add each Attachment on its part at the model pivot * fromPivot; set WorldPivot so the Frame's (or first part's) centre sits at boundsCentreFromPivot",
+  "models": {
+    "FK_KnockDoor": {
+      "contract": "Frame + Leaf + PeepSlit; Attachment Hinge on Leaf; pivot = doorway ground centre, front -Z",
+      "parts": {
+        "Frame": {
+          "mesh": "FK_KnockDoor_Frame",
+          "triangles": 1744,
+          "sizeStuds": [
+            12.11,
+            12.96,
+            3.53
+          ],
+          "boundsCentreFromPivot": [
+            -0.052,
+            6.482,
+            -0.732
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "origin": "base",
+          "texture": "atlas"
+        },
+        "Leaf": {
+          "mesh": "FK_KnockDoor_Leaf",
+          "triangles": 1540,
+          "sizeStuds": [
+            7.07,
+            9.95,
+            0.77
+          ],
+          "boundsCentreFromPivot": [
+            0.026,
+            4.952,
+            -0.173
+          ],
+          "originFromPivot": [
+            3.5,
+            0.0,
+            0.0
+          ],
+          "origin": "hinge",
+          "texture": "atlas"
+        },
+        "PeepSlit": {
+          "mesh": "FK_KnockDoor_PeepSlit",
+          "triangles": 68,
+          "sizeStuds": [
+            2.17,
+            0.48,
+            0.12
+          ],
+          "boundsCentreFromPivot": [
+            -0.0,
+            7.6,
+            -0.47
+          ],
+          "originFromPivot": [
+            -0.0,
+            7.6,
+            -0.47
+          ],
+          "origin": "hinge",
+          "texture": "none: the code colours it (dark, then candle Neon)"
+        }
+      },
+      "attachments": {
+        "Hinge": {
+          "part": "Leaf",
+          "fromPivot": [
+            3.5,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "triangles": 3352,
+      "budget": 4000,
+      "export": "art/export/firstknock/FK_KnockDoor.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    "FK_KnockSign": {
+      "contract": "Frame + Board + Notice (Notice front = -Z, the words); pivot = post base, the arm reaches -X",
+      "parts": {
+        "Frame": {
+          "mesh": "FK_KnockSign_Frame",
+          "triangles": 954,
+          "sizeStuds": [
+            5.1,
+            6.54,
+            1.57
+          ],
+          "boundsCentreFromPivot": [
+            -1.617,
+            3.268,
+            -0.021
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "origin": "base",
+          "texture": "atlas"
+        },
+        "Board": {
+          "mesh": "FK_KnockSign_Board",
+          "triangles": 476,
+          "sizeStuds": [
+            3.35,
+            2.2,
+            0.43
+          ],
+          "boundsCentreFromPivot": [
+            -1.75,
+            3.776,
+            0.013
+          ],
+          "originFromPivot": [
+            -1.75,
+            4.85,
+            0.0
+          ],
+          "origin": "hinge",
+          "texture": "atlas"
+        },
+        "Notice": {
+          "mesh": "FK_KnockSign_Notice",
+          "triangles": 12,
+          "sizeStuds": [
+            2.74,
+            1.2,
+            0.1
+          ],
+          "boundsCentreFromPivot": [
+            -1.75,
+            3.57,
+            -0.13
+          ],
+          "originFromPivot": [
+            -1.75,
+            3.57,
+            -0.145
+          ],
+          "origin": "hinge",
+          "texture": "atlas (aged cream card; the code draws the words on its front)"
+        }
+      },
+      "attachments": {},
+      "triangles": 1442,
+      "budget": 2500,
+      "export": "art/export/firstknock/FK_KnockSign.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    "FK_DashGate": {
+      "contract": "LeafL + LeafR; Attachments HingeL, HingeR; pivot = gateway ground centre (in the kit iron arch)",
+      "parts": {
+        "LeafL": {
+          "mesh": "FK_DashGate_LeafL",
+          "triangles": 862,
+          "sizeStuds": [
+            4.28,
+            9.39,
+            1.03
+          ],
+          "boundsCentreFromPivot": [
+            2.261,
+            4.664,
+            -0.114
+          ],
+          "originFromPivot": [
+            4.5,
+            0.0,
+            -0.1
+          ],
+          "origin": "hinge",
+          "texture": "atlas"
+        },
+        "LeafR": {
+          "mesh": "FK_DashGate_LeafR",
+          "triangles": 788,
+          "sizeStuds": [
+            4.3,
+            9.39,
+            0.83
+          ],
+          "boundsCentreFromPivot": [
+            -2.25,
+            4.667,
+            -0.015
+          ],
+          "originFromPivot": [
+            -4.5,
+            0.0,
+            -0.1
+          ],
+          "origin": "hinge",
+          "texture": "atlas"
+        }
+      },
+      "attachments": {
+        "HingeL": {
+          "part": "LeafL",
+          "fromPivot": [
+            4.5,
+            0.0,
+            -0.1
+          ]
+        },
+        "HingeR": {
+          "part": "LeafR",
+          "fromPivot": [
+            -4.5,
+            0.0,
+            -0.1
+          ]
+        }
+      },
+      "triangles": 1650,
+      "budget": 2500,
+      "export": "art/export/firstknock/FK_DashGate.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    "FK_HallGate": {
+      "contract": "LeafL + LeafR; Attachments HingeL, HingeR; pivot = gateway ground centre (in the kit iron arch)",
+      "parts": {
+        "LeafL": {
+          "mesh": "FK_HallGate_LeafL",
+          "triangles": 1202,
+          "sizeStuds": [
+            4.69,
+            9.14,
+            0.3
+          ],
+          "boundsCentreFromPivot": [
+            2.284,
+            4.572,
+            -0.1
+          ],
+          "originFromPivot": [
+            4.5,
+            0.0,
+            -0.1
+          ],
+          "origin": "hinge",
+          "texture": "atlas"
+        },
+        "LeafR": {
+          "mesh": "FK_HallGate_LeafR",
+          "triangles": 1202,
+          "sizeStuds": [
+            4.69,
+            9.14,
+            0.3
+          ],
+          "boundsCentreFromPivot": [
+            -2.284,
+            4.572,
+            -0.1
+          ],
+          "originFromPivot": [
+            -4.5,
+            0.0,
+            -0.1
+          ],
+          "origin": "hinge",
+          "texture": "atlas"
+        }
+      },
+      "attachments": {
+        "HingeL": {
+          "part": "LeafL",
+          "fromPivot": [
+            4.5,
+            0.0,
+            -0.1
+          ]
+        },
+        "HingeR": {
+          "part": "LeafR",
+          "fromPivot": [
+            -4.5,
+            0.0,
+            -0.1
+          ]
+        }
+      },
+      "triangles": 2404,
+      "budget": 2500,
+      "export": "art/export/firstknock/FK_HallGate.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    "FK_ArenaGate": {
+      "contract": "LeafL + LeafR; Attachments HingeL, HingeR; pivot = gateway ground centre (in the kit iron arch)",
+      "parts": {
+        "LeafL": {
+          "mesh": "FK_ArenaGate_LeafL",
+          "triangles": 1050,
+          "sizeStuds": [
+            3.7,
+            9.14,
+            0.3
+          ],
+          "boundsCentreFromPivot": [
+            1.779,
+            4.568,
+            -0.1
+          ],
+          "originFromPivot": [
+            3.5,
+            0.0,
+            -0.1
+          ],
+          "origin": "hinge",
+          "texture": "atlas"
+        },
+        "LeafR": {
+          "mesh": "FK_ArenaGate_LeafR",
+          "triangles": 1050,
+          "sizeStuds": [
+            3.7,
+            9.14,
+            0.3
+          ],
+          "boundsCentreFromPivot": [
+            -1.779,
+            4.568,
+            -0.1
+          ],
+          "originFromPivot": [
+            -3.5,
+            0.0,
+            -0.1
+          ],
+          "origin": "hinge",
+          "texture": "atlas"
+        }
+      },
+      "attachments": {
+        "HingeL": {
+          "part": "LeafL",
+          "fromPivot": [
+            3.5,
+            0.0,
+            -0.1
+          ]
+        },
+        "HingeR": {
+          "part": "LeafR",
+          "fromPivot": [
+            -3.5,
+            0.0,
+            -0.1
+          ]
+        }
+      },
+      "triangles": 2100,
+      "budget": 2500,
+      "export": "art/export/firstknock/FK_ArenaGate.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    "FK_TownGate": {
+      "contract": "Frame + LeafL + LeafR; Attachments HingeL on LeafL, HingeR on LeafR; pivot = gateway ground centre, front -Z",
+      "parts": {
+        "Frame": {
+          "mesh": "FK_TownGate_Frame",
+          "triangles": 1918,
+          "sizeStuds": [
+            15.42,
+            14.34,
+            3.19
+          ],
+          "boundsCentreFromPivot": [
+            -0.0,
+            7.171,
+            -0.026
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "origin": "base",
+          "texture": "atlas"
+        },
+        "LeafL": {
+          "mesh": "FK_TownGate_LeafL",
+          "triangles": 1292,
+          "sizeStuds": [
+            4.54,
+            9.66,
+            0.42
+          ],
+          "boundsCentreFromPivot": [
+            2.268,
+            5.33,
+            -0.028
+          ],
+          "originFromPivot": [
+            4.5,
+            0.0,
+            -0.1
+          ],
+          "origin": "hinge",
+          "texture": "atlas"
+        },
+        "LeafR": {
+          "mesh": "FK_TownGate_LeafR",
+          "triangles": 1292,
+          "sizeStuds": [
+            4.54,
+            9.66,
+            0.42
+          ],
+          "boundsCentreFromPivot": [
+            -2.268,
+            5.33,
+            -0.028
+          ],
+          "originFromPivot": [
+            -4.5,
+            0.0,
+            -0.1
+          ],
+          "origin": "hinge",
+          "texture": "atlas"
+        }
+      },
+      "attachments": {
+        "HingeL": {
+          "part": "LeafL",
+          "fromPivot": [
+            4.5,
+            0.0,
+            -0.1
+          ]
+        },
+        "HingeR": {
+          "part": "LeafR",
+          "fromPivot": [
+            -4.5,
+            0.0,
+            -0.1
+          ]
+        }
+      },
+      "triangles": 4502,
+      "budget": 5000,
+      "export": "art/export/firstknock/FK_TownGate.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    "FK_NameBoard": {
+      "contract": "Frame + Face (Face front = -Z, the words); pivot = the board's centre, front -Z",
+      "parts": {
+        "Frame": {
+          "mesh": "FK_NameBoard_Frame",
+          "triangles": 1276,
+          "sizeStuds": [
+            8.0,
+            4.55,
+            0.59
+          ],
+          "boundsCentreFromPivot": [
+            -0.0,
+            0.979,
+            -0.055
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "origin": "centre",
+          "texture": "atlas"
+        },
+        "Face": {
+          "mesh": "FK_NameBoard_Face",
+          "triangles": 44,
+          "sizeStuds": [
+            7.1,
+            1.95,
+            0.08
+          ],
+          "boundsCentreFromPivot": [
+            -0.0,
+            0.0,
+            -0.19
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            -0.19
+          ],
+          "origin": "centre",
+          "texture": "atlas"
+        }
+      },
+      "attachments": {},
+      "triangles": 1320,
+      "budget": 2500,
+      "export": "art/export/firstknock/FK_NameBoard.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    "FK_Plinth": {
+      "contract": "Plinth; pivot = ground centre (top at 1.2, the display monster stands on it)",
+      "parts": {
+        "Plinth": {
+          "mesh": "FK_Plinth_Plinth",
+          "triangles": 1356,
+          "sizeStuds": [
+            6.65,
+            1.4,
+            6.29
+          ],
+          "boundsCentreFromPivot": [
+            -0.152,
+            0.702,
+            -0.144
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "origin": "base",
+          "texture": "atlas"
+        }
+      },
+      "attachments": {},
+      "triangles": 1356,
+      "budget": 2500,
+      "export": "art/export/firstknock/FK_Plinth.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    "FK_HeroBell": {
+      "contract": "Frame + Yoke + Bell; Attachment Axle on Bell (the bell and yoke swing about local X); pivot = ground centre, front -Z",
+      "parts": {
+        "Frame": {
+          "mesh": "FK_HeroBell_Frame",
+          "triangles": 980,
+          "sizeStuds": [
+            8.71,
+            10.88,
+            3.11
+          ],
+          "boundsCentreFromPivot": [
+            -0.0,
+            5.44,
+            0.014
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "origin": "base",
+          "texture": "atlas"
+        },
+        "Yoke": {
+          "mesh": "FK_HeroBell_Yoke",
+          "triangles": 184,
+          "sizeStuds": [
+            5.0,
+            1.37,
+            0.95
+          ],
+          "boundsCentreFromPivot": [
+            -0.0,
+            8.288,
+            0.0
+          ],
+          "originFromPivot": [
+            -0.0,
+            8.4,
+            0.0
+          ],
+          "origin": "hinge",
+          "texture": "atlas"
+        },
+        "Bell": {
+          "mesh": "FK_HeroBell_Bell",
+          "triangles": 1076,
+          "sizeStuds": [
+            3.56,
+            3.2,
+            3.52
+          ],
+          "boundsCentreFromPivot": [
+            -0.0,
+            6.682,
+            0.0
+          ],
+          "originFromPivot": [
+            -0.0,
+            8.4,
+            0.0
+          ],
+          "origin": "hinge",
+          "texture": "atlas"
+        }
+      },
+      "attachments": {
+        "Axle": {
+          "part": "Bell",
+          "fromPivot": [
+            -0.0,
+            8.4,
+            0.0
+          ]
+        }
+      },
+      "triangles": 2240,
+      "budget": 2500,
+      "export": "art/export/firstknock/FK_HeroBell.fbx",
+      "problems": [],
+      "result": "PASS"
+    }
+  }
+}

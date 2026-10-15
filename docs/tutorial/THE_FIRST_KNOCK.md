@@ -65,13 +65,52 @@ The First Knock is SPOOKSIDE's first-time player experience. It is a short, worl
 - **The confirmation:** CHOOSE at a door (the CHOOSE button, or Grab at a display) never picks by itself: the server only publishes an `offer` (`FirstKnockService`, view `offer`/`offerSeq`), the client asks "START WITH GHOST?", and only YES sends `tutorial.pickMonster`. The starter is worn when the attack lesson begins. This is the one confirmation in the tutorial, because the choice is permanent.
 - **Server authority:** every step is observed on the server (`FirstKnockObserver`) from the real simulation. The client only presents.
 
+## Art (`ServerStorage.FirstKnockKit`)
+
+The world is the Crooked Suburb kit (`MapKit`, `MapKit2`) plus the tutorial's own hero props, authored in Blender by `tools/blender/firstknock/build_firstknock_props.py` (background Blender only: `blender -b --factory-startup --python tools/blender/firstknock/build_firstknock_props.py`). They reuse the kit atlas (colour 110862611782267, roughness 103757705399792), so only meshes are new. Manifest: `assets/firstknock/props.json`. Source: `art/blender/firstknock/FK_Props.blend`. FBX: `art/export/firstknock/` (gitignored, regenerated). Review stills: `docs/art/review/firstknock/`. Design sheet: `docs/art/reference/FirstKnockProps_DesignSheet.png`.
+
+`Tutorial/FirstKnockWorld` asks `Maps/PropKit` for each model. A model that is missing, or that lacks a required part or attachment, is refused with one warning, and the TEMP stand-in (same names, `TempArt` attribute) is built instead. Nothing breaks before the import.
+
+| Model | Parts (Attachments) | Replaces | Tris | Status |
+|---|---|---|---|---|
+| `FK_KnockDoor` | `Frame`, `Leaf`, `PeepSlit` (`Hinge` on Leaf) | `TEMP_GateLeaves_Door`, the TEMP posts and lintel | 3352 | Blender done, not imported |
+| `FK_KnockSign` | `Frame`, `Board`, `Notice` | kit `CS_Sign_Crooked` + board, `TEMP_SignNotice` | 1442 | Blender done, not imported |
+| `FK_DashGate` | `LeafL`, `LeafR` (`HingeL`, `HingeR`) | `TEMP_GateLeaves_Dash` (kit iron arch stays) | 1650 | Blender done, not imported |
+| `FK_HallGate` | `LeafL`, `LeafR` (`HingeL`, `HingeR`) | `TEMP_GateLeaves_Hall` (kit iron arch stays) | 2404 | Blender done, not imported |
+| `FK_ArenaGate` | `LeafL`, `LeafR` (`HingeL`, `HingeR`) | `TEMP_GateLeaves_Arena` (kit iron arch stays) | 2100 | Blender done, not imported |
+| `FK_TownGate` | `Frame`, `LeafL`, `LeafR` (`HingeL`, `HingeR`) | `TEMP_GateLeaves_Exit` and its kit iron arch | 4502 | Blender done, not imported |
+| `FK_NameBoard` | `Frame`, `Face` | `TEMP_NameBoard_*` (×4) | 1320 | Blender done, not imported |
+| `FK_Plinth` | `Plinth` | `TEMP_Plinth_*` (×4); an invisible drum keeps the collision | 1356 | Blender done, not imported |
+| `FK_HeroBell` | `Frame`, `Yoke`, `Bell` (`Axle` on Bell) | new: a bell frame beside the ring (`FirstKnockLayout.BELL_STAND`), swung when the final test ends | 2240 | Blender done, not imported |
+| `TEMP_FarGround` | — | the dark plane past the woods | — | TEMP_ART, no asset planned |
+
+How the code uses each part:
+
+- **Door.** The door faces the lane. The Frame stays as art. The Leaf and PeepSlit move into `Gates/GateLeaves_Door`, and the Leaf gets the `Hinge` attribute: the Hinge attachment's world position, with no rotation. The client rattles the leaf and swings it open as before. PeepSlit carries no texture: the server makes it dark, and when the door answers the client turns it to candle Neon and raises its `SlitGlow` light.
+- **Sign.** The Frame stays as art. Board and Notice form the tagged `SignBoard` model, which the client turns 180° about its centre. The client writes "NEW MONSTER? KNOCK." on the Notice's front face (−Z).
+- **Gates.** Each leaf becomes a `LeftLeaf`/`RightLeaf` model with `Side` and `Hinge` attributes, so the client's swing code is unchanged. The front (−Z) faces the arriving player. A gate model with a `Frame` replaces the kit iron arch.
+- **Name boards.** The client writes the monster's name on the `Face` part, which is tagged `FirstKnockDisplay` and carries the board light.
+- **Bell.** The model is tagged `FirstKnockBell`. When `BellAt` is set, the client swings every part but the Frame about the `Axle` (`Cinematic/BellSwing`; skipped under Reduced Motion).
+
+**Import (needs the user; nothing is uploaded by these scripts):**
+
+1. In Studio, open the 3D Importer and import each `art/export/firstknock/FK_*.fbx` as a Model, with creator **RolaWorks** (group 446344096).
+2. Inside each model, rename the meshes `<Model>_<Part>` → `<Part>` (for example `FK_KnockDoor_Leaf` → `Leaf`).
+3. Give every MeshPart the kit's SurfaceAppearance (ColorMap 110862611782267, RoughnessMap 103757705399792), except `PeepSlit` (the code strips it anyway).
+4. Set each model's WorldPivot so that every part's centre sits at the manifest's `boundsCentreFromPivot`: the doorway, gateway or post base on the ground, front −Z.
+5. Add each Attachment named in the manifest (`Hinge`, `HingeL`, `HingeR`, `Axle`) on its part, at the model pivot × `fromPivot`.
+6. Put the models in a Folder `ServerStorage.FirstKnockKit`. Copy `FK_HeroBell` into `ServerStorage.YardKit` as `YARD_HeroBell` (THE YARD's bell; no new meshes).
+7. Extract them with `node tools/roblox/extract-skin-templates.mjs --from ServerStorage/FirstKnockKit <place.rbxlx> assets/firstknock/kit FK_KnockDoor …`, then map `ServerStorage.FirstKnockKit` → `assets/firstknock/kit` in `default.project.json`. It is not mapped yet, because the folder does not exist.
+
+The build log says `[FirstKnock] world built: … N TEMP pieces, kits present, FirstKnockKit present|missing`. With every model imported, the only TEMP piece left is `TEMP_FarGround`.
+
 ## Code map
 
 | Area | Modules |
 |---|---|
 | Shared, pure (headless specs) | `Tutorial/FirstKnockFlow`, `FirstKnockLayout`, `DashGate`, `FirstKnockObserver`, `FirstKnockAudio` (11 hooks, no SoundIds); `UX/FirstKnockView`; `UX/UiLayout.firstKnock`; `Onboarding/Onboarding`; `Economy/TutorialRewardConfig` |
-| Server | `Tutorial/FirstKnockWorld` (Crooked Suburb kit via `Maps/KitPlacer`), `FirstKnockService` (the run, stages, gates, displays), `TutorialSessions` (sessions, reward, transfer); `Platform/Handlers/TutorialHandlers`; `GameplaySystem` starts the service when `PlaceDirectory.runsTutorial` |
-| Client | `UI/Screens/TutorialScreens` (slip, stamps, reward sheet, gate notice, travel card); `Presentation/Cinematic/FirstKnockPresentation` (gates, lanterns, sign, name boards, bell, audio hooks); the hero pumpkin via `Presentation/Objective/PumpkinPresenter` ([hero-pumpkin](../art/objective/hero-pumpkin.md)) |
+| Server | `Tutorial/FirstKnockWorld` (Crooked Suburb kit via `Maps/KitPlacer`, hero props via `Maps/PropKit`), `FirstKnockService` (the run, stages, gates, displays), `TutorialSessions` (sessions, reward, transfer); `Platform/Handlers/TutorialHandlers`; `GameplaySystem` starts the service when `PlaceDirectory.runsTutorial` |
+| Client | `UI/Screens/TutorialScreens` (slip, stamps, reward sheet, gate notice, travel card); `Presentation/Cinematic/FirstKnockPresentation` (gates, lanterns, sign, name boards, bell, audio hooks), `Cinematic/BellSwing`; the hero pumpkin via `Presentation/Objective/PumpkinPresenter` ([hero-pumpkin](../art/objective/hero-pumpkin.md)) |
 | Dev | `/spk tutorial-status`, `/spk tutorial-reset`, `/spk tutorial-complete` (`Server/Profile/DevTutorialProfile`); `/spk test-level2`, `test-level3`, `test-level4` (`Server/Profile/DevLevelProfile`) for the roster unlocks after the tutorial. Changes are allowed only in Studio memory profiles, or on the private dev universe in the `dev` scope for an allow-listed developer. |
 | Specs | `tests/FirstKnock.spec.luau`, plus the routing, profile and progression specs |
 
@@ -97,4 +136,5 @@ In Studio the cross-place teleport fails ("Request Context Failure"), as Studio 
 
 - the live Router → Tutorial → Beginner teleports and the live dev commands (these need the published private places);
 - a physical controller;
-- the hero pumpkin mesh in-engine (it needs upload approval).
+- the hero pumpkin mesh in-engine (it needs upload approval);
+- the FirstKnockKit props in-engine: they are authored and exported, but not imported. The kit-art code path (door, sign, gates, boards, plinths, bell swing) has not run in Studio. The TEMP path is unchanged in behaviour, but this change has not been replayed in Studio either.

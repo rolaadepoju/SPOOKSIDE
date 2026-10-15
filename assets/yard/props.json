@@ -1,0 +1,268 @@
+{
+  "kit": "ServerStorage.YardKit",
+  "builder": "tools/blender/yard/build_yard_props.py",
+  "source": "art/blender/yard/YARD_Props.blend",
+  "creator": "RolaWorks (group); import with the 3D Importer, never uploaded by this script",
+  "atlas": {
+    "color": "rbxassetid://110862611782267",
+    "roughness": "rbxassetid://103757705399792",
+    "note": "the Crooked Suburb kit atlas, already uploaded; these meshes use its swatch UVs"
+  },
+  "axes": "Roblox model space: x = -blender x, y = blender z, z = blender y; front -Z",
+  "importRename": "inside each model rename <Model>_<Part> meshes to <Part> (e.g. YARD_Candle_Wax -> Wax); add each Attachment on its part at the model pivot * fromPivot; set WorldPivot so each part's centre sits at boundsCentreFromPivot",
+  "models": {
+    "YARD_HeroBell": {
+      "contract": "a copy of FirstKnockKit.FK_HeroBell renamed YARD_HeroBell (Frame + Yoke + Bell; Attachment Axle on Bell); no new meshes",
+      "reuses": "assets/firstknock/props.json#FK_HeroBell"
+    },
+    "YARD_Plaque": {
+      "contract": "Frame + Plaque (Plaque front = -Z, the words); pivot = the plaque's centre, front -Z",
+      "parts": {
+        "Frame": {
+          "mesh": "YARD_Plaque_Frame",
+          "triangles": 868,
+          "sizeStuds": [
+            6.79,
+            2.83,
+            1.21
+          ],
+          "boundsCentreFromPivot": [
+            -0.0,
+            0.314,
+            0.361
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "origin": "centre",
+          "texture": "atlas"
+        },
+        "Plaque": {
+          "mesh": "YARD_Plaque_Plaque",
+          "triangles": 44,
+          "sizeStuds": [
+            5.7,
+            1.5,
+            0.08
+          ],
+          "boundsCentreFromPivot": [
+            -0.0,
+            0.0,
+            -0.15
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            -0.15
+          ],
+          "origin": "centre",
+          "texture": "atlas"
+        }
+      },
+      "attachments": {},
+      "triangles": 912,
+      "budget": 2500,
+      "export": "art/export/yard/YARD_Plaque.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    "YARD_Candle": {
+      "contract": "Wax + FlameCup; Attachment Flame (the light); pivot = ground centre",
+      "parts": {
+        "Wax": {
+          "mesh": "YARD_Candle_Wax",
+          "triangles": 476,
+          "sizeStuds": [
+            0.53,
+            1.27,
+            0.57
+          ],
+          "boundsCentreFromPivot": [
+            -0.0,
+            0.635,
+            0.004
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "origin": "base",
+          "texture": "atlas"
+        },
+        "FlameCup": {
+          "mesh": "YARD_Candle_FlameCup",
+          "triangles": 128,
+          "sizeStuds": [
+            0.34,
+            0.35,
+            0.32
+          ],
+          "boundsCentreFromPivot": [
+            -0.0,
+            1.345,
+            0.0
+          ],
+          "originFromPivot": [
+            -0.0,
+            1.22,
+            0.0
+          ],
+          "origin": "hinge",
+          "texture": "none: the code colours it (dim or awake candle Neon)"
+        }
+      },
+      "attachments": {
+        "Flame": {
+          "part": "FlameCup",
+          "fromPivot": [
+            -0.0,
+            1.34,
+            0.0
+          ]
+        }
+      },
+      "triangles": 604,
+      "budget": 2500,
+      "export": "art/export/yard/YARD_Candle.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    "YARD_KeepGate": {
+      "contract": "LeafL + LeafR; Attachments HingeL, HingeR; pivot = gateway ground centre, front -Z (the Yard side)",
+      "parts": {
+        "LeafL": {
+          "mesh": "YARD_KeepGate_LeafL",
+          "triangles": 1146,
+          "sizeStuds": [
+            5.5,
+            8.72,
+            0.34
+          ],
+          "boundsCentreFromPivot": [
+            2.402,
+            4.736,
+            0.0
+          ],
+          "originFromPivot": [
+            5.0,
+            0.0,
+            0.0
+          ],
+          "origin": "hinge",
+          "texture": "atlas"
+        },
+        "LeafR": {
+          "mesh": "YARD_KeepGate_LeafR",
+          "triangles": 1146,
+          "sizeStuds": [
+            5.5,
+            8.73,
+            0.34
+          ],
+          "boundsCentreFromPivot": [
+            -2.402,
+            4.729,
+            0.0
+          ],
+          "originFromPivot": [
+            -5.0,
+            0.0,
+            0.0
+          ],
+          "origin": "hinge",
+          "texture": "atlas"
+        }
+      },
+      "attachments": {
+        "HingeL": {
+          "part": "LeafL",
+          "fromPivot": [
+            5.0,
+            0.0,
+            0.0
+          ]
+        },
+        "HingeR": {
+          "part": "LeafR",
+          "fromPivot": [
+            -5.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "triangles": 2292,
+      "budget": 2500,
+      "export": "art/export/yard/YARD_KeepGate.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    "YARD_LockBar": {
+      "contract": "LockBar; pivot = the bar's centre (the code places and tilts it)",
+      "parts": {
+        "LockBar": {
+          "mesh": "YARD_LockBar_LockBar",
+          "triangles": 510,
+          "sizeStuds": [
+            6.21,
+            1.29,
+            0.86
+          ],
+          "boundsCentreFromPivot": [
+            -0.023,
+            -0.268,
+            -0.08
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "origin": "centre",
+          "texture": "atlas"
+        }
+      },
+      "attachments": {},
+      "triangles": 510,
+      "budget": 2500,
+      "export": "art/export/yard/YARD_LockBar.fbx",
+      "problems": [],
+      "result": "PASS"
+    },
+    "YARD_DisplayStep": {
+      "contract": "Step; pivot = ground centre (top at 1.0)",
+      "parts": {
+        "Step": {
+          "mesh": "YARD_DisplayStep_Step",
+          "triangles": 428,
+          "sizeStuds": [
+            5.41,
+            1.14,
+            6.14
+          ],
+          "boundsCentreFromPivot": [
+            0.111,
+            0.568,
+            0.199
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "origin": "base",
+          "texture": "atlas"
+        }
+      },
+      "attachments": {},
+      "triangles": 428,
+      "budget": 2500,
+      "export": "art/export/yard/YARD_DisplayStep.fbx",
+      "problems": [],
+      "result": "PASS"
+    }
+  }
+}

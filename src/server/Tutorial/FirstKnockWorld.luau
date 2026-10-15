@@ -2,20 +2,27 @@
 -- Builds The First Knock's world into workspace.Map from Shared/Tutorial/FirstKnockLayout
 -- (docs/tutorial/THE_FIRST_KNOCK.md). Collision and art stay separate (Maps/MapVisuals): every
 -- bound and gate is an invisible collider; the look is the imported Crooked Suburb Blender kit
--- (Maps/KitPlacer) plus a few marked TEMP pieces where no Blender asset exists yet:
+-- (Maps/KitPlacer) plus the tutorial's own hero props from ServerStorage.FirstKnockKit
+-- (tools/blender/firstknock/build_firstknock_props.py, assets/firstknock/props.json). Until a prop
+-- is imported (or when its template is refused: Maps/PropKit), a TEMP stand-in with the same names
+-- is built instead:
 --
---   TEMP_KnockDoor        the door leaf, its knocker and its peep slit     FINAL_BLENDER_ASSET_REQUIRED
---   TEMP_GateLeaves_*     iron gate leaves in the kit's iron arches        FINAL_BLENDER_ASSET_REQUIRED
---   TEMP_Plinth_*         the Monster Hall display plinths                 FINAL_BLENDER_ASSET_REQUIRED
---   TEMP_NameBoard_*      the display name boards (text drawn by the client) FINAL_BLENDER_ASSET_REQUIRED
---   TEMP_SignNotice       the paper notice on the crooked sign's back      FINAL_BLENDER_ASSET_REQUIRED
---   TEMP_FarGround        a dark plane past the woods                      TEMP_ART
+--   FK_KnockDoor    Frame, Leaf, PeepSlit; Attachment Hinge    TEMP_GateLeaves_Door + door posts
+--   FK_KnockSign    Frame, Board, Notice                       kit CS_Sign_Crooked + TEMP_SignNotice
+--   FK_DashGate     LeafL, LeafR; HingeL, HingeR               TEMP_GateLeaves_Dash
+--   FK_HallGate     LeafL, LeafR; HingeL, HingeR               TEMP_GateLeaves_Hall
+--   FK_ArenaGate    LeafL, LeafR; HingeL, HingeR               TEMP_GateLeaves_Arena
+--   FK_TownGate     Frame, LeafL, LeafR; HingeL, HingeR        kit iron arch + TEMP_GateLeaves_Exit
+--   FK_NameBoard    Frame, Face                                TEMP_NameBoard_*
+--   FK_Plinth       Plinth                                     TEMP_Plinth_*
+--   FK_HeroBell     Frame, Yoke, Bell; Attachment Axle         none (the kit tower's own bell)
+--   TEMP_FarGround  a dark plane past the woods                TEMP_ART (no asset planned)
 --
--- Every TEMP piece carries a `TempArt` attribute saying what replaces it. Gate leaves and the door
--- are animated by the client (Presentation/Cinematic/FirstKnockPresentation) from the state the
--- server publishes on the map's `FirstKnock` folder; the server only switches the colliders.
+-- Every TEMP piece carries a `TempArt` attribute saying what replaces it. Gate leaves, the door,
+-- the sign and the bell are animated by the client (Presentation/Cinematic/FirstKnockPresentation)
+-- from the state the server publishes on the map's `FirstKnock` folder; the server only switches
+-- the colliders.
 
-local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
@@ -25,14 +32,25 @@ local Maps = script.Parent.Parent.Maps
 local KitPlacer = require(Maps.KitPlacer)
 local MapEnvironment = require(Maps.MapEnvironment)
 local MapVisuals = require(Maps.MapVisuals)
+local PropKit = require(Maps.PropKit)
 
 local FirstKnockWorld = {}
 
 FirstKnockWorld.MAP_ID = "first_knock"
+FirstKnockWorld.KIT = "FirstKnockKit" -- ServerStorage.FirstKnockKit (the Blender hero props)
 FirstKnockWorld.STATE = "FirstKnock" -- the folder of published world state under the map
 FirstKnockWorld.GATE_TAG = "FirstKnockGate"
 FirstKnockWorld.LANTERN_TAG = "FirstKnockLantern"
 FirstKnockWorld.DISPLAY_TAG = "FirstKnockDisplay"
+FirstKnockWorld.BELL_TAG = "FirstKnockBell"
+-- The FirstKnockKit model each gate's art comes from.
+FirstKnockWorld.GATE_ART = table.freeze({
+	Door = "FK_KnockDoor",
+	Dash = "FK_DashGate",
+	Hall = "FK_HallGate",
+	Arena = "FK_ArenaGate",
+	Exit = "FK_TownGate",
+} :: { [string]: string })
 
 export type Gate = {
 	id: string,
@@ -54,6 +72,7 @@ local WOOD = Color3.fromRGB(70, 50, 46)
 local STONE = Color3.fromRGB(84, 80, 96)
 local CARD = Color3.fromRGB(196, 182, 156) -- matte notice card (never blown out by a lantern)
 local CANDLE = Color3.fromRGB(255, 186, 102)
+local SLIT_DARK = Color3.fromRGB(28, 22, 30) -- the eye slit before the door answers
 
 local function v(point: Layout.Point, lift: number?): Vector3
 	return Vector3.new(point.x, point.y + (lift or 0), point.z)
@@ -140,7 +159,7 @@ function FirstKnockWorld.build(): World
 		p.CanCollide = false
 		p.CanQuery = false
 		p.CanTouch = false
-		p:SetAttribute("TempArt", replacement)
+		p:SetAttribute("TempArt", string.sub(replacement, 1, 50)) -- string attributes stop at 50
 		return p
 	end
 
@@ -332,16 +351,116 @@ function FirstKnockWorld.build(): World
 		lantern(spot[1], spot[2], 0, spot[3], "Path" .. i)
 	end
 
-	-- Gates: a kit iron arch (or the knock door's frame), TEMP leaves, one collider ---------------
+	-- FirstKnockKit (Blender hero props), each with a TEMP stand-in of the same names ------------
+	local propKit = PropKit.new(FirstKnockWorld.KIT, "FirstKnock")
+
+	-- The eye slit's light, dark until the door answers (the client lights the slit and the light).
+	local function slitGlow(slit: BasePart)
+		local glow = Instance.new("PointLight")
+		glow.Name = "SlitGlow"
+		glow.Color = CANDLE
+		glow.Range = 9
+		glow.Brightness = 0
+		glow.Shadows = false
+		glow.Parent = slit
+	end
+
+	-- FK_KnockDoor: the frame stays as art; the leaf and the slit go into `leaves` (the client turns
+	-- every part there about the leaf's `Hinge` attribute, a world CFrame with no rotation).
+	local function knockDoorArt(leaves: Model, z: number): boolean
+		local model = propKit.clone(
+			FirstKnockWorld.GATE_ART.Door,
+			{ "Frame", "Leaf", "PeepSlit" },
+			{
+				"Hinge",
+			}
+		)
+		if not model then
+			return false
+		end
+		-- The door's front (local -Z) faces the lane (+Z); its hinge lands on the lane's left (-X).
+		model:PivotTo(CFrame.new(0, P, z) * CFrame.Angles(0, math.pi, 0))
+		local leaf = model:FindFirstChild("Leaf") :: BasePart
+		local slit = model:FindFirstChild("PeepSlit") :: BasePart
+		local hinge = model:FindFirstChild("Hinge", true) :: Attachment
+		leaf:SetAttribute("Hinge", CFrame.new(hinge.WorldPosition))
+		PropKit.glow(slit, SLIT_DARK, false)
+		slitGlow(slit)
+		for _, child in model:GetChildren() do
+			if child:IsA("BasePart") and child.Name ~= "Frame" then
+				child.Parent = leaves
+			end
+		end
+		model.Name = "KnockDoor"
+		MapVisuals.prepare(model, true)
+		model.Parent = art
+		return true
+	end
+
+	-- A two-leaf FirstKnockKit gate: each leaf becomes a LeftLeaf/RightLeaf model with the `Side`
+	-- and `Hinge` attributes the client reads. Returns whether it was used and whether it brought
+	-- its own frame (then no kit iron arch is placed).
+	local function gateArt(id: string, leaves: Model, z: number): (boolean, boolean)
+		local model = propKit.clone(
+			FirstKnockWorld.GATE_ART[id],
+			{ "LeafL", "LeafR" },
+			{ "HingeL", "HingeR" }
+		)
+		if not model then
+			return false, false
+		end
+		-- Front (local -Z) toward the arriving player (+Z).
+		local centre = CFrame.new(0, P, z) * CFrame.Angles(0, math.pi, 0)
+		model:PivotTo(centre)
+		for _, pair in { { "LeafL", "HingeL" }, { "LeafR", "HingeR" } } do
+			local leafPart = model:FindFirstChild(pair[1]) :: BasePart
+			local hinge = model:FindFirstChild(pair[2], true) :: Attachment
+			local at = hinge.WorldPosition
+			local side = if at.X < centre.Position.X then -1 else 1
+			local leaf = Instance.new("Model")
+			leaf.Name = if side < 0 then "LeftLeaf" else "RightLeaf"
+			leaf:SetAttribute("Side", side)
+			leaf:SetAttribute("Hinge", CFrame.new(at))
+			leafPart.Parent = leaf
+			leaf.Parent = leaves
+		end
+		if model:FindFirstChild("Frame") then
+			model.Name = "Gate_" .. id
+			MapVisuals.prepare(model, false)
+			model.Parent = art
+			return true, true
+		end
+		model:Destroy()
+		return true, false
+	end
+
+	-- Gates: art leaves (or TEMP leaves) in a kit iron arch or their own frame, one collider ------
 	local gates: { [string]: Gate } = {}
 	local function gate(id: string, z: number, width: number, height: number, door: boolean): Gate
 		local leaves = Instance.new("Model")
-		leaves.Name = "TEMP_GateLeaves_" .. id
+		leaves.Name = "GateLeaves_" .. id
 		leaves:SetAttribute("GateId", id)
-		leaves:SetAttribute("TempArt", id .. " gate leaves: FINAL_BLENDER_ASSET_REQUIRED")
 		leaves:AddTag(FirstKnockWorld.GATE_TAG)
 		local half = width / 2
+		local fromArt, ownFrame = false, false
 		if door then
+			fromArt = knockDoorArt(leaves, z)
+		else
+			fromArt, ownFrame = gateArt(id, leaves, z)
+			if not ownFrame then
+				-- Scaled up so the default camera passes under the crown lantern, never through it.
+				kit("CS_IronArch", yawAt(0, z, 0), "Arch_" .. id, { scale = 1.3 })
+			end
+		end
+		local replacement = id
+			.. " gate: FirstKnockKit."
+			.. FirstKnockWorld.GATE_ART[id]
+			.. " (Blender)"
+		if not fromArt then
+			leaves.Name = "TEMP_GateLeaves_" .. id
+			leaves:SetAttribute("TempArt", string.sub(replacement, 1, 50)) -- string attributes stop at 50
+		end
+		if not fromArt and door then
 			-- One wooden leaf hinged on the left, a knocker ring, a peep slit that lights up.
 			local hinge = CFrame.new(-half, P, z)
 			local leaf = tempPart(
@@ -351,7 +470,7 @@ function FirstKnockWorld.build(): World
 				WOOD,
 				Enum.Material.Wood,
 				leaves,
-				"knock door: FINAL_BLENDER_ASSET_REQUIRED"
+				replacement
 			)
 			leaf:SetAttribute("Hinge", hinge)
 			for i = 1, 3 do
@@ -362,7 +481,7 @@ function FirstKnockWorld.build(): World
 					IRON,
 					Enum.Material.Metal,
 					leaves,
-					"knock door: FINAL_BLENDER_ASSET_REQUIRED"
+					replacement
 				)
 			end
 			local knocker = tempPart(
@@ -372,25 +491,19 @@ function FirstKnockWorld.build(): World
 				IRON,
 				Enum.Material.Metal,
 				leaves,
-				"knock door: FINAL_BLENDER_ASSET_REQUIRED"
+				replacement
 			)
 			knocker.Shape = Enum.PartType.Cylinder
 			local slit = tempPart(
 				"PeepSlit",
 				Vector3.new(2.2, 0.35, 0.7),
 				hinge * CFrame.new(half, height * 0.78, 0.05),
-				Color3.fromRGB(28, 22, 30),
+				SLIT_DARK,
 				Enum.Material.SmoothPlastic,
 				leaves,
-				"knock door: FINAL_BLENDER_ASSET_REQUIRED"
+				replacement
 			)
-			local glow = Instance.new("PointLight")
-			glow.Name = "SlitGlow"
-			glow.Color = CANDLE
-			glow.Range = 9
-			glow.Brightness = 0
-			glow.Shadows = false
-			glow.Parent = slit
+			slitGlow(slit)
 			-- The frame: two crooked posts and a lintel (the house walls hide the rest).
 			for _, side in { -1, 1 } do
 				tempPart(
@@ -401,7 +514,7 @@ function FirstKnockWorld.build(): World
 					WOOD,
 					Enum.Material.Wood,
 					temp,
-					"knock door frame: FINAL_BLENDER_ASSET_REQUIRED"
+					replacement
 				)
 			end
 			tempPart(
@@ -411,11 +524,9 @@ function FirstKnockWorld.build(): World
 				WOOD,
 				Enum.Material.Wood,
 				temp,
-				"knock door frame: FINAL_BLENDER_ASSET_REQUIRED"
+				replacement
 			)
-		else
-			-- Scaled up so the default camera passes under the crown lantern, never through it.
-			kit("CS_IronArch", yawAt(0, z, 0), "Arch_" .. id, { scale = 1.3 })
+		elseif not fromArt then
 			for _, side in { -1, 1 } do
 				local hinge = CFrame.new(side * half, P, z)
 				local leaf = Instance.new("Model")
@@ -432,7 +543,7 @@ function FirstKnockWorld.build(): World
 						IRON,
 						Enum.Material.Metal,
 						leaf,
-						id .. " gate leaves: FINAL_BLENDER_ASSET_REQUIRED"
+						replacement
 					)
 					bar.CastShadow = true
 				end
@@ -444,7 +555,7 @@ function FirstKnockWorld.build(): World
 						IRON,
 						Enum.Material.Metal,
 						leaf,
-						id .. " gate leaves: FINAL_BLENDER_ASSET_REQUIRED"
+						replacement
 					)
 				end
 				leaf.Parent = leaves
@@ -491,42 +602,57 @@ function FirstKnockWorld.build(): World
 
 	kit("CS_GrassClump", yawAt(5.5, 2, 0))
 	kit("CS_Puddle", yawAt(2.5, -21, 15))
-	local sign = kit("CS_Sign_Crooked", yawAt(Layout.SIGN.x, Layout.SIGN.z, 0), "CrookedSign")
-	local signCollider = part(
-		"Collider_Sign",
-		Vector3.new(1, 5, 1),
-		yawAt(Layout.SIGN.x, Layout.SIGN.z, 0) * CFrame.new(0, 2.5, 0),
-		colliders
-	)
+	local signAt = yawAt(Layout.SIGN.x, Layout.SIGN.z, 0)
+	local signCollider =
+		part("Collider_Sign", Vector3.new(1, 5, 1), signAt * CFrame.new(0, 2.5, 0), colliders)
 	invisible(signCollider)
-	local hingeFrame = yawAt(Layout.SIGN.x, Layout.SIGN.z, 0) * CFrame.new(KitPlacer.SIGN_HINGE)
+	-- The board model the client turns about its centre to show the notice (`Notice` part: the
+	-- client writes "NEW MONSTER? KNOCK." on its front face).
 	local board = Instance.new("Model")
 	board.Name = "SignBoard"
-	board:SetAttribute("Hinge", hingeFrame)
 	board:AddTag("FirstKnockSign")
-	-- The notice the board turns to show, pinned to the back of the board's real bounds (text
-	-- drawn by the client in the UI typeface). Matte card stock, so the lantern beside it never
-	-- blows it out.
-	local boardFrame, boardSize = hingeFrame * CFrame.new(-1.7, -0.8, 0), Vector3.new(3.4, 1.6, 0.3)
-	if placer then
-		local placed = placer.place("CS_Sign_Crooked_Board", hingeFrame, "Board", board)
-		boardFrame, boardSize = placed:GetBoundingBox()
+	local signArt = propKit.clone("FK_KnockSign", { "Frame", "Board", "Notice" }, {})
+	if signArt then
+		-- FK_KnockSign: the post stays as art; the hanging board and its notice card turn.
+		signArt:PivotTo(signAt)
+		local plank = signArt:FindFirstChild("Board") :: BasePart
+		local card = signArt:FindFirstChild("Notice") :: BasePart
+		board:SetAttribute("Hinge", plank.CFrame * CFrame.new(0, plank.Size.Y / 2, 0))
+		card:SetAttribute("Notice", true)
+		plank.Parent = board
+		card.Parent = board
+		signArt.Name = "CrookedSign"
+		MapVisuals.prepare(signArt, false)
+		signArt.Parent = art
+		board.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+		board.Parent = art
+	else
+		kit("CS_Sign_Crooked", signAt, "CrookedSign")
+		local hingeFrame = signAt * CFrame.new(KitPlacer.SIGN_HINGE)
+		board:SetAttribute("Hinge", hingeFrame)
+		-- The notice pinned to the back of the kit board's real bounds (matte card stock, so the
+		-- lantern beside it never blows it out).
+		local boardFrame, boardSize =
+			hingeFrame * CFrame.new(-1.7, -0.8, 0), Vector3.new(3.4, 1.6, 0.3)
+		if placer then
+			local placed = placer.place("CS_Sign_Crooked_Board", hingeFrame, "Board", board)
+			boardFrame, boardSize = placed:GetBoundingBox()
+		end
+		local thin = math.min(boardSize.X, boardSize.Y, boardSize.Z)
+		local wide = math.max(boardSize.X, boardSize.Z)
+		local notice = tempPart(
+			"TEMP_SignNotice",
+			Vector3.new(wide * 0.86, boardSize.Y * 0.74, 0.06),
+			CFrame.new(boardFrame.Position) * CFrame.new(0, 0, -(thin / 2 + 0.05)),
+			CARD,
+			Enum.Material.Fabric,
+			board,
+			"sign board and notice: FirstKnockKit.FK_KnockSign (Blender)"
+		)
+		notice:SetAttribute("Notice", true)
+		board.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+		board.Parent = temp
 	end
-	local thin = math.min(boardSize.X, boardSize.Y, boardSize.Z)
-	local wide = math.max(boardSize.X, boardSize.Z)
-	local notice = tempPart(
-		"TEMP_SignNotice",
-		Vector3.new(wide * 0.86, boardSize.Y * 0.74, 0.06),
-		CFrame.new(boardFrame.Position) * CFrame.new(0, 0, -(thin / 2 + 0.05)),
-		CARD,
-		Enum.Material.Fabric,
-		board,
-		"sign notice: FINAL_BLENDER_ASSET_REQUIRED"
-	)
-	notice:SetAttribute("Notice", true)
-	board.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
-	board.Parent = temp
-	local _ = sign
 
 	-- 2 The knock door between two narrow houses; 3 the alley and the dash gate ------------------
 	local door = Layout.DOOR
@@ -595,34 +721,62 @@ function FirstKnockWorld.build(): World
 	local HOUSES = { "CS_House_I", "CS_House_J", "CS_House_J", "CS_House_I" }
 	for i, display in Layout.DISPLAYS do
 		house(HOUSES[i], display.plinth.x, display.plinth.z - 9.2, 180)
-		local plinth = tempPart(
-			"TEMP_Plinth_" .. display.monster,
-			Vector3.new(1.2, 6, 6),
-			CFrame.new(v(display.plinth, 0.6)) * CFrame.Angles(0, 0, math.rad(90)),
-			STONE,
-			Enum.Material.Slate,
-			temp,
-			"display plinth: FINAL_BLENDER_ASSET_REQUIRED"
-		)
-		plinth.Shape = Enum.PartType.Cylinder
-		plinth.CanCollide = true
-		local nameBoard = tempPart(
-			"TEMP_NameBoard_" .. display.monster,
-			Vector3.new(7.5, 2.2, 0.3),
-			CFrame.new(display.plinth.x, P + 9.6, display.plinth.z - 1.6)
-				* CFrame.Angles(0, math.rad(180), math.rad((i % 2 == 0) and 2 or -2)),
-			WOOD,
-			Enum.Material.Wood,
-			temp,
-			"display name board: FINAL_BLENDER_ASSET_REQUIRED"
-		)
+		local plinthFrame = CFrame.new(v(display.plinth, 0.6)) * CFrame.Angles(0, 0, math.rad(90))
+		local plinthArt = propKit.clone("FK_Plinth", { "Plinth" }, {})
+		if plinthArt then
+			plinthArt.Name = "Plinth_" .. display.monster
+			plinthArt:PivotTo(CFrame.new(v(display.plinth)))
+			plinthArt.Parent = art
+			-- The art is visual only: the display stands on the same invisible drum as before.
+			local drum = part(
+				"Collider_Plinth_" .. display.monster,
+				Vector3.new(1.2, 6, 6),
+				plinthFrame,
+				colliders
+			)
+			drum.Shape = Enum.PartType.Cylinder
+			invisible(drum)
+			drum.CanQuery = false
+			drum.CanTouch = false
+		else
+			local plinth = tempPart(
+				"TEMP_Plinth_" .. display.monster,
+				Vector3.new(1.2, 6, 6),
+				plinthFrame,
+				STONE,
+				Enum.Material.Slate,
+				temp,
+				"display plinth: FirstKnockKit.FK_Plinth (Blender)"
+			)
+			plinth.Shape = Enum.PartType.Cylinder
+			plinth.CanCollide = true
+		end
+		-- The name board: the client writes the monster's name on the tagged face.
+		local boardFrame = CFrame.new(display.plinth.x, P + 9.6, display.plinth.z - 1.6)
+			* CFrame.Angles(0, math.rad(180), math.rad((i % 2 == 0) and 2 or -2))
+		local boardModel = propKit.clone("FK_NameBoard", { "Frame", "Face" }, {})
+		local nameBoard: BasePart
+		if boardModel then
+			boardModel:PivotTo(boardFrame)
+			nameBoard = boardModel:FindFirstChild("Face") :: BasePart
+		else
+			boardModel = Instance.new("Model")
+			nameBoard = tempPart(
+				"TEMP_NameBoard_" .. display.monster,
+				Vector3.new(7.5, 2.2, 0.3),
+				boardFrame,
+				WOOD,
+				Enum.Material.Wood,
+				boardModel :: Model,
+				"display name board: FirstKnockKit.FK_NameBoard (Blender)"
+			)
+		end
+		local displayBoard = boardModel :: Model
 		nameBoard:SetAttribute("Monster", display.monster)
 		nameBoard:AddTag(FirstKnockWorld.DISPLAY_TAG)
-		local boardModel = Instance.new("Model")
-		boardModel.Name = "Board_" .. display.monster
-		boardModel.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
-		nameBoard.Parent = boardModel
-		boardModel.Parent = temp
+		displayBoard.Name = "Board_" .. display.monster
+		displayBoard.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+		displayBoard.Parent = if nameBoard:GetAttribute("TempArt") ~= nil then temp else art
 		local mat = part(
 			"ChoiceMat_" .. display.monster,
 			Vector3.new(Layout.CHOOSE_RADIUS * 2, 0.2, Layout.CHOOSE_RADIUS * 2),
@@ -674,6 +828,22 @@ function FirstKnockWorld.build(): World
 	bellLight.Brightness = 0
 	bellLight.Shadows = false
 	bellLight.Parent = bellTop
+	-- The hero bell on its own frame beside the ring, facing it: the client swings it when the
+	-- final test ends (no TEMP stand-in: the kit tower carries a bell of its own).
+	local heroBell = propKit.clone("FK_HeroBell", { "Frame", "Yoke", "Bell" }, { "Axle" })
+	if heroBell then
+		local stand = Layout.BELL_STAND
+		heroBell:PivotTo(
+			CFrame.lookAt(
+				Vector3.new(stand.x, P, stand.z),
+				Vector3.new(arena.center.x, P, arena.center.z)
+			)
+		)
+		heroBell.Name = "HeroBell"
+		heroBell:AddTag(FirstKnockWorld.BELL_TAG)
+		heroBell.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+		heroBell.Parent = art
+	end
 	kit("CS_Gravestone_A", yawAt(28, -165, 0))
 	kit("CS_Gravestone_C", yawAt(31, -172, 10))
 	kit("CS_Tree_Snag", yawAt(28, -186, 70))
@@ -740,11 +910,12 @@ function FirstKnockWorld.build(): World
 	end
 	print(
 		string.format(
-			"[FirstKnock] world built: %d kit pieces, %d walls, %d TEMP pieces, kits %s",
+			"[FirstKnock] world built: %d kit pieces, %d walls, %d TEMP pieces, kits %s, FirstKnockKit %s",
 			kitCount,
 			wallCount,
-			#CollectionService:GetTagged(FirstKnockWorld.GATE_TAG) + #temp:GetChildren(),
-			if placer then "present" else "MISSING"
+			PropKit.countTemp(map),
+			if placer then "present" else "MISSING",
+			if propKit.present then "present" else "missing (TEMP props)"
 		)
 	)
 	return { map = map, state = state, gates = gates, plinths = plinths, bellTop = bellTop }

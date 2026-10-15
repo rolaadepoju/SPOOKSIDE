@@ -4,18 +4,21 @@
 -- real Crooked Suburb map, built separately at the origin by Maps/MapLoader as workspace.Map).
 -- Collision and art stay separate (Maps/MapVisuals): every bound and gate is an invisible
 -- collider; the look is the Crooked Suburb Blender kit (Maps/KitPlacer) plus the Yard's own hero
--- doors from ServerStorage.YardKit, with TEMP stand-ins (a `TempArt` attribute says what replaces
--- them) wherever an asset is missing:
+-- doors and props from ServerStorage.YardKit (Maps/PropKit), with TEMP stand-ins of the same names
+-- (a `TempArt` attribute says what replaces them) wherever an asset is missing or refused:
 --
---   YARD_Door_<Monster>   ServerStorage.YardKit model: `Frame` and `Leaf` parts, an Attachment
---                         `Hinge` on the Leaf at the hinge edge, WorldPivot at the doorway's ground
---                         centre facing -Z. TEMP: the same names and structure in parts.
---   YARD_GradGate         ServerStorage.YardKit model: `Frame`, leaves `LeafL` and `LeafR` with
---                         Attachments `HingeL` / `HingeR`. TEMP: the same in parts.
---   LockBar, Interior     per door, code-made state dressing (unless the art model carries them)
---   TEMP_Plaque_*         the name plaques over the doors (text drawn by the client)
---   TEMP_Candle_*         the graduation path candles
---   TEMP_GateLeaves_Keep  the Keep Gate's iron leaves in the kit's iron arch
+--   YARD_Door_<Monster>   `Frame` and `Leaf` parts, an Attachment `Hinge` on the Leaf at the hinge
+--                         edge, WorldPivot at the doorway's ground centre facing -Z
+--   YARD_GradGate         `Frame`, leaves `LeafL` and `LeafR` with Attachments `HingeL` / `HingeR`
+--   YARD_KeepGate         leaves `LeafL`, `LeafR`; `HingeL`, `HingeR` (in the kit iron arch)
+--                         TEMP: TEMP_GateLeaves_Keep
+--   YARD_Plaque           `Frame` and `Plaque` (the client writes on the Plaque); TEMP: TEMP_Plaque
+--   YARD_LockBar          `LockBar` (shown on LOCKED doors); TEMP: a code-made bar
+--   YARD_Candle           `Wax`, `FlameCup`; Attachment `Flame`; TEMP: TEMP_Candle_*
+--   YARD_DisplayStep      `Step` (visual; an invisible drum collides); TEMP: TEMP_Step_*
+--   YARD_HeroBell         a copy of FirstKnockKit.FK_HeroBell: `Frame`, `Yoke`, `Bell`; `Axle`
+--                         (no TEMP stand-in: the kit tower carries a bell of its own)
+--   Interior              per door, the code-made glow card (unless the art model carries it)
 --
 -- Every piece the client animates (doors, gates, candles, the bell) is a Persistent model, so
 -- StreamingEnabled never withholds it. Per-player door states and the graduation beat are
@@ -24,7 +27,6 @@
 -- graduating player's client, and the server checks the threshold itself).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerStorage = game:GetService("ServerStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Layout = require(Shared.Maps.Yard.Layout)
@@ -33,14 +35,16 @@ local Maps = script.Parent.Parent.Maps
 local KitPlacer = require(Maps.KitPlacer)
 local MapEnvironment = require(Maps.MapEnvironment)
 local MapVisuals = require(Maps.MapVisuals)
+local PropKit = require(Maps.PropKit)
 
 local YardWorld = {}
 
 YardWorld.NAME = "Yard"
-YardWorld.KIT = "YardKit" -- ServerStorage.YardKit (Blender doors and gate)
+YardWorld.KIT = "YardKit" -- ServerStorage.YardKit (Blender doors, gates and props)
 YardWorld.DOOR_TAG = "YardDoor"
 YardWorld.GATE_TAG = "YardGate"
 YardWorld.CANDLE_TAG = "YardCandle"
+YardWorld.BELL_TAG = "YardBell"
 YardWorld.GRAD_COLLIDER = "Collider_GradGate"
 
 export type World = {
@@ -56,6 +60,7 @@ local WOOD = Color3.fromRGB(70, 50, 46)
 local STONE = Color3.fromRGB(84, 80, 96)
 local CANDLE = Color3.fromRGB(255, 186, 102)
 local WAX = Color3.fromRGB(226, 214, 188)
+local FLAME_DIM = Color3.fromRGB(150, 96, 54) -- a candle flame before the graduation wakes it
 local MOON = Color3.fromRGB(150, 168, 228)
 local DOOR_LEAF: { [string]: Color3 } = {
 	werewolf = Color3.fromRGB(78, 56, 44), -- raked dark wood
@@ -308,6 +313,12 @@ function YardWorld.build(): World
 		marker(spawn)
 	end
 
+	-- YardKit (Blender, Maps/PropKit): a refused or missing model keeps its TEMP stand-in --------
+	local yardKit = PropKit.new(YardWorld.KIT, "Yard")
+	local function fromKit(asset: string, required: { string }, attachments: { string }): Model?
+		return yardKit.clone(asset, required, attachments)
+	end
+
 	-- The bell yard: ring paving, the town bell tower, its glow -----------------------------------
 	local bell = Layout.BELL
 	kit(
@@ -336,6 +347,27 @@ function YardWorld.build(): World
 	light(bellTop, CANDLE, 34, 0, "BellGlow")
 	bellModel.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	bellModel.Parent = markers
+	-- The hero bell on its own frame before the tower, facing the Keep path: rung (swung by the
+	-- client) when a player graduates. No TEMP stand-in: the kit tower carries a bell of its own.
+	local heroBell = fromKit("YARD_HeroBell", { "Frame", "Yoke", "Bell" }, { "Axle" })
+	if heroBell then
+		local stand = Layout.BELL_STAND
+		local at = Vector3.new(stand.x, P, stand.z)
+		heroBell:PivotTo(CFrame.lookAt(at, at + Vector3.new(0, 0, -1)))
+		heroBell.Name = "HeroBell"
+		heroBell:AddTag(YardWorld.BELL_TAG)
+		heroBell.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+		heroBell.Parent = art
+		local base = part(
+			"Collider_HeroBell",
+			Vector3.new(7, Layout.WALL_HEIGHT, 3),
+			CFrame.new(stand.x, P + Layout.WALL_HEIGHT / 2, stand.z),
+			colliders
+		)
+		invisible(base)
+		base.CanQuery = false
+		base.CanTouch = false
+	end
 	for i, spot in { { -20, 172, 45 }, { 20, 172, -45 }, { -20, 200, 135 }, { 20, 200, -135 } } do
 		kit("CS_Bench_Curl", yawAt(spot[1], spot[2], spot[3]), "Bench_" .. i)
 	end
@@ -356,14 +388,30 @@ function YardWorld.build(): World
 		kit("CS_Path_Flag", yawAt(0, z, 0), nil, { stretch = { 10 / 12, 1 } })
 	end
 
-	-- Gate leaves: TEMP iron bars in the kit's iron arch (the Keep Gate), animated by the client --
+	-- Gate leaves in the kit's iron arch (the Keep Gate), animated by the client: YardKit's
+	-- YARD_KeepGate, or TEMP iron bars with the same names and attachments ------------------------
 	local function ironLeaves(id: string, center: Layout.Point, width: number, height: number)
+		local function tag(leaves: Model)
+			leaves:SetAttribute("GateId", id)
+			leaves:SetAttribute("OpenToward", -1) -- out toward the arena (-Z)
+			leaves:AddTag(YardWorld.GATE_TAG)
+			leaves.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+			leaves.Parent = gatesFolder
+		end
+		-- Front (local -Z) toward the arena, like the kit arch; the pivot's rotation stays identity
+		-- so OpenToward keeps meaning world -Z.
+		local asset = "YARD_" .. id .. "Gate"
+		local kitLeaves = fromKit(asset, { "LeafL", "LeafR" }, { "HingeL", "HingeR" })
+		if kitLeaves then
+			kitLeaves.Name = "GateLeaves_" .. id
+			kitLeaves:PivotTo(CFrame.new(v(center)))
+			tag(kitLeaves)
+			return
+		end
+		local replacement = id .. " gate leaves: YardKit." .. asset .. " (Blender)"
 		local leaves = Instance.new("Model")
 		leaves.Name = "TEMP_GateLeaves_" .. id
-		leaves:SetAttribute("GateId", id)
-		leaves:SetAttribute("TempArt", tempTag(id .. " gate leaves: FINAL_BLENDER_ASSET_REQUIRED"))
-		leaves:SetAttribute("OpenToward", -1) -- out toward the arena (-Z)
-		leaves:AddTag(YardWorld.GATE_TAG)
+		leaves:SetAttribute("TempArt", tempTag(replacement))
 		leaves.WorldPivot = CFrame.new(v(center))
 		local half = width / 2
 		for _, side in { -1, 1 } do
@@ -375,7 +423,7 @@ function YardWorld.build(): World
 				IRON,
 				Enum.Material.Metal,
 				leaves,
-				id .. " gate leaves: FINAL_BLENDER_ASSET_REQUIRED"
+				replacement
 			)
 			local hinge = Instance.new("Attachment")
 			hinge.Name = if side < 0 then "HingeL" else "HingeR"
@@ -391,7 +439,7 @@ function YardWorld.build(): World
 					IRON,
 					Enum.Material.Metal,
 					leaf,
-					id .. " gate leaves: FINAL_BLENDER_ASSET_REQUIRED"
+					replacement
 				)
 			end
 			for _, y in { 1.2, height - 1 } do
@@ -402,12 +450,11 @@ function YardWorld.build(): World
 					IRON,
 					Enum.Material.Metal,
 					leaf,
-					id .. " gate leaves: FINAL_BLENDER_ASSET_REQUIRED"
+					replacement
 				)
 			end
 		end
-		leaves.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
-		leaves.Parent = gatesFolder
+		tag(leaves)
 	end
 	local keep = Layout.KEEP_GATE
 	kit("CS_IronArch", yawAt(keep.center.x, keep.center.z, 0), "KeepGateArch", { scale = 1.3 })
@@ -420,52 +467,6 @@ function YardWorld.build(): World
 		bounds.zMin + 0.6
 	)
 	tiled("CS_Fence_Iron2", keep.width / 2 + 0.4, bounds.zMin + 0.6, bounds.xMax, bounds.zMin + 0.6)
-
-	-- YardKit (Blender) or a TEMP stand-in with the same names and structure ----------------------
-	local yardKit = ServerStorage:FindFirstChild(YardWorld.KIT)
-	local function fromKit(asset: string, required: { string }, hinges: { string }): Model?
-		local template = yardKit and yardKit:FindFirstChild(asset)
-		if not (template and template:IsA("Model")) then
-			return nil
-		end
-		local clone = template:Clone()
-		for _, name in required do
-			local child = clone:FindFirstChild(name)
-			if not (child and child:IsA("BasePart")) then
-				warn(
-					string.format(
-						"[Yard] YardKit.%s has no %s part: using the TEMP stand-in",
-						asset,
-						name
-					)
-				)
-				clone:Destroy()
-				return nil
-			end
-		end
-		for _, name in hinges do
-			if not clone:FindFirstChild(name, true) then
-				warn(
-					string.format(
-						"[Yard] YardKit.%s has no %s attachment: using the TEMP stand-in",
-						asset,
-						name
-					)
-				)
-				clone:Destroy()
-				return nil
-			end
-		end
-		for _, descendant in clone:GetDescendants() do
-			if descendant:IsA("BasePart") then
-				descendant.Anchored = true
-				descendant.CanCollide = false
-				descendant.CanQuery = false
-				descendant.CanTouch = false
-			end
-		end
-		return clone
-	end
 
 	-- The Graduation Gate at the far edge ---------------------------------------------------------
 	local gradPivot = CFrame.new(v(grad.center))
@@ -573,21 +574,36 @@ function YardWorld.build(): World
 	local candles = Instance.new("Model")
 	candles.Name = "Candles"
 	for i, spot in Layout.CANDLES do
-		local holder = tempPart(
-			"TEMP_Candle_" .. i,
-			Vector3.new(0.5, 1.1, 0.5),
-			CFrame.new(v(spot, 0.55)),
-			WAX,
-			Enum.Material.SmoothPlastic,
-			candles,
-			"path candle: FINAL_BLENDER_ASSET_REQUIRED"
-		)
+		-- YARD_Candle: the tagged model carries the order; the light sits in its `Flame` attachment
+		-- and the client switches the untextured FlameCup between dim and awake.
+		local holder: Instance
+		local flame: Attachment
+		local kitCandle = fromKit("YARD_Candle", { "Wax", "FlameCup" }, { "Flame" })
+		if kitCandle then
+			kitCandle.Name = "Candle_" .. i
+			kitCandle:PivotTo(CFrame.new(v(spot)) * CFrame.Angles(0, math.rad(i * 47), 0))
+			PropKit.glow(kitCandle:FindFirstChild("FlameCup") :: BasePart, FLAME_DIM, true)
+			flame = kitCandle:FindFirstChild("Flame", true) :: Attachment
+			kitCandle.Parent = candles
+			holder = kitCandle
+		else
+			local wax = tempPart(
+				"TEMP_Candle_" .. i,
+				Vector3.new(0.5, 1.1, 0.5),
+				CFrame.new(v(spot, 0.55)),
+				WAX,
+				Enum.Material.SmoothPlastic,
+				candles,
+				"path candle: YardKit.YARD_Candle (Blender)"
+			)
+			flame = Instance.new("Attachment")
+			flame.Name = "Flame"
+			flame.Position = Vector3.new(0, 0.8, 0)
+			flame.Parent = wax
+			holder = wax
+		end
 		holder:SetAttribute("IgniteOrder", (i + 1) // 2)
 		holder:AddTag(YardWorld.CANDLE_TAG)
-		local flame = Instance.new("Attachment")
-		flame.Name = "Flame"
-		flame.Position = Vector3.new(0, 0.8, 0)
-		flame.Parent = holder
 		light(flame, CANDLE, 7, 0.35, "Flame")
 	end
 	candles.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
@@ -678,17 +694,27 @@ function YardWorld.build(): World
 		made:AddTag(YardWorld.DOOR_TAG)
 		-- State dressing the presentation switches per player (code-made unless the art has it).
 		if not made:FindFirstChild("LockBar") then
-			local bar = tempPart(
-				"LockBar",
-				Vector3.new(opening.width + 1.6, 0.5, 0.5),
-				pivot
-					* CFrame.new(0, opening.height * 0.52, -0.7)
-					* CFrame.Angles(0, 0, math.rad(-4)),
-				IRON,
-				Enum.Material.Metal,
-				made,
-				"door lock bar: FINAL_BLENDER_ASSET_REQUIRED"
-			)
+			local barFrame = pivot
+				* CFrame.new(0, opening.height * 0.52, -0.7)
+				* CFrame.Angles(0, 0, math.rad(-4))
+			local kitBar = fromKit("YARD_LockBar", { "LockBar" }, {})
+			local bar: BasePart
+			if kitBar then
+				kitBar:PivotTo(barFrame)
+				bar = kitBar:FindFirstChild("LockBar") :: BasePart
+				bar.Parent = made
+				kitBar:Destroy()
+			else
+				bar = tempPart(
+					"LockBar",
+					Vector3.new(opening.width + 1.6, 0.5, 0.5),
+					barFrame,
+					IRON,
+					Enum.Material.Metal,
+					made,
+					"door lock bar: YardKit.YARD_LockBar (Blender)"
+				)
+			end
 			bar.Transparency = 1
 		end
 		if not made:FindFirstChild("Interior") then
@@ -715,16 +741,29 @@ function YardWorld.build(): World
 		inner.WorldCFrame = pivot * CFrame.new(0, opening.height * 0.6, 0.6)
 		light(inner, CANDLE, 10, 0, "InteriorGlow")
 		-- The name plaque over the doorway (the client draws the name and this player's line).
-		local plaque = tempPart(
-			"TEMP_Plaque",
-			Vector3.new(6.4, 1.8, 0.3),
-			CFrame.new(v(door.plaque))
-				* CFrame.Angles(0, math.rad(door.yaw), math.rad(i % 2 == 0 and 2 or -2)),
-			WOOD,
-			Enum.Material.Wood,
-			made,
-			"door name plaque: FINAL_BLENDER_ASSET_REQUIRED"
-		)
+		local plaqueFrame = CFrame.new(v(door.plaque))
+			* CFrame.Angles(0, math.rad(door.yaw), math.rad(i % 2 == 0 and 2 or -2))
+		local kitPlaque = fromKit("YARD_Plaque", { "Frame", "Plaque" }, {})
+		local plaque: BasePart
+		if kitPlaque then
+			kitPlaque:PivotTo(plaqueFrame)
+			kitPlaque.Name = "Plaque"
+			-- Renamed so the door model's own Frame stays the only "Frame" the client finds.
+			local board = kitPlaque:FindFirstChild("Frame") :: BasePart
+			board.Name = "PlaqueFrame"
+			plaque = kitPlaque:FindFirstChild("Plaque") :: BasePart
+			kitPlaque.Parent = made
+		else
+			plaque = tempPart(
+				"TEMP_Plaque",
+				Vector3.new(6.4, 1.8, 0.3),
+				plaqueFrame,
+				WOOD,
+				Enum.Material.Wood,
+				made,
+				"door name plaque: YardKit.YARD_Plaque (Blender)"
+			)
+		end
 		plaque:SetAttribute("Plaque", true)
 		-- A collider over the doorway (the frame and leaf are visual only).
 		local blocker = part(
@@ -742,17 +781,32 @@ function YardWorld.build(): World
 		displays[door.monster] = CFrame.new(v(door.display, 3))
 			* CFrame.Angles(0, math.rad(door.yaw), 0)
 		-- A low stone step under the display.
-		local step = tempPart(
-			"TEMP_Step_" .. door.monster,
-			Vector3.new(1, 5, 5),
-			CFrame.new(v(door.display, 0.5)) * CFrame.Angles(0, 0, math.rad(90)),
-			STONE,
-			Enum.Material.Slate,
-			temp,
-			"display step: FINAL_BLENDER_ASSET_REQUIRED"
-		)
-		step.Shape = Enum.PartType.Cylinder
-		step.CanCollide = true
+		local stepFrame = CFrame.new(v(door.display, 0.5)) * CFrame.Angles(0, 0, math.rad(90))
+		local kitStep = fromKit("YARD_DisplayStep", { "Step" }, {})
+		if kitStep then
+			kitStep.Name = "Step_" .. door.monster
+			kitStep:PivotTo(CFrame.new(v(door.display)) * CFrame.Angles(0, math.rad(door.yaw), 0))
+			kitStep.Parent = art
+			-- The art is visual only: the display stands on the same invisible drum as before.
+			local drum =
+				part("Collider_Step_" .. door.monster, Vector3.new(1, 5, 5), stepFrame, colliders)
+			drum.Shape = Enum.PartType.Cylinder
+			invisible(drum)
+			drum.CanQuery = false
+			drum.CanTouch = false
+		else
+			local step = tempPart(
+				"TEMP_Step_" .. door.monster,
+				Vector3.new(1, 5, 5),
+				stepFrame,
+				STONE,
+				Enum.Material.Slate,
+				temp,
+				"display step: YardKit.YARD_DisplayStep (Blender)"
+			)
+			step.Shape = Enum.PartType.Cylinder
+			step.CanCollide = true
+		end
 	end
 	for i, z in { 150, 168, 186, 204, 222 } do
 		kit(
@@ -869,7 +923,7 @@ function YardWorld.build(): World
 			wallCount,
 			tempCount,
 			if placer then "present" else "MISSING",
-			if yardKit then "present" else "missing (TEMP doors and gate)"
+			if yardKit.present then "present" else "missing (TEMP doors, gates and props)"
 		)
 	)
 	return { model = model, displays = displays, gradCollider = gradCollider, tempCount = tempCount }

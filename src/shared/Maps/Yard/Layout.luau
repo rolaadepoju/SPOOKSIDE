@@ -52,6 +52,8 @@ Layout.CENTER = p(0, 0, 186)
 
 -- The town bell: the kit's bell tower in the middle of the yard (a solid footprint).
 Layout.BELL = table.freeze({ center = p(0, 0, 186), size = 16, height = 44 })
+-- The hero bell's frame (YardKit.YARD_HeroBell) at the head of the Keep path, facing it.
+Layout.BELL_STAND = p(0, 0, 162)
 Layout.PLAZA = table.freeze({ center = p(0, 0, 186), radius = 24 })
 
 -- The Keep Gate (north) and the path to the arena's Old Gate beyond it.

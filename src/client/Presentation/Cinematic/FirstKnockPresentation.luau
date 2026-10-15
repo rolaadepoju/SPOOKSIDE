@@ -1,8 +1,8 @@
 --!strict
 -- The First Knock's world presentation on the client (docs/tutorial/THE_FIRST_KNOCK.md): the lane's
 -- lanterns waking in order, the crooked sign turning to show "NEW MONSTER? KNOCK.", the door
--- answering the knock and swinging open, the gates' iron leaves, the display name boards, the bell
--- and the audio hooks (Shared/Tutorial/FirstKnockAudio). It only reads what the server publishes
+-- answering the knock (its eye slit lights) and swinging open, the gates' leaves, the display name
+-- boards, the hero bell's swing (Cinematic/BellSwing) and the audio hooks (Shared/Tutorial/FirstKnockAudio). It only reads what the server publishes
 -- on workspace.Map.FirstKnock (Tutorial/FirstKnockWorld); the server switches every collider, so a
 -- late or skipped animation can never block or open a path. Reduced Motion snaps every move;
 -- Reduced Flash keeps the light beats gentle.
@@ -20,6 +20,7 @@ local Tutorial = Shared:WaitForChild("Tutorial")
 local FirstKnockAudio = require(Tutorial:WaitForChild("FirstKnockAudio"))
 local FirstKnockView = require(Shared:WaitForChild("UX"):WaitForChild("FirstKnockView"))
 local Layout = require(Tutorial:WaitForChild("FirstKnockLayout"))
+local BellSwing = require(script.Parent:WaitForChild("BellSwing"))
 local PresentationSettings = require(script.Parent.Parent:WaitForChild("PresentationSettings"))
 local PumpkinPresenter =
 	require(script.Parent.Parent:WaitForChild("Objective"):WaitForChild("PumpkinPresenter"))
@@ -31,6 +32,8 @@ local OPEN_ANGLE = 100 -- degrees a gate leaf swings away from the player
 local GATE_SPEED = 120 -- degrees per second for an ordinary open
 local LANTERN_STEP = 0.32
 local SIGN_RANGE = 16
+local SLIT_LIT = Color3.fromRGB(255, 186, 102)
+local SLIT_DARK = Color3.fromRGB(28, 22, 30)
 
 local state: Folder? = nil
 local started = false
@@ -163,17 +166,35 @@ local function stepGates(dt: number)
 	end
 end
 
--- The door's answer: the peep slit lights, the door rattles three times, then it opens.
-local function doorAnswer()
-	local gate = gates.Door
-	FirstKnockPresentation.play("Tutorial_Knock")
+-- The door's eye slit (the Blender PeepSlit or its TEMP stand-in) and its light, lit or dark.
+local function lightSlit(lit: boolean)
 	local map = workspace:FindFirstChild("Map")
 	local slit = map and map:FindFirstChild("PeepSlit", true)
-	local glow = slit and slit:FindFirstChild("SlitGlow")
+	if not (slit and slit:IsA("BasePart")) then
+		return
+	end
+	local glow = slit:FindFirstChild("SlitGlow")
+	if not lit then
+		slit.Material = Enum.Material.SmoothPlastic
+		slit.Color = SLIT_DARK
+		if glow and glow:IsA("PointLight") then
+			glow.Brightness = 0
+		end
+		return
+	end
+	slit.Material = Enum.Material.Neon
+	TweenService:Create(slit, TweenInfo.new(0.35), { Color = SLIT_LIT }):Play()
 	if glow and glow:IsA("PointLight") then
 		local brightness = if PresentationSettings.allowsFlash() then 2.6 else 1.2
 		TweenService:Create(glow, TweenInfo.new(0.35), { Brightness = brightness }):Play()
 	end
+end
+
+-- The door's answer: the peep slit lights, the door rattles three times, then it opens.
+local function doorAnswer()
+	local gate = gates.Door
+	FirstKnockPresentation.play("Tutorial_Knock")
+	lightSlit(true)
 	if not gate or reduced() then
 		return
 	end
@@ -352,6 +373,11 @@ local function ringBell(map: Instance)
 		glow.Brightness = peak
 		TweenService:Create(glow, TweenInfo.new(1.4), { Brightness = 0 }):Play()
 	end
+	for _, bell in CollectionService:GetTagged("FirstKnockBell") do
+		if bell:IsA("Model") and bell:IsDescendantOf(map) then
+			BellSwing.ring(bell, reduced())
+		end
+	end
 end
 
 -- The pumpkin's reveal past the gate: the hero pumpkin's own reveal beat (the shared presenter
@@ -399,6 +425,9 @@ function FirstKnockPresentation.start()
 		FirstKnockPresentation.igniteLanterns() -- a respawn or late attach: the lane is already lit
 		flipSign()
 	end
+	if attr("Door") == "answering" or attr("Door") == "open" then
+		lightSlit(true) -- the door already answered
+	end
 	folder:GetAttributeChangedSignal("Door"):Connect(function()
 		local door = attr("Door")
 		if door == "answering" then
@@ -432,6 +461,7 @@ function FirstKnockPresentation.start()
 			FirstKnockPresentation.play("Tutorial_LitFuseLesson")
 		elseif stage == "ARRIVAL" then
 			-- A restart (the runner left and someone else took the server): the lane sleeps again.
+			lightSlit(false)
 			lit = false
 			for _, lantern in lanterns do
 				for _, light in lantern.lights do
