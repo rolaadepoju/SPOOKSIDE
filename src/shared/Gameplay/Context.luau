@@ -26,6 +26,8 @@ Context.isServer = RunService:IsServer()
 Context.localPlayer = Players.LocalPlayer
 
 Context.actors = {} :: { [number]: Actor }
+-- The newest simulated frame's time() (0 before the first step): Simulation.clock.
+Context.clock = 0
 Context.objective = nil :: Types.Objective?
 Context.world = nil :: Types.World?
 -- Active mode tunables (pumpkin rules). Keep the Pumpkin until the match layer selects another.

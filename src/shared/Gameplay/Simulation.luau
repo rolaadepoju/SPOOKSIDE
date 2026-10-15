@@ -46,22 +46,29 @@ local function debugRoundReset(now: number)
 	end
 end
 
+-- One actor's pass in a step (both sides): movement state, its inputs (Dash, the Monster Attack,
+-- Grab/Throw, each behind its cooldown and state checks), then Dash and the attack's movement.
+local function stepActor(actor: Types.Actor, now: number)
+	Movement.maintainState(actor, now)
+	ActorRules.monsterKeys(actor, now)
+	if Actor.canAct(actor, now) and not Actor.abilityBusy(actor, now) then
+		Movement.dashInput(actor, now)
+	end
+	Attacks.input(actor, now)
+	Objective.grabInput(actor, now)
+	Movement.applyDash(actor, now)
+	Attacks.apply(actor, now)
+end
+
 local function step(deltaTime: number)
 	local now = time()
+	Context.clock = now
 	local isServer = Context.isServer
 	for _, actor in Context.actors do
 		if not isServer and actor.player ~= Context.localPlayer then
 			continue
 		end
-		Movement.maintainState(actor, now)
-		ActorRules.monsterKeys(actor, now)
-		if Actor.canAct(actor, now) and not Actor.abilityBusy(actor, now) then
-			Movement.dashInput(actor, now)
-		end
-		Attacks.input(actor, now)
-		Objective.grabInput(actor, now)
-		Movement.applyDash(actor, now)
-		Attacks.apply(actor, now)
+		stepActor(actor, now)
 	end
 	Objective.resolveGrabs(now)
 	Objective.dampLoose(deltaTime)
@@ -95,6 +102,19 @@ function Simulation.init(world: World)
 	Objective.track()
 	RunService:BindToSimulation(step, Config.SIM_FREQUENCY)
 end
+
+-- The simulation clock: the newest simulated frame's time(), on a predicting client its predicted
+-- present (time() before the first step). Every time the simulation writes into attributes (Dash
+-- `dCd`, the attack's `abCd`, the re-grab `lockEnd`, the pumpkin's `noGrab`...) is on this clock,
+-- on the server and the predicting client alike, frame for frame (prediction compares them).
+-- Compare those with this, never with workspace:GetServerTimeNow() (another clock).
+function Simulation.clock(): number
+	local last = Context.clock
+	return if last > 0 then last else time()
+end
+
+-- One actor's per-step pass, exactly as the step runs it (the headless cooldown specs drive it).
+Simulation.stepActor = stepActor
 
 function Simulation.getObjective(): Types.Objective?
 	return Context.objective

@@ -27,10 +27,56 @@ local DEFAULT_MONSTER = (function(): string
 	return if first then first.simKey or first.id else ""
 end)()
 
+-- Body-level reads: the rules below over a body model's own attributes, for code that holds no
+-- Actor record (the Keep HUD asks about the local body). The Actor functions use them, so there
+-- is one rule.
+
+-- A body's monster key as stored in its `mon` attribute (a catalog id, or a greybox simKey).
+function Actor.monsterOfBody(model: Instance): string
+	local monster = model:GetAttribute("mon")
+	return if typeof(monster) == "string" then monster else DEFAULT_MONSTER
+end
+
+-- The attack a body uses: its "atk" attribute (set by the server from the locked loadout) when
+-- that is one of its monster's attacks, otherwise the monster's starter attack.
+function Actor.attackOfBody(model: Instance): AttackDef?
+	local key = Actor.monsterOfBody(model)
+	local monster = MonsterCatalog.get(key) or MonsterCatalog.fromSimKey(key)
+	if not monster then
+		return nil
+	end
+	local equipped = model:GetAttribute("atk")
+	local id = if typeof(equipped) == "string" and MonsterCatalog.hasAttack(monster, equipped)
+		then equipped
+		else monster.starterAttack
+	return if id then AttackCatalog.get(id) else nil
+end
+
+-- Not ragdolled, not stunned, not in hit-stop.
+function Actor.bodyCanAct(model: Instance, now: number): boolean
+	return not (Actor.num(model, "ragEnd") > 0)
+		and now >= Actor.num(model, "stunEnd")
+		and Actor.num(model, "hStart") == 0
+end
+
+-- An attack is driving the body (a Pounce wind-up or lunge, a Phase Glide, a Hex Gust wind-up,
+-- a Rattle Apart collapse).
+function Actor.bodyBusy(model: Instance, now: number): boolean
+	return Actor.num(model, "pwStart") > 0
+		or now < Actor.num(model, "phEnd")
+		or Actor.num(model, "gsAt") > 0
+		or Actor.num(model, "collEnd") > 0
+end
+
+-- When the time-based blocks above lift (a stun, a Phase Glide). The others end with an attribute
+-- change (ragdoll, hit-stop, lunge, wind-up, collapse).
+function Actor.bodyBlockEnd(model: Instance): number
+	return math.max(Actor.num(model, "stunEnd"), Actor.num(model, "phEnd"))
+end
+
 -- The actor's monster key as stored in its `mon` attribute (a catalog id, or a greybox simKey).
 function Actor.monsterOf(actor: Actor): string
-	local monster = actor.model:GetAttribute("mon")
-	return if typeof(monster) == "string" then monster else DEFAULT_MONSTER
+	return Actor.monsterOfBody(actor.model)
 end
 
 function Actor.monsterDef(actor: Actor): MonsterCatalog.MonsterDef?
@@ -38,18 +84,9 @@ function Actor.monsterDef(actor: Actor): MonsterCatalog.MonsterDef?
 	return MonsterCatalog.get(key) or MonsterCatalog.fromSimKey(key)
 end
 
--- The attack an actor uses: its "atk" attribute (set by the server from the locked loadout) when
--- that is one of its monster's attacks, otherwise the monster's starter attack.
+-- The attack an actor uses (Actor.attackOfBody).
 function Actor.attackOf(actor: Actor): AttackDef?
-	local monster = Actor.monsterDef(actor)
-	if not monster then
-		return nil
-	end
-	local equipped = actor.model:GetAttribute("atk")
-	local id = if typeof(equipped) == "string" and MonsterCatalog.hasAttack(monster, equipped)
-		then equipped
-		else monster.starterAttack
-	return if id then AttackCatalog.get(id) else nil
+	return Actor.attackOfBody(actor.model)
 end
 
 -- The actor's attack if it uses `behavior`, else nil.
@@ -77,18 +114,12 @@ function Actor.isCollapsed(actor: Actor): boolean
 end
 
 function Actor.canAct(actor: Actor, now: number): boolean
-	return not Actor.isRagdolled(actor)
-		and now >= Actor.num(actor.model, "stunEnd")
-		and Actor.num(actor.model, "hStart") == 0
+	return Actor.bodyCanAct(actor.model, now)
 end
 
 -- True while an attack is driving the character's movement or state.
 function Actor.abilityBusy(actor: Actor, now: number): boolean
-	local model = actor.model
-	return Actor.num(model, "pwStart") > 0
-		or now < Actor.num(model, "phEnd")
-		or Actor.num(model, "gsAt") > 0
-		or Actor.isCollapsed(actor)
+	return Actor.bodyBusy(actor.model, now)
 end
 
 function Actor.setLimbVelocity(actor: Actor, velocity: Vector3)
