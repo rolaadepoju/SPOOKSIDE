@@ -24,6 +24,9 @@
       },
       "Top3Kit": {
         "$path": "assets/top3/Top3Kit.rbxmx"
+      },
+      "MasteryKit": {
+        "$path": "assets/mastery/MasteryKit.rbxmx"
       }
     },
     "ServerScriptService": {

@@ -3,19 +3,15 @@
   "role": "The Mastery shrine, the Candle Moon (Presentation/Mastery/MasteryShrinePresenter); replaces the 2D TEMP candle shelf",
   "builder": "tools/blender/mastery/build_mastery_shrine.py",
   "source": "art/blender/mastery/MasteryShrine.blend",
-  "atlas": {
-    "color": "rbxassetid://110862611782267",
-    "roughness": "rbxassetid://103757705399792",
-    "note": "the Crooked Suburb kit atlas (pass 1), already uploaded; these meshes use its swatch UVs. No new texture."
-  },
-  "imported": false,
+  "atlas": "pass-1 kit atlas CS_KitAtlas (colour 110862611782267) on Mantle, Rear, Seal, CandleWick",
+  "imported": true,
   "axes": "Roblox model space from the shared pivot (the monster's stand point on the ground): X, Y up, Z; front -Z; the viewer's right is -X",
   "triangles": 9746,
   "triangleBudget": 11000,
   "standFromPivot": [
-    -0.0,
+    0,
     0.36,
-    0.0
+    0
   ],
   "importFile": "art/export/mastery/MASTERY_Shrine.fbx",
   "templateFiles": {
@@ -69,7 +65,7 @@
   },
   "plaque": {
     "centreFromPivot": [
-      -0.0,
+      0,
       0.74,
       -3.54
     ],
@@ -91,7 +87,7 @@
     "tipFromBase": [
       -0.05,
       0.245,
-      0.0
+      0
     ],
     "centreFromPivot": [
       -0.022,
@@ -103,7 +99,7 @@
     "centreFromPivot": [
       0.003,
       0.275,
-      0.0
+      0
     ],
     "sizeStuds": [
       0.256,
@@ -115,7 +111,7 @@
     "note": "centre is Roblox model space; width/height in studs kept in view at any aspect; fov vertical; pitch = degrees the eye sits above the centre; yaw = degrees the eye swings to the viewer's right (focus: toward the middle, centred on the candle's flame + lift)",
     "portrait": {
       "centre": [
-        -0.0,
+        0,
         4.55,
         -0.8
       ],
@@ -131,7 +127,7 @@
           -20.979
         ],
         "target": [
-          -0.0,
+          0,
           4.55,
           -0.8
         ],
@@ -140,7 +136,7 @@
     },
     "row": {
       "centre": [
-        -0.0,
+        0,
         4.2,
         -1.6
       ],
@@ -151,12 +147,12 @@
       "yaw": 0,
       "at16x9": {
         "eye": [
-          -0.0,
+          0,
           7.162,
           -25.727
         ],
         "target": [
-          -0.0,
+          0,
           4.2,
           -1.6
         ],
@@ -170,7 +166,7 @@
         -0.6
       ],
       "width": 17.4,
-      "height": 13.0,
+      "height": 13,
       "fov": 30,
       "pitch": 5,
       "yaw": 0,
@@ -342,7 +338,7 @@
       "milestone": false,
       "heightStuds": 1.2,
       "radiusStuds": 0.22,
-      "leanDegrees": -5.0,
+      "leanDegrees": -5,
       "wickDegrees": 9,
       "base": "cup",
       "drips": 2,
@@ -364,12 +360,12 @@
       "wickUp": [
         -0.0698,
         0.9976,
-        0.0
+        0
       ],
       "wickRight": [
         -0.9976,
         -0.0698,
-        0.0
+        0
       ]
     },
     {
@@ -379,7 +375,7 @@
       "milestone": false,
       "heightStuds": 1.5,
       "radiusStuds": 0.23,
-      "leanDegrees": 3.0,
+      "leanDegrees": 3,
       "wickDegrees": -11,
       "base": "puddle",
       "drips": 3,
@@ -401,12 +397,12 @@
       "wickUp": [
         0.1392,
         0.9903,
-        0.0
+        0
       ],
       "wickRight": [
         -0.9903,
         0.1392,
-        0.0
+        0
       ]
     },
     {
@@ -416,7 +412,7 @@
       "milestone": false,
       "heightStuds": 0.95,
       "radiusStuds": 0.25,
-      "leanDegrees": -2.0,
+      "leanDegrees": -2,
       "wickDegrees": 6,
       "base": "saucer",
       "drips": 1,
@@ -438,12 +434,12 @@
       "wickUp": [
         -0.0698,
         0.9976,
-        0.0
+        0
       ],
       "wickRight": [
         -0.9976,
         -0.0698,
-        0.0
+        0
       ]
     },
     {
@@ -475,12 +471,12 @@
       "wickUp": [
         0.0262,
         0.9997,
-        0.0
+        0
       ],
       "wickRight": [
         -0.9997,
         0.0262,
-        0.0
+        0
       ]
     },
     {
@@ -490,7 +486,7 @@
       "milestone": true,
       "heightStuds": 1.8,
       "radiusStuds": 0.28,
-      "leanDegrees": 0.0,
+      "leanDegrees": 0,
       "wickDegrees": 2,
       "base": "saucer",
       "drips": 3,
@@ -512,12 +508,12 @@
       "wickUp": [
         -0.0349,
         0.9994,
-        0.0
+        0
       ],
       "wickRight": [
         -0.9994,
         -0.0349,
-        0.0
+        0
       ]
     },
     {
@@ -527,7 +523,7 @@
       "milestone": false,
       "heightStuds": 1.1,
       "radiusStuds": 0.22,
-      "leanDegrees": -4.0,
+      "leanDegrees": -4,
       "wickDegrees": 12,
       "base": "puddle",
       "drips": 2,
@@ -549,12 +545,12 @@
       "wickUp": [
         -0.1392,
         0.9903,
-        0.0
+        0
       ],
       "wickRight": [
         -0.9903,
         -0.1392,
-        0.0
+        0
       ]
     },
     {
@@ -564,7 +560,7 @@
       "milestone": false,
       "heightStuds": 1.02,
       "radiusStuds": 0.25,
-      "leanDegrees": 2.0,
+      "leanDegrees": 2,
       "wickDegrees": -8,
       "base": "cup",
       "drips": 2,
@@ -586,12 +582,12 @@
       "wickUp": [
         0.1045,
         0.9945,
-        0.0
+        0
       ],
       "wickRight": [
         -0.9945,
         0.1045,
-        0.0
+        0
       ]
     },
     {
@@ -601,7 +597,7 @@
       "milestone": false,
       "heightStuds": 1.55,
       "radiusStuds": 0.21,
-      "leanDegrees": -6.0,
+      "leanDegrees": -6,
       "wickDegrees": 7,
       "base": "saucer",
       "drips": 1,
@@ -623,12 +619,12 @@
       "wickUp": [
         -0.0175,
         0.9998,
-        0.0
+        0
       ],
       "wickRight": [
         -0.9998,
         -0.0175,
-        0.0
+        0
       ]
     },
     {
@@ -638,7 +634,7 @@
       "milestone": false,
       "heightStuds": 1.3,
       "radiusStuds": 0.23,
-      "leanDegrees": 4.0,
+      "leanDegrees": 4,
       "wickDegrees": -12,
       "base": "puddle",
       "drips": 3,
@@ -660,12 +656,12 @@
       "wickUp": [
         0.1392,
         0.9903,
-        0.0
+        0
       ],
       "wickRight": [
         -0.9903,
         0.1392,
-        0.0
+        0
       ]
     },
     {
@@ -697,12 +693,12 @@
       "wickUp": [
         0.0436,
         0.999,
-        0.0
+        0
       ],
       "wickRight": [
         -0.999,
         0.0436,
-        0.0
+        0
       ]
     }
   ],
@@ -731,7 +727,7 @@
       },
       "sockets": {},
       "pivot": "stage",
-      "groundSnap": 0.0,
+      "groundSnap": 0,
       "collision": "CollisionFidelity Box",
       "export": "art/export/mastery/MASTERY_Mantle.fbx",
       "problems": [],
@@ -766,7 +762,7 @@
       },
       "sockets": {},
       "pivot": "stage",
-      "groundSnap": 0.0,
+      "groundSnap": 0,
       "collision": "CollisionFidelity Box",
       "export": "art/export/mastery/MASTERY_Rear.fbx",
       "problems": [],
@@ -801,7 +797,7 @@
       },
       "sockets": {},
       "pivot": "stage",
-      "groundSnap": 0.0,
+      "groundSnap": 0,
       "collision": "CollisionFidelity Box",
       "export": "art/export/mastery/MASTERY_MoonGlass.fbx",
       "problems": [],
@@ -836,7 +832,7 @@
       },
       "sockets": {},
       "pivot": "stage",
-      "groundSnap": 0.0,
+      "groundSnap": 0,
       "collision": "CollisionFidelity Box",
       "export": "art/export/mastery/MASTERY_Seal.fbx",
       "problems": [],
@@ -871,7 +867,7 @@
       },
       "sockets": {},
       "pivot": "stage",
-      "groundSnap": 0.0,
+      "groundSnap": 0,
       "collision": "CollisionFidelity Box",
       "export": "art/export/mastery/MASTERY_Candle01.fbx",
       "problems": [],
@@ -906,7 +902,7 @@
       },
       "sockets": {},
       "pivot": "stage",
-      "groundSnap": 0.0,
+      "groundSnap": 0,
       "collision": "CollisionFidelity Box",
       "export": "art/export/mastery/MASTERY_Candle02.fbx",
       "problems": [],
@@ -941,7 +937,7 @@
       },
       "sockets": {},
       "pivot": "stage",
-      "groundSnap": 0.0,
+      "groundSnap": 0,
       "collision": "CollisionFidelity Box",
       "export": "art/export/mastery/MASTERY_Candle03.fbx",
       "problems": [],
@@ -970,13 +966,13 @@
       "bounds": {
         "minX": -2.65,
         "maxX": -2.06,
-        "minY": -3.0,
+        "minY": -3,
         "maxY": -2.49,
         "maxZ": 3.63
       },
       "sockets": {},
       "pivot": "stage",
-      "groundSnap": 0.0,
+      "groundSnap": 0,
       "collision": "CollisionFidelity Box",
       "export": "art/export/mastery/MASTERY_Candle04.fbx",
       "problems": [],
@@ -1011,7 +1007,7 @@
       },
       "sockets": {},
       "pivot": "stage",
-      "groundSnap": 0.0,
+      "groundSnap": 0,
       "collision": "CollisionFidelity Box",
       "export": "art/export/mastery/MASTERY_Candle05.fbx",
       "problems": [],
@@ -1046,7 +1042,7 @@
       },
       "sockets": {},
       "pivot": "stage",
-      "groundSnap": 0.0,
+      "groundSnap": 0,
       "collision": "CollisionFidelity Box",
       "export": "art/export/mastery/MASTERY_Candle06.fbx",
       "problems": [],
@@ -1081,7 +1077,7 @@
       },
       "sockets": {},
       "pivot": "stage",
-      "groundSnap": 0.0,
+      "groundSnap": 0,
       "collision": "CollisionFidelity Box",
       "export": "art/export/mastery/MASTERY_Candle07.fbx",
       "problems": [],
@@ -1116,7 +1112,7 @@
       },
       "sockets": {},
       "pivot": "stage",
-      "groundSnap": 0.0,
+      "groundSnap": 0,
       "collision": "CollisionFidelity Box",
       "export": "art/export/mastery/MASTERY_Candle08.fbx",
       "problems": [],
@@ -1151,7 +1147,7 @@
       },
       "sockets": {},
       "pivot": "stage",
-      "groundSnap": 0.0,
+      "groundSnap": 0,
       "collision": "CollisionFidelity Box",
       "export": "art/export/mastery/MASTERY_Candle09.fbx",
       "problems": [],
@@ -1186,7 +1182,7 @@
       },
       "sockets": {},
       "pivot": "stage",
-      "groundSnap": 0.0,
+      "groundSnap": 0,
       "collision": "CollisionFidelity Box",
       "export": "art/export/mastery/MASTERY_Candle10.fbx",
       "problems": [],
@@ -1221,7 +1217,7 @@
       },
       "sockets": {},
       "pivot": "stage",
-      "groundSnap": 0.0,
+      "groundSnap": 0,
       "collision": "CollisionFidelity Box",
       "export": "art/export/mastery/MASTERY_Wick.fbx",
       "problems": [],
@@ -1256,7 +1252,7 @@
       },
       "sockets": {},
       "pivot": "stage",
-      "groundSnap": 0.0,
+      "groundSnap": 0,
       "collision": "CollisionFidelity Box",
       "export": "art/export/mastery/MASTERY_Flame.fbx",
       "problems": [],
@@ -1264,8 +1260,32 @@
       "centreFromPivot": [
         0.003,
         0.275,
-        0.0
+        0
       ]
     }
-  ]
+  ],
+  "importedOn": "2026-10-15",
+  "creator": {
+    "name": "RolaWorks",
+    "type": "Group",
+    "id": 446344096
+  },
+  "meshIds": {
+    "Candle01": 79024293087413,
+    "Candle02": 113275365670299,
+    "Candle03": 129446439095409,
+    "Candle04": 108835555230846,
+    "Candle05": 99315512132067,
+    "Candle06": 138120254194987,
+    "Candle07": 107975765997579,
+    "Candle08": 103091532480417,
+    "Candle09": 101178805812504,
+    "Candle10": 106472138328662,
+    "CandleFlame": 128123839562656,
+    "CandleWick": 95446123963508,
+    "Mantle": 74094336104428,
+    "MoonGlass": 122026638495397,
+    "Rear": 103743717321118,
+    "Seal": 89153200882690
+  }
 }
