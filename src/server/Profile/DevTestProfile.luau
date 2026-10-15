@@ -82,14 +82,15 @@ function DevTestProfile.refusal(deps: Deps, userId: number): string?
 	return nil
 end
 
--- Raises the profile to TARGET_LEVEL the way earned XP does. Returns the XP added (0 when the
--- profile is already there). Touches Progression only.
-function DevTestProfile.raise(profile: ProfileSchema.Profile): number
+-- Raises the profile to `level` the way earned XP does (never lowers it). Returns the XP added (0
+-- when the profile is already there). Touches Progression only. Also used by the launch-roster
+-- level helpers (Profile/DevLevelProfile).
+function DevTestProfile.raiseTo(profile: ProfileSchema.Profile, level: number): number
 	local progression = profile.Progression
-	if progression.Level >= DevTestProfile.TARGET_LEVEL then
+	if progression.Level >= level then
 		return 0
 	end
-	local missing = Progression.totalXpFor(DevTestProfile.TARGET_LEVEL)
+	local missing = Progression.totalXpFor(level)
 		- Progression.totalXpFor(progression.Level)
 		- progression.XP
 	missing = math.max(0, missing)
@@ -97,6 +98,11 @@ function DevTestProfile.raise(profile: ProfileSchema.Profile): number
 	progression.LifetimeXP += missing
 	Progression.applyLevels(profile)
 	return missing
+end
+
+-- Raises the profile to TARGET_LEVEL (Level 5). See raiseTo.
+function DevTestProfile.raise(profile: ProfileSchema.Profile): number
+	return DevTestProfile.raiseTo(profile, DevTestProfile.TARGET_LEVEL)
 end
 
 -- What the developer sees for each refusal (safe to show; no internals).

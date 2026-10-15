@@ -25,7 +25,8 @@
 -- Nothing here writes a profile, grants anything, or reads another player's data for a client,
 -- except `/spk test-level5`: it hands the speaker's own profile to Profile/DevTestProfile, which
 -- has its own guards (live dev-universe server, `dev` store, allow-listed UserId, owned session)
--- and raises the level to 5 for the Router → Hub test; and `/spk tutorial-reset` /
+-- and raises the level to 5 for the Router → Hub test; `/spk test-level2|3|4`
+-- (Profile/DevLevelProfile) for the launch roster's unlock path; and `/spk tutorial-reset` /
 -- `tutorial-complete` (Profile/DevTutorialProfile, the same guards; Studio only with
 -- session-memory profiles) for replaying The First Knock.
 
@@ -40,6 +41,7 @@ local Server = script.Parent.Parent
 local DevCommands = require(Server.Dev.DevCommands)
 local MatchService = require(Server.Match.MatchService)
 local HubCasualHost = require(Server.Casual.HubCasualHost)
+local DevLevelProfile = require(Server.Profile.DevLevelProfile)
 local DevTestProfile = require(Server.Profile.DevTestProfile)
 local DevTutorialProfile = require(Server.Profile.DevTutorialProfile)
 local FirstKnockService = require(Server.Tutorial.FirstKnockService)
@@ -230,6 +232,7 @@ local function statusFor(player: Player): string
 		owned = state == "active" and inspection ~= nil and inspection.sessionId ~= nil,
 		level = if profile then profile.Progression.Level else nil,
 		graduated = if profile then profile.Beginner.Graduated else nil,
+		roster = if profile then DevLevelProfile.rosterLine(profile) else nil,
 		casual = HubCasualHost.statusFor(userId) :: any,
 	})
 end
@@ -260,6 +263,15 @@ local function onCommand(source: TextSource, text: string)
 			port = ProfileService.port(),
 			log = print,
 		}, player.UserId)
+		reply(player, result.summary)
+	elseif command.kind == "level" then
+		local result = DevLevelProfile.run({
+			studio = RunService:IsStudio(),
+			gameId = game.GameId,
+			storeName = ProfileService.adapterName(),
+			port = ProfileService.port(),
+			log = print,
+		}, player.UserId, command.level)
 		reply(player, result.summary)
 	elseif command.kind == "tutorial" then
 		local result = DevTutorialProfile.run({
