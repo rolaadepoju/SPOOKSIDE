@@ -136,3 +136,25 @@ Nothing in this pass was listened to; the lead verifies by ear:
 - The Hub bell and chime: frequency feels sparse, not looping.
 - Footsteps, jumps and landings are silent on every monster (check `HumanoidRootPart` has no audible Running/Jumping/Landing sounds), and every approved cue still plays.
 - A sweep across the Hub buttons plays at most 3 hovers.
+
+## Repetition and gap audit (2026-10-15, from source)
+
+What can repeat in a normal round, and its limit (from `SoundRegistry` cue options and the throttle spec):
+
+| Cue | Fires on | Limit | Pitch varies |
+|---|---|---|---|
+| `Keep_ScoreTick` | each whole point while you carry | gap 0.9 s, 6 per 8 s | ±2% |
+| `UI_Hover` | button hover | gap 0.08 s, 3 per 0.6 s | yes |
+| `Rewards_Coin` / `_XP` / `_Score` | reward count-up | gap 0.3 s | coin only |
+| `Match_LoadoutTick` / `_Final10Tick` | last seconds of a timer | gap 0.5 s | no (a clock should not vary) |
+| `Pumpkin_Regrab` | grabbing the same pumpkin again | gap 0.15 s | no |
+| `Hub_WindChime` / `Hub_DistantBell` | random Hub ambience | every 20–45 s / 60–120 s | no |
+
+No cue can stack into a continuous buzz. What a player will notice is **silence** where they expect sound, because those masters are not approved, so they stay silent rather than playing TEMP audio:
+
+1. **Movement:** no footsteps, jumps or landings on any monster (the stock sounds are suppressed and no replacement exists). This is the biggest gap.
+2. `Pumpkin_Impact` (the pumpkin landing after a throw) and `Hit_Heavy` (an attack connecting).
+3. `Match_Top3` first-place sting, the Crooked Suburb intro and outro stings, and the map ambience bed.
+4. Yard and tutorial doors and gates.
+
+Next audio batch to record and approve, in that order.
