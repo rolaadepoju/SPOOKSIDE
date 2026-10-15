@@ -132,6 +132,7 @@ Theme.alpha = table.freeze({
 	plateNight = 0.15, -- night plate: deep moon 85%
 	scrimMenu = 0.3,
 	scrimResults = 0.14,
+	scrimStage = 0.78, -- over the 3D Top 3 stage: a light night veil, the stage stays readable
 	textShadow = 0.45, -- HUD text shadow (0,2) at 55%
 	left = 0.5, -- a player who left, on the scoreboard
 })
