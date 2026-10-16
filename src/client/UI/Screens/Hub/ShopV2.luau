@@ -1451,9 +1451,12 @@ function ShopV2.open(
 				f.ZIndex = 31
 				f:SetAttribute("TempArt", "railMore")
 				local gradient = Instance.new("UIGradient")
+				-- Keypoints must run in time order (Studio phone review: the reversed pair threw
+				-- and stopped the paper layer after the rail): clear at the rail side, solid at
+				-- the fade's outer edge.
 				gradient.Transparency = NumberSequence.new({
-					NumberSequenceKeypoint.new(if right then 0 else 1, 1),
-					NumberSequenceKeypoint.new(if right then 1 else 0, 0.05),
+					NumberSequenceKeypoint.new(0, if right then 1 else 0.05),
+					NumberSequenceKeypoint.new(1, if right then 0.05 else 1),
 				})
 				gradient.Parent = f
 				local nib = Icons.new("back", px(20), f, Theme.state.focus)
