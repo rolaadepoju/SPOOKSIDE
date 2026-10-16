@@ -221,7 +221,9 @@ CrateRevealView.CAMERAS = table.freeze({
 	phone = table.freeze({
 		approach = pose(v(5.8, 5.4, -22.0), v(0.0, 3.2, 0.0), 50),
 		hero = pose(v(2.2, 6.2, -15.5), v(0.0, 3.8, 0.0), 44),
-		reveal = pose(v(0.8, 7.2, -14.5), v(0.0, 5.6, 0.0), 44),
+		-- Phone: the words take the lower half, so the risen item is framed in the upper half
+		-- (Studio iPhone review: the title covered the card).
+		reveal = pose(v(0.8, 6.0, -17.0), v(0.0, 3.9, 0.0), 44),
 	} :: { [string]: Pose }),
 })
 

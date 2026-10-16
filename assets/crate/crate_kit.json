@@ -33,9 +33,9 @@
             5.08
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             -0.01,
@@ -108,7 +108,7 @@
           ],
           "boundsCentreFromPartOrigin": [
             0.16,
-            0.0,
+            0,
             -0.053
           ],
           "nonManifoldEdges": 0,
@@ -131,7 +131,7 @@
           ],
           "boundsCentreFromPartOrigin": [
             -0.648,
-            0.0,
+            0,
             -0.053
           ],
           "nonManifoldEdges": 0,
@@ -150,12 +150,12 @@
           "originFromPivot": [
             -0.202,
             2.88,
-            0.0
+            0
           ],
           "boundsCentreFromPartOrigin": [
             -0.202,
-            0.0,
-            0.0
+            0,
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -171,9 +171,9 @@
             4.18
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             -0.226,
@@ -189,17 +189,17 @@
           "triangles": 160,
           "budget": 450,
           "sizeStuds": [
-            10.0,
+            10,
             1.48,
             0.68
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             0.74,
             -0.882
           ],
@@ -217,12 +217,12 @@
             0.19
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            0.0,
+            0,
             1.379,
             -0.893
           ],
@@ -234,33 +234,33 @@
       },
       "anchors": {
         "ItemAnchor": [
-          -0.0,
+          0,
           5.42,
           -0.35
         ],
         "GlowCentre": [
-          -0.0,
+          0,
           2.88,
-          0.0
+          0
         ],
         "LidHinge": [
-          -0.0,
+          0,
           3.22,
           2.15
         ],
         "LockHang": [
-          -0.0,
+          0,
           2.8,
           -2.54
         ],
         "SealCentre": [
-          -0.0,
+          0,
           3.1,
           -2.7
         ],
         "FloorFront": [
-          -0.0,
-          0.0,
+          0,
+          0,
           -3.6
         ]
       },
@@ -281,12 +281,12 @@
         "position": [
           5.5,
           4.6,
-          -19.0
+          -19
         ],
         "lookAt": [
-          0.0,
+          0,
           2.6,
-          0.0
+          0
         ],
         "fov": 48
       },
@@ -294,25 +294,25 @@
         "position": [
           2.4,
           4.9,
-          -12.0
+          -12
         ],
         "lookAt": [
-          0.0,
+          0,
           3.2,
-          0.0
+          0
         ],
         "fov": 40
       },
       "reveal": {
         "position": [
-          1.0,
-          6.0,
-          -11.0
+          1,
+          6,
+          -11
         ],
         "lookAt": [
-          0.0,
+          0,
           5.2,
-          0.0
+          0
         ],
         "fov": 40
       }
@@ -322,12 +322,12 @@
         "position": [
           5.8,
           5.4,
-          -22.0
+          -22
         ],
         "lookAt": [
-          0.0,
+          0,
           3.2,
-          0.0
+          0
         ],
         "fov": 50
       },
@@ -338,24 +338,25 @@
           -15.5
         ],
         "lookAt": [
-          0.0,
+          0,
           3.8,
-          0.0
+          0
         ],
         "fov": 44
       },
       "reveal": {
         "position": [
           0.8,
-          7.2,
-          -14.5
+          6,
+          -17
         ],
         "lookAt": [
-          0.0,
-          5.6,
-          0.0
+          0,
+          3.9,
+          0
         ],
-        "fov": 44
+        "fov": 44,
+        "tuned": "2026-10-16 Studio iPhone review: frames the risen item above the words"
       }
     },
     "phoneNote": "Phone (tall thumbs): the trunk is framed lower and farther so the title and the two buttons own the bottom and the item still clears the top."

@@ -404,17 +404,18 @@ function CrateReveal.play(parent: Instance?, input: CrateRevealView.Input, opts:
 		disclosureLabel.Size = if isCompact
 			then UDim2.fromOffset(580, 56)
 			else UDim2.fromOffset(760, 60)
+		-- Phone (Studio iPhone review): at 0.97 the stamp's word ran off the right edge.
 		stampHolder.Position = if isCompact
-			then UDim2.fromScale(0.97, 0.5)
+			then UDim2.fromScale(0.9, 0.42)
 			else UDim2.fromScale(0.94, 0.64)
 		stampHolder.Size = if isCompact
-			then UDim2.fromOffset(240, 80)
+			then UDim2.fromOffset(200, 68)
 			else UDim2.fromOffset(360, 110)
 		actionsGroup.Size = if isCompact
 			then UDim2.fromOffset(460, 56)
 			else UDim2.fromOffset(600, 72)
 		actionsGroup.Position = if isCompact
-			then UDim2.fromScale(0.5, 0.97)
+			then UDim2.fromScale(0.5, 0.94)
 			else UDim2.fromScale(0.5, 0.95)
 		primary.holder.Size = if isCompact
 			then UDim2.fromOffset(240, 52)
