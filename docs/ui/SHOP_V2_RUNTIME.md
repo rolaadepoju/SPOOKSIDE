@@ -1,4 +1,4 @@
-# Curiosity Shop v2: runtime (slices A and B)
+# Curiosity Shop v2: runtime (slices A, B, D and E)
 
 Back to [00_HOME](../00_HOME.md). Design: [SHOP_PRESENTATION_V2](../design/SHOP_PRESENTATION_V2.md) including its "Lead review" corrections. Backend (unchanged): [LAUNCH_STORE](../architecture/LAUNCH_STORE.md).
 
@@ -11,7 +11,7 @@ A lit 3D room in a ViewportFrame with a small, quiet paper layer over it.
 | Piece | What it is | Source |
 |---|---|---|
 | Scene | the room, the counter, the selected Coin pack on the pad, a tray of all five packs, candle light | `Presentation/Shop/ShopScenePresenter` over `ShopTempKit` |
-| Rail | eight small paper tags (FEATURED, MONSTERS, SKINS, ANIMATIONS, EMOTES, PROFILE, CRATES, COINS). At most 8% of the frame height (lead review 1). FEATURED and COINS are live; the other six show a paper "Coming soon" sign | `ShopSceneView.build` / `layout` |
+| Rail | eight small paper tags (FEATURED, MONSTERS, SKINS, ANIMATIONS, EMOTES, PROFILE, CRATES, COINS). At most 8% of the frame height (lead review 1). FEATURED and COINS are live; SKINS and EMOTES go live when the catalog has real items for a usable monster (slices D and E, below); the other tags show a paper "Coming soon" sign | `ShopSceneView.build` / `layout` |
 | Slip | ONE paper slip: pack name and Coins. Never a price (lead review 2) | `ShopSceneView.slip` |
 | Ticket | ONE perforated ticket: the official Robux glyph, the Robux number alone, the word ROBUX, and the wax-seal BUY. Pressing it is a stamp | `ShopSceneView.ticket` |
 | Tray | the five objects ARE the selector: invisible 44 pt+ targets on the tray's projected slots, a candle ring under the chosen one | `ShopSceneView.layout` (`tray`) |
@@ -68,9 +68,29 @@ A purpose-designed composition (`ShopSceneView.layout`, `isPhone`): the hero obj
 
 `SHOP-01` in `UX/SliceFocusMaps`: rail (Left/Right between tags, focus previews the shelf), Down to the tray (Left/Right choose a pack; focus is selection, nothing is bought), Down to the BUY ticket (A presses it), Up reverses, Right from the rail reaches the close seal. B steps back one level (ticket to tray to rail, `Shop.back`) and closes from the rail.
 
+## Slices D and E: SKINS and EMOTES (the first real Vampire cosmetics)
+
+`UX/ShopCosmeticsView` (pure) builds two shelves from the server's `store.catalog` answer (`ShopV2` reads it once on opening; if the store is off it answers an error and the tags stay "Coming soon"). `ShopSceneView.build(state, { vampire, catalog })` makes the SKINS and EMOTES tags live when their shelf has at least one entry.
+
+| Rule | Where |
+|---|---|
+| A shelf lists Coin or Robux cosmetics of one kind (`skin`; `emote`) for a monster the player owns. Art `PLANNED` items, Mastery rewards (earned, never sold) and universal items (no monster to stand on the stage) never appear | `ShopCosmeticsView.build` |
+| A DEV-gated monster (the Vampire) is invisible while its gate is closed: the server's catalog already drops it and the view drops it again (`options.vampire`, the same pattern as the landing). With the gate open the Vampire's items show even before the monster is owned, but nothing is buyable until it is | `gateOpen`, `StoreHandlers.visible` |
+| One price per view, on the ticket, in Coins with the Coin glyph (`Icons coin`); the word under it is COINS. Owned items show an OWNED stamp on the stub instead of a price | `ShopCosmeticsView.ticket` |
+| A Robux-only item (Curtain Call, `productId` 0) is NEVER a buy: no ticket, no price anywhere, and the slip says "Not for sale yet. It is still being finished." | `ticket` returns nil, `statusLine` |
+| BUY sends `store.buyCosmetic` with a fresh request id (`shop-<guid>`; a retry of the same item after `SERVICE_UNAVAILABLE` reuses the id so the server replays instead of charging twice). The shelf is then read again (`store.catalog`), the Coins on hand count to the saved balance, a receipt slip stamps PAID, one candle flare, and the ticket becomes EQUIP | `ShopV2.actOnItem` |
+| EQUIP sends `store.equip { slot, itemId, monsterId }`. A skin uses `skin`; an emote uses `emote1` unless it is taken, then the first free emote slot (all four taken: `emote1`, a deliberate replace). Already equipped: EQUIPPED, not pressable | `ShopCosmeticsView.slotFor` |
+| Refusals are calm paper lines (no code shown): `INSUFFICIENT_COINS`, `ALREADY_OWNED`, `MONSTER_NOT_OWNED`, `SERVICE_UNAVAILABLE` and the shared copy for the rest. One wood knock | `ShopCosmeticsView.errorText`, `SliceViews.errorText` |
+
+**The 3D hero** (`Presentation/Shop/ShopScenePresenter`, hero kind `figure`): the monster stands on the existing `SHOP_Stage` anchor (the same stage the landing Vampire uses). A skin wears its template from `ReplicatedStorage.MonsterSkins` (`Catalog/SkinTemplates.templateName`, e.g. `SS_Vampire_Skin_Alt_FBX`) when this place holds it; otherwise the default skin, and the slip hangs a paper tag "Preview soon" (never a broken model; `scene.previewReady`). An emote plays its clip from `Presentation/EmoteClips` on the cloned skin's Animator at Action priority over the idle: one play, a 1.4 s pause, again (a delayed call per play, nothing per frame). Reduced Motion plays it once. An emote with no uploaded clip shows the idle and "Preview soon". Everything is cancelled on selection change and on close.
+
+**The wardrobe row** is the tray's counterpart: the shelf's items as paper tags in one scrolling row along the bottom, left of the ticket (`ShopSceneView.layout`'s `wardrobe` and `chipH`; layout mode `"wardrobe"` of `layoutItems` / `layoutProblems`; the SVGs are `docs/ui/runtime-validation/layout/shopwardrobe-*.svg`). Tags are kept between catalog re-reads so a controller's focus does not jump. The tags are TEMP paper (the same Ink shapes as the rail tags).
+
+**Controller:** the wardrobe row reuses the `tray` node of `SHOP-01`: rail, Down to the chosen tag (Left/Right choose; focus is selection, nothing is bought), Down to the ticket (A presses it), Up reverses; B steps ticket to tag to rail, then closes (`Shop.back`). A ticket that does not exist (a Robux item) is skipped.
+
 ## Tests and checks
 
-`tests/ShopV2.spec.luau` (kit contract and manifest validator, TEMP anchors projected on every `UiLayout.DEVICES` entry, every slot inside its hit target under every pack's camera adjust, categories and signs, landing hero, pack selection, ONE price with the glyph, ticket states, confirmation only on push or balance rise, calm cancel, desktop and phone layouts at UI sizes 0.8 to 1.4, the controller map); `tools/tests/ui-static-checks.mjs` rules 15 and 17; the shop appears in `docs/ui/runtime-validation/layout/`.
+`tests/ShopCosmetics.spec.luau` (slices D and E: shelves, the Vampire gate, the not-purchasable Robux skin, OWNED / EQUIP / EQUIPPED through the real LaunchStore core, one Coin price, emote slot choice, the stage hero, request ids, calm errors, the wardrobe row on every device); `tests/ShopV2.spec.luau` (kit contract and manifest validator, TEMP anchors projected on every `UiLayout.DEVICES` entry, every slot inside its hit target under every pack's camera adjust, categories and signs, landing hero, pack selection, ONE price with the glyph, ticket states, confirmation only on push or balance rise, calm cancel, desktop and phone layouts at UI sizes 0.8 to 1.4, the controller map); `tools/tests/ui-static-checks.mjs` rules 15 and 17; the shop appears in `docs/ui/runtime-validation/layout/`.
 
 ## Verify in Studio (not done)
 
@@ -80,3 +100,5 @@ A purpose-designed composition (`ShopSceneView.layout`, `isPhone`): the hero obj
 4. The swap, the confirmation beat (use the dev store test purchase), the receipt, the balance count-up, a cancelled prompt.
 5. Phone emulation: strip, nibs, the large ticket, the tray's targets; controller focus order and B.
 6. With the production-test place (`SS_VampireTest`): the Vampire on the stage with its idle clip.
+
+7. Slices D and E (private-dev Hub cloud session with Workspace.DevStoreEnable, ReplicatedStorage.SS_VampireTest, ServerStorage.SS_Vampire_Default_FBX; the Vampire owned): SKINS lists Velvet Moth (BUY, Coins) and Curtain Call (a calm "not for sale yet" line, no ticket); EMOTES lists Cape Flourish. The stage shows the Vampire (default look + "Preview soon" until the skin templates are in ReplicatedStorage.MonsterSkins); Cape Flourish loops with a pause. BUY, then EQUIP, then EQUIPPED; the Coins count down; the wardrobe row and ticket on phone emulation and with a controller (B steps ticket, tag, rail, close). With the gate closed no Vampire item appears.

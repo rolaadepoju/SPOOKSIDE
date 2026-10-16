@@ -21,11 +21,19 @@
 --            (`Shop.back`) and closes from the rail. Reduced Motion: instant swaps, no camera move,
 --            the same final state.
 --
+-- Slices D and E (SKINS, ANIMATIONS / EMOTES shelves): when the server's `store.catalog` lists a
+-- cosmetic with real art for a monster the player can use, its tag goes live. A row of paper tags
+-- (the wardrobe) picks the item; the monster stands on the stage in the skin or plays the emote;
+-- the SAME ticket sells it in Coins (BUY via store.buyCosmetic with a request id), stamps OWNED, and
+-- becomes EQUIP / EQUIPPED (store.equip). A Robux-only item is never a buy: one calm paper line.
+-- The words and rules are UX/ShopCosmeticsView; the server decides every outcome.
+--
 -- The old Coins table (Screens/Hub/CoinShopPanel inside Screens/Hub/CuriosityShop) is an internal
 -- tester only: it opens in Studio when Workspace attribute DevStoreTable = true (`devTable`).
 -- Nothing here is per-frame work: tweens and events only.
 
 local GuiService = game:GetService("GuiService")
+local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TextChatService = game:GetService("TextChatService")
@@ -33,6 +41,7 @@ local TextChatService = game:GetService("TextChatService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local UX = Shared:WaitForChild("UX")
 local CoinShopView = require(UX:WaitForChild("CoinShopView"))
+local ShopCosmeticsView = require(UX:WaitForChild("ShopCosmeticsView"))
 local ShopKitContract = require(UX:WaitForChild("ShopKitContract"))
 local ShopSceneView = require(UX:WaitForChild("ShopSceneView"))
 local UiLayout = require(UX:WaitForChild("UiLayout"))
@@ -41,6 +50,7 @@ local DevTestGate = require(Shared:WaitForChild("Flags"):WaitForChild("DevTestGa
 local UI = script.Parent.Parent.Parent
 local Theme = require(UI.Theme)
 local Kit = require(UI.Kit)
+local Session = require(UI.Session)
 local Ink = UI:WaitForChild("Ink")
 local Shapes = require(Ink.Shapes)
 local Controls = require(Ink.Controls)
@@ -122,7 +132,8 @@ function ShopV2.open(
 	onClose: () -> (),
 	hooks: ShopPurchase.Hooks
 ): Shop
-	local view = ShopSceneView.build(state, { vampire = DevTestGate.vampireTest() })
+	local gateOpen = DevTestGate.vampireTest()
+	local view = ShopSceneView.build(state, { vampire = gateOpen })
 	local st = ShopSceneView.initial()
 	local reduced = Motion.reduced()
 	local first = Kit.canvas(root)
@@ -153,13 +164,37 @@ function ShopV2.open(
 	local displayed: number? = view.balance
 	local noteUntil = 0
 	local alive = true
+	-- The cosmetic shelves' action state (a buy or an equip in flight, or a calm failure).
+	local cflow = ShopCosmeticsView.idle()
+	local cosmeticNoteUntil = 0
+	local pending: ShopCosmeticsView.Pending? = nil
+	local catalogData: { [string]: any }? = nil
+
+	type Chip = { slot: Frame, shape: Shapes.Shape, dot: Frame, hit: TextButton, word: TextLabel }
 
 	-- Handles of the paper layer; rebuilt whenever the canvas changes.
 	type Paper = {
 		layer: Frame,
 		layout: ShopSceneView.Layout,
+		canvas: UiLayout.Canvas,
 		px: (number) -> number,
-		tags: { [string]: { shape: Shapes.Shape, dot: Frame, hit: TextButton, order: number } },
+		tags: {
+			[string]: {
+				shape: Shapes.Shape,
+				dot: Frame,
+				hit: TextButton,
+				word: TextLabel,
+				order: number,
+			},
+		},
+		itemsScroll: ScrollingFrame,
+		chips: { [string]: Chip },
+		slipTag: Frame,
+		lineWith: number, -- the slip sentence's y under the Coins line, and without one
+		lineWithout: number,
+		coinIcon: GuiObject,
+		priceWord: TextLabel,
+		ownedSlot: Frame,
 		rail: ScrollingFrame,
 		moreRight: Frame?,
 		moreLeft: Frame?,
@@ -209,24 +244,33 @@ function ShopV2.open(
 				end
 			end
 		end
+		-- The row under the hero is the Coin tray or, on a cosmetic shelf, the wardrobe tags.
 		local trayOn = ShopSceneView.hero(view, st).tray
-		local slot: GuiObject? = nil
-		for index, id in ShopKitContract.PACK_ORDER do
-			if id == st.pack then
-				slot = p.slots[index]
+		local wardrobeOn = ShopSceneView.entry(view, st) ~= nil
+		local rowOn = trayOn or wardrobeOn
+		local chosen: GuiObject? = nil
+		if trayOn then
+			for index, id in ShopKitContract.PACK_ORDER do
+				if id == st.pack then
+					chosen = p.slots[index]
+				end
 			end
+		elseif wardrobeOn then
+			local entry = ShopSceneView.entry(view, st)
+			local chip = if entry then p.chips[entry.id] else nil
+			chosen = if chip then chip.hit else nil
 		end
 		local ticketHit = p.ticketHit
 		local ticketOn = ticketHit ~= nil and p.ticket ~= nil and p.ticket.holder.Visible
 		Focus.apply("SHOP-01", {
 			rail = p.rail,
-			tray = if trayOn then p.trayGroup else nil,
+			tray = if trayOn then p.trayGroup elseif wardrobeOn then p.itemsScroll else nil,
 			ticket = if ticketOn then ticketHit else nil,
 			close = p.close,
 		})
 		-- The groups' containers are not themselves selectable: their links lead out of the tags
 		-- and slots (the engine only follows a link set on a selectable child).
-		local down: GuiObject? = if trayOn then slot else if ticketOn then ticketHit else nil
+		local down: GuiObject? = if rowOn then chosen else if ticketOn then ticketHit else nil
 		for _, entry in p.tags do
 			entry.hit.NextSelectionDown = down
 			entry.hit.NextSelectionUp = nil
@@ -237,12 +281,19 @@ function ShopV2.open(
 		end
 		p.close.NextSelectionLeft = lastHit
 		p.close.NextSelectionDown = if ticketOn then ticketHit else nil
+		local rowButtons: { GuiObject } = {}
 		for _, button in p.slots do
+			table.insert(rowButtons, button)
+		end
+		for _, chip in p.chips do
+			table.insert(rowButtons, chip.hit)
+		end
+		for _, button in rowButtons do
 			button.NextSelectionUp = activeHit
 			button.NextSelectionDown = if ticketOn then ticketHit else nil
 		end
 		if ticketHit then
-			ticketHit.NextSelectionUp = if trayOn then slot else activeHit
+			ticketHit.NextSelectionUp = if rowOn then chosen else activeHit
 			ticketHit.NextSelectionLeft = nil
 			ticketHit.NextSelectionRight = nil
 		end
@@ -258,6 +309,11 @@ function ShopV2.open(
 			local active = id == st.category
 			entry.shape.setMaterial(if active then "candle" else "paperRaised")
 			entry.dot.Visible = active
+			-- A shelf that went live once the catalog arrived reads like the other live tags.
+			local category = ShopSceneView.category(view, id :: ShopSceneView.CategoryId)
+			entry.word.TextColor3 = if category and category.state == "live"
+				then Theme.text.onPaper
+				else Theme.text.onPaperSecondary
 			local holder_ = entry.shape.holder
 			local lean = if active or reduced
 				then 0
@@ -273,21 +329,50 @@ function ShopV2.open(
 		end
 	end
 
+	-- Whether the stage can show this cosmetic's own art in this place (else: "Preview soon").
+	local function previewReady(itemId: string): boolean
+		if not scene then
+			return false
+		end
+		local entry = ShopCosmeticsView.find(view.cosmetics, itemId)
+		return scene.previewReady(itemId, if entry then entry.monsterId else nil)
+	end
+
 	local function slipTexts()
 		local p = paper
 		if not p then
 			return
 		end
-		local slip = ShopSceneView.slip(view, st)
+		local slip = ShopSceneView.slip(view, st, previewReady)
 		p.slip.holder.Visible = slip ~= nil
 		if not slip then
 			return
+		end
+		-- The paper tag of a cosmetic whose art is not on the stage yet.
+		for _, child in p.slipTag:GetChildren() do
+			child:Destroy()
+		end
+		p.slipTag.Visible = slip.tag ~= nil
+		if slip.tag then
+			Pieces.stamp({
+				parent = p.slipTag,
+				text = slip.tag,
+				tone = "paper",
+				size = p.px(12),
+				tilt = 3,
+				position = UDim2.fromScale(0, 0.5),
+				anchor = Vector2.new(0, 0.5),
+				name = "PreviewSoon",
+			})
 		end
 		p.slipKicker.Text = slip.kicker
 		p.slipName.Text = slip.name
 		p.slipCoins.Visible = slip.coinsText ~= nil
 		p.slipCoinsText.Text = slip.coinsText or ""
 		p.slipLine.Text = slip.line
+		-- A cosmetic has no Coins line, so its sentence moves up under the name.
+		p.slipLine.Position =
+			UDim2.fromOffset(0, if slip.coinsText then p.lineWith else p.lineWithout)
 		p.slipStamp.Visible = slip.stamp ~= nil
 		for _, child in p.slipStamp:GetChildren() do
 			child:Destroy()
@@ -311,6 +396,44 @@ function ShopV2.open(
 		if not p or not p.ticket then
 			return
 		end
+		-- A cosmetic shelf has its own ticket (Coins, OWNED, EQUIP); the Coin packs keep theirs.
+		local entry = ShopSceneView.entry(view, st)
+		if entry then
+			local ticket = ShopCosmeticsView.ticket(entry, cflow)
+			p.ticket.holder.Visible = ticket ~= nil
+			if p.ticketHit then
+				p.ticketHit.Selectable = ticket ~= nil
+			end
+			if not ticket then
+				return
+			end
+			local priced = ticket.priceText ~= nil
+			p.coinIcon.Visible = priced
+			p.ownedSlot.Visible = ticket.owned
+			p.priceWord.Visible = priced
+			if p.priceLabel then
+				p.priceLabel.Visible = priced
+				p.priceLabel.Text = ticket.priceText or ""
+				p.priceLabel.Position = UDim2.new(0, p.px(34), 0.04, 0)
+				p.priceLabel.Size = UDim2.new(1, -p.px(34), 0.62, 0)
+			end
+			p.priceWord.Text = "COINS"
+			if p.sealLabel then
+				p.sealLabel.Text = ticket.label
+			end
+			if p.sealShape then
+				p.sealShape.setMaterial(if ticket.enabled then "candle" else "paperShade")
+			end
+			return
+		end
+		p.coinIcon.Visible = false
+		p.ownedSlot.Visible = false
+		p.priceWord.Text = "ROBUX"
+		if p.priceLabel then
+			p.priceLabel.Visible = true
+			p.priceLabel.Position = UDim2.fromScale(0, 0.04)
+			p.priceLabel.Size = UDim2.fromScale(1, 0.62)
+		end
 		local flow = if purchase then purchase.flow() else CoinShopView.idle()
 		local ticket = ShopSceneView.ticket(view, st, flow)
 		p.ticket.holder.Visible = ticket ~= nil
@@ -320,6 +443,7 @@ function ShopV2.open(
 		if not ticket then
 			return
 		end
+		p.priceWord.Visible = true
 		if p.priceLabel then
 			p.priceLabel.Text = ticket.glyph .. " " .. ticket.priceText
 		end
@@ -334,6 +458,12 @@ function ShopV2.open(
 	local function noteTexts()
 		local p = paper
 		if not p then
+			return
+		end
+		if ShopSceneView.entry(view, st) then
+			-- A cosmetic shelf: a refused buy or equip is one calm paper line for a few seconds.
+			p.note.holder.Visible = cflow.phase == "failed" and os.clock() < cosmeticNoteUntil
+			p.noteLabel.Text = cflow.message
 			return
 		end
 		local flow = if purchase then purchase.flow() else CoinShopView.idle()
@@ -370,7 +500,124 @@ function ShopV2.open(
 		end
 	end
 
+	-- Chooses a cosmetic on the open shelf (defined with the other choosers below).
+	local chooseItem: (id: string) -> ()
+
+	-- The wardrobe row: one paper tag per cosmetic on the open shelf. Tags are kept (not rebuilt) when
+	-- the catalog is read again after a buy or an equip, so a controller's focus stays where it is.
+	local function syncChips()
+		local p = paper
+		if not p then
+			return
+		end
+		local shelf = ShopSceneView.shelf(view, st.category)
+		local entries: { ShopCosmeticsView.Entry } = if shelf then view.cosmetics[shelf] else {}
+		local wanted: { [string]: boolean } = {}
+		for _, entry in entries do
+			wanted[entry.id] = true
+		end
+		for id, chip in p.chips do
+			if not wanted[id] then
+				chip.slot:Destroy()
+				p.chips[id] = nil
+			end
+		end
+		local l = p.layout
+		local chosen = ShopSceneView.entry(view, st)
+		for order, entry in entries do
+			local chip = p.chips[entry.id]
+			if not chip then
+				local slot = Instance.new("Frame")
+				slot.Name = "Item_" .. entry.id
+				slot.BackgroundTransparency = 1
+				slot.Size =
+					UDim2.fromOffset(ShopSceneView.tagWidth(entry.name, p.canvas) + 16, l.chipH)
+				slot.ZIndex = 26
+				slot.Parent = p.itemsScroll
+				local tag = Shapes.new({
+					kind = "slip",
+					material = "paperRaised",
+					parent = slot,
+					size = UDim2.new(1, 0, 0, l.chipH - 8),
+					position = UDim2.new(0.5, 0, 0, 4),
+					anchor = Vector2.new(0.5, 0),
+					name = "Tag",
+					plate = "s",
+					padding = 4,
+					zIndex = 27,
+				})
+				local word = Type.label({
+					parent = tag.content,
+					text = entry.name,
+					role = Theme.type.kicker,
+					size = p.px(if l.phone then 15 else 14),
+					color = Theme.text.onPaper,
+					align = Enum.TextXAlignment.Center,
+					box = UDim2.fromScale(1, 1),
+					name = "Word",
+					zIndex = 28,
+				})
+				-- The wax dot marks the chosen tag (TEMP until the authored tag art exists).
+				local dot = Instance.new("Frame")
+				dot.Name = "WaxDot"
+				dot.BorderSizePixel = 0
+				dot.BackgroundColor3 = Theme.palette.roseInk
+				dot.AnchorPoint = Vector2.new(0.5, 0.5)
+				dot.Position = UDim2.fromOffset(8, 6)
+				dot.Size = UDim2.fromOffset(9, 9)
+				dot.Visible = false
+				dot.ZIndex = 29
+				dot:SetAttribute("TempArt", "waxDot")
+				local dotCorner = Instance.new("UICorner")
+				dotCorner.CornerRadius = UDim.new(1, 0)
+				dotCorner.Parent = dot
+				dot.Parent = tag.holder
+				local hit = Instance.new("TextButton")
+				hit.Name = "Hit_" .. entry.id
+				hit.Text = ""
+				hit.BackgroundTransparency = 1
+				hit.Size = UDim2.fromScale(1, 1)
+				hit.ZIndex = 30
+				hit.Parent = tag.holder
+				Focus.prepare(hit)
+				Feel.wire({ hit = hit, holder = tag.holder, shape = tag })
+				local id = entry.id
+				hit.Activated:Connect(function()
+					chooseItem(id)
+				end)
+				hit.SelectionGained:Connect(function()
+					chooseItem(id) -- focus is selection: nothing is bought
+					local left = slot.AbsolutePosition.X
+						- p.itemsScroll.AbsolutePosition.X
+						+ p.itemsScroll.CanvasPosition.X
+					local right = left + slot.AbsoluteSize.X
+					if left < p.itemsScroll.CanvasPosition.X then
+						p.itemsScroll.CanvasPosition = Vector2.new(left, 0)
+					elseif
+						right > p.itemsScroll.CanvasPosition.X + p.itemsScroll.AbsoluteSize.X
+					then
+						p.itemsScroll.CanvasPosition =
+							Vector2.new(right - p.itemsScroll.AbsoluteSize.X, 0)
+					end
+				end)
+				chip = { slot = slot, shape = tag, dot = dot, hit = hit, word = word }
+				p.chips[entry.id] = chip
+			end
+			local active = chosen ~= nil and chosen.id == entry.id
+			chip.slot.LayoutOrder = order
+			chip.shape.setMaterial(if active then "candle" else "paperRaised")
+			chip.dot.Visible = active
+			chip.hit.Selectable = true
+			-- An item that cannot be bought or worn yet reads quieter.
+			chip.word.TextColor3 = if entry.owned or entry.sale == "coins"
+				then Theme.text.onPaper
+				else Theme.text.onPaperSecondary
+		end
+		p.itemsScroll.Visible = #entries > 0
+	end
+
 	local function render()
+		syncChips()
 		slipTexts()
 		ticketTexts()
 		noteTexts()
@@ -446,6 +693,18 @@ function ShopV2.open(
 
 	local function choosePack(id: string)
 		local next = ShopSceneView.selectPack(view, st, id)
+		if next == st then
+			return
+		end
+		st = next
+		AudioPlayer.play("UI_Press_Secondary")
+		render()
+		swapSlip()
+		show(true)
+	end
+
+	chooseItem = function(id: string)
+		local next = ShopSceneView.selectItem(view, st, id)
 		if next == st then
 			return
 		end
@@ -613,6 +872,121 @@ function ShopV2.open(
 		render()
 	end
 
+	-- Cosmetic shelves --------------------------------------------------------------------------------
+	-- The Coins on hand follow the server's saved balance.
+	local function setBalance(coins: number)
+		local from = displayed
+		displayed = coins
+		local p = paper
+		if p and p.balanceLabel and from ~= nil and from ~= coins then
+			Motion.count(p.balanceLabel, from, coins, Pieces.number)
+			local node = p.balanceLabel.Parent
+			if node and node:IsA("GuiObject") then
+				Motion.squash(node) -- LIGHT_BOUNCE
+			end
+		end
+	end
+
+	-- Reads the server's catalog (owned, equipped, price, Coins) and redraws the shelves. Yields.
+	local function readCatalog(): boolean
+		local result = Session.request("store.catalog", {})
+		if not alive then
+			return false
+		end
+		local data = result.data
+		if not (result.ok and typeof(data) == "table") then
+			return false
+		end
+		catalogData = data
+		view = ShopSceneView.build(state, { vampire = gateOpen, catalog = catalogData })
+		if typeof(data.coins) == "number" then
+			setBalance(data.coins)
+		end
+		if paper then
+			restyleTags(false)
+			render()
+			show(false)
+		end
+		return true
+	end
+
+	local function failCosmetic(itemId: string, code: string?)
+		cflow = ShopCosmeticsView.failed(itemId, code)
+		cosmeticNoteUntil = os.clock() + ShopV2.NOTE_SECONDS
+		AudioPlayer.play("UI_Back")
+		if scene then
+			scene.knock()
+		end
+		render()
+		task.delay(ShopV2.NOTE_SECONDS, function()
+			if alive then
+				render()
+			end
+		end)
+	end
+
+	-- BUY or EQUIP on the open cosmetic. The server answers; the shelf is read again afterwards.
+	local function actOnItem()
+		local entry = ShopSceneView.entry(view, st)
+		if not entry or cflow.phase == "working" then
+			return
+		end
+		local ticket = ShopCosmeticsView.ticket(entry, cflow)
+		local action = if ticket and ticket.enabled then ticket.action else nil
+		if not action then
+			return
+		end
+		cflow = ShopCosmeticsView.working(entry.id)
+		render()
+		task.spawn(function()
+			local result: { ok: boolean, code: string?, data: any? }
+			if action == "buy" then
+				-- A fresh request id per purchase; a retry after an unconfirmed save replays its own.
+				local fresh = "shop-" .. (string.gsub(HttpService:GenerateGUID(false), "-", ""))
+				local requestId = ShopCosmeticsView.requestFor(pending, entry.id, fresh)
+				pending = { itemId = entry.id, requestId = requestId }
+				result = Session.request("store.buyCosmetic", {
+					requestId = requestId,
+					itemId = entry.id,
+				})
+			else
+				result = Session.request("store.equip", {
+					slot = entry.slot,
+					itemId = entry.id,
+					monsterId = entry.monsterId,
+				})
+			end
+			if not alive then
+				return
+			end
+			if not result.ok then
+				if not ShopCosmeticsView.keepPending(result.code) then
+					pending = nil
+				end
+				failCosmetic(entry.id, result.code)
+				return
+			end
+			pending = nil
+			-- Still WAITING while the shelf is read again, so the ticket never flickers.
+			readCatalog()
+			hooks.refresh() -- the HUD's Coins follow the server
+			cflow = ShopCosmeticsView.idle()
+			if not alive then
+				return
+			end
+			if action == "buy" then
+				AudioPlayer.play("UI_Success")
+				if scene then
+					scene.confirm()
+				end
+				showReceipt(entry.name)
+			else
+				AudioPlayer.play("UI_Press_Primary")
+			end
+			render()
+		end)
+	end
+
 	-- The paper layer -----------------------------------------------------------------------------------
 	local function build(c: UiLayout.Canvas)
 		local previous = paper
@@ -627,7 +1001,15 @@ function ShopV2.open(
 			return UiLayout.readablePx(size, c.s)
 		end
 		local layer = blank(holder, "Paper", 24)
-		local tagsByCategory: { [string]: { shape: Shapes.Shape, dot: Frame, hit: TextButton, order: number } } =
+		local tagsByCategory: {
+			[string]: {
+				shape: Shapes.Shape,
+				dot: Frame,
+				hit: TextButton,
+				word: TextLabel,
+				order: number,
+			},
+		} =
 			{}
 
 		-- Rail: small, quiet; on a phone a strip that scrolls with a visible "more" nib.
@@ -673,7 +1055,7 @@ function ShopV2.open(
 				padding = 4,
 				zIndex = 27,
 			})
-			Type.label({
+			local word = Type.label({
 				parent = tag.content,
 				text = category.label,
 				role = Theme.type.kicker,
@@ -726,7 +1108,8 @@ function ShopV2.open(
 					rail.CanvasPosition = Vector2.new(right - rail.AbsoluteSize.X, 0)
 				end
 			end)
-			tagsByCategory[category.id] = { shape = tag, dot = dot, hit = hit, order = order }
+			tagsByCategory[category.id] =
+				{ shape = tag, dot = dot, hit = hit, word = word, order = order }
 		end
 
 		-- The "more" affordance: edge fades with a nib, hidden when there is nothing further.
@@ -875,6 +1258,7 @@ function ShopV2.open(
 			name = "Amount",
 			zIndex = 29,
 		})
+		local lineWith = coinsY + px(26) + 6
 		local slipLine = Type.label({
 			parent = slip.content,
 			text = "",
@@ -883,10 +1267,17 @@ function ShopV2.open(
 			color = Theme.text.onPaperSecondary,
 			wrap = true,
 			box = UDim2.new(1, 0, 0, px(20)),
-			position = UDim2.fromOffset(0, coinsY + px(26) + 6),
+			position = UDim2.fromOffset(0, lineWith),
 			name = "Line",
 			zIndex = 28,
 		})
+		-- "Preview soon": a paper tag hung on the slip's lower edge for a cosmetic whose own art is not
+		-- on the stage yet (the stage then shows the default look, never a broken model).
+		local slipTag = blank(slip.holder, "PreviewTagSlot", 31)
+		slipTag.Size = UDim2.fromOffset(px(150), px(30))
+		slipTag.AnchorPoint = Vector2.new(0, 0.65)
+		slipTag.Position = UDim2.new(0, px(12), 1, 0)
+		slipTag.Visible = false
 		local slipStamp = blank(slip.content, "StampSlot", 30)
 		slipStamp.Size = UDim2.fromOffset(px(110), px(34))
 		slipStamp.AnchorPoint = Vector2.new(1, 0)
@@ -920,7 +1311,7 @@ function ShopV2.open(
 			scaled = true,
 			zIndex = 29,
 		})
-		Type.label({
+		local priceWord = Type.label({
 			parent = priceBox,
 			text = "ROBUX",
 			role = Theme.type.kicker,
@@ -930,6 +1321,24 @@ function ShopV2.open(
 			position = UDim2.fromScale(0, 0.68),
 			name = "Word",
 			zIndex = 29,
+		})
+		-- A Coin item prices in Coins with the Coin glyph; an owned one shows the OWNED stamp instead.
+		local priceCoin = Icons.new("coin", px(28), priceBox)
+		priceCoin.AnchorPoint = Vector2.new(0, 0.5)
+		priceCoin.Position = UDim2.fromScale(0, 0.35)
+		priceCoin.ZIndex = 30
+		priceCoin.Visible = false
+		local ownedSlot = blank(priceBox, "OwnedSlot", 30)
+		ownedSlot.Visible = false
+		Pieces.stamp({
+			parent = ownedSlot,
+			text = ShopCosmeticsView.OWNED,
+			tone = "success",
+			size = px(20),
+			tilt = -6,
+			position = UDim2.fromScale(0, 0.5),
+			anchor = Vector2.new(0, 0.5),
+			name = "Owned",
 		})
 		local sealSize = math.min(l.ticket.h - px(16), math.floor(l.ticket.w * 0.3))
 		local sealShape = Shapes.new({
@@ -969,12 +1378,27 @@ function ShopV2.open(
 			holder = ticket.holder,
 			shape = ticket,
 			enabled = function()
+				local entry = ShopSceneView.entry(view, st)
+				if entry then
+					local t = ShopCosmeticsView.ticket(entry, cflow)
+					return t ~= nil and t.enabled
+				end
 				local flow = if purchase then purchase.flow() else CoinShopView.idle()
 				local t = ShopSceneView.ticket(view, st, flow)
 				return t ~= nil and t.enabled
 			end,
 		})
 		ticketHit.Activated:Connect(function()
+			if ShopSceneView.entry(view, st) then
+				-- A cosmetic: BUY (store.buyCosmetic) or EQUIP (store.equip); the server decides.
+				local entry = ShopSceneView.entry(view, st)
+				local t = if entry then ShopCosmeticsView.ticket(entry, cflow) else nil
+				if t and t.enabled then
+					Motion.stamp(sealShape.holder, 0) -- STAMP_HIT on press
+				end
+				actOnItem()
+				return
+			end
 			local tile = ShopSceneView.buyTile(view, st)
 			local flow = if purchase then purchase.flow() else CoinShopView.idle()
 			local t = ShopSceneView.ticket(view, st, flow)
@@ -1040,6 +1464,25 @@ function ShopV2.open(
 				chip.Name = "Name"
 			end
 		end
+
+		-- The wardrobe row (SKINS, EMOTES): one paper tag per cosmetic, in the tray's place. Scrolls
+		-- when the tags outgrow the row; the tags are drawn by `syncChips`.
+		local itemsScroll = Instance.new("ScrollingFrame")
+		itemsScroll.Name = "Wardrobe"
+		itemsScroll.BackgroundTransparency = 1
+		itemsScroll.BorderSizePixel = 0
+		itemsScroll.CanvasSize = UDim2.new()
+		itemsScroll.AutomaticCanvasSize = Enum.AutomaticSize.X
+		itemsScroll.ScrollingDirection = Enum.ScrollingDirection.X
+		itemsScroll.ScrollBarThickness = 0
+		itemsScroll.Selectable = false
+		itemsScroll.ClipsDescendants = true
+		itemsScroll.Visible = false
+		itemsScroll.ZIndex = 26
+		place(itemsScroll, l.wardrobe)
+		itemsScroll.Parent = layer
+		Pieces.list(itemsScroll, 8, true, Enum.HorizontalAlignment.Center).VerticalAlignment =
+			Enum.VerticalAlignment.Center
 
 		-- The coming-soon / counter-shut sign (a paper sign, never a debug label).
 		local sign = Shapes.new({
@@ -1116,8 +1559,17 @@ function ShopV2.open(
 		paper = {
 			layer = layer,
 			layout = l,
+			canvas = c,
 			px = px,
 			tags = tagsByCategory,
+			itemsScroll = itemsScroll,
+			chips = {},
+			slipTag = slipTag,
+			lineWith = lineWith,
+			lineWithout = coinsY,
+			coinIcon = priceCoin,
+			priceWord = priceWord,
+			ownedSlot = ownedSlot,
 			rail = rail,
 			moreRight = moreRight,
 			moreLeft = moreLeft,
@@ -1197,12 +1649,15 @@ function ShopV2.open(
 		if ticketHit and selected == ticketHit then
 			local hero = ShopSceneView.hero(view, st)
 			local target: GuiObject? = nil
+			local chosen = ShopSceneView.entry(view, st)
 			if hero.tray then
 				for index, id in ShopKitContract.PACK_ORDER do
 					if id == st.pack then
 						target = p.slots[index]
 					end
 				end
+			elseif chosen and p.chips[chosen.id] then
+				target = p.chips[chosen.id].hit
 			else
 				local entry = p.tags[st.category]
 				target = if entry then entry.hit else nil
@@ -1213,8 +1668,15 @@ function ShopV2.open(
 			end
 			return false
 		end
+		local rowButtons: { GuiObject } = {}
 		for _, slot in p.slots do
-			if selected == slot then
+			table.insert(rowButtons, slot)
+		end
+		for _, chip in p.chips do
+			table.insert(rowButtons, chip.hit)
+		end
+		for _, button in rowButtons do
+			if selected == button then
 				local entry = p.tags[st.category]
 				if entry then
 					GuiService.SelectedObject = entry.hit
@@ -1223,6 +1685,13 @@ function ShopV2.open(
 			end
 		end
 		return false
+	end
+
+	-- The cosmetic shelves need the server's catalog (`store.catalog`: owned, equipped, price, Coins).
+	-- It is read once on opening; a store that is off here answers an error and the SKINS and
+	-- EMOTES tags stay "coming soon".
+	if view.open then
+		task.spawn(readCatalog)
 	end
 
 	local function destroy()
