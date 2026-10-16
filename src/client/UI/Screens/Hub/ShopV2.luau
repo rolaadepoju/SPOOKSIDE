@@ -28,6 +28,7 @@
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TextChatService = game:GetService("TextChatService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local UX = Shared:WaitForChild("UX")
@@ -96,6 +97,23 @@ local function place(object: GuiObject, rect: UiLayout.Rect)
 	Kit.place(object, rect)
 end
 
+-- The Roblox chat window fades in over the top-left on hover and covered the category rail (Studio
+-- review): while the full-screen shop is open it is hidden, then restored exactly once.
+local function hideChatWindow(): () -> ()
+	local config = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
+	if not config or not config.Enabled then
+		return function() end
+	end
+	config.Enabled = false
+	local restored = false
+	return function()
+		if not restored then
+			restored = true
+			config.Enabled = true
+		end
+	end
+end
+
 -- Opens the shop over `root` (the Hub canvas). `state` is the Hub view; `onClose` runs on the close
 -- seal (Books returns to the Locker). `hooks` are the purchase flow's (Books supplies them).
 function ShopV2.open(
@@ -109,6 +127,7 @@ function ShopV2.open(
 	local reduced = Motion.reduced()
 	local first = Kit.canvas(root)
 
+	local restoreChat = hideChatWindow()
 	local holder = Instance.new("Frame")
 	holder.Name = "ShopV2"
 	holder.BackgroundTransparency = 1
@@ -384,7 +403,11 @@ function ShopV2.open(
 			end
 			node.Position = rest
 			slipTexts()
-			Motion.paperSettle(node, SLIP_LEAN)
+			-- paperSettle shows the node: a category with no slip (a coming-soon sign) keeps it
+			-- hidden (Studio review: the Featured slip lingered over the Monsters sign).
+			if node.Visible then
+				Motion.paperSettle(node, SLIP_LEAN)
+			end
 		end)
 	end
 
@@ -1207,6 +1230,7 @@ function ShopV2.open(
 			return
 		end
 		alive = false
+		restoreChat()
 		if purchase then
 			purchase.destroy()
 		end
@@ -1219,6 +1243,7 @@ function ShopV2.open(
 	end
 	holder.Destroying:Once(function()
 		alive = false
+		restoreChat()
 		if purchase then
 			purchase.destroy()
 		end
