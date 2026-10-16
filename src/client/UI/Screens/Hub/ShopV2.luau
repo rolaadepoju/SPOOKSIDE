@@ -720,6 +720,11 @@ function ShopV2.open(
 		p.oddsScroll.Position = UDim2.fromOffset(0, top)
 		p.oddsScroll.Size = UDim2.new(1, 0, 1, -top)
 		p.oddsScroll.Visible = #slip.rows > 0
+		-- The paper is as tall as its words (Studio review: a two-item pool left a tall blank sheet),
+		-- never taller than the space the layout reserved; a long list scrolls inside it.
+		local wanted = top + #slip.rows * (math.ceil(size * 1.5) + 2) + p.px(40)
+		local l = p.layout.odds
+		p.odds.holder.Size = UDim2.fromOffset(l.w, math.min(l.h, wanted))
 		local parts: { string } = {}
 		for _, row in slip.rows do
 			table.insert(parts, row.id .. ":" .. tostring(row.bps) .. ":" .. row.name)
