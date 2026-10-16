@@ -223,3 +223,23 @@ Note: the brief's "no taller than the Witch's body without its hat" is about 3.7
 - materials have gradients but no painted edge response or colour breakup, so next to the Werewolf and Witch it is cleaner but flatter, closer to well-shaded vinyl than to the shipped painted look (a FAIL on the "must not look like unshaded plastic" strictness; PASS only on large-form gradient).
 
 Next fix list: replace the hair dome with a thin skull-hugging shape that shows the lilac forehead (or paint it into the head texture as a colour region, not a mesh), turn the collar into a lower, softer, head-wrapping roll with the lobes lit separately from the capelet, rebuild the ears as smooth remeshed lobes, pull the sleeves in so the capelet lobes read, and add painted edge darkening and colour breakup.
+
+## 16. Round 4 (2026-10-15): thumbnail silhouette, painted hair, low collar, capelet, soft ears, painted materials
+
+**Files:** `tools/blender/vampire/build_vampire_r4.py` (from r3b), `review_vampire_r4.py`; blend `art/blender/monsters/vampire/explore/SS_Vampire_R4.blend`; renders `docs/art/vampire/review/r4/` (prefix `r4_`: family lineup, 48/64 px thumbs and x4 copies, silhouette views, shaded front/34/side/back, carry front/side/34, proportions, material close-up, r3b-vs-r4 compare, contact sheet).
+
+**Changes:**
+- **Silhouette:** the head is raised 0.25 and the shoulders, capelet and coat top are lowered about 0.35, which opens a neck notch. The ears are rebuilt as wide soft bat lobes that droop outward and down (27 and 22 degrees, set in world space so the 10 degree head cock does not flatten one of them), with 2 soft scallops on the trailing edge, voxel-remeshed (0.2) and smoothed. The head plus ears is now the widest thing above the hem (about 4.35 wide against a 3.3 hem). Nothing pointed on top; the only bump is the small curl. At 48 and 64 px the read is an umbrella head over a pear body, the opposite of the Witch's triangle.
+- **Hair:** the dark dome mesh is gone. Hair is a vertex-colour region on the head mesh (forehead and the very top stay lilac, a centre parting line, hairline sweeping lower at the temples and back) plus ONE small curl, off-centre, rising about 0.3.
+- **Collar:** low and thick (0.8 to 0.9 high, below ear level), 3 rounded lobes, plum outside, teal inside, one small curl at one end, plus a neck stub that closes the gap under the chin.
+- **Capelet:** short, 3 lobes, brighter plum, smoothed rings, a teal lining rim (replacing the amber rim); sleeves pulled in about 0.1 to 0.2.
+- **Ears colour:** inner lilac-pink, outer plum-lilac, painted by normal.
+- **Materials (vertex colours):** a baked ray-cast cavity/AO, darker value toward front and 3/4 silhouette edges, a lighter rim on top planes, low-frequency value (+-5.5 percent) and warm/cool hue breakup. Eyes are left untouched.
+- **Budget:** 5,967 triangles over 4 meshes (Body 2,323, Cape 1,522, Face 536, Head 1,586), with the hands and head voxel sizes raised to pay for the ears.
+
+**Numbers:** total height 6.46, head 36 percent (r3b 39: the raised head and lowered shoulders cost a few points), leg 15 percent; front -1.65 (limit -1.76), width 4.35, nearest vertex to the carry point 2.51 against the 1.75 reserve. Clearance to the pumpkin surface (radius 1.25), in studs: head 1.48, hair curl 1.26, ears 1.53, collar 3.91, capelet 4.37.
+
+**Honest self-review.**
+- AT 64 px, COULD IT BE MISTAKEN FOR THE WITCH? **NO.** The thumbnail is a wide round drooping-ear head over a pear body with a visible neck notch; the Witch is a single pointed triangle.
+- DOES THIS LOOK LIKE A FIFTH SHIPPED SPOOKSIDE MONSTER? **NO, not yet, but much closer on silhouette.** Remaining problems: the collar still reads as thin dark tube loops (the lip tube and curl look like wire) and not as 3 chunky lobes; the capelet teal rim is a thin tube that reads as a wire outline rather than a lining edge; the painted hair is blotchy and weakly readable from the front; the ears look like floppy dog ears more than bat ears; the baked edge/AO response is present but still softer and smoother than the Werewolf and Witch, and the coat is still a large smooth plum mass.
+- Next: turn the collar and capelet rim into thick sculpted forms (remesh them as chunky rolls) instead of swept tubes, paint a stronger hair silhouette with a rim light, add a bat-vein or membrane notch to the ears, and increase the painted edge/breakup contrast on the coat.
