@@ -99,7 +99,7 @@ return {
 		Expect.equal(result.flags.battlePass, config.flags.battlePass)
 	end,
 
-	["the committed PlaceConfig sets devStore for the private dev universe only"] = function()
+	["the committed PlaceConfig keeps the table store off for players (internal tester only)"] = function()
 		for gameId in PlaceConfig do
 			local env = PlaceDirectory.environmentFor(PlaceConfig, gameId) :: any
 			if env.devStore == true then
@@ -107,7 +107,7 @@ return {
 			end
 		end
 		local dev = PlaceDirectory.environmentFor(PlaceConfig, 10770745836) :: any
-		Expect.equal(dev.devStore, true)
+		Expect.equal(dev.devStore, false)
 		-- The receipt bind reads the switched flags (PlatformSystem binds from server.live.flags).
 		local on = DevStoreSwitch.apply(LiveConfig.default(), request("private-dev", false, true))
 		local launch = ReceiptRouter.launchProducts(on.flags)
