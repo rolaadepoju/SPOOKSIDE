@@ -75,8 +75,39 @@
       "key": "burst",
       "id": 92268091369176,
       "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Vampire_Select",
+      "key": "select",
+      "id": 128494244710090,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Vampire_Ready",
+      "key": "ready",
+      "id": 103695435556158,
+      "assetTypeId": 24,
+      "note": "Roblox text filter hashed the asset title"
+    },
+    {
+      "clip": "SS_Vampire_TopKeepers",
+      "key": "topKeepers",
+      "id": 95212123398831,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Vampire_Mastery",
+      "key": "mastery",
+      "id": 132685516104971,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Vampire_CarryRun",
+      "key": "carryRun",
+      "id": 105110733172425,
+      "assetTypeId": 24
     }
   ],
   "superseded": "The 2026-10-16 draft ids 89182824837820 and 85258232985533 (owner's personal account) are unused and must never be referenced.",
-  "animationsNote": "Uploaded 2026-10-16 via Studio Save to Roblox, Creator RolaWorks; verified GetProductInfo type 24, CreatorTargetId 446344096. Not uploaded yet: BatBurstHop2, CarryRun, Select, Ready, TopKeepers, Mastery."
+  "animationsNote": "All uploaded 2026-10-16 via Studio Save to Roblox, Creator RolaWorks; each verified with GetProductInfo (type 24, CreatorTargetId 446344096). Not uploaded: BatBurstHop2 (waiting for the Bat Burst arc redesign)."
 }
