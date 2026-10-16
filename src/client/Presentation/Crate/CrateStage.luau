@@ -1,0 +1,485 @@
+--!strict
+-- The 3D room of a crate reveal, in a ViewportFrame (Presentation/Crate/CrateReveal runs it from
+-- UX/CrateRevealView's beats and owns every word and button).
+--
+--   Layers     BACKGROUND: the night wall and the moon window. MIDGROUND: the trunk (the Blender kit
+--              when ReplicatedStorage.CrateKit has it, else the TEMP greybox) on a rug, candles
+--              beside it, the light that leaks from its seam and then swells inside it. FOREGROUND:
+--              dark posts near the lens that slide across the frame as the camera moves.
+--   Movers     independent physical pieces, each on its own tween: the camera, the two halves of
+--              the wax seal, the padlock, the lid (hinge swing), the seam light, the inner glow, the
+--              item, the candle flames and the dust in the beam.
+--   Light      a ViewportFrame renders one directional light and an ambient colour and no Light
+--              instances, so the lighting buildup is those two values (dark ambient, then warmer
+--              as the glow swells) plus the Neon plates.
+--   Art        every piece answers to UX/CrateRevealView.KIT_PARTS and pivots on its swing point, so
+--              the kit and the greybox animate through the same `PivotTo`. All code-built geometry
+--              comes from Presentation/Crate/CrateTempKit (TEMP, marked); this module builds none.
+--   Motion     tween-driven only (NumberValue + Changed for the swings), never a per-frame callback.
+--              Reduced Motion: `final()` puts everything in its end state at once, nothing drifts,
+--              no flame flicker. Reduced Flash: no flicker either. Everything stops and is destroyed
+--              with `destroy`.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local CrateRevealView = require(Shared:WaitForChild("UX"):WaitForChild("CrateRevealView"))
+local CrateTempKit = require(script.Parent:WaitForChild("CrateTempKit"))
+
+local CrateStage = {}
+
+export type Options = {
+	parent: GuiObject,
+	reduced: boolean, -- Reduced Motion: no travel
+	flash: boolean, -- flashes allowed (not Reduced Flash)
+	cameraMotion: boolean, -- the camera may travel (not Reduced Motion / reduced camera motion)
+	compact: boolean, -- the phone camera set
+	zIndex: number?,
+	-- The caller's own preview of the item (a Model it built in `parent`'s WorldModel-free space): the
+	-- stage clones nothing, it parents the returned model into the room and pivots it.
+	itemPreview: ((parent: Instance) -> Model?)?,
+}
+
+export type Stage = {
+	viewport: ViewportFrame,
+	temp: boolean,
+	approach: (seconds: number) -> (),
+	crackSeal: (seconds: number) -> (),
+	dropLock: (seconds: number) -> (),
+	heaveLid: (seconds: number) -> (),
+	swellGlow: (seconds: number) -> (),
+	riseItem: (seconds: number) -> (),
+	setCompact: (compact: boolean) -> (),
+	final: () -> (),
+	destroy: () -> (),
+}
+
+local warned: { [string]: boolean } = {}
+local function warnOnce(key: string, message: string)
+	if not warned[key] then
+		warned[key] = true
+		warn("[CrateStage] " .. message)
+	end
+end
+
+local function vec(t: { number }): Vector3
+	return Vector3.new(t[1], t[2], t[3])
+end
+
+-- Sets Transparency on a piece (a MeshPart, or every part of a greybox Model).
+local function setTransparency(piece: Instance, value: number)
+	if piece:IsA("BasePart") then
+		piece.Transparency = value
+	end
+	for _, d in piece:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Transparency = value
+		end
+	end
+end
+
+local function quiet(root: Instance)
+	for _, d in root:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanTouch = false
+			d.CanQuery = false
+			d.CastShadow = false
+		end
+	end
+end
+
+local DARK_AMBIENT = Color3.fromRGB(22, 18, 34)
+local LIT_AMBIENT = Color3.fromRGB(96, 78, 92)
+local DARK_LIGHT = Color3.fromRGB(70, 60, 92)
+local LIT_LIGHT = Color3.fromRGB(255, 232, 200)
+
+local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
+	local alive = true
+	local reduced = o.reduced
+	local tweens: { Tween } = {}
+	local loops: { Tween } = {}
+	local values: { NumberValue } = {}
+
+	-- One generic driver: a NumberValue tweened 0 -> 1, `step(alpha)` on every change.
+	local function drive(
+		seconds: number,
+		style: Enum.EasingStyle?,
+		direction: Enum.EasingDirection?,
+		step: (alpha: number) -> (),
+		done: (() -> ())?
+	)
+		if not alive then
+			return
+		end
+		if reduced or seconds <= 0 then
+			step(1)
+			if done then
+				done()
+			end
+			return
+		end
+		local value = Instance.new("NumberValue")
+		table.insert(values, value)
+		value.Changed:Connect(function(alpha: number)
+			if alive then
+				step(alpha)
+			end
+		end)
+		local tween = TweenService:Create(
+			value,
+			TweenInfo.new(
+				seconds,
+				style or Enum.EasingStyle.Quad,
+				direction or Enum.EasingDirection.Out
+			),
+			{ Value = 1 }
+		)
+		table.insert(tweens, tween)
+		tween.Completed:Once(function()
+			local at = table.find(tweens, tween)
+			if at then
+				table.remove(tweens, at)
+			end
+			if alive then
+				step(1)
+				if done then
+					done()
+				end
+			end
+		end)
+		tween:Play()
+	end
+
+	local viewport = Instance.new("ViewportFrame")
+	viewport.Name = "CrateStage"
+	viewport.BackgroundColor3 = Color3.fromRGB(14, 16, 24)
+	viewport.BackgroundTransparency = 0
+	viewport.Size = UDim2.fromScale(1, 1)
+	viewport.ZIndex = o.zIndex or 2
+	viewport.Ambient = DARK_AMBIENT
+	viewport.LightColor = DARK_LIGHT
+	viewport.LightDirection = Vector3.new(0.35, -0.5, 0.85) -- from the camera's side, low
+	made.viewport = viewport
+	viewport.Parent = o.parent
+	local world = Instance.new("WorldModel")
+	world.Parent = viewport
+	local camera = Instance.new("Camera")
+	camera.Parent = viewport
+	viewport.CurrentCamera = camera
+
+	-- The kit (authored or TEMP) and the TEMP room -----------------------------------------------
+	local kit = CrateTempKit.load()
+	local room = CrateTempKit.room(world)
+	kit.trunk.Parent = world
+	quiet(kit.trunk)
+	local anchors = kit.anchors
+	local parts = CrateRevealView.KIT_PARTS
+
+	local function piece(key: string): Instance?
+		return kit.trunk:FindFirstChild(parts[key])
+	end
+	local function base(key: string): CFrame
+		local found = piece(key)
+		if found and (found:IsA("Model") or found:IsA("BasePart")) then
+			return (found :: any):GetPivot()
+		end
+		return CFrame.new()
+	end
+	local function pivot(key: string, cframe: CFrame)
+		local found = piece(key)
+		if found and (found:IsA("Model") or found:IsA("BasePart")) then
+			(found :: any):PivotTo(cframe)
+		end
+	end
+
+	local lidBase, lockBase = base("lid"), base("lock")
+	local sealLBase, sealRBase = base("sealL"), base("sealR")
+	local glowPiece, seamPiece = piece("glow"), piece("seamGlow")
+	local flames = piece("flames")
+	if glowPiece then
+		setTransparency(glowPiece, 1)
+	end
+	if seamPiece then
+		setTransparency(seamPiece, 1)
+	end
+
+	-- The item: the caller's preview, else the TEMP card. Hidden until it rises.
+	local item: Model? = nil
+	if o.itemPreview then
+		local ok, preview = pcall(o.itemPreview, world)
+		if ok and preview then
+			item = preview
+		else
+			warnOnce("preview", "the item preview failed; the TEMP card stands in")
+		end
+	end
+	if item == nil then
+		item = CrateTempKit.itemCard(world)
+	end
+	local card = item :: Model
+	quiet(card)
+	local itemStart = CFrame.new(anchors.GlowCentre + Vector3.new(0, -0.3, -0.1))
+	local itemEnd = CFrame.new(anchors.ItemAnchor)
+	card:PivotTo(itemStart)
+	setTransparency(card, 1)
+	local itemSpin = 0 -- the card's small turn as it settles
+
+	local dust = CrateTempKit.dust(world, 10)
+
+	-- Camera: three poses blended by one number each ---------------------------------------------
+	local poseSet = CrateRevealView.poses(o.compact)
+	local currentPose = "approach"
+	local function poseValues(key: string): (Vector3, Vector3, number)
+		local p = poseSet[key]
+		return vec(p.pos), vec(p.look), p.fov
+	end
+	local function setPose(key: string)
+		currentPose = key
+		local pos, look, fov = poseValues(key)
+		camera.CFrame = CFrame.lookAt(pos, look)
+		camera.FieldOfView = fov
+	end
+	local function moveCamera(key: string, seconds: number)
+		if reduced or not o.cameraMotion then
+			setPose(key)
+			return
+		end
+		local fromPos, fromLook, fromFov = poseValues(currentPose)
+		local toPos, toLook, toFov = poseValues(key)
+		currentPose = key
+		drive(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut, function(alpha: number)
+			camera.CFrame = CFrame.lookAt(fromPos:Lerp(toPos, alpha), fromLook:Lerp(toLook, alpha))
+			camera.FieldOfView = fromFov + (toFov - fromFov) * alpha
+		end, nil)
+	end
+	setPose("approach")
+
+	-- Piece movers -------------------------------------------------------------------------------
+	local lidOpen = math.rad(CrateRevealView.LID_OPEN_DEG)
+
+	-- The lid turns about its hinge (+X opens it, per the kit contract): WOOD_HEAVY, slow start,
+	-- weight, a small knock back as it settles.
+	local function setLid(alpha: number)
+		local knock = if alpha > 0.88 then math.sin((alpha - 0.88) / 0.12 * math.pi) * 0.04 else 0
+		pivot("lid", lidBase * CFrame.Angles(lidOpen * alpha - knock, 0, 0))
+	end
+
+	-- The seal halves part along +-X and fall; the lock drops from its staple and tumbles.
+	local function setSeal(alpha: number)
+		local part = math.clamp(alpha / 0.45, 0, 1) -- the crack: they part first
+		local fall = math.clamp((alpha - 0.3) / 0.7, 0, 1)
+		fall = fall * fall
+		local floorY = anchors.SealCentre.Y - 2.45
+		local drop = (anchors.SealCentre.Y - floorY) * fall
+		pivot(
+			"sealL",
+			CFrame.new(-1.35 * part - 0.2 * fall, -drop, -1.1 * fall)
+				* sealLBase
+				* CFrame.Angles(math.rad(-72 * fall), 0, math.rad(20 * fall))
+		)
+		pivot(
+			"sealR",
+			CFrame.new(1.35 * part + 0.3 * fall, -drop, -1.45 * fall)
+				* sealRBase
+				* CFrame.Angles(math.rad(-76 * fall), 0, math.rad(-26 * fall))
+		)
+	end
+	local function setLock(alpha: number)
+		local fall = alpha * alpha
+		local drop = (anchors.LockHang.Y - 0.5) * fall
+		pivot(
+			"lock",
+			CFrame.new(0.5 * alpha, -drop, -1.7 * alpha)
+				* lockBase
+				* CFrame.Angles(math.rad(-84 * fall), 0, math.rad(18 * fall))
+		)
+	end
+
+	local function setItem(alpha: number)
+		local t = math.clamp(alpha, 0, 1)
+		local lift = itemStart:Lerp(itemEnd, t)
+		card:PivotTo(lift * CFrame.Angles(0, math.rad(itemSpin * (1 - t)), math.rad(-3 * t)))
+		setTransparency(card, 1 - math.clamp(t * 3, 0, 1))
+	end
+
+	local function setLight(alpha: number)
+		viewport.Ambient = DARK_AMBIENT:Lerp(LIT_AMBIENT, alpha)
+		viewport.LightColor = DARK_LIGHT:Lerp(LIT_LIGHT, alpha)
+	end
+
+	-- A small living flicker on the candle flames and a drift of dust in the beam (not under
+	-- Reduced Motion or Reduced Flash).
+	local flickering = false
+	local function startFlicker()
+		if flickering or reduced or not o.flash or not alive then
+			return
+		end
+		flickering = true
+		if flames then
+			for index, flame in flames:GetChildren() do
+				if flame:IsA("BasePart") then
+					local tween = TweenService:Create(
+						flame,
+						TweenInfo.new(
+							0.5 + (index % 3) * 0.17,
+							Enum.EasingStyle.Sine,
+							Enum.EasingDirection.InOut,
+							-1,
+							true
+						),
+						{ Size = flame.Size * Vector3.new(0.9, 1.15, 0.9) }
+					)
+					table.insert(loops, tween)
+					tween:Play()
+				end
+			end
+		end
+	end
+	local drifting = false
+	local function startDust()
+		if drifting or reduced or not alive then
+			return
+		end
+		drifting = true
+		for index, mote in dust do
+			mote.Transparency = 0.45
+			local tween = TweenService:Create(
+				mote,
+				TweenInfo.new(
+					3.2 + (index % 4) * 0.7,
+					Enum.EasingStyle.Sine,
+					Enum.EasingDirection.InOut,
+					-1,
+					true
+				),
+				{ Position = mote.Position + Vector3.new((index % 3 - 1) * 0.5, 1.3, 0.3) }
+			)
+			table.insert(loops, tween)
+			tween:Play()
+		end
+	end
+
+	-- Controls -----------------------------------------------------------------------------------
+	local stage = {} :: Stage
+	stage.viewport = viewport
+	stage.temp = kit.temp
+
+	function stage.approach(seconds: number)
+		-- The trunk sits in its starting pose from the first frame; the camera dollies in.
+		moveCamera("hero", seconds)
+		startFlicker()
+	end
+
+	function stage.crackSeal(seconds: number)
+		drive(seconds * 1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In, setSeal, nil)
+	end
+
+	function stage.dropLock(seconds: number)
+		drive(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In, setLock, nil)
+	end
+
+	function stage.heaveLid(seconds: number)
+		-- Light leaks from the seam first, then the lid goes (WOOD_HEAVY).
+		if seamPiece then
+			setTransparency(seamPiece, 0.2)
+		end
+		drive(seconds, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut, setLid, nil)
+		moveCamera("reveal", seconds + 1.0)
+	end
+
+	function stage.swellGlow(seconds: number)
+		-- CANDLE_WAKE: the inner glow comes up, the seam light gives way to it, the room warms.
+		drive(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, function(alpha: number)
+			if glowPiece then
+				setTransparency(glowPiece, 1 - 0.78 * alpha)
+			end
+			if seamPiece then
+				setTransparency(seamPiece, 0.2 + 0.8 * alpha)
+			end
+			setLight(alpha)
+		end, nil)
+		startDust()
+	end
+
+	function stage.riseItem(seconds: number)
+		itemSpin = 24
+		drive(seconds, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out, setItem, nil)
+	end
+
+	function stage.setCompact(compact: boolean)
+		if not alive then
+			return
+		end
+		poseSet = CrateRevealView.poses(compact)
+		-- Re-aim at the pose the camera is on (a rotation or resize between beats).
+		local pos, look, fov = poseValues(currentPose)
+		camera.CFrame = CFrame.lookAt(pos, look)
+		camera.FieldOfView = fov
+	end
+
+	function stage.final()
+		for _, tween in table.clone(tweens) do
+			tween:Cancel()
+		end
+		table.clear(tweens)
+		setSeal(1)
+		setLock(1)
+		setLid(1)
+		if glowPiece then
+			setTransparency(glowPiece, 0.22)
+		end
+		if seamPiece then
+			setTransparency(seamPiece, 1)
+		end
+		itemSpin = 0
+		setItem(1)
+		setLight(1)
+		setPose("reveal")
+		startFlicker()
+		startDust()
+	end
+
+	function stage.destroy()
+		if not alive then
+			return
+		end
+		alive = false
+		for _, tween in tweens do
+			tween:Cancel()
+		end
+		for _, tween in loops do
+			tween:Cancel()
+		end
+		for _, value in values do
+			value:Destroy()
+		end
+		table.clear(tweens)
+		table.clear(loops)
+		table.clear(values)
+		room:Destroy()
+		viewport:Destroy()
+	end
+
+	return stage
+end
+
+-- Builds the room inside `o.parent`. Returns nil (after one warning) if it cannot be built, and
+-- the caller then shows the end state without a 3D stage.
+function CrateStage.new(o: Options): Stage?
+	local made: { viewport: ViewportFrame? } = { viewport = nil }
+	local ok, result = pcall(build, o, made)
+	if ok then
+		return result
+	end
+	warnOnce("build", "the room could not be built: " .. tostring(result))
+	local viewport = made.viewport
+	if viewport then
+		viewport:Destroy()
+	end
+	return nil
+end
+
+return CrateStage

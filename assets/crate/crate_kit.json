@@ -1,0 +1,369 @@
+{
+  "asset": "CRATE_Kit",
+  "version": 1,
+  "role": "The crate hero: the SPOOKSIDE wardrobe trunk reveal prop (docs/design/CRATE_REVEAL.md)",
+  "design": "docs/design/CRATE_REVEAL.md",
+  "builder": "tools/blender/crate/trunk.py",
+  "source": "art/blender/crate/CrateTrunk.blend",
+  "uploaded": false,
+  "meshIds": null,
+  "material": "M_CS_Kit2: the imported CS_KitAtlas2 SurfaceAppearance (EmissiveTint 255/136/36) on every part except the plain parts (CRATE_Trunk_Glow, CRATE_Trunk_SeamGlow, CRATE_Trunk_Flames), which stay material-free and are tinted/Neon by the code. Nothing new to upload but the meshes.",
+  "axes": "Roblox model space from the piece pivot: X, Y up, Z; the front (the camera side) is -Z. Import the FBX with 'Set Pivot to Scene Origin' and keep every MeshPart name; each sub-part's mesh origin is its swing pivot (originFromPivot). Blender (x, y, z) maps to Roblox (-x, z, y).",
+  "kitFolder": "ReplicatedStorage.CrateKit.CRATE_Trunk (a Model holding the nine MeshParts by these names)",
+  "conventions": {
+    "pivot": "the middle of the body's footprint on the floor",
+    "CRATE_Trunk_Lid": "rotate about the part's own local X by +meta.lidOpenDeg to open it from closed",
+    "CRATE_Trunk_Lock": "pivot on the staple bar it hangs from; drops and tumbles in the 'lock drop' beat",
+    "CRATE_Trunk_SealL/R": "the wax seal split by a crack; pivot at the seal centre, they part and fall in the 'seal crack' beat",
+    "CRATE_Trunk_Glow": "a flat plate under the rim; the code tints it Neon amber and fades its Transparency",
+    "noStarDecals": "no sparkle-star decals anywhere; glow comes from the Neon plate and lights"
+  },
+  "pieces": {
+    "CRATE_Trunk": {
+      "role": "a crooked wardrobe trunk: plank walls, iron straps and corner posts, gold rivets, Curl feet and ironwork, an arched lid hinged at the back, a padlock under a cracked wax seal, a glow plane, floor candles",
+      "fbx": "art/blender/crate/export/CRATE_Trunk.fbx",
+      "triangles": 3440,
+      "parts": {
+        "CRATE_Trunk": {
+          "triangles": 2020,
+          "budget": 2300,
+          "sizeStuds": [
+            8.27,
+            3.28,
+            5.08
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.01,
+            1.63,
+            -0.113
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Trunk_Lid": {
+          "triangles": 448,
+          "budget": 1200,
+          "sizeStuds": [
+            7.29,
+            2.38,
+            4.81
+          ],
+          "originFromPivot": [
+            -0.225,
+            3.22,
+            2.15
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.286,
+            0.722,
+            -2.156
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Trunk_Lock": {
+          "triangles": 296,
+          "budget": 420,
+          "sizeStuds": [
+            1.08,
+            1.28,
+            0.57
+          ],
+          "originFromPivot": [
+            -0.196,
+            2.8,
+            -2.54
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.157,
+            -0.333,
+            -0.015
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Trunk_SealL": {
+          "triangles": 194,
+          "budget": 260,
+          "sizeStuds": [
+            1.15,
+            1.9,
+            0.34
+          ],
+          "originFromPivot": [
+            -0.217,
+            3.1,
+            -2.7
+          ],
+          "boundsCentreFromPartOrigin": [
+            0.16,
+            0.0,
+            -0.053
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Trunk_SealR": {
+          "triangles": 194,
+          "budget": 260,
+          "sizeStuds": [
+            1.04,
+            1.9,
+            0.34
+          ],
+          "originFromPivot": [
+            -0.217,
+            3.1,
+            -2.7
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.648,
+            0.0,
+            -0.053
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Trunk_Glow": {
+          "triangles": 12,
+          "budget": 60,
+          "sizeStuds": [
+            6.36,
+            0.02,
+            3.56
+          ],
+          "originFromPivot": [
+            -0.202,
+            2.88,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.202,
+            0.0,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "none (plain part, the code tints it)",
+          "problems": []
+        },
+        "CRATE_Trunk_SeamGlow": {
+          "triangles": 36,
+          "budget": 80,
+          "sizeStuds": [
+            7.26,
+            0.07,
+            4.18
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.226,
+            3.23,
+            -0.14
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "none (plain part, the code tints it)",
+          "problems": []
+        },
+        "CRATE_Trunk_Candles": {
+          "triangles": 160,
+          "budget": 450,
+          "sizeStuds": [
+            10.0,
+            1.48,
+            0.68
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.74,
+            -0.882
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Trunk_Flames": {
+          "triangles": 80,
+          "budget": 200,
+          "sizeStuds": [
+            9.5,
+            0.79,
+            0.19
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            0.0,
+            1.379,
+            -0.893
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "none (plain part, the code tints it)",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "ItemAnchor": [
+          -0.0,
+          5.42,
+          -0.35
+        ],
+        "GlowCentre": [
+          -0.0,
+          2.88,
+          0.0
+        ],
+        "LidHinge": [
+          -0.0,
+          3.22,
+          2.15
+        ],
+        "LockHang": [
+          -0.0,
+          2.8,
+          -2.54
+        ],
+        "SealCentre": [
+          -0.0,
+          3.1,
+          -2.7
+        ],
+        "FloorFront": [
+          -0.0,
+          0.0,
+          -3.6
+        ]
+      },
+      "meta": {
+        "note": "pivot = the middle of the body's footprint on the floor; the front (camera side) is Roblox -Z",
+        "lidOpenDeg": 108,
+        "lidAxis": "rotate CRATE_Trunk_Lid about its own local X by +lidOpenDeg (Roblox) to open it; 0 is closed on the rim",
+        "lockDrop": "CRATE_Trunk_Lock hangs from the staple bar (its pivot); let it fall along -Y(Roblox) and tumble about X",
+        "sealCrack": "CRATE_Trunk_SealL / _SealR part along +-X(Roblox) from the seal centre, then fall",
+        "glow": "CRATE_Trunk_Glow is a plain flat plate (code tints it Neon amber and fades Transparency)"
+      }
+    }
+  },
+  "cameras": {
+    "note": "SUGGESTED starting CFrames (position + lookAt) from the render review; FieldOfView is vertical degrees. Tune in Studio. The runtime derives the Reduced Motion pose from `reveal`.",
+    "CameraMain": {
+      "approach": {
+        "position": [
+          5.5,
+          4.6,
+          -19.0
+        ],
+        "lookAt": [
+          0.0,
+          2.6,
+          0.0
+        ],
+        "fov": 48
+      },
+      "hero": {
+        "position": [
+          2.4,
+          4.9,
+          -12.0
+        ],
+        "lookAt": [
+          0.0,
+          3.2,
+          0.0
+        ],
+        "fov": 40
+      },
+      "reveal": {
+        "position": [
+          1.0,
+          6.0,
+          -11.0
+        ],
+        "lookAt": [
+          0.0,
+          5.2,
+          0.0
+        ],
+        "fov": 40
+      }
+    },
+    "CameraPhone": {
+      "approach": {
+        "position": [
+          5.8,
+          5.4,
+          -22.0
+        ],
+        "lookAt": [
+          0.0,
+          3.2,
+          0.0
+        ],
+        "fov": 50
+      },
+      "hero": {
+        "position": [
+          2.2,
+          6.2,
+          -15.5
+        ],
+        "lookAt": [
+          0.0,
+          3.8,
+          0.0
+        ],
+        "fov": 44
+      },
+      "reveal": {
+        "position": [
+          0.8,
+          7.2,
+          -14.5
+        ],
+        "lookAt": [
+          0.0,
+          5.6,
+          0.0
+        ],
+        "fov": 44
+      }
+    },
+    "phoneNote": "Phone (tall thumbs): the trunk is framed lower and farther so the title and the two buttons own the bottom and the item still clears the top."
+  },
+  "triangleSummary": {
+    "total": 3440,
+    "budget": 4000
+  },
+  "problems": [],
+  "result": "PASS"
+}

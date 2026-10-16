@@ -1,0 +1,120 @@
+# Crate reveal: the Wardrobe Trunk
+
+**Status: HERO PROTOTYPE (2026-10-16).** A physical reveal for the cosmetic crate: a crooked wardrobe trunk the camera approaches, whose wax seal cracks, padlock drops and lid heaves open on a hinge before the cosmetic rises out of amber light. Presentation lane only: the server's `store.openCrate` (roll, charge, grant, receipt) is untouched and the reveal is only ever played after it answered ok. Back to [[00_HOME]]. Rules: [CRATE_AND_COSMETICS_RULES](CRATE_AND_COSMETICS_RULES.md). Shop frame: [SHOP_PRESENTATION_V2](SHOP_PRESENTATION_V2.md) (item 7, "The Wardrobe Trunk"). Sibling: the monster unlock reveal (`Presentation/Unlock`, same structure).
+
+Not an egg, not a slot machine, no sparkle stars, no casino language, no rarity words: the rules doc defines **no rarity tiers** (every eligible unowned item is equally likely), so the reveal shows ONE plain label (kind and scope, e.g. `SKIN · VAMPIRE ONLY`) and never a tier.
+
+## Pieces
+
+| Piece | File | Notes |
+|---|---|---|
+| Pure model | `src/shared/UX/CrateRevealView.luau` | beats, timings, Reduced Motion variant, Skip rule, first-view rule, label, duplicate-protection disclosure, EQUIP / CLOSE, the kit contract names and cameras, banned-copy contract. Headless spec: `tests/CrateReveal.spec.luau`. |
+| Stage (3D room) | `src/client/Presentation/Crate/CrateStage.luau` | a `ViewportFrame` + `WorldModel`; every mover on its own tween; builds no geometry itself. |
+| Kit / TEMP greybox | `src/client/Presentation/Crate/CrateTempKit.luau` | the ONLY module that builds crate geometry from code (marked `TempArt = "crateGreybox"`). Uses `ReplicatedStorage.CrateKit.CRATE_Trunk` when complete, else the greybox. |
+| Overlay + schedule | `src/client/Presentation/Crate/CrateReveal.luau` | `CrateReveal.play(parent, input, options)`. |
+| Dev trigger | `src/client/Controllers/CrateController.luau` | Studio only: attribute `SS_ReplayCrate`. |
+| Blender trunk | `tools/blender/crate/trunk.py` | writes `art/blender/crate/CrateTrunk.blend`, `art/blender/crate/export/CRATE_Trunk.fbx`, `assets/crate/crate_kit.json`, `docs/art/crate/*.png`. |
+| Static rules | `tools/tests/ui-static-checks.mjs` rule 18 | centralised TEMP, no per-frame work, no asset ids, teardown, no purchase prompt, manifest vs contract. |
+
+## The beats
+
+Times are seconds from the start of the full mode. Each beat is its own moving piece (`MOVERS`): the camera, the two halves of the seal, the padlock, the lid, the seam light, the inner glow, the item, the candle flames and the dust.
+
+| # | Beat | At | Length | What moves | Cue | Motion material |
+|---|---|---|---|---|---|---|
+| 1 | `approach` | 0.00 | 1.10 | the Shop goes dark (0.3 s), the room fades in, the camera dollies approach to hero; the header THE WARDROBE TRUNK fades in | none | |
+| 2 | `sealCrack` | 1.10 | 0.45 | the wax seal splits along a zig-zag and the halves part and fall | `UI_Paper_Open` | `STAMP_HIT` |
+| 3 | `lockDrop` | 1.55 | 0.65 | the padlock lets go of the staple and tumbles to the rug | `Yard_DoorWake` (silent gap) | `WOOD_HEAVY` |
+| 4 | `lidHeave` | 2.20 | 1.10 | light leaks from the seam, then the lid swings 108 degrees about its hinge (slow start, weight, a small knock back); the camera starts easing to the reveal pose | `Yard_DoorOpen` (silent gap) | `WOOD_HEAVY` |
+| 5 | `glow` | 2.70 | 0.90 | the inner glow plate swells, the seam light gives way to it, the room warms (ambient + light colour), dust drifts in the beam | `Mastery_CandleLit` | `CANDLE_WAKE` |
+| 6 | `itemRises` | 3.40 | 1.30 | the cosmetic rises from the glow to `ItemAnchor`, a small turn settling out | `Yard_Bell` | `PAPER_SETTLE` |
+| 7 | `name` | 4.55 | 0.45 | the item name (display face) and ONE label, plus the duplicate-protection words, fade in | `UI_Paper_Open` | `PAPER_SETTLE` |
+| 8 | `ownedStamp` | 5.05 | 0.30 | the OWNED stamp lands crooked beside the name and stays | `UI_Stamp` | `STAMP_HIT` |
+| 9 | `actions` | 5.45 | 0.40 | EQUIP and CLOSE fade in; controller focus lands on EQUIP | `UI_Success` | |
+
+Total about 5.85 s (plus the 0.3 s hand-off). Order contract (checked by the spec and `problems()`): the seal finishes cracking before the lock drops, the lock is gone before the lid moves, the glow cannot start before the lid, the item cannot rise before the glow.
+
+Every cue is an existing `SoundRegistry` cue (a spec test enforces it). Two are silent until a master is recorded, listed in `CrateRevealView.CUE_GAPS`: the lock drop (a latch / padlock master) and the lid heave (a heavy wooden lid master). `UI_Stamp` is played by `Motion.stamp` itself.
+
+## What the player reads
+
+- **Name**: the cosmetic's display name, upper case, in the display face (shrinks to fit).
+- **Label** (one): `KIND` or `KIND · SCOPE` from the catalog row: `SKIN · VAMPIRE ONLY`, `EMOTE`, `NAMEPLATE`. Never a rarity.
+- **OWNED** stamp.
+- **Disclosure** (plain text on the same screen, from `Meta/Crate.odds`, so the words are the odds):
+  - always: `Items you already own are skipped.`
+  - when the odds are supplied: `It chose from 12 items you did not own yet. Each was equally likely.`, `3 you already own were left out.`, `Odds list v1.`
+  - the shop (not the reveal) shows `You own everything this crate can give you.` and disables OPEN when the pool is empty (`CrateRevealView.NOTHING_LEFT`).
+- No pity, streak, countdown, scarcity, "congratulations" or purchase wording (`BANNED_COPY`, enforced by the spec).
+
+The numerical odds the rules require **before** the confirm button belong to the CRATES tab (the odds slip, built from `store.catalog.crate.odds`); the reveal repeats the rule afterwards. The pool size is computed before the roll and includes the item that was rolled (`pool` items were possible).
+
+## Actions
+
+`EQUIP` (becomes a disabled `EQUIPPED` once accepted) and `CLOSE`. EQUIP sends `store.equip { slot, itemId, monsterId? }` built by `CrateRevealView.equipRequest` (a profile item takes its profile slot; a monster item takes its monster, else the worn one; an emote takes `emote1`). The server validates everything; a refusal shows a toast with `SliceViews.errorText`. When nothing can be worn (a universal monster item with no worn monster) CLOSE is the single action.
+
+## Modes and accessibility
+
+- **Reduced Motion** (`Kit.reducedMotion()`): no camera travel and no movement at all. The stage is put in its end state at once (open trunk, item risen, camera on the reveal pose, no flicker, no dust), the room fades in over `REDUCED_FADE` (0.12 s), then the name (0.12 s), the OWNED stamp (0.24 s) and the actions (0.45 s) appear. Ready at **0.57 s** (< 1 s, a spec test). Every beat's end state is kept; no beat is carried by motion alone.
+- **Reduced camera motion** setting: the same single static pose even in full mode (`cameraPlan`).
+- **Reduced Flash**: no flame flicker, no dust.
+- **Skip**: the quiet SKIP control (top right) is focusable and available from the first frame until the actions appear; it jumps any running reveal to the same end state. B / Esc skips first, then closes (`Kit.openModal`).
+- **Phone and tablet**: `Kit.whenCompact` re-lays the words higher with smaller buttons and swaps to the phone camera set (the trunk framed lower and farther so the words and thumbs clear it). Buttons are 48-64 px tall in reference pixels.
+- **Controller**: SKIP is the first focus; EQUIP gets focus when the actions arrive; CLOSE is next; B closes. Gameplay input is paused for the duration.
+- **First view only**: an item's reveal plays once per session (`plan`); a replayed answer after a reconnect is skipped. `force` overrides it (the dev trigger).
+- All text is real text (not an image): the disclosure is readable by screen readers and on mobile.
+
+## Hook for the Shop's CRATES tab
+
+`ShopV2.luau` is owned by another worker; add this where the CRATES tab confirms OPEN (after `store.openCrate` answers):
+
+```lua
+local CrateReveal = require(Presentation:WaitForChild("Crate"):WaitForChild("CrateReveal"))
+-- inside the OPEN handler, once per confirmed opening:
+local answer = Session.request("store.openCrate", { requestId = newRequestId() })
+if answer.ok and answer.data then
+	CrateReveal.play(root, {
+		itemId = answer.data.ref, -- the granted cosmetic (the server's roll)
+		item = catalogRowById[answer.data.ref], -- the `store.catalog` row: displayName, kind, scopeLabel, monsterId
+		odds = lastShownOdds, -- `store.catalog` `crate.odds` as the odds slip printed it ({ pool, skippedOwned, manifestVersion, priceCoins })
+		replay = answer.data.replay,
+		monsterId = wornMonsterId, -- the monster the player wears (the target of a universal item's EQUIP)
+	}, { onClosed = refreshShop, onEquipped = refreshShop })
+end
+```
+
+`root` is the Shop's root GuiObject (the reveal overlays it at ZIndex 60); pass `nil` to make the reveal its own ScreenGui (`SpooksideCrate`, layer 80). After CLOSE re-read `store.catalog` (the Coin balance and the pool changed). The reveal never charges, rolls or grants: it only plays a result the server already saved. A restricted player never reaches it (`RANDOM_ITEMS_RESTRICTED` is answered before anything happens).
+
+## How to test in Studio
+
+1. `rojo serve` (the production project: the reveal is in `src/client`), connect the plugin and Play (solo).
+2. In the Explorer set the local Player attribute `SS_ReplayCrate` to any text, e.g. `skin_vampire_velvet`. The trunk plays (forced) with a SAMPLE result and sample odds (12 possible, 3 owned). EQUIP in this replay is a local stub: no server call.
+3. Check: the beats in order; SKIP during the sequence lands on the end state and SKIP disappears; EQUIP then shows EQUIPPED; CLOSE and B close; controller focus; Reduced Motion (Settings) shows the end state in under a second; a phone viewport (Studio emulator) keeps the words clear of the buttons.
+4. `SS_ReplayCrate` is connected only when `RunService:IsStudio()`; in a live server nothing listens (fail closed).
+
+## The kit: trunk contract and upload checklist
+
+The Blender trunk (`tools/blender/crate/trunk.py`, run with `blender -b --factory-startup`): plank body with a plum lining, iron rim, corner posts with gold caps, iron straps and a riveted band, Curl iron on the front and sides, Curl feet, an arched lid on iron bands hinged at the back, a gold hasp, a padlock under a cracked wax seal pressed with the Curl, an inner glow plate, a seam glow strip, two floor candles with flames. The whole trunk leans a little (a crooked travelling trunk). Palette: Midnight Paper & Ink (ink and plum wood, charcoal iron, old gold, wax red, amber light) on the existing `CS_KitAtlas2`, so **nothing new to upload but the meshes**.
+
+Budget **4,000 triangles**; built **3,440** (body 2,020, lid 448, lock 296, seal halves 194 each, glow 12, seam glow 36, candles 160, flames 80). Contract: `assets/crate/crate_kit.json` (pieces, per-part triangles, sizes in studs, `originFromPivot`, anchors `ItemAnchor`, `GlowCentre`, `LidHinge`, `LockHang`, `SealCentre`, `FloorFront`, cameras `CameraMain` and `CameraPhone` with `approach`, `hero`, `reveal`). Review renders: `docs/art/crate/trunk_front.png`, `trunk_34.png`, `trunk_open_34.png`, `trunk_open_front.png`.
+
+Upload checklist (needs the owner: nothing was uploaded, no asset id exists):
+
+1. Open `art/blender/crate/export/CRATE_Trunk.fbx` in Studio's 3D Importer with **Set Pivot to Scene Origin**; keep every MeshPart name (`CRATE_Trunk`, `_Lid`, `_Lock`, `_SealL`, `_SealR`, `_Glow`, `_SeamGlow`, `_Candles`, `_Flames`).
+2. Apply the existing `CS_KitAtlas2` SurfaceAppearance (EmissiveTint 255/136/36) to every part except `_Glow`, `_SeamGlow` and `_Flames`, which stay material-free (the code tints them Neon amber).
+3. Put the nine MeshParts in a Model named `CRATE_Trunk` under `ReplicatedStorage.CrateKit` (Rojo: add the `.rbxm` or a project entry). Anchor all parts.
+4. Confirm each part's pivot is its swing point (lid at the hinge, lock at the staple bar, seal halves at the seal centre; `originFromPivot` in the manifest).
+5. Record the mesh ids in `assets/crate/crate_kit.json` (`meshIds`, `uploaded: true`) with owner approval, then set the catalog art status.
+6. Playtest `SS_ReplayCrate`: the lid opens to 108 degrees without clipping the back wall, the seal and lock fall to the rug, the glow plate sits under the rim. Tune `CrateRevealView.CAMERAS` if the authored proportions differ.
+7. Record the two silent cues (padlock / latch drop, heavy wooden lid) and register them (`docs/audio/AUDIO_RUNTIME.md`).
+
+## Honest gaps
+
+- **Not verified in Studio.** The pure model is covered by headless specs (12 tests) and the rest by static rules, the strict type check of `src/shared` and a clean `rojo build`. The client stage, overlay, input flow and the greybox's proportions have not been played; expect a tuning pass on camera poses, the seal/lock fall paths and the phone layout.
+- The **item that rises is a TEMP paper card**, not the cosmetic. A real preview (the monster wearing the skin, the emote playing, the nameplate) is the `itemPreview` option of `CrateReveal.play` (a builder returning a Model); none is wired yet.
+- The **greybox trunk is blocky** (boxes, an eight-segment arch, disc halves for the seal). The Blender trunk is the shipped look but is not imported; the two share names, pivots and dimensions but not exact silhouettes (the Blender trunk leans and is crooked, the greybox is square).
+- The **room is TEMP** (floor, rug, plum wall, moon window, two foreground posts). It needs its own Blender kit (or reuse of the Shop room) before ship.
+- The **two silent cues** (lock, lid) and the absence of a crate-specific sting.
+- Seal halves read as two wax discs in the greybox; in the Blender kit they are true shards of one seal.
+- The disclosure line depends on the caller passing the odds it showed; without them only the always-on rule line appears.
+- No Figma frame exists for the reveal's words yet; the layout reuses the unlock reveal's structure (name, label, stamp, two buttons).
