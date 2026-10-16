@@ -74,6 +74,21 @@ The choice stays real: until the roster is complete (about 6.5 hours) every crat
 
 ### 3.5 Coin pack value
 
+**CURRENT LADDER (2026-10-16, created as Developer Products in Creator Hub, owner RolaWorks, Managed Pricing off; ids in `assets/monetization/products.json` and `src/shared/Economy/CoinPacks.luau`).** This replaces the earlier prototype values below, which failed the value check.
+
+| Pack | Coins | Robux | Coins per Robux | Product id |
+|---|---|---|---|---|
+| POCKET | 300 | 49 | 6.12 | 3718880151 |
+| POUCH | 650 | 99 | 6.57 | 3718880279 |
+| STASH | 1,750 | 249 | 7.03 | 3718880384 |
+| HAUL | 3,750 | 499 | 7.52 | 3718880495 |
+| VAULT | 8,000 | 999 | 8.01 | 3718880623 |
+
+- Value never drops as packs grow. A spec enforces this.
+- **The cheapest Robux route to 3,600 Coins (all six post-graduation monsters) is one HAUL, R$499.** A spec enforces this too. That is intentional: about 6.5 hours of average play, worth about R$77 an hour.
+- One 600-Coin monster is about R$98 (two POCKETs).
+- Receipts grant only while `launchReceipts` is on. It is OFF.
+
 **COIN PACK PRICING: REQUIRES FINAL ECONOMY / STORE REVIEW** (owner, 2026-10-16). The pack values below are not approved. The middle packs give worse value than POUCH, and the whole six-monster roster can be shortcut for about R$387, which undervalues about 6.5 hours of average progression. Keep the packs data-driven, create no Developer Products from them, and finalize after the real monsters and the Shop exist. The gameplay Coin economy (600-Coin monsters at Level 5, carry-over, the 12-Coin completion floor, the 300-Coin crate, no graduation bonus) **is approved for prototype testing**, and about 600 Coins on hand at Level 5 is the intended graduation beat.
 
 | Pack | Robux | Coins | Coins per Robux | Worth (minutes of average play) | **Robux per 600-Coin monster** | Robux for all six with this pack repeated |

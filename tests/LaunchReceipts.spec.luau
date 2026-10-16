@@ -41,11 +41,12 @@ local function receipt(purchaseId: string, productId: number, player: number?): 
 end
 
 return {
-	["every shipped pack has productId 0, so no product table exists and nothing is sold"] = function()
+	["every shipped pack has a real product id that maps to its Coins"] = function()
+		local map = CoinPackReceipts.productMap()
 		for _, pack in CoinPacks.PACKS do
-			Expect.equal(pack.productId, 0, pack.id)
+			Expect.truthy(pack.productId > 0, pack.id)
+			Expect.equal(map[pack.productId].coins, pack.coins, pack.id)
 		end
-		Expect.deepEqual(CoinPackReceipts.productMap(), {})
 		Expect.deepEqual(CoinPackReceipts.validate(CoinPacks.PACKS), {})
 	end,
 
@@ -55,9 +56,12 @@ return {
 		Expect.deepEqual(ReceiptRouter.launchProducts(flags, TEST_PACKS), {})
 		local env: any = { products = {} }
 		Expect.falsy(ReceiptRouter.shouldBind(env, ReceiptRouter.launchProducts(flags, TEST_PACKS)))
-		-- Flag on but only placeholder ids (the shipped data): still nothing to bind.
+		-- Flag off with the shipped (real) ids: still nothing to bind.
+		Expect.deepEqual(ReceiptRouter.launchProducts(flags), {})
+		Expect.falsy(ReceiptRouter.shouldBind(env, ReceiptRouter.launchProducts(flags)))
+		-- Flag on with the shipped ids: bound.
 		local on = FeatureFlags.resolve({ launchReceipts = true })
-		Expect.falsy(ReceiptRouter.shouldBind(env, ReceiptRouter.launchProducts(on)))
+		Expect.truthy(ReceiptRouter.shouldBind(env, ReceiptRouter.launchProducts(on)))
 		-- Flag on with real ids: bound.
 		Expect.truthy(ReceiptRouter.shouldBind(env, ReceiptRouter.launchProducts(on, TEST_PACKS)))
 	end,

@@ -1,0 +1,50 @@
+{
+  "schema": "spookside-monetization-manifest-v1",
+  "note": "Canonical record of every Roblox monetization entry. Runtime reads ids only from src/shared/Economy/CoinPacks.luau (Coin products); keep both in sync. No Robux has been spent on any test purchase.",
+  "owner": { "name": "RolaWorks", "groupId": 446344096 },
+  "experience": { "name": "SPOOKSIDE DEV - Platform Test", "universeId": 10770745836, "visibility": "private" },
+  "developerProducts": [
+    {
+      "configKey": "CoinPacks.POCKET", "displayName": "Pocket of Coins", "type": "DeveloperProduct",
+      "productId": 3718880151, "robux": 49, "coins": 300, "coinsPerRobux": 6.12,
+      "managedPricing": false, "icon": "assets/ui/rewards/reward_coin_hero.png",
+      "created": "2026-10-16", "implementation": "ReceiptRouter + Meta/CoinPackReceipts, flag launchReceipts (OFF)",
+      "testStatus": "specs only; no live receipt yet"
+    },
+    {
+      "configKey": "CoinPacks.POUCH", "displayName": "Pouch of Coins", "type": "DeveloperProduct",
+      "productId": 3718880279, "robux": 99, "coins": 650, "coinsPerRobux": 6.57,
+      "managedPricing": false, "icon": "assets/ui/rewards/reward_coin_hero.png",
+      "created": "2026-10-16", "implementation": "ReceiptRouter + Meta/CoinPackReceipts, flag launchReceipts (OFF)",
+      "testStatus": "specs only; no live receipt yet"
+    },
+    {
+      "configKey": "CoinPacks.STASH", "displayName": "Stash of Coins", "type": "DeveloperProduct",
+      "productId": 3718880384, "robux": 249, "coins": 1750, "coinsPerRobux": 7.03,
+      "managedPricing": false, "icon": "assets/ui/rewards/reward_coin_hero.png",
+      "created": "2026-10-16", "implementation": "ReceiptRouter + Meta/CoinPackReceipts, flag launchReceipts (OFF)",
+      "testStatus": "specs only; no live receipt yet"
+    },
+    {
+      "configKey": "CoinPacks.HAUL", "displayName": "Haul of Coins", "type": "DeveloperProduct",
+      "productId": 3718880495, "robux": 499, "coins": 3750, "coinsPerRobux": 7.52,
+      "managedPricing": false, "icon": "assets/ui/rewards/reward_coin_hero.png",
+      "created": "2026-10-16", "implementation": "ReceiptRouter + Meta/CoinPackReceipts, flag launchReceipts (OFF)",
+      "testStatus": "specs only; no live receipt yet"
+    },
+    {
+      "configKey": "CoinPacks.VAULT", "displayName": "Vault of Coins", "type": "DeveloperProduct",
+      "productId": 3718880623, "robux": 999, "coins": 8000, "coinsPerRobux": 8.01,
+      "managedPricing": false, "icon": "assets/ui/rewards/reward_coin_hero.png",
+      "created": "2026-10-16", "implementation": "ReceiptRouter + Meta/CoinPackReceipts, flag launchReceipts (OFF)",
+      "testStatus": "specs only; no live receipt yet"
+    }
+  ],
+  "ladderChecks": {
+    "valueNeverDecreases": true,
+    "cheapestTo3600Coins": { "robux": 499, "route": "1 x HAUL" },
+    "cheapestTo600Coins": { "robux": 98, "route": "2 x POCKET" }
+  },
+  "gamePasses": [],
+  "gamePassNote": "None created: no candidate (Monster Wardrobe, Afterparty Pack, Emote Pack, Profile Deluxe, Founder's Pack) has implemented content yet."
+}

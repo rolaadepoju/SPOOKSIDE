@@ -127,30 +127,47 @@ return {
 		Expect.truthy(Pricing.CRATE_COINS < Pricing.MONSTER_COINS)
 	end,
 
-	["Coin packs are prototype data with placeholder product ids"] = function()
+	["Coin packs carry the created product ids and never lose value as they grow"] = function()
 		local expected = {
-			POCKET = { 450, 49 },
-			POUCH = { 1250, 129 },
-			STASH = { 2750, 299 },
-			HAUL = { 5000, 549 },
-			VAULT = { 8000, 799 },
+			POCKET = { 300, 49, 3718880151 },
+			POUCH = { 650, 99, 3718880279 },
+			STASH = { 1750, 249, 3718880384 },
+			HAUL = { 3750, 499, 3718880495 },
+			VAULT = { 8000, 999, 3718880623 },
 		}
 		local packs = (CoinPacks :: any).PACKS
 		Expect.equal(#packs, 5)
-		local previousRobux, previousCoins = 0, 0
+		local previousRobux, previousCoins, previousRate = 0, 0, 0
+		local seen: { [number]: boolean } = {}
 		for _, pack in packs do
 			local want = expected[pack.id]
 			Expect.truthy(want ~= nil, "unexpected pack " .. pack.id)
 			Expect.equal(pack.coins, want[1], pack.id)
 			Expect.equal(pack.robux, want[2], pack.id)
-			Expect.truthy(
-				pack.productId == 0 or pack.productId == nil,
-				pack.id .. " real product id"
-			)
+			Expect.equal(pack.productId, want[3], pack.id)
+			Expect.truthy(not seen[pack.productId], pack.id .. " duplicate product id")
+			seen[pack.productId] = true
 			Expect.truthy(pack.robux > previousRobux and pack.coins > previousCoins, pack.id)
+			local rate = pack.coins / pack.robux
+			Expect.truthy(rate >= previousRate, pack.id .. " gives worse value than a smaller pack")
 			Expect.equal((CoinPacks :: any).BY_ID[pack.id], pack)
-			previousRobux, previousCoins = pack.robux, pack.coins
+			previousRobux, previousCoins, previousRate = pack.robux, pack.coins, rate
 		end
+	end,
+
+	["the cheapest Robux route to the six-monster roster is one HAUL"] = function()
+		local packs = (CoinPacks :: any).PACKS
+		local target = 6 * Pricing.MONSTER_COINS
+		-- Unbounded knapsack: the least Robux that buys at least `target` Coins.
+		local best = table.create(target + 1, math.huge)
+		best[1] = 0
+		for coins = 1, target do
+			for _, pack in packs do
+				local from = math.max(0, coins - pack.coins)
+				best[coins + 1] = math.min(best[coins + 1], best[from + 1] + pack.robux)
+			end
+		end
+		Expect.equal(best[target + 1], 499)
 	end,
 
 	["the launch pricing is not wired into the production economy"] = function()
