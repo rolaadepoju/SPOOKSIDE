@@ -13,7 +13,7 @@ and hands are used unchanged) and fixes the lead's execution notes:
  - Coat: one surface with sculpted secondary forms: soft lapel folds, a seam ridge at the waist and fabric folds
    running down to the hem scallops.
 
-Output: art/blender/monsters/vampire/default/SS_Vampire_Default.blend with SS_Vampire_Default_Body and
+Output: art/blender/monsters/vampire/default/SS_Vampire_Mesh.blend (mesh stage; rig_vampire.py writes SS_Vampire_Default.blend) with SS_Vampire_Default_Body and
 SS_Vampire_Default_Eyes (no armature yet: rig_vampire.py adds it). Face attributes: "part" (id into PARTS) and
 "mi" (material slot inside the part) so the bake can paint without materials.
 """
@@ -31,7 +31,7 @@ sys.path.insert(0, HERE)
 import build_vampire_r5 as r5  # noqa: E402
 
 REPO = r5.REPO
-OUT = os.path.join(REPO, "art", "blender", "monsters", "vampire", "default", "SS_Vampire_Default.blend")
+OUT = os.path.join(REPO, "art", "blender", "monsters", "vampire", "default", "SS_Vampire_Mesh.blend")
 PARTS = list(r5.PART_MATS.keys())
 smoothstep = r5.smoothstep
 HAIR_SWELL = 0.085
@@ -388,6 +388,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 
 
