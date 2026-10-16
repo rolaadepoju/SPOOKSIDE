@@ -671,3 +671,24 @@ and validate in Studio (single client, then 2 clients) and live.
 **Next action:** owner answers the economy open questions (LAUNCH_ECONOMY_PROPOSAL), then
 the first new monster through the Blender pipeline (design sheet → blockout → 3/4 render →
 critique) before any runtime ability code.
+
+## 2026-10-16 (early): economy approved and published; Vampire in design review
+
+- **Owner decisions:** the gameplay Coin economy is approved for prototype testing: 600-Coin
+  monsters at Level 5, pre-graduation Coins carry over, the 12-Coin active-round completion floor,
+  a 300-Coin crate and no graduation bonus. About 600 Coins on hand at Level 5 is the intended
+  graduation beat. **Coin pack pricing: REQUIRES FINAL ECONOMY / STORE REVIEW.** No Developer
+  Products are to be created from the current values (CoinPacks header comment and
+  LAUNCH_ECONOMY_PROPOSAL §3.5).
+- **Published to all five private places: e8df3d9.** Gates before publishing: 978/978 specs,
+  stylua, selene 0/0, typecheck, ui-static-checks, ui-art and lettering, balance config, three
+  Rojo builds, dev-place builds. The runtime diff from the previous publish (333ebb9) is the
+  economy only. The live Router → Hub check passed. The Yard flow code is unchanged since its
+  Studio validation.
+- **Selene correction:** after the Yard merge, selene had 1 error (tests/Fakes if_same_then_else)
+  that an earlier `tail -1` hid. It was fixed in a separate commit; selene is clean from 2e1ff7d.
+- **Vampire:** round 1 rejected (a toy-robot body, cat ears, spiky crowns). Round 2: the face
+  passes, but the proportions, collar, hem and materials do not. Round 3 is in progress against
+  the owner's pass conditions (family lineup, visual proportion table, thumbnail silhouettes,
+  collar vs capelet, painted-gradient materials, at most 6,000 tris, carry check, and an explicit
+  "fifth shipped monster?" answer). No final model, rig or animation until round 3 is approved.
