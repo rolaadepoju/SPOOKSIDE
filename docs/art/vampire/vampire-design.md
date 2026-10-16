@@ -184,3 +184,42 @@ See the report with the commit for the critique and recommendation. Next step af
 **Contract numbers (R2):** front -1.67 (limit -1.76), width 4.90 (x -1.82..3.08, the collar), height 6.79, ground 0.00, **carry clearance 1.98 against the 1.75 reserve** (pumpkin surface gap about 0.73 studs). 7,404 triangles over ten meshes: over the 6,000 hypothesis; to cut in production by merging the accent, dark, cream and eyes plates and lowering the capelet and coat ring counts.
 
 **Honest status:** a clear step toward the shipped family (soft, chunky, smooth, carved-light eyes), but it is a blockout, not production: flat materials with no painted gradients, a hard-edged flat collar plate, a coat that is still a plain tube from the front, ears that read as small wings, a capelet whose lobes barely show in front view, and the lean is gentler than the brief's question mark. The 64 px silhouette is distinct (narrow, tall head mass with ear and collar wings, visible legs) but the body below the shoulders is a rectangle.
+
+## 15. Round 3 / 3b (2026-10-15): proportions, pose, collar vs capelet, painted gradients
+
+**Files:** `tools/blender/vampire/build_vampire_r3.py` (first pass), `build_vampire_r3b.py` (the one allowed internal iteration after self-review), `review_vampire_r3.py`; blends `art/blender/monsters/vampire/explore/SS_Vampire_R3.blend`, `SS_Vampire_R3b.blend`; renders `docs/art/vampire/review/r3/` and `r3b/` (r3b is the current state).
+
+**Kept from R2:** the face (asymmetric amber eyes, heavy lid, fang nubs, cheeks, droopy notched ears), enlarged 1.25x.
+
+**Changes:**
+- Squat, big-headed, matching the shipped family: total 6.1 (Skeleton 6.0, Ghost 6.0), head 40 percent of height, coat a pear widest at the hem (half-width 1.66 against 0.98 at the shoulder, about 1.7x), short stout legs (visible leg about 16 percent of height, radius about 0.44), thick sleeves, big mitten hands, shoes ending in a low toe curl.
+- Pose: stoop (head forward, chin down, pupils high under the heavy lid), head cocked 10 degrees, right hand resting at the chest, left hand bent out.
+- Collar and capelet are separate objects. Collar: a thick rolled stand-up funnel round the back and sides of the neck, 3 rounded lobes, tallest on the left, plum outside and teal inside, lip rolling into ONE curl. Capelet: short, 3 rounded lobes, drapes over the shoulders, amber rim trim.
+- Hair: a hair shape flush to the skull with a centre parting and one curl on the crown; no volume band.
+- Hem: 5 rounded scallops with an amber trim line, plus amber lapel lines (R3 first pass had the scallops inverted into a sawtooth; fixed in r3b).
+- Materials: vertex-colour gradients (the `render_review.py` CORNER FLOAT_COLOR method): plum darkening to ink at the hem, warm cheeks, a teal lining glow, bright amber eye plates.
+- Triangles: R3 6,190 then **R3b 5,863** over 4 meshes.
+
+**Proportion measurements** (head from weights to the `Head` bone of each shipped mesh at rest pose, the Vampire from its own head mesh; leg is the height of the highest vertex mostly weighted to leg or foot bones, for the Vampire the lowest coat hem). Caveat: the Ghost's "head" is most of its body and the Witch's head is hidden under the hat, so their head figures are not meaningful.
+
+| Monster | Total height | Head : total | Leg : total |
+|---|---|---|---|
+| Ghost | 6.02 | 16 percent (head weights only; the whole blob reads as a head) | 0 (no legs) |
+| Werewolf | 5.43 | 26 percent | 46 percent |
+| Witch | 6.96 (hat) | n/a (hidden by the hat) | 8 percent (robe hem) |
+| Skeleton | 6.01 | 32 percent | 37 percent |
+| **Vampire R3b** | **6.11** | **40 percent** | **16 percent** |
+
+Note: the brief's "no taller than the Witch's body without its hat" is about 3.75 (the brim height), which is not reachable with the rig hull (H 5.46) and a 1.25x head, so the target used was the Skeleton and Ghost height (6.0).
+
+**Clearance to the carried pumpkin (surface gap, pumpkin radius 1.25):** face/head 1.90, hair curl 1.46, ears 2.32, collar 3.04, capelet 4.06 studs; nearest vertex to the carry point 2.71 against the 1.75 reserve.
+
+**Honest verdict: DOES THIS LOOK LIKE A FIFTH SHIPPED SPOOKSIDE MONSTER? NO, not yet.** It now sits in the right proportion family (squat, 40 percent head, chunky), and the hem, trim and gradients are right, but:
+- the dark hair dome still reads as a beanie or helmet cap on the lilac head (the brief forbids a helmet cap);
+- the collar behind the head reads as one big wing-like plate in the thumbnails, so it does not read as a head-framing petal fan;
+- the ears are faceted flat panels, ragged next to the smooth shipped meshes;
+- the capelet lobes are hidden by the sleeves and read as a plum blob from the front;
+- the head and the coat merge in the thumbnail into a pyramid, so the "large head, drooping ears" read is weak;
+- materials have gradients but no painted edge response or colour breakup, so next to the Werewolf and Witch it is cleaner but flatter, closer to well-shaded vinyl than to the shipped painted look (a FAIL on the "must not look like unshaded plastic" strictness; PASS only on large-form gradient).
+
+Next fix list: replace the hair dome with a thin skull-hugging shape that shows the lilac forehead (or paint it into the head texture as a colour region, not a mesh), turn the collar into a lower, softer, head-wrapping roll with the lobes lit separately from the capelet, rebuild the ears as smooth remeshed lobes, pull the sleeves in so the capelet lobes read, and add painted edge darkening and colour breakup.
