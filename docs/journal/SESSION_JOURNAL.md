@@ -697,3 +697,16 @@ critique) before any runtime ability code.
   - Profile book Roster X/10 and Mastery XX/100 with balanced spreads (7472659). Checked in a Hub Studio session on desktop. The starter confirm card restyle in the same merge has NOT been seen yet; it is only reachable mid-First Knock.
 - **Vampire:** round 4 rejected (the silhouette is fixed and no longer reads as the Witch at 64 px, but the face regressed, the ears read as a dog's, and the collar and rim are wire tubes). Round 5 is the final correction round; if it fails, the Vampire art pauses with the issue documented.
 - **In progress:** store/catalog/ownership infrastructure worker, everything behind the `launchStore` flag (OFF).
+
+## 2026-10-16 (early, later): Coin products, receipt hardening, Vampire runtime
+
+- **Coin Developer Products created in Creator Hub** (RolaWorks, SPOOKSIDE DEV - Platform Test, Managed Pricing off): POCKET 3718880151 (300/R$49), POUCH 3718880279 (650/R$99), STASH 3718880384 (1,750/R$249), HAUL 3718880495 (3,750/R$499), VAULT 3718880623 (8,000/R$999). Value never drops as packs grow; the cheapest route to 3,600 Coins is one HAUL (R$499). Ids appear only in Economy/CoinPacks and assets/monetization/products.json. No Robux spent. No Game Passes (no implemented content yet).
+- **Shop:** the Coins table was rejected by the owner as player-facing. It is now an internal tester (`devStore = false`; it opens only with the Studio attribute `DevStoreEnable`). Shop V2 design sheet in progress.
+- **Receipt hardening** (merged c9a43d4): the callback never throws; PurchaseGranted only after commit; push and analytics after the decision; early bind; one structured log line per attempt; 13 failure-case specs.
+- **Studio purchase QA** (private-dev Hub cloud session, Studio test purchases, no charge): POCKET ×3, POUCH ×2, STASH, HAUL, VAULT = 8/8 granted, 0 not processed, 15,700 Coins exactly, and the HUD shows 15,700. Every receipt line has saveOk=true. The rejoin persistence check is NOT possible in Studio (memory profile); it is covered by the restart-simulation specs only. The first-session miss (2026-10-16) is not reproduced and not fully explained; the most likely cause is a silent NotProcessedYet, now logged. **launchReceipts stays OFF.**
+- **Vampire:**
+  - v1 final production merged (7def45d).
+  - Studio import: 22 bones, 7 sockets, SurfaceAppearance. Studio created the draft mesh and texture assets under the owner's PERSONAL account although "Upload to Roblox" was unchecked. They are unused; the template lives in assets/skins_draft (unmounted).
+  - Runtime integration (test-only gate) checked in production-test: Monster Select, the skin and carry, Bat Burst hop1 12.45 / hop2 6.29 studs with the pumpkin held. The default build has no Vampire.
+  - Art polish pass in progress.
+- **Cosmetic scope:** UNIVERSAL / MONSTER_SPECIFIC / THEME_SET in LaunchCatalog, with central validate/canEquip/crate pool/scopeLabel.
