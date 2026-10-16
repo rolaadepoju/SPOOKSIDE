@@ -21,6 +21,7 @@
 --              hit targets sit on the projected tray slots (UX/ShopKitContract).
 
 local CoinShopView = require(script.Parent.CoinShopView)
+local ShopCrateView = require(script.Parent.ShopCrateView)
 local ShopCosmeticsView = require(script.Parent.ShopCosmeticsView)
 local ShopKitContract = require(script.Parent.ShopKitContract)
 local UiLayout = require(script.Parent.UiLayout)
@@ -95,6 +96,7 @@ export type View = {
 	vampire: boolean,
 	balance: number?,
 	cosmetics: ShopCosmeticsView.View, -- the SKINS and EMOTES shelves (empty until the catalog is read)
+	crate: ShopCrateView.View, -- the CRATES counter (absent until the catalog reports the crate)
 }
 
 export type State = { category: CategoryId, pack: string, item: string? }
@@ -106,6 +108,7 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 		if options then options.catalog else nil,
 		{ vampire = options ~= nil and options.vampire == true }
 	)
+	local crate = ShopCrateView.build(if options then options.catalog else nil)
 	local categories: { Category } = {}
 	for _, entry in RAIL do
 		local category: Category = { id = entry.id, label = entry.label, state = "soon" }
@@ -118,6 +121,16 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 				category.state = "closed"
 				category.signTitle = ShopSceneView.CLOSED_SIGN
 				category.signLine = "Come back when the counter opens."
+			end
+		elseif entry.id == "crates" and (crate.live or crate.restricted) then
+			if crate.live then
+				-- The catalog reports the crate and there is something to show: the counter.
+				category.state = "live"
+			else
+				-- Paid-random policy: no crate, no odds; everything in it is bought directly.
+				category.state = "closed"
+				category.signTitle = ShopCrateView.RESTRICTED_TITLE
+				category.signLine = ShopCrateView.RESTRICTED_LINE
 			end
 		else
 			local shelf = ShopCosmeticsView.shelfOf(entry.id)
@@ -140,6 +153,7 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 		vampire = options ~= nil and options.vampire == true,
 		balance = coins.balance,
 		cosmetics = cosmetics,
+		crate = crate,
 	}
 end
 
@@ -210,6 +224,13 @@ function ShopSceneView.selectItem(view: View, st: State, itemId: string): State
 		end
 	end
 	return st
+end
+
+-- True when the open category is the live CRATES counter (the wardrobe trunk's slip, odds and
+-- ticket; the trunk itself is the reveal's own scene, not the shop's).
+function ShopSceneView.crateOn(view: View, st: State): boolean
+	local category = ShopSceneView.category(view, "crates")
+	return st.category == "crates" and category ~= nil and category.state == "live"
 end
 
 -- What the 3D scene shows ---------------------------------------------------------------------------
@@ -298,6 +319,10 @@ function ShopSceneView.slip(
 			line = cosmetic.line,
 			tag = cosmetic.tag,
 		}
+	end
+	if ShopSceneView.crateOn(view, st) then
+		local crate = ShopCrateView.slip(view.crate)
+		return { kicker = crate.kicker, name = crate.name, line = crate.line }
 	end
 	if hero.kind == "vampire" then
 		return {
@@ -442,6 +467,12 @@ export type Layout = {
 	-- left of the ticket. It takes the tray's place (the two are never on screen together).
 	wardrobe: UiLayout.Rect,
 	chipH: number,
+	-- The CRATES counter: the odds slip (left of the hero) and the paper confirm card.
+	odds: UiLayout.Rect,
+	confirm: UiLayout.Rect,
+	confirmBody: UiLayout.Rect,
+	confirmOpen: UiLayout.Rect,
+	confirmBack: UiLayout.Rect,
 	camera: "main" | "phone",
 	railMore: boolean, -- the strip scrolls: show the "more" affordance
 	tagH: number,
@@ -613,9 +644,39 @@ function ShopSceneView.layout(c: UiLayout.Canvas, view: View, kit: KitFrame?): L
 	-- On a phone the row ends where the (large) ticket starts; on a desktop where the right column does.
 	local wardrobeRight = if phone then ticket.x - gap else colX - gap
 	local wardrobe = rect(mx, c.h - my - chipH, math.max(wardrobeRight - mx, 120), chipH)
+	-- The odds slip takes the hero's side: from under the rail to the bottom, left of the right-hand
+	-- column (and of the large phone ticket).
+	local oddsTop = if phone then rail.y + rail.h + gap else slip.y
+	local oddsRight = math.min(colX, ticket.x) - gap
+	local oddsW = if phone
+		then math.max(oddsRight - mx, 160)
+		else math.clamp(math.floor(c.w * 0.3), 300, math.max(oddsRight - mx, 300))
+	local odds = rect(mx, oddsTop, oddsW, c.h - my - oddsTop)
+	-- The confirm card: a paper card centred over the shop (its own modal layer).
+	local cardW = math.min(if phone then 560 else 540, c.w - mx * 2)
+	local cardH = math.min(if phone then 300 else 360, c.h - my * 2)
+	local card = rect((c.w - cardW) / 2, (c.h - cardH) / 2, cardW, cardH)
+	local cardPad = if phone then 14 else 22
+	local buttonH = math.max(if phone then 52 else 60, minTouch)
+	local buttonGap = 12
+	local buttonW = (card.w - cardPad * 2 - buttonGap) / 2
+	local buttonY = card.y + card.h - cardPad - buttonH
+	local confirmOpen = rect(card.x + cardPad, buttonY, buttonW, buttonH)
+	local confirmBack = rect(card.x + cardPad + buttonW + buttonGap, buttonY, buttonW, buttonH)
+	local confirmBody = rect(
+		card.x + cardPad,
+		card.y + cardPad,
+		card.w - cardPad * 2,
+		buttonY - card.y - cardPad * 2
+	)
 	return {
 		phone = phone,
 		compact = compact,
+		odds = odds,
+		confirm = card,
+		confirmBody = confirmBody,
+		confirmOpen = confirmOpen,
+		confirmBack = confirmBack,
 		rail = rail,
 		close = close,
 		balance = balance,
@@ -632,10 +693,18 @@ function ShopSceneView.layout(c: UiLayout.Canvas, view: View, kit: KitFrame?): L
 	}
 end
 
-export type Mode = "coins" | "wardrobe"
+export type Mode = "coins" | "wardrobe" | "crates" | "crateConfirm"
 
 -- `mode`: "coins" (default) has the tray's five hit targets; "wardrobe" has the cosmetic row.
 function ShopSceneView.layoutItems(l: Layout, mode: Mode?): { UiLayout.Item }
+	if mode == "crateConfirm" then
+		-- The confirm card is a modal: only its own pieces compete for the canvas.
+		return {
+			{ name = "confirmBody", rect = l.confirmBody },
+			{ name = "confirmOpen", rect = l.confirmOpen, touch = true },
+			{ name = "confirmBack", rect = l.confirmBack, touch = true },
+		}
+	end
 	local items: { UiLayout.Item } = {
 		{ name = "rail", rect = l.rail, touch = true },
 		{ name = "close", rect = l.close, touch = true },
@@ -646,6 +715,10 @@ function ShopSceneView.layoutItems(l: Layout, mode: Mode?): { UiLayout.Item }
 	}
 	if mode == "wardrobe" then
 		table.insert(items, { name = "wardrobe", rect = l.wardrobe, touch = true })
+		return items
+	end
+	if mode == "crates" then
+		table.insert(items, { name = "odds", rect = l.odds })
 		return items
 	end
 	for index, slot in l.tray do
@@ -660,6 +733,9 @@ function ShopSceneView.layoutProblems(c: UiLayout.Canvas, l: Layout, mode: Mode?
 	-- The paper layer stays small: the rail is at most 8% of the frame height (lead review 1).
 	if l.rail.h > c.h * 0.08 + 0.5 and not c.touch then
 		table.insert(problems, "the category rail is heavier than 8% of the frame")
+	end
+	if mode == "crateConfirm" then
+		return problems
 	end
 	if l.phone then
 		if l.ticket.w < c.w * 0.4 then

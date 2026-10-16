@@ -88,6 +88,25 @@ A purpose-designed composition (`ShopSceneView.layout`, `isPhone`): the hero obj
 
 **Controller:** the wardrobe row reuses the `tray` node of `SHOP-01`: rail, Down to the chosen tag (Left/Right choose; focus is selection, nothing is bought), Down to the ticket (A presses it), Up reverses; B steps ticket to tag to rail, then closes (`Shop.back`). A ticket that does not exist (a Robux item) is skipped.
 
+## Slice F: CRATES (the wardrobe trunk's counter)
+
+`UX/ShopCrateView` (pure, `tests/ShopCrate.spec.luau`) reads the `crate` block of `store.catalog` (`priceCoins`, `restricted`, `canOpen`, `odds`). The CRATES tag is live when the catalog reports the crate for a player who is not restricted and has something in or skipped from the pool; a restricted player gets a plain "Crates are closed" sign (everything in a crate can be bought directly), and without a crate block the tag stays "Coming soon". The 3D trunk is the reveal's own scene; the shop keeps its calm room and shows paper only.
+
+| State | What the counter shows |
+|---|---|
+| open | slip "The Wardrobe Trunk" with one calm line, the ODDS slip, the Coin ticket (Coin glyph + 300 + OPEN) |
+| too few Coins | the same, OPEN dimmed (still shows 300), the slip line "Not enough Coins yet." |
+| empty pool (owns everything eligible) | no ticket and no price; the slip line and the odds slip say "You own everything this crate can give you." |
+| restricted | a paper sign, no odds, no ticket |
+| opening in flight | OPEN reads WAITING, not pressable |
+| refused | one calm paper note (existing error copy, `ShopCrateView.errorText`) |
+
+**Odds slip (before the confirm step, plain text on the same screen):** the pool size, "Each item is equally likely.", "Items you already own are skipped." (plus how many were left out), "Odds list vN." and a scrolling list of every item with its own percentage (basis points from `Crate.odds`, e.g. `8.33%`, summing to exactly 100%). It never prints the price (one price per view).
+
+**Flow:** OPEN on the ticket raises a paper confirm card (not a Roblox prompt) restating the Coin price and the odds line, with OPEN and NOT YET. OPEN sends `store.openCrate { requestId }` (a retry reuses the id only after `SERVICE_UNAVAILABLE`), the catalog and balance are read again, then `CrateReveal.play(holder, { itemId, item, odds, replay, monsterId }, { onClosed, onEquipped })` plays the server's result; closing the reveal reads the shop again and returns the controller to the ticket.
+
+**Controller / phone:** the ticket joins the `SHOP-01` order (rail, Down to the ticket). While the confirm card is up everything behind it is unselectable; focus lands on NOT YET (the safe answer), Left/Right swap, B steps back card, ticket, rail, then closes. Layout modes `crates` and `crateConfirm` of `ShopSceneView.layoutItems` are checked on every device (`ui-layout-render` writes `shopcrates-*` and `shopcrateconfirm-*`).
+
 ## Tests and checks
 
 `tests/ShopCosmetics.spec.luau` (slices D and E: shelves, the Vampire gate, the not-purchasable Robux skin, OWNED / EQUIP / EQUIPPED through the real LaunchStore core, one Coin price, emote slot choice, the stage hero, request ids, calm errors, the wardrobe row on every device); `tests/ShopV2.spec.luau` (kit contract and manifest validator, TEMP anchors projected on every `UiLayout.DEVICES` entry, every slot inside its hit target under every pack's camera adjust, categories and signs, landing hero, pack selection, ONE price with the glyph, ticket states, confirmation only on push or balance rise, calm cancel, desktop and phone layouts at UI sizes 0.8 to 1.4, the controller map); `tools/tests/ui-static-checks.mjs` rules 15 and 17; the shop appears in `docs/ui/runtime-validation/layout/`.

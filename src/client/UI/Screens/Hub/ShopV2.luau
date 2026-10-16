@@ -28,6 +28,14 @@
 -- becomes EQUIP / EQUIPPED (store.equip). A Robux-only item is never a buy: one calm paper line.
 -- The words and rules are UX/ShopCosmeticsView; the server decides every outcome.
 --
+-- Slice F (CRATES): when `store.catalog` reports the crate the tag goes live. The counter is calm
+-- paper: a slip naming The Wardrobe Trunk, an ODDS slip (pool, owned items skipped, equal chance,
+-- the odds list version and every item's own percentage, all from `crate.odds`) shown BEFORE the
+-- confirm step, ONE Coin ticket (OPEN), then a paper confirm card restating the price and the odds
+-- line. Confirmed: `store.openCrate` with a request id (reused only for a SERVICE_UNAVAILABLE
+-- retry), then Presentation/Crate/CrateReveal plays the server's result over this shop. The words
+-- and rules are UX/ShopCrateView; the server rolls, charges and grants.
+--
 -- The old Coins table (Screens/Hub/CoinShopPanel inside Screens/Hub/CuriosityShop) is an internal
 -- tester only: it opens in Studio when Workspace attribute DevStoreTable = true (`devTable`).
 -- Nothing here is per-frame work: tweens and events only.
@@ -42,6 +50,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local UX = Shared:WaitForChild("UX")
 local CoinShopView = require(UX:WaitForChild("CoinShopView"))
 local ShopCosmeticsView = require(UX:WaitForChild("ShopCosmeticsView"))
+local ShopCrateView = require(UX:WaitForChild("ShopCrateView"))
 local ShopKitContract = require(UX:WaitForChild("ShopKitContract"))
 local ShopSceneView = require(UX:WaitForChild("ShopSceneView"))
 local UiLayout = require(UX:WaitForChild("UiLayout"))
@@ -64,6 +73,7 @@ local Presentation = UI.Parent:WaitForChild("Presentation")
 local AudioPlayer = require(Presentation:WaitForChild("Audio"):WaitForChild("AudioPlayer"))
 local ShopScenePresenter =
 	require(Presentation:WaitForChild("Shop"):WaitForChild("ShopScenePresenter"))
+local CrateReveal = require(Presentation:WaitForChild("Crate"):WaitForChild("CrateReveal"))
 local ShopPurchase = require(script.Parent.ShopPurchase)
 
 local ShopV2 = {}
@@ -169,6 +179,13 @@ function ShopV2.open(
 	local cosmeticNoteUntil = 0
 	local pending: ShopCosmeticsView.Pending? = nil
 	local catalogData: { [string]: any }? = nil
+	-- The CRATES counter: an opening in flight or refused, its pending request id, and whether the
+	-- paper confirm card is up.
+	local crateFlow = ShopCrateView.idle()
+	local crateNoteUntil = 0
+	local cratePending: ShopCosmeticsView.Pending? = nil
+	local confirmOn = false
+	local oddsSig: string? = nil -- the odds rows drawn (redrawn only when the catalog changed them)
 
 	type Chip = { slot: Frame, shape: Shapes.Shape, dot: Frame, hit: TextButton, word: TextLabel }
 
@@ -220,6 +237,16 @@ function ShopV2.open(
 		noteLabel: TextLabel,
 		balanceLabel: TextLabel?,
 		close: TextButton,
+		odds: Shapes.Shape,
+		oddsSummary: TextLabel,
+		oddsScroll: ScrollingFrame,
+		oddsLineSize: number,
+		confirmLayer: Frame,
+		confirmCard: Shapes.Shape,
+		confirmPrice: TextLabel,
+		confirmBody: TextLabel,
+		confirmOpen: Controls.Button,
+		confirmBack: Controls.Button,
 	}
 	local paper: Paper? = nil
 
@@ -297,6 +324,20 @@ function ShopV2.open(
 			ticketHit.NextSelectionLeft = nil
 			ticketHit.NextSelectionRight = nil
 		end
+		-- The confirm card is a modal: while it is up nothing behind it takes the selection, and
+		-- its two buttons link to each other.
+		local blocked = confirmOn and ShopSceneView.crateOn(view, st)
+		for _, entry in p.tags do
+			entry.hit.Selectable = not blocked
+		end
+		p.close.Selectable = not blocked
+		if ticketHit then
+			ticketHit.Selectable = ticketOn and not blocked
+		end
+		p.confirmOpen.button.NextSelectionRight = p.confirmBack.button
+		p.confirmOpen.button.NextSelectionLeft = nil
+		p.confirmBack.button.NextSelectionLeft = p.confirmOpen.button
+		p.confirmBack.button.NextSelectionRight = nil
 	end
 
 	-- Dynamic content ------------------------------------------------------------------------------
@@ -396,6 +437,34 @@ function ShopV2.open(
 		if not p or not p.ticket then
 			return
 		end
+		-- The CRATES counter: the Coin ticket with OPEN, or none when nothing can be opened.
+		if ShopSceneView.crateOn(view, st) then
+			local crate = ShopCrateView.ticket(view.crate, crateFlow)
+			p.ticket.holder.Visible = crate ~= nil
+			if p.ticketHit then
+				p.ticketHit.Selectable = crate ~= nil
+			end
+			if not crate then
+				return
+			end
+			p.coinIcon.Visible = true
+			p.ownedSlot.Visible = false
+			p.priceWord.Visible = true
+			p.priceWord.Text = "COINS"
+			if p.priceLabel then
+				p.priceLabel.Visible = true
+				p.priceLabel.Text = crate.priceText
+				p.priceLabel.Position = UDim2.new(0, p.px(34), 0.04, 0)
+				p.priceLabel.Size = UDim2.new(1, -p.px(34), 0.62, 0)
+			end
+			if p.sealLabel then
+				p.sealLabel.Text = crate.label
+			end
+			if p.sealShape then
+				p.sealShape.setMaterial(if crate.enabled then "candle" else "paperShade")
+			end
+			return
+		end
 		-- A cosmetic shelf has its own ticket (Coins, OWNED, EQUIP); the Coin packs keep theirs.
 		local entry = ShopSceneView.entry(view, st)
 		if entry then
@@ -458,6 +527,12 @@ function ShopV2.open(
 	local function noteTexts()
 		local p = paper
 		if not p then
+			return
+		end
+		if ShopSceneView.crateOn(view, st) then
+			-- The CRATES counter: a refused opening is one calm paper line for a few seconds.
+			p.note.holder.Visible = crateFlow.phase == "failed" and os.clock() < crateNoteUntil
+			p.noteLabel.Text = crateFlow.message
 			return
 		end
 		if ShopSceneView.entry(view, st) then
@@ -616,6 +691,102 @@ function ShopV2.open(
 		p.itemsScroll.Visible = #entries > 0
 	end
 
+	-- The odds slip (CRATES): the summary sentences on top, every item's own percentage in a list
+	-- that scrolls. Rows are redrawn only when the catalog changed them.
+	local function oddsTexts()
+		local p = paper
+		if not p then
+			return
+		end
+		local on = ShopSceneView.crateOn(view, st)
+		p.odds.holder.Visible = on
+		if not on then
+			return
+		end
+		local slip = ShopCrateView.oddsSlip(view.crate)
+		p.oddsSummary.Text = table.concat(slip.lines, "\n")
+		-- The summary's height from its text (a wrapped line may take two), so the list starts under it.
+		local size = p.oddsLineSize
+		local perLine = math.max(12, math.floor((p.layout.odds.w - 40) / (size * 0.52)))
+		local lines = 0
+		for _, line in slip.lines do
+			lines += math.max(1, math.ceil(#line / perLine))
+		end
+		local summaryH = lines * math.ceil(size * 1.32) + 4
+		p.oddsSummary.Size = UDim2.new(1, 0, 0, summaryH)
+		local top = p.px(16) + 8 + summaryH + 8
+		p.oddsScroll.Position = UDim2.fromOffset(0, top)
+		p.oddsScroll.Size = UDim2.new(1, 0, 1, -top)
+		p.oddsScroll.Visible = #slip.rows > 0
+		local parts: { string } = {}
+		for _, row in slip.rows do
+			table.insert(parts, row.id .. ":" .. tostring(row.bps) .. ":" .. row.name)
+		end
+		local sig = table.concat(parts, "|")
+		if sig == oddsSig then
+			return
+		end
+		oddsSig = sig
+		for _, child in p.oddsScroll:GetChildren() do
+			if child:IsA("Frame") then
+				child:Destroy()
+			end
+		end
+		local rowH = math.ceil(size * 1.5)
+		for order, row in slip.rows do
+			local line = Instance.new("Frame")
+			line.Name = "Odds_" .. row.id
+			line.BackgroundTransparency = 1
+			line.BorderSizePixel = 0
+			line.Size = UDim2.new(1, -p.px(8), 0, rowH)
+			line.LayoutOrder = order
+			line.ZIndex = 28
+			line.Parent = p.oddsScroll
+			Type.label({
+				parent = line,
+				text = row.name,
+				role = Theme.type.body,
+				size = size,
+				color = Theme.text.onPaper,
+				box = UDim2.new(1, -p.px(78), 1, 0),
+				name = "Name",
+				scaled = true,
+				zIndex = 29,
+			})
+			Type.label({
+				parent = line,
+				text = row.percentText,
+				role = Theme.type.caption,
+				size = size,
+				color = Theme.text.onPaperSecondary,
+				align = Enum.TextXAlignment.Right,
+				box = UDim2.new(0, p.px(74), 1, 0),
+				position = UDim2.new(1, -p.px(74), 0, 0),
+				name = "Percent",
+				zIndex = 29,
+			})
+		end
+	end
+
+	-- The confirm card (CRATES): up only after OPEN on the ticket, and only while an opening is
+	-- still possible.
+	local function confirmTexts()
+		local p = paper
+		if not p then
+			return
+		end
+		local ticket = ShopCrateView.ticket(view.crate, crateFlow)
+		if confirmOn and not (ShopSceneView.crateOn(view, st) and ticket and ticket.enabled) then
+			confirmOn = false
+		end
+		p.confirmLayer.Visible = confirmOn
+		if confirmOn then
+			local confirm = ShopCrateView.confirm(view.crate)
+			p.confirmPrice.Text = confirm.priceText
+			p.confirmBody.Text = table.concat(confirm.lines, "\n")
+		end
+	end
+
 	local function render()
 		syncChips()
 		slipTexts()
@@ -623,6 +794,8 @@ function ShopV2.open(
 		noteTexts()
 		signTexts()
 		trayTexts()
+		oddsTexts()
+		confirmTexts()
 		wireFocus()
 	end
 
@@ -984,6 +1157,155 @@ function ShopV2.open(
 				AudioPlayer.play("UI_Press_Primary")
 			end
 			render()
+		end)
+	end
+
+	-- The CRATES counter's actions -------------------------------------------------------------------------
+	local function failCrate(code: string?)
+		crateFlow = ShopCrateView.failed(code)
+		crateNoteUntil = os.clock() + ShopV2.NOTE_SECONDS
+		AudioPlayer.play("UI_Back")
+		if scene then
+			scene.knock()
+		end
+		render()
+		task.delay(ShopV2.NOTE_SECONDS, function()
+			if alive then
+				render()
+			end
+		end)
+	end
+
+	-- OPEN on the ticket: the paper confirm card comes up (price and odds line restated). Nothing is
+	-- sent yet.
+	local function openConfirm()
+		local p = paper
+		if not p or confirmOn or not ShopSceneView.crateOn(view, st) then
+			return
+		end
+		local ticket = ShopCrateView.ticket(view.crate, crateFlow)
+		if not (ticket and ticket.enabled) then
+			return
+		end
+		confirmOn = true
+		AudioPlayer.play("UI_Press_Secondary")
+		render()
+		Motion.paperSettle(p.confirmCard.holder, 0)
+		-- A controller lands on the safe answer; a second A opens.
+		Focus.start(p.confirmBack.button)
+	end
+
+	local function closeConfirm(refocus: boolean)
+		if not confirmOn then
+			return
+		end
+		confirmOn = false
+		AudioPlayer.play("UI_Back")
+		render()
+		local p = paper
+		if refocus and p and p.ticketHit and p.ticket and p.ticket.holder.Visible then
+			Focus.start(p.ticketHit)
+		end
+	end
+
+	-- After the reveal closes (or an equip was accepted): read the shop again so the Coins and the
+	-- pool are the server's, and hand the controller its place back.
+	local function afterReveal(refocus: boolean)
+		if not alive then
+			return
+		end
+		task.spawn(function()
+			readCatalog()
+			hooks.refresh()
+			local p = paper
+			if refocus and alive and p then
+				local ticketOn = p.ticket ~= nil and p.ticket.holder.Visible and p.ticketHit ~= nil
+				local entry = p.tags[st.category]
+				local target: GuiObject? = if ticketOn
+					then p.ticketHit
+					else if entry then entry.hit else nil
+				if target then
+					Focus.start(target)
+				end
+			end
+		end)
+	end
+
+	-- OPEN on the confirm card: store.openCrate with a request id, then the reveal plays the server's
+	-- result over the shop. The roll, the charge and the grant are all the server's.
+	local function openCrate()
+		if not ShopSceneView.crateOn(view, st) or crateFlow.phase == "working" then
+			return
+		end
+		local ticket = ShopCrateView.ticket(view.crate, crateFlow)
+		confirmOn = false
+		if not (ticket and ticket.enabled) then
+			render()
+			return
+		end
+		-- What the odds slip printed: the reveal repeats it afterwards.
+		local shown = view.crate
+		crateFlow = ShopCrateView.working()
+		render()
+		task.spawn(function()
+			-- A retry after an unconfirmed save replays its own id; anything else is a fresh opening.
+			local fresh = "shop-" .. (string.gsub(HttpService:GenerateGUID(false), "-", ""))
+			local requestId = ShopCrateView.requestFor(cratePending, fresh)
+			cratePending = { itemId = ShopCrateView.PENDING_KEY, requestId = requestId }
+			local result = Session.request("store.openCrate", { requestId = requestId })
+			if not alive then
+				return
+			end
+			local answer = result.data
+			if not (result.ok and typeof(answer) == "table" and typeof(answer.ref) == "string") then
+				if not ShopCrateView.keepPending(result.code) then
+					cratePending = nil
+				end
+				failCrate(result.code)
+				-- The shop may have moved on (Coins spent elsewhere, the pool emptied): show the truth.
+				if not ShopCrateView.keepPending(result.code) then
+					readCatalog()
+				end
+				return
+			end
+			cratePending = nil
+			local itemId: string = answer.ref
+			local row: { [string]: any }? = nil
+			local items = if catalogData then catalogData.items else nil
+			if typeof(items) == "table" then
+				for _, item in items do
+					if typeof(item) == "table" and item.id == itemId then
+						row = item
+					end
+				end
+			end
+			-- Still WAITING while the shop is read again, so the ticket never flickers.
+			readCatalog()
+			hooks.refresh() -- the HUD's Coins follow the server
+			crateFlow = ShopCrateView.idle()
+			if not alive then
+				return
+			end
+			render()
+			CrateReveal.play(holder, {
+				itemId = itemId,
+				item = row,
+				odds = {
+					manifestVersion = shown.version,
+					priceCoins = shown.price,
+					pool = shown.pool,
+					skippedOwned = shown.skipped,
+				},
+				replay = answer.replay == true,
+				monsterId = shown.wornMonster,
+			}, {
+				onClosed = function()
+					afterReveal(true)
+				end,
+				onEquipped = function()
+					afterReveal(false)
+				end,
+			})
 		end)
 	end
 
@@ -1378,6 +1700,10 @@ function ShopV2.open(
 			holder = ticket.holder,
 			shape = ticket,
 			enabled = function()
+				if ShopSceneView.crateOn(view, st) then
+					local crate = ShopCrateView.ticket(view.crate, crateFlow)
+					return crate ~= nil and crate.enabled
+				end
 				local entry = ShopSceneView.entry(view, st)
 				if entry then
 					local t = ShopCosmeticsView.ticket(entry, cflow)
@@ -1389,6 +1715,15 @@ function ShopV2.open(
 			end,
 		})
 		ticketHit.Activated:Connect(function()
+			if ShopSceneView.crateOn(view, st) then
+				-- OPEN: the paper confirm card comes up first; nothing is sent from here.
+				local crate = ShopCrateView.ticket(view.crate, crateFlow)
+				if crate and crate.enabled then
+					Motion.stamp(sealShape.holder, 0) -- STAMP_HIT on press
+				end
+				openConfirm()
+				return
+			end
 			if ShopSceneView.entry(view, st) then
 				-- A cosmetic: BUY (store.buyCosmetic) or EQUIP (store.equip); the server decides.
 				local entry = ShopSceneView.entry(view, st)
@@ -1556,7 +1891,183 @@ function ShopV2.open(
 			zIndex = 28,
 		})
 
+		-- The odds slip (CRATES): disclosed BEFORE the confirm step, as plain text on the same screen.
+		-- It never carries the price (ONE price per view, on the ticket).
+		local oddsLineSize = px(if l.phone or l.compact then 14 else 16)
+		local oddsSlip = Shapes.new({
+			kind = "slip",
+			material = "paperRaised",
+			parent = layer,
+			size = UDim2.fromOffset(l.odds.w, l.odds.h),
+			position = UDim2.fromOffset(l.odds.x, l.odds.y),
+			name = "Odds",
+			plate = "m",
+			padding = 14,
+			tilt = -SLIP_LEAN,
+			zIndex = 25,
+		})
+		oddsSlip.holder.Visible = false
+		Type.label({
+			parent = oddsSlip.content,
+			text = ShopCrateView.ODDS_TITLE,
+			role = Theme.type.kicker,
+			size = px(13),
+			color = Theme.text.onPaperSecondary,
+			box = UDim2.new(1, 0, 0, px(16)),
+			name = "Title",
+			zIndex = 28,
+		})
+		local oddsSummary = Type.label({
+			parent = oddsSlip.content,
+			text = "",
+			role = Theme.type.body,
+			size = oddsLineSize,
+			color = Theme.text.onPaper,
+			wrap = true,
+			alignY = Enum.TextYAlignment.Top,
+			box = UDim2.new(1, 0, 0, px(60)),
+			position = UDim2.fromOffset(0, px(16) + 8),
+			name = "Summary",
+			zIndex = 28,
+		})
+		local oddsScroll = Instance.new("ScrollingFrame")
+		oddsScroll.Name = "Items"
+		oddsScroll.BackgroundTransparency = 1
+		oddsScroll.BorderSizePixel = 0
+		oddsScroll.CanvasSize = UDim2.new()
+		oddsScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		oddsScroll.ScrollingDirection = Enum.ScrollingDirection.Y
+		oddsScroll.ScrollBarThickness = 3
+		oddsScroll.ScrollBarImageColor3 = Theme.palette.candleDeep
+		oddsScroll.Selectable = false
+		oddsScroll.ClipsDescendants = true
+		oddsScroll.ZIndex = 27
+		oddsScroll.Parent = oddsSlip.content
+		local oddsList = Instance.new("UIListLayout")
+		oddsList.FillDirection = Enum.FillDirection.Vertical
+		oddsList.SortOrder = Enum.SortOrder.LayoutOrder
+		oddsList.Padding = UDim.new(0, 2)
+		oddsList.Parent = oddsScroll
+
+		-- The confirm card: a paper card over a dimmed shop. The scrim swallows touches so nothing
+		-- behind it is pressed; NOT YET (or B) steps back, OPEN sends the request.
+		local confirmLayer = blank(layer, "Confirm", 50)
+		confirmLayer.Visible = false
+		local scrim = Instance.new("TextButton")
+		scrim.Name = "Scrim"
+		scrim.Text = ""
+		scrim.AutoButtonColor = false
+		scrim.Selectable = false
+		scrim.BorderSizePixel = 0
+		scrim.BackgroundColor3 = Theme.surface.scrim
+		scrim.BackgroundTransparency = 0.35
+		scrim.Size = UDim2.fromScale(1, 1)
+		scrim.ZIndex = 1
+		scrim.Parent = confirmLayer
+		local card = Shapes.new({
+			kind = "panel",
+			material = "paperRaised",
+			parent = confirmLayer,
+			size = UDim2.fromOffset(l.confirm.w, l.confirm.h),
+			position = UDim2.fromOffset(l.confirm.x, l.confirm.y),
+			name = "Card",
+			plate = "m",
+			padding = if l.phone then 14 else 22,
+			tilt = 0.8,
+			zIndex = 5,
+		})
+		Type.label({
+			parent = card.content,
+			text = ShopCrateView.CONFIRM_TITLE,
+			role = Theme.type.screen,
+			size = px(if l.phone then 24 else 30),
+			color = Theme.text.onPaper,
+			box = UDim2.new(1, 0, 0, px(if l.phone then 30 else 38)),
+			name = "Title",
+			scaled = true,
+			zIndex = 52,
+		})
+		local priceRowY = px(if l.phone then 30 else 38) + 6
+		local priceRow = blank(card.content, "Price", 52)
+		priceRow.Size = UDim2.new(1, 0, 0, px(30))
+		priceRow.Position = UDim2.fromOffset(0, priceRowY)
+		local confirmCoin = Icons.new("coin", px(26), priceRow)
+		confirmCoin.AnchorPoint = Vector2.new(0, 0.5)
+		confirmCoin.Position = UDim2.fromScale(0, 0.5)
+		confirmCoin.ZIndex = 53
+		local confirmPrice = Type.label({
+			parent = priceRow,
+			text = "",
+			role = Theme.type.currency,
+			size = px(26),
+			color = Theme.text.onPaper,
+			box = UDim2.new(0, px(90), 1, 0),
+			position = UDim2.fromOffset(px(34), 0),
+			name = "Amount",
+			zIndex = 53,
+		})
+		Type.label({
+			parent = priceRow,
+			text = "COINS",
+			role = Theme.type.kicker,
+			size = px(13),
+			color = Theme.text.onPaperSecondary,
+			box = UDim2.new(0, px(80), 1, 0),
+			position = UDim2.fromOffset(px(34) + px(90), 0),
+			name = "Word",
+			zIndex = 53,
+		})
+		local confirmBody = Type.label({
+			parent = card.content,
+			text = "",
+			role = Theme.type.body,
+			size = px(if l.phone then 14 else 16),
+			color = Theme.text.onPaperSecondary,
+			wrap = true,
+			alignY = Enum.TextYAlignment.Top,
+			box = UDim2.new(1, 0, 0, px(60)),
+			position = UDim2.fromOffset(0, priceRowY + px(30) + 8),
+			name = "Odds",
+			zIndex = 52,
+		})
+		local buttonH = l.confirmOpen.h
+		local confirmOpenButton = Controls.button({
+			parent = card.content,
+			text = ShopCrateView.CONFIRM_OPEN,
+			style = "candle",
+			size = UDim2.new(0.5, -6, 0, buttonH),
+			position = UDim2.fromScale(0, 1),
+			anchor = Vector2.new(0, 1),
+			name = "ConfirmOpen",
+			onClick = openCrate,
+		})
+		confirmOpenButton.holder.ZIndex = 54
+		local confirmBackButton = Controls.button({
+			parent = card.content,
+			text = ShopCrateView.CONFIRM_BACK,
+			style = "paper",
+			size = UDim2.new(0.5, -6, 0, buttonH),
+			position = UDim2.fromScale(1, 1),
+			anchor = Vector2.new(1, 1),
+			name = "ConfirmBack",
+			onClick = function()
+				closeConfirm(true)
+			end,
+		})
+		confirmBackButton.holder.ZIndex = 54
+		oddsSig = nil
+
 		paper = {
+			odds = oddsSlip,
+			oddsSummary = oddsSummary,
+			oddsScroll = oddsScroll,
+			oddsLineSize = oddsLineSize,
+			confirmLayer = confirmLayer,
+			confirmCard = card,
+			confirmPrice = confirmPrice,
+			confirmBody = confirmBody,
+			confirmOpen = confirmOpenButton,
+			confirmBack = confirmBackButton,
 			layer = layer,
 			layout = l,
 			canvas = c,
@@ -1638,6 +2149,11 @@ function ShopV2.open(
 
 	local function back(): boolean
 		local p = paper
+		-- B / Esc on the confirm card steps back to the ticket first (card, ticket, rail, close).
+		if confirmOn then
+			closeConfirm(true)
+			return true
+		end
 		if not p or not Focus.directional() then
 			return false
 		end
