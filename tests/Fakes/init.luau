@@ -588,9 +588,9 @@ function Fakes.platform(options: { [string]: any }?)
 	-- THE YARD (Beginner role) hosts the same rounds only when a spec asks (`yardHost = true`, with
 	-- an optional `casualConfig` carrying the Yard's Policy): other Beginner specs keep the old
 	-- local-phase wiring.
-	if server.role == "Hub" and opts.casualHost ~= false then
-		server.casualHost = opts.casualHost or Fakes.casualHost(opts.casualRound, opts.casualConfig)
-	elseif server.role == "Beginner" and opts.yardHost then
+	local hostsRounds = (server.role == "Hub" and opts.casualHost ~= false)
+		or (server.role == "Beginner" and opts.yardHost)
+	if hostsRounds then
 		server.casualHost = opts.casualHost or Fakes.casualHost(opts.casualRound, opts.casualConfig)
 	end
 	local self: any = { ctx = ctx, server = server, gateway = gateway }
