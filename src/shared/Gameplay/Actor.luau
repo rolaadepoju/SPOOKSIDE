@@ -59,19 +59,24 @@ function Actor.bodyCanAct(model: Instance, now: number): boolean
 		and Actor.num(model, "hStart") == 0
 end
 
--- An attack is driving the body (a Pounce wind-up or lunge, a Phase Glide, a Hex Gust wind-up,
--- a Rattle Apart collapse).
+-- An attack is driving the body (a Pounce wind-up or lunge, a Phase Glide, a Bat Burst hop, a
+-- Hex Gust wind-up, a Rattle Apart collapse).
 function Actor.bodyBusy(model: Instance, now: number): boolean
 	return Actor.num(model, "pwStart") > 0
 		or now < Actor.num(model, "phEnd")
+		or now < Actor.num(model, "bbEnd")
 		or Actor.num(model, "gsAt") > 0
 		or Actor.num(model, "collEnd") > 0
 end
 
--- When the time-based blocks above lift (a stun, a Phase Glide). The others end with an attribute
--- change (ragdoll, hit-stop, lunge, wind-up, collapse).
+-- When the time-based blocks above lift (a stun, a Phase Glide, a Bat Burst hop). The others end
+-- with an attribute change (ragdoll, hit-stop, lunge, wind-up, collapse).
 function Actor.bodyBlockEnd(model: Instance): number
-	return math.max(Actor.num(model, "stunEnd"), Actor.num(model, "phEnd"))
+	return math.max(
+		Actor.num(model, "stunEnd"),
+		Actor.num(model, "phEnd"),
+		Actor.num(model, "bbEnd")
+	)
 end
 
 -- The actor's monster key as stored in its `mon` attribute (a catalog id, or a greybox simKey).
@@ -109,6 +114,17 @@ function Actor.isPhased(actor: Actor, now: number): boolean
 end
 
 -- Only Rattle Apart sets "collEnd".
+-- Light hits are ignored: a Phase Glide, or a Bat Burst hop (plus its short grace). Heavy hits still
+-- land (Knockback.decideTier). Only Bat Burst sets "bbImm".
+function Actor.isLightImmune(actor: Actor, now: number): boolean
+	return now < Actor.num(actor.model, "phEnd") or now < Actor.num(actor.model, "bbImm")
+end
+
+-- Grab/Throw is deferred while a Bat Burst hop is moving the body (Objective.grabInput).
+function Actor.hopLocked(model: Instance, now: number): boolean
+	return now < Actor.num(model, "bbEnd")
+end
+
 function Actor.isCollapsed(actor: Actor): boolean
 	return Actor.num(actor.model, "collEnd") > 0
 end

@@ -216,6 +216,9 @@ function Objective.grabInput(actor: Actor, now: number)
 		return
 	end
 	local model = actor.model
+	if Actor.hopLocked(model, now) then
+		return -- a Bat Burst hop defers Grab/Throw: the press or release is read once it ends
+	end
 	local pressed = grab:GetState() == true
 	local wasHeld = model:GetAttribute("gHeld") == true
 	if pressed ~= wasHeld then

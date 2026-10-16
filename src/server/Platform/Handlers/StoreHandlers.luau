@@ -13,9 +13,11 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Crate = require(Shared.Meta.Crate)
+local DevTestGate = require(Shared.Flags.DevTestGate)
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local LaunchStore = require(Shared.Meta.LaunchStore)
+local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
 local Ports = require(script.Parent.Parent.Ports)
 
@@ -24,6 +26,24 @@ type Server = PlatformServer.Server
 local StoreHandlers = {}
 
 StoreHandlers.FLAG = "launchStore"
+
+-- A dev-only monster (the Vampire) whose test gate is closed here: invisible to the store and
+-- never for sale, whatever the catalog says (Flags/DevTestGate).
+local function gated(monsterId: string?): boolean
+	local def = if monsterId then MonsterCatalog.get(monsterId) else nil
+	return def ~= nil and def.devOnly == true and not DevTestGate.open(def.featureFlag)
+end
+
+local function visible(list: { any }): { any }
+	local out = {}
+	for _, entry in list do
+		local id = entry.monsterId or entry.id
+		if not gated(id) then
+			table.insert(out, entry)
+		end
+	end
+	return out
+end
 
 local function refuse(result: LaunchStore.Result): ErrorCodes.Result
 	return {
@@ -90,6 +110,8 @@ function StoreHandlers.catalog(server: Server, userId: number): ErrorCodes.Resul
 		return ErrorCodes.fail("PROFILE_NOT_READY")
 	end
 	local view = LaunchStore.view(profile, LaunchCatalog.DEFAULT)
+	view.monsters = visible(view.monsters)
+	view.items = visible(view.items)
 	-- The crate section: a restricted player gets no odds and no crate, only direct purchase.
 	local restricted = server.ctx.policy.paidRandomRestricted(userId)
 	local facts = Crate.factsFrom(profile)
@@ -132,6 +154,9 @@ function StoreHandlers.buyMonster(
 	requestId: string,
 	monsterId: string
 ): ErrorCodes.Result
+	if gated(monsterId) then
+		return refuse({ ok = false, replay = false, reason = "NOT_FOR_SALE" } :: any)
+	end
 	local answer, result = mutate(server, userId, function(profile, now)
 		return LaunchStore.buyMonster(profile, LaunchCatalog.DEFAULT, requestId, monsterId, now)
 	end)

@@ -370,6 +370,23 @@ for (const name of DENSE) {
 	}
 }
 
+// DEV-ONLY Vampire (Flags/DevTestGate): the draft skin template and the opt-in attribute may be
+// mounted by production-test.project.json ONLY. No other Rojo project may carry either.
+{
+	const projects = readdirSync(root).filter((name) => name.endsWith(".project.json"));
+	for (const name of projects) {
+		const text = readFileSync(join(root, name), "utf8");
+		const draft = text.includes("skins_draft") || text.includes("SS_VampireTest");
+		if (name === "production-test.project.json") {
+			if (!(text.includes("skins_draft") && text.includes("SS_VampireTest"))) {
+				fail(name, "must mount assets/skins_draft and set the SS_VampireTest attribute (the Vampire test place)");
+			}
+		} else if (draft) {
+			fail(name, "must not mount assets/skins_draft or set SS_VampireTest: the Vampire is test-place-only until the owner approves");
+		}
+	}
+}
+
 if (problems.length > 0) {
 	console.log(problems.join("\n"));
 	process.exit(1);

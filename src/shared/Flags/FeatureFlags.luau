@@ -7,6 +7,8 @@
 -- `Loadout.check` and `ModeCatalog.isPlayable` take the set of flags that are OFF; build it with
 -- `FeatureFlags.disabledSet`.
 
+local DevTestGate = require(script.Parent.DevTestGate)
+
 export type Flags = { [string]: boolean }
 
 local DEFAULTS: Flags = table.freeze({
@@ -43,6 +45,10 @@ local DEFAULTS: Flags = table.freeze({
 	-- Gameplay kill switches (live tuning safety)
 	litFuse = true,
 	attackTrials = false, -- not built yet
+	-- The Vampire pipeline-proof monster (Flags/DevTestGate): ON only in an unpublished Studio place
+	-- that opts in (production-test.project.json). `resolve` forces it, so no live config, override
+	-- or client can turn it on anywhere else.
+	vampireTest = DevTestGate.vampireTest(),
 })
 
 local FeatureFlags = {}
@@ -59,6 +65,7 @@ function FeatureFlags.resolve(overrides: { [string]: any }?): Flags
 			flags[name] = value
 		end
 	end
+	flags[DevTestGate.VAMPIRE_FLAG] = DevTestGate.vampireTest() -- dev gate: never overridable
 	return table.freeze(flags)
 end
 

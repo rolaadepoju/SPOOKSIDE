@@ -69,7 +69,9 @@ end
 
 function Loadout.monsterAvailable(monsterId: string, disabled: DisabledFlags?): boolean
 	local def = MonsterCatalog.get(monsterId)
-	return def ~= nil and def.status == "live" and not flagOff(def.featureFlag, disabled)
+	return def ~= nil
+		and MonsterCatalog.isPlayable(monsterId)
+		and not flagOff(def.featureFlag, disabled)
 end
 
 -- True when `ownership` allows playing `monsterId` (always, when it carries no monster set).
@@ -83,7 +85,10 @@ function Loadout.check(loadout: Loadout, ownership: Ownership, disabled: Disable
 	local monster = MonsterCatalog.get(loadout.monster)
 	if not monster then
 		return "unknownMonster"
-	elseif monster.status ~= "live" or flagOff(monster.featureFlag, disabled) then
+	elseif
+		not MonsterCatalog.isPlayable(monster.id) -- live, and any dev-only gate open here
+		or flagOff(monster.featureFlag, disabled)
+	then
 		return "monsterUnavailable"
 	elseif not Loadout.ownsMonster(monster.id, ownership) then
 		return "monsterNotOwned"

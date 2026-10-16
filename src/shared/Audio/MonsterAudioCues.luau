@@ -12,6 +12,7 @@
 --             jiggle), Skeleton_Reform REFORM_LEAD before `collEnd` so its snap lands on the
 --             reassembly; `guard` = "collEnd" means it only plays if the collapse was not broken
 --             (a heavy hit clears collEnd)
+--   vampire   Bat Burst (DEV-ONLY): Ability_Werewolf (the borrowed air rush) at once
 --
 -- Every delay is a difference of two stamps the simulation wrote in the same step, so the clock
 -- they were written on does not matter. A difference outside 0..MAX_DELAY is not trusted: the
@@ -62,6 +63,12 @@ function MonsterAudioCues.ability(monster: any, get: (string) -> any): { Beat }
 			})
 		end
 		return out
+	elseif monster == "vampire" then
+		-- DEV-ONLY (Flags/DevTestGate). No dedicated Vampire sound is approved yet: Bat Burst
+		-- reuses the Werewolf's sharp air rush (the closest approved cue to a short, committed
+		-- burst); hop 2 plays it again from the presentation profile. Gap: docs/art/vampire/
+		-- vampire-production.md.
+		return { { cue = "Ability_Werewolf", delay = 0 } }
 	end
 	return {}
 end

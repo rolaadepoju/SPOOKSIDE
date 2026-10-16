@@ -23,6 +23,12 @@ export type Behavior = {
 	serverStep: ((now: number) -> ())?,
 	-- Server-only: a collapse this behavior started ended in a reassembly.
 	reassembled: ((actor: Actor, now: number) -> ())?,
+	-- Seconds added to COOLDOWN at activation, for an attack whose cooldown starts when its last
+	-- phase ends (Bat Burst: the hop plus the re-hop window, the worst case).
+	cooldownLead: ((def: AttackDef) -> number)?,
+	-- A press while the attack is mid-sequence (Bat Burst's second hop), tried before the cooldown
+	-- gate. Returns true when the attack took the press.
+	followUp: ((actor: Actor, now: number, def: AttackDef) -> boolean)?,
 }
 
 local BEHAVIORS: { [string]: Behavior } = {
@@ -30,9 +36,10 @@ local BEHAVIORS: { [string]: Behavior } = {
 	HexGust = require(Behaviors.HexGust) :: any,
 	PhaseGlide = require(Behaviors.PhaseGlide) :: any,
 	RattleApart = require(Behaviors.RattleApart) :: any,
+	BatBurst = require(Behaviors.BatBurst) :: any,
 }
 -- Stable order for per-step passes (matches the proven greybox order).
-local ORDER = { "Pounce", "PhaseGlide", "HexGust", "RattleApart" }
+local ORDER = { "Pounce", "PhaseGlide", "HexGust", "RattleApart", "BatBurst" }
 
 local Attacks = {}
 
@@ -68,7 +75,8 @@ function Attacks.activate(actor: Actor, now: number)
 		Objective.drop(actor, now, string.lower(def.displayName))
 	end
 	behavior.activate(actor, now, def, carrying)
-	model:SetAttribute("abCd", now + Actor.tune(def, "COOLDOWN"))
+	local lead = if behavior.cooldownLead then behavior.cooldownLead(def) else 0
+	model:SetAttribute("abCd", now + lead + Actor.tune(def, "COOLDOWN"))
 	model:SetAttribute("abAt", now)
 	if Context.isServer then
 		Context.monsterCounters(monster).uses += 1
@@ -96,6 +104,14 @@ function Attacks.input(actor: Actor, now: number)
 	local wasHeld = model:GetAttribute("abHeld") == true
 	if pressed ~= wasHeld then
 		model:SetAttribute("abHeld", pressed)
+	end
+	if pressed and not wasHeld and Actor.canAct(actor, now) then
+		-- A second press of a multi-step attack (Bat Burst's re-hop) comes before the cooldown gate.
+		local def = Actor.attackOf(actor)
+		local behavior = if def then BEHAVIORS[def.behavior] else nil
+		if def and behavior and behavior.followUp and behavior.followUp(actor, now, def) then
+			return
+		end
 	end
 	if
 		pressed

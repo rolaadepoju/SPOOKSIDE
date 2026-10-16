@@ -6,6 +6,14 @@
 -- entries are the "???" teaser slots in selection UI: they have no attacks and cannot be picked.
 --
 -- Ids are saved in player data, so an id is never renamed or reused.
+--
+-- A `devOnly` entry (the Vampire) is a pipeline-proof monster for the owner's test places: it is
+-- complete data (so the simulation, presentation and tests can use it) but `playable()` and
+-- `isPlayable()` list it only while its `featureFlag` gate is open (Flags/DevTestGate: unpublished
+-- Studio place that opts in), so every roster, Locker, Monster Select and store surface that reads
+-- the playable list never shows it anywhere else.
+
+local DevTestGate = require(script.Parent.Parent.Flags.DevTestGate)
 
 export type MonsterStatus = "live" | "comingSoon" | "disabled"
 
@@ -32,6 +40,8 @@ export type MonsterDef = {
 	masteryTrack: string,
 	presentation: Presentation,
 	featureFlag: string?,
+	-- Offered only while DevTestGate.open(featureFlag) (see the header).
+	devOnly: boolean?,
 	-- Greybox migration key: the `mon` attribute value the greybox Sim uses for this monster.
 	-- Only meaningful while greybox/shared/Sim.luau is the gameplay runtime.
 	simKey: string?,
@@ -114,6 +124,29 @@ local definitions: { MonsterDef } = {
 		},
 		simKey = "skel",
 	},
+	-- The Vampire: DEV-ONLY pipeline proof (docs/art/vampire/vampire-design.md, kit matrix 3.1). A
+	-- 600-Coin Level-5 monster once approved (Economy/LaunchCatalogPricing); never player-visible
+	-- until the owner approves. Its order sits between Skeleton and the teasers.
+	{
+		id = "vampire",
+		displayName = "Vampire",
+		title = "The Velvet Flicker",
+		role = "Dodger / feinter",
+		order = 4.5,
+		status = "live",
+		starterAttack = "bat_burst",
+		attacks = { "bat_burst" },
+		defaultSkin = "vampire_default",
+		masteryTrack = "vampire",
+		presentation = {
+			animationSet = "vampire",
+			skinBody = "SS_Vampire_Default_Body",
+			-- Moon-lilac skin and a pale face: a lighter beacon so the face stays readable.
+			carrierGlow = 0.7,
+		},
+		featureFlag = "vampireTest",
+		devOnly = true,
+	},
 	-- Roster-growth teaser row (TUNABLE count). Replace an entry with a real monster to ship it.
 	teaser(5),
 	teaser(6),
@@ -139,6 +172,11 @@ for _, def in definitions do
 end
 table.freeze(definitions)
 
+-- False for a devOnly entry whose gate is closed in this place.
+local function offered(def: MonsterDef): boolean
+	return def.devOnly ~= true or DevTestGate.open(def.featureFlag)
+end
+
 local MonsterCatalog = {}
 
 function MonsterCatalog.get(id: string): MonsterDef?
@@ -154,7 +192,7 @@ end
 function MonsterCatalog.playable(): { MonsterDef }
 	local list = {}
 	for _, def in definitions do
-		if def.status == "live" then
+		if def.status == "live" and offered(def) then
 			table.insert(list, def)
 		end
 	end
@@ -163,7 +201,7 @@ end
 
 function MonsterCatalog.isPlayable(id: string): boolean
 	local def = byId[id]
-	return def ~= nil and def.status == "live"
+	return def ~= nil and def.status == "live" and offered(def)
 end
 
 function MonsterCatalog.fromSimKey(simKey: string): MonsterDef?
