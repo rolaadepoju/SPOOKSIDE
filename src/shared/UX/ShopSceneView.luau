@@ -3,8 +3,9 @@
 -- landing and B Coins): the pure answers the client's Screens/Hub/ShopV2 and
 -- Presentation/Shop/ShopScenePresenter play. Nothing here touches the engine.
 --
---   Rail       eight small paper tags. FEATURED and COINS are live; the rest show a paper "coming
---              soon" sign (never a debug label). COINS is a sign too ("The Coin counter is shut.")
+--   Rail       eight small paper tags. FEATURED and COINS are live; SKINS and EMOTES are live when
+--              the catalog has items for a usable monster (UX/ShopCosmeticsView, slices D and E);
+--              the rest show a paper "coming soon" sign (never a debug label). COINS is a sign too ("The Coin counter is shut.")
 --              unless the server says `store.coins` (launchStore AND launchReceipts).
 --   Hero       the landing features the Vampire ONLY when the dev gate is open, else a Coin pack.
 --              The Coins page features the selected pack; selecting another swaps the hero.
@@ -20,6 +21,7 @@
 --              hit targets sit on the projected tray slots (UX/ShopKitContract).
 
 local CoinShopView = require(script.Parent.CoinShopView)
+local ShopCosmeticsView = require(script.Parent.ShopCosmeticsView)
 local ShopKitContract = require(script.Parent.ShopKitContract)
 local UiLayout = require(script.Parent.UiLayout)
 
@@ -81,6 +83,7 @@ ShopSceneView.SOON_TITLE = "Coming soon"
 
 export type Options = {
 	vampire: boolean?, -- the dev gate (Flags/DevTestGate.vampireTest) is open in this place
+	catalog: { [string]: any }?, -- the server's `store.catalog` answer (skins and emotes)
 }
 
 export type View = {
@@ -91,13 +94,18 @@ export type View = {
 	tiles: { CoinShopView.Tile }, -- the five packs, always (the picture does not need the counter)
 	vampire: boolean,
 	balance: number?,
+	cosmetics: ShopCosmeticsView.View, -- the SKINS and EMOTES shelves (empty until the catalog is read)
 }
 
-export type State = { category: CategoryId, pack: string }
+export type State = { category: CategoryId, pack: string, item: string? }
 
 function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs: { any }?): View
 	local store = if state and typeof(state.store) == "table" then state.store else nil
 	local coins = CoinShopView.build(state, packs)
+	local cosmetics = ShopCosmeticsView.build(
+		if options then options.catalog else nil,
+		{ vampire = options ~= nil and options.vampire == true }
+	)
 	local categories: { Category } = {}
 	for _, entry in RAIL do
 		local category: Category = { id = entry.id, label = entry.label, state = "soon" }
@@ -112,8 +120,14 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 				category.signLine = "Come back when the counter opens."
 			end
 		else
-			category.signTitle = ShopSceneView.SOON_TITLE
-			category.signLine = entry.line
+			local shelf = ShopCosmeticsView.shelfOf(entry.id)
+			if shelf and #cosmetics[shelf] > 0 then
+				-- A shelf with something on it for a monster the player can use: live.
+				category.state = "live"
+			else
+				category.signTitle = ShopSceneView.SOON_TITLE
+				category.signLine = entry.line
+			end
 		end
 		table.insert(categories, category)
 	end
@@ -125,6 +139,7 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 		tiles = CoinShopView.tiles(packs),
 		vampire = options ~= nil and options.vampire == true,
 		balance = coins.balance,
+		cosmetics = cosmetics,
 	}
 end
 
@@ -155,23 +170,59 @@ function ShopSceneView.selectCategory(view: View, st: State, id: CategoryId): St
 	if st.category == id or not ShopSceneView.category(view, id) then
 		return st
 	end
-	return { category = id, pack = st.pack }
+	return { category = id, pack = st.pack, item = st.item }
 end
 
 function ShopSceneView.selectPack(view: View, st: State, packId: string): State
 	if st.pack == packId or not ShopSceneView.tile(view, packId) then
 		return st
 	end
-	return { category = st.category, pack = packId }
+	return { category = st.category, pack = packId, item = st.item }
+end
+
+-- The cosmetic shelf a category shows (SKINS, EMOTES), or nil.
+function ShopSceneView.shelf(view: View, id: CategoryId): ShopCosmeticsView.Shelf?
+	local category = ShopSceneView.category(view, id)
+	if category and category.state == "live" then
+		return ShopCosmeticsView.shelfOf(id)
+	end
+	return nil
+end
+
+-- The cosmetic the state points at on its shelf (the first one until the player chooses), or nil
+-- on a category that is not a live shelf.
+function ShopSceneView.entry(view: View, st: State): ShopCosmeticsView.Entry?
+	local shelf: ShopCosmeticsView.Shelf? = ShopSceneView.shelf(view, st.category)
+	if not shelf then
+		return nil
+	end
+	return ShopCosmeticsView.selected(view.cosmetics, shelf, st.item)
+end
+
+function ShopSceneView.selectItem(view: View, st: State, itemId: string): State
+	local shelf: ShopCosmeticsView.Shelf? = ShopSceneView.shelf(view, st.category)
+	if not shelf or st.item == itemId then
+		return st
+	end
+	for _, entry in view.cosmetics[shelf] do
+		if entry.id == itemId then
+			return { category = st.category, pack = st.pack, item = itemId }
+		end
+	end
+	return st
 end
 
 -- What the 3D scene shows ---------------------------------------------------------------------------
 
 export type Hero = {
-	kind: "vampire" | "pack" | "none",
+	kind: "vampire" | "pack" | "figure" | "none",
 	packId: string?,
 	framing: "stage" | "pack",
 	tray: boolean, -- the five-pack tray is part of the picture
+	-- "figure": a monster on the stage wearing a cosmetic skin or playing an emote clip.
+	monsterId: string?,
+	skinItem: string?, -- a LaunchCatalog skin item the monster wears (its template, else the default look)
+	emoteItem: string?, -- a LaunchCatalog emote item the monster plays, looping with a pause
 }
 
 function ShopSceneView.hero(view: View, st: State): Hero
@@ -193,6 +244,17 @@ function ShopSceneView.hero(view: View, st: State): Hero
 	if category.id == "coins" and category.state == "live" then
 		return { kind = "pack", packId = st.pack, framing = "pack", tray = true }
 	end
+	local entry = ShopSceneView.entry(view, st)
+	if entry then
+		return {
+			kind = "figure",
+			framing = "stage",
+			tray = false,
+			monsterId = entry.monsterId,
+			skinItem = if entry.kind == "skin" then entry.id else nil,
+			emoteItem = if entry.kind == "emote" then entry.id else nil,
+		}
+	end
 	return { kind = "none", framing = "pack", tray = false }
 end
 
@@ -211,11 +273,32 @@ export type Slip = {
 	coinsText: string?, -- "300 Coins" (a pack); never a price
 	line: string,
 	stamp: string?,
+	tag: string?, -- a cosmetic whose own art is not on the stage yet: "Preview soon"
 }
 
 -- The paper slip: the name and the Coins. Never a price (ONE price per view, on the ticket).
-function ShopSceneView.slip(view: View, st: State): Slip?
+-- `previewReady(itemId)`: the stage can show that cosmetic's own art in this place (the engine side
+-- answers; nil means yes).
+function ShopSceneView.slip(
+	view: View,
+	st: State,
+	previewReady: ((itemId: string) -> boolean)?
+): Slip?
 	local hero = ShopSceneView.hero(view, st)
+	if hero.kind == "figure" then
+		local entry = ShopSceneView.entry(view, st)
+		if not entry then
+			return nil
+		end
+		local ready = previewReady == nil or previewReady(entry.id)
+		local cosmetic = ShopCosmeticsView.slip(entry, ready)
+		return {
+			kicker = cosmetic.kicker,
+			name = cosmetic.name,
+			line = cosmetic.line,
+			tag = cosmetic.tag,
+		}
+	end
 	if hero.kind == "vampire" then
 		return {
 			kicker = "FEATURED",
@@ -355,6 +438,10 @@ export type Layout = {
 	note: UiLayout.Rect, -- the paper note under (desktop) or above (phone) the ticket
 	sign: UiLayout.Rect, -- the coming-soon sign (over the hero's side)
 	tray: { UiLayout.Rect }, -- the five tray hit targets, on the projected slots
+	-- The wardrobe row (SKINS, EMOTES): the cosmetic tags in one scrolling row along the bottom,
+	-- left of the ticket. It takes the tray's place (the two are never on screen together).
+	wardrobe: UiLayout.Rect,
+	chipH: number,
 	camera: "main" | "phone",
 	railMore: boolean, -- the strip scrolls: show the "more" affordance
 	tagH: number,
@@ -517,6 +604,10 @@ function ShopSceneView.layout(c: UiLayout.Canvas, view: View, kit: KitFrame?): L
 			ticket = rect(x, ticket.y, c.w - mx - x, ticket.h)
 		end
 	end
+	local chipH = math.max(if phone then 44 else 52, minTouch)
+	-- On a phone the row ends where the (large) ticket starts; on a desktop where the right column does.
+	local wardrobeRight = if phone then ticket.x - gap else colX - gap
+	local wardrobe = rect(mx, c.h - my - chipH, math.max(wardrobeRight - mx, 120), chipH)
 	return {
 		phone = phone,
 		compact = compact,
@@ -528,13 +619,18 @@ function ShopSceneView.layout(c: UiLayout.Canvas, view: View, kit: KitFrame?): L
 		note = note,
 		sign = sign,
 		tray = tray,
+		wardrobe = wardrobe,
+		chipH = chipH,
 		camera = if phone then "phone" else "main",
 		railMore = railMore,
 		tagH = tagH,
 	}
 end
 
-function ShopSceneView.layoutItems(l: Layout): { UiLayout.Item }
+export type Mode = "coins" | "wardrobe"
+
+-- `mode`: "coins" (default) has the tray's five hit targets; "wardrobe" has the cosmetic row.
+function ShopSceneView.layoutItems(l: Layout, mode: Mode?): { UiLayout.Item }
 	local items: { UiLayout.Item } = {
 		{ name = "rail", rect = l.rail, touch = true },
 		{ name = "close", rect = l.close, touch = true },
@@ -543,15 +639,19 @@ function ShopSceneView.layoutItems(l: Layout): { UiLayout.Item }
 		{ name = "ticket", rect = l.ticket, touch = true },
 		{ name = "note", rect = l.note },
 	}
+	if mode == "wardrobe" then
+		table.insert(items, { name = "wardrobe", rect = l.wardrobe, touch = true })
+		return items
+	end
 	for index, slot in l.tray do
 		table.insert(items, { name = "slot" .. tostring(index), rect = slot, touch = true })
 	end
 	return items
 end
 
-function ShopSceneView.layoutProblems(c: UiLayout.Canvas, l: Layout): { string }
+function ShopSceneView.layoutProblems(c: UiLayout.Canvas, l: Layout, mode: Mode?): { string }
 	-- The shop is a modal book: the Roblox touch controls are not in play under it.
-	local problems = UiLayout.problems(c, ShopSceneView.layoutItems(l), true)
+	local problems = UiLayout.problems(c, ShopSceneView.layoutItems(l, mode), true)
 	-- The paper layer stays small: the rail is at most 8% of the frame height (lead review 1).
 	if l.rail.h > c.h * 0.08 + 0.5 and not c.touch then
 		table.insert(problems, "the category rail is heavier than 8% of the frame")

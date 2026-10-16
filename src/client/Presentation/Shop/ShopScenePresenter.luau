@@ -7,8 +7,12 @@
 --   Kit      Presentation/Shop/ShopTempKit: ReplicatedStorage.ShopKit (the Blender kit) when it is
 --            complete, else the marked TEMP greybox. The scene never knows which.
 --   Hero     the selected Coin pack on HeroAnchor at its hero height; or the Vampire on the stage
---            (landing, dev gate only); or nothing (a coming-soon sign). The tray shows all five
---            packs at one uniform scale on the Slot anchors, the chosen one ringed in candle light.
+--            (landing, dev gate only); or a "figure" on the stage (slices D and E): the monster
+--            wearing a cosmetic skin template from ReplicatedStorage.MonsterSkins (else its default
+--            skin: the UI then hangs "Preview soon"), or playing an emote clip (Presentation/
+--            EmoteClips) on the cloned skin's Animator, once, a pause, again (once only under
+--            Reduced Motion); or nothing (a coming-soon sign). The tray shows all five packs at
+--            one uniform scale on the Slot anchors, the chosen one ringed in candle light.
 --   Swap     selecting another pack changes the hero WITHOUT rebuilding the screen (about 0.45 s):
 --            the old pack slides back to its tray slot, the new one lands with weight on the pad
 --            (WOOD_HEAVY: rise, one knock, still), its spill coins settle with a short tween, one
@@ -26,10 +30,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local SkinTemplates = require(Shared:WaitForChild("Catalog"):WaitForChild("SkinTemplates"))
 local UX = Shared:WaitForChild("UX")
 local ShopKitContract = require(UX:WaitForChild("ShopKitContract"))
 local ShopSceneView = require(UX:WaitForChild("ShopSceneView"))
 local Presentation = script.Parent.Parent
+local EmoteClips = require(Presentation:WaitForChild("EmoteClips"))
 local MonsterPresentation = require(Presentation:WaitForChild("MonsterPresentation"))
 local PresentationRegistry = require(Presentation:WaitForChild("PresentationRegistry"))
 local ShopTempKit = require(script.Parent:WaitForChild("ShopTempKit"))
@@ -37,6 +43,8 @@ local ShopTempKit = require(script.Parent:WaitForChild("ShopTempKit"))
 local ShopScenePresenter = {}
 
 local C = ShopTempKit.COLORS
+local EMOTE_PAUSE = 1.4 -- seconds between two plays of the hero emote
+local EMOTE_LEAD = 0.45 -- seconds after the monster lands before the first play
 local warned: { [string]: boolean } = {}
 
 local function warnOnce(key: string, message: string)
@@ -63,6 +71,9 @@ export type Scene = {
 	-- Shows a hero. `animate` false (the first draw, Reduced Motion) lands on the final state.
 	show: (hero: ShopSceneView.Hero, animate: boolean) -> (),
 	setPhone: (phone: boolean) -> (),
+	-- Whether this place holds the cosmetic skin's template (the stage can wear it), or has the
+	-- emote's clip for that monster. False: the stage shows the default look and the UI says so.
+	previewReady: (itemId: string, monsterId: string?) -> boolean,
 	-- The receipt arrived: the pack reacts, a few coins jump, one flare.
 	confirm: () -> (),
 	-- A cancel or failure: one calm wood knock.
@@ -428,7 +439,11 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 	type Stand = { model: Model, body: Rig, spill: Rig?, id: string? }
 	local hero: Stand? = nil
 	local figure: Model? = nil
+	local figureKey: string? = nil
 	local track: AnimationTrack? = nil
+	local emoteTrack: AnimationTrack? = nil
+	local emoteTicket = 0
+	local emoteConnections: { RBXScriptConnection } = {}
 	local retiring: { Model } = {}
 	local drops: { Model } = {} -- confirmation coins in the air
 
@@ -440,6 +455,17 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 	end
 
 	local function removeFigure()
+		emoteTicket += 1 -- a pending replay of the old emote does nothing
+		for _, connection in emoteConnections do
+			connection:Disconnect()
+		end
+		table.clear(emoteConnections)
+		if emoteTrack then
+			emoteTrack:Stop(0)
+			emoteTrack:Destroy()
+			emoteTrack = nil
+		end
+		figureKey = nil
 		if track then
 			track:Stop(0)
 			track:Destroy()
@@ -562,15 +588,63 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 		end
 	end
 
-	-- The Vampire on the stage (landing, dev gate only), with its idle clip.
-	local function showFigure()
+	-- A monster on the stage with its idle clip: the Vampire on the landing (dev gate only), or the
+	-- monster of a skin / emote on the SKINS and EMOTES shelves.
+	local function keyOf(h: ShopSceneView.Hero): string
+		return (h.monsterId or "vampire") .. "|" .. (h.skinItem or "") .. "|" .. (h.emoteItem or "")
+	end
+
+	local function isFigure(h: ShopSceneView.Hero): boolean
+		return h.kind == "vampire" or h.kind == "figure"
+	end
+
+	-- The emote loops: one play, a pause, again. Reduced Motion plays it once. Everything is a
+	-- one-shot tween-style event or a delayed call; nothing runs per frame.
+	local function startEmote(animator: Animator, clip: EmoteClips.Clip)
+		local animation = Instance.new("Animation")
+		animation.AnimationId = clip.id
+		local ok, loaded = pcall(function()
+			return animator:LoadAnimation(animation)
+		end)
+		if not (ok and loaded) then
+			return
+		end
+		loaded.Priority = Enum.AnimationPriority.Action
+		loaded.Looped = false
+		emoteTrack = loaded
+		local ticket = emoteTicket
+		local function again(seconds: number)
+			task.delay(seconds, function()
+				if alive and ticket == emoteTicket and emoteTrack == loaded then
+					loaded:Play(0.15)
+				end
+			end)
+		end
+		if not reduced then
+			table.insert(
+				emoteConnections,
+				loaded.Ended:Connect(function()
+					if alive and ticket == emoteTicket then
+						again(EMOTE_PAUSE)
+					end
+				end)
+			)
+		end
+		again(EMOTE_LEAD)
+	end
+
+	local function showFigure(target: ShopSceneView.Hero)
 		removeFigure()
+		local monsterId = target.monsterId or "vampire"
 		stageModel.Parent = world
-		local name = PresentationRegistry.templateFor("vampire", nil)
 		local templates = ReplicatedStorage:FindFirstChild("MonsterSkins")
+		local name = PresentationRegistry.templateFor(monsterId, target.skinItem, templates)
 		local template = name and templates and templates:FindFirstChild(name)
 		if not (template and template:IsA("Model")) then
-			warnOnce("skin", "no Vampire skin template in this place: the stage stays empty")
+			warnOnce(
+				"skin:" .. monsterId,
+				"no " .. monsterId .. " skin template in this place: the stage stays empty"
+			)
 			return
 		end
 		local copy = template:Clone()
@@ -600,20 +674,26 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 			root.Transparency = 1
 		end
 		figure = copy
+		figureKey = keyOf(target)
 		MonsterPresentation.registerAll()
-		local key = PresentationRegistry.keyFor("vampire")
+		local key = PresentationRegistry.keyFor(monsterId)
 		local controller = key and MonsterPresentation.controller(key)
 		local clips = controller and controller.profile.clips
 		local id = clips and clips.idle
 		local animationController = copy:FindFirstChildOfClass("AnimationController")
-		if id and animationController then
-			local animator = animationController:FindFirstChildOfClass("Animator")
-				or Instance.new("Animator")
-			animator.Parent = animationController
+		local animator: Animator? = nil
+		if animationController then
+			local found = animationController:FindFirstChildOfClass("Animator")
+			local ready = found or Instance.new("Animator")
+			ready.Parent = animationController
+			animator = ready
+		end
+		if id and animator then
 			local animation = Instance.new("Animation")
 			animation.AnimationId = id
+			local playOn = animator
 			local ok, loaded = pcall(function()
-				return animator:LoadAnimation(animation)
+				return playOn:LoadAnimation(animation)
 			end)
 			if ok and loaded then
 				loaded.Looped = true
@@ -624,6 +704,10 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 				track = loaded
 			end
 		end
+		local clip = if target.emoteItem then EmoteClips.get(target.emoteItem, monsterId) else nil
+		if clip and animator then
+			startEmote(animator, clip)
+		end
 	end
 
 	local function show(next: ShopSceneView.Hero, animate: boolean)
@@ -632,12 +716,11 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 		end
 		generation += 1
 		dropRetiring()
-		local was = currentHero
 		currentHero = next
 		local moving = animate and not reduced
 		frameCamera(next, if moving then 0.45 else nil)
-		local sameVampire = next.kind == "vampire" and figure ~= nil and was.kind == "vampire"
-		if next.kind ~= "vampire" then
+		local sameFigure = isFigure(next) and figure ~= nil and figureKey == keyOf(next)
+		if not isFigure(next) then
 			removeFigure()
 		end
 		setTray(next.tray, if next.kind == "pack" then next.packId else nil)
@@ -658,8 +741,8 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 			if old then
 				retire(old, nil, false)
 			end
-			if next.kind == "vampire" and not sameVampire then
-				showFigure()
+			if isFigure(next) and not sameFigure then
+				showFigure(next)
 			end
 		end
 	end
@@ -767,6 +850,16 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 			tween:Cancel()
 		end
 		table.clear(oneShots)
+		emoteTicket += 1
+		for _, connection in emoteConnections do
+			connection:Disconnect()
+		end
+		table.clear(emoteConnections)
+		if emoteTrack then
+			emoteTrack:Stop(0)
+			emoteTrack:Destroy()
+			emoteTrack = nil
+		end
 		if track then
 			track:Stop(0)
 			track:Destroy()
@@ -814,6 +907,14 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 	return {
 		viewport = viewport,
 		temp = kit.temp,
+		previewReady = function(itemId: string, monsterId: string?): boolean
+			local templates = ReplicatedStorage:FindFirstChild("MonsterSkins")
+			if EmoteClips.CLIPS[itemId] ~= nil then
+				return monsterId ~= nil and EmoteClips.get(itemId, monsterId) ~= nil
+			end
+			return templates ~= nil
+				and templates:FindFirstChild(SkinTemplates.templateName(itemId)) ~= nil
+		end,
 		frame = function(): ShopSceneView.KitFrame
 			return kit.frame
 		end,

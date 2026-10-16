@@ -1,0 +1,350 @@
+--!strict
+-- The Curiosity Shop v2, slices D (SKINS) and E (ANIMATIONS / EMOTES): the shelves, the DEV gate,
+-- the not-yet-purchasable Robux skin, OWNED / EQUIP / EQUIPPED, ONE Coin price per view, the emote
+-- slot choice, the figure the stage shows, the request id and the calm error words, and the wardrobe
+-- row on every test device. The server's own answer (LaunchStore.view) is the input throughout.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Expect = require(script.Parent.Expect)
+
+local Shared = ReplicatedStorage.Shared
+local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
+local LaunchStore = require(Shared.Meta.LaunchStore)
+local ProfileSchema = require(Shared.Profile.ProfileSchema)
+local ShopCosmeticsView = require(Shared.UX.ShopCosmeticsView)
+local ShopSceneView = require(Shared.UX.ShopSceneView)
+local SkinTemplates = require(Shared.Catalog.SkinTemplates)
+local UiLayout = require(Shared.UX.UiLayout)
+
+local CATALOG = LaunchCatalog.DEFAULT
+local SKIN = "vampire_skin_alt" -- Velvet Moth, AUTHORED, Coins
+local PREMIUM = "vampire_skin_premium" -- Curtain Call, AUTHORED, Robux, productId 0
+local EMOTE = "vampire_emote_coin" -- Cape Flourish, FINAL, Coins
+
+local function profileOf(coins: number, vampire: boolean): any
+	local profile: any = ProfileSchema.default()
+	for _, id in { "werewolf", "witch", "ghost", "skeleton" } do
+		profile.Inventory.Monsters[id] = true
+	end
+	if vampire then
+		profile.Inventory.Monsters.vampire = true
+	end
+	profile.Wallet.Coins = coins
+	profile.Progression.Level = 5
+	return profile
+end
+
+local function hubState(): { [string]: any }
+	return { store = { preview = true, coins = true }, profile = { coins = 1000 } }
+end
+
+local function shopOf(profile: any, gate: boolean): ShopSceneView.View
+	return ShopSceneView.build(
+		hubState(),
+		{ vampire = gate, catalog = LaunchStore.view(profile, CATALOG) }
+	)
+end
+
+local function entryOf(view: ShopSceneView.View, id: string): ShopCosmeticsView.Entry
+	return ShopCosmeticsView.find(view.cosmetics, id) :: ShopCosmeticsView.Entry
+end
+
+local function ids(list: { ShopCosmeticsView.Entry }): { string }
+	local out = {}
+	for _, entry in list do
+		table.insert(out, entry.id)
+	end
+	return out
+end
+
+return {
+	["without a catalog the shelves are empty and the rail keeps its coming-soon signs"] = function()
+		local view = ShopSceneView.build(hubState(), { vampire = true })
+		Expect.equal(#view.cosmetics.skins, 0)
+		Expect.equal(#view.cosmetics.emotes, 0)
+		for _, id in { "skins", "emotes" } do
+			local category = ShopSceneView.category(view, id :: any) :: any
+			Expect.equal(category.state, "soon")
+			Expect.equal(category.signTitle, ShopSceneView.SOON_TITLE)
+		end
+	end,
+
+	["a closed Vampire gate hides every Vampire item even when the catalog lists them"] = function()
+		local view = shopOf(profileOf(1000, true), false)
+		Expect.deepEqual(ids(view.cosmetics.skins), {})
+		Expect.deepEqual(ids(view.cosmetics.emotes), {})
+		Expect.equal((ShopSceneView.category(view, "skins") :: any).state, "soon")
+		Expect.equal((ShopSceneView.category(view, "emotes") :: any).state, "soon")
+		Expect.equal(ShopSceneView.hero(view, { category = "skins", pack = "STASH" }).kind, "none")
+	end,
+
+	["an open gate shows the Vampire's first real cosmetics and nothing planned or earned"] = function()
+		local view = shopOf(profileOf(1000, true), true)
+		-- Coin item first, then the Robux one.
+		Expect.deepEqual(ids(view.cosmetics.skins), { SKIN, PREMIUM })
+		Expect.deepEqual(ids(view.cosmetics.emotes), { EMOTE })
+		Expect.equal((ShopSceneView.category(view, "skins") :: any).state, "live")
+		Expect.equal((ShopSceneView.category(view, "emotes") :: any).state, "live")
+		-- Werewolf and the others are owned but their art is PLANNED: no shelf entry; the Mastery
+		-- rewards (earned, never sold) are not on a shelf either.
+		for _, list in { view.cosmetics.skins, view.cosmetics.emotes } do
+			for _, entry in list do
+				Expect.equal(entry.monsterId, "vampire")
+				Expect.truthy(entry.art ~= "PLANNED")
+				Expect.falsy(string.find(entry.id, "mastery", 1, true))
+			end
+		end
+		Expect.equal(entryOf(view, SKIN).name, "Velvet Moth")
+		Expect.equal(entryOf(view, PREMIUM).name, "Curtain Call")
+		Expect.equal(entryOf(view, EMOTE).name, "Cape Flourish")
+	end,
+
+	["a monster the player does not own has no shelf (outside the dev gate)"] = function()
+		-- The Mummy-like case: an owned-only rule. A catalog where nothing playable has non-planned art.
+		local profile = profileOf(1000, false)
+		local catalog = LaunchStore.view(profile, CATALOG)
+		-- Pretend the gate was open on a place where the catalog still lists the Vampire.
+		local view = ShopSceneView.build(hubState(), { vampire = true, catalog = catalog })
+		-- The DEV-gated Vampire is playable for the test place, but not buyable until it is owned.
+		local entry = entryOf(view, SKIN)
+		Expect.falsy(entry.canBuy)
+		Expect.equal(entry.reason, "MONSTER_NOT_OWNED")
+		Expect.equal(ShopCosmeticsView.ticket(entry, ShopCosmeticsView.idle()), nil)
+		Expect.equal(ShopCosmeticsView.statusLine(entry), "Unlock the Vampire first.")
+	end,
+
+	["the Robux premium skin is never a buy: no ticket, no price, one calm line"] = function()
+		local view = shopOf(profileOf(100000, true), true)
+		local premium = entryOf(view, PREMIUM)
+		Expect.equal(premium.sale, "robux")
+		Expect.equal(premium.art, "AUTHORED")
+		Expect.falsy(premium.canBuy)
+		Expect.equal(ShopCosmeticsView.ticket(premium, ShopCosmeticsView.idle()), nil)
+		Expect.equal(ShopCosmeticsView.priceCount(premium, ShopCosmeticsView.idle()), 0)
+		local st = ShopSceneView.selectItem(view, { category = "skins", pack = "STASH" }, PREMIUM)
+		Expect.equal((ShopSceneView.entry(view, st) :: any).id, PREMIUM)
+		local slip = ShopSceneView.slip(view, st) :: ShopSceneView.Slip
+		Expect.equal(slip.line, ShopCosmeticsView.NOT_FOR_SALE)
+		Expect.equal(slip.name, "Curtain Call")
+		-- The shop's ticket for a Coin pack does not exist here either.
+		Expect.equal(ShopSceneView.ticket(view, st, require(Shared.UX.CoinShopView).idle()), nil)
+	end,
+
+	["a Coin skin sells for ONE price on the ticket, in Coins, with the glyph on neither the slip nor the line"] = function()
+		local view = shopOf(profileOf(1000, true), true)
+		local skin = entryOf(view, SKIN)
+		local flow = ShopCosmeticsView.idle()
+		local ticket = ShopCosmeticsView.ticket(skin, flow) :: ShopCosmeticsView.Ticket
+		Expect.equal(ticket.state, "buy")
+		Expect.equal(ticket.action, "buy")
+		Expect.equal(ticket.label, "BUY")
+		Expect.truthy(ticket.enabled)
+		Expect.falsy(ticket.owned)
+		Expect.equal(ticket.priceText, tostring(skin.coins))
+		Expect.equal(ShopCosmeticsView.priceCount(skin, flow), 1)
+		-- The slip never carries a price or the Robux glyph.
+		local st = { category = "skins", pack = "STASH", item = SKIN }
+		local slip = ShopSceneView.slip(view, st) :: ShopSceneView.Slip
+		Expect.falsy(slip.coinsText)
+		Expect.falsy(string.find(slip.line, ShopSceneView.ROBUX_GLYPH, 1, true))
+		Expect.falsy(string.find(slip.kicker, tostring(skin.coins), 1, true))
+		-- A purchase in flight is WAITING and not pressable.
+		local busy = ShopCosmeticsView.ticket(skin, ShopCosmeticsView.working(SKIN)) :: any
+		Expect.equal(busy.state, "busy")
+		Expect.equal(busy.label, "WAITING")
+		Expect.falsy(busy.enabled)
+	end,
+
+	["too few Coins shows the price, a dimmed BUY and a calm line"] = function()
+		local view = shopOf(profileOf(5, true), true)
+		local skin = entryOf(view, SKIN)
+		Expect.equal(skin.reason, "INSUFFICIENT_COINS")
+		local ticket = ShopCosmeticsView.ticket(skin, ShopCosmeticsView.idle()) :: any
+		Expect.equal(ticket.state, "short")
+		Expect.falsy(ticket.enabled)
+		Expect.equal(ticket.priceText, tostring(skin.coins))
+		Expect.equal(ShopCosmeticsView.statusLine(skin), "Not enough Coins yet.")
+	end,
+
+	["buying through the server core turns BUY into OWNED and EQUIP, then EQUIPPED"] = function()
+		local profile = profileOf(1000, true)
+		local before = entryOf(shopOf(profile, true), SKIN)
+		local result = LaunchStore.buyCosmetic(profile, CATALOG, "req-1", SKIN, 1000)
+		Expect.truthy(result.ok)
+		local owned = entryOf(shopOf(profile, true), SKIN)
+		Expect.truthy(owned.owned)
+		Expect.falsy(owned.equipped)
+		local ticket = ShopCosmeticsView.ticket(owned, ShopCosmeticsView.idle()) :: any
+		Expect.equal(ticket.state, "equip")
+		Expect.equal(ticket.action, "equip")
+		Expect.equal(ticket.label, "EQUIP")
+		Expect.truthy(ticket.owned)
+		-- OWNED shows the stamp instead of a price: no price at all.
+		Expect.equal(ticket.priceText, nil)
+		Expect.equal(ShopCosmeticsView.priceCount(owned, ShopCosmeticsView.idle()), 0)
+		Expect.equal(owned.slot, "skin")
+		Expect.truthy(before.coins == owned.coins)
+		-- The same request id replays and does not charge twice.
+		local coins = profile.Wallet.Coins
+		local replay = LaunchStore.buyCosmetic(profile, CATALOG, "req-1", SKIN, 1001)
+		Expect.truthy(replay.ok and replay.replay)
+		Expect.equal(profile.Wallet.Coins, coins)
+		-- EQUIP, then the same shelf reads EQUIPPED.
+		local equipped = LaunchStore.equip(profile, CATALOG, owned.slot, SKIN, "vampire")
+		Expect.truthy(equipped.ok)
+		local after = entryOf(shopOf(profile, true), SKIN)
+		Expect.truthy(after.equipped)
+		local done = ShopCosmeticsView.ticket(after, ShopCosmeticsView.idle()) :: any
+		Expect.equal(done.state, "equipped")
+		Expect.equal(done.label, "EQUIPPED")
+		Expect.falsy(done.enabled)
+		Expect.truthy(done.owned)
+	end,
+
+	["an emote goes in emote1, else the first free slot, else it replaces emote1"] = function()
+		local profile = profileOf(1000, true)
+		local view = shopOf(profile, true)
+		local emote = entryOf(view, EMOTE)
+		Expect.equal(emote.slot, "emote1")
+		Expect.equal(ShopCosmeticsView.slotFor(emote, {}), "emote1")
+		Expect.equal(ShopCosmeticsView.slotFor(emote, { emote1 = "other" }), "emote2")
+		Expect.equal(
+			ShopCosmeticsView.slotFor(emote, { emote1 = "a", emote2 = "b", emote3 = "c" }),
+			"emote4"
+		)
+		Expect.equal(
+			ShopCosmeticsView.slotFor(
+				emote,
+				{ emote1 = "a", emote2 = "b", emote3 = "c", emote4 = "d" }
+			),
+			"emote1"
+		)
+		-- Already equipped where it is: that slot.
+		Expect.equal(ShopCosmeticsView.slotFor(emote, { emote1 = "a", emote2 = EMOTE }), "emote2")
+		-- Real server flow: buy, equip into the offered slot, read EQUIPPED.
+		Expect.truthy(LaunchStore.buyCosmetic(profile, CATALOG, "req-e", EMOTE, 1000).ok)
+		local owned = entryOf(shopOf(profile, true), EMOTE)
+		Expect.truthy(LaunchStore.equip(profile, CATALOG, owned.slot, EMOTE, "vampire").ok)
+		Expect.truthy(entryOf(shopOf(profile, true), EMOTE).equipped)
+		-- A skin always uses the skin slot.
+		Expect.equal(ShopCosmeticsView.slotFor(entryOf(view, SKIN), { emote1 = "x" }), "skin")
+	end,
+
+	["the stage shows the monster in the skin or the emote, and 'Preview soon' when its art is absent"] = function()
+		local view = shopOf(profileOf(1000, true), true)
+		local skinHero = ShopSceneView.hero(view, { category = "skins", pack = "STASH" })
+		Expect.equal(skinHero.kind, "figure")
+		Expect.equal(skinHero.monsterId, "vampire")
+		Expect.equal(skinHero.skinItem, SKIN)
+		Expect.equal(skinHero.emoteItem, nil)
+		Expect.equal(skinHero.framing, "stage")
+		Expect.falsy(skinHero.tray)
+		-- The template name the stage looks for is the one naming rule.
+		Expect.equal(SkinTemplates.templateName(SKIN), "SS_Vampire_Skin_Alt_FBX")
+		local emoteHero = ShopSceneView.hero(view, { category = "emotes", pack = "STASH" })
+		Expect.equal(emoteHero.kind, "figure")
+		Expect.equal(emoteHero.emoteItem, EMOTE)
+		Expect.equal(emoteHero.skinItem, nil)
+		local st = { category = "skins", pack = "STASH", item = SKIN }
+		local missing = ShopSceneView.slip(view, st, function()
+			return false
+		end) :: ShopSceneView.Slip
+		Expect.equal(missing.tag, "Preview soon")
+		local present = ShopSceneView.slip(view, st, function()
+			return true
+		end) :: ShopSceneView.Slip
+		Expect.equal(present.tag, nil)
+		Expect.equal(present.name, "Velvet Moth")
+		Expect.truthy(string.find(present.kicker, "VAMPIRE", 1, true))
+	end,
+
+	["choosing items and switching shelves keeps the state valid"] = function()
+		local view = shopOf(profileOf(1000, true), true)
+		local st = ShopSceneView.selectCategory(view, ShopSceneView.initial(), "skins")
+		Expect.equal((ShopSceneView.entry(view, st) :: any).id, SKIN) -- the first until chosen
+		st = ShopSceneView.selectItem(view, st, PREMIUM)
+		Expect.equal((ShopSceneView.entry(view, st) :: any).id, PREMIUM)
+		-- An unknown or other-shelf id changes nothing.
+		Expect.equal(ShopSceneView.selectItem(view, st, "nope"), st)
+		Expect.equal(ShopSceneView.selectItem(view, st, EMOTE), st)
+		-- On the emote shelf, a skin id left in the state falls back to the shelf's first entry.
+		local emotes = ShopSceneView.selectCategory(view, st, "emotes")
+		Expect.equal((ShopSceneView.entry(view, emotes) :: any).id, EMOTE)
+		-- Coins and Featured are unchanged by the shelves.
+		Expect.equal(ShopSceneView.entry(view, ShopSceneView.initial()), nil)
+		Expect.equal(
+			ShopSceneView.hero(view, ShopSceneView.selectCategory(view, st, "coins")).kind,
+			"pack"
+		)
+	end,
+
+	["a retry of the same item after an unconfirmed save reuses the request id; anything else is fresh"] = function()
+		Expect.equal(ShopCosmeticsView.requestFor(nil, SKIN, "fresh"), "fresh")
+		Expect.equal(
+			ShopCosmeticsView.requestFor({ itemId = SKIN, requestId = "old" }, SKIN, "fresh"),
+			"old"
+		)
+		Expect.equal(
+			ShopCosmeticsView.requestFor({ itemId = SKIN, requestId = "old" }, EMOTE, "fresh"),
+			"fresh"
+		)
+		Expect.truthy(ShopCosmeticsView.keepPending("SERVICE_UNAVAILABLE"))
+		Expect.falsy(ShopCosmeticsView.keepPending("INSUFFICIENT_COINS"))
+		-- A fresh id passes the server's own request-id check.
+		Expect.truthy(LaunchStore.validRequestId("shop-3f2a9c1e4b7d41f08a6c2b9d5e7f1a30"))
+	end,
+
+	["every refusal becomes a calm line with no code in it"] = function()
+		for _, code in
+			{
+				"INSUFFICIENT_COINS",
+				"NOT_FOR_SALE",
+				"ALREADY_OWNED",
+				"MONSTER_NOT_OWNED",
+				"COSMETIC_NOT_OWNED",
+				"COSMETIC_INVALID",
+				"FEATURE_DISABLED",
+				"SERVICE_UNAVAILABLE",
+				"REQUEST_INVALID",
+				"RATE_LIMITED",
+				"SOMETHING_UNKNOWN",
+			}
+		do
+			local text = ShopCosmeticsView.errorText(code)
+			Expect.truthy(#text > 0, code)
+			Expect.falsy(string.find(text, "_", 1, true), code .. ": " .. text)
+		end
+		local failed = ShopCosmeticsView.failed(SKIN, "INSUFFICIENT_COINS")
+		Expect.equal(failed.phase, "failed")
+		Expect.equal(failed.message, "Not enough Coins yet.")
+	end,
+
+	["the wardrobe row holds on every test device and UI size, clear of the paper layer"] = function()
+		local view = shopOf(profileOf(1000, true), true)
+		for _, device in UiLayout.DEVICES do
+			for _, setting in { 0.8, 1, 1.4 } do
+				local c = UiLayout.canvasFor(device, setting)
+				local l = ShopSceneView.layout(c, view)
+				local problems = ShopSceneView.layoutProblems(c, l, "wardrobe")
+				Expect.deepEqual(
+					problems,
+					{},
+					device.name
+						.. " at "
+						.. tostring(setting)
+						.. ": "
+						.. table.concat(problems, "; ")
+				)
+				Expect.truthy(l.wardrobe.w >= l.chipH * 2, device.name .. " row is wide enough")
+				for _, other in { l.slip, l.ticket, l.rail, l.close, l.balance, l.note } do
+					Expect.falsy(UiLayout.overlaps(l.wardrobe, other), device.name)
+				end
+				if c.touch then
+					Expect.truthy(
+						l.chipH * c.s >= UiLayout.TOUCH_MIN - 0.01,
+						device.name .. " chip"
+					)
+				end
+			end
+		end
+	end,
+}

@@ -18,6 +18,13 @@ const epilogue = `
 local UiLayout = require(byPath["ReplicatedStorage/Shared/UX/UiLayout"])
 local ShopSceneView = require(byPath["ReplicatedStorage/Shared/UX/ShopSceneView"])
 local shopView = ShopSceneView.build({ store = { preview = true, coins = true }, profile = { coins = 120 } })
+local LaunchCatalog = require(byPath["ReplicatedStorage/Shared/Catalog/LaunchCatalog"])
+local LaunchStore = require(byPath["ReplicatedStorage/Shared/Meta/LaunchStore"])
+local ProfileSchema = require(byPath["ReplicatedStorage/Shared/Profile/ProfileSchema"])
+local wardrobeProfile = ProfileSchema.default()
+for _, id in { "werewolf", "witch", "ghost", "skeleton", "vampire" } do wardrobeProfile.Inventory.Monsters[id] = true end
+wardrobeProfile.Wallet.Coins = 500
+local wardrobeView = ShopSceneView.build({ store = { preview = true, coins = true }, profile = { coins = 500 } }, { vampire = true, catalog = LaunchStore.view(wardrobeProfile, LaunchCatalog.DEFAULT) })
 local function rect(r) return { x = r.x, y = r.y, w = r.w, h = r.h } end
 local out = {}
 for _, device in UiLayout.DEVICES do
@@ -39,6 +46,8 @@ for _, device in UiLayout.DEVICES do
 		entry.screens.select = { items = items(UiLayout.selectItems(select)), problems = UiLayout.problems(c, UiLayout.selectItems(select), true), menu = true }
 		local shop = ShopSceneView.layout(c, shopView)
 		entry.screens.shop = { items = items(ShopSceneView.layoutItems(shop)), problems = ShopSceneView.layoutProblems(c, shop), menu = true }
+		local wardrobe = ShopSceneView.layout(c, wardrobeView)
+		entry.screens.shopwardrobe = { items = items(ShopSceneView.layoutItems(wardrobe, "wardrobe")), problems = ShopSceneView.layoutProblems(c, wardrobe, "wardrobe"), menu = true }
 		table.insert(out, entry)
 	end
 end
@@ -70,8 +79,8 @@ const stdout = execFileSync(process.env.LUAU ?? "luau", [bundle], { cwd: root, e
 const line = stdout.split("\n").find((l) => l.startsWith("JSON"));
 const data = JSON.parse(line.slice(4));
 
-const COLORS = { hub: "#F6C55E", hud: "#8FB4F0", select: "#7DCB7A", shop: "#E0A06A" };
-const MENUS = new Set(["select", "shop"]);
+const COLORS = { hub: "#F6C55E", hud: "#8FB4F0", select: "#7DCB7A", shop: "#E0A06A", shopwardrobe: "#C99AE0" };
+const MENUS = new Set(["select", "shop", "shopwardrobe"]);
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 const index = [];
