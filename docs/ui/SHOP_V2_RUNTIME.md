@@ -1,8 +1,8 @@
-# Curiosity Shop v2: runtime (slices A, B, D and E)
+# Curiosity Shop v2: runtime (slices A to F)
 
 Back to [00_HOME](../00_HOME.md). Design: [SHOP_PRESENTATION_V2](../design/SHOP_PRESENTATION_V2.md) including its "Lead review" corrections. Backend (unchanged): [LAUNCH_STORE](../architecture/LAUNCH_STORE.md).
 
-**Status:** built and headless-tested; NOT yet seen in Studio (no Studio was available to the build). Every Studio-only item is listed under "Verify in Studio".
+**Status (2026-10-16):** built, headless-tested and reviewed in Studio, slice by slice (see "Studio review" below). **The shop is NOT player-facing in any published place**: `PlaceConfig` `devStore` is `false` and `launchStore` / `launchReceipts` are off, so the Locker has no shop door. Turning it on for the private dev universe was refused by the permission system as a real-money change and waits for the owner's explicit approval. Still not verified: gamepad navigation (hand-driven), Reduced Motion, and anything on a real phone or console.
 
 ## What players see
 
@@ -18,7 +18,7 @@ A lit 3D room in a ViewportFrame with a small, quiet paper layer over it.
 | Note | one calm paper note: waiting, cancelled, failed | `ShopSceneView.note` |
 | Receipt | after the server confirms: a paper slip drops, PAID is stamped, it lifts away | `ShopV2.showReceipt` |
 
-Landing (slice A): FEATURED shows the Vampire on the stage ONLY when `DevTestGate.vampireTest()` is open (the owner's production-test place); otherwise the featured Coin pack (STASH). The Vampire is not for sale: a slip stamped TEST ONLY, no ticket.
+Landing (slice A): FEATURED shows the Vampire on the stage ONLY when `DevTestGate.vampireTest()` is open (the owner's production-test place and the private-dev Hub with the Studio gate); otherwise the featured Coin pack (STASH). On the landing the Vampire is not for sale: a slip stamped TEST ONLY, no ticket.
 
 ## Gating
 
@@ -40,9 +40,9 @@ Landing (slice A): FEATURED shows the Vampire on the stage ONLY when `DevTestGat
 - Manifest: `assets/shop/shop_kit.json` (written by the Blender worker). `pieces` and `anchors` may each be a list of names or a map keyed by name. When the file exists, `ui-static-checks` rule 17 fails if a required name is missing; `ShopKitContract.validateManifest` is the same check in Luau.
 - Rojo: the imported kit must be mapped to `ReplicatedStorage.ShopKit` by whoever imports it (like `MasteryKit`). Nothing here maps it.
 
-## TEMP until the kit meshes are imported
+## The kit is imported; TEMP remains only as a fallback
 
-Everything in the 3D scene is code-built geometry, centralised in `Presentation/Shop/ShopTempKit` and marked `TempArt = "shopGreybox"` on every part (art bible §17: allowed only as a temporary placeholder). `ui-static-checks` rule 17 fails if any other shop module builds parts, if any shop module runs per frame or names an asset id, or if the greybox constructor stops marking its parts. TEMP in the UI follows the existing convention (`TempArt` attributes: `waxDot`, `slipHanger`, `chosenMark`, `railMore`). The paper art (rail tags, slip, ticket, wax seal) uses the existing Ink shapes until the authored Figma paper layer exists.
+The authored kit is uploaded under RolaWorks (43 of 43 meshes verified) and mounted as `ReplicatedStorage.ShopKit` (`assets/shop/ShopKit.rbxmx`, ownership manifest `assets/shop/shop_kit_assets.json`, static check). The scene uses it. The code-built greybox below runs only when the kit is missing or incomplete. It is centralised in `Presentation/Shop/ShopTempKit` and marked `TempArt = "shopGreybox"` on every part (art bible §17: allowed only as a temporary placeholder). `ui-static-checks` rule 17 fails if any other shop module builds parts, if any shop module runs per frame or names an asset id, or if the greybox constructor stops marking its parts. TEMP in the UI follows the existing convention (`TempArt` attributes: `waxDot`, `slipHanger`, `chosenMark`, `railMore`). The paper art (rail tags, slip, ticket, wax seal) uses the existing Ink shapes until the authored Figma paper layer exists.
 
 ## Robux glyph
 
@@ -107,14 +107,43 @@ A purpose-designed composition (`ShopSceneView.layout`, `isPhone`): the hero obj
 
 **Controller / phone:** the ticket joins the `SHOP-01` order (rail, Down to the ticket). While the confirm card is up everything behind it is unselectable; focus lands on NOT YET (the safe answer), Left/Right swap, B steps back card, ticket, rail, then closes. Layout modes `crates` and `crateConfirm` of `ShopSceneView.layoutItems` are checked on every device (`ui-layout-render` writes `shopcrates-*` and `shopcrateconfirm-*`).
 
+## Kit normalization (`tools/roblox/normalize-shop-kit.mjs`)
+
+Studio review found the imported kit invisible: the 3D Importer brings every mesh in at 1/100 scale around its import origin and no part had the atlas. The tool (idempotent, `--check`) fixes the saved kit file:
+
+- **Scale:** rescales each MeshPart about its piece pivot into room space (the import origin derived from `SHOP_Room`'s contract centre) and sets piece pivots; all parts then match `shop_kit.json`.
+- **Atlas:** adds the RolaWorks `CS_KitAtlas2` SurfaceAppearance (ownership verified, ids listed in `shop_kit_assets.json`).
+- **PrimaryPart:** clears every PrimaryPart. The importer gave each piece a PrimaryPart with a 90 degree rotated (and import-scaled) PivotOffset that overrode the room-space WorldPivot, so `PivotTo` stood the stage dais up as an 11.7-stud arch on the counter and hid the monster.
+
+Presenter fixes from the same review: plain kit parts (flames, moon, moon glass) are tinted, flames match the authored `*_Flames` names and merged flame strips breathe in colour instead of size, tray minis use the kit `miniScale` 0.33, and the authored stage stays where the kit puts it (the figure stands on its `StandPoint`, faces the hero camera a little turned, grounded by its visible parts because the hidden RootPart hangs below the feet; stage shots use the kit's `CameraStage`, tuned in Studio). ShopV2 hides the Roblox chat window (`ChatWindowConfiguration`) while the shop is open, because it covered the category rail, and restores it once on close; the paper settle runs only when there is a slip, so no stale Featured slip shows on a coming-soon sign. The Locker no longer shows a saved but gated monster (the dev-gated Vampire) as equipped.
+
+## Studio review (2026-10-16)
+
+Seen in Studio (private-dev Hub cloud session; evidence in `docs/testing/evidence/ShopV2_*.jpg`) unless noted.
+
+| Slice | Outcome |
+|---|---|
+| A, landing | the kit renders as a room after normalization (`ShopV2_Landing_Kit_Studio.jpg`); Featured Vampire on its dais with the monster facing the camera (`ShopV2_Featured_Vampire_Stage.jpg`) |
+| B, coins | the tray of five packs, the Vault swap (`ShopV2_Coins_Tray.jpg`, `ShopV2_Coins_VaultSwap_Studio.jpg`) and a **Studio test purchase through the BUY ticket**: receipt granted, saveOk, 43 to 8,043. The Robux glyph renders on the ticket in the captures. Receipt run 3 (Pocket x3, Pouch x2, Stash, Haul, Vault): all granted with saveOk, 8,043 to 23,743, persisted exactly after rejoin |
+| C, featured and the monster stage | Featured Vampire on `SHOP_Stage` (above) |
+| D, skins | Velvet Moth (BUY, Coins) and Curtain Call ("Not on the counter yet", no ticket; `ShopV2_Skins_VelvetMoth.jpg`, `ShopV2_Skins_CurtainCall_NotForSale.jpg`); the shelf expects Curtain Call FINAL and the slip no longer claims it is unfinished |
+| E, emotes | Cape Flourish on the stage (`ShopV2_Emotes_CapeFlourish.jpg`) |
+| F, crates | odds slip, paper confirm card and a **real opening**: 600 to 300 Coins, Cape Flourish owned, the reveal on the authored trunk (`ShopV2_Crates_Odds.jpg`, `ShopV2_Crates_Confirm.jpg`, `ShopV2_Crates_Opened_CapeFlourish.jpg`). The first review showed 17 odds entries, 15 of them PLANNED stubs; the crate now rolls finished art only (`Crate.isEligible`, see LAUNCH_STORE), so a launch-four player has nothing to roll and the tag stays "Coming soon" until finished art exists |
+
+Phone (iPhone 17 Pro emulation, landscape): the category rail overflows on a phone and builds its "more" fades; the left fade wrote its NumberSequence keypoints at time 1 then 0, which throws, so the slip, ticket, balance and close button were never built (only the rail showed, `ShopV2_Phone_Before_Fix.jpg`). Keypoints now run in time order; seen after the fix: Featured (slip, balance, close) and Coins (tray, slip, thumb-sized BUY ticket) (`ShopV2_Phone_Featured.jpg`, `ShopV2_Phone_Coins.jpg`). Other phone fixes: the OWNED stamp fits on both reveals (below).
+
+Controller: in Console (PS5) emulation the prompt bar shows (`Hub_Console_PS5_Prompts.jpg`). Gamepad navigation of the shop (rail, tray, ticket, B) is **not hand-verified**; it is covered by the headless focus-map specs only.
+
 ## Tests and checks
 
 `tests/ShopCosmetics.spec.luau` (slices D and E: shelves, the Vampire gate, the not-purchasable Robux skin, OWNED / EQUIP / EQUIPPED through the real LaunchStore core, one Coin price, emote slot choice, the stage hero, request ids, calm errors, the wardrobe row on every device); `tests/ShopV2.spec.luau` (kit contract and manifest validator, TEMP anchors projected on every `UiLayout.DEVICES` entry, every slot inside its hit target under every pack's camera adjust, categories and signs, landing hero, pack selection, ONE price with the glyph, ticket states, confirmation only on push or balance rise, calm cancel, desktop and phone layouts at UI sizes 0.8 to 1.4, the controller map); `tools/tests/ui-static-checks.mjs` rules 15 and 17; the shop appears in `docs/ui/runtime-validation/layout/`.
 
-## Verify in Studio (not done)
+## Verify in Studio (original list; the Studio review above has done most of it)
+
+Still open from this list: Reduced Motion, a cancelled prompt, controller focus order with a real gamepad, and a real phone. The list as first written:
 
 1. Open the cloud Hub place with `DevStoreEnable = true`; Locker, "The Curiosity Shop".
-2. The greybox reads as a room: camera framing, hero height per pack, tray spacing and the hit targets over the minis, candle halos, light colour (a ViewportFrame has one directional light and ambient).
+2. (Superseded: the greybox was replaced by the authored kit.) The greybox reads as a room: camera framing, hero height per pack, tray spacing and the hit targets over the minis, candle halos, light colour (a ViewportFrame has one directional light and ambient).
 3. The U+E002 glyph renders in the ticket.
 4. The swap, the confirmation beat (use the dev store test purchase), the receipt, the balance count-up, a cancelled prompt.
 5. Phone emulation: strip, nibs, the large ticket, the tray's targets; controller focus order and B.

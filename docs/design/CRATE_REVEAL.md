@@ -1,6 +1,6 @@
 # Crate reveal: the Wardrobe Trunk
 
-**Status: HERO PROTOTYPE (2026-10-16).** A physical reveal for the cosmetic crate: a crooked wardrobe trunk the camera approaches, whose wax seal cracks, padlock drops and lid heaves open on a hinge before the cosmetic rises out of amber light. Presentation lane only: the server's `store.openCrate` (roll, charge, grant, receipt) is untouched and the reveal is only ever played after it answered ok. Back to [[00_HOME]]. Rules: [CRATE_AND_COSMETICS_RULES](CRATE_AND_COSMETICS_RULES.md). Shop frame: [SHOP_PRESENTATION_V2](SHOP_PRESENTATION_V2.md) (item 7, "The Wardrobe Trunk"). Sibling: the monster unlock reveal (`Presentation/Unlock`, same structure).
+**Status: HERO PROTOTYPE (2026-10-16), now on the authored trunk and played in Studio.** A physical reveal for the cosmetic crate: a crooked wardrobe trunk the camera approaches, whose wax seal cracks, padlock drops and lid heaves open on a hinge before the cosmetic rises out of amber light. Presentation lane only: the server's `store.openCrate` (roll, charge, grant, receipt) is untouched and the reveal is only ever played after it answered ok. Back to [[00_HOME]]. Rules: [CRATE_AND_COSMETICS_RULES](CRATE_AND_COSMETICS_RULES.md). Shop frame: [SHOP_PRESENTATION_V2](SHOP_PRESENTATION_V2.md) (item 7, "The Wardrobe Trunk"). Sibling: the monster unlock reveal (`Presentation/Unlock`, same structure).
 
 Not an egg, not a slot machine, no sparkle stars, no casino language, no rarity words: the rules doc defines **no rarity tiers** (every eligible unowned item is equally likely), so the reveal shows ONE plain label (kind and scope, e.g. `SKIN · VAMPIRE ONLY`) and never a tier.
 
@@ -10,7 +10,7 @@ Not an egg, not a slot machine, no sparkle stars, no casino language, no rarity 
 |---|---|---|
 | Pure model | `src/shared/UX/CrateRevealView.luau` | beats, timings, Reduced Motion variant, Skip rule, first-view rule, label, duplicate-protection disclosure, EQUIP / CLOSE, the kit contract names and cameras, banned-copy contract. Headless spec: `tests/CrateReveal.spec.luau`. |
 | Stage (3D room) | `src/client/Presentation/Crate/CrateStage.luau` | a `ViewportFrame` + `WorldModel`; every mover on its own tween; builds no geometry itself. |
-| Kit / TEMP greybox | `src/client/Presentation/Crate/CrateTempKit.luau` | the ONLY module that builds crate geometry from code (marked `TempArt = "crateGreybox"`). Uses `ReplicatedStorage.CrateKit.CRATE_Trunk` when complete, else the greybox. |
+| Kit / TEMP greybox | `src/client/Presentation/Crate/CrateTempKit.luau` | the ONLY module that builds crate geometry from code (marked `TempArt = "crateGreybox"`). Uses `ReplicatedStorage.CrateKit.CRATE_Trunk` (now present, see "The kit") and falls back to the greybox only when it is missing or incomplete. |
 | Overlay + schedule | `src/client/Presentation/Crate/CrateReveal.luau` | `CrateReveal.play(parent, input, options)`. |
 | Dev trigger | `src/client/Controllers/CrateController.luau` | Studio only: attribute `SS_ReplayCrate`. |
 | Blender trunk | `tools/blender/crate/trunk.py` | writes `art/blender/crate/CrateTrunk.blend`, `art/blender/crate/export/CRATE_Trunk.fbx`, `assets/crate/crate_kit.json`, `docs/art/crate/*.png`. |
@@ -59,7 +59,7 @@ The numerical odds the rules require **before** the confirm button belong to the
 - **Reduced camera motion** setting: the same single static pose even in full mode (`cameraPlan`).
 - **Reduced Flash**: no flame flicker, no dust.
 - **Skip**: the quiet SKIP control (top right) is focusable and available from the first frame until the actions appear; it jumps any running reveal to the same end state. B / Esc skips first, then closes (`Kit.openModal`).
-- **Phone and tablet**: `Kit.whenCompact` re-lays the words higher with smaller buttons and swaps to the phone camera set (the trunk framed lower and farther so the words and thumbs clear it). Buttons are 48-64 px tall in reference pixels.
+- **Phone and tablet**: `Kit.whenCompact` re-lays the words higher with smaller buttons and swaps to the phone camera set (the trunk framed lower and farther so the words and thumbs clear it). Buttons are 48-64 px tall in reference pixels. Studio iPhone 17 Pro emulation found the OWNED stamp running off the right edge and the first phone camera putting the trunk under the words; the stamp now moves in like the unlock reveal's and the phone reveal pose pulls back and looks lower (contract updated; `evidence/Crate_Reveal_Phone.jpg`).
 - **Controller**: SKIP is the first focus; EQUIP gets focus when the actions arrive; CLOSE is next; B closes. Gameplay input is paused for the duration.
 - **First view only**: an item's reveal plays once per session (`plan`); a replayed answer after a reconnect is skipped. `force` overrides it (the dev trigger).
 - All text is real text (not an image): the disclosure is readable by screen readers and on mobile.
@@ -98,7 +98,9 @@ The Blender trunk (`tools/blender/crate/trunk.py`, run with `blender -b --factor
 
 Budget **4,000 triangles**; built **3,440** (body 2,020, lid 448, lock 296, seal halves 194 each, glow 12, seam glow 36, candles 160, flames 80). Contract: `assets/crate/crate_kit.json` (pieces, per-part triangles, sizes in studs, `originFromPivot`, anchors `ItemAnchor`, `GlowCentre`, `LidHinge`, `LockHang`, `SealCentre`, `FloorFront`, cameras `CameraMain` and `CameraPhone` with `approach`, `hero`, `reveal`). Review renders: `docs/art/crate/trunk_front.png`, `trunk_34.png`, `trunk_open_34.png`, `trunk_open_front.png`.
 
-Upload checklist (needs the owner: nothing was uploaded, no asset id exists):
+**Uploaded (2026-10-16, commit f6a0ba2).** `CRATE_Trunk.fbx` was imported with the Studio 3D Importer, Upload ON, Creator RolaWorks (9 of 9 meshes verified with GetProductInfo), assembled in Studio from `assets/crate/crate_kit.json` (each part at `originFromPivot` plus the bounds centre, its `PivotOffset` on the swing pivot, the lid on its hinge; `CS_KitAtlas2` on the atlas parts), saved as `assets/crate/CrateKit.rbxmx` and mounted as `ReplicatedStorage.CrateKit` next to ShopKit. Ownership manifest: `assets/crate/crate_kit_assets.json` (mesh ids, atlas ids, static check). The reveal plays on the authored trunk (`evidence/Crate_Trunk_Sealed.jpg`, `Crate_Trunk_Reveal_End.jpg`). Ownership incident: saving the cloned SurfaceAppearance made Studio create TexturePack 108000362375188 under the owner's PERSONAL account; the same id had already shipped in `assets/hub/kit/HUB_Gate.rbxmx`. Both now use the RolaWorks pack 102653601653637 (same maps), the id is forbidden and the check scans every shipped `.rbxmx`; all 293 asset ids in `assets/` and `src/` were verified RolaWorks. The original checklist follows for the record (steps 1 to 5 are done; `crate_kit.json` itself still reads `uploaded: false`, the ids live in `crate_kit_assets.json`):
+
+Upload checklist (originally written before the upload):
 
 1. Open `art/blender/crate/export/CRATE_Trunk.fbx` in Studio's 3D Importer with **Set Pivot to Scene Origin**; keep every MeshPart name (`CRATE_Trunk`, `_Lid`, `_Lock`, `_SealL`, `_SealR`, `_Glow`, `_SeamGlow`, `_Candles`, `_Flames`).
 2. Apply the existing `CS_KitAtlas2` SurfaceAppearance (EmissiveTint 255/136/36) to every part except `_Glow`, `_SeamGlow` and `_Flames`, which stay material-free (the code tints them Neon amber).
@@ -110,10 +112,10 @@ Upload checklist (needs the owner: nothing was uploaded, no asset id exists):
 
 ## Honest gaps
 
-- **Not verified in Studio.** The pure model is covered by headless specs (12 tests) and the rest by static rules, the strict type check of `src/shared` and a clean `rojo build`. The client stage, overlay, input flow and the greybox's proportions have not been played; expect a tuning pass on camera poses, the seal/lock fall paths and the phone layout.
-- The **item that rises is a TEMP paper card**, not the cosmetic. A real preview (the monster wearing the skin, the emote playing, the nameplate) is the `itemPreview` option of `CrateReveal.play` (a builder returning a Model); none is wired yet.
-- The **greybox trunk is blocky** (boxes, an eight-segment arch, disc halves for the seal). The Blender trunk is the shipped look but is not imported; the two share names, pivots and dimensions but not exact silhouettes (the Blender trunk leans and is crooked, the greybox is square).
-- The **room is TEMP** (floor, rug, plum wall, moon window, two foreground posts). It needs its own Blender kit (or reuse of the Shop room) before ship.
+- **Studio status.** The pure model is covered by headless specs and static rules. In Studio the reveal has been played on the authored trunk, including a real opening from the shop's CRATES tab (600 to 300 Coins, Cape Flourish) and an iPhone 17 Pro emulation pass (stamp and camera retuned). **Not verified:** Reduced Motion, Skip and controller on the reveal in an engine, and the seal/lock fall paths under close review.
+- The **item that rises is a TEMP paper card**, not the cosmetic. Known on a phone: the card still sits behind the title until a real item preview replaces it. A real preview (the monster wearing the skin, the emote playing, the nameplate) is the `itemPreview` option of `CrateReveal.play` (a builder returning a Model); none is wired yet.
+- The **greybox trunk** (fallback only) is blocky. The authored Blender trunk is imported and is the shipped look; the two share names, pivots and dimensions but not exact silhouettes.
+- The **room is still TEMP** (floor, rug, plum wall, moon window, two foreground posts). It needs its own Blender kit (or reuse of the Shop room) before ship.
 - The **two silent cues** (lock, lid) and the absence of a crate-specific sting.
 - Seal halves read as two wax discs in the greybox; in the Blender kit they are true shards of one seal.
 - The disclosure line depends on the caller passing the odds it showed; without them only the always-on rule line appears.
