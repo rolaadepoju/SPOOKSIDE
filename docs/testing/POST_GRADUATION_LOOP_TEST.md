@@ -1,6 +1,6 @@
 # Post-graduation loop test (Vampire, private-dev Hub, Studio)
 
-The first complete loop after graduation, with the dev-only Vampire: buy it, watch the physical unlock reveal, equip it in the Locker, play a Keep round as it, leave and rejoin. Studio only, in the private-dev Hub; invisible to live players (the gate cannot open on a live server). Back to [[00_HOME]]. Design and status: [vampire-production](../art/vampire/vampire-production.md) ("Post-graduation loop and the unlock reveal"). **Nothing on this page has been run in Studio yet.**
+The first complete loop after graduation, with the dev-only Vampire: buy it, watch the physical unlock reveal, equip it in the Locker, play a Keep round as it, leave and rejoin. Studio only, in the private-dev Hub; invisible to live players (the gate cannot open on a live server). Back to [[00_HOME]]. Design and status: [vampire-production](../art/vampire/vampire-production.md) ("Post-graduation loop and the unlock reveal"). **Run 1 PASSED in Studio on 2026-10-16 (~01:10 CDT); results at the end of this page.**
 
 ## Setup (once per Studio session)
 
@@ -50,3 +50,27 @@ The first complete loop after graduation, with the dev-only Vampire: buy it, wat
 - Reduced Motion on (Settings): the reveal shows no camera travel; it fades to the end state and the actions are ready in under a second.
 - Phone: Studio device emulator, landscape; title, stamp and buttons clear the thumbs. Controller: focus lands on EQUIP, B closes.
 - Gaps known going in: the Vampire's door is the Witch's door stand-in; the wall, posts, bats, sky and flames are TEMP greybox; the door/lock cues are silent (no approved master); the name has no drawn lettering; the reveal's seen-memory is per session.
+
+## Run 1 results (2026-10-16, Hub cloud session, private-dev, isolated persistence)
+
+| Step | Result | Evidence |
+|---|---|---|
+| Level 5 | `/spk test-level5` then rejoin: Level 5 | |
+| 599 Coins | `store.buyMonster` → `INSUFFICIENT_COINS`, balance stays 599, not owned | |
+| 600 Coins | buy ok, 600 → 0, `owned=true` | |
+| Reveal | played from the `store.monsterUnlocked` push: door, candles, hero Vampire, VAMPIRE · THE VELVET FLICKER, OWNED stamp, EQUIP / CLOSE | `evidence/Vampire_UnlockReveal_Owned_InGame.jpg` |
+| Equip | EQUIP → `loadout.save` ok, the button became VIEW IN LOCKER, the Hub body became the Vampire | `evidence/Vampire_Hub_SocialBody_Equipped.jpg` |
+| Monster Select | PLAY opened Monster Select with the Vampire preselected; clicked it, READY, 1/1 ready | `evidence/Vampire_MonsterSelect_Ready.jpg` |
+| Keep round | spawned in the Crooked Suburb Keep as `mon=vampire atk=bat_burst skn=vampire_default` | |
+| Bat Burst | vault reach 11.08 studs, apex 6.40 (empty-handed); carrying 11.04 / 6.40 with 0 frames not held | |
+| Carry / Throw | grab → `holder` = the Vampire; throw → `thrownBy` = the Vampire, the pumpkin travelled; one carry ended in a normal fuse POP | `evidence/Vampire_Keep_Carry_Hub.jpg` |
+| Results | scoreboard lists the Vampire, held 0:10, 1st of 1 | |
+| Rewards / Mastery | +136 Account XP, +43 Coins, +136 Vampire Mastery ("364 Mastery XP to candle 1") | `evidence/Vampire_Rewards_Mastery.jpg` |
+| Rejoin | Stop + Play: owned, loadout Vampire / bat_burst / vampire_default, Coins 43, Vampire Mastery XP 136, favourite monster Vampire | |
+| Re-buy | `ALREADY_OWNED`, Coins 43 → 43 | |
+
+Scripted parts: the character was placed beside the pumpkin from the server (`PivotTo`), and Grab/Ability were fired through the `GameplayInput` InputActions; the menus were clicked by hand. Not covered in this run: Reduced Motion, phone and controller on the reveal, and the gate with `SS_VampireTest` off (covered headless).
+
+Observation for the art pass: under the Crooked Suburb night grade the in-world Vampire body reads hot magenta, while the reveal and Monster Select viewports (and the production-test daylight) show the approved plum. Check the albedo against the other monsters under the night lighting.
+
+The cloud place was cleaned afterwards (template, the hand-imported ShopKit and the three test attributes removed).
