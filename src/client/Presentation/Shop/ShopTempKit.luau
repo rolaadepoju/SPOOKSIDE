@@ -23,6 +23,9 @@ local ShopKitContract = require(Shared:WaitForChild("UX"):WaitForChild("ShopKitC
 
 local ShopTempKit = {}
 
+-- The authored stage's StandPoint from its pivot (assets/shop/shop_kit.json, SHOP_Stage anchors).
+local STAGE_STAND = Vector3.new(0, 1.06, 0)
+
 ShopTempKit.TEMP_ATTRIBUTE = "TempArt"
 ShopTempKit.TEMP_VALUE = "shopGreybox"
 
@@ -32,6 +35,10 @@ export type Kit = {
 	counter: Model,
 	tray: Model,
 	stage: Model,
+	-- Where a monster stands on the stage. nil: the greybox stage, which the scene puts on the
+	-- HeroAnchor itself. The authored stage stays where the kit placed it (its own dais by the
+	-- counter) and the figure stands on its StandPoint (assets/shop/shop_kit.json).
+	stageStand: Vector3?,
 	single: Model,
 	packs: { [string]: Model },
 	anchors: { [string]: Vector3 },
@@ -725,8 +732,11 @@ local function realKit(): Kit?
 		frameAnchors[name] = { at.X, at.Y, at.Z }
 	end
 	local cameras: { [string]: ShopKitContract.Camera } = {}
-	for key, name in { main = "CameraMain", phone = "CameraPhone" } do
+	for key, name in { main = "CameraMain", phone = "CameraPhone", stage = "CameraStage" } do
 		local cam = folder:FindFirstChild(name, true) :: Instance
+		if cam == nil then
+			continue -- CameraStage is optional: stage shots fall back to the main camera
+		end
 		local cf = if cam:IsA("BasePart")
 			then cam.CFrame
 			elseif cam:IsA("Attachment") then cam.WorldCFrame
@@ -737,7 +747,10 @@ local function realKit(): Kit?
 			forward = { cf.LookVector.X, cf.LookVector.Y, cf.LookVector.Z },
 			fov = if typeof(fov) == "number"
 				then fov
-				else ShopKitContract.TEMP_LAYOUT.cameras[key].fov,
+				else (
+					ShopKitContract.TEMP_LAYOUT.cameras[key]
+					or ShopKitContract.TEMP_LAYOUT.cameras.main
+				).fov,
 		}
 	end
 	local packs: { [string]: Model } = {}
@@ -749,7 +762,8 @@ local function realKit(): Kit?
 		room = world("SHOP_Room"),
 		counter = world("SHOP_Counter"),
 		tray = world("SHOP_PackTray"),
-		stage = piece("SHOP_Stage"),
+		stage = world("SHOP_Stage"),
+		stageStand = world("SHOP_Stage"):GetPivot().Position + STAGE_STAND,
 		single = piece("SHOP_Coin_Single"),
 		packs = packs,
 		anchors = anchors,

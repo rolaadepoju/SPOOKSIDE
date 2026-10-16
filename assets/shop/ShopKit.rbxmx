@@ -66,7 +66,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					</Vector3>
 					<token name="ModelStreamingMode">0</token>
 					<bool name="NeedsPivotMigration">false</bool>
-					<Ref name="PrimaryPart">RBXB8DE6A670DEE41F8BA1988F4980B0704</Ref>
+					<Ref name="PrimaryPart">null</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
@@ -598,7 +598,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					</Vector3>
 					<token name="ModelStreamingMode">0</token>
 					<bool name="NeedsPivotMigration">false</bool>
-					<Ref name="PrimaryPart">RBX4676517A752944D7835DBC8CC026747D</Ref>
+					<Ref name="PrimaryPart">null</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
@@ -1130,7 +1130,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					</Vector3>
 					<token name="ModelStreamingMode">0</token>
 					<bool name="NeedsPivotMigration">false</bool>
-					<Ref name="PrimaryPart">RBXFDAB95A43F5D4FEBB367C6D45E4A0E6B</Ref>
+					<Ref name="PrimaryPart">null</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
@@ -1662,7 +1662,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					</Vector3>
 					<token name="ModelStreamingMode">0</token>
 					<bool name="NeedsPivotMigration">false</bool>
-					<Ref name="PrimaryPart">RBX5D5F4D69991E4DCE9FC6747049994120</Ref>
+					<Ref name="PrimaryPart">null</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
@@ -1866,7 +1866,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					</Vector3>
 					<token name="ModelStreamingMode">0</token>
 					<bool name="NeedsPivotMigration">false</bool>
-					<Ref name="PrimaryPart">RBXFA66C8BE81FE4586A66B5716CB7587C7</Ref>
+					<Ref name="PrimaryPart">null</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
@@ -2398,7 +2398,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					</Vector3>
 					<token name="ModelStreamingMode">0</token>
 					<bool name="NeedsPivotMigration">false</bool>
-					<Ref name="PrimaryPart">RBXA74A8193BA6B46F39F2B347B2A7A8DD3</Ref>
+					<Ref name="PrimaryPart">null</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
@@ -2930,7 +2930,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					</Vector3>
 					<token name="ModelStreamingMode">0</token>
 					<bool name="NeedsPivotMigration">false</bool>
-					<Ref name="PrimaryPart">RBXCD9F0746ADCD48368107E9832DDC5902</Ref>
+					<Ref name="PrimaryPart">null</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>-10.5</X><Y>0</Y><Z>9.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
@@ -3265,7 +3265,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					</Vector3>
 					<token name="ModelStreamingMode">0</token>
 					<bool name="NeedsPivotMigration">false</bool>
-					<Ref name="PrimaryPart">RBX4B48989945244D6DA28395160B21E3CA</Ref>
+					<Ref name="PrimaryPart">null</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>-10.5</X><Y>2.05</Y><Z>6.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
@@ -4289,7 +4289,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					</Vector3>
 					<token name="ModelStreamingMode">0</token>
 					<bool name="NeedsPivotMigration">false</bool>
-					<Ref name="PrimaryPart">RBX6C593454AD234FC18B97712447F0F7C2</Ref>
+					<Ref name="PrimaryPart">null</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
@@ -5214,7 +5214,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					</Vector3>
 					<token name="ModelStreamingMode">0</token>
 					<bool name="NeedsPivotMigration">false</bool>
-					<Ref name="PrimaryPart">RBXA1ECA58B35514481895298C15D690046</Ref>
+					<Ref name="PrimaryPart">null</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>8</X><Y>0</Y><Z>6.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
@@ -5549,7 +5549,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					</Vector3>
 					<token name="ModelStreamingMode">0</token>
 					<bool name="NeedsPivotMigration">false</bool>
-					<Ref name="PrimaryPart">RBXF23303FED9CA4AA7BB3475688A82A90C</Ref>
+					<Ref name="PrimaryPart">null</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
@@ -7065,7 +7065,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					</Vector3>
 					<token name="ModelStreamingMode">0</token>
 					<bool name="NeedsPivotMigration">false</bool>
-					<Ref name="PrimaryPart">RBX22FDBC9ACDC84F0F9FF73601217F9C03</Ref>
+					<Ref name="PrimaryPart">null</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
@@ -7269,7 +7269,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					</Vector3>
 					<token name="ModelStreamingMode">0</token>
 					<bool name="NeedsPivotMigration">false</bool>
-					<Ref name="PrimaryPart">RBXC17EEEE7657B4FEC9A025E0F85CB2D51</Ref>
+					<Ref name="PrimaryPart">null</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
@@ -8482,20 +8482,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					<float name="BottomParamB">0.5</float>
 					<token name="BottomSurface">4</token>
 					<token name="BottomSurfaceInput">0</token>
-					<CoordinateFrame name="CFrame">
-						<X>5</X>
-						<Y>5.19999981</Y>
-						<Z>-3</Z>
-						<R00>-0.953582764</R00>
-						<R01>0.0419056267</R01>
-						<R02>-0.298201323</R02>
-						<R10>0</R10>
-						<R11>0.990269959</R11>
-						<R12>0.139160603</R12>
-						<R20>0.301131397</R20>
-						<R21>0.132701159</R21>
-						<R22>-0.944304168</R22>
-					</CoordinateFrame>
+					<CoordinateFrame name="CFrame"><X>4.2</X><Y>6.6</Y><Z>-7.2</Z><R00>-0.952101</R00><R01>0.042097</R01><R02>-0.302873</R02><R10>0</R10><R11>0.990478</R11><R12>0.137669</R12><R20>0.305784</R20><R21>0.131075</R21><R22>-0.943035</R22></CoordinateFrame>
 					<bool name="CanCollide">false</bool>
 					<bool name="CanQuery">false</bool>
 					<bool name="CanTouch">false</bool>

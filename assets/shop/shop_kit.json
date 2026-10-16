@@ -49,14 +49,14 @@
     "CameraMain": {
       "landing": {
         "position": [
-          2.0,
-          8.0,
-          -9.0
+          2,
+          8,
+          -9
         ],
         "lookAt": [
           -0.5,
           4.6,
-          10.0
+          10
         ],
         "fov": 60
       },
@@ -68,8 +68,8 @@
         ],
         "lookAt": [
           -10.5,
-          5.0,
-          10.0
+          5,
+          10
         ],
         "fov": 32,
         "for": [
@@ -81,12 +81,12 @@
         "position": [
           -10.5,
           7.4,
-          -1.0
+          -1
         ],
         "lookAt": [
           -10.5,
-          5.0,
-          10.0
+          5,
+          10
         ],
         "fov": 48,
         "for": [
@@ -97,29 +97,30 @@
       },
       "stage": {
         "position": [
-          5.0,
-          5.2,
-          -3.0
+          4.2,
+          6.6,
+          -7.2
         ],
         "lookAt": [
-          8.0,
-          3.8,
+          8.6,
+          4.6,
           6.5
         ],
-        "fov": 44
+        "fov": 44,
+        "tuned": "2026-10-16 in Studio: frames the whole monster on the dais with the moon window behind"
       }
     },
     "CameraPhone": {
       "landing": {
         "position": [
-          1.0,
-          8.0,
-          -9.0
+          1,
+          8,
+          -9
         ],
         "lookAt": [
           -1.5,
           4.6,
-          10.0
+          10
         ],
         "fov": 60
       },
@@ -131,8 +132,8 @@
         ],
         "lookAt": [
           -12.1,
-          5.0,
-          10.0
+          5,
+          10
         ],
         "fov": 32,
         "for": [
@@ -148,8 +149,8 @@
         ],
         "lookAt": [
           -12.8,
-          4.0,
-          10.0
+          4,
+          10
         ],
         "fov": 48,
         "for": [
@@ -163,18 +164,18 @@
     "heroAnchorRoom": [
       -10.5,
       3.8,
-      10.0
+      10
     ]
   },
   "layoutInRoom": {
     "SHOP_Counter": [
       -10.5,
-      0.0,
+      0,
       9.5
     ],
     "SHOP_Stage": [
-      8.0,
-      0.0,
+      8,
+      0,
       6.5
     ],
     "SHOP_PackTray": [
@@ -185,7 +186,7 @@
     "heroPack": [
       -10.5,
       3.8,
-      10.0
+      10
     ],
     "TagRail": "screen-attached: parent to the camera rig (suggested width 30-36% of the frame; a swipe strip on phone)",
     "Ticket": "screen-attached over the lower right (centred on phone); SHOP_WaxSeal sits on its seal stub (anchor SealStub)"
@@ -205,9 +206,9 @@
             0.97
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             -0.014,
@@ -239,9 +240,9 @@
             1.27
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             0.569,
@@ -267,9 +268,9 @@
             0.13
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             0.232,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -285,9 +286,9 @@
             2.28
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             -1.032,
@@ -326,9 +327,9 @@
             2.16
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             0.708,
@@ -372,9 +373,9 @@
             2.19
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             -0.892,
@@ -413,12 +414,12 @@
             2.66
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             1.001,
             0.036
           ],
@@ -436,7 +437,7 @@
             2.19
           ],
           "originFromPivot": [
-            -0.0,
+            0,
             1.5,
             1.2
           ],
@@ -459,9 +460,9 @@
             3.65
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             -1.156,
@@ -476,7 +477,7 @@
       },
       "anchors": {
         "Mouth": [
-          0.0,
+          0,
           1.8,
           0.1
         ]
@@ -501,9 +502,9 @@
             3.54
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             0.752,
@@ -547,9 +548,9 @@
             3.9
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             -1.657,
@@ -588,12 +589,12 @@
             3.9
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             1.446,
             0.3
           ],
@@ -611,7 +612,7 @@
             1.96
           ],
           "originFromPivot": [
-            -0.0,
+            0,
             2.4,
             1.95
           ],
@@ -634,9 +635,9 @@
             5.54
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             -0.196,
@@ -651,7 +652,7 @@
       },
       "anchors": {
         "Mouth": [
-          0.0,
+          0,
           2.8,
           0.3
         ]
@@ -676,12 +677,12 @@
             6.39
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             2.465,
             -0.745
           ],
@@ -699,9 +700,9 @@
             1.79
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             -0.008,
@@ -716,17 +717,17 @@
       },
       "anchors": {
         "HeroAnchor": [
-          -0.0,
+          0,
           3.8,
           0.5
         ],
         "TrayAnchor": [
-          -0.0,
+          0,
           2.05,
-          -3.0
+          -3
         ],
         "BellAnchor": [
-          5.0,
+          5,
           4.4,
           1.2
         ]
@@ -741,7 +742,7 @@
       },
       "placementInRoom": [
         -10.5,
-        0.0,
+        0,
         9.5
       ]
     },
@@ -759,14 +760,14 @@
             1.76
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             0.551,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -784,12 +785,12 @@
           "originFromPivot": [
             4.2,
             0.46,
-            0.0
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             0.138,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -807,12 +808,12 @@
           "originFromPivot": [
             2.1,
             0.46,
-            0.0
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             0.138,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -828,14 +829,14 @@
             1.76
           ],
           "originFromPivot": [
-            -0.0,
+            0,
             0.46,
-            0.0
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             0.138,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -853,12 +854,12 @@
           "originFromPivot": [
             -2.1,
             0.46,
-            0.0
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             0.138,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -876,12 +877,12 @@
           "originFromPivot": [
             -4.2,
             0.46,
-            0.0
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             0.138,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -893,27 +894,27 @@
         "Slot1": [
           4.2,
           0.74,
-          0.0
+          0
         ],
         "Slot2": [
           2.1,
           0.74,
-          0.0
+          0
         ],
         "Slot3": [
-          -0.0,
+          0,
           0.74,
-          0.0
+          0
         ],
         "Slot4": [
           -2.1,
           0.74,
-          0.0
+          0
         ],
         "Slot5": [
           -4.2,
           0.74,
-          0.0
+          0
         ]
       },
       "meta": {
@@ -935,14 +936,14 @@
             0.34
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             0.524,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -959,13 +960,13 @@
           ],
           "originFromPivot": [
             5.68,
-            -0.0,
+            0,
             -0.05
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             -0.53,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -982,13 +983,13 @@
           ],
           "originFromPivot": [
             3.8,
-            -0.0,
+            0,
             -0.05
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             -0.53,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -1005,13 +1006,13 @@
           ],
           "originFromPivot": [
             2.195,
-            -0.0,
+            0,
             -0.05
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             -0.53,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -1022,19 +1023,19 @@
           "triangles": 52,
           "budget": 120,
           "sizeStuds": [
-            2.0,
+            2,
             1.06,
             0.08
           ],
           "originFromPivot": [
             0.44,
-            -0.0,
+            0,
             -0.05
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             -0.53,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -1051,13 +1052,13 @@
           ],
           "originFromPivot": [
             -1.415,
-            -0.0,
+            0,
             -0.05
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             -0.53,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -1074,13 +1075,13 @@
           ],
           "originFromPivot": [
             -2.995,
-            -0.0,
+            0,
             -0.05
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             -0.53,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -1097,13 +1098,13 @@
           ],
           "originFromPivot": [
             -4.575,
-            -0.0,
+            0,
             -0.05
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             -0.53,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -1120,13 +1121,13 @@
           ],
           "originFromPivot": [
             -5.98,
-            -0.0,
+            0,
             -0.05
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             -0.53,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -1137,42 +1138,42 @@
       "anchors": {
         "Tag1": [
           5.68,
-          0.0,
+          0,
           -0.05
         ],
         "Tag2": [
           3.8,
-          0.0,
+          0,
           -0.05
         ],
         "Tag3": [
           2.195,
-          0.0,
+          0,
           -0.05
         ],
         "Tag4": [
           0.44,
-          0.0,
+          0,
           -0.05
         ],
         "Tag5": [
           -1.415,
-          0.0,
+          0,
           -0.05
         ],
         "Tag6": [
           -2.995,
-          0.0,
+          0,
           -0.05
         ],
         "Tag7": [
           -4.575,
-          0.0,
+          0,
           -0.05
         ],
         "Tag8": [
           -5.98,
-          0.0,
+          0,
           -0.05
         ]
       },
@@ -1194,13 +1195,13 @@
             "label": "SKINS",
             "centreX": -2.195,
             "widthStuds": 1.15,
-            "leanDeg": -2.0
+            "leanDeg": -2
           },
           {
             "label": "ANIMATIONS",
             "centreX": -0.44,
-            "widthStuds": 2.0,
-            "leanDeg": 3.0
+            "widthStuds": 2,
+            "leanDeg": 3
           },
           {
             "label": "EMOTES",
@@ -1212,13 +1213,13 @@
             "label": "PROFILE",
             "centreX": 2.995,
             "widthStuds": 1.45,
-            "leanDeg": 2.0
+            "leanDeg": 2
           },
           {
             "label": "CRATES",
             "centreX": 4.575,
             "widthStuds": 1.35,
-            "leanDeg": -3.0
+            "leanDeg": -3
           },
           {
             "label": "COINS",
@@ -1227,7 +1228,7 @@
             "leanDeg": 1.5
           }
         ],
-        "railLength": 12.0,
+        "railLength": 12,
         "tagHeight": 0.78
       }
     },
@@ -1245,13 +1246,13 @@
             0.12
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
-            0.0,
+            0,
+            0,
             0.017
           ],
           "nonManifoldEdges": 0,
@@ -1263,17 +1264,17 @@
       "anchors": {
         "PriceStub": [
           1.3,
-          0.0,
+          0,
           -0.06
         ],
         "SealStub": [
           -2.8,
-          0.0,
+          0,
           -0.06
         ],
         "Perforation": [
           -1.1,
-          0.0,
+          0,
           -0.06
         ]
       },
@@ -1299,9 +1300,9 @@
             0.3
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             0.021,
@@ -1316,8 +1317,8 @@
       },
       "anchors": {
         "Face": [
-          0.0,
-          0.0,
+          0,
+          0,
           -0.2
         ]
       },
@@ -1339,12 +1340,12 @@
             11.7
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             1.225,
             -0.551
           ],
@@ -1362,9 +1363,9 @@
             0.22
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             -0.006,
@@ -1379,13 +1380,13 @@
       },
       "anchors": {
         "StandPoint": [
-          0.0,
+          0,
           1.06,
-          0.0
+          0
         ],
         "RopeFront": [
-          0.0,
-          2.0,
+          0,
+          2,
           -5.2
         ]
       },
@@ -1394,8 +1395,8 @@
         "topHeight": 1.06
       },
       "placementInRoom": [
-        8.0,
-        0.0,
+        8,
+        0,
         6.5
       ]
     },
@@ -1413,12 +1414,12 @@
             27.4
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             6.986,
             3.5
           ],
@@ -1432,13 +1433,13 @@
           "budget": 120,
           "sizeStuds": [
             2.95,
-            3.0,
+            3,
             0.1
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             7.4,
@@ -1454,17 +1455,17 @@
           "triangles": 48,
           "budget": 120,
           "sizeStuds": [
-            7.0,
+            7,
             9.5,
             0.12
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            8.0,
+            8,
             8.75,
             16.66
           ],
@@ -1482,12 +1483,12 @@
             12.41
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             8.351,
             9.057
           ],
@@ -1499,28 +1500,28 @@
       },
       "anchors": {
         "WindowCentre": [
-          8.0,
+          8,
           8.5,
           16.6
         ],
         "MoonLight": [
-          8.0,
-          9.0,
-          19.0
+          8,
+          9,
+          19
         ]
       },
       "meta": {
         "size": [
-          44.0,
-          14.0,
-          25.0
+          44,
+          14,
+          25
         ],
         "note": "open front (camera side); the floor centre is the pivot"
       },
       "placementInRoom": [
-        0.0,
-        0.0,
-        0.0
+        0,
+        0,
+        0
       ]
     },
     "SHOP_Room_Shelves": {
@@ -1537,9 +1538,9 @@
             10.7
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             0.8,
@@ -1557,9 +1558,9 @@
         "note": "crooked shelving with small props, in room space (pivot = the room's)"
       },
       "placementInRoom": [
-        0.0,
-        0.0,
-        0.0
+        0,
+        0,
+        0
       ]
     },
     "SHOP_Room_Drapes": {
@@ -1576,9 +1577,9 @@
             14.37
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             1.25,
@@ -1598,28 +1599,28 @@
           6.5
         ],
         "LanternLight2": [
-          -7.0,
+          -7,
           10.8,
-          2.0
+          2
         ],
         "LanternLight3": [
-          -15.0,
+          -15,
           10.3,
-          11.0
+          11
         ],
         "LanternLight4": [
           17.5,
           10.6,
-          2.0
+          2
         ]
       },
       "meta": {
         "note": "window drapes, swag and four hanging paper lanterns, in room space"
       },
       "placementInRoom": [
-        0.0,
-        0.0,
-        0.0
+        0,
+        0,
+        0
       ]
     }
   },

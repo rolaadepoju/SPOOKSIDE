@@ -45,6 +45,7 @@ local ShopScenePresenter = {}
 local C = ShopTempKit.COLORS
 local EMOTE_PAUSE = 1.4 -- seconds between two plays of the hero emote
 local EMOTE_LEAD = 0.45 -- seconds after the monster lands before the first play
+local FIGURE_TURN = 0.25 -- radians the stage figure turns from facing the camera square on
 local warned: { [string]: boolean } = {}
 
 local function warnOnce(key: string, message: string)
@@ -239,9 +240,15 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 	local heroAt = kit.anchors.HeroAnchor
 	local stageModel = kit.stage:Clone()
 	dress(stageModel)
-	stageModel:PivotTo(CFrame.new(heroAt))
-	local _, stageSize = stageModel:GetBoundingBox()
-	local stageTop = heroAt.Y + stageSize.Y
+	-- The greybox stage is put on the HeroAnchor; the authored one stays on its own dais.
+	local standAt: Vector3
+	if kit.stageStand then
+		standAt = kit.stageStand
+	else
+		stageModel:PivotTo(CFrame.new(heroAt))
+		local _, stageSize = stageModel:GetBoundingBox()
+		standAt = Vector3.new(heroAt.X, heroAt.Y + stageSize.Y, heroAt.Z)
+	end
 
 	-- A pack's hero scale (so its height is the contract's), measured once per pack.
 	local heroScale: { [string]: number } = {}
@@ -663,13 +670,35 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 			end
 		end
 		copy.Parent = world
-		local box, size = copy:GetBoundingBox()
-		local bottom = box.Position - Vector3.new(0, size.Y / 2, 0)
-		local stand = Vector3.new(heroAt.X, stageTop, heroAt.Z)
-		copy:PivotTo(CFrame.new(stand - bottom) * copy:GetPivot())
-		-- Faces the camera, a little turned.
-		local turn = CFrame.new(stand) * CFrame.Angles(0, math.pi - 0.2, 0) * CFrame.new(-stand)
-		copy:PivotTo(turn * copy:GetPivot())
+		local stand = standAt
+		-- Over the stand point first (the box centre), then faces this hero's camera, a little
+		-- turned: the skin's front is its pivot's LookVector.
+		local box = copy:GetBoundingBox()
+		copy:PivotTo(
+			CFrame.new(Vector3.new(stand.X - box.Position.X, 0, stand.Z - box.Position.Z))
+				* copy:GetPivot()
+		)
+		local eye = cameraGoal(target).Position
+		local toEye = Vector3.new(eye.X - stand.X, 0, eye.Z - stand.Z)
+		if toEye.Magnitude > 1e-3 then
+			local look = copy:GetPivot().LookVector
+			local current = math.atan2(-look.X, -look.Z)
+			local wanted = math.atan2(-toEye.X, -toEye.Z) - FIGURE_TURN
+			local turn = CFrame.new(stand)
+				* CFrame.Angles(0, wanted - current, 0)
+				* CFrame.new(-stand)
+			copy:PivotTo(turn * copy:GetPivot())
+		end
+		-- Feet on the stand: the lowest visible part (the hidden RootPart hangs below the feet).
+		local lowest = math.huge
+		for _, d in copy:GetDescendants() do
+			if d:IsA("BasePart") and d ~= root then
+				lowest = math.min(lowest, d.Position.Y - d.Size.Y / 2)
+			end
+		end
+		if lowest < math.huge then
+			copy:PivotTo(CFrame.new(0, stand.Y - lowest, 0) * copy:GetPivot())
+		end
 		if root and root:IsA("BasePart") then
 			root.Transparency = 1
 		end

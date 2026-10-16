@@ -492,6 +492,11 @@ function ShopSceneView.cameraForComposition(
 	local base = if phone then set.phone else set.main
 	local layout = ShopKitContract.TEMP_LAYOUT
 	if hero.framing == "stage" then
+		-- An authored kit frames its stage with its own camera (CameraStage).
+		local stage = set.stage
+		if stage then
+			return stage
+		end
 		local a = layout.stageAdjust
 		return ShopKitContract.adjusted(base, a.dolly, a.pitch, a.lift)
 	end

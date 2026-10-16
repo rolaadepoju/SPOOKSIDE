@@ -7,7 +7,10 @@
 //     the contract records (parts.SHOP_Room.boundsCentreFromPartOrigin; its pivot is the room's). Each MeshPart is scaled by 100 about its piece pivot and moved so the
 //     piece pivot sits at the contract's layoutInRoom position (the room, packs, rail, ticket and
 //     seal at the origin). The anchor and camera Parts were authored in room space and are kept.
-//   * Each piece Model gets an explicit WorldPivot at its pivot (packs: the middle of the base).
+//   * Each piece Model gets an explicit WorldPivot at its pivot (packs: the middle of the base), and
+//     its PrimaryPart is cleared: the importer set one whose PivotOffset is rotated 90 degrees about X
+//     (and still at import scale), which overrides the WorldPivot, so any PivotTo/ScaleTo turned the
+//     piece (the stage dais stood up as an 11.7-stud arch in Studio).
 //   * Every atlas part gets the CS_KitAtlas2 SurfaceAppearance (copied from the Crooked Suburb
 //     kit2, already uploaded and RolaWorks-owned); the plain parts (flames, moon, moon glass) stay
 //     material-free for the presenter to tint.
@@ -80,6 +83,19 @@ function pivotXml(p) {
 
 const check = process.argv.includes("--check");
 let xml = fs.readFileSync(KIT, "utf8");
+
+// The piece Models must pivot on their WorldPivot, never on an importer PrimaryPart. Idempotent.
+const PRIMARY_REF = /<Ref name="PrimaryPart">RBX[0-9A-Fa-f]+<\/Ref>/g;
+const primaryRefs = (xml.match(PRIMARY_REF) || []).length;
+if (primaryRefs > 0) {
+	if (check) {
+		console.error(`[normalize-shop-kit] ${primaryRefs} piece Models still have a PrimaryPart`);
+		process.exit(1);
+	}
+	xml = xml.replace(PRIMARY_REF, '<Ref name="PrimaryPart">null</Ref>');
+	fs.writeFileSync(KIT, xml);
+	console.log(`[normalize-shop-kit] cleared ${primaryRefs} importer PrimaryPart refs`);
+}
 
 // Already normalized?
 const roomPart = xml.match(/<Item class="MeshPart"(?:(?!<Item class=)[\s\S])*?<string name="Name">SHOP_Room<\/string>/);
