@@ -535,7 +535,11 @@ for (const name of DENSE) {
 			.map((a) => String(a.id)),
 	);
 	for (const a of manifest.animations ?? []) owned.add(String(a.id));
-	const referencing = [template, join(root, "src/client/Presentation/Monsters/Vampire.luau")];
+	const referencing = [
+		template,
+		join(root, "src/client/Presentation/Monsters/Vampire.luau"),
+		join(root, "src/client/Presentation/EmoteClips.luau"),
+	];
 	for (const file of referencing) {
 		const ids = new Set([...readFileSync(file, "utf8").matchAll(/rbxassetid:\/\/(\d+)/g)].map((m) => m[1]));
 		for (const id of ids) {
