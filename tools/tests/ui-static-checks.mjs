@@ -441,7 +441,7 @@ for (const name of DENSE) {
 		const names = new Set();
 		try {
 			const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-			for (const key of ["pieces", "anchors"]) {
+			for (const key of ["pieces", "anchors", "cameras"]) {
 				const value = manifest[key];
 				if (Array.isArray(value)) value.forEach((v) => names.add(typeof v === "string" ? v : v?.name));
 				else if (value && typeof value === "object") Object.keys(value).forEach((k) => names.add(k));
