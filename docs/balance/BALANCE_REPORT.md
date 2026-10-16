@@ -22,21 +22,21 @@ Ranges are PLAYTEST TARGETS. Cells show the median with the P10–P90 spread.
 | Level 10, casual, day | ≤ 35 | 20 (15–29) | ok |
 | First alternative attack, regular, day | 3–10 | 4 (3–6) | ok |
 | First alternative attack, casual, day | ≤ 35 | 18 (13–27) | ok |
-| Battle Pass completion, regular, day (season 56) | 40–56 | 47 (42–51) | ok |
-| Battle Pass tier at season end, casual (of 50) | ≥ 15 | 19 (15–25) | ok |
+| Battle Pass completion, regular, day (season 56) | 40–56 | 47 (42–49), 1/24 never | ok |
+| Battle Pass tier at season end, casual (of 50) | ≥ 15 | 20 (15–25) | ok |
 | Battle Pass completion, grinder, day | ≥ 10 | 18 (17–19) | ok |
-| Coins from matches, regular | ≥ 40% | 45% | ok |
+| Coins from matches, regular | ≥ 40% | 46% | ok |
 | Winner ÷ genuine last place, XP per match | 1.5–4× | 3.07× | ok |
 | Bottom-quartile genuine players below full engagement | ≤ 20% | 17% | ok |
 | AFK in matches: XP/hour vs legitimate | ≤ 10% | 1% | ok |
 | Custom game farmer: XP/hour vs legitimate | ≤ 10% | 1% | ok |
 | Playtime farmer (Hub idle with anti-AFK): XP/hour vs legitimate | ≤ 10% | 0% | ok |
 | Minimum-motion farmer: XP/hour vs legitimate | ≤ 50% | 30% | ok |
-| Join-in-progress sniper: XP/hour vs legitimate | ≤ 100% | 85% | ok |
+| Join-in-progress sniper: XP/hour vs legitimate | ≤ 100% | 86% | ok |
 | Ranked: skill ↔ RP rank correlation (Spearman) | ≥ 0.6 | 0.83 | ok |
 | Ranked: AFK probe RP after a season | 0 | 0 | ok |
 | Nightmare: 1st / 2nd / 3rd / 9th / 16th net RP | ≥30 / >0 / >0 / <0 / <0 | 46 / 34 / 26 / -14 / -54 | ok |
-| Grinder unspent Coins at season end | ≤ 20,000 | 50483 | **FLAG** |
+| Grinder unspent Coins at season end | ≤ 20,000 | 53071 | **FLAG** |
 
 ## Progression by archetype (56-day season, 24 players each)
 
@@ -44,15 +44,15 @@ Medians. L5/L10 in matches and minutes or days; attacks are the hypothetical ear
 
 | Archetype | L5 matches | L5 min | L10 matches | L10 day | 1st alt day | 2nd alt day | Pass | Best Mastery | Coins earned | Coins/h | Hours |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Casual | 9 | 53 | 41 | 20 | 18 | 40 | tier 19 | 6 | 8343 | 718 | 11.6 |
-| Engaged | 7 | 39 | 43 | 3 | 2 | 6 | day 29 | 11 | 49592 | 529 | 94.9 |
-| Grinder | 7 | 39 | 44 | 2 | 2 | 2 | day 18 | 11 | 102483 | 426 | 238.7 |
-| High skill | 6 | 34 | 32 | 3 | 2 | 9 | day 39 | 11 | 34417 | 686 | 51.1 |
-| Mixed Casual + Ranked | 8 | 45 | 42 | 6 | 11 | 11 | day 48 | 7 | 25452 | 644 | 39.5 |
-| New / beginner | 12 | 69 | 51 | 21 | 17 | 46 | tier 14 | 6 | 7524 | 583 | 13.3 |
-| Regular with Premium + group | 8 | 48 | 42 | 6 | 5 | 11 | day 47 | 10 | 28357 | 648 | 44.5 |
-| Ranked-focused | 8 | 45 | 41 | 4 | 3 | 10 | day 41 | 11 | 30640 | 596 | 51.3 |
-| Regular | 9 | 50 | 43 | 5 | 4 | 12 | day 47 | 10 | 27160 | 641 | 43.0 |
+| Casual | 9 | 53 | 41 | 20 | 18 | 40 | tier 20 | 6 | 8766 | 737 | 11.8 |
+| Engaged | 7 | 39 | 43 | 3 | 2 | 6 | day 28 | 11 | 52329 | 541 | 96.5 |
+| Grinder | 7 | 39 | 44 | 2 | 2 | 2 | day 18 | 11 | 105071 | 439 | 237.3 |
+| High skill | 6 | 34 | 32 | 3 | 2 | 9 | day 37 | 11 | 34966 | 694 | 50.5 |
+| Mixed Casual + Ranked | 8 | 45 | 42 | 6 | 11 | 11 | day 47 | 8 | 27396 | 663 | 42.6 |
+| New / beginner | 12 | 69 | 52 | 23 | 17 | 44 | tier 14 | 6 | 7373 | 608 | 12.1 |
+| Regular with Premium + group | 8 | 48 | 42 | 6 | 5 | 11 | day 47 | 10 | 29089 | 668 | 43.7 |
+| Ranked-focused | 8 | 45 | 40 | 5 | 3 | 10 | day 42 | 11 | 31006 | 610 | 51.3 |
+| Regular | 9 | 50 | 43 | 5 | 4 | 12 | day 47 | 10 | 28204 | 658 | 42.9 |
 
 ## Population percentiles (P10 / P25 / P50 / P75 / P90)
 
@@ -60,10 +60,10 @@ Medians. L5/L10 in matches and minutes or days; attacks are the hypothetical ear
 
 |  | Level | Coins earned | Best Mastery | Pass tier | Alt attacks | Hours played |
 | --- | --- | --- | --- | --- | --- | --- |
-| Day 1 | 2 / 3 / 4 / 6 / 7 | 261 / 395 / 717 / 1123 / 1428 | 1 / 1 / 2 / 2 / 3 | 0 / 0 / 2 / 3 / 4 | 0 / 0 / 0 / 0 / 0 | 0.4 / 0.6 / 0.9 / 1.1 / 1.7 |
-| Day 7 | 5 / 6 / 7 / 12 / 17 | 861 / 1236 / 2098 / 4576 / 7157 | 2 / 2 / 3 / 6 / 7 | 1 / 3 / 5 / 11 / 14 | 0 / 0 / 0 / 1 / 2 | 1.2 / 1.8 / 2.9 / 6.7 / 12.1 |
-| Day 30 | 8 / 11 / 14 / 26 / 38 | 2682 / 4092 / 6803 / 16802 / 27518 | 4 / 4 / 6 / 10 / 10 | 5 / 9 / 15 / 36 / 50 | 1 / 1 / 2 / 5 / 8 | 4.2 / 6.1 / 9.6 / 26.4 / 52.3 |
-| Day 56 | 12 / 15 / 20 / 38 / 59 | 4511 / 7213 / 11915 / 30594 / 50380 | 5 / 6 / 7 / 11 / 11 | 9 / 15 / 27 / 50 / 50 | 1 / 2 / 3 / 8 / 11 | 7.5 / 11.4 / 17.6 / 49.1 / 95.9 |
+| Day 1 | 2 / 3 / 4 / 6 / 7 | 273 / 407 / 728 / 1135 / 1452 | 1 / 1 / 2 / 2 / 3 | 0 / 0 / 2 / 3 / 4 | 0 / 0 / 0 / 0 / 0 | 0.4 / 0.6 / 0.9 / 1.1 / 1.7 |
+| Day 7 | 5 / 6 / 7 / 12 / 17 | 867 / 1273 / 2136 / 4660 / 7332 | 2 / 2 / 3 / 5 / 7 | 1 / 3 / 5 / 10 / 14 | 0 / 0 / 0 / 1 / 2 | 1.2 / 1.8 / 2.9 / 6.5 / 12.2 |
+| Day 30 | 8 / 11 / 14 / 26 / 37 | 2765 / 4211 / 7050 / 16904 / 28131 | 4 / 4 / 6 / 9 / 10 | 5 / 9 / 15 / 36 / 50 | 1 / 1 / 2 / 5 / 8 | 4.2 / 6.1 / 9.7 / 26.6 / 50.5 |
+| Day 56 | 12 / 15 / 20 / 38 / 59 | 4646 / 7518 / 12145 / 31481 / 51536 | 5 / 6 / 7 / 11 / 11 | 9 / 15 / 27 / 50 / 50 | 1 / 2 / 3 / 8 / 11 | 7.5 / 11.4 / 17.6 / 49.1 / 92.7 |
 
 ## Reward-source budget (share of season Coins, %)
 
@@ -71,17 +71,17 @@ Match = participation base + placement + objective. A non-match source above 30%
 
 | Archetype | Match base | Placement | Objective | Daily | Playtime | Daily ch. | Weekly ch. | Pass free | Premium | Group |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Casual | 25 | 6 | 5 | 13 | 13 | 11 | 22 | 4 | 0 | 0 |
-| Engaged | 37 | 12 | 9 | 6 | 13 | 12 | 8 | 2 | 0 | 0 |
-| Grinder | 46 | 17 | 12 | 3 | 10 | 7 | 4 | 1 | 0 | 0 |
-| High skill | 27 | 15 | 10 | 7 | 13 | 14 | 12 | 3 | 0 | 0 |
-| Mixed Casual + Ranked | 29 | 9 | 7 | 8 | 14 | 14 | 15 | 4 | 0 | 0 |
-| New / beginner | 30 | 5 | 5 | 14 | 15 | 10 | 18 | 3 | 0 | 0 |
-| Regular with Premium + group | 30 | 8 | 6 | 9 | 14 | 13 | 14 | 4 | 1 | 1 |
-| Ranked-focused | 30 | 10 | 8 | 8 | 14 | 13 | 13 | 3 | 0 | 0 |
-| Regular | 30 | 8 | 7 | 9 | 15 | 14 | 14 | 4 | 0 | 0 |
+| Casual | 27 | 6 | 5 | 13 | 12 | 11 | 21 | 4 | 0 | 0 |
+| Engaged | 40 | 11 | 9 | 6 | 13 | 12 | 8 | 2 | 0 | 0 |
+| Grinder | 49 | 15 | 12 | 3 | 9 | 7 | 4 | 1 | 0 | 0 |
+| High skill | 30 | 13 | 10 | 7 | 13 | 13 | 11 | 3 | 0 | 0 |
+| Mixed Casual + Ranked | 32 | 8 | 7 | 8 | 14 | 14 | 14 | 4 | 0 | 0 |
+| New / beginner | 33 | 4 | 5 | 14 | 14 | 9 | 18 | 3 | 0 | 0 |
+| Regular with Premium + group | 32 | 7 | 6 | 8 | 14 | 13 | 14 | 3 | 1 | 1 |
+| Ranked-focused | 33 | 9 | 8 | 8 | 14 | 13 | 12 | 3 | 0 | 0 |
+| Regular | 33 | 7 | 6 | 9 | 14 | 13 | 14 | 4 | 0 | 0 |
 
-XP shares (regular): daily 3%, dailyChallenge 10%, matchBase 45%, matchObjective 18%, matchPlacement 11%, weeklyChallenge 12%. Battle Pass XP (regular): dailyChallenge 41%, match 22%, weeklyChallenge 36%.
+XP shares (regular): daily 3%, dailyChallenge 10%, matchBase 46%, matchObjective 18%, matchPlacement 11%, weeklyChallenge 12%. Battle Pass XP (regular): dailyChallenge 41%, match 22%, weeklyChallenge 36%.
 
 ## Challenge completion (share of assigned challenges completed)
 
@@ -89,19 +89,19 @@ Dailies on play days; weeklies for weeks with play.
 
 | Archetype | Easy daily | Normal daily | Hard daily | Weekly |
 | --- | --- | --- | --- | --- |
-| Casual | 84% | 46% | 11% | 14% |
-| Engaged | 98% | 100% | 92% | 100% |
-| Grinder | 94% | 86% | 74% | 100% |
-| High skill | 83% | 100% | 89% | 95% |
-| Mixed Casual + Ranked | 99% | 93% | 46% | 81% |
-| New / beginner | 75% | 41% | 7% | 10% |
+| Casual | 83% | 46% | 11% | 14% |
+| Engaged | 98% | 100% | 91% | 100% |
+| Grinder | 95% | 89% | 76% | 100% |
+| High skill | 83% | 100% | 88% | 92% |
+| Mixed Casual + Ranked | 99% | 93% | 52% | 79% |
+| New / beginner | 75% | 40% | 7% | 9% |
 | Regular with Premium + group | 92% | 90% | 47% | 84% |
-| Ranked-focused | 83% | 97% | 64% | 90% |
-| Regular | 93% | 91% | 47% | 82% |
+| Ranked-focused | 82% | 97% | 64% | 90% |
+| Regular | 93% | 90% | 46% | 83% |
 
 ## Daily, Playtime, Premium and group
 
-- **Daily (claim-next) over 8 weeks:** every day 3440 Coins + 2000 XP (430/week); half the days 1720 Coins; one day in four 860 Coins. Missing days only delays the sequence. One mid-pack genuine match pays 28 Coins, so a week of Dailies is worth about 15 matches.
+- **Daily (claim-next) over 8 weeks:** every day 3440 Coins + 2000 XP (430/week); half the days 1720 Coins; one day in four 860 Coins. Missing days only delays the sequence. One mid-pack genuine match pays 30 Coins, so a week of Dailies is worth about 14 matches.
 - **Playtime (active official match time):** 30 min session → 45 Coins (1.50/min); 60 min session → 85 Coins (1.42/min); 120 min session → 125 Coins (1.04/min); 240 min session → 175 Coins (0.73/min). Value per minute falls with session length and stops at the last milestone.
 - **Premium:** 150 Coins a month plus a 100 welcome; for a regular player that is about 1% of a month's Coins. No RP, no stat, no attack.
 - **Group:** 250 Coins once (founding reward), not a recurring faucet.
@@ -112,12 +112,12 @@ Dailies on play days; weeklies for weeks with play.
 
 | Roster | Style | Best Mastery | Monsters with an alternative | 1st alternative day | 2nd monster's alternative day | Unspent Coins |
 | --- | --- | --- | --- | --- | --- | --- |
-| Future (12) | explore | 10 (9–10) | 2 (1–5) | 6 (4–7) | 49 (35–53), 6/16 never | 12310 |
-| Future (12) | main | 11 (10–11) | 1 (1–1) | 3 (3–5) | never (16/16) | 13372 |
-| Future (12) | rotate | 5 (4–5) | 12 (12–12) | 32 (27–36) | 33 (31–38) | 3518 |
-| Launch (4) | explore | 10 (10–10) | 4 (4–4) | 5 (3–7) | 20 (18–24) | 3396 |
-| Launch (4) | main | 11 (10–11) | 1 (1–1) | 3 (3–4) | never (16/16) | 13914 |
-| Launch (4) | rotate | 7 (7–8) | 4 (4–4) | 11 (9–16) | 11 (10–18) | 2701 |
+| Future (12) | explore | 10 (9–10) | 2 (1–5) | 6 (4–7) | 49 (35–56), 6/16 never | 13000 |
+| Future (12) | main | 11 (11–11) | 1 (1–1) | 3 (3–5) | never (16/16) | 15458 |
+| Future (12) | rotate | 5 (4–5) | 12 (12–12) | 32 (27–36) | 33 (31–38) | 4360 |
+| Launch (4) | explore | 10 (10–10) | 4 (4–4) | 5 (3–7) | 20 (16–24) | 2808 |
+| Launch (4) | main | 11 (10–11) | 1 (1–1) | 3 (3–4) | never (16/16) | 14564 |
+| Launch (4) | rotate | 7 (7–8) | 4 (4–4) | 11 (9–16) | 11 (10–18) | 3439 |
 
 ## Ranked (real RP math; 960 players, 7107 matches)
 
@@ -157,18 +157,18 @@ Median RP by skill decile:
 
 | Place | XP (mean) | Coins (mean) | Engagement (mean) |
 | --- | --- | --- | --- |
-| 1 | 197 | 60 | 1.00 |
-| 2 | 166 | 50 | 1.00 |
-| 3 | 141 | 43 | 1.00 |
+| 1 | 197 | 61 | 1.00 |
+| 2 | 166 | 48 | 1.00 |
+| 3 | 141 | 42 | 1.00 |
 | 4 | 123 | 37 | 1.00 |
-| 6 | 101 | 31 | 0.99 |
-| 8 | 86 | 27 | 0.98 |
-| 10 | 76 | 23 | 0.97 |
-| 12 | 69 | 21 | 0.95 |
-| 14 | 65 | 20 | 0.95 |
-| 16 | 64 | 20 | 0.94 |
+| 6 | 101 | 33 | 0.99 |
+| 8 | 86 | 29 | 0.98 |
+| 10 | 76 | 26 | 0.97 |
+| 12 | 69 | 23 | 0.95 |
+| 14 | 65 | 23 | 0.95 |
+| 16 | 64 | 23 | 0.94 |
 
-Winner ÷ last: 3.07× XP, 3.02× Coins. 17% of bottom-quartile genuine players fall below full engagement (NEEDS TELEMETRY: the event rates behind this are guesses).
+Winner ÷ last: 3.07× XP, 2.71× Coins. 17% of bottom-quartile genuine players fall below full engagement (NEEDS TELEMETRY: the event rates behind this are guesses).
 
 ## Farming and abuse (14 days, against a legitimate player with the same match volume)
 
@@ -177,16 +177,16 @@ Rates per hour of presence. "Legacy" is the pre-candidate placeholder economy on
 | Behaviour | XP/h vs legit | Coins/h vs legit | Legacy XP/h | Duplicate-pay anomalies |
 | --- | --- | --- | --- | --- |
 | AFK in matches | 1% | 5% | 1% | 0 |
-| Reward-claim spammer | 103% | 123% | 104% | 0 |
+| Reward-claim spammer | 102% | 123% | 106% | 0 |
 | Custom game farmer | 1% | 3% | 1% | 0 |
-| Join-in-progress sniper | 85% | 103% | 151% | 0 |
-| Minimum-motion farmer | 30% | 38% | 59% | 0 |
-| Objective avoider | 41% | 50% | 62% | 0 |
+| Join-in-progress sniper | 86% | 107% | 152% | 0 |
+| Minimum-motion farmer | 30% | 51% | 59% | 0 |
+| Objective avoider | 41% | 59% | 61% | 0 |
 | Playtime farmer (Hub idle with anti-AFK) | 0% | 2% | 1% | 0 |
-| Reconnect / retry farmer | 80% | 85% | 91% | 0 |
+| Reconnect / retry farmer | 80% | 86% | 92% | 0 |
 | Reference: legitimate, same volume | 100% | 100% | 100% | 0 |
 
-Daily rewards are a login reward by design, so AFK and Custom farmers still collect them; everything else they try pays nothing. The claim spammer's replayed claims were all refused (29015 denials; see `tests/EconomyIdempotency.spec.luau`); its per-hour rate sits near 100% only because it plays fewer matches a day than the reference, so daily-capped rewards weigh more per hour. The reconnect farmer loses the time it spent disconnected and is never paid twice.
+Daily rewards are a login reward by design, so AFK and Custom farmers still collect them; everything else they try pays nothing. The claim spammer's replayed claims were all refused (29118 denials; see `tests/EconomyIdempotency.spec.luau`); its per-hour rate sits near 100% only because it plays fewer matches a day than the reference, so daily-capped rewards weigh more per hour. The reconnect farmer loses the time it spent disconnected and is never paid twice.
 
 ## Preset comparison
 
@@ -194,11 +194,11 @@ Simulation-only presets (tools/balance/presets); production always runs the one 
 
 | Preset | L5 matches (new) | L10 matches (regular) | 1st alt day (regular) | Pass done (regular) | Casual pass tier | Coins/h (regular) |
 | --- | --- | --- | --- | --- | --- | --- |
-| **production (baseline candidate)** | 12 | 43 | 4 | 47 | 19 | 641 |
-| legacy | 12 | 39 | 3 | tier 17 | 4 | 526 |
-| conservative | 12 | 45 | 6 | 48 | 20 | 519 |
-| slow_progression | 13 | 55 | 7 | tier 44 | 15 | 632 |
-| fast_test | 3 | 7 | 2 | 2 | 50 | 628 |
+| **production (baseline candidate)** | 12 | 43 | 4 | 47 | 20 | 658 |
+| legacy | 12 | 38 | 2 | tier 18 | 4 | 642 |
+| conservative | 12 | 46 | 4 | 48 | 20 | 640 |
+| slow_progression | 13 | 55 | 7 | tier 44 | 15 | 647 |
+| fast_test | 3 | 7 | 2 | 2 | 50 | 647 |
 
 ## Launch content planning (targets vs real catalogs)
 
@@ -237,21 +237,23 @@ A planning model (tools/balance/content/LaunchContent.luau), not a launch decisi
 | AttackEconomy | TRIAL_MATCHES | EXPERIMENTAL |
 | ChallengeConfig | CLASSES | BASELINE_CANDIDATE |
 | ChallengeConfig | MONSTER_WEIGHT | BASELINE_CANDIDATE |
-| CosmeticPricing | BANDS | PLACEHOLDER |
+| CosmeticPricing | BANDS | PROPOSED |
 | CosmeticPricing | MAX_COIN_PRICE | TUNABLE |
 | MasteryConfig | CANDLES | LOCKED |
 | MasteryConfig | LEVEL_XP | BASELINE_CANDIDATE |
 | MasteryConfig | MATCH_SHARE | BASELINE_CANDIDATE |
 | MasteryConfig | REWARD_PLAN | PLACEHOLDER |
-| MatchRewardConfig | BASE_COINS | BASELINE_CANDIDATE |
+| MatchRewardConfig | BASE_COINS | PROPOSED |
 | MatchRewardConfig | BASE_XP | BASELINE_CANDIDATE |
 | MatchRewardConfig | ENGAGEMENT | BASELINE_CANDIDATE |
 | MatchRewardConfig | OBJECTIVE_COINS_PER_XP | BASELINE_CANDIDATE |
 | MatchRewardConfig | OBJECTIVE_XP_CAP | BASELINE_CANDIDATE |
-| MatchRewardConfig | PLACEMENT_COINS | BASELINE_CANDIDATE |
+| MatchRewardConfig | PLACEMENT_COINS | PROPOSED |
 | MatchRewardConfig | PLACEMENT_XP | BASELINE_CANDIDATE |
 | MatchRewardConfig | RANKED_XP_MULT | TUNABLE |
+| MatchRewardConfig | ROUND_COMPLETE_COINS | PROPOSED |
 | MatchRewardConfig | TIME_SCALED | BASELINE_CANDIDATE |
+| MatchRewardConfig | WIN_BONUS_COINS | PROPOSED |
 | MatchRewardConfig | XP_PER_FORCED_DROP | BASELINE_CANDIDATE |
 | MatchRewardConfig | XP_PER_POSSESSION_SECOND | BASELINE_CANDIDATE |
 | MatchRewardConfig | XP_PER_RECOVERY | BASELINE_CANDIDATE |

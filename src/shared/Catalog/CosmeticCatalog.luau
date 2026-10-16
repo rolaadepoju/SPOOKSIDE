@@ -78,6 +78,13 @@ function CosmeticCatalog.validate(defs: { CosmeticDef }): { string }
 		if def.category == "AttackVFX" and not def.attack then
 			table.insert(problems, def.id .. ": AttackVFX needs an attack")
 		end
+		-- Mastery rewards are earned only: never bought (shop, Premium) with Coins or Robux.
+		if
+			table.find(def.sources, "mastery")
+			and (table.find(def.sources, "shop") or table.find(def.sources, "premium"))
+		then
+			table.insert(problems, def.id .. ": a Mastery reward cannot be bought")
+		end
 		if #def.sources == 0 and not def.starter then
 			table.insert(problems, def.id .. ": no way to obtain it")
 		end

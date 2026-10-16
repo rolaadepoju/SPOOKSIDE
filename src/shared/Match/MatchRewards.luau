@@ -7,6 +7,7 @@
 --       time        share of the match actually played (late joins and early leaves earn less)
 --       engagement  FLOOR..1 from distinct objective/impact actions, each capped, so one token
 --                   grab (or attack spam alone) is not "taking part"
+--   completion    a flat Coin floor for finishing an active round (time-scaled only)
 --   placement     by relative position on a 16-slot curve, so every lobby size pays alike
 --   objective     possession, steals, recoveries and forced drops, capped per match
 --
@@ -33,7 +34,9 @@ export type Breakdown = {
 	placementXp: number,
 	objectiveXp: number,
 	xp: number,
+	roundCompleteCoins: number, -- completion floor (skill-blind, time-scaled)
 	baseCoins: number,
+	winCoins: number,
 	placementCoins: number,
 	objectiveCoins: number,
 	coins: number,
@@ -98,6 +101,8 @@ function MatchRewards.compute(
 	local participation = time * engagement
 	local baseXp = math.floor(CONFIG.BASE_XP * participation + 0.5)
 	local baseCoins = math.floor(CONFIG.BASE_COINS * participation + 0.5)
+	local roundCompleteCoins = math.floor(CONFIG.ROUND_COMPLETE_COINS * time + 0.5)
+	local winCoins = if placement == 1 and count > 1 then CONFIG.WIN_BONUS_COINS else 0
 	local placementXp = MatchRewards.curve(CONFIG.PLACEMENT_XP, placement, count)
 	local placementCoins = MatchRewards.curve(CONFIG.PLACEMENT_COINS, placement, count)
 	local objectiveXp = math.min(
@@ -114,7 +119,9 @@ function MatchRewards.compute(
 	local rawXp = (baseXp + placementXp + objectiveXp) * mult
 	local m: Modifiers = modifiers or { xp = 1, coins = 1, mastery = 1, passXp = 1 }
 	local xp = math.floor(rawXp * m.xp)
-	local coins = math.floor((baseCoins + placementCoins + objectiveCoins) * m.coins)
+	local coins = math.floor(
+		(roundCompleteCoins + baseCoins + placementCoins + winCoins + objectiveCoins) * m.coins
+	)
 	return {
 		timeFactor = time,
 		engagement = engagement,
@@ -122,7 +129,9 @@ function MatchRewards.compute(
 		placementXp = placementXp,
 		objectiveXp = objectiveXp,
 		xp = xp,
+		roundCompleteCoins = roundCompleteCoins,
 		baseCoins = baseCoins,
+		winCoins = winCoins,
 		placementCoins = placementCoins,
 		objectiveCoins = objectiveCoins,
 		coins = coins,

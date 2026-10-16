@@ -1,8 +1,9 @@
 --!strict
 -- Launch economy scenario (docs/balance/LAUNCH_ECONOMY_PROPOSAL.md): Coins per round and per hour
--- for low-skill, average and winner players, time to the first Coin monster and to all six,
--- cosmetic affordability, crate frequency and the Robux -> Coins pack curve at the PROPOSED
--- prices in Economy/LaunchCatalogPricing.
+-- for low-skill, average and winner players, time to a 600-Coin monster and to all six (3,600),
+-- the Levels 1-4 (Yard) journey to graduation and the Coins on hand there, the first Hub purchase,
+-- the crate-vs-monster save decision at 300, cosmetic affordability and the Robux Coin-pack value
+-- at the locked prices in Economy/LaunchCatalogPricing and the prototype Economy/CoinPacks.
 --
 -- Earn side: the REAL MatchRewards.compute over synthetic 16-player lobbies (MatchModel) plus the
 -- REAL Playtime milestones, Daily sequence and challenge class rewards from the Economy configs.
@@ -12,9 +13,12 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
+local AccountProgression = require(Shared.Economy.AccountProgression)
 local ChallengeConfig = require(Shared.Economy.ChallengeConfig)
+local CoinPacks = require(Shared.Economy.CoinPacks)
 local LaunchCatalogPricing = require(Shared.Economy.LaunchCatalogPricing)
 local MatchRewards = require(Shared.Match.MatchRewards)
+local Progression = require(Shared.Profile.Progression)
 local MetaRewardConfig = require(Shared.Economy.MetaRewardConfig)
 local TutorialRewardConfig = require(Shared.Economy.TutorialRewardConfig)
 local Assumptions = require(script.Parent.Assumptions)
@@ -58,6 +62,7 @@ end
 -- Coins per round for one profile over many synthetic Casual lobbies.
 local function simulateRounds(profile: any, rounds: number, seed: number)
 	local rng = Rng.new(seed)
+	local xps = {}
 	local monsters = { "werewolf", "witch", "ghost", "skeleton" }
 	local attacks = { "pounce", "hex_gust", "phase_glide", "rattle_apart" }
 	local coins, placements = {}, {}
@@ -82,12 +87,112 @@ local function simulateRounds(profile: any, rounds: number, seed: number)
 		})
 		for _, entry in result.entries do
 			if entry.userId == 1 then
-				table.insert(coins, MatchRewards.compute(result, entry).coins)
+				local reward = MatchRewards.compute(result, entry)
+				table.insert(coins, reward.coins)
+				table.insert(xps, reward.xp)
 				table.insert(placements, entry.placement / size)
 			end
 		end
 	end
-	return Stats.summarize(coins), Stats.summarize(placements)
+	return Stats.summarize(coins), Stats.summarize(placements), Stats.summarize(xps)
+end
+
+-- Levels 1-4 in THE YARD: Yard-sized lobbies of other new players, the real MatchRewards over
+-- the real account level curve, plus the First Knock welcome. Play until Level 5 (graduation).
+-- Rounds only: Daily, Playtime and challenges are left out, so the figures are conservative.
+-- Returns the means over many journeys.
+local function simulateJourney(profile: any, journeys: number, seed: number, bonus: number)
+	local rng = Rng.new(seed)
+	local welcome = TutorialRewardConfig.WELCOME :: any
+	local monsters = { "werewolf", "witch", "ghost", "skeleton" }
+	local attacks = { "pounce", "hex_gust", "phase_glide", "rattle_apart" }
+	local needXp = 0
+	for level = 1, AccountProgression.GRADUATION_LEVEL - 1 do
+		needXp += Progression.xpToNext(level)
+	end
+	local yardRoundSeconds = Assumptions.PRE_SECONDS
+		+ Assumptions.LIVE_SECONDS
+		+ Assumptions.POST_SECONDS
+		+ Assumptions.BETWEEN_SECONDS.Beginner
+	local roundsList, coinsList, minutesList = {}, {}, {}
+	for journey = 1, journeys do
+		local xp, coins, rounds = welcome.xp or 0, welcome.coins or 0, 0
+		while xp < needXp and rounds < 400 do
+			rounds += 1
+			local size = Rng.int(rng, Assumptions.LOBBY.Beginner[1], Assumptions.LOBBY.Beginner[2])
+			local seats = {}
+			for i = 1, size do
+				local pick = 1 + i % 4
+				table.insert(seats, {
+					userId = i,
+					z = if i == 1
+						then profile.z
+						else Rng.normal(
+							rng,
+							Assumptions.BEGINNER_LOBBY_MEAN,
+							Assumptions.BEGINNER_LOBBY_SD
+						),
+					monster = monsters[pick],
+					attack = attacks[pick],
+				})
+			end
+			local result = MatchModel.generate(rng, {
+				matchId = string.format("lj%s%04d%03d", profile.id, journey, rounds),
+				matchType = "Casual",
+				beginner = true,
+				startedAt = 1000,
+				seats = seats :: any,
+			})
+			for _, entry in result.entries do
+				if entry.userId == 1 then
+					local reward = MatchRewards.compute(result, entry)
+					xp += reward.xp
+					coins += reward.coins
+				end
+			end
+		end
+		table.insert(roundsList, rounds)
+		table.insert(coinsList, coins + bonus)
+		table.insert(minutesList, rounds * yardRoundSeconds / 60)
+	end
+	return {
+		rounds = Stats.summarize(roundsList),
+		coinsAtGraduation = Stats.summarize(coinsList),
+		minutesToGraduation = Stats.summarize(minutesList),
+		welcomeCoins = welcome.coins or 0,
+		graduationBonus = bonus,
+		totalXpNeeded = needXp,
+	}
+end
+
+-- Cheapest Robux spend (unbounded packs) that buys at least `coins` Coins.
+local function bestPackCover(coins: number)
+	local packs = CoinPacks.PACKS
+	local limit = coins + 8000
+	local best: { [number]: { robux: number, picks: { string } } } =
+		{ [0] = { robux = 0, picks = {} } }
+	for total = 1, limit do
+		for _, pack in packs do
+			local before = best[math.max(0, total - pack.coins)]
+			if before then
+				local robux = before.robux + pack.robux
+				local current = best[total]
+				if current == nil or robux < current.robux then
+					local picks = table.clone(before.picks)
+					table.insert(picks, pack.id)
+					best[total] = { robux = robux, picks = picks }
+				end
+			end
+		end
+	end
+	local winner = nil
+	for total = coins, limit do
+		local candidate = best[total]
+		if candidate and (winner == nil or candidate.robux < winner.robux) then
+			winner = { robux = candidate.robux, picks = candidate.picks, coins = total }
+		end
+	end
+	return winner
 end
 
 -- Extra Coins in one session from Playtime milestones, the Daily claim and daily challenges.
@@ -120,15 +225,13 @@ function LaunchEconomy.run(args: { [string]: any })
 	local roundsPerHour = 3600 / perRoundSeconds
 	local roundsInSession = roundsPerHour * SESSION_MINUTES / 60
 
-	local ladderCumulative, running = {}, 0
-	for _, price in pricing.MONSTER_LADDER do
-		running += price
-		table.insert(ladderCumulative, running)
-	end
+	local monsterCoins = pricing.MONSTER_COINS
+	local allSixCoins = monsterCoins * #pricing.COIN_MONSTERS
+	local bonus = args.graduationBonus or 0
 
 	local profiles = {}
 	for index, profile in PROFILES do
-		local coinStats, placementStats = simulateRounds(profile, rounds, seed + index)
+		local coinStats, placementStats, xpStats = simulateRounds(profile, rounds, seed + index)
 		local perRound = coinStats.mean :: number
 		local extras = sessionExtras(profile, roundsInSession)
 		local matchSession = perRound * roundsInSession
@@ -136,14 +239,13 @@ function LaunchEconomy.run(args: { [string]: any })
 		local coinsPerHour = sessionTotal * 60 / SESSION_MINUTES
 		local coinsPerMinute = coinsPerHour / 60
 
-		-- Minutes of play (wall clock, 60-minute daily sessions) to own the n-th Coin monster.
-		-- The First Knock welcome Coins are part of the opening wallet.
-		local monsterMinutes, gapMinutes = {}, {}
-		for n, cumulative in ladderCumulative do
-			local need = math.max(0, cumulative - welcome)
-			table.insert(monsterMinutes, minutesFor(need, coinsPerMinute))
-			table.insert(gapMinutes, minutesFor(pricing.MONSTER_LADDER[n], coinsPerMinute))
-		end
+		-- Wall-clock minutes (60-minute daily sessions, Daily / Playtime / challenges included) to
+		-- earn Coins from an EMPTY wallet, with and without the First Knock welcome Coins.
+		local journey = simulateJourney(profile, args.journeys or 300, seed + 100 + index, bonus)
+		local graduationCoins = journey.coinsAtGraduation.mean :: number
+		local hubRoundsShort = math.max(0, monsterCoins - graduationCoins) / perRound
+		local minutesAfterGraduation =
+			minutesFor(math.max(0, monsterCoins - graduationCoins), coinsPerMinute)
 
 		local cosmetics = {}
 		for kind, price in pricing.COSMETIC_COINS do
@@ -158,38 +260,49 @@ function LaunchEconomy.run(args: { [string]: any })
 			matchCoinsPerHour = round1(perRound * roundsPerHour),
 			extrasPerSession = extras,
 			coinsPerHour = round1(coinsPerHour),
-			minutesToMonster = monsterMinutes, -- cumulative, 1st..6th
-			minutesPerMonster = gapMinutes, -- each one on its own, from an empty wallet
-			minutesToFirstCoinMonster = monsterMinutes[1],
-			minutesToAllSix = monsterMinutes[#monsterMinutes],
-			hoursToAllSix = round1(monsterMinutes[#monsterMinutes] / 60),
+			xpPerRound = xpStats,
+			minutesTo600FromZero = minutesFor(monsterCoins, coinsPerMinute),
+			hoursToAllSixFromZero = round1(allSixCoins / coinsPerMinute / 60),
+			journey = journey,
+			coinsAtGraduation = round1(graduationCoins),
+			hubRoundsShortOfFirstMonster = round1(hubRoundsShort),
+			minutesAfterGraduationToFirstMonster = minutesAfterGraduation,
+			hoursAllSixFromGraduation = round1(
+				math.max(0, allSixCoins - graduationCoins) / coinsPerMinute / 60
+			),
 			cosmetics = cosmetics,
 			crate = {
 				coins = pricing.CRATE_COINS,
 				minutesPerCrate = minutesFor(pricing.CRATE_COINS, coinsPerMinute),
 				cratesPerHourIfAllIn = round1(coinsPerHour / pricing.CRATE_COINS),
+				-- The save decision: opening one crate first delays the monster by this long, and a
+				-- crate is half a monster, so a monster is two crates of saving.
+				monsterDelayIfOneCrateFirstMinutes = minutesFor(
+					pricing.CRATE_COINS,
+					coinsPerMinute
+				),
+				cratesPerMonsterPrice = monsterCoins / pricing.CRATE_COINS,
 			},
 		}
 	end
 
-	-- Robux -> Coins pack curve.
+	-- Robux -> Coins pack value (prototype packs, Economy/CoinPacks).
 	local packs = {}
 	local avg = profiles.average
-	for _, pack in pricing.COIN_PACKS do
-		local total = math.floor(pack.baseCoins * (1 + pack.bonusPct / 100) + 0.5)
+	for _, pack in CoinPacks.PACKS do
 		table.insert(packs, {
 			id = pack.id,
 			robux = pack.robux,
-			baseCoins = pack.baseCoins,
-			bonusPct = pack.bonusPct,
-			totalCoins = total,
-			coinsPerRobux = round1(total / pack.robux),
+			coins = pack.coins,
+			coinsPerRobux = round1(pack.coins / pack.robux * 100) / 100,
+			robuxPerMonster = round1(monsterCoins / (pack.coins / pack.robux)),
 			-- Minutes of average play the pack is worth.
-			equivalentMinutes = round1(total / (avg.coinsPerHour / 60)),
-			-- Packs needed (of this size, repeated) to buy all six Coin monsters.
-			robuxForAllSix = math.ceil(ladderCumulative[#ladderCumulative] / total) * pack.robux,
+			equivalentMinutes = round1(pack.coins / (avg.coinsPerHour / 60)),
+			-- One pack type, repeated, to buy all six Coin monsters.
+			robuxForAllSixSamePack = math.ceil(allSixCoins / pack.coins) * pack.robux,
 		})
 	end
+	local bestCover = bestPackCover(allSixCoins)
 
 	-- Three spending policies for the average player, to show SAVE vs BUY vs OPEN is a real choice.
 	-- Deterministic: the wallet grows at the mean hourly rate and a policy spends greedily.
@@ -198,11 +311,8 @@ function LaunchEconomy.run(args: { [string]: any })
 		local wallet = welcome + avg.coinsPerHour * hours
 		local monsters, owned, crates = 0, 0, 0
 		if kind == "collector" then
-			while
-				monsters < #pricing.MONSTER_LADDER
-				and wallet >= pricing.MONSTER_LADDER[monsters + 1]
-			do
-				wallet -= pricing.MONSTER_LADDER[monsters + 1]
+			while monsters < #pricing.COIN_MONSTERS and wallet >= monsterCoins do
+				wallet -= monsterCoins
 				monsters += 1
 			end
 		elseif kind == "stylist" then
@@ -236,8 +346,10 @@ function LaunchEconomy.run(args: { [string]: any })
 			note = "Weekly challenges, Battle Pass Free-track Coins and Premium are excluded; skill and challenge completion are NEEDS TELEMETRY.",
 		},
 		profiles = profiles,
-		ladder = pricing.MONSTER_LADDER,
-		ladderCumulative = ladderCumulative,
+		monsterCoins = monsterCoins,
+		allSixCoins = allSixCoins,
+		graduationBonus = bonus,
+		bestPackCoverForAllSix = bestCover,
 		cosmeticCoins = pricing.COSMETIC_COINS,
 		crateCoins = pricing.CRATE_COINS,
 		packs = packs,

@@ -144,7 +144,9 @@ return {
 		local maxXp = math.floor(
 			(cfg.BASE_XP + cfg.PLACEMENT_XP[1] + cfg.OBJECTIVE_XP_CAP) * cfg.RANKED_XP_MULT
 		)
-		local maxCoins = cfg.BASE_COINS
+		local maxCoins = cfg.ROUND_COMPLETE_COINS
+			+ cfg.BASE_COINS
+			+ cfg.WIN_BONUS_COINS
 			+ cfg.PLACEMENT_COINS[1]
 			+ math.floor(cfg.OBJECTIVE_XP_CAP * cfg.OBJECTIVE_COINS_PER_XP)
 		for _, matchType in { "Casual", "Ranked" } do
@@ -165,6 +167,36 @@ return {
 				Expect.truthy(b.engagement <= 1 and b.timeFactor <= 1)
 			end
 		end
+	end,
+
+	["the completion floor is skill-blind, time-scaled, and an idle player never reaches it"] = function()
+		local cfg = MatchRewardConfig
+		local function at(place: number, stats: { [string]: any })
+			local entry = table.clone(stats) :: { [string]: any }
+			entry.placement = place
+			return MatchRewards.compute(lobby("Casual"), Fixtures.entry(1, entry) :: any)
+		end
+		-- The same floor for a winner and a last place: it never follows performance.
+		local first = at(1, ENGAGED)
+		local last = at(16, { grabs = 1 })
+		Expect.equal(first.roundCompleteCoins, cfg.ROUND_COMPLETE_COINS)
+		Expect.equal(last.roundCompleteCoins, cfg.ROUND_COMPLETE_COINS)
+		Expect.equal(first.winCoins, cfg.WIN_BONUS_COINS)
+		Expect.equal(last.winCoins, 0)
+		Expect.truthy(
+			last.coins >= cfg.ROUND_COMPLETE_COINS,
+			"a genuine last place still banks the floor"
+		)
+		-- A late joiner earns the floor in proportion to the time played.
+		local lateEntry = table.clone(ENGAGED) :: { [string]: any }
+		lateEntry.playedSeconds = 96
+		local late = MatchRewards.compute(lobby("Casual"), Fixtures.entry(1, lateEntry) :: any)
+		Expect.equal(late.roundCompleteCoins, math.floor(cfg.ROUND_COMPLETE_COINS * 0.4 + 0.5))
+		-- A passive (idle) entry is refused by Eligibility before any reward is computed.
+		local idle = Fixtures.entry(1, { participation = "passive", placement = 1 }) :: any
+		local grants = Eligibility.evaluate(lobby("Casual"), idle, { level = 5, graduated = true })
+		Expect.falsy(grants.coins)
+		Expect.falsy(grants.xp)
 	end,
 
 	["winning pays clearly more, but never many times a genuine last place"] = function()
@@ -321,7 +353,11 @@ return {
 		-- claims stays well under a week of regular play.
 		local weekCoins, weekXp = 0, 0
 		for _, reward in DailyRewards.SEQUENCE do
-			Expect.truthy((reward.coins or 0) <= 10 * MatchRewardConfig.BASE_COINS)
+			Expect.truthy(
+				(reward.coins or 0)
+					<= 10
+						* (MatchRewardConfig.BASE_COINS + MatchRewardConfig.ROUND_COMPLETE_COINS)
+			)
 			weekCoins += reward.coins or 0
 			weekXp += reward.xp or 0
 		end
