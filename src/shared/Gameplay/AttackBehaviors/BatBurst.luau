@@ -46,6 +46,7 @@
 --   bbWin   the re-hop window's end (0 when none) bbSet    the landing settle's end (0 none)
 --   bbFall  1 once a wall or ceiling ended the climb (no more vertical drive)
 --   bbHold  1 once a wall stopped the leap (no more horizontal drive)
+--   bbFrom  the vault's launch position (Vector3): the horizontal drive closes the gap to the line
 -- The presentation reads bbHop/bbHopAt/bbEnd/bbWin.
 
 local Gameplay = script.Parent.Parent
@@ -76,6 +77,10 @@ local CONTACT_GRACE = 0.1
 local BLOCKED_SHARE = 0.4
 -- A drop longer than the arc keeps falling, up to this many airtimes, then the hop is over.
 local FALL_CAP = 2
+-- The vault's horizontal drive aims at the ideal line (speed x time from the launch point) and may
+-- run this much faster than nominal to catch up: between two simulation steps the engine (air
+-- control, contacts) bleeds speed, which left the Studio vault at about 11 of its 12 studs.
+local CATCHUP_MAX = 1.2
 
 -- Straight-line reach in studs: the horizontal distance of the vault (hop 1) or of the cut
 -- (hop 2), the server's clamp for both.
@@ -115,6 +120,7 @@ local function startHop(actor: Actor, now: number, def: AttackDef, hop: number)
 	model:SetAttribute("bbHold", 0)
 	model:SetAttribute("bbSet", 0)
 	if first then
+		model:SetAttribute("bbFrom", actor.root.Position)
 		local airtime = tune(def, "HOP1_AIRTIME")
 		model:SetAttribute("bbSpeed", tune(def, "HOP1_REACH") / airtime)
 		-- Busy until the landing; the scheduled end is the longest fall allowed.
@@ -199,7 +205,13 @@ local function vault(actor: Actor, now: number, def: AttackDef, dir: Vector3)
 		return
 	end
 
-	local x, z = dir.X * speed, dir.Z * speed
+	local drive = speed
+	local from = model:GetAttribute("bbFrom")
+	if typeof(from) == "Vector3" then
+		local progress = (root.Position - from):Dot(dir)
+		drive = math.clamp((speed * (t + SIM_STEP) - progress) / SIM_STEP, 0, speed * CATCHUP_MAX)
+	end
+	local x, z = dir.X * drive, dir.Z * drive
 	if hold then
 		x, z = 0, 0
 	end
