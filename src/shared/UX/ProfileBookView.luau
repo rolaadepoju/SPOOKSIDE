@@ -21,6 +21,12 @@ local UiLayout = require(script.Parent.UiLayout)
 
 local ProfileBookView = {}
 
+-- The launch roster: ten monsters with ten Mastery candles each (docs/architecture/ECONOMY.md §6).
+-- MonsterCatalog lists only the monsters built so far plus "???" teasers, so the collection
+-- headline counts against this launch size, never against the catalog's current length.
+ProfileBookView.LAUNCH_ROSTER_SIZE = 10
+ProfileBookView.CANDLE_TOTAL = ProfileBookView.LAUNCH_ROSTER_SIZE * MasteryView.CANDLES
+
 export type PageId = "keeper" | "record" | "candles"
 
 export type Page = { id: PageId, label: string, icon: string }
@@ -76,9 +82,20 @@ export type CandleRow = {
 
 export type Candles = { rows: { CandleRow }, lit: number, total: number, text: string }
 
+-- The collection headline on the Keeper page: monsters owned and candles lit, of the launch totals.
+export type Collection = {
+	owned: number,
+	rosterTotal: number,
+	rosterText: string, -- "4 / 10"
+	lit: number,
+	candleTotal: number,
+	candleText: string, -- "12 / 100"
+}
+
 export type Book = {
 	loading: boolean, -- no profile from the server yet
 	keeper: Keeper?,
+	collection: Collection,
 	record: Record,
 	candles: Candles,
 }
@@ -118,6 +135,23 @@ local function equipped(state: { [string]: any }): string?
 		return loadout.Monster
 	end
 	return nil
+end
+
+-- Monsters owned (the Hub's locker roster), counted only for playable catalog monsters, once each,
+-- never above the launch roster.
+function ProfileBookView.ownedCount(state: { [string]: any }?): number
+	local locker = state and state.locker
+	local roster = if typeof(locker) == "table" then locker.roster else nil
+	local ids = if typeof(roster) == "table" then roster.owned else nil
+	local seen: { [string]: boolean } = {}
+	local count = 0
+	for _, id in (if typeof(ids) == "table" then ids else {}) :: { any } do
+		if typeof(id) == "string" and not seen[id] and MonsterCatalog.isPlayable(id) then
+			seen[id] = true
+			count += 1
+		end
+	end
+	return math.min(count, ProfileBookView.LAUNCH_ROSTER_SIZE)
 end
 
 function ProfileBookView.build(
@@ -197,11 +231,29 @@ function ProfileBookView.build(
 			line = track.litText,
 		})
 	end
+	local candleTotal = ProfileBookView.CANDLE_TOTAL
+	-- MasteryView.track caps every monster at ten candles, so the sum cannot pass the total.
+	local lit = math.min(summary.lit, candleTotal)
+	local owned = ProfileBookView.ownedCount(state)
+	local rosterTotal = ProfileBookView.LAUNCH_ROSTER_SIZE
 	return {
 		loading = keeper == nil,
 		keeper = keeper,
+		collection = {
+			owned = owned,
+			rosterTotal = rosterTotal,
+			rosterText = string.format("%d / %d", owned, rosterTotal),
+			lit = lit,
+			candleTotal = candleTotal,
+			candleText = string.format("%d / %d", lit, candleTotal),
+		},
 		record = record,
-		candles = { rows = rows, lit = summary.lit, total = summary.total, text = summary.text },
+		candles = {
+			rows = rows,
+			lit = lit,
+			total = candleTotal,
+			text = string.format("%d of %d candles lit", lit, candleTotal),
+		},
 	}
 end
 

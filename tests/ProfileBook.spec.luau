@@ -7,6 +7,7 @@ local Expect = require(script.Parent.Expect)
 
 local Shared = ReplicatedStorage.Shared
 local ProfileBookView = require(Shared.UX.ProfileBookView)
+local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local SliceFocusMaps = require(Shared.UX.SliceFocusMaps)
 local UiLayout = require(Shared.UX.UiLayout)
 
@@ -88,10 +89,50 @@ return {
 		Expect.equal(record.empty, nil)
 	end,
 
-	["the candles spread is the four launch monsters' Mastery"] = function()
+	["the collection headline: roster of ten, candles of one hundred"] = function()
+		local fresh = ProfileBookView.build({
+			profile = { level = 1, xp = 0, xpToNext = 100, coins = 0, card = { career = {} } },
+		}, PLAYER).collection
+		Expect.equal(fresh.rosterText, "0 / 10")
+		Expect.equal(fresh.candleText, "0 / 100")
+		Expect.equal(fresh.rosterTotal, 10)
+		Expect.equal(fresh.candleTotal, 100)
+
+		local starters = {}
+		for _, def in MonsterCatalog.playable() do
+			table.insert(starters, def.id)
+		end
+		local state = hubState()
+		state.locker = { roster = { equipped = "werewolf", owned = starters } }
+		local all = ProfileBookView.build(state, PLAYER).collection
+		Expect.equal(all.owned, 4)
+		Expect.equal(all.rosterText, "4 / 10", "all four starters")
+
+		-- Unknown, teaser and repeated ids never count.
+		state.locker = { roster = { owned = { "witch", "witch", "coming_soon_5", "nope", 7 } } }
+		Expect.equal(ProfileBookView.build(state, PLAYER).collection.owned, 1)
+	end,
+
+	["candles sum across monsters and cap at ten per monster"] = function()
+		local state = hubState()
+		state.mastery = {
+			{ monster = "werewolf", xp = 99999999 },
+			{ monster = "witch", xp = 99999999 },
+			{ monster = "ghost", level = 3 },
+		}
+		local book = ProfileBookView.build(state, PLAYER)
+		Expect.equal(book.collection.lit, 22, "10 + 10 + 2 candles")
+		Expect.equal(book.collection.candleText, "22 / 100")
+		for _, row in book.candles.rows do
+			Expect.truthy(row.lit <= 10, "ten candles at most per monster")
+		end
+		Expect.equal(book.candles.lit, 22)
+	end,
+
+	["the candles spread lists the built monsters against the ten-monster total"] = function()
 		local candles = ProfileBookView.build(hubState(), PLAYER).candles
 		Expect.equal(#candles.rows, 4)
-		Expect.equal(candles.total, 40)
+		Expect.equal(candles.total, 100)
 		local byId = {}
 		for _, row in candles.rows do
 			byId[row.monster] = row
@@ -100,7 +141,7 @@ return {
 		Expect.equal(byId.werewolf.lit, 0)
 		Expect.equal(byId.skeleton.lit, 0, "never played: unlit, not missing")
 		Expect.equal(candles.lit, 3)
-		Expect.equal(candles.text, "3 of 40 candles lit")
+		Expect.equal(candles.text, "3 of 100 candles lit")
 	end,
 
 	["no data: loading, and the record says it has not started"] = function()

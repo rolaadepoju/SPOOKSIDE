@@ -564,33 +564,66 @@ function showConfirm(monster: string)
 	layer.Parent = root
 	confirmLayer = layer
 	Kit.backdrop(layer, Theme.alpha.scrimMenu)
+	-- A paper card on the dimmed world, like the Profile book's pages: the monster is a taped
+	-- photo on the left, the question and its one-line warning in ink on the right.
 	local card = Shapes.new({
 		kind = "sheet",
-		material = "night",
+		material = "paper",
 		parent = layer,
 		size = UDim2.fromOffset(720, 400),
 		name = "Card",
-		plate = "night",
-		padding = 20,
+		plate = "m",
+		padding = 24,
 	})
 	local content = card.content
 	local stage = Instance.new("Frame")
-	stage.Name = "Portrait"
+	stage.Name = "PhotoSlot"
 	stage.BackgroundTransparency = 1
 	stage.Size = UDim2.new(0.34, 0, 1, -84)
 	stage.Parent = content
-	Pieces.portrait(stage, def.id, UDim2.fromScale(1, 1), 20)
+	local photo = Shapes.new({
+		kind = "panel",
+		material = "paperRaised",
+		parent = stage,
+		size = UDim2.new(1, -12, 1, -16),
+		position = UDim2.fromScale(0.5, 0.5),
+		anchor = Vector2.new(0.5, 0.5),
+		name = "Photo",
+		plate = "s",
+		padding = 8,
+		tilt = -2.5,
+	})
+	local window = Instance.new("Frame")
+	window.Name = "Portrait"
+	window.BackgroundColor3 = Theme.surface.night
+	window.BorderSizePixel = 0
+	window.Size = UDim2.fromScale(1, 1)
+	window:SetAttribute("TempArt", "photoWindow")
+	window.Parent = photo.content
+	Pieces.portrait(window, def.id, UDim2.fromScale(1, 1), 20)
+	local tape = Instance.new("Frame")
+	tape.Name = "Tape"
+	tape.BorderSizePixel = 0
+	tape.BackgroundColor3 = Theme.surface.paperShade
+	tape.BackgroundTransparency = 0.2
+	tape.AnchorPoint = Vector2.new(0.5, 0.5)
+	tape.Position = UDim2.fromScale(0.5, 0)
+	tape.Size = UDim2.new(0.42, 0, 0, 22)
+	tape.Rotation = 4
+	tape.ZIndex = 8
+	tape:SetAttribute("TempArt", "tape")
+	tape.Parent = photo.holder
 	local words = Instance.new("Frame")
 	words.Name = "Words"
 	words.BackgroundTransparency = 1
-	words.Position = UDim2.fromScale(0.36, 0)
-	words.Size = UDim2.new(0.64, 0, 1, -84)
+	words.Position = UDim2.fromScale(0.37, 0)
+	words.Size = UDim2.new(0.63, 0, 1, -84)
 	words.Parent = content
 	Type.label({
 		parent = words,
 		text = string.upper(def.title),
 		role = Theme.type.kicker,
-		color = Theme.text.onNightSecondary,
+		color = Theme.text.onPaperSecondary,
 		box = UDim2.new(1, 0, 0, 20),
 		position = UDim2.fromScale(0, 0.18),
 	})
@@ -598,19 +631,25 @@ function showConfirm(monster: string)
 		parent = words,
 		text = FirstKnockView.confirmTitle(def.displayName),
 		role = Theme.type.title,
-		color = Theme.palette.candleBright,
+		color = Theme.text.onPaper,
 		box = UDim2.new(1, 0, 0, 64),
 		position = UDim2.new(0, 0, 0.18, 22),
 		scaled = true,
-		shadow = true,
 	})
+	local rule = Instance.new("Frame")
+	rule.Name = "Rule"
+	rule.BorderSizePixel = 0
+	rule.BackgroundColor3 = Theme.line.paper
+	rule.Size = UDim2.new(1, 0, 0, 2)
+	rule.Position = UDim2.new(0, 0, 0.18, 92)
+	rule.Parent = words
 	Type.label({
 		parent = words,
 		text = FirstKnockView.CONFIRM_LINE,
 		role = Theme.type.body,
-		color = Theme.text.onNight,
+		color = Theme.text.onPaper,
 		box = UDim2.new(1, 0, 0, 52),
-		position = UDim2.new(0, 0, 0.18, 92),
+		position = UDim2.new(0, 0, 0.18, 104),
 		wrap = true,
 	})
 	local yes = Controls.button({
@@ -643,7 +682,7 @@ function showConfirm(monster: string)
 	Controls.button({
 		parent = content,
 		text = FirstKnockView.CONFIRM_NO,
-		style = "quiet",
+		style = "paper",
 		size = UDim2.fromOffset(220, 60),
 		position = UDim2.new(1, -316, 1, -64),
 		anchor = Vector2.new(1, 0),
