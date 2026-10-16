@@ -644,3 +644,30 @@ two background agents still running. Work stopped here so nothing would be cut o
 **Next action:** in the Yard worktree branch, update the 5 failing specs to the new rules, then
 finish the HubScreen Yard variant, run all gates, merge into integration, publish all five places,
 and validate in Studio (single client, then 2 clients) and live.
+
+## 2026-10-15 (night): launch content lock-in run, Phase 0 (the Yard) done
+
+- **Yard = Hub-like social space, merged (32afe55) and published to all five private places
+  (333ebb9).** Studio, Beginner place cloud session: one client arrives social and stays there
+  60 s+ with no match; PLAY → Monster Select → READY → Keep → postmatch → social; no requeue
+  50 s after. Two clients: P2 (social) cannot grab at the pumpkin, never appears in Scores and has
+  no match HUD while P1 grabs and scores; after the round both are social and P2 was never
+  enrolled. Yard shell: three tabs (Locker, Rewards, Profile), no Ranked, PLAY ticket. The Hub
+  still shows four tabs with Ranked (Studio and live). Level 2/3/4 milestone return and the
+  Level 5 PLAY refusal are covered by headless specs (YardSocial), not run in Studio.
+- **Live:** Router → Hub works on 333ebb9. The first launch sat on the travel veil (a cold server);
+  a relaunch loaded the Hub normally. The owner's live account is Level 5 with 938 Coins after
+  the earlier `/spk test-fresh` / test-level dev commands, so the Router sends it to the Hub.
+- **Design merged (333ebb9), PROPOSED and not wired:** docs/design/LAUNCH_ROSTER_KIT_MATRIX.md
+  (10 kits, matrix, pairwise differentiation), docs/balance/LAUNCH_ECONOMY_PROPOSAL.md
+  (average 29 Coins/round, 537/h; monster ladder 450/520/600/680/760/840; crate 400; packs
+  50/150/400/800 R$), docs/design/CRATE_AND_COSMETICS_RULES.md, Economy/LaunchCatalogPricing,
+  balance scenario `launchEconomy`.
+- **Not merged:** Skeleton carrier glow fix (`worktree-agent-a0d8644835bc75f1c` @ b638c93): gates
+  pass, not yet looked at in Studio.
+- **Gates on 333ebb9:** 972/972 specs, stylua, selene, typecheck, ui-static-checks (new rule 16:
+  no Beginner/Rookie/Newbie in player-facing strings), rojo build, dev-place builds, balance.
+
+**Next action:** owner answers the economy open questions (LAUNCH_ECONOMY_PROPOSAL), then
+the first new monster through the Blender pipeline (design sheet → blockout → 3/4 render →
+critique) before any runtime ability code.
