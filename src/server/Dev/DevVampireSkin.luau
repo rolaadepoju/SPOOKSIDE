@@ -56,7 +56,7 @@ function DevVampireSkin.install(gate: boolean, studio: boolean): Plan
 	local ServerStorage = game:GetService("ServerStorage")
 	local skins = ReplicatedStorage:FindFirstChild("MonsterSkins")
 	local source = ServerStorage:FindFirstChild(DevVampireSkin.TEMPLATE)
-	local plan = DevVampireSkin.plan({
+	local plan: Plan = DevVampireSkin.plan({
 		gate = gate,
 		studio = studio,
 		alreadyMounted = skins ~= nil and skins:FindFirstChild(DevVampireSkin.TEMPLATE) ~= nil,

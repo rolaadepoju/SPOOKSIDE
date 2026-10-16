@@ -81,8 +81,10 @@ return {
 		Expect.truthy(v.bats.count > 0 and default.bats.count == 0, "bats are the Vampire's")
 		Expect.truthy(v.candleLean.dip < 1, "the flames dip toward it")
 		Expect.truthy(v.flick.twistDegrees > 0, "a capelet flick")
-		Expect.equal(vampire().clips.flourish, "burst")
-		Expect.equal(vampire().clips.hold, "idle")
+		Expect.equal(vampire().clips.flourish, "mastery")
+		Expect.equal(vampire().clips.hold, "select")
+		Expect.equal(vampire().clips.fallbackHold, "idle")
+		Expect.equal(vampire().clips.fallbackFlourish, "burst")
 		Expect.equal(vampire().clips.reveal, "reveal", "the dedicated Reveal clip hook")
 	end,
 
@@ -169,6 +171,21 @@ return {
 		Expect.truthy(#MonsterUnlockView.MOVERS >= 8, "many pieces move on their own")
 		Expect.truthy(table.find(MonsterUnlockView.MOVERS, "doorLeaf") ~= nil)
 		Expect.truthy(table.find(MonsterUnlockView.MOVERS, "camera") ~= nil)
+	end,
+
+	["the kit the stage needs is what the server publishes; the Vampire's door is a Yard door stand-in"] = function()
+		local View = MonsterUnlockView
+		Expect.truthy(View.kitWanted("Hub"))
+		Expect.truthy(View.kitWanted(nil), "unconfigured test places")
+		for _, role in { "Router", "Beginner", "Match", "Tutorial" } do
+			Expect.falsy(View.kitWanted(role), role)
+		end
+		Expect.truthy(View.kitIncludes(vampire().door.asset), "its door is published")
+		for _, piece in { "YARD_Candle", "YARD_LockBar", "YARD_DoorInterior" } do
+			Expect.truthy(View.kitIncludes(piece), piece)
+		end
+		Expect.falsy(View.kitIncludes("YARD_GradGate"))
+		Expect.falsy(View.kitIncludes("YARD_HeroBell"))
 	end,
 
 	["every audio cue the reveal names is a registered cue; the gaps are listed"] = function()

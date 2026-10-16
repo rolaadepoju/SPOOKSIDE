@@ -76,7 +76,13 @@ export type Profile = {
 	camera: { wide: Pose, push: Pose, pushSeconds: number },
 	-- Clip roles -> the profile clip each plays. `reveal` is a hook: when the monster's profile
 	-- gains a dedicated Reveal clip the stage plays it instead of idle + the flourish.
-	clips: { hold: string, flourish: string?, reveal: string },
+	clips: {
+		hold: string,
+		flourish: string?,
+		reveal: string,
+		fallbackHold: string?,
+		fallbackFlourish: string?,
+	},
 	personality: Personality,
 	beats: { Beat },
 }
@@ -247,7 +253,15 @@ local VAMPIRE: { [string]: any } = {
 		push = table.freeze({ pos = v(0.4, 4.0, -8.6), look = v(0, 3.7, 3.2), fov = 38 }),
 		pushSeconds = 2.4,
 	}),
-	clips = table.freeze({ hold = "idle", flourish = "burst", reveal = "reveal" }),
+	-- Select is the stooped aristocratic loop; Mastery the reaction flourish. The stage falls back
+	-- to idle / burst if a clip is absent, and prefers `reveal` once that clip exists.
+	clips = table.freeze({
+		hold = "select",
+		flourish = "mastery",
+		reveal = "reveal",
+		fallbackHold = "idle",
+		fallbackFlourish = "burst",
+	}),
 	personality = table.freeze({
 		entrance = table.freeze({ seconds = 1.5, leanDegrees = 14, dropStuds = 0.3 }),
 		sleepyHold = 1.1,
@@ -289,7 +303,7 @@ function MonsterUnlockView.profile(monsterId: string): Profile?
 	if not def then
 		return nil
 	end
-	local o = OVERRIDES[monsterId] or {}
+	local o: { [string]: any } = OVERRIDES[monsterId] or {}
 	local candles = o.candles or table.freeze({ count = 4, interval = 0.34 })
 	local name = upper(def.displayName)
 	local epithet = upper(def.title)
@@ -367,6 +381,23 @@ function MonsterUnlockView.final(profile: Profile): { [string]: any }
 		stamp = "OWNED",
 		actions = true,
 	}
+end
+
+-- The kit (Systems/UnlockKitSystem publishes it from the YardKit) ------------------------------
+
+MonsterUnlockView.KIT_DOOR_PREFIX = "YARD_Door_"
+MonsterUnlockView.KIT_PIECES = table.freeze({ "YARD_Candle", "YARD_LockBar", "YARD_DoorInterior" })
+
+-- Whether a place with this role (nil = unconfigured test place) publishes the kit.
+function MonsterUnlockView.kitWanted(role: string?): boolean
+	return role == nil or role == "Hub"
+end
+
+-- Whether a YardKit child belongs to the reveal kit.
+function MonsterUnlockView.kitIncludes(name: string): boolean
+	return string.sub(name, 1, #MonsterUnlockView.KIT_DOOR_PREFIX)
+			== MonsterUnlockView.KIT_DOOR_PREFIX
+		or table.find(MonsterUnlockView.KIT_PIECES, name) ~= nil
 end
 
 -- Memory of which reveals were shown ----------------------------------------------------------
