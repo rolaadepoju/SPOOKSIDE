@@ -81,7 +81,11 @@ def lin(h):
     return r5.hex_to_linear(h)[:3]
 
 
-def hi_material(hair_lo, hair_hi):
+HAIR_STRAND = (0.62, 0.5, 0.78)  # painted strand highlight (linear); skin variants override
+HAIR_SHEEN = (0.60, 0.48, 0.78)  # sleek sheen band (linear)
+
+
+def hi_material(hair_lo, hair_hi, strand=HAIR_STRAND, sheen_col=HAIR_SHEEN, extra=None):
     mat = bpy.data.materials.new("SS_BakeHi")
     mat.use_nodes = True
     nt = mat.node_tree
@@ -117,10 +121,10 @@ def hi_material(hair_lo, hair_hi):
     strand01 = g.smooth(strand, -0.2, 0.9)
     gradz = g.smooth(hz, 0.2, 1.2)
     hair_base = g.mix(hair_lo, hair_hi, gradz)
-    hair_col = g.mix(hair_base, g.mix(hair_base, (0.62, 0.5, 0.78), 0.35), strand01)  # strand highlights
+    hair_col = g.mix(hair_base, g.mix(hair_base, strand, 0.35), strand01)  # strand highlights
     sheen = g.math("MULTIPLY", g.smooth(hz, 0.5, 0.72), g.smooth(hz, 0.98, 0.78))
     sheen = g.math("MULTIPLY", sheen, 0.3)
-    hair_col = g.mix(hair_col, (0.60, 0.48, 0.78), sheen)
+    hair_col = g.mix(hair_col, sheen_col, sheen)
     hs = g.node("ShaderNodeHueSaturation")
     hs.inputs["Saturation"].default_value = 1.3
     g.feed(hs.inputs["Color"], col)
@@ -168,6 +172,8 @@ def hi_material(hair_lo, hair_hi):
         lit = g.mix(lit, (1.35, 0.92, 0.78), g.math("MULTIPLY", ring, 0.42), "MULTIPLY")
         sock = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.smooth(g.math("POWER", g.math("ADD", g.math("MULTIPLY", dx, dx), g.math("MULTIPLY", g.math("SUBTRACT", hz, -0.2), g.math("SUBTRACT", hz, -0.2))), 0.5), 0.2, 0.55)), front)
         lit = g.mix(lit, (0.7, 0.58, 0.82), g.math("MULTIPLY", sock, 0.35), "MULTIPLY")
+    if extra is not None:  # skin variants: 3D-space painted details (stripes, trim) baked with the rest
+        lit = extra(g, lit, {"x": x, "y": y, "z": z, "hx": hx, "hy": hy, "hz": hz, "col": col, "hairf": hairf})
     nt.links.new(lit, emit.inputs["Color"])
     return mat
 
@@ -398,7 +404,8 @@ def main():
     print("BAKED", color_img.filepath, eye_img.filepath)
 
 
-main()
+if __name__ == "__main__":
+    main()
 
 
 
