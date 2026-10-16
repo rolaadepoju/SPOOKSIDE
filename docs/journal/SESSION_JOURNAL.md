@@ -710,3 +710,16 @@ critique) before any runtime ability code.
   - Runtime integration (test-only gate) checked in production-test: Monster Select, the skin and carry, Bat Burst hop1 12.45 / hop2 6.29 studs with the pumpkin held. The default build has no Vampire.
   - Art polish pass in progress.
 - **Cosmetic scope:** UNIVERSAL / MONSTER_SPECIFIC / THEME_SET in LaunchCatalog, with central validate/canEquip/crate pool/scopeLabel.
+
+## 2026-10-16 (morning): Vampire assets under RolaWorks, Shop V2 sheet approved
+
+- **Vampire final art polish** merged (4367f40). Lead shelf review: LOOKS LIKE FIFTH SHIPPED MONSTER: YES. Leg-stretch root cause: the long shoe swung into line with the leg, and the weight ramps were too narrow; fixed in the rig and poses. Max leg-edge ratio 1.63 → 1.33.
+- **Vampire assets uploaded fresh under RolaWorks** (Studio 3D Importer, Creator RolaWorks; every id verified with GetProductInfo, CreatorTargetId 446344096):
+  - body mesh 121644833062160, eyes mesh 81590994715205;
+  - maps 112408389327616, 84425063783060, 89288305984298, 106852226966319;
+  - texture packs 122708840858266, 86491107442385;
+  - animations: Idle 80084951363343, Run 108406065572403, Carry 74256997032673, BatBurst 92268091369176.
+  Manifest: assets/skins_draft/vampire_assets.json. A static check enforces RolaWorks ownership for the template and the clip ids, and forbids the old personal-account draft ids.
+- **In-game check (production-test):** the Idle, Run and BatBurst clips play on the Vampire skin (track lengths 2.37 / 0.50 / 0.87 s). Not uploaded yet: Hop2, CarryRun, Select, Ready, TopKeepers, Mastery.
+- **Still test-place only:** skins_draft is mounted only by production-test, and the vampireTest gate is closed elsewhere.
+- **Shop V2 design sheet** merged and lead-reviewed: PASS as the direction, with 6 corrections (docs/design/SHOP_PRESENTATION_V2.md). In progress: the production Blender shop kit and the runtime Coins page (slices A+B).
