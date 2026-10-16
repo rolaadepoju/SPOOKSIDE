@@ -431,8 +431,23 @@ function PlatformSystem.start()
 	local launchProducts = ReceiptRouter.launchProducts(server.live.flags)
 	if ReceiptRouter.shouldBind(server.env, launchProducts) then
 		local MarketplaceService = game:GetService("MarketplaceService")
+		local packCount = 0
+		for _ in launchProducts do
+			packCount += 1
+		end
+		print(string.format("[Platform] ProcessReceipt bound (%d Coin packs)", packCount))
 		MarketplaceService.ProcessReceipt = function(receipt: any)
-			local decision = ReceiptRouter.process(ctx, server.env, launchProducts, receipt)
+			local decision, reason = ReceiptRouter.process(ctx, server.env, launchProducts, receipt)
+			if decision ~= "granted" then
+				warn(
+					string.format(
+						"[Platform] receipt %s for product %s not processed yet: %s",
+						tostring(receipt.PurchaseId),
+						tostring(receipt.ProductId),
+						tostring(reason)
+					)
+				)
+			end
 			return if decision == "granted"
 				then Enum.ProductPurchaseDecision.PurchaseGranted
 				else Enum.ProductPurchaseDecision.NotProcessedYet
