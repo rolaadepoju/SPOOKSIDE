@@ -1,0 +1,154 @@
+--!strict
+-- How an owned + equipped cosmetic shows up on a monster's body (docs/design/CRATE_AND_COSMETICS_RULES.md).
+-- Pure and server-authoritative: the server reads the PROFILE (never a client claim), runs the same
+-- scope rules the Locker equip used (LaunchCatalog.canEquip), and publishes only what it re-verified.
+--
+--   Skins   `skinFor` answers the equipped catalog skin item id (e.g. "vampire_skin_alt") only when the
+--           item is a skin, is owned, and fits the monster (a MONSTER_SPECIFIC skin only its own
+--           monster; a universal one only a compatible owned monster). The server publishes that id as
+--           the actor's `skn` attribute; the client maps it to a template in
+--           ReplicatedStorage.MonsterSkins with Catalog/SkinTemplates.templateName and falls back to
+--           the monster's default skin when the template does not exist (the art lands later).
+--   Emotes  `checkEmote` is the whole `emote.play` validation: a real emote item, owned, usable by the
+--           monster the player wears, and EQUIPPED in one of that monster's emote slots.
+--
+-- A cosmetic never changes the hull, a number or a timing (rules doc §5): this module only picks ids.
+
+local Shared = script.Parent.Parent
+local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
+local LaunchStore = require(Shared.Meta.LaunchStore)
+local ProfileSchema = require(Shared.Profile.ProfileSchema)
+
+type Profile = ProfileSchema.Profile
+
+-- Why an emote is refused (stable strings; Platform/ErrorCodes maps them, domain "emote").
+export type EmoteReason =
+	"UNKNOWN_ITEM"
+	| "NOT_EMOTE"
+	| "NO_MONSTER"
+	| "MONSTER_NOT_OWNED"
+	| "WRONG_MONSTER"
+	| "INCOMPATIBLE"
+	| "NOT_OWNED"
+	| "NOT_EQUIPPED"
+
+local CosmeticLook = {}
+
+-- The per-monster emote slots, in order (LaunchCatalog.MONSTER_SLOTS).
+CosmeticLook.EMOTE_SLOTS = table.freeze({ "emote1", "emote2", "emote3", "emote4" })
+
+-- Minimum seconds between two emotes of one player (server-enforced; also shorter than every clip
+-- would be pointless, so a clip may not be restarted while it is still playing).
+CosmeticLook.EMOTE_COOLDOWN = 1.5
+
+-- The equipped catalog skin item to show on `monsterId`, or nil (wear the default skin). Re-checks
+-- everything: a stale or tampered Equipped entry never shows.
+function CosmeticLook.skinFor(
+	profile: Profile,
+	monsterId: string,
+	catalog: LaunchCatalog.Catalog?
+): string?
+	local book = catalog or LaunchCatalog.DEFAULT
+	local equipped = profile.Store.Equipped[monsterId]
+	local itemId = if equipped then (equipped :: any).skin else nil
+	if typeof(itemId) ~= "string" then
+		return nil
+	end
+	local item = book.byId[itemId]
+	if not item or item.kind ~= "skin" then
+		return nil
+	end
+	local fits = LaunchCatalog.canEquip(item, monsterId, LaunchStore.ownedFacts(profile))
+	if not fits or not LaunchStore.ownsItem(profile, itemId) then
+		return nil
+	end
+	return itemId
+end
+
+-- The `skn` value to publish: the verified cosmetic skin, else the loadout's own (default) skin.
+function CosmeticLook.skinAttribute(
+	profile: Profile,
+	monsterId: string,
+	defaultSkin: string,
+	catalog: LaunchCatalog.Catalog?
+): string
+	return CosmeticLook.skinFor(profile, monsterId, catalog) or defaultSkin
+end
+
+-- The emote slot holding `itemId` for `monsterId`, if any.
+function CosmeticLook.emoteSlotOf(profile: Profile, monsterId: string, itemId: string): string?
+	local equipped = profile.Store.Equipped[monsterId]
+	if not equipped then
+		return nil
+	end
+	for _, slot in CosmeticLook.EMOTE_SLOTS do
+		if (equipped :: any)[slot] == itemId then
+			return slot
+		end
+	end
+	return nil
+end
+
+-- The emotes the player can play right now, for the Locker: every item equipped in an emote slot of
+-- the monster they wear that passes the full `checkEmote`, in slot order, without duplicates.
+-- Display data only (the server re-checks every play).
+function CosmeticLook.emoteList(
+	profile: Profile,
+	catalog: LaunchCatalog.Catalog?
+): { { slot: string, itemId: string, name: string } }
+	local book = catalog or LaunchCatalog.DEFAULT
+	local out = {}
+	local monsterId = profile.Loadout.Monster
+	local equipped = if typeof(monsterId) == "string"
+		then profile.Store.Equipped[monsterId]
+		else nil
+	if not equipped then
+		return out
+	end
+	local seen: { [string]: boolean } = {}
+	for _, slot in CosmeticLook.EMOTE_SLOTS do
+		local itemId = (equipped :: any)[slot]
+		if typeof(itemId) == "string" and not seen[itemId] then
+			seen[itemId] = true
+			if CosmeticLook.checkEmote(profile, itemId, book) then
+				local item = book.byId[itemId] :: LaunchCatalog.Item
+				table.insert(out, { slot = slot, itemId = itemId, name = item.displayName })
+			end
+		end
+	end
+	return out
+end
+
+-- The whole `emote.play` validation against the profile (the monster is the one the player
+-- wears, `profile.Loadout.Monster`; never a client claim). Returns ok, a reason, and that monster.
+function CosmeticLook.checkEmote(
+	profile: Profile,
+	itemId: string,
+	catalog: LaunchCatalog.Catalog?
+): (boolean, EmoteReason?, string?)
+	local book = catalog or LaunchCatalog.DEFAULT
+	local item = book.byId[itemId]
+	if not item then
+		return false, "UNKNOWN_ITEM", nil
+	end
+	if item.kind ~= "emote" then
+		return false, "NOT_EMOTE", nil
+	end
+	local monsterId = profile.Loadout.Monster
+	if typeof(monsterId) ~= "string" or not book.monsterById[monsterId] then
+		return false, "NO_MONSTER", nil
+	end
+	local fits, why = LaunchCatalog.canEquip(item, monsterId, LaunchStore.ownedFacts(profile))
+	if not fits then
+		return false, (why :: EmoteReason?) or "WRONG_MONSTER", monsterId
+	end
+	if not LaunchStore.ownsItem(profile, itemId) then
+		return false, "NOT_OWNED", monsterId
+	end
+	if CosmeticLook.emoteSlotOf(profile, monsterId, itemId) == nil then
+		return false, "NOT_EQUIPPED", monsterId
+	end
+	return true, nil, monsterId
+end
+
+return table.freeze(CosmeticLook)

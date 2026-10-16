@@ -38,6 +38,8 @@ RateLimiter.DEFAULT_POLICIES = table.freeze({
 	tutorial = table.freeze({ burst = 4, perMinute = 30 }),
 	-- Launch store spends (buy, claim, equip, crate): generous for a real player, strict for spam.
 	store = table.freeze({ burst = 6, perMinute = 30 }),
+	-- Hub emotes: a few in a row, then paced (the handler adds a per-player cooldown on top).
+	emote = table.freeze({ burst = 3, perMinute = 20 }),
 } :: { [string]: Policy })
 
 function RateLimiter.new(policies: { [string]: Policy }?): Limiter

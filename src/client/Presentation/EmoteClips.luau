@@ -1,0 +1,62 @@
+--!strict
+-- The clip table of the Hub emotes: catalog emote item id -> the uploaded Animation asset that plays
+-- on the social body of the monster that owns it (Controllers/EmoteController). Pure data, no engine.
+--
+-- The server decides WHAT plays (emote.play: owned, equipped, social, rate-limited, then the social
+-- body's `emt` attribute); the client only maps the item id to a clip. An item with no entry, or an
+-- entry whose id is still empty, simply plays nothing (the server action still succeeds).
+--
+-- CLIP IDS ARE THE LEAD'S STEP. A KeyframeSequence cannot play by itself: open the built .rbxmx in
+-- Studio, publish it as an Animation under RolaWorks and paste the resulting asset id below. Nothing
+-- here is ever invented; an empty string means "not uploaded yet".
+--
+--   vampire_emote_coin  "Cape Flourish"  assets/skins_draft/anims/SS_Vampire_Emote_CapeFlourish.rbxmx
+--                       built by tools/roblox/build-vampire-clips.mjs from the Blender action
+--                       (tools/blender/vampire/build_emote_cape_flourish.py): 2.6 s, once, in place,
+--                       Action priority, ends on the Idle pose. Markers: CapeFlare, BowStart, EarsPerk.
+
+export type Clip = {
+	monster: string, -- the monster whose rig the clip is authored for
+	id: string, -- "rbxassetid://<digits>" once uploaded; "" until then
+	seconds: number, -- authored length (the client stops early if the player moves)
+}
+
+local CLIPS: { [string]: Clip } = {
+	vampire_emote_coin = {
+		monster = "vampire",
+		id = "", -- TODO(lead): upload SS_Vampire_Emote_CapeFlourish.rbxmx under RolaWorks, paste its id
+		seconds = 2.6,
+	},
+}
+
+local EmoteClips = {}
+
+-- A well-formed Animation asset id (never an arbitrary string).
+function EmoteClips.validId(id: string): boolean
+	return string.match(id, "^rbxassetid://%d+$") ~= nil
+end
+
+-- The playable clip for an emote item id on `monsterId`'s body, or nil (unknown item, another
+-- monster's emote, or not uploaded yet).
+function EmoteClips.get(itemId: string, monsterId: string): Clip?
+	local clip = CLIPS[itemId]
+	if not clip or clip.monster ~= monsterId or not EmoteClips.validId(clip.id) then
+		return nil
+	end
+	return clip
+end
+
+-- Every item id the table knows (the specs check each one is a real catalog emote).
+function EmoteClips.items(): { string }
+	local out = {}
+	for itemId in CLIPS do
+		table.insert(out, itemId)
+	end
+	table.sort(out)
+	return out
+end
+
+-- The table itself, for the specs.
+EmoteClips.CLIPS = table.freeze(CLIPS)
+
+return table.freeze(EmoteClips)

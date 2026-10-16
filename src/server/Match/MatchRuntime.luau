@@ -98,9 +98,14 @@ export type LoadoutSource = (userId: number) -> { monster: string, attack: strin
 
 -- Every player's body from now on: `bodyFor` decides at each spawn. Players already here respawn
 -- once, as the gameplay template (they spawned before it existed). `loadoutFor` defaults to the
--- match service's resolution (the saved profile loadout, validated).
+-- match service's resolution (the saved profile loadout, validated), and then the body also wears
+-- the player's equipped, owned cosmetic skin (MatchService.lookFor); a custom source (The First Knock)
+-- keeps exactly the skin it names.
 function MatchRuntime.bindBodies(bodyFor: (userId: number) -> Body, loadoutFor: LoadoutSource?)
 	local resolve: LoadoutSource = loadoutFor or MatchService.loadoutFor
+	local function look(userId: number, loadout: { monster: string, attack: string, skin: string })
+		return if loadoutFor == nil then MatchService.lookFor(userId, loadout) else loadout.skin
+	end
 	local function onPlayerAdded(player: Player)
 		-- Copied from StarterPlayer only on join: a player here before the template was installed
 		-- would otherwise respawn wearing their avatar's clothing and accessories.
@@ -110,14 +115,14 @@ function MatchRuntime.bindBodies(bodyFor: (userId: number) -> Body, loadoutFor: 
 			local userId = player.UserId
 			local loadout = resolve(userId)
 			if bodyFor(userId) == "social" then
-				CharacterService.prepareSocial(character, loadout.monster, loadout.skin)
+				CharacterService.prepareSocial(character, loadout.monster, look(userId, loadout))
 			else
 				CharacterService.prepare(
 					character,
 					userId,
 					loadout.monster,
 					loadout.attack,
-					loadout.skin
+					look(userId, loadout)
 				)
 			end
 		end

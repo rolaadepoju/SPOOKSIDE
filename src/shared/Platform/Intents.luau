@@ -47,6 +47,7 @@ export type Intent =
 	| "store.equip"
 	| "store.claimMastery"
 	| "store.openCrate"
+	| "emote.play"
 	| "settings.update"
 	| "casual.playAgain"
 	| "tutorial.introSeen"
@@ -145,6 +146,10 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 		monsterId = { kind = "id", max = 64, optional = true },
 	},
 	["store.openCrate"] = { requestId = { kind = "id", max = 64 } },
+	-- A Hub emote (Platform/Handlers/StoreHandlers.emote, Meta/CosmeticLook.checkEmote): names ONE
+	-- catalog item and nothing else. Which monster plays it, whether it is owned and equipped, and
+	-- whether the player is social right now are all the server's own facts; never the client's.
+	["emote.play"] = { itemId = { kind = "id", max = 64 } },
 	["store.claimMastery"] = {
 		monsterId = { kind = "id", max = 64 },
 		candle = { kind = "int", min = 1, max = 10 },

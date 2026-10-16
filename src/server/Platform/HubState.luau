@@ -14,6 +14,7 @@ local Shared = ReplicatedStorage.Shared
 local BattlePass = require(Shared.Seasons.BattlePass)
 local ChallengeService = require(Shared.Challenges.ChallengeService)
 local CosmeticInventory = require(Shared.Meta.CosmeticInventory)
+local CosmeticLook = require(Shared.Meta.CosmeticLook)
 local DailyRewards = require(Shared.Meta.DailyRewards)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local GroupRewards = require(Shared.Entitlements.GroupRewards)
@@ -303,6 +304,9 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 			skinsOwned = count(profile.Inventory.Skins),
 			skins = keys(profile.Inventory.Skins),
 			cosmetics = CosmeticInventory.owned(profile, catalog),
+			-- The emotes the Locker offers: equipped, owned and playable by the monster worn now
+			-- (display only; `emote.play` re-checks everything).
+			emotes = CosmeticLook.emoteList(profile),
 		},
 		shop = { open = #products > 0, products = products },
 		-- The Curiosity Shop PROTOTYPE (docs/architecture/STORE_PROTOTYPE.md): a read-only preview
@@ -338,6 +342,11 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 		actions = {
 			["casual.join"] = action(casualCode),
 			["loadout.save"] = action(readOnlyCode or RoundGate.lockerBlock(server, userId)),
+			["emote.play"] = action(
+				if not FeatureFlags.enabled(live.flags, "launchStore")
+					then "FEATURE_DISABLED"
+					else RoundGate.lockerBlock(server, userId)
+			),
 			["roster.choose"] = action(
 				readOnlyCode
 					or RoundGate.choiceBlock(server, userId)

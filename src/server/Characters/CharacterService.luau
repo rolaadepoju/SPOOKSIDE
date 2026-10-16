@@ -108,6 +108,25 @@ function CharacterService.wearSocial(player: Player, monster: string, skin: stri
 	return true
 end
 
+-- A validated Hub emote, shown on every client: `emt` is the catalog item id and `emn` a counter that
+-- changes on each play (clients play the clip when `emn` changes, never for the value they join
+-- with). Only a social body that wears `monster` takes it: a gameplay actor never emotes, so an
+-- emote can neither alter a round nor move the hull (it is an animation, not a state).
+local emoteCounter = 0
+function CharacterService.playEmote(player: Player, monster: string, itemId: string): boolean
+	local character = player.Character
+	if not character or not character:HasTag(Simulation.SOCIAL_TAG) then
+		return false
+	end
+	if character:GetAttribute("mon") ~= monster then
+		return false
+	end
+	emoteCounter += 1
+	character:SetAttribute("emt", itemId)
+	character:SetAttribute("emn", emoteCounter)
+	return true
+end
+
 -- A display monster (the Yard's Monster Hall): the same frozen template as a social body, anchored
 -- where it stands. Never a simulation actor: it cannot grab, score, attack or be hit, and it never
 -- streams out (the client presents it as `monster` in `skin`).

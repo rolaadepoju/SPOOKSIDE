@@ -29,6 +29,7 @@ local Icons = require(Ink.Icons)
 local Focus = require(Ink.Focus)
 local Feel = require(Ink.Feel)
 local Motion = require(Ink.Motion)
+local EmotePanel = require(script.Parent.EmotePanel) -- EMOTE HOOK
 local MasteryPanel = require(script.Parent.MasteryPanel) -- MASTERY HOOK
 local ProfileBook = require(script.Parent.ProfileBook)
 local CuriosityShop = require(script.Parent.CuriosityShop) -- INTERNAL Coins table tester (DevStoreTable)
@@ -462,6 +463,9 @@ function locker(previewId: string?)
 		end)
 	end
 	showPreview(preview)
+	-- EMOTE HOOK: the equipped emotes of the monster you wear (Screens/Hub/EmotePanel), only when
+	-- you have one. A played emote closes the book so you see your monster perform.
+	EmotePanel.mount(body, state, 3, context.root, Books.close)
 	-- MASTERY HOOK: the monster's Mastery page (Screens/Hub/MasteryPanel), after its preview.
 	MasteryPanel.mount(body, saved.Monster or "", state, 3, context.root)
 	-- STORE HOOK: the Curiosity Shop's door, only while the server's storePreview flag is on (OFF

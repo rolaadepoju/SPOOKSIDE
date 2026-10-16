@@ -363,8 +363,8 @@ local function skinOf(userId: number): string?
 end
 
 local function figure(entry: Top3StageView.Cast, parent: Instance): (Model?, BasePart?)
-	local name = PresentationRegistry.templateFor(entry.monster, skinOf(entry.userId))
 	local templates = ReplicatedStorage:FindFirstChild("MonsterSkins")
+	local name = PresentationRegistry.templateFor(entry.monster, skinOf(entry.userId), templates)
 	local template = name and templates and templates:FindFirstChild(name)
 	if not (template and template:IsA("Model")) then
 		warnOnce(

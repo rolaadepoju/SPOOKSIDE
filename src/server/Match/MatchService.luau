@@ -54,6 +54,7 @@ local Shared = ReplicatedStorage.Shared
 local Server = ServerScriptService.Server
 local Loadout = require(Shared.Catalog.Loadout)
 local AttackUnlocks = require(Shared.Meta.AttackUnlocks)
+local CosmeticLook = require(Shared.Meta.CosmeticLook)
 local MapCatalog = require(Shared.Catalog.MapCatalog)
 local ControlSettings = require(Shared.Input.ControlSettings)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
@@ -212,6 +213,14 @@ function MatchService.loadoutFor(userId: number): Loadout.Loadout
 	return if member then member.loadout else resolveLoadout(userId)
 end
 
+-- The `skn` a player's body publishes for `loadout`: their equipped, OWNED cosmetic skin for that
+-- monster (Meta/CosmeticLook.skinFor re-verifies ownership and scope against the profile), else
+-- the loadout's own default skin. Presentation only: the loadout (and every number) is untouched,
+-- and the client falls back to the default skin when the cosmetic's template is not authored yet.
+function MatchService.lookFor(userId: number, loadout: Loadout.Loadout): string
+	return CosmeticLook.skinAttribute(ProfileService.load(userId), loadout.monster, loadout.skin)
+end
+
 local function presentCount(): number
 	local count = 0
 	for _, member in roster do
@@ -336,7 +345,7 @@ local function applyToBody(userId: number, loadout: Loadout.Loadout)
 	if character then
 		character:SetAttribute("mon", loadout.monster)
 		character:SetAttribute("atk", loadout.attack)
-		character:SetAttribute("skn", loadout.skin)
+		character:SetAttribute("skn", MatchService.lookFor(userId, loadout))
 	end
 end
 

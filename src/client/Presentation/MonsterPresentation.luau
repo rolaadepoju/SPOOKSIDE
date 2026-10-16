@@ -118,7 +118,8 @@ local function desiredFor(model: Model): ActorBook.Desired
 	local template = (override and override(model))
 		or PresentationRegistry.templateFor(
 			monsterId,
-			if typeof(skin) == "string" then skin else nil
+			if typeof(skin) == "string" then skin else nil,
+			options.templates or ReplicatedStorage:FindFirstChild("MonsterSkins")
 		)
 	return { key = resolution.key, template = template }
 end

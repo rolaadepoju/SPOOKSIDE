@@ -40,6 +40,10 @@ local ERRORS: { [string]: string } = {
 	MONSTER_NOT_OWNED = "That monster is still locked.",
 	ROSTER_NO_CHOICE = "No new monster to choose right now.",
 	ALREADY_OWNED = "You already have that one.",
+	-- Cosmetics and emotes (Meta/CosmeticLook).
+	COSMETIC_NOT_OWNED = "You don't have that one yet.",
+	COSMETIC_NOT_EQUIPPED = "Equip that emote first.",
+	COSMETIC_INVALID = "That one doesn't fit your monster.",
 	-- Player feedback (docs/platform/PLAYER_FEEDBACK_SYSTEM.md). A failed send is never "received".
 	FEEDBACK_INVALID = "That didn't send. Pick a category and try again.",
 	FEEDBACK_EMPTY = "Tell us a little more first.",

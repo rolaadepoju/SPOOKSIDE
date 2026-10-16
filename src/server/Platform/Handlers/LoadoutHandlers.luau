@@ -12,6 +12,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Loadout = require(Shared.Catalog.Loadout)
+local CosmeticLook = require(Shared.Meta.CosmeticLook)
 local AttackUnlocks = require(Shared.Meta.AttackUnlocks)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local ControlSettings = require(Shared.Input.ControlSettings)
@@ -77,7 +78,15 @@ function LoadoutHandlers.routes(): { [string]: any }
 					attack = loadout.attack,
 				})
 				-- The social body wears it now (a gameplay actor never changes here).
-				local worn = ctx.bodies.wearSocial(userId, loadout.monster, loadout.skin)
+				-- ...in its equipped, owned cosmetic skin when it has one (Meta/CosmeticLook).
+				local look = ctx.profiles.get(userId)
+				local worn = ctx.bodies.wearSocial(
+					userId,
+					loadout.monster,
+					if look
+						then CosmeticLook.skinAttribute(look, loadout.monster, loadout.skin)
+						else loadout.skin
+				)
 				return ErrorCodes.ok({ loadout = loadout, worn = worn })
 			end,
 		},

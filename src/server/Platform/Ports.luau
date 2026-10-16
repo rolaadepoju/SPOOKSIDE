@@ -155,6 +155,10 @@ export type BodyPort = {
 	-- Shows `monster` and `skin` on the player's social body at once (the Hub plaza). Returns
 	-- false when they have no social body here (a gameplay actor keeps its locked monster).
 	wearSocial: (userId: number, monster: string, skin: string) -> boolean,
+	-- Stamps a validated emote on the player's social body (`emt` = item id, `emn` = a counter that
+	-- changes on every play, so every client plays the clip once). False when they have no social
+	-- body here, or the body does not wear `monster`: never a gameplay actor.
+	playEmote: (userId: number, monster: string, itemId: string) -> boolean,
 }
 
 -- Beginner servers: the Yard's graduation beat (Beginner/YardService over Maps/Yard/YardGraduation).

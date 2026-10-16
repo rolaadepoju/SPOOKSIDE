@@ -198,8 +198,8 @@ local function monsterFigure(
 	skin: string?,
 	reduced: boolean
 ): (Model?, BasePart?, AnimationTrack?)
-	local name = PresentationRegistry.templateFor(monster, skin)
 	local templates = ReplicatedStorage:FindFirstChild("MonsterSkins")
+	local name = PresentationRegistry.templateFor(monster, skin, templates)
 	local template = name and templates and templates:FindFirstChild(name)
 	if not (template and template:IsA("Model")) then
 		warnOnce(
