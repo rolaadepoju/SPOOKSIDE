@@ -65,6 +65,7 @@ function Actor.bodyBusy(model: Instance, now: number): boolean
 	return Actor.num(model, "pwStart") > 0
 		or now < Actor.num(model, "phEnd")
 		or now < Actor.num(model, "bbEnd")
+		or now < Actor.num(model, "bbSet")
 		or Actor.num(model, "gsAt") > 0
 		or Actor.num(model, "collEnd") > 0
 end
@@ -75,7 +76,8 @@ function Actor.bodyBlockEnd(model: Instance): number
 	return math.max(
 		Actor.num(model, "stunEnd"),
 		Actor.num(model, "phEnd"),
-		Actor.num(model, "bbEnd")
+		Actor.num(model, "bbEnd"),
+		Actor.num(model, "bbSet")
 	)
 end
 
@@ -114,15 +116,28 @@ function Actor.isPhased(actor: Actor, now: number): boolean
 end
 
 -- Only Rattle Apart sets "collEnd".
--- Light hits are ignored: a Phase Glide, or a Bat Burst hop (plus its short grace). Heavy hits still
--- land (Knockback.decideTier). Only Bat Burst sets "bbImm".
+-- Light hits are ignored: a Phase Glide, or a Bat Burst vault (airborne only) or cut. Heavy hits
+-- still land (Knockback.decideTier). Only Bat Burst sets "bbImm".
 function Actor.isLightImmune(actor: Actor, now: number): boolean
 	return now < Actor.num(actor.model, "phEnd") or now < Actor.num(actor.model, "bbImm")
 end
 
--- Grab/Throw is deferred while a Bat Burst hop is moving the body (Objective.grabInput).
+-- Grab/Throw is deferred while a Bat Burst hop is moving the body or its landing settle lasts
+-- (Objective.grabInput).
 function Actor.hopLocked(model: Instance, now: number): boolean
-	return now < Actor.num(model, "bbEnd")
+	return now < Actor.num(model, "bbEnd") or now < Actor.num(model, "bbSet")
+end
+
+-- A Bat Burst vault (hop 1) is in the air: the body passes over other bodies. Characters share a
+-- non-colliding group today (Config.CHARACTER_COLLISION false), so nothing blocks it; this is the
+-- simulation's statement of the rule for any rule or group switch that needs it.
+function Actor.passesOverBodies(model: Instance, now: number): boolean
+	return Actor.num(model, "bbHop") == 1 and now < Actor.num(model, "bbEnd")
+end
+
+-- The Humanoid reports a floor under the body (the engine's own contact result).
+function Actor.isGrounded(actor: Actor): boolean
+	return actor.humanoid.FloorMaterial ~= Enum.Material.Air
 end
 
 function Actor.isCollapsed(actor: Actor): boolean

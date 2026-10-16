@@ -96,6 +96,8 @@ Lights dim to ink-plum, one candle flickers; the cape silhouette appears against
 
 ## 12. Ability finalization: BAT BURST
 
+> **Revised 2026-10-16 (PROPOSED): the BAT-ARC VAULT, section 12.5.** Hop 1 is no longer a 72 studs/s ground burst. Measured in Studio it covered 12.45 studs against the Dash's 12.6, so it read as "Dash plus light-hit immunity". Hop 1 is now a parabolic vault. Sections 12.1 to 12.4 below keep the history of the first proposal; where they disagree with 12.5 (hop 1 speed, duration, grace, the 13 stud line, Grab lock times, "window after hop 1"), **12.5 wins**.
+
 ### 12.1 Design intent
 
 Ghost's Phase Glide is a sustained, slippery repositioning: a long, safe, straight line. Bat Burst is the opposite shape: a **short, sharp, committed** directional burst. Strong immediate dodge and spacing at the instant of the press, little distance afterwards, and a risky optional follow-up cut. It is a panic dodge and a feint, never an escape line.
@@ -154,6 +156,36 @@ Values changed in `LAUNCH_ROSTER_KIT_MATRIX.md` (section 3.1, the 5.2 table and 
 3. **I-frames covering the whole hop** (about 0.22 s plus 0.1 s) in place of the first 0.1 s of each hop. Reason: stronger immediate dodge.
 4. **Hop 1 at 72 studs/s** is close to Dash (70 studs/s, 0.18 s, 12.6 studs). The difference is the i-frames, the 7 s cooldown and the carrier rule, not the distance. This is the matrix's open playtest question 3 and is amplified here; if it feels like a Dash with immunity, drop hop 1 to 10 studs or lower the grace.
 5. Scoring table: Vampire's Esc 4 stays; Mob 4 to 3 (less distance). Sum 31 to 30, which is inside the 30-34 rule. The pair distance Ghost/Vampire stays 3.
+
+### 12.5 Revision: the BAT-ARC VAULT (PROPOSED, 2026-10-16)
+
+Bat Burst must be a movement verb that neither Dash (a flat ground burst) nor Phase Glide (a long, sustained glide) already is. The new verb is **a short committed leap that passes over bodies**: it can carry a surrounded pumpkin holder out over a crowd, which a Dash cannot do.
+
+| Field | Value | Notes |
+|---|---|---|
+| `HOP1_REACH` | 12 studs | horizontal, along a direction locked at the press (move vector, else camera aim); nothing after the press steers it |
+| `HOP1_APEX` | 6.5 studs | height above the launch point at mid-flight (Dash: 0) |
+| `HOP1_AIRTIME` | 0.45 s | launch speed 4 x apex / airtime = 57.8 studs/s up, gravity 8 x apex / airtime^2 = 256.8 studs/s^2; horizontal speed a steady 26.7 studs/s (Dash: 70 for 0.18 s) |
+| Windup | none | the tick that accepts the press launches |
+| Airborne rules | passes over other bodies; light hits ignored for exactly the airtime; heavy hits and pumpkin throws still land | no push, no damage, nobody is targeted |
+| Map rules | solid map geometry is never passed: a wall stops the leap and the Vampire drops straight down; a ceiling ends the climb and it falls on; it lands on the real ground (slope, step or drop) | contact is the engine's; the step reads the result (section 12.6) |
+| `HOP1_SETTLE` | 0.15 s after landing | Dash and Grab/Throw are locked: the commitment cost. Walking is free |
+| `REHOP_WINDOW` | 0.7 s from the landing | a second press fires hop 2 (the settle does not delay it) |
+| Hop 2 | `HOP2_SPEED` 60 x `HOP2_DURATION` 0.1 s = 6 studs | a low cut along the ground in a freshly chosen direction; light hits ignored during the cut only; not a pass-over; it ends the settle |
+| `COOLDOWN` | 7 s | starts when the last hop ends, or when the unused window lapses (HUD reads 8.15 s on the first press: airtime 0.45 + window 0.7 + 7, corrected at the landing) |
+| Carrier | `normal`: the pumpkin is never dropped, the fuse is untouched, score continues | Grab/Throw is deferred in the air and the settle |
+| Total reach | 12 + 6 = 18 studs max | under Ghost's 21 |
+| Immunity | 0.45 s (plus 0.1 s on the cut) | against Ghost's 0.6 s |
+
+**Why it is not a Dash.** It leaves the ground (apex 6.5 against 0), it is airborne 0.45 s against 0.18 s, its horizontal speed is steady and slow (26.7 against 70), and it is the only one of the two that is explicitly in the air over other bodies (a Dash stays on the ground and can hit them). **Why it is not a Ghost glide.** It covers 12 studs against 21 and is in the air 0.45 s against 0.6 s; its immunity is airborne only and ends at the landing; it ends in a 0.15 s settle where the Ghost keeps its Dash; the line is fixed at the press (the live Ghost glide also locks its direction in code, `PhaseGlide.activate`; the older "steerable" wording in this document is about feel, not code).
+
+**Counterplay.** The landing point is on the locked line 12 studs out and can be read from the start marker; the settle gives a chaser who is already close a 0.15 s window with no Dash; heavy hits (Pounce, Patchwork inner ring) hit the Vampire in the air; the 7 s cooldown is the punish window.
+
+**Presentation.** The bat puff stays at the start; the ribbon trail follows the same parabola the simulation flies (beams between points on the arc). The 0.87 s `SS_Vampire_BatBurst` clip (capelet flare) still plays on the press; it was timed for a 0.18 s burst, so a **re-timed arc clip** (launch pose, a 0.45 s glide pose, a landing flourish matching the 0.15 s settle) may be wanted later. Nothing is uploaded for this revision.
+
+### 12.6 Implementation note
+
+`src/shared/Gameplay/AttackBehaviors/BatBurst.luau`. The simulation has no vertical model of its own: every behavior writes a velocity onto the Humanoid root each 1/60 s step and the engine integrates and collides it. The vault therefore writes the analytic velocity profile (constant horizontal speed, vertical speed `launch - gravity * t`, evaluated at the middle of the step plus the half-step the engine's own gravity will subtract) and then READS the engine's result on the next step: a horizontal speed that collapsed along the leap is a wall (`bbHold`, `bbFall`), a vertical speed that collapsed while rising is a ceiling (`bbFall`), and `Humanoid.FloorMaterial` after the apex is the landing (so a slope or a step ends the arc on the real ground; a longer drop keeps falling up to 2 airtimes). Characters are in a non-colliding collision group (`Config.CHARACTER_COLLISION` false), so bodies never block the arc; `Actor.passesOverBodies` states the rule for any future build that collides bodies. Specs: `tests/BatBurst.spec.luau` (a stand-in engine with floor, step, slope, wall, ceiling and a body obstacle). Studio feel and the real collision behaviour are not yet verified.
 
 ## 13. Blockout round 1
 

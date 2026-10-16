@@ -5,7 +5,8 @@
 --
 --   puff    a small flock of bat silhouettes (two wedge wings and a body each, plum with a teal
 --           rim) bursts at the START point and lingers 0.5 s as a marker of where the hop began;
---   trail   three curled plum-to-teal ribbons along the locked line for 0.3 s (the S-curl
+--   trail   three plum-to-teal ribbons: along the vault's parabola for hop 1 (as long as the
+--           airtime), straight and curled for the hop 2 cut, 0.3 s (the S-curl
 --           language of the other attacks);
 --   glint   a thin candle-amber outline on the Vampire while the second hop is available.
 --
@@ -26,11 +27,14 @@ BatBurstFx.PUFF_SECONDS = 0.5 -- the start-point marker's life
 BatBurstFx.TRAIL_SECONDS = 0.3 -- the line's life
 BatBurstFx.BATS_HOP1 = 7
 BatBurstFx.BATS_HOP2 = 4
+local ARC_SEGMENTS = 6 -- beams per ribbon along the vault
 
 export type Hop = {
 	origin: Vector3, -- the gameplay root's position at the hop's start
 	direction: Vector3, -- the locked horizontal direction
-	reach: number, -- studs (the catalog speed x duration)
+	reach: number, -- studs along the locked line (hop 1: HOP1_REACH; hop 2: speed x duration)
+	apex: number, -- studs of the vault's height at mid-reach (hop 2: 0, a flat cut)
+	airtime: number, -- seconds the trail should last along the arc
 	second: boolean, -- hop 2: a smaller flare
 }
 
@@ -119,33 +123,47 @@ function BatBurstFx.play(hop: Hop)
 
 	-- The line: three curled ribbons along the locked direction.
 	local lift = Vector3.new(0, -0.8, 0)
-	local startPoint = Instance.new("Attachment")
-	startPoint.Parent = host
-	startPoint.WorldPosition = hop.origin + lift
+	-- Hop 1 is a vault: each ribbon is a short chain of beams along the same parabola the
+	-- simulation flies (apex at mid-reach), so the trail follows the arc. Hop 2 (apex 0) is the
+	-- straight low cut.
 	local beams: { Beam } = {}
-	for i, k in { -1, 0, 1 } do
-		local tip = Instance.new("Attachment")
-		tip.Parent = host
-		tip.WorldPosition = hop.origin + lift + dir * hop.reach + Vector3.new(0, 0.4 * k, 0)
-		local beam = Instance.new("Beam")
-		beam.Attachment0 = startPoint
-		beam.Attachment1 = tip
-		beam.Segments = 16
-		beam.FaceCamera = true
-		beam.LightEmission = 0.25
-		beam.LightInfluence = 0.4
-		beam.Width0 = if hop.second then 0.5 else 0.8
-		beam.Width1 = 0.1
-		beam.CurveSize0 = 1.6 * k
-		beam.CurveSize1 = -1.2 * k
-		beam.Color = ColorSequence.new(PLUM, TEAL)
-		beam.Parent = host
-		table.insert(beams, beam)
-		if i == 2 then
-			beam.CurveSize0 = 0
-			beam.CurveSize1 = 0
+	local segments = if hop.apex > 0 then ARC_SEGMENTS else 1
+	for _, k in { -1, 0, 1 } do
+		local previous: Attachment? = nil
+		for i = 0, segments do
+			local u = i / segments
+			local point = hop.origin
+				+ lift
+				+ dir * hop.reach * u
+				+ Vector3.new(0, 4 * hop.apex * u * (1 - u) + 0.4 * k * u, 0)
+			local joint = Instance.new("Attachment")
+			joint.Parent = host
+			joint.WorldPosition = point
+			if previous then
+				local beam = Instance.new("Beam")
+				beam.Attachment0 = previous
+				beam.Attachment1 = joint
+				beam.Segments = if segments > 1 then 4 else 16
+				beam.FaceCamera = true
+				beam.LightEmission = 0.25
+				beam.LightInfluence = 0.4
+				local width = if hop.second then 0.5 else 0.8
+				beam.Width0 = width * (1 - (i - 1) / segments * 0.85)
+				beam.Width1 = width * (1 - i / segments * 0.85)
+				if segments == 1 then
+					beam.CurveSize0 = 1.6 * k
+					beam.CurveSize1 = -1.2 * k
+				end
+				beam.Color = ColorSequence.new(PLUM, TEAL)
+				beam.Parent = host
+				table.insert(beams, beam)
+			end
+			previous = joint
 		end
 	end
+	local trailSeconds = if hop.second
+		then BatBurstFx.TRAIL_SECONDS
+		else math.max(BatBurstFx.TRAIL_SECONDS, hop.airtime)
 
 	-- The puff: the flock scatters from the start point and fades.
 	local random = Random.new()
@@ -190,7 +208,7 @@ function BatBurstFx.play(hop: Hop)
 				math.clamp((life - 0.45) / 0.55, 0, 1) -- fully visible, then a fade-out
 			)
 		end
-		local trail = math.clamp(t / BatBurstFx.TRAIL_SECONDS, 0, 1)
+		local trail = math.clamp(t / trailSeconds, 0, 1)
 		for _, beam in beams do
 			beam.Transparency = NumberSequence.new({
 				NumberSequenceKeypoint.new(0, 0.3 + 0.7 * trail),

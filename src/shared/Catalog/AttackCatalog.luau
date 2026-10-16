@@ -128,16 +128,18 @@ local definitions: { AttackDef } = {
 	{
 		id = "bat_burst",
 		displayName = "Bat Burst",
-		description = "Burst into bats along a line, shrugging off light hits. Tap again to cut.",
+		description = "Vault over the crowd in a bat arc, shrugging off light hits in the air. Tap again to cut.",
 		monster = "vampire",
 		behavior = "BatBurst",
 		tunables = {
 			COOLDOWN = 7, -- starts when the last hop ends, or the re-hop window lapses
-			HOP1_SPEED = 72, -- studs/s: with HOP1_DURATION, about 13 studs on a locked line
-			HOP1_DURATION = 0.18,
-			HOP1_IMMUNE_GRACE = 0.04, -- light-hit immunity outlasts hop 1 by this much
-			REHOP_WINDOW = 0.7, -- seconds after hop 1 in which a second press fires hop 2
-			HOP2_SPEED = 60, -- about 6 studs, immune for exactly its length
+			-- Hop 1 is a parabolic vault (BAT-ARC VAULT, PROPOSED), not a ground burst.
+			HOP1_REACH = 12, -- studs forward on a locked line
+			HOP1_APEX = 6.5, -- studs above the launch height, mid-flight
+			HOP1_AIRTIME = 0.45, -- seconds in the air; light-hit immunity lasts exactly this
+			HOP1_SETTLE = 0.15, -- seconds after landing with Dash and Grab locked
+			REHOP_WINDOW = 0.7, -- seconds after the landing in which a second press fires hop 2
+			HOP2_SPEED = 60, -- a low cut, about 6 studs, immune for exactly its length
 			HOP2_DURATION = 0.1,
 		},
 		carrier = "normal",

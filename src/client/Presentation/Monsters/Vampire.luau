@@ -5,9 +5,10 @@
 --
 -- The base plays idle/run/carry from replicated, authoritative state; this profile adds Bat Burst.
 -- Each authoritative hop stamps `bbHopAt` (and `bbHop` 1 or 2): that starts the hop clip (when
--- one is uploaded), the plum-and-teal bat puff at the start point and the ribbon trail along the
--- locked line (BatBurstFx), and, for hop 2, the cue the ability stamp does not carry. While the
--- re-hop window is open (`bbWin`, after hop 1 has ended) a thin candle-amber outline shows that a
+-- one is uploaded), the plum-and-teal bat puff at the start point and the ribbon trail (BatBurstFx;
+-- along the vault's parabola for hop 1, along the ground for the hop 2 cut), and, for hop 2, the
+-- cue the ability stamp does not carry. While the
+-- re-hop window is open (`bbWin`, after the vault has landed) a thin candle-amber outline shows that a
 -- second hop is ready. The capelet flare is part of the hop clip. Gameplay never waits on any of
 -- this: no animation marker feeds the simulation.
 --
@@ -54,8 +55,9 @@ end
 
 -- Used only if the equipped attack's catalog tunables lack a value.
 local DEFAULTS = {
-	HOP1_SPEED = 72,
-	HOP1_DURATION = 0.18,
+	HOP1_REACH = 12,
+	HOP1_APEX = 6.5,
+	HOP1_AIRTIME = 0.45,
 	HOP2_SPEED = 60,
 	HOP2_DURATION = 0.1,
 }
@@ -126,12 +128,16 @@ local controller = MonsterAnimBase.new({
 			end
 			local direction = model:GetAttribute("bbDir")
 			if root and typeof(direction) == "Vector3" then
-				local speed = tune(state, if second then "HOP2_SPEED" else "HOP1_SPEED")
-				local duration = tune(state, if second then "HOP2_DURATION" else "HOP1_DURATION")
+				-- Hop 1 is a vault: the trail follows the authoritative arc (reach, apex, airtime);
+				-- hop 2 is the low cut along the ground.
 				BatBurstFx.play({
 					origin = root.Position,
 					direction = direction,
-					reach = speed * duration,
+					reach = if second
+						then tune(state, "HOP2_SPEED") * tune(state, "HOP2_DURATION")
+						else tune(state, "HOP1_REACH"),
+					apex = if second then 0 else tune(state, "HOP1_APEX"),
+					airtime = if second then 0.1 else tune(state, "HOP1_AIRTIME"),
 					second = second,
 				})
 				if second then
