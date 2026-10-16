@@ -35,6 +35,21 @@
       ],
       "export": "art/export/yard/YARD_Door_Witch.fbx"
     },
+    "YARD_Door_Vampire": {
+      "frame": "YARD_Door_Vampire_Frame",
+      "leaf": "YARD_Door_Vampire_Leaf",
+      "triangles": 2208,
+      "hingeFromPivot": [
+        2.3,
+        0.0,
+        -0.15
+      ],
+      "opening": [
+        4.6,
+        7.0
+      ],
+      "export": "art/export/yard/YARD_Door_Vampire.fbx"
+    },
     "YARD_Door_Ghost": {
       "frame": "YARD_Door_Ghost_Frame",
       "leaf": "YARD_Door_Ghost_Leaf",
