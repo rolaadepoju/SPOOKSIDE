@@ -726,3 +726,32 @@ critique) before any runtime ability code.
 - **Receipt persistence (2026-10-16 ~00:45 CDT):** private-dev Hub cloud session, `SpooksidePersistence = "isolated"` (DataStore scope "studio", never live data), DevStoreEnable on. Studio test purchases (no charge): Pocket ×3, Pouch ×2, Stash, Haul, Vault. Running totals 300 / 600 / 900 / 1,550 / 3,300 / 3,950 / 7,700 / 15,700 (Stash landed before the second Pouch); all `decision=granted saveOk=true`. After stop/restart Play the HUD reads **15,700**: persistence passes. Two Pouch prompts sent while a "Purchase completed" dialog was still open were dropped by Roblox and never charged (a test-driving artefact, not a receipt miss). Total across two Studio runs: 16/16 granted, 0 misses. launchReceipts is now eligible to be turned on together with the player-facing Shop V2; still OFF. Test attributes removed from the cloud place.
 - **Vampire in-game visual checks** (production-test, RolaWorks skin + clips): Carry verified from the front: the pumpkin sits above the head and is clear of the face, ears and collar, and the Carry clip 74256997032673 plays at weight 1 (evidence Vampire_Carry_Front_InGame.jpg). Bat Burst flight frame (the clip frozen at 0.22 s, side view): legs tucked compactly, no shoe stalks or stretch (Vampire_BatBurst_Flight_Side_InGame.jpg). The sleepy face and collar read in the idle front view.
 - **Lead decision: Bat Burst hop 1 is "Dash + immunity"** (12.45 studs measured vs Dash 12.6 studs at 70 studs/s). Redesigning it as a BAT-ARC VAULT: a committed parabolic leap about 12 studs forward with a 6–7 stud apex that passes over bodies (not walls), immunity only while airborne, and a landing settle. Worker in progress.
+
+## 2026-10-16 (~01:45 CDT) overnight checkpoint (context compaction imminent)
+
+HEAD ddddc53 on integration/full-production (pushed). Last PUBLISHED runtime is still e8df3d9 (economy); everything since then is unpublished. All gates green at ddddc53 (1140 specs, selene 0, stylua, typecheck, ui-static-checks, rojo default, balance).
+
+**Merged tonight:**
+- Shop V2 Blender kit v1 (`assets/shop/shop_kit.json`, `art/blender/store/shop_kit/export/*.fbx`, 15 FBX, about 26k tris, CS_KitAtlas2).
+- Shop V2 runtime slices A+B (`src/client/UI/Screens/Hub/ShopV2.luau`, `ShopPurchase.luau`, `Presentation/Shop/{ShopScenePresenter,ShopTempKit}.luau`, `UX/{ShopKitContract,ShopSceneView}.luau`). The Locker door opens the new shop; the old table is reachable only with the Studio attribute `DevStoreTable=true`. The shop renders a TEMP greybox until `ReplicatedStorage.ShopKit` exists.
+- Vampire clips (all RolaWorks, verified): Idle 80084951363343, Run 108406065572403, Carry 74256997032673, BatBurst 92268091369176, Select 128494244710090, Ready 103695435556158, TopKeepers 95212123398831, Mastery 132685516104971, CarryRun 105110733172425 (manifest assets/skins_draft/vampire_assets.json). Hop2 waits for the Bat Burst arc.
+- Receipt persistence verified (15,700 after rejoin; 16/16 grants across two Studio runs). launchReceipts still OFF; eligible together with a player-facing Shop V2.
+- Vampire Carry and Bat Burst visually verified in-game (evidence in docs/testing/evidence/Vampire_*.jpg).
+
+**Workers still running (pushed branches to review when they report):**
+1. Vampire purchase + Hub Studio gate + Locker equip + physical unlock reveal (+ `/spk test-coins`) → then run the full post-grad loop (docs/testing post-grad script).
+2. Bat Burst BAT-ARC VAULT redesign (lead decision: hop 1 was Dash+immunity).
+
+**NEXT ACTIONS (in order):**
+1. Import the shop kit meshes under RolaWorks:
+   - In background Blender, combine art/blender/store/shop_kit/export/*.fbx into one FBX.
+   - Import it in Studio with Upload ON and Creator RolaWorks (verify on screen).
+   - Assemble `ReplicatedStorage.ShopKit` from shop_kit.json (layoutInRoom positions; per-piece anchors under pieces.<name>.anchors; cameras.CameraMain/CameraPhone as Parts).
+   - Save a scratch rbxlx, then run `node tools/roblox/extract-skin-templates.mjs --from ReplicatedStorage/... <file> assets/shop ShopKit`.
+   - Mount it in default.project.json as ReplicatedStorage.ShopKit.
+   - Add an ownership check like the Vampire one.
+2. Studio-review Shop V2 in the Hub cloud session (DevStoreEnable=true): the Coins page, a pack swap, the purchase confirmation, phone emulation, controller focus. Record evidence.
+3. Merge the Vampire purchase/reveal branch → post-grad loop test in the Hub cloud session (SS_VampireTest + DevStoreEnable + SpooksidePersistence=isolated): buy at 600, the 599 failure, reveal, Locker equip, play Keep as Vampire, rejoin persistence.
+4. Merge the Bat Burst arc → a Studio feel check vs Dash/Ghost → re-time and upload the Hop2/BatBurst clips if needed.
+5. Then: the first Vampire cosmetics (Coin, premium, animation), the crate hero prototype, the Mummy stage-1 design only after the loop passes.
+6. ~08:30: final gates; publish all five places together ONLY if the runtime candidate is coherent (schema v4 migration is one-way: all places together). Keep the old table internal, receipts OFF unless Shop V2 passes review.
