@@ -136,11 +136,11 @@ def hi_material(hair_lo, hair_hi):
     cavity = g.smooth(pt, 0.5, 0.36)
     shade = g.mix(shade, g.mix(shade, (0.0, 0.0, 0.0), 0.45), cavity)
     ridge = g.smooth(pt, 0.52, 0.7)
-    warm_edge = g.mix(shade, (1.0, 0.72, 0.5), g.math("MULTIPLY", ridge, 0.3), "MIX")
+    warm_edge = g.mix(shade, (1.5, 1.2, 0.95), g.math("MULTIPLY", ridge, 0.5), "MULTIPLY")  # multiplicative: dark inks stay dark
     nz = g.node("ShaderNodeSeparateXYZ")
     nt.links.new(geo.outputs["Normal"], nz.inputs[0])
-    top = g.math("MULTIPLY", g.smooth(nz.outputs[2], 0.3, 0.95), 0.3)
-    lit = g.mix(warm_edge, g.mix(warm_edge, (1.0, 0.8, 0.55), 1.0), top, "SCREEN")
+    top = g.math("MULTIPLY", g.smooth(nz.outputs[2], 0.3, 0.95), 0.6)
+    lit = g.mix(warm_edge, (1.55, 1.25, 1.0), top, "MULTIPLY")
     # value and hue breakup (low frequency, painted-by-hand feel)
     n1 = g.node("ShaderNodeTexNoise", noise_dimensions="3D")
     n1.inputs["Scale"].default_value = 1.8
@@ -206,8 +206,8 @@ def bake_to(low, image, kind="EMIT", samples=1, selected=None):
     bk.margin = 8
     bk.use_selected_to_active = selected is not None
     if selected is not None:
-        bk.cage_extrusion = 0.22
-        bk.max_ray_distance = 0.0
+        bk.cage_extrusion = 0.1
+        bk.max_ray_distance = 0.16  # short rays: no hits on the coat the legs sit inside
     bpy.ops.object.select_all(action="DESELECT")
     if selected is not None:
         selected.select_set(True)
@@ -360,5 +360,7 @@ def main():
 
 
 main()
+
+
 
 

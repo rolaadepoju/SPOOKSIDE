@@ -173,13 +173,13 @@ POSES = {
         {"__root__": ((0, -0.3, 0.25), (38, 0, 0)), "UpperTorso": D(14), "Head": D(-26)},
         legs((0.05, 0.55, -0.83), (0.0, 0.75, -0.66)),
         arms((0.6, 0.7, -0.4), (0.5, 0.75, -0.45), ra=(-0.6, 0.7, -0.4), rla=(-0.5, 0.75, -0.45)),
-        ears((0, 40), (0, 40)), cape(60, 40, 45),
+        ears((0, 40), (0, 40)), cape(88, 40, 50),
     ),
     "burst_flight": merge(
         {"__root__": ((0, -0.35, 0.5), (62, 0, 0)), "UpperTorso": D(8), "Head": D(-38)},
         legs((0.12, 0.7, -0.7), (0.05, 0.9, -0.43)),
         arms((0.7, 0.75, -0.2), (0.6, 0.8, -0.1), ra=(-0.7, 0.75, -0.2), rla=(-0.6, 0.8, -0.1)),
-        ears((-6, 50), (-6, 50)), cape(78, 55, 60),
+        ears((-6, 50), (-6, 50)), cape(108, 55, 65),
     ),
     "burst_land": merge(
         {"__root__": ((0, -0.2, -0.45), (20, 0, 0)), "UpperTorso": D(18), "Head": D(-20)},
@@ -196,7 +196,7 @@ POSES = {
         {"__root__": ((0, -0.2, 0.3), (46, 0, 14)), "UpperTorso": D(10, 0, -8), "Head": D(-30, 0, 8)},
         legs((0.1, 0.6, -0.78), (0.05, 0.8, -0.58)),
         arms((0.55, 0.7, -0.4), (0.45, 0.75, -0.4), ra=(-0.55, 0.7, -0.4), rla=(-0.45, 0.75, -0.4)),
-        ears((0, 36), (0, 36)), cape(42, 36, 40),
+        ears((0, 36), (0, 36)), cape(60, 36, 40),
     ),
     # --- menu / UI poses ---
     "select_a": merge(  # slow bow with a hand sweep
@@ -281,4 +281,5 @@ def apply(name, armature=None):
             q = cur.rotation_difference(Vector(target).normalized())
             rotate_about(pb, q, m @ a)
         bpy.context.view_layer.update()
+
 

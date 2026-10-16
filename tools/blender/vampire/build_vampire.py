@@ -343,6 +343,10 @@ def build():
         r5.paint(made[part], part)  # base painted colours (preview and bake input)
         if part == "head":
             paint_hair(made[part])
+        if part == "ink":  # legs and shoes stay deep ink (the lit r5 gradient turned the leg tubes taupe in motion)
+            for d in made[part].data.color_attributes["Col"].data:
+                c = d.color
+                d.color = (c[0] * 0.55, c[1] * 0.55, c[2] * 0.6, 1.0)
     for name, parts in (("Body", body_parts), ("Eyes", ["eyes"])):
         objs = [made[p] for p in parts if p in made]
         bpy.ops.object.select_all(action="DESELECT")
@@ -388,6 +392,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 
 
