@@ -32,20 +32,21 @@ The first four are the table above. The six new kits below are **PROPOSED**. Eve
 
 ### 3.1 Vampire: BAT BURST (Coin unlock) - PROPOSED
 
-A short, sharp, committed bat burst plus an optional short cut. Strong immediate dodge, little sustained movement (revised 2026-10-15, see docs/art/vampire/vampire-design.md section 12).
+The BAT-ARC VAULT: a short committed leap over the ground and over other bodies, plus an optional low cut (revised 2026-10-16 from a ground burst that measured the same as Dash, see docs/art/vampire/vampire-design.md sections 12.5 and 12.6). All values below are PROPOSED.
 
 | Field | Value |
 |---|---|
-| Cooldown | 7 s, starts after the second hop or when the re-hop window lapses |
-| Windup | none: the burst starts on the tick the press is accepted (the cape flare is presentation only) |
-| Reach | hop 1 = 72 studs/s x 0.18 s = about 13 studs, direction locked at the press (move vector, else aim); hop 2 = 60 studs/s x 0.1 s = about 6 studs in a freshly chosen direction; 19 studs total |
-| Re-hop window | 0.7 s after hop 1; a second press fires hop 2 in any direction; no second press = cooldown starts anyway |
+| Cooldown | 7 s, starts after the second hop or when the re-hop window lapses (the first press shows airtime + window + 7 = 8.15 s, corrected at the landing) |
+| Windup | none: the leap starts on the tick the press is accepted (the cape flare is presentation only) |
+| Reach | hop 1 = a parabolic vault, 12 studs forward, apex 6.5 studs, 0.45 s in the air (steady 26.7 studs/s horizontally), direction locked at the press (move vector, else aim); it passes over bodies, stops at a wall and drops, ends its climb at a ceiling and lands on the real ground (slope or step). Hop 2 = a low cut, 60 studs/s x 0.1 s = about 6 studs in a freshly chosen direction; 18 studs total |
+| Landing settle | 0.15 s after the vault with Dash and Grab/Throw locked (the commitment cost); walking is free |
+| Re-hop window | 0.7 s from the landing; a second press fires hop 2 in any direction; no second press = cooldown starts anyway |
 | Impulse / displacement | none: the Vampire moves itself and never pushes anyone |
-| Dodge frames | each whole hop ignores LIGHT hits only: hop 1 plus a 0.04 s grace (about 0.22 s) and hop 2 (0.1 s), about 0.32 s total against 0.6 s for Phase Glide; heavy hits and pumpkin throws still land |
+| Dodge frames | LIGHT hits only, only while airborne: the vault's 0.45 s (none before the leap or in the settle) and the cut's 0.1 s, against 0.6 s for Phase Glide; heavy hits and pumpkin throws still land |
 | Forced-drop rule | none; Bat Burst never hits |
-| Carrier interaction | `normal`: allowed while carrying; Grab/Throw is locked during a hop (0.18 s and 0.1 s); no fuse penalty |
-| Counterplay | the fixed 13 stud locked line and the 7 s cooldown make the first hop's end point readable; hop 2 is the real mind game, so a patient chaser baits it and Dashes after the second hop; a heavy hit (Pounce, Patchwork inner ring) ignores the dodge frames |
-| Telegraph | wings flare on the press, then a bat cloud bursts and lingers 0.5 s at the start point as a marker; no gameplay effect |
+| Carrier interaction | `normal`: allowed while carrying; the pumpkin is never dropped and carrier score continues; Grab/Throw is locked in the air and the settle; no fuse penalty |
+| Counterplay | the fixed 12 stud locked arc and the 7 s cooldown make the landing point readable; the 0.15 s settle (no Dash) punishes a chaser already close; hop 2 is the mind game, so a patient chaser baits it; a heavy hit (Pounce, Patchwork inner ring) hits the Vampire in the air |
+| Telegraph | wings flare on the press, then a bat cloud bursts and lingers 0.5 s at the start point as a marker, and the ribbon trail follows the arc; no gameplay effect |
 | Input | tap, then optionally tap again; direction from the stick or camera; no new button on touch or gamepad (same `Attack` slot) |
 
 ### 3.2 Mummy: TANGLE WRAP (Coin unlock) - PROPOSED
@@ -168,7 +169,7 @@ Each kit is described by eight fields. Two kits "duplicate" when they agree on m
 | Hex Gust | cone | others | displace + pumpkin nudge | light | none | normal | instant | tap + aim |
 | Phase Glide | glide line | self | move | none | light-immune 0.6 s | normal (fuse x2) | short | tap + move |
 | Rattle Apart | self circle | self | shove | light | light-immune 0.5 s | drops pumpkin | short | tap |
-| Bat Burst | burst + cut line | self | move | none | about 0.32 s dodge | normal | short, 2-step | tap x2 + move |
+| Bat Burst | arc vault + low cut | self | move | none | 0.45 s airborne dodge (+0.1 s cut) | normal | short, 2-step | tap x2 + move |
 | Tangle Wrap | projectile line | others | slow + pull | none | none | normal | lingering 1.4 s | tap + aim |
 | Static Slam | self circle (2 rings) | others | displace | mixed | none | variant | long windup | tap |
 | Crow Scatter | placed zone | ground | slow + grab-range cut | none | none | normal | lingering 2.5 s | tap + aim |
@@ -183,14 +184,29 @@ Minimum pairwise distance over all 45 pairs is **3** (Ghost/Vampire and Mummy/Sc
 
 | Dimension | Ghost: Phase Glide (LIVE) | Vampire: Bat Burst (PROPOSED) |
 |---|---|---|
-| Geometry | one straight glide, 21 studs | a 13 stud burst, then an optional 6 stud cut; 19 studs max |
-| Time | 0.6 s continuous | 0.18 s, then a decision window up to 0.7 s, then 0.1 s |
-| Hit immunity | light hits for the full 0.6 s | light hits for the whole hops (about 0.32 s), all at the start of each hop |
-| Carrier cost | fuse heats x2 while phased | no fuse change; Grab/Throw locked 0.22 s per hop |
+| Geometry | one straight glide, 21 studs | a 12 stud parabolic vault (apex 6.5), then an optional 6 stud low cut; 18 studs max |
+| Time | 0.6 s continuous | 0.45 s in the air, 0.15 s settle, a decision window up to 0.7 s, then 0.1 s |
+| Hit immunity | light hits for the full 0.6 s | light hits only while airborne (0.45 s) and during the cut (0.1 s) |
+| Carrier cost | fuse heats x2 while phased | no fuse change; Grab/Throw locked in the air and the 0.15 s settle |
 | Skill | commit and go | reading the chaser, then picking hop 2 |
 | Cooldown | 6 s | 7 s |
 | Answer | wait it out, heavy hit | bait hop 2, Dash after it, heavy hit |
-| Verdict | a straight, safe line out | a zig-zag, risky decision; different role (Ghost escapes, Vampire repositions and feints) |
+| Steering | direction locked at the press in code | direction locked at the press |
+| Verdict | a straight, safe line out | a leap over the crowd, a risky decision; different role (Ghost escapes, Vampire repositions and feints) |
+
+**Vampire vs Dash** (the owner rejected a first version that measured as a Dash with immunity: 12.45 studs against 12.6)
+
+| Dimension | Dash (LIVE) | Vampire: Bat Burst vault (PROPOSED) |
+|---|---|---|
+| Shape | a flat ground burst | a parabola: apex 6.5 studs, off the ground |
+| Distance | 12.6 studs | 12 studs |
+| Time | 0.18 s | 0.45 s in the air |
+| Horizontal speed | 70 studs/s | a steady 26.7 studs/s |
+| Over bodies | stays on the ground and can hit them | passes over them; this is what lets a surrounded carrier escape |
+| Immunity | none | light hits only, while airborne |
+| Cost | 1.2 s cooldown | 7 s cooldown plus a 0.15 s landing settle (no Dash or Grab) |
+| Map | stopped by walls | stopped by walls (then drops), ends its climb at ceilings, lands on the real ground |
+| Verdict | the everyday shove-and-reposition | a rare, committed escape over a crowd; not an upgraded Dash |
 
 **Slime vs Ghost** (both fast, no attack)
 
@@ -292,7 +308,7 @@ Everything in §3.1-3.6 and the matrix ratings in §4 are PROPOSED. The numbers 
 
 1. Patchwork inner heavy radius 3 and windup 0.45 s (is the forced drop too easy or too rare in a 16-player crowd?).
 2. Gargoyle airtime 0.9 s and the radius 2 heavy ring (is it too safe in the air?).
-3. Vampire hop 13 studs and dodge frames 0.1 s (does it feel distinct from Dash, which is 12.6 studs on a 1.2 s cooldown?).
+3. Vampire vault: 12 studs, apex 6.5, airtime 0.45 s, settle 0.15 s (does it read as a leap and feel distinct from Dash, which is 12.6 studs on a 1.2 s cooldown, and is the arc height right?).
 4. Mummy slow x0.65 for 1.4 s and the 0.4 throw cap (does the throw cap matter, or is the slow doing all the work?).
 5. Scarecrow zone 2.5 s and grab-range cut 7 -> 5 (does the zone win loose-pumpkin fights too easily?).
 6. Slime trail slow x0.8 and recovery x0.6 for 0.3 s (is the slide too safe, or is the recovery punished too hard?).
