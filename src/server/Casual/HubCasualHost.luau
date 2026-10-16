@@ -6,6 +6,11 @@
 -- Hub keeps every profile the whole time (no release, no reacquire), so settlement stays the
 -- ordinary local one, exactly once per player per match.
 --
+-- THE YARD (the Beginner place; "Beginner" is internal terminology only) is the same social runtime
+-- with its own options (docs/architecture/THE_YARD.md §2): its arena is built beside the Yard
+-- instead of far away, and its Policy (Maps/Yard/YardFlow) holds a progression moment in the Yard
+-- after the round that earned it. Same states, same PLAY, same isolation, same publishing.
+--
 --   Platform/HubCasualSession  decides: who is in, what PLAY / Play Next / Return to Hub do
 --   Match/MatchRuntime + MatchService  plays: one shared runtime, this module as its Hub host
 --   this module                carries it out: roster, bodies, publishing
@@ -50,9 +55,20 @@ HubCasualHost.REGION_OFFSET = Vector3.new(4096, 0, 0)
 HubCasualHost.TICK_SECONDS = 0.25
 HubCasualHost.PLATFORM_WAIT = 30 -- seconds the host waits for the platform (live config, match rules)
 
+-- What a same-server social space hosts. The Hub passes nothing (its plaza, its rotation's map
+-- far away at REGION_OFFSET). THE YARD (Beginner/YardService) passes its own arena, already built
+-- beside the Yard, and its Policy (Maps/Yard/YardFlow). Everything else is the same code.
+export type Options = {
+	label: string?, -- the log tag ("HubCasual" by default)
+	map: Instance?, -- a gameplay map the place already built (else ROTATION[1] at `offset`)
+	offset: Vector3?, -- where ROTATION[1]'s map is built (REGION_OFFSET by default)
+	policy: HubCasualSession.Policy?, -- the host's own rules (HubCasualSession.Policy)
+}
+
 local session = HubCasualSession.new()
 local running = false
 local published: { [number]: string } = {}
+local tag = "[HubCasual]"
 
 local function round(): HubCasualSession.Round?
 	return MatchService.roundFacts() :: any
@@ -95,7 +111,7 @@ local function apply(moves: { HubCasualSession.Move })
 				if HubCasualSession.forceSocial(session, userId) then
 					respawn(userId)
 				end
-				print(string.format("[HubCasual] %d could not join this round", userId))
+				print(string.format("%s %d could not join this round", tag, userId))
 			end
 		elseif move.kind == "withdraw" then
 			MatchService.withdraw(userId)
@@ -146,7 +162,8 @@ local function answer(
 	if decision.ok then
 		print(
 			string.format(
-				"[HubCasual] now %s%s",
+				"%s now %s%s",
+				tag,
 				decision.state,
 				if decision.reason then " (" .. decision.reason .. ")" else ""
 			)
@@ -206,14 +223,27 @@ function HubCasualHost.statusFor(userId: number): { [string]: any }?
 	}
 end
 
+-- A player's participation state (CurrentGame.State; "social" when not taking part).
+function HubCasualHost.stateOf(userId: number): string
+	return HubCasualSession.state(session, userId)
+end
+
 function HubCasualHost.isRunning(): boolean
 	return running
 end
 
-function HubCasualHost.start()
+-- Starts this server's same-server round host: the Hub's public Casual (no options) or THE YARD's
+-- rounds (Beginner/YardService passes its arena and policy). Returns whether it runs.
+function HubCasualHost.start(options: Options?): boolean
 	if running then
-		return
+		return true
 	end
+	local opts: Options = options or {}
+	tag = "[" .. (opts.label or "HubCasual") .. "]"
+	session = HubCasualSession.new({
+		postmatchSeconds = HubCasualSession.POSTMATCH_SECONDS,
+		policy = opts.policy,
+	})
 	-- The environment's match rules ride on the platform's live config (private dev offers
 	-- crooked_suburb through PlaceConfig; production only live catalog maps), so wait for it.
 	local waited = 0
@@ -221,26 +251,24 @@ function HubCasualHost.start()
 		waited += task.wait(0.25)
 	end
 	if not PlatformSystem.server() then
-		warn("[HubCasual] the platform did not start: no public Casual on this Hub")
-		return
+		warn(tag .. " the platform did not start: no PLAY on this server")
+		return false
 	end
 	local entry = HubCasualHost.ROTATION[1]
-	local map = MapLoader.build(entry.mapId, { offset = HubCasualHost.REGION_OFFSET })
+	local offset = opts.offset or HubCasualHost.REGION_OFFSET
+	local map = opts.map or MapLoader.build(entry.mapId, { offset = offset })
 	if not map then
-		warn("[HubCasual] the Casual map could not be built here: PLAY answers unavailable")
-		return
+		warn(tag .. " the gameplay map could not be built here: PLAY answers unavailable")
+		return false
 	end
 	MatchRuntime.mount(map, "Casual", hooks)
-	-- Bodies: social in the plaza, actors only while in the round's gameplay region.
+	-- Bodies: social in the social space, actors only while in the round's gameplay region.
 	MatchRuntime.bindBodies(function(userId: number)
-		local state = HubCasualSession.state(session, userId)
-		return if state == "playing" or state == "postmatch" then "actor" else "social"
+		return HubCasualSession.bodyKind(HubCasualSession.state(session, userId))
 	end)
 	if not MatchService.roundFacts() then
-		warn(
-			"[HubCasual] the match runtime refused this Hub's Casual rotation; PLAY is unavailable"
-		)
-		return
+		warn(tag .. " the match runtime refused this server's rounds; PLAY is unavailable")
+		return false
 	end
 	running = true
 	PlatformSystem.setCasualHost(port)
@@ -253,18 +281,20 @@ function HubCasualHost.start()
 			task.wait(HubCasualHost.TICK_SECONDS)
 			local ok, err = pcall(tick)
 			if not ok then
-				warn("[HubCasual] tick failed: " .. tostring(err))
+				warn(tag .. " tick failed: " .. tostring(err))
 			end
 		end
 	end)
+	local mapId = map:GetAttribute("MapId")
 	print(
 		string.format(
-			"[HubCasual] hosting %s on %s in this Hub server (gameplay region at %s)",
+			"%s hosting %s on %s on this server (players join with PLAY)",
+			tag,
 			entry.modeId,
-			entry.mapId,
-			tostring(HubCasualHost.REGION_OFFSET)
+			if typeof(mapId) == "string" then mapId else entry.mapId
 		)
 	)
+	return true
 end
 
 return HubCasualHost

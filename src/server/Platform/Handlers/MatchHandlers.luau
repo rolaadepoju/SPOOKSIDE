@@ -2,6 +2,10 @@
 -- casual.join, casual.playAgain, ranked.*, custom.*, hub.return. The client names an intent; the
 -- server decides. Eligibility, MMR and level always come from loaded profiles.
 --
+-- THE YARD (Beginner role, docs/architecture/THE_YARD.md) is the same social runtime: on a Beginner
+-- server with its round host, casual.join, casual.playAgain and hub.return mean exactly what they
+-- mean on a Hub (PLAY, Play Next, back to the social space). Nobody is ever enrolled otherwise.
+--
 -- Public Casual runs on the Hub server itself (docs/architecture/HUB_HOSTED_CASUAL.md): on a Hub,
 -- casual.join (PLAY), casual.playAgain (Play Next) and hub.return (Return to Hub) go to this
 -- server's Casual host (`server.casualHost`) and never reach CasualStore, a reservation or the
@@ -17,6 +21,7 @@ local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local PlayerRouting = require(Shared.Routing.PlayerRouting)
 local RankedEligibility = require(Shared.Routing.RankedEligibility)
+local YardFlow = require(Shared.Maps.Yard.YardFlow)
 local CasualStore = require(script.Parent.Parent.CasualStore)
 local CustomStore = require(script.Parent.Parent.CustomStore)
 local PartyTravel = require(script.Parent.Parent.PartyTravel)
@@ -236,9 +241,10 @@ function MatchHandlers.dedicatedCasual(
 	return ErrorCodes.ok({ inProgress = plan.inProgress })
 end
 
--- Hub servers: this server's public Casual rotation, or a clear refusal when it is not running.
+-- Hub and Beginner (THE YARD) servers: this server's same-server rounds, or a clear refusal when
+-- they are not running. Both run the same host and the same state machine.
 local function casualHost(server: Server): (Ports.CasualHost?, ErrorCodes.Result?)
-	if server.role ~= "Hub" then
+	if server.role ~= "Hub" and server.role ~= "Beginner" then
 		return nil, ErrorCodes.fail("NOT_AVAILABLE_HERE")
 	end
 	local host = server.casualHost
@@ -252,9 +258,10 @@ function MatchHandlers.routes(): { [string]: any }
 	return {
 		["casual.join"] = {
 			bucket = "queue",
-			roles = { "Hub" },
+			roles = { "Hub", "Beginner" },
 			blockedInMaintenance = true,
-			-- PLAY: join THIS Hub server's Casual round (or queue for its next one). Same server.
+			-- PLAY: join THIS server's round (or queue for its next one). Same server. The Hub's
+			-- public Casual and THE YARD answer it identically.
 			handler = function(server: Server, userId: number)
 				local host, refusal = casualHost(server)
 				if not host then
@@ -263,6 +270,22 @@ function MatchHandlers.routes(): { [string]: any }
 				local busy = anyBusy(server, { userId })
 				if busy then
 					return busy
+				end
+				if server.role == "Beginner" then
+					-- THE YARD: a graduate is on their way to the town (the gate beat, then the
+					-- Hub); PLAY waits. The profile decides, never the client.
+					local profile, readOnly = server.ctx.profiles.get(userId)
+					if not profile then
+						return ErrorCodes.fail("PROFILE_NOT_READY")
+					end
+					local refused = YardFlow.playBlock(
+						PlayerRouting.graduationStatus(
+							PlayerRouting.factsFromProfile(profile, readOnly)
+						)
+					)
+					if refused then
+						return ErrorCodes.fail(refused)
+					end
 				end
 				local result = host.play(userId)
 				local data = if result.ok and typeof(result.data) == "table"
@@ -435,10 +458,10 @@ function MatchHandlers.routes(): { [string]: any }
 		-- the next Current Game on arrival, only once the match has closed (results saved by then).
 		["casual.playAgain"] = {
 			bucket = "queue",
-			roles = { "Match", "Hub" },
+			roles = { "Match", "Hub", "Beginner" },
 			blockedInMaintenance = true,
 			handler = function(server: Server, userId: number)
-				if server.role == "Hub" then
+				if server.role == "Hub" or server.role == "Beginner" then
 					local host, refusal = casualHost(server)
 					if not host then
 						return refusal :: ErrorCodes.Result
@@ -461,7 +484,9 @@ function MatchHandlers.routes(): { [string]: any }
 			bucket = "queue",
 			roles = { "Match", "Beginner", "Hub" },
 			handler = function(server: Server, userId: number)
-				if server.role == "Hub" then
+				-- The Hub, and THE YARD with its round host: back to the social space, same server.
+				-- (A graduate leaves the Yard through the Graduation Gate: BeginnerRuntime.tick.)
+				if server.role == "Hub" or (server.role == "Beginner" and server.casualHost) then
 					local host, refusal = casualHost(server)
 					if not host then
 						return refusal :: ErrorCodes.Result

@@ -216,7 +216,8 @@ export type Hub = {
 
 -- The Hub (HUB-SELECTED-final): your corner top-left, the Gate Ticket bottom-right with its four
 -- index tabs riding on its top edge.
-function UiLayout.hub(c: Canvas): Hub
+-- `tabCount` is 4 in the Hub and 3 in THE YARD (no Ranked tab); the row stays right-aligned.
+function UiLayout.hub(c: Canvas, tabCount: number?): Hub
 	local mx, my = UiLayout.margins(c)
 	local compact = c.h < 760
 	local cornerW, cornerH = 330, 72
@@ -239,9 +240,10 @@ function UiLayout.hub(c: Canvas): Hub
 	local gap = 6
 	local tabW = math.min(117, (ticketW - 20 - 3 * gap) / 4)
 	local tabs = {}
-	local rowW = 4 * tabW + 3 * gap
+	local count = tabCount or 4
+	local rowW = count * tabW + (count - 1) * gap
 	local startX = ticket.x + ticketW - 20 - rowW
-	for index = 1, 4 do
+	for index = 1, count do
 		-- The visible part of each tab; the client tucks 12 more pixels under the ticket's edge.
 		tabs[index] = rect(startX + (index - 1) * (tabW + gap), ticket.y - tabH, tabW, tabH)
 	end

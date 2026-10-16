@@ -90,6 +90,26 @@ return {
 		Expect.deepEqual(SliceFocusMaps.problems(), {})
 	end,
 
+	["THE YARD variant hides Ranked: three tabs, and the focus loop closes at Profile"] = function()
+		local tabs = HubViews.tabs(hubState(), true)
+		local ids = {}
+		for _, tab in tabs do
+			table.insert(ids, tab.id)
+		end
+		Expect.deepEqual(ids, { "locker", "rewards", "profile" })
+		Expect.deepEqual(HubViews.tabOrder(true), ids)
+		Expect.equal(#HubViews.tabOrder(false), HubViews.MAX_TABS)
+		local yard = SliceFocusMaps.get("HUB-01-YARD") :: any
+		Expect.equal(yard.initialFocus, "play")
+		Expect.equal(yard.nodes.play.up, "locker")
+		Expect.equal(yard.nodes.profile.right, nil, "Profile ends the row")
+		Expect.equal(yard.nodes.ranked, nil, "no Ranked node")
+		for _, tab in ids do
+			Expect.equal(yard.nodes[tab].down, "play", tab .. " returns to PLAY")
+		end
+		Expect.deepEqual(SliceFocusMaps.problems(), {})
+	end,
+
 	["Rewards tab carries the dot only when the server says a claim is open"] = function()
 		local tabs = HubViews.tabs(hubState())
 		Expect.truthy(tabs[2].dot)

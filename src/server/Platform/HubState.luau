@@ -31,6 +31,7 @@ local Progression = require(Shared.Profile.Progression)
 local RankedEligibility = require(Shared.Routing.RankedEligibility)
 local RewardClaim = require(Shared.Entitlements.RewardClaim)
 local RewardLedger = require(Shared.Profile.RewardLedger)
+local YardFlow = require(Shared.Maps.Yard.YardFlow)
 local PartyHandlers = require(script.Parent.Handlers.PartyHandlers)
 local PlatformRuntime = require(script.Parent.PlatformRuntime)
 local PlatformServer = require(script.Parent.PlatformServer)
@@ -222,8 +223,10 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 
 	-- Actions: what pressing each Hub control would do right now.
 	local readOnlyCode = if readOnly then "PROFILE_NOT_READY" else nil
+	local yard = server.role == "Beginner"
 	local casualCode = readOnlyCode
 		or playBlock(server, userId)
+		or (if yard then YardFlow.playBlock(graduation) else nil)
 		or (if current.admission == "unavailable" then "QUEUE_MODE_UNAVAILABLE" else nil)
 	local rankedCode = readOnlyCode
 		or travelBlock(server, userId, "ranked")
@@ -267,6 +270,14 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 			onboarding = Onboarding.snapshot(profile, readOnly, live),
 		},
 		currentGame = current,
+		-- THE YARD (Beginner role; docs/architecture/THE_YARD.md): the same shell in its Yard
+		-- variant. `firstVisit` (no Yard round played yet) wakes PLAY once on arrival.
+		yard = if yard
+			then {
+				firstVisit = profile.Beginner.MatchesPlayed == 0,
+				graduationLevel = PlayerRouting.GRADUATION_LEVEL,
+			}
+			else nil,
 		ranked = {
 			eligible = eligibility.eligible,
 			failed = eligibility.failed,

@@ -49,8 +49,14 @@ local function hubState(server: Server, userId: number): string
 end
 
 -- The error code a Locker change would get now, or nil when it is allowed.
+-- THE YARD (Beginner role) with its round host follows the Hub's per-player rules exactly: it is
+-- the same social runtime (docs/architecture/THE_YARD.md §2).
+local function socialHost(server: Server): boolean
+	return server.role == "Hub" or (server.role == "Beginner" and server.casualHost ~= nil)
+end
+
 function RoundGate.lockerBlock(server: Server, userId: number): string?
-	if server.role == "Hub" then
+	if socialHost(server) then
 		return if ENROLLED[hubState(server, userId)] then "MATCH_IN_PROGRESS" else nil
 	elseif server.role == "Beginner" then
 		return if RoundGate.inPlay(server.localPhase) then "MATCH_IN_PROGRESS" else nil
@@ -60,7 +66,7 @@ end
 
 -- The error code a roster choice would get now, or nil when it is allowed.
 function RoundGate.choiceBlock(server: Server, userId: number): string?
-	if server.role == "Hub" then
+	if socialHost(server) then
 		return if hubState(server, userId) == "playing" then "MATCH_IN_PROGRESS" else nil
 	elseif server.role == "Beginner" then
 		return if RoundGate.inPlay(server.localPhase) then "MATCH_IN_PROGRESS" else nil

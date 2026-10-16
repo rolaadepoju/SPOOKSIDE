@@ -96,6 +96,14 @@ function PlaceDirectory.hostsPublicCasual(role: string?): boolean
 	return role == "Hub"
 end
 
+-- Whether a server of `role` is a same-server SOCIAL space whose round only players who press PLAY
+-- join (Casual/HubCasualHost over Platform/HubCasualSession): the Hub (its public Casual) and the
+-- Beginner place (THE YARD, docs/architecture/THE_YARD.md: the same flow, its own arena beside the
+-- Yard). Nobody on either is ever enrolled by anything but their own PLAY.
+function PlaceDirectory.hostsSameServerCasual(role: string?): boolean
+	return role == "Hub" or role == "Beginner"
+end
+
 -- Whether a server of `role` runs the First Knock (docs/tutorial/THE_FIRST_KNOCK.md): the solo
 -- tutorial world with the real gameplay simulation but no match (no MatchService, no settlement).
 function PlaceDirectory.runsTutorial(role: string?): boolean

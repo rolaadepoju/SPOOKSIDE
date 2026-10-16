@@ -6,10 +6,13 @@
 --
 -- The roster choice (docs/architecture/HUB_AND_BEGINNER.md §3.1): when the server says a choice is
 -- open (the Level 2 or Level 3 pick, or a starter on a place without The First Knock) and it can be
--- made now, the choice sheet opens once no match screen owns the player's attention (outside the
--- loadout and the results). "Later" closes it; a small "New monster" slip then reopens it, and it
--- opens again after the next round. A monster unlocked by itself (Level 4, graduation) gets a
--- stamp. Every decision is the server's.
+-- made now, the choice sheet opens once no match screen owns the player's attention. On THE YARD
+-- (a same-server social host, UiRoute.socialHost) that is the player's OWN state (Router facts:
+-- SOCIAL or QUEUED), never the server's round phase: another player's round must not hold it back.
+-- "Later" closes it; a small "New monster" slip then reopens it, and it opens again after the next
+-- round. A monster unlocked by itself (Level 4, graduation) gets a stamp, and the progression
+-- moments (YardFlow.MOMENTS: ANOTHER DOOR OPENED, THE LAST DOOR OPENS) are stamped when the
+-- published roster shows them. Every decision is the server's.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -17,10 +20,13 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local UX = Shared:WaitForChild("UX")
 local RosterView = require(UX:WaitForChild("RosterView"))
 local SliceViews = require(UX:WaitForChild("SliceViews"))
+local UiRoute = require(UX:WaitForChild("UiRoute"))
+local YardFlow = require(Shared:WaitForChild("Maps"):WaitForChild("Yard"):WaitForChild("YardFlow"))
 
 local Theme = require(script.Parent.Parent.Theme)
 local Kit = require(script.Parent.Parent.Kit)
 local Session = require(script.Parent.Parent.Session)
+local Router = require(script.Parent.Parent.Router)
 local RosterClient =
 	require(script.Parent.Parent.Parent:WaitForChild("Platform"):WaitForChild("RosterClient"))
 local Ink = script.Parent.Parent:WaitForChild("Ink")
@@ -80,6 +86,28 @@ local function phase(): string?
 	local state = Session.matchState()
 	local value = state and state:GetAttribute("Phase")
 	return if typeof(value) == "string" then value else nil
+end
+
+-- Whether a match screen (or the round itself) owns this player's attention right now. On a social
+-- host the player's own CasualState says so (social and queued players are free); on a plain match
+-- or test place the server's phase does.
+local function busy(): boolean
+	local facts = Router.facts()
+	if UiRoute.socialHost(facts.role) then
+		local casual = facts.casual or "social"
+		return casual ~= "social" and casual ~= "queued"
+	end
+	local now = phase()
+	return now ~= nil and HIDDEN_PHASES[now] == true
+end
+
+local function between(): boolean
+	local facts = Router.facts()
+	if UiRoute.socialHost(facts.role) then
+		return not busy()
+	end
+	local now = phase()
+	return now == nil or CHOICE_PHASES[now] == true
 end
 
 -- A pinned slip arrives with PAPER_SETTLE and then sways on its pin; `still` says whether it is
@@ -159,8 +187,11 @@ local function updateChoice()
 	-- Monsters that joined by themselves (Level 4, graduation) get a stamp, once.
 	if roster ~= lastRoster then
 		local joined = RosterView.newlyOwned(lastRoster, roster)
+		local moment = YardFlow.moment(lastRoster, roster)
 		lastRoster = roster
-		if #joined > 0 and not choice then
+		if moment == "door" or moment == "lastDoor" then
+			Kit.stamp(root, YardFlow.MOMENTS[moment], C.candle400, 2)
+		elseif #joined > 0 and not choice then
 			local line = RosterView.joinedText(joined)
 			if line then
 				Kit.stamp(root, string.upper(line), C.candle400, 1.6)
@@ -176,9 +207,8 @@ local function updateChoice()
 		choice = nil
 		current = nil
 	end
-	local now = phase()
-	local between = now == nil or CHOICE_PHASES[now] == true
-	if current and screen and not (screen.available and between) then
+	local free = between()
+	if current and screen and not (screen.available and free) then
 		-- The round started with the sheet open: it must never cover play (or swallow its input).
 		-- It opens again after the round, when the choice is available.
 		current.destroy()
@@ -187,12 +217,12 @@ local function updateChoice()
 	elseif current and screen then
 		current.setAvailable(screen.available)
 	end
-	if screen and key and not current and screen.available and between then
+	if screen and key and not current and screen.available and free then
 		if laterFor ~= key or screen.kind == "starter" then
 			openChoice(screen, key)
 		end
 	end
-	setReminder(screen ~= nil and choice == nil and between and screen.available)
+	setReminder(screen ~= nil and choice == nil and free and screen.available)
 end
 
 local function update()
@@ -202,9 +232,8 @@ local function update()
 		setPrompt(nil, "")
 		return
 	end
-	local now = phase()
 	local line = if view.complete then nil else SliceViews.tutorialPrompt(view.stage, view.monster)
-	local show = line ~= nil and choice == nil and not (now ~= nil and HIDDEN_PHASES[now])
+	local show = line ~= nil and choice == nil and not busy()
 	setPrompt(
 		if show then line else nil,
 		string.format(

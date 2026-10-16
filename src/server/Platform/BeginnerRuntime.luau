@@ -4,9 +4,11 @@
 --
 --   arrival      ArrivalRouter → PlayerRouting.admitToBeginner: level 5+ or graduated profiles are
 --                re-routed to the Hub at once (also when they teleported here on their own).
---   match        the local match service runs one Beginner match on this server (official Casual
---                rules, `beginner = true` on the result). This module only OBSERVES its phase
---                (`server.localPhase`) and never touches gameplay.
+--   match        THE YARD (docs/architecture/THE_YARD.md) is a social space: its rounds run on the
+--                Hub's same-server host (`server.casualHost`, Casual/HubCasualHost) and only
+--                players who press PLAY take part (official Casual rules, `beginner = true` on the
+--                result). This module only OBSERVES: each player's own state with the host, the
+--                server's phase (`server.localPhase`) without one. It never touches gameplay.
 --   graduation   a player who reaches Level 5 during the match is never moved mid-match: they
 --                finish results and rewards, stay "graduation pending" (derived from the
 --                profile), and only once the match has closed (or none is running) are they sent
@@ -14,8 +16,9 @@
 --                `graduation.complete` sets the flag. With the Yard built (server.beginnerYard) the
 --                hand-off waits for that player's own gate beat: they walk through the Graduation
 --                Gate, or it times out (docs/architecture/THE_YARD.md §5).
---   next match   after the match closes, players still at levels 1-4 ask `beginner.next`: they (and
---                their party, Beginner members only) go to a fresh public Beginner server.
+--   next match   in the Yard it is PLAY again on the same server (casual.join). `beginner.next` (a
+--                fresh Beginner server for the caller and their party) stays for parties and tools;
+--                no screen sends it after a round, and nothing ever sends it by itself.
 --   tutorial     progress lives in the profile (TutorialFlow), so any reconnect resumes it.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -39,8 +42,26 @@ function BeginnerRuntime.matchRunning(server: Server): boolean
 	return phase ~= nil and not OUTSIDE_MATCH[phase]
 end
 
--- The routing phase PlayerRouting expects: a running match pins everyone, otherwise "Closed".
-local function routingPhase(server: Server): any
+-- THE YARD as a social space (docs/architecture/THE_YARD.md §2): with the Yard's round host
+-- running (`server.casualHost`), whether THIS player takes part in a round (anything but SOCIAL).
+-- Nil without a host: the server's own match phase decides, as it always did.
+function BeginnerRuntime.playerInRound(server: Server, userId: number): boolean?
+	local host = server.casualHost
+	if not host then
+		return nil
+	end
+	local view = host.view(userId)
+	local state = if typeof(view) == "table" then view.state else nil
+	return state ~= nil and state ~= "social"
+end
+
+-- The routing phase PlayerRouting expects for one player: their own round pins them (with the
+-- Yard's host), or a running match pins everyone (without); otherwise "Closed".
+local function routingPhase(server: Server, userId: number): any
+	local own = BeginnerRuntime.playerInRound(server, userId)
+	if own ~= nil then
+		return if own then "Live" else "Closed"
+	end
 	return if BeginnerRuntime.matchRunning(server) then server.localPhase else "Closed"
 end
 
@@ -98,11 +119,11 @@ function BeginnerRuntime.tick(server: Server): { number }
 	if not hub then
 		return sent
 	end
-	local phase = routingPhase(server)
 	for _, userId in ctx.players.list() do
 		if TeleportCoordinator.isPending(server.coordinator, userId) then
 			continue
 		end
+		local phase = routingPhase(server, userId)
 		local profile, readOnly = ctx.profiles.get(userId)
 		if not profile then
 			continue

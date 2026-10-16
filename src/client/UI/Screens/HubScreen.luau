@@ -65,6 +65,11 @@ local noticeUntil = 0 -- a refusal or queued notice stays readable until then (o
 local notice = ""
 local pressedUntil = 0 -- STEP IN after an accepted press, until the state moves
 local refs: { [string]: any } = {}
+-- THE YARD variant (the Beginner place): three tabs (no Ranked), no Hub welcome book, and PLAY
+-- wakes a few times on the first visit (query.hub's `yard.firstVisit`) until it is pressed.
+local isYard = false
+local wakesLeft = 0
+local WAKES_ON_FIRST_VISIT = 3
 
 local function view(): { [string]: any }?
 	local live = Session.data("CurrentGame")
@@ -129,7 +134,7 @@ local function showCorner()
 	else
 		refs.coins.Text = Pieces.number(corner.coins)
 	end
-	for index, tab in HubViews.tabs(state) do
+	for index, tab in HubViews.tabs(state, isYard) do
 		local control = refs.tabs[index]
 		control.setLocked(tab.locked, tab.flag)
 		control.setDot(tab.dot)
@@ -151,7 +156,17 @@ local function refresh()
 	end
 	showCorner()
 	showTicket()
-	if data.arrival and data.arrival.graduationPending and not graduationShown then
+	if isYard and wakesLeft > 0 and refs.ticket and data.yard and data.yard.firstVisit then
+		-- First visit: an attention cue on PLAY (a stamp, never a flash), only while PLAY is open.
+		local ticket = refs.lastTicket
+		if ticket and ticket.enabled and ticket.primary ~= "ALREADY_ENROLLED" then
+			wakesLeft -= 1
+			refs.ticket.stamp()
+		else
+			wakesLeft = 0
+		end
+	end
+	if not isYard and data.arrival and data.arrival.graduationPending and not graduationShown then
 		graduationShown = true
 		HubScreen.graduation()
 	end
@@ -184,6 +199,7 @@ local function press()
 		return
 	end
 	-- JOIN_UPCOMING, OPEN_LOADOUT, JOIN_CURRENT, QUEUE_NEXT: PLAY on this server.
+	wakesLeft = 0 -- PLAY was pressed: the wake is over
 	local result = Session.request("casual.join", {})
 	if result.ok then
 		local data = result.data or {}
@@ -321,7 +337,11 @@ local function bindShortcuts(on: boolean)
 	)
 end
 
-function HubScreen.start()
+-- `variant`: "hub" or "yard" (THE YARD): the Yard hides the Ranked tab, skips the Hub welcome
+-- book (graduates do not arrive in the Yard) and wakes PLAY on the first visit.
+function HubScreen.start(variant: string?)
+	isYard = variant == "yard"
+	wakesLeft = if isYard then WAKES_ON_FIRST_VISIT else 0
 	gui = Kit.screen("SpooksideHub", Theme.layer.hud)
 	root = Kit.root(gui)
 	refs.tabs = {}
@@ -341,7 +361,8 @@ function HubScreen.start()
 	refs.settingsButton = settingsButton
 
 	refs.tabHolders = {}
-	for index, tab in HubViews.tabs(nil) do
+	local tabOrder = HubViews.tabOrder(isYard)
+	for index, tab in HubViews.tabs(nil, isYard) do
 		local holder = Instance.new("Frame")
 		holder.Name = tab.id
 		holder.BackgroundTransparency = 1
@@ -401,7 +422,7 @@ function HubScreen.start()
 		end,
 		refresh = refresh,
 		onOpened = function(id: string?)
-			for index, tab in HubViews.TAB_ORDER do
+			for index, tab in tabOrder do
 				refs.tabs[index].setOpen(tab == id)
 			end
 		end,
@@ -412,13 +433,13 @@ function HubScreen.start()
 		play = refs.ticket.button,
 		settings = settingsButton,
 	}
-	for index, tab in HubViews.TAB_ORDER do
+	for index, tab in tabOrder do
 		controls[tab] = refs.tabs[index].button
 	end
-	local start = Focus.apply("HUB-01", controls)
+	local start = Focus.apply(if isYard then "HUB-01-YARD" else "HUB-01", controls)
 
 	Kit.layout(root, gui, function(canvas)
-		local layout = UiLayout.hub(canvas)
+		local layout = UiLayout.hub(canvas, #tabOrder)
 		Kit.place(refs.corner, layout.corner)
 		Kit.place(refs.seal, layout.seal)
 		refs.ticket.place(layout.ticket)
@@ -449,7 +470,7 @@ function HubScreen.start()
 		say(SliceViews.errorText(typeof(data) == "table" and data.code or nil))
 	end)
 	Session.on("graduation", function(data: any)
-		if typeof(data) == "table" and data.pending and not graduationShown then
+		if not isYard and typeof(data) == "table" and data.pending and not graduationShown then
 			graduationShown = true
 			HubScreen.graduation()
 		end

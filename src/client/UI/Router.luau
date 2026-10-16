@@ -31,9 +31,10 @@ function Router.facts(): UiRoute.Facts
 	local matchId = attr(folder, "MatchId")
 	local joiner = Session.player:GetAttribute("CasualJoiner")
 	local quick = false
-	if role == "Hub" and casual == "playing" and joiner ~= nil and joiner == matchId then
+	local social = UiRoute.socialHost(role) -- the Hub and THE YARD
+	if social and casual == "playing" and joiner ~= nil and joiner == matchId then
 		quick = quickShownFor ~= matchId
-	elseif role ~= "Hub" then
+	elseif not social then
 		quick = quickPending
 	end
 	return {

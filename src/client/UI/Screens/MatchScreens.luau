@@ -16,8 +16,9 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local SliceViews =
-	require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX"):WaitForChild("SliceViews"))
+local UX = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX")
+local SliceViews = require(UX:WaitForChild("SliceViews"))
+local UiRoute = require(UX:WaitForChild("UiRoute"))
 
 local UI = script.Parent.Parent
 local Theme = require(UI.Theme)
@@ -156,10 +157,12 @@ local function ending(): Mounted
 end
 
 local function countdown(): string
-	if role == "Hub" then
+	if UiRoute.socialHost(role) then
+		-- The Hub and THE YARD: the automatic way back to the social space (never a next round).
 		local at = Session.player:GetAttribute("CasualDecideBy")
+		local where = if role == "Beginner" then "Back in the Yard in " else "Back in town in "
 		return if typeof(at) == "number"
-			then "Back in town in " .. SliceViews.clock(at - Session.serverNow())
+			then where .. SliceViews.clock(at - Session.serverNow())
 			else ""
 	elseif role == "Match" then
 		local at = returnsAt
@@ -199,9 +202,9 @@ local function show(view: string)
 		local quick = view == "quickSelect"
 		current = MonsterSelect.mount(root, {
 			quick = quick,
-			hub = role == "Hub",
+			hub = UiRoute.socialHost(role),
 			folder = folder,
-			onBack = if role == "Hub" and not quick
+			onBack = if UiRoute.socialHost(role) and not quick
 				then function()
 					Router.setSelectHidden(true)
 				end

@@ -83,7 +83,12 @@ return {
 		Expect.equal(hub("playing", "Live").match, "hud")
 		Expect.equal(hub("playing", "Live", { quickLoadout = true }).match, "quickSelect")
 		Expect.equal(UiRoute.route({ role = "Match", phase = "Live" }).match, "hud")
-		Expect.equal(UiRoute.route({ role = "Beginner", phase = "Live" }).match, "hud")
+		-- THE YARD follows the player's own state like the Hub: a social Yard player has no HUD.
+		Expect.equal(UiRoute.route({ role = "Beginner", phase = "Live" }).match, "none")
+		Expect.equal(
+			UiRoute.route({ role = "Beginner", casual = "playing", phase = "Live" }).match,
+			"hud"
+		)
 		Expect.equal(UiRoute.route({ role = "", phase = "Live" }).match, "hud")
 		Expect.equal(hub("playing", "Countdown").match, "cinematic")
 	end,
@@ -496,7 +501,11 @@ return {
 		session.entries[2] = { state = "postmatch", matchId = "m1", next = false, joiner = false }
 		local back = HubCasualSession.returnToSocial(session, 2, closed)
 		Expect.equal(back.state, "social")
-		Expect.equal(PostmatchView.choice("Beginner"), nil, "Beginner rounds start by themselves")
+		-- THE YARD offers the same choice with Yard wording; nothing starts by itself.
+		local yard = PostmatchView.choice("Beginner") :: PostmatchView.Choice
+		Expect.equal(yard.primaryLabel, "PLAY NEXT")
+		Expect.equal(yard.secondaryLabel, "BACK TO THE YARD")
+		Expect.equal(PostmatchView.choice(""), nil, "test places repeat their own rounds")
 	end,
 
 	["Reduced Motion suppresses large UI motion; Reduced Flash removes flashes"] = function()
@@ -564,6 +573,7 @@ return {
 		for _, id in
 			{
 				"HUB-01",
+				"HUB-01-YARD",
 				"HUB-PANEL",
 				"GRAD-01",
 				"LS-01",

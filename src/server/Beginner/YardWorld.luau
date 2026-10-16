@@ -93,6 +93,15 @@ function YardWorld.spawnFrame(index: number): CFrame
 	return CFrame.lookAt(at, at + (if out.Magnitude > 1e-3 then out.Unit else Vector3.zAxis))
 end
 
+-- Where a social body arrives: arrival `index` (wrapping), facing the Monster Hall.
+function YardWorld.arrivalFrame(index: number): CFrame
+	local spots = Layout.ARRIVALS
+	local spot = spots[(index - 1) % #spots + 1]
+	local at = Vector3.new(spot.x, P + 3, spot.z)
+	local facing = Layout.ARRIVAL_FACING
+	return CFrame.lookAt(at, Vector3.new(facing.x, P + 3, facing.z))
+end
+
 function YardWorld.build(): World
 	local existing = workspace:FindFirstChild(YardWorld.NAME)
 	if existing then
@@ -313,6 +322,30 @@ function YardWorld.build(): World
 			markers
 		)
 		marker(spawn)
+	end
+
+	-- Arrivals: the SpawnLocations every body appears at. Bodies in the Yard are social (never
+	-- round actors: Casual/HubCasualHost), so Roblox's own spawning places them, like the Hub
+	-- plaza's crescent. Each faces the Monster Hall. Invisible, no collision, no force field.
+	local arrivals = folder("Arrivals")
+	for i in Layout.ARRIVALS do
+		local spawnPoint = Instance.new("SpawnLocation")
+		spawnPoint.Name = string.format("YardArrival_%02d", i)
+		spawnPoint.Anchored = true
+		spawnPoint.Neutral = true
+		spawnPoint.Size = Vector3.new(4, 1, 4)
+		spawnPoint.CFrame = YardWorld.arrivalFrame(i) - Vector3.new(0, 2.5, 0)
+		spawnPoint.Transparency = 1
+		spawnPoint.CanCollide = false
+		spawnPoint.CanQuery = false
+		spawnPoint.CanTouch = false
+		spawnPoint.CastShadow = false
+		spawnPoint.Duration = 0
+		local decal = spawnPoint:FindFirstChildOfClass("Decal")
+		if decal then
+			decal:Destroy()
+		end
+		spawnPoint.Parent = arrivals
 	end
 
 	-- YardKit (Blender, Maps/PropKit): a refused or missing model keeps its TEMP stand-in --------

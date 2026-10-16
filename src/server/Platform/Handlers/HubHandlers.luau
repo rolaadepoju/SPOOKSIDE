@@ -29,7 +29,8 @@ function HubHandlers.routes(): { [string]: any }
 	return {
 		["query.hub"] = {
 			bucket = "query",
-			roles = { "Hub" },
+			-- THE YARD runs the same shell (its Yard variant) over the same view.
+			roles = { "Hub", "Beginner" },
 			handler = function(server: Server, userId: number)
 				local state = HubState.build(server, userId)
 				if not state then

@@ -4,6 +4,28 @@
 
 It replaces the DEV GREYBOX YARD (`dev/production-test/server/DevTestMap.server.luau`), which now serves only `production-test.project.json`.
 
+> **"Beginner" is internal terminology only.** Code, logs, place roles and dev tooling may say Beginner; nothing a player reads ever does. The player-facing name of the place is **THE YARD**. No player-facing copy may say BEGINNER, BEGINNER QUEUE/MATCH, NEW PLAYER LOBBY, TRAINING LOBBY, LEVEL 1–4 SERVER, TUTORIAL AREA, ROOKIE or STARTER SERVER (static-check enforced).
+
+## 0. Audit (2026-10-15): why the Yard forced players into rounds
+
+The owner's correction: the Yard must be a smaller, warmer, Hub-like **social** space with the **same** player flow as the Hub's same-server Casual (SOCIAL → PLAY → QUEUED/LOADOUT → PLAYING → POSTMATCH → SOCIAL). Before this change it behaved like "spawn → automatically thrown into a match". The causes, found in the code:
+
+| # | Where | What forced the round |
+|---|---|---|
+| 1 | `Beginner/YardService.start` | Mounted the match runtime with **no host** (`MatchRuntime.mount(arena, nil, nil, adjust)`): the **local** host of `Match/MatchService`, whose `start` admits **every** player on `PlayerAdded` and every present player at boot. Nobody chose to play. |
+| 2 | `YardService.start` | `MatchRuntime.bindBodies(function() return "actor" end)`: every body was a simulation actor from the moment it spawned, so every player was part of the round's logic (grab, score, be hit) whether they wanted it or not. |
+| 3 | `Match/MatchService.nextRound` + `Match/MatchCycle.shouldRestart` | The local host restarts a round `NEXT_ROUND_SECONDS` (20 s) after Closed for **everyone still present**: auto-requeue, with no PLAY AGAIN. |
+| 4 | `YardService` `adjustSpawns` / `returnToYard`, `Maps/Yard/Layout.zoneFor` | Bodies were moved by the **server phase**, not by the player's choice: into the arena at Loading, back to the Yard at Closed. |
+| 5 | `Shared/UX/UiRoute.route` | Every non-Hub role followed **MatchState.Phase** alone: on a Beginner server every client saw Waiting → monster select → HUD → results, i.e. the match screens on arrival. |
+| 6 | `Shared/UX/PostmatchView.choice` | Returned **nil** for Beginner ("the next round starts by itself"), so the results ended on the "No haul" sheet with the `Screens/MatchScreens` countdown "Next match in …". |
+| 7 | `Controllers/UiController` | Beginner mounted `MatchScreens` + `BeginnerScreens` only: **no** Hub shell (no Gate Ticket, PLAY, Locker, Profile, Rewards, Settings seal), so there was nothing to choose with. |
+| 8 | `Platform/Handlers/MatchHandlers` | `casual.join` / `casual.playAgain` were Hub-only (`casualHost` refused other roles); `hub.return` on Beginner meant "travel to the Hub". |
+| 9 | `Platform/RoundGate`, `Platform/BeginnerRuntime` | Locker, roster choice and the graduation hand-off keyed on the **server's** phase (`server.localPhase`), so a player who was not playing still waited for everyone else's round. |
+
+**How the Hub does it (the model to share).** `Casual/HubCasualHost` mounts the one shared runtime with a **Host** (`MatchService.Host`): only players who press PLAY are enrolled (`MatchService.enroll`); bodies are **social** (`CharacterService.prepareSocial`, `SpkSocialBody` tag, never an actor) unless the player's state is `playing`/`postmatch`; the pure `Platform/HubCasualSession` decides PLAY / Play Next / Return per player (SOCIAL, QUEUED, LOADOUT, READY, PLAYING, POSTMATCH) and publishes `CasualState`, `CasualDecideBy` and `SpkData.CurrentGame`. The client runs `Screens/HubScreen` (Gate Ticket over `UX/GateTicketView`, tabs, `Books`, `SettingsPanel`, Feedback), `UI/Router` over `UX/UiRoute` hides the round's screens from social and queued players, and `Screens/GateTransition` covers the same-server respawn. `query.hub` (`Platform/HubState`) feeds the shell.
+
+**The refactor (§2, §2a):** the Yard is now a **variant** of that runtime, not a fork. `HubCasualHost.start(options)` takes the Yard's prebuilt arena, its log label and its milestone rules; `PlaceDirectory.hostsSameServerCasual` admits Hub and Beginner; the platform routes `casual.join`, `casual.playAgain`, `hub.return` and `query.hub` to the host on both; `UiRoute` treats both roles as social hosts; the client mounts the same `HubScreen` with a Yard variant. Points 1–9 are removed at the source, not delayed.
+
 ## 1. Layout (studs, floor y = 0, north = −Z)
 
 The arena is Crooked Suburb built by `Maps/MapLoader` at the **origin, unmoved** (its walls at ±114, its Old Gate to the Woods at z 106). The Yard sits directly south, 16 studs clear of the arena's south wall. Data: `src/shared/Maps/Yard/Layout.luau` (spec-checked).
@@ -25,10 +47,18 @@ Arena dressing whose pivot falls in x −84…84, z 116…320 (the woods backdro
 
 ## 2. Rounds and bodies
 
-`GameplaySystem` starts `Beginner/YardService` on a **Beginner** role server (or an unconfigured Studio session with the workspace attribute `DevYard = true`). It builds the Yard, builds the arena, and mounts the one shared match runtime over the arena (`MatchRuntime.mount`, the local host: everyone present plays, rounds repeat through `MatchCycle`). The match contracts are unchanged.
+**BEGINNER IS INTERNAL TERMINOLOGY ONLY.** The role, modules and logs say Beginner; every player-facing line says THE YARD (`tools/tests/ui-static-checks.mjs` rule 16 fails the build on a visible "Beginner", "Rookie" or "Newbie" in the client UI and the UX view models).
 
-- `Layout.zoneFor(phase)`: **Yard** in Waiting, Loadout and Closed; **arena** from Locked to Rewards. The service wraps the simulation's `spawnFor`/`respawnFor` (`MatchRuntime.mount`'s new optional `adjust`), so spawns and out-of-bounds respawns follow it.
-- At Loading the match service places everyone on the arena's starts, as always. At Closed the service sends the pumpkin home and brings every body back into the Yard.
+`GameplaySystem` starts `Beginner/YardService` on a **Beginner** role server (or an unconfigured Studio session with the workspace attribute `DevYard = true`). It builds the Yard and the arena and runs the **Hub's same-server host** (`Casual/HubCasualHost.start(options)`, over `Platform/HubCasualSession`) with the Yard's arena, label and Policy. The Yard is a **variant** of the Hub, not a fork. The match contracts are unchanged.
+
+**The flow (the Hub's, per player):** SOCIAL → (the player presses PLAY, `casual.join`) → QUEUED → LOADOUT / Monster Select → READY → PLAYING (the Keep) → POSTMATCH → SOCIAL.
+
+- **First Knock arrival lands in SOCIAL.** Nobody is enrolled by anything but their own PLAY: no auto-queue, no auto-match start, no auto-requeue after a round (no choice in time returns the player to SOCIAL).
+- **Social isolation.** A SOCIAL, QUEUED, LOADOUT or READY player has a social body (`HubCasualSession.bodyKind`): it cannot score, grab or be targeted, it earns no rewards or Mastery (settlement covers actors only) and its client shows no match HUD (`UX/UiRoute`: the Yard follows the player's own CasualState like the Hub). Another player's round never holds a social player's Locker or roster choice (`Platform/RoundGate`).
+- **Milestone rounds.** A round that crossed Level 2, 3 or 4 ends with only **BACK TO THE YARD** (`HubCasualSession.Policy.holdAfter` over `Maps/Yard/YardFlow.holdNext`; Play Next behaves as back to the Yard). The moments ANOTHER DOOR OPENED / THE LAST DOOR OPENS are stamped by `UI/Screens/BeginnerScreens`; the roster choice (Level 2 / 3) opens from the player's own state (SOCIAL or QUEUED), never from the server's phase.
+- **Level 5** routes the graduate to the Hub (THE TOWN IS WAITING., §5) and PLAY is refused for graduates with `GRADUATION_IN_PROGRESS` (`YardFlow.playBlock`).
+- **The shell.** `UI/Screens/HubScreen` in its `yard` variant: three tabs (Locker, Rewards, Profile; no Ranked; focus map `HUB-01-YARD`), no Hub welcome book, and a first-visit PLAY wake (`query.hub` `yard.firstVisit`: no Yard round played yet). The Gate Ticket / Current Game and PLAY lettering are the Hub's.
+- Bodies are not moved by the server's phase: `Layout.zoneFor` is gone. Entering the round respawns the player as an actor on the arena's starts; leaving it respawns them as a social body at `Layout.ARRIVALS`.
 - The Keep Gate shows open (client) in Locked, Loading and Closed. Its collider never opens: the round's move is the runtime's.
 - Round minimum: the canonical mode minimum (2), the private dev universe's declared test value (1) through `MatchMapRules`, or 1 in an unconfigured Studio session.
 
@@ -85,9 +115,9 @@ Audio hooks (cues in `Shared/Audio/SoundRegistry`, silent until an approved id i
 
 ## 5. Graduation
 
-Level 5 finishes Beginner, never mid-round. Server-authoritative (`Shared/Maps/Yard/YardGraduation`, pure):
+Level 5 finishes the Yard, never mid-round. PLAY is refused for a graduate (`GRADUATION_IN_PROGRESS`), and "outside a round" is **the player's own state** (SOCIAL again): other players' rounds never hold a graduate. Server-authoritative (`Shared/Maps/Yard/YardGraduation`, pure):
 
-1. `Platform/BeginnerRuntime.tick` routes a graduation-pending player only outside a round (Waiting, Closed). With the Yard running (`server.beginnerYard`, `Ports.BeginnerYard`, set by `PlatformSystem.setBeginnerYard`), it first asks `release(userId)`.
+1. `Platform/BeginnerRuntime.tick` routes a graduation-pending player only when they are not in a round (the player's CasualState is SOCIAL; without the Yard's host, the server phase Waiting or Closed). With the Yard running (`server.beginnerYard`, `Ports.BeginnerYard`, set by `PlatformSystem.setBeginnerYard`), it first asks `release(userId)`.
 2. The first ask begins **that player's** beat, published to them alone in `PlayerGui.SpkData.YardGraduation`: the bell rings, all four of their doors light and open, the candles wake toward the exit, the line **THE TOWN IS WAITING.** shows, and after 1.8 s their Graduation Gate opens (their client also opens the gate's collider for their own character).
 3. The server checks the gate's threshold (the alcove) itself. Walking through, or 14 s after the beat began (inside the 20 s `MatchCycle` gap), releases them; the tick then sends them to the Hub through the **existing** hand-off: purpose `graduation`, the `graduation` push, the Hub's sequence and `graduation.complete`.
 4. A round that starts first cancels an unreleased beat; it begins again after that round. Everyone else keeps playing; nobody else sees the beat.
@@ -110,5 +140,7 @@ Level 5 finishes Beginner, never mid-round. Server-authoritative (`Shared/Maps/Y
 - `/spk test-level3`: the sheet offered the last two ("Pick one of the last two. The other joins you at Level 4."); Skeleton picked.
 - `/spk test-level4`: the Werewolf unlocked automatically, roster 4/4.
 - Stills: `docs/art/review/ingame/Yard_*.png` (starter choice, Level 3 choice, Monster Hall with the kit).
+
+**Social flow (2026-10-15, headless):** `tests/YardSocial.spec.luau` covers no auto-enrol, PLAY required, social isolation, postmatch back to SOCIAL with no requeue, a milestone round offering only BACK TO THE YARD, and Level 5 refusing PLAY and routing to the Hub; `tests/HubUi.spec.luau` the three-tab Yard shell and its focus map. **Studio validation of the social flow is still owed** (one client and two clients: SOCIAL on arrival, PLAY, a round with a bystander, milestone return, Level 5).
 
 **Not verified yet:** the Level 5 graduation beat and hand-off (`/spk test-level5` is refused in Studio by design; it needs the live dev universe), multi-client door isolation, streaming, the published Beginner place running this build (not yet republished) and phone/console input on the doors.

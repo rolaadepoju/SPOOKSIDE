@@ -53,9 +53,17 @@ local function claimable(state: { [string]: any }?): boolean
 	return false
 end
 
-function HubViews.tabs(state: { [string]: any }?): { Tab }
+-- THE YARD (the Beginner place, internal name) has no Ranked tab: three tabs, same order.
+HubViews.YARD_TAB_ORDER = table.freeze({ "locker", "rewards", "profile" } :: { TabId })
+
+function HubViews.tabOrder(yard: boolean?): { TabId }
+	return if yard then HubViews.YARD_TAB_ORDER else HubViews.TAB_ORDER
+end
+
+-- `yard`: the Yard variant drops the Ranked tab (Locker, with Mastery inside it, and Profile stay).
+function HubViews.tabs(state: { [string]: any }?, yard: boolean?): { Tab }
 	local ranked = HubViews.ranked(state)
-	return {
+	local all: { Tab } = {
 		{
 			id = "locker",
 			label = "Locker",
@@ -89,6 +97,10 @@ function HubViews.tabs(state: { [string]: any }?): { Tab }
 			dot = false,
 		},
 	}
+	if yard then
+		table.remove(all, #all)
+	end
+	return all
 end
 
 export type RankedLine = { text: string, done: boolean }
