@@ -12,7 +12,10 @@ local Expect = require(script.Parent.Expect)
 local Fakes = require(script.Parent.Fakes)
 
 local Shared = ReplicatedStorage.Shared
+local DevCommands = require(ServerScriptService.Server.Dev.DevCommands)
+local DevCoinsProfile = require(ServerScriptService.Server.Profile.DevCoinsProfile)
 local DevTestGate = require(Shared.Flags.DevTestGate)
+local DevTestProfile = require(ServerScriptService.Server.Profile.DevTestProfile)
 local DevVampireSkin = require(ServerScriptService.Server.Dev.DevVampireSkin)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
@@ -224,6 +227,80 @@ return {
 		local changed, why = MonsterSelectView.select(selection, "vampire")
 		Expect.falsy(changed)
 		Expect.equal(why, "unknown", "with the gate closed the Vampire cannot be picked")
+	end,
+
+	["/spk test-coins <n> parses one whole number; anything else is malformed"] = function()
+		Expect.deepEqual(DevCommands.parse("/spk test-coins 599"), { kind = "coins", amount = 599 })
+		Expect.deepEqual(DevCommands.parse("/SPK Test-Coins 0"), { kind = "coins", amount = 0 })
+		for _, text in
+			{
+				"/spk test-coins",
+				"/spk test-coins -5",
+				"/spk test-coins 6.5",
+				"/spk test-coins abc",
+				"/spk test-coins 600 700",
+				"/spk test-coins 100001",
+				"/spk test-coins 99999999",
+			}
+		do
+			Expect.deepEqual(
+				DevCommands.parse(text),
+				{ kind = "help", problem = "malformed" },
+				text
+			)
+		end
+		Expect.deepEqual(DevCommands.parse("/spk test-level5"), { kind = "level5" }, "unchanged")
+		Expect.equal(
+			DevCommands.parse("/spk test-vampire 5").kind,
+			"help",
+			"other commands still take no arguments"
+		)
+	end,
+
+	["/spk test-coins sets the speaker's own balance, then 599 refuses and 600 buys"] = function()
+		gateOpen(function()
+			local hub, profile = hubWith(0, 5)
+			local port = {
+				get = function(userId: number)
+					return hub.ctx.profiles.get(userId)
+				end,
+				update = function(userId: number, mutate: (any) -> any)
+					return hub.ctx.profiles.update(userId, mutate)
+				end,
+				commit = function(userId: number)
+					return hub.ctx.profiles.commit(userId)
+				end,
+			}
+			local lines: { string } = {}
+			local deps: DevCoinsProfile.Deps = {
+				studio = true,
+				gameId = 0,
+				storeName = "memory",
+				port = port,
+				log = function(line: string)
+					table.insert(lines, line)
+				end,
+			}
+			local set = DevCoinsProfile.run(deps, 1, 599)
+			Expect.truthy(set.ok, set.summary)
+			Expect.equal(profile.Wallet.Coins, 599)
+			Expect.equal(buy(hub, "tc-599").code, "INSUFFICIENT_COINS")
+			Expect.truthy(DevCoinsProfile.run(deps, 1, 600).ok)
+			Expect.truthy(buy(hub, "tc-600").ok)
+			Expect.equal(profile.Wallet.Coins, 0)
+			Expect.equal(#lines, 2)
+			-- The isolated Studio scope may too; the dev store in Studio and a bad amount may not.
+			local isolated = table.clone(deps)
+			isolated.storeName = DevTestProfile.STUDIO_ISOLATED_STORE
+			Expect.truthy(DevCoinsProfile.run(isolated, 1, 10).ok)
+			local live = table.clone(deps)
+			live.storeName = DevTestProfile.STORE_NAME
+			Expect.equal(DevCoinsProfile.run(live, 1, 5).code, "studio")
+			Expect.equal(profile.Wallet.Coins, 10, "refusals change nothing")
+			Expect.equal(DevCoinsProfile.run(deps, 1, -1).code, "badAmount")
+			Expect.equal(DevCoinsProfile.run(deps, 1, 2.5).code, "badAmount")
+			Expect.equal(profile.Wallet.Coins, 10)
+		end)
 	end,
 
 	["the skin template install plan: gate, Studio, source"] = function()

@@ -46,6 +46,7 @@ local DevCommands = require(Server.Dev.DevCommands)
 local DevVampireSkin = require(Server.Dev.DevVampireSkin)
 local MatchService = require(Server.Match.MatchService)
 local HubCasualHost = require(Server.Casual.HubCasualHost)
+local DevCoinsProfile = require(Server.Profile.DevCoinsProfile)
 local DevFreshProfile = require(Server.Profile.DevFreshProfile)
 local DevLevelProfile = require(Server.Profile.DevLevelProfile)
 local DevVampireProfile = require(Server.Profile.DevVampireProfile)
@@ -291,6 +292,15 @@ local function onCommand(source: TextSource, text: string)
 			port = ProfileService.port(),
 			log = print,
 		}, player.UserId)
+		reply(player, result.summary)
+	elseif command.kind == "coins" then
+		local result = DevCoinsProfile.run({
+			studio = RunService:IsStudio(),
+			gameId = game.GameId,
+			storeName = ProfileService.adapterName(),
+			port = ProfileService.port(),
+			log = print,
+		}, player.UserId, command.amount)
 		reply(player, result.summary)
 	elseif command.kind == "fresh" then
 		local result = DevFreshProfile.run({
