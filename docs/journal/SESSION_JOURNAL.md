@@ -692,3 +692,8 @@ critique) before any runtime ability code.
   the owner's pass conditions (family lineup, visual proportion table, thumbnail silhouettes,
   collar vs capelet, painted-gradient materials, at most 6,000 tris, carry check, and an explicit
   "fifth shipped monster?" answer). No final model, rig or animation until round 3 is approved.
+- **Merged (not yet published):**
+  - Skeleton carrier glow (14ed2f3). Checked in Studio: a Skeleton carrying the lit pumpkin reads as bone, not a white silhouette; beacon outline 0.66.
+  - Profile book Roster X/10 and Mastery XX/100 with balanced spreads (7472659). Checked in a Hub Studio session on desktop. The starter confirm card restyle in the same merge has NOT been seen yet; it is only reachable mid-First Knock.
+- **Vampire:** round 4 rejected (the silhouette is fixed and no longer reads as the Witch at 64 px, but the face regressed, the ears read as a dog's, and the collar and rim are wire tubes). Round 5 is the final correction round; if it fails, the Vampire art pauses with the issue documented.
+- **In progress:** store/catalog/ownership infrastructure worker, everything behind the `launchStore` flag (OFF).
