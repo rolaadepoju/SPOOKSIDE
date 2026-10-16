@@ -14,11 +14,11 @@ PLAY teleports to a Match server. Back to [[00_HOME]].
 | Place | Role | Hosts |
 |---|---|---|
 | Router | `Router` | Routing only (Beginner, Hub, Ranked reconnect). No match runtime. |
-| Beginner | `Beginner` | Beginner Casual-rules matches, its own place (unchanged). |
+| Beginner (THE YARD; **Beginner is internal terminology only**) | `Beginner` | The same social runtime as the Hub: `Casual/HubCasualHost` with the Yard's arena and Policy, `PlaceDirectory.hostsSameServerCasual`. SOCIAL → PLAY → QUEUED → LOADOUT → READY → PLAYING → POSTMATCH → SOCIAL, no auto-queue, no auto-requeue; a Level 2/3/4 round returns to the social Yard (only BACK TO THE YARD), Level 5 refuses PLAY and routes to the Hub. See [[THE_YARD]]. |
 | Hub | `Hub` | The social plaza **and** its own public Casual rotation (`Casual/HubCasualHost`). |
 | Match | `Match` | Ranked, Custom, events and testing on reserved servers (unchanged). |
 
-`PlaceDirectory.hostsPublicCasual(role)` is true for `Hub` only. `PlaceDirectory.runsMatchRuntime`
+`PlaceDirectory.hostsPublicCasual(role)` is true for `Hub` only; `PlaceDirectory.hostsSameServerCasual(role)` is true for `Hub` and `Beginner` (THE YARD). `PlaceDirectory.runsMatchRuntime`
 is unchanged (Beginner, Match and unconfigured test places with a `workspace.Map`); "any place with
 a `workspace.Map` starts Keep" is not reintroduced: the Hub hosts by role, not because a map exists.
 
