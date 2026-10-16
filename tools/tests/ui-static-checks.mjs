@@ -399,9 +399,13 @@ for (const name of DENSE) {
 			.filter(() => manifest.owner && manifest.owner.groupId === 446344096)
 			.map((a) => String(a.id)),
 	);
-	const ids = new Set([...readFileSync(template, "utf8").matchAll(/rbxassetid:\/\/(\d+)/g)].map((m) => m[1]));
-	for (const id of ids) {
-		if (!owned.has(id)) fail("assets/skins_draft/SS_Vampire_Default.rbxmx", `asset ${id} is not in vampire_assets.json as RolaWorks-owned`);
+	for (const a of manifest.animations ?? []) owned.add(String(a.id));
+	const referencing = [template, join(root, "src/client/Presentation/Monsters/Vampire.luau")];
+	for (const file of referencing) {
+		const ids = new Set([...readFileSync(file, "utf8").matchAll(/rbxassetid:\/\/(\d+)/g)].map((m) => m[1]));
+		for (const id of ids) {
+			if (!owned.has(id)) fail(file, `asset ${id} is not in vampire_assets.json as RolaWorks-owned`);
+		}
 	}
 	const forbidden = ["89182824837820", "85258232985533"];
 	const walk = (dir) =>

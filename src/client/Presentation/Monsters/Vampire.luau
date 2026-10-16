@@ -36,11 +36,13 @@ type State = MonsterAnimBase.State
 -- Uploaded Animation asset ids, by clip. EMPTY until the lead uploads the built
 -- KeyframeSequences (assets/skins_draft/anims/); empty entries are skipped.
 local CLIP_IDS: { [string]: string } = {
-	idle = "",
-	run = "",
-	carry = "",
-	burst = "", -- SS_Vampire_BatBurst
-	hop2 = "", -- SS_Vampire_BatBurstHop2
+	-- RolaWorks Animation assets (assets/skins_draft/vampire_assets.json), uploaded 2026-10-16 from
+	-- the polished clips.
+	idle = "rbxassetid://80084951363343",
+	run = "rbxassetid://108406065572403",
+	carry = "rbxassetid://74256997032673", -- upper body only
+	burst = "rbxassetid://92268091369176", -- SS_Vampire_BatBurst
+	hop2 = "", -- SS_Vampire_BatBurstHop2 (not uploaded yet)
 }
 
 local CLIPS: { [string]: string } = {}
