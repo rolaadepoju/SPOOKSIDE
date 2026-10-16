@@ -1,0 +1,1636 @@
+{
+  "asset": "SHOP_Kit",
+  "version": 1,
+  "role": "Shop V2 production kit: the Curiosity Shop room, counter, five Coin pack props, coin, tray, tag rail, ticket, seal and stage (slices A landing, B Coins)",
+  "design": "docs/design/SHOP_PRESENTATION_V2.md (with the Lead review corrections)",
+  "builder": "tools/blender/store/shop_kit/build_shop_kit.py",
+  "source": "art/blender/store/shop_kit/ShopKit.blend",
+  "uploaded": false,
+  "meshIds": null,
+  "material": "M_CS_Kit2: the imported CS_KitAtlas2 SurfaceAppearance (EmissiveTint 255/136/36) on every part except the plain parts (Room_Flames, Counter_Flames, Stage_Flames, Room_Moon, Room_MoonGlass), which stay material-free and are tinted/Neon by the code. Nothing new to upload but the meshes.",
+  "axes": "Roblox model space from each piece's pivot: X, Y up, Z; the front (the camera side) is -Z. Import each FBX with 'Set Pivot to Scene Origin' and keep every MeshPart name; each sub-part's mesh origin is its swing pivot (originFromPivot). Blender (x, y, z) maps to Roblox (-x, z, y).",
+  "roomSpace": "SHOP_Room, _Shelves and _Drapes share one pivot: the floor centre of the room. Everything else is placed by placementInRoom / anchors. The room is open at the front (camera side).",
+  "conventions": {
+    "packPivot": "the middle of the pack's footprint on the counter top (the base); put it at SHOP_Counter.HeroAnchor",
+    "_Lid": "the animatable top: the hinged lid (Stash, Vault: modelled OPEN, rotate about local X by +meta.lidClosedDeg to close) or the gathered bag mouth with its tie and tails (Pocket, Pouch, Haul: pivot at the neck)",
+    "_Spill": "the loose coins, stacks and heap that jump/settle in the confirmation beat; pivot is the pack pivot",
+    "miniScale": "pack models scaled uniformly by 0.33 stand on the tray Slot anchors (the tray steps raise for the selected slot)",
+    "noStarDecals": "no sparkle-star decals anywhere in the kit; glow comes from lights and the atlas candle emissive"
+  },
+  "packs": {
+    "POCKET": {
+      "piece": "SHOP_Coin_Pocket",
+      "coins": 300,
+      "triangles": 1004
+    },
+    "POUCH": {
+      "piece": "SHOP_Coin_Pouch",
+      "coins": 650,
+      "triangles": 1776
+    },
+    "STASH": {
+      "piece": "SHOP_Coin_Stash",
+      "coins": 1750,
+      "triangles": 2030
+    },
+    "HAUL": {
+      "piece": "SHOP_Coin_Haul",
+      "coins": 3750,
+      "triangles": 1976
+    },
+    "VAULT": {
+      "piece": "SHOP_Coin_Vault",
+      "coins": 8000,
+      "triangles": 2976
+    }
+  },
+  "cameras": {
+    "note": "Roblox model space from the SHOP_Room pivot (floor centre; the camera side is -Z, the back wall +Z). FieldOfView is vertical degrees. These are SUGGESTED starting CFrames (position + lookAt) matching the review renders; tune in Studio.",
+    "CameraMain": {
+      "landing": {
+        "position": [
+          2.0,
+          8.0,
+          -9.0
+        ],
+        "lookAt": [
+          -0.5,
+          4.6,
+          10.0
+        ],
+        "fov": 60
+      },
+      "coinsSmall": {
+        "position": [
+          -10.5,
+          6.3,
+          3.2
+        ],
+        "lookAt": [
+          -10.5,
+          5.0,
+          10.0
+        ],
+        "fov": 32,
+        "for": [
+          "POCKET",
+          "POUCH"
+        ]
+      },
+      "coinsLarge": {
+        "position": [
+          -10.5,
+          7.4,
+          -1.0
+        ],
+        "lookAt": [
+          -10.5,
+          5.0,
+          10.0
+        ],
+        "fov": 48,
+        "for": [
+          "STASH",
+          "HAUL",
+          "VAULT"
+        ]
+      },
+      "stage": {
+        "position": [
+          5.0,
+          5.2,
+          -3.0
+        ],
+        "lookAt": [
+          8.0,
+          3.8,
+          6.5
+        ],
+        "fov": 44
+      }
+    },
+    "CameraPhone": {
+      "landing": {
+        "position": [
+          1.0,
+          8.0,
+          -9.0
+        ],
+        "lookAt": [
+          -1.5,
+          4.6,
+          10.0
+        ],
+        "fov": 60
+      },
+      "coinsSmall": {
+        "position": [
+          -11.6,
+          6.3,
+          3.2
+        ],
+        "lookAt": [
+          -12.1,
+          5.0,
+          10.0
+        ],
+        "fov": 32,
+        "for": [
+          "POCKET",
+          "POUCH"
+        ]
+      },
+      "coinsLarge": {
+        "position": [
+          -12.6,
+          7.6,
+          -1.5
+        ],
+        "lookAt": [
+          -12.8,
+          4.0,
+          10.0
+        ],
+        "fov": 48,
+        "for": [
+          "STASH",
+          "HAUL",
+          "VAULT"
+        ]
+      }
+    },
+    "phoneNote": "19.5:9 landscape: the hero is shifted left of centre so the ticket owns the right and bottom; keep the vertical FOV.",
+    "heroAnchorRoom": [
+      -10.5,
+      3.8,
+      10.0
+    ]
+  },
+  "layoutInRoom": {
+    "SHOP_Counter": [
+      -10.5,
+      0.0,
+      9.5
+    ],
+    "SHOP_Stage": [
+      8.0,
+      0.0,
+      6.5
+    ],
+    "SHOP_PackTray": [
+      -10.5,
+      2.05,
+      6.5
+    ],
+    "heroPack": [
+      -10.5,
+      3.8,
+      10.0
+    ],
+    "TagRail": "screen-attached: parent to the camera rig (suggested width 30-36% of the frame; a swipe strip on phone)",
+    "Ticket": "screen-attached over the lower right (centred on phone); SHOP_WaxSeal sits on its seal stub (anchor SealStub)"
+  },
+  "pieces": {
+    "SHOP_Coin_Single": {
+      "role": "one loose coin (the confirmation spill); the coin language of reward_coin_hero.png",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Coin_Single.fbx",
+      "triangles": 293,
+      "parts": {
+        "SHOP_Coin_Single": {
+          "triangles": 293,
+          "budget": 300,
+          "sizeStuds": [
+            1.03,
+            0.19,
+            0.97
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.014,
+            0.011,
+            -0.004
+          ],
+          "nonManifoldEdges": 9,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "note": "face +Z (lying flat); 1 stud wide; pivot is the middle of the coin"
+      }
+    },
+    "SHOP_Coin_Pocket": {
+      "role": "300 Coins: a tiny teal drawstring pouch and a handful of coins",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Coin_Pocket.fbx",
+      "triangles": 1004,
+      "parts": {
+        "SHOP_Coin_Pocket": {
+          "triangles": 196,
+          "budget": 1100,
+          "sizeStuds": [
+            1.27,
+            1.14,
+            1.27
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            0.569,
+            0.567,
+            0.133
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_Coin_Pocket_Lid": {
+          "triangles": 484,
+          "budget": 500,
+          "sizeStuds": [
+            1.11,
+            0.83,
+            1.14
+          ],
+          "originFromPivot": [
+            0.55,
+            1.14,
+            0.13
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.232,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_Coin_Pocket_Spill": {
+          "triangles": 324,
+          "budget": 800,
+          "sizeStuds": [
+            1.89,
+            0.78,
+            2.28
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -1.032,
+            0.311,
+            -0.516
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "Mouth": [
+          0.55,
+          1.64,
+          0.13
+        ]
+      },
+      "meta": {
+        "coins": 300,
+        "lidKind": "bagTop"
+      }
+    },
+    "SHOP_Coin_Pouch": {
+      "role": "650 Coins: a fat plum tied pouch with a stitched patch, coins spilling from the mouth",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Coin_Pouch.fbx",
+      "triangles": 1776,
+      "parts": {
+        "SHOP_Coin_Pouch": {
+          "triangles": 342,
+          "budget": 1300,
+          "sizeStuds": [
+            2.08,
+            1.86,
+            2.16
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            0.708,
+            0.911,
+            0.186
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_Coin_Pouch_Lid": {
+          "triangles": 508,
+          "budget": 520,
+          "sizeStuds": [
+            1.82,
+            1.17,
+            1.7
+          ],
+          "originFromPivot": [
+            0.6,
+            1.856,
+            0.17
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.027,
+            0.31,
+            -0.008
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_Coin_Pouch_Spill": {
+          "triangles": 926,
+          "budget": 1000,
+          "sizeStuds": [
+            4.25,
+            3.55,
+            2.19
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.892,
+            1.351,
+            -0.585
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "Mouth": [
+          0.6,
+          2.656,
+          0.17
+        ]
+      },
+      "meta": {
+        "coins": 650,
+        "lidKind": "bagTop"
+      }
+    },
+    "SHOP_Coin_Stash": {
+      "role": "1,750 Coins: a crooked iron-strapped lockbox, lid ajar, coins to the brim, padlock hanging open",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Coin_Stash.fbx",
+      "triangles": 2030,
+      "parts": {
+        "SHOP_Coin_Stash": {
+          "triangles": 1300,
+          "budget": 1700,
+          "sizeStuds": [
+            3.73,
+            2.08,
+            2.66
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            1.001,
+            0.036
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_Coin_Stash_Lid": {
+          "triangles": 184,
+          "budget": 520,
+          "sizeStuds": [
+            3.51,
+            1.34,
+            2.19
+          ],
+          "originFromPivot": [
+            -0.0,
+            1.5,
+            1.2
+          ],
+          "boundsCentreFromPartOrigin": [
+            0.058,
+            0.629,
+            -1.016
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_Coin_Stash_Spill": {
+          "triangles": 546,
+          "budget": 800,
+          "sizeStuds": [
+            4.03,
+            0.93,
+            3.65
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -1.156,
+            0.401,
+            -1.206
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "Mouth": [
+          0.0,
+          1.8,
+          0.1
+        ]
+      },
+      "meta": {
+        "coins": 1750,
+        "lidKind": "hinge",
+        "lidClosedDeg": 26
+      }
+    },
+    "SHOP_Coin_Haul": {
+      "role": "3,750 Coins: a lumpy burlap sack tied with rope and a pile and stacks at its foot",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Coin_Haul.fbx",
+      "triangles": 1976,
+      "parts": {
+        "SHOP_Coin_Haul": {
+          "triangles": 366,
+          "budget": 1700,
+          "sizeStuds": [
+            3.42,
+            3.7,
+            3.54
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            0.752,
+            1.858,
+            0.267
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_Coin_Haul_Lid": {
+          "triangles": 508,
+          "budget": 560,
+          "sizeStuds": [
+            2.46,
+            1.64,
+            2.37
+          ],
+          "originFromPivot": [
+            0.62,
+            3.68,
+            0.2
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.029,
+            0.413,
+            0.014
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_Coin_Haul_Spill": {
+          "triangles": 1102,
+          "budget": 1300,
+          "sizeStuds": [
+            4.24,
+            1.67,
+            3.9
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -1.657,
+            0.315,
+            -0.713
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "Mouth": [
+          0.62,
+          4.78,
+          0.2
+        ]
+      },
+      "meta": {
+        "coins": 3750,
+        "lidKind": "bagTop"
+      }
+    },
+    "SHOP_Coin_Vault": {
+      "role": "8,000 Coins: an iron-banded chest, lid thrown open, coins overflowing onto the counter",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Coin_Vault.fbx",
+      "triangles": 2976,
+      "parts": {
+        "SHOP_Coin_Vault": {
+          "triangles": 1568,
+          "budget": 1700,
+          "sizeStuds": [
+            6.6,
+            3.8,
+            3.9
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            1.446,
+            0.3
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_Coin_Vault_Lid": {
+          "triangles": 412,
+          "budget": 700,
+          "sizeStuds": [
+            6.14,
+            3.36,
+            1.96
+          ],
+          "originFromPivot": [
+            -0.0,
+            2.4,
+            1.95
+          ],
+          "boundsCentreFromPartOrigin": [
+            0.072,
+            1.557,
+            0.884
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_Coin_Vault_Spill": {
+          "triangles": 996,
+          "budget": 1200,
+          "sizeStuds": [
+            9.16,
+            2.66,
+            5.54
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.196,
+            1.22,
+            -1.889
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "Mouth": [
+          0.0,
+          2.8,
+          0.3
+        ]
+      },
+      "meta": {
+        "coins": 8000,
+        "lidKind": "hinge",
+        "lidClosedDeg": 112
+      }
+    },
+    "SHOP_Counter": {
+      "role": "the crooked painted counter with a plum felt top, brass border, display ledge and counter dressing",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Counter.fbx",
+      "triangles": 1966,
+      "parts": {
+        "SHOP_Counter": {
+          "triangles": 1846,
+          "budget": 3000,
+          "sizeStuds": [
+            13.5,
+            4.93,
+            6.39
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            2.465,
+            -0.745
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_Counter_Flames": {
+          "triangles": 120,
+          "budget": 200,
+          "sizeStuds": [
+            11.41,
+            0.83,
+            1.79
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.008,
+            4.8,
+            0.606
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "none (plain part, the code tints it)",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "HeroAnchor": [
+          -0.0,
+          3.8,
+          0.5
+        ],
+        "TrayAnchor": [
+          -0.0,
+          2.05,
+          -3.0
+        ],
+        "BellAnchor": [
+          5.0,
+          4.4,
+          1.2
+        ]
+      },
+      "meta": {
+        "topHeight": 3.7,
+        "ledgeHeight": 1.9,
+        "feltRect": [
+          11.6,
+          3.5
+        ]
+      },
+      "placementInRoom": [
+        -10.5,
+        0.0,
+        9.5
+      ]
+    },
+    "SHOP_PackTray": {
+      "role": "the pack selector: a velvet tray with five wooden steps",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_PackTray.fbx",
+      "triangles": 744,
+      "parts": {
+        "SHOP_PackTray": {
+          "triangles": 344,
+          "budget": 700,
+          "sizeStuds": [
+            12.01,
+            1.1,
+            1.76
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.551,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_PackTray_Step1": {
+          "triangles": 80,
+          "budget": 200,
+          "sizeStuds": [
+            1.76,
+            0.28,
+            1.76
+          ],
+          "originFromPivot": [
+            4.2,
+            0.46,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.138,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_PackTray_Step2": {
+          "triangles": 80,
+          "budget": 200,
+          "sizeStuds": [
+            1.76,
+            0.28,
+            1.76
+          ],
+          "originFromPivot": [
+            2.1,
+            0.46,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.138,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_PackTray_Step3": {
+          "triangles": 80,
+          "budget": 200,
+          "sizeStuds": [
+            1.76,
+            0.28,
+            1.76
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.46,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.138,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_PackTray_Step4": {
+          "triangles": 80,
+          "budget": 200,
+          "sizeStuds": [
+            1.76,
+            0.28,
+            1.76
+          ],
+          "originFromPivot": [
+            -2.1,
+            0.46,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.138,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_PackTray_Step5": {
+          "triangles": 80,
+          "budget": 200,
+          "sizeStuds": [
+            1.76,
+            0.28,
+            1.76
+          ],
+          "originFromPivot": [
+            -4.2,
+            0.46,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.138,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "Slot1": [
+          4.2,
+          0.74,
+          0.0
+        ],
+        "Slot2": [
+          2.1,
+          0.74,
+          0.0
+        ],
+        "Slot3": [
+          -0.0,
+          0.74,
+          0.0
+        ],
+        "Slot4": [
+          -2.1,
+          0.74,
+          0.0
+        ],
+        "Slot5": [
+          -4.2,
+          0.74,
+          0.0
+        ]
+      },
+      "meta": {
+        "slotPitch": 2.1,
+        "miniScaleSuggested": 0.33
+      }
+    },
+    "SHOP_TagRail": {
+      "role": "a small category rail with eight hanging paper tags (corrections 1 and 2)",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_TagRail.fbx",
+      "triangles": 668,
+      "parts": {
+        "SHOP_TagRail": {
+          "triangles": 252,
+          "budget": 500,
+          "sizeStuds": [
+            13.04,
+            1.45,
+            0.34
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.524,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_TagRail_Tag1": {
+          "triangles": 52,
+          "budget": 120,
+          "sizeStuds": [
+            1.7,
+            1.06,
+            0.08
+          ],
+          "originFromPivot": [
+            5.68,
+            -0.0,
+            -0.05
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            -0.53,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_TagRail_Tag2": {
+          "triangles": 52,
+          "budget": 120,
+          "sizeStuds": [
+            1.7,
+            1.06,
+            0.08
+          ],
+          "originFromPivot": [
+            3.8,
+            -0.0,
+            -0.05
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            -0.53,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_TagRail_Tag3": {
+          "triangles": 52,
+          "budget": 120,
+          "sizeStuds": [
+            1.15,
+            1.06,
+            0.08
+          ],
+          "originFromPivot": [
+            2.195,
+            -0.0,
+            -0.05
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            -0.53,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_TagRail_Tag4": {
+          "triangles": 52,
+          "budget": 120,
+          "sizeStuds": [
+            2.0,
+            1.06,
+            0.08
+          ],
+          "originFromPivot": [
+            0.44,
+            -0.0,
+            -0.05
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            -0.53,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_TagRail_Tag5": {
+          "triangles": 52,
+          "budget": 120,
+          "sizeStuds": [
+            1.35,
+            1.06,
+            0.08
+          ],
+          "originFromPivot": [
+            -1.415,
+            -0.0,
+            -0.05
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            -0.53,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_TagRail_Tag6": {
+          "triangles": 52,
+          "budget": 120,
+          "sizeStuds": [
+            1.45,
+            1.06,
+            0.08
+          ],
+          "originFromPivot": [
+            -2.995,
+            -0.0,
+            -0.05
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            -0.53,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_TagRail_Tag7": {
+          "triangles": 52,
+          "budget": 120,
+          "sizeStuds": [
+            1.35,
+            1.06,
+            0.08
+          ],
+          "originFromPivot": [
+            -4.575,
+            -0.0,
+            -0.05
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            -0.53,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_TagRail_Tag8": {
+          "triangles": 52,
+          "budget": 120,
+          "sizeStuds": [
+            1.1,
+            1.06,
+            0.08
+          ],
+          "originFromPivot": [
+            -5.98,
+            -0.0,
+            -0.05
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            -0.53,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "Tag1": [
+          5.68,
+          0.0,
+          -0.05
+        ],
+        "Tag2": [
+          3.8,
+          0.0,
+          -0.05
+        ],
+        "Tag3": [
+          2.195,
+          0.0,
+          -0.05
+        ],
+        "Tag4": [
+          0.44,
+          0.0,
+          -0.05
+        ],
+        "Tag5": [
+          -1.415,
+          0.0,
+          -0.05
+        ],
+        "Tag6": [
+          -2.995,
+          0.0,
+          -0.05
+        ],
+        "Tag7": [
+          -4.575,
+          0.0,
+          -0.05
+        ],
+        "Tag8": [
+          -5.98,
+          0.0,
+          -0.05
+        ]
+      },
+      "meta": {
+        "tags": [
+          {
+            "label": "FEATURED",
+            "centreX": -5.68,
+            "widthStuds": 1.7,
+            "leanDeg": -3.5
+          },
+          {
+            "label": "MONSTERS",
+            "centreX": -3.8,
+            "widthStuds": 1.7,
+            "leanDeg": 2.5
+          },
+          {
+            "label": "SKINS",
+            "centreX": -2.195,
+            "widthStuds": 1.15,
+            "leanDeg": -2.0
+          },
+          {
+            "label": "ANIMATIONS",
+            "centreX": -0.44,
+            "widthStuds": 2.0,
+            "leanDeg": 3.0
+          },
+          {
+            "label": "EMOTES",
+            "centreX": 1.415,
+            "widthStuds": 1.35,
+            "leanDeg": -2.8
+          },
+          {
+            "label": "PROFILE",
+            "centreX": 2.995,
+            "widthStuds": 1.45,
+            "leanDeg": 2.0
+          },
+          {
+            "label": "CRATES",
+            "centreX": 4.575,
+            "widthStuds": 1.35,
+            "leanDeg": -3.0
+          },
+          {
+            "label": "COINS",
+            "centreX": 5.98,
+            "widthStuds": 1.1,
+            "leanDeg": 1.5
+          }
+        ],
+        "railLength": 12.0,
+        "tagHeight": 0.78
+      }
+    },
+    "SHOP_Ticket": {
+      "role": "the perforated purchase ticket (price stub left, seal stub right)",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Ticket.fbx",
+      "triangles": 104,
+      "parts": {
+        "SHOP_Ticket": {
+          "triangles": 104,
+          "budget": 250,
+          "sizeStuds": [
+            5.6,
+            2.1,
+            0.12
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.0,
+            0.017
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "PriceStub": [
+          1.3,
+          0.0,
+          -0.06
+        ],
+        "SealStub": [
+          -2.8,
+          0.0,
+          -0.06
+        ],
+        "Perforation": [
+          -1.1,
+          0.0,
+          -0.06
+        ]
+      },
+      "meta": {
+        "size": [
+          5.6,
+          2.1
+        ],
+        "note": "vertical card in XZ, face -Y (Roblox -Z); price stub left, seal stub right"
+      }
+    },
+    "SHOP_WaxSeal": {
+      "role": "the wax seal pressed with the Curl",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_WaxSeal.fbx",
+      "triangles": 242,
+      "parts": {
+        "SHOP_WaxSeal": {
+          "triangles": 242,
+          "budget": 300,
+          "sizeStuds": [
+            1.76,
+            1.72,
+            0.3
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            0.021,
+            -0.029,
+            -0.061
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "Face": [
+          0.0,
+          0.0,
+          -0.2
+        ]
+      },
+      "meta": {
+        "note": "face -Y; the verb (BUY / OPEN) is lettering over the face"
+      }
+    },
+    "SHOP_Stage": {
+      "role": "the monster display stage with stanchions and a velvet rope (slice C)",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Stage.fbx",
+      "triangles": 1338,
+      "parts": {
+        "SHOP_Stage": {
+          "triangles": 1258,
+          "budget": 1700,
+          "sizeStuds": [
+            10.6,
+            2.45,
+            11.7
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            1.225,
+            -0.551
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_Stage_Flames": {
+          "triangles": 80,
+          "budget": 150,
+          "sizeStuds": [
+            3.81,
+            0.49,
+            0.22
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.006,
+            1.117,
+            -6.092
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "none (plain part, the code tints it)",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "StandPoint": [
+          0.0,
+          1.06,
+          0.0
+        ],
+        "RopeFront": [
+          0.0,
+          2.0,
+          -5.2
+        ]
+      },
+      "meta": {
+        "radius": 5.3,
+        "topHeight": 1.06
+      },
+      "placementInRoom": [
+        8.0,
+        0.0,
+        6.5
+      ]
+    },
+    "SHOP_Room": {
+      "role": "the shop shell: floor, crooked half-timbered walls, candle niches, ceiling beams, Curl ironwork, the moon window frame and lattice, bats",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Room.fbx",
+      "triangles": 5616,
+      "parts": {
+        "SHOP_Room": {
+          "triangles": 4820,
+          "budget": 7600,
+          "sizeStuds": [
+            46.4,
+            15.03,
+            27.4
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            6.986,
+            3.5
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_Room_Moon": {
+          "triangles": 68,
+          "budget": 120,
+          "sizeStuds": [
+            2.95,
+            3.0,
+            0.1
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            7.4,
+            10.8,
+            16.5
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "none (plain part, the code tints it)",
+          "problems": []
+        },
+        "SHOP_Room_MoonGlass": {
+          "triangles": 48,
+          "budget": 120,
+          "sizeStuds": [
+            7.0,
+            9.5,
+            0.12
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            8.0,
+            8.75,
+            16.66
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "none (plain part, the code tints it)",
+          "problems": []
+        },
+        "SHOP_Room_Flames": {
+          "triangles": 680,
+          "budget": 700,
+          "sizeStuds": [
+            44.23,
+            5.43,
+            12.41
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            8.351,
+            9.057
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "none (plain part, the code tints it)",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "WindowCentre": [
+          8.0,
+          8.5,
+          16.6
+        ],
+        "MoonLight": [
+          8.0,
+          9.0,
+          19.0
+        ]
+      },
+      "meta": {
+        "size": [
+          44.0,
+          14.0,
+          25.0
+        ],
+        "note": "open front (camera side); the floor centre is the pivot"
+      },
+      "placementInRoom": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "SHOP_Room_Shelves": {
+      "role": "crooked wall shelving with small props (jars, bottles, books, pumpkins, houses, candles)",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Room_Shelves.fbx",
+      "triangles": 2970,
+      "parts": {
+        "SHOP_Room_Shelves": {
+          "triangles": 2970,
+          "budget": 3400,
+          "sizeStuds": [
+            41.6,
+            5.9,
+            10.7
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            0.8,
+            8.451,
+            10.35
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "note": "crooked shelving with small props, in room space (pivot = the room's)"
+      },
+      "placementInRoom": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "SHOP_Room_Drapes": {
+      "role": "plum window drapes, swag and four hanging paper lanterns",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Room_Drapes.fbx",
+      "triangles": 2208,
+      "parts": {
+        "SHOP_Room_Drapes": {
+          "triangles": 2208,
+          "budget": 2300,
+          "sizeStuds": [
+            33.64,
+            12.6,
+            14.37
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            1.25,
+            6.7,
+            8.617
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "LanternLight1": [
+          9.5,
+          10.4,
+          6.5
+        ],
+        "LanternLight2": [
+          -7.0,
+          10.8,
+          2.0
+        ],
+        "LanternLight3": [
+          -15.0,
+          10.3,
+          11.0
+        ],
+        "LanternLight4": [
+          17.5,
+          10.6,
+          2.0
+        ]
+      },
+      "meta": {
+        "note": "window drapes, swag and four hanging paper lanterns, in room space"
+      },
+      "placementInRoom": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "triangleSummary": {
+    "kitTotalAllPieces": 25911,
+    "roomSet": 10794,
+    "coinsViewVisible": 24280,
+    "coinsViewVisibleWithSeparateHero": 27256,
+    "landingViewVisible": 16888,
+    "note": "Coins view = room set + counter + tray + the five packs as minis + tag rail + ticket + seal; the separate hero adds one more pack (worst case the Vault). Proposed budgets: room set <= 25k (design doc), hero pack <= 3k, whole Coins view <= 32k."
+  },
+  "problems": [],
+  "result": "PASS"
+}
