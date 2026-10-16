@@ -34,7 +34,7 @@ local PROFILES = {
 }
 
 -- A normal day's session, wall-clock minutes (queue and intermission time included). ASSUMPTION.
-local SESSION_MINUTES = 60
+local DEFAULT_SESSION_MINUTES = 60
 
 local function dailyAverageCoins(): number
 	local sum = 0
@@ -112,6 +112,7 @@ end
 
 function LaunchEconomy.run(args: { [string]: any })
 	local rounds = args.rounds or 1500
+	local SESSION_MINUTES = args.sessionMinutes or DEFAULT_SESSION_MINUTES
 	local seed = args.seed or 11
 	local pricing = LaunchCatalogPricing
 	local welcome = (TutorialRewardConfig.WELCOME :: any).coins or 0
