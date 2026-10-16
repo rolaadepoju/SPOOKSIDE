@@ -25,6 +25,7 @@
 //  14. One sound path: only Presentation/Audio/AudioPlayer makes Sounds; cue ids live in the registry.
 //  15. Purchase prompts only in the Coin purchase flow (ShopPurchase, CoinShopPanel), only for a CoinPacks product, never a grant from the prompt result.
 //  17. The Curiosity Shop v2: gating, ONE price with the official Robux glyph, the centralised TEMP greybox, no per-frame work, the Blender manifest against the kit contract.
+//  18. The crate reveal: centralised TEMP greybox, no per-frame work, full teardown, manifest vs kit contract.
 //  16. "Beginner" is internal terminology only: no user-visible string says Beginner/Rookie/Newbie.
 //
 // Usage: node tools/tests/ui-static-checks.mjs
@@ -555,6 +556,85 @@ for (const name of DENSE) {
 		const text = readFileSync(file, "utf8");
 		for (const id of forbidden) {
 			if (text.includes(id)) fail(file, `references the superseded personal-account Vampire draft asset ${id}`);
+		}
+	}
+}
+
+// 18. The crate reveal (docs/design/CRATE_REVEAL.md, docs/design/CRATE_AND_COSMETICS_RULES.md).
+//     * The TEMP greybox is centralised: only Presentation/Crate/CrateTempKit builds crate geometry
+//       from code, every part it makes carries TempArt = "crateGreybox" from one constructor, and
+//       nothing under Presentation/Crate runs per frame or names an asset id.
+//     * One owner per ScreenGui (CrateReveal) and it tears down fully (destroy, Destroying,
+//       AncestryChanged, stage:destroy, Kit.closeModal).
+//     * The reveal never opens a purchase prompt, and the Studio dev trigger is Studio-only.
+//     * The Blender manifest (assets/crate/crate_kit.json) matches the kit contract in
+//       UX/CrateRevealView: the part names, the anchor names AND values, and the camera names.
+{
+	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+	const read = (rel) => (existsSync(join(root, rel)) ? readFileSync(join(root, rel), "utf8") : null);
+	const crateDir = join(root, "src", "client", "Presentation", "Crate");
+	const crateFiles = existsSync(crateDir)
+		? walk(crateDir).map((file) => ({ rel: relative(root, file).replaceAll("\\", "/"), code: strip(readFileSync(file, "utf8")) }))
+		: [];
+	const tempKitRel = "src/client/Presentation/Crate/CrateTempKit.luau";
+	const tempKit = read(tempKitRel) ?? "";
+	const reveal = strip(read("src/client/Presentation/Crate/CrateReveal.luau") ?? "");
+	const stage = strip(read("src/client/Presentation/Crate/CrateStage.luau") ?? "");
+	const controller = strip(read("src/client/Controllers/CrateController.luau") ?? "");
+	const view = read("src/shared/UX/CrateRevealView.luau") ?? "";
+	if (crateFiles.length === 0) fail("src/client/Presentation/Crate", "the crate reveal presentation is missing");
+	for (const { rel, code } of crateFiles) {
+		if (rel !== tempKitRel && /Instance\.new\(\s*"(Part|MeshPart|WedgePart|CornerWedgePart|TrussPart|SpawnLocation|UnionOperation)"/.test(code)) {
+			fail(rel, "builds geometry from code outside Presentation/Crate/CrateTempKit (the one centralised TEMP greybox)");
+		}
+		if (/RenderStepped|Heartbeat|PreRender|PostSimulation|BindToRenderStep|Stepped/.test(code)) {
+			fail(rel, "per-frame work in the crate reveal (tweens and events only)");
+		}
+		if (/rbxassetid|MeshId|TextureID|SoundId/.test(code)) fail(rel, "names an asset id (the greybox is code geometry; real meshes arrive through ReplicatedStorage.CrateKit)");
+		if (/MarketplaceService|PromptProductPurchase|PromptPurchase/.test(code)) fail(rel, "the reveal never opens a purchase prompt (the server already charged and granted)");
+	}
+	const keptTemp = (tempKit.match(/Instance\.new\("Part"\)/g) ?? []).length;
+	if (keptTemp !== 1 || !/part:SetAttribute\(CrateTempKit\.TEMP_ATTRIBUTE, CrateTempKit\.TEMP_VALUE\)/.test(tempKit) || !/TEMP_VALUE\s*=\s*"crateGreybox"/.test(tempKit)) {
+		fail(tempKitRel, "every greybox part must come from one constructor that marks TempArt = crateGreybox");
+	}
+	if (!/CrateTempKit\.load\(\)/.test(stage)) fail("src/client/Presentation/Crate/CrateStage.luau", "the stage must take its trunk from CrateTempKit.load (the authored kit, else the TEMP greybox)");
+	if (!/viewport:Destroy\(\)/.test(stage) || !/function stage\.destroy/.test(stage)) fail("src/client/Presentation/Crate/CrateStage.luau", "the stage must tear down fully");
+	if (!/Kit\.closeModal\(/.test(reveal) || !/\.Destroying:Connect/.test(reveal) || !/AncestryChanged/.test(reveal) || !/stage\.destroy\(\)/.test(reveal)) {
+		fail("src/client/Presentation/Crate/CrateReveal.luau", "the reveal must tear down fully (closeModal, Destroying, AncestryChanged, stage.destroy)");
+	}
+	const owners = [...files.filter((f) => /Kit\.screen\(\s*"SpooksideCrate"/.test(f.source)).map((f) => f.rel), ...crateFiles.filter((f) => /Kit\.screen\(/.test(f.code)).map((f) => f.rel)];
+	if (new Set(owners).size > 1 || crateFiles.filter((f) => /Kit\.screen\(/.test(f.code)).length > 1) fail("src/client/Presentation/Crate", "more than one module creates a crate ScreenGui");
+	if (controller && (!/IsStudio\(\)/.test(controller) || !/SS_ReplayCrate/.test(controller))) {
+		fail("src/client/Controllers/CrateController.luau", "the dev replay must be Studio-only (RunService:IsStudio) and use SS_ReplayCrate");
+	}
+	// The manifest against the contract.
+	const manifestPath = join(root, "assets", "crate", "crate_kit.json");
+	if (!existsSync(manifestPath)) {
+		fail("assets/crate/crate_kit.json", "the Blender kit manifest is missing (tools/blender/crate/trunk.py writes it)");
+	} else {
+		try {
+			const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+			if (manifest.result !== "PASS") fail("assets/crate/crate_kit.json", "the kit build did not PASS: " + JSON.stringify(manifest.problems));
+			if ((manifest.triangleSummary?.total ?? 1e9) > 4000) fail("assets/crate/crate_kit.json", "the trunk is over the 4,000 triangle budget");
+			const piece = manifest.pieces?.CRATE_Trunk;
+			if (!piece) fail("assets/crate/crate_kit.json", "missing the CRATE_Trunk piece");
+			else {
+				const partNames = [...(view.match(/KIT_PARTS = table\.freeze\(\{([\s\S]*?)\}/)?.[1] ?? "").matchAll(/=\s*"(CRATE_\w+)"/g)].map((m) => m[1]);
+				if (partNames.length === 0) fail("src/shared/UX/CrateRevealView.luau", "KIT_PARTS not found");
+				for (const name of partNames) if (!piece.parts?.[name]) fail("assets/crate/crate_kit.json", "missing part " + name + " (UX/CrateRevealView.KIT_PARTS)");
+				const anchors = view.match(/KIT_ANCHOR_POS = table\.freeze\(\{([\s\S]*?)\}/)?.[1] ?? "";
+				for (const m of anchors.matchAll(/(\w+) = v\(([-\d.]+),\s*([-\d.]+),\s*([-\d.]+)\)/g)) {
+					const got = piece.anchors?.[m[1]];
+					const want = [Number(m[2]), Number(m[3]), Number(m[4])];
+					if (!got || got.some((c, i) => Math.abs(c - want[i]) > 0.011)) fail("assets/crate/crate_kit.json", `anchor ${m[1]} is ${JSON.stringify(got)}, the contract says ${JSON.stringify(want)}`);
+				}
+				for (const set of ["CameraMain", "CameraPhone"]) {
+					for (const key of ["approach", "hero", "reveal"]) if (!manifest.cameras?.[set]?.[key]) fail("assets/crate/crate_kit.json", `missing ${set}.${key}`);
+				}
+				if (piece.meta?.lidOpenDeg !== Number(view.match(/LID_OPEN_DEG = (\d+)/)?.[1])) fail("assets/crate/crate_kit.json", "lidOpenDeg differs from CrateRevealView.LID_OPEN_DEG");
+			}
+		} catch (error) {
+			fail("assets/crate/crate_kit.json", "is not valid JSON: " + error.message);
 		}
 	}
 }
