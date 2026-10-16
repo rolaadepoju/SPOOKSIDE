@@ -42,6 +42,9 @@
       },
       "ShopKit": {
         "$path": "assets/shop/ShopKit.rbxmx"
+      },
+      "CrateKit": {
+        "$path": "assets/crate/CrateKit.rbxmx"
       }
     },
     "ServerScriptService": {

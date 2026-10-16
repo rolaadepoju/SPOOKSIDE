@@ -549,16 +549,37 @@ for (const name of DENSE) {
 			if (!owned.has(id)) fail(file, `asset ${id} is not in vampire_assets.json as RolaWorks-owned`);
 		}
 	}
-	const forbidden = ["89182824837820", "85258232985533"];
+	// Assets known to be owned by the owner's PERSONAL account, never RolaWorks: the superseded
+	// Vampire drafts, and a TexturePack Studio auto-created when a CS_KitAtlas2 SurfaceAppearance
+	// was saved (it shipped in HUB_Gate; the RolaWorks pack 102653601653637 holds the same maps).
+	const forbidden = ["89182824837820", "85258232985533", "108000362375188"];
 	const walk = (dir) =>
 		readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
 			e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
 		);
-	for (const file of [...walk(join(root, "src")), template]) {
+	const shipped = [
+		...walk(join(root, "src")),
+		...walk(join(root, "assets")).filter((file) => file.endsWith(".rbxmx")),
+	];
+	for (const file of shipped) {
 		const text = readFileSync(file, "utf8");
 		for (const id of forbidden) {
-			if (text.includes(id)) fail(file, `references the superseded personal-account Vampire draft asset ${id}`);
+			if (text.includes(id)) fail(file, `references personal-account asset ${id} (must be RolaWorks-owned)`);
 		}
+	}
+}
+
+// Crate kit asset ownership (assets/crate/crate_kit_assets.json): every asset id CrateKit.rbxmx
+// references must be listed there, and the manifest must name RolaWorks as the owner.
+{
+	const kitPath = join(root, "assets/crate/CrateKit.rbxmx");
+	const manifestPath = join(root, "assets/crate/crate_kit_assets.json");
+	if (existsSync(kitPath)) {
+		const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+		if (!manifest.owner || manifest.owner.groupId !== 446344096) fail(manifestPath, "owner must be RolaWorks (446344096)");
+		const listed = new Set([...(manifest.meshIds ?? []), ...(manifest.atlasIds ?? [])].map(String));
+		const ids = new Set([...readFileSync(kitPath, "utf8").matchAll(/rbxassetid:\/\/(\d+)/g)].map((m) => m[1]));
+		for (const id of ids) if (!listed.has(id)) fail("assets/crate/CrateKit.rbxmx", `asset ${id} is not in crate_kit_assets.json`);
 	}
 }
 

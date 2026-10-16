@@ -1,0 +1,30 @@
+{
+  "schema": "spookside-asset-ownership-v1",
+  "asset": "CrateKit",
+  "template": "assets/crate/CrateKit.rbxmx",
+  "source": "art/blender/crate/export/CRATE_Trunk.fbx (tools/blender/crate/trunk.py)",
+  "uploaded": "2026-10-16 via the Studio 3D Importer, Upload ON, Creator RolaWorks; assembled in Studio from assets/crate/crate_kit.json (each part at originFromPivot + boundsCentreFromPartOrigin, PivotOffset on its swing pivot, CS_KitAtlas2 on the atlas parts) and saved as XML",
+  "owner": {
+    "name": "RolaWorks",
+    "groupId": 446344096
+  },
+  "verified": "MarketplaceService:GetProductInfo: 9/9 meshes AssetTypeId 4, creator RolaWorks (2026-10-16); the atlas ids are the shop kit's verified CS_KitAtlas2",
+  "meshIds": [
+    109707740904284,
+    108994690986707,
+    99261608566426,
+    113434336419448,
+    112942007476196,
+    97089782535870,
+    80785707496144,
+    82211049670707,
+    98957448015494
+  ],
+  "atlasIds": [
+    86520275037215,
+    132981389213027,
+    89972159278535,
+    102653601653637
+  ],
+  "note": "Studio auto-created TexturePack 108000362375188 under the owner's personal account when the cloned SurfaceAppearance was saved; it was replaced with the RolaWorks CS_KitAtlas2 pack 102653601653637 (same maps) and must never be referenced."
+}
