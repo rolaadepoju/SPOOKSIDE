@@ -145,6 +145,26 @@ local SCREENS: { Screen } = {
 		back = { kind = "close", target = "HUB-PANEL" },
 	},
 	{
+		-- The Curiosity Shop v2 (Screens/Hub/ShopV2, docs/design/SHOP_PRESENTATION_V2.md): focus
+		-- starts on the small category rail (the active tag lit; Left/Right move along the tags,
+		-- focus previews the shelf and A enters it). Down reaches the tray of five packs (Left/
+		-- Right choose a pack: focus is selection, the hero swaps live and nothing is bought);
+		-- Down again reaches the BUY ticket (A presses it; the server's receipt is the
+		-- confirmation). Up reverses. Right from the rail reaches the close seal. B steps back one
+		-- level (ticket to tray to rail) and, from the rail, closes the shop to the Locker. The
+		-- ticket is absent on a coming-soon sign, so the tray's Down then has nowhere to go and
+		-- stays put. LB / RB switch category from anywhere.
+		id = "SHOP-01",
+		initialFocus = "rail",
+		nodes = {
+			rail = { group = true, right = "close", down = "tray" },
+			close = { left = "rail", down = "ticket" },
+			tray = { group = true, up = "rail", down = "ticket" },
+			ticket = { up = "tray" },
+		},
+		back = { kind = "close", target = "HUB-PANEL" },
+	},
+	{
 		-- The Profile book (Screens/Hub/ProfileBook): three bookmarks on its top edge (Keeper ·
 		-- Record · Candles) and the close seal. Focus starts on the open bookmark; A opens a
 		-- bookmark's spread, LB / RB turn the pages too; the pages are read-only. B closes it.
