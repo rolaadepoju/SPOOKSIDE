@@ -39,6 +39,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - [[PLAYER_DATA_AND_PROGRESSION]]: profile schema, migrations, reward ledger, stats, reward matrix
 - [[ECONOMY]]: currencies, reward sources, sinks, Mastery, attacks, Battle Pass, challenges, anti-farm, live tuning; simulated results in [BALANCE_REPORT](balance/BALANCE_REPORT.md); monetization groundwork (docs only, nothing live): [MONETIZATION_GROUNDWORK](architecture/MONETIZATION_GROUNDWORK.md)
 - [LAUNCH_STORE](architecture/LAUNCH_STORE.md): server-authoritative launch store, ownership, cosmetics, crate core and Robux receipt architecture (schema v4; flags `launchStore` and `launchReceipts` OFF; no UI, no real products)
+- [CRATE_REVEAL](design/CRATE_REVEAL.md): the physical Wardrobe Trunk crate reveal (beats, Reduced Motion, Skip, duplicate-protection words, Blender trunk contract and upload checklist; prototype, not yet played in Studio)
 - [[PERSISTENCE]]: session-locked profile storage, cross-server settlement relay, failure matrix, Studio safety, size budget
 - [[HUB_AND_BEGINNER]]: Hub and Beginner boot, arrival, Hub state/action contract, graduation hand-off
 - [THE_YARD](architecture/THE_YARD.md): the Beginner place (levels 1-4) world: the Yard beside the real Keep arena, the per-player Monster Hall doors, the graduation gate (roster unlocks to 4/4 played in Studio 2026-10-15; graduation not yet verified)
