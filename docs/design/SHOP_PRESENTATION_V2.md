@@ -157,3 +157,7 @@ PASS as the implementation direction. Corrections required in implementation:
 4. No sparkle-star decals (a simulator cue). Use a soft candle glow and the physical coin spill only.
 5. Give the room SPOOKSIDE architecture: crooked beams, Curl ironwork, candle niches, moonlit window. The current interior is generic.
 6. All props except the real monsters and the Candle Moon shrine are concept geometry. The counter, five coin packs, ticket, wax seal, tag rail, stage and trunk must be Blender-authored meshes (art bible §17) before they ship.
+
+## Production kit (2026-10-16)
+
+Slices A (landing) and B (Coins) now have Blender-authored production meshes: `tools/blender/store/shop_kit/build_shop_kit.py` (background Blender only) builds the room, shelves, drapes, counter, five Coin packs, coin, tray, tag rail, ticket, wax seal and stage on the shared CS_KitAtlas2 atlas (nothing new to upload). The asset contract the runtime codes against is `assets/shop/shop_kit.json` (sizes, pivots, `_Lid`/`_Spill` sub-parts, `HeroAnchor`, `SlotN`, camera CFrames, triangle counts, `uploaded: false`). FBX per piece: `art/blender/store/shop_kit/export/`; review renders: `docs/art/reference/store/shop_kit/`. The lead-review corrections are applied: no sparkle-star decals, one price per mock view, a small rail, SPOOKSIDE architecture in the room. The Robux glyph and all lettering are mock text in the renders only.
