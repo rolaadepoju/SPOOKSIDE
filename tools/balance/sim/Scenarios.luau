@@ -18,6 +18,7 @@ local MatchModel = require(script.Parent.MatchModel)
 local PlayerSim = require(script.Parent.PlayerSim)
 local RankedSim = require(script.Parent.RankedSim)
 local Rng = require(script.Parent.Rng)
+local LaunchEconomy = require(script.Parent.LaunchEconomy)
 local Stats = require(script.Parent.Stats)
 
 local Scenarios = {}
@@ -550,6 +551,10 @@ function Scenarios.content()
 		})
 	end
 	return { rows = rows }
+end
+
+function Scenarios.launchEconomy(args: { [string]: any })
+	return LaunchEconomy.run(args)
 end
 
 function Scenarios.config()
