@@ -238,6 +238,32 @@ POSES = {
         {"__root__": ((0, 0, 0.12), (0, 0, 0)), "UpperTorso": D(-3), "Head": D(-10, 0, 0)},
         {"LeftUpperArm": D(-14)}, ears((-22, -4), (-22, -4)), cape(20, 8, 12),
     ),
+    # --- Cape Flourish (Hub emote, vampire_emote_coin): draw breath, throw the cape wide, hold, bow, glance up ---
+    "flourish_a": merge(  # draws itself up: chin lifts, ears perk, the cape starts to lift
+        {"UpperTorso": D(-7), "Head": D(-16, 0, 6), "__root__": ((0, 0, 0.03), (0, 0, 0))},
+        {"LeftUpperArm": D(-8), "RightUpperArm": D(-6), "RightLowerArm": D(-8)},
+        ears((-8, 0), (-8, 0)), cape(10, 6, 10),
+    ),
+    "flourish_b": merge(  # the throw: left arm sweeps wide and up, the cape fans out into its bat-wing
+        {"UpperTorso": D(-4, 0, -14), "Head": D(-12, 6, 16), "__root__": ((0, 0, 0.06), (0, 0, 0))},
+        arms((0.82, -0.2, 0.52), (0.78, -0.3, 0.58), (0.72, -0.3, 0.64), ra=(-0.8, -0.15, 0.2), rla=(-0.85, -0.2, 0.2), rhand=(-0.85, -0.2, 0.25)),
+        ears((-14, -6), (-14, -6)), cape(70, 10, 24),
+    ),
+    "flourish_c": merge(  # the hold: head cocked, chin up, wing still wide (an asymmetric, pleased pose)
+        {"UpperTorso": D(-5, 0, -10), "Head": D(-18, -4, 12), "__root__": ((0, 0, 0.08), (0, 0, 0))},
+        arms((0.8, -0.25, 0.45), (0.76, -0.35, 0.5), (0.72, -0.35, 0.55), ra=(-0.75, -0.2, 0.15), rla=(-0.8, -0.25, 0.15), rhand=(-0.8, -0.25, 0.2)),
+        ears((-18, -4), (-12, -4)), cape(58, 12, 22),
+    ),
+    "flourish_d": merge(  # the bow: the cape drops and streams back, one hand sweeps across
+        {"UpperTorso": D(26, 0, -6), "Head": D(12, 3, 8), "__root__": ((0, 0, -0.1), (0, 0, 0))},
+        {"LeftUpperArm": D(-14), "LeftLowerArm": D(-34), "LeftHand": D(0, 0, -14), "RightUpperArm": D(6)},
+        ears((16, 0), (16, 0)), cape(-6, 26, 30),
+    ),
+    "flourish_e": merge(  # a smug glance up; the ears perk a little too eagerly
+        {"UpperTorso": D(-3, 0, 4), "Head": D(-8, -6, -22)},
+        {"RightUpperArm": D(3)},
+        ears((-16, -2), (-16, -2)), cape(8, 4, 6),
+    ),
 }
 
 

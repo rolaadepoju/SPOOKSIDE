@@ -615,6 +615,11 @@ local LADDER: { { candle: number, suffix: string, kind: Kind, name: string } } =
 	{ candle = 10, suffix = "pose_mastered", kind = "resultPose", name = "MASTERED Pose" },
 }
 
+-- Monsters whose personality emote (`<monster>_emote_coin`) is a real authored clip.
+local REAL_EMOTES: { [string]: { name: string, art: "PLANNED" | "IN_PROGRESS" | "FINAL" } } = {
+	vampire = { name = "Cape Flourish", art = "IN_PROGRESS" },
+}
+
 local function coinsFor(kind: Kind): number
 	return (LaunchCatalogPricing.COSMETIC_COINS :: any)[SEED_POINT_OF[kind]]
 end
@@ -655,16 +660,20 @@ local function seed(): Definition
 		end
 		-- Two Coin cosmetics per monster, both also in the crate (with the Coin price as the
 		-- direct-purchase alternative).
+		-- The personality emote. The id never changes (it is saved in player data); a monster whose
+		-- real clip exists names it and moves to IN_PROGRESS (the clip is built; the upload is the
+		-- lead's step, see Presentation/EmoteClips).
+		local real = REAL_EMOTES[monsterId]
 		add({
 			id = monsterId .. "_emote_coin",
 			kind = "emote",
 			scope = "MONSTER_SPECIFIC", -- a personality emote
 			monsterId = monsterId,
-			displayName = name .. " Emote",
+			displayName = if real then real.name else name .. " Emote",
 			acquisition = { "COINS", "CRATE" },
 			coins = coinsFor("emote"),
 			crateEligible = true,
-			art = "PLANNED",
+			art = if real then real.art else "PLANNED",
 		})
 		add({
 			id = monsterId .. "_skin_alt",

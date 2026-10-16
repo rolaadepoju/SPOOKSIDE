@@ -435,12 +435,19 @@ end
 -- The player's character on this server: records every social-body change. `social[userId] = false`
 -- makes that player a gameplay actor (nothing is worn).
 function Fakes.bodies()
-	local self: any = { worn = {}, social = {} }
+	local self: any = { worn = {}, social = {}, emotes = {} }
 	self.wearSocial = function(userId: number, monster: string, skin: string)
 		if self.social[userId] == false then
 			return false
 		end
 		table.insert(self.worn, { userId = userId, monster = monster, skin = skin })
+		return true
+	end
+	self.playEmote = function(userId: number, monster: string, itemId: string)
+		if self.social[userId] == false then
+			return false
+		end
+		table.insert(self.emotes, { userId = userId, monster = monster, itemId = itemId })
 		return true
 	end
 	return self

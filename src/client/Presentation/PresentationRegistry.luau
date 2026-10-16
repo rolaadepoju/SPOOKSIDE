@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Catalog = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Catalog")
 local MonsterCatalog = require(Catalog:WaitForChild("MonsterCatalog"))
 local SkinCatalog = require(Catalog:WaitForChild("SkinCatalog"))
+local SkinTemplates = require(Catalog:WaitForChild("SkinTemplates"))
 
 export type Reason = "noMonster" | "unknownMonster" | "noPresentationKey" | "unregisteredKey"
 
@@ -23,6 +24,10 @@ export type Resolution = {
 	requested: string?, -- the catalog key when it was not registered
 	reason: Reason?,
 }
+
+-- Where skin templates live (ReplicatedStorage.MonsterSkins): anything that can look a template up
+-- by name, so the lookup stays testable without an engine.
+export type TemplateSource = { FindFirstChild: (self: any, name: string) -> any }
 
 export type Registry<T> = {
 	entries: { [string]: T },
@@ -120,7 +125,16 @@ end
 
 -- The skin template an actor wears: its replicated skin if that skin is live and belongs to the
 -- monster, else the monster's default skin. Nil when the monster has no skin at all.
-function PresentationRegistry.templateFor(monsterId: string?, skinId: string?): string?
+--
+-- A cosmetic skin (a LaunchCatalog skin item the server verified as owned: `skn` = e.g.
+-- "vampire_skin_alt") wears its template (Catalog/SkinTemplates.templateName) ONLY when `templates`
+-- (ReplicatedStorage.MonsterSkins) is given and actually holds it; otherwise the default skin, with
+-- no warning: the art for a cosmetic lands later than its catalog item.
+function PresentationRegistry.templateFor(
+	monsterId: string?,
+	skinId: string?,
+	templates: TemplateSource?
+): string?
 	local def = monsterOf(monsterId)
 	if not def then
 		return nil
@@ -129,6 +143,12 @@ function PresentationRegistry.templateFor(monsterId: string?, skinId: string?): 
 		local skin = SkinCatalog.get(skinId)
 		if skin and skin.monster == def.id and skin.status == "live" then
 			return skin.template
+		end
+		if not skin and templates and SkinTemplates.isSkinItem(skinId, def.id) then
+			local name = SkinTemplates.templateName(skinId)
+			if templates:FindFirstChild(name) then
+				return name
+			end
 		end
 	end
 	local default = def.defaultSkin and SkinCatalog.get(def.defaultSkin)

@@ -148,7 +148,7 @@ const PRIORITY = { Idle: 0, Movement: 1, Action: 2, Action2: 3 };
 function priorityOf(clip) {
 	if (/_Idle$|_Select$|_TopKeepers$/.test(clip)) return PRIORITY.Idle;
 	if (/_Run$/.test(clip)) return PRIORITY.Movement;
-	if (/_Carry/.test(clip)) return PRIORITY.Action;
+	if (/_Carry|_Emote_/.test(clip)) return PRIORITY.Action; // a Hub emote yields to Action2 effects
 	return PRIORITY.Action2; // BatBurst, BatBurstHop2, Ready, Mastery
 }
 

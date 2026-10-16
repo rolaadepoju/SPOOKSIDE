@@ -100,9 +100,13 @@ return {
 		Expect.truthy(LaunchCatalog.get(LaunchCatalog.DEFAULT, "title_gravedigger"))
 	end,
 
-	["art is PLANNED with no asset ids"] = function()
+	["art is PLANNED with no asset ids (but the Vampire's real emote, whose clip is built)"] = function()
 		for _, item in LaunchCatalog.DEFAULT.items do
-			Expect.equal(item.art, "PLANNED")
+			Expect.equal(
+				item.art,
+				if item.id == "vampire_emote_coin" then "IN_PROGRESS" else "PLANNED",
+				item.id
+			)
 			Expect.equal(item.previewRef, nil)
 		end
 	end,

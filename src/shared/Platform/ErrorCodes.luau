@@ -85,6 +85,7 @@ local CODES = {
 	"ALREADY_OWNED",
 	"COSMETIC_NOT_OWNED",
 	"COSMETIC_INVALID",
+	"COSMETIC_NOT_EQUIPPED", -- an emote that is owned but not in one of the monster's emote slots
 	"MONSTER_NOT_OWNED", -- a loadout names a monster the player has not unlocked
 	"ROSTER_NO_CHOICE", -- roster.choose with no unlock choice open (or a monster not on offer)
 	-- Launch store (Meta/LaunchStore, docs/architecture/LAUNCH_STORE.md)
@@ -243,6 +244,16 @@ MAP.store = {
 	RANDOM_ITEMS_RESTRICTED = "RANDOM_ITEMS_RESTRICTED",
 	NOTHING_TO_ROLL = "CRATE_NOTHING_TO_ROLL",
 }
+MAP.emote = {
+	UNKNOWN_ITEM = "COSMETIC_INVALID",
+	NOT_EMOTE = "COSMETIC_INVALID",
+	NO_MONSTER = "COSMETIC_INVALID",
+	WRONG_MONSTER = "COSMETIC_INVALID",
+	INCOMPATIBLE = "COSMETIC_INVALID",
+	MONSTER_NOT_OWNED = "MONSTER_NOT_OWNED",
+	NOT_OWNED = "COSMETIC_NOT_OWNED",
+	NOT_EQUIPPED = "COSMETIC_NOT_EQUIPPED",
+}
 MAP.loadout = {
 	monsterNotOwned = "MONSTER_NOT_OWNED",
 }
@@ -268,6 +279,7 @@ local DEFAULTS: { [string]: Code } = {
 	roster = "ROSTER_NO_CHOICE",
 	loadout = "REQUEST_INVALID",
 	store = "REQUEST_INVALID",
+	emote = "COSMETIC_INVALID",
 }
 
 local ErrorCodes = {}

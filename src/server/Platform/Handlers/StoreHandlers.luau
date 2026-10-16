@@ -12,6 +12,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
+local CosmeticLook = require(Shared.Meta.CosmeticLook)
 local Crate = require(Shared.Meta.Crate)
 local DevTestGate = require(Shared.Flags.DevTestGate)
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
@@ -20,6 +21,7 @@ local LaunchStore = require(Shared.Meta.LaunchStore)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
 local Ports = require(script.Parent.Parent.Ports)
+local RoundGate = require(script.Parent.Parent.RoundGate)
 
 type Server = PlatformServer.Server
 
@@ -201,7 +203,73 @@ function StoreHandlers.equip(
 	local answer = mutate(server, userId, function(profile)
 		return LaunchStore.equip(profile, LaunchCatalog.DEFAULT, slot, itemId, monsterId)
 	end)
+	-- A skin equipped (or cleared) for the monster the player is wearing shows at once on their
+	-- social body; the server re-derives the look from the saved profile (a gameplay actor keeps
+	-- its round's look: wearSocial refuses it).
+	if answer.ok and slot == "skin" and monsterId ~= nil then
+		local profile = server.ctx.profiles.get(userId)
+		local default = MonsterCatalog.get(monsterId)
+		local base = if profile and profile.Loadout.Monster == monsterId
+			then profile.Loadout.Skin or (default and default.defaultSkin)
+			else nil
+		if profile and base then
+			server.ctx.bodies.wearSocial(
+				userId,
+				monsterId,
+				CosmeticLook.skinAttribute(profile, monsterId, base)
+			)
+		end
+	end
 	return answer
+end
+
+-- Per server, per player: the clock time of their last emote (weak by server, pruned on write).
+local lastEmoteAt: { [Server]: { [number]: number } } =
+	setmetatable({} :: any, { __mode = "k" }) :: any
+
+-- A Hub emote (emote.play). The server decides everything: the item must be a real emote, owned,
+-- usable by the monster the player WEARS (their saved loadout, never a client claim) and equipped in
+-- one of that monster's emote slots; the player must be social (never enrolled in a round: an emote
+-- is plaza-and-results only, MONETIZATION_GROUNDWORK §3); at most one per EMOTE_COOLDOWN seconds
+-- (the gateway's `emote` bucket paces bursts on top). Success stamps the social body (BodyPort),
+-- which replicates to every client; nothing is saved, spent or granted.
+function StoreHandlers.emote(server: Server, userId: number, itemId: string): ErrorCodes.Result
+	local profile = server.ctx.profiles.get(userId)
+	if not profile then
+		return ErrorCodes.fail("PROFILE_NOT_READY")
+	end
+	local ok, reason, monsterId = CosmeticLook.checkEmote(profile, itemId, LaunchCatalog.DEFAULT)
+	if not ok or not monsterId then
+		return {
+			ok = false,
+			code = ErrorCodes.fromReason("emote", reason),
+			data = { reason = reason },
+		}
+	end
+	local blocked = RoundGate.lockerBlock(server, userId)
+	if blocked then
+		return ErrorCodes.fail(blocked)
+	end
+	local now = server.ctx.clock.now()
+	local book = lastEmoteAt[server]
+	if not book then
+		book = {}
+		lastEmoteAt[server] = book
+	end
+	local last = book[userId]
+	if last ~= nil and now - last < CosmeticLook.EMOTE_COOLDOWN then
+		return ErrorCodes.fail("RATE_LIMITED")
+	end
+	if not server.ctx.bodies.playEmote(userId, monsterId, itemId) then
+		return ErrorCodes.fail("NOT_AVAILABLE_HERE")
+	end
+	for other, at in book do
+		if now - at >= CosmeticLook.EMOTE_COOLDOWN then
+			book[other] = nil
+		end
+	end
+	book[userId] = now
+	return ErrorCodes.ok({ itemId = itemId, monsterId = monsterId })
 end
 
 function StoreHandlers.claimMastery(
@@ -261,6 +329,14 @@ function StoreHandlers.routes(): { [string]: any }
 		["store.openCrate"] = route(function(server, userId, payload)
 			return StoreHandlers.openCrate(server, userId, payload.requestId)
 		end),
+		["emote.play"] = {
+			bucket = "emote",
+			roles = { "Hub" },
+			flag = StoreHandlers.FLAG,
+			handler = function(server: Server, userId: number, payload)
+				return StoreHandlers.emote(server, userId, payload.itemId)
+			end,
+		},
 		["store.claimMastery"] = route(function(server, userId, payload)
 			return StoreHandlers.claimMastery(server, userId, payload.monsterId, payload.candle)
 		end),

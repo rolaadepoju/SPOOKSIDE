@@ -216,6 +216,14 @@ function RobloxServices.bodies(): Ports.BodyPort
 			local ok, worn = pcall(CharacterService.wearSocial, target, monster, skin)
 			return ok and worn == true
 		end,
+		playEmote = function(userId: number, monster: string, itemId: string)
+			local target = player(userId)
+			if not target then
+				return false
+			end
+			local ok, played = pcall(CharacterService.playEmote, target, monster, itemId)
+			return ok and played == true
+		end,
 	}
 end
 
