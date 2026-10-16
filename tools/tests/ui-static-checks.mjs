@@ -24,6 +24,7 @@
 //  13. One button feel: hand-built clickables go through Ink/Feel; no AutoButtonColor.
 //  14. One sound path: only Presentation/Audio/AudioPlayer makes Sounds; cue ids live in the registry.
 //  15. No purchase prompt anywhere in src (no live product; the store prototype is read-only).
+//  16. "Beginner" is internal terminology only: no user-visible string says Beginner/Rookie/Newbie.
 //
 // Usage: node tools/tests/ui-static-checks.mjs
 
@@ -301,6 +302,38 @@ for (const name of DENSE) {
 	const shop = files.find((f) => f.rel.endsWith("Screens/Hub/CuriosityShop.luau"));
 	if (shop && !/purchase\.setEnabled\(false\)/.test(shop.source)) {
 		fail(shop.rel, "the prototype's purchase action must start disabled");
+	}
+}
+
+// 16. "Beginner" is internal terminology only (docs/architecture/THE_YARD.md): no user-visible string
+//     in the client or the UX view models may say Beginner, Rookie or Newbie; the place is THE
+//     YARD. A string literal is user-visible when it contains whitespace. Single-token literals are
+//     internal identifiers (the "Beginner" role, module and ScreenGui names, analytics event
+//     names such as beginner_graduated, remote intents such as query.beginner) and "[Beginner] ..."
+//     log tags are developer output. Comments are never scanned. Anything else is whitelisted
+//     here, precisely (file + exact literal).
+{
+	const WORDS = /\b(beginners?|rookies?|newbies?)\b|beginner(?=[A-Z_ ])/i;
+	const WHITELIST = new Map([
+		// Eligibility's withheld REASON is an internal key (src/shared/Match/Eligibility.luau); the
+		// player reads the value, "You've graduated: earn in Spookside now!".
+		["src/shared/UX/SliceViews.luau", new Set(["graduated players cannot earn in the Beginner experience"])],
+	]);
+	const scanned = [
+		...client.map((f) => f),
+		...walk(join(root, "src", "shared", "UX")).map((file) => ({
+			rel: relative(root, file).replaceAll("\\", "/"),
+			source: readFileSync(file, "utf8"),
+		})),
+	];
+	for (const { rel, source } of scanned) {
+		if (!rel.endsWith(".luau")) continue;
+		const allowed = WHITELIST.get(rel) ?? new Set();
+		for (const text of strings(source)) {
+			if (!/\s/.test(text) || !WORDS.test(text)) continue;
+			if (text.startsWith("[") || allowed.has(text)) continue;
+			fail(rel, `user-visible string "${text}" names Beginner/Rookie/Newbie; say THE YARD (docs/architecture/THE_YARD.md)`);
+		}
 	}
 }
 

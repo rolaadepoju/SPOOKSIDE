@@ -15,7 +15,7 @@
 --
 -- Screens without focusable controls (loading and travel cards including GRAD-00, the Ending
 -- stamp, the outro chip, Through the Gate, the Keep HUD in play, the rewards sheet before the
--- choice opens and the Beginner post-match card BEG-04, whose next round starts by itself) have
+-- choice opens and the retired Beginner post-match card BEG-04; the Yard now uses PM-40) have
 -- no entry.
 
 local FocusGraph = require(script.Parent.FocusGraph)
@@ -53,8 +53,8 @@ local SCREENS: { Screen } = {
 		planned = true,
 	},
 	{
-		-- Beginner menu (View/Back in First Haunt). No PLAY: Beginner rounds start by themselves
-		-- on the same server (Match/MatchCycle).
+		-- Beginner menu (View/Back in First Haunt). Retired menu (the Yard uses HUB-01-YARD: PLAY is the player's own choice, nothing starts
+		-- by itself).
 		id = "BEG-01",
 		initialFocus = "monster",
 		nodes = {
