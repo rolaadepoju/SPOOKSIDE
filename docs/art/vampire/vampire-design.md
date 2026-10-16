@@ -166,3 +166,21 @@ Three variants of "crooked aristocrat" at rig scale, simple primitives only, one
 | C Stork Tailcoat | Very long legs and curled shoes, small egg torso, two swallowtail coat-tails curling out and up like wingtips, small collar flaps, tall ears. |
 
 See the report with the commit for the critique and recommendation. Next step after review: a silhouette round 2 on the chosen variant with rounded painted forms (this round is deliberately blocky).
+
+## 14. Round 2 (2026-10-15): one refined design
+
+**Why round 1 failed (lead review):** segmented articulated-toy body (capsule limbs, joint rings, floating ball head), upright pointed ears read as a cat, spiky crown (A, C) read as Bowser or anime hair, C's coat-tails read as tentacles, claw spikes pushed it past 70/30, and nothing had the painted-collectible chunk of the shipped four.
+
+**What changed (`tools/blender/vampire/build_vampire_r2.py`, `review_vampire_r2.py`; source `art/blender/monsters/vampire/explore/SS_Vampire_R2.blend`; renders `docs/art/vampire/review/r2/`):**
+- **Form language copied from the shipped builds** (witch_round3 / ghost_round2 vocabulary): a lofted ring mass with soft folds for the body, swept tubes for limbs, ellipsoid blobs for chunky pieces, carved dark sockets with separate amber eye plates. The head and mitten hands are voxel-remeshed and smoothed so overlapping blobs merge into one soft surface (no joints).
+- **Body:** one pear-shaped frock coat, narrow at the shoulders, flaring to a six-scallop hem above the knees, amber buttons. Short soft arms, teal cuffs, mitten hands with three chubby finger nubs and a thumb, no claws. Long trousers and rounded shoes with an upturned toe (no curl).
+- **Posture:** the question-mark lean on long legs: hips and feet back, chest and head forward, head cocked. Visible in the side render.
+- **Head:** large egg head, real cheeks, heavy brows, asymmetric carved-light eyes (one wide, one squinting under a heavy lid), a button nose, a small crooked mouth with two tiny fang nubs. Hair is a slicked cap with one curl.
+- **Ears:** droopy, notched bat ears (screen-left long, screen-right short and folded). Never upright.
+- **Cape:** a short shoulder capelet with a hem of three rounded bat-wing lobes (60, 180 and 300 degrees) and a teal lining; one tall collar on one side only, rounded lobes with a rolled curl tip. No spikes.
+- **Accessory:** none. A monocle or bat companion would not read at 64 px.
+- **Palette:** coat `#4A2F5E`, capelet `#38234D`, teal lining `#2E7782`, lilac skin `#CDBFE0` (ear inner `#A68FC4`), ink `#241733`, amber eyes `#FFB347`, candle buttons `#F2C14E`.
+
+**Contract numbers (R2):** front -1.67 (limit -1.76), width 4.90 (x -1.82..3.08, the collar), height 6.79, ground 0.00, **carry clearance 1.98 against the 1.75 reserve** (pumpkin surface gap about 0.73 studs). 7,404 triangles over ten meshes: over the 6,000 hypothesis; to cut in production by merging the accent, dark, cream and eyes plates and lowering the capelet and coat ring counts.
+
+**Honest status:** a clear step toward the shipped family (soft, chunky, smooth, carved-light eyes), but it is a blockout, not production: flat materials with no painted gradients, a hard-edged flat collar plate, a coat that is still a plain tube from the front, ears that read as small wings, a capelet whose lobes barely show in front view, and the lean is gentler than the brief's question mark. The 64 px silhouette is distinct (narrow, tall head mass with ear and collar wings, visible legs) but the body below the shoulders is a rectangle.
