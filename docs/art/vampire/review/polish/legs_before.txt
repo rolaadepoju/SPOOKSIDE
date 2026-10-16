@@ -1,0 +1,203 @@
+SS_Vampire_BatBurst f  0 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurst f  1 edge=1.382 tube=1.020 bone=1.000 show=1.490
+SS_Vampire_BatBurst f  2 edge=1.629 tube=1.245 bone=1.000 show=1.892
+SS_Vampire_BatBurst f  3 edge=1.414 tube=1.060 bone=1.000 show=1.741
+SS_Vampire_BatBurst f  4 edge=1.142 tube=1.003 bone=1.000 show=1.448
+SS_Vampire_BatBurst f  5 edge=1.182 tube=1.007 bone=1.000 show=1.386
+SS_Vampire_BatBurst f  6 edge=1.188 tube=1.008 bone=1.000 show=1.375
+SS_Vampire_BatBurst f  7 edge=1.184 tube=1.007 bone=1.000 show=1.382
+SS_Vampire_BatBurst f  8 edge=1.288 tube=1.023 bone=1.000 show=1.443
+SS_Vampire_BatBurst f  9 edge=1.443 tube=1.084 bone=1.000 show=1.608
+SS_Vampire_BatBurst f 10 edge=1.534 tube=1.132 bone=1.000 show=1.691
+SS_Vampire_BatBurst f 11 edge=1.534 tube=1.132 bone=1.000 show=1.691
+SS_Vampire_BatBurst f 12 edge=1.534 tube=1.132 bone=1.000 show=1.691
+SS_Vampire_BatBurst f 13 edge=1.534 tube=1.132 bone=1.000 show=1.691
+SS_Vampire_BatBurst f 14 edge=1.534 tube=1.132 bone=1.000 show=1.691
+SS_Vampire_BatBurst f 15 edge=1.534 tube=1.132 bone=1.000 show=1.691
+SS_Vampire_BatBurst f 16 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurst f 17 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurst f 18 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurst f 19 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurst f 20 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurst f 21 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurst f 22 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurst f 23 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurst f 24 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurst f 25 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurst f 26 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurstHop2 f  0 edge=1.184 tube=1.007 bone=1.000 show=1.382
+SS_Vampire_BatBurstHop2 f  1 edge=1.158 tube=1.004 bone=1.000 show=1.407
+SS_Vampire_BatBurstHop2 f  2 edge=1.158 tube=1.004 bone=1.000 show=1.407
+SS_Vampire_BatBurstHop2 f  3 edge=1.158 tube=1.004 bone=1.000 show=1.407
+SS_Vampire_BatBurstHop2 f  4 edge=1.534 tube=1.132 bone=1.000 show=1.691
+SS_Vampire_BatBurstHop2 f  5 edge=1.489 tube=1.105 bone=1.000 show=1.646
+SS_Vampire_BatBurstHop2 f  6 edge=1.419 tube=1.049 bone=1.000 show=1.530
+SS_Vampire_BatBurstHop2 f  7 edge=1.304 tube=1.002 bone=1.000 show=1.372
+SS_Vampire_BatBurstHop2 f  8 edge=1.158 tube=1.015 bone=1.000 show=1.185
+SS_Vampire_BatBurstHop2 f  9 edge=1.042 tube=1.007 bone=1.000 show=1.047
+SS_Vampire_BatBurstHop2 f 10 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurstHop2 f 11 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurstHop2 f 12 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurstHop2 f 13 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurstHop2 f 14 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurstHop2 f 15 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurstHop2 f 16 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurstHop2 f 17 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_BatBurstHop2 f 18 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Run f  0 edge=1.308 tube=1.027 bone=1.000 show=1.965
+SS_Vampire_Run f  1 edge=1.262 tube=1.017 bone=1.000 show=2.017
+SS_Vampire_Run f  2 edge=1.474 tube=1.082 bone=1.000 show=2.141
+SS_Vampire_Run f  3 edge=1.588 tube=1.182 bone=1.000 show=2.137
+SS_Vampire_Run f  4 edge=1.501 tube=1.128 bone=1.000 show=1.840
+SS_Vampire_Run f  5 edge=1.368 tube=1.052 bone=1.000 show=2.010
+SS_Vampire_Run f  6 edge=1.308 tube=1.027 bone=1.000 show=2.061
+SS_Vampire_Run f  7 edge=1.308 tube=1.027 bone=1.000 show=2.025
+SS_Vampire_Run f  8 edge=1.308 tube=1.027 bone=1.000 show=1.970
+SS_Vampire_Run f  9 edge=1.262 tube=1.017 bone=1.000 show=2.021
+SS_Vampire_Run f 10 edge=1.474 tube=1.082 bone=1.000 show=2.143
+SS_Vampire_Run f 11 edge=1.588 tube=1.182 bone=1.000 show=2.138
+SS_Vampire_Run f 12 edge=1.501 tube=1.128 bone=1.000 show=1.836
+SS_Vampire_Run f 13 edge=1.368 tube=1.052 bone=1.000 show=2.006
+SS_Vampire_Run f 14 edge=1.308 tube=1.027 bone=1.000 show=2.056
+SS_Vampire_Run f 15 edge=1.308 tube=1.027 bone=1.000 show=2.021
+SS_Vampire_Run f 16 edge=1.308 tube=1.027 bone=1.000 show=1.965
+SS_Vampire_CarryRun f  0 edge=1.308 tube=1.027 bone=1.000 show=1.965
+SS_Vampire_CarryRun f  1 edge=1.262 tube=1.017 bone=1.000 show=2.017
+SS_Vampire_CarryRun f  2 edge=1.474 tube=1.082 bone=1.000 show=2.141
+SS_Vampire_CarryRun f  3 edge=1.588 tube=1.182 bone=1.000 show=2.137
+SS_Vampire_CarryRun f  4 edge=1.501 tube=1.128 bone=1.000 show=1.840
+SS_Vampire_CarryRun f  5 edge=1.368 tube=1.052 bone=1.000 show=2.010
+SS_Vampire_CarryRun f  6 edge=1.308 tube=1.027 bone=1.000 show=2.061
+SS_Vampire_CarryRun f  7 edge=1.308 tube=1.027 bone=1.000 show=2.025
+SS_Vampire_CarryRun f  8 edge=1.308 tube=1.027 bone=1.000 show=1.970
+SS_Vampire_CarryRun f  9 edge=1.262 tube=1.017 bone=1.000 show=2.021
+SS_Vampire_CarryRun f 10 edge=1.474 tube=1.082 bone=1.000 show=2.143
+SS_Vampire_CarryRun f 11 edge=1.588 tube=1.182 bone=1.000 show=2.138
+SS_Vampire_CarryRun f 12 edge=1.501 tube=1.128 bone=1.000 show=1.836
+SS_Vampire_CarryRun f 13 edge=1.368 tube=1.052 bone=1.000 show=2.006
+SS_Vampire_CarryRun f 14 edge=1.308 tube=1.027 bone=1.000 show=2.056
+SS_Vampire_CarryRun f 15 edge=1.308 tube=1.027 bone=1.000 show=2.021
+SS_Vampire_CarryRun f 16 edge=1.308 tube=1.027 bone=1.000 show=1.965
+SS_Vampire_Select f  0 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f  1 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f  2 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f  3 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f  4 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f  5 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f  6 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f  7 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f  8 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f  9 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 10 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 11 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 12 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 13 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 14 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 15 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 16 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 17 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 18 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 19 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 20 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 21 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 22 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 23 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 24 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 25 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 26 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 27 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 28 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 29 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 30 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 31 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 32 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 33 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 34 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 35 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 36 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 37 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 38 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 39 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 40 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 41 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 42 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 43 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 44 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 45 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 46 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 47 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 48 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 49 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 50 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 51 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 52 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 53 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 54 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 55 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 56 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 57 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 58 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 59 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 60 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 61 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 62 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 63 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 64 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 65 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 66 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 67 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 68 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 69 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 70 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 71 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 72 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 73 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 74 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 75 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 76 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 77 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 78 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 79 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 80 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 81 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 82 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 83 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 84 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 85 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 86 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 87 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 88 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 89 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 90 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 91 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 92 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 93 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 94 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 95 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 96 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 97 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 98 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f 99 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f100 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f101 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f102 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f103 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f104 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f105 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f106 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f107 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f108 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f109 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f110 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f111 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f112 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f113 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f114 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f115 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f116 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f117 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f118 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f119 edge=1.000 tube=1.000 bone=1.000 show=1.000
+SS_Vampire_Select f120 edge=1.000 tube=1.000 bone=1.000 show=1.000
+OVERALLMAX 1.629 in SS_Vampire_BatBurst f2
+SHOWMAX 2.143 in SS_Vampire_Run f10

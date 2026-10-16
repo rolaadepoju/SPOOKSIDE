@@ -135,19 +135,19 @@ POSES = {
     # --- run: a stooped scurry; coat bounce, ears and cape trailing ---
     "run_contact_l": merge(
         {"__root__": ((0, 0, -0.14), (0, 0, 0)), "LowerTorso": D(0, 0, 4), "UpperTorso": D(16, 0, -6), "Head": D(-12, 0, 5)},
-        legs((0.05, -0.62, -0.78), (0.0, -0.1, -0.99), ur=(-0.05, 0.62, -0.78), lr=(0, 0.7, -0.7)),
+        legs((0.05, -0.5, -0.86), (0.0, -0.25, -0.97), ur=(-0.05, 0.5, -0.86), lr=(0, 0.72, -0.69)),
         {"LeftUpperArm": D(-18, 0, 0), "LeftLowerArm": D(-10, 0, 0), "RightUpperArm": D(5, 0, 0)},
         ears((10, 14), (10, 18)), cape(4, 18, 24),
     ),
     "run_down_l": merge(
         {"__root__": ((0, 0, -0.04), (0, 0, 0)), "UpperTorso": D(18, 0, -2), "Head": D(-14, 0, 2)},
-        legs((0.05, -0.05, -1.0), (0, 0.2, -0.98), ur=(-0.05, -0.25, -0.97), lr=(0, 0.85, -0.53)),
+        legs((0.05, -0.05, -1.0), (0, 0.1, -0.99), ur=(-0.05, -0.25, -0.97), lr=(0, 0.32, -0.95)),
         {"LeftUpperArm": D(-4, 0, 0), "RightUpperArm": D(-4, 0, 0)},
         ears((14, 8), (14, 10)), cape(0, 10, 14),
     ),
     "run_push_l": merge(
         {"__root__": ((0, 0, 0.1), (0, 0, 0)), "LowerTorso": D(0, 0, -4), "UpperTorso": D(14, 0, 6), "Head": D(-10, 0, -5)},
-        legs((0.05, 0.62, -0.78), (0, 0.8, -0.6), ur=(-0.05, -0.62, -0.78), lr=(0, -0.1, -0.99)),
+        legs((0.05, 0.5, -0.86), (0, 0.8, -0.6), ur=(-0.05, -0.5, -0.86), lr=(0, -0.25, -0.97)),
         {"LeftUpperArm": D(16, 0, 0), "LeftLowerArm": D(8, 0, 0), "RightUpperArm": D(-5, 0, 0)},
         ears((2, 20), (2, 24)), cape(2, 24, 30),
     ),
@@ -165,25 +165,25 @@ POSES = {
     # --- Bat Burst: committed, directional, no windup. crouch -> snap launch -> wings flared flight -> landing settle ---
     "burst_crouch": merge(
         {"__root__": ((0, 0.1, -0.55), (14, 0, 0)), "UpperTorso": D(24), "Head": D(-18)},
-        legs((0.05, -0.7, -0.7), (0.0, 0.6, -0.8)),
+        legs(D(-14), D(16), fl=D(-6)),  # POLISH: legs stay folded with the body (deltas), not absolute straight-out directions
         arms((0.5, 0.6, -0.5), (0.3, 0.3, -0.9), ra=(-0.55, 0.45, -0.55), rla=(-0.3, 0.1, -0.95)),
-        ears((14, 20), (14, 20)), cape(18, 22, 28),
+        ears((14, 20), (14, 20)), cape(14, 20, 26),
     ),
     "burst_launch": merge(
         {"__root__": ((0, -0.3, 0.25), (38, 0, 0)), "UpperTorso": D(14), "Head": D(-26)},
-        legs((0.05, 0.55, -0.83), (0.0, 0.75, -0.66)),
+        legs(D(-6), D(10), fl=D(-22)),  # the long shoe must not line up with the shin when the body pitches
         arms((0.6, 0.7, -0.4), (0.5, 0.75, -0.45), ra=(-0.6, 0.7, -0.4), rla=(-0.5, 0.75, -0.45)),
-        ears((0, 40), (0, 40)), cape(88, 40, 50),
+        ears((0, 40), (0, 40)), cape(40, 34, 42),
     ),
     "burst_flight": merge(
         {"__root__": ((0, -0.35, 0.5), (62, 0, 0)), "UpperTorso": D(8), "Head": D(-38)},
-        legs((0.12, 0.7, -0.7), (0.05, 0.9, -0.43)),
+        legs(D(0), D(12), fl=D(-36)),
         arms((0.7, 0.75, -0.2), (0.6, 0.8, -0.1), ra=(-0.7, 0.75, -0.2), rla=(-0.6, 0.8, -0.1)),
-        ears((-6, 50), (-6, 50)), cape(108, 55, 65),
+        ears((-6, 50), (-6, 50)), cape(50, 44, 56),
     ),
     "burst_land": merge(
         {"__root__": ((0, -0.2, -0.45), (20, 0, 0)), "UpperTorso": D(18), "Head": D(-20)},
-        legs((0.1, -0.55, -0.83), (0.0, 0.5, -0.87)),
+        legs(D(-18), D(20), fl=D(-14)),
         arms((0.4, -0.2, -0.85), (0.3, -0.3, -0.9), ra=(-0.45, -0.1, -0.88), rla=(-0.3, -0.2, -0.93)),
         ears((-10, -24), (-10, -24)), cape(-10, -14, -18),
     ),
@@ -194,9 +194,9 @@ POSES = {
     # hop 2: a sharper cut with a smaller flare
     "burst_cut": merge(
         {"__root__": ((0, -0.2, 0.3), (46, 0, 14)), "UpperTorso": D(10, 0, -8), "Head": D(-30, 0, 8)},
-        legs((0.1, 0.6, -0.78), (0.05, 0.8, -0.58)),
+        legs(D(-4), D(10), fl=D(-28)),
         arms((0.55, 0.7, -0.4), (0.45, 0.75, -0.4), ra=(-0.55, 0.7, -0.4), rla=(-0.45, 0.75, -0.4)),
-        ears((0, 36), (0, 36)), cape(60, 36, 40),
+        ears((0, 36), (0, 36)), cape(30, 30, 34),
     ),
     # --- menu / UI poses ---
     "select_a": merge(  # slow bow with a hand sweep
