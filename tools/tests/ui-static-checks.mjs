@@ -516,7 +516,7 @@ for (const name of DENSE) {
 	if (existsSync(kitPath)) {
 		const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 		if (!manifest.owner || manifest.owner.groupId !== 446344096) fail(manifestPath, "owner must be RolaWorks (446344096)");
-		const listed = new Set((manifest.meshIds ?? []).map(String));
+		const listed = new Set([...(manifest.meshIds ?? []), ...(manifest.atlasIds ?? [])].map(String));
 		const ids = new Set([...readFileSync(kitPath, "utf8").matchAll(/rbxassetid:\/\/(\d+)/g)].map((m) => m[1]));
 		for (const id of ids) if (!listed.has(id)) fail("assets/shop/ShopKit.rbxmx", `asset ${id} is not in shop_kit_assets.json`);
 	}

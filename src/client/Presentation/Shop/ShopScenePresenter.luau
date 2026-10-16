@@ -96,6 +96,30 @@ local function capture(model: Instance, except: Instance?): Rig
 	return rig
 end
 
+-- Whether a part is a candle flame (the authored kit's `*_Flames`, the greybox's `*Flame`).
+local function isFlame(part: BasePart): boolean
+	return string.find(part.Name, "Flame", 1, true) ~= nil
+end
+
+-- The authored kit's plain parts carry no material (assets/shop/shop_kit.json "material"): the
+-- flames and the moon glow, the moon glass is a pale pane.
+local function tintPlain(part: MeshPart)
+	if part:FindFirstChildOfClass("SurfaceAppearance") then
+		return
+	end
+	if isFlame(part) then
+		part.Material = Enum.Material.Neon
+		part.Color = C.candle
+	elseif string.sub(part.Name, -9) == "MoonGlass" then
+		part.Material = Enum.Material.Glass
+		part.Color = C.moonGlow
+		part.Transparency = 0.55
+	elseif string.sub(part.Name, -5) == "_Moon" then
+		part.Material = Enum.Material.Neon
+		part.Color = C.moonGlow
+	end
+end
+
 local function dress(root: Instance)
 	for _, d in root:GetDescendants() do
 		if d:IsA("BasePart") then
@@ -104,6 +128,9 @@ local function dress(root: Instance)
 			d.CanTouch = false
 			d.CanQuery = false
 			d.CastShadow = false
+			if d:IsA("MeshPart") then
+				tintPlain(d)
+			end
 		elseif d:IsA("LuaSourceContainer") then
 			d:Destroy()
 		end
@@ -237,17 +264,23 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 	local flames: { BasePart } = {}
 	local flameSize: { [BasePart]: Vector3 } = {}
 	for _, d in room:GetDescendants() do
-		if d:IsA("BasePart") and string.sub(d.Name, -5) == "Flame" then
+		if d:IsA("BasePart") and isFlame(d) then
 			table.insert(flames, d)
 		end
 	end
 	for _, d in counter:GetDescendants() do
-		if d:IsA("BasePart") and string.sub(d.Name, -5) == "Flame" then
+		if d:IsA("BasePart") and isFlame(d) then
 			table.insert(flames, d)
 		end
 	end
 	for _, f in flames do
 		flameSize[f] = f.Size
+	end
+	-- The authored kit merges a row of flames into one mesh: scaling it would slide the outer
+	-- flames, so a strip breathes in colour instead of size.
+	local function isStrip(f: BasePart): boolean
+		local size = flameSize[f]
+		return math.max(size.X, size.Y, size.Z) > 1
 	end
 
 	local function stopFlicker()
@@ -273,7 +306,7 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 					-1,
 					true
 				),
-				{ Size = base * 1.1 }
+				if isStrip(f) then { Color = C.candleBright } else { Size = base * 1.1 }
 			)
 			loops[f] = tween
 			tween:Play()
@@ -288,13 +321,22 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 		stopFlicker()
 		for _, f in flames do
 			local base = flameSize[f]
-			f.Size = base * 0.4
-			play(f, quad(0.16), { Size = base * 1.5 })
+			if isStrip(f) then
+				f.Color = C.candle
+				play(f, quad(0.16), { Color = C.candleBright })
+			else
+				f.Size = base * 0.4
+				play(f, quad(0.16), { Size = base * 1.5 })
+			end
 		end
 		play(viewport, quad(0.16), { LightColor = hot })
 		later(0.16, function()
 			for _, f in flames do
-				play(f, quad(0.42, Enum.EasingStyle.Sine), { Size = flameSize[f] })
+				play(
+					f,
+					quad(0.42, Enum.EasingStyle.Sine),
+					if isStrip(f) then { Color = C.candle } else { Size = flameSize[f] }
+				)
 			end
 			play(viewport, quad(0.42, Enum.EasingStyle.Sine), { LightColor = warm })
 		end)

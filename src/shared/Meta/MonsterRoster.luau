@@ -305,7 +305,12 @@ function MonsterRoster.view(profile: Profile, blocked: boolean?): View
 	return {
 		v = MonsterRoster.VIEW_VERSION,
 		level = profile.Progression.Level,
-		equipped = if saved and MonsterRoster.owns(profile, saved) then saved else nil,
+		-- A saved monster that is not playable here (dev-gated) is not shown as equipped.
+		equipped = if saved
+				and MonsterRoster.owns(profile, saved)
+				and MonsterCatalog.isPlayable(saved)
+			then saved
+			else nil,
 		owned = owned,
 		monsters = monsters,
 		pending = if pending

@@ -23,6 +23,7 @@ local LaunchCatalogPricing = require(Shared.Economy.LaunchCatalogPricing)
 local Loadout = require(Shared.Catalog.Loadout)
 local MonsterAudioCues = require(Shared.Audio.MonsterAudioCues)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
+local MonsterRoster = require(Shared.Meta.MonsterRoster)
 local MonsterStore = require(Shared.Meta.MonsterStore)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local SkinCatalog = require(Shared.Catalog.SkinCatalog)
@@ -268,5 +269,24 @@ return {
 		Expect.equal(#beats, 1)
 		Expect.equal(beats[1].cue, "Ability_Werewolf")
 		Expect.equal(beats[1].delay, 0)
+	end,
+
+	["an owned Vampire saved as the loadout is not shown equipped while the gate is closed"] = function()
+		-- Studio found this: a dev profile that bought and equipped the Vampire, then played with
+		-- the gate off, still showed it in the Locker detail and the Mastery shrine.
+		local profile: any = ProfileSchema.default()
+		profile.Roster.Unlocked.werewolf = "starter"
+		profile.Inventory.Monsters.werewolf = true
+		profile.Roster.Unlocked.vampire = "coins"
+		profile.Inventory.Monsters.vampire = true
+		profile.Loadout.Monster = "vampire"
+		profile.Loadout.Attack = "bat_burst"
+		profile.Loadout.Skin = "vampire_default"
+		Expect.falsy(MonsterCatalog.isPlayable("vampire"))
+		local view = MonsterRoster.view(profile)
+		Expect.equal(view.equipped, nil)
+		for _, entry in view.monsters do
+			Expect.truthy(entry.id ~= "vampire", "the gated monster is not in the roster view")
+		end
 	end,
 }

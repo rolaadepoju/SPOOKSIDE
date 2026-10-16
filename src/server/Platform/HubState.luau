@@ -11,11 +11,13 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
+local AttackUnlocks = require(Shared.Meta.AttackUnlocks)
 local BattlePass = require(Shared.Seasons.BattlePass)
 local ChallengeService = require(Shared.Challenges.ChallengeService)
 local CosmeticInventory = require(Shared.Meta.CosmeticInventory)
 local DailyRewards = require(Shared.Meta.DailyRewards)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
+local Loadout = require(Shared.Catalog.Loadout)
 local GroupRewards = require(Shared.Entitlements.GroupRewards)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local MonsterMastery = require(Shared.Meta.MonsterMastery)
@@ -163,6 +165,27 @@ local function playtimeView(profile: any, now: number)
 	return { secondsToday = seconds, resetsAt = (today + 1) * 86400, milestones = milestones }
 end
 
+-- The loadout the Locker shows: the one the player actually plays with (MatchService resolves the
+-- same way). A saved monster that is not playable here (a dev-gated or disabled monster) never
+-- shows; its owned fallback does, exactly like the body.
+local function effectiveLoadout(profile: any, disabled: { [string]: boolean }): { [string]: any }
+	local saved = profile.Loadout
+	local last: Loadout.Loadout? = if saved.Monster
+			and saved.Attack
+			and saved.Skin
+		then { monster = saved.Monster, attack = saved.Attack, skin = saved.Skin }
+		else nil
+	local resolved = Loadout.resolve(nil, last, AttackUnlocks.ownership(profile), disabled)
+	if not resolved then
+		return copy(saved)
+	end
+	local out = copy(saved)
+	out.Monster = resolved.monster
+	out.Attack = resolved.attack
+	out.Skin = resolved.skin
+	return out
+end
+
 local function masteryView(profile: any)
 	local list = {}
 	for _, def in MonsterCatalog.playable() do
@@ -297,7 +320,7 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 		-- The Locker: the saved (equipped) loadout and the launch roster (owned, locked with the
 		-- level each unlocks at, the open choice). Equipping is `loadout.save`.
 		locker = {
-			loadout = copy(profile.Loadout),
+			loadout = effectiveLoadout(profile, FeatureFlags.disabledSet(live.flags)),
 			roster = MonsterRoster.view(profile, RoundGate.choiceBlock(server, userId) ~= nil),
 			attacksOwned = count(profile.Inventory.Attacks),
 			skinsOwned = count(profile.Inventory.Skins),

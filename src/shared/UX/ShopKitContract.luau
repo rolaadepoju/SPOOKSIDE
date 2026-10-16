@@ -215,8 +215,9 @@ ShopKitContract.TEMP_LAYOUT = table.freeze({
 	stageAdjust = table.freeze({ dolly = 2.2, pitch = -2.0, lift = 0.6 }),
 })
 
--- The tray shows every pack at one uniform fraction of its hero size.
-ShopKitContract.TRAY_SCALE = 0.2
+-- The tray shows every pack at one uniform fraction of its hero size (the kit's miniScale,
+-- assets/shop/shop_kit.json conventions).
+ShopKitContract.TRAY_SCALE = 0.33
 
 -- Projection (pure) -----------------------------------------------------------------------------
 

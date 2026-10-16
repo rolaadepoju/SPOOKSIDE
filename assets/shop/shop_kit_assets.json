@@ -53,5 +53,13 @@
     92746408060078,
     96736164142825,
     96860340767093
+  ],
+  "atlas": "CS_KitAtlas2 SurfaceAppearance reused from the Crooked Suburb kit2 (tools/roblox/normalize-shop-kit.mjs): ColorMap, EmissiveMask, RoughnessMap (Image) and its TexturePack",
+  "atlasVerified": "MarketplaceService:GetProductInfo 2026-10-16: 86520275037215, 132981389213027, 89972159278535 AssetTypeId 1 and 102653601653637 AssetTypeId 63, all CreatorTargetId 446344096 (RolaWorks)",
+  "atlasIds": [
+    86520275037215,
+    132981389213027,
+    89972159278535,
+    102653601653637
   ]
 }

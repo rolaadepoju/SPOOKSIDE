@@ -69,7 +69,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					<Ref name="PrimaryPart">RBXB8DE6A670DEE41F8BA1988F4980B0704</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					<OptionalCoordinateFrame name="WorldPivotData"></OptionalCoordinateFrame>
+					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
 					<BinaryString name="AttributesSerialize"></BinaryString>
 					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 					<bool name="DefinesCapabilities">false</bool>
@@ -130,10 +130,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0.00752418116</X>
-							<Y>-79.9423904</Y>
-							<Z>-99.9485474</Z>
+						<CoordinateFrame name="CFrame"><X>0.752418</X><Y>1.85829</Y><Z>0.2659</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -202,11 +199,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0342215858</X>
-							<Y>0.0370104611</Y>
-							<Z>0.0354258642</Z>
-						</Vector3>
+						<Vector3 name="size"><X>3.422159</X><Y>3.701046</Y><Z>3.542586</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -217,6 +210,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f49f</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX8C8F674BA8C0B9244D255DA9A8BD30C8">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX4EB9162F0B434199A88B4BF5C7AC5B7F">
 					<Properties>
@@ -268,10 +294,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0.00591479614</X>
-							<Y>-79.9200363</Y>
-							<Z>-99.9490662</Z>
+						<CoordinateFrame name="CFrame"><X>0.59148</X><Y>4.0937</Y><Z>0.21402</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -340,11 +363,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0245567635</X>
-							<Y>0.0163925514</Y>
-							<Z>0.0237144977</Z>
-						</Vector3>
+						<Vector3 name="size"><X>2.455676</X><Y>1.639255</Y><Z>2.37145</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -355,6 +374,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4a0</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBXC1698F7A520A35770DD5EAD642DF36AA">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX65CEBED3144D4345A475963726585646">
 					<Properties>
@@ -406,10 +458,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-0.0165675748</X>
-							<Y>-79.9578171</Y>
-							<Z>-99.9583435</Z>
+						<CoordinateFrame name="CFrame"><X>-1.656757</X><Y>0.31562</Y><Z>-0.71371</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -478,11 +527,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0423625745</X>
-							<Y>0.0167337731</Y>
-							<Z>0.0389651284</Z>
-						</Vector3>
+						<Vector3 name="size"><X>4.236257</X><Y>1.673377</Y><Z>3.896513</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -493,6 +538,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4a1</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX488579A479154F7BD0EE90F22C80CEDF">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 			</Item>
 			<Item class="Model" referent="RBX2EA957942BFB46C983916C65A6BF0744">
@@ -523,7 +601,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					<Ref name="PrimaryPart">RBX4676517A752944D7835DBC8CC026747D</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					<OptionalCoordinateFrame name="WorldPivotData"></OptionalCoordinateFrame>
+					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
 					<BinaryString name="AttributesSerialize"></BinaryString>
 					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 					<bool name="DefinesCapabilities">false</bool>
@@ -584,10 +662,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0.0056945472</X>
-							<Y>-79.9552994</Y>
-							<Z>-99.9498825</Z>
+						<CoordinateFrame name="CFrame"><X>0.569455</X><Y>0.56739</Y><Z>0.13239</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -656,11 +731,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0127022155</X>
-							<Y>0.0114308475</Y>
-							<Z>0.0127131063</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.270222</X><Y>1.143085</Y><Z>1.271311</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -671,6 +742,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4a2</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBXFA2089620C5A469AD0CBF684D2F14B8E">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX9038BD9431D843828771E5D2288AB544">
 					<Properties>
@@ -722,10 +826,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0.00549999997</X>
-							<Y>-79.9472504</Y>
-							<Z>-99.949913</Z>
+						<CoordinateFrame name="CFrame"><X>0.55</X><Y>1.37229</Y><Z>0.12934</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -794,11 +895,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0110757556</X>
-							<Y>0.00833216216</Y>
-							<Z>0.0113875577</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.107576</X><Y>0.833216</Y><Z>1.138756</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -809,6 +906,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4a3</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX92ED7104D50CDA638CF69D5E2B1B45C4">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX6781793761FA4BA7820B69BCA9923A0F">
 					<Properties>
@@ -860,10 +990,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-0.0103157321</X>
-							<Y>-79.9578629</Y>
-							<Z>-99.9563675</Z>
+						<CoordinateFrame name="CFrame"><X>-1.031573</X><Y>0.31104</Y><Z>-0.51611</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -932,11 +1059,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0189440008</X>
-							<Y>0.00779739302</Y>
-							<Z>0.0227765441</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.8944</X><Y>0.779739</Y><Z>2.277654</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -947,6 +1070,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4a4</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBXE2114F95D28152C3F80FE3C4DDBFEBF6">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 			</Item>
 			<Item class="Model" referent="RBX1D1F555F85AB43A3B0515DFCE52B61A9">
@@ -977,7 +1133,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					<Ref name="PrimaryPart">RBXFDAB95A43F5D4FEBB367C6D45E4A0E6B</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					<OptionalCoordinateFrame name="WorldPivotData"></OptionalCoordinateFrame>
+					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
 					<BinaryString name="AttributesSerialize"></BinaryString>
 					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 					<bool name="DefinesCapabilities">false</bool>
@@ -1038,10 +1194,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0.00708054192</X>
-							<Y>-79.9518585</Y>
-							<Z>-99.9493484</Z>
+						<CoordinateFrame name="CFrame"><X>0.708054</X><Y>0.91148</Y><Z>0.1858</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -1110,11 +1263,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0207693838</X>
-							<Y>0.0185663607</Y>
-							<Z>0.0215589143</Z>
-						</Vector3>
+						<Vector3 name="size"><X>2.076938</X><Y>1.856636</Y><Z>2.155891</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -1125,6 +1274,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4a5</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX8D0EFFB882B5DC8BABF6B6481B553C38">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX0062D1B07319471892285B1B7F466B91">
 					<Properties>
@@ -1176,10 +1358,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0.00572925759</X>
-							<Y>-79.9393082</Y>
-							<Z>-99.9495926</Z>
+						<CoordinateFrame name="CFrame"><X>0.572926</X><Y>2.16651</Y><Z>0.16138</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -1248,11 +1427,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0181780942</X>
-							<Y>0.0117103923</Y>
-							<Z>0.0170292351</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.817809</X><Y>1.171039</Y><Z>1.702924</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -1263,6 +1438,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4a6</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX5B05E729E32F01CF77E76DD8A0A8A929">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX53BBFC986F70432CA1E4EEDFCC442524">
 					<Properties>
@@ -1314,10 +1522,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-0.00892098993</X>
-							<Y>-79.9474564</Y>
-							<Z>-99.9570618</Z>
+						<CoordinateFrame name="CFrame"><X>-0.892099</X><Y>1.35169</Y><Z>-0.58554</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -1386,11 +1591,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0424667671</X>
-							<Y>0.0355450287</Y>
-							<Z>0.0218782779</Z>
-						</Vector3>
+						<Vector3 name="size"><X>4.246677</X><Y>3.554503</Y><Z>2.187828</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -1401,6 +1602,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4a7</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBXDCE59B7915A578A6020C614EBA6540F8">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 			</Item>
 			<Item class="Model" referent="RBX7DE2FBF92EEF438CBB4A1A677616F33A">
@@ -1431,7 +1665,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					<Ref name="PrimaryPart">RBX5D5F4D69991E4DCE9FC6747049994120</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					<OptionalCoordinateFrame name="WorldPivotData"></OptionalCoordinateFrame>
+					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
 					<BinaryString name="AttributesSerialize"></BinaryString>
 					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 					<bool name="DefinesCapabilities">false</bool>
@@ -1492,10 +1726,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-0.000141944969</X>
-							<Y>-79.9608536</Y>
-							<Z>-99.9512482</Z>
+						<CoordinateFrame name="CFrame"><X>-0.014194</X><Y>0.01197</Y><Z>-0.00418</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -1564,11 +1795,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0102898981</X>
-							<Y>0.00187000213</Y>
-							<Z>0.00966720376</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.02899</X><Y>0.187</Y><Z>0.96672</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -1579,6 +1806,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4a8</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX8799EB6C6F09C9CD926AAAB9A2F559E8">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 			</Item>
 			<Item class="Model" referent="RBX4B368B76BD6349358C749B83A320EAD0">
@@ -1609,7 +1869,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					<Ref name="PrimaryPart">RBXFA66C8BE81FE4586A66B5716CB7587C7</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					<OptionalCoordinateFrame name="WorldPivotData"></OptionalCoordinateFrame>
+					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
 					<BinaryString name="AttributesSerialize"></BinaryString>
 					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 					<bool name="DefinesCapabilities">false</bool>
@@ -1670,10 +1930,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0</X>
-							<Y>-79.9509583</Y>
-							<Z>-99.9508514</Z>
+						<CoordinateFrame name="CFrame"><X>0</X><Y>1.0015</Y><Z>0.0355</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -1742,11 +1999,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0373212211</X>
-							<Y>0.0208197236</Y>
-							<Z>0.0265968144</Z>
-						</Vector3>
+						<Vector3 name="size"><X>3.732122</X><Y>2.081972</Y><Z>2.659681</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -1757,6 +2010,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4a9</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBXAB8E29113020DDC622B5A90FEDE16788">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX9757DE37B42E458396BFC991848D4F52">
 					<Properties>
@@ -1808,10 +2094,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0.000575695187</X>
-							<Y>-79.939682</Y>
-							<Z>-99.9493713</Z>
+						<CoordinateFrame name="CFrame"><X>0.05757</X><Y>2.12913</Y><Z>0.18351</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -1880,11 +2163,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0351047926</X>
-							<Y>0.0133511536</Y>
-							<Z>0.0219223723</Z>
-						</Vector3>
+						<Vector3 name="size"><X>3.510479</X><Y>1.335115</Y><Z>2.192237</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -1895,6 +2174,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4aa</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX133C8106B38E22C523F7D6CEC997842A">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBXFBEF8407032D4219AC253B2245A1891A">
 					<Properties>
@@ -1946,10 +2258,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-0.0115623232</X>
-							<Y>-79.956955</Y>
-							<Z>-99.9632721</Z>
+						<CoordinateFrame name="CFrame"><X>-1.156232</X><Y>0.40183</Y><Z>-1.20657</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -2018,11 +2327,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0402568094</X>
-							<Y>0.00926079415</Y>
-							<Z>0.0364569724</Z>
-						</Vector3>
+						<Vector3 name="size"><X>4.025681</X><Y>0.926079</Y><Z>3.645697</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -2033,6 +2338,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4ab</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX4DC9C528A40A2E54F8198824CF4D9336">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 			</Item>
 			<Item class="Model" referent="RBXFCBCD8A8FB654474B14DC5A17DD05382">
@@ -2063,7 +2401,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					<Ref name="PrimaryPart">RBXA74A8193BA6B46F39F2B347B2A7A8DD3</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					<OptionalCoordinateFrame name="WorldPivotData"></OptionalCoordinateFrame>
+					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
 					<BinaryString name="AttributesSerialize"></BinaryString>
 					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 					<bool name="DefinesCapabilities">false</bool>
@@ -2124,10 +2462,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0</X>
-							<Y>-79.9465103</Y>
-							<Z>-99.9482117</Z>
+						<CoordinateFrame name="CFrame"><X>0</X><Y>1.4463</Y><Z>0.29947</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -2196,11 +2531,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.065995127</X>
-							<Y>0.0380442962</Y>
-							<Z>0.0389951319</Z>
-						</Vector3>
+						<Vector3 name="size"><X>6.599513</X><Y>3.80443</Y><Z>3.899513</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -2211,6 +2542,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4ac</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBXC32599ADFA4FE59B4A9EAD45479A07F4">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX78C6E99EF50E4603AA32AF9F6F2D5951">
 					<Properties>
@@ -2262,10 +2626,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0.000719720498</X>
-							<Y>-79.921402</Y>
-							<Z>-99.9228668</Z>
+						<CoordinateFrame name="CFrame"><X>0.071972</X><Y>3.95713</Y><Z>2.83396</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -2334,11 +2695,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0613823347</X>
-							<Y>0.0335575938</Y>
-							<Z>0.0196068436</Z>
-						</Vector3>
+						<Vector3 name="size"><X>6.138233</X><Y>3.355759</Y><Z>1.960684</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -2349,6 +2706,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4ad</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBXF5C6E881B471C642AEC7AC5E1C544103">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX47C6DECA48864DB182A494D43CD69CB4">
 					<Properties>
@@ -2400,10 +2790,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-0.00195750408</X>
-							<Y>-79.9487686</Y>
-							<Z>-99.9701004</Z>
+						<CoordinateFrame name="CFrame"><X>-0.19575</X><Y>1.22047</Y><Z>-1.8894</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -2472,11 +2859,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0916092396</X>
-							<Y>0.0266221669</Y>
-							<Z>0.0553659685</Z>
-						</Vector3>
+						<Vector3 name="size"><X>9.160924</X><Y>2.662217</Y><Z>5.536597</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -2487,6 +2870,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4ae</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBXE4F060459B0F48C94D3E934CBD281CAE">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 			</Item>
 			<Item class="Model" referent="RBXE31BC63554C544D9AEDCA66D6936465F">
@@ -2517,22 +2933,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					<Ref name="PrimaryPart">RBXCD9F0746ADCD48368107E9832DDC5902</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					<OptionalCoordinateFrame name="WorldPivotData">
-						<CFrame>
-							<X>-10.4999981</X>
-							<Y>-79.9246445</Y>
-							<Z>-90.4553757</Z>
-							<R00>1</R00>
-							<R01>0</R01>
-							<R02>0</R02>
-							<R10>0</R10>
-							<R11>1</R11>
-							<R12>0</R12>
-							<R20>0</R20>
-							<R21>0</R21>
-							<R22>1</R22>
-						</CFrame>
-					</OptionalCoordinateFrame>
+					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>-10.5</X><Y>0</Y><Z>9.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
 					<BinaryString name="AttributesSerialize"></BinaryString>
 					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 					<bool name="DefinesCapabilities">false</bool>
@@ -2593,10 +2994,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-10.5</X>
-							<Y>-79.9363174</Y>
-							<Z>-90.4586563</Z>
+						<CoordinateFrame name="CFrame"><X>-10.5</X><Y>2.46559</Y><Z>8.75501</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -2665,11 +3063,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.13499999</X>
-							<Y>0.0493000001</Y>
-							<Z>0.0638956279</Z>
-						</Vector3>
+						<Vector3 name="size"><X>13.499999</X><Y>4.93</Y><Z>6.389563</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -2680,6 +3074,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4af</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBXD2DBF21D6B6542C92CC4ECB9C9653B1C">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX3FCCCFAF45F74AEC9BAAD32F0D63A02D">
 					<Properties>
@@ -2731,10 +3158,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-10.5000753</X>
-							<Y>-79.9129639</Y>
-							<Z>-90.4451523</Z>
+						<CoordinateFrame name="CFrame"><X>-10.50753</X><Y>4.80094</Y><Z>10.10541</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -2803,11 +3227,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.114132911</X>
-							<Y>0.00828640535</Y>
-							<Z>0.0179222636</Z>
-						</Vector3>
+						<Vector3 name="size"><X>11.413291</X><Y>0.828641</Y><Z>1.792226</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -2848,22 +3268,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					<Ref name="PrimaryPart">RBX4B48989945244D6DA28395160B21E3CA</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					<OptionalCoordinateFrame name="WorldPivotData">
-						<CFrame>
-							<X>-10.5</X>
-							<Y>-77.9052277</Y>
-							<Z>-93.45121</Z>
-							<R00>1</R00>
-							<R01>0</R01>
-							<R02>0</R02>
-							<R10>0</R10>
-							<R11>1</R11>
-							<R12>0</R12>
-							<R20>0</R20>
-							<R21>0</R21>
-							<R22>1</R22>
-						</CFrame>
-					</OptionalCoordinateFrame>
+					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>-10.5</X><Y>2.05</Y><Z>6.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
 					<BinaryString name="AttributesSerialize"></BinaryString>
 					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 					<bool name="DefinesCapabilities">false</bool>
@@ -2924,10 +3329,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-10.5</X>
-							<Y>-77.9054565</Y>
-							<Z>-93.45121</Z>
+						<CoordinateFrame name="CFrame"><X>-10.5</X><Y>2.60168</Y><Z>6.49964</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -2996,11 +3398,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.120119207</X>
-							<Y>0.0110131148</Y>
-							<Z>0.0175633617</Z>
-						</Vector3>
+						<Vector3 name="size"><X>12.011921</X><Y>1.101311</Y><Z>1.756336</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -3011,6 +3409,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4b1</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBXDBF37F438B7F0478ED7D65111F97A4FD">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX8B32AB100F3B487DB7AB75DF8341E9C9">
 					<Properties>
@@ -3062,10 +3493,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-10.4580002</X>
-							<Y>-77.9049911</Y>
-							<Z>-93.45121</Z>
+						<CoordinateFrame name="CFrame"><X>-6.30002</X><Y>2.64822</Y><Z>6.49964</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -3134,11 +3562,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0175999999</X>
-							<Y>0.00285000447</Y>
-							<Z>0.0175999999</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.76</X><Y>0.285</Y><Z>1.76</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -3149,6 +3573,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4b2</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX15FD9ADC5FEE988D9C4AE04EF2686A6B">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX969EC6CC68FC4E2395B7ADE717F1B59B">
 					<Properties>
@@ -3200,10 +3657,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-10.4790001</X>
-							<Y>-77.9049911</Y>
-							<Z>-93.45121</Z>
+						<CoordinateFrame name="CFrame"><X>-8.40001</X><Y>2.64822</Y><Z>6.49964</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -3272,11 +3726,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0175999999</X>
-							<Y>0.00285000447</Y>
-							<Z>0.0175999999</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.76</X><Y>0.285</Y><Z>1.76</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -3287,6 +3737,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4b3</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBXF43FFFEDE33F9BD82CFBEC41EF4F3B79">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX9995C6E641BC49E698ED3D8089A4D34C">
 					<Properties>
@@ -3338,10 +3821,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-10.5</X>
-							<Y>-77.9049911</Y>
-							<Z>-93.45121</Z>
+						<CoordinateFrame name="CFrame"><X>-10.5</X><Y>2.64822</Y><Z>6.49964</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -3410,11 +3890,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0175999999</X>
-							<Y>0.00285000447</Y>
-							<Z>0.0175999999</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.76</X><Y>0.285</Y><Z>1.76</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -3425,6 +3901,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4b4</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX429B5488154F971DF96C94096456191A">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBXA6024314EE964C65981A7630810C8FAA">
 					<Properties>
@@ -3476,10 +3985,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-10.5209999</X>
-							<Y>-77.9049911</Y>
-							<Z>-93.45121</Z>
+						<CoordinateFrame name="CFrame"><X>-12.59999</X><Y>2.64822</Y><Z>6.49964</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -3548,11 +4054,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0175999999</X>
-							<Y>0.00285000447</Y>
-							<Z>0.0175999999</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.76</X><Y>0.285</Y><Z>1.76</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -3563,6 +4065,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4b5</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX54F3F7B13288A970B2448670FF4D6707">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX964667A7C4944BBA9603DB9F8C1C10B2">
 					<Properties>
@@ -3614,10 +4149,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-10.5419998</X>
-							<Y>-77.9049911</Y>
-							<Z>-93.45121</Z>
+						<CoordinateFrame name="CFrame"><X>-14.69998</X><Y>2.64822</Y><Z>6.49964</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -3686,11 +4218,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0175999999</X>
-							<Y>0.00285000447</Y>
-							<Z>0.0175999999</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.76</X><Y>0.285</Y><Z>1.76</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -3701,6 +4229,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4b6</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX595F41E49CABA5218A47B82D2A938509">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 			</Item>
 			<Item class="Model" referent="RBX09989381F3144508A1F3A9E55AFF765B">
@@ -3731,7 +4292,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					<Ref name="PrimaryPart">RBX6C593454AD234FC18B97712447F0F7C2</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					<OptionalCoordinateFrame name="WorldPivotData"></OptionalCoordinateFrame>
+					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
 					<BinaryString name="AttributesSerialize"></BinaryString>
 					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 					<bool name="DefinesCapabilities">false</bool>
@@ -3792,10 +4353,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0</X>
-							<Y>-79.8911133</Y>
-							<Z>-99.9162064</Z>
+						<CoordinateFrame name="CFrame"><X>0</X><Y>6.986</Y><Z>3.5</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -3864,11 +4422,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.464000016</X>
-							<Y>0.150288224</Y>
-							<Z>0.274000049</Z>
-						</Vector3>
+						<Vector3 name="size"><X>46.400002</X><Y>15.028822</Y><Z>27.400005</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -3879,6 +4433,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4b7</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBXB27A11542E22A987C9C431A8BDCB5FCD">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX6998657ACC4D4FDDA9268413832EFA9B">
 					<Properties>
@@ -3930,10 +4517,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0.0124999955</X>
-							<Y>-79.8939667</Y>
-							<Z>-99.8650436</Z>
+						<CoordinateFrame name="CFrame"><X>1.25</X><Y>6.70066</Y><Z>8.61628</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -4002,11 +4586,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.336398542</X>
-							<Y>0.126000047</Y>
-							<Z>0.143731222</Z>
-						</Vector3>
+						<Vector3 name="size"><X>33.639854</X><Y>12.600005</Y><Z>14.373122</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -4017,6 +4597,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4b8</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX78A93FC40BAA1089A655AD2304AA531A">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX97193FA44C4D418C8969AEF3ACAD6184">
 					<Properties>
@@ -4068,10 +4681,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0</X>
-							<Y>-79.8774567</Y>
-							<Z>-99.8606415</Z>
+						<CoordinateFrame name="CFrame"><X>0</X><Y>8.35166</Y><Z>9.05649</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -4140,11 +4750,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.442284793</X>
-							<Y>0.0542888194</Y>
-							<Z>0.124066629</Z>
-						</Vector3>
+						<Vector3 name="size"><X>44.228479</X><Y>5.428882</Y><Z>12.406663</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -4206,10 +4812,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0.074000001</X>
-							<Y>-79.8529663</Y>
-							<Z>-99.7862091</Z>
+						<CoordinateFrame name="CFrame"><X>7.4</X><Y>10.8007</Y><Z>16.49973</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -4278,11 +4881,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0295442268</X>
-							<Y>0.0300000012</Y>
-							<Z>0.00100000203</Z>
-						</Vector3>
+						<Vector3 name="size"><X>2.954423</X><Y>3</Y><Z>0.1</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -4344,10 +4943,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0.0799999982</X>
-							<Y>-79.8734665</Y>
-							<Z>-99.7846069</Z>
+						<CoordinateFrame name="CFrame"><X>8</X><Y>8.75068</Y><Z>16.65995</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -4416,11 +5012,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0699999928</X>
-							<Y>0.0949999988</Y>
-							<Z>0.00120002031</Z>
-						</Vector3>
+						<Vector3 name="size"><X>6.999999</X><Y>9.5</Y><Z>0.120002</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -4482,10 +5074,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0.00799520314</X>
-							<Y>-79.8764572</Y>
-							<Z>-99.8477173</Z>
+						<CoordinateFrame name="CFrame"><X>0.79952</X><Y>8.45161</Y><Z>10.34891</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -4554,11 +5143,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.416009545</X>
-							<Y>0.0590279326</Y>
-							<Z>0.107007772</Z>
-						</Vector3>
+						<Vector3 name="size"><X>41.600955</X><Y>5.902793</Y><Z>10.700777</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -4569,6 +5154,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4bc</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX810BEF8044A6871F13841BB07A02D61C">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 			</Item>
 			<Item class="Model" referent="RBX8B16BD8B39CC47D196036D6FB55715E2">
@@ -4599,22 +5217,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					<Ref name="PrimaryPart">RBXA1ECA58B35514481895298C15D690046</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					<OptionalCoordinateFrame name="WorldPivotData">
-						<CFrame>
-							<X>8</X>
-							<Y>-79.9492569</Y>
-							<Z>-93.4676743</Z>
-							<R00>1</R00>
-							<R01>0</R01>
-							<R02>0</R02>
-							<R10>0</R10>
-							<R11>1</R11>
-							<R12>0</R12>
-							<R20>0</R20>
-							<R21>0</R21>
-							<R22>1</R22>
-						</CFrame>
-					</OptionalCoordinateFrame>
+					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>8</X><Y>0</Y><Z>6.5</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
 					<BinaryString name="AttributesSerialize"></BinaryString>
 					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 					<bool name="DefinesCapabilities">false</bool>
@@ -4675,10 +5278,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>8</X>
-							<Y>-79.9487152</Y>
-							<Z>-93.4567261</Z>
+						<CoordinateFrame name="CFrame"><X>8</X><Y>1.22581</Y><Z>5.94803</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -4747,11 +5347,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.105999999</X>
-							<Y>0.0245000292</Y>
-							<Z>0.117027253</Z>
-						</Vector3>
+						<Vector3 name="size"><X>10.6</X><Y>2.450003</Y><Z>11.702725</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -4762,6 +5358,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4bd</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBXF57B67B96253B247A6D79449B1B1C5F8">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBXE1E6DA4D89B94BA19A77809FC7B8397D">
 					<Properties>
@@ -4813,10 +5442,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>7.99994183</X>
-							<Y>-79.9497986</Y>
-							<Z>-93.5121307</Z>
+						<CoordinateFrame name="CFrame"><X>7.994183</X><Y>1.11747</Y><Z>0.40757</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -4885,11 +5511,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0380984694</X>
-							<Y>0.0048698727</Y>
-							<Z>0.00217305124</Z>
-						</Vector3>
+						<Vector3 name="size"><X>3.809847</X><Y>0.486987</Y><Z>0.217305</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -4930,7 +5552,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					<Ref name="PrimaryPart">RBXF23303FED9CA4AA7BB3475688A82A90C</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					<OptionalCoordinateFrame name="WorldPivotData"></OptionalCoordinateFrame>
+					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
 					<BinaryString name="AttributesSerialize"></BinaryString>
 					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 					<bool name="DefinesCapabilities">false</bool>
@@ -4991,10 +5613,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0</X>
-							<Y>-79.9557266</Y>
-							<Z>-99.95121</Z>
+						<CoordinateFrame name="CFrame"><X>0</X><Y>0.52467</Y><Z>-0.00036</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -5063,11 +5682,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.130404949</X>
-							<Y>0.0145209152</Y>
-							<Z>0.00340000098</Z>
-						</Vector3>
+						<Vector3 name="size"><X>13.040495</X><Y>1.452092</Y><Z>0.34</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -5078,6 +5693,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4bf</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX32480E678CA2E41D483B2D59FE7F0B77">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX912E66A66C7C4A0599FE6F0E4FAB241C">
 					<Properties>
@@ -5129,10 +5777,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0.0567999966</X>
-							<Y>-79.9662704</Y>
-							<Z>-99.9517136</Z>
+						<CoordinateFrame name="CFrame"><X>5.68</X><Y>-0.52971</Y><Z>-0.05072</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -5201,11 +5846,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0169999972</X>
-							<Y>0.0105999997</Y>
-							<Z>0.00100000005</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.7</X><Y>1.06</Y><Z>0.1</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -5216,6 +5857,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4c0</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX44987845B74747D64C4C32297FE7584B">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX51ED16CD32344E268EB04FD556279ADE">
 					<Properties>
@@ -5267,10 +5941,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0.0379999988</X>
-							<Y>-79.9662704</Y>
-							<Z>-99.9517136</Z>
+						<CoordinateFrame name="CFrame"><X>3.8</X><Y>-0.52971</Y><Z>-0.05072</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -5339,11 +6010,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0169999991</X>
-							<Y>0.0105999997</Y>
-							<Z>0.00100000005</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.7</X><Y>1.06</Y><Z>0.1</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -5354,6 +6021,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4c1</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX6AD047AC8397B18DA13AA5506DE7414B">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX4B48051B5B984AA58563BF0541F2ABC2">
 					<Properties>
@@ -5405,10 +6105,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0.021949999</X>
-							<Y>-79.9662704</Y>
-							<Z>-99.9517136</Z>
+						<CoordinateFrame name="CFrame"><X>2.195</X><Y>-0.52971</Y><Z>-0.05072</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -5477,11 +6174,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.011500001</X>
-							<Y>0.0105999997</Y>
-							<Z>0.00100000005</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.15</X><Y>1.06</Y><Z>0.1</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -5492,6 +6185,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4c2</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX63ADD7EBB222F1DBB3DE555731CFACD0">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBXEEAE7E7E0FF24A8AB8E7E12D4249009D">
 					<Properties>
@@ -5543,10 +6269,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0.00439999998</X>
-							<Y>-79.9662704</Y>
-							<Z>-99.9517136</Z>
+						<CoordinateFrame name="CFrame"><X>0.44</X><Y>-0.52971</Y><Z>-0.05072</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -5615,11 +6338,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0199999996</X>
-							<Y>0.0105999997</Y>
-							<Z>0.00100000005</Z>
-						</Vector3>
+						<Vector3 name="size"><X>2</X><Y>1.06</Y><Z>0.1</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -5630,6 +6349,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4c3</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX4C504056B5C665854F0DB42B0A0D4C99">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBXB390109D25BA4DC98882CA72E82950BD">
 					<Properties>
@@ -5681,10 +6433,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-0.0141499992</X>
-							<Y>-79.9662704</Y>
-							<Z>-99.9517136</Z>
+						<CoordinateFrame name="CFrame"><X>-1.415</X><Y>-0.52971</Y><Z>-0.05072</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -5753,11 +6502,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0135000013</X>
-							<Y>0.0105999997</Y>
-							<Z>0.00100000005</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.35</X><Y>1.06</Y><Z>0.1</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -5768,6 +6513,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4c4</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX44BBA21F1006AFCE1DD4936327BCFCFF">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX60F6B5D33F62400A93A09961A22A8ACF">
 					<Properties>
@@ -5819,10 +6597,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-0.0299500003</X>
-							<Y>-79.9662704</Y>
-							<Z>-99.9517136</Z>
+						<CoordinateFrame name="CFrame"><X>-2.995</X><Y>-0.52971</Y><Z>-0.05072</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -5891,11 +6666,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0145000014</X>
-							<Y>0.0105999997</Y>
-							<Z>0.00100000005</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.45</X><Y>1.06</Y><Z>0.1</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -5906,6 +6677,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4c5</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX7FEA99B5A2B02E71FD79AB94823332BE">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBX17CC48F921B44E40BB791F9E2F9D230E">
 					<Properties>
@@ -5957,10 +6761,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-0.0457499959</X>
-							<Y>-79.9662704</Y>
-							<Z>-99.9517136</Z>
+						<CoordinateFrame name="CFrame"><X>-4.575</X><Y>-0.52971</Y><Z>-0.05072</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -6029,11 +6830,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0134999976</X>
-							<Y>0.0105999997</Y>
-							<Z>0.00100000005</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.35</X><Y>1.06</Y><Z>0.1</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -6044,6 +6841,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4c6</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX7B3CC4BBAC82E00F6AB0B2AD6CE9FC79">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 				<Item class="MeshPart" referent="RBXFE76630B45E14957ACFD5B520B8394BC">
 					<Properties>
@@ -6095,10 +6925,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>-0.059799999</X>
-							<Y>-79.9662704</Y>
-							<Z>-99.9517136</Z>
+						<CoordinateFrame name="CFrame"><X>-5.98</X><Y>-0.52971</Y><Z>-0.05072</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -6167,11 +6994,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0110000037</X>
-							<Y>0.0105999997</Y>
-							<Z>0.00100000005</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.1</X><Y>1.06</Y><Z>0.1</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -6182,6 +7005,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4c7</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX91DE955D67C8219B65EE6ECEA05AC840">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 			</Item>
 			<Item class="Model" referent="RBX13F9C6E9D30C40889CC1FF7E64C42ABB">
@@ -6212,7 +7068,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					<Ref name="PrimaryPart">RBX22FDBC9ACDC84F0F9FF73601217F9C03</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					<OptionalCoordinateFrame name="WorldPivotData"></OptionalCoordinateFrame>
+					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
 					<BinaryString name="AttributesSerialize"></BinaryString>
 					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 					<bool name="DefinesCapabilities">false</bool>
@@ -6273,10 +7129,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0</X>
-							<Y>-79.960968</Y>
-							<Z>-99.9510345</Z>
+						<CoordinateFrame name="CFrame"><X>0</X><Y>0.00053</Y><Z>0.01719</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -6345,11 +7198,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.055999998</X>
-							<Y>0.0209999997</Y>
-							<Z>0.00125000579</Z>
-						</Vector3>
+						<Vector3 name="size"><X>5.6</X><Y>2.1</Y><Z>0.125001</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -6360,6 +7209,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4c8</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBXC7107F69F219D4140448254115BE7A8B">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 			</Item>
 			<Item class="Model" referent="RBX5B92024D5DA547DE8E9C0F92A8C1C8CB">
@@ -6390,7 +7272,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 					<Ref name="PrimaryPart">RBXC17EEEE7657B4FEC9A025E0F85CB2D51</Ref>
 					<float name="ScaleFactor">1</float>
 					<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					<OptionalCoordinateFrame name="WorldPivotData"></OptionalCoordinateFrame>
+					<OptionalCoordinateFrame name="WorldPivotData"><CFrame><X>0</X><Y>0</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CFrame></OptionalCoordinateFrame>
 					<BinaryString name="AttributesSerialize"></BinaryString>
 					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 					<bool name="DefinesCapabilities">false</bool>
@@ -6451,10 +7333,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<float name="BottomParamB">0.5</float>
 						<token name="BottomSurface">0</token>
 						<token name="BottomSurfaceInput">0</token>
-						<CoordinateFrame name="CFrame">
-							<X>0.000213777646</X>
-							<Y>-79.9612579</Y>
-							<Z>-99.9518204</Z>
+						<CoordinateFrame name="CFrame"><X>0.021378</X><Y>-0.02846</Y><Z>-0.0614</Z>
 							<R00>1</R00>
 							<R01>0</R01>
 							<R02>0</R02>
@@ -6523,11 +7402,7 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 							<Y>0</Y>
 							<Z>0</Z>
 						</Vector3>
-						<Vector3 name="size">
-							<X>0.0175999999</X>
-							<Y>0.0171821415</Y>
-							<Z>0.00302269706</Z>
-						</Vector3>
+						<Vector3 name="size"><X>1.76</X><Y>1.718214</Y><Z>0.30227</Z></Vector3>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -6538,6 +7413,39 @@ cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4d70f132010100710ae351e90000f4c9</UniqueId>
 					</Properties>
+<Item class="SurfaceAppearance" referent="RBX468501E835AE6160C0407F8167B6B2D8">
+<Properties>
+<token name="AlphaMode">0</token>
+<Color3 name="Color">
+<R>1</R>
+<G>1</G>
+<B>1</B>
+</Color3>
+<Content name="ColorMap"><url>rbxassetid://86520275037215</url></Content>
+<Content name="EmissiveMaskContent">
+<uri>rbxassetid://132981389213027</uri>
+</Content>
+<float name="EmissiveStrength">0.850000024</float>
+<Color3 name="EmissiveTint">
+<R>1</R>
+<G>0.533333361</G>
+<B>0.141176477</B>
+</Color3>
+<Content name="MetalnessMap"><null></null></Content>
+<Content name="NormalMap"><null></null></Content>
+<token name="ResampleMode">0</token>
+<Content name="RoughnessMap"><url>rbxassetid://89972159278535</url></Content>
+<int name="SurfaceSlot">-1</int>
+<Content name="TexturePack"><url>rbxassetid://102653601653637</url></Content>
+<BinaryString name="AttributesSerialize"></BinaryString>
+<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+<bool name="DefinesCapabilities">false</bool>
+<string name="Name">CS_KitAtlas2</string>
+<BinaryString name="SerializedOverrides"></BinaryString>
+<int64 name="SourceAssetId">-1</int64>
+<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+</Properties>
+</Item>
 				</Item>
 			</Item>
 			<Item class="Part" referent="RBXE5CC83552DC943CBB59ED1F182B0E1D5">
