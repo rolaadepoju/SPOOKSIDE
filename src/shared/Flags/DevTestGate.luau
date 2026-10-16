@@ -4,12 +4,16 @@
 -- else: it is not in the playable roster, the Locker, Monster Select or the store, no loadout
 -- accepts it and no server flag can switch it on.
 --
--- A gate is open only when ALL of these hold, read from the engine at first use:
---   * Studio (RunService:IsStudio());
---   * an UNPUBLISHED place (GameId 0 and PlaceId 0): a place file built locally, never a place that
---     belongs to any Roblox experience, so a published place can never open it, not even in Studio;
+-- A gate is open only when ALL of these hold, read from the engine:
+--   * Studio (RunService:IsStudio()); a live server never opens it, whatever the attribute says;
+--   * EITHER an UNPUBLISHED place (GameId 0 and PlaceId 0: a place file built locally, never a
+--     place that belongs to any Roblox experience),
+--     OR the PRIVATE-DEV environment (PlaceConfig name "private-dev", published to ReplicatedStorage
+--     attribute `SS_Environment` by Systems/PlatformSystem): a Studio session of the private-dev
+--     Hub. Any other published place (production, another universe) can never open it;
 --   * the place itself carries the opt-in attribute `SS_VampireTest = true` on ReplicatedStorage.
---     Only production-test.project.json sets it (default.project.json never does).
+--     production-test.project.json sets it; in a private-dev Hub session the tester sets it by hand
+--     (docs/testing/POST_GRADUATION_LOOP_TEST.md). default.project.json never does.
 -- Nothing a client sends, no live config document and no feature flag can open it:
 -- FeatureFlags.resolve forces `vampireTest` to this module's answer.
 
@@ -18,48 +22,73 @@ export type Request = {
 	gameId: number,
 	placeId: number,
 	attribute: boolean, -- ReplicatedStorage attribute SS_VampireTest == true
+	environment: string?, -- PlaceConfig environment name (ReplicatedStorage SS_Environment)
 }
 
 local DevTestGate = {}
 
 DevTestGate.VAMPIRE_FLAG = "vampireTest"
 DevTestGate.VAMPIRE_ATTRIBUTE = "SS_VampireTest"
+DevTestGate.ENVIRONMENT_ATTRIBUTE = "SS_Environment"
+DevTestGate.PRIVATE_DEV = "private-dev"
 
 -- Pure rule (headless-tested).
 function DevTestGate.allowed(request: Request): boolean
-	return request.isStudio
-		and request.gameId == 0
-		and request.placeId == 0
-		and request.attribute == true
+	if not request.isStudio or request.attribute ~= true then
+		return false
+	end
+	local unpublished = request.gameId == 0 and request.placeId == 0
+	return unpublished or request.environment == DevTestGate.PRIVATE_DEV
 end
 
-local function readRequest(): Request
+local function readRequest(): (Request, boolean)
 	local ok, request = pcall(function(): Request
 		local gameId: any = game.GameId
 		local placeId: any = game.PlaceId
-		local attribute: any = game:GetService("ReplicatedStorage")
-			:GetAttribute(DevTestGate.VAMPIRE_ATTRIBUTE)
+		local storage = game:GetService("ReplicatedStorage")
+		local attribute: any = storage:GetAttribute(DevTestGate.VAMPIRE_ATTRIBUTE)
+		local environment: any = storage:GetAttribute(DevTestGate.ENVIRONMENT_ATTRIBUTE)
 		return {
 			isStudio = game:GetService("RunService"):IsStudio() == true,
 			gameId = if typeof(gameId) == "number" then gameId else -1,
 			placeId = if typeof(placeId) == "number" then placeId else -1,
 			attribute = attribute == true,
+			environment = if typeof(environment) == "string" then environment else nil,
 		}
 	end)
 	if ok then
-		return request
+		return request, true
 	end
-	return { isStudio = false, gameId = -1, placeId = -1, attribute = false }
+	return { isStudio = false, gameId = -1, placeId = -1, attribute = false }, false
 end
 
 local cached: boolean? = nil
+local headlessOverride: boolean? = nil
 
--- Whether the Vampire test gate is open in THIS place (computed once).
+-- TEST SEAM for the headless specs only: they have no engine, so they cannot open the gate by
+-- attribute. The override is honoured ONLY when the engine cannot be read (a real Roblox server or
+-- client always can), so it can never open the gate in any real place.
+function DevTestGate.setHeadlessOverride(value: boolean?)
+	headlessOverride = value
+end
+
+-- Whether the Vampire test gate is open in THIS place. A live server computes it once (it can
+-- never open). In Studio the answer is read each time, because the opt-in attribute and the
+-- environment attribute are set by hand or by a server script after modules first load.
 function DevTestGate.vampireTest(): boolean
 	local value = cached
+	if headlessOverride ~= nil then
+		local _, engine = readRequest()
+		if not engine then
+			return headlessOverride
+		end
+	end
 	if value == nil then
-		value = DevTestGate.allowed(readRequest())
-		cached = value
+		local request = readRequest()
+		value = DevTestGate.allowed(request)
+		if not request.isStudio then
+			cached = value
+		end
 	end
 	return value == true
 end

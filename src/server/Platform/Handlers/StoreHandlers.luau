@@ -26,6 +26,9 @@ type Server = PlatformServer.Server
 local StoreHandlers = {}
 
 StoreHandlers.FLAG = "launchStore"
+-- Server push after a monster purchase is SAVED (the physical unlock reveal's trigger, on top of the
+-- request's own answer): { monsterId, replay }.
+StoreHandlers.PUSH_MONSTER_UNLOCKED = "store.monsterUnlocked"
 
 -- A dev-only monster (the Vampire) whose test gate is closed here: invisible to the store and
 -- never for sale, whatever the catalog says (Flags/DevTestGate).
@@ -162,6 +165,13 @@ function StoreHandlers.buyMonster(
 	end)
 	if result and answer.ok then
 		announce(server.ctx.analytics, userId, result)
+		-- After the commit (mutate answers ok only once the profile was saved). A replay (a retry
+		-- after a failed save, or a duplicate request) pushes again, flagged, so a reveal whose
+		-- first push was lost still happens; the client plays each monster's reveal once.
+		server.ctx.push.send(userId, StoreHandlers.PUSH_MONSTER_UNLOCKED, {
+			monsterId = monsterId,
+			replay = result.replay == true,
+		})
 	end
 	return answer
 end

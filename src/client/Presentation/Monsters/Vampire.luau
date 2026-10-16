@@ -44,6 +44,10 @@ local CLIP_IDS: { [string]: string } = {
 	carry = "rbxassetid://74256997032673", -- upper body only
 	burst = "rbxassetid://92268091369176", -- SS_Vampire_BatBurst
 	hop2 = "", -- SS_Vampire_BatBurstHop2 (not uploaded yet)
+	-- Personality clips the unlock reveal plays (Presentation/Unlock; not used in matches):
+	select = "rbxassetid://128494244710090", -- the stooped aristocratic loop
+	mastery = "rbxassetid://132685516104971", -- a reaction (RibbonReveal / EarsPerk markers)
+	reveal = "", -- a dedicated Reveal clip, when one is made (the stage prefers it)
 }
 
 local CLIPS: { [string]: string } = {}

@@ -65,12 +65,26 @@ local function snapshot(profile: ProfileSchema.Profile): Snapshot
 	return { Level = progression.Level, XP = progression.XP, LifetimeXP = progression.LifetimeXP }
 end
 
+DevTestProfile.STUDIO_ISOLATED_STORE = "datastore:"
+	.. ProfileStoreConfig.DATASTORE_NAME
+	.. "/"
+	.. ProfileStoreConfig.STUDIO_SCOPE
+
+-- Whether a Studio session on this profile store may run profile-changing dev commands: session
+-- memory and the isolated Studio scope only.
+function DevTestProfile.studioStoreAllowed(storeName: string): boolean
+	return storeName == "memory" or storeName == DevTestProfile.STUDIO_ISOLATED_STORE
+end
+
 -- Why the command may not run for `userId` here; nil when it may.
 function DevTestProfile.refusal(deps: Deps, userId: number): string?
 	if deps.studio then
 		-- Studio with session-memory profiles (nothing durable) may graduate, as test-level2-4 may:
-		-- it is the only way to play the Yard's graduation beat in Studio. Any stored scope is not.
-		return if deps.storeName == "memory" then nil else "studio"
+		-- it is the only way to play the Yard's graduation beat in Studio. Of the stored scopes
+		-- only the ISOLATED Studio scope may (SpooksidePersistence = "isolated": a separate scope
+		-- that never holds live player data, needed to test the post-graduation loop across a
+		-- rejoin). The dev, production and any other scope are refused.
+		return if DevTestProfile.studioStoreAllowed(deps.storeName) then nil else "studio"
 	end
 	if deps.gameId ~= DevTestProfile.UNIVERSE_ID then
 		return "wrongUniverse"

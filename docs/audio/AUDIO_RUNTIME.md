@@ -158,3 +158,7 @@ No cue can stack into a continuous buzz. What a player will notice is **silence*
 4. Yard and tutorial doors and gates.
 
 Next audio batch to record and approve, in that order.
+
+## Monster unlock reveal (Vampire first)
+
+`UX/MonsterUnlockView.CUES` names the cues; a spec checks each is in the registry. Silent today for lack of an approved master (listed in `CUE_GAPS`): `Yard_DoorWake` (lock/latch release) and `Yard_DoorOpen` (heavy door). Reused: `Mastery_CandleLit` (candles, one per candle), `Yard_Bell` (the silhouette), `Ability_Werewolf` (the flourish, as Bat Burst already does), `UI_Paper_Open` (title), `UI_Stamp` (OWNED, via Motion.stamp), `Roster_Unlock` (actions). Still missing for the Vampire: bat wings, capelet cloth. Reduced Motion plays no travelling cues.

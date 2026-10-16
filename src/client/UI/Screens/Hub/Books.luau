@@ -725,9 +725,15 @@ local OPENERS: { [string]: () -> () } = {
 	store = store,
 }
 
-function Books.open(id: string)
+-- `preview` (Locker only): the monster the Locker shows first (the unlock reveal's "VIEW IN
+-- LOCKER"). It previews it; nothing is equipped by opening.
+function Books.open(id: string, preview: string?)
 	local opener = OPENERS[id]
 	if not opener then
+		return
+	end
+	if id == "locker" and preview then
+		locker(preview)
 		return
 	end
 	if open and open.id == id then

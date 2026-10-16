@@ -26,6 +26,7 @@
 --             or other players' data.
 
 local Server = script.Parent.Parent
+local DevCoinsProfile = require(Server.Profile.DevCoinsProfile)
 local DevFreshProfile = require(Server.Profile.DevFreshProfile)
 local DevLevelProfile = require(Server.Profile.DevLevelProfile)
 local DevMasteryProfile = require(Server.Profile.DevMasteryProfile)
@@ -39,6 +40,7 @@ export type Command =
 	| { kind: "level", level: number }
 	| { kind: "fresh" }
 	| { kind: "vampire" }
+	| { kind: "coins", amount: number }
 	| { kind: "short" }
 	| { kind: "tutorial", action: DevTutorialProfile.Action }
 	| { kind: "mastery", action: DevMasteryProfile.Action }
@@ -90,7 +92,8 @@ DevCommands.INTENTS = table.freeze({
 DevCommands.HELP = "SPK commands: /spk status, /spk test-level2, /spk test-level3, "
 	.. "/spk test-level4, /spk test-level5, /spk test-fresh, /spk short,/spk tutorial-status, "
 	.. "/spk tutorial-reset, /spk tutorial-complete, /spk test-mastery, "
-	.. "/spk test-mastery-near, /spk test-mastery-reset, /spk test-vampire, /spk help"
+	.. "/spk test-mastery-near, /spk test-mastery-reset, /spk test-vampire, "
+	.. "/spk test-coins <n>, /spk help"
 DevCommands.SHORT_SECONDS = 20 -- `/spk short`: the running Live phase ends this soon
 
 function DevCommands.parse(text: string): Command
@@ -107,8 +110,20 @@ function DevCommands.parse(text: string): Command
 	if #words == 1 then
 		return { kind = "help", problem = "empty" }
 	end
+	if words[2] == DevCoinsProfile.COMMAND then
+		-- The ONE command with an argument: a whole number of Coins, nothing else.
+		local digits = words[3]
+		if #words ~= 3 or digits == nil or string.match(digits, "^%d+$") == nil or #digits > 7 then
+			return { kind = "help", problem = "malformed" }
+		end
+		local amount = tonumber(digits)
+		if amount == nil or not DevCoinsProfile.validAmount(amount) then
+			return { kind = "help", problem = "malformed" }
+		end
+		return { kind = "coins", amount = amount }
+	end
 	if #words > 2 then
-		return { kind = "help", problem = "malformed" } -- commands take no arguments
+		return { kind = "help", problem = "malformed" } -- all other commands take no arguments
 	end
 	local word = words[2]
 	if word == "status" then

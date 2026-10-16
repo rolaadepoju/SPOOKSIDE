@@ -13,7 +13,7 @@
 -- The two that change the profile are refused unless:
 --   * a live server of the private RolaWorks dev universe 10770745836, profiles in exactly the
 --     `dev` scope, and the speaker on DevTestProfile.DEVELOPERS; or
---   * Studio with session-memory profiles (nothing is durable there).
+--   * Studio with session-memory profiles, or the ISOLATED Studio scope (never holds live data).
 -- The change goes through the owned session (port update) and a durable commit, and every changed
 -- field is written to the server log.
 
@@ -60,7 +60,7 @@ DevTutorialProfile.REASONS = table.freeze({
 -- Why a profile-changing command may not run for `userId` here; nil when it may.
 function DevTutorialProfile.refusal(deps: Deps, userId: number): string?
 	if deps.studio then
-		return if deps.storeName == "memory" then nil else "studioDurable"
+		return if DevTestProfile.studioStoreAllowed(deps.storeName) then nil else "studioDurable"
 	end
 	if deps.gameId ~= DevTestProfile.UNIVERSE_ID then
 		return "wrongUniverse"

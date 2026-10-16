@@ -52,6 +52,50 @@ return {
 		)
 	end,
 
+	["gate matrix: live private-dev closed; Studio private-dev opens only with the attribute"] = function()
+		local privateDev = "private-dev"
+		local base: { [string]: any } = {
+			isStudio = true,
+			gameId = 10770745836,
+			placeId = 79897567833540,
+			attribute = true,
+			environment = privateDev,
+		}
+		local function with(change: { [string]: any }): DevTestGate.Request
+			local request = table.clone(base)
+			for key, value in change do
+				request[key] = value
+			end
+			return request :: any
+		end
+		Expect.truthy(DevTestGate.allowed(with({})), "Studio + private-dev + attribute")
+		Expect.falsy(
+			DevTestGate.allowed(with({ isStudio = false })),
+			"live private-dev + attribute"
+		)
+		Expect.falsy(
+			DevTestGate.allowed(with({ attribute = false })),
+			"Studio private-dev, no opt-in"
+		)
+		Expect.falsy(
+			DevTestGate.allowed(with({ environment = "production" })),
+			"production environment"
+		)
+		Expect.falsy(
+			DevTestGate.allowed(with({ environment = "other", gameId = 555, placeId = 7 })),
+			"an unconfigured published place in Studio"
+		)
+		Expect.falsy(
+			DevTestGate.allowed(with({ isStudio = false, environment = "production" })),
+			"live production"
+		)
+		Expect.falsy(
+			DevTestGate.allowed(with({ isStudio = false, attribute = false })),
+			"live, nothing"
+		)
+		Expect.equal(DevTestGate.PRIVATE_DEV, "private-dev")
+	end,
+
 	["headless (and so every published place) the gate is closed"] = function()
 		Expect.equal(DevTestGate.vampireTest(), false)
 		Expect.equal(DevTestGate.open("vampireTest"), false)
