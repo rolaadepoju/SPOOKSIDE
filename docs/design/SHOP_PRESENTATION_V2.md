@@ -146,3 +146,14 @@ The last three answers are NO, so no second iteration was triggered by the check
 
 - No runtime code, no Figma frames (Figma remains the source of truth for the paper layer), no uploads, no product or price changes. Prices shown are the current `Economy/CoinPacks` values and the PROPOSED animation (250) and skin (300) points from `LaunchCatalogPricing`; the Robux numbers still require the final economy review.
 - Studio verification of the room, the camera moves and the performance budget is open: this was done in background Blender only.
+
+## Lead review (2026-10-16)
+
+PASS as the implementation direction. Corrections required in implementation:
+
+1. The category rail is too heavy (about 20% of the frame). Make it smaller and quieter. On phone it is a horizontal strip with a visible "more" affordance.
+2. One price per view, on the ticket. Remove the duplicate price from the slip (Monster, Animation, Skin frames) so the item dominates.
+3. Use Roblox's official Robux glyph for every Robux price.
+4. No sparkle-star decals (a simulator cue). Use a soft candle glow and the physical coin spill only.
+5. Give the room SPOOKSIDE architecture: crooked beams, Curl ironwork, candle niches, moonlit window. The current interior is generic.
+6. All props except the real monsters and the Candle Moon shrine are concept geometry. The counter, five coin packs, ticket, wax seal, tag rail, stage and trunk must be Blender-authored meshes (art bible §17) before they ship.
