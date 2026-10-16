@@ -17,6 +17,7 @@
 
 local Shared = script.Parent.Parent
 local CoinSpend = require(script.Parent.CoinSpend)
+local Crate = require(script.Parent.Crate)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local MonsterMastery = require(script.Parent.MonsterMastery)
 local MonsterStore = require(script.Parent.MonsterStore)
@@ -36,6 +37,7 @@ type Profile = ProfileSchema.Profile
 --   ALREADY_CLAIMED      a Mastery claim made before
 --   UNKNOWN_SLOT / UNKNOWN_ITEM / WRONG_SLOT   equip shape problems
 --   REQUEST_REUSED       a request id already used for a different purchase
+--   NOTHING_TO_ROLL      a crate with every eligible item already owned (nothing is charged)
 --   INVALID              a malformed value
 export type Reason =
 	"NOT_FOR_SALE"
@@ -50,6 +52,7 @@ export type Reason =
 	| "UNKNOWN_ITEM"
 	| "WRONG_SLOT"
 	| "REQUEST_REUSED"
+	| "NOTHING_TO_ROLL"
 	| "INVALID"
 
 export type Result = {
@@ -403,6 +406,79 @@ function LaunchStore.equip(
 	end
 	setSlot(itemId)
 	return { ok = true, kind = "equip", ref = itemId }
+end
+
+-- ---- crate ------------------------------------------------------------------------------------
+
+-- Opens one crate for 300 Coins. The CALLER has already checked the paid-random policy (a
+-- restricted player never reaches this). Order of refusals, all BEFORE anything is charged:
+-- malformed id, replay, nothing left to roll, not enough Coins. Then, in one mutation: roll, debit,
+-- grant, receipt and history. The same request id replays the original result.
+function LaunchStore.openCrate(
+	profile: Profile,
+	catalog: LaunchCatalog.Catalog,
+	requestId: string,
+	rng: Crate.Rng,
+	now: number
+): Result
+	if not LaunchStore.validRequestId(requestId) then
+		return fail("INVALID")
+	end
+	local receipt = profile.Store.Receipts[LaunchStore.requestKey(requestId)]
+	if receipt then
+		if receipt.Kind ~= "crate" then
+			return fail("REQUEST_REUSED")
+		end
+		return {
+			ok = true,
+			replay = true,
+			kind = "crate",
+			ref = receipt.Ref,
+			balance = profile.Wallet.Coins,
+		}
+	end
+	local facts = Crate.factsFrom(profile)
+	if not Crate.canOpen(facts, catalog) then
+		return { ok = false, reason = "NOTHING_TO_ROLL" }
+	end
+	local price = Crate.PRICE_COINS
+	if profile.Wallet.Coins < price then
+		return fail("INSUFFICIENT_COINS")
+	end
+	local itemId = Crate.roll(facts, catalog, rng)
+	if not itemId then
+		return { ok = false, reason = "NOTHING_TO_ROLL" }
+	end
+	local rejection = CoinSpend.spend(
+		profile,
+		"crate:" .. requestId,
+		"shop",
+		price,
+		{ cosmetics = { itemId } },
+		now
+	)
+	if rejection then
+		-- The ledger key exists but the receipt was compacted away: an old request id, never re-run.
+		return fail(
+			if rejection == "insufficientCoins" then "INSUFFICIENT_COINS" else "REQUEST_REUSED"
+		)
+	end
+	local history = profile.Store.Crate
+	history.Opened += 1
+	history.LastAt = now
+	table.insert(history.Recent, itemId)
+	while #history.Recent > LaunchStore.MAX_RECENT_CRATE do
+		table.remove(history.Recent, 1)
+	end
+	LaunchStore.recordReceipt(profile, LaunchStore.requestKey(requestId), "crate", itemId, now)
+	return {
+		ok = true,
+		replay = false,
+		kind = "crate",
+		ref = itemId,
+		spent = price,
+		balance = profile.Wallet.Coins,
+	}
 end
 
 -- ---- the client's read-only view --------------------------------------------------------------

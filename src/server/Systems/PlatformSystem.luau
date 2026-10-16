@@ -243,6 +243,7 @@ function PlatformSystem.start()
 		reports = RobloxServices.reports("PlatformReports"),
 		feedback = RobloxFeedback.port(),
 		bodies = RobloxServices.bodies(),
+		policy = RobloxServices.policy(),
 	}
 	-- The universe's code-side match rules ride on the live config (Matchmaking/MatchMapRules).
 	local matchEnvironment = PlaceDirectory.matchEnvironment(environment)

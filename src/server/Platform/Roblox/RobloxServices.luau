@@ -219,6 +219,25 @@ function RobloxServices.bodies(): Ports.BodyPort
 	}
 end
 
+-- Paid-random-item policy (PolicyService). Fails CLOSED: no player, a failed call or a missing
+-- field all count as restricted (Meta/Crate.restrictedFromPolicy).
+function RobloxServices.policy(): Ports.PolicyPort
+	local PolicyService = game:GetService("PolicyService")
+	local Crate = require(game:GetService("ReplicatedStorage").Shared.Meta.Crate)
+	return {
+		paidRandomRestricted = function(userId: number)
+			local target = player(userId)
+			if not target then
+				return true
+			end
+			local ok, info = pcall(function()
+				return PolicyService:GetPolicyInfoForPlayerAsync(target)
+			end)
+			return Crate.restrictedFromPolicy(ok, info)
+		end,
+	}
+end
+
 function RobloxServices.configSource(storeName: string, key: string): Ports.ConfigSource
 	local DataStoreService = game:GetService("DataStoreService")
 	return {

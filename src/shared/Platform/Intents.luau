@@ -46,6 +46,7 @@ export type Intent =
 	| "store.buyCosmetic"
 	| "store.equip"
 	| "store.claimMastery"
+	| "store.openCrate"
 	| "settings.update"
 	| "casual.playAgain"
 	| "tutorial.introSeen"
@@ -143,6 +144,7 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 		itemId = { kind = "id", max = 64, optional = true },
 		monsterId = { kind = "id", max = 64, optional = true },
 	},
+	["store.openCrate"] = { requestId = { kind = "id", max = 64 } },
 	["store.claimMastery"] = {
 		monsterId = { kind = "id", max = 64 },
 		candle = { kind = "int", min = 1, max = 10 },

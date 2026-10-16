@@ -1,6 +1,6 @@
 --!strict
 -- The launch store intents (store.catalog, store.buyMonster, store.buyCosmetic, store.equip,
--- store.claimMastery; store.openCrate is added with the crate): a THIN wrapper over
+-- store.claimMastery, store.openCrate): a THIN wrapper over
 -- Meta/LaunchStore. The core is pure and tested headless; this file loads the profile, runs the
 -- core inside one profile mutation, saves, and answers with a stable code.
 --
@@ -12,6 +12,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
+local Crate = require(Shared.Meta.Crate)
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local LaunchStore = require(Shared.Meta.LaunchStore)
@@ -88,7 +89,41 @@ function StoreHandlers.catalog(server: Server, userId: number): ErrorCodes.Resul
 	if not profile then
 		return ErrorCodes.fail("PROFILE_NOT_READY")
 	end
-	return ErrorCodes.ok(LaunchStore.view(profile, LaunchCatalog.DEFAULT))
+	local view = LaunchStore.view(profile, LaunchCatalog.DEFAULT)
+	-- The crate section: a restricted player gets no odds and no crate, only direct purchase.
+	local restricted = server.ctx.policy.paidRandomRestricted(userId)
+	local facts = Crate.factsFrom(profile)
+	view.crate = {
+		priceCoins = Crate.PRICE_COINS,
+		restricted = restricted,
+		canOpen = not restricted and Crate.canOpen(facts, LaunchCatalog.DEFAULT),
+		odds = if restricted then nil else Crate.odds(facts, LaunchCatalog.DEFAULT),
+	}
+	return ErrorCodes.ok(view)
+end
+
+-- Opens a crate. The paid-random policy is checked FIRST and fails closed: a restricted player
+-- (or one whose policy could not be read) is refused before anything is read or charged and is
+-- pointed to direct purchase, which exists for every crate item.
+function StoreHandlers.openCrate(
+	server: Server,
+	userId: number,
+	requestId: string
+): ErrorCodes.Result
+	if server.ctx.policy.paidRandomRestricted(userId) then
+		return {
+			ok = false,
+			code = "RANDOM_ITEMS_RESTRICTED",
+			data = { reason = "RANDOM_ITEMS_RESTRICTED", useDirectPurchase = true },
+		}
+	end
+	local answer, result = mutate(server, userId, function(profile, now)
+		return LaunchStore.openCrate(profile, LaunchCatalog.DEFAULT, requestId, server.random, now)
+	end)
+	if result and answer.ok then
+		announce(server.ctx.analytics, userId, result)
+	end
+	return answer
 end
 
 function StoreHandlers.buyMonster(
@@ -187,6 +222,9 @@ function StoreHandlers.routes(): { [string]: any }
 				payload.itemId,
 				payload.monsterId
 			)
+		end),
+		["store.openCrate"] = route(function(server, userId, payload)
+			return StoreHandlers.openCrate(server, userId, payload.requestId)
 		end),
 		["store.claimMastery"] = route(function(server, userId, payload)
 			return StoreHandlers.claimMastery(server, userId, payload.monsterId, payload.candle)

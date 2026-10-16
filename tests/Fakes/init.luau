@@ -198,6 +198,20 @@ function Fakes.premium(members: { [number]: boolean }?)
 	return self
 end
 
+-- PolicyService fake: `restricted[userId] = true` restricts a player; `down = true` simulates a
+-- failed PolicyService call, which must fail CLOSED (restricted).
+function Fakes.policy(restricted: { [number]: boolean }?)
+	local self: any = { restricted = restricted or {}, down = false, calls = 0 }
+	self.paidRandomRestricted = function(userId: number)
+		self.calls += 1
+		if self.down then
+			return true
+		end
+		return self.restricted[userId] == true
+	end
+	return self
+end
+
 function Fakes.groups(ranks: { [number]: number }?)
 	local self: any = { ranks = ranks or {}, down = false }
 	self.membership = function(userId: number, _groupId: number)
@@ -490,6 +504,7 @@ function Fakes.context(options: { [string]: any }?)
 		feedback = opts.feedback or Fakes.feedback(),
 		leaderboards = opts.leaderboards or Fakes.leaderboards(),
 		bodies = opts.bodies or Fakes.bodies(),
+		policy = opts.policy or Fakes.policy(),
 	}
 end
 

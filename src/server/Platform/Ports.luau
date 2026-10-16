@@ -167,6 +167,13 @@ export type BeginnerYard = {
 	release: (userId: number) -> boolean,
 }
 
+-- Roblox policy facts about a player. `paidRandomRestricted` answers true when the player may NOT
+-- buy paid random items (crates); it FAILS CLOSED: an unknown player, a failed PolicyService call
+-- or a missing field all mean restricted. May yield.
+export type PolicyPort = {
+	paidRandomRestricted: (userId: number) -> boolean,
+}
+
 -- Everything a platform service may need, wired once per server.
 export type Context = {
 	clock: Clock,
@@ -197,6 +204,7 @@ export type Context = {
 	reports: ReportSink,
 	feedback: FeedbackPort,
 	bodies: BodyPort,
+	policy: PolicyPort,
 }
 
 return {}
