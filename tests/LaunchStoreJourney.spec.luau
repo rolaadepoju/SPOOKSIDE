@@ -180,6 +180,9 @@ return {
 		local allowed = {
 			id = true,
 			kind = true,
+			scope = true,
+			themeId = true,
+			compatibility = true,
 			monsterId = true,
 			displayName = true,
 			acquisition = true,

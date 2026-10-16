@@ -84,7 +84,8 @@ return {
 		for _, monster in LaunchCatalog.DEFAULT.monsters do
 			local coin, premium = 0, 0
 			for _, item in LaunchCatalog.itemsFor(LaunchCatalog.DEFAULT, monster.id) do
-				if LaunchCatalog.has(item, "COINS") then
+				-- THEME_SET pieces (MOONLIT FORMAL) are extra Coin cosmetics on top of the pair.
+				if LaunchCatalog.has(item, "COINS") and item.scope ~= "THEME_SET" then
 					coin += 1
 					Expect.truthy(item.crateEligible)
 				end

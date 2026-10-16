@@ -144,6 +144,11 @@ end
 
 -- ---- ownership --------------------------------------------------------------------------------
 
+-- The ownership facts the scope rules read (LaunchCatalog.usableBy / canEquip).
+function LaunchStore.ownedFacts(profile: Profile): LaunchCatalog.Ownership
+	return { ownedMonsters = profile.Inventory.Monsters }
+end
+
 function LaunchStore.ownsMonster(profile: Profile, monsterId: string): boolean
 	return profile.Inventory.Monsters[monsterId] == true
 end
@@ -257,7 +262,7 @@ function LaunchStore.buyCosmetic(
 	if not item or price == nil then
 		return fail("NOT_FOR_SALE")
 	end
-	if item.monsterId and not LaunchStore.ownsMonster(profile, item.monsterId) then
+	if not LaunchCatalog.usableBy(item, LaunchStore.ownedFacts(profile)) then
 		return fail("MONSTER_NOT_OWNED")
 	end
 	if LaunchStore.ownsItem(profile, itemId) then
@@ -385,11 +390,11 @@ function LaunchStore.equip(
 	if item.kind ~= kind then
 		return fail("WRONG_SLOT")
 	end
-	if not isProfile and item.monsterId ~= monsterId then
-		return fail("WRONG_SLOT")
-	end
-	if item.monsterId and not LaunchStore.ownsMonster(profile, item.monsterId) then
-		return fail("MONSTER_NOT_OWNED")
+	-- Scope: a universal item on any compatible owned monster, a specific one only on its own.
+	local target = if isProfile then nil else monsterId
+	local fits, why = LaunchCatalog.canEquip(item, target, LaunchStore.ownedFacts(profile))
+	if not fits then
+		return fail(if why == "MONSTER_NOT_OWNED" then why else "WRONG_SLOT")
 	end
 	if LaunchCatalog.has(item, "MASTERY") then
 		local owner = item.monsterId :: string
@@ -522,7 +527,7 @@ function LaunchStore.view(profile: Profile, catalog: LaunchCatalog.Catalog): { [
 		if price ~= nil then
 			if owned then
 				reason = "OWNED"
-			elseif item.monsterId and not LaunchStore.ownsMonster(profile, item.monsterId) then
+			elseif not LaunchCatalog.usableBy(item, LaunchStore.ownedFacts(profile)) then
 				reason = "MONSTER_NOT_OWNED"
 			elseif profile.Wallet.Coins < price then
 				reason = "INSUFFICIENT_COINS"
@@ -534,6 +539,10 @@ function LaunchStore.view(profile: Profile, catalog: LaunchCatalog.Catalog): { [
 			id = item.id,
 			kind = item.kind,
 			monsterId = item.monsterId,
+			scope = item.scope,
+			scopeLabel = LaunchCatalog.scopeLabel(item),
+			themeId = item.themeId,
+			compatibility = item.compatibility,
 			displayName = item.displayName,
 			acquisition = item.acquisition,
 			coins = price,

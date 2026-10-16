@@ -9,7 +9,7 @@ Design rules for cosmetic crates, the single catalog and the ten-candle Mastery 
 ## 1. Crates hold cosmetics only
 
 - A crate can contain only cosmetic catalog items (§4). Never a monster, attack, Coin amount, XP, Mastery XP, candle, level, Battle Pass tier, boost or anything with a gameplay number.
-- **Owned-monster filter.** An item tied to a monster (a skin, an emote, an ability VFX, a pose) is eligible only if the player owns that monster. Monster-agnostic items (titles, badges, banners, pumpkin skins, podium effects) are always eligible. A player who owns four monsters never rolls a Gargoyle skin.
+- **Owned-monster filter (by cosmetic scope, see §4).** A MONSTER_SPECIFIC item (a skin, an Inkwork, an ability VFX, a pose, a personality emote) is eligible only if the player owns that monster. A UNIVERSAL item (titles, badges, banners, nameplates) is eligible when its `compatibility` (if any) names an owned monster. A THEME_SET piece follows its own fit. A player who owns four monsters never rolls a Gargoyle skin.
 - **Duplicate protection (prefer unowned).** Build the eligible set, subtract what the player owns. While any unowned eligible item remains, a duplicate is never rolled. Rarity weights are then applied over only the tiers that still hold an unowned item (the weights of the remaining tiers are scaled up proportionally). The UI says so in plain words ("Items you already own are skipped"). When the unowned set is empty, the crate cannot be opened and nothing is charged ("You own everything this crate can give you").
 - No pity counters, no streak bonuses, no "limited time" countdowns, no fake scarcity, no purchase prompts during a match or the tutorial.
 - The roll is server-side. The grant, the charge and the roll record share one idempotency key (`crate:<openId>`), so a retry or a reconnect never double-charges or double-grants (same pattern as `Meta/CoinSpend`).
@@ -79,6 +79,32 @@ Entry shape (PROPOSED):
 	},
 }
 ```
+
+### Cosmetic scope (BUILT in `Catalog/LaunchCatalog`, locked 2026-10-16)
+
+Every `LaunchCatalog` item declares a `scope`. The rules live in one module (`validate`, `usableBy`, `canEquip`, `scopeLabel`); no screen, handler or crate re-implements them.
+
+| Scope | Meaning | Required fields | Examples |
+|---|---|---|---|
+| **UNIVERSAL** | usable by every compatible OWNED monster | no `monsterId`; optional `compatibility` (the monsters whose rig is proven); REQUIRED for socialIdle, selectAnim, readyAnim, resultPose and emote | profile frames (banner), titles, nameplates, compatible emotes, some result effects and READY stamps, generic social animations |
+| **MONSTER_SPECIFIC** | one monster only | `monsterId` | skins, Inkwork, ability VFX, body-specific idles, Select and Top Keepers poses, anatomy-dependent READY animations, personality emotes ("Skeleton collapses into bones"), every Mastery reward |
+| **THEME_SET** | a group of pieces across monsters | `themeId`; each piece is itself universal (no `monsterId`) or monster-specific (`monsterId`) with its own fitted implementation | MOONLIT FORMAL: Vampire skin, Witch skin, Skeleton pose, universal nameplate, universal frame |
+
+Rules (all in `LaunchCatalog.validate`; each is spec-enforced in `CosmeticScope.spec`):
+
+- A MONSTER_SPECIFIC item without a `monsterId` is rejected. A UNIVERSAL item with a `monsterId` is rejected. A THEME_SET piece without a `themeId` is rejected, and a `themeId` on a non-theme item is rejected.
+- A skin, Inkwork or ability VFX is NEVER universal, and a THEME_SET mesh piece still names its monster. A mesh or material is never universally wearable; a theme is a marketing group of separately fitted pieces, not a shared asset.
+- A universal animation must list the monsters whose rig it is proven for in `compatibility` (unknown, duplicate or empty entries are rejected; `compatibility` on a monster-specific item is rejected).
+- A Mastery item must be MONSTER_SPECIFIC, with no price, no Robux and no crate flag (unchanged).
+
+Behaviour (centralised):
+
+- `canEquip(item, monsterId, ownership)`: a universal item on any compatible OWNED monster; a specific item (or monster-fitted theme piece) only on its own monster. Reasons: `MONSTER_NOT_OWNED`, `WRONG_MONSTER`, `INCOMPATIBLE`. `LaunchStore.equip` calls it (the two wrong-monster reasons surface as `WRONG_SLOT`).
+- `usableBy(item, ownership)`: does the player own at least one monster the item fits. Used by `buyCosmetic`, the shop view (`MONSTER_NOT_OWNED`) and the crate.
+- **Crate pool** = eligible UNIVERSAL items whose compatibility is met by an owned monster + MONSTER_SPECIFIC items for OWNED monsters only + THEME_SET pieces by their own fit (a Vampire piece only with the Vampire). Duplicate protection still prefers unowned; the odds are computed over the same pool. A crate never rolls a monster-specific item for a monster the player does not own.
+- `scopeLabel(item)` (pure, for the shop): `UNIVERSAL`, `VAMPIRE ONLY`, `MOONLIT FORMAL SET · VAMPIRE` (a universal theme piece reads `... SET · UNIVERSAL`). `store.catalog` rows carry `scope`, `scopeLabel`, `themeId` and `compatibility`.
+
+Field map to the shape above: `equippableSlot` is the item's `kind` (slot via `LaunchCatalog.slotKind`), `previewAsset` is `previewRef` (PLANNED items carry none), `acquisition`, `coins`, `robux`, `candle` and `crateEligible` are unchanged.
 
 ## 5. Cosmetics never change gameplay
 
