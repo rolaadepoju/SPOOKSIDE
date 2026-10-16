@@ -341,7 +341,7 @@ return {
 		Expect.equal(item.kind, "emote")
 		Expect.equal(item.scope, "MONSTER_SPECIFIC")
 		Expect.equal(item.monsterId, "vampire")
-		Expect.equal(item.art, "IN_PROGRESS", "the clip is built; the upload is the lead's step")
+		Expect.equal(item.art, "FINAL", "uploaded under RolaWorks and seen playing in the Hub")
 		Expect.truthy(LaunchCatalog.has(item, "COINS"))
 		Expect.truthy(LaunchCatalog.has(item, "CRATE"))
 		Expect.equal(

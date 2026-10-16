@@ -3,7 +3,7 @@
 --
 -- The server validates `emote.play` (owned, equipped, the worn monster's own, social, rate-limited)
 -- and only then stamps the social body: `emt` = the catalog item id, `emn` = a counter that changes on
--- every play. This controller reacts to `emn` changing on a body (never to the value a body arrives
+-- every play. This controller reacts to `emn` changing on a body (polled; never to the value a body arrives
 -- with, so joining or streaming in never replays an old emote), maps the item id to its clip
 -- (Presentation/EmoteClips: an unknown item or a clip not uploaded yet plays nothing) and plays it
 -- on the imported skin's own Animator at Action priority over the idle.
@@ -100,30 +100,37 @@ local function play(model: Model)
 	end
 end
 
-local function watch(instance: Instance)
-	if not instance:IsA("Model") then
-		return
-	end
-	local model = instance
-	local last = model:GetAttribute("emn")
-	model:GetAttributeChangedSignal("emn"):Connect(function()
-		local now = model:GetAttribute("emn")
-		if now ~= last then
-			last = now
-			play(model)
+-- The last `emn` seen per social body. Under Server Authority a replicated attribute on a
+-- predicted character changes without firing GetAttributeChangedSignal (Studio: `emn` went 1 -> 2
+-- with no signal), so the bodies are polled at a low rate instead. A body's first value is only
+-- recorded, never played (joining or streaming in never replays an old emote).
+local POLL_SECONDS = 0.1
+local seen: { [Model]: any } = setmetatable({}, { __mode = "k" }) :: any
+
+local function poll()
+	for _, instance in CollectionService:GetTagged(Context.SOCIAL_TAG) do
+		if instance:IsA("Model") then
+			local now = instance:GetAttribute("emn")
+			local known = seen[instance]
+			if known == nil then
+				seen[instance] = if now == nil then false else now
+			elseif now ~= nil and now ~= known then
+				seen[instance] = now
+				play(instance)
+			end
 		end
-	end)
-	model.AncestryChanged:Connect(function()
+	end
+	for model in playing do
 		if not model:IsDescendantOf(game) then
 			stop(model)
 		end
-	end)
+	end
 end
 
 function EmoteController.start()
-	CollectionService:GetInstanceAddedSignal(Context.SOCIAL_TAG):Connect(watch)
-	for _, instance in CollectionService:GetTagged(Context.SOCIAL_TAG) do
-		watch(instance)
+	while true do
+		task.wait(POLL_SECONDS)
+		poll()
 	end
 end
 

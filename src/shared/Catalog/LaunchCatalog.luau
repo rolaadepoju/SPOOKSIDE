@@ -617,7 +617,7 @@ local LADDER: { { candle: number, suffix: string, kind: Kind, name: string } } =
 
 -- Monsters whose personality emote (`<monster>_emote_coin`) is a real authored clip.
 local REAL_EMOTES: { [string]: { name: string, art: "PLANNED" | "IN_PROGRESS" | "FINAL" } } = {
-	vampire = { name = "Cape Flourish", art = "IN_PROGRESS" },
+	vampire = { name = "Cape Flourish", art = "FINAL" }, -- uploaded (RolaWorks) and seen in the Hub, 2026-10-16
 }
 
 local function coinsFor(kind: Kind): number
@@ -661,8 +661,8 @@ local function seed(): Definition
 		-- Two Coin cosmetics per monster, both also in the crate (with the Coin price as the
 		-- direct-purchase alternative).
 		-- The personality emote. The id never changes (it is saved in player data); a monster whose
-		-- real clip exists names it and moves to IN_PROGRESS (the clip is built; the upload is the
-		-- lead's step, see Presentation/EmoteClips).
+		-- real clip exists names it and carries that clip's art status (REAL_EMOTES; the clip id is
+		-- in Presentation/EmoteClips).
 		local real = REAL_EMOTES[monsterId]
 		add({
 			id = monsterId .. "_emote_coin",

@@ -104,7 +104,7 @@ return {
 		for _, item in LaunchCatalog.DEFAULT.items do
 			Expect.equal(
 				item.art,
-				if item.id == "vampire_emote_coin" then "IN_PROGRESS" else "PLANNED",
+				if item.id == "vampire_emote_coin" then "FINAL" else "PLANNED",
 				item.id
 			)
 			Expect.equal(item.previewRef, nil)
