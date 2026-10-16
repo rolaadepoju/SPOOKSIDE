@@ -57,6 +57,19 @@ local MIGRATIONS: { (Raw) -> Raw } = {
 		old.Roster = { Unlocked = unlocked, Grandfathered = true }
 		return old
 	end,
+	-- Version 4 adds Store (launch store: per-monster equipped cosmetics, Mastery claims, receipts,
+	-- crate history). Purely additive: ownership of the original four, Coins and every other field
+	-- are untouched. An existing partial Store is kept and only its missing parts are filled.
+	[4] = function(old: Raw): Raw
+		local store = if typeof(old.Store) == "table" then old.Store else {}
+		for key, value in ProfileSchema.newStore() :: any do
+			if store[key] == nil then
+				store[key] = value
+			end
+		end
+		old.Store = store
+		return old
+	end,
 }
 
 local function deepCopy(value: any): any
