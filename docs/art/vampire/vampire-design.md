@@ -1,0 +1,168 @@
+# Vampire design sheet: "The Velvet Flicker"
+
+- **Status:** design plus silhouette blockout round 1 (A/B/C), awaiting art critique. No rig, animation, texture or gameplay work yet.
+- **Governing docs:** `docs/art/art-bible.md` (CROOKED & CANDLELIT, section 17 authored-mesh rule), `docs/art/rig-contract.md`, `docs/design/LAUNCH_ROSTER_KIT_MATRIX.md` (section 3.1 and 5.2).
+- **Blockout:** `tools/blender/vampire/blockout_vampire.py`, `tools/blender/vampire/review_vampire.py`; source `art/blender/monsters/vampire/explore/SS_Vampire_Blockout.blend`; renders `docs/art/vampire/review/`.
+
+## 1. Fantasy and personality
+
+A weird aristocrat from the crooked house at the end of the lane: too tall, too polite, a little vain, always arriving a beat after the bat that announced it. Not a Dracula. It is a collectible figure of a creature who thinks it is far more elegant than it is.
+
+- **Adjectives:** theatrical, fussy, flickery.
+- **Hook:** "It bows before it bites the round."
+
+Cute/creepy 70/30: the cute is the oversized bat ears, the pale round face, the vanity and the curled shoes. The creep is the tall narrow frame, the long fingers and the eyes lit from inside.
+
+## 2. Silhouette rules
+
+1. **Tall, narrow and crooked.** The only launch monster that is taller than wide in a lineup; Ghost is a blob, Werewolf and Skeleton are broad, Witch is a bell with a hat.
+2. **Two reads at 64 px:** (a) the large bat ears, (b) one big scalloped cape form (wing, fan or swallowtail). The cape is a secondary shape, never a full cloak; it must never hide the legs or the chest line.
+3. **Visible legs.** Ghost has none, Witch has a skirt, Werewolf and Skeleton are short. Long legs and curled shoes are a free differentiator.
+4. **No hat, no high-collar-plus-widow's-peak.** Hair is an ink-plum cap with ONE forehead curl (the Curl motif). Collars are small bat-wing flaps at most.
+5. **One lean, one asymmetry** (cocked head, one longer cape tip, one bigger ear). Never a symmetric stand-at-attention figure.
+6. **Chunky, not noodle.** Limbs are at least as thick as the hull suggests; the blockout's first pass was too thin and was thickened by 35 percent, and the final mesh must go further (rounded vinyl forms, not capsules).
+
+## 3. Proportions versus the rig contract
+
+Blender: 1 BU = 1 stud, faces -Y, origin on the ground under the root. Hull height H 5.46, width W 3.95, carry point (0, -1.5, 8.69) with a reserved radius of 1.75.
+
+| Rule | Limit | Blockout result (A / B / C) |
+|---|---|---|
+| Front reach | y >= -1.76 | -1.40 / -1.64 / -1.60 |
+| Width | 1.79 to 6.31 | 4.95 / 6.13 / 5.05 |
+| Height | <= 8.19 | 6.91 / 6.95 / 7.30 |
+| Carry clearance | >= 1.75 | 2.28 / 1.95 / 1.93 |
+| Ground contact | within 1 stud | 0.00 for all |
+
+Target for the production skin: overall height 6.6 to 7.0 (ears included, taller than the Skeleton 6.0 and Ghost 6.2, level with the Witch's 7.0), head top near the hull's 5.5 to 6.1, body mass 1.8 to 2.0 wide at the chest, ears and cape inside the soft envelope. Base skin budget is 6,000 triangles; the blockout is 5.9k to 10.9k polys, so C's chains must be simplified.
+
+## 4. Palette (provisional)
+
+| Role | Hex | Notes |
+|---|---|---|
+| Coat, moonlit plum | `#4A2F5E` | the 60 percent mass |
+| Cape and lining, teal | `#2E6A75` | secondary 30 percent; cooler value than the coat so the cape separates |
+| Skin, moon-lilac | `#CDBFE0` | pale, not white; keeps the face the brightest large value |
+| Hair, gloves, shoe toes | `#241733` | ink plum |
+| Carved-light eyes | `#FFB347` | amber, small area, emissive |
+| Candle accent (clasp, buttons) | `#F2C14E` | candle-yellow, not pumpkin orange |
+
+No red anywhere (Pounce is red and the objective is orange). No lining in blood red; the lining is teal.
+
+## 5. Materials
+
+Satin painted vinyl, hand-painted gradients, baked large-form shading, restrained normals. Coat has a soft plum-to-ink gradient; the cape has a lighter teal rim along the scallop edges for separation against dark ground; gloves and shoes are a slightly glossier ink. No fabric noise, no fur. Texture-driven through `SurfaceAppearance`; max two surfaces.
+
+## 6. Face and eyes
+
+Pale rounded head, small button nose, slightly pointed chin, big bat ears (one taller, one bent). Carved-light eyes: amber slanted slits glowing from dark carved openings, heavier-lidded than the Ghost's, giving a sly half-lidded look; a thin, closed smirk with at most one tiny fang tip (no teeth display, no blood). The eyes carry the expression: lid control through an `X_Lid` bone or texture swaps.
+
+## 7. Signature secondary shapes
+
+- **Cape forms (read at phone size):** one large scalloped bat-wing form per skin, with 3 to 4 pointed lobes and concave edges. The three blockouts try three placements: a fan behind the head (A), one drooping wing off the right arm (B), swallowtail coat-tails curling like wingtips (C).
+- **Bat ears:** the second signature, always large, never symmetric.
+- **Forehead curl:** one ink swoosh.
+- **Curled shoes:** the toe curls up (the Curl motif, C emphasises it).
+- Cosmetic bones: `X_Cape_*` chain (3 to 4 bones), `X_EarL/R`, `X_Curl`. All rest-pose-safe: the skin must read with every `X_` bone at rest.
+
+## 8. Animation personality notes
+
+| Clip | Notes |
+|---|---|
+| Idle | Slow sway, one shoulder higher; checks a gloved fingernail; the cape tips flutter once per few seconds. Ears twitch on a beat offset from the sway. |
+| Run | Long strides with a stiff upper body, arms trailing, cape tips streaming back; a light "tiptoe" bounce. Reads as in a hurry but dignified. |
+| Carry | Walks tall and proud with the pumpkin held high; the cape is pinned back (rest-pose-safe, cape bones at stiffness) so it never crosses the carry volume. |
+| Bat Burst | Anticipation is one frame of wing flare (gameplay does not wait on it); the body smears into a bat cloud along the direction, lands in a flourish pose with the cape snapping closed. Second hop is a sharper cut with a smaller flare. |
+| Monster Select | Slow bow with a hand sweep, then a glance at its own reflection in a candle flame. |
+| READY | A quick flick of the cape and a self-satisfied nod; eyes brighten. |
+| Top Keepers | A showy pose on the podium: chin up, one hand flourished, a single bat flits past. |
+| Mastery reaction | Reveals a tiny candle-amber ribbon on the coat; the Vampire tries to look unimpressed and fails (ears perk). |
+
+## 9. Pumpkin-carry risks
+
+- The cape or fan sits behind the shoulders, 1 to 1.5 studs from the carry point's plane, with all cape geometry at y >= +0.6 in the blockout; keep it behind the carry volume in every pose.
+- Tall ears reach z 6.9 to 7.3; the carry sphere starts at z 6.94, so ears must stay behind and below. Carry distance to the nearest vertex is 1.93 to 2.28 for the blockout; keep >= 1.75 with the final ears.
+- Carry and charged-throw animation raise the arms; wing membranes attached to the arms (variant B) can clip the pumpkin and must be pinned.
+- Mid-hop with a lit fuse: the pumpkin glow must remain readable over the bat-cloud effect (cloud is plum and teal, low value contrast to the fuse).
+- The pumpkin sits above and slightly in front of the head; the face must not be covered. Tall bat ears frame the pumpkin from behind without obstructing the face in the carry-check renders.
+
+## 10. Reveal personality
+
+Lights dim to ink-plum, one candle flickers; the cape silhouette appears against the door light; a small bat flits out of frame; the Vampire steps in with a flourish; the amber eyes switch on last. Cinematic cues only; gameplay timing is untouched.
+
+## 11. Title proposal
+
+**"The Velvet Flicker"** (kept from the kit matrix). Alternates: "The Curtsy in the Dark", "The Candle-Side Count".
+
+## 12. Ability finalization: BAT BURST
+
+### 12.1 Design intent
+
+Ghost's Phase Glide is a sustained, slippery repositioning: a long, safe, straight line. Bat Burst is the opposite shape: a **short, sharp, committed** directional burst. Strong immediate dodge and spacing at the instant of the press, little distance afterwards, and a risky optional follow-up cut. It is a panic dodge and a feint, never an escape line.
+
+### 12.2 Proposed values (code units, same as `AttackCatalog` tunables)
+
+Everything is PROPOSED and needs a playtest. Proposed tunable names follow the `PhaseGlide` entry (`COOLDOWN`, `DURATION`, `SPEED`).
+
+| Field | Value | Notes |
+|---|---|---|
+| `COOLDOWN` | 7 s | starts when the last hop ends, or when the re-hop window lapses |
+| Windup | **none** (was 0.1 s in the matrix) | the burst begins on the server tick that accepts the press, so the dodge is immediate |
+| `HOP1_SPEED` x `HOP1_DURATION` | 72 studs/s x 0.18 s = about 13 studs | one committed line; keeps the matrix's 13 studs |
+| Steering | **direction is chosen at the press and locked**: move vector, else camera aim; none after launch | the matrix said "steerable"; this makes the burst committed and the end point readable |
+| Light-hit i-frames | the whole hop plus a 0.04 s grace = about 0.22 s | heavy hits and pumpkin throws still land |
+| `REHOP_WINDOW` | 0.7 s after hop 1 (was 1.0 s) | a second press fires hop 2; none means cooldown starts anyway |
+| `HOP2_SPEED` x `HOP2_DURATION` | 60 studs/s x 0.1 s = about 6 studs | a short cut in a freshly chosen direction (stick or aim at press 2) |
+| Hop 2 i-frames | the whole hop (0.1 s), no grace | |
+| Total reach | 13 + 6 = **19 studs** max (was 26) | less than Ghost's 21 |
+| Total immunity | about 0.32 s (was about 0.2 s over two hops) | against Ghost's 0.6 s |
+| Impulse | none; Bat Burst never hits | |
+| Forced-drop rule | none | |
+| Pumpkin interaction | `normal`: allowed while carrying; carry socket unchanged; Grab/Throw locked during a hop (0.18 s and 0.1 s); **no fuse penalty**; a carried pumpkin is never dropped by the burst | the pumpkin glow stays readable |
+| Telegraph | cape and wings flare in the same instant (presentation only); a plum-and-teal bat puff stays at the start point for 0.5 s as a marker; a short bat trail along the line for 0.3 s; a clear "second hop ready" ring on the Attack button and a small candle-amber glint on the Vampire for the window. No cyan, red, magenta, yellow or orange | |
+| Counterplay | the first hop's end point is fixed (13 studs along a locked line) and visible from the start marker; bait hop 2 and Dash after it; **heavy hits ignore the i-frames** (Pounce, Patchwork inner ring); a chaser who stays 14+ studs away is never reached; the 7 s cooldown is the window to punish | |
+| Input | one tap on `Attack` (Q, ButtonY, touch slot); a second tap within 0.7 s. Direction from the stick, else camera aim. No new button. | |
+| Mobile and controller | the aim fallback means a player who only taps still bursts forward; the 0.7 s window and the ready ring on the existing Attack button avoid a second control; an accessibility option can make the second hop automatic along the first direction, or off |  |
+
+Server validation: the client sends the press and its aim vector; the server fixes direction, clamps both hop lengths to 13 and 6 studs, enforces the window and the cooldown, and applies the i-frames. Presentation (cape flare, bat cloud) conforms to the authoritative event.
+
+### 12.3 Vampire versus Ghost
+
+| Axis | Ghost: Phase Glide (LIVE) | Vampire: Bat Burst (PROPOSED) |
+|---|---|---|
+| Role | safe, slippery escape | panic dodge and feint |
+| Geometry | one straight glide, 21 studs | 13-stud burst plus an optional 6-stud cut (19 max) |
+| Speed | 35 studs/s (slow, readable) | 72 studs/s, 60 studs/s (a snap) |
+| Time | 0.6 s continuous | 0.18 s, then a 0.7 s decision window, then 0.1 s |
+| Hit immunity | light hits for the whole 0.6 s | light hits about 0.22 s plus 0.1 s (about 0.32 s), all at the start of each hop |
+| Steering | none after launch | none after launch; the second hop is a fresh direction |
+| Windup | none | none |
+| Carrier cost | fuse heats x2 while phased | no fuse change; Grab/Throw locked about 0.28 s |
+| Skill | commit and go | baiting the chaser, picking hop 2 |
+| Cooldown | 6 s | 7 s |
+| Sustained movement | high | low |
+| Immediate dodge | moderate (slow, long immunity) | high (instant displacement, exits a threat radius in 0.18 s) |
+| Answer | wait it out, heavy hit | bait hop 2, Dash after it, heavy hit |
+| Telegraph | translucent body, cyan ribbon | cape flare, bat puff marker, ready ring |
+
+### 12.4 Conflicts with the kit matrix and the changes
+
+Values changed in `LAUNCH_ROSTER_KIT_MATRIX.md` (section 3.1, the 5.2 table and the 5.1 fingerprint row):
+
+1. **Windup removed** (0.1 s to none). Flag: the matrix had a readable 0.1 s windup as the counterplay. Counterplay now relies on the fixed 13 stud line, the cooldown and heavy hits. Playtest whether this feels too safe.
+2. **Re-hop window 1.0 s to 0.7 s**, **second hop 13 to 6 studs**, total reach 26 to 19 studs, steering locked at the press. Reason: the brief asks for less sustained movement than Ghost; at 26 studs the Vampire out-ranged Ghost's 21.
+3. **I-frames covering the whole hop** (about 0.22 s plus 0.1 s) in place of the first 0.1 s of each hop. Reason: stronger immediate dodge.
+4. **Hop 1 at 72 studs/s** is close to Dash (70 studs/s, 0.18 s, 12.6 studs). The difference is the i-frames, the 7 s cooldown and the carrier rule, not the distance. This is the matrix's open playtest question 3 and is amplified here; if it feels like a Dash with immunity, drop hop 1 to 10 studs or lower the grace.
+5. Scoring table: Vampire's Esc 4 stays; Mob 4 to 3 (less distance). Sum 31 to 30, which is inside the 30-34 rule. The pair distance Ghost/Vampire stays 3.
+
+## 13. Blockout round 1
+
+Three variants of "crooked aristocrat" at rig scale, simple primitives only, one lean on each. Renders in `docs/art/vampire/review/`.
+
+| Variant | Idea |
+|---|---|
+| A Scallop Fan | Upright narrow coat; the collar IS the wing: a 5-point scallop fan behind head and shoulders, a short cape tail, cocked head, one forehead curl. |
+| B Question Mark | Stooped S-curve: hips back, long neck, head forward and cocked; one big drooping wing off the right arm, a tuft on the left, long hanging left hand. |
+| C Stork Tailcoat | Very long legs and curled shoes, small egg torso, two swallowtail coat-tails curling out and up like wingtips, small collar flaps, tall ears. |
+
+See the report with the commit for the critique and recommendation. Next step after review: a silhouette round 2 on the chosen variant with rounded painted forms (this round is deliberately blocky).

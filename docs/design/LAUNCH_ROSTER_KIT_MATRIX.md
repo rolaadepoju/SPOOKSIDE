@@ -1,4 +1,4 @@
-# Launch roster kit matrix (ten monsters)
+﻿# Launch roster kit matrix (ten monsters)
 
 Design groundwork for the locked ten-monster launch roster. This is a DESIGN document: nothing here is implemented, no catalog entry exists for monsters 5-10, and no number below is final. Back to [[00_HOME]]. Product rules: [[PRODUCT_BLUEPRINT]] §5-6. Data shape: [[MONSTER_AND_ATTACK_EXPANSION]]. Prices and unlock pacing: [LAUNCH_ECONOMY_PROPOSAL](../balance/LAUNCH_ECONOMY_PROPOSAL.md). Crates, catalog and Mastery rewards: [CRATE_AND_COSMETICS_RULES](CRATE_AND_COSMETICS_RULES.md).
 
@@ -32,20 +32,20 @@ The first four are the table above. The six new kits below are **PROPOSED**. Eve
 
 ### 3.1 Vampire: BAT BURST (Coin unlock) - PROPOSED
 
-Two short, steerable bat hops. Evasion by direction change, not by invulnerability.
+A short, sharp, committed bat burst plus an optional short cut. Strong immediate dodge, little sustained movement (revised 2026-10-15, see docs/art/vampire/vampire-design.md section 12).
 
 | Field | Value |
 |---|---|
 | Cooldown | 7 s, starts after the second hop or when the re-hop window lapses |
-| Windup | 0.1 s wing flare before hop 1 only |
-| Reach | 2 hops x (60 studs/s x 0.22 s) = about 13 studs each, 26 studs total; each hop steerable (move vector, else aim) |
-| Re-hop window | 1.0 s after hop 1; a second press fires hop 2 in any direction; no second press = cooldown starts anyway |
+| Windup | none: the burst starts on the tick the press is accepted (the cape flare is presentation only) |
+| Reach | hop 1 = 72 studs/s x 0.18 s = about 13 studs, direction locked at the press (move vector, else aim); hop 2 = 60 studs/s x 0.1 s = about 6 studs in a freshly chosen direction; 19 studs total |
+| Re-hop window | 0.7 s after hop 1; a second press fires hop 2 in any direction; no second press = cooldown starts anyway |
 | Impulse / displacement | none: the Vampire moves itself and never pushes anyone |
-| Dodge frames | the first 0.1 s of each hop ignores LIGHT hits only (about 0.2 s total per use, against 0.6 s for Phase Glide); heavy hits and pumpkin throws still land |
+| Dodge frames | each whole hop ignores LIGHT hits only: hop 1 plus a 0.04 s grace (about 0.22 s) and hop 2 (0.1 s), about 0.32 s total against 0.6 s for Phase Glide; heavy hits and pumpkin throws still land |
 | Forced-drop rule | none; Bat Burst never hits |
-| Carrier interaction | `normal`: allowed while carrying; Grab/Throw is locked during a hop (0.22 s); no fuse penalty |
-| Counterplay | the windup and the fixed 13 stud hop length make the first hop's end point readable; hop 2 is the real mind game, so a patient chaser baits it and Dashes after the second hop; a heavy hit (Pounce, Patchwork inner ring) ignores the dodge frames |
-| Telegraph | wings flare 0.1 s, then a bat cloud bursts and lingers 0.5 s at the start point as a marker; no gameplay effect |
+| Carrier interaction | `normal`: allowed while carrying; Grab/Throw is locked during a hop (0.18 s and 0.1 s); no fuse penalty |
+| Counterplay | the fixed 13 stud locked line and the 7 s cooldown make the first hop's end point readable; hop 2 is the real mind game, so a patient chaser baits it and Dashes after the second hop; a heavy hit (Pounce, Patchwork inner ring) ignores the dodge frames |
+| Telegraph | wings flare on the press, then a bat cloud bursts and lingers 0.5 s at the start point as a marker; no gameplay effect |
 | Input | tap, then optionally tap again; direction from the stick or camera; no new button on touch or gamepad (same `Attack` slot) |
 
 ### 3.2 Mummy: TANGLE WRAP (Coin unlock) - PROPOSED
@@ -145,7 +145,7 @@ Columns: **Mob**ility, **Obj**ective pressure, **FD** forced-drop potential, **E
 | Witch (Hex Gust) | 1 | 3 | 2 | 3 | 5 | 4 | 3 | 4 | 3 | 4 | **32** |
 | Ghost (Phase Glide) | 4 | 3 | 1 | 5 | 1 | 4 | 4 | 3 | 3 | 3 | **31** |
 | Skeleton (Rattle Apart) | 1 | 3 | 2 | 5 | 4 | 4 | 3 | 3 | 2 | 4 | **31** |
-| Vampire (Bat Burst) | 4 | 2 | 1 | 4 | 1 | 3 | 5 | 4 | 3 | 4 | **31** |
+| Vampire (Bat Burst) | 3 | 2 | 1 | 4 | 1 | 3 | 5 | 4 | 3 | 4 | **30** |
 | Mummy (Tangle Wrap) | 1 | 4 | 2 | 2 | 3 | 4 | 4 | 5 | 2 | 4 | **31** |
 | Patchwork (Static Slam) | 1 | 4 | 5 | 2 | 3 | 4 | 2 | 4 | 1 | 5 | **31** |
 | Scarecrow (Crow Scatter) | 1 | 4 | 1 | 3 | 5 | 4 | 4 | 4 | 1 | 4 | **31** |
@@ -168,7 +168,7 @@ Each kit is described by eight fields. Two kits "duplicate" when they agree on m
 | Hex Gust | cone | others | displace + pumpkin nudge | light | none | normal | instant | tap + aim |
 | Phase Glide | glide line | self | move | none | light-immune 0.6 s | normal (fuse x2) | short | tap + move |
 | Rattle Apart | self circle | self | shove | light | light-immune 0.5 s | drops pumpkin | short | tap |
-| Bat Burst | two-hop line | self | move | none | 0.1 s dodge x2 | normal | short, 2-step | tap x2 + move |
+| Bat Burst | burst + cut line | self | move | none | about 0.32 s dodge | normal | short, 2-step | tap x2 + move |
 | Tangle Wrap | projectile line | others | slow + pull | none | none | normal | lingering 1.4 s | tap + aim |
 | Static Slam | self circle (2 rings) | others | displace | mixed | none | variant | long windup | tap |
 | Crow Scatter | placed zone | ground | slow + grab-range cut | none | none | normal | lingering 2.5 s | tap + aim |
@@ -183,9 +183,9 @@ Minimum pairwise distance over all 45 pairs is **3** (Ghost/Vampire and Mummy/Sc
 
 | Dimension | Ghost: Phase Glide (LIVE) | Vampire: Bat Burst (PROPOSED) |
 |---|---|---|
-| Geometry | one straight glide, 21 studs | two hops of 13 studs; direction re-chosen between them |
-| Time | 0.6 s continuous | 0.22 s, then a decision window up to 1.0 s, then 0.22 s |
-| Hit immunity | light hits for the full 0.6 s | light hits for the first 0.1 s of each hop (about 0.2 s) |
+| Geometry | one straight glide, 21 studs | a 13 stud burst, then an optional 6 stud cut; 19 studs max |
+| Time | 0.6 s continuous | 0.18 s, then a decision window up to 0.7 s, then 0.1 s |
+| Hit immunity | light hits for the full 0.6 s | light hits for the whole hops (about 0.32 s), all at the start of each hop |
 | Carrier cost | fuse heats x2 while phased | no fuse change; Grab/Throw locked 0.22 s per hop |
 | Skill | commit and go | reading the chaser, then picking hop 2 |
 | Cooldown | 6 s | 7 s |
