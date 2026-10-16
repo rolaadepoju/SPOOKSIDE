@@ -4,6 +4,11 @@
 -- id, and nothing here creates, publishes or sells anything. Coins bought with Robux are
 -- ordinary Coins; they buy the same sidegrade monsters and cosmetics, never power and never
 -- Mastery rewards. The server will own the purchase flow (ProcessReceipt) when it is built.
+--
+-- COIN PACK PRICING: REQUIRES FINAL ECONOMY / STORE REVIEW (owner, 2026-10-16). These values are
+-- NOT approved: the middle packs give worse value than POUCH and the six-monster roster can be
+-- shortcut for about R$387. Never create Developer Products from them; retune after the real
+-- monsters and the Shop exist.
 
 local Tuning = require(script.Parent.Tuning)
 
@@ -25,6 +30,8 @@ end
 return Tuning.deepFreeze({
 	PACKS = PACKS,
 	BY_ID = byId,
+
+	PRICING_REVIEW = "REQUIRES FINAL ECONOMY / STORE REVIEW",
 
 	STATUS = {
 		PACKS = "PROPOSED",

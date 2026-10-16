@@ -74,6 +74,8 @@ The choice stays real: until the roster is complete (about 6.5 hours) every crat
 
 ### 3.5 Coin pack value
 
+**COIN PACK PRICING: REQUIRES FINAL ECONOMY / STORE REVIEW** (owner, 2026-10-16). The pack values below are not approved. The middle packs give worse value than POUCH, and the whole six-monster roster can be shortcut for about R$387, which undervalues about 6.5 hours of average progression. Keep the packs data-driven, create no Developer Products from them, and finalize after the real monsters and the Shop exist. The gameplay Coin economy (600-Coin monsters at Level 5, carry-over, the 12-Coin completion floor, the 300-Coin crate, no graduation bonus) **is approved for prototype testing**, and about 600 Coins on hand at Level 5 is the intended graduation beat.
+
 | Pack | Robux | Coins | Coins per Robux | Worth (minutes of average play) | **Robux per 600-Coin monster** | Robux for all six with this pack repeated |
 |---|---|---|---|---|---|---|
 | POCKET | 49 | 450 | 9.18 | 49 | 65.3 | 392 |
