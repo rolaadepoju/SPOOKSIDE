@@ -27,6 +27,9 @@
       },
       "MasteryKit": {
         "$path": "assets/mastery/MasteryKit.rbxmx"
+      },
+      "ShopKit": {
+        "$path": "assets/shop/ShopKit.rbxmx"
       }
     },
     "ServerScriptService": {

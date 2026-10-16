@@ -508,6 +508,20 @@ for (const name of DENSE) {
 	}
 }
 
+// Shop kit asset ownership (assets/shop/shop_kit_assets.json): every asset id ShopKit.rbxmx
+// references must be listed there, and the manifest must name RolaWorks as the owner.
+{
+	const kitPath = join(root, "assets/shop/ShopKit.rbxmx");
+	const manifestPath = join(root, "assets/shop/shop_kit_assets.json");
+	if (existsSync(kitPath)) {
+		const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+		if (!manifest.owner || manifest.owner.groupId !== 446344096) fail(manifestPath, "owner must be RolaWorks (446344096)");
+		const listed = new Set((manifest.meshIds ?? []).map(String));
+		const ids = new Set([...readFileSync(kitPath, "utf8").matchAll(/rbxassetid:\/\/(\d+)/g)].map((m) => m[1]));
+		for (const id of ids) if (!listed.has(id)) fail("assets/shop/ShopKit.rbxmx", `asset ${id} is not in shop_kit_assets.json`);
+	}
+}
+
 // Vampire asset ownership (assets/skins_draft/vampire_assets.json): every asset id the template
 // references must be listed there as owned by RolaWorks, and the superseded draft ids uploaded to
 // the owner's personal account must never be referenced anywhere in src/ or assets/.
