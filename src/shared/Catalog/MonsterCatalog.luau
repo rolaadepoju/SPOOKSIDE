@@ -147,6 +147,25 @@ local definitions: { MonsterDef } = {
 		featureFlag = "vampireTest",
 		devOnly = true,
 	},
+	-- The Mummy, STAGE 1 (design, ability, blockout; docs/art/mummy/mummy-design.md). `disabled`
+	-- AND devOnly AND gated by `mummyTest`: it is in no roster, Locker, Monster Select, store or
+	-- loadout, even in a place that opens the gate. It exists so the attack can be simulated and
+	-- tested (Actor.attackOfBody resolves it). Stage 2 adds the skin, the presentation and flips
+	-- the status; there is no default skin or presentation yet.
+	{
+		id = "mummy",
+		displayName = "Mummy",
+		title = "The Unwound",
+		role = "Tagger / slower",
+		order = 4.6,
+		status = "disabled",
+		starterAttack = "tangle_wrap",
+		attacks = { "tangle_wrap" },
+		masteryTrack = "mummy",
+		presentation = {},
+		featureFlag = "mummyTest",
+		devOnly = true,
+	},
 	-- Roster-growth teaser row (TUNABLE count). Replace an entry with a real monster to ship it.
 	teaser(5),
 	teaser(6),

@@ -4,6 +4,7 @@
 
 local Catalog = script.Parent.Parent.Catalog
 local AttackCatalog = require(Catalog.AttackCatalog)
+local Config = require(script.Parent.Config)
 local MonsterCatalog = require(Catalog.MonsterCatalog)
 local Types = require(script.Parent.Types)
 
@@ -67,6 +68,7 @@ function Actor.bodyBusy(model: Instance, now: number): boolean
 		or now < Actor.num(model, "bbEnd")
 		or now < Actor.num(model, "bbSet")
 		or Actor.num(model, "gsAt") > 0
+		or Actor.num(model, "twAt") > 0
 		or Actor.num(model, "collEnd") > 0
 end
 
@@ -120,6 +122,29 @@ end
 -- still land (Knockback.decideTier). Only Bat Burst sets "bbImm".
 function Actor.isLightImmune(actor: Actor, now: number): boolean
 	return now < Actor.num(actor.model, "phEnd") or now < Actor.num(actor.model, "bbImm")
+end
+
+-- A Tangle Wrap is on this body (a Mummy's bandage caught it; Dash breaks it).
+function Actor.isWrapped(model: Instance, now: number): boolean
+	return now < Actor.num(model, "twEnd")
+end
+
+-- The walk speed this body gets right now: Config.WALK_SPEED, times the wrap's slow while wrapped.
+-- The slow share comes from the replicated `twMult` the server wrote when it wrapped the body
+-- (clamped to a sane range, so a bad value can never stop or speed a body).
+function Actor.walkSpeedOf(model: Instance, now: number): number
+	if Actor.isWrapped(model, now) then
+		return Config.WALK_SPEED * math.clamp(Actor.num(model, "twMult"), 0.1, 1)
+	end
+	return Config.WALK_SPEED
+end
+
+-- The throw charge a body may release at most (1 unless wrapped; the wrap's `twCap`).
+function Actor.throwCap(model: Instance, now: number): number
+	if Actor.isWrapped(model, now) then
+		return math.clamp(Actor.num(model, "twCap"), 0, 1)
+	end
+	return 1
 end
 
 -- Grab/Throw is deferred while a Bat Burst hop is moving the body or its landing settle lasts

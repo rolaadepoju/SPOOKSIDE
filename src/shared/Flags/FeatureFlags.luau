@@ -49,6 +49,8 @@ local DEFAULTS: Flags = table.freeze({
 	-- that opts in (production-test.project.json). `resolve` forces it, so no live config, override
 	-- or client can turn it on anywhere else.
 	vampireTest = DevTestGate.vampireTest(),
+	-- The Mummy stage-1 test gate (Flags/DevTestGate): the same rule over its own opt-in attribute.
+	mummyTest = DevTestGate.mummyTest(),
 })
 
 local FeatureFlags = {}
@@ -66,6 +68,7 @@ function FeatureFlags.resolve(overrides: { [string]: any }?): Flags
 		end
 	end
 	flags[DevTestGate.VAMPIRE_FLAG] = DevTestGate.vampireTest() -- dev gate: never overridable
+	flags[DevTestGate.MUMMY_FLAG] = DevTestGate.mummyTest() -- dev gate: never overridable
 	return table.freeze(flags)
 end
 

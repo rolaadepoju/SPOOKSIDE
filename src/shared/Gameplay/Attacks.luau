@@ -37,9 +37,10 @@ local BEHAVIORS: { [string]: Behavior } = {
 	PhaseGlide = require(Behaviors.PhaseGlide) :: any,
 	RattleApart = require(Behaviors.RattleApart) :: any,
 	BatBurst = require(Behaviors.BatBurst) :: any,
+	TangleWrap = require(Behaviors.TangleWrap) :: any,
 }
 -- Stable order for per-step passes (matches the proven greybox order).
-local ORDER = { "Pounce", "PhaseGlide", "HexGust", "RattleApart", "BatBurst" }
+local ORDER = { "Pounce", "PhaseGlide", "HexGust", "RattleApart", "BatBurst", "TangleWrap" }
 
 local Attacks = {}
 

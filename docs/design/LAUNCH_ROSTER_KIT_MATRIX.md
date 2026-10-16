@@ -53,6 +53,8 @@ The BAT-ARC VAULT: a short committed leap over the ground and over other bodies,
 
 A bandage line that snags one monster. Spacing and disruption, never a stun.
 
+**Status (2026-10-16): STAGE 1 DONE, gated.** Implemented as `AttackBehaviors/TangleWrap` (catalog id `tangle_wrap`, dev-test gate `mummyTest`, monster entry `disabled` + `devOnly`), 22 headless specs in `tests/TangleWrap.spec.luau`, design in `docs/art/mummy/mummy-design.md`, greybox blockout and review sheet in `docs/art/mummy/`. Deviations from the table below: the 12 studs/s pull is dropped (it either overrides steering or cannot be verified headless), `REWRAP_GRACE` 1 s and a windup-cancel rule are added, intangible bodies (Phase Glide, Bat Burst airborne, Rattle Apart collapse, ragdoll) are passed through. Stage 2 (final model, rig, skin, animations, audio, test-place runtime) has NOT started and needs the owner's review of `mummy-review.md`.
+
 | Field | Value |
 |---|---|
 | Cooldown | 8 s |

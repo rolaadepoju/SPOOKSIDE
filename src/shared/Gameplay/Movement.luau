@@ -48,7 +48,9 @@ function Movement.maintainState(actor: Actor, now: number)
 		end
 	end
 	-- Brake only after the push window, otherwise WalkSpeed 0 cancels the shove.
-	local walk = if not pushing and now < num(model, "stunEnd") then 0 else Config.WALK_SPEED
+	local walk = if not pushing and now < num(model, "stunEnd")
+		then 0
+		else Actor.walkSpeedOf(model, now)
 	if actor.humanoid.WalkSpeed ~= walk then
 		actor.humanoid.WalkSpeed = walk
 	end
@@ -68,6 +70,7 @@ function Movement.dashInput(actor: Actor, now: number)
 			actor.humanoid.MoveDirection,
 			Actor.flatUnit(actor.root.CFrame.LookVector, Vector3.zAxis)
 		)
+		model:SetAttribute("twEnd", 0) -- a Dash breaks a Tangle Wrap (the escape costs the Dash)
 		model:SetAttribute("dEnd", now + Config.DASH_DURATION)
 		model:SetAttribute("dCd", now + Config.DASH_COOLDOWN)
 		model:SetAttribute("dDir", direction)
