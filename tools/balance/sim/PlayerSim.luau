@@ -463,18 +463,26 @@ function PlayerSim.run(archetype: any, opts: Options): History
 		if rewards and gotXp + gotCoins > 0 then
 			local parts = rewards.baseXp + rewards.placementXp + rewards.objectiveXp
 			local scale = if parts > 0 then gotXp / parts else 0
-			credit("matchBase", math.floor(rewards.baseXp * scale + 0.5), rewards.baseCoins)
+			credit(
+				"matchBase",
+				math.floor(rewards.baseXp * scale + 0.5),
+				rewards.baseCoins + rewards.roundCompleteCoins
+			)
 			credit(
 				"matchPlacement",
 				math.floor(rewards.placementXp * scale + 0.5),
-				rewards.placementCoins
+				rewards.placementCoins + rewards.winCoins
 			)
 			local accounted = math.floor(rewards.baseXp * scale + 0.5)
 				+ math.floor(rewards.placementXp * scale + 0.5)
 			credit(
 				"matchObjective",
 				gotXp - accounted,
-				gotCoins - rewards.baseCoins - rewards.placementCoins
+				gotCoins
+					- rewards.baseCoins
+					- rewards.roundCompleteCoins
+					- rewards.placementCoins
+					- rewards.winCoins
 			)
 			if opts.sampleMatches then
 				table.insert(history.matchRewards.xp, gotXp)

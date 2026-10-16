@@ -4,6 +4,8 @@ Design rules for cosmetic crates, the single catalog and the ten-candle Mastery 
 
 **This document needs an owner decision before any of it is built.** `MONETIZATION_GROUNDWORK` §2 currently says: do not sell Coins ("until ECONOMY §18 decides otherwise") and never sell paid random rewards, and §1.4 says "no loot boxes or paid random rewards" for the 9-15 audience. The launch direction here (Coins purchasable with Robux, crates opened with Coins) reverses both. §9 lists exactly what changes. Tags: **PROPOSED** unless stated.
 
+**Locked owner decisions (2026-10-15):** a crate costs **300 Coins** (was 400) and holds cosmetics only. Direct Coin cosmetic price bands, by production value, desirability and scope (not fake rarity): small profile/simple cosmetics **100-175**; emotes and lighter animations **175-300**; better standard skins and result poses **300-500** (`Economy/CosmeticPricing.BANDS`, points in `LaunchCatalogPricing.COSMETIC_COINS`). Mastery rewards can never be bought with Coins or Robux and can never come from crates (spec-enforced; `CosmeticCatalog.validate` refuses a `mastery` source combined with `shop` or `premium`). Monsters are not crate items and are not cosmetics: monsters 5-10 are a flat 600 Coins at Level 5+ ([[ECONOMY]] §9.6).
+
 ## 1. Crates hold cosmetics only
 
 - A crate can contain only cosmetic catalog items (§4). Never a monster, attack, Coin amount, XP, Mastery XP, candle, level, Battle Pass tier, boost or anything with a gameplay number.
@@ -21,7 +23,7 @@ One manifest per crate, versioned, in shared data (replicated, never secret; the
 {
 	crateId = "crate_candlelit_01",
 	manifestVersion = 1,           -- bumped on ANY change to odds or contents
-	priceCoins = 400,              -- LaunchCatalogPricing.CRATE_COINS (PROPOSED)
+	priceCoins = 300,              -- LaunchCatalogPricing.CRATE_COINS (LOCKED: 300)
 	eligibility = { monsterAgnostic = true, requiresOwnedMonster = true },
 	duplicatePolicy = "preferUnowned",
 	-- Weights are integers out of 10000 (basis points) so percentages are exact.
@@ -72,7 +74,7 @@ Entry shape (PROPOSED):
 	rarity = "Rare",
 	gameplay = false,                 -- always false (see §5), spec-enforced
 	sources = {
-		{ type = "COINS", price = 4500 },
+		{ type = "COINS", price = 500 },    -- inside the 300-500 skin band
 		{ type = "CRATE", crateId = "crate_candlelit_01" },
 	},
 }

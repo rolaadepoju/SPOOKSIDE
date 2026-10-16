@@ -53,15 +53,17 @@ A player who crosses Level 5 between matches (a Daily or challenge XP claim) sti
 
 ```
 participation = BASE x time x engagement
+completion    = ROUND_COMPLETE x time          (flat, skill-blind floor for an ACTIVE round)
   time        = share of the match actually played (join-in-progress, early leavers)
   engagement  = FLOOR + (1 - FLOOR) x min(1, points / FULL)
                 points: grabs, steals, forced drops, recoveries, charged throws (each up to 2),
                 possession (1 per 5 s, up to 2), hits (at most 1)
 XP    = (60 x participation + placement XP + objective XP) x (Ranked ? 1.15 : 1) x live modifier
-Coins = 20 x participation + placement Coins + objective XP x 0.2              x live modifier
+Coins = 12 x time + 10 x participation + placement Coins + 6 (1st) + objective XP x 0.2   x live modifier
 ```
 
-- Placement on a 16-slot curve (XP 60, 45, 36, 29, 23, 18, 14, 11, 8, 6, 4, 2, 0…; Coins 25, 18, 14, …), smaller lobbies mapped by relative position as in Ranked.
+- Placement on a 16-slot curve (XP 60, 45, 36, 29, 23, 18, 14, 11, 8, 6, 4, 2, 0…; Coins 18, 14, 11, 9, 8, 7, 5, 4, 3, 2, 1, 0… plus a 6 Coin win bonus for 1st), smaller lobbies mapped by relative position as in Ranked.
+- Completion floor (`ROUND_COMPLETE_COINS` 12, PROPOSED, added with the launch economy): a guaranteed amount for finishing a round as an ACTIVE participant, time-scaled only, never a function of skill. Idle/AFK players never reach it (Eligibility pays only `participation == "active"`). `BASE_COINS` fell from 20 to 10, the Coin placement curve from 25… to 18…, and `WIN_BONUS_COINS` 6 is new; all PROPOSED. Result: about 25 / 31 / 44 Coins per Hub round for low / average / winner, and 80 / 65 / 50 minutes to a 600-Coin monster from zero ([LAUNCH_ECONOMY_PROPOSAL](../balance/LAUNCH_ECONOMY_PROPOSAL.md)).
 - Objective: 1 XP per possession second, 6 per steal, 3 per recovery, 4 per forced drop, capped at 80.
 - Mastery XP = match XP × 1.0 for the monster played; Pass XP = match XP × 0.6.
 - Raw attack counts are never an input. A winner earns ~3× a genuine last place (bounded 1.5–4× by spec), never 10×.
@@ -132,6 +134,12 @@ Premium: 150 Coins a month and a 100 Coins welcome, membership read fresh by the
 
 The four launch monsters are earned by playing and are never sold: `RosterUnlockConfig` (LOCKED) has `COINS = 0` and `ROBUX = 0`, and `EconomyConfig.validate` refuses any other value. A new player owns the one starter picked in The First Knock, chooses one of the remaining three at Level 2 and one of the remaining two at Level 3, gets the last one automatically at Level 4 and owns all four by Level 5 (graduation). Rules: `Meta/MonsterRoster`; profile data and the legacy grandfathering: [[PLAYER_DATA_AND_PROGRESSION]] §2.1. Nothing on that path touches the Wallet.
 
+### 9.6 Launch store rules (LOCKED decisions, PROTOTYPE values, added 2026-10-15)
+
+Owner-locked: monsters 5-10 (Vampire, Mummy, Patchwork, Scarecrow, Gargoyle, Slime) are bought with Coins at one flat **600 Coins** each (no purchase-order ladder) and only from **Level 5** (the Hub, after graduation), never at Level 4; the original four are never sold. Coins earned in Levels 1-4 carry into the Hub and graduation never resets them. A crate costs **300 Coins**, cosmetics only. Direct Coin cosmetics: 100-175 (small profile/simple), 175-300 (emotes, lighter animations), 300-500 (better standard skins, result poses). Mastery rewards can never be bought with Coins or Robux and never come from crates. Coins are purchasable with Robux through the prototype packs in `Economy/CoinPacks` (POCKET 450/R$49, POUCH 1,250/R$129, STASH 2,750/R$299, HAUL 5,000/R$549, VAULT 8,000/R$799; `productId = 0` placeholders, PROPOSED).
+
+Code: `Economy/LaunchCatalogPricing` (flat price, store level, cosmetic points, crate), `Economy/CoinPacks`, and the pure `Meta/MonsterStore.canBuyMonster(facts, monsterId) -> ok, reason` with reasons `NOT_FOR_SALE`, `LOCKED_UNTIL_GRADUATION`, `OWNED`, `INSUFFICIENT_COINS`. None is wired into a live remote or `EconomyConfig.DOMAINS` yet; the server will own the purchase (`Meta/CoinSpend`, ledger key `unlock:monster:<id>`). Simulation: [LAUNCH_ECONOMY_PROPOSAL](../balance/LAUNCH_ECONOMY_PROPOSAL.md).
+
 ## 10. Challenges (BASELINE CANDIDATE)
 
 Each day a player gets one **easy**, one **normal** and one **hard** daily; each week three **weeklies**. Rewards and Pass XP come from the class (easy 25 Coins/40 XP, normal 40/60, hard 60/90, weekly 150/250). Objectives are semantic match events only (complete matches, Top 3, possession seconds, steals, recoveries, forced drops, team-mode captures/banks): never Robux, Premium, paid cosmetics, losing on purpose or raw attack counts. WinMatch is excluded (a win in a 16-player lobby is out of reach for many genuine players on a given day). Monster-specific challenges appear only in the easy slot at a quarter weight (about one day in four). In Keep the Pumpkin forced-drop challenges are Werewolf-tagged (`d_e_werewolf_drop_2`, because only an uncarried Pounce forces a drop there); universal slots use steal, recovery and possession goals, with recovery targets at half the old forced-drop targets (0.7 recoveries against 1.4 forced drops per simulated match); team modes may use carrier-stop goals. `ChallengeCatalog.validate` rejects an untagged forced-drop challenge (decision D-07). Simulated completion: casual ~80% easy / ~45% normal / ~10% hard; regular ~90 / ~87 / ~45; weeklies are reachable for a regular player and occasionally for a casual one.
@@ -140,7 +148,7 @@ Each day a player gets one **easy**, one **normal** and one **hard** daily; each
 
 ### 11.1 What Coins buy
 
-Attack unlocks (§7) and cosmetics. Cosmetic Coin price bands (PLACEHOLDER, `CosmeticPricing`): titles and badges 500–1,000, banners 750–1,500, emotes 1,500–2,500, pumpkin skins 2,000–3,500, victory poses 2,500–4,000, podium effects and attack VFX 3,000–5,000, skin recolors 2,000–3,000, standard skins 4,000–6,000, premium-looking earnable skins 8,000–12,000. Robux storefront pricing is a separate, undecided model. The simulations show grinders and one-monster mains accumulating Coins they cannot spend once attacks run out: cosmetic Coin sinks must exist before that matters (flagged in the report).
+Attack unlocks (§7) and cosmetics. Cosmetic Coin price bands (owner-locked direct-Coin bands, `CosmeticPricing`): titles, badges and banners 100–175; emotes and lighter animations 175–300; better standard skins, pumpkin skins, result poses, podium effects, attack VFX and recolors 300–500; priced by production value, desirability and scope, never fake rarity. Premium-looking earnable (Mastery) looks are never sold. Monsters 5-10: 600 flat (§9.6). Crate: 300. Robux storefront pricing is a separate, undecided model. The simulations show grinders and one-monster mains accumulating Coins they cannot spend once attacks run out: cosmetic Coin sinks must exist before that matters (flagged in the report).
 
 ### 11.2 One spend transaction
 

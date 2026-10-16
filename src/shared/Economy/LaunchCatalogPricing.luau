@@ -1,69 +1,71 @@
 --!strict
 -- PROPOSED launch catalog pricing (docs/balance/LAUNCH_ECONOMY_PROPOSAL.md). NOT wired into
--- gameplay: nothing requires this module except the headless spec and the balance simulation
--- (tools/balance, scenario `launchEconomy`). Every tuned number is PROPOSED: a candidate for owner
--- review and playtest, never final, and not part of EconomyConfig.DOMAINS until the owner approves
--- it.
+-- gameplay: nothing requires this module except the headless specs, Meta/MonsterStore (pure) and
+-- the balance simulation (tools/balance, scenario `launchEconomy`). It is not part of
+-- EconomyConfig.DOMAINS until the live store is built. The rules below are OWNER-LOCKED; the
+-- numbers still carry a tuning status because the sims are not telemetry.
 --
--- Rules this proposal assumes (owner direction for the ten-monster launch roster):
+-- Rules (owner decisions, canonical):
 --   * Monsters 1-4 (werewolf, witch, ghost, skeleton) unlock by level and are never priced
 --     (RosterUnlockConfig, LOCKED). Monsters 5-10 are bought with Coins only.
---   * Coins are earned in play AND purchasable with Robux packs (Developer Products, later).
+--   * Monsters 5-10 become purchasable only at Level 5 (Hub, after graduation): never at Level 4.
+--   * Coins earned in Levels 1-4 carry into the Hub; graduation never resets them.
+--   * All six Coin monsters cost one FLAT price (no purchase-order ladder).
+--   * Coins are earned in play AND purchasable with Robux (Economy/CoinPacks, prototype data).
 --   * All ten monsters are sidegrades: price is collection, not power.
---   * Mastery rewards are earned only and have no price here (MASTERY_ONLY).
+--   * Mastery rewards are earned only: never bought with Coins or Robux, never from crates.
 
 local Tuning = require(script.Parent.Tuning)
 
-export type CoinPack = { id: string, robux: number, baseCoins: number, bonusPct: number }
-
--- Coin monsters in launch-roster order. Their prices are by PURCHASE NUMBER, not by monster: the
--- n-th coin monster a player buys costs MONSTER_LADDER[n] whichever monster it is, so no monster
--- is "the expensive one" and a player may collect in any order.
 local COIN_MONSTERS = { "vampire", "mummy", "patchwork", "scarecrow", "gargoyle", "slime" }
 
 return Tuning.deepFreeze({
 	COIN_MONSTERS = COIN_MONSTERS,
-	-- Coins for the 1st..6th coin monster bought (escalating). Targets: the 1st in about 30-45
-	-- minutes of normal play, each later one in about 45-90.
-	MONSTER_LADDER = { 450, 520, 600, 680, 760, 840 },
+	-- The account level at which the Coin monsters can first be bought (Hub, after graduation).
+	STORE_MIN_LEVEL = 5,
+	-- Flat price of each Coin monster. Six of them: 3,600 Coins for the whole roster.
+	MONSTER_COINS = 600,
 
-	-- Cosmetic Coin prices: one proposed point inside each CosmeticPricing band.
+	-- Cosmetic Coin prices: one point inside each CosmeticPricing band (production value,
+	-- desirability and scope; never fake rarity).
 	COSMETIC_COINS = {
-		Title = 600,
-		ProfileBadge = 700,
-		Banner = 900,
-		Emote = 1600,
-		SkinRecolor = 2200,
-		PumpkinSkin = 2400,
-		AnimationCosmetic = 2000, -- READY / Select / social idle animation packs
-		VictoryPose = 2800,
-		AttackVFX = 3500,
-		SkinStandard = 4500,
+		Title = 100, -- small profile / simple cosmetics: 100-175
+		ProfileBadge = 125,
+		Banner = 150,
+		Emote = 200, -- emotes / lighter animations: 175-300
+		AnimationCosmetic = 250, -- READY / Select / social idle animation packs
+		SkinRecolor = 300, -- better standard skins / result poses: 300-500
+		PumpkinSkin = 400,
+		VictoryPose = 400,
+		AttackVFX = 450,
+		SkinStandard = 500,
 	},
-	-- Cosmetic kinds that are earned through Mastery only: no Coin price, no Robux price.
+	-- Cosmetic kinds that are earned through Mastery only: no Coin price, no Robux price, and
+	-- never in a crate.
 	MASTERY_ONLY = { "MasteredSkin", "MasteryPose", "MasteryShrine", "MasteryStamp" },
+	-- Cosmetic kinds a crate may roll (cosmetics only: never a monster, never Mastery rewards).
+	CRATE_ELIGIBLE = {
+		"Title",
+		"ProfileBadge",
+		"Banner",
+		"Emote",
+		"AnimationCosmetic",
+		"SkinRecolor",
+		"PumpkinSkin",
+		"VictoryPose",
+		"AttackVFX",
+	},
 
 	-- One crate opening, paid in Coins. Cosmetics only, never a monster or anything with power.
-	CRATE_COINS = 400,
-
-	-- Robux -> Coins packs (Developer Products, not built). Base rate 10 Coins per Robux; the
-	-- bonus rises with pack size. Never final, and not live until the owner decides that Coins
-	-- may be sold at all (docs/architecture/ECONOMY.md section 18).
-	BASE_COINS_PER_ROBUX = 10,
-	COIN_PACKS = {
-		{ id = "SMALL", robux = 50, baseCoins = 500, bonusPct = 0 },
-		{ id = "MEDIUM", robux = 150, baseCoins = 1500, bonusPct = 10 },
-		{ id = "LARGE", robux = 400, baseCoins = 4000, bonusPct = 20 },
-		{ id = "HUGE", robux = 800, baseCoins = 8000, bonusPct = 30 },
-	} :: { CoinPack },
+	CRATE_COINS = 300,
 
 	STATUS = {
 		COIN_MONSTERS = "LOCKED",
-		MONSTER_LADDER = "PROPOSED",
-		COSMETIC_COINS = "PROPOSED",
-		MASTERY_ONLY = "PROPOSED",
-		CRATE_COINS = "PROPOSED",
-		BASE_COINS_PER_ROBUX = "PROPOSED",
-		COIN_PACKS = "PROPOSED",
+		STORE_MIN_LEVEL = "LOCKED",
+		MONSTER_COINS = "LOCKED",
+		COSMETIC_COINS = "PROPOSED", -- the bands are locked; the point inside each is PROPOSED
+		MASTERY_ONLY = "LOCKED",
+		CRATE_ELIGIBLE = "PROPOSED",
+		CRATE_COINS = "LOCKED",
 	},
 })
