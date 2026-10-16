@@ -1,0 +1,21 @@
+{
+  "schema": "spookside-asset-ownership-v1",
+  "monster": "vampire",
+  "template": "assets/skins_draft/SS_Vampire_Default.rbxmx",
+  "source": "art/blender/monsters/vampire/default/export/SS_Vampire_Default.fbx (polish pass, merge 4367f40)",
+  "uploaded": "2026-10-16 via the Studio 3D Importer, Upload ON, Creator RolaWorks",
+  "owner": { "name": "RolaWorks", "groupId": 446344096 },
+  "assets": [
+    { "role": "Body mesh", "id": 121644833062160, "assetTypeId": 4 },
+    { "role": "Eyes mesh", "id": 81590994715205, "assetTypeId": 4 },
+    { "role": "Body ColorMap", "id": 112408389327616, "assetTypeId": 1 },
+    { "role": "Body RoughnessMap", "id": 84425063783060, "assetTypeId": 1 },
+    { "role": "Eyes ColorMap", "id": 89288305984298, "assetTypeId": 1 },
+    { "role": "texture", "id": 106852226966319, "assetTypeId": 1 },
+    { "role": "texture pack", "id": 122708840858266, "assetTypeId": 63 },
+    { "role": "texture pack", "id": 86491107442385, "assetTypeId": 63 }
+  ],
+  "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for all 8 (2026-10-16)",
+  "animations": "NOT UPLOADED YET (CLIP_IDS in src/client/Presentation/Monsters/Vampire.luau are empty)",
+  "superseded": "The 2026-10-16 draft ids 89182824837820 and 85258232985533 (owner's personal account) are unused and must never be referenced."
+}

@@ -387,6 +387,35 @@ for (const name of DENSE) {
 	}
 }
 
+// Vampire asset ownership (assets/skins_draft/vampire_assets.json): every asset id the template
+// references must be listed there as owned by RolaWorks, and the superseded draft ids uploaded to
+// the owner's personal account must never be referenced anywhere in src/ or assets/.
+{
+	const template = join(root, "assets/skins_draft/SS_Vampire_Default.rbxmx");
+	const manifestPath = join(root, "assets/skins_draft/vampire_assets.json");
+	const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+	const owned = new Set(
+		manifest.assets
+			.filter(() => manifest.owner && manifest.owner.groupId === 446344096)
+			.map((a) => String(a.id)),
+	);
+	const ids = new Set([...readFileSync(template, "utf8").matchAll(/rbxassetid:\/\/(\d+)/g)].map((m) => m[1]));
+	for (const id of ids) {
+		if (!owned.has(id)) fail("assets/skins_draft/SS_Vampire_Default.rbxmx", `asset ${id} is not in vampire_assets.json as RolaWorks-owned`);
+	}
+	const forbidden = ["89182824837820", "85258232985533"];
+	const walk = (dir) =>
+		readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+			e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
+		);
+	for (const file of [...walk(join(root, "src")), template]) {
+		const text = readFileSync(file, "utf8");
+		for (const id of forbidden) {
+			if (text.includes(id)) fail(file, `references the superseded personal-account Vampire draft asset ${id}`);
+		}
+	}
+}
+
 if (problems.length > 0) {
 	console.log(problems.join("\n"));
 	process.exit(1);
