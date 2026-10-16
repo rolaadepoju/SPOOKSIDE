@@ -237,8 +237,11 @@ function Objective.grabInput(actor: Actor, now: number)
 		elseif not pressed and wasHeld then
 			local chargeStart = num(model, "chg")
 			if chargeStart > 0 then
-				local charge =
-					math.clamp((now - chargeStart) / Context.mode.THROW_CHARGE_TIME, 0, 1)
+				-- A Tangle Wrap caps the charge (Actor.throwCap): no heavy throw while wrapped.
+				local charge = math.min(
+					math.clamp((now - chargeStart) / Context.mode.THROW_CHARGE_TIME, 0, 1),
+					Actor.throwCap(model, now)
+				)
 				model:SetAttribute("chg", 0)
 				throw(actor, charge, now)
 			end

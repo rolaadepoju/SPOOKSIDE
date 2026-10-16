@@ -148,6 +148,32 @@ local definitions: { AttackDef } = {
 		status = "live",
 		featureFlag = "vampireTest",
 	},
+	-- DEV-ONLY with the Mummy (MonsterCatalog devOnly + disabled, Flags/DevTestGate `mummyTest`).
+	-- STAGE 1: every value is PROPOSED (docs/art/mummy/mummy-design.md section 8).
+	{
+		id = "tangle_wrap",
+		displayName = "Tangle Wrap",
+		description = "Fling a bandage that snags the first monster it meets and slows them. Dash breaks free.",
+		monster = "mummy",
+		behavior = "TangleWrap",
+		tunables = {
+			COOLDOWN = 8,
+			WINDUP = 0.25, -- an arm unwinds the bandage; a stun or hit during it cancels the throw
+			SPEED = 55, -- studs/s along a direction locked at the press
+			RANGE = 15, -- studs; the bandage is gone past this
+			WIDTH = 3, -- studs across; the first eligible body inside it is wrapped
+			REACH_UP = 6, -- studs above or below the Mummy's root that still count
+			WRAP_DURATION = 1.4, -- seconds the target is wrapped
+			SLOW_MULT = 0.65, -- walk speed share while wrapped (16 -> 10.4 studs/s)
+			THROW_CAP = 0.4, -- a wrapped carrier cannot charge a throw past this (heavy needs 0.6)
+			REWRAP_GRACE = 1, -- seconds after a wrap ends in which that target cannot be wrapped
+		},
+		carrier = "normal",
+		unlock = STARTER,
+		trial = false,
+		status = "live",
+		featureFlag = "mummyTest",
+	},
 }
 
 local byId: { [string]: AttackDef } = {}

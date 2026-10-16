@@ -31,6 +31,11 @@ DevTestGate.VAMPIRE_FLAG = "vampireTest"
 DevTestGate.VAMPIRE_ATTRIBUTE = "SS_VampireTest"
 DevTestGate.ENVIRONMENT_ATTRIBUTE = "SS_Environment"
 DevTestGate.PRIVATE_DEV = "private-dev"
+-- The Mummy (stage 1, docs/art/mummy/mummy-review.md) has its OWN gate and its OWN opt-in
+-- attribute. No project file sets `SS_MummyTest`, so the gate is closed in every place until the
+-- owner opts a test place in by hand.
+DevTestGate.MUMMY_FLAG = "mummyTest"
+DevTestGate.MUMMY_ATTRIBUTE = "SS_MummyTest"
 
 -- Pure rule (headless-tested).
 function DevTestGate.allowed(request: Request): boolean
@@ -41,12 +46,12 @@ function DevTestGate.allowed(request: Request): boolean
 	return unpublished or request.environment == DevTestGate.PRIVATE_DEV
 end
 
-local function readRequest(): (Request, boolean)
+local function readRequest(attributeName: string): (Request, boolean)
 	local ok, request = pcall(function(): Request
 		local gameId: any = game.GameId
 		local placeId: any = game.PlaceId
 		local storage = game:GetService("ReplicatedStorage")
-		local attribute: any = storage:GetAttribute(DevTestGate.VAMPIRE_ATTRIBUTE)
+		local attribute: any = storage:GetAttribute(attributeName)
 		local environment: any = storage:GetAttribute(DevTestGate.ENVIRONMENT_ATTRIBUTE)
 		return {
 			isStudio = game:GetService("RunService"):IsStudio() == true,
@@ -78,16 +83,31 @@ end
 function DevTestGate.vampireTest(): boolean
 	local value = cached
 	if headlessOverride ~= nil then
-		local _, engine = readRequest()
+		local _, engine = readRequest(DevTestGate.VAMPIRE_ATTRIBUTE)
 		if not engine then
 			return headlessOverride
 		end
 	end
 	if value == nil then
-		local request = readRequest()
+		local request = readRequest(DevTestGate.VAMPIRE_ATTRIBUTE)
 		value = DevTestGate.allowed(request)
 		if not request.isStudio then
 			cached = value
+		end
+	end
+	return value == true
+end
+
+-- Whether the Mummy test gate is open in THIS place: the Vampire's rule over the Mummy's own
+-- attribute. Fails closed (an unreadable engine, a live server, no attribute).
+local mummyCached: boolean? = nil
+function DevTestGate.mummyTest(): boolean
+	local value = mummyCached
+	if value == nil then
+		local request = readRequest(DevTestGate.MUMMY_ATTRIBUTE)
+		value = DevTestGate.allowed(request)
+		if not request.isStudio then
+			mummyCached = value
 		end
 	end
 	return value == true
@@ -98,6 +118,9 @@ end
 function DevTestGate.open(flag: string?): boolean
 	if flag == DevTestGate.VAMPIRE_FLAG then
 		return DevTestGate.vampireTest()
+	end
+	if flag == DevTestGate.MUMMY_FLAG then
+		return DevTestGate.mummyTest()
 	end
 	return true
 end

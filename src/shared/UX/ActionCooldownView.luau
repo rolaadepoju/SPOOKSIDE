@@ -111,6 +111,7 @@ ActionCooldownView.BODY_ATTRIBUTES = table.freeze({
 	"pwStart",
 	"phEnd",
 	"gsAt",
+	"twAt",
 	"collEnd",
 	"mon",
 	"atk",
