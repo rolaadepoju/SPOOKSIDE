@@ -58,6 +58,13 @@ type Entry = {
 }
 
 local entries: { [BasePart]: Entry } = {}
+-- The carrier's FuseGlow scale per pumpkin body (PumpkinVisual.carrierLook), set by the carrier
+-- beacon (Effects.carrier). Keyed by body, not entry, so it survives a rebuild (weak keys: a destroyed body drops out); `owner` is the
+-- carrier that set it, so a handoff's late cleanup never clears the new carrier's scale.
+local carrierLight: { [BasePart]: { owner: Instance, scale: number } } = setmetatable(
+	{},
+	{ __mode = "k" }
+) :: any
 local devPreview: (() -> Model?)? = nil
 local warnedTemp = false
 local lesson = false -- a First Knock pumpkin lesson is running (setLesson)
@@ -341,6 +348,10 @@ local function update(entry: Entry, now: number, dt: number)
 			brightness, range = glow, 16
 		end
 	end
+	local carried = carrierLight[body]
+	if carried and held then
+		brightness *= carried.scale
+	end
 	light.Enabled = brightness > 0.01
 	light.Brightness = brightness
 	light.Range = range
@@ -427,6 +438,19 @@ end
 -- rules are untouched: nothing else ever sets this.
 function PumpkinPresenter.setLesson(on: boolean)
 	lesson = on
+end
+
+-- The carrier beacon scales the FuseGlow while `owner` carries `body` (Effects.carrier), so a pale
+-- monster is not blown out by the light on its head. Ignored while the pumpkin is loose.
+function PumpkinPresenter.setCarrierLight(body: BasePart, owner: Instance, scale: number)
+	carrierLight[body] = { owner = owner, scale = scale }
+end
+
+function PumpkinPresenter.clearCarrierLight(body: BasePart, owner: Instance)
+	local current = carrierLight[body]
+	if current and current.owner == owner then
+		carrierLight[body] = nil
+	end
 end
 
 -- Studio only: a dev place registers a builder for a local preview of the Blender export (no asset

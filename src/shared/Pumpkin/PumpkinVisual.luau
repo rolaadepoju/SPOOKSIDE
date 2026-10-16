@@ -120,6 +120,29 @@ function PumpkinVisual.lessonLocatorVisible(lesson: boolean, holder: unknown): b
 	return not (type(holder) == "number" and holder ~= 0)
 end
 
+-- Carrier -------------------------------------------------------------------------------------
+
+-- While carried, the pumpkin's FuseGlow and the carrier beacon (Presentation/Effects.carrier) sit
+-- right on the carrier's head. At full strength they blew the bone-white Skeleton out to a white
+-- silhouette (live normal-player audit), so each monster's catalog `presentation.carrierGlow`
+-- (0..1, default 1) scales both: darker monsters keep the full effect, pale ones stay readable.
+PumpkinVisual.CARRIER_OUTLINE_TRANSPARENCY = 0.25 -- the beacon outline at full strength
+PumpkinVisual.CARRIER_GLOW_FLOOR = 0.3 -- never weaker than this: the carrier must still read
+
+export type CarrierLook = {
+	outlineTransparency: number, -- the beacon Highlight's OutlineTransparency
+	lightScale: number, -- multiplies the FuseGlow brightness while this monster carries
+}
+
+function PumpkinVisual.carrierLook(glow: number?): CarrierLook
+	local strength = if type(glow) == "number" and glow == glow then glow else 1
+	strength = math.clamp(strength, PumpkinVisual.CARRIER_GLOW_FLOOR, 1)
+	return {
+		outlineTransparency = 1 - (1 - PumpkinVisual.CARRIER_OUTLINE_TRANSPARENCY) * strength,
+		lightScale = strength,
+	}
+end
+
 -- Lit Fuse ------------------------------------------------------------------------------------
 
 export type State = "normal" | "lit" | "hot" | "nearPop" | "burst"

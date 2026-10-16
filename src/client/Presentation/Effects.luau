@@ -14,10 +14,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
-local CameraConfig = require(
-	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Input"):WaitForChild("CameraConfig")
-)
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local CameraConfig = require(Shared:WaitForChild("Input"):WaitForChild("CameraConfig"))
+local MonsterCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("MonsterCatalog"))
+local PumpkinVisual = require(Shared:WaitForChild("Pumpkin"):WaitForChild("PumpkinVisual"))
 local PresentationSettings = require(script.Parent.PresentationSettings)
+local PumpkinPresenter = require(script.Parent.Objective.PumpkinPresenter)
 
 local Effects = {}
 
@@ -40,17 +42,30 @@ local SLASH_CORE = Color3.fromRGB(255, 90, 52)
 -- point itself is gameplay and is not moved. Returns a cleanup function.
 -- `anchor` overrides where the tether starts (e.g. a skin's own HatAttachment socket); by
 -- default it starts on top of the gameplay Head.
+-- The beacon and the pumpkin's FuseGlow are scaled by the monster's catalog `carrierGlow`
+-- (PumpkinVisual.carrierLook), so a pale body (the Skeleton) is not blown out to a white shape.
+local function carrierGlowOf(model: Model): number?
+	local monsterId = model:GetAttribute("mon")
+	local monster = if typeof(monsterId) == "string"
+		then MonsterCatalog.get(monsterId) or MonsterCatalog.fromSimKey(monsterId)
+		else nil
+	return monster and monster.presentation.carrierGlow
+end
+
 function Effects.carrier(
 	carrier: Model,
 	pumpkin: BasePart,
 	anchor: Attachment?,
 	gameplayBody: Model?
 ): () -> ()
+	local look = PumpkinVisual.carrierLook(carrierGlowOf(gameplayBody or carrier))
+	PumpkinPresenter.setCarrierLight(pumpkin, carrier, look.lightScale)
+
 	local highlight = Instance.new("Highlight")
 	highlight.Name = "SS_CarrierBeacon"
 	highlight.FillTransparency = 1
 	highlight.OutlineColor = PUMPKIN
-	highlight.OutlineTransparency = 0.25
+	highlight.OutlineTransparency = look.outlineTransparency
 	highlight.DepthMode = Enum.HighlightDepthMode.Occluded
 	highlight.Adornee = carrier
 	highlight.Parent = carrier
@@ -91,6 +106,7 @@ function Effects.carrier(
 	tether.Parent = pumpkin
 
 	return function()
+		PumpkinPresenter.clearCarrierLight(pumpkin, carrier)
 		highlight:Destroy()
 		tether:Destroy()
 		from:Destroy()

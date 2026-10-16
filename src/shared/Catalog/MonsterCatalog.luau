@@ -14,6 +14,9 @@ export type Presentation = {
 	animationSet: string?,
 	-- Skin body part that identifies the imported default skin (spike runtime detection).
 	skinBody: string?,
+	-- Strength (0..1, default 1) of the carrier beacon and the carried pumpkin's Fuse light on this
+	-- body (PumpkinVisual.carrierLook). Pale bodies take less so they stay readable under it.
+	carrierGlow: number?,
 }
 
 export type MonsterDef = {
@@ -102,7 +105,13 @@ local definitions: { MonsterDef } = {
 		attacks = { "rattle_apart" },
 		defaultSkin = "skeleton_default",
 		masteryTrack = "skeleton",
-		presentation = { animationSet = "skeleton", skinBody = "SS_Skeleton_Default_Body" },
+		presentation = {
+			animationSet = "skeleton",
+			skinBody = "SS_Skeleton_Default_Body",
+			-- Bone white: at full strength the pumpkin's light and beacon blew it out to a white
+			-- silhouette while carrying (live normal-player audit).
+			carrierGlow = 0.45,
+		},
 		simKey = "skel",
 	},
 	-- Roster-growth teaser row (TUNABLE count). Replace an entry with a real monster to ship it.
