@@ -9,10 +9,18 @@
 --   TUNABLE             reasoned starting value, not yet simulation-backed
 --   PLACEHOLDER         stands in until real content or a product decision exists
 --   EXPERIMENTAL        a balance tool being evaluated; may be removed
+--   PROPOSED            a candidate awaiting owner approval and playtest; not wired into
+--                       gameplay (Economy/LaunchCatalogPricing)
 --
 -- Pure and replicated: nothing here is secret, and the server never trusts a client's copy.
 
-export type Status = "LOCKED" | "BASELINE_CANDIDATE" | "TUNABLE" | "PLACEHOLDER" | "EXPERIMENTAL"
+export type Status =
+	"LOCKED"
+	| "BASELINE_CANDIDATE"
+	| "TUNABLE"
+	| "PLACEHOLDER"
+	| "EXPERIMENTAL"
+	| "PROPOSED"
 
 local Tuning = {}
 
@@ -22,6 +30,7 @@ Tuning.STATUSES = table.freeze({
 	"TUNABLE",
 	"PLACEHOLDER",
 	"EXPERIMENTAL",
+	"PROPOSED",
 } :: { Status })
 
 function Tuning.isStatus(value: any): boolean

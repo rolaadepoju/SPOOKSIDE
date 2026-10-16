@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildBundle, luaString, root } from "../tests/luau-bundle.mjs";
 
-export const SCENARIOS = ["config", "rewards", "meta", "archetypes", "abuse", "mastery", "population", "ranked"];
+export const SCENARIOS = ["config", "rewards", "meta", "archetypes", "abuse", "mastery", "population", "ranked", "launchEconomy"];
 
 export function parseArgs(argv) {
 	const args = { scenario: "all", preset: "production" };
