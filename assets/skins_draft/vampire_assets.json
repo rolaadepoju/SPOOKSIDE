@@ -177,6 +177,12 @@
       "key": "vampire_emote_coin",
       "id": 103637463038748,
       "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Vampire_BatBurstHop2",
+      "key": "hop2",
+      "id": 71255664878237,
+      "assetTypeId": 24
     }
   ],
   "superseded": "The 2026-10-16 draft ids 89182824837820 and 85258232985533 (owner's personal account) are unused and must never be referenced.",

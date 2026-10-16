@@ -46,7 +46,7 @@
 --   bbWin   the re-hop window's end (0 when none) bbSet    the landing settle's end (0 none)
 --   bbFall  1 once a wall or ceiling ended the climb (no more vertical drive)
 --   bbHold  1 once a wall stopped the leap (no more horizontal drive)
---   bbFrom  the vault's launch position (Vector3): the horizontal drive closes the gap to the line
+--   bbFrom  the hop's start position (Vector3): the horizontal drive closes the gap to the line
 -- The presentation reads bbHop/bbHopAt/bbEnd/bbWin.
 
 local Gameplay = script.Parent.Parent
@@ -81,6 +81,9 @@ local FALL_CAP = 2
 -- run this much faster than nominal to catch up: between two simulation steps the engine (air
 -- control, contacts) bleeds speed, which left the Studio vault at about 11 of its 12 studs.
 local CATCHUP_MAX = 1.2
+-- The hop-2 cut runs on the ground, where the Humanoid brakes far harder between steps (Studio:
+-- 4.6 of its 6 studs with an open-loop drive), so it may catch up harder.
+local CUT_CATCHUP_MAX = 1.6
 
 -- Straight-line reach in studs: the horizontal distance of the vault (hop 1) or of the cut
 -- (hop 2), the server's clamp for both.
@@ -119,8 +122,8 @@ local function startHop(actor: Actor, now: number, def: AttackDef, hop: number)
 	model:SetAttribute("bbFall", 0)
 	model:SetAttribute("bbHold", 0)
 	model:SetAttribute("bbSet", 0)
+	model:SetAttribute("bbFrom", actor.root.Position)
 	if first then
-		model:SetAttribute("bbFrom", actor.root.Position)
 		local airtime = tune(def, "HOP1_AIRTIME")
 		model:SetAttribute("bbSpeed", tune(def, "HOP1_REACH") / airtime)
 		-- Busy until the landing; the scheduled end is the longest fall allowed.
@@ -241,7 +244,17 @@ function BatBurst.apply(actor: Actor, now: number)
 		-- The low cut: the locked direction at the hop's speed. The final step is shortened to what
 		-- is left of the hop, so the displacement is exactly speed x duration whatever phase the
 		-- press fell on in the 60 Hz step.
-		local speed = num(model, "bbSpeed") * math.min(1, (num(model, "bbEnd") - now) / SIM_STEP)
+		local nominal = num(model, "bbSpeed")
+		local speed = nominal * math.min(1, (num(model, "bbEnd") - now) / SIM_STEP)
+		local from = model:GetAttribute("bbFrom")
+		if typeof(from) == "Vector3" then
+			-- Aim at the ideal line: speed x elapsed time, capped at the cut's full length.
+			local elapsed = now - num(model, "bbHopAt")
+			local length = nominal * tune(def, "HOP2_DURATION")
+			local goal = math.min(nominal * (elapsed + SIM_STEP), length)
+			local progress = (actor.root.Position - from):Dot(dir)
+			speed = math.clamp((goal - progress) / SIM_STEP, 0, nominal * CUT_CATCHUP_MAX)
+		end
 		local current = actor.root.AssemblyLinearVelocity
 		actor.root.AssemblyLinearVelocity = Vector3.new(dir.X * speed, current.Y, dir.Z * speed)
 		return
