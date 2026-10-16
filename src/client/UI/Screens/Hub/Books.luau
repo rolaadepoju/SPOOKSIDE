@@ -631,7 +631,13 @@ local function store()
 		Books.close()
 		locker(nil)
 	end
-	local shop = CuriosityShop.open(context.root, context.state(), back)
+	local shop = CuriosityShop.open(context.root, context.state(), back, {
+		state = context.state,
+		refresh = context.refresh,
+		toast = function(kind: string, text: string)
+			Pieces.toast(context.root, kind :: any, text)
+		end,
+	})
 	open = { id = "store", holder = shop.holder }
 	Kit.openModal("hubBook", back, shop.holder)
 	Motion.panelIn(shop.holder, "book")

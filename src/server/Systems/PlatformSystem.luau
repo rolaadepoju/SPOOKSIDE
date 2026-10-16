@@ -14,6 +14,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Platform = ServerScriptService.Server.Platform
 local AnalyticsService = require(ServerScriptService.Server.Analytics.AnalyticsService)
+local DevStoreSwitch = require(Platform.DevStoreSwitch)
 local LiveConfigLoader = require(Platform.LiveConfigLoader)
 local FeatureFlags = require(game:GetService("ReplicatedStorage").Shared.Flags.FeatureFlags)
 local LiveConfig = require(game:GetService("ReplicatedStorage").Shared.Flags.LiveConfig)
@@ -198,16 +199,25 @@ end
 -- Studio only: Workspace attribute DevStorePreview = true (set before Play) opens the Curiosity
 -- Shop PROTOTYPE (flag storePreview, docs/architecture/STORE_PROTOTYPE.md) without touching the
 -- live config document. A live server never reads it. The shop is read-only either way.
+--
+-- DEV STORE (Platform/DevStoreSwitch, docs/architecture/LAUNCH_STORE.md): Workspace attribute
+-- DevStoreEnable = true, or the private-dev environment's `devStore = true`, also turns on
+-- launchStore and launchReceipts. It only works in the private dev universe (or Studio with no
+-- environment); in any other environment it is ignored.
 local function withStudioFlags(config: LiveConfig.Config): LiveConfig.Config
-	if
-		not game:GetService("RunService"):IsStudio()
-		or workspace:GetAttribute("DevStorePreview") ~= true
-	then
-		return config
+	local isStudio = game:GetService("RunService"):IsStudio()
+	local result = DevStoreSwitch.apply(config, {
+		isStudio = isStudio,
+		environmentName = if environment then environment.name else nil,
+		environmentDevStore = if environment then environment.devStore == true else nil,
+		attribute = workspace:GetAttribute(DevStoreSwitch.ATTRIBUTE) == true,
+	})
+	if not isStudio or workspace:GetAttribute("DevStorePreview") ~= true then
+		return result
 	end
-	local flags: { [string]: any } = table.clone(config.flags)
+	local flags: { [string]: any } = table.clone(result.flags)
 	flags.storePreview = true
-	local out = table.clone(config)
+	local out = table.clone(result)
 	out.flags = FeatureFlags.resolve(flags)
 	return table.freeze(out)
 end

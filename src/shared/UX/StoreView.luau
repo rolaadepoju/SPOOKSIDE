@@ -362,6 +362,8 @@ export type Layout = {
 	shelfAxis: "x" | "y", -- the tags hang in a row (x) or a column (y)
 	header: UiLayout.Rect, -- kicker and title
 	close: UiLayout.Rect,
+	tabs: UiLayout.Rect?, -- the Looks / Coins tabs left of the close seal (only with Coins)
+	body: UiLayout.Rect, -- the whole area under the header (the Coins tab fills it)
 	mirror: UiLayout.Rect, -- the dressing mirror (3D preview)
 	turnLeft: UiLayout.Rect, -- inside the mirror's foot
 	turnRight: UiLayout.Rect,
@@ -370,6 +372,9 @@ export type Layout = {
 	action: UiLayout.Rect, -- inside the detail page (always disabled)
 	tag: { w: number, h: number }, -- one hanging tag on the shelf
 }
+
+-- Canvas px the two header tabs (Looks / Coins) need.
+StoreView.TABS_WIDTH = 248
 
 -- Canvas px the catalog page needs above its action: the kicker, the name, the line, the price.
 StoreView.PAGE_WORDS = 130
@@ -383,7 +388,8 @@ end
 --   columns  short canvases (a phone at a large UI size) cannot stack both: the tags hang in a
 --            column between the mirror and the page instead, and scroll vertically
 -- `compact` (< 760 canvas px tall) tightens the header, the gaps and the tags.
-function StoreView.layout(c: UiLayout.Canvas): Layout
+-- With `withTabs` (the Coins tab is on) the header reserves room for two tabs by the close seal.
+function StoreView.layout(c: UiLayout.Canvas, withTabs: boolean?): Layout
 	local mx, my = UiLayout.margins(c)
 	local compact = c.h < 760
 	local minTouch = if c.touch then math.ceil(UiLayout.TOUCH_MIN / c.s) else 0
@@ -420,11 +426,18 @@ function StoreView.layout(c: UiLayout.Canvas): Layout
 	local actionW = math.min(detail.w - 32, 360)
 	local action = rect(detail.x + 16, detail.y + detail.h - actionH - 16, actionW, actionH)
 	local foot = mirror.y + mirror.h - turn - 12
+	local tabsW = if withTabs then StoreView.TABS_WIDTH else 0
+	local tabsRect: UiLayout.Rect? = if withTabs
+		then rect(c.w - mx - closeSize - gap - tabsW, my, tabsW, closeSize)
+		else nil
+	local headerW = innerW - closeSize - gap - (if withTabs then tabsW + gap else 0)
 	return {
 		compact = compact,
 		shelfAxis = axis,
-		header = rect(mx, my, innerW - closeSize - gap, headerH),
+		header = rect(mx, my, headerW, headerH),
 		close = rect(c.w - mx - closeSize, my, closeSize, closeSize),
+		tabs = tabsRect,
+		body = rect(mx, top, innerW, bottom - top),
 		mirror = mirror,
 		turnLeft = rect(mirror.x + 12, foot, turn, turn),
 		turnRight = rect(mirror.x + mirror.w - 12 - turn, foot, turn, turn),
@@ -438,13 +451,17 @@ end
 -- The laid-out items the specs check (UiLayout.problems): the four blocks never overlap; the
 -- controls inside them are checked for size and containment by `StoreView.layoutProblems`.
 function StoreView.layoutItems(l: Layout): { UiLayout.Item }
-	return {
+	local items: { UiLayout.Item } = {
 		{ name = "header", rect = l.header },
 		{ name = "close", rect = l.close, touch = true },
 		{ name = "mirror", rect = l.mirror },
 		{ name = "shelf", rect = l.shelf },
 		{ name = "detail", rect = l.detail },
 	}
+	if l.tabs then
+		table.insert(items, { name = "tabs", rect = l.tabs, touch = true })
+	end
+	return items
 end
 
 local function contains(outer: UiLayout.Rect, inner: UiLayout.Rect): boolean

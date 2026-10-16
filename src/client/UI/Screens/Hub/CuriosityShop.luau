@@ -21,6 +21,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local UX = Shared:WaitForChild("UX")
+local CoinShopView = require(UX:WaitForChild("CoinShopView"))
 local StoreView = require(UX:WaitForChild("StoreView"))
 local UiLayout = require(UX:WaitForChild("UiLayout"))
 
@@ -35,6 +36,7 @@ local Type = require(Ink.Type)
 local Focus = require(Ink.Focus)
 local Feel = require(Ink.Feel)
 local Motion = require(Ink.Motion)
+local CoinShopPanel = require(script.Parent.CoinShopPanel)
 local StoreMirrorPresenter = require(
 	UI.Parent
 		:WaitForChild("Presentation")
@@ -85,11 +87,20 @@ end
 
 -- Opens the shop over `root` (the Hub canvas). `state` is the Hub view; `onClose` runs on the close
 -- seal (Books returns to the Locker).
-function CuriosityShop.open(root: Frame, state: { [string]: any }?, onClose: () -> ()): Shop
+-- `hooks` (Books supplies them) turn the Coins tab on: it appears only while the server says
+-- `store.coins` (launchStore and launchReceipts both on).
+function CuriosityShop.open(
+	root: Frame,
+	state: { [string]: any }?,
+	onClose: () -> (),
+	hooks: CoinShopPanel.Hooks?
+): Shop
 	local view = StoreView.build(state)
 	local locker = state and state.locker
 	local canvas = Kit.canvas(root)
-	local l = StoreView.layout(canvas)
+	local coinsView = CoinShopView.build(state)
+	local withCoins = coinsView.open and hooks ~= nil
+	local l = StoreView.layout(canvas, withCoins)
 	local s = canvas.s
 	local function px(size: number): number
 		return UiLayout.readablePx(size, s)
@@ -110,7 +121,9 @@ function CuriosityShop.open(root: Frame, state: { [string]: any }?, onClose: () 
 	Kit.place(header, l.header)
 	Type.label({
 		parent = header,
-		text = "Prototype · nothing here is for sale",
+		text = if withCoins
+			then "Test build · only Coin packs are for sale"
+			else "Prototype · nothing here is for sale",
 		role = Theme.type.kicker,
 		size = px(14),
 		color = Theme.state.focus,
@@ -651,23 +664,103 @@ function CuriosityShop.open(root: Frame, state: { [string]: any }?, onClose: () 
 
 	-- Focus contract STORE-01: the shelf first, the mirror to its left, the action under it.
 	local railFocus = start
-	Focus.apply("STORE-01", {
-		close = close,
-		shelf = rail,
-		mirror = drag,
-		action = purchase.button,
-	})
-	if railFocus then
-		-- The group's container is not itself selectable: its links lead out of the tags.
-		railFocus.NextSelectionUp = close
-		railFocus.NextSelectionLeft = drag
-		railFocus.NextSelectionDown = purchase.button
-		drag.NextSelectionRight = railFocus
-		close.NextSelectionDown = railFocus
-		purchase.button.NextSelectionUp = railFocus
+	local looksTab: Controls.Button? = nil
+	local coinsTab: Controls.Button? = nil
+	local function applyLooksFocus()
+		Focus.apply("STORE-01", {
+			looksTab = if looksTab then looksTab.button else nil,
+			coinsTab = if coinsTab then coinsTab.button else nil,
+			close = close,
+			shelf = rail,
+			mirror = drag,
+			action = purchase.button,
+		})
+		if railFocus then
+			-- The group's container is not itself selectable: its links lead out of the tags.
+			railFocus.NextSelectionUp = close
+			railFocus.NextSelectionLeft = drag
+			railFocus.NextSelectionDown = purchase.button
+			drag.NextSelectionRight = railFocus
+			close.NextSelectionDown = railFocus
+			purchase.button.NextSelectionUp = railFocus
+		end
+	end
+	applyLooksFocus()
+
+	-- The Coins tab (only while the server says store.coins): the Looks / Coins tabs in the
+	-- header, and the Coins page over the shop's body. Looks stays the opening tab.
+	local coinsPanel: CoinShopPanel.Panel? = nil
+	if withCoins and l.tabs and hooks then
+		local lookNodes: { GuiObject } = { mirrorShape.holder, page.holder, purchase.holder, shelf }
+		for _, seal in turnSeals do
+			table.insert(lookNodes, seal)
+		end
+		local tabsRect = l.tabs
+		local tabW = math.floor((tabsRect.w - 8) / 2)
+		local function tab(text: string, index: number, name: string): Controls.Button
+			local button = Controls.button({
+				parent = holder,
+				text = text,
+				style = "quiet",
+				small = true,
+				size = UDim2.fromOffset(tabW, tabsRect.h),
+				name = name,
+				onClick = function() end,
+			})
+			Kit.place(button.holder, {
+				x = tabsRect.x + (index - 1) * (tabW + 8),
+				y = tabsRect.y,
+				w = tabW,
+				h = tabsRect.h,
+			})
+			button.holder.ZIndex = 23
+			return button
+		end
+		local looks = tab("Looks", 1, "TabLooks")
+		local coins = tab("Coins", 2, "TabCoins")
+		looksTab, coinsTab = looks, coins
+		local panel =
+			CoinShopPanel.mount(holder, CoinShopView.layout(canvas, l.body), coinsView, s, hooks)
+		coinsPanel = panel
+		panel.setVisible(false)
+		local function showCoins(on: boolean)
+			for _, node in lookNodes do
+				node.Visible = not on
+			end
+			panel.setVisible(on)
+			looks.setStyle(if on then "quiet" else "candle")
+			coins.setStyle(if on then "candle" else "quiet")
+			if on then
+				Focus.apply("STORE-02", {
+					looksTab = looks.button,
+					coinsTab = coins.button,
+					close = close,
+					packs = panel.rail,
+				})
+				if panel.start then
+					close.NextSelectionDown = panel.start
+					Focus.start(panel.start)
+				end
+			else
+				applyLooksFocus()
+				if railFocus then
+					Focus.start(railFocus)
+				end
+			end
+		end
+		looks.button.Activated:Connect(function()
+			showCoins(false)
+		end)
+		coins.button.Activated:Connect(function()
+			showCoins(true)
+		end)
+		showCoins(false)
 	end
 
 	local function destroy()
+		if coinsPanel then
+			coinsPanel.destroy()
+		end
 		ContextActionService:UnbindAction(TURN_ACTION)
 		for _, connection in connections do
 			connection:Disconnect()

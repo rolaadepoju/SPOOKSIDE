@@ -120,6 +120,9 @@ export type Environment = {
 	matchMaps: { string }?,
 	-- Private dev universe only: managed matches start with this many players (test override).
 	devMinPlayers: number?,
+	-- Private dev universe only: the Curiosity Shop and Coin-pack receipts are on without a live
+	-- config (Platform/DevStoreSwitch). Ignored in every other environment.
+	devStore: boolean?,
 }
 
 local INERT = table.freeze({ Router = 0, Beginner = 0, Hub = 0, Match = 0, Tutorial = 0 })

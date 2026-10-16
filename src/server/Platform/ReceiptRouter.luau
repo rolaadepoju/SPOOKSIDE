@@ -12,8 +12,9 @@
 --   * a re-delivered receipt (same PurchaseId) never pays twice, and is re-acknowledged only once
 --     the earlier grant is saved;
 --   * the launch pack path is bound ONLY when the `launchReceipts` flag is on (default OFF) and a
---     pack has a real productId. Every shipped productId is 0, so nothing is bound and nothing
---     calls MarketplaceService.
+--     pack has a real productId. With the flag off (production, today) nothing is bound and
+--     nothing calls MarketplaceService; Platform/DevStoreSwitch turns it on in private dev only;
+--   * after the save it pushes `store.coinsGranted` to the buyer (the Coins tab's confirmation).
 -- docs/architecture/LAUNCH_STORE.md
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -29,6 +30,8 @@ export type Receipt = PurchaseEntitlements.Receipt
 local ReceiptRouter = {}
 
 ReceiptRouter.FLAG = "launchReceipts"
+-- The push topic (PlatformPush) that confirms a saved Coin-pack grant to the buyer's client.
+ReceiptRouter.PUSH_COINS_GRANTED = "store.coinsGranted"
 
 -- The launch product table: empty unless the flag is on. (Packs with productId 0 never map.)
 function ReceiptRouter.launchProducts(
@@ -78,6 +81,17 @@ local function processPack(
 	if not result.replay then
 		ctx.analytics.emit("purchase_granted", { userId = userId, productKind = "coinPack" })
 	end
+	-- The confirmation the Coins tab waits for: sent only now that the grant is SAVED, and it
+	-- carries the saved balance. A re-delivered receipt (or the retry after a failed save)
+	-- sends it again with `replay = true`; the client treats it as idempotent.
+	local pack = products[receipt.ProductId]
+	local saved = ctx.profiles.get(userId)
+	ctx.push.send(userId, ReceiptRouter.PUSH_COINS_GRANTED, {
+		packId = pack.id,
+		coins = pack.coins,
+		balance = if saved then saved.Wallet.Coins else nil,
+		replay = result.replay == true,
+	})
 	return "granted", nil
 end
 

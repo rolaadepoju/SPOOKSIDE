@@ -307,7 +307,12 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 		shop = { open = #products > 0, products = products },
 		-- The Curiosity Shop PROTOTYPE (docs/architecture/STORE_PROTOTYPE.md): a read-only preview
 		-- behind `storePreview` (OFF by default). It never sells or grants anything.
-		store = { preview = FeatureFlags.enabled(live.flags, "storePreview") },
+		-- `coins`: the Coins tab (Robux Coin packs) shows only while BOTH launch flags are on, so
+		-- a pack can never be offered where ProcessReceipt is not bound (Platform/DevStoreSwitch).
+		store = {
+			preview = FeatureFlags.enabled(live.flags, "storePreview"),
+			coins = live.flags.launchStore == true and live.flags.launchReceipts == true,
+		},
 		battlePass = if pass and FeatureFlags.enabled(live.flags, "battlePass")
 			then BattlePass.progress(profile, pass)
 			else nil,

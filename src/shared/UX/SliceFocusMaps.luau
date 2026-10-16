@@ -115,13 +115,32 @@ local SCREENS: { Screen } = {
 		-- mirror); Left from the shelf reaches the mirror (LB / RB turn the look); Down reaches the
 		-- catalog page's action, which stays disabled ("Not available in this test") and only
 		-- reads. B closes the shop back to the Locker.
+		-- With the Coins tab on (launchStore and launchReceipts), two header tabs sit left of the
+		-- close seal: Looks · Coins.
 		id = "STORE-01",
 		initialFocus = "shelf",
 		nodes = {
-			close = { down = "shelf" },
+			looksTab = { right = "coinsTab", down = "shelf" },
+			coinsTab = { left = "looksTab", right = "close", down = "shelf" },
+			close = { left = "coinsTab", down = "shelf" },
 			shelf = { group = true, up = "close", left = "mirror", down = "action" },
 			mirror = { right = "shelf", up = "close" },
 			action = { up = "shelf", left = "mirror" },
+		},
+		back = { kind = "close", target = "HUB-PANEL" },
+	},
+	{
+		-- The Curiosity Shop's Coins tab (Screens/Hub/CoinShopPanel): focus starts on the first
+		-- pack's price button; Up/Down move along the five packs, Up from the first reaches the
+		-- tabs and the close seal. A buys the focused pack (the Roblox purchase window follows);
+		-- while the receipt is awaited the buttons rest. B closes the shop back to the Locker.
+		id = "STORE-02",
+		initialFocus = "packs",
+		nodes = {
+			looksTab = { right = "coinsTab", down = "packs" },
+			coinsTab = { left = "looksTab", right = "close", down = "packs" },
+			close = { left = "coinsTab", down = "packs" },
+			packs = { group = true, up = "coinsTab" },
 		},
 		back = { kind = "close", target = "HUB-PANEL" },
 	},

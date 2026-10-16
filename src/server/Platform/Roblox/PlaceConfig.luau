@@ -36,6 +36,10 @@ return table.freeze({
 		-- TEST OVERRIDE (private dev only, remove for closed tests with several accounts): managed
 		-- Casual matches start with one player, so one developer can run Hub → Match → Hub alone.
 		devMinPlayers = 1,
+		-- DEV STORE (Platform/DevStoreSwitch): the Curiosity Shop, its Coins tab and Coin-pack
+		-- receipts are on in THIS private universe only. The Developer Products are the ones in
+		-- Economy/CoinPacks; remove this line to turn the store off again.
+		devStore = true,
 		places = table.freeze({
 			Router = 102083241386412, -- the universe's start place
 			Beginner = 117252960645693,
