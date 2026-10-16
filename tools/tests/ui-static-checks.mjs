@@ -446,6 +446,12 @@ for (const name of DENSE) {
 				if (Array.isArray(value)) value.forEach((v) => names.add(typeof v === "string" ? v : v?.name));
 				else if (value && typeof value === "object") Object.keys(value).forEach((k) => names.add(k));
 			}
+			// The Blender kit nests each piece's anchors under pieces.<name>.anchors.
+			const pieces = manifest.pieces;
+			const list = Array.isArray(pieces) ? pieces : pieces && typeof pieces === "object" ? Object.values(pieces) : [];
+			for (const piece of list) {
+				if (piece && typeof piece.anchors === "object") Object.keys(piece.anchors).forEach((k) => names.add(k));
+			}
 			for (const name of required) if (!names.has(name)) fail("assets/shop/shop_kit.json", "missing " + name + " (src/shared/UX/ShopKitContract)");
 		} catch (error) {
 			fail("assets/shop/shop_kit.json", "is not valid JSON: " + error.message);
