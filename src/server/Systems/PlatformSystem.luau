@@ -177,6 +177,8 @@ function PlatformSystem.init()
 		game:GetService("Players").CharacterAutoLoads = false
 	end
 	if environment then
+		-- Not a secret: the dev gates (Flags/DevTestGate) read the environment name from here.
+		game:GetService("ReplicatedStorage"):SetAttribute("SS_Environment", environment.name)
 		print(
 			string.format("[Platform] environment %s (universe %d)", environment.name, game.GameId)
 		)

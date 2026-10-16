@@ -118,7 +118,7 @@ return {
 		Expect.equal(DevTestProfile.TARGET_LEVEL, PlayerRouting.GRADUATION_LEVEL)
 	end,
 
-	["Studio may graduate a session-memory profile (nothing durable), never a stored one"] = function()
+	["Studio may graduate a session-memory or isolated-scope profile, never a dev or live one"] = function()
 		Expect.equal(
 			DevTestProfile.refusal(
 				deps({}, { studio = true, storeName = "memory", port = spyPort({}) }),
@@ -135,8 +135,19 @@ return {
 				}),
 				DEVELOPER
 			),
-			"studio"
+			nil,
+			"the isolated Studio scope never holds live data"
 		)
+		for _, store in { "datastore:SpooksideProfiles/dev", "datastore:SpooksideProfiles" } do
+			Expect.equal(
+				DevTestProfile.refusal(
+					deps({}, { studio = true, storeName = store, port = spyPort({}) }),
+					DEVELOPER
+				),
+				"studio",
+				store
+			)
+		end
 	end,
 
 	["raises Progression only, through the owned session, and saves before reporting"] = function()
