@@ -31,7 +31,8 @@ local Feel = require(Ink.Feel)
 local Motion = require(Ink.Motion)
 local MasteryPanel = require(script.Parent.MasteryPanel) -- MASTERY HOOK
 local ProfileBook = require(script.Parent.ProfileBook)
-local CuriosityShop = require(script.Parent.CuriosityShop) -- STORE PROTOTYPE HOOK (storePreview)
+local CuriosityShop = require(script.Parent.CuriosityShop) -- INTERNAL Coins table tester (DevStoreTable)
+local ShopV2 = require(script.Parent.ShopV2) -- the Curiosity Shop (storePreview)
 
 local Books = {}
 
@@ -463,12 +464,12 @@ function locker(previewId: string?)
 	showPreview(preview)
 	-- MASTERY HOOK: the monster's Mastery page (Screens/Hub/MasteryPanel), after its preview.
 	MasteryPanel.mount(body, saved.Monster or "", state, 3, context.root)
-	-- STORE PROTOTYPE HOOK: the Curiosity Shop's door, only while the server's storePreview flag
-	-- is on (OFF by default). The shop is read-only and sells nothing.
+	-- STORE HOOK: the Curiosity Shop's door, only while the server's storePreview flag is on (OFF
+	-- by default; Studio's DevStoreEnable turns it on with the Coin counter).
 	if StoreView.build(state).open then
 		Controls.button({
 			parent = body,
-			text = "Curiosity Shop (prototype)",
+			text = "The Curiosity Shop",
 			style = "paper",
 			small = true,
 			size = UDim2.fromOffset(300, 52),
@@ -620,30 +621,42 @@ local function profile()
 	context.onOpened("profile")
 end
 
--- The Curiosity Shop PROTOTYPE (Screens/Hub/CuriosityShop): a read-only preview over the whole
--- Hub canvas, reached from the Locker while storePreview is on. Closing it returns to the Locker.
+-- The Curiosity Shop (Screens/Hub/ShopV2): a 3D room over the whole Hub canvas, reached from the
+-- Locker while storePreview is on. Closing it returns to the Locker. The old Coins table
+-- (Screens/Hub/CuriosityShop) opens instead only in Studio with Workspace attribute DevStoreTable:
+-- an internal tester, never for players.
+type ShopHandle = { holder: Frame, start: GuiObject?, back: (() -> boolean)?, destroy: () -> () }
+
 local function store()
 	Books.close()
 	if not StoreView.build(context.state()).open then
 		return -- the flag went off since the Locker drew its door
 	end
+	local shop: ShopHandle? = nil
 	local function back()
+		if shop and shop.back and shop.back() then
+			return -- a controller steps back one level before the shop closes
+		end
 		Books.close()
 		locker(nil)
 	end
-	local shop = CuriosityShop.open(context.root, context.state(), back, {
+	local hooks = {
 		state = context.state,
 		refresh = context.refresh,
 		toast = function(kind: string, text: string)
 			Pieces.toast(context.root, kind :: any, text)
 		end,
-	})
-	open = { id = "store", holder = shop.holder }
-	Kit.openModal("hubBook", back, shop.holder)
-	Motion.panelIn(shop.holder, "book")
+	}
+	local opened: ShopHandle = if ShopV2.devTable()
+		then CuriosityShop.open(context.root, context.state(), back, hooks)
+		else ShopV2.open(context.root, context.state(), back, hooks)
+	shop = opened
+	open = { id = "store", holder = opened.holder }
+	Kit.openModal("hubBook", back, opened.holder)
+	Motion.panelIn(opened.holder, "book")
 	context.onOpened("store")
-	if shop.start then
-		Focus.start(shop.start)
+	if opened.start then
+		Focus.start(opened.start)
 	end
 end
 

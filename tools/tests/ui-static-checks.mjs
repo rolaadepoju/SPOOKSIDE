@@ -23,7 +23,8 @@
 //  12. Authored UI art lives in one registry (Ink/Art) that matches assets/ui/ui_art.json.
 //  13. One button feel: hand-built clickables go through Ink/Feel; no AutoButtonColor.
 //  14. One sound path: only Presentation/Audio/AudioPlayer makes Sounds; cue ids live in the registry.
-//  15. No purchase prompt anywhere in src (no live product; the store prototype is read-only).
+//  15. Purchase prompts only in the Coin purchase flow (ShopPurchase, CoinShopPanel), only for a CoinPacks product, never a grant from the prompt result.
+//  17. The Curiosity Shop v2: gating, ONE price with the official Robux glyph, the centralised TEMP greybox, no per-frame work, the Blender manifest against the kit contract.
 //  16. "Beginner" is internal terminology only: no user-visible string says Beginner/Rookie/Newbie.
 //
 // Usage: node tools/tests/ui-static-checks.mjs
@@ -285,15 +286,18 @@ for (const name of DENSE) {
 	}
 }
 
-// 15. Purchase prompts (docs/architecture/LAUNCH_STORE.md): the ONLY place that may open a Roblox
-//     purchase prompt is the Coins tab (Screens/Hub/CoinShopPanel), and only for a Coin pack's
-//     Developer Product. Its id must come from Economy/CoinPacks through UX/CoinShopView: no
-//     product id literal anywhere outside CoinPacks, no Game Pass / bundle / subscription prompt,
-//     and the panel must never grant or show Coins from the prompt result. The Curiosity Shop's
-//     Looks tab stays read-only with its action disabled.
+// 15. Purchase prompts (docs/architecture/LAUNCH_STORE.md): the ONLY places that may open a Roblox
+//     purchase prompt are the Coin purchase flow of the Curiosity Shop v2 (Screens/Hub/ShopPurchase)
+//     and the internal table tester's panel (Screens/Hub/CoinShopPanel), and only for a Coin pack's
+//     Developer Product. The id must come from Economy/CoinPacks through UX/CoinShopView: no product id
+//     literal anywhere outside CoinPacks, no Game Pass / bundle / subscription prompt, and neither
+//     file may grant or show Coins from the prompt result (PromptProductPurchaseFinished is read only
+//     there, and only to move the flow to "waiting for the receipt"). The shop screen itself
+//     (ShopV2) never touches MarketplaceService. The tester's Looks tab stays read-only with its
+//     action disabled.
 {
 	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
-	const PANEL = "src/client/UI/Screens/Hub/CoinShopPanel.luau";
+	const PANELS = ["src/client/UI/Screens/Hub/CoinShopPanel.luau", "src/client/UI/Screens/Hub/ShopPurchase.luau"];
 	const packsFile = "src/shared/Economy/CoinPacks.luau";
 	const productIds = [
 		...strip(readFileSync(join(root, packsFile), "utf8")).matchAll(/productId\s*=\s*(\d{6,})/g),
@@ -306,8 +310,8 @@ for (const name of DENSE) {
 			if (/PromptBundle|PromptSubscription|PromptGamePassPurchase|PromptPremiumPurchase/.test(code)) {
 				fail(rel, "opens a Roblox purchase prompt other than a Coin pack's Developer Product");
 			}
-			if (/Prompt\w*Purchase/.test(code) && rel !== PANEL) {
-				fail(rel, "opens a Roblox purchase prompt outside the Coins tab (" + PANEL + ")");
+			if (/Prompt\w*Purchase/.test(code) && !PANELS.includes(rel)) {
+				fail(rel, "opens a Roblox purchase prompt outside the Coin purchase flow (" + PANELS.join(", ") + ")");
 			}
 			if (rel !== packsFile) {
 				for (const id of productIds) {
@@ -318,23 +322,134 @@ for (const name of DENSE) {
 			}
 		}
 	}
-	const panelFile = join(root, PANEL);
-	if (existsSync(panelFile)) {
+	for (const panel of PANELS) {
+		const panelFile = join(root, panel);
+		if (!existsSync(panelFile)) {
+			fail(panel, "the Coin purchase flow file is missing");
+			continue;
+		}
 		const code = strip(readFileSync(panelFile, "utf8"));
 		if (!/PromptProductPurchase\(\s*localPlayer\s*,\s*tile\.productId\s*\)/.test(code)) {
-			fail(PANEL, "must prompt with tile.productId (from CoinPacks via CoinShopView)");
+			fail(panel, "must prompt with tile.productId (from CoinPacks via CoinShopView)");
 		}
 		if (/balance\s*\+=|balance\s*=\s*balance\s*\+|\.coins\s*\+=/.test(code)) {
-			fail(PANEL, "must never add Coins locally; only the server's push or published balance counts");
+			fail(panel, "must never add Coins locally; only the server's push or published balance counts");
 		}
 		const finished = code.match(/PromptProductPurchaseFinished:Connect\(([\s\S]*?)\n\t\)\n/);
-		if (finished && /balance\s*=|confirmed|granted\(|balanceSeen/.test(finished[1])) {
-			fail(PANEL, "PromptProductPurchaseFinished must not confirm or award Coins");
+		if (!finished) fail(panel, "no PromptProductPurchaseFinished handler found to check");
+		if (finished && /balance\s*=|confirmed|granted\(|balanceSeen|hooks\.refresh/.test(finished[1])) {
+			fail(panel, "PromptProductPurchaseFinished must not confirm or award Coins");
+		}
+		if (!/Session\.on\(\s*\w+\.PUSH_TOPIC/.test(code) || !/PUSH_TOPIC\s*=\s*"store\.coinsGranted"/.test(code)) {
+			fail(panel, "must confirm from the server's store.coinsGranted push");
 		}
 	}
 	const shop = files.find((f) => f.rel.endsWith("Screens/Hub/CuriosityShop.luau"));
 	if (shop && !/purchase\.setEnabled\(false\)/.test(shop.source)) {
 		fail(shop.rel, "the Looks tab's purchase action must start disabled");
+	}
+}
+
+// 17. The Curiosity Shop v2 (docs/design/SHOP_PRESENTATION_V2.md, docs/ui/SHOP_V2_RUNTIME.md).
+//     * Gating: the old Coins table (CuriosityShop) is opened only by Books and only behind the
+//       Studio-only DevStoreTable switch; the new shop (ShopV2) is the default behind the same
+//       storePreview door.
+//     * ONE price per view, the official Robux glyph (U+E002) defined once in UX/ShopSceneView, no
+//       Coins-per-Robux maths and no product id in the shop's modules; the shop screen never touches
+//       MarketplaceService or PromptProductPurchaseFinished.
+//     * The TEMP greybox is centralised: only Presentation/Shop/ShopTempKit builds shop geometry
+//       from code, every part it makes carries TempArt = "shopGreybox", and nothing under
+//       Presentation/Shop or the shop screen runs per frame or names an asset id.
+//     * If the Blender worker's manifest (assets/shop/shop_kit.json) exists it must satisfy the
+//       kit contract (UX/ShopKitContract).
+{
+	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+	const read = (rel) => (existsSync(join(root, rel)) ? readFileSync(join(root, rel), "utf8") : null);
+	const books = strip(read("src/client/UI/Screens/Hub/Books.luau") ?? "");
+	const v2 = strip(read("src/client/UI/Screens/Hub/ShopV2.luau") ?? "");
+	const view = strip(read("src/shared/UX/ShopSceneView.luau") ?? "");
+	const tempKit = read("src/client/Presentation/Shop/ShopTempKit.luau") ?? "";
+	const presenter = strip(read("src/client/Presentation/Shop/ShopScenePresenter.luau") ?? "");
+	const shopFiles = [];
+	for (const file of walk(join(root, "src", "client", "Presentation", "Shop"))) {
+		shopFiles.push({ rel: relative(root, file).replaceAll("\\", "/"), code: strip(readFileSync(file, "utf8")) });
+	}
+	if (!v2) fail("src/client/UI/Screens/Hub/ShopV2.luau", "the Curiosity Shop v2 screen is missing");
+	if (!/ShopV2\.devTable\(\)/.test(books) || !/ShopV2\.open\(/.test(books)) {
+		fail("src/client/UI/Screens/Hub/Books.luau", "the Hub door must open ShopV2, with the old table only behind ShopV2.devTable()");
+	}
+	for (const f of files) {
+		if (!f.rel.endsWith("Screens/Hub/Books.luau") && /require\(script\.Parent\.CuriosityShop\)/.test(f.source)) {
+			fail(f.rel, "only Books may open the internal Coins table tester (CuriosityShop)");
+		}
+	}
+	if (!/DEV_TABLE_ATTRIBUTE\s*=\s*"DevStoreTable"/.test(v2) || !/IsStudio\(\)/.test(v2)) {
+		fail("src/client/UI/Screens/Hub/ShopV2.luau", "the old table switch must be the Studio-only DevStoreTable attribute");
+	}
+	if (/MarketplaceService|PromptProductPurchase|\.productId\b/.test(v2)) {
+		fail("src/client/UI/Screens/Hub/ShopV2.luau", "the shop screen must not touch MarketplaceService or a product id (ShopPurchase owns the flow)");
+	}
+	const glyphFiles = [];
+	for (const dir of ["client", "shared", "server"]) {
+		for (const file of walk(join(root, "src", dir))) {
+			const code = strip(readFileSync(file, "utf8"));
+			if (/0xE002|\\u\{E002\}|\uE002/i.test(code)) glyphFiles.push(relative(root, file).replaceAll("\\", "/"));
+		}
+	}
+	if (glyphFiles.length !== 1 || glyphFiles[0] !== "src/shared/UX/ShopSceneView.luau") {
+		problems.push("the Robux glyph (U+E002) must be defined once, in src/shared/UX/ShopSceneView.luau (found: " + (glyphFiles.join(", ") || "none") + ")");
+	}
+	if (!/ticket\.glyph\s*\.\./.test(v2)) fail("src/client/UI/Screens/Hub/ShopV2.luau", "the ticket price must be drawn with the ShopSceneView Robux glyph");
+	for (const [rel, code] of [["src/shared/UX/ShopSceneView.luau", view], ["src/client/UI/Screens/Hub/ShopV2.luau", v2]]) {
+		if (/per Robux|Coins per|coinsPerRobux|robux\s*\/\s*coins|coins\s*\/\s*robux/i.test(code)) {
+			fail(rel, "Coins-per-Robux maths or copy (a pack's price stands alone)");
+		}
+		if (/Best value|BEST VALUE|bestValue/.test(code)) fail(rel, "no BEST VALUE ribbon in the shop");
+	}
+	if (/\b(tile|pack)\.(priceText|robux)\b/.test(v2)) {
+		fail("src/client/UI/Screens/Hub/ShopV2.luau", "the price is drawn from the ticket view model only (ShopSceneView.ticket)");
+	}
+	// Centralised TEMP greybox.
+	for (const { rel, code } of shopFiles) {
+		if (!rel.endsWith("/ShopTempKit.luau") && /Instance\.new\(\s*"(Part|MeshPart|WedgePart|CornerWedgePart|TrussPart|SpawnLocation|UnionOperation)"/.test(code)) {
+			fail(rel, "builds geometry from code outside Presentation/Shop/ShopTempKit (the one centralised TEMP greybox)");
+		}
+		if (/RenderStepped|Heartbeat|PreRender|PostSimulation|BindToRenderStep|Stepped/.test(code)) {
+			fail(rel, "per-frame work in the shop scene (tweens and events only)");
+		}
+		if (/rbxassetid|MeshId|TextureID|SoundId/.test(code)) fail(rel, "names an asset id (the greybox is code geometry; real meshes arrive through ReplicatedStorage.ShopKit)");
+	}
+	if (/Instance\.new\(\s*"(Part|MeshPart|WedgePart)"|RenderStepped|Heartbeat/.test(v2)) {
+		fail("src/client/UI/Screens/Hub/ShopV2.luau", "the shop screen builds no 3D geometry and runs nothing per frame");
+	}
+	const keptTemp = (tempKit.match(/Instance\.new\("Part"\)/g) ?? []).length;
+	if (keptTemp !== 1 || !/part:SetAttribute\(ShopTempKit\.TEMP_ATTRIBUTE, ShopTempKit\.TEMP_VALUE\)/.test(tempKit) || !/TEMP_VALUE\s*=\s*"shopGreybox"/.test(tempKit)) {
+		fail("src/client/Presentation/Shop/ShopTempKit.luau", "every greybox part must come from one constructor that marks TempArt = shopGreybox");
+	}
+	if (!/ShopTempKit\.load\(\)/.test(presenter)) fail("src/client/Presentation/Shop/ShopScenePresenter.luau", "the scene must take its geometry from ShopTempKit.load (the authored kit, else the TEMP greybox)");
+	if (!/destroy\(\)/.test(presenter) || !/AncestryChanged/.test(presenter) || !/viewport:Destroy\(\)/.test(presenter)) {
+		fail("src/client/Presentation/Shop/ShopScenePresenter.luau", "the scene must tear down fully (destroy, AncestryChanged, viewport:Destroy)");
+	}
+	// The Blender worker's manifest, when it exists, against the contract's names.
+	const manifestPath = join(root, "assets", "shop", "shop_kit.json");
+	if (existsSync(manifestPath)) {
+		const contract = read("src/shared/UX/ShopKitContract.luau") ?? "";
+		const required = [
+			...[...contract.matchAll(/\{ name = "(SHOP_\w+)", kind = "scene" \}/g)].map((m) => m[1]),
+			...[...(contract.match(/ANCHORS = table\.freeze\(\{([\s\S]*?)\}\)/)?.[1] ?? "").matchAll(/"(\w+)"/g)].map((m) => m[1]),
+		];
+		const names = new Set();
+		try {
+			const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+			for (const key of ["pieces", "anchors"]) {
+				const value = manifest[key];
+				if (Array.isArray(value)) value.forEach((v) => names.add(typeof v === "string" ? v : v?.name));
+				else if (value && typeof value === "object") Object.keys(value).forEach((k) => names.add(k));
+			}
+			for (const name of required) if (!names.has(name)) fail("assets/shop/shop_kit.json", "missing " + name + " (src/shared/UX/ShopKitContract)");
+		} catch (error) {
+			fail("assets/shop/shop_kit.json", "is not valid JSON: " + error.message);
+		}
 	}
 }
 

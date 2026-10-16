@@ -1,0 +1,567 @@
+--!strict
+-- The Curiosity Shop v2 (docs/design/SHOP_PRESENTATION_V2.md incl. the "Lead review", slices A
+-- landing and B Coins): the pure answers the client's Screens/Hub/ShopV2 and
+-- Presentation/Shop/ShopScenePresenter play. Nothing here touches the engine.
+--
+--   Rail       eight small paper tags. FEATURED and COINS are live; the rest show a paper "coming
+--              soon" sign (never a debug label). COINS is a sign too ("The Coin counter is shut.")
+--              unless the server says `store.coins` (launchStore AND launchReceipts).
+--   Hero       the landing features the Vampire ONLY when the dev gate is open, else a Coin pack.
+--              The Coins page features the selected pack; selecting another swaps the hero.
+--   Price      ONE price per view, on the ticket: the official Robux glyph and the Robux number.
+--              The slip carries the name and the Coins only. No Coins-per-Robux arithmetic and no
+--              product id appears in any string here (ids stay in Economy/CoinPacks and reach the
+--              client only through UX/CoinShopView).
+--   Ticket     BUY is `ready` only for a real Coin pack while no purchase is in flight.
+--   Confirm    only CoinShopView's confirmed phase (the server's `store.coinsGranted` push, or a
+--              published balance above the baseline) plays the confirmation beat; a prompt result
+--              never does (the flow never reaches `confirmed` from it).
+--   Layout     a desktop composition and a purpose-designed phone one over the 3D scene; the tray's
+--              hit targets sit on the projected tray slots (UX/ShopKitContract).
+
+local CoinShopView = require(script.Parent.CoinShopView)
+local ShopKitContract = require(script.Parent.ShopKitContract)
+local UiLayout = require(script.Parent.UiLayout)
+
+local ShopSceneView = {}
+
+-- The official Robux glyph: Roblox's built-in private-use character U+E002, which Roblox fonts
+-- (the Builder Sans companion face included) render as the Robux symbol. The project defines no
+-- other Robux mark; this is the one place the choice is made (docs/ui/SHOP_V2_RUNTIME.md).
+ShopSceneView.ROBUX_GLYPH = utf8.char(0xE002)
+
+ShopSceneView.TITLE = "The Curiosity Shop"
+ShopSceneView.FEATURED_PACK = "STASH"
+ShopSceneView.BUY = "BUY"
+ShopSceneView.WAITING = "WAITING"
+ShopSceneView.PAID = "PAID"
+ShopSceneView.VAMPIRE_STAMP = "TEST ONLY"
+ShopSceneView.CLOSED_SIGN = "The Coin counter is shut."
+
+export type CategoryId =
+	"featured"
+	| "monsters"
+	| "skins"
+	| "animations"
+	| "emotes"
+	| "profile"
+	| "crates"
+	| "coins"
+
+export type CategoryState = "live" | "soon" | "closed"
+
+export type Category = {
+	id: CategoryId,
+	label: string,
+	state: CategoryState,
+	signTitle: string?, -- the paper sign shown for `soon` / `closed`
+	signLine: string?,
+}
+
+-- The doc's rail order. `line` is the coming-soon sign's one plain sentence.
+local RAIL: { { id: CategoryId, label: string, line: string? } } = {
+	{ id = "featured", label = "Featured" },
+	{
+		id = "monsters",
+		label = "Monsters",
+		line = "New monsters will stand on the stage when they are ready.",
+	},
+	{ id = "skins", label = "Skins", line = "Looks for your monsters will hang in the wardrobe." },
+	{
+		id = "animations",
+		label = "Animations",
+		line = "Select moves and bows are still being rehearsed.",
+	},
+	{ id = "emotes", label = "Emotes", line = "The emote shelf is being dusted." },
+	{ id = "profile", label = "Profile", line = "Titles and banners are still at the printer." },
+	{ id = "crates", label = "Crates", line = "The trunk is locked until it is ready." },
+	{ id = "coins", label = "Coins" },
+}
+ShopSceneView.SOON_TITLE = "Coming soon"
+
+export type Options = {
+	vampire: boolean?, -- the dev gate (Flags/DevTestGate.vampireTest) is open in this place
+}
+
+export type View = {
+	open: boolean, -- the server's `store.preview` flag
+	coinsOpen: boolean, -- the server's `store.coins`
+	categories: { Category },
+	coins: CoinShopView.View, -- the pack tiles (the purchase backend's view)
+	tiles: { CoinShopView.Tile }, -- the five packs, always (the picture does not need the counter)
+	vampire: boolean,
+	balance: number?,
+}
+
+export type State = { category: CategoryId, pack: string }
+
+function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs: { any }?): View
+	local store = if state and typeof(state.store) == "table" then state.store else nil
+	local coins = CoinShopView.build(state, packs)
+	local categories: { Category } = {}
+	for _, entry in RAIL do
+		local category: Category = { id = entry.id, label = entry.label, state = "soon" }
+		if entry.id == "featured" then
+			category.state = "live"
+		elseif entry.id == "coins" then
+			if coins.open then
+				category.state = "live"
+			else
+				category.state = "closed"
+				category.signTitle = ShopSceneView.CLOSED_SIGN
+				category.signLine = "Come back when the counter opens."
+			end
+		else
+			category.signTitle = ShopSceneView.SOON_TITLE
+			category.signLine = entry.line
+		end
+		table.insert(categories, category)
+	end
+	return {
+		open = store ~= nil and store.preview == true,
+		coinsOpen = coins.open,
+		categories = categories,
+		coins = coins,
+		tiles = CoinShopView.tiles(packs),
+		vampire = options ~= nil and options.vampire == true,
+		balance = coins.balance,
+	}
+end
+
+function ShopSceneView.initial(): State
+	return { category = "featured", pack = ShopSceneView.FEATURED_PACK }
+end
+
+function ShopSceneView.category(view: View, id: CategoryId): Category?
+	for _, category in view.categories do
+		if category.id == id then
+			return category
+		end
+	end
+	return nil
+end
+
+function ShopSceneView.tile(view: View, packId: string): CoinShopView.Tile?
+	for _, tile in view.tiles do
+		if tile.id == packId then
+			return tile
+		end
+	end
+	return nil
+end
+
+-- A new state with `id` selected, or the same state when it is unknown / already selected.
+function ShopSceneView.selectCategory(view: View, st: State, id: CategoryId): State
+	if st.category == id or not ShopSceneView.category(view, id) then
+		return st
+	end
+	return { category = id, pack = st.pack }
+end
+
+function ShopSceneView.selectPack(view: View, st: State, packId: string): State
+	if st.pack == packId or not ShopSceneView.tile(view, packId) then
+		return st
+	end
+	return { category = st.category, pack = packId }
+end
+
+-- What the 3D scene shows ---------------------------------------------------------------------------
+
+export type Hero = {
+	kind: "vampire" | "pack" | "none",
+	packId: string?,
+	framing: "stage" | "pack",
+	tray: boolean, -- the five-pack tray is part of the picture
+}
+
+function ShopSceneView.hero(view: View, st: State): Hero
+	local category = ShopSceneView.category(view, st.category)
+	if not category then
+		return { kind = "none", framing = "pack", tray = false }
+	end
+	if category.id == "featured" then
+		if view.vampire then
+			return { kind = "vampire", framing = "stage", tray = false }
+		end
+		return {
+			kind = "pack",
+			packId = ShopSceneView.FEATURED_PACK,
+			framing = "pack",
+			tray = false,
+		}
+	end
+	if category.id == "coins" and category.state == "live" then
+		return { kind = "pack", packId = st.pack, framing = "pack", tray = true }
+	end
+	return { kind = "none", framing = "pack", tray = false }
+end
+
+-- The paper sign for a category that is not for sale (or nil for a live one).
+function ShopSceneView.sign(view: View, st: State): { title: string, line: string }?
+	local category = ShopSceneView.category(view, st.category)
+	if category and category.state ~= "live" and category.signTitle then
+		return { title = category.signTitle, line = category.signLine or "" }
+	end
+	return nil
+end
+
+export type Slip = {
+	kicker: string,
+	name: string,
+	coinsText: string?, -- "300 Coins" (a pack); never a price
+	line: string,
+	stamp: string?,
+}
+
+-- The paper slip: the name and the Coins. Never a price (ONE price per view, on the ticket).
+function ShopSceneView.slip(view: View, st: State): Slip?
+	local hero = ShopSceneView.hero(view, st)
+	if hero.kind == "vampire" then
+		return {
+			kicker = "FEATURED",
+			name = "Vampire",
+			line = "The Velvet Flicker. A dodger who feints, flickers and is gone.",
+			stamp = ShopSceneView.VAMPIRE_STAMP,
+		}
+	end
+	local tile = hero.packId and ShopSceneView.tile(view, hero.packId)
+	if hero.kind == "pack" and tile then
+		return {
+			kicker = if st.category == "coins" then "COINS" else "FEATURED",
+			name = tile.name,
+			coinsText = tile.coinsText,
+			line = CoinShopView.INTRO,
+		}
+	end
+	return nil
+end
+
+local function group(value: number): string
+	local text = tostring(math.floor(value))
+	while true do
+		local grouped, n = string.gsub(text, "^(-?%d+)(%d%d%d)", "%1,%2")
+		text = grouped
+		if n == 0 then
+			return text
+		end
+	end
+end
+
+export type TicketState = "ready" | "busy" | "disabled"
+
+export type Ticket = {
+	state: TicketState,
+	glyph: string, -- the Robux glyph
+	priceText: string, -- the Robux number alone ("49")
+	label: string, -- BUY / WAITING
+	enabled: boolean,
+	packId: string,
+}
+
+-- The purchase ticket for the hero pack, or nil when nothing is for sale here (the Vampire, a
+-- sign, a closed counter). `flow` is the purchase flow (CoinShopView).
+function ShopSceneView.ticket(view: View, st: State, flow: CoinShopView.Flow): Ticket?
+	local hero = ShopSceneView.hero(view, st)
+	local tile = hero.packId and ShopSceneView.tile(view, hero.packId)
+	if hero.kind ~= "pack" or not tile then
+		return nil
+	end
+	local canBuy = view.coinsOpen and tile.productId > 0 and CoinShopView.canBuy(flow)
+	local busy = view.coinsOpen and not CoinShopView.canBuy(flow)
+	local text = group(tile.robux)
+	return {
+		state = if canBuy then "ready" elseif busy then "busy" else "disabled",
+		glyph = ShopSceneView.ROBUX_GLYPH,
+		priceText = text,
+		label = if busy then ShopSceneView.WAITING else ShopSceneView.BUY,
+		enabled = canBuy,
+		packId = tile.id,
+	}
+end
+
+-- The pack tile the ticket buys (the purchase backend's own Tile, product id included).
+function ShopSceneView.buyTile(view: View, st: State): CoinShopView.Tile?
+	local hero = ShopSceneView.hero(view, st)
+	if hero.kind ~= "pack" or not hero.packId then
+		return nil
+	end
+	return CoinShopView.find(view.coins, hero.packId)
+end
+
+-- How many prices the view shows: the ticket's one, or none. The slip never has one.
+function ShopSceneView.priceCount(view: View, st: State, flow: CoinShopView.Flow): number
+	return if ShopSceneView.ticket(view, st, flow) then 1 else 0
+end
+
+-- The flow --------------------------------------------------------------------------------------
+
+export type Note = { kind: "none" | "wait" | "calm" | "paid", text: string }
+
+-- The paper note under the ticket: waiting words, a calm line on cancel or failure, the thanks.
+function ShopSceneView.note(flow: CoinShopView.Flow, waitedSeconds: number): Note
+	local text = CoinShopView.words(flow, waitedSeconds)
+	if flow.phase == "waiting" or flow.phase == "prompting" then
+		return { kind = "wait", text = text }
+	elseif flow.phase == "cancelled" or flow.phase == "failed" then
+		return { kind = "calm", text = text }
+	elseif flow.phase == "confirmed" then
+		return { kind = "paid", text = text }
+	end
+	return { kind = "none", text = "" }
+end
+
+-- What changed between two flow states: "confirm" plays the confirmation beat, "knock" is the
+-- single calm wood knock of a cancel or failure. Anything else (a prompt result, a wait) is nil.
+function ShopSceneView.beat(
+	prev: CoinShopView.Flow,
+	next: CoinShopView.Flow
+): "confirm" | "knock" | nil
+	local before = prev.phase :: string
+	local after = next.phase :: string
+	if after == "cancelled" or after == "failed" then
+		return if before ~= after then "knock" else nil
+	end
+	if after == "confirmed" and before ~= "confirmed" then
+		return "confirm"
+	end
+	return nil
+end
+
+-- The Coins the receipt slip names ("+300 Coins") once confirmed.
+function ShopSceneView.receipt(flow: CoinShopView.Flow): string?
+	if flow.phase ~= "confirmed" then
+		return nil
+	end
+	if flow.coins then
+		local tile = flow.packId
+			and CoinShopView.find({ open = true, tiles = CoinShopView.tiles() }, flow.packId)
+		if tile then
+			return tile.coinsText
+		end
+	end
+	return nil
+end
+
+-- Layout ---------------------------------------------------------------------------------------
+
+export type Layout = {
+	phone: boolean,
+	compact: boolean,
+	rail: UiLayout.Rect, -- the small category strip
+	close: UiLayout.Rect,
+	balance: UiLayout.Rect,
+	slip: UiLayout.Rect,
+	ticket: UiLayout.Rect,
+	note: UiLayout.Rect, -- the paper note under (desktop) or above (phone) the ticket
+	sign: UiLayout.Rect, -- the coming-soon sign (over the hero's side)
+	tray: { UiLayout.Rect }, -- the five tray hit targets, on the projected slots
+	camera: "main" | "phone",
+	railMore: boolean, -- the strip scrolls: show the "more" affordance
+	tagH: number,
+}
+
+local function rect(x: number, y: number, w: number, h: number): UiLayout.Rect
+	return { x = math.floor(x), y = math.floor(y), w = math.floor(w), h = math.floor(h) }
+end
+
+-- Phones are touch devices whose safe area is under 520 device points tall (landscape).
+function ShopSceneView.isPhone(c: UiLayout.Canvas): boolean
+	return c.touch and c.h * c.s < 520
+end
+
+-- A paper tag's width for its word, in canvas pixels (the rail reads at 14-15 px caps).
+function ShopSceneView.tagWidth(label: string, c: UiLayout.Canvas): number
+	local minTouch = if c.touch then math.ceil(UiLayout.TOUCH_MIN / c.s) else 0
+	local perLetter = if ShopSceneView.isPhone(c) then 15 elseif c.touch then 11 else 9.5
+	return math.max(
+		math.ceil(#label * perLetter + (if ShopSceneView.isPhone(c) then 48 else 30)),
+		minTouch
+	)
+end
+
+function ShopSceneView.railWidth(view: View, c: UiLayout.Canvas): number
+	local total = 0
+	for _, category in view.categories do
+		total += ShopSceneView.tagWidth(category.label, c) + 8
+	end
+	return total
+end
+
+-- The scene's camera for a canvas and a hero, as the pure ShopKitContract camera.
+function ShopSceneView.cameraFor(
+	c: UiLayout.Canvas,
+	hero: Hero,
+	cameras: { [string]: ShopKitContract.Camera }?
+): ShopKitContract.Camera
+	return ShopSceneView.cameraForComposition(ShopSceneView.isPhone(c), hero, cameras)
+end
+
+function ShopSceneView.cameraForComposition(
+	phone: boolean,
+	hero: Hero,
+	cameras: { [string]: ShopKitContract.Camera }?
+): ShopKitContract.Camera
+	local set = cameras or ShopKitContract.TEMP_LAYOUT.cameras
+	local base = if phone then set.phone else set.main
+	local layout = ShopKitContract.TEMP_LAYOUT
+	if hero.framing == "stage" then
+		local a = layout.stageAdjust
+		return ShopKitContract.adjusted(base, a.dolly, a.pitch, a.lift)
+	end
+	local adjust = hero.packId and layout.adjust[hero.packId]
+	if adjust then
+		return ShopKitContract.adjusted(base, adjust.dolly, adjust.pitch)
+	end
+	return base
+end
+
+export type KitFrame = {
+	anchors: { [string]: ShopKitContract.Vec },
+	cameras: { [string]: ShopKitContract.Camera },
+}
+
+-- `kit`: the scene's anchors and cameras (the authored kit's, or the TEMP layout's).
+function ShopSceneView.layout(c: UiLayout.Canvas, view: View, kit: KitFrame?): Layout
+	local mx, my = UiLayout.margins(c)
+	local phone = ShopSceneView.isPhone(c)
+	local compact = c.h < 760
+	local minTouch = if c.touch then math.ceil(UiLayout.TOUCH_MIN / c.s) else 0
+	local gap = if compact then 10 else 16
+	local closeSize = math.max(if phone then 44 else 52, minTouch)
+	local tagH = math.max(if phone then 36 else 38, minTouch)
+	local close = rect(c.w - mx - closeSize, my, closeSize, closeSize)
+
+	local balanceW = if phone then 150 else 200
+	local balanceH = math.max(34, minTouch - 8)
+	local balance: UiLayout.Rect
+	local rail: UiLayout.Rect
+	if phone then
+		-- The strip takes the whole top row; the Coins on hand hang under the close seal.
+		rail = rect(mx, my, close.x - gap - mx, tagH)
+		balance = rect(c.w - mx - balanceW, close.y + close.h + gap / 2, balanceW, balanceH)
+	else
+		balance = rect(close.x - gap - balanceW, my, balanceW, balanceH)
+		rail = rect(mx, my, balance.x - gap - mx, tagH)
+	end
+	local railMore = ShopSceneView.railWidth(view, c) > rail.w
+
+	local colW = math.clamp(
+		math.floor(c.w * (if phone then 0.34 else 0.27)),
+		if phone then 220 else 300,
+		if phone then 340 else 420
+	)
+	local colX = c.w - mx - colW
+	local slipH = if phone then 150 elseif compact then 170 else 220
+	local ticketH = math.max(if phone then 84 else 92, minTouch + 24)
+	local slipY: number
+	local ticket: UiLayout.Rect
+	local note: UiLayout.Rect
+	local noteH = if compact then 44 else 56
+	if phone then
+		slipY = balance.y + balance.h + gap
+		local ticketW = math.max(math.floor(c.w * 0.46), 280)
+		ticket = rect(c.w - mx - ticketW, c.h - my - ticketH, ticketW, ticketH)
+		note = rect(colX, ticket.y - gap - noteH, colW, noteH)
+		slipH = math.min(slipH, note.y - gap - slipY)
+	else
+		slipY = math.max(rail.y + rail.h + gap * 2, math.floor(c.h * 0.26))
+		ticket = rect(colX, slipY + slipH + gap, colW, ticketH)
+		note = rect(colX, ticket.y + ticket.h + gap, colW, noteH)
+	end
+	local slip = rect(colX, slipY, colW, slipH)
+	-- The coming-soon sign sits in the hero's space, on the left of the right-hand column.
+	local sign = rect(mx, math.floor(c.h * 0.32), math.max(280, math.floor(c.w * 0.3)), 150)
+
+	-- The tray's hit targets: on the projected Slot anchors through the scene's camera.
+	local tray: { UiLayout.Rect } = {}
+	local points = if kit then kit.anchors else ShopKitContract.TEMP_LAYOUT.anchors
+	-- The hit targets sit on the tray seen through the BASE camera; the per-pack adjust is small
+	-- enough that every slot stays inside its target (headless-tested).
+	local camera = ShopSceneView.cameraForComposition(
+		phone,
+		{ kind = "none", framing = "pack", tray = true },
+		if kit then kit.cameras else nil
+	)
+	local aspect = c.w / math.max(c.h, 1)
+	local centers: { { number } } = {}
+	local spacing = math.huge
+	for index = 1, #ShopKitContract.PACK_ORDER do
+		local point = points[ShopKitContract.slotName(index)]
+		local x, y = nil, nil
+		if point then
+			x, y = ShopKitContract.project(camera, aspect, point)
+		end
+		table.insert(centers, { (x or 0.5) * c.w, (y or 0.7) * c.h })
+		if index > 1 then
+			spacing = math.min(spacing, centers[index][1] - centers[index - 1][1])
+		end
+	end
+	-- Targets are as large as the spacing allows (never under the touch minimum, never touching).
+	local wanted = if phone then 88 else 96
+	local slotSize = math.max(minTouch, math.min(wanted, spacing - 6))
+	for _, center in centers do
+		table.insert(
+			tray,
+			rect(center[1] - slotSize / 2, center[2] - slotSize / 2, slotSize, slotSize)
+		)
+	end
+	if phone then
+		-- The large ticket never crowds the tray: where they share a row it starts right of it.
+		local trayRight, trayBottom = 0, 0
+		for _, slot in tray do
+			trayRight = math.max(trayRight, slot.x + slot.w)
+			trayBottom = math.max(trayBottom, slot.y + slot.h)
+		end
+		if ticket.y < trayBottom + gap and ticket.x < trayRight + gap then
+			local x = math.floor(trayRight + gap)
+			ticket = rect(x, ticket.y, c.w - mx - x, ticket.h)
+		end
+	end
+	return {
+		phone = phone,
+		compact = compact,
+		rail = rail,
+		close = close,
+		balance = balance,
+		slip = slip,
+		ticket = ticket,
+		note = note,
+		sign = sign,
+		tray = tray,
+		camera = if phone then "phone" else "main",
+		railMore = railMore,
+		tagH = tagH,
+	}
+end
+
+function ShopSceneView.layoutItems(l: Layout): { UiLayout.Item }
+	local items: { UiLayout.Item } = {
+		{ name = "rail", rect = l.rail, touch = true },
+		{ name = "close", rect = l.close, touch = true },
+		{ name = "balance", rect = l.balance },
+		{ name = "slip", rect = l.slip },
+		{ name = "ticket", rect = l.ticket, touch = true },
+		{ name = "note", rect = l.note },
+	}
+	for index, slot in l.tray do
+		table.insert(items, { name = "slot" .. tostring(index), rect = slot, touch = true })
+	end
+	return items
+end
+
+function ShopSceneView.layoutProblems(c: UiLayout.Canvas, l: Layout): { string }
+	-- The shop is a modal book: the Roblox touch controls are not in play under it.
+	local problems = UiLayout.problems(c, ShopSceneView.layoutItems(l), true)
+	-- The paper layer stays small: the rail is at most 8% of the frame height (lead review 1).
+	if l.rail.h > c.h * 0.08 + 0.5 and not c.touch then
+		table.insert(problems, "the category rail is heavier than 8% of the frame")
+	end
+	if l.phone then
+		if l.ticket.w < c.w * 0.4 then
+			table.insert(problems, "the phone ticket is not the large purchase target")
+		end
+	end
+	return problems
+end
+
+return table.freeze(ShopSceneView)

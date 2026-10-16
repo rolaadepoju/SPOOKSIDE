@@ -1,6 +1,6 @@
 // Renders the runtime UI's major rects (src/shared/UX/UiLayout, the same module the client screens
-// place their frames from) as SVG wireframes for every validation device: Hub, Keep HUD and
-// monster select, with the safe area, the Roblox thumbstick zone and Jump button. Headless layout
+// place their frames from) as SVG wireframes for every validation device: Hub, Keep HUD,
+// monster select and the Curiosity Shop, with the safe area, the Roblox thumbstick zone and Jump button. Headless layout
 // evidence only: these are NOT Studio screenshots and say nothing about art, colour or legibility.
 //
 // Usage: node tools/tests/ui-layout-render.mjs [outDir]   (default docs/ui/runtime-validation/layout)
@@ -16,6 +16,8 @@ mkdirSync(outDir, { recursive: true });
 
 const epilogue = `
 local UiLayout = require(byPath["ReplicatedStorage/Shared/UX/UiLayout"])
+local ShopSceneView = require(byPath["ReplicatedStorage/Shared/UX/ShopSceneView"])
+local shopView = ShopSceneView.build({ store = { preview = true, coins = true }, profile = { coins = 120 } })
 local function rect(r) return { x = r.x, y = r.y, w = r.w, h = r.h } end
 local out = {}
 for _, device in UiLayout.DEVICES do
@@ -35,6 +37,8 @@ for _, device in UiLayout.DEVICES do
 		entry.screens.hub = { items = items(UiLayout.hubItems(hub, c)), problems = UiLayout.problems(c, UiLayout.hubItems(hub, c)) }
 		entry.screens.hud = { items = items(UiLayout.hudItems(hud)), problems = UiLayout.problems(c, UiLayout.hudItems(hud)) }
 		entry.screens.select = { items = items(UiLayout.selectItems(select)), problems = UiLayout.problems(c, UiLayout.selectItems(select), true), menu = true }
+		local shop = ShopSceneView.layout(c, shopView)
+		entry.screens.shop = { items = items(ShopSceneView.layoutItems(shop)), problems = ShopSceneView.layoutProblems(c, shop), menu = true }
 		table.insert(out, entry)
 	end
 end
@@ -66,7 +70,8 @@ const stdout = execFileSync(process.env.LUAU ?? "luau", [bundle], { cwd: root, e
 const line = stdout.split("\n").find((l) => l.startsWith("JSON"));
 const data = JSON.parse(line.slice(4));
 
-const COLORS = { hub: "#F6C55E", hud: "#8FB4F0", select: "#7DCB7A" };
+const COLORS = { hub: "#F6C55E", hud: "#8FB4F0", select: "#7DCB7A", shop: "#E0A06A" };
+const MENUS = new Set(["select", "shop"]);
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 const index = [];
@@ -79,7 +84,7 @@ for (const entry of data) {
 		svg += `<rect x="${-pad}" y="${-pad - 40}" width="${w + pad * 2}" height="${h + pad * 2 + 40}" fill="#0E1018"/>`;
 		svg += `<text x="0" y="-30" fill="#B9C0D8" font-family="sans-serif" font-size="22">${esc(`${screen.toUpperCase()} · ${entry.device} · UI size ${entry.scale} · canvas ${Math.round(w)}×${Math.round(h)} (s=${entry.canvas.s.toFixed(2)}) · LAYOUT RECTS, NOT A STUDIO SCREENSHOT`)}</text>`;
 		svg += `<rect x="0" y="0" width="${w}" height="${h}" fill="#151827" stroke="#3A4260" stroke-width="2"/>`;
-		for (const [name, r] of Object.entries(screen === "select" ? {} : entry.reserved)) {
+		for (const [name, r] of Object.entries(MENUS.has(screen) ? {} : entry.reserved)) {
 			svg += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="none" stroke="#5BB8B0" stroke-dasharray="8 6" stroke-width="2"/>`;
 			svg += `<text x="${r.x + 6}" y="${r.y + 20}" fill="#5BB8B0" font-family="sans-serif" font-size="16">${esc(name === "jump" ? "Roblox Jump" : "thumbstick zone")}</text>`;
 		}
@@ -88,7 +93,7 @@ for (const entry of data) {
 			svg += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${COLORS[screen]}" fill-opacity="${item.touch ? 0.35 : 0.18}" stroke="${COLORS[screen]}" stroke-width="2"/>`;
 			svg += `<text x="${r.x + 4}" y="${r.y + 16}" fill="#F3E9D6" font-family="sans-serif" font-size="14">${esc(item.name)}</text>`;
 		}
-		svg += `<text x="0" y="${h + 22}" fill="${problems.length ? "#F26B82" : "#7DCB7A"}" font-family="sans-serif" font-size="16">${esc(problems.length ? `PROBLEMS: ${problems.join("; ")}` : screen === "select" ? "no overlaps · inside the safe area · touch minimums met · (menu: Roblox touch controls hidden)" : "no overlaps · inside the safe area · touch minimums met · clear of thumbstick and Jump")}</text>`;
+		svg += `<text x="0" y="${h + 22}" fill="${problems.length ? "#F26B82" : "#7DCB7A"}" font-family="sans-serif" font-size="16">${esc(problems.length ? `PROBLEMS: ${problems.join("; ")}` : MENUS.has(screen) ? "no overlaps · inside the safe area · touch minimums met · (menu: Roblox touch controls hidden)" : "no overlaps · inside the safe area · touch minimums met · clear of thumbstick and Jump")}</text>`;
 		svg += `</svg>\n`;
 		const file = `${screen}-${slug(entry.device)}-${String(entry.scale).replace(".", "_")}.svg`;
 		writeFileSync(join(outDir, file), svg);
