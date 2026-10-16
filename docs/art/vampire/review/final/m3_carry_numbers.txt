@@ -1,0 +1,20 @@
+
+CARRY rest               gap= 0.83 OK nearest=(0.25,-0.63,6.82)
+CARRY idle_a             gap= 0.76 OK nearest=(0.24,-1.06,6.75)
+CARRY idle_b             gap= 0.88 OK nearest=(0.29,-0.76,6.76)
+CARRY carry_a            gap= 1.15 OK nearest=(0.25,0.07,6.89)
+CARRY carry_b            gap= 1.28 OK nearest=(0.29,0.22,6.91)
+CARRY run_contact_l      gap= 0.74 OK nearest=(0.17,-1.18,6.60)
+CARRY run_push_l         gap= 0.76 OK nearest=(0.22,-1.15,6.83)
+CARRY burst_crouch       gap= 1.40 OK nearest=(0.25,-2.12,5.60)
+CARRY burst_launch       gap= 1.80 OK nearest=(0.25,-2.81,6.07)
+CARRY burst_flight       gap= 2.33 OK nearest=(0.25,-3.16,5.87)
+CARRY burst_land         gap= 1.30 OK nearest=(0.25,-2.28,5.77)
+CARRY select_b           gap= 0.93 OK nearest=(0.04,-0.28,6.88)
+CARRY top_b              gap= 1.42 OK nearest=(0.17,0.39,6.90)
+CARRY mastery_b          gap= 1.13 OK nearest=(0.25,0.04,7.01)
+CARRY stress_arms_up     gap= 0.83 OK nearest=(0.25,-0.63,6.82)
+CARRY stress_headturn    gap= 0.90 OK nearest=(0.47,-0.69,6.75)
+CARRY stress_crouch      gap= 0.79 OK nearest=(0.25,-1.37,6.17)
+
+
