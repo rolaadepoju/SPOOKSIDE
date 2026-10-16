@@ -26,7 +26,7 @@ local PlatformRuntime = require(Platform.PlatformRuntime)
 local PlatformServer = require(Platform.PlatformServer)
 local PostMatch = require(Platform.PostMatch)
 local ProfileBridge = require(Platform.Roblox.ProfileBridge)
-local PurchaseEntitlements = require(Platform.PurchaseEntitlements)
+local ReceiptRouter = require(Platform.ReceiptRouter)
 local RemoteGateway = require(Platform.RemoteGateway)
 local RobloxLeaderboards = require(Platform.Roblox.RobloxLeaderboards)
 local RobloxServices = require(Platform.Roblox.RobloxServices)
@@ -243,6 +243,7 @@ function PlatformSystem.start()
 		reports = RobloxServices.reports("PlatformReports"),
 		feedback = RobloxFeedback.port(),
 		bodies = RobloxServices.bodies(),
+		policy = RobloxServices.policy(),
 	}
 	-- The universe's code-side match rules ride on the live config (Matchmaking/MatchMapRules).
 	local matchEnvironment = PlaceDirectory.matchEnvironment(environment)
@@ -278,6 +279,7 @@ function PlatformSystem.start()
 		require(Platform.Handlers.FeedbackHandlers).routes(),
 		require(Platform.Handlers.TutorialHandlers).routes(),
 		require(Platform.Handlers.RosterHandlers).routes(),
+		require(Platform.Handlers.StoreHandlers).routes(),
 	})
 	gateway = created
 	PlatformRemotes.bind(
@@ -413,11 +415,14 @@ function PlatformSystem.start()
 	end)
 
 	-- Developer products: bound only when real products are configured, so this system never
-	-- takes over ProcessReceipt in a place that does not sell anything through it.
-	if next(server.env.products) ~= nil then
+	-- takes over ProcessReceipt in a place that does not sell anything through it. Launch Coin
+	-- packs join only when the `launchReceipts` flag is on and a pack has a real productId (all are
+	-- 0 today), so nothing here touches MarketplaceService by default.
+	local launchProducts = ReceiptRouter.launchProducts(server.live.flags)
+	if ReceiptRouter.shouldBind(server.env, launchProducts) then
 		local MarketplaceService = game:GetService("MarketplaceService")
 		MarketplaceService.ProcessReceipt = function(receipt: any)
-			local decision = PurchaseEntitlements.process(ctx, server.env, receipt)
+			local decision = ReceiptRouter.process(ctx, server.env, launchProducts, receipt)
 			return if decision == "granted"
 				then Enum.ProductPurchaseDecision.PurchaseGranted
 				else Enum.ProductPurchaseDecision.NotProcessedYet

@@ -87,6 +87,12 @@ local CODES = {
 	"COSMETIC_INVALID",
 	"MONSTER_NOT_OWNED", -- a loadout names a monster the player has not unlocked
 	"ROSTER_NO_CHOICE", -- roster.choose with no unlock choice open (or a monster not on offer)
+	-- Launch store (Meta/LaunchStore, docs/architecture/LAUNCH_STORE.md)
+	"NOT_FOR_SALE",
+	"LEVEL_LOCKED",
+	"MASTERY_NOT_EARNED",
+	"RANDOM_ITEMS_RESTRICTED", -- paid random items are off for this player: buy items directly
+	"CRATE_NOTHING_TO_ROLL", -- every crate item is already owned; nothing is charged
 	-- Moderation
 	"REPORT_INVALID",
 	-- Player feedback (Platform/FeedbackPolicy)
@@ -220,6 +226,23 @@ MAP.roster = {
 	notOffered = "ROSTER_NO_CHOICE",
 	alreadyOwned = "ALREADY_OWNED",
 }
+MAP.store = {
+	NOT_FOR_SALE = "NOT_FOR_SALE",
+	LEVEL_LOCKED = "LEVEL_LOCKED",
+	OWNED = "ALREADY_OWNED",
+	INSUFFICIENT_COINS = "INSUFFICIENT_COINS",
+	MONSTER_NOT_OWNED = "MONSTER_NOT_OWNED",
+	MASTERY_NOT_EARNED = "MASTERY_NOT_EARNED",
+	NOT_OWNED = "COSMETIC_NOT_OWNED",
+	ALREADY_CLAIMED = "REWARD_ALREADY_CLAIMED",
+	UNKNOWN_SLOT = "COSMETIC_INVALID",
+	UNKNOWN_ITEM = "COSMETIC_INVALID",
+	WRONG_SLOT = "COSMETIC_INVALID",
+	REQUEST_REUSED = "REQUEST_INVALID",
+	INVALID = "REQUEST_INVALID",
+	RANDOM_ITEMS_RESTRICTED = "RANDOM_ITEMS_RESTRICTED",
+	NOTHING_TO_ROLL = "CRATE_NOTHING_TO_ROLL",
+}
 MAP.loadout = {
 	monsterNotOwned = "MONSTER_NOT_OWNED",
 }
@@ -244,6 +267,7 @@ local DEFAULTS: { [string]: Code } = {
 	report = "REPORT_INVALID",
 	roster = "ROSTER_NO_CHOICE",
 	loadout = "REQUEST_INVALID",
+	store = "REQUEST_INVALID",
 }
 
 local ErrorCodes = {}

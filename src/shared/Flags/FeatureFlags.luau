@@ -20,6 +20,13 @@ local DEFAULTS: Flags = table.freeze({
 	-- The Curiosity Shop PROTOTYPE shell (docs/architecture/STORE_PROTOTYPE.md): a read-only
 	-- preview of cosmetics. It sells nothing and has no purchase path; OFF until the owner asks.
 	storePreview = false,
+	-- The LAUNCH STORE (docs/architecture/LAUNCH_STORE.md): server-authoritative Coin purchases of
+	-- monsters 5-10 and cosmetics, equip, Mastery claims and crates. OFF by default: no store
+	-- intent answers while it is off, and nothing is player-visible.
+	launchStore = false,
+	-- Real Robux receipts for the launch store (Platform/LaunchReceipts). OFF: ProcessReceipt for
+	-- coin packs is never bound and no product exists (every productId is 0).
+	launchReceipts = false,
 	-- Reward sources (policy in src/shared/Meta and Entitlements; storage and UI not wired yet)
 	playtimeRewards = false,
 	challenges = false,

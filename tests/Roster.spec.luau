@@ -55,9 +55,9 @@ local function reload(profile: any): any
 end
 
 return {
-	["profile v3: a brand-new player owns no monster; the launch roster is the four"] = function()
-		Expect.equal(ProfileSchema.VERSION, 3)
-		Expect.equal(ProfileMigrations.COUNT, 3)
+	["profile v4: a brand-new player owns no monster; the launch roster is the four"] = function()
+		Expect.equal(ProfileSchema.VERSION, 4)
+		Expect.equal(ProfileMigrations.COUNT, 4)
 		local profile = ProfileSchema.default()
 		Expect.deepEqual(owned(profile), {})
 		Expect.deepEqual(profile.Roster, { Unlocked = {}, Grandfathered = false })
@@ -100,7 +100,7 @@ return {
 		do
 			local loaded = ProfileMigrations.load(raw)
 			local profile: any = loaded.profile
-			Expect.equal(profile.Version, 3)
+			Expect.equal(profile.Version, ProfileSchema.VERSION)
 			Expect.deepEqual(owned(profile), LAUNCH, "all four")
 			Expect.truthy(profile.Roster.Grandfathered)
 			for _, id in LAUNCH do
@@ -115,7 +115,10 @@ return {
 			Expect.deepEqual(owned(profile), LAUNCH)
 		end
 		-- A profile from a newer schema stays read-only and untouched.
-		local newer = ProfileMigrations.load({ Version = 4, Inventory = { Monsters = {} } })
+		local newer = ProfileMigrations.load({
+			Version = ProfileSchema.VERSION + 1,
+			Inventory = { Monsters = {} },
+		})
 		Expect.truthy(newer.readOnly)
 	end,
 

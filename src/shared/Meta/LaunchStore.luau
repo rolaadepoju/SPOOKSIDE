@@ -1,0 +1,562 @@
+--!strict
+-- The server-authoritative launch store core (docs/architecture/LAUNCH_STORE.md). Pure: it takes
+-- a loaded profile and the LaunchCatalog and either refuses with a stable reason or changes the
+-- profile. Platform/Handlers/StoreHandlers is the thin wrapper that loads, saves and answers.
+--
+-- Exactly-once, on every spend:
+--   * a request id (`req:<id>`) is recorded in Store.Receipts, so a retried request answers
+--     "replay" and never charges or grants twice; the same id for a DIFFERENT purchase is refused;
+--   * a ledger key per thing (`store:monster:<id>`, `store:cosmetic:<id>`) means two different
+--     request ids still cannot buy the same item twice (the second hears OWNED);
+--   * everything is validated first, then the debit, the grant and the receipt happen in one
+--     synchronous profile mutation (Meta/CoinSpend: ledger first, debit after, nothing yields).
+--
+-- Rules are the owner-locked ones: monsters 1-4 are never sold; monsters 5-10 are a flat 600 Coins
+-- from Level 5; Mastery rewards are earned (a candle) and claimed, never bought; cosmetics never
+-- change gameplay.
+
+local Shared = script.Parent.Parent
+local CoinSpend = require(script.Parent.CoinSpend)
+local Crate = require(script.Parent.Crate)
+local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
+local MonsterMastery = require(script.Parent.MonsterMastery)
+local MonsterStore = require(script.Parent.MonsterStore)
+local ProfileSchema = require(Shared.Profile.ProfileSchema)
+local RewardLedger = require(Shared.Profile.RewardLedger)
+
+type Profile = ProfileSchema.Profile
+
+-- Reasons are stable strings; Platform/ErrorCodes maps them (domain "store").
+--   NOT_FOR_SALE         not a Coin item (monsters 1-4, Mastery rewards, Robux-only, unknown ids)
+--   LEVEL_LOCKED         monsters 5-10 before Level 5
+--   OWNED                already owned
+--   INSUFFICIENT_COINS   the wallet cannot cover the price
+--   MONSTER_NOT_OWNED    an item or equip for a monster the player does not own
+--   MASTERY_NOT_EARNED   the candle is not lit yet
+--   NOT_OWNED            equip of something not owned (or a Mastery reward not claimed yet)
+--   ALREADY_CLAIMED      a Mastery claim made before
+--   UNKNOWN_SLOT / UNKNOWN_ITEM / WRONG_SLOT   equip shape problems
+--   REQUEST_REUSED       a request id already used for a different purchase
+--   NOTHING_TO_ROLL      a crate with every eligible item already owned (nothing is charged)
+--   INVALID              a malformed value
+export type Reason =
+	"NOT_FOR_SALE"
+	| "LEVEL_LOCKED"
+	| "OWNED"
+	| "INSUFFICIENT_COINS"
+	| "MONSTER_NOT_OWNED"
+	| "MASTERY_NOT_EARNED"
+	| "NOT_OWNED"
+	| "ALREADY_CLAIMED"
+	| "UNKNOWN_SLOT"
+	| "UNKNOWN_ITEM"
+	| "WRONG_SLOT"
+	| "REQUEST_REUSED"
+	| "NOTHING_TO_ROLL"
+	| "INVALID"
+
+export type Result = {
+	ok: boolean,
+	reason: Reason?,
+	replay: boolean?, -- true when this request was already applied
+	kind: string?,
+	ref: string?, -- what was bought or equipped
+	spent: number?,
+	balance: number?, -- Coins after
+	granted: { string }?, -- cosmetic ids granted by a Mastery claim
+}
+
+local LaunchStore = {}
+
+-- Request-id receipts kept per profile (oldest evicted). Robux receipts are never evicted.
+LaunchStore.MAX_REQUEST_RECEIPTS = 100 -- TUNABLE
+LaunchStore.MAX_RECENT_CRATE = 20 -- TUNABLE
+
+local function fail(reason: Reason): Result
+	return { ok = false, reason = reason }
+end
+
+-- ---- receipts --------------------------------------------------------------------------------
+
+function LaunchStore.requestKey(requestId: string): string
+	return "req:" .. requestId
+end
+
+function LaunchStore.validRequestId(requestId: any): boolean
+	return typeof(requestId) == "string"
+		and #requestId > 0
+		and #requestId <= 64
+		and string.match(requestId, "^[%w_%-:]+$") ~= nil
+end
+
+-- A prior application of this request: ok+replay when it is the same purchase, REQUEST_REUSED
+-- when the id was used for another one, nil when the id is new.
+function LaunchStore.replayOf(
+	profile: Profile,
+	requestId: string,
+	kind: string,
+	ref: string
+): Result?
+	local receipt = profile.Store.Receipts[LaunchStore.requestKey(requestId)]
+	if not receipt then
+		return nil
+	end
+	if receipt.Kind ~= kind or receipt.Ref ~= ref then
+		return fail("REQUEST_REUSED")
+	end
+	return { ok = true, replay = true, kind = kind, ref = ref, balance = profile.Wallet.Coins }
+end
+
+-- Drops the oldest request-id receipts beyond the cap. Robux receipts are permanent.
+function LaunchStore.compactReceipts(profile: Profile): number
+	local requests = {}
+	for key, receipt in profile.Store.Receipts do
+		if string.sub(key, 1, 4) == "req:" then
+			table.insert(requests, { key = key, at = receipt.At })
+		end
+	end
+	local excess = #requests - LaunchStore.MAX_REQUEST_RECEIPTS
+	if excess <= 0 then
+		return 0
+	end
+	table.sort(requests, function(a, b)
+		if a.at ~= b.at then
+			return a.at < b.at
+		end
+		return a.key < b.key
+	end)
+	for index = 1, excess do
+		profile.Store.Receipts[requests[index].key] = nil
+	end
+	return excess
+end
+
+function LaunchStore.recordReceipt(
+	profile: Profile,
+	key: string,
+	kind: string,
+	ref: string?,
+	now: number
+)
+	profile.Store.Receipts[key] = { Result = "granted", At = now, Kind = kind, Ref = ref }
+	LaunchStore.compactReceipts(profile)
+end
+
+-- ---- ownership --------------------------------------------------------------------------------
+
+function LaunchStore.ownsMonster(profile: Profile, monsterId: string): boolean
+	return profile.Inventory.Monsters[monsterId] == true
+end
+
+function LaunchStore.ownsItem(profile: Profile, itemId: string): boolean
+	return profile.Inventory.Cosmetics[itemId] == true
+end
+
+-- All ten launch monsters and whether each is owned.
+function LaunchStore.ownership(
+	profile: Profile,
+	catalog: LaunchCatalog.Catalog
+): { [string]: boolean }
+	local out = {}
+	for _, monster in catalog.monsters do
+		out[monster.id] = LaunchStore.ownsMonster(profile, monster.id)
+	end
+	return out
+end
+
+-- Candles lit for a monster (0-10) from its cumulative Mastery XP.
+function LaunchStore.candlesLit(profile: Profile, monsterId: string): number
+	local track = profile.MonsterMastery[monsterId]
+	return if track then MonsterMastery.candlesFor(track.XP) else 0
+end
+
+function LaunchStore.masteryClaimed(profile: Profile, monsterId: string, candle: number): boolean
+	local claims = profile.Store.MasteryClaims[monsterId]
+	return claims ~= nil and claims[tostring(candle)] == true
+end
+
+-- ---- monster purchase -------------------------------------------------------------------------
+
+local REASON_OF_STORE: { [string]: Reason } = {
+	NOT_FOR_SALE = "NOT_FOR_SALE",
+	LOCKED_UNTIL_GRADUATION = "LEVEL_LOCKED",
+	OWNED = "OWNED",
+	INSUFFICIENT_COINS = "INSUFFICIENT_COINS",
+}
+
+function LaunchStore.buyMonster(
+	profile: Profile,
+	catalog: LaunchCatalog.Catalog,
+	requestId: string,
+	monsterId: string,
+	now: number
+): Result
+	if not LaunchStore.validRequestId(requestId) or typeof(monsterId) ~= "string" then
+		return fail("INVALID")
+	end
+	local replay = LaunchStore.replayOf(profile, requestId, "monster", monsterId)
+	if replay then
+		return replay
+	end
+	local entry = catalog.monsterById[monsterId]
+	if not entry or entry.acquisition ~= "COINS" or entry.coins == nil then
+		return fail("NOT_FOR_SALE")
+	end
+	local allowed, why = MonsterStore.canBuyMonster({
+		level = profile.Progression.Level,
+		coins = profile.Wallet.Coins,
+		owned = profile.Inventory.Monsters,
+	}, monsterId)
+	if not allowed then
+		return fail(REASON_OF_STORE[why :: string] or "INVALID")
+	end
+	local price = entry.coins :: number
+	local rejection =
+		CoinSpend.spend(profile, "store:monster:" .. monsterId, "shop", price, {}, now)
+	if rejection then
+		return fail(if rejection == "insufficientCoins" then "INSUFFICIENT_COINS" else "OWNED")
+	end
+	profile.Inventory.Monsters[monsterId] = true
+	LaunchStore.recordReceipt(profile, LaunchStore.requestKey(requestId), "monster", monsterId, now)
+	return {
+		ok = true,
+		replay = false,
+		kind = "monster",
+		ref = monsterId,
+		spent = price,
+		balance = profile.Wallet.Coins,
+	}
+end
+
+-- ---- cosmetic purchase ------------------------------------------------------------------------
+
+-- Whether a cosmetic is buyable with Coins at all (a Coin price and no Mastery source).
+function LaunchStore.coinPrice(item: LaunchCatalog.Item): number?
+	if LaunchCatalog.has(item, "MASTERY") or not LaunchCatalog.has(item, "COINS") then
+		return nil
+	end
+	return item.coins
+end
+
+function LaunchStore.buyCosmetic(
+	profile: Profile,
+	catalog: LaunchCatalog.Catalog,
+	requestId: string,
+	itemId: string,
+	now: number
+): Result
+	if not LaunchStore.validRequestId(requestId) or typeof(itemId) ~= "string" then
+		return fail("INVALID")
+	end
+	local replay = LaunchStore.replayOf(profile, requestId, "cosmetic", itemId)
+	if replay then
+		return replay
+	end
+	local item = catalog.byId[itemId]
+	local price = if item then LaunchStore.coinPrice(item) else nil
+	if not item or price == nil then
+		return fail("NOT_FOR_SALE")
+	end
+	if item.monsterId and not LaunchStore.ownsMonster(profile, item.monsterId) then
+		return fail("MONSTER_NOT_OWNED")
+	end
+	if LaunchStore.ownsItem(profile, itemId) then
+		return fail("OWNED")
+	end
+	local rejection = CoinSpend.spend(
+		profile,
+		"store:cosmetic:" .. itemId,
+		"shop",
+		price,
+		{ cosmetics = { itemId } },
+		now
+	)
+	if rejection then
+		return fail(if rejection == "insufficientCoins" then "INSUFFICIENT_COINS" else "OWNED")
+	end
+	LaunchStore.recordReceipt(profile, LaunchStore.requestKey(requestId), "cosmetic", itemId, now)
+	return {
+		ok = true,
+		replay = false,
+		kind = "cosmetic",
+		ref = itemId,
+		spent = price,
+		balance = profile.Wallet.Coins,
+	}
+end
+
+-- ---- Mastery claims ---------------------------------------------------------------------------
+
+-- Claims candle `candle` of `monsterId`: grants every Mastery reward on that rung, once. Earned by
+-- play (the candle must be lit); there is no price and no other way to obtain these items.
+function LaunchStore.claimMastery(
+	profile: Profile,
+	catalog: LaunchCatalog.Catalog,
+	monsterId: string,
+	candle: number,
+	now: number
+): Result
+	if
+		typeof(monsterId) ~= "string"
+		or typeof(candle) ~= "number"
+		or math.floor(candle) ~= candle
+		or candle < 1
+		or candle > MonsterMastery.CANDLES
+		or not catalog.monsterById[monsterId]
+	then
+		return fail("INVALID")
+	end
+	if not LaunchStore.ownsMonster(profile, monsterId) then
+		return fail("MONSTER_NOT_OWNED")
+	end
+	if LaunchStore.candlesLit(profile, monsterId) < candle then
+		return fail("MASTERY_NOT_EARNED")
+	end
+	if LaunchStore.masteryClaimed(profile, monsterId, candle) then
+		return fail("ALREADY_CLAIMED")
+	end
+	local ids = {}
+	for _, item in catalog.items do
+		if
+			item.monsterId == monsterId
+			and item.candle == candle
+			and LaunchCatalog.has(item, "MASTERY")
+		then
+			table.insert(ids, item.id)
+		end
+	end
+	local key = string.format("store:mastery:%s:%d", monsterId, candle)
+	RewardLedger.grant(profile, key, "mastery", { cosmetics = ids }, now)
+	local claims = profile.Store.MasteryClaims[monsterId]
+	if not claims then
+		claims = {}
+		profile.Store.MasteryClaims[monsterId] = claims
+	end
+	claims[tostring(candle)] = true
+	return { ok = true, replay = false, kind = "mastery", ref = key, granted = ids }
+end
+
+-- ---- equip ------------------------------------------------------------------------------------
+
+-- Equips `itemId` in `slot` (clears the slot when nil). Monster slots need `monsterId` (an owned
+-- monster the item belongs to); profile slots (nameplate, title, badge, banner) ignore it. Only
+-- owned items equip; a Mastery reward must be earned (lit candle) AND claimed.
+function LaunchStore.equip(
+	profile: Profile,
+	catalog: LaunchCatalog.Catalog,
+	slot: string,
+	itemId: string?,
+	monsterId: string?
+): Result
+	local kind, isProfile = LaunchCatalog.slotKind(slot)
+	if not kind then
+		return fail("UNKNOWN_SLOT")
+	end
+	if not isProfile then
+		if typeof(monsterId) ~= "string" or not catalog.monsterById[monsterId] then
+			return fail("INVALID")
+		end
+		if not LaunchStore.ownsMonster(profile, monsterId) then
+			return fail("MONSTER_NOT_OWNED")
+		end
+	end
+	local store = profile.Store
+	local function setSlot(value: string?)
+		if isProfile then
+			(store.ProfileEquipped :: { [string]: string? })[slot] = value
+		else
+			local owner = monsterId :: string
+			local equipped = store.Equipped[owner]
+			if not equipped then
+				equipped = {}
+				store.Equipped[owner] = equipped
+			end
+			(equipped :: { [string]: string? })[slot] = value
+		end
+	end
+	if itemId == nil then
+		setSlot(nil)
+		return { ok = true, kind = "equip", ref = slot }
+	end
+	local item = catalog.byId[itemId]
+	if not item then
+		return fail("UNKNOWN_ITEM")
+	end
+	if item.kind ~= kind then
+		return fail("WRONG_SLOT")
+	end
+	if not isProfile and item.monsterId ~= monsterId then
+		return fail("WRONG_SLOT")
+	end
+	if item.monsterId and not LaunchStore.ownsMonster(profile, item.monsterId) then
+		return fail("MONSTER_NOT_OWNED")
+	end
+	if LaunchCatalog.has(item, "MASTERY") then
+		local owner = item.monsterId :: string
+		local candle = item.candle :: number
+		if LaunchStore.candlesLit(profile, owner) < candle then
+			return fail("MASTERY_NOT_EARNED")
+		end
+		if not LaunchStore.masteryClaimed(profile, owner, candle) then
+			return fail("NOT_OWNED") -- earned but not claimed yet
+		end
+	end
+	if not LaunchStore.ownsItem(profile, itemId) then
+		return fail("NOT_OWNED")
+	end
+	setSlot(itemId)
+	return { ok = true, kind = "equip", ref = itemId }
+end
+
+-- ---- crate ------------------------------------------------------------------------------------
+
+-- Opens one crate for 300 Coins. The CALLER has already checked the paid-random policy (a
+-- restricted player never reaches this). Order of refusals, all BEFORE anything is charged:
+-- malformed id, replay, nothing left to roll, not enough Coins. Then, in one mutation: roll, debit,
+-- grant, receipt and history. The same request id replays the original result.
+function LaunchStore.openCrate(
+	profile: Profile,
+	catalog: LaunchCatalog.Catalog,
+	requestId: string,
+	rng: Crate.Rng,
+	now: number
+): Result
+	if not LaunchStore.validRequestId(requestId) then
+		return fail("INVALID")
+	end
+	local receipt = profile.Store.Receipts[LaunchStore.requestKey(requestId)]
+	if receipt then
+		if receipt.Kind ~= "crate" then
+			return fail("REQUEST_REUSED")
+		end
+		return {
+			ok = true,
+			replay = true,
+			kind = "crate",
+			ref = receipt.Ref,
+			balance = profile.Wallet.Coins,
+		}
+	end
+	local facts = Crate.factsFrom(profile)
+	if not Crate.canOpen(facts, catalog) then
+		return { ok = false, reason = "NOTHING_TO_ROLL" }
+	end
+	local price = Crate.PRICE_COINS
+	if profile.Wallet.Coins < price then
+		return fail("INSUFFICIENT_COINS")
+	end
+	local itemId = Crate.roll(facts, catalog, rng)
+	if not itemId then
+		return { ok = false, reason = "NOTHING_TO_ROLL" }
+	end
+	local rejection = CoinSpend.spend(
+		profile,
+		"crate:" .. requestId,
+		"shop",
+		price,
+		{ cosmetics = { itemId } },
+		now
+	)
+	if rejection then
+		-- The ledger key exists but the receipt was compacted away: an old request id, never re-run.
+		return fail(
+			if rejection == "insufficientCoins" then "INSUFFICIENT_COINS" else "REQUEST_REUSED"
+		)
+	end
+	local history = profile.Store.Crate
+	history.Opened += 1
+	history.LastAt = now
+	table.insert(history.Recent, itemId)
+	while #history.Recent > LaunchStore.MAX_RECENT_CRATE do
+		table.remove(history.Recent, 1)
+	end
+	LaunchStore.recordReceipt(profile, LaunchStore.requestKey(requestId), "crate", itemId, now)
+	return {
+		ok = true,
+		replay = false,
+		kind = "crate",
+		ref = itemId,
+		spent = price,
+		balance = profile.Wallet.Coins,
+	}
+end
+
+-- ---- the client's read-only view --------------------------------------------------------------
+
+-- Everything the store screen needs, computed from the profile: never sent back by the client.
+-- Robux offers show the concept price only (no product id); nothing here can be purchased by
+-- itself.
+function LaunchStore.view(profile: Profile, catalog: LaunchCatalog.Catalog): { [string]: any }
+	local level = profile.Progression.Level
+	local monsters = {}
+	for _, entry in catalog.monsters do
+		local owned = LaunchStore.ownsMonster(profile, entry.id)
+		local canBuy, why = false, nil
+		if entry.acquisition == "COINS" then
+			local allowed, reason = MonsterStore.canBuyMonster({
+				level = level,
+				coins = profile.Wallet.Coins,
+				owned = profile.Inventory.Monsters,
+			}, entry.id)
+			canBuy = allowed
+			why = if reason then REASON_OF_STORE[reason] else nil
+		end
+		table.insert(monsters, {
+			id = entry.id,
+			order = entry.order,
+			acquisition = entry.acquisition,
+			coins = entry.coins,
+			minLevel = entry.minLevel,
+			owned = owned,
+			canBuy = canBuy,
+			reason = why,
+		})
+	end
+	local items = {}
+	for _, item in catalog.items do
+		local isMastery = LaunchCatalog.has(item, "MASTERY")
+		local price = LaunchStore.coinPrice(item)
+		local owned = LaunchStore.ownsItem(profile, item.id)
+		local reason: string? = nil
+		local canBuy = false
+		if price ~= nil then
+			if owned then
+				reason = "OWNED"
+			elseif item.monsterId and not LaunchStore.ownsMonster(profile, item.monsterId) then
+				reason = "MONSTER_NOT_OWNED"
+			elseif profile.Wallet.Coins < price then
+				reason = "INSUFFICIENT_COINS"
+			else
+				canBuy = true
+			end
+		end
+		table.insert(items, {
+			id = item.id,
+			kind = item.kind,
+			monsterId = item.monsterId,
+			displayName = item.displayName,
+			acquisition = item.acquisition,
+			coins = price,
+			robuxPrice = if item.robux then item.robux.price else nil,
+			candle = item.candle,
+			crateEligible = item.crateEligible,
+			art = item.art,
+			owned = owned,
+			earned = if isMastery and item.monsterId
+				then LaunchStore.candlesLit(profile, item.monsterId) >= (item.candle :: number)
+				else nil,
+			canBuy = canBuy,
+			reason = reason,
+		})
+	end
+	return {
+		coins = profile.Wallet.Coins,
+		level = level,
+		monsters = monsters,
+		items = items,
+		equipped = profile.Store.Equipped,
+		profileEquipped = profile.Store.ProfileEquipped,
+	}
+end
+
+return table.freeze(LaunchStore)

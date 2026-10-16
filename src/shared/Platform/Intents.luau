@@ -41,6 +41,12 @@ export type Intent =
 	| "beginner.next"
 	| "loadout.save"
 	| "roster.choose"
+	| "store.catalog"
+	| "store.buyMonster"
+	| "store.buyCosmetic"
+	| "store.equip"
+	| "store.claimMastery"
+	| "store.openCrate"
 	| "settings.update"
 	| "casual.playAgain"
 	| "tutorial.introSeen"
@@ -121,6 +127,28 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 	-- none, or the Level 2 / Level 3 pick. The server decides which choice is open and what is on
 	-- offer; the client names one monster. Never costs anything; refused while their round plays.
 	["roster.choose"] = { monster = { kind = "id", max = 64 } },
+	-- The launch store (Platform/Handlers/StoreHandlers, flag launchStore, OFF). Requests name WHAT
+	-- (an item, a slot) and carry a client-chosen request id for exactly-once; never a price, a
+	-- balance or an ownership claim. Prices, levels and ownership come from the server.
+	["store.catalog"] = {},
+	["store.buyMonster"] = {
+		requestId = { kind = "id", max = 64 },
+		monsterId = { kind = "id", max = 64 },
+	},
+	["store.buyCosmetic"] = {
+		requestId = { kind = "id", max = 64 },
+		itemId = { kind = "id", max = 64 },
+	},
+	["store.equip"] = {
+		slot = { kind = "id", max = 32 },
+		itemId = { kind = "id", max = 64, optional = true },
+		monsterId = { kind = "id", max = 64, optional = true },
+	},
+	["store.openCrate"] = { requestId = { kind = "id", max = 64 } },
+	["store.claimMastery"] = {
+		monsterId = { kind = "id", max = 64 },
+		candle = { kind = "int", min = 1, max = 10 },
+	},
 	-- Comfort, audio and accessibility settings (Input/ControlSettings: clamped, unknown keys
 	-- dropped, stored keys this server does not know are kept).
 	["settings.update"] = { settings = { kind = "table" } },

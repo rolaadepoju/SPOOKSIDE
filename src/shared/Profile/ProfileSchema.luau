@@ -94,8 +94,32 @@ export type Profile = {
 	-- Inventory.Monsters; this records why each launch monster is owned, so every unlock happens
 	-- once. Profiles from before roster progression own all four (migration 3, Grandfathered).
 	Roster: Roster,
+	-- Launch store state (Meta/LaunchStore, docs/architecture/LAUNCH_STORE.md). Ownership itself
+	-- stays in Inventory.Monsters / Inventory.Cosmetics; this holds only what those cannot.
+	Store: Store,
 	Entitlements: { [string]: LedgerEntry },
 	Settings: { [string]: any },
+}
+
+export type Receipt = {
+	Result: string, -- "granted" or a stable rejection code
+	At: number,
+	Kind: string, -- "monster" | "cosmetic" | "crate" | "coinPack"
+	Ref: string?, -- what it granted (item id, pack id)
+}
+
+export type Store = {
+	-- Equipped cosmetics per monster: monsterId -> slot -> item id (Catalog/LaunchCatalog slots).
+	Equipped: { [string]: { [string]: string } },
+	-- Equipped profile cosmetics (nameplate, title, badge, banner): slot -> item id.
+	ProfileEquipped: { [string]: string },
+	-- Mastery reward claims: monsterId -> candle ("1".."10") -> true. Earned only; never bought.
+	MasteryClaims: { [string]: { [string]: boolean } },
+	-- Receipts for idempotency: receipt id -> result. Robux receipts ("robux:<PurchaseId>") are
+	-- permanent; request ids ("req:<id>") are compacted by age.
+	Receipts: { [string]: Receipt },
+	-- Crate history: how many were opened and the most recent results (newest last).
+	Crate: { Opened: number, LastAt: number, Recent: { string } },
 }
 
 export type Roster = {
@@ -116,7 +140,7 @@ export type Onboarding = {
 
 local ProfileSchema = {}
 
-ProfileSchema.VERSION = 3
+ProfileSchema.VERSION = 4
 ProfileSchema.MATCH_HISTORY_LIMIT = 20 -- TUNABLE
 
 function ProfileSchema.newStatBlock(): StatBlock
@@ -134,6 +158,16 @@ function ProfileSchema.newStatBlock(): StatBlock
 		FuseBursts = 0,
 		PerMonster = {},
 		PerMode = {},
+	}
+end
+
+function ProfileSchema.newStore(): Store
+	return {
+		Equipped = {},
+		ProfileEquipped = {},
+		MasteryClaims = {},
+		Receipts = {},
+		Crate = { Opened = 0, LastAt = 0, Recent = {} },
 	}
 end
 
@@ -188,6 +222,7 @@ function ProfileSchema.default(): Profile
 		},
 		-- A brand-new player owns no monster until The First Knock's starter pick.
 		Roster = { Unlocked = {}, Grandfathered = false },
+		Store = ProfileSchema.newStore(),
 		Entitlements = {},
 		Settings = {},
 	}

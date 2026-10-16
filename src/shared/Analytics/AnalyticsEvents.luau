@@ -60,6 +60,13 @@ local EVENTS: { [string]: Contract } = {
 	-- The unlock that left no launch monster locked (AllMonstersOwned). Once per account in
 	-- practice: an unlock never repeats and nothing removes a level-unlocked monster.
 	roster_completed = { fields = { userId = "number", level = "number", monsters = "number" } },
+	-- Launch store (Platform/Handlers/StoreHandlers): a Coin purchase or crate opening, once per grant.
+	store_purchase = {
+		fields = { userId = "number", kind = "string", id = "string", coins = "number" },
+	},
+	store_mastery_claimed = {
+		fields = { userId = "number", monster = "string", candle = "number", items = "number" },
+	},
 	loadout_locked = {
 		fields = { matchId = "string", userId = "number", monster = "string", attack = "string" },
 	},
