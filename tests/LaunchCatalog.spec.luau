@@ -1,0 +1,198 @@
+--!strict
+-- The unified launch catalog (Catalog/LaunchCatalog): the seeded PLAN content is valid, and
+-- validate() rejects every owner-locked violation.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
+local Expect = require(script.Parent.Expect)
+
+local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
+local LaunchCatalogPricing = require(Shared.Economy.LaunchCatalogPricing)
+
+local function fresh(): LaunchCatalog.Definition
+	return LaunchCatalog.seed()
+end
+
+local function find(def: LaunchCatalog.Definition, id: string): any
+	for _, item in def.items do
+		if item.id == id then
+			return item
+		end
+	end
+	error("no item " .. id)
+end
+
+local function rejects(def: LaunchCatalog.Definition, fragment: string)
+	local problems = LaunchCatalog.validate(def)
+	for _, problem in problems do
+		if string.find(problem, fragment, 1, true) then
+			return
+		end
+	end
+	error(
+		string.format(
+			"expected a problem containing %q, got: %s",
+			fragment,
+			table.concat(problems, " | ")
+		)
+	)
+end
+
+return {
+	["the seeded catalog is valid and frozen"] = function()
+		Expect.deepEqual(LaunchCatalog.validate(fresh()), {})
+		Expect.truthy(table.isfrozen(LaunchCatalog.DEFAULT))
+		Expect.truthy(table.isfrozen(LaunchCatalog.DEFAULT.items[1]))
+	end,
+
+	["ten monsters: four earned, six at the flat 600 from Level 5"] = function()
+		local catalog = LaunchCatalog.DEFAULT
+		Expect.equal(#catalog.monsters, 10)
+		for index, monster in catalog.monsters do
+			Expect.equal(monster.order, index)
+			if index <= 4 then
+				Expect.equal(monster.acquisition, "LEVEL")
+				Expect.equal(monster.coins, nil)
+			else
+				Expect.equal(monster.acquisition, "COINS")
+				Expect.equal(monster.coins, 600)
+				Expect.equal(monster.minLevel, 5)
+			end
+		end
+	end,
+
+	["every monster has the full ten-candle Mastery ladder, earned only"] = function()
+		for _, monster in LaunchCatalog.DEFAULT.monsters do
+			local byCandle: { [number]: number } = {}
+			for _, item in LaunchCatalog.itemsFor(LaunchCatalog.DEFAULT, monster.id) do
+				if LaunchCatalog.has(item, "MASTERY") then
+					Expect.deepEqual(item.acquisition, { "MASTERY" })
+					Expect.equal(item.coins, nil)
+					Expect.equal(item.robux, nil)
+					Expect.falsy(item.crateEligible)
+					local candle = item.candle :: number
+					byCandle[candle] = (byCandle[candle] or 0) + 1
+				end
+			end
+			for candle = 1, 10 do
+				Expect.truthy(byCandle[candle], monster.id .. " candle " .. candle)
+			end
+			Expect.equal(byCandle[10], 2, "MASTERED skin and pose")
+		end
+	end,
+
+	["each monster has two Coin cosmetics and one premium Robux concept with productId 0"] = function()
+		for _, monster in LaunchCatalog.DEFAULT.monsters do
+			local coin, premium = 0, 0
+			for _, item in LaunchCatalog.itemsFor(LaunchCatalog.DEFAULT, monster.id) do
+				if LaunchCatalog.has(item, "COINS") then
+					coin += 1
+					Expect.truthy(item.crateEligible)
+				end
+				if LaunchCatalog.has(item, "ROBUX") then
+					premium += 1
+					Expect.equal((item.robux :: any).productId, 0)
+				end
+			end
+			Expect.equal(coin, 2, monster.id)
+			Expect.equal(premium, 1, monster.id)
+		end
+		Expect.truthy(LaunchCatalog.get(LaunchCatalog.DEFAULT, "title_gravedigger"))
+	end,
+
+	["art is PLANNED with no asset ids"] = function()
+		for _, item in LaunchCatalog.DEFAULT.items do
+			Expect.equal(item.art, "PLANNED")
+			Expect.equal(item.previewRef, nil)
+		end
+	end,
+
+	["rejects a Mastery item with a price or crate eligibility"] = function()
+		local def = fresh()
+		find(def, "vampire_stamp").coins = 100
+		rejects(def, "Mastery reward cannot have a price")
+		def = fresh()
+		find(def, "vampire_emote_mastery").robux = { productId = 0, price = 99 }
+		rejects(def, "Mastery reward cannot have a price")
+		def = fresh()
+		find(def, "vampire_title_mastery").crateEligible = true
+		rejects(def, "Mastery reward cannot be in a crate")
+		def = fresh()
+		find(def, "vampire_badge_mastery").acquisition = { "MASTERY", "COINS" }
+		rejects(def, "earned by Mastery only")
+		def = fresh()
+		find(def, "vampire_vfx_mastery").candle = 11
+		rejects(def, "Mastery candle")
+	end,
+
+	["rejects a monster sale for monsters 1-4 and a wrong monster price"] = function()
+		local def = fresh()
+		def.monsters[1].acquisition = "COINS"
+		def.monsters[1].coins = 600
+		rejects(def, "never sold")
+		def = fresh()
+		def.monsters[5].coins = 500
+		rejects(def, "flat 600")
+		def = fresh()
+		def.monsters[6].minLevel = 4
+		rejects(def, "opens at Level 5")
+	end,
+
+	["rejects a price out of band, a Coin price on a non-sold kind, and a stray price"] = function()
+		local def = fresh()
+		find(def, "witch_emote_coin").coins = 50
+		rejects(def, "outside the Emote band")
+		def = fresh()
+		find(def, "witch_emote_coin").coins = 999
+		rejects(def, "outside the Emote band")
+		def = fresh()
+		find(def, "witch_skin_premium").coins = 300
+		rejects(def, "Coin price without COINS")
+		def = fresh()
+		local stamp = find(def, "witch_stamp")
+		stamp.acquisition = { "COINS" }
+		stamp.candle = nil
+		stamp.coins = 100
+		rejects(def, "never sold")
+	end,
+
+	["rejects duplicate ids"] = function()
+		local def = fresh()
+		table.insert(def.items, table.clone(def.items[1]))
+		rejects(def, "duplicate id")
+	end,
+
+	["Robux productId must stay 0; crate items need a direct purchase"] = function()
+		local def = fresh()
+		find(def, "ghost_skin_premium").robux = { productId = 123456, price = 399 }
+		rejects(def, "productId stays 0")
+		def = fresh()
+		local item = find(def, "ghost_emote_coin")
+		item.acquisition = { "CRATE" }
+		item.coins = nil
+		rejects(def, "direct-purchase alternative")
+		def = fresh()
+		find(def, "ghost_skin_premium").crateEligible = true
+		rejects(def, "must agree")
+	end,
+
+	["an unknown monster or kind is rejected"] = function()
+		local def = fresh()
+		find(def, "ghost_skin_alt").monsterId = "dragon"
+		rejects(def, "unknown monster")
+		def = fresh()
+		find(def, "ghost_skin_alt").kind = "sword"
+		rejects(def, "unknown kind")
+	end,
+
+	["slots resolve to a kind and scope"] = function()
+		local kind, profile = LaunchCatalog.slotKind("emote3")
+		Expect.equal(kind, "emote")
+		Expect.falsy(profile)
+		kind, profile = LaunchCatalog.slotKind("banner")
+		Expect.equal(kind, "banner")
+		Expect.truthy(profile)
+		Expect.equal((LaunchCatalog.slotKind("emote9")), nil)
+		Expect.equal((LaunchCatalog.slotKind(5)), nil)
+		Expect.equal(LaunchCatalogPricing.CRATE_COINS, 300)
+	end,
+}
