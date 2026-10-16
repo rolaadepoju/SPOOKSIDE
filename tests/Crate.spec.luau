@@ -13,7 +13,9 @@ local LaunchStore = require(Shared.Meta.LaunchStore)
 local ProfileMigrations = require(Shared.Profile.ProfileMigrations)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 
-local CATALOG = LaunchCatalog.DEFAULT
+-- The crate's mechanics roll from finished art (Fakes.finishedLaunchCatalog); the shipped catalog's
+-- own crate content is pinned by "only finished art can come out of a crate" below.
+local CATALOG = Fakes.finishedLaunchCatalog()
 local FOUR = { "werewolf", "witch", "ghost", "skeleton" }
 
 local function facts(monsters: { string }, items: { string }?): Crate.Facts
@@ -59,6 +61,7 @@ end
 local function platform(coins: number, opts: { [string]: any }?)
 	local options = opts or {}
 	local hub = Fakes.platform({
+		launchCatalog = CATALOG,
 		role = "Hub",
 		flags = { launchStore = options.flagOn ~= false },
 		policy = options.policy,
@@ -372,5 +375,34 @@ return {
 		local result = hub.request(1, "store.openCrate", { requestId = "o1" })
 		Expect.equal(result.code, "CRATE_NOTHING_TO_ROLL")
 		Expect.equal(p.Wallet.Coins, 1000)
+	end,
+
+	["only finished art can come out of a crate (the shipped catalog)"] = function()
+		-- Studio review 2026-10-16: the odds slip listed 15 placeholder (PLANNED) items.
+		local shipped = LaunchCatalog.DEFAULT
+		local everyone: any = {
+			ownedMonsters = {
+				werewolf = true,
+				witch = true,
+				ghost = true,
+				skeleton = true,
+				vampire = true,
+			},
+			ownedItems = {},
+		}
+		for _, item in shipped.items do
+			if Crate.isEligible(everyone, item) then
+				Expect.equal(item.art, "FINAL", item.id .. " can roll, so its art must be final")
+			end
+			if item.art ~= "FINAL" then
+				Expect.falsy(Crate.isEligible(everyone, item), item.id)
+			end
+		end
+		-- A launch-four player has nothing finished to roll yet: the crate cannot open.
+		local four: any = {
+			ownedMonsters = { werewolf = true, witch = true, ghost = true, skeleton = true },
+			ownedItems = {},
+		}
+		Expect.falsy(Crate.canOpen(four, shipped))
 	end,
 }

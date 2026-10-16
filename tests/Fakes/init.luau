@@ -572,6 +572,20 @@ function Fakes.casualHost(round: any?, config: any?)
 	return self
 end
 
+-- The shipped launch catalog with every crate item's art FINISHED. A crate only rolls finished art
+-- (Meta/Crate.isEligible) and the shipped catalog is mostly PLANNED stubs, so specs of the crate's
+-- mechanics (pools, odds, duplicate protection, exactly-once) roll from this fixture instead.
+function Fakes.finishedLaunchCatalog()
+	local LaunchCatalog = require(game:GetService("ReplicatedStorage").Shared.Catalog.LaunchCatalog)
+	local def = LaunchCatalog.seed()
+	for _, item in def.items do
+		if item.crateEligible then
+			item.art = "FINAL"
+		end
+	end
+	return LaunchCatalog.new(def)
+end
+
 function Fakes.platform(options: { [string]: any }?)
 	local opts = options or {}
 	local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -593,6 +607,10 @@ function Fakes.platform(options: { [string]: any }?)
 		)
 	local server =
 		PlatformServer.new(ctx, opts.role or "Hub", live, opts.env, Random.new(opts.seed or 7))
+	if opts.launchCatalog then
+		-- The store sells from this catalog (StoreHandlers.catalogOf), e.g. finishedLaunchCatalog().
+		(server.env :: any).launchCatalog = opts.launchCatalog
+	end
 	local gateway = RemoteGateway.new(server, {
 		require(Platform.Handlers.PartyHandlers).routes(),
 		require(Platform.Handlers.MatchHandlers).routes(),

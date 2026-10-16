@@ -15,7 +15,7 @@ local MasteryConfig = require(Shared.Economy.MasteryConfig)
 local ProfileMigrations = require(Shared.Profile.ProfileMigrations)
 local RewardLedger = require(Shared.Profile.RewardLedger)
 
-local CATALOG = LaunchCatalog.DEFAULT
+local CATALOG = Fakes.finishedLaunchCatalog() -- the crate rolls only finished art
 
 return {
 	["a legacy profile walks the whole store: migrate, earn, buy once, equip, claim, crate"] = function()
@@ -31,7 +31,11 @@ return {
 		end
 		Expect.equal(migrated.Wallet.Coins, 350)
 
-		local hub = Fakes.platform({ role = "Hub", flags = { launchStore = true } })
+		local hub = Fakes.platform({
+			role = "Hub",
+			flags = { launchStore = true },
+			launchCatalog = CATALOG,
+		})
 		hub.ctx.players.join(1)
 		hub.ctx.profiles.loaded[1] = migrated
 

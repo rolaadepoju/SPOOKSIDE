@@ -34,6 +34,12 @@ StoreHandlers.PUSH_MONSTER_UNLOCKED = "store.monsterUnlocked"
 
 -- A dev-only monster (the Vampire) whose test gate is closed here: invisible to the store and
 -- never for sale, whatever the catalog says (Flags/DevTestGate).
+-- The launch catalog this server sells from: the environment's (specs inject a fixture) or the
+-- shipped one.
+local function catalogOf(server: Server): LaunchCatalog.Catalog
+	return (server.env :: any).launchCatalog or LaunchCatalog.DEFAULT
+end
+
 local function gated(monsterId: string?): boolean
 	local def = if monsterId then MonsterCatalog.get(monsterId) else nil
 	return def ~= nil and def.devOnly == true and not DevTestGate.open(def.featureFlag)
@@ -114,7 +120,7 @@ function StoreHandlers.catalog(server: Server, userId: number): ErrorCodes.Resul
 	if not profile then
 		return ErrorCodes.fail("PROFILE_NOT_READY")
 	end
-	local view = LaunchStore.view(profile, LaunchCatalog.DEFAULT)
+	local view = LaunchStore.view(profile, catalogOf(server))
 	view.monsters = visible(view.monsters)
 	view.items = visible(view.items)
 	-- The crate section: a restricted player gets no odds and no crate, only direct purchase.
@@ -123,8 +129,8 @@ function StoreHandlers.catalog(server: Server, userId: number): ErrorCodes.Resul
 	view.crate = {
 		priceCoins = Crate.PRICE_COINS,
 		restricted = restricted,
-		canOpen = not restricted and Crate.canOpen(facts, LaunchCatalog.DEFAULT),
-		odds = if restricted then nil else Crate.odds(facts, LaunchCatalog.DEFAULT),
+		canOpen = not restricted and Crate.canOpen(facts, catalogOf(server)),
+		odds = if restricted then nil else Crate.odds(facts, catalogOf(server)),
 	}
 	return ErrorCodes.ok(view)
 end
@@ -145,7 +151,7 @@ function StoreHandlers.openCrate(
 		}
 	end
 	local answer, result = mutate(server, userId, function(profile, now)
-		return LaunchStore.openCrate(profile, LaunchCatalog.DEFAULT, requestId, server.random, now)
+		return LaunchStore.openCrate(profile, catalogOf(server), requestId, server.random, now)
 	end)
 	if result and answer.ok then
 		announce(server.ctx.analytics, userId, result)
@@ -163,7 +169,7 @@ function StoreHandlers.buyMonster(
 		return refuse({ ok = false, replay = false, reason = "NOT_FOR_SALE" } :: any)
 	end
 	local answer, result = mutate(server, userId, function(profile, now)
-		return LaunchStore.buyMonster(profile, LaunchCatalog.DEFAULT, requestId, monsterId, now)
+		return LaunchStore.buyMonster(profile, catalogOf(server), requestId, monsterId, now)
 	end)
 	if result and answer.ok then
 		announce(server.ctx.analytics, userId, result)
@@ -185,7 +191,7 @@ function StoreHandlers.buyCosmetic(
 	itemId: string
 ): ErrorCodes.Result
 	local answer, result = mutate(server, userId, function(profile, now)
-		return LaunchStore.buyCosmetic(profile, LaunchCatalog.DEFAULT, requestId, itemId, now)
+		return LaunchStore.buyCosmetic(profile, catalogOf(server), requestId, itemId, now)
 	end)
 	if result and answer.ok then
 		announce(server.ctx.analytics, userId, result)
@@ -201,7 +207,7 @@ function StoreHandlers.equip(
 	monsterId: string?
 ): ErrorCodes.Result
 	local answer = mutate(server, userId, function(profile)
-		return LaunchStore.equip(profile, LaunchCatalog.DEFAULT, slot, itemId, monsterId)
+		return LaunchStore.equip(profile, catalogOf(server), slot, itemId, monsterId)
 	end)
 	-- A skin equipped (or cleared) for the monster the player is wearing shows at once on their
 	-- social body; the server re-derives the look from the saved profile (a gameplay actor keeps
@@ -238,7 +244,7 @@ function StoreHandlers.emote(server: Server, userId: number, itemId: string): Er
 	if not profile then
 		return ErrorCodes.fail("PROFILE_NOT_READY")
 	end
-	local ok, reason, monsterId = CosmeticLook.checkEmote(profile, itemId, LaunchCatalog.DEFAULT)
+	local ok, reason, monsterId = CosmeticLook.checkEmote(profile, itemId, catalogOf(server))
 	if not ok or not monsterId then
 		return {
 			ok = false,
@@ -279,7 +285,7 @@ function StoreHandlers.claimMastery(
 	candle: number
 ): ErrorCodes.Result
 	local answer, result = mutate(server, userId, function(profile, now)
-		return LaunchStore.claimMastery(profile, LaunchCatalog.DEFAULT, monsterId, candle, now)
+		return LaunchStore.claimMastery(profile, catalogOf(server), monsterId, candle, now)
 	end)
 	if result and answer.ok then
 		server.ctx.analytics.emit("store_mastery_claimed", {

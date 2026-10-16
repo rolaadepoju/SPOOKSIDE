@@ -5,17 +5,24 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Expect = require(script.Parent.Expect)
+local Fakes = require(script.Parent.Fakes)
 
 local Crate = require(Shared.Meta.Crate)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local LaunchStore = require(Shared.Meta.LaunchStore)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 
-local CATALOG = LaunchCatalog.DEFAULT
+local CATALOG = Fakes.finishedLaunchCatalog() -- the crate rolls only finished art
 local FOUR = { "werewolf", "witch", "ghost", "skeleton" }
 
 local function fresh(): LaunchCatalog.Definition
-	return LaunchCatalog.seed()
+	local def = LaunchCatalog.seed()
+	for _, item in def.items do
+		if item.crateEligible then
+			item.art = "FINAL" -- the crate rolls only finished art
+		end
+	end
+	return def
 end
 
 local function find(def: LaunchCatalog.Definition, id: string): any
@@ -73,7 +80,7 @@ local function withUniversals(): LaunchCatalog.Catalog
 			acquisition = { "COINS", "CRATE" },
 			coins = (find(def, "werewolf_emote_coin") :: any).coins,
 			crateEligible = true,
-			art = "PLANNED",
+			art = "FINAL",
 		} :: LaunchCatalog.Item
 	)
 	table.insert(
@@ -85,7 +92,7 @@ local function withUniversals(): LaunchCatalog.Catalog
 			displayName = "Open Stamp",
 			acquisition = { "EVENT" },
 			crateEligible = false,
-			art = "PLANNED",
+			art = "FINAL",
 		} :: LaunchCatalog.Item
 	)
 	return LaunchCatalog.new(def)
@@ -126,7 +133,7 @@ return {
 
 	["MOONLIT FORMAL is a PLANNED THEME_SET: two skins, a pose, a universal nameplate and frame"] = function()
 		local pieces = {}
-		for _, entry in CATALOG.items do
+		for _, entry in LaunchCatalog.DEFAULT.items do
 			if entry.themeId == "moonlit_formal" then
 				table.insert(pieces, entry)
 				Expect.equal(entry.scope, "THEME_SET", entry.id)

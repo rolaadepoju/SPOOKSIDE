@@ -67,6 +67,12 @@ function Crate.isEligible(facts: Facts, item: LaunchCatalog.Item): boolean
 	if LaunchCatalog.has(item, "MASTERY") or item.candle ~= nil then
 		return false
 	end
+	-- A crate GRANTS what it rolls, so only finished art can come out: a PLANNED stub has nothing
+	-- to show and an AUTHORED skin is not in the game yet (it would silently wear the default).
+	-- Studio review 2026-10-16: the odds slip listed 15 placeholder items at 300 Coins a roll.
+	if item.art ~= "FINAL" then
+		return false
+	end
 	-- Scope (LaunchCatalog.usableBy): a universal item needs an owned compatible monster, a
 	-- monster-specific item (and a theme piece fitted to one monster) needs THAT monster owned.
 	return LaunchCatalog.usableBy(item, facts)
