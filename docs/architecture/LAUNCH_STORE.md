@@ -81,6 +81,8 @@ The decision uses only the code-side environment name (`PlaceConfig`, selected b
 
 ## The Coins tab (Curiosity Shop)
 
+> **Presentation superseded (design only, 2026-10-16):** the five-row table below was rejected as a debug-style product table. The replacement presentation (a counter with five physical Coin-pack props, paper tags and a stamped ticket) is designed in [SHOP_PRESENTATION_V2](../design/SHOP_PRESENTATION_V2.md). The data flow, receipts and rules in this section are unchanged.
+
 `UX/CoinShopView` (pure) and `Screens/Hub/CoinShopPanel` add a Coins tab to the Curiosity Shop (header tabs Looks and Coins). The Hub view carries `store.coins`, true only while BOTH `launchStore` and `launchReceipts` are on.
 
 - Five paper rows from `Economy/CoinPacks`: name, Coins, Robux price, and a "Best value" stamp on the pack with the most Coins per Robux (VAULT). The authored `reward_coin_icon` is the coin.

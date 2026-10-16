@@ -485,13 +485,13 @@ def shot_monster():
     setup(W, H)
     shop_shell()
     monster("vampire", "Select", 96, (STAGE.x, STAGE.y, 0.39), 3.5, rz=14.0)
-    cam = shot_camera((STAGE.x + 2.4, -8.2, 2.7), (STAGE.x, 1.3, 2.2), 38, shift=0.17)
+    cam = shot_camera((STAGE.x + 2.4, -8.2, 2.7), (STAGE.x, 1.3, 2.5), 38, shift=0.17)
     fr = Frame(cam, W, H)
-    monster_slip(fr, 0.68, -0.06, 1.1, 1.3)
+    monster_slip(fr, 0.68, -0.1, 1.1, 1.5)
     ticket(fr.anchor(0.64, -0.78, 2.6, "TicketAnchor", roll=-2.0), (0, 0, 0), 1.1, 0.48, 0, "word_buy", coins_png="num_600")
     FX.sparkles((STAGE.x, STAGE.y - 0.8, 2.3), (1.6, 1.0, 1.4), 9, seed=8, size=(0.03, 0.09))
     # the Mastery shrine and its candles, small, beside the stage (three candles burning)
-    shrine((STAGE.x + 2.45, STAGE.y - 0.9, 0.0), 0.16, lit=3)
+    shrine((STAGE.x + 2.1, STAGE.y - 1.5, 0.0), 0.12, lit=3)
     rail(fr, "MONSTERS")
     shop_lights((STAGE.x, STAGE.y, 2), (STAGE.x, STAGE.y - 0.3, 1.9), spot_energy=3600)
     LA.light("AREA", (STAGE.x + 3.5, STAGE.y - 2.0, 3.0), 260, TEAL, target=(STAGE.x, STAGE.y, 2.0), size=3, name="TealRim")
@@ -512,9 +512,10 @@ def shot_skin():
     fr = Frame(cam, W, H)
     # two paper plates on the plinths: CURRENT and PREVIEW, with the ownership stamp
     for x, png, paper, rot in ((px, "word_current", "paper", 2.5), (qx, "word_preview", "candleTag", -2.5)):
-        plate = world_hung(None, (x, py - 0.4, 3.75), 1.9, 0.72, rot, 1.4, paper=paper, name="Plate_" + png)
-        S.lettering(plate, png, 1.55, (0, -0.012, 0.0), tint="ink")
-    S.lettering(None, "stamp_owned", 1.3, (px - 0.35, py - 0.8, 3.05), 8.0, tint="mossInk")
+        side = -1 if x < WARDROBE.x else 1
+        plate = world_hung(None, (x + side * 2.55, py - 0.4, 2.6), 1.7, 0.66, rot, 1.8, paper=paper, name="Plate_" + png)
+        S.lettering(plate, png, 1.4, (0, -0.012, 0.0), tint="ink")
+    S.lettering(None, "stamp_owned", 1.2, (px - 2.55, py - 0.8, 1.95), 8.0, tint="mossInk")
     # the paper strip: skin name, CONCEPT SKIN, price (anchored, centre-bottom)
     sw, sh = 2.3, 0.62
     strip = hung_slip(fr.anchor(-0.12, -0.8, 2.8, "SkinSlipAnchor"), sw, sh, 0.0, "SkinSlip")
@@ -540,12 +541,12 @@ def shot_animation():
     shop_shell()
     monster("vampire", "Select", 100, (STAGE.x, STAGE.y, 0.39), 3.4, rz=14.0)
     # onion-skin echoes of earlier frames of the same clip, trailing behind the hero pose
-    for f, k, dx in ((24, 0, -1.0), (56, 1, -0.5)):
+    for f, k, dx in ((24, 0, -1.55), (56, 1, -0.8)):
         er, eo = monster("vampire", "Select", f, (STAGE.x + dx, STAGE.y + 0.15, 0.39), 3.4, rz=14.0 - 10 * (1 - k))
-        ghostify(eo, rgb=(0.35, 0.85, 0.95) if k else (0.85, 0.45, 0.9), name="Echo%d" % k, alpha=0.07 + 0.05 * k, strength=0.7 + 0.5 * k)
-    cam = shot_camera((STAGE.x + 2.4, -8.2, 2.7), (STAGE.x, 1.3, 2.2), 38, shift=0.17)
+        ghostify(eo, rgb=(0.35, 0.85, 0.95) if k else (0.85, 0.45, 0.9), name="Echo%d" % k, alpha=0.06 + 0.04 * k, strength=0.6 + 0.4 * k)
+    cam = shot_camera((STAGE.x + 2.4, -8.2, 2.7), (STAGE.x, 1.3, 2.5), 38, shift=0.17)
     fr = Frame(cam, W, H)
-    w, h = 1.1, 1.3
+    w, h = 1.1, 1.4
     sign = hung_slip(fr.anchor(0.68, -0.06, 2.8, "AnimSlipAnchor"), w, h, -2.0, "AnimSlip")
     S.lettering(sign, "word_velvet_bow", w * 0.88, (0, -0.012, h * 0.32), tint="ink")
     S.body_text(sign, "SELECT ANIMATION", 0.062, (0, -0.012, h * 0.17), "inkMuted", "CENTER", italic=False)
@@ -562,7 +563,7 @@ def shot_animation():
         B().add(box(0.012, 0.004, 0.1 if i % 5 else 0.17, 0), 0).build("Tick", [mat("TickInk", "ink", rough=0.9, grad=None, mottle=0)],
                                                                        parent=strip, loc=(x, -0.012, -0.06), shadow=False)
     ph = empty("Playhead", strip, (-0.06, -0.03, 0.02))
-    B().add(K.blob(0.06, 2, (1, 0.5, 1), 0.05, seed=3), 0).build("PlayheadWax", [mat("WaxSeal", "waxSeal", rough=0.35, grad=None, mottle=0)], parent=ph, smooth=True)
+    B().add(K.blob(0.06, 2, (1, 0.5, 1), 0.05, seed=3), 0).build("PlayheadWax", [mat("PlayheadWaxMat", "waxSeal", rough=0.4, grad=None, mottle=0, emit=0.6)], parent=ph, smooth=True)
     for i, hh in enumerate((0.1, 0.18, 0.13)):
         B().add(box(0.035, 0.01, hh, 0.004), 0).build("Bar%d" % i, [mat("PlayBar", "candle", rough=0.5, grad=None, mottle=0, emit=2.5)], parent=strip,
                                                       loc=(0.85 + i * 0.07, -0.02, hh / 2 - 0.02), shadow=False)
@@ -613,7 +614,7 @@ def shot_phone():
     shop_shell()
     key = "HAUL"
     pack_on_counter(key, 1.0)
-    cam = shot_camera((COUNTER.x + 0.3, -5.0, 2.4), (COUNTER.x + 0.5, 0.55, 1.5), 28, shift=0.13)
+    cam = shot_camera((COUNTER.x + 0.3, -5.8, 2.5), (COUNTER.x + 0.5, 0.55, 2.05), 28, shift=0.13)
     fr = Frame(cam, W, H)
     p = S.PACKS[key]
     # a horizontal swipe strip: the tags run off both edges (it scrolls), COINS centred and lit
@@ -650,7 +651,7 @@ def contact_sheet():
     gap = 36
     cols = 2
     rows = (len(tiles) + cols - 1) // cols
-    cap = 74
+    cap = 132
     cell_h = int(tw * 1080 / 1920) + cap
     W = cols * tw + (cols + 1) * gap
     H = rows * cell_h + (rows + 1) * gap + 110
@@ -666,21 +667,21 @@ def contact_sheet():
         sheet[y0:y0 + th, x0:x0 + tw, :3] = small[..., :3]
     caps = {"1": "cap_landing", "2": "cap_pocket", "3": "cap_vault", "4": "cap_monster", "5": "cap_skin", "6": "cap_anim", "7": "cap_crate", "8": "cap_phone"}
     paper = np.array([0.94, 0.89, 0.79], dtype=np.float32)
-    def blit(img_name, x, y, width):
+    def blit(img_name, x, y, hh):
         img = LA.load_rgba(os.path.join(S.LETTERS, img_name + ".png"))
-        hh = int(width * img.shape[0] / img.shape[1])
+        width = int(hh * img.shape[1] / img.shape[0])
         img = LA.resize(img, width, hh)
         a = img[..., 3:4]
         rgb = img[..., :3] * paper  # white face tinted paper, ink outline stays dark
         reg = sheet[y:y + hh, x:x + width, :3]
         sheet[y:y + hh, x:x + width, :3] = reg * (1 - a) + rgb * a
-    blit("cap_title", gap, 22, 900)
+    blit("cap_title", gap, 14, 84)
     for k, (num, name, w, h, arr) in enumerate(tiles):
         c, r = k % cols, k // cols
         x0 = gap + c * (tw + gap)
         y0 = 110 + gap + r * (cell_h + gap)
         th = int(tw * h / w)
-        blit(caps[num], x0, y0 + th + 8, 520)
+        blit(caps[num], x0, y0 + th + 6, 96)
     out = SHEET.replace(".png", "_preview.png") if PREVIEW else SHEET
     LA.save_rgb(sheet[..., :3], out)
     print("SHOP SHEET (frames only, captions added by the caption pass)", out)
@@ -694,11 +695,12 @@ def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["all"]
     names = [a for a in args if not a.startswith("--")] or ["all"]
     todo = []
+    want_sheet = False
     for n in names:
         if n == "all":
             todo += [s[1] for s in SHOTS]
         elif n == "sheet":
-            contact_sheet()
+            want_sheet = True
         else:
             todo.append(n)
     for n in todo:
@@ -707,6 +709,8 @@ def main():
         S._images.clear()
         S._coin_mesh.clear()
         print("SHOP DONE", n)
+    if want_sheet:
+        contact_sheet()
 
 
 if __name__ == "__main__":
