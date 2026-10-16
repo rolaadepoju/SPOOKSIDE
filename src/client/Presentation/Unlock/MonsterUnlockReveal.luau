@@ -354,10 +354,11 @@ function MonsterUnlockReveal.play(monsterId: string, opts: Options?): boolean
 			then UDim2.fromOffset(4, 66)
 			else UDim2.fromOffset(6, 108)
 		epithetLabel.Size = if compact then UDim2.fromOffset(560, 32) else UDim2.fromOffset(900, 44)
+		-- Phone (Studio iPhone review): the stamp's word overran the right edge at 0.97.
 		stampHolder.Position = if compact
-			then UDim2.fromScale(0.97, 0.66)
+			then UDim2.fromScale(0.9, 0.62)
 			else UDim2.fromScale(0.94, 0.74)
-		stampHolder.Size = if compact then UDim2.fromOffset(240, 80) else UDim2.fromOffset(360, 110)
+		stampHolder.Size = if compact then UDim2.fromOffset(200, 68) else UDim2.fromOffset(360, 110)
 		actionsGroup.Size = if compact then UDim2.fromOffset(460, 56) else UDim2.fromOffset(600, 72)
 		primary.holder.Size = if compact
 			then UDim2.fromOffset(240, 52)
@@ -366,7 +367,7 @@ function MonsterUnlockReveal.play(monsterId: string, opts: Options?): boolean
 			then UDim2.fromOffset(160, 48)
 			else UDim2.fromOffset(200, 56)
 		actionsGroup.Position = if compact
-			then UDim2.fromScale(0.5, 0.97)
+			then UDim2.fromScale(0.5, 0.94)
 			else UDim2.fromScale(0.5, 0.95)
 	end)
 
