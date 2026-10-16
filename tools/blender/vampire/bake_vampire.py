@@ -127,27 +127,47 @@ def hi_material(hair_lo, hair_hi):
     base = g.mix(hs.outputs["Color"], hair_col, g.math("MULTIPLY", hairf, 0.96))
     vert = g.math("ADD", 0.5, g.math("MULTIPLY", g.smooth(z, 0.1, 4.2), 0.5))  # darker low, lighter high (carved light)
     base = g.mix(base, (0.0, 0.0, 0.0), g.math("SUBTRACT", 1.0, vert), "MIX")
-    # ---- light: ambient occlusion, convex edge light, cavity, warm top plane
-    ao = g.node("ShaderNodeAmbientOcclusion", samples=16)
-    ao.inputs["Distance"].default_value = 0.8
-    aof = g.math("ADD", 0.2, g.math("MULTIPLY", g.smooth(ao.outputs["AO"], 0.05, 0.9), 0.8))
-    shade = g.mix(base, (0.0, 0.0, 0.0), g.math("SUBTRACT", 1.0, aof), "MIX")
+    # ---- light (AO is baked separately on the low mesh with many samples and multiplied in main(): the
+    # per-sample AO node of the first version left dark ray specks and noisy patches)
+    shade = base
     pt = geo.outputs["Pointiness"]
-    cavity = g.smooth(pt, 0.5, 0.36)
-    shade = g.mix(shade, g.mix(shade, (0.0, 0.0, 0.0), 0.45), cavity)
-    ridge = g.smooth(pt, 0.52, 0.7)
-    warm_edge = g.mix(shade, (1.5, 1.2, 0.95), g.math("MULTIPLY", ridge, 0.5), "MULTIPLY")  # multiplicative: dark inks stay dark
+    cavity = g.smooth(pt, 0.5, 0.33)
+    shade = g.mix(shade, g.mix(shade, (0.0, 0.0, 0.0), 0.28), cavity)  # painted cavity
+    ridge = g.smooth(pt, 0.54, 0.72)
+    warm_edge = g.mix(shade, (1.45, 1.18, 0.95), g.math("MULTIPLY", ridge, 0.32), "MULTIPLY")  # edge catches warm light; dark inks stay dark
     nz = g.node("ShaderNodeSeparateXYZ")
     nt.links.new(geo.outputs["Normal"], nz.inputs[0])
     top = g.math("MULTIPLY", g.smooth(nz.outputs[2], 0.3, 0.95), 0.6)
+    under = g.math("MULTIPLY", g.smooth(nz.outputs[2], -0.1, -0.9), 0.35)  # cool, darker undersides
     lit = g.mix(warm_edge, (1.55, 1.25, 1.0), top, "MULTIPLY")
-    # value and hue breakup (low frequency, painted-by-hand feel)
+    lit = g.mix(lit, (0.62, 0.62, 0.85), under, "MULTIPLY")
+    # value and hue breakup: a broad drift plus soft vertical brush strokes on the cloth (hand-painted, not grain)
     n1 = g.node("ShaderNodeTexNoise", noise_dimensions="3D")
-    n1.inputs["Scale"].default_value = 1.8
-    n1.inputs["Detail"].default_value = 2.0
+    n1.inputs["Scale"].default_value = 1.6
+    n1.inputs["Detail"].default_value = 1.0
     nt.links.new(tc.outputs["Object"], n1.inputs["Vector"])
-    tint = g.mix((0.9, 0.96, 1.1), (1.1, 1.0, 0.9), n1.outputs["Fac"])
-    lit = g.mix(lit, tint, 0.3, "MULTIPLY")
+    tint = g.mix((0.88, 0.95, 1.12), (1.12, 1.0, 0.88), n1.outputs["Fac"])
+    lit = g.mix(lit, tint, 0.38, "MULTIPLY")
+    comb = g.node("ShaderNodeCombineXYZ")
+    nt.links.new(g.math("MULTIPLY", x, 4.0), comb.inputs[0])
+    nt.links.new(g.math("MULTIPLY", y, 4.0), comb.inputs[1])
+    nt.links.new(g.math("MULTIPLY", z, 0.9), comb.inputs[2])
+    n2 = g.node("ShaderNodeTexNoise", noise_dimensions="3D")
+    n2.inputs["Scale"].default_value = 2.2
+    n2.inputs["Detail"].default_value = 0.0
+    nt.links.new(comb.outputs[0], n2.inputs["Vector"])
+    stroke = g.mix((0.9, 0.9, 0.93), (1.1, 1.08, 1.04), n2.outputs["Fac"])
+    lit = g.mix(lit, stroke, g.math("MULTIPLY", g.math("SUBTRACT", 1.0, hairf), 0.5), "MULTIPLY")
+    # warm eye emphasis: the skin around each eye flushes amber-rose, the socket just under it sinks into plum
+    for sx in (1.0, -1.0):
+        dx = g.math("SUBTRACT", hx, 0.45 * sx)
+        dz = g.math("SUBTRACT", hz, 0.13)
+        d = g.math("POWER", g.math("ADD", g.math("MULTIPLY", dx, dx), g.math("MULTIPLY", dz, dz)), 0.5)
+        front = g.smooth(hy, -0.1, -0.7)
+        ring = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.smooth(d, 0.4, 1.0)), front)
+        lit = g.mix(lit, (1.35, 0.92, 0.78), g.math("MULTIPLY", ring, 0.42), "MULTIPLY")
+        sock = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.smooth(g.math("POWER", g.math("ADD", g.math("MULTIPLY", dx, dx), g.math("MULTIPLY", g.math("SUBTRACT", hz, -0.2), g.math("SUBTRACT", hz, -0.2))), 0.5), 0.2, 0.55)), front)
+        lit = g.mix(lit, (0.7, 0.58, 0.82), g.math("MULTIPLY", sock, 0.35), "MULTIPLY")
     nt.links.new(lit, emit.inputs["Color"])
     return mat
 
@@ -246,6 +266,18 @@ def low_target_material(image):
     return mat
 
 
+def bake_ao(low, distance, samples, size=1024):
+    """Ambient occlusion baked on the low mesh (Cycles AO bake, world distance = the occlusion radius)."""
+    bpy.context.scene.world.light_settings.distance = distance
+    target = new_image("ao_raw", size)
+    low.data.materials.clear()
+    low.data.materials.append(low_target_material(target))
+    px = bake_to(low, target, "AO", samples=samples)
+    low.data.materials.clear()
+    bpy.data.images.remove(target)
+    return px
+
+
 def bake_roughness(low, size):
     me = low.data
     part = me.attributes["part"].data
@@ -316,12 +348,19 @@ def main():
     body.data.materials.clear()
     target = new_image("color_raw", 1024)
     body.data.materials.append(low_target_material(target))
-    color = bake_to(body, target, "EMIT", samples=24, selected=hi)
+    color = bake_to(body, target, "EMIT", samples=8, selected=hi)
+    body.data.materials.clear()
+    bpy.data.objects.remove(hi, do_unlink=True)
+    # large-form AO (the shipped-family method: baked on the low mesh with many samples) and a tight crevice AO
+    world = bpy.context.scene.world or bpy.data.worlds.new("World")
+    bpy.context.scene.world = world
+    ao_big = bake_ao(body, 0.75, 96)
+    ao_tight = bake_ao(body, 0.16, 96)
+    shade = (0.42 + 0.58 * ao_big[..., :1]) * (0.74 + 0.26 * ao_tight[..., :1])
+    color[..., :3] *= shade
     rgb = to_srgb(color[..., :3])
     color = np.concatenate([np.clip(rgb, 0, 1), np.ones_like(color[..., :1])], axis=-1)
     color_img = save_png("SS_Vampire_Default_Color", color, 1024)
-    body.data.materials.clear()
-    bpy.data.objects.remove(hi, do_unlink=True)
     rough_img = bake_roughness(body, 512)
     # eyes: saturated ember amber plates with a lighter centre (carved-light), baked flat from the low mesh
     eyes.data.materials.clear()

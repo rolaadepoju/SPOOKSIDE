@@ -37,6 +37,8 @@ smoothstep = r5.smoothstep
 HAIR_SWELL = 0.085
 REMESH = {k: v for k, v in r5.REMESH.items() if k != "collar"}
 REMESH["hands"] = (0.35, 3)  # the collar is a thin lofted shell: never voxelised
+REMESH["ears"] = (0.085, 24)  # POLISH: finer voxels + more smoothing, then decimated to EAR_TRIS (no flat panels)
+EAR_TRIS = 1500  # both ears
 
 
 # ---- shared helper: closed-profile loft with a material per profile segment ------------------------
@@ -57,57 +59,86 @@ def profile_loft(bm, rings, seg_mi):
 
 
 # ---- collar -------------------------------------------------------------------------------------------
+# POLISH: one continuous, THICK, soft rolled stand-up collar. It is a single closed shell that wraps the back and
+# sides of the neck (an arc, ends tapering into the shoulders). The height along the arc rises into 3 soft rounded
+# lobes (cos^2 bumps, so no edge and no plate), the wall is thick, and the lip ROLLS OUTWARD into a fat bulb. Teal
+# on the inside (and the first half of the roll), plum outside. It hugs the head instead of fanning out.
 
-CX, CY, ZC = 0.12, -0.2, 3.5
-LOBES = [  # centre angle (deg, 0 = front, 180 = back), half span (deg), height
-    (133.0, 24.0, 1.12),
-    (180.0, 26.0, 1.4),
-    (227.0, 24.0, 1.02),
+CX, CY, ZC = 0.12, -0.2, 3.3
+ARC = (78.0, 282.0)  # degrees, 0 = front, 180 = back
+LOBES = [  # centre angle (deg), half span (deg), height above ZC
+    (130.0, 38.0, 1.37),
+    (180.0, 40.0, 1.57),
+    (230.0, 38.0, 1.27),
 ]
+VALLEY_H = 0.83
+R0 = 0.84  # inner radius at the base
+FLARE = 0.5  # inner wall leans outward by this much at the top
 
 
 def collar_point(th, r, z):
     return Vector((CX + math.sin(th) * r, CY - math.cos(th) * r * 0.82, z))
 
 
+def _bump(deg):
+    bump = 0.0
+    for c, span, A in LOBES:
+        d = abs(deg - c)
+        if d < span:
+            bump = max(bump, (A - VALLEY_H) * math.cos(0.5 * math.pi * d / span) ** 2)
+    return bump
+
+
+def collar_height(deg):
+    # a small blur of the lobe profile: rounded valleys as well as rounded tops (no V notch, no point)
+    ws = ((-10.0, 1.0), (-5.0, 2.0), (0.0, 3.0), (5.0, 2.0), (10.0, 1.0))
+    bump = sum(w * _bump(deg + o) for o, w in ws) / sum(w for _, w in ws)
+    end = min(deg - ARC[0], ARC[1] - deg) / (ARC[1] - ARC[0])
+    taper = smoothstep(0.0, 0.16, end)
+    return (VALLEY_H + bump) * (0.42 + 0.58 * taper), 0.5 + 0.5 * taper
+
+
+def collar_profile(deg, NV=4):
+    """Closed (r, z) loop: inner wall up, the rolled lip over the top, the outer wall down. Returns loop, lip centre."""
+    h, tk = collar_height(deg)
+
+    def r_in(v):
+        return R0 + FLARE * v**1.4
+
+    def thick(v):
+        return (0.2 + 0.14 * v) * tk
+
+    def r_out(v):
+        return r_in(v) + thick(v) + 0.11 * smoothstep(0.5, 1.0, v) * tk
+
+    inner = [(r_in(k / NV), ZC + h * k / NV) for k in range(NV + 1)]
+    outer = [(r_out(1 - k / NV), ZC + h * (1 - k / NV)) for k in range(NV + 1)]
+    ri, ro = inner[-1][0], outer[0][0]
+    cr, cz = (ri + ro) / 2 + 0.02, ZC + h - 0.01
+    rr = (ro - ri) / 2
+    arc = [(cr - rr * math.cos(math.pi * k / 4), cz + rr * 0.95 * math.sin(math.pi * k / 4)) for k in range(1, 4)]
+    return inner + arc + outer, (cr, cz + rr * 0.95)
+
+
 def build_collar(P):
     bm = P["collar"]
-    NU, NV = 7, 4
-    for c_deg, span, H in LOBES:
-        rings = []
-        for iu in range(NU):
-            u = -1.0 + 2.0 * iu / (NU - 1)
-            h = 0.16 + (H - 0.16) * max(0.0, 1 - abs(u) ** 2.4) ** 0.7  # rounded tip, never pointed
-            th = math.radians(c_deg + u * span)
-            outer, inner = [], []
-            for iv in range(NV + 1):
-                v = iv / NV
-                r_out = 0.82 + 0.12 * v + 0.95 * v**1.5  # thin at the base, flaring out above the shoulders
-                t = 0.07 + 0.19 * smoothstep(0.6, 1.0, v)  # thin base, rolled thick lip
-                z = ZC + h * v
-                outer.append(collar_point(th, r_out, z))
-                inner.append(collar_point(th, r_out - t, z))
-            top_o, top_i = outer[-1], inner[-1]
-            rim = []
-            mid = (top_o + top_i) / 2
-            half = (top_o - top_i) / 2
-            for k in range(1, 4):  # rolled lip: a half round over the top
-                a = math.pi * k / 4
-                rim.append(mid + half * math.cos(a) + Vector((0, 0, 1)) * (half.length * 0.9 * math.sin(a)))
-            loop = outer + rim + list(reversed(inner))
-            rings.append(loop)
-        n_out, n_rim = NV + 1, 3
-        seg = [0] * (n_out - 1) + [0, 0, 1, 1] + [1] * (NV) + [0]
-        seg = seg[: len(rings[0])]
-        profile_loft(bm, rings, seg)
+    NU, NV = 34, 4
+    rings = []
+    for iu in range(NU):
+        deg = ARC[0] + (ARC[1] - ARC[0]) * iu / (NU - 1)
+        th = math.radians(deg)
+        loop, _ = collar_profile(deg, NV)
+        rings.append([collar_point(th, r, z) for r, z in loop])
+    seg = [1] * NV + [1, 1, 0, 0] + [0] * NV + [0]
+    profile_loft(bm, rings, seg)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     # the Curl: lobe 0 rolls its lip into ONE rounded spiral (rounded tip, never pointed)
-    c_deg, span, H = LOBES[0]
-    th = math.radians(c_deg + span * 0.5)
+    c_deg = LOBES[0][0] - 6.0
+    th = math.radians(c_deg)
+    _, (lr, lz) = collar_profile(c_deg, NV)
     u_t = Vector((math.cos(th), math.sin(th) * 0.82, 0)).normalized()
     rad = Vector((math.sin(th), -math.cos(th) * 0.82, 0)).normalized()
-    h_here = 0.16 + (H - 0.16) * max(0.0, 1 - 0.5**2.4) ** 0.7
-    r_lip = 0.82 + 0.12 + 0.95 - 0.1
-    base = collar_point(th, r_lip, ZC + h_here - 0.02)
+    base = collar_point(th, lr, lz - 0.05)
     offs = [(0.0, 0.0, 0.0), (0.2, 0.08, 0.14), (0.42, 0.18, 0.34), (0.5, 0.26, 0.62), (0.34, 0.3, 0.78), (0.18, 0.3, 0.62), (0.26, 0.3, 0.46)]
     path = [base + u_t * a + rad * b + Vector((0, 0, c)) for a, b, c in r5.spline(offs, 3)]
     r5.sweep(bm, path, lambda t: 0.15 * (1 - t) + 0.085, segs=8, mi=0)
@@ -297,6 +328,44 @@ def fix_outward(obj):
     bm.free()
 
 
+def relax(bm, iters, factor):
+    """Laplacian relax that pins the open boundary (hem, neckline, cuffs) and the corner-sharp trim, so the cloth
+    surface transitions blend without shrinking the silhouette."""
+    pinned = {v for v in bm.verts if any(e.is_boundary for e in v.link_edges)}
+    for _ in range(iters):
+        new = {}
+        for v in bm.verts:
+            if v in pinned or not v.link_edges:
+                continue
+            avg = sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges)
+            new[v] = v.co.lerp(avg, factor)
+        for v, co in new.items():
+            v.co = co
+
+
+def refine_ears(obj):
+    """The ears come out of the voxel remesh dense and smooth; decimate to the budget with the collapse (keeps the
+    silhouette, rib ridges and scalloped edge), then relax so the triangles blend into soft lobes."""
+    obj.data.calc_loop_triangles()
+    n = len(obj.data.loop_triangles)
+    dec = obj.modifiers.new("dec", "DECIMATE")
+    dec.decimate_type = "COLLAPSE"
+    dec.ratio = min(1.0, EAR_TRIS / n)
+    dec.use_collapse_triangulate = True
+    sm = obj.modifiers.new("smooth", "SMOOTH")
+    sm.factor = 0.5
+    sm.iterations = 3
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(obj.evaluated_get(dg))
+    obj.modifiers.clear()
+    old = obj.data
+    obj.data = me
+    bpy.data.meshes.remove(old)
+    me.materials.clear()
+    me.calc_loop_triangles()
+    print("  ears", n, "->", len(me.loop_triangles), "tris")
+
+
 def build():
     P = r5.Parts()
     r5.build_hair = build_hair  # r5.build_head calls build_hair: the shell is replaced by the curl only
@@ -314,12 +383,16 @@ def build():
             bm.free()
             continue
         mesh = bpy.data.meshes.new("V_" + part)
+        if part in ("coat", "cape"):
+            relax(bm, 3, 0.45)
         bm.to_mesh(mesh)
         bm.free()
         obj = bpy.data.objects.new("V_" + part, mesh)
         bpy.context.scene.collection.objects.link(obj)
         if part in REMESH:
             r5.remesh_part(obj, *REMESH[part])
+            if part == "ears":
+                refine_ears(obj)
         names = r5.PART_MATS[part]
         for mn in names:
             obj.data.materials.append(mats[mn])

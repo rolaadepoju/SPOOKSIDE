@@ -23,7 +23,7 @@
 
 | | |
 |---|---|
-| Triangles | **6,531** (Body 6,403, Eyes 128). The hypothesis is 6,000; the 9 percent overage buys the 3 ribbed bat ears, the face geometry kept exactly as round 5, the 3 collar lobes with a rolled lip and the sculpted coat. The validator limit is 8,000. |
+| Triangles | **7,413** (Body 7,285, Eyes 128) after the polish pass (v1: 6,531); the ears (1,500) and the continuous rolled collar. The validator limit is 8,000. |
 | Materials / textures | 2 materials: `M_Vampire_Default_Body` (Color 1024 and Roughness 512 give a `SurfaceAppearance`) and `M_Vampire_Default_Eyes` (256, emissive 1.5). Same set and sizes as the Werewolf. |
 | Bones | **22**: the 16 contract bones, unchanged, plus 6 `X_` bones (`X_Ear_L`, `X_Ear_R`, `X_Curl` under Head; `X_Cape_L`, `X_Cape_R`, `X_Cape_B` under UpperTorso). X depth 1. |
 | Weights | 21 body bone groups, at most 4 influences. Every leaf bone (Head, hands, feet, all 6 `X_`) carries geometry, so the importer cannot prune one (the Witch lesson). The FBX round-trip in background Blender gives 22 bones, 7 `_Att` sockets, UVs, both materials with their textures. |
@@ -100,11 +100,33 @@ Do not upload anything until a human confirms the importer's Upload checkbox on 
 4. Rebuild the KeyframeSequences from `SS_Vampire_Clips.json` (per frame: bone -> `[px, py, pz, qw, qx, qy, qz]`, the posed bone head in HumanoidRootPart rest space and the world rotation delta, the same convention as `export_studio_poses.py`), with the loop flags and markers from the same file; `SS_Vampire_Carry` is upper-body only.
 5. Run the Studio SkinValidator, the neutrality checks and the play-mode look. Expect the Blender carry gap (0.83) to be authoritative over the Studio bounding-box advisory.
 
+## Polish pass (v1.1): collar, ears, capelet, coat, bake, leg stretch
+
+Execution only; the approved concept is unchanged. Review sheets: `docs/art/vampire/review/polish/` (the top row of every `compare_*` sheet is before, the bottom row is after).
+
+- **Collar (`build_vampire.py`):** the three thin flat lobes (a fan of plates) are replaced by ONE continuous thick rolled stand-up collar, a single closed shell wrapping the back and sides of the neck. The height along the arc rises into 3 soft rounded lobes (blurred cos^2 bumps: rounded tops and rounded valleys, no V notch), the wall is 0.2 to 0.34 thick, the lip rolls outward into a fat bulb, teal inside and on the first half of the roll. It hugs the head (flare 0.5, was 1.1) and its base sits on the capelet top (ZC 3.3). The one rounded Curl stays. The capelet is a separate drape below it.
+- **Ears:** the voxel remesh is finer (0.085, was 0.17) with 24 smoothing iterations, then decimated to 1,500 triangles (`refine_ears`) and relaxed: the flat panels are gone; the outward droop, the 3 rib ridges and the scalloped trailing edge are kept, and the silhouette stays strong at 64 px (`silhouettes_64px_x4.png`).
+- **Coat and capelet:** a boundary-pinned Laplacian relax (3 passes, 0.45) smooths the surface transitions without shrinking the hem or the scallops; the 5 scallops and the amber trim are unchanged. The capelet geometry is unchanged (its lining band is already a constant offset); its rig weights now use a broad plateau so the lobes flare as rounded wings, and the Bat Burst wing flare is smaller (50 degrees at most, was 108) so the lining no longer tears into teal shards.
+- **Bake (`bake_vampire.py`):** the shipped-family method. The hi-res (2x Catmull-Clark, 65k polygons) emission bake carries the painted regions, a large-form vertical gradient, painted cavity and warm edge light from pointiness, cool undersides, a broad hue and value drift, soft vertical brush strokes on the cloth, and a warm amber-rose flush around the eyes with a plum socket under them. The AO is now baked SEPARATELY on the low mesh with 96 samples (large form 0.75 plus a tight crevice 0.16) and multiplied in, like the Witch and the Skeleton; the per-sample AO node of v1 caused the dark ray specks on the collar tips and the noisy patches. Roughness and eyes are unchanged.
+- **Triangles:** **7,413** (Body 7,285, Eyes 128), validator limit 8,000, was 6,531. The growth (+882) is the ears (964 to 1,500, no more panels) and the thicker continuous collar (898 to about 1,250); everything else is within a few triangles.
+- **Validator:** `validate_skin.py` RESULT PASS (22 bones, 7 sockets, carry gap 0.83).
+- **Carry clearance** (`carry_clearance.py`, `carry_clearance.png`): rest 0.83, idle 0.76 and 0.88, carry 1.15 and 1.28, run 0.74 and 0.76, Bat Burst key poses 1.40, 1.80, 2.33 and 1.30. The minimum is 0.74 (rule: rest at least 0.5).
+
+### Bat Burst leg stretch: root cause
+
+Measured by `tools/blender/vampire/leg_stretch.py` on every frame of BatBurst, BatBurstHop2, Run, CarryRun and Select (bone-segment length, longest leg-mesh edge, ankle-to-hip tube length, and how far the legs stick out below the coat hem, each against rest):
+
+- **The bones never stretched.** Leg bone segment lengths stay at 1.000 in every frame; there is no bone scale and no IK or constraint. The deformed leg tube length stayed within 1.25 of rest.
+- **Root cause 1, the long shoe.** The Vampire's shoe is about 3 studs long (sole plus toe curl) and points forward at rest. The Bat Burst poses pitch the root 38 to 62 degrees, and the old leg poses were ABSOLUTE straight-out directions (`legs((0.12, 0.7, -0.7), (0.05, 0.9, -0.43))`), so the shin pitched back and the foot, a child of the shin, rotated until the shoe lined up with the leg: leg plus shoe formed one 2.5+ stud black stalk, and the legs showed 1.9 times the rest length below the hem. The poses are now deltas that keep the legs folded with the body, and each burst pose dorsiflexes the foot (`fl=D(-22 .. -36)`) so the shoe curls back instead of extending the leg.
+- **Root cause 2, skin shear at the joints.** The old leg weights ramped over 0.25 studs at the knee and at the ankle, so a bent knee stretched the tube: the longest leg edge reached 1.63 times rest. The weights now follow the hip-knee-ankle polyline with wide overlaps, the hidden thigh top shares with the LowerTorso, and the coat hem follows the legs by 0.28 instead of 0.6. The Run key poses also bend the knee less (the old rear-leg tuck was a 72 degree bend) and swing the thigh a little less.
+- **Result (max over all frames of the five clips):** longest leg-mesh edge ratio **1.63 before, 1.33 after** (BatBurst 1.63 to 1.33, Hop2 1.53 to 1.31, Run and CarryRun 1.59 to 1.29, Select 1.00); bone segments 1.000 before and after; Bat Burst hem exposure 1.89 times rest before, at most 1.00 after; Run exposure is unchanged at about 2.1 times rest (the gait swing carries the rigid legs out from under the hem; no stretch).
+- **Fixed in the rig and the animation**, not with particles. `SS_Vampire_Clips.json` was re-sampled; per-frame numbers are in `docs/art/vampire/review/polish/legs_before.txt` and `legs_after.txt`.
+
 ## Known weaknesses and open items
 
-- Texture finish is a notch below the Werewolf and Witch (see the M2 assessment); it needs a hand-paint pass on the UV.
-- The collar lobe tops are a little flat-cut from the front, and the Curl lobe can be read from behind only.
-- The leg stubs show as stretched tubes in extreme crouch and flight poses; the coat hides them at rest.
+- Texture finish is much closer to the Werewolf and Witch but still procedural: the coat is a dark mass with less painted variety than the fur, and the ear membrane keeps a soft grey smear; a hand-paint pass on the UV would finish it.
+- The capelet front lobes can still show a small teal point at the hem in the deepest Bat Burst flare frames (much smaller than before).
+- Run leg exposure (the gait swing) is unchanged.
 - Legs and arms rotate about mesh joints that differ from the bone joints: correct in Blender, UNPROVEN under Roblox animation playback.
-- Triangle count is 9 percent over the 6,000 hypothesis (6,531), under the 8,000 validator limit.
+- Triangle count is 7,413, under the 8,000 validator limit.
 - The Bat Burst telegraph VFX (bat puff, trail, ready ring) and the eye brighten are presentation code, not part of this art.

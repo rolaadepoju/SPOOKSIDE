@@ -143,8 +143,9 @@ def seg_t(p, a, b):
 def torso_weights(p):
     u = smoothstep(2.3, 2.9, p.z)
     w = {"UpperTorso": u, "LowerTorso": 1 - u}
-    if p.z < 1.7:
-        lw = 0.6 * smoothstep(1.7, 1.0, p.z) * min(1.0, abs(p.x) / 0.6)
+    if p.z < 1.5:
+        # POLISH: the hem follows the legs only a little (it was 0.6 from z 1.7: the hem dragged when a thigh swung)
+        lw = 0.28 * smoothstep(1.5, 1.0, p.z) * min(1.0, abs(p.x) / 0.6)
         leg = "LeftUpperLeg" if p.x > 0 else "RightUpperLeg"
         w = {k: v * (1 - lw) for k, v in w.items()}
         w[leg] = lw
@@ -164,11 +165,20 @@ def arm_weights(p, side):
 
 
 def leg_weights(p):
+    """POLISH: weights by position along the hip-knee-ankle polyline with WIDE overlaps (the old z ramps 0.95-1.2 and
+    0.75-0.5 were so short that a bent knee sheared the tube: edges stretched to 1.6x), the hidden thigh top shares
+    with the LowerTorso, and everything in front of the ankle (the shoe) is the Foot."""
     s_ = "Left" if p.x > 0 else "Right"
-    f = smoothstep(0.75, 0.5, p.z)
-    u = smoothstep(0.95, 1.2, p.z)
-    lo = max(0.0, 1 - u - f)
-    return {s_ + "UpperLeg": u, s_ + "LowerLeg": lo, s_ + "Foot": f}
+    hip, knee = MESH_SEG[s_ + "UpperLeg"]
+    knee2, ank = MESH_SEG[s_ + "LowerLeg"]
+    t1, d1 = seg_t(p, hip, knee)
+    t2, d2 = seg_t(p, knee2, ank)
+    s = t1 * 0.5 if d1 <= d2 else 0.5 + t2 * 0.5
+    up = 1 - smoothstep(0.1, 0.9, s)
+    f = max(smoothstep(0.9, 0.4, p.z), smoothstep(0.1, -0.4, p.y))
+    top = 0.55 * smoothstep(1.25, 1.6, p.z)
+    w = {s_ + "UpperLeg": up * (1 - f) * (1 - top), s_ + "LowerLeg": (1 - up) * (1 - f), s_ + "Foot": f, "LowerTorso": up * (1 - f) * top}
+    return w
 
 
 def part_weights(name, mi, p, cls, side):
@@ -197,7 +207,9 @@ def part_weights(name, mi, p, cls, side):
         th = math.atan2(v.x, -(v.y - r5.coat_at(p.z)[0] + 0.12) / 0.9) % math.tau
         f = smoothstep(2.9, 1.7, p.z)
         best = max(CAPE_TH, key=lambda k: r5.lobe_fn(th - CAPE_TH[k] + math.pi))
-        lw = f * min(1.0, r5.lobe_fn(th - CAPE_TH[best] + math.pi) * 1.4)
+        # POLISH: a broad plateau with soft falloff (was lobe*1.4: a narrow ridge that tore into teal spikes when the
+        # lobes flared like wings)
+        lw = f * smoothstep(0.05, 0.75, r5.lobe_fn(th - CAPE_TH[best] + math.pi))
         w = {"UpperTorso": 1 - lw, best: lw}
         return w
     if name == "ink":
@@ -255,7 +267,7 @@ def weight_body(body):
         a, b = e.vertices
         nb[a].append(b)
         nb[b].append(a)
-    for _ in range(2):
+    for _ in range(3):
         new = []
         for i, own in enumerate(weights):
             acc = {k: x * 0.6 for k, x in own.items()}
