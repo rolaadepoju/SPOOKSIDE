@@ -7,6 +7,7 @@ local Expect = require(script.Parent.Expect)
 
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local LaunchCatalogPricing = require(Shared.Economy.LaunchCatalogPricing)
+local SkinTemplates = require(Shared.Catalog.SkinTemplates)
 
 local function fresh(): LaunchCatalog.Definition
 	return LaunchCatalog.seed()
@@ -100,15 +101,56 @@ return {
 		Expect.truthy(LaunchCatalog.get(LaunchCatalog.DEFAULT, "title_gravedigger"))
 	end,
 
-	["art is PLANNED with no asset ids (but the Vampire's real emote, whose clip is built)"] = function()
+	["art is PLANNED with no asset ids, except the real Vampire emote and the authored skins"] = function()
+		local authored = { vampire_skin_alt = true, vampire_skin_premium = true }
 		for _, item in LaunchCatalog.DEFAULT.items do
-			Expect.equal(
-				item.art,
-				if item.id == "vampire_emote_coin" then "FINAL" else "PLANNED",
-				item.id
-			)
-			Expect.equal(item.previewRef, nil)
+			if authored[item.id] then
+				Expect.equal(item.art, "AUTHORED", item.id)
+				Expect.equal(item.kind, "skin", item.id)
+				-- a template key (Catalog/SkinTemplates' rule), never an uploaded asset id
+				Expect.equal(item.previewRef, SkinTemplates.templateName(item.id), item.id)
+				Expect.falsy(string.find(item.previewRef :: string, "%d%d%d%d%d"), item.id)
+				Expect.falsy(string.find(item.previewRef :: string, "rbxasset", 1, true), item.id)
+			elseif item.id == "vampire_emote_coin" then
+				Expect.equal(item.art, "FINAL", item.id)
+				Expect.equal(item.previewRef, nil, item.id)
+			else
+				Expect.equal(item.art, "PLANNED", item.id)
+				Expect.equal(item.previewRef, nil, item.id)
+			end
 		end
+	end,
+
+	["the first two real Vampire skins: Velvet Moth (Coins) and Curtain Call (Robux, no live product)"] = function()
+		local alt = LaunchCatalog.get(LaunchCatalog.DEFAULT, "vampire_skin_alt")
+		local premium = LaunchCatalog.get(LaunchCatalog.DEFAULT, "vampire_skin_premium")
+		Expect.truthy(alt and premium)
+		Expect.equal((alt :: any).displayName, "Velvet Moth")
+		Expect.equal((alt :: any).previewRef, "SS_Vampire_Skin_Alt_FBX")
+		Expect.truthy(table.find((alt :: any).acquisition, "COINS") ~= nil)
+		Expect.truthy((alt :: any).crateEligible)
+		Expect.equal((premium :: any).displayName, "Curtain Call")
+		Expect.equal((premium :: any).previewRef, "SS_Vampire_Skin_Premium_FBX")
+		Expect.equal((premium :: any).robux.productId, 0, "live paid products are not authorized")
+		Expect.falsy((premium :: any).crateEligible)
+		Expect.equal((premium :: any).coins, nil)
+		-- every other monster still carries its planned stubs
+		Expect.equal(
+			(LaunchCatalog.get(LaunchCatalog.DEFAULT, "witch_skin_alt") :: any).displayName,
+			"Witch Alternate Skin"
+		)
+	end,
+
+	["an AUTHORED item cannot carry an asset id or be anything but a skin"] = function()
+		local def = fresh()
+		find(def, "vampire_skin_alt").previewRef = "rbxassetid://123456789"
+		rejects(def, "AUTHORED item has no asset id")
+		def = fresh()
+		find(def, "vampire_skin_premium").previewRef = "SS_Vampire_12345678"
+		rejects(def, "AUTHORED item has no asset id")
+		def = fresh()
+		find(def, "vampire_emote_coin").art = "AUTHORED"
+		rejects(def, "only skins have authored Blender art")
 	end,
 
 	["rejects a Mastery item with a price or crate eligibility"] = function()

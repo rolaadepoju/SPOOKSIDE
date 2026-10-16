@@ -79,8 +79,11 @@ export type Item = {
 	robux: RobuxOffer?, -- direct Robux offer (needs ROBUX)
 	candle: number?, -- Mastery candle 1-10 that earns it (needs MASTERY)
 	crateEligible: boolean,
-	art: "PLANNED" | "IN_PROGRESS" | "FINAL",
-	previewRef: string?, -- a planned preview key; never an asset id while art is PLANNED
+	-- PLANNED: data only. AUTHORED: the art exists in Blender (source, FBX and textures are in the
+	-- repo) but is NOT uploaded to Roblox yet, so there are no asset ids. IN_PROGRESS: uploaded and
+	-- being integrated. FINAL: shipped.
+	art: "PLANNED" | "AUTHORED" | "IN_PROGRESS" | "FINAL",
+	previewRef: string?, -- a preview/template key; never an asset id while art is PLANNED or AUTHORED
 }
 
 export type MonsterEntry = {
@@ -537,13 +540,16 @@ function LaunchCatalog.validate(def: Definition): { string }
 		end
 
 		-- Art status: a planned item carries no asset id.
-		if item.art == "PLANNED" and item.previewRef ~= nil then
+		if (item.art == "PLANNED" or item.art == "AUTHORED") and item.previewRef ~= nil then
 			if
 				string.find(item.previewRef, "rbxasset", 1, true)
 				or string.match(item.previewRef, "%d%d%d%d%d")
 			then
-				bad(label .. ": a PLANNED item has no asset id")
+				bad(label .. ": a " .. item.art .. " item has no asset id")
 			end
+		end
+		if item.art == "AUTHORED" and item.kind ~= "skin" then
+			bad(label .. ": only skins have authored Blender art so far")
 		end
 	end
 	return problems
@@ -620,6 +626,26 @@ local REAL_EMOTES: { [string]: { name: string, art: "PLANNED" | "IN_PROGRESS" | 
 	vampire = { name = "Cape Flourish", art = "FINAL" }, -- uploaded (RolaWorks) and seen in the Hub, 2026-10-16
 }
 
+-- Monsters whose two launch skins already exist as Blender art (docs/art/vampire/skins/README.md).
+-- The template keys name the MonsterSkins template to assemble after the lead uploads the files
+-- (Catalog/SkinTemplates.templateName of the item id, the one naming rule); never asset ids.
+local AUTHORED_SKINS: {
+	[string]: {
+		altName: string,
+		altTemplate: string,
+		premiumName: string,
+		premiumTemplate: string,
+	},
+} =
+	{
+		vampire = {
+			altName = "Velvet Moth",
+			altTemplate = "SS_Vampire_Skin_Alt_FBX",
+			premiumName = "Curtain Call",
+			premiumTemplate = "SS_Vampire_Skin_Premium_FBX",
+		},
+	}
+
 local function coinsFor(kind: Kind): number
 	return (LaunchCatalogPricing.COSMETIC_COINS :: any)[SEED_POINT_OF[kind]]
 end
@@ -644,6 +670,7 @@ local function seed(): Definition
 
 	for _, monsterId in LaunchCatalog.monsterIds() do
 		local name = MONSTER_NAMES[monsterId]
+		local authored = AUTHORED_SKINS[monsterId]
 		for _, rung in LADDER do
 			add({
 				id = monsterId .. "_" .. rung.suffix,
@@ -680,23 +707,26 @@ local function seed(): Definition
 			kind = "skin",
 			scope = "MONSTER_SPECIFIC",
 			monsterId = monsterId,
-			displayName = name .. " Alternate Skin",
+			displayName = if authored then authored.altName else name .. " Alternate Skin",
 			acquisition = { "COINS", "CRATE" },
 			coins = coinsFor("skin"),
 			crateEligible = true,
-			art = "PLANNED",
+			art = if authored then "AUTHORED" else "PLANNED",
+			previewRef = if authored then authored.altTemplate else nil,
 		})
 		-- One premium (Robux) concept per monster: a cosmetic skin, never power. productId 0.
+		-- TODO(live products): productId stays 0 until the owner approves the live Robux product.
 		add({
 			id = monsterId .. "_skin_premium",
 			kind = "skin",
 			scope = "MONSTER_SPECIFIC",
 			monsterId = monsterId,
-			displayName = name .. " Premium Skin",
+			displayName = if authored then authored.premiumName else name .. " Premium Skin",
 			acquisition = { "ROBUX" },
 			robux = { productId = 0, price = 399 },
 			crateEligible = false,
-			art = "PLANNED",
+			art = if authored then "AUTHORED" else "PLANNED",
+			previewRef = if authored then authored.premiumTemplate else nil,
 		})
 	end
 

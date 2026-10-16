@@ -175,3 +175,7 @@ Status words: IMPLEMENTED and headless-tested; **NOT YET VERIFIED in Studio** (t
 **Art gaps (TEMP, marked `TempArt`).** The door, candle, lock bar and interior are the Blender YardKit pieces (published to `ReplicatedStorage.UnlockKit` by `Systems/UnlockKitSystem` in Hub places); the Vampire has NO door of its own, so it uses `YARD_Door_Witch` as a stand-in: a `YARD_Door_Vampire` is the first Blender need. Greybox in the room: the stone wall, sky and moon, the foreground posts and rail, the bats, the dust, the candle flames and halos (the stage draws its own flames over the kit candles), the room floor and light spill. Final production needs Blender models for the wall/house, the posts, the bats and a Vampire door. The name has no drawn lettering (`monster_vampire` in `Shared/UX/Lettering`), so it shows in the TEMP display face.
 
 **Audio.** Cues used (all existing): lock `Yard_DoorWake` (silent: no door master), candles `Mastery_CandleLit`, door `Yard_DoorOpen` (silent: no heavy wood master), silhouette `Yard_Bell`, flourish `Ability_Werewolf` (the Bat Burst air rush), title `UI_Paper_Open`, stamp `UI_Stamp`, actions `Roster_Unlock`. Gaps: a latch/lock release, a heavy door, bat wings, capelet cloth.
+
+## Skin variants (2026-10-16)
+
+The first two cosmetics, Velvet Moth (Coin) and Curtain Call (Premium, with a monocle and bow accessory), are AUTHORED in Blender, not uploaded: see `docs/art/vampire/skins/README.md`.
