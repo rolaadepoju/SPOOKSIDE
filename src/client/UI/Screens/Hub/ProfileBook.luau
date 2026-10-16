@@ -44,11 +44,23 @@ local LIFT = 6 -- the open bookmark rises this far
 
 export type Book = { holder: Frame, close: TextButton }
 
-type Halves = { left: Frame, right: Frame, readable: (number) -> number }
+type Halves = {
+	left: Frame,
+	right: Frame,
+	readable: (number) -> number,
+	spread: boolean, -- facing pages (false: one scrolling column)
+	minHeight: number, -- the visible page height: spread halves are at least this tall
+	vAlign: Enum.VerticalAlignment, -- Center on a spread so content sits mid-page, Top in a column
+}
 
-local function list(parent: Instance, gap: number, align: Enum.HorizontalAlignment?): UIListLayout
+local function list(
+	parent: Instance,
+	gap: number,
+	align: Enum.HorizontalAlignment?,
+	vAlign: Enum.VerticalAlignment?
+): UIListLayout
 	local layout = Pieces.list(parent, gap, false, align)
-	layout.VerticalAlignment = Enum.VerticalAlignment.Top
+	layout.VerticalAlignment = vAlign or Enum.VerticalAlignment.Top
 	return layout
 end
 
@@ -97,16 +109,19 @@ end
 local function keeperPage(halves: Halves, view: ProfileBookView.Book)
 	local readable = halves.readable
 	local keeper = view.keeper
-	list(halves.left, 10, Enum.HorizontalAlignment.Center)
-	list(halves.right, 10)
+	list(halves.left, 10, Enum.HorizontalAlignment.Center, halves.vAlign)
+	list(halves.right, 12, nil, halves.vAlign)
 	if not keeper then
 		note(halves.left, "Opening your book…", 1, readable)
 		return
 	end
+	-- On a spread the photo grows with the page (270 to 360 tall) so the left page is not a small
+	-- picture floating in empty paper.
+	local photoH = if halves.spread then math.clamp(halves.minHeight * 0.58, 270, 360) else 270
 	local slot = Instance.new("Frame")
 	slot.Name = "PhotoSlot"
 	slot.BackgroundTransparency = 1
-	slot.Size = UDim2.fromOffset(230, 270)
+	slot.Size = UDim2.fromOffset(math.floor(photoH * 0.85), photoH)
 	slot.LayoutOrder = 1
 	slot.Parent = halves.left
 	local photo = Shapes.new({
@@ -216,14 +231,80 @@ local function keeperPage(halves: Halves, view: ProfileBookView.Book)
 	if keeper.favorite then
 		note(halves.right, keeper.favorite, 6, readable)
 	end
+
+	-- The collection headline: how much of the launch roster and its candles are yours.
+	local collection = view.collection
+	local heads = Instance.new("Frame")
+	heads.Name = "Collection"
+	heads.BackgroundTransparency = 1
+	heads.Size = UDim2.new(1, 0, 0, 124)
+	heads.LayoutOrder = 7
+	heads.Parent = halves.right
+	local cells = Instance.new("UIGridLayout")
+	cells.CellSize = UDim2.new(0.5, -7, 1, -6)
+	cells.CellPadding = UDim2.fromOffset(14, 0)
+	cells.SortOrder = Enum.SortOrder.LayoutOrder
+	cells.VerticalAlignment = Enum.VerticalAlignment.Center
+	cells.Parent = heads
+	local heading = {
+		{ name = "Roster", label = "Roster", value = collection.rosterText, unit = "Monsters" },
+		{ name = "Mastery", label = "Mastery", value = collection.candleText, unit = "Candles" },
+	}
+	for index, head in heading do
+		local slip = Shapes.new({
+			kind = "slip",
+			material = "paperRaised",
+			parent = heads,
+			name = head.name,
+			plate = "s",
+			padding = 8,
+			order = index,
+			tilt = if index == 1 then -1 else 1,
+		})
+		Type.label({
+			parent = slip.content,
+			text = string.upper(head.label),
+			role = Theme.type.kicker,
+			size = readable(Theme.type.kicker.size),
+			color = Theme.text.onPaperSecondary,
+			align = Enum.TextXAlignment.Center,
+			box = UDim2.fromScale(1, 0.24),
+			scaled = true,
+			name = "Label",
+		})
+		Type.label({
+			parent = slip.content,
+			text = head.value,
+			role = Theme.type.score,
+			size = readable(36),
+			color = Theme.text.onPaper,
+			align = Enum.TextXAlignment.Center,
+			box = UDim2.fromScale(1, 0.46),
+			position = UDim2.fromScale(0, 0.24),
+			scaled = true,
+			name = "Value",
+		})
+		Type.label({
+			parent = slip.content,
+			text = string.upper(head.unit),
+			role = Theme.type.kicker,
+			size = readable(Theme.type.kicker.size),
+			color = Theme.text.onPaperSecondary,
+			align = Enum.TextXAlignment.Center,
+			box = UDim2.fromScale(1, 0.24),
+			position = UDim2.fromScale(0, 0.72),
+			scaled = true,
+			name = "Unit",
+		})
+	end
 end
 
 -- Record: four tally slips and the last haunts.
 local function recordPage(halves: Halves, view: ProfileBookView.Book)
 	local readable = halves.readable
 	local record = view.record
-	list(halves.left, 10)
-	list(halves.right, 8)
+	list(halves.left, 10, nil, halves.vAlign)
+	list(halves.right, 8, nil, halves.vAlign)
 	kicker(halves.left, "The Keep record", 0, readable)
 	if #record.stats > 0 then
 		local grid = Instance.new("Frame")
@@ -328,8 +409,15 @@ end
 local function candlesPage(halves: Halves, view: ProfileBookView.Book)
 	local readable = halves.readable
 	local candles = view.candles
-	list(halves.left, 12)
-	list(halves.right, 12)
+	-- Few monsters on a tall spread: open the rows up (to 56px apart) instead of leaving the
+	-- lower half of each page bare.
+	local perPage = math.max(1, math.ceil(#candles.rows / 2))
+	local gap = 12
+	if halves.spread then
+		gap = math.clamp(math.floor((halves.minHeight - 80 - perPage * 112) / perPage), 12, 56)
+	end
+	list(halves.left, gap, nil, halves.vAlign)
+	list(halves.right, gap, nil, halves.vAlign)
 	for index, row in candles.rows do
 		local half = if index <= math.ceil(#candles.rows / 2) then halves.left else halves.right
 		local entry = Instance.new("Frame")
@@ -513,6 +601,8 @@ function ProfileBook.open(
 		if pageHolder then
 			pageHolder:Destroy()
 		end
+		-- The paper's inner height (the plate and its padding take the rest of the page rect).
+		local minHeight = math.max(240, l.page.h - 80)
 		local scroll = Instance.new("ScrollingFrame")
 		scroll.Name = "Spread_" .. id
 		scroll.BackgroundTransparency = 1
@@ -534,8 +624,10 @@ function ProfileBook.open(
 		right.BackgroundTransparency = 1
 		if l.spread then
 			-- Facing pages either side of the gutter.
-			left.Size = UDim2.new(0.5, -24, 0, 0)
-			right.Size = UDim2.new(0.5, -24, 0, 0)
+			-- At least a page tall (and growing past it, scrolling): the list layouts centre
+			-- their content in that height.
+			left.Size = UDim2.new(0.5, -24, 0, minHeight)
+			right.Size = UDim2.new(0.5, -24, 0, minHeight)
 			right.Position = UDim2.new(0.5, 24, 0, 0)
 		else
 			list(scroll, 18)
@@ -549,7 +641,14 @@ function ProfileBook.open(
 		left.Parent = scroll
 		right.Parent = scroll
 		gutter.Visible = l.spread
-		BUILDERS[id]({ left = left, right = right, readable = readableFor }, view)
+		BUILDERS[id]({
+			left = left,
+			right = right,
+			readable = readableFor,
+			spread = l.spread,
+			minHeight = minHeight,
+			vAlign = if l.spread then Enum.VerticalAlignment.Center else Enum.VerticalAlignment.Top,
+		}, view)
 		Motion.pageTurn(scroll, direction)
 	end
 
