@@ -1,0 +1,20 @@
+{
+  "schema": "spookside-asset-ownership-v1",
+  "asset": "UnlockDoors",
+  "template": "assets/yard/UnlockDoors.rbxmx",
+  "source": "art/export/yard/YARD_Door_Vampire.fbx (tools/blender/yard/build_yard_door_vampire.py; the export folder is gitignored, rebuild with the script)",
+  "uploaded": "2026-10-16 via the Studio 3D Importer, Upload ON, Creator RolaWorks; Frame/Leaf + Hinge attachment assembled in Studio, saved as XML",
+  "owner": {
+    "name": "RolaWorks",
+    "groupId": 446344096
+  },
+  "verified": "MarketplaceService:GetProductInfo 2026-10-16: 2 meshes (4), 3 images (1), 1 TexturePack (63), all CreatorTargetId 446344096",
+  "meshIds": [
+    128572313949062,
+    81125807236758,
+    89709876575317,
+    136530612376296,
+    76862899805573,
+    137473002521725
+  ]
+}

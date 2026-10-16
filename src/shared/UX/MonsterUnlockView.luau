@@ -236,7 +236,9 @@ local DEFAULT_PERSONALITY: Personality = table.freeze({
 -- (bats shift above the lintel, the candle flames dip toward it).
 local VAMPIRE: { [string]: any } = {
 	door = table.freeze({
-		asset = "YARD_Door_Witch", -- stand-in: no YARD_Door_Vampire is authored yet
+		-- The Vampire's own door (Blender, RolaWorks; ServerStorage.UnlockDoors). Its bat-wing
+		-- lintel reads mirrored from the Blender render (the import kept Blender's X); cosmetic.
+		asset = "YARD_Door_Vampire",
 		leafTint = v(52, 30, 66), -- plum, for the TEMP leaf only
 		swingDegrees = 96,
 		spill = v(255, 168, 92), -- the same candle amber as every Yard door

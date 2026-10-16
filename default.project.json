@@ -79,6 +79,9 @@
       },
       "HubKit": {
         "$path": "assets/hub/kit"
+      },
+      "UnlockDoors": {
+        "$path": "assets/yard/UnlockDoors.rbxmx"
       }
     },
     "TextChatService": {

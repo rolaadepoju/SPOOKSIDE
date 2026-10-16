@@ -15,6 +15,9 @@ local PlatformSystem = require(script.Parent.PlatformSystem)
 local UnlockKitSystem = {}
 
 UnlockKitSystem.SOURCE = "YardKit" -- ServerStorage
+-- Monster doors authored after the Yard kit was assembled (assets/yard/UnlockDoors.rbxmx), e.g.
+-- YARD_Door_Vampire; a door here wins over one of the same name in the YardKit.
+UnlockKitSystem.EXTRA_SOURCE = "UnlockDoors" -- ServerStorage
 UnlockKitSystem.TARGET = "UnlockKit" -- ReplicatedStorage
 
 function UnlockKitSystem.start()
@@ -25,16 +28,26 @@ function UnlockKitSystem.start()
 		return
 	end
 	local source = ServerStorage:FindFirstChild(UnlockKitSystem.SOURCE)
-	if not source then
+	local extra = ServerStorage:FindFirstChild(UnlockKitSystem.EXTRA_SOURCE)
+	if not source and not extra then
 		return
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = UnlockKitSystem.TARGET
 	local count = 0
-	for _, child in source:GetChildren() do
-		if child:IsA("Model") and MonsterUnlockView.kitIncludes(child.Name) then
-			child:Clone().Parent = folder
-			count += 1
+	for _, from in { extra, source } do
+		if not from then
+			continue
+		end
+		for _, child in from:GetChildren() do
+			if
+				child:IsA("Model")
+				and MonsterUnlockView.kitIncludes(child.Name)
+				and not folder:FindFirstChild(child.Name)
+			then
+				child:Clone().Parent = folder
+				count += 1
+			end
 		end
 	end
 	if count > 0 then

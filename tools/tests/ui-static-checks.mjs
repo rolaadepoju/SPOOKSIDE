@@ -569,6 +569,19 @@ for (const name of DENSE) {
 	}
 }
 
+// Unlock doors ownership (assets/yard/unlock_doors_assets.json), the same rule as the kits below.
+{
+	const kitPath = join(root, "assets/yard/UnlockDoors.rbxmx");
+	const manifestPath = join(root, "assets/yard/unlock_doors_assets.json");
+	if (existsSync(kitPath)) {
+		const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+		if (!manifest.owner || manifest.owner.groupId !== 446344096) fail(manifestPath, "owner must be RolaWorks (446344096)");
+		const listed = new Set((manifest.meshIds ?? []).map(String));
+		const ids = new Set([...readFileSync(kitPath, "utf8").matchAll(/rbxassetid:\/\/(\d+)/g)].map((m) => m[1]));
+		for (const id of ids) if (!listed.has(id)) fail("assets/yard/UnlockDoors.rbxmx", `asset ${id} is not in unlock_doors_assets.json`);
+	}
+}
+
 // Crate kit asset ownership (assets/crate/crate_kit_assets.json): every asset id CrateKit.rbxmx
 // references must be listed there, and the manifest must name RolaWorks as the owner.
 {

@@ -84,6 +84,9 @@
       },
       "YardKit": {
         "$path": "assets/yard/YardKit.rbxmx"
+      },
+      "UnlockDoors": {
+        "$path": "assets/yard/UnlockDoors.rbxmx"
       }
     }
   }
