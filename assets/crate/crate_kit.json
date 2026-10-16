@@ -5,7 +5,7 @@
   "design": "docs/design/CRATE_REVEAL.md",
   "builder": "tools/blender/crate/trunk.py",
   "source": "art/blender/crate/CrateTrunk.blend",
-  "uploaded": false,
+  "uploaded": "2026-10-16 under RolaWorks (meshes in assets/crate/crate_kit_assets.json; assembled kit assets/crate/CrateKit.rbxmx)",
   "meshIds": null,
   "material": "M_CS_Kit2: the imported CS_KitAtlas2 SurfaceAppearance (EmissiveTint 255/136/36) on every part except the plain parts (CRATE_Trunk_Glow, CRATE_Trunk_SeamGlow, CRATE_Trunk_Flames), which stay material-free and are tinted/Neon by the code. Nothing new to upload but the meshes.",
   "axes": "Roblox model space from the piece pivot: X, Y up, Z; the front (the camera side) is -Z. Import the FBX with 'Set Pivot to Scene Origin' and keep every MeshPart name; each sub-part's mesh origin is its swing pivot (originFromPivot). Blender (x, y, z) maps to Roblox (-x, z, y).",

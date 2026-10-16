@@ -38,8 +38,9 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - [[MONSTER_AND_ATTACK_EXPANSION]]: MonsterCatalog, AttackCatalog, loadout, shared presentation base
 - [[PLAYER_DATA_AND_PROGRESSION]]: profile schema, migrations, reward ledger, stats, reward matrix
 - [[ECONOMY]]: currencies, reward sources, sinks, Mastery, attacks, Battle Pass, challenges, anti-farm, live tuning; simulated results in [BALANCE_REPORT](balance/BALANCE_REPORT.md); monetization groundwork (docs only, nothing live): [MONETIZATION_GROUNDWORK](architecture/MONETIZATION_GROUNDWORK.md)
-- [LAUNCH_STORE](architecture/LAUNCH_STORE.md): server-authoritative launch store, ownership, cosmetics, crate core and Robux receipt architecture (schema v4; flags `launchStore` and `launchReceipts` OFF; no UI, no real products)
-- [CRATE_REVEAL](design/CRATE_REVEAL.md): the physical Wardrobe Trunk crate reveal (beats, Reduced Motion, Skip, duplicate-protection words, Blender trunk contract and upload checklist; prototype, not yet played in Studio)
+- [LAUNCH_STORE](architecture/LAUNCH_STORE.md): server-authoritative launch store, ownership, cosmetics, crate core and Robux receipt architecture (schema v4; flags `launchStore` and `launchReceipts` and `devStore` OFF pending the owner; receipts and a real crate opening passed in Studio private dev; shop UI is [SHOP_V2_RUNTIME](ui/SHOP_V2_RUNTIME.md))
+- [CRATE_REVEAL](design/CRATE_REVEAL.md): the physical Wardrobe Trunk crate reveal (beats, Reduced Motion, Skip, duplicate-protection words, Blender trunk contract; authored trunk uploaded and played in Studio, still TEMP card and room)
+- [vampire-production](art/vampire/vampire-production.md): the Vampire's production log, runtime and "Studio status" (post-graduation loop PASS, Bat-Arc Vault numbers, own unlock door, Cape Flourish, Velvet Moth and Curtain Call skins)
 - [[PERSISTENCE]]: session-locked profile storage, cross-server settlement relay, failure matrix, Studio safety, size budget
 - [[HUB_AND_BEGINNER]]: Hub and Beginner boot, arrival, Hub state/action contract, graduation hand-off
 - [THE_YARD](architecture/THE_YARD.md): the Beginner place (levels 1-4) world: the Yard beside the real Keep arena, the per-player Monster Hall doors, the graduation gate (roster unlocks to 4/4 played in Studio 2026-10-15; graduation not yet verified)
@@ -88,7 +89,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 
 ## Testing
 
-[[TESTING]] index (platform layer: [[PLATFORM_STUDIO_VERIFICATION]]; persistence: [[PERSISTENCE_STUDIO_VERIFICATION]]; slice: [[VERTICAL_SLICE_STATUS]], [[MORNING_LIVE_TEST]]; [[ANALYTICS_AUDIT]], [ANALYTICS_EVENTS](testing/ANALYTICS_EVENTS.md); closed test: [PRIVATE_PLAYTEST_CHECKLIST](testing/PRIVATE_PLAYTEST_CHECKLIST.md), [FEEDBACK_RELAY_STATUS](testing/FEEDBACK_RELAY_STATUS.md); [PERF_SNAPSHOT](testing/PERF_SNAPSHOT_2026-10-14.md)):
+[[TESTING]] index (post-graduation Vampire loop, Run 1 PASS: [POST_GRADUATION_LOOP_TEST](testing/POST_GRADUATION_LOOP_TEST.md); Studio captures: [testing/evidence/](testing/evidence/) (Vampire, Shop V2, crate and phone/console evidence); platform layer: [[PLATFORM_STUDIO_VERIFICATION]]; persistence: [[PERSISTENCE_STUDIO_VERIFICATION]]; slice: [[VERTICAL_SLICE_STATUS]], [[MORNING_LIVE_TEST]]; [[ANALYTICS_AUDIT]], [ANALYTICS_EVENTS](testing/ANALYTICS_EVENTS.md); closed test: [PRIVATE_PLAYTEST_CHECKLIST](testing/PRIVATE_PLAYTEST_CHECKLIST.md), [FEEDBACK_RELAY_STATUS](testing/FEEDBACK_RELAY_STATUS.md); [PERF_SNAPSHOT](testing/PERF_SNAPSHOT_2026-10-14.md)):
 - Blender validation
 - Studio real import
 - single-client runtime

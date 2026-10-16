@@ -1,6 +1,6 @@
 # Launch store, ownership and cosmetics infrastructure
 
-Server-authoritative infrastructure for the ten-monster launch store, cosmetics, Mastery claims, the cosmetic crate and Robux Coin-pack receipts. It is DATA-DRIVEN, TESTED and BEHIND FEATURE FLAGS THAT ARE OFF. Nothing is player-visible: no UI, no previews, no reveals, no real products. Back to [[00_HOME]]. Rules: [CRATE_AND_COSMETICS_RULES](../design/CRATE_AND_COSMETICS_RULES.md), prices: [LAUNCH_ECONOMY_PROPOSAL](../balance/LAUNCH_ECONOMY_PROPOSAL.md), economy: [[ECONOMY]], persistence: [[PERSISTENCE]], the earlier read-only prototype: [STORE_PROTOTYPE](STORE_PROTOTYPE.md).
+Server-authoritative infrastructure for the ten-monster launch store, cosmetics, Mastery claims, the cosmetic crate and Robux Coin-pack receipts. It is DATA-DRIVEN, TESTED and BEHIND FEATURE FLAGS THAT ARE OFF. Nothing is player-visible in a published place: the shop, reveals and cosmetics were built on top and reviewed in Studio (private dev), but `launchStore`, `launchReceipts` and `PlaceConfig` `devStore` are all off pending the owner's explicit approval, and there are no live Robux products for cosmetics. Back to [[00_HOME]]. Rules: [CRATE_AND_COSMETICS_RULES](../design/CRATE_AND_COSMETICS_RULES.md), prices: [LAUNCH_ECONOMY_PROPOSAL](../balance/LAUNCH_ECONOMY_PROPOSAL.md), economy: [[ECONOMY]], persistence: [[PERSISTENCE]], the earlier read-only prototype: [STORE_PROTOTYPE](STORE_PROTOTYPE.md).
 
 ## Locked rules (owner)
 
@@ -103,11 +103,13 @@ Every spend is exactly once:
 
 ## Crate and policy
 
-- Eligible items: `crateEligible`, `CRATE` acquisition, never MASTERY, filtered by cosmetic scope (`LaunchCatalog.usableBy`): UNIVERSAL items whose compatibility is met, MONSTER_SPECIFIC items only for owned monsters, THEME_SET pieces by their own fit.
+- Eligible items: art `FINAL` only (`Crate.isEligible`: PLANNED stubs and AUTHORED, not-yet-uploaded art never roll, because a crate grants what it rolls; a spec pins this against the shipped catalog), `crateEligible`, `CRATE` acquisition, never MASTERY, filtered by cosmetic scope (`LaunchCatalog.usableBy`): UNIVERSAL items whose compatibility is met, MONSTER_SPECIFIC items only for owned monsters, THEME_SET pieces by their own fit.
 - Duplicate protection: only items the player does not own can roll. When none remain the crate is refused with `CRATE_NOTHING_TO_ROLL` BEFORE any charge.
 - Odds are exact and uniform over the current pool (no hidden tiers, no fake rarity): `Crate.odds` returns each item's probability (sums to 1) and basis points (sum exactly 10000). The roll uses the same pool, so the disclosure is the truth. The random source is injected (`server.random`), so specs are deterministic.
 - Policy: the `PolicyPort.paidRandomRestricted(userId)` port is backed by `PolicyService:GetPolicyInfoForPlayerAsync(player).ArePaidRandomItemsRestricted` under `pcall` (`RobloxServices.policy`). It FAILS CLOSED: no player, a failed call or a missing field all mean restricted. A restricted player gets `RANDOM_ITEMS_RESTRICTED` with `useDirectPurchase = true`, is never charged, sees no odds, and can buy every crate item directly.
 - Because Coins can be bought with Robux, every opening is treated as a paid random item.
+- **Finished-art rule (2026-10-16).** The Studio review of the CRATES tab listed 17 odds entries, 15 of them PLANNED with no art, at 300 Coins a roll. With the rule above a launch-four player has nothing finished to roll, so the crate cannot open (`CRATE_NOTHING_TO_ROLL`) and the shop tag stays "Coming soon". A real opening (600 to 300 Coins, Cape Flourish owned) was seen in Studio with a finished item in the pool.
+- **Injectable catalog.** The store handlers read `server.env.launchCatalog` (default: the shipped `LaunchCatalog`), so the crate-mechanics specs roll from `Fakes.finishedLaunchCatalog()` instead of the shipped one.
 
 ## Robux receipts
 
@@ -143,6 +145,12 @@ Most likely causes, ranked (none can be confirmed: the original run had no decis
 
 Honest status: UNEXPLAINED beyond the above. The hardening makes the next occurrence self-diagnosing: a receipt either logs `decision=granted`, logs a `warn` with the reason, or logs nothing at all (never delivered by Roblox). The Studio QA script is in the task report and below.
 
+### Studio verification (2026-10-16)
+
+Seen in Studio (Hub cloud session, private-dev, dev store on, isolated persistence), three runs: run 1 and run 2 granted 16 of 16 test purchases with persistence after rejoin (15,700 after the first full ladder); a Studio test purchase through the Shop V2 BUY ticket granted 43 to 8,043; **run 3** (Pocket x3, Pouch x2, Stash, Haul, Vault) granted all eight with `saveOk` and every `decision=granted`, 8,043 to 23,743, persisted exactly after rejoin. A receipt that never arrives still logs nothing (Roblox side); that case is not reproduced.
+
+**Not turned on.** Setting `PlaceConfig` `devStore = true` for the private dev universe (which turns `launchStore` and `launchReceipts` on, so real Developer Product receipts bind) was attempted by an agent and refused by the permission system as a real-money change. `launchReceipts` and `devStore` therefore stay OFF until the owner explicitly approves; the shop is not player-facing in any published place.
+
 ### Studio purchase QA script
 
 Play the private-dev Hub (dev store on), open the Curiosity Shop Coins tab. Start with balance B. Expect for each purchase one `[Platform] receipt … decision=granted` line, one `[Analytics] purchase_granted` line and the confirmation in the shop:
@@ -163,9 +171,8 @@ The `CoinShop` spec covers the dev switch (never enabled outside private dev), t
 
 ## NOT built
 
-- Any UI beyond the Curiosity Shop's Coins tab: the monster and cosmetic purchase screens, the crate screen, odds screen, confirmation and error states (Figma is the source of truth).
-- 3D previews, unboxing reveals, equip presentation on characters (nothing reads `Store.Equipped` for rendering yet; a Locker integration is separate).
-- Real art: every item is `PLANNED`; there are no asset ids or previews.
+- (Superseded: the Curiosity Shop v2 now has SKINS, EMOTES and CRATES tabs, odds slip and confirm, see [SHOP_V2_RUNTIME](../ui/SHOP_V2_RUNTIME.md); the crate reveal is [CRATE_REVEAL](../design/CRATE_REVEAL.md); skins and emotes render from `Store.Equipped` through the cosmetic runtime below.) Still not built: monster purchase screens in the shop, and Figma-approved shop art.
+- Real art: only the Vampire's Velvet Moth, Curtain Call and Cape Flourish are finished (uploaded under RolaWorks); every other item is `PLANNED` with no asset id or preview.
 - Production products: the Coin-pack Developer Products exist only in the private dev universe; no Gamepass, no Bundle or Event grant path (those acquisition types are only recorded in the catalog), no live Robux price approval.
 - Wiring the two flags on, a live-config source for them, a `launchStore` rollout plan, and the owner decision reversing the older "no paid random rewards" wording in [[MONETIZATION_GROUNDWORK]].
 - A Mastery-claim UX (claims are explicit intents; an auto-claim on level-up is a presentation decision).
@@ -177,4 +184,4 @@ Owned and equipped cosmetics are applied by the server from the saved profile, n
 
 - **Skins.** `CosmeticLook.skinFor(profile, monsterId)` returns the equipped catalog skin item (e.g. `vampire_skin_alt`) only if it is a skin, owned, and passes `LaunchCatalog.canEquip` for that monster (a MONSTER_SPECIFIC skin only on its own monster, a theme piece by its own fit). The server publishes it as the actor's `skn` attribute (`MatchService.lookFor`: match and Hub bodies at spawn and lock; `loadout.save` and `store.equip` for the live social body); otherwise the loadout's default skin. The saved loadout never holds a cosmetic id. The client maps `skn` to a template in `ReplicatedStorage.MonsterSkins` by one rule, `Catalog/SkinTemplates.templateName` (`vampire_skin_alt` -> `SS_Vampire_Skin_Alt_FBX`), and wears the default skin, silently, when that template is not authored yet (`PresentationRegistry.templateFor(monster, skin, templates)`).
 - **Emotes.** Intent `emote.play { itemId }` (Hub only, flag `launchStore`, bucket `emote`): the item must be a real emote, owned, usable by the monster the player wears (their saved loadout), and equipped in one of that monster's `emote1-4` slots (`CosmeticLook.checkEmote`); the player must be social (`RoundGate.lockerBlock`: never enrolled in a round, so emotes are plaza-and-results only); at most one per `EMOTE_COOLDOWN` (1.5 s) on top of the gateway bucket. Success stamps the social body (`BodyPort.playEmote` -> `CharacterService.playEmote`: `emt` item id, `emn` counter); every client plays it (`Controllers/EmoteController`, clip table `Presentation/EmoteClips`). Nothing is saved, spent or granted. The Locker shows an emote row from the Hub view (`locker.emotes`, `actions["emote.play"]`; `Screens/Hub/EmotePanel`).
-- **Cape Flourish** is the Vampire's real personality emote (`vampire_emote_coin`, art `IN_PROGRESS`): Blender action `tools/blender/vampire/build_emote_cape_flourish.py` (poses `flourish_*` in `vampire_poses.py`) -> `SS_Vampire_Emote_Clips.json` -> `tools/roblox/build-vampire-clips.mjs --clips ...` -> `assets/skins_draft/anims/SS_Vampire_Emote_CapeFlourish.rbxmx`. Its CLIP id in `EmoteClips` is empty until the lead uploads it under RolaWorks.
+- **Cape Flourish** is the Vampire's real personality emote (`vampire_emote_coin`, art `FINAL`; clip uploaded under RolaWorks, 103637463038748, seen playing in the Hub in Studio; `EmoteController` polls the tagged social bodies at 10 Hz because under Server Authority the replicated `emn` attribute does not fire its changed signal): Blender action `tools/blender/vampire/build_emote_cape_flourish.py` (poses `flourish_*` in `vampire_poses.py`) -> `SS_Vampire_Emote_Clips.json` -> `tools/roblox/build-vampire-clips.mjs --clips ...` -> `assets/skins_draft/anims/SS_Vampire_Emote_CapeFlourish.rbxmx`. Its id is in `EmoteClips`.
