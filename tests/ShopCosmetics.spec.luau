@@ -116,7 +116,7 @@ return {
 		local view = shopOf(profileOf(100000, true), true)
 		local premium = entryOf(view, PREMIUM)
 		Expect.equal(premium.sale, "robux")
-		Expect.equal(premium.art, "AUTHORED")
+		Expect.equal(premium.art, "FINAL")
 		Expect.falsy(premium.canBuy)
 		Expect.equal(ShopCosmeticsView.ticket(premium, ShopCosmeticsView.idle()), nil)
 		Expect.equal(ShopCosmeticsView.priceCount(premium, ShopCosmeticsView.idle()), 0)

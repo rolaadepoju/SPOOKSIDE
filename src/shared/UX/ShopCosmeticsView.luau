@@ -35,7 +35,7 @@ ShopCosmeticsView.EQUIPPED = "EQUIPPED"
 ShopCosmeticsView.WAITING = "WAITING"
 ShopCosmeticsView.OWNED = "OWNED"
 ShopCosmeticsView.PREVIEW_SOON = "Preview soon"
-ShopCosmeticsView.NOT_FOR_SALE = "Not for sale yet. It is still being finished."
+ShopCosmeticsView.NOT_FOR_SALE = "Not on the counter yet. It comes to the shop later."
 
 local KICKER_OF: { [string]: string } = { skins = "SKIN", emotes = "EMOTE" }
 local LINE_OF: { [string]: string } = {
