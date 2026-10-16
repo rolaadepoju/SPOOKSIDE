@@ -539,6 +539,7 @@ for (const name of DENSE) {
 		template,
 		join(root, "src/client/Presentation/Monsters/Vampire.luau"),
 		join(root, "src/client/Presentation/EmoteClips.luau"),
+		join(root, "assets/skins_draft/SS_Vampire_Skin_Alt.rbxmx"),
 	];
 	for (const file of referencing) {
 		const ids = new Set([...readFileSync(file, "utf8").matchAll(/rbxassetid:\/\/(\d+)/g)].map((m) => m[1]));

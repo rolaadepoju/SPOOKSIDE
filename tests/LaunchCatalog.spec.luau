@@ -102,10 +102,11 @@ return {
 	end,
 
 	["art is PLANNED with no asset ids, except the real Vampire emote and the authored skins"] = function()
-		local authored = { vampire_skin_alt = true, vampire_skin_premium = true }
+		-- Velvet Moth is uploaded and worn in game (FINAL); Curtain Call is Blender art only.
+		local authored = { vampire_skin_alt = "FINAL", vampire_skin_premium = "AUTHORED" }
 		for _, item in LaunchCatalog.DEFAULT.items do
 			if authored[item.id] then
-				Expect.equal(item.art, "AUTHORED", item.id)
+				Expect.equal(item.art, authored[item.id], item.id)
 				Expect.equal(item.kind, "skin", item.id)
 				-- a template key (Catalog/SkinTemplates' rule), never an uploaded asset id
 				Expect.equal(item.previewRef, SkinTemplates.templateName(item.id), item.id)
@@ -143,7 +144,7 @@ return {
 
 	["an AUTHORED item cannot carry an asset id or be anything but a skin"] = function()
 		local def = fresh()
-		find(def, "vampire_skin_alt").previewRef = "rbxassetid://123456789"
+		find(def, "vampire_skin_premium").previewRef = "rbxassetid://123456789"
 		rejects(def, "AUTHORED item has no asset id")
 		def = fresh()
 		find(def, "vampire_skin_premium").previewRef = "SS_Vampire_12345678"

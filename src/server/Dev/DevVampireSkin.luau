@@ -14,6 +14,10 @@ local DevVampireSkin = {}
 
 DevVampireSkin.TEMPLATE = "SS_Vampire_Default_FBX"
 DevVampireSkin.SOURCE_FOLDER = "ServerStorage"
+-- The Vampire's cosmetic skin templates (Catalog/SkinTemplates names), cloned the same way when a
+-- tester inserted them (assets/skins_draft/SS_Vampire_Skin_*.rbxmx); optional, never required.
+DevVampireSkin.COSMETICS =
+	table.freeze({ "SS_Vampire_Skin_Alt_FBX", "SS_Vampire_Skin_Premium_FBX" })
 
 export type Deps = {
 	gate: boolean, -- DevTestGate.vampireTest()
@@ -73,6 +77,13 @@ function DevVampireSkin.install(gate: boolean, studio: boolean): Plan
 		local copy = source:Clone()
 		copy.Name = DevVampireSkin.TEMPLATE
 		copy.Parent = folder
+		for _, name in DevVampireSkin.COSMETICS do
+			local cosmetic = ServerStorage:FindFirstChild(name)
+			if cosmetic and not folder:FindFirstChild(name) then
+				cosmetic:Clone().Parent = folder
+				print("[DevVampireSkin] cosmetic template " .. name .. " cloned")
+			end
+		end
 	end
 	local message = (DevVampireSkin.MESSAGES :: { [string]: string })[plan]
 	if message then

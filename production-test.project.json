@@ -23,6 +23,9 @@
         "$path": "assets/skins",
         "SS_Vampire_Default_FBX": {
           "$path": "assets/skins_draft/SS_Vampire_Default.rbxmx"
+        },
+        "SS_Vampire_Skin_Alt_FBX": {
+          "$path": "assets/skins_draft/SS_Vampire_Skin_Alt.rbxmx"
         }
       },
       "ObjectiveArt": {

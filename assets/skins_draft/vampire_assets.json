@@ -48,6 +48,31 @@
       "role": "texture pack",
       "id": 86491107442385,
       "assetTypeId": 63
+    },
+    {
+      "role": "Velvet Moth Body mesh (imported, same geometry as the default)",
+      "id": 113955894552496,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Velvet Moth Eyes mesh (imported)",
+      "id": 122042169794029,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Velvet Moth Body ColorMap",
+      "id": 81449297941083,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Velvet Moth Body RoughnessMap",
+      "id": 101064220909269,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Velvet Moth Eyes ColorMap (identical to the default's)",
+      "id": 121020057981075,
+      "assetTypeId": 1
     }
   ],
   "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for all 8 (2026-10-16)",
@@ -115,5 +140,6 @@
     }
   ],
   "superseded": "The 2026-10-16 draft ids 89182824837820 and 85258232985533 (owner's personal account) are unused and must never be referenced.",
-  "animationsNote": "All uploaded 2026-10-16 via Studio Save to Roblox, Creator RolaWorks; each verified with GetProductInfo (type 24, CreatorTargetId 446344096). Not uploaded: BatBurstHop2 (waiting for the Bat Burst arc redesign)."
+  "animationsNote": "All uploaded 2026-10-16 via Studio Save to Roblox, Creator RolaWorks; each verified with GetProductInfo (type 24, CreatorTargetId 446344096). Not uploaded: BatBurstHop2 (waiting for the Bat Burst arc redesign).",
+  "velvetMoth": "2026-10-16: SS_Vampire_VelvetMoth.fbx imported with the Studio 3D Importer, Upload ON, Creator RolaWorks; all five ids verified with GetProductInfo (CreatorTargetId 446344096). The template assets/skins_draft/SS_Vampire_Skin_Alt.rbxmx is the default template with the Body ColorMap/RoughnessMap swapped (TexturePack cleared)."
 }

@@ -633,6 +633,7 @@ local AUTHORED_SKINS: {
 	[string]: {
 		altName: string,
 		altTemplate: string,
+		altArt: "AUTHORED" | "FINAL", -- AUTHORED until uploaded and its template assembled, then FINAL
 		premiumName: string,
 		premiumTemplate: string,
 	},
@@ -641,6 +642,9 @@ local AUTHORED_SKINS: {
 		vampire = {
 			altName = "Velvet Moth",
 			altTemplate = "SS_Vampire_Skin_Alt_FBX",
+			-- uploaded under RolaWorks, template assets/skins_draft/SS_Vampire_Skin_Alt.rbxmx, seen
+			-- worn in the private-dev Hub (2026-10-16)
+			altArt = "FINAL",
 			premiumName = "Curtain Call",
 			premiumTemplate = "SS_Vampire_Skin_Premium_FBX",
 		},
@@ -711,7 +715,7 @@ local function seed(): Definition
 			acquisition = { "COINS", "CRATE" },
 			coins = coinsFor("skin"),
 			crateEligible = true,
-			art = if authored then "AUTHORED" else "PLANNED",
+			art = if authored then authored.altArt else "PLANNED",
 			previewRef = if authored then authored.altTemplate else nil,
 		})
 		-- One premium (Robux) concept per monster: a cosmetic skin, never power. productId 0.
