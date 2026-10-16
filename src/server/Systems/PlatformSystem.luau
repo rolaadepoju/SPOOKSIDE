@@ -22,6 +22,7 @@ local MatchAdmission = require(Platform.MatchAdmission)
 local MembershipService = require(Platform.MembershipService)
 local PlaceConfig = require(Platform.Roblox.PlaceConfig)
 local PlaceDirectory = require(Platform.PlaceDirectory)
+local Ports = require(Platform.Ports)
 local PlatformRemotes = require(Platform.Roblox.PlatformRemotes)
 local PlatformRuntime = require(Platform.PlatformRuntime)
 local PlatformServer = require(Platform.PlatformServer)
@@ -34,6 +35,12 @@ local RobloxServices = require(Platform.Roblox.RobloxServices)
 local RobloxFeedback = require(Platform.Roblox.RobloxFeedback)
 local RobloxStores = require(Platform.Roblox.RobloxStores)
 local StagingPublisher = require(Platform.StagingPublisher)
+
+export type ReceiptRuntime = {
+	ctx: Ports.Context,
+	server: PlatformServer.Server,
+	launchProducts: { [number]: any },
+}
 
 local PlatformSystem = {}
 
@@ -204,14 +211,18 @@ end
 -- DevStoreEnable = true, or the private-dev environment's `devStore = true`, also turns on
 -- launchStore and launchReceipts. It only works in the private dev universe (or Studio with no
 -- environment); in any other environment it is ignored.
-local function withStudioFlags(config: LiveConfig.Config): LiveConfig.Config
-	local isStudio = game:GetService("RunService"):IsStudio()
-	local result = DevStoreSwitch.apply(config, {
-		isStudio = isStudio,
+local function devStoreRequest(): DevStoreSwitch.Request
+	return {
+		isStudio = game:GetService("RunService"):IsStudio(),
 		environmentName = if environment then environment.name else nil,
 		environmentDevStore = if environment then environment.devStore == true else nil,
 		attribute = workspace:GetAttribute(DevStoreSwitch.ATTRIBUTE) == true,
-	})
+	}
+end
+
+local function withStudioFlags(config: LiveConfig.Config): LiveConfig.Config
+	local isStudio = game:GetService("RunService"):IsStudio()
+	local result = DevStoreSwitch.apply(config, devStoreRequest())
 	if not isStudio or workspace:GetAttribute("DevStorePreview") ~= true then
 		return result
 	end
@@ -228,6 +239,60 @@ function PlatformSystem.start()
 	if not role then
 		return -- inert; init logged why
 	end
+	-- ProcessReceipt is bound as EARLY as possible: where the dev store switch is on (private dev,
+	-- Studio) the callback is installed BEFORE the live config read below (which yields), so a
+	-- receipt can never arrive at an unbound callback. Until the platform finishes starting it
+	-- answers NotProcessedYet ("platformStarting"); Roblox re-delivers on the player's next join
+	-- or the next receipt delivery. Everywhere else it binds after the flags are known (below).
+	local receiptRuntime: ReceiptRuntime? = nil
+	local receiptsBound = false
+	local function bindReceipts(early: boolean, launchPackCount: number)
+		receiptsBound = true
+		print(
+			string.format(
+				"[Platform] ProcessReceipt bound (%d Coin packs%s)",
+				launchPackCount,
+				if early then ", early: platform still starting" else ""
+			)
+		)
+		game:GetService("MarketplaceService").ProcessReceipt = function(receipt: any)
+			local runtime = receiptRuntime
+			if not runtime then
+				warn("[Platform] receipt arrived before the platform started: NotProcessedYet")
+				return Enum.ProductPurchaseDecision.NotProcessedYet
+			end
+			local decision, reason = ReceiptRouter.handle(
+				runtime.ctx,
+				runtime.server.env,
+				runtime.launchProducts,
+				receipt,
+				{
+					log = function(line: string)
+						if string.find(line, "decision=granted", 1, true) then
+							print(line)
+						else
+							warn(line)
+						end
+					end,
+					sleep = function(seconds: number)
+						task.wait(seconds)
+					end,
+				}
+			)
+			if decision ~= "granted" then
+				warn(
+					"[Platform] receipt not processed yet, Roblox will retry: " .. tostring(reason)
+				)
+			end
+			return if decision == "granted"
+				then Enum.ProductPurchaseDecision.PurchaseGranted
+				else Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+	end
+	if DevStoreSwitch.enabled(devStoreRequest()) then
+		bindReceipts(true, 0)
+	end
+
 	local configSource = RobloxServices.configSource("PlatformLiveConfig", "current")
 	local loaded = LiveConfigLoader.load(configSource)
 	if #loaded.problems > 0 then
@@ -429,29 +494,15 @@ function PlatformSystem.start()
 	-- packs join only when the `launchReceipts` flag is on and a pack has a real productId (all are
 	-- 0 today), so nothing here touches MarketplaceService by default.
 	local launchProducts = ReceiptRouter.launchProducts(server.live.flags)
-	if ReceiptRouter.shouldBind(server.env, launchProducts) then
-		local MarketplaceService = game:GetService("MarketplaceService")
-		local packCount = 0
-		for _ in launchProducts do
-			packCount += 1
-		end
-		print(string.format("[Platform] ProcessReceipt bound (%d Coin packs)", packCount))
-		MarketplaceService.ProcessReceipt = function(receipt: any)
-			local decision, reason = ReceiptRouter.process(ctx, server.env, launchProducts, receipt)
-			if decision ~= "granted" then
-				warn(
-					string.format(
-						"[Platform] receipt %s for product %s not processed yet: %s",
-						tostring(receipt.PurchaseId),
-						tostring(receipt.ProductId),
-						tostring(reason)
-					)
-				)
-			end
-			return if decision == "granted"
-				then Enum.ProductPurchaseDecision.PurchaseGranted
-				else Enum.ProductPurchaseDecision.NotProcessedYet
-		end
+	local packCount = 0
+	for _ in launchProducts do
+		packCount += 1
+	end
+	receiptRuntime = { ctx = ctx, server = server, launchProducts = launchProducts }
+	if receiptsBound then
+		print(string.format("[Platform] ProcessReceipt live (%d Coin packs)", packCount))
+	elseif ReceiptRouter.shouldBind(server.env, launchProducts) then
+		bindReceipts(false, packCount)
 	end
 
 	-- Beginner: observe the local match's published phase (read-only; the match service owns it)

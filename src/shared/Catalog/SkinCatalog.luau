@@ -47,6 +47,18 @@ local definitions: { SkinDef } = {
 		starter = true,
 		status = "live",
 	},
+	-- DEV-ONLY (Flags/DevTestGate): the Vampire's draft template is mounted by
+	-- production-test.project.json only, under this name. Move the file to assets/skins when the
+	-- polished mesh is uploaded under RolaWorks.
+	{
+		id = "vampire_default",
+		monster = "vampire",
+		displayName = "The Velvet Flicker",
+		template = "SS_Vampire_Default_FBX",
+		starter = true,
+		status = "live",
+		featureFlag = "vampireTest",
+	},
 }
 
 local byId: { [string]: SkinDef } = {}

@@ -47,6 +47,7 @@ local MatchService = require(Server.Match.MatchService)
 local HubCasualHost = require(Server.Casual.HubCasualHost)
 local DevFreshProfile = require(Server.Profile.DevFreshProfile)
 local DevLevelProfile = require(Server.Profile.DevLevelProfile)
+local DevVampireProfile = require(Server.Profile.DevVampireProfile)
 local DevMasteryProfile = require(Server.Profile.DevMasteryProfile)
 local DevTestProfile = require(Server.Profile.DevTestProfile)
 local DevTutorialProfile = require(Server.Profile.DevTutorialProfile)
@@ -280,6 +281,15 @@ local function onCommand(source: TextSource, text: string)
 			port = ProfileService.port(),
 			log = print,
 		}, player.UserId, command.level)
+		reply(player, result.summary)
+	elseif command.kind == "vampire" then
+		local result = DevVampireProfile.run({
+			studio = RunService:IsStudio(),
+			gate = DevVampireProfile.gate(),
+			storeName = ProfileService.adapterName(),
+			port = ProfileService.port(),
+			log = print,
+		}, player.UserId)
 		reply(player, result.summary)
 	elseif command.kind == "fresh" then
 		local result = DevFreshProfile.run({

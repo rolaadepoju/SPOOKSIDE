@@ -32,7 +32,9 @@ Migration: `ProfileMigrations[4]` fills a missing `Store` and keeps a partial on
 
 `src/shared/Catalog/LaunchCatalog.luau` is the unified catalog: ten monster entries plus every cosmetic item. Each item has `id`, `kind` (so its slot), `monsterId` (nil for profile cosmetics), `acquisition` (one or several of COINS / ROBUX / MASTERY / CRATE / EVENT / GAMEPASS / BUNDLE), `coins`, `robux` (`productId` always 0), `candle` for MASTERY items, `crateEligible`, `displayName`, `art` and `previewRef`. The seed is the PLAN as data, all art `PLANNED` with no asset ids: per monster the 11-item ten-candle Mastery ladder (stamp, emote, title, inkwork, result pose, social idle, badge, ability VFX, ready animation, MASTERED skin and pose), two Coin cosmetics (also in the crate) and one premium Robux concept; plus a few profile cosmetics. Prices are not invented here: Coin points come from `Economy/LaunchCatalogPricing.COSMETIC_COINS` and are validated against `Economy/CosmeticPricing.BANDS`.
 
-`LaunchCatalog.validate` rejects: a MASTERY item with any price, a crate flag or another acquisition; a sale of monsters 1-4; a monster price other than 600 or an open level other than 5; a Coin price outside its band or on a never-sold kind; a Robux `productId` other than 0; a crate item without a direct-purchase alternative or of a non-rollable kind; unknown monsters or kinds; duplicate ids.
+**Cosmetic scope** (locked 2026-10-16; full rules in [CRATE_AND_COSMETICS_RULES](../design/CRATE_AND_COSMETICS_RULES.md), "Cosmetic scope"). Every item also has `scope` (UNIVERSAL, MONSTER_SPECIFIC or THEME_SET), and optionally `themeId` and `compatibility` (the monsters a universal item's rig is proven for). The rules are centralised in `LaunchCatalog`: `validate`, `usableBy`, `canEquip(item, monsterId, ownership)` and the pure `scopeLabel(item)`. The Mastery ladder, Coin skins and personality emotes are MONSTER_SPECIFIC, profile items are UNIVERSAL, and MOONLIT FORMAL (Vampire and Witch skins, Skeleton pose, universal nameplate and frame) is a PLANNED THEME_SET example. `Meta/Crate` reads `usableBy` for its pool, `LaunchStore.equip`/`buyCosmetic`/`view` use `canEquip`/`usableBy`, and `store.catalog` rows carry `scope`, `scopeLabel`, `themeId` and `compatibility`. Specs: `CosmeticScope.spec`.
+
+`LaunchCatalog.validate` also rejects a MONSTER_SPECIFIC item without a monster, a UNIVERSAL item with one, a THEME_SET piece without a theme, a skin, Inkwork or ability VFX that is universal, a universal animation without `compatibility` and a Mastery item that is not MONSTER_SPECIFIC. It rejects: a MASTERY item with any price, a crate flag or another acquisition; a sale of monsters 1-4; a monster price other than 600 or an open level other than 5; a Coin price outside its band or on a never-sold kind; a Robux `productId` other than 0; a crate item without a direct-purchase alternative or of a non-rollable kind; unknown monsters or kinds; duplicate ids.
 
 ## Pure cores
 
@@ -99,7 +101,7 @@ Every spend is exactly once:
 
 ## Crate and policy
 
-- Eligible items: `crateEligible`, `CRATE` acquisition, never MASTERY, monster items only for owned monsters, profile cosmetics always.
+- Eligible items: `crateEligible`, `CRATE` acquisition, never MASTERY, filtered by cosmetic scope (`LaunchCatalog.usableBy`): UNIVERSAL items whose compatibility is met, MONSTER_SPECIFIC items only for owned monsters, THEME_SET pieces by their own fit.
 - Duplicate protection: only items the player does not own can roll. When none remain the crate is refused with `CRATE_NOTHING_TO_ROLL` BEFORE any charge.
 - Odds are exact and uniform over the current pool (no hidden tiers, no fake rarity): `Crate.odds` returns each item's probability (sums to 1) and basis points (sum exactly 10000). The roll uses the same pool, so the disclosure is the truth. The random source is injected (`server.random`), so specs are deterministic.
 - Policy: the `PolicyPort.paidRandomRestricted(userId)` port is backed by `PolicyService:GetPolicyInfoForPlayerAsync(player).ArePaidRandomItemsRestricted` under `pcall` (`RobloxServices.policy`). It FAILS CLOSED: no player, a failed call or a missing field all mean restricted. A restricted player gets `RANDOM_ITEMS_RESTRICTED` with `useDirectPurchase = true`, is never charged, sees no odds, and can buy every crate item directly.
@@ -110,6 +112,48 @@ Every spend is exactly once:
 The pack table is `Economy/CoinPacks` (the single source of truth for the Developer Product ids, PROTOTYPE, final review pending); only packs with `productId > 0` map. The router is the single `ProcessReceipt` entry (`PlatformSystem` is the only assignment in the codebase) and still routes Battle Pass and cosmetic products to `PurchaseEntitlements`. Pack Coins are ordinary Coins (no power, no Mastery).
 
 After a receipt is SAVED (`profiles.commit`), the router pushes `store.coinsGranted { packId, coins, balance, replay }` on `PlatformPush` to the buyer. Nothing is pushed for a failed save, an unloaded profile or an unknown product. A re-delivered receipt (or the retry after a failed save) pushes again with `replay = true`; the client ignores a push when no purchase is in flight, so Coins are granted once and confirmed once.
+
+### Receipt lifecycle (hardened 2026-10-16)
+
+`MarketplaceService.ProcessReceipt` is `ReceiptRouter.handle`, which NEVER throws. Rules:
+
+- `PurchaseGranted` is answered only after ALL of: the product is recognised; the player's profile is resolved and writable (not nil, not read-only, `update` accepted); the receipt is new, or already granted and RE-SAVED; the grant is applied; `profiles.commit` (durable, 3 attempts with backoff) returned true; and the ledger recorded it (`CoinPackReceipts.apply` writes the `purchase:` ledger key and the `robux:` receipt in the same update). Any other outcome, and ANY error, is `NotProcessedYet`.
+- The analytics event and the `store.coinsGranted` push run AFTER the decision, each in `pcall`, and cannot change it. A push that arrives before the shop UI exists is ignored by the client; the grant is already saved.
+- Binding is as early as possible. Where the dev store switch is on (private dev, Studio), `PlatformSystem.start` installs the callback BEFORE the yielding live-config read; until the platform has finished starting it answers `NotProcessedYet` ("receipt arrived before the platform started"). Elsewhere it binds right after the flags are known, as before (nothing is bound while `launchReceipts` is off).
+- A receipt for a player who IS here but whose profile is not loaded yet waits up to 8 s (0.5 s steps, `ReceiptRouter.PROFILE_WAIT_SECONDS`) for it, then answers `NotProcessedYet`. For a player who is gone, it answers at once.
+- Roblox retries a `NotProcessedYet` receipt on the player's NEXT JOIN and on later receipt deliveries, not on a timer. A receipt that missed can therefore stay pending until the player rejoins. Studio test purchases are not persisted across Play sessions, so a missed Studio receipt is simply gone once Play stops.
+- One structured log line per attempt, no secrets (granted: `print`; anything else: `warn`):
+  `[Platform] receipt purchaseId=… productId=… playerId=… coins=… profileLoaded=… duplicate=… grantApplied=… saveOk=… decision=… reason=…`
+  Reasons: `unknownProduct`, `badReceipt`, `profileNotLoaded`, `profileNotWritable`, `saveFailed`, `handlerError`, `platformStarting` (the early-bind window).
+
+### Receipt incident 2026-10-16
+
+Symptom (Studio cloud session, private-dev Hub, dev store on): a Studio test purchase of POCKET (product 3718880151) completed in the Roblox dialog, no Coins were granted, no `[Analytics] purchase_granted` line appeared, the receipt was never seen again. After stopping and restarting Play, POCKET (+300) and POUCH (+650) granted correctly. At the time the callback logged nothing for non-granted decisions.
+
+What the code tells us. `AnalyticsService.emit` never throws and, in Studio and private dev, prints the event name. The old callback emitted `purchase_granted` BEFORE the push. So the missing line proves the callback never reached the post-save step: either it was not invoked, or it returned/errored earlier. A throw in the push or analytics (the "granted in memory but unsaved" worry) is ruled out for this incident; also impossible in the old order, because `commit` already succeeded before either ran.
+
+Most likely causes, ranked (none can be confirmed: the original run had no decision logging):
+
+1. **A non-granted `NotProcessedYet` decision with nothing logged (most likely).** The old callback returned `NotProcessedYet` silently for `profileNotLoaded` (profile `loading`/`unavailable`/`lost`/read-only, e.g. a lease that lapsed or a Studio DataStore hiccup), `saveFailed` (`commit` exhausted its 3 attempts, plausible with Studio DataStore throttling or API access limits) and `unknownProduct`. Roblox does not re-call on a timer, and Studio does not keep receipts across Play sessions, which matches "never observed again". Now each of these is a `warn` line with a reason.
+2. **ProcessReceipt unbound or not yet usable when the receipt arrived.** It was bound only after `LiveConfigLoader.load` (a yielding read) and server construction. Within a normal session this window is seconds and long closed before a purchase, so this is weak evidence, but it was a real gap in the design. Now closed for the dev switch (early bind); documented for the rest.
+3. **An error thrown inside the callback before the grant** (unguarded). No such path was found in `ReceiptRouter`, `CoinPackReceipts`, `ProfileService.port`, or `PurchaseEntitlements` by reading, and an error would have printed a red line in the output. Low; but now impossible to escape (`pcall`, `handlerError`).
+4. **Studio-side delivery**: the Studio test-purchase dialog finishing without a receipt for this session (for example the dev-product owner/universe mismatch of a cloud session). Cannot be investigated from the repository; if it recurs the new log line will be ABSENT entirely, which is itself the diagnosis (the callback was never invoked).
+
+Honest status: UNEXPLAINED beyond the above. The hardening makes the next occurrence self-diagnosing: a receipt either logs `decision=granted`, logs a `warn` with the reason, or logs nothing at all (never delivered by Roblox). The Studio QA script is in the task report and below.
+
+### Studio purchase QA script
+
+Play the private-dev Hub (dev store on), open the Curiosity Shop Coins tab. Start with balance B. Expect for each purchase one `[Platform] receipt … decision=granted` line, one `[Analytics] purchase_granted` line and the confirmation in the shop:
+
+| # | Buy | Expected cumulative balance |
+|---|---|---|
+| 1-3 | Pocket ×3 | B+300, B+600, B+900 |
+| 4-5 | Pouch ×2 | B+1550, B+2200 |
+| 6 | Stash ×1 (1750) | B+3950 |
+| 7 | Haul ×1 (3750) | B+7700 |
+| 8 | Vault ×1 (8000) | B+15700 |
+
+(Pack Coins: `Economy/CoinPacks`.) Then stop Play, start Play again, and check the balance equals the last cumulative total (persistence). Any non-granted line is a failure to report with its `reason`.
 
 ## Tests
 

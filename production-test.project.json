@@ -13,11 +13,17 @@
       }
     },
     "ReplicatedStorage": {
+      "$attributes": {
+        "SS_VampireTest": true
+      },
       "Shared": {
         "$path": "src/shared"
       },
       "MonsterSkins": {
-        "$path": "assets/skins"
+        "$path": "assets/skins",
+        "SS_Vampire_Default_FBX": {
+          "$path": "assets/skins_draft/SS_Vampire_Default.rbxmx"
+        }
       },
       "ObjectiveArt": {
         "$path": "assets/objective/ObjectiveArt.rbxmx"

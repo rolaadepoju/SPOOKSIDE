@@ -86,7 +86,7 @@ function Knockback.knock(
 	local flat = Actor.flatUnit(direction, Vector3.zAxis)
 	local isCarrier = Objective.holderId() == victim.id
 	local mult = if isCarrier then Context.mode.CARRIER_KNOCK_MULT else 1
-	local phased = Actor.isPhased(victim, now)
+	local phased = Actor.isLightImmune(victim, now) -- Phase Glide or a Bat Burst hop
 	local collapsed = Actor.isCollapsed(victim)
 	local decision = Knockback.decideTier(heavy, now < num(model, "immEnd"), phased, collapsed)
 	if decision == "ignored" then

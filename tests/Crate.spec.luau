@@ -83,8 +83,10 @@ return {
 				)
 			end
 		end
-		-- 4 monsters x 2 Coin cosmetics + 4 profile cosmetics in a crate.
-		Expect.equal(#unowned, 4 * 2 + 4)
+		-- 4 monsters x 2 Coin cosmetics + 4 profile cosmetics + the MOONLIT FORMAL pieces that fit
+		-- an owned monster (Witch skin, Skeleton pose, universal nameplate and frame; the Vampire
+		-- skin is out without the Vampire).
+		Expect.equal(#unowned, 4 * 2 + 4 + 4)
 		local listed = ids(unowned)
 		Expect.falsy(
 			table.find(listed, "vampire_emote_coin"),
@@ -99,7 +101,8 @@ return {
 			facts({ "werewolf", "witch", "ghost", "skeleton", "vampire", "slime" }),
 			CATALOG
 		)
-		Expect.equal(#six, 6 * 2 + 4)
+		-- + the five MOONLIT FORMAL pieces (Vampire and Witch skins, Skeleton pose, nameplate, frame).
+		Expect.equal(#six, 6 * 2 + 4 + 5)
 		local f = facts(FOUR)
 		local fake: any = {
 			id = "x",
@@ -241,9 +244,10 @@ return {
 	end,
 
 	["repeated openings never duplicate while unowned items remain"] = function()
-		local p = profile(300 * 12)
+		local pool = #Crate.pools(facts(FOUR), CATALOG)
+		local p = profile(300 * pool)
 		local seen: { [string]: boolean } = {}
-		for index = 1, 12 do
+		for index = 1, pool do
 			local result = LaunchStore.openCrate(p, CATALOG, "o" .. index, Random.new(index), index)
 			Expect.truthy(result.ok, tostring(result.reason) .. " at " .. index)
 			Expect.falsy(seen[result.ref :: string], "duplicate " .. tostring(result.ref))
@@ -252,11 +256,11 @@ return {
 		Expect.equal(p.Wallet.Coins, 0)
 		-- Everything is now owned: refused BEFORE charging (the wallet is also empty, so the
 		-- refusal must be NOTHING_TO_ROLL, not INSUFFICIENT_COINS).
-		local refused = LaunchStore.openCrate(p, CATALOG, "o13", Random.new(1), 20)
+		local refused = LaunchStore.openCrate(p, CATALOG, "o99", Random.new(1), 20)
 		Expect.equal(refused.reason, "NOTHING_TO_ROLL")
 		p.Wallet.Coins = 900
 		Expect.equal(
-			LaunchStore.openCrate(p, CATALOG, "o14", Random.new(1), 21).reason,
+			LaunchStore.openCrate(p, CATALOG, "o100", Random.new(1), 21).reason,
 			"NOTHING_TO_ROLL"
 		)
 		Expect.equal(p.Wallet.Coins, 900, "all-owned fallback charges nothing")
@@ -352,7 +356,7 @@ return {
 		Expect.falsy(view.crate.restricted)
 		Expect.equal(view.crate.priceCoins, 300)
 		local odds = view.crate.odds
-		Expect.equal(#odds.entries, 12)
+		Expect.equal(#odds.entries, #Crate.pools(facts(FOUR), CATALOG))
 		local bps = 0
 		for _, entry in odds.entries do
 			bps += entry.bps

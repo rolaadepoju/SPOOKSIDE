@@ -10,5 +10,13 @@ It is a draft because:
   Studio's 3D Importer created the asset ids although "Upload to Roblox" was unchecked.
 - The art has an open polish list (docs/art/vampire/vampire-production.md).
 
-Move it to `assets/skins/SS_Vampire_Default_FBX.rbxmx` only after the polished mesh is imported and
-uploaded under RolaWorks. Until then, only test projects may mount this folder.
+Mounting: ONLY `production-test.project.json` mounts it, as `MonsterSkins.SS_Vampire_Default_FBX`
+(the name `SkinCatalog` expects), together with the `SS_VampireTest` place attribute that opens the
+DEV-ONLY Vampire gate. `default.project.json` and every other project must not (the static UI checks
+fail if one does). Move the file to `assets/skins/SS_Vampire_Default_FBX.rbxmx` only after the
+polished mesh is imported and uploaded under RolaWorks.
+
+`anims/` holds the KeyframeSequences built by `node tools/roblox/build-vampire-clips.mjs` from
+`art/blender/monsters/vampire/default/export/SS_Vampire_Clips.json` (rebuild after any clip change).
+They are not playable until published as Animation assets (the lead's step); see
+docs/art/vampire/vampire-production.md "Runtime integration".

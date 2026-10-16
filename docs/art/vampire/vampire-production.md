@@ -108,3 +108,24 @@ Do not upload anything until a human confirms the importer's Upload checkbox on 
 - Legs and arms rotate about mesh joints that differ from the bone joints: correct in Blender, UNPROVEN under Roblox animation playback.
 - Triangle count is 9 percent over the 6,000 hypothesis (6,531), under the 8,000 validator limit.
 - The Bat Burst telegraph VFX (bat puff, trail, ready ring) and the eye brighten are presentation code, not part of this art.
+
+## Runtime integration (test place only, 2026-10-16)
+
+The Vampire runs end to end in the **production-test** place and is invisible everywhere else. Status words: IMPLEMENTED and headless-tested, NOT YET VERIFIED in Studio.
+
+| Piece | Where |
+|---|---|
+| Gate | `src/shared/Flags/DevTestGate.luau`: open only in Studio, GameId 0 and PlaceId 0, with `ReplicatedStorage` attribute `SS_VampireTest` (set only by `production-test.project.json`). `FeatureFlags.resolve` forces `vampireTest` to the gate, so no live config can turn it on |
+| Catalog | `MonsterCatalog` "vampire" (`devOnly`, `featureFlag = "vampireTest"`), `AttackCatalog` "bat_burst", `SkinCatalog` "vampire_default" (template `SS_Vampire_Default_FBX`). `playable()` hides it while the gate is closed, so Locker, Monster Select, roster and `Loadout` never offer it; `StoreHandlers` hides it from `store.catalog` and refuses `store.buyMonster`. Pricing stays 600 Coins at Level 5 (`LaunchCatalogPricing`) |
+| Gameplay | `src/shared/Gameplay/AttackBehaviors/BatBurst.luau` (values in `AttackCatalog`, from design 12.2). Specs: `tests/BatBurst.spec.luau`, `tests/VampireGate.spec.luau` |
+| Presentation | `src/client/Presentation/Monsters/Vampire.luau` (profile), `Presentation/BatBurstFx.luau` (bat puff, trail, ready glint) |
+| Skin mount | `production-test.project.json` mounts `assets/skins_draft/SS_Vampire_Default.rbxmx` as `MonsterSkins.SS_Vampire_Default_FBX`. `default.project.json` never does (a static check enforces both) |
+| Ownership | `/spk test-vampire` (Studio, session-memory profile, open gate only) grants the Vampire to the speaker's profile |
+
+**Bat Burst as implemented.** Hop 1: 72 studs/s for 0.18 s (12.96 studs), direction locked at the press (move vector, else aim), no windup. Hop 2: 60 studs/s for 0.1 s (6 studs), once, in a freshly chosen direction, only after hop 1 ends and within 0.7 s. The last simulation step of a hop is shortened so the reach is exact. Light hits are ignored for each hop (hop 1 plus a 0.04 s grace, hop 2 exactly its length); heavy hits land. COOLDOWN 7 s starts when the last hop ends, or when the unused window lapses (the HUD cooldown therefore reads 7.88 s on the first press). Grab/Throw is deferred during a hop, the fuse is untouched and a carried pumpkin is never dropped. Server state is the attributes `bbHop`, `bbHopAt`, `bbEnd`, `bbImm`, `bbDir`, `bbSpeed`, `bbWin`.
+
+**Clips.** `node tools/roblox/build-vampire-clips.mjs` turns `SS_Vampire_Clips.json` into KeyframeSequence files under `assets/skins_draft/anims/` (the offline port of `WerewolfReview.keyframeSequence`; loop clips lose their duplicate last frame; Carry is upper body only, with the other bones at Weight 0). The check pass reports the largest pose offset per clip (Idle 0.06 studs: the convention matches the rest pose). **Playback needs uploaded Animation assets, which is the lead's step**: open each file in Studio, publish it under RolaWorks, then paste the ids into `CLIP_IDS` in `Monsters/Vampire.luau`. Until then the skin follows the gameplay bones and the effects still play.
+
+**Audio gap.** No Vampire sound is approved. Bat Burst reuses `Ability_Werewolf` (the air rush); there are no `Select_`, `Spawn_` or `ResultPose_` cues for the Vampire.
+
+**Still missing.** Uploaded animations; the RolaWorks mesh and texture upload (the draft template points at the owner's personal asset ids); the locked Locker preview; the purchase reveal; a "second hop ready" ring on the Attack button (the Vampire shows an amber outline instead); a dedicated Bat Burst sound; Vampire cosmetics are hidden from the store but not yet from the crate pool.

@@ -141,25 +141,25 @@ return {
 	["a monster is bought exactly once: a replayed request id never charges twice"] = function()
 		local hub, profile = platform(1500, 5)
 		local first =
-			hub.request(1, "store.buyMonster", { requestId = "req-1", monsterId = "vampire" })
+			hub.request(1, "store.buyMonster", { requestId = "req-1", monsterId = "mummy" })
 		Expect.truthy(first.ok, tostring(first.code))
 		Expect.equal(first.data.spent, 600)
 		Expect.equal(first.data.replay, false)
 		local again =
-			hub.request(1, "store.buyMonster", { requestId = "req-1", monsterId = "vampire" })
+			hub.request(1, "store.buyMonster", { requestId = "req-1", monsterId = "mummy" })
 		Expect.truthy(again.ok)
 		Expect.equal(again.data.replay, true)
 		Expect.equal(profile.Wallet.Coins, 900, "charged once")
 		-- A fresh request id for the same monster: already owned.
 		local other =
-			hub.request(1, "store.buyMonster", { requestId = "req-2", monsterId = "vampire" })
+			hub.request(1, "store.buyMonster", { requestId = "req-2", monsterId = "mummy" })
 		Expect.equal(other.code, "ALREADY_OWNED")
 		Expect.equal(profile.Wallet.Coins, 900)
 		-- The same id for a different purchase is refused, never repurposed.
 		local reused =
-			hub.request(1, "store.buyMonster", { requestId = "req-1", monsterId = "mummy" })
+			hub.request(1, "store.buyMonster", { requestId = "req-1", monsterId = "scarecrow" })
 		Expect.equal(reused.code, "REQUEST_INVALID")
-		Expect.falsy(profile.Inventory.Monsters.mummy)
+		Expect.falsy(profile.Inventory.Monsters.scarecrow)
 		Expect.equal(hub.ctx.analytics.count("store_purchase"), 1, "one purchase event")
 	end,
 
@@ -186,12 +186,11 @@ return {
 		local failed =
 			hub.request(1, "store.buyMonster", { requestId = "r1", monsterId = "ghoulless" })
 		Expect.falsy(failed.ok)
-		local down = hub.request(1, "store.buyMonster", { requestId = "r2", monsterId = "vampire" })
+		local down = hub.request(1, "store.buyMonster", { requestId = "r2", monsterId = "mummy" })
 		Expect.falsy(down.ok)
 		Expect.equal(down.code, "SERVICE_UNAVAILABLE")
 		hub.ctx.profiles.commitFails = false
-		local retry =
-			hub.request(1, "store.buyMonster", { requestId = "r2", monsterId = "vampire" })
+		local retry = hub.request(1, "store.buyMonster", { requestId = "r2", monsterId = "mummy" })
 		Expect.truthy(retry.ok)
 		Expect.equal(profile.Wallet.Coins, 600, "charged once across the failed save and the retry")
 	end,
@@ -387,16 +386,26 @@ return {
 		Expect.truthy(result.ok)
 		local view = result.data
 		Expect.equal(view.coins, 700)
-		Expect.equal(#view.monsters, 10)
+		Expect.equal(#view.monsters, 9, "the DEV-ONLY Vampire is not in the store")
 		local byId = {}
 		for _, monster in view.monsters do
 			byId[monster.id] = monster
 		end
 		Expect.truthy(byId.werewolf.owned)
 		Expect.equal(byId.werewolf.canBuy, false)
-		Expect.equal(byId.vampire.coins, 600)
-		Expect.equal(byId.vampire.canBuy, true)
-		Expect.equal(#view.items, #CATALOG.items)
+		Expect.equal(byId.vampire, nil)
+		Expect.equal(byId.mummy.coins, 600)
+		Expect.equal(byId.mummy.canBuy, true)
+		local visibleItems = 0
+		for _, item in CATALOG.items do
+			if item.monsterId ~= "vampire" then
+				visibleItems += 1
+			end
+		end
+		Expect.equal(#view.items, visibleItems, "no Vampire cosmetics either")
+		for _, item in view.items do
+			Expect.truthy(item.monsterId ~= "vampire", item.id)
+		end
 		for _, item in view.items do
 			if item.id == "vampire_skin_premium" then
 				Expect.equal(item.robuxPrice, 399)

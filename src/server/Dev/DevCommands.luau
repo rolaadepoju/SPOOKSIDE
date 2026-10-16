@@ -31,12 +31,14 @@ local DevLevelProfile = require(Server.Profile.DevLevelProfile)
 local DevMasteryProfile = require(Server.Profile.DevMasteryProfile)
 local DevTestProfile = require(Server.Profile.DevTestProfile)
 local DevTutorialProfile = require(Server.Profile.DevTutorialProfile)
+local DevVampireProfile = require(Server.Profile.DevVampireProfile)
 
 export type Command =
 	{ kind: "status" }
 	| { kind: "level5" }
 	| { kind: "level", level: number }
 	| { kind: "fresh" }
+	| { kind: "vampire" }
 	| { kind: "short" }
 	| { kind: "tutorial", action: DevTutorialProfile.Action }
 	| { kind: "mastery", action: DevMasteryProfile.Action }
@@ -88,7 +90,7 @@ DevCommands.INTENTS = table.freeze({
 DevCommands.HELP = "SPK commands: /spk status, /spk test-level2, /spk test-level3, "
 	.. "/spk test-level4, /spk test-level5, /spk test-fresh, /spk short,/spk tutorial-status, "
 	.. "/spk tutorial-reset, /spk tutorial-complete, /spk test-mastery, "
-	.. "/spk test-mastery-near, /spk test-mastery-reset, /spk help"
+	.. "/spk test-mastery-near, /spk test-mastery-reset, /spk test-vampire, /spk help"
 DevCommands.SHORT_SECONDS = 20 -- `/spk short`: the running Live phase ends this soon
 
 function DevCommands.parse(text: string): Command
@@ -117,6 +119,8 @@ function DevCommands.parse(text: string): Command
 		return { kind = "level", level = DevLevelProfile.COMMANDS[word] }
 	elseif word == DevFreshProfile.COMMAND then
 		return { kind = "fresh" }
+	elseif word == DevVampireProfile.COMMAND then
+		return { kind = "vampire" }
 	elseif word == "short" then
 		return { kind = "short" }
 	elseif DevTutorialProfile.COMMANDS[word] then
