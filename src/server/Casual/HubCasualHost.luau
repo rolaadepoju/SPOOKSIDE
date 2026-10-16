@@ -264,8 +264,7 @@ function HubCasualHost.start(options: Options?): boolean
 	MatchRuntime.mount(map, "Casual", hooks)
 	-- Bodies: social in the social space, actors only while in the round's gameplay region.
 	MatchRuntime.bindBodies(function(userId: number)
-		local state = HubCasualSession.state(session, userId)
-		return if state == "playing" or state == "postmatch" then "actor" else "social"
+		return HubCasualSession.bodyKind(HubCasualSession.state(session, userId))
 	end)
 	if not MatchService.roundFacts() then
 		warn(tag .. " the match runtime refused this server's rounds; PLAY is unavailable")

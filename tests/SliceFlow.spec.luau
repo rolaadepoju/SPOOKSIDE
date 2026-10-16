@@ -173,12 +173,20 @@ return {
 		Expect.equal(staging and staging.mapId, "crooked_suburb")
 	end,
 
-	["Hub PLAY is never a Match/Beginner/Router intent and takes no map or level from the client"] = function()
-		for _, role in { "Match", "Beginner", "Router" } do
+	["PLAY is a Hub or Yard intent only, never Match/Router, and takes no map or level from the client"] = function()
+		for _, role in { "Match", "Router" } do
 			local place = Fakes.platform({ role = role, live = PRODUCTION })
 			place.join(1)
 			Expect.equal(place.request(1, "casual.join", {}).code, "NOT_AVAILABLE_HERE", role)
 		end
+		-- THE YARD (Beginner role): PLAY is allowed, on its own round host (refused with a code
+		-- while that host is not running, never a silent nothing).
+		local yard = Fakes.platform({ role = "Beginner", live = PRODUCTION })
+		yard.join(1)
+		Expect.equal(yard.request(1, "casual.join", {}).code, "QUEUE_MODE_UNAVAILABLE")
+		local running = Fakes.platform({ role = "Beginner", live = PRODUCTION, yardHost = true })
+		running.join(1)
+		Expect.truthy(running.request(1, "casual.join", {}).ok)
 		local hub = hubWithMatch()
 		hub.join(1)
 		Expect.equal(

@@ -75,13 +75,24 @@ local function level(profile: any, value: number, graduated: boolean?)
 end
 
 return {
-	["query.hub: not ready without a profile, Hub only"] = function()
+	["query.hub: not ready without a profile; Hub and the Yard answer, other roles do not"] = function()
 		local hub = Fakes.platform()
 		hub.ctx.players.join(1)
 		Expect.equal(hub.request(1, "query.hub").code, "PROFILE_NOT_READY")
+		-- THE YARD (Beginner role) is a same-server social space with the Hub's shell.
 		local beginner = Fakes.platform({ role = "Beginner" })
-		beginner.join(1)
-		Expect.equal(beginner.request(1, "query.hub").code, "NOT_AVAILABLE_HERE")
+		beginner.ctx.players.join(1)
+		Expect.equal(beginner.request(1, "query.hub").code, "PROFILE_NOT_READY")
+		beginner.join(2)
+		local yard = beginner.request(2, "query.hub")
+		Expect.truthy(yard.ok, tostring(yard.code))
+		Expect.truthy(yard.data.yard, "the Yard variant")
+		Expect.truthy(yard.data.yard.firstVisit, "no Yard round played yet: PLAY wakes")
+		hub.join(3)
+		Expect.equal(hub.request(3, "query.hub").data.yard, nil, "the Hub has no Yard variant")
+		local match = Fakes.platform({ role = "Match" })
+		match.join(4)
+		Expect.equal(match.request(4, "query.hub").code, "NOT_AVAILABLE_HERE")
 	end,
 
 	["query.hub: every section, versioned, and nothing private"] = function()

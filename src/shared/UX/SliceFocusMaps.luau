@@ -85,6 +85,21 @@ local SCREENS: { Screen } = {
 		root = true,
 	},
 	{
+		-- THE YARD's Hub shell (HubScreen "yard" variant): the same contract with three tabs (no
+		-- Ranked): Locker · Rewards · Profile. Right of Profile is the end of the row.
+		id = "HUB-01-YARD",
+		initialFocus = "play",
+		nodes = {
+			play = { up = "locker" },
+			locker = { left = "settings", right = "rewards", down = "play" },
+			rewards = { left = "locker", right = "profile", down = "play" },
+			profile = { left = "rewards", down = "play" },
+			settings = { right = "locker", down = "play" },
+		},
+		back = { kind = "none", reason = "the Yard shell is the base screen" },
+		root = true,
+	},
+	{
 		-- A Hub panel (Locker, Rewards, Profile, Ranked): focus starts on Close; B closes it.
 		id = "HUB-PANEL",
 		initialFocus = "close",

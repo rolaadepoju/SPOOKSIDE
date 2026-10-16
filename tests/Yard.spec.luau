@@ -139,16 +139,9 @@ return {
 		Expect.falsy(Layout.inYard(gate.center.x, gate.center.z + 3))
 	end,
 
-	["bodies: the Yard between rounds, the arena from the lock to the rewards"] = function()
-		for _, phase in MatchTypes.PHASES do
-			local expected = if phase == "Waiting"
-					or phase == "Loadout"
-					or phase == "Closed"
-				then "yard"
-				else "arena"
-			Expect.equal(Layout.zoneFor(phase), expected, phase)
-		end
-		Expect.equal(Layout.zoneFor(nil), "yard", "before the match service publishes")
+	["bodies: placement follows the player's own state, not the server's phase"] = function()
+		-- Layout.zoneFor(phase) is gone: nobody is moved because a round somewhere began or ended.
+		Expect.equal((Layout :: any).zoneFor, nil)
 		Expect.truthy(Layout.keepGateOpen("Loading"))
 		Expect.falsy(Layout.keepGateOpen("Live"))
 	end,

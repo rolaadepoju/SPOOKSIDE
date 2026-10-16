@@ -509,11 +509,11 @@ Fakes.TEST_ENVIRONMENT = table.freeze({
 -- A Hub's same-server Casual host over the real session (Platform/HubCasualSession) with the round
 -- under the test's control (`host.round`). Every move it decided is recorded in `host.moves`, so a
 -- spec can check that nothing ever travels.
-function Fakes.casualHost(round: any?)
+function Fakes.casualHost(round: any?, config: any?)
 	local HubCasualSession =
 		require(game:GetService("ServerScriptService").Server.Platform.HubCasualSession)
 	local self: any = {
-		session = HubCasualSession.new(),
+		session = HubCasualSession.new(config),
 		moves = {},
 		round = round or {
 			matchId = "hub-round-1",
@@ -585,8 +585,13 @@ function Fakes.platform(options: { [string]: any }?)
 		require(Platform.Handlers.RosterHandlers).routes(),
 	})
 	-- A Hub hosts its own public Casual rotation (pass `casualHost = false` for a Hub without one).
+	-- THE YARD (Beginner role) hosts the same rounds only when a spec asks (`yardHost = true`, with
+	-- an optional `casualConfig` carrying the Yard's Policy): other Beginner specs keep the old
+	-- local-phase wiring.
 	if server.role == "Hub" and opts.casualHost ~= false then
-		server.casualHost = opts.casualHost or Fakes.casualHost(opts.casualRound)
+		server.casualHost = opts.casualHost or Fakes.casualHost(opts.casualRound, opts.casualConfig)
+	elseif server.role == "Beginner" and opts.yardHost then
+		server.casualHost = opts.casualHost or Fakes.casualHost(opts.casualRound, opts.casualConfig)
 	end
 	local self: any = { ctx = ctx, server = server, gateway = gateway }
 	-- A reserved Casual Match server (the dedicated-session path; public PLAY never reaches it).

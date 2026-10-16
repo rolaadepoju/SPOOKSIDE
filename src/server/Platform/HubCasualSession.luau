@@ -134,6 +134,13 @@ function HubCasualSession.state(session: Session, userId: number): CurrentGame.S
 	return if entry then entry.state else "social"
 end
 
+-- Whether this player's BODY is a simulation actor (can score, grab and be targeted, earns the
+-- round's rewards) or a social body: actors only while PLAYING or in the POSTMATCH of a round they
+-- pressed PLAY for. SOCIAL, QUEUED, LOADOUT and READY players are social bodies.
+function HubCasualSession.bodyKind(state: CurrentGame.State): "actor" | "social"
+	return if state == "playing" or state == "postmatch" then "actor" else "social"
+end
+
 function HubCasualSession.entry(session: Session, userId: number): Entry?
 	return session.entries[userId]
 end
