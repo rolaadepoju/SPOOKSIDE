@@ -73,6 +73,46 @@
       "role": "Velvet Moth Eyes ColorMap (identical to the default's)",
       "id": 121020057981075,
       "assetTypeId": 1
+    },
+    {
+      "role": "Curtain Call Body mesh (imported)",
+      "id": 110782985850697,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Curtain Call Accessory mesh (monocle, chain, bow)",
+      "id": 92991740636315,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Curtain Call Body ColorMap",
+      "id": 90720054359525,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Curtain Call Body RoughnessMap",
+      "id": 101208225258709,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Curtain Call Accessory ColorMap",
+      "id": 133984360374536,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Curtain Call Accessory RoughnessMap",
+      "id": 125652407764030,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Curtain Call Body TexturePack",
+      "id": 134205364157700,
+      "assetTypeId": 63
+    },
+    {
+      "role": "Curtain Call Accessory TexturePack",
+      "id": 136564552035593,
+      "assetTypeId": 63
     }
   ],
   "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for all 8 (2026-10-16)",
@@ -141,5 +181,6 @@
   ],
   "superseded": "The 2026-10-16 draft ids 89182824837820 and 85258232985533 (owner's personal account) are unused and must never be referenced.",
   "animationsNote": "All uploaded 2026-10-16 via Studio Save to Roblox, Creator RolaWorks; each verified with GetProductInfo (type 24, CreatorTargetId 446344096). Not uploaded: BatBurstHop2 (waiting for the Bat Burst arc redesign).",
-  "velvetMoth": "2026-10-16: SS_Vampire_VelvetMoth.fbx imported with the Studio 3D Importer, Upload ON, Creator RolaWorks; all five ids verified with GetProductInfo (CreatorTargetId 446344096). The template assets/skins_draft/SS_Vampire_Skin_Alt.rbxmx is the default template with the Body ColorMap/RoughnessMap swapped (TexturePack cleared)."
+  "velvetMoth": "2026-10-16: SS_Vampire_VelvetMoth.fbx imported with the Studio 3D Importer, Upload ON, Creator RolaWorks; all five ids verified with GetProductInfo (CreatorTargetId 446344096). The template assets/skins_draft/SS_Vampire_Skin_Alt.rbxmx is the default template with the Body ColorMap/RoughnessMap swapped (TexturePack cleared).",
+  "curtainCall": "2026-10-16: SS_Vampire_CurtainCall.fbx imported with the Studio 3D Importer, Upload ON, Creator RolaWorks; every id verified with GetProductInfo (CreatorTargetId 446344096). Template assets/skins_draft/SS_Vampire_Skin_Premium.rbxmx: the default template with the imported body SurfaceAppearance and the accessory MeshPart (its Motor6D rewired to the template RootPart), saved from Studio as XML. Premium: productId 0, no live Robux product (not authorized)."
 }

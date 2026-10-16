@@ -257,6 +257,47 @@ return {
 		Expect.falsy(untouched.Inventory.Monsters.vampire, "a closed gate changes nothing")
 	end,
 
+	["/spk test-vampire-premium grants Curtain Call only through an open gate in memory"] = function()
+		Expect.deepEqual(
+			DevCommands.parse("/spk test-vampire-premium"),
+			{ kind = "vampirePremium" }
+		)
+		local function deps(gate: boolean): DevVampireProfile.Deps
+			local profile: any = ProfileSchema.default()
+			return {
+				studio = true,
+				gate = gate,
+				storeName = "memory",
+				log = function() end,
+				port = {
+					get = function()
+						return profile, false
+					end,
+					update = function(_userId: number, mutate: (any) -> any)
+						mutate(profile)
+						return true, nil
+					end,
+					commit = function()
+						return true
+					end,
+				},
+			} :: any
+		end
+		local open = deps(true)
+		local granted = DevVampireProfile.runPremium(open, 9)
+		Expect.truthy(granted.ok)
+		local profile: any = open.port.get(9)
+		Expect.truthy(profile.Inventory.Cosmetics.vampire_skin_premium)
+		Expect.truthy(profile.Inventory.Monsters.vampire)
+		local closed = deps(false)
+		Expect.falsy(DevVampireProfile.runPremium(closed, 9).ok)
+		local untouched: any = closed.port.get(9)
+		Expect.falsy(
+			untouched.Inventory.Cosmetics.vampire_skin_premium,
+			"a closed gate changes nothing"
+		)
+	end,
+
 	["/spk test-vampire parses; with arguments it is malformed"] = function()
 		Expect.deepEqual(DevCommands.parse("/spk test-vampire"), { kind = "vampire" })
 		Expect.equal(DevCommands.parse("/spk test-vampire 1400765970").kind, "help")

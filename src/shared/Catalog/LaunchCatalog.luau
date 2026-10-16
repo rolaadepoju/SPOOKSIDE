@@ -636,6 +636,7 @@ local AUTHORED_SKINS: {
 		altArt: "AUTHORED" | "FINAL", -- AUTHORED until uploaded and its template assembled, then FINAL
 		premiumName: string,
 		premiumTemplate: string,
+		premiumArt: "AUTHORED" | "FINAL",
 	},
 } =
 	{
@@ -647,6 +648,9 @@ local AUTHORED_SKINS: {
 			altArt = "FINAL",
 			premiumName = "Curtain Call",
 			premiumTemplate = "SS_Vampire_Skin_Premium_FBX",
+			-- uploaded under RolaWorks, template assets/skins_draft/SS_Vampire_Skin_Premium.rbxmx,
+			-- worn in the private-dev Hub via /spk test-vampire-premium (2026-10-16); not for sale
+			premiumArt = "FINAL",
 		},
 	}
 
@@ -729,7 +733,7 @@ local function seed(): Definition
 			acquisition = { "ROBUX" },
 			robux = { productId = 0, price = 399 },
 			crateEligible = false,
-			art = if authored then "AUTHORED" else "PLANNED",
+			art = if authored then authored.premiumArt else "PLANNED",
 			previewRef = if authored then authored.premiumTemplate else nil,
 		})
 	end

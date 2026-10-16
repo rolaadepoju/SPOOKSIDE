@@ -293,6 +293,15 @@ local function onCommand(source: TextSource, text: string)
 			log = print,
 		}, player.UserId)
 		reply(player, result.summary)
+	elseif command.kind == "vampirePremium" then
+		local result = DevVampireProfile.runPremium({
+			studio = RunService:IsStudio(),
+			gate = DevVampireProfile.gate(),
+			storeName = ProfileService.adapterName(),
+			port = ProfileService.port(),
+			log = print,
+		}, player.UserId)
+		reply(player, result.summary)
 	elseif command.kind == "coins" then
 		local result = DevCoinsProfile.run({
 			studio = RunService:IsStudio(),

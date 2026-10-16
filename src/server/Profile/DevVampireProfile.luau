@@ -32,6 +32,10 @@ local DevVampireProfile = {}
 DevVampireProfile.COMMAND = "test-vampire"
 DevVampireProfile.MONSTER = "vampire"
 DevVampireProfile.SOURCE = "dev"
+-- `/spk test-vampire-premium`: the Robux skin (Curtain Call) has no live product (productId 0), so
+-- this is the only way to wear it for a Studio test. Same refusals as test-vampire.
+DevVampireProfile.PREMIUM_COMMAND = "test-vampire-premium"
+DevVampireProfile.PREMIUM_ITEM = "vampire_skin_premium"
 
 DevVampireProfile.REASONS = table.freeze({
 	gateClosed = "the Vampire test gate is closed in this place",
@@ -108,6 +112,55 @@ function DevVampireProfile.run(deps: Deps, userId: number): Result
 		"granted",
 		"Vampire granted (session-memory profile)",
 		"THE VAMPIRE IS YOURS (test place only). Pick it in Monster Select or the Locker."
+	)
+end
+
+-- Grants the Vampire's premium skin to the speaker's session-memory profile (and the Vampire, which
+-- the skin needs). Equipping stays the real `store.equip` intent.
+function DevVampireProfile.runPremium(deps: Deps, userId: number): Result
+	local function finish(ok: boolean, code: string, message: string, summary: string): Result
+		local line = string.format("[DevTest] test-vampire-premium for %d: %s", userId, message)
+		deps.log(line)
+		return { ok = ok, code = code, message = line, summary = summary }
+	end
+	local function refuse(code: string): Result
+		return finish(
+			false,
+			code,
+			"refused (" .. code .. "); nothing changed",
+			string.format(
+				"PREMIUM SKIN REFUSED: %s. Nothing changed.",
+				DevVampireProfile.REASONS[code] or code
+			)
+		)
+	end
+	local refused = DevVampireProfile.refusal(deps)
+	if refused then
+		return refuse(refused)
+	end
+	local profile, readOnly = deps.port.get(userId)
+	if profile == nil then
+		return refuse("profileNotReady")
+	end
+	if readOnly then
+		return refuse("readOnly")
+	end
+	local updated = deps.port.update(userId, function(live)
+		live.Inventory.Monsters[DevVampireProfile.MONSTER] = true
+		if live.Roster.Unlocked[DevVampireProfile.MONSTER] == nil then
+			live.Roster.Unlocked[DevVampireProfile.MONSTER] = DevVampireProfile.SOURCE
+		end
+		live.Inventory.Cosmetics[DevVampireProfile.PREMIUM_ITEM] = true
+		return nil
+	end)
+	if not updated then
+		return refuse("notWritable")
+	end
+	return finish(
+		true,
+		"granted",
+		"Curtain Call granted (session-memory profile)",
+		"CURTAIN CALL IS YOURS (test only). Equip it in the Locker or with store.equip."
 	)
 end
 

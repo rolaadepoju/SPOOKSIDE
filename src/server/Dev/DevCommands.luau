@@ -40,6 +40,7 @@ export type Command =
 	| { kind: "level", level: number }
 	| { kind: "fresh" }
 	| { kind: "vampire" }
+	| { kind: "vampirePremium" }
 	| { kind: "coins", amount: number }
 	| { kind: "short" }
 	| { kind: "tutorial", action: DevTutorialProfile.Action }
@@ -92,7 +93,7 @@ DevCommands.INTENTS = table.freeze({
 DevCommands.HELP = "SPK commands: /spk status, /spk test-level2, /spk test-level3, "
 	.. "/spk test-level4, /spk test-level5, /spk test-fresh, /spk short,/spk tutorial-status, "
 	.. "/spk tutorial-reset, /spk tutorial-complete, /spk test-mastery, "
-	.. "/spk test-mastery-near, /spk test-mastery-reset, /spk test-vampire, "
+	.. "/spk test-mastery-near, /spk test-mastery-reset, /spk test-vampire, /spk test-vampire-premium, "
 	.. "/spk test-coins <n>, /spk help"
 DevCommands.SHORT_SECONDS = 20 -- `/spk short`: the running Live phase ends this soon
 
@@ -136,6 +137,8 @@ function DevCommands.parse(text: string): Command
 		return { kind = "fresh" }
 	elseif word == DevVampireProfile.COMMAND then
 		return { kind = "vampire" }
+	elseif word == DevVampireProfile.PREMIUM_COMMAND then
+		return { kind = "vampirePremium" }
 	elseif word == "short" then
 		return { kind = "short" }
 	elseif DevTutorialProfile.COMMANDS[word] then

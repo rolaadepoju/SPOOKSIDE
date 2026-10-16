@@ -26,6 +26,9 @@
         },
         "SS_Vampire_Skin_Alt_FBX": {
           "$path": "assets/skins_draft/SS_Vampire_Skin_Alt.rbxmx"
+        },
+        "SS_Vampire_Skin_Premium_FBX": {
+          "$path": "assets/skins_draft/SS_Vampire_Skin_Premium.rbxmx"
         }
       },
       "ObjectiveArt": {
