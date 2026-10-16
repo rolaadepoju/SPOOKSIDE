@@ -25,6 +25,11 @@ local wardrobeProfile = ProfileSchema.default()
 for _, id in { "werewolf", "witch", "ghost", "skeleton", "vampire" } do wardrobeProfile.Inventory.Monsters[id] = true end
 wardrobeProfile.Wallet.Coins = 500
 local wardrobeView = ShopSceneView.build({ store = { preview = true, coins = true }, profile = { coins = 500 } }, { vampire = true, catalog = LaunchStore.view(wardrobeProfile, LaunchCatalog.DEFAULT) })
+local Crate = require(byPath["ReplicatedStorage/Shared/Meta/Crate"])
+local crateCatalog = LaunchStore.view(wardrobeProfile, LaunchCatalog.DEFAULT)
+local crateFacts = Crate.factsFrom(wardrobeProfile)
+crateCatalog.crate = { priceCoins = Crate.PRICE_COINS, restricted = false, canOpen = Crate.canOpen(crateFacts, LaunchCatalog.DEFAULT), odds = Crate.odds(crateFacts, LaunchCatalog.DEFAULT) }
+local cratesView = ShopSceneView.build({ store = { preview = true, coins = true }, profile = { coins = 500 } }, { vampire = true, catalog = crateCatalog })
 local function rect(r) return { x = r.x, y = r.y, w = r.w, h = r.h } end
 local out = {}
 for _, device in UiLayout.DEVICES do
@@ -48,6 +53,9 @@ for _, device in UiLayout.DEVICES do
 		entry.screens.shop = { items = items(ShopSceneView.layoutItems(shop)), problems = ShopSceneView.layoutProblems(c, shop), menu = true }
 		local wardrobe = ShopSceneView.layout(c, wardrobeView)
 		entry.screens.shopwardrobe = { items = items(ShopSceneView.layoutItems(wardrobe, "wardrobe")), problems = ShopSceneView.layoutProblems(c, wardrobe, "wardrobe"), menu = true }
+		local crates = ShopSceneView.layout(c, cratesView)
+		entry.screens.shopcrates = { items = items(ShopSceneView.layoutItems(crates, "crates")), problems = ShopSceneView.layoutProblems(c, crates, "crates"), menu = true }
+		entry.screens.shopcrateconfirm = { items = items(ShopSceneView.layoutItems(crates, "crateConfirm")), problems = ShopSceneView.layoutProblems(c, crates, "crateConfirm"), menu = true }
 		table.insert(out, entry)
 	end
 end
@@ -79,8 +87,8 @@ const stdout = execFileSync(process.env.LUAU ?? "luau", [bundle], { cwd: root, e
 const line = stdout.split("\n").find((l) => l.startsWith("JSON"));
 const data = JSON.parse(line.slice(4));
 
-const COLORS = { hub: "#F6C55E", hud: "#8FB4F0", select: "#7DCB7A", shop: "#E0A06A", shopwardrobe: "#C99AE0" };
-const MENUS = new Set(["select", "shop", "shopwardrobe"]);
+const COLORS = { hub: "#F6C55E", hud: "#8FB4F0", select: "#7DCB7A", shop: "#E0A06A", shopwardrobe: "#C99AE0", shopcrates: "#9AD0E0", shopcrateconfirm: "#E09AB8" };
+const MENUS = new Set(["select", "shop", "shopwardrobe", "shopcrates", "shopcrateconfirm"]);
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 const index = [];
