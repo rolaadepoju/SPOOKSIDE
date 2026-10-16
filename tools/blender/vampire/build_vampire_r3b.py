@@ -1,0 +1,694 @@
+﻿"""Vampire round 3b (one internal iteration after the R3 self-review; background Blender only):
+
+  blender -b --factory-startup --python tools/blender/vampire/build_vampire_r3b.py
+
+Keeps R2's face (asymmetric amber carved-light eyes, heavy lid, fang nubs, egg head with cheeks, droopy notched
+ears), enlarged 1.25x, and refits everything else to the shipped family: chunky, squat, big-headed.
+
+ - Proportions: total about 6.0 (Skeleton 6.0, Ghost 6.15), head about 44 percent of it, short stout legs, a
+   pear coat that is widest at the hem (about 1.6x the shoulder width), thick sleeves, big mitten hands.
+ - Pose: stoop (head forward, chin down, eyes looking up from under the heavy lid), head cocked about 10 deg, one
+   hand resting at the chest and the other bent slightly out.
+ - Collar: a thick rolled stand-up funnel round the back and sides of the neck, 3 rounded lobes, tallest on the
+   left, plum outside / teal inside, its lip rolling outward into ONE curl.
+ - Hair: a sleek painted shape flush to the skull with a centre parting and one curl lifting off the crown.
+ - Hem: 5 big rounded scallops with amber trim; capelet lobes drape over the shoulders and show from the front.
+ - Painted gradients as vertex colours (the method of tools/blender/werewolf/render_review.py: a CORNER
+   FLOAT_COLOR attribute). 4 meshes, tuned toward the 6,000 triangle budget.
+
+Blender coordinates: 1 BU = 1 stud, Z up, faces -Y, origin on the ground under the root.
+Saves art/blender/monsters/vampire/explore/SS_Vampire_R3.blend.
+"""
+
+import math
+import os
+
+import bmesh
+import bpy
+from mathutils import Euler, Matrix, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+BLEND_OUT = os.path.join(REPO, "art", "blender", "monsters", "vampire", "explore", "SS_Vampire_R3b.blend")
+CARRY = Vector((0, -1.5, 8.69))
+CLEAR_R = 1.75
+
+PALETTE = {
+    "coat": "#4A2F5E",
+    "cape": "#5B3A74",
+    "lining": "#2E7782",
+    "face": "#CDBFE0",
+    "skin2": "#B58FB8",
+    "ink": "#241733",
+    "eyes": "#FFC25A",
+    "accent": "#F2C14E",
+    "cream": "#F2EAD8",
+    "dark": "#120C1C",
+}
+PART_MATS = {
+    "coat": ["coat"],
+    "cape": ["cape", "lining"],
+    "collar": ["cape", "lining"],
+    "head": ["face"],
+    "hands": ["face"],
+    "ears": ["face", "skin2"],
+    "hair": ["ink"],
+    "ink": ["ink"],
+    "eyes": ["eyes"],
+    "dark": ["dark"],
+    "cream": ["cream"],
+    "accent": ["accent"],
+}
+GROUPS = {  # final meshes
+    "Body": ["coat", "ink", "accent"],
+    "Cape": ["cape", "collar"],
+    "Head": ["head", "hands", "ears", "hair", "cream"],
+    "Face": ["eyes", "dark"],
+}
+REMESH = {"head": (0.27, 6), "hands": (0.22, 4)}
+K = 1.25  # head scale versus round 2
+
+
+def hex_to_linear(h):
+    h = h.lstrip("#")
+    out = []
+    for i in (0, 2, 4):
+        c = int(h[i : i + 2], 16) / 255.0
+        out.append(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
+    return (*out, 1.0)
+
+
+def require_background():
+    if not bpy.app.background:
+        raise RuntimeError("run with blender -b --factory-startup, never in a live Blender session")
+
+
+def smoothstep(e0, e1, x):
+    t = min(1.0, max(0.0, (x - e0) / (e1 - e0)))
+    return t * t * (3 - 2 * t)
+
+
+def spline(ctrl, n=8):
+    p = [Vector(c) for c in ctrl]
+    p = [p[0] * 2 - p[1]] + p + [p[-1] * 2 - p[-2]]
+    out = []
+    for i in range(len(ctrl) - 1):
+        p0, p1, p2, p3 = p[i], p[i + 1], p[i + 2], p[i + 3]
+        for k in range(n):
+            t = k / n
+            out.append(0.5 * ((2 * p1) + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t**3))
+    out.append(p[-2].copy())
+    return out
+
+
+def tag_new(bm, before, mi):
+    for f in bm.faces:
+        if f not in before:
+            f.material_index = mi
+
+
+def loft(bm, rings, close=False, caps=True, mi=0, flip=False):
+    before = set(bm.faces)
+    vr = [[bm.verts.new(p) for p in ring] for ring in rings]
+    n = len(rings[0])
+    span = n if close else n - 1
+    for a, b in zip(vr, vr[1:]):
+        for i in range(n if close else span):
+            j = (i + 1) % n
+            q = (a[i], a[j], b[j], b[i])
+            bm.faces.new(q[::-1] if flip else q)
+    if caps and close:
+        bm.faces.new(list(reversed(vr[0])) if not flip else vr[0])
+        bm.faces.new(vr[-1] if not flip else list(reversed(vr[-1])))
+    tag_new(bm, before, mi)
+    return vr
+
+
+def sweep(bm, path, radius, segs=10, mi=0, front=(0, -1, 0), caps=True):
+    m = len(path)
+    tans = [(path[min(i + 1, m - 1)] - path[max(i - 1, 0)]).normalized() for i in range(m)]
+    ref = Vector(front)
+    if abs(ref.dot(tans[0])) > 0.95:
+        ref = Vector((1, 0, 0))
+    n = (ref - tans[0] * ref.dot(tans[0])).normalized()
+    rings = []
+    for i, (p, t) in enumerate(zip(path, tans)):
+        if i:
+            n = tans[i - 1].rotation_difference(t) @ n
+            n = (n - t * n.dot(t)).normalized()
+        b = t.cross(n)
+        r = radius(i / (m - 1))
+        rings.append([p + (n * math.cos(k / segs * math.tau) + b * math.sin(k / segs * math.tau)) * r for k in range(segs)])
+    return loft(bm, rings, close=True, caps=caps, mi=mi)
+
+
+def blob(bm, center, radii, fwd=(0, -1, 0), up=(0, 0, 1), segs=12, rings=7, mi=0):
+    before = set(bm.faces)
+    f = Vector(fwd).normalized()
+    r = f.cross(Vector(up)).normalized()
+    u = r.cross(f)
+    geom = bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=rings, radius=1.0)
+    for v in geom["verts"]:
+        x, y, z = v.co
+        v.co = Vector(center) + r * x * radii[0] + f * y * radii[1] + u * z * radii[2]
+    tag_new(bm, before, mi)
+
+
+def cone(bm, base, tip, r_base, r_tip=0.0, segs=8, mi=0):
+    before = set(bm.faces)
+    base, tip = Vector(base), Vector(tip)
+    axis = tip - base
+    rot = Vector((0, 0, 1)).rotation_difference(axis.normalized()).to_matrix().to_4x4()
+    m = Matrix.Translation((base + tip) / 2) @ rot
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=segs, radius1=r_base, radius2=max(r_tip, 0.001), depth=axis.length, matrix=m)
+    tag_new(bm, before, mi)
+
+
+def lobed_outline(ang0, ang1, lobes, r_tip, r_notch, per=4):
+    pts = [(0.0, 0.0)]
+    for j in range(lobes):
+        for k in range(0 if j == 0 else 1, per + 1):
+            t = k / per
+            a = math.radians(ang0 + (ang1 - ang0) * (j + t) / lobes)
+            r = r_notch + (r_tip - r_notch) * math.sin(math.pi * t) ** 0.55
+            pts.append((math.cos(a) * r, math.sin(a) * r))
+    return pts
+
+
+def panel(bm, xf, outline, thick=0.2, bend=0.0, rings=2, mi_front=0, mi_back=0, mi_wall=0):
+    rim = outline[1:]
+    n = len(rim)
+
+    def vert(u, v, side):
+        return bm.verts.new(xf @ Vector((u, bend * u * u + side * thick, v)))
+
+    grid = [[[vert(p[0] * (r / rings), p[1] * (r / rings), side) for p in rim] for r in range(1, rings + 1)] for side in (0, 1)]
+    centers = [vert(0, 0, 0), vert(0, 0, 1)]
+    made = []
+
+    def face(vs, mi):
+        try:
+            f = bm.faces.new(vs)
+            f.material_index = mi
+            made.append(f)
+        except ValueError:
+            pass
+
+    for side, mi in ((0, mi_front), (1, mi_back)):
+        ring0 = grid[side][0]
+        for i in range(n):
+            j = (i + 1) % n
+            face((centers[side], ring0[i], ring0[j]) if side == 0 else (centers[side], ring0[j], ring0[i]), mi)
+        for r in range(rings - 1):
+            for i in range(n):
+                j = (i + 1) % n
+                a, b = grid[side][r][i], grid[side][r][j]
+                c, d = grid[side][r + 1][j], grid[side][r + 1][i]
+                face((a, b, c, d) if side == 0 else (a, d, c, b), mi)
+    for i in range(n):
+        j = (i + 1) % n
+        face((grid[0][-1][i], grid[1][-1][i], grid[1][-1][j], grid[0][-1][j]), mi_wall)
+    face((centers[0], centers[1], grid[1][0][0], grid[0][0][0]), mi_wall)
+    face((centers[0], grid[0][0][n - 1], grid[1][0][n - 1], centers[1]), mi_wall)
+    bmesh.ops.recalc_face_normals(bm, faces=made)
+
+
+class Parts:
+    def __init__(self):
+        self.bms = {p: bmesh.new() for p in PART_MATS}
+
+    def __getitem__(self, k):
+        return self.bms[k]
+
+
+# ---- coat: a squat pear, widest at the hem ------------------------------------------------------
+
+COAT_CTRL = [  # (half-width rx, centre y, z) hem to the top under the head
+    (1.66, 0.7, 0.98),
+    (1.5, 0.64, 1.5),
+    (1.25, 0.48, 2.2),
+    (1.06, 0.2, 2.9),
+    (0.98, -0.12, 3.4),
+    (0.78, -0.26, 3.8),
+]
+LEAN_X = 0.28
+
+
+def coat_at(z):
+    pts = COAT_CTRL
+    if z <= pts[0][2]:
+        return pts[0][1], pts[0][0]
+    for a, b in zip(pts, pts[1:]):
+        if z <= b[2]:
+            t = (z - a[2]) / (b[2] - a[2])
+            return a[1] + (b[1] - a[1]) * t, a[0] + (b[0] - a[0]) * t
+    return pts[-1][1], pts[-1][0]
+
+
+def lean(z):
+    return LEAN_X * smoothstep(1.8, 3.8, z)
+
+
+def build_coat(P):
+    bm, A = P["coat"], P["accent"]
+    segs = 25
+    ctrl = spline([Vector(c) for c in COAT_CTRL], 2)
+    rings = []
+    for c in ctrl:
+        rx, cy, z = c.x, c.y, c.z
+        wt = 1 - smoothstep(0.95, 1.9, z)
+        ring = []
+        for k in range(segs):
+            th = k / segs * math.tau
+            drop = 0.5 * abs(math.sin(2.5 * th)) ** 0.55  # 5 big rounded scallops with a slight point
+            zz = z + (0.5 - drop) * wt
+            fold = 1 + 0.03 * math.cos(4 * th + 0.8) * (0.35 + wt)
+            r = rx * fold
+            ring.append(Vector((lean(z) + math.sin(th) * r, cy - math.cos(th) * r * 0.82, zz)))
+        rings.append(ring)
+    vr = loft(bm, rings, close=True, caps=False)
+    bm.faces.new(vr[-1])
+    # amber hem trim along the scalloped edge
+    hem = [v.co.copy() for v in vr[0]]
+    hem.append(hem[0].copy())
+    sweep(A, hem, lambda t: 0.055, segs=4, caps=False)
+    # lapel edge trim, a shallow V down the front
+    for s in (1, -1):
+        pts = []
+        for z in (3.62, 3.2, 2.7, 2.2, 1.7, 1.3):
+            cy, rx = coat_at(z)
+            x = s * (0.14 + 0.5 * (3.62 - z) / 2.3)
+            y = cy - rx * 0.82 * math.sqrt(max(0.01, 1 - (x / rx) ** 2)) - 0.02
+            pts.append(Vector((lean(z) + x, y, z)))
+        sweep(A, pts, lambda t: 0.05, segs=4, caps=True)
+    for z, rr in ((3.35, 0.13), (2.75, 0.125), (2.15, 0.12)):
+        cy, rx = coat_at(z)
+        blob(A, (lean(z), cy - rx * 0.82 + 0.0, z), (rr, 0.08, rr), segs=8, rings=5)
+
+
+def lobe_fn(th, k=3):
+    return max(0.0, math.cos(k * (th - math.pi))) ** 0.8
+
+
+def build_capelet(P):
+    """Short capelet over the shoulders; three rounded lobes (60, 180, 300 degrees) draping slightly forward."""
+    bm = P["cape"]
+    segs, R = 24, 4
+    z_top, z_cusp, drop = 3.4, 2.7, 0.85
+
+    def ring_pts(inset):
+        out = []
+        for i in range(R + 1):
+            u = i / R
+            ring = []
+            for k in range(segs):
+                th = k / segs * math.tau
+                lb = lobe_fn(th)
+                w = 1.15 if abs(math.sin(th)) > 0.5 else 0.8  # the side lobes are the long ones
+                z = z_top - (z_top - z_cusp) * u**1.1 - drop * lb * w * u**2
+                r = 0.9 + 0.6 * u**0.7 + 0.4 * lb * u**2 - inset
+                cy, _ = coat_at(z)
+                ring.append(Vector((lean(z) + math.sin(th) * r, cy - 0.12 - math.cos(th) * r * 0.9, z)))
+            out.append(ring)
+        return out
+
+    outer, inner = ring_pts(0.0), ring_pts(0.11)
+    loft(bm, outer, close=True, caps=False, mi=0)
+    loft(bm, inner, close=True, caps=False, mi=1, flip=True)
+    before = set(bm.faces)
+    for ra, rb in ((outer[-1], inner[-1]), (outer[0], inner[0])):
+        va = [bm.verts.new(p) for p in ra]
+        vb = [bm.verts.new(p) for p in rb]
+        for i in range(segs):
+            j = (i + 1) % segs
+            bm.faces.new((va[i], va[j], vb[j], vb[i]))
+    tag_new(bm, before, 1)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    rim = [v.copy() for v in outer[-1]]
+    rim.append(rim[0].copy())
+    sweep(P["accent"], rim, lambda t: 0.05, segs=4, caps=False)
+
+
+def build_collar(P):
+    """Thick rolled stand-up funnel round the back and sides of the neck: 3 rounded lobes, tallest on the
+    left (+X), plum outside, teal inside, the lip rolling outward into ONE curl."""
+    bm = P["collar"]
+    N, S = 18, 3
+    a0, a1 = 58.0, 302.0
+    z0 = 3.0
+    lobes = ((100.0, 2.3), (180.0, 1.5), (258.0, 1.25))
+
+    def ztop(deg):
+        h = 0.45
+        for c, hh in lobes:
+            h = max(h, hh * math.sqrt(max(0.0, 1 - ((deg - c) / 44.0) ** 2)))
+        return z0 + h
+
+    def point(deg, s, inset):
+        th = math.radians(deg)
+        h = ztop(deg) - z0
+        r = 1.0 + 1.0 * s**1.3 - inset
+        z = z0 + h * s
+        return Vector((0.12 + math.sin(th) * r, -0.05 + 0.22 * s - math.cos(th) * r * 0.9, z))
+
+    degs = [a0 + (a1 - a0) * i / (N - 1) for i in range(N)]
+    outer = [[point(d, s / S, 0.0) for d in degs] for s in range(S + 1)]
+    inner = [[point(d, s / S, 0.13) for d in degs] for s in range(S + 1)]
+    loft(bm, outer, close=False, caps=False, mi=0)
+    loft(bm, inner, close=False, caps=False, mi=1, flip=True)
+    before = set(bm.faces)
+    for idx in (0, -1):  # side walls and base seam
+        va = [bm.verts.new(r[idx]) for r in outer]
+        vb = [bm.verts.new(r[idx]) for r in inner]
+        for s in range(S):
+            bm.faces.new((va[s], vb[s], vb[s + 1], va[s + 1]))
+    va = [bm.verts.new(p) for p in outer[0]]
+    vb = [bm.verts.new(p) for p in inner[0]]
+    for i in range(N - 1):
+        bm.faces.new((va[i], va[i + 1], vb[i + 1], vb[i]))
+    tag_new(bm, before, 0)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    # thick tube lip along the top edge, then the single outward curl past the left end
+    lip = [point(d, 1.0, -0.03) for d in degs[::-1]]
+    e = lip[-1]
+    curl = [e + Vector(d) for d in ((0.2, -0.2, 0.08), (0.44, -0.3, 0.16), (0.64, -0.32, 0.04), (0.66, -0.3, -0.18), (0.5, -0.26, -0.3))]
+    path = spline(lip[::2] + [lip[-1]] + curl, 2)
+    sweep(bm, path, lambda t: 0.13 - 0.07 * max(0.0, (t - 0.55) / 0.45), segs=8, mi=0)
+
+
+# ---- head -----------------------------------------------------------------------------------------
+
+HC = Vector((0.05, -0.3, 4.6))
+HR = Euler((math.radians(16), math.radians(10), 0), "XYZ").to_matrix()
+RX, RY, RZ = 0.84 * K, 0.76 * K, 0.96 * K
+
+
+def hs(x, z):
+    y = -RY * math.sqrt(max(1e-6, 1 - (x / RX) ** 2 - (z / RZ) ** 2))
+    return Vector((x, y, z)), Vector((x / RX**2, y / RY**2, z / RZ**2)).normalized()
+
+
+def hw(p):
+    return HC + HR @ Vector(p)
+
+
+def hn(n):
+    return HR @ Vector(n)
+
+
+def on_head(bm, x, z, radii, off=0.0, mi=0, segs=8, rings=5, roll=0.0):
+    """R2-unit placement scaled by K."""
+    p, n = hs(x * K, z * K)
+    up = hn(Vector((math.sin(math.radians(roll)), 0, math.cos(math.radians(roll)))))
+    blob(bm, hw(p + n * off * K), (radii[0] * K, radii[1] * K, radii[2] * K), fwd=hn(n), up=up, segs=segs, rings=rings, mi=mi)
+
+
+def build_head(P):
+    H, E, D, C = P["head"], P["eyes"], P["dark"], P["cream"]
+    fw, up = hn((0, -1, 0)), hn((0, 0, 1))
+    blob(H, hw((0, 0, 0)), (RX, RY, RZ), fwd=fw, up=up, segs=22, rings=12)
+    blob(H, hw((0, -0.1 * K, -0.62 * K)), (0.66 * K, 0.62 * K, 0.52 * K), fwd=fw, up=up, segs=14, rings=8)
+    for s in (1, -1):
+        blob(H, hw((0.52 * K * s, -0.52 * K, -0.3 * K)), (0.34 * K, 0.3 * K, 0.3 * K), fwd=fw, up=up, segs=12, rings=7)
+    on_head(H, 0, -0.1, (0.12, 0.1, 0.1), off=0.02)
+    on_head(H, 0.36, 0.36, (0.4, 0.16, 0.12), off=-0.01, roll=-14)
+    on_head(H, -0.36, 0.42, (0.36, 0.15, 0.11), off=-0.01, roll=10)
+    on_head(H, 0.02, -0.34, (0.3, 0.1, 0.1), roll=6)
+    for s, big, lid in ((1, 0.88, True), (-1, 1.08, False)):
+        x, z = 0.36 * s, 0.1
+        on_head(D, x, z, (0.31 * big, 0.08, 0.36 * big), off=-0.02, roll=-8 * s, segs=10, rings=6)
+        on_head(E, x, z - 0.015, (0.21 * big, 0.05, 0.27 * big), off=0.045, roll=-8 * s, segs=8, rings=5)
+        # pupils sit high: looking up from under the heavy lid
+        on_head(D, x + 0.02 * s, z + 0.085, (0.075, 0.03, 0.13 * big), off=0.085, roll=-8 * s, segs=8, rings=5)
+        if lid:
+            on_head(H, x, z + 0.2, (0.33, 0.12, 0.17), off=0.075, roll=-16 * s, segs=10, rings=6)
+    on_head(D, 0.03, -0.43, (0.22, 0.05, 0.07), roll=8, segs=10, rings=5)
+    for fx in (-0.1, 0.12):
+        p, n = hs(fx * K, -0.44 * K)
+        base = hw(p + n * 0.02 * K)
+        cone(C, base, base + HR @ Vector((0, -0.01 * K, -0.15 * K)), 0.065 * K, 0.02 * K, segs=8)
+    build_hair(P)
+
+
+def ell(az, el, off):
+    """Head-local point on the egg: azimuth 0 faces front, +az toward +X; el is elevation."""
+    ce = math.cos(el)
+    p = Vector((RX * math.sin(az) * ce, -RY * math.cos(az) * ce, RZ * math.sin(el)))
+    n = Vector((p.x / RX**2, p.y / RY**2, p.z / RZ**2)).normalized()
+    return p + n * off
+
+
+def build_hair(P):
+    """A sleek painted hair shape flush to the skull, centre parting, ONE curl lifting off the crown."""
+    bm = P["hair"]
+    N, levels = 24, 6
+    rings = []
+
+    def hairline(az):
+        a = abs(((az + math.pi) % math.tau) - math.pi)
+        return math.radians(34 - 16 * (a / math.pi) ** 1.1)
+
+    for j in range(levels + 1):
+        ring = []
+        for k in range(N):
+            az = k / N * math.tau
+            wrapped = ((az + math.pi) % math.tau) - math.pi
+            line = hairline(az)
+            if j == 0:
+                el, off = line, 0.0
+            else:
+                t = (j - 1) / (levels - 1)
+                el = line + (math.radians(87) - line) * t if j > 0 else line
+                off = 0.05 * smoothstep(0.0, 0.5, t) + 0.012 * (1 - t)
+                off -= 0.035 * math.exp(-((wrapped / 0.1) ** 2)) * smoothstep(0.0, 0.3, t)  # the parting groove
+            ring.append(hw(ell(az, el, off)))
+        rings.append(ring)
+    vr = loft(bm, rings, close=True, caps=False)
+    bm.faces.new(vr[-1])
+    path = [hw(p) for p in spline([(0.0, 0.2, 1.12), (0.0, -0.08, 1.38), (0.14, -0.34, 1.46), (0.38, -0.42, 1.34), (0.42, -0.28, 1.2)], 3)]
+    sweep(bm, path, lambda t: 0.2 * (1 - t) + 0.06, segs=8)
+
+
+def build_ears(P):
+    bm = P["ears"]
+    s = K
+    out_l = lobed_outline(-138, -72, 3, 1.6 * s, 0.9 * s)
+    xf = Matrix.Translation(hw((-0.72 * s, 0.1, 0.5 * s))) @ HR.to_4x4() @ Euler((0, 0, math.radians(18)), "XYZ").to_matrix().to_4x4()
+    panel(bm, xf, out_l, thick=0.22, bend=0.1, mi_front=0, mi_back=1)
+    out_r = lobed_outline(-112, -52, 2, 1.2 * s, 0.7 * s)
+    xf = Matrix.Translation(hw((0.74 * s, 0.1, 0.5 * s))) @ HR.to_4x4() @ Euler((0, 0, math.radians(-18)), "XYZ").to_matrix().to_4x4()
+    panel(bm, xf, out_r, thick=0.22, bend=-0.1, mi_front=0, mi_back=1)
+
+
+# ---- limbs ----------------------------------------------------------------------------------------
+
+
+def mitten(P, c, fdir, side):
+    """Big mitten: palm blob, a thumb nub, three chubby finger nubs along fdir."""
+    Hn = P["hands"]
+    f = Vector(fdir).normalized()
+    r = f.cross(Vector((0, -1, 0)))
+    r = r.normalized() if r.length > 1e-3 else Vector((1, 0, 0))
+    blob(Hn, c, (0.44, 0.38, 0.44), fwd=(0, -1, 0), up=f, segs=12, rings=7)
+    blob(Hn, c + r * 0.4 * side + f * 0.1 + Vector((0, -0.08, 0)), (0.17, 0.17, 0.25), fwd=(0, -1, 0), up=f, segs=8, rings=5)
+    for k in (-1, 0, 1):
+        blob(Hn, c + f * 0.44 + r * 0.2 * k + Vector((0, -0.04, 0)), (0.14, 0.15, 0.26), fwd=(0, -1, 0), up=f, segs=8, rings=5)
+
+
+def arm(P, pts, fdir, side):
+    Cc, Cp = P["coat"], P["cape"]
+    sh, el, wr = [Vector(p) for p in pts]
+    sweep(Cc, spline([sh, el, wr], 2), lambda t: 0.5 - 0.1 * t, segs=8)
+    blob(Cc, sh, (0.58, 0.52, 0.5), segs=10, rings=6)
+    d = (wr - el).normalized()
+    sweep(Cp, [wr - d * 0.12, wr + d * 0.1], lambda t: 0.5, segs=8, mi=1)
+    mitten(P, wr + d * 0.42, fdir, side)
+
+
+def build_limbs(P):
+    I, A = P["ink"], P["accent"]
+    # right arm (-X): the hand rests at the chest, fingers toward the opposite shoulder
+    arm(P, [(-1.0, -0.15, 3.15), (-1.5, -0.45, 2.45), (-0.78, -0.92, 2.55)], (0.55, 0, 0.85), -1)
+    # left arm (+X): bent slightly out, an open hand
+    arm(P, [(1.0 + LEAN_X * 0.5, -0.15, 3.15), (1.6, -0.3, 2.4), (1.8, -0.62, 1.7)], (0.15, -0.2, -0.95), 1)
+    for s in (1, -1):
+        leg = spline([Vector((0.62 * s, 0.9, 1.4)), Vector((0.64 * s, 0.62, 0.9)), Vector((0.64 * s, 0.45, 0.5))], 2)
+        sweep(I, leg, lambda t: 0.44 - 0.05 * t, segs=8)
+        blob(I, (0.64 * s, -0.3, 0.36), (0.54, 1.0, 0.38), segs=12, rings=7)
+        toe = spline([Vector((0.64 * s, -0.85, 0.42)), Vector((0.64 * s, -1.22, 0.55)), Vector((0.64 * s, -1.42, 0.7)), Vector((0.64 * s, -1.3, 0.84)), Vector((0.64 * s, -1.16, 0.78))], 2)
+        sweep(I, toe, lambda t: 0.27 * (1 - t) + 0.1, segs=8)
+        blob(A, (0.64 * s, -0.55, 0.78), (0.15, 0.08, 0.1), segs=8, rings=5)
+
+
+# ---- painted vertex colours ---------------------------------------------------------------------------
+
+
+def lerp(a, b, t):
+    return tuple(a[i] + (b[i] - a[i]) * t for i in range(4))
+
+
+def paint(obj, part):
+    """FLOAT_COLOR CORNER attribute 'Col' (the render_review.py method), painted gradients per part."""
+    mesh = obj.data
+    col = mesh.color_attributes.new("Col", "FLOAT_COLOR", "CORNER")
+    L = hex_to_linear
+    ink, plum, plum_hi = L(PALETTE["ink"]), L(PALETTE["coat"]), L("#6B4686")
+    teal, teal_glow = L("#1F5A66"), L("#5BC9BC")
+    cape_a, cape_b = L(PALETTE["coat"]), L(PALETTE["cape"])
+    skin, warm, deep = L(PALETTE["face"]), L("#E9B8C6"), L("#9C86BA")
+    ink2 = L("#3A2A52")
+    amber = L(PALETTE["accent"])
+    HRi = HR.inverted()
+    for poly in mesh.polygons:
+        mi = poly.material_index
+        for li in poly.loop_indices:
+            v = mesh.vertices[mesh.loops[li].vertex_index]
+            co, n = v.co, v.normal
+            z = co.z
+            if part in ("coat",):
+                c = lerp(ink, plum, smoothstep(0.7, 2.4, z))
+                c = lerp(c, plum_hi, 0.55 * smoothstep(2.7, 3.8, z) + 0.12 * max(0.0, n.z))
+            elif part in ("cape", "collar"):
+                if mi == 0:
+                    c = lerp(cape_a, plum_hi, 0.5 * smoothstep(2.6, 3.8, z) if part == "cape" else 0.55 * smoothstep(3.3, 4.9, z))
+                else:
+                    t = smoothstep(3.2, 2.0, z) if part == "cape" else smoothstep(3.2, 5.0, z)
+                    c = lerp(teal, teal_glow, t)
+            elif part == "ink":
+                c = lerp(ink, ink2, smoothstep(0.2, 1.4, z))
+            elif part == "accent":
+                c = lerp(amber, L("#FFE08A"), 0.3 * max(0.0, n.z))
+            elif part in ("head", "hands", "ears"):
+                if part == "ears":
+                    c = skin if mi == 0 else lerp(deep, warm, 0.6)
+                else:
+                    c = skin
+                    p = HRi @ (co - HC)
+                    for cx in (-1, 1):
+                        d = (p - Vector((cx * 0.65 * K, -0.7 * K, -0.35 * K))).length
+                        c = lerp(c, warm, 0.5 * (1 - smoothstep(0.1, 0.62 * K, d)))
+                    c = lerp(c, deep, 0.28 * smoothstep(-0.4, -1.2, p.z) * (1 if n.z < 0 else 0.4))
+            elif part == "hair":
+                c = lerp(ink, ink2, 0.25 + 0.75 * smoothstep(4.6, 5.9, z))
+            elif part == "eyes":
+                c = lerp(L("#FFB347"), L("#FFE9A0"), 0.7)
+            elif part == "cream":
+                c = L(PALETTE["cream"])
+            else:
+                c = L(PALETTE["dark"])
+            col.data[li].color = c
+    mesh.color_attributes.active_color = col
+    mesh.color_attributes.render_color_index = list(mesh.color_attributes.keys()).index("Col")
+
+
+def remesh_part(obj, voxel, smooth_iters):
+    mod = obj.modifiers.new("remesh", "REMESH")
+    mod.mode = "VOXEL"
+    mod.voxel_size = voxel
+    mod.use_smooth_shade = True
+    sm = obj.modifiers.new("smooth", "SMOOTH")
+    sm.factor = 0.7
+    sm.iterations = smooth_iters
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(obj.evaluated_get(dg))
+    obj.modifiers.clear()
+    old = obj.data
+    obj.data = me
+    bpy.data.meshes.remove(old)
+    me.materials.clear()
+
+
+def build():
+    P = Parts()
+    build_coat(P)
+    build_capelet(P)
+    build_collar(P)
+    build_head(P)
+    build_ears(P)
+    build_limbs(P)
+    mats = {}
+    for k, hx in PALETTE.items():
+        m = bpy.data.materials.new("M_Vampire_R3b_" + k)
+        m.diffuse_color = hex_to_linear(hx)
+        mats[k] = m
+    root = bpy.data.objects.new("SS_Vampire_R3b", None)
+    bpy.context.scene.collection.objects.link(root)
+    made = {}
+    for part, mat_names in PART_MATS.items():
+        bm = P.bms[part]
+        if not bm.verts:
+            bm.free()
+            continue
+        mesh = bpy.data.meshes.new("SS_Vampire_R3b_" + part)
+        bm.to_mesh(mesh)
+        bm.free()
+        obj = bpy.data.objects.new("SS_Vampire_R3b_" + part, mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        if part in REMESH:
+            remesh_part(obj, *REMESH[part])
+        for mn in mat_names:
+            obj.data.materials.append(mats[mn])
+        for poly in obj.data.polygons:
+            poly.use_smooth = True
+            if poly.material_index >= len(mat_names):
+                poly.material_index = 0
+        paint(obj, part)
+        made[part] = obj
+    head_vs = [v.co for v in made["head"].data.vertices]
+    coat_vs = [v.co for v in made["coat"].data.vertices]
+    root["head_zmin"] = min(v.z for v in head_vs)
+    root["head_zmax"] = max(v.z for v in head_vs)
+    root["leg_top"] = min(v.z for v in coat_vs)
+    for part, obj in made.items():  # clearance of every part to the pumpkin (centre distance and surface gap)
+        d = min((v.co - CARRY).length for v in obj.data.vertices)
+        root["clear_" + part] = d
+        print(f"  CLEAR {part}: {d:.2f} from the carry point, {d - 1.25:.2f} studs from the pumpkin surface")
+    for gname, parts in GROUPS.items():
+        objs = [made[p] for p in parts if p in made]
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in objs:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = objs[0]
+        bpy.ops.object.join()
+        joined = bpy.context.view_layer.objects.active
+        joined.name = joined.data.name = "SS_Vampire_R3b_" + gname
+        joined.parent = root
+    return root
+
+
+def contract_report(root):
+    vs = []
+    for obj in root.children:
+        vs += [obj.matrix_world @ v.co for v in obj.data.vertices]
+    lo = Vector((min(v.x for v in vs), min(v.y for v in vs), min(v.z for v in vs)))
+    hi = Vector((max(v.x for v in vs), max(v.y for v in vs), max(v.z for v in vs)))
+    near = min((v - CARRY).length for v in vs)
+    tris = 0
+    for o in root.children:
+        o.data.calc_loop_triangles()
+        tris += len(o.data.loop_triangles)
+        print("  mesh", o.name, len(o.data.loop_triangles), "tris", len(o.data.materials), "materials")
+    width = hi.x - lo.x
+    ok = lo.y >= -1.76 and 1.79 <= width <= 6.31 and hi.z <= 8.19 and near >= CLEAR_R and lo.z <= 1.0 and tris <= 6000
+    print(
+        f"CONTRACT R3b: front {lo.y:.2f} width {width:.2f} (x {lo.x:.2f}..{hi.x:.2f}) top {hi.z:.2f} bottom {lo.z:.2f} "
+        f"carryDist {near:.2f} (min {CLEAR_R}) tris {tris} -> {'OK' if ok else 'CHECK'}"
+    )
+
+
+def main():
+    require_background()
+    for obj in list(bpy.data.objects):
+        bpy.data.objects.remove(obj, do_unlink=True)
+    root = build()
+    bpy.context.view_layer.update()
+    contract_report(root)
+    os.makedirs(os.path.dirname(BLEND_OUT), exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=BLEND_OUT)
+    print("saved", BLEND_OUT)
+
+
+if __name__ == "__main__":
+    main()
