@@ -31,8 +31,6 @@ return Tuning.deepFreeze({
 	PACKS = PACKS,
 	BY_ID = byId,
 
-	PRICING_REVIEW = "REQUIRES FINAL ECONOMY / STORE REVIEW",
-
 	STATUS = {
 		PACKS = "PROPOSED",
 		BY_ID = "PROPOSED",
