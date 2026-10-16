@@ -16,6 +16,22 @@
 --     kinds may be rolled; ids are unique and saved in player data (never renamed).
 --
 -- Cosmetics never change gameplay: there is no field here that could carry a stat.
+--
+-- COSMETIC SCOPE (docs/design/CRATE_AND_COSMETICS_RULES.md, "Cosmetic scope"). Every item declares
+-- a `scope`, and the rules live HERE (validate, usableBy, canEquip, scopeLabel), never scattered:
+--
+--   UNIVERSAL         usable by every compatible owned monster (profile items, titles, nameplates,
+--                     compatible emotes, generic social animations). No `monsterId`. An optional
+--                     `compatibility` list names the monsters whose rig is proven for it; animation
+--                     kinds MUST declare it.
+--   MONSTER_SPECIFIC  requires `monsterId`: skins, Inkwork, ability VFX, body-specific idles,
+--                     Select and Top Keepers poses, anatomy-dependent READY animations, personality
+--                     emotes, every Mastery reward.
+--   THEME_SET         `themeId` groups pieces across monsters. Each piece is itself universal (no
+--                     `monsterId`) or monster-specific (`monsterId`) with its own fitted
+--                     implementation. A mesh or material is never universally wearable.
+--
+-- Field map: equippableSlot = `kind` (slot via slotKind), previewAsset = `previewRef`.
 
 local Shared = script.Parent.Parent
 local CosmeticPricing = require(Shared.Economy.CosmeticPricing)
@@ -45,10 +61,18 @@ export type RobuxOffer = {
 	price: number, -- concept price in Robux (not approved)
 }
 
+export type Scope = "UNIVERSAL" | "MONSTER_SPECIFIC" | "THEME_SET"
+
+-- What a player owns, as far as the scope rules care (Meta/Crate.Facts has the same shape).
+export type Ownership = { ownedMonsters: { [string]: boolean } }
+
 export type Item = {
 	id: string,
 	kind: Kind,
-	monsterId: string?, -- nil for profile cosmetics available to every owner
+	scope: Scope,
+	monsterId: string?, -- the one monster it fits; nil for universal items and universal theme pieces
+	themeId: string?, -- THEME_SET only: the set this piece belongs to, e.g. "moonlit_formal"
+	compatibility: { string }?, -- universal item / universal theme piece: monsters it is proven for (nil: every monster)
 	displayName: string,
 	acquisition: { Acquisition },
 	coins: number?, -- direct Coin price (needs COINS)
@@ -77,6 +101,19 @@ export type Catalog = {
 }
 
 local LaunchCatalog = {}
+
+LaunchCatalog.SCOPES = table.freeze({ "UNIVERSAL", "MONSTER_SPECIFIC", "THEME_SET" })
+
+-- Kinds that are a mesh, a material or a body-fitted effect: NEVER universally wearable.
+local FITTED_KINDS: { [string]: boolean } = { skin = true, inkwork = true, abilityVfx = true }
+-- Animation kinds: a universal one must name the monsters whose rig it is proven for.
+local ANIMATION_KINDS: { [string]: boolean } = {
+	socialIdle = true,
+	selectAnim = true,
+	readyAnim = true,
+	resultPose = true,
+	emote = true,
+}
 
 LaunchCatalog.ACQUISITIONS = table.freeze({
 	"COINS",
@@ -195,6 +232,77 @@ function LaunchCatalog.has(item: Item, how: Acquisition): boolean
 	return table.find(item.acquisition, how) ~= nil
 end
 
+-- Whether a monster can wear/use the item at all (ignores ownership of the item itself).
+function LaunchCatalog.fitsMonster(item: Item, monsterId: string): boolean
+	if item.monsterId ~= nil then
+		return item.monsterId == monsterId
+	end
+	local compat = item.compatibility
+	return compat == nil or table.find(compat, monsterId) ~= nil
+end
+
+-- Whether the player owns at least one monster the item fits. This is the ONE "is this item
+-- relevant to me" test: the shop, buying and the crate pool all use it.
+function LaunchCatalog.usableBy(item: Item, owned: Ownership): boolean
+	if item.monsterId ~= nil then
+		return owned.ownedMonsters[item.monsterId] == true
+	end
+	local compat = item.compatibility
+	if compat == nil then
+		return true
+	end
+	for _, monsterId in compat do
+		if owned.ownedMonsters[monsterId] == true then
+			return true
+		end
+	end
+	return false
+end
+
+-- Whether `item` may be equipped on `monsterId` (nil: a profile slot, not tied to a monster).
+-- A universal item fits any compatible OWNED monster; a specific item only its own monster.
+-- Returns false plus a reason: "MONSTER_NOT_OWNED", "WRONG_MONSTER" (a specific item on another
+-- monster) or "INCOMPATIBLE" (a universal item whose compatibility excludes the monster).
+function LaunchCatalog.canEquip(
+	item: Item,
+	monsterId: string?,
+	owned: Ownership
+): (boolean, string?)
+	if monsterId == nil then
+		if item.monsterId ~= nil and owned.ownedMonsters[item.monsterId] ~= true then
+			return false, "MONSTER_NOT_OWNED"
+		end
+		return true, nil
+	end
+	if owned.ownedMonsters[monsterId] ~= true then
+		return false, "MONSTER_NOT_OWNED"
+	end
+	if item.monsterId ~= nil then
+		if item.monsterId ~= monsterId then
+			return false, "WRONG_MONSTER"
+		end
+		return true, nil
+	end
+	if not LaunchCatalog.fitsMonster(item, monsterId) then
+		return false, "INCOMPATIBLE"
+	end
+	return true, nil
+end
+
+-- The shop label: "UNIVERSAL", "VAMPIRE ONLY", or "<THEME> SET · VAMPIRE" (a universal
+-- theme piece reads "<THEME> SET · UNIVERSAL"). Pure.
+function LaunchCatalog.scopeLabel(item: Item): string
+	local monster = if item.monsterId then string.upper(item.monsterId) else nil
+	if item.scope == "THEME_SET" then
+		local theme = string.upper((string.gsub(item.themeId or "", "_", " ")))
+		return theme .. " SET · " .. (monster or "UNIVERSAL")
+	end
+	if item.scope == "MONSTER_SPECIFIC" then
+		return (monster or "?") .. " ONLY"
+	end
+	return "UNIVERSAL"
+end
+
 -- The ten launch monster ids in order: the original four, then the six Coin monsters.
 function LaunchCatalog.monsterIds(): { string }
 	local ids = {}
@@ -281,8 +389,53 @@ function LaunchCatalog.validate(def: Definition): { string }
 		if item.monsterId ~= nil and not known[item.monsterId] then
 			bad(label .. ": unknown monster " .. tostring(item.monsterId))
 		end
-		if item.monsterId == nil and not PROFILE_KINDS[item.kind] then
-			bad(label .. ": a " .. item.kind .. " belongs to a monster")
+		-- Scope (the cosmetic scope rules; all of them live here).
+		local scope = item.scope
+		if not table.find(LaunchCatalog.SCOPES, scope) then
+			bad(label .. ": unknown scope " .. tostring(scope))
+		else
+			if scope == "MONSTER_SPECIFIC" and item.monsterId == nil then
+				bad(label .. ": a MONSTER_SPECIFIC item needs a monsterId")
+			end
+			if scope == "UNIVERSAL" and item.monsterId ~= nil then
+				bad(label .. ": a UNIVERSAL item cannot have a monsterId")
+			end
+			if scope == "THEME_SET" then
+				if
+					typeof(item.themeId) ~= "string"
+					or not string.match(item.themeId, "^[%l%d_]+$")
+				then
+					bad(label .. ": a THEME_SET piece needs a themeId")
+				end
+			elseif item.themeId ~= nil then
+				bad(label .. ": a themeId needs the THEME_SET scope")
+			end
+			if FITTED_KINDS[item.kind] and item.monsterId == nil then
+				bad(label .. ": a " .. item.kind .. " is fitted to one monster, never universal")
+			end
+			local compat = item.compatibility
+			if compat ~= nil then
+				if item.monsterId ~= nil then
+					bad(label .. ": compatibility belongs on a universal item, not a monster item")
+				end
+				if #compat == 0 then
+					bad(label .. ": compatibility cannot be empty")
+				end
+				local listed: { [string]: boolean } = {}
+				for _, monsterId in compat do
+					if not known[monsterId] then
+						bad(
+							label .. ": compatibility lists unknown monster " .. tostring(monsterId)
+						)
+					end
+					if listed[monsterId] then
+						bad(label .. ": compatibility lists " .. tostring(monsterId) .. " twice")
+					end
+					listed[monsterId] = true
+				end
+			elseif item.monsterId == nil and ANIMATION_KINDS[item.kind] then
+				bad(label .. ": a universal " .. item.kind .. " must declare its compatibility")
+			end
 		end
 		if #item.acquisition == 0 then
 			bad(label .. ": no way to obtain it")
@@ -306,8 +459,8 @@ function LaunchCatalog.validate(def: Definition): { string }
 			if #item.acquisition ~= 1 then
 				bad(label .. ": a Mastery reward is earned by Mastery only")
 			end
-			if item.monsterId == nil then
-				bad(label .. ": a Mastery reward belongs to a monster")
+			if item.monsterId == nil or item.scope ~= "MONSTER_SPECIFIC" then
+				bad(label .. ": a Mastery reward is MONSTER_SPECIFIC and belongs to a monster")
 			end
 			local candle = item.candle
 			if
@@ -490,6 +643,7 @@ local function seed(): Definition
 			add({
 				id = monsterId .. "_" .. rung.suffix,
 				kind = rung.kind,
+				scope = "MONSTER_SPECIFIC",
 				monsterId = monsterId,
 				displayName = name .. " " .. rung.name,
 				acquisition = { "MASTERY" },
@@ -504,6 +658,7 @@ local function seed(): Definition
 		add({
 			id = monsterId .. "_emote_coin",
 			kind = "emote",
+			scope = "MONSTER_SPECIFIC", -- a personality emote
 			monsterId = monsterId,
 			displayName = name .. " Emote",
 			acquisition = { "COINS", "CRATE" },
@@ -514,6 +669,7 @@ local function seed(): Definition
 		add({
 			id = monsterId .. "_skin_alt",
 			kind = "skin",
+			scope = "MONSTER_SPECIFIC",
 			monsterId = monsterId,
 			displayName = name .. " Alternate Skin",
 			acquisition = { "COINS", "CRATE" },
@@ -525,6 +681,7 @@ local function seed(): Definition
 		add({
 			id = monsterId .. "_skin_premium",
 			kind = "skin",
+			scope = "MONSTER_SPECIFIC",
 			monsterId = monsterId,
 			displayName = name .. " Premium Skin",
 			acquisition = { "ROBUX" },
@@ -539,6 +696,7 @@ local function seed(): Definition
 		add({
 			id = id,
 			kind = kind,
+			scope = "UNIVERSAL",
 			monsterId = nil,
 			displayName = display,
 			acquisition = how,
@@ -552,6 +710,29 @@ local function seed(): Definition
 	profileItem("banner_midnight_paper", "banner", "Midnight Paper", { "COINS", "CRATE" })
 	profileItem("nameplate_ink_stain", "nameplate", "Ink Stain", { "COINS", "CRATE" })
 	profileItem("nameplate_harvest_event", "nameplate", "Harvest Moon", { "EVENT" })
+
+	-- MOONLIT FORMAL: a small THEME_SET example (PLANNED). Each piece is fitted on its own: a
+	-- Vampire skin, a Witch skin and a Skeleton pose are monster-specific; the nameplate and the
+	-- profile frame are universal. Nothing here makes a mesh wearable by another monster.
+	local function themePiece(id: string, kind: Kind, monsterId: string?, display: string)
+		add({
+			id = id,
+			kind = kind,
+			scope = "THEME_SET",
+			themeId = "moonlit_formal",
+			monsterId = monsterId,
+			displayName = display,
+			acquisition = { "COINS", "CRATE" },
+			coins = coinsFor(kind),
+			crateEligible = true,
+			art = "PLANNED",
+		})
+	end
+	themePiece("moonlit_vampire_skin", "skin", "vampire", "Moonlit Formal Vampire")
+	themePiece("moonlit_witch_skin", "skin", "witch", "Moonlit Formal Witch")
+	themePiece("moonlit_skeleton_pose", "resultPose", "skeleton", "Moonlit Formal Skeleton Pose")
+	themePiece("moonlit_nameplate", "nameplate", nil, "Moonlit Formal Nameplate")
+	themePiece("moonlit_frame", "banner", nil, "Moonlit Formal Frame")
 
 	return { monsters = monsters, items = items }
 end

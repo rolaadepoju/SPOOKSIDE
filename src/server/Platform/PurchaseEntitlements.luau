@@ -131,7 +131,8 @@ function PurchaseEntitlements.process(
 	if not ctx.profiles.commit(receipt.PlayerId) then
 		return "notProcessed", "saveFailed"
 	end
-	ctx.analytics.emit("purchase_granted", {
+	-- Analytics is reported AFTER the decision is final and can never change it.
+	pcall(ctx.analytics.emit, "purchase_granted", {
 		userId = receipt.PlayerId,
 		productKind = product.kind,
 	})

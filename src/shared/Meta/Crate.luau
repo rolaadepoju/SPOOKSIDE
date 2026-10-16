@@ -5,9 +5,9 @@
 -- Rules (owner-locked):
 --   * a crate holds COSMETICS only: crate-eligible catalog items, never a monster, Coins, XP or
 --     anything with a gameplay number, and never a Mastery reward;
---   * filtered to OWNED monsters: an item tied to a monster is eligible only when the player
---     owns it (a four-monster player never rolls a Gargoyle skin); profile cosmetics are always
---     eligible;
+--   * filtered to OWNED monsters by cosmetic scope (LaunchCatalog.usableBy): UNIVERSAL items whose
+--     compatibility is met, MONSTER_SPECIFIC items only for monsters the player owns (a
+--     four-monster player never rolls a Gargoyle skin) and THEME_SET pieces by their own fit;
 --   * duplicate protection prefers unowned: only items the player does NOT own can roll. When
 --     nothing is left the crate cannot be opened and nothing is charged;
 --   * the odds are exact and disclosed: every eligible unowned item is equally likely, there are
@@ -67,10 +67,9 @@ function Crate.isEligible(facts: Facts, item: LaunchCatalog.Item): boolean
 	if LaunchCatalog.has(item, "MASTERY") or item.candle ~= nil then
 		return false
 	end
-	if item.monsterId ~= nil and facts.ownedMonsters[item.monsterId] ~= true then
-		return false
-	end
-	return true
+	-- Scope (LaunchCatalog.usableBy): a universal item needs an owned compatible monster, a
+	-- monster-specific item (and a theme piece fitted to one monster) needs THAT monster owned.
+	return LaunchCatalog.usableBy(item, facts)
 end
 
 -- The eligible items in catalog order, split by ownership.
