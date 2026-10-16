@@ -36,6 +36,8 @@ RateLimiter.DEFAULT_POLICIES = table.freeze({
 	settings = table.freeze({ burst = 3, perMinute = 30 }),
 	-- The First Knock's pick and leave: generous for a real player, cheap to refuse when spammed.
 	tutorial = table.freeze({ burst = 4, perMinute = 30 }),
+	-- Launch store spends (buy, claim, equip, crate): generous for a real player, strict for spam.
+	store = table.freeze({ burst = 6, perMinute = 30 }),
 } :: { [string]: Policy })
 
 function RateLimiter.new(policies: { [string]: Policy }?): Limiter
