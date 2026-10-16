@@ -74,6 +74,8 @@ local AudioPlayer = require(Presentation:WaitForChild("Audio"):WaitForChild("Aud
 local ShopScenePresenter =
 	require(Presentation:WaitForChild("Shop"):WaitForChild("ShopScenePresenter"))
 local CrateReveal = require(Presentation:WaitForChild("Crate"):WaitForChild("CrateReveal"))
+local CrateItemPreview =
+	require(Presentation:WaitForChild("Crate"):WaitForChild("CrateItemPreview"))
 local ShopPurchase = require(script.Parent.ShopPurchase)
 
 local ShopV2 = {}
@@ -1299,6 +1301,13 @@ function ShopV2.open(
 				replay = answer.replay == true,
 				monsterId = shown.wornMonster,
 			}, {
+				-- The real cosmetic rises (skin / emote); nil keeps the paper card.
+				itemPreview = CrateItemPreview.builder({
+					itemId = itemId,
+					kind = if row then row.kind else nil,
+					monsterId = (if row then row.monsterId else nil) or shown.wornMonster,
+					reduced = Kit.reducedMotion(),
+				}),
 				onClosed = function()
 					afterReveal(true)
 				end,

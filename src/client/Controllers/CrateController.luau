@@ -13,6 +13,10 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local Client = script.Parent.Parent
+local Kit = require(Client:WaitForChild("UI"):WaitForChild("Kit"))
+local CrateItemPreview = require(
+	Client:WaitForChild("Presentation"):WaitForChild("Crate"):WaitForChild("CrateItemPreview")
+)
 local CrateReveal =
 	require(Client:WaitForChild("Presentation"):WaitForChild("Crate"):WaitForChild("CrateReveal"))
 
@@ -31,12 +35,13 @@ function CrateController.start()
 			return
 		end
 		player:SetAttribute(CrateController.REPLAY_ATTRIBUTE, nil)
+		local kind = if string.find(id, "_emote_", 1, true) then "emote" else "skin"
 		local ok, err = pcall(function()
 			CrateReveal.play(nil, {
 				itemId = id,
 				item = {
 					id = id,
-					kind = "skin",
+					kind = kind,
 					displayName = nil,
 					scopeLabel = "Vampire only",
 					monsterId = "vampire",
@@ -45,6 +50,13 @@ function CrateController.start()
 				monsterId = "vampire",
 			}, {
 				force = true,
+				-- The sample shows the real cosmetic when its template (or clip) exists.
+				itemPreview = CrateItemPreview.builder({
+					itemId = id,
+					kind = kind,
+					monsterId = "vampire",
+					reduced = Kit.reducedMotion(),
+				}),
 				equip = function()
 					task.wait(0.25)
 					return true, nil

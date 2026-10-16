@@ -111,7 +111,7 @@ Upload checklist (needs the owner: nothing was uploaded, no asset id exists):
 ## Honest gaps
 
 - **Not verified in Studio.** The pure model is covered by headless specs (12 tests) and the rest by static rules, the strict type check of `src/shared` and a clean `rojo build`. The client stage, overlay, input flow and the greybox's proportions have not been played; expect a tuning pass on camera poses, the seal/lock fall paths and the phone layout.
-- The **item that rises is a TEMP paper card**, not the cosmetic. A real preview (the monster wearing the skin, the emote playing, the nameplate) is the `itemPreview` option of `CrateReveal.play` (a builder returning a Model); none is wired yet.
+- Skin and emote items now rise as the real cosmetic (`Presentation/Crate/CrateItemPreview`, wired through the `itemPreview` option in the Shop's CRATES hook and the Studio dev replay): the monster wearing the skin template (default skin if the template is missing), or the default-skin monster playing the emote clip once. Not verified in Studio yet. Titles, nameplates, banners and badges (and an emote with no clip yet) still rise as the **TEMP paper card**.
 - The **greybox trunk is blocky** (boxes, an eight-segment arch, disc halves for the seal). The Blender trunk is the shipped look but is not imported; the two share names, pivots and dimensions but not exact silhouettes (the Blender trunk leans and is crooked, the greybox is square).
 - The **room is TEMP** (floor, rug, plum wall, moon window, two foreground posts). It needs its own Blender kit (or reuse of the Shop room) before ship.
 - The **two silent cues** (lock, lid) and the absence of a crate-specific sting.
