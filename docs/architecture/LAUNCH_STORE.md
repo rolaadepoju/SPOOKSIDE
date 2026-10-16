@@ -8,7 +8,7 @@ Server-authoritative infrastructure for the ten-monster launch store, cosmetics,
 - Monsters 5-10 (Vampire, Mummy, Patchwork, Scarecrow, Gargoyle, Slime) cost a flat 600 Coins each, buyable at Level 5 and above. Coins carry over from before graduation.
 - A crate costs 300 Coins and holds cosmetics only, filtered to owned monsters, with duplicate protection that prefers unowned items, numerical odds disclosed, PolicyService paid-random gating, a direct-purchase alternative for every crate item and a direct-purchase fallback for restricted players.
 - Mastery rewards can never be bought with Coins or Robux and never come from crates. Cosmetics never change gameplay.
-- Coin pack pricing REQUIRES FINAL REVIEW: every `productId` stays 0 and nothing calls MarketplaceService for real.
+- Coin pack pricing REQUIRES FINAL REVIEW. The five packs map to real Developer Products in the PRIVATE dev universe only (`Economy/CoinPacks`); nothing is player-visible or bound unless the dev switch or a live `launchReceipts` flag turns it on. See [Dev enablement](#dev-enablement-private-dev-and-studio-only) and [The Coins tab](#the-coins-tab-curiosity-shop).
 
 ## Data model
 
@@ -64,7 +64,29 @@ Payloads never carry a price, balance, level or ownership claim. Rejections use 
 | Flag | Gates |
 |---|---|
 | `launchStore` | every `store.*` intent. Off: the gateway answers `FEATURE_DISABLED` and no handler code runs |
-| `launchReceipts` | binding `ProcessReceipt` for launch Coin packs. Off, or while every `productId` is 0: nothing is bound and MarketplaceService is never touched |
+| `launchReceipts` | binding `ProcessReceipt` for launch Coin packs. Off: nothing is bound and MarketplaceService is never touched |
+
+## Dev enablement (private dev and Studio only)
+
+There is no live config document yet, so `Platform/DevStoreSwitch` turns `storePreview`, `launchStore` and `launchReceipts` on for development. `PlatformSystem.withStudioFlags` applies it to the live config BEFORE `ReceiptRouter.launchProducts` / `shouldBind` run, so `ProcessReceipt` is bound with the switched flags (and the switch is re-applied on every config reload).
+
+| Where | How |
+|---|---|
+| Private dev universe (`PlaceConfig` environment `private-dev`, universe 10770745836) | `devStore = true` on that environment (committed). Remove the line to turn the store off. Or Workspace attribute `DevStoreEnable = true` in the place |
+| Studio (open the private-dev Hub place, press Play) | the `devStore` field already applies; or set Workspace attribute `DevStoreEnable = true` before Play |
+| Studio on a place with no configured universe | the platform is inert there (no `PlaceConfig` entry), so there is no shop or receipt handler to enable |
+| Any other environment (`production`, any other name), any unconfigured live universe | impossible: `DevStoreSwitch.allowed` is false, `apply` returns the config untouched, the attribute and `devStore` are ignored |
+
+The decision uses only the code-side environment name (`PlaceConfig`, selected by `game.GameId`), never a client value or the live config document. Specs: `tests/CoinShop.spec.luau`. The `[Platform] environment private-dev` line in the server log confirms which environment a server runs.
+
+## The Coins tab (Curiosity Shop)
+
+`UX/CoinShopView` (pure) and `Screens/Hub/CoinShopPanel` add a Coins tab to the Curiosity Shop (header tabs Looks and Coins). The Hub view carries `store.coins`, true only while BOTH `launchStore` and `launchReceipts` are on.
+
+- Five paper rows from `Economy/CoinPacks`: name, Coins, Robux price, and a "Best value" stamp on the pack with the most Coins per Robux (VAULT). The authored `reward_coin_icon` is the coin.
+- A press calls `MarketplaceService:PromptProductPurchase(player, productId)` with the id read from `CoinPacks` through the view model. No id is typed anywhere else (`ui-static-checks` rule 15 enforces it and limits purchase prompts to this one file).
+- **Coins are never awarded or shown on `PromptProductPurchaseFinished`.** A purchased result only moves the flow to "Waiting for the receipt". The flow is confirmed by the `store.coinsGranted` push, or by a published balance (`query.hub`, re-read every 4 s while waiting) above the balance seen when the prompt opened. A cancelled or failed prompt changes nothing and shows a calm message; the buttons rest while a purchase is in flight.
+- Controller: `STORE-01` gains the two tabs, `STORE-02` is the Coins page (focus starts on the first pack). Phones: price buttons keep 44 pt, the list scrolls, `StoreView.layout(canvas, true)` reserves the tabs (checked on every `UiLayout.DEVICES` entry and UI size).
 
 ## Idempotency
 
@@ -85,18 +107,20 @@ Every spend is exactly once:
 
 ## Robux receipts
 
-The pack table is `Economy/CoinPacks` (PROTOTYPE, final review pending); only packs with `productId > 0` map. All are 0, so the table is empty. The router is the single `ProcessReceipt` entry and still routes Battle Pass and cosmetic products to `PurchaseEntitlements`. Pack Coins are ordinary Coins (no power, no Mastery).
+The pack table is `Economy/CoinPacks` (the single source of truth for the Developer Product ids, PROTOTYPE, final review pending); only packs with `productId > 0` map. The router is the single `ProcessReceipt` entry (`PlatformSystem` is the only assignment in the codebase) and still routes Battle Pass and cosmetic products to `PurchaseEntitlements`. Pack Coins are ordinary Coins (no power, no Mastery).
+
+After a receipt is SAVED (`profiles.commit`), the router pushes `store.coinsGranted { packId, coins, balance, replay }` on `PlatformPush` to the buyer. Nothing is pushed for a failed save, an unloaded profile or an unknown product. A re-delivered receipt (or the retry after a failed save) pushes again with `replay = true`; the client ignores a push when no purchase is in flight, so Coins are granted once and confirmed once.
 
 ## Tests
 
-`LaunchStoreProfile`, `LaunchCatalog`, `LaunchStore`, `Crate`, `LaunchReceipts` and `LaunchStoreJourney` specs cover: all ten ownership states, Coin earn and spend, insufficient balance, exactly-once monster purchase, persistence across reload, receipt idempotency, cosmetic ownership, skin and animation equip, Mastery claims and non-purchasability, crate eligibility, owned-monster filtering, duplicate protection, odds, policy fallback and legacy migration.
+The `CoinShop` spec covers the dev switch (never enabled outside private dev), the push after the save, pack ids from CoinPacks, the five tiles and the purchase flow. `LaunchStoreProfile`, `LaunchCatalog`, `LaunchStore`, `Crate`, `LaunchReceipts` and `LaunchStoreJourney` specs cover: all ten ownership states, Coin earn and spend, insufficient balance, exactly-once monster purchase, persistence across reload, receipt idempotency, cosmetic ownership, skin and animation equip, Mastery claims and non-purchasability, crate eligibility, owned-monster filtering, duplicate protection, odds, policy fallback and legacy migration.
 
 ## NOT built
 
-- Any UI: the store screen, crate screen, odds screen, confirmation and error states (Figma is the source of truth).
+- Any UI beyond the Curiosity Shop's Coins tab: the monster and cosmetic purchase screens, the crate screen, odds screen, confirmation and error states (Figma is the source of truth).
 - 3D previews, unboxing reveals, equip presentation on characters (nothing reads `Store.Equipped` for rendering yet; a Locker integration is separate).
 - Real art: every item is `PLANNED`; there are no asset ids or previews.
-- Real products: no Developer Product exists, every `productId` is 0, no Gamepass, no Bundle or Event grant path (those acquisition types are only recorded in the catalog), no live Robux price approval.
+- Production products: the Coin-pack Developer Products exist only in the private dev universe; no Gamepass, no Bundle or Event grant path (those acquisition types are only recorded in the catalog), no live Robux price approval.
 - Wiring the two flags on, a live-config source for them, a `launchStore` rollout plan, and the owner decision reversing the older "no paid random rewards" wording in [[MONETIZATION_GROUNDWORK]].
 - A Mastery-claim UX (claims are explicit intents; an auto-claim on level-up is a presentation decision).
 - Per-monster cosmetic gating by the `featureFlag` of monsters not yet in `MonsterCatalog` (the six Coin monsters have no gameplay data yet; buying one only records ownership).

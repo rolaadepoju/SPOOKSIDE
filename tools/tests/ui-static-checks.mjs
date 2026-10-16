@@ -28,7 +28,7 @@
 //
 // Usage: node tools/tests/ui-static-checks.mjs
 
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkAudioIds } from "../audio/audio-ids.mjs";
@@ -285,23 +285,56 @@ for (const name of DENSE) {
 	}
 }
 
-// 15. No purchase prompt anywhere (docs/architecture/STORE_PROTOTYPE.md): no product or game pass
-//     is configured, so no code may open a Roblox purchase prompt. The Curiosity Shop prototype
-//     is read-only and its action stays disabled. Lifting this needs the owner's approval and the
-//     MONETIZATION_GROUNDWORK §8 checklist.
+// 15. Purchase prompts (docs/architecture/LAUNCH_STORE.md): the ONLY place that may open a Roblox
+//     purchase prompt is the Coins tab (Screens/Hub/CoinShopPanel), and only for a Coin pack's
+//     Developer Product. Its id must come from Economy/CoinPacks through UX/CoinShopView: no
+//     product id literal anywhere outside CoinPacks, no Game Pass / bundle / subscription prompt,
+//     and the panel must never grant or show Coins from the prompt result. The Curiosity Shop's
+//     Looks tab stays read-only with its action disabled.
 {
 	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+	const PANEL = "src/client/UI/Screens/Hub/CoinShopPanel.luau";
+	const packsFile = "src/shared/Economy/CoinPacks.luau";
+	const productIds = [
+		...strip(readFileSync(join(root, packsFile), "utf8")).matchAll(/productId\s*=\s*(\d{6,})/g),
+	].map((m) => m[1]);
+	if (productIds.length === 0) fail(packsFile, "no Developer Product ids found (the single source of truth)");
 	for (const dir of ["client", "shared", "server"]) {
 		for (const file of walk(join(root, "src", dir))) {
 			const rel = relative(root, file).replaceAll("\\", "/");
-			if (/Prompt\w*Purchase|PromptBundle|PromptSubscription/.test(strip(readFileSync(file, "utf8")))) {
-				fail(rel, "opens a Roblox purchase prompt; there is no live product (STORE_PROTOTYPE)");
+			const code = strip(readFileSync(file, "utf8"));
+			if (/PromptBundle|PromptSubscription|PromptGamePassPurchase|PromptPremiumPurchase/.test(code)) {
+				fail(rel, "opens a Roblox purchase prompt other than a Coin pack's Developer Product");
 			}
+			if (/Prompt\w*Purchase/.test(code) && rel !== PANEL) {
+				fail(rel, "opens a Roblox purchase prompt outside the Coins tab (" + PANEL + ")");
+			}
+			if (rel !== packsFile) {
+				for (const id of productIds) {
+					if (new RegExp("\\b" + id + "\\b").test(code)) {
+						fail(rel, "hard-codes Developer Product id " + id + "; read it from Economy/CoinPacks");
+					}
+				}
+			}
+		}
+	}
+	const panelFile = join(root, PANEL);
+	if (existsSync(panelFile)) {
+		const code = strip(readFileSync(panelFile, "utf8"));
+		if (!/PromptProductPurchase\(\s*localPlayer\s*,\s*tile\.productId\s*\)/.test(code)) {
+			fail(PANEL, "must prompt with tile.productId (from CoinPacks via CoinShopView)");
+		}
+		if (/balance\s*\+=|balance\s*=\s*balance\s*\+|\.coins\s*\+=/.test(code)) {
+			fail(PANEL, "must never add Coins locally; only the server's push or published balance counts");
+		}
+		const finished = code.match(/PromptProductPurchaseFinished:Connect\(([\s\S]*?)\n\t\)\n/);
+		if (finished && /balance\s*=|confirmed|granted\(|balanceSeen/.test(finished[1])) {
+			fail(PANEL, "PromptProductPurchaseFinished must not confirm or award Coins");
 		}
 	}
 	const shop = files.find((f) => f.rel.endsWith("Screens/Hub/CuriosityShop.luau"));
 	if (shop && !/purchase\.setEnabled\(false\)/.test(shop.source)) {
-		fail(shop.rel, "the prototype's purchase action must start disabled");
+		fail(shop.rel, "the Looks tab's purchase action must start disabled");
 	}
 }
 
