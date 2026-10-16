@@ -25,6 +25,7 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CrateRevealView = require(Shared:WaitForChild("UX"):WaitForChild("CrateRevealView"))
+local CrateItemPreview = require(script.Parent:WaitForChild("CrateItemPreview"))
 local CrateTempKit = require(script.Parent:WaitForChild("CrateTempKit"))
 
 local CrateStage = {}
@@ -79,10 +80,23 @@ local function setTransparency(piece: Instance, value: number)
 	end
 end
 
+-- The item's fade: `value` 1 hides, 0 shows; a part keeps its authored transparency (a figure's
+-- hidden RootPart stays hidden: CrateItemPreview.BASE_ATTRIBUTE).
+local function fadeItem(model: Model, value: number)
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			local base = d:GetAttribute(CrateItemPreview.BASE_ATTRIBUTE)
+			local floor = if typeof(base) == "number" then base else 0
+			d.Transparency = floor + (1 - floor) * value
+		end
+	end
+end
+
 local function quiet(root: Instance)
 	for _, d in root:GetDescendants() do
 		if d:IsA("BasePart") then
-			d.Anchored = true
+			-- An animated figure keeps its welded parts free under the anchored root.
+			d.Anchored = d:GetAttribute(CrateItemPreview.ANIMATED_ATTRIBUTE) ~= true
 			d.CanCollide = false
 			d.CanTouch = false
 			d.CanQuery = false
@@ -224,7 +238,7 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 	local itemStart = CFrame.new(anchors.GlowCentre + Vector3.new(0, -0.3, -0.1))
 	local itemEnd = CFrame.new(anchors.ItemAnchor)
 	card:PivotTo(itemStart)
-	setTransparency(card, 1)
+	fadeItem(card, 1)
 	local itemSpin = 0 -- the card's small turn as it settles
 
 	local dust = CrateTempKit.dust(world, 10)
@@ -302,7 +316,7 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 		local t = math.clamp(alpha, 0, 1)
 		local lift = itemStart:Lerp(itemEnd, t)
 		card:PivotTo(lift * CFrame.Angles(0, math.rad(itemSpin * (1 - t)), math.rad(-3 * t)))
-		setTransparency(card, 1 - math.clamp(t * 3, 0, 1))
+		fadeItem(card, 1 - math.clamp(t * 3, 0, 1))
 	end
 
 	local function setLight(alpha: number)
@@ -405,6 +419,7 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 	end
 
 	function stage.riseItem(seconds: number)
+		card:SetAttribute(CrateItemPreview.RISEN_ATTRIBUTE, true) -- a figure's emote starts
 		itemSpin = 24
 		drive(seconds, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out, setItem, nil)
 	end
@@ -435,6 +450,7 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 			setTransparency(seamPiece, 1)
 		end
 		itemSpin = 0
+		card:SetAttribute(CrateItemPreview.RISEN_ATTRIBUTE, true)
 		setItem(1)
 		setLight(1)
 		setPose("reveal")
