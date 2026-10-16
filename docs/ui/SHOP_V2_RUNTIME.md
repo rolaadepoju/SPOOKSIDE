@@ -1,0 +1,82 @@
+# Curiosity Shop v2: runtime (slices A and B)
+
+Back to [00_HOME](../00_HOME.md). Design: [SHOP_PRESENTATION_V2](../design/SHOP_PRESENTATION_V2.md) including its "Lead review" corrections. Backend (unchanged): [LAUNCH_STORE](../architecture/LAUNCH_STORE.md).
+
+**Status:** built and headless-tested; NOT yet seen in Studio (no Studio was available to the build). Every Studio-only item is listed under "Verify in Studio".
+
+## What players see
+
+A lit 3D room in a ViewportFrame with a small, quiet paper layer over it.
+
+| Piece | What it is | Source |
+|---|---|---|
+| Scene | the room, the counter, the selected Coin pack on the pad, a tray of all five packs, candle light | `Presentation/Shop/ShopScenePresenter` over `ShopTempKit` |
+| Rail | eight small paper tags (FEATURED, MONSTERS, SKINS, ANIMATIONS, EMOTES, PROFILE, CRATES, COINS). At most 8% of the frame height (lead review 1). FEATURED and COINS are live; the other six show a paper "Coming soon" sign | `ShopSceneView.build` / `layout` |
+| Slip | ONE paper slip: pack name and Coins. Never a price (lead review 2) | `ShopSceneView.slip` |
+| Ticket | ONE perforated ticket: the official Robux glyph, the Robux number alone, the word ROBUX, and the wax-seal BUY. Pressing it is a stamp | `ShopSceneView.ticket` |
+| Tray | the five objects ARE the selector: invisible 44 pt+ targets on the tray's projected slots, a candle ring under the chosen one | `ShopSceneView.layout` (`tray`) |
+| Note | one calm paper note: waiting, cancelled, failed | `ShopSceneView.note` |
+| Receipt | after the server confirms: a paper slip drops, PAID is stamped, it lifts away | `ShopV2.showReceipt` |
+
+Landing (slice A): FEATURED shows the Vampire on the stage ONLY when `DevTestGate.vampireTest()` is open (the owner's production-test place); otherwise the featured Coin pack (STASH). The Vampire is not for sale: a slip stamped TEST ONLY, no ticket.
+
+## Gating
+
+| Switch | Result |
+|---|---|
+| default (`storePreview`, `launchStore`, `launchReceipts` OFF, `devStore=false`) | no door in the Locker: the shop is not player-facing. Unchanged |
+| flags on (live config, or Studio `DevStoreEnable = true` / the private-dev `devStore`) | the Locker's "The Curiosity Shop" door opens the **new** shop |
+| `storePreview` on but `store.coins` off | the new shop opens; COINS is a "The Coin counter is shut." sign; nothing is sold |
+| Studio and Workspace attribute `DevStoreTable = true` | the OLD Coins table (`CuriosityShop` with `CoinShopPanel`) opens instead: an internal tester, never for players (`ShopV2.devTable`, `ui-static-checks` rule 17) |
+
+## The kit contract (the Blender worker's side)
+
+`UX/ShopKitContract` is the single list of names. Import the Blender kit as `ReplicatedStorage.ShopKit`; the scene uses it when it is complete and otherwise builds the TEMP greybox (one warning names what is missing; it is all-or-nothing).
+
+- Pieces (direct children or descendants, Model or MeshPart): `SHOP_Room`, `SHOP_Counter`, `SHOP_Coin_Pocket`, `SHOP_Coin_Pouch`, `SHOP_Coin_Stash`, `SHOP_Coin_Haul`, `SHOP_Coin_Vault`, `SHOP_Coin_Single`, `SHOP_PackTray`, `SHOP_Stage`. Reserved for the paper layer and not needed by the scene: `SHOP_TagRail`, `SHOP_Ticket`, `SHOP_WaxSeal`.
+- Optional sub-parts of a coin pack: `<piece>_Lid` (Stash, Vault) and `<piece>_Spill` (Pocket, Pouch, Haul, Vault). The spill gets its own short settle tween when the pack lands.
+- Anchors (Part or Attachment, found anywhere under the kit): `HeroAnchor`, `Slot1` ... `Slot5` (the tray, in `CoinPacks` order POCKET, POUCH, STASH, HAUL, VAULT), `CameraMain`, `CameraPhone` (the CFrame is the camera; optional attribute `FieldOfView`).
+- Space and origins: `SHOP_Room`, `SHOP_Counter` and `SHOP_PackTray` are authored in WORLD space beside the anchors and used as they are. Coin packs, `SHOP_Coin_Single` and `SHOP_Stage` have their origin at the centre of their base; the scene places them on an anchor and scales each pack to its hero height (`ShopKitContract.TEMP_LAYOUT.heroHeight`). The tray shows the same objects at `TRAY_SCALE` (0.2).
+- Manifest: `assets/shop/shop_kit.json` (written by the Blender worker). `pieces` and `anchors` may each be a list of names or a map keyed by name. When the file exists, `ui-static-checks` rule 17 fails if a required name is missing; `ShopKitContract.validateManifest` is the same check in Luau.
+- Rojo: the imported kit must be mapped to `ReplicatedStorage.ShopKit` by whoever imports it (like `MasteryKit`). Nothing here maps it.
+
+## TEMP until the kit meshes are imported
+
+Everything in the 3D scene is code-built geometry, centralised in `Presentation/Shop/ShopTempKit` and marked `TempArt = "shopGreybox"` on every part (art bible §17: allowed only as a temporary placeholder). `ui-static-checks` rule 17 fails if any other shop module builds parts, if any shop module runs per frame or names an asset id, or if the greybox constructor stops marking its parts. TEMP in the UI follows the existing convention (`TempArt` attributes: `waxDot`, `slipHanger`, `chosenMark`, `railMore`). The paper art (rail tags, slip, ticket, wax seal) uses the existing Ink shapes until the authored Figma paper layer exists.
+
+## Robux glyph
+
+The project defined no Robux mark. The ticket prints Roblox's built-in glyph, the private-use character U+E002 (`ShopSceneView.ROBUX_GLYPH = utf8.char(0xE002)`), which Roblox fonts render as the Robux symbol. It sits in the companion face (Builder Sans, a Roblox built-in), in the number's label. `ui-static-checks` requires it to be defined once, in `ShopSceneView`. **Unverified in Studio:** if a face does not render it, the ticket would show an empty box; fix in the one place. The brand rule (doc asset 13) still applies to any later authored mark.
+
+## Motion (existing presets only)
+
+| Moment | Mapping |
+|---|---|
+| select another pack (~0.45 s, no reload) | the old slip lifts (PAPER_LIFT = PAPER_SETTLE backwards: `ShopV2.swapSlip`), the new one settles (`Motion.paperSettle`); the old pack slides to its tray slot and the new one lands (WOOD_HEAVY: rise, one knock, still); the `_Spill` coins settle with a short tween; one CANDLE_FLARE; a tiny camera adjust (`TEMP_LAYOUT.adjust`) |
+| change category | the camera dollies 0.45 s; the active tag lifts level and gets its wax dot (STAMP_HIT = `Motion.stamp`) |
+| press BUY | STAMP_HIT on the wax seal |
+| confirmation (server push or balance rise only) | the pack hops twice (LIGHT_BOUNCE), four SHOP_Coin_Single coins jump a hand's width and land, one flare, the receipt drops (PAPER_SETTLE) and PAID stamps (STAMP_HIT), the balance counts up (`Motion.count` + squash), the ticket re-arms (CANDLE_WAKE). No confetti, no sparkle stars |
+| cancel or fail | one wood knock, a calm paper note |
+
+`CURL_REVEAL` is not used (the doc proposes it; not an approved preset). Reduced Motion: instant swaps, the camera does not move, same final state, no flicker or hop. Reduced Flash: no flare, no flicker. No per-frame work anywhere: TweenService and events only; the scene tears down fully on close (`destroy`, viewport `AncestryChanged`, models, tweens and the idle clip all released).
+
+## Phone
+
+A purpose-designed composition (`ShopSceneView.layout`, `isPhone`): the hero object keeps its size (a closer camera aimed so the tray runs bottom-left), the rail becomes a scrolling strip across the top with edge fades and a candle chevron that show only while there is more to swipe, the active tag centres on selection, and ONE large ticket (at least 40% of the width, at least 44 pt) sits along the bottom right. The slip and the Coins on hand sit in the right column.
+
+## Controller
+
+`SHOP-01` in `UX/SliceFocusMaps`: rail (Left/Right between tags, focus previews the shelf), Down to the tray (Left/Right choose a pack; focus is selection, nothing is bought), Down to the BUY ticket (A presses it), Up reverses, Right from the rail reaches the close seal. B steps back one level (ticket to tray to rail, `Shop.back`) and closes from the rail.
+
+## Tests and checks
+
+`tests/ShopV2.spec.luau` (kit contract and manifest validator, TEMP anchors projected on every `UiLayout.DEVICES` entry, every slot inside its hit target under every pack's camera adjust, categories and signs, landing hero, pack selection, ONE price with the glyph, ticket states, confirmation only on push or balance rise, calm cancel, desktop and phone layouts at UI sizes 0.8 to 1.4, the controller map); `tools/tests/ui-static-checks.mjs` rules 15 and 17; the shop appears in `docs/ui/runtime-validation/layout/`.
+
+## Verify in Studio (not done)
+
+1. Open the cloud Hub place with `DevStoreEnable = true`; Locker, "The Curiosity Shop".
+2. The greybox reads as a room: camera framing, hero height per pack, tray spacing and the hit targets over the minis, candle halos, light colour (a ViewportFrame has one directional light and ambient).
+3. The U+E002 glyph renders in the ticket.
+4. The swap, the confirmation beat (use the dev store test purchase), the receipt, the balance count-up, a cancelled prompt.
+5. Phone emulation: strip, nibs, the large ticket, the tray's targets; controller focus order and B.
+6. With the production-test place (`SS_VampireTest`): the Vampire on the stage with its idle clip.

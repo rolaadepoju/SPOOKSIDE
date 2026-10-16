@@ -83,12 +83,12 @@ The decision uses only the code-side environment name (`PlaceConfig`, selected b
 
 ## The Coins tab (Curiosity Shop)
 
-> **Presentation superseded (design only, 2026-10-16):** the five-row table below was rejected as a debug-style product table. The replacement presentation (a counter with five physical Coin-pack props, paper tags and a stamped ticket) is designed in [SHOP_PRESENTATION_V2](../design/SHOP_PRESENTATION_V2.md). The data flow, receipts and rules in this section are unchanged.
+> **Presentation replaced (2026-10-16):** the five-row table below was rejected as a debug-style product table. Players now see the Curiosity Shop v2 (a lit 3D room, a tray of five Coin-pack objects, one paper slip, one stamped ticket): [SHOP_V2_RUNTIME](../ui/SHOP_V2_RUNTIME.md), designed in [SHOP_PRESENTATION_V2](../design/SHOP_PRESENTATION_V2.md). The table (`CoinShopPanel`) survives only as an internal tester behind the Studio-only Workspace attribute `DevStoreTable`. The data flow, receipts and rules in this section are unchanged and are shared by both (`Screens/Hub/ShopPurchase` is the v2 purchase flow; same prompt, same push, same balance fallback).
 
 `UX/CoinShopView` (pure) and `Screens/Hub/CoinShopPanel` add a Coins tab to the Curiosity Shop (header tabs Looks and Coins). The Hub view carries `store.coins`, true only while BOTH `launchStore` and `launchReceipts` are on.
 
 - Five paper rows from `Economy/CoinPacks`: name, Coins, Robux price, and a "Best value" stamp on the pack with the most Coins per Robux (VAULT). The authored `reward_coin_icon` is the coin.
-- A press calls `MarketplaceService:PromptProductPurchase(player, productId)` with the id read from `CoinPacks` through the view model. No id is typed anywhere else (`ui-static-checks` rule 15 enforces it and limits purchase prompts to this one file).
+- A press calls `MarketplaceService:PromptProductPurchase(player, productId)` with the id read from `CoinPacks` through the view model. No id is typed anywhere else (`ui-static-checks` rule 15 enforces it and limits purchase prompts to the two Coin purchase flows, `ShopPurchase` and the tester `CoinShopPanel`).
 - **Coins are never awarded or shown on `PromptProductPurchaseFinished`.** A purchased result only moves the flow to "Waiting for the receipt". The flow is confirmed by the `store.coinsGranted` push, or by a published balance (`query.hub`, re-read every 4 s while waiting) above the balance seen when the prompt opened. A cancelled or failed prompt changes nothing and shows a calm message; the buttons rest while a purchase is in flight.
 - Controller: `STORE-01` gains the two tabs, `STORE-02` is the Coins page (focus starts on the first pack). Phones: price buttons keep 44 pt, the list scrolls, `StoreView.layout(canvas, true)` reserves the tabs (checked on every `UiLayout.DEVICES` entry and UI size).
 
