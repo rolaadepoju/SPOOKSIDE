@@ -18,7 +18,7 @@ Rebuild: `build_scarecrow.py -- 0.55`, then `bake_scarecrow.py` on the saved ble
 
 ## Numbers
 
-- Triangles 6,008 (body 5,856 + eyes 152), budget 4,500-6,500. Two materials, `M_Scarecrow_Default_Body` and
+- Triangles 6,410 (body 6,242 + eyes 168), budget 4,500-6,500 (LOD 0.52). Two materials, `M_Scarecrow_Default_Body` and
   `M_Scarecrow_Default_Eyes` (emissive amber). One body object, one eyes object.
 - Height 6.96 studs, width 5.66 (x -2.50..3.16, crossbar and crow tail), front y -1.58 (limit -1.76).
 - Head (sack + hat) about 41% of height.
@@ -46,11 +46,20 @@ multiplied in. Roughness baked by part.
 
 ## Known weaknesses
 
-- Limbs are still visibly faceted prisms with flat shading breaks; they read stiffer than the Vampire's rounded limbs.
-- The albedo is darker and less saturated than the shipped family; the coat has little colour variety.
+- Limbs and coat are now soft swept tubes (round 12-sided sections, bulge and pinch at rope ties, elbow and knee
+  fold bulges, lapel rolls); the hat brim and the crow are still a little polygonal in silhouette.
+- The patches are small, the X eyes read pale yellow (Vampire Eyes values), the straw tip gradient is subtle.
 - UV atlas is fragmented (about 170 shells from the overlapping primitives), so texel density is uneven (large on the
   hat brim, small on limbs). Fine at game distance, weak in close-ups.
 - Overlapping shells hide interior geometry that costs triangles; a later pass could delete interior faces.
 - The pumpkin overlaps the brim in the front-high projection (3D clearance is fine). The crow and straw tips thin out
   at 64 px.
 - No Studio verification and no rig or animation yet.
+
+## Polish pass (Checkpoint B)
+
+Soft stuffed cloth (`tube()` swept sleeves and trouser legs, rope ties, knee and elbow folds, lapel rolls, rounder
+coat rings), richer painted plum coat with a large-form gradient (lighter shoulders, darker hem) and fold shadows,
+lighter teal/ochre patches with stitched dashed edges and a darker sewn rim (also on the burlap face patch, painted
+from per-shell frames in the bake), straw root-to-tip gradient, smoother glossier crow. Front-high carry: the brim is
+accepted as is; the pumpkin still overlaps it in projection while the 3D gap stays 0.90.

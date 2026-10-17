@@ -13,6 +13,7 @@ cone, no bell, no pointed triangle: the Witch owns that), one small perched crow
 carry zone. Blender units are studs, Z up, the monster faces -Y, ground z = 0, centred on x = 0.
 """
 
+import contextlib
 import math
 import os
 
@@ -83,6 +84,55 @@ def smooth01(t):
 def ls(n, lo=5):
     """Segment count scaled by the level of detail (the final mesh uses LOD < 1)."""
     return max(lo, int(round(n * LOD)))
+
+
+@contextlib.contextmanager
+def lod_at_least(value):
+    """Raise the level of detail for hero pieces (the head, the crow) while they are built."""
+    global LOD
+    old = LOD
+    LOD = max(old, value)
+    try:
+        yield
+    finally:
+        LOD = old
+
+
+def spline(ctrl, radii, per=3):
+    """Catmull-Rom path through the control points with the radius eased between them (stuffed cloth profile)."""
+    pts = [Vector(c) for c in ctrl]
+    ext = [pts[0] * 2 - pts[1]] + pts + [pts[-1] * 2 - pts[-2]]
+    out, rad = [], []
+    for i in range(len(pts) - 1):
+        p0, p1, p2, p3 = ext[i], ext[i + 1], ext[i + 2], ext[i + 3]
+        for k in range(per):
+            t = k / per
+            q = 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t**3)
+            out.append(q)
+            rad.append(radii[i] + (radii[i + 1] - radii[i]) * smooth01(t))
+    out.append(pts[-1])
+    rad.append(radii[-1])
+    return out, rad
+
+
+def tube(bm, ctrl, radii, n=12, per=3, flat=1.0):
+    """A soft round tube swept along a smooth path (rings by parallel transport): sleeves, trouser legs, lapel rolls.
+    Round cross-sections, a radius that bulges and pinches, closed ends."""
+    pts, rad = spline(ctrl, radii, per)
+    tans = []
+    for i in range(len(pts)):
+        a = pts[max(i - 1, 0)]
+        b = pts[min(i + 1, len(pts) - 1)]
+        tans.append((b - a).normalized())
+    ref = Vector((0, 1, 0)) if abs(tans[0].dot(Vector((0, 1, 0)))) < 0.9 else Vector((1, 0, 0))
+    u = (ref - tans[0] * ref.dot(tans[0])).normalized()
+    rings = []
+    for p, t, r in zip(pts, tans, rad):
+        u = (u - t * u.dot(t)).normalized()
+        v = t.cross(u)
+        rings.append([p + (u * math.cos(2 * math.pi * k / n) * r + v * math.sin(2 * math.pi * k / n) * r * flat) for k in range(n)])
+    loft(bm, rings)
+    return pts, tans, rad
 
 
 def prism(bm, pts, thick):
@@ -186,9 +236,9 @@ def loft(bm, rings, cap_bottom=True, cap_top=True):
     return [v for ring in vr for v in ring]
 
 
-def ring(z, hw, hd, cx=0.0, cy=0.0, n=20, boxy=0.8, dz=None):
+def ring(z, hw, hd, cx=0.0, cy=0.0, n=20, boxy=0.8, dz=None, fixed=False):
     """A superellipse ring in XY at height z (boxy < 1 squares the section a little)."""
-    n = ls(n, 12)
+    n = n if fixed else ls(n, 12)
     pts = []
     for i in range(n):
         a = 2 * math.pi * i / n
@@ -337,9 +387,10 @@ def build_torso(P):
     tatters = [0, 0.22, 0.05, 0.3, 0.1, 0, 0.25, 0.08, 0.18, 0, 0.28, 0.06, 0.15, 0.32, 0.02, 0.2, 0.08, 0.26, 0, 0.12]
     levels = [
         (2.05, 0.86, 0.58, tatters),
-        (2.35, 0.78, 0.52, None),
-        (2.8, 0.6, 0.45, None),
-        (3.15, 0.52, 0.41, None),
+        (2.35, 0.8, 0.55, None),
+        (2.62, 0.7, 0.55, None),
+        (2.88, 0.62, 0.52, None),
+        (3.15, 0.5, 0.43, None),
         (3.6, 0.6, 0.47, None),
         (4.05, 0.68, 0.5, None),
         (4.42, 0.74, 0.5, None),
@@ -348,12 +399,15 @@ def build_torso(P):
     rings = []
     for z, hw, hd, dz in levels:
         cx, cy = coat_centre(z)
-        rings.append(ring(z, hw, hd, cx, cy, dz=dz))
+        rings.append(ring(z, hw, hd, cx, cy, dz=dz, fixed=True, boxy=0.92))
     loft(P.coat, rings)
     hem_flaps(P)
+    # soft rolled lapels running from the collar down the chest
+    for sx in (1, -1):
+        tube(P.coat, [(0.3 * sx, -0.4, 4.6), (0.24 * sx, -0.5, 4.2), (0.14 * sx, -0.56, 3.75)], [0.12, 0.11, 0.06], n=10, per=3)
     # rope belt: beads around the waist, a knot and two hanging ends
     cx, cy = coat_centre(3.15)
-    for p in ring(3.15, 0.57, 0.46, cx, cy, n=18):
+    for p in ring(3.15, 0.57, 0.46, cx, cy, n=18, fixed=False):
         ellipsoid(P.rope, p, (0.065, 0.065, 0.065), segs=8, rings=5)
     ellipsoid(P.rope, (cx + 0.26, cy - 0.47, 3.1), (0.1, 0.1, 0.1), segs=8, rings=6)
     chain(P.rope, [(cx + 0.3, cy - 0.5, 3.05), (cx + 0.4, cy - 0.55, 2.72), (cx + 0.44, cy - 0.5, 2.42)], 0.05, 0.035)
@@ -387,14 +441,18 @@ def build_crossbar_and_arms(P):
     cone(P.wood, (-2.1, 0.12, 4.36), (2.2, 0.12, 4.56), 0.11, 0.11, segs=8)
     tuft(P.straw, (-2.1, 0.12, 4.36), (-1, 0.05, -0.2), 4, 0.46, 30, 0.09, seed=2.0)
     for s, a in ARMS.items():
-        ellipsoid(P.coat, a["sh"], (0.36, 0.32, 0.32))
-        limb(P.coat, a["sh"], a["el"], 0.29, 0.32)  # stuffed upper sleeve
-        limb(P.coat, a["el"], a["mid"], 0.32, 0.28)
-        limb(P.coat, a["mid"], a["wr"], 0.28, 0.15)  # tapers and pinches at the rope tie
-        wr = Vector(a["wr"])
-        down = (wr - Vector(a["mid"])).normalized()
+        sh, el, mid, wr = (Vector(a[k]) for k in ("sh", "el", "mid", "wr"))
+        ellipsoid(P.coat, sh, (0.38, 0.34, 0.34))  # the shoulder bulge over the crossbar
+        # a soft stuffed sleeve: bulges, a rope-tied pinch above the elbow, a rumpled elbow, a pinch at the cuff
+        ctrl = [sh, sh.lerp(el, 0.28), sh.lerp(el, 0.52), sh.lerp(el, 0.78), el, mid, wr]
+        radii = [0.3, 0.35, 0.25, 0.36, 0.34, 0.32, 0.15]
+        pts, tans, rad = tube(P.coat, ctrl, radii, n=12, per=2)
+        ellipsoid(P.coat, el, (0.37, 0.35, 0.37), segs=16, rings=10)  # the rumpled elbow fold
+        tie = sh.lerp(el, 0.52)
+        ellipsoid(P.rope, tie, (0.3, 0.3, 0.055), rot=rot_to(el - sh), segs=14, rings=6)  # upper-arm twine tie
+        down = (wr - mid).normalized()
         cone(P.coat, wr, wr + down * 0.26, 0.17, 0.33, segs=12)  # the ruffled cuff below the tie
-        ellipsoid(P.rope, wr, (0.23, 0.23, 0.06), rot=rot_to(down), segs=14, rings=6)  # the twine tie
+        ellipsoid(P.rope, wr, (0.23, 0.23, 0.06), rot=rot_to(down), segs=14, rings=6)  # the cuff twine tie
         base = wr + down * 0.2
         twist = Vector((0.5 * s, 0.0, 0.0))  # a slight hand twist: the bundles fan sideways, not straight down
         tuft(P.straw, base, down + twist * 0.9, 3, 0.74, 20, 0.11, seed=3.0 + s)
@@ -420,8 +478,14 @@ LEGS = {
 
 def build_legs(P):
     for s, l in LEGS.items():
-        limb(P.trousers, l["hip"], l["kn"], 0.25, 0.31)
-        limb(P.trousers, l["kn"], l["an"], 0.31, 0.15)
+        hip, kn, an0 = Vector(l["hip"]), Vector(l["kn"]), Vector(l["an"])
+        # baggy trouser leg: thigh bulge, a rumpled knee, a garter-tied pinch below it, a shin bulge, a pinched ankle
+        ctrl = [hip, hip.lerp(kn, 0.4), kn, kn.lerp(an0, 0.34), kn.lerp(an0, 0.68), an0]
+        radii = [0.27, 0.32, 0.34, 0.22, 0.29, 0.15]
+        tube(P.trousers, ctrl, radii, n=12, per=2)
+        ellipsoid(P.trousers, kn, (0.36, 0.34, 0.36), segs=16, rings=10)  # the knee fold
+        gt = kn.lerp(an0, 0.34)
+        ellipsoid(P.rope, gt, (0.27, 0.27, 0.05), rot=rot_to(an0 - kn), segs=14, rings=6)  # the garter tie
         an = Vector(l["an"])
         cone(P.trousers, an + Vector((0, 0, 0.22)), an, 0.15, 0.27, segs=12)
         ellipsoid(P.rope, an + Vector((0, 0, 0.22)), (0.2, 0.2, 0.05), segs=12, rings=5)
@@ -441,7 +505,9 @@ def face_surface(x, z, patch=(0.02, -0.66, -0.05), radii=(0.56, 0.14, 0.5)):
 def build_head(P):
     P.push()
     # the burlap sack: lumpy, gathered and tied at the neck, one corner poking out, one folded down
-    ellipsoid(P.burlap, (0, 0, 0.05), (0.8, 0.76, 0.95), segs=24, rings=14)
+    with lod_at_least(0.75):
+        ellipsoid(P.burlap, (0, 0, 0.05), (0.8, 0.76, 0.95), segs=24, rings=14)
+        ellipsoid(P.facepatch, (0.02, -0.66, -0.05), (0.56, 0.14, 0.5), rot=(0, 0, -6), segs=20, rings=12)
     ellipsoid(P.burlap, (-0.35, 0.1, 0.55), (0.5, 0.45, 0.42))
     ellipsoid(P.burlap, (0.4, -0.1, -0.2), (0.42, 0.4, 0.4))
     cone(P.burlap, (0, 0, -0.75), (0, 0, -1.1), 0.5, 0.24, segs=12)
@@ -451,7 +517,6 @@ def build_head(P):
     ellipsoid(P.rope, (0.2, -0.2, -1.0), (0.09, 0.09, 0.09), segs=8, rings=6)
     chain(P.rope, [(0.22, -0.22, -1.02), (0.3, -0.3, -1.2), (0.26, -0.26, -1.38)], 0.045, 0.03)
     # the stitched-on face patch, the carved X eyes, the crooked stitched grin, the stalk-curl nose
-    ellipsoid(P.facepatch, (0.02, -0.66, -0.05), (0.56, 0.14, 0.5), rot=(0, 0, -6), segs=20, rings=12)
     for cx, cz, r, rots in ((0.3, 0.1, 0.2, (42, -42)), (-0.28, 0.14, 0.16, (30, -55))):
         c = face_surface(cx, cz) + Vector((0, -0.02, 0))
         for ry in rots:
@@ -470,7 +535,8 @@ def build_head(P):
     # the hat, in its own tilted frame: a floppy bent brim (low on the -X side, flipped up on the +X/back side),
     # a low crushed, pinched crown
     P.push()
-    brim(P.hat, 1.25, 1.75, 1.7, 0.16, (-1, 0), 0.75, flip_dir=(0.75, 0.65), flip_amt=0.3, front_drop=0.12)
+    with lod_at_least(0.8):
+        brim(P.hat, 1.25, 1.75, 1.7, 0.16, (-1, 0), 0.75, flip_dir=(0.75, 0.65), flip_amt=0.3, front_drop=0.12)
     crown(P.hat, [(0.0, 0.82, 0.76), (0.2, 0.75, 0.7), (0.4, 0.8, 0.74), (0.52, 0.72, 0.66)], crush=0.12, dent=0.24, pinch=0.18)
     nb = ls(20, 12)
     loft(
@@ -510,7 +576,8 @@ def build_main(P):
     build_crossbar_and_arms(P)
     build_legs(P)
     build_head(P)
-    build_crow(P)
+    with lod_at_least(0.75):
+        build_crow(P)
 
 
 # ---- the two rejected silhouette options (silhouette-level sketches only) -------------------------------

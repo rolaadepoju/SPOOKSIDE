@@ -142,6 +142,24 @@ def material_closeup(roots):
         os.remove(p)
 
 
+def head_compare(roots):
+    allr = list(roots.values())
+    for r in allr:
+        place(r, 0, 0)
+    tiles = []
+    for name, obj, zc in (("Werewolf", roots["Werewolf"], 4.0), ("Witch", roots["Witch"], 4.6), ("Vampire", roots["Vampire"], 5.1), ("Scarecrow", MAIN, 5.6)):
+        show_only(allr, [obj])
+        rv.camera((0, -60, zc), (0, 0, zc), ortho=5.4)
+        rv.setup(700, 700, "night")
+        tex_mode()
+        p = os.path.join(OUT, f"_h_{name}.png")
+        rv.render(p)
+        tiles.append(p)
+    rv.tile(tiles, os.path.join(OUT, "head_compare.png"), 4)
+    for p in tiles:
+        os.remove(p)
+
+
 def append_pumpkin():
     with bpy.data.libraries.load(PUMPKIN_BLEND, link=False) as (src, dst):
         dst.objects = [n for n in src.objects if n.startswith("SPK_HeroPumpkin_v2")]
@@ -311,7 +329,7 @@ def hero_34(allr):
 
 
 def contact():
-    names = ["hero_34", "views_textured", "silhouettes_64px_x4", "shelf_textured", "material_closeup", "carry_clearance"]
+    names = ["hero_34", "views_textured", "silhouettes_64px_x4", "shelf_textured", "head_compare", "material_closeup", "carry_clearance"]
     rows = []
     width = 2400
     for n in names:
@@ -342,6 +360,7 @@ show_only(allr, [MAIN])
 views()
 roots = lineup_and_shelf(refs)
 material_closeup(roots)
+head_compare(roots)
 show_only(allr, [MAIN])
 carry()
 hero_34(allr)

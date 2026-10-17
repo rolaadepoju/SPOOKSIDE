@@ -41,6 +41,23 @@ def join(P, names, layer_name="part"):
             nf[layer] = bs.PARTS.index(name)
             nf.smooth = name not in bs.FLAT_PARTS
     bmesh.ops.recalc_face_normals(master, faces=master.faces)
+    # one id per connected primitive shell (the bake paints stitches, rims and straw tips per shell)
+    shell = master.faces.layers.int.new("shell")
+    seen, sid = set(), 0
+    for f0 in master.faces:
+        if f0 in seen:
+            continue
+        stack = [f0]
+        seen.add(f0)
+        while stack:
+            cur = stack.pop()
+            cur[shell] = sid
+            for v in cur.verts:
+                for nb in v.link_faces:
+                    if nb not in seen:
+                        seen.add(nb)
+                        stack.append(nb)
+        sid += 1
     for e in master.edges:  # hard edges where the faces turn sharply (cone caps, box corners): no smoothing across them
         if len(e.link_faces) == 2 and e.calc_face_angle(0.0) > math.radians(SHARP_DEG):
             e.smooth = False

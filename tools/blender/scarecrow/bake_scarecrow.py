@@ -39,12 +39,17 @@ PARTS = bs.PARTS
 ROUGH = {
     "coat": 0.86, "trousers": 0.86, "hat": 0.74, "boots": 0.55, "burlap": 0.92, "facepatch": 0.88, "straw": 0.78,
     "wood": 0.72, "rope": 0.88, "patch_teal": 0.86, "patch_mustard": 0.86, "patch_plum": 0.86, "stalk": 0.62,
-    "mouth": 0.7, "eyes": 0.35, "crow": 0.42,
+    "mouth": 0.7, "eyes": 0.35, "crow": 0.3,
 }
 FLAT = {"patch_teal", "patch_mustard", "patch_plum", "crow"}  # creased on the low mesh so subdivision keeps them crisp
-# colour boosts: the baked light and AO darken the flat blockout colours, so the albedo starts a touch lighter
-LIFT = {"coat": 1.7, "trousers": 1.55, "hat": 1.45, "boots": 1.5, "burlap": 1.06, "facepatch": 1.04, "straw": 1.08,
-        "wood": 1.12, "rope": 1.1, "crow": 1.5, "mouth": 1.2}
+# the painted palette (richer and lighter than the blockout flats; the baked gradient, AO and cavity darken it again)
+PAINT = {
+    "coat": "#7A4C8C", "trousers": "#4A7C80", "hat": "#41305A", "boots": "#43324F", "burlap": "#E1C48E",
+    "facepatch": "#F0DFB6", "straw": "#E9AE3A", "wood": "#94704C", "rope": "#CDA062", "patch_teal": "#78B6B2",
+    "patch_mustard": "#D9AE5C", "patch_plum": "#A98AB8", "stalk": "#86963F", "mouth": "#2B1F2E", "eyes": "#FFB347",
+    "crow": "#33264A",
+}
+LIFT = {}
 
 
 def lin(hx):
@@ -60,6 +65,68 @@ def crease_flat_parts(body):
         if part[poly.index].value in flat_ids:
             for li in poly.loop_indices:
                 cr.data[me.loops[li].edge_index].value = 1.0
+
+
+def smoothstep(a, b, x):
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def detail_corners(me, part, loop_face):
+    """Per-corner painted detail from each primitive shell's own frame: R stitch dashes (patches, the face patch),
+    G a darker rim (patches, the face patch), B the straw blade position (0 root, 1 tip)."""
+    shell = np.zeros(len(me.polygons), dtype=np.int32)
+    me.attributes["shell"].data.foreach_get("value", shell)
+    nv = len(me.vertices)
+    co = np.zeros(nv * 3, dtype=np.float32)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(nv, 3)
+    lv = np.zeros(len(me.loops), dtype=np.int32)
+    me.loops.foreach_get("vertex_index", lv)
+    pos = co[lv]
+    loop_shell = shell[loop_face]
+    loop_part = part[loop_face]
+    out = np.zeros((len(me.loops), 4), dtype=np.float32)
+    out[:, 3] = 1.0
+    patch_ids = {PARTS.index(p) for p in ("patch_teal", "patch_mustard", "patch_plum")}
+    face_id, straw_id = PARTS.index("facepatch"), PARTS.index("straw")
+    order = np.argsort(loop_shell, kind="stable")
+    bounds = np.flatnonzero(np.diff(loop_shell[order])) + 1
+    for idx in np.split(order, bounds):
+        pid = int(loop_part[idx[0]])
+        if pid not in patch_ids and pid != face_id and pid != straw_id:
+            continue
+        p = pos[idx]
+        c = p.mean(axis=0)
+        q = p - c
+        w, vec = np.linalg.eigh(np.cov(q.T))  # ascending: the last axis is the longest
+        e_long, e_mid, e_thin = vec[:, 2], vec[:, 1], vec[:, 0]
+        if pid == straw_id:
+            t = q @ e_long
+            rad = np.linalg.norm(q - np.outer(t, e_long), axis=1)
+            lo, hi = t.min(), t.max()
+            span = max(hi - lo, 1e-6)
+            near_lo = rad[t < lo + 0.3 * span].mean() if np.any(t < lo + 0.3 * span) else 0.0
+            near_hi = rad[t > hi - 0.3 * span].mean() if np.any(t > hi - 0.3 * span) else 0.0
+            frac = (t - lo) / span if near_hi < near_lo else (hi - t) / span  # the thinner end is the tip
+            out[idx, 2] = np.clip(frac, 0, 1)
+            continue
+        u, v = q @ e_long, q @ e_mid
+        hu, hv = max(np.abs(u).max(), 1e-6), max(np.abs(v).max(), 1e-6)
+        nu, nvv = u / hu, v / hv
+        if pid == face_id:
+            r = np.sqrt(nu * nu + nvv * nvv)
+            ang = np.arctan2(nvv, nu)
+            out[idx, 1] = smoothstep(0.78, 1.0, r)  # the darker sewn rim
+            ring = np.abs(r - 0.86) < 0.045
+            out[idx, 0] = (ring & (np.sin(ang * 34.0) > -0.1)).astype(np.float32)
+        else:
+            d = np.maximum(np.abs(nu), np.abs(nvv))
+            out[idx, 1] = smoothstep(0.82, 1.0, d) * 0.7
+            along = np.where(np.abs(nu) > np.abs(nvv), v, u)
+            line = np.abs(d - 0.8) < 0.055
+            out[idx, 0] = (line & (np.sin(along * 52.0) > -0.2)).astype(np.float32)
+    return out
 
 
 def subdivided_copy(body):
@@ -90,7 +157,7 @@ def subdivided_copy(body):
     mask1 = []  # R burlap weave, G straw, B wood, A fabric
     mask2 = []  # R crow, G hat felt, B rope
     for p in PARTS:
-        c = np.array(lin(bs.PALETTE[p]), dtype=np.float32) * LIFT.get(p, 1.0)
+        c = np.array(lin(PAINT[p]), dtype=np.float32) * LIFT.get(p, 1.0)
         base.append((*c, 1.0))
         mask1.append(
             (
@@ -104,6 +171,8 @@ def subdivided_copy(body):
     corner_attr("pcol", base)
     corner_attr("pmask", mask1)
     corner_attr("pmask2", mask2)
+    det = me.color_attributes.new("pdet", "FLOAT_COLOR", "CORNER")
+    det.data.foreach_set("color", detail_corners(me, part, loop_face).ravel())
     print("HI-RES", len(me.polygons), "polys", n, "loops")
     return tmp
 
@@ -139,13 +208,21 @@ def hi_material():
     crow, felt, rope = m2.outputs[0], m2.outputs[1], m2.outputs[2]
 
     # ---- large forms: a vertical value gradient (darker low, lighter high) and hem wear on the cloth
-    vert = g.math("ADD", 0.7, g.math("MULTIPLY", g.smooth(z, 0.2, 6.6), 0.3))
+    vert = g.math("ADD", 0.8, g.math("MULTIPLY", g.smooth(z, 0.2, 6.6), 0.3))
     lit = g.mix(base, (0.0, 0.0, 0.0), g.math("SUBTRACT", 1.0, vert))
-    wear = g.math("MULTIPLY", g.smooth(z, 3.0, 1.8), fabric)  # below the belt the cloth is dirtier and darker
-    lit = g.mix(lit, (0.62, 0.58, 0.55), g.math("MULTIPLY", wear, 0.55), "MULTIPLY")
+    cloth = g.mix((0.6, 0.58, 0.66), (1.32, 1.26, 1.24), g.smooth(z, 2.0, 4.7))  # lighter shoulders, darker hem
+    lit = g.mix(lit, cloth, g.math("MULTIPLY", fabric, 0.95), "MULTIPLY")
+    wear = g.math("MULTIPLY", g.smooth(z, 2.9, 1.9), fabric)  # below the belt the cloth is dirtier
+    lit = g.mix(lit, (0.7, 0.64, 0.6), g.math("MULTIPLY", wear, 0.5), "MULTIPLY")
     # ---- painted weave: coarse on the burlap, fine twill on the coat
     wb = weave(g, x, y, z, 52.0)
-    lit = g.mix(lit, g.mix((0.8, 0.78, 0.74), (1.16, 1.12, 1.04), wb), g.math("MULTIPLY", burlap, 0.9), "MULTIPLY")
+    lit = g.mix(lit, g.mix((0.66, 0.62, 0.56), (1.2, 1.15, 1.05), wb), g.math("MULTIPLY", burlap, 0.95), "MULTIPLY")
+    # sewn details from each shell's own frame: darker rim and dashed stitches (patches, the face patch)
+    m3 = g.node("ShaderNodeSeparateColor")
+    nt.links.new(g.node("ShaderNodeAttribute", attribute_name="pdet").outputs["Color"], m3.inputs[0])
+    stitch, rim, tip = m3.outputs[0], m3.outputs[1], m3.outputs[2]
+    lit = g.mix(lit, (0.6, 0.48, 0.42), g.math("MULTIPLY", rim, 0.75), "MULTIPLY")
+    lit = g.mix(lit, (0.26, 0.17, 0.15), g.math("MULTIPLY", stitch, 0.9))
     wc = weave(g, x, y, z, 96.0)
     lit = g.mix(lit, g.mix((0.86, 0.85, 0.9), (1.1, 1.08, 1.1), wc), g.math("MULTIPLY", fabric, 0.8), "MULTIPLY")
     # ---- straw streaks with warm highlights (noise stretched along the blades)
@@ -157,7 +234,9 @@ def hi_material():
     ns.inputs["Detail"].default_value = 1.0
     nt.links.new(mp.outputs["Vector"], ns.inputs["Vector"])
     streak = g.mix((0.72, 0.62, 0.42), (1.45, 1.22, 0.78), g.smooth(ns.outputs["Fac"], 0.35, 0.65))
-    lit = g.mix(lit, streak, g.math("MULTIPLY", straw, 0.9), "MULTIPLY")
+    lit = g.mix(lit, streak, g.math("MULTIPLY", straw, 0.8), "MULTIPLY")
+    root_to_tip = g.mix((0.62, 0.48, 0.3), (1.5, 1.38, 0.92), g.smooth(tip, 0.05, 0.95))  # a lighter tip on every blade
+    lit = g.mix(lit, root_to_tip, straw, "MULTIPLY")
     # ---- old painted wood grain (stretched along the bar)
     mw = g.node("ShaderNodeMapping", vector_type="POINT")
     mw.inputs["Scale"].default_value = (0.08, 1.0, 1.0)
@@ -166,7 +245,7 @@ def hi_material():
     nw.inputs["Scale"].default_value = 14.0
     nw.inputs["Detail"].default_value = 3.0
     nt.links.new(mw.outputs["Vector"], nw.inputs["Vector"])
-    grain = g.mix((0.62, 0.58, 0.58), (1.2, 1.12, 1.05), g.smooth(nw.outputs["Fac"], 0.3, 0.7))
+    grain = g.mix((0.5, 0.45, 0.45), (1.32, 1.2, 1.08), g.smooth(nw.outputs["Fac"], 0.3, 0.7))
     lit = g.mix(lit, grain, g.math("MULTIPLY", wood, 0.9), "MULTIPLY")
     # ---- twisted twine
     twist = g.math("ADD", 0.5, g.math("MULTIPLY", g.math("SINE", g.math("MULTIPLY", g.math("ADD", g.math("ADD", x, y), z), 130.0)), 0.5))
@@ -174,7 +253,7 @@ def hi_material():
     # ---- light: painted cavity and warm edge from pointiness, warm top plane, cool undersides
     pt = geo.outputs["Pointiness"]
     cavity = g.smooth(pt, 0.5, 0.33)
-    lit = g.mix(lit, g.mix(lit, (0.0, 0.0, 0.0), 0.3), cavity)
+    lit = g.mix(lit, g.mix(lit, (0.0, 0.0, 0.0), 0.42), cavity)  # painted fold shadows
     ridge = g.smooth(pt, 0.54, 0.72)
     lit = g.mix(lit, (1.45, 1.2, 0.95), g.math("MULTIPLY", ridge, 0.34), "MULTIPLY")
     nz = g.node("ShaderNodeSeparateXYZ")
