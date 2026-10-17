@@ -158,7 +158,17 @@ def carry():
     pt = BVHTree.FromPolygons([tuple(pbody.matrix_world @ v.co) for v in pbody.data.vertices], [tuple(p.vertices) for p in pbody.data.polygons])
     mesh_gap = min(pt.find_nearest(v)[3] for v in skin[:: max(1, len(skin) // 1500)])
     print(f"CARRYGAP rule {rule_gap:.3f} (nearest skin vertex ({near.x:.2f},{near.y:.2f},{near.z:.2f}) - 1.25), mesh-to-mesh ~{mesh_gap:.3f} (sampled)")
-    note = f"carry gap {rule_gap:.2f} (rule), mesh {mesh_gap:.2f}"
+    hd = {}
+    for o in meshes:
+        if o.name.endswith("Body"):
+            gi = {g.name: g.index for g in o.vertex_groups}
+            dgv = [v for _, vs in evaluated_verts() if _ is o for v in vs]
+            for side in ("Left", "Right"):
+                gidx = gi[side + "Hand"]
+                hv = [dgv[v.index] for v in o.data.vertices if any(g.group == gidx and g.weight > 0.5 for g in v.groups)]
+                hd[side] = min(pt.find_nearest(v)[3] for v in hv)
+    print(f"HANDDIST soft(L) {hd['Left']:.3f} heavy(R) {hd['Right']:.3f}")
+    note = f"hand to pumpkin: soft {hd['Left']:.2f} wood {hd['Right']:.2f}"
     paths = []
     for tag, az, el, ortho, tgt in (("front", 0, 0, 12.5, (0, 0, 4.8)), ("side", 90, 0, 12.5, (0, 0, 4.8)), ("back_high", 145, 28, 13.5, (0, 0, 4.9))):
         p = os.path.join(OUT, f"_c_{tag}.png")

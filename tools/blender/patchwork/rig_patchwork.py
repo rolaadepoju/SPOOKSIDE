@@ -132,7 +132,7 @@ def classify(part, c, nverts, zmin):
 
 
 def torso_w(p):
-    u = smoothstep(1.85, 2.45, p.z)
+    u = smoothstep(1.2, 3.1, p.z)
     w = {"UpperTorso": u, "LowerTorso": 1 - u}
     if p.z < 1.2:
         lw = 0.2 * smoothstep(1.2, 0.8, p.z) * min(1.0, abs(p.x) / 0.5)
@@ -153,11 +153,11 @@ def kind_weights(kind, side, p):
         h = smoothstep(3.3, 3.95, p.z)
         return {"UpperTorso": 1 - h, "Head": h}
     if kind == "shoulder":
-        a = 0.8 * smoothstep(1.0, 2.4, abs(p.x))
+        a = 0.7
         return {"UpperTorso": 1 - a, s_ + "UpperArm": a}
     if kind == "soft_arm":
-        tor = 0.45 * smoothstep(3.0, 3.7, p.z)
-        low = 1 - smoothstep(1.75, 2.55, p.z)
+        tor = 0.1 * smoothstep(2.6, 3.7, p.z)
+        low = 1 - smoothstep(1.2, 3.1, p.z)
         hand = smoothstep(1.55, 0.95, p.z)
         return {
             "UpperTorso": tor,

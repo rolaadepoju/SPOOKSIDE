@@ -87,12 +87,12 @@ POSES = {
         legs((0.03, -0.9, -0.43), (0.0, 0.62, -0.78), FLAT),
     ),
     "stress_headturn": {"Head": D(10, -8, 62), "UpperTorso": D(0, 0, 14), "X_Curl": D(0, 12, 0)},
-    "stress_twist": merge({"UpperTorso": D(0, 0, 42), "Head": D(0, 0, -26), "LowerTorso": D(0, 0, -6)}),
+    "stress_twist": {"LowerTorso": D(0, 0, 14), "UpperTorso": D(0, 0, 28), "Head": D(0, 0, -26)},
     # the universal carry: both arms up toward the pumpkin at the carry point, head tipped back, hands under it
     "carry": merge(
-        {"UpperTorso": D(-5), "Head": D(-14)},
-        arms((0.12, -0.3, 0.95), (0.05, -0.3, 0.95), (-0.45, -0.4, 0.8),
-             ra=(-0.12, -0.3, 0.95), rla=(-0.05, -0.3, 0.95), rhand=(0.45, -0.4, 0.8)),
+        {"UpperTorso": D(-4), "Head": D(-6), "__shift__": {"LeftUpperArm": (0.0, -0.4, 1.65), "RightUpperArm": (0.0, -0.4, 2.1)}},
+        arms((-0.3, -0.25, 0.92), (-0.45, -0.25, 0.86), (-0.6, -0.3, 0.74),
+             ra=(0.3, -0.25, 0.92), rla=(0.45, -0.25, 0.86), rhand=(0.6, -0.3, 0.74)),
     ),
     # throw-prep: the load is hauled back over the head, chest out, knees sprung
     "throw_prep": merge(
@@ -137,6 +137,10 @@ def apply(name, armature=None):
             continue
         target = spec[bone]
         pb = pose[bone]
+        sh = spec.get("__shift__", {}).get(bone)
+        if sh:
+            pb.matrix = Matrix.Translation(Vector(sh)) @ pb.matrix
+            bpy.context.view_layer.update()
         m = pb.matrix @ pb.bone.matrix_local.inverted()
         if isinstance(target, tuple) and target and target[0] == "d":
             q = Euler([math.radians(a) for a in target[1]]).to_quaternion()
