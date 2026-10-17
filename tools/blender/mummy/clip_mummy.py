@@ -88,6 +88,7 @@ def measure():
     trees = {r: BVHTree.FromPolygons(coords, s["polys"][r]) for r in solid_roots + [cloth_root]}
     cloth_idx = s["info"][cloth_root]
     n1 = 0
+    sep = 1e9
     mx1 = tot1 = 0.0
     for vi in cloth_idx:
         p = coords[vi]
@@ -98,6 +99,9 @@ def measure():
                 n1 += 1
                 mx1, tot1 = max(mx1, d), tot1 + d
                 break
+            hit = trees[r].find_nearest(p)
+            if hit[0] is not None and s["klass"][r] != "torso":
+                sep = min(sep, (hit[0] - p).length)
     n2 = 0
     mx2 = tot2 = 0.0
     for r in solid_roots:
@@ -108,15 +112,15 @@ def measure():
                 d = (hit[0] - p).length if hit[0] is not None else 0.0
                 n2 += 1
                 mx2, tot2 = max(mx2, d), tot2 + d
-    return {"cloth_in": (n1, mx1, tot1), "solid_in": (n2, mx2, tot2)}
+    return {"cloth_in": (n1, mx1, tot1), "solid_in": (n2, mx2, tot2), "sep": sep}
 
 
 def score(m):
     return m["cloth_in"][2] + m["solid_in"][2]
 
 
-CAND_RX = (-45, -30, -15, 0, 15, 30)
-CAND_RY = (0, 10, 20, 30, 45, 60)
+CAND_RX = (-75, -60, -45, -30, -15, 0, 15, 30)
+CAND_RY = (0, 10, 20, 30, 45, 60, 75, 90, 110)
 
 
 def fit_cloth(pose, extra=None):
@@ -130,7 +134,7 @@ def fit_cloth(pose, extra=None):
         ex["X_Headcloth_R"] = mp.D(rx, -ry, 0)
         mp.apply(pose, s["arm"], ex)
         m = measure()
-        sc = score(m) + 0.0008 * (abs(rx) + ry)
+        sc = score(m) + 0.0008 * (abs(rx) + ry) - 0.3 * min(m["sep"], 0.3)
         if best is None or sc < best[0]:
             best = (sc, ex, m)
         if score(m) == 0.0 and rx == 0 and ry == 0:

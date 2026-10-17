@@ -52,3 +52,8 @@ Run: `blender -b --factory-startup --python tools/blender/mummy/build_mummy.py -
 ## Texture side pass (Color map only)
 
 `tools/blender/mummy/rebake_color_mummy.py` re-bakes `art/textures/mummy/default/SS_Mummy_Default_Color.png` on the existing UVs (geometry, UVs, roughness and eyes untouched; `SS_Mummy_Mesh.blend` and `SS_Mummy_Default.blend` share the image file). Plum groove stripes became broken warm-umber stretches, a smooth hue shift between neighbouring bands, a stronger lit lip and a soft warm cast shadow under each overlap, cream top planes against cooler grey-ochre undersides, and the frayed prongs of the loose ends painted as cream threads. Before/after: `docs/art/mummy/review/rig/texture_before_after.png` (`texture_compare.py`; top row before, bottom row after).
+
+### RIG review fixes
+
+- **Carry:** arms raised higher and straighter (no stretch, pure rotations); X_Headcloth_L/R swung out (ry 110). Headcloth vertices inside the arms: 0 (arms-wide and elbow bend: X_Headcloth rx -45, 0 inside). Minimum lappet-to-arm separation: carry 0.31, arms wide 0.30, elbow bend 0.25, arms forward 0.28 studs. Carry gap still 1.18; the hands stay about 4 studs below the pumpkin (reach limit).
+- **Lunge:** Tangle Wrap root lifted, lowest vertex z 0.041 (throw-prep 0.024, knee bend 0.016); no foot goes below z=0. `stress_log.txt` records min z and separation per pose. validate_skin PASS.

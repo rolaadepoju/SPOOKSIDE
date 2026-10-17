@@ -131,7 +131,7 @@ def main():
         LOG.append(
             f"{pose:13s} headcloth swing rx={L[0]:4d} ry={L[1]:3d}  before: cloth_in n={m0['cloth_in'][0]} max={m0['cloth_in'][1]:.2f} "
             f"solid_in n={m0['solid_in'][0]} max={m0['solid_in'][1]:.2f}  after: cloth_in n={m['cloth_in'][0]} max={m['cloth_in'][1]:.2f} "
-            f"solid_in n={m['solid_in'][0]} max={m['solid_in'][1]:.2f}  carry gap {gap:.2f}"
+            f"solid_in n={m['solid_in'][0]} max={m['solid_in'][1]:.2f}  carry gap {gap:.2f}  min sep to arms {m["sep"]:.2f}  min z {min(c.z for c in cm.eval_coords(s["body"])):.3f}"
         )
         root = arm.pose.bones["HumanoidRootPart"]
         pt = CARRY + (arm.matrix_world @ root.head - arm.matrix_world @ root.bone.head_local)

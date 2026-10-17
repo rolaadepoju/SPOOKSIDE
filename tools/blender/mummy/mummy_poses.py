@@ -84,7 +84,7 @@ POSES = {
     "elbow_bend": arms((0.9, -0.4, 0.0), (-0.75, -0.2, 0.62), (-0.7, -0.25, 0.66)),
     # 5 extreme knee bend: a deep squat, shins folded back
     "knee_bend": merge(
-        {"__root__": ((0, -0.15, -0.55), (8, 0, 0))},
+        {"__root__": ((0, -0.15, -0.48), (8, 0, 0))},
         legs((0.02, -0.75, -0.66), (0.0, 0.85, -0.53), fl=(0.0, -1.0, -0.1)),
     ),
     # 6 head turn (+ tilt): the lappets must clear the shoulders
@@ -94,11 +94,11 @@ POSES = {
     # 8 Carry: both mitten hands raised and in, head tipped back, tail tucked up
     "carry": merge(
         {"UpperTorso": D(-4, 0, 0), "Head": D(-3, 0, 0), "X_Tail": D(-14, 0, 0)},
-        arms((0.45, -0.7, 0.55), (0.15, -0.85, 0.5), (0.0, -0.8, 0.6)),
+        arms((0.6, -0.3, 0.74), (0.45, -0.4, 0.8), (0.3, -0.4, 0.86)),
     ),
     # 9 throw-prep (Tangle Wrap wind-up): right arm drawn back and up, torso turned away, weight back
     "throw_prep": merge(
-        {"__root__": ((0, 0.12, -0.06), (-6, 0, 0)), "UpperTorso": D(-4, 0, -26), "Head": D(0, 0, 20)},
+        {"__root__": ((0, 0.12, 0.2), (-6, 0, 0)), "UpperTorso": D(-4, 0, -26), "Head": D(0, 0, 20)},
         arms((0.9, -0.1, -0.35), (0.9, 0.0, -0.4), (0.9, 0.05, -0.4),
              ra=(-0.35, 0.8, 0.5), rla=(-0.55, 0.55, 0.62), rhand=(-0.5, 0.6, 0.62)),
         legs((0.0, 0.45, -0.89), (0.0, 0.1, -0.99), ur=(0.0, -0.1, -0.99), lr=(0.0, 0.1, -0.99)),
@@ -106,7 +106,7 @@ POSES = {
     ),
     # 10 the Tangle Wrap throw: right arm whipped forward, torso twisted, weight on the front foot
     "tangle_wrap": merge(
-        {"__root__": ((0, -0.35, -0.2), (14, 0, 0)), "LowerTorso": D(0, 0, -6), "UpperTorso": D(8, 0, 34), "Head": D(-6, 0, -26)},
+        {"__root__": ((0, -0.35, 0.25), (14, 0, 0)), "LowerTorso": D(0, 0, -6), "UpperTorso": D(8, 0, 34), "Head": D(-6, 0, -26)},
         arms((0.85, 0.4, -0.3), (0.8, 0.5, -0.3), (0.8, 0.5, -0.3),
              ra=(-0.2, -0.95, 0.25), rla=(-0.12, -0.99, 0.1), rhand=(-0.05, -1.0, 0.0)),
         legs((0.0, -0.78, -0.62), (0.0, -0.1, -0.99), ur=(0.0, 0.62, -0.78), lr=(0.0, 0.5, -0.86)),

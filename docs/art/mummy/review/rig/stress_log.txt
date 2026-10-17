@@ -1,11 +1,11 @@
-rest          headcloth swing rx=   0 ry=  0  before: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.19
-arms_wide     headcloth swing rx= -30 ry=  0  before: cloth_in n=6 max=0.23 solid_in n=3 max=0.07  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.19
-arms_forward  headcloth swing rx= -15 ry=  0  before: cloth_in n=2 max=0.03 solid_in n=0 max=0.00  after: cloth_in n=1 max=0.01 solid_in n=0 max=0.00  carry gap 1.19
-elbow_bend    headcloth swing rx= -30 ry=  0  before: cloth_in n=10 max=0.17 solid_in n=11 max=0.10  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.19
-knee_bend     headcloth swing rx=   0 ry=  0  before: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.25
-head_turn     headcloth swing rx=   0 ry=  0  before: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.32
-body_twist    headcloth swing rx=   0 ry=  0  before: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.19
-carry         headcloth swing rx= -45 ry= 60  before: cloth_in n=14 max=0.35 solid_in n=7 max=0.07  after: cloth_in n=4 max=0.10 solid_in n=0 max=0.00  carry gap 1.18
+rest          headcloth swing rx=   0 ry=  0  before: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.19  min sep to arms 0.10  min z -0.020
+arms_wide     headcloth swing rx= -45 ry=  0  before: cloth_in n=6 max=0.23 solid_in n=3 max=0.07  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.19  min sep to arms 0.30  min z -0.020
+arms_forward  headcloth swing rx= -45 ry=  0  before: cloth_in n=2 max=0.03 solid_in n=0 max=0.00  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.19  min sep to arms 0.28  min z -0.020
+elbow_bend    headcloth swing rx= -45 ry=  0  before: cloth_in n=10 max=0.17 solid_in n=11 max=0.10  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.19  min sep to arms 0.25  min z -0.020
+knee_bend     headcloth swing rx=   0 ry=  0  before: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.25  min sep to arms 0.10  min z 0.016
+head_turn     headcloth swing rx=   0 ry=  0  before: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.32  min sep to arms 0.69  min z -0.020
+body_twist    headcloth swing rx=   0 ry=  0  before: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.19  min sep to arms 0.63  min z -0.020
+carry         headcloth swing rx=   0 ry=110  before: cloth_in n=24 max=0.35 solid_in n=24 max=0.10  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.18  min sep to arms 0.31  min z -0.020
 CARRY pose: gap to carry point minus 1.25 = 1.176; nearest skin vertex to a pumpkin vertex = 1.151
-throw_prep    headcloth swing rx=   0 ry=  0  before: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.23
-tangle_wrap   headcloth swing rx=   0 ry=  0  before: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.27
+throw_prep    headcloth swing rx=   0 ry=  0  before: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.23  min sep to arms 0.18  min z 0.024
+tangle_wrap   headcloth swing rx=   0 ry=  0  before: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  after: cloth_in n=0 max=0.00 solid_in n=0 max=0.00  carry gap 1.27  min sep to arms 0.55  min z 0.041
