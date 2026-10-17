@@ -38,3 +38,13 @@ Palette: plum-brown cloth, one muted teal, one ochre, painted wood brown, cream,
 - Numbers now: 6,186 tris, front -1.73, width 6.26, head 39% of height, carry gap 1.33.
 - `hero_patchwork.py` -> `review/final/hero_34.png` (EEVEE, stump plinth, amber key / teal rim / plum fill, slat fan).
 - Remaining weaknesses: mouth still reads as a dark band, hero slat fan is blocky, cheek flush slightly magenta, UV islands fragmented, no hands/fingers.
+
+## RIG
+- **Readiness gate: PASS** (no geometry changed, textures/UVs untouched). The body is one mesh of overlapping closed pillow islands (76 islands): shoulders, hips, head, scarf, wood barrels, bands and mittens are all separate islands, so nothing is fused. Weak spot: the soft-arm and leg sacks are coarse (52-62 verts, 6 rings), so soft bends are low-resolution.
+- **RIG FILE:** `art/blender/monsters/patchwork/default/SS_Patchwork_Default.blend` (`tools/blender/patchwork/rig_patchwork.py`, poses `patchwork_poses.py`, renders `render_rig_patchwork.py`).
+- **TRIANGLES:** 6,186 (unchanged). **BONES:** 17 = 16 contract bones + 1 X_ bone. **EXTRA X_ BONES:** `X_Curl` (the yarn top-knot curl, depth 1 under Head, carries the curl island). 7 required sockets added.
+- **Weighting:** per island. Heavy wooden arm (Right) is rigid per segment (upper barrel+band, lower barrel+band+buckle, fist+thumb); the bends happen between barrels. Soft stuffed arm (Left) blends softly over the sack overlaps (elbow z 2.15, wrist z 1.2) with adjacency smoothing. Patches/buttons/stitches/scarf take one weight per island.
+- **SKIN VALIDATION:** PASS (`docs/art/patchwork/review/rig/validate_skin.json`).
+- **CARRY CLEARANCE:** real skinned carry pose with the Hero Pumpkin at the carry point: rule gap 1.61 (nearest skin vertex = head top), mesh-to-mesh about 1.95. The arms (about 3.2 studs long, shoulder at z 3.3) cannot reach the pumpkin underside (z 7.4), so they frame the head rather than hold it.
+- **STRESS TEST:** `review/rig/stress_sheet.png` (10 poses x front + 3/4), `carry_sheet.png`. Max edge stretch per pose 1.2x-2.0x.
+- **KNOWN DEFORMATION ISSUE:** the soft-arm sack stretches up to about 2x at an extreme elbow fold and the torso cushions about 2x at a 42 degree twist (coarse low-poly pillows); knees barely read because the belly overhangs the stubby legs.
