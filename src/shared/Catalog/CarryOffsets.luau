@@ -13,10 +13,11 @@
 
 local MAX_DROP = 1.5
 
-local drops: { [string]: number } = {
-	gargoyle = 1.0, -- PROVISIONAL until carry_offsets/RESULTS.md picks from 0.75 / 1.0 / 1.25
-	slime = 1.0, -- PROVISIONAL until carry_offsets/RESULTS.md picks from 0.75 / 1.0 / 1.25
-}
+-- Empty on purpose (RESULTS.md, 2026-10-17): at the runtime carry point the pumpkin sits straight
+-- over the head, so every tested drop (0.25-1.25) for the Gargoyle, Slime, Patchwork, Mummy and
+-- Scarecrow only pushed it into the head; the Gargoyle already reaches it at 0. Add an entry only
+-- when a carry render proves a drop helps.
+local drops: { [string]: number } = {}
 
 for id, drop in drops do
 	assert(drop >= 0 and drop <= MAX_DROP, "carry drop out of range for " .. id)

@@ -25,10 +25,8 @@ return {
 		Expect.equal(Actor.carryOffsetFor("not_a_monster"), Config.CARRY_OFFSET)
 	end,
 
-	["squat monsters carry straight down by their drop, within range"] = function()
-		local listed = 0
+	["listed monsters carry straight down by their drop, within range"] = function()
 		for id, drop in CarryOffsets.all() do
-			listed += 1
 			Expect.truthy(drop > 0 and drop <= CarryOffsets.MAX_DROP, id)
 			Expect.truthy(table.find(ORIGINAL, id) == nil, "original monster listed: " .. id)
 			local offset = Actor.carryOffsetFor(id)
@@ -36,9 +34,6 @@ return {
 			Expect.near(offset.Z, Config.CARRY_OFFSET.Z, 1e-9, id .. " z")
 			Expect.near(offset.Y, Config.CARRY_OFFSET.Y - drop, 1e-9, id .. " y")
 		end
-		Expect.truthy(listed >= 2, "gargoyle and slime are listed")
-		Expect.truthy(CarryOffsets.dropFor("gargoyle") > 0, "gargoyle")
-		Expect.truthy(CarryOffsets.dropFor("slime") > 0, "slime")
 	end,
 
 	["the drop table is read-only"] = function()

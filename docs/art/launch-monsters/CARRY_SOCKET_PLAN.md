@@ -76,3 +76,18 @@ same commit as the contract change, headless specs, then a Studio look from the 
 ## Decision needed
 
 APPROVE D (0, 5.0, -2.0) / KEEP the contract point and only reconcile the runtime to it / OTHER.
+
+## Owner decision and outcome (2026-10-17)
+
+- **Decision:** keep the universal socket unchanged; add data-driven per-monster downward drops for squat monsters only.
+- **Implemented:** `src/shared/Catalog/CarryOffsets.luau` (monster id -> drop) through `Actor.carryOffsetFor`, used by the
+  carry attachment (`CharacterService`), the burst respawn point and the throw origin. Unlisted monsters keep
+  `Config.CARRY_OFFSET` exactly (spec `tests/CarryOffsets.spec.luau`).
+- **Tested** at the RUNTIME point (`carry_offsets/RESULTS.md`): d = 0.75 / 1.0 / 1.25 (plus 0.25 / 0.5). Every drop only
+  pushes the pumpkin into the head: the runtime pumpkin sits straight over the head, so lowering it never adds reach.
+  The Gargoyle already holds it at d = 0 (hands 0.07/0.06, head gap 1.21; 0.44 at 0.75, 0.18 at 1.0). **Chosen drop: 0
+  for all five**, so the table is empty and the mechanism stays for later.
+- **Real issue surfaced instead:** head gaps at the runtime point are under the 0.5 rule for the Witch 0.39, the Vampire
+  -0.03, the Scarecrow -0.20 and the Slime 0.19. The art was validated at the contract point (0, 5.5, -1.5) that the
+  runtime does not use. Fixing it means moving the runtime toward the contract point, which changes the original five's
+  carry. That is an owner decision, not made here.
