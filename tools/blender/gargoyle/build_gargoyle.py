@@ -12,6 +12,7 @@ run bake_gargoyle.py on it next).
 Objects: SS_Gargoyle_Default_Body (material M_Gargoyle_Default_Body), SS_Gargoyle_Default_Eyes (M_Gargoyle_Default_Eyes).
 """
 
+import math
 import os
 import sys
 
@@ -72,7 +73,7 @@ def hi_object():
     apply_modifiers(ob)
     sm = ob.modifiers.new("smooth", "SMOOTH")
     sm.factor = 0.5
-    sm.iterations = 6
+    sm.iterations = 2
     apply_modifiers(ob)
     for poly in ob.data.polygons:
         poly.use_smooth = True
@@ -117,6 +118,13 @@ def low_object(hi, groups):
     apply_modifiers(low)
     for poly in low.data.polygons:
         poly.use_smooth = True
+    bpy.ops.object.select_all(action="DESELECT")
+    low.select_set(True)
+    bpy.context.view_layer.objects.active = low
+    try:  # chiselled read: smooth shading only across shallow angles, crisp across the planar creases
+        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(38))
+    except (AttributeError, RuntimeError):
+        pass
     trees = group_bvhs(groups)
     vgs = {g: low.vertex_groups.new(name="SS_grp_" + g) for g in bg.GROUPS}
     for v in low.data.vertices:

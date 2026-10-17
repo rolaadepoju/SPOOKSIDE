@@ -25,3 +25,10 @@ FAMILY MATCH yes (painted, plum/teal/amber, same head-to-body language) / UNIQUE
 - Stone paint is soft: edge chips and strata are subtle at 64 px and the stone reads a little matte next to the Vampire. Eyes are plain amber plates.
 - Width 6.29 is 0.02 under the 6.31 contract limit (the hands set it).
 - UVs are many small smart-project islands (about 100); a tidier unwrap would help the later texture work.
+
+## Checkpoint B polish (2026-10-17)
+- Stone paint rewritten: matte roughness map (stone 0.82, wing 0.86, moss 0.92, chips 0.7) and body specular 0.2; plum-grey / blue-grey stone with warm ochre top planes, cool blue-grey undersides, hard-edged carved value blocks, low frequency speckles, painted crevices.
+- Edge chips now come from a baked per-vertex convexity (crisp warm pale chips), plus 12 painted chip notches (brow, cheeks, knuckles, wing edges), 4 cracks (belly, wing back, cheek, head side) each with a dark rim, amber core and soft warm halo.
+- Carved forms: boxy bevelled brow shelf, knuckle blocks on the hands, three wing lobes with chunky finger ridges (scalloped trailing edge), coarser primitives with only 2 smoothing passes and smooth-by-angle shading so the large planes read chiselled. Triangle count unchanged (5,336).
+- Moss cap is a four-lump clump with a lighter teal top edge; eyes use the Vampire ember values with a flat-cut (squinted) upper lid.
+- Known weakness: edge chips and speckles are a little heavy on arms and wings in the EEVEE hero; hero eyes read pale under AgX.

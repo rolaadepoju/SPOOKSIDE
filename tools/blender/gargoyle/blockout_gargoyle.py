@@ -45,7 +45,7 @@ PARTS = list(PALETTE)
 GROUPS = ["head", "torso", "arm+", "arm-", "leg+", "leg-", "wing+", "wing-", "tail"]
 
 HEAD_C = (0.0, -0.3, 4.3)
-HEAD_TOP, HEAD_BOTTOM = 5.46, 2.9  # moss cap top, chin bottom (head share of height)
+HEAD_TOP, HEAD_BOTTOM = 5.55, 2.9  # moss cap top, chin bottom (head share of height)
 
 # Painted details, in 2D on a surface facing `normal`: (normal, [(u, v) ...]) with (u, v) = (x, z) for the front
 # and back, (y, z) for the sides.
@@ -53,6 +53,13 @@ CRACKS = [
     ((0, -1, 0), [(0.45, 2.95), (0.3, 2.55), (0.5, 2.15), (0.4, 1.8)]),
     ((0, 1, 0), [(2.0, 5.0), (1.9, 4.4), (2.1, 3.8)]),
     ((-1, 0, 0), [(-0.2, 4.9), (0.1, 4.4), (-0.1, 4.0)]),
+    ((0, -1, 0), [(-1.5, 4.05), (-1.3, 3.8), (-1.5, 3.5), (-1.35, 3.3)]),
+]
+# Painted chip notches (approximate surface points x, y, z and radius): snapped to the nearest hi-res vertex.
+NOTCHES = [
+    (-1.3, -1.6, 4.95, 0.16), (1.1, -1.6, 4.95, 0.15), (-1.7, -1.2, 3.85, 0.17), (1.75, -1.0, 3.7, 0.15),
+    (2.7, -1.2, 1.1, 0.14), (2.1, -1.35, 1.05, 0.12), (-2.6, -1.3, 1.1, 0.14), (-2.95, -0.9, 0.9, 0.13),
+    (2.55, 0.8, 6.0, 0.15), (2.05, 1.9, 1.8, 0.13), (-2.3, 0.85, 5.7, 0.14), (-1.35, 1.95, 1.8, 0.13),
 ]
 MOUTH = ((0, -1, 0), [(-0.55, 3.6), (-0.2, 3.46), (0.15, 3.48), (0.5, 3.66)])
 
@@ -83,7 +90,7 @@ def xform(center, rot):
     return Matrix.Translation(Vector(center)) @ Euler([math.radians(a) for a in rot]).to_matrix().to_4x4()
 
 
-def ellipsoid(bm, center, radii, rot=(0, 0, 0), segs=20, rings=12, clamp_z=None):
+def ellipsoid(bm, center, radii, rot=(0, 0, 0), segs=16, rings=10, clamp_z=None):
     geom = bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=rings, radius=1.0)
     m = xform(center, rot)
     for v in geom["verts"]:
@@ -104,10 +111,27 @@ def cone(bm, base, tip, r_base, r_tip=0.0, segs=12):
     )
 
 
-def limb(bm, a, b, r_a, r_b, segs=14):
+def rbox(bm, center, size, bevel=0.1, rot=(0, 0, 0), segments=2):
+    """A bevelled box: the chiselled-slab vocabulary (brow shelf, knuckle blocks)."""
+    tmp = bmesh.new()
+    bmesh.ops.create_cube(tmp, size=1.0)
+    for v in tmp.verts:
+        v.co = Vector((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2]))
+    bmesh.ops.bevel(tmp, geom=list(tmp.edges), offset=bevel, segments=segments, profile=0.5, affect="EDGES")
+    tmp.transform(xform(center, rot))
+    vmap = {v: bm.verts.new(v.co) for v in tmp.verts}
+    for f in tmp.faces:
+        try:
+            bm.faces.new([vmap[v] for v in f.verts])
+        except ValueError:
+            pass
+    tmp.free()
+
+
+def limb(bm, a, b, r_a, r_b, segs=10):
     cone(bm, a, b, r_a, r_b, segs=segs)
-    ellipsoid(bm, a, (r_a,) * 3, segs=14, rings=8)
-    ellipsoid(bm, b, (r_b,) * 3, segs=14, rings=8)
+    ellipsoid(bm, a, (r_a,) * 3, segs=12, rings=8)
+    ellipsoid(bm, b, (r_b,) * 3, segs=12, rings=8)
 
 
 def tube(bm, points, r_start, r_end, segs=12):
@@ -148,16 +172,24 @@ def head(P):
     ellipsoid(P.stone, (0.0, -0.55, 3.5), (1.35, 0.95, 0.6))  # heavy jaw
     for s in (1, -1):
         # brow shelf overhanging the eyes, inner ends down (grumpy)
-        ellipsoid(P.stone, (0.6 * s, -1.28, 4.82), (0.72, 0.45, 0.27), rot=(0, -13 * s, 0))
+        rbox(P.stone, (0.62 * s, -1.28, 4.82), (1.5, 0.72, 0.4), bevel=0.13, rot=(0, -13 * s, 0))
         # broad jowly cheeks, wider than the brow
         ellipsoid(P.stone, (1.12 * s, -0.85, 3.72), (0.7, 0.66, 0.56))
-        ellipsoid(P.eyes, (0.62 * s, -1.47, 4.45), (0.3, 0.12, 0.17), rot=(0, -12 * s, 0), segs=12, rings=8)
+        ellipsoid(  # squinted: the top of each eye is cut flat under the brow
+            P.eyes, (0.62 * s, -1.47, 4.45), (0.3, 0.12, 0.2), rot=(0, -12 * s, 0), segs=12, rings=8, clamp_z=4.5
+        )
     ellipsoid(P.stone, (0.0, -1.2, 4.8), (0.5, 0.4, 0.2))  # brow bridge
     ellipsoid(P.stone, (0.0, -1.45, 4.15), (0.26, 0.25, 0.2))  # worn stub nose
     ellipsoid(P.ink, (0.08, -1.5, 3.55), (0.45, 0.08, 0.08), rot=(0, 8, 0))  # blockout-only mouth slot
     cone(P.chip, (0.95, -0.1, 5.0), (1.2, -0.15, 5.62), 0.22, 0.07, segs=10)  # tiny stubby horns
     cone(P.chip, (-0.9, -0.1, 5.0), (-1.05, -0.15, 5.45), 0.18, 0.07, segs=10)
-    ellipsoid(P.moss, (-0.35, -0.1, 5.2), (0.75, 0.65, 0.2))  # restrained moss cap
+    for c, r in (  # restrained moss cap: a soft clump of four lumps
+        ((-0.55, -0.1, 5.28), (0.55, 0.5, 0.26)),
+        ((0.05, 0.0, 5.3), (0.5, 0.45, 0.24)),
+        ((-0.25, -0.55, 5.22), (0.42, 0.33, 0.2)),
+        ((-0.95, 0.1, 5.15), (0.3, 0.28, 0.17)),
+    ):
+        ellipsoid(P.moss, c, r, segs=14, rings=8)
 
 
 def torso(P):
@@ -173,6 +205,8 @@ def arm(P, s):
     limb(P.stone, (1.7 * s, 0.05, 3.2), (2.3 * s, -0.5, 2.2), 0.6, 0.68)  # thicker toward the hand
     limb(P.stone, (2.3 * s, -0.5, 2.2), (2.4 * s, -0.75, 1.15), 0.68, 0.72)
     ellipsoid(P.stone, (2.4 * s, -0.8, 0.62), (0.7, 0.7, 0.56))  # spade hand
+    for dx in (-0.45, 0.0, 0.45):
+        rbox(P.stone, (2.4 * s + dx, -0.98, 1.0), (0.42, 0.38, 0.34), bevel=0.07)  # knuckle blocks
     for dx in (-0.55, -0.18, 0.18, 0.55):
         ellipsoid(P.stone, (2.4 * s + dx, -1.25, 0.3), (0.2, 0.3, 0.22))  # stubby fingers on the ground
     ellipsoid(P.stone, (1.85 * s, -1.0, 0.55), (0.24, 0.3, 0.24))  # thumb nub
@@ -201,7 +235,8 @@ def wing(P, s, tip, elbow):
     limb(P.wing, (1.2 * s, 0.95, 3.9), elbow, 0.55, 0.48)
     cone(P.wing, elbow, tip, 0.5, 0.2, segs=14)
     ellipsoid(P.wing, tip, (0.24, 0.24, 0.24), segs=14, rings=8)
-    ellipsoid(P.wing, (1.45 * s, 1.35, 3.7), (1.0, 0.38, 1.65), rot=(0, 8 * s, 0))
+    for cx, cz, rz in ((2.0, 3.5, 1.5), (1.4, 3.6, 1.35), (0.8, 3.8, 1.15)):  # scalloped trailing edge
+        ellipsoid(P.wing, (cx * s, 1.4, cz), (0.58, 0.38, rz), rot=(0, 8 * s, 0))
     ellipsoid(P.wing, (1.7 * s, 1.1, 4.7), (0.75, 0.35, 0.9), rot=(0, 10 * s, 0))
     tube(P.wing, [(1.95 * s, 1.2, 5.0), (2.1 * s, 1.6, 3.6), (2.05 * s, 1.85, 1.9)], 0.36, 0.26)
     tube(P.wing, [(1.8 * s, 1.2, 4.8), (1.45 * s, 1.75, 3.3), (1.35 * s, 1.95, 1.7)], 0.36, 0.26)
