@@ -249,13 +249,12 @@ class Parts:
         return self.bms[name]
 
     def push(self):
-        self._marks.append({p: len(bm.verts) for p, bm in self.bms.items()})
+        self._marks.append({p: set(bm.verts) for p, bm in self.bms.items()})
 
     def pop(self, matrix):
         marks = self._marks.pop()
         for p, bm in self.bms.items():
-            bm.verts.ensure_lookup_table()
-            new = bm.verts[marks[p] :]
+            new = [v for v in bm.verts if v not in marks[p]]
             if new:
                 bmesh.ops.transform(bm, matrix=matrix, verts=new)
 
@@ -269,7 +268,7 @@ def frame(location, rot=(0, 0, 0)):
 HEAD_C = (-0.02, -0.12, 5.6)
 HEAD_ROT = (5.0, -11.0, 6.0)  # pitch (top forward), roll (top to -X), yaw
 HAT_OFF = (-0.06, 0.12, 0.6)  # brim centre in the head frame
-HAT_ROT = (-13.0, -9.0, 0.0)  # tilted BACK off the carry zone, drooping to -X
+HAT_ROT = (-20.0, -9.0, 0.0)  # tilted BACK off the carry zone, drooping to -X
 COAT_LEAN = (0.06, -0.05)  # x and y lean per stud above the hem (crooked, leaning forward)
 
 
@@ -417,7 +416,7 @@ def build_head(P):
     cone(P.crow, (0.7, 0.2, 0.25), (0.95, 0.55, 0.78), 0.025, 0.0, segs=6)
     ellipsoid(P.crow, (0.9, 0.48, 0.66), (0.07, 0.14, 0.22), rot=(-35, -20, 0), segs=10, rings=6)
     P.pop(frame(HAT_OFF, HAT_ROT))
-    P.pop(frame(HEAD_C, HEAD_ROT))
+    P.pop(frame(HEAD_C, HEAD_ROT) @ Matrix.Scale(1.15, 4))
 
 
 def build_crow(P):
