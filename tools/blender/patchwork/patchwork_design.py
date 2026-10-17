@@ -27,11 +27,14 @@ PALETTE = {
     "wood": "#7B4B32",  # painted wood
     "metal": "#8A8782",  # pewter fasteners
     "thread": "#241A28",  # ink thread
+    "seam": "#D98A32",  # glowing amber seam thread
+    "mouth": "#3B1F3D",  # dark plum mouth
     "eyes": "#FFB347",  # carved-light amber
 }
 PARTS = list(PALETTE)
 CARRY = Vector((0, -1.5, 8.69))
 PUMPKIN_R = 1.25
+BIG = float(os.environ.get("PW_BIG", "1.35"))  # extra segments on the big silhouette forms (head, torso)
 
 
 def rotm(rot):
@@ -143,6 +146,30 @@ def stitches(bm, pts, count, length=0.3, r=0.045, normal=(0, -1, 0)):
         walked += seg
 
 
+def sweep(bm, pts, radii, segs=8):
+    """Tapered tube swept along a polyline (parallel-transport frame), capped at both ends."""
+    pts = [Vector(p) for p in pts]
+    tmp = bmesh.new()
+    rings = []
+    n0 = None
+    for i, p in enumerate(pts):
+        t = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        if n0 is None:
+            n0 = t.cross(Vector((0, 1, 0)))
+            if n0.length < 0.1:
+                n0 = t.cross(Vector((1, 0, 0)))
+        n0 = (n0 - t * n0.dot(t)).normalized()
+        b0 = t.cross(n0)
+        rings.append([tmp.verts.new(p + (n0 * math.cos(2 * math.pi * j / segs) + b0 * math.sin(2 * math.pi * j / segs)) * radii[i]) for j in range(segs)])
+    for a, b in zip(rings, rings[1:]):
+        for j in range(segs):
+            tmp.faces.new((a[j], a[(j + 1) % segs], b[(j + 1) % segs], b[j]))
+    tmp.faces.new(rings[0][::-1])
+    tmp.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
+    merge(bm, tmp)
+
+
 class Parts:
     def __init__(self):
         self.bms = {p: bmesh.new() for p in PARTS}
@@ -165,7 +192,7 @@ class Parts:
 
 
 # ---- the design ---------------------------------------------------------------------------------------------------
-HEAD_C = (0.32, -0.22, 4.72)
+HEAD_C = (0.32, -0.12, 4.72)
 HEAD_ROT = (-2, 10, 5)
 HEAD_R = (1.72, 1.42, 1.26)
 HEAD_E = 2.35
@@ -183,7 +210,7 @@ def build_head(k):
     def s(n):
         return max(6, int(n * k))
 
-    pillow(H.head, (0, 0, 0), HEAD_R, E=HEAD_E, sag=-0.04, segs=s(26), rings=s(16))
+    pillow(H.head, (0, 0, 0), HEAD_R, E=HEAD_E, sag=-0.04, segs=s(26 * BIG), rings=s(16 * BIG))
     # crooked cheeks: the +X cheek fat and high, the -X cheek low and smaller (lopsided sack)
     pillow(H.head, (0.95, -0.35, -0.38), (0.82, 0.78, 0.62), E=2.1, segs=s(14), rings=s(10))
     pillow(H.head, (-0.9, -0.3, -0.5), (0.7, 0.68, 0.55), E=2.1, segs=s(14), rings=s(10))
@@ -191,12 +218,18 @@ def build_head(k):
     def fy(x, z):
         return front_y((0, 0, 0), HEAD_R, x, z, HEAD_E)
 
-    # eyes in carved ink sockets: big amber eye low on +X, small eye higher on -X
+    # eyes in carved ink sockets: big amber eye low on +X (sleepy lid), small eye higher on -X; dark pupils look
+    # slightly off-centre (toward -X, down)
     big, sm = (0.56, 0.12), (-0.52, 0.55)
     bv.ellipsoid(H.thread, (big[0], fy(*big) + 0.1, big[1]), (0.46, 0.16, 0.5), segs=s(14), rings=s(8))
     bv.ellipsoid(H.eyes, (big[0], fy(*big), big[1]), (0.37, 0.2, 0.41), segs=s(14), rings=s(8))
+    bv.ellipsoid(H.thread, (big[0] - 0.07, fy(*big) - 0.13, big[1] - 0.06), (0.15, 0.09, 0.2), segs=s(10), rings=s(6))
     bv.ellipsoid(H.thread, (sm[0], fy(*sm) + 0.1, sm[1]), (0.3, 0.14, 0.32), segs=s(12), rings=s(7))
     bv.ellipsoid(H.eyes, (sm[0], fy(*sm), sm[1]), (0.22, 0.17, 0.24), segs=s(12), rings=s(7))
+    bv.ellipsoid(H.thread, (sm[0] - 0.04, fy(*sm) - 0.1, sm[1] - 0.03), (0.09, 0.08, 0.12), segs=s(8), rings=s(5))
+    # eyelid over the big eye (sleepy-shy) with a dark lash line under it
+    pillow(H.head, (big[0] + 0.02, fy(*big) - 0.01, big[1] + 0.3), (0.5, 0.25, 0.23), rot=(0, -8, 0), E=2.1, segs=s(14), rings=s(8))
+    tube(H.thread, [(big[0] - 0.42, fy(*big) - 0.2, big[1] + 0.12), (big[0], fy(*big) - 0.26, big[1] + 0.07), (big[0] + 0.45, fy(*big) - 0.2, big[1] + 0.16)], 0.04)
     # lopsided stitched grin rising to +X, on the cheek pillows' front
     grin = [(-0.85, -0.62), (-0.4, -0.78), (0.1, -0.8), (0.6, -0.7), (1.05, -0.45)]
     gp = []
@@ -204,18 +237,36 @@ def build_head(k):
         y = min(fy(x, z), front_y((0.95, -0.35, -0.38), (0.82, 0.78, 0.62), x, z, 2.1), front_y((-0.9, -0.3, -0.5), (0.7, 0.68, 0.55), x, z, 2.1))
         gp.append((x, y + 0.01, z))
     tube(H.thread, gp, 0.07)
-    stitches(H.thread, gp[3:], 2, length=0.26)
+    stitches(H.seam, gp[3:], 2, length=0.26)
+    # dark plum mouth behind the grin, opening a little at the +X corner
+    for (x0, z0), (x1, z1), (hh, rh) in zip(grin, grin[1:], ((0.14, 0.0), (0.17, 0.0), (0.17, 0.0), (0.16, 0.0))):
+        mx, mz = (x0 + x1) / 2, (z0 + z1) / 2 + 0.02
+        ln = math.hypot(x1 - x0, z1 - z0)
+        my = min(fy(mx, mz), front_y((0.95, -0.35, -0.38), (0.82, 0.78, 0.62), mx, mz, 2.1), front_y((-0.9, -0.3, -0.5), (0.7, 0.68, 0.55), mx, mz, 2.1))
+        pillow(H.mouth, (mx, my + 0.03, mz), (ln / 2 + 0.14, 0.05, hh * 0.8), rot=(0, -math.degrees(math.atan2(z1 - z0, x1 - x0)), 0), E=3.2, segs=s(10), rings=s(6))
+    my = min(fy(1.1, -0.38), front_y((0.95, -0.35, -0.38), (0.82, 0.78, 0.62), 1.1, -0.38, 2.1))
+    pillow(H.mouth, (1.1, my + 0.03, -0.36), (0.2, 0.06, 0.2), E=2.6, segs=s(10), rings=s(6))
     # teal cheek patch on the -X low cheek with stitches; ochre patch on the forehead
     cx, cz = -1.0, -0.15
     cy = front_y((-0.9, -0.3, -0.5), (0.7, 0.68, 0.55), cx, cz, 2.1)
     pillow(H.cloth_c, (cx, cy + 0.02, cz), (0.36, 0.1, 0.32), E=3.0, segs=s(10), rings=s(6))
-    stitches(H.thread, [(cx - 0.4, cy + 0.1, cz + 0.22), (cx + 0.4, cy + 0.1, cz + 0.22)], 3, length=0.18, r=0.035)
+    stitches(H.seam, [(cx - 0.4, cy + 0.1, cz + 0.22), (cx + 0.4, cy + 0.1, cz + 0.22)], 3, length=0.18, r=0.035)
     ox, oz = 0.85, 0.85
     pillow(H.cloth_b, (ox, fy(ox, oz) + 0.03, oz), (0.34, 0.1, 0.3), E=3.0, segs=s(10), rings=s(6))
     # top knot: a button and one curling thread (the Curl)
     pillow(H.wood, (-0.15, -0.1, HEAD_R[2] * 0.93), (0.3, 0.3, 0.13), E=2.4, segs=s(12), rings=s(6))
-    curl = [(-0.15, -0.1, 1.28), (-0.15, -0.2, 1.5), (0.15, -0.2, 1.85), (0.45, 0.0, 1.9), (0.4, 0.2, 1.68)]
-    bv.chain(H.thread, curl, 0.11, 0.06)
+    # one thick tapered yarn curl rising from the button, curling forward over itself
+    pts, rad = [], []
+    for i in range(4):
+        pts.append((-0.15, -0.1, 1.2 + 0.1 * i))
+    cx0, cz0 = 0.23, 1.5
+    n = 14
+    for i in range(1, n + 1):
+        a = 1.85 * math.pi * i / n
+        R = 0.38 * (1 - 0.6 * i / n)
+        pts.append((cx0 - R * math.cos(a), -0.1 - 0.12 * i / n, cz0 + R * math.sin(a)))
+    rad = [0.135 - 0.075 * i / (len(pts) - 1) for i in range(len(pts))]
+    sweep(H.thread, pts, rad, segs=8)
     return H
 
 
@@ -231,7 +282,7 @@ def build(P, lod=1.0, detail=True):
         pillow(P.cloth_c, (sx * 0.78, 0.02, 0.88), (0.64, 0.62, 0.62), rot=(0, 0, yaw * 0.5), E=2.3, sag=0.1, segs=s(14), rings=s(9))
     # torso: belly and chest cushions, offset and tilted, the join pinched into the crooked seam
     for name, (c, r, rot, E, belly) in TORSO.items():
-        pillow(P.cloth_a, c, r, rot=rot, E=E, sag=0.1 if name == "belly" else -0.08, segs=s(20), rings=s(12), belly=belly)
+        pillow(P.cloth_a, c, r, rot=rot, E=E, sag=0.1 if name == "belly" else -0.08, segs=s(20 * BIG), rings=s(12 * BIG), belly=belly)
     # shoulders: +X soft round and high, -X lower and squarer
     pillow(P.cloth_a, (1.72, 0.0, 3.5), (0.9, 0.85, 0.78), E=2.2, segs=s(14), rings=s(9))
     pillow(P.cloth_a, (-1.55, 0.0, 3.1), (0.9, 0.85, 0.72), E=2.6, segs=s(14), rings=s(9))
@@ -258,8 +309,8 @@ def build(P, lod=1.0, detail=True):
     for x, z in ((-1.55, 2.12), (-0.8, 2.02), (0.0, 2.2), (0.8, 2.08), (1.5, 2.28)):
         y = min(front_y(c, r, x, z, E) for (c, r, rot, E, b) in TORSO.values())
         seam.append((x, y + 0.02, z))
-    tube(P.thread, seam, 0.07)
-    stitches(P.thread, seam, 5, length=0.34)
+    tube(P.seam, seam, 0.075)
+    stitches(P.seam, seam, 5, length=0.34)
     # two restrained patches, a sewn-on button on the chest, a metal button on the belly
     for x, z, size, part in ((-0.95, 2.95, (0.5, 0.1, 0.42), "cloth_b"), (0.95, 1.4, (0.46, 0.1, 0.38), "cloth_c")):
         tor = TORSO["chest"] if z > 2.2 else TORSO["belly"]

@@ -20,11 +20,11 @@ sys.path.insert(0, HERE)
 import patchwork_design as pd  # noqa: E402
 
 bv = pd.bv
-LOD = float(os.environ.get("PW_LOD", "0.78"))
+LOD = float(os.environ.get("PW_LOD", "0.72"))
 OUT = os.path.join(pd.REPO, "art", "blender", "monsters", "patchwork", "default", "SS_Patchwork_Mesh.blend")
 MASK = {  # (cloth, wood, metal)
     "cloth_a": (1, 0, 0), "cloth_b": (1, 0, 0), "cloth_c": (1, 0, 0), "head": (1, 0, 0), "cream": (1, 0, 0),
-    "wood": (0, 1, 0), "metal": (0, 0, 1), "thread": (0, 0, 0), "eyes": (0, 0, 0),
+    "wood": (0, 1, 0), "metal": (0, 0, 1), "thread": (0, 0, 0), "eyes": (0, 0, 0), "seam": (0, 0, 0), "mouth": (0, 0, 0),
 }  # fmt: skip
 
 
@@ -81,6 +81,14 @@ def main():
         ob = bpy.data.objects.new("SS_Patchwork_Default_" + name, me)
         bpy.context.scene.collection.objects.link(ob)
         ob.parent = root
+        if name == "Body":  # soft stuffed shading: weighted face-area normals (no hard facets)
+            bpy.ops.object.select_all(action="DESELECT")
+            ob.select_set(True)
+            bpy.context.view_layer.objects.active = ob
+            md = ob.modifiers.new("WN", "WEIGHTED_NORMAL")
+            md.keep_sharp = False
+            md.weight = 50
+            bpy.ops.object.modifier_apply(modifier="WN")
         mat = bpy.data.materials.new("M_Patchwork_Default_" + name)
         mat.diffuse_color = (0.5, 0.5, 0.5, 1)
         me.materials.append(mat)

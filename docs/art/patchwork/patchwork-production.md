@@ -27,3 +27,14 @@ Palette: plum-brown cloth, one muted teal, one ochre, painted wood brown, cream,
 - Patch edges are slightly ragged in the bake; hands are mittens (no fingers), fine for the rig but not a hero close-up.
 - Seam stitches are thread geometry, not glowing; amber seam glow not added. Head reads slightly like a toy; face could be crookeder.
 - Rig readiness: shoulders/hips separable, arms clear except at the shoulder overlap; elbow/knee loops are the pillow rings only (no dedicated loops).
+
+## Checkpoint B polish (final)
+- Face: saturated ember-amber eye textures (linear 1.0/0.36/0.03 baked, shows amber in the Workbench shelf), dark pupils looking off-centre, ink sockets,
+  sleepy eyelid + lash line on the big eye, rosy-plum cheek flush (painted), dark plum mouth shapes behind the grin (`mouth` part).
+- Shading: Weighted Normal applied on the body, more segments on the head/torso (`PW_BIG` 1.35), lod 0.72.
+- Top knot: one thick tapered yarn curl swept from a wooden button (replaces the bead chain).
+- Paint: stronger value ramp (light head/shoulders, dark legs), cavity darkening into seams, hue drift between cushions, amber glow painted around the
+  crooked seam and stitches (`seam` part + KD-tree `glow` attribute on the hi-res copy).
+- Numbers now: 6,186 tris, front -1.73, width 6.26, head 39% of height, carry gap 1.33.
+- `hero_patchwork.py` -> `review/final/hero_34.png` (EEVEE, stump plinth, amber key / teal rim / plum fill, slat fan).
+- Remaining weaknesses: mouth still reads as a dark band, hero slat fan is blocky, cheek flush slightly magenta, UV islands fragmented, no hands/fingers.

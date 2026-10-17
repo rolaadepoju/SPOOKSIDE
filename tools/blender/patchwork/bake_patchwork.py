@@ -26,8 +26,11 @@ import bake_vampire as bk  # noqa: E402
 TEX_DIR = os.path.join(pd.REPO, "art", "textures", "patchwork", "default")
 bk.TEX_DIR = TEX_DIR
 BODY, EYES = "SS_Patchwork_Default_Body", "SS_Patchwork_Default_Eyes"
-ROUGH = {"cloth_a": 0.8, "cloth_b": 0.8, "cloth_c": 0.8, "head": 0.74, "cream": 0.76, "wood": 0.5, "metal": 0.36, "thread": 0.62, "eyes": 0.4}
-EYE_GLOW = (1.0, 0.62, 0.08)
+ROUGH = {"cloth_a": 0.8, "cloth_b": 0.8, "cloth_c": 0.8, "head": 0.74, "cream": 0.76, "wood": 0.5, "metal": 0.36, "thread": 0.62, "eyes": 0.4, "seam": 0.55, "mouth": 0.6}
+EYE_GLOW = (1.0, 0.36, 0.03)  # saturated ember amber (sRGB about #FFA230 in the Workbench shelf)
+
+
+BLUSH = tuple(pd.xform(pd.HEAD_C, pd.HEAD_ROT) @ pd.Vector((1.05, -1.1, -0.05)))
 
 
 def hi_material():
@@ -51,7 +54,7 @@ def hi_material():
     cloth, wood, metal = msep.outputs[0], msep.outputs[1], msep.outputs[2]
 
     base = col
-    vert = g.math("ADD", 0.5, g.math("MULTIPLY", g.smooth(z, 0.0, 6.4), 0.5))  # darker low, lighter high
+    vert = g.math("ADD", 0.34, g.math("MULTIPLY", g.smooth(z, 0.2, 6.2), 0.66))  # darker low, lighter high
     base = g.mix(base, (0.0, 0.0, 0.0), g.math("SUBTRACT", 1.0, vert))
     # cloth: a faint woven lattice (three crossing sines, so every facing shows a weave) plus soft stuffing puckers
     w = g.math("ADD", g.math("ADD", g.math("SINE", g.math("MULTIPLY", x, 46.0)), g.math("SINE", g.math("MULTIPLY", y, 46.0))), g.math("SINE", g.math("MULTIPLY", z, 46.0)))
@@ -71,8 +74,8 @@ def hi_material():
     base = g.mix(base, wood_tone, g.math("MULTIPLY", wood, 0.8), "MULTIPLY")
     shade = base
     pt = geo.outputs["Pointiness"]
-    cavity = g.smooth(pt, 0.5, 0.33)
-    shade = g.mix(shade, g.mix(shade, (0.0, 0.0, 0.0), 0.3), cavity)  # painted cavity (seams, pinches)
+    cavity = g.smooth(pt, 0.52, 0.3)
+    shade = g.mix(shade, g.mix(shade, (0.1, 0.05, 0.12), 0.5), cavity)  # painted cavity: edges darken into the seams
     ridge = g.smooth(pt, 0.54, 0.72)
     shade = g.mix(shade, (1.45, 1.18, 0.95), g.math("MULTIPLY", ridge, 0.3), "MULTIPLY")  # warm edge light
     # chipped paint: wood edges and metal edges catch a light scuff
@@ -90,6 +93,20 @@ def hi_material():
     nt.links.new(tc.outputs["Object"], n1.inputs["Vector"])
     tint = g.mix((0.88, 0.95, 1.12), (1.12, 1.0, 0.88), n1.outputs["Fac"])
     lit = g.mix(lit, tint, 0.38, "MULTIPLY")
+    # hue drift between cushions (belly cooler, chest/shoulders warmer) and a strong value ramp (light head/shoulders)
+    drift = g.mix((0.9, 0.95, 1.1), (1.1, 1.0, 0.92), g.smooth(z, 1.4, 3.0))
+    lit = g.mix(lit, drift, g.math("MULTIPLY", cloth, 0.5), "MULTIPLY")
+    lift = g.mix((0.76, 0.74, 0.84), (1.24, 1.18, 1.08), g.smooth(z, 0.3, 6.2))
+    lit = g.mix(lit, lift, 0.85, "MULTIPLY")
+    # crooked rosy-plum cheek flush on the +X cheek
+    vm = g.node("ShaderNodeVectorMath", operation="DISTANCE")
+    nt.links.new(tc.outputs["Object"], vm.inputs[0])
+    vm.inputs[1].default_value = BLUSH
+    flush = g.math("MULTIPLY", g.math("SUBTRACT", 1.0, g.smooth(vm.outputs["Value"], 0.12, 0.62)), cloth)
+    lit = g.mix(lit, (1.5, 0.66, 0.86), g.math("MULTIPLY", flush, 0.85), "MULTIPLY")
+    # warm amber glow painted around the crooked seam and the stitches (the seams glow)
+    glow = g.node("ShaderNodeAttribute", attribute_name="glow").outputs["Fac"]
+    lit = g.mix(lit, (1.1, 0.5, 0.08), g.math("MULTIPLY", g.math("MULTIPLY", glow, glow), g.math("MULTIPLY", cloth, 0.7)), "ADD")
     nt.links.new(lit, emit.inputs["Color"])
     return mat
 
@@ -107,6 +124,20 @@ def subdivided_copy(body):
     tmp.data = me
     bpy.data.meshes.remove(old)
     tmp.name = "SS_Patchwork_HiRes"
+    # painted amber halo: smooth point attribute `glow` = falloff of the distance to the seam-thread part
+    from mathutils import Vector, kdtree
+
+    sid = pd.PARTS.index("seam")
+    part = body.data.attributes["part"].data
+    sv = {vi for poly in body.data.polygons if part[poly.index].value == sid for vi in poly.vertices}
+    kd = kdtree.KDTree(len(sv))
+    for i, vi in enumerate(sv):
+        kd.insert(body.data.vertices[vi].co, i)
+    kd.balance()
+    gl = me.attributes.new("glow", "FLOAT", "POINT")
+    for v in me.vertices:
+        d = kd.find(v.co)[2]
+        gl.data[v.index].value = max(0.0, 1.0 - d / 0.5) ** 1.5
     print("HI-RES", len(me.polygons), "polys")
     return tmp
 
@@ -183,7 +214,7 @@ def main():
     tc = g.node("ShaderNodeTexCoord")
     sep = g.node("ShaderNodeSeparateXYZ")
     nt.links.new(tc.outputs["Object"], sep.inputs[0])
-    nt.links.new(g.mix(EYE_GLOW, (1.0, 0.82, 0.3), g.smooth(sep.outputs[2], 4.6, 5.9)), em.inputs["Color"])
+    nt.links.new(g.mix(EYE_GLOW, (1.0, 0.5, 0.06), g.smooth(sep.outputs[2], 4.4, 5.9)), em.inputs["Color"])
     tex = g.node("ShaderNodeTexImage")
     tex.image = et
     nt.nodes.active = tex
