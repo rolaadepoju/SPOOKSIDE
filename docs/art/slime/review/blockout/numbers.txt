@@ -1,6 +1,6 @@
-C_SlumpedStack
-height 6.61 (z -0.02..6.60)
-width 5.92 (x -3.00..2.92)
-front -1.68 back 2.24
-blockout tris 19776
-carry: nearest vertex 2.55, gap 1.30 (rule >= 0.5) at (-0.17, -0.23, 6.49)
+D_MeltLean
+height 6.90 (z -0.14..6.76)
+width 6.15 (x -3.16..2.99)
+front -1.68 back 2.17
+blockout tris 12576
+carry: nearest vertex 3.24, gap 1.99 (rule >= 0.5) at (-0.85, -0.42, 5.76)

@@ -20,6 +20,7 @@ import math
 import os
 import sys
 
+import bmesh
 import bpy
 from mathutils import Vector
 
@@ -28,8 +29,10 @@ REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "tools", "blender", "vampire"))
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 MODE = argv[0] if argv else "blockout"
-CHOSEN = argv[1] if len(argv) > 1 else "C_SlumpedStack"
+CHOSEN = argv[1] if len(argv) > 1 else "D_MeltLean"
 sys.argv = [sys.argv[0], "--", "final"]
+sys.path.insert(0, HERE)
+import blockout_slime as bo  # noqa: E402
 import review_vampire as rv  # noqa: E402
 import review_vampire_r5 as rr5  # noqa: E402
 
@@ -37,7 +40,7 @@ BLEND_IN = os.path.join(REPO, "art", "blender", "monsters", "slime", "explore", 
 PUMPKIN = os.path.join(REPO, "art", "blender", "objective", "SPK_HeroPumpkin_v2.blend")
 OUT = os.path.join(REPO, "docs", "art", "slime", "review", "blockout")
 NAMES = ["Ghost", "Werewolf", "Witch", "Skeleton", "Vampire"]
-VARIANTS = ["A_MeltScoop", "B_BreakingWave", "C_SlumpedStack"]
+VARIANTS = ["A_MeltScoop", "B_BreakingWave", "C_SlumpedStack", "D_MeltLean"]
 
 
 def vis(all_roots, shown):
@@ -82,6 +85,25 @@ def load_pumpkin():
     return root
 
 
+def carry_arms(slime):
+    """Review-only: both goo arms raised to the pumpkin's sides (a simple stand-in pose for the held check)."""
+    bm = bmesh.new()
+    for s in (1.0, -1.0):
+        pts = [(s * 1.9, -0.6, 3.3), (s * 2.05, -1.0, 5.2), (s * 1.8, -1.45, 7.2), (s * 1.3, -1.5, 8.3)]
+        bo.chain(bm, pts, 0.85, 0.55, step=0.12)
+        bo.ellipsoid(bm, pts[-1], (0.62, 0.58, 0.6), segs=14, rings=8)
+    me = bpy.data.meshes.new("PREVIEW_carry_arms")
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    goo = next(c for c in slime.children if c.type == "MESH" and len(c.data.materials) > 3)
+    me.materials.append(goo.data.materials[0])
+    ob = bpy.data.objects.new("PREVIEW_carry_arms", me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
 def lineup(slime):
     refs = {m: rr5.load_ref(m)[0] for m in NAMES}
     order = NAMES + ["Slime"]
@@ -93,7 +115,7 @@ def lineup(slime):
         roots[m].location = ((i - (len(order) - 1) / 2) * sp, 0, 0)
         roots[m].rotation_euler = (0, 0, 0)
     vis(allr, set(allr))
-    return roots, allr, sp * len(order)
+    return roots, allr, sp * len(order) + 1.6
 
 
 def concept():
@@ -199,6 +221,7 @@ def blockout():
     nearest = min(vs, key=lambda v: (v - rv.CARRY).length)
     print(f"CARRYGAP {CHOSEN} nearest {near:.3f} gap {gap:.3f} at ({nearest.x:.2f}, {nearest.y:.2f}, {nearest.z:.2f})")
     pump = load_pumpkin()
+    carry_arms(slime)
     carry_tiles = []
     views = (
         ("carry_front", (0, -60, 5.0), 0),
