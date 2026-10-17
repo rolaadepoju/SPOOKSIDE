@@ -117,11 +117,11 @@ def cone(bm, base, tip, r_base, r_tip=0.0, segs=10):
     return geom["verts"]
 
 
-def limb(bm, a, b, r_a, r_b, segs=10):
+def limb(bm, a, b, r_a, r_b, segs=18):
     """A capsule-ish limb between two points: a tapered tube plus end balls."""
     vs = cone(bm, a, b, r_a, r_b, segs=segs)
-    vs += ellipsoid(bm, a, (r_a,) * 3, segs=10, rings=6)
-    vs += ellipsoid(bm, b, (r_b,) * 3, segs=10, rings=6)
+    vs += ellipsoid(bm, a, (r_a,) * 3, segs=segs, rings=segs // 2)
+    vs += ellipsoid(bm, b, (r_b,) * 3, segs=segs, rings=segs // 2)
     return vs
 
 

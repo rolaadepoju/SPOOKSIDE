@@ -1,0 +1,56 @@
+# Scarecrow "The Straw Stalker" (Gentleman Tatters): production log
+
+Status 2026-10-17: mesh and painted bake done, no rig, no animation (next step: rig against
+`art/blender/rig/SS_Rig_Reference.blend`, as `rig_vampire.py` does for the Vampire).
+
+## Files
+
+| What | Path |
+|---|---|
+| Blockout (approved A "Coat Hanger", corrected) | `art/blender/monsters/scarecrow/explore/SS_Scarecrow_Blockout.blend` |
+| Final source blend (mesh, UVs, materials, relative texture paths) | `art/blender/monsters/scarecrow/default/SS_Scarecrow_Mesh.blend` |
+| Textures | `art/textures/scarecrow/default/SS_Scarecrow_Default_Color.png` (1024), `_Roughness.png` (512), `_Eyes.png` (256) |
+| Scripts | `tools/blender/scarecrow/`: `blockout_scarecrow.py` (design, shared by the final), `build_scarecrow.py` (LOD, join, `part` attribute, UVs), `bake_scarecrow.py`, `review_scarecrow.py` (blockout), `review_final_scarecrow.py` |
+| Renders | `docs/art/scarecrow/review/blockout/`, `docs/art/scarecrow/review/final/` (`contact_sheet.png`, `hero_34.png`) |
+
+Rebuild: `build_scarecrow.py -- 0.55`, then `bake_scarecrow.py` on the saved blend, then `review_final_scarecrow.py -- <out>`
+(all `blender -b --factory-startup`).
+
+## Numbers
+
+- Triangles 6,008 (body 5,856 + eyes 152), budget 4,500-6,500. Two materials, `M_Scarecrow_Default_Body` and
+  `M_Scarecrow_Default_Eyes` (emissive amber). One body object, one eyes object.
+- Height 6.96 studs, width 5.66 (x -2.50..3.16, crossbar and crow tail), front y -1.58 (limit -1.76).
+- Head (sack + hat) about 41% of height.
+- Hero Pumpkin carry (radius 1.25 at (0, -1.5, 8.69), monster at the origin): nearest vertex gap **0.90** (rule needs
+  >= 0.5), mesh to mesh 0.98.
+
+## Design decisions
+
+- Silhouette is horizontal and sideways: a wide floppy bent brim (low on -X, flipped up on +X) with a low pinched
+  crown, a crossbar through crooked shoulders, a long thin pole-and-straw torso. No cone, no bell, no pointed top:
+  the Witch owns that.
+- Corrected after Checkpoint A: bent droop-then-elbow arms with pinched rope-tied cuffs, one bent knee and pigeon toes,
+  a tattered hem of five uneven points, a 1.5x profile crow with beak and tail wedge, three straw bundles per cuff.
+- The final is built from the same primitives as the blockout at a lower LOD (0.55), so the design stays in one
+  place. Limbs are overlapping shells (`part` face attribute per region); flat patches and the crow are creased
+  before subdivision so they stay crisp.
+
+## Bake notes
+
+2x Catmull-Clark copy painted by a shader (per-part colour, vertical value gradient, painted weave on burlap and
+cloth, straw streaks, wood grain, twine twist, felt and feather sheen, cavity and warm edge from pointiness, warm
+top and cool undersides, hue drift, brush strokes), selected-to-active bake onto the low UVs with a 0.12 cage and
+0.3 ray (the subdivision shrinks thin limbs, short rays gave black bands). AO baked separately on the low mesh and
+multiplied in. Roughness baked by part.
+
+## Known weaknesses
+
+- Limbs are still visibly faceted prisms with flat shading breaks; they read stiffer than the Vampire's rounded limbs.
+- The albedo is darker and less saturated than the shipped family; the coat has little colour variety.
+- UV atlas is fragmented (about 170 shells from the overlapping primitives), so texel density is uneven (large on the
+  hat brim, small on limbs). Fine at game distance, weak in close-ups.
+- Overlapping shells hide interior geometry that costs triangles; a later pass could delete interior faces.
+- The pumpkin overlaps the brim in the front-high projection (3D clearance is fine). The crow and straw tips thin out
+  at 64 px.
+- No Studio verification and no rig or animation yet.
