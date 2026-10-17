@@ -1,0 +1,17 @@
+{
+  "file": "SS_Slime_Default.blend",
+  "passed": false,
+  "items": [
+    [
+      "FAIL",
+      "BOUNDS_WIDTH",
+      "width 7.75 > 6.31 (1.6 x W)"
+    ],
+    [
+      "FAIL",
+      "BOUNDS_REACH",
+      "front -1.81 past -1.76 (0.3 x W beyond the hull)"
+    ]
+  ],
+  "triangles": 7318
+}
