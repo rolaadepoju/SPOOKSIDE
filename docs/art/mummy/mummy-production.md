@@ -36,3 +36,15 @@ Run: `blender -b --factory-startup --python tools/blender/mummy/build_mummy.py -
 - Arm and lappet overlap at the shoulder; lappets weight to the head, so arm raises (carry pose) need a clipping check at the rig step.
 - Body reads brown-ochre in the Workbench night light; the studio shelf is paler.
 - Not checked: Studio, rig, animation, Roblox import.
+
+## RIG (launch monster rig pass)
+
+- **Readiness gate: PASS (no geometry change).** 26 face islands, all closed and manifold (0 non-manifold edges), no interior faces; arms have 9 rings (2+ across the elbow), legs 6 (knee), the belly 20 latitude loops, the head is a separate ellipsoid overlapping the belly (neck), the headcloth is one shell. Overlapping closed islands are intended (belly/limbs/head); the weights handle the seams. Inspect with `tools/blender/mummy/inspect_mesh.py`.
+- **RIG FILE:** `art/blender/monsters/mummy/default/SS_Mummy_Default.blend` (built by `tools/blender/mummy/rig_mummy.py`; poses `mummy_poses.py`; clearance `clip_mummy.py`; renders `stress_mummy.py`).
+- **TRIANGLES:** 6,416 (unchanged).
+- **BONES:** 20 = the 16 contract bones + 4 extra.
+- **EXTRA X_ BONES:** `X_Headcloth_L` / `X_Headcloth_R` (Head; the two lappets lag and swing so they clear the shoulders), `X_Tail` (LowerTorso; ribbon) and `X_Tail2` (spiral). Loose bandage ends ride rigidly (belly flap on the torso, hand strip on LeftHand, shin strip on the right leg).
+- **SKIN VALIDATION:** `validate_skin.py` PASS (`docs/art/mummy/review/rig/validate_skin.json`), 7 sockets, max 4 influences, weights by island and mesh-joint polyline smoothed over adjacency.
+- **CARRY CLEARANCE:** real skinned carry pose (Hero Pumpkin v2 at the carry point): gap 1.18 to the carry point minus 1.25 (rule >= 0.5), nearest skin vertex to a pumpkin vertex 1.15. The arms cannot reach the pumpkin (it floats 1.2 above the headcloth by design); hands are raised and forward in support. `carry_sheet.png`.
+- **STRESS TEST:** `stress_sheet.png` (10 poses, front + 3/4) and `stress_log.txt`. Headcloth vs arms/hands/belly penetration: neutral, head turn, body twist, knee bend, throw-prep and the Tangle Wrap throw are clean with no lappet swing; arms wide and elbow bend need X_Headcloth rx -30 (then 0 penetration); arms forward -15 (1 vertex, 0.01); carry needs rx -45 / ry 60 (4 vertices, 0.10 deep).
+- **KNOWN DEFORMATION ISSUE:** the legs are only about 1.1 studs long and mostly inside the belly, so the knee bend reads as a squash more than a bend, and the lead foot in the Tangle Wrap lunge dips slightly below the ground plane (lower the root in the clip). The lappets clip the arms in arms-wide, elbow-bend and carry unless the clips swing X_Headcloth (carry still leaves 4 vertices 0.1 deep). Shoulders on a belly-surface joint pinch a little at extreme raises.
