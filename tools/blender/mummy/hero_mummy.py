@@ -103,11 +103,11 @@ def main():
     add(cyl(2.8, 2.75, 0.12), "Rim", amber, (0, 0, 0.93), (1.5, -1.0, 0))
     add(cyl(3.6, 3.7, 0.3), "Step", wood_hi, (0, 0, 0.1), (0, 0, 0))
     # slanted fan of paper and wood slats behind the head
-    for i in range(7):
-        a = -36 + i * 12
+    for i in range(9):
+        a = math.radians(-64 + i * 16)
         m = paper if i % 2 else wood_hi
-        add(box(0.9, 0.12, 5.2), f"Slat{i}", m, (math.sin(math.radians(a)) * 3.0, 3.0 - abs(a) * 0.01, 5.2 + 0.3 * math.cos(math.radians(a))), (0, 0, 0))
-        bpy.data.objects[f"Slat{i}"].rotation_euler = Euler((math.radians(-4), math.radians(-a * 0.3), math.radians(a * 0.55)))
+        c = (math.sin(a) * 3.1, 2.7, 3.7 + math.cos(a) * 3.1)
+        add(box(0.85, 0.1, 4.8), f"Slat{i}", m, c, (0, math.degrees(a), 0))
     # dark plum backdrop
     add(box(60, 0.3, 40), "Backdrop", mat("Back", "#241830", 1.0), (0, 8.0, 10))
     world = bpy.data.worlds.new("W")

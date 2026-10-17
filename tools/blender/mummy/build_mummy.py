@@ -44,9 +44,14 @@ def lin(h):
 
 # Warm ochre-cream linen (warmer and darker than the Skeleton's bone), plum grooves, ink face, teal charm, ember eye
 C = {
-    "linen": lin("#E8C080"),
-    "linen_hi": lin("#F6DBA4"),
-    "plum": lin("#4C2D4A"),
+    "linen": lin("#E8C282"),
+    "shade": lin("#B98A58"),
+    "cloth": lin("#F2D9A2"),
+    "face": lin("#E8C080"),
+    "face_hi": lin("#F6DBA4"),
+    "cloth_hi": lin("#FBEBC6"),
+    "linen_hi": lin("#F3D8A2"),
+    "plum": lin("#3A2040"),
     "ink": lin("#25172E"),
     "teal": lin("#3E8E8A"),
     "ember": lin("#FFA020"),
@@ -221,47 +226,85 @@ def head_front_y(x, z):
     return HEAD_C.y - HEAD_R[1] * math.sqrt(max(k, 0.0))
 
 
+def bandage(phase, depth=1.0):
+    """Overlapping bandage band: a slow ramp up to a lip that steps down onto the next band (a shallow raised
+    step in the geometry), a deep groove under the lip, a lit lip and a shadow below it. -> (scale, colour)."""
+    f = phase - math.floor(phase)
+    h = 0.4 + 0.6 * f * (1 - sstep(0.88, 1.0, f))
+    d = min(f, 1.0 - f)
+    g = math.exp(-((d / 0.07) ** 2))
+    s = 1.0 + depth * (0.075 * (h - 0.7) - 0.045 * g)
+    col = mixc(C["linen"], C["linen_hi"], 1.0 * sstep(0.4, 0.85, f) * (1 - sstep(0.9, 1.0, f)))
+    col = mixc(col, C["shade"], 0.5 * (1 - sstep(0.0, 0.25, f)))
+    col = mixc(col, C["plum"], 0.95 * g * depth)
+    return s, col
+
+
 def build_body(M, res):
-    z0 = 4.2  # wrap phase origin
-    pitch = 0.6
+    z0 = 4.2
+    pitch = 0.75
 
     def mod(n, p):
         th = math.atan2(p.y - 0.1, p.x)
-        wob = 0.12 * math.sin(2 * th + 0.8) + 0.05 * math.sin(3 * th - 0.5)
+        wob = 0.28 * math.sin(2 * th + 1.7 * p.z) + 0.12 * math.sin(3 * th - 0.5)
         ph = (z0 - p.z) / pitch + 3.0 * th / math.tau + wob
-        g, e = groove(ph, 0.2)
-        m = sstep(1.62, 1.98, p.z) * (1 - sstep(3.7, 4.0, p.z))  # the wrap starts above the legs and ends at the neck
-        g *= m
-        e *= m
-        s = 1.0 - 0.04 * g + 0.015 * e
-        # belly is a toddler egg: a touch narrower toward the top
+        m = sstep(1.62, 1.98, p.z) * (1 - sstep(3.7, 4.0, p.z))
+        s, col = bandage(ph)
+        base = mixc(C["linen"], C["linen_hi"], 0.35 * max(0.0, n.z))
+        col = mixc(base, col, m)
+        col = mixc(col, C["shade"], 0.3 * (1 - sstep(1.6, 2.6, p.z)))
+        s = 1.0 + (s - 1.0) * m
         s *= 1.0 - 0.07 * max(0.0, n.z) ** 2
-        col = mixc(C["linen"], C["linen_hi"], 0.55 * e + 0.25 * max(0.0, n.z))
-        col = mixc(col, C["plum"], 0.92 * g)
         return s, col
 
-    ellipsoid(M, (0, 0.1, 2.72), (1.64, 1.52, 1.5), "body", res, nu=34, nv=22, mod=mod)
-    # teal scarab charm, off-centre, set into the wrap
-    def charm(n, p):
-        d = math.hypot(n.x * 1.0, n.z * 1.2)
-        return 1.0, mixc(C["teal"], C["linen_hi"], 0.55 * max(0.0, n.z - 0.2) + 0.5 * max(0.0, 1.0 - d) * 0.0)
+    ellipsoid(M, (0, 0.1, 2.72), (1.64, 1.52, 1.5), "body", res, nu=32, nv=20, mod=mod)
 
-    ellipsoid(M, (0.58, -1.47, 2.98), (0.27, 0.13, 0.34), "accent", res, nu=12, nv=7, rot=(0, 0, 0), mod=charm)
+    def charm(n, p):
+        return 1.0, mixc(C["teal"], C["linen_hi"], 0.55 * max(0.0, n.z - 0.2))
+
+    ellipsoid(M, (0.58, -1.47, 2.98), (0.27, 0.13, 0.34), "accent", res, nu=10, nv=6, rot=(0, 0, 0), mod=charm)
+
+
+def fray(M, res, p, tan, side, width=0.1, n=2, thick=0.06):
+    """The ragged end of a bandage: n short thin prongs fanning out from the strip tip."""
+    p, tan, side = Vector(p), Vector(tan).normalized(), Vector(side).normalized()
+    for k in range(n):
+        o = (k - (n - 1) / 2.0) * 2.0
+        path = [p + tan * (0.1 * i) + side * (0.07 * o * i) + Vector((0, 0, -0.035 * i * i)) for i in range(4)]
+
+        def mod(t, th, P):
+            return 1.0, mixc(C["linen"], C["linen_hi"], 0.4 + 0.3 * math.sin(th))
+
+        sweep(M, path, lambda t, w=width: w * (1 - 0.6 * t), "body", res, seg=4, flat=thick / width, wide=lambda t: tuple(side), mod=mod, cap=1)
+
+
+def curl_strip(M, res, start, down, center, r0, r1, turns, width, flip=1.0, a_start=0.0):
+    """A loose bandage end: hangs from start, drops to the curl, and spirals in the XZ plane (Curl motif)."""
+    pts = [Vector(start), Vector(down)]
+    steps = N(9, res, 6)
+    cx, cy, cz = center
+    for i in range(steps + 1):
+        u = i / steps
+        a = math.radians(a_start - flip * 360.0 * turns * u)
+        r = lerp(r0, r1, u)
+        pts.append(Vector((cx + r * math.cos(a), cy, cz + r * math.sin(a))))
+
+    def mod(t, th, P):
+        return 1.0, mixc(C["linen"], C["linen_hi"], 0.35 + 0.3 * math.sin(th))
+
+    sweep(M, pts, lambda t: width * (1 - 0.3 * t), "body", res, seg=6, flat=0.62, wide=lambda t: (0, 1, 0), mod=mod, cap=2)
+    return pts[-1], (pts[-1] - pts[-2]).normalized()
 
 
 def build_loose_flap(M, res):
-    """ONE loose bandage end: a short soft strip that hangs off the lowest turn of the wrap, tip flicking out."""
-    path = bez((-0.78, -1.38, 2.3), (-0.92, -1.64, 1.7), (-1.0, -1.52, 1.2), 10)
-
-    def mod(t, th, P):
-        return 1.0, mixc(C["linen"], C["linen_hi"], 0.4 * math.sin(th) ** 2)
-
-    sweep(M, path, lambda t: 0.22 * (1 - 0.2 * t), "body", res, seg=8, flat=0.2, wide=lambda t: (1, 0.15, 0), mod=mod, cap=2)
+    """ONE short curling loose end hanging off the lowest turn of the belly wrap, with a frayed tip."""
+    tip, tan = curl_strip(M, res, (-0.85, -1.36, 2.3), (-0.9, -1.5, 1.98), (-1.2, -1.48, 1.88), 0.34, 0.14, 0.8, 0.27)
+    fray(M, res, tip, tan, (1, 0, 0), width=0.11, thick=0.07)
 
 
 def head_paint(n, p):
     """Painted face: ink socket around the ember eye with a lid shadow, covered-eye wrap shadow, worried mouth."""
-    col = mixc(C["linen"], C["linen_hi"], 0.2 * max(0.0, n.z))
+    col = mixc(C["face"], C["face_hi"], 0.2 * max(0.0, n.z))
     front = sstep(-0.2, -0.75, n.y)
     # ember eye socket (ink-plum ellipse) with a heavy plum lid line over its upper third
     dx, dz = (p.x - EYE_E.x) / 0.5, (p.z - EYE_E.z) / 0.5
@@ -291,14 +334,14 @@ def build_head(M, res):
         g, e = groove(ph + 0.15, 0.2)
         g *= sstep(-0.1, -0.5, n.y)
         s = 1.0 - 0.09 * g
-        return s, mixc(mixc(C["linen"], C["linen_hi"], 0.4), C["plum"], 0.9 * g)
+        return s, mixc(mixc(C["face"], C["face_hi"], 0.4), C["plum"], 0.9 * g)
 
     ye = head_front_y(EYE_C.x, EYE_C.z) - 0.02
     ellipsoid(M, (EYE_C.x, ye, EYE_C.z), (0.46, 0.2, 0.47), "head", res, nu=14, nv=9, rot=(0, 0, 0), mod=cover)
 
     def lid(n, p):
         t = sstep(-0.1, 0.4, n.z)
-        return 1.0, mixc(mixc(C["linen"], C["linen_hi"], 0.3 * t), C["plum"], 0.85 * sstep(0.0, -0.8, n.z))
+        return 1.0, mixc(mixc(C["face"], C["face_hi"], 0.3 * t), C["plum"], 0.85 * sstep(0.0, -0.8, n.z))
 
     # the painted lid over the ember eye: a drooping cap that covers its top third, tilted worried (outer end lower)
     ye2 = head_front_y(EYE_E.x, EYE_E.z) - 0.05
@@ -306,167 +349,156 @@ def build_head(M, res):
 
 
 def cloth_geom():
-    """Crown of the headcloth: a flat-topped soft cap (dented, crooked) that hugs the head and ends in a rolled
-    hem: a forehead band in front, longer over the nape. The lappets are separate draped panels (build_lappets)."""
+    """ONE continuous draped shell: a slightly domed, dented pad over the head (overhanging the brow with a rolled
+    front edge) whose sides flow, with no seam, down and out into two thick soft lappets: the +X one longer and in
+    front of the shoulder, the -X one shorter and tucked back. Heavy folds, a crease down each lappet."""
     cy = HEAD_C.y
 
+    def dd(a):
+        return (math.degrees(a) + 180.0) % 360.0 - 180.0
+
+    def lapr(a):
+        d = dd(a)
+        return sstep(40, 52, d) * (1 - sstep(92, 108, d))
+
+    def lapl(a):
+        d = dd(a)
+        return sstep(-128, -112, d) * (1 - sstep(-72, -58, d))
+
     def hem_z(a):
-        return 5.0 + 0.5 * math.cos(a) + 0.14 * math.sin(a) - 0.06 * math.sin(7 * a)
+        base = 5.0 + 0.5 * math.cos(a) + 0.14 * math.sin(a) - 0.05 * math.sin(7 * a)
+        r, l = lapr(a), lapl(a)
+        z = lerp(base, 3.62, r)
+        z = lerp(z, 4.2, l)
+        return z - 0.07 * math.sin(5 * a + 1.0) * (r + l)
 
     def top_z(x, y):
         dent = 0.13 * math.exp(-(((x - 0.45) ** 2) + ((y - cy + 0.2) ** 2)) / 0.4)
-        return 6.4 - dent + 0.06 * x
+        dome = 0.1 * max(0.0, 1 - (x / 1.25) ** 2 - ((y - cy) / 1.0) ** 2)
+        return 6.34 - dent + dome + 0.06 * x
 
     def outer(a, t, shrink=0.0):
-        rx = lerp(1.2, 1.9, t**1.2)
-        ry = lerp(0.98, 1.55, t**1.2)
-        f = 1.0 + 0.035 * t * math.sin(5 * a + 0.6) + 0.05 * math.sin(math.pi * t) * (0.6 + 0.4 * math.sin(a))
-        x, y0 = math.sin(a) * rx * f, -math.cos(a) * ry * f
-        zr = top_z(math.sin(a) * 1.2, -math.cos(a) * 0.98 + cy) - 0.1
+        r, l = lapr(a), lapl(a)
+        L = max(r, l)
+        d = dd(a)
+        tt = t**1.15
+        rx = lerp(1.22, 1.9, tt)
+        ry = lerp(1.0, 1.5, tt)
+        flare = 1.0 + 0.3 * L * t**1.5
+        crease = math.exp(-(((d - 74) / 7) ** 2)) + math.exp(-(((d + 90) / 7) ** 2))
+        f = 1.0 + 0.035 * math.sin(5 * a + 0.6) * t + 0.09 * math.sin(math.pi * t) - 0.12 * crease * t + 0.05 * math.sin(9 * a) * L * t
+        x = math.sin(a) * rx * f * flare
+        y = -math.cos(a) * ry * f * flare * (1 - 0.12 * L * t)
+        zr = top_z(math.sin(a) * 1.22, -math.cos(a) * 1.0 + cy) - 0.12
         z = lerp(zr, hem_z(a), t)
         if shrink:
-            x *= 1 - shrink / max(rx, 0.5)
-            y0 *= 1 - shrink / max(ry, 0.5)
-        return Vector((x, y0 + cy, z))
+            x *= 1 - shrink / max(rx * flare, 0.5)
+            y *= 1 - shrink / max(ry * flare, 0.5)
+        return Vector((x, y + cy, z))
 
     def top(a, f):
-        x, y = math.sin(a) * 1.2 * f, -math.cos(a) * 0.98 * f + cy
-        return Vector((x, y, top_z(x, y) + 0.04 * (1 - f * f) - 0.02 * f**6))
+        x, y = math.sin(a) * 1.22 * f, -math.cos(a) * 1.0 * f + cy
+        return Vector((x, y, top_z(x, y) - 0.05 * f**5))
 
-    return outer, top, hem_z
+    return outer, top, hem_z, dd
 
 
 def build_cloth(M, res):
-    outer, top, hem_z = cloth_geom()
-    nu = N(30, res, 12)
-    ns = N(5, res, 3)
+    outer, top, hem_z, dd = cloth_geom()
+    nu = N(40, res, 14)
+    ns = N(7, res, 4)
 
     def paint(a, t):
-        crease = 0.5 + 0.5 * math.sin(5 * a + 0.6)
-        col = mixc(C["linen"], C["linen_hi"], 0.4 * (1 - t) + 0.2 * (1 - crease))
-        col = mixc(col, C["plum"], 0.25 * crease * t)
-        stripe = math.exp(-(((t - 0.78) / 0.06) ** 2)) + 0.9 * math.exp(-(((t - 0.42) / 0.05) ** 2))
-        return mixc(col, C["plum"], 0.8 * stripe)
+        d = dd(a)
+        crease = math.exp(-(((d - 74) / 9) ** 2)) + math.exp(-(((d + 90) / 9) ** 2))
+        fold = 0.5 + 0.5 * math.sin(5 * a + 0.6)
+        col = mixc(C["cloth"], C["cloth_hi"], 0.7 * (1 - t) + 0.15 * (1 - fold))
+        col = mixc(col, C["shade"], 0.6 * min(1.0, crease) * t + 0.22 * fold * t)
+        return mixc(col, C["plum"], 0.38 * math.exp(-(((t - 0.9) / 0.045) ** 2)))
 
     rings = []
-    for f in (0.45, 0.85):
-        rings.append([(top(math.tau * i / nu, f), mixc(C["linen_hi"], C["linen"], 0.4 * f)) for i in range(nu)])
+    for f in (0.35, 0.7, 0.93):
+        rings.append([(top(math.tau * i / nu, f), mixc(C["cloth_hi"], C["cloth"], 0.3 * f)) for i in range(nu)])
+    rings.append([(top(math.tau * i / nu, 1.0), C["cloth"]) for i in range(nu)])
     for j in range(ns + 1):
         t = j / ns
         rings.append([(outer(math.tau * i / nu, t), paint(math.tau * i / nu, t)) for i in range(nu)])
-    rings.append([(outer(math.tau * i / nu, 1.0, 0.07) + Vector((0, 0, -0.06)), C["plum"]) for i in range(nu)])
-    for t in (1.0, 0.4):
-        rings.append([(outer(math.tau * i / nu, t, 0.17) + Vector((0, 0, 0.02)), mixc(C["linen"], C["plum"], 0.4)) for i in range(nu)])
-    M.loft(rings, "cloth", top=(top(0, 0.0), C["linen_hi"]), bot=(Vector((0.0, HEAD_C.y, 6.0)), C["linen"]))
-
-
-def build_lappets(M, res):
-    """Two heavy soft lappets: flat panels that fall from the crown past the cheeks onto the shoulders, flaring out
-    (a soft trapezoid), cupped, with a rolled hem; the +X one is longer."""
-    for s, z_end, lean in ((1, 3.62, 0.0), (-1, 4.05, 0.12)):
-        path = bez((s * 1.55, -0.55, 5.3), (s * 1.68, -0.86, 4.35), (s * 1.98 + s * lean, -0.7, z_end), 8)
-
-        def rad(t):
-            return lerp(0.36, 0.62, t**0.9)
-
-        def mod(t, th, P, s=s):
-            fold = 0.07 * math.sin(3 * th + 1.5 * s + t * 2.0) * t
-            c = math.cos(th)
-            col = mixc(C["linen"], C["linen_hi"], 0.35 * (1 - t) + 0.2 * max(0.0, math.sin(th)))
-            col = mixc(col, C["plum"], 0.22 * max(0.0, -math.sin(th)))
-            stripe = math.exp(-(((t - 0.8) / 0.05) ** 2)) + math.exp(-(((t - 0.5) / 0.04) ** 2))
-            col = mixc(col, C["plum"], 0.8 * stripe)
-            return 1.0 + fold, col
-
-        sweep(M, path, rad, "cloth", res, seg=10, flat=0.17, wide=lambda t: (1, 0, 0.0), mod=mod, cap=0, sq=0.4)
+    # soft rolled hem: out edge, two turns under, inner lip (wall thickness 0.2)
+    for sh, dz in ((0.08, -0.07), (0.17, -0.1)):
+        rings.append([(outer(math.tau * i / nu, 1.0, sh) + Vector((0, 0, dz)), mixc(C["shade"], C["cloth"], 0.4)) for i in range(nu)])
+    for t in (1.0, 0.5):
+        rings.append([(outer(math.tau * i / nu, t, 0.26) + Vector((0, 0, -0.01 if t == 1.0 else 0)), mixc(C["shade"], C["plum"], 0.3)) for i in range(nu)])
+    M.loft(rings, "cloth", top=(top(0, 0.0), C["cloth_hi"]), bot=(Vector((0.0, HEAD_C.y, 6.0)), C["cloth"]))
 
 
 def build_limbs(M, res):
-    def wrapmod(L, turns, phase0, strength=1.0, lo=0.1, hi=0.9):
+    def wrapmod(turns, k, phase0, lo=0.1, hi=0.9):
         def mod(t, th, P):
-            ph = t * turns + th / math.tau + phase0 + 0.07 * math.sin(3 * th + 1.0)
-            g, e = groove(ph)
-            m = sstep(lo, lo + 0.12, t) * (1 - sstep(hi - 0.12, hi, t)) * strength
-            g *= m
-            e *= m
-            return 1.0 - 0.07 * g + 0.025 * e, mixc(mixc(C["linen"], C["linen_hi"], 0.55 * e), C["plum"], 0.92 * g)
+            ph = t * turns + k * th / math.tau + phase0 + 0.18 * math.sin(2 * th + 1.0 + 3 * t)
+            m = sstep(lo, lo + 0.12, t) * (1 - sstep(hi - 0.12, hi, t))
+            s, col = bandage(ph)
+            col = mixc(C["linen"], col, m)
+            col = mixc(col, C["shade"], 0.55 * (1 - sstep(0.2, 2.0, P.z)))
+            return 1.0 + (s - 1.0) * m, col
 
         return mod
 
     for s in (-1, 1):
-        # leg
         leg = bez((s * 0.88, 0.1, 1.75), (s * 0.9, 0.05, 1.1), (s * 0.9, -0.05, 0.6), 5)
-        sweep(M, leg, lambda t: 0.64 - 0.1 * t, "limb", res, seg=8, mod=wrapmod(1.2, 2.2, 0.2 * s), cap=2)
-        # mitten foot: wide, rounded, toes slightly out
+        sweep(M, leg, lambda t: 0.64 - 0.1 * t, "limb", res, seg=7, mod=wrapmod(2.6, 1.0 * s, 0.2 * s), cap=2)
+
         def foot(n, p):
             e = max(0.0, n.z - 0.2)
-            return 1.0, mixc(mixc(C["linen"], C["linen_hi"], 0.4 * e), C["plum"], 0.0)
+            return 1.0, mixc(mixc(C["linen"], C["shade"], 0.55), C["linen_hi"], 0.35 * e)
 
-        ellipsoid(M, (s * 0.92, -0.38, 0.4), (0.74, 1.0, 0.42), "limb", res, nu=14, nv=8, rot=(0, 0, s * -7), mod=foot)
-        # arm: shoulder -> elbow -> wrist, toddler hang, out and forward
+        ellipsoid(M, (s * 0.92, -0.38, 0.4), (0.74, 1.0, 0.42), "limb", res, nu=12, nv=7, rot=(0, 0, s * -7), mod=foot)
         arm = bez((s * 1.45, 0.0, 3.05), (s * 2.55, -0.1, 2.9), (s * 2.52, -0.7, 2.42), 8)
-        sweep(M, arm, lambda t: 0.56 - 0.1 * t, "limb", res, seg=8, mod=wrapmod(1.0, 2.6, 0.5 * s, lo=0.18, hi=0.9), cap=2)
-        # mitten hand with a thumb
+        sweep(M, arm, lambda t: 0.56 - 0.1 * t, "limb", res, seg=7, mod=wrapmod(3.2, -1.0 * s, 0.5 * s, lo=0.18, hi=0.9), cap=2)
         hx = s * 2.52
 
         def mitt(n, p, s=s):
-            ph = (p.z * 1.25 + n.x * 0.4) / 0.5
-            g, e = groove(ph, 0.11)
-            g *= sstep(0.0, -0.3, -n.z * 0.0 - 0.1)
-            return 1.0 - 0.06 * g + 0.02 * e, mixc(mixc(C["linen"], C["linen_hi"], 0.45 * e + 0.15 * max(0.0, n.z)), C["plum"], 0.9 * g)
+            ph = (p.z * 1.5 + n.x * 0.5 * s + 0.3 * math.sin(p.x * 3)) / 0.55
+            sc, col = bandage(ph, 0.9)
+            col = mixc(col, C["linen_hi"], 0.15 * max(0.0, n.z))
+            return sc, mixc(col, C["shade"], 0.2)
 
-        ellipsoid(M, (hx, -0.82, 2.06), (0.52, 0.46, 0.6), "limb", res, nu=14, nv=9, rot=(-12, 0, 0), mod=mitt)
+        ellipsoid(M, (hx, -0.82, 2.06), (0.52, 0.46, 0.6), "limb", res, nu=12, nv=8, rot=(-12, 0, 0), mod=mitt)
         ellipsoid(M, (hx - s * 0.4, -1.02, 2.3), (0.2, 0.22, 0.36), "limb", res, nu=8, nv=6, rot=(0, s * -25, 0), mod=mitt)
-    # the trailing bandage strip off the +X hand, curling (Curl motif): hangs, then spirals in the XZ plane
-    s = 1
-    cx, cz = 2.62, 1.18
-    pts = [Vector((2.5, -0.9, 1.9)), Vector((2.56, -0.92, 1.66))]
-    steps = N(12, res, 8)
-    for i in range(steps + 1):
-        a = math.radians(95 + 380 * i / steps)  # starts at the top, runs on round
-        r = 0.4 - 0.27 * i / steps
-        pts.append(Vector((cx + r * math.cos(a) * -1.0, -0.92, cz + r * math.sin(a))))
-    # resample into a smooth, evenly dense path
-    dense = []
-    for i in range(len(pts) - 1):
-        for k in range(1):
-            dense.append(pts[i].lerp(pts[i + 1], k / 2))
-    dense.append(pts[-1])
-
-    def smod(t, th, P):
-        return 1.0, mixc(C["linen"], C["linen_hi"], 0.3 + 0.3 * math.sin(th))
-
-    sweep(M, dense, lambda t: 0.3 * (1 - 0.45 * t) + 0.05, "limb", res, seg=6, flat=0.45, wide=lambda t: (0, 1, 0), mod=smod, cap=2)
+    # trailing strip off the +X hand, curling (Curl motif), frayed tip
+    tip, tan = curl_strip(M, res, (2.5, -0.9, 1.9), (2.56, -0.92, 1.62), (2.62, -0.92, 1.2), 0.42, 0.15, 1.0, 0.3, flip=-1.0, a_start=95.0)
+    fray(M, res, tip, tan, (0, 0, 1), width=0.12, thick=0.07)
+    # a short frayed bandage end off the left shin
+    sh = [Vector((-0.96, -0.5, 1.5)), Vector((-1.3, -0.6, 1.3)), Vector((-1.55, -0.55, 1.08)), Vector((-1.62, -0.5, 0.86))]
+    sweep(M, sh, lambda t: 0.3 * (1 - 0.3 * t), "body", res, seg=6, flat=0.32, wide=lambda t: (0, 1, 0), mod=lambda t, th, P: (1.0, mixc(C["linen"], C["linen_hi"], 0.4)), cap=1)
+    fray(M, res, sh[-1] + Vector((0, 0, -0.04)), (0, 0, -1), (0, 1, 0), width=0.12, thick=0.07)
 
 
 def build_tail(M, res):
-    """Ribbon tail: leaves the lower back, rises and winds into a YZ spiral. The ribbon is wide along X (a bandage
-    band seen edge-on from the side reads as a spiral), thin and tapering."""
-    pts = []
+    """Ribbon tail: leaves the lower back, rises and winds into a YZ spiral. The thin flat ribbon TWISTS about its
+    path, so from the side it is a spiral band and from the back a twisting ribbon (never a slab)."""
     base = bez((0.25, 1.35, 1.95), (0.25, 2.5, 1.8), (0.2, 3.05, 2.38), 7)[:-1]
-    for b in base:
-        pts.append(b)
+    pts = list(base)
     cy, cz = 3.05, 3.3
-    steps = N(32, res, 20)
-    a0, a1 = -90.0, 400.0
+    steps = N(28, res, 18)
     for i in range(1, steps + 1):
         u = i / steps
-        a = math.radians(a0 + (a1 - a0) * u)
+        a = math.radians(-90.0 + 490.0 * u)
         r = lerp(0.92, 0.3, u**0.9)
         pts.append(Vector((0.2 - 0.7 * u, cy + r * math.cos(a), cz + r * math.sin(a))))
-    dense = []
-    for i in range(len(pts) - 1):
-        dense.append(pts[i])
-    dense.append(pts[-1])
+    n = len(pts)
+    tans = [(pts[min(n - 1, i + 1)] - pts[max(0, i - 1)]).normalized() for i in range(n)]
+
+    def wide(t):
+        T = tans[min(n - 1, int(round(t * (n - 1))))]
+        X = Vector((1, 0, 0))
+        nr = T.cross(X)
+        ph = math.radians(40.0 + 330.0 * t)
+        return X * math.cos(ph) + nr * math.sin(ph)
 
     def tmod(t, th, P):
-        ph = t * 5.0
-        e = 0.5 + 0.5 * math.cos(math.tau * ph)
-        return 1.0, mixc(mixc(C["linen"], C["linen_hi"], 0.4 * math.sin(th) ** 2 * 0 + 0.3 * (1 - e)), C["plum"], 0.18 * (1 - sstep(0, 0.35, t) * 0.0) * (e > 0.9))
+        return 1.0, mixc(C["linen"], C["linen_hi"], 0.25 + 0.3 * math.sin(th))
 
-    sweep(
-        M, dense, lambda t: 0.34 * (1 - 0.5 * t) + 0.05, "tail", res, seg=6, flat=0.5, wide=lambda t: (1, 0, 0), mod=tmod, cap=2
-    )
+    sweep(M, pts, lambda t: 0.3 * (1 - 0.5 * t) + 0.05, "tail", res, seg=6, flat=0.28, wide=wide, mod=tmod, cap=2)
 
 
 def build_eyes(res):
@@ -506,7 +538,6 @@ def build(res=1.0, clear=True, suffix=""):
     build_loose_flap(M, res)
     build_head(M, res)
     build_cloth(M, res)
-    build_lappets(M, res)
     build_limbs(M, res)
     build_tail(M, res)
     body = finish(M, BODY + suffix)

@@ -89,7 +89,7 @@ def hi_material():
     g.feed(hs.inputs["Color"], col)
     base = hs.outputs["Color"]
     # large-form value gradient: darker at the feet, lighter toward the headcloth (carved candle light)
-    vert = g.math("ADD", 0.72, g.math("MULTIPLY", g.smooth(z, 0.2, 6.2), 0.28))
+    vert = g.math("ADD", 0.78, g.math("MULTIPLY", g.smooth(z, 0.2, 6.2), 0.22))
     base = g.mix(base, (0.0, 0.0, 0.0), g.math("SUBTRACT", 1.0, vert), "MIX")
     shade = base
     pt = geo.outputs["Pointiness"]
@@ -272,7 +272,7 @@ def main():
     bpy.context.scene.world = world
     ao_big = bake_ao(body, 0.8, 96)
     ao_tight = bake_ao(body, 0.16, 96)
-    shade = (0.45 + 0.55 * ao_big[..., :1]) * (0.74 + 0.26 * ao_tight[..., :1])
+    shade = (0.55 + 0.45 * ao_big[..., :1]) * (0.78 + 0.22 * ao_tight[..., :1])
     color[..., :3] *= shade
     rgb = to_srgb(color[..., :3])
     color = np.concatenate([np.clip(rgb, 0, 1), np.ones_like(color[..., :1])], axis=-1)
