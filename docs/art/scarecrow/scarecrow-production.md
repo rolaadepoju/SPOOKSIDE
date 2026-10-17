@@ -63,3 +63,28 @@ coat rings), richer painted plum coat with a large-form gradient (lighter should
 lighter teal/ochre patches with stitched dashed edges and a darker sewn rim (also on the burlap face patch, painted
 from per-shell frames in the bake), straw root-to-tip gradient, smoother glossier crow. Front-high carry: the brim is
 accepted as is; the pumpkin still overlaps it in projection while the 3D gap stays 0.90.
+
+## RIG (launch monster rig pass)
+
+- **Readiness gate: PASS, no mesh change.** Every shell is manifold; no interior faces at joints. Sleeves and trouser legs
+  are 12-sided swept tubes with 3 rings within 0.2 studs of each elbow and 4 around each knee plus overlapping fold
+  ellipsoids; shoulders have 0.17-stud ring spacing. Forearm and shin ring spacing near the wrists/ankles (about 0.4) is
+  sparse but those ends are rope-pinched cuffs. Brim, crow, crossbar, straw bundles are separate rigid shells. The
+  polygonal brim/crow and the front-high pumpkin overlap are untouched. Overlapping shells deform coherently because
+  weights are continuous functions of position along the mesh joint polylines, not per shell.
+- **RIG FILE:** `art/blender/monsters/scarecrow/default/SS_Scarecrow_Default.blend` (scripts `tools/blender/scarecrow/`:
+  `rig_scarecrow.py`, `scarecrow_poses.py`, `rig_review.py`).
+- **TRIANGLES:** 6,410 (unchanged).
+- **BONES:** 17 = 16 contract bones + 1 extra, 7 required sockets.
+- **EXTRA X_ BONES:** `X_Crow` (under UpperTorso, rises through the crow, which is 100% on it; eyes of the crow too).
+  The crossbar is NOT a bone: one rigid wooden bar through the shoulders, 100% UpperTorso (with its straw tuft); the
+  UpperArm bones already move the sleeves and an independent roll would fight them. The brim is 100% Head (no X_Brim), so
+  it cannot collapse into the face on a head turn. Straw bundles are 100% on the Hand bones.
+- **SKIN VALIDATION:** `validate_skin.py` PASS (`docs/art/scarecrow/review/rig/validate_skin.json`).
+- **CARRY CLEARANCE:** rest 0.90 (mesh-to-mesh 0.97). Real skinned carry pose (hero pumpkin at the carry point, torso
+  leaning 12 degrees, both hands under the pumpkin sides): gap -0.01 against the 1.25 sphere, mesh-to-mesh 0.07
+  (hands just touch; the arms only reach it with the lean). `docs/art/scarecrow/review/rig/carry_sheet.png`.
+- **STRESS TEST:** `docs/art/scarecrow/review/rig/stress_sheet.png` (10 poses incl. Crow Scatter).
+- **KNOWN DEFORMATION ISSUE:** the outer elbow edges stretch up to about 1.8x (0.2-stud edges) when the arms are flung
+  up or wide, from the sparse elbow rings. The mesh joints sit above/outside the contract bone heads, so animation must
+  carry the pivot translation as the Vampire clips do.
