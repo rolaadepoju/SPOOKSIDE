@@ -148,7 +148,7 @@ def main():
         roots[m].location = ((i - (len(order) - 1) / 2) * sp, 0, 0)
         roots[m].rotation_euler = (0, 0, 0)
     vis(allr, set(allr))
-    width = sp * len(order)
+    width = sp * len(order) + 3
     rv.camera((0, -60, 3.5), (0, 0, 3.5), ortho=width)
     px = 10.0
     wpx = int(width * px)

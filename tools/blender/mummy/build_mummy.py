@@ -44,8 +44,8 @@ def lin(h):
 
 # Warm ochre-cream linen (warmer and darker than the Skeleton's bone), plum grooves, ink face, teal charm, ember eye
 C = {
-    "linen": lin("#DDB070"),
-    "linen_hi": lin("#EDC98A"),
+    "linen": lin("#E8C080"),
+    "linen_hi": lin("#F6DBA4"),
     "plum": lin("#4C2D4A"),
     "ink": lin("#25172E"),
     "teal": lin("#3E8E8A"),
@@ -199,6 +199,11 @@ def sweep(M, path, rad, part, res, seg=8, flat=1.0, wide=None, mod=None, cap=3, 
         rings.append(ring(n - 1, math.cos(ang), r_end * math.sin(ang) * 0.9))
     pole_a = (pts[0] - frames[0][0] * r_start, mod(0.0, 0.0, pts[0])[1] if mod else C["linen"])
     pole_b = (pts[-1] + frames[-1][0] * r_end, mod(1.0, 0.0, pts[-1])[1] if mod else C["linen"])
+    if cap == 0:
+        vr = M.loft(rings, part)
+        M.face(list(reversed(vr[0])), part)
+        M.face(list(vr[-1]), part)
+        return vr
     return M.loft(rings, part, top=pole_a, bot=pole_b)
 
 
@@ -218,12 +223,12 @@ def head_front_y(x, z):
 
 def build_body(M, res):
     z0 = 4.2  # wrap phase origin
-    pitch = 0.5
+    pitch = 0.6
 
     def mod(n, p):
         th = math.atan2(p.y - 0.1, p.x)
         wob = 0.12 * math.sin(2 * th + 0.8) + 0.05 * math.sin(3 * th - 0.5)
-        ph = (z0 - p.z) / pitch + 2.0 * th / math.tau + wob
+        ph = (z0 - p.z) / pitch + 3.0 * th / math.tau + wob
         g, e = groove(ph, 0.2)
         m = sstep(1.62, 1.98, p.z) * (1 - sstep(3.7, 4.0, p.z))  # the wrap starts above the legs and ends at the neck
         g *= m
@@ -246,12 +251,12 @@ def build_body(M, res):
 
 def build_loose_flap(M, res):
     """ONE loose bandage end: a short soft strip that hangs off the lowest turn of the wrap, tip flicking out."""
-    path = bez((-0.72, -1.4, 2.12), (-0.86, -1.6, 1.62), (-1.15, -1.5, 1.45), 9)
+    path = bez((-0.78, -1.38, 2.3), (-0.92, -1.64, 1.7), (-1.0, -1.52, 1.2), 10)
 
     def mod(t, th, P):
         return 1.0, mixc(C["linen"], C["linen_hi"], 0.4 * math.sin(th) ** 2)
 
-    sweep(M, path, lambda t: 0.27 * (1 - 0.25 * t), "body", res, seg=8, flat=0.2, wide=lambda t: (1, 0.15, 0), mod=mod, cap=2)
+    sweep(M, path, lambda t: 0.22 * (1 - 0.2 * t), "body", res, seg=8, flat=0.2, wide=lambda t: (1, 0.15, 0), mod=mod, cap=2)
 
 
 def head_paint(n, p):
@@ -359,10 +364,10 @@ def build_lappets(M, res):
     """Two heavy soft lappets: flat panels that fall from the crown past the cheeks onto the shoulders, flaring out
     (a soft trapezoid), cupped, with a rolled hem; the +X one is longer."""
     for s, z_end, lean in ((1, 3.62, 0.0), (-1, 4.05, 0.12)):
-        path = bez((s * 1.55, -0.55, 5.3), (s * 1.78, -0.84, 4.35), (s * 2.2 + s * lean, -0.66, z_end), 8)
+        path = bez((s * 1.55, -0.55, 5.3), (s * 1.68, -0.86, 4.35), (s * 1.98 + s * lean, -0.7, z_end), 8)
 
         def rad(t):
-            return lerp(0.34, 0.66, t**0.9)
+            return lerp(0.36, 0.62, t**0.9)
 
         def mod(t, th, P, s=s):
             fold = 0.07 * math.sin(3 * th + 1.5 * s + t * 2.0) * t
@@ -373,7 +378,7 @@ def build_lappets(M, res):
             col = mixc(col, C["plum"], 0.8 * stripe)
             return 1.0 + fold, col
 
-        sweep(M, path, rad, "cloth", res, seg=10, flat=0.17, wide=lambda t: (1, 0, 0.0), mod=mod, cap=1, sq=0.55)
+        sweep(M, path, rad, "cloth", res, seg=10, flat=0.17, wide=lambda t: (1, 0, 0.0), mod=mod, cap=0, sq=0.4)
 
 
 def build_limbs(M, res):
@@ -438,17 +443,17 @@ def build_tail(M, res):
     """Ribbon tail: leaves the lower back, rises and winds into a YZ spiral. The ribbon is wide along X (a bandage
     band seen edge-on from the side reads as a spiral), thin and tapering."""
     pts = []
-    base = bez((0.25, 1.35, 1.95), (0.25, 2.5, 1.8), (0.2, 3.15, 2.36), 7)[:-1]
+    base = bez((0.25, 1.35, 1.95), (0.25, 2.5, 1.8), (0.2, 3.05, 2.38), 7)[:-1]
     for b in base:
         pts.append(b)
-    cy, cz = 3.15, 3.4
+    cy, cz = 3.05, 3.3
     steps = N(32, res, 20)
     a0, a1 = -90.0, 400.0
     for i in range(1, steps + 1):
         u = i / steps
         a = math.radians(a0 + (a1 - a0) * u)
-        r = lerp(1.05, 0.34, u**0.9)
-        pts.append(Vector((0.2 - 0.25 * u, cy + r * math.cos(a), cz + r * math.sin(a))))
+        r = lerp(0.92, 0.3, u**0.9)
+        pts.append(Vector((0.2 - 0.7 * u, cy + r * math.cos(a), cz + r * math.sin(a))))
     dense = []
     for i in range(len(pts) - 1):
         dense.append(pts[i])
@@ -460,7 +465,7 @@ def build_tail(M, res):
         return 1.0, mixc(mixc(C["linen"], C["linen_hi"], 0.4 * math.sin(th) ** 2 * 0 + 0.3 * (1 - e)), C["plum"], 0.18 * (1 - sstep(0, 0.35, t) * 0.0) * (e > 0.9))
 
     sweep(
-        M, dense, lambda t: 0.42 * (1 - 0.5 * t) + 0.06, "tail", res, seg=6, flat=0.42, wide=lambda t: (1, 0, 0), mod=tmod, cap=2
+        M, dense, lambda t: 0.34 * (1 - 0.5 * t) + 0.05, "tail", res, seg=6, flat=0.5, wide=lambda t: (1, 0, 0), mod=tmod, cap=2
     )
 
 
@@ -492,9 +497,10 @@ def finish(M, name):
     return ob
 
 
-def build(res=1.0):
-    for o in list(bpy.data.objects):
-        bpy.data.objects.remove(o, do_unlink=True)
+def build(res=1.0, clear=True, suffix=""):
+    if clear:
+        for o in list(bpy.data.objects):
+            bpy.data.objects.remove(o, do_unlink=True)
     M = Mesher()
     build_body(M, res)
     build_loose_flap(M, res)
@@ -503,8 +509,8 @@ def build(res=1.0):
     build_lappets(M, res)
     build_limbs(M, res)
     build_tail(M, res)
-    body = finish(M, BODY)
-    eyes = finish(build_eyes(res), EYES)
+    body = finish(M, BODY + suffix)
+    eyes = finish(build_eyes(res), EYES + suffix)
     return body, eyes
 
 
