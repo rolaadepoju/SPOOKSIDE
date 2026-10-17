@@ -49,6 +49,7 @@ PALETTE = {
     "crow": "#1C1620",  # the one perched crow and the hat feather
 }
 PARTS = list(PALETTE)
+LOD = 1.0  # 1.0 = blockout density; build_scarecrow.py lowers it for the final triangle budget
 FLAT_PARTS = {"patch_teal", "patch_mustard", "patch_plum"}
 
 
@@ -79,8 +80,26 @@ def smooth01(t):
 # ---- shape vocabulary (every helper adds to a bmesh and returns the new verts) ----------------------------
 
 
+def ls(n, lo=5):
+    """Segment count scaled by the level of detail (the final mesh uses LOD < 1)."""
+    return max(lo, int(round(n * LOD)))
+
+
+def prism(bm, pts, thick):
+    """A flat extruded polygon in the local XZ plane (pts are (x, z)), thickness along local Y."""
+    front = [bm.verts.new((x, -thick / 2, z)) for x, z in pts]
+    back = [bm.verts.new((x, thick / 2, z)) for x, z in pts]
+    n = len(pts)
+    bm.faces.new(front)
+    bm.faces.new(list(reversed(back)))
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((front[i], back[i], back[j], front[j]))
+    return front + back
+
+
 def ellipsoid(bm, center, radii, rot=(0, 0, 0), segs=16, rings=10):
-    geom = bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=rings, radius=1.0)
+    geom = bmesh.ops.create_uvsphere(bm, u_segments=ls(segs), v_segments=ls(rings, 3), radius=1.0)
     m = Matrix.Translation(Vector(center)) @ Euler([math.radians(a) for a in rot]).to_matrix().to_4x4()
     for v in geom["verts"]:
         v.co = m @ Vector((v.co.x * radii[0], v.co.y * radii[1], v.co.z * radii[2]))
@@ -93,7 +112,7 @@ def cone(bm, base, tip, r_base, r_tip=0.0, segs=10):
     rot = Vector((0, 0, 1)).rotation_difference(axis.normalized()).to_matrix().to_4x4()
     m = Matrix.Translation((base + tip) / 2) @ rot
     geom = bmesh.ops.create_cone(
-        bm, cap_ends=True, segments=segs, radius1=r_base, radius2=max(r_tip, 0.001), depth=axis.length, matrix=m
+        bm, cap_ends=True, segments=ls(segs, 4), radius1=r_base, radius2=max(r_tip, 0.001), depth=axis.length, matrix=m
     )
     return geom["verts"]
 
@@ -114,7 +133,7 @@ def chain(bm, points, r_start, r_end, flat=1.0):
     out = []
     for a, b in zip(pts, pts[1:]):
         seg = (b - a).length
-        steps = max(2, int(seg / 0.06))
+        steps = max(2, int(seg / (0.06 / LOD)))
         for i in range(steps):
             t = (walked + seg * i / steps) / total
             r = r_start + (r_end - r_start) * t
@@ -169,19 +188,21 @@ def loft(bm, rings, cap_bottom=True, cap_top=True):
 
 def ring(z, hw, hd, cx=0.0, cy=0.0, n=20, boxy=0.8, dz=None):
     """A superellipse ring in XY at height z (boxy < 1 squares the section a little)."""
+    n = ls(n, 12)
     pts = []
     for i in range(n):
         a = 2 * math.pi * i / n
         c, s = math.cos(a), math.sin(a)
         x = cx + hw * math.copysign(abs(c) ** boxy, c)
         y = cy + hd * math.copysign(abs(s) ** boxy, s)
-        pts.append((x, y, z + (dz[i] if dz else 0.0)))
+        pts.append((x, y, z + (dz[i * len(dz) // n] if dz else 0.0)))
     return pts
 
 
-def brim(bm, r_front, r_back, r_side, thick, droop_dir, droop_amt, curl=0.05, ripple=0.04, segs=36, rings=5):
+def brim(bm, r_front, r_back, r_side, thick, droop_dir, droop_amt, curl=0.05, ripple=0.04, segs=36, rings=5, flip_dir=(0.0, 0.0), flip_amt=0.0, front_drop=0.0):
     """A warped felt brim: an asymmetric ellipse (shorter in front) with a droop on one side, a slight rim curl
     and a soft ripple. Built in the hat frame, the brim centre at the origin."""
+    segs, rings = ls(segs, 12), ls(rings, 3)
     top, bot = [], []
     for ri in range(1, rings + 1):
         s = ri / rings
@@ -194,7 +215,14 @@ def brim(bm, r_front, r_back, r_side, thick, droop_dir, droop_amt, curl=0.05, ri
             rr = (r_side * r_fb) / math.sqrt((r_side * dy) ** 2 + (r_fb * dx) ** 2)
             x, y = dx * rr * s, dy * rr * s
             side = max(0.0, dx * droop_dir[0] + dy * droop_dir[1])
-            z = -droop_amt * s * s * smooth01(side) - curl * s * s + ripple * s * s * math.sin(3 * a + 0.7)
+            flip = max(0.0, dx * flip_dir[0] + dy * flip_dir[1])
+            z = (
+                -droop_amt * s * s * smooth01(side)
+                + flip_amt * s * s * smooth01(flip)
+                - front_drop * s * s * smooth01(max(0.0, -dy))
+                - curl * s * s
+                + ripple * s * s * math.sin(3 * a + 0.7)
+            )
             rt.append(bm.verts.new((x, y, z + thick / 2)))
             rb.append(bm.verts.new((x, y, z - thick / 2)))
         top.append(rt)
@@ -215,15 +243,16 @@ def brim(bm, r_front, r_back, r_side, thick, droop_dir, droop_amt, curl=0.05, ri
     return [v for r in top + bot for v in r] + [ct, cb]
 
 
-def crown(bm, levels, lean=-0.28, crush=0.1, dent=0.2, n=20):
+def crown(bm, levels, lean=-0.28, crush=0.1, dent=0.2, n=20, pinch=0.0):
     """A low crushed felt crown: a loft of elliptical rings that leans to -X, a crushed top ring and a dented
     cap. levels: (h, rx, ry). No cone, no point."""
+    n = ls(n, 12)
     rings = []
     for k, (h, rx, ry) in enumerate(levels):
         pts = []
         for i in range(n):
             a = 2 * math.pi * i / n
-            z = h + (crush * math.sin(a) if k == len(levels) - 1 else 0.0)
+            z = h + (crush * math.sin(a) - pinch * smooth01(-math.sin(a)) if k == len(levels) - 1 else 0.0)
             pts.append((lean * h + rx * math.cos(a), ry * math.sin(a), z))
         rings.append(pts)
     vs = loft(bm, rings, cap_bottom=True, cap_top=False)
@@ -263,17 +292,45 @@ def frame(location, rot=(0, 0, 0)):
     return Matrix.Translation(Vector(location)) @ Euler([math.radians(a) for a in rot]).to_matrix().to_4x4()
 
 
-# ---- the picked design: A "Coat Hanger" -----------------------------------------------------------------
+# ---- the picked design: A "Coat Hanger" (corrected after Checkpoint A) -----------------------------------
 
 HEAD_C = (-0.02, -0.12, 5.6)
 HEAD_ROT = (5.0, -11.0, 6.0)  # pitch (top forward), roll (top to -X), yaw
-HAT_OFF = (-0.06, 0.12, 0.6)  # brim centre in the head frame
+HEAD_SCALE = 1.15
+HAT_OFF = (-0.06, 0.12, 0.38)  # brim centre in the head frame
 HAT_ROT = (-20.0, -9.0, 0.0)  # tilted BACK off the carry zone, drooping to -X
 COAT_LEAN = (0.06, -0.05)  # x and y lean per stud above the hem (crooked, leaning forward)
 
 
 def coat_centre(z):
     return COAT_LEAN[0] * (z - 2.0), 0.05 + COAT_LEAN[1] * (z - 2.0)
+
+
+def rot_to(direction):
+    """Euler degrees that turn local +Z onto `direction`."""
+    e = Vector((0, 0, 1)).rotation_difference(Vector(direction).normalized()).to_euler()
+    return tuple(math.degrees(a) for a in e)
+
+
+def hem_flaps(P):
+    """4-5 chunky tattered points and patches of uneven length: the coat has no clean skirt edge."""
+    specs = [  # angle (0 = +X, -90 = front), half width, length, part
+        (-122, 0.22, 0.55, "coat"),
+        (-70, 0.26, 0.82, "patch_plum"),
+        (-8, 0.22, 0.42, "coat"),
+        (92, 0.26, 0.62, "coat"),
+        (172, 0.22, 0.5, "patch_mustard"),
+    ]
+    cx, cy = coat_centre(2.1)
+    for deg, w, ln, part in specs:
+        a = math.radians(deg)
+        pos = (cx + 0.84 * math.cos(a), cy + 0.56 * math.sin(a), 2.28)
+        nrm = math.atan2(math.sin(a) / 0.56, math.cos(a) / 0.84)
+        yaw = math.degrees(nrm) - 90
+        pts = [(-w, 0.0), (w, 0.0), (w * 1.05, -ln * 0.5), (w * 0.45, -ln * 0.72), (0.05, -ln), (-w * 0.45, -ln * 0.66), (-w * 1.0, -ln * 0.42)]
+        P.push()
+        prism(P.bms[part], pts, 0.08)
+        P.pop(frame(pos, (8, 0, yaw)))
 
 
 def build_torso(P):
@@ -293,6 +350,7 @@ def build_torso(P):
         cx, cy = coat_centre(z)
         rings.append(ring(z, hw, hd, cx, cy, dz=dz))
     loft(P.coat, rings)
+    hem_flaps(P)
     # rope belt: beads around the waist, a knot and two hanging ends
     cx, cy = coat_centre(3.15)
     for p in ring(3.15, 0.57, 0.46, cx, cy, n=18):
@@ -314,31 +372,35 @@ def build_torso(P):
     box(P.coat, (0.36, -0.3, 4.7), (0.26, 0.05, 0.24), rot=(10, 0, -18))
     box(P.coat, (-0.36, -0.3, 4.54), (0.26, 0.05, 0.18), rot=(-5, 0, 22))
     box(P.coat, (0.0, 0.36, 4.66), (0.5, 0.05, 0.2), rot=(-15, 0, 0))
-    tuft(P.straw, (-0.18, -0.28, 4.62), (-0.5, -0.7, 0.5), 3, 0.42, 30, 0.06, seed=1.0)
+    tuft(P.straw, (-0.18, -0.28, 4.62), (-0.5, -0.7, 0.5), 3, 0.46, 30, 0.08, seed=1.0)  # the collar tuft
+
+
+ARMS = {
+    # droop from the crossbar, a sharp elbow, then the long forearm hangs crooked and inward
+    1: dict(sh=(0.72, 0.1, 4.42), el=(1.74, 0.05, 3.8), mid=(1.7, -0.18, 3.06), wr=(1.52, -0.4, 2.34)),
+    -1: dict(sh=(-0.7, 0.08, 4.3), el=(-1.64, 0.0, 3.62), mid=(-1.5, -0.2, 2.86), wr=(-1.3, -0.5, 2.16)),
+}
 
 
 def build_crossbar_and_arms(P):
     # the crossbar: a crooked bar through the shoulders, the +X end higher, straw at the -X end, the crow on +X
     cone(P.wood, (-2.1, 0.12, 4.36), (2.2, 0.12, 4.56), 0.11, 0.11, segs=8)
-    tuft(P.straw, (-2.1, 0.12, 4.36), (-1, 0.05, -0.2), 4, 0.42, 30, 0.07, seed=2.0)
-    # sleeves draped over the bar: shoulder bumps, upper arms angling down, long bent forearms
-    arms = {
-        1: dict(sh=(0.72, 0.1, 4.42), el=(1.66, 0.02, 3.84), mid=(1.84, -0.12, 3.0), wr=(1.92, -0.3, 2.2), hd=(0.12, -0.1, -1)),
-        -1: dict(sh=(-0.7, 0.08, 4.3), el=(-1.6, 0.0, 3.62), mid=(-1.7, -0.08, 2.8), wr=(-1.62, -0.25, 2.05), hd=(-0.3, -0.15, -1)),
-    }
-    for s, a in arms.items():
-        ellipsoid(P.coat, a["sh"], (0.34, 0.3, 0.3))
-        limb(P.coat, a["sh"], a["el"], 0.27, 0.25)
-        limb(P.coat, a["el"], a["mid"], 0.25, 0.22)
-        limb(P.coat, a["mid"], a["wr"], 0.22, 0.2)
+    tuft(P.straw, (-2.1, 0.12, 4.36), (-1, 0.05, -0.2), 4, 0.46, 30, 0.09, seed=2.0)
+    for s, a in ARMS.items():
+        ellipsoid(P.coat, a["sh"], (0.36, 0.32, 0.32))
+        limb(P.coat, a["sh"], a["el"], 0.29, 0.32)  # stuffed upper sleeve
+        limb(P.coat, a["el"], a["mid"], 0.32, 0.28)
+        limb(P.coat, a["mid"], a["wr"], 0.28, 0.15)  # tapers and pinches at the rope tie
         wr = Vector(a["wr"])
-        up = (Vector(a["mid"]) - wr).normalized()
-        cone(P.coat, wr + up * 0.34, wr, 0.21, 0.36, segs=12)  # the flared cuff
-        ellipsoid(P.rope, wr, (0.37, 0.37, 0.07), rot=(0, 0, 0), segs=14, rings=6)  # the twine tie
-        tuft(P.straw, wr + Vector((0, 0, -0.04)), a["hd"], 5, 0.78, 26, 0.09, seed=3.0 + s)
-        tuft(P.straw, wr + Vector((0, 0, -0.02)), (0.55 * s, -0.25, -0.8), 2, 0.55, 18, 0.07, seed=5.0 + s)
-    if True:  # a patch on the right forearm
-        box(P.patch_plum, (-1.75, -0.3, 2.9), (0.14, 0.035, 0.18), rot=(0, -8, 15))
+        down = (wr - Vector(a["mid"])).normalized()
+        cone(P.coat, wr, wr + down * 0.26, 0.17, 0.33, segs=12)  # the ruffled cuff below the tie
+        ellipsoid(P.rope, wr, (0.23, 0.23, 0.06), rot=rot_to(down), segs=14, rings=6)  # the twine tie
+        base = wr + down * 0.2
+        twist = Vector((0.5 * s, 0.0, 0.0))  # a slight hand twist: the bundles fan sideways, not straight down
+        tuft(P.straw, base, down + twist * 0.9, 3, 0.74, 20, 0.11, seed=3.0 + s)
+        tuft(P.straw, base, down + Vector((-0.3 * s, -0.5, 0)), 3, 0.62, 20, 0.1, seed=5.0 + s)
+        tuft(P.straw, base, down + Vector((-0.1 * s, 0.5, 0)), 3, 0.56, 20, 0.1, seed=7.0 + s)
+    box(P.patch_plum, (-1.7, -0.3, 3.0), (0.14, 0.035, 0.18), rot=(0, -8, 15))
 
 
 def boot(P, pos, yaw):
@@ -349,20 +411,23 @@ def boot(P, pos, yaw):
     P.pop(frame(pos, (0, 0, yaw)))
 
 
+LEGS = {
+    # one knee bent forward, the stance a little pigeon-toed, baggy at the knee, pinched at the ankle
+    1: dict(hip=(0.4, 0.05, 2.45), kn=(0.36, -0.08, 1.38), an=(0.44, 0.0, 0.55), yaw=-17),
+    -1: dict(hip=(-0.4, 0.05, 2.45), kn=(-0.5, -0.38, 1.36), an=(-0.46, -0.02, 0.55), yaw=19),
+}
+
+
 def build_legs(P):
-    legs = {
-        1: dict(hip=(0.4, 0.05, 2.45), kn=(0.34, -0.02, 1.35), an=(0.44, 0.0, 0.55), yaw=-6),
-        -1: dict(hip=(-0.4, 0.05, 2.45), kn=(-0.48, 0.0, 1.3), an=(-0.5, 0.02, 0.55), yaw=24),
-    }
-    for s, l in legs.items():
-        limb(P.trousers, l["hip"], l["kn"], 0.25, 0.21)
-        limb(P.trousers, l["kn"], l["an"], 0.21, 0.18)
+    for s, l in LEGS.items():
+        limb(P.trousers, l["hip"], l["kn"], 0.25, 0.31)
+        limb(P.trousers, l["kn"], l["an"], 0.31, 0.15)
         an = Vector(l["an"])
-        cone(P.trousers, an + Vector((0, 0, 0.26)), an, 0.18, 0.28, segs=12)
-        ellipsoid(P.rope, an + Vector((0, 0, 0.02)), (0.29, 0.29, 0.06), segs=12, rings=5)
-        tuft(P.straw, an, (0.3 * s, -0.3, -0.9), 4, 0.36, 35, 0.06, seed=7.0 + s)
+        cone(P.trousers, an + Vector((0, 0, 0.22)), an, 0.15, 0.27, segs=12)
+        ellipsoid(P.rope, an + Vector((0, 0, 0.22)), (0.2, 0.2, 0.05), segs=12, rings=5)
+        tuft(P.straw, an, (0.3 * s, -0.3, -0.9), 3, 0.4, 35, 0.07, seed=7.0 + s)
         boot(P, (an.x, an.y - 0.05, 0.0), l["yaw"])
-    box(P.patch_plum, (0.34, -0.2, 1.35), (0.14, 0.035, 0.16), rot=(0, 0, 10))
+    box(P.patch_plum, (0.34, -0.22, 1.4), (0.14, 0.035, 0.16), rot=(0, 0, 10))
 
 
 def face_surface(x, z, patch=(0.02, -0.66, -0.05), radii=(0.56, 0.14, 0.5)):
@@ -376,7 +441,7 @@ def face_surface(x, z, patch=(0.02, -0.66, -0.05), radii=(0.56, 0.14, 0.5)):
 def build_head(P):
     P.push()
     # the burlap sack: lumpy, gathered and tied at the neck, one corner poking out, one folded down
-    ellipsoid(P.burlap, (0, 0, 0.05), (0.8, 0.76, 0.95), segs=20, rings=12)
+    ellipsoid(P.burlap, (0, 0, 0.05), (0.8, 0.76, 0.95), segs=24, rings=14)
     ellipsoid(P.burlap, (-0.35, 0.1, 0.55), (0.5, 0.45, 0.42))
     ellipsoid(P.burlap, (0.4, -0.1, -0.2), (0.42, 0.4, 0.4))
     cone(P.burlap, (0, 0, -0.75), (0, 0, -1.1), 0.5, 0.24, segs=12)
@@ -400,36 +465,44 @@ def build_head(P):
         ellipsoid(P.straw, face_surface(x, z) + Vector((0, -0.015, 0)), (0.03, 0.03, 0.1), rot=(0, 12, 0), segs=8, rings=5)
     chain(P.stalk, [(0.03, -0.7, -0.06), (0.07, -0.92, -0.02), (0.16, -1.06, 0.1), (0.26, -1.08, 0.26), (0.26, -0.96, 0.36)], 0.09, 0.045)
     # straw hair poking out from under the brim: two grouped bundles, back-left and back-right
-    tuft(P.straw, (-0.5, 0.4, 0.5), (-0.75, 0.55, -0.25), 5, 0.6, 32, 0.08, seed=9.0)
-    tuft(P.straw, (0.45, 0.55, 0.4), (0.5, 0.8, -0.2), 3, 0.45, 30, 0.07, seed=11.0)
-    # the hat, in its own tilted frame
+    tuft(P.straw, (-0.5, 0.4, 0.5), (-0.75, 0.55, -0.25), 3, 0.62, 32, 0.1, seed=9.0)
+    tuft(P.straw, (0.45, 0.55, 0.4), (0.5, 0.8, -0.2), 3, 0.48, 30, 0.09, seed=11.0)
+    # the hat, in its own tilted frame: a floppy bent brim (low on the -X side, flipped up on the +X/back side),
+    # a low crushed, pinched crown
     P.push()
-    brim(P.hat, 1.25, 1.75, 1.7, 0.16, (-1, 0), 0.6)
-    crown(P.hat, [(0.0, 0.82, 0.76), (0.3, 0.76, 0.7), (0.6, 0.8, 0.73), (0.82, 0.74, 0.68)])
+    brim(P.hat, 1.25, 1.75, 1.7, 0.16, (-1, 0), 0.75, flip_dir=(0.75, 0.65), flip_amt=0.3, front_drop=0.12)
+    crown(P.hat, [(0.0, 0.82, 0.76), (0.2, 0.75, 0.7), (0.4, 0.8, 0.74), (0.52, 0.72, 0.66)], crush=0.12, dent=0.24, pinch=0.18)
+    nb = ls(20, 12)
     loft(
         P.rope,
         [
-            [(-0.28 * h + (rx + 0.05 + 0.04 * k) * math.cos(2 * math.pi * i / 20), (ry + 0.05 + 0.04 * k) * math.sin(2 * math.pi * i / 20), h) for i in range(20)]
+            [(-0.28 * h + (rx + 0.05 + 0.04 * k) * math.cos(2 * math.pi * i / nb), (ry + 0.05 + 0.04 * k) * math.sin(2 * math.pi * i / nb), h) for i in range(nb)]
             for k, (h, rx, ry) in ((0, (0.07, 0.8, 0.74)), (1, (0.15, 0.79, 0.73)), (0, (0.24, 0.78, 0.72)))
         ],
     )
-    cone(P.crow, (0.7, 0.2, 0.25), (0.95, 0.55, 0.78), 0.025, 0.0, segs=6)
-    ellipsoid(P.crow, (0.9, 0.48, 0.66), (0.07, 0.14, 0.22), rot=(-35, -20, 0), segs=10, rings=6)
+    # one flat quill feather tucked in the band (a feather charm, not an antenna)
+    P.push()
+    prism(P.crow, [(0.0, 0.0), (0.08, 0.2), (0.075, 0.46), (0.0, 0.74), (-0.07, 0.44), (-0.08, 0.2)], 0.03)
+    P.pop(frame((0.66, 0.26, 0.1), (-24, 32, 10)))
     P.pop(frame(HAT_OFF, HAT_ROT))
-    P.pop(frame(HEAD_C, HEAD_ROT) @ Matrix.Scale(1.15, 4))
+    P.pop(frame(HEAD_C, HEAD_ROT) @ Matrix.Scale(HEAD_SCALE, 4))
 
 
 def build_crow(P):
-    """ONE small perched crow on the high end of the crossbar, outside the carry zone, never over the face."""
+    """ONE crow (1.5x the first blockout) perched on the high end of the crossbar, in profile so the beak and the
+    tail wedge show in the front silhouette. Outside the carry zone, never over the face."""
     P.push()
     ellipsoid(P.crow, (0, 0.02, 0.28), (0.2, 0.3, 0.2), rot=(-12, 0, 0))
-    ellipsoid(P.crow, (0.03, -0.24, 0.5), (0.15, 0.15, 0.14))
-    cone(P.crow, (0.04, -0.36, 0.48), (0.07, -0.56, 0.44), 0.05, 0.0, segs=6)
-    ellipsoid(P.crow, (-0.05, 0.42, 0.38), (0.08, 0.2, 0.035), rot=(15, 0, 0), segs=8, rings=5)
+    ellipsoid(P.crow, (0.0, -0.26, 0.52), (0.15, 0.15, 0.14))
+    cone(P.crow, (0.0, -0.37, 0.5), (0.0, -0.66, 0.43), 0.065, 0.0, segs=6)  # a clear beak
+    P.push()
+    prism(P.crow, [(-0.07, 0.0), (0.07, 0.0), (0.17, -0.46), (0.06, -0.58), (-0.06, -0.52), (-0.17, -0.44)], 0.03)
+    P.pop(frame((0.0, 0.2, 0.36), (100, 0, 0)))  # the tail wedge, trailing and a little raised
     for sx in (1, -1):
-        ellipsoid(P.eyes, (0.03 + 0.11 * sx, -0.32, 0.53), (0.035, 0.03, 0.035), segs=8, rings=5)
+        ellipsoid(P.crow, (0.2 * sx, 0.05, 0.3), (0.05, 0.26, 0.15), rot=(8, 0, 12 * sx), segs=8, rings=5)  # folded wings
+        ellipsoid(P.eyes, (0.09 * sx, -0.36, 0.56), (0.035, 0.03, 0.035), segs=8, rings=5)
         cone(P.crow, (0.08 * sx, 0.0, 0.12), (0.1 * sx, -0.02, 0.0), 0.03, 0.02, segs=5)
-    P.pop(frame((2.02, 0.12, 4.56), (0, 0, 14)))
+    P.pop(frame((2.02, 0.12, 4.68), (0, 0, -75)) @ Matrix.Scale(1.5, 4))
 
 
 def build_main(P):
