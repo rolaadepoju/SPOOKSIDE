@@ -1,17 +1,17 @@
-"""Gargoyle blockout review renders (background Blender only; never saves the blend).
+"""Gargoyle review renders (background Blender only; never saves the blend).
 
-  blender -b --factory-startup --python tools/blender/gargoyle/review_gargoyle.py -- concept
-  blender -b --factory-startup --python tools/blender/gargoyle/review_gargoyle.py -- full <A|B|C>
+  blender -b --factory-startup --python tools/blender/gargoyle/review_gargoyle.py -- blockout
+  blender -b --factory-startup --python tools/blender/gargoyle/review_gargoyle.py -- final
 
-Opens art/blender/monsters/gargoyle/explore/SS_Gargoyle_Blockout.blend (built by blockout_gargoyle.py) and
-writes to docs/art/gargoyle/review/blockout/:
-  concept:  concept_lineup_front.png (the shipped five + A/B/C as flat black), concept_silhouettes.png
-            (front / 3/4 / side per variant) and concept_shaded_34.png (pipeline step 1).
-  full <V>: the chosen variant alone (steps 3-4): silhouettes_64px.png (+ _x4, + silhouettes_big.png) in the
-            polish_review `sil` method (Ghost, Werewolf, Witch, Skeleton, Vampire, Gargoyle), the family shelf
-            (shelf_textured.png night, shelf_textured_studio.png; the review_final.py camera), silhouette_views.png,
-            shaded_front / _34 / _side / _back.png, Hero Pumpkin carry_front / _side / _34.png with the gap
-            written on the image, and contact_sheet.png.
+blockout: opens art/blender/monsters/gargoyle/explore/SS_Gargoyle_Blockout.blend, writes docs/art/gargoyle/review/blockout/.
+final:    opens art/blender/monsters/gargoyle/default/SS_Gargoyle_Mesh.blend (textured), writes
+          docs/art/gargoyle/review/final/.
+Both write: silhouettes_64px.png (+ _x4, + silhouettes_big.png) in the polish_review `sil` method (Ghost, Werewolf,
+Witch, Skeleton, Vampire, Gargoyle), the family shelf (shelf_textured.png night, shelf_textured_studio.png; the
+review_final.py camera), silhouette_views.png, shaded_front / _34 / _side / _back.png, Hero Pumpkin carry_front /
+_side / _34.png with the gap written on the image (gap measured with the monster at the origin, arms down; the carry
+shots swing the arms up with a bone-free rotation, see blockout_gargoyle.arm_pose_point), and contact_sheet.png.
+final also writes head_compare.png (Werewolf, Vampire and Gargoyle heads at one camera size).
 Helpers come from tools/blender/vampire (review_vampire, review_vampire_r5.load_ref), never rewritten here.
 """
 
@@ -25,31 +25,23 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-MODE = argv[0] if argv else "concept"
-VARIANT = argv[1] if len(argv) > 1 else "A"
+MODE = argv[0] if argv else "blockout"
 sys.argv = [sys.argv[0]]  # keep review_vampire_r5's module-level argv parse neutral
 sys.path.insert(0, os.path.join(REPO, "tools", "blender", "vampire"))
+sys.path.insert(0, HERE)
+import blockout_gargoyle as bg  # noqa: E402
 import review_vampire as rv  # noqa: E402
 import review_vampire_r5 as rr5  # noqa: E402
 
-BLEND_IN = os.path.join(REPO, "art", "blender", "monsters", "gargoyle", "explore", "SS_Gargoyle_Blockout.blend")
-OUT = os.path.join(REPO, "docs", "art", "gargoyle", "review", "blockout")
+BLEND_BLOCKOUT = os.path.join(REPO, "art", "blender", "monsters", "gargoyle", "explore", "SS_Gargoyle_Blockout.blend")
+BLEND_FINAL = os.path.join(REPO, "art", "blender", "monsters", "gargoyle", "default", "SS_Gargoyle_Mesh.blend")
 PUMPKIN = os.path.join(REPO, "art", "blender", "objective", "SPK_HeroPumpkin_v2.blend")
 NAMES = ["Ghost", "Werewolf", "Witch", "Skeleton", "Vampire"]
-VARIANTS = ["A", "B", "C"]
 CARRY = rv.CARRY
 RADIUS = 1.25
 scene = None
-
-
-def variant_roots():
-    out = {}
-    for v in VARIANTS:
-        out[v] = next(
-            o for o in bpy.data.objects
-            if o.type == "EMPTY" and o.parent is None and o.name.startswith(f"SS_Gargoyle_{v}_")
-        )
-    return out
+OUT = ""
+SHADE = "MATERIAL"  # "TEXTURE" for the final
 
 
 def world_verts(root):
@@ -82,9 +74,11 @@ def measure(root, name):
     vs = world_verts(root)
     lo_z, hi_z = min(v.z for v in vs), max(v.z for v in vs)
     near, where = min(((v - CARRY).length, v) for v in vs)
+    tris = sum(sum(len(p.vertices) - 2 for p in c.data.polygons) for c in root.children)
     print(
         f"MEASURE {name} total {hi_z - lo_z:.2f} top {hi_z:.2f} width {max(v.x for v in vs) - min(v.x for v in vs):.2f} "
-        f"front {min(v.y for v in vs):.2f} carryGap {near - RADIUS:.2f} nearest ({where.x:.2f},{where.y:.2f},{where.z:.2f})"
+        f"front {min(v.y for v in vs):.2f} tris {tris} carryGap {near - RADIUS:.2f} "
+        f"nearest ({where.x:.2f},{where.y:.2f},{where.z:.2f})"
     )
     return near - RADIUS, where
 
@@ -98,9 +92,6 @@ def place_pumpkin():
     for o in objs:
         scene.collection.objects.link(o)
     bpy.context.view_layer.update()
-    for o in objs:
-        t = o.matrix_world.translation
-        print(f"PUMPKIN {o.name} {o.type} parent={o.parent.name if o.parent else None} at ({t.x:.2f},{t.y:.2f},{t.z:.2f}) scale {tuple(round(s, 2) for s in o.scale)}")
     meshes = [o for o in objs if o.type == "MESH"]
     for o in objs:
         if o.type != "MESH":
@@ -112,7 +103,6 @@ def place_pumpkin():
     r = (hi.x - lo.x) / 2
     centre = (lo + hi) / 2
     k = RADIUS / r
-    print(f"PUMPKIN body radius {r:.3f} centre ({centre.x:.2f},{centre.y:.2f},{centre.z:.2f}) scale x{k:.3f}")
     root = bpy.data.objects.new("PREVIEW_PumpkinRoot", None)
     scene.collection.objects.link(root)
     root.location = CARRY
@@ -132,64 +122,59 @@ def pumpkin_visible(meshes, on):
         o.hide_render = o.hide_viewport = not on
 
 
+def final_root():
+    body = bpy.data.objects["SS_Gargoyle_Default_Body"]
+    eyes = bpy.data.objects["SS_Gargoyle_Default_Eyes"]
+    root = bpy.data.objects.new("GARG_ROOT", None)
+    scene.collection.objects.link(root)
+    for o in (body, eyes):
+        o.parent = root
+    return root
+
+
+def final_carry_root(root):
+    """The carry-check copy: the arm vertex groups swung up (bone-free), eyes shared."""
+    body = bpy.data.objects["SS_Gargoyle_Default_Body"]
+    me = body.data.copy()
+    names = {vg.index: vg.name for vg in body.vertex_groups}
+    for v in me.vertices:
+        if not v.groups:
+            continue
+        g = max(v.groups, key=lambda e: e.weight)
+        nm = names[g.group]
+        if "arm" in nm:
+            v.co = bg.arm_pose_point(v.co, 1 if nm.endswith("+") else -1)
+    cr = bpy.data.objects.new("GARG_CARRY_ROOT", None)
+    scene.collection.objects.link(cr)
+    bo = bpy.data.objects.new("GARG_CARRY_Body", me)
+    scene.collection.objects.link(bo)
+    bo.parent = cr
+    eo = bpy.data.objects["SS_Gargoyle_Default_Eyes"].copy()
+    scene.collection.objects.link(eo)
+    eo.parent = cr
+    return cr
+
+
+def textured():
+    scene.display.shading.color_type = SHADE
+
+
 # ---------------------------------------------------------------------------------------------------------------
 
 
-def concept(roots):
-    refs = {m: rr5.load_ref(m)[0] for m in NAMES}
-    allr = dict(refs)
-    for v in VARIANTS:
-        allr[v] = roots[v]
-    order = NAMES + VARIANTS
-    width = place(allr, order, 6.6)
-    for i, name in enumerate(order):
-        rv.label({"A": "A Perch", "B": "B Cowl", "C": "C Low fold"}.get(name, name), (i - (len(order) - 1) / 2) * 6.6)
-    rv.ground_strip(width)
-    rv.camera((0, -80, 2.9), (0, 0, 2.9), ortho=width)
-    rv.setup(3200, int(3200 * 11.0 / width), "silhouette")
-    rv.render(os.path.join(OUT, "concept_lineup_front.png"))
-    clear_labels()
-    for m in NAMES:
-        rv.show(refs[m], False)
-    sil, shaded = [], []
-    for v in VARIANTS:
-        for vv in VARIANTS:
-            rv.show(roots[vv], vv == v)
-        roots[v].location = (0, 0, 0)
-        measure(roots[v], f"Gargoyle {v}")
-        for tag, yaw in (("front", 0), ("34", -35), ("side", -90)):
-            roots[v].rotation_euler = (0, 0, math.radians(yaw))
-            rv.camera((0, -60, 3.0), (0, 0, 3.0), ortho=8.4)
-            rv.setup(520, 640, "silhouette")
-            p = os.path.join(OUT, f"_c_{v}_{tag}.png")
-            rv.render(p)
-            sil.append(p)
-        roots[v].rotation_euler = (0, 0, math.radians(-35))
-        rv.camera((0, -60, 3.1), (0, 0, 3.1), ortho=8.6)
-        rv.setup(700, 860, "shaded")
-        p = os.path.join(OUT, f"_s_{v}.png")
-        rv.render(p)
-        shaded.append(p)
-    rv.tile(sil, os.path.join(OUT, "concept_silhouettes.png"), 3)
-    rv.tile(shaded, os.path.join(OUT, "concept_shaded_34.png"), 3)
-    for p in sil + shaded:
-        os.remove(p)
-
-
-def full(roots, v):
-    g = roots[v]
-    for vv in VARIANTS:
-        rv.show(roots[vv], vv == v)
+def run(g, carry_root):
+    rv.show(g, True)
+    rv.show(carry_root, False)
     g.location = (0, 0, 0)
     g.rotation_euler = (0, 0, 0)
     refs = {m: rr5.load_ref(m)[0] for m in NAMES}
-    gap, where = measure(g, f"Gargoyle {v}")
+    gap, where = measure(g, "Gargoyle")
     order = NAMES + ["Gargoyle"]
     allr = dict(refs)
     allr["Gargoyle"] = g
 
     # ---- 64 px silhouette lineup (polish_review `sil` method, six figures) ----
-    width = place(allr, order, 5.6)
+    width = place(allr, order, 6.2)
     rv.camera((0, -60, 3.4), (0, 0, 3.4), ortho=width)
     w64 = int(round(width * 64 / 6.6))
     rv.setup(w64, int(round(w64 * 80 / 256)), "silhouette")
@@ -197,82 +182,126 @@ def full(roots, v):
     rv.render(p)
     rv.upscale_nearest(p, os.path.join(OUT, "silhouettes_64px_x4.png"), 4)
     for i, name in enumerate(order):
-        rv.label(name, (i - (len(order) - 1) / 2) * 5.6, z=-1.0, size=0.5)
+        rv.label(name, (i - (len(order) - 1) / 2) * 6.2, z=-1.0, size=0.5)
     rv.setup(2160, 675, "silhouette")
     rv.render(os.path.join(OUT, "silhouettes_big.png"))
     clear_labels()
 
     # ---- family shelf: the review_final.py camera, scale and lighting ----
-    place(allr, order, 5.6, yaw=-20)
+    place(allr, order, 6.2, yaw=-20)
     rv.camera((0, -60, 3.4), (0, 0, 3.4), ortho=width)
     for tag, mode in (("shelf_textured", "night"), ("shelf_textured_studio", "studio")):
         rv.setup(2400, 700, mode)
         scene.display.shading.color_type = "TEXTURE"
         rv.render(os.path.join(OUT, tag + ".png"))
 
+    # ---- head close-ups at one camera size (final only) ----
+    if MODE == "final":
+        crops = []
+        for name, obj, zc in (
+            ("Werewolf", refs["Werewolf"], 4.0),
+            ("Vampire", refs["Vampire"], 5.1),
+            ("Gargoyle", g, 4.3),
+        ):
+            for r in list(allr.values()):
+                r.location = (0, 0, 0)
+                r.rotation_euler = (0, 0, 0)
+                rv.show(r, r is obj)
+            rv.camera((0, -60, zc), (0, 0, zc), ortho=4.6)
+            rv.setup(700, 700, "night")
+            scene.display.shading.color_type = "TEXTURE"
+            pp = os.path.join(OUT, f"_h_{name}.png")
+            rv.render(pp)
+            crops.append(pp)
+        rv.tile(crops, os.path.join(OUT, "head_compare.png"), 3)
+        for pp in crops:
+            os.remove(pp)
+
     # ---- the gargoyle alone: silhouette views and shaded views ----
     for m in NAMES:
         rv.show(refs[m], False)
+    rv.show(g, True)
     g.location = (0, 0, 0)
     sil = []
     for tag, yaw in (("front", 0), ("34", -35), ("side", -90), ("back", 180)):
         g.rotation_euler = (0, 0, math.radians(yaw))
-        rv.camera((0, -60, 3.0), (0, 0, 3.0), ortho=8.4)
+        rv.camera((0, -60, 3.2), (0, 0, 3.2), ortho=8.8)
         rv.setup(520, 640, "silhouette")
-        p = os.path.join(OUT, f"_sil_{tag}.png")
-        rv.render(p)
-        sil.append(p)
+        pp = os.path.join(OUT, f"_sil_{tag}.png")
+        rv.render(pp)
+        sil.append(pp)
     rv.tile(sil, os.path.join(OUT, "silhouette_views.png"), 4)
-    for p in sil:
-        os.remove(p)
+    for pp in sil:
+        os.remove(pp)
     tiles = []
     for tag, yaw in (("shaded_front", 0), ("shaded_34", -35), ("shaded_side", -90), ("shaded_back", 180)):
         g.rotation_euler = (0, 0, math.radians(yaw))
-        rv.camera((0, -60, 3.1), (0, 0, 3.1), ortho=8.6)
+        rv.camera((0, -60, 3.3), (0, 0, 3.3), ortho=9.0)
         rv.setup(700, 860, "shaded")
-        p = os.path.join(OUT, f"{tag}.png")
-        rv.render(p)
-        tiles.append(p)
+        scene.display.shading.color_type = SHADE
+        pp = os.path.join(OUT, f"{tag}.png")
+        rv.render(pp)
+        tiles.append(pp)
 
     # ---- Hero Pumpkin carry: the real pumpkin at rv.CARRY, radius 1.25, gap printed ----
-    g.rotation_euler = (0, 0, 0)
+    rv.show(g, False)
+    rv.show(carry_root, True)
+    carry_root.location = (0, 0, 0)
+    carry_root.rotation_euler = (0, 0, 0)
     proot, pmeshes = place_pumpkin()
-    note = f"carry gap {gap:.2f} studs (rule >= 0.50)   nearest vertex ({where.x:.1f}, {where.y:.1f}, {where.z:.1f})"
+    cgap, cwhere = measure(carry_root, "Gargoyle arms-up")
+    note = (
+        f"carry gap {gap:.2f} studs (rule >= 0.50), measured at rest   arms-up check pose gap {cgap:.2f}"
+    )
     print("CARRY", note)
-    for tag, cam, rot in (("carry_front", (0, -60, 5.2), 0), ("carry_side", (60, 0, 5.2), 90), ("carry_34", (34, -50, 5.2), 34)):
-        rv.camera(cam, (0, 0, 5.2), ortho=13.0)
+    for tag, cam, rot in (
+        ("carry_front", (0, -60, 5.4), 0),
+        ("carry_side", (60, 0, 5.4), 90),
+        ("carry_34", (34, -50, 5.4), 34),
+    ):
+        rv.camera(cam, (0, 0, 5.4), ortho=13.6)
         rv.setup(700, 860, "night")
-        scene.display.shading.color_type = "TEXTURE"
-        lb = dark_label(note, 0, -0.7, 0.34, rot)
-        p = os.path.join(OUT, f"{tag}.png")
-        rv.render(p)
+        scene.display.shading.color_type = SHADE
+        lb = dark_label(note, 0, -0.9, 0.3, rot)
+        pp = os.path.join(OUT, f"{tag}.png")
+        rv.render(pp)
         bpy.data.objects.remove(lb, do_unlink=True)
-        tiles.append(p)
+        tiles.append(pp)
     pumpkin_visible(pmeshes, False)
+    rv.show(carry_root, False)
+    rv.show(g, True)
+    g.rotation_euler = (0, 0, 0)
 
     # ---- contact sheet: shaded 4, carry 3, silhouette front ----
-    rv.camera((0, -60, 3.1), (0, 0, 3.1), ortho=8.6)
+    rv.camera((0, -60, 3.3), (0, 0, 3.3), ortho=9.0)
     rv.setup(700, 860, "silhouette")
-    p = os.path.join(OUT, "_sil_front_sheet.png")
-    rv.render(p)
-    tiles.append(p)
+    pp = os.path.join(OUT, "_sil_front_sheet.png")
+    rv.render(pp)
+    tiles.append(pp)
     rv.tile(tiles, os.path.join(OUT, "contact_sheet.png"), 4)
-    os.remove(p)
+    os.remove(pp)
 
 
 def main():
-    global scene
+    global scene, OUT, SHADE
     rv.require_background()
-    os.makedirs(OUT, exist_ok=True)
-    bpy.ops.wm.open_mainfile(filepath=BLEND_IN)
-    scene = bpy.context.scene
-    roots = variant_roots()
-    if MODE == "concept":
-        concept(roots)
-    elif MODE == "full":
-        full(roots, VARIANT)
+    if MODE == "blockout":
+        OUT = os.path.join(REPO, "docs", "art", "gargoyle", "review", "blockout")
+        bpy.ops.wm.open_mainfile(filepath=BLEND_BLOCKOUT)
+        scene = bpy.context.scene
+        g = next(o for o in bpy.data.objects if o.name == "SS_Gargoyle_A_Perch")
+        carry_root = bg.build_blockout(carry=True, name="SS_Gargoyle_A_Carry")
+    elif MODE == "final":
+        OUT = os.path.join(REPO, "docs", "art", "gargoyle", "review", "final")
+        SHADE = "TEXTURE"
+        bpy.ops.wm.open_mainfile(filepath=BLEND_FINAL)
+        scene = bpy.context.scene
+        g = final_root()
+        carry_root = final_carry_root(g)
     else:
         raise SystemExit(f"unknown mode {MODE}")
+    os.makedirs(OUT, exist_ok=True)
+    run(g, carry_root)
 
 
 if __name__ == "__main__":
