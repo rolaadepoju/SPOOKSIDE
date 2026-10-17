@@ -1,0 +1,6 @@
+C_SlumpedStack
+height 6.61 (z -0.02..6.60)
+width 5.92 (x -3.00..2.92)
+front -1.68 back 2.24
+blockout tris 19776
+carry: nearest vertex 2.55, gap 1.30 (rule >= 0.5) at (-0.17, -0.23, 6.49)
