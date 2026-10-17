@@ -1,6 +1,6 @@
 Final
 height 6.91 (z 0.00..6.91)
-width 6.16 (x -3.16..3.00)
-front -1.67 back 2.16
-blockout tris 6174
-carry: nearest vertex 3.11, gap 1.86 (rule >= 0.5) at (-0.83, -0.43, 5.89)
+width 7.75 (x -3.85..3.89)
+front -1.81 back 2.67
+blockout tris 6272
+carry: nearest vertex 3.11, gap 1.86 (rule >= 0.5) at (-0.98, -0.41, 5.95)

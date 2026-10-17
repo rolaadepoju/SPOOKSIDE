@@ -82,7 +82,9 @@ def paint_attributes(me):
     f = ss.feature_masks(co, nr)
     n = len(co)
     set_color_attr(me, "mask", np.stack([f["mouth"], f["socket"], f["button"], f["glint"]], axis=1))
-    set_color_attr(me, "mask2", np.stack([f["holes"], f["rim"], np.zeros(n), np.ones(n)], axis=1))
+    thin = ss.thinness(co)
+    set_color_attr(me, "mask2", np.stack([f["holes"], f["rim"], thin, f["streak"]], axis=1))
+    set_color_attr(me, "mask3", np.stack([f["haze"], f["bounce"], np.zeros(n), np.ones(n)], axis=1))
 
 
 def hi_material():
@@ -103,49 +105,50 @@ def hi_material():
     nt.links.new(geo.outputs["Normal"], nsep.inputs[0])
     nx, ny, nz = nsep.outputs
     pt = geo.outputs["Pointiness"]
-    # painted gradient: a deep core low and toward the back, lighter goo high and in front
-    base = g.mix(lin("#10454F"), lin("#2B9790"), g.smooth(z, 0.2, 5.2))
-    base = g.mix(base, lin("#3FB5A6"), g.math("MULTIPLY", g.smooth(g.math("MULTIPLY", ny, -1.0), 0.2, 0.9), 0.35))
-    # internal value shapes: broad darker blobs sitting inside the goo (low frequency, hand-painted feel)
+    m1 = g.node("ShaderNodeAttribute", attribute_name="mask")
+    m2 = g.node("ShaderNodeAttribute", attribute_name="mask2")
+    m3 = g.node("ShaderNodeAttribute", attribute_name="mask3")
+    s1, s2, s3 = (g.node("ShaderNodeSeparateColor") for _ in range(3))
+    nt.links.new(m1.outputs["Color"], s1.inputs[0])
+    nt.links.new(m2.outputs["Color"], s2.inputs[0])
+    nt.links.new(m3.outputs["Color"], s3.inputs[0])
+    mouth, socket, button = s1.outputs[0], s1.outputs[1], s1.outputs[2]
+    glint = m1.outputs["Alpha"]
+    holes, rim, thin = s2.outputs[0], s2.outputs[1], s2.outputs[2]
+    streak = m2.outputs["Alpha"]
+    haze, bounce = s3.outputs[0], s3.outputs[1]
+    # goo: deep dark teal core where thick, lighter saturated aqua where thin (drips, curl tip, nubs, puddle edge)
+    core = g.mix(lin("#0A3640"), lin("#16706F"), g.smooth(z, 0.3, 5.0))
+    base = g.mix(core, lin("#2FD6C0"), g.math("MULTIPLY", g.smooth(thin, 0.0, 0.85), 0.9))
+    # internal value shapes: broad darker blobs sitting inside the thick goo
     n1 = g.node("ShaderNodeTexNoise", noise_dimensions="3D")
     n1.inputs["Scale"].default_value = 1.1
     n1.inputs["Detail"].default_value = 0.0
     nt.links.new(tc.outputs["Object"], n1.inputs["Vector"])
     blob = g.smooth(n1.outputs["Fac"], 0.46, 0.62)
-    base = g.mix(base, (0.62, 0.84, 0.9), g.math("MULTIPLY", blob, 0.7), "MULTIPLY")
-    # cavity and rim light from pointiness
+    base = g.mix(base, (0.7, 0.85, 0.9), g.math("MULTIPLY", blob, g.math("SUBTRACT", 1.0, thin)), "MULTIPLY")
+    # cavity, then a lighter painted rim band on the surfaces that face away from the front camera (sides and top)
     cavity = g.smooth(pt, 0.5, 0.33)
-    shade = g.mix(base, lin("#0A2E3A"), g.math("MULTIPLY", cavity, 0.5))
-    ridge = g.smooth(pt, 0.56, 0.82)
-    shade = g.mix(shade, lin("#7FE8CF"), g.math("MULTIPLY", ridge, 0.32))
-    top = g.math("MULTIPLY", g.smooth(nz, 0.3, 0.95), 0.4)
-    lit = g.mix(shade, (1.35, 1.28, 1.1), top, "MULTIPLY")
-    under = g.math("MULTIPLY", g.smooth(nz, -0.1, -0.9), 0.55)
+    shade = g.mix(base, lin("#06242E"), g.math("MULTIPLY", cavity, 0.55))
+    side = g.smooth(g.math("SUBTRACT", 1.0, g.math("ABSOLUTE", ny)), 0.72, 0.96)
+    rimband = g.math("MULTIPLY", side, 0.6)
+    shade = g.mix(shade, lin("#6BEAD2"), rimband)
+    top = g.math("MULTIPLY", g.smooth(nz, 0.4, 0.95), 0.25)
+    lit = g.mix(shade, (1.3, 1.25, 1.1), top, "MULTIPLY")
+    under = g.math("MULTIPLY", g.smooth(nz, -0.1, -0.9), 0.5)
     lit = g.mix(lit, (0.6, 0.48, 0.85), under, "MULTIPLY")  # plum moonlight on the undersides
-    back = g.math("MULTIPLY", g.smooth(ny, 0.2, 0.9), 0.45)
+    back = g.math("MULTIPLY", g.smooth(ny, 0.2, 0.9), 0.4)
     lit = g.mix(lit, (0.7, 0.58, 0.92), back, "MULTIPLY")
-    # painted highlight shape (a hard-edged glint, not a gradient): the key from the upper left front
-    dot = g.node("ShaderNodeVectorMath", operation="DOT_PRODUCT")
-    nt.links.new(geo.outputs["Normal"], dot.inputs[0])
-    dot.inputs[1].default_value = Vector((-0.45, -0.55, 0.7)).normalized()
-    spec = g.smooth(dot.outputs["Value"], 0.85, 0.93)
-    lit = g.mix(lit, lin("#BDF7E8"), g.math("MULTIPLY", spec, 0.55))
-    # the carved face and the embedded button, from the painted vertex masks
-    m1 = g.node("ShaderNodeAttribute", attribute_name="mask")
-    m2 = g.node("ShaderNodeAttribute", attribute_name="mask2")
-    s1 = g.node("ShaderNodeSeparateColor")
-    s2 = g.node("ShaderNodeSeparateColor")
-    nt.links.new(m1.outputs["Color"], s1.inputs[0])
-    nt.links.new(m2.outputs["Color"], s2.inputs[0])
-    mouth, socket, button = s1.outputs[0], s1.outputs[1], s1.outputs[2]
-    glint = m1.outputs["Alpha"]
-    holes, rim = s2.outputs[0], s2.outputs[1]
+    # the carved face, a faint warm amber bounce under the eyes, the button under a soft haze, painted streaks
+    lit = g.mix(lit, lin("#FF9A3C"), g.math("MULTIPLY", bounce, 0.2))
     lit = g.mix(lit, lin("#16243A"), g.math("MULTIPLY", socket, 0.95))
     lit = g.mix(lit, lin("#1D0B28"), mouth)
-    lit = g.mix(lit, lin("#FFB347"), g.math("MULTIPLY", glint, 1.0))
-    lit = g.mix(lit, lin("#5A3470"), button)
-    lit = g.mix(lit, lin("#E7B04A"), g.math("MULTIPLY", rim, 0.9))
-    lit = g.mix(lit, lin("#1D0B28"), holes)
+    lit = g.mix(lit, lin("#FFB347"), glint)
+    lit = g.mix(lit, lin("#4A2A63"), g.math("MULTIPLY", button, 1.0))
+    lit = g.mix(lit, lin("#C98A3E"), g.math("MULTIPLY", rim, 0.6))
+    lit = g.mix(lit, lin("#241032"), g.math("MULTIPLY", holes, 0.8))
+    lit = g.mix(lit, lin("#58D3BF"), g.math("MULTIPLY", haze, 0.22))  # the button looks submerged under lighter goo
+    lit = g.mix(lit, lin("#E4FFF6"), g.math("MULTIPLY", streak, 0.92))  # crisp vinyl-toy streaks
     nt.links.new(lit, emit.inputs["Color"])
     return mat
 
@@ -304,7 +307,7 @@ def main():
     color = np.concatenate([np.clip(rgb, 0, 1), np.ones_like(color[..., :1])], axis=-1)
     color_img = save_png("SS_Slime_Default_Color", color, 1024)
     # wet-vinyl roughness: glossy goo, a touch rougher in the dark painted face
-    rough = np.full((512, 512, 4), 0.38, dtype=np.float32)
+    rough = np.full((512, 512, 4), 0.2, dtype=np.float32)
     rough[..., 3] = 1.0
     rough_img = save_png("SS_Slime_Default_Roughness", rough, 512, linear=True)
     # eyes: ember amber plates, lighter toward the front-top (carved light), baked flat from the low mesh

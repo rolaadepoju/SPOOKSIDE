@@ -90,22 +90,21 @@ def load_pumpkin():
 
 
 def carry_arms(slime):
-    """Review-only: both goo arms raised to the pumpkin's sides (a simple stand-in pose for the held check)."""
+    """Review-only: two thick tapered goo tendrils rise from the shoulders and cup the pumpkin (a stand-in pose)."""
     bm = bmesh.new()
     for s in (1.0, -1.0):
-        pts = [(s * 1.9, -0.6, 3.3), (s * 2.05, -1.0, 5.2), (s * 1.8, -1.45, 7.2), (s * 1.3, -1.5, 8.3)]
-        bo.chain(bm, pts, 0.85, 0.55, step=0.12)
-        bo.ellipsoid(bm, pts[-1], (0.62, 0.58, 0.6), segs=14, rings=8)
+        pts = [(s * 1.9, -0.6, 3.0), (s * 2.75, -0.9, 4.6), (s * 2.7, -1.3, 6.5), (s * 2.0, -1.5, 7.7), (s * 1.0, -1.5, 8.05)]
+        bo.chain(bm, pts, 1.0, 0.5, step=0.08)
+        bo.ellipsoid(bm, (s * 0.95, -1.5, 8.0), (0.75, 0.65, 0.5), segs=14, rings=8)  # the cupping palm
     me = bpy.data.meshes.new("PREVIEW_carry_arms")
     bm.to_mesh(me)
     bm.free()
-    for p in me.polygons:
-        p.use_smooth = True
-    mat = bpy.data.materials.new("PREVIEW_arm")
-    mat.diffuse_color = (0.05, 0.3, 0.28, 1.0)
-    me.materials.append(mat)
     ob = bpy.data.objects.new("PREVIEW_carry_arms", me)
     bpy.context.scene.collection.objects.link(ob)
+    bo.remesh_goo(ob, 0.09, 6, 10**9)
+    mat = bpy.data.materials.new("PREVIEW_arm")
+    mat.diffuse_color = (0.05, 0.3, 0.28, 1.0)
+    ob.data.materials.append(mat)
     return ob
 
 

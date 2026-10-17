@@ -26,17 +26,18 @@ ellipsoid, chain, drip, arm, puddle = bo.ellipsoid, bo.chain, bo.drip, bo.arm, b
 
 NAME = "D_MeltLean"
 MASSES = {
-    "puddle": ((0.2, 0.15, 0.4), (2.4, 1.85, 0.45)),
+    "puddle": ((0.2, 0.15, 0.4), (2.8, 2.0, 0.45)),
     "torso": ((0.1, 0.0, 2.1), (2.2, 1.7, 1.4)),
     "head": ((-0.9, 0.0, 4.3), (2.0, 1.5, 1.4)),
 }
 # (z, cx, cy, rx, ry, rz): the spine of the single leaning teardrop, widest at the belly / lower head
 SPINE = [
-    (0.8, 0.2, 0.1, 2.05, 1.7, 0.95),
-    (1.8, 0.1, 0.05, 2.05, 1.65, 1.0),
-    (2.8, -0.2, 0.0, 2.1, 1.6, 1.05),
-    (3.8, -0.6, 0.0, 2.2, 1.55, 1.15),
-    (4.6, -0.95, 0.05, 1.85, 1.4, 0.95),
+    (0.45, 0.2, 0.1, 2.75, 1.9, 0.6),
+    (1.1, 0.25, 0.1, 2.55, 1.85, 0.9),
+    (1.9, 0.1, 0.05, 2.5, 1.75, 1.0),
+    (2.8, -0.25, 0.0, 2.2, 1.6, 1.05),
+    (3.8, -0.6, 0.0, 2.05, 1.55, 1.15),
+    (4.6, -0.95, 0.05, 1.8, 1.4, 0.95),
     (5.25, -1.35, 0.1, 1.2, 1.0, 0.7),
 ]
 # the face (x, z centres projected onto the front surface) and the painted features
@@ -71,33 +72,46 @@ def curl_open(g):
     chain(g, pts, 0.62, 0.2, step=0.1)
 
 
+def teardrop(g, top, bottom, r_top, r_neck, r_bulb):
+    """A drip pulled out of the surface: starts fat inside the mass and tapers (cubic) to a thin neck, ending in a
+    teardrop bulb, so the neck merges smoothly into the surface (no bead stuck on a wall)."""
+    top, bottom = Vector(top), Vector(bottom)
+    n = max(4, int((bottom - top).length / 0.07))
+    for i in range(n + 1):
+        t = i / n
+        r = r_neck + (r_top - r_neck) * (1.0 - t) ** 3
+        ellipsoid(g, top + (bottom - top) * t, (r, r, r), segs=10, rings=6)
+    ellipsoid(g, bottom - Vector((0, 0, r_bulb * 0.15)), (r_bulb, r_bulb, r_bulb * 1.3), segs=16, rings=10)
+
+
 def build_goo_bm():
     g = bmesh.new()
     puddle(
         g,
         *MASSES["puddle"],
-        lobes=[
-            ((-2.4, -0.6, 0.4), (0.65, 0.65, 0.36)),  # lobes that break the puddle edge
-            ((2.35, 0.35, 0.38), (0.65, 0.6, 0.34)),
-            ((-1.6, 1.55, 0.36), (0.8, 0.55, 0.33)),
-            ((1.0, 1.7, 0.34), (0.8, 0.5, 0.3)),
+        lobes=[  # four rounded, uneven lobes reaching out of the skirt
+            ((-2.95, -0.7, 0.42), (0.95, 0.8, 0.38)),
+            ((2.95, 0.25, 0.4), (1.0, 0.75, 0.36)),
+            ((-1.3, 2.0, 0.38), (1.0, 0.7, 0.34)),
+            ((1.3, -1.3, 0.36), (0.85, 0.45, 0.32)),
+            ((0.6, 2.2, 0.34), (0.8, 0.5, 0.3)),
         ],
     )
     spine_beads(g)
-    # the sagging right shoulder melting down into the puddle (a skirt-like slope, no seam)
-    ellipsoid(g, (1.5, -0.05, 2.5), (0.9, 1.1, 0.95), segs=20, rings=12)
-    ellipsoid(g, (1.8, 0.0, 1.5), (0.85, 1.15, 1.0), segs=20, rings=12)
+    # the right shoulder slumps further, melting down into the puddle skirt
+    ellipsoid(g, (1.7, -0.05, 2.45), (1.1, 1.2, 1.0), segs=20, rings=12)
+    ellipsoid(g, (2.15, 0.0, 1.4), (1.05, 1.2, 1.0), segs=20, rings=12)
     # the sagging brow/lip overhang on the tall left side
     ellipsoid(g, (-1.9, -0.3, 3.3), (0.8, 0.9, 0.45), segs=20, rings=12)
     # arms: thick stubby nubs pulled out of the body (right raised + drip, left low and melting)
     arm(g, (1.5, -0.7, 3.0), (2.35, -1.0, 4.1), 0.85, 0.5)
     ellipsoid(g, (2.4, -1.0, 4.15), (0.62, 0.55, 0.55), segs=16, rings=10)
-    drip(g, (2.4, -1.0, 3.8), (2.5, -1.0, 2.95), 0.3, 0.22, 0.38)
     arm(g, (-1.7, -0.8, 2.3), (-2.1, -1.0, 1.35), 0.85, 0.52)
-    # four big drips: lip (two) and the sagging right shoulder, plus the hand drip above
-    drip(g, (-2.3, 0.0, 3.3), (-2.45, 0.0, 2.1), 0.38, 0.26, 0.5)
-    drip(g, (-1.6, -0.9, 3.0), (-1.7, -0.95, 2.25), 0.3, 0.22, 0.38)
-    drip(g, (2.4, 0.3, 2.3), (2.5, 0.3, 1.2), 0.34, 0.24, 0.45)
+    # teardrop drips: lip, cheek, hand, sagging right shoulder
+    teardrop(g, (-2.2, -0.1, 3.6), (-2.6, -0.1, 1.9), 0.85, 0.22, 0.5)
+    teardrop(g, (-1.7, -1.0, 3.5), (-1.95, -1.1, 2.6), 0.7, 0.2, 0.36)
+    teardrop(g, (2.4, -1.0, 3.9), (2.55, -1.0, 2.8), 0.6, 0.2, 0.4)
+    teardrop(g, (2.5, 0.3, 2.7), (2.9, 0.3, 1.2), 0.9, 0.24, 0.5)
     curl_open(g)
     return g
 
@@ -186,7 +200,44 @@ def feature_masks(co, nrm):
         "holes": holes * front * button,
         "rim": rim * front,
     }
+    # crisp curved specular streaks on the upper mass (vinyl-toy highlights) as arcs of circles in the front plane
+    def arc(cx, cz, rad, a0, a1, w0, w1):
+        dx, dz = x - cx, z - cz
+        ang = np.degrees(np.arctan2(dz, dx))
+        t = np.clip((ang - a0) / (a1 - a0), 0.0, 1.0)
+        width = w0 + (w1 - w0) * np.sin(t * math.pi)
+        inside = (ang >= a0) & (ang <= a1)
+        d = width * 0.5 - np.abs(np.sqrt(dx * dx + dz * dz) - rad)
+        return _soft(d, 0.025) * inside
+
+    streak = np.maximum(arc(-0.55, 3.9, 1.95, 112, 162, 0.04, 0.2), arc(-0.55, 3.9, 1.95, 100, 107, 0.05, 0.1))
+    out["streak"] = streak * front
+    bx2, bz2, _ = BUTTON
+    out["haze"] = _soft(0.55 - np.sqrt((x - bx2) ** 2 + (z - bz2) ** 2), 0.3) * front
+    bounce = np.zeros_like(x)
+    for ex, ez, rx, rz in (EYE_BIG, EYE_SMALL):
+        bounce = np.maximum(bounce, _soft(_ellipse_in(x, z, ex, ez - rz * 1.45, rx * 1.1, rz * 0.5) * rz * 0.5, 0.08))
+    out["bounce"] = bounce * front * (1.0 - mouth)
     return out
+
+
+def thinness(co):
+    """0 where the goo is thick (the main mass), toward 1 in thin parts: drips, arms, curl, puddle edge and lobes."""
+    d = np.full(len(co), 9.0)
+    beads = []
+    for (za, *ka), (zb, *kb) in zip(SPINE, SPINE[1:]):
+        for t in np.linspace(0, 1, 6, endpoint=False):
+            c = [ka[j] + (kb[j] - ka[j]) * t for j in range(5)]
+            beads.append(((c[0], c[1], za + (zb - za) * t), (c[2], c[3], c[4])))
+    beads += [((1.7, -0.05, 2.45), (1.1, 1.2, 1.0)), ((2.15, 0.0, 1.4), (1.05, 1.2, 1.0)), ((-1.9, -0.3, 3.3), (0.8, 0.9, 0.45))]
+    for c, r in beads:
+        nd = np.sqrt(((co[:, 0] - c[0]) / r[0]) ** 2 + ((co[:, 1] - c[1]) / r[1]) ** 2 + ((co[:, 2] - c[2]) / r[2]) ** 2)
+        d = np.minimum(d, nd)
+    thin = np.clip((d - 1.12) / 0.4, 0.0, 1.0)
+    pc, pr = MASSES["puddle"]
+    rn = np.sqrt(((co[:, 0] - pc[0]) / pr[0]) ** 2 + ((co[:, 1] - pc[1]) / pr[1]) ** 2)
+    edge = np.clip((rn - 0.85) / 0.25, 0.0, 1.0) * np.clip((1.0 - co[:, 2]) / 0.4, 0.0, 1.0)
+    return np.maximum(thin, edge)
 
 
 def mesh_arrays(me, faces=False):
