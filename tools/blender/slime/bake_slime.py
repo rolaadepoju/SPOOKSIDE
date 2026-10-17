@@ -128,8 +128,8 @@ def hi_material():
     dot = g.node("ShaderNodeVectorMath", operation="DOT_PRODUCT")
     nt.links.new(geo.outputs["Normal"], dot.inputs[0])
     dot.inputs[1].default_value = Vector((-0.45, -0.55, 0.7)).normalized()
-    spec = g.smooth(dot.outputs["Value"], 0.86, 0.905)
-    lit = g.mix(lit, lin("#BDF7E8"), g.math("MULTIPLY", spec, 0.7))
+    spec = g.smooth(dot.outputs["Value"], 0.85, 0.93)
+    lit = g.mix(lit, lin("#BDF7E8"), g.math("MULTIPLY", spec, 0.55))
     # the carved face and the embedded button, from the painted vertex masks
     m1 = g.node("ShaderNodeAttribute", attribute_name="mask")
     m2 = g.node("ShaderNodeAttribute", attribute_name="mask2")
@@ -274,7 +274,7 @@ def main():
     os.makedirs(os.path.dirname(BLEND_OUT), exist_ok=True)
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
-    hi = ss.make_goo(voxel=0.06, smooth_iters=6, name="SS_Slime_HiRes")
+    hi = ss.make_goo(voxel=0.06, smooth_iters=12, name="SS_Slime_HiRes")
     print("HI tris", sum(len(p.vertices) - 2 for p in hi.data.polygons))
     eyes = ss.eye_object(hi, name=EYES)
     paint_attributes(hi.data)
