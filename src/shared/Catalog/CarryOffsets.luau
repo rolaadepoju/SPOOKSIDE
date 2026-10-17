@@ -1,0 +1,40 @@
+--!strict
+-- Per-monster carry drop (docs/art/launch-monsters/CARRY_SOCKET_PLAN.md, owner decision 2026-10-17).
+--
+-- The universal carry point (Gameplay/Config.CARRY_OFFSET) is unchanged. A squat monster whose
+-- arms cannot reach it carries the pumpkin this many studs LOWER, straight down in
+-- HumanoidRootPart space. It is gameplay data keyed by monster id, never by skin (skins can't
+-- move gameplay sockets, rig contract §7). A monster that is not listed drops 0, so the original
+-- roster keeps its carry exactly as it was.
+--
+-- Values come from the Blender carry tests at the runtime carry point
+-- (docs/art/launch-monsters/carry_offsets/RESULTS.md): the smallest drop that gives a clean,
+-- readable two-hand hold.
+
+local MAX_DROP = 1.5
+
+local drops: { [string]: number } = {
+	gargoyle = 1.0, -- PROVISIONAL until carry_offsets/RESULTS.md picks from 0.75 / 1.0 / 1.25
+	slime = 1.0, -- PROVISIONAL until carry_offsets/RESULTS.md picks from 0.75 / 1.0 / 1.25
+}
+
+for id, drop in drops do
+	assert(drop >= 0 and drop <= MAX_DROP, "carry drop out of range for " .. id)
+end
+table.freeze(drops)
+
+local CarryOffsets = {}
+
+CarryOffsets.MAX_DROP = MAX_DROP
+
+-- Studs below the universal carry point for this monster id (0 when not listed).
+function CarryOffsets.dropFor(monsterId: string): number
+	return drops[monsterId] or 0
+end
+
+-- Every listed monster id and its drop (read-only), for validation and tools.
+function CarryOffsets.all(): { [string]: number }
+	return drops
+end
+
+return table.freeze(CarryOffsets)

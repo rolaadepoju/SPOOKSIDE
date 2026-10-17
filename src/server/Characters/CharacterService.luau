@@ -10,6 +10,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local Gameplay = ReplicatedStorage.Shared.Gameplay
+local Actor = require(Gameplay.Actor)
 local GameplayConfig = require(Gameplay.Config)
 local Simulation = require(Gameplay.Simulation)
 
@@ -68,7 +69,7 @@ function CharacterService.prepare(
 	local carry = (root:FindFirstChild(GameplayConfig.CARRY_ATTACHMENT) :: Attachment?)
 		or Instance.new("Attachment")
 	carry.Name = GameplayConfig.CARRY_ATTACHMENT
-	carry.Position = GameplayConfig.CARRY_OFFSET
+	carry.Position = Actor.carryOffsetFor(monster)
 	carry.Parent = root
 	for _, descendant in model:GetDescendants() do
 		if descendant:IsA("BasePart") then

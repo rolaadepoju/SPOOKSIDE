@@ -111,7 +111,7 @@ local function throw(actor: Actor, charge: number, now: number)
 	local look = Actor.cameraLook(actor)
 	detach()
 	local origin = actor.root.Position
-		+ Config.CARRY_OFFSET * 0.7
+		+ Actor.carryOffset(actor) * 0.7
 		+ Actor.flatUnit(look, Vector3.zAxis) * 2
 	obj.part.CFrame = CFrame.new(origin)
 	local speed = mode.THROW_SPEED_MIN + (mode.THROW_SPEED_MAX - mode.THROW_SPEED_MIN) * charge
