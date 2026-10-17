@@ -7,6 +7,7 @@ local CarryOffsets = require(Shared.Catalog.CarryOffsets)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local Actor = require(Shared.Gameplay.Actor)
 local Config = require(Shared.Gameplay.Config)
+local PumpkinVisual = require(Shared.Pumpkin.PumpkinVisual)
 
 local ORIGINAL = { "werewolf", "witch", "ghost", "skeleton", "vampire" }
 
@@ -34,6 +35,18 @@ return {
 			Expect.near(offset.Z, Config.CARRY_OFFSET.Z, 1e-9, id .. " z")
 			Expect.near(offset.Y, Config.CARRY_OFFSET.Y - drop, 1e-9, id .. " y")
 		end
+	end,
+
+	["the visible held pumpkin sits on the rig contract carry point"] = function()
+		-- docs/art/rig-contract.md §7 and tools/blender/validate_skin.py CARRY_POINT_ROOT.
+		local visible = Config.CARRY_OFFSET + Vector3.yAxis * PumpkinVisual.CARRY_LIFT
+		Expect.near(visible.X, 0, 1e-6, "x")
+		Expect.near(visible.Y, 5.5, 1e-6, "up")
+		Expect.near(visible.Z, -1.5, 1e-6, "forward")
+	end,
+
+	["throw and burst keep their pre-reconcile release point"] = function()
+		Expect.equal(Config.RELEASE_OFFSET, Vector3.new(0, 4.5, 0))
 	end,
 
 	["the drop table is read-only"] = function()

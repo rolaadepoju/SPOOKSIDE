@@ -429,7 +429,7 @@ Exact numeric limits are set after the spike.
 
 | Socket | Position | Status |
 |---|---|---|
-| `SS_Carry` | (0, 5.5, −1.5) | Provisional production starting value |
+| `SS_Carry` | (0, 5.5, −1.5) visible pumpkin centre | Canonical. Runtime reconciled 2026-10-17: attachment `Config.CARRY_OFFSET` (0, 5.28, −1.5) + presenter lift 0.22 (was (0, 4.5, 0), 0.78 lower and over the head). Optional per-monster drop: `Catalog/CarryOffsets` (empty) |
 | `SS_Beacon` | Follows `SS_Carry` | Provisional |
 | `SS_Nameplate` | (0, 7.5, 0) | Provisional: above the carried pumpkin's top |
 | `SS_Telegraph` | (0, −3.1924, 0) | Provisional: the ground under the root |

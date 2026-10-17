@@ -89,14 +89,10 @@ function Actor.monsterOf(actor: Actor): string
 	return Actor.monsterOfBody(actor.model)
 end
 
--- Root-space carry point for a monster key: the universal Config.CARRY_OFFSET lowered by the
+-- Root-space carry attachment for a monster key: the canonical Config.CARRY_OFFSET lowered by the
 -- monster's carry drop (Catalog/CarryOffsets; 0 for every monster that is not listed).
 function Actor.carryOffsetFor(monster: string): Vector3
 	return Config.CARRY_OFFSET - Vector3.yAxis * CarryOffsets.dropFor(monster)
-end
-
-function Actor.carryOffset(actor: Actor): Vector3
-	return Actor.carryOffsetFor(Actor.monsterOf(actor))
 end
 
 function Actor.monsterDef(actor: Actor): MonsterCatalog.MonsterDef?

@@ -40,8 +40,15 @@ return table.freeze({
 	ANTI_CHAIN = 0.6,
 	STUCK_GRACE = 1.0,
 
-	-- Carried objective
-	CARRY_OFFSET = Vector3.new(0, 4.5, 0),
+	-- Carried objective. CARRY_OFFSET is the SpikeCarry attachment in HumanoidRootPart space; the
+	-- presenter lifts the held pumpkin by PumpkinVisual.CARRY_LIFT (0.22), so the VISIBLE centre is
+	-- the rig contract carry point (0, 5.5, -1.5) that every monster's art is validated against
+	-- (docs/art/rig-contract.md §7; reconciled 2026-10-17, docs/art/launch-monsters/CARRY_SOCKET_PLAN.md).
+	-- The old greybox value (0, 4.5, 0) put it 0.78 lower and over the head, clipping tall heads.
+	CARRY_OFFSET = Vector3.new(0, 5.28, -1.5),
+	-- Where a released pumpkin starts (burst respawn; the throw origin uses 0.7 of it). Kept at the
+	-- pre-reconcile value so throw and burst gameplay are unchanged.
+	RELEASE_OFFSET = Vector3.new(0, 4.5, 0),
 	CARRY_ATTACHMENT = "SpikeCarry", -- attachment on the root the carried pumpkin locks to
 
 	-- Frozen gameplay body (rig contract): HumanoidDescription.new() values, the ones every

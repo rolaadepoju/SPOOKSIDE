@@ -91,3 +91,22 @@ APPROVE D (0, 5.0, -2.0) / KEEP the contract point and only reconcile the runtim
   -0.03, the Scarecrow -0.20 and the Slime 0.19. The art was validated at the contract point (0, 5.5, -1.5) that the
   runtime does not use. Fixing it means moving the runtime toward the contract point, which changes the original five's
   carry. That is an owner decision, not made here.
+
+## Reconcile (2026-10-17, owner-approved direction)
+
+- **Art contract:** (0, 5.5, -1.5) in HumanoidRootPart space (Y up, -Z forward), identity orientation; Blender (0, -1.5, 8.69) with
+  the HRP 3.1924 above the ground. Source: the character spike (2026-10-07), copied into the rig contract §7 and `validate_skin.py`.
+- **Old runtime:** the `SpikeCarry` attachment on the HRP at `Config.CARRY_OFFSET` (0, 4.5, 0), identity orientation, studs (no scale).
+  A RigidConstraint locks the pumpkin's `Hold` attachment (its ball centre) to it, and `PumpkinPresenter` adds world +Y
+  `PumpkinVisual.CARRY_LIFT` 0.22 (plus the bob). Visible centre (0, 4.72, 0).
+- **Why they differ:** the greybox value (2026-10-07, `greybox/shared/SimConfig.luau`, sized for the default avatar head) was
+  copied into the production `Gameplay/Config` on 2026-10-12 (24bb347). The spike's production value was never wired to runtime.
+- **Canonical chosen:** the art contract. `Config.CARRY_OFFSET` = (0, 5.28, -1.5), so attachment + lift = (0, 5.5, -1.5).
+  Throw and burst keep their old origin via `Config.RELEASE_OFFSET` (0, 4.5, 0). A held pumpkin has collision off and every
+  grab/steal/gust check skips a held pumpkin, so gameplay is unchanged. Spec pins visible = contract.
+- **Regression** (`carry_reconcile/RESULTS.md`, true-size Hero Pumpkin, each monster's real carry pose): the minimum mesh gap at
+  the canonical point is 0.79 (Scarecrow). Vampire 0.00 -> 0.94 and Scarecrow 0.00 -> 0.79. Pumpkin 100% visible from both
+  cameras, 0% of any face hidden. The only failing criteria are pose properties identical at both points (the raw arm
+  stretch metric, and the shipped arms-up carry gestures not touching the pumpkin). They are not placement issues.
+- **Per-monster drops:** NONE (table empty).
+- **Not verified:** Studio (the gameplay camera, the carry clips playing against the new point, the beacon/nameplate).
