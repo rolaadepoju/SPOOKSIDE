@@ -206,14 +206,14 @@ def wings_a(P):
     """A "Perch": folded wings rising behind the shoulders; rounded wrist knobs are the top of the figure."""
     for s in (1, -1):
         ellipsoid(P.wing, (1.5 * s, 0.65, 3.85), (0.45, 0.48, 0.45))  # the wing root knuckle
-        ellipsoid(P.wing, (1.78 * s, 0.6, 4.8), (0.4, 0.62, 1.05), rot=(-8, 10 * s, 0))  # thumb lobe
-        ellipsoid(P.wing, (1.95 * s, 0.55, 5.6), (0.36, 0.42, 0.4))  # rounded wrist knob
+        ellipsoid(P.wing, (1.6 * s, 0.75, 4.5), (0.7, 0.8, 0.95), rot=(-8, 6 * s, 0))  # thumb lobe
+        ellipsoid(P.wing, (1.7 * s, 0.7, 5.25), (0.68, 0.62, 0.5))  # rounded wrist knob
         # the folded fingers: three chunky ridges from the wrist down the back
         tube(P.wing, [(1.9 * s, 0.7, 5.5), (1.7 * s, 1.5, 4.3), (1.35 * s, 2.05, 2.6), (1.2 * s, 2.15, 2.0)], 0.3, 0.13)
         tube(P.wing, [(1.85 * s, 0.75, 5.4), (1.45 * s, 1.7, 3.8), (0.95 * s, 2.1, 2.3)], 0.28, 0.12)
         tube(P.wing, [(1.8 * s, 0.8, 5.3), (1.2 * s, 1.75, 3.5), (0.6 * s, 1.9, 2.4)], 0.26, 0.11)
         ellipsoid(P.wing, (1.3 * s, 1.4, 3.4), (0.42, 0.95, 1.3), rot=(30, 8 * s, 0))  # folded membrane
-    ellipsoid(P.crack, (2.17, 0.5, 5.0), (0.06, 0.06, 0.42), rot=(0, -12, 0))
+    ellipsoid(P.crack, (2.0, 0.2, 4.6), (0.06, 0.06, 0.42), rot=(0, -12, 0))
 
 
 def wings_b(P):
