@@ -32,3 +32,14 @@ FAMILY MATCH yes (painted, plum/teal/amber, same head-to-body language) / UNIQUE
 - Carved forms: boxy bevelled brow shelf, knuckle blocks on the hands, three wing lobes with chunky finger ridges (scalloped trailing edge), coarser primitives with only 2 smoothing passes and smooth-by-angle shading so the large planes read chiselled. Triangle count unchanged (5,336).
 - Moss cap is a four-lump clump with a lighter teal top edge; eyes use the Vampire ember values with a flat-cut (squinted) upper lid.
 - Known weakness: edge chips and speckles are a little heavy on arms and wings in the EEVEE hero; hero eyes read pale under AgX.
+
+## RIG (2026-10-17)
+- **READINESS GATE: FIXED.** The accepted mesh was triangle soup (collapse decimation): no loops across any joint. `retopo_gargoyle.py` runs the hi voxel union through Quadriflow (2,912 quads), shrinkwraps it back to the hi surface, restores the SS_grp_* groups and writes `SS_Gargoyle_Mesh_Rigready.blend`; `bake_rigready.py` re-bakes the same painted look onto new UVs (`art/textures/gargoyle/rigready/`, the accepted Mesh blend and textures are untouched). Before/after: `docs/art/gargoyle/review/rig/topology_before.png`, `topology_after.png`, `look_before.png`, `look_after.png`. Softened by the retopo: wing finger folds (thin slot walls, a few flat strips) and hand knuckle/finger bumps.
+- RIG FILE: `art/blender/monsters/gargoyle/default/SS_Gargoyle_Default.blend` (`rig_gargoyle.py`, poses in `gargoyle_poses.py`).
+- TRIANGLES: 6,160 (body 5,824 + eyes 336).
+- BONES: 20 = 16 contract bones + 4 extra. 7 required sockets.
+- EXTRA X_ BONES: X_Wing_L/R (wing root to knuckle elbow, rigid slab + finger folds), X_WingFold_L/R (knuckle peak). Depth 1 under UpperTorso (poses carry the wing rotation to the helper). Wings hinge low (cloak opening from its lower edge): tighter fold and half open both read as cloak, not flight.
+- SKIN VALIDATION: `validate_skin.py` RESULT PASS (`review/rig/validate_skin.json`).
+- CARRY CLEARANCE: real Hero Pumpkin at the carry point, radius 1.25: rest 2.16, carry pose 1.52, throw prep 2.15 (rule >= 0.5). The arms (shoulder z 3.35, reach about 3.1) cannot get under a pumpkin at z 8.69: the hands reach up beside the head, not under the pumpkin.
+- STRESS TEST: `stress_sheet.png`, `stress_sheet_side.png`, `carry_sheet.png`, `wings_sheet.png`, `zoom_sheet.png`. SHOULDER DEFORMATION CLEAN yes, HANDS DEFORM CLEANLY yes, WING ROOTS CLEAN yes, WING FOLD MOVEMENT CLEAN yes, CROUCH CLEAN yes (Stone Drop: deep squat, fists on the ground, wings half open).
+- KNOWN DEFORMATION ISSUE: the legs are very short (thigh 0.85 stud, no real shin), so knee bends read as the whole leg folding; the carry-pose arms and wings intersect the head and cheeks (stone cloak, no neck); the wing finger folds are thin strips after the retopo.

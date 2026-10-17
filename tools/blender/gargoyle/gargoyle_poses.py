@@ -1,0 +1,172 @@
+"""Named stress poses for the rigged Gargoyle (run inside Blender, never saves).
+
+Same method as tools/blender/vampire/vampire_poses.py: the Gargoyle is a squat 6.4-stud stone body on the 5.5-stud R15
+skeleton, so arm/leg bones rotate about the MESH joints (MESH_SEG, shared with rig_gargoyle.py).
+Spec per bone: (x, y, z) = absolute WORLD direction of the mesh segment (+X character left, -Y forward, Z up);
+("d", (rx, ry, rz)) = delta rotation in degrees about the world axes at the joint; "__root__": ((dx, dy, dz), (rx, ry, rz)).
+"__wing_L__" / "__wing_R__": (open, fold_extra, lean): the wing bone rolls `open` degrees about its root (+ opens, - closes
+tighter; mirrored for the right wing) and leans `lean` degrees forward; the fold helper follows the wing and bends
+`fold_extra` degrees more about the elbow (+ opens the peak outward, - folds it in). X_WingFold_* is a depth 1 sibling of
+X_Wing_*, so a pose carries both (the helper rotates with the wing).
+"""
+
+import math
+
+import bpy
+from mathutils import Euler, Matrix, Quaternion, Vector
+
+V = Vector
+MESH_SEG = {
+    "LeftUpperArm": (V((1.6, 0.1, 3.35)), V((2.3, -0.5, 2.2))),
+    "LeftLowerArm": (V((2.3, -0.5, 2.2)), V((2.4, -0.75, 1.2))),
+    "LeftHand": (V((2.4, -0.75, 1.2)), V((2.4, -0.9, 0.4))),
+    "LeftUpperLeg": (V((0.85, 0.4, 1.5)), V((0.9, 0.12, 0.85))),
+    "LeftLowerLeg": (V((0.9, 0.12, 0.85)), V((0.9, -0.05, 0.5))),
+    "LeftFoot": (V((0.9, -0.05, 0.5)), V((0.9, -0.9, 0.35))),
+}
+for k in list(MESH_SEG):
+    a, b = MESH_SEG[k]
+    MESH_SEG[k.replace("Left", "Right")] = (V((-a.x, a.y, a.z)), V((-b.x, b.y, b.z)))
+WING_ROOT = {"L": V((1.2, 0.95, 3.85)), "R": V((-1.2, 0.95, 3.85))}
+WING_ELBOW = {"L": V((1.8, 0.9, 5.1)), "R": V((-1.7, 0.9, 4.9))}
+WING_TIP = {"L": V((2.55, 0.8, 6.15)), "R": V((-2.3, 0.85, 5.8))}
+# the wings hinge low on the back (a cloak opening from its lower edge), not at the high root: a pendulum about the root
+# would swing the finger folds across the spine
+WING_HINGE = {"L": V((1.3, 1.0, 1.7)), "R": V((-1.3, 1.0, 1.7))}
+PIVOT = {"Head": V((0.0, -0.2, 3.7)), "UpperTorso": V((0.0, 0.1, 2.3)), "LowerTorso": V((0.0, 0.2, 1.6))}
+ORDER = [
+    "HumanoidRootPart", "LowerTorso", "UpperTorso", "Head",
+    "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand",
+    "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot",
+]
+
+
+def D(rx=0.0, ry=0.0, rz=0.0):
+    return ("d", (rx, ry, rz))
+
+
+def mirv(v):
+    return (-v[0], v[1], v[2])
+
+
+def arms(u, l, h, ru=None, rl=None, rh=None):
+    return {
+        "LeftUpperArm": u, "LeftLowerArm": l, "LeftHand": h,
+        "RightUpperArm": ru or mirv(u), "RightLowerArm": rl or mirv(l), "RightHand": rh or mirv(h),
+    }
+
+
+def legs(u, l, f):
+    return {
+        "LeftUpperLeg": u, "LeftLowerLeg": l, "LeftFoot": f,
+        "RightUpperLeg": mirv(u), "RightLowerLeg": mirv(l), "RightFoot": mirv(f),
+    }
+
+
+def wings(o, fold=0.0, lean=0.0, o_r=None, fold_r=None):
+    return {"__wing_L__": (o, fold, lean), "__wing_R__": (o if o_r is None else o_r, fold if fold_r is None else fold_r, lean)}
+
+
+def merge(*ds):
+    out = {}
+    for d in ds:
+        out.update(d)
+    return out
+
+
+REST_ARMS = arms((0.7, -0.6, -1.15), (0.1, -0.25, -1.0), (0.0, -0.15, -0.8))
+POSES = {
+    "rest": {},
+    "stress_arms_wide": merge(arms((0.95, -0.05, -0.3), (0.95, -0.05, -0.2), (0.9, -0.1, -0.35)), wings(25, 8)),
+    "stress_arms_forward": merge(arms((0.3, -0.95, -0.15), (0.2, -1.0, -0.1), (0.15, -1.0, -0.2)), {"UpperTorso": D(6)}),
+    "stress_elbow_bend": merge(arms((0.75, -0.55, -0.45), (0.05, -0.55, 0.85), (0.0, -0.6, 0.8))),
+    "stress_knee_bend": merge(
+        {"__root__": ((0, -0.15, -0.35), (0, 0, 0)), "UpperTorso": D(8)},
+        legs((0.08, -0.9, -0.35), (0.0, 0.7, -0.7), (0.0, -0.95, -0.2)),
+        arms((0.55, -0.7, -0.7), (0.1, -0.45, -0.9), (0.0, -0.3, -0.9)),
+    ),
+    "stress_headturn": {"UpperTorso": D(0, 0, 14), "Head": D(6, -8, 46)},
+    "stress_twist": merge({"UpperTorso": D(0, 0, 30), "Head": D(0, 0, -22)}, wings(6, 0)),
+    "carry": merge(
+        {"UpperTorso": D(-3), "Head": D(-8)},
+        arms((0.55, -0.15, 0.82), (-0.05, -0.45, 0.89), (-0.35, -0.5, 0.79)),
+        wings(-10, -12),
+    ),
+    "throw_prep": merge(
+        {"UpperTorso": D(-12), "Head": D(-10), "__root__": ((0, 0.1, 0.0), (0, 0, 0))},
+        arms((0.45, 0.45, 0.78), (0.25, 0.55, 0.8), (0.2, 0.5, 0.84), ru=(-0.6, 0.15, 0.78), rl=(-0.4, 0.2, 0.9), rh=(-0.3, 0.2, 0.93)),
+        wings(12, 6, lean=-4),
+    ),
+    "stone_drop": merge(
+        {"__root__": ((0, -0.35, -0.55), (0, 0, 0)), "UpperTorso": D(16), "Head": D(-14)},
+        legs((0.1, -0.95, -0.15), (0.0, 0.75, -0.65), (0.0, -0.97, -0.12)),
+        arms((0.4, -0.7, -0.6), (0.1, -0.6, -0.8), (0.0, -0.6, -0.8)),
+        wings(26, 14),
+    ),
+    "wings_tight": wings(-14, -22),
+    "wings_half": wings(26, 14),
+}
+
+
+def rotate_about(pb, q, pivot):
+    m = Matrix.Translation(pivot) @ q.to_matrix().to_4x4() @ Matrix.Translation(-pivot)
+    pb.matrix = m @ pb.matrix
+
+
+def _wing(arm, side, spec):
+    pose = arm.pose.bones
+    o, fold, lean = spec
+    sg = 1 if side == "L" else -1
+    wb, fb = pose["X_Wing_" + side], pose["X_WingFold_" + side]
+    cur = wb.matrix @ wb.bone.matrix_local.inverted()  # the parent pose motion is already applied
+    root, elbow = cur @ WING_HINGE[side], cur @ WING_ELBOW[side]
+    qw = Euler((math.radians(lean), math.radians(sg * o), 0)).to_quaternion()
+    mw = Matrix.Translation(root) @ qw.to_matrix().to_4x4() @ Matrix.Translation(-root)
+    wb.matrix = mw @ wb.matrix
+    fb.matrix = mw @ fb.matrix
+    bpy.context.view_layer.update()
+    if fold:
+        qf = Euler((0, math.radians(sg * fold), 0)).to_quaternion()
+        rotate_about(fb, qf, mw @ elbow)
+    bpy.context.view_layer.update()
+
+
+def apply(name, armature=None):
+    arm = armature or next(o for o in bpy.data.objects if o.type == "ARMATURE")
+    spec = POSES[name]
+    pose = arm.pose.bones
+    for pb in pose:
+        pb.matrix_basis = Matrix.Identity(4)
+    bpy.context.view_layer.update()
+    root = spec.get("__root__")
+    if root:
+        off, rot = Vector(root[0]), root[1]
+        rb = pose["HumanoidRootPart"]
+        pivot = rb.head.copy()
+        q = Euler([math.radians(a) for a in rot]).to_quaternion()
+        rb.matrix = Matrix.Translation(off) @ Matrix.Translation(pivot) @ q.to_matrix().to_4x4() @ Matrix.Translation(-pivot) @ rb.matrix
+        bpy.context.view_layer.update()
+    for bone in ORDER:
+        if bone not in spec or bone not in pose:
+            continue
+        target = spec[bone]
+        pb = pose[bone]
+        if isinstance(target, tuple) and target and target[0] == "d":
+            q = Euler([math.radians(a) for a in target[1]]).to_quaternion()
+            m = pb.matrix @ pb.bone.matrix_local.inverted()
+            if bone in MESH_SEG:
+                pivot = m @ MESH_SEG[bone][0]
+            else:
+                pivot = m @ PIVOT.get(bone, pb.bone.head_local)
+            rotate_about(pb, q, pivot)
+        else:
+            a, b = MESH_SEG[bone]
+            m = pb.matrix @ pb.bone.matrix_local.inverted()
+            cur = (m.to_3x3() @ (b - a)).normalized()
+            q = cur.rotation_difference(Vector(target).normalized())
+            rotate_about(pb, q, m @ a)
+        bpy.context.view_layer.update()
+    for side in ("L", "R"):
+        key = "__wing_%s__" % side
+        if key in spec and "X_Wing_" + side in pose:
+            _wing(arm, side, spec[key])
