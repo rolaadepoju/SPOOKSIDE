@@ -84,10 +84,12 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=BLEND_IN)
     scene = bpy.context.scene
-    sils = {k: bpy.data.objects["SS_Patchwork_Sil_" + k] for k in "ABC"}
     patch = bpy.data.objects["SS_Patchwork_Blockout"]
     refs = {m: rr5.load_ref(m)[0] for m in NAMES}
-    allr = list(sils.values()) + [patch] + list(refs.values())
+    allr = [patch] + list(refs.values())
+    patch.location = (0, 0, 0)
+    patch.rotation_euler = (0, 0, 0)
+    bpy.context.view_layer.update()
     vs = world_verts(patch)
     height = max(v.z for v in vs) - min(v.z for v in vs)
     near = min(vs, key=lambda v: (v - CARRY).length)
@@ -98,36 +100,11 @@ def main():
         tris += len(c.data.loop_triangles)
     print(f"PATCHWORK height {height:.2f} width {max(v.x for v in vs) - min(v.x for v in vs):.2f} tris {tris} carryGap {gap:.2f}")
 
-    # ---- step 1: silhouette options, flat black, front and side ----
-    for r in allr:
-        r.location = (0, 0, 0)
-        r.rotation_euler = (0, 0, 0)
-    vis(allr, set(sils.values()))
-    for i, k in enumerate("ABC"):
-        sils[k].location = ((i - 1) * 8.0, 0, 0)
-        rv.label(f"{k}", (i - 1) * 8.0, z=-1.1, size=0.7)
-    rv.ground_strip(26)
-    rv.camera((0, -80, 3.2), (0, 0, 3.2), ortho=26)
-    rv.setup(1800, int(1800 * 10.5 / 26), "silhouette")
-    front = os.path.join(OUT, "_sil_front.png")
-    rv.render(front)
-    clear_labels()
-    for i, k in enumerate("ABC"):
-        sils[k].location = (0, (i - 1) * 8.0, 0)
-    rv.camera((80, 0, 3.2), (0, 0, 3.2), ortho=26)
-    side = os.path.join(OUT, "_sil_side.png")
-    rv.render(side)
-    rv.tile([front, side], os.path.join(OUT, "silhouette_options.png"), 1)
-    os.remove(front)
-    os.remove(side)
-    for ob in [o for o in bpy.data.objects if o.name == "LBL_Ground"]:
-        bpy.data.objects.remove(ob, do_unlink=True)
-
     # ---- step 3: the family lineup at 64 px per figure height (+ x4 nearest) and a big copy ----
     order = NAMES + ["Patchwork"]
     roots = dict(refs)
     roots["Patchwork"] = patch
-    sp = 5.6
+    sp = 6.6
     for i, m in enumerate(order):
         roots[m].location = ((i - (len(order) - 1) / 2) * sp, 0, 0)
         roots[m].rotation_euler = (0, 0, 0)
