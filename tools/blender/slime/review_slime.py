@@ -38,9 +38,13 @@ import review_vampire_r5 as rr5  # noqa: E402
 
 BLEND_IN = os.path.join(REPO, "art", "blender", "monsters", "slime", "explore", "SS_Slime_Blockout.blend")
 PUMPKIN = os.path.join(REPO, "art", "blender", "objective", "SPK_HeroPumpkin_v2.blend")
-OUT = os.path.join(REPO, "docs", "art", "slime", "review", "blockout")
+FINAL = MODE == "final"
+if FINAL:
+    BLEND_IN = os.path.join(REPO, "art", "blender", "monsters", "slime", "default", "SS_Slime_Mesh.blend")
+    CHOSEN = "Final"
+OUT = os.path.join(REPO, "docs", "art", "slime", "review", "final" if FINAL else "blockout")
 NAMES = ["Ghost", "Werewolf", "Witch", "Skeleton", "Vampire"]
-VARIANTS = ["A_MeltScoop", "B_BreakingWave", "C_SlumpedStack", "D_MeltLean"]
+VARIANTS = ["Final"] if FINAL else ["A_MeltScoop", "B_BreakingWave", "C_SlumpedStack", "D_MeltLean"]
 
 
 def vis(all_roots, shown):
@@ -97,8 +101,9 @@ def carry_arms(slime):
     bm.free()
     for p in me.polygons:
         p.use_smooth = True
-    goo = next(c for c in slime.children if c.type == "MESH" and len(c.data.materials) > 3)
-    me.materials.append(goo.data.materials[0])
+    mat = bpy.data.materials.new("PREVIEW_arm")
+    mat.diffuse_color = (0.05, 0.3, 0.28, 1.0)
+    me.materials.append(mat)
     ob = bpy.data.objects.new("PREVIEW_carry_arms", me)
     bpy.context.scene.collection.objects.link(ob)
     return ob
@@ -206,7 +211,7 @@ def blockout():
         slime.rotation_euler = (0, 0, math.radians(yaw))
         rv.camera((0, -60, 3.1), (0, 0, 3.1), ortho=8.6)
         rv.setup(700, 860, "shaded")
-        bpy.context.scene.display.shading.color_type = "MATERIAL"
+        bpy.context.scene.display.shading.color_type = "TEXTURE" if FINAL else "MATERIAL"
         p = os.path.join(OUT, f"shaded_{tag}.png")
         rv.render(p)
         tiles.append(p)
@@ -268,6 +273,12 @@ def main():
     rv.require_background()
     os.makedirs(OUT, exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=BLEND_IN)
+    if FINAL:
+        root = bpy.data.objects.new("SS_Slime_Final", None)
+        bpy.context.scene.collection.objects.link(root)
+        for o in list(bpy.data.objects):
+            if o is not root and o.parent is None:
+                o.parent = root
     for v in VARIANTS:
         r = bpy.data.objects["SS_Slime_" + v]
         r.location = (0, 0, 0)
