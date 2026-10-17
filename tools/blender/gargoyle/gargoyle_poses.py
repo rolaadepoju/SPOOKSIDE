@@ -87,14 +87,12 @@ POSES = {
     ),
     "stress_headturn": {"UpperTorso": D(0, 0, 14), "Head": D(6, -8, 46)},
     "stress_twist": merge({"UpperTorso": D(0, 0, 30), "Head": D(0, 0, -22)}, wings(6, 0)),
-    "carry": merge(
-        {"UpperTorso": D(-3), "Head": D(-8)},
-        arms((0.55, -0.15, 0.82), (-0.05, -0.45, 0.89), (-0.35, -0.5, 0.79)),
+    "carry": merge(  # fit_carry.py: fists touch the Hero Pumpkin, shoulders lifted, arm chain telescoped
+        {"UpperTorso": ("d", (-3, 0.0, 0.0)), "Head": ("d", (-8, 0.0, 0.0)), "__shift__": {"LeftUpperArm": (0, 0, 1.1), "LeftLowerArm": (-0.215, -0.141, 0.261), "LeftHand": (-0.151, 0.015, 0.286), "RightUpperArm": (0, 0, 1.099), "RightLowerArm": (0.184, -0.084, 0.237), "RightHand": (0.013, -0.002, 0.058)}, "LeftUpperArm": (0.668, 0.032, 0.744), "LeftLowerArm": (-0.587, -0.385, 0.712), "LeftHand": (-0.467, 0.047, 0.883), "RightUpperArm": (-0.547, -0.344, 0.764), "RightLowerArm": (0.591, -0.269, 0.761), "RightHand": (0.214, -0.038, 0.976)},
         wings(-10, -12),
     ),
-    "throw_prep": merge(
-        {"UpperTorso": D(-12), "Head": D(-10), "__root__": ((0, 0.1, 0.0), (0, 0, 0))},
-        arms((0.45, 0.45, 0.78), (0.25, 0.55, 0.8), (0.2, 0.5, 0.84), ru=(-0.6, 0.15, 0.78), rl=(-0.4, 0.2, 0.9), rh=(-0.3, 0.2, 0.93)),
+    "throw_prep": merge(  # fit_carry.py: fists touch the Hero Pumpkin, shoulders lifted, arm chain telescoped
+        {"UpperTorso": ("d", (-8, 0, 16)), "Head": ("d", (-6, 0, -12)), "__shift__": {"LeftUpperArm": (0, 0, 1.1), "LeftLowerArm": (-0.368, -0.348, 0.467), "LeftHand": (-0.106, -0.359, 0.331), "RightUpperArm": (0, 0, 1.085), "RightLowerArm": (0.190, -0.086, 0.251), "RightHand": (0.0, 0.0, 0.0)}, "LeftUpperArm": (0.724, 0.232, 0.650), "LeftLowerArm": (-0.534, -0.505, 0.678), "LeftHand": (-0.212, -0.719, 0.662), "RightUpperArm": (-0.570, -0.143, 0.809), "RightLowerArm": (0.584, -0.262, 0.769), "RightHand": (0.267, 0.066, 0.961)},
         wings(12, 6, lean=-4),
     ),
     "stone_drop": merge(
@@ -165,6 +163,10 @@ def apply(name, armature=None):
             cur = (m.to_3x3() @ (b - a)).normalized()
             q = cur.rotation_difference(Vector(target).normalized())
             rotate_about(pb, q, m @ a)
+        sh = spec.get("__shift__", {}).get(bone)
+        if sh:
+            bpy.context.view_layer.update()  # a pose translation (Roblox poses are full CFrames): the carry reach telescopes the arm chain
+            pb.matrix = Matrix.Translation(Vector(sh)) @ pb.matrix
         bpy.context.view_layer.update()
     for side in ("L", "R"):
         key = "__wing_%s__" % side

@@ -88,6 +88,22 @@ def gap():
     return best - RADIUS
 
 
+def hand_gaps():
+    pt = carry_point()
+    ev = meshes[0].evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    out = {}
+    for side, gname in (("L", "LeftHand"), ("R", "RightHand")):
+        gi = meshes[0].vertex_groups[gname].index
+        out[side] = min(
+            (ev.matrix_world @ me.vertices[v.index].co - pt).length - RADIUS
+            for v in meshes[0].data.vertices
+            if any(g.group == gi and g.weight > 0.5 for g in v.groups)
+        )
+    ev.to_mesh_clear()
+    return out
+
+
 def cam(az, el_z, ortho=10.5, tz=3.3, dist=40, elev=0.0):
     a = math.radians(az)
     e = math.radians(elev)
@@ -117,7 +133,10 @@ def shoot(name, pose, az, tag, ortho=10.5, tz=3.3, elev=0.0, text=None, pump=Fal
         proot.location = carry_point()
         bpy.context.view_layer.update()
         g = gap()
-    label((text or name) + ("" if g is None else f"  gap {g:.2f}"), az)
+    hg = hand_gaps() if pump else None
+    label((text or name) + ("" if g is None else f"  hand gap L {hg['L']:.2f} R {hg['R']:.2f}"), az)
+    if hg:
+        print(f"HANDGAP {name} L {hg['L']:.3f} R {hg['R']:.3f} nearest-any {g:.3f}")
     cam(az, 0, ortho, tz, elev=elev)
     if tx or ty:
         c = scene.camera
