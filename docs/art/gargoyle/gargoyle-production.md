@@ -1,0 +1,27 @@
+# Gargoyle "The Rooftop Grump" (Grumble Perch): production log (2026-10-17)
+
+Status: mesh + painted textures done (no rig, no animation in this sprint). Source `art/blender/monsters/gargoyle/default/SS_Gargoyle_Mesh.blend`.
+
+## Numbers
+- Triangles: 5,336 (body 5,000 + eyes 336). Height 6.37 studs, width 6.29, front reach y -1.72.
+- Head (moss cap to chin) 40% of height. Hero Pumpkin carry gap 2.25 studs at rest (rule >= 0.5), pumpkin at `rv.CARRY` with radius 1.25.
+- Two materials: `M_Gargoyle_Default_Body` (Color 1024 + Roughness 512), `M_Gargoyle_Default_Eyes` (256, emissive amber). Objects `SS_Gargoyle_Default_Body`, `SS_Gargoyle_Default_Eyes`.
+
+## Design
+Squat pear torso with a big low belly, huge spade hands with stubby fingers on the ground (knuckle stance), short thick legs, big round feet, a heavy domed head sunk between the shoulders (brow shelf, jowls wider than the brow, crooked downturned mouth, flat top with a teal moss cap, two tiny stubby horns), a short thick tail curl. Wings are folded bat-wing cloaks: a thick slab per side, a knuckle peak hooking up and out (right wing higher and more open), three chunky finger folds. Painted stylized plum-grey stone, pale chipped paint, amber cracks, ink mouth.
+
+## Pipeline (all background Blender, `tools/blender/gargoyle/`)
+1. `blockout_gargoyle.py`: primitives per GROUP and PART (blockout blend in `art/blender/monsters/gargoyle/explore/`).
+2. `build_gargoyle.py`: unions them (voxel remesh 0.045 + smooth) into the hi mesh, decimates to 5,000 tris, one hard vertex group `SS_grp_<head|torso|arm+|arm-|leg+|leg-|wing+|wing-|tail>` per vertex (separable wing roots, shoulders, hips).
+3. `bake_gargoyle.py`: smart-project UVs, hi-to-low painted bake (cavity, edge chips, strata, hue drift, moss, cracks, mouth from 3D masks), separate AO multiplied in, roughness by part.
+4. `review_gargoyle.py -- blockout|final` (64 px lineup, shelf, shaded, carry, contact sheet, head compare) and `hero_gargoyle.py` (EEVEE hero_34). Renders in `docs/art/gargoyle/review/{blockout,final}/`.
+
+## Self-check
+FAMILY MATCH yes (painted, plum/teal/amber, same head-to-body language) / UNIQUE SILHOUETTE yes (wide block with a gable of two wing peaks) / 64 PX READ yes / CONFUSABLE WITH WEREWOLF OR PATCHWORK no (stone block with wing peaks, no fur, ears or sack head; Patchwork renders not compared pixel by pixel) / PUMPKIN CLEARANCE yes.
+
+## Known weaknesses
+- Topology is a decimation of a remesh, not hand-authored loops: elbows, knees and the neck-less head deform acceptably only with light weights; the rig step may want a retopo.
+- Carry check pose is a bone-free rotation (arms swing up, scale 1.2): the hands reach beside the pumpkin, not under it (arm length and the fixed carry socket; head and wings block a under-grip). The pumpkin is about 1.3 studs above the wing peaks at rest.
+- Stone paint is soft: edge chips and strata are subtle at 64 px and the stone reads a little matte next to the Vampire. Eyes are plain amber plates.
+- Width 6.29 is 0.02 under the 6.31 contract limit (the hands set it).
+- UVs are many small smart-project islands (about 100); a tidier unwrap would help the later texture work.

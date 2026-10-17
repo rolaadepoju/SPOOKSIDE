@@ -175,8 +175,8 @@ def run(g, carry_root):
 
     # ---- 64 px silhouette lineup (polish_review `sil` method, six figures) ----
     width = place(allr, order, 6.2)
-    rv.camera((0, -60, 3.4), (0, 0, 3.4), ortho=width)
-    w64 = int(round(width * 64 / 6.6))
+    rv.camera((0, -60, 3.4), (0, 0, 3.4), ortho=width + 3.0)
+    w64 = int(round((width + 3.0) * 64 / 6.6))
     rv.setup(w64, int(round(w64 * 80 / 256)), "silhouette")
     p = os.path.join(OUT, "silhouettes_64px.png")
     rv.render(p)
@@ -189,7 +189,7 @@ def run(g, carry_root):
 
     # ---- family shelf: the review_final.py camera, scale and lighting ----
     place(allr, order, 6.2, yaw=-20)
-    rv.camera((0, -60, 3.4), (0, 0, 3.4), ortho=width)
+    rv.camera((0, -60, 3.4), (0, 0, 3.4), ortho=width + 3.0)
     for tag, mode in (("shelf_textured", "night"), ("shelf_textured_studio", "studio")):
         rv.setup(2400, 700, mode)
         scene.display.shading.color_type = "TEXTURE"
