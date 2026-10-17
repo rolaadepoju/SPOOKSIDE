@@ -770,3 +770,13 @@ HEAD ddddc53 on integration/full-production (pushed). Last PUBLISHED runtime is 
 - **Reference videos** (`user references (must look)/`, left untracked): breakdown in `docs/art/launch-monsters/REFERENCE_PRESENTATION.md`; applied to each `hero_34.png`.
 
 **Next action:** rig step per monster (contract skeleton, carry and stress poses), then a texture hand-paint pass on the weakest (Mummy, Slime puddle) before any Studio import.
+
+## 2026-10-17 (later): rig pass, five new launch monsters
+
+- **All five rigged and skinned** in background Blender (no Studio, no uploads, no animation sets): `art/blender/monsters/<m>/default/SS_<M>_Default.blend`; validate_skin `passed: true` for all five (`docs/art/<m>/review/rig/validate_skin.json`); stress + real-pose carry sheets in `docs/art/<m>/review/rig/`; RIG sections in each `<m>-production.md`. The accepted Mesh blends are untouched (Gargoyle and Slime have `_Mesh_Rigready.blend` revisions).
+- Bones: Patchwork 17 (X_Curl), Scarecrow 17 (X_Crow), Mummy 20 (X_Headcloth_L/R, X_Tail, X_Tail2), Gargoyle 20 (X_Wing_L/R, X_WingFold_L/R), Slime 22 (X_Curl, 3 X_Drip, 2 X_Goo).
+- Gargoyle: the decimated triangle soup was rebuilt (quadriflow + shrinkwrap + re-bake), 6,160 tris. Slime: a real left arm chain with a goo shoulder plus a hidden reserve right arm pulled through the flank; the puddle was tightened to pass the bounds (width 6.14), 7,024 tris (over the 6,500 target, under the 8,000 validator limit).
+- **Cross-roster finding (OWNER DECISION):** the squat new monsters cannot reach the universal carry socket (0, 5.5, -1.5). The Gargoyle carry needs about 1.8 studs of arm telescoping, the Mummy's arms only gesture (the pumpkin floats about 1.2 above the head, the Vampire convention), and Patchwork needs a strong shoulder shrug. Rig contract §7 allows moving the universal carry slightly; lowering it about 1 stud would fix all of them.
+- Mummy texture side pass: marginal (the wraps still read partly as wood grain).
+
+**Next action:** owner decision on the carry socket height, then animation production (Idle/Run/Carry/ability) per monster.
