@@ -3,7 +3,7 @@
   blender -b --factory-startup <Mesh.blend or Default.blend> --python tools/blender/slime/rig_compare.py -- render <prefix>
   blender -b --factory-startup --python tools/blender/slime/rig_compare.py -- tile <out.png> <img> [<img> ...]
 
-`render` writes <prefix>_front/_34/_back.png of the file's meshes at rest (textured, same camera and lighting);
+`render` writes <prefix>_front/_34/_back.png and the 64 px silhouette <prefix>_sil.png (+ _sil4.png at x4) of the file's meshes at rest (textured, same camera and lighting);
 `tile` joins images into a sheet (top row = the accepted Mesh, bottom row = the rigged Default).
 """
 
@@ -28,5 +28,9 @@ if argv[0] == "render":
         rv.setup(560, 620, "night")
         bpy.context.scene.display.shading.color_type = "TEXTURE"
         rv.render(os.path.abspath(f"{argv[1]}_{name}.png"))
+    rv.camera((0, -60, 3.5), (0, 0, 3.5), ortho=9.5)
+    rv.setup(64, 72, "silhouette")
+    rv.render(os.path.abspath(f"{argv[1]}_sil.png"))
+    rv.upscale_nearest(os.path.abspath(f"{argv[1]}_sil.png"), os.path.abspath(f"{argv[1]}_sil4.png"), 4)
 else:
     rv.tile([os.path.abspath(p) for p in argv[2:]], os.path.abspath(argv[1]), 3)

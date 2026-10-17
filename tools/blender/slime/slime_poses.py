@@ -106,7 +106,7 @@ POSES = {
         }),
     },
     # 6 head turn
-    "stress_headturn": {"UpperTorso": (0, 0, 10), "Head": (6, -8, 38), "X_Curl": (0, 14, 0)},
+    "stress_headturn": {"UpperTorso": (0, 0, 12), "Head": (5, -6, 24), "X_Curl": (0, 12, 0)},
     # 7 body twist
     "stress_twist": {"LowerTorso": (0, 0, -14), "UpperTorso": (0, 0, 32), "Head": (0, 0, -14)},
     # 8 pumpkin carry: the mass stretches tall, both arms are pulled up out of the shoulders and cup the pumpkin

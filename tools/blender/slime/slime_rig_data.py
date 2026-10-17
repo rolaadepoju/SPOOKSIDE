@@ -39,7 +39,7 @@ ARM_PTS = {"Left": _LEFT, "Right": [reserve_place(p) for p in _LEFT]}
 ARM_R = {"Left": [0.85, 0.65, 0.7, 0.8], "Right": [0.85, 0.65, 0.7, 0.8]}
 HAND_CENTRE = {"Left": V((2.4, -1.0, 4.15)), "Right": reserve_place(V((2.4, -1.0, 4.15)))}
 # soft "goo shoulder": how far outside the nub surface the arm influence fades out over the body
-SHOULDER_FALL = {"Left": 0.6, "Right": 0.28}
+SHOULDER_FALL = {"Left": 1.0, "Right": 0.28}
 
 JOINT = {
     "HumanoidRootPart": V((0.1, 0.1, 0.45)),
@@ -76,8 +76,8 @@ for _s in ("Left", "Right"):
 CURL_PTS = [V((-1.4, 0.15, 5.1)), V((-1.45, 0.35, 5.6)), V((-1.7, 0.55, 6.1)), V((-2.2, 0.7, 6.4)), V((-2.75, 0.7, 6.2)), V((-2.95, 0.65, 5.75)), V((-2.85, 0.6, 5.4))]
 # the four teardrop drips: (top, bottom, r_top, r_bulb)
 DRIPS = {
-    "X_Drip_Lip": ((V((-2.2, -0.1, 3.6)), V((-2.6, -0.1, 1.9)), 0.85, 0.5), "Head"),
-    "X_Drip_Hand": ((V((2.4, -1.0, 3.9)), V((2.55, -1.0, 2.8)), 0.6, 0.4), "LeftHand"),
+    "X_Drip_Lip": ((V((-2.2, -0.1, 3.6)), V((-2.6, -0.1, 1.9)), 0.85, 0.5), "UpperTorso"),
+    "X_Drip_Hand": ((V((2.4, -1.0, 3.9)), V((2.55, -1.0, 2.8)), 0.6, 0.4), "UpperTorso"),
     "X_Drip_Hip": ((V((2.5, 0.3, 2.7)), V((2.9, 0.3, 1.2)), 0.9, 0.5), "LowerTorso"),
 }
 

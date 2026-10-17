@@ -81,7 +81,7 @@ def add(w, extra, k=1.0):
 def spine_weights(p):
     """The leaning mass: LowerTorso (puddle + lower mass) -> UpperTorso -> Head, broad overlaps; the face stays in Head."""
     tU = smoothstep(0.9, 2.3, p.z)
-    tH = smoothstep(2.7, 3.8, p.z)
+    tH = smoothstep(2.4, 4.3, p.z)
     w = {"LowerTorso": 1 - tU, "UpperTorso": tU * (1 - tH), "Head": tH}
     # the lower mass and puddle follow the legs (they drive the slide); left/right split with a soft centre
     lw = smoothstep(1.7, 0.45, p.z) * 0.8
@@ -106,7 +106,8 @@ def arm_membership(p, side):
     s, d = poly_param(p, pts)
     s = min(s, 3.0)
     r = radius_at(s, side)
-    rad = 1.0 - smoothstep(r, r + D.SHOULDER_FALL[side], d)
+    fall = D.SHOULDER_FALL[side] * (1.0 - 0.75 * smoothstep(0.9, 1.8, s))  # wide rounded shoulder, tight at the mitt
+    rad = 1.0 - smoothstep(r, r + fall, d)
     a = rad * smoothstep(0.0, 0.75, s)
     if s >= 2.0:
         a = max(a, 1.0 - smoothstep(r, r + 0.2, d))  # the mitt is one rigid ball on the Hand bone

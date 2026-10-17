@@ -29,6 +29,8 @@ import rig_slime as rs  # noqa: E402
 import slime_rig_data as D  # noqa: E402
 
 REPO = rs.REPO
+PUDDLE_K = 0.78  # puddle (z < 0.8) width scale about the body centre
+PUDDLE_KY = 0.955  # puddle depth scale about its centre (front reach must be >= -1.76)
 SRC = os.path.join(REPO, "art", "blender", "monsters", "slime", "default", "SS_Slime_Mesh.blend")
 OUT = os.path.join(REPO, "art", "blender", "monsters", "slime", "default", "SS_Slime_Mesh_Rigready.blend")
 ZONE_PAD = 0.1  # studs outside the nub surface that also get the extra loops (the goo shoulder)
@@ -38,9 +40,29 @@ def left_param(p):
     return rs.poly_param(p, D.ARM_PTS["Left"])
 
 
+def fit_bounds(bm):
+    """Contract bounds (width <= 6.31, front reach >= -1.76) WITHOUT changing the look: the puddle skirt and its five lobes are
+    scaled in X and Y toward the body (all five lobes and their asymmetry are kept, they just reach out less), and the two
+    widest side bulges (and the tip of the Curl hook) (the hip lump on +X, the lip drip / hanging nub on -X) are pulled in by 0.22 stud at their outer
+    edge. Vertices move, UVs and the texture stay on them (no re-bake)."""
+    for v in bm.verts:
+        p = v.co
+        wz = rs.smoothstep(1.3, 0.8, p.z)  # 1 inside the puddle band, 0 above z 1.3
+        if wz > 0:
+            p.x = 0.1 + (p.x - 0.1) * (1 - (1 - PUDDLE_K) * wz)
+            p.y = 0.43 + (p.y - 0.43) * (1 - (1 - PUDDLE_KY) * wz)
+        zr = rs.smoothstep(0.8, 1.3, p.z) * rs.smoothstep(3.9, 3.4, p.z)
+        if p.x > 2.7:
+            p.x -= 0.22 * rs.smoothstep(2.7, 3.4, p.x) * zr
+        elif p.x < -2.6:
+            p.x += 0.22 * rs.smoothstep(-2.6, -3.2, p.x) * zr
+        if p.z > 4.6 and p.x < -2.5:  # the tip of the Curl hook
+            p.x += 0.3 * rs.smoothstep(-2.5, -3.1, p.x)
+
+
 def in_zone(p):
     s, d = left_param(p)
-    return 0.25 < s < 2.05 and d < rs.radius_at(min(s, 3.0), "Left") + ZONE_PAD
+    return 0.4 < s < 1.9 and d < rs.radius_at(min(s, 3.0), "Left") + ZONE_PAD
 
 
 def in_patch(p):
@@ -81,7 +103,7 @@ def build_reserve(bm, uv, part, patch):
     helper = Vector((0, 0, 1)) if abs(axis.z) < 0.9 else Vector((1, 0, 0))
     e1 = axis.cross(helper).normalized()
     e2 = axis.cross(e1).normalized()
-    z0, z1, rings, segs = -0.45, 2.23, 21, 14
+    z0, z1, rings, segs = -0.45, 2.23, 15, 12
 
     def radius(z):
         base = math.sqrt(max(0.0, 0.62**2 - (z - 0.17) ** 2)) if z < 0.17 else 0.0
@@ -129,6 +151,10 @@ def main():
     bm = bmesh.new()
     bm.from_mesh(me)
     uv = bm.loops.layers.uv.active
+    fit_bounds(bm)
+    xs = [v.co.x for v in bm.verts]
+    ys = [v.co.y for v in bm.verts]
+    print(f"BOUNDS width {max(xs) - min(xs):.3f} (x {min(xs):.2f}..{max(xs):.2f}) front {min(ys):.3f} back {max(ys):.3f}")
     part = bm.faces.layers.int.get("part")
     tree = BVHTree.FromBMesh(bm)
     zone = [f for f in bm.faces if in_zone(f.calc_center_median())]
