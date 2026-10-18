@@ -87,6 +87,10 @@ function CustomLobbyScreen.mount(root: Frame, settingsSeal: (Frame) -> ()): Moun
 	frame.Size = UDim2.fromScale(1, 1)
 	frame.Parent = root
 	settingsSeal(frame)
+	-- A pointer screen: the open modal frees the cursor from the shoulder camera's centre lock
+	-- (Gameplay/CameraPolicy). Without it a keyboard-and-mouse host could not press START (live
+	-- check 2026-10-18: every click went to the screen centre).
+	Kit.openModal("customLobby", nil, frame)
 
 	local canvas = Kit.canvas(root)
 	local width = math.min(720, canvas.w - 32)
@@ -342,6 +346,7 @@ function CustomLobbyScreen.mount(root: Frame, settingsSeal: (Frame) -> ()): Moun
 			if onView == render then
 				onView = nil
 			end
+			Kit.closeModal("customLobby")
 			frame:Destroy()
 		end,
 		enableChoice = nil,

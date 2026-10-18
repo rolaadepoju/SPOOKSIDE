@@ -6,6 +6,7 @@
 -- the queue once the server unlocks it, its eligibility checklist until then (Hub/RankedPanel).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextChatService = game:GetService("TextChatService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MonsterCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("MonsterCatalog"))
@@ -51,6 +52,33 @@ export type Context = {
 local open: { id: string, holder: Frame }? = nil
 local context: Context
 
+-- The Roblox chat window spreads over the left of the screen on hover and takes clicks meant for a
+-- book (live check 2026-10-18: CREATE in the Custom book opened chat instead). While a book is open
+-- the window is hidden; closing the book restores it exactly once (ShopV2 does the same).
+local restoreChat: (() -> ())? = nil
+
+local function hideChat()
+	if restoreChat then
+		return
+	end
+	local config = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
+	if not config or not config.Enabled then
+		return
+	end
+	config.Enabled = false
+	restoreChat = function()
+		config.Enabled = true
+	end
+end
+
+local function showChat()
+	local restore = restoreChat
+	restoreChat = nil
+	if restore then
+		restore()
+	end
+end
+
 local TITLES: { [string]: { kicker: string, title: string } } = {
 	locker = { kicker = "Your monster", title = "Locker" },
 	rewards = { kicker = "Today", title = "Rewards" },
@@ -64,6 +92,7 @@ function Books.close()
 	local current = open
 	open = nil
 	Kit.closeModal("hubBook")
+	showChat()
 	if current then
 		-- The book slides down off the table, then is gone.
 		local holder = current.holder
@@ -174,6 +203,7 @@ local function sheet(id: string): (ScrollingFrame, TextButton, Frame)
 	task.defer(fitToContent)
 	task.delay(0.25, fitToContent)
 	Kit.openModal("hubBook", Books.close, holder)
+	hideChat()
 	Motion.panelIn(holder, "book")
 	context.onOpened(id)
 	return body, close, holder
@@ -644,6 +674,7 @@ local function profile()
 	}, Books.close)
 	open = { id = "profile", holder = book.holder }
 	Kit.openModal("hubBook", Books.close, book.holder)
+	hideChat()
 	Motion.panelIn(book.holder, "book")
 	context.onOpened("profile")
 end
