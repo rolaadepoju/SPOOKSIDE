@@ -41,6 +41,7 @@ local Motion = require(Ink.Motion)
 local Hub = script.Parent:WaitForChild("Hub")
 local GateTicket = require(Hub:WaitForChild("GateTicket"))
 local Books = require(Hub:WaitForChild("Books"))
+local CustomPanel = require(Hub:WaitForChild("CustomPanel"))
 local SettingsPanel = require(script.Parent.SettingsPanel)
 local TravelCard = require(script.Parent.TravelCard)
 -- The physical Gate in the plaza answers the same ticket (its board prints the ticket's words).
@@ -151,6 +152,9 @@ local function refresh()
 	end
 	state = result.data
 	local data = state :: { [string]: any }
+	if refs.custom then
+		refs.custom.setAvailable(typeof(data.customs) == "table" and data.customs.enabled == true)
+	end
 	if not SettingsPanel.isOpen() then
 		Session.applySettings(data.settings) -- never over a live preview the player is adjusting
 	end
@@ -437,11 +441,26 @@ function HubScreen.start(variant: string?)
 		controls[tab] = refs.tabs[index].button
 	end
 	local start = Focus.apply(if isYard then "HUB-01-YARD" else "HUB-01", controls)
+	-- Custom Matches (Screens/Hub/CustomPanel): a seal beside Settings on the Hub, never the Yard.
+	if not isYard then
+		refs.custom = CustomPanel.attach(
+			root,
+			settingsButton,
+			controls.locker,
+			controls.play,
+			function()
+				Books.open("custom")
+			end
+		)
+	end
 
 	Kit.layout(root, gui, function(canvas)
 		local layout = UiLayout.hub(canvas, #tabOrder)
 		Kit.place(refs.corner, layout.corner)
 		Kit.place(refs.seal, layout.seal)
+		if refs.custom then
+			refs.custom.place(layout.seal)
+		end
 		refs.ticket.place(layout.ticket)
 		Kit.place(refs.hints, layout.hints)
 		refs.hints.Visible = layout.hints.w > 0 and Glyphs.mode() == "gamepad"

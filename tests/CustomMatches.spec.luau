@@ -14,6 +14,7 @@ local ChallengeService = require(Shared.Challenges.ChallengeService)
 local CustomGameCode = require(Shared.CustomGames.CustomGameCode)
 local CustomGameConfig = require(Shared.CustomGames.CustomGameConfig)
 local CustomLobby = require(Shared.CustomGames.CustomLobby)
+local CustomView = require(Shared.UX.CustomView)
 local Eligibility = require(Shared.Match.Eligibility)
 local EventCatalog = require(Shared.LiveOps.EventCatalog)
 local Intents = require(Shared.Platform.Intents)
@@ -431,5 +432,75 @@ return {
 				RewardModifiers.forMatch(hub.server.live, EventCatalog.EVENTS, "Custom", 0)
 			)
 		)
+	end,
+
+	["UI words: the code box keeps only code characters; the lobby view per viewer"] = function()
+		Expect.equal(CustomView.sanitizeInput("7x q-4m p0o1"), "7XQ4MP")
+		Expect.equal(CustomView.sanitizeInput("abcdefgh"), "ABCDEF")
+		Expect.equal(CustomView.sanitizeInput("0O1IL"), "")
+		Expect.falsy(CustomView.codeEntry("7XQ").ready)
+		Expect.equal(CustomView.codeEntry("7XQ").hint, "3 more")
+		Expect.equal(CustomView.codeEntry("7xq4mp").code, "7XQ4MP")
+		-- Every code a screen can receive reads as plain words, never a code or backend term.
+		for _, code in
+			{
+				"CUSTOM_CODE_INVALID",
+				"CUSTOM_NOT_FOUND",
+				"CUSTOM_FULL",
+				"CUSTOM_NOT_HOST",
+				"CUSTOM_STARTED",
+				"CUSTOM_NEED_PLAYERS",
+				"CUSTOM_LIMIT_TOO_LOW",
+				"SERVICE_UNAVAILABLE",
+				"NOPE",
+			}
+		do
+			local text = CustomView.errorText(code)
+			Expect.falsy(string.find(text, "_", 1, true), code)
+			Expect.falsy(string.find(string.lower(text), "server", 1, true), code)
+		end
+		local lobby = CustomLobby.new({
+			code = "7XQ4MP",
+			modeId = KEEP,
+			mapId = "greybox_arena",
+			hostUserId = 1,
+			maxPlayers = 8,
+			roundTime = 240,
+			minPlayers = 2,
+			now = 0,
+		})
+		CustomLobby.join(lobby, 1, 0)
+		local function names(userId: number): string
+			return "P" .. userId
+		end
+		local function map(id: string): string
+			return id
+		end
+		local host = CustomView.lobby(CustomLobby.view(lobby, 1), 1, names, map)
+		Expect.truthy(host.editable)
+		Expect.truthy(host.start.visible)
+		Expect.falsy(host.start.enabled)
+		Expect.equal(host.start.hint, "Needs 2 players")
+		Expect.equal(host.code, "7XQ 4MP")
+		Expect.equal(host.length, "Standard · 4:00")
+		Expect.equal(host.count, "1 / 8 players")
+		CustomLobby.join(lobby, 2, 0)
+		local guest = CustomView.lobby(CustomLobby.view(lobby, 2), 2, names, map)
+		Expect.falsy(guest.editable)
+		Expect.falsy(guest.start.visible)
+		Expect.equal(guest.status, "Waiting for P1 to start.")
+		Expect.truthy(guest.roster[1].host)
+		Expect.truthy(guest.roster[2].you)
+		Expect.truthy(CustomView.lobby(CustomLobby.view(lobby, 1), 1, names, map).start.enabled)
+		local options = CustomView.create({
+			maps = { { id = "greybox_arena", name = "Greybox Arena" } },
+			durations = { { id = "short", label = "Short", seconds = 120 } },
+			minPlayers = 2,
+			maxPlayers = 16,
+		}, "greybox_arena", "short")
+		Expect.truthy(options.open)
+		Expect.truthy(options.maps[1].selected)
+		Expect.equal(options.durations[1].label, "Short · 2:00")
+		Expect.falsy(CustomView.create(nil, nil, nil).open)
 	end,
 }
