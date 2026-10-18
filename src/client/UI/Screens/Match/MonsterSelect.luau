@@ -1,20 +1,32 @@
 --!strict
--- Monster select (FINAL_PASS_V1_1 §4, MONSTER-SELECT-final): the hero monster dominates (a live
--- 3D portrait), its name in the display serif with the epithet, ONE paper attack card (each
--- monster has exactly one attack: no attack selector), a rail of doorway cards that pages beyond
--- its room, and a big READY. Rects come from UX/UiLayout.
+-- Monster select, the hero picker (FINAL_PASS_V1_1 §4, MONSTER-SELECT-final; v2): the real 3D
+-- monster stands large on a candle pool (Presentation/HeroPreview over the imported skin and the
+-- monster's own clips), its name in the display serif with the epithet and a one-line personality,
+-- ONE paper ability card (each monster has exactly one attack: no attack selector), Mastery candles
+-- at its feet, and the WHOLE roster at once: a 5 + 5 grid, or one touch-scrolling strip on a short
+-- canvas. The roster never pages; controller focus runs through all ten and wraps. Rects come from
+-- UX/MonsterSelectView.layout; the cards are Screens/Match/RosterStrip.
 --
--- HOVER IS NOT SELECTION. FOCUS IS NOT SELECTION. The state machine is UX/MonsterSelectView:
---   mouse       hover previews (the hero only); a click selects; hovering others afterwards only
---               previews; READY commits the selected monster
+-- HOVER IS NOT SELECTION. FOCUS IS NOT SELECTION. The state machine is UX/MonsterSelectView, and
+-- every input goes through its `dispatch`:
+--   mouse       hover previews (the hero swaps; the monster's Select clip plays); a click selects;
+--               hovering others afterwards only previews; READY commits the selected monster
 --   controller  focus (and LB / RB browsing) previews; A selects; moving focus keeps the
 --               selection; READY (or Y) commits
---   touch       a tap selects (there is no hover); READY commits
+--   touch       a tap selects (there is no hover); a tap on a locked monster previews it; READY
+--               commits
 -- READY is the confirmation (no "are you sure"): ReadyUp carries the selected monster and the
 -- server commits it for this round and saves it as the player's preferred (Locker) monster. The
 -- pending selection also goes to the server (RequestLoadout, debounced) so the lock plays it if the
--- timer runs out first; it is never saved. Locked monsters (the player's roster, PlayerGui.SpkData.
--- Roster through Platform/RosterClient) show when they unlock and can be previewed, never selected.
+-- timer runs out first; it is never saved. Selecting NEVER readies.
+--
+-- Locked monsters (the player's roster, PlayerGui.SpkData.Roster through Platform/RosterClient) are
+-- visible and previewable, never selectable. A locked Coin monster shows its price (600 Coins); on
+-- a Hub, UNLOCK IN SHOP tucks the select away and opens the Shop at that monster; anywhere else it
+-- reads "Unlock in the Shop at the Hub". This screen never sells anything.
+--
+-- READY is physical: the paper READY stamp lands on the button and on the hero, a candle flares
+-- under the monster, its Ready clip plays when its profile has one, and the ink darkens for a frame.
 --
 -- Hub, before the lock: Back (B or the back seal) tucks the select away and the Gate Ticket reads
 -- READY to reopen it; the selection is kept for the round. Join in progress (`quick`): select,
@@ -24,15 +36,17 @@ local ContextActionService = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local MonsterCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("MonsterCatalog"))
+local LaunchCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("LaunchCatalog"))
+local MonsterCatalog = require(Shared.Catalog:WaitForChild("MonsterCatalog"))
 local MapCatalog = require(Shared.Catalog:WaitForChild("MapCatalog"))
+local SkinTemplates = require(Shared.Catalog:WaitForChild("SkinTemplates"))
 local ModeCatalog = require(Shared:WaitForChild("Modes"):WaitForChild("ModeCatalog"))
 local UX = Shared:WaitForChild("UX")
 local MonsterSelectView = require(UX:WaitForChild("MonsterSelectView"))
+local LockerBookView = require(UX:WaitForChild("LockerBookView"))
 local Lettering = require(UX:WaitForChild("Lettering"))
 local RosterView = require(UX:WaitForChild("RosterView"))
 local SliceViews = require(UX:WaitForChild("SliceViews"))
-local UiLayout = require(UX:WaitForChild("UiLayout"))
 
 local UI = script.Parent.Parent.Parent
 local Theme = require(UI.Theme)
@@ -44,17 +58,22 @@ local Controls = require(Ink.Controls)
 local Pieces = require(Ink.Pieces)
 local Type = require(Ink.Type)
 local Focus = require(Ink.Focus)
-local Feel = require(Ink.Feel)
-local Glyphs = require(Ink.Glyphs)
 local Motion = require(Ink.Motion)
+local HeroPreviewPresenter = require(
+	UI.Parent
+		:WaitForChild("Presentation")
+		:WaitForChild("HeroPreview")
+		:WaitForChild("HeroPreviewPresenter")
+)
 local AudioPlayer = require(UI.Parent.Presentation.Audio.AudioPlayer) -- AUDIO HOOK
 local MasterySelectPips = require(script.Parent.MasterySelectPips) -- MASTERY HOOK
+local RosterStrip = require(script.Parent.RosterStrip)
 
 local MonsterSelect = {}
 
 export type Options = {
 	quick: boolean, -- join in progress: JUMP IN instead of READY
-	hub: boolean, -- on a Hub before the lock: Back tucks the select away
+	hub: boolean, -- on a Hub before the lock: Back tucks the select away, the Shop is reachable
 	folder: Folder,
 	onBack: (() -> ())?,
 	onDone: (() -> ())?, -- quick: the player jumped in
@@ -86,7 +105,7 @@ local TAG_COLORS: { [string]: Color3 } = {
 	selected = Theme.state.selected,
 	ready = Theme.state.success,
 	preview = Theme.text.onNightSecondary,
-	locked = Theme.text.onNightMuted,
+	locked = Theme.state.warning,
 }
 
 -- The words for a refused pick or READY (server reasons are never shown raw).
@@ -99,6 +118,23 @@ local function refusalText(reason: string?): string
 	return SliceViews.errorText(reason)
 end
 
+-- A cosmetic skin item the monster's body wears right now (its replicated `skn`), with its name.
+local function wornSkin(monsterId: string): (string?, string?)
+	if bodyMonster() ~= monsterId then
+		return nil, nil
+	end
+	local body = Session.player.Character
+	local skn = body and body:GetAttribute("skn")
+	if typeof(skn) ~= "string" then
+		return nil, nil
+	end
+	if SkinTemplates.isSkinItem(skn, monsterId) then
+		local item = LaunchCatalog.DEFAULT.byId[skn]
+		return skn, if item then item.displayName else nil
+	end
+	return nil, LockerBookView.DEFAULT_NAME -- the monster's own default skin
+end
+
 function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	local frame = Instance.new("Frame")
 	frame.Name = if o.quick then "QuickSelect" else "MonsterSelect"
@@ -108,16 +144,17 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	local playable = MonsterCatalog.playable()
 	local matchId = o.folder:GetAttribute("MatchId")
 	local roster = RosterClient.view()
-	local lines = RosterView.lines(roster)
+	local shopReachable = o.hub and o.onBack ~= nil and not o.quick
+	local locks = RosterView.lockInfos(roster, shopReachable)
 	local kept = remembered
 	local start = if kept and kept.matchId == matchId
 		then kept.monster
 		else bodyMonster() or (if typeof(roster) == "table" then roster.equipped else nil)
 	local selection = MonsterSelectView.newSelection(RosterView.owned(roster), start)
-	local page = 1
 	local alive = true
 	local committing = false
 	local sendToken = 0
+	local catalog: any = nil -- the Hub's store.catalog answer: owned skins and the equipped look
 
 	local scrim = Kit.backdrop(frame, Theme.alpha.scrimMenu)
 	local flash = Instance.new("Frame")
@@ -186,7 +223,7 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		name = "Clock",
 	})
 
-	-- Hero: the live portrait on a candle pool.
+	-- Hero: the live 3D monster on a candle pool.
 	local hero = Instance.new("Frame")
 	hero.Name = "Hero"
 	hero.BackgroundTransparency = 1
@@ -195,11 +232,11 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	pool.Name = "CandlePool"
 	pool.BorderSizePixel = 0
 	pool.BackgroundColor3 = Theme.palette.candleDeep
-	-- Under the model's feet (the portrait frames the body down to ~0.9 of its height), so it
-	-- reads as the lit spot the monster stands in, not a stray bar.
+	-- Under the monster's feet (the preview reports where they stand), so it reads as the lit spot
+	-- the monster stands in, not a stray bar.
 	pool.AnchorPoint = Vector2.new(0.5, 0.5)
-	pool.Position = UDim2.fromScale(0.5, 0.86)
-	pool.Size = UDim2.fromScale(0.6, 0.08)
+	pool.Position = UDim2.fromScale(0.5, 0.88)
+	pool.Size = UDim2.fromScale(0.62, 0.08)
 	pool:SetAttribute("TempArt", "heroStage")
 	local poolRound = Instance.new("UICorner")
 	poolRound.CornerRadius = UDim.new(1, 0)
@@ -214,22 +251,34 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	})
 	falloff.Parent = pool
 	pool.Parent = hero
+	local preview = HeroPreviewPresenter.new({
+		parent = hero,
+		zIndex = 5,
+		name = "HeroMonster",
+		reduced = Kit.reducedMotion(),
+	})
 	local masteryPips = MasterySelectPips.mount(hero) -- MASTERY HOOK: candles lit, subtle
-	local portrait: ViewportFrame? = nil
-	local portraitFor: string? = nil
 
+	local function placePool()
+		pool.Position = UDim2.fromScale(0.5, math.clamp(preview.feet() + 0.01, 0.6, 0.95))
+	end
+	preview.viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		task.defer(placePool)
+	end)
+
+	-- The monster's words: tag, name, epithet, personality.
 	local name = Instance.new("Frame")
 	name.Name = "Name"
 	name.BackgroundTransparency = 1
 	name.Parent = frame
-	-- What the hero shows: SELECTED, PREVIEW, READY, or when a locked monster unlocks.
+	-- What the hero shows: SELECTED, PREVIEW, READY, or what a locked monster takes.
 	local tag = Type.label({
 		parent = name,
 		text = "",
 		role = Theme.type.kicker,
 		size = 14,
 		color = Theme.text.onNightSecondary,
-		box = UDim2.fromScale(1, 0.16),
+		box = UDim2.fromScale(1, 0.14),
 		scaled = true,
 		shadow = true,
 		name = "HeroTag",
@@ -240,8 +289,8 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		role = Theme.type.display,
 		size = 112,
 		color = Theme.text.onNight,
-		box = UDim2.fromScale(1, 0.6),
-		position = UDim2.fromScale(0, 0.16),
+		box = UDim2.fromScale(1, 0.46),
+		position = UDim2.fromScale(0, 0.14),
 		scaled = true,
 		shadow = true,
 	})
@@ -252,8 +301,8 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	nameArt.BackgroundTransparency = 1
 	nameArt.ScaleType = Enum.ScaleType.Fit
 	nameArt.ImageColor3 = Theme.text.onNight
-	nameArt.Size = UDim2.fromScale(1, 0.6)
-	nameArt.Position = UDim2.fromScale(0, 0.16)
+	nameArt.Size = UDim2.fromScale(1, 0.46)
+	nameArt.Position = UDim2.fromScale(0, 0.14)
 	nameArt.Visible = false
 	nameArt.Parent = name
 	local nameAspect = Instance.new("UIAspectRatioConstraint")
@@ -262,182 +311,221 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		parent = name,
 		text = "",
 		role = Theme.type.title,
-		size = 32,
+		size = 30,
 		color = Theme.state.focus,
-		box = UDim2.fromScale(1, 0.24),
-		position = UDim2.fromScale(0, 0.76),
+		box = UDim2.fromScale(1, 0.22),
+		position = UDim2.fromScale(0, 0.6),
 		scaled = true,
 		shadow = true,
+		name = "Epithet",
+	})
+	local personality = Type.label({
+		parent = name,
+		text = "",
+		role = Theme.type.body,
+		size = 20,
+		color = Theme.text.onNightSecondary,
+		box = UDim2.fromScale(1, 0.18),
+		position = UDim2.fromScale(0, 0.82),
+		scaled = true,
+		shadow = true,
+		name = "Personality",
 	})
 	local attackCard, setAttack = Pieces.attackCard(frame, UDim2.fromOffset(560, 104))
 
-	-- Rail.
-	local rail = Instance.new("Frame")
-	rail.Name = "Rail"
-	rail.BackgroundTransparency = 1
-	rail.Parent = frame
-	local dots = Type.label({
-		parent = frame,
+	-- The meta row: the skin and ownership of a monster you own, or the price of a locked one and
+	-- the way to the Shop.
+	local meta = Instance.new("Frame")
+	meta.Name = "Meta"
+	meta.BackgroundTransparency = 1
+	meta.Parent = frame
+	local ownedLine = Type.label({
+		parent = meta,
 		text = "",
-		role = Theme.type.caption,
-		color = Theme.text.onNightSecondary,
-		align = Enum.TextXAlignment.Center,
-		box = UDim2.fromOffset(200, 20),
-		name = "PageDots",
+		role = Theme.type.body,
+		size = 20,
+		color = Theme.text.onNight,
+		box = UDim2.fromScale(1, 1),
+		scaled = true,
 		shadow = true,
+		name = "OwnedLine",
 	})
-	local cards: { [string]: { holder: Frame, hit: TextButton } } = {}
+	local priceLine = Type.label({
+		parent = meta,
+		text = "",
+		role = Theme.type.title,
+		size = 28,
+		color = Theme.state.warning,
+		box = UDim2.fromScale(0.4, 1),
+		scaled = true,
+		shadow = true,
+		name = "PriceLine",
+	})
+	local hintLine = Type.label({
+		parent = meta,
+		text = "",
+		role = Theme.type.body,
+		size = 18,
+		color = Theme.text.onNightSecondary,
+		box = UDim2.fromScale(0.58, 1),
+		position = UDim2.fromScale(0.42, 0),
+		wrap = false,
+		scaled = true,
+		shadow = true,
+		name = "ShopHint",
+	})
+	local shopId: string? = nil -- the locked monster the Shop button opens
+	local shop = Controls.button({
+		parent = meta,
+		text = RosterView.SHOP_TEXT,
+		style = "paper",
+		small = true,
+		size = UDim2.fromScale(0.58, 1),
+		position = UDim2.fromScale(0.42, 0),
+		name = "UnlockInShop",
+		onClick = function()
+			local target = shopId
+			local goBack = o.onBack
+			if not (shopReachable and target and goBack) then
+				return
+			end
+			-- Tuck the select away (the Gate Ticket reads READY to reopen it), then open the Shop
+			-- at that monster. The Hub's Books own the Shop; nothing is sold here.
+			goBack()
+			task.defer(function()
+				local ok, Books = pcall(function()
+					return require(UI.Screens:WaitForChild("Hub"):WaitForChild("Books"))
+				end)
+				if ok then
+					Books.open("store", target)
+				end
+			end)
+		end,
+	})
+	shop.holder.Visible = false
+
+	-- The roster.
+	local rosterHolder = Instance.new("Frame")
+	rosterHolder.Name = "Rail"
+	rosterHolder.BackgroundTransparency = 1
+	rosterHolder.Parent = frame
+	local strip: RosterStrip.Strip? = nil
+	local stripKey = ""
 
 	-- READY (or JUMP IN).
 	local ready: Controls.Button
 	local readyRole: TextLabel
 
-	-- The hero shows the preview, else the selection; the tag says which.
-	local function showHero()
+	local onInput: (kind: RosterStrip.Input, id: string) -> ()
+	local heroKey: string? = nil
+	local compactLayout = false
+
+	local function skinFor(monsterId: string): (string?, string?)
+		if catalog ~= nil then
+			local item, label = LockerBookView.look(catalog, monsterId)
+			return item, label
+		end
+		return wornSkin(monsterId)
+	end
+
+	local function entries(): { MonsterSelectView.RailEntry }
+		return MonsterSelectView.rail(selection, locks)
+	end
+
+	local function stampFor(entry: MonsterSelectView.RailEntry): RosterStrip.StampSpec?
+		if entry.committed then
+			return { text = "Ready", tone = "success", icon = "check" }
+		elseif entry.selected then
+			return { text = "Picked", tone = "candle" }
+		end
+		return nil
+	end
+
+	-- The hero shows the preview, else the selection; the tag says which. The 3D monster changes
+	-- only when what it shows changes (a state change keeps it playing).
+	local function showHero(fresh: boolean?)
 		local monsterId = MonsterSelectView.shown(selection)
 		local heroView = monsterId and MonsterSelectView.hero(monsterId)
-		-- Nothing previewed or selected (a profile owning no monster yet): no blank attack card.
+		-- Nothing previewed or selected (a profile owning no monster yet): no blank cards.
 		attackCard.holder.Visible = heroView ~= nil and heroView.attack ~= nil
+		meta.Visible = heroView ~= nil
 		if not monsterId or not heroView then
 			return
 		end
-		local heroTag = MonsterSelectView.heroTag(selection, lines[monsterId])
+		local owned = MonsterSelectView.isOwned(selection, monsterId)
+		local lock = locks[monsterId]
+		local heroTag = MonsterSelectView.heroTag(selection, if lock then lock.line else nil)
 		tag.Text = if heroTag then string.upper(heroTag.text) else ""
 		tag.TextColor3 = if heroTag then TAG_COLORS[heroTag.tone] else Theme.text.onNightSecondary
-		if portraitFor == monsterId then
-			return
+
+		-- The meta row.
+		local skinItem, skinName = skinFor(monsterId)
+		local detail = MonsterSelectView.detail(selection, monsterId, lock, skinName)
+		ownedLine.Visible = detail.kind == "owned"
+		priceLine.Visible = detail.kind == "locked" and detail.priceText ~= nil
+		hintLine.Visible = detail.kind == "locked" and not detail.shop
+		shop.holder.Visible = detail.kind == "locked" and detail.shop
+		if detail.kind == "owned" then
+			ownedLine.Text = if detail.skinLine
+				then detail.skinLine .. "   ·   " .. (detail.ownedLine or "")
+				else detail.ownedLine or ""
+			shopId = nil
+		else
+			priceLine.Text = detail.priceText or ""
+			hintLine.Text = detail.hint or detail.lockLine or ""
+			-- Level-locked monsters have no price: their line takes the whole row.
+			hintLine.Position = UDim2.fromScale(if detail.priceText then 0.42 else 0, 0)
+			hintLine.Size = UDim2.fromScale(if detail.priceText then 0.58 else 1, 1)
+			shopId = if detail.shop then monsterId else nil
 		end
-		portraitFor = monsterId
-		Type.set(nameText, Theme.type.display, heroView.name)
-		local lettering = Lettering.forMonster(monsterId)
-		local letteringImage = lettering and Lettering.image(lettering.name)
-		if lettering and letteringImage then
-			nameArt.Image = letteringImage
-			nameAspect.AspectRatio = lettering.w / lettering.h
+
+		local key = string.format("%s|%s|%s", monsterId, skinItem or "", tostring(owned))
+		if heroKey ~= key or fresh then
+			heroKey = key
+			Type.set(nameText, Theme.type.display, heroView.name)
+			local lettering = Lettering.forMonster(monsterId)
+			local letteringImage = lettering and Lettering.image(lettering.name)
+			if lettering and letteringImage then
+				nameArt.Image = letteringImage
+				nameAspect.AspectRatio = lettering.w / lettering.h
+			end
+			nameArt.Visible = letteringImage ~= nil
+			nameText.Visible = letteringImage == nil
+			epithet.Text = heroView.epithet
+			personality.Text = heroView.subtitle
+			local attack = heroView.attack
+			if attack then
+				-- A short canvas drops the carrier tag so the card keeps two clean lines.
+				local compact = compactLayout
+				setAttack(attack.name, attack.short, if compact then nil else attack.carrierTag)
+			end
+			masteryPips.show(monsterId) -- MASTERY HOOK
+			-- The 3D monster: the equipped skin when this place holds it; a hover plays its Select
+			-- clip; a locked monster stands back in the dark.
+			preview.show(monsterId, {
+				skinItem = skinItem,
+				locked = not owned,
+				select = selection.preview == monsterId,
+			})
+			placePool()
+			Motion.fade(nameText, { TextTransparency = 0 }, Theme.motion.select)
+			Motion.fade(nameArt, { ImageTransparency = 0 }, Theme.motion.select)
 		end
-		nameArt.Visible = letteringImage ~= nil
-		nameText.Visible = letteringImage == nil
-		epithet.Text = heroView.epithet
-		local attack = heroView.attack
-		if attack then
-			setAttack(attack.name, attack.line, attack.carrierTag)
-		end
-		masteryPips.show(monsterId) -- MASTERY HOOK
-		if portrait then
-			portrait:Destroy()
-		end
-		local fresh = Pieces.portrait(hero, monsterId, UDim2.fromScale(1, 0.96), 25)
-		-- A locked monster stands back in the dark: previewable, not yet yours.
-		fresh.ImageTransparency = if MonsterSelectView.isOwned(selection, monsterId)
-			then 0
-			else 0.45
-		portrait = fresh
-		Motion.fade(nameText, { TextTransparency = 0 }, Theme.motion.select)
-		Motion.fade(nameArt, { ImageTransparency = 0 }, Theme.motion.select)
 	end
 
 	local function showCaption()
 		readyRole.Text = MonsterSelectView.readyCaption(selection) or ""
 	end
 
-	local layoutCanvas: UiLayout.Canvas? = nil
-	local choose: (string) -> ()
-
-	-- The rail's cards for the current page: SELECTED (the pending pick), READY (committed) and
-	-- locked cards with the level they unlock at.
-	local function drawRail()
-		for _, child in rail:GetChildren() do
-			if child:IsA("Frame") then
-				child:Destroy()
-			end
+	local function refresh()
+		if strip then
+			strip.update(entries())
 		end
-		table.clear(cards)
-		local canvas = layoutCanvas
-		if not canvas then
-			return
-		end
-		local select = UiLayout.monsterSelect(canvas, #playable)
-		local entries = MonsterSelectView.rail(selection, select.perPage, lines)
-		local pages = MonsterSelectView.pages(#entries, select.perPage)
-		page = math.clamp(page, 1, pages)
-		-- Page dots beyond one page; controller players also see the rail's LB / RB.
-		local pad = Glyphs.mode() == "gamepad"
-		dots.Visible = pages > 1 or pad
-		dots.Text = (if pad then "LB · RB  Browse" else "")
-			.. (
-				if pages > 1
-					then (if pad then "   ·   " else "") .. string.format("%d / %d", page, pages)
-					else ""
-			)
-		local slot = 0
-		for _, entry in entries do
-			if entry.page ~= page then
-				continue
-			end
-			slot += 1
-			local rect = select.rail[slot]
-			if not rect then
-				break
-			end
-			local card = Pieces.doorway({
-				parent = rail,
-				monsterId = entry.id,
-				name = entry.name,
-				size = UDim2.fromOffset(rect.w, rect.h),
-				position = UDim2.fromOffset(rect.x - select.rail[1].x, 0),
-				tilt = if entry.selected then 0 else ({ -1.2, 0.8, -0.6, 1 })[slot] or 0,
-			})
-			if entry.selected then
-				card.setEdge(Theme.state.selected, 3)
-			end
-			if not entry.owned then
-				Pieces.lockVeil(card.holder, entry.lockLine or RosterView.LOCKED, rect.w)
-			elseif entry.committed or entry.selected then
-				Pieces.stamp({
-					parent = card.holder,
-					text = if entry.committed then "Ready" else "Picked",
-					tone = if entry.committed then "success" else "candle",
-					size = math.max(12, math.floor(rect.w * 0.11)),
-					icon = if entry.committed then "check" else nil,
-					position = UDim2.fromOffset(8, 4),
-					lettering = true,
-				}).ZIndex =
-					9 -- over the doorway's face and window
-			end
-			local hit = Instance.new("TextButton")
-			hit.Name = "Pick"
-			hit.Text = ""
-			hit.BackgroundTransparency = 1
-			hit.Size = UDim2.fromScale(1, 1)
-			hit.ZIndex = 8
-			hit.Parent = card.holder
-			Focus.prepare(hit)
-			Feel.wire({ hit = hit, holder = card.holder, shape = card, straighten = true })
-			local id = entry.id
-			-- Preview only: hover and controller focus never select.
-			hit.MouseEnter:Connect(function()
-				MonsterSelectView.preview(selection, id)
-				showHero()
-			end)
-			hit.MouseLeave:Connect(function()
-				MonsterSelectView.endPreview(selection, id)
-				showHero()
-			end)
-			hit.SelectionGained:Connect(function()
-				MonsterSelectView.preview(selection, id)
-				showHero()
-			end)
-			hit.SelectionLost:Connect(function()
-				MonsterSelectView.endPreview(selection, id)
-				showHero()
-			end)
-			-- Selection: a click, A or a tap.
-			hit.Activated:Connect(function()
-				choose(id)
-			end)
-			cards[id] = { holder = card.holder, hit = hit }
-		end
+		showHero()
+		showCaption()
 	end
+
+	local choose: (string) -> ()
 
 	-- The pending selection goes to the server once it settles (never on hover or focus), so the
 	-- lock plays it if the timer runs out before READY. A join-in-progress pick waits for JUMP IN.
@@ -461,42 +549,49 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		end)
 	end
 
+	-- Every roster input is one `dispatch`: hover and focus preview, a click or tap selects.
+	function onInput(kind: RosterStrip.Input, id: string)
+		local effect = MonsterSelectView.dispatch(selection, kind, id)
+		if kind ~= "click" then
+			refresh()
+			return
+		end
+		if effect.intent == "pick" then
+			choose(id)
+			return
+		end
+		refresh() -- a locked monster shows its price; the same card again changes nothing
+	end
+
 	function choose(monsterId: string)
-		local changed, why = MonsterSelectView.select(selection, monsterId)
-		if why == "locked" then
-			Pieces.toast(frame, "warning", lines[monsterId] or RosterView.LOCKED)
-			return
-		elseif why == "readied" then
-			return
+		-- The selection already changed (dispatch); this is the consequence.
+		local current = selection.selected
+		if typeof(matchId) == "string" and current then
+			remembered = { matchId = matchId, monster = current }
 		end
-		if changed then
-			local current = selection.selected
-			if typeof(matchId) == "string" and current then
-				remembered = { matchId = matchId, monster = current }
-			end
-			drawRail()
-			sendSelection()
-			AudioPlayer.monster(current, "Select") -- AUDIO HOOK: the monster's own pick sting
-			local card = current and cards[current]
-			if card then
-				Focus.start(card.hit) -- the redrawn card keeps the controller's focus
-			end
+		sendSelection()
+		AudioPlayer.monster(current, "Select") -- AUDIO HOOK: the monster's own pick sting
+		refresh()
+		preview.play("select") -- the pick answers with its Select clip, when the monster has one
+		local current2 = strip and strip.hit(monsterId)
+		if current2 then
+			Focus.start(current2) -- the controller keeps its place
 		end
-		showHero()
-		showCaption()
 	end
 
 	-- READY (or JUMP IN): commits the selected monster, never the preview. The press: the button
 	-- holds compressed while the server answers; on its yes the state locks (the button stays,
-	-- focusable, a press only nudges it), the READY stamp lands on it in ink, a candle glow
-	-- confirms it and the Ready cue plays. On a no it springs back and says why.
+	-- focusable, a press only nudges it), the READY stamp lands on it in ink and on the hero, a
+	-- candle flares, the monster plays its Ready clip and the Ready cue plays. On a no it springs
+	-- back and says why.
 	local function onReady()
 		if committing or selection.readied then
 			return
 		end
 		committing = true
 		Motion.pressIn(ready.holder)
-		local monsterId = MonsterSelectView.ready(selection)
+		local effect = MonsterSelectView.dispatch(selection, "ready")
+		local monsterId = effect.monster
 		local payload = loadoutFor(monsterId)
 		if o.quick then
 			local ok, reason = Session.invoke("RequestLoadout", payload)
@@ -544,9 +639,24 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 			lettering = true,
 		}).ZIndex =
 			9 -- over the face; a Frame, so presses still reach the button
-		drawRail()
-		showHero()
-		showCaption()
+		-- The hero answers too: the stamp inked beside the monster, the candle under it flaring,
+		-- and its own Ready clip (a monster without one keeps its idle).
+		refresh()
+		Pieces.stamp({
+			parent = hero,
+			text = "Ready",
+			tone = "success",
+			size = 40,
+			icon = "check",
+			position = UDim2.fromScale(0.5, 0.1),
+			anchor = Vector2.new(0.5, 0.5),
+			tilt = -5,
+			name = "HeroReady",
+			lettering = true,
+		}).ZIndex =
+			8
+		Motion.candleFlare(pool)
+		preview.play("ready")
 	end
 	ready = Controls.button({
 		parent = frame,
@@ -571,70 +681,90 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		shadow = true,
 	})
 
+	local focused = false
 	Kit.layout(root, frame, function(canvas)
-		layoutCanvas = canvas
-		local select = UiLayout.monsterSelect(canvas, #playable)
+		local l = MonsterSelectView.layout(canvas, #playable)
+		compactLayout = l.compact
 		if back then
-			Kit.place(back, select.back)
+			Kit.place(back, l.back)
 		end
-		Kit.place(header, select.title)
-		header.Visible = select.title.w > 0
-		timer.holder.Position = UDim2.fromOffset(select.timer.x, select.timer.y)
-		timer.holder.Size = UDim2.fromOffset(select.timer.w, select.timer.h)
-		Kit.place(hero, select.hero)
-		Kit.place(name, select.name)
-		attackCard.holder.Position = UDim2.fromOffset(select.attack.x, select.attack.y)
-		attackCard.holder.Size = UDim2.fromOffset(select.attack.w, select.attack.h)
-		local first, last = select.rail[1], select.rail[#select.rail]
-		rail.Position = UDim2.fromOffset(first.x, first.y)
-		rail.Size = UDim2.fromOffset(last.x + last.w - first.x, first.h)
-		dots.Position = UDim2.fromOffset(first.x, first.y + first.h + 2)
-		dots.Size = UDim2.fromOffset(last.x + last.w - first.x, 20)
-		ready.holder.Position = UDim2.fromOffset(select.ready.x, select.ready.y)
-		ready.holder.Size = UDim2.fromOffset(select.ready.w, select.ready.h)
-		readyRole.Position = UDim2.fromOffset(select.ready.x, select.ready.y + select.ready.h + 2)
-		readyRole.Size = UDim2.fromOffset(select.ready.w, 20)
-		drawRail()
-		local contract = if o.quick then "JIP-01" elseif o.hub then "LS-01-HUB" else "LS-01"
-		local initial = Focus.apply(
-			contract,
-			{ back = backButton, rail = rail, ready = ready.button, jumpIn = ready.button }
+		Kit.place(header, l.title)
+		header.Visible = l.title.w > 0
+		timer.holder.Position = UDim2.fromOffset(l.timer.x, l.timer.y)
+		timer.holder.Size = UDim2.fromOffset(l.timer.w, l.timer.h)
+		Kit.place(hero, l.hero)
+		Kit.place(name, l.info)
+		personality.Visible = l.info.h >= 110
+		attackCard.holder.Position = UDim2.fromOffset(l.ability.x, l.ability.y)
+		attackCard.holder.Size = UDim2.fromOffset(l.ability.w, l.ability.h)
+		Kit.place(meta, l.meta)
+		Kit.place(rosterHolder, l.rosterBox)
+		local geometry = l.roster
+		local key = string.format(
+			"%s|%d|%d|%.1f|%.1f|%d",
+			geometry.mode,
+			geometry.columns,
+			geometry.rows,
+			geometry.cardW,
+			geometry.cardH,
+			if geometry.scroll then 1 else 0
 		)
-		if initial then
+		local size = Vector2.new(l.rosterBox.w, l.rosterBox.h)
+		if not strip then
+			strip = RosterStrip.mount({
+				parent = rosterHolder,
+				name = "Roster",
+				entries = entries(),
+				layout = geometry,
+				size = size,
+				onInput = onInput,
+				stamp = stampFor,
+			})
+			stripKey = key
+		elseif key ~= stripKey then
+			stripKey = key
+			strip.relayout(roster, size)
+		end
+		local mounted = strip :: RosterStrip.Strip
+		ready.holder.Position = UDim2.fromOffset(l.ready.x, l.ready.y)
+		ready.holder.Size = UDim2.fromOffset(l.ready.w, l.ready.h)
+		readyRole.Position = UDim2.fromOffset(l.caption.x, l.caption.y)
+		readyRole.Size = UDim2.fromOffset(l.caption.w, 20)
+		-- Controller: the contract's initial focus and group links, then the roster's own row links
+		-- (left and right run through all ten and wrap; up and down hand over to Back and READY).
+		local contract = if o.quick then "JIP-01" elseif o.hub then "LS-01-HUB" else "LS-01"
+		local initial = Focus.apply(contract, {
+			back = backButton,
+			rail = mounted.container,
+			ready = ready.button,
+			jumpIn = ready.button,
+		})
+		mounted.link(backButton, ready.button)
+		if initial and not focused then
+			focused = true
 			Focus.start(initial)
 		end
+		placePool()
 	end)
 
-	showHero()
-	showCaption()
-	-- The rail and the attack card unfold onto the table (Reduced Motion: they are simply there).
-	Motion.panelIn(rail, "monsterSelect")
+	refresh()
+	-- The roster and the ability card unfold onto the table (Reduced Motion: they are simply there).
+	Motion.panelIn(rosterHolder, "monsterSelect")
 	if attackCard.holder.Visible then -- hidden while nothing is shown (showHero)
 		Motion.panelIn(attackCard.holder, "monsterSelect")
 	end
 
-	-- LB / RB browse the rail: the preview (and the controller's focus) moves, never the selection.
+	-- LB / RB browse the roster: the preview (and the controller's focus) moves, never the selection.
 	local function browse(delta: number)
 		local nextId = MonsterSelectView.step(MonsterSelectView.shown(selection), delta)
-		if not nextId then
+		if not nextId or not strip then
 			return
 		end
-		local canvas = layoutCanvas
-		if canvas then
-			local select = UiLayout.monsterSelect(canvas, #playable)
-			for _, entry in MonsterSelectView.rail(selection, select.perPage, lines) do
-				if entry.id == nextId and entry.page ~= page then
-					page = entry.page
-					drawRail()
-				end
-			end
+		local hit = strip.reveal(nextId)
+		if hit then
+			Focus.start(hit) -- focus gained → preview
 		end
-		local card = cards[nextId]
-		if card then
-			Focus.start(card.hit) -- focus gained → preview
-		end
-		MonsterSelectView.preview(selection, nextId)
-		showHero()
+		onInput("focus", nextId)
 	end
 
 	-- A blocking menu: gameplay input waits. B tucks the select away on a Hub (before the lock),
@@ -669,6 +799,19 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		Enum.KeyCode.ButtonY
 	)
 
+	-- The Hub's wardrobe: which skin each owned monster wears (the existing store.catalog intent,
+	-- Hub only). Without it the hero wears the monster's default skin and no skin line is shown.
+	if shopReachable then
+		task.spawn(function()
+			local result = Session.request("store.catalog", {})
+			if alive and result.ok and typeof(result.data) == "table" then
+				catalog = result.data
+				heroKey = nil
+				refresh()
+			end
+		end)
+	end
+
 	-- The server's facts: timer, Ready count, and the player's roster (a monster unlocked while
 	-- the select is open shows at once; nothing here changes the selection on its own).
 	task.spawn(function()
@@ -685,12 +828,10 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 			local latest = RosterClient.view()
 			if latest ~= roster then
 				roster = latest
-				lines = RosterView.lines(latest)
+				locks = RosterView.lockInfos(latest, shopReachable)
 				MonsterSelectView.setOwned(selection, RosterView.owned(latest))
-				portraitFor = nil
-				drawRail()
-				showHero()
-				showCaption()
+				heroKey = nil
+				refresh()
 			end
 			task.wait(0.25)
 		end
@@ -700,8 +841,9 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		alive = false
 		ContextActionService:UnbindAction(SHORTCUTS)
 		Kit.closeModal("select")
-		-- The rail folds away and the scrim lifts, then the select is gone.
-		Motion.dismiss(frame, rail, "monsterSelect", scrim)
+		preview.destroy()
+		-- The roster folds away and the scrim lifts, then the select is gone.
+		Motion.dismiss(frame, rosterHolder, "monsterSelect", scrim)
 	end
 	return { frame = frame, destroy = destroy, enableChoice = nil }
 end

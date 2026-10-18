@@ -13,12 +13,9 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local MonsterCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("MonsterCatalog"))
 local UX = Shared:WaitForChild("UX")
 local HubViews = require(UX:WaitForChild("HubViews"))
-local MonsterSelectView = require(UX:WaitForChild("MonsterSelectView"))
 local RetentionView = require(UX:WaitForChild("RetentionView"))
-local RosterView = require(UX:WaitForChild("RosterView"))
 local SliceViews = require(UX:WaitForChild("SliceViews"))
 local StoreView = require(UX:WaitForChild("StoreView"))
 
@@ -34,10 +31,9 @@ local Pieces = require(Ink.Pieces)
 local Type = require(Ink.Type)
 local Icons = require(Ink.Icons)
 local Focus = require(Ink.Focus)
-local Feel = require(Ink.Feel)
 local Motion = require(Ink.Motion)
-local EmotePanel = require(script.Parent.EmotePanel) -- EMOTE HOOK
-local MasteryPanel = require(script.Parent.MasteryPanel) -- MASTERY HOOK
+local LockerBook = require(script.Parent.LockerBook) -- the Locker (own / equip / customize)
+local MasteryPanel = require(script.Parent.MasteryPanel) -- MASTERY HOOK (the Mastery book)
 local ProfileBook = require(script.Parent.ProfileBook)
 local RetentionPanel = require(script.Parent.RetentionPanel) -- RETENTION HOOK
 local RankedPanel = require(script.Parent.RankedPanel) -- RANKED HOOK
@@ -290,241 +286,22 @@ local function focusMap(close: TextButton, content: GuiObject?)
 	end
 end
 
--- Locker: the monster you play next. OWNED, PREVIEWED, EQUIPPED and LOCKED are kept apart:
---   previewed  hover, controller focus or a tap on a card shows it in the panel (name, attack,
---              what state it is in); nothing is saved
---   equipped   EQUIP saves the previewed monster (loadout.save: the server validates ownership,
---              saves the profile and shows it on your plaza body at once); the EQUIPPED stamp
---   owned      every other monster you have unlocked
---   locked     veiled, with the level it unlocks at (the launch roster, Meta/MonsterRoster)
--- During your own round the Locker is read-only: Monster Select holds the pick until the lock and
--- the server refuses an equip (no hot-swap), so the panel says so. Each monster has one attack
--- (its starter attack); no paid power, ever.
+-- Locker: the monster you play next. Screens/Hub/LockerBook owns it (own / equip / customize, the
+-- whole roster in one list, a 3D hero); Books keeps the sheet, the close seal and the one-book rule.
 local locker: (string?) -> ()
 
 function locker(previewId: string?)
-	local body, close = sheet("locker")
-	local state = context.state()
-	local view = state and state.locker or {}
-	local roster = view.roster
-	local saved = view.loadout or {}
-	local equipped: string? = (if typeof(roster) == "table" then roster.equipped else nil)
-		or saved.Monster
-	local owned = RosterView.owned(roster)
-	local lines = RosterView.lines(roster)
-	local action = state and state.actions and state.actions["loadout.save"]
-	local inRound = typeof(action) == "table" and action.enabled == false
-	local playable = MonsterCatalog.playable()
-	local preview: string = previewId or equipped or (playable[1] and playable[1].id) or ""
-	local function isOwned(id: string): boolean
-		return owned == nil or owned[id] == true
-	end
-
-	local rail = Instance.new("Frame")
-	rail.Name = "Rail"
-	rail.BackgroundTransparency = 1
-	rail.Size = UDim2.new(1, 0, 0, 250)
-	rail.LayoutOrder = 1
-	rail.Parent = body
-	Pieces.list(rail, 16, true, Enum.HorizontalAlignment.Left).VerticalAlignment =
-		Enum.VerticalAlignment.Top
-
-	-- The preview panel: what the previewed monster is, and EQUIP.
-	local panel = Instance.new("Frame")
-	panel.Name = "Preview"
-	panel.BackgroundTransparency = 1
-	panel.Size = UDim2.new(1, -8, 0, 84)
-	panel.LayoutOrder = 2
-	panel.Parent = body
-	local stateLine = Type.label({
-		parent = panel,
-		text = "",
-		role = Theme.type.kicker,
-		color = Theme.text.onNightSecondary,
-		box = UDim2.new(1, -240, 0, 18),
-		name = "State",
-	})
-	local nameLine = Type.label({
-		parent = panel,
-		text = "",
-		role = Theme.type.section,
-		color = Theme.text.onNight,
-		box = UDim2.new(1, -240, 0, 32),
-		position = UDim2.fromOffset(0, 20),
-		name = "Monster",
-	})
-	local epithetLine = Type.label({
-		parent = panel,
-		text = "",
-		role = Theme.type.caption,
-		color = Theme.state.focus,
-		box = UDim2.new(1, -240, 0, 22),
-		position = UDim2.fromOffset(0, 54),
-		name = "Epithet",
-	})
-	local equip: Controls.Button
-	local attackCard, setAttack = Pieces.attackCard(body, UDim2.new(1, -8, 0, 104))
-	attackCard.outer.LayoutOrder = 3
-
-	local marks: { [string]: Frame } = {}
-	local function showPreview(id: string)
-		preview = id
-		local def = MonsterCatalog.get(id)
-		if not def then
-			return
-		end
-		for markId, mark in marks do
-			mark.Visible = markId == id
-		end
-		nameLine.Text = def.displayName
-		epithetLine.Text = def.title
-		local attack = MonsterSelectView.attack(id)
-		if attack then
-			setAttack(attack.name, attack.line, attack.carrierTag)
-		end
-		local text, enabled
-		if not isOwned(id) then
-			stateLine.Text = string.upper(lines[id] or RosterView.LOCKED)
-			text, enabled = "Locked", false
-		elseif id == equipped then
-			stateLine.Text = "EQUIPPED"
-			text, enabled = "Equipped", false
-		elseif inRound then
-			stateLine.Text = "SET FOR THIS GAME · CHANGE IT AFTER"
-			text, enabled = "Equip", false
-		else
-			stateLine.Text = "PREVIEWING · OWNED"
-			text, enabled = "Equip " .. def.displayName, true
-		end
-		equip.setText(text)
-		equip.setEnabled(enabled)
-	end
-
-	local equipping = false
-	equip = Controls.button({
-		parent = panel,
-		text = "Equip",
-		style = "candle",
-		size = UDim2.fromOffset(224, 56),
-		position = UDim2.new(1, 0, 0, 14),
-		anchor = Vector2.new(1, 0),
-		glyph = "confirm",
-		name = "Equip",
-		onClick = function()
-			local def = MonsterCatalog.get(preview)
-			if equipping or not def then
-				return
-			end
-			equipping = true
-			local result = Session.request("loadout.save", {
-				monster = def.id,
-				attack = def.starterAttack or "",
-				skin = def.defaultSkin or "",
-			})
-			equipping = false
-			if result.ok then
-				Pieces.toast(context.root, "success", def.displayName .. " equipped")
-				context.refresh()
-				if Books.current() == "locker" then
-					locker(def.id)
-				end
-			else
-				Pieces.toast(context.root, "error", SliceViews.errorText(result.code))
-				context.refresh()
-			end
-		end,
-	})
-
-	local focusTarget: GuiObject? = nil
-	for index, def in playable do
-		local id = def.id
-		local isEquipped = id == equipped
-		local card = Pieces.doorway({
-			parent = rail,
-			monsterId = id,
-			name = def.displayName,
-			size = UDim2.fromOffset(160, 235),
-			order = index,
-			tilt = if isEquipped then 0 else ({ -1.2, 0.8, -0.6, 1 })[index] or 0,
-		})
-		if not isOwned(id) then
-			Pieces.lockVeil(card.holder, lines[id] or RosterView.LOCKED, 160)
-		elseif isEquipped then
-			card.setEdge(Theme.state.selected, 3)
-			Pieces.stamp({
-				parent = card.holder,
-				text = "Equipped",
-				tone = "success",
-				size = 15,
-				icon = "check",
-				position = UDim2.fromOffset(10, 6),
-				lettering = true,
-			}).ZIndex =
-				9
-		end
-		-- The previewed card's candle underline (moves with the preview, no redraw).
-		local mark = Instance.new("Frame")
-		mark.Name = "PreviewMark"
-		mark.BorderSizePixel = 0
-		mark.BackgroundColor3 = Theme.state.focus
-		mark.AnchorPoint = Vector2.new(0.5, 0)
-		mark.Position = UDim2.new(0.5, 0, 1, 4)
-		mark.Size = UDim2.new(0.6, 0, 0, 4)
-		mark.Visible = false
-		mark:SetAttribute("TempArt", "previewMark")
-		mark.Parent = card.holder
-		marks[id] = mark
-		local hit = Instance.new("TextButton")
-		hit.Name = "Preview"
-		hit.Text = ""
-		hit.BackgroundTransparency = 1
-		hit.Size = UDim2.fromScale(1, 1)
-		hit.ZIndex = 10
-		hit.Parent = card.holder
-		Focus.prepare(hit)
-		Feel.wire({ hit = hit, holder = card.holder, shape = card, straighten = true })
-		if id == preview or not focusTarget then
-			focusTarget = hit
-		end
-		-- Previewing only: hover, focus and a tap never equip.
-		hit.MouseEnter:Connect(function()
-			showPreview(id)
-		end)
-		hit.SelectionGained:Connect(function()
-			showPreview(id)
-		end)
-		hit.Activated:Connect(function()
-			showPreview(id)
-		end)
-	end
-	showPreview(preview)
-	-- EMOTE HOOK: the equipped emotes of the monster you wear (Screens/Hub/EmotePanel), only when
-	-- you have one. A played emote closes the book so you see your monster perform.
-	EmotePanel.mount(body, state, 3, context.root, Books.close)
-	-- MASTERY HOOK: the monster's Mastery page (Screens/Hub/MasteryPanel), after its preview.
-	MasteryPanel.mount(body, saved.Monster or "", state, 3, context.root)
-	-- STORE HOOK: the Curiosity Shop's door, only while the server's storePreview flag is on (OFF
-	-- by default; Studio's DevStoreEnable turns it on with the Coin counter).
-	if StoreView.build(state).open then
-		Controls.button({
-			parent = body,
-			text = "The Curiosity Shop",
-			style = "paper",
-			small = true,
-			size = UDim2.fromOffset(300, 52),
-			order = 4,
-			name = "CuriosityShopDoor",
-			onClick = function()
-				Books.open("store")
-			end,
-		})
-	end
-	local listLayout = Pieces.list(body, 16, false)
-	listLayout.VerticalAlignment = Enum.VerticalAlignment.Top
-	focusMap(close, rail)
-	if focusTarget then
-		Focus.start(focusTarget)
-	end
+	LockerBook.open({
+		sheet = sheet,
+		focusMap = focusMap,
+		root = context.root,
+		state = context.state,
+		refresh = context.refresh,
+		current = Books.current,
+		open = Books.open,
+		close = Books.close,
+		reopen = locker,
+	}, previewId)
 end
 
 -- Rewards: taped paper tiles for the daily reward and today's playtime milestones.

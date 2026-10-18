@@ -295,9 +295,8 @@ return {
 			MonsterSelectView.step("werewolf", -1),
 			MonsterCatalog.playable()[#MonsterCatalog.playable()].id
 		)
-		-- 8 per page by default; a 20-monster roster pages, nothing is cut.
-		Expect.equal(MonsterSelectView.pages(20), 3)
-		Expect.equal(MonsterSelectView.pages(4), 1)
+		-- One continuous roster: nothing pages, nothing is cut.
+		Expect.equal(#MonsterSelectView.rail(selection), #MonsterCatalog.playable())
 		Expect.equal(MonsterSelectView.readyLine(8, 12), "8/12 ready")
 		Expect.equal(MonsterSelectView.readyLine(nil, 12), nil)
 	end,

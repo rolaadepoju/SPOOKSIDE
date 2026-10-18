@@ -3,10 +3,14 @@
 -- ("Unlocks at Level 2"), the unlock choice screen (the starter, or the Level 2 / Level 3 pick)
 -- and the toast when a monster joins. Pure, built from the server's published roster
 -- (PlayerGui.SpkData.Roster) and the catalogs; the server decides every unlock. Short inked lines,
--- no prices (the launch four cost nothing), no backend words.
+-- no backend words. The launch four cost nothing and unlock by level; the six Coin monsters show
+-- their flat price (Meta/MonsterStore, 600 Coins) and, only where the Hub is reachable, the Shop
+-- door (`lockInfo`). Monster Select and the Locker are not storefronts: they name the price and
+-- point at the Shop, they never sell.
 
 local Shared = script.Parent.Parent
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
+local MonsterStore = require(Shared.Meta.MonsterStore)
 local RosterUnlockConfig = require(Shared.Economy.RosterUnlockConfig)
 
 local RosterView = {}
@@ -17,6 +21,18 @@ export type Entry = {
 	launch: boolean?,
 	unlockLevel: number?,
 	choosable: boolean?,
+}
+
+-- What a locked monster says: the line on its card ("Unlocks at Level 2", "600 Coins"), its Coin
+-- price when it is for sale, and the Shop door. `shop` is true only where the Hub (and its Shop) is
+-- reachable; elsewhere `hint` points the player at it.
+export type LockInfo = {
+	line: string,
+	price: number?,
+	priceText: string?,
+	shop: boolean,
+	shopText: string?,
+	hint: string?,
 }
 
 export type Option = { id: string, name: string, epithet: string }
@@ -97,6 +113,41 @@ function RosterView.lines(view: any): { [string]: string }
 				end
 			end
 		end
+	end
+	return out
+end
+
+RosterView.SHOP_TEXT = "Unlock in Shop"
+RosterView.SHOP_HINT = "Unlock in the Shop at the Hub"
+
+function RosterView.priceText(price: number): string
+	return string.format("%d Coins", price)
+end
+
+-- What a LOCKED `monsterId` shows. A Coin monster reads its flat price (600 Coins) and offers the
+-- Shop on a Hub (`hub`), else the hint; a level-locked launch monster reads when it unlocks and
+-- has no price and no action. `view` may be nil (the roster has not arrived).
+function RosterView.lockInfo(view: any, monsterId: string, hub: boolean): LockInfo
+	local price = MonsterStore.price(monsterId)
+	if price then
+		local text = RosterView.priceText(price)
+		return {
+			line = text,
+			price = price,
+			priceText = text,
+			shop = hub,
+			shopText = if hub then RosterView.SHOP_TEXT else nil,
+			hint = if hub then nil else RosterView.SHOP_HINT,
+		}
+	end
+	return { line = RosterView.lockLine(view, monsterId) or RosterView.LOCKED, shop = false }
+end
+
+-- Every playable monster's lock info, keyed by id (for rails; owned ones are simply not read).
+function RosterView.lockInfos(view: any, hub: boolean): { [string]: LockInfo }
+	local out = {}
+	for _, def in MonsterCatalog.playable() do
+		out[def.id] = RosterView.lockInfo(view, def.id, hub)
 	end
 	return out
 end
