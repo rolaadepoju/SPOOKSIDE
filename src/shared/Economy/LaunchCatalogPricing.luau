@@ -59,6 +59,11 @@ return Tuning.deepFreeze({
 	-- One crate opening, paid in Coins. Cosmetics only, never a monster or anything with power.
 	CRATE_COINS = 300,
 
+	-- The Robux price band of a premium skin (a Developer Product per universe, Economy/ProductIds):
+	-- 99-199 R$ (lead decision 2026-10-18). Curtain Call, the first premium skin, is 149.
+	PREMIUM_SKIN_ROBUX = { min = 99, max = 199 },
+	CURTAIN_CALL_ROBUX = 149,
+
 	STATUS = {
 		COIN_MONSTERS = "LOCKED",
 		STORE_MIN_LEVEL = "LOCKED",
@@ -67,5 +72,7 @@ return Tuning.deepFreeze({
 		MASTERY_ONLY = "LOCKED",
 		CRATE_ELIGIBLE = "PROPOSED",
 		CRATE_COINS = "LOCKED",
+		PREMIUM_SKIN_ROBUX = "LOCKED",
+		CURTAIN_CALL_ROBUX = "LOCKED",
 	},
 })

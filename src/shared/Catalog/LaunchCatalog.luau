@@ -68,7 +68,7 @@ export type Kind =
 
 export type RobuxOffer = {
 	productId: number, -- stays 0 until the final economy review; nothing calls MarketplaceService
-	price: number, -- concept price in Robux (not approved)
+	price: number, -- Robux price; a premium skin sits in LaunchCatalogPricing.PREMIUM_SKIN_ROBUX
 }
 
 export type Scope = "UNIVERSAL" | "MONSTER_SPECIFIC" | "THEME_SET"
@@ -543,6 +543,19 @@ function LaunchCatalog.validate(def: Definition): { string }
 					or math.floor(offer.price) ~= offer.price
 				then
 					bad(label .. ": Robux price must be a positive integer")
+				elseif item.kind == "skin" then
+					local band = LaunchCatalogPricing.PREMIUM_SKIN_ROBUX
+					if offer.price < band.min or offer.price > band.max then
+						bad(
+							string.format(
+								"%s: %d Robux is outside the premium skin band %d-%d",
+								label,
+								offer.price,
+								band.min,
+								band.max
+							)
+						)
+					end
 				end
 			end
 		elseif item.robux ~= nil then
@@ -745,8 +758,9 @@ local function seed(): Definition
 			art = if authored then authored.altArt else "PLANNED",
 			previewRef = if authored then authored.altTemplate else nil,
 		})
-		-- One premium (Robux) concept per monster: a cosmetic skin, never power. productId 0.
-		-- TODO(live products): productId stays 0 until the owner approves the live Robux product.
+		-- One premium (Robux) concept per monster: a cosmetic skin, never power. productId 0 here
+		-- always (the live id per universe is Economy/ProductIds); the price sits in the premium
+		-- skin band (LaunchCatalogPricing.PREMIUM_SKIN_ROBUX, 99-199; Curtain Call is 149).
 		add({
 			id = monsterId .. "_skin_premium",
 			kind = "skin",
@@ -754,7 +768,10 @@ local function seed(): Definition
 			monsterId = monsterId,
 			displayName = if authored then authored.premiumName else name .. " Premium Skin",
 			acquisition = { "ROBUX" },
-			robux = { productId = 0, price = 399 },
+			robux = {
+				productId = 0,
+				price = LaunchCatalogPricing.CURTAIN_CALL_ROBUX,
+			},
 			crateEligible = false,
 			art = if authored then authored.premiumArt else "PLANNED",
 			previewRef = if authored then authored.premiumTemplate else nil,

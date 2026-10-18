@@ -57,7 +57,7 @@ local UNIVERSES: { [number]: Table } = {
 		},
 		-- No premium cosmetic product exists in the dev universe yet.
 		cosmetics = {
-			vampire_skin_premium = 0, -- "Curtain Call", R$399 (LaunchCatalog)
+			vampire_skin_premium = 0, -- "Curtain Call", R$149 (LaunchCatalog)
 		},
 	},
 	[ProductIds.PRODUCTION] = {
@@ -72,7 +72,7 @@ local UNIVERSES: { [number]: Table } = {
 		},
 		-- Not created yet: hidden in production until the lead creates it and pastes the id here.
 		cosmetics = {
-			vampire_skin_premium = 0, -- "Curtain Call", R$399
+			vampire_skin_premium = 0, -- "Curtain Call", R$149
 		},
 	},
 }

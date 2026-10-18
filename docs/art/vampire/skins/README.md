@@ -35,7 +35,7 @@ copper trim keep the figure readable, and the moth markings give the back view (
 distinct read. Copper is the closest thing to the pumpkin's orange: it is muted (not emissive), only trim-sized, and was checked
 against the carried pumpkin glow rule only on paper (UNPROVEN in Studio).
 
-## Curtain Call (Premium skin, 399 Robux concept, never in the crate)
+## Curtain Call (Premium skin, 149 Robux, never in the crate)
 
 | Region | Curtain Call |
 |---|---|

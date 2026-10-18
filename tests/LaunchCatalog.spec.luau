@@ -211,9 +211,29 @@ return {
 		rejects(def, "duplicate id")
 	end,
 
+	["a premium skin is priced in the 99-199 R$ band; Curtain Call is 149"] = function()
+		local premium = LaunchCatalog.get(LaunchCatalog.DEFAULT, "vampire_skin_premium") :: any
+		Expect.equal(premium.robux.price, 149)
+		Expect.equal(
+			premium.robux.productId,
+			0,
+			"the live id is Economy/ProductIds, never the catalog"
+		)
+		for _, price in { 98, 200, 399 } do
+			local def = fresh()
+			find(def, "ghost_skin_premium").robux = { productId = 0, price = price }
+			rejects(def, "premium skin band")
+		end
+		for _, price in { 99, 149, 199 } do
+			local def = fresh()
+			find(def, "ghost_skin_premium").robux = { productId = 0, price = price }
+			Expect.equal(#LaunchCatalog.validate(def), 0)
+		end
+	end,
+
 	["Robux productId must stay 0; crate items need a direct purchase"] = function()
 		local def = fresh()
-		find(def, "ghost_skin_premium").robux = { productId = 123456, price = 399 }
+		find(def, "ghost_skin_premium").robux = { productId = 123456, price = 149 }
 		rejects(def, "productId stays 0")
 		def = fresh()
 		local item = find(def, "ghost_emote_coin")
