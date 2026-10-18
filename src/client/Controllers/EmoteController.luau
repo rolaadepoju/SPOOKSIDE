@@ -36,13 +36,14 @@ local playing: { [Model]: Playing } = {}
 local stepping: RBXScriptConnection? = nil
 
 local function animationFor(id: string): Animation
-	local animation = animations[id]
-	if not animation then
-		animation = Instance.new("Animation")
-		animation.Name = "Emote_" .. id
-		animation.AnimationId = id
-		animations[id] = animation
+	local cached = animations[id]
+	if cached then
+		return cached
 	end
+	local animation = Instance.new("Animation")
+	animation.Name = "Emote_" .. id
+	animation.AnimationId = id
+	animations[id] = animation
 	return animation
 end
 

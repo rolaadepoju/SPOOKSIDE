@@ -28,6 +28,9 @@ jobs:
       - name: Type check pure modules
         run: node tools/tests/typecheck.mjs
 
+      - name: Type check client code
+        run: node tools/tests/typecheck-client.mjs
+
       - name: Static UI checks
         run: node tools/tests/ui-static-checks.mjs
 

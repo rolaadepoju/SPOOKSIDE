@@ -22,6 +22,9 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local PlatformClient = require(script.Parent.PlatformClient)
+local MonsterRoster = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Meta"):WaitForChild("MonsterRoster")
+)
 
 local RosterClient = {}
 
@@ -31,7 +34,7 @@ RosterClient.REMOTE = "ChooseMonster" -- Systems/RosterSystem, places without th
 export type Result = { ok: boolean, code: string?, data: any? }
 
 local lastRaw = ""
-local lastView: any = nil
+local lastView: MonsterRoster.View? = nil
 local listeners: { () -> () } = {}
 local watching = false
 
@@ -42,7 +45,7 @@ local function value(): StringValue?
 	return if found and found:IsA("StringValue") then found else nil
 end
 
-function RosterClient.view(): any
+function RosterClient.view(): MonsterRoster.View?
 	local holder = value()
 	local raw = if holder then holder.Value else ""
 	if raw ~= lastRaw then
@@ -55,7 +58,7 @@ function RosterClient.view(): any
 	return lastView
 end
 
-function RosterClient.pending(): any
+function RosterClient.pending(): MonsterRoster.PendingView?
 	local current = RosterClient.view()
 	return if typeof(current) == "table" and typeof(current.pending) == "table"
 		then current.pending

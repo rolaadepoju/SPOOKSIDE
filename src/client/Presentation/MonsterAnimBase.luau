@@ -351,7 +351,7 @@ function MonsterAnimBase.new(profile: Profile): Controller
 		end
 		for _, model in models do
 			local skin = SkinRig.get(model)
-			local current = states[model]
+			local current: State? = states[model]
 			if not skin then
 				if current then
 					release(model)

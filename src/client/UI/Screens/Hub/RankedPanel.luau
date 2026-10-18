@@ -167,7 +167,7 @@ function RankedPanel.mount(body: Instance, hooks: Hooks): Mounted
 			return
 		end
 		busy = true
-		local payload = if current.action.intent == "ranked.queue"
+		local payload: { modeId: string? } = if current.action.intent == "ranked.queue"
 			then { modeId = "keep_the_pumpkin" }
 			else {}
 		local result = Session.request(current.action.intent, payload)
