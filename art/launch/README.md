@@ -6,7 +6,7 @@
 
 | Folder | Contents |
 |---|---|
-| `ranked/badges/{32,64,128,512}/` | `rank_<id>_<px>.png` for UNRANKED, WICK, EMBER, LANTERN, MOONLIT, HEXED, HAUNTED, CROWNED (transparent) |
+| `ranked/badges/{32,64,128,512}/` | **SUPERSEDED** ([`ranked/SUPERSEDED.md`](ranked/SUPERSEDED.md)): the old Wick → Crowned candidate ladder. The canonical ladder is in `ranked/v2/`. |
 | `ranked/support/` | header ornament (1200/600), placement icon (32–256), promotion flourish (1024/512), progress divider (1024/512), season backdrop (1920×1080, opaque) |
 | `ranked/sheets/` | `ladder_sheet.png`, `readability_64px.png` (+ `_x4` nearest-neighbour blow-up), `support_assembled.png` |
 | `ranked/source/` | editable SVG per badge (`rank_<id>.svg` full, `_small.svg` for 32/64) and per support piece |
@@ -30,7 +30,7 @@ The Node scripts render SVG through the pre-installed Chromium (Playwright). Eve
 ## Design notes
 
 - **Rank ladder:** one family (ink edge, dropped ink plate, rim band, carved inner line, one motif). The silhouette changes by tier family so the ladder reads without colour: round token (Unranked, Wick, Ember), cut-card (Lantern, Moonlit), star seal (Hexed), manor crest (Haunted), crowned crest (Crowned). No shields, wings, laurels or metal shine. 32/64 px use a simplified drawing (no grain, drips, sparks or thin lines).
-- **These rank names differ from `docs/ui/RANKED_VISUAL_SYSTEM_V1.md`** (Bronze…Spookside Legend, WIP). The ladder here follows the launch-sprint brief; the owner picks one.
+- **Rank ladder SUPERSEDED (2026-10-18):** the owner confirmed the game's own ladder (Bronze III … Diamond I, Master, Nightmare, Spookside Legend). The Wick → Crowned badges stay for history only; see `ranked/SUPERSEDED.md` and `ranked/v2/`.
 - **Progression icons** are full-colour economy-style art (not tintable), sitting apart from the tintable line icons. The XP tag matches `assets/ui/rewards/reward_xp_icon.png`; Level is the hex ink badge from `REWARDS_PRESENTATION_V1.md`.
 - **Marketing:** the Hero Pumpkin is in its Hot Lit Fuse state (orange is fine outside gameplay, art bible §5). Monsters: Werewolf (Pounce), Witch (Hex Gust), Ghost (Idle), Vampire (Ready), each on a frame of its real action. Key art only, no gameplay is depicted. Painted background, moon, rooftops and the glow pool are render-only additions.
 
