@@ -24,6 +24,10 @@ export type Entry = {
 	spectators: boolean?, -- Custom: spectators may fill seats above `capacity`, up to 16 in total
 	expectedPlayers: { number }?, -- Ranked roster
 	customCode: string?,
+	-- Custom: the creating host and the round length they picked (the lobby starts from these;
+	-- docs/modes/CUSTOM_MATCHES.md). Written by the Hub that reserved the server, never a client.
+	customHostUserId: number?,
+	customRoundTime: number?,
 	createdAt: number,
 	closed: boolean,
 }

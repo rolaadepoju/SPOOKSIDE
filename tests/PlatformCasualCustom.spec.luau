@@ -199,14 +199,15 @@ return {
 		Expect.truthy(created.ok)
 		Expect.falsy(leaks(created, "ACCESS"))
 		local code = created.data.code
-		Expect.equal(string.sub(code, 1, 4), "KTP-")
-		-- Another Hub resolves it server-side.
+		Expect.equal(#code, 6)
+		-- The host is sent to their own lobby at once (a seat held for them).
+		Expect.truthy(created.data.travelling)
+		Expect.equal(a.ctx.teleport.calls[1].data.purpose, "custom")
+		Expect.deepEqual(a.ctx.teleport.calls[1].userIds, { 1 })
+		-- Another Hub resolves it server-side, case-insensitively.
 		Expect.truthy(b.request(2, "custom.join", { code = string.lower(code) }).ok)
 		Expect.truthy(b.ctx.teleport.calls[1].target.accessCode)
-		Expect.equal(
-			b.request(2, "custom.join", { code = "KTP-2222" }).code,
-			"TELEPORT_IN_PROGRESS"
-		)
+		Expect.equal(b.request(2, "custom.join", { code = "222222" }).code, "TELEPORT_IN_PROGRESS")
 		clock.advance(LIVE.settings.custom.codeTtlSeconds + 1)
 		b.join(3)
 		Expect.equal(b.request(3, "custom.join", { code = code }).code, "CUSTOM_NOT_FOUND")
@@ -229,7 +230,7 @@ return {
 		Expect.equal(b.request(4, "custom.join", { code = code }).code, "SERVICE_UNAVAILABLE")
 		local last = nil
 		for _ = 1, 12 do
-			last = b.request(2, "custom.join", { code = "KTP-2345" })
+			last = b.request(2, "custom.join", { code = "234567" })
 		end
 		Expect.equal((last :: any).code, "RATE_LIMITED")
 	end,
@@ -237,12 +238,15 @@ return {
 	["Custom: capacity holds stop a race past maxPlayers; host limit; invalid config"] = function()
 		local a, b = twoHubs()
 		a.join(1)
+		-- The host's own trip fails here (they stay in the Hub), but their seat stays held.
+		a.ctx.teleport.fail = true
 		local created = a.request(
 			1,
 			"custom.create",
-			{ config = { modeId = "keep_the_pumpkin", mapId = "greybox_arena", maxPlayers = 2 } }
+			{ config = { modeId = "keep_the_pumpkin", mapId = "greybox_arena", maxPlayers = 3 } }
 		)
 		local code = created.data.code
+		Expect.falsy(created.data.travelling)
 		for id = 10, 12 do
 			b.join(id)
 		end

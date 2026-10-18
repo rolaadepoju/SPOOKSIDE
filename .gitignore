@@ -53,3 +53,4 @@ docs/art/review/hero-pumpkin/_parts/
 
 # Agent worktrees (isolated parallel work; merged back into the branch)
 .claude/worktrees/
+tools/roblox/output/

@@ -19,6 +19,10 @@ export type Intent =
 	| "custom.create"
 	| "custom.join"
 	| "custom.leave"
+	| "custom.options"
+	| "custom.lobby"
+	| "custom.settings"
+	| "custom.start"
 	| "hub.return"
 	| "reward.daily"
 	| "reward.playtime"
@@ -82,6 +86,16 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 		spectate = { kind = "bool", optional = true },
 	},
 	["custom.leave"] = {},
+	-- Custom Matches (docs/modes/CUSTOM_MATCHES.md). `options`: what CREATE may pick here (maps the
+	-- Match place runs, length presets). On the Custom's Match server: `lobby` is the snapshot;
+	-- `settings` and `start` are the host's (the server decides who the host is, never the client).
+	["custom.options"] = {},
+	["custom.lobby"] = {},
+	["custom.settings"] = {
+		maxPlayers = { kind = "int", min = 2, max = 16, optional = true },
+		duration = { kind = "enum", values = { "short", "standard", "long" }, optional = true },
+	},
+	["custom.start"] = {},
 	["hub.return"] = {},
 	["reward.daily"] = {},
 	["reward.playtime"] = { milestoneId = { kind = "id", max = 32 } },

@@ -19,7 +19,9 @@ local MatchTypes = require(Shared.Match.MatchTypes)
 local Participation = require(Shared.Match.Participation)
 local RankedRoster = require(Shared.Matchmaking.RankedRoster)
 local ReconnectSessions = require(Shared.Sessions.ReconnectSessions)
+local CustomLobby = require(Shared.CustomGames.CustomLobby)
 local CasualStore = require(script.Parent.CasualStore)
+local CustomLobbyHost = require(script.Parent.CustomLobbyHost)
 local CustomStore = require(script.Parent.CustomStore)
 local MatchDirectory = require(script.Parent.MatchDirectory)
 
@@ -40,6 +42,9 @@ export type State = {
 	declined: string?,
 	-- The server is shutting down (PlatformRuntime.closeForShutdown): the phase stays Closed.
 	closing: boolean?,
+	-- Custom only: the lobby (host, roster, settings, START), built from the directory entry
+	-- (Platform/CustomLobbyHost). Its state gates the match leaving Waiting (Match/MatchService).
+	custom: CustomLobby.Lobby?,
 }
 
 -- `spectator`: admitted to watch only (Custom spectators); no slot, no result entry.
@@ -84,6 +89,7 @@ function MatchAdmission.identify(
 		spectating = {},
 		joinInProgress = true,
 		liveEndsAt = nil,
+		custom = CustomLobbyHost.build(entry, config, ctx.clock.now()),
 	}
 end
 
@@ -134,6 +140,11 @@ function MatchAdmission.arrive(
 		return { admit = true, reconnect = reconnect }
 	end
 
+	-- A Custom lobby everyone left before its start is closed: its code is retired.
+	local lobby = state.custom
+	if lobby and lobby.state == "closed" then
+		return { admit = false, reason = "notJoinable", reconnect = false }
+	end
 	-- Casual and Custom: a returning player reclaims their own slot first.
 	local session = state.sessions.sessions[userId]
 	if session then
@@ -143,6 +154,9 @@ function MatchAdmission.arrive(
 		end
 		state.present[userId] = true
 		ReconnectStore.clear(ctx, userId)
+		if lobby then
+			CustomLobbyHost.arrived(ctx, lobby, userId, config)
+		end
 		return { admit = true, reconnect = true }
 	end
 	-- The Hub stops offering a Live Casual match once a joiner could no longer earn; the match
@@ -175,6 +189,9 @@ function MatchAdmission.arrive(
 		CasualStore.arrived(ctx, entry.matchId, userId, config)
 	elseif entry.customCode then
 		CustomStore.heartbeat(ctx, entry.customCode, "lobby", count(state), userId, config)
+	end
+	if lobby then
+		CustomLobbyHost.arrived(ctx, lobby, userId, config)
 	end
 	return { admit = true, reconnect = false }
 end
@@ -216,6 +233,10 @@ function MatchAdmission.leave(
 	if state.spectating[userId] then
 		state.spectating[userId] = nil
 		return -- spectators hold no slot
+	end
+	if state.custom then
+		-- Host migration, an emptied lobby closing, a started match reopening (CustomLobbyHost).
+		CustomLobbyHost.left(ctx, state.custom, userId, state.phase, config)
 	end
 	local now = ctx.clock.now()
 	local entry = state.entry
