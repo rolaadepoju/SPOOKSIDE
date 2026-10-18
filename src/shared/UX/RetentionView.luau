@@ -8,6 +8,7 @@
 --   today     first Keep / first top finish of the day, the daily login reward, playtime
 --   daily     the three daily challenges (UTC day), progress and CLAIM
 --   weekly    the three weekly challenges (UTC Monday), progress and CLAIM
+--   founder   First Night (Meta/FirstNight), only while earned or still earnable
 
 local Shared = script.Parent.Parent
 local ChallengeText = require(Shared.Challenges.ChallengeText)
@@ -15,43 +16,89 @@ local SliceViews = require(script.Parent.SliceViews)
 
 local RetentionView = {}
 
--- The progression art (art/launch/progression, cloud renders): NOT uploaded to Roblox. Every
--- imageId stays 0 and the panel draws the fallback Ink icon. The ONE place to wire them: once the
--- lead uploads a file, register it in assets/ui/ui_art.json + Ink/Art (the UI art registry) and
--- point `art` here at that Ink/Art name.
-export type ArtEntry = { file: string, imageId: number, art: string?, fallback: string }
+-- TEMP ART TABLE (the ONE place to wire the cloud art; nothing here is uploaded to Roblox yet).
+-- Every imageId is 0, so the panel draws the current Ink icon named in `fallback`. When the lead
+-- uploads a file, put its asset id in `imageId` and nothing else changes: the panel shows the
+-- image (RetentionView.iconImage). Source files, one 128 px PNG per row icon:
+-- art/launch/progression/128/<name>_128.png.
+export type ArtEntry = { file: string, imageId: number, fallback: string }
 RetentionView.ART = table.freeze({
 	account_xp = table.freeze({
-		file = "art/launch/progression/256/account_xp_256.png",
+		file = "art/launch/progression/128/account_xp_128.png",
 		imageId = 0,
 		fallback = "xp",
 	}),
 	level_up = table.freeze({
-		file = "art/launch/progression/256/level_up_256.png",
+		file = "art/launch/progression/128/level_up_128.png",
 		imageId = 0,
 		fallback = "candle",
 	}),
 	daily_challenge = table.freeze({
-		file = "art/launch/progression/256/daily_challenge_256.png",
+		file = "art/launch/progression/128/daily_challenge_128.png",
 		imageId = 0,
 		fallback = "bell",
 	}),
 	weekly_challenge = table.freeze({
-		file = "art/launch/progression/256/weekly_challenge_256.png",
+		file = "art/launch/progression/128/weekly_challenge_128.png",
 		imageId = 0,
 		fallback = "flame",
 	}),
 	first_keep = table.freeze({
-		file = "art/launch/progression/256/first_keep_256.png",
+		file = "art/launch/progression/128/first_keep_128.png",
 		imageId = 0,
 		fallback = "pumpkin",
 	}),
 	first_win = table.freeze({
-		file = "art/launch/progression/256/first_win_256.png",
+		file = "art/launch/progression/128/first_win_128.png",
 		imageId = 0,
 		fallback = "ranked",
 	}),
 } :: { [string]: ArtEntry })
+
+-- The moment cards (art/launch/retention/cards, 4:3, 600x450 PNGs): level up, daily and weekly
+-- complete, first Keep, first top finish. TEMP like ART: imageId 0 = no card (the moment keeps
+-- its text-only look). The runtime layers the player's own numbers over the blank slots
+-- (art/launch/retention/README.md); the card never states a value.
+export type CardEntry = { file: string, imageId: number, moment: string }
+RetentionView.CARDS = table.freeze({
+	level_up = table.freeze({
+		file = "art/launch/retention/cards/level_up_600.png",
+		imageId = 0,
+		moment = "Account level up",
+	}),
+	daily_complete = table.freeze({
+		file = "art/launch/retention/cards/daily_complete_600.png",
+		imageId = 0,
+		moment = "Daily challenge complete",
+	}),
+	weekly_complete = table.freeze({
+		file = "art/launch/retention/cards/weekly_complete_600.png",
+		imageId = 0,
+		moment = "Weekly challenge complete",
+	}),
+	first_keep = table.freeze({
+		file = "art/launch/retention/cards/first_keep_600.png",
+		imageId = 0,
+		moment = "First Keep of the day",
+	}),
+	first_top_finish = table.freeze({
+		file = "art/launch/retention/cards/first_top_finish_600.png",
+		imageId = 0,
+		moment = "First top finish of the day",
+	}),
+} :: { [string]: CardEntry })
+
+-- The uploaded image of a row icon (an ART key), or nil while its id is 0 (use the Ink fallback).
+function RetentionView.iconImage(key: string): string?
+	local entry = RetentionView.ART[key]
+	return if entry and entry.imageId > 0 then "rbxassetid://" .. entry.imageId else nil
+end
+
+-- The uploaded moment card (a CARDS key), or nil while its id is 0.
+function RetentionView.cardImage(key: string): string?
+	local entry = RetentionView.CARDS[key]
+	return if entry and entry.imageId > 0 then "rbxassetid://" .. entry.imageId else nil
+end
 
 export type RowState = "claim" | "claimed" | "done" | "progress" | "later"
 
@@ -268,6 +315,42 @@ local function challengeSection(state: { [string]: any }, period: string, now: n
 	}
 end
 
+-- First Night, the founder title: one row while it is earned or can still be earned (a Level 2
+-- reached before the window closes). Nothing once the window closed without it.
+local function founderSection(state: { [string]: any }): Section?
+	local retention = state.retention
+	local night = typeof(retention) == "table" and retention.firstNight or nil
+	if typeof(night) ~= "table" or typeof(night.title) ~= "string" then
+		return nil
+	end
+	local earned = night.earned == true
+	if not earned and (night.open ~= true or number(retention.level) >= number(night.level)) then
+		return nil -- closed unearned, or earned by the next settlement (the level is already there)
+	end
+	local closesAt = number(night.closesAt)
+	return {
+		id = "founder",
+		title = "Founder",
+		note = nil,
+		rows = {
+			{
+				id = "firstNight",
+				art = "level_up",
+				title = night.title,
+				detail = if earned
+					then "Your founder title and badge"
+					else string.format(
+						"Reach Level %d by %s for the founder title and badge",
+						number(night.level),
+						if closesAt > 0 then os.date("!%b %d", closesAt) :: string else "the end"
+					),
+				state = if earned then "done" else "later",
+				note = if earned then "Earned" else nil,
+			},
+		},
+	}
+end
+
 -- The Rewards book's retention list. `state` is query.hub (nil while it loads).
 function RetentionView.build(state: { [string]: any }?): View
 	if typeof(state) ~= "table" then
@@ -283,6 +366,7 @@ function RetentionView.build(state: { [string]: any }?): View
 	add(todaySection(state, now))
 	add(challengeSection(state, "daily", now))
 	add(challengeSection(state, "weekly", now))
+	add(founderSection(state))
 	local view: View = { account = account(state.retention), sections = sections, empty = nil }
 	if view.account == nil and #sections == 0 then
 		view.empty = "Rewards aren't on in this test yet."

@@ -14,24 +14,24 @@ type Raw = { [string]: any }
 -- The version 6 ladder (Bronze I = lowest .. Diamond III, then Haunted and Crowned), frozen as
 -- history: migration 6 wrote these names and migration 7 renames them, so neither follows later
 -- changes to Ranked/RankedMath. Ascending; the first rung catches everything below.
-local V6_RUNGS = table.freeze({
-	{ "Bronze I", -math.huge },
-	{ "Bronze II", 750 },
-	{ "Bronze III", 800 },
-	{ "Silver I", 850 },
-	{ "Silver II", 900 },
-	{ "Silver III", 950 },
-	{ "Gold I", 1000 },
-	{ "Gold II", 1050 },
-	{ "Gold III", 1100 },
-	{ "Platinum I", 1150 },
-	{ "Platinum II", 1200 },
-	{ "Platinum III", 1250 },
-	{ "Diamond I", 1300 },
-	{ "Diamond II", 1350 },
-	{ "Diamond III", 1400 },
-	{ "Haunted", 1450 },
-	{ "Crowned", 1550 },
+local V6_RUNGS: { { name: string, floor: number } } = table.freeze({
+	{ name = "Bronze I", floor = -math.huge },
+	{ name = "Bronze II", floor = 750 },
+	{ name = "Bronze III", floor = 800 },
+	{ name = "Silver I", floor = 850 },
+	{ name = "Silver II", floor = 900 },
+	{ name = "Silver III", floor = 950 },
+	{ name = "Gold I", floor = 1000 },
+	{ name = "Gold II", floor = 1050 },
+	{ name = "Gold III", floor = 1100 },
+	{ name = "Platinum I", floor = 1150 },
+	{ name = "Platinum II", floor = 1200 },
+	{ name = "Platinum III", floor = 1250 },
+	{ name = "Diamond I", floor = 1300 },
+	{ name = "Diamond II", floor = 1350 },
+	{ name = "Diamond III", floor = 1400 },
+	{ name = "Haunted", floor = 1450 },
+	{ name = "Crowned", floor = 1550 },
 })
 
 local V6_PLACEMENTS = 5
@@ -40,10 +40,10 @@ local function v6VisibleRank(rating: number, placementsPlayed: number): string
 	if placementsPlayed < V6_PLACEMENTS then
 		return "Unranked"
 	end
-	local name = V6_RUNGS[1][1]
+	local name = V6_RUNGS[1].name
 	for _, rung in V6_RUNGS do
-		if rating >= rung[2] then
-			name = rung[1]
+		if rating >= rung.floor then
+			name = rung.name
 		end
 	end
 	return name
@@ -78,7 +78,7 @@ local V7_LEGEND_FLOOR = 1700
 -- the v6 Crowned band ends at the Legend floor, which is a rating test, not a name.
 local function v7RankFor(v6Name: unknown): string?
 	for index, rung in V6_RUNGS do
-		if rung[1] == v6Name then
+		if rung.name == v6Name then
 			return V7_ORDER[index]
 		end
 	end
