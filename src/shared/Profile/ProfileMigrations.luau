@@ -11,6 +11,80 @@ local ProfileSchema = require(script.Parent.ProfileSchema)
 
 type Raw = { [string]: any }
 
+-- The version 6 ladder (Bronze I = lowest .. Diamond III, then Haunted and Crowned), frozen as
+-- history: migration 6 wrote these names and migration 7 renames them, so neither follows later
+-- changes to Ranked/RankedMath. Ascending; the first rung catches everything below.
+local V6_RUNGS = table.freeze({
+	{ "Bronze I", -math.huge },
+	{ "Bronze II", 750 },
+	{ "Bronze III", 800 },
+	{ "Silver I", 850 },
+	{ "Silver II", 900 },
+	{ "Silver III", 950 },
+	{ "Gold I", 1000 },
+	{ "Gold II", 1050 },
+	{ "Gold III", 1100 },
+	{ "Platinum I", 1150 },
+	{ "Platinum II", 1200 },
+	{ "Platinum III", 1250 },
+	{ "Diamond I", 1300 },
+	{ "Diamond II", 1350 },
+	{ "Diamond III", 1400 },
+	{ "Haunted", 1450 },
+	{ "Crowned", 1550 },
+})
+
+local V6_PLACEMENTS = 5
+
+local function v6VisibleRank(rating: number, placementsPlayed: number): string
+	if placementsPlayed < V6_PLACEMENTS then
+		return "Unranked"
+	end
+	local name = V6_RUNGS[1][1]
+	for _, rung in V6_RUNGS do
+		if rating >= rung[2] then
+			name = rung[1]
+		end
+	end
+	return name
+end
+
+-- Version 7 ladder (canonical, 2026-10-18), lowest first, as history for the rename below: the
+-- division numeral counts DOWN as a tier climbs (III is the entry division), Haunted became
+-- Master and Crowned became Nightmare; Spookside Legend opens at 1700 (Nightmare's old top).
+local V7_ORDER = table.freeze({
+	"Bronze III",
+	"Bronze II",
+	"Bronze I",
+	"Silver III",
+	"Silver II",
+	"Silver I",
+	"Gold III",
+	"Gold II",
+	"Gold I",
+	"Platinum III",
+	"Platinum II",
+	"Platinum I",
+	"Diamond III",
+	"Diamond II",
+	"Diamond I",
+	"Master",
+	"Nightmare",
+	"Spookside Legend",
+})
+local V7_LEGEND_FLOOR = 1700
+
+-- v6 rank name -> v7 rank name. Rung n of the v6 ladder is rung n of the v7 ladder, except that
+-- the v6 Crowned band ends at the Legend floor, which is a rating test, not a name.
+local function v7RankFor(v6Name: unknown): string?
+	for index, rung in V6_RUNGS do
+		if rung[1] == v6Name then
+			return V7_ORDER[index]
+		end
+	end
+	return nil
+end
+
 local ProfileMigrations = {}
 
 -- Index n = migration from version n-1 to n. Version 1 is the first schema; the scaffold's
@@ -118,7 +192,7 @@ local MIGRATIONS: { (Raw) -> Raw } = {
 				})
 			end
 		end
-		local rank = RankedMath.visibleRank(mmr, played)
+		local rank = v6VisibleRank(mmr, played) -- version 6 names; migration 7 renames them
 		old.Ranked = {
 			SeasonId = if typeof(ranked.SeasonId) == "string" then ranked.SeasonId else nil,
 			MMR = mmr,
@@ -134,6 +208,45 @@ local MIGRATIONS: { (Raw) -> Raw } = {
 			for _, entry in old.MatchHistory do
 				if typeof(entry) == "table" then
 					entry.RPDelta = nil
+				end
+			end
+		end
+		return old
+	end,
+	-- Version 7 moves the visible ladder to the canonical one (Bronze III .. Diamond I, Master,
+	-- Nightmare, Spookside Legend). The rating (MMR), placements and every counter are untouched;
+	-- only the stored rank NAMES change, because "Gold I" used to be the entry division of Gold and
+	-- now is its top one. Ranked.Rank, Ranked.PeakRank and each History record's PeakRank are
+	-- renamed rung for rung (v6 Haunted -> Master, Crowned -> Nightmare), and a Crowned rating that
+	-- already sits at the new Spookside Legend floor is shown as Legend. The peak is never below the
+	-- rank. An unrecognised current rank or peak becomes Unranked and an unrecognised history name is
+	-- left alone (display only; the next rated match re-derives the rank from the rating). Nothing is paid and no rating moves.
+	[7] = function(old: Raw): Raw
+		local ranked = old.Ranked
+		if typeof(ranked) ~= "table" then
+			return old
+		end
+		local mmr = if typeof(ranked.MMR) == "number" and ranked.MMR == ranked.MMR
+			then ranked.MMR
+			else 0
+		local function order(name: string): number
+			return table.find(V7_ORDER, name) or 0
+		end
+		local rank = v7RankFor(ranked.Rank) or "Unranked"
+		if rank == "Nightmare" and mmr >= V7_LEGEND_FLOOR then
+			rank = "Spookside Legend"
+		end
+		local peak = v7RankFor(ranked.PeakRank) or "Unranked"
+		if order(rank) > order(peak) then
+			peak = rank
+		end
+		ranked.Rank = rank
+		ranked.PeakRank = peak
+		if typeof(ranked.History) == "table" then
+			for _, record in ranked.History do
+				if typeof(record) == "table" then
+					-- A name that is not a v6 rung (a pre-v6 record) stays as it was: display only.
+					record.PeakRank = v7RankFor(record.PeakRank) or record.PeakRank
 				end
 			end
 		end

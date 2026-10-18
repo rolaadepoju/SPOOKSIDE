@@ -39,22 +39,42 @@ local function hub(overrides: { [string]: any }?): { [string]: any }
 end
 
 return {
-	["every ladder rank and Unranked has a badge entry (0 = ink badge)"] = function()
+	["every rung and Unranked has a badge key with a TEMP id (0 = ink badge)"] = function()
 		for _, rung in RankedMath.LADDER do
-			Expect.truthy(RankedView.BADGES[rung.name] ~= nil, rung.name)
+			Expect.truthy(RankedView.BADGES[rung.key] ~= nil, rung.key)
 		end
-		Expect.truthy(RankedView.BADGES.Unranked ~= nil)
+		Expect.truthy(RankedView.BADGES.rank_unranked ~= nil)
 		local count = 0
 		for _ in RankedView.BADGES do
 			count += 1
 		end
-		Expect.equal(count, #RankedMath.LADDER + 1)
+		Expect.equal(count, #RankedMath.LADDER + 1, "one entry per rung, plus Unranked")
 		local gold = RankedView.badge("Gold II")
 		Expect.equal(gold.label, "GOLD II")
 		Expect.equal(gold.short, "G2")
+		Expect.equal(gold.key, "rank_gold_2")
 		Expect.equal(gold.image, nil, "no art yet: the ink badge")
-		Expect.equal(RankedView.badge("Crowned").short, "C")
-		Expect.equal(RankedView.badge("Master").rank, "Unranked", "old ladder names are not ranks")
+		Expect.equal(RankedView.badge("Gold III").short, "G3", "III is the entry division")
+		Expect.equal(RankedView.badge("Gold III").key, "rank_gold_3")
+		Expect.equal(RankedView.badge("Master").short, "M")
+		Expect.equal(RankedView.badge("Nightmare").short, "N")
+		local legend = RankedView.badge("Spookside Legend")
+		Expect.equal(legend.short, "L")
+		Expect.equal(legend.key, "rank_spookside_legend")
+		Expect.equal(legend.label, "SPOOKSIDE LEGEND")
+		Expect.equal(legend.tier, "Spookside Legend")
+		Expect.equal(RankedView.badge("Unranked").key, "rank_unranked")
+		Expect.equal(RankedView.badge("Unranked").short, "?")
+		for _, gone in { "Haunted", "Crowned" } do
+			Expect.equal(RankedView.badge(gone).rank, "Unranked", "old ladder names are not ranks")
+		end
+	end,
+
+	["an uploaded id turns the ink badge into the art"] = function()
+		local ids = table.clone(RankedView.BADGES)
+		ids.rank_gold_2 = 12345
+		Expect.equal(RankedView.badge("Gold II", ids).image, "rbxassetid://12345")
+		Expect.equal(RankedView.badge("Gold III", ids).image, nil, "other rungs stay ink badges")
 	end,
 
 	["locked: the checklist and no queue"] = function()
