@@ -31,10 +31,14 @@ function RobloxStores.hashMap(name: string): Ports.KVStore
 			return ok, if ok then value else nil
 		end,
 		set = function(key: string, value: any, ttl: number)
-			local ok, result = pcall(function()
-				return map:SetAsync(key, value, clampTtl(ttl))
+			-- Success is "no error". SetAsync's boolean is NOT a success flag: it is false when the
+			-- key was created and true when it was overwritten, and the value is stored either way
+			-- (measured on both map kinds, private dev, 2026-10-18). Reading false as a failure made
+			-- every first Ranked ticket write fail with storeUnavailable.
+			local ok = pcall(function()
+				map:SetAsync(key, value, clampTtl(ttl))
 			end)
-			return ok and result ~= false
+			return ok
 		end,
 		update = function(key: string, transform: (any) -> any, ttl: number)
 			local ok, value = pcall(function()
@@ -88,10 +92,14 @@ function RobloxStores.sortedMap(name: string): Ports.KVStore
 			return ok, if ok then value else nil
 		end,
 		set = function(key: string, value: any, ttl: number)
-			local ok, result = pcall(function()
-				return map:SetAsync(key, value, clampTtl(ttl))
+			-- Success is "no error". SetAsync's boolean is NOT a success flag: it is false when the
+			-- key was created and true when it was overwritten, and the value is stored either way
+			-- (measured on both map kinds, private dev, 2026-10-18). Reading false as a failure made
+			-- every first Ranked ticket write fail with storeUnavailable.
+			local ok = pcall(function()
+				map:SetAsync(key, value, clampTtl(ttl))
 			end)
-			return ok and result ~= false
+			return ok
 		end,
 		update = function(key: string, transform: (any) -> any, ttl: number)
 			local ok, value = pcall(function()
