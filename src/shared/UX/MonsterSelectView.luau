@@ -332,7 +332,8 @@ function MonsterSelectView.detail(
 	if MonsterSelectView.isOwned(selection, monsterId) then
 		return {
 			kind = "owned",
-			skinLine = "Skin · " .. (skinName or "Default"),
+			-- Unknown (a Match place does not publish the wardrobe): no skin line, never a guess.
+			skinLine = if skinName then "Skin · " .. skinName else nil,
 			ownedLine = "Owned",
 			shop = false,
 		}
@@ -346,6 +347,34 @@ function MonsterSelectView.detail(
 		shopText = info.shopText,
 		hint = info.hint,
 	}
+end
+
+-- Hero clips --------------------------------------------------------------------------------------
+
+-- Which of a presentation profile's clips plays for each hero moment (Presentation/Monsters/*
+-- `clips`): the SELECT sting when a monster is previewed, the READY clip on READY, the result pose
+-- (the victory clip, else the Top Keepers pose) in the Locker. A monster whose profile has no such
+-- clip simply keeps its idle: nothing is invented.
+export type ClipRole = "idle" | "select" | "ready" | "result"
+MonsterSelectView.CLIP_ROLES = table.freeze({
+	idle = table.freeze({ "idle" }),
+	select = table.freeze({ "select" }),
+	ready = table.freeze({ "ready" }),
+	result = table.freeze({ "victory", "topKeepers" }),
+})
+
+-- The animation id for `role` in a profile's clip table, or nil (never an empty id).
+function MonsterSelectView.clipFor(clips: { [string]: string }?, role: ClipRole): string?
+	if not clips then
+		return nil
+	end
+	for _, name in MonsterSelectView.CLIP_ROLES[role] do
+		local id = clips[name]
+		if typeof(id) == "string" and id ~= "" then
+			return id
+		end
+	end
+	return nil
 end
 
 -- The roster ------------------------------------------------------------------------------------

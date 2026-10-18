@@ -333,6 +333,20 @@ return {
 		Expect.equal(MonsterSelectView.dispatch(selection, "ready").monster, "witch")
 	end,
 
+	["hero clips: select and ready only when the profile has them; the result pose prefers victory"] = function()
+		local full = { idle = "a", select = "b", ready = "c", topKeepers = "d" }
+		Expect.equal(MonsterSelectView.clipFor(full, "idle"), "a")
+		Expect.equal(MonsterSelectView.clipFor(full, "select"), "b")
+		Expect.equal(MonsterSelectView.clipFor(full, "ready"), "c")
+		Expect.equal(MonsterSelectView.clipFor(full, "result"), "d")
+		Expect.equal(MonsterSelectView.clipFor({ victory = "v", topKeepers = "d" }, "result"), "v")
+		local plain = { idle = "a" } -- Werewolf, Witch, Ghost, Skeleton today
+		Expect.equal(MonsterSelectView.clipFor(plain, "select"), nil)
+		Expect.equal(MonsterSelectView.clipFor(plain, "ready"), nil)
+		Expect.equal(MonsterSelectView.clipFor({ select = "" }, "select"), nil, "no empty ids")
+		Expect.equal(MonsterSelectView.clipFor(nil, "idle"), nil)
+	end,
+
 	["the roster layout gives every monster a rect: 5 + 5 grid, or one scrolling strip"] = function()
 		local grid = MonsterSelectView.rosterLayout(900, 360, 10)
 		Expect.equal(grid.mode, "grid")
