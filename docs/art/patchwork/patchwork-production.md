@@ -48,3 +48,13 @@ Palette: plum-brown cloth, one muted teal, one ochre, painted wood brown, cream,
 - **CARRY CLEARANCE:** real skinned carry with the Hero Pumpkin: both arms extended up and slightly forward with the shoulders shrugged up (pose translation 1.65 soft, 2.1 wood). Hand to pumpkin surface: soft mitten 0.15, wooden fist 0.13 (target <= 0.15). The head stays clear and the face is visible from front-high. Max edge stretch in the carry 1.17x.
 - **STRESS TEST:** `review/rig/stress_sheet.png` (10 poses x front + 3/4), `carry_sheet.png`. Max edge stretch: twist 1.18x, elbow 1.51x, knee 1.61x, slam 1.62x (wider torso and soft-arm blends, shoulder pillows weighted uniformly).
 - **KNOWN DEFORMATION ISSUE:** the knee and slam-windup leg folds reach about 1.6x on the coarse sack legs, and knees barely read because the belly overhangs the stubby legs; the carry shrug hunches the shoulder pillows.
+
+## Animation pass 1 (phase A: authored and reviewed, not uploaded or wired)
+
+Tools: `tools/blender/patchwork/` (`patchwork_clips.py` poses and clip table, `build_animations.py`, `export_clips.py`, `review_anim.py`). Output: `art/blender/monsters/patchwork/default/SS_Patchwork_Default_Anim.blend`, `export/SS_Patchwork_Clips.json`, review in `docs/art/patchwork/review/anim/` (per-clip strips, `carry_sheet.png`, `anim_contact_sheet.png`, `stretch_audit.md`). 30 fps, in place, loops wrapped with CYCLES.
+
+Clips: Idle 0-80, Run 0-16 (Footstep 0, 9; left step 9 frames, right 7, lopsided and right foot lands harder), Carry 0-72 (upper body), CarryRun 0-16, StaticSlam_Preview 0-52, Select 0-132, Ready 0-38 (FistStamp 19), TopKeepers 0-60, Mastery 0-78 (Shrug 14, Triumph 42). Personality: the wooden arm is keyed late and stiff, the stuffed forearm and hand trail by 1 and 2 frames.
+
+**SS_Patchwork_StaticSlam_Preview is a DEV / ANIMATION PREVIEW clip: DEV / ANIMATION PREVIEW - gameplay PROPOSED, not implemented.** Static Slam (kit matrix 3.3) is not implemented in gameplay and must not be wired from this clip. The matrix timing (0.45 s windup, about 14 frames) is used as an animation reference only; no number is written into `src/`. Markers SlamStart 0, Impact 14, Recovery 17 are presentation cues only; frames 14-16 hold the impact pose (Ink Snap potential).
+
+Audit (first pass): carry gap min 1.36 (Carry) and 1.46 (CarryRun), face never hidden by the pumpkin; max stretch 1.51 (Slam preview, Ready 1.51), all other clips <= 1.46 (knee front folds are the worst edges). Known for the correction round: the carry reads near-symmetric (wood fist under / mitten steadying is not yet distinct), and the Slam and Ready knee folds sit at about 1.5.
