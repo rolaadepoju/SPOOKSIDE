@@ -133,23 +133,43 @@ end
 -- review): while the full-screen shop is open it is hidden, then restored exactly once.
 -- The Roblox player list lives in the top-right corner, over the close seal: even collapsed it
 -- took the click, so a mouse player could not leave the shop (live private-dev check 2026-10-18).
--- While the shop is open the list is off; it is restored exactly once with the chat window.
-local function hidePlayerList(): () -> ()
-	local ok, enabled = pcall(function()
-		return StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.PlayerList)
-	end)
-	if not ok or not enabled then
-		return function() end
+-- Core UI draws ABOVE every game ScreenGui and takes the click wherever it sits, so while the
+-- full-screen shop is open every Roblox core panel that can float over its right column (the player
+-- list, the self view, captures, the backpack, the emotes menu, health) is off; each one that was on
+-- is restored exactly once with the chat window. Types an engine does not know are skipped.
+ShopV2.HIDDEN_CORE_GUI =
+	table.freeze({ "PlayerList", "SelfView", "Captures", "Backpack", "EmotesMenu", "Health" })
+
+local function hideCoreGui(): () -> ()
+	local hidden: { Enum.CoreGuiType } = {}
+	for _, name in ShopV2.HIDDEN_CORE_GUI do
+		local ok, kind = pcall(function(): any
+			return (Enum.CoreGuiType :: any)[name]
+		end)
+		if not ok or typeof(kind) ~= "EnumItem" then
+			continue
+		end
+		local readOk, enabled = pcall(function()
+			return StarterGui:GetCoreGuiEnabled(kind)
+		end)
+		if readOk and enabled then
+			local setOk = pcall(function()
+				StarterGui:SetCoreGuiEnabled(kind, false)
+			end)
+			if setOk then
+				table.insert(hidden, kind)
+			end
+		end
 	end
-	pcall(function()
-		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
-	end)
 	local restored = false
 	return function()
-		if not restored then
-			restored = true
+		if restored then
+			return
+		end
+		restored = true
+		for _, kind in hidden do
 			pcall(function()
-				StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, true)
+				StarterGui:SetCoreGuiEnabled(kind, true)
 			end)
 		end
 	end
@@ -185,7 +205,7 @@ function ShopV2.open(
 	local first = Kit.canvas(root)
 
 	local restoreChat = hideChatWindow()
-	local restorePlayerList = hidePlayerList()
+	local restoreCoreGui = hideCoreGui()
 	local holder = Instance.new("Frame")
 	holder.Name = "ShopV2"
 	holder.BackgroundTransparency = 1
@@ -2466,7 +2486,7 @@ function ShopV2.open(
 		end
 		alive = false
 		restoreChat()
-		restorePlayerList()
+		restoreCoreGui()
 		if purchase then
 			purchase.destroy()
 		end
@@ -2483,7 +2503,7 @@ function ShopV2.open(
 	holder.Destroying:Once(function()
 		alive = false
 		restoreChat()
-		restorePlayerList()
+		restoreCoreGui()
 		if purchase then
 			purchase.destroy()
 		end
