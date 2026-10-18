@@ -1,7 +1,7 @@
 {
   "schema": "spookside-asset-ownership-v1",
   "monster": "scarecrow",
-  "template": "assets/skins_draft/SS_Scarecrow_Default.rbxmx",
+  "template": "assets/skins/SS_Scarecrow_Default_FBX.rbxmx",
   "source": "art/blender/monsters/scarecrow/default/export/SS_Scarecrow_Default.fbx",
   "uploaded": "2026-10-17 via the Studio 3D Importer, Upload ON, Creator RolaWorks",
   "owner": {

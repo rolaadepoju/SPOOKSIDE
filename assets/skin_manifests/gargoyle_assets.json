@@ -1,7 +1,7 @@
 {
   "schema": "spookside-asset-ownership-v1",
   "monster": "gargoyle",
-  "template": "assets/skins_draft/SS_Gargoyle_Default.rbxmx",
+  "template": "assets/skins/SS_Gargoyle_Default_FBX.rbxmx",
   "source": "art/blender/monsters/gargoyle/default/export/SS_Gargoyle_Default.fbx",
   "uploaded": "2026-10-17 via the Studio 3D Importer, Upload ON, Creator RolaWorks",
   "owner": {

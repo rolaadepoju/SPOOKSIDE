@@ -43,7 +43,6 @@ local TextChatService = game:GetService("TextChatService")
 
 local Server = script.Parent.Parent
 local DevCommands = require(Server.Dev.DevCommands)
-local DevVampireSkin = require(Server.Dev.DevVampireSkin)
 local MatchService = require(Server.Match.MatchService)
 local HubCasualHost = require(Server.Casual.HubCasualHost)
 local DevCoinsProfile = require(Server.Profile.DevCoinsProfile)
@@ -433,9 +432,6 @@ local function showPlaceBanner(player: Player)
 end
 
 function DevInspectorSystem.start()
-	-- Studio + open Vampire gate only (Dev/DevVampireSkin): the hand-inserted draft skin template
-	-- goes where the presentation looks. A no-op everywhere else.
-	DevVampireSkin.install(DevVampireProfile.gate(), RunService:IsStudio())
 	if not enabled() then
 		return
 	end

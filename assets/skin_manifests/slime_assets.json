@@ -1,8 +1,8 @@
 {
   "schema": "spookside-asset-ownership-v1",
-  "monster": "patchwork",
-  "template": "assets/skins_draft/SS_Patchwork_Default.rbxmx",
-  "source": "art/blender/monsters/patchwork/default/export/SS_Patchwork_Default.fbx",
+  "monster": "slime",
+  "template": "assets/skins/SS_Slime_Default_FBX.rbxmx",
+  "source": "art/blender/monsters/slime/default/export/SS_Slime_Default.fbx",
   "uploaded": "2026-10-17 via the Studio 3D Importer, Upload ON, Creator RolaWorks",
   "owner": {
     "name": "RolaWorks",
@@ -11,102 +11,102 @@
   "assets": [
     {
       "role": "Body mesh",
-      "id": 78040293117505,
+      "id": 71368812791989,
       "assetTypeId": 4
     },
     {
       "role": "Eyes mesh",
-      "id": 112195067251329,
+      "id": 97062546688460,
       "assetTypeId": 4
     },
     {
       "role": "Body ColorMap",
-      "id": 125195327143409,
+      "id": 87982726881096,
       "assetTypeId": 1
     },
     {
       "role": "Body RoughnessMap",
-      "id": 135075593392598,
+      "id": 85741063033273,
       "assetTypeId": 1
     },
     {
       "role": "Eyes ColorMap",
-      "id": 112109550781124,
+      "id": 135010355474328,
       "assetTypeId": 1
     },
     {
       "role": "texture (importer-created, referenced by the Eyes SurfaceAppearance)",
-      "id": 122965162482922,
+      "id": 102233227465928,
       "assetTypeId": 1
     },
     {
       "role": "texture pack (Body, importer-created)",
-      "id": 116603872573740,
+      "id": 139147505770169,
       "assetTypeId": 63
     },
     {
       "role": "texture pack (Eyes, importer-created)",
-      "id": 84417140581252,
+      "id": 113461354879800,
       "assetTypeId": 63
     }
   ],
   "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for all 8 ids: the 5 mesh and map ids and the importer-created texture and 2 texture packs (2026-10-17).",
   "animations": [
     {
-      "clip": "SS_Patchwork_Idle",
+      "clip": "SS_Slime_Idle",
       "key": "idle",
-      "id": 72060099245243,
+      "id": 114032288342985,
       "assetTypeId": 24
     },
     {
-      "clip": "SS_Patchwork_Run",
+      "clip": "SS_Slime_Run",
       "key": "run",
-      "id": 90723678772161,
+      "id": 138395909412003,
       "assetTypeId": 24
     },
     {
-      "clip": "SS_Patchwork_Carry",
+      "clip": "SS_Slime_Carry",
       "key": "carry",
-      "id": 124888195734645,
+      "id": 106592118981890,
       "assetTypeId": 24
     },
     {
-      "clip": "SS_Patchwork_CarryRun",
+      "clip": "SS_Slime_CarryRun",
       "key": "carryRun",
-      "id": 88847657014066,
+      "id": 89328616144766,
       "assetTypeId": 24
     },
     {
-      "clip": "SS_Patchwork_Select",
+      "clip": "SS_Slime_Select",
       "key": "select",
-      "id": 100630622590332,
+      "id": 111708308737334,
       "assetTypeId": 24
     },
     {
-      "clip": "SS_Patchwork_Ready",
+      "clip": "SS_Slime_Ready",
       "key": "ready",
-      "id": 108141704626789,
+      "id": 123326966806073,
       "assetTypeId": 24
     },
     {
-      "clip": "SS_Patchwork_TopKeepers",
+      "clip": "SS_Slime_TopKeepers",
       "key": "topKeepers",
-      "id": 106724121409247,
+      "id": 103566089117757,
       "assetTypeId": 24
     },
     {
-      "clip": "SS_Patchwork_Mastery",
+      "clip": "SS_Slime_Mastery",
       "key": "mastery",
-      "id": 108792315956899,
+      "id": 90012163457713,
       "assetTypeId": 24
     },
     {
-      "clip": "SS_Patchwork_StaticSlam_Preview",
-      "key": "slam",
-      "id": 72740714828600,
+      "clip": "SS_Slime_SludgeSlide_Preview",
+      "key": "slide",
+      "id": 72016368798667,
       "assetTypeId": 24,
-      "note": "DEV ANIMATION PREVIEW only: Static Slam is PROPOSED, NOT implemented"
+      "note": "DEV ANIMATION PREVIEW only: Sludge Slide is PROPOSED, NOT implemented"
     }
   ],
-  "animationsNote": "Uploaded under RolaWorks and verified with MarketplaceService:GetProductInfo (Creator.CreatorTargetId == 446344096, AssetTypeId 24) on 2026-10-17. Built by tools/roblox/build-monster-clips.mjs; ids recorded in src/client/Presentation/Monsters/Patchwork.luau (CLIP_IDS). The _Preview clip is not an implemented ability."
+  "animationsNote": "Uploaded under RolaWorks and verified with MarketplaceService:GetProductInfo (Creator.CreatorTargetId == 446344096, AssetTypeId 24) on 2026-10-17. Ids recorded in src/client/Presentation/Monsters/Slime.luau (CLIP_IDS). The _Preview clip is not an implemented ability."
 }

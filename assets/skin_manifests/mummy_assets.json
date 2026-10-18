@@ -1,7 +1,7 @@
 {
   "schema": "spookside-asset-ownership-v1",
   "monster": "mummy",
-  "template": "assets/skins_draft/SS_Mummy_Default.rbxmx",
+  "template": "assets/skins/SS_Mummy_Default_FBX.rbxmx",
   "source": "art/blender/monsters/mummy/default/export/SS_Mummy_Default.fbx",
   "uploaded": "2026-10-17 via the Studio 3D Importer, Upload ON, Creator RolaWorks",
   "owner": {

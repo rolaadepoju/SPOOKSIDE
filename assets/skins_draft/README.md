@@ -1,11 +1,9 @@
-# Vampire skin template (test place only)
+# Skin sources (not mounted)
 
-`SS_Vampire_Default.rbxmx` is the POLISHED Vampire (lead shelf review: passes as the fifth shipped
-monster). Every asset it references is owned by RolaWorks; see `vampire_assets.json`, verified with
-GetProductInfo.
+No Rojo project mounts this folder (a static check enforces it). It keeps only clip sources:
+`anims/` holds the KeyframeSequences built by `tools/roblox/build-vampire-clips.mjs` and
+`tools/roblox/build-monster-clips.mjs` before they were uploaded.
 
-It stays in this unmounted folder, mounted only by `production-test.project.json`, until the owner
-releases the Vampire to the live private build. Then move it to `assets/skins/` (the production
-MonsterSkins mount) and lift the `vampireTest` gate.
-
-Animations are not uploaded yet, so `CLIP_IDS` in `Monsters/Vampire.luau` is empty.
+Since 2026-10-18 every launch monster ships: the skin templates live in `assets/skins/`
+(`SS_<Monster>_Default_FBX.rbxmx`, the production `ReplicatedStorage.MonsterSkins` mount) and the
+RolaWorks ownership manifests in `assets/skin_manifests/`.

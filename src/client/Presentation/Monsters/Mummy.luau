@@ -1,7 +1,6 @@
 --!strict
--- Mummy (The Unwound) presentation profile. DEV-ONLY with the monster itself
--- (Flags/DevTestGate `mummyTest`): registered everywhere (profiles are code), but the catalog
--- offers the monster only in the production-test place.
+-- Mummy (The Unwound) presentation profile: one of the six Coin monsters, live in every build
+-- since 2026-10-18.
 --
 -- The base plays idle/run/carry from replicated, authoritative state, and `carryRun` (the
 -- full-body run with the carry arms) while carrying and moving. Select, Ready, TopKeepers and
@@ -14,7 +13,7 @@
 -- or ragdoll clears `twAt` without a fire stamp `twFired`) stops the clip. Presentation only: no
 -- animation marker feeds the simulation, and no gameplay number is read or changed here.
 --
--- Clip ids: RolaWorks Animation assets, assets/skins_draft/mummy_assets.json, verified with
+-- Clip ids: RolaWorks Animation assets, assets/skin_manifests/mummy_assets.json, verified with
 -- GetProductInfo 2026-10-17. Carry offsets stay empty (docs/art/launch-monsters/CARRY_SOCKET_PLAN.md).
 
 local Effects = require(script.Parent.Parent.Effects)

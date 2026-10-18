@@ -11,6 +11,7 @@ local GrabArbiter = require(script.Parent.Parent.Pumpkin.GrabArbiter)
 local Actor = require(script.Parent.Actor)
 local Config = require(script.Parent.Config)
 local Context = require(script.Parent.Context)
+local Modifiers = require(script.Parent.Modifiers)
 local Types = require(script.Parent.Types)
 
 type Actor = Types.Actor
@@ -145,7 +146,10 @@ local function deniedReason(actor: Actor, now: number): string?
 		lockoutUntil = num(actor.model, "lockEnd"),
 		canAct = Actor.canAct(actor, now),
 		distance = if obj then (obj.part.Position - actor.root.Position).Magnitude else math.huge,
-		range = Context.mode.GRAB_RANGE,
+		-- A Crow Scatter zone around the loose pumpkin cuts the range (Modifiers.grabRange).
+		range = if obj
+			then Modifiers.grabRange(actor, obj.part.Position, Context.mode.GRAB_RANGE, now)
+			else Context.mode.GRAB_RANGE,
 	})
 end
 
@@ -216,8 +220,10 @@ function Objective.grabInput(actor: Actor, now: number)
 		return
 	end
 	local model = actor.model
-	if Actor.hopLocked(model, now) then
-		return -- a Bat Burst hop defers Grab/Throw: the press or release is read once it ends
+	if Actor.grabLocked(model, now) then
+		-- A Bat Burst hop, a Sludge Slide or a Stone Drop flight defers Grab/Throw: the press or
+		-- release is read once it ends.
+		return
 	end
 	local pressed = grab:GetState() == true
 	local wasHeld = model:GetAttribute("gHeld") == true

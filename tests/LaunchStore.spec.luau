@@ -7,7 +7,6 @@ local Shared = ReplicatedStorage.Shared
 local Expect = require(script.Parent.Expect)
 local Fakes = require(script.Parent.Fakes)
 
-local DevTestGate = require(Shared.Flags.DevTestGate)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local LaunchStore = require(Shared.Meta.LaunchStore)
 local MasteryConfig = require(Shared.Economy.MasteryConfig)
@@ -17,20 +16,6 @@ local RewardLedger = require(Shared.Profile.RewardLedger)
 
 local CATALOG = LaunchCatalog.DEFAULT
 local COIN_MONSTERS = { "vampire", "mummy", "patchwork", "scarecrow", "gargoyle", "slime" }
-
--- The launch monsters (Patchwork ...) are DEV-gated (Flags/DevTestGate `launchMonsterTest`): these
--- specs exercise the store as the production-test place sees it, so they open the gate through the
--- headless seam (tests/LaunchMonsterGate.spec.luau covers the closed gate).
-local function withLaunchGate(body: () -> ()): () -> ()
-	return function()
-		DevTestGate.setLaunchHeadlessOverride(true)
-		local ok, err = pcall(body)
-		DevTestGate.setLaunchHeadlessOverride(nil)
-		if not ok then
-			error(err, 0)
-		end
-	end
-end
 
 local function veteran(coins: number?, level: number?): any
 	local profile: any = ProfileSchema.default()
@@ -153,77 +138,64 @@ return {
 		Expect.equal(profile.Wallet.Coins, 0)
 	end,
 
-	["a monster is bought exactly once: a replayed request id never charges twice"] = withLaunchGate(
-		function()
-			local hub, profile = platform(1500, 5)
-			local first =
-				hub.request(1, "store.buyMonster", { requestId = "req-1", monsterId = "patchwork" })
-			Expect.truthy(first.ok, tostring(first.code))
-			Expect.equal(first.data.spent, 600)
-			Expect.equal(first.data.replay, false)
-			local again =
-				hub.request(1, "store.buyMonster", { requestId = "req-1", monsterId = "patchwork" })
-			Expect.truthy(again.ok)
-			Expect.equal(again.data.replay, true)
-			Expect.equal(profile.Wallet.Coins, 900, "charged once")
-			-- A fresh request id for the same monster: already owned.
-			local other =
-				hub.request(1, "store.buyMonster", { requestId = "req-2", monsterId = "patchwork" })
-			Expect.equal(other.code, "ALREADY_OWNED")
-			Expect.equal(profile.Wallet.Coins, 900)
-			-- The same id for a different purchase is refused, never repurposed.
-			local reused =
-				hub.request(1, "store.buyMonster", { requestId = "req-1", monsterId = "scarecrow" })
-			Expect.equal(reused.code, "REQUEST_INVALID")
-			Expect.falsy(profile.Inventory.Monsters.scarecrow)
-			Expect.equal(hub.ctx.analytics.count("store_purchase"), 1, "one purchase event")
-		end
-	),
+	["a monster is bought exactly once: a replayed request id never charges twice"] = function()
+		local hub, profile = platform(1500, 5)
+		local first =
+			hub.request(1, "store.buyMonster", { requestId = "req-1", monsterId = "patchwork" })
+		Expect.truthy(first.ok, tostring(first.code))
+		Expect.equal(first.data.spent, 600)
+		Expect.equal(first.data.replay, false)
+		local again =
+			hub.request(1, "store.buyMonster", { requestId = "req-1", monsterId = "patchwork" })
+		Expect.truthy(again.ok)
+		Expect.equal(again.data.replay, true)
+		Expect.equal(profile.Wallet.Coins, 900, "charged once")
+		-- A fresh request id for the same monster: already owned.
+		local other =
+			hub.request(1, "store.buyMonster", { requestId = "req-2", monsterId = "patchwork" })
+		Expect.equal(other.code, "ALREADY_OWNED")
+		Expect.equal(profile.Wallet.Coins, 900)
+		-- The same id for a different purchase is refused, never repurposed.
+		local reused =
+			hub.request(1, "store.buyMonster", { requestId = "req-1", monsterId = "scarecrow" })
+		Expect.equal(reused.code, "REQUEST_INVALID")
+		Expect.falsy(profile.Inventory.Monsters.scarecrow)
+		Expect.equal(hub.ctx.analytics.count("store_purchase"), 1, "one purchase event")
+	end,
 
-	["a purchase persists across a save and reload and cannot be repeated"] = withLaunchGate(
-		function()
-			local hub, profile = platform(1200, 5)
-			Expect.truthy(
-				hub.request(1, "store.buyMonster", { requestId = "r1", monsterId = "slime" }).ok
-			)
-			Expect.truthy(hub.ctx.profiles.commits >= 1, "saved before the answer")
-			local reloaded: any = ProfileMigrations.load(profile).profile
-			Expect.truthy(reloaded.Inventory.Monsters.slime)
-			Expect.equal(reloaded.Wallet.Coins, 600)
-			Expect.equal(
-				LaunchStore.buyMonster(reloaded, CATALOG, "r2", "slime", 9).reason,
-				"OWNED"
-			)
-			-- The old request id still replays after the reload.
-			local replay = LaunchStore.buyMonster(reloaded, CATALOG, "r1", "slime", 9)
-			Expect.truthy(replay.ok)
-			Expect.truthy(replay.replay)
-			Expect.equal(reloaded.Wallet.Coins, 600)
-		end
-	),
+	["a purchase persists across a save and reload and cannot be repeated"] = function()
+		local hub, profile = platform(1200, 5)
+		Expect.truthy(
+			hub.request(1, "store.buyMonster", { requestId = "r1", monsterId = "slime" }).ok
+		)
+		Expect.truthy(hub.ctx.profiles.commits >= 1, "saved before the answer")
+		local reloaded: any = ProfileMigrations.load(profile).profile
+		Expect.truthy(reloaded.Inventory.Monsters.slime)
+		Expect.equal(reloaded.Wallet.Coins, 600)
+		Expect.equal(LaunchStore.buyMonster(reloaded, CATALOG, "r2", "slime", 9).reason, "OWNED")
+		-- The old request id still replays after the reload.
+		local replay = LaunchStore.buyMonster(reloaded, CATALOG, "r1", "slime", 9)
+		Expect.truthy(replay.ok)
+		Expect.truthy(replay.replay)
+		Expect.equal(reloaded.Wallet.Coins, 600)
+	end,
 
-	["a failed save is never acknowledged, and retrying the same request id does not double charge"] = withLaunchGate(
-		function()
-			local hub, profile = platform(1200, 5)
-			hub.ctx.profiles.commitFails = true
-			local failed =
-				hub.request(1, "store.buyMonster", { requestId = "r1", monsterId = "ghoulless" })
-			Expect.falsy(failed.ok)
-			local down =
-				hub.request(1, "store.buyMonster", { requestId = "r2", monsterId = "patchwork" })
-			Expect.falsy(down.ok)
-			Expect.equal(down.code, "SERVICE_UNAVAILABLE")
-			hub.ctx.profiles.commitFails = false
-			local retry =
-				hub.request(1, "store.buyMonster", { requestId = "r2", monsterId = "patchwork" })
-			Expect.truthy(retry.ok)
-			Expect.equal(
-				profile.Wallet.Coins,
-				600,
-				"charged once across the failed save and the retry"
-			)
-		end
-	),
+	["a failed save is never acknowledged, and retrying the same request id does not double charge"] = function()
+		local hub, profile = platform(1200, 5)
+		hub.ctx.profiles.commitFails = true
+		local failed =
+			hub.request(1, "store.buyMonster", { requestId = "r1", monsterId = "ghoulless" })
+		Expect.falsy(failed.ok)
+		local down =
+			hub.request(1, "store.buyMonster", { requestId = "r2", monsterId = "patchwork" })
+		Expect.falsy(down.ok)
+		Expect.equal(down.code, "SERVICE_UNAVAILABLE")
+		hub.ctx.profiles.commitFails = false
+		local retry =
+			hub.request(1, "store.buyMonster", { requestId = "r2", monsterId = "patchwork" })
+		Expect.truthy(retry.ok)
+		Expect.equal(profile.Wallet.Coins, 600, "charged once across the failed save and the retry")
+	end,
 
 	["cosmetics: bought with Coins, owned, not repeatable, monster must be owned"] = function()
 		local profile = veteran(1000, 5)
@@ -410,49 +382,36 @@ return {
 		)
 	end,
 
-	["store.catalog returns catalog, ownership, prices and what can be bought"] = withLaunchGate(
-		function()
-			local hub = platform(700, 5)
-			local result = hub.request(1, "store.catalog", {})
-			Expect.truthy(result.ok)
-			local view = result.data
-			Expect.equal(view.coins, 700)
-			Expect.equal(
-				#view.monsters,
-				8,
-				"the DEV-ONLY Vampire and Mummy are not in the store (launch gate open)"
-			)
-			local byId = {}
-			for _, monster in view.monsters do
-				byId[monster.id] = monster
-			end
-			Expect.truthy(byId.werewolf.owned)
-			Expect.equal(byId.werewolf.canBuy, false)
-			Expect.equal(byId.vampire, nil)
-			Expect.equal(byId.mummy, nil)
-			Expect.equal(byId.patchwork.coins, 600)
-			Expect.equal(byId.patchwork.canBuy, true)
-			local visibleItems = 0
-			for _, item in CATALOG.items do
-				if item.monsterId ~= "vampire" and item.monsterId ~= "mummy" then
-					visibleItems += 1
-				end
-			end
-			Expect.equal(#view.items, visibleItems, "no Vampire cosmetics either")
-			for _, item in view.items do
-				Expect.truthy(item.monsterId ~= "vampire", item.id)
-			end
-			for _, item in view.items do
-				if item.id == "vampire_skin_premium" then
-					Expect.equal(item.robuxPrice, 399)
-					Expect.equal(item.coins, nil)
-				end
-				Expect.equal(item.productId, nil, "no product ids reach the client")
-			end
-			-- Read-only: asking changes nothing.
-			Expect.equal(hub.ctx.profiles.loaded[1].Wallet.Coins, 700)
+	["store.catalog returns catalog, ownership, prices and what can be bought"] = function()
+		local hub = platform(700, 5)
+		local result = hub.request(1, "store.catalog", {})
+		Expect.truthy(result.ok)
+		local view = result.data
+		Expect.equal(view.coins, 700)
+		Expect.equal(#view.monsters, 10, "the whole launch roster")
+		local byId = {}
+		for _, monster in view.monsters do
+			byId[monster.id] = monster
 		end
-	),
+		Expect.truthy(byId.werewolf.owned)
+		Expect.equal(byId.werewolf.canBuy, false)
+		for _, id in COIN_MONSTERS do
+			Expect.equal(byId[id].coins, 600, id)
+			Expect.equal(byId[id].canBuy, true, id)
+		end
+		Expect.equal(byId.patchwork.coins, 600)
+		Expect.equal(byId.patchwork.canBuy, true)
+		Expect.equal(#view.items, #CATALOG.items, "every monster's cosmetics are listed")
+		for _, item in view.items do
+			if item.id == "vampire_skin_premium" then
+				Expect.equal(item.robuxPrice, 399)
+				Expect.equal(item.coins, nil)
+			end
+			Expect.equal(item.productId, nil, "no product ids reach the client")
+		end
+		-- Read-only: asking changes nothing.
+		Expect.equal(hub.ctx.profiles.loaded[1].Wallet.Coins, 700)
+	end,
 
 	["payloads cannot name prices, balances or ownership"] = function()
 		local hub = platform(5000, 5)

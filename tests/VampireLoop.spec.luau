@@ -1,10 +1,8 @@
 --!strict
--- The post-graduation loop for the Vampire with the DEV gate OPEN (a Studio session of the
--- private-dev Hub, docs/testing/POST_GRADUATION_LOOP_TEST.md): it is visible and buyable in the
--- store, the purchase is exact and idempotent, the server pushes `store.monsterUnlocked` after the
--- save, and an owned Vampire can be equipped in the Locker and worn by the Hub social body.
--- Headless there is no engine, so the gate is opened through DevTestGate's headless-only seam; every
--- spec closes it again.
+-- The post-graduation loop for the Vampire, a live Coin monster in every build since 2026-10-18
+-- (docs/testing/POST_GRADUATION_LOOP_TEST.md): it is visible and buyable in the store, the purchase
+-- is exact and idempotent, the server pushes `store.monsterUnlocked` after the save, and an owned
+-- Vampire can be equipped in the Locker and worn by the Hub social body.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -14,26 +12,12 @@ local Fakes = require(script.Parent.Fakes)
 local Shared = ReplicatedStorage.Shared
 local DevCommands = require(ServerScriptService.Server.Dev.DevCommands)
 local DevCoinsProfile = require(ServerScriptService.Server.Profile.DevCoinsProfile)
-local DevTestGate = require(Shared.Flags.DevTestGate)
 local DevTestProfile = require(ServerScriptService.Server.Profile.DevTestProfile)
-local DevVampireSkin = require(ServerScriptService.Server.Dev.DevVampireSkin)
-local FeatureFlags = require(Shared.Flags.FeatureFlags)
-local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local MonsterSelectView = require(Shared.UX.MonsterSelectView)
 local ProfileMigrations = require(Shared.Profile.ProfileMigrations)
 local StoreHandlers = require(ServerScriptService.Server.Platform.Handlers.StoreHandlers)
 
 local PRICE = 600
-
--- Runs `body` with the gate open, always closing it again.
-local function gateOpen(body: () -> ())
-	DevTestGate.setHeadlessOverride(true)
-	local ok, err = pcall(body)
-	DevTestGate.setHeadlessOverride(nil)
-	if not ok then
-		error(err, 0)
-	end
-end
 
 local function hubWith(coins: number, level: number): (any, any)
 	local hub = Fakes.platform({ role = "Hub", flags = { launchStore = true } })
@@ -58,18 +42,8 @@ local function vampireEntry(hub: any): any
 end
 
 return {
-	["a closed headless gate stays closed without the seam; the seam cannot leak"] = function()
-		Expect.equal(DevTestGate.vampireTest(), false)
-		gateOpen(function()
-			Expect.equal(DevTestGate.vampireTest(), true)
-			Expect.truthy(MonsterCatalog.isPlayable("vampire"))
-		end)
-		Expect.equal(DevTestGate.vampireTest(), false, "closed again")
-		Expect.equal(FeatureFlags.resolve({ vampireTest = true }).vampireTest, false)
-	end,
-
 	["with the gate open the Vampire is in the store catalog, buyable at Level 5 with 600"] = function()
-		gateOpen(function()
+		do
 			local hub = hubWith(PRICE, 5)
 			local entry = vampireEntry(hub)
 			Expect.truthy(entry ~= nil, "listed")
@@ -77,11 +51,11 @@ return {
 			Expect.equal(entry.minLevel, 5)
 			Expect.truthy(entry.canBuy)
 			Expect.falsy(entry.owned)
-		end)
+		end
 	end,
 
 	["600 buys it exactly: 600 off, owned once, saved, then pushed"] = function()
-		gateOpen(function()
+		do
 			local hub, profile = hubWith(PRICE + 25, 5)
 			local before = hub.ctx.profiles.commits
 			local result = buy(hub, "vamp-buy-1")
@@ -101,11 +75,11 @@ return {
 			Expect.equal(push.replay, false)
 			Expect.equal(StoreHandlers.PUSH_MONSTER_UNLOCKED, "store.monsterUnlocked")
 			Expect.equal(hub.ctx.analytics.count("store_purchase"), 1)
-		end)
+		end
 	end,
 
 	["599 is refused with no change; exactly 600 leaves zero, never negative"] = function()
-		gateOpen(function()
+		do
 			local hub, profile = hubWith(PRICE - 1, 5)
 			local commits = hub.ctx.profiles.commits
 			local result = buy(hub, "vamp-599")
@@ -124,11 +98,11 @@ return {
 			local poor, poorProfile = hubWith(0, 5)
 			Expect.falsy(buy(poor, "vamp-0").ok)
 			Expect.equal(poorProfile.Wallet.Coins, 0)
-		end)
+		end
 	end,
 
 	["below Level 5 it is LEVEL_LOCKED however many Coins"] = function()
-		gateOpen(function()
+		do
 			local hub, profile = hubWith(9999, 4)
 			local entry = vampireEntry(hub)
 			Expect.falsy(entry.canBuy)
@@ -138,11 +112,11 @@ return {
 			Expect.equal(profile.Wallet.Coins, 9999)
 			Expect.falsy(profile.Inventory.Monsters.vampire)
 			Expect.equal(hub.ctx.push.last(1, "store.monsterUnlocked"), nil)
-		end)
+		end
 	end,
 
 	["a duplicate request is a replay: no second charge, no second grant"] = function()
-		gateOpen(function()
+		do
 			local hub, profile = hubWith(PRICE * 2, 5)
 			Expect.truthy(buy(hub, "vamp-dup").ok)
 			local again = buy(hub, "vamp-dup")
@@ -156,11 +130,11 @@ return {
 			local owned = buy(hub, "vamp-new-id")
 			Expect.falsy(owned.ok)
 			Expect.equal(profile.Wallet.Coins, PRICE)
-		end)
+		end
 	end,
 
 	["a failed save is not acknowledged and the retry completes it exactly once"] = function()
-		gateOpen(function()
+		do
 			local hub, profile = hubWith(PRICE, 5)
 			hub.ctx.profiles.commitFails = true
 			local failed = buy(hub, "vamp-save")
@@ -175,11 +149,11 @@ return {
 			Expect.truthy(retry.ok)
 			Expect.equal(profile.Wallet.Coins, 0, "charged once")
 			Expect.truthy(hub.ctx.push.last(1, "store.monsterUnlocked") ~= nil)
-		end)
+		end
 	end,
 
 	["an owned Vampire can be equipped in the Locker and the Hub body wears it"] = function()
-		gateOpen(function()
+		do
 			local hub, profile = hubWith(PRICE, 5)
 			local request = { monster = "vampire", attack = "bat_burst", skin = "vampire_default" }
 			local early = hub.request(1, "loadout.save", request)
@@ -204,11 +178,11 @@ return {
 				end
 			end
 			Expect.truthy(listed, "the Locker roster lists the owned Vampire")
-		end)
+		end
 	end,
 
 	["Monster Select needs a deliberate pick of the owned Vampire (no auto-select)"] = function()
-		gateOpen(function()
+		do
 			local owned = { werewolf = true, vampire = true }
 			local selection = MonsterSelectView.newSelection(owned, "werewolf")
 			Expect.equal(selection.selected, "werewolf", "starts on the current monster")
@@ -222,11 +196,7 @@ return {
 			local locked, why = MonsterSelectView.select(selection, "witch")
 			Expect.falsy(locked)
 			Expect.equal(why, "locked", "unowned stays closed")
-		end)
-		local selection = MonsterSelectView.newSelection({ werewolf = true, vampire = true }, nil)
-		local changed, why = MonsterSelectView.select(selection, "vampire")
-		Expect.falsy(changed)
-		Expect.equal(why, "unknown", "with the gate closed the Vampire cannot be picked")
+		end
 	end,
 
 	["/spk test-coins <n> parses one whole number; anything else is malformed"] = function()
@@ -258,7 +228,7 @@ return {
 	end,
 
 	["/spk test-coins sets the speaker's own balance, then 599 refuses and 600 buys"] = function()
-		gateOpen(function()
+		do
 			local hub, profile = hubWith(0, 5)
 			local port = {
 				get = function(userId: number)
@@ -300,23 +270,6 @@ return {
 			Expect.equal(DevCoinsProfile.run(deps, 1, -1).code, "badAmount")
 			Expect.equal(DevCoinsProfile.run(deps, 1, 2.5).code, "badAmount")
 			Expect.equal(profile.Wallet.Coins, 10)
-		end)
-	end,
-
-	["the skin template install plan: gate, Studio, source"] = function()
-		local function plan(change: { [string]: any }): string
-			local deps: { [string]: any } =
-				{ gate = true, studio = true, alreadyMounted = false, sourceFound = true }
-			for key, value in change do
-				deps[key] = value
-			end
-			return DevVampireSkin.plan(deps :: any)
 		end
-		Expect.equal(plan({}), "install")
-		Expect.equal(plan({ gate = false }), "gateClosed")
-		Expect.equal(plan({ studio = false }), "notStudio")
-		Expect.equal(plan({ alreadyMounted = true }), "alreadyMounted")
-		Expect.equal(plan({ sourceFound = false }), "noSource")
-		Expect.equal(plan({ gate = false, sourceFound = false }), "gateClosed")
 	end,
 }

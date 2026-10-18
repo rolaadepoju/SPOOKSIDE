@@ -98,15 +98,15 @@ return {
 		Expect.equal(fresh.rosterTotal, 10)
 		Expect.equal(fresh.candleTotal, 100)
 
-		local starters = {}
+		local roster = {}
 		for _, def in MonsterCatalog.playable() do
-			table.insert(starters, def.id)
+			table.insert(roster, def.id)
 		end
 		local state = hubState()
-		state.locker = { roster = { equipped = "werewolf", owned = starters } }
+		state.locker = { roster = { equipped = "werewolf", owned = roster } }
 		local all = ProfileBookView.build(state, PLAYER).collection
-		Expect.equal(all.owned, 4)
-		Expect.equal(all.rosterText, "4 / 10", "all four starters")
+		Expect.equal(all.owned, 10)
+		Expect.equal(all.rosterText, "10 / 10", "the whole launch roster")
 
 		-- Unknown, teaser and repeated ids never count.
 		state.locker = { roster = { owned = { "witch", "witch", "coming_soon_5", "nope", 7 } } }
@@ -131,7 +131,7 @@ return {
 
 	["the candles spread lists the built monsters against the ten-monster total"] = function()
 		local candles = ProfileBookView.build(hubState(), PLAYER).candles
-		Expect.equal(#candles.rows, 4)
+		Expect.equal(#candles.rows, 10)
 		Expect.equal(candles.total, 100)
 		local byId = {}
 		for _, row in candles.rows do

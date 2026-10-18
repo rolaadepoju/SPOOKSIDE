@@ -666,12 +666,12 @@ local AUTHORED_SKINS: {
 		vampire = {
 			altName = "Velvet Moth",
 			altTemplate = "SS_Vampire_Skin_Alt_FBX",
-			-- uploaded under RolaWorks, template assets/skins_draft/SS_Vampire_Skin_Alt.rbxmx, seen
+			-- uploaded under RolaWorks, template assets/skins/SS_Vampire_Skin_Alt_FBX.rbxmx, seen
 			-- worn in the private-dev Hub (2026-10-16)
 			altArt = "FINAL",
 			premiumName = "Curtain Call",
 			premiumTemplate = "SS_Vampire_Skin_Premium_FBX",
-			-- uploaded under RolaWorks, template assets/skins_draft/SS_Vampire_Skin_Premium.rbxmx,
+			-- uploaded under RolaWorks, template assets/skins/SS_Vampire_Skin_Premium_FBX.rbxmx,
 			-- worn in the private-dev Hub via /spk test-vampire-premium (2026-10-16); not for sale
 			premiumArt = "FINAL",
 		},

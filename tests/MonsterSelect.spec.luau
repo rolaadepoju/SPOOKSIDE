@@ -127,8 +127,11 @@ return {
 		)
 		local lines = { werewolf = "Unlocks at Level 2", skeleton = "Unlocks at Level 3" }
 		for _, entry in MonsterSelectView.rail(selection, nil, lines) do
-			Expect.equal(entry.owned, entry.id == "ghost" or entry.id == "witch", entry.id)
-			Expect.equal(entry.lockLine, lines[entry.id], entry.id)
+			local owned = entry.id == "ghost" or entry.id == "witch"
+			Expect.equal(entry.owned, owned, entry.id)
+			-- A locked monster without a roster line (a Coin monster) reads plain "Locked".
+			local expected = if owned then nil else lines[entry.id] or "Locked"
+			Expect.equal(entry.lockLine, expected, entry.id)
 		end
 		Expect.equal(MonsterSelectView.select(selection, "coming_soon_5"), false)
 		-- A monster unlocking while the select is open becomes selectable at once.

@@ -5,6 +5,7 @@
 local Actor = require(script.Parent.Actor)
 local Config = require(script.Parent.Config)
 local Knockback = require(script.Parent.Knockback)
+local Modifiers = require(script.Parent.Modifiers)
 local Ragdoll = require(script.Parent.Ragdoll)
 local Types = require(script.Parent.Types)
 
@@ -50,7 +51,7 @@ function Movement.maintainState(actor: Actor, now: number)
 	-- Brake only after the push window, otherwise WalkSpeed 0 cancels the shove.
 	local walk = if not pushing and now < num(model, "stunEnd")
 		then 0
-		else Actor.walkSpeedOf(model, now)
+		else Modifiers.walkSpeed(actor, now)
 	if actor.humanoid.WalkSpeed ~= walk then
 		actor.humanoid.WalkSpeed = walk
 	end
@@ -82,7 +83,10 @@ function Movement.applyDash(actor: Actor, now: number)
 	if now < num(actor.model, "dEnd") then
 		local direction = actor.model:GetAttribute("dDir")
 		if typeof(direction) == "Vector3" then
-			actor.root.AssemblyLinearVelocity = direction * Config.DASH_SPEED
+			-- A Crow Scatter zone shortens a Dash that runs through it (Modifiers.dashScale).
+			actor.root.AssemblyLinearVelocity = direction
+				* Config.DASH_SPEED
+				* Modifiers.dashScale(actor, now)
 		end
 	end
 end

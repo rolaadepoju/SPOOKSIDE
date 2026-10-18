@@ -1,5 +1,7 @@
 # Vampire production log: "The Velvet Flicker" (default skin)
 
+> **2026-10-18:** the Vampire ships in the default build (template `assets/skins/SS_Vampire_Default_FBX.rbxmx`, manifest `assets/skin_manifests/vampire_assets.json`, no catalog gate). The gate and skin-mount rows below are history; see [LAUNCH_MONSTER_TEST_WIRING](../launch-monsters/LAUNCH_MONSTER_TEST_WIRING.md).
+
 - **Rules:** `docs/art/art-bible.md`, `docs/art/rig-contract.md`, design in `docs/art/vampire/vampire-design.md` (round 5 concept approved by the lead).
 - **Status words:** VERIFIED (Blender evidence) / IMPLEMENTED, NOT YET VERIFIED / UNPROVEN.
 - **Status of this file (updated 2026-10-16, after the overnight Studio runs):** the sections up to "Known weaknesses" are Blender evidence from background Blender only (written before any import). Everything since has been imported and uploaded under RolaWorks and tested in Studio: see "Runtime integration", "Post-graduation loop" and "Studio status" below; the commit messages and `docs/testing/POST_GRADUATION_LOOP_TEST.md` are the record.

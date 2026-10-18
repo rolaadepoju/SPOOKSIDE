@@ -20,10 +20,7 @@
         "$path": "../../../../src/shared"
       },
       "MonsterSkins": {
-        "$path": "../../../../assets/skins",
-        "SS_Vampire_Default_FBX": {
-          "$path": "../../../../assets/skins_draft/SS_Vampire_Default.rbxmx"
-        }
+        "$path": "../../../../assets/skins"
       },
       "ObjectiveArt": {
         "$path": "../../../../assets/objective/ObjectiveArt.rbxmx"

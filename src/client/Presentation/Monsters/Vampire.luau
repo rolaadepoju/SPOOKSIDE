@@ -1,7 +1,6 @@
 --!strict
--- Vampire (The Velvet Flicker) presentation profile. DEV-ONLY with the monster itself
--- (Flags/DevTestGate): the catalog lists it, and this profile is registered, only as part of the
--- production-test proof of the add-a-monster pipeline.
+-- Vampire (The Velvet Flicker) presentation profile: one of the six Coin monsters, live in every
+-- build since 2026-10-18.
 --
 -- The base plays idle/run/carry from replicated, authoritative state; this profile adds Bat Burst.
 -- Each authoritative hop stamps `bbHopAt` (and `bbHop` 1 or 2): that starts the hop clip (when
@@ -35,18 +34,22 @@ local MonsterAnimBase = require(script.Parent.Parent.MonsterAnimBase)
 type State = MonsterAnimBase.State
 
 -- Uploaded Animation asset ids, by clip. EMPTY until the lead uploads the built
--- KeyframeSequences (assets/skins_draft/anims/); empty entries are skipped.
+-- KeyframeSequences (sources in assets/skins_draft/anims/); empty entries are skipped.
 local CLIP_IDS: { [string]: string } = {
-	-- RolaWorks Animation assets (assets/skins_draft/vampire_assets.json), uploaded 2026-10-16 from
+	-- RolaWorks Animation assets (assets/skin_manifests/vampire_assets.json), uploaded 2026-10-16 from
 	-- the polished clips.
 	idle = "rbxassetid://80084951363343",
 	run = "rbxassetid://108406065572403",
 	carry = "rbxassetid://74256997032673", -- upper body only
+	carryRun = "rbxassetid://105110733172425", -- the run with the carry arms (full body)
 	burst = "rbxassetid://92268091369176", -- SS_Vampire_BatBurst
 	hop2 = "rbxassetid://71255664878237", -- SS_Vampire_BatBurstHop2 (the low cut, uploaded 2026-10-16)
 	-- Personality clips the unlock reveal plays (Presentation/Unlock; not used in matches):
 	select = "rbxassetid://128494244710090", -- the stooped aristocratic loop
 	mastery = "rbxassetid://132685516104971", -- a reaction (RibbonReveal / EarsPerk markers)
+	-- Registered for the presenters that look clips up by role (READY, the Top Keepers pose).
+	ready = "rbxassetid://103695435556158", -- SS_Vampire_Ready
+	topKeepers = "rbxassetid://95212123398831", -- SS_Vampire_TopKeepers
 	reveal = "", -- a dedicated Reveal clip, when one is made (the stage prefers it)
 }
 
@@ -101,6 +104,7 @@ local controller = MonsterAnimBase.new({
 		idle = Enum.AnimationPriority.Idle,
 		run = Enum.AnimationPriority.Movement,
 		carry = Enum.AnimationPriority.Action,
+		carryRun = Enum.AnimationPriority.Action2,
 		burst = Enum.AnimationPriority.Action2,
 		hop2 = Enum.AnimationPriority.Action2,
 	},

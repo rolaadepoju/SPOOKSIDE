@@ -1,5 +1,7 @@
 # Post-graduation loop test (Vampire, private-dev Hub, Studio)
 
+> **2026-10-18: setup superseded.** The Vampire is live in every build: its templates ship in `assets/skins/` and no gate hides it, so the steps that set `SS_VampireTest` for visibility or insert the draft template by hand are no longer needed (`SS_VampireTest` now only enables `/spk test-vampire`). See [LAUNCH_MONSTER_TEST_WIRING](../art/launch-monsters/LAUNCH_MONSTER_TEST_WIRING.md).
+
 The first complete loop after graduation, with the dev-only Vampire: buy it, watch the physical unlock reveal, equip it in the Locker, play a Keep round as it, leave and rejoin. Studio only, in the private-dev Hub; invisible to live players (the gate cannot open on a live server). Back to [[00_HOME]]. Design and status: [vampire-production](../art/vampire/vampire-production.md) ("Post-graduation loop and the unlock reveal"). **Run 1 PASSED in Studio on 2026-10-16 (~01:10 CDT); results at the end of this page.**
 
 ## Setup (once per Studio session)

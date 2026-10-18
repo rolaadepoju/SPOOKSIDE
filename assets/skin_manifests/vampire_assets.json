@@ -1,7 +1,7 @@
 {
   "schema": "spookside-asset-ownership-v1",
   "monster": "vampire",
-  "template": "assets/skins_draft/SS_Vampire_Default.rbxmx",
+  "template": "assets/skins/SS_Vampire_Default_FBX.rbxmx",
   "source": "art/blender/monsters/vampire/default/export/SS_Vampire_Default.fbx (polish pass, merge 4367f40)",
   "uploaded": "2026-10-16 via the Studio 3D Importer, Upload ON, Creator RolaWorks",
   "owner": {

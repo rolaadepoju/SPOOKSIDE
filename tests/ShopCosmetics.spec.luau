@@ -68,13 +68,12 @@ return {
 		end
 	end,
 
-	["a closed Vampire gate hides every Vampire item even when the catalog lists them"] = function()
+	["the Vampire is live everywhere: an owner sees its items without any DEV gate"] = function()
 		local view = shopOf(profileOf(1000, true), false)
-		Expect.deepEqual(ids(view.cosmetics.skins), {})
-		Expect.deepEqual(ids(view.cosmetics.emotes), {})
-		Expect.equal((ShopSceneView.category(view, "skins") :: any).state, "soon")
-		Expect.equal((ShopSceneView.category(view, "emotes") :: any).state, "soon")
-		Expect.equal(ShopSceneView.hero(view, { category = "skins", pack = "STASH" }).kind, "none")
+		Expect.deepEqual(ids(view.cosmetics.skins), { SKIN, PREMIUM })
+		Expect.deepEqual(ids(view.cosmetics.emotes), { EMOTE })
+		Expect.equal((ShopSceneView.category(view, "skins") :: any).state, "live")
+		Expect.equal((ShopSceneView.category(view, "emotes") :: any).state, "live")
 	end,
 
 	["an open gate shows the Vampire's first real cosmetics and nothing planned or earned"] = function()
@@ -98,18 +97,14 @@ return {
 		Expect.equal(entryOf(view, EMOTE).name, "Cape Flourish")
 	end,
 
-	["a monster the player does not own has no shelf (outside the dev gate)"] = function()
-		-- The Mummy-like case: an owned-only rule. A catalog where nothing playable has non-planned art.
+	["a monster the player does not own has no shelf, with or without the DEV gate option"] = function()
 		local profile = profileOf(1000, false)
 		local catalog = LaunchStore.view(profile, CATALOG)
-		-- Pretend the gate was open on a place where the catalog still lists the Vampire.
-		local view = ShopSceneView.build(hubState(), { vampire = true, catalog = catalog })
-		-- The DEV-gated Vampire is playable for the test place, but not buyable until it is owned.
-		local entry = entryOf(view, SKIN)
-		Expect.falsy(entry.canBuy)
-		Expect.equal(entry.reason, "MONSTER_NOT_OWNED")
-		Expect.equal(ShopCosmeticsView.ticket(entry, ShopCosmeticsView.idle()), nil)
-		Expect.equal(ShopCosmeticsView.statusLine(entry), "Unlock the Vampire first.")
+		for _, gate in { false, true } do
+			local view = ShopSceneView.build(hubState(), { vampire = gate, catalog = catalog })
+			Expect.equal(ShopCosmeticsView.find(view.cosmetics, SKIN), nil, "no Velvet Moth shelf")
+			Expect.equal(ShopCosmeticsView.find(view.cosmetics, EMOTE), nil, "no emote shelf")
+		end
 	end,
 
 	["the Robux premium skin is never a buy: no ticket, no price, one calm line"] = function()

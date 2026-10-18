@@ -16,15 +16,21 @@ return {
 		Expect.equal(#problems, 0, table.concat(problems, "; "))
 	end,
 
-	["four live launch monsters with their signature starters"] = function()
+	["ten live launch monsters with their signature starters"] = function()
 		local expected = {
 			werewolf = "pounce",
 			witch = "hex_gust",
 			ghost = "phase_glide",
 			skeleton = "rattle_apart",
+			vampire = "bat_burst",
+			mummy = "tangle_wrap",
+			patchwork = "static_slam",
+			slime = "sludge_slide",
+			scarecrow = "crow_scatter",
+			gargoyle = "stone_drop",
 		}
 		local live = MonsterCatalog.playable()
-		Expect.equal(#live, 4)
+		Expect.equal(#live, 10)
 		for _, monster in live do
 			Expect.equal(monster.starterAttack, expected[monster.id], monster.id)
 		end

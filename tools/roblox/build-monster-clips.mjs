@@ -14,7 +14,7 @@
 //   art/blender/monsters/<m>/default/export/SS_<M>_Clips.json   per-frame bone samples
 //       ([px, py, pz, qw, qx, qy, qz] per bone: the posed bone head in HumanoidRootPart rest space and
 //       the world rotation delta from rest), loop flags, per-clip "upperBodyOnly" and pose markers.
-//   assets/skins_draft/SS_<M>_Default.rbxmx   the Studio-imported skin template: the rest bone
+//   assets/skins/SS_<M>_Default_FBX.rbxmx   the Studio-imported skin template: the rest bone
 //       hierarchy (bone names, the X_ bones, rest CFrames). It comes from the Studio FBX import of the
 //       monster and is not derivable offline; the tool skips the monster with a message (exit 3) if
 //       the template or the JSON is missing.
@@ -48,7 +48,7 @@ if (!monster || monster.startsWith("--")) {
 const lower = monster.toLowerCase();
 const title = lower[0].toUpperCase() + lower.slice(1);
 const clipsPath = resolve(root, arg("--clips", `art/blender/monsters/${lower}/default/export/SS_${title}_Clips.json`));
-const templatePath = resolve(root, arg("--template", `assets/skins_draft/SS_${title}_Default.rbxmx`));
+const templatePath = resolve(root, arg("--template", `assets/skins/SS_${title}_Default_FBX.rbxmx`));
 const outDir = resolve(root, arg("--out", `assets/skins_draft/anims/${lower}`));
 const checkOnly = process.argv.includes("--check");
 const stage = process.argv.includes("--studio-stage");
