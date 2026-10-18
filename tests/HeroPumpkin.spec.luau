@@ -259,4 +259,32 @@ return {
 		Expect.truthy(PumpkinVisual.isUpright(pose))
 		Expect.near(pose.yaw, 0.4, 1e-6, "it keeps its facing")
 	end,
+
+	["the release handoff eases from the held point onto the body, and always lands"] = function()
+		for _, reduced in { false, true } do
+			local duration = if reduced
+				then PumpkinVisual.RELEASE_BLEND_REDUCED_SECONDS
+				else PumpkinVisual.RELEASE_BLEND_SECONDS
+			Expect.near(PumpkinVisual.releaseWeight(0, reduced), 0, 1e-9)
+			Expect.near(PumpkinVisual.releaseWeight(duration, reduced), 1, 1e-9)
+			Expect.equal(PumpkinVisual.releaseWeight(duration * 4, reduced), 1)
+			local last = -1
+			for step = 0, 20 do
+				local w = PumpkinVisual.releaseWeight(duration * step / 20, reduced)
+				Expect.truthy(w >= last and w >= 0 and w <= 1, "monotonic in [0, 1]")
+				last = w
+			end
+		end
+		-- The pop is hidden, not slowed: within the 0.06 to 0.12 s window, and shorter when reduced.
+		Expect.truthy(PumpkinVisual.RELEASE_BLEND_SECONDS >= 0.06)
+		Expect.truthy(PumpkinVisual.RELEASE_BLEND_SECONDS <= 0.12)
+		Expect.truthy(
+			PumpkinVisual.RELEASE_BLEND_REDUCED_SECONDS < PumpkinVisual.RELEASE_BLEND_SECONDS
+		)
+		-- The first frame after a release is no longer the whole jump (60 Hz).
+		Expect.truthy(PumpkinVisual.releaseWeight(1 / 60, false) < 0.5)
+		-- A throw's 2.3-stud jump blends; a teleport does not.
+		Expect.truthy(PumpkinVisual.releaseBlends(2.3))
+		Expect.truthy(not PumpkinVisual.releaseBlends(60))
+	end,
 }

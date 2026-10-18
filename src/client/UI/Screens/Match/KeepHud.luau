@@ -464,6 +464,21 @@ function KeepHud.mount(
 	end
 
 	local lastCanvas: UiLayout.Canvas? = nil
+	-- The objective plaque and the tip line move right of centre while the local player carries the
+	-- pumpkin (UiLayout.hud carryObjective/carryTip), so they never cover it under the shoulder
+	-- camera. Event-driven: placed on a layout change and when the carrying state flips.
+	local carrying = false
+	local lastHudLayout: UiLayout.Hud? = nil
+	local function placeSlips()
+		local layout = lastHudLayout
+		if layout then
+			Kit.place(
+				objective.holder,
+				if carrying then layout.carryObjective else layout.objective
+			)
+			Kit.place(tip.holder, if carrying then layout.carryTip else layout.tip)
+		end
+	end
 	local lastSize = Session.settings().MobileButtonSize
 	table.insert(
 		cleanups,
@@ -482,9 +497,9 @@ function KeepHud.mount(
 		Kit.place(you.holder, layout.you)
 		Kit.place(timer.holder, layout.timer)
 		Kit.place(leader.holder, layout.leader)
-		Kit.place(objective.holder, layout.objective)
 		Kit.place(seal, layout.seal)
-		Kit.place(tip.holder, layout.tip)
+		lastHudLayout = layout
+		placeSlips()
 		buildActions(canvas)
 	end)
 
@@ -554,6 +569,10 @@ function KeepHud.mount(
 			else
 				swap()
 			end
+		end
+		if hud.carrying ~= carrying then
+			carrying = hud.carrying
+			placeSlips()
 		end
 		local o = hud.objective
 		objectiveText.Text = o.text

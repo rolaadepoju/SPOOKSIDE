@@ -262,6 +262,8 @@ function UiLayout.hub(c: Canvas, tabCount: number?): Hub
 	}
 end
 
+UiLayout.CARRY_SLIP_GAP = 12 -- the carrier's slips start this far right of the canvas centre
+
 export type Hud = {
 	you: Rect,
 	timer: Rect,
@@ -269,6 +271,12 @@ export type Hud = {
 	objective: Rect,
 	seal: Rect,
 	tip: Rect,
+	-- While the local player carries the pumpkin: the same two slips moved right of the screen
+	-- centre. The shoulder camera (CameraConfig.SHOULDER_OFFSET) frames the carrier left of
+	-- centre, so the held pumpkin rises through the centre column under the strip; these keep its
+	-- top and stem clear. Pure layout, nothing follows the pumpkin per frame.
+	carryObjective: Rect,
+	carryTip: Rect,
 	actionRow: { Rect }?, -- keyboard and gamepad: Grab, Attack, Dash plaques
 	touch: { [string]: Rect }?, -- touch: GrabThrow, MonsterAttack, Dash buttons
 }
@@ -288,6 +296,9 @@ function UiLayout.hud(c: Canvas, buttonScale: number?): Hud
 	local sealSize = atLeast(52, UiLayout.TOUCH_MIN, c)
 	local seal = rect(c.w - mx - sealSize, stripY, sealSize, sealSize)
 	local tip = rect((c.w - 420) / 2, objective.y + objective.h + 12, 420, 40)
+	local carryX = c.w / 2 + UiLayout.CARRY_SLIP_GAP
+	local carryObjective = rect(carryX, objective.y, math.min(300, c.w - mx - carryX), 40)
+	local carryTip = rect(carryX, tip.y, math.min(300, c.w - mx - carryX), 40)
 	if not c.touch then
 		local widths = UiLayout.ACTION_ROW_WIDTHS
 		local h = 44
@@ -306,6 +317,8 @@ function UiLayout.hud(c: Canvas, buttonScale: number?): Hud
 			objective = objective,
 			seal = seal,
 			tip = tip,
+			carryObjective = carryObjective,
+			carryTip = carryTip,
 			actionRow = row,
 			touch = nil,
 		}
@@ -330,6 +343,11 @@ function UiLayout.hud(c: Canvas, buttonScale: number?): Hud
 		attack,
 		attack
 	)
+	-- The carrier's tip stops short of the Attack button when they share a row on a small phone.
+	if attackRect.y < carryTip.y + carryTip.h and attackRect.y + attackRect.h > carryTip.y then
+		carryTip =
+			rect(carryTip.x, carryTip.y, math.min(carryTip.w, attackRect.x - 8 - carryTip.x), 40)
+	end
 	return {
 		you = you,
 		timer = timer,
@@ -337,6 +355,8 @@ function UiLayout.hud(c: Canvas, buttonScale: number?): Hud
 		objective = objective,
 		seal = seal,
 		tip = tip,
+		carryObjective = carryObjective,
+		carryTip = carryTip,
 		actionRow = nil,
 		touch = { GrabThrow = grabRect, MonsterAttack = attackRect, Dash = dashRect },
 	}

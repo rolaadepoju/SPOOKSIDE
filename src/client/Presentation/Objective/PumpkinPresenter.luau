@@ -49,6 +49,11 @@ type Entry = {
 	carryLift: number,
 	blendFrom: CFrame?,
 	blendStart: number,
+	-- The release handoff (PumpkinVisual.RELEASE_BLEND_SECONDS): the last drawn position, and the
+	-- held point the visual blends away from after a throw, burst or forced drop.
+	lastRoot: Vector3?,
+	releaseFrom: Vector3?,
+	releaseStart: number,
 	burstStart: number?,
 	spawnStart: number?,
 	revealStart: number?,
@@ -218,6 +223,9 @@ local function track(instance: Instance)
 		carryLift = 0,
 		blendFrom = nil,
 		blendStart = 0,
+		lastRoot = nil,
+		releaseFrom = nil,
+		releaseStart = 0,
 		burstStart = nil,
 		spawnStart = nil,
 		revealStart = nil,
@@ -375,6 +383,17 @@ local function update(entry: Entry, now: number, dt: number)
 		entry.blendFrom = rotationFor(entry, entry.held, now)
 		entry.blendStart = now
 		entry.held = held
+		-- Released: ease the visual from where it was held onto the body (PumpkinVisual.release*).
+		-- The body itself is untouched; a teleport (a round reset) takes no blend.
+		local from = entry.lastRoot
+		entry.releaseFrom = nil
+		if not held and from then
+			local target = body.Position + Vector3.new(0, frame.lift, 0)
+			if PumpkinVisual.releaseBlends((from - target).Magnitude) then
+				entry.releaseFrom = from
+				entry.releaseStart = now
+			end
+		end
 	end
 	local grounded = false
 	if not held then
@@ -403,8 +422,18 @@ local function update(entry: Entry, now: number, dt: number)
 	local sxz, sy = frame.scaleXZ * scale, frame.scaleY * scale
 	local liftTarget = if held then PumpkinVisual.CARRY_LIFT else 0
 	entry.carryLift += (liftTarget - entry.carryLift) * math.min(1, dt * 12)
-	local root = CFrame.new(body.Position + Vector3.new(0, frame.lift + entry.carryLift, 0))
-		* rotationFor(entry, held, now)
+	local rootPosition = body.Position + Vector3.new(0, frame.lift + entry.carryLift, 0)
+	local handoff = entry.releaseFrom
+	if handoff then
+		local weight = PumpkinVisual.releaseWeight(now - entry.releaseStart, reducedMotion)
+		if weight >= 1 then
+			entry.releaseFrom = nil
+		else
+			rootPosition = handoff:Lerp(rootPosition, weight)
+		end
+	end
+	entry.lastRoot = rootPosition
+	local root = CFrame.new(rootPosition) * rotationFor(entry, held, now)
 	local function place(piece: Piece, extra: CFrame?)
 		local p = piece.offset.Position
 		local offset = CFrame.new(p.X * sxz, p.Y * sy, p.Z * sxz) * piece.offset.Rotation

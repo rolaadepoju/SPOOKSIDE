@@ -54,6 +54,36 @@ PumpkinVisual.SCALE = 1
 -- gameplay): it opens the Witch hat's clearance from 0.18 to about 0.4 studs in her carry loop.
 PumpkinVisual.CARRY_LIFT = 0.22
 
+-- The release handoff (visual only). A throw, a burst or a forced drop starts the authoritative
+-- body at its release origin, a couple of studs from the held point, so without it the visible
+-- pumpkin jumps in a single frame. The presenter blends the visual from its last held position
+-- onto the body over this long, then follows the body exactly. 0.08 s is five frames at 60 Hz:
+-- the shortest span where the move reads as travel rather than a cut (a single frame is the pop;
+-- past about 0.12 s the visual visibly trails a thrown pumpkin). Reduced Motion halves it.
+PumpkinVisual.RELEASE_BLEND_SECONDS = 0.08
+PumpkinVisual.RELEASE_BLEND_REDUCED_SECONDS = 0.04
+-- A release farther than this from the held point is a teleport (a round reset), not a throw:
+-- it takes no blend, so the visual never drags across the map.
+PumpkinVisual.RELEASE_BLEND_MAX_GAP = 8
+
+-- How far along the handoff is `elapsed` seconds after the release: 0 at the held point, 1 at the
+-- body (ease-out, so a fast throw is caught up quickly). Always 1 for a non-positive duration.
+function PumpkinVisual.releaseWeight(elapsed: number, reducedMotion: boolean): number
+	local duration = if reducedMotion
+		then PumpkinVisual.RELEASE_BLEND_REDUCED_SECONDS
+		else PumpkinVisual.RELEASE_BLEND_SECONDS
+	if duration <= 0 or elapsed >= duration then
+		return 1
+	end
+	local k = math.max(elapsed, 0) / duration
+	return 1 - (1 - k) * (1 - k)
+end
+
+-- Whether a release `gap` studs from the held point is blended (a throw) or snapped (a teleport).
+function PumpkinVisual.releaseBlends(gap: number): boolean
+	return gap <= PumpkinVisual.RELEASE_BLEND_MAX_GAP
+end
+
 -- The Body's SurfaceAppearance.Color: the painted map under the night grade and warm lamps
 -- overexposed to a glowing yellow with a bloom halo (Studio, the tutorial yard, 2026-10-15); this
 -- tint keeps a rich orange with readable grooves, so the Lit Fuse seams are what glows.

@@ -102,6 +102,25 @@ return {
 		end)
 	end,
 
+	["Keep HUD: while carrying, the objective and tip slips sit right of centre and still fit"] = function()
+		each(function(canvas, label)
+			local hud = UiLayout.hud(canvas)
+			local items = UiLayout.hudItems(hud)
+			for _, item in items do
+				if item.name == "objective" then
+					item.rect = hud.carryObjective
+				end
+			end
+			table.insert(items, { name = "carry tip", rect = hud.carryTip })
+			clean(UiLayout.problems(canvas, items), label .. " carrying")
+			for _, r in { hud.carryObjective, hud.carryTip } do
+				Expect.truthy(r.x >= canvas.w / 2 + UiLayout.CARRY_SLIP_GAP - 0.01, label)
+				Expect.truthy(r.w >= 200, label .. " wide enough")
+			end
+			Expect.equal(hud.carryObjective.y, hud.objective.y, label)
+		end)
+	end,
+
 	["touch buttons keep 14 pt between each other and Jump"] = function()
 		each(function(canvas, label)
 			if not canvas.touch then

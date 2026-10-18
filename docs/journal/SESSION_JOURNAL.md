@@ -787,3 +787,9 @@ HEAD ddddc53 on integration/full-production (pushed). Last PUBLISHED runtime is 
 - **Throw:** starts at root + 0.7×(0, 4.5, 0) + 2 forward, unchanged. The visible pop on release is now about 2.3 studs down (was about 1.5). Burst observed: respawn about root + 4.5 up, unchanged.
 - **Open (not carry-point issues):** (E) the default follow camera puts the pumpkin's top/stem under the "You have it" HUD pill; (A-minor/presentation) the release pop could be eased in PumpkinPresenter. Locomotion was exercised only on the Werewolf. The new five are not in Roblox, so they were not testable in Studio; Blender carry_reconcile is their evidence.
 - **Decision:** keep the canonical carry point as implemented; per-monster offsets stay empty.
+
+## 2026-10-17 (later): carry presentation fixes (HUD pill, release pop), presentation only
+
+- **HUD:** while the local player carries, the objective plaque and tip line move right of the canvas centre (`UiLayout.hud` carryObjective/carryTip, placed by `KeepHud` on a carry flip, no per-frame work). The shoulder camera frames the carrier left of centre, so the held pumpkin's right edge is always left of centre at any distance or aspect. Spec covers all desktop/phone canvases.
+- **Release pop:** `PumpkinPresenter` blends the visual from its last held position onto the body for 0.08 s (0.04 s Reduced Motion) after a throw, burst or forced drop (`PumpkinVisual.releaseWeight`, ease-out; no blend past 8 studs). Visual only; body, throw origin and physics untouched. Studio: visible Y 8.52 to the body in about 3 frames; server release origin identical to before.
+- Evidence `docs/testing/evidence/CarryPresentation_*.jpg`. Close/far cameras are not reachable (the shoulder camera has no zoom); iPhone landscape verified by layout spec, not emulated.
