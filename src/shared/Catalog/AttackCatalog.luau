@@ -221,6 +221,21 @@ local definitions: { AttackDef } = {
 		status = "live",
 		featureFlag = "launchMonsterTest",
 	},
+	-- DEV / ANIMATION PREVIEW (same rules as static_slam_preview): Stone Drop is PROPOSED, NOT
+	-- implemented; this row plays the preview clip and does nothing else.
+	{
+		id = "stone_drop_preview",
+		displayName = "Stone Drop (preview)",
+		description = "DEV ANIMATION PREVIEW: plays the drop clip. No flight, no landing ring, no cooldown yet.",
+		monster = "gargoyle",
+		behavior = "AnimationPreview",
+		tunables = { COOLDOWN = 0 },
+		carrier = "normal",
+		unlock = STARTER,
+		trial = false,
+		status = "live",
+		featureFlag = "launchMonsterTest",
+	},
 }
 
 local byId: { [string]: AttackDef } = {}

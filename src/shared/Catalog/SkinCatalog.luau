@@ -88,6 +88,15 @@ local definitions: { SkinDef } = {
 		status = "live",
 		featureFlag = "launchMonsterTest",
 	},
+	{
+		id = "gargoyle_default",
+		monster = "gargoyle",
+		displayName = "The Rooftop Grump",
+		template = "SS_Gargoyle_Default_FBX",
+		starter = true,
+		status = "live",
+		featureFlag = "launchMonsterTest",
+	},
 }
 
 local byId: { [string]: SkinDef } = {}

@@ -50,6 +50,63 @@
       "assetTypeId": 63
     }
   ],
-  "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for the 5 mesh and map ids (2026-10-17). The importer-created texture and 2 texture packs are read from the template and still need GetProductInfo verification.",
-  "animations": []
+  "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for all 8 ids: the 5 mesh and map ids (2026-10-17) and the importer-created texture and 2 texture packs (96296611041546, 135814934168898, 131121844660032; verified by the lead 2026-10-17).",
+  "animations": [
+    {
+      "clip": "SS_Gargoyle_Idle",
+      "key": "idle",
+      "id": 75619399128530,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Gargoyle_Run",
+      "key": "run",
+      "id": 121061517267490,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Gargoyle_Carry",
+      "key": "carry",
+      "id": 71553625202669,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Gargoyle_CarryRun",
+      "key": "carryRun",
+      "id": 106653242958645,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Gargoyle_Select",
+      "key": "select",
+      "id": 107098386843502,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Gargoyle_Ready",
+      "key": "ready",
+      "id": 126571755276401,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Gargoyle_TopKeepers",
+      "key": "topKeepers",
+      "id": 121304638190402,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Gargoyle_Mastery",
+      "key": "mastery",
+      "id": 71557988917248,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Gargoyle_StoneDrop_Preview",
+      "key": "drop",
+      "id": 120477888107255,
+      "assetTypeId": 24,
+      "note": "DEV ANIMATION PREVIEW only: Stone Drop is PROPOSED, NOT implemented"
+    }
+  ],
+  "animationsNote": "Uploaded under RolaWorks and verified with MarketplaceService:GetProductInfo (Creator.CreatorTargetId == 446344096, AssetTypeId 24) on 2026-10-17. Ids recorded in src/client/Presentation/Monsters/Gargoyle.luau (CLIP_IDS). The _Preview clip is not an implemented ability."
 }
