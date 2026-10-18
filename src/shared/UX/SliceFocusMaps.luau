@@ -67,40 +67,57 @@ local SCREENS: { Screen } = {
 		planned = true,
 	},
 	{
-		-- Hub (HubScreen, FINAL_PASS_V1_1 §2): PLAY on the Gate Ticket first; Up reaches the index
-		-- tabs riding on the ticket (Locker · Rewards · Profile · Ranked), Left/Right moves across
-		-- them, Down returns to PLAY; the Settings seal sits by the corner, left of the tab row. The
-		-- Hub is the base screen, so Back has nothing to close (Y/X/View are shortcuts instead).
+		-- Hub (HubScreen, FINAL_PASS_V1_1 §2): PLAY on the Gate Ticket first; Up reaches the four
+		-- index tabs riding on the ticket (Locker · Shop · Mastery · Profile), Left/Right moves
+		-- across them, Down returns to PLAY. The Settings and Rewards seals sit by the corner, left
+		-- of the tab row: Left from Locker reaches Rewards, then Settings. The Hub is the base
+		-- screen, so Back has nothing to close (Y = Locker, X = Rewards, View = Settings instead).
 		id = "HUB-01",
 		initialFocus = "play",
 		nodes = {
 			play = { up = "locker" },
-			locker = { left = "settings", right = "rewards", down = "play" },
-			rewards = { left = "locker", right = "profile", down = "play" },
-			profile = { left = "rewards", right = "ranked", down = "play" },
-			ranked = { left = "profile", down = "play" },
-			settings = { right = "locker", down = "play" },
+			locker = { left = "rewards", right = "shop", down = "play" },
+			shop = { left = "locker", right = "mastery", down = "play" },
+			mastery = { left = "shop", right = "profile", down = "play" },
+			profile = { left = "mastery", down = "play" },
+			rewards = { left = "settings", right = "locker", down = "play" },
+			settings = { right = "rewards", down = "play" },
 		},
 		back = { kind = "none", reason = "the Hub is the base screen" },
 		root = true,
 	},
 	{
-		-- THE YARD's Hub shell (HubScreen "yard" variant): the same contract with three tabs (no
-		-- Ranked): Locker · Rewards · Profile. Right of Profile is the end of the row.
+		-- THE YARD's Hub shell (HubScreen "yard" variant): the same contract and the same four tabs
+		-- (its PLAY card has Casual only; Ranked and Custom do not exist there).
 		id = "HUB-01-YARD",
 		initialFocus = "play",
 		nodes = {
 			play = { up = "locker" },
-			locker = { left = "settings", right = "rewards", down = "play" },
-			rewards = { left = "locker", right = "profile", down = "play" },
-			profile = { left = "rewards", down = "play" },
-			settings = { right = "locker", down = "play" },
+			locker = { left = "rewards", right = "shop", down = "play" },
+			shop = { left = "locker", right = "mastery", down = "play" },
+			mastery = { left = "shop", right = "profile", down = "play" },
+			profile = { left = "mastery", down = "play" },
+			rewards = { left = "settings", right = "locker", down = "play" },
+			settings = { right = "rewards", down = "play" },
 		},
 		back = { kind = "none", reason = "the Yard shell is the base screen" },
 		root = true,
 	},
 	{
-		-- A Hub panel (Locker, Rewards, Profile, Ranked): focus starts on Close; B closes it.
+		-- PLAY's mode card on the Hub (Screens/Hub/ModePicker): CASUAL focused first, Ranked and
+		-- Custom below it (a missing mode is skipped: Custom is hidden while Custom Matches are
+		-- off). B closes the card back to the Hub; nothing is chosen by closing.
+		id = "HUB-MODE",
+		initialFocus = "casual",
+		nodes = {
+			casual = { down = "ranked" },
+			ranked = { up = "casual", down = "custom" },
+			custom = { up = "ranked" },
+		},
+		back = { kind = "close", target = "hud" },
+	},
+	{
+		-- A Hub panel (Locker, Rewards, Mastery, Profile, Ranked, Custom): focus starts on Close; B closes it.
 		id = "HUB-PANEL",
 		initialFocus = "close",
 		nodes = {

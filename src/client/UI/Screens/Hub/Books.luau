@@ -1,9 +1,14 @@
 --!strict
--- The Hub's books, opened from the Gate Ticket's index tabs (FINAL_PASS_V1_1 §2): Locker, Rewards,
--- Profile and Ranked, each a night sheet (places are night) holding paper things. One book at a
--- time; B / Esc / the close seal closes it and focus returns to its tab. Every number comes from
--- query.hub (UX/HubViews), every action is an intent the server validates. Ranked: the rank and
--- the queue once the server unlocks it, its eligibility checklist until then (Hub/RankedPanel).
+-- The Hub's books (FINAL_PASS_V1_1 §2): Locker, Shop (the Curiosity Shop), Mastery and Profile from
+-- the Gate Ticket's index tabs; Rewards from its seal beside Settings; Ranked and Custom from
+-- PLAY's mode card. Each is a night sheet (places are night) holding paper things, apart from the
+-- Shop, a full-canvas room. One book at a time; B / the close seal closes it and focus returns to
+-- where it came from. Every number comes from query.hub (UX/HubViews), every action is an intent
+-- the server validates. Ranked: the rank and the queue once the server unlocks it, its
+-- eligibility checklist until then (Hub/RankedPanel).
+--
+-- Every book is a Kit modal ("hubBook"): while one is open or closing, the Hub's own controls
+-- (PLAY, the tabs, the seals) are inert (UX/InputOwnership, UI/Ink/InputGate).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -70,6 +75,7 @@ end
 
 local TITLES: { [string]: { kicker: string, title: string } } = {
 	locker = { kicker = "Your monster", title = "Locker" },
+	mastery = { kicker = "Ten candles each", title = "Mastery" },
 	rewards = { kicker = "Today", title = "Rewards" },
 	profile = { kicker = Session.player.DisplayName, title = "Profile" },
 	ranked = { kicker = "Solo queue", title = "Ranked" },
@@ -450,15 +456,21 @@ local function profile()
 end
 
 -- The Curiosity Shop (Screens/Hub/ShopV2): a 3D room over the whole Hub canvas, reached from the
--- Locker while storePreview is on. Closing it returns to the Locker. The old Coins table
--- (Screens/Hub/CuriosityShop) opens instead only in Studio with Workspace attribute DevStoreTable:
--- an internal tester, never for players.
+-- Hub's SHOP tab (or a Locker / Monster Select "view in shop" door) while the server's store flag
+-- is on. Closing it returns where it came from: the Hub for the tab, the Locker for the Locker's
+-- door. `focus` (a monster id or a catalog item id) is handed to the shop through `hooks.focus`: it
+-- opens on that monster's or item's shelf. The old Coins table (Screens/Hub/CuriosityShop) opens
+-- instead only in Studio with Workspace attribute DevStoreTable: an internal tester, never for
+-- players.
 type ShopHandle = { holder: Frame, start: GuiObject?, back: (() -> boolean)?, destroy: () -> () }
 
-local function store()
+local function store(focus: string?)
+	local cameFrom = Books.current()
 	Books.close()
 	if not StoreView.build(context.state()).open then
-		return -- the flag went off since the Locker drew its door
+		-- The flag went off since the door was drawn (a locked SHOP tab says so before this).
+		Pieces.toast(context.root, "warning", StoreView.CLOSED_NOTE)
+		return
 	end
 	local shop: ShopHandle? = nil
 	local function back()
@@ -466,7 +478,9 @@ local function store()
 			return -- a controller steps back one level before the shop closes
 		end
 		Books.close()
-		locker(nil)
+		if cameFrom == "locker" then
+			Books.open("locker") -- the Locker's own door leads back to the Locker
+		end
 	end
 	local hooks = {
 		state = context.state,
@@ -474,6 +488,7 @@ local function store()
 		toast = function(kind: string, text: string)
 			Pieces.toast(context.root, kind :: any, text)
 		end,
+		focus = focus,
 	}
 	local opened: ShopHandle = if ShopV2.devTable()
 		then CuriosityShop.open(context.root, context.state(), back, hooks)
@@ -504,7 +519,18 @@ local function ranked()
 	Focus.start(panel.focus or close)
 end
 
-local OPENERS: { [string]: () -> () } = {
+-- Mastery: every playable monster's candles and the chosen one's shrine (Hub/MasteryPanel).
+local function mastery(monster: string?)
+	local body, close = sheet("mastery")
+	MasteryPanel.fillBook(body, close, {
+		state = context.state(),
+		root = context.root,
+		monster = monster,
+	})
+end
+
+-- Openers take the optional `focus` of Books.open (the monster or item a book opens on).
+local OPENERS: { [string]: (string?) -> () } = {
 	locker = function()
 		locker(nil)
 	end,
@@ -512,6 +538,7 @@ local OPENERS: { [string]: () -> () } = {
 	profile = profile,
 	ranked = ranked,
 	store = store,
+	mastery = mastery,
 	-- CUSTOM HOOK: JOIN with a code or CREATE (Screens/Hub/CustomPanel), opened from its seal.
 	custom = function()
 		local body, close = sheet("custom")
@@ -519,8 +546,12 @@ local OPENERS: { [string]: () -> () } = {
 	end,
 }
 
--- `preview` (Locker only): the monster the Locker shows first (the unlock reveal's "VIEW IN
--- LOCKER"). It previews it; nothing is equipped by opening.
+-- `preview` is what the book opens on, for the books that have a focus:
+--   locker   the monster the Locker shows first (the unlock reveal's "VIEW IN LOCKER"); it
+--            previews it, nothing is equipped by opening
+--   store    a monster id or a catalog item id: the Curiosity Shop opens on it ("VIEW IN SHOP")
+--   mastery  the monster whose shrine is shown first
+-- A book opened again with a focus is redrawn on it; without one, the same tab closes its book.
 function Books.open(id: string, preview: string?)
 	local opener = OPENERS[id]
 	if not opener then
@@ -528,6 +559,10 @@ function Books.open(id: string, preview: string?)
 	end
 	if id == "locker" and preview then
 		locker(preview)
+		return
+	end
+	if preview and (id == "store" or id == "mastery") then
+		opener(preview)
 		return
 	end
 	if open and open.id == id then

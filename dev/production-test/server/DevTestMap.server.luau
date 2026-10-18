@@ -8,6 +8,9 @@ map.Name = "Map"
 map:SetAttribute("MapId", "dev_greybox_yard")
 map:SetAttribute("DevMinPlayers", 1) -- let a solo Studio test start
 map:SetAttribute("DevLiveSeconds", 40) -- short rounds for tests
+-- Set workspace attribute DevMatchType = "Ranked" in Studio to play the local round as Ranked
+-- (Match/MatchService honours it only on an unconfigured Studio place).
+map:SetAttribute("DevMatchType", workspace:GetAttribute("DevMatchType"))
 
 local function part(name: string, size: Vector3, position: Vector3, color: Color3): Part
 	local p = Instance.new("Part")

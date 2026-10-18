@@ -150,9 +150,9 @@ return {
 		local sum = 0
 		for _, entry in result.entries do
 			local profile = ProfileSchema.default()
-			profile.Ranked.MMR = 1950 -- Haunted, placements done
+			profile.Ranked.MMR = 1950 -- Spookside Legend, placements done
 			profile.Ranked.PlacementsPlayed = 5
-			profile.Ranked.Rank = "Haunted"
+			profile.Ranked.Rank = "Spookside Legend"
 			local summary = MatchSettlement.settle(
 				profile,
 				result,

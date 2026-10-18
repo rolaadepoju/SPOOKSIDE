@@ -73,6 +73,7 @@ local MatchTypes = require(Shared.Match.MatchTypes)
 local ResultRoster = require(Shared.Match.ResultRoster)
 local RankedRoster = require(Shared.Matchmaking.RankedRoster)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
+local SeasonCatalog = require(Shared.Seasons.SeasonCatalog)
 local MatchMapRules = require(Shared.Matchmaking.MatchMapRules)
 local CasualMatchRegistry = require(Shared.Matchmaking.CasualMatchRegistry)
 local Staging = require(Shared.Platform.Staging)
@@ -1242,6 +1243,21 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?, hubHost:
 	else
 		matchId = HttpService:GenerateGUID(false)
 		matchType = kind or "Casual"
+		-- DEV ONLY: a Studio test place with no platform role may run its local round as Ranked
+		-- (workspace.Map attribute DevMatchType = "Ranked") so rated settlement can be played with
+		-- Studio's multi-client test. Never on a configured place: those take the reservation's.
+		local dev = map:GetAttribute("DevMatchType")
+		if
+			dev == "Ranked"
+			and kind == nil
+			and role == nil
+			and not managed
+			and RunService:IsStudio()
+		then
+			matchType = "Ranked"
+			seasonId = SeasonCatalog.rankedSeasonAt(SeasonCatalog.SEASONS, os.time())
+			warn("[Match] DEV: local round runs as Ranked, season " .. tostring(seasonId))
+		end
 	end
 	-- A Hub offers only what its environment allows (MatchMapRules), like a managed match. THE
 	-- YARD's arena is its own fixed map (Beginner/YardService), as it always was.

@@ -24,7 +24,7 @@ local RewardLedger = require(script.Parent.RewardLedger)
 local StatsRecorder = require(script.Parent.StatsRecorder)
 
 -- One player's Ranked result (RankedMath). `delta` is what the rating actually moved (0 when
--- unrated); ranks are display names ("Unranked", "Bronze I" .. "Crowned").
+-- unrated); ranks are display names ("Unranked", "Bronze III" .. "Spookside Legend").
 export type RankedLine = {
 	rated: boolean,
 	reason: string?, -- why unrated ("smallLobby")

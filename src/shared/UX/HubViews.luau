@@ -1,14 +1,18 @@
 --!strict
--- The Hub's chrome and books from query.hub (Platform/HubState): your corner, the four index tabs
--- on the Gate Ticket (Locker · Rewards · Profile · Ranked), and what each book shows. Pure and
--- read-only: every number is the server's (no demo stats), every claim is an intent the server
--- validates, and Ranked's lock is the server's eligibility verdict (the client can never unlock
--- it, and there is no Robux shortcut).
+-- The Hub's chrome and books from query.hub (Platform/HubState): your corner, the Gate Ticket's
+-- navigation and what each book shows. Five destinations, in this order: PLAY (the Gate Ticket
+-- itself) · LOCKER · SHOP · MASTERY · PROFILE. The four after PLAY are paper index tabs on the
+-- ticket's top edge. Rewards (dailies, weeklies, first of the day, level) is a seal beside Settings
+-- with the claimable dot; Ranked and Custom are choices on PLAY's mode card (HubViews.modes).
+-- Pure and read-only: every number is the server's (no demo stats), every claim is an intent the
+-- server validates, and Ranked's lock is the server's eligibility verdict (the client can never
+-- unlock it, and there is no Robux shortcut).
 
 local Shared = script.Parent.Parent
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local MasteryView = require(script.Parent.MasteryView)
 local SliceViews = require(script.Parent.SliceViews)
+local StoreView = require(script.Parent.StoreView)
 
 local HubViews = {}
 
@@ -27,20 +31,30 @@ function HubViews.corner(state: { [string]: any }?): Corner?
 	}
 end
 
-export type TabId = "locker" | "rewards" | "profile" | "ranked"
+export type TabId = "locker" | "shop" | "mastery" | "profile"
 
 export type Tab = {
 	id: TabId,
 	label: string,
 	icon: string,
 	locked: boolean,
-	flag: string?, -- "Lv 10" on a locked Ranked tab
+	flag: string?, -- the short word on a locked tab ("Shut")
+	note: string?, -- the plain reason a locked tab gives when it is pressed (never a dead click)
 	dot: boolean, -- something new to claim
 }
 
--- Four tabs at most (FINAL_PASS_V1_1 §2): a fifth destination becomes a MORE tab.
+-- The Hub's five destinations (PLAY is the Gate Ticket itself, not a tab) and the four index tabs
+-- on its top edge. A sixth destination would become a MORE tab, never a fifth tab squeezed in:
+-- the phone's ticket (about 250 px of tab row) holds four readable tabs.
+HubViews.NAV = table.freeze({ "play", "locker", "shop", "mastery", "profile" })
 HubViews.MAX_TABS = 4
-HubViews.TAB_ORDER = table.freeze({ "locker", "rewards", "profile", "ranked" } :: { TabId })
+HubViews.TAB_ORDER = table.freeze({ "locker", "shop", "mastery", "profile" } :: { TabId })
+-- The Shop tab's book id (Screens/Hub/Books calls the Curiosity Shop "store").
+HubViews.TAB_BOOK = table.freeze({ shop = "store" } :: { [string]: string })
+
+function HubViews.bookFor(tab: string): string
+	return HubViews.TAB_BOOK[tab] or tab
+end
 
 local function claimable(state: { [string]: any }?): boolean
 	local actions = state and state.actions or {}
@@ -60,16 +74,38 @@ local function claimable(state: { [string]: any }?): boolean
 	return false
 end
 
--- THE YARD (the Beginner place, internal name) has no Ranked tab: three tabs, same order.
-HubViews.YARD_TAB_ORDER = table.freeze({ "locker", "rewards", "profile" } :: { TabId })
+-- The claimable dot on the Rewards seal: a daily or playtime reward is ready, or a daily/weekly
+-- challenge is finished and unclaimed.
+function HubViews.rewardsDot(state: { [string]: any }?): boolean
+	return claimable(state)
+end
+
+-- THE YARD (the Beginner place, internal name) has the same four tabs; Shop shows whatever the
+-- server's store flag allows at that level (a locked tab says why). Ranked and Custom do not exist
+-- there (HubViews.modes).
+HubViews.YARD_TAB_ORDER = table.freeze({ "locker", "shop", "mastery", "profile" } :: { TabId })
 
 function HubViews.tabOrder(yard: boolean?): { TabId }
 	return if yard then HubViews.YARD_TAB_ORDER else HubViews.TAB_ORDER
 end
 
--- `yard`: the Yard variant drops the Ranked tab (Locker, with Mastery inside it, and Profile stay).
-function HubViews.tabs(state: { [string]: any }?, yard: boolean?): { Tab }
-	local ranked = HubViews.ranked(state)
+-- The Curiosity Shop tab: open when the server's store flag is on, locked with a short reason
+-- while it is off. Before the first Hub view arrives it is not locked (the answer is on its way).
+local function shopTab(state: { [string]: any }?): Tab
+	local shut = state ~= nil and not StoreView.build(state).open
+	return {
+		id = "shop",
+		label = "Shop",
+		icon = "coin",
+		locked = shut,
+		flag = if shut then "Shut" else nil,
+		note = if shut then StoreView.CLOSED_NOTE else nil,
+		dot = false,
+	}
+end
+
+-- `yard`: the Yard variant has the same tabs (its modes differ, not its tabs).
+function HubViews.tabs(state: { [string]: any }?, _yard: boolean?): { Tab }
 	local all: { Tab } = {
 		{
 			id = "locker",
@@ -77,15 +113,18 @@ function HubViews.tabs(state: { [string]: any }?, yard: boolean?): { Tab }
 			icon = "locker",
 			locked = false,
 			flag = nil,
+			note = nil,
 			dot = false,
 		},
+		shopTab(state),
 		{
-			id = "rewards",
-			label = "Rewards",
-			icon = "rewards",
+			id = "mastery",
+			label = "Mastery",
+			icon = "candle",
 			locked = false,
 			flag = nil,
-			dot = claimable(state),
+			note = nil,
+			dot = false,
 		},
 		{
 			id = "profile",
@@ -93,21 +132,43 @@ function HubViews.tabs(state: { [string]: any }?, yard: boolean?): { Tab }
 			icon = "profile",
 			locked = false,
 			flag = nil,
-			dot = false,
-		},
-		{
-			id = "ranked",
-			label = "Ranked",
-			icon = "ranked",
-			locked = ranked.locked,
-			flag = ranked.flag,
+			note = nil,
 			dot = false,
 		},
 	}
-	if yard then
-		table.remove(all, #all)
-	end
 	return all
+end
+
+export type ModeId = "casual" | "ranked" | "custom"
+
+export type Mode = {
+	id: ModeId,
+	label: string,
+	locked: boolean, -- Ranked before the server opens it; still pressable (it shows why)
+	reason: string?, -- the line under a locked mode
+}
+
+-- PLAY's mode card: CASUAL (this Hub's round) always; RANKED (shows its lock and why while the
+-- server has not opened it) and CUSTOM (only while Custom Matches are on) outside the Yard.
+function HubViews.modes(state: { [string]: any }?, yard: boolean?): { Mode }
+	local modes: { Mode } = { { id = "casual", label = "Casual", locked = false, reason = nil } }
+	if yard then
+		return modes
+	end
+	local ranked = HubViews.ranked(state)
+	table.insert(modes, {
+		id = "ranked",
+		label = "Ranked",
+		locked = ranked.locked,
+		reason = if ranked.locked
+			then (if ranked.flag then "Opens at " .. ranked.flag else ranked.note)
+			else nil,
+	})
+	local customs = state and state.customs
+	if typeof(customs) == "table" and customs.enabled == true then
+		table.insert(modes, { id = "custom", label = "Custom", locked = false, reason = nil })
+	end
+	return modes
 end
 
 export type RankedLine = { text: string, done: boolean }

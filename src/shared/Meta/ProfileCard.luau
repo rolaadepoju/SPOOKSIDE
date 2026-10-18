@@ -7,6 +7,7 @@ local Shared = script.Parent.Parent
 local CosmeticCatalog = require(Shared.Catalog.CosmeticCatalog)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local CosmeticInventory = require(script.Parent.CosmeticInventory)
+local FirstNight = require(script.Parent.FirstNight)
 local MonsterMastery = require(script.Parent.MonsterMastery)
 
 export type PublicCard = {
@@ -14,6 +15,8 @@ export type PublicCard = {
 	title: string?,
 	banner: string?,
 	badges: { string },
+	-- Founder identity tags other players may see (earned, never sold): "first_night".
+	founder: { string },
 	favoriteMonster: string?,
 	rank: string,
 	peakRank: string,
@@ -47,6 +50,10 @@ function ProfileCard.public(
 		if id then
 			table.insert(badges, id)
 		end
+	end
+	local founder = {}
+	if FirstNight.earned(profile) then
+		table.insert(founder, "first_night")
 	end
 	local favorite: string? = nil
 	local most = 0
@@ -89,6 +96,7 @@ function ProfileCard.public(
 		title = equipped.Title,
 		banner = equipped.Banner,
 		badges = badges,
+		founder = founder,
 		favoriteMonster = favorite,
 		rank = profile.Ranked.Rank,
 		peakRank = profile.Ranked.PeakRank,
