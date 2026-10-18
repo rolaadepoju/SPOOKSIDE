@@ -64,6 +64,7 @@ local DevInspectorSystem = {}
 
 DevInspectorSystem.FOLDER = "SpooksideDevInspector"
 DevInspectorSystem.REPLY_REMOTE = "SpooksideDevReply" -- read by Controllers/DevChatController
+DevInspectorSystem.CLIENT_LOG_REMOTE = "SpooksideClientLog" -- fed by Controllers/DevChatController
 DevInspectorSystem.TICK_SECONDS = 2
 
 local replyRemote: RemoteEvent? = nil
@@ -462,6 +463,28 @@ function DevInspectorSystem.start()
 	remote.Name = DevInspectorSystem.REPLY_REMOTE
 	remote.Parent = ReplicatedStorage
 	replyRemote = remote
+
+	-- DEV ONLY client log relay (Controllers/DevChatController): a developer's client script errors
+	-- and `[Shop]` lines land in the server log, the one log readable on a live private-dev server.
+	local logRemote = Instance.new("RemoteEvent")
+	logRemote.Name = DevInspectorSystem.CLIENT_LOG_REMOTE
+	logRemote.Parent = ReplicatedStorage
+	local logBudget: { [number]: { count: number, since: number } } = {}
+	logRemote.OnServerEvent:Connect(function(player: Player, message: unknown)
+		if typeof(message) ~= "string" or #message > 600 or not isDeveloper(player) then
+			return
+		end
+		local now = os.clock()
+		local budget = logBudget[player.UserId]
+		if not budget or now - budget.since > 10 then
+			budget = { count = 0, since = now }
+			logBudget[player.UserId] = budget
+		end
+		budget.count += 1
+		if budget.count <= 20 then
+			print(string.format("[ClientLog %d] %s", player.UserId, message))
+		end
+	end)
 
 	if TextChatService.ChatVersion ~= Enum.ChatVersion.TextChatService then
 		warn("[DevInspector] this place is not on TextChatService: /spk commands will not arrive")

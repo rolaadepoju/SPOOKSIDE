@@ -42,7 +42,33 @@ local function bind(child: Instance): boolean
 	return true
 end
 
+-- DEV ONLY: forwards this client's script errors and `[Shop]` lines to the server log through the
+-- SpooksideClientLog remote, which the server creates only in Studio and the private dev universe
+-- and reads only from developers (Systems/DevInspectorSystem). Dormant everywhere else.
+DevChatController.LOG_REMOTE = "SpooksideClientLog"
+
+local function relayClientLog()
+	local remote = ReplicatedStorage:WaitForChild(DevChatController.LOG_REMOTE, 30)
+	if not remote or not remote:IsA("RemoteEvent") then
+		return
+	end
+	local ScriptContext = game:GetService("ScriptContext")
+	local LogService = game:GetService("LogService")
+	local function send(text: string)
+		(remote :: RemoteEvent):FireServer(string.sub(text, 1, 600))
+	end
+	ScriptContext.Error:Connect(function(message: string, trace: string)
+		send("ERROR " .. message .. " | " .. string.gsub(trace, "\n", " / "))
+	end)
+	LogService.MessageOut:Connect(function(message: string)
+		if string.sub(message, 1, 6) == "[Shop]" then
+			send(message)
+		end
+	end)
+end
+
 function DevChatController.start()
+	task.spawn(relayClientLog)
 	local existing = ReplicatedStorage:FindFirstChild(DevChatController.REMOTE)
 	if existing and bind(existing) then
 		return
