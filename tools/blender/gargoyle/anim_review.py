@@ -27,22 +27,22 @@ import review_vampire as rv  # noqa: E402
 
 PUMPKIN = os.path.join(REPO, "art", "blender", "objective", "SPK_HeroPumpkin_v2.blend")
 C0 = Vector((0, -1.5, 8.6924))
-W, H = 230, 280
+W, H = 400, 480
 scene = bpy.context.scene
 arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 body = bpy.data.objects["SS_Gargoyle_Default_Body"]
 eyes = bpy.data.objects["SS_Gargoyle_Default_Eyes"]
 DEV = "DEV / ANIMATION PREVIEW - gameplay PROPOSED, not implemented"
 STRIPS = {
-    "SS_Gargoyle_Idle": [0, 9, 16, 24, 32, 42, 52, 62],
+    "SS_Gargoyle_Idle": [0, 16, 32, 52, 64],
     "SS_Gargoyle_Run": [0, 2, 4, 6, 8, 10, 12, 14, 16, 18],
-    "SS_Gargoyle_Carry": [0, 9, 18, 27, 36, 45, 54, 63],
+    "SS_Gargoyle_Carry": [0, 18, 36, 54, 66],
     "SS_Gargoyle_CarryRun": [0, 2, 4, 6, 8, 10, 12, 14, 16, 18],
     "SS_Gargoyle_StoneDrop_Preview": [0, 8, 16, 22, 28, 34, 36, 42, 52, 66],
-    "SS_Gargoyle_Select": [0, 15, 30, 48, 60, 72, 96, 110],
-    "SS_Gargoyle_Ready": [0, 4, 8, 14, 18, 22, 28, 36],
-    "SS_Gargoyle_TopKeepers": [0, 8, 16, 24, 30, 38, 46, 54],
-    "SS_Gargoyle_Mastery": [0, 7, 14, 30, 34, 38, 54, 72],
+    "SS_Gargoyle_Select": [0, 30, 48, 72, 96],
+    "SS_Gargoyle_Ready": [0, 8, 14, 22, 30],
+    "SS_Gargoyle_TopKeepers": [0, 15, 30, 45, 54],
+    "SS_Gargoyle_Mastery": [0, 14, 30, 38, 54],
 }
 CARRY_CLIPS = ("SS_Gargoyle_Carry", "SS_Gargoyle_CarryRun")
 
@@ -76,11 +76,11 @@ def labels(c, lines, size=0.5, ortho=12.0, w=W, h=H):
         ob.location = (-hw + 0.2, ortho / 2 - 0.2 - size - i * size * 1.25, -6)
 
 
-def render_tile(path, az, el, lines, w=W, h=H, size=0.5):
+def render_tile(path, az, el, lines, w=W, h=H, size=0.5, ortho=12.0, tgt=(0, 0, 4.2)):
     rv.setup(w, h, "night")
     scene.display.shading.color_type = "TEXTURE"
-    c = cam(az, el)
-    labels(c, lines, w=w, h=h, size=size)
+    c = cam(az, el, tgt=tgt, ortho=ortho)
+    labels(c, lines, w=w, h=h, size=size, ortho=ortho)
     rv.render(path)
     clear_labels()
 
@@ -233,7 +233,9 @@ actions = {a.name: a for a in bpy.data.actions if a.name.startswith("SS_Gargoyle
 tmp = os.path.join(OUT, "_t")
 os.makedirs(tmp, exist_ok=True)
 
-# ---- 1. strips ---------------------------------------------------------------------------------------------------
+# ---- 1. strips (<= 5 frames per row; gameplay clips from the 3/4-back-high camera, presentation clips from a 3/4-front
+# slightly low camera so the grumpy face reads; the last row is a side view) ------------------------------------------
+PRESENT = ("SS_Gargoyle_Select", "SS_Gargoyle_Ready", "SS_Gargoyle_TopKeepers", "SS_Gargoyle_Mastery")
 strip_paths = {}
 for name, frames in STRIPS.items():
     act = actions[name]
@@ -241,19 +243,35 @@ for name, frames in STRIPS.items():
     carry = name in CARRY_CLIPS
     pumpkin_show(carry)
     arm.animation_data.action = act
+    main = (35, 3) if name in PRESENT else (135, 25)
+    ortho, tgt = (13.0, (0, 0, 4.8)) if carry else ((11.0, (0, 0, 3.6)) if name in ("SS_Gargoyle_StoneDrop_Preview",) or name in PRESENT else (10.5, (0, 0, 3.3)))
+    rows = [(main, frames[i : i + 5]) for i in range(0, len(frames), 5)] + [((90, 5), frames[::2][:5])]
     tiles = []
-    for rowi, (az, el) in enumerate(((135, 25), (90, 5))):
-        for f in frames:
-            scene.frame_set(f)
-            upd()
-            if carry:
-                proot.location = C0 + root_delta()
+    for rowi, ((az, el), fr) in enumerate(rows):
+        for ci in range(5):
+            f = fr[ci] if ci < len(fr) else None
+            pth = os.path.join(tmp, "t_%d_%d.png" % (rowi, ci))
+            if f is None:
+                rv.setup(W, H, "night")
+                for o in bpy.data.objects:
+                    if o.type == "MESH":
+                        o.hide_render = True
+                cam(az, el, ortho=ortho, tgt=tgt)
+                rv.render(pth)
+                for o in bpy.data.objects:
+                    if o.type == "MESH":
+                        o.hide_render = False
+                pumpkin_show(carry)
+            else:
+                scene.frame_set(f)
                 upd()
-            pth = os.path.join(tmp, "t_%d_%d.png" % (rowi, f))
-            render_tile(pth, az, el, ["f%d%s" % (f, ("  " + mk[f]) if f in mk else "")])
+                if carry:
+                    proot.location = C0 + root_delta()
+                    upd()
+                render_tile(pth, az, el, ["f%d%s" % (f, ("  " + mk[f]) if f in mk else "")], size=0.4, ortho=ortho, tgt=tgt)
             tiles.append(pth)
     sp = os.path.join(OUT, "strip_%s.png" % name.replace("SS_Gargoyle_", ""))
-    rv.tile(tiles, sp, len(frames))
+    rv.tile(tiles, sp, 5)
     strip_paths[name] = sp
     for t in tiles:
         os.remove(t)
@@ -282,6 +300,25 @@ with open(os.path.join(OUT, "stretch_audit.md"), "w") as fh:
     fh.write("# Gargoyle stretch audit\n\nMax edge ratio over every frame of each clip (body mesh edges longer than 0.05 at rest), vs rest. Flag > 1.5. The worst edge's dominant vertex group is listed.\n\n| Clip | max edge ratio | frame | region | flag |\n|---|---|---|---|---|\n")
     for name, w in stretch_rows:
         fh.write("| %s | %.3f | %d | %s | %s |\n" % (name, w["stretch"], w["f"], w["where"], "FLAG" if w["stretch"] > 1.5 else "ok"))
+
+# ---- 2b. close-ups of the worst-stretch frame (shear check) at the gameplay camera ---------------------------------------
+if os.environ.get("CLOSEUPS_ONLY") != "0":
+    cu = []
+    for name, w in stretch_rows:
+        if name not in ("SS_Gargoyle_Carry", "SS_Gargoyle_Mastery", "SS_Gargoyle_Ready", "SS_Gargoyle_StoneDrop_Preview"):
+            continue
+        arm.animation_data.action = actions[name]
+        scene.frame_set(w["f"])
+        upd()
+        pumpkin_show(False)
+        for az, el, tg in ((135, 25, (0, 0.4, 4.0)), (180, 20, (0, 0.8, 4.0)), (35, 3, (0, -0.2, 3.8))):
+            pth = os.path.join(tmp, "z_%s_%d.png" % (name, az))
+            render_tile(pth, az, el, [name.replace("SS_Gargoyle_", "") + " f%d  edge %.1f" % (w["f"], w["stretch"])], w=W, h=H, size=0.3, ortho=6.5, tgt=tg)
+            cu.append(pth)
+    rv.tile(cu, os.path.join(OUT, "closeups_worst_frames.png"), 3)
+    for q in cu:
+        os.remove(q)
+    pumpkin_show(True)
 
 # ---- 3. face visibility and the carry sheet -------------------------------------------------------------------------
 face = {}
@@ -345,12 +382,14 @@ def banner(text, width):
     return pth
 
 
-def stack(paths, out):
+def stack(paths, out, half=False):
     ims = []
     for q in paths:
         im = bpy.data.images.load(q)
         ims.append(np.array(im.pixels[:], dtype=np.float32).reshape(im.size[1], im.size[0], 4))
         bpy.data.images.remove(im)
+    if half:
+        ims = [i[::2, ::2] for i in ims]
     w = max(i.shape[1] for i in ims)
     rows = [np.pad(i, ((0, 0), (0, w - i.shape[1]), (0, 0)), constant_values=1.0) for i in ims]
     full = np.vstack(rows[::-1])  # image rows are bottom-up: first path ends on top
@@ -364,9 +403,9 @@ def stack(paths, out):
 sd = strip_paths["SS_Gargoyle_StoneDrop_Preview"]
 raw = os.path.join(tmp, "_sd_raw.png")
 os.replace(sd, raw)
-bn = banner(DEV, W * len(STRIPS["SS_Gargoyle_StoneDrop_Preview"]))
+bn = banner(DEV, W * 5)
 stack([bn, raw], sd)
-rv.tile([strip_paths[n] for n in STRIPS], os.path.join(OUT, "anim_contact_sheet.png"), 1)
+stack([strip_paths[n] for n in STRIPS], os.path.join(OUT, "anim_contact_sheet.png"), half=True)
 for p in (bn, raw):
     os.remove(p)
 os.rmdir(tmp)

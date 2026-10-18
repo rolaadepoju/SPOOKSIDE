@@ -22,7 +22,7 @@ import gargoyle_poses as gp  # noqa: E402
 
 FPS = 30
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-OUT = os.path.join(REPO, "art", "blender", "monsters", "gargoyle", "default", "SS_Gargoyle_Default_Anim.blend")
+OUT = os.environ.get("GARGOYLE_ANIM_OUT") or os.path.join(REPO, "art", "blender", "monsters", "gargoyle", "default", "SS_Gargoyle_Default_Anim.blend")
 POSES = gp.POSES
 
 
