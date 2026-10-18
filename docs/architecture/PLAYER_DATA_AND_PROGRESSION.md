@@ -91,9 +91,12 @@ The requirements the persistence layer meets ([[PERSISTENCE]] §5 maps each to a
 - **Migration 2 (2026-10-14)** adds `Onboarding` and **grandfathers** every existing profile: marked complete at tutorial and reward version 1, `Grandfathered = true`, with **no reward** paid. Existing players never see The First Knock; its welcome reward is granted only by completing it (`Onboarding.completeAndReward`), never by migration. A genuinely new profile is created at version 2 and never runs this step.
 - **Migration 3 (2026-10-15)** adds `Roster` and **grandfathers** every existing profile: `Inventory.Monsters` gains Werewolf, Witch, Ghost and Skeleton (`Roster.Unlocked` = `legacy`, `Grandfathered = true`). Nothing else changes (no Coins, XP or other inventory). The list is history: it never follows later catalog changes. A new profile is created at version 3 owning no monster until its First Knock starter. A v3 profile on an older server loads read-only and is never saved.
 
+- **Migration 7 (2026-10-18)** renames the stored Ranked rank names to the canonical ladder ([[RANKED_SYSTEM]] §2: Bronze III .. Diamond I, Master, Nightmare, Spookside Legend): `Ranked.Rank`, `Ranked.PeakRank` and each `Ranked.History[].PeakRank` move rung for rung (the v6 "Bronze I" was the lowest rung and is now "Bronze III"; Haunted becomes Master, Crowned becomes Nightmare, and a Crowned rating at or above 1700 shows as Spookside Legend). The rating, placements and counters never move and nothing is paid. Migration 6 writes the frozen v6 names, so a v5 profile is renamed once, not twice.
+
 ## 5. Reward ledger and entitlements (LOCKED)
 
 - Every grant goes through one server function: `grant(profile, grantKey, source, rewards)`.
+- **First Night** (founder identity, `Meta/FirstNight`, [[ECONOMY]] §9.7) is one permanent `Entitlements["founder:first_night"]` entry, written only by `FirstNight.grantIfEarned` (never sold, no schema field).
 - `grantKey` is unique per real-world event, e.g. `match:<MatchId>:<UserId>`, `group:rolaworks:join`, `premium:2026-10`, `code:<CODE>`, `bp:<season>:<tier>:free`, `tutorial:v1`.
 - If the key is already in `Entitlements`, the grant is a no-op and returns "already granted".
 - Each entry records `source` (`match`, `group`, `premium`, `code`, `creator`, `event`, `anniversary`, `rankedSeason`, `battlePass`, `purchase`, `tutorial`, among others in `RewardLedger.SOURCES`), timestamp and a compact reward summary.
