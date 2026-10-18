@@ -291,7 +291,16 @@ function PlatformSystem.start()
 				else Enum.ProductPurchaseDecision.NotProcessedYet
 		end
 	end
-	if DevStoreSwitch.enabled(devStoreRequest()) then
+	-- Bind early wherever receipts are expected: the dev switch, or the launch defaults with at
+	-- least one product configured for this universe (Economy/ProductIds). If the live config then
+	-- turns `launchReceipts` off, the callback stays bound with no launch products, so a receipt is
+	-- "unknownProduct" -> NotProcessedYet (kept by Roblox, never granted) until it is back on.
+	local defaultProducts = ReceiptRouter.launchProducts(FeatureFlags.DEFAULTS)
+	if
+		DevStoreSwitch.enabled(devStoreRequest())
+		or next(defaultProducts) ~= nil
+		or next(ReceiptRouter.cosmeticProducts(FeatureFlags.DEFAULTS)) ~= nil
+	then
 		bindReceipts(true, 0)
 	end
 
@@ -500,6 +509,12 @@ function PlatformSystem.start()
 	for _ in launchProducts do
 		packCount += 1
 	end
+	-- Premium (Robux) cosmetics for this universe (Economy/ProductIds; none while every id is 0).
+	local configuredProducts = server.env.products
+	server.env.products = ReceiptRouter.withCosmetics(
+		configuredProducts,
+		ReceiptRouter.cosmeticProducts(server.live.flags)
+	)
 	receiptRuntime = { ctx = ctx, server = server, launchProducts = launchProducts }
 	if receiptsBound then
 		print(string.format("[Platform] ProcessReceipt live (%d Coin packs)", packCount))
@@ -537,6 +552,24 @@ function PlatformSystem.start()
 					)
 				)
 			)
+			-- A live kill switch (launchReceipts off / back on) applies to receipts too.
+			local runtime = receiptRuntime
+			if runtime then
+				runtime.launchProducts = ReceiptRouter.launchProducts(server.live.flags)
+			end
+			server.env.products = ReceiptRouter.withCosmetics(
+				configuredProducts,
+				ReceiptRouter.cosmeticProducts(server.live.flags)
+			)
+			if
+				not receiptsBound
+				and ReceiptRouter.shouldBind(
+					server.env,
+					if runtime then runtime.launchProducts else {}
+				)
+			then
+				bindReceipts(false, 0)
+			end
 		end
 	end
 end

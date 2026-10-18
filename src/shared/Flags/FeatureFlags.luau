@@ -19,16 +19,19 @@ local DEFAULTS: Flags = table.freeze({
 	parties = true,
 	battlePass = false, -- not built yet
 	dailyRewards = false, -- not built yet
-	-- The Curiosity Shop PROTOTYPE shell (docs/architecture/STORE_PROTOTYPE.md): a read-only
-	-- preview of cosmetics. It sells nothing and has no purchase path; OFF until the owner asks.
-	storePreview = false,
-	-- The LAUNCH STORE (docs/architecture/LAUNCH_STORE.md): server-authoritative Coin purchases of
-	-- monsters 5-10 and cosmetics, equip, Mastery claims and crates. OFF by default: no store
-	-- intent answers while it is off, and nothing is player-visible.
-	launchStore = false,
-	-- Real Robux receipts for the launch store (Platform/LaunchReceipts). OFF: ProcessReceipt for
-	-- coin packs is never bound and no product exists (every productId is 0).
-	launchReceipts = false,
+	-- LAUNCH STORE (docs/architecture/LAUNCH_STORE.md), ON for the launch build. The platform only
+	-- runs in a universe PlaceConfig lists (private dev; production once the lead adds it), so
+	-- Studio's unpublished places and unknown universes stay inert. Each is a live kill switch: the
+	-- PlatformLiveConfig document can turn it off without a code change.
+	-- `storePreview`: the Curiosity Shop's door (Screens/Hub/ShopV2, the player-facing shop).
+	storePreview = true,
+	-- `launchStore`: server-authoritative Coin purchases of monsters 5-10 and cosmetics, equip,
+	-- Mastery claims and crates (Platform/Handlers/StoreHandlers).
+	launchStore = true,
+	-- `launchReceipts`: Robux receipts (Platform/ReceiptRouter) for the products configured for
+	-- THIS universe in Economy/ProductIds; a universe whose ids are all 0 binds nothing and shows no
+	-- Coins counter.
+	launchReceipts = true,
 	-- Reward sources (policy in src/shared/Meta and Entitlements; storage and UI not wired yet)
 	playtimeRewards = false,
 	challenges = false,

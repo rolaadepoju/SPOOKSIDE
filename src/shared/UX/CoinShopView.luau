@@ -12,8 +12,21 @@
 --              two things the server produces after its save: the `store.coinsGranted` push, or a
 --              published Coin balance above the one seen when the prompt opened.
 
+--   Labels     HONEST, COMPUTED FROM THE PACK DATA, never asserted (`CoinShopView.labels`):
+--                BEST VALUE    the pack with the most Coins per Robux (ties: the larger pack);
+--                ROSTER VALUE  the single pack that is the CHEAPEST Robux route to the whole Coin
+--                              roster (every LaunchCatalogPricing.COIN_MONSTERS at MONSTER_COINS),
+--                              and only when one pack alone covers it at that minimum;
+--                MOST POPULAR  only for `MOST_POPULAR_PACK`, which stays nil: SPOOKSIDE has no
+--                              purchase data yet, so no pack may claim it (set it only from real
+--                              purchase_granted counts, and document the source).
+--              No discount, no "% OFF", no strike-through price, no "was" price, no Coins-per-Robux
+--              number on screen: every pack shows its own Coins and its own Robux price, nothing else.
+
 local Shared = script.Parent.Parent
 local CoinPacks = require(Shared.Economy.CoinPacks)
+local LaunchCatalogPricing = require(Shared.Economy.LaunchCatalogPricing)
+local ProductIds = require(Shared.Economy.ProductIds)
 local UiLayout = require(script.Parent.UiLayout)
 
 local CoinShopView = {}
@@ -25,8 +38,10 @@ export type Tile = {
 	coinsText: string, -- "300 Coins"
 	robux: number,
 	priceText: string, -- "49 Robux"
-	productId: number, -- from CoinPacks; the client passes it to MarketplaceService
-	note: string?, -- "Best value" on the pack with the most Coins per Robux
+	productId: number, -- from CoinPacks (this universe); the client passes it to MarketplaceService
+	labels: { string }, -- the computed honest labels, in display order (may be empty)
+	note: string?, -- the first label ("Best value", "Roster value"), or nil
+	labelLine: string?, -- one plain sentence that says WHY the first label is true
 }
 
 export type View = {
@@ -47,6 +62,11 @@ export type Flow = {
 }
 
 CoinShopView.BEST_VALUE = "Best value"
+CoinShopView.ROSTER_VALUE = "Roster value"
+CoinShopView.MOST_POPULAR = "Most popular"
+-- The pack that may say MOST POPULAR. nil: there is no purchase data yet, so no pack claims it.
+CoinShopView.MOST_POPULAR_PACK = nil :: string?
+CoinShopView.BEST_VALUE_LINE = "The most Coins for the price of any pack on the counter."
 CoinShopView.CLOSED_NOTE = "The Coin counter is shut."
 CoinShopView.TITLE = "Coins"
 CoinShopView.INTRO = "Coins are for monsters and looks. They never change how a match plays."
@@ -79,24 +99,103 @@ local function group(value: number): string
 	end
 end
 
--- The pack with the most Coins per Robux (ties: the larger pack), or nil.
-local function bestValue(packs: { CoinPacks.Pack }): string?
-	local best: CoinPacks.Pack? = nil
+-- The pack with the most Coins per Robux (ties: the larger pack), or nil. Compared by cross
+-- multiplication, so no rounding can pick the wrong pack.
+function CoinShopView.bestValue(packs: { ProductIds.Pack }): string?
+	local best: ProductIds.Pack? = nil
 	for _, pack in packs do
-		local ratio = pack.coins / pack.robux
-		if not best or ratio >= best.coins / best.robux then
+		if not best or pack.coins * best.robux >= best.coins * pack.robux then
 			best = pack
 		end
 	end
 	return best and best.id
 end
 
--- The five tiles, in the CoinPacks order. `packs` is injectable for specs.
+-- The Coins that buy every Coin monster once (LaunchCatalogPricing: six at a flat price).
+function CoinShopView.rosterCoins(): number
+	return #LaunchCatalogPricing.COIN_MONSTERS * LaunchCatalogPricing.MONSTER_COINS
+end
+
+-- The fewest Robux that buy at least `target` Coins with any mix of `packs` (each pack may be
+-- bought more than once), or math.huge when there is no pack.
+function CoinShopView.cheapestRobuxFor(packs: { ProductIds.Pack }, target: number): number
+	if target <= 0 then
+		return 0
+	end
+	local best = table.create(target + 1, math.huge)
+	best[1] = 0
+	for coins = 1, target do
+		for _, pack in packs do
+			local from = math.max(0, coins - pack.coins)
+			best[coins + 1] = math.min(best[coins + 1], best[from + 1] + pack.robux)
+		end
+	end
+	return best[target + 1]
+end
+
+-- The single pack that is the cheapest Robux route to the whole Coin roster on its own (the
+-- smallest such pack), or nil when no single pack does it at the minimum.
+function CoinShopView.rosterValue(packs: { ProductIds.Pack }, target: number?): string?
+	local need = target or CoinShopView.rosterCoins()
+	local cheapest = CoinShopView.cheapestRobuxFor(packs, need)
+	local pick: ProductIds.Pack? = nil
+	for _, pack in packs do
+		if pack.coins >= need and pack.robux == cheapest then
+			if not pick or pack.robux < pick.robux then
+				pick = pack
+			end
+		end
+	end
+	return pick and pick.id
+end
+
+-- Every computed label per pack id, in display order (BEST VALUE, ROSTER VALUE, MOST POPULAR).
+-- Labels need a choice: a single pack never carries one.
+function CoinShopView.labels(packs: { ProductIds.Pack }): { [string]: { string } }
+	local out: { [string]: { string } } = {}
+	for _, pack in packs do
+		out[pack.id] = {}
+	end
+	if #packs < 2 then
+		return out
+	end
+	local best = CoinShopView.bestValue(packs)
+	if best then
+		table.insert(out[best], CoinShopView.BEST_VALUE)
+	end
+	local roster = CoinShopView.rosterValue(packs)
+	if roster then
+		table.insert(out[roster], CoinShopView.ROSTER_VALUE)
+	end
+	local popular = CoinShopView.MOST_POPULAR_PACK
+	if popular and out[popular] then
+		table.insert(out[popular], CoinShopView.MOST_POPULAR)
+	end
+	return out
+end
+
+-- The plain sentence behind a label (numbers from the data, never a Coins-per-Robux figure).
+function CoinShopView.labelLine(label: string?): string?
+	if label == CoinShopView.BEST_VALUE then
+		return CoinShopView.BEST_VALUE_LINE
+	elseif label == CoinShopView.ROSTER_VALUE then
+		return string.format(
+			"Enough Coins for all %d Coin monsters (%s Coins).",
+			#LaunchCatalogPricing.COIN_MONSTERS,
+			group(CoinShopView.rosterCoins())
+		)
+	end
+	return nil
+end
+
+-- The tiles, in the CoinPacks order (all five: the shop's picture shows the whole ladder). `packs`
+-- is injectable for specs.
 function CoinShopView.tiles(packs: { CoinPacks.Pack }?): { Tile }
 	local list = packs or CoinPacks.PACKS
-	local best = bestValue(list)
+	local labels = CoinShopView.labels(list)
 	local out: { Tile } = {}
 	for _, pack in list do
+		local own = labels[pack.id] or {}
 		table.insert(out, {
 			id = pack.id,
 			name = titleCase(pack.id),
@@ -105,10 +204,18 @@ function CoinShopView.tiles(packs: { CoinPacks.Pack }?): { Tile }
 			robux = pack.robux,
 			priceText = group(pack.robux) .. " Robux",
 			productId = pack.productId,
-			note = if pack.id == best and #list > 1 then CoinShopView.BEST_VALUE else nil,
+			labels = own,
+			note = own[1],
+			labelLine = CoinShopView.labelLine(own[1]),
 		})
 	end
 	return out
+end
+
+-- The tiles that are FOR SALE in this universe (a real product id), with labels computed over
+-- those packs only. A pack whose id is 0 here is hidden.
+function CoinShopView.sellableTiles(packs: { CoinPacks.Pack }?): { Tile }
+	return CoinShopView.tiles(ProductIds.sellable(packs or CoinPacks.PACKS))
 end
 
 function CoinShopView.find(view: View, packId: string): Tile?
@@ -120,10 +227,12 @@ function CoinShopView.find(view: View, packId: string): Tile?
 	return nil
 end
 
--- The Coins tab from the Hub view. Closed unless the server says `store.coins`.
+-- The Coins tab from the Hub view. Closed unless the server says `store.coins` AND at least one
+-- pack is for sale in this universe; only the packs for sale are tiles.
 function CoinShopView.build(state: { [string]: any }?, packs: { CoinPacks.Pack }?): View
 	local store = if state and typeof(state.store) == "table" then state.store else nil
-	if not (store and store.coins == true) then
+	local tiles = CoinShopView.sellableTiles(packs)
+	if not (store and store.coins == true) or #tiles == 0 then
 		return { open = false, tiles = {}, note = CoinShopView.CLOSED_NOTE }
 	end
 	local profile = if state and typeof(state.profile) == "table" then state.profile else nil
@@ -131,7 +240,7 @@ function CoinShopView.build(state: { [string]: any }?, packs: { CoinPacks.Pack }
 	return {
 		open = true,
 		balance = if typeof(coins) == "number" then coins else nil,
-		tiles = CoinShopView.tiles(packs),
+		tiles = tiles,
 	}
 end
 

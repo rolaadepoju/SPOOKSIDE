@@ -299,9 +299,10 @@ for (const name of DENSE) {
 {
 	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
 	const PANELS = ["src/client/UI/Screens/Hub/CoinShopPanel.luau", "src/client/UI/Screens/Hub/ShopPurchase.luau"];
-	const packsFile = "src/shared/Economy/CoinPacks.luau";
+	// Product ids are per universe and live ONLY in Economy/ProductIds (one `key = id,` line each).
+	const packsFile = "src/shared/Economy/ProductIds.luau";
 	const productIds = [
-		...strip(readFileSync(join(root, packsFile), "utf8")).matchAll(/productId\s*=\s*(\d{6,})/g),
+		...strip(readFileSync(join(root, packsFile), "utf8")).matchAll(/^\s+\w+\s*=\s*(\d{6,}),/gm),
 	].map((m) => m[1]);
 	if (productIds.length === 0) fail(packsFile, "no Developer Product ids found (the single source of truth)");
 	for (const dir of ["client", "shared", "server"]) {
@@ -317,7 +318,7 @@ for (const name of DENSE) {
 			if (rel !== packsFile) {
 				for (const id of productIds) {
 					if (new RegExp("\\b" + id + "\\b").test(code)) {
-						fail(rel, "hard-codes Developer Product id " + id + "; read it from Economy/CoinPacks");
+						fail(rel, "hard-codes Developer Product id " + id + "; read it from Economy/ProductIds");
 					}
 				}
 			}
@@ -358,6 +359,9 @@ for (const name of DENSE) {
 //     * ONE price per view, the official Robux glyph (U+E002) defined once in UX/ShopSceneView, no
 //       Coins-per-Robux maths and no product id in the shop's modules; the shop screen never touches
 //       MarketplaceService or PromptProductPurchaseFinished.
+//     * Honest labels: BEST VALUE / ROSTER VALUE are COMPUTED in UX/CoinShopView.labels and reach the
+//       shop only as the slip's stamp; no MOST POPULAR claim without purchase data; no discount,
+//       "% OFF", strike-through, was-price or limited-time copy.
 //     * The TEMP greybox is centralised: only Presentation/Shop/ShopTempKit builds shop geometry
 //       from code, every part it makes carries TempArt = "shopGreybox", and nothing under
 //       Presentation/Shop or the shop screen runs per frame or names an asset id.
@@ -405,7 +409,27 @@ for (const name of DENSE) {
 		if (/per Robux|Coins per|coinsPerRobux|robux\s*\/\s*coins|coins\s*\/\s*robux/i.test(code)) {
 			fail(rel, "Coins-per-Robux maths or copy (a pack's price stands alone)");
 		}
-		if (/Best value|BEST VALUE|bestValue/.test(code)) fail(rel, "no BEST VALUE ribbon in the shop");
+		// Value labels are COMPUTED in UX/CoinShopView.labels from the pack data and reach the shop
+		// only as the slip's stamp; the shop never names or decides one.
+		if (/Best value|BEST VALUE|bestValue|Roster value|ROSTER VALUE|Most popular|MOST POPULAR/.test(code)) {
+			fail(rel, "names a value label; labels are computed in UX/CoinShopView.labels only");
+		}
+	}
+	// Honest pricing: no discount theatre anywhere in the shop's modules.
+	{
+		const coinView = strip(read("src/shared/UX/CoinShopView.luau") ?? "");
+		for (const [rel, code] of [
+			["src/shared/UX/ShopSceneView.luau", view],
+			["src/client/UI/Screens/Hub/ShopV2.luau", v2],
+			["src/shared/UX/CoinShopView.luau", coinView],
+		]) {
+			if (/%\s*off|<s>|<strike>|discount|limited time|was \d/i.test(code) || /"[^"\n]*\b(OFF|SALE)\b[^"\n]*"/.test(code)) {
+				fail(rel, "discount / strike-through / limited-time copy (honest pricing labels only)");
+			}
+		}
+		if (!/function CoinShopView\.labels\(/.test(coinView) || !/MOST_POPULAR_PACK = nil/.test(coinView)) {
+			fail("src/shared/UX/CoinShopView.luau", "labels must be computed by CoinShopView.labels, with no MOST POPULAR claim before purchase data exists");
+		}
 	}
 	if (/\b(tile|pack)\.(priceText|robux)\b/.test(v2)) {
 		fail("src/client/UI/Screens/Hub/ShopV2.luau", "the price is drawn from the ticket view model only (ShopSceneView.ticket)");

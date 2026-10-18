@@ -8,6 +8,7 @@ local Expect = require(script.Parent.Expect)
 local Fakes = require(script.Parent.Fakes)
 
 local DevTestGate = require(Shared.Flags.DevTestGate)
+local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local LaunchStore = require(Shared.Meta.LaunchStore)
 local MasteryConfig = require(Shared.Economy.MasteryConfig)
@@ -60,8 +61,9 @@ local function setMastery(profile: any, monster: string, candles: number)
 end
 
 return {
-	["the launchStore flag is OFF by default and every store intent is refused"] = function()
-		local hub = Fakes.platform({ role = "Hub" })
+	["the launchStore kill switch (live override OFF) refuses every store intent"] = function()
+		Expect.equal(FeatureFlags.DEFAULTS.launchStore, true, "ON for the launch build")
+		local hub = Fakes.platform({ role = "Hub", flags = { launchStore = false } })
 		hub.join(1, function(p)
 			p.Wallet.Coins = 5000
 		end)

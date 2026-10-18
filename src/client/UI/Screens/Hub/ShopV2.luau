@@ -572,8 +572,11 @@ function ShopV2.open(
 		local hero = ShopSceneView.hero(view, st)
 		p.trayGroup.Visible = hero.tray
 		for index, id in ShopKitContract.PACK_ORDER do
-			p.marks[index].Visible = hero.tray and id == st.pack
-			p.slots[index].Selectable = hero.tray
+			-- A pack not for sale in this universe has no slot (ShopSceneView.sellable).
+			local forSale = ShopSceneView.sellable(view, id)
+			p.slots[index].Visible = forSale
+			p.marks[index].Visible = hero.tray and forSale and id == hero.packId
+			p.slots[index].Selectable = hero.tray and forSale
 		end
 	end
 

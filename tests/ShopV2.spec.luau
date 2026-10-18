@@ -325,9 +325,14 @@ return {
 			-- No Coins-per-Robux arithmetic and no product id anywhere in the strings.
 			local words = string.lower(allStrings(slip, ticket))
 			Expect.falsy(string.find(words, "per robux", 1, true))
-			Expect.falsy(string.find(words, "best value", 1, true))
 			Expect.falsy(string.find(words, tostring(pack.productId), 1, true))
 			Expect.falsy(string.find(words, "x2", 1, true))
+			-- No discount theatre; a label only when the data computes it (UX/CoinShopView.labels).
+			Expect.falsy(string.find(words, "off", 1, true), "no % OFF")
+			Expect.falsy(string.find(words, "%", 1, true), "no percentages")
+			Expect.falsy(string.find(words, "was ", 1, true), "no was-price")
+			local computed = CoinShopView.labels(CoinPacks.PACKS)[pack.id]
+			Expect.equal(slip.stamp, computed[1], pack.id .. " stamp is the computed label")
 		end
 		-- The signs and the Vampire carry no price at all.
 		Expect.equal(
@@ -356,10 +361,29 @@ return {
 		-- A cancel re-arms it.
 		local cancelled = CoinShopView.promptFinished(prompting, false)
 		Expect.equal((ShopSceneView.ticket(view, st, cancelled) :: any).state, "ready")
-		-- A pack with no product (a stale id) cannot be bought.
-		local packs = { { id = "POCKET", coins = 300, robux = 49, productId = 0 } }
-		local broken = ShopSceneView.build(hub(true), nil, packs)
-		local dead = ShopSceneView.ticket(broken, { category = "coins", pack = "POCKET" }, flow)
+		-- A pack with no product in this universe (id 0) has no ticket and no price at all, and
+		-- cannot be chosen; with nothing for sale the counter stays shut.
+		local packs = {
+			{ id = "POCKET", coins = 300, robux = 49, productId = 0 },
+			{ id = "POUCH", coins = 650, robux = 99, productId = 77 },
+		}
+		local partial = ShopSceneView.build(hub(true), nil, packs)
+		local unsold: ShopSceneView.State = { category = "coins", pack = "POCKET" }
+		local fallback = ShopSceneView.ticket(partial, unsold, flow) :: ShopSceneView.Ticket
+		Expect.equal(fallback.packId, "POUCH", "the ticket sells the pack on the pad, never POCKET")
+		Expect.falsy(ShopSceneView.sellable(partial, "POCKET"))
+		Expect.truthy(ShopSceneView.sellable(partial, "POUCH"))
+		Expect.equal(ShopSceneView.selectPack(partial, unsold, "POCKET"), unsold)
+		local hero = ShopSceneView.hero(partial, unsold)
+		Expect.equal(hero.packId, "POUCH", "the hero falls back to a pack for sale")
+		Expect.truthy((hero.hidden :: any).POCKET, "the unsold pack leaves the tray")
+		local none = { { id = "POCKET", coins = 300, robux = 49, productId = 0 } }
+		local shut = ShopSceneView.build(hub(true), nil, none)
+		Expect.falsy(shut.coinsOpen, "no pack for sale: the counter is shut")
+		Expect.equal(ShopSceneView.ticket(shut, unsold, flow), nil)
+		-- A configured pack while the counter is shut is shown disabled, never a buy.
+		local closed = ShopSceneView.build(hub(false))
+		local dead = ShopSceneView.ticket(closed, ShopSceneView.initial(), flow)
 		Expect.equal((dead :: ShopSceneView.Ticket).state, "disabled")
 		-- The ticket buys exactly the Tile the backend built (the product id stays in CoinShopView).
 		local tile = ShopSceneView.buyTile(view, st) :: CoinShopView.Tile

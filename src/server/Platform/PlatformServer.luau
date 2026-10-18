@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage.Shared
 local BattlePass = require(Shared.Seasons.BattlePass)
 local CasualMatchRegistry = require(Shared.Matchmaking.CasualMatchRegistry)
 local CosmeticCatalog = require(Shared.Catalog.CosmeticCatalog)
+local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local Milestones = require(Shared.Meta.Milestones)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
@@ -91,8 +92,11 @@ function PlatformServer.defaultEnvironment(): Environment
 		products = {},
 		cosmetics = CosmeticCatalog.DEFAULT,
 		milestones = Milestones.DEFAULT,
+		-- A purchasable cosmetic id: the reward catalog's, or a launch catalog item (premium Robux
+		-- cosmetics are LaunchCatalog items; both own into Inventory.Cosmetics).
 		isCosmetic = function(id: string)
 			return CosmeticCatalog.get(CosmeticCatalog.DEFAULT, id) ~= nil
+				or LaunchCatalog.get(LaunchCatalog.DEFAULT, id) ~= nil
 		end,
 	}
 end

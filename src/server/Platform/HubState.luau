@@ -38,6 +38,7 @@ local YardFlow = require(Shared.Maps.Yard.YardFlow)
 local PartyHandlers = require(script.Parent.Handlers.PartyHandlers)
 local PlatformRuntime = require(script.Parent.PlatformRuntime)
 local PlatformServer = require(script.Parent.PlatformServer)
+local ReceiptRouter = require(script.Parent.ReceiptRouter)
 local RoundGate = require(script.Parent.RoundGate)
 local TeleportCoordinator = require(script.Parent.TeleportCoordinator)
 
@@ -335,10 +336,13 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 		-- The Curiosity Shop PROTOTYPE (docs/architecture/STORE_PROTOTYPE.md): a read-only preview
 		-- behind `storePreview` (OFF by default). It never sells or grants anything.
 		-- `coins`: the Coins tab (Robux Coin packs) shows only while BOTH launch flags are on, so
-		-- a pack can never be offered where ProcessReceipt is not bound (Platform/DevStoreSwitch).
+		-- a pack can never be offered where ProcessReceipt is not bound, AND only while this
+		-- universe has at least one pack product configured (Economy/ProductIds; production sells
+		-- nothing until the lead fills its ids).
 		store = {
 			preview = FeatureFlags.enabled(live.flags, "storePreview"),
-			coins = live.flags.launchStore == true and live.flags.launchReceipts == true,
+			coins = live.flags.launchStore == true
+				and next(ReceiptRouter.launchProducts(live.flags)) ~= nil,
 		},
 		battlePass = if pass and FeatureFlags.enabled(live.flags, "battlePass")
 			then BattlePass.progress(profile, pass)

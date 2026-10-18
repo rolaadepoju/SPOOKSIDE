@@ -4,7 +4,7 @@
 -- Meta/LaunchStore. The core is pure and tested headless; this file loads the profile, runs the
 -- core inside one profile mutation, saves, and answers with a stable code.
 --
--- Every route is behind the `launchStore` feature flag (OFF by default), so while it is off the
+-- Every route is behind the `launchStore` feature flag (ON for launch; a live kill switch), so while it is off the
 -- gateway answers FEATURE_DISABLED and nothing here runs. Spends are acknowledged only after the
 -- save succeeded; if the save fails the in-memory change stays and a retry with the SAME request
 -- id is a replay, so it can neither double-charge nor lose the grant.
@@ -21,6 +21,7 @@ local LaunchStore = require(Shared.Meta.LaunchStore)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
 local Ports = require(script.Parent.Parent.Ports)
+local ReceiptRouter = require(script.Parent.Parent.ReceiptRouter)
 local RoundGate = require(script.Parent.Parent.RoundGate)
 
 type Server = PlatformServer.Server
@@ -123,6 +124,19 @@ function StoreHandlers.catalog(server: Server, userId: number): ErrorCodes.Resul
 	local view = LaunchStore.view(profile, catalogOf(server))
 	view.monsters = visible(view.monsters)
 	view.items = visible(view.items)
+	-- Premium (Robux) cosmetics: the product id for THIS universe, only where one is configured and
+	-- the item may sell (ReceiptRouter.cosmeticProducts: FINAL art, ROBUX, receipts on). 0 = not
+	-- for sale here; the shop then shows no price and no BUY.
+	local productOf: { [string]: number } = {}
+	for productId, product in ReceiptRouter.cosmeticProducts(server.live.flags, catalogOf(server)) do
+		local ids: { string } = product.cosmetics or {}
+		for _, id in ids do
+			productOf[id] = productId
+		end
+	end
+	for _, item in view.items do
+		item.robuxProductId = productOf[item.id] or 0
+	end
 	-- The crate section: a restricted player gets no odds and no crate, only direct purchase.
 	local restricted = server.ctx.policy.paidRandomRestricted(userId)
 	local facts = Crate.factsFrom(profile)

@@ -29,7 +29,9 @@ One rule makes this feel like a shop and not a menu: **everything the player rea
 | State | a rubber **stamp** pressed on the paper | LOCKED / OWNED / NEW / SELECTED / CONCEPT (the existing `stamp_*` lettering plus new words) |
 | Pack selector | a velvet **tray** of five little objects | the five real pack props at one uniform scale; the chosen one sits on a wooden step ringed in candle light |
 
-No gradient buttons, no gems, no starbursts, no "BEST VALUE" ribbons, no timers, no random-reward theatre. The Robux mark is the hexagon with a square cut-out beside the word ROBUX and the number, so the currency is never ambiguous. No Coins-per-Robux numbers and no product ids appear anywhere (the view model keeps reading ids from `CoinPacks`).
+No gradient buttons, no gems, no starbursts, no ribbons, no timers, no random-reward theatre. The Robux mark is the hexagon with a square cut-out beside the word ROBUX and the number, so the currency is never ambiguous. No Coins-per-Robux numbers and no product ids appear anywhere (the view model reads ids from `CoinPacks`, resolved per universe by `Economy/ProductIds`).
+
+**Launch amendment (2026-10-18, lead launch spec).** A pack may carry ONE small ink stamp on its paper slip (the existing slip stamp, not a ribbon) with a label that is COMPUTED from the pack data in `UX/CoinShopView.labels`, plus one plain sentence saying why: "Best value" (most Coins per Robux: VAULT) and "Roster value" (the single pack that is the cheapest route to all six 600-Coin monsters: HAUL). "Most popular" is not shown until real purchase data names a pack. Still forbidden: discounts, "% OFF", strike-through or was-prices, countdowns.
 
 The layer is designed once for a 2.45-unit-tall frame and scaled by frame height, so it keeps the same share of the screen on any aspect (the contact sheet uses a 16:9 and a 19.5:9 frame). On the sheet it is a world-space paper layer fixed to the camera; see "Runtime mapping" for how it is built in Roblox.
 
