@@ -50,7 +50,7 @@
       "assetTypeId": 63
     }
   ],
-  "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for the 5 mesh and map ids (2026-10-17). The texture and 2 texture-pack ids were created by the importer in the same upload and are not separately verified yet.",
+  "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for all 8 ids: the 5 mesh and map ids and the importer-created texture and 2 texture packs (2026-10-17).",
   "animations": [],
   "animationsNote": "Not uploaded yet. Fill after the KeyframeSequences are published (see tools/roblox/build-monster-clips.mjs)."
 }
