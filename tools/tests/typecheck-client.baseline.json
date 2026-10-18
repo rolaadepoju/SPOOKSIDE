@@ -1,0 +1,67 @@
+{
+	"src/client/Presentation/Audio/AudioPlayer.luau": {
+		"Expected this to be '\"Ambience\" | \"Music\" | \"SFX\" | \"UI\"' but got 'string | string | string | string' caused by: Not all union options are compatible. Expected this to be '\"Ambience\" | \"Music\" | \"SFX\" | \"UI\"', but got 'string'; none of the union options are compatible": 1
+	},
+	"src/client/Presentation/Audio/GameAudio.luau": {
+		"Expected this to be 'PlayOptions?' but got '{| parent: BasePart |}' caused by: None of the union options are compatible. For example: Expected this to be exactly 'PlayOptions' but got '{| parent: BasePart |}' caused by: Property 'parent' is not compatible. Expected this to be exactly 'Instance?', bu": 3,
+		"Expected this to be 'PlayOptions?' but got '{| parent: BasePart? |}' caused by: None of the union options are compatible. For example: Expected this to be exactly 'PlayOptions' but got '{| parent: BasePart? |}' caused by: Property 'parent' is not compatible. Expected this to be exactly 'Instance?', ": 5
+	},
+	"src/client/Presentation/BatBurstFx.luau": {
+		"Expected this to be 'Part', but got 'WedgePart'": 2
+	},
+	"src/client/Presentation/Cinematic/CinematicCamera.luau": {
+		"Expected this to be '(BasePart | Humanoid)?', but got 'Instance?' caused by: Not all union options are compatible. Expected this to be '(BasePart | Humanoid)?', but got 'Instance'; none of the union options are compatible": 1,
+		"Expected this to be 'Saved?', but got '{| cameraType: Enum.CameraType, fov: number, subject: (BasePart | Humanoid)? |}' caused by: None of the union options are compatible. For example: Expected this to be exactly 'Saved', but got '{| cameraType: Enum.CameraType, fov: number, subject: (BasePart | Hu": 1
+	},
+	"src/client/Presentation/Cinematic/HubGatePresentation.luau": {
+		"Expected this to be '\"asleep\" | \"away\" | \"called\" | \"inviting\" | \"ready\" | \"resting\" | \"waiting\"', but got 'string'; none of the union options are compatible": 3,
+		"Expected this to be '(\"asleep\" | \"away\" | \"called\" | \"inviting\" | \"ready\" | \"resting\" | \"waiting\")?' but got '(string | string | string | string | string | string | string)?' caused by: Not all union options are compatible. Expected this to be '(\"asleep\" | \"away\" | \"called\" | \"inviting\" | \"ready\" | ": 2,
+		"Expected this to be '(\"asleep\" | \"away\" | \"called\" | \"inviting\" | \"ready\" | \"resting\" | \"waiting\")?', but got 'string' caused by: None of the union options are compatible. For example: Expected this to be '\"asleep\" | \"away\" | \"called\" | \"inviting\" | \"ready\" | \"resting\" | \"waiting\"', but got 'string'": 1
+	},
+	"src/client/Presentation/Cinematic/MapPresentation.luau": {
+		"Function only returns 1 value, but 2 are required here": 1
+	},
+	"src/client/Presentation/Crate/CrateReveal.luau": {
+		"Type \"reduced\" cannot be compared with \"full\"": 7
+	},
+	"src/client/Presentation/Monsters/Vampire.luau": {
+		"Expected this to be 'PlayOptions?' but got '{| parent: BasePart |}' caused by: None of the union options are compatible. For example: Expected this to be exactly 'PlayOptions' but got '{| parent: BasePart |}' caused by: Property 'parent' is not compatible. Expected this to be exactly 'Instance?', bu": 1
+	},
+	"src/client/Presentation/Objective/PumpkinPresenter.luau": {
+		"Expected this to be '\"burst\" | \"hot\" | \"lit\" | \"nearPop\" | \"normal\"' but got 'string | string | string | string | string' caused by: Not all union options are compatible. Expected this to be '\"burst\" | \"hot\" | \"lit\" | \"nearPop\" | \"normal\"', but got 'string'; none of the union options are compatible": 2,
+		"Expected this to be exactly '{{ final: boolean, hasModel: boolean, source: string, state: string }}' but got '{{| final: boolean, hasModel: boolean, source: \"devPreview\" | \"hero\" | \"temp\", state: \"burst\" | \"hot\" | \"lit\" | \"nearPop\" | \"normal\" |}}' caused by: Property '[indexer value]' is not compati": 1,
+		"Key 'burst' not found in table '{ [\"burst\" | \"hot\" | \"lit\" | \"nearPop\" | \"normal\"]: Look }'": 2
+	},
+	"src/client/Presentation/Shop/ShopTempKit.luau": {
+		"Expected this to be 'string', but got 'unknown'": 2,
+		"Types Instance and nil cannot be compared with == because they do not have the same metatable": 1
+	},
+	"src/client/Presentation/Unlock/MonsterUnlockReveal.luau": {
+		"Type \"reduced\" cannot be compared with \"full\"": 5
+	},
+	"src/client/Presentation/Unlock/UnlockStage.luau": {
+		"Expected this to be exactly 'Bat', but got '{| body: Part, heading: number, left: Part, rest: Vector3, right: Part |}' caused by: Property 'body' is not compatible. Expected this to be exactly 'BasePart', but got 'Part'": 1,
+		"Expected this to be exactly 'Bat', but got '{| body: Part, heading: number, left: Part, rest: Vector3, right: Part |}' caused by: Property 'left' is not compatible. Expected this to be exactly 'BasePart', but got 'Part'": 1,
+		"Expected this to be exactly 'Bat', but got '{| body: Part, heading: number, left: Part, rest: Vector3, right: Part |}' caused by: Property 'right' is not compatible. Expected this to be exactly 'BasePart', but got 'Part'": 1,
+		"Expected this to be exactly '{ part: BasePart, rest: CFrame }' but got '{| part: Part, rest: CFrame |}' caused by: Property 'part' is not compatible. Expected this to be exactly 'BasePart', but got 'Part'": 1
+	},
+	"src/client/UI/Screens/BeginnerScreens.luau": {
+		"Function only returns 1 value, but 2 are required here": 1
+	},
+	"src/client/UI/Screens/Hub/CoinShopPanel.luau": {
+		"Type \"prompting\" cannot be compared with \"waiting\"": 1
+	},
+	"src/client/UI/Screens/Hub/ProfileBook.luau": {
+		"Expected this to be '\"candles\" | \"keeper\" | \"record\"' but got 'string | string | string' caused by: Not all union options are compatible. Expected this to be '\"candles\" | \"keeper\" | \"record\"', but got 'string'; none of the union options are compatible": 1,
+		"Expected this to be '\"candles\" | \"keeper\" | \"record\"', but got 'string'; none of the union options are compatible": 1
+	},
+	"src/client/UI/Screens/Hub/ShopPurchase.luau": {
+		"Type \"prompting\" cannot be compared with \"waiting\"": 1
+	},
+	"src/client/UI/Screens/Match/Postmatch.luau": {
+		"Expected this to be exactly '{{ kind: string } & {- amount: number, kind: string, label: string -}}', but got '{Tile}' caused by: Property '[indexer value]' is not compatible. Expected this to be exactly '{ kind: string } & {- amount: number, kind: string, label: string -}', but got 'Tile' caused by": 1
+	},
+	"src/client/UI/Screens/TutorialScreens.luau": {
+		"Function only returns 1 value, but 2 are required here": 1
+	}
+}
