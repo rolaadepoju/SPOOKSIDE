@@ -346,6 +346,94 @@ return {
 		Expect.equal(failed.message, "Not enough Coins yet.")
 	end,
 
+	-- The MONSTERS shelf -------------------------------------------------------------------------------
+	["MONSTERS is live with the six Coin monsters the player does not own, at 600 Coins"] = function()
+		local view = shopOf(profileOf(1000, false), false)
+		local category = ShopSceneView.category(view, "monsters") :: ShopSceneView.Category
+		Expect.equal(category.state, "live")
+		local shelf = view.cosmetics.monsters
+		Expect.equal(#shelf, 6)
+		for _, entry in shelf do
+			Expect.falsy(entry.owned, entry.id)
+			Expect.equal(entry.coins, 600, entry.id)
+			Expect.equal(entry.kind, "monster")
+			Expect.falsy(
+				table.find({ "werewolf", "witch", "ghost", "skeleton" }, entry.id),
+				"a level monster is never sold"
+			)
+		end
+		-- The first one stands on the stage in its default look, with its role on the slip.
+		local st = ShopSceneView.selectCategory(view, ShopSceneView.initial(), "monsters")
+		local hero = ShopSceneView.hero(view, st)
+		Expect.equal(hero.kind, "figure")
+		Expect.equal(hero.monsterId, shelf[1].id)
+		Expect.equal(hero.skinItem, nil)
+		local slip = ShopSceneView.slip(view, st, function()
+			return false -- no cosmetic art matters: a monster has its default look
+		end) :: ShopSceneView.Slip
+		Expect.equal(slip.kicker, "MONSTER")
+		Expect.equal(slip.tag, nil)
+		Expect.truthy(string.find(slip.line, "never stronger", 1, true) ~= nil, slip.line)
+		-- BUY at the Coin price; the confirm card restates it.
+		local ticket = ShopCosmeticsView.ticket(shelf[1], ShopCosmeticsView.idle()) :: any
+		Expect.equal(ticket.action, "buyMonster")
+		Expect.equal(ticket.priceText, "600")
+		Expect.truthy(ticket.enabled)
+		local confirm = ShopCosmeticsView.monsterConfirm(shelf[1])
+		Expect.equal(confirm.priceText, "600")
+		Expect.truthy(string.find(confirm.title, shelf[1].name, 1, true) ~= nil)
+		Expect.equal(ShopCosmeticsView.priceCount(shelf[1], ShopCosmeticsView.idle()), 1)
+		-- In flight: WAITING, not pressable.
+		local busy =
+			ShopCosmeticsView.ticket(shelf[1], ShopCosmeticsView.working(shelf[1].id)) :: any
+		Expect.equal(busy.label, "WAITING")
+		Expect.falsy(busy.enabled)
+	end,
+
+	["below Level 5 the monsters show their price with a LEVEL 5 lock that cannot be pressed"] = function()
+		local profile = profileOf(5000, false)
+		profile.Progression.Level = 3
+		local view = shopOf(profile, false)
+		Expect.equal((ShopSceneView.category(view, "monsters") :: any).state, "live")
+		local entry = view.cosmetics.monsters[1]
+		Expect.equal(entry.reason, "LEVEL_LOCKED")
+		local ticket = ShopCosmeticsView.ticket(entry, ShopCosmeticsView.idle()) :: any
+		Expect.equal(ticket.state, "locked")
+		Expect.equal(ticket.label, "LEVEL 5")
+		Expect.equal(ticket.priceText, "600")
+		Expect.falsy(ticket.enabled)
+		Expect.equal(ShopCosmeticsView.statusLine(entry), "Opens at Level 5, after graduation.")
+		-- Short of Coins at Level 5: a dimmed BUY and a calm line.
+		local poor = shopOf(profileOf(100, false), false).cosmetics.monsters[1]
+		Expect.equal(poor.reason, "INSUFFICIENT_COINS")
+		local short = ShopCosmeticsView.ticket(poor, ShopCosmeticsView.idle()) :: any
+		Expect.equal(short.state, "short")
+		Expect.falsy(short.enabled)
+	end,
+
+	["an owned monster is OWNED with a LOCKER ticket; all owned shuts the shelf with a sign"] = function()
+		local profile = profileOf(1000, true) -- owns the Vampire
+		local view = shopOf(profile, true)
+		local shelf = view.cosmetics.monsters
+		local vampire = ShopCosmeticsView.find(view.cosmetics, "vampire") :: ShopCosmeticsView.Entry
+		Expect.truthy(vampire.owned)
+		Expect.equal(shelf[#shelf].id, "vampire", "owned monsters sit after the ones for sale")
+		local ticket = ShopCosmeticsView.ticket(vampire, ShopCosmeticsView.idle()) :: any
+		Expect.equal(ticket.action, "locker")
+		Expect.equal(ticket.label, ShopCosmeticsView.LOCKER)
+		Expect.truthy(ticket.owned)
+		Expect.equal(ticket.priceText, nil)
+		Expect.equal(ShopCosmeticsView.statusLine(vampire), ShopCosmeticsView.MONSTER_OWNED_LINE)
+		-- Every Coin monster owned: the shelf is a paper sign pointing to the Locker.
+		for _, id in { "vampire", "mummy", "patchwork", "scarecrow", "gargoyle", "slime" } do
+			profile.Inventory.Monsters[id] = true
+		end
+		local all = shopOf(profile, true)
+		local category = ShopSceneView.category(all, "monsters") :: ShopSceneView.Category
+		Expect.equal(category.state, "closed")
+		Expect.equal(category.signTitle, ShopSceneView.ALL_MONSTERS_TITLE)
+	end,
+
 	["the wardrobe row holds on every test device and UI size, clear of the paper layer"] = function()
 		local view = shopOf(profileOf(1000, true), true)
 		for _, device in UiLayout.DEVICES do

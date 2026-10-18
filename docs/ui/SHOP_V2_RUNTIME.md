@@ -11,7 +11,7 @@ A lit 3D room in a ViewportFrame with a small, quiet paper layer over it.
 | Piece | What it is | Source |
 |---|---|---|
 | Scene | the room, the counter, the selected Coin pack on the pad, a tray of all five packs, candle light | `Presentation/Shop/ShopScenePresenter` over `ShopTempKit` |
-| Rail | eight small paper tags (FEATURED, MONSTERS, SKINS, ANIMATIONS, EMOTES, PROFILE, CRATES, COINS). At most 8% of the frame height (lead review 1). FEATURED and COINS are live; SKINS and EMOTES go live when the catalog has real items for a usable monster (slices D and E, below); the other tags show a paper "Coming soon" sign | `ShopSceneView.build` / `layout` |
+| Rail | eight small paper tags (FEATURED, MONSTERS, SKINS, ANIMATIONS, EMOTES, PROFILE, CRATES, COINS). At most 8% of the frame height (lead review 1). FEATURED and COINS are live; SKINS and EMOTES go live when the catalog has real items for a usable monster (slices D and E, below); MONSTERS goes live while the catalog lists a Coin monster the player does not own (2026-10-18: default look on the stage, 600 Coins, LEVEL 5 lock below the gate, the paper confirm card, `store.buyMonster`, then the unlock reveal; owned = OWNED + LOCKER; all owned = a sign pointing to the Locker); the other tags show a paper "Coming soon" sign | `ShopSceneView.build` / `layout` |
 | Slip | ONE paper slip: pack name and Coins. Never a price (lead review 2) | `ShopSceneView.slip` |
 | Ticket | ONE perforated ticket: the official Robux glyph, the Robux number alone, the word ROBUX, and the wax-seal BUY. Pressing it is a stamp | `ShopSceneView.ticket` |
 | Tray | the five objects ARE the selector: invisible 44 pt+ targets on the tray's projected slots, a candle ring under the chosen one | `ShopSceneView.layout` (`tray`) |
