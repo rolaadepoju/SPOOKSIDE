@@ -16,7 +16,7 @@
 -- The scatter clip is the uploaded SS_Scarecrow_CrowScatter_Preview asset, reused as the real
 -- ability's clip (no new upload).
 --
--- Clip ids: RolaWorks Animation assets, assets/skins_draft/scarecrow_assets.json, verified with
+-- Clip ids: RolaWorks Animation assets, assets/skin_manifests/scarecrow_assets.json, verified with
 -- GetProductInfo 2026-10-17. Carry offsets stay empty (docs/art/launch-monsters/CARRY_SOCKET_PLAN.md).
 
 local Effects = require(script.Parent.Parent.Effects)

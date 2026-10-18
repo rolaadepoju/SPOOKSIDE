@@ -47,9 +47,8 @@ local definitions: { SkinDef } = {
 		starter = true,
 		status = "live",
 	},
-	-- DEV-ONLY (Flags/DevTestGate): the Vampire's draft template is mounted by
-	-- production-test.project.json only, under this name. Move the file to assets/skins when the
-	-- polished mesh is uploaded under RolaWorks.
+	-- The Coin monsters' default skins: templates in assets/skins (the MonsterSkins mount of every
+	-- build), every asset RolaWorks-owned (assets/skin_manifests, ui-static-checks).
 	{
 		id = "vampire_default",
 		monster = "vampire",
@@ -57,10 +56,7 @@ local definitions: { SkinDef } = {
 		template = "SS_Vampire_Default_FBX",
 		starter = true,
 		status = "live",
-		featureFlag = "vampireTest",
 	},
-	-- DEV-ONLY (Flags/DevTestGate `launchMonsterTest`): the launch monsters' draft templates are
-	-- mounted by production-test.project.json only, as SS_<Monster>_Default_FBX.
 	{
 		id = "patchwork_default",
 		monster = "patchwork",
@@ -68,7 +64,6 @@ local definitions: { SkinDef } = {
 		template = "SS_Patchwork_Default_FBX",
 		starter = true,
 		status = "live",
-		featureFlag = "launchMonsterTest",
 	},
 	{
 		id = "slime_default",
@@ -77,7 +72,6 @@ local definitions: { SkinDef } = {
 		template = "SS_Slime_Default_FBX",
 		starter = true,
 		status = "live",
-		featureFlag = "launchMonsterTest",
 	},
 	{
 		id = "scarecrow_default",
@@ -86,7 +80,6 @@ local definitions: { SkinDef } = {
 		template = "SS_Scarecrow_Default_FBX",
 		starter = true,
 		status = "live",
-		featureFlag = "launchMonsterTest",
 	},
 	{
 		id = "gargoyle_default",
@@ -95,10 +88,7 @@ local definitions: { SkinDef } = {
 		template = "SS_Gargoyle_Default_FBX",
 		starter = true,
 		status = "live",
-		featureFlag = "launchMonsterTest",
 	},
-	-- DEV-ONLY (Flags/DevTestGate `mummyTest`): the Mummy draft template, mounted by
-	-- production-test.project.json only.
 	{
 		id = "mummy_default",
 		monster = "mummy",
@@ -106,7 +96,6 @@ local definitions: { SkinDef } = {
 		template = "SS_Mummy_Default_FBX",
 		starter = true,
 		status = "live",
-		featureFlag = "mummyTest",
 	},
 }
 

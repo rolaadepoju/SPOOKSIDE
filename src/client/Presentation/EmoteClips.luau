@@ -24,7 +24,7 @@ export type Clip = {
 local CLIPS: { [string]: Clip } = {
 	vampire_emote_coin = {
 		monster = "vampire",
-		-- RolaWorks Animation (assets/skins_draft/vampire_assets.json), uploaded and verified 2026-10-16.
+		-- RolaWorks Animation (assets/skin_manifests/vampire_assets.json), uploaded and verified 2026-10-16.
 		id = "rbxassetid://103637463038748",
 		seconds = 2.6,
 	},

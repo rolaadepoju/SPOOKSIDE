@@ -123,8 +123,7 @@ local definitions: { AttackDef } = {
 		trial = false,
 		status = "live",
 	},
-	-- DEV-ONLY with the Vampire (MonsterCatalog devOnly, Flags/DevTestGate). Final values from
-	-- docs/art/vampire/vampire-design.md section 12.2, still PROPOSED until a playtest.
+	-- The Vampire's kit (docs/art/vampire/vampire-design.md section 12.2; kit matrix 3.1).
 	{
 		id = "bat_burst",
 		displayName = "Bat Burst",
@@ -146,10 +145,9 @@ local definitions: { AttackDef } = {
 		unlock = STARTER,
 		trial = false,
 		status = "live",
-		featureFlag = "vampireTest",
 	},
-	-- DEV-ONLY with the Mummy (MonsterCatalog devOnly + disabled, Flags/DevTestGate `mummyTest`).
-	-- STAGE 1: every value is PROPOSED (docs/art/mummy/mummy-design.md section 8).
+	-- LAUNCH-LOCKED 2026-10-18 as implemented (docs/art/mummy/mummy-design.md section 8; kit
+	-- matrix 3.2).
 	{
 		id = "tangle_wrap",
 		displayName = "Tangle Wrap",
@@ -172,7 +170,6 @@ local definitions: { AttackDef } = {
 		unlock = STARTER,
 		trial = false,
 		status = "live",
-		featureFlag = "mummyTest",
 	},
 	-- LAUNCH-LOCKED 2026-10-18 (docs/design/LAUNCH_ROSTER_KIT_MATRIX.md 3.3). The brute's slam:
 	-- a planted, slowed windup, then a heavy inner ring (the forced drop) and a light outer ring
@@ -203,7 +200,6 @@ local definitions: { AttackDef } = {
 		unlock = STARTER,
 		trial = false,
 		status = "live",
-		featureFlag = "launchMonsterTest",
 	},
 	-- LAUNCH-LOCKED 2026-10-18 (docs/design/LAUNCH_ROSTER_KIT_MATRIX.md 3.6). A fast steerable slide
 	-- that leaves slowing puddles and ends in a wobble. Gameplay/AttackBehaviors/SludgeSlide.
@@ -230,7 +226,6 @@ local definitions: { AttackDef } = {
 		unlock = STARTER,
 		trial = false,
 		status = "live",
-		featureFlag = "launchMonsterTest",
 	},
 	-- LAUNCH-LOCKED 2026-10-18 (docs/design/LAUNCH_ROSTER_KIT_MATRIX.md 3.4). A flock that settles
 	-- into a slowing patch; the Scarecrow itself is immune. Gameplay/AttackBehaviors/CrowScatter.
@@ -256,7 +251,6 @@ local definitions: { AttackDef } = {
 		unlock = STARTER,
 		trial = false,
 		status = "live",
-		featureFlag = "launchMonsterTest",
 	},
 	-- LAUNCH-LOCKED 2026-10-18 (docs/design/LAUNCH_ROSTER_KIT_MATRIX.md 3.5). A vertical hop that
 	-- ends in a landing shockwave. Gameplay/AttackBehaviors/StoneDrop.
@@ -291,7 +285,6 @@ local definitions: { AttackDef } = {
 		unlock = STARTER,
 		trial = false,
 		status = "live",
-		featureFlag = "launchMonsterTest",
 	},
 }
 

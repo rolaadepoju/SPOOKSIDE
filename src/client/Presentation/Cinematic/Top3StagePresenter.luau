@@ -16,9 +16,10 @@
 --                     else SKY_OFFSET above the map: local to this client, nothing collides.
 --   Figures           clones of the monster's skin template (ReplicatedStorage.MonsterSkins, the
 --                     player's replicated skin when it is theirs), anchored on PlaceN. The pose is
---                     the profile's `victory` clip when one exists, else its `idle` clip
---                     (CUSTOM_RESULT_ANIMATION_REQUIRED: no victory clips are authored yet; add
---                     one to the profile's CLIPS and it is used here with no other change).
+--                     the profile's `victory` clip when one exists, else its `topKeepers` pose
+--                     (authored for the six Coin monsters), else its `idle` clip (the launch four:
+--                     CUSTOM_RESULT_ANIMATION_REQUIRED; add a clip to the profile's CLIPS and it
+--                     is used here with no other change).
 --   Reduced Motion    no rise, no glide, everyone at once, the pose held still; Reduced Flash
 --                     sets the winner's light without the flare.
 --
@@ -43,7 +44,8 @@ local Top3StagePresenter = {}
 
 Top3StagePresenter.FOLDER = "Top3Stage" -- workspace.Top3Stage (local to this client)
 Top3StagePresenter.MARKER = "Top3StageMarker"
-Top3StagePresenter.RESULT_CLIPS = table.freeze({ "victory", "idle" }) -- first the profile has
+-- first the profile has; `topKeepers` is the authored Top Keepers pose (the six Coin monsters)
+Top3StagePresenter.RESULT_CLIPS = table.freeze({ "victory", "topKeepers", "idle" })
 
 local TEMP_NOTE = "top3 stage: TEMP_ART, FINAL_BLENDER_ASSET_REQUIRED (ReplicatedStorage.Top3Kit."
 	.. "Top3Stage, docs/art/top3/top3-stage.md)"
@@ -398,8 +400,8 @@ local function figure(entry: Top3StageView.Cast, parent: Instance): (Model?, Bas
 	return skin, root
 end
 
--- The result pose: the profile's victory clip when it has one, else its idle (the only clips that
--- exist). Held still under Reduced Motion.
+-- The result pose: the first of RESULT_CLIPS the profile has (victory, the Top Keepers pose, idle).
+-- Held still under Reduced Motion.
 local function pose(skin: Model, entry: Top3StageView.Cast, reduced: boolean): AnimationTrack?
 	MonsterPresentation.registerAll()
 	local key = PresentationRegistry.keyFor(entry.monster)

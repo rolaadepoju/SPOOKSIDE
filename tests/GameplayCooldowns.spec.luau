@@ -15,6 +15,7 @@ local Gameplay = Shared.Gameplay
 local ActionCooldownView = require(Shared.UX.ActionCooldownView)
 local Actor = require(Gameplay.Actor)
 local AttackCatalog = require(Shared.Catalog.AttackCatalog)
+local Attacks = require(Shared.Gameplay.Attacks)
 local Config = require(Gameplay.Config)
 local Context = require(Gameplay.Context)
 local KeepThePumpkin = require(Shared.Modes.KeepThePumpkin)
@@ -29,6 +30,14 @@ local ACTOR_ID = 1
 -- The four playable monsters and their canonical attacks.
 local MONSTERS =
 	{ werewolf = "pounce", witch = "hex_gust", ghost = "phase_glide", skeleton = "rattle_apart" }
+-- The whole launch roster: the four starters plus the six Coin monsters.
+local ROSTER: { [string]: string } = table.clone(MONSTERS)
+ROSTER.vampire = "bat_burst"
+ROSTER.mummy = "tangle_wrap"
+ROSTER.patchwork = "static_slam"
+ROSTER.slime = "sludge_slide"
+ROSTER.scarecrow = "crow_scatter"
+ROSTER.gargoyle = "stone_drop"
 
 -- An attribute holder standing in for a Model or a Part.
 local function attributes(extra: { [string]: any }?): { [string]: any }
@@ -258,24 +267,30 @@ return {
 		end)
 	end,
 
-	["each monster's attack cooldown is its catalog COOLDOWN: Werewolf, Witch, Ghost, Skeleton"] = function()
+	["each monster's attack cooldown is its catalog COOLDOWN: the whole launch roster"] = function()
 		local seen = 0
 		for _, def in MonsterCatalog.playable() do
-			local attackId = MONSTERS[def.id]
-			Expect.truthy(attackId, def.id .. " is one of the four")
+			local attackId = ROSTER[def.id]
+			Expect.truthy(attackId, def.id .. " is one of the ten")
 			Expect.equal(def.starterAttack, attackId, def.id)
 			local attack = AttackCatalog.get(attackId) :: AttackCatalog.AttackDef
+			-- A cooldown that starts when the attack's last phase ends adds the worst case at the
+			-- press (Bat Burst, Stone Drop: Attacks cooldownLead), corrected when it ends.
+			local behavior = Attacks.behavior(attack.behavior)
+			local lead = if behavior and behavior.cooldownLead
+				then behavior.cooldownLead(attack)
+				else 0
 			local cooldown = AttackCatalog.number(attack, "COOLDOWN")
-			Expect.truthy(cooldown >= 6 and cooldown <= 8, def.id .. " cooldown " .. cooldown)
+			Expect.truthy(cooldown >= 6 and cooldown <= 9, def.id .. " cooldown " .. cooldown)
 			withWorld(function()
 				local b = body(def.id)
 				tap(b, "Ability", 20)
 				Expect.near(num(b, "abAt"), 20, 1e-9, def.id .. " used")
-				Expect.near(num(b, "abCd"), 20 + cooldown, 1e-9, def.id .. " cooldown")
+				Expect.near(num(b, "abCd"), 20 + lead + cooldown, 1e-9, def.id .. " cooldown")
 			end)
 			seen += 1
 		end
-		Expect.equal(seen, 4)
+		Expect.equal(seen, 10)
 	end,
 
 	["attack spam is refused until the cooldown ends, then the attack is ready again"] = function()

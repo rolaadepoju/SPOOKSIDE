@@ -7,7 +7,7 @@
 //       each bone -> [px, py, pz, qw, qx, qy, qz]: the posed bone head in HumanoidRootPart rest
 //       space and the world rotation delta from rest (tools/blender/vampire/export_clips.py), plus
 //       loop flags, "upperBodyOnly" and the pose markers.
-//   assets/skins_draft/SS_Vampire_Default.rbxmx   the draft skin template (the rest bone hierarchy).
+//   assets/skins/SS_Vampire_Default_FBX.rbxmx   the skin template (the rest bone hierarchy).
 // Output: <out>/SS_Vampire_<Clip>.rbxmx, one KeyframeSequence each (default assets/skins_draft/anims).
 //
 // This is a pure offline port of WerewolfReview.keyframeSequence (spikes/character/shared), the
@@ -41,7 +41,7 @@ function arg(name, fallback) {
 	return index >= 0 ? process.argv[index + 1] : fallback;
 }
 const clipsPath = resolve(root, arg("--clips", "art/blender/monsters/vampire/default/export/SS_Vampire_Clips.json"));
-const templatePath = resolve(root, arg("--template", "assets/skins_draft/SS_Vampire_Default.rbxmx"));
+const templatePath = resolve(root, arg("--template", "assets/skins/SS_Vampire_Default_FBX.rbxmx"));
 const outDir = resolve(root, arg("--out", "assets/skins_draft/anims"));
 const checkOnly = process.argv.includes("--check");
 

@@ -1,8 +1,10 @@
 --!strict
--- DEV-ONLY gates for monsters that exist only for the owner's test places (the Vampire:
--- docs/art/vampire/vampire-production.md). A gated monster is invisible and unusable everywhere
--- else: it is not in the playable roster, the Locker, Monster Select or the store, no loadout
--- accepts it and no server flag can switch it on.
+-- DEV-ONLY test gates. Since 2026-10-18 all ten launch monsters are live in every build, so no
+-- catalog entry carries these flags any more: they gate only the Studio grant shortcuts
+-- (`/spk test-vampire`, `/spk test-vampire-premium`, `/spk test-launch-monsters`). The catalog's
+-- `devOnly` mechanism (MonsterCatalog.playable) still honours them for a future pipeline-proof
+-- monster: a gated monster is then invisible and unusable everywhere else (no roster, Locker,
+-- Monster Select, store or loadout, and no server flag can switch it on).
 --
 -- A gate is open only when ALL of these hold, read from the engine:
 --   * Studio (RunService:IsStudio()); a live server never opens it, whatever the attribute says;

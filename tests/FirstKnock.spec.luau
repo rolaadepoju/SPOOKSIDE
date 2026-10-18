@@ -918,8 +918,9 @@ return {
 			seen[display.monster] = true
 			Expect.equal(Layout.displayAt(display.mat), display, display.monster .. " mat")
 		end
-		for _, def in MonsterCatalog.playable() do
-			Expect.truthy(seen[def.id], def.id .. " has a door in the hall")
+		-- The hall shows the four starters (the First Knock pick); Coin monsters are bought later.
+		for _, id in { "werewolf", "witch", "ghost", "skeleton" } do
+			Expect.truthy(seen[id], id .. " has a door in the hall")
 		end
 		for _, stage in FirstKnockFlow.STAGES do
 			Expect.truthy(Layout.CHECKPOINTS[stage], stage .. " has a checkpoint")

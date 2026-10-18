@@ -7,11 +7,11 @@
 --
 -- Ids are saved in player data, so an id is never renamed or reused.
 --
--- A `devOnly` entry (the Vampire) is a pipeline-proof monster for the owner's test places: it is
--- complete data (so the simulation, presentation and tests can use it) but `playable()` and
--- `isPlayable()` list it only while its `featureFlag` gate is open (Flags/DevTestGate: unpublished
--- Studio place that opts in), so every roster, Locker, Monster Select and store surface that reads
--- the playable list never shows it anywhere else.
+-- A `devOnly` entry is a pipeline-proof monster for the owner's test places: it is complete data
+-- (so the simulation, presentation and tests can use it) but `playable()` and `isPlayable()` list
+-- it only while its `featureFlag` gate is open (Flags/DevTestGate: an unpublished Studio place that
+-- opts in), so every roster, Locker, Monster Select and store surface that reads the playable list
+-- never shows it anywhere else. No entry uses it today: all ten launch monsters are live.
 
 local DevTestGate = require(script.Parent.Parent.Flags.DevTestGate)
 
@@ -124,9 +124,10 @@ local definitions: { MonsterDef } = {
 		},
 		simKey = "skel",
 	},
-	-- The Vampire: DEV-ONLY pipeline proof (docs/art/vampire/vampire-design.md, kit matrix 3.1). A
-	-- 600-Coin Level-5 monster once approved (Economy/LaunchCatalogPricing); never player-visible
-	-- until the owner approves. Its order sits between Skeleton and the teasers.
+	-- The six Coin monsters (Economy/LaunchCatalogPricing: 600 Coins each, from Level 5 in the Hub;
+	-- docs/design/LAUNCH_ROSTER_KIT_MATRIX.md 3.1-3.6). Live in every build since 2026-10-18; their
+	-- orders sit between the Skeleton and the teasers. Carry offsets stay empty.
+	-- The Vampire (docs/art/vampire/vampire-design.md): Bat Burst.
 	{
 		id = "vampire",
 		displayName = "Vampire",
@@ -144,15 +145,8 @@ local definitions: { MonsterDef } = {
 			-- Moon-lilac skin and a pale face: a lighter beacon so the face stays readable.
 			carrierGlow = 0.7,
 		},
-		featureFlag = "vampireTest",
-		devOnly = true,
 	},
-	-- The Mummy: Tangle Wrap is IMPLEMENTED gameplay (docs/art/mummy/mummy-design.md), so it is wired
-	-- like the Vampire: `live` + devOnly + gated by `mummyTest` (opt-in attribute SS_MummyTest, set
-	-- only by production-test.project.json). Status is "live" because the gate, not the status, keeps
-	-- it out: playable()/isPlayable() list a devOnly entry only while its gate is open, so it is in no
-	-- roster, Locker, Monster Select, store or loadout anywhere else (a "disabled" status would hide
-	-- it even in production-test).
+	-- The Mummy (docs/art/mummy/mummy-design.md): Tangle Wrap.
 	{
 		id = "mummy",
 		displayName = "Mummy",
@@ -169,14 +163,8 @@ local definitions: { MonsterDef } = {
 			skinBody = "SS_Mummy_Default_Body",
 			carrierGlow = 0.8,
 		},
-		featureFlag = "mummyTest",
-		devOnly = true,
 	},
-	-- The launch monsters wired for the production-test place (DEV-ONLY, one shared gate
-	-- `launchMonsterTest`; docs/art/launch-monsters/LAUNCH_MONSTER_TEST_WIRING.md). Each is
-	-- devOnly + gated: in no roster, Locker, Monster Select, store or loadout anywhere else. Each
-	-- ability is PROPOSED, NOT implemented; its starter attack is an AnimationPreview row.
-	-- Pricing is the existing launch pricing (Economy/LaunchCatalogPricing); carry offsets stay empty.
+	-- The Patchwork, Slime, Scarecrow and Gargoyle: Static Slam, Sludge Slide, Crow Scatter, Stone Drop.
 	{
 		id = "patchwork",
 		displayName = "Patchwork",
@@ -194,8 +182,6 @@ local definitions: { MonsterDef } = {
 			-- Cream mitten, linen sack head: take a little off the beacon so the face stays readable.
 			carrierGlow = 0.8,
 		},
-		featureFlag = "launchMonsterTest",
-		devOnly = true,
 	},
 	{
 		id = "slime",
@@ -213,8 +199,6 @@ local definitions: { MonsterDef } = {
 			skinBody = "SS_Slime_Default_Body",
 			carrierGlow = 0.8,
 		},
-		featureFlag = "launchMonsterTest",
-		devOnly = true,
 	},
 	{
 		id = "scarecrow",
@@ -232,8 +216,6 @@ local definitions: { MonsterDef } = {
 			skinBody = "SS_Scarecrow_Default_Body",
 			carrierGlow = 0.8,
 		},
-		featureFlag = "launchMonsterTest",
-		devOnly = true,
 	},
 	{
 		id = "gargoyle",
@@ -251,8 +233,6 @@ local definitions: { MonsterDef } = {
 			skinBody = "SS_Gargoyle_Default_Body",
 			carrierGlow = 0.8,
 		},
-		featureFlag = "launchMonsterTest",
-		devOnly = true,
 	},
 	-- Roster-growth teaser row (TUNABLE count). Replace an entry with a real monster to ship it.
 	teaser(5),

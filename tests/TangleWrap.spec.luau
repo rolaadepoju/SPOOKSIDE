@@ -5,8 +5,7 @@
 -- the spec sets positions, so every rule below reads attributes, positions and time. Studio
 -- verifies the feel, the wall ray and the presentation.
 --
--- The Mummy is DEV-ONLY (a `disabled`, gated catalog entry), but MonsterCatalog.get and the
--- simulation work with it, so the attack itself is fully testable.
+-- The Mummy is a live launch monster (600 Coins from Level 5).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Expect = require(script.Parent.Expect)
@@ -19,8 +18,6 @@ local Attacks = require(Gameplay.Attacks)
 local CatalogValidation = require(Shared.Catalog.CatalogValidation)
 local Config = require(Gameplay.Config)
 local Context = require(Gameplay.Context)
-local DevTestGate = require(Shared.Flags.DevTestGate)
-local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local Loadout = require(Shared.Catalog.Loadout)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local Simulation = require(Gameplay.Simulation)
@@ -197,40 +194,17 @@ return {
 		Expect.truthy(TangleWrap.front(DEF, 10) == 15, "the line never exceeds its range")
 	end,
 
-	["it is a gated, live-but-devOnly, fail-closed entry: in no roster, loadout or flag"] = function()
-		Expect.equal(DEF.featureFlag, "mummyTest")
+	["it is a live launch entry (2026-10-18): in the roster, with a default loadout"] = function()
+		Expect.equal(DEF.featureFlag, nil)
 		Expect.equal(DEF.monster, "mummy")
 		local monster = MonsterCatalog.get("mummy") :: MonsterCatalog.MonsterDef
 		Expect.equal(monster.status, "live")
-		Expect.equal(monster.devOnly, true)
-		Expect.equal(monster.featureFlag, "mummyTest")
+		Expect.falsy(monster.devOnly)
+		Expect.equal(monster.featureFlag, nil)
 		Expect.equal(monster.starterAttack, "tangle_wrap")
-		Expect.falsy(MonsterCatalog.isPlayable("mummy"))
-		for _, m in MonsterCatalog.playable() do
-			Expect.truthy(m.id ~= "mummy")
-		end
-		Expect.equal(Loadout.defaultFor("mummy"), nil)
-		Expect.equal(Loadout.monsterAvailable("mummy"), false)
-		-- Headless (and so every published place) the gate is closed.
-		Expect.equal(DevTestGate.mummyTest(), false)
-		Expect.equal(DevTestGate.open("mummyTest"), false)
-		Expect.equal(FeatureFlags.DEFAULTS.mummyTest, false)
-		Expect.equal(FeatureFlags.resolve({ mummyTest = true }).mummyTest, false, "a live doc")
-		Expect.truthy(
-			FeatureFlags.disabledSet(FeatureFlags.resolve({ mummyTest = true })).mummyTest
-		)
-		-- The pure rule needs its own opt-in, a Studio session and an unpublished/private place.
-		Expect.falsy(
-			DevTestGate.allowed({ isStudio = true, gameId = 0, placeId = 0, attribute = false })
-		)
-		Expect.falsy(
-			DevTestGate.allowed({ isStudio = false, gameId = 0, placeId = 0, attribute = true })
-		)
-		Expect.equal(DevTestGate.MUMMY_ATTRIBUTE, "SS_MummyTest")
-		Expect.truthy(
-			DevTestGate.MUMMY_ATTRIBUTE ~= DevTestGate.VAMPIRE_ATTRIBUTE,
-			"its own opt-in"
-		)
+		Expect.truthy(MonsterCatalog.isPlayable("mummy"))
+		Expect.equal((Loadout.defaultFor("mummy") :: Loadout.Loadout).attack, "tangle_wrap")
+		Expect.equal(Loadout.monsterAvailable("mummy"), true)
 		local problems = CatalogValidation.problems()
 		Expect.equal(#problems, 0, table.concat(problems, "; "))
 		Expect.equal(#Attacks.missingBehaviors(), 0)

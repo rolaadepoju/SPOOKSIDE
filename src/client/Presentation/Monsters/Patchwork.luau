@@ -16,7 +16,7 @@
 -- The slam clip is the uploaded SS_Patchwork_StaticSlam_Preview asset, reused as the real ability's
 -- clip (no new upload); its authored timing is not re-cut to the 0.45 s windup.
 --
--- Clip ids: RolaWorks Animation assets, assets/skins_draft/patchwork_assets.json, verified with
+-- Clip ids: RolaWorks Animation assets, assets/skin_manifests/patchwork_assets.json, verified with
 -- GetProductInfo 2026-10-17. Carry offsets stay empty (docs/art/launch-monsters/CARRY_SOCKET_PLAN.md).
 
 local Effects = require(script.Parent.Parent.Effects)

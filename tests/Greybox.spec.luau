@@ -16,7 +16,14 @@ return {
 			local monster = MonsterCatalog.fromSimKey(simKey)
 			Expect.truthy(monster and monster.status == "live", simKey)
 		end
-		Expect.equal(#SimConfig.MONSTERS, #MonsterCatalog.playable())
+		-- The greybox harness carries the four starters only (the Coin monsters never had a greybox).
+		local simKeyed = 0
+		for _, def in MonsterCatalog.playable() do
+			if def.simKey then
+				simKeyed += 1
+			end
+		end
+		Expect.equal(#SimConfig.MONSTERS, simKeyed)
 	end,
 
 	["greybox ability mirror equals the starter attack tunables"] = function()

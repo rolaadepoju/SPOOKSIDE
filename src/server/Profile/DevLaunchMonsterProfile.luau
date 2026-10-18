@@ -1,17 +1,19 @@
 --!strict
 -- DEV ONLY: `/spk test-launch-monsters` (Systems/DevInspectorSystem) lets the speaker's own profile
--- OWN every launch monster wired for the production-test place (Patchwork now; Slime, Scarecrow,
--- Gargoyle as their catalog entries land), so they can be picked in Monster Select and the Locker.
--- The same refusals as `/spk test-vampire` (DevVampireProfile):
---   * the launch-monster test gate must be open (Flags/DevTestGate `launchMonsterTest`); and
+-- OWN every Coin monster except the Vampire (Mummy, Patchwork, Scarecrow, Gargoyle, Slime; the
+-- Vampire has `/spk test-vampire`), so they can be picked without spending Coins. The monsters are
+-- live in every build; only this shortcut is gated. The same refusals as `/spk test-vampire`:
+--   * the launch-monster test gate must be open (Flags/DevTestGate `launchMonsterTest`, opened by
+--     production-test.project.json); and
 --   * Studio with session-memory profiles only: nothing is ever durable.
 -- Only Inventory.Monsters and Roster.Unlocked change, through the owned session (port update).
 -- Buying through the store at the existing launch price is the other way to own them.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DevTestGate = require(ReplicatedStorage.Shared.Flags.DevTestGate)
-local MonsterCatalog = require(ReplicatedStorage.Shared.Catalog.MonsterCatalog)
+local LaunchCatalogPricing = require(ReplicatedStorage.Shared.Economy.LaunchCatalogPricing)
 local DevTestProfile = require(script.Parent.DevTestProfile)
+local DevVampireProfile = require(script.Parent.DevVampireProfile)
 
 export type Deps = {
 	studio: boolean,
@@ -42,18 +44,13 @@ DevLaunchMonsterProfile.REASONS = table.freeze({
 	notWritable = "this server does not own your profile",
 })
 
--- The catalog ids this command grants: every entry on the launch-monster gate, plus the Mummy
--- (its own `mummyTest` gate; production-test opens both). Granting a monster whose own gate is
--- closed is harmless: it stays invisible.
+-- The catalog ids this command grants: the Coin monsters (Economy/LaunchCatalogPricing) but the
+-- Vampire, which keeps its own command.
 function DevLaunchMonsterProfile.monsters(): { string }
 	local ids = {}
-	for _, def in MonsterCatalog.all() do
-		local flag = def.featureFlag
-		if
-			def.devOnly == true
-			and (flag == DevTestGate.LAUNCH_FLAG or flag == DevTestGate.MUMMY_FLAG)
-		then
-			table.insert(ids, def.id)
+	for _, id in LaunchCatalogPricing.COIN_MONSTERS do
+		if id ~= DevVampireProfile.MONSTER then
+			table.insert(ids, id)
 		end
 	end
 	return ids

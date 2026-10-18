@@ -604,7 +604,7 @@ return {
 		}
 		local summary = MasteryView.summary(state)
 		Expect.equal(summary.lit, 10 + 2 + 3)
-		Expect.equal(summary.total, 40)
+		Expect.equal(summary.total, 100, "ten monsters x ten candles")
 		local profile = HubViews.profile(state)
 		local values = {}
 		for _, stat in profile.mastery do
@@ -613,7 +613,7 @@ return {
 		Expect.equal(values.Werewolf, "Mastered · 10 / 10")
 		Expect.equal(values.Witch, "2 / 10 candles")
 		Expect.equal(values.Ghost, "3 / 10 candles")
-		Expect.equal(values["Candles lit"], "15 / 40")
+		Expect.equal(values["Candles lit"], "15 / 100")
 		Expect.equal(MonsterMastery.snapshot(ProfileSchema.default()).werewolf, 0)
 	end,
 
