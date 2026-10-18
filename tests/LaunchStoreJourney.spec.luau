@@ -117,17 +117,11 @@ return {
 					).ok
 				)
 			end
-			Expect.truthy(
-				hub.request(
-					1,
-					"store.equip",
-					{
-						slot = "socialIdle",
-						itemId = "gargoyle_idle_mastery",
-						monsterId = "gargoyle",
-					}
-				).ok
-			)
+			Expect.truthy(hub.request(1, "store.equip", {
+				slot = "socialIdle",
+				itemId = "gargoyle_idle_mastery",
+				monsterId = "gargoyle",
+			}).ok)
 			hub.ctx.clock.advance(120)
 			-- Candle 7 is not earned: its badge cannot be claimed or equipped.
 			Expect.equal(
