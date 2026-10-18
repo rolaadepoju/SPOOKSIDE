@@ -375,6 +375,11 @@ function MonsterAnimBase.new(profile: Profile): Controller
 				profile.beforeRagdoll(state)
 			end
 			if MonsterAnimBase.num(model, "ragEnd") > 0 then
+				-- Pose ownership: while ragEnd > 0 SkinRig (same predicate) drives the contract bones
+				-- from the physics limbs, so stopping the clips is the hand-over, not a gap. The skin
+				-- shows ~0.6 s of zero Animator weight and no T-pose (Studio, all ten skins). Never
+				-- leave a clip playing over the ragdoll without compensating the bone Transforms
+				-- (the Gargoyle's idle differs from rest by 56 degrees on a lower leg).
 				local keep = profile.keepDuringRagdoll
 				for name, track in state.tracks do
 					if not (keep and keep(state, name)) then
