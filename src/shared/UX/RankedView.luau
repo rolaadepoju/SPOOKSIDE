@@ -254,7 +254,11 @@ function RankedView.result(rewards: { [string]: any }?): Result?
 	end
 	local text: string
 	if line.rated == false then
-		text = "Fewer than 4 players: this match was unrated."
+		text = string.format(
+			"Not rated: fewer than %d players. Rank unchanged.",
+			RankedMath.CONFIG.MIN_LOBBY
+		)
+		stamp, tone = "Not rated", "ink"
 	elseif line.abandoned then
 		text = "Left early: counted as last place."
 	elseif line.inPlacements and line.newRank == RankedMath.CONFIG.UNRANKED then

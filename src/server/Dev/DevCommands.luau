@@ -18,6 +18,8 @@
 --   test-mastery / test-mastery-near / test-mastery-reset   the Mastery candles dev tools
 --             (Profile/DevMasteryProfile: the speaker's own profile and saved monster, guarded like
 --             the tutorial tools)
+--   test-ranked-ready  makes the speaker's own profile pass the Ranked unlock (Profile/
+--             DevRankedProfile, guarded like the tutorial tools) for live Ranked tests
 --   short     DEV test helper: ends the running Live phase of a Casual or local match in
 --             SHORT_SECONDS (MatchService.devShortenLive: never Ranked, never longer, nothing
 --             else changes; production balance config untouched).
@@ -30,6 +32,7 @@ local DevCoinsProfile = require(Server.Profile.DevCoinsProfile)
 local DevFreshProfile = require(Server.Profile.DevFreshProfile)
 local DevLevelProfile = require(Server.Profile.DevLevelProfile)
 local DevMasteryProfile = require(Server.Profile.DevMasteryProfile)
+local DevRankedProfile = require(Server.Profile.DevRankedProfile)
 local DevTestProfile = require(Server.Profile.DevTestProfile)
 local DevTutorialProfile = require(Server.Profile.DevTutorialProfile)
 local DevLaunchMonsterProfile = require(Server.Profile.DevLaunchMonsterProfile)
@@ -45,6 +48,7 @@ export type Command =
 	| { kind: "vampirePremium" }
 	| { kind: "coins", amount: number }
 	| { kind: "short" }
+	| { kind: "rankedReady" }
 	| { kind: "tutorial", action: DevTutorialProfile.Action }
 	| { kind: "mastery", action: DevMasteryProfile.Action }
 	| { kind: "intent", intent: string }
@@ -96,7 +100,7 @@ DevCommands.HELP = "SPK commands: /spk status, /spk test-level2, /spk test-level
 	.. "/spk test-level4, /spk test-level5, /spk test-fresh, /spk short,/spk tutorial-status, "
 	.. "/spk tutorial-reset, /spk tutorial-complete, /spk test-mastery, "
 	.. "/spk test-mastery-near, /spk test-mastery-reset, /spk test-vampire, /spk test-vampire-premium, "
-	.. "/spk test-launch-monsters, /spk test-coins <n>, /spk help"
+	.. "/spk test-launch-monsters, /spk test-ranked-ready, /spk test-coins <n>, /spk help"
 DevCommands.SHORT_SECONDS = 20 -- `/spk short`: the running Live phase ends this soon
 
 function DevCommands.parse(text: string): Command
@@ -145,6 +149,8 @@ function DevCommands.parse(text: string): Command
 		return { kind = "vampirePremium" }
 	elseif word == "short" then
 		return { kind = "short" }
+	elseif word == DevRankedProfile.COMMAND then
+		return { kind = "rankedReady" }
 	elseif DevTutorialProfile.COMMANDS[word] then
 		return { kind = "tutorial", action = DevTutorialProfile.COMMANDS[word] }
 	elseif DevMasteryProfile.COMMANDS[word] then

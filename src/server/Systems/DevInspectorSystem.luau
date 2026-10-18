@@ -51,6 +51,7 @@ local DevLevelProfile = require(Server.Profile.DevLevelProfile)
 local DevLaunchMonsterProfile = require(Server.Profile.DevLaunchMonsterProfile)
 local DevVampireProfile = require(Server.Profile.DevVampireProfile)
 local DevMasteryProfile = require(Server.Profile.DevMasteryProfile)
+local DevRankedProfile = require(Server.Profile.DevRankedProfile)
 local DevTestProfile = require(Server.Profile.DevTestProfile)
 local DevTutorialProfile = require(Server.Profile.DevTutorialProfile)
 local FirstKnockService = require(Server.Tutorial.FirstKnockService)
@@ -284,6 +285,17 @@ local function onCommand(source: TextSource, text: string)
 			port = ProfileService.port(),
 			log = print,
 		}, player.UserId, command.level)
+		reply(player, result.summary)
+	elseif command.kind == "rankedReady" then
+		local server = PlatformSystem.server()
+		local result = DevRankedProfile.run({
+			studio = RunService:IsStudio(),
+			gameId = game.GameId,
+			storeName = ProfileService.adapterName(),
+			port = ProfileService.port(),
+			live = if server then server.live else nil,
+			log = print,
+		}, player.UserId)
 		reply(player, result.summary)
 	elseif command.kind == "launchMonsters" then
 		local result = DevLaunchMonsterProfile.run({

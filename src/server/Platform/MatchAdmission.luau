@@ -17,6 +17,7 @@ local LiveConfig = require(Shared.Flags.LiveConfig)
 local MatchLifecycle = require(Shared.Match.MatchLifecycle)
 local MatchTypes = require(Shared.Match.MatchTypes)
 local Participation = require(Shared.Match.Participation)
+local RankedQueue = require(Shared.Matchmaking.RankedQueue)
 local RankedRoster = require(Shared.Matchmaking.RankedRoster)
 local ReconnectSessions = require(Shared.Sessions.ReconnectSessions)
 local CustomLobby = require(Shared.CustomGames.CustomLobby)
@@ -77,7 +78,8 @@ function MatchAdmission.identify(
 			loadTimeoutSeconds = rules.loadTimeoutSeconds,
 			countdownSeconds = rules.countdownSeconds,
 			reconnectWindowSeconds = rules.reconnectWindowSeconds,
-			minPlayersToStart = math.min(rules.lobbyMin, #entry.expectedPlayers),
+			-- RankedQueue.lobbyMin: the live minimum, or the private dev universe's override.
+			minPlayersToStart = math.min((RankedQueue.lobbyMin(config)), #entry.expectedPlayers),
 		}, ctx.clock.now())
 	end
 	return {
