@@ -36,6 +36,9 @@
         },
         "SS_Slime_Default_FBX": {
           "$path": "assets/skins_draft/SS_Slime_Default.rbxmx"
+        },
+        "SS_Scarecrow_Default_FBX": {
+          "$path": "assets/skins_draft/SS_Scarecrow_Default.rbxmx"
         }
       },
       "ObjectiveArt": {

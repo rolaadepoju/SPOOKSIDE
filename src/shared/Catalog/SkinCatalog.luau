@@ -79,6 +79,15 @@ local definitions: { SkinDef } = {
 		status = "live",
 		featureFlag = "launchMonsterTest",
 	},
+	{
+		id = "scarecrow_default",
+		monster = "scarecrow",
+		displayName = "The Straw Stalker",
+		template = "SS_Scarecrow_Default_FBX",
+		starter = true,
+		status = "live",
+		featureFlag = "launchMonsterTest",
+	},
 }
 
 local byId: { [string]: SkinDef } = {}

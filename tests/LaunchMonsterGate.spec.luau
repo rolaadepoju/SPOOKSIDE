@@ -410,4 +410,42 @@ return {
 			Expect.truthy(table.find(DevLaunchMonsterProfile.monsters(), "slime") ~= nil)
 		end)
 	end,
+
+	["Scarecrow is gated catalog data with a no-gameplay preview ability"] = function()
+		local def = MonsterCatalog.get("scarecrow") :: MonsterCatalog.MonsterDef
+		Expect.equal(def.title, "The Straw Stalker")
+		Expect.equal(def.featureFlag, LAUNCH)
+		Expect.equal(def.devOnly, true)
+		Expect.equal(def.starterAttack, "crow_scatter_preview")
+		Expect.equal(def.presentation.animationSet, "scarecrow")
+		Expect.equal(def.presentation.skinBody, "SS_Scarecrow_Default_Body")
+		local skin = SkinCatalog.get("scarecrow_default") :: SkinCatalog.SkinDef
+		Expect.equal(skin.template, "SS_Scarecrow_Default_FBX")
+		Expect.equal(skin.featureFlag, LAUNCH)
+		local attack = AttackCatalog.get("crow_scatter_preview") :: AttackCatalog.AttackDef
+		Expect.equal(attack.behavior, "AnimationPreview")
+		Expect.equal(attack.featureFlag, LAUNCH)
+		local count = 0
+		for name, value in attack.tunables do
+			count += 1
+			Expect.equal(name, "COOLDOWN")
+			Expect.equal(value, 0)
+		end
+		Expect.equal(count, 1)
+		Expect.equal(#CatalogValidation.problems(), 0)
+		Expect.falsy(MonsterCatalog.isPlayable("scarecrow"), "closed")
+		Expect.equal(Loadout.defaultFor("scarecrow"), nil, "closed")
+		gateOpen(function()
+			Expect.truthy(MonsterCatalog.isPlayable("scarecrow"))
+			local default = Loadout.defaultFor("scarecrow") :: Loadout.Loadout
+			Expect.equal(default.attack, "crow_scatter_preview")
+			Expect.equal(default.skin, "scarecrow_default")
+			Expect.equal(PresentationRegistry.keyFor("scarecrow"), "scarecrow")
+			Expect.equal(
+				PresentationRegistry.templateFor("scarecrow", nil, nil),
+				"SS_Scarecrow_Default_FBX"
+			)
+			Expect.truthy(table.find(DevLaunchMonsterProfile.monsters(), "scarecrow") ~= nil)
+		end)
+	end,
 }

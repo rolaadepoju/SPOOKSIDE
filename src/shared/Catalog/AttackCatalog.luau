@@ -206,6 +206,21 @@ local definitions: { AttackDef } = {
 		status = "live",
 		featureFlag = "launchMonsterTest",
 	},
+	-- DEV / ANIMATION PREVIEW (same rules as static_slam_preview): Crow Scatter is PROPOSED, NOT
+	-- implemented; this row plays the preview clip and does nothing else.
+	{
+		id = "crow_scatter_preview",
+		displayName = "Crow Scatter (preview)",
+		description = "DEV ANIMATION PREVIEW: plays the scatter clip. No zone, no slow, no cooldown yet.",
+		monster = "scarecrow",
+		behavior = "AnimationPreview",
+		tunables = { COOLDOWN = 0 },
+		carrier = "normal",
+		unlock = STARTER,
+		trial = false,
+		status = "live",
+		featureFlag = "launchMonsterTest",
+	},
 }
 
 local byId: { [string]: AttackDef } = {}

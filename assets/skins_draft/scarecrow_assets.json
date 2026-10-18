@@ -50,6 +50,63 @@
       "assetTypeId": 63
     }
   ],
-  "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for the 5 mesh and map ids (2026-10-17). The importer-created texture and 2 texture packs are read from the template and still need GetProductInfo verification.",
-  "animations": []
+  "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for all 8 ids: the 5 mesh and map ids (2026-10-17) and the importer-created texture and 2 texture packs (105019254043934, 95601419017684, 83837119982143; verified by the lead 2026-10-17).",
+  "animations": [
+    {
+      "clip": "SS_Scarecrow_Idle",
+      "key": "idle",
+      "id": 114195245793055,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Scarecrow_Run",
+      "key": "run",
+      "id": 121537496987135,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Scarecrow_Carry",
+      "key": "carry",
+      "id": 86950281268235,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Scarecrow_CarryRun",
+      "key": "carryRun",
+      "id": 107154752738103,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Scarecrow_Select",
+      "key": "select",
+      "id": 105917713014583,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Scarecrow_Ready",
+      "key": "ready",
+      "id": 78208352750908,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Scarecrow_TopKeepers",
+      "key": "topKeepers",
+      "id": 95268809117969,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Scarecrow_Mastery",
+      "key": "mastery",
+      "id": 114900934670194,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Scarecrow_CrowScatter_Preview",
+      "key": "scatter",
+      "id": 93795001967595,
+      "assetTypeId": 24,
+      "note": "DEV ANIMATION PREVIEW only: Crow Scatter is PROPOSED, NOT implemented"
+    }
+  ],
+  "animationsNote": "Uploaded under RolaWorks and verified with MarketplaceService:GetProductInfo (Creator.CreatorTargetId == 446344096, AssetTypeId 24) on 2026-10-17. Ids recorded in src/client/Presentation/Monsters/Scarecrow.luau (CLIP_IDS). The _Preview clip is not an implemented ability."
 }
