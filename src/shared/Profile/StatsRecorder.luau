@@ -63,7 +63,7 @@ function StatsRecorder.record(
 	profile: ProfileSchema.Profile,
 	result: MatchResult.Result,
 	userId: number,
-	rpDelta: number?,
+	ratingDelta: number?,
 	grants: Eligibility.Grants?
 ): { string }
 	local written: { string } = {}
@@ -96,7 +96,7 @@ function StatsRecorder.record(
 			Placement = entry.placement,
 			Score = entry.score,
 			Monster = entry.monster,
-			RPDelta = if result.matchType == "Ranked" then rpDelta else nil,
+			RatingDelta = if result.matchType == "Ranked" then ratingDelta else nil,
 		})
 		while #profile.MatchHistory > ProfileSchema.MATCH_HISTORY_LIMIT do
 			table.remove(profile.MatchHistory)

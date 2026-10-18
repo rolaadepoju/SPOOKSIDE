@@ -1,13 +1,12 @@
 --!strict
--- A Ranked season for a whole population, settled by the REAL MatchSettlement (RankedMath,
--- Contribution, the Night Fare, the participation clamp). Players have a hidden true skill; the
--- queue groups them by hidden MMR with noise standing in for widening search windows; results come
--- from sim/MatchModel. Reports what the ladder converges to: does rank follow skill, how much
--- does sheer volume matter, how fast do the best climb, what do placements net at each tier.
+-- A Ranked season for a whole population, settled by the REAL MatchSettlement (RankedMath: the
+-- pairwise Elo-style rating, placements, the AFK guard). Players have a hidden true skill; the
+-- queue groups them by rating with noise standing in for widening search windows; results come
+-- from sim/MatchModel. Reports what the ladder converges to: does rank follow skill, how much does
+-- sheer volume matter, how fast do the best climb, where the population sits on the ladder.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
-local Contribution = require(Shared.Ranked.Contribution)
 local MatchSettlement = require(Shared.Profile.MatchSettlement)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RankedMath = require(Shared.Ranked.RankedMath)
@@ -29,53 +28,57 @@ type Player = {
 	profile: any,
 	matches: number,
 	behaviour: string,
-	peakOrder: number,
 	reached: { [string]: number }, -- tier -> matches played when first reached
 }
 
-local function tierIndex(name: string): number
-	for index, tier in RankedMath.CONFIG.TIERS do
-		if tier.name == name then
-			return index
-		end
-	end
-	return 0
+-- Tier names in ladder order, Unranked first (index 0 in reports).
+local TIERS: { string } = {}
+for _, tier in RankedMath.CONFIG.TIERS do
+	table.insert(TIERS, tier.name)
+end
+RankedSim.TIERS = table.freeze(TIERS)
+
+local function tierIndex(rank: string): number
+	local tier = RankedMath.tierOf(rank)
+	return table.find(TIERS, tier) or 0
 end
 
--- Expected net RP (placement - fare) by placement for a full lobby at every tier, with neutral
--- performance and lobby adjustment: the shape the RANKED_SYSTEM hard rules talk about.
+-- The rating delta by placement in an even lobby (everyone at the start rating) after placements:
+-- the shape the RANKED_SYSTEM rules talk about, for a full lobby and the launch minimum.
 function RankedSim.placementTable(): { [string]: { number } }
 	local out = {}
-	for _, tier in RankedMath.CONFIG.TIERS do
-		local row = {}
-		for place = 1, 16 do
-			local line = RankedMath.compute({
-				placement = place,
-				lobbySize = 16,
-				tier = tier.name,
-				performance = 0,
-				lobbyAdjustment = 0,
-				participated = true,
+	for _, size in { 16, 8, RankedMath.CONFIG.MIN_LOBBY } do
+		local seats = {}
+		for i = 1, size do
+			table.insert(seats, {
+				userId = i,
+				rating = RankedMath.CONFIG.START_RATING,
+				placement = i,
 				abandoned = false,
+				participated = true,
 			})
-			table.insert(row, line.total)
 		end
-		out[tier.name] = row
+		local row = {}
+		for i = 1, size do
+			table.insert(
+				row,
+				RankedMath.outcome(seats[i], seats, RankedMath.CONFIG.PLACEMENTS).delta
+			)
+		end
+		out[tostring(size)] = row
 	end
 	return out
 end
 
 local function newPlayer(rng: Rng.Rng, userId: number, behaviour: string?): Player
-	local profile = ProfileSchema.default()
 	return {
 		userId = userId,
 		z = Rng.normal(rng),
 		-- Lognormal activity: most players queue a little, a few queue a lot.
 		activity = math.exp(Rng.normal(rng, 0, 0.6)),
-		profile = profile,
+		profile = ProfileSchema.default(),
 		matches = 0,
 		behaviour = behaviour or "normal",
-		peakOrder = 0,
 		reached = {},
 	}
 end
@@ -90,12 +93,12 @@ function RankedSim.season(args: { [string]: any })
 	for index = 1, count do
 		table.insert(players, newPlayer(Rng.fork(rng, "p" .. index), 90000 + index))
 	end
-	-- Bad-faith probes inside the same population.
+	-- Bad-faith probe inside the same population.
 	local afk = newPlayer(Rng.fork(rng, "afk"), 99001, "afk")
 	afk.activity = 3
 	table.insert(players, afk)
 	local matchSeq = 0
-	local inflation: { { round: number, meanRp: number, tiers: { [string]: number } } } = {}
+	local drift: { { round: number, meanRating: number } } = {}
 	for round = 1, rounds do
 		local queued = {}
 		for _, p in players do
@@ -154,20 +157,14 @@ function RankedSim.season(args: { [string]: any })
 		end
 		if round % 25 == 0 or round == rounds then
 			local sum = 0
-			local tiers: { [string]: number } = {}
 			for _, p in players do
-				sum += p.profile.Ranked.RP
-				local tier = RankedMath.tierOf(p.profile.Ranked.Rank)
-				tiers[tier] = (tiers[tier] or 0) + 1
+				sum += p.profile.Ranked.MMR
 			end
-			table.insert(
-				inflation,
-				{ round = round, meanRp = math.floor(sum / #players), tiers = tiers }
-			)
+			table.insert(drift, { round = round, meanRating = math.floor(sum / #players) })
 		end
 	end
 
-	-- Rank against skill: by skill decile, and by activity tercile within the top/bottom halves.
+	-- Rank against skill: by skill decile.
 	local legit = {}
 	for _, p in players do
 		if p.behaviour == "normal" then
@@ -181,16 +178,16 @@ function RankedSim.season(args: { [string]: any })
 	for d = 1, 10 do
 		local from = math.floor((d - 1) * #legit / 10) + 1
 		local to = math.floor(d * #legit / 10)
-		local rp, matches, tierIdx = {}, {}, {}
+		local rating, matches, tierIdx = {}, {}, {}
 		for i = from, to do
 			local p = legit[i]
-			table.insert(rp, p.profile.Ranked.RP)
+			table.insert(rating, p.profile.Ranked.MMR)
 			table.insert(matches, p.matches)
-			table.insert(tierIdx, tierIndex(RankedMath.tierOf(p.profile.Ranked.Rank)))
+			table.insert(tierIdx, tierIndex(p.profile.Ranked.Rank))
 		end
 		table.insert(deciles, {
 			decile = d,
-			rp = Stats.summarize(rp),
+			rating = Stats.summarize(rating),
 			matches = Stats.summarize(matches),
 			tier = Stats.summarize(tierIdx),
 		})
@@ -203,27 +200,27 @@ function RankedSim.season(args: { [string]: any })
 	table.sort(middle, function(a, b)
 		return a.matches < b.matches
 	end)
-	local function rpOf(list: { Player }, from: number, to: number)
-		local rp, m = {}, {}
+	local function ratingOf(list: { Player }, from: number, to: number)
+		local rating, m = {}, {}
 		for i = from, to do
-			table.insert(rp, list[i].profile.Ranked.RP)
+			table.insert(rating, list[i].profile.Ranked.MMR)
 			table.insert(m, list[i].matches)
 		end
-		return { rp = Stats.summarize(rp), matches = Stats.summarize(m) }
+		return { rating = Stats.summarize(rating), matches = Stats.summarize(m) }
 	end
 	local third = math.floor(#middle / 3)
 	local volume = {
-		low = rpOf(middle, 1, third),
-		mid = rpOf(middle, third + 1, 2 * third),
-		high = rpOf(middle, 2 * third + 1, #middle),
+		low = ratingOf(middle, 1, third),
+		mid = ratingOf(middle, third + 1, 2 * third),
+		high = ratingOf(middle, 2 * third + 1, #middle),
 	}
-	-- Rank correlation between skill and RP (Spearman).
-	local byRp = table.clone(legit)
-	table.sort(byRp, function(a, b)
-		return a.profile.Ranked.RP < b.profile.Ranked.RP
+	-- Rank correlation between skill and rating (Spearman).
+	local byRating = table.clone(legit)
+	table.sort(byRating, function(a, b)
+		return a.profile.Ranked.MMR < b.profile.Ranked.MMR
 	end)
 	local rankOf: { [number]: number } = {}
-	for i, p in byRp do
+	for i, p in byRating do
 		rankOf[p.userId] = i
 	end
 	local n = #legit
@@ -234,61 +231,64 @@ function RankedSim.season(args: { [string]: any })
 	local spearman = 1 - 6 * d2 / (n * (n * n - 1))
 	-- Matches the top decile needed to first reach each tier.
 	local climb = {}
-	for _, tier in RankedMath.CONFIG.TIERS do
+	for _, tier in TIERS do
 		local values = {}
 		for i = math.floor(0.9 * n) + 1, n do
-			local reached = legit[i].reached[tier.name]
+			local reached = legit[i].reached[tier]
 			table.insert(values, if reached then reached else false)
 		end
-		climb[tier.name] = Stats.summarize(values, n - math.floor(0.9 * n))
+		climb[tier] = Stats.summarize(values, n - math.floor(0.9 * n))
 	end
 	local final = {}
+	local ratings = {}
 	for _, p in legit do
 		local tier = RankedMath.tierOf(p.profile.Ranked.Rank)
 		final[tier] = (final[tier] or 0) + 1
+		table.insert(ratings, p.profile.Ranked.MMR)
 	end
 	return {
 		players = n,
 		rounds = rounds,
 		matches = matchSeq,
 		finalTiers = final,
-		inflation = inflation,
+		ratings = Stats.summarize(ratings),
+		drift = drift,
 		deciles = deciles,
 		volumeAtAverageSkill = volume,
 		spearman = math.floor(spearman * 1000) / 1000,
 		topDecileMatchesToTier = climb,
 		afkProbe = {
 			matches = afk.matches,
-			rp = afk.profile.Ranked.RP,
+			rating = afk.profile.Ranked.MMR,
 			rank = afk.profile.Ranked.Rank,
 		},
 		placementTable = RankedSim.placementTable(),
 	}
 end
 
--- A fixed finisher at a high tier: what does always placing `place` net per match?
+-- Fixed finishers at a given rating in an even lobby: what does always placing `place` net per
+-- match, after placements?
 function RankedSim.fixedPlacement(): { [string]: any }
 	local out = {}
-	for _, tierName in { "Diamond", "Master", "Nightmare" } do
+	for _, rating in { 1000, 1600, 2000 } do
+		local seats = {}
+		for i = 1, 16 do
+			table.insert(seats, {
+				userId = i,
+				rating = rating,
+				placement = i,
+				abandoned = false,
+				participated = true,
+			})
+		end
 		local row = {}
 		for _, place in { 1, 2, 3, 5, 8, 9, 12, 16 } do
-			local line = RankedMath.compute({
-				placement = place,
-				lobbySize = 16,
-				tier = tierName,
-				-- A mid-pack finisher typically contributes about the lobby average.
-				performance = if place <= 3 then 6 elseif place <= 8 then 0 else -4,
-				lobbyAdjustment = 0,
-				participated = true,
-				abandoned = false,
-			})
-			row[tostring(place)] = line.total
+			row[tostring(place)] =
+				RankedMath.outcome(seats[place], seats, RankedMath.CONFIG.PLACEMENTS).delta
 		end
-		out[tierName] = row
+		out[tostring(rating)] = row
 	end
 	return out
 end
-
-RankedSim.Contribution = Contribution
 
 return table.freeze(RankedSim)

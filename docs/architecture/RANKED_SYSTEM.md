@@ -1,124 +1,116 @@
 # Ranked system
 
-Ranks, RP math, entry tax, protections and results presentation. Back to [[00_HOME]]. Flow: [[PLACE_AND_MATCH_ARCHITECTURE]] §6. Data: [[PLAYER_DATA_AND_PROGRESSION]].
+Ranks, the rating formula, placements, matchmaking, protections and results presentation. Back to [[00_HOME]]. Flow: [[PLACE_AND_MATCH_ARCHITECTURE]] §6. Data: [[PLAYER_DATA_AND_PROGRESSION]].
 
-Tags: **LOCKED** / **TUNABLE** / **FUTURE** / **UNRESOLVED**. Every number on this page is TUNABLE unless marked otherwise.
+Tags: **LOCKED** / **TUNABLE** / **FUTURE** / **UNRESOLVED**. Every number on this page is TUNABLE unless marked otherwise. The launch spec (ladder, rating model, placements, matchmaking sizes) was owner-locked on 2026-10-18 and replaced the earlier RP / Night Fare model (profile schema v5).
+
+Code: `src/shared/Ranked/RankedMath.luau` (rating, ladder), `Ranked/RankedSummary.luau` (what a player sees of their standing), `Profile/MatchSettlement.luau` (applies it), `Seasons/RankedSeasonRollover.luau`, `Matchmaking/RankedQueue.luau` + `server/Platform/RankedStore.luau` (queue), UI `client/UI/Screens/Hub/RankedPanel.luau` + `shared/UX/RankedView.luau`. Specs: `tests/Ranked.spec.luau`, `Matchmaking.spec.luau`, `PlatformRanked.spec.luau`.
 
 ## 1. Access (LOCKED rules, TUNABLE thresholds)
 
-- Unlock target **Level 10**, plus tutorial complete and a minimum number of official Casual matches (TUNABLE, e.g. 10).
+- Unlock: **Level 10**, tutorial complete (the Beginner flag or The First Knock, including grandfathered profiles) and **10** official Casual matches (LiveConfig `ranked.*`).
 - No Robux shortcut, ever.
-- Ranked Keep the Pumpkin is **solo queue** to reduce collusion. Team Ranked modes (Capture, FUTURE) may allow parties.
+- Ranked Keep the Pumpkin is **solo queue** (parties are refused). Team Ranked modes (Capture, FUTURE) may allow parties.
 - No random join-in-progress. The original player may reconnect within the window.
+- Ranked never uses the Hub's public Casual round: it always travels to a reserved Match server.
 
-## 2. Ranks (LOCKED ladder shape, names and thresholds TUNABLE)
-
-```
-Bronze III · Bronze II · Bronze I
-Silver III · Silver II · Silver I
-Gold III · Gold II · Gold I
-Platinum III · Platinum II · Platinum I
-Diamond III · Diamond II · Diamond I
-Master
-Nightmare
-Spookside Legend
-```
-
-- Divisions are RP bands (working value: 100 RP per division up to Diamond I).
-- Master and Nightmare are open RP bands above Diamond.
-- **Spookside Legend** (UNRESOLVED direction): top N of the season leaderboard among players at or above a minimum RP.
-
-## 3. RP formula (LOCKED structure)
+## 2. Ladder (LOCKED names and order)
 
 ```
-Final RP = Placement + Objective Contribution + Personal Impact + Lobby Adjustment
-           − Rank Entry Tax (Night Fare) − Penalties
+UNRANKED (until 5 placement matches are done)
+BRONZE I · BRONZE II · BRONZE III
+SILVER I · SILVER II · SILVER III
+GOLD I · GOLD II · GOLD III
+PLATINUM I · PLATINUM II · PLATINUM III
+DIAMOND I · DIAMOND II · DIAMOND III
+HAUNTED
+CROWNED
 ```
 
-- **Placement is the strongest component** (LOCKED).
-- Two players with the same placement can receive different RP (LOCKED).
-- Performance (Objective + Impact) is **capped** (LOCKED); working cap ±15 combined.
+Division **I is the lowest** within a tier. The visible rank is derived from the hidden rating with fixed thresholds (50 points per division; the start rating 1000 is Gold I):
 
-### 3.1 Placement (gross shape, TUNABLE)
+| Rank | Rating | Rank | Rating |
+|---|---|---|---|
+| Bronze I | < 750 | Platinum I | 1150 |
+| Bronze II | 750 | Platinum II | 1200 |
+| Bronze III | 800 | Platinum III | 1250 |
+| Silver I | 850 | Diamond I | 1300 |
+| Silver II | 900 | Diamond II | 1350 |
+| Silver III | 950 | Diamond III | 1400 |
+| Gold I | 1000 | Haunted | 1450–1549 |
+| Gold II | 1050 | Crowned | 1550+ |
+| Gold III | 1100 | | |
 
-For a full 16-player lobby:
+Why 50-point divisions: a converged season spreads ratings over roughly ±200 around the start (balance sim: P10 ≈ 790, median ≈ 1000, P90 ≈ 1220, top ≈ 1570), so 100-point divisions left Diamond and above empty. Simulated end-of-season share: Bronze 18%, Silver 31%, Gold 31%, Platinum 16%, Diamond 3.4%, Haunted/Crowned ≈ 0.1% (NEEDS TELEMETRY). Crowned is a rating band (no top-N gate). Thresholds are config in `RankedMath.CONFIG`; the visible rank is always recomputed from the rating, so retuning moves everyone on their next result (the Hub view recomputes it at once).
 
-| Place | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| RP | +70 | +58 | +50 | +42 | +34 | +28 | +22 | +16 | +10 | +5 | 0 | −6 | −12 | −18 | −24 | −30 |
+Badge art: one mapping table `RankedView.BADGES` (rank → image id, 0 = the ink/text badge). Real art replaces the 0s; nothing else changes.
 
-Smaller lobbies map each placement onto the 16-slot curve by relative position (1st stays 1st, last stays 16th, interpolated between), so a 10-player lobby is not more generous or harsher than a full one.
+## 3. Rating (LOCKED structure)
 
-### 3.2 Objective Contribution and Personal Impact (Keep the Pumpkin)
+One hidden continuous rating per player (`Ranked.MMR`, start **1000**). After each **rated** Ranked match, a pairwise Elo-style free-for-all update over the final placements:
 
-Counted: score actually produced, meaningful possession, possession efficiency, successful steals, forced drops, meaningful charged throws (that hit or lead to a steal), objective recoveries, impactful attack events (a hit that causes a drop or a steal within the contribution window), activity.
+```
+for each opponent j:   actual_j   = 1 if I finished above j, 0.5 if tied, 0 if below
+                       expected_j = 1 / (1 + 10 ^ ((R_j − R_me) / 400))
+delta = clamp( round( K · Σ (actual_j − expected_j) / (N − 1) ), ±MAX )
+```
 
-**Not** counted: raw attack spam, useless pickups, distance walked, intentional stat farming (repeated low-value events are diminishing).
-
-Each counter is normalized against the lobby (the player's value against the lobby average, capped at 3×), so it scales with lobby size and match length. Objective is capped at ±10 and Impact at ±5. The exact coefficients stay server-side and are never shown. Code: `src/shared/Ranked/Contribution.luau` (also the MMR lobby adjustment); scenarios A–F in `tests/Ranked.spec.luau`.
-
-### 3.3 Lobby adjustment
-
-Hidden MMR per player. Beating a stronger lobby than your MMR expects earns a little more; a weaker lobby a little less. Working cap ±10. MMR moves separately from RP (Elo-style expected placement).
-
-### 3.4 Rank Entry Tax: the **Night Fare** (working name)
-
-Each match costs RP up front, rising with rank:
-
-| Tier | Bronze | Silver | Gold | Platinum | Diamond | Master | Nightmare | Legend |
-|---|---|---|---|---|---|---|---|---|
-| Night Fare | 0 | 4 | 8 | 12 | 16 | 20 | 24 | 28 |
-
-**HARD RULE (LOCKED):** no rank may be a system where winning barely breaks even. With the working numbers at Nightmare (fare 24):
-
-| Place | Net from placement |
+| Setting | Value |
 |---|---|
-| 1st | +46 (strong) |
-| 2nd | +34 (clear) |
-| 3rd | +26 (meaningful) |
-| 4th–6th | +18, +10, +4 (may gain) |
-| 7th–11th | −2 to −24 (mid-pack dangerous) |
-| 12th–16th | −30 to −54 (painful) |
+| K | **64** during the 5 placement matches, **32** after |
+| Per-match clamp | ±60 during placements, ±30 after |
+| Minimum rated lobby | **4** players (fewer: unrated, no change, no placement progress) |
+| Rating floor | 0 |
 
-A headless test enforces this shape against the config (`src/shared/Ranked/RankedMath.luau`, `tests/Ranked.spec.luau`): at every tier 1st ≥ +30 net, 2nd > 3rd > 0, and the bottom place is negative.
+- **Placement only.** Raw Pumpkin score, possession or any other stat is not an input; only finishing order is.
+- **Lobby-size normalization.** Dividing by N − 1 makes a match worth the same in a 4- or 16-player lobby: winning an even lobby is +K/2 (+16) either way, last is −16.
+- **Symmetric.** In a lobby at equal K the deltas sum to zero up to rounding; every seat is judged against the same rating snapshot read when the match settles (`RankedContext.mmrByUser`).
+- **Abandon / disconnect / no-show = last place**: below every finisher, tied (0.5) with other leavers. A failed teleport is *excused*: no entry, no result.
+- **AFK guard:** a player who did not take part (`participated = false`) can lose but never gain.
+- **Placements:** UNRANKED until 5 rated matches, then the rank is the rating's rung (results show "placed"). A new season restarts placements (§5).
 
-### 3.5 Penalties
+Even-lobby delta by placement after placements: 16 players `+16 +14 +12 +10 +7 +5 +3 +1 −1 −3 −5 −7 −10 −12 −14 −16`; 8 players `+16 +11 +7 +2 −2 −7 −11 −16`; 4 players `+16 +5 −5 −16`.
 
-- **Abandon:** leaving without reconnecting before the window ends: the worst placement result plus an abandon penalty (working −20), no performance bonus.
-- **AFK / carry protection (LOCKED intent):** insufficient participation (no meaningful objective or impact events across the match, server-measured activity below threshold) blocks positive RP: the result is clamped to `min(result, 0)`. The Night Fare still applies. Players cannot climb by existing in a match.
-- **Demotion protection (TUNABLE):** a short grace at a division floor; never at Master and above.
+### 3.1 Exactly once
 
-### 3.6 Placement matches (TUNABLE)
+`MatchSettlement.settle` applies the rating under the ledger key `ranked:<MatchId>:rp` (the key name predates the rating model) in the same profile write as everything else, so a retried save, a duplicated relay or a crash between the Match server and the owning server can never apply a result twice ([[PERSISTENCE]] §6). A result from a season the profile has already closed is recorded but moves nothing.
 
-New season / new player: N placement matches seed MMR with wider swings; rank shows after placements.
+### 3.2 What is saved (profile schema v5)
 
-## 4. Seasons (FUTURE)
+`Ranked = { SeasonId, MMR (the rating), Rank, PlacementsPlayed (0..5), Matches, Wins, TopFinishes (this season's rated matches), PeakRank, History = { SeasonId, PeakRank, FinalRating } }`. Lifetime totals stay in `RankedStats`. Match history carries `RatingDelta`. Migration 5 (one-way): RP removed, MMR kept as the rating, rank and peak re-derived (old PlacementsPlayed capped at 5), season counters seeded from `RankedStats`, history keeps season and peak with the current rating as `FinalRating`, old `RPDelta` dropped.
 
-`SeasonId` on the profile. Season reset compresses MMR toward the middle and places RP by a soft reset table. Season rewards (title, banner, cosmetic by peak rank) go through the reward ledger with key `rankedSeason:<SeasonId>:<UserId>`.
+The raw rating never leaves the server in a view: the Hub gets `RankedSummary` (rank, placements, points into the current division, next rank, season counters).
 
-## 5. Results presentation (LOCKED content)
+## 4. Matchmaking (LOCKED shape, TUNABLE numbers)
 
-Player-facing breakdown shows the high-level math only:
+Cross-Hub MemoryStore queue (`RankedStore`, [[PLACE_AND_MATCH_ARCHITECTURE]] §6):
 
-```
-Placement            +58
-Objective Performance +6
-Impact                +3
-Lobby Adjustment      +2
-Night Fare           −24
-────────────────────────
-Total RP             +45
-```
+- **Duplicate protection:** every member's `u:` key is claimed atomically before a ticket exists (two tabs, two Hubs, Play Again racing a Hub). The home server refreshes the ticket and its `u:` keys every 10 s.
+- **Stale cleanup:** a queued ticket not refreshed for 35 s (home server crashed) is never put in a lobby; the matchmaker sweeps it and frees its `u:` keys.
+- **Rating window:** a ticket accepts opponents within 150 rating, widening 5 per second waited, up to 600; both tickets' windows must accept the gap.
+- **Lobby sizes (launch population, never require 8):** 16 forms at once; ≥ 8 once the oldest ticket waited 20 s; ≥ 4 after 50 s. A reserved match starts with at least `min(4, lobby)` loaded players.
+- **Cancel:** any time before a match claims the ticket (then `BUSY`). Leaving the Hub cancels.
+- **Assignment:** one leased matchmaker per mode commits a lobby only if every ticket flips queued → matched atomically (rolled back otherwise), reserves a Match server, registers the expected roster and writes assignments that the home servers poll and teleport.
+- **Teleport failure:** after the coordinator's retries give up, the Match server is told (`f:<MatchId>:<UserId>`) and excuses the player; the ticket and `u:` key are cleared and the client gets `queue {state = "idle", reason = "teleportFailed"}` plus `teleportFailed`. They can queue again at once.
 
-Never show micro-coefficients. Promotion and demotion get a strong dedicated presentation ([[PRESENTATION_ARCHITECTURE]], ResultsPresentation).
+## 5. Seasons
 
-## 6. Anti-collusion (LOCKED intent)
+`SeasonCatalog.SEASONS` holds the launch season **S1 "Haunted Harvest"**, 2026-10-18 → 2026-12-13 (56 days), Ranked season id `S1`. A server reads its Ranked season at start (`PlatformServer.defaultEnvironment(now)`); matches are queued and settled under it. Rollover (`RankedSeasonRollover`, once per profile on arrival): the finished season goes to `History` (peak rank, final rating), the rating compresses toward 1000 keeping 75% of the distance, rank and peak return to UNRANKED with 5 new placements, season counters reset. Season rewards (FUTURE) go through the reward ledger keyed `rankedSeason:<SeasonId>:<UserId>`, gated on `RankedMath.rankOrder(PeakRank)`.
+
+## 6. Flow and presentation
+
+Hub → Ranked tab → **QUEUE** → searching (elapsed time, **CANCEL**) → match found → travel card → reserved Match server → staging → Keep the Pumpkin → results → back to the Hub (or Play Again straight into the queue).
+
+- Hub Ranked tab: current rank (or UNRANKED with placements n/5), progress through the division ("12 / 50 to Gold III"), season name, this season's matches / wins / top 3, QUEUE or CANCEL, and the eligibility checklist while locked.
+- Results: a rank slip on the rewards sheet with the rating delta (+16) and the rank, stamped PROMOTED / DEMOTED / PLACED on a change; placements show "Placement 3 / 5"; an unrated small lobby says so.
+
+## 7. Anti-collusion (LOCKED intent)
 
 - FFA Ranked is solo queue.
 - Repeated co-queueing of the same small group is flagged (FUTURE analytics).
-- Contribution counters ignore events between the same two players repeated in a short window (feeding detection, FUTURE).
 
-## 7. Simulation findings (2026-10-13, BASELINE)
+## 8. Known limits (launch)
 
-The balance simulator ran a 960-player season through the real `MatchSettlement` ([[ECONOMY]] §17, [BALANCE_REPORT](../balance/BALANCE_REPORT.md)). With the working numbers: the locked placement shape holds at every tier (Nightmare 1st +46, 2nd +34, 3rd +26, 9th −14, 16th −54 net before performance); repeated 8th/9th at Master and above loses RP; an AFK player stays at 0 RP; rank follows hidden skill (Spearman ≈ 0.83). Average-skill players still climb with volume (≈ +500 RP across a season from three times the matches) because the Night Fare overtakes average placement points only around Diamond: an expected property of a fare ladder, not changed, marked NEEDS TELEMETRY. No RP number was changed.
-
+- A Hub that crashes after its players were matched leaves them as no-shows (charged last place); the 35 s stale window only protects tickets not yet matched.
+- A long-lived server keeps the season it started with; S1 ends 2026-12-13, by which time servers have been replaced.
+- Cross-server flows (two Hubs, reserved Match server, teleports) are covered by headless specs with fakes; they need a live private-universe test.

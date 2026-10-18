@@ -324,17 +324,83 @@ return {
 		Expect.equal(queue.entries[1], nil)
 	end,
 
-	["a short lobby waits for fillAfterSeconds and respects MMR windows"] = function()
+	["a target lobby (8) forms after targetAfterSeconds and respects rating windows"] = function()
+		local rules = CONFIG.settings.ranked
 		local queue = RankedQueue.new()
 		for userId = 1, 8 do
 			RankedQueue.enqueue(queue, ticket(userId, 1000) :: any, 0)
 		end
 		RankedQueue.enqueue(queue, ticket(99, 3000) :: any, 0)
-		Expect.equal(#RankedQueue.formMatches(queue, "keep_the_pumpkin", CONFIG, 30), 0)
-		local formed = RankedQueue.formMatches(queue, "keep_the_pumpkin", CONFIG, 61)
+		Expect.equal(#RankedQueue.formMatches(queue, "keep_the_pumpkin", CONFIG, 0), 0)
+		local early = rules.targetAfterSeconds - 1
+		Expect.equal(#RankedQueue.formMatches(queue, "keep_the_pumpkin", CONFIG, early), 0)
+		local formed =
+			RankedQueue.formMatches(queue, "keep_the_pumpkin", CONFIG, rules.targetAfterSeconds)
 		Expect.equal(#formed, 1)
 		Expect.equal(#formed[1].players, 8)
 		Expect.equal(queue.entries[99].state, "queued")
+	end,
+
+	["launch population: 4 players start after fillAfterSeconds; 3 never do"] = function()
+		local rules = CONFIG.settings.ranked
+		Expect.equal(rules.lobbyMin, 4)
+		Expect.equal(rules.lobbyTarget, 8)
+		Expect.equal(rules.lobbyMax, 16)
+		local queue = RankedQueue.new()
+		for userId = 1, 3 do
+			RankedQueue.enqueue(queue, ticket(userId, 1000) :: any, 0)
+		end
+		Expect.equal(#RankedQueue.formMatches(queue, "keep_the_pumpkin", CONFIG, 600), 0)
+		RankedQueue.enqueue(queue, ticket(4, 1000) :: any, 0)
+		Expect.equal(
+			#RankedQueue.formMatches(queue, "keep_the_pumpkin", CONFIG, rules.fillAfterSeconds - 1),
+			0
+		)
+		local formed =
+			RankedQueue.formMatches(queue, "keep_the_pumpkin", CONFIG, rules.fillAfterSeconds)
+		Expect.equal(#formed, 1)
+		Expect.equal(#formed[1].players, 4)
+		Expect.equal(
+			RankedQueue.reserve(formed[1], "m-launch-4", "crooked_suburb", "S1", CONFIG).minPlayersToStart,
+			4
+		)
+	end,
+
+	["the rating window widens with waiting time, up to its cap"] = function()
+		local rules = CONFIG.settings.ranked
+		local queue = RankedQueue.new()
+		local entry = RankedQueue.enqueue(queue, ticket(1, 1000) :: any, 100) :: any
+		Expect.equal(RankedQueue.window(entry, CONFIG, 100), rules.mmrWindowStart)
+		Expect.equal(
+			RankedQueue.window(entry, CONFIG, 110),
+			rules.mmrWindowStart + 10 * rules.mmrWindowGrowth
+		)
+		Expect.equal(RankedQueue.window(entry, CONFIG, 100000), rules.mmrWindowMax)
+		-- A 4th player 350 away joins only once both windows reach 350.
+		for userId = 2, 3 do
+			RankedQueue.enqueue(queue, ticket(userId, 1000) :: any, 100)
+		end
+		RankedQueue.enqueue(queue, ticket(4, 1350) :: any, 100)
+		local reach = (350 - rules.mmrWindowStart) / rules.mmrWindowGrowth
+		local wait = math.max(reach, rules.fillAfterSeconds)
+		Expect.equal(
+			#RankedQueue.formMatches(
+				queue,
+				"keep_the_pumpkin",
+				CONFIG,
+				100 + rules.fillAfterSeconds - 1
+			),
+			0
+		)
+		if reach > rules.fillAfterSeconds then
+			Expect.equal(
+				#RankedQueue.formMatches(queue, "keep_the_pumpkin", CONFIG, 100 + reach - 1),
+				0
+			)
+		end
+		local formed = RankedQueue.formMatches(queue, "keep_the_pumpkin", CONFIG, 100 + wait)
+		Expect.equal(#formed, 1)
+		Expect.equal(#formed[1].players, 4)
 	end,
 
 	["direct requeue goes straight back in, and re-checks eligibility"] = function()

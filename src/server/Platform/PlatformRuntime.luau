@@ -34,7 +34,7 @@ local PlatformRuntime = {}
 
 PlatformRuntime.LISTING_BEAT_SECONDS = 5 -- well inside the 30 s listing TTL
 PlatformRuntime.DIRECTORY_TOUCH_SECONDS = 60 -- the directory TTL is hours
-PlatformRuntime.TICKET_REFRESH_SECONDS = 60 -- Ranked tickets live RankedStore.TICKET_TTL (300 s)
+PlatformRuntime.TICKET_REFRESH_SECONDS = 10 -- well inside RankedStore.STALE_SECONDS (35 s)
 
 -- Ranked modes that can be matched right now.
 function PlatformRuntime.rankedModes(server: Server): { string }

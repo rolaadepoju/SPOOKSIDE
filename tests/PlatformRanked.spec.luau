@@ -69,7 +69,7 @@ return {
 		a.join(1) -- level 1
 		local refused = a.request(1, "ranked.queue", { modeId = "keep_the_pumpkin" })
 		Expect.equal(refused.code, "QUEUE_NOT_ELIGIBLE")
-		Expect.deepEqual(refused.data.failed, { "level", "tutorial", "casualMatches" })
+		Expect.deepEqual(refused.data.failed, { "level", "casualMatches" })
 		a.join(2, Fakes.rankedReady)
 		a.join(3, Fakes.rankedReady)
 		local invite = a.request(2, "party.invite", { targetUserId = 3 })
@@ -199,6 +199,11 @@ return {
 		PlatformRuntime.tick(a.server)
 		PlatformRuntime.tick(b.server)
 		Expect.equal(a.ctx.push.last(3, "teleportFailed").code, "TELEPORT_FAILED")
+		-- The client is told its queue is over (the searching panel resets).
+		local told = a.ctx.push.last(3, "queue")
+		Expect.equal(told.state, "idle")
+		Expect.equal(told.reason, "teleportFailed")
+		Expect.equal(a.server.queued[3], nil)
 		local match = server(shared, "match-1", "Match")
 		local state = MatchAdmission.identify(match.ctx, "psid-1", LIVE) :: MatchAdmission.State
 		for id = 1, 16 do
@@ -297,6 +302,83 @@ return {
 		Expect.equal(a.server.queued[1], nil)
 		Expect.equal(a.ctx.push.last(1, "queue").state, "idle")
 		Expect.truthy(a.request(1, "ranked.queue", { modeId = "keep_the_pumpkin" }).ok) -- can requeue at once
+	end,
+
+	["launch population: 4 players on two Hubs form a lobby only after fillAfterSeconds"] = function()
+		local shared = backend()
+		local a, b = server(shared, "hub-a"), server(shared, "hub-b")
+		for id = 1, 4 do
+			local hub = if id <= 2 then a else b
+			hub.join(id, Fakes.rankedReady)
+			Expect.truthy(hub.request(id, "ranked.queue", { modeId = "keep_the_pumpkin" }).ok)
+		end
+		local fill = LIVE.settings.ranked.fillAfterSeconds
+		local waited = 0
+		while waited + 10 < fill do
+			shared.clock.advance(10)
+			waited += 10
+			PlatformRuntime.tick(a.server)
+			PlatformRuntime.tick(b.server)
+		end
+		Expect.equal(#a.ctx.teleport.calls + #b.ctx.teleport.calls, 0, "too early for 4")
+		shared.clock.advance(fill - waited)
+		PlatformRuntime.tick(a.server)
+		PlatformRuntime.tick(b.server)
+		Expect.equal(#a.ctx.teleport.calls, 2)
+		Expect.equal(#b.ctx.teleport.calls, 2)
+		Expect.equal(shared.reservations.count, 1)
+	end,
+
+	["a waiting ticket keeps its dedupe key alive past the TTL"] = function()
+		local shared = backend()
+		local a, b = server(shared, "hub-a"), server(shared, "hub-b")
+		a.join(1, Fakes.rankedReady)
+		Expect.truthy(a.request(1, "ranked.queue", { modeId = "keep_the_pumpkin" }).ok)
+		for _ = 1, math.ceil((RankedStore.TICKET_TTL + 60) / 10) do
+			shared.clock.advance(10)
+			PlatformRuntime.tick(a.server)
+		end
+		Expect.truthy(a.server.queued[1] ~= nil, "still searching")
+		local _, index = shared.stores.rankedQueue.get("u:1")
+		Expect.truthy(index ~= nil, "dedupe key refreshed with the ticket")
+		b.join(1, Fakes.rankedReady)
+		Expect.equal(
+			b.request(1, "ranked.queue", { modeId = "keep_the_pumpkin" }).code,
+			"QUEUE_ALREADY_JOINED"
+		)
+		Expect.truthy(a.request(1, "ranked.cancel", {}).ok)
+	end,
+
+	["a stale ticket (home server gone) is never matched and is swept"] = function()
+		local shared = backend()
+		local dead, live = server(shared, "hub-dead"), server(shared, "hub-live")
+		for id = 1, 4 do
+			dead.join(id, Fakes.rankedReady)
+			Expect.truthy(dead.request(id, "ranked.queue", { modeId = "keep_the_pumpkin" }).ok)
+		end
+		-- hub-dead crashed: it never ticks again, so its tickets stop being refreshed.
+		shared.clock.advance(RankedStore.STALE_SECONDS + 1)
+		for id = 5, 8 do
+			live.join(id, Fakes.rankedReady)
+			Expect.truthy(live.request(id, "ranked.queue", { modeId = "keep_the_pumpkin" }).ok)
+		end
+		for _ = 1, math.ceil((LIVE.settings.ranked.fillAfterSeconds + 1) / 5) do
+			shared.clock.advance(5)
+			PlatformRuntime.tick(live.server)
+		end
+		Expect.equal(#live.ctx.teleport.calls, 4, "only the live players were matched")
+		for _, call in live.ctx.teleport.calls do
+			Expect.truthy(call.userIds[1] >= 5)
+		end
+		for id = 1, 4 do
+			local _, ticket = shared.stores.rankedQueue.get("t:" .. id)
+			local _, index = shared.stores.rankedQueue.get("u:" .. id)
+			Expect.equal(ticket, nil, "stale ticket swept")
+			Expect.equal(index, nil, "dedupe key freed")
+		end
+		-- The player rejoins another Hub and can queue at once.
+		live.join(1, Fakes.rankedReady)
+		Expect.truthy(live.request(1, "ranked.queue", { modeId = "keep_the_pumpkin" }).ok)
 	end,
 
 	["a team party that changes while queued is pulled from the shared queue"] = function()

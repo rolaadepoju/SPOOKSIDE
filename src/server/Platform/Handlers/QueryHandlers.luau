@@ -17,6 +17,7 @@ local ProfileCard = require(Shared.Meta.ProfileCard)
 local StatsViews = require(Shared.Meta.StatsViews)
 local PageCache = require(script.Parent.Parent.PageCache)
 local RankedEligibility = require(Shared.Routing.RankedEligibility)
+local RankedSummary = require(Shared.Ranked.RankedSummary)
 local PartyHandlers = require(script.Parent.PartyHandlers)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
 
@@ -61,7 +62,7 @@ function QueryHandlers.state(server: Server, userId: number): ErrorCodes.Result
 			level = eligibility.level,
 			casualMatches = eligibility.casualMatches,
 			rank = profile.Ranked.Rank,
-			rp = profile.Ranked.RP,
+			standing = RankedSummary.forProfile(profile, server.env.seasonId),
 			queued = server.queued[userId] ~= nil,
 		},
 		party = PartyHandlers.view(PartyRegistry.partyOf(server.parties, userId)),

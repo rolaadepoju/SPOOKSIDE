@@ -47,7 +47,7 @@ local SNAPSHOT_FIELDS = {
 	"attacks",
 	"matches",
 	"hours",
-	"rp",
+	"rating",
 }
 
 local function season()
@@ -495,7 +495,7 @@ function Scenarios.rewards(args: { [string]: any })
 	}
 end
 
--- A Ranked season over a population (real RP math), plus fixed-placement probes.
+-- A Ranked season over a population (real rating math), plus fixed-placement probes.
 function Scenarios.ranked(args: { [string]: any })
 	return {
 		season = RankedSim.season(args),

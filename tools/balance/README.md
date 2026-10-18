@@ -1,6 +1,6 @@
 # Balance simulator
 
-Headless, deterministic economy simulations that run the **real production modules** (profile schema, `MatchSettlement`, `ChallengeService`, Daily, Playtime, Premium, group, Battle Pass, Ranked eligibility and RP math, attack unlocks). Nothing here re-implements a reward formula: change `src/shared/Economy` (or any rule) and the simulations change with it. Canonical rules: [docs/architecture/ECONOMY.md](../../docs/architecture/ECONOMY.md).
+Headless, deterministic economy simulations that run the **real production modules** (profile schema, `MatchSettlement`, `ChallengeService`, Daily, Playtime, Premium, group, Battle Pass, Ranked eligibility and rating math, attack unlocks). Nothing here re-implements a reward formula: change `src/shared/Economy` (or any rule) and the simulations change with it. Canonical rules: [docs/architecture/ECONOMY.md](../../docs/architecture/ECONOMY.md).
 
 ## Commands
 
@@ -26,7 +26,7 @@ Needs `node` and the pinned `luau` CLI (`rokit install`). Output JSON goes to `t
 | `abuse` | AFK, minimum-motion, objective avoider, join sniper, reconnect, Custom, playtime idler, claim spammer vs a legitimate player |
 | `mastery` | Mastery and attack unlocks for main / explore / rotate on the launch roster and a hypothetical 12-monster roster |
 | `population` | a seeded population mix: P10/P25/P50/P75/P90 at day 1, 7, 30, 56 |
-| `ranked` | a Ranked season through the real RP math: tiers, skill correlation, volume effect, AFK probe, net RP by placement |
+| `ranked` | a Ranked season through the real rating math: tiers, rating spread, skill correlation, volume effect, AFK probe, delta by placement |
 | `content` | launch content planning targets vs the real catalogs |
 
 ## Layout

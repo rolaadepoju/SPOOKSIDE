@@ -43,7 +43,8 @@ return {
 		Expect.truthy(profile.MonsterMastery.werewolf.XP > 0)
 		Expect.truthy(profile.BattlePass.XP > 0)
 		Expect.equal(profile.BattlePass.SeasonId, "S1", "Pass XP belongs to the running season")
-		Expect.equal(profile.Ranked.RP, 0, "no RP in Casual")
+		Expect.equal(profile.Ranked.MMR, 1000, "no rating change in Casual")
+		Expect.equal(profile.Ranked.Matches, 0)
 		local passXp = profile.BattlePass.XP
 		local again =
 			MatchSettlement.settle(profile, casualWin(7), 7, PLAYER, nil, 2, { pass = PASS })
@@ -151,7 +152,7 @@ return {
 		)
 	end,
 
-	["ranked settles RP once, records Ranked stats and the RP in history"] = function()
+	["ranked settles the rating once, records Ranked stats and the delta in history"] = function()
 		local profile = ProfileSchema.default()
 		local entries = {}
 		for userId = 1, 16 do
@@ -163,17 +164,27 @@ return {
 		local result = frozen("Ranked", entries)
 		local summary = MatchSettlement.settle(profile, result, 1, PLAYER, RANKED_CTX, 1)
 		local line = summary.ranked :: MatchSettlement.RankedLine
-		Expect.truthy(line.total > 0, "a win gains RP")
-		Expect.equal(profile.Ranked.RP, line.total)
+		Expect.truthy(line.rated)
+		Expect.truthy(line.delta > 0, "a win gains rating")
+		Expect.equal(profile.Ranked.MMR, 1000 + line.delta)
+		Expect.equal(profile.Ranked.PlacementsPlayed, 1)
+		Expect.equal(profile.Ranked.Matches, 1)
+		Expect.equal(profile.Ranked.Wins, 1)
+		Expect.equal(profile.Ranked.TopFinishes, 1)
+		Expect.equal(profile.Ranked.Rank, "Unranked", "placements are not done")
+		Expect.equal(profile.Ranked.SeasonId, "S1")
 		Expect.deepEqual(summary.statsWritten, { "Career", "Ranked" })
-		Expect.equal(profile.MatchHistory[1].RPDelta, line.total)
-		MatchSettlement.settle(profile, result, 1, PLAYER, RANKED_CTX, 2)
-		Expect.equal(profile.Ranked.RP, line.total, "idempotent")
+		Expect.equal(profile.MatchHistory[1].RatingDelta, line.delta)
+		local again = MatchSettlement.settle(profile, result, 1, PLAYER, RANKED_CTX, 2)
+		Expect.equal(again.ranked, nil)
+		Expect.equal(profile.Ranked.MMR, 1000 + line.delta, "idempotent")
+		Expect.equal(profile.Ranked.Matches, 1, "counted once")
 	end,
 
-	["ranked AFK still pays the fare and cannot gain"] = function()
+	["ranked AFK cannot gain even when placed high"] = function()
 		local profile = ProfileSchema.default()
-		profile.Ranked.RP = 1300
+		profile.Ranked.MMR = 1750
+		profile.Ranked.PlacementsPlayed = 5
 		profile.Ranked.Rank = "Diamond II"
 		local entries =
 			{ Fixtures.entry(1, { score = 90, participation = "passive", participated = false }) }
@@ -183,7 +194,9 @@ return {
 		local summary =
 			MatchSettlement.settle(profile, frozen("Ranked", entries), 1, PLAYER, RANKED_CTX, 1)
 		local line = summary.ranked :: MatchSettlement.RankedLine
-		Expect.truthy(line.total <= 0)
+		Expect.truthy(line.rated)
+		Expect.equal(line.delta, 0, "first place, but never took part: no gain")
+		Expect.equal(profile.Ranked.MMR, 1750)
 		Expect.equal(profile.Wallet.Coins, 0, "no coins while passive")
 	end,
 

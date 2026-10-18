@@ -25,7 +25,7 @@ What the analytics pipeline really does today, so that no doc, dashboard or test
 | Hub and travel | `hub_entered`, `teleport_started`, `teleport_failed`, `match_joined`, `queue_joined`, `queue_left`, `queue_matched`, `custom_created` | `PlatformRuntime`, `TeleportCoordinator`, `MatchHandlers` |
 | Match | `loadout_saved`, `loadout_locked`, `match_started`, `match_completed`, `match_abandoned`, `player_match_result`, `match_settlement_routed` | `LoadoutHandlers`, `MatchService` |
 | Economy and progression | `match_rewards`, `economy_earned`, `economy_spent`, `level_up`, `mastery_level_up`, `battle_pass_progress`, `reward_claimed`, `reward_denied`, `attack_unlocked`, `challenge_completed`, `purchase_granted` | `EconomyAnalytics` via `PostMatch`, `RewardHandlers`, `ProgressHandlers`; `PurchaseEntitlements` |
-| Ranked | `ranked_rp_change`, `rank_changed` | `PlayerSettlement` |
+| Ranked | `ranked_rating_change`, `rank_changed` | `PlayerSettlement` |
 | **Declared, never emitted** | `session_exit`, `reconnect_attempt`, `reconnect_result`, `client_performance` | none |
 
 Seen in Studio tonight, on a Beginner round: `loadout_locked`, `tutorial_step`, `loadout_saved`, `match_started`, `match_completed`, `match_rewards`, `match_settlement_routed`, `player_match_result`.

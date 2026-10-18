@@ -87,7 +87,7 @@ Premium, group, promo and Battle Pass rewards are cosmetic or modest Coins/XP: n
 
 ## 9. Challenges and leaderboards
 
-Challenges count semantic events read from the frozen `MatchResult` (`ChallengeEvents.fromMatch`), never combat internals; Capture/Hoard counters arrive through `modeStats` (`captures`, `returns`, `banked`). Selection is a deterministic hash of period and user. Leaderboards: Career, Casual and Ranked boards never mix; Ranked boards are season-only (`lb:ranked_rp:season:S1`), so seasons never blend; Friends is a query-time filter. An abandon still updates current RP (a `set` board) but earns no other credit.
+Challenges count semantic events read from the frozen `MatchResult` (`ChallengeEvents.fromMatch`), never combat internals; Capture/Hoard counters arrive through `modeStats` (`captures`, `returns`, `banked`). Selection is a deterministic hash of period and user. Leaderboards: Career, Casual and Ranked boards never mix; Ranked boards are season-only (`lb:ranked_rating:season:S1`), so seasons never blend; Friends is a query-time filter. An abandon still updates the current Ranked rating (a `set` board, once placements are done) but earns no other credit.
 
 ## 10. Team-mode contracts (FUTURE gameplay)
 
@@ -95,7 +95,7 @@ Capture: 2 teams of 8, home pumpkins, steal/carry/drop/carrier-stop/return/captu
 
 ## 11. Analytics
 
-New events (additive): `tutorial_started`, `queue_left`, `match_joined` (`joinInProgress`, `partySize`), `match_abandoned`, `reconnect_attempt`, `reconnect_result`, `rank_changed`, `challenge_completed`, `custom_created`. Mapping of the product names: QueueEntered → `queue_joined`; QueueDuration → `waitSeconds` on `queue_matched`/`queue_left`; MonsterSelected/AttackSelected → `loadout_locked`; ModePlayed/MapPlayed → `match_completed`; Win/Placement/PossessionSeconds → `player_match_result`; RPChanged → `ranked_rp_change`; BattlePassTier → `battle_pass_progress`; PremiumRewardClaimed/GroupRewardClaimed → `reward_claimed` with source `premium`/`group`. `platform` is client-reported and used for breakdowns only. Economy balancing events (`match_rewards`, `economy_earned`, `economy_spent`, `level_up`, `mastery_level_up`, `attack_unlocked`, `reward_denied`): [[ECONOMY]] §14.
+New events (additive): `tutorial_started`, `queue_left`, `match_joined` (`joinInProgress`, `partySize`), `match_abandoned`, `reconnect_attempt`, `reconnect_result`, `rank_changed`, `challenge_completed`, `custom_created`. Mapping of the product names: QueueEntered → `queue_joined`; QueueDuration → `waitSeconds` on `queue_matched`/`queue_left`; MonsterSelected/AttackSelected → `loadout_locked`; ModePlayed/MapPlayed → `match_completed`; Win/Placement/PossessionSeconds → `player_match_result`; RatingChanged → `ranked_rating_change`; BattlePassTier → `battle_pass_progress`; PremiumRewardClaimed/GroupRewardClaimed → `reward_claimed` with source `premium`/`group`. `platform` is client-reported and used for breakdowns only. Economy balancing events (`match_rewards`, `economy_earned`, `economy_spent`, `level_up`, `mastery_level_up`, `attack_unlocked`, `reward_denied`): [[ECONOMY]] §14.
 
 ## 12. Live config defaults (TUNABLE)
 

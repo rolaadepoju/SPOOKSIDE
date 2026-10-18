@@ -31,7 +31,7 @@ Profiles use only `UpdateAsync` (atomic session checks), never `SetAsync`/`GetAs
 | Current Game portal | sorted map `GetRangeAsync` (items returned, 1 unit when empty) | **0 on a Hub since 2026-10-14**: the `HubPortal` refresh on the Hub tick was removed (the Hub hosts its own round, [[HUB_HOSTED_CASUAL]]) | was 6/min per Hub (`HubPortal.REFRESH_SECONDS = 10`); was hash-map `ListItemsAsync` until 2026-10-13 (below) |
 | Ranked lease | `UpdateAsync` | 30/min, **only on servers holding a queued ticket** | changed 2026-10-13 (below) |
 | Ranked queue list | sorted map `GetRangeAsync` | 30/min on the lease holder only | sorted map since 2026-10-13 |
-| Ranked assignment poll | `GetAsync` | 30/min per queued party leader | ticket refresh 1/min |
+| Ranked assignment poll | `GetAsync` | 30/min per queued party leader | ticket + dedupe-key refresh 6/min (stale after 35 s) |
 | Windowed leaderboards | sorted map `UpdateAsync` | per settled player | Casual ≤ 7 |
 | Customs, reconnect, parties | event-driven | on create/join/leave/travel | TTL'd |
 

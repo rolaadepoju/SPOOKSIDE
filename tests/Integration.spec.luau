@@ -155,15 +155,15 @@ return {
 		Expect.truthy((MatchResult.entryFor(result, 1) :: MatchResult.Entry).finished)
 
 		local context = { mmrByUser = {} }
-		local function rpAfter(userId: number): number
+		local function ratingAfter(userId: number): number
 			local profile = ProfileSchema.default()
-			profile.Ranked.RP = 500
+			profile.Ranked.MMR = 1000
 			MatchSettlement.settle(profile, result, userId, PLAYER, context, 400)
-			return profile.Ranked.RP - 500
+			return profile.Ranked.MMR - 1000
 		end
-		Expect.truthy(rpAfter(5) < 0, "no-show charged the abandon")
-		Expect.truthy(rpAfter(3) < 0, "leaver charged the abandon")
-		Expect.truthy(rpAfter(1) > 0, "winner gains")
+		Expect.truthy(ratingAfter(5) < 0, "no-show charged the abandon")
+		Expect.truthy(ratingAfter(3) < 0, "leaver charged the abandon")
+		Expect.truthy(ratingAfter(1) > 0, "winner gains")
 	end,
 
 	["post-match never pays or counts twice, including leaderboards"] = function()
@@ -204,7 +204,7 @@ return {
 			career = profile.CareerStats.Matches,
 			casual = profile.CasualStats.Matches,
 			ranked = profile.RankedStats and profile.RankedStats.Matches or 0,
-			rp = profile.Ranked.RP,
+			rating = profile.Ranked.MMR,
 			pass = profile.BattlePass.XP,
 			history = #profile.MatchHistory,
 		}
@@ -236,7 +236,7 @@ return {
 		Expect.equal(profile.Progression.Level, snapshot.level)
 		Expect.equal(profile.CareerStats.Matches, snapshot.career)
 		Expect.equal(profile.CasualStats.Matches, snapshot.casual)
-		Expect.equal(profile.Ranked.RP, snapshot.rp)
+		Expect.equal(profile.Ranked.MMR, snapshot.rating)
 		Expect.equal(profile.BattlePass.XP, snapshot.pass)
 		Expect.equal(#profile.MatchHistory, snapshot.history)
 		Expect.equal(next(profile.MonsterMastery), nil, "no Mastery")

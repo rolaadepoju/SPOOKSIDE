@@ -33,9 +33,9 @@ Ranges are PLAYTEST TARGETS. Cells show the median with the P10–P90 spread.
 | Playtime farmer (Hub idle with anti-AFK): XP/hour vs legitimate | ≤ 10% | 0% | ok |
 | Minimum-motion farmer: XP/hour vs legitimate | ≤ 50% | 30% | ok |
 | Join-in-progress sniper: XP/hour vs legitimate | ≤ 100% | 86% | ok |
-| Ranked: skill ↔ RP rank correlation (Spearman) | ≥ 0.6 | 0.83 | ok |
-| Ranked: AFK probe RP after a season | 0 | 0 | ok |
-| Nightmare: 1st / 2nd / 3rd / 9th / 16th net RP | ≥30 / >0 / >0 / <0 / <0 | 46 / 34 / 26 / -14 / -54 | ok |
+| Ranked: skill ↔ rating correlation (Spearman) | ≥ 0.6 | 0.98 | ok |
+| Ranked: AFK probe rating after a season | ≤ 1000 (start) | 30 | ok |
+| Even 16 lobby: 1st / 2nd / 9th / 16th rating delta | > 0 / > 0 / < 0 / < 0, 1st = −16th | 16 / 14 / -1 / -16 | ok |
 | Grinder unspent Coins at season end | ≤ 20,000 | 53071 | **FLAG** |
 
 ## Progression by archetype (56-day season, 24 players each)
@@ -103,7 +103,7 @@ Dailies on play days; weeklies for weeks with play.
 
 - **Daily (claim-next) over 8 weeks:** every day 3440 Coins + 2000 XP (430/week); half the days 1720 Coins; one day in four 860 Coins. Missing days only delays the sequence. One mid-pack genuine match pays 30 Coins, so a week of Dailies is worth about 14 matches.
 - **Playtime (active official match time):** 30 min session → 45 Coins (1.50/min); 60 min session → 85 Coins (1.42/min); 120 min session → 125 Coins (1.04/min); 240 min session → 175 Coins (0.73/min). Value per minute falls with session length and stops at the last milestone.
-- **Premium:** 150 Coins a month plus a 100 welcome; for a regular player that is about 1% of a month's Coins. No RP, no stat, no attack.
+- **Premium:** 150 Coins a month plus a 100 welcome; for a regular player that is about 1% of a month's Coins. No rating, no stat, no attack.
 - **Group:** 250 Coins once (founding reward), not a recurring faucet.
 
 ## Monster Mastery and attack unlocks by play style (regular player, 56 days)
@@ -119,39 +119,39 @@ Dailies on play days; weeklies for weeks with play.
 | Launch (4) | main | 11 (10–11) | 1 (1–1) | 3 (3–4) | never (16/16) | 14564 |
 | Launch (4) | rotate | 7 (7–8) | 4 (4–4) | 11 (9–16) | 11 (10–18) | 3439 |
 
-## Ranked (real RP math; 960 players, 7107 matches)
+## Ranked (real rating math; 960 players, 7133 matches)
 
-RP formula, ladder and Night Fare unchanged (LOCKED structure, TUNABLE numbers). Hidden skill drives results; lobbies group by hidden MMR with noise.
+Pairwise Elo-style FFA rating (RANKED_SYSTEM.md §3): K 64 in the 5 placements, 32 after, normalized by lobby size, clamped. Hidden skill drives results; lobbies group by rating with noise.
 
-- Final tiers: Bronze 9%, Silver 15%, Gold 25%, Platinum 24%, Diamond 17%, Master 7%, Nightmare 3%.
-- Skill ↔ RP rank correlation (Spearman): **0.83**.
-- Volume at average skill (deciles 4–7): fewest matches (54) → 652 RP; middle (100) → 876 RP; most (183) → 1080 RP. More matches still climb at average skill because the Night Fare only overtakes average placement points around Diamond: expected of a fare ladder, worth watching in telemetry.
-- AFK probe after 300 matches: Bronze III, 0 RP.
-- Top decile, matches to first reach: Diamond 31 (20–45); Master 46 (28–73), 13/96 never; Nightmare 73 (43–152), 63/96 never; Platinum 18 (13–26).
+- Final tiers: Unranked 0%, Bronze 18%, Silver 31%, Gold 31%, Platinum 16%, Diamond 3%, Haunted 0%, Crowned 0%.
+- Ratings: P10 791, P25 886, median 1006, P75 1114, P90 1216, top 1574. Mean rating stays 1000 (no inflation).
+- Skill ↔ rating correlation (Spearman): **0.98**.
+- Volume at average skill (deciles 4–7): fewest matches (55) → 1011; middle (99) → 1007; most (185) → 993. Volume alone does not climb.
+- AFK probe after 300 matches: Bronze I, rating 30.
+- Top decile, matches to first reach: Crowned 80 (80–80), 95/96 never; Diamond 55 (30–148), 55/96 never; Haunted 53 (53–53), 95/96 never; Platinum 16 (9–33).
 
-Net RP by placement (placement points − Night Fare, neutral performance and lobby):
+Rating delta by placement, even lobby after placements (1st … last):
 
-| Tier | 1st | 2nd | 3rd | 4th | 6th | 8th | 9th | 11th | 12th | 16th |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Diamond | 54 | 42 | 34 | 26 | 12 | 0 | -6 | -16 | -22 | -46 |
-| Master | 50 | 38 | 30 | 22 | 8 | -4 | -10 | -20 | -26 | -50 |
-| Nightmare | 46 | 34 | 26 | 18 | 4 | -8 | -14 | -24 | -30 | -54 |
-| Spookside Legend | 42 | 30 | 22 | 14 | 0 | -12 | -18 | -28 | -34 | -58 |
+| Lobby | Delta |
+| --- | --- |
+| 16 players | 16 / 14 / 12 / 10 / 7 / 5 / 3 / 1 / -1 / -3 / -5 / -7 / -10 / -12 / -14 / -16 |
+| 8 players | 16 / 11 / 7 / 2 / -2 / -7 / -11 / -16 |
+| 4 players | 16 / 5 / -5 / -16 |
 
-Median RP by skill decile:
+Median rating by skill decile:
 
-| Skill decile | RP | Tier | Matches |
+| Skill decile | Rating | Tier | Matches |
 | --- | --- | --- | --- |
-| 1 | 344 | Silver | 109 |
-| 2 | 463 | Silver | 106 |
-| 3 | 641 | Gold | 105 |
-| 4 | 711 | Gold | 99 |
-| 5 | 844 | Gold | 108 |
-| 6 | 945 | Platinum | 94 |
-| 7 | 1089 | Platinum | 97 |
-| 8 | 1189 | Platinum | 102 |
-| 9 | 1347 | Diamond | 90 |
-| 10 | 1672 | Master | 91 |
+| 1 | 730 | Bronze | 113 |
+| 2 | 837 | Bronze | 110 |
+| 3 | 881 | Silver | 104 |
+| 4 | 937 | Silver | 94 |
+| 5 | 979 | Silver | 110 |
+| 6 | 1021 | Gold | 96 |
+| 7 | 1070 | Gold | 97 |
+| 8 | 1111 | Gold | 97 |
+| 9 | 1170 | Platinum | 89 |
+| 10 | 1266 | Platinum | 95 |
 
 ## Match rewards by placement (4000 synthetic 16-player Casual matches)
 
@@ -207,7 +207,7 @@ A planning model (tools/balance/content/LaunchContent.luau), not a launch decisi
 | Category | Tag | Have / target | Why |
 | --- | --- | --- | --- |
 | Monsters (live) | REQUIRED_FOR_EA | 4 / 4 | the four launch monsters; the roster is not capped at four |
-| Starter attacks | REQUIRED_FOR_EA | 4 / 4 | one per launch monster, free, always viable |
+| Starter attacks | REQUIRED_FOR_EA | 10 / 4 | one per launch monster, free, always viable |
 | Alternative attacks (earned) | POST_EA | 0 / 4 | one early-band alternative per launch monster gives Mastery 4 a real payoff |
 | Modes (live) | REQUIRED_FOR_EA | 1 / 1 | Keep the Pumpkin (flagship); Capture and Hoard are planned |
 | Production maps (live) | REQUIRED_FOR_EA | 0 / 1 | the Crooked Suburb; greybox maps are dev-only and never offered |

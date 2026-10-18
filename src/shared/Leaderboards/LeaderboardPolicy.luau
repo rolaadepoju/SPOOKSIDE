@@ -12,6 +12,7 @@ local Eligibility = require(Shared.Match.Eligibility)
 local MatchResult = require(Shared.Match.MatchResult)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local ProgressionPolicy = require(Shared.Meta.ProgressionPolicy)
+local RankedMath = require(Shared.Ranked.RankedMath)
 local RewardClaim = require(Shared.Entitlements.RewardClaim)
 local LeaderboardCatalog = require(script.Parent.LeaderboardCatalog)
 
@@ -88,7 +89,7 @@ local function statValue(
 	elseif stat == "Level" then
 		return profile.Progression.Level
 	end
-	return profile.Ranked.RP
+	return profile.Ranked.MMR
 end
 
 -- What the caller knows about this settlement beyond the result. `levelChanged = false` means the
@@ -97,7 +98,7 @@ end
 export type Options = { levelChanged: boolean? }
 
 -- The writes for one player's settled match. `grants` is the settlement's Eligibility result and
--- `profile` the player's profile after settlement (for set-boards: level, RP).
+-- `profile` the player's profile after settlement (for set-boards: level, rating).
 function LeaderboardPolicy.contributions(
 	result: MatchResult.Result,
 	userId: number,
@@ -116,11 +117,14 @@ function LeaderboardPolicy.contributions(
 		return writes
 	end
 	for _, def in LeaderboardCatalog.BOARDS do
-		-- Current RP is shown even after an abandon (the board must reflect the loss); every
+		-- The current rating is shown even after an abandon (the board must reflect the loss),
+		-- but only once placements are done (an Unranked player has no rank to show); every
 		-- other board needs full leaderboard credit for this match.
-		local isRankedRp = def.stat == "RP"
-		if isRankedRp then
-			if not (result.matchType == "Ranked" and grants.rp) then
+		if def.stat == "Rating" then
+			if
+				not (result.matchType == "Ranked" and grants.rp)
+				or profile.Ranked.PlacementsPlayed < RankedMath.CONFIG.PLACEMENTS
+			then
 				continue
 			end
 		elseif not grants.leaderboards or not ecosystemAllowed(def, result.matchType, grants) then

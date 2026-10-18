@@ -85,8 +85,8 @@ Details: [[PLACE_AND_MATCH_ARCHITECTURE]], [[MODES_AND_MATCH_FLOW]].
 
 - Unlock target Level 10 (plus tutorial and a minimum of official Casual matches, TUNABLE). No Robux shortcut.
 - Ranked Keep the Pumpkin is **solo queue**. Team Ranked modes may allow parties.
-- RP = placement + objective contribution + personal impact + lobby adjustment − rank entry tax (Night Fare) − penalties. Placement stays the strongest part. Contribution is capped.
-- Bronze III … Diamond I, Master, Nightmare, Spookside Legend.
+- A hidden rating moves by a pairwise Elo-style update over final placement only (abandon = last; AFK cannot gain; normalized by lobby size). 5 placement matches, then the rank is derived from the rating.
+- Unranked, then Bronze I … Diamond III (I lowest), Haunted, Crowned (owner-locked 2026-10-18).
 
 Details: [[RANKED_SYSTEM]].
 

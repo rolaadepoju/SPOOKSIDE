@@ -165,23 +165,23 @@ Config validation: ${config.problems.length === 0 ? "clean" : config.problems.jo
 	}
 	const season = ranked.season;
 	targets.push([
-		"Ranked: skill ↔ RP rank correlation (Spearman)",
+		"Ranked: skill ↔ rating correlation (Spearman)",
 		"≥ 0.6",
 		fmt(season.spearman, 2),
 		check(flags, "Ranked correlation", season.spearman, (v) => v >= 0.6, "rank follows skill too weakly"),
 	]);
 	targets.push([
-		"Ranked: AFK probe RP after a season",
-		"0",
-		fmt(season.afkProbe.rp),
-		check(flags, "Ranked AFK", season.afkProbe.rp, (v) => v <= 0, "an AFK player gained RP"),
+		"Ranked: AFK probe rating after a season",
+		"≤ 1000 (start)",
+		fmt(season.afkProbe.rating),
+		check(flags, "Ranked AFK", season.afkProbe.rating, (v) => v <= 1000, "an AFK player gained rating"),
 	]);
-	const nightmare = season.placementTable["Nightmare"];
+	const even = season.placementTable["16"];
 	targets.push([
-		"Nightmare: 1st / 2nd / 3rd / 9th / 16th net RP",
-		"≥30 / >0 / >0 / <0 / <0",
-		`${nightmare[0]} / ${nightmare[1]} / ${nightmare[2]} / ${nightmare[8]} / ${nightmare[15]}`,
-		check(flags, "Night Fare shape", nightmare, (v) => v[0] >= 30 && v[1] > v[2] && v[2] > 0 && v[8] < 0 && v[15] < 0, "the locked placement shape broke at Nightmare"),
+		"Even 16 lobby: 1st / 2nd / 9th / 16th rating delta",
+		"> 0 / > 0 / < 0 / < 0, 1st = −16th",
+		`${even[0]} / ${even[1]} / ${even[8]} / ${even[15]}`,
+		check(flags, "Pairwise shape", even, (v) => v[0] > v[1] && v[1] > 0 && v[8] < 0 && v[15] < 0 && v[0] === -v[15], "the pairwise placement shape broke"),
 	]);
 	const grinderBalance = p50(A("grinder").final.coinsBalance);
 	targets.push([
@@ -281,7 +281,7 @@ ${table(["Archetype", "Easy daily", "Normal daily", "Hard daily", "Weekly"], cro
 - **Playtime (active official match time):** ${Object.entries(meta.playtime)
 		.map(([mins, v]) => `${mins} min session → ${fmt(v.coins)} Coins (${fmt(v.coinsPerSessionMinute, 2)}/min)`)
 		.join("; ")}. Value per minute falls with session length and stops at the last milestone.
-- **Premium:** ${fmt(meta.premium.monthlyCoins)} Coins a month plus a ${fmt(meta.premium.welcomeCoins)} welcome; for a regular player that is about ${fmt((100 * meta.premium.monthlyCoins) / (p50(A("regular").final.coinsEarned) / 2))}% of a month's Coins. No RP, no stat, no attack.
+- **Premium:** ${fmt(meta.premium.monthlyCoins)} Coins a month plus a ${fmt(meta.premium.welcomeCoins)} welcome; for a regular player that is about ${fmt((100 * meta.premium.monthlyCoins) / (p50(A("regular").final.coinsEarned) / 2))}% of a month's Coins. No rating, no stat, no attack.
 - **Group:** ${fmt(meta.groupOneTimeCoins)} Coins once (founding reward), not a recurring faucet.
 `);
 
@@ -299,31 +299,33 @@ ${table(["Roster", "Style", "Best Mastery", "Monsters with an alternative", "1st
 `);
 
 	// Ranked -------------------------------------------------------------------------------------
-	const tiers = ["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Master", "Nightmare"];
+	const tiers = ["Unranked", "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Haunted", "Crowned"];
 	const finalTiers = tiers.map((t) => `${t} ${fmt((100 * (season.finalTiers[t] || 0)) / season.players)}%`).join(", ");
-	const placeRows = ["Diamond", "Master", "Nightmare", "Spookside Legend"].map((t) => [t, ...[1, 2, 3, 4, 6, 8, 9, 11, 12, 16].map((p) => fmt(season.placementTable[t][p - 1]))]);
-	const decileRows = season.deciles.map((d) => [`${d.decile}`, fmt(p50(d.rp)), tiers[Math.round(p50(d.tier)) - 1] || "n/a", fmt(p50(d.matches))]);
+	const placeRows = ["16", "8", "4"].map((n) => [`${n} players`, season.placementTable[n].map((v) => fmt(v)).join(" / ")]);
+	const decileRows = season.deciles.map((d) => [`${d.decile}`, fmt(p50(d.rating)), tiers[Math.round(p50(d.tier))] || "n/a", fmt(p50(d.matches))]);
 	const vol = season.volumeAtAverageSkill;
-	out.push(`## Ranked (real RP math; ${season.players} players, ${season.matches} matches)
+	const ratings = season.ratings;
+	out.push(`## Ranked (real rating math; ${season.players} players, ${season.matches} matches)
 
-RP formula, ladder and Night Fare unchanged (LOCKED structure, TUNABLE numbers). Hidden skill drives results; lobbies group by hidden MMR with noise.
+Pairwise Elo-style FFA rating (RANKED_SYSTEM.md §3): K 64 in the 5 placements, 32 after, normalized by lobby size, clamped. Hidden skill drives results; lobbies group by rating with noise.
 
 - Final tiers: ${finalTiers}.
-- Skill ↔ RP rank correlation (Spearman): **${fmt(season.spearman, 2)}**.
-- Volume at average skill (deciles 4–7): fewest matches (${fmt(p50(vol.low.matches))}) → ${fmt(p50(vol.low.rp))} RP; middle (${fmt(p50(vol.mid.matches))}) → ${fmt(p50(vol.mid.rp))} RP; most (${fmt(p50(vol.high.matches))}) → ${fmt(p50(vol.high.rp))} RP. More matches still climb at average skill because the Night Fare only overtakes average placement points around Diamond: expected of a fare ladder, worth watching in telemetry.
-- AFK probe after ${fmt(season.afkProbe.matches)} matches: ${season.afkProbe.rank}, ${fmt(season.afkProbe.rp)} RP.
+- Ratings: P10 ${fmt(ratings.p10)}, P25 ${fmt(ratings.p25)}, median ${fmt(ratings.p50)}, P75 ${fmt(ratings.p75)}, P90 ${fmt(ratings.p90)}, top ${fmt(ratings.max)}. Mean rating stays ${fmt(season.drift[season.drift.length - 1].meanRating)} (no inflation).
+- Skill ↔ rating correlation (Spearman): **${fmt(season.spearman, 2)}**.
+- Volume at average skill (deciles 4–7): fewest matches (${fmt(p50(vol.low.matches))}) → ${fmt(p50(vol.low.rating))}; middle (${fmt(p50(vol.mid.matches))}) → ${fmt(p50(vol.mid.rating))}; most (${fmt(p50(vol.high.matches))}) → ${fmt(p50(vol.high.rating))}. Volume alone does not climb.
+- AFK probe after ${fmt(season.afkProbe.matches)} matches: ${season.afkProbe.rank}, rating ${fmt(season.afkProbe.rating)}.
 - Top decile, matches to first reach: ${Object.entries(season.topDecileMatchesToTier)
-		.filter(([t]) => ["Platinum", "Diamond", "Master", "Nightmare"].includes(t))
+		.filter(([t]) => ["Platinum", "Diamond", "Haunted", "Crowned"].includes(t))
 		.map(([t, s]) => `${t} ${spread(s)}`)
 		.join("; ")}.
 
-Net RP by placement (placement points − Night Fare, neutral performance and lobby):
+Rating delta by placement, even lobby after placements (1st … last):
 
-${table(["Tier", "1st", "2nd", "3rd", "4th", "6th", "8th", "9th", "11th", "12th", "16th"], placeRows)}
+${table(["Lobby", "Delta"], placeRows)}
 
-Median RP by skill decile:
+Median rating by skill decile:
 
-${table(["Skill decile", "RP", "Tier", "Matches"], decileRows)}
+${table(["Skill decile", "Rating", "Tier", "Matches"], decileRows)}
 `);
 
 	// Match rewards ------------------------------------------------------------------------------

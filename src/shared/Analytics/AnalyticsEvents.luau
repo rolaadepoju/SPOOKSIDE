@@ -50,7 +50,7 @@ local EVENTS: { [string]: Contract } = {
 			possession = "number",
 			participation = "string",
 		},
-		optional = { rpDelta = "number", platform = "string" },
+		optional = { ratingDelta = "number", platform = "string" },
 	},
 	loadout_saved = { fields = { userId = "number", monster = "string", attack = "string" } },
 	-- A launch monster unlocked (Meta/MonsterRoster): source "starter", "level2"…"level5", once each.
@@ -70,8 +70,16 @@ local EVENTS: { [string]: Contract } = {
 	loadout_locked = {
 		fields = { matchId = "string", userId = "number", monster = "string", attack = "string" },
 	},
-	ranked_rp_change = {
-		fields = { userId = "number", seasonId = "string", rpDelta = "number", rank = "string" },
+	-- One rated Ranked result applied to a profile (Ranked/RankedMath): the hidden rating delta and
+	-- the visible rank after it ("Unranked" during placements).
+	ranked_rating_change = {
+		fields = {
+			userId = "number",
+			seasonId = "string",
+			ratingDelta = "number",
+			rank = "string",
+			placements = "number",
+		},
 	},
 	reward_claimed = { fields = { userId = "number", key = "string", source = "string" } },
 	battle_pass_progress = { fields = { userId = "number", seasonId = "string", tier = "number" } },

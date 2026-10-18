@@ -13,6 +13,7 @@ local Milestones = require(Shared.Meta.Milestones)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local PromoRewards = require(Shared.Entitlements.PromoRewards)
+local SeasonCatalog = require(Shared.Seasons.SeasonCatalog)
 local ReportPolicy = require(Shared.Moderation.ReportPolicy)
 local FeedbackPolicy = require(script.Parent.FeedbackPolicy)
 local CasualStore = require(script.Parent.CasualStore)
@@ -83,9 +84,11 @@ export type Server = {
 
 local PlatformServer = {}
 
-function PlatformServer.defaultEnvironment(): Environment
+-- `now` (server wall time): the Ranked season running then (Seasons/SeasonCatalog), so Ranked
+-- matches are queued and settled under it. Without `now` there is no season (specs).
+function PlatformServer.defaultEnvironment(now: number?): Environment
 	return {
-		seasonId = nil,
+		seasonId = if now then SeasonCatalog.rankedSeasonAt(SeasonCatalog.SEASONS, now) else nil,
 		currentPass = nil,
 		campaigns = {},
 		products = {},
@@ -108,7 +111,7 @@ function PlatformServer.new(
 		ctx = ctx,
 		role = role,
 		live = live,
-		env = env or PlatformServer.defaultEnvironment(),
+		env = env or PlatformServer.defaultEnvironment(ctx.clock.now()),
 		limiter = RateLimiter.new(),
 		coordinator = TeleportCoordinator.new(ctx),
 		membership = MembershipService.new(ctx),
@@ -153,6 +156,9 @@ function PlatformServer.new(
 		end
 		RankedStore.releasePlayer(ctx, userId)
 		server.queued[userId] = nil
+		-- The ticket is spent (the lobby went on without them, excused: no result, no penalty).
+		-- The player is told and is free to queue again at once.
+		ctx.push.send(userId, "queue", { state = "idle", reason = "teleportFailed" })
 		ctx.push.send(userId, "teleportFailed", { code = "TELEPORT_FAILED" })
 	end)
 	for _, purpose in { "reconnect", "toHub", "graduation", "results", "toBeginner", "toTutorial" } do

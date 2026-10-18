@@ -132,7 +132,7 @@ export type Snapshot = {
 	passTier: number,
 	attacks: number,
 	rank: string,
-	rp: number,
+	rating: number,
 }
 
 export type History = {
@@ -260,7 +260,7 @@ function PlayerSim.run(archetype: any, opts: Options): History
 			passTier = if pass then BattlePass.progress(profile, pass).tier else 0,
 			attacks = attacks,
 			rank = profile.Ranked.Rank,
-			rp = profile.Ranked.RP,
+			rating = profile.Ranked.MMR,
 		}
 	end
 
@@ -495,7 +495,7 @@ function PlayerSim.run(archetype: any, opts: Options): History
 		if archetype.behaviour == "reconnect" then
 			local before = profile.Progression.LifetimeXP
 				+ profile.Wallet.Coins
-				+ profile.Ranked.RP
+				+ profile.Ranked.MMR
 				+ profile.PlaytimeRewards.Seconds
 				+ profile.BattlePass.XP
 			local again = MatchSettlement.settle(
@@ -511,7 +511,7 @@ function PlayerSim.run(archetype: any, opts: Options): History
 			PlaytimeRewards.creditMatch(profile, result, focalEntry, again.grants, settleAt + 5)
 			local after = profile.Progression.LifetimeXP
 				+ profile.Wallet.Coins
-				+ profile.Ranked.RP
+				+ profile.Ranked.MMR
 				+ profile.PlaytimeRewards.Seconds
 				+ profile.BattlePass.XP
 			if after ~= before then

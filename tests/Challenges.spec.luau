@@ -50,6 +50,13 @@ local function match(matchType: string, id: string, overrides: { [string]: any }
 	}, { matchId = id }))
 end
 
+-- A Ranked player past their placements (the rating board shows placed players only).
+local function placedProfile()
+	local profile = ProfileSchema.default()
+	profile.Ranked.PlacementsPlayed = 5
+	return profile
+end
+
 local function grantsFor(result: MatchResult.Result)
 	return Eligibility.evaluate(
 		result,
@@ -163,13 +170,7 @@ return {
 		local function boards(result: MatchResult.Result)
 			local set: { [string]: boolean } = {}
 			for _, write in
-				LeaderboardPolicy.contributions(
-					result,
-					1,
-					grantsFor(result),
-					ProfileSchema.default(),
-					NOW
-				)
+				LeaderboardPolicy.contributions(result, 1, grantsFor(result), placedProfile(), NOW)
 			do
 				set[write.boardId] = true
 			end
@@ -180,11 +181,11 @@ return {
 		Expect.truthy(casual.casual_wins)
 		Expect.truthy(casual.casual_mode_wins)
 		Expect.falsy(casual.ranked_wins)
-		Expect.falsy(casual.ranked_rp)
+		Expect.falsy(casual.ranked_rating)
 		local ranked = boards(match("Ranked", "m-ranked-02"))
 		Expect.truthy(ranked.career_wins)
 		Expect.truthy(ranked.ranked_wins)
-		Expect.truthy(ranked.ranked_rp)
+		Expect.truthy(ranked.ranked_rating)
 		Expect.falsy(ranked.casual_wins)
 	end,
 
@@ -217,17 +218,17 @@ return {
 		Expect.deepEqual(keysFor(s2, "ranked_wins"), { "lb:ranked_wins:season:S2" })
 		Expect.equal(
 			LeaderboardPolicy.queryKey(
-				{ boardId = "ranked_rp", window = "allTime", scope = "global" },
+				{ boardId = "ranked_rating", window = "allTime", scope = "global" },
 				NOW
 			),
 			nil
 		)
 		Expect.equal(
 			LeaderboardPolicy.queryKey(
-				{ boardId = "ranked_rp", window = "season", scope = "friends", seasonId = "S1" },
+				{ boardId = "ranked_rating", window = "season", scope = "friends", seasonId = "S1" },
 				NOW
 			),
-			"lb:ranked_rp:season:S1"
+			"lb:ranked_rating:season:S1"
 		)
 		Expect.equal(
 			LeaderboardPolicy.queryKey({
@@ -240,14 +241,21 @@ return {
 		)
 	end,
 
-	["leaderboards: an abandon still updates current RP but earns no other credit"] = function()
+	["leaderboards: an abandon still updates the current rating but earns no other credit"] = function()
 		local result = match("Ranked", "m-ranked-05", { score = 45, finished = false })
-		local profile = ProfileSchema.default()
+		local profile = placedProfile()
 		MatchSettlement.settle(profile, result, 1, PLAYER, { mmrByUser = {} }, NOW)
 		local writes = LeaderboardPolicy.contributions(result, 1, grantsFor(result), profile, NOW)
 		Expect.equal(#writes, 1)
-		Expect.equal(writes[1].boardId, "ranked_rp")
+		Expect.equal(writes[1].boardId, "ranked_rating")
 		Expect.equal(writes[1].aggregate, "set")
+		Expect.equal(writes[1].value, profile.Ranked.MMR)
+		-- Unranked (placements not done): the rating board is not written at all.
+		local unplaced = ProfileSchema.default()
+		Expect.equal(
+			#LeaderboardPolicy.contributions(result, 1, grantsFor(result), unplaced, NOW),
+			0
+		)
 	end,
 
 	["forced drops are Werewolf-only; recoveries count for every monster (D-07)"] = function()

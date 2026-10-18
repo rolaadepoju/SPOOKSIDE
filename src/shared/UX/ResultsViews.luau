@@ -1,6 +1,6 @@
 --!strict
 -- View models for the results pillar (PRESENTATION_ARCHITECTURE, SCREEN_STATE_CONTRACTS): Top 3,
--- full scoreboard, reward breakdown and Ranked RP lines, built from the FROZEN match result and
+-- full scoreboard, reward breakdown and the Ranked rating line, built from the FROZEN match result and
 -- the settlement summary. Pure and presentation-only: nothing here grants or decides anything,
 -- and gameplay never waits on these screens. Missing data degrades to a simpler view instead of
 -- failing (no cosmetics → default pose; no rewards → "no progress" panel).
@@ -9,6 +9,7 @@ local Shared = script.Parent.Parent
 local MatchResult = require(Shared.Match.MatchResult)
 local MatchSettlement = require(Shared.Profile.MatchSettlement)
 local Progression = require(Shared.Profile.Progression)
+local RankedMath = require(Shared.Ranked.RankedMath)
 
 export type PodiumSlot = {
 	placement: number,
@@ -36,7 +37,7 @@ export type RewardSequence = {
 	official: boolean, -- false: show the "Customs don't award progress" panel
 	lines: { RewardLine },
 	ranked: MatchSettlement.RankedLine?,
-	rankChanged: "promoted" | "demoted" | nil,
+	rankChanged: RankedMath.Change?,
 	withheld: { string }, -- plain reasons (abandoned, insufficient participation)
 }
 
@@ -100,9 +101,10 @@ function ResultsViews.rewards(summary: MatchSettlement.Summary): RewardSequence
 		end
 	end
 	local ranked = summary.ranked
-	local changed: "promoted" | "demoted" | nil = nil
-	if ranked and ranked.oldRank ~= ranked.newRank then
-		changed = if ranked.total > 0 then "promoted" else "demoted"
+	-- The ladder decides the moment (RankedMath.change), never the sign of the delta alone.
+	local changed: RankedMath.Change? = nil
+	if ranked then
+		changed = ranked.change
 	end
 	return {
 		official = summary.grants.official,
@@ -149,7 +151,7 @@ export type PlayerResult = {
 	lines: { RewardLine },
 	withheld: { string },
 	ranked: MatchSettlement.RankedLine?,
-	rankChanged: ("promoted" | "demoted")?,
+	rankChanged: RankedMath.Change?,
 	levelFrom: number?,
 	levelTo: number?,
 	graduationReached: boolean?,

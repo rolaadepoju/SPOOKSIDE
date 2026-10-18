@@ -17,32 +17,32 @@ return {
 	["season rollover archives the old season once and soft-resets"] = function()
 		local profile = ProfileSchema.default()
 		profile.Ranked.SeasonId = "S1"
-		profile.Ranked.RP = 1650
-		profile.Ranked.Rank = "Master"
-		profile.Ranked.PeakRank = "Master"
-		profile.Ranked.MMR = 1400
-		profile.Ranked.PlacementsPlayed = 40
+		profile.Ranked.Rank = "Haunted"
+		profile.Ranked.PeakRank = "Haunted"
+		profile.Ranked.MMR = 2000
+		profile.Ranked.PlacementsPlayed = 5
+		profile.Ranked.Matches = 40
+		profile.Ranked.Wins = 9
+		profile.Ranked.TopFinishes = 20
 		Expect.truthy(RankedSeasonRollover.rollover(profile, "S2"))
 		Expect.falsy(RankedSeasonRollover.rollover(profile, "S2")) -- idempotent
 		local ranked = profile.Ranked
 		Expect.equal(ranked.SeasonId, "S2")
-		Expect.equal(ranked.RP, 825)
-		Expect.equal(ranked.MMR, 1300)
-		Expect.equal(ranked.PlacementsPlayed, 0)
-		Expect.equal(ranked.PeakRank, ranked.Rank)
+		Expect.equal(ranked.MMR, 1750, "compressed toward 1000 (75% of the distance kept)")
+		Expect.equal(ranked.PlacementsPlayed, 0, "new placements every season")
+		Expect.equal(ranked.Rank, "Unranked")
+		Expect.equal(ranked.PeakRank, "Unranked")
+		Expect.equal(ranked.Matches, 0)
+		Expect.equal(ranked.Wins, 0)
+		Expect.equal(ranked.TopFinishes, 0)
 		local record = RankedSeasonRollover.history(profile, "S1") :: any
-		Expect.equal(record.PeakRank, "Master")
-		Expect.equal(record.FinalRP, 1650)
-		-- A brand-new player has nothing to archive.
+		Expect.equal(record.PeakRank, "Haunted")
+		Expect.equal(record.FinalRating, 2000)
+		-- A brand-new player has nothing to archive and keeps the start rating.
 		local fresh = ProfileSchema.default()
 		RankedSeasonRollover.rollover(fresh, "S2")
 		Expect.equal(#fresh.Ranked.History, 0)
-		-- Carried RP is capped.
-		local legend = ProfileSchema.default()
-		legend.Ranked.SeasonId = "S1"
-		legend.Ranked.RP = 9000
-		RankedSeasonRollover.rollover(legend, "S2")
-		Expect.equal(legend.Ranked.RP, RankedSeasonRollover.CONFIG.RP_CAP)
+		Expect.equal(fresh.Ranked.MMR, 1000)
 	end,
 
 	["Capture: time up with a leader wins; a tie goes to sudden death; next capture wins"] = function()
@@ -94,17 +94,19 @@ return {
 		local profile = hub.join(1, function(p)
 			Fakes.rankedReady(p)
 			p.Ranked.SeasonId = "S1"
-			p.Ranked.RP = 400
+			p.Ranked.MMR = 1400
+			p.Ranked.PlacementsPlayed = 5
 			p.BattlePass.SeasonId = "S1"
 			p.BattlePass.XP = 999
 		end)
 		PlatformRuntime.route(hub.server, 1)
 		Expect.equal(profile.Ranked.SeasonId, "S2")
-		Expect.equal(profile.Ranked.RP, 200)
+		Expect.equal(profile.Ranked.MMR, 1300)
+		Expect.equal(profile.Ranked.PlacementsPlayed, 0)
 		Expect.equal(profile.BattlePass.SeasonId, "S2")
 		Expect.equal(profile.BattlePass.XP, 0)
 		PlatformRuntime.route(hub.server, 1)
-		Expect.equal(profile.Ranked.RP, 200)
+		Expect.equal(profile.Ranked.MMR, 1300, "applied once")
 		Expect.equal(#profile.Ranked.History, 1)
 	end,
 }

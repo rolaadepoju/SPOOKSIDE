@@ -50,9 +50,18 @@ return {
 	["cross-field rules fall back to defaults"] = function()
 		local config, problems =
 			LiveConfig.resolve(nil, { ["ranked.lobbyMin"] = 12, ["ranked.lobbyMax"] = 10 }, nil)
-		Expect.equal(config.settings.ranked.lobbyMin, 8)
+		Expect.equal(config.settings.ranked.lobbyMin, 4)
+		Expect.equal(config.settings.ranked.lobbyTarget, 8)
 		Expect.equal(config.settings.ranked.lobbyMax, 16)
 		Expect.equal(#problems, 1)
+		local timed, timing = LiveConfig.resolve(
+			nil,
+			{ ["ranked.targetAfterSeconds"] = 90, ["ranked.fillAfterSeconds"] = 30 },
+			nil
+		)
+		Expect.equal(timed.settings.ranked.targetAfterSeconds, 20)
+		Expect.equal(timed.settings.ranked.fillAfterSeconds, 50)
+		Expect.equal(#timing, 1)
 	end,
 
 	["the client view carries only presentation-safe settings"] = function()

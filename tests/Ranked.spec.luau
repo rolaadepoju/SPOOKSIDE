@@ -1,247 +1,380 @@
 --!strict
+-- The Ranked rating and ladder (Ranked/RankedMath, docs/architecture/RANKED_SYSTEM.md): the
+-- ladder mapping, placements, the pairwise Elo-style delta (symmetry, lobby-size normalization,
+-- clamp, AFK, abandon), exactly-once settlement and the v5 profile migration.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage.Shared
 local Expect = require(script.Parent.Expect)
-local RankedMath = require(ReplicatedStorage.Shared.Ranked.RankedMath)
-
-local function net(placement: number, tier: string): number
-	return RankedMath.compute({
-		placement = placement,
-		lobbySize = 16,
-		tier = tier,
-		performance = 0,
-		lobbyAdjustment = 0,
-		participated = true,
-		abandoned = false,
-	}).total
-end
-
-local Contribution = require(ReplicatedStorage.Shared.Ranked.Contribution)
 local Fixtures = require(script.Parent.Fixtures)
+local MatchResult = require(Shared.Match.MatchResult)
+local MatchSettlement = require(Shared.Profile.MatchSettlement)
+local ProfileMigrations = require(Shared.Profile.ProfileMigrations)
+local ProfileSchema = require(Shared.Profile.ProfileSchema)
+local RankedMath = require(Shared.Ranked.RankedMath)
+local RankedSummary = require(Shared.Ranked.RankedSummary)
 
--- A 16-player lobby of average contributors, with entry #1 replaced by `custom`.
-local function lobbyWith(custom: { [string]: any }): { any }
-	local lobby = {}
-	for userId = 1, 16 do
-		local stats = if userId == 1
-			then custom
-			else { score = 10, possession = 10, steals = 1, forcedDrops = 1, recoveries = 1 }
-		table.insert(lobby, Fixtures.entry(userId, stats))
+local CONFIG = RankedMath.CONFIG
+local PLAYER = { level = 20, graduated = true }
+
+-- A lobby of `n` seats at `rating`, placed 1..n in seat order.
+local function lobby(n: number, rating: number?): { RankedMath.Seat }
+	local seats = {}
+	for i = 1, n do
+		table.insert(seats, {
+			userId = i,
+			rating = rating or 1000,
+			placement = i,
+			abandoned = false,
+			participated = true,
+		})
 	end
-	return lobby
+	return seats
 end
 
-local function rp(
-	placement: number,
-	tier: string,
-	contribution: Contribution.Breakdown,
-	lobby: number?
-)
-	return RankedMath.compute({
-		placement = placement,
-		lobbySize = 16,
-		tier = tier,
-		performance = contribution.objective + contribution.impact,
-		lobbyAdjustment = lobby or 0,
-		participated = true,
-		abandoned = false,
-	}).total
+local function deltaOf(seats: { RankedMath.Seat }, index: number, played: number?): number
+	return RankedMath.outcome(seats[index], seats, played or CONFIG.PLACEMENTS).delta
 end
 
-local STRONG = {
-	score = 30,
-	possession = 30,
-	steals = 4,
-	forcedDrops = 4,
-	recoveries = 2,
-	modeStats = { impacts = 3 },
-}
-local WEAK = { score = 2, possession = 2, steals = 0, forcedDrops = 0, recoveries = 0 }
+-- A frozen Ranked result: `n` players, user `i` places i-th by score.
+local function rankedResult(n: number, matchId: string, overrides: { [number]: any }?)
+	local entries = {}
+	for userId = 1, n do
+		local stats: { [string]: any } = { score = 100 - userId, possession = 50 - userId }
+		for key, value in (overrides and overrides[userId]) or {} do
+			stats[key] = value
+		end
+		table.insert(entries, Fixtures.entry(userId, stats))
+	end
+	return MatchResult.freeze(Fixtures.result("Ranked", entries, { matchId = matchId }))
+end
 
 return {
-	["A: 3rd place with strong contribution clearly gains"] = function()
-		local lobby = lobbyWith(STRONG)
-		local c = Contribution.compute(lobby[1], lobby)
-		Expect.truthy(c.objective > 0 and c.impact > 0)
-		Expect.truthy(rp(3, "Gold", c) >= net(3, "Gold") + 8, "strong 3rd " .. rp(3, "Gold", c))
-	end,
-
-	["B: 3rd place with weak contribution still gains, but less"] = function()
-		local lobby = lobbyWith(WEAK)
-		local weak = Contribution.compute(lobby[1], lobby)
-		local strongLobby = lobbyWith(STRONG)
-		local strong = Contribution.compute(strongLobby[1], strongLobby)
-		Expect.truthy(rp(3, "Gold", weak) > 0, "placement still respected")
-		Expect.truthy(rp(3, "Gold", weak) < rp(3, "Gold", strong))
-		Expect.truthy(rp(3, "Gold", weak) > rp(4, "Gold", strong) - 20, "placement stays dominant")
-	end,
-
-	["C: a Nightmare win stays strongly positive even with average contribution"] = function()
-		local lobby =
-			lobbyWith({ score = 10, possession = 10, steals = 1, forcedDrops = 1, recoveries = 1 })
-		local c = Contribution.compute(lobby[1], lobby)
-		Expect.equal(c.objective, 0)
-		Expect.truthy(rp(1, "Nightmare", c) >= 40)
-	end,
-
-	["D: bottom placement loses even with a great contribution"] = function()
-		local lobby = lobbyWith(STRONG)
-		local c = Contribution.compute(lobby[1], lobby)
-		Expect.truthy(rp(16, "Silver", c) < 0)
-		Expect.truthy(rp(16, "Nightmare", c) < -30)
-	end,
-
-	["E: AFK and passive players cannot farm positive RP"] = function()
-		local lobby = lobbyWith({ score = 0, possession = 0 })
-		local c = Contribution.compute(lobby[1], lobby)
-		Expect.truthy(c.objective < 0, "doing nothing is below average")
-		local passiveWin = RankedMath.compute({
-			placement = 1,
-			lobbySize = 16,
-			tier = "Bronze",
-			performance = c.objective + c.impact,
-			lobbyAdjustment = 10,
-			participated = false,
-			abandoned = false,
-		})
-		Expect.truthy(passiveWin.total <= 0)
-	end,
-
-	["F: the same placement in a stronger lobby earns a little more"] = function()
-		local weaker, stronger = {}, {}
-		for _ = 1, 15 do
-			table.insert(weaker, 900)
-			table.insert(stronger, 1300)
+	["the ladder is Bronze I .. Diamond III, then Haunted and Crowned, in that order"] = function()
+		local names = {}
+		for _, rung in RankedMath.LADDER do
+			table.insert(names, rung.name)
 		end
-		local inWeak = Contribution.lobbyAdjustment(1100, weaker, 4)
-		local inStrong = Contribution.lobbyAdjustment(1100, stronger, 4)
-		Expect.truthy(inStrong > inWeak, string.format("%d vs %d", inStrong, inWeak))
-		Expect.truthy(math.abs(inStrong) <= Contribution.CONFIG.LOBBY_CAP)
+		Expect.deepEqual(names, {
+			"Bronze I",
+			"Bronze II",
+			"Bronze III",
+			"Silver I",
+			"Silver II",
+			"Silver III",
+			"Gold I",
+			"Gold II",
+			"Gold III",
+			"Platinum I",
+			"Platinum II",
+			"Platinum III",
+			"Diamond I",
+			"Diamond II",
+			"Diamond III",
+			"Haunted",
+			"Crowned",
+		})
+		for _, old in { "Master", "Nightmare", "Spookside Legend" } do
+			Expect.equal(RankedMath.rankOrder(old), 0, old .. " is not a rank")
+		end
+	end,
+
+	["ladder mapping: fixed thresholds, division I lowest, bands at the top"] = function()
+		Expect.equal(RankedMath.rankFor(0), "Bronze I")
+		Expect.equal(RankedMath.rankFor(749), "Bronze I")
+		Expect.equal(RankedMath.rankFor(750), "Bronze II")
+		Expect.equal(RankedMath.rankFor(849), "Bronze III")
+		Expect.equal(RankedMath.rankFor(850), "Silver I")
+		Expect.equal(RankedMath.rankFor(999), "Silver III")
+		Expect.equal(RankedMath.rankFor(1000), "Gold I", "the start rating sits at Gold I")
+		Expect.equal(RankedMath.rankFor(1149), "Gold III")
+		Expect.equal(RankedMath.rankFor(1150), "Platinum I")
+		Expect.equal(RankedMath.rankFor(1300), "Diamond I")
+		Expect.equal(RankedMath.rankFor(1449), "Diamond III")
+		Expect.equal(RankedMath.rankFor(1450), "Haunted")
+		Expect.equal(RankedMath.rankFor(1549), "Haunted")
+		Expect.equal(RankedMath.rankFor(1550), "Crowned")
+		Expect.equal(RankedMath.rankFor(5000), "Crowned")
+		Expect.truthy(RankedMath.rankOrder("Gold II") > RankedMath.rankOrder("Gold I"))
+		Expect.truthy(RankedMath.rankOrder("Silver I") > RankedMath.rankOrder("Bronze III"))
+		Expect.truthy(RankedMath.rankOrder("Crowned") > RankedMath.rankOrder("Haunted"))
+		Expect.equal(RankedMath.tierOf("Platinum II"), "Platinum")
+		Expect.equal(RankedMath.tierOf("Unranked"), "Unranked")
+		-- Monotonic: a higher rating is never a lower rank.
+		local last = 0
+		for rating = 0, 2600, 7 do
+			local order = RankedMath.rankOrder(RankedMath.rankFor(rating))
+			Expect.truthy(order >= last)
+			last = order
+		end
+	end,
+
+	["division progress counts points into the current division"] = function()
+		local p = RankedMath.progress(1062)
+		Expect.equal(p.into, 12, "12 points into Gold II")
+		Expect.equal(p.span, CONFIG.DIVISION)
+		Expect.equal(RankedMath.progress(1450).span, 100, "Haunted is a 100-point band")
+		Expect.equal(RankedMath.progress(2500).fraction, 1, "Crowned is open-ended")
+		Expect.equal(RankedMath.progress(120).span, CONFIG.DIVISION, "Bronze I below its floor")
+	end,
+
+	["profile defaults agree with RankedMath"] = function()
+		local ranked = ProfileSchema.newRanked()
+		Expect.equal(ranked.MMR, CONFIG.START_RATING)
+		Expect.equal(ranked.Rank, CONFIG.UNRANKED)
+		Expect.equal(ranked.PeakRank, CONFIG.UNRANKED)
+		Expect.equal(ranked.PlacementsPlayed, 0)
+	end,
+
+	["Unranked until 5 placements, then the rank comes from the rating"] = function()
+		for played = 0, CONFIG.PLACEMENTS - 1 do
+			Expect.equal(RankedMath.visibleRank(1210, played), "Unranked")
+		end
+		Expect.equal(RankedMath.visibleRank(1210, CONFIG.PLACEMENTS), "Platinum II")
+		Expect.equal(RankedMath.change("Unranked", "Gold I"), "placed")
+		Expect.equal(RankedMath.change("Gold I", "Gold II"), "promoted")
+		Expect.equal(RankedMath.change("Silver I", "Bronze III"), "demoted")
+		Expect.equal(RankedMath.change("Gold I", "Gold I"), nil)
+	end,
+
+	["placements use the larger K and the wider clamp"] = function()
+		local seats = lobby(8)
+		Expect.equal(RankedMath.kFor(0), CONFIG.K_PLACEMENT)
+		Expect.equal(RankedMath.kFor(CONFIG.PLACEMENTS - 1), CONFIG.K_PLACEMENT)
+		Expect.equal(RankedMath.kFor(CONFIG.PLACEMENTS), CONFIG.K)
+		-- Winning an even lobby: K * (N-1 - (N-1)/2) / (N-1) = K / 2.
+		Expect.equal(deltaOf(seats, 1, 0), CONFIG.K_PLACEMENT // 2)
+		Expect.equal(deltaOf(seats, 1), CONFIG.K // 2)
+	end,
+
+	["pairwise delta is symmetric: an even lobby sums to (about) zero"] = function()
+		for _, n in { 4, 7, 16 } do
+			local seats = lobby(n)
+			local sum = 0
+			for i = 1, n do
+				sum += deltaOf(seats, i)
+			end
+			Expect.truthy(math.abs(sum) <= n // 2, "rounding only, n=" .. n)
+			Expect.equal(deltaOf(seats, 1), -deltaOf(seats, n), "first and last mirror")
+		end
+	end,
+
+	["placement order decides: higher finish never earns less"] = function()
+		local seats = lobby(16)
+		for i = 2, 16 do
+			Expect.truthy(deltaOf(seats, i - 1) >= deltaOf(seats, i))
+		end
+		Expect.truthy(deltaOf(seats, 1) > 0 and deltaOf(seats, 16) < 0)
+	end,
+
+	["lobby size is normalized: winning 4 or 16 even players is worth the same"] = function()
+		Expect.equal(deltaOf(lobby(4), 1), deltaOf(lobby(16), 1))
+		Expect.equal(deltaOf(lobby(4), 4), deltaOf(lobby(16), 16))
+	end,
+
+	["an upset pays more than an expected win"] = function()
+		local seats = lobby(8)
+		seats[1].rating = 800 -- the weakest player wins
+		local upset = deltaOf(seats, 1)
+		seats[1].rating = 1200 -- the strongest player wins
+		local expected = deltaOf(seats, 1)
+		Expect.truthy(upset > expected and expected > 0)
+	end,
+
+	["the per-match delta is clamped"] = function()
+		local seats = lobby(16, 2400)
+		seats[1].rating = 200 -- a huge upset
+		Expect.equal(deltaOf(seats, 1), CONFIG.MAX_DELTA)
+		Expect.equal(deltaOf(seats, 1, 0), CONFIG.MAX_DELTA_PLACEMENT)
+		local fall = lobby(16, 200)
+		fall[16].rating = 2400
+		Expect.equal(deltaOf(fall, 16), -CONFIG.MAX_DELTA)
+	end,
+
+	["an AFK / non-participant can lose but never gain"] = function()
+		local seats = lobby(8)
+		seats[1].participated = false
+		Expect.equal(deltaOf(seats, 1), 0, "first place without taking part")
+		seats[8].participated = false
+		Expect.truthy(deltaOf(seats, 8) < 0, "still loses at the bottom")
+	end,
+
+	["an abandon counts as last place whatever its placement field"] = function()
+		local seats = lobby(8)
+		seats[1].abandoned = true -- placement 1, but left
+		local left = deltaOf(seats, 1)
+		Expect.equal(left, deltaOf(lobby(8), 8), "same as finishing last")
+		-- Two leavers tie each other and sit below every finisher.
+		seats[2].abandoned = true
+		Expect.equal(RankedMath.actual(seats[1], seats[2]), 0.5)
+		Expect.equal(RankedMath.actual(seats[3], seats[1]), 1)
+	end,
+
+	["below the minimum lobby the match is unrated"] = function()
+		local seats = lobby(CONFIG.MIN_LOBBY - 1)
+		local outcome = RankedMath.outcome(seats[1], seats, 0)
+		Expect.falsy(outcome.rated)
+		Expect.equal(outcome.reason, "smallLobby")
+		Expect.equal(outcome.delta, 0)
+		Expect.truthy(RankedMath.outcome(lobby(4)[1], lobby(4), 0).rated)
+	end,
+
+	["raw Pumpkin score does not move the rating, only placement does"] = function()
+		local a = ProfileSchema.default()
+		local b = ProfileSchema.default()
+		local ctx = { mmrByUser = {} }
+		local low = rankedResult(8, "m-score-low")
+		local high = rankedResult(8, "m-score-high", { [1] = { score = 400, possession = 300 } })
+		MatchSettlement.settle(a, low, 1, PLAYER, ctx, 1)
+		MatchSettlement.settle(b, high, 1, PLAYER, ctx, 1)
+		Expect.equal(a.Ranked.MMR, b.Ranked.MMR)
+	end,
+
+	["settlement: 5 placements reveal the rank; exactly once per match id"] = function()
+		local profile = ProfileSchema.default()
+		local ctx = { mmrByUser = {} }
+		for i = 1, CONFIG.PLACEMENTS do
+			local result = rankedResult(8, "m-placement-" .. i)
+			local line = (
+				MatchSettlement.settle(profile, result, 1, PLAYER, ctx, i).ranked :: any
+			) :: MatchSettlement.RankedLine
+			Expect.truthy(line.inPlacements)
+			Expect.equal(line.placementsPlayed, i)
+			if i < CONFIG.PLACEMENTS then
+				Expect.equal(line.newRank, "Unranked")
+			else
+				Expect.equal(line.change, "placed")
+				Expect.equal(line.newRank, RankedMath.rankFor(profile.Ranked.MMR))
+			end
+			-- A retried settlement of the same match never applies twice.
+			local before = profile.Ranked.MMR
+			Expect.equal(
+				MatchSettlement.settle(profile, result, 1, PLAYER, ctx, i + 100).ranked,
+				nil
+			)
+			Expect.equal(profile.Ranked.MMR, before)
+		end
 		Expect.truthy(
-			Contribution.mmrDelta(1100, stronger, 4) > Contribution.mmrDelta(1100, weaker, 4)
+			profile.Ranked.MMR > 1000 + CONFIG.K_PLACEMENT,
+			"five wins at K 64 climb fast"
 		)
+		Expect.equal(profile.Ranked.PlacementsPlayed, CONFIG.PLACEMENTS)
+		Expect.equal(profile.Ranked.Matches, CONFIG.PLACEMENTS)
+		Expect.equal(profile.Ranked.Wins, CONFIG.PLACEMENTS)
+		Expect.equal(profile.Ranked.PeakRank, profile.Ranked.Rank)
+		-- After placements the normal K applies.
+		local line = (
+			MatchSettlement.settle(
+				profile,
+				rankedResult(8, "m-after-placements"),
+				1,
+				PLAYER,
+				ctx,
+				9
+			).ranked :: any
+		) :: MatchSettlement.RankedLine
+		Expect.falsy(line.inPlacements)
+		Expect.truthy(line.delta <= CONFIG.MAX_DELTA)
 	end,
 
-	["raw attack spam and pickups do not raise contribution"] = function()
-		local lobby = lobbyWith({
-			score = 10,
-			possession = 10,
-			steals = 1,
-			forcedDrops = 1,
-			recoveries = 1,
-			grabs = 200,
-		})
-		local c = Contribution.compute(lobby[1], lobby)
-		Expect.equal(c.objective, 0, "grabs are not an input")
+	["settlement: a small lobby is unrated and does not count as a placement"] = function()
+		local profile = ProfileSchema.default()
+		local summary = MatchSettlement.settle(
+			profile,
+			rankedResult(3, "m-small-lobby"),
+			1,
+			PLAYER,
+			{ mmrByUser = {} },
+			1
+		)
+		local line = summary.ranked :: MatchSettlement.RankedLine
+		Expect.falsy(line.rated)
+		Expect.equal(line.delta, 0)
+		Expect.equal(profile.Ranked.PlacementsPlayed, 0)
+		Expect.equal(profile.Ranked.Matches, 0)
+		Expect.equal(profile.Ranked.MMR, 1000)
 	end,
 
-	["contribution is capped"] = function()
-		local lobby = lobbyWith({
-			score = 1e6,
-			possession = 1e6,
-			steals = 1e6,
-			forcedDrops = 1e6,
-			recoveries = 1e6,
-			modeStats = { impacts = 1e6 },
-		})
-		local c = Contribution.compute(lobby[1], lobby)
-		Expect.truthy(c.objective <= Contribution.CONFIG.OBJECTIVE_CAP)
-		Expect.truthy(c.impact <= Contribution.CONFIG.IMPACT_CAP)
+	["settlement: every seat is judged against the frozen lobby snapshot"] = function()
+		local ctx = { mmrByUser = {} :: { [number]: number } }
+		for userId = 1, 8 do
+			ctx.mmrByUser[userId] = 1000 + userId * 50
+		end
+		local result = rankedResult(8, "m-snapshot")
+		local total = 0
+		for userId = 1, 8 do
+			local profile = ProfileSchema.default()
+			profile.Ranked.MMR = ctx.mmrByUser[userId]
+			profile.Ranked.PlacementsPlayed = CONFIG.PLACEMENTS
+			local line = (
+				MatchSettlement.settle(profile, result, userId, PLAYER, ctx, 1).ranked :: any
+			) :: MatchSettlement.RankedLine
+			total += line.delta
+		end
+		Expect.truthy(math.abs(total) <= 4, "zero-sum up to rounding")
 	end,
 
-	["rank helpers order the ladder"] = function()
-		Expect.equal(RankedMath.tierOf("Gold II"), "Gold")
-		Expect.equal(RankedMath.tierOf("Spookside Legend"), "Spookside Legend")
-		Expect.truthy(RankedMath.rankOrder("Silver III") > RankedMath.rankOrder("Bronze I"))
-		Expect.truthy(RankedMath.rankOrder("Gold I") > RankedMath.rankOrder("Gold III"))
-		Expect.truthy(RankedMath.rankOrder("Master") > RankedMath.rankOrder("Diamond I"))
-	end,
-
-	["HARD RULE: at every tier a win is strong and the top three clearly gain"] = function()
-		for _, tier in RankedMath.CONFIG.TIERS do
-			local first, second, third = net(1, tier.name), net(2, tier.name), net(3, tier.name)
-			Expect.truthy(first >= 30, tier.name .. " 1st net " .. first)
-			Expect.truthy(second > third and third > 0, tier.name .. " 2nd/3rd")
-			Expect.truthy(net(16, tier.name) < 0, tier.name .. " last place must lose RP")
+	["the Hub summary never carries the raw rating"] = function()
+		local profile = ProfileSchema.default()
+		profile.Ranked.MMR = 1234
+		profile.Ranked.PlacementsPlayed = 2
+		local unplaced = RankedSummary.forProfile(profile, "S1")
+		Expect.equal(unplaced.rank, "Unranked")
+		Expect.equal(unplaced.progress, nil)
+		Expect.equal(unplaced.seasonName, "Haunted Harvest")
+		profile.Ranked.PlacementsPlayed = 5
+		local placed = RankedSummary.forProfile(profile, "S1")
+		Expect.equal(placed.rank, "Platinum II")
+		Expect.equal(placed.nextRank, "Platinum III")
+		Expect.equal((placed.progress :: any).into, 34)
+		for _, value in placed :: any do
+			Expect.truthy(value ~= 1234, "no raw rating in the summary")
 		end
 	end,
 
-	["high ranks: 4th-6th may gain, mid-pack is dangerous, bottom is painful"] = function()
-		Expect.truthy(net(6, "Nightmare") > 0)
-		Expect.truthy(net(8, "Nightmare") < 0)
-		Expect.truthy(net(16, "Nightmare") <= -50)
-	end,
-
-	["placement stays the strongest component"] = function()
-		local cap = RankedMath.CONFIG.PERFORMANCE_CAP + RankedMath.CONFIG.LOBBY_CAP
-		local swing = RankedMath.placementPoints(1, 16) - RankedMath.placementPoints(16, 16)
-		Expect.truthy(swing > 2 * cap, "placement swing must dominate capped extras")
-	end,
-
-	["same placement, different performance, different RP (capped)"] = function()
-		local base = {
-			placement = 4,
-			lobbySize = 16,
-			tier = "Gold",
-			performance = 6,
-			lobbyAdjustment = 0,
-			participated = true,
-			abandoned = false,
+	["migration v5: RP is removed, the rating kept, the rank re-derived"] = function()
+		local v4 = ProfileSchema.default() :: any
+		v4.Version = 4
+		v4.Ranked = {
+			SeasonId = nil,
+			MMR = 1333,
+			RP = 640,
+			Rank = "Gold III",
+			PlacementsPlayed = 22,
+			PeakRank = "Platinum III",
+			History = { { SeasonId = "S0", PeakRank = "Master", FinalRP = 1700 } },
 		}
-		local a = RankedMath.compute(base).total
-		base.performance = 999
-		local b = RankedMath.compute(base)
-		Expect.truthy(b.total > a)
-		Expect.equal(b.performance, RankedMath.CONFIG.PERFORMANCE_CAP)
-	end,
-
-	["no participation means no positive RP, the fare still applies"] = function()
-		local breakdown = RankedMath.compute({
-			placement = 1,
-			lobbySize = 16,
-			tier = "Diamond",
-			performance = 0,
-			lobbyAdjustment = 0,
-			participated = false,
-			abandoned = false,
-		})
-		Expect.equal(breakdown.total, 0)
-		local low = RankedMath.compute({
-			placement = 14,
-			lobbySize = 16,
-			tier = "Diamond",
-			performance = 0,
-			lobbyAdjustment = 0,
-			participated = false,
-			abandoned = false,
-		})
-		Expect.equal(low.total, -18 - 16)
-	end,
-
-	["abandoning takes the worst placement plus a penalty"] = function()
-		local breakdown = RankedMath.compute({
-			placement = 1,
-			lobbySize = 12,
-			tier = "Silver",
-			performance = 15,
-			lobbyAdjustment = 10,
-			participated = true,
-			abandoned = true,
-		})
-		Expect.equal(breakdown.total, -30 - 4 - RankedMath.CONFIG.ABANDON_PENALTY)
-	end,
-
-	["small lobbies map onto the 16-slot curve by relative position"] = function()
-		Expect.equal(RankedMath.placementPoints(1, 8), 70)
-		Expect.equal(RankedMath.placementPoints(8, 8), -30)
-		Expect.truthy(RankedMath.placementPoints(4, 8) > RankedMath.placementPoints(5, 8))
-	end,
-
-	["rank names follow the ladder"] = function()
-		Expect.equal(RankedMath.rankFor(0), "Bronze III")
-		Expect.equal(RankedMath.rankFor(250), "Bronze I")
-		Expect.equal(RankedMath.rankFor(300), "Silver III")
-		Expect.equal(RankedMath.rankFor(1499), "Diamond I")
-		Expect.equal(RankedMath.rankFor(1700), "Master")
-		Expect.equal(RankedMath.rankFor(5000), "Nightmare")
+		v4.RankedStats.Matches = 22
+		v4.RankedStats.Wins = 3
+		v4.RankedStats.Top3 = 9
+		v4.MatchHistory = { { MatchId = "m1", MatchType = "Ranked", RPDelta = 18 } }
+		local loaded = ProfileMigrations.load(v4)
+		local ranked = loaded.profile.Ranked :: any
+		Expect.equal(loaded.profile.Version, ProfileSchema.VERSION)
+		Expect.equal(ranked.RP, nil)
+		Expect.equal(ranked.MMR, 1333)
+		Expect.equal(ranked.PlacementsPlayed, CONFIG.PLACEMENTS)
+		Expect.equal(ranked.Rank, "Diamond I")
+		Expect.equal(ranked.PeakRank, "Diamond I")
+		Expect.equal(ranked.Matches, 22)
+		Expect.equal(ranked.Wins, 3)
+		Expect.equal(ranked.TopFinishes, 9)
+		Expect.equal(ranked.History[1].FinalRating, 1333)
+		Expect.equal(ranked.History[1].FinalRP, nil)
+		Expect.equal((loaded.profile.MatchHistory[1] :: any).RPDelta, nil)
+		Expect.deepEqual(ProfileMigrations.shapeProblems(loaded.profile :: any), {})
+		-- A player who had not finished placements stays Unranked.
+		local fresh = ProfileSchema.default() :: any
+		fresh.Version = 4
+		fresh.Ranked = {
+			MMR = 1000,
+			RP = 0,
+			Rank = "Bronze III",
+			PlacementsPlayed = 2,
+			PeakRank = "Bronze III",
+			History = {},
+		}
+		local migrated = ProfileMigrations.load(fresh).profile.Ranked
+		Expect.equal(migrated.Rank, "Unranked")
+		Expect.equal(migrated.PlacementsPlayed, 2)
 	end,
 }

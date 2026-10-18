@@ -104,7 +104,8 @@ function ProfileCard.public(
 	}
 end
 
--- The owner's own card: the public card plus wallet, XP and RP (never MMR or ledger data).
+-- The owner's own card: the public card plus wallet, XP and Ranked placement progress (never the
+-- raw rating or ledger data).
 function ProfileCard.self(
 	profile: ProfileSchema.Profile,
 	catalog: CosmeticCatalog.Catalog
@@ -112,7 +113,7 @@ function ProfileCard.self(
 	local card: { [string]: any } = ProfileCard.public(profile, catalog) :: any
 	card.coins = profile.Wallet.Coins
 	card.xp = profile.Progression.XP
-	card.rp = profile.Ranked.RP
+	card.placementsPlayed = profile.Ranked.PlacementsPlayed
 	card.owned = CosmeticInventory.owned(profile, catalog)
 	return card
 end

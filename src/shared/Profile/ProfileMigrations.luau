@@ -6,6 +6,7 @@
 --
 -- Migration n turns a version n-1 profile into version n. Migrations are pure and tested.
 
+local RankedMath = require(script.Parent.Parent.Ranked.RankedMath)
 local ProfileSchema = require(script.Parent.ProfileSchema)
 
 type Raw = { [string]: any }
@@ -68,6 +69,59 @@ local MIGRATIONS: { (Raw) -> Raw } = {
 			end
 		end
 		old.Store = store
+		return old
+	end,
+	-- Version 5 replaces the RP / Night Fare Ranked model with the rating ladder (RANKED_SYSTEM.md).
+	-- The hidden MMR becomes THE rating and is kept as is. RP is removed. The rank is re-derived
+	-- from the rating on the new ladder (Unranked until 5 placements; the old PlacementsPlayed
+	-- counted every Ranked match, so it carries over, capped at 5). The old ladder's names do not
+	-- map onto the new one, so the peak restarts at the re-derived rank. This season's counters
+	-- start from the lifetime RankedStats (no Ranked season ever ran before v5). History records
+	-- keep their season and peak (display only) and take the current rating as their final one.
+	-- Match history's RPDelta is renamed RatingDelta (old RP deltas are dropped: not ratings).
+	[5] = function(old: Raw): Raw
+		local ranked = if typeof(old.Ranked) == "table" then old.Ranked else {}
+		local mmr = if typeof(ranked.MMR) == "number" and ranked.MMR == ranked.MMR
+			then math.floor(ranked.MMR)
+			else 1000
+		local played = if typeof(ranked.PlacementsPlayed) == "number"
+			then math.clamp(math.floor(ranked.PlacementsPlayed), 0, RankedMath.CONFIG.PLACEMENTS)
+			else 0
+		local stats = if typeof(old.RankedStats) == "table" then old.RankedStats else {}
+		local function count(value: any): number
+			return if typeof(value) == "number" and value >= 0 then math.floor(value) else 0
+		end
+		local history = {}
+		for _, record in (if typeof(ranked.History) == "table" then ranked.History else {}) do
+			if typeof(record) == "table" and typeof(record.SeasonId) == "string" then
+				table.insert(history, {
+					SeasonId = record.SeasonId,
+					PeakRank = if typeof(record.PeakRank) == "string"
+						then record.PeakRank
+						else RankedMath.CONFIG.UNRANKED,
+					FinalRating = mmr,
+				})
+			end
+		end
+		local rank = RankedMath.visibleRank(mmr, played)
+		old.Ranked = {
+			SeasonId = if typeof(ranked.SeasonId) == "string" then ranked.SeasonId else nil,
+			MMR = mmr,
+			Rank = rank,
+			PlacementsPlayed = played,
+			Matches = count(stats.Matches),
+			Wins = count(stats.Wins),
+			TopFinishes = count(stats.Top3),
+			PeakRank = rank,
+			History = history,
+		}
+		if typeof(old.MatchHistory) == "table" then
+			for _, entry in old.MatchHistory do
+				if typeof(entry) == "table" then
+					entry.RPDelta = nil
+				end
+			end
+		end
 		return old
 	end,
 }

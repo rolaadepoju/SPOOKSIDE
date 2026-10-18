@@ -72,7 +72,7 @@ local function worth(profile: any): { [string]: any }
 		pass = profile.BattlePass.XP,
 		passFree = count(profile.BattlePass.ClaimedFree),
 		passPremium = profile.BattlePass.Premium,
-		rp = profile.Ranked.RP,
+		placements = profile.Ranked.PlacementsPlayed,
 		mmr = profile.Ranked.MMR,
 		attacks = count(profile.Inventory.Attacks),
 		cosmetics = count(profile.Inventory.Cosmetics),

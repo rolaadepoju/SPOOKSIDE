@@ -69,7 +69,7 @@ return {
 				score = 45,
 				possession = 45,
 				participation = "active",
-				rpDelta = 40,
+				ratingDelta = 40,
 			}),
 			{}
 		)

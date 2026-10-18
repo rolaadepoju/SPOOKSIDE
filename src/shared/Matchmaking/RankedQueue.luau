@@ -8,7 +8,7 @@
 --     → RankedRoster (expected players, load timeout, countdown) → match → results
 --     → PLAY AGAIN (playAgainRequest → enqueue) | RETURN TO HUB
 --
--- RP math is not here (Ranked/RankedMath, Ranked/Contribution).
+-- Rating math is not here (Ranked/RankedMath). `mmr` on a ticket is the hidden Ranked rating.
 
 local Shared = script.Parent.Parent
 local LiveConfig = require(Shared.Flags.LiveConfig)
@@ -189,9 +189,10 @@ local function queuedTickets(queue: Queue, modeId: string): { RankedQueueEntry }
 end
 
 -- Groups queued tickets into lobbies. The oldest waiting ticket anchors each lobby; others join
--- when both tickets' windows accept the MMR gap, closest MMR first. A full lobby forms at once; a
--- smaller one (≥ lobbyMin) only after the anchor waited `fillAfterSeconds`. Formed tickets are
--- marked matched and leave the queue.
+-- when both tickets' windows accept the rating gap, closest rating first. A full lobby forms at
+-- once; one of at least `lobbyTarget` once the anchor waited `targetAfterSeconds`; any of at
+-- least `lobbyMin` once it waited `fillAfterSeconds` (the launch population is small: a lobby
+-- never waits for 8). Formed tickets are marked matched and leave the queue.
 function RankedQueue.formMatches(
 	queue: Queue,
 	modeId: string,
@@ -240,7 +241,7 @@ function RankedQueue.formMatches(
 			end
 		end
 		local waited = now - anchor.enqueuedAt
-		if seats == lobbyMax or (seats >= rules.lobbyMin and waited >= rules.fillAfterSeconds) then
+		if RankedQueue.ready(seats, waited, lobbyMax, config) then
 			local players = {}
 			local mmrTotal = 0
 			for _, ticket in chosen do
@@ -263,6 +264,23 @@ function RankedQueue.formMatches(
 		end
 	end
 	return formed
+end
+
+-- Whether a lobby of `seats` whose anchor waited `waited` seconds may form now.
+function RankedQueue.ready(
+	seats: number,
+	waited: number,
+	lobbyMax: number,
+	config: LiveConfig.Config
+): boolean
+	local rules = config.settings.ranked
+	if seats >= lobbyMax then
+		return true
+	end
+	if seats >= math.min(rules.lobbyTarget, lobbyMax) and waited >= rules.targetAfterSeconds then
+		return true
+	end
+	return seats >= rules.lobbyMin and waited >= rules.fillAfterSeconds
 end
 
 -- The reserved Match server's config. `matchId` comes from the server (HttpService GUID), never

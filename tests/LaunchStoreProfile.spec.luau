@@ -29,8 +29,8 @@ end
 
 return {
 	["schema is v4 and a new profile carries an empty Store"] = function()
-		Expect.equal(ProfileSchema.VERSION, 4)
-		Expect.equal(ProfileMigrations.COUNT, 4)
+		Expect.truthy(ProfileSchema.VERSION >= 4)
+		Expect.equal(ProfileMigrations.COUNT, ProfileSchema.VERSION)
 		local profile = ProfileSchema.default()
 		Expect.deepEqual(profile.Store, {
 			Equipped = {},
@@ -58,7 +58,7 @@ return {
 		local loaded = ProfileMigrations.load(old)
 		local profile: any = loaded.profile
 		Expect.equal(loaded.migratedFrom, 3)
-		Expect.equal(profile.Version, 4)
+		Expect.equal(profile.Version, ProfileSchema.VERSION)
 		Expect.equal(profile.Wallet.Coins, 777)
 		Expect.equal(profile.Progression.Level, 6)
 		Expect.deepEqual(keys(profile.Inventory.Monsters), sorted(LEGACY))
@@ -78,7 +78,7 @@ return {
 			} :: { any }
 		do
 			local profile: any = ProfileMigrations.load(raw).profile
-			Expect.equal(profile.Version, 4)
+			Expect.equal(profile.Version, ProfileSchema.VERSION)
 			Expect.equal(profile.Wallet.Coins, 40)
 			Expect.deepEqual(keys(profile.Inventory.Monsters), sorted(LEGACY))
 			Expect.deepEqual(profile.Store.Receipts, {})
@@ -108,7 +108,7 @@ return {
 		profile.Inventory.Cosmetics.title_a = true
 		local loaded = ProfileMigrations.load(profile)
 		Expect.falsy(loaded.readOnly)
-		Expect.equal(loaded.migratedFrom, 4)
+		Expect.equal(loaded.migratedFrom, ProfileSchema.VERSION)
 		Expect.deepEqual((loaded.profile :: any).Store, profile.Store)
 		Expect.truthy((loaded.profile :: any).Inventory.Monsters.vampire)
 		Expect.truthy((loaded.profile :: any).Inventory.Cosmetics.title_a)
