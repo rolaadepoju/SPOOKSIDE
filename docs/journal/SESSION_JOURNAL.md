@@ -780,3 +780,10 @@ HEAD ddddc53 on integration/full-production (pushed). Last PUBLISHED runtime is 
 - Mummy texture side pass: marginal (the wraps still read partly as wood grain).
 
 **Next action:** owner decision on the carry socket height, then animation production (Idle/Run/Carry/ability) per monster.
+
+## 2026-10-17 (later): carry reconcile (eb082df) validated in Studio
+
+- **Studio** (a local build of production-test at eb082df, Play mode; Werewolf, Witch, Ghost, Skeleton and Vampire via the `mon`/`skn` attributes): SpikeCarry (0, 5.28, -1.5). The visible hero pumpkin centre is about (0, 5.5, -1.5) root space on the client and the server. No head/torso clip, faces clear, the Vampire's face, fangs, ears and collar are clear, and its Carry clip reads as intentional. No jitter (sampled every 0.12 s for 2.8 s). Beacon outline and tether clean. The build has no nameplate (SS_Nameplate is not implemented). Evidence: `docs/testing/evidence/CarryReconcile_*.jpg` (29).
+- **Throw:** starts at root + 0.7×(0, 4.5, 0) + 2 forward, unchanged. The visible pop on release is now about 2.3 studs down (was about 1.5). Burst observed: respawn about root + 4.5 up, unchanged.
+- **Open (not carry-point issues):** (E) the default follow camera puts the pumpkin's top/stem under the "You have it" HUD pill; (A-minor/presentation) the release pop could be eased in PumpkinPresenter. Locomotion was exercised only on the Werewolf. The new five are not in Roblox, so they were not testable in Studio; Blender carry_reconcile is their evidence.
+- **Decision:** keep the canonical carry point as implemented; per-monster offsets stay empty.
