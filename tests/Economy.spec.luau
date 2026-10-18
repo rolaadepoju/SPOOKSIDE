@@ -237,7 +237,7 @@ return {
 		local b = MatchSettlement.settle(premium, ranked, 1, PLAYER, context, 10)
 		Expect.deepEqual(a.rewards, b.rewards)
 		Expect.equal(plain.Ranked.MMR, premium.Ranked.MMR)
-		Expect.equal((a.ranked :: any).total, (b.ranked :: any).total)
+		Expect.equal((a.ranked :: any).delta, (b.ranked :: any).delta)
 		Expect.equal(premium.Wallet.Coins - coins, plain.Wallet.Coins)
 	end,
 

@@ -405,7 +405,7 @@ return {
 			level = profile.Progression.Level,
 			xp = profile.Progression.XP,
 			coins = profile.Wallet.Coins,
-			rp = profile.Ranked.RP,
+			placements = profile.Ranked.PlacementsPlayed,
 			mmr = profile.Ranked.MMR,
 		}
 		local summary = MatchSettlement.settle(profile, result, 1, player, nil, 1000)
@@ -413,7 +413,7 @@ return {
 		Expect.equal(profile.Progression.Level, before.level)
 		Expect.equal(profile.Progression.XP, before.xp, "no account XP")
 		Expect.equal(profile.Wallet.Coins, before.coins, "no Coins")
-		Expect.equal(profile.Ranked.RP, before.rp, "no rating")
+		Expect.equal(profile.Ranked.PlacementsPlayed, before.placements, "no placement progress")
 		Expect.equal(profile.Ranked.MMR, before.mmr, "no hidden rating")
 		Expect.equal(next(profile.Entitlements), nil, "no ledger key, no first-win key")
 		Expect.deepEqual(ChallengeService.applyMatch(profile, 1, result, grants, 1000), {})
