@@ -1,36 +1,38 @@
 # SPOOKSIDE launch dashboard
 
-The canonical launch status. Updated by the lead as lanes land. Statuses are **DONE**, **NEEDS TEST**, **BLOCKED** or **NOT IMPLEMENTED**. "DONE" needs evidence (spec, Studio or live run), named in the row.
+The canonical launch status, kept by the lead. **DONE** needs evidence (spec, Studio or live run). **NEEDS TEST** = built and spec-covered, not yet seen running where it matters. **BLOCKED** = waits on the owner.
 
-Last updated: 2026-10-18 (launch run, first pass).
+Last updated: 2026-10-18 (final launch run, wave 1 merged).
 
 ## Board
 
 | Area | Status | Evidence / what is left |
 |---|---|---|
-| TEN MONSTERS | NEEDS TEST (live) | Lane A merged (local): all ten are `live` in the default build, 12 skin templates mounted, 600 Coins each after Level 5. Studio Play (2026-10-18, launch-candidate build), real input through ReadyUp and the Ability action: Tangle Wrap 0.25 s windup / 8 s cooldown; Static Slam 0.47 s windup at ×0.3 walk, rings 7/3, 9 s; Crow Scatter 0.31 s windup, zone 14 studs out after 0.35 s, 2.5 s, 9 s; Stone Drop 0.25 s windup, rise ≈11.9, dive at +0.67 s, lands at 0.9 s, 8 s from landing. Hits on other players are not tested (one client). No sounds for the four new abilities. |
-| RANKED | DONE except rated play (live, private DEV) | Live: QUEUE → solo lobby → Keep → "Not rated: fewer than 4 players" → BACK TO SPOOKSIDE → Hub with the monster skin (black-rig fix: a body that spawns before its profile loads is respawned once). Placements stay 0/5 when unrated. Rated play (4+ players) and CANCEL are covered by specs only. |
-| CUSTOM | DONE (live, private DEV) | 2026-10-18 live, one account: Hub CUSTOM → CREATE → teleport to a reserved Match server → lobby (code, host, settings) → START → Monster Select → Keep (Standard 4:00) → results "No haul" → auto-return to the Hub; Coins unchanged (anti-farm). Fixed live: the lobby left the cursor locked (now a modal), the docked chat took the CREATE click (books hide chat), and the results slip waited forever (Customs resolve at once). JOIN with a second account is not tested (one account). |
-| ACCOUNT LEVEL | NEEDS TEST (live) | Lane D merged (local): curve unchanged, cap 999, milestones at L2–5, 7, 10, 15, 20, 25, 30, 40 and 50 (Coins and text titles). Sim: Level 5 after 11 matches (about 64 min). Studio: Level/XP bar and next reward render. |
-| MASTERY | NEEDS TEST | Wired into settlement, HUD and Shrine; Studio-verified for the Vampire loop (2026-10-16). Claims need `launchStore` (lane E, held). |
-| DAILIES | NEEDS TEST (live) | 3 per UTC day, flag ON (local). Studio: rows and progress render; the daily login CLAIM credited 50 Coins. |
-| WEEKLIES | NEEDS TEST (live) | 3 per week, Monday 00:00 UTC (the countdown read 5 h 11 min on Sunday evening). |
-| FIRST KEEP / FIRST TOP FINISH OF THE DAY | NEEDS TEST (live) | 15 Coins + 50 XP and 10 Coins + 30 XP, once per UTC day, paid in settlement (exactly once). Schema v5. |
-| SHOP | DONE (live, private DEV) | MONSTERS shelf lists the six Coin monsters live. Live DEV 2026-10-18: Patchwork BUY → confirm card "Buy the Patchwork? 600" → BUY → unlock reveal → OWNED, Coins 1,143 → 543. The earlier dead live BUY was not a game bug: a topmost window of the Claude desktop app (process `claude`, physical x 1100–1632, y 20–746) covered the shop's right column and swallowed the clicks (WindowFromPoint); with the Roblox window clear of it, the first press opened the confirm card. Studio: the Robux Stash BUY opens Roblox's test purchase and grants 1,750 Coins (no real Robux spent). |
-| MONETIZATION | NEEDS TEST (live) | Receipts ON in both private universes (live log: "ProcessReceipt live (5 Coin packs)"). Production products: 5 ids, fixed price. Labels computed: BEST VALUE Vault, ROSTER VALUE Haul. No real-Robux purchase made; Studio test purchases remain the receipt test (16/16 earlier). |
-| PRODUCTION UNIVERSE | DONE | "SPOOKSIDE", universe **10771775715**, RolaWorks, **PRIVATE**. Five places are named and in PlaceConfig (78171da). |
-| YARD | NEEDS TEST | Studio-verified 2026-10-15. Production smoke not yet run. |
-| HUB | NEEDS TEST | Live in private dev (Router → Hub). Production not yet reached (a fresh production account first passes First Knock and the Yard). |
-| MATCH | NEEDS TEST | The production Match place is deployed and Crooked Suburb is live in the catalog. A reserved-server flow has not run in production yet. |
-| PERSISTENCE | NEEDS TEST | Real-service persistence verified in private dev (scope "dev"). Production uses the default scope; its first profile was created on 2026-10-18. |
-| MOBILE | NEEDS TEST (device) | Studio iPhone 17 Pro emulation (DEV Hub, 2026-10-18): Hub corner, Settings/Custom seals, tabs, PLAY ticket and Jump fit; the Custom book fits (body scrolls to CREATE); PLAY → Monster Select → READY; the match HUD shows score/timer and the touch Pounce/Dash/Grab buttons, and Pounce fires from touch. On-screen keyboard code entry and a real phone are not tested. |
-| CONTROLLER | NEEDS TEST (hardware) | Focus maps exist (HUB-01, panels, Custom lobby START/LEAVE focus); the console emulation shows the prompt bar. Full navigation needs a physical gamepad (none here). |
-| OWNERSHIP | DONE | `collect-asset-ids` + Studio GetProductInfo: 472/472 asset ids in the production build and manifests are RolaWorks (446344096). Re-run after lanes A–E merged (9437fe6): no new ids. |
-| PRIVATE DEPLOY | DONE | Production: all five places at 8dd9013 (2026-10-18 evening), Hub at 99977eb (chat fix); Router → First Knock smoke passes. DEV: Hub at 99977eb, Match at 8dd9013. Publish from the built file only (a Rojo-synced Team Create session ships old scripts). |
+| PLAYER FLOW | NEEDS TEST (Studio/live) | Ghost PLAY fixed at the root (4f558b5): an inactive-input contract (`UX/InputOwnership`, `Ink/InputGate`) makes everything under a modal, hidden or mid-close inert (Interactable/Selectable off, Active scrims, every press through `Controls.onActivated`, static rule 20). Specs: hidden PLAY, closed Shop/Locker/Select, modal blocking, focus. Not yet clicked through in a live Hub (needs a DEV deploy). |
+| TEN MONSTERS | DONE (Studio) | All ten live and selectable. 2026-10-18 Studio probe (`dev/production-test/server/AbilityHitProbe`, real simulation vs dummies): Pounce, Hex Gust, Rattle, Static Slam, Stone Drop hit and displace; Tangle Wrap slows to 10.4 (base 16); Crow Scatter ×0.75 in its zone; Sludge Slide puddles ×0.8, no push (by spec); Phase/Bat Burst move only. Open (P2): no sounds for the four new abilities; Werewolf/Witch/Ghost/Skeleton have no Select/Ready/pose clips (idle only). |
+| LOCKER | NEEDS TEST (live) | `Hub/LockerBook` (66b798d): all ten on one roster (5+5 / touch strip), 3D hero, EQUIP, wardrobe slots from `store.catalog`, VIEW IN SHOP. Hub-only, so unseen until a DEV deploy. |
+| MONSTER SELECT | DONE (Studio) | V2 hero picker. Studio Play 2026-10-18 (evidence `docs/testing/evidence/launch/SelectV2_*.jpg`): 5+5 roster, hover = preview (Mummy: Tangle Wrap, 600 Coins, "Unlock in the Shop at the Hub"), click = select (no auto-ready), READY stamps hero/card/button. Fixed live: a relayout crash that hid the roster (e16553e). |
+| SHOP | NEEDS TEST (live) | First-class SHOP tab (Hub nav LOCKER · SHOP · MASTERY · PROFILE, PLAY = ticket + mode card). Shelves FEATURED · MONSTERS · SKINS · EMOTES · CRATES · COINS shown; ANIMATIONS/POSES and BUNDLES hidden (no real content). Confirm card is a blocking modal; PURCHASE → reveal → OWNED → EQUIP NOW. Earlier live: Patchwork 600-Coin BUY. |
+| COSMETICS | NEEDS TEST | Real: Velvet Moth (Coins), Curtain Call (premium, R$149), Cape Flourish (emote). Everything else PLANNED and hidden. No paid supporter bundle: one premium item is not enough honest content. |
+| ACCOUNT LEVEL | DONE (specs) | Anti-farm pinned (AFK and Custom earn nothing), curve in config, milestones Coins + text titles. Pace: Level 5 at about match 17 for a mid finisher (owner may retune). |
+| MASTERY | NEEDS TEST (live) | New MASTERY tab/book (all ten, candle progress). Earlier Studio loop verified for the Vampire. |
+| FIRST NIGHT | DONE (specs) | `Meta/FirstNight`: Level 2 before `launchAt` + 60 days (launchAt 2026-10-24 00:00 UTC, OWNER sets the real moment). Entitlement `founder:first_night`, never sold. |
+| DAILIES / WEEKLIES | DONE (specs) | 3 + 3, UTC resets, persisted, Custom gives none, no paid-monster quests. Gap (P2): no "use abilities" quest type (no ability counter in match results). |
+| RANKED | BLOCKED (rated proof) | Canonical ladder Bronze III … Diamond I, Master 1450, Nightmare 1550, Spookside Legend 1700; schema v7 renames stored rank names. Live solo flow proven earlier. Rated 4+ play: DEV `DevMatchType = "Ranked"` local override ready for Studio multi-client, but starting a 4-client Studio test needs desktop control of Studio (declined this run). |
+| CUSTOM | BLOCKED (2nd account) | Live one-account flow proven. JOIN by code from a second account not tested (one account). |
+| MONETIZATION | BLOCKED (owner) | Coin packs live in both private universes. Curtain Call Developer Products created (R$149, Managed Pricing off): DEV 3719781743, production 3719782134. Wiring them into `Economy/ProductIds` was refused by the permission system as a real-money change: needs the owner's explicit go-ahead. |
+| RECEIPTS | DONE (specs + earlier Studio) | Exact-once, save before grant, retry, rejoin persistence; premium path specced (ShopLaunch.spec). |
+| PRODUCTION | NEEDS DEPLOY | Universe 10771775715 PRIVATE, five named places. Game icon uploaded 2026-10-18 (in moderation). Thumbnails: Creator Hub upload did not take (retry). Ranked thumbnail held. |
+| MOBILE | NEEDS TEST | Layout specs on every device; earlier phone emulation of the old Hub. New screens not emulated yet (needs Studio device emulator). |
+| CONTROLLER | NEEDS TEST (hardware) | Focus maps updated (HUB-01, HUB-MODE, roster wrap). No physical gamepad. |
+| OWNERSHIP | DONE (last audit) | 472/472 RolaWorks. No new runtime asset ids this run (art keys are TEMP id 0). |
+| PRIVATE DEPLOY | BLOCKED (owner) | Last deploy: production at 8dd9013, Hub at 99977eb. Wave 1 is not deployed: publishing needs Studio's Publish As (desktop control of Studio declined this run). |
 | P0 | 0 known | |
-| P1 | see list | Fixed this run: monsters unbuyable (shelf); Ranked queue SERVICE_UNAVAILABLE (MemoryStore SetAsync false = created, not failure); Custom lobby cursor lock; shop close blocked by the player list; Custom results stuck; chat shown over the Locker after closing the shop (UI/ChatShade, one counted owner). Open: none known; Ranked rated play (4+ players) untested. |
-| P2 | see journal | The knockdown get-up seam, the Mummy texture read, Patchwork's CarryRun arm and the Slime fold edge. |
-| P3 | see journal | The pumpkin stem touching the HUD plate. |
+| P1 | 0 known open in code | Fixed this run: ghost PLAY, Shop reachability, roster paging, Monster Select roster crash. Unverified live until a deploy. |
+| P2 | see journal | Ability sounds (4), starter-monster Select/Ready clips, Mummy name lettering art, "use abilities" quest, client UI not type-checked (worker running). |
+| P3 | see journal | Pumpkin stem vs HUD plate; knockdown stand-up snap. |
+
+**Art to upload (RolaWorks, then paste ids):** 18 rank badges `art/launch/ranked/v2/badges/128/` → `UX/RankedView.BADGES`; 6 progression icons `art/launch/progression/128/` → `UX/RetentionView.ART`; 5 retention cards `art/launch/retention/cards/*_600.png` → `RetentionView.CARDS`; 5 Coin-pack icons `art/launch/monetization/coin_packs/icons/` → `UX/ShopArt`.
 
 ## Production experience
 
@@ -47,23 +49,6 @@ Last updated: 2026-10-18 (launch run, first pass).
 - **Coin Developer Products (production, fixed price, Managed Pricing off, no icon yet):** Pocket of Coins 3719636832 (R$49, 300), Pouch of Coins 3719637086 (R$99, 650), Stash of Coins 3719637302 (R$249, 1,750), Haul of Coins 3719637499 (R$499, 3,750), Vault of Coins 3719637643 (R$999, 8,000). No Robux spent.
 - Deploy: `node tools/roblox/build-dev-places.mjs --env production`, then Studio → File → Publish As → RolaWorks → SPOOKSIDE → overwrite each place. All five carry the same build. Publish them together when the schema changes.
 
-## Decisions taken in this run
-
-- **Ranked ladder:** the owner's launch command is canonical: Bronze I–III, Silver, Gold, Platinum, Diamond (I–III each, I lowest), then Haunted, then Crowned; Unranked before 5 placements. The cloud art README (5f49461) describes a different "v2" ladder (Master, Nightmare, Spookside Legend). **The art does not match the backend yet**; badge ids stay on a text fallback until the art matches.
-- **Kit lock:** Static Slam, Crow Scatter, Stone Drop and Sludge Slide are locked at the LAUNCH_ROSTER_KIT_MATRIX §3.3–3.6 values. Tangle Wrap stays as implemented.
-- **Crooked Suburb is live** in MapCatalog (the only launch map). Capture and Hoard stay off through their mode flags.
-
-## Lanes
-
-| Lane | Scope | State |
-|---|---|---|
-| A | Ten-monster runtime and four abilities | running |
-| B | Ranked: ladder, placements, rating, queue, UI | running |
-| C | Custom: codes, lobby, host start, UI | running |
-| D | Account level, milestones, daily/weekly, first-of-day | running |
-| E | Monetization: product ids per environment, store on, labels, crate policy | running |
-| F | Production universe and deploy | lead (first deploy done) |
-| G | QA: multiplayer, devices, persistence | lead, after merges |
 
 ## Git
 
