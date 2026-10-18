@@ -306,7 +306,9 @@ local function monsters(): { string }
 end
 
 local function refreshDoors(animate: boolean)
-	local view = RosterClient.view()
+	-- DoorState reads a structural subset of the roster (its own RosterView), so the exact View type
+	-- is widened here.
+	local view: any = RosterClient.view()
 	local derived = DoorState.derive(view, monsters())
 	if graduating then
 		derived = DoorState.graduation(derived)

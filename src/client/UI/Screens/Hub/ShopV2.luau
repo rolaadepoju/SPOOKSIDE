@@ -169,7 +169,7 @@ local function hideCoreGui(): () -> ()
 				StarterGui:SetCoreGuiEnabled(kind, false)
 			end)
 			if setOk then
-				table.insert(hidden, kind)
+				table.insert(hidden, kind :: Enum.CoreGuiType)
 			end
 		end
 	end

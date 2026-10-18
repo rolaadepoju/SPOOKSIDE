@@ -30,7 +30,7 @@ function BodyVisibility.hide(model: Model)
 		item.LocalTransparencyModifier = 1
 		table.insert(
 			connections,
-			target:GetPropertyChangedSignal("LocalTransparencyModifier"):Connect(function()
+			item:GetPropertyChangedSignal("LocalTransparencyModifier"):Connect(function()
 				if item.LocalTransparencyModifier ~= 1 then
 					item.LocalTransparencyModifier = 1
 				end
