@@ -235,7 +235,9 @@ function GateTicket.new(
 	Focus.prepare(hit)
 	-- PLAY / READY / JOIN NOW: the shared Ink feel (lift, thicker edge, candle glow, squash).
 	Feel.wire({ hit = hit, holder = holder, shape = shape })
-	hit.Activated:Connect(onPress)
+	-- Only while the ticket is on screen and nothing covers it (the INACTIVE CONTRACT: a book, the
+	-- shop or the mode card over the Hub leaves no live PLAY behind it).
+	Controls.onActivated(hit, onPress)
 
 	local lastWord = ""
 	local function render(ticket: GateTicketView.Ticket, kickerText: string)

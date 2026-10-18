@@ -22,6 +22,7 @@ local MotionPolicy = require(
 )
 local Theme = require(script.Parent.Parent.Theme)
 local Art = require(script.Parent.Art)
+local InputGate = require(script.Parent.InputGate)
 local AudioPlayer = require(script.Parent.Parent.Parent.Presentation.Audio.AudioPlayer)
 
 local M = Theme.motion
@@ -573,10 +574,12 @@ function Motion.panelIn(object: GuiObject, panel: Panel)
 	end
 end
 
--- A panel leaves with its authored move, then `done` runs (destroy it there). The panel stops
--- taking input at once. Reduced Motion: `done` runs now.
+-- A panel leaves with its authored move, then `done` runs (destroy it there). The panel is inert
+-- from the FIRST frame of the close, not the end of the animation: no click, tap or gamepad focus
+-- reaches it or anything in it (UI/Ink/InputGate, the INACTIVE CONTRACT). Reduced Motion: `done`
+-- runs now.
 function Motion.panelOut(object: GuiObject, panel: Panel, done: () -> ())
-	object.Interactable = false
+	InputGate.makeInert(object)
 	AudioPlayer.play("UI_Paper_Close")
 	local plan = Motion.plan("exit")
 	if plan.mode ~= "full" or not object.Parent then
@@ -627,8 +630,15 @@ end
 -- Closes a mounted screen part: its panel leaves (above), its scrim fades, then `container` (the
 -- layer, frame or ScreenGui that holds both) is destroyed. Safe to call on something already gone.
 function Motion.dismiss(container: Instance, panel: GuiObject?, kind: Panel, scrim: GuiObject?)
+	-- Inert from the first frame of the close (a ScreenGui layer: everything on it).
 	if container:IsA("GuiObject") then
-		container.Interactable = false
+		InputGate.makeInert(container)
+	else
+		for _, child in container:GetChildren() do
+			if child:IsA("GuiObject") then
+				InputGate.makeInert(child)
+			end
+		end
 	end
 	if scrim and scrim:IsA("Frame") then
 		Motion.fade(scrim, { BackgroundTransparency = 1 }, Theme.motion.panelOut)

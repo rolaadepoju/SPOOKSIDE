@@ -16,6 +16,7 @@ local SliceFocusMaps = require(UX:WaitForChild("SliceFocusMaps"))
 local Theme = require(script.Parent.Parent.Theme)
 local Glyphs = require(script.Parent.Glyphs)
 local Art = require(script.Parent.Art)
+local InputGate = require(script.Parent.InputGate)
 
 local Focus = {}
 
@@ -91,9 +92,25 @@ end
 
 -- Gamepad and TV start focus on a screen's main control (every screen has a start). Touch and
 -- mouse players never get a stray focus ring.
+-- Focus never lands on a control that is not on screen: hidden (itself, an ancestor or its
+-- ScreenGui), detached or inert (UI/Ink/InputGate, the INACTIVE CONTRACT). A screen that builds a
+-- control and shows it in the same breath gets one retry on the next step.
+function Focus.select(control: GuiObject): boolean
+	if InputGate.allows(control, "focusStart") then
+		GuiService.SelectedObject = control
+		return true
+	end
+	task.defer(function()
+		if control.Parent and InputGate.allows(control, "focusStart") then
+			GuiService.SelectedObject = control
+		end
+	end)
+	return false
+end
+
 function Focus.start(control: GuiObject)
 	if Focus.directional() then
-		GuiService.SelectedObject = control
+		Focus.select(control)
 	end
 end
 
