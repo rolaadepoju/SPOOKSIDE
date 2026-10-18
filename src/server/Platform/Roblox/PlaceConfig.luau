@@ -21,10 +21,16 @@
 --   never be reused as production ids. Live servers there keep profiles under the DataStore scope
 --   "dev"; Studio uses session memory unless a developer opts in to the "studio" scope.
 --
---   PRODUCTION: does not exist yet. When the public experience is created it gets its own entry
---   (its universe id, its four place ids, no dataScope) next to this one.
+--   PRODUCTION: "SPOOKSIDE", universe 10771775715, owned by the RolaWorks group (446344096).
+--   Created 2026-10-18 from Studio (Publish As, Creator RolaWorks, Team Create off). PRIVATE until
+--   the owner approves the public release. No dataScope (the default DataStore scope = live data),
+--   no matchMaps (production map rules: live catalog maps only), no devMinPlayers, no devStore.
+--   Place names in Creator Hub: the start place is "SPOOKSIDE" (a start place shares the
+--   experience name), then "SPOOKSIDE — First Knock", "SPOOKSIDE — The Yard", "SPOOKSIDE — Hub"
+--   and "SPOOKSIDE — Ranked & Custom".
 
 local PRIVATE_DEV_UNIVERSE = 10770745836
+local PRODUCTION_UNIVERSE = 10771775715
 
 return table.freeze({
 	[PRIVATE_DEV_UNIVERSE] = table.freeze({
@@ -49,6 +55,16 @@ return table.freeze({
 			-- The First Knock (one-time solo tutorial). Created 2026-10-15 in this universe, owned
 			-- by RolaWorks; private like the rest (docs/tutorial/THE_FIRST_KNOCK.md).
 			Tutorial = 78418564011821,
+		}),
+	}),
+	[PRODUCTION_UNIVERSE] = table.freeze({
+		name = "production",
+		places = table.freeze({
+			Router = 101237011794976, -- "SPOOKSIDE" (the start place)
+			Tutorial = 104134382392644, -- "SPOOKSIDE — First Knock"
+			Beginner = 128043530827058, -- "SPOOKSIDE — The Yard"
+			Hub = 138850929679441, -- "SPOOKSIDE — Hub"
+			Match = 88170098465064, -- "SPOOKSIDE — Ranked & Custom" (reserved servers only)
 		}),
 	}),
 })

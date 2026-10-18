@@ -1,0 +1,53 @@
+{
+	"space": "1200x900 card pixels (halve for _600)",
+	"slots": {
+		"common": [
+			{
+				"id": "reward_line",
+				"x": 330,
+				"y": 704,
+				"w": 540,
+				"h": 72,
+				"note": "runtime reward line on the paper slip (Builder Sans, ink/primary on paper, centred, <= 1 line)"
+			}
+		],
+		"level_up": [
+			{
+				"id": "level_number",
+				"x": 520,
+				"y": 260,
+				"w": 160,
+				"h": 140,
+				"note": "level number in the empty hex recess, centre (600, 330): Builder Sans ExtraBold, candle/400 with ink stroke, or a hand-lettered digit print"
+			}
+		],
+		"mastery_candle": [
+			{
+				"id": "mastery_level",
+				"x": 544,
+				"y": 484,
+				"w": 126,
+				"h": 46,
+				"note": "shelf plaque: 'M5' style level mark, ink on paper"
+			}
+		],
+		"rank_promotion": [
+			{
+				"id": "rank_old_badge",
+				"x": 197,
+				"y": 197,
+				"w": 266,
+				"h": 266,
+				"note": "old rank badge (512 art scaled to 266), centre (330, 330), opacity 0.6"
+			},
+			{
+				"id": "rank_new_badge",
+				"x": 637,
+				"y": 119,
+				"w": 386,
+				"h": 386,
+				"note": "new rank badge (512 art scaled to 386), centre (830, 312), full opacity"
+			}
+		]
+	}
+}

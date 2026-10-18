@@ -52,6 +52,10 @@ local CODES = {
 	"CUSTOM_CONFIG_INVALID",
 	"CUSTOM_HOST_LIMIT",
 	"CUSTOM_NO_SPECTATORS",
+	"CUSTOM_NOT_HOST", -- only the lobby's host may change settings or START
+	"CUSTOM_STARTED", -- the lobby already started (settings and START are lobby-only)
+	"CUSTOM_NEED_PLAYERS", -- START needs more players here
+	"CUSTOM_LIMIT_TOO_LOW", -- a player limit below the players already in the lobby
 	-- Party
 	"PARTY_NOT_LEADER",
 	"PARTY_NOT_MEMBER",
@@ -147,6 +151,11 @@ local MAP: { [string]: { [string]: Code } } = {
 		hostLimit = "CUSTOM_HOST_LIMIT",
 		codeTaken = "BUSY",
 		spectatorsDisabled = "CUSTOM_NO_SPECTATORS",
+		notHost = "CUSTOM_NOT_HOST",
+		notLobby = "CUSTOM_STARTED",
+		needPlayers = "CUSTOM_NEED_PLAYERS",
+		belowPresent = "CUSTOM_LIMIT_TOO_LOW",
+		invalidSettings = "REQUEST_INVALID",
 	},
 	party = {
 		partiesDisabled = "FEATURE_DISABLED",

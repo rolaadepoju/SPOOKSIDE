@@ -7,6 +7,7 @@
 local AccountProgression = require(script.Parent.Parent.Economy.AccountProgression)
 local MatchResult = require(script.Parent.MatchResult)
 local MatchTypes = require(script.Parent.MatchTypes)
+local ProgressionPolicy = require(script.Parent.Parent.Meta.ProgressionPolicy)
 local RewardRules = require(script.Parent.RewardRules)
 
 export type Grants = {
@@ -61,7 +62,8 @@ function Eligibility.evaluate(
 	player: PlayerContext
 ): Grants
 	local matchType: MatchTypes.MatchType = result.matchType
-	if not RewardRules.isOfficial(matchType) then
+	-- Meta/ProgressionPolicy is the one rule (a Custom feeds no channel at all).
+	if not ProgressionPolicy.isProgressionEligible(matchType) then
 		return none("custom matches grant no progression")
 	end
 	if result.completion == "aborted" then

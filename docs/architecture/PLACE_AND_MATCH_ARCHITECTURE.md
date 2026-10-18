@@ -114,7 +114,7 @@ Ranked math and seasons: [[RANKED_SYSTEM]].
 
 ## 7. Customs (LOCKED rules)
 
-- 2–16 players. The host picks options; the Hub server reserves a `Match` server and generates a **human-friendly join code** (no ambiguous characters, e.g. `KTP-7XQ4`).
+- 2–16 players. The host picks options; the Hub server reserves a `Match` server and generates a **human-friendly join code** (no ambiguous characters: six characters, e.g. `7XQ4MP`, since 2026-10-18). Implementation, lobby and host rules: [CUSTOM_MATCHES](../modes/CUSTOM_MATCHES.md).
 - The code maps server-side to the reserved server. Clients only ever send the code text.
 - Options (FUTURE, all validated server-side against the mode's allowed ranges): mode, map, player cap, timer, score target, Lit Fuse on/off, abilities on/off, spectators, join-in-progress, privacy, teams. The score target is for modes that have one (Capture, Hoard): Keep is timer-based; a Keep score target is not applied (2026-10-14).
 - **Custom grants no progression of any kind** ([[PLAYER_DATA_AND_PROGRESSION]] reward matrix). The `Match` server knows its match type from the server-side record, so a client cannot relabel a Custom as Casual.

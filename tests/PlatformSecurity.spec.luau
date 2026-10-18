@@ -130,6 +130,8 @@ return {
 	["closing a Custom frees the host to create another"] = function()
 		local hub = Fakes.platform()
 		hub.join(1)
+		-- CREATE sends the host to their lobby; here that trip fails, so they are still in the Hub.
+		hub.ctx.teleport.fail = true
 		local first = hub.request(
 			1,
 			"custom.create",
