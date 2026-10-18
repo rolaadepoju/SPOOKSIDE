@@ -17,9 +17,11 @@ local BattlePass = require(Shared.Seasons.BattlePass)
 local ChallengeCatalog = require(Shared.Challenges.ChallengeCatalog)
 local ChallengeService = require(Shared.Challenges.ChallengeService)
 local DailyRewards = require(Shared.Meta.DailyRewards)
+local FirstOfDay = require(Shared.Meta.FirstOfDay)
 local GroupRewards = require(Shared.Entitlements.GroupRewards)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local MatchSettlement = require(Shared.Profile.MatchSettlement)
+local Milestones = require(Shared.Meta.Milestones)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local MonsterMastery = require(Shared.Meta.MonsterMastery)
 local PlayerRouting = require(Shared.Routing.PlayerRouting)
@@ -279,6 +281,14 @@ function PlayerSim.run(archetype: any, opts: Options): History
 		end
 	end
 
+	-- The level milestones the account has reached (production: Platform/PostMatch after every
+	-- match, RewardHandlers after a claim that levelled), credited as "milestone".
+	local function grantMilestones(at: number)
+		local xp0, coins0 = profile.Progression.LifetimeXP, profile.Wallet.Coins
+		Milestones.grantReached(profile, Milestones.DEFAULT, at)
+		credit("milestone", profile.Progression.LifetimeXP - xp0, profile.Wallet.Coins - coins0)
+	end
+
 	-- Runs a claim (spammed when the archetype spams) and credits what it paid.
 	local function claim(source: string, run: () -> any)
 		local xp0, coins0 = profile.Progression.LifetimeXP, profile.Wallet.Coins
@@ -295,6 +305,7 @@ function PlayerSim.run(archetype: any, opts: Options): History
 		credit(source, xp, coins)
 		add(history.passSources, source, profile.BattlePass.XP - pass0)
 		Progression.applyLevels(profile)
+		grantMilestones(now)
 	end
 
 	local function tryUnlocks()
@@ -433,7 +444,7 @@ function PlayerSim.run(archetype: any, opts: Options): History
 			{ level = profile.Progression.Level, graduated = graduated },
 			rankedContext,
 			settleAt,
-			{ pass = pass, masteryTrack = simulatedTrack }
+			{ pass = pass, masteryTrack = simulatedTrack, firstOfDay = true }
 		)
 		-- The same post-match steps the platform runs (Platform/PostMatch).
 		local completed =
@@ -456,9 +467,12 @@ function PlayerSim.run(archetype: any, opts: Options): History
 			history.passiveMatches += 1
 		end
 
-		-- Source attribution from the settlement's own breakdown.
-		local gotXp = profile.Progression.LifetimeXP - xp0
-		local gotCoins = profile.Wallet.Coins - coins0
+		-- Source attribution from the settlement's own breakdown. The first-of-the-day bonuses
+		-- are their own source.
+		local bonusXp, bonusCoins = FirstOfDay.totals(summary.firstOfDay)
+		credit("firstOfDay", bonusXp, bonusCoins)
+		local gotXp = profile.Progression.LifetimeXP - xp0 - bonusXp
+		local gotCoins = profile.Wallet.Coins - coins0 - bonusCoins
 		local rewards = summary.rewards
 		if rewards and gotXp + gotCoins > 0 then
 			local parts = rewards.baseXp + rewards.placementXp + rewards.objectiveXp
@@ -490,6 +504,7 @@ function PlayerSim.run(archetype: any, opts: Options): History
 			end
 		end
 		add(history.passSources, "match", profile.BattlePass.XP - pass0)
+		grantMilestones(settleAt)
 
 		-- A retried settlement (reconnect, duplicate relay) must change nothing.
 		if archetype.behaviour == "reconnect" then
@@ -505,10 +520,11 @@ function PlayerSim.run(archetype: any, opts: Options): History
 				{ level = profile.Progression.Level, graduated = graduated },
 				rankedContext,
 				settleAt + 5,
-				{ pass = pass, masteryTrack = simulatedTrack }
+				{ pass = pass, masteryTrack = simulatedTrack, firstOfDay = true }
 			)
 			ChallengeService.applyMatch(profile, userId, result, again.grants, settleAt + 5)
 			PlaytimeRewards.creditMatch(profile, result, focalEntry, again.grants, settleAt + 5)
+			Milestones.grantReached(profile, Milestones.DEFAULT, settleAt + 5)
 			local after = profile.Progression.LifetimeXP
 				+ profile.Wallet.Coins
 				+ profile.Ranked.RP

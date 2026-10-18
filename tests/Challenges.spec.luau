@@ -136,7 +136,14 @@ return {
 			"unknownChallenge"
 		)
 		Expect.equal(
-			ChallengeService.claim(profile, 1, "w_win_1", LiveConfig.default(), NOW, POOL).reason,
+			ChallengeService.claim(
+				profile,
+				1,
+				"w_win_1",
+				(LiveConfig.resolve({ challenges = false }, nil, nil)),
+				NOW,
+				POOL
+			).reason,
 			"disabled"
 		)
 		-- Two weeks later the period rolled: fresh progress, the old claim stays in the ledger.

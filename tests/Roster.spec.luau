@@ -56,8 +56,8 @@ end
 
 return {
 	["profile v4: a brand-new player owns no monster; the launch roster is the four"] = function()
-		Expect.equal(ProfileSchema.VERSION, 4)
-		Expect.equal(ProfileMigrations.COUNT, 4)
+		Expect.truthy(ProfileSchema.VERSION >= 4, "the roster arrived in v3")
+		Expect.equal(ProfileMigrations.COUNT, ProfileSchema.VERSION)
 		local profile = ProfileSchema.default()
 		Expect.deepEqual(owned(profile), {})
 		Expect.deepEqual(profile.Roster, { Unlocked = {}, Grandfathered = false })

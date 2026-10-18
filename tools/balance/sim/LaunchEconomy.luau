@@ -20,6 +20,8 @@ local LaunchCatalogPricing = require(Shared.Economy.LaunchCatalogPricing)
 local MatchRewards = require(Shared.Match.MatchRewards)
 local Progression = require(Shared.Profile.Progression)
 local MetaRewardConfig = require(Shared.Economy.MetaRewardConfig)
+local FirstOfDay = require(Shared.Meta.FirstOfDay)
+local RetentionRewardConfig = require(Shared.Economy.RetentionRewardConfig)
 local TutorialRewardConfig = require(Shared.Economy.TutorialRewardConfig)
 local Assumptions = require(script.Parent.Assumptions)
 local MatchModel = require(script.Parent.MatchModel)
@@ -99,7 +101,8 @@ end
 
 -- Levels 1-4 in THE YARD: Yard-sized lobbies of other new players, the real MatchRewards over
 -- the real account level curve, plus the First Knock welcome. Play until Level 5 (graduation).
--- Rounds only: Daily, Playtime and challenges are left out, so the figures are conservative.
+-- Rounds, the level milestones up to Level 5 and one day's first-of-the-day bonuses: Daily,
+-- Playtime and challenges are left out, so the figures are conservative.
 -- Returns the means over many journeys.
 local function simulateJourney(profile: any, journeys: number, seed: number, bonus: number)
 	local rng = Rng.new(seed)
@@ -114,9 +117,20 @@ local function simulateJourney(profile: any, journeys: number, seed: number, bon
 		+ Assumptions.LIVE_SECONDS
 		+ Assumptions.POST_SECONDS
 		+ Assumptions.BETWEEN_SECONDS.Beginner
+	-- Retention on the way (Economy/RetentionRewardConfig): the level milestones up to graduation,
+	-- and the first-of-the-day bonuses once (a journey fits in one day).
+	local milestoneCoins = 0
+	for _, milestone in RetentionRewardConfig.LEVEL_MILESTONES do
+		if milestone.level <= AccountProgression.GRADUATION_LEVEL then
+			milestoneCoins += milestone.coins
+		end
+	end
+	local firstKeep = RetentionRewardConfig.FIRST_OF_DAY.keep :: any
+	local firstTop = RetentionRewardConfig.FIRST_OF_DAY.top :: any
 	local roundsList, coinsList, minutesList = {}, {}, {}
 	for journey = 1, journeys do
 		local xp, coins, rounds = welcome.xp or 0, welcome.coins or 0, 0
+		local keepPaid, topPaid = false, false
 		while xp < needXp and rounds < 400 do
 			rounds += 1
 			local size = Rng.int(rng, Assumptions.LOBBY.Beginner[1], Assumptions.LOBBY.Beginner[2])
@@ -148,11 +162,25 @@ local function simulateJourney(profile: any, journeys: number, seed: number, bon
 					local reward = MatchRewards.compute(result, entry)
 					xp += reward.xp
 					coins += reward.coins
+					if not keepPaid and entry.participation == "active" then
+						keepPaid = true
+						xp += firstKeep.xp or 0
+						coins += firstKeep.coins or 0
+					end
+					if
+						not topPaid
+						and entry.participation == "active"
+						and FirstOfDay.isTopFinish(entry, #result.entries)
+					then
+						topPaid = true
+						xp += firstTop.xp or 0
+						coins += firstTop.coins or 0
+					end
 				end
 			end
 		end
 		table.insert(roundsList, rounds)
-		table.insert(coinsList, coins + bonus)
+		table.insert(coinsList, coins + milestoneCoins + bonus)
 		table.insert(minutesList, rounds * yardRoundSeconds / 60)
 	end
 	return {
