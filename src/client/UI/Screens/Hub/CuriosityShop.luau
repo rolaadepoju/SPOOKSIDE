@@ -748,10 +748,10 @@ function CuriosityShop.open(
 				end
 			end
 		end
-		looks.button.Activated:Connect(function()
+		Controls.onActivated(looks.button, function()
 			showCoins(false)
 		end)
-		coins.button.Activated:Connect(function()
+		Controls.onActivated(coins.button, function()
 			showCoins(true)
 		end)
 		showCoins(false)

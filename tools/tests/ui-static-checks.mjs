@@ -838,8 +838,7 @@ for (const name of DENSE) {
 		"src/client/UI/Screens/Beginner/RosterChoice.luau": 1,
 		"src/client/UI/Screens/Hub/Books.luau": 1, // the Locker body (moving to Hub/LockerBook)
 		"src/client/UI/Screens/Hub/LockerBook.luau": 1,
-		"src/client/UI/Screens/Hub/CuriosityShop.luau": 3,
-		"src/client/UI/Screens/Hub/ShopV2.luau": 4,
+		"src/client/UI/Screens/Hub/CuriosityShop.luau": 1,
 		"src/client/UI/Screens/Match/MasteryMoment.luau": 1,
 		"src/client/UI/Screens/Match/MonsterSelect.luau": 1,
 	};

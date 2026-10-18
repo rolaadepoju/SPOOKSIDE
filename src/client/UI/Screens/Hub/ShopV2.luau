@@ -809,7 +809,7 @@ function ShopV2.open(
 				Focus.prepare(hit)
 				Feel.wire({ hit = hit, holder = tag.holder, shape = tag })
 				local id = entry.id
-				hit.Activated:Connect(function()
+				Controls.onActivated(hit, function()
 					chooseItem(id)
 				end)
 				hit.SelectionGained:Connect(function()
@@ -1891,7 +1891,7 @@ function ShopV2.open(
 			hit.Parent = tag.holder
 			Focus.prepare(hit)
 			Feel.wire({ hit = hit, holder = tag.holder, shape = tag })
-			hit.Activated:Connect(function()
+			Controls.onActivated(hit, function()
 				chooseCategory(category.id)
 			end)
 			hit.SelectionGained:Connect(function()
@@ -2207,7 +2207,7 @@ function ShopV2.open(
 				return t ~= nil and t.enabled
 			end,
 		})
-		ticketHit.Activated:Connect(function()
+		Controls.onActivated(ticketHit, function()
 			-- One line per press that ends in nothing, so a dead BUY is diagnosable from a live
 			-- client log (live private-dev 2026-10-18: a monster BUY did nothing on PC).
 			local function refused(why: string, extra: string?)
@@ -2291,7 +2291,7 @@ function ShopV2.open(
 			button.Parent = trayGroup
 			Focus.prepare(button)
 			Feel.wire({ hit = button, holder = button, glow = false })
-			button.Activated:Connect(function()
+			Controls.onActivated(button, function()
 				choosePack(id)
 			end)
 			button.SelectionGained:Connect(function()
