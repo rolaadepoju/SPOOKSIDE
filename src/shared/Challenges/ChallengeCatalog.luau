@@ -54,6 +54,8 @@ local ENTRIES: { ChallengeEntry } = {
 	{ id = "d_e_possess_20", class = "easyDaily", event = "PossessionSeconds", target = 20 },
 	{ id = "d_e_recover_1", class = "easyDaily", event = "Recover", target = 1 },
 	{ id = "d_e_steal_1", class = "easyDaily", event = "Steal", target = 1 },
+	{ id = "d_e_grab_6", class = "easyDaily", event = "Grab", target = 6 },
+	{ id = "d_e_throw_1", class = "easyDaily", event = "ChargedThrow", target = 1 },
 	{
 		id = "d_e_werewolf_drop_2",
 		class = "easyDaily",
@@ -95,18 +97,26 @@ local ENTRIES: { ChallengeEntry } = {
 	{ id = "d_n_possess_60", class = "normalDaily", event = "PossessionSeconds", target = 60 },
 	{ id = "d_n_recover_3", class = "normalDaily", event = "Recover", target = 3 },
 	{ id = "d_n_steal_3", class = "normalDaily", event = "Steal", target = 3 },
+	{ id = "d_n_grab_15", class = "normalDaily", event = "Grab", target = 15 },
+	{ id = "d_n_throw_3", class = "normalDaily", event = "ChargedThrow", target = 3 },
 	-- Hard daily: a longer session or a strong one.
 	{ id = "d_h_complete_10", class = "hardDaily", event = "CompleteMatch", target = 10 },
 	{ id = "d_h_top3_3", class = "hardDaily", event = "TopThree", target = 3 },
 	{ id = "d_h_possess_150", class = "hardDaily", event = "PossessionSeconds", target = 150 },
 	{ id = "d_h_recover_5", class = "hardDaily", event = "Recover", target = 5 },
 	{ id = "d_h_steal_6", class = "hardDaily", event = "Steal", target = 6 },
+	{ id = "d_h_grab_30", class = "hardDaily", event = "Grab", target = 30 },
+	{ id = "d_h_throw_5", class = "hardDaily", event = "ChargedThrow", target = 5 },
 	-- Weekly.
 	{ id = "w_complete_12", class = "weekly", event = "CompleteMatch", target = 12 },
 	{ id = "w_top3_3", class = "weekly", event = "TopThree", target = 3 },
 	{ id = "w_possess_200", class = "weekly", event = "PossessionSeconds", target = 200 },
 	{ id = "w_recover_6", class = "weekly", event = "Recover", target = 6 },
 	{ id = "w_steal_8", class = "weekly", event = "Steal", target = 8 },
+	{ id = "w_grab_36", class = "weekly", event = "Grab", target = 36 },
+	{ id = "w_throw_8", class = "weekly", event = "ChargedThrow", target = 8 },
+	-- Three different monsters the player owns (any three: never a specific or paid one).
+	{ id = "w_variety_3", class = "weekly", event = "DistinctMonster", target = 3 },
 	-- Team modes (selected only while the mode is playable).
 	{
 		id = "w_capture_5",

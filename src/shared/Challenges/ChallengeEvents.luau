@@ -18,6 +18,11 @@ export type EventName =
 	| "Return"
 	| "BankPumpkin"
 	| "PlayMonster"
+	| "Grab" -- picking up / taking the pumpkin (carrying it)
+	| "ChargedThrow" -- a charged pumpkin throw
+	-- A finished match as a monster not yet counted for this challenge in this period (the
+	-- service keeps one marker per monster), so "play 3 different monsters" needs 3 monsters.
+	| "DistinctMonster"
 
 export type MatchFacts = {
 	matchId: string,
@@ -41,6 +46,9 @@ ChallengeEvents.NAMES = table.freeze({
 	"Return",
 	"BankPumpkin",
 	"PlayMonster",
+	"Grab",
+	"ChargedThrow",
+	"DistinctMonster",
 } :: { EventName })
 
 function ChallengeEvents.isEvent(name: string): boolean
@@ -62,6 +70,9 @@ function ChallengeEvents.fromMatch(result: MatchResult.Result, entry: MatchResul
 		Return = modeStats.returns or 0,
 		BankPumpkin = modeStats.banked or 0,
 		PlayMonster = if finished then 1 else 0,
+		Grab = entry.grabs,
+		ChargedThrow = entry.chargedThrows,
+		DistinctMonster = if finished then 1 else 0,
 	}
 	return {
 		matchId = result.matchId,
