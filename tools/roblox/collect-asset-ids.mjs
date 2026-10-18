@@ -17,8 +17,9 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const placeFile = process.argv[2] ?? "spookside-prod-router.rbxlx";
 
 const ids = new Map(); // id -> first source
+// The RolaWorks group id itself appears in config; it is not an asset.
 const add = (id, source) => {
-	if (id.length >= 6 && !ids.has(id)) {
+	if (id.length >= 6 && id !== "446344096" && !ids.has(id)) {
 		ids.set(id, source);
 	}
 };
