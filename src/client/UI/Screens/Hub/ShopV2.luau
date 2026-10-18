@@ -25,8 +25,15 @@
 -- cosmetic with real art for a monster the player can use, its tag goes live. A row of paper tags
 -- (the wardrobe) picks the item; the monster stands on the stage in the skin or plays the emote;
 -- the SAME ticket sells it in Coins (BUY via store.buyCosmetic with a request id), stamps OWNED, and
--- becomes EQUIP / EQUIPPED (store.equip). A Robux-only item is never a buy: one calm paper line.
+-- becomes EQUIP / EQUIPPED (store.equip). A premium (Robux) item is a buy only with a product id
+-- for this universe (ShopPurchase.cosmetic); otherwise one calm paper line.
 -- The words and rules are UX/ShopCosmeticsView; the server decides every outcome.
+--
+-- MONSTERS: the same wardrobe row lists the Coin monsters (not owned first). The monster stands on
+-- the stage in its default look; the ticket is its Coin price (LEVEL 5 below the gate). BUY opens
+-- the paper confirm card (the crate's card, re-worded), then `store.buyMonster` with a request id;
+-- on the saved answer Presentation/Unlock/MonsterUnlockReveal plays. Owned: OWNED and a LOCKER
+-- ticket that closes the shop back to the Locker, where a monster is picked.
 --
 -- Slice F (CRATES): when `store.catalog` reports the crate the tag goes live. The counter is calm
 -- paper: a slip naming The Wardrobe Trunk, an ODDS slip (pool, owned items skipped, equal chance,
@@ -77,6 +84,8 @@ local ShopScenePresenter =
 local CrateReveal = require(Presentation:WaitForChild("Crate"):WaitForChild("CrateReveal"))
 local CrateItemPreview =
 	require(Presentation:WaitForChild("Crate"):WaitForChild("CrateItemPreview"))
+local MonsterUnlockReveal =
+	require(Presentation:WaitForChild("Unlock"):WaitForChild("MonsterUnlockReveal"))
 local ShopPurchase = require(script.Parent.ShopPurchase)
 
 local ShopV2 = {}
@@ -215,6 +224,9 @@ function ShopV2.open(
 	local crateNoteUntil = 0
 	local cratePending: ShopCosmeticsView.Pending? = nil
 	local confirmOn = false
+	-- What the paper confirm card confirms: a crate opening, or buying the monster on the stage.
+	local confirmKind: "crate" | "monster" = "crate"
+	local openConfirm: (kind: "crate" | "monster") -> ()
 	local oddsSig: string? = nil -- the odds rows drawn (redrawn only when the catalog changed them)
 
 	type Chip = { slot: Frame, shape: Shapes.Shape, dot: Frame, hit: TextButton, word: TextLabel }
@@ -273,6 +285,7 @@ function ShopV2.open(
 		oddsLineSize: number,
 		confirmLayer: Frame,
 		confirmCard: Shapes.Shape,
+		confirmTitle: TextLabel,
 		confirmPrice: TextLabel,
 		confirmBody: TextLabel,
 		confirmOpen: Controls.Button,
@@ -356,7 +369,7 @@ function ShopV2.open(
 		end
 		-- The confirm card is a modal: while it is up nothing behind it takes the selection, and
 		-- its two buttons link to each other.
-		local blocked = confirmOn and ShopSceneView.crateOn(view, st)
+		local blocked = confirmOn and (confirmKind == "monster" or ShopSceneView.crateOn(view, st))
 		for _, entry in p.tags do
 			entry.hit.Selectable = not blocked
 		end
@@ -821,6 +834,28 @@ function ShopV2.open(
 		if not p then
 			return
 		end
+		if confirmKind == "monster" then
+			-- Only while the monster on the stage can still be bought.
+			local entry = ShopSceneView.entry(view, st)
+			local ticket = if entry then ShopCosmeticsView.ticket(entry, cflow) else nil
+			local still = entry ~= nil
+				and ticket ~= nil
+				and ticket.enabled
+				and ticket.action == "buyMonster"
+			if confirmOn and not still then
+				confirmOn = false
+			end
+			p.confirmLayer.Visible = confirmOn
+			if confirmOn and entry then
+				local confirm = ShopCosmeticsView.monsterConfirm(entry)
+				p.confirmTitle.Text = confirm.title
+				p.confirmPrice.Text = confirm.priceText
+				p.confirmBody.Text = table.concat(confirm.lines, "\n")
+				p.confirmOpen.setText(confirm.open)
+				p.confirmBack.setText(confirm.back)
+			end
+			return
+		end
 		local ticket = ShopCrateView.ticket(view.crate, crateFlow)
 		if confirmOn and not (ShopSceneView.crateOn(view, st) and ticket and ticket.enabled) then
 			confirmOn = false
@@ -828,8 +863,11 @@ function ShopV2.open(
 		p.confirmLayer.Visible = confirmOn
 		if confirmOn then
 			local confirm = ShopCrateView.confirm(view.crate)
+			p.confirmTitle.Text = confirm.title
 			p.confirmPrice.Text = confirm.priceText
 			p.confirmBody.Text = table.concat(confirm.lines, "\n")
+			p.confirmOpen.setText(confirm.open)
+			p.confirmBack.setText(confirm.back)
 		end
 	end
 
@@ -1164,6 +1202,18 @@ function ShopV2.open(
 		if not action then
 			return
 		end
+		if action == "locker" then
+			-- An owned monster is picked in the Locker: the shop closes back to it.
+			AudioPlayer.play("UI_Press_Secondary")
+			GuiService.SelectedObject = nil
+			onClose()
+			return
+		end
+		if action == "buyMonster" then
+			-- The paper confirm card first; nothing is sent from here.
+			openConfirm("monster")
+			return
+		end
 		cflow = ShopCosmeticsView.working(entry.id)
 		render()
 		if action == "robuxBuy" then
@@ -1298,15 +1348,27 @@ function ShopV2.open(
 
 	-- OPEN on the ticket: the paper confirm card comes up (price and odds line restated). Nothing is
 	-- sent yet.
-	local function openConfirm()
+	openConfirm = function(kind: "crate" | "monster")
 		local p = paper
-		if not p or confirmOn or not ShopSceneView.crateOn(view, st) then
+		if not p or confirmOn then
 			return
 		end
-		local ticket = ShopCrateView.ticket(view.crate, crateFlow)
-		if not (ticket and ticket.enabled) then
-			return
+		if kind == "monster" then
+			local entry = ShopSceneView.entry(view, st)
+			local ticket = if entry then ShopCosmeticsView.ticket(entry, cflow) else nil
+			if not (ticket and ticket.enabled and ticket.action == "buyMonster") then
+				return
+			end
+		else
+			if not ShopSceneView.crateOn(view, st) then
+				return
+			end
+			local ticket = ShopCrateView.ticket(view.crate, crateFlow)
+			if not (ticket and ticket.enabled) then
+				return
+			end
 		end
+		confirmKind = kind
 		confirmOn = true
 		AudioPlayer.play("UI_Press_Secondary")
 		render()
@@ -1348,6 +1410,53 @@ function ShopV2.open(
 					Focus.start(target)
 				end
 			end
+		end)
+	end
+
+	-- BUY on the confirm card (MONSTERS): store.buyMonster with a request id. The price, the level
+	-- gate and ownership are all the server's; the unlock reveal plays once the purchase is SAVED
+	-- (its own first-view rule skips the copy UnlockController starts from the server's push).
+	local function buyMonster()
+		local entry = ShopSceneView.entry(view, st)
+		local ticket = if entry then ShopCosmeticsView.ticket(entry, cflow) else nil
+		confirmOn = false
+		if not (entry and ticket and ticket.enabled and ticket.action == "buyMonster") then
+			render()
+			return
+		end
+		local monsterId = entry.id
+		cflow = ShopCosmeticsView.working(monsterId)
+		render()
+		task.spawn(function()
+			-- A retry after an unconfirmed save replays its own id; anything else is a fresh purchase.
+			local fresh = "shop-" .. (string.gsub(HttpService:GenerateGUID(false), "-", ""))
+			local requestId = ShopCosmeticsView.requestFor(pending, monsterId, fresh)
+			pending = { itemId = monsterId, requestId = requestId }
+			local result = Session.request("store.buyMonster", {
+				requestId = requestId,
+				monsterId = monsterId,
+			})
+			if not alive then
+				return
+			end
+			if not result.ok then
+				if not ShopCosmeticsView.keepPending(result.code) then
+					pending = nil
+				end
+				failCosmetic(monsterId, result.code)
+				readCatalog() -- show the server's truth (Coins, level, ownership)
+				return
+			end
+			pending = nil
+			readCatalog()
+			hooks.refresh() -- the HUD's Coins follow the server
+			cflow = ShopCosmeticsView.idle()
+			if not alive then
+				return
+			end
+			AudioPlayer.play("UI_Success")
+			render()
+			MonsterUnlockReveal.play(monsterId, nil)
 		end)
 	end
 
@@ -1855,7 +1964,7 @@ function ShopV2.open(
 				if crate and crate.enabled then
 					Motion.stamp(sealShape.holder, 0) -- STAMP_HIT on press
 				end
-				openConfirm()
+				openConfirm("crate")
 				return
 			end
 			if ShopSceneView.entry(view, st) then
@@ -2110,7 +2219,7 @@ function ShopV2.open(
 			tilt = 0.8,
 			zIndex = 5,
 		})
-		Type.label({
+		local confirmTitle = Type.label({
 			parent = card.content,
 			text = ShopCrateView.CONFIRM_TITLE,
 			role = Theme.type.screen,
@@ -2173,7 +2282,13 @@ function ShopV2.open(
 			position = UDim2.fromScale(0, 1),
 			anchor = Vector2.new(0, 1),
 			name = "ConfirmOpen",
-			onClick = openCrate,
+			onClick = function()
+				if confirmKind == "monster" then
+					buyMonster()
+				else
+					openCrate()
+				end
+			end,
 		})
 		confirmOpenButton.holder.ZIndex = 54
 		local confirmBackButton = Controls.button({
@@ -2198,6 +2313,7 @@ function ShopV2.open(
 			oddsLineSize = oddsLineSize,
 			confirmLayer = confirmLayer,
 			confirmCard = card,
+			confirmTitle = confirmTitle,
 			confirmPrice = confirmPrice,
 			confirmBody = confirmBody,
 			confirmOpen = confirmOpenButton,

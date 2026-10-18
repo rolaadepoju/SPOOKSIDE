@@ -3,6 +3,10 @@
 -- landing and B Coins): the pure answers the client's Screens/Hub/ShopV2 and
 -- Presentation/Shop/ShopScenePresenter play. Nothing here touches the engine.
 --
+--   Monsters   the MONSTERS tag is live while the catalog lists a Coin monster the player does not
+--              own (UX/ShopCosmeticsView "monsters" shelf): the monster stands on the stage in its
+--              default look, the ticket is its Coin price (LEVEL 5 below the gate, LOCKER once owned).
+--              Every monster owned: a paper sign that points to the Locker.
 --   Rail       eight small paper tags. FEATURED and COINS are live; SKINS and EMOTES are live when
 --              the catalog has items for a usable monster (UX/ShopCosmeticsView, slices D and E);
 --              the rest show a paper "coming soon" sign (never a debug label). COINS is a sign too ("The Coin counter is shut.")
@@ -44,6 +48,8 @@ ShopSceneView.WAITING = "WAITING"
 ShopSceneView.PAID = "PAID"
 ShopSceneView.VAMPIRE_STAMP = "TEST ONLY"
 ShopSceneView.CLOSED_SIGN = "The Coin counter is shut."
+ShopSceneView.ALL_MONSTERS_TITLE = "Every monster is yours."
+ShopSceneView.ALL_MONSTERS_LINE = "Pick one in the Locker."
 
 export type CategoryId =
 	"featured"
@@ -135,6 +141,15 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 				category.state = "closed"
 				category.signTitle = ShopCrateView.RESTRICTED_TITLE
 				category.signLine = ShopCrateView.RESTRICTED_LINE
+			end
+		elseif entry.id == "monsters" and #cosmetics.monsters > 0 then
+			-- The Coin monsters: live while any is not owned yet (locked below Level 5 included).
+			if ShopCosmeticsView.monstersForSale(cosmetics) then
+				category.state = "live"
+			else
+				category.state = "closed"
+				category.signTitle = ShopSceneView.ALL_MONSTERS_TITLE
+				category.signLine = ShopSceneView.ALL_MONSTERS_LINE
 			end
 		else
 			local shelf = ShopCosmeticsView.shelfOf(entry.id)
@@ -345,7 +360,8 @@ function ShopSceneView.slip(
 		if not entry then
 			return nil
 		end
-		local ready = previewReady == nil or previewReady(entry.id)
+		-- A monster always stands in its default look; only cosmetics can lack their own art here.
+		local ready = entry.kind == "monster" or previewReady == nil or previewReady(entry.id)
 		local cosmetic = ShopCosmeticsView.slip(entry, ready)
 		return {
 			kicker = cosmetic.kicker,
