@@ -37,6 +37,7 @@ arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 body = next(o for o in bpy.data.objects if o.type == "MESH" and o.name.endswith("_Body"))
 arm.animation_data_create()
 DEV = "SS_Slime_SludgeSlide_Preview"
+PRESENT = ("Select", "Ready", "TopKeepers", "Mastery")
 KEYS = {
     "Idle": [0, 9, 18, 27, 36, 45, 54, 63], "Run": [0, 2, 4, 6, 8, 10, 12, 14], "Carry": [0, 10, 20, 30, 40, 50, 60, 70],
     "CarryRun": [0, 2, 4, 6, 8, 10, 12, 14], "SludgeSlide_Preview": [0, 3, 6, 10, 14, 18, 22, 26],
@@ -65,6 +66,8 @@ CAMS = {
     "back34_high": ((-38, 42, 28.0), (0, 0, 4.2)),
     "front_high": ((0, -48, 30.0), (0, 0, 6.0)),
     "side": ((60, 0, 5.0), (0, 0, 5.0)),
+    "front34": ((14, -46, 3.2), (0, 0, 4.4)),
+    "front": ((0, -60, 4.4), (0, 0, 4.4)),
 }
 
 
@@ -90,7 +93,7 @@ def strips():
         dev = name == "SludgeSlide_Preview"
         for k, f in enumerate(frames + [frames[3]]):
             set_frame(f)
-            view = "side" if k == len(frames) else "back34_high"
+            view = "side" if k == len(frames) else ("front34" if name in PRESENT else "back34_high")
             lines = [(f"f{f}" + (" side" if view == "side" else ""), 0.55)]
             if dev:
                 lines += [("DEV / ANIMATION PREVIEW", 0.42), ("gameplay PROPOSED, not implemented", 0.36)]
@@ -253,6 +256,25 @@ def metrics():
         os.remove(p)
 
 
+def worst():
+    res = json.load(open(os.path.join(OUT, "anim_metrics.json")))["clips"]
+    paths = []
+    for name in sys.argv_clips:
+        f = res[name]["stretch_max_frame"]
+        clip(name)
+        set_frame(f)
+        for view in ("front", "side", "back34_high"):
+            p = os.path.join(OUT, f"_w{len(paths)}.png")
+            shot(p, view, [(f"{name} f{f} x{res[name]['stretch_max']}", 0.45)], w=520, h=620, ortho=9.5 if name != "Carry" else 12)
+            paths.append(p)
+    rv.tile(paths, os.path.join(OUT, "worst_frames.png"), 6)
+    for p in paths:
+        os.remove(p)
+
+
+sys.argv_clips = argv[2].split(",") if len(argv) > 2 else list(KEYS)
+if MODE == "worst":
+    worst()
 if MODE in ("strips", "all"):
     strips()
 if MODE in ("metrics", "all"):

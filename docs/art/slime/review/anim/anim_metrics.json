@@ -17,10 +17,10 @@
     0,
     16
    ],
-   "stretch_max": 4.687,
-   "stretch_max_frame": 15,
-   "stretch_p995": 2.517,
-   "stretch_max_excluding_arm_edges": 4.687,
+   "stretch_max": 5.633,
+   "stretch_max_frame": 3,
+   "stretch_p995": 2.932,
+   "stretch_max_excluding_arm_edges": 5.633,
    "flag": true,
    "markers": [
     [
@@ -38,25 +38,25 @@
     0,
     72
    ],
-   "stretch_max": 7.466,
+   "stretch_max": 6.686,
    "stretch_max_frame": 1,
-   "stretch_p995": 3.61,
-   "stretch_max_excluding_arm_edges": 3.936,
+   "stretch_p995": 3.524,
+   "stretch_max_excluding_arm_edges": 3.956,
    "flag": true,
    "markers": [],
-   "carry_gap_min_nonhand": 0.8,
+   "carry_gap_min_nonhand": 0.725,
    "carry_gap_min_frame": 54,
-   "hand_to_pumpkin_max": 0.005
+   "hand_to_pumpkin_max": 0.011
   },
   "CarryRun": {
    "frames": [
     0,
     16
    ],
-   "stretch_max": 9.792,
-   "stretch_max_frame": 4,
-   "stretch_p995": 3.755,
-   "stretch_max_excluding_arm_edges": 4.687,
+   "stretch_max": 8.795,
+   "stretch_max_frame": 0,
+   "stretch_p995": 3.694,
+   "stretch_max_excluding_arm_edges": 5.633,
    "flag": true,
    "markers": [
     [
@@ -68,19 +68,19 @@
      "Footstep"
     ]
    ],
-   "carry_gap_min_nonhand": 0.891,
-   "carry_gap_min_frame": 8,
-   "hand_to_pumpkin_max": 0.015
+   "carry_gap_min_nonhand": 0.781,
+   "carry_gap_min_frame": 13,
+   "hand_to_pumpkin_max": 0.014
   },
   "SludgeSlide_Preview": {
    "frames": [
     0,
     38
    ],
-   "stretch_max": 6.523,
+   "stretch_max": 5.852,
    "stretch_max_frame": 8,
-   "stretch_p995": 3.033,
-   "stretch_max_excluding_arm_edges": 5.851,
+   "stretch_p995": 2.77,
+   "stretch_max_excluding_arm_edges": 5.217,
    "flag": true,
    "markers": [
     [
@@ -102,9 +102,9 @@
     0,
     120
    ],
-   "stretch_max": 3.258,
+   "stretch_max": 3.822,
    "stretch_max_frame": 76,
-   "stretch_p995": 1.925,
+   "stretch_p995": 2.011,
    "stretch_max_excluding_arm_edges": 2.476,
    "flag": true,
    "markers": []
@@ -114,10 +114,10 @@
     0,
     40
    ],
-   "stretch_max": 8.112,
+   "stretch_max": 5.771,
    "stretch_max_frame": 12,
-   "stretch_p995": 2.407,
-   "stretch_max_excluding_arm_edges": 3.549,
+   "stretch_p995": 2.383,
+   "stretch_max_excluding_arm_edges": 3.004,
    "flag": true,
    "markers": [
     [
@@ -148,10 +148,10 @@
     0,
     78
    ],
-   "stretch_max": 8.966,
-   "stretch_max_frame": 33,
-   "stretch_p995": 2.872,
-   "stretch_max_excluding_arm_edges": 3.799,
+   "stretch_max": 6.334,
+   "stretch_max_frame": 32,
+   "stretch_p995": 2.482,
+   "stretch_max_excluding_arm_edges": 3.177,
    "flag": true,
    "markers": [
     [

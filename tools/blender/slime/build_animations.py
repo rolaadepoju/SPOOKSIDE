@@ -46,17 +46,17 @@ def body_tracks(keys, curl_lag=6, drip_lag=10, head_lag=3):
 
 
 def run_keys(prefix):
-    return [(0, f"{prefix}_reach_l"), (4, f"{prefix}_gather_l"), (8, f"{prefix}_reach_r"), (12, f"{prefix}_gather_r"),
-            (16, f"{prefix}_reach_l")]
+    return [(0, f"{prefix}_gather_l"), (4, f"{prefix}_reach_l"), (8, f"{prefix}_gather_r"), (12, f"{prefix}_reach_r"),
+            (16, f"{prefix}_gather_l")]
 
 
 CLIPS = {
     "SS_Slime_Idle": {"loop": True, "tracks": body_tracks([(0, "idle_a"), (26, "idle_b"), (50, "idle_c"), (72, "idle_a")], 7, 12), "markers": []},
-    "SS_Slime_Run": {"loop": True, "tracks": body_tracks(run_keys("run"), 2, 3, 1), "markers": [(0, "Footstep"), (8, "Footstep")]},
+    "SS_Slime_Run": {"loop": True, "tracks": body_tracks(run_keys("run"), 3, 3, 1), "markers": [(0, "Footstep"), (8, "Footstep")]},
     "SS_Slime_Carry": {"loop": True, "upper": True,
                        "tracks": body_tracks([(0, "carry_a"), (24, "carry_b"), (48, "carry_c"), (72, "carry_a")], 6, 10, 3),
                        "markers": []},
-    "SS_Slime_CarryRun": {"loop": True, "tracks": body_tracks(run_keys("carryrun"), 2, 3, 1),
+    "SS_Slime_CarryRun": {"loop": True, "tracks": body_tracks(run_keys("carryrun"), 3, 3, 1),
                           "markers": [(0, "Footstep"), (8, "Footstep")]},
     # DEV / ANIMATION PREVIEW: in place; markers SlideStart (f0) / Slide (f3) / Recovery (f18); 15 frames of slide, 9 of recovery
     "SS_Slime_SludgeSlide_Preview": {"loop": False, "tracks": body_tracks([

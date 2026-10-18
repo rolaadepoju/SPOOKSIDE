@@ -69,23 +69,23 @@ P["idle_c"] = {
 }
 
 # ---- RUN: goo locomotion. The body leads (stretched forward), the mass gathers and catches up --------------------
-run_reach = {
-    "UpperTorso": S(r=(15, -2, -5), t=(0.0, -1.0, -0.15)),
-    "Head": S(r=(-8, 0, 3), t=(0, -0.5, 0.0)),
-    "LowerTorso": S(t=(0, -0.25, 0)),
-    "X_Curl": (-16, 2, 0), "X_Drip_Lip": (-6, 0, 0), "X_Drip_Hand": (-6, 0, 0), "X_Drip_Hip": (-8, 0, 0),
-    "X_Goo_Belly": S(t=(0, 0.3, 0.1)), "X_Goo_Back": S(t=(0, -0.2, 0.1)),
-    **legs(-1.1, 0.65, 0.15),
+run_reach = {  # between contacts: the whole mass lunges forward and is stretched long, weight over the leading lobe
+    "UpperTorso": S(r=(18, -3, -6), t=(0.25, -1.25, -0.1)),
+    "Head": S(r=(-12, 0, 5), t=(0, -0.8, 0.1)),
+    "LowerTorso": S(r=(5, 0, 0), t=(0.1, -0.4, 0.05)),
+    "X_Curl": (-26, 4, 0), "X_Drip_Lip": (-10, 0, 0), "X_Drip_Hand": (-10, 0, 0), "X_Drip_Hip": (-12, 0, 0),
+    "X_Goo_Belly": S(t=(0, 0.45, 0.15)), "X_Goo_Back": S(t=(0, -0.3, 0.15)),
+    **legs(-1.5, 0.9, 0.1),
     "LeftUpperArm": S(aim=(0.85, 0.5, 0.3), ext=0.3), "LeftLowerArm": S(aim=(0.8, 0.6, 0.15), ext=0.5),
     "LeftHand": S(aim=(0.6, 0.8, 0.0)),
 }
-run_gather = {
-    "UpperTorso": S(r=(5, 2, 4), t=(0.0, -0.35, -1.0)),
-    "Head": S(r=(2, 0, -2), t=(0, -0.2, -0.45)),
-    "LowerTorso": S(t=(0, -0.05, -0.1)),
-    "X_Curl": (14, -2, 0), "X_Drip_Lip": (8, 0, 0), "X_Drip_Hand": (8, 0, 0), "X_Drip_Hip": (9, 0, 0),
-    "X_Goo_Belly": S(t=(0, -0.5, -0.1)), "X_Goo_Back": S(t=(0, 0.45, -0.1)),
-    **legs(-0.2, -0.1, 0.55),
+run_gather = {  # contact (Footstep): the mass slams down and spreads, weight dropped to the leading side
+    "UpperTorso": S(r=(10, 7, 6), t=(0.5, -0.5, -1.5)),
+    "Head": S(r=(4, -3, -3), t=(0, -0.3, -0.65)),
+    "LowerTorso": S(r=(3, 0, 0), t=(0.1, -0.1, -0.15)),
+    "X_Curl": (22, -4, 0), "X_Drip_Lip": (12, 0, 0), "X_Drip_Hand": (12, 0, 0), "X_Drip_Hip": (13, 0, 0),
+    "X_Goo_Belly": S(t=(0, -0.7, -0.1)), "X_Goo_Back": S(t=(0, 0.65, -0.1)),
+    **legs(-0.5, -0.2, 0.75),
     "LeftUpperArm": S(aim=(1.0, -0.1, 0.4), ext=0.4), "LeftLowerArm": S(aim=(0.9, 0.1, 0.15), ext=0.4),
     "LeftHand": S(aim=(0.7, 0.4, 0.0)),
 }
@@ -102,7 +102,7 @@ _carry = P["carry"]
 def carry_variant(tz, ry, rz, head, curl, belly):
     p = dict(_carry)
     p["UpperTorso"] = S(r=(-4, ry, rz), t=(0, -0.1, tz))
-    p["Head"] = S(r=(-4 + head[0], head[1], head[2]), t=(0, -0.2, 0.2))
+    p["Head"] = S(r=(-4 + head[0], head[1], head[2]), t=(0, -0.2, -0.05))
     p["X_Curl"] = curl
     p["X_Goo_Belly"] = S(t=(0, belly, 0))
     p["X_Goo_Back"] = S(t=(0, -belly * 0.6, 0))
@@ -111,9 +111,9 @@ def carry_variant(tz, ry, rz, head, curl, belly):
     return p
 
 
-P["carry_a"] = carry_variant(0.5, 2.5, 2.0, (0, -1, -3), (-12, 3, 0), 0.0)
-P["carry_b"] = carry_variant(0.3, -2.5, -2.5, (1, 2, 3), (-3, -4, 2), -0.2)
-P["carry_c"] = carry_variant(0.62, 1.0, 3.0, (-1, 1, -4), (-18, 2, -2), 0.12)
+P["carry_a"] = carry_variant(0.95, 2.5, 2.0, (0, -1, -3), (-12, 3, 0), 0.0)
+P["carry_b"] = carry_variant(0.75, -2.5, -2.5, (1, 2, 3), (-3, -4, 2), -0.2)
+P["carry_c"] = carry_variant(1.05, 1.0, 3.0, (-1, 1, -4), (-18, 2, -2), 0.12)
 
 
 def carryrun(run, carry):
@@ -121,9 +121,11 @@ def carryrun(run, carry):
     ut = run["UpperTorso"]
     r, t = ut["r"], ut["t"]
     # damp the lean (the pumpkin is held up front); keep the carry head and both reaching arms
-    spec["UpperTorso"] = S(r=(r[0] * 0.35 - 2, r[1], r[2] * 0.6), t=(t[0], t[1] * 0.4, t[2] + 0.3))
+    spec["UpperTorso"] = S(r=(r[0] * 0.35 - 3, r[1], r[2] * 0.6), t=(t[0] * 0.6, t[1] * 0.35, 0.6 + t[2] * 0.25))
     for k in ("Head", "X_Curl", "__reach_Left", "__reach_Right"):
         spec[k] = carry[k]
+    hr = carry["Head"]["r"]
+    spec["Head"] = S(r=hr, t=(0, -0.1, -0.35))
     for k in _ARMKEYS:
         spec.pop(k, None)
     return spec
@@ -151,15 +153,15 @@ P["slide_squash"] = {
 def slide(ry, rz, smear, belly):
     p = dict(_slide)
     p["LowerTorso"] = S(t=(0, -0.6, -0.2))
-    p["UpperTorso"] = S(r=(58, ry, rz), t=(0, -2.1, -1.95))
-    p["Head"] = S(r=(-36, 0, 0), t=(0, -1.0, -0.65))
+    p["UpperTorso"] = S(r=(47, ry, rz), t=(0, -1.6, -1.75))
+    p["Head"] = S(r=(-30, 0, 0), t=(0, -0.8, -0.55))
     p["X_Curl"] = (-34, 0, 0)
     p["X_Drip_Lip"] = (-40, 0, 0)
     p["X_Drip_Hand"] = (-40, 0, 0)
     p["X_Drip_Hip"] = (-55, 0, 0)
     p["X_Goo_Back"] = S(t=(0, smear, -0.5))
     p["X_Goo_Belly"] = S(t=(0, belly, -0.3))
-    p.update(legs(-1.3, -1.1 + smear * 0.3, 0.3))
+    p.update(legs(-1.1, -0.9 + smear * 0.3, 0.3))
     return p
 
 
@@ -205,8 +207,8 @@ P["select_b"] = {
     "X_Curl": (-10, -5, -4), "X_Drip_Lip": (-4, 0, -4), "X_Drip_Hand": (6, 0, 0), "X_Drip_Hip": (-4, 0, 0),
     "X_Goo_Belly": S(t=(0, 0.1, 0.1)), "X_Goo_Back": S(t=(0, -0.1, 0.0)),
     **legs(0.1, -0.3, -0.1),
-    "LeftUpperArm": S(aim=(0.9, -0.25, 0.4), ext=0.5), "LeftLowerArm": S(aim=(0.85, -0.2, 0.5), ext=0.7),
-    "LeftHand": S(aim=(0.7, -0.1, 0.7)),
+    "LeftUpperArm": S(aim=(1.0, 0.1, 0.3), ext=0.5), "LeftLowerArm": S(aim=(1.0, 0.1, 0.45), ext=0.7),
+    "LeftHand": S(aim=(0.8, 0.0, 0.7)),
 }
 P["ready_squash"] = dict(P["squash"])
 P["ready_up"] = dict(P["stretch"])
@@ -245,3 +247,14 @@ P["mastery_b"] = {
     "X_Drip_Lip": (14, 0, 0), "X_Drip_Hand": (14, 0, 0), "X_Drip_Hip": (14, 0, 0),
 }
 P["mastery_c"] = {**P["stretch"], "UpperTorso": S(t=(0, 0, 0.7), r=(-3, 2, 3)), "Head": S(t=(0, 0, 0.55), r=(-2, 0, -4))}
+
+# tall pose with the arms only as far as the mass can feed them (a lower reach and a taller torso: less goo is pulled out of
+# the shoulder, so no thin sheet trails behind the raised arm)
+_st = dict(P["stretch"])
+_st["UpperTorso"] = S(t=(0, 0, 1.5))
+_st["Head"] = S(t=(0, 0, 1.1), r=(-4, 0, 0))
+_st["__reach_Left"] = {"T": V((0.95, -0.3, 7.6)), "bow": V((0.6, -0.1, 0.0)), "cup": V((0.0, 0.0, 1.0))}
+_st["__reach_Right"] = {"T": V((-0.95, -0.3, 7.6)), "elbow": V((-2.6, -0.5, 6.0)), "cup": V((0.0, 0.0, 1.0))}
+P["ready_up"] = _st
+P["mastery_a"] = {**_st, "Head": S(t=(0, 0, 1.1), r=(-10, 0, 0)), "X_Curl": (-22, 0, 0)}
+P["mastery_c"] = {**_st, "UpperTorso": S(t=(0, 0, 1.25), r=(-3, 2, 3)), "Head": S(t=(0, 0, 0.9), r=(-2, 0, -4))}
