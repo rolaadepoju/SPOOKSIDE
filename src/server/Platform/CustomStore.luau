@@ -78,7 +78,7 @@ function CustomStore.create(
 	end
 	local matchId = ctx.ids.newId()
 	for _ = 1, CustomStore.CODE_ATTEMPTS do
-		local code = CustomGameCode.generate(random, config.modeId, function()
+		local code = CustomGameCode.generate(random, function()
 			return false
 		end)
 		if not code then
@@ -127,6 +127,8 @@ function CustomStore.create(
 				accessCode = accessCode,
 				privateServerId = privateServerId,
 				customCode = code,
+				customHostUserId = config.hostUserId,
+				customRoundTime = config.roundTime,
 				capacity = config.maxPlayers,
 				spectators = config.spectatorsEnabled,
 				createdAt = now,
@@ -252,6 +254,51 @@ function CustomStore.heartbeat(
 	if hostToClear then
 		ctx.stores.customs.remove(hostKey(hostToClear))
 	end
+end
+
+export type LobbyChange = { hostUserId: number?, maxPlayers: number?, roundTime: number? }
+
+-- The Custom Match server's lobby changed (Platform/CustomLobbyHost): a new host after the host
+-- left, or the host's settings. Keeps the Hub-side record honest: joins check the new player
+-- limit, a friends-only Custom follows the new host's friends, and the previous host may create
+-- a Custom of their own again. Values come from the Match server's own validated lobby.
+function CustomStore.updateLobby(
+	ctx: Ports.Context,
+	code: string,
+	change: LobbyChange,
+	live: LiveConfig.Config
+): boolean
+	local previousHost: number? = nil
+	local ok = ctx.stores.customs.update(key(code), function(old)
+		previousHost = nil
+		if typeof(old) ~= "table" or typeof(old.entry) ~= "table" then
+			return nil
+		end
+		local entry = table.clone(old.entry)
+		local config = table.clone(entry.config)
+		if change.maxPlayers then
+			config.maxPlayers = change.maxPlayers
+		end
+		if change.roundTime then
+			config.roundTime = change.roundTime
+		end
+		if change.hostUserId and change.hostUserId ~= entry.hostUserId then
+			previousHost = entry.hostUserId
+			entry.hostUserId = change.hostUserId
+			config.hostUserId = change.hostUserId
+		end
+		entry.config = config
+		return {
+			entry = entry,
+			privateServerId = old.privateServerId,
+			placeId = old.placeId,
+			holds = old.holds,
+		}
+	end, ttl(live))
+	if ok and previousHost then
+		ctx.stores.customs.remove(hostKey(previousHost))
+	end
+	return ok
 end
 
 return table.freeze(CustomStore)

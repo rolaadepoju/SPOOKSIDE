@@ -9,6 +9,7 @@ local Shared = script.Parent.Parent
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local MapCatalog = require(Shared.Catalog.MapCatalog)
+local MatchMapRules = require(Shared.Matchmaking.MatchMapRules)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
 local ModePlatform = require(Shared.Modes.ModePlatform)
 
@@ -48,6 +49,54 @@ local CustomGameConfig = {}
 
 CustomGameConfig.MIN_PLAYERS = 2
 CustomGameConfig.MAX_PLAYERS = ModeCatalog.MAX_PLAYERS -- 16
+
+-- A preset id: "short" | "standard" | "long" (Platform/Intents `custom.settings.duration`).
+export type Duration = { id: string, label: string, seconds: number }
+
+-- Match length presets the host picks from (TUNABLE). Each is a Live round length inside the
+-- mode's own Custom range (Modes/ModePlatform `custom.roundTime`); Standard is the official round
+-- length (Match/MatchLifecycle Live = 240 s). Nothing else about the rules changes with a preset.
+local DURATIONS: { Duration } = {
+	table.freeze({ id = "short", label = "Short", seconds = 120 }),
+	table.freeze({ id = "standard", label = "Standard", seconds = 240 }),
+	table.freeze({ id = "long", label = "Long", seconds = 480 }),
+}
+CustomGameConfig.DURATIONS = table.freeze(DURATIONS)
+
+-- The preset `id`'s seconds for `modeId`, clamped into the mode's Custom range. Nil when unknown.
+function CustomGameConfig.durationSeconds(id: unknown, modeId: string): number?
+	for _, preset in CustomGameConfig.DURATIONS do
+		if preset.id == id then
+			local ranges = rangesFor(modeId)
+			return if ranges
+				then math.clamp(preset.seconds, ranges.roundTime.min, ranges.roundTime.max)
+				else preset.seconds
+		end
+	end
+	return nil
+end
+
+-- The preset whose length is `seconds` (nil for a length no preset names).
+function CustomGameConfig.durationFor(seconds: number): Duration?
+	for _, preset in CustomGameConfig.DURATIONS do
+		if preset.seconds == seconds then
+			return preset
+		end
+	end
+	return nil
+end
+
+-- The maps a Custom of `modeId` may be created on here, in catalog order: exactly the ones the
+-- Match place builds and runs (Matchmaking/MatchMapRules for "Custom").
+function CustomGameConfig.maps(modeId: string, live: LiveConfig.Config): { string }
+	local maps = {}
+	for _, def in MapCatalog.all() do
+		if MatchMapRules.refusal(def.id, modeId, "Custom", live) == nil then
+			table.insert(maps, def.id)
+		end
+	end
+	return maps
+end
 
 -- A valid starting config for a mode (the Create Custom screen's initial state).
 function CustomGameConfig.defaults(
@@ -158,14 +207,9 @@ function CustomGameConfig.validate(config: CustomGameConfig, live: LiveConfig.Co
 		table.insert(problems, "mode unavailable")
 		return problems
 	end
-	if
-		not MapCatalog.isPlayable(
-			config.mapId,
-			config.modeId,
-			disabled,
-			live.settings.custom.allowDevMaps
-		)
-	then
+	-- The one map rule the Match server applies again before it starts (Matchmaking/MatchMapRules),
+	-- so a Custom is never created on a map its reserved server would refuse.
+	if MatchMapRules.refusal(config.mapId, config.modeId, "Custom", live) ~= nil then
 		table.insert(problems, "map unavailable for mode")
 	end
 	local minimum = math.max(CustomGameConfig.MIN_PLAYERS, mode.minPlayers)
