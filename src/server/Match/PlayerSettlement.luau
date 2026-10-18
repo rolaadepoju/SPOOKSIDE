@@ -53,6 +53,7 @@ export type Request = {
 	ranked: MatchSettlement.RankedContext?,
 	pass: BattlePass.Pass?,
 	modifiers: MatchSettlement.Modifiers?,
+	firstOfDay: boolean?, -- pay the first-of-the-day bonuses (flag `firstOfDayBonus`)
 }
 
 export type After = (
@@ -200,7 +201,7 @@ function PlayerSettlement.settle(settler: Settler, request: Request): Outcome
 		player,
 		request.ranked,
 		deps.now(),
-		{ pass = request.pass, modifiers = request.modifiers }
+		{ pass = request.pass, modifiers = request.modifiers, firstOfDay = request.firstOfDay }
 	)
 	local after = deps.after
 	if after then

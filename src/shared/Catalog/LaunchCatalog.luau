@@ -11,6 +11,8 @@
 --   * Monsters 1-4 are progression unlocks and never sold; monsters 5-10 cost exactly the flat
 --     600 Coins and open at Level 5.
 --   * A MASTERY item is earned only: no Coin price, no Robux, no crate, no other acquisition.
+--   * A LEVEL item (an account-level milestone reward, Economy/RetentionRewardConfig) is the same:
+--     earned only, and a universal profile item (titles are text only).
 --   * A Coin price must sit inside its kind's band; Robux productId stays 0 until the final
 --     economy review; every crate item has a direct-purchase alternative; only crate-eligible
 --     kinds may be rolled; ids are unique and saved in player data (never renamed).
@@ -39,7 +41,15 @@ local LaunchCatalogPricing = require(Shared.Economy.LaunchCatalogPricing)
 local MasteryConfig = require(Shared.Economy.MasteryConfig)
 local RosterUnlockConfig = require(Shared.Economy.RosterUnlockConfig)
 
-export type Acquisition = "COINS" | "ROBUX" | "MASTERY" | "CRATE" | "EVENT" | "GAMEPASS" | "BUNDLE"
+export type Acquisition =
+	"COINS"
+	| "ROBUX"
+	| "MASTERY"
+	| "CRATE"
+	| "EVENT"
+	| "GAMEPASS"
+	| "BUNDLE"
+	| "LEVEL"
 
 export type Kind =
 	"skin"
@@ -126,6 +136,7 @@ LaunchCatalog.ACQUISITIONS = table.freeze({
 	"EVENT",
 	"GAMEPASS",
 	"BUNDLE",
+	"LEVEL",
 })
 
 -- Item kind -> the CosmeticPricing band it is priced by (nil: never has a Coin price).
@@ -477,6 +488,18 @@ function LaunchCatalog.validate(def: Definition): { string }
 		elseif item.candle ~= nil then
 			bad(label .. ": only a Mastery reward has a candle")
 		end
+		if has.LEVEL then
+			-- Account-level rewards are earned, never bought, never rolled, and sit on the profile.
+			if item.coins ~= nil or item.robux ~= nil then
+				bad(label .. ": a level reward cannot have a price")
+			end
+			if item.crateEligible or #item.acquisition ~= 1 then
+				bad(label .. ": a level reward is earned by account level only")
+			end
+			if not PROFILE_KINDS[item.kind] or item.scope ~= "UNIVERSAL" then
+				bad(label .. ": a level reward is a universal profile item")
+			end
+		end
 
 		-- Coins.
 		if has.COINS then
@@ -757,6 +780,27 @@ local function seed(): Definition
 	profileItem("banner_midnight_paper", "banner", "Midnight Paper", { "COINS", "CRATE" })
 	profileItem("nameplate_ink_stain", "nameplate", "Ink Stain", { "COINS", "CRATE" })
 	profileItem("nameplate_harvest_event", "nameplate", "Harvest Moon", { "EVENT" })
+
+	-- Account-level titles (Economy/RetentionRewardConfig LEVEL_MILESTONES, granted by
+	-- Meta/Milestones). Text only: the title is its display name, so there is no art to upload.
+	local function levelTitle(id: string, display: string)
+		add({
+			id = id,
+			kind = "title",
+			scope = "UNIVERSAL",
+			monsterId = nil,
+			displayName = display,
+			acquisition = { "LEVEL" },
+			crateEligible = false,
+			art = "PLANNED", -- data only: a title is its text, nothing to upload
+		})
+	end
+	levelTitle("title_level_yard_graduate", "Yard Graduate")
+	levelTitle("title_level_lamplighter", "Lamplighter")
+	levelTitle("title_level_night_warden", "Night Warden")
+	levelTitle("title_level_pumpkin_keeper", "Pumpkin Keeper")
+	levelTitle("title_level_hollow_lantern", "Hollow Lantern")
+	levelTitle("title_level_midnight_legend", "Midnight Legend")
 
 	-- MOONLIT FORMAL: a small THEME_SET example (PLANNED). Each piece is fitted on its own: a
 	-- Vampire skin, a Witch skin and a Skeleton pose are monster-specific; the nameplate and the

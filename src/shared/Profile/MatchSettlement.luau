@@ -14,6 +14,7 @@ local Contribution = require(Shared.Ranked.Contribution)
 local Eligibility = require(Shared.Match.Eligibility)
 local MatchResult = require(Shared.Match.MatchResult)
 local MatchRewards = require(Shared.Match.MatchRewards)
+local FirstOfDay = require(Shared.Meta.FirstOfDay)
 local MonsterMastery = require(Shared.Meta.MonsterMastery)
 local RankedMath = require(Shared.Ranked.RankedMath)
 local BattlePass = require(Shared.Seasons.BattlePass)
@@ -52,6 +53,9 @@ export type Summary = {
 	-- The match's Ranked season had already been closed on this profile (a relayed result applied
 	-- after the season rollover): no RP or MMR moved, so the new season is never touched.
 	seasonClosed: boolean?,
+	-- The first-of-the-day bonuses this match paid (Meta/FirstOfDay; nil when none). Their XP is
+	-- in `levels` and `account`; `rewards` stays the match formula's own breakdown.
+	firstOfDay: { FirstOfDay.Bonus }?,
 }
 
 -- What the server knows about the lobby for Ranked math (hidden MMR by userId).
@@ -63,10 +67,13 @@ export type RankedContext = { mmrByUser: { [number]: number } }
 export type Modifiers = { xp: number, coins: number, mastery: number, passXp: number }
 -- `masteryTrack`: which monster ids have a Mastery track (default MonsterMastery.hasTrack, the
 -- catalog). Only the balance simulation passes its own, for the future roster it models.
+-- `firstOfDay`: pay the first-of-the-day bonuses (Meta/FirstOfDay) with the base grant; the
+-- server passes it while the `firstOfDayBonus` flag is on (nil: none, e.g. older test callers).
 export type Options = {
 	pass: BattlePass.Pass?,
 	modifiers: Modifiers?,
 	masteryTrack: ((monsterId: string) -> boolean)?,
+	firstOfDay: boolean?,
 }
 
 local MatchSettlement = {}
@@ -164,6 +171,13 @@ function MatchSettlement.settle(
 	-- the base grant, so a replayed settlement never counts twice.
 	if result.beginner and entry.finished then
 		profile.Beginner.MatchesPlayed += 1
+	end
+	-- First Keep / first top finish of the UTC day: inside the base grant, so once per match.
+	if options and options.firstOfDay then
+		local bonuses = FirstOfDay.apply(profile, result, entry, grants, now)
+		if #bonuses > 0 then
+			summary.firstOfDay = bonuses
+		end
 	end
 	if grants.xp then
 		summary.levels = Progression.applyLevels(profile)

@@ -70,6 +70,21 @@ local MIGRATIONS: { (Raw) -> Raw } = {
 		old.Store = store
 		return old
 	end,
+	-- Version 5 adds FirstOfDay (Meta/FirstOfDay: the first Keep / first top finish of the UTC
+	-- day). Purely additive and self-contained: day 0 with nothing earned, so the next official
+	-- match decides today's bonuses as usual. Nothing is paid by the migration, and an existing
+	-- partial record keeps its values. (Retention lane: renumber on merge if another lane also
+	-- adds a step; the step itself does not depend on its index.)
+	[5] = function(old: Raw): Raw
+		local record = if typeof(old.FirstOfDay) == "table" then old.FirstOfDay else {}
+		for key, value in ProfileSchema.newFirstOfDay() :: any do
+			if record[key] == nil then
+				record[key] = value
+			end
+		end
+		old.FirstOfDay = record
+		return old
+	end,
 }
 
 local function deepCopy(value: any): any

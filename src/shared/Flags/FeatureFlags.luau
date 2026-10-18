@@ -18,7 +18,8 @@ local DEFAULTS: Flags = table.freeze({
 	joinInProgress = true,
 	parties = true,
 	battlePass = false, -- not built yet
-	dailyRewards = false, -- not built yet
+	-- The daily login reward (Meta/DailyRewards, claim-next): one tile in the Rewards book.
+	dailyRewards = true,
 	-- The Curiosity Shop PROTOTYPE shell (docs/architecture/STORE_PROTOTYPE.md): a read-only
 	-- preview of cosmetics. It sells nothing and has no purchase path; OFF until the owner asks.
 	storePreview = false,
@@ -29,9 +30,13 @@ local DEFAULTS: Flags = table.freeze({
 	-- Real Robux receipts for the launch store (Platform/LaunchReceipts). OFF: ProcessReceipt for
 	-- coin packs is never bound and no product exists (every productId is 0).
 	launchReceipts = false,
-	-- Reward sources (policy in src/shared/Meta and Entitlements; storage and UI not wired yet)
-	playtimeRewards = false,
-	challenges = false,
+	-- Reward sources (policy in src/shared/Meta and Entitlements). Retention (launch): challenges
+	-- (3 daily + 3 weekly), playtime milestones (active official match time only, credited at
+	-- settlement) and the first-of-the-day Keep / top-finish bonuses are ON and shown in the
+	-- Rewards book (Screens/Hub/RetentionPanel). Premium, group and promo stay off until wired.
+	playtimeRewards = true,
+	challenges = true,
+	firstOfDayBonus = true,
 	premiumRewards = false,
 	groupRewards = false,
 	promoRewards = false,

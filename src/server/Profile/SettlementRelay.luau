@@ -62,6 +62,8 @@ export type Dependencies = {
 	now: () -> number,
 	-- Fallback for bodies without modifiers: the owning server's live reward modifiers.
 	modifiers: ((result: MatchResult.Result) -> MatchSettlement.Modifiers)?,
+	-- Whether the owning server pays the first-of-the-day bonuses (flag `firstOfDayBonus`).
+	firstOfDay: (() -> boolean)?,
 	-- False while the owning server cannot run the post-match step yet (its platform layer is
 	-- still starting). The message is then left in the inbox and retried, never half-applied.
 	ready: (() -> boolean)?,
@@ -241,6 +243,7 @@ function SettlementRelay.handler(deps: Dependencies)
 			MatchSettlement.settle(profile, result, userId, player, decoded.ranked, deps.now(), {
 				pass = deps.pass(),
 				modifiers = modifiers,
+				firstOfDay = if deps.firstOfDay then deps.firstOfDay() else nil,
 			})
 		-- PostMatch is idempotent per match, so it runs even on a replay (a crash may have
 		-- landed between settlement and the platform step).

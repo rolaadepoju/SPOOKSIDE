@@ -70,6 +70,9 @@ export type Profile = {
 		Daily: { PeriodId: string?, Progress: { [string]: number }, Claimed: { [string]: boolean } },
 		Weekly: { PeriodId: string?, Progress: { [string]: number }, Claimed: { [string]: boolean } },
 	},
+	-- The first-of-the-day match bonuses (Meta/FirstOfDay, schema v5): the UTC day they belong to
+	-- and the match that earned each one that day ("" = not yet earned).
+	FirstOfDay: FirstOfDay,
 	CareerStats: StatBlock,
 	CasualStats: StatBlock,
 	RankedStats: StatBlock,
@@ -100,6 +103,8 @@ export type Profile = {
 	Entitlements: { [string]: LedgerEntry },
 	Settings: { [string]: any },
 }
+
+export type FirstOfDay = { Day: number, Keep: string, Top: string }
 
 export type Receipt = {
 	Result: string, -- "granted" or a stable rejection code
@@ -140,7 +145,7 @@ export type Onboarding = {
 
 local ProfileSchema = {}
 
-ProfileSchema.VERSION = 4
+ProfileSchema.VERSION = 5
 ProfileSchema.MATCH_HISTORY_LIMIT = 20 -- TUNABLE
 
 function ProfileSchema.newStatBlock(): StatBlock
@@ -171,6 +176,10 @@ function ProfileSchema.newStore(): Store
 	}
 end
 
+function ProfileSchema.newFirstOfDay(): FirstOfDay
+	return { Day = 0, Keep = "", Top = "" }
+end
+
 local function periodic(): {
 	PeriodId: string?,
 	Progress: { [string]: number },
@@ -198,6 +207,7 @@ function ProfileSchema.default(): Profile
 		DailyRewards = { Streak = 0, LastClaimDay = 0 },
 		PlaytimeRewards = { Day = 0, Seconds = 0, Claimed = {} },
 		Challenges = { Daily = periodic(), Weekly = periodic() },
+		FirstOfDay = ProfileSchema.newFirstOfDay(),
 		CareerStats = ProfileSchema.newStatBlock(),
 		CasualStats = ProfileSchema.newStatBlock(),
 		RankedStats = ProfileSchema.newStatBlock(),
