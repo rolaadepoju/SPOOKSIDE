@@ -17,17 +17,12 @@ return {
 			(config.settings.ranked :: any).minLevel = 1
 		end)
 		-- Unbuilt reward sources stay off until they are wired end to end.
-		for _, flag in
-			{
-				"dailyRewards",
-				"playtimeRewards",
-				"challenges",
-				"premiumRewards",
-				"groupRewards",
-				"promoRewards",
-			}
-		do
+		for _, flag in { "premiumRewards", "groupRewards", "promoRewards" } do
 			Expect.equal(config.flags[flag], false, flag)
+		end
+		-- The launch retention sources are wired end to end (Rewards book, postmatch) and on.
+		for _, flag in { "dailyRewards", "playtimeRewards", "challenges", "firstOfDayBonus" } do
+			Expect.equal(config.flags[flag], true, flag)
 		end
 	end,
 

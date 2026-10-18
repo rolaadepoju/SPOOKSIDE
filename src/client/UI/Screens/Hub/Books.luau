@@ -12,6 +12,7 @@ local MonsterCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("Mons
 local UX = Shared:WaitForChild("UX")
 local HubViews = require(UX:WaitForChild("HubViews"))
 local MonsterSelectView = require(UX:WaitForChild("MonsterSelectView"))
+local RetentionView = require(UX:WaitForChild("RetentionView"))
 local RosterView = require(UX:WaitForChild("RosterView"))
 local SliceViews = require(UX:WaitForChild("SliceViews"))
 local StoreView = require(UX:WaitForChild("StoreView"))
@@ -32,6 +33,7 @@ local Motion = require(Ink.Motion)
 local EmotePanel = require(script.Parent.EmotePanel) -- EMOTE HOOK
 local MasteryPanel = require(script.Parent.MasteryPanel) -- MASTERY HOOK
 local ProfileBook = require(script.Parent.ProfileBook)
+local RetentionPanel = require(script.Parent.RetentionPanel) -- RETENTION HOOK
 local CuriosityShop = require(script.Parent.CuriosityShop) -- INTERNAL Coins table tester (DevStoreTable)
 local ShopV2 = require(script.Parent.ShopV2) -- the Curiosity Shop (storePreview)
 local CustomPanel = require(script.Parent.CustomPanel) -- CUSTOM HOOK (Custom Matches)
@@ -497,7 +499,25 @@ end
 -- Rewards: taped paper tiles for the daily reward and today's playtime milestones.
 local function rewards()
 	local body, close = sheet("rewards")
-	local view = HubViews.rewards(context.state())
+	local state = context.state()
+	if RetentionView.available(state) then
+		-- Level, today's bonuses, the daily reward, playtime and the challenges in one list.
+		local first = RetentionPanel.render(body, state, {
+			root = context.root,
+			refresh = context.refresh,
+			reopen = function()
+				if Books.current() == "rewards" then
+					rewards()
+				end
+			end,
+		})
+		focusMap(close, body)
+		if first then
+			Focus.start(first)
+		end
+		return
+	end
+	local view = HubViews.rewards(state)
 	if view.note then
 		-- Nothing on offer: the rewards ribbon on an inked note slip, stamped NOT YET.
 		noteSlip(body, { icon = "rewards", line = view.note, stamp = "Not yet" })

@@ -14,6 +14,7 @@ local MasteryConfig = require(script.Parent.MasteryConfig)
 local MatchRewardConfig = require(script.Parent.MatchRewardConfig)
 local MetaRewardConfig = require(script.Parent.MetaRewardConfig)
 local PassConfig = require(script.Parent.PassConfig)
+local RetentionRewardConfig = require(script.Parent.RetentionRewardConfig)
 local RosterUnlockConfig = require(script.Parent.RosterUnlockConfig)
 local Tuning = require(script.Parent.Tuning)
 local TutorialRewardConfig = require(script.Parent.TutorialRewardConfig)
@@ -23,7 +24,9 @@ local EconomyConfig = {}
 -- econ-2: adds the one-time First Knock welcome reward (TutorialRewardConfig, PLACEHOLDER).
 -- econ-3: the welcome XP is a third of Level 1 → 2, and the launch roster unlocks by level at no
 -- cost (RosterUnlockConfig).
-EconomyConfig.VERSION = "econ-3-baseline-candidate"
+-- econ-4: account-level milestones and the first-of-the-day Keep / top-finish bonuses
+-- (RetentionRewardConfig, PROPOSED).
+EconomyConfig.VERSION = "econ-4-retention"
 
 EconomyConfig.DOMAINS = table.freeze({
 	AccountProgression = AccountProgression,
@@ -36,7 +39,12 @@ EconomyConfig.DOMAINS = table.freeze({
 	CosmeticPricing = CosmeticPricing,
 	TutorialRewardConfig = TutorialRewardConfig,
 	RosterUnlockConfig = RosterUnlockConfig,
+	RetentionRewardConfig = RetentionRewardConfig,
 } :: { [string]: any })
+
+-- Most Coins the level milestones may pay up to and including graduation: the ~600-Coin
+-- graduation beat stays a property of normal play, never a milestone payout.
+EconomyConfig.MAX_MILESTONE_COINS_TO_GRADUATION = 100
 
 local function checkAmounts(problems: { string }, label: string, value: any)
 	if typeof(value) == "number" then
@@ -214,6 +222,50 @@ function EconomyConfig.validate(domains: { [string]: any }?): { string }
 		end
 		if #roster.LAUNCH ~= 1 + #roster.CHOICE_LEVELS + 1 then
 			table.insert(problems, "RosterUnlockConfig: starter + choices + final must be LAUNCH")
+		end
+	end
+
+	-- Retention: level milestones rise strictly, stay modest and inside the claim ceiling; the
+	-- first-of-day bonuses pay Coins and XP only, each below one level's worth of XP.
+	local retention = d.RetentionRewardConfig
+	if retention then
+		local lastLevel, toGraduation = 1, 0
+		for _, milestone in retention.LEVEL_MILESTONES do
+			if milestone.level <= lastLevel or math.floor(milestone.level) ~= milestone.level then
+				table.insert(problems, "RetentionRewardConfig: milestone levels must rise from 2")
+			end
+			if milestone.coins > d.MetaRewardConfig.CLAIM_MAX_COINS then
+				table.insert(problems, "RetentionRewardConfig: a milestone exceeds CLAIM_MAX_COINS")
+			end
+			if milestone.level <= account.GRADUATION_LEVEL then
+				toGraduation += milestone.coins
+			end
+			lastLevel = milestone.level
+		end
+		if toGraduation > EconomyConfig.MAX_MILESTONE_COINS_TO_GRADUATION then
+			table.insert(
+				problems,
+				"RetentionRewardConfig: milestones pay too many Coins before graduation"
+			)
+		end
+		for name, rewards in retention.FIRST_OF_DAY do
+			for field in rewards do
+				if field ~= "coins" and field ~= "xp" then
+					table.insert(
+						problems,
+						"RetentionRewardConfig: FIRST_OF_DAY." .. name .. " pays coins and xp only"
+					)
+				end
+			end
+			if (rewards.xp or 0) >= account.LEVEL_TABLE[1] then
+				table.insert(
+					problems,
+					"RetentionRewardConfig: FIRST_OF_DAY." .. name .. " xp must stay below a level"
+				)
+			end
+		end
+		if retention.TOP_PLACES < 1 then
+			table.insert(problems, "RetentionRewardConfig: TOP_PLACES must be at least 1")
 		end
 	end
 	return problems

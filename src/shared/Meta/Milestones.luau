@@ -5,10 +5,14 @@
 -- report progress. Each milestone pays once under `milestone:<id>` with source "milestone".
 -- Only official matches feed the stats, so Customs cannot farm milestones.
 --
--- Milestone content is data (titles, banners, cosmetics from CosmeticCatalog); the default list
--- is empty until real rewards are designed.
+-- Milestone content is data. The default list is the account-level ladder from
+-- Economy/RetentionRewardConfig (`level_<n>`: modest Coins and, at some levels, a text-only title
+-- from Catalog/LaunchCatalog); it ends at the last authored level, the account level does not.
+-- Granted after every settled official match (Platform/PostMatch) and after a claim that levelled
+-- the account (Platform/Handlers/RewardHandlers).
 
 local Shared = script.Parent.Parent
+local RetentionRewardConfig = require(Shared.Economy.RetentionRewardConfig)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RewardClaim = require(Shared.Entitlements.RewardClaim)
 local RewardLedger = require(Shared.Profile.RewardLedger)
@@ -29,7 +33,29 @@ export type Milestone = {
 
 local Milestones = {}
 
-Milestones.DEFAULT = table.freeze({} :: { Milestone })
+function Milestones.levelId(level: number): string
+	return "level_" .. level
+end
+
+-- The account-level ladder as milestones (`level_<n>` on the `level` metric).
+function Milestones.levelLadder(): { Milestone }
+	local list: { Milestone } = {}
+	for _, entry in RetentionRewardConfig.LEVEL_MILESTONES do
+		local rewards: RewardLedger.Rewards = { coins = entry.coins }
+		if entry.title then
+			rewards.cosmetics = { entry.title }
+		end
+		table.insert(list, {
+			id = Milestones.levelId(entry.level),
+			metric = "level",
+			threshold = entry.level,
+			rewards = rewards,
+		})
+	end
+	return list
+end
+
+Milestones.DEFAULT = table.freeze(Milestones.levelLadder())
 
 function Milestones.metric(profile: ProfileSchema.Profile, metric: string): number
 	if metric == "level" then

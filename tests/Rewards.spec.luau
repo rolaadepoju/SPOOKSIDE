@@ -76,7 +76,11 @@ return {
 		end
 		Expect.equal(DailyRewards.status(profile, CONFIG, T0 + 99 * DAY).nextIndex, 2)
 		Expect.equal(
-			DailyRewards.claim(ProfileSchema.default(), LiveConfig.default(), T0).reason,
+			DailyRewards.claim(
+				ProfileSchema.default(),
+				(LiveConfig.resolve({ dailyRewards = false }, nil, nil)),
+				T0
+			).reason,
 			"disabled"
 		)
 	end,

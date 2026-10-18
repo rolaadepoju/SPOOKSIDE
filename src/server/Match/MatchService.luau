@@ -652,13 +652,18 @@ local function report(result: MatchResult.Result, outcome: PlayerSettlement.Outc
 	if player then
 		-- Only this player's own result, once their settlement is saved, relayed or pending.
 		-- Display only: a failure here never touches the settlement or the report below.
-		local view = ResultsViews.forPlayer(result, outcome.userId, outcome.route, summary)
+		local profile = if outcome.route == "local" then ProfileService.get(outcome.userId) else nil
+		local challengesOn = FeatureFlags.enabled(live().flags, "challenges")
 		local ok, err = pcall(function(): any
+			local view = ResultsViews.forPlayer(
+				result,
+				outcome.userId,
+				outcome.route,
+				summary,
+				if challengesOn then profile else nil
+			)
 			PlayerData.set(player, "Rewards", view)
 			-- Settled here: refresh their own Mastery candles snapshot (Monster Select, Locker).
-			local profile = if outcome.route == "local"
-				then ProfileService.get(outcome.userId)
-				else nil
 			if profile then
 				PlayerData.set(player, MonsterMastery.DATA_NAME, MonsterMastery.snapshot(profile))
 			end
@@ -743,6 +748,7 @@ local function settleAll(result: MatchResult.Result, wallNow: number)
 	-- with a relay, so the owning server pays what this server would have.
 	local modifiers =
 		RewardModifiers.forMatch(live(), EventCatalog.EVENTS, result.matchType, wallNow)
+	local firstOfDay = FeatureFlags.enabled(live().flags, "firstOfDayBonus")
 	eachParallel(entries, function(entry)
 		local outcome = PlayerSettlement.settle(settler, {
 			result = result,
@@ -750,6 +756,7 @@ local function settleAll(result: MatchResult.Result, wallNow: number)
 			ranked = rankedContext,
 			pass = pass,
 			modifiers = modifiers,
+			firstOfDay = firstOfDay,
 		})
 		report(result, outcome)
 	end)

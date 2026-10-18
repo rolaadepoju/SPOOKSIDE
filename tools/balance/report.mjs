@@ -240,7 +240,7 @@ ${table(["", "Level", "Coins earned", "Best Mastery", "Pass tier", "Alt attacks"
 `);
 
 	// Sources ------------------------------------------------------------------------------------
-	const sourceNames = ["matchBase", "matchPlacement", "matchObjective", "daily", "playtime", "dailyChallenge", "weeklyChallenge", "battlePassFree", "premium", "group"];
+	const sourceNames = ["matchBase", "matchPlacement", "matchObjective", "daily", "playtime", "dailyChallenge", "weeklyChallenge", "firstOfDay", "milestone", "battlePassFree", "premium", "group"];
 	const srows = [];
 	for (const [id, a] of Object.entries(arche)) {
 		srows.push([a.label, ...sourceNames.map((s) => (a.coinSources[s] ? fmt(a.coinSources[s]) : "0"))]);
@@ -252,7 +252,7 @@ ${table(["", "Level", "Coins earned", "Best Mastery", "Pass tier", "Alt attacks"
 
 Match = participation base + placement + objective. A non-match source above 30% is flagged.
 
-${table(["Archetype", "Match base", "Placement", "Objective", "Daily", "Playtime", "Daily ch.", "Weekly ch.", "Pass free", "Premium", "Group"], srows)}
+${table(["Archetype", "Match base", "Placement", "Objective", "Daily", "Playtime", "Daily ch.", "Weekly ch.", "1st of day", "Level ms.", "Pass free", "Premium", "Group"], srows)}
 
 XP shares (regular): ${Object.entries(A("regular").xpSources)
 		.map(([k, v]) => `${k} ${fmt(v)}%`)

@@ -130,6 +130,11 @@ function ChallengeService.roll(profile: ProfileSchema.Profile, now: number)
 	end
 end
 
+-- The progress key that marks `monster` as already counted for a DistinctMonster challenge.
+function ChallengeService.monsterMarker(challengeId: string, monster: string): string
+	return challengeId .. "@" .. monster
+end
+
 function ChallengeService.matchKey(matchId: string): string
 	return "match:" .. matchId .. ":challenges"
 end
@@ -174,6 +179,15 @@ function ChallengeService.applyMatch(
 			local before = data.Progress[def.id] or 0
 			if amount <= 0 or before >= def.target then
 				continue
+			end
+			if def.event == "DistinctMonster" then
+				-- One count per monster per period: a marker beside the progress (reset with it).
+				local marker = ChallengeService.monsterMarker(def.id, facts.monster)
+				if data.Progress[marker] then
+					continue
+				end
+				data.Progress[marker] = 1
+				amount = 1
 			end
 			local after = math.min(def.target, before + amount)
 			data.Progress[def.id] = after
@@ -233,6 +247,57 @@ function ChallengeService.claim(
 		end
 	end
 	return result
+end
+
+-- The active challenges this (already applied) match moved, with their progress now: the
+-- postmatch's "challenge ticks". Read-only; reading it never progresses or pays anything.
+function ChallengeService.touched(
+	profile: ProfileSchema.Profile,
+	userId: number,
+	result: MatchResult.Result,
+	pool: { ChallengeCatalog.ChallengeDef }?
+): { ChallengeView }
+	local list = {}
+	local entry = MatchResult.entryFor(result, userId)
+	if not entry or not ProgressionPolicy.allowsMatch(result.matchType, "Challenges") then
+		return list
+	end
+	local facts = ChallengeEvents.fromMatch(result, entry)
+	local now = result.endedAt
+	for _, period: ChallengeCatalog.Period in PERIODS do
+		local data = slot(profile, period)
+		if data.PeriodId ~= ChallengeService.periodId(period, now) then
+			continue -- the period rolled since this match; its progress is gone
+		end
+		for _, def in ChallengeService.active(period, data.PeriodId :: string, userId, pool) do
+			if
+				(def.mode and def.mode ~= facts.mode)
+				or (def.monster and def.monster ~= facts.monster)
+				or (facts.counts[def.event] or 0) <= 0
+			then
+				continue
+			end
+			if
+				def.event == "DistinctMonster"
+				and not data.Progress[ChallengeService.monsterMarker(def.id, facts.monster)]
+			then
+				continue
+			end
+			local progress = data.Progress[def.id] or 0
+			table.insert(list, {
+				id = def.id,
+				period = period,
+				event = def.event,
+				progress = progress,
+				target = def.target,
+				complete = progress >= def.target,
+				claimed = data.Claimed[def.id] == true,
+				rewards = def.rewards,
+				expiresAt = ChallengeService.expiresAt(period, now),
+			})
+		end
+	end
+	return list
 end
 
 -- What the Quests screen shows.

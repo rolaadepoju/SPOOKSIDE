@@ -12,6 +12,7 @@ local DailyRewards = require(Shared.Meta.DailyRewards)
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local GroupRewards = require(Shared.Entitlements.GroupRewards)
+local Milestones = require(Shared.Meta.Milestones)
 local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
 local PremiumRewards = require(Shared.Entitlements.PremiumRewards)
 local PromoRewards = require(Shared.Entitlements.PromoRewards)
@@ -37,7 +38,14 @@ function RewardHandlers.claim(
 	end
 	local outcome: RewardClaim.ClaimResult? = nil
 	local ok = server.ctx.profiles.update(userId, function(p)
-		outcome = run(p)
+		local claimed = run(p)
+		outcome = claimed
+		-- Claim XP that levelled the account pays the level milestones at once (each pays once,
+		-- Meta/Milestones), instead of waiting for the next match.
+		local levels = claimed.levels
+		if claimed.ok and levels and levels.to > levels.from then
+			Milestones.grantReached(p, server.env.milestones, server.ctx.clock.now())
+		end
 		return nil
 	end)
 	if not ok or not outcome then

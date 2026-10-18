@@ -115,6 +115,10 @@ function ProfileSystem.init()
 					utcNow()
 				)
 			end,
+			firstOfDay = function()
+				local server = PlatformSystem.server()
+				return server ~= nil and FeatureFlags.enabled(server.live.flags, "firstOfDayBonus")
+			end,
 			-- A relayed settlement is applied only once this server can run the whole post-match
 			-- step; until then the message waits in the inbox (ProfileService retries it).
 			ready = function()

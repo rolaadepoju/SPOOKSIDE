@@ -13,7 +13,11 @@ return Tuning.deepFreeze({
 	TAIL_BASE = 475, -- Level 10 costs 1150, continuing the table
 	TAIL_STEP = 75,
 	TAIL_CAP = 2500,
-	MAX_LEVEL = 200,
+	-- Effectively unbounded: past the tail cap every level costs 2,500 XP (~20 matches), so 999
+	-- is years of play. A finite ceiling keeps the level a three-digit number everywhere it is
+	-- shown or written (leaderboards). Level rewards stop at the authored milestones
+	-- (Economy/RetentionRewardConfig); the level itself keeps counting.
+	MAX_LEVEL = 999,
 	GRADUATION_LEVEL = 5, -- Beginner graduation
 	RANKED_LEVEL = 10, -- Ranked unlock target
 
