@@ -1,3 +1,6 @@
+// SUPERSEDED (2026-10-18): this Wick -> Crowned ladder is not canonical; see
+// art/launch/ranked/SUPERSEDED.md and art/launch/ranked/v2/. Kept for history and technique.
+//
 // SPOOKSIDE Ranked badge ladder: UNRANKED, WICK, EMBER, LANTERN, MOONLIT, HEXED, HAUNTED, CROWNED.
 //
 // One family: every badge is an ink-edged painted token with an ink plate dropped under it
