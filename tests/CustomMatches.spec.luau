@@ -155,13 +155,15 @@ return {
 		Expect.deepEqual(ids, CustomGameConfig.maps(KEEP, hub.server.live))
 		Expect.truthy(#ids > 0)
 		Expect.equal(#options.data.durations, 3)
-		-- Production rules (no environment, no dev maps): nothing is offered while no map is live,
-		-- and a CREATE on a planned map is refused.
+		-- Production rules (no environment, no dev maps): the live launch map is offered, and a
+		-- CREATE on a dev map is refused.
 		local production = hubWith({ live = LiveConfig.default() })
 		production.join(1)
-		Expect.equal(#production.request(1, "custom.options", {}).data.maps, 0)
+		local prodMaps = production.request(1, "custom.options", {}).data.maps
+		Expect.equal(#prodMaps, 1)
+		Expect.equal(prodMaps[1].id, "crooked_suburb")
 		Expect.equal(
-			production.request(1, "custom.create", config({ mapId = "crooked_suburb" })).code,
+			production.request(1, "custom.create", config({ mapId = "greybox_arena" })).code,
 			"CUSTOM_CONFIG_INVALID"
 		)
 		-- A universe whose Match place builds Crooked Suburb (private dev) may create on it.
