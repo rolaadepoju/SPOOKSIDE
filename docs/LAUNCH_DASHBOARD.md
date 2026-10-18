@@ -8,16 +8,16 @@ Last updated: 2026-10-18 (launch run, first pass).
 
 | Area | Status | Evidence / what is left |
 |---|---|---|
-| TEN MONSTERS | NOT IMPLEMENTED (in progress, lane A) | Ghost, Werewolf, Witch, Skeleton live. Vampire and the five new monsters are uploaded under RolaWorks and wired only behind dev-test gates. Static Slam, Crow Scatter, Stone Drop and Sludge Slide had animation previews only; the kits were design-locked 2026-10-18 and are being implemented server-side. |
-| RANKED | NOT IMPLEMENTED (in progress, lane B) | Backend existed (MemoryStore queue, reserved Match, RP model) but no client queue UI, an empty season list and the wrong ladder. Being rebuilt to the owner's spec: Bronze I to Diamond III, Haunted, Crowned; 5 placements; pairwise Elo. |
-| CUSTOM | NOT IMPLEMENTED (in progress, lane C) | Backend existed (codes, registry, reserved server, anti-farm in ProgressionPolicy). It had no client UI and no host start. |
-| ACCOUNT LEVEL | NEEDS TEST (lane D extending) | The level curve exists (Progression, AccountProgression, cap 200). No level milestone rewards yet. |
-| MASTERY | NEEDS TEST | Wired into settlement, HUD and Shrine; Studio-verified for the Vampire loop (2026-10-16). Claims need `launchStore`. |
-| DAILIES | NOT IMPLEMENTED (lane D) | ChallengeService is built but the flag is off and there is no UI. |
-| WEEKLIES | NOT IMPLEMENTED (lane D) | Same as dailies. |
-| FIRST KEEP / FIRST TOP FINISH OF THE DAY | NOT IMPLEMENTED (lane D) | Nothing existed. |
-| SHOP | NEEDS TEST (lane E) | Shop V2 (Coins, Monsters, Skins, Emotes, Crates) is Studio-verified in private dev, behind flags that are off. |
-| MONETIZATION | NEEDS TEST (lane E) | The 5 production Coin products exist (below). Receipt hardening is specced and Studio-verified (16/16 grants, rejoin persisted) in private dev. Product ids per environment are being wired. |
+| TEN MONSTERS | NEEDS TEST (live) | Lane A merged (local): all ten are `live` in the default build, 12 skin templates mounted, 600 Coins each after Level 5. Studio Play (2026-10-18, launch-candidate build), real input through ReadyUp and the Ability action: Tangle Wrap 0.25 s windup / 8 s cooldown; Static Slam 0.47 s windup at ×0.3 walk, rings 7/3, 9 s; Crow Scatter 0.31 s windup, zone 14 studs out after 0.35 s, 2.5 s, 9 s; Stone Drop 0.25 s windup, rise ≈11.9, dive at +0.67 s, lands at 0.9 s, 8 s from landing. Hits on other players are not tested (one client). No sounds for the four new abilities. |
+| RANKED | NEEDS TEST (live) | Lane B merged (local): ladder Bronze I…Diamond III, Haunted, Crowned (50-point divisions, 1000 = Gold I); 5 placements (K 64, then 32); pairwise Elo normalised by lobby size; abandon = last; under 4 players = unrated; season S1 "Haunted Harvest"; queue forms 16 at once, 8+ after 20 s, 4+ after 50 s. Studio: the Hub Ranked tab shows UNRANKED, 0/5 placements, the season, and the lock checklist. Queue → reserved Match → rating needs the live private universe. |
+| CUSTOM | NEEDS TEST (live) | Lane C merged and pushed (a82826b): 6-character codes (no 0/O/1/I/L), CREATE/JOIN, a lobby on the reserved Match server, host START and settings, host migration, anti-farm through ProgressionPolicy. Studio: the panel opens and the player-limit stepper works. CREATE/JOIN/START need the live universe. |
+| ACCOUNT LEVEL | NEEDS TEST (live) | Lane D merged (local): curve unchanged, cap 999, milestones at L2–5, 7, 10, 15, 20, 25, 30, 40 and 50 (Coins and text titles). Sim: Level 5 after 11 matches (about 64 min). Studio: Level/XP bar and next reward render. |
+| MASTERY | NEEDS TEST | Wired into settlement, HUD and Shrine; Studio-verified for the Vampire loop (2026-10-16). Claims need `launchStore` (lane E, held). |
+| DAILIES | NEEDS TEST (live) | 3 per UTC day, flag ON (local). Studio: rows and progress render; the daily login CLAIM credited 50 Coins. |
+| WEEKLIES | NEEDS TEST (live) | 3 per week, Monday 00:00 UTC (the countdown read 5 h 11 min on Sunday evening). |
+| FIRST KEEP / FIRST TOP FINISH OF THE DAY | NEEDS TEST (live) | 15 Coins + 50 XP and 10 Coins + 30 XP, once per UTC day, paid in settlement (exactly once). Schema v5. |
+| SHOP | BLOCKED (owner approval) | Lane E is on branch `worktree-agent-ae1b3bbfda552fcde`, not merged. The permission system refused the merge as a real-money change (it turns Coin receipts on). |
+| MONETIZATION | BLOCKED (owner approval) | Lane E: product ids per universe (`Economy/ProductIds`, production ids filled), BEST VALUE on Vault and ROSTER VALUE on Haul (computed), no MOST POPULAR (no data), no fake discounts (static check), crate odds-change guard, no Founder offer (no exclusive content, `docs/design/FOUNDER_OFFER_DECISION.md`). |
 | PRODUCTION UNIVERSE | DONE | "SPOOKSIDE", universe **10771775715**, RolaWorks, **PRIVATE**. Five places are named and in PlaceConfig (78171da). |
 | YARD | NEEDS TEST | Studio-verified 2026-10-15. Production smoke not yet run. |
 | HUB | NEEDS TEST | Live in private dev (Router → Hub). Production not yet reached (a fresh production account first passes First Knock and the Yard). |
