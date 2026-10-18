@@ -63,6 +63,28 @@ return {
 		Expect.equal(ProductIds.cosmetic(123456789, "vampire_skin_premium"), 0)
 	end,
 
+	["product-id universes are exactly the PlaceConfig environments of the same name"] = function()
+		local PlaceConfig = require(Server.Platform.Roblox.PlaceConfig)
+		local PlaceDirectory = require(Server.Platform.PlaceDirectory)
+		for universe in ProductIds.UNIVERSES do
+			local env = PlaceDirectory.environmentFor(PlaceConfig, universe)
+			Expect.truthy(env ~= nil, tostring(universe) .. " has no PlaceConfig environment")
+			Expect.equal((env :: any).name, ProductIds.ENVIRONMENT_OF[universe])
+		end
+		for universe in PlaceConfig do
+			Expect.truthy(
+				ProductIds.UNIVERSES[universe] ~= nil,
+				tostring(universe) .. " has no ids"
+			)
+		end
+		Expect.equal(ProductIds.ENVIRONMENT_OF[ProductIds.PRODUCTION], "production")
+		-- Production sells the five packs (created 2026-10-18) and Curtain Call stays hidden.
+		for _, pack in ProductIds.resolvePacks(CoinPacks.LADDER, ProductIds.PRODUCTION) do
+			Expect.truthy(pack.productId > 0, pack.id)
+		end
+		Expect.equal(ProductIds.cosmetic(ProductIds.PRODUCTION, "vampire_skin_premium"), 0)
+	end,
+
 	["a pack with no product in a universe is hidden there and never mapped by ProcessReceipt"] = function()
 		local flags = FeatureFlags.resolve(nil)
 		local prod = ProductIds.resolvePacks(CoinPacks.LADDER, ProductIds.PRODUCTION)

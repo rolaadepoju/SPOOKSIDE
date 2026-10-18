@@ -16,10 +16,9 @@
 --     headless specs resolve to the PRIVATE DEV table, which is what they used before ids became
 --     per-universe (a Studio test purchase never charges Robux).
 --
--- THE LEAD FILLS `PRODUCTION` below once the products exist in the production experience
--- (SPOOKSIDE, universe 10771775715, owner RolaWorks): fixed price, Managed Pricing off, the Robux
--- price exactly as in CoinPacks / LaunchCatalog. Then mirror the ids in
--- assets/monetization/products.json (`environments.production`).
+-- A new product: create it in Creator Hub in EACH universe (fixed price, Managed Pricing off, the
+-- Robux price exactly as in CoinPacks / LaunchCatalog), paste each id into its universe's table
+-- below, and mirror the ids in assets/monetization/products.json (`environments`).
 
 -- A Coin pack rung (Economy/CoinPacks.LADDER) and the same rung with its product id resolved.
 export type Rung = { id: string, coins: number, robux: number }
@@ -38,6 +37,13 @@ ProductIds.PRIVATE_DEV = 10770745836
 ProductIds.PRODUCTION = 10771775715
 -- The universe Studio's unpublished places (GameId 0) and the headless specs resolve to.
 ProductIds.STUDIO_FALLBACK = ProductIds.PRIVATE_DEV
+-- The server-only Platform/Roblox/PlaceConfig environment of each universe here. Resolution is
+-- keyed on the same `game.GameId` PlaceConfig uses (this module also runs on the client, which
+-- cannot read PlaceConfig); tests/LaunchMonetization.spec checks the two tables agree.
+ProductIds.ENVIRONMENT_OF = table.freeze({
+	[ProductIds.PRIVATE_DEV] = "private-dev",
+	[ProductIds.PRODUCTION] = "production",
+} :: { [number]: string })
 
 local UNIVERSES: { [number]: Table } = {
 	[ProductIds.PRIVATE_DEV] = {
@@ -55,15 +61,16 @@ local UNIVERSES: { [number]: Table } = {
 		},
 	},
 	[ProductIds.PRODUCTION] = {
-		-- NOT CREATED YET: every id is 0, so production sells no Coin pack and no premium item until
-		-- the lead creates the products in Creator Hub and pastes the ids here.
+		-- Created 2026-10-18 by the lead in the production universe (RolaWorks), same names and
+		-- prices, Managed Pricing off, no icon yet.
 		coinPacks = {
-			POCKET = 0, -- "Pocket of Coins", 300 Coins, R$49
-			POUCH = 0, -- "Pouch of Coins", 650 Coins, R$99
-			STASH = 0, -- "Stash of Coins", 1,750 Coins, R$249
-			HAUL = 0, -- "Haul of Coins", 3,750 Coins, R$499
-			VAULT = 0, -- "Vault of Coins", 8,000 Coins, R$999
+			POCKET = 3719636832, -- "Pocket of Coins", 300 Coins, R$49
+			POUCH = 3719637086, -- "Pouch of Coins", 650 Coins, R$99
+			STASH = 3719637302, -- "Stash of Coins", 1,750 Coins, R$249
+			HAUL = 3719637499, -- "Haul of Coins", 3,750 Coins, R$499
+			VAULT = 3719637643, -- "Vault of Coins", 8,000 Coins, R$999
 		},
+		-- Not created yet: hidden in production until the lead creates it and pastes the id here.
 		cosmetics = {
 			vampire_skin_premium = 0, -- "Curtain Call", R$399
 		},

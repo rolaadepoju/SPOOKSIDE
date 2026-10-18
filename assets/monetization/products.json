@@ -17,17 +17,17 @@
       "testStatus": "specs only; no live receipt yet"
     },
     "production": {
-      "experience": { "name": "SPOOKSIDE", "universeId": 10771775715, "visibility": "public" },
+      "experience": { "name": "SPOOKSIDE", "universeId": 10771775715, "visibility": "private until the owner approves release" },
       "productIds": {
-        "CoinPacks.POCKET": 0,
-        "CoinPacks.POUCH": 0,
-        "CoinPacks.STASH": 0,
-        "CoinPacks.HAUL": 0,
-        "CoinPacks.VAULT": 0,
+        "CoinPacks.POCKET": 3719636832,
+        "CoinPacks.POUCH": 3719637086,
+        "CoinPacks.STASH": 3719637302,
+        "CoinPacks.HAUL": 3719637499,
+        "CoinPacks.VAULT": 3719637643,
         "Cosmetics.vampire_skin_premium": 0
       },
-      "created": null,
-      "testStatus": "not created: the lead creates the products in Creator Hub (fixed price, Managed Pricing off) and pastes the ids into Economy/ProductIds.PRODUCTION"
+      "created": "2026-10-18 (Coin packs, by the lead; Managed Pricing off, no icon yet). Curtain Call not created.",
+      "testStatus": "no purchase made; ids pasted from the lead's Creator Hub report"
     }
   },
   "developerProducts": [
