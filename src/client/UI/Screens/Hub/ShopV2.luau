@@ -44,6 +44,7 @@ local GuiService = game:GetService("GuiService")
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
 local TextChatService = game:GetService("TextChatService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -121,6 +122,30 @@ end
 
 -- The Roblox chat window fades in over the top-left on hover and covered the category rail (Studio
 -- review): while the full-screen shop is open it is hidden, then restored exactly once.
+-- The Roblox player list lives in the top-right corner, over the close seal: even collapsed it
+-- took the click, so a mouse player could not leave the shop (live private-dev check 2026-10-18).
+-- While the shop is open the list is off; it is restored exactly once with the chat window.
+local function hidePlayerList(): () -> ()
+	local ok, enabled = pcall(function()
+		return StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.PlayerList)
+	end)
+	if not ok or not enabled then
+		return function() end
+	end
+	pcall(function()
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
+	end)
+	local restored = false
+	return function()
+		if not restored then
+			restored = true
+			pcall(function()
+				StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, true)
+			end)
+		end
+	end
+end
+
 local function hideChatWindow(): () -> ()
 	local config = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
 	if not config or not config.Enabled then
@@ -151,6 +176,7 @@ function ShopV2.open(
 	local first = Kit.canvas(root)
 
 	local restoreChat = hideChatWindow()
+	local restorePlayerList = hidePlayerList()
 	local holder = Instance.new("Frame")
 	holder.Name = "ShopV2"
 	holder.BackgroundTransparency = 1
@@ -2324,6 +2350,7 @@ function ShopV2.open(
 		end
 		alive = false
 		restoreChat()
+		restorePlayerList()
 		if purchase then
 			purchase.destroy()
 		end
@@ -2340,6 +2367,7 @@ function ShopV2.open(
 	holder.Destroying:Once(function()
 		alive = false
 		restoreChat()
+		restorePlayerList()
 		if purchase then
 			purchase.destroy()
 		end
