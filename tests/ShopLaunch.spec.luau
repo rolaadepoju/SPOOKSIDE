@@ -484,8 +484,7 @@ return {
 			role = "Hub",
 			flags = { launchStore = true },
 		})
-		-- The test universe has a product for Curtain Call (the shipped id is 0 until the lead
-		-- creates it).
+		-- The test universe has its own product for Curtain Call (TEST_PRODUCT).
 		local serverEnv: any = hub.server.env
 		serverEnv.cosmeticProductIdOf = function(itemId: string): number
 			return if itemId == PREMIUM then TEST_PRODUCT else 0
@@ -553,17 +552,19 @@ return {
 	["productId 0 is never purchasable: nothing maps, the shop says Coming soon, a stray receipt is not ours"] = function()
 		DevTestGate.setHeadlessOverride(false)
 		local flags = FeatureFlags.resolve(nil)
-		-- The shipped ids: Curtain Call has none yet, in every universe.
-		for universe in ProductIds.UNIVERSES do
-			Expect.equal(ProductIds.cosmetic(universe, PREMIUM), 0)
+		-- A universe where Curtain Call has no product (id 0): nothing maps.
+		local function unconfigured(_itemId: string): number
+			return 0
 		end
-		Expect.deepEqual(ReceiptRouter.cosmeticProducts(flags), {})
+		Expect.deepEqual(ReceiptRouter.cosmeticProducts(flags, nil, unconfigured), {})
 		-- The server's catalog offers no product id for it.
 		local hub = Fakes.platform({
 			launchCatalog = DEFAULT,
 			role = "Hub",
 			flags = { launchStore = true },
 		})
+		local serverEnv: any = hub.server.env
+		serverEnv.cosmeticProductIdOf = unconfigured
 		hub.join(1, function(p)
 			p.Inventory.Monsters.vampire = true
 			p.Progression.Level = 5
