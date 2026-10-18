@@ -3,14 +3,15 @@
 -- landing and B Coins): the pure answers the client's Screens/Hub/ShopV2 and
 -- Presentation/Shop/ShopScenePresenter play. Nothing here touches the engine.
 --
---   Monsters   the MONSTERS tag is live while the catalog lists a Coin monster the player does not
---              own (UX/ShopCosmeticsView "monsters" shelf): the monster stands on the stage in its
---              default look, the ticket is its Coin price (LEVEL 5 below the gate, LOCKER once owned).
---              Every monster owned: a paper sign that points to the Locker.
---   Rail       eight small paper tags. FEATURED and COINS are live; SKINS and EMOTES are live when
---              the catalog has items for a usable monster (UX/ShopCosmeticsView, slices D and E);
---              the rest show a paper "coming soon" sign (never a debug label). COINS is a sign too ("The Coin counter is shut.")
---              unless the server says `store.coins` (launchStore AND launchReceipts).
+--   Monsters   the MONSTERS tag is live while the catalog lists a Coin monster (UX/ShopCosmeticsView
+--              "monsters" shelf): the monster stands on the stage in its default look, the ticket is
+--              its Coin price (LEVEL 5 below the gate), BUY, then EQUIP NOW / EQUIPPED once owned.
+--   Rail       up to eight small paper tags, in this order: FEATURED, MONSTERS, SKINS, EMOTES,
+--              ANIMATIONS / POSES, CRATES, COINS, BUNDLES. A shelf with no real launch content
+--              (FINAL art) is HIDDEN: never a "coming soon" tag, never a dead empty shelf. FEATURED
+--              and COINS always exist; BUNDLES has no definition yet. COINS is a sign ("The Coin
+--              counter is shut.") unless the server says `store.coins` (launchStore AND
+--              launchReceipts); a restricted crate is a sign too.
 --   Hero       the landing features the Vampire ONLY when the dev gate is open, else a Coin pack.
 --              The Coins page features the selected pack; selecting another swaps the hero.
 --   Price      ONE price per view, on the ticket: the official Robux glyph and the Robux number.
@@ -55,46 +56,48 @@ export type CategoryId =
 	"featured"
 	| "monsters"
 	| "skins"
-	| "animations"
 	| "emotes"
-	| "profile"
+	| "animations"
 	| "crates"
 	| "coins"
+	| "bundles"
 
-export type CategoryState = "live" | "soon" | "closed"
+export type CategoryState = "live" | "closed"
 
 export type Category = {
 	id: CategoryId,
 	label: string,
 	state: CategoryState,
-	signTitle: string?, -- the paper sign shown for `soon` / `closed`
+	signTitle: string?, -- the paper sign shown for `closed` (a shut counter, a restricted crate)
 	signLine: string?,
 }
 
--- The doc's rail order. `line` is the coming-soon sign's one plain sentence.
-local RAIL: { { id: CategoryId, label: string, line: string? } } = {
+-- The launch shelf set, in order: FEATURED, MONSTERS, SKINS, EMOTES, ANIMATIONS / POSES, CRATES,
+-- COINS, BUNDLES. A shelf with no real launch content is HIDDEN (never a "coming soon" tag, never a
+-- dead empty shelf): it joins the rail the moment the catalog gives it something real (FINAL art).
+-- BUNDLES has no definition in the catalog yet, so it never shows (`bundlesDefined` below).
+local RAIL: { { id: CategoryId, label: string } } = {
 	{ id = "featured", label = "Featured" },
-	{
-		id = "monsters",
-		label = "Monsters",
-		line = "New monsters will stand on the stage when they are ready.",
-	},
-	{ id = "skins", label = "Skins", line = "Looks for your monsters will hang in the wardrobe." },
-	{
-		id = "animations",
-		label = "Animations",
-		line = "Select moves and bows are still being rehearsed.",
-	},
-	{ id = "emotes", label = "Emotes", line = "The emote shelf is being dusted." },
-	{ id = "profile", label = "Profile", line = "Titles and banners are still at the printer." },
-	{ id = "crates", label = "Crates", line = "The trunk is locked until it is ready." },
+	{ id = "monsters", label = "Monsters" },
+	{ id = "skins", label = "Skins" },
+	{ id = "emotes", label = "Emotes" },
+	{ id = "animations", label = "Animations / Poses" },
+	{ id = "crates", label = "Crates" },
 	{ id = "coins", label = "Coins" },
+	{ id = "bundles", label = "Bundles" },
 }
 ShopSceneView.SOON_TITLE = "Coming soon"
+
+-- Whether a real bundle definition exists. No bundle schema is in the catalog at launch, so the
+-- BUNDLES shelf stays hidden; this is the one place that changes when a definition lands.
+local function bundlesDefined(_catalog: { [string]: any }?): boolean
+	return false
+end
 
 export type Options = {
 	vampire: boolean?, -- the dev gate (Flags/DevTestGate.vampireTest) is open in this place
 	catalog: { [string]: any }?, -- the server's `store.catalog` answer (skins and emotes)
+	worn: string?, -- the monster in the saved loadout, when the caller knows it fresher than `state`
 }
 
 export type View = {
@@ -111,57 +114,61 @@ export type View = {
 
 export type State = { category: CategoryId, pack: string, item: string? }
 
+-- The monster the player leads with (the saved loadout): the caller's fresher `options.worn`, else
+-- the Hub view's locker. nil when neither names one.
+function ShopSceneView.wornMonster(state: { [string]: any }?, options: Options?): string?
+	if options and typeof(options.worn) == "string" then
+		return options.worn
+	end
+	local locker = if state then state.locker else nil
+	local loadout = if typeof(locker) == "table" then locker.loadout else nil
+	local monster = if typeof(loadout) == "table" then loadout.Monster else nil
+	return if typeof(monster) == "string" then monster else nil
+end
+
 function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs: { any }?): View
 	local store = if state and typeof(state.store) == "table" then state.store else nil
 	local coins = CoinShopView.build(state, packs)
-	local cosmetics = ShopCosmeticsView.build(
-		if options then options.catalog else nil,
-		{ vampire = options ~= nil and options.vampire == true }
-	)
+	local cosmetics = ShopCosmeticsView.build(if options then options.catalog else nil, {
+		vampire = options ~= nil and options.vampire == true,
+		worn = ShopSceneView.wornMonster(state, options),
+	})
 	local crate = ShopCrateView.build(if options then options.catalog else nil)
 	local categories: { Category } = {}
 	for _, entry in RAIL do
-		local category: Category = { id = entry.id, label = entry.label, state = "soon" }
+		local category: Category = { id = entry.id, label = entry.label, state = "live" }
+		local shown = true
 		if entry.id == "featured" then
-			category.state = "live"
+			category.state = "live" -- the real items, else the Coin-pack hero: never empty
 		elseif entry.id == "coins" then
-			if coins.open then
-				category.state = "live"
-			else
+			if not coins.open then
 				category.state = "closed"
 				category.signTitle = ShopSceneView.CLOSED_SIGN
 				category.signLine = "Come back when the counter opens."
 			end
-		elseif entry.id == "crates" and (crate.live or crate.restricted) then
+		elseif entry.id == "crates" then
 			if crate.live then
 				-- The catalog reports the crate and there is something to show: the counter.
 				category.state = "live"
-			else
+			elseif crate.restricted then
 				-- Paid-random policy: no crate, no odds; everything in it is bought directly.
 				category.state = "closed"
 				category.signTitle = ShopCrateView.RESTRICTED_TITLE
 				category.signLine = ShopCrateView.RESTRICTED_LINE
-			end
-		elseif entry.id == "monsters" and #cosmetics.monsters > 0 then
-			-- The Coin monsters: live while any is not owned yet (locked below Level 5 included).
-			if ShopCosmeticsView.monstersForSale(cosmetics) then
-				category.state = "live"
 			else
-				category.state = "closed"
-				category.signTitle = ShopSceneView.ALL_MONSTERS_TITLE
-				category.signLine = ShopSceneView.ALL_MONSTERS_LINE
+				shown = false -- no real crate content: hidden
 			end
+		elseif entry.id == "bundles" then
+			shown = bundlesDefined(if options then options.catalog else nil)
 		else
+			-- MONSTERS (each Coin monster: BUY, or OWNED with EQUIP NOW), SKINS, EMOTES and
+			-- ANIMATIONS / POSES: live only with real (FINAL art) content for a usable monster.
 			local shelf = ShopCosmeticsView.shelfOf(entry.id)
-			if shelf and #cosmetics[shelf] > 0 then
-				-- A shelf with something on it for a monster the player can use: live.
-				category.state = "live"
-			else
-				category.signTitle = ShopSceneView.SOON_TITLE
-				category.signLine = entry.line
-			end
+			shown = shelf ~= nil and #cosmetics[shelf] > 0
 		end
-		table.insert(categories, category)
+		if shown then
+			table.insert(categories, category)
+		end
 	end
 	return {
 		open = store ~= nil and store.preview == true,
@@ -178,6 +185,16 @@ end
 
 function ShopSceneView.initial(): State
 	return { category = "featured", pack = ShopSceneView.FEATURED_PACK }
+end
+
+-- The rail's category ids joined: the screen rebuilds its rail when this changes (the catalog
+-- arriving adds the shelves that have real content).
+function ShopSceneView.railSignature(view: View): string
+	local ids = {}
+	for _, category in view.categories do
+		table.insert(ids, category.id .. ":" .. category.state)
+	end
+	return table.concat(ids, ",")
 end
 
 function ShopSceneView.category(view: View, id: CategoryId): Category?
@@ -289,6 +306,19 @@ function ShopSceneView.hero(view: View, st: State): Hero
 		return { kind = "none", framing = "pack", tray = false }
 	end
 	if category.id == "featured" then
+		-- Real items first: the previewed one stands on the stage. Nothing to feature (all owned,
+		-- no catalog yet): the Vampire when the dev gate is open, else the Coin pack.
+		local featured = ShopSceneView.entry(view, st)
+		if featured then
+			return {
+				kind = "figure",
+				framing = "stage",
+				tray = false,
+				monsterId = featured.monsterId,
+				skinItem = if featured.kind == "skin" then featured.id else nil,
+				emoteItem = if featured.kind == "emote" then featured.id else nil,
+			}
+		end
 		if view.vampire then
 			return { kind = "vampire", framing = "stage", tray = false }
 		end
@@ -342,8 +372,9 @@ export type Slip = {
 	name: string,
 	coinsText: string?, -- "300 Coins" (a pack); never a price
 	line: string,
-	stamp: string?,
+	stamp: string?, -- a pack's computed label, or a cosmetic's acquisition (COINS / PREMIUM / MASTERY)
 	tag: string?, -- a cosmetic whose own art is not on the stage yet: "Preview soon"
+	packId: string?, -- a Coin pack's id: the slip may show its icon (UX/ShopArt, hidden at id 0)
 }
 
 -- The paper slip: the name and the Coins. Never a price (ONE price per view, on the ticket).
@@ -368,6 +399,7 @@ function ShopSceneView.slip(
 			name = cosmetic.name,
 			line = cosmetic.line,
 			tag = cosmetic.tag,
+			stamp = cosmetic.stamp,
 		}
 	end
 	if ShopSceneView.crateOn(view, st) then
@@ -392,9 +424,26 @@ function ShopSceneView.slip(
 			coinsText = tile.coinsText,
 			line = if forSale and tile.labelLine then tile.labelLine else CoinShopView.INTRO,
 			stamp = if forSale then tile.note else nil,
+			packId = tile.id,
 		}
 	end
 	return nil
+end
+
+-- Where a focus id (a monster id like "patchwork", or a LaunchCatalog item id) opens the shop: the
+-- category it lives on with it previewed. nil: it is not on a real shelf here (a starter monster, an
+-- item with no FINAL art, an item of a monster the player does not own); the caller keeps its state.
+-- A focus never changes anything but the selection: nothing is bought or equipped by it.
+function ShopSceneView.focusState(view: View, st: State, focusId: any): State?
+	local shelf, entry = ShopCosmeticsView.locate(view.cosmetics, focusId)
+	if not shelf or not entry then
+		return nil
+	end
+	local category = ShopSceneView.category(view, shelf :: CategoryId)
+	if not category or category.state ~= "live" then
+		return nil
+	end
+	return { category = shelf :: CategoryId, pack = st.pack, item = entry.id }
 end
 
 local function group(value: number): string

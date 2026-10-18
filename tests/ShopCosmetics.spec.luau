@@ -57,14 +57,13 @@ local function ids(list: { ShopCosmeticsView.Entry }): { string }
 end
 
 return {
-	["without a catalog the shelves are empty and the rail keeps its coming-soon signs"] = function()
+	["without a catalog the shelves are empty and their tags are hidden, not 'coming soon'"] = function()
 		local view = ShopSceneView.build(hubState(), { vampire = true })
 		Expect.equal(#view.cosmetics.skins, 0)
 		Expect.equal(#view.cosmetics.emotes, 0)
-		for _, id in { "skins", "emotes" } do
-			local category = ShopSceneView.category(view, id :: any) :: any
-			Expect.equal(category.state, "soon")
-			Expect.equal(category.signTitle, ShopSceneView.SOON_TITLE)
+		Expect.equal(#view.cosmetics.featured, 0)
+		for _, id in { "skins", "emotes", "animations", "monsters", "bundles" } do
+			Expect.equal(ShopSceneView.category(view, id :: any), nil, id .. " is hidden")
 		end
 	end,
 
@@ -118,7 +117,10 @@ return {
 		local st = ShopSceneView.selectItem(view, { category = "skins", pack = "STASH" }, PREMIUM)
 		Expect.equal((ShopSceneView.entry(view, st) :: any).id, PREMIUM)
 		local slip = ShopSceneView.slip(view, st) :: ShopSceneView.Slip
-		Expect.equal(slip.line, ShopCosmeticsView.NOT_FOR_SALE)
+		-- productId 0 here: "Coming soon", never a live BUY.
+		Expect.equal(slip.line, ShopCosmeticsView.COMING_SOON_LINE)
+		Expect.truthy(string.find(slip.line, "Coming soon", 1, true) == 1)
+		Expect.equal(slip.stamp, "PREMIUM")
 		Expect.equal(slip.name, "Curtain Call")
 		-- The shop's ticket for a Coin pack does not exist here either.
 		Expect.equal(ShopSceneView.ticket(view, st, require(Shared.UX.CoinShopView).idle()), nil)
@@ -137,7 +139,7 @@ return {
 		local ticket = ShopCosmeticsView.ticket(premium, ShopCosmeticsView.idle()) :: any
 		Expect.equal(ticket.action, "robuxBuy")
 		Expect.equal(ticket.currency, "robux")
-		Expect.equal(ticket.priceText, "399")
+		Expect.equal(ticket.priceText, "149")
 		Expect.truthy(ticket.enabled)
 		Expect.equal(ShopCosmeticsView.priceCount(premium, ShopCosmeticsView.idle()), 1)
 		Expect.equal(ShopCosmeticsView.statusLine(premium), ShopCosmeticsView.PREMIUM_LINE)
@@ -204,7 +206,7 @@ return {
 		local ticket = ShopCosmeticsView.ticket(owned, ShopCosmeticsView.idle()) :: any
 		Expect.equal(ticket.state, "equip")
 		Expect.equal(ticket.action, "equip")
-		Expect.equal(ticket.label, "EQUIP")
+		Expect.equal(ticket.label, "EQUIP NOW")
 		Expect.truthy(ticket.owned)
 		-- OWNED shows the stamp instead of a price: no price at all.
 		Expect.equal(ticket.priceText, nil)
@@ -297,8 +299,9 @@ return {
 		-- On the emote shelf, a skin id left in the state falls back to the shelf's first entry.
 		local emotes = ShopSceneView.selectCategory(view, st, "emotes")
 		Expect.equal((ShopSceneView.entry(view, emotes) :: any).id, EMOTE)
-		-- Coins and Featured are unchanged by the shelves.
-		Expect.equal(ShopSceneView.entry(view, ShopSceneView.initial()), nil)
+		-- Featured shows the real items the player does not own yet (buyable first); Coins are
+		-- unchanged by the shelves.
+		Expect.equal((ShopSceneView.entry(view, ShopSceneView.initial()) :: any).id, SKIN)
 		Expect.equal(
 			ShopSceneView.hero(view, ShopSceneView.selectCategory(view, st, "coins")).kind,
 			"pack"
@@ -371,7 +374,7 @@ return {
 		local slip = ShopSceneView.slip(view, st, function()
 			return false -- no cosmetic art matters: a monster has its default look
 		end) :: ShopSceneView.Slip
-		Expect.equal(slip.kicker, "MONSTER")
+		Expect.truthy(string.find(slip.kicker, "MONSTER", 1, true) == 1, slip.kicker)
 		Expect.equal(slip.tag, nil)
 		Expect.truthy(string.find(slip.line, "never stronger", 1, true) ~= nil, slip.line)
 		-- BUY at the Coin price; the confirm card restates it.
@@ -411,7 +414,7 @@ return {
 		Expect.falsy(short.enabled)
 	end,
 
-	["an owned monster is OWNED with a LOCKER ticket; all owned shuts the shelf with a sign"] = function()
+	["an owned monster is OWNED with EQUIP NOW, then EQUIPPED; the shelf stays open when all are owned"] = function()
 		local profile = profileOf(1000, true) -- owns the Vampire
 		local view = shopOf(profile, true)
 		local shelf = view.cosmetics.monsters
@@ -419,19 +422,53 @@ return {
 		Expect.truthy(vampire.owned)
 		Expect.equal(shelf[#shelf].id, "vampire", "owned monsters sit after the ones for sale")
 		local ticket = ShopCosmeticsView.ticket(vampire, ShopCosmeticsView.idle()) :: any
-		Expect.equal(ticket.action, "locker")
-		Expect.equal(ticket.label, ShopCosmeticsView.LOCKER)
+		Expect.equal(ticket.action, "equipMonster")
+		Expect.equal(ticket.label, "EQUIP NOW")
+		Expect.truthy(ticket.enabled)
 		Expect.truthy(ticket.owned)
 		Expect.equal(ticket.priceText, nil)
-		Expect.equal(ShopCosmeticsView.statusLine(vampire), ShopCosmeticsView.MONSTER_OWNED_LINE)
-		-- Every Coin monster owned: the shelf is a paper sign pointing to the Locker.
+		Expect.equal(ShopCosmeticsView.statusLine(vampire), nil)
+		-- The monster in the saved loadout reads EQUIPPED and cannot be pressed again.
+		local worn = ShopSceneView.build(hubState(), {
+			vampire = true,
+			catalog = LaunchStore.view(profile, CATALOG),
+			worn = "vampire",
+		})
+		local lead = ShopCosmeticsView.find(worn.cosmetics, "vampire") :: ShopCosmeticsView.Entry
+		Expect.truthy(lead.equipped)
+		local done = ShopCosmeticsView.ticket(lead, ShopCosmeticsView.idle()) :: any
+		Expect.equal(done.label, "EQUIPPED")
+		Expect.falsy(done.enabled)
+		Expect.equal(done.action, nil)
+		-- The Hub view's own locker names the lead too.
+		local fromHub = ShopSceneView.build({
+			store = { preview = true, coins = true },
+			locker = { loadout = { Monster = "vampire" } },
+		}, { vampire = true, catalog = LaunchStore.view(profile, CATALOG) })
+		Expect.truthy((ShopCosmeticsView.find(fromHub.cosmetics, "vampire") :: any).equipped)
+		Expect.falsy((ShopCosmeticsView.find(fromHub.cosmetics, "mummy") :: any).equipped)
+		-- EQUIP NOW names the monster with its own attack and skin (defaults, else the player's pick).
+		local request = ShopCosmeticsView.loadoutRequest("vampire", nil)
+		Expect.equal(request.monster, "vampire")
+		Expect.equal(request.attack, "bat_burst")
+		Expect.equal(request.skin, "vampire_default")
+		local picked = ShopCosmeticsView.loadoutRequest("vampire", {
+			loadout = {
+				PerMonster = { vampire = { Attack = "bat_burst", Skin = "vampire_skin_alt" } },
+			},
+		})
+		Expect.equal(picked.skin, "vampire_skin_alt")
+		-- Every Coin monster owned: the shelf stays open (each is EQUIP NOW), no sign.
 		for _, id in { "vampire", "mummy", "patchwork", "scarecrow", "gargoyle", "slime" } do
 			profile.Inventory.Monsters[id] = true
 		end
 		local all = shopOf(profile, true)
 		local category = ShopSceneView.category(all, "monsters") :: ShopSceneView.Category
-		Expect.equal(category.state, "closed")
-		Expect.equal(category.signTitle, ShopSceneView.ALL_MONSTERS_TITLE)
+		Expect.equal(category.state, "live")
+		Expect.equal(category.signTitle, nil)
+		for _, entry in all.cosmetics.monsters do
+			Expect.truthy(entry.owned, entry.id)
+		end
 	end,
 
 	["the wardrobe row holds on every test device and UI size, clear of the paper layer"] = function()

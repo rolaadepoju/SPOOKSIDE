@@ -25,15 +25,26 @@
 -- cosmetic with real art for a monster the player can use, its tag goes live. A row of paper tags
 -- (the wardrobe) picks the item; the monster stands on the stage in the skin or plays the emote;
 -- the SAME ticket sells it in Coins (BUY via store.buyCosmetic with a request id), stamps OWNED, and
--- becomes EQUIP / EQUIPPED (store.equip). A premium (Robux) item is a buy only with a product id
--- for this universe (ShopPurchase.cosmetic); otherwise one calm paper line.
+-- becomes EQUIP NOW / EQUIPPED (store.equip). A premium (Robux) item is a buy only with a product id
+-- for this universe (ShopPurchase.cosmetic); with productId 0 it is "Coming soon", never a BUY.
+-- A Coin cosmetic's BUY opens the same paper confirm card first (PURCHASE, SUCCESS, OWNED, EQUIP
+-- NOW). A Mastery reward has no ticket at all (EARNED THROUGH MASTERY).
 -- The words and rules are UX/ShopCosmeticsView; the server decides every outcome.
+--
+-- SHELVES (the rail): FEATURED (real items not owned yet, else the Coin-pack hero), MONSTERS,
+-- SKINS, EMOTES, ANIMATIONS / POSES, CRATES, COINS, BUNDLES. A shelf with no real (FINAL art)
+-- content is HIDDEN, never a "coming soon" tag; the rail is rebuilt when the catalog arrives and
+-- adds the real shelves. `hooks.focus` (the Hub's Books.open("store", focusId)) opens the shop on
+-- that monster's or item's category with it previewed.
 --
 -- MONSTERS: the same wardrobe row lists the Coin monsters (not owned first). The monster stands on
 -- the stage in its default look; the ticket is its Coin price (LEVEL 5 below the gate). BUY opens
 -- the paper confirm card (the crate's card, re-worded), then `store.buyMonster` with a request id;
--- on the saved answer Presentation/Unlock/MonsterUnlockReveal plays. Owned: OWNED and a LOCKER
--- ticket that closes the shop back to the Locker, where a monster is picked.
+-- on the saved answer Presentation/Unlock/MonsterUnlockReveal plays (its primary is EQUIP NOW).
+-- Owned: OWNED with an EQUIP NOW ticket (`loadout.save`, the Locker's own intent), then EQUIPPED.
+--
+-- The confirm card is a Kit modal while it is up (`Kit.openModal`; its scrim is Active so nothing
+-- under it is pressed) and leaves with `Motion.panelOut`.
 --
 -- Slice F (CRATES): when `store.catalog` reports the crate the tag goes live. The counter is calm
 -- paper: a slip naming The Wardrobe Trunk, an ODDS slip (pool, owned items skipped, equal chance,
@@ -56,6 +67,7 @@ local StarterGui = game:GetService("StarterGui")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local UX = Shared:WaitForChild("UX")
 local CoinShopView = require(UX:WaitForChild("CoinShopView"))
+local ShopArt = require(UX:WaitForChild("ShopArt"))
 local ShopCosmeticsView = require(UX:WaitForChild("ShopCosmeticsView"))
 local ShopCrateView = require(UX:WaitForChild("ShopCrateView"))
 local ShopKitContract = require(UX:WaitForChild("ShopKitContract"))
@@ -289,10 +301,24 @@ function ShopV2.open(
 	local crateNoteUntil = 0
 	local cratePending: ShopCosmeticsView.Pending? = nil
 	local confirmOn = false
-	-- What the paper confirm card confirms: a crate opening, or buying the monster on the stage.
-	local confirmKind: "crate" | "monster" = "crate"
-	local openConfirm: (kind: "crate" | "monster") -> ()
+	-- What the paper confirm card confirms: a crate opening, buying the monster on the stage, or
+	-- buying the Coin cosmetic on the stage.
+	local confirmKind: "crate" | "monster" | "item" = "crate"
+	local openConfirm: (kind: "crate" | "monster" | "item") -> ()
+	local closeConfirm: (refocus: boolean) -> ()
+	-- The confirm card is a Kit modal while it is up (gameplay input paused, B steps back, focus
+	-- kept inside it) and leaves with Motion.panelOut.
+	local confirmModal = false
+	local confirmClosing = false
 	local oddsSig: string? = nil -- the odds rows drawn (redrawn only when the catalog changed them)
+	-- The Hub's open request (hooks.focus): a monster id or a LaunchCatalog item id to open on,
+	-- applied once when the first catalog answer lands.
+	local focusId: string? = hooks.focus
+	-- The monster the player just made the lead (loadout.save answered): fresher than the Hub view.
+	local wornOverride: string? = nil
+	-- The category ids the rail was built for: it is rebuilt when the real shelves change.
+	local railSig = ""
+	local build: (c: UiLayout.Canvas) -> ()
 
 	type Chip = { slot: Frame, shape: Shapes.Shape, dot: Frame, hit: TextButton, word: TextLabel }
 
@@ -329,6 +355,7 @@ function ShopV2.open(
 		slipCoinsText: TextLabel,
 		slipLine: TextLabel,
 		slipStamp: Frame,
+		slipIcon: ImageLabel,
 		ticket: Shapes.Shape?,
 		ticketHit: TextButton?,
 		priceLabel: TextLabel?,
@@ -434,7 +461,7 @@ function ShopV2.open(
 		end
 		-- The confirm card is a modal: while it is up nothing behind it takes the selection, and
 		-- its two buttons link to each other.
-		local blocked = confirmOn and (confirmKind == "monster" or ShopSceneView.crateOn(view, st))
+		local blocked = confirmOn
 		for _, entry in p.tags do
 			entry.hit.Selectable = not blocked
 		end
@@ -516,6 +543,12 @@ function ShopV2.open(
 		end
 		p.slipKicker.Text = slip.kicker
 		p.slipName.Text = slip.name
+		local image = if slip.packId then ShopArt.image(slip.packId, "icon") else nil
+		p.slipIcon.Visible = image ~= nil
+		if image then
+			p.slipIcon.Image = image
+		end
+		p.slipName.Size = UDim2.new(1, if image then -p.px(64) else 0, 0, p.slipName.Size.Y.Offset)
 		p.slipCoins.Visible = slip.coinsText ~= nil
 		p.slipCoinsText.Text = slip.coinsText or ""
 		p.slipLine.Text = slip.line
@@ -899,40 +932,53 @@ function ShopV2.open(
 		if not p then
 			return
 		end
-		if confirmKind == "monster" then
-			-- Only while the monster on the stage can still be bought.
+		if confirmKind == "monster" or confirmKind == "item" then
+			-- Only while what is on the stage can still be bought.
 			local entry = ShopSceneView.entry(view, st)
 			local ticket = if entry then ShopCosmeticsView.ticket(entry, cflow) else nil
+			local wanted = if confirmKind == "monster" then "buyMonster" else "buy"
 			local still = entry ~= nil
 				and ticket ~= nil
 				and ticket.enabled
-				and ticket.action == "buyMonster"
+				and ticket.action == wanted
 			if confirmOn and not still then
 				confirmOn = false
 			end
-			p.confirmLayer.Visible = confirmOn
 			if confirmOn and entry then
-				local confirm = ShopCosmeticsView.monsterConfirm(entry)
+				local confirm = ShopCosmeticsView.confirm(entry)
 				p.confirmTitle.Text = confirm.title
 				p.confirmPrice.Text = confirm.priceText
 				p.confirmBody.Text = table.concat(confirm.lines, "\n")
 				p.confirmOpen.setText(confirm.open)
 				p.confirmBack.setText(confirm.back)
 			end
-			return
+		else
+			local ticket = ShopCrateView.ticket(view.crate, crateFlow)
+			if
+				confirmOn and not (ShopSceneView.crateOn(view, st) and ticket and ticket.enabled)
+			then
+				confirmOn = false
+			end
+			if confirmOn then
+				local confirm = ShopCrateView.confirm(view.crate)
+				p.confirmTitle.Text = confirm.title
+				p.confirmPrice.Text = confirm.priceText
+				p.confirmBody.Text = table.concat(confirm.lines, "\n")
+				p.confirmOpen.setText(confirm.open)
+				p.confirmBack.setText(confirm.back)
+			end
 		end
-		local ticket = ShopCrateView.ticket(view.crate, crateFlow)
-		if confirmOn and not (ShopSceneView.crateOn(view, st) and ticket and ticket.enabled) then
-			confirmOn = false
-		end
-		p.confirmLayer.Visible = confirmOn
-		if confirmOn then
-			local confirm = ShopCrateView.confirm(view.crate)
-			p.confirmTitle.Text = confirm.title
-			p.confirmPrice.Text = confirm.priceText
-			p.confirmBody.Text = table.concat(confirm.lines, "\n")
-			p.confirmOpen.setText(confirm.open)
-			p.confirmBack.setText(confirm.back)
+		-- The card's layer stays up while its Motion.panelOut leaves.
+		p.confirmLayer.Visible = confirmOn or confirmClosing
+		-- Kit modal: input paused behind it, B steps back, controller focus kept inside.
+		if confirmOn and not confirmModal then
+			confirmModal = true
+			Kit.openModal("shopConfirm", function()
+				closeConfirm(true)
+			end, p.confirmLayer)
+		elseif not confirmOn and confirmModal then
+			confirmModal = false
+			Kit.closeModal("shopConfirm")
 		end
 	end
 
@@ -1220,9 +1266,26 @@ function ShopV2.open(
 			return false
 		end
 		catalogData = data
-		view = ShopSceneView.build(state, { vampire = gateOpen, catalog = catalogData })
+		view = ShopSceneView.build(
+			hooks.state() or state,
+			{ vampire = gateOpen, catalog = catalogData, worn = wornOverride }
+		)
 		if typeof(data.coins) == "number" then
 			setBalance(data.coins)
+		end
+		-- A category that left the rail cannot stay open.
+		if not ShopSceneView.category(view, st.category) then
+			st = ShopSceneView.initial()
+		end
+		-- The Hub's open request (Books.open("store", focusId)): open on that item's category with
+		-- it previewed. Applied once; nothing is bought or equipped by it.
+		local wanted = focusId
+		if wanted then
+			focusId = nil
+			local focused = ShopSceneView.focusState(view, st, wanted)
+			if focused then
+				st = focused
+			end
 		end
 		-- A paid premium item the server now reports owned: its receipt was saved.
 		local controller = premium
@@ -1233,7 +1296,12 @@ function ShopV2.open(
 				task.defer(controller.owned, waitingFor)
 			end
 		end
-		if paper then
+		local p = paper
+		if p then
+			if ShopSceneView.railSignature(view) ~= railSig then
+				-- Real shelves arrived (or left): the rail is rebuilt for them.
+				build(p.canvas)
+			end
 			restyleTags(false)
 			render()
 			show(false)
@@ -1256,7 +1324,92 @@ function ShopV2.open(
 		end)
 	end
 
-	-- BUY or EQUIP on the open cosmetic. The server answers; the shelf is read again afterwards.
+	-- The Coins and the shelf after a Coin purchase answered ok: read again, then the receipt beat.
+	local function afterPurchase(entry: ShopCosmeticsView.Entry)
+		pending = nil
+		-- Still WAITING while the shelf is read again, so the ticket never flickers.
+		readCatalog()
+		hooks.refresh() -- the HUD's Coins follow the server
+		cflow = ShopCosmeticsView.idle()
+		if not alive then
+			return
+		end
+		AudioPlayer.play("UI_Success")
+		if scene then
+			scene.confirm()
+		end
+		showReceipt(entry.name)
+		render()
+	end
+
+	-- BUY on the confirm card (a Coin cosmetic): store.buyCosmetic with a request id. The ticket then
+	-- reads OWNED / EQUIP NOW from the server's saved answer.
+	local function buyItem()
+		local entry = ShopSceneView.entry(view, st)
+		local ticket = if entry then ShopCosmeticsView.ticket(entry, cflow) else nil
+		if not (entry and ticket and ticket.enabled and ticket.action == "buy") then
+			render()
+			return
+		end
+		local bought = entry
+		cflow = ShopCosmeticsView.working(bought.id)
+		render()
+		task.spawn(function()
+			-- A fresh request id per purchase; a retry after an unconfirmed save replays its own.
+			local fresh = "shop-" .. (string.gsub(HttpService:GenerateGUID(false), "-", ""))
+			local requestId = ShopCosmeticsView.requestFor(pending, bought.id, fresh)
+			pending = { itemId = bought.id, requestId = requestId }
+			local result = Session.request("store.buyCosmetic", {
+				requestId = requestId,
+				itemId = bought.id,
+			})
+			if not alive then
+				return
+			end
+			if not result.ok then
+				if not ShopCosmeticsView.keepPending(result.code) then
+					pending = nil
+				end
+				failCosmetic(bought.id, result.code)
+				return
+			end
+			afterPurchase(bought)
+		end)
+	end
+
+	-- EQUIP NOW on a monster: it becomes the lead of the saved loadout (loadout.save, the same
+	-- intent the Locker and the unlock reveal use; the server checks ownership and the round gate).
+	local function equipMonster(entry: ShopCosmeticsView.Entry)
+		cflow = ShopCosmeticsView.working(entry.id)
+		render()
+		task.spawn(function()
+			local latest = hooks.state() or state
+			local request = ShopCosmeticsView.loadoutRequest(
+				entry.monsterId,
+				if latest then latest.locker else nil
+			)
+			local result = Session.request("loadout.save", request)
+			if not alive then
+				return
+			end
+			if not result.ok then
+				failCosmetic(entry.id, result.code)
+				return
+			end
+			wornOverride = entry.monsterId
+			readCatalog()
+			hooks.refresh() -- the Locker and the plaza body follow the saved loadout
+			cflow = ShopCosmeticsView.idle()
+			if not alive then
+				return
+			end
+			AudioPlayer.play("UI_Press_Primary")
+			render()
+		end)
+	end
+
+	-- The ticket on the open cosmetic: BUY asks for the confirm card (Coins) or Roblox's prompt
+	-- (Robux); EQUIP NOW equips. The server answers; the shelf is read again afterwards.
 	local function actOnItem()
 		local entry = ShopSceneView.entry(view, st)
 		if not entry or cflow.phase == "working" then
@@ -1267,16 +1420,17 @@ function ShopV2.open(
 		if not action then
 			return
 		end
-		if action == "locker" then
-			-- An owned monster is picked in the Locker: the shop closes back to it.
-			AudioPlayer.play("UI_Press_Secondary")
-			GuiService.SelectedObject = nil
-			onClose()
-			return
-		end
 		if action == "buyMonster" then
 			-- The paper confirm card first; nothing is sent from here.
 			openConfirm("monster")
+			return
+		end
+		if action == "buy" then
+			openConfirm("item")
+			return
+		end
+		if action == "equipMonster" then
+			equipMonster(entry)
 			return
 		end
 		cflow = ShopCosmeticsView.working(entry.id)
@@ -1292,50 +1446,26 @@ function ShopV2.open(
 			return
 		end
 		task.spawn(function()
-			local result: { ok: boolean, code: string?, data: any? }
-			if action == "buy" then
-				-- A fresh request id per purchase; a retry after an unconfirmed save replays its own.
-				local fresh = "shop-" .. (string.gsub(HttpService:GenerateGUID(false), "-", ""))
-				local requestId = ShopCosmeticsView.requestFor(pending, entry.id, fresh)
-				pending = { itemId = entry.id, requestId = requestId }
-				result = Session.request("store.buyCosmetic", {
-					requestId = requestId,
-					itemId = entry.id,
-				})
-			else
-				result = Session.request("store.equip", {
-					slot = entry.slot,
-					itemId = entry.id,
-					monsterId = entry.monsterId,
-				})
-			end
+			local result = Session.request("store.equip", {
+				slot = entry.slot,
+				itemId = entry.id,
+				monsterId = entry.monsterId,
+			})
 			if not alive then
 				return
 			end
 			if not result.ok then
-				if not ShopCosmeticsView.keepPending(result.code) then
-					pending = nil
-				end
 				failCosmetic(entry.id, result.code)
 				return
 			end
-			pending = nil
 			-- Still WAITING while the shelf is read again, so the ticket never flickers.
 			readCatalog()
-			hooks.refresh() -- the HUD's Coins follow the server
+			hooks.refresh() -- the plaza body wears a new skin at once
 			cflow = ShopCosmeticsView.idle()
 			if not alive then
 				return
 			end
-			if action == "buy" then
-				AudioPlayer.play("UI_Success")
-				if scene then
-					scene.confirm()
-				end
-				showReceipt(entry.name)
-			else
-				AudioPlayer.play("UI_Press_Primary")
-			end
+			AudioPlayer.play("UI_Press_Primary")
 			render()
 		end)
 	end
@@ -1413,15 +1543,16 @@ function ShopV2.open(
 
 	-- OPEN on the ticket: the paper confirm card comes up (price and odds line restated). Nothing is
 	-- sent yet.
-	openConfirm = function(kind: "crate" | "monster")
+	openConfirm = function(kind: "crate" | "monster" | "item")
 		local p = paper
 		if not p or confirmOn then
 			return
 		end
-		if kind == "monster" then
+		if kind == "monster" or kind == "item" then
 			local entry = ShopSceneView.entry(view, st)
 			local ticket = if entry then ShopCosmeticsView.ticket(entry, cflow) else nil
-			if not (ticket and ticket.enabled and ticket.action == "buyMonster") then
+			local wanted = if kind == "monster" then "buyMonster" else "buy"
+			if not (ticket and ticket.enabled and ticket.action == wanted) then
 				return
 			end
 		else
@@ -1435,6 +1566,8 @@ function ShopV2.open(
 		end
 		confirmKind = kind
 		confirmOn = true
+		confirmClosing = false
+		p.confirmCard.holder.Interactable = true
 		AudioPlayer.play("UI_Press_Secondary")
 		render()
 		Motion.paperSettle(p.confirmCard.holder, 0)
@@ -1442,12 +1575,35 @@ function ShopV2.open(
 		Focus.start(p.confirmBack.button)
 	end
 
-	local function closeConfirm(refocus: boolean)
+	-- The card leaves with Motion.panelOut (it stops taking input at once; Reduced Motion: now).
+	local function dismissConfirmCard()
+		local p = paper
+		if not p then
+			return
+		end
+		local node = p.confirmCard.holder
+		local rest, lean = node.Position, node.Rotation
+		confirmClosing = true
+		Motion.panelOut(node, "feedback", function()
+			confirmClosing = false
+			if node.Parent then
+				node.Position = rest
+				node.Rotation = lean
+				node.Interactable = true
+				Motion.scaleOf(node).Scale = 1
+			end
+			if alive and paper == p then
+				p.confirmLayer.Visible = confirmOn
+			end
+		end)
+	end
+
+	closeConfirm = function(refocus: boolean)
 		if not confirmOn then
 			return
 		end
 		confirmOn = false
-		AudioPlayer.play("UI_Back")
+		dismissConfirmCard()
 		render()
 		local p = paper
 		if refocus and p and p.ticketHit and p.ticket and p.ticket.holder.Visible then
@@ -1484,7 +1640,10 @@ function ShopV2.open(
 	local function buyMonster()
 		local entry = ShopSceneView.entry(view, st)
 		local ticket = if entry then ShopCosmeticsView.ticket(entry, cflow) else nil
-		confirmOn = false
+		if confirmOn then
+			confirmOn = false
+			dismissConfirmCard()
+		end
 		if not (entry and ticket and ticket.enabled and ticket.action == "buyMonster") then
 			render()
 			return
@@ -1521,7 +1680,16 @@ function ShopV2.open(
 			end
 			AudioPlayer.play("UI_Success")
 			render()
-			MonsterUnlockReveal.play(monsterId, nil)
+			-- The reveal's primary is EQUIP NOW (loadout.save); either way the shop reads itself again.
+			MonsterUnlockReveal.play(monsterId, {
+				onEquipped = function()
+					wornOverride = monsterId
+					afterReveal(false)
+				end,
+				onClosed = function()
+					afterReveal(true)
+				end,
+			})
 		end)
 	end
 
@@ -1532,7 +1700,10 @@ function ShopV2.open(
 			return
 		end
 		local ticket = ShopCrateView.ticket(view.crate, crateFlow)
-		confirmOn = false
+		if confirmOn then
+			confirmOn = false
+			dismissConfirmCard()
+		end
 		if not (ticket and ticket.enabled) then
 			render()
 			return
@@ -1615,11 +1786,12 @@ function ShopV2.open(
 	end
 
 	-- The paper layer -----------------------------------------------------------------------------------
-	local function build(c: UiLayout.Canvas)
+	function build(c: UiLayout.Canvas)
 		local previous = paper
 		if previous then
 			previous.layer:Destroy()
 		end
+		railSig = ShopSceneView.railSignature(view)
 		local l = ShopSceneView.layout(c, view, frame)
 		if scene then
 			scene.setPhone(l.phone)
@@ -1912,6 +2084,19 @@ function ShopV2.open(
 		slipStamp.Size = UDim2.fromOffset(px(110), px(34))
 		slipStamp.AnchorPoint = Vector2.new(1, 0)
 		slipStamp.Position = UDim2.fromScale(1, 0)
+		-- A Coin pack's icon (art/launch/monetization/coin_packs, UX/ShopArt): drawn only once its
+		-- PNG is uploaded; until then (id 0) it stays hidden and the slip keeps its TEMP look.
+		local slipIcon = Instance.new("ImageLabel")
+		slipIcon.Name = "PackIcon"
+		slipIcon.BackgroundTransparency = 1
+		slipIcon.BorderSizePixel = 0
+		slipIcon.ScaleType = Enum.ScaleType.Fit
+		slipIcon.AnchorPoint = Vector2.new(1, 0)
+		slipIcon.Position = UDim2.new(1, 0, 0, px(38))
+		slipIcon.Size = UDim2.fromOffset(px(56), px(56))
+		slipIcon.ZIndex = 29
+		slipIcon.Visible = false
+		slipIcon.Parent = slip.content
 
 		-- The ticket: left stub the price (glyph + number + ROBUX), right stub the wax-seal BUY.
 		local ticket = Shapes.new({
@@ -2302,6 +2487,7 @@ function ShopV2.open(
 		scrim.Name = "Scrim"
 		scrim.Text = ""
 		scrim.AutoButtonColor = false
+		scrim.Active = true -- swallows every click and touch: nothing under the card is pressed
 		scrim.Selectable = false
 		scrim.BorderSizePixel = 0
 		scrim.BackgroundColor3 = Theme.surface.scrim
@@ -2387,6 +2573,8 @@ function ShopV2.open(
 			onClick = function()
 				if confirmKind == "monster" then
 					buyMonster()
+				elseif confirmKind == "item" then
+					buyItem()
 				else
 					openCrate()
 				end
@@ -2443,6 +2631,7 @@ function ShopV2.open(
 			slipCoinsText = slipCoinsText,
 			slipLine = slipLine,
 			slipStamp = slipStamp,
+			slipIcon = slipIcon,
 			ticket = ticket,
 			ticketHit = ticketHit,
 			priceLabel = priceLabel,
@@ -2459,6 +2648,12 @@ function ShopV2.open(
 			balanceLabel = balanceLabel,
 			close = close,
 		}
+		if confirmModal then
+			-- The layer was rebuilt (a resize): the modal keeps focus inside the new one.
+			Kit.openModal("shopConfirm", function()
+				closeConfirm(true)
+			end, confirmLayer)
+		end
 		restyleTags(false)
 		render()
 		if previous ~= nil and Focus.directional() then
@@ -2567,6 +2762,10 @@ function ShopV2.open(
 			return
 		end
 		alive = false
+		if confirmModal then
+			confirmModal = false
+			Kit.closeModal("shopConfirm")
+		end
 		restoreChat()
 		restoreCoreGui()
 		stopProbe()
@@ -2585,6 +2784,10 @@ function ShopV2.open(
 	end
 	holder.Destroying:Once(function()
 		alive = false
+		if confirmModal then
+			confirmModal = false
+			Kit.closeModal("shopConfirm")
+		end
 		restoreChat()
 		restoreCoreGui()
 		stopProbe()

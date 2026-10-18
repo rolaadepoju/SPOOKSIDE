@@ -9,6 +9,10 @@ local Expect = require(script.Parent.Expect)
 local Shared = ReplicatedStorage.Shared
 local CoinPacks = require(Shared.Economy.CoinPacks)
 local CoinShopView = require(Shared.UX.CoinShopView)
+local Crate = require(Shared.Meta.Crate)
+local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
+local LaunchStore = require(Shared.Meta.LaunchStore)
+local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local FocusGraph = require(Shared.UX.FocusGraph)
 local ShopKitContract = require(Shared.UX.ShopKitContract)
 local ShopSceneView = require(Shared.UX.ShopSceneView)
@@ -24,6 +28,26 @@ end
 
 local function viewOf(coins: boolean, vampire: boolean?): ShopSceneView.View
 	return ShopSceneView.build(hub(coins), { vampire = vampire })
+end
+
+-- The shop with the server's catalog for a player who owns the launch four plus the Vampire and
+-- has the crate open (the catalog is built the way StoreHandlers.catalog builds it).
+local function fullView(): ShopSceneView.View
+	local profile: any = ProfileSchema.default()
+	for _, id in { "werewolf", "witch", "ghost", "skeleton", "vampire" } do
+		profile.Inventory.Monsters[id] = true
+	end
+	profile.Wallet.Coins = 1000
+	profile.Progression.Level = 5
+	local catalog: any = LaunchStore.view(profile, LaunchCatalog.DEFAULT)
+	local facts = Crate.factsFrom(profile)
+	catalog.crate = {
+		priceCoins = Crate.PRICE_COINS,
+		restricted = false,
+		canOpen = Crate.canOpen(facts, LaunchCatalog.DEFAULT),
+		odds = Crate.odds(facts, LaunchCatalog.DEFAULT),
+	}
+	return ShopSceneView.build(hub(true), { vampire = false, catalog = catalog })
 end
 
 local function havingAll(): { [string]: boolean }
@@ -203,34 +227,45 @@ return {
 	end,
 
 	-- Landing and categories ----------------------------------------------------------------------
-	["the rail lists the eight categories; only Featured and Coins are live, the rest are signs"] = function()
-		local view = viewOf(true)
-		local ids = {}
-		for _, category in view.categories do
-			table.insert(ids, category.id)
-		end
-		Expect.deepEqual(ids, {
-			"featured",
-			"monsters",
-			"skins",
-			"animations",
-			"emotes",
-			"profile",
-			"crates",
-			"coins",
-		})
-		for _, category in view.categories do
-			local live = category.id == "featured" or category.id == "coins"
-			Expect.equal(category.state == "live", live, category.id)
-			if not live then
-				Expect.equal(category.signTitle, ShopSceneView.SOON_TITLE)
-				Expect.truthy(#text(category.signLine) > 8, category.id .. " has a plain line")
-				-- A tasteful sign, not a debug label.
-				local words = string.lower(text(category.signTitle) .. text(category.signLine))
-				for _, banned in { "todo", "wip", "debug", "placeholder", "tbd", "not implemented" } do
-					Expect.falsy(string.find(words, banned, 1, true), banned)
-				end
+	["the rail is FEATURED, MONSTERS, SKINS, EMOTES, CRATES, COINS: shelves without real content are hidden"] = function()
+		local function idsOf(view: ShopSceneView.View): { string }
+			local ids = {}
+			for _, category in view.categories do
+				table.insert(ids, category.id)
 			end
+			return ids
+		end
+		-- Before the catalog arrives only the two always-real shelves exist: no dead tags.
+		local bare = viewOf(true)
+		Expect.deepEqual(idsOf(bare), { "featured", "coins" })
+		for _, category in bare.categories do
+			Expect.equal(category.state, "live", category.id)
+		end
+		-- With the server's catalog the real shelves join, in the owner's order. ANIMATIONS / POSES
+		-- and BUNDLES have no real launch content, so they stay hidden.
+		local full = fullView()
+		Expect.deepEqual(
+			idsOf(full),
+			{ "featured", "monsters", "skins", "emotes", "crates", "coins" }
+		)
+		for _, category in full.categories do
+			Expect.equal(category.state, "live", category.id)
+			Expect.equal(category.signTitle, nil, "no coming-soon signs")
+		end
+		Expect.equal(ShopSceneView.railSignature(bare), "featured:live,coins:live")
+		-- Nothing outside the owner's eight can ever be on the rail.
+		local allowed = {
+			featured = true,
+			monsters = true,
+			skins = true,
+			emotes = true,
+			animations = true,
+			crates = true,
+			coins = true,
+			bundles = true,
+		}
+		for _, category in full.categories do
+			Expect.truthy(allowed[category.id], category.id)
 		end
 	end,
 
@@ -267,10 +302,11 @@ return {
 		Expect.equal(ShopSceneView.ticket(viewOf(true, true), landing, CoinShopView.idle()), nil)
 		-- Without the gate the featured pack sells through the ticket.
 		Expect.truthy(ShopSceneView.ticket(viewOf(true, false), landing, CoinShopView.idle()))
-		-- A coming-soon category has no hero and no ticket.
-		local soon: ShopSceneView.State = { category = "crates", pack = "POCKET" }
-		Expect.equal(ShopSceneView.hero(viewOf(true), soon).kind, "none")
-		Expect.truthy(ShopSceneView.sign(viewOf(true), soon))
+		-- A shelf with no real content is not on the rail at all: no tag, no sign, no hero.
+		local hidden: ShopSceneView.State = { category = "crates", pack = "POCKET" }
+		Expect.equal(ShopSceneView.category(viewOf(true), "crates"), nil)
+		Expect.equal(ShopSceneView.hero(viewOf(true), hidden).kind, "none")
+		Expect.equal(ShopSceneView.sign(viewOf(true), hidden), nil)
 	end,
 
 	-- Pack selection -------------------------------------------------------------------------------
@@ -442,7 +478,7 @@ return {
 
 	-- Layout ---------------------------------------------------------------------------------------------
 	["the desktop and phone layouts hold on every test device and UI size"] = function()
-		local view = viewOf(true)
+		local view = fullView()
 		local phones = 0
 		for _, device in UiLayout.DEVICES do
 			for _, setting in { 0.8, 1, 1.4 } do
@@ -468,7 +504,7 @@ return {
 	end,
 
 	["the phone composition is purpose-designed: a strip, the hero and one large ticket"] = function()
-		local view = viewOf(true)
+		local view = fullView()
 		for _, device in UiLayout.DEVICES do
 			local c = UiLayout.canvasFor(device, 1)
 			local l = ShopSceneView.layout(c, view)
@@ -478,7 +514,12 @@ return {
 				Expect.truthy(l.ticket.w >= c.w * 0.4, device.name .. " ticket is large")
 				Expect.truthy(l.ticket.w >= l.slip.w, device.name .. " ticket is the widest target")
 				Expect.truthy(l.ticket.y > c.h * 0.5, device.name .. " ticket is along the bottom")
-				Expect.truthy(l.railMore, device.name .. " strip shows its more affordance")
+				-- The "more" nib shows exactly when the strip overflows (fewer real shelves may all fit).
+				Expect.equal(
+					l.railMore,
+					ShopSceneView.railWidth(view, c) > l.rail.w,
+					device.name .. " strip shows its more affordance only when it overflows"
+				)
 				-- The strip is one row across the top, wider than the slip column.
 				Expect.truthy(l.rail.w > l.slip.w)
 				Expect.truthy(l.rail.y <= l.close.y + 1)

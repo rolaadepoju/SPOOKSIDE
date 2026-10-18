@@ -70,15 +70,15 @@ local function textOf(view: ShopCrateView.View): string
 end
 
 return {
-	["without a crate in the catalog the tag keeps its coming-soon sign"] = function()
+	["without a crate in the catalog the CRATES shelf is hidden (no dead tag)"] = function()
 		local view = shopOf(nil)
-		local category = ShopSceneView.category(view, "crates") :: ShopSceneView.Category
-		Expect.equal(category.state, "soon")
+		local category = ShopSceneView.category(view, "crates")
+		Expect.equal(category, nil)
 		Expect.falsy(view.crate.present)
 		Expect.falsy(ShopSceneView.crateOn(view, CRATES))
 		local noCrate = catalogOf(profileOf(1000, true))
 		noCrate.crate = nil
-		Expect.equal((ShopSceneView.category(shopOf(noCrate), "crates") :: any).state, "soon")
+		Expect.equal(ShopSceneView.category(shopOf(noCrate), "crates"), nil)
 	end,
 
 	["the CRATES tag goes live when the catalog reports the crate with a pool"] = function()

@@ -32,6 +32,9 @@ export type Hooks = {
 	state: () -> { [string]: any }?, -- the latest Hub view
 	refresh: () -> (), -- re-reads the Hub view (and the HUD's Coins) from the server
 	toast: (kind: string, text: string) -> (),
+	-- The Hub's open request (Books.open("store", focusId)): a monster id like "patchwork" or a
+	-- LaunchCatalog item id. The shop opens on its category with it previewed; nothing is bought.
+	focus: string?,
 }
 
 export type Controller = {
