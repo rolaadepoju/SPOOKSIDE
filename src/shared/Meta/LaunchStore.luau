@@ -38,6 +38,8 @@ type Profile = ProfileSchema.Profile
 --   UNKNOWN_SLOT / UNKNOWN_ITEM / WRONG_SLOT   equip shape problems
 --   REQUEST_REUSED       a request id already used for a different purchase
 --   NOTHING_TO_ROLL      a crate with every eligible item already owned (nothing is charged)
+--   ODDS_CHANGED         the pool the player was shown is not the pool the roll would use now
+--                        (an item was bought or granted since): nothing is charged, odds re-shown
 --   INVALID              a malformed value
 export type Reason =
 	"NOT_FOR_SALE"
@@ -53,6 +55,7 @@ export type Reason =
 	| "WRONG_SLOT"
 	| "REQUEST_REUSED"
 	| "NOTHING_TO_ROLL"
+	| "ODDS_CHANGED"
 	| "INVALID"
 
 export type Result = {
@@ -417,14 +420,16 @@ end
 
 -- Opens one crate for 300 Coins. The CALLER has already checked the paid-random policy (a
 -- restricted player never reaches this). Order of refusals, all BEFORE anything is charged:
--- malformed id, replay, nothing left to roll, not enough Coins. Then, in one mutation: roll, debit,
--- grant, receipt and history. The same request id replays the original result.
+-- malformed id, replay, nothing left to roll, the odds the player saw are stale (`expectedPool`, the
+-- pool size the odds slip showed; nil skips the check), not enough Coins. Then, in one mutation:
+-- roll, debit, grant, receipt and history. The same request id replays the original result.
 function LaunchStore.openCrate(
 	profile: Profile,
 	catalog: LaunchCatalog.Catalog,
 	requestId: string,
 	rng: Crate.Rng,
-	now: number
+	now: number,
+	expectedPool: number?
 ): Result
 	if not LaunchStore.validRequestId(requestId) then
 		return fail("INVALID")
@@ -445,6 +450,11 @@ function LaunchStore.openCrate(
 	local facts = Crate.factsFrom(profile)
 	if not Crate.canOpen(facts, catalog) then
 		return { ok = false, reason = "NOTHING_TO_ROLL" }
+	end
+	-- The odds are uniform over the pool, so the pool size IS the odds: a different size means the
+	-- player would roll odds they were not shown.
+	if expectedPool ~= nil and Crate.odds(facts, catalog).pool ~= expectedPool then
+		return fail("ODDS_CHANGED")
 	end
 	local price = Crate.PRICE_COINS
 	if profile.Wallet.Coins < price then

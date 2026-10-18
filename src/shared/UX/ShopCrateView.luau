@@ -268,6 +268,8 @@ end
 local ERRORS: { [string]: string } = {
 	INSUFFICIENT_COINS = "Not enough Coins yet.",
 	NOTHING_TO_ROLL = ShopCrateView.NOTHING_LEFT,
+	CRATE_NOTHING_TO_ROLL = ShopCrateView.NOTHING_LEFT, -- the code the server answers with
+	CRATE_ODDS_CHANGED = "The trunk changed since you looked. Nothing was spent. Here are the new odds.",
 	RANDOM_ITEMS_RESTRICTED = ShopCrateView.RESTRICTED_LINE,
 	FEATURE_DISABLED = "The counter is shut for now.",
 	SERVICE_UNAVAILABLE = "Couldn't reach the shop. Nothing changed. Try again in a moment.",
