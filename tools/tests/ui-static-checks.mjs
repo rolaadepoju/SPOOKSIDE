@@ -290,8 +290,9 @@ for (const name of DENSE) {
 // 15. Purchase prompts (docs/architecture/LAUNCH_STORE.md): the ONLY places that may open a Roblox
 //     purchase prompt are the Coin purchase flow of the Curiosity Shop v2 (Screens/Hub/ShopPurchase)
 //     and the internal table tester's panel (Screens/Hub/CoinShopPanel), and only for a Coin pack's
-//     Developer Product. The id must come from Economy/CoinPacks through UX/CoinShopView: no product id
-//     literal anywhere outside CoinPacks, no Game Pass / bundle / subscription prompt, and neither
+//     Developer Product (or, in ShopPurchase.cosmetic, a premium cosmetic's product id from the
+//     server's catalog). Ids come from Economy/ProductIds (per universe): no product id literal
+//     anywhere outside ProductIds, no Game Pass / bundle / subscription prompt, and neither
 //     file may grant or show Coins from the prompt result (PromptProductPurchaseFinished is read only
 //     there, and only to move the flow to "waiting for the receipt"). The shop screen itself
 //     (ShopV2) never touches MarketplaceService. The tester's Looks tab stays read-only with its

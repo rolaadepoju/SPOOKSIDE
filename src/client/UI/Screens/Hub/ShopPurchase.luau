@@ -192,4 +192,121 @@ function ShopPurchase.new(
 	}
 end
 
+-- PREMIUM (Robux) COSMETICS ---------------------------------------------------------------------
+-- The same rules for a premium cosmetic (docs/architecture/LAUNCH_STORE.md, "Launch monetization"):
+-- the id comes from the server's catalog (`robuxProductId`, Economy/ProductIds for this universe,
+-- through UX/ShopCosmeticsView's Entry); a finished prompt only means WAITING; the item is confirmed
+-- only by the server's `store.cosmeticGranted` push (sent after ProcessReceipt saved) or by the
+-- catalog showing it owned (the screen re-reads it while waiting).
+
+ShopPurchase.COSMETIC_TOPIC = "store.cosmeticGranted"
+
+export type CosmeticEvent = "prompting" | "waiting" | "cancelled" | "failed" | "granted"
+
+export type CosmeticController = {
+	busy: () -> boolean,
+	waitingFor: () -> string?, -- the paid item awaiting its receipt, if any
+	buy: (entry: { id: string, productId: number }) -> (),
+	owned: (itemId: string) -> (),
+	destroy: () -> (),
+}
+
+local cosmeticActive: { onGranted: (any) -> () }? = nil
+local cosmeticListening = false
+
+-- `onEvent(event, itemId)` reports each step; the screen draws it.
+function ShopPurchase.cosmetic(
+	onEvent: (event: CosmeticEvent, itemId: string) -> ()
+): CosmeticController
+	local localPlayer = Players.LocalPlayer
+	local pending: { itemId: string, productId: number, paid: boolean }? = nil
+
+	local function buy(entry: { id: string, productId: number })
+		if pending or entry.productId <= 0 then
+			return
+		end
+		pending = { itemId = entry.id, productId = entry.productId, paid = false }
+		onEvent("prompting", entry.id)
+		-- The id comes from the server's catalog through the view model.
+		local ok = pcall(function()
+			MarketplaceService:PromptProductPurchase(localPlayer, entry.productId)
+		end)
+		if not ok then
+			pending = nil
+			onEvent("failed", entry.id)
+		end
+	end
+
+	local finished = MarketplaceService.PromptProductPurchaseFinished:Connect(
+		function(userId: number, productId: number, isPurchased: boolean)
+			local open = pending
+			if userId ~= localPlayer.UserId or not open or open.paid then
+				return
+			end
+			if productId ~= open.productId then
+				return
+			end
+			-- Not a grant: a purchased prompt only starts the wait for the server's receipt.
+			if isPurchased then
+				open.paid = true
+				onEvent("waiting", open.itemId)
+			else
+				pending = nil
+				onEvent("cancelled", open.itemId)
+			end
+		end
+	)
+
+	local function onGranted(data: any)
+		local open = pending
+		if not open or typeof(data) ~= "table" or typeof(data.items) ~= "table" then
+			return
+		end
+		if table.find(data.items, open.itemId) == nil then
+			return
+		end
+		pending = nil
+		onEvent("granted", open.itemId)
+	end
+
+	local mine = { onGranted = onGranted }
+	cosmeticActive = mine
+	if not cosmeticListening then
+		cosmeticListening = true
+		Session.on(ShopPurchase.COSMETIC_TOPIC, function(data: any)
+			local current = cosmeticActive
+			if current then
+				current.onGranted(data)
+			end
+		end)
+	end
+
+	return {
+		busy = function()
+			return pending ~= nil
+		end,
+		waitingFor = function(): string?
+			local open = pending
+			return if open and open.paid then open.itemId else nil
+		end,
+		buy = buy,
+		-- The server's catalog shows `itemId` owned while it is paid for and waiting (the push was
+		-- lost or came first): the wait is over. Ownership is the server's word, never the prompt's.
+		owned = function(itemId: string)
+			local open = pending
+			if open and open.paid and open.itemId == itemId then
+				pending = nil
+				onEvent("granted", itemId)
+			end
+		end,
+		destroy = function()
+			pending = nil
+			finished:Disconnect()
+			if cosmeticActive == mine then
+				cosmeticActive = nil
+			end
+		end,
+	}
+end
+
 return ShopPurchase

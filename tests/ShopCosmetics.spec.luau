@@ -129,6 +129,39 @@ return {
 		Expect.equal(ShopSceneView.ticket(view, st, require(Shared.UX.CoinShopView).idle()), nil)
 	end,
 
+	["a premium skin with a product id here is a Robux buy: one Robux price, WAITING until the receipt"] = function()
+		-- The server's catalog with a TEST-ONLY product id (no such product exists).
+		local catalog = LaunchStore.view(profileOf(0, true), CATALOG)
+		for _, item in catalog.items do
+			item.robuxProductId = if item.id == PREMIUM then 9101 else 0
+		end
+		local view = ShopSceneView.build(hubState(), { vampire = true, catalog = catalog })
+		local premium = entryOf(view, PREMIUM)
+		Expect.equal(premium.productId, 9101)
+		Expect.truthy(ShopCosmeticsView.robuxForSale(premium))
+		local ticket = ShopCosmeticsView.ticket(premium, ShopCosmeticsView.idle()) :: any
+		Expect.equal(ticket.action, "robuxBuy")
+		Expect.equal(ticket.currency, "robux")
+		Expect.equal(ticket.priceText, "399")
+		Expect.truthy(ticket.enabled)
+		Expect.equal(ShopCosmeticsView.priceCount(premium, ShopCosmeticsView.idle()), 1)
+		Expect.equal(ShopCosmeticsView.statusLine(premium), ShopCosmeticsView.PREMIUM_LINE)
+		-- No Coins needed (0 Coins here), and in flight it waits.
+		local busy = ShopCosmeticsView.ticket(premium, ShopCosmeticsView.working(PREMIUM)) :: any
+		Expect.equal(busy.label, "WAITING")
+		Expect.falsy(busy.enabled)
+		-- Owned (the saved receipt): OWNED / EQUIP, never a second buy.
+		for _, item in catalog.items do
+			if item.id == PREMIUM then
+				item.owned = true
+			end
+		end
+		local after = ShopSceneView.build(hubState(), { vampire = true, catalog = catalog })
+		local owned =
+			ShopCosmeticsView.ticket(entryOf(after, PREMIUM), ShopCosmeticsView.idle()) :: any
+		Expect.equal(owned.action, "equip")
+	end,
+
 	["a Coin skin sells for ONE price on the ticket, in Coins, with the glyph on neither the slip nor the line"] = function()
 		local view = shopOf(profileOf(1000, true), true)
 		local skin = entryOf(view, SKIN)
