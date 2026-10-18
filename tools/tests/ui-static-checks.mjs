@@ -569,6 +569,21 @@ for (const name of DENSE) {
 	}
 }
 
+// Patchwork and Slime draft skin templates (assets/skins_draft/<m>_assets.json): every asset id a
+// template references must be listed in its manifest, and the manifest must name RolaWorks.
+for (const monster of ["patchwork", "slime"]) {
+	const name = monster[0].toUpperCase() + monster.slice(1);
+	const template = join(root, `assets/skins_draft/SS_${name}_Default.rbxmx`);
+	const manifestPath = join(root, `assets/skins_draft/${monster}_assets.json`);
+	if (!existsSync(template) && !existsSync(manifestPath)) continue;
+	const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+	if (!manifest.owner || manifest.owner.groupId !== 446344096) fail(manifestPath, "owner must be RolaWorks (446344096)");
+	const owned = new Set([...(manifest.assets ?? []), ...(manifest.animations ?? [])].map((a) => String(a.id)));
+	for (const a of owned) if (!/^\d+$/.test(a)) fail(manifestPath, `bad asset id ${a}`);
+	const ids = new Set([...readFileSync(template, "utf8").matchAll(/rbxassetid:\/\/(\d+)/g)].map((m) => m[1]));
+	for (const id of ids) if (!owned.has(id)) fail(template, `asset ${id} is not in ${monster}_assets.json as RolaWorks-owned`);
+}
+
 // Unlock doors ownership (assets/yard/unlock_doors_assets.json), the same rule as the kits below.
 {
 	const kitPath = join(root, "assets/yard/UnlockDoors.rbxmx");

@@ -1,0 +1,56 @@
+{
+  "schema": "spookside-asset-ownership-v1",
+  "monster": "patchwork",
+  "template": "assets/skins_draft/SS_Patchwork_Default.rbxmx",
+  "source": "art/blender/monsters/patchwork/default/export/SS_Patchwork_Default.fbx",
+  "uploaded": "2026-10-17 via the Studio 3D Importer, Upload ON, Creator RolaWorks",
+  "owner": {
+    "name": "RolaWorks",
+    "groupId": 446344096
+  },
+  "assets": [
+    {
+      "role": "Body mesh",
+      "id": 78040293117505,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Eyes mesh",
+      "id": 112195067251329,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Body ColorMap",
+      "id": 125195327143409,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Body RoughnessMap",
+      "id": 135075593392598,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Eyes ColorMap",
+      "id": 112109550781124,
+      "assetTypeId": 1
+    },
+    {
+      "role": "texture (importer-created, referenced by the Eyes SurfaceAppearance)",
+      "id": 122965162482922,
+      "assetTypeId": 1
+    },
+    {
+      "role": "texture pack (Body, importer-created)",
+      "id": 116603872573740,
+      "assetTypeId": 63
+    },
+    {
+      "role": "texture pack (Eyes, importer-created)",
+      "id": 84417140581252,
+      "assetTypeId": 63
+    }
+  ],
+  "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for the 5 mesh and map ids (2026-10-17). The texture and 2 texture-pack ids were created by the importer in the same upload and are not separately verified yet.",
+  "animations": [],
+  "animationsNote": "Not uploaded yet. Fill after the KeyframeSequences are published (see tools/roblox/build-monster-clips.mjs)."
+}
