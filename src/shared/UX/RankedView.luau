@@ -4,8 +4,12 @@
 -- SpkData.Rewards `ranked`); the client never computes a rank, a rating or eligibility, and
 -- QUEUE / CANCEL are intents the server validates.
 --
--- Badges: ONE mapping table, rank -> uploaded image id. 0 = not uploaded yet: the runtime draws the
--- ink/text badge (the rank's initials on a stamp). Fill the ids in here when the art ships.
+-- Badges: ONE mapping table, badge key -> uploaded image id. The key is RankedMath.Rung.key
+-- ("rank_gold_3", "rank_master"; the digit is the division numeral, so 3 is the entry division).
+-- 0 = not uploaded yet: the runtime draws the ink/text badge (the rank's initials on a stamp).
+-- TEMP: fill the ids in here when the art is uploaded. Source files:
+-- art/launch/ranked/v2/badges/128/<key>_128.png (one 128 px image per rung; the panel and the
+-- results slip scale it).
 
 local Shared = script.Parent.Parent
 local RankedMath = require(Shared.Ranked.RankedMath)
@@ -15,31 +19,33 @@ local SliceViews = require(script.Parent.SliceViews)
 local RankedView = {}
 
 RankedView.BADGES = table.freeze({
-	["Unranked"] = 0,
-	["Bronze I"] = 0,
-	["Bronze II"] = 0,
-	["Bronze III"] = 0,
-	["Silver I"] = 0,
-	["Silver II"] = 0,
-	["Silver III"] = 0,
-	["Gold I"] = 0,
-	["Gold II"] = 0,
-	["Gold III"] = 0,
-	["Platinum I"] = 0,
-	["Platinum II"] = 0,
-	["Platinum III"] = 0,
-	["Diamond I"] = 0,
-	["Diamond II"] = 0,
-	["Diamond III"] = 0,
-	["Haunted"] = 0,
-	["Crowned"] = 0,
+	rank_unranked = 0, -- no Unranked art in the v2 set: the ink "?" stamp stays
+	rank_bronze_3 = 0,
+	rank_bronze_2 = 0,
+	rank_bronze_1 = 0,
+	rank_silver_3 = 0,
+	rank_silver_2 = 0,
+	rank_silver_1 = 0,
+	rank_gold_3 = 0,
+	rank_gold_2 = 0,
+	rank_gold_1 = 0,
+	rank_platinum_3 = 0,
+	rank_platinum_2 = 0,
+	rank_platinum_1 = 0,
+	rank_diamond_3 = 0,
+	rank_diamond_2 = 0,
+	rank_diamond_1 = 0,
+	rank_master = 0,
+	rank_nightmare = 0,
+	rank_spookside_legend = 0,
 } :: { [string]: number })
 
 export type Badge = {
 	rank: string, -- display name ("Gold II", "Unranked")
+	key: string, -- the badge art key ("rank_gold_2", "rank_unranked")
 	label: string, -- UPPERCASE for stamps and titles ("GOLD II")
-	short: string, -- the ink badge's mark ("G2", "H", "?")
-	tier: string, -- "Gold", "Haunted", "Unranked"
+	short: string, -- the ink badge's mark ("G2", "M", "?")
+	tier: string, -- "Gold", "Master", "Unranked"
 	image: string?, -- the uploaded badge, nil while its id is 0 (text fallback)
 }
 
@@ -49,19 +55,23 @@ local SHORT_TIER: { [string]: string } = {
 	Gold = "G",
 	Platinum = "P",
 	Diamond = "D",
-	Haunted = "H",
-	Crowned = "C",
+	Master = "M",
+	Nightmare = "N",
+	["Spookside Legend"] = "L",
 }
 
-function RankedView.badge(rank: string?): Badge
+-- `ids`: the badge id table (default BADGES; a test passes its own).
+function RankedView.badge(rank: string?, ids: { [string]: number }?): Badge
 	local name = if typeof(rank) == "string" and RankedMath.isRank(rank)
 		then rank
 		else RankedMath.CONFIG.UNRANKED
 	local tier = RankedMath.tierOf(name)
 	local division = string.match(name, " (I+)$")
-	local id = RankedView.BADGES[name] or 0
+	local key = RankedMath.keyOf(name) or "rank_unranked"
+	local id = (ids or RankedView.BADGES)[key] or 0
 	return {
 		rank = name,
+		key = key,
 		label = string.upper(name),
 		short = if SHORT_TIER[tier]
 			then SHORT_TIER[tier] .. (if division then tostring(#division) else "")

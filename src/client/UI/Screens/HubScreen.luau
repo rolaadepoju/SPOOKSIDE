@@ -1,16 +1,25 @@
 --!strict
 -- The Hub (FINAL_PASS_V1_1 §2, the chosen hybrid): "your corner" top-left (portrait, name, level
--- hex, XP tube, Coins) with the Settings seal; the Gate Ticket bottom-right carrying THIS Hub
--- server's Current Game, with four paper index tabs on its top edge (Locker · Rewards · Profile ·
--- Ranked). No sidebar. Every number and state comes from query.hub (kept live from
--- SpkData.CurrentGame); every action is an intent the server validates.
+-- hex, XP tube, Coins) with the Settings and Rewards seals (Rewards carries the claimable dot); the
+-- Gate Ticket bottom-right carrying THIS Hub server's Current Game. Navigation is five
+-- destinations: PLAY (the ticket itself) · LOCKER · SHOP · MASTERY · PROFILE, the last four being
+-- paper index tabs on its top edge (UX/HubViews.NAV). No sidebar. Every number and state comes
+-- from query.hub (kept live from SpkData.CurrentGame); every action is an intent the server
+-- validates.
 --
--- Same server (docs/architecture/HUB_HOSTED_CASUAL.md): PLAY joins this Hub's round here. The
--- ticket never talks about finding, connecting to or travelling to a game. While the player is in
--- the round (monster select, play, results) the Hub chrome steps aside (UI/Router).
+-- Same server (docs/architecture/HUB_HOSTED_CASUAL.md): PLAY joins this Hub's round here. On the
+-- Hub, pressing PLAY opens a small mode card (CASUAL · RANKED · CUSTOM, Screens/Hub/ModePicker);
+-- CASUAL is the round here. The Yard has no card: PLAY goes straight to Casual. The ticket never
+-- talks about finding, connecting to or travelling to a game. While the player is in the round
+-- (monster select, play, results) the Hub chrome steps aside (UI/Router).
 --
--- Controller: focus starts on PLAY; Up reaches the tabs, Left/Right moves across them, Down
--- returns to PLAY; Y = Locker, X = Rewards, View = Settings. B at the Hub root does nothing.
+-- Input (the INACTIVE CONTRACT, UX/InputOwnership): the Hub's own controls are registered as the
+-- layer modals cover. While a book, the shop, the mode card or Settings is open, or still leaving,
+-- PLAY, the tabs and the seals take no mouse, touch, controller or keyboard input and no focus.
+--
+-- Controller: focus starts on PLAY; Up reaches the tabs, Left/Right moves across them (Left of
+-- Locker reaches the Rewards and Settings seals), Down returns to PLAY; Y = Locker, X = Rewards,
+-- View = Settings. B at the Hub root does nothing.
 
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
@@ -41,7 +50,7 @@ local Motion = require(Ink.Motion)
 local Hub = script.Parent:WaitForChild("Hub")
 local GateTicket = require(Hub:WaitForChild("GateTicket"))
 local Books = require(Hub:WaitForChild("Books"))
-local CustomPanel = require(Hub:WaitForChild("CustomPanel"))
+local ModePicker = require(Hub:WaitForChild("ModePicker"))
 local SettingsPanel = require(script.Parent.SettingsPanel)
 local TravelCard = require(script.Parent.TravelCard)
 -- The physical Gate in the plaza answers the same ticket (its board prints the ticket's words).
@@ -66,8 +75,9 @@ local noticeUntil = 0 -- a refusal or queued notice stays readable until then (o
 local notice = ""
 local pressedUntil = 0 -- STEP IN after an accepted press, until the state moves
 local refs: { [string]: any } = {}
--- THE YARD variant (the Beginner place): three tabs (no Ranked), no Hub welcome book, and PLAY
--- wakes a few times on the first visit (query.hub's `yard.firstVisit`) until it is pressed.
+-- THE YARD variant (the Beginner place): the same four tabs, but PLAY goes straight to Casual (no
+-- Ranked or Custom), no Hub welcome book, and PLAY wakes a few times on the first visit
+-- (query.hub's `yard.firstVisit`) until it is pressed.
 local isYard = false
 local wakesLeft = 0
 local WAKES_ON_FIRST_VISIT = 3
@@ -140,6 +150,7 @@ local function showCorner()
 		control.setLocked(tab.locked, tab.flag)
 		control.setDot(tab.dot)
 	end
+	refs.setRewardsDot(HubViews.rewardsDot(state))
 end
 
 local function refresh()
@@ -152,9 +163,6 @@ local function refresh()
 	end
 	state = result.data
 	local data = state :: { [string]: any }
-	if refs.custom then
-		refs.custom.setAvailable(typeof(data.customs) == "table" and data.customs.enabled == true)
-	end
 	if not SettingsPanel.isOpen() then
 		Session.applySettings(data.settings) -- never over a live preview the player is adjusting
 	end
@@ -182,6 +190,47 @@ local function say(text: string)
 	showTicket()
 end
 
+-- CASUAL: PLAY on this server (JOIN_UPCOMING, OPEN_LOADOUT, JOIN_CURRENT, QUEUE_NEXT). The server
+-- decides the outcome. Also what the Yard's PLAY does directly.
+local function joinCasual()
+	wakesLeft = 0 -- PLAY was pressed: the wake is over
+	local result = Session.request("casual.join", {})
+	if result.ok then
+		local data = result.data or {}
+		HubGatePresentation.pressed() -- the gate answers an accepted press (bell, a nudge)
+		if data.reason then
+			say(SliceViews.queuedText(data.reason))
+		elseif data.state == "playing" then
+			pressedUntil = os.clock() + PRESSED_SECONDS -- STEP IN, then Through the Gate
+			refs.ticket.stamp()
+		end
+		refresh()
+		return
+	end
+	say(SliceViews.errorText(result.code))
+end
+
+-- PLAY's mode card (the Hub only): CASUAL joins this round, RANKED and CUSTOM open their books.
+local function openModes()
+	local modes = HubViews.modes(state, isYard)
+	local canvas = Kit.canvas(root)
+	local layout = UiLayout.hub(canvas, #HubViews.tabOrder(isYard))
+	ModePicker.open({
+		root = root,
+		modes = modes,
+		rect = UiLayout.hubPicker(layout, canvas, #modes),
+		onPick = function(id: HubViews.ModeId)
+			if id == "casual" then
+				joinCasual()
+			elseif id == "ranked" then
+				Books.open("ranked")
+			elseif id == "custom" then
+				Books.open("custom")
+			end
+		end,
+	})
+end
+
 -- The ticket was pressed: do what its semantic action says (the server decides the outcome).
 local function press()
 	local ticket = refs.lastTicket :: GateTicketView.Ticket?
@@ -202,22 +251,13 @@ local function press()
 		HubGatePresentation.pressed()
 		return
 	end
-	-- JOIN_UPCOMING, OPEN_LOADOUT, JOIN_CURRENT, QUEUE_NEXT: PLAY on this server.
-	wakesLeft = 0 -- PLAY was pressed: the wake is over
-	local result = Session.request("casual.join", {})
-	if result.ok then
-		local data = result.data or {}
-		HubGatePresentation.pressed() -- the gate answers an accepted press (bell, a nudge)
-		if data.reason then
-			say(SliceViews.queuedText(data.reason))
-		elseif data.state == "playing" then
-			pressedUntil = os.clock() + PRESSED_SECONDS -- STEP IN, then Through the Gate
-			refs.ticket.stamp()
-		end
-		refresh()
-		return
+	-- JOIN_UPCOMING, OPEN_LOADOUT, JOIN_CURRENT, QUEUE_NEXT: how do you want to play? (The Yard has
+	-- only Casual: straight in.)
+	if isYard then
+		joinCasual()
+	else
+		openModes()
 	end
-	say(SliceViews.errorText(result.code))
 end
 
 -- The ticket's explicit Leave / Leave queue chip: back to the social Hub (the server decides).
@@ -341,8 +381,8 @@ local function bindShortcuts(on: boolean)
 	)
 end
 
--- `variant`: "hub" or "yard" (THE YARD): the Yard hides the Ranked tab, skips the Hub welcome
--- book (graduates do not arrive in the Yard) and wakes PLAY on the first visit.
+-- `variant`: "hub" or "yard" (THE YARD): the Yard's PLAY has Casual only (no mode card), skips the
+-- Hub welcome book (graduates do not arrive in the Yard) and wakes PLAY on the first visit.
 function HubScreen.start(variant: string?)
 	isYard = variant == "yard"
 	wakesLeft = if isYard then WAKES_ON_FIRST_VISIT else 0
@@ -363,6 +403,19 @@ function HubScreen.start(variant: string?)
 	})
 	refs.seal = seal
 	refs.settingsButton = settingsButton
+	-- Rewards (dailies, weeklies, first of the day, level) beside Settings, with the claimable dot.
+	local rewardsSeal, rewardsButton = Controls.seal({
+		parent = root,
+		icon = "rewards",
+		size = 52,
+		caption = "Rewards",
+		name = "RewardsSeal",
+		onClick = function()
+			Books.open("rewards")
+		end,
+	})
+	refs.rewardsSeal = rewardsSeal
+	refs.setRewardsDot = Controls.sealDot(rewardsSeal)
 
 	refs.tabHolders = {}
 	local tabOrder = HubViews.tabOrder(isYard)
@@ -379,7 +432,13 @@ function HubScreen.start(variant: string?)
 			name = "Tab",
 			tuck = UiLayout.TAB_TUCK,
 			onClick = function()
-				Books.open(tab.id)
+				-- A shut tab says why, never a dead click.
+				local now = HubViews.tabs(state, isYard)[index]
+				if now and now.locked then
+					Pieces.toast(root, "warning", now.note or "Not open yet")
+					return
+				end
+				Books.open(HubViews.bookFor(tab.id))
 			end,
 		})
 		control.holder:SetAttribute("TabId", tab.id)
@@ -427,40 +486,39 @@ function HubScreen.start(variant: string?)
 		refresh = refresh,
 		onOpened = function(id: string?)
 			for index, tab in tabOrder do
-				refs.tabs[index].setOpen(tab == id)
+				refs.tabs[index].setOpen(HubViews.bookFor(tab) == id)
 			end
 		end,
 	})
 
-	-- Focus contract HUB-01 (UX/SliceFocusMaps): PLAY first, tabs above it, Settings by the corner.
+	-- Focus contract HUB-01 (UX/SliceFocusMaps): PLAY first, tabs above it, the Settings and
+	-- Rewards seals by the corner.
 	local controls: { [string]: GuiObject? } = {
 		play = refs.ticket.button,
 		settings = settingsButton,
+		rewards = rewardsButton,
 	}
 	for index, tab in tabOrder do
 		controls[tab] = refs.tabs[index].button
 	end
 	local start = Focus.apply(if isYard then "HUB-01-YARD" else "HUB-01", controls)
-	-- Custom Matches (Screens/Hub/CustomPanel): a seal beside Settings on the Hub, never the Yard.
-	if not isYard then
-		refs.custom = CustomPanel.attach(
-			root,
-			settingsButton,
-			controls.locker,
-			controls.play,
-			function()
-				Books.open("custom")
-			end
-		)
+
+	-- The INACTIVE CONTRACT (UX/InputOwnership): everything the Hub itself puts on screen is the
+	-- layer a book, the shop, the mode card or Settings covers. While one is open or leaving, PLAY,
+	-- Leave, the tabs and the seals fire nothing and take no focus.
+	Kit.registerUnderlay(refs.ticket.holder)
+	Kit.registerUnderlay(refs.seal)
+	Kit.registerUnderlay(refs.rewardsSeal)
+	Kit.registerUnderlay(refs.hints)
+	for _, tabHolder in refs.tabHolders do
+		Kit.registerUnderlay(tabHolder)
 	end
 
 	Kit.layout(root, gui, function(canvas)
 		local layout = UiLayout.hub(canvas, #tabOrder)
 		Kit.place(refs.corner, layout.corner)
 		Kit.place(refs.seal, layout.seal)
-		if refs.custom then
-			refs.custom.place(layout.seal)
-		end
+		Kit.place(refs.rewardsSeal, layout.rewards)
 		refs.ticket.place(layout.ticket)
 		Kit.place(refs.hints, layout.hints)
 		refs.hints.Visible = layout.hints.w > 0 and Glyphs.mode() == "gamepad"
@@ -506,6 +564,7 @@ function HubScreen.start(variant: string?)
 		if gui.Enabled ~= visible then
 			gui.Enabled = visible
 			if not visible then
+				ModePicker.close()
 				Books.close()
 			elseif start then
 				Focus.start(start)

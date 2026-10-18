@@ -23,6 +23,7 @@ local Motion = require(Ink:WaitForChild("Motion"))
 local Controls = require(Ink:WaitForChild("Controls"))
 local Type = require(Ink:WaitForChild("Type"))
 local Focus = require(Ink:WaitForChild("Focus"))
+local InputGate = require(Ink:WaitForChild("InputGate"))
 local Glyphs = require(Ink:WaitForChild("Glyphs"))
 local Pieces = require(Ink:WaitForChild("Pieces"))
 
@@ -127,6 +128,9 @@ function Kit.backdrop(parent: Instance, transparency: number): Frame
 	scrim.AnchorPoint = Vector2.new(0.5, 0.5)
 	scrim.Position = UDim2.fromScale(0.5, 0.5)
 	scrim.Size = UDim2.new(1, BLEED * 2, 1, BLEED * 2)
+	-- A scrim sinks input: a non-Active frame lets mouse and touch through to whatever is under it
+	-- (the ghost-PLAY bug, UX/InputOwnership).
+	scrim.Active = true
 	scrim.Parent = parent
 	return scrim
 end
@@ -216,18 +220,53 @@ Players.LocalPlayer.ChildAdded:Connect(function(child: Instance)
 	end
 end)
 
+-- Focus may return to (or start on) a control only while it can really take it: in the game, on a
+-- visible, enabled screen, interactable and not covered by an open modal (UI/Ink/InputGate).
 local function usable(object: GuiObject?): boolean
-	return object ~= nil and object:IsDescendantOf(game) and object.Visible
+	return object ~= nil and InputGate.allows(object, "focus")
 end
 
+-- Focus owed to the layer under a modal that is closing; given back once that layer takes input
+-- again (the closing modal and everything under it are inert until it is gone).
+local pendingReturn: { focus: GuiObject?, root: GuiObject? }? = nil
+
+local function returnFocus(pending: { focus: GuiObject?, root: GuiObject? })
+	-- Focus goes back where it was, unless the player already moved it somewhere still on screen.
+	local selected = GuiService.SelectedObject
+	local root = pending.root
+	local stranded = selected == nil
+		or not usable(selected)
+		or (root ~= nil and (selected == root or selected:IsDescendantOf(root)))
+	if stranded then
+		GuiService.SelectedObject = if usable(pending.focus) then pending.focus else nil
+	end
+end
+
+InputGate.onSettled(function()
+	local pending = pendingReturn
+	pendingReturn = nil
+	if pending then
+		returnFocus(pending)
+	end
+end)
+
 -- A blocking menu opened: gameplay input pauses; `onBack` (B) closes it, if it can be closed.
--- `root` (the menu's frame) keeps gamepad focus inside the menu while it is open.
+-- `root` (the menu's frame) is the INACTIVE CONTRACT's anchor (UX/InputOwnership): it keeps gamepad
+-- focus inside the menu, takes the clicks inside it, and everything outside it (the screen's
+-- registered chrome, any modal below) takes no mouse, touch, controller or keyboard input and no
+-- focus until the menu is gone. A menu without a root only pauses gameplay input.
 function Kit.openModal(id: string, onBack: (() -> ())?, root: GuiObject?)
-	local returnFocus = GuiService.SelectedObject
+	local focusToReturn: GuiObject? = GuiService.SelectedObject
+	local carried = pendingReturn
+	if carried then
+		-- Swapped for another while the last was still leaving: focus still returns to the start.
+		focusToReturn = carried.focus
+		pendingReturn = nil
+	end
 	for index = #modals, 1, -1 do
 		if modals[index].id == id then
 			-- Reopened in place (a panel swapped for another): focus still returns to the start.
-			returnFocus = modals[index].returnFocus
+			focusToReturn = modals[index].returnFocus
 			table.remove(modals, index)
 		end
 	end
@@ -238,7 +277,8 @@ function Kit.openModal(id: string, onBack: (() -> ())?, root: GuiObject?)
 		root.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
 		root.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
 	end
-	table.insert(modals, { id = id, onBack = onBack, root = root, returnFocus = returnFocus })
+	table.insert(modals, { id = id, onBack = onBack, root = root, returnFocus = focusToReturn })
+	InputGate.openModal(id, root)
 	syncModalInput()
 end
 
@@ -253,15 +293,28 @@ function Kit.closeModal(id: string)
 		return
 	end
 	syncModalInput()
-	-- Focus goes back where it was, unless the player already moved it somewhere still on screen.
-	local selected = GuiService.SelectedObject
-	local root = closed.root
-	local stranded = selected == nil
-		or not usable(selected)
-		or (root ~= nil and (selected == root or selected:IsDescendantOf(root)))
-	if stranded then
-		GuiService.SelectedObject = if usable(closed.returnFocus) then closed.returnFocus else nil
+	-- Inert from the first frame of the close; the layer under it waits until the panel is gone.
+	pendingReturn = { focus = closed.returnFocus, root = closed.root }
+	InputGate.beginClose(id)
+	if not InputGate.settling() then
+		local pending = pendingReturn
+		pendingReturn = nil
+		if pending then
+			returnFocus(pending)
+		end
 	end
+end
+
+-- A modal whose frame was destroyed without a close (a screen torn down under it) is closed here,
+-- so neither gameplay input nor the screen under it stays dead.
+InputGate.onModalGone(function(id: string)
+	Kit.closeModal(id)
+end)
+
+-- Registers a screen's chrome as the layer modals cover (Hub: Gate Ticket, tabs, seals): it takes
+-- no input while any modal with a root is open or closing. See UI/Ink/InputGate.
+function Kit.registerUnderlay(object: GuiObject)
+	InputGate.registerUnderlay(object)
 end
 
 -- Re-applies who owns input after the player's Hub Casual state changed (UiController).
@@ -511,10 +564,16 @@ end
 -- for a PC player whose last input was a gamepad, so focus is never lost after a menu closes.
 function Kit.focus(button: GuiObject)
 	if GuiService.SelectedObject ~= nil then
-		GuiService.SelectedObject = button
+		Focus.select(button)
 		return
 	end
 	Focus.start(button)
+end
+
+-- Whether `control` may act right now (UI/Ink/InputGate: visible, on an enabled screen, not under
+-- a modal). For hand-built callbacks outside Ink/Controls.
+function Kit.canAct(control: GuiObject): boolean
+	return (InputGate.allows(control, "fire"))
 end
 
 -- A display-type stamp (WELCOME TO SPOOKSIDE, TIME!): lands with the Ink Snap stamp, then fades.

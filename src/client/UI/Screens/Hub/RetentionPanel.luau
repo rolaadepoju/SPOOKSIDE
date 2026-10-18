@@ -4,7 +4,7 @@
 -- playtime), DAILY and WEEKLY challenges as paper slips with progress and CLAIM. Built once per
 -- open from query.hub (no per-frame work); a CLAIM is an intent the server re-checks, then the
 -- book redraws from the refreshed state. Progression art is not uploaded yet: every icon is the
--- Ink fallback named in RetentionView.ART.
+-- Ink fallback named in RetentionView.ART until its imageId is filled in.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -133,9 +133,23 @@ local function slip(
 		order = order,
 	})
 	local content = shape.content
-	local icon = Icons.new(iconFor(row.art), 30, content, Theme.text.onPaper)
-	icon.AnchorPoint = Vector2.new(0, 0.5)
-	icon.Position = UDim2.fromScale(0, 0.5)
+	local image = RetentionView.iconImage(row.art)
+	if image then
+		-- The uploaded progression art (RetentionView.ART); until then the Ink icon below.
+		local art = Instance.new("ImageLabel")
+		art.Name = "RowArt"
+		art.BackgroundTransparency = 1
+		art.AnchorPoint = Vector2.new(0, 0.5)
+		art.Position = UDim2.fromScale(0, 0.5)
+		art.Size = UDim2.fromOffset(32, 32)
+		art.Image = image
+		art.ScaleType = Enum.ScaleType.Fit
+		art.Parent = content
+	else
+		local icon = Icons.new(iconFor(row.art), 30, content, Theme.text.onPaper)
+		icon.AnchorPoint = Vector2.new(0, 0.5)
+		icon.Position = UDim2.fromScale(0, 0.5)
+	end
 	local text = Instance.new("Frame")
 	text.Name = "Text"
 	text.BackgroundTransparency = 1

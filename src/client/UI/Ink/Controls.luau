@@ -17,8 +17,22 @@ local Icons = require(script.Parent.Icons)
 local Focus = require(script.Parent.Focus)
 local Glyphs = require(script.Parent.Glyphs)
 local Feel = require(script.Parent.Feel)
+local InputGate = require(script.Parent.InputGate)
 
 local Controls = {}
+
+-- The one way a control's press reaches its callback (the INACTIVE CONTRACT, Shared/UX/
+-- InputOwnership): a press fires only while the control is on screen (itself and every ancestor
+-- visible, its ScreenGui enabled) and not covered by a modal, whatever the engine delivered.
+-- Hand-built clickables outside Ink use this too; nothing else connects Activated or
+-- MouseButton1Click for a callback.
+function Controls.onActivated(hit: GuiButton, callback: () -> ())
+	hit.Activated:Connect(function()
+		if InputGate.allows(hit, "fire") then
+			callback()
+		end
+	end)
+end
 
 export type Style = "candle" | "paper" | "quiet" | "danger"
 
@@ -207,7 +221,7 @@ function Controls.button(o: ButtonOptions): Button
 			return enabled
 		end,
 	})
-	hit.Activated:Connect(function()
+	Controls.onActivated(hit, function()
 		if locked then
 			Motion.squash(holder) -- already committed: a nudge, not an error
 		elseif enabled then
@@ -314,8 +328,33 @@ function Controls.seal(o: SealOptions): (Frame, TextButton)
 		round = true,
 		sound = if o.icon == "back" or o.icon == "close" then "back" else "secondary",
 	})
-	hit.Activated:Connect(o.onClick)
+	Controls.onActivated(hit, o.onClick)
 	return shape.holder, hit
+end
+
+-- The "something new to claim" dot on a seal's top-right edge (the Hub's Rewards seal). Returns
+-- the setter; the words that explain it live in the book it opens (never colour alone).
+function Controls.sealDot(holder: GuiObject): (boolean) -> ()
+	local dot = Instance.new("Frame")
+	dot.Name = "NewDot"
+	dot.BorderSizePixel = 0
+	dot.BackgroundColor3 = Theme.state.focus
+	dot.Size = UDim2.fromOffset(14, 14)
+	dot.AnchorPoint = Vector2.new(0.5, 0.5)
+	dot.Position = UDim2.fromScale(0.86, 0.14)
+	dot.ZIndex = 7
+	dot.Visible = false
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(1, 0)
+	corner.Parent = dot
+	local edge = Instance.new("UIStroke")
+	edge.Color = Theme.line.ink
+	edge.Thickness = 2
+	edge.Parent = dot
+	dot.Parent = holder
+	return function(on: boolean)
+		dot.Visible = on
+	end
 end
 
 export type Tab = {
@@ -335,8 +374,8 @@ export type TabOptions = {
 	onClick: () -> (),
 }
 
--- A paper index tab riding on the Gate Ticket (Locker · Rewards · Profile · Ranked). Open = candle;
--- locked shows the lock and a small flag ("Lv 10"); the dot marks something new (Rewards).
+-- A paper index tab riding on the Gate Ticket (Locker · Shop · Mastery · Profile). Open = candle;
+-- locked shows the lock and a small flag ("Soon"); the dot marks something new.
 function Controls.tab(o: TabOptions): Tab
 	local shape = Shapes.new({
 		kind = "tab",
@@ -423,7 +462,7 @@ function Controls.tab(o: TabOptions): Tab
 	hit.Size = UDim2.new(1, 0, 1, -o.tuck)
 	Focus.prepare(hit)
 	Feel.wire({ hit = hit, holder = holder, shape = shape, sound = "tab" })
-	hit.Activated:Connect(o.onClick)
+	Controls.onActivated(hit, o.onClick)
 	return {
 		holder = holder,
 		button = hit,

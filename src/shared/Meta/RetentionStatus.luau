@@ -11,6 +11,7 @@ local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local Progression = require(Shared.Profile.Progression)
 local RewardLedger = require(Shared.Profile.RewardLedger)
+local FirstNight = require(script.Parent.FirstNight)
 local FirstOfDay = require(script.Parent.FirstOfDay)
 local Milestones = require(script.Parent.Milestones)
 
@@ -23,6 +24,8 @@ export type Status = {
 	nextMilestone: NextMilestone?, -- nil once every authored milestone is granted
 	firstOfDay: FirstOfDay.Status & { enabled: boolean },
 	challenges: { enabled: boolean, dailyResetsAt: number, weeklyResetsAt: number },
+	-- The founder identity reward: earned, or still open for a Level 2 reached before closesAt.
+	firstNight: FirstNight.Status,
 }
 
 local RetentionStatus = {}
@@ -74,6 +77,7 @@ function RetentionStatus.build(
 			dailyResetsAt = ChallengeService.expiresAt("daily", now),
 			weeklyResetsAt = ChallengeService.expiresAt("weekly", now),
 		},
+		firstNight = FirstNight.status(profile, now),
 	}
 end
 

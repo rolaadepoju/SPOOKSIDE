@@ -46,6 +46,9 @@
       },
       "DevTestMap": {
         "$path": "dev/production-test/server/DevTestMap.server.luau"
+      },
+      "AbilityHitProbe": {
+        "$path": "dev/production-test/server/AbilityHitProbe.server.luau"
       }
     },
     "HttpService": {

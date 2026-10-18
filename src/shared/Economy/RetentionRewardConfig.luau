@@ -43,13 +43,28 @@ local FIRST_OF_DAY: { keep: Rewards, top: Rewards } = {
 	top = { coins = 10, xp = 30 },
 }
 
+-- FIRST NIGHT: the founder identity reward (Meta/FirstNight). NOT FOR SALE and not on any
+-- store, crate or promo: it is earned by reaching `level` at any time before `launchAt` plus
+-- `windowDays`. Pre-launch private testers count (the window has no start). It is a permanent
+-- identity entitlement (no power, no Coins), shown as a title and badge.
+local FIRST_NIGHT = {
+	-- OWNER: set to the public-launch moment (UTC epoch seconds). This is 2026-10-24T00:00:00Z.
+	launchAt = 1792800000,
+	windowDays = 60,
+	level = 2,
+	key = "founder:first_night", -- the profile Entitlements key; never reused
+	title = "First Night", -- display name of the title and badge
+}
+
 return Tuning.deepFreeze({
 	LEVEL_MILESTONES = LEVEL_MILESTONES,
+	FIRST_NIGHT = FIRST_NIGHT,
 	FIRST_OF_DAY = FIRST_OF_DAY,
 	TOP_PLACES = 3,
 
 	STATUS = {
 		LEVEL_MILESTONES = "PROPOSED",
+		FIRST_NIGHT = "PLACEHOLDER", -- launchAt waits for the owner's public-launch moment
 		FIRST_OF_DAY = "PROPOSED",
 		TOP_PLACES = "TUNABLE",
 	},

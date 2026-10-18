@@ -17,8 +17,8 @@ return {
 	["season rollover archives the old season once and soft-resets"] = function()
 		local profile = ProfileSchema.default()
 		profile.Ranked.SeasonId = "S1"
-		profile.Ranked.Rank = "Haunted"
-		profile.Ranked.PeakRank = "Haunted"
+		profile.Ranked.Rank = "Spookside Legend"
+		profile.Ranked.PeakRank = "Spookside Legend"
 		profile.Ranked.MMR = 2000
 		profile.Ranked.PlacementsPlayed = 5
 		profile.Ranked.Matches = 40
@@ -36,7 +36,7 @@ return {
 		Expect.equal(ranked.Wins, 0)
 		Expect.equal(ranked.TopFinishes, 0)
 		local record = RankedSeasonRollover.history(profile, "S1") :: any
-		Expect.equal(record.PeakRank, "Haunted")
+		Expect.equal(record.PeakRank, "Spookside Legend")
 		Expect.equal(record.FinalRating, 2000)
 		-- A brand-new player has nothing to archive and keeps the start rating.
 		local fresh = ProfileSchema.default()

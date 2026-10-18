@@ -206,7 +206,8 @@ end
 
 export type Hub = {
 	corner: Rect,
-	seal: Rect,
+	seal: Rect, -- Settings
+	rewards: Rect, -- the Rewards seal, right of Settings (clear of its caption)
 	ticket: Rect,
 	tabs: { Rect },
 	hints: Rect, -- the controller hint bar (gamepad only; w = 0 when there is no room)
@@ -214,9 +215,10 @@ export type Hub = {
 	compact: boolean,
 }
 
--- The Hub (HUB-SELECTED-final): your corner top-left, the Gate Ticket bottom-right with its four
--- index tabs riding on its top edge.
--- `tabCount` is 4 in the Hub and 3 in THE YARD (no Ranked tab); the row stays right-aligned.
+-- The Hub (HUB-SELECTED-final): your corner top-left with the Settings and Rewards seals, the Gate
+-- Ticket (PLAY) bottom-right with its four index tabs (Locker · Shop · Mastery · Profile) riding
+-- on its top edge. `tabCount` is 4 in the Hub and in THE YARD; the row stays right-aligned and
+-- its tabs share the room the ticket gives them, so a fifth would still fit (down to the phone).
 function UiLayout.hub(c: Canvas, tabCount: number?): Hub
 	local mx, my = UiLayout.margins(c)
 	local compact = c.h < 760
@@ -238,9 +240,9 @@ function UiLayout.hub(c: Canvas, tabCount: number?): Hub
 	end
 	local tabH = atLeast(50, UiLayout.TOUCH_MIN + 6, c)
 	local gap = 6
-	local tabW = math.min(117, (ticketW - 20 - 3 * gap) / 4)
-	local tabs = {}
 	local count = tabCount or 4
+	local tabW = math.min(117, (ticketW - 20 - (count - 1) * gap) / count)
+	local tabs = {}
 	local rowW = count * tabW + (count - 1) * gap
 	local startX = ticket.x + ticketW - 20 - rowW
 	for index = 1, count do
@@ -251,15 +253,60 @@ function UiLayout.hub(c: Canvas, tabCount: number?): Hub
 	local hintsW = math.min(560, ticket.x - 16 - mx)
 	local hintsX = math.min((c.w - hintsW) / 2, ticket.x - 16 - hintsW)
 	local hints = rect(hintsX, c.h - my - 44, if hintsW >= 360 then hintsW else 0, 44)
+	-- The Rewards seal beside Settings; where the lifted ticket's tab row would meet it (a phone,
+	-- the ticket held above the Jump button) it stands under Settings' caption instead.
+	-- Failing that (the smallest phones at a large UI size) it stands under your corner.
+	local caption = 24
+	local thumbstick = UiLayout.reserved(c).thumbstick
+	local candidates = {
+		rect(seal.x + seal.w + 14, seal.y, sealSize, sealSize),
+		rect(seal.x, seal.y + seal.h + caption + 2, sealSize, sealSize),
+		rect(corner.x + 6, corner.y + corner.h + 8, sealSize, sealSize),
+	}
+	local rewards = candidates[1]
+	local zone = if #tabs > 0
+		then rect(tabs[1].x - 6, tabs[1].y - 6, tabs[1].w + 12, tabs[1].h + 6)
+		else ticket
+	for _, candidate in candidates do
+		local withCaption =
+			rect(candidate.x - 8, candidate.y, candidate.w + 16, candidate.h + caption)
+		if
+			not UiLayout.overlaps(withCaption, zone)
+			and not UiLayout.overlaps(candidate, ticket)
+			and not (thumbstick and UiLayout.overlaps(candidate, thumbstick))
+		then
+			rewards = candidate
+			break
+		end
+	end
 	return {
 		corner = corner,
 		seal = seal,
+		rewards = rewards,
 		ticket = ticket,
 		tabs = tabs,
 		hints = hints,
 		stubFraction = 0.26,
 		compact = compact,
 	}
+end
+
+-- PLAY's mode card (Screens/Hub/ModePicker): a small paper card that opens where the Gate Ticket
+-- is (its right edge and bottom edge), so PLAY becomes the choice of how to play. `modes` is 1 to 3
+-- rows (Casual alone in the Yard); each is touch-sized with room for the line under a locked mode.
+-- Always inside the canvas, whatever the ticket's lift above the phone's Jump button.
+UiLayout.PICKER_W = 360
+function UiLayout.hubPicker(h: Hub, c: Canvas, modes: number): Rect
+	local compact = c.h < 760
+	local rowH = if compact then 56 else 64
+	local gap = 8
+	local pad = 16
+	local titleH = 36
+	local w = math.min(UiLayout.PICKER_W, c.w - 2 * pad)
+	local height = math.min(pad * 2 + titleH + modes * rowH + (modes - 1) * gap, c.h - 2 * pad)
+	local x = math.clamp(h.ticket.x + h.ticket.w - w, pad, c.w - pad - w)
+	local y = math.clamp(h.ticket.y + h.ticket.h - height, pad, c.h - pad - height)
+	return rect(x, y, w, height)
 end
 
 UiLayout.CARRY_SLIP_GAP = 12 -- the carrier's slips start this far right of the canvas centre
@@ -593,6 +640,7 @@ function UiLayout.hubItems(h: Hub, c: Canvas): { Item }
 	local items: { Item } = {
 		{ name = "corner", rect = h.corner },
 		{ name = "settings seal", rect = h.seal, touch = true },
+		{ name = "rewards seal", rect = h.rewards, touch = true },
 		{ name = "gate ticket", rect = h.ticket, touch = true, minPoints = 56 },
 	}
 	for index, tab in h.tabs do
