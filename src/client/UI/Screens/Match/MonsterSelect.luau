@@ -723,7 +723,7 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 			stripKey = key
 		elseif key ~= stripKey then
 			stripKey = key
-			strip.relayout(roster, size)
+			strip.relayout(geometry, size)
 		end
 		local mounted = strip :: RosterStrip.Strip
 		ready.holder.Position = UDim2.fromOffset(l.ready.x, l.ready.y)
