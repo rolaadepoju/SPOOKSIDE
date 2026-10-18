@@ -1,16 +1,15 @@
 --!strict
 -- Applies one frozen MatchResult to one player's profile: stats, history, XP, Coins, Mastery,
--- Battle Pass XP and (Ranked) RP and MMR. Server-only in practice; pure so it is tested
+-- Battle Pass XP and (Ranked) the rating. Server-only in practice; pure so it is tested
 -- headless. Idempotent: every part is guarded by a stable RewardLedger key, so a retried save or a
 -- duplicated settlement never double-counts. Eligibility comes only from Match/Eligibility.
 --
 -- Ledger keys (per profile):
 --   match:<MatchId>:base        XP and Coins (and the stats/history written with it)
 --   match:<MatchId>:progress    Mastery and Battle Pass XP
---   ranked:<MatchId>:rp         RP and MMR
+--   ranked:<MatchId>:rp         the Ranked rating (key name kept from the RP model)
 
 local Shared = script.Parent.Parent
-local Contribution = require(Shared.Ranked.Contribution)
 local Eligibility = require(Shared.Match.Eligibility)
 local MatchResult = require(Shared.Match.MatchResult)
 local MatchRewards = require(Shared.Match.MatchRewards)
@@ -24,16 +23,23 @@ local Progression = require(script.Parent.Progression)
 local RewardLedger = require(script.Parent.RewardLedger)
 local StatsRecorder = require(script.Parent.StatsRecorder)
 
+-- One player's Ranked result (RankedMath). `delta` is what the rating actually moved (0 when
+-- unrated); ranks are display names ("Unranked", "Bronze I" .. "Crowned").
 export type RankedLine = {
+	rated: boolean,
+	reason: string?, -- why unrated ("smallLobby")
+	delta: number,
+	ratingBefore: number,
+	ratingAfter: number,
 	placement: number,
-	objective: number,
-	impact: number,
-	lobby: number,
-	fare: number,
-	penalties: number,
-	total: number,
+	lobbySize: number,
+	abandoned: boolean,
+	inPlacements: boolean, -- this match was a placement match
+	placementsPlayed: number, -- after this match
+	placementsTotal: number,
 	oldRank: string,
 	newRank: string,
+	change: RankedMath.Change?,
 }
 
 export type Summary = {
@@ -51,19 +57,20 @@ export type Summary = {
 	mastery: MonsterMastery.MasteryResult?,
 	passXp: number?, -- Battle Pass XP added (nil when no pass is running)
 	-- The match's Ranked season had already been closed on this profile (a relayed result applied
-	-- after the season rollover): no RP or MMR moved, so the new season is never touched.
+	-- after the season rollover): no rating moved, so the new season is never touched.
 	seasonClosed: boolean?,
 	-- The first-of-the-day bonuses this match paid (Meta/FirstOfDay; nil when none). Their XP is
 	-- in `levels` and `account`; `rewards` stays the match formula's own breakdown.
 	firstOfDay: { FirstOfDay.Bonus }?,
 }
 
--- What the server knows about the lobby for Ranked math (hidden MMR by userId).
+-- What the server knows about the lobby for Ranked math: every seat's hidden rating by userId,
+-- read once when the match settles.
 export type RankedContext = { mmrByUser: { [number]: number } }
 
 -- Live server facts settlement needs. `pass`: the current Battle Pass when the season and the
 -- `battlePass` flag are live; without one, no Pass XP is banked (it would belong to no season).
--- `modifiers`: LiveOps/RewardModifiers for this match (live scales, event bonuses); never RP.
+-- `modifiers`: LiveOps/RewardModifiers for this match (live scales, event bonuses); never the rating.
 export type Modifiers = { xp: number, coins: number, mastery: number, passXp: number }
 -- `masteryTrack`: which monster ids have a Mastery track (default MonsterMastery.hasTrack, the
 -- catalog). Only the balance simulation passes its own, for the future roster it models.
@@ -86,6 +93,10 @@ function MatchSettlement.keys(matchId: string)
 	}
 end
 
+-- The rated result for one player (RankedMath.outcome over the frozen lobby). Every seat's rating
+-- is the snapshot the Match server read at settlement (`context.mmrByUser`), so every player of
+-- the lobby is judged against the same numbers wherever their profile is settled. The delta is
+-- applied to the profile's own current rating.
 local function settleRanked(
 	profile: ProfileSchema.Profile,
 	result: MatchResult.Result,
@@ -93,45 +104,60 @@ local function settleRanked(
 	context: RankedContext
 ): RankedLine
 	local ranked = profile.Ranked
-	local contribution = Contribution.compute(entry, result.entries)
-	local opponents = {}
+	local start = RankedMath.CONFIG.START_RATING
+	local seats: { RankedMath.Seat } = {}
+	local me: RankedMath.Seat? = nil
 	for _, other in result.entries do
-		if other.userId ~= entry.userId then
-			table.insert(opponents, context.mmrByUser[other.userId] or 1000)
+		local seat: RankedMath.Seat = {
+			userId = other.userId,
+			rating = if other.userId == entry.userId
+				then context.mmrByUser[other.userId] or ranked.MMR
+				else context.mmrByUser[other.userId] or start,
+			placement = other.placement,
+			abandoned = not other.finished,
+			participated = other.participated,
+		}
+		table.insert(seats, seat)
+		if other.userId == entry.userId then
+			me = seat
 		end
 	end
-	local lobby = Contribution.lobbyAdjustment(ranked.MMR, opponents, entry.placement)
-	local tierName = RankedMath.tierOf(ranked.Rank)
-	local breakdown = RankedMath.compute({
+	local outcome = RankedMath.outcome(me :: RankedMath.Seat, seats, ranked.PlacementsPlayed)
+	local oldRank = ranked.Rank
+	local before = ranked.MMR
+	local inPlacements = ranked.PlacementsPlayed < RankedMath.CONFIG.PLACEMENTS
+	if outcome.rated then
+		ranked.MMR = RankedMath.applyDelta(ranked.MMR, outcome.delta)
+		ranked.PlacementsPlayed =
+			math.min(RankedMath.CONFIG.PLACEMENTS, ranked.PlacementsPlayed + 1)
+		ranked.Matches += 1
+		if entry.finished and entry.placement == 1 then
+			ranked.Wins += 1
+		end
+		if entry.finished and entry.placement <= 3 then
+			ranked.TopFinishes += 1
+		end
+		ranked.Rank = RankedMath.visibleRank(ranked.MMR, ranked.PlacementsPlayed)
+		if RankedMath.rankOrder(ranked.Rank) > RankedMath.rankOrder(ranked.PeakRank) then
+			ranked.PeakRank = ranked.Rank
+		end
+	end
+	ranked.SeasonId = result.seasonId or ranked.SeasonId
+	return {
+		rated = outcome.rated,
+		reason = outcome.reason,
+		delta = ranked.MMR - before,
+		ratingBefore = before,
+		ratingAfter = ranked.MMR,
 		placement = entry.placement,
 		lobbySize = #result.entries,
-		tier = tierName,
-		performance = contribution.objective + contribution.impact,
-		lobbyAdjustment = lobby,
-		participated = entry.participated,
 		abandoned = not entry.finished,
-	})
-	local oldRank = ranked.Rank
-	ranked.RP = math.max(0, ranked.RP + breakdown.total)
-	ranked.MMR += Contribution.mmrDelta(ranked.MMR, opponents, entry.placement)
-	ranked.Rank = RankedMath.rankFor(ranked.RP)
-	ranked.SeasonId = result.seasonId or ranked.SeasonId
-	ranked.PlacementsPlayed += 1
-	if RankedMath.rankOrder(ranked.Rank) > RankedMath.rankOrder(ranked.PeakRank) then
-		ranked.PeakRank = ranked.Rank
-	end
-	-- Objective (±10) and Impact (±5) stay inside RankedMath's ±15 performance cap, so the split
-	-- shown to the player adds up to the performance that was applied.
-	return {
-		placement = breakdown.placement,
-		objective = contribution.objective,
-		impact = contribution.impact,
-		lobby = breakdown.lobby,
-		fare = breakdown.fare,
-		penalties = breakdown.penalties,
-		total = breakdown.total,
+		inPlacements = inPlacements,
+		placementsPlayed = ranked.PlacementsPlayed,
+		placementsTotal = RankedMath.CONFIG.PLACEMENTS,
 		oldRank = oldRank,
 		newRank = ranked.Rank,
+		change = RankedMath.change(oldRank, ranked.Rank),
 	}
 end
 
@@ -215,7 +241,7 @@ function MatchSettlement.settle(
 			summary.ranked = line
 			local latest = profile.MatchHistory[1]
 			if latest and latest.MatchId == result.matchId then
-				latest.RPDelta = line.total
+				latest.RatingDelta = line.delta
 			end
 		end
 	end
@@ -223,7 +249,7 @@ function MatchSettlement.settle(
 end
 
 -- True when this profile has already rolled past the match's Ranked season (the season is in its
--- history and it now plays another one). Applying RP then would write the old season id back and
+-- history and it now plays another one). Applying a rating then would write the old season id back and
 -- make the next load roll the profile over a second time.
 function MatchSettlement.seasonClosed(
 	profile: ProfileSchema.Profile,

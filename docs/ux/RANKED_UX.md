@@ -78,12 +78,11 @@ The screen order is in [POST_MATCH_UX](POST_MATCH_UX.md) §2; Ranked adds these 
 
 | ID | Beat | Spec |
 |---|---|---|
-| `RK-20` RP breakdown | Lines from settlement, revealed one by one (`motion/stamp`, no overshoot) | `Placement +58 · Objective +6 · Impact +3 · Lobby +2 · Night Fare −24 · Total +45` (LOCKED content, [RANKED_SYSTEM](../architecture/RANKED_SYSTEM.md) §5). Negative lines in `bone-300` with "−", never red. A `?` on Night Fare: `Each Ranked match costs a fare that grows with rank. Placing high pays it back.` |
-| `RK-21` Rank progress | Rank bar fills or drains to the new RP; division notches | Drains are shown honestly but quickly (≤ 600 ms) |
+| `RK-20` Rating change | The rank slip on the rewards sheet (Screens/Match/RankedResult, 2026-10-18) | `GOLD II · +16` and the place (`3rd of 8`). Negative deltas in ink with "−", never red. The raw rating is never shown; only the delta and the progress through the division ([RANKED_SYSTEM](../architecture/RANKED_SYSTEM.md) §3, §6) |
+| `RK-21` Rank progress | Rank bar fills or drains to the new rating within the division; division notches | Drains are shown honestly but quickly (≤ 600 ms) |
 | `RK-22` Promotion | New division or tier | ≤ 3 s, skippable after 1 s: the crest is re-carved with candle light, `GOLD III` stamp. Tier promotions get the full beat; division promotions a shorter one |
 | `RK-23` Demotion | Dropped a division | Quiet beat: the crest dims and resettles; `Silver I. You'll climb back.` No shake, no red, no sad trombone |
-| `RK-24` Protection | Demotion protection active at a division floor (TUNABLE, never at Master+) | A small shield chip on the rank bar: `Floor protection`; tooltip explains in one line |
-| `RK-25` Withheld / clamped | Insufficient participation (positive RP blocked), abandon | Plain reason line: `Not enough action this match. No RP gained.` / `Left early: counted as last place.` (the withheld reasons from `ResultsViews`) |
+| `RK-25` Withheld / clamped | Insufficient participation (no gain), abandon, small lobby (unrated) | Plain reason line: `Not enough action this match. No rating gained.` / `Left early: counted as last place.` / `Fewer than 4 players: this match was unrated.` |
 | `RK-26` Placement matches | New season or new player | `Placement 3 / 5` instead of a crest; after the last one, a reveal of the starting rank (crest carve) |
 | `RK-27` Next action | `Closed` | **Play again** (primary, requeues directly from the match server) / **Return to Hub**. [POST_MATCH_UX](POST_MATCH_UX.md) §5.2 |
 
@@ -95,14 +94,15 @@ Same picker as Casual ([LOCKER_AND_MASTERY_UX](LOCKER_AND_MASTERY_UX.md) §2) wi
 
 | Tier | Crest concept | Divisions |
 |---|---|---|
-| Bronze | Carved wooden lantern crest | III / II / I shown as one, two, three carved notches (shape, not colour) |
+| Bronze | Carved wooden lantern crest | I / II / III shown as one, two, three carved notches (shape, not colour) |
 | Silver | Wrought-iron crest | same |
 | Gold | Gilt crest with a Curl | same |
 | Platinum | Moonstone crest | same |
 | Diamond | Faceted crystal crest | same |
-| Master | Horned crest | open RP band, no divisions |
-| Nightmare | Crest whose carved eyes glow | open band |
-| Spookside Legend | Crowned crest with a lit Curl | top-N, UNRESOLVED direction ([RANKED_SYSTEM](../architecture/RANKED_SYSTEM.md) §2) |
+| Haunted | Crest whose carved eyes glow | rating band, no divisions |
+| Crowned | Crowned crest with a lit Curl | open top rating band (no top-N gate) |
+
+Division I is the LOWEST within a tier (owner-locked 2026-10-18). Until the art ships, `UX/RankedView.BADGES` maps every rank to image id 0 and the runtime draws an ink/text badge.
 
 Names and thresholds are TUNABLE; crests are keyed by tier id, never by threshold.
 

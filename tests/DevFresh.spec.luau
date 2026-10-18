@@ -85,7 +85,7 @@ local function veteran(): any
 	profile.Loadout.Skin = "ghost_lantern"
 	profile.Loadout.Cosmetics.Title = "title_fresh"
 	profile.MonsterMastery.ghost = { XP = 900, Level = 4, Claimed = { ["2"] = true } }
-	profile.Ranked.RP = 250
+	profile.Ranked.MMR = 1250
 	profile.BattlePass.XP = 77
 	profile.CareerStats.Matches = 31
 	profile.Beginner.MatchesPlayed = 12

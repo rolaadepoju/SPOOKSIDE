@@ -288,8 +288,8 @@ function PlayerSettlement.pendingCount(settler: Settler): number
 	return count
 end
 
--- Ranked analytics for a settlement that moved RP (the Match server for local settlements, the
--- owning server for relayed ones). Each settlement reports once: a replay has no RP line.
+-- Ranked analytics for a rated settlement (the Match server for local settlements, the owning
+-- server for relayed ones). Each settlement reports once: a replay has no Ranked line.
 function PlayerSettlement.rankedEvents(
 	result: MatchResult.Result,
 	userId: number,
@@ -298,16 +298,17 @@ function PlayerSettlement.rankedEvents(
 	local events = {}
 	local line = summary.ranked
 	local seasonId = result.seasonId
-	if not line or not seasonId then
+	if not line or not line.rated or not seasonId then
 		return events
 	end
 	table.insert(events, {
-		name = "ranked_rp_change",
+		name = "ranked_rating_change",
 		payload = {
 			userId = userId,
 			seasonId = seasonId,
-			rpDelta = line.total,
+			ratingDelta = line.delta,
 			rank = line.newRank,
+			placements = line.placementsPlayed,
 		},
 	})
 	if line.oldRank ~= line.newRank then

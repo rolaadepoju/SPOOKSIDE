@@ -2,8 +2,8 @@
 -- The Hub's books, opened from the Gate Ticket's index tabs (FINAL_PASS_V1_1 §2): Locker, Rewards,
 -- Profile and Ranked, each a night sheet (places are night) holding paper things. One book at a
 -- time; B / Esc / the close seal closes it and focus returns to its tab. Every number comes from
--- query.hub (UX/HubViews), every action is an intent the server validates. Ranked is the
--- server's honest lock: a checklist, no queue, no shortcut.
+-- query.hub (UX/HubViews), every action is an intent the server validates. Ranked: the rank and
+-- the queue once the server unlocks it, its eligibility checklist until then (Hub/RankedPanel).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -34,6 +34,7 @@ local EmotePanel = require(script.Parent.EmotePanel) -- EMOTE HOOK
 local MasteryPanel = require(script.Parent.MasteryPanel) -- MASTERY HOOK
 local ProfileBook = require(script.Parent.ProfileBook)
 local RetentionPanel = require(script.Parent.RetentionPanel) -- RETENTION HOOK
+local RankedPanel = require(script.Parent.RankedPanel) -- RANKED HOOK
 local CuriosityShop = require(script.Parent.CuriosityShop) -- INTERNAL Coins table tester (DevStoreTable)
 local ShopV2 = require(script.Parent.ShopV2) -- the Curiosity Shop (storePreview)
 local CustomPanel = require(script.Parent.CustomPanel) -- CUSTOM HOOK (Custom Matches)
@@ -54,7 +55,7 @@ local TITLES: { [string]: { kicker: string, title: string } } = {
 	locker = { kicker = "Your monster", title = "Locker" },
 	rewards = { kicker = "Today", title = "Rewards" },
 	profile = { kicker = Session.player.DisplayName, title = "Profile" },
-	ranked = { kicker = "Locked", title = "Ranked" },
+	ranked = { kicker = "Solo queue", title = "Ranked" },
 	welcome = { kicker = "First Haunt complete", title = "Welcome" },
 	custom = { kicker = "With friends", title = "Custom game" },
 }
@@ -686,59 +687,20 @@ local function store()
 	end
 end
 
--- Ranked: the server's eligibility as a checklist. Locked until the server says otherwise.
+-- Ranked: the player's rank, QUEUE / CANCEL and, while locked, the server's eligibility checklist
+-- (Hub/RankedPanel over UX/RankedView). Locked until the server says otherwise.
 local function ranked()
 	local body, close = sheet("ranked")
-	local view = HubViews.ranked(context.state())
 	Pieces.list(body, 12, false).VerticalAlignment = Enum.VerticalAlignment.Top
-	-- The state and its line on an inked note slip, stamped LOCKED (or UNLOCKED), the checklist
-	-- under it.
-	noteSlip(body, {
-		icon = if view.locked then "lock" else "ranked",
-		line = view.note,
-		stamp = if view.locked then "Locked" else "Unlocked",
-		tone = if view.locked then "ink" else "success",
-		stampIcon = if view.locked then "lock" else "check",
-		order = 0,
+	local panel = RankedPanel.mount(body, {
+		state = context.state,
+		refresh = context.refresh,
+		toast = function(kind: Pieces.ToastKind, text: string)
+			Pieces.toast(context.root, kind, text)
+		end,
 	})
-	for index, line in view.lines do
-		local row = Instance.new("Frame")
-		row.BackgroundTransparency = 1
-		row.Size = UDim2.new(1, 0, 0, 40)
-		row.LayoutOrder = index
-		row.Parent = body
-		-- A hand-inked tick box: soft corners, an ink edge, set slightly crooked (never a hard
-		-- white square; Studio review).
-		local box = Instance.new("Frame")
-		box.BackgroundColor3 = Theme.surface.paperRaised
-		box.BorderSizePixel = 0
-		box.Size = UDim2.fromOffset(26, 26)
-		box.Position = UDim2.fromOffset(0, 7)
-		box.Rotation = if index % 2 == 0 then 2.5 else -2
-		box:SetAttribute("TempArt", "checkbox")
-		local soft = Instance.new("UICorner")
-		soft.CornerRadius = UDim.new(0, 6)
-		soft.Parent = box
-		local edge = Instance.new("UIStroke")
-		edge.Color = Theme.line.ink
-		edge.Thickness = 2
-		edge.Parent = box
-		box.Parent = row
-		if line.done then
-			-- Inked, so the tick reads on the paper box (a paper-white check vanished; live review).
-			Icons.new("check", 26, box, Theme.line.ink)
-		end
-		Type.label({
-			parent = row,
-			text = line.text,
-			role = Theme.type.body,
-			color = if line.done then Theme.text.onNightSecondary else Theme.text.onNight,
-			box = UDim2.new(1, -40, 1, 0),
-			position = UDim2.fromOffset(40, 0),
-		})
-	end
-	focusMap(close, nil)
-	Focus.start(close)
+	focusMap(close, panel.focus)
+	Focus.start(panel.focus or close)
 end
 
 local OPENERS: { [string]: () -> () } = {

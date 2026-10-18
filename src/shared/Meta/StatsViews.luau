@@ -140,7 +140,7 @@ function StatsViews.history(profile: ProfileSchema.Profile, limit: number?): { {
 			placement = entry.Placement,
 			score = entry.Score,
 			monster = entry.Monster,
-			rpDelta = entry.RPDelta,
+			ratingDelta = entry.RatingDelta,
 		})
 	end
 	return out

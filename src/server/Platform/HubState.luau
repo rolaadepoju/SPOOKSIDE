@@ -33,6 +33,7 @@ local ProfileCard = require(Shared.Meta.ProfileCard)
 local Progression = require(Shared.Profile.Progression)
 local RankedEligibility = require(Shared.Routing.RankedEligibility)
 local RetentionStatus = require(Shared.Meta.RetentionStatus)
+local RankedSummary = require(Shared.Ranked.RankedSummary)
 local RewardClaim = require(Shared.Entitlements.RewardClaim)
 local RewardLedger = require(Shared.Profile.RewardLedger)
 local YardFlow = require(Shared.Maps.Yard.YardFlow)
@@ -303,13 +304,15 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 				graduationLevel = PlayerRouting.GRADUATION_LEVEL,
 			}
 			else nil,
+		-- Ranked: eligibility, then the player's own standing (Ranked/RankedSummary: visible rank,
+		-- placements, progress through the division; never the raw rating) and the queue.
 		ranked = {
 			eligible = eligibility.eligible,
 			failed = eligibility.failed,
 			level = eligibility.level,
 			casualMatches = eligibility.casualMatches,
+			standing = RankedSummary.forProfile(profile, server.env.seasonId),
 			rank = profile.Ranked.Rank,
-			rp = profile.Ranked.RP,
 			peakRank = profile.Ranked.PeakRank,
 			seasonId = server.env.seasonId,
 			modes = rankedModes,

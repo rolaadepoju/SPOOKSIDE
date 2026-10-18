@@ -30,11 +30,11 @@ On this base, `src/shared/Analytics/AnalyticsEvents.luau`; additions from `cloud
 | `queue_joined` / `queue_matched` / `queue_left` | queue, waitSeconds, reason | Ranked queue time and cancellations |
 | `match_joined` | matchType, joinInProgress, partySize?, platform? | Current Game joins, JIP share, party play |
 | `match_started` / `match_completed` | mode, map, players, seconds, completion | Mode/map popularity, match length |
-| `player_match_result` | monster, attack, placement, score, possession, participation, rpDelta? | Monster/attack picks, AFK share |
+| `player_match_result` | monster, attack, placement, score, possession, participation, ratingDelta? | Monster/attack picks, AFK share |
 | `loadout_locked` | monster, attack | Loadout choices |
 | `match_abandoned` | matchType, phase | Early leaving (including during results) |
 | `reconnect_attempt` / `reconnect_result` | matchType, success, reason? | Reconnect UX success |
-| `ranked_rp_change` / `rank_changed` | rpDelta, rank / old, new | Rank movement |
+| `ranked_rating_change` / `rank_changed` | ratingDelta, rank, placements / old, new | Rank movement |
 | `reward_claimed` | key, source | Daily/Playtime/Premium/group/challenge/pass claims |
 | `challenge_completed` | challengeId, period | Challenge completion |
 | `battle_pass_progress` | seasonId, tier | Pass progress |

@@ -45,7 +45,10 @@ function RankedEligibility.check(
 	if level < rules.minLevel then
 		table.insert(failed, "level")
 	end
-	local tutorial = profile.Tutorial.Completed
+	-- The tutorial counts as done through either record: the Beginner TutorialFlow flag or The
+	-- First Knock (Onboarding). Profiles from before the First Knock are grandfathered there
+	-- (migration 2) without the old flag, and must not be locked out of Ranked for it.
+	local tutorial = profile.Tutorial.Completed or profile.Onboarding.TutorialVersionCompleted > 0
 	if rules.requireTutorial and not tutorial then
 		table.insert(failed, "tutorial")
 	end

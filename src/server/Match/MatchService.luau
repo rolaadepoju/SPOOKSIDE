@@ -685,7 +685,7 @@ local function report(result: MatchResult.Result, outcome: PlayerSettlement.Outc
 		score = entry.score,
 		possession = entry.possession,
 		participation = entry.participation,
-		rpDelta = if line then line.total else nil,
+		ratingDelta = if line and line.rated then line.delta else nil,
 	})
 	if summary then
 		for _, event in PlayerSettlement.rankedEvents(result, outcome.userId, summary) do

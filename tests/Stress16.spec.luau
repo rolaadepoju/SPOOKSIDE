@@ -143,24 +143,32 @@ return {
 	["16-player ranked: the winner gains, the bottom loses, the AFK player cannot gain"] = function()
 		local result = simulate("Ranked", 11)
 		local deltas: { [number]: number } = {}
+		local mmr: { [number]: number } = {}
+		for _, entry in result.entries do
+			mmr[entry.userId] = 1950 -- an even lobby
+		end
+		local sum = 0
 		for _, entry in result.entries do
 			local profile = ProfileSchema.default()
-			profile.Ranked.RP = 1650 -- Master
-			profile.Ranked.Rank = "Master"
+			profile.Ranked.MMR = 1950 -- Haunted, placements done
+			profile.Ranked.PlacementsPlayed = 5
+			profile.Ranked.Rank = "Haunted"
 			local summary = MatchSettlement.settle(
 				profile,
 				result,
 				entry.userId,
 				{ level = 20, graduated = true },
-				{ mmrByUser = {} },
+				{ mmrByUser = mmr },
 				1
 			)
-			deltas[entry.placement] = (summary.ranked :: any).total
+			deltas[entry.placement] = (summary.ranked :: any).delta
+			sum += deltas[entry.placement]
 			if entry.userId == 9016 then
-				Expect.truthy((summary.ranked :: any).total <= 0, "AFK cannot gain RP")
+				Expect.truthy((summary.ranked :: any).delta <= 0, "AFK cannot gain rating")
 			end
 		end
-		Expect.truthy(deltas[1] >= 30, "Master win " .. deltas[1])
+		Expect.equal(deltas[1], 16, "an even-lobby win is K/2")
+		Expect.truthy(math.abs(sum) <= 16, "zero-sum up to rounding and the AFK guard")
 		Expect.truthy(deltas[2] > 0 and deltas[3] > 0, "top three gain")
 		Expect.truthy(deltas[16] < 0, "bottom loses")
 	end,

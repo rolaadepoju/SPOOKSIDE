@@ -47,7 +47,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - [THE_FIRST_KNOCK](tutorial/THE_FIRST_KNOCK.md): the one-time first-player tutorial in its own private Tutorial place, before Beginner (routing, beats, onboarding data, welcome reward, verification; starter flow played in Studio 2026-10-15, live teleports not yet verified)
 - [[MATCH_STAGING]]: Current Game and Ranked staging stages, join-in-progress, post-match hand-off
 - [[PLATFORM_WRITE_BUDGET]]: every DataStore/MemoryStore path, cadence and budget
-- [[RANKED_SYSTEM]]: ranks, RP formula, Night Fare, protections
+- [[RANKED_SYSTEM]]: ladder (Unranked, Bronze I … Diamond III, Haunted, Crowned), pairwise Elo rating, placements, matchmaking, protections
 - [[PRESENTATION_ARCHITECTURE]]: intros, outros, Top 3, results
 - [[CROSS_PLATFORM_REQUIREMENTS]]: input, camera, UI, performance tiers, accessibility
 - [[PLATFORM_AND_META_SERVICES]]: routing, matchmaking, parties, Customs, reconnect, live config, rewards, seasons, challenges, leaderboards (pure policy in `src/shared`)

@@ -402,7 +402,7 @@ return {
 
 	-- Profile schema ------------------------------------------------------------------------------
 	["schema v5: FirstOfDay migrates in additively and round-trips"] = function()
-		Expect.equal(ProfileSchema.VERSION, 5)
+		Expect.truthy(ProfileSchema.VERSION >= 5, "FirstOfDay arrived in v5")
 		Expect.equal(ProfileMigrations.COUNT, ProfileSchema.VERSION)
 		Expect.deepEqual(ProfileSchema.default().FirstOfDay, { Day = 0, Keep = "", Top = "" })
 		local v4: any = ProfileSchema.default()
@@ -412,7 +412,7 @@ return {
 		v4.Progression.Level = 12
 		local loaded = ProfileMigrations.load(v4)
 		Expect.equal(loaded.migratedFrom, 4)
-		Expect.equal(loaded.profile.Version, 5)
+		Expect.equal(loaded.profile.Version, ProfileSchema.VERSION)
 		Expect.deepEqual(loaded.profile.FirstOfDay, { Day = 0, Keep = "", Top = "" })
 		Expect.equal(loaded.profile.Wallet.Coins, 777)
 		Expect.equal(loaded.profile.Progression.Level, 12)

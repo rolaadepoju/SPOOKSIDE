@@ -17,8 +17,10 @@ export type Settings = {
 		requireTutorial: boolean,
 		minCasualMatches: number, -- official Casual matches before Ranked
 		lobbyMin: number, -- smallest lobby a match may start with after `fillAfterSeconds`
-		lobbyMax: number,
-		fillAfterSeconds: number, -- wait before a smaller-than-full lobby is accepted
+		lobbyTarget: number, -- a lobby this size forms after `targetAfterSeconds`
+		lobbyMax: number, -- a full lobby forms at once
+		targetAfterSeconds: number, -- wait before a target-size (not full) lobby is accepted
+		fillAfterSeconds: number, -- wait before a lobby below target (>= lobbyMin) is accepted
 		mmrWindowStart: number, -- MMR distance accepted at queue start
 		mmrWindowGrowth: number, -- extra MMR distance per second waited
 		mmrWindowMax: number,
@@ -82,9 +84,13 @@ local DEFAULTS: Settings = {
 		minLevel = Progression.CONFIG.RANKED_LEVEL,
 		requireTutorial = true,
 		minCasualMatches = 10,
-		lobbyMin = 8,
+		-- Launch population (owner-locked 2026-10-18): never require 8. A full 16 forms at once,
+		-- 8+ after 20 s, and any 4+ after 50 s. 4 is also the smallest rated lobby (RankedMath).
+		lobbyMin = 4,
+		lobbyTarget = 8,
 		lobbyMax = 16,
-		fillAfterSeconds = 60,
+		targetAfterSeconds = 20,
+		fillAfterSeconds = 50,
 		mmrWindowStart = 150,
 		mmrWindowGrowth = 5,
 		mmrWindowMax = 600,
@@ -125,7 +131,9 @@ local SPECS: { Spec } = {
 	{ path = "ranked.requireTutorial", kind = "boolean", clientSafe = true },
 	{ path = "ranked.minCasualMatches", kind = "integer", min = 0, max = 200, clientSafe = true },
 	{ path = "ranked.lobbyMin", kind = "integer", min = 2, max = 16 },
+	{ path = "ranked.lobbyTarget", kind = "integer", min = 2, max = 16 },
 	{ path = "ranked.lobbyMax", kind = "integer", min = 2, max = 16 },
+	{ path = "ranked.targetAfterSeconds", kind = "number", min = 0, max = 600 },
 	{ path = "ranked.fillAfterSeconds", kind = "number", min = 0, max = 600 },
 	{ path = "ranked.mmrWindowStart", kind = "number", min = 0, max = 5000 },
 	{ path = "ranked.mmrWindowGrowth", kind = "number", min = 0, max = 500 },
@@ -225,10 +233,26 @@ function LiveConfig.resolve(
 			settings[group][key] = value
 		end
 	end
-	if settings.ranked.lobbyMin > settings.ranked.lobbyMax then
-		table.insert(problems, "ranked.lobbyMin exceeds ranked.lobbyMax; using defaults")
-		settings.ranked.lobbyMin = DEFAULTS.ranked.lobbyMin
-		settings.ranked.lobbyMax = DEFAULTS.ranked.lobbyMax
+	local rankedRules = settings.ranked
+	if
+		rankedRules.lobbyMin > rankedRules.lobbyTarget
+		or rankedRules.lobbyTarget > rankedRules.lobbyMax
+	then
+		table.insert(
+			problems,
+			"ranked lobby sizes must be lobbyMin <= lobbyTarget <= lobbyMax; using defaults"
+		)
+		rankedRules.lobbyMin = DEFAULTS.ranked.lobbyMin
+		rankedRules.lobbyTarget = DEFAULTS.ranked.lobbyTarget
+		rankedRules.lobbyMax = DEFAULTS.ranked.lobbyMax
+	end
+	if rankedRules.targetAfterSeconds > rankedRules.fillAfterSeconds then
+		table.insert(
+			problems,
+			"ranked.targetAfterSeconds exceeds ranked.fillAfterSeconds; using defaults"
+		)
+		rankedRules.targetAfterSeconds = DEFAULTS.ranked.targetAfterSeconds
+		rankedRules.fillAfterSeconds = DEFAULTS.ranked.fillAfterSeconds
 	end
 	if settings.ranked.mmrWindowStart > settings.ranked.mmrWindowMax then
 		table.insert(problems, "ranked.mmrWindowStart exceeds ranked.mmrWindowMax; using defaults")

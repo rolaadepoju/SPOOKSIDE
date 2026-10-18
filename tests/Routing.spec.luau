@@ -95,11 +95,17 @@ return {
 
 	["Ranked eligibility reports every unmet requirement with progress"] = function()
 		local config = LiveConfig.default()
-		local profile = profileAt(7)
+		local profile = ProfileSchema.default() -- never finished either tutorial record
+		profile.Progression.Level = 7
 		profile.CasualStats.Matches = 3
 		local result = RankedEligibility.check(profile, false, config)
 		Expect.falsy(result.eligible)
 		Expect.deepEqual(result.failed, { "level", "tutorial", "casualMatches" })
+		-- The First Knock (or its grandfathering) counts as the tutorial for Ranked.
+		Expect.deepEqual(
+			RankedEligibility.check(profileAt(7), false, config).failed,
+			{ "level", "casualMatches" }
+		)
 		Expect.equal(result.level.current, 7)
 		Expect.equal(result.level.target, 10)
 		Expect.equal(result.casualMatches.current, 3)

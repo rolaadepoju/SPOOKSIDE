@@ -35,7 +35,7 @@ export type HistoryEntry = {
 	Placement: number,
 	Score: number,
 	Monster: string,
-	RPDelta: number?,
+	RatingDelta: number?, -- Ranked only: the hidden rating change this match applied
 }
 
 export type Profile = {
@@ -77,15 +77,11 @@ export type Profile = {
 	CasualStats: StatBlock,
 	RankedStats: StatBlock,
 	MatchHistory: { HistoryEntry },
-	Ranked: {
-		SeasonId: string?,
-		MMR: number,
-		RP: number,
-		Rank: string,
-		PlacementsPlayed: number,
-		PeakRank: string,
-		History: { { SeasonId: string, PeakRank: string, FinalRP: number } },
-	},
+	-- Ranked (docs/architecture/RANKED_SYSTEM.md). `MMR` is THE rating (hidden, continuous, starts
+	-- at 1000); `Rank` is derived from it by Ranked/RankedMath ("Unranked" until PlacementsPlayed
+	-- reaches the placement count). Matches/Wins/TopFinishes count this season's rated matches
+	-- (RankedStats keeps lifetime totals). Schema v5 removed the RP / Night Fare model.
+	Ranked: Ranked,
 	Beginner: { Graduated: boolean, GraduatedAt: number, MatchesPlayed: number },
 	Tutorial: { Completed: boolean, Steps: { [string]: boolean } },
 	-- The one-time First Knock tutorial (Onboarding/Onboarding, docs/tutorial/THE_FIRST_KNOCK.md).
@@ -105,6 +101,20 @@ export type Profile = {
 }
 
 export type FirstOfDay = { Day: number, Keep: string, Top: string }
+
+export type RankedSeasonRecord = { SeasonId: string, PeakRank: string, FinalRating: number }
+
+export type Ranked = {
+	SeasonId: string?,
+	MMR: number,
+	Rank: string,
+	PlacementsPlayed: number, -- rated matches toward placement, 0..RankedMath.CONFIG.PLACEMENTS
+	Matches: number, -- rated Ranked matches this season
+	Wins: number,
+	TopFinishes: number, -- top-3 finishes
+	PeakRank: string,
+	History: { RankedSeasonRecord },
+}
 
 export type Receipt = {
 	Result: string, -- "granted" or a stable rejection code
@@ -145,7 +155,7 @@ export type Onboarding = {
 
 local ProfileSchema = {}
 
-ProfileSchema.VERSION = 5
+ProfileSchema.VERSION = 6
 ProfileSchema.MATCH_HISTORY_LIMIT = 20 -- TUNABLE
 
 function ProfileSchema.newStatBlock(): StatBlock
@@ -163,6 +173,22 @@ function ProfileSchema.newStatBlock(): StatBlock
 		FuseBursts = 0,
 		PerMonster = {},
 		PerMode = {},
+	}
+end
+
+-- A fresh Ranked block. Literal values (Profile must not depend on Ranked/RankedMath, which reads
+-- profiles); tests/Ranked.spec.luau checks they agree with RankedMath.CONFIG.
+function ProfileSchema.newRanked(): Ranked
+	return {
+		SeasonId = nil,
+		MMR = 1000,
+		Rank = "Unranked",
+		PlacementsPlayed = 0,
+		Matches = 0,
+		Wins = 0,
+		TopFinishes = 0,
+		PeakRank = "Unranked",
+		History = {},
 	}
 end
 
@@ -212,15 +238,7 @@ function ProfileSchema.default(): Profile
 		CasualStats = ProfileSchema.newStatBlock(),
 		RankedStats = ProfileSchema.newStatBlock(),
 		MatchHistory = {},
-		Ranked = {
-			SeasonId = nil,
-			MMR = 1000,
-			RP = 0,
-			Rank = "Bronze III",
-			PlacementsPlayed = 0,
-			PeakRank = "Bronze III",
-			History = {},
-		},
+		Ranked = ProfileSchema.newRanked(),
 		Beginner = { Graduated = false, GraduatedAt = 0, MatchesPlayed = 0 },
 		Tutorial = { Completed = false, Steps = {} },
 		Onboarding = {

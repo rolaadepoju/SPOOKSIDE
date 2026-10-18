@@ -29,7 +29,7 @@ One production economy, split by domain in `src/shared/Economy/`. Each module is
 | `CosmeticPricing` | Coin price bands per cosmetic kind, price ceiling | `Meta/CoinSpend`, content planning |
 | `TutorialRewardConfig` | the one-time First Knock welcome reward (§9.4) | `Tutorial/TutorialSessions` → `Onboarding.completeAndReward` |
 
-Ranked RP math stays in `src/shared/Ranked/` ([[RANKED_SYSTEM]]); it is analysed by the same tooling but is not an "economy" value.
+Ranked rating math stays in `src/shared/Ranked/` ([[RANKED_SYSTEM]]); it is analysed by the same tooling but is not an "economy" value.
 
 ## 3. Currencies
 
@@ -39,7 +39,7 @@ Ranked RP math stays in `src/shared/Ranked/` ([[RANKED_SYSTEM]]); it is analysed
 | **Account XP** | official matches, Daily, challenges, the First Knock welcome (once) | nothing (levels) | Level 5 graduation, Level 10 Ranked (LOCKED). |
 | **Mastery XP** (per monster) | official matches as that monster (share of match XP) | nothing (cumulative, never spent) | Lights the monster's ten candles (§6); gates attack bands; rewards attachment, never stats. Separate from account XP. |
 | **Battle Pass XP** (per season) | official matches (share of match XP), challenge claims | nothing (tiers) | Premium ownership never changes the rate. |
-| **RP** | Ranked only | nothing | Separate system, [[RANKED_SYSTEM]]. |
+| **Ranked rating** | Ranked only | nothing | Separate system, [[RANKED_SYSTEM]]. |
 
 ## 4. Account progression (BASELINE CANDIDATE)
 

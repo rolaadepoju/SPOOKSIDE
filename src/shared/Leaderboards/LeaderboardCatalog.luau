@@ -12,7 +12,7 @@ export type Window = "allTime" | "daily" | "weekly" | "season"
 -- add: increment by the match's value; set: overwrite with the profile's current value.
 export type Aggregate = "add" | "set"
 
-export type Stat = "Wins" | "Top3" | "Score" | "PossessionSeconds" | "ModeWins" | "Level" | "RP"
+export type Stat = "Wins" | "Top3" | "Score" | "PossessionSeconds" | "ModeWins" | "Level" | "Rating"
 
 export type BoardDef = {
 	id: string,
@@ -82,9 +82,9 @@ local BOARDS: { BoardDef } = {
 		perMode = true,
 	},
 	{
-		id = "ranked_rp",
+		id = "ranked_rating",
 		ecosystem = "Ranked",
-		stat = "RP",
+		stat = "Rating", -- the Ranked rating once placements are done (RANKED_SYSTEM.md)
 		windows = { "season" },
 		aggregate = "set",
 	},

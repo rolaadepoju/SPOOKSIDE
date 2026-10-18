@@ -38,7 +38,7 @@ local function seeded(): ProfileSchema.Profile
 	profile.Inventory.Attacks["hex_gust"] = true
 	profile.MonsterMastery["witch"] = { XP = 240 } :: any
 	profile.BattlePass.XP = 55
-	profile.Ranked.RP = 520
+	profile.Ranked.MMR = 1520
 	profile.CasualStats.Matches = 3
 	profile.Beginner.MatchesPlayed = 3
 	profile.Entitlements["match:m-0001"] = { At = 9_000 } :: any

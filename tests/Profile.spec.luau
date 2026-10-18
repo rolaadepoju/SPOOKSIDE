@@ -101,16 +101,16 @@ return {
 		Expect.equal(profile.CasualStats.Steals, 2)
 		Expect.equal(profile.RankedStats.Matches, 0)
 		Expect.equal(profile.CareerStats.PerMonster.ghost.Seconds, 240)
-		Expect.equal(profile.MatchHistory[1].RPDelta, nil)
+		Expect.equal(profile.MatchHistory[1].RatingDelta, nil)
 	end,
 
-	["ranked results feed Career and Ranked, with the RP delta in history"] = function()
+	["ranked results feed Career and Ranked, with the rating delta in history"] = function()
 		local profile = ProfileSchema.default()
 		local written = StatsRecorder.record(profile, result("Ranked", 3), 7, 26)
 		Expect.deepEqual(written, { "Career", "Ranked" })
 		Expect.equal(profile.RankedStats.Top3, 1)
 		Expect.equal(profile.CasualStats.Matches, 0)
-		Expect.equal(profile.MatchHistory[1].RPDelta, 26)
+		Expect.equal(profile.MatchHistory[1].RatingDelta, 26)
 	end,
 
 	["custom results record nothing at all"] = function()

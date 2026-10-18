@@ -94,10 +94,10 @@ local function become(w: World, name: string): any
 	return server
 end
 
-local function rankedProfile(rp: number?): any
+local function rankedProfile(rating: number?): any
 	local profile = ProfileSchema.default()
 	Fakes.rankedReady(profile)
-	profile.Ranked.RP = rp or 500
+	profile.Ranked.MMR = rating or 500
 	profile.Ranked.SeasonId = "S1"
 	return profile
 end
@@ -115,8 +115,18 @@ local function finisher(userId: number, score: number): MatchResult.Entry
 	return Fixtures.entry(userId, { score = score, grabs = 3, possession = 40, steals = 1 })
 end
 
+-- A Ranked lobby is filled to the rated minimum (RankedMath.CONFIG.MIN_LOBBY) with finishers
+-- 41, 42.. who place below the named players, so every Ranked result here moves a rating.
 local function result(matchType: string, entries: { MatchResult.Entry }, matchId: string?)
-	return MatchResult.freeze(Fixtures.result(matchType, entries, { matchId = matchId or MATCH }))
+	local list = table.clone(entries)
+	if matchType == "Ranked" then
+		local filler = 41
+		while #list < 4 do
+			table.insert(list, finisher(filler, 1))
+			filler += 1
+		end
+	end
+	return MatchResult.freeze(Fixtures.result(matchType, list, { matchId = matchId or MATCH }))
 end
 
 -- What a single local settlement of `profile` would leave (the exactly-once reference).
@@ -191,22 +201,22 @@ return {
 		Expect.equal(outcome.detail, "detached:queued")
 		Expect.truthy(outcome.durable)
 		Expect.equal(w.store.writes, writes + 1, "one write: the inbox delivery")
-		Expect.equal(stored(w, 20).Ranked.RP, 500, "the match server never wrote the profile")
+		Expect.equal(stored(w, 20).Ranked.MMR, 500, "the match server never wrote the profile")
 		Expect.equal(w.store.record(20).Session.Id, "HUB", "and never took the Hub's player")
 		Expect.equal(ProfileService.status(20), nil, "the detached copy was dropped")
 		Expect.truthy(w.store.record(20).Inbox[SettlementRelay.messageId(MATCH)])
 
 		local expected = settledCopy(seeded, r, 20, MMR)
-		Expect.truthy(expected.Ranked.RP < 500, "the abandon costs RP")
+		Expect.truthy(expected.Ranked.MMR < 500, "the abandon costs RP")
 		handOn(w, hub, 20)
 		local owner = become(w, "HUB2")
 		owner.harness.present[20] = true
 		local profile = ProfileService.load(20)
-		Expect.equal(profile.Ranked.RP, expected.Ranked.RP)
+		Expect.equal(profile.Ranked.MMR, expected.Ranked.MMR)
 		Expect.deepEqual(owner.observed, { "applied" })
 		Expect.truthy(ProfileService.save(20))
 		Expect.equal(inboxCount(w, 20), 0, "removed in the write that stored its effects")
-		Expect.equal(stored(w, 20).Ranked.RP, expected.Ranked.RP)
+		Expect.equal(stored(w, 20).Ranked.MMR, expected.Ranked.MMR)
 	end,
 
 	["2b. the Hub that owns the abandoner applies the penalty on its next autosave"] = function()
@@ -232,12 +242,12 @@ return {
 		w.clock.advance(ProfileStoreConfig.AUTOSAVE_SECONDS)
 		ProfileService.autosave() -- writes, sees the message, applies it in memory
 		local expected = settledCopy(seeded, r, 20, MMR)
-		Expect.equal(profile.Ranked.RP, expected.Ranked.RP)
+		Expect.equal(profile.Ranked.MMR, expected.Ranked.MMR)
 		Expect.equal(inboxCount(w, 20), 1, "kept until the write that stores its effects")
 		w.clock.advance(ProfileStoreConfig.AUTOSAVE_SECONDS)
 		ProfileService.autosave()
 		Expect.equal(inboxCount(w, 20), 0)
-		Expect.equal(stored(w, 20).Ranked.RP, expected.Ranked.RP)
+		Expect.equal(stored(w, 20).Ranked.MMR, expected.Ranked.MMR)
 		Expect.deepEqual(hub.observed, { "applied" }, "applied once across both autosaves")
 	end,
 
@@ -256,7 +266,7 @@ return {
 		owner.harness.present[20] = true
 		local profile = ProfileService.load(20)
 		ProfileService.save(20)
-		local rp = profile.Ranked.RP
+		local rp = profile.Ranked.MMR
 		-- A late re-delivery after the message was consumed and removed: applied again, no effect.
 		SettlementRelay.relay(RecordStore.sender(w.store, w.clock), r, 20, {
 			level = 12,
@@ -265,8 +275,8 @@ return {
 		w.clock.advance(ProfileStoreConfig.AUTOSAVE_SECONDS)
 		ProfileService.autosave()
 		ProfileService.save(20)
-		Expect.equal(profile.Ranked.RP, rp)
-		Expect.equal(stored(w, 20).Ranked.RP, settledCopy(seeded, r, 20, MMR).Ranked.RP)
+		Expect.equal(profile.Ranked.MMR, rp)
+		Expect.equal(stored(w, 20).Ranked.MMR, settledCopy(seeded, r, 20, MMR).Ranked.MMR)
 		Expect.equal(stored(w, 20).Ranked.PlacementsPlayed, 1, "one Ranked match recorded")
 		Expect.equal(stored(w, 20).RankedStats.Matches, 1)
 		Expect.equal(inboxCount(w, 20), 0)
@@ -338,7 +348,7 @@ return {
 		next.harness.present[20] = true
 		ProfileService.load(20)
 		ProfileService.release(20)
-		Expect.equal(stored(w, 20).Ranked.RP, settledCopy(seeded, r, 20, MMR).Ranked.RP)
+		Expect.equal(stored(w, 20).Ranked.MMR, settledCopy(seeded, r, 20, MMR).Ranked.MMR)
 		Expect.equal(inboxCount(w, 20), 0)
 	end,
 
@@ -366,7 +376,7 @@ return {
 		ProfileService.autosave()
 		ProfileService.release(20)
 		local expected = settledCopy(seeded, r, 20, MMR)
-		Expect.equal(stored(w, 20).Ranked.RP, expected.Ranked.RP)
+		Expect.equal(stored(w, 20).Ranked.MMR, expected.Ranked.MMR)
 		Expect.equal(stored(w, 20).Ranked.PlacementsPlayed, 1)
 		Expect.deepEqual(third.observed, { "applied", "applied" }, "second one a ledger no-op")
 	end,
@@ -385,7 +395,7 @@ return {
 		}, MMR, w.clock.now(), nil)
 		w.clock.advance(ProfileStoreConfig.AUTOSAVE_SECONDS)
 		ProfileService.autosave()
-		Expect.truthy(profile.Ranked.RP < 500, "applied in memory on the stale server")
+		Expect.truthy(profile.Ranked.MMR < 500, "applied in memory on the stale server")
 		-- It freezes past the lease; another server takes the profile over.
 		w.clock.advance(ProfileStoreConfig.STALE_AFTER_SECONDS + 1)
 		local thief = RecordStore.otherServer(w.store, w.clock, "THIEF")
@@ -394,13 +404,13 @@ return {
 		Expect.truthy(taken.inbox[SettlementRelay.messageId(MATCH)], "the message is still there")
 		Expect.falsy(ProfileService.save(20), "the stale server's write is refused")
 		Expect.equal(ProfileService.status(20), "lost")
-		Expect.equal(stored(w, 20).Ranked.RP, 500, "nothing it applied landed")
+		Expect.equal(stored(w, 20).Ranked.MMR, 500, "nothing it applied landed")
 		handOn(w, thief, 20)
 		local owner = become(w, "OWNER")
 		owner.harness.present[20] = true
 		ProfileService.load(20)
 		ProfileService.release(20)
-		Expect.equal(stored(w, 20).Ranked.RP, settledCopy(seeded, r, 20, MMR).Ranked.RP)
+		Expect.equal(stored(w, 20).Ranked.MMR, settledCopy(seeded, r, 20, MMR).Ranked.MMR)
 		Expect.equal(stored(w, 20).Ranked.PlacementsPlayed, 1)
 	end,
 
@@ -420,13 +430,13 @@ return {
 			PlayerSettlement.settle(match.settler, { result = r, userId = 20, ranked = MMR })
 		Expect.equal(outcome.route, "relayed")
 		Expect.equal(outcome.detail, "uncommitted:queued")
-		Expect.equal(stored(w, 20).Ranked.RP, 500, "the old server's write never landed")
+		Expect.equal(stored(w, 20).Ranked.MMR, 500, "the old server's write never landed")
 		handOn(w, hub, 20)
 		local owner = become(w, "OWNER")
 		owner.harness.present[20] = true
 		ProfileService.load(20)
 		ProfileService.release(20)
-		Expect.equal(stored(w, 20).Ranked.RP, settledCopy(seeded, r, 20, MMR).Ranked.RP)
+		Expect.equal(stored(w, 20).Ranked.MMR, settledCopy(seeded, r, 20, MMR).Ranked.MMR)
 		Expect.equal(stored(w, 20).Ranked.PlacementsPlayed, 1)
 	end,
 
@@ -535,14 +545,14 @@ return {
 		ProfileService.release(20)
 		Expect.deepEqual(owner.observed, { "applied", "applied" }, "the replay was a no-op")
 		local expected = settledCopy(seeded, r, 20, MMR)
-		local delta = expected.Ranked.RP - 800
+		local delta = expected.Ranked.MMR - 800
 		Expect.truthy(delta < 0, "abandon penalty")
-		Expect.equal(stored(w, 20).Ranked.RP, 800 + delta, "charged once")
+		Expect.equal(stored(w, 20).Ranked.MMR, 800 + delta, "charged once")
 		Expect.truthy(
 			stored(w, 20).Entitlements[MatchSettlement.keys(MATCH).rp],
 			"the RP ledger key landed with it"
 		)
-		Expect.equal(stored(w, 20).MatchHistory[1].RPDelta, delta)
+		Expect.equal(stored(w, 20).MatchHistory[1].RatingDelta, delta)
 	end,
 
 	["10. an excused player is never settled; a no-show and a leaver are charged through the relay"] = function()
@@ -616,7 +626,7 @@ return {
 			PlayerSettlement.settle(match.settler, { result = built, userId = 22 })
 		end, "an excused player cannot be settled at all")
 		Expect.equal(inboxCount(w, 22), 0, "nothing ever reaches the excused player")
-		Expect.equal(stored(w, 22).Ranked.RP, 500)
+		Expect.equal(stored(w, 22).Ranked.MMR, 500)
 		Expect.equal(inboxCount(w, 20), 1, "leaver relayed")
 		Expect.equal(inboxCount(w, 23), 1, "no-show relayed")
 	end,
@@ -711,7 +721,7 @@ return {
 		Expect.truthy(outcome.durable)
 		Expect.equal(w.store.writes, writes + 2, "acquire + one releasing write")
 		Expect.equal(w.store.record(20).Session, nil)
-		Expect.equal(stored(w, 20).Ranked.RP, settledCopy(seeded, r, 20, MMR).Ranked.RP)
+		Expect.equal(stored(w, 20).Ranked.MMR, settledCopy(seeded, r, 20, MMR).Ranked.MMR)
 		-- A failed releasing write falls back to the relay (never lost, never doubled).
 		w.store.seed(22, rankedProfile())
 		ProfileService.load(22)
@@ -743,7 +753,7 @@ return {
 		Expect.equal(again.route, "local")
 		Expect.truthy(again.summary and again.summary.alreadySettled)
 		ProfileService.release(20)
-		Expect.equal(profile.Ranked.RP, settledCopy(seeded, r, 20, MMR).Ranked.RP)
+		Expect.equal(profile.Ranked.MMR, settledCopy(seeded, r, 20, MMR).Ranked.MMR)
 		Expect.equal(stored(w, 20).Ranked.PlacementsPlayed, 1)
 		Expect.deepEqual(match.observed, { "applied" })
 	end,
@@ -814,7 +824,7 @@ return {
 
 	["a relayed Ranked result from a season the profile already closed never touches the new one"] = function()
 		local profile = rankedProfile(900)
-		profile.Ranked.History = { { SeasonId = "S1", PeakRank = "Gold I", FinalRP = 1400 } }
+		profile.Ranked.History = { { SeasonId = "S1", PeakRank = "Gold I", FinalRating = 1400 } }
 		profile.Ranked.SeasonId = "S2"
 		local r = result("Ranked", { finisher(21, 80), abandoner(20) })
 		local summary = MatchSettlement.settle(profile, r, 20, {
@@ -823,7 +833,7 @@ return {
 		}, MMR, 0, nil)
 		Expect.truthy(summary.seasonClosed)
 		Expect.equal(summary.ranked, nil)
-		Expect.equal(profile.Ranked.RP, 900)
+		Expect.equal(profile.Ranked.MMR, 900)
 		Expect.equal(profile.Ranked.SeasonId, "S2", "never written back to S1")
 		Expect.truthy(RewardLedger.has(profile, MatchSettlement.keys(MATCH).rp), "settled once")
 		-- The same match in the current season still settles normally.
@@ -832,7 +842,7 @@ return {
 			level = 12,
 			graduated = true,
 		}, MMR, 0, nil).ranked
-		Expect.truthy(line and line.total < 0)
+		Expect.truthy(line and line.rated and line.delta < 0)
 	end,
 
 	["placeholder profiles never claim, spend, queue, graduate or save"] = function()

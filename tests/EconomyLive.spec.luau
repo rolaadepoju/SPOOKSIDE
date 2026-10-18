@@ -88,7 +88,7 @@ return {
 		local ra, rb = a.rewards :: any, b.rewards :: any
 		Expect.equal(rb.xp, math.floor(ra.xp * 1.5 + 1e-9))
 		Expect.truthy(rb.coins <= math.ceil(ra.coins * 0.5))
-		Expect.equal(plain.Ranked.RP, scaled.Ranked.RP)
+		Expect.equal(plain.Ranked.Matches, scaled.Ranked.Matches)
 		Expect.equal(plain.Ranked.MMR, scaled.Ranked.MMR)
 		-- Analytics records the modifier that was applied.
 		local events = EconomyAnalytics.forSettlement(result, 1, b)

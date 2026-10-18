@@ -32,6 +32,7 @@ export type Ticket = {
 	mmr: number,
 	region: string?,
 	enqueuedAt: number,
+	refreshedAt: number?, -- last time the home server confirmed the player still waits
 	state: "queued" | "matched" | "cancelled",
 	matchId: string?,
 	homeJobId: string,
@@ -41,6 +42,10 @@ export type Ticket = {
 local RankedStore = {}
 
 RankedStore.TICKET_TTL = 300 -- refreshed by the home server while the player waits
+-- A queued ticket whose home server has not refreshed it for this long is stale (the server
+-- crashed or lost the player without cancelling): it is never matched, and the matchmaker removes
+-- it. Must stay well above the home server's refresh interval (PlatformRuntime).
+RankedStore.STALE_SECONDS = 35
 RankedStore.LEASE_SECONDS = 15
 RankedStore.ASSIGNMENT_TTL = 180
 RankedStore.LIST_LIMIT = 400
@@ -96,6 +101,7 @@ function RankedStore.enqueue(
 		mmr = request.mmr,
 		region = request.region,
 		enqueuedAt = now,
+		refreshedAt = now,
 		state = "queued",
 		matchId = nil,
 		homeJobId = ctx.jobId,
@@ -147,18 +153,66 @@ function RankedStore.cancel(ctx: Ports.Context, userId: number): (boolean, strin
 	return true, nil
 end
 
--- Keeps a waiting ticket alive. Returns false once it is gone or matched.
+-- Keeps a waiting ticket alive (and every member's dedupe key with it, so the index never expires
+-- under a live ticket). Returns false once it is gone or matched.
 function RankedStore.refresh(ctx: Ports.Context, leader: number): boolean
 	local alive = false
+	local members: { number } = {}
+	local now = ctx.clock.now()
 	ctx.stores.rankedQueue.update(ticketKey(leader), function(old)
 		alive = false
 		if typeof(old) == "table" and old.state == "queued" then
 			alive = true
+			members = old.members
+			old.refreshedAt = now
 			return old
 		end
 		return nil
 	end, RankedStore.TICKET_TTL)
+	if alive then
+		for _, userId in members do
+			ctx.stores.rankedQueue.update(indexKey(userId), function(old)
+				return if typeof(old) == "table" then old else nil
+			end, RankedStore.TICKET_TTL)
+		end
+	end
 	return alive
+end
+
+function RankedStore.isStale(ticket: { [string]: any }, now: number): boolean
+	local seen = ticket.refreshedAt or ticket.enqueuedAt
+	return typeof(seen) ~= "number" or now - seen > RankedStore.STALE_SECONDS
+end
+
+-- Removes a stale queued ticket and its members' dedupe keys (only if it is still that queued
+-- ticket: a ticket matched or refreshed meanwhile is left alone).
+local function sweep(ctx: Ports.Context, ticket: { [string]: any })
+	local removed = false
+	local now = ctx.clock.now()
+	ctx.stores.rankedQueue.update(ticketKey(ticket.userId), function(old)
+		removed = false
+		if
+			typeof(old) ~= "table"
+			or old.ticketId ~= ticket.ticketId
+			or old.state ~= "queued"
+			or not RankedStore.isStale(old, now)
+		then
+			return nil
+		end
+		removed = true
+		old.state = "cancelled"
+		return old
+	end, 30)
+	if removed then
+		ctx.stores.rankedQueue.remove(ticketKey(ticket.userId))
+		for _, userId in ticket.members do
+			-- Only this ticket's key: the player may already hold a newer ticket.
+			local ok, index = ctx.stores.rankedQueue.get(indexKey(userId))
+			if ok and typeof(index) == "table" and index.ticketId == ticket.ticketId then
+				ctx.stores.rankedQueue.remove(indexKey(userId))
+			end
+		end
+	end
 end
 
 -- Takes or renews the matchmaking lease for `modeId`.
@@ -187,6 +241,7 @@ function RankedStore.plan(
 		return {}
 	end
 	local queue = RankedQueue.new()
+	local now = ctx.clock.now()
 	for _, item in items do
 		local ticket = item.value
 		if
@@ -195,6 +250,12 @@ function RankedStore.plan(
 			and ticket.state == "queued"
 			and ticket.modeId == modeId
 		then
+			if RankedStore.isStale(ticket, now) then
+				-- Nobody is refreshing it: never put it in a lobby (that player would be a
+				-- no-show), and clear it so its members can queue again.
+				sweep(ctx, ticket)
+				continue
+			end
 			local entry: RankedQueue.RankedQueueEntry = {
 				ticketId = ticket.ticketId,
 				userId = ticket.userId,

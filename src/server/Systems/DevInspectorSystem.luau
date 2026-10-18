@@ -119,7 +119,8 @@ local function profileFacts(userId: number): { [string]: any }?
 		facts.lifetimeXp = profile.Progression.LifetimeXP
 		facts.coins = profile.Wallet.Coins
 		facts.playtimeSeconds = profile.PlaytimeRewards.Seconds
-		facts.rp = profile.Ranked.RP
+		facts.rating = profile.Ranked.MMR
+		facts.placements = profile.Ranked.PlacementsPlayed
 		facts.rank = profile.Ranked.Rank
 		facts.graduated = profile.Beginner.Graduated
 		facts.casualMatches = profile.CasualStats.Matches
