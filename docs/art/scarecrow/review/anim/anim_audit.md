@@ -3,19 +3,19 @@
 | clip | frames | markers | max edge ratio (frame) | edges >1.5 | flag |
 |---|---|---|---|---|---|
 | Idle | 0-90 | CrowPeck@38, CrowPeck@44 | 1.12 (f86) | 0 | ok |
-| Run | 0-20 | Footstep@0, Footstep@10 | 1.97 (f0) | 11 | FLAG |
+| Run | 0-20 | Footstep@0, Footstep@10 | 1.54 (f4) | 1 | FLAG |
 | Carry | 0-72 | - | 1.83 (f33) | 16 | FLAG |
-| CarryRun | 0-20 | Footstep@0, Footstep@10 | 1.83 (f0) | 16 | FLAG |
-| CrowScatter_Preview (DEV / ANIMATION PREVIEW - gameplay PROPOSED, not implemented) | 0-36 | ScatterStart@0, Release@9, Recovery@15 | 1.90 (f9) | 7 | FLAG |
+| CarryRun | 0-20 | Footstep@0, Footstep@10 | 1.83 (f17) | 17 | FLAG |
+| CrowScatter_Preview (DEV / ANIMATION PREVIEW - gameplay PROPOSED, not implemented) | 0-36 | ScatterStart@0, Release@9, Recovery@15 | 1.64 (f5) | 12 | FLAG |
 | Select | 0-120 | CrowPeck@40, HatTip@92 | 1.50 (f99) | 0 | ok |
-| Ready | 0-46 | CrowCaw@15 | 1.84 (f15) | 4 | FLAG |
-| TopKeepers | 0-60 | CrowFlap@15, CrowFlap@45 | 1.87 (f0) | 12 | FLAG |
-| Mastery | 0-90 | CrowHop@32, ShrugPuff@64 | 1.82 (f32) | 4 | FLAG |
+| Ready | 0-46 | CrowCaw@15 | 1.50 (f15) | 0 | ok |
+| TopKeepers | 0-60 | CrowFlap@15, CrowFlap@45 | 1.62 (f37) | 6 | FLAG |
+| Mastery | 0-90 | CrowHop@32, ShrugPuff@64 | 1.35 (f38) | 0 | ok |
 
 Carry / floor notes
 
 - SS_Scarecrow_Idle: lowest leg vertex z over the clip -0.00 to 0.00 (0 = floor)
-- SS_Scarecrow_Run: lowest leg vertex z over the clip -0.14 to 0.11 (0 = floor)
+- SS_Scarecrow_Run: lowest leg vertex z over the clip -0.09 to 0.13 (0 = floor)
 - SS_Scarecrow_Carry: min non-hand gap to the true-size Hero Pumpkin 1.01 (f36); head/brim 1.01 (f36); crow 2.48 (f6); farthest hand-to-pumpkin 0.05 (f36)
-- SS_Scarecrow_CarryRun: min non-hand gap to the true-size Hero Pumpkin 0.74 (f14); head/brim 0.74 (f14); crow 2.15 (f14); farthest hand-to-pumpkin 0.04 (f2)
-- SS_Scarecrow_CarryRun: lowest leg vertex z over the clip -0.14 to 0.26 (0 = floor)
+- SS_Scarecrow_CarryRun: min non-hand gap to the true-size Hero Pumpkin 0.58 (f14); head/brim 0.58 (f14); crow 2.00 (f14); farthest hand-to-pumpkin 0.03 (f8)
+- SS_Scarecrow_CarryRun: lowest leg vertex z over the clip -0.00 to 0.03 (0 = floor)

@@ -31,6 +31,7 @@ REPO = rv.REPO
 PUMPKIN_BLEND = os.path.join(REPO, "art", "blender", "objective", "SPK_HeroPumpkin_v2.blend")
 CARRY = Vector((0, -1.5, 8.69))
 PREVIEW = "SS_Scarecrow_CrowScatter_Preview"
+FRONT_LOW = {"SS_Scarecrow_Select", "SS_Scarecrow_Ready", "SS_Scarecrow_TopKeepers", "SS_Scarecrow_Mastery"}  # seen from the front, slightly low
 os.makedirs(OUT, exist_ok=True)
 scene = bpy.context.scene
 ARM = next(o for o in bpy.data.objects if o.type == "ARMATURE")
@@ -202,7 +203,7 @@ def strip(clip):
             m = carry_metrics()
             label = [f"f{f} gap {m[0]:.2f}"]
         p = tmp(f"{clip}_{i}")
-        panel(p, 135, 25, label, dev=dev)
+        panel(p, *((0, -6) if clip in FRONT_LOW else (135, 25)), label, dev=dev)
         paths.append(p)
     f_side = frames[min(len(frames) - 1, max(0, len(frames) // 2))]
     if clip.endswith("Run"):
@@ -280,6 +281,8 @@ def floor_audit(action):
         set_frame(action, f)
         z = cp.ap.lowest_leg_z(BODY)
         lo, hi = min(lo, z), max(hi, z)
+        if f % 1 == 0 and action.name.endswith("Run"):
+            print(f"FLOOR {action.name} f{f} {z:.3f}")
     return lo, hi
 
 

@@ -18,7 +18,7 @@ import os
 import sys
 
 import bpy
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -30,11 +30,15 @@ OUT = os.path.join(REPO, "art", "blender", "monsters", "scarecrow", "default", "
 POSES = cp.POSES
 PREVIEW = "SS_Scarecrow_CrowScatter_Preview"
 
+STRIDE = float(os.environ.get("SC_STRIDE", "0.6"))
 POSES["top_b"] = cp.ap.mirror_pose(POSES["top_a"])
 for k in ("contact", "down", "push"):
     for s in ("l", "r"):
         spec = cp.ap.carryrun_from(f"run_{k}_{s}", 12.0, ((0.12, 0.0, 0.0), (0, 0, -10)), head_extra=(0, 0, 4 if s == "l" else -4))
-        spec["__clamp__"] = (-0.12, 0.05)
+        for bone in ("LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg"):
+            x, y, z = spec[bone]
+            spec[bone] = (x, y * STRIDE, z)  # the pumpkin hands fix the shoulders, so the stride is shorter than the Run
+        spec["__clamp__"] = (-0.16, 0.3)
         spec["__ground__"] = min(0.0, spec["__ground__"])
         POSES[f"carryrun_{k}_{s}"] = spec
 
@@ -54,14 +58,14 @@ CLIPS = {
     PREVIEW: {"loop": False, "keys": [(0, "idle_a"), (4, "scatter_gather"), (8, "scatter_gather2"), (9, "scatter_sweep"), (11, "scatter_open"),
                                       (15, "scatter_peak"), (21, "scatter_settle"), (27, "scatter_land"), (36, "idle_a")],
               "markers": [(0, "ScatterStart"), (9, "Release"), (15, "Recovery")]},
-    "SS_Scarecrow_Select": {"loop": True, "keys": [(0, "idle_a"), (26, "select_a"), (40, "select_a2"), (52, "select_a"), (76, "select_b"),
-                                                   (92, "select_b2"), (104, "select_b"), (120, "idle_a")], "markers": [(40, "CrowPeck"), (92, "HatTip")]},
-    "SS_Scarecrow_Ready": {"loop": False, "keys": [(0, "idle_a"), (6, "ready_a"), (11, "ready_a"), (15, "ready_b"), (24, "ready_b"),
-                                                   (30, "ready_c"), (36, "ready_c"), (46, "idle_a")], "markers": [(15, "CrowCaw")]},
+    "SS_Scarecrow_Select": {"loop": True, "keys": [(0, "pres_a"), (26, "select_a"), (40, "select_a2"), (52, "select_a"), (76, "select_b"),
+                                                   (92, "select_b2"), (104, "select_b"), (120, "pres_a")], "markers": [(40, "CrowPeck"), (92, "HatTip")]},
+    "SS_Scarecrow_Ready": {"loop": False, "keys": [(0, "pres_a"), (6, "ready_a"), (11, "ready_a"), (15, "ready_b"), (24, "ready_b"),
+                                                   (30, "ready_c"), (36, "ready_c"), (46, "pres_a")], "markers": [(15, "CrowCaw")]},
     "SS_Scarecrow_TopKeepers": {"loop": True, "keys": [(0, "top_a"), (15, "top_hop"), (30, "top_b"), (45, "top_hop"), (60, "top_a")],
                                 "markers": [(15, "CrowFlap"), (45, "CrowFlap")]},
-    "SS_Scarecrow_Mastery": {"loop": False, "keys": [(0, "idle_a"), (14, "mastery_a"), (26, "mastery_a"), (32, "mastery_hop"), (38, "mastery_b"),
-                                                     (56, "mastery_b"), (64, "mastery_c"), (76, "mastery_c"), (90, "idle_a")],
+    "SS_Scarecrow_Mastery": {"loop": False, "keys": [(0, "pres_a"), (14, "mastery_a"), (26, "mastery_a"), (32, "mastery_hop"), (38, "mastery_b"),
+                                                     (56, "mastery_b"), (64, "mastery_c"), (76, "mastery_c"), (90, "pres_a")],
                              "markers": [(32, "CrowHop"), (64, "ShrugPuff")]},
 }
 
@@ -114,6 +118,27 @@ def build_clip(arm, clip, spec):
     return action
 
 
+def floor_bake(arm, action, lo_only):
+    """Between the keys the interpolated legs can dip through the floor (or float): per frame, lift/lower the root
+    (a keyed location on HumanoidRootPart) so the lowest leg vertex is on the floor (lo_only: only lift out of the floor)."""
+    scene = bpy.context.scene
+    body = next(o for o in bpy.data.objects if o.type == "MESH" and o.name.endswith("_Body"))
+    root = arm.pose.bones["HumanoidRootPart"]
+    inv = root.bone.matrix_local.to_3x3().inverted()
+    a, b = (int(x) for x in action.frame_range)
+    for f in range(a + 1, b):
+        arm.animation_data.action = action
+        scene.frame_set(f)
+        bpy.context.view_layer.update()
+        z = cp.ap.lowest_leg_z(body)
+        if lo_only and z >= -0.015:
+            continue
+        if not lo_only and abs(z) <= 0.015:
+            continue
+        root.location += inv @ Vector((0, 0, -z))
+        root.keyframe_insert("location", frame=f)
+
+
 def main():
     if not bpy.app.background:
         raise SystemExit("build_animations.py: run in background Blender only")
@@ -121,6 +146,8 @@ def main():
     arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     for clip, spec in CLIPS.items():
         a = build_clip(arm, clip, spec)
+        if clip in ("SS_Scarecrow_Run", "SS_Scarecrow_CarryRun"):
+            floor_bake(arm, a, clip == "SS_Scarecrow_Run")
         print("CLIP", clip, int(a.frame_range[0]), int(a.frame_range[1]), "loop" if spec["loop"] else "once", len(spec["markers"]), "markers")
     arm.animation_data.action = None
     for pb in arm.pose.bones:

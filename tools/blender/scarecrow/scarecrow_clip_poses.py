@@ -68,12 +68,15 @@ POSES.update({
     ),
 })
 
+# presentation rest: the idle with the head tipped back so the low brim clears the face (these clips are seen from the front)
+POSES["pres_a"] = idle((4, 3, 2), (-10, -6, 7), (-4, 0, 0), (-8, 0, 0), (3, 0, 0), (6, 0, 0), ((0, 0, 0), (0, 0, 0)), hip=1, lleg=3)
+
 # ---------------------------------------------------------------- select / ready / top keepers / mastery (presentation clips)
 HAT_TIP = V((-1.25, -1.45, 5.15))
 POSES.update({
     # the slouch: head cocked far over, one arm swinging, crow pecking
-    "select_a": idle((-5, 6, 9), (10, -18, 15), (-6, 0, 0), (-12, 0, 0), (8, 0, 0), (14, 0, 0), ((0, 0, 0), (0, 0, 0)), hip=3, lleg=4),
-    "select_a2": idle((-6, 4, 6), (8, -20, 18), (-3, 0, 0), (-6, 0, 0), (12, 0, 0), (18, 0, 0), ((-0.05, -0.1, -0.12), (36, 0, 8)), hip=3, lleg=4),
+    "select_a": idle((-5, 6, 9), (-9, -7, 14), (-6, 0, 0), (-12, 0, 0), (8, 0, 0), (14, 0, 0), ((0, 0, 0), (0, 0, 0)), hip=3, lleg=4),
+    "select_a2": idle((-6, 4, 6), (-9, -8, 16), (-3, 0, 0), (-6, 0, 0), (12, 0, 0), (18, 0, 0), ((-0.05, -0.1, -0.12), (36, 0, 8)), hip=3, lleg=4),
     # the unfolding: draws up tall like a rickety ladder, tips the hat with the right hand, crow ruffled
     "select_b": {
         "__root__": ((0, 0, 0.0), (0, 0, 0)), "UpperTorso": D(-4, -3, -8), "Head": D(-6, 14, -10), "__crow__": ((-0.05, 0.05, 0.12), (-10, 4, 8)), "__ground__": 0.0,
@@ -87,7 +90,7 @@ POSES.update({
     },
     # ready: coil down ...
     "ready_a": merge(
-        {"LowerTorso": D(0, 0, -5), "UpperTorso": D(14, 0, 8), "Head": D(-4, -8, -10), "__crow__": ((0, 0, -0.1), (24, 0, 0)), "__ground__": 0.0},
+        {"LowerTorso": D(0, 0, -5), "UpperTorso": D(14, 0, 8), "Head": D(-10, -8, -10), "__crow__": ((0, 0, -0.1), (24, 0, 0)), "__ground__": 0.0},
         CROUCH_LEGS, arms((0.4, -0.35, -0.85), (0.35, -0.4, -0.84), (0.3, -0.3, -0.9)),
     ),
     # ... and spring up tall: arms out and down, chin up, the crow caws (pitch up)
@@ -98,7 +101,7 @@ POSES.update({
     ),
     # a limb-shake: the loose arms rattle
     "ready_c": merge(
-        {"UpperTorso": D(3, 0, 6), "Head": D(6, 10, -12), "__crow__": ((0.0, 0, 0.1), (6, 0, -6)), "__ground__": 0.0},
+        {"UpperTorso": D(3, 0, 6), "Head": D(-5, 10, -12), "__crow__": ((0.0, 0, 0.1), (6, 0, -6)), "__ground__": 0.0},
         arms((0.45, 0.25, -0.86), (0.4, 0.2, -0.89), (0.35, 0.2, -0.9), ra=(-0.6, -0.3, -0.74), rla=(-0.55, -0.35, -0.76), rhand=(-0.5, -0.3, -0.8)),
     ),
     # top keepers: a lanky puppet cheer. left arm high, right arm slack, hips swaying
@@ -115,7 +118,7 @@ POSES.update({
     ),
     # mastery: the rigid scarecrow pose, then the crow hops onto the hat and the head tilts back, delighted
     "mastery_a": merge(
-        {"UpperTorso": D(-4, 0, 0), "Head": D(-4, 0, 0), "__crow__": ((0, 0, 0.05), (0, 0, 0)), "__ground__": 0.0},
+        {"UpperTorso": D(-4, 0, 0), "Head": D(-11, 0, 0), "__crow__": ((0, 0, 0.05), (0, 0, 0)), "__ground__": 0.0},
         arms((0.99, 0.0, 0.1), (1.0, 0.0, 0.05), (1.0, 0.0, 0.05)),
     ),
     "mastery_hop": merge(
@@ -127,7 +130,7 @@ POSES.update({
         arms((0.99, 0.0, 0.2), (1.0, 0.0, 0.15), (1.0, 0.0, 0.1)),
     ),
     "mastery_c": merge(
-        {"UpperTorso": D(2, 0, 4), "Head": D(4, -10, 12), "__crow__": ((-2.05, 0.0, 2.0), (4, 0, 6)), "__ground__": 0.0},
+        {"UpperTorso": D(2, 0, 4), "Head": D(-6, -10, 12), "__crow__": ((-2.05, 0.0, 2.0), (4, 0, 6)), "__ground__": 0.0},
         arms((0.6, -0.1, -0.5), (0.2, -0.6, -0.75), (0.2, -0.6, -0.75)),
     ),
 })

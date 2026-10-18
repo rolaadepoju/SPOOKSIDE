@@ -163,17 +163,50 @@ def _body(arm):
     return next(o for o in bpy.data.objects if o.type == "MESH" and o.parent == arm and o.name.endswith("_Body"))
 
 
+ELBOW_FOLLOW = float(os.environ.get("SC_ELBOW_F", "0.3"))  # 0 = forearm keeps the rest elbow, 1 = the pose as authored
+
+
+def _is_dir(v):
+    return isinstance(v, tuple) and len(v) == 3 and not isinstance(v[0], str)
+
+
+def relax_elbows(spec, follow=None):
+    """Pulls the authored forearm direction toward the REST elbow relation (forearm = rest forearm carried by the same
+    rotation as the upper arm). The elbow ring edges stretch with the relative rotation between the two bones (ratio
+    up to 1.97 at the 0.21-stud edges), so the pose keeps only a fraction of the authored bend: no weight edits."""
+    f = ELBOW_FOLLOW if follow is None else follow
+    out = dict(spec)
+    for side in ("Left", "Right"):
+        ua, la = spec.get(side + "UpperArm"), spec.get(side + "LowerArm")
+        if not (_is_dir(ua) and _is_dir(la)):
+            continue
+        u, l = Vector(ua).normalized(), Vector(la).normalized()
+        q = sp.REST[side + "UpperArm"].rotation_difference(u)
+        base = (q @ sp.REST[side + "LowerArm"]).normalized()
+        nl = base.lerp(l, f).normalized()
+        out[side + "LowerArm"] = (nl.x, nl.y, nl.z)
+        ha = spec.get(side + "Hand")
+        if _is_dir(ha):
+            h = Vector(ha).normalized()
+            q2 = sp.REST[side + "LowerArm"].rotation_difference(nl)
+            hb = (q2 @ sp.REST[side + "Hand"]).normalized()
+            nh = hb.lerp(h, f).normalized()
+            out[side + "Hand"] = (nh.x, nh.y, nh.z)
+    return out
+
+
 def apply_clip_pose(name, arm=None, clamp=GROUND_CLAMP):
     clamp = POSES[name].get("__clamp__", clamp)
     arm = arm or next(o for o in bpy.data.objects if o.type == "ARMATURE")
-    spec = POSES[name]
-    sp.apply(name, arm)
+    spec = relax_elbows(POSES[name])
+    POSES["__tmp__"] = spec
+    sp.apply("__tmp__", arm)
     ground = spec.get("__ground__")
     if ground is not None:
         z = lowest_leg_z(_body(arm))
         root = spec.get("__root__", ((0, 0, 0), (0, 0, 0)))
         dz = root[0][2] + max(clamp[0], min(clamp[1], ground - z))
-        sp.apply(name, arm, overrides={"__root__": ((root[0][0], root[0][1], dz), root[1])})
+        sp.apply("__tmp__", arm, overrides={"__root__": ((root[0][0], root[0][1], dz), root[1])})
     crow = spec.get("__crow__")
     if crow and "X_Crow" in arm.pose.bones:
         off, rot = Vector(crow[0]), crow[1]

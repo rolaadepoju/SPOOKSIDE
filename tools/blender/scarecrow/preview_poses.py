@@ -23,7 +23,7 @@ import scarecrow_clip_poses as ap  # noqa: E402
 OUT = os.path.abspath(argv[0])
 NAMES = argv[1].split(",")
 VIEW = argv[2] if len(argv) > 2 else "back34"
-VIEWS = {"back34": (135, 25), "front": (0, 15), "side": (90, 0)}
+VIEWS = {"back34": (135, 25), "front": (0, 15), "side": (90, 0), "frontlow": (0, -6)}
 ARM = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 rv.require_background()
 az, el = VIEWS[VIEW]
