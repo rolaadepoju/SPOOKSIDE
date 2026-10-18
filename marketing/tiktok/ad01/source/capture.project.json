@@ -1,0 +1,105 @@
+{
+  "name": "SPOOKSIDE-ad01-capture",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": {
+        "AuthorityMode": "Server",
+        "NextGenerationReplication": "Enabled",
+        "PlayerScriptsUseInputActionSystem": "Enabled",
+        "SignalBehavior": "Deferred",
+        "UseFixedSimulation": "Enabled",
+        "StreamingEnabled": false
+      }
+    },
+    "ReplicatedStorage": {
+      "$attributes": {
+        "SS_VampireTest": true
+      },
+      "Shared": {
+        "$path": "../../../../src/shared"
+      },
+      "MonsterSkins": {
+        "$path": "../../../../assets/skins",
+        "SS_Vampire_Default_FBX": {
+          "$path": "../../../../assets/skins_draft/SS_Vampire_Default.rbxmx"
+        }
+      },
+      "ObjectiveArt": {
+        "$path": "../../../../assets/objective/ObjectiveArt.rbxmx"
+      },
+      "Top3Kit": {
+        "$path": "../../../../assets/top3/Top3Kit.rbxmx"
+      },
+      "MasteryKit": {
+        "$path": "../../../../assets/mastery/MasteryKit.rbxmx"
+      },
+      "ShopKit": {
+        "$path": "../../../../assets/shop/ShopKit.rbxmx"
+      },
+      "CrateKit": {
+        "$path": "../../../../assets/crate/CrateKit.rbxmx"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "../../../../src/server"
+      },
+      "CrookedSuburbBlockout": {
+        "$path": "../../../../dev/crooked-suburb/server/BuildCrookedSuburb.server.luau"
+      },
+      "AdDirector": {
+        "$path": "capture/AdDirector.server.luau"
+      }
+    },
+    "HttpService": {
+      "$properties": {
+        "HttpEnabled": true
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "EnableMouseLockOption": false,
+        "LoadCharacterAppearance": false
+      },
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "../../../../src/client"
+        },
+        "RbxCharacterSounds": {
+          "$path": "../../../../src/playerscripts/RbxCharacterSounds.client.luau"
+        },
+        "AdCamera": {
+          "$path": "capture/AdCamera.client.luau"
+        }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "ShadowMap"
+      }
+    },
+    "ServerStorage": {
+      "MapKit": {
+        "$path": "../../../../assets/environment/crooked_suburb/kit"
+      },
+      "MapKit2": {
+        "$path": "../../../../assets/environment/crooked_suburb/kit2"
+      },
+      "FirstKnockKit": {
+        "$path": "../../../../assets/firstknock/FirstKnockKit.rbxmx"
+      },
+      "YardKit": {
+        "$path": "../../../../assets/yard/YardKit.rbxmx"
+      },
+      "UnlockDoors": {
+        "$path": "../../../../assets/yard/UnlockDoors.rbxmx"
+      }
+    },
+    "TextChatService": {
+      "$properties": {
+        "ChatVersion": "TextChatService"
+      }
+    }
+  }
+}
