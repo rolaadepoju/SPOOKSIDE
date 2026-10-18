@@ -78,6 +78,67 @@ return {
 		end)
 	end,
 
+	["Hub: the Rewards seal sits beside Settings (or under it on a tight phone), clear of everything"] = function()
+		each(function(canvas, label)
+			local hub = UiLayout.hub(canvas)
+			local beside = hub.rewards.y == hub.seal.y
+				and hub.rewards.x >= hub.seal.x + hub.seal.w + 12
+			-- On a phone whose lifted ticket would meet it, it stands under Settings' caption, and on
+			-- the smallest at a large UI size under your corner.
+			local underSettings = hub.rewards.x == hub.seal.x
+				and hub.rewards.y >= hub.seal.y + hub.seal.h + 20
+			local underCorner = hub.rewards.y >= hub.corner.y + hub.corner.h
+			Expect.truthy(beside or underSettings or underCorner, label .. " placed")
+			for _, tab in hub.tabs do
+				Expect.falsy(UiLayout.overlaps(hub.rewards, tab), label .. " clear of the tabs")
+			end
+			Expect.falsy(UiLayout.overlaps(hub.rewards, hub.corner), label)
+			Expect.falsy(UiLayout.overlaps(hub.rewards, hub.ticket), label)
+		end)
+	end,
+
+	["Hub: four tabs (the Yard too) and even a fifth fit every device, phone included"] = function()
+		each(function(canvas, label)
+			for _, count in { 3, 4, 5 } do
+				local hub = UiLayout.hub(canvas, count)
+				Expect.equal(#hub.tabs, count, label)
+				clean(
+					UiLayout.problems(canvas, UiLayout.hubItems(hub, canvas)),
+					label .. " x" .. count
+				)
+				-- The row stays inside the ticket's width and in order.
+				local first, last = hub.tabs[1], hub.tabs[count]
+				Expect.truthy(first.x >= hub.ticket.x, label)
+				Expect.truthy(last.x + last.w <= hub.ticket.x + hub.ticket.w, label)
+				for index = 2, count do
+					Expect.truthy(
+						hub.tabs[index].x > hub.tabs[index - 1].x + hub.tabs[index - 1].w - 0.01,
+						label
+					)
+				end
+				-- A tab is wide enough for its word on the narrowest phone (the label is 13 pt).
+				Expect.truthy(first.w * canvas.s >= 44, label .. " tab width in points")
+			end
+		end)
+	end,
+
+	["Hub: PLAY's mode card opens on the Gate Ticket inside the canvas for 1 to 3 modes"] = function()
+		each(function(canvas, label)
+			local hub = UiLayout.hub(canvas)
+			for modes = 1, 3 do
+				local card = UiLayout.hubPicker(hub, canvas, modes)
+				Expect.truthy(card.x >= 0 and card.y >= 0, label)
+				Expect.truthy(card.x + card.w <= canvas.w + 0.01, label .. " right edge")
+				Expect.truthy(card.y + card.h <= canvas.h + 0.01, label .. " bottom edge")
+				Expect.truthy(card.h >= 100, label .. " room for its rows")
+				Expect.truthy(
+					UiLayout.overlaps(card, hub.ticket),
+					label .. " stands where PLAY was"
+				)
+			end
+		end)
+	end,
+
 	["Keep HUD: strip, objective and actions fit; touch gets right-thumb buttons, no key row"] = function()
 		each(function(canvas, label)
 			local hud = UiLayout.hud(canvas)

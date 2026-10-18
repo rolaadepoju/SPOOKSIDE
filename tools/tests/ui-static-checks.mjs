@@ -28,6 +28,8 @@
 //  18. The crate reveal: centralised TEMP greybox, no per-frame work, full teardown, manifest vs kit contract.
 //  16. "Beginner" is internal terminology only: no user-visible string says Beginner/Rookie/Newbie.
 //  19. No pay-to-win: gameplay, rank, Mastery and matchmaking modules never read a purchase source.
+//  20. The INACTIVE CONTRACT: hidden, covered or closing UI takes no input (one Controls.onActivated,
+//      panels inert from the first frame of their close, modals registered with UI/Ink/InputGate).
 //
 // Usage: node tools/tests/ui-static-checks.mjs
 
@@ -783,6 +785,79 @@ for (const name of DENSE) {
 			if (hit) fail(rel, `gameplay/rank/Mastery/matchmaking code reads a purchase source (${hit[0]}): no pay-to-win`);
 		}
 	}
+}
+
+// 20. The INACTIVE CONTRACT (Shared/UX/InputOwnership, UI/Ink/InputGate): UI that is not on screen,
+//     is covered by a modal or is closing takes no input. The pure rules are in the headless specs;
+//     here the source must keep routing through the one mechanism.
+//       a. Nothing connects MouseButton1Click or TouchTap (a press is Activated through
+//          Controls.onActivated, which asks InputGate first).
+//       b. Raw `.Activated:Connect(` outside Ink/Controls and Ink/Feel is a RATCHET: the files below
+//          still hold some (they belong to the Shop / Locker / Monster Select / tutorial work); a
+//          file may not gain one, and every one that moves to Controls.onActivated can lower its
+//          number (or leave the list). Owned, migrated files hold none.
+//       c. Motion.panelOut and Motion.dismiss make the panel inert (InputGate.makeInert) BEFORE
+//          anything else: inert from the first frame of the close, not the end of the animation.
+//       d. Kit.openModal registers the modal with the gate, Kit.closeModal begins its close there,
+//          Kit.backdrop's scrim is Active, and Kit.registerUnderlay exists.
+//       e. Ink/Controls connects presses only through Controls.onActivated (button, seal, tab).
+//       f. The Hub registers its own chrome as the covered layer, and the Gate Ticket's PLAY goes
+//          through Controls.onActivated.
+//       g. A file that opens a Kit modal also closes it.
+{
+	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+	const RAW_ACTIVATED_BASELINE = {
+		"src/client/UI/Ink/MasteryStage.luau": 1,
+		"src/client/UI/Screens/Beginner/RosterChoice.luau": 1,
+		"src/client/UI/Screens/Hub/Books.luau": 1, // the Locker body (moving to Hub/LockerBook)
+		"src/client/UI/Screens/Hub/LockerBook.luau": 1,
+		"src/client/UI/Screens/Hub/CuriosityShop.luau": 3,
+		"src/client/UI/Screens/Hub/ShopV2.luau": 4,
+		"src/client/UI/Screens/Match/MasteryMoment.luau": 1,
+		"src/client/UI/Screens/Match/MonsterSelect.luau": 1,
+	};
+	for (const { rel, source } of files) {
+		const code = strip(source);
+		if (/MouseButton1Click|TouchTap/.test(code)) fail(rel, "connects MouseButton1Click/TouchTap; use Controls.onActivated (the INACTIVE CONTRACT)");
+		if (rel.endsWith("/Ink/Controls.luau") || rel.endsWith("/Ink/Feel.luau")) continue;
+		const raw = (code.match(/\.Activated:Connect\(/g) ?? []).length;
+		const allowed = RAW_ACTIVATED_BASELINE[rel] ?? 0;
+		if (raw > allowed) fail(rel, `${raw} raw .Activated:Connect (allowed ${allowed}); use Controls.onActivated so a hidden or covered control never fires`);
+		const opens = (code.match(/Kit\.openModal\(/g) ?? []).length;
+		if (opens > 0 && !/Kit\.closeModal\(/.test(code)) fail(rel, "opens a Kit modal but never closes one");
+	}
+	const find = (suffix) => files.find((f) => f.rel.endsWith(suffix));
+	const motion = find("UI/Ink/Motion.luau");
+	if (motion) {
+		const code = strip(motion.source);
+		if (!/function Motion\.panelOut\([^\n]*\n\s*InputGate\.makeInert\(object\)/.test(code)) fail(motion.rel, "Motion.panelOut must start with InputGate.makeInert(object): a closing panel is inert from its first frame");
+		if (!/function Motion\.dismiss\([^\n]*\n[\s\S]{0,400}?InputGate\.makeInert\(/.test(code)) fail(motion.rel, "Motion.dismiss must make the closing layer inert at once (InputGate.makeInert)");
+	}
+	const kit = find("UI/Kit.luau");
+	if (kit) {
+		const code = strip(kit.source);
+		if (!/InputGate\.openModal\(id, root\)/.test(code)) fail(kit.rel, "Kit.openModal must register the modal with InputGate");
+		if (!/InputGate\.beginClose\(id\)/.test(code)) fail(kit.rel, "Kit.closeModal must begin the close in InputGate (inert from the first frame)");
+		if (!/scrim\.Active = true/.test(code)) fail(kit.rel, "Kit.backdrop's scrim must be Active so clicks do not reach what is under it");
+		if (!/function Kit\.registerUnderlay\(/.test(code)) fail(kit.rel, "Kit.registerUnderlay is how a screen declares the layer modals cover");
+	}
+	const controls = find("UI/Ink/Controls.luau");
+	if (controls) {
+		const code = strip(controls.source);
+		const raw = (code.match(/\.Activated:Connect\(/g) ?? []).length;
+		const guarded = (code.match(/Controls\.onActivated\(hit,/g) ?? []).length;
+		if (raw !== 1) fail(controls.rel, `${raw} raw .Activated:Connect in Controls (only Controls.onActivated may connect one)`);
+		if (guarded < 3) fail(controls.rel, "button, seal and tab must all fire through Controls.onActivated");
+		if (!/InputGate\.allows\(hit, "fire"\)/.test(code)) fail(controls.rel, "Controls.onActivated must ask InputGate.allows before it fires");
+	}
+	const hubScreen = find("Screens/HubScreen.luau");
+	if (hubScreen) {
+		const code = strip(hubScreen.source);
+		if (!/Kit\.registerUnderlay\(refs\.ticket\.holder\)/.test(code)) fail(hubScreen.rel, "the Hub must register the Gate Ticket as the layer modals cover (Kit.registerUnderlay)");
+		if (/CustomSeal|CustomPanel\.attach/.test(code)) fail(hubScreen.rel, "Custom lives on PLAY's mode card, not as a seal on the Hub");
+	}
+	const ticket = find("Screens/Hub/GateTicket.luau");
+	if (ticket && !/Controls\.onActivated\(hit, onPress\)/.test(strip(ticket.source))) fail(ticket.rel, "PLAY must fire through Controls.onActivated");
 }
 
 if (problems.length > 0) {

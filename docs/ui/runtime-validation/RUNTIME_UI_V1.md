@@ -31,7 +31,7 @@ below claims in-engine verification. §7 is the Studio checklist that still has 
 | Layout (every major rect) | `UX/UiLayout` + `Kit.layout` / `Kit.place` | the device safe area (`ScreenInsets = CoreUISafeInsets`) |
 | Hub: your corner + Settings seal | `Screens/HubScreen.luau` | `query.hub` profile (`UX/HubViews.corner`) |
 | Gate Ticket (Current Game) | `Screens/Hub/GateTicket.luau`, `UX/GateTicketView` | `SpkData.CurrentGame` (`primary`/`secondary` action ids) |
-| Index tabs + books (Locker, Rewards, Profile, Ranked) | `Screens/Hub/Books.luau`, `UX/HubViews`, `UX/RosterView` | `query.hub` (locker `roster`); claims via `reward.daily` / `reward.playtime`; EQUIP via `loadout.save` (live on the plaza body) |
+| Hub navigation: PLAY (ticket) · Locker · Shop · Mastery · Profile tabs, Rewards seal, PLAY mode card (Casual · Ranked · Custom) | `Screens/Hub/Books.luau`, `Screens/Hub/ModePicker.luau`, `UX/HubViews`, `UX/RosterView` | `query.hub` (locker `roster`); claims via `reward.daily` / `reward.playtime`; EQUIP via `loadout.save` (live on the plaza body) |
 | Settings, Feedback | `Screens/SettingsPanel.luau` (`UX/SettingsView`), `Screens/FeedbackPanel.luau` | `Input/ControlSettings`; `feedback.submit` |
 | Monster select (hero, one attack card, rail, READY) | `Screens/Match/MonsterSelect.luau`, `UX/MonsterSelectView` | `RequestLoadout` (pending selection), `ReadyUp` (commits the selection); `SpkData.Roster` (owned / locked) |
 | Keep HUD (strip, objective, Lit Fuse, tips, actions) | `Screens/Match/KeepHud.luau`, `UX/KeepHudView` | `MatchState` Scores, Carrier, PhaseEndsAt (no ScoreTarget: Keep is timer-based since 2026-10-14); objective `fuse` |
@@ -432,3 +432,28 @@ the books), play solo. The ids are set, so everything below runs with the upload
 9. With the uploaded textures (ids set 2026-10-15): repeat 1–4 checking the torn
    panel and night sheet 9-slices at small and large sizes (corners never stretch), the four button
    faces, the wax seal, the stamp, the focus mat outset and the ink-wipe sprite direction.
+
+## 11. Inactive contract: who owns input (2026-10-18)
+
+Bug: clicking where PLAY used to be still fired PLAY while a Hub book, the full-canvas shop or a panel in
+its close animation covered the Gate Ticket (non-Active frames do not sink mouse or touch input).
+
+Rule (`UX/InputOwnership`, pure and headless-tested in `tests/InputOwnership.spec.luau`; engine side `UI/Ink/InputGate`):
+
+- While a modal with a root is open, everything outside the top modal is inert: no callback from mouse, touch,
+  controller or keyboard, no gamepad focus (`GuiObject.Interactable = false` and `Selectable = false`, set on the
+  object and its descendants and restored afterwards; the modal root and `Kit.backdrop` scrims are `Active`).
+- A closing modal is inert from the first frame of its close (`Kit.closeModal`, `Motion.panelOut`, `Motion.dismiss`) and keeps
+  the layer under it inert until it is gone (destroyed, unparented, or 0.6 s). Focus returns afterwards, and only to a
+  control that can take it (visible, on an enabled screen, not covered).
+- A control that is not on screen (itself or an ancestor hidden, its ScreenGui off, detached) fires nothing and takes no focus.
+- Screens declare the layer modals cover with `Kit.registerUnderlay` (the Hub: Gate Ticket, tabs, seals, hints). Every press
+  reaches its callback through `Controls.onActivated`; static check 20 keeps raw `.Activated:Connect` from growing.
+
+Hub navigation (same day): PLAY (the ticket) · LOCKER · SHOP · MASTERY · PROFILE; Rewards is a seal beside Settings with the claimable
+dot; PLAY opens a mode card (CASUAL · RANKED · CUSTOM; Casual only in the Yard). `Books.open("store", focusId)` opens the Curiosity
+Shop on a monster or item (`hooks.focus`); a Shop opened from the Hub closes back to the Hub, one opened from the Locker back to the Locker.
+
+Studio checklist: click where PLAY was with a book, the Shop, the mode card and Settings open and while each closes (nothing fires);
+controller: no focus on Hub controls under a modal, B returns focus to PLAY; hidden Hub (Monster Select) takes no click; five-destination
+focus loop; phone canvas shows four tabs + both seals + mode card inside the safe area.

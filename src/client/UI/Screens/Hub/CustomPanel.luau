@@ -1,6 +1,6 @@
 --!strict
--- The Hub's CUSTOM entry (docs/modes/CUSTOM_MATCHES.md): a "Custom" seal beside the Settings seal
--- (the ticket keeps its four tabs, FINAL_PASS_V1_1 §2) that opens a Hub book with two halves:
+-- The Hub's CUSTOM book (docs/modes/CUSTOM_MATCHES.md), reached from PLAY's mode card (CASUAL ·
+-- RANKED · CUSTOM, Screens/Hub/ModePicker; hidden while Custom Matches are off). It has two halves:
 --
 --   JOIN    a code box (6 characters, typed on a keyboard, a phone's on-screen keyboard or a
 --           controller's virtual keyboard: select the box and press A) and JOIN
@@ -18,7 +18,6 @@ local CustomView = require(Shared:WaitForChild("UX"):WaitForChild("CustomView"))
 
 local UI = script.Parent.Parent.Parent
 local Theme = require(UI.Theme)
-local Kit = require(UI.Kit)
 local Session = require(UI.Session)
 local Ink = UI:WaitForChild("Ink")
 local Shapes = require(Ink.Shapes)
@@ -28,62 +27,6 @@ local Type = require(Ink.Type)
 local Focus = require(Ink.Focus)
 
 local CustomPanel = {}
-
-CustomPanel.SEAL_SIZE = 52
-
-export type Entry = {
-	holder: Frame,
-	button: TextButton,
-	place: (seal: { x: number, y: number, w: number, h: number }) -> (),
-	setAvailable: (boolean) -> (),
-}
-
--- The seal beside Settings. For a controller it sits between the Settings seal and the first
--- tab (`after`), Down returns to PLAY (`down`); while Customs are off the links skip it. Hidden
--- until the Hub state says Customs are on (`setAvailable`).
-function CustomPanel.attach(
-	root: Frame,
-	settings: GuiObject,
-	after: GuiObject?,
-	down: GuiObject?,
-	open: () -> ()
-): Entry
-	local holder, button = Controls.seal({
-		parent = root,
-		icon = "bell",
-		size = CustomPanel.SEAL_SIZE,
-		caption = "Custom",
-		name = "CustomSeal",
-		onClick = open,
-	})
-	holder.Visible = false
-	local links = button :: any -- nil clears a link (the engine's own search takes over)
-	links.NextSelectionLeft = settings
-	links.NextSelectionRight = after
-	links.NextSelectionDown = down
-	local available = false
-	local function setAvailable(on: boolean)
-		if on == available then
-			return
-		end
-		available = on
-		holder.Visible = on
-		local settingsLinks = settings :: any
-		settingsLinks.NextSelectionRight = if on then button else after
-		if after then
-			(after :: any).NextSelectionLeft = if on then button else settings
-		end
-	end
-	return {
-		holder = holder,
-		button = button,
-		-- Right of the Settings seal, clear of its caption.
-		place = function(seal)
-			Kit.place(holder, { x = seal.x + seal.w + 28, y = seal.y, w = seal.w, h = seal.h })
-		end,
-		setAvailable = setAvailable,
-	}
-end
 
 local function section(parent: Instance, text: string, order: number)
 	Type.label({

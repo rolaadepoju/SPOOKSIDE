@@ -1,6 +1,7 @@
 --!strict
 -- The hybrid Hub's chrome and books (UX/HubViews), Settings rows (UX/SettingsView) and the
--- Feedback result: no sidebar (four index tabs on the Gate Ticket, Settings as its own seal),
+-- Feedback result: no sidebar (PLAY is the Gate Ticket with four index tabs, Settings and Rewards
+-- are seals),
 -- Ranked locked by the server's eligibility only, every book number the server's, every setting
 -- row a real setting the game applies, and feedback "sent" only on a confirmed delivery.
 
@@ -65,24 +66,38 @@ local function hubState(extra: { [string]: any }?): { [string]: any }
 end
 
 return {
-	["the Hub has no sidebar: four index tabs on the ticket, Settings as its own seal"] = function()
+	["the Hub has no sidebar: PLAY is the ticket, four index tabs ride on it, Settings and Rewards are seals"] = function()
 		local tabs = HubViews.tabs(hubState())
 		Expect.equal(#tabs, HubViews.MAX_TABS)
 		local ids = {}
 		for _, tab in tabs do
 			table.insert(ids, tab.id)
 		end
-		Expect.deepEqual(ids, { "locker", "rewards", "profile", "ranked" })
-		-- The focus contract is the ticket's: PLAY first, tabs above it moving left/right, Settings
+		-- PLAY (the ticket) · LOCKER · SHOP · MASTERY · PROFILE, in that order.
+		Expect.deepEqual(ids, { "locker", "shop", "mastery", "profile" })
+		Expect.deepEqual(HubViews.NAV, { "play", "locker", "shop", "mastery", "profile" })
+		Expect.equal(HubViews.bookFor("shop"), "store")
+		Expect.equal(HubViews.bookFor("locker"), "locker")
+		for _, tab in HubViews.tabs(hubState()) do
+			Expect.falsy(
+				tab.id == "rewards" or tab.id == "ranked",
+				"Rewards and Ranked left the tab row"
+			)
+		end
+		-- The focus contract is the ticket's: PLAY first, tabs above it moving left/right, the seals
 		-- by the corner. No vertical menu column.
 		local hub = SliceFocusMaps.get("HUB-01") :: any
 		Expect.equal(hub.initialFocus, "play")
 		Expect.equal(hub.nodes.play.up, "locker")
-		Expect.equal(hub.nodes.locker.right, "rewards")
-		Expect.equal(hub.nodes.rewards.right, "profile")
-		Expect.equal(hub.nodes.profile.right, "ranked")
-		Expect.equal(hub.nodes.ranked.left, "profile")
-		for _, tab in { "locker", "rewards", "profile", "ranked" } do
+		Expect.equal(hub.nodes.locker.right, "shop")
+		Expect.equal(hub.nodes.shop.right, "mastery")
+		Expect.equal(hub.nodes.mastery.right, "profile")
+		Expect.equal(hub.nodes.profile.left, "mastery")
+		Expect.equal(hub.nodes.profile.right, nil, "Profile ends the row")
+		Expect.equal(hub.nodes.locker.left, "rewards", "the seals sit left of the tab row")
+		Expect.equal(hub.nodes.rewards.left, "settings")
+		Expect.equal(hub.nodes.settings.right, "rewards")
+		for _, tab in { "locker", "shop", "mastery", "profile", "rewards", "settings" } do
 			Expect.equal(hub.nodes[tab].down, "play", tab .. " returns to PLAY")
 			Expect.equal(hub.nodes[tab].up, nil, tab .. " is a row, not a column")
 		end
@@ -90,36 +105,85 @@ return {
 		Expect.deepEqual(SliceFocusMaps.problems(), {})
 	end,
 
-	["THE YARD variant hides Ranked: three tabs, and the focus loop closes at Profile"] = function()
+	["THE YARD has the same four tabs; its PLAY card is Casual only"] = function()
 		local tabs = HubViews.tabs(hubState(), true)
 		local ids = {}
 		for _, tab in tabs do
 			table.insert(ids, tab.id)
 		end
-		Expect.deepEqual(ids, { "locker", "rewards", "profile" })
+		Expect.deepEqual(ids, { "locker", "shop", "mastery", "profile" })
 		Expect.deepEqual(HubViews.tabOrder(true), ids)
+		Expect.deepEqual(HubViews.tabOrder(false), ids)
 		Expect.equal(#HubViews.tabOrder(false), HubViews.MAX_TABS)
 		local yard = SliceFocusMaps.get("HUB-01-YARD") :: any
 		Expect.equal(yard.initialFocus, "play")
 		Expect.equal(yard.nodes.play.up, "locker")
 		Expect.equal(yard.nodes.profile.right, nil, "Profile ends the row")
 		Expect.equal(yard.nodes.ranked, nil, "no Ranked node")
-		for _, tab in ids do
+		for _, tab in { "locker", "shop", "mastery", "profile" } do
 			Expect.equal(yard.nodes[tab].down, "play", tab .. " returns to PLAY")
 		end
 		Expect.deepEqual(SliceFocusMaps.problems(), {})
+		local modes = HubViews.modes(hubState({ customs = { enabled = true } }), true)
+		Expect.equal(#modes, 1)
+		Expect.equal(modes[1].id, "casual")
 	end,
 
-	["Rewards tab carries the dot only when the server says a claim is open"] = function()
-		local tabs = HubViews.tabs(hubState())
-		Expect.truthy(tabs[2].dot)
-		local nothing = HubViews.tabs(hubState({
+	["the Shop tab follows the server's store flag and says why it is shut"] = function()
+		local open = HubViews.tabs(hubState({ store = { preview = true } }))[2]
+		Expect.equal(open.id, "shop")
+		Expect.falsy(open.locked)
+		Expect.equal(open.note, nil)
+		local shut = HubViews.tabs(hubState({ store = { preview = false } }))[2]
+		Expect.truthy(shut.locked, "shut: locked, never a dead click")
+		Expect.equal(shut.flag, "Shut")
+		Expect.truthy(shut.note ~= nil and #shut.note > 0, "a plain reason for the toast")
+		Expect.falsy(
+			HubViews.tabs(nil)[2].locked,
+			"before the first Hub view the answer is on its way"
+		)
+		Expect.equal(HubViews.tabs(hubState())[2].locked, true, "no store block at all is shut")
+	end,
+
+	["PLAY's mode card: Casual always, Ranked with its lock and reason, Custom only when on"] = function()
+		local modes = HubViews.modes(hubState())
+		Expect.equal(#modes, 2)
+		Expect.equal(modes[1].id, "casual")
+		Expect.falsy(modes[1].locked)
+		Expect.equal(modes[2].id, "ranked")
+		Expect.truthy(modes[2].locked, "the server has not opened Ranked")
+		Expect.equal(modes[2].reason, "Opens at Lv 10")
+		local withCustom = HubViews.modes(hubState({ customs = { enabled = true } }))
+		Expect.equal(#withCustom, 3)
+		Expect.equal(withCustom[3].id, "custom")
+		local off = HubViews.modes(hubState({ customs = { enabled = false } }))
+		Expect.equal(#off, 2, "Custom is hidden while Custom Matches are off")
+		local eligible = HubViews.modes(
+			hubState({ ranked = { eligible = true, failed = {} }, customs = { enabled = true } })
+		)
+		Expect.falsy(eligible[2].locked)
+		Expect.equal(eligible[2].reason, nil)
+		local focus = SliceFocusMaps.get("HUB-MODE") :: any
+		Expect.equal(focus.initialFocus, "casual")
+		Expect.equal(focus.back.kind, "close")
+	end,
+
+	["Rewards seal carries the dot only when the server says a claim is open"] = function()
+		Expect.truthy(HubViews.rewardsDot(hubState()))
+		Expect.falsy(HubViews.rewardsDot(hubState({
 			actions = {
 				["reward.daily"] = { enabled = false, code = "REWARD_NOT_READY" },
 				["reward.playtime"] = { enabled = false, code = "REWARD_NOT_READY" },
 			},
-		}))
-		Expect.falsy(nothing[2].dot)
+		})))
+		Expect.truthy(HubViews.rewardsDot(hubState({
+			actions = {},
+			quests = { { complete = true, claimed = false } },
+		})))
+		Expect.falsy(HubViews.rewardsDot(nil))
+		for _, tab in HubViews.tabs(hubState()) do
+			Expect.falsy(tab.dot, tab.id .. " tab carries no dot")
+		end
 	end,
 
 	["Ranked stays locked by the server's eligibility; the client cannot unlock it"] = function()
@@ -159,7 +223,7 @@ return {
 		Expect.falsy(open.locked)
 		Expect.equal(open.note, "Ranked isn't open in this test yet.")
 		Expect.falsy(
-			HubViews.tabs(hubState({ ranked = { eligible = true, failed = {} } }))[4].locked
+			HubViews.modes(hubState({ ranked = { eligible = true, failed = {} } }))[2].locked
 		)
 	end,
 
