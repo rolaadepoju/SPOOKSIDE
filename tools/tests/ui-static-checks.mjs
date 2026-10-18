@@ -23,10 +23,11 @@
 //  12. Authored UI art lives in one registry (Ink/Art) that matches assets/ui/ui_art.json.
 //  13. One button feel: hand-built clickables go through Ink/Feel; no AutoButtonColor.
 //  14. One sound path: only Presentation/Audio/AudioPlayer makes Sounds; cue ids live in the registry.
-//  15. Purchase prompts only in the Coin purchase flow (ShopPurchase, CoinShopPanel), only for a CoinPacks product, never a grant from the prompt result.
-//  17. The Curiosity Shop v2: gating, ONE price with the official Robux glyph, the centralised TEMP greybox, no per-frame work, the Blender manifest against the kit contract.
+//  15. Purchase prompts only in the purchase flows (ShopPurchase, CoinShopPanel), ids only from Economy/ProductIds, never a grant from the prompt result.
+//  17. The Curiosity Shop v2: gating, ONE price with the official Robux glyph, computed honest labels and no discount copy, the centralised TEMP greybox, no per-frame work, the Blender manifest against the kit contract.
 //  18. The crate reveal: centralised TEMP greybox, no per-frame work, full teardown, manifest vs kit contract.
 //  16. "Beginner" is internal terminology only: no user-visible string says Beginner/Rookie/Newbie.
+//  19. No pay-to-win: gameplay, rank, Mastery and matchmaking modules never read a purchase source.
 //
 // Usage: node tools/tests/ui-static-checks.mjs
 
@@ -724,6 +725,36 @@ for (const monster of ["patchwork", "slime", "scarecrow", "gargoyle", "mummy"]) 
 			}
 		} catch (error) {
 			fail("assets/crate/crate_kit.json", "is not valid JSON: " + error.message);
+		}
+	}
+}
+
+// 19. No pay-to-win (docs/architecture/LAUNCH_STORE.md, "Launch monetization"). Nothing sold (Coins,
+//     Coin packs, premium products, cosmetics, crates) may reach the modules that decide gameplay
+//     numbers, cooldowns, score, rank, rating, Mastery progress or matchmaking: they never read the
+//     wallet, owned cosmetics, receipts, Premium membership or any store/monetization module.
+{
+	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+	const guarded = [
+		"src/shared/Gameplay",
+		"src/shared/Ranked",
+		"src/shared/Matchmaking",
+		"src/shared/Match",
+		"src/shared/Pumpkin",
+		"src/shared/Spawning",
+		"src/shared/Leaderboards",
+		"src/shared/Meta/MonsterMastery.luau",
+	];
+	const banned =
+		/\bWallet\b|Inventory\.Cosmetics|Store\.Receipts|\b(CoinPacks|ProductIds|LaunchStore|CoinPackReceipts|CosmeticInventory|CosmeticPricing|PurchaseEntitlements|ReceiptRouter|MarketplaceService)\b|Meta\.Crate\b|MembershipType/;
+	for (const target of guarded) {
+		const full = join(root, target);
+		if (!existsSync(full)) continue;
+		const list = target.endsWith(".luau") ? [full] : walk(full);
+		for (const file of list) {
+			const rel = relative(root, file).replaceAll("\\", "/");
+			const hit = strip(readFileSync(file, "utf8")).match(banned);
+			if (hit) fail(rel, `gameplay/rank/Mastery/matchmaking code reads a purchase source (${hit[0]}): no pay-to-win`);
 		}
 	}
 }
