@@ -156,7 +156,7 @@ return {
 		local fresh = MonsterUnlockView.actions(false)
 		Expect.equal(#fresh, 2)
 		Expect.equal(fresh[1].id, "equip")
-		Expect.equal(fresh[1].label, "EQUIP")
+		Expect.equal(fresh[1].label, "EQUIP NOW")
 		Expect.truthy(fresh[1].primary)
 		Expect.equal(fresh[2].id, "close")
 		Expect.equal(fresh[2].label, "CLOSE")

@@ -5,10 +5,15 @@
 -- hero. The server stays authoritative: this reads `store.catalog`'s answer and never decides
 -- ownership, price or affordability itself.
 --
---   Shelves   a shelf lists the Coin or Robux cosmetics of ONE kind (skins; emotes) for a monster the
---             player owns (or the DEV-gated Vampire while its gate is open). Items whose art is
---             still PLANNED, Mastery rewards (earned, never sold) and items of a gated monster whose
---             gate is closed never appear.
+--   Shelves   a shelf lists the cosmetics of its kinds (skins; emotes; animations and poses) for a
+--             monster the player owns (or the DEV-gated Vampire while its gate is open). Only FINAL
+--             art is real: a PLANNED, AUTHORED or IN_PROGRESS item never appears (no placeholder
+--             shelves), nor does an item of a gated monster whose gate is closed. A UNIVERSAL item
+--             (no monsterId) stands on the first owned monster it is proven for.
+--             FEATURED is built from the other shelves: the real items the player does not own yet,
+--             the ones that can be bought now first. No fake discount, no fake scarcity.
+--   Labels    every cosmetic names HOW it is acquired: COINS, PREMIUM (Robux) or MASTERY. A Mastery
+--             reward has NO buy ticket at all: the slip says EARNED THROUGH MASTERY.
 --   Price     ONE price per view, on the ticket, in Coins with the Coin glyph. Owned items show an
 --             OWNED stamp instead (no price). A Robux-only (premium) item is a buy ONLY when the
 --             server's catalog gives it a product id for this universe (`robuxProductId` > 0: FINAL
@@ -22,6 +27,7 @@
 --   Words     errors map to calm paper lines; no code, no backend word reaches the player.
 
 local Shared = script.Parent.Parent
+local AttackCatalog = require(Shared.Catalog.AttackCatalog)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local SliceViews = require(script.Parent.SliceViews)
 
@@ -32,29 +38,63 @@ local ShopCosmeticsView = {}
 -- the paper confirm card to `store.buyMonster`, and the unlock reveal plays on the saved answer. An
 -- owned monster is OWNED with a LOCKER ticket (equipping a monster is a loadout choice, made in the
 -- Locker). Below Level 5 the price shows with a LEVEL 5 ticket that cannot be pressed.
-export type Shelf = "skins" | "emotes" | "monsters"
+export type Shelf = "featured" | "skins" | "emotes" | "animations" | "monsters"
 
-ShopCosmeticsView.SHELVES = table.freeze({ "skins", "emotes", "monsters" })
+ShopCosmeticsView.SHELVES =
+	table.freeze({ "featured", "skins", "emotes", "animations", "monsters" })
+-- How many items FEATURED shows at most.
+ShopCosmeticsView.FEATURED_MAX = 4
 ShopCosmeticsView.EMOTE_SLOTS = table.freeze({ "emote1", "emote2", "emote3", "emote4" })
 
 ShopCosmeticsView.BUY = "BUY"
-ShopCosmeticsView.EQUIP = "EQUIP"
+ShopCosmeticsView.EQUIP = "EQUIP NOW"
 ShopCosmeticsView.EQUIPPED = "EQUIPPED"
 ShopCosmeticsView.WAITING = "WAITING"
 ShopCosmeticsView.OWNED = "OWNED"
 ShopCosmeticsView.PREVIEW_SOON = "Preview soon"
 ShopCosmeticsView.NOT_FOR_SALE = "Not on the counter yet. It comes to the shop later."
 ShopCosmeticsView.PREMIUM_LINE = "A premium look. Looks only: it never changes a match."
+-- A premium item whose Developer Product does not exist in this universe yet (productId 0): never a
+-- live BUY, only this line.
+ShopCosmeticsView.COMING_SOON = "Coming soon"
+ShopCosmeticsView.COMING_SOON_LINE = "Coming soon. Looks only: it never changes a match."
+ShopCosmeticsView.MASTERY_LINE = "EARNED THROUGH MASTERY"
+-- The acquisition words (the slip's stamp).
+ShopCosmeticsView.ACQUIRE_COINS = "COINS"
+ShopCosmeticsView.ACQUIRE_PREMIUM = "PREMIUM"
+ShopCosmeticsView.ACQUIRE_MASTERY = "MASTERY"
 
 ShopCosmeticsView.LOCKER = "LOCKER"
 ShopCosmeticsView.MONSTER_OWNED_LINE = "Yours. Pick it in the Locker."
 ShopCosmeticsView.MONSTER_SIDEGRADE = "Different, never stronger."
 
-local KICKER_OF: { [string]: string } = { skins = "SKIN", emotes = "EMOTE", monsters = "MONSTER" }
+local KICKER_OF: { [string]: string } = {
+	skin = "SKIN",
+	emote = "EMOTE",
+	monster = "MONSTER",
+	readyAnim = "READY ANIMATION",
+	selectAnim = "SELECT ANIMATION",
+	resultPose = "RESULT POSE",
+	socialIdle = "SOCIAL IDLE",
+}
 local LINE_OF: { [string]: string } = {
-	skins = "A new coat for your monster.",
-	emotes = "A flourish for the Hub.",
-	monsters = "A new monster for your roster.",
+	skin = "A new coat for your monster.",
+	emote = "A flourish for the Hub.",
+	monster = "A new monster for your roster.",
+	readyAnim = "How your monster waits for the round.",
+	selectAnim = "How your monster steps up at Monster Select.",
+	resultPose = "How your monster stands when the round is over.",
+	socialIdle = "How your monster idles in the Hub.",
+}
+
+-- The shelf a LaunchCatalog kind stands on (kinds with no shelf are not sold here).
+local SHELF_OF_KIND: { [string]: Shelf } = {
+	skin = "skins",
+	emote = "emotes",
+	readyAnim = "animations",
+	selectAnim = "animations",
+	resultPose = "animations",
+	socialIdle = "animations",
 }
 
 -- The level-lock ticket word for a monster that opens at `level`.
@@ -64,19 +104,24 @@ end
 
 export type Options = {
 	vampire: boolean?, -- the dev gate (Flags/DevTestGate.vampireTest) is open in this place
+	worn: string?, -- the monster in the saved loadout (the Hub view's locker), for EQUIPPED
 }
+
+export type Acquire = "COINS" | "PREMIUM" | "MASTERY" | "NONE"
 
 export type Entry = {
 	id: string,
 	shelf: Shelf,
-	kind: string, -- "skin" | "emote" | "monster"
+	kind: string, -- "skin" | "emote" | "monster" | "readyAnim" | "selectAnim" | "resultPose" | "socialIdle"
 	minLevel: number?, -- a Coin monster: the account level it can first be bought at
 	monsterId: string,
 	monsterName: string,
 	name: string,
 	art: string,
 	-- How it is acquired here: a Coin price, a Robux concept with no product yet, or neither.
-	sale: "coins" | "robux" | "none",
+	sale: "coins" | "robux" | "mastery" | "none",
+	acquire: Acquire, -- the word on the slip: COINS / PREMIUM / MASTERY (a monster: COINS)
+	universal: boolean, -- no monsterId in the catalog: it stands on the first monster it fits
 	coins: number?, -- the Coin price (sale == "coins")
 	robux: number?, -- the Robux price (sale == "robux")
 	productId: number, -- the premium item's Developer Product here (0 = not for sale)
@@ -89,8 +134,10 @@ export type Entry = {
 
 export type View = {
 	balance: number?,
+	featured: { Entry }, -- real items not owned yet (the same entries as the shelves), buyable first
 	skins: { Entry },
 	emotes: { Entry },
+	animations: { Entry }, -- READY, Monster Select, result pose, social idle (cosmetic only)
 	monsters: { Entry }, -- the Coin monsters: not owned first (catalog order), then owned
 }
 
@@ -112,7 +159,9 @@ end
 -- The slot EQUIP puts `entry` in, given the monster's equipped map ({ slot -> item id }).
 function ShopCosmeticsView.slotFor(entry: Entry, equipped: { [string]: any }?): string
 	if entry.kind ~= "emote" then
-		return "skin"
+		-- A skin goes in `skin`; an animation or pose kind is a slot of its own name
+		-- (LaunchCatalog.MONSTER_SLOTS).
+		return if entry.kind == "skin" or entry.kind == "monster" then "skin" else entry.kind
 	end
 	local map: { [string]: any } = equipped or {}
 	for _, slot in ShopCosmeticsView.EMOTE_SLOTS do
@@ -138,21 +187,53 @@ local function isEquipped(entry: Entry, equipped: { [string]: any }?): boolean
 		end
 		return false
 	end
-	return map.skin == entry.id
+	return map[ShopCosmeticsView.slotFor(entry, nil)] == entry.id
 end
 
--- Builds both shelves from the `store.catalog` answer (nil: the store is not open here).
+-- The monster a UNIVERSAL item stands on: the first owned monster (catalog order) the item is proven
+-- for, whose gate is open. nil: the player has no monster it fits (not shown).
+local function stageMonsterFor(
+	item: { [string]: any },
+	monsters: { { [string]: any } },
+	options: Options?
+): string?
+	local compat = item.compatibility
+	for _, monster in monsters do
+		local id = monster.id
+		if
+			typeof(id) == "string"
+			and monster.owned == true
+			and gateOpen(id, options)
+			and (typeof(compat) ~= "table" or table.find(compat, id) ~= nil)
+		then
+			return id
+		end
+	end
+	return nil
+end
+
+local SALE_RANK: { [string]: number } = { coins = 1, robux = 2, mastery = 3, none = 4 }
+
+-- Builds the shelves from the `store.catalog` answer (nil: the store is not open here).
 function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?): View
-	local view: View = { skins = {}, emotes = {}, monsters = {} }
+	local view: View = {
+		featured = {},
+		skins = {},
+		emotes = {},
+		animations = {},
+		monsters = {},
+	}
 	if typeof(catalog) ~= "table" or typeof(catalog.items) ~= "table" then
 		return view
 	end
 	view.balance = if typeof(catalog.coins) == "number" then catalog.coins else nil
 	local monsters: { [string]: any } = {}
+	local monsterList: { { [string]: any } } = {}
 	if typeof(catalog.monsters) == "table" then
 		for _, monster in catalog.monsters do
 			if typeof(monster) == "table" and typeof(monster.id) == "string" then
 				monsters[monster.id] = monster
+				table.insert(monsterList, monster)
 			end
 		end
 	end
@@ -163,35 +244,46 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 		if typeof(item) ~= "table" or typeof(item.id) ~= "string" then
 			continue
 		end
-		local shelf: Shelf? = nil
-		if item.kind == "skin" then
-			shelf = "skins"
-		elseif item.kind == "emote" then
-			shelf = "emotes"
-		end
-		local monsterId = item.monsterId
-		if
-			not shelf
-			or typeof(monsterId) ~= "string" -- a universal cosmetic has no monster to stand on the stage
-			or item.art == "PLANNED"
-			or has(item.acquisition, "MASTERY") -- earned, never sold
-			or not gateOpen(monsterId, options)
-		then
+		local shelf: Shelf? = if typeof(item.kind) == "string"
+			then SHELF_OF_KIND[item.kind]
+			else nil
+		-- Only FINAL art is real: a planned, authored or half-integrated item never appears.
+		if not shelf or item.art ~= "FINAL" then
 			continue
+		end
+		local monsterId: any = item.monsterId
+		local universal = false
+		if typeof(monsterId) == "string" then
+			if not gateOpen(monsterId, options) then
+				continue
+			end
+			local def = MonsterCatalog.get(monsterId)
+			local entryOf = monsters[monsterId]
+			-- Owned (or playable in the DEV-gated place). A monster the catalog does not list is
+			-- not shown.
+			local playable = (entryOf ~= nil and entryOf.owned == true)
+				or (def ~= nil and def.devOnly == true and entryOf ~= nil)
+			if not playable then
+				continue
+			end
+		else
+			-- A universal cosmetic stands on the first owned monster it is proven for.
+			monsterId = stageMonsterFor(item, monsterList, options)
+			if typeof(monsterId) ~= "string" then
+				continue
+			end
+			universal = true
 		end
 		local def = MonsterCatalog.get(monsterId)
-		local entryOf = monsters[monsterId]
-		-- Owned (or playable in the DEV-gated place). A monster the catalog does not list is not shown.
-		local playable = (entryOf ~= nil and entryOf.owned == true)
-			or (def ~= nil and def.devOnly == true and entryOf ~= nil)
-		if not playable then
-			continue
-		end
-		local sale: "coins" | "robux" | "none" = "none"
-		if typeof(item.coins) == "number" and has(item.acquisition, "COINS") then
-			sale = "coins"
+		local sale: "coins" | "robux" | "mastery" | "none" = "none"
+		local acquire: Acquire = "NONE"
+		if has(item.acquisition, "MASTERY") then
+			-- Earned, never sold: no price, no ticket (a claimed one is owned and can be worn).
+			sale, acquire = "mastery", "MASTERY"
+		elseif typeof(item.coins) == "number" and has(item.acquisition, "COINS") then
+			sale, acquire = "coins", "COINS"
 		elseif has(item.acquisition, "ROBUX") then
-			sale = "robux"
+			sale, acquire = "robux", "PREMIUM"
 		end
 		local equippedMap = equippedBy[monsterId]
 		local entry: Entry = {
@@ -203,11 +295,14 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 			name = if typeof(item.displayName) == "string" then item.displayName else item.id,
 			art = item.art,
 			sale = sale,
+			acquire = acquire,
+			universal = universal,
 			coins = if sale == "coins" then item.coins else nil,
 			robux = if sale == "robux" and typeof(item.robuxPrice) == "number"
 				then item.robuxPrice
 				else nil,
 			productId = if sale == "robux"
+					and item.owned ~= true
 					and typeof(item.robuxProductId) == "number"
 					and item.robuxProductId > 0
 				then item.robuxProductId
@@ -220,56 +315,86 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 		}
 		entry.equipped = entry.owned and isEquipped(entry, equippedMap)
 		entry.slot = ShopCosmeticsView.slotFor(entry, equippedMap)
-		table.insert(view[shelf], entry)
+		table.insert(view[shelf :: Shelf], entry)
 	end
-	-- A stable order: the monster, then Coin items before Robux ones, then the name.
-	for _, list in { view.skins, view.emotes } do
+	-- A stable order: the monster, then Coin items before Robux ones before Mastery, then the name.
+	for _, list in { view.skins, view.emotes, view.animations } do
 		table.sort(list, function(a: Entry, b: Entry)
 			if a.monsterId ~= b.monsterId then
 				return a.monsterId < b.monsterId
 			end
 			if a.sale ~= b.sale then
-				return a.sale == "coins"
+				return SALE_RANK[a.sale] < SALE_RANK[b.sale]
 			end
 			return a.name < b.name
 		end)
 	end
-	-- The Coin monsters, straight from the server's answer (price, level gate, ownership, canBuy).
-	local orderOf: { [string]: number } = {}
-	if typeof(catalog.monsters) == "table" then
-		for index, monster in catalog.monsters do
-			if
-				typeof(monster) ~= "table"
-				or typeof(monster.id) ~= "string"
-				or monster.acquisition ~= "COINS"
-				or typeof(monster.coins) ~= "number"
-				or not gateOpen(monster.id, options)
-			then
+	-- FEATURED: real items the player does not own yet and that are for sale (Coins or Robux),
+	-- the ones that can be bought right now first, then a premium item whose product is not
+	-- created yet ("Coming soon"). Skins, then emotes, then animations within a group.
+	local candidates: { { entry: Entry, group: number, order: number } } = {}
+	for shelfIndex, list in { view.skins, view.emotes, view.animations } do
+		for index, entry in list do
+			if entry.owned or (entry.sale ~= "coins" and entry.sale ~= "robux") then
 				continue
 			end
-			local def = MonsterCatalog.get(monster.id)
-			local name = (def and def.displayName) or monster.id
-			orderOf[monster.id] = if typeof(monster.order) == "number" then monster.order else index
-			table.insert(view.monsters, {
-				id = monster.id,
-				shelf = "monsters",
-				kind = "monster",
-				minLevel = if typeof(monster.minLevel) == "number" then monster.minLevel else nil,
-				monsterId = monster.id,
-				monsterName = name,
-				name = name,
-				art = "FINAL",
-				sale = "coins",
-				coins = monster.coins,
-				robux = nil,
-				productId = 0,
-				owned = monster.owned == true,
-				canBuy = monster.canBuy == true,
-				reason = if typeof(monster.reason) == "string" then monster.reason else nil,
-				equipped = false,
-				slot = "monster",
-			})
+			local group = if entry.sale == "coins" and entry.reason ~= "MONSTER_NOT_OWNED"
+				then 1
+				elseif ShopCosmeticsView.robuxForSale(entry) then 1
+				else 2
+			table.insert(
+				candidates,
+				{ entry = entry, group = group, order = shelfIndex * 1000 + index }
+			)
 		end
+	end
+	table.sort(candidates, function(a, b)
+		if a.group ~= b.group then
+			return a.group < b.group
+		end
+		return a.order < b.order
+	end)
+	for _, candidate in candidates do
+		if #view.featured >= ShopCosmeticsView.FEATURED_MAX then
+			break
+		end
+		table.insert(view.featured, candidate.entry)
+	end
+	-- The Coin monsters, straight from the server's answer (price, level gate, ownership, canBuy).
+	local orderOf: { [string]: number } = {}
+	for index, monster in monsterList do
+		if
+			monster.acquisition ~= "COINS"
+			or typeof(monster.coins) ~= "number"
+			or not gateOpen(monster.id, options)
+		then
+			continue
+		end
+		local def = MonsterCatalog.get(monster.id)
+		local name = (def and def.displayName) or monster.id
+		orderOf[monster.id] = if typeof(monster.order) == "number" then monster.order else index
+		local owned = monster.owned == true
+		table.insert(view.monsters, {
+			id = monster.id,
+			shelf = "monsters",
+			kind = "monster",
+			minLevel = if typeof(monster.minLevel) == "number" then monster.minLevel else nil,
+			monsterId = monster.id,
+			monsterName = name,
+			name = name,
+			art = "FINAL",
+			sale = "coins",
+			acquire = "COINS",
+			universal = false,
+			coins = monster.coins,
+			robux = nil,
+			productId = 0,
+			owned = owned,
+			canBuy = monster.canBuy == true,
+			reason = if typeof(monster.reason) == "string" then monster.reason else nil,
+			equipped = owned and options ~= nil and options.worn == monster.id,
+			slot = "monster",
+		})
 	end
 	table.sort(view.monsters, function(a: Entry, b: Entry)
 		if a.owned ~= b.owned then
@@ -295,18 +420,20 @@ function ShopCosmeticsView.entries(view: View, shelf: Shelf): { Entry }
 end
 
 function ShopCosmeticsView.shelfOf(categoryId: string): Shelf?
-	if categoryId == "skins" then
-		return "skins"
-	elseif categoryId == "emotes" then
-		return "emotes"
-	elseif categoryId == "monsters" then
-		return "monsters"
+	if
+		categoryId == "featured"
+		or categoryId == "skins"
+		or categoryId == "emotes"
+		or categoryId == "animations"
+		or categoryId == "monsters"
+	then
+		return categoryId :: Shelf
 	end
 	return nil
 end
 
 function ShopCosmeticsView.find(view: View, id: string): Entry?
-	for _, list in { view.skins, view.emotes, view.monsters } do
+	for _, list in { view.skins, view.emotes, view.animations, view.monsters } do
 		for _, entry in list do
 			if entry.id == id then
 				return entry
@@ -327,20 +454,77 @@ function ShopCosmeticsView.selected(view: View, shelf: Shelf, itemId: string?): 
 	return list[1]
 end
 
+-- Where a focus id (a monster id like "patchwork", or a LaunchCatalog item id) lives: the shelf
+-- the shop opens on and the entry previewed. nil: not on any shelf (a starter monster, an item with
+-- no real art, an item of a monster the player does not own).
+function ShopCosmeticsView.locate(view: View, focusId: any): (Shelf?, Entry?)
+	if typeof(focusId) ~= "string" then
+		return nil, nil
+	end
+	for _, entry in view.monsters do
+		if entry.id == focusId then
+			return "monsters", entry
+		end
+	end
+	for _, shelf in { "skins", "emotes", "animations" } do
+		for _, entry in view[shelf :: Shelf] do
+			if entry.id == focusId then
+				return shelf :: Shelf, entry
+			end
+		end
+	end
+	return nil, nil
+end
+
 -- The paper slip: the name and one calm line. Never a price (ONE price per view, on the ticket).
 -- `previewReady`: the stage can show this item's own art (the skin template or the emote clip exists
--- in this place); when it cannot, the slip carries the tag "Preview soon".
+-- in this place); when it cannot, the slip carries the tag "Preview soon". `stamp` names how the
+-- item is acquired (COINS / PREMIUM / MASTERY).
 export type Slip = {
 	kicker: string,
 	name: string,
 	line: string,
 	tag: string?,
+	stamp: string?,
 }
+
+-- A monster's ability in one plain line: "<Attack>: <its first sentence>". nil without an attack.
+function ShopCosmeticsView.abilitySummary(monsterId: string): string?
+	local def = MonsterCatalog.get(monsterId)
+	local attack = if def and def.starterAttack then AttackCatalog.get(def.starterAttack) else nil
+	if not attack then
+		return nil
+	end
+	local sentence = string.match(attack.description, "^[^%.]*%.") or attack.description
+	return attack.displayName .. ": " .. sentence
+end
+
+-- The `loadout.save` payload for EQUIP NOW on an owned monster: the monster, with the attack and
+-- skin the player last picked for it (the Hub view's locker, `loadout.PerMonster`), else its
+-- starter attack and default skin (the same defaults the unlock reveal's EQUIP uses). The server
+-- validates ownership, the attack and the skin; this only names them.
+function ShopCosmeticsView.loadoutRequest(
+	monsterId: string,
+	locker: any
+): { monster: string, attack: string, skin: string }
+	local def = MonsterCatalog.get(monsterId)
+	local loadout = if typeof(locker) == "table" then locker.loadout else nil
+	local per = if typeof(loadout) == "table" and typeof(loadout.PerMonster) == "table"
+		then loadout.PerMonster[monsterId]
+		else nil
+	local attack = if typeof(per) == "table" and typeof(per.Attack) == "string"
+		then per.Attack
+		else (def and def.starterAttack) or ""
+	local skin = if typeof(per) == "table" and typeof(per.Skin) == "string"
+		then per.Skin
+		else (def and def.defaultSkin) or ""
+	return { monster = monsterId, attack = attack, skin = skin }
+end
 
 function ShopCosmeticsView.statusLine(entry: Entry): string?
 	if entry.kind == "monster" then
 		if entry.owned then
-			return ShopCosmeticsView.MONSTER_OWNED_LINE
+			return nil -- the ticket says OWNED / EQUIP NOW; the slip keeps the ability
 		elseif entry.reason == "LEVEL_LOCKED" then
 			return string.format("Opens at Level %d, after graduation.", entry.minLevel or 5)
 		elseif entry.reason == "INSUFFICIENT_COINS" then
@@ -350,9 +534,14 @@ function ShopCosmeticsView.statusLine(entry: Entry): string?
 	end
 	if entry.owned then
 		return nil
+	elseif entry.sale == "mastery" then
+		return ShopCosmeticsView.MASTERY_LINE
 	elseif ShopCosmeticsView.robuxForSale(entry) then
 		return ShopCosmeticsView.PREMIUM_LINE
-	elseif entry.sale == "robux" or entry.sale == "none" then
+	elseif entry.sale == "robux" then
+		-- A premium item with no Developer Product in this universe: never a live BUY.
+		return ShopCosmeticsView.COMING_SOON_LINE
+	elseif entry.sale == "none" then
 		return ShopCosmeticsView.NOT_FOR_SALE
 	elseif entry.reason == "MONSTER_NOT_OWNED" then
 		return "Unlock the " .. entry.monsterName .. " first."
@@ -364,26 +553,30 @@ end
 
 function ShopCosmeticsView.slip(entry: Entry, previewReady: boolean): Slip
 	if entry.kind == "monster" then
-		-- The monster's own role from the catalog, and the sidegrade promise.
+		-- The monster's role in the kicker, its ability and the sidegrade promise in the line.
 		local def = MonsterCatalog.get(entry.id)
 		local role = if def
 				and typeof(def.role) == "string"
 				and #def.role > 0
-			then def.role .. ". "
+			then " · " .. string.upper(def.role)
 			else ""
+		local ability = ShopCosmeticsView.abilitySummary(entry.id)
 		return {
-			kicker = KICKER_OF.monsters,
+			kicker = KICKER_OF.monster .. role,
 			name = entry.name,
 			line = ShopCosmeticsView.statusLine(entry)
-				or (role .. ShopCosmeticsView.MONSTER_SIDEGRADE),
+				or (if ability then ability .. " " else "")
+					.. ShopCosmeticsView.MONSTER_SIDEGRADE,
 			tag = nil, -- the stage always has a monster's default look
 		}
 	end
+	local who = if entry.universal then "UNIVERSAL" else string.upper(entry.monsterName)
 	return {
-		kicker = KICKER_OF[entry.shelf] .. " · " .. string.upper(entry.monsterName),
+		kicker = (KICKER_OF[entry.kind] or "COSMETIC") .. " · " .. who,
 		name = entry.name,
-		line = ShopCosmeticsView.statusLine(entry) or LINE_OF[entry.shelf],
+		line = ShopCosmeticsView.statusLine(entry) or LINE_OF[entry.kind] or "",
 		tag = if previewReady then nil else ShopCosmeticsView.PREVIEW_SOON,
+		stamp = if entry.acquire == "NONE" then nil else entry.acquire,
 	}
 end
 
@@ -437,18 +630,18 @@ end
 
 -- The ticket ---------------------------------------------------------------------------------------
 
-export type TicketState = "buy" | "short" | "busy" | "equip" | "equipped" | "locked" | "locker"
+export type TicketState = "buy" | "short" | "busy" | "equip" | "equipped" | "locked"
 
 export type Ticket = {
 	state: TicketState,
-	-- "buy" spends Coins (store.buyCosmetic); "robuxBuy" opens Roblox's purchase prompt for the
-	-- premium item's product (Screens/Hub/ShopPurchase); "equip" equips.
-	-- "buyMonster" opens the paper confirm card, then `store.buyMonster`; "locker" returns to the
-	-- Locker (an owned monster is picked there).
-	action: "buy" | "robuxBuy" | "equip" | "buyMonster" | "locker" | nil,
+	-- "buy" asks for the paper confirm card, then spends Coins (store.buyCosmetic); "robuxBuy"
+	-- opens Roblox's purchase prompt for the premium item's product (Screens/Hub/ShopPurchase);
+	-- "equip" equips the item (store.equip); "buyMonster" asks for the confirm card, then
+	-- `store.buyMonster`; "equipMonster" saves the monster as the lead of the loadout (EQUIP NOW).
+	action: "buy" | "robuxBuy" | "equip" | "buyMonster" | "equipMonster" | nil,
 	currency: "coins" | "robux",
 	priceText: string?, -- the number alone ("200"); nil on an owned item (the OWNED stamp)
-	label: string, -- BUY / EQUIP / EQUIPPED / WAITING
+	label: string, -- BUY / EQUIP NOW / EQUIPPED / WAITING
 	enabled: boolean,
 	owned: boolean, -- the OWNED stamp shows on the stub
 }
@@ -464,16 +657,26 @@ local function group(value: number): string
 	end
 end
 
--- A Coin monster's ticket: OWNED with LOCKER (back to the Locker, where a monster is picked);
--- BUY at its Coin price (the paper confirm card comes first); the price with a LEVEL 5 word below
--- the level gate; a dimmed BUY when the Coins are short.
+-- A Coin monster's ticket: OWNED with EQUIP NOW (the loadout's lead, then EQUIPPED); BUY at its
+-- Coin price (the paper confirm card comes first); the price with a LEVEL 5 word below the level
+-- gate; a dimmed BUY when the Coins are short.
 function ShopCosmeticsView.monsterTicket(entry: Entry, busy: boolean): Ticket
 	if entry.owned then
+		if entry.equipped then
+			return {
+				state = "equipped",
+				action = nil,
+				currency = "coins",
+				label = ShopCosmeticsView.EQUIPPED,
+				enabled = false,
+				owned = true,
+			}
+		end
 		return {
-			state = "locker",
-			action = "locker",
+			state = if busy then "busy" else "equip",
+			action = "equipMonster",
 			currency = "coins",
-			label = ShopCosmeticsView.LOCKER,
+			label = if busy then ShopCosmeticsView.WAITING else ShopCosmeticsView.EQUIP,
 			enabled = not busy,
 			owned = true,
 		}
@@ -532,6 +735,29 @@ function ShopCosmeticsView.monsterConfirm(entry: Entry): MonsterConfirm
 		open = ShopCosmeticsView.BUY,
 		back = "NOT YET",
 	}
+end
+
+-- The paper confirm card for buying a Coin cosmetic: the one confirm step before the receipt.
+function ShopCosmeticsView.itemConfirm(entry: Entry): MonsterConfirm
+	local fits = if entry.universal then "every monster it fits" else entry.monsterName
+	return {
+		title = "Buy " .. entry.name .. "?",
+		priceText = group(entry.coins or 0),
+		lines = {
+			"It is yours for good, for " .. fits .. ".",
+			"Looks only: it never changes a match.",
+		},
+		open = ShopCosmeticsView.BUY,
+		back = "NOT YET",
+	}
+end
+
+-- The confirm card for whichever Coin purchase `entry` is.
+function ShopCosmeticsView.confirm(entry: Entry): MonsterConfirm
+	if entry.kind == "monster" then
+		return ShopCosmeticsView.monsterConfirm(entry)
+	end
+	return ShopCosmeticsView.itemConfirm(entry)
 end
 
 -- Whether a premium (Robux) item can be bought here: a product exists for it in this universe.

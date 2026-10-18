@@ -1,4 +1,7 @@
 --!strict
+-- LEGACY prototype model of the Curiosity Shop. The live shelves are UX/ShopSceneView.RAIL (FEATURED,
+-- MONSTERS, SKINS, EMOTES, ANIMATIONS / POSES, CRATES, COINS, BUNDLES, hidden when empty); this
+-- module stays as the `store.preview` gate (Books) and the internal table tester's view.
 -- The Curiosity Shop PROTOTYPE (docs/architecture/STORE_PROTOTYPE.md): a crooked monster shop of
 -- display shelves, hanging tags, a paper catalog and a dressing mirror. Pure and read-only: the
 -- view comes from the server's Hub view (query.hub `store`, `locker`), sells nothing and asks the

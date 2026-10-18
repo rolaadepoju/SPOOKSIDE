@@ -449,7 +449,7 @@ function MonsterUnlockView.actions(equipped: boolean): { Action }
 	return {
 		{
 			id = if equipped then "locker" else "equip",
-			label = if equipped then "VIEW IN LOCKER" else "EQUIP",
+			label = if equipped then "VIEW IN LOCKER" else "EQUIP NOW",
 			primary = true,
 		},
 		{ id = "close", label = "CLOSE", primary = false },

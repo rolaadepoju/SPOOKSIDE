@@ -438,6 +438,33 @@ for (const name of DENSE) {
 	if (/\b(tile|pack)\.(priceText|robux)\b/.test(v2)) {
 		fail("src/client/UI/Screens/Hub/ShopV2.luau", "the price is drawn from the ticket view model only (ShopSceneView.ticket)");
 	}
+	// The Coin-pack art is TEMP-centralised in UX/ShopArt: the one place that names a shop image id
+	// (0 until the lead uploads the PNG), every listed file exists, the screen asks ShopArt and the
+	// shop modules name no rbxassetid of their own.
+	{
+		const artRel = "src/shared/UX/ShopArt.luau";
+		const art = read(artRel);
+		if (!art) fail(artRel, "missing (the one registry of the shop's authored 2D art)");
+		else {
+			const dir = (art.match(/local DIR = "([^"]+)"/) ?? [])[1];
+			if (dir !== "art/launch/monetization/coin_packs/") fail(artRel, "DIR must point at art/launch/monetization/coin_packs/");
+			const listed = [...art.matchAll(/file = DIR \.\. "([^"]+)", id = (\d+)/g)];
+			if (listed.length !== 15) fail(artRel, `expected 15 listed files (5 packs x icon, card, render), found ${listed.length}`);
+			for (const [, file] of listed) {
+				if (!existsSync(join(root, dir ?? "", file))) fail(artRel, `lists ${dir}${file} which does not exist`);
+			}
+			if (/rbxassetid:\/\/\d/.test(strip(art))) fail(artRel, "ids are numbers in the table; the rbxassetid:// string is built by ShopArt.image");
+		}
+		if (!/ShopArt\.image\(/.test(v2)) fail("src/client/UI/Screens/Hub/ShopV2.luau", "the shop must ask UX/ShopArt for pack art (never name an id)");
+		for (const dir of ["client", "server"]) {
+			for (const file of walk(join(root, "src", dir))) {
+				const rel = relative(root, file).replaceAll("\\", "/");
+				if (/coin_packs|pocket_card|stash_card|vault_card|haul_card|pouch_card/i.test(strip(readFileSync(file, "utf8")))) {
+					fail(rel, "names a Coin-pack art file; only UX/ShopArt does");
+				}
+			}
+		}
+	}
 	// Centralised TEMP greybox.
 	for (const { rel, code } of shopFiles) {
 		if (!rel.endsWith("/ShopTempKit.luau") && /Instance\.new\(\s*"(Part|MeshPart|WedgePart|CornerWedgePart|TrussPart|SpawnLocation|UnionOperation)"/.test(code)) {
@@ -809,8 +836,7 @@ for (const name of DENSE) {
 	const RAW_ACTIVATED_BASELINE = {
 		"src/client/UI/Ink/MasteryStage.luau": 1,
 		"src/client/UI/Screens/Beginner/RosterChoice.luau": 1,
-		"src/client/UI/Screens/Hub/CuriosityShop.luau": 3,
-		"src/client/UI/Screens/Hub/ShopV2.luau": 4,
+		"src/client/UI/Screens/Hub/CuriosityShop.luau": 1,
 		"src/client/UI/Screens/Match/MasteryMoment.luau": 1,
 	};
 	for (const { rel, source } of files) {

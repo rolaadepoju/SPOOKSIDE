@@ -406,7 +406,7 @@ return {
 		Expect.equal(#view.items, #CATALOG.items, "every monster's cosmetics are listed")
 		for _, item in view.items do
 			if item.id == "vampire_skin_premium" then
-				Expect.equal(item.robuxPrice, 399)
+				Expect.equal(item.robuxPrice, 149)
 				Expect.equal(item.coins, nil)
 			end
 			Expect.equal(item.productId, nil, "no product ids reach the client")

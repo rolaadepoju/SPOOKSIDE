@@ -63,7 +63,7 @@
     },
     {
       "configKey": "Cosmetics.vampire_skin_premium", "displayName": "Curtain Call (Vampire skin)", "type": "DeveloperProduct",
-      "robux": 399, "coins": null, "labels": [],
+      "robux": 149, "coins": null, "labels": [],
       "managedPricing": false, "art": "FINAL (uploaded under RolaWorks)",
       "implementation": "ReceiptRouter.cosmeticProducts -> PurchaseEntitlements (kind cosmetics), flag launchReceipts; hidden while the id is 0 and while the Vampire's DEV gate is closed"
     }
