@@ -50,6 +50,63 @@
       "assetTypeId": 63
     }
   ],
-  "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for the 5 mesh and map ids (2026-10-17). The importer-created texture and 2 texture packs are read from the template and still need GetProductInfo verification.",
-  "animations": []
+  "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for all 8 ids: the 5 mesh and map ids (2026-10-17) and the importer-created texture and 2 texture packs (82631133415056, 125306108338613, 137558831516343; verified by the lead 2026-10-17).",
+  "animations": [
+    {
+      "clip": "SS_Mummy_Idle",
+      "key": "idle",
+      "id": 114261140628985,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Mummy_Run",
+      "key": "run",
+      "id": 98281812658447,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Mummy_Carry",
+      "key": "carry",
+      "id": 125391079220501,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Mummy_CarryRun",
+      "key": "carryRun",
+      "id": 124512331032213,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Mummy_Select",
+      "key": "select",
+      "id": 99022902422428,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Mummy_Ready",
+      "key": "ready",
+      "id": 85942625670096,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Mummy_TopKeepers",
+      "key": "topKeepers",
+      "id": 102795983598723,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Mummy_Mastery",
+      "key": "mastery",
+      "id": 112488148068165,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Mummy_TangleWrap",
+      "key": "wrap",
+      "id": 93456323214890,
+      "assetTypeId": 24,
+      "note": "IMPLEMENTED ability clip (tangle_wrap); plays on the twAt windup stamp"
+    }
+  ],
+  "animationsNote": "Uploaded under RolaWorks and verified with MarketplaceService:GetProductInfo (Creator.CreatorTargetId == 446344096, AssetTypeId 24) on 2026-10-17 (the Roblox text filter hashed some asset NAMES to ####; the ids are correct). Ids recorded in src/client/Presentation/Monsters/Mummy.luau (CLIP_IDS)."
 }

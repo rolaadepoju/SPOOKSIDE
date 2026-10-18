@@ -97,6 +97,17 @@ local definitions: { SkinDef } = {
 		status = "live",
 		featureFlag = "launchMonsterTest",
 	},
+	-- DEV-ONLY (Flags/DevTestGate `mummyTest`): the Mummy draft template, mounted by
+	-- production-test.project.json only.
+	{
+		id = "mummy_default",
+		monster = "mummy",
+		displayName = "The Unwound",
+		template = "SS_Mummy_Default_FBX",
+		starter = true,
+		status = "live",
+		featureFlag = "mummyTest",
+	},
 }
 
 local byId: { [string]: SkinDef } = {}

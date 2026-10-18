@@ -486,4 +486,46 @@ return {
 			Expect.truthy(table.find(DevLaunchMonsterProfile.monsters(), "gargoyle") ~= nil)
 		end)
 	end,
+
+	["Mummy is live-but-gated with its real Tangle Wrap, invisible with its gate closed"] = function()
+		local def = MonsterCatalog.get("mummy") :: MonsterCatalog.MonsterDef
+		Expect.equal(def.status, "live")
+		Expect.equal(def.devOnly, true)
+		Expect.equal(def.featureFlag, "mummyTest")
+		Expect.equal(def.starterAttack, "tangle_wrap")
+		Expect.equal(def.defaultSkin, "mummy_default")
+		Expect.equal(def.presentation.animationSet, "mummy")
+		Expect.equal(def.presentation.skinBody, "SS_Mummy_Default_Body")
+		local skin = SkinCatalog.get("mummy_default") :: SkinCatalog.SkinDef
+		Expect.equal(skin.template, "SS_Mummy_Default_FBX")
+		Expect.equal(skin.featureFlag, "mummyTest")
+		-- The ability is the implemented one, not a preview: its behavior and numbers are untouched.
+		local attack = AttackCatalog.get("tangle_wrap") :: AttackCatalog.AttackDef
+		Expect.equal(attack.behavior, "TangleWrap")
+		Expect.equal(attack.tunables.WINDUP, 0.25)
+		Expect.equal(attack.tunables.COOLDOWN, 8)
+		Expect.equal(#CatalogValidation.problems(), 0)
+		Expect.falsy(MonsterCatalog.isPlayable("mummy"), "closed")
+		Expect.equal(Loadout.defaultFor("mummy"), nil, "closed")
+		Expect.equal(#MonsterCatalog.playable(), 4)
+		DevTestGate.setMummyHeadlessOverride(true)
+		local ok, err = pcall(function()
+			Expect.truthy(MonsterCatalog.isPlayable("mummy"))
+			local default = Loadout.defaultFor("mummy") :: Loadout.Loadout
+			Expect.equal(default.attack, "tangle_wrap")
+			Expect.equal(default.skin, "mummy_default")
+			Expect.equal(PresentationRegistry.keyFor("mummy"), "mummy")
+			Expect.equal(
+				PresentationRegistry.templateFor("mummy", nil, nil),
+				"SS_Mummy_Default_FBX"
+			)
+			Expect.equal(DevTestGate.launchMonsterTest(), false, "separate gates")
+		end)
+		DevTestGate.setMummyHeadlessOverride(nil)
+		if not ok then
+			error(err, 0)
+		end
+		Expect.falsy(MonsterCatalog.isPlayable("mummy"), "closed again")
+		Expect.truthy(table.find(DevLaunchMonsterProfile.monsters(), "mummy") ~= nil)
+	end,
 }

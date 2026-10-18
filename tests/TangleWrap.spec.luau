@@ -197,11 +197,11 @@ return {
 		Expect.truthy(TangleWrap.front(DEF, 10) == 15, "the line never exceeds its range")
 	end,
 
-	["it is a gated, disabled, fail-closed entry: in no roster, loadout or flag"] = function()
+	["it is a gated, live-but-devOnly, fail-closed entry: in no roster, loadout or flag"] = function()
 		Expect.equal(DEF.featureFlag, "mummyTest")
 		Expect.equal(DEF.monster, "mummy")
 		local monster = MonsterCatalog.get("mummy") :: MonsterCatalog.MonsterDef
-		Expect.equal(monster.status, "disabled")
+		Expect.equal(monster.status, "live")
 		Expect.equal(monster.devOnly, true)
 		Expect.equal(monster.featureFlag, "mummyTest")
 		Expect.equal(monster.starterAttack, "tangle_wrap")

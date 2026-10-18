@@ -45,3 +45,20 @@ profiles without that clip behave exactly as before.
 
 Studio playback of the Patchwork clips and skin, the Select/Ready/TopKeepers/Mastery hooks in their presenters (only
 registered, as the Vampire's), and the carry pose against the pumpkin. Headless specs only.
+
+## Mummy (implemented ability)
+
+Tangle Wrap is real gameplay, so the Mummy is wired like the Vampire: `status = "live"`, `devOnly`, gate `mummyTest`
+(attribute `SS_MummyTest`, now set by `production-test.project.json` only). "live" is required: `playable()` needs live AND an open
+gate, and a "disabled" status would hide it even in production-test. `Presentation/Monsters/Mummy.luau` plays the TangleWrap clip
+when `twAt` (the windup end stamp) changes, so the clip's Release marker lands on the catalog WINDUP; a cancelled windup stops it.
+No gameplay number was changed.
+
+## Studio validation run (production-test)
+
+1. `rojo build production-test.project.json -o production-test.rbxlx`, open it in Studio, press Play (solo).
+2. Chat `/spk test-level5`, then `/spk test-launch-monsters` (grants Patchwork, Slime, Scarecrow, Gargoyle and the Mummy to the session profile).
+   Or buy each for 600 Coins: `/spk test-coins 3000`, then the Shop.
+3. Pick the monster in the Locker or Monster Select (a deliberate pick; hover only previews). Patchwork, Slime, Scarecrow and
+   Gargoyle: the attack key plays the DEV preview clip only. The Mummy: the attack key throws the real Tangle Wrap.
+4. Carry the pumpkin and move to see Carry and CarryRun.

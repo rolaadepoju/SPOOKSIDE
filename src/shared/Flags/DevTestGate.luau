@@ -31,9 +31,9 @@ DevTestGate.VAMPIRE_FLAG = "vampireTest"
 DevTestGate.VAMPIRE_ATTRIBUTE = "SS_VampireTest"
 DevTestGate.ENVIRONMENT_ATTRIBUTE = "SS_Environment"
 DevTestGate.PRIVATE_DEV = "private-dev"
--- The Mummy (stage 1, docs/art/mummy/mummy-review.md) has its OWN gate and its OWN opt-in
--- attribute. No project file sets `SS_MummyTest`, so the gate is closed in every place until the
--- owner opts a test place in by hand.
+-- The Mummy (docs/art/mummy/mummy-review.md) has its OWN gate and its OWN opt-in attribute (its
+-- Tangle Wrap is implemented gameplay, not a preview). Only production-test.project.json sets
+-- `SS_MummyTest`, so the gate is closed in every other place.
 DevTestGate.MUMMY_FLAG = "mummyTest"
 DevTestGate.MUMMY_ATTRIBUTE = "SS_MummyTest"
 -- The launch monsters being wired for the production-test place (Patchwork first, then Slime,
@@ -108,7 +108,20 @@ end
 -- Whether the Mummy test gate is open in THIS place: the Vampire's rule over the Mummy's own
 -- attribute. Fails closed (an unreadable engine, a live server, no attribute).
 local mummyCached: boolean? = nil
+local mummyOverride: boolean? = nil
+
+-- TEST SEAM (headless only, like setHeadlessOverride): honoured only when the engine cannot be read.
+function DevTestGate.setMummyHeadlessOverride(value: boolean?)
+	mummyOverride = value
+end
+
 function DevTestGate.mummyTest(): boolean
+	if mummyOverride ~= nil then
+		local _, engine = readRequest(DevTestGate.MUMMY_ATTRIBUTE)
+		if not engine then
+			return mummyOverride
+		end
+	end
 	local value = mummyCached
 	if value == nil then
 		local request = readRequest(DevTestGate.MUMMY_ATTRIBUTE)

@@ -42,11 +42,17 @@ DevLaunchMonsterProfile.REASONS = table.freeze({
 	notWritable = "this server does not own your profile",
 })
 
--- The catalog ids this command grants: every entry on the launch-monster gate.
+-- The catalog ids this command grants: every entry on the launch-monster gate, plus the Mummy
+-- (its own `mummyTest` gate; production-test opens both). Granting a monster whose own gate is
+-- closed is harmless: it stays invisible.
 function DevLaunchMonsterProfile.monsters(): { string }
 	local ids = {}
 	for _, def in MonsterCatalog.all() do
-		if def.devOnly == true and def.featureFlag == DevTestGate.LAUNCH_FLAG then
+		local flag = def.featureFlag
+		if
+			def.devOnly == true
+			and (flag == DevTestGate.LAUNCH_FLAG or flag == DevTestGate.MUMMY_FLAG)
+		then
 			table.insert(ids, def.id)
 		end
 	end

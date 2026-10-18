@@ -147,22 +147,28 @@ local definitions: { MonsterDef } = {
 		featureFlag = "vampireTest",
 		devOnly = true,
 	},
-	-- The Mummy, STAGE 1 (design, ability, blockout; docs/art/mummy/mummy-design.md). `disabled`
-	-- AND devOnly AND gated by `mummyTest`: it is in no roster, Locker, Monster Select, store or
-	-- loadout, even in a place that opens the gate. It exists so the attack can be simulated and
-	-- tested (Actor.attackOfBody resolves it). Stage 2 adds the skin, the presentation and flips
-	-- the status; there is no default skin or presentation yet.
+	-- The Mummy: Tangle Wrap is IMPLEMENTED gameplay (docs/art/mummy/mummy-design.md), so it is wired
+	-- like the Vampire: `live` + devOnly + gated by `mummyTest` (opt-in attribute SS_MummyTest, set
+	-- only by production-test.project.json). Status is "live" because the gate, not the status, keeps
+	-- it out: playable()/isPlayable() list a devOnly entry only while its gate is open, so it is in no
+	-- roster, Locker, Monster Select, store or loadout anywhere else (a "disabled" status would hide
+	-- it even in production-test).
 	{
 		id = "mummy",
 		displayName = "Mummy",
 		title = "The Unwound",
 		role = "Tagger / slower",
 		order = 4.6,
-		status = "disabled",
+		status = "live",
 		starterAttack = "tangle_wrap",
 		attacks = { "tangle_wrap" },
+		defaultSkin = "mummy_default",
 		masteryTrack = "mummy",
-		presentation = {},
+		presentation = {
+			animationSet = "mummy",
+			skinBody = "SS_Mummy_Default_Body",
+			carrierGlow = 0.8,
+		},
 		featureFlag = "mummyTest",
 		devOnly = true,
 	},

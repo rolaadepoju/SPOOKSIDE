@@ -499,10 +499,10 @@ for (const name of DENSE) {
 	for (const name of projects) {
 		const text = readFileSync(join(root, name), "utf8");
 		const draft =
-			text.includes("skins_draft") || text.includes("SS_VampireTest") || text.includes("SS_LaunchMonsterTest");
+			text.includes("skins_draft") || text.includes("SS_VampireTest") || text.includes("SS_LaunchMonsterTest") || text.includes("SS_MummyTest");
 		if (name === "production-test.project.json") {
-			if (!(text.includes("skins_draft") && text.includes("SS_VampireTest") && text.includes("SS_LaunchMonsterTest"))) {
-				fail(name, "must mount assets/skins_draft and set the SS_VampireTest and SS_LaunchMonsterTest attributes (the DEV test place)");
+			if (!(text.includes("skins_draft") && text.includes("SS_VampireTest") && text.includes("SS_LaunchMonsterTest") && text.includes("SS_MummyTest"))) {
+				fail(name, "must mount assets/skins_draft and set the SS_VampireTest, SS_LaunchMonsterTest and SS_MummyTest attributes (the DEV test place)");
 			}
 		} else if (draft) {
 			fail(name, "must not mount assets/skins_draft or set SS_VampireTest / SS_LaunchMonsterTest: the Vampire and the launch monsters are test-place-only until the owner approves");

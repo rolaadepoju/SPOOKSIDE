@@ -15,7 +15,8 @@
     "ReplicatedStorage": {
       "$attributes": {
         "SS_VampireTest": true,
-        "SS_LaunchMonsterTest": true
+        "SS_LaunchMonsterTest": true,
+        "SS_MummyTest": true
       },
       "Shared": {
         "$path": "src/shared"
@@ -42,6 +43,9 @@
         },
         "SS_Gargoyle_Default_FBX": {
           "$path": "assets/skins_draft/SS_Gargoyle_Default.rbxmx"
+        },
+        "SS_Mummy_Default_FBX": {
+          "$path": "assets/skins_draft/SS_Mummy_Default.rbxmx"
         }
       },
       "ObjectiveArt": {
