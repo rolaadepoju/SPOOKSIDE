@@ -6,7 +6,6 @@
 -- the queue once the server unlocks it, its eligibility checklist until then (Hub/RankedPanel).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TextChatService = game:GetService("TextChatService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MonsterCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("MonsterCatalog"))
@@ -21,6 +20,7 @@ local StoreView = require(UX:WaitForChild("StoreView"))
 local UI = script.Parent.Parent.Parent
 local Theme = require(UI.Theme)
 local Kit = require(UI.Kit)
+local ChatShade = require(UI.ChatShade)
 local Session = require(UI.Session)
 local Ink = UI:WaitForChild("Ink")
 local Shapes = require(Ink.Shapes)
@@ -54,28 +54,22 @@ local context: Context
 
 -- The Roblox chat window spreads over the left of the screen on hover and takes clicks meant for a
 -- book (live check 2026-10-18: CREATE in the Custom book opened chat instead). While a book is open
--- the window is hidden; closing the book restores it exactly once (ShopV2 does the same).
-local restoreChat: (() -> ())? = nil
+-- the window is hidden; closing the book releases its hold once (UI/ChatShade counts the holds, so
+-- the shop's late close never shows chat over the Locker that replaced it).
+local releaseChat: (() -> ())? = nil
 
 local function hideChat()
-	if restoreChat then
+	if releaseChat then
 		return
 	end
-	local config = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
-	if not config or not config.Enabled then
-		return
-	end
-	config.Enabled = false
-	restoreChat = function()
-		config.Enabled = true
-	end
+	releaseChat = ChatShade.hold()
 end
 
 local function showChat()
-	local restore = restoreChat
-	restoreChat = nil
-	if restore then
-		restore()
+	local release = releaseChat
+	releaseChat = nil
+	if release then
+		release()
 	end
 end
 

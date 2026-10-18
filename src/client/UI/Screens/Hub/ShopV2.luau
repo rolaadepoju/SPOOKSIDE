@@ -52,7 +52,6 @@ local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
-local TextChatService = game:GetService("TextChatService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local UX = Shared:WaitForChild("UX")
@@ -67,6 +66,7 @@ local DevTestGate = require(Shared:WaitForChild("Flags"):WaitForChild("DevTestGa
 local UI = script.Parent.Parent.Parent
 local Theme = require(UI.Theme)
 local Kit = require(UI.Kit)
+local ChatShade = require(UI.ChatShade)
 local Session = require(UI.Session)
 local Ink = UI:WaitForChild("Ink")
 local Shapes = require(Ink.Shapes)
@@ -130,7 +130,7 @@ local function place(object: GuiObject, rect: UiLayout.Rect)
 end
 
 -- The Roblox chat window fades in over the top-left on hover and covered the category rail (Studio
--- review): while the full-screen shop is open it is hidden, then restored exactly once.
+-- review): the full-screen shop holds UI/ChatShade while it is open and releases it once.
 -- The Roblox player list lives in the top-right corner, over the close seal: even collapsed it
 -- took the click, so a mouse player could not leave the shop (live private-dev check 2026-10-18).
 -- Core UI draws ABOVE every game ScreenGui and takes the click wherever it sits, so while the
@@ -234,21 +234,6 @@ local function devClickProbe(): () -> ()
 	end
 end
 
-local function hideChatWindow(): () -> ()
-	local config = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
-	if not config or not config.Enabled then
-		return function() end
-	end
-	config.Enabled = false
-	local restored = false
-	return function()
-		if not restored then
-			restored = true
-			config.Enabled = true
-		end
-	end
-end
-
 -- Opens the shop over `root` (the Hub canvas). `state` is the Hub view; `onClose` runs on the close
 -- seal (Books returns to the Locker). `hooks` are the purchase flow's (Books supplies them).
 function ShopV2.open(
@@ -263,7 +248,7 @@ function ShopV2.open(
 	local reduced = Motion.reduced()
 	local first = Kit.canvas(root)
 
-	local restoreChat = hideChatWindow()
+	local restoreChat = ChatShade.hold()
 	local restoreCoreGui = hideCoreGui()
 	local stopProbe = devClickProbe()
 	local holder = Instance.new("Frame")
