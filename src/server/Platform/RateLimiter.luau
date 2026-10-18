@@ -26,6 +26,7 @@ RateLimiter.DEFAULT_POLICIES = table.freeze({
 	queue = table.freeze({ burst = 6, perMinute = 20 }),
 	customCreate = table.freeze({ burst = 2, perMinute = 4 }),
 	customJoin = table.freeze({ burst = 5, perMinute = 10 }),
+	customLobby = table.freeze({ burst = 8, perMinute = 40 }), -- the host's settings and START
 	promo = table.freeze({ burst = 3, perMinute = 5 }),
 	reward = table.freeze({ burst = 12, perMinute = 40 }),
 	query = table.freeze({ burst = 15, perMinute = 90 }),

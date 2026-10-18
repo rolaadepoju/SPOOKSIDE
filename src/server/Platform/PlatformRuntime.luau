@@ -17,6 +17,7 @@ local RankedSeasonRollover = require(Shared.Seasons.RankedSeasonRollover)
 local ArrivalRouter = require(script.Parent.ArrivalRouter)
 local BeginnerRuntime = require(script.Parent.BeginnerRuntime)
 local CasualStore = require(script.Parent.CasualStore)
+local CustomLobbyHost = require(script.Parent.CustomLobbyHost)
 local CustomStore = require(script.Parent.CustomStore)
 local MatchAdmission = require(script.Parent.MatchAdmission)
 local MatchDirectory = require(script.Parent.MatchDirectory)
@@ -133,7 +134,9 @@ function PlatformRuntime.matchHeartbeat(server: Server)
 	local ctx = server.ctx
 	local now = ctx.clock.now()
 	local entry = match.entry
+	-- A Custom lobby everyone left before its start is closed too (its code retires at once).
 	local closed = match.phase == "Closed"
+		or (match.custom ~= nil and match.custom.state == "closed")
 	local players = MatchAdmission.count(match)
 	-- Throttle: write when something visible changed, or when the record is due a refresh.
 	local signature = match.phase .. "|" .. players .. "|" .. tostring(match.joinInProgress)
@@ -281,6 +284,10 @@ function PlatformRuntime.tick(server: Server)
 		BeginnerRuntime.tick(server)
 	elseif server.role == "Match" then
 		StagingPublisher.tickMatch(server)
+		local lobby = server.match and server.match.custom
+		if lobby then
+			CustomLobbyHost.tick(ctx, lobby, server.live)
+		end
 	end
 	PlatformRuntime.pollAssignments(server)
 	for _, userId in ctx.players.list() do

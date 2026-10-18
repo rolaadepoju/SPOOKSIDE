@@ -16,13 +16,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local CustomGameCode = require(Shared.CustomGames.CustomGameCode)
-local CustomGameConfig = require(Shared.CustomGames.CustomGameConfig)
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local PlayerRouting = require(Shared.Routing.PlayerRouting)
 local RankedEligibility = require(Shared.Routing.RankedEligibility)
 local YardFlow = require(Shared.Maps.Yard.YardFlow)
 local CasualStore = require(script.Parent.Parent.CasualStore)
+local CustomHandlers = require(script.Parent.CustomHandlers)
 local CustomStore = require(script.Parent.Parent.CustomStore)
 local PartyTravel = require(script.Parent.Parent.PartyTravel)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
@@ -377,23 +377,10 @@ function MatchHandlers.routes(): { [string]: any }
 			roles = { "Hub" },
 			flag = "customs",
 			blockedInMaintenance = true,
+			-- Validate, reserve, claim a code and send the host to their lobby
+			-- (Handlers/CustomHandlers). Only the human code and the public view come back.
 			handler = function(server: Server, userId: number, payload)
-				local config = CustomGameConfig.parse(payload.config, userId)
-				if not config then
-					return ErrorCodes.fail("CUSTOM_CONFIG_INVALID")
-				end
-				local created = CustomStore.create(server.ctx, config, server.live, server.random)
-				if not created.ok then
-					return fail("custom", created.reason)
-				end
-				server.ctx.analytics.emit("custom_created", {
-					userId = userId,
-					mode = config.modeId,
-					map = config.mapId,
-					maxPlayers = config.maxPlayers,
-				})
-				-- Only the human code and the public view: never the access code.
-				return ErrorCodes.ok({ code = created.code, custom = created.view })
+				return CustomHandlers.create(server, userId, payload)
 			end,
 		},
 		["custom.join"] = {
