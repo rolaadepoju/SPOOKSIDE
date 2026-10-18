@@ -42,6 +42,10 @@ export type Environment = {
 
 local PurchaseEntitlements = {}
 
+-- Purchases already counted by analytics, per server context (weak): a save that failed and was
+-- re-delivered is counted once, when it is finally acknowledged, and never again after that.
+local counted: { [any]: { [string]: boolean } } = setmetatable({}, { __mode = "k" }) :: any
+
 function PurchaseEntitlements.key(purchaseId: string): string
 	return "purchase:" .. purchaseId
 end
@@ -96,6 +100,7 @@ function PurchaseEntitlements.process(
 	end
 	local key = PurchaseEntitlements.key(purchaseId)
 	local reason: string? = nil
+
 	if not RewardLedger.has(profile, key) then
 		local ok = ctx.profiles.update(receipt.PlayerId, function(p)
 			if product.kind == "battlePassPremium" then
@@ -131,11 +136,20 @@ function PurchaseEntitlements.process(
 	if not ctx.profiles.commit(receipt.PlayerId) then
 		return "notProcessed", "saveFailed"
 	end
-	-- Analytics is reported AFTER the decision is final and can never change it.
-	pcall(ctx.analytics.emit, "purchase_granted", {
-		userId = receipt.PlayerId,
-		productKind = product.kind,
-	})
+	-- Analytics is reported AFTER the decision is final and can never change it, and once per
+	-- purchase: a re-delivery of an already granted receipt is re-acknowledged, not re-counted.
+	local book = counted[ctx]
+	if not book then
+		book = {}
+		counted[ctx] = book
+	end
+	if not book[purchaseId] then
+		book[purchaseId] = true
+		pcall(ctx.analytics.emit, "purchase_granted", {
+			userId = receipt.PlayerId,
+			productKind = product.kind,
+		})
+	end
 	return "granted", nil
 end
 

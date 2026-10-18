@@ -126,16 +126,21 @@ function StoreHandlers.catalog(server: Server, userId: number): ErrorCodes.Resul
 	view.items = visible(view.items)
 	-- Premium (Robux) cosmetics: the product id for THIS universe, only where one is configured and
 	-- the item may sell (ReceiptRouter.cosmeticProducts: FINAL art, ROBUX, receipts on). 0 = not
-	-- for sale here; the shop then shows no price and no BUY.
+	-- for sale here; the shop then shows no price and no BUY ("Coming soon"). An item the player
+	-- already OWNS is offered no product at all: it cannot be sold to them twice. `env` may inject
+	-- the id lookup (specs).
 	local productOf: { [string]: number } = {}
-	for productId, product in ReceiptRouter.cosmeticProducts(server.live.flags, catalogOf(server)) do
+	local idOf = (server.env :: any).cosmeticProductIdOf
+	for productId, product in
+		ReceiptRouter.cosmeticProducts(server.live.flags, catalogOf(server), idOf)
+	do
 		local ids: { string } = product.cosmetics or {}
 		for _, id in ids do
 			productOf[id] = productId
 		end
 	end
 	for _, item in view.items do
-		item.robuxProductId = productOf[item.id] or 0
+		item.robuxProductId = if item.owned == true then 0 else productOf[item.id] or 0
 	end
 	-- The crate section: a restricted player gets no odds and no crate, only direct purchase.
 	local restricted = server.ctx.policy.paidRandomRestricted(userId)
