@@ -34,7 +34,7 @@ Categories: **P0** active P0 (this pass) · **PRE** pre-launch required · **NEA
 | Settings | P0 | ST-01, M-ST |
 | Ranked locked / eligibility | P0 | RK-00 |
 | Ranked queue, found, travel, results, promotion/demotion | NEAR (only if Ranked launches publicly) | spec only |
-| Custom create/join/lobby | FUT | spec only |
+| Custom create/join/lobby | NEAR | runtime built on Ink primitives (no Figma frame yet): Hub/CustomPanel, Match/CustomLobbyScreen, see docs/modes/CUSTOM_MATCHES.md |
 | Shop landing / shelf / catalog / detail / bundle | FUT | product card only |
 | Battle Pass / seasonal track | CON | no (not designed by choice) |
 | Party chip / party panel | NEAR | no |
@@ -53,7 +53,7 @@ Categories: **P0** active P0 (this pass) · **PRE** pre-launch required · **NEA
 | Server unavailable / content unavailable / coming soon | PRE | NOTIF, overlays |
 | Leave match? · Reset settings? · Leave Ranked queue? | PRE | NOTIF |
 | Purchase confirmation / pending / success / failure | FUT | states in shop doc |
-| Custom code invalid / full / closed | FUT | copy only |
+| Custom code invalid / full / closed | NEAR | copy in UX/CustomView |
 | Ranked unavailable | NEAR | NOTIF |
 
 ## Components, cards, badges, notifications
