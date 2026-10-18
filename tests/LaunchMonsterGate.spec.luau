@@ -372,4 +372,42 @@ return {
 			Expect.truthy(entry.id ~= "patchwork", "the gated monster is not in the roster view")
 		end
 	end,
+
+	["Slime is gated catalog data with a no-gameplay preview ability"] = function()
+		local def = MonsterCatalog.get("slime") :: MonsterCatalog.MonsterDef
+		Expect.equal(def.title, "The Drippy Menace")
+		Expect.equal(def.featureFlag, LAUNCH)
+		Expect.equal(def.devOnly, true)
+		Expect.equal(def.starterAttack, "sludge_slide_preview")
+		Expect.equal(def.presentation.animationSet, "slime")
+		Expect.equal(def.presentation.skinBody, "SS_Slime_Default_Body")
+		local skin = SkinCatalog.get("slime_default") :: SkinCatalog.SkinDef
+		Expect.equal(skin.template, "SS_Slime_Default_FBX")
+		Expect.equal(skin.featureFlag, LAUNCH)
+		local attack = AttackCatalog.get("sludge_slide_preview") :: AttackCatalog.AttackDef
+		Expect.equal(attack.behavior, "AnimationPreview")
+		Expect.equal(attack.featureFlag, LAUNCH)
+		local count = 0
+		for name, value in attack.tunables do
+			count += 1
+			Expect.equal(name, "COOLDOWN")
+			Expect.equal(value, 0)
+		end
+		Expect.equal(count, 1)
+		Expect.equal(#CatalogValidation.problems(), 0)
+		Expect.falsy(MonsterCatalog.isPlayable("slime"), "closed")
+		Expect.equal(Loadout.defaultFor("slime"), nil, "closed")
+		gateOpen(function()
+			Expect.truthy(MonsterCatalog.isPlayable("slime"))
+			local default = Loadout.defaultFor("slime") :: Loadout.Loadout
+			Expect.equal(default.attack, "sludge_slide_preview")
+			Expect.equal(default.skin, "slime_default")
+			Expect.equal(PresentationRegistry.keyFor("slime"), "slime")
+			Expect.equal(
+				PresentationRegistry.templateFor("slime", nil, nil),
+				"SS_Slime_Default_FBX"
+			)
+			Expect.truthy(table.find(DevLaunchMonsterProfile.monsters(), "slime") ~= nil)
+		end)
+	end,
 }

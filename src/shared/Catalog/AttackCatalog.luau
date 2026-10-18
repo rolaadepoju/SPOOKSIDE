@@ -191,6 +191,21 @@ local definitions: { AttackDef } = {
 		status = "live",
 		featureFlag = "launchMonsterTest",
 	},
+	-- DEV / ANIMATION PREVIEW (same rules as static_slam_preview): Sludge Slide is PROPOSED, NOT
+	-- implemented; this row plays the preview clip and does nothing else.
+	{
+		id = "sludge_slide_preview",
+		displayName = "Sludge Slide (preview)",
+		description = "DEV ANIMATION PREVIEW: plays the slide clip. No movement, no trail, no cooldown yet.",
+		monster = "slime",
+		behavior = "AnimationPreview",
+		tunables = { COOLDOWN = 0 },
+		carrier = "normal",
+		unlock = STARTER,
+		trial = false,
+		status = "live",
+		featureFlag = "launchMonsterTest",
+	},
 }
 
 local byId: { [string]: AttackDef } = {}

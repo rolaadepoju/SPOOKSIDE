@@ -70,6 +70,15 @@ local definitions: { SkinDef } = {
 		status = "live",
 		featureFlag = "launchMonsterTest",
 	},
+	{
+		id = "slime_default",
+		monster = "slime",
+		displayName = "The Drippy Menace",
+		template = "SS_Slime_Default_FBX",
+		starter = true,
+		status = "live",
+		featureFlag = "launchMonsterTest",
+	},
 }
 
 local byId: { [string]: SkinDef } = {}

@@ -180,22 +180,27 @@ return {
 		end
 	),
 
-	["a purchase persists across a save and reload and cannot be repeated"] = function()
-		local hub, profile = platform(1200, 5)
-		Expect.truthy(
-			hub.request(1, "store.buyMonster", { requestId = "r1", monsterId = "slime" }).ok
-		)
-		Expect.truthy(hub.ctx.profiles.commits >= 1, "saved before the answer")
-		local reloaded: any = ProfileMigrations.load(profile).profile
-		Expect.truthy(reloaded.Inventory.Monsters.slime)
-		Expect.equal(reloaded.Wallet.Coins, 600)
-		Expect.equal(LaunchStore.buyMonster(reloaded, CATALOG, "r2", "slime", 9).reason, "OWNED")
-		-- The old request id still replays after the reload.
-		local replay = LaunchStore.buyMonster(reloaded, CATALOG, "r1", "slime", 9)
-		Expect.truthy(replay.ok)
-		Expect.truthy(replay.replay)
-		Expect.equal(reloaded.Wallet.Coins, 600)
-	end,
+	["a purchase persists across a save and reload and cannot be repeated"] = withLaunchGate(
+		function()
+			local hub, profile = platform(1200, 5)
+			Expect.truthy(
+				hub.request(1, "store.buyMonster", { requestId = "r1", monsterId = "slime" }).ok
+			)
+			Expect.truthy(hub.ctx.profiles.commits >= 1, "saved before the answer")
+			local reloaded: any = ProfileMigrations.load(profile).profile
+			Expect.truthy(reloaded.Inventory.Monsters.slime)
+			Expect.equal(reloaded.Wallet.Coins, 600)
+			Expect.equal(
+				LaunchStore.buyMonster(reloaded, CATALOG, "r2", "slime", 9).reason,
+				"OWNED"
+			)
+			-- The old request id still replays after the reload.
+			local replay = LaunchStore.buyMonster(reloaded, CATALOG, "r1", "slime", 9)
+			Expect.truthy(replay.ok)
+			Expect.truthy(replay.replay)
+			Expect.equal(reloaded.Wallet.Coins, 600)
+		end
+	),
 
 	["a failed save is never acknowledged, and retrying the same request id does not double charge"] = withLaunchGate(
 		function()
