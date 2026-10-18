@@ -506,11 +506,13 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 		end
 	end
 
-	local function setTray(on: boolean, heroId: string?)
+	local function setTray(on: boolean, heroId: string?, hidden: { [string]: boolean }?)
 		trayModel.Parent = if on then world else nil
 		for id, mini in minis do
-			-- The hero pack stands on the pad; its mini returns to the tray when it leaves.
-			mini.Parent = if on and id ~= heroId then world else nil
+			-- The hero pack stands on the pad; its mini returns to the tray when it leaves. A pack not
+			-- for sale in this universe (ShopSceneView.hiddenPacks) is not on the tray at all.
+			local forSale = not (hidden and hidden[id] == true)
+			mini.Parent = if on and forSale and id ~= heroId then world else nil
 		end
 		if not on then
 			ring.Parent = nil
@@ -752,7 +754,7 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 		if not isFigure(next) then
 			removeFigure()
 		end
-		setTray(next.tray, if next.kind == "pack" then next.packId else nil)
+		setTray(next.tray, if next.kind == "pack" then next.packId else nil, next.hidden)
 		local old = hero
 		if next.kind == "pack" and next.packId then
 			if old and old.id == next.packId then

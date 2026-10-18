@@ -31,6 +31,14 @@ local function request(name: string?, attribute: boolean, devStore: boolean?, st
 	}
 end
 
+-- A live config with the three store flags switched OFF (the live kill switch), the state the dev
+-- switch exists to override.
+local function darkConfig(): LiveConfig.Config
+	return (
+		LiveConfig.resolve({ storePreview = false, launchStore = false, launchReceipts = false })
+	)
+end
+
 local function launchFlagsOn(config: LiveConfig.Config): boolean
 	return config.flags.storePreview == true
 		and config.flags.launchStore == true
@@ -57,7 +65,7 @@ end
 
 return {
 	["the dev switch can never enable outside the private dev universe or an environment-less Studio"] = function()
-		local config = LiveConfig.default()
+		local config = darkConfig()
 		-- Production, any other name, a live unconfigured universe: ignored, whatever is asked.
 		for _, name in { "production", "staging", "" } do
 			for _, studio in { true, false } do
@@ -71,14 +79,14 @@ return {
 		-- Nothing asked for: off even where it is allowed.
 		Expect.falsy(launchFlagsOn(DevStoreSwitch.apply(config, request("private-dev", false))))
 		Expect.falsy(launchFlagsOn(DevStoreSwitch.apply(config, request(nil, false, nil, true))))
-		-- The code defaults stay OFF.
-		Expect.equal(FeatureFlags.DEFAULTS.launchStore, false)
-		Expect.equal(FeatureFlags.DEFAULTS.launchReceipts, false)
-		Expect.equal(FeatureFlags.DEFAULTS.storePreview, false)
+		-- The launch build's code defaults are ON (the live config is the kill switch).
+		Expect.equal(FeatureFlags.DEFAULTS.launchStore, true)
+		Expect.equal(FeatureFlags.DEFAULTS.launchReceipts, true)
+		Expect.equal(FeatureFlags.DEFAULTS.storePreview, true)
 	end,
 
 	["the dev switch turns the three flags on in the private dev universe and in environment-less Studio"] = function()
-		local config = LiveConfig.default()
+		local config = darkConfig()
 		Expect.truthy(
 			launchFlagsOn(DevStoreSwitch.apply(config, request("private-dev", true, nil, false)))
 		)
@@ -109,10 +117,10 @@ return {
 		local dev = PlaceDirectory.environmentFor(PlaceConfig, 10770745836) :: any
 		Expect.equal(dev.devStore, false)
 		-- The receipt bind reads the switched flags (PlatformSystem binds from server.live.flags).
-		local on = DevStoreSwitch.apply(LiveConfig.default(), request("private-dev", false, true))
+		local on = DevStoreSwitch.apply(darkConfig(), request("private-dev", false, true))
 		local launch = ReceiptRouter.launchProducts(on.flags)
 		Expect.truthy(ReceiptRouter.shouldBind({ products = {} } :: any, launch))
-		local off = LiveConfig.default()
+		local off = darkConfig()
 		Expect.falsy(
 			ReceiptRouter.shouldBind(
 				{ products = {} } :: any,
@@ -123,10 +131,10 @@ return {
 
 	["the Hub view offers the Coins tab only while launchStore AND launchReceipts are on"] = function()
 		local cases = {
-			{ flags = {}, coins = false },
-			{ flags = { storePreview = true }, coins = false },
-			{ flags = { storePreview = true, launchStore = true }, coins = false },
-			{ flags = { storePreview = true, launchReceipts = true }, coins = false },
+			{ flags = {}, coins = true }, -- the launch defaults (ON)
+			{ flags = { launchStore = false, launchReceipts = false }, coins = false },
+			{ flags = { storePreview = true, launchReceipts = false }, coins = false },
+			{ flags = { storePreview = true, launchStore = false }, coins = false },
 			{
 				flags = { storePreview = true, launchStore = true, launchReceipts = true },
 				coins = true,
@@ -190,7 +198,7 @@ return {
 		Expect.equal(#ctx.push.sent, before)
 	end,
 
-	["the five tiles come from CoinPacks with the right numbers and the value note on VAULT"] = function()
+	["the five tiles come from CoinPacks with the right numbers and the computed labels"] = function()
 		local tiles = CoinShopView.tiles()
 		Expect.equal(#tiles, 5)
 		Expect.equal(#CoinPacks.PACKS, 5)
@@ -210,7 +218,11 @@ return {
 			Expect.equal(tile.robux, pack.robux)
 			Expect.equal(tile.productId, pack.productId, "the id is read from CoinPacks")
 			Expect.truthy(tile.productId > 0)
-			Expect.equal(tile.note, if tile.id == "VAULT" then "Best value" else nil, tile.id)
+			local label = if tile.id == "VAULT"
+				then "Best value"
+				elseif tile.id == "HAUL" then "Roster value"
+				else nil
+			Expect.equal(tile.note, label, tile.id)
 		end
 		Expect.equal(tiles[1].coinsText, "300 Coins")
 		Expect.equal(tiles[5].coinsText, "8,000 Coins")

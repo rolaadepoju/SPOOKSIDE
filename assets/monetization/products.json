@@ -1,50 +1,80 @@
 {
-  "schema": "spookside-monetization-manifest-v1",
-  "note": "Canonical record of every Roblox monetization entry. Runtime reads ids only from src/shared/Economy/CoinPacks.luau (Coin products); keep both in sync. No Robux has been spent on any test purchase.",
+  "schema": "spookside-monetization-manifest-v2",
+  "note": "Canonical record of every Roblox monetization entry, per universe. Runtime reads ids ONLY from src/shared/Economy/ProductIds.luau (per universe); names, Coins and Robux come from src/shared/Economy/CoinPacks.luau and src/shared/Catalog/LaunchCatalog.luau. Keep this file in sync with ProductIds. productId 0 = not created in that universe (the item is hidden there and receipts for it are never granted). No Robux has been spent on any test purchase.",
   "owner": { "name": "RolaWorks", "groupId": 446344096 },
-  "experience": { "name": "SPOOKSIDE DEV - Platform Test", "universeId": 10770745836, "visibility": "private" },
+  "environments": {
+    "private-dev": {
+      "experience": { "name": "SPOOKSIDE DEV - Platform Test", "universeId": 10770745836, "visibility": "private" },
+      "productIds": {
+        "CoinPacks.POCKET": 3718880151,
+        "CoinPacks.POUCH": 3718880279,
+        "CoinPacks.STASH": 3718880384,
+        "CoinPacks.HAUL": 3718880495,
+        "CoinPacks.VAULT": 3718880623,
+        "Cosmetics.vampire_skin_premium": 0
+      },
+      "created": "2026-10-16",
+      "testStatus": "specs only; no live receipt yet"
+    },
+    "production": {
+      "experience": { "name": "SPOOKSIDE", "universeId": 10771775715, "visibility": "private until the owner approves release" },
+      "productIds": {
+        "CoinPacks.POCKET": 3719636832,
+        "CoinPacks.POUCH": 3719637086,
+        "CoinPacks.STASH": 3719637302,
+        "CoinPacks.HAUL": 3719637499,
+        "CoinPacks.VAULT": 3719637643,
+        "Cosmetics.vampire_skin_premium": 0
+      },
+      "created": "2026-10-18 (Coin packs, by the lead; Managed Pricing off, no icon yet). Curtain Call not created.",
+      "testStatus": "no purchase made; ids pasted from the lead's Creator Hub report"
+    }
+  },
   "developerProducts": [
     {
       "configKey": "CoinPacks.POCKET", "displayName": "Pocket of Coins", "type": "DeveloperProduct",
-      "productId": 3718880151, "robux": 49, "coins": 300, "coinsPerRobux": 6.12,
+      "robux": 49, "coins": 300, "coinsPerRobux": 6.12, "labels": [],
       "managedPricing": false, "icon": "assets/ui/rewards/reward_coin_hero.png",
-      "created": "2026-10-16", "implementation": "ReceiptRouter + Meta/CoinPackReceipts, flag launchReceipts (OFF)",
-      "testStatus": "specs only; no live receipt yet"
+      "implementation": "ReceiptRouter + Meta/CoinPackReceipts, flag launchReceipts (ON for launch)"
     },
     {
       "configKey": "CoinPacks.POUCH", "displayName": "Pouch of Coins", "type": "DeveloperProduct",
-      "productId": 3718880279, "robux": 99, "coins": 650, "coinsPerRobux": 6.57,
+      "robux": 99, "coins": 650, "coinsPerRobux": 6.57, "labels": [],
       "managedPricing": false, "icon": "assets/ui/rewards/reward_coin_hero.png",
-      "created": "2026-10-16", "implementation": "ReceiptRouter + Meta/CoinPackReceipts, flag launchReceipts (OFF)",
-      "testStatus": "specs only; no live receipt yet"
+      "implementation": "ReceiptRouter + Meta/CoinPackReceipts, flag launchReceipts (ON for launch)"
     },
     {
       "configKey": "CoinPacks.STASH", "displayName": "Stash of Coins", "type": "DeveloperProduct",
-      "productId": 3718880384, "robux": 249, "coins": 1750, "coinsPerRobux": 7.03,
+      "robux": 249, "coins": 1750, "coinsPerRobux": 7.03, "labels": [],
       "managedPricing": false, "icon": "assets/ui/rewards/reward_coin_hero.png",
-      "created": "2026-10-16", "implementation": "ReceiptRouter + Meta/CoinPackReceipts, flag launchReceipts (OFF)",
-      "testStatus": "specs only; no live receipt yet"
+      "implementation": "ReceiptRouter + Meta/CoinPackReceipts, flag launchReceipts (ON for launch)"
     },
     {
       "configKey": "CoinPacks.HAUL", "displayName": "Haul of Coins", "type": "DeveloperProduct",
-      "productId": 3718880495, "robux": 499, "coins": 3750, "coinsPerRobux": 7.52,
+      "robux": 499, "coins": 3750, "coinsPerRobux": 7.52, "labels": ["Roster value"],
       "managedPricing": false, "icon": "assets/ui/rewards/reward_coin_hero.png",
-      "created": "2026-10-16", "implementation": "ReceiptRouter + Meta/CoinPackReceipts, flag launchReceipts (OFF)",
-      "testStatus": "specs only; no live receipt yet"
+      "implementation": "ReceiptRouter + Meta/CoinPackReceipts, flag launchReceipts (ON for launch)"
     },
     {
       "configKey": "CoinPacks.VAULT", "displayName": "Vault of Coins", "type": "DeveloperProduct",
-      "productId": 3718880623, "robux": 999, "coins": 8000, "coinsPerRobux": 8.01,
+      "robux": 999, "coins": 8000, "coinsPerRobux": 8.01, "labels": ["Best value"],
       "managedPricing": false, "icon": "assets/ui/rewards/reward_coin_hero.png",
-      "created": "2026-10-16", "implementation": "ReceiptRouter + Meta/CoinPackReceipts, flag launchReceipts (OFF)",
-      "testStatus": "specs only; no live receipt yet"
+      "implementation": "ReceiptRouter + Meta/CoinPackReceipts, flag launchReceipts (ON for launch)"
+    },
+    {
+      "configKey": "Cosmetics.vampire_skin_premium", "displayName": "Curtain Call (Vampire skin)", "type": "DeveloperProduct",
+      "robux": 399, "coins": null, "labels": [],
+      "managedPricing": false, "art": "FINAL (uploaded under RolaWorks)",
+      "implementation": "ReceiptRouter.cosmeticProducts -> PurchaseEntitlements (kind cosmetics), flag launchReceipts; hidden while the id is 0 and while the Vampire's DEV gate is closed"
     }
   ],
   "ladderChecks": {
     "valueNeverDecreases": true,
     "cheapestTo3600Coins": { "robux": 499, "route": "1 x HAUL" },
-    "cheapestTo600Coins": { "robux": 98, "route": "2 x POCKET" }
+    "cheapestTo600Coins": { "robux": 98, "route": "2 x POCKET" },
+    "labelsComputedBy": "src/shared/UX/CoinShopView.luau (labels); locked by tests/LaunchMonetization.spec.luau",
+    "mostPopular": "none: no purchase data exists yet"
   },
   "gamePasses": [],
-  "gamePassNote": "None created: no candidate (Monster Wardrobe, Afterparty Pack, Emote Pack, Profile Deluxe, Founder's Pack) has implemented content yet."
+  "gamePassNote": "None created: no candidate (Monster Wardrobe, Afterparty Pack, Emote Pack, Profile Deluxe, Founder's Pack) has implemented content yet. See docs/design/FOUNDER_OFFER_DECISION.md."
 }

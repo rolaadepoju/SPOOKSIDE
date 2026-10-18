@@ -98,6 +98,7 @@ local CODES = {
 	"MASTERY_NOT_EARNED",
 	"RANDOM_ITEMS_RESTRICTED", -- paid random items are off for this player: buy items directly
 	"CRATE_NOTHING_TO_ROLL", -- every crate item is already owned; nothing is charged
+	"CRATE_ODDS_CHANGED", -- the odds shown are stale; nothing is charged, the odds are re-shown
 	-- Moderation
 	"REPORT_INVALID",
 	-- Player feedback (Platform/FeedbackPolicy)
@@ -252,6 +253,7 @@ MAP.store = {
 	INVALID = "REQUEST_INVALID",
 	RANDOM_ITEMS_RESTRICTED = "RANDOM_ITEMS_RESTRICTED",
 	NOTHING_TO_ROLL = "CRATE_NOTHING_TO_ROLL",
+	ODDS_CHANGED = "CRATE_ODDS_CHANGED",
 }
 MAP.emote = {
 	UNKNOWN_ITEM = "COSMETIC_INVALID",

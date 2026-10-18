@@ -18,9 +18,12 @@
 --   * an unknown product id is "notProcessed" (it is not ours to acknowledge);
 --   * a re-delivered receipt (same PurchaseId) never pays twice, and is re-acknowledged only once
 --     the earlier grant is saved;
---   * the launch pack path is bound ONLY when the `launchReceipts` flag is on (default OFF) and a
---     pack has a real productId. With the flag off (production, today) nothing is bound and
---     nothing calls MarketplaceService; Platform/DevStoreSwitch turns it on in private dev only;
+--   * the launch pack path is bound ONLY when the `launchReceipts` flag is on (ON for launch; the
+--     live config can switch it off) and a pack has a real productId FOR THIS UNIVERSE
+--     (Economy/ProductIds). A universe whose ids are all 0 (production until the lead creates the
+--     products) maps nothing, so its receipts are "unknownProduct" -> NotProcessedYet, logged;
+--   * premium (Robux) cosmetics join the Product table through `cosmeticProducts` (FINAL art,
+--     ROBUX acquisition, a real id for this universe) and are granted by PurchaseEntitlements;
 --   * after the decision it pushes `store.coinsGranted` to the buyer (the Coins tab's
 --     confirmation) and emits analytics. Both run in pcall AFTER the decision and can never
 --     change it; a push that arrives before the shop UI exists is ignored by the client;
@@ -31,7 +34,11 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local CoinPackReceipts = require(Shared.Meta.CoinPackReceipts)
+local DevTestGate = require(Shared.Flags.DevTestGate)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
+local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
+local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
+local ProductIds = require(Shared.Economy.ProductIds)
 local Ports = require(script.Parent.Ports)
 local PurchaseEntitlements = require(script.Parent.PurchaseEntitlements)
 
@@ -66,6 +73,8 @@ local ReceiptRouter = {}
 ReceiptRouter.FLAG = "launchReceipts"
 -- The push topic (PlatformPush) that confirms a saved Coin-pack grant to the buyer's client.
 ReceiptRouter.PUSH_COINS_GRANTED = "store.coinsGranted"
+-- The push topic that confirms a saved premium (Robux) cosmetic grant: { items }.
+ReceiptRouter.PUSH_COSMETIC_GRANTED = "store.cosmeticGranted"
 -- Seconds a receipt waits for a still-loading profile of a present player. TUNABLE.
 ReceiptRouter.PROFILE_WAIT_SECONDS = 8
 ReceiptRouter.PROFILE_WAIT_STEP = 0.5
@@ -79,6 +88,66 @@ function ReceiptRouter.launchProducts(
 		return {}
 	end
 	return CoinPackReceipts.productMap(packs)
+end
+
+-- The premium (Robux) cosmetic products of this universe, in the PurchaseEntitlements shape
+-- (kind "cosmetics"): empty unless `launchReceipts` is on. An item joins ONLY when all hold:
+--   * it is a LaunchCatalog item acquired with ROBUX (never a Mastery reward, never a crate item);
+--   * its art is FINAL (uploaded under RolaWorks and assembled; a PLANNED/AUTHORED item never sells);
+--   * its monster is not behind a closed DEV gate (Flags/DevTestGate);
+--   * Economy/ProductIds has a real product id for it in `universe` (0 = hidden, nothing maps).
+--   `idOf` is injectable for specs (default: this universe's id from Economy/ProductIds).
+function ReceiptRouter.cosmeticProducts(
+	flags: FeatureFlags.Flags,
+	catalog: LaunchCatalog.Catalog?,
+	idOf: ((itemId: string) -> number)?
+): { [number]: PurchaseEntitlements.Product }
+	local map: { [number]: PurchaseEntitlements.Product } = {}
+	if flags[ReceiptRouter.FLAG] ~= true then
+		return map
+	end
+	local where = ProductIds.currentUniverse()
+	local lookup = idOf
+		or function(itemId: string): number
+			return ProductIds.cosmetic(where, itemId)
+		end
+	for _, item in (catalog or LaunchCatalog.DEFAULT).items do
+		if
+			not LaunchCatalog.has(item, "ROBUX")
+			or LaunchCatalog.has(item, "MASTERY")
+			or item.crateEligible
+			or item.art ~= "FINAL"
+		then
+			continue
+		end
+		local def = if item.monsterId then MonsterCatalog.get(item.monsterId) else nil
+		if def and def.devOnly == true and not DevTestGate.open(def.featureFlag) then
+			continue
+		end
+		local productId = lookup(item.id)
+		if
+			typeof(productId) == "number"
+			and productId > 0
+			and productId == math.floor(productId)
+		then
+			map[productId] = { kind = "cosmetics", cosmetics = { item.id } }
+		end
+	end
+	return map
+end
+
+-- `base` (configured products) with the premium cosmetic products added (base wins on a clash).
+function ReceiptRouter.withCosmetics(
+	base: { [number]: PurchaseEntitlements.Product },
+	cosmetics: { [number]: PurchaseEntitlements.Product }
+): { [number]: PurchaseEntitlements.Product }
+	local out = table.clone(base)
+	for productId, product in cosmetics do
+		if out[productId] == nil then
+			out[productId] = product
+		end
+	end
+	return out
 end
 
 -- Whether the platform should take over ProcessReceipt in this place.
@@ -210,10 +279,20 @@ function ReceiptRouter.process(
 	if typeof(receipt) ~= "table" then
 		reason = "badReceipt"
 	elseif env.products[receipt.ProductId] then
+		local product = env.products[receipt.ProductId]
 		decision, reason = PurchaseEntitlements.process(ctx, env, receipt)
 		attempt.profileLoaded = reason ~= "profileNotLoaded"
 		attempt.saveOk = decision == "granted"
 		attempt.grantApplied = decision == "granted"
+		if decision == "granted" and product.kind == "cosmetics" then
+			-- The shop's confirmation for a premium cosmetic: sent only once the grant is SAVED.
+			local userId = receipt.PlayerId
+			after = function()
+				ctx.push.send(userId, ReceiptRouter.PUSH_COSMETIC_GRANTED, {
+					items = table.clone(product.cosmetics or {}),
+				})
+			end
+		end
 	elseif launchProducts[receipt.ProductId] then
 		decision, reason, after = decidePack(ctx, launchProducts, receipt, opts, attempt)
 	else

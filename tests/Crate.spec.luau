@@ -377,6 +377,28 @@ return {
 		Expect.equal(p.Wallet.Coins, 1000)
 	end,
 
+	["a roll never uses odds the player was not shown: a stale pool is refused, nothing charged"] = function()
+		local hub, p = platform(1000)
+		local shown = hub.request(1, "store.catalog", {}).data.crate.odds.pool
+		Expect.truthy(shown > 1)
+		-- An item leaves the pool after the odds were shown (bought directly, say).
+		local first = Crate.pools(Crate.factsFrom(p), CATALOG)[1]
+		p.Inventory.Cosmetics[first.id] = true
+		local stale = hub.request(1, "store.openCrate", { requestId = "s1", oddsPool = shown })
+		Expect.equal(stale.code, "CRATE_ODDS_CHANGED")
+		Expect.equal(p.Wallet.Coins, 1000, "nothing charged")
+		-- The re-shown odds open normally.
+		local fresh = hub.request(1, "store.catalog", {}).data.crate.odds.pool
+		Expect.equal(fresh, shown - 1)
+		local ok = hub.request(1, "store.openCrate", { requestId = "s2", oddsPool = fresh })
+		Expect.truthy(ok.ok, tostring(ok.code))
+		Expect.equal(p.Wallet.Coins, 1000 - Crate.PRICE_COINS)
+		-- A bad pool value is refused by the intent schema.
+		local bad = hub.request(1, "store.openCrate", { requestId = "s3", oddsPool = -1 })
+		Expect.falsy(bad.ok)
+		Expect.equal(p.Wallet.Coins, 1000 - Crate.PRICE_COINS)
+	end,
+
 	["only finished art can come out of a crate (the shipped catalog)"] = function()
 		-- Studio review 2026-10-16: the odds slip listed 15 placeholder (PLANNED) items.
 		local shipped = LaunchCatalog.DEFAULT

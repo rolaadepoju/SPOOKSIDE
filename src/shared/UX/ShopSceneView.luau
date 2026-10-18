@@ -13,7 +13,11 @@
 --              The slip carries the name and the Coins only. No Coins-per-Robux arithmetic and no
 --              product id appears in any string here (ids stay in Economy/CoinPacks and reach the
 --              client only through UX/CoinShopView).
---   Ticket     BUY is `ready` only for a real Coin pack while no purchase is in flight.
+--   Ticket     BUY is `ready` only for a real Coin pack while no purchase is in flight. A pack with
+--              no product in this universe (Economy/ProductIds id 0) has NO ticket and no price, its
+--              tray slot is hidden and it cannot be chosen on the Coins page.
+--   Labels     the slip's stamp is the pack's first COMPUTED label (UX/CoinShopView.labels: BEST
+--              VALUE, ROSTER VALUE), with the sentence that says why; this file never names one.
 --   Confirm    only CoinShopView's confirmed phase (the server's `store.coinsGranted` push, or a
 --              published balance above the baseline) plays the confirmation beat; a prompt result
 --              never does (the flow never reaches `confirmed` from it).
@@ -187,8 +191,25 @@ function ShopSceneView.selectCategory(view: View, st: State, id: CategoryId): St
 	return { category = id, pack = st.pack, item = st.item }
 end
 
+-- Whether a pack is for sale in this universe (a real product id): only those stand in the tray.
+function ShopSceneView.sellable(view: View, packId: string): boolean
+	local tile = ShopSceneView.tile(view, packId)
+	return tile ~= nil and tile.productId > 0
+end
+
+-- The pack ids hidden from the tray (no product in this universe).
+function ShopSceneView.hiddenPacks(view: View): { [string]: boolean }
+	local hidden: { [string]: boolean } = {}
+	for _, tile in view.tiles do
+		if tile.productId <= 0 then
+			hidden[tile.id] = true
+		end
+	end
+	return hidden
+end
+
 function ShopSceneView.selectPack(view: View, st: State, packId: string): State
-	if st.pack == packId or not ShopSceneView.tile(view, packId) then
+	if st.pack == packId or not ShopSceneView.sellable(view, packId) then
 		return st
 	end
 	return { category = st.category, pack = packId, item = st.item }
@@ -240,6 +261,7 @@ export type Hero = {
 	packId: string?,
 	framing: "stage" | "pack",
 	tray: boolean, -- the five-pack tray is part of the picture
+	hidden: { [string]: boolean }?, -- tray packs not for sale in this universe (not drawn)
 	-- "figure": a monster on the stage wearing a cosmetic skin or playing an emote clip.
 	monsterId: string?,
 	skinItem: string?, -- a LaunchCatalog skin item the monster wears (its template, else the default look)
@@ -263,7 +285,19 @@ function ShopSceneView.hero(view: View, st: State): Hero
 		}
 	end
 	if category.id == "coins" and category.state == "live" then
-		return { kind = "pack", packId = st.pack, framing = "pack", tray = true }
+		-- The chosen pack, or the first pack for sale when the chosen one is not sold here.
+		local packId = st.pack
+		if not ShopSceneView.sellable(view, packId) then
+			local first = view.coins.tiles[1]
+			packId = if first then first.id else packId
+		end
+		return {
+			kind = "pack",
+			packId = packId,
+			framing = "pack",
+			tray = true,
+			hidden = ShopSceneView.hiddenPacks(view),
+		}
 	end
 	local entry = ShopSceneView.entry(view, st)
 	if entry then
@@ -334,11 +368,14 @@ function ShopSceneView.slip(
 	end
 	local tile = hero.packId and ShopSceneView.tile(view, hero.packId)
 	if hero.kind == "pack" and tile then
+		-- A pack for sale carries its first computed label (and the sentence that says why).
+		local forSale = tile.productId > 0
 		return {
 			kicker = if st.category == "coins" then "COINS" else "FEATURED",
 			name = tile.name,
 			coinsText = tile.coinsText,
-			line = CoinShopView.INTRO,
+			line = if forSale and tile.labelLine then tile.labelLine else CoinShopView.INTRO,
+			stamp = if forSale then tile.note else nil,
 		}
 	end
 	return nil
@@ -371,10 +408,10 @@ export type Ticket = {
 function ShopSceneView.ticket(view: View, st: State, flow: CoinShopView.Flow): Ticket?
 	local hero = ShopSceneView.hero(view, st)
 	local tile = hero.packId and ShopSceneView.tile(view, hero.packId)
-	if hero.kind ~= "pack" or not tile then
-		return nil
+	if hero.kind ~= "pack" or not tile or tile.productId <= 0 then
+		return nil -- not sold in this universe: no ticket, no price
 	end
-	local canBuy = view.coinsOpen and tile.productId > 0 and CoinShopView.canBuy(flow)
+	local canBuy = view.coinsOpen and CoinShopView.canBuy(flow)
 	local busy = view.coinsOpen and not CoinShopView.canBuy(flow)
 	local text = group(tile.robux)
 	return {

@@ -180,6 +180,8 @@ function ShopV2.open(
 	local cflow = ShopCosmeticsView.idle()
 	local cosmeticNoteUntil = 0
 	local pending: ShopCosmeticsView.Pending? = nil
+	-- Premium (Robux) cosmetics: Roblox's prompt and the wait for the saved receipt (ShopPurchase).
+	local premium: ShopPurchase.CosmeticController? = nil
 	local catalogData: { [string]: any }? = nil
 	-- The CRATES counter: an opening in flight or refused, its pending request id, and whether the
 	-- paper confirm card is up.
@@ -479,16 +481,24 @@ function ShopV2.open(
 				return
 			end
 			local priced = ticket.priceText ~= nil
-			p.coinIcon.Visible = priced
+			local robux = ticket.currency == "robux"
+			p.coinIcon.Visible = priced and not robux
 			p.ownedSlot.Visible = ticket.owned
 			p.priceWord.Visible = priced
 			if p.priceLabel then
 				p.priceLabel.Visible = priced
-				p.priceLabel.Text = ticket.priceText or ""
-				p.priceLabel.Position = UDim2.new(0, p.px(34), 0.04, 0)
-				p.priceLabel.Size = UDim2.new(1, -p.px(34), 0.62, 0)
+				-- A premium item: the official Robux glyph and the number, like a Coin pack.
+				p.priceLabel.Text = if robux
+					then ShopSceneView.ROBUX_GLYPH .. (ticket.priceText or "")
+					else ticket.priceText or ""
+				p.priceLabel.Position = if robux
+					then UDim2.fromScale(0, 0.04)
+					else UDim2.new(0, p.px(34), 0.04, 0)
+				p.priceLabel.Size = if robux
+					then UDim2.fromScale(1, 0.62)
+					else UDim2.new(1, -p.px(34), 0.62, 0)
 			end
-			p.priceWord.Text = "COINS"
+			p.priceWord.Text = if robux then "ROBUX" else "COINS"
 			if p.sealLabel then
 				p.sealLabel.Text = ticket.label
 			end
@@ -572,8 +582,11 @@ function ShopV2.open(
 		local hero = ShopSceneView.hero(view, st)
 		p.trayGroup.Visible = hero.tray
 		for index, id in ShopKitContract.PACK_ORDER do
-			p.marks[index].Visible = hero.tray and id == st.pack
-			p.slots[index].Selectable = hero.tray
+			-- A pack not for sale in this universe has no slot (ShopSceneView.sellable).
+			local forSale = ShopSceneView.sellable(view, id)
+			p.slots[index].Visible = forSale
+			p.marks[index].Visible = hero.tray and forSale and id == hero.packId
+			p.slots[index].Selectable = hero.tray and forSale
 		end
 	end
 
@@ -1082,6 +1095,15 @@ function ShopV2.open(
 		if typeof(data.coins) == "number" then
 			setBalance(data.coins)
 		end
+		-- A paid premium item the server now reports owned: its receipt was saved.
+		local controller = premium
+		local waitingFor = if controller then controller.waitingFor() else nil
+		if controller and waitingFor then
+			local entry = ShopCosmeticsView.find(view.cosmetics, waitingFor)
+			if entry and entry.owned then
+				task.defer(controller.owned, waitingFor)
+			end
+		end
 		if paper then
 			restyleTags(false)
 			render()
@@ -1118,6 +1140,16 @@ function ShopV2.open(
 		end
 		cflow = ShopCosmeticsView.working(entry.id)
 		render()
+		if action == "robuxBuy" then
+			-- Roblox's prompt; the item arrives only with the server's saved receipt (premiumEvent).
+			local controller = premium
+			if controller then
+				controller.buy(entry)
+			else
+				failCosmetic(entry.id, "SERVICE_UNAVAILABLE")
+			end
+			return
+		end
 		task.spawn(function()
 			local result: { ok: boolean, code: string?, data: any? }
 			if action == "buy" then
@@ -1166,6 +1198,61 @@ function ShopV2.open(
 			render()
 		end)
 	end
+
+	-- A premium (Robux) purchase's steps (ShopPurchase.cosmetic). WAITING holds until the server's
+	-- saved receipt (the push, or the catalog showing the item owned); a cancel or failure is calm.
+	local premiumToken = 0
+	local function premiumEvent(event: ShopPurchase.CosmeticEvent, itemId: string)
+		if not alive then
+			return
+		end
+		if event == "cancelled" then
+			cflow = ShopCosmeticsView.idle()
+			AudioPlayer.play("UI_Back")
+			render()
+		elseif event == "failed" then
+			failCosmetic(itemId, "SERVICE_UNAVAILABLE")
+		elseif event == "waiting" then
+			-- Fallback for a lost push: re-read the catalog every few seconds for a while.
+			premiumToken += 1
+			local token = premiumToken
+			task.spawn(function()
+				local waited = 0
+				while
+					alive
+					and token == premiumToken
+					and waited < ShopPurchase.POLL_LIMIT_SECONDS
+				do
+					task.wait(ShopPurchase.POLL_SECONDS)
+					waited += ShopPurchase.POLL_SECONDS
+					local controller = premium
+					if not (alive and token == premiumToken and controller) then
+						return
+					end
+					if controller.waitingFor() ~= itemId then
+						return
+					end
+					readCatalog()
+				end
+			end)
+		elseif event == "granted" then
+			premiumToken += 1
+			readCatalog()
+			hooks.refresh()
+			cflow = ShopCosmeticsView.idle()
+			if not alive then
+				return
+			end
+			AudioPlayer.play("UI_Success")
+			if scene then
+				scene.confirm()
+			end
+			local entry = ShopCosmeticsView.find(view.cosmetics, itemId)
+			showReceipt(if entry then entry.name else itemId)
+			render()
+		end
+	end
+	premium = ShopPurchase.cosmetic(premiumEvent)
 
 	-- The CRATES counter's actions -------------------------------------------------------------------------
 	local function failCrate(code: string?)
@@ -1259,7 +1346,11 @@ function ShopV2.open(
 			local fresh = "shop-" .. (string.gsub(HttpService:GenerateGUID(false), "-", ""))
 			local requestId = ShopCrateView.requestFor(cratePending, fresh)
 			cratePending = { itemId = ShopCrateView.PENDING_KEY, requestId = requestId }
-			local result = Session.request("store.openCrate", { requestId = requestId })
+			-- The pool the odds slip showed: the server refuses (nothing charged) if it moved.
+			local result = Session.request(
+				"store.openCrate",
+				{ requestId = requestId, oddsPool = view.crate.pool }
+			)
 			if not alive then
 				return
 			end
@@ -2236,6 +2327,9 @@ function ShopV2.open(
 		if purchase then
 			purchase.destroy()
 		end
+		if premium then
+			premium.destroy()
+		end
 		if scene then
 			scene.destroy()
 		end
@@ -2248,6 +2342,9 @@ function ShopV2.open(
 		restoreChat()
 		if purchase then
 			purchase.destroy()
+		end
+		if premium then
+			premium.destroy()
 		end
 		if scene then
 			scene.destroy()

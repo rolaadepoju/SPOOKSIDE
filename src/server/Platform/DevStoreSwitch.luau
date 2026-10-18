@@ -1,6 +1,8 @@
 --!strict
--- The DEV-ONLY switch that turns the Curiosity Shop and Coin-pack receipts on without a live
--- config document (docs/architecture/LAUNCH_STORE.md, "Dev enablement"). It sets three flags:
+-- The DEV-ONLY override that forces the Curiosity Shop and Coin-pack receipts on even when the live
+-- config switched them off (docs/architecture/LAUNCH_STORE.md, "Dev enablement"). Since the launch
+-- build (2026-10-18) the three flags DEFAULT ON everywhere the platform runs, production included;
+-- this switch only ever turns flags ON, so it can never keep a store dark. It sets three flags:
 --
 --   storePreview   the shop opens (Hub view `store.preview`)
 --   launchStore    the `store.*` intents answer

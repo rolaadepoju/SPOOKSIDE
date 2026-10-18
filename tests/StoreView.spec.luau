@@ -62,9 +62,12 @@ local function allItems(view: StoreView.View): { StoreView.Item }
 end
 
 return {
-	["the flag is OFF by default and the shop is shut without it"] = function()
-		Expect.equal(FeatureFlags.DEFAULTS.storePreview, false)
-		Expect.falsy(FeatureFlags.enabled(FeatureFlags.resolve(nil), "storePreview"))
+	["the flag is ON for launch, a live override shuts it, and the shop is shut without it"] = function()
+		Expect.equal(FeatureFlags.DEFAULTS.storePreview, true)
+		Expect.truthy(FeatureFlags.enabled(FeatureFlags.resolve(nil), "storePreview"))
+		Expect.falsy(
+			FeatureFlags.enabled(FeatureFlags.resolve({ storePreview = false }), "storePreview")
+		)
 		local closed = StoreView.build(nil)
 		Expect.falsy(closed.open)
 		Expect.equal(#closed.categories, 0)
@@ -74,15 +77,15 @@ return {
 		Expect.falsy(StoreView.build(state).open, "no store block keeps it shut")
 	end,
 
-	["the server's Hub view carries the flag and the owned skins, OFF by default"] = function()
-		local hub = Fakes.platform({ role = "Hub" })
+	["the server's Hub view carries the flag and the owned skins, ON for launch"] = function()
+		local hub = Fakes.platform({ role = "Hub", flags = { storePreview = false } })
 		hub.join(1)
 		local state = hub.request(1, "query.hub").data
 		Expect.equal(state.store.preview, false)
 		Expect.equal(typeof(state.locker.skins), "table")
 		Expect.falsy(StoreView.build(state).open)
 
-		local on = Fakes.platform({ role = "Hub", flags = { storePreview = true } })
+		local on = Fakes.platform({ role = "Hub" })
 		on.join(2)
 		local opened = on.request(2, "query.hub").data
 		Expect.equal(opened.store.preview, true)

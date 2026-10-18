@@ -10,8 +10,11 @@
 --             still PLANNED, Mastery rewards (earned, never sold) and items of a gated monster whose
 --             gate is closed never appear.
 --   Price     ONE price per view, on the ticket, in Coins with the Coin glyph. Owned items show an
---             OWNED stamp instead (no price). A Robux-only item has no product yet: it is NEVER a
---             buy; the slip says so in one calm line and the view carries no price at all.
+--             OWNED stamp instead (no price). A Robux-only (premium) item is a buy ONLY when the
+--             server's catalog gives it a product id for this universe (`robuxProductId` > 0: FINAL
+--             art, a product created in Creator Hub, Economy/ProductIds); its ticket is then the Robux
+--             glyph and price, and Screens/Hub/ShopPurchase opens Roblox's prompt. With id 0 it is
+--             NEVER a buy: the slip says so in one calm line and the view carries no price at all.
 --   Preview   the hero is the monster wearing the skin (or playing the emote) when that art exists
 --             in this place; otherwise the default look with a paper tag "Preview soon".
 --   Equip     skins go in `skin`; an emote goes in `emote1` unless it is taken, then the first free
@@ -36,6 +39,7 @@ ShopCosmeticsView.WAITING = "WAITING"
 ShopCosmeticsView.OWNED = "OWNED"
 ShopCosmeticsView.PREVIEW_SOON = "Preview soon"
 ShopCosmeticsView.NOT_FOR_SALE = "Not on the counter yet. It comes to the shop later."
+ShopCosmeticsView.PREMIUM_LINE = "A premium look. Looks only: it never changes a match."
 
 local KICKER_OF: { [string]: string } = { skins = "SKIN", emotes = "EMOTE" }
 local LINE_OF: { [string]: string } = {
@@ -58,6 +62,8 @@ export type Entry = {
 	-- How it is acquired here: a Coin price, a Robux concept with no product yet, or neither.
 	sale: "coins" | "robux" | "none",
 	coins: number?, -- the Coin price (sale == "coins")
+	robux: number?, -- the Robux price (sale == "robux")
+	productId: number, -- the premium item's Developer Product here (0 = not for sale)
 	owned: boolean,
 	canBuy: boolean, -- the server's own answer
 	reason: string?, -- OWNED | MONSTER_NOT_OWNED | INSUFFICIENT_COINS | nil
@@ -181,6 +187,14 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 			art = item.art,
 			sale = sale,
 			coins = if sale == "coins" then item.coins else nil,
+			robux = if sale == "robux" and typeof(item.robuxPrice) == "number"
+				then item.robuxPrice
+				else nil,
+			productId = if sale == "robux"
+					and typeof(item.robuxProductId) == "number"
+					and item.robuxProductId > 0
+				then item.robuxProductId
+				else 0,
 			owned = item.owned == true,
 			canBuy = item.canBuy == true,
 			reason = if typeof(item.reason) == "string" then item.reason else nil,
@@ -254,6 +268,8 @@ export type Slip = {
 function ShopCosmeticsView.statusLine(entry: Entry): string?
 	if entry.owned then
 		return nil
+	elseif ShopCosmeticsView.robuxForSale(entry) then
+		return ShopCosmeticsView.PREMIUM_LINE
 	elseif entry.sale == "robux" or entry.sale == "none" then
 		return ShopCosmeticsView.NOT_FOR_SALE
 	elseif entry.reason == "MONSTER_NOT_OWNED" then
@@ -327,8 +343,11 @@ export type TicketState = "buy" | "short" | "busy" | "equip" | "equipped"
 
 export type Ticket = {
 	state: TicketState,
-	action: "buy" | "equip" | nil,
-	priceText: string?, -- the Coin number alone ("200"); nil on an owned item (the OWNED stamp)
+	-- "buy" spends Coins (store.buyCosmetic); "robuxBuy" opens Roblox's purchase prompt for the
+	-- premium item's product (Screens/Hub/ShopPurchase); "equip" equips.
+	action: "buy" | "robuxBuy" | "equip" | nil,
+	currency: "coins" | "robux",
+	priceText: string?, -- the number alone ("200"); nil on an owned item (the OWNED stamp)
 	label: string, -- BUY / EQUIP / EQUIPPED / WAITING
 	enabled: boolean,
 	owned: boolean, -- the OWNED stamp shows on the stub
@@ -345,6 +364,11 @@ local function group(value: number): string
 	end
 end
 
+-- Whether a premium (Robux) item can be bought here: a product exists for it in this universe.
+function ShopCosmeticsView.robuxForSale(entry: Entry): boolean
+	return entry.sale == "robux" and entry.productId > 0 and entry.robux ~= nil and not entry.owned
+end
+
 -- The purchase ticket for `entry`, or nil when nothing can be bought or equipped (a Robux item with
 -- no product, a monster the player has not unlocked): the slip's line says why.
 function ShopCosmeticsView.ticket(entry: Entry, flow: Flow): Ticket?
@@ -354,6 +378,7 @@ function ShopCosmeticsView.ticket(entry: Entry, flow: Flow): Ticket?
 			return {
 				state = "equipped",
 				action = nil,
+				currency = "coins",
 				label = ShopCosmeticsView.EQUIPPED,
 				enabled = false,
 				owned = true,
@@ -362,9 +387,22 @@ function ShopCosmeticsView.ticket(entry: Entry, flow: Flow): Ticket?
 		return {
 			state = if busy then "busy" else "equip",
 			action = "equip",
+			currency = "coins",
 			label = if busy then ShopCosmeticsView.WAITING else ShopCosmeticsView.EQUIP,
 			enabled = not busy,
 			owned = true,
+		}
+	end
+	if ShopCosmeticsView.robuxForSale(entry) then
+		-- Roblox's prompt takes the Robux; the item arrives only with the server's saved receipt.
+		return {
+			state = if busy then "busy" else "buy",
+			action = "robuxBuy",
+			currency = "robux",
+			priceText = group(entry.robux :: number),
+			label = if busy then ShopCosmeticsView.WAITING else ShopCosmeticsView.BUY,
+			enabled = not busy,
+			owned = false,
 		}
 	end
 	if entry.sale ~= "coins" or entry.coins == nil or entry.reason == "MONSTER_NOT_OWNED" then
@@ -375,6 +413,7 @@ function ShopCosmeticsView.ticket(entry: Entry, flow: Flow): Ticket?
 		return {
 			state = if busy then "busy" else "buy",
 			action = "buy",
+			currency = "coins",
 			priceText = price,
 			label = if busy then ShopCosmeticsView.WAITING else ShopCosmeticsView.BUY,
 			enabled = not busy,
@@ -384,6 +423,7 @@ function ShopCosmeticsView.ticket(entry: Entry, flow: Flow): Ticket?
 	return {
 		state = "short",
 		action = nil,
+		currency = "coins",
 		priceText = price,
 		label = ShopCosmeticsView.BUY,
 		enabled = false,

@@ -23,10 +23,11 @@
 //  12. Authored UI art lives in one registry (Ink/Art) that matches assets/ui/ui_art.json.
 //  13. One button feel: hand-built clickables go through Ink/Feel; no AutoButtonColor.
 //  14. One sound path: only Presentation/Audio/AudioPlayer makes Sounds; cue ids live in the registry.
-//  15. Purchase prompts only in the Coin purchase flow (ShopPurchase, CoinShopPanel), only for a CoinPacks product, never a grant from the prompt result.
-//  17. The Curiosity Shop v2: gating, ONE price with the official Robux glyph, the centralised TEMP greybox, no per-frame work, the Blender manifest against the kit contract.
+//  15. Purchase prompts only in the purchase flows (ShopPurchase, CoinShopPanel), ids only from Economy/ProductIds, never a grant from the prompt result.
+//  17. The Curiosity Shop v2: gating, ONE price with the official Robux glyph, computed honest labels and no discount copy, the centralised TEMP greybox, no per-frame work, the Blender manifest against the kit contract.
 //  18. The crate reveal: centralised TEMP greybox, no per-frame work, full teardown, manifest vs kit contract.
 //  16. "Beginner" is internal terminology only: no user-visible string says Beginner/Rookie/Newbie.
+//  19. No pay-to-win: gameplay, rank, Mastery and matchmaking modules never read a purchase source.
 //
 // Usage: node tools/tests/ui-static-checks.mjs
 
@@ -290,8 +291,9 @@ for (const name of DENSE) {
 // 15. Purchase prompts (docs/architecture/LAUNCH_STORE.md): the ONLY places that may open a Roblox
 //     purchase prompt are the Coin purchase flow of the Curiosity Shop v2 (Screens/Hub/ShopPurchase)
 //     and the internal table tester's panel (Screens/Hub/CoinShopPanel), and only for a Coin pack's
-//     Developer Product. The id must come from Economy/CoinPacks through UX/CoinShopView: no product id
-//     literal anywhere outside CoinPacks, no Game Pass / bundle / subscription prompt, and neither
+//     Developer Product (or, in ShopPurchase.cosmetic, a premium cosmetic's product id from the
+//     server's catalog). Ids come from Economy/ProductIds (per universe): no product id literal
+//     anywhere outside ProductIds, no Game Pass / bundle / subscription prompt, and neither
 //     file may grant or show Coins from the prompt result (PromptProductPurchaseFinished is read only
 //     there, and only to move the flow to "waiting for the receipt"). The shop screen itself
 //     (ShopV2) never touches MarketplaceService. The tester's Looks tab stays read-only with its
@@ -299,9 +301,10 @@ for (const name of DENSE) {
 {
 	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
 	const PANELS = ["src/client/UI/Screens/Hub/CoinShopPanel.luau", "src/client/UI/Screens/Hub/ShopPurchase.luau"];
-	const packsFile = "src/shared/Economy/CoinPacks.luau";
+	// Product ids are per universe and live ONLY in Economy/ProductIds (one `key = id,` line each).
+	const packsFile = "src/shared/Economy/ProductIds.luau";
 	const productIds = [
-		...strip(readFileSync(join(root, packsFile), "utf8")).matchAll(/productId\s*=\s*(\d{6,})/g),
+		...strip(readFileSync(join(root, packsFile), "utf8")).matchAll(/^\s+\w+\s*=\s*(\d{6,}),/gm),
 	].map((m) => m[1]);
 	if (productIds.length === 0) fail(packsFile, "no Developer Product ids found (the single source of truth)");
 	for (const dir of ["client", "shared", "server"]) {
@@ -317,7 +320,7 @@ for (const name of DENSE) {
 			if (rel !== packsFile) {
 				for (const id of productIds) {
 					if (new RegExp("\\b" + id + "\\b").test(code)) {
-						fail(rel, "hard-codes Developer Product id " + id + "; read it from Economy/CoinPacks");
+						fail(rel, "hard-codes Developer Product id " + id + "; read it from Economy/ProductIds");
 					}
 				}
 			}
@@ -358,6 +361,9 @@ for (const name of DENSE) {
 //     * ONE price per view, the official Robux glyph (U+E002) defined once in UX/ShopSceneView, no
 //       Coins-per-Robux maths and no product id in the shop's modules; the shop screen never touches
 //       MarketplaceService or PromptProductPurchaseFinished.
+//     * Honest labels: BEST VALUE / ROSTER VALUE are COMPUTED in UX/CoinShopView.labels and reach the
+//       shop only as the slip's stamp; no MOST POPULAR claim without purchase data; no discount,
+//       "% OFF", strike-through, was-price or limited-time copy.
 //     * The TEMP greybox is centralised: only Presentation/Shop/ShopTempKit builds shop geometry
 //       from code, every part it makes carries TempArt = "shopGreybox", and nothing under
 //       Presentation/Shop or the shop screen runs per frame or names an asset id.
@@ -405,7 +411,27 @@ for (const name of DENSE) {
 		if (/per Robux|Coins per|coinsPerRobux|robux\s*\/\s*coins|coins\s*\/\s*robux/i.test(code)) {
 			fail(rel, "Coins-per-Robux maths or copy (a pack's price stands alone)");
 		}
-		if (/Best value|BEST VALUE|bestValue/.test(code)) fail(rel, "no BEST VALUE ribbon in the shop");
+		// Value labels are COMPUTED in UX/CoinShopView.labels from the pack data and reach the shop
+		// only as the slip's stamp; the shop never names or decides one.
+		if (/Best value|BEST VALUE|bestValue|Roster value|ROSTER VALUE|Most popular|MOST POPULAR/.test(code)) {
+			fail(rel, "names a value label; labels are computed in UX/CoinShopView.labels only");
+		}
+	}
+	// Honest pricing: no discount theatre anywhere in the shop's modules.
+	{
+		const coinView = strip(read("src/shared/UX/CoinShopView.luau") ?? "");
+		for (const [rel, code] of [
+			["src/shared/UX/ShopSceneView.luau", view],
+			["src/client/UI/Screens/Hub/ShopV2.luau", v2],
+			["src/shared/UX/CoinShopView.luau", coinView],
+		]) {
+			if (/%\s*off|<s>|<strike>|discount|limited time|was \d/i.test(code) || /"[^"\n]*\b(OFF|SALE)\b[^"\n]*"/.test(code)) {
+				fail(rel, "discount / strike-through / limited-time copy (honest pricing labels only)");
+			}
+		}
+		if (!/function CoinShopView\.labels\(/.test(coinView) || !/MOST_POPULAR_PACK = nil/.test(coinView)) {
+			fail("src/shared/UX/CoinShopView.luau", "labels must be computed by CoinShopView.labels, with no MOST POPULAR claim before purchase data exists");
+		}
 	}
 	if (/\b(tile|pack)\.(priceText|robux)\b/.test(v2)) {
 		fail("src/client/UI/Screens/Hub/ShopV2.luau", "the price is drawn from the ticket view model only (ShopSceneView.ticket)");
@@ -725,6 +751,36 @@ for (const name of DENSE) {
 			}
 		} catch (error) {
 			fail("assets/crate/crate_kit.json", "is not valid JSON: " + error.message);
+		}
+	}
+}
+
+// 19. No pay-to-win (docs/architecture/LAUNCH_STORE.md, "Launch monetization"). Nothing sold (Coins,
+//     Coin packs, premium products, cosmetics, crates) may reach the modules that decide gameplay
+//     numbers, cooldowns, score, rank, rating, Mastery progress or matchmaking: they never read the
+//     wallet, owned cosmetics, receipts, Premium membership or any store/monetization module.
+{
+	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+	const guarded = [
+		"src/shared/Gameplay",
+		"src/shared/Ranked",
+		"src/shared/Matchmaking",
+		"src/shared/Match",
+		"src/shared/Pumpkin",
+		"src/shared/Spawning",
+		"src/shared/Leaderboards",
+		"src/shared/Meta/MonsterMastery.luau",
+	];
+	const banned =
+		/\bWallet\b|Inventory\.Cosmetics|Store\.Receipts|\b(CoinPacks|ProductIds|LaunchStore|CoinPackReceipts|CosmeticInventory|CosmeticPricing|PurchaseEntitlements|ReceiptRouter|MarketplaceService)\b|Meta\.Crate\b|MembershipType/;
+	for (const target of guarded) {
+		const full = join(root, target);
+		if (!existsSync(full)) continue;
+		const list = target.endsWith(".luau") ? [full] : walk(full);
+		for (const file of list) {
+			const rel = relative(root, file).replaceAll("\\", "/");
+			const hit = strip(readFileSync(file, "utf8")).match(banned);
+			if (hit) fail(rel, `gameplay/rank/Mastery/matchmaking code reads a purchase source (${hit[0]}): no pay-to-win`);
 		}
 	}
 }

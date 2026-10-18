@@ -50,9 +50,9 @@ return {
 		Expect.deepEqual(CoinPackReceipts.validate(CoinPacks.PACKS), {})
 	end,
 
-	["the launchReceipts flag is OFF by default and binds nothing, even with real product ids"] = function()
-		Expect.equal(FeatureFlags.DEFAULTS.launchReceipts, false)
-		local flags = FeatureFlags.resolve({})
+	["the launchReceipts kill switch (live override OFF) binds nothing, even with real product ids"] = function()
+		Expect.equal(FeatureFlags.DEFAULTS.launchReceipts, true, "ON for the launch build")
+		local flags = FeatureFlags.resolve({ launchReceipts = false })
 		Expect.deepEqual(ReceiptRouter.launchProducts(flags, TEST_PACKS), {})
 		local env: any = { products = {} }
 		Expect.falsy(ReceiptRouter.shouldBind(env, ReceiptRouter.launchProducts(flags, TEST_PACKS)))
