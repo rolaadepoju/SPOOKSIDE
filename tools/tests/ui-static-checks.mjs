@@ -498,13 +498,14 @@ for (const name of DENSE) {
 	const projects = readdirSync(root).filter((name) => name.endsWith(".project.json"));
 	for (const name of projects) {
 		const text = readFileSync(join(root, name), "utf8");
-		const draft = text.includes("skins_draft") || text.includes("SS_VampireTest");
+		const draft =
+			text.includes("skins_draft") || text.includes("SS_VampireTest") || text.includes("SS_LaunchMonsterTest");
 		if (name === "production-test.project.json") {
-			if (!(text.includes("skins_draft") && text.includes("SS_VampireTest"))) {
-				fail(name, "must mount assets/skins_draft and set the SS_VampireTest attribute (the Vampire test place)");
+			if (!(text.includes("skins_draft") && text.includes("SS_VampireTest") && text.includes("SS_LaunchMonsterTest"))) {
+				fail(name, "must mount assets/skins_draft and set the SS_VampireTest and SS_LaunchMonsterTest attributes (the DEV test place)");
 			}
 		} else if (draft) {
-			fail(name, "must not mount assets/skins_draft or set SS_VampireTest: the Vampire is test-place-only until the owner approves");
+			fail(name, "must not mount assets/skins_draft or set SS_VampireTest / SS_LaunchMonsterTest: the Vampire and the launch monsters are test-place-only until the owner approves");
 		}
 	}
 }
@@ -569,19 +570,31 @@ for (const name of DENSE) {
 	}
 }
 
-// Patchwork and Slime draft skin templates (assets/skins_draft/<m>_assets.json): every asset id a
-// template references must be listed in its manifest, and the manifest must name RolaWorks.
+// Launch-monster draft skin templates (assets/skins_draft/<m>_assets.json): every asset id a
+// template references must be listed in its manifest, and the manifest must name RolaWorks. The
+// presentation profile (src/client/Presentation/Monsters/<Name>.luau), when it exists, may reference
+// only manifest ids, and must carry EVERY manifest animation id (the clip ids are recorded in both
+// places or the check fails). The profile of a monster whose manifest has no animations is not
+// required.
 for (const monster of ["patchwork", "slime", "scarecrow", "gargoyle", "mummy"]) {
 	const name = monster[0].toUpperCase() + monster.slice(1);
 	const template = join(root, `assets/skins_draft/SS_${name}_Default.rbxmx`);
 	const manifestPath = join(root, `assets/skins_draft/${monster}_assets.json`);
-	if (!existsSync(template) && !existsSync(manifestPath)) continue;
+	if (!existsSync(template) || !existsSync(manifestPath)) continue;
 	const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 	if (!manifest.owner || manifest.owner.groupId !== 446344096) fail(manifestPath, "owner must be RolaWorks (446344096)");
 	const owned = new Set([...(manifest.assets ?? []), ...(manifest.animations ?? [])].map((a) => String(a.id)));
 	for (const a of owned) if (!/^\d+$/.test(a)) fail(manifestPath, `bad asset id ${a}`);
 	const ids = new Set([...readFileSync(template, "utf8").matchAll(/rbxassetid:\/\/(\d+)/g)].map((m) => m[1]));
 	for (const id of ids) if (!owned.has(id)) fail(template, `asset ${id} is not in ${monster}_assets.json as RolaWorks-owned`);
+	const profile = join(root, `src/client/Presentation/Monsters/${name}.luau`);
+	if (existsSync(profile)) {
+		const used = new Set([...readFileSync(profile, "utf8").matchAll(/rbxassetid:\/\/(\d+)/g)].map((m) => m[1]));
+		for (const id of used) if (!owned.has(id)) fail(profile, `clip ${id} is not in ${monster}_assets.json as RolaWorks-owned`);
+		for (const a of manifest.animations ?? []) {
+			if (!used.has(String(a.id))) fail(profile, `manifest clip ${a.clip ?? a.key} (${a.id}) is missing from the profile's CLIP_IDS`);
+		}
+	}
 }
 
 // Unlock doors ownership (assets/yard/unlock_doors_assets.json), the same rule as the kits below.

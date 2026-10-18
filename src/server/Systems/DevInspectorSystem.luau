@@ -49,6 +49,7 @@ local HubCasualHost = require(Server.Casual.HubCasualHost)
 local DevCoinsProfile = require(Server.Profile.DevCoinsProfile)
 local DevFreshProfile = require(Server.Profile.DevFreshProfile)
 local DevLevelProfile = require(Server.Profile.DevLevelProfile)
+local DevLaunchMonsterProfile = require(Server.Profile.DevLaunchMonsterProfile)
 local DevVampireProfile = require(Server.Profile.DevVampireProfile)
 local DevMasteryProfile = require(Server.Profile.DevMasteryProfile)
 local DevTestProfile = require(Server.Profile.DevTestProfile)
@@ -283,6 +284,15 @@ local function onCommand(source: TextSource, text: string)
 			port = ProfileService.port(),
 			log = print,
 		}, player.UserId, command.level)
+		reply(player, result.summary)
+	elseif command.kind == "launchMonsters" then
+		local result = DevLaunchMonsterProfile.run({
+			studio = RunService:IsStudio(),
+			gate = DevLaunchMonsterProfile.gate(),
+			storeName = ProfileService.adapterName(),
+			port = ProfileService.port(),
+			log = print,
+		}, player.UserId)
 		reply(player, result.summary)
 	elseif command.kind == "vampire" then
 		local result = DevVampireProfile.run({

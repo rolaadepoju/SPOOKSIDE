@@ -38,6 +38,9 @@ local BEHAVIORS: { [string]: Behavior } = {
 	RattleApart = require(Behaviors.RattleApart) :: any,
 	BatBurst = require(Behaviors.BatBurst) :: any,
 	TangleWrap = require(Behaviors.TangleWrap) :: any,
+	-- DEV / ANIMATION PREVIEW only: no gameplay (AttackBehaviors/AnimationPreview). Not in ORDER:
+	-- it has no per-step or server pass.
+	AnimationPreview = require(Behaviors.AnimationPreview) :: any,
 }
 -- Stable order for per-step passes (matches the proven greybox order).
 local ORDER = { "Pounce", "PhaseGlide", "HexGust", "RattleApart", "BatBurst", "TangleWrap" }

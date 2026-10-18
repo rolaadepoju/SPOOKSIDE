@@ -113,6 +113,9 @@ return {
 		end
 		-- Every catalog attack is long enough to count down; none shows more than FINAL_SECONDS.
 		for _, def in AttackCatalog.all() do
+			if def.behavior == "AnimationPreview" then
+				continue -- DEV ANIMATION PREVIEW rows have no cooldown (COOLDOWN = 0): nothing to count
+			end
 			local cooldown = AttackCatalog.number(def, "COOLDOWN")
 			Expect.truthy(cooldown >= View.NUMERAL_MIN_DURATION, def.id)
 			local m = View.new()

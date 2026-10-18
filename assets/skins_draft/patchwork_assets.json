@@ -51,6 +51,62 @@
     }
   ],
   "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for all 8 ids: the 5 mesh and map ids and the importer-created texture and 2 texture packs (2026-10-17).",
-  "animations": [],
-  "animationsNote": "Not uploaded yet. Fill after the KeyframeSequences are published (see tools/roblox/build-monster-clips.mjs)."
+  "animations": [
+    {
+      "clip": "SS_Patchwork_Idle",
+      "key": "idle",
+      "id": 72060099245243,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Patchwork_Run",
+      "key": "run",
+      "id": 90723678772161,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Patchwork_Carry",
+      "key": "carry",
+      "id": 124888195734645,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Patchwork_CarryRun",
+      "key": "carryRun",
+      "id": 88847657014066,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Patchwork_Select",
+      "key": "select",
+      "id": 100630622590332,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Patchwork_Ready",
+      "key": "ready",
+      "id": 108141704626789,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Patchwork_TopKeepers",
+      "key": "topKeepers",
+      "id": 106724121409247,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Patchwork_Mastery",
+      "key": "mastery",
+      "id": 108792315956899,
+      "assetTypeId": 24
+    },
+    {
+      "clip": "SS_Patchwork_StaticSlam_Preview",
+      "key": "slam",
+      "id": 72740714828600,
+      "assetTypeId": 24,
+      "note": "DEV ANIMATION PREVIEW only: Static Slam is PROPOSED, NOT implemented"
+    }
+  ],
+  "animationsNote": "Uploaded under RolaWorks and verified with MarketplaceService:GetProductInfo (Creator.CreatorTargetId == 446344096, AssetTypeId 24) on 2026-10-17. Built by tools/roblox/build-monster-clips.mjs; ids recorded in src/client/Presentation/Monsters/Patchwork.luau (CLIP_IDS). The _Preview clip is not an implemented ability."
 }

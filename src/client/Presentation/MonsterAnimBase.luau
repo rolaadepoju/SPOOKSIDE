@@ -217,7 +217,7 @@ local function locomotion(profile: Profile, state: State, root: BasePart?, fade:
 	end
 end
 
-local function carry(profile: Profile, state: State, fade: number)
+local function carry(profile: Profile, state: State, fade: number, root: BasePart?)
 	local model = state.model
 	local aid = MonsterAnimBase.num(model, "aid")
 	local part = MonsterAnimBase.pumpkin()
@@ -228,6 +228,19 @@ local function carry(profile: Profile, state: State, fade: number)
 		MonsterAnimBase.play(state.tracks.carry, fade)
 	else
 		MonsterAnimBase.stop(state.tracks.carry, fade)
+	end
+	-- Optional `carryRun` clip (full body: the run legs with the carry arms), above run and carry
+	-- while carrying and moving. Profiles without the clip are unchanged.
+	local carryRun = state.tracks.carryRun
+	if carryRun then
+		local velocity = if root then root.AssemblyLinearVelocity else Vector3.zero
+		local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+		if carrying and not blocked and speed > profile.runThreshold then
+			MonsterAnimBase.play(carryRun, fade)
+			carryRun:AdjustSpeed(Stride.rate(speed, profile.runReference, state.backpedal))
+		else
+			MonsterAnimBase.stop(carryRun, fade)
+		end
 	end
 	-- Carrier beacon + curl tether follow the authoritative holder, not the animation.
 	if carrying and part and not state.carrierCleanup then
@@ -389,7 +402,7 @@ function MonsterAnimBase.new(profile: Profile): Controller
 				profile.signature(state, root)
 			end
 			locomotion(profile, state, root, fade)
-			carry(profile, state, fade)
+			carry(profile, state, fade, root)
 			if profile.afterCarry then
 				profile.afterCarry(state)
 			end

@@ -36,6 +36,13 @@ DevTestGate.PRIVATE_DEV = "private-dev"
 -- owner opts a test place in by hand.
 DevTestGate.MUMMY_FLAG = "mummyTest"
 DevTestGate.MUMMY_ATTRIBUTE = "SS_MummyTest"
+-- The launch monsters being wired for the production-test place (Patchwork first, then Slime,
+-- Scarecrow, Gargoyle; docs/art/launch-monsters/LAUNCH_MONSTER_TEST_WIRING.md) share ONE gate and
+-- ONE opt-in attribute: they use the same draft-template mount, the same skin/clip pipeline and the
+-- same owner approval, so a per-monster flag would only multiply project-file edits. The rule is
+-- the Vampire's. production-test.project.json sets `SS_LaunchMonsterTest`; nothing else does.
+DevTestGate.LAUNCH_FLAG = "launchMonsterTest"
+DevTestGate.LAUNCH_ATTRIBUTE = "SS_LaunchMonsterTest"
 
 -- Pure rule (headless-tested).
 function DevTestGate.allowed(request: Request): boolean
@@ -113,6 +120,34 @@ function DevTestGate.mummyTest(): boolean
 	return value == true
 end
 
+-- Whether the launch-monster test gate is open in THIS place: the Vampire's rule over its own
+-- attribute. Fails closed (an unreadable engine, a live server, no attribute).
+local launchCached: boolean? = nil
+local launchOverride: boolean? = nil
+
+-- TEST SEAM (headless only, like setHeadlessOverride): honoured only when the engine cannot be read.
+function DevTestGate.setLaunchHeadlessOverride(value: boolean?)
+	launchOverride = value
+end
+
+function DevTestGate.launchMonsterTest(): boolean
+	if launchOverride ~= nil then
+		local _, engine = readRequest(DevTestGate.LAUNCH_ATTRIBUTE)
+		if not engine then
+			return launchOverride
+		end
+	end
+	local value = launchCached
+	if value == nil then
+		local request = readRequest(DevTestGate.LAUNCH_ATTRIBUTE)
+		value = DevTestGate.allowed(request)
+		if not request.isStudio then
+			launchCached = value
+		end
+	end
+	return value == true
+end
+
 -- Whether a catalog entry gated by `flag` may be offered here. Flags this module does not gate are
 -- always open (the catalog `featureFlag` mechanism and live config still apply to them).
 function DevTestGate.open(flag: string?): boolean
@@ -121,6 +156,9 @@ function DevTestGate.open(flag: string?): boolean
 	end
 	if flag == DevTestGate.MUMMY_FLAG then
 		return DevTestGate.mummyTest()
+	end
+	if flag == DevTestGate.LAUNCH_FLAG then
+		return DevTestGate.launchMonsterTest()
 	end
 	return true
 end

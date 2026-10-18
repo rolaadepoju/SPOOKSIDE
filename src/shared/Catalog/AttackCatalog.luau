@@ -174,6 +174,23 @@ local definitions: { AttackDef } = {
 		status = "live",
 		featureFlag = "mummyTest",
 	},
+	-- DEV / ANIMATION PREVIEW (Flags/DevTestGate `launchMonsterTest`, production-test only). Static
+	-- Slam is PROPOSED, NOT implemented (owner decision): this row plays the preview clip and does
+	-- nothing else (Gameplay/AttackBehaviors/AnimationPreview). No gameplay value of the proposed
+	-- ability (docs/design/LAUNCH_ROSTER_KIT_MATRIX.md 3.3) is written here.
+	{
+		id = "static_slam_preview",
+		displayName = "Static Slam (preview)",
+		description = "DEV ANIMATION PREVIEW: plays the slam clip. No hit, no force, no cooldown yet.",
+		monster = "patchwork",
+		behavior = "AnimationPreview",
+		tunables = { COOLDOWN = 0 },
+		carrier = "normal",
+		unlock = STARTER,
+		trial = false,
+		status = "live",
+		featureFlag = "launchMonsterTest",
+	},
 }
 
 local byId: { [string]: AttackDef } = {}

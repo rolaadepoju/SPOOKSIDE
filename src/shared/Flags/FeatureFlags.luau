@@ -51,6 +51,8 @@ local DEFAULTS: Flags = table.freeze({
 	vampireTest = DevTestGate.vampireTest(),
 	-- The Mummy stage-1 test gate (Flags/DevTestGate): the same rule over its own opt-in attribute.
 	mummyTest = DevTestGate.mummyTest(),
+	-- The launch-monster test gate (Patchwork, Slime, Scarecrow, Gargoyle): same rule, own attribute.
+	launchMonsterTest = DevTestGate.launchMonsterTest(),
 })
 
 local FeatureFlags = {}
@@ -69,6 +71,7 @@ function FeatureFlags.resolve(overrides: { [string]: any }?): Flags
 	end
 	flags[DevTestGate.VAMPIRE_FLAG] = DevTestGate.vampireTest() -- dev gate: never overridable
 	flags[DevTestGate.MUMMY_FLAG] = DevTestGate.mummyTest() -- dev gate: never overridable
+	flags[DevTestGate.LAUNCH_FLAG] = DevTestGate.launchMonsterTest() -- dev gate: never overridable
 	return table.freeze(flags)
 end
 

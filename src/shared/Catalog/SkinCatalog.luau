@@ -59,6 +59,17 @@ local definitions: { SkinDef } = {
 		status = "live",
 		featureFlag = "vampireTest",
 	},
+	-- DEV-ONLY (Flags/DevTestGate `launchMonsterTest`): the launch monsters' draft templates are
+	-- mounted by production-test.project.json only, as SS_<Monster>_Default_FBX.
+	{
+		id = "patchwork_default",
+		monster = "patchwork",
+		displayName = "Old Stitch",
+		template = "SS_Patchwork_Default_FBX",
+		starter = true,
+		status = "live",
+		featureFlag = "launchMonsterTest",
+	},
 }
 
 local byId: { [string]: SkinDef } = {}

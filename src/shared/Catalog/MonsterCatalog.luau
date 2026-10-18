@@ -166,6 +166,31 @@ local definitions: { MonsterDef } = {
 		featureFlag = "mummyTest",
 		devOnly = true,
 	},
+	-- The launch monsters wired for the production-test place (DEV-ONLY, one shared gate
+	-- `launchMonsterTest`; docs/art/launch-monsters/LAUNCH_MONSTER_TEST_WIRING.md). Each is
+	-- devOnly + gated: in no roster, Locker, Monster Select, store or loadout anywhere else. Each
+	-- ability is PROPOSED, NOT implemented; its starter attack is an AnimationPreview row.
+	-- Pricing is the existing launch pricing (Economy/LaunchCatalogPricing); carry offsets stay empty.
+	{
+		id = "patchwork",
+		displayName = "Patchwork",
+		title = "Old Stitch",
+		role = "Heavy brute",
+		order = 4.7,
+		status = "live",
+		starterAttack = "static_slam_preview",
+		attacks = { "static_slam_preview" },
+		defaultSkin = "patchwork_default",
+		masteryTrack = "patchwork",
+		presentation = {
+			animationSet = "patchwork",
+			skinBody = "SS_Patchwork_Default_Body",
+			-- Cream mitten, linen sack head: take a little off the beacon so the face stays readable.
+			carrierGlow = 0.8,
+		},
+		featureFlag = "launchMonsterTest",
+		devOnly = true,
+	},
 	-- Roster-growth teaser row (TUNABLE count). Replace an entry with a real monster to ship it.
 	teaser(5),
 	teaser(6),

@@ -32,6 +32,7 @@ local DevLevelProfile = require(Server.Profile.DevLevelProfile)
 local DevMasteryProfile = require(Server.Profile.DevMasteryProfile)
 local DevTestProfile = require(Server.Profile.DevTestProfile)
 local DevTutorialProfile = require(Server.Profile.DevTutorialProfile)
+local DevLaunchMonsterProfile = require(Server.Profile.DevLaunchMonsterProfile)
 local DevVampireProfile = require(Server.Profile.DevVampireProfile)
 
 export type Command =
@@ -39,6 +40,7 @@ export type Command =
 	| { kind: "level5" }
 	| { kind: "level", level: number }
 	| { kind: "fresh" }
+	| { kind: "launchMonsters" }
 	| { kind: "vampire" }
 	| { kind: "vampirePremium" }
 	| { kind: "coins", amount: number }
@@ -94,7 +96,7 @@ DevCommands.HELP = "SPK commands: /spk status, /spk test-level2, /spk test-level
 	.. "/spk test-level4, /spk test-level5, /spk test-fresh, /spk short,/spk tutorial-status, "
 	.. "/spk tutorial-reset, /spk tutorial-complete, /spk test-mastery, "
 	.. "/spk test-mastery-near, /spk test-mastery-reset, /spk test-vampire, /spk test-vampire-premium, "
-	.. "/spk test-coins <n>, /spk help"
+	.. "/spk test-launch-monsters, /spk test-coins <n>, /spk help"
 DevCommands.SHORT_SECONDS = 20 -- `/spk short`: the running Live phase ends this soon
 
 function DevCommands.parse(text: string): Command
@@ -135,6 +137,8 @@ function DevCommands.parse(text: string): Command
 		return { kind = "level", level = DevLevelProfile.COMMANDS[word] }
 	elseif word == DevFreshProfile.COMMAND then
 		return { kind = "fresh" }
+	elseif word == DevLaunchMonsterProfile.COMMAND then
+		return { kind = "launchMonsters" }
 	elseif word == DevVampireProfile.COMMAND then
 		return { kind = "vampire" }
 	elseif word == DevVampireProfile.PREMIUM_COMMAND then
