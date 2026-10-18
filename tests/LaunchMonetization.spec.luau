@@ -78,11 +78,16 @@ return {
 			)
 		end
 		Expect.equal(ProductIds.ENVIRONMENT_OF[ProductIds.PRODUCTION], "production")
-		-- Production sells the five packs (created 2026-10-18) and Curtain Call stays hidden.
+		-- Production sells the five packs and Curtain Call (created 2026-10-18), with ids of its
+		-- own (never the dev universe's).
 		for _, pack in ProductIds.resolvePacks(CoinPacks.LADDER, ProductIds.PRODUCTION) do
 			Expect.truthy(pack.productId > 0, pack.id)
 		end
-		Expect.equal(ProductIds.cosmetic(ProductIds.PRODUCTION, "vampire_skin_premium"), 0)
+		local prodSkin = ProductIds.cosmetic(ProductIds.PRODUCTION, "vampire_skin_premium")
+		Expect.truthy(prodSkin > 0)
+		Expect.truthy(
+			prodSkin ~= ProductIds.cosmetic(ProductIds.PRIVATE_DEV, "vampire_skin_premium")
+		)
 	end,
 
 	["a pack with no product in a universe is hidden there and never mapped by ProcessReceipt"] = function()
@@ -206,10 +211,16 @@ return {
 	["premium cosmetics map only FINAL Robux items with a real id, and stay hidden at 0"] = function()
 		DevTestGate.setHeadlessOverride(true) -- the Vampire's items are visible in this case
 		local flags = FeatureFlags.resolve(nil)
-		-- Today every premium id is 0: nothing maps, in every universe.
-		Expect.deepEqual(ReceiptRouter.cosmeticProducts(flags), {})
+		-- A universe with no premium ids (0): nothing maps.
+		Expect.deepEqual(
+			ReceiptRouter.cosmeticProducts(flags, nil, function()
+				return 0
+			end),
+			{}
+		)
+		-- The shipped universes each have their own Curtain Call product (created 2026-10-18).
 		for universe in ProductIds.UNIVERSES do
-			Expect.equal(ProductIds.cosmetic(universe, "vampire_skin_premium"), 0)
+			Expect.truthy(ProductIds.cosmetic(universe, "vampire_skin_premium") > 0, universe)
 		end
 		-- With ids, only FINAL ROBUX items map (Curtain Call); a PLANNED premium never does.
 		local all = ReceiptRouter.cosmeticProducts(flags, nil, function(itemId: string)

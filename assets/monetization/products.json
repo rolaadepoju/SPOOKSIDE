@@ -11,9 +11,9 @@
         "CoinPacks.STASH": 3718880384,
         "CoinPacks.HAUL": 3718880495,
         "CoinPacks.VAULT": 3718880623,
-        "Cosmetics.vampire_skin_premium": 0
+        "Cosmetics.vampire_skin_premium": 3719781743
       },
-      "created": "2026-10-16",
+      "created": "2026-10-16 (Coin packs); 2026-10-18 Curtain Call (R$149, Managed Pricing off, owner-approved)",
       "testStatus": "specs only; no live receipt yet"
     },
     "production": {
@@ -24,9 +24,9 @@
         "CoinPacks.STASH": 3719637302,
         "CoinPacks.HAUL": 3719637499,
         "CoinPacks.VAULT": 3719637643,
-        "Cosmetics.vampire_skin_premium": 0
+        "Cosmetics.vampire_skin_premium": 3719782134
       },
-      "created": "2026-10-18 (Coin packs, by the lead; Managed Pricing off, no icon yet). Curtain Call not created.",
+      "created": "2026-10-18 (Coin packs and Curtain Call R$149, by the lead; Managed Pricing off, no icon yet; Curtain Call owner-approved).",
       "testStatus": "no purchase made; ids pasted from the lead's Creator Hub report"
     }
   },

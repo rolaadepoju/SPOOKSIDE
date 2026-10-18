@@ -55,9 +55,9 @@ local UNIVERSES: { [number]: Table } = {
 			HAUL = 3718880495,
 			VAULT = 3718880623,
 		},
-		-- No premium cosmetic product exists in the dev universe yet.
+		-- Created 2026-10-18 by the lead (owner-approved), fixed price, Managed Pricing off.
 		cosmetics = {
-			vampire_skin_premium = 0, -- "Curtain Call", R$149 (LaunchCatalog)
+			vampire_skin_premium = 3719781743, -- "Curtain Call", R$149 (LaunchCatalog)
 		},
 	},
 	[ProductIds.PRODUCTION] = {
@@ -70,9 +70,9 @@ local UNIVERSES: { [number]: Table } = {
 			HAUL = 3719637499, -- "Haul of Coins", 3,750 Coins, R$499
 			VAULT = 3719637643, -- "Vault of Coins", 8,000 Coins, R$999
 		},
-		-- Not created yet: hidden in production until the lead creates it and pastes the id here.
+		-- Created 2026-10-18 by the lead (owner-approved), fixed price, Managed Pricing off.
 		cosmetics = {
-			vampire_skin_premium = 0, -- "Curtain Call", R$149
+			vampire_skin_premium = 3719782134, -- "Curtain Call", R$149
 		},
 	},
 }
