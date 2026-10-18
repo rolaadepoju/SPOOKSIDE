@@ -38,3 +38,13 @@ Scripts (`tools/blender/slime/`): `rigready_slime.py` (gate fix + contract bound
 - **CARRY CLEARANCE:** rest gap 1.86 (rule >= 0.5). Carry pose: real skinned arms, both mitts cup the Hero Pumpkin v2 at the universal carry socket, gap 0.00 (contact; `review/rig/carry_sheet.png`, front + 3/4 + 3/4-back-high + side).
 - **STRESS TEST:** `review/rig/stress_sheet.png` (neutral, arms wide, arms forward, extreme elbow bend, extreme knee bend, head turn, body twist, pumpkin Carry, throw-prep, Sludge Slide, squash, stretch). ARMS CAN RAISE yes, NO VISIBLE BODY GAP yes, SQUASH WORKS yes, STRETCH WORKS yes, CARRY WORKS yes, SLUDGE-SLIDE SHAPE WORKS yes.
 - **KNOWN DEFORMATION ISSUE:** the raised left arm drags a broad rounded goo rib along its back (no thin flat sheet, but it is a visible fold). The right arm only exists as the pulled-out reserve arm (the hanging right lump never raises): an idle right-arm gesture shows a tube emerging from the flank. Head turn is validated to 36 degrees (12 UpperTorso + 24 Head), not beyond (the real need is about 35).
+
+## ANIMATION (launch monster animation brief, phase A, first pass)
+
+Tools: `tools/blender/slime/slime_anim_poses.py` (key poses), `build_animations.py` (-> `SS_Slime_Default_Anim.blend`, a copy; the rig blend is untouched), `export_clips.py` (-> `export/SS_Slime_Clips.json`), `review_anim.py` (strips, carry gap, stretch audit). Review: `docs/art/slime/review/anim/` (`strip_<clip>.png`, `anim_contact_sheet.png`, `carry_sheet.png`, `stretch_audit.md`, `anim_metrics.json`).
+
+Clips (30 fps, in place, CYCLES loops; curl, head and drips run on lagged tracks for follow-through): Idle 0-72, Run 0-16 (Footstep 0, 8; leg bones drive the puddle lobes), Carry 0-72 (upper body only), CarryRun 0-16, Select 0-120, Ready 0-40 (Gloop 12), TopKeepers 0-60 (DripSplat 30), Mastery 0-78 (Gloop 22, DripSplat 46).
+
+**DEV / ANIMATION PREVIEW - gameplay PROPOSED, not implemented.** `SS_Slime_SludgeSlide_Preview` 0-38, in place (no root travel): SlideStart f0, Slide f3, Recovery f18. Proposed timing only (0 s windup, 0.5 s slide = 15 frames, 0.3 s wobble = 9 frames); none of the kit-matrix numbers are written into `src/`. It proves squash, a directional forward stretch into a low puddle-leading smear and a wobbling recovery, and does not read as the Ghost's Phase Glide (low, heavy, ground-smeared, not an upright drift).
+
+Metrics: see `review/anim/stretch_audit.md`. Carry gap (non-hand, true-size Hero Pumpkin v2) min 0.80 Carry / 0.89 CarryRun (>= 0.5), hands touch the pumpkin. Stretch: edge ratios flag > 1.5 in every moving clip; the raw max is dominated by the known raised-arm goo-rib / armpit skinning and the squash/stretch belly and back goo (translation-driven helpers), reported honestly, not hidden.

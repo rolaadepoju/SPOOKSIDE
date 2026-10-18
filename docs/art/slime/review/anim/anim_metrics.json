@@ -1,0 +1,168 @@
+{
+ "clips": {
+  "Idle": {
+   "frames": [
+    0,
+    72
+   ],
+   "stretch_max": 1.32,
+   "stretch_max_frame": 57,
+   "stretch_p995": 1.173,
+   "stretch_max_excluding_arm_edges": 1.32,
+   "flag": false,
+   "markers": []
+  },
+  "Run": {
+   "frames": [
+    0,
+    16
+   ],
+   "stretch_max": 4.687,
+   "stretch_max_frame": 15,
+   "stretch_p995": 2.517,
+   "stretch_max_excluding_arm_edges": 4.687,
+   "flag": true,
+   "markers": [
+    [
+     0,
+     "Footstep"
+    ],
+    [
+     8,
+     "Footstep"
+    ]
+   ]
+  },
+  "Carry": {
+   "frames": [
+    0,
+    72
+   ],
+   "stretch_max": 7.466,
+   "stretch_max_frame": 1,
+   "stretch_p995": 3.61,
+   "stretch_max_excluding_arm_edges": 3.936,
+   "flag": true,
+   "markers": [],
+   "carry_gap_min_nonhand": 0.8,
+   "carry_gap_min_frame": 54,
+   "hand_to_pumpkin_max": 0.005
+  },
+  "CarryRun": {
+   "frames": [
+    0,
+    16
+   ],
+   "stretch_max": 9.792,
+   "stretch_max_frame": 4,
+   "stretch_p995": 3.755,
+   "stretch_max_excluding_arm_edges": 4.687,
+   "flag": true,
+   "markers": [
+    [
+     0,
+     "Footstep"
+    ],
+    [
+     8,
+     "Footstep"
+    ]
+   ],
+   "carry_gap_min_nonhand": 0.891,
+   "carry_gap_min_frame": 8,
+   "hand_to_pumpkin_max": 0.015
+  },
+  "SludgeSlide_Preview": {
+   "frames": [
+    0,
+    38
+   ],
+   "stretch_max": 6.523,
+   "stretch_max_frame": 8,
+   "stretch_p995": 3.033,
+   "stretch_max_excluding_arm_edges": 5.851,
+   "flag": true,
+   "markers": [
+    [
+     0,
+     "SlideStart"
+    ],
+    [
+     3,
+     "Slide"
+    ],
+    [
+     18,
+     "Recovery"
+    ]
+   ]
+  },
+  "Select": {
+   "frames": [
+    0,
+    120
+   ],
+   "stretch_max": 3.258,
+   "stretch_max_frame": 76,
+   "stretch_p995": 1.925,
+   "stretch_max_excluding_arm_edges": 2.476,
+   "flag": true,
+   "markers": []
+  },
+  "Ready": {
+   "frames": [
+    0,
+    40
+   ],
+   "stretch_max": 8.112,
+   "stretch_max_frame": 12,
+   "stretch_p995": 2.407,
+   "stretch_max_excluding_arm_edges": 3.549,
+   "flag": true,
+   "markers": [
+    [
+     12,
+     "Gloop"
+    ]
+   ]
+  },
+  "TopKeepers": {
+   "frames": [
+    0,
+    60
+   ],
+   "stretch_max": 3.237,
+   "stretch_max_frame": 0,
+   "stretch_p995": 2.053,
+   "stretch_max_excluding_arm_edges": 2.07,
+   "flag": true,
+   "markers": [
+    [
+     30,
+     "DripSplat"
+    ]
+   ]
+  },
+  "Mastery": {
+   "frames": [
+    0,
+    78
+   ],
+   "stretch_max": 8.966,
+   "stretch_max_frame": 33,
+   "stretch_p995": 2.872,
+   "stretch_max_excluding_arm_edges": 3.799,
+   "flag": true,
+   "markers": [
+    [
+     22,
+     "Gloop"
+    ],
+    [
+     46,
+     "DripSplat"
+    ]
+   ]
+  }
+ }
+}
