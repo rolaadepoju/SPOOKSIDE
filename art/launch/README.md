@@ -13,7 +13,12 @@
 | `progression/{32,64,128,256}/` | account_xp, level_up, daily_challenge, weekly_challenge, first_keep, first_win, mastery_candle, ranked_progress |
 | `progression/source/`, `progression/sheets/` | SVGs and the review sheet |
 | `marketing/` | `tiktok_cover.png`, `tiktok_endcard.png` (1080×1920); `source/` holds the SVG layouts and the Blender figure layers in `source/renders/` |
-| `source/` | the generators (below) |
+| `icon/` | **Sprint 2:** game icon (1024/512) and text-free PFP (1024/400), four concepts, readability sheets; see `icon/README.md` |
+| `thumbnails/` | **Sprint 2:** six 1920×1080 Roblox experience thumbnails + contact sheet and small-size checks; see `thumbnails/README.md` |
+| `ranked/v2/` | **Sprint 2, canonical:** the game's ladder, Bronze III … Diamond I, Master, Nightmare, Spookside Legend; see `ranked/v2/README.md` |
+| `monetization/` | **Sprint 2:** coin pack renders/cards/icons/lineup (real ShopKit meshes), Founder concept art, reusable premium cosmetic frame; see `monetization/README.md` |
+| `retention/` | **Sprint 2:** seven reward presentation cards with runtime slots; see `retention/README.md` |
+| `source/` | the generators (below; each sprint-2 lane keeps its scripts in `source/<lane>/`) |
 
 ## Rebuild
 
