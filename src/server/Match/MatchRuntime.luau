@@ -17,6 +17,7 @@ local MatchTypes = require(ReplicatedStorage.Shared.Match.MatchTypes)
 local MapWorld = require(Gameplay.MapWorld)
 local Simulation = require(Gameplay.Simulation)
 local Server = script.Parent.Parent
+local BodyDressing = require(Server.Characters.BodyDressing)
 local CharacterService = require(Server.Characters.CharacterService)
 local InputContexts = require(Server.Input.InputContexts)
 local MapEnvironment = require(Server.Maps.MapEnvironment)
@@ -111,18 +112,44 @@ function MatchRuntime.bindBodies(bodyFor: (userId: number) -> Body, loadoutFor: 
 		-- would otherwise respawn wearing their avatar's clothing and accessories.
 		player.CanLoadCharacterAppearance = false
 		InputContexts.build(player, RunService:IsStudio())
+		-- A body must be born dressed (Characters/BodyDressing): when its look resolves only after
+		-- a yield (the profile still held by the server the player just left), it is respawned once.
+		local afterLateRespawn = false
 		local function onCharacter(character: Model)
 			local userId = player.UserId
-			local loadout = resolve(userId)
-			if bodyFor(userId) == "social" then
-				CharacterService.prepareSocial(character, loadout.monster, look(userId, loadout))
+			local respawned = afterLateRespawn
+			afterLateRespawn = false
+			local late, dress = BodyDressing.resolve(function()
+				local loadout = resolve(userId)
+				return {
+					social = bodyFor(userId) == "social",
+					loadout = loadout,
+					skin = look(userId, loadout),
+				}
+			end)
+			local plan = BodyDressing.plan({
+				late = late,
+				current = player.Character == character and player.Parent ~= nil,
+				afterLateRespawn = respawned,
+			})
+			if plan == "skip" then
+				return
+			elseif plan == "respawn" then
+				print(string.format("[Bodies] %d's look resolved late: respawning dressed", userId))
+				afterLateRespawn = true
+				player:LoadCharacter()
+				return
+			end
+			local loadout = dress.loadout
+			if dress.social then
+				CharacterService.prepareSocial(character, loadout.monster, dress.skin)
 			else
 				CharacterService.prepare(
 					character,
 					userId,
 					loadout.monster,
 					loadout.attack,
-					look(userId, loadout)
+					dress.skin
 				)
 			end
 		end
