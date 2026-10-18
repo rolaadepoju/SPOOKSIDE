@@ -213,6 +213,14 @@ function ResultsViews.forPlayer(
 	view.placement = entry.placement
 	view.score = entry.score
 	view.possession = entry.possession
+	if result.matchType == "Custom" then
+		-- Customs never settle (Meta/ProgressionPolicy skips them before settlement), so there is
+		-- no route to wait for: the result is final and unofficial at once (live check
+		-- 2026-10-18: the slip sat on "Saving your rewards…").
+		view.state = "saved"
+		view.official = false
+		return view
+	end
 	if route == "local" and summary then
 		local rewards = ResultsViews.rewards(summary)
 		view.state = "saved"

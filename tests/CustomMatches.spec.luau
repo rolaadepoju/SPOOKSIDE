@@ -24,7 +24,9 @@ local MatchSettlement = require(Shared.Profile.MatchSettlement)
 local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local ProgressionPolicy = require(Shared.Meta.ProgressionPolicy)
+local ResultsViews = require(Shared.UX.ResultsViews)
 local RewardModifiers = require(Shared.LiveOps.RewardModifiers)
+local SliceViews = require(Shared.UX.SliceViews)
 local MatchAdmission = require(Platform.MatchAdmission)
 local PlatformRuntime = require(Platform.PlatformRuntime)
 local PostMatch = require(Platform.PostMatch)
@@ -88,6 +90,18 @@ local function created(hub: any, host: number, extra: { [string]: any }?): strin
 end
 
 return {
+	["a Custom result is final at once: no reward wait, the unofficial line"] = function()
+		local result = MatchResult.freeze(Fixtures.result("Custom", {
+			Fixtures.entry(1, { score = 120 }),
+			Fixtures.entry(2, { score = 5 }),
+		}))
+		-- Customs never settle, so no route ever arrives ("pending" until the live fix).
+		local view = ResultsViews.forPlayer(result, 1, "pending")
+		Expect.equal(view.state, "saved")
+		Expect.equal(view.official, false)
+		Expect.deepEqual(SliceViews.rewardLines(view), { "Custom games don't award progress." })
+	end,
+
 	["codes: six characters from the unambiguous alphabet, unique, case-insensitive"] = function()
 		for _, banned in { "0", "O", "1", "I", "L" } do
 			Expect.falsy(string.find(CustomGameCode.ALPHABET, banned, 1, true), banned)
