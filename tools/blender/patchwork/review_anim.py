@@ -54,7 +54,8 @@ def cam_pos(az, el, dist=48.0, tgt=(0, 0, 4.8)):
     return (tgt[0] - dist * math.cos(e) * math.sin(a), tgt[1] - dist * math.cos(e) * math.cos(a), tgt[2] + dist * math.sin(e)), tgt
 
 
-CAMS = {"back34": cam_pos(135, 25), "side": cam_pos(90, 5), "front": cam_pos(0, 20)}
+CAMS = {"back34": cam_pos(135, 25), "side": cam_pos(90, 5), "front": cam_pos(0, 20), "select": cam_pos(28, -4, 48.0, (0, 0, 3.7))}
+PRESENTATION = ("SS_Patchwork_Select", "SS_Patchwork_Ready", "SS_Patchwork_TopKeepers", "SS_Patchwork_Mastery")
 
 
 def coords(obj):
@@ -258,8 +259,9 @@ def vstack_top_down(imgs):
 
 def strip_frames(clip, a, b):
     if clip == DEV:
-        return [0, 3, 8, 12, 14, 16, 18, 24, 38, 52]
+        return [0, 3, 7, 10, 12, 13, 14, 16, 18, 24, 36, 42, 54]
     return sorted({round(a + (b - a) * i / 8) for i in range(8 if clip in ("SS_Patchwork_Run", "SS_Patchwork_CarryRun") else 9)})
+
 
 
 def main():
@@ -272,12 +274,12 @@ def main():
         tiles = []
         for f in frames:
             set_frame(clip, f)
-            tiles.append(render_frame("back34", ["%s f%d" % (clip[12:], f)]))
+            tiles.append(render_frame("select" if clip in PRESENTATION else "back34", ["%s f%d" % (clip[12:], f)], ortho=9.0 if clip in PRESENTATION else 12.0))
         peak = 14 if clip == DEV else frames[len(frames) // 2]
         set_frame(clip, peak)
         tiles.append(render_frame("side", ["side f%d" % peak]))
         marks = ", ".join("%s@%d" % (m.name, m.frame) for m in sorted(act.pose_markers, key=lambda m: m.frame)) or "none"
-        lines = ["%s   frames %d-%d @30fps   %s   markers: %s" % (clip, a, b, "loop" if pc.CLIPS[clip]["loop"] else "once", marks)]
+        lines = ["%s%s   frames %d-%d @30fps   %s   markers: %s" % (clip, "  [3/4-front low Monster Select camera]" if clip in PRESENTATION else "", a, b, "loop" if pc.CLIPS[clip]["loop"] else "once", marks)]
         if clip == DEV:
             lines.append(DEV_LABEL)
         strip = vstack_top_down([banner(lines, TW * len(tiles)), hstack(tiles)])

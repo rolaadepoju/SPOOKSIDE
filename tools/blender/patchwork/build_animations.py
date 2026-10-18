@@ -25,13 +25,13 @@ REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 OUT = os.path.join(REPO, "art", "blender", "monsters", "patchwork", "default", "SS_Patchwork_Default_Anim.blend")
 
 
-def shift_for(bone, lag):
+def shift_for(bone, lag, trail):
     if bone in pc.WOOD:
         return lag
     if bone == "LeftLowerArm":
-        return 1 if lag else 0
+        return 1 if trail else 0
     if bone == "LeftHand":
-        return 2 if lag else 0
+        return 2 if trail else 0
     return 0
 
 
@@ -53,13 +53,14 @@ def build_clip(arm, clip, spec):
     arm.animation_data.action = action
     upper = spec.get("upper", False)
     lag = spec.get("lag", 0)
+    trail = spec.get("trail", bool(lag))
     last = spec["keys"][-1][0]
     for frame, name in spec["keys"]:
         pc.apply(name, arm)
         for pb in arm.pose.bones:
             if upper and pb.name not in pc.UPPER:
                 continue
-            f = frame + shift_for(pb.name, lag)
+            f = frame + shift_for(pb.name, lag, trail)
             if not spec["loop"] and frame == last:
                 f = frame  # a once clip ends settled on every bone
             pb.rotation_mode = "QUATERNION"
@@ -74,7 +75,7 @@ def build_clip(arm, clip, spec):
     if clip.endswith("StaticSlam_Preview"):
         for fc in fcurves(action):
             for kp in fc.keyframe_points:
-                if kp.co.x in (14, 16, 16 + 2):  # impact hold: constant between the identical impact keys
+                if kp.co.x in (14, 16):  # impact hold: constant between the identical impact keys
                     kp.interpolation = "CONSTANT" if kp.co.x == 14 else "BEZIER"
                 if kp.co.x == 16:
                     kp.interpolation = "CONSTANT"
