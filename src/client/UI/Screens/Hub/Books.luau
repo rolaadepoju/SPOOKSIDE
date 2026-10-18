@@ -33,6 +33,7 @@ local Icons = require(Ink.Icons)
 local Focus = require(Ink.Focus)
 local Motion = require(Ink.Motion)
 local LockerBook = require(script.Parent.LockerBook) -- the Locker (own / equip / customize)
+local MasteryPanel = require(script.Parent.MasteryPanel) -- MASTERY HOOK (the Mastery book)
 local ProfileBook = require(script.Parent.ProfileBook)
 local RetentionPanel = require(script.Parent.RetentionPanel) -- RETENTION HOOK
 local RankedPanel = require(script.Parent.RankedPanel) -- RANKED HOOK

@@ -20,6 +20,7 @@ local RosterView = require(Shared.UX:WaitForChild("RosterView"))
 local UI = script.Parent.Parent.Parent
 local Theme = require(UI.Theme)
 local Ink = UI:WaitForChild("Ink")
+local Controls = require(Ink.Controls)
 local Feel = require(Ink.Feel)
 local Focus = require(Ink.Focus)
 local Pieces = require(Ink.Pieces)
@@ -125,7 +126,7 @@ local function makeCard(
 	hit.SelectionLost:Connect(function()
 		o.onInput("blur", id)
 	end)
-	hit.Activated:Connect(function()
+	Controls.onActivated(hit, function()
 		o.onInput("click", id)
 	end)
 
