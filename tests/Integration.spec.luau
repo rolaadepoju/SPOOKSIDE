@@ -274,8 +274,15 @@ return {
 		Expect.truthy(forged.code ~= "INTERNAL")
 	end,
 
-	["only registered, compatible maps host matches; dev and planned maps stay off"] = function()
-		Expect.falsy(MapCatalog.isPlayable("crooked_suburb", "keep_the_pumpkin", nil, true))
+	["only registered, compatible maps host matches; dev maps stay off"] = function()
+		Expect.truthy(MapCatalog.isPlayable("crooked_suburb", "keep_the_pumpkin", nil, false))
+		Expect.falsy(
+			MapCatalog.isPlayable(
+				"crooked_suburb",
+				"keep_the_pumpkin",
+				{ map_crooked_suburb = true }
+			)
+		)
 		Expect.falsy(MapCatalog.isPlayable("dev_greybox_yard", "keep_the_pumpkin", nil, false))
 		Expect.truthy(MapCatalog.isPlayable("dev_greybox_yard", "keep_the_pumpkin", nil, true))
 		Expect.falsy(MapCatalog.isPlayable("dev_greybox_yard", "capture_the_pumpkin", nil, true))

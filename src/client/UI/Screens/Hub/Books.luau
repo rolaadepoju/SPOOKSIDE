@@ -36,6 +36,7 @@ local ProfileBook = require(script.Parent.ProfileBook)
 local RetentionPanel = require(script.Parent.RetentionPanel) -- RETENTION HOOK
 local CuriosityShop = require(script.Parent.CuriosityShop) -- INTERNAL Coins table tester (DevStoreTable)
 local ShopV2 = require(script.Parent.ShopV2) -- the Curiosity Shop (storePreview)
+local CustomPanel = require(script.Parent.CustomPanel) -- CUSTOM HOOK (Custom Matches)
 
 local Books = {}
 
@@ -55,6 +56,7 @@ local TITLES: { [string]: { kicker: string, title: string } } = {
 	profile = { kicker = Session.player.DisplayName, title = "Profile" },
 	ranked = { kicker = "Locked", title = "Ranked" },
 	welcome = { kicker = "First Haunt complete", title = "Welcome" },
+	custom = { kicker = "With friends", title = "Custom game" },
 }
 
 function Books.close()
@@ -747,6 +749,11 @@ local OPENERS: { [string]: () -> () } = {
 	profile = profile,
 	ranked = ranked,
 	store = store,
+	-- CUSTOM HOOK: JOIN with a code or CREATE (Screens/Hub/CustomPanel), opened from its seal.
+	custom = function()
+		local body, close = sheet("custom")
+		CustomPanel.fill(body, close, { close = Books.close })
+	end,
 }
 
 -- `preview` (Locker only): the monster the Locker shows first (the unlock reveal's "VIEW IN

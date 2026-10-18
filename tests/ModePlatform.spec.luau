@@ -20,11 +20,10 @@ return {
 	["entries are internally valid"] = function()
 		for _, def in ModePlatform.all() do
 			local mode = ModeCatalog.get(def.modeId) :: ModeCatalog.ModeDef
-			Expect.equal(
-				CustomGameCode.normalize(def.codePrefix .. "-2345"),
-				def.codePrefix .. "-2345",
-				def.modeId
-			)
+			-- Join codes no longer carry the mode prefix (docs/modes/CUSTOM_MATCHES.md): a prefix
+			-- is never a valid code by itself.
+			Expect.truthy(string.match(def.codePrefix, "^%u%u%u$"), def.modeId)
+			Expect.equal(CustomGameCode.normalize(def.codePrefix), nil, def.modeId)
 			for _, range in { def.custom.roundTime, def.custom.scoreTarget } do
 				Expect.truthy(range.min <= range.default and range.default <= range.max, def.modeId)
 			end

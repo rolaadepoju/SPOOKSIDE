@@ -927,6 +927,16 @@ local function step()
 		allLoaded = true,
 		scoreTargetReached = false, -- Keep is timer-based: no score ends the round
 	}
+	-- A Custom waits in its lobby until its host presses START (Platform/CustomLobbyHost), then
+	-- plays the round length the host picked (a CustomGameConfig preset); nothing else changes.
+	local lobby = platformMatch and platformMatch.custom
+	if lobby then
+		if lobby.state ~= "started" then
+			facts.minPlayers = math.huge
+		elseif current.phase == "Waiting" or current.phase == "Loadout" then
+			current.durations.Live = lobby.settings.roundTime
+		end
+	end
 	if holdForSettlement(current, now) then
 		return
 	end

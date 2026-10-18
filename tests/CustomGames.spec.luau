@@ -49,7 +49,7 @@ return {
 			"mode unavailable"
 		)
 		Expect.equal(
-			CustomGameConfig.validate(config({ mapId = "crooked_suburb" }) :: any, LIVE)[1],
+			CustomGameConfig.validate(config({ mapId = "no_such_map" }) :: any, LIVE)[1],
 			"map unavailable for mode"
 		)
 		Expect.equal(
@@ -90,17 +90,20 @@ return {
 	end,
 
 	["codes normalize forgivingly and reject anything else"] = function()
-		Expect.equal(CustomGameCode.normalize(" ktp 7xq4 "), "KTP-7XQ4")
-		Expect.equal(CustomGameCode.normalize("KTP7XQ4"), "KTP-7XQ4")
-		Expect.equal(CustomGameCode.normalize("KTP-7XQ0"), nil) -- 0 is ambiguous, never issued
-		Expect.equal(CustomGameCode.normalize("KTP-7XQ"), nil)
+		Expect.equal(CustomGameCode.normalize(" 7xq 4mp "), "7XQ4MP")
+		Expect.equal(CustomGameCode.normalize("7XQ-4MP"), "7XQ4MP")
+		Expect.equal(CustomGameCode.normalize("7xq4mp"), "7XQ4MP")
+		Expect.equal(CustomGameCode.normalize("7XQ4M0"), nil) -- 0 is ambiguous, never issued
+		Expect.equal(CustomGameCode.normalize("7XQ4MP2"), nil)
+		Expect.equal(CustomGameCode.normalize("7XQ4M"), nil)
 		Expect.equal(CustomGameCode.normalize(string.rep("A", 500)), nil)
 		Expect.equal(CustomGameCode.normalize(12345), nil)
-		local code = CustomGameCode.generate(Random.new(3), "keep_the_pumpkin", function()
+		Expect.equal(CustomGameCode.display("7XQ4MP"), "7XQ 4MP")
+		local code = CustomGameCode.generate(Random.new(3), function()
 			return false
 		end)
 		Expect.truthy(code and CustomGameCode.normalize(code) == code)
-		Expect.equal(string.sub(code :: string, 1, 4), "KTP-")
+		Expect.equal(#(code :: string), CustomGameCode.LENGTH)
 	end,
 
 	["codes resolve server-side; the public view never carries the access code"] = function()
@@ -108,28 +111,28 @@ return {
 		local entry = CustomGameRegistry.create(
 			registry,
 			config({ maxPlayers = 4 }) :: any,
-			"KTP-7XQ4",
+			"7XQ4MP",
 			"custom-match-1",
 			"ACCESS-SECRET",
 			LIVE,
 			0
 		)
 		Expect.truthy(entry)
-		local destination = CustomGameRegistry.resolve(registry, "ktp7xq4", 10)
+		local destination = CustomGameRegistry.resolve(registry, "7xq-4mp", 10)
 		Expect.equal(destination and destination.accessCode, "ACCESS-SECRET")
 		local view = CustomGameRegistry.publicView(entry :: any) :: any
 		Expect.equal(view.accessCode, nil)
-		Expect.equal(view.code, "KTP-7XQ4")
+		Expect.equal(view.code, "7XQ4MP")
 
 		local _, invalid = CustomGameRegistry.resolve(registry, "!!!", 10)
 		Expect.equal(invalid, "invalidCode")
-		local _, missing = CustomGameRegistry.resolve(registry, "KTP-2222", 10)
+		local _, missing = CustomGameRegistry.resolve(registry, "222222", 10)
 		Expect.equal(missing, "notFound")
-		CustomGameRegistry.update(registry, "KTP-7XQ4", "lobby", 4, LIVE, 20)
-		local _, full = CustomGameRegistry.resolve(registry, "KTP-7XQ4", 21)
+		CustomGameRegistry.update(registry, "7XQ4MP", "lobby", 4, LIVE, 20)
+		local _, full = CustomGameRegistry.resolve(registry, "7XQ4MP", 21)
 		Expect.equal(full, "full")
-		CustomGameRegistry.update(registry, "KTP-7XQ4", "closed", 0, LIVE, 30)
-		local _, closed = CustomGameRegistry.resolve(registry, "KTP-7XQ4", 31)
+		CustomGameRegistry.update(registry, "7XQ4MP", "closed", 0, LIVE, 30)
+		local _, closed = CustomGameRegistry.resolve(registry, "7XQ4MP", 31)
 		Expect.equal(closed, "closed")
 		Expect.equal(CustomGameRegistry.prune(registry, 40), 1)
 	end,
@@ -139,15 +142,15 @@ return {
 		CustomGameRegistry.create(
 			registry,
 			config({ privacy = "friends" }) :: any,
-			"KTP-7XQ4",
+			"7XQ4MP",
 			"custom-match-1",
 			"A",
 			LIVE,
 			0
 		)
-		local _, why = CustomGameRegistry.resolve(registry, "KTP-7XQ4", 1)
+		local _, why = CustomGameRegistry.resolve(registry, "7XQ4MP", 1)
 		Expect.equal(why, "friendsOnly")
-		Expect.truthy(CustomGameRegistry.resolve(registry, "KTP-7XQ4", 1, true))
+		Expect.truthy(CustomGameRegistry.resolve(registry, "7XQ4MP", 1, true))
 	end,
 
 	["registry refuses invalid configs, taken codes and hosts over the limit"] = function()
@@ -155,7 +158,7 @@ return {
 		local _, bad = CustomGameRegistry.create(
 			registry,
 			config({ maxPlayers = 30 }) :: any,
-			"KTP-7XQ4",
+			"7XQ4MP",
 			"custom-match-1",
 			"A",
 			LIVE,
@@ -166,7 +169,7 @@ return {
 			CustomGameRegistry.create(
 				registry,
 				config() :: any,
-				"KTP-7XQ4",
+				"7XQ4MP",
 				"custom-match-1",
 				"A",
 				LIVE,
@@ -176,7 +179,7 @@ return {
 		local _, limit = CustomGameRegistry.create(
 			registry,
 			config() :: any,
-			"KTP-8XQ4",
+			"8XQ4MP",
 			"custom-match-2",
 			"B",
 			LIVE,
@@ -186,7 +189,7 @@ return {
 		local _, forged = CustomGameRegistry.create(
 			registry,
 			config() :: any,
-			"ktp-9xq4",
+			"9xq4mp",
 			"custom-match-3",
 			"C",
 			LIVE,

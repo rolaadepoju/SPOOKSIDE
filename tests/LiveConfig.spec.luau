@@ -58,8 +58,8 @@ return {
 		Expect.equal(view.settings["premium.verifyMaxAgeSeconds"], nil)
 	end,
 
-	["map catalog: planned maps are not playable, dev maps only when allowed, flags switch off"] = function()
-		Expect.falsy(MapCatalog.isPlayable("crooked_suburb", "keep_the_pumpkin"))
+	["map catalog: live maps are playable, dev maps only when allowed, flags switch off"] = function()
+		Expect.truthy(MapCatalog.isPlayable("crooked_suburb", "keep_the_pumpkin"))
 		Expect.falsy(MapCatalog.isPlayable("greybox_arena", "keep_the_pumpkin"))
 		Expect.truthy(MapCatalog.isPlayable("greybox_arena", "keep_the_pumpkin", nil, true))
 		Expect.falsy(MapCatalog.isPlayable("greybox_arena", "pumpkin_hoard", nil, true))

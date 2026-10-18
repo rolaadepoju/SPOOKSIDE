@@ -33,6 +33,7 @@ local Match = script.Parent:WaitForChild("Match")
 local MonsterSelect = require(Match:WaitForChild("MonsterSelect"))
 local KeepHud = require(Match:WaitForChild("KeepHud"))
 local Postmatch = require(Match:WaitForChild("Postmatch"))
+local CustomLobbyScreen = require(Match:WaitForChild("CustomLobbyScreen"))
 local SettingsPanel = require(script.Parent.SettingsPanel)
 local TravelCard = require(script.Parent.TravelCard)
 
@@ -197,7 +198,12 @@ local function show(view: string)
 	currentView = view
 	gui.Enabled = view ~= "none" and view ~= "cinematic" and not graduating
 	if view == "waiting" then
-		current = waiting()
+		-- A Custom's lobby (code, roster, host settings, START) is its waiting view.
+		if folder:GetAttribute("MatchType") == "Custom" then
+			current = CustomLobbyScreen.mount(root, settingsSeal)
+		else
+			current = waiting()
+		end
 	elseif view == "select" or view == "quickSelect" then
 		local quick = view == "quickSelect"
 		current = MonsterSelect.mount(root, {
