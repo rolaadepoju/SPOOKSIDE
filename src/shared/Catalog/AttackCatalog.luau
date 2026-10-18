@@ -174,63 +174,120 @@ local definitions: { AttackDef } = {
 		status = "live",
 		featureFlag = "mummyTest",
 	},
-	-- DEV / ANIMATION PREVIEW (Flags/DevTestGate `launchMonsterTest`, production-test only). Static
-	-- Slam is PROPOSED, NOT implemented (owner decision): this row plays the preview clip and does
-	-- nothing else (Gameplay/AttackBehaviors/AnimationPreview). No gameplay value of the proposed
-	-- ability (docs/design/LAUNCH_ROSTER_KIT_MATRIX.md 3.3) is written here.
+	-- LAUNCH-LOCKED 2026-10-18 (docs/design/LAUNCH_ROSTER_KIT_MATRIX.md 3.3). The brute's slam:
+	-- a planted, slowed windup, then a heavy inner ring (the forced drop) and a light outer ring
+	-- that only displaces. Gameplay/AttackBehaviors/StaticSlam.
 	{
-		id = "static_slam_preview",
-		displayName = "Static Slam (preview)",
-		description = "DEV ANIMATION PREVIEW: plays the slam clip. No hit, no force, no cooldown yet.",
+		id = "static_slam",
+		displayName = "Static Slam",
+		description = "Plant and slam the ground. Close up it knocks monsters flat and the pumpkin loose; further out it only shoves.",
 		monster = "patchwork",
-		behavior = "AnimationPreview",
-		tunables = { COOLDOWN = 0 },
-		carrier = "normal",
+		behavior = "StaticSlam",
+		tunables = {
+			COOLDOWN = 9, -- the longest kit
+			WINDUP = 0.45, -- planted; a stun, hit-stop or ragdoll cancels the slam
+			WINDUP_SPEED_MULT = 0.3, -- walk speed share during the windup
+			OUTER_RADIUS = 7, -- studs from the root: the light ring
+			INNER_RADIUS = 3, -- studs from the root: the heavy ring (drops a carrier)
+			OUTER_PUSH = 38, -- the light ring's horizontal impulse
+			OUTER_LIFT = 20, -- the light ring's vertical impulse
+			OUTER_STUN = 0, -- pure displacement
+			REACH_UP = 6, -- studs above or below the root that still count
+		},
+		carrier = "variant",
+		carrierTunables = {
+			WINDUP = 0.6,
+			OUTER_RADIUS = 5,
+			INNER_RADIUS = 2.5,
+		} :: Tunables,
 		unlock = STARTER,
 		trial = false,
 		status = "live",
 		featureFlag = "launchMonsterTest",
 	},
-	-- DEV / ANIMATION PREVIEW (same rules as static_slam_preview): Sludge Slide is PROPOSED, NOT
-	-- implemented; this row plays the preview clip and does nothing else.
+	-- LAUNCH-LOCKED 2026-10-18 (docs/design/LAUNCH_ROSTER_KIT_MATRIX.md 3.6). A fast steerable slide
+	-- that leaves slowing puddles and ends in a wobble. Gameplay/AttackBehaviors/SludgeSlide.
 	{
-		id = "sludge_slide_preview",
-		displayName = "Sludge Slide (preview)",
-		description = "DEV ANIMATION PREVIEW: plays the slide clip. No movement, no trail, no cooldown yet.",
+		id = "sludge_slide",
+		displayName = "Sludge Slide",
+		description = "Slide fast and low, steering as you go. The sticky trail slows everyone else. You wobble at the end.",
 		monster = "slime",
-		behavior = "AnimationPreview",
-		tunables = { COOLDOWN = 0 },
+		behavior = "SludgeSlide",
+		tunables = {
+			COOLDOWN = 7,
+			SPEED = 55, -- studs/s, no windup
+			DURATION = 0.5, -- about 27 studs
+			TURN_RATE = 100, -- degrees per second the stick can turn the slide
+			PUDDLE_INTERVAL = 0.1, -- seconds between trail puddles (one on the press tick)
+			PUDDLE_RADIUS = 3, -- studs; overlapping puddles cover the whole path
+			PUDDLE_LIFE = 1.5, -- seconds each puddle lasts
+			PUDDLE_MULT = 0.8, -- walk speed share for anyone else standing in one
+			RECOVERY = 0.3, -- the wobble after the slide
+			RECOVERY_MULT = 0.6, -- walk speed share during the wobble
+			REACH_UP = 6, -- studs above or below a puddle that still count
+		},
 		carrier = "normal",
 		unlock = STARTER,
 		trial = false,
 		status = "live",
 		featureFlag = "launchMonsterTest",
 	},
-	-- DEV / ANIMATION PREVIEW (same rules as static_slam_preview): Crow Scatter is PROPOSED, NOT
-	-- implemented; this row plays the preview clip and does nothing else.
+	-- LAUNCH-LOCKED 2026-10-18 (docs/design/LAUNCH_ROSTER_KIT_MATRIX.md 3.4). A flock that settles
+	-- into a slowing patch; the Scarecrow itself is immune. Gameplay/AttackBehaviors/CrowScatter.
 	{
-		id = "crow_scatter_preview",
-		displayName = "Crow Scatter (preview)",
-		description = "DEV ANIMATION PREVIEW: plays the scatter clip. No zone, no slow, no cooldown yet.",
+		id = "crow_scatter",
+		displayName = "Crow Scatter",
+		description = "Send a flock ahead. Where it settles, everyone else walks and dashes slower and loose pumpkins are harder to grab.",
 		monster = "scarecrow",
-		behavior = "AnimationPreview",
-		tunables = { COOLDOWN = 0 },
+		behavior = "CrowScatter",
+		tunables = {
+			COOLDOWN = 9,
+			WINDUP = 0.3, -- the placement point shows from the press; a hit cancels the cast
+			DISTANCE = 14, -- studs along the aim to the zone centre
+			FLOCK_SPEED = 40, -- studs/s: the zone exists 0.35 s after the windup
+			RADIUS = 6, -- studs
+			DURATION = 2.5, -- seconds the zone lasts
+			MOVE_MULT = 0.75, -- walk speed share inside (16 -> 12 studs/s)
+			DASH_MULT = 0.75, -- Dash speed share inside (12.6 -> about 9.5 studs)
+			GRAB_RANGE = 5, -- studs: grab range for a loose pumpkin inside (7 elsewhere)
+			REACH_UP = 6, -- studs above or below the zone centre that still count
+		},
 		carrier = "normal",
 		unlock = STARTER,
 		trial = false,
 		status = "live",
 		featureFlag = "launchMonsterTest",
 	},
-	-- DEV / ANIMATION PREVIEW (same rules as static_slam_preview): Stone Drop is PROPOSED, NOT
-	-- implemented; this row plays the preview clip and does nothing else.
+	-- LAUNCH-LOCKED 2026-10-18 (docs/design/LAUNCH_ROSTER_KIT_MATRIX.md 3.5). A vertical hop that
+	-- ends in a landing shockwave. Gameplay/AttackBehaviors/StoneDrop.
 	{
-		id = "stone_drop_preview",
-		displayName = "Stone Drop (preview)",
-		description = "DEV ANIMATION PREVIEW: plays the drop clip. No flight, no landing ring, no cooldown yet.",
+		id = "stone_drop",
+		displayName = "Stone Drop",
+		description = "Leap straight up, steer, then drop. Landing on monsters knocks them flat; nearby ones are shoved. Tap again to dive early.",
 		monster = "gargoyle",
-		behavior = "AnimationPreview",
-		tunables = { COOLDOWN = 0 },
-		carrier = "normal",
+		behavior = "StoneDrop",
+		tunables = {
+			COOLDOWN = 8, -- starts at the landing
+			WINDUP = 0.25, -- planted wing-flare crouch
+			RISE_HEIGHT = 12, -- studs above the takeoff
+			RISE_TIME = 0.45,
+			APEX_HOLD = 0.2, -- the auto-dive starts when it ends
+			DROP_TIME = 0.25, -- a full flight is 0.9 s of airtime
+			MIN_DIVE_AT = 0.15, -- seconds after takeoff before a second press can dive (about 6.7 studs up)
+			AIR_STEER = 10, -- studs/s of air control
+			OUTER_RADIUS = 5, -- studs from the landing point: the light ring
+			INNER_RADIUS = 2, -- studs from the landing point: the heavy ring (drops a carrier)
+			OUTER_PUSH = 30,
+			OUTER_LIFT = 12,
+			OUTER_STUN = 0, -- pure displacement
+			REACH_UP = 6,
+		},
+		carrier = "variant",
+		carrierTunables = {
+			RISE_HEIGHT = 8,
+			OUTER_RADIUS = 3.5,
+			INNER_RADIUS = 0, -- no heavy ring while carrying
+		} :: Tunables,
 		unlock = STARTER,
 		trial = false,
 		status = "live",

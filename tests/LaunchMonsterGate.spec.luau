@@ -3,8 +3,8 @@
 -- Gargoyle join the same table). One shared DEV gate, `launchMonsterTest` (Flags/DevTestGate):
 -- CLOSED (every published place and these headless specs) they are in no roster, selection, Locker,
 -- loadout or store; OPEN (headless seam only) they are playable with their own skin and clip set.
--- Their abilities are PROPOSED, NOT implemented: the starter attack is a DEV / ANIMATION PREVIEW
--- row with no gameplay.
+-- Their abilities are real, LAUNCH-LOCKED gameplay (see the StaticSlam, SludgeSlide, CrowScatter
+-- and StoneDrop specs).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -105,7 +105,7 @@ return {
 		Expect.equal(def.featureFlag, LAUNCH)
 		Expect.equal(def.devOnly, true)
 		Expect.equal(def.status, "live")
-		Expect.equal(def.starterAttack, "static_slam_preview")
+		Expect.equal(def.starterAttack, "static_slam")
 		Expect.equal(def.defaultSkin, "patchwork_default")
 		Expect.equal(def.presentation.animationSet, "patchwork")
 		Expect.equal(def.presentation.skinBody, "SS_Patchwork_Default_Body")
@@ -114,7 +114,7 @@ return {
 		Expect.equal(skin.monster, "patchwork")
 		Expect.equal(skin.template, "SS_Patchwork_Default_FBX")
 		Expect.equal(skin.featureFlag, LAUNCH)
-		local attack = AttackCatalog.get("static_slam_preview") :: AttackCatalog.AttackDef
+		local attack = AttackCatalog.get("static_slam") :: AttackCatalog.AttackDef
 		Expect.equal(attack.monster, "patchwork")
 		Expect.equal(attack.featureFlag, LAUNCH)
 		local problems = CatalogValidation.problems()
@@ -192,7 +192,7 @@ return {
 			local default = Loadout.defaultFor("patchwork") :: Loadout.Loadout
 			Expect.truthy(default ~= nil)
 			Expect.equal(default.monster, "patchwork")
-			Expect.equal(default.attack, "static_slam_preview")
+			Expect.equal(default.attack, "static_slam")
 			Expect.equal(default.skin, "patchwork_default")
 			local owned: Loadout.Ownership = {
 				attacks = {},
@@ -232,7 +232,7 @@ return {
 			Expect.equal(profile.Inventory.Monsters.patchwork, true)
 			local saved = hub.request(1, "loadout.save", {
 				monster = "patchwork",
-				attack = "static_slam_preview",
+				attack = "static_slam",
 				skin = "patchwork_default",
 			})
 			Expect.truthy(saved.ok, tostring(saved.code))
@@ -256,46 +256,6 @@ return {
 			PresentationRegistry.templateFor("patchwork", "patchwork_default", nil),
 			"SS_Patchwork_Default_FBX"
 		)
-	end,
-
-	["DEV ANIMATION PREVIEW: the Static Slam row has no gameplay value and no behavior pass"] = function()
-		local attack = AttackCatalog.get("static_slam_preview") :: AttackCatalog.AttackDef
-		Expect.equal(attack.behavior, "AnimationPreview")
-		-- The only tunable is the technical zero cooldown: nothing of the proposed ability
-		-- (windup, radius, force, stun, cooldown) is written into src/.
-		local count = 0
-		for name, value in attack.tunables do
-			count += 1
-			Expect.equal(name, "COOLDOWN")
-			Expect.equal(value, 0)
-		end
-		Expect.equal(count, 1)
-		Expect.equal(attack.carrierTunables, nil)
-		Expect.equal(attack.carrier, "normal")
-		Expect.truthy(string.find(attack.displayName, "preview", 1, true) ~= nil)
-		Expect.truthy(string.find(attack.description, "PREVIEW", 1, true) ~= nil)
-		local behavior = Attacks.behavior("AnimationPreview") :: any
-		Expect.truthy(behavior ~= nil)
-		Expect.equal(behavior.apply, nil)
-		Expect.equal(behavior.serverStep, nil)
-		Expect.equal(behavior.followUp, nil)
-		Expect.equal(behavior.reassembled, nil)
-		Expect.equal(behavior.cooldownLead, nil)
-	end,
-
-	["DEV ANIMATION PREVIEW: activating it touches nothing on the actor"] = function()
-		local behavior = Attacks.behavior("AnimationPreview") :: any
-		local def = AttackCatalog.get("static_slam_preview") :: AttackCatalog.AttackDef
-		local trap = setmetatable({}, {
-			__index = function(_, key)
-				error("AnimationPreview read the actor field " .. tostring(key))
-			end,
-			__newindex = function(_, key)
-				error("AnimationPreview wrote the actor field " .. tostring(key))
-			end,
-		})
-		behavior.activate(trap, 12, def, false)
-		behavior.activate(trap, 12, def, true) -- carrying: still nothing, no pumpkin drop
 	end,
 
 	["/spk test-launch-monsters needs the open gate AND a Studio session-memory profile"] = function()
@@ -363,7 +323,7 @@ return {
 		profile.Roster.Unlocked.patchwork = "coins"
 		profile.Inventory.Monsters.patchwork = true
 		profile.Loadout.Monster = "patchwork"
-		profile.Loadout.Attack = "static_slam_preview"
+		profile.Loadout.Attack = "static_slam"
 		profile.Loadout.Skin = "patchwork_default"
 		Expect.falsy(MonsterCatalog.isPlayable("patchwork"))
 		local view = MonsterRoster.view(profile)
@@ -373,34 +333,27 @@ return {
 		end
 	end,
 
-	["Slime is gated catalog data with a no-gameplay preview ability"] = function()
+	["Slime is gated catalog data with its real ability"] = function()
 		local def = MonsterCatalog.get("slime") :: MonsterCatalog.MonsterDef
 		Expect.equal(def.title, "The Drippy Menace")
 		Expect.equal(def.featureFlag, LAUNCH)
 		Expect.equal(def.devOnly, true)
-		Expect.equal(def.starterAttack, "sludge_slide_preview")
+		Expect.equal(def.starterAttack, "sludge_slide")
 		Expect.equal(def.presentation.animationSet, "slime")
 		Expect.equal(def.presentation.skinBody, "SS_Slime_Default_Body")
 		local skin = SkinCatalog.get("slime_default") :: SkinCatalog.SkinDef
 		Expect.equal(skin.template, "SS_Slime_Default_FBX")
 		Expect.equal(skin.featureFlag, LAUNCH)
-		local attack = AttackCatalog.get("sludge_slide_preview") :: AttackCatalog.AttackDef
-		Expect.equal(attack.behavior, "AnimationPreview")
+		local attack = AttackCatalog.get("sludge_slide") :: AttackCatalog.AttackDef
+		Expect.equal(attack.behavior, "SludgeSlide")
 		Expect.equal(attack.featureFlag, LAUNCH)
-		local count = 0
-		for name, value in attack.tunables do
-			count += 1
-			Expect.equal(name, "COOLDOWN")
-			Expect.equal(value, 0)
-		end
-		Expect.equal(count, 1)
 		Expect.equal(#CatalogValidation.problems(), 0)
 		Expect.falsy(MonsterCatalog.isPlayable("slime"), "closed")
 		Expect.equal(Loadout.defaultFor("slime"), nil, "closed")
 		gateOpen(function()
 			Expect.truthy(MonsterCatalog.isPlayable("slime"))
 			local default = Loadout.defaultFor("slime") :: Loadout.Loadout
-			Expect.equal(default.attack, "sludge_slide_preview")
+			Expect.equal(default.attack, "sludge_slide")
 			Expect.equal(default.skin, "slime_default")
 			Expect.equal(PresentationRegistry.keyFor("slime"), "slime")
 			Expect.equal(
@@ -411,34 +364,27 @@ return {
 		end)
 	end,
 
-	["Scarecrow is gated catalog data with a no-gameplay preview ability"] = function()
+	["Scarecrow is gated catalog data with its real ability"] = function()
 		local def = MonsterCatalog.get("scarecrow") :: MonsterCatalog.MonsterDef
 		Expect.equal(def.title, "The Straw Stalker")
 		Expect.equal(def.featureFlag, LAUNCH)
 		Expect.equal(def.devOnly, true)
-		Expect.equal(def.starterAttack, "crow_scatter_preview")
+		Expect.equal(def.starterAttack, "crow_scatter")
 		Expect.equal(def.presentation.animationSet, "scarecrow")
 		Expect.equal(def.presentation.skinBody, "SS_Scarecrow_Default_Body")
 		local skin = SkinCatalog.get("scarecrow_default") :: SkinCatalog.SkinDef
 		Expect.equal(skin.template, "SS_Scarecrow_Default_FBX")
 		Expect.equal(skin.featureFlag, LAUNCH)
-		local attack = AttackCatalog.get("crow_scatter_preview") :: AttackCatalog.AttackDef
-		Expect.equal(attack.behavior, "AnimationPreview")
+		local attack = AttackCatalog.get("crow_scatter") :: AttackCatalog.AttackDef
+		Expect.equal(attack.behavior, "CrowScatter")
 		Expect.equal(attack.featureFlag, LAUNCH)
-		local count = 0
-		for name, value in attack.tunables do
-			count += 1
-			Expect.equal(name, "COOLDOWN")
-			Expect.equal(value, 0)
-		end
-		Expect.equal(count, 1)
 		Expect.equal(#CatalogValidation.problems(), 0)
 		Expect.falsy(MonsterCatalog.isPlayable("scarecrow"), "closed")
 		Expect.equal(Loadout.defaultFor("scarecrow"), nil, "closed")
 		gateOpen(function()
 			Expect.truthy(MonsterCatalog.isPlayable("scarecrow"))
 			local default = Loadout.defaultFor("scarecrow") :: Loadout.Loadout
-			Expect.equal(default.attack, "crow_scatter_preview")
+			Expect.equal(default.attack, "crow_scatter")
 			Expect.equal(default.skin, "scarecrow_default")
 			Expect.equal(PresentationRegistry.keyFor("scarecrow"), "scarecrow")
 			Expect.equal(
@@ -449,34 +395,27 @@ return {
 		end)
 	end,
 
-	["Gargoyle is gated catalog data with a no-gameplay preview ability"] = function()
+	["Gargoyle is gated catalog data with its real ability"] = function()
 		local def = MonsterCatalog.get("gargoyle") :: MonsterCatalog.MonsterDef
 		Expect.equal(def.title, "The Rooftop Grump")
 		Expect.equal(def.featureFlag, LAUNCH)
 		Expect.equal(def.devOnly, true)
-		Expect.equal(def.starterAttack, "stone_drop_preview")
+		Expect.equal(def.starterAttack, "stone_drop")
 		Expect.equal(def.presentation.animationSet, "gargoyle")
 		Expect.equal(def.presentation.skinBody, "SS_Gargoyle_Default_Body")
 		local skin = SkinCatalog.get("gargoyle_default") :: SkinCatalog.SkinDef
 		Expect.equal(skin.template, "SS_Gargoyle_Default_FBX")
 		Expect.equal(skin.featureFlag, LAUNCH)
-		local attack = AttackCatalog.get("stone_drop_preview") :: AttackCatalog.AttackDef
-		Expect.equal(attack.behavior, "AnimationPreview")
+		local attack = AttackCatalog.get("stone_drop") :: AttackCatalog.AttackDef
+		Expect.equal(attack.behavior, "StoneDrop")
 		Expect.equal(attack.featureFlag, LAUNCH)
-		local count = 0
-		for name, value in attack.tunables do
-			count += 1
-			Expect.equal(name, "COOLDOWN")
-			Expect.equal(value, 0)
-		end
-		Expect.equal(count, 1)
 		Expect.equal(#CatalogValidation.problems(), 0)
 		Expect.falsy(MonsterCatalog.isPlayable("gargoyle"), "closed")
 		Expect.equal(Loadout.defaultFor("gargoyle"), nil, "closed")
 		gateOpen(function()
 			Expect.truthy(MonsterCatalog.isPlayable("gargoyle"))
 			local default = Loadout.defaultFor("gargoyle") :: Loadout.Loadout
-			Expect.equal(default.attack, "stone_drop_preview")
+			Expect.equal(default.attack, "stone_drop")
 			Expect.equal(default.skin, "gargoyle_default")
 			Expect.equal(PresentationRegistry.keyFor("gargoyle"), "gargoyle")
 			Expect.equal(

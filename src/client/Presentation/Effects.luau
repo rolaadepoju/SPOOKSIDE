@@ -454,4 +454,92 @@ function Effects.hexGust(
 	end)
 end
 
+-- GROUND RINGS ----------------------------------------------------------------------------------
+-- The launch kits' telegraphs (Static Slam rings, the Crow Scatter zone, the Stone Drop landing
+-- ring, Sludge Slide puddles): a flat outline of the AUTHORITATIVE radius on the ground under
+-- `centre` (a gameplay root position; the ground sits ROOT_TO_GROUND below it). Beams between
+-- attachments, like the Hex Gust telegraph: no asset, no particle, LightEmission at most 0.4 (no
+-- white flash). With `life` the ring fades out over that many seconds and removes itself;
+-- without it the ring stays until the returned cleanup runs. `move` re-centres a live ring
+-- (the Stone Drop landing ring tracks the Gargoyle's steering).
+
+local ROOT_TO_GROUND = 3.1
+local RING_SEGMENTS = 16
+
+Effects.SLAM_AMBER = AMBER
+Effects.CREAM = CREAM
+Effects.PLUM = PLUM
+Effects.SIGNAL_RED = SIGNAL_RED
+
+export type GroundRing = { move: (centre: Vector3) -> (), cleanup: () -> () }
+
+function Effects.groundRing(
+	centre: Vector3,
+	radius: number,
+	color: Color3,
+	width: number,
+	life: number?
+): GroundRing
+	local ground = centre - Vector3.new(0, ROOT_TO_GROUND, 0)
+	local host = fxHost("SS_GroundRing", ground)
+	local points: { Attachment } = {}
+	for i = 0, RING_SEGMENTS - 1 do
+		local angle = 2 * math.pi * i / RING_SEGMENTS
+		table.insert(
+			points,
+			point(host, ground + Vector3.new(math.cos(angle), 0, math.sin(angle)) * radius)
+		)
+	end
+	local beams: { Beam } = {}
+	for i = 1, RING_SEGMENTS do
+		local beam = ribbon(host, points[i], points[i % RING_SEGMENTS + 1], width)
+		beam.FaceCamera = false
+		beam.Segments = 1
+		beam.Color = ColorSequence.new(color)
+		beam.Transparency = NumberSequence.new(0.35)
+		table.insert(beams, beam)
+	end
+	local alive = true
+	local connection: RBXScriptConnection? = nil
+	local function cleanup()
+		if not alive then
+			return
+		end
+		alive = false
+		if connection then
+			connection:Disconnect()
+		end
+		host:Destroy()
+	end
+	if life then
+		local start = os.clock()
+		connection = RunService.RenderStepped:Connect(function()
+			local t = math.clamp((os.clock() - start) / math.max(life, 1e-3), 0, 1)
+			for _, beam in beams do
+				beam.Transparency = NumberSequence.new(0.35 + 0.65 * t)
+			end
+			if t >= 1 then
+				cleanup()
+			end
+		end)
+	end
+	local function move(to: Vector3)
+		if alive then
+			host.CFrame = CFrame.new(to - Vector3.new(0, ROOT_TO_GROUND, 0))
+		end
+	end
+	return { move = move, cleanup = cleanup }
+end
+
+local groundParams = RaycastParams.new()
+groundParams.FilterType = Enum.RaycastFilterType.Exclude
+
+-- The root-height point above the ground under `from` (what groundRing takes as its centre), or
+-- nil when nothing is below within `depth` studs. `ignore` is excluded (the caster's own body).
+function Effects.groundBelow(from: Vector3, ignore: { Instance }, depth: number): Vector3?
+	groundParams.FilterDescendantsInstances = ignore
+	local hit = workspace:Raycast(from, Vector3.new(0, -depth, 0), groundParams)
+	return if hit then hit.Position + Vector3.new(0, ROOT_TO_GROUND, 0) else nil
+end
+
 return Effects

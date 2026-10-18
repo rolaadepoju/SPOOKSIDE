@@ -62,17 +62,34 @@ function Knockback.applyHit(victim: Actor, now: number)
 		end
 	else
 		-- A one-off velocity is braked away by the grounded Humanoid within a frame or two, so
-		-- light hits hold a forced push velocity for a short window, like the dash does.
-		velocity = flat * Config.LIGHT_HORIZONTAL * mult + UP * Config.LIGHT_VERTICAL
+		-- light hits hold a forced push velocity for a short window, like the dash does. A light
+		-- variant (knock's `light`) replaces the impulse and the stun: knock always writes
+		-- hH/hV/hStun, and a hit scheduled without them uses the Config light tier.
+		local horizontal = model:GetAttribute("hH")
+		local vertical = model:GetAttribute("hV")
+		local stun = model:GetAttribute("hStun")
+		local push = if typeof(horizontal) == "number" then horizontal else Config.LIGHT_HORIZONTAL
+		local lift = if typeof(vertical) == "number" then vertical else Config.LIGHT_VERTICAL
+		velocity = flat * push * mult + UP * lift
 		model:SetAttribute("kEnd", now + Config.LIGHT_PUSH_TIME)
 		model:SetAttribute("kVel", velocity)
-		model:SetAttribute("stunEnd", now + Config.LIGHT_STUN)
+		model:SetAttribute(
+			"stunEnd",
+			now + (if typeof(stun) == "number" then stun else Config.LIGHT_STUN)
+		)
 	end
 	Actor.setLimbVelocity(victim, velocity)
 end
 
+-- A light hit with its own impulse and stun (an area kit's outer ring: Static Slam, Stone Drop):
+-- `horizontal` / `vertical` replace LIGHT_HORIZONTAL / LIGHT_VERTICAL and `stun` replaces
+-- LIGHT_STUN (0 = pure displacement). The tier rules are unchanged: it is a light hit, so it never
+-- drops a pumpkin and a phased or collapsed body ignores it.
+export type LightVariant = { horizontal: number, vertical: number, stun: number }
+
 -- Server-only. `kind` names what caused the hit ("dash", "throw", "burst" or a monster key for
--- attacks); `attackerId` attributes forced drops for stats and contribution.
+-- attacks); `attackerId` attributes forced drops for stats and contribution. `light` is used only
+-- for a hit requested light (a heavy hit downgraded by the anti-chain window is a plain light hit).
 function Knockback.knock(
 	victim: Actor,
 	direction: Vector3,
@@ -80,7 +97,8 @@ function Knockback.knock(
 	now: number,
 	source: string,
 	kind: string,
-	attackerId: number?
+	attackerId: number?,
+	light: LightVariant?
 )
 	local model = victim.model
 	local flat = Actor.flatUnit(direction, Vector3.zAxis)
@@ -116,6 +134,10 @@ function Knockback.knock(
 	-- decision time to reach the victim's client before the launch begins.
 	model:SetAttribute("hDir", flat)
 	model:SetAttribute("hMult", mult)
+	local variant = if heavy then nil else light
+	model:SetAttribute("hH", if variant then variant.horizontal else Config.LIGHT_HORIZONTAL)
+	model:SetAttribute("hV", if variant then variant.vertical else Config.LIGHT_VERTICAL)
+	model:SetAttribute("hStun", if variant then variant.stun else Config.LIGHT_STUN)
 	model:SetAttribute("hTier", if tier then 2 else 1)
 	model:SetAttribute("kTier", if tier then 2 else 1)
 	model:SetAttribute("hitImmEnd", now + Config.VICTIM_HIT_IMMUNITY)

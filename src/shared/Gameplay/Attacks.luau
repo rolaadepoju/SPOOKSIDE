@@ -38,12 +38,24 @@ local BEHAVIORS: { [string]: Behavior } = {
 	RattleApart = require(Behaviors.RattleApart) :: any,
 	BatBurst = require(Behaviors.BatBurst) :: any,
 	TangleWrap = require(Behaviors.TangleWrap) :: any,
-	-- DEV / ANIMATION PREVIEW only: no gameplay (AttackBehaviors/AnimationPreview). Not in ORDER:
-	-- it has no per-step or server pass.
-	AnimationPreview = require(Behaviors.AnimationPreview) :: any,
+	StaticSlam = require(Behaviors.StaticSlam) :: any,
+	CrowScatter = require(Behaviors.CrowScatter) :: any,
+	StoneDrop = require(Behaviors.StoneDrop) :: any,
+	SludgeSlide = require(Behaviors.SludgeSlide) :: any,
 }
--- Stable order for per-step passes (matches the proven greybox order).
-local ORDER = { "Pounce", "PhaseGlide", "HexGust", "RattleApart", "BatBurst", "TangleWrap" }
+-- Stable order for per-step passes (the proven greybox order, then the launch kits).
+local ORDER = {
+	"Pounce",
+	"PhaseGlide",
+	"HexGust",
+	"RattleApart",
+	"BatBurst",
+	"TangleWrap",
+	"StaticSlam",
+	"CrowScatter",
+	"StoneDrop",
+	"SludgeSlide",
+}
 
 local Attacks = {}
 

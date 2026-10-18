@@ -62,7 +62,8 @@ function Actor.bodyCanAct(model: Instance, now: number): boolean
 end
 
 -- An attack is driving the body (a Pounce wind-up or lunge, a Phase Glide, a Bat Burst hop, a
--- Hex Gust wind-up, a Rattle Apart collapse).
+-- Hex Gust wind-up, a Rattle Apart collapse, a Static Slam or Crow Scatter wind-up, a Sludge Slide
+-- and its wobble, a Stone Drop from the wind-up to the landing).
 function Actor.bodyBusy(model: Instance, now: number): boolean
 	return Actor.num(model, "pwStart") > 0
 		or now < Actor.num(model, "phEnd")
@@ -71,16 +72,25 @@ function Actor.bodyBusy(model: Instance, now: number): boolean
 		or Actor.num(model, "gsAt") > 0
 		or Actor.num(model, "twAt") > 0
 		or Actor.num(model, "collEnd") > 0
+		or Actor.num(model, "ssAt") > 0
+		or Actor.num(model, "csAt") > 0
+		or now < Actor.num(model, "slEnd")
+		or now < Actor.num(model, "slRec")
+		or now < Actor.num(model, "sdEnd")
 end
 
--- When the time-based blocks above lift (a stun, a Phase Glide, a Bat Burst hop). The others end
--- with an attribute change (ragdoll, hit-stop, lunge, wind-up, collapse).
+-- When the time-based blocks above lift (a stun, a Phase Glide, a Bat Burst hop, a Sludge Slide and
+-- its wobble, a Stone Drop's scheduled end). The others end with an attribute change (ragdoll,
+-- hit-stop, lunge, wind-up, collapse).
 function Actor.bodyBlockEnd(model: Instance): number
 	return math.max(
 		Actor.num(model, "stunEnd"),
 		Actor.num(model, "phEnd"),
 		Actor.num(model, "bbEnd"),
-		Actor.num(model, "bbSet")
+		Actor.num(model, "bbSet"),
+		Actor.num(model, "slEnd"),
+		Actor.num(model, "slRec"),
+		Actor.num(model, "sdEnd")
 	)
 end
 
@@ -158,6 +168,16 @@ end
 -- (Objective.grabInput).
 function Actor.hopLocked(model: Instance, now: number): boolean
 	return now < Actor.num(model, "bbEnd") or now < Actor.num(model, "bbSet")
+end
+
+-- Grab/Throw is deferred (Objective.grabInput): a Bat Burst hop or settle, a Sludge Slide, or a
+-- Stone Drop from takeoff to the landing (the press or release is read once it ends).
+function Actor.grabLocked(model: Instance, now: number): boolean
+	if Actor.hopLocked(model, now) or now < Actor.num(model, "slEnd") then
+		return true
+	end
+	local takeoff = Actor.num(model, "sdAt")
+	return takeoff > 0 and now >= takeoff and now < Actor.num(model, "sdEnd")
 end
 
 -- A Bat Burst vault (hop 1) is in the air: the body passes over other bodies. Characters share a

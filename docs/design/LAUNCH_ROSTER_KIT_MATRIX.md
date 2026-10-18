@@ -28,7 +28,9 @@ All four: input is one tap, no aim step beyond facing (Pounce, Hex Gust) or move
 
 ## 3. Kit specs for the launch ten
 
-The first four are the table above. The six new kits below are **PROPOSED**. Every kit lists the same fields: cooldown, windup, reach, impulse, duration, forced-drop rule, carrier interaction, counterplay, telegraph and input. Server-side validation stays authoritative: the client sends only "Attack pressed" plus its aim vector, and the server clamps distances and cooldowns.
+**Launch lock (2026-10-18).** The lead locked §3.2-3.6 for launch as written: Tangle Wrap keeps its current implementation as canonical, and Static Slam, Crow Scatter, Stone Drop and Sludge Slide are implemented with these values (`AttackCatalog` ids `static_slam`, `crow_scatter`, `stone_drop`, `sludge_slide`; `Gameplay/AttackBehaviors/`; headless specs `tests/StaticSlam|CrowScatter|StoneDrop|SludgeSlide.spec.luau`). Implementation choices where the tables are silent: slows never stack (the strongest of wrap, crow zone, puddle and self-slows wins, `Gameplay/Modifiers`); a hit during a Static Slam or Crow Scatter windup cancels it and spends the cooldown; any hit ends a Stone Drop flight (no shockwave) or a Sludge Slide; the crow zone's centre is fixed at the press and it exists after the 0.35 s flock flight; Stone Drop's 0.9 s is the full airtime (0.45 rise + 0.2 apex + 0.25 drop, the auto-dive starts after the apex hold) and an early dive is accepted no sooner than 0.15 s after takeoff (about 6.7 studs up, above Dash and Pounce reach, so a double tap is never a ground slam); Sludge Slide drops a puddle every 0.1 s, radius 3 (overlapping along the path). Bat Burst (§3.1) keeps its tag. Studio feel validation is still owed.
+
+The first four are the table above. The six new kits below were written as **PROPOSED**; see the launch lock above. Every kit lists the same fields: cooldown, windup, reach, impulse, duration, forced-drop rule, carrier interaction, counterplay, telegraph and input. Server-side validation stays authoritative: the client sends only "Attack pressed" plus its aim vector, and the server clamps distances and cooldowns.
 
 ### 3.1 Vampire: BAT BURST (Coin unlock) - PROPOSED
 
@@ -49,7 +51,7 @@ The BAT-ARC VAULT: a short committed leap over the ground and over other bodies,
 | Telegraph | wings flare on the press, then a bat cloud bursts and lingers 0.5 s at the start point as a marker, and the ribbon trail follows the arc; no gameplay effect |
 | Input | tap, then optionally tap again; direction from the stick or camera; no new button on touch or gamepad (same `Attack` slot) |
 
-### 3.2 Mummy: TANGLE WRAP (Coin unlock) - PROPOSED
+### 3.2 Mummy: TANGLE WRAP (Coin unlock) - LAUNCH-LOCKED 2026-10-18
 
 A bandage line that snags one monster. Spacing and disruption, never a stun.
 
@@ -68,7 +70,7 @@ A bandage line that snags one monster. Spacing and disruption, never a stun.
 | Telegraph | arm swing and a bandage tail visible in flight; the wrapped target shows candlelit linen coils that unwind over the 1.4 s |
 | Input | tap, along the facing/aim vector; assisted cone of 10 degrees on touch and gamepad (server-checked, PROPOSED) |
 
-### 3.3 Patchwork: STATIC SLAM (Coin unlock) - PROPOSED
+### 3.3 Patchwork: STATIC SLAM (Coin unlock) - LAUNCH-LOCKED 2026-10-18
 
 An original stitched brute (see §5): heavy, slow, local. Strong when it connects, weak when read.
 
@@ -84,7 +86,7 @@ An original stitched brute (see §5): heavy, slow, local. Strong when it connect
 | Telegraph | arm raise, stitches pull taut, a ring decal grows at radius 7 with a brighter core at radius 3; static sparks (amber, not white strobes) at the hit |
 | Input | tap; no aim needed (radial), which keeps it the easiest heavy kit on touch |
 
-### 3.4 Scarecrow: CROW SCATTER (Coin unlock) - PROPOSED
+### 3.4 Scarecrow: CROW SCATTER (Coin unlock) - LAUNCH-LOCKED 2026-10-18
 
 A flock that settles into a lingering patch. Area and directional pressure through slowness and clutter. No blindness, no screen overlay.
 
@@ -101,7 +103,7 @@ A flock that settles into a lingering patch. Area and directional pressure throu
 | Telegraph | a ground ring grows during the windup at the placement point; crows are painted shapes with carved-light eyes, readable at 60 percent opacity |
 | Input | tap, along the aim vector; fixed distance (no range slider), so no extra control on any platform |
 
-### 3.5 Gargoyle: STONE DROP (Coin unlock) - PROPOSED
+### 3.5 Gargoyle: STONE DROP (Coin unlock) - LAUNCH-LOCKED 2026-10-18
 
 A controlled vertical reposition that ends in a landing shockwave. Mostly up and down, never a horizontal lunge.
 
@@ -119,7 +121,7 @@ A controlled vertical reposition that ends in a landing shockwave. Mostly up and
 | Telegraph | wing flare, stone dust on takeoff, a shadow-ring decal on the ground, a heavy bell sound on landing |
 | Input | tap to leap, tap again to dive; stick steers in the air; same `Attack` slot on every platform |
 
-### 3.6 Slime: SLUDGE SLIDE (Coin unlock) - PROPOSED
+### 3.6 Slime: SLUDGE SLIDE (Coin unlock) - LAUNCH-LOCKED 2026-10-18
 
 A fast, low, steerable slide that leaves a sticky trail and a clumsy recovery.
 
