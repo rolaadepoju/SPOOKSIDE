@@ -120,6 +120,10 @@ export type Environment = {
 	matchMaps: { string }?,
 	-- Private dev universe only: managed matches start with this many players (test override).
 	devMinPlayers: number?,
+	-- Private dev universe only: Ranked lobbies may form (and reserved Ranked matches start) with
+	-- this many players, so one developer can live-test Ranked (RankedQueue.lobbyMin). Such a
+	-- small match is UNRATED (RankedMath.MIN_LOBBY): it never moves a rating or a placement.
+	devRankedMinPlayers: number?,
 	-- Private dev universe only: the Curiosity Shop and Coin-pack receipts are on without a live
 	-- config (Platform/DevStoreSwitch). Ignored in every other environment.
 	devStore: boolean?,
@@ -147,7 +151,7 @@ function PlaceDirectory.environmentFor(environments: { [any]: any }, gameId: num
 end
 
 -- The code-side match rules of an environment, for LiveConfig.withEnvironment. Nil = production
--- rules. devMinPlayers only ever applies to the private dev universe.
+-- rules. devMinPlayers and devRankedMinPlayers only ever apply to the private dev universe.
 function PlaceDirectory.matchEnvironment(environment: Environment?): LiveConfig.Environment?
 	if not environment then
 		return nil
@@ -163,12 +167,14 @@ function PlaceDirectory.matchEnvironment(environment: Environment?): LiveConfig.
 		maps = set
 	end
 	local minPlayers = environment.devMinPlayers
+	local rankedMin = environment.devRankedMinPlayers
+	local privateDev = environment.name == "private-dev"
 	return {
 		name = environment.name,
 		matchMaps = maps,
-		devMinPlayers = if environment.name == "private-dev"
-				and typeof(minPlayers) == "number"
-			then minPlayers
+		devMinPlayers = if privateDev and typeof(minPlayers) == "number" then minPlayers else nil,
+		devRankedMinPlayers = if privateDev and typeof(rankedMin) == "number"
+			then rankedMin
 			else nil,
 	}
 end

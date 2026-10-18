@@ -76,7 +76,7 @@ if (ENV === "production") {
 	const catalog = read("src/shared/Catalog/MapCatalog.luau");
 	declared = [...catalog.matchAll(/id = "([^"]+)",[^}]*?status = "live"/g)].map((m) => `"${m[1]}"`);
 	const prodEntry = (placeConfig.match(/\[PRODUCTION_UNIVERSE\][\s\S]*$/) || [""])[0];
-	if (/matchMaps|devMinPlayers|devStore|dataScope/.test(prodEntry.replace(/--.*$/gm, ""))) {
+	if (/matchMaps|devMinPlayers|devRankedMinPlayers|devStore|dataScope/.test(prodEntry.replace(/--.*$/gm, ""))) {
 		problems.push("the production PlaceConfig entry carries a dev-only override");
 	}
 }

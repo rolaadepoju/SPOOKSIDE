@@ -104,6 +104,15 @@ Hub → Ranked tab → **QUEUE** → searching (elapsed time, **CANCEL**) → ma
 - Hub Ranked tab: current rank (or UNRANKED with placements n/5), progress through the division ("12 / 50 to Gold III"), season name, this season's matches / wins / top 3, QUEUE or CANCEL, and the eligibility checklist while locked.
 - Results: a rank slip on the rewards sheet with the rating delta (+16) and the rank, stamped PROMOTED / DEMOTED / PLACED on a change; placements show "Placement 3 / 5"; an unrated small lobby says so.
 
+## 6a. DEV ONLY: one-account live test (private dev universe)
+
+The owner tests Ranked end to end with one developer account. Two dev-only pieces make that possible; neither can act in production:
+
+- `devRankedMinPlayers = 1` on the private-dev entry of `Roblox/PlaceConfig`. `PlaceDirectory.matchEnvironment` passes it on only when the environment is `private-dev`, and `RankedQueue.lobbyMin` checks the name again: there, a Ranked lobby of one forms after `RankedQueue.DEV_FILL_SECONDS` (10 s) and its reserved Match server starts with one (`minPlayersToStart`). `tools/roblox/build-dev-places.mjs --env production` refuses a production entry that carries it.
+- `/spk test-ranked-ready` (`Profile/DevRankedProfile`, guarded like the tutorial tools: an allow-listed developer on a live private-dev server with `dev`-scope profiles, or Studio with session-memory profiles) raises the speaker's own level to the unlock level, marks the tutorial done and raises official Casual matches to the minimum. The rating and placements are untouched.
+
+A match under the rated minimum (4) settles normally (XP, Coins, stats, history, exactly once) but is **UNRATED**: no rating change, no placement used, rank unchanged; the results slip is stamped NOT RATED with "Not rated: fewer than 4 players. Rank unchanged." Specs: `tests/DevRanked.spec.luau`.
+
 ## 7. Anti-collusion (LOCKED intent)
 
 - FFA Ranked is solo queue.

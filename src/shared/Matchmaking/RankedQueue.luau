@@ -266,6 +266,29 @@ function RankedQueue.formMatches(
 	return formed
 end
 
+-- DEV ONLY: the private dev universe may declare `devRankedMinPlayers` (Roblox/PlaceConfig →
+-- PlaceDirectory.matchEnvironment) so ONE developer can live-test Ranked end to end. Honoured only
+-- when the environment is "private-dev"; production and every other universe use LiveConfig.
+RankedQueue.PRIVATE_DEV = "private-dev"
+RankedQueue.DEV_FILL_SECONDS = 10 -- a dev lobby below lobbyMin forms after this wait
+
+-- The smallest lobby and its wait for `config`: the live settings, or the private dev override.
+function RankedQueue.lobbyMin(config: LiveConfig.Config): (number, number)
+	local rules = config.settings.ranked
+	local environment = config.environment
+	local dev = environment and environment.devRankedMinPlayers
+	if
+		environment
+		and environment.name == RankedQueue.PRIVATE_DEV
+		and typeof(dev) == "number"
+		and dev >= 1
+		and dev < rules.lobbyMin
+	then
+		return math.floor(dev), math.min(rules.fillAfterSeconds, RankedQueue.DEV_FILL_SECONDS)
+	end
+	return rules.lobbyMin, rules.fillAfterSeconds
+end
+
 -- Whether a lobby of `seats` whose anchor waited `waited` seconds may form now.
 function RankedQueue.ready(
 	seats: number,
@@ -280,7 +303,8 @@ function RankedQueue.ready(
 	if seats >= math.min(rules.lobbyTarget, lobbyMax) and waited >= rules.targetAfterSeconds then
 		return true
 	end
-	return seats >= rules.lobbyMin and waited >= rules.fillAfterSeconds
+	local minimum, fillAfter = RankedQueue.lobbyMin(config)
+	return seats >= minimum and waited >= fillAfter
 end
 
 -- The reserved Match server's config. `matchId` comes from the server (HttpService GUID), never
@@ -305,7 +329,7 @@ function RankedQueue.reserve(
 		loadTimeoutSeconds = rules.loadTimeoutSeconds,
 		countdownSeconds = rules.countdownSeconds,
 		reconnectWindowSeconds = rules.reconnectWindowSeconds,
-		minPlayersToStart = math.min(rules.lobbyMin, #candidate.players),
+		minPlayersToStart = math.min((RankedQueue.lobbyMin(config)), #candidate.players),
 	})
 end
 

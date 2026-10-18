@@ -67,6 +67,7 @@ export type Environment = {
 	name: string,
 	matchMaps: { [string]: boolean }?, -- the maps this environment's Match place builds
 	devMinPlayers: number?, -- private-dev test override (MatchMapRules.minPlayers)
+	devRankedMinPlayers: number?, -- private-dev test override (RankedQueue.lobbyMin)
 }
 
 export type Config = {
@@ -291,6 +292,7 @@ function LiveConfig.withEnvironment(config: Config, environment: Environment?): 
 				then table.freeze(table.clone(environment.matchMaps))
 				else nil,
 			devMinPlayers = environment.devMinPlayers,
+			devRankedMinPlayers = environment.devRankedMinPlayers,
 		})
 		else nil
 	return table.freeze(copy)

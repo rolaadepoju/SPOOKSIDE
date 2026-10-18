@@ -24,7 +24,8 @@
 --   PRODUCTION: "SPOOKSIDE", universe 10771775715, owned by the RolaWorks group (446344096).
 --   Created 2026-10-18 from Studio (Publish As, Creator RolaWorks, Team Create off). PRIVATE until
 --   the owner approves the public release. No dataScope (the default DataStore scope = live data),
---   no matchMaps (production map rules: live catalog maps only), no devMinPlayers, no devStore.
+--   no matchMaps (production map rules: live catalog maps only), no devMinPlayers, no
+--   devRankedMinPlayers, no devStore.
 --   Place names in Creator Hub: the start place is "SPOOKSIDE" (a start place shares the
 --   experience name), then "SPOOKSIDE — First Knock", "SPOOKSIDE — The Yard", "SPOOKSIDE — Hub"
 --   and "SPOOKSIDE — Ranked & Custom".
@@ -42,6 +43,11 @@ return table.freeze({
 		-- TEST OVERRIDE (private dev only, remove for closed tests with several accounts): managed
 		-- Casual matches start with one player, so one developer can run Hub → Match → Hub alone.
 		devMinPlayers = 1,
+		-- TEST OVERRIDE (private dev only): a Ranked lobby of one forms after 10 s and its reserved
+		-- Match server starts with one player, so one developer can live-test Hub → Ranked queue →
+		-- Match → results → Hub alone. Under 4 players a Ranked match is UNRATED (no rating change,
+		-- no placement). Remove for closed tests with several accounts.
+		devRankedMinPlayers = 1,
 		-- DEV STORE (Platform/DevStoreSwitch): OFF for players. The current Coins table is an
 		-- INTERNAL purchase tester (owner rejected it as player-facing, 2026-10-16); it opens only
 		-- when Workspace attribute DevStoreEnable is set in Studio. Set `devStore = true` here only

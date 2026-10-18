@@ -148,6 +148,7 @@ return {
 			ranked = { rated = false, delta = 0, newRank = "Unranked" },
 		}) :: RankedView.Result
 		Expect.equal(unrated.delta, "±0")
-		Expect.equal(unrated.line, "Fewer than 4 players: this match was unrated.")
+		Expect.equal(unrated.line, "Not rated: fewer than 4 players. Rank unchanged.")
+		Expect.equal(unrated.stamp, "Not rated")
 	end,
 }
