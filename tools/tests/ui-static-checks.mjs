@@ -571,7 +571,7 @@ for (const name of DENSE) {
 
 // Patchwork and Slime draft skin templates (assets/skins_draft/<m>_assets.json): every asset id a
 // template references must be listed in its manifest, and the manifest must name RolaWorks.
-for (const monster of ["patchwork", "slime"]) {
+for (const monster of ["patchwork", "slime", "scarecrow", "gargoyle", "mummy"]) {
 	const name = monster[0].toUpperCase() + monster.slice(1);
 	const template = join(root, `assets/skins_draft/SS_${name}_Default.rbxmx`);
 	const manifestPath = join(root, `assets/skins_draft/${monster}_assets.json`);

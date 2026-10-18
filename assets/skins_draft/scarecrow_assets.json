@@ -1,0 +1,55 @@
+{
+  "schema": "spookside-asset-ownership-v1",
+  "monster": "scarecrow",
+  "template": "assets/skins_draft/SS_Scarecrow_Default.rbxmx",
+  "source": "art/blender/monsters/scarecrow/default/export/SS_Scarecrow_Default.fbx",
+  "uploaded": "2026-10-17 via the Studio 3D Importer, Upload ON, Creator RolaWorks",
+  "owner": {
+    "name": "RolaWorks",
+    "groupId": 446344096
+  },
+  "assets": [
+    {
+      "role": "Body mesh",
+      "id": 102570323198962,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Eyes mesh",
+      "id": 102512292827562,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Body ColorMap",
+      "id": 139923986965160,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Body RoughnessMap",
+      "id": 107074732252270,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Eyes ColorMap",
+      "id": 96911522713179,
+      "assetTypeId": 1
+    },
+    {
+      "role": "texture (importer-created, referenced by the Eyes SurfaceAppearance)",
+      "id": 105019254043934,
+      "assetTypeId": 1
+    },
+    {
+      "role": "texture pack (Body, importer-created)",
+      "id": 95601419017684,
+      "assetTypeId": 63
+    },
+    {
+      "role": "texture pack (Eyes, importer-created)",
+      "id": 83837119982143,
+      "assetTypeId": 63
+    }
+  ],
+  "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for the 5 mesh and map ids (2026-10-17). The importer-created texture and 2 texture packs are read from the template and still need GetProductInfo verification.",
+  "animations": []
+}

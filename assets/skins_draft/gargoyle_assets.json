@@ -1,0 +1,55 @@
+{
+  "schema": "spookside-asset-ownership-v1",
+  "monster": "gargoyle",
+  "template": "assets/skins_draft/SS_Gargoyle_Default.rbxmx",
+  "source": "art/blender/monsters/gargoyle/default/export/SS_Gargoyle_Default.fbx",
+  "uploaded": "2026-10-17 via the Studio 3D Importer, Upload ON, Creator RolaWorks",
+  "owner": {
+    "name": "RolaWorks",
+    "groupId": 446344096
+  },
+  "assets": [
+    {
+      "role": "Body mesh",
+      "id": 124441557796383,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Eyes mesh",
+      "id": 83912938590519,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Body ColorMap",
+      "id": 133124669261970,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Body RoughnessMap",
+      "id": 129956822100558,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Eyes ColorMap",
+      "id": 140048426576325,
+      "assetTypeId": 1
+    },
+    {
+      "role": "texture (importer-created, referenced by the Eyes SurfaceAppearance)",
+      "id": 96296611041546,
+      "assetTypeId": 1
+    },
+    {
+      "role": "texture pack (Body, importer-created)",
+      "id": 135814934168898,
+      "assetTypeId": 63
+    },
+    {
+      "role": "texture pack (Eyes, importer-created)",
+      "id": 131121844660032,
+      "assetTypeId": 63
+    }
+  ],
+  "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for the 5 mesh and map ids (2026-10-17). The importer-created texture and 2 texture packs are read from the template and still need GetProductInfo verification.",
+  "animations": []
+}
