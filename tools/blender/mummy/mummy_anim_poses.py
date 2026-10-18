@@ -124,7 +124,7 @@ RUN_L = {
         L((0, -0.58, -0.81), (0, -0.3, -0.95)),
         R((0, 0.52, -0.85), (0, 0.8, -0.6)),
         A((0.62, 0.28, -0.72), -10),
-        Ar((0.62, -0.42, -0.72), 22),
+        Ar((0.62, -0.42, -0.72), 12),
         cloth(18, 6),
         tail(5, 12, 7, -10),
     ),
@@ -141,7 +141,7 @@ RUN_L = {
         {"__root__": ((0, 0, 0.08), (6, 0, 0)), "LowerTorso": D(0, 0, -4), "UpperTorso": D(2, -2.5, 6), "Head": D(-8, 0, -5)},
         L((0, 0.52, -0.85), (0, 0.8, -0.6)),
         R((0, -0.58, -0.81), (0, -0.3, -0.95)),
-        A((0.62, -0.42, -0.72), 22),
+        A((0.62, -0.42, -0.72), 12),
         Ar((0.62, 0.28, -0.72), -10),
         cloth(22, 8),
         tail(10, -12, 12, 10),
@@ -164,122 +164,181 @@ POSES["carry_b"] = merge(
     cloth(2, 3, 9, 2),
 )
 
+# ---- arm shapes: rigid whole-arm Euler rotations about the shoulder (D on the upper arm, children follow), solved against
+# hand/elbow targets on the mesh so the elbow never twists (twisting the forearm against the upper arm pinches the elbow
+# seam: stretch 2.2-4.9 at |twist| >= 70). Left-style values; right() mirrors them.
+BEAD = (-90, 40, -60)  # mitten resting on the sash bead
+CHEST = (-90, 50, -70)  # mitten at the middle of the chest (both: shy hand wringing)
+HIP = (-10, 30, 20)  # mitten on the hip
+WAVE = (-130, 0, -20)  # mitten up beside the head
+COCK = (-10, -140, 150)  # elbow high, hand behind the headcloth
+WHIP = (-80, -10, -40)  # overhand reach forward past the face
+ACROSS = (-70, 10, -70)  # follow-through across the body
+AIM = (-60, -10, -40)  # the off arm reaching forward to aim
+TADA = (-100, 10, -20)  # both arms up and forward
+CHEEK = (-90, 0, -50)  # mitten up at the cheek
+
+
+def left(shape):
+    return {"LeftUpperArm": D(*shape)}
+
+
+def right(shape):
+    return {"RightUpperArm": D(shape[0], -shape[1], -shape[2])}
+
+
 # ---- Tangle Wrap: windup 0.25 s (about 7.5 frames), Release on the server fire tick, 0.27 s of flight, recovery -----------
-POSES["tw_load"] = merge(mp.POSES["throw_prep"], A((0.9, -0.1, -0.35)), Ar((0.35, 0.8, 0.5), 0), cloth(-14, 22, 8, 10), tail(-2, 14, 4, 22))
-POSES["tw_anticip"] = merge(
-    {"__root__": ((0, 0.05, -0.08), (-2, 0, 0)), "UpperTorso": D(-1, 0, -10), "Head": D(0, 0, 8)},
-    A((0.82, -0.1, -0.3)),
-    Ar((0.5, 0.55, 0.2)),
-    cloth(-4, 8, 4, 4),
-    tail(0, 6, 2, 10),
+# The right arm is the thrower. From the 3/4-back-high camera the readable beats are the high cocked elbow beside the
+# headcloth (windup), the coil and uncoil of the belly and the lunge from the back foot onto the front foot.
+POSES["tw_anticip"] = merge(  # f3: a stiff little crouch on the back foot, the arm starts up
+    {"__root__": ((0, 0.12, -0.08), (-4, 0, 0)), "LowerTorso": D(0, 0, 4), "UpperTorso": D(-2, 0, -12), "Head": D(0, 0, 8)},
+    A((0.5, -0.8, -0.2), 0, 0),
+    Ar((0.9, 0.35, 0.3), 10, 0),
+    L((0, -0.25, -0.97), (0, 0.1, -1.0)),
+    R((0, 0.4, -0.92), (0, 0.55, -0.83)),
+    cloth(-6, 8, 4, 4),
+    tail(0, 8, 2, 12),
 )
-POSES["tw_release"] = merge(mp.POSES["tangle_wrap"], A((0.85, 0.4, -0.3)), Ar((0.2, -0.95, 0.25), 0), cloth(22, 12, 18, 8), tail(16, -18, 18, 10))
-POSES["tw_follow"] = merge(
-    mp.POSES["tangle_wrap"], A((0.85, 0.4, -0.3)), Ar((0.15, -0.98, 0.2), 0), {"UpperTorso": D(10, 0, 40), "Head": D(-8, 0, -30)}, cloth(24, 14, 20, 8), tail(22, -24, 24, 18)
+POSES["tw_load"] = merge(  # f6-7: elbow high beside the headcloth, belly coiled away, weight on the back foot, off hand aims
+    {"__root__": ((0, 0.2, -0.04), (-8, 0, 0)), "LowerTorso": D(0, 0, 8), "UpperTorso": D(-4, 0, -34), "Head": D(0, 0, 26)},
+    left(AIM),
+    right(COCK),
+    L((0, -0.35, -0.94), (0, 0.15, -0.99)),
+    R((0, 0.5, -0.87), (0, 0.65, -0.76)),
+    cloth(-14, 22, 8, 10),
+    tail(-4, 14, 4, 22),
 )
-POSES["tw_wobble"] = merge(
-    {"__root__": ((0, -0.15, 0.1), (10, 0, 0)), "UpperTorso": D(7, 0, 18), "Head": D(-4, 0, 0)},
-    A((0.85, 0.2, -0.45)),
-    Ar((0.3, -0.85, -0.3)),
-    L((0, -0.45, -0.89), (0, -0.05, -1.0)),
-    R((0, 0.3, -0.95), (0, 0.4, -0.92)),
-    cloth(20, 12, 14, 6),
+POSES["tw_release"] = merge(  # f8: the overhand whip snaps forward past the face, weight onto the front foot
+    {"__root__": ((0, -0.3, 0.05), (14, 0, 0)), "LowerTorso": D(0, 0, -8), "UpperTorso": D(8, 0, 30), "Head": D(-4, 0, -18)},
+    A((0.9, 0.25, -0.35), 0, 0),
+    right(WHIP),
+    L((0, -0.7, -0.71), (0, -0.1, -0.99)),
+    R((0, 0.55, -0.83), (0, 0.7, -0.7)),
+    cloth(20, 12, 16, 8),
+    tail(14, -16, 14, 10),
+)
+POSES["tw_follow"] = merge(  # f11-16: the arm carries across the body, the lappets and tail lag behind
+    {"__root__": ((0, -0.35, 0.0), (16, 0, 0)), "LowerTorso": D(0, 0, -12), "UpperTorso": D(10, 0, 34), "Head": D(-8, 0, -26)},
+    A((0.9, 0.35, -0.3), 0, 0),
+    right(ACROSS),
+    L((0, -0.7, -0.71), (0, -0.1, -0.99)),
+    R((0, 0.55, -0.83), (0, 0.7, -0.7)),
+    cloth(22, 14, 20, 8),
+    tail(20, -22, 22, 16),
+)
+POSES["tw_wobble"] = merge(  # f21: overbalanced on the front foot, windmills the arm once: embarrassed
+    {"__root__": ((0.1, -0.2, 0.06), (12, 0, -4)), "UpperTorso": D(8, 3, 22), "Head": D(-6, 0, -14)},
+    A((0.7, 0.4, -0.5), 0, 0),
+    Ar((0.5, -0.5, -0.5), 20, 0),
+    L((0, -0.5, -0.87), (0, -0.05, -1.0)),
+    R((0, 0.35, -0.94), (0, 0.45, -0.89)),
+    cloth(16, 10, 12, 6),
     tail(8, -10, 10, 8),
 )
+POSES["tw_wobble2"] = merge(  # f26: rocks back the other way, one mitten up to the cheek
+    {"__root__": ((-0.05, 0.08, 0.0), (-3, 0, 4)), "UpperTorso": D(2, -3, -6), "Head": D(6, -4, 6)},
+    left(CHEEK),
+    Ar((0.8, 0.0, -0.5), 0, 0),
+    cloth(2, 4, 6, 4),
+    tail(2, 6, 4, 10),
+)
+
+# ---- shared presentation arm shapes (rigid arm rotations, no elbow stretch) -----------------------------------------------
+
 
 # ---- Select (shy -> proud with a stiff little wave) ------------------------------------------------------------------
-POSES["select_a"] = merge(
-    {"__root__": ((0, 0, -0.06), (4, 0, 0)), "UpperTorso": D(10, 0, -9), "Head": D(16, 4, 22)},
-    A((0.5, -0.32, -0.8)),
-    Ar((0.5, -0.32, -0.8)),
-    cloth(12, 0, 8, 0),
+POSES["select_a"] = merge(  # shy: hunched, mittens wrung at the chest, head down and turned away, tail tucked around
+    {"__root__": ((0, 0, -0.04), (4, 0, 0)), "UpperTorso": D(9, 0, -8), "Head": D(12, 5, 22)},
+    left(CHEST),
+    right(CHEST),
+    cloth(10, 0, 8, 0),
     tail(-8, 24, -10, 34),
 )
-POSES["select_b"] = merge(
-    {"UpperTorso": D(-6, 0, 7), "Head": D(-9, -4, 0), "LowerTorso": D(0, 0, -3)},
-    A((0.82, -0.2, -0.48)),
-    Ar((0.78, -0.32, -0.1)),
+POSES["select_a2"] = merge(POSES["select_a"], left((-95, 50, -60)), right((-85, 45, -75)), {"Head": D(14, 2, 18)})
+POSES["select_b"] = merge(  # proud: chest out, chin up, one mitten on the hip, the other waves up beside the head
+    {"UpperTorso": D(-7, 0, 7), "Head": D(-8, -4, -14), "LowerTorso": D(0, 0, -3)},
+    left(HIP),
+    right(WAVE),
     cloth(2, 8, -4, 12),
     tail(6, -8, 6, -14),
 )
-POSES["select_c"] = merge(POSES["select_b"], {"RightHand": D(0, -26, 12), "RightLowerArm": D(-6, -6, 0)}, cloth(4, 10, -6, 14))
+POSES["select_c"] = merge(POSES["select_b"], right((-125, 10, -30)), {"Head": D(-8, -2, -10)}, cloth(4, 10, -6, 14))
 
-# ---- Ready (once): crouch, hop, stiff landing, chest-out nod ---------------------------------------------------------------
+# ---- Ready (once): crouch, hop, stiff landing, hands on hips, chest-out nod -----------------------------------------------
 POSES["ready_crouch"] = merge(
-    {"__root__": ((0, 0, -0.38), (8, 0, 0)), "UpperTorso": D(10, 0, 0), "Head": D(-4, 0, 0)},
-    L((0, -0.35, -0.94), (0, 0.3, -0.95)),
-    R((0, -0.35, -0.94), (0, 0.3, -0.95)),
-    A((0.75, 0.3, -0.5)),
-    Ar((0.75, 0.3, -0.5)),
+    {"__root__": ((0, 0, -0.34), (8, 0, 0)), "UpperTorso": D(10, 0, 0), "Head": D(-4, 0, 0)},
+    L((0, -0.3, -0.95), (0, 0.25, -0.97)),
+    R((0, -0.3, -0.95), (0, 0.25, -0.97)),
+    A((0.6, 0.4, -0.7)),
+    Ar((0.6, 0.4, -0.7)),
     cloth(-8, 6),
     tail(-8, 0, -10, 0),
 )
 POSES["ready_hop"] = merge(
     {"__root__": ((0, 0, 0.45), (-4, 0, 0)), "UpperTorso": D(-6, 0, 0), "Head": D(-8, 0, 0)},
-    L((0, 0.1, -1.0), (0, 0.6, -0.8)),
-    R((0, 0.1, -1.0), (0, 0.6, -0.8)),
-    A((0.8, -0.4, 0.3)),
-    Ar((0.8, -0.4, 0.3)),
-    cloth(-22, 24),
+    L((0, 0.1, -1.0), (0, 0.5, -0.86)),
+    R((0, 0.1, -1.0), (0, 0.5, -0.86)),
+    left(TADA),
+    right(TADA),
+    cloth(-14, 18),
     tail(20, 0, 24, 0),
 )
 POSES["ready_land"] = merge(
-    {"__root__": ((0, 0, -0.3), (6, 0, 0)), "UpperTorso": D(8, 0, 0), "Head": D(-2, 0, 0)},
-    L((0, -0.45, -0.89), (0, 0.4, -0.92)),
-    R((0, -0.45, -0.89), (0, 0.4, -0.92)),
-    A((0.78, 0.15, -0.6)),
-    Ar((0.78, 0.15, -0.6)),
+    {"__root__": ((0, 0, -0.26), (6, 0, 0)), "UpperTorso": D(8, 0, 0), "Head": D(-2, 0, 0)},
+    L((0, -0.35, -0.94), (0, 0.3, -0.95)),
+    R((0, -0.35, -0.94), (0, 0.3, -0.95)),
+    A((0.6, 0.15, -0.75)),
+    Ar((0.6, 0.15, -0.75)),
     cloth(14, 8),
     tail(-6, 0, -8, 0),
 )
 POSES["ready_proud"] = merge(
-    {"UpperTorso": D(-8, 0, 3), "Head": D(-12, -3, -6), "LowerTorso": D(0, 0, -2)},
-    A((0.84, -0.15, -0.5)),
-    Ar((0.84, -0.15, -0.5)),
+    {"UpperTorso": D(-8, 0, 3), "Head": D(-10, -3, -8), "LowerTorso": D(0, 0, -2)},
+    left(HIP),
+    right(HIP),
     cloth(3, 8),
     tail(6, 6, 8, 12),
 )
-POSES["ready_nod"] = merge(POSES["ready_proud"], {"Head": D(2, -3, -6), "UpperTorso": D(-4, 0, 3)}, cloth(8, 4), tail(0, -4, 2, -8))
+POSES["ready_nod"] = merge(POSES["ready_proud"], {"Head": D(4, -3, -8), "UpperTorso": D(-3, 0, 3)}, cloth(8, 4), tail(0, -4, 2, -8))
 
-# ---- TopKeepers (loop): proud wobble on the podium, hands tucked behind, chin up, tail in a tidy curl ------------------
+# ---- TopKeepers (loop): proud wobble on the podium, mittens clasped at the chest, chin up, tail in a tidy curl -------------
 POSES["top_a"] = merge(
-    {"UpperTorso": D(-7, 4, 3), "LowerTorso": D(0, -3, 0), "Head": D(-13, -6, -8)},
-    A((0.55, 0.4, -0.72)),
-    Ar((0.55, 0.4, -0.72)),
+    {"UpperTorso": D(-7, 4, 3), "LowerTorso": D(0, -3, 0), "Head": D(-12, -7, -9)},
+    left(CHEST),
+    right(CHEST),
     cloth(2, 5, -4, 8),
     tail(14, 6, 18, 0),
 )
 POSES["top_b"] = merge(
-    {"__root__": ((0, 0, 0.05), (0, 0, 0)), "UpperTorso": D(-8, -4, -3), "LowerTorso": D(0, 3, 0), "Head": D(-14, 6, 8)},
-    A((0.55, 0.4, -0.72)),
-    Ar((0.55, 0.4, -0.72)),
+    {"__root__": ((0, 0, 0.05), (0, 0, 0)), "UpperTorso": D(-8, -4, -3), "LowerTorso": D(0, 3, 0), "Head": D(-13, 7, 9)},
+    left((-95, 50, -60)),
+    right((-85, 45, -75)),
     cloth(-3, 8, 3, 5),
     tail(14, -6, 18, 0),
 )
 
 # ---- Mastery (once): a verdigris bead appears on the sash; the Mummy admires it with its one eye ------------------------
-POSES["mastery_a"] = merge(
+POSES["mastery_a"] = merge(  # a startled little hop of the head, a mitten flutters toward the bead
     {"__root__": ((0, 0, 0.1), (0, 0, 0)), "UpperTorso": D(-2, 0, 0), "Head": D(-2, 0, 0)},
-    A((0.7, -0.2, -0.65)),
-    Ar((0.8, -0.2, -0.55)),
+    left((-90, 30, -50)),
+    right(CHEEK),
     cloth(-10, 12),
     tail(10, 0, 14, 0),
 )
-POSES["mastery_b"] = merge(
-    {"UpperTorso": D(8, 0, 6), "Head": D(26, 8, 14)},
-    A((0.5, -0.5, -0.7)),
-    Ar((0.8, -0.2, -0.55)),
+POSES["mastery_b"] = merge(  # head tipped and cocked to look at the bead, the mitten cradling it, the other on the hip
+    {"UpperTorso": D(6, 0, 4), "Head": D(14, 8, 10)},
+    left(BEAD),
+    right(HIP),
     cloth(8, 4),
     tail(-4, 8, -6, 14),
 )
-POSES["mastery_c"] = merge(
-    {"__root__": ((0, 0, 0.06), (0, 0, 0)), "UpperTorso": D(-8, -3, -6), "Head": D(-12, -5, -8)},
-    A((0.5, -0.5, -0.7)),
-    Ar((0.85, -0.1, -0.5)),
+POSES["mastery_c"] = merge(  # proud lift, chest out, a stiff happy shimmy
+    {"__root__": ((0, 0, 0.06), (0, 0, 0)), "UpperTorso": D(-8, -3, -6), "Head": D(-10, -5, -8)},
+    left(BEAD),
+    right(HIP),
     cloth(-6, 14),
     tail(16, -8, 20, -10),
 )
-
 
 mp.POSES.update(POSES)
 apply = mp.apply

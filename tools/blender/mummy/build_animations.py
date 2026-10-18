@@ -10,7 +10,7 @@ modifier, pose markers as presentation cues, in place (the server drives the roo
 Tangle Wrap timing (src/shared/Catalog/AttackCatalog.luau tangle_wrap, docs/art/mummy/mummy-design.md section 8): WINDUP
 0.25 s = 7.5 frames after the press; the server fires the bandage then; flight is RANGE/SPEED = 15/55 = 0.27 s = 8.2
 frames. Frame 0 is the press. The clip loads the arm over f0-f7, `Release` is f8 (the first frame after the 7.5-frame
-windup, a one-frame snap f7->f8), `FlightEnd` f16, `Recovery` f18, settled by f30. The clip supports the gameplay timing
+windup, a one-frame snap f7->f8), `FlightEnd` f16, `Recovery` f18, settled by f34 after an embarrassed wobble. The clip supports the gameplay timing
 and never defines it: a stun during the windup simply cancels the clip.
 """
 
@@ -69,13 +69,13 @@ CLIPS = {
     "SS_Mummy_TangleWrap": {
         "loop": False,
         "keys": [(0, "idle_a"), (3, "tw_anticip"), (6, "tw_load"), (7, "tw_load"), (8, "tw_release"), (11, "tw_follow"),
-                 (16, "tw_follow"), (21, "tw_wobble"), (30, "idle_a")],
+                 (16, "tw_follow"), (21, "tw_wobble"), (27, "tw_wobble2"), (34, "idle_a")],
         "markers": [(0, "WindupStart"), (8, "Release"), (16, "FlightEnd"), (18, "Recovery")],
         "interp": {7: "LINEAR", 8: "BACK"},
     },
     "SS_Mummy_Select": {
         "loop": True,
-        "keys": [(0, "idle_a"), (22, "select_a"), (46, "select_a"), (66, "select_b"), (74, "select_c"), (82, "select_b"),
+        "keys": [(0, "idle_a"), (22, "select_a"), (34, "select_a2"), (46, "select_a"), (66, "select_b"), (74, "select_c"), (82, "select_b"),
                  (90, "select_c"), (98, "select_b"), (120, "idle_a")],
         "markers": [(66, "WaveStart")],
     },

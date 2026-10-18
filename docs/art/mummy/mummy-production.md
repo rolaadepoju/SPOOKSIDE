@@ -57,3 +57,25 @@ Run: `blender -b --factory-startup --python tools/blender/mummy/build_mummy.py -
 
 - **Carry:** arms raised higher and straighter (no stretch, pure rotations); X_Headcloth_L/R swung out (ry 110). Headcloth vertices inside the arms: 0 (arms-wide and elbow bend: X_Headcloth rx -45, 0 inside). Minimum lappet-to-arm separation: carry 0.31, arms wide 0.30, elbow bend 0.25, arms forward 0.28 studs. Carry gap still 1.18; the hands stay about 4 studs below the pumpkin (reach limit).
 - **Lunge:** Tangle Wrap root lifted, lowest vertex z 0.041 (throw-prep 0.024, knee bend 0.016); no foot goes below z=0. `stress_log.txt` records min z and separation per pose. validate_skin PASS.
+
+## ANIMATION (launch clip set, first pass + correction)
+
+Tools: `tools/blender/mummy/` (`mummy_anim_poses.py` poses, `build_animations.py` clips, `anim_audit.py` stretch / ground / carry audit, `review_anim.py` sheets, `closeup_anim.py` close-ups, `export_clips.py`, `export_mummy.py`). Output: `art/blender/monsters/mummy/default/SS_Mummy_Default_Anim.blend` (the skin .blend is never saved), review sheets in `docs/art/mummy/review/anim/` (per-clip strips, `carry_sheet.png`, `anim_contact_sheet.png`, `stretch_audit.md`). 30 fps, in place, `SS_Mummy_<Clip>` actions, loops wrapped with CYCLES.
+
+| Clip | Frames | Markers |
+|---|---|---|
+| Idle (loop) | 0-72 | Twitch 48 |
+| Run (loop) | 0-12 | Footstep 0, 6 |
+| Carry (loop, upper body only) | 0-72 | none |
+| CarryRun (loop) | 0-12 | Footstep 0, 6 |
+| TangleWrap | 0-34 | WindupStart 0, Release 8, FlightEnd 16, Recovery 18 |
+| Select (loop) | 0-120 | WaveStart 66 |
+| Ready | 0-40 | Hop 10, Land 14, Proud 22 |
+| TopKeepers (loop) | 0-60 | Wobble 0, 30 |
+| Mastery | 0-84 | BeadAppear 12, Admire 30, Proud 60 |
+
+Tangle Wrap timing comes from `AttackCatalog.tangle_wrap` (WINDUP 0.25 s = 7.5 frames, flight RANGE/SPEED = 0.27 s = 8 frames): f0 is the press, f0-7 the right arm cocks high beside the headcloth while the belly coils away and the weight settles on the back foot (the off arm aims), `Release` f8 is a one-frame overhand whip with the weight onto the front foot, f9-16 follow-through across the body with the lappets and tail lagging, f18-34 an embarrassed wobble back to idle. The clip supports the gameplay timing and never defines it.
+
+Method notes. (1) Arm poses are whole-arm rigid rotations (D on the upper arm, children follow). Twisting the forearm against the upper arm shears the tiny elbow seam (stretch 2.2-4.9 at |twist| >= 70), so the shapes were solved against hand and elbow targets on the mesh. (2) Every full-body key is ground-snapped (lowest vertex at max(0, authored root dz)), so feet stay planted in crouches and lunges. (3) Carry raises both arms to the chest in front of the lappets with natural lappet angles (no X_Headcloth swing). Audit: carry gap min 1.09 (Carry) and 0.71 (CarryRun) against a pumpkin fixed at the canonical carry point (rule 0.5), hands about 3.4 studs from it, face hidden 0%, 0 arm/lappet vertices clipping. Remaining stretch over 1.5 is only shoulder-seam pinch at large arm raises (TangleWrap 1.99 at f4, Select 1.70, Ready 1.58, Run 1.57, Mastery 1.53; see `stretch_audit.md`); close-ups (`closeup_anim.py`) show no visible pinch. Known: the raised hand and lappet touch in the Tangle Wrap cock (39 key-frame vertices) and the Select wave (24), shallow overlaps hidden by the headcloth from the gameplay camera.
+
+Export for Studio: `art/blender/monsters/mummy/default/export/` holds `SS_Mummy_Default.fbx` (rig, sockets as `_Att` markers, both materials, relative texture names) with `SS_Mummy_Default_Color.png` (the improved Color from the rig/texture pass), `_Roughness.png`, `_Eyes.png`, and `SS_Mummy_Clips.json` (sampled per-frame bone transforms in the format `tools/roblox/build-vampire-clips.mjs` reads). Round trip re-imported in background Blender: 20 bones, body 3132 vertices with 19 vertex groups, eyes 130 vertices, 2 materials, 3 textures, 5 socket markers plus 3 attachment markers. Nothing uploaded; no runtime wiring (phase B).

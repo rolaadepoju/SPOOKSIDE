@@ -84,7 +84,7 @@ def clip_strip(act):
     ptr = tile_frames(act, frames, framing[0], base + "_g", framing[1], lines(act))
     paths += ptr
     if act.name in MENU_CLIPS:
-        paths += tile_frames(act, frames, al.cam_pos(12, 12, tgt=(0, 0, 3.4)), base + "_f", 9.8, lambda f, m: ["front f%d" % f])
+        paths += tile_frames(act, frames, al.cam_pos(32, -5, tgt=(0, 0, 3.4)), base + "_f", 9.8, lambda f, m: ["front f%d" % f])
     paths += tile_frames(act, frames, al.cam_pos(-90, 6, tgt=(0, 0, 3.4)), base + "_s", 9.8, lambda f, m: ["side f%d" % f])
     cols = len(frames)
     # pad each row to the same number of columns by tiling per row
