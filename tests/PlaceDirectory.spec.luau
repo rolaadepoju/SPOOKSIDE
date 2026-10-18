@@ -9,12 +9,30 @@ local PlaceConfig = require(Server.Platform.Roblox.PlaceConfig)
 local PlaceDirectory = require(Server.Platform.PlaceDirectory)
 
 return {
-	["the committed PlaceConfig: only the private dev universe, fully set, with its own data scope"] = function()
+	["the committed PlaceConfig: private dev and production, each fully set and strict"] = function()
 		local universes = {}
 		for gameId in PlaceConfig do
 			table.insert(universes, gameId)
 		end
-		Expect.deepEqual(universes, { 10770745836 }, "one environment, the private dev universe")
+		table.sort(universes)
+		Expect.deepEqual(universes, { 10770745836, 10771775715 }, "private dev and production")
+		local prod = PlaceDirectory.environmentFor(PlaceConfig, 10771775715) :: any
+		Expect.equal(prod.name, "production")
+		Expect.equal(prod.dataScope, nil, "production profiles use the default scope")
+		Expect.equal(prod.matchMaps, nil, "production map rules: live catalog maps only")
+		Expect.equal(prod.devMinPlayers, nil)
+		Expect.equal(prod.devStore, nil)
+		local prodValidation = PlaceDirectory.validate(prod.places)
+		Expect.truthy(prodValidation.ok)
+		Expect.deepEqual(prodValidation.unset, {})
+		Expect.equal(prod.places.Router, 101237011794976, "the production start place routes")
+		local devIds = {}
+		for _, id in (PlaceDirectory.environmentFor(PlaceConfig, 10770745836) :: any).places do
+			devIds[id] = true
+		end
+		for role, id in prod.places do
+			Expect.falsy(devIds[id], "production never reuses a dev place id: " .. role)
+		end
 		local dev = PlaceDirectory.environmentFor(PlaceConfig, 10770745836) :: any
 		Expect.equal(dev.name, "private-dev")
 		Expect.equal(dev.dataScope, "dev", "dev profiles never share the default scope")

@@ -30,12 +30,12 @@ local definitions: { MapDef } = {
 	{
 		-- The first production environment (PRODUCT_BLUEPRINT.md §13). The Blender kit is imported
 		-- (RolaWorks) and built by the production loader (Server/Maps/MapLoader) on Match servers.
-		-- Stays "planned" (never offered in production) until the map is reviewed with real players;
-		-- the private dev universe runs it through its declared matchMaps (Matchmaking/MatchMapRules).
-		-- Capture and Hoard are layout-ready, not built.
+		-- LIVE for launch (2026-10-18): the only launch map, offered by production Match servers
+		-- (Ranked, Customs) as well as the Hub and Yard rounds. Capture and Hoard are layout-ready,
+		-- not built; their modes stay off through ModeCatalog flags.
 		id = "crooked_suburb",
 		displayName = "The Crooked Suburb",
-		status = "planned",
+		status = "live",
 		supportedModes = { "keep_the_pumpkin", "capture_the_pumpkin", "pumpkin_hoard" },
 		maxPlayers = 16,
 		featureFlag = "map_crooked_suburb",

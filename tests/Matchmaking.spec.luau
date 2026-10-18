@@ -228,8 +228,17 @@ return {
 		Expect.equal(decision.kind, "create")
 		Expect.equal(decision.modeId, "keep_the_pumpkin")
 		Expect.equal(decision.mapId, "greybox_arena")
-		-- With no live map (production defaults today) the Hub is told it cannot create one.
-		local none = CasualMatchRegistry.select({}, SOLO, LiveConfig.default(), 105)
+		-- Production defaults create on the live launch map.
+		local prod = CasualMatchRegistry.select({}, SOLO, LiveConfig.default(), 105)
+		Expect.equal(prod.kind, "create")
+		Expect.equal(prod.mapId, "crooked_suburb")
+		-- With every live map switched off the Hub is told it cannot create one.
+		local none = CasualMatchRegistry.select(
+			{},
+			SOLO,
+			LiveConfig.resolve({ map_crooked_suburb = false }, nil, nil),
+			105
+		)
 		Expect.equal(none.kind, "unavailable")
 		Expect.equal(none.reason, "noPlayableMap")
 	end,
