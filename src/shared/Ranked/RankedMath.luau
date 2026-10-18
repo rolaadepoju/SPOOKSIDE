@@ -16,8 +16,13 @@
 -- input: only placement is.
 --
 -- The visible rank is derived from the rating with fixed thresholds: UNRANKED until the 5
--- placements are done, then Bronze I (lowest) .. Diamond III in 50-point divisions, then the
--- Haunted (100-point) and Crowned (open) bands. Division I is the lowest within a tier.
+-- placements are done, then the canonical ladder (owner decision, 2026-10-18), lowest to highest:
+--
+--   Bronze III, II, I   Silver III, II, I   Gold III, II, I   Platinum III, II, I
+--   Diamond III, II, I  Master  Nightmare  Spookside Legend
+--
+-- in 50-point divisions up to Diamond, then three bands. Within a tier III is the entry (lowest)
+-- division and I the top one. Master and Nightmare are 100-point bands; Spookside Legend is open.
 
 local CONFIG = table.freeze({
 	START_RATING = 1000,
@@ -30,19 +35,32 @@ local CONFIG = table.freeze({
 	MIN_LOBBY = 4, -- fewer players: unrated
 	ELO_SCALE = 400,
 	-- Ladder: tiers in ascending order. Divided tiers have 3 divisions of DIVISION points from
-	-- `floor`; bands (Haunted, Crowned) have none. Bronze I has no lower bound. The start rating
-	-- is Gold I. 50-point divisions because a converged season spreads ratings over ~±200 around
-	-- the start (balance sim: P10 ~790, P90 ~1220, top ~1570), so 100-point divisions would leave
-	-- Diamond and above empty. TUNABLE, NEEDS TELEMETRY: ranks are re-derived from the rating.
+	-- `floor`; bands (Master, Nightmare, Spookside Legend) have none. Bronze III has no lower
+	-- bound. The start rating is Gold III (the entry of Gold). 50-point divisions because a
+	-- converged season spreads ratings over ~±200 around the start (balance sim: P10 ~790, P90
+	-- ~1220, top ~1570), so 100-point divisions would leave Diamond and above empty.
+	-- Master (1450) and Nightmare (1550) keep the old band edges. Spookside Legend starts at 1700:
+	-- 130 above the best simulated season rating and +700 over the start, which with K 32 and a
+	-- ±30 per-match clamp takes a long run of top finishes against strong lobbies, so it is
+	-- reached by a handful of players per season and never by volume. A season rollover pulls
+	-- every rating 25% back toward 1000, so Legend is re-earned each season.
+	-- TUNABLE, NEEDS TELEMETRY: ranks are re-derived from the rating, so moving a floor re-ranks
+	-- everyone without a data change. `key` names the badge art (art/launch/ranked/v2/badges).
 	DIVISION = 50,
 	TIERS = table.freeze({
-		table.freeze({ name = "Bronze", floor = 700, divisions = 3 }),
-		table.freeze({ name = "Silver", floor = 850, divisions = 3 }),
-		table.freeze({ name = "Gold", floor = 1000, divisions = 3 }),
-		table.freeze({ name = "Platinum", floor = 1150, divisions = 3 }),
-		table.freeze({ name = "Diamond", floor = 1300, divisions = 3 }),
-		table.freeze({ name = "Haunted", floor = 1450, divisions = 0 }),
-		table.freeze({ name = "Crowned", floor = 1550, divisions = 0 }),
+		table.freeze({ name = "Bronze", key = "bronze", floor = 700, divisions = 3 }),
+		table.freeze({ name = "Silver", key = "silver", floor = 850, divisions = 3 }),
+		table.freeze({ name = "Gold", key = "gold", floor = 1000, divisions = 3 }),
+		table.freeze({ name = "Platinum", key = "platinum", floor = 1150, divisions = 3 }),
+		table.freeze({ name = "Diamond", key = "diamond", floor = 1300, divisions = 3 }),
+		table.freeze({ name = "Master", key = "master", floor = 1450, divisions = 0 }),
+		table.freeze({ name = "Nightmare", key = "nightmare", floor = 1550, divisions = 0 }),
+		table.freeze({
+			name = "Spookside Legend",
+			key = "spookside_legend",
+			floor = 1700,
+			divisions = 0,
+		}),
 	}),
 	UNRANKED = "Unranked",
 })
@@ -72,7 +90,8 @@ export type Outcome = {
 }
 
 -- One rung of the visible ladder: its name and the rating range it covers ([floor, ceiling)).
-export type Rung = { name: string, tier: string, floor: number, ceiling: number }
+-- `key` names its badge art ("rank_gold_3", "rank_master"); the digit is the division numeral.
+export type Rung = { name: string, key: string, tier: string, floor: number, ceiling: number }
 
 local RankedMath = {}
 
@@ -83,10 +102,13 @@ local function buildLadder(): { Rung }
 	for index, tier in CONFIG.TIERS do
 		local nextTier = CONFIG.TIERS[index + 1]
 		if tier.divisions > 0 then
-			for division = 1, tier.divisions do
-				local floor = tier.floor + (division - 1) * CONFIG.DIVISION
+			for step = 1, tier.divisions do
+				local floor = tier.floor + (step - 1) * CONFIG.DIVISION
+				-- III is the entry division and I the top one: the numeral counts down as it climbs.
+				local numeral = tier.divisions - step + 1
 				table.insert(rungs, {
-					name = tier.name .. " " .. string.rep("I", division),
+					name = tier.name .. " " .. string.rep("I", numeral),
+					key = "rank_" .. tier.key .. "_" .. numeral,
 					tier = tier.name,
 					floor = floor,
 					ceiling = floor + CONFIG.DIVISION,
@@ -95,20 +117,21 @@ local function buildLadder(): { Rung }
 		else
 			table.insert(rungs, {
 				name = tier.name,
+				key = "rank_" .. tier.key,
 				tier = tier.name,
 				floor = tier.floor,
 				ceiling = if nextTier then nextTier.floor else math.huge,
 			})
 		end
 	end
-	rungs[1].floor = -math.huge -- Bronze I catches everything below
+	rungs[1].floor = -math.huge -- Bronze III catches everything below
 	for _, rung in rungs do
 		table.freeze(rung)
 	end
 	return table.freeze(rungs)
 end
 
--- Every visible rank, lowest first (Bronze I .. Crowned). UNRANKED is not a rung.
+-- Every visible rank, lowest first (Bronze III .. Spookside Legend). UNRANKED is not a rung.
 RankedMath.LADDER = buildLadder()
 
 local function round(x: number): number
@@ -210,7 +233,8 @@ function RankedMath.isRank(name: string): boolean
 	return RankedMath.rankOrder(name) > 0 or name == CONFIG.UNRANKED
 end
 
--- Ladder position of a displayed rank (1 = Bronze I .. 17 = Crowned; 0 = Unranked or unknown).
+-- Ladder position of a displayed rank (1 = Bronze III .. 18 = Spookside Legend; 0 = Unranked or
+-- unknown).
 -- Higher is better; used for peak tracking and season reward thresholds.
 function RankedMath.rankOrder(rank: string): number
 	for index, rung in RankedMath.LADDER do
@@ -219,6 +243,17 @@ function RankedMath.rankOrder(rank: string): number
 		end
 	end
 	return 0
+end
+
+-- The badge key of a displayed rank ("Gold III" -> "rank_gold_3", "Master" -> "rank_master");
+-- nil for Unranked or anything that is not a rung.
+function RankedMath.keyOf(rank: string): string?
+	for _, rung in RankedMath.LADDER do
+		if rung.name == rank then
+			return rung.key
+		end
+	end
+	return nil
 end
 
 -- The tier a displayed rank belongs to ("Gold II" -> "Gold"); "Unranked" for anything else.
@@ -232,7 +267,7 @@ function RankedMath.tierOf(rank: string): string
 end
 
 -- Progress through the current rung: how far into it (0..1), the points into it and the points it
--- spans. The open top band (Crowned) reports full progress.
+-- spans. The open top band (Spookside Legend) reports full progress.
 function RankedMath.progress(rating: number): { fraction: number, into: number, span: number }
 	local rung = RankedMath.rungFor(rating)
 	if rung.ceiling == math.huge then

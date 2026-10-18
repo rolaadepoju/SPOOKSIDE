@@ -155,7 +155,7 @@ export type Onboarding = {
 
 local ProfileSchema = {}
 
-ProfileSchema.VERSION = 6
+ProfileSchema.VERSION = 7
 ProfileSchema.MATCH_HISTORY_LIMIT = 20 -- TUNABLE
 
 function ProfileSchema.newStatBlock(): StatBlock

@@ -16,6 +16,7 @@ local RetentionRewardConfig = require(Shared.Economy.RetentionRewardConfig)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RewardClaim = require(Shared.Entitlements.RewardClaim)
 local RewardLedger = require(Shared.Profile.RewardLedger)
+local FirstNight = require(script.Parent.FirstNight)
 local MonsterMastery = require(script.Parent.MonsterMastery)
 
 -- Metric ids:
@@ -127,7 +128,10 @@ function Milestones.progress(
 end
 
 -- Grants every milestone the profile has reached and not yet received. Call after settlement.
--- Returns the ids granted now (empty on a replay).
+-- Returns the ids granted now (empty on a replay). Also grants FIRST NIGHT (Meta/FirstNight, the
+-- founder identity reward for reaching Level 2 in the launch window) here, the one hook both
+-- server paths that move the level already call. It is not a milestone id: read it with
+-- FirstNight.earned.
 function Milestones.grantReached(
 	profile: ProfileSchema.Profile,
 	list: { Milestone },
@@ -148,6 +152,7 @@ function Milestones.grantReached(
 			end
 		end
 	end
+	FirstNight.grantIfEarned(profile, now)
 	return granted
 end
 

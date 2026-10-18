@@ -299,7 +299,7 @@ ${table(["Roster", "Style", "Best Mastery", "Monsters with an alternative", "1st
 `);
 
 	// Ranked -------------------------------------------------------------------------------------
-	const tiers = ["Unranked", "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Haunted", "Crowned"];
+	const tiers = ["Unranked", "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Master", "Nightmare", "Spookside Legend"];
 	const finalTiers = tiers.map((t) => `${t} ${fmt((100 * (season.finalTiers[t] || 0)) / season.players)}%`).join(", ");
 	const placeRows = ["16", "8", "4"].map((n) => [`${n} players`, season.placementTable[n].map((v) => fmt(v)).join(" / ")]);
 	const decileRows = season.deciles.map((d) => [`${d.decile}`, fmt(p50(d.rating)), tiers[Math.round(p50(d.tier))] || "n/a", fmt(p50(d.matches))]);
@@ -315,7 +315,7 @@ Pairwise Elo-style FFA rating (RANKED_SYSTEM.md §3): K 64 in the 5 placements, 
 - Volume at average skill (deciles 4–7): fewest matches (${fmt(p50(vol.low.matches))}) → ${fmt(p50(vol.low.rating))}; middle (${fmt(p50(vol.mid.matches))}) → ${fmt(p50(vol.mid.rating))}; most (${fmt(p50(vol.high.matches))}) → ${fmt(p50(vol.high.rating))}. Volume alone does not climb.
 - AFK probe after ${fmt(season.afkProbe.matches)} matches: ${season.afkProbe.rank}, rating ${fmt(season.afkProbe.rating)}.
 - Top decile, matches to first reach: ${Object.entries(season.topDecileMatchesToTier)
-		.filter(([t]) => ["Platinum", "Diamond", "Haunted", "Crowned"].includes(t))
+		.filter(([t]) => ["Platinum", "Diamond", "Master", "Nightmare", "Spookside Legend"].includes(t))
 		.map(([t, s]) => `${t} ${spread(s)}`)
 		.join("; ")}.
 

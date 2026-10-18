@@ -18,32 +18,35 @@ Code: `src/shared/Ranked/RankedMath.luau` (rating, ladder), `Ranked/RankedSummar
 
 ```
 UNRANKED (until 5 placement matches are done)
-BRONZE I · BRONZE II · BRONZE III
-SILVER I · SILVER II · SILVER III
-GOLD I · GOLD II · GOLD III
-PLATINUM I · PLATINUM II · PLATINUM III
-DIAMOND I · DIAMOND II · DIAMOND III
-HAUNTED
-CROWNED
+BRONZE III · BRONZE II · BRONZE I
+SILVER III · SILVER II · SILVER I
+GOLD III · GOLD II · GOLD I
+PLATINUM III · PLATINUM II · PLATINUM I
+DIAMOND III · DIAMOND II · DIAMOND I
+MASTER
+NIGHTMARE
+SPOOKSIDE LEGEND
 ```
 
-Division **I is the lowest** within a tier. The visible rank is derived from the hidden rating with fixed thresholds (50 points per division; the start rating 1000 is Gold I):
+Lowest to highest. **III is a tier's entry division and I its top one** (owner decision, 2026-10-18; the old Wick/Ember/Lantern/Haunted/Crowned ladder and the interim "I is lowest" numbering are superseded). The visible rank is derived from the hidden rating with fixed thresholds (50 points per division; the start rating 1000 is Gold III):
 
 | Rank | Rating | Rank | Rating |
 |---|---|---|---|
-| Bronze I | < 750 | Platinum I | 1150 |
+| Bronze III | < 750 | Platinum III | 1150 |
 | Bronze II | 750 | Platinum II | 1200 |
-| Bronze III | 800 | Platinum III | 1250 |
-| Silver I | 850 | Diamond I | 1300 |
+| Bronze I | 800 | Platinum I | 1250 |
+| Silver III | 850 | Diamond III | 1300 |
 | Silver II | 900 | Diamond II | 1350 |
-| Silver III | 950 | Diamond III | 1400 |
-| Gold I | 1000 | Haunted | 1450–1549 |
-| Gold II | 1050 | Crowned | 1550+ |
-| Gold III | 1100 | | |
+| Silver I | 950 | Diamond I | 1400 |
+| Gold III | 1000 | Master | 1450–1549 |
+| Gold II | 1050 | Nightmare | 1550–1699 |
+| Gold I | 1100 | Spookside Legend | 1700+ |
 
-Why 50-point divisions: a converged season spreads ratings over roughly ±200 around the start (balance sim: P10 ≈ 790, median ≈ 1000, P90 ≈ 1220, top ≈ 1570), so 100-point divisions left Diamond and above empty. Simulated end-of-season share: Bronze 18%, Silver 31%, Gold 31%, Platinum 16%, Diamond 3.4%, Haunted/Crowned ≈ 0.1% (NEEDS TELEMETRY). Crowned is a rating band (no top-N gate). Thresholds are config in `RankedMath.CONFIG`; the visible rank is always recomputed from the rating, so retuning moves everyone on their next result (the Hub view recomputes it at once).
+Why 50-point divisions: a converged season spreads ratings over roughly ±200 around the start (balance sim: P10 ≈ 790, median ≈ 1000, P90 ≈ 1220, top ≈ 1570), so 100-point divisions left Diamond and above empty. Spookside Legend opens at 1700, 130 above the best simulated rating and +700 over the start: with K 32 and a ±30 per-match clamp it needs a long run of top finishes against strong lobbies, so it is reached by a handful of players a season and never by volume (the season rollover also pulls every rating 25% back toward 1000). It is a rating band, not a top-N gate. NEEDS TELEMETRY. Thresholds are config in `RankedMath.CONFIG`; the visible rank is always recomputed from the rating, so retuning moves everyone on their next result (the Hub view recomputes it at once).
 
-Badge art: one mapping table `RankedView.BADGES` (rank → image id, 0 = the ink/text badge). Real art replaces the 0s; nothing else changes.
+Stored names: `Ranked.Rank`, `Ranked.PeakRank` and each `History` record's `PeakRank` hold display names, so profile schema **version 7** renames them rung for rung (the v6 "Bronze I" is now "Bronze III", Haunted → Master, Crowned → Nightmare; a Crowned rating at or above 1700 is shown as Spookside Legend). The rating itself never moves. `ProfileMigrations` carries the v6 ladder as frozen history so a v5 profile never renames twice.
+
+Badge art: one mapping table `RankedView.BADGES` (badge key → image id, 0 = the ink/text badge), keys `rank_<tier>_<1|2|3>` (the digit is the division numeral: `rank_gold_3` is Gold III) and `rank_master`, `rank_nightmare`, `rank_spookside_legend`. Source files: `art/launch/ranked/v2/badges/128/rank_<key>_128.png`. Real art replaces the 0s; nothing else changes.
 
 ## 3. Rating (LOCKED structure)
 

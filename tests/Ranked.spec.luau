@@ -49,55 +49,79 @@ local function rankedResult(n: number, matchId: string, overrides: { [number]: a
 end
 
 return {
-	["the ladder is Bronze I .. Diamond III, then Haunted and Crowned, in that order"] = function()
+	["the ladder is Bronze III .. Diamond I, then Master, Nightmare and Spookside Legend"] = function()
 		local names = {}
 		for _, rung in RankedMath.LADDER do
 			table.insert(names, rung.name)
 		end
 		Expect.deepEqual(names, {
-			"Bronze I",
-			"Bronze II",
 			"Bronze III",
-			"Silver I",
-			"Silver II",
+			"Bronze II",
+			"Bronze I",
 			"Silver III",
-			"Gold I",
-			"Gold II",
+			"Silver II",
+			"Silver I",
 			"Gold III",
-			"Platinum I",
-			"Platinum II",
+			"Gold II",
+			"Gold I",
 			"Platinum III",
-			"Diamond I",
-			"Diamond II",
+			"Platinum II",
+			"Platinum I",
 			"Diamond III",
-			"Haunted",
-			"Crowned",
+			"Diamond II",
+			"Diamond I",
+			"Master",
+			"Nightmare",
+			"Spookside Legend",
 		})
-		for _, old in { "Master", "Nightmare", "Spookside Legend" } do
-			Expect.equal(RankedMath.rankOrder(old), 0, old .. " is not a rank")
+		for _, gone in { "Haunted", "Crowned", "Wick", "Ember", "Lantern" } do
+			Expect.equal(RankedMath.rankOrder(gone), 0, gone .. " is not a rank")
+			Expect.falsy(RankedMath.isRank(gone))
 		end
 	end,
 
-	["ladder mapping: fixed thresholds, division I lowest, bands at the top"] = function()
-		Expect.equal(RankedMath.rankFor(0), "Bronze I")
-		Expect.equal(RankedMath.rankFor(749), "Bronze I")
+	["every rung has a badge key: rank_<tier>_<numeral> for divisions, rank_<tier> for bands"] = function()
+		local keys = {}
+		for _, rung in RankedMath.LADDER do
+			Expect.equal(RankedMath.keyOf(rung.name), rung.key)
+			Expect.falsy(keys[rung.key], "keys are unique: " .. rung.key)
+			keys[rung.key] = true
+		end
+		Expect.equal(RankedMath.LADDER[1].key, "rank_bronze_3", "the entry division is III")
+		Expect.equal(RankedMath.LADDER[3].key, "rank_bronze_1")
+		Expect.equal(RankedMath.keyOf("Gold II"), "rank_gold_2")
+		Expect.equal(RankedMath.keyOf("Master"), "rank_master")
+		Expect.equal(RankedMath.keyOf("Spookside Legend"), "rank_spookside_legend")
+		Expect.equal(RankedMath.keyOf("Unranked"), nil)
+	end,
+
+	["ladder mapping: fixed thresholds, division III is the entry, bands at the top"] = function()
+		Expect.equal(RankedMath.rankFor(0), "Bronze III")
+		Expect.equal(RankedMath.rankFor(749), "Bronze III")
 		Expect.equal(RankedMath.rankFor(750), "Bronze II")
-		Expect.equal(RankedMath.rankFor(849), "Bronze III")
-		Expect.equal(RankedMath.rankFor(850), "Silver I")
-		Expect.equal(RankedMath.rankFor(999), "Silver III")
-		Expect.equal(RankedMath.rankFor(1000), "Gold I", "the start rating sits at Gold I")
-		Expect.equal(RankedMath.rankFor(1149), "Gold III")
-		Expect.equal(RankedMath.rankFor(1150), "Platinum I")
-		Expect.equal(RankedMath.rankFor(1300), "Diamond I")
-		Expect.equal(RankedMath.rankFor(1449), "Diamond III")
-		Expect.equal(RankedMath.rankFor(1450), "Haunted")
-		Expect.equal(RankedMath.rankFor(1549), "Haunted")
-		Expect.equal(RankedMath.rankFor(1550), "Crowned")
-		Expect.equal(RankedMath.rankFor(5000), "Crowned")
-		Expect.truthy(RankedMath.rankOrder("Gold II") > RankedMath.rankOrder("Gold I"))
-		Expect.truthy(RankedMath.rankOrder("Silver I") > RankedMath.rankOrder("Bronze III"))
-		Expect.truthy(RankedMath.rankOrder("Crowned") > RankedMath.rankOrder("Haunted"))
+		Expect.equal(RankedMath.rankFor(800), "Bronze I")
+		Expect.equal(RankedMath.rankFor(849), "Bronze I")
+		Expect.equal(RankedMath.rankFor(850), "Silver III")
+		Expect.equal(RankedMath.rankFor(999), "Silver I")
+		Expect.equal(RankedMath.rankFor(1000), "Gold III", "the start rating sits at Gold III")
+		Expect.equal(RankedMath.rankFor(1149), "Gold I")
+		Expect.equal(RankedMath.rankFor(1150), "Platinum III")
+		Expect.equal(RankedMath.rankFor(1300), "Diamond III")
+		Expect.equal(RankedMath.rankFor(1449), "Diamond I")
+		Expect.equal(RankedMath.rankFor(1450), "Master")
+		Expect.equal(RankedMath.rankFor(1549), "Master")
+		Expect.equal(RankedMath.rankFor(1550), "Nightmare")
+		Expect.equal(RankedMath.rankFor(1699), "Nightmare")
+		Expect.equal(RankedMath.rankFor(1700), "Spookside Legend")
+		Expect.equal(RankedMath.rankFor(5000), "Spookside Legend")
+		Expect.truthy(RankedMath.rankOrder("Gold II") > RankedMath.rankOrder("Gold III"))
+		Expect.truthy(RankedMath.rankOrder("Gold I") > RankedMath.rankOrder("Gold II"))
+		Expect.truthy(RankedMath.rankOrder("Silver III") > RankedMath.rankOrder("Bronze I"))
+		Expect.truthy(RankedMath.rankOrder("Nightmare") > RankedMath.rankOrder("Master"))
+		Expect.truthy(RankedMath.rankOrder("Spookside Legend") > RankedMath.rankOrder("Nightmare"))
+		Expect.equal(RankedMath.rankOrder("Spookside Legend"), 18)
 		Expect.equal(RankedMath.tierOf("Platinum II"), "Platinum")
+		Expect.equal(RankedMath.tierOf("Spookside Legend"), "Spookside Legend")
 		Expect.equal(RankedMath.tierOf("Unranked"), "Unranked")
 		-- Monotonic: a higher rating is never a lower rank.
 		local last = 0
@@ -108,13 +132,23 @@ return {
 		end
 	end,
 
+	["Spookside Legend sits above the whole simulated season spread"] = function()
+		-- Balance sim spread (RankedMath CONFIG comment): P90 ~1220, top ~1570. Legend must be out of
+		-- reach of that, and Master and Nightmare inside the tail.
+		local legend = RankedMath.LADDER[#RankedMath.LADDER]
+		Expect.truthy(legend.floor >= 1650, "Legend needs a floor well above the simulated top")
+		Expect.truthy(RankedMath.rankOrder(RankedMath.rankFor(1570)) < 18)
+		Expect.equal(legend.ceiling, math.huge)
+	end,
+
 	["division progress counts points into the current division"] = function()
 		local p = RankedMath.progress(1062)
 		Expect.equal(p.into, 12, "12 points into Gold II")
 		Expect.equal(p.span, CONFIG.DIVISION)
-		Expect.equal(RankedMath.progress(1450).span, 100, "Haunted is a 100-point band")
-		Expect.equal(RankedMath.progress(2500).fraction, 1, "Crowned is open-ended")
-		Expect.equal(RankedMath.progress(120).span, CONFIG.DIVISION, "Bronze I below its floor")
+		Expect.equal(RankedMath.progress(1450).span, 100, "Master is a 100-point band")
+		Expect.equal(RankedMath.progress(1550).span, 150, "Nightmare runs up to the Legend floor")
+		Expect.equal(RankedMath.progress(2500).fraction, 1, "Spookside Legend is open-ended")
+		Expect.equal(RankedMath.progress(120).span, CONFIG.DIVISION, "Bronze III below its floor")
 	end,
 
 	["profile defaults agree with RankedMath"] = function()
@@ -130,10 +164,10 @@ return {
 			Expect.equal(RankedMath.visibleRank(1210, played), "Unranked")
 		end
 		Expect.equal(RankedMath.visibleRank(1210, CONFIG.PLACEMENTS), "Platinum II")
-		Expect.equal(RankedMath.change("Unranked", "Gold I"), "placed")
-		Expect.equal(RankedMath.change("Gold I", "Gold II"), "promoted")
-		Expect.equal(RankedMath.change("Silver I", "Bronze III"), "demoted")
-		Expect.equal(RankedMath.change("Gold I", "Gold I"), nil)
+		Expect.equal(RankedMath.change("Unranked", "Gold III"), "placed")
+		Expect.equal(RankedMath.change("Gold III", "Gold II"), "promoted")
+		Expect.equal(RankedMath.change("Silver III", "Bronze I"), "demoted")
+		Expect.equal(RankedMath.change("Gold III", "Gold III"), nil)
 	end,
 
 	["placements use the larger K and the wider clamp"] = function()
@@ -324,7 +358,7 @@ return {
 		profile.Ranked.PlacementsPlayed = 5
 		local placed = RankedSummary.forProfile(profile, "S1")
 		Expect.equal(placed.rank, "Platinum II")
-		Expect.equal(placed.nextRank, "Platinum III")
+		Expect.equal(placed.nextRank, "Platinum I")
 		Expect.equal((placed.progress :: any).into, 34)
 		for _, value in placed :: any do
 			Expect.truthy(value ~= 1234, "no raw rating in the summary")
@@ -353,8 +387,8 @@ return {
 		Expect.equal(ranked.RP, nil)
 		Expect.equal(ranked.MMR, 1333)
 		Expect.equal(ranked.PlacementsPlayed, CONFIG.PLACEMENTS)
-		Expect.equal(ranked.Rank, "Diamond I")
-		Expect.equal(ranked.PeakRank, "Diamond I")
+		Expect.equal(ranked.Rank, "Diamond III", "1333 is the entry division of Diamond")
+		Expect.equal(ranked.PeakRank, "Diamond III")
 		Expect.equal(ranked.Matches, 22)
 		Expect.equal(ranked.Wins, 3)
 		Expect.equal(ranked.TopFinishes, 9)
@@ -376,5 +410,115 @@ return {
 		local migrated = ProfileMigrations.load(fresh).profile.Ranked
 		Expect.equal(migrated.Rank, "Unranked")
 		Expect.equal(migrated.PlacementsPlayed, 2)
+	end,
+
+	["migration v7: stored rank names move to the canonical ladder, rating untouched"] = function()
+		-- (v6 name, rating) -> v7 name. The v6 ladder had division I lowest; Haunted and Crowned
+		-- became Master and Nightmare, and Crowned at the Legend floor shows as Legend.
+		local cases: { { string | number } } = {
+			{ "Bronze I", 600, "Bronze III" },
+			{ "Bronze II", 760, "Bronze II" },
+			{ "Bronze III", 820, "Bronze I" },
+			{ "Gold I", 1000, "Gold III" },
+			{ "Gold III", 1120, "Gold I" },
+			{ "Diamond I", 1310, "Diamond III" },
+			{ "Diamond III", 1420, "Diamond I" },
+			{ "Haunted", 1500, "Master" },
+			{ "Crowned", 1600, "Nightmare" },
+			{ "Crowned", 1700, "Spookside Legend" },
+			{ "Crowned", 1950, "Spookside Legend" },
+		}
+		for _, case in cases do
+			local v6 = ProfileSchema.default() :: any
+			v6.Version = 6
+			v6.Ranked.MMR = case[2]
+			v6.Ranked.Rank = case[1]
+			v6.Ranked.PeakRank = case[1]
+			v6.Ranked.PlacementsPlayed = CONFIG.PLACEMENTS
+			v6.Ranked.Matches = 12
+			v6.Ranked.Wins = 3
+			local loaded = ProfileMigrations.load(v6)
+			local ranked = loaded.profile.Ranked
+			Expect.equal(ranked.Rank, case[3], tostring(case[1]) .. " @ " .. tostring(case[2]))
+			Expect.equal(ranked.PeakRank, case[3])
+			Expect.equal(ranked.MMR, case[2], "the rating never moves")
+			Expect.equal(ranked.Matches, 12)
+			Expect.equal(ranked.Wins, 3)
+			Expect.equal(ranked.PlacementsPlayed, CONFIG.PLACEMENTS)
+			-- The migrated name is what the live ladder derives for that rating.
+			Expect.equal(ranked.Rank, RankedMath.visibleRank(ranked.MMR, ranked.PlacementsPlayed))
+			Expect.deepEqual(ProfileMigrations.shapeProblems(loaded.profile :: any), {})
+		end
+	end,
+
+	["migration v7: peak and season history are renamed, a peak is never below the rank"] = function()
+		local v6 = ProfileSchema.default() :: any
+		v6.Version = 6
+		v6.Ranked.MMR = 1250
+		v6.Ranked.PlacementsPlayed = CONFIG.PLACEMENTS
+		v6.Ranked.Rank = "Platinum III"
+		v6.Ranked.PeakRank = "Diamond II" -- fell back from a higher peak
+		v6.Ranked.History = {
+			{ SeasonId = "S0", PeakRank = "Haunted", FinalRating = 1480 },
+			{ SeasonId = "S00", PeakRank = "Silver I", FinalRating = 900 },
+			{ SeasonId = "Sx", PeakRank = "Wick", FinalRating = 900 },
+		}
+		local ranked = ProfileMigrations.load(v6).profile.Ranked
+		Expect.equal(ranked.Rank, "Platinum I")
+		Expect.equal(ranked.PeakRank, "Diamond II")
+		Expect.equal(ranked.History[1].PeakRank, "Master")
+		Expect.equal(ranked.History[2].PeakRank, "Silver III")
+		Expect.equal(ranked.History[3].PeakRank, "Wick", "a pre-v6 display name is left alone")
+		Expect.equal(ranked.History[1].FinalRating, 1480)
+
+		-- A peak below the (renamed) rank is lifted to it.
+		local odd = ProfileSchema.default() :: any
+		odd.Version = 6
+		odd.Ranked.MMR = 1500
+		odd.Ranked.PlacementsPlayed = CONFIG.PLACEMENTS
+		odd.Ranked.Rank = "Haunted"
+		odd.Ranked.PeakRank = "Gold I"
+		local lifted = ProfileMigrations.load(odd).profile.Ranked
+		Expect.equal(lifted.Rank, "Master")
+		Expect.equal(lifted.PeakRank, "Master")
+
+		-- Unranked and damaged values stay safe.
+		local unranked = ProfileSchema.default() :: any
+		unranked.Version = 6
+		unranked.Ranked.Rank = "Unranked"
+		unranked.Ranked.PeakRank = "Unranked"
+		local plain = ProfileMigrations.load(unranked).profile.Ranked
+		Expect.equal(plain.Rank, "Unranked")
+		Expect.equal(plain.PeakRank, "Unranked")
+		local damaged = ProfileSchema.default() :: any
+		damaged.Version = 6
+		damaged.Ranked.Rank = "Haunted Harvest"
+		damaged.Ranked.PeakRank = 12
+		local safe = ProfileMigrations.load(damaged).profile.Ranked
+		Expect.equal(safe.Rank, "Unranked")
+		Expect.equal(safe.PeakRank, "Unranked")
+	end,
+
+	["migration v7 chains from v5 without renaming twice"] = function()
+		local v5 = ProfileSchema.default() :: any
+		v5.Version = 5
+		v5.Ranked = {
+			MMR = 1010,
+			RP = 100,
+			Rank = "Silver III",
+			PlacementsPlayed = 9,
+			PeakRank = "Silver III",
+			History = {},
+		}
+		v5.RankedStats.Matches = 9
+		local loaded = ProfileMigrations.load(v5)
+		Expect.equal(loaded.profile.Version, ProfileSchema.VERSION)
+		-- 1010: Gold III on the canonical ladder (v6 named the same rung Gold I).
+		Expect.equal(loaded.profile.Ranked.Rank, "Gold III")
+		Expect.equal(loaded.profile.Ranked.PeakRank, "Gold III")
+		-- Loading the migrated profile again changes nothing (idempotent at the current version).
+		local again = ProfileMigrations.load(loaded.profile)
+		Expect.equal(again.profile.Ranked.Rank, "Gold III")
+		Expect.equal(again.migratedFrom, ProfileSchema.VERSION)
 	end,
 }
