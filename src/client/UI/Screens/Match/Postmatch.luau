@@ -42,6 +42,7 @@ local Focus = require(Ink.Focus)
 local Motion = require(Ink.Motion)
 local RewardArtifacts = require(Ink.RewardArtifacts)
 local ProgressBand = require(script.Parent.ProgressBand) -- MASTERY HOOK
+local RankedResult = require(script.Parent.RankedResult) -- RANKED HOOK
 local Top3StagePresenter = require(
 	UI.Parent
 		:WaitForChild("Presentation")
@@ -1151,7 +1152,9 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 		notes.Visible = hasTiles
 		titleLabel.Text = view.title
 		marginNote.Text = view.marginNote or ""
-		marginNote.Visible = view.marginNote ~= nil
+		-- RANKED HOOK: a Ranked result shows its rank slip where the margin note sits.
+		local rankSlip = RankedResult.render(content, Session.data("Rewards"))
+		marginNote.Visible = view.marginNote ~= nil and rankSlip == nil
 		-- The sheet closes up around what is there: no empty tile row, no empty notes band. Its
 		-- height comes from the content (padding, title, the row, notes, footer), and on a short
 		-- screen the row scales to fit between the title and the footer (Studio review, phone: the
