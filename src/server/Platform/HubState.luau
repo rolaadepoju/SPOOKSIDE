@@ -32,6 +32,7 @@ local PremiumRewards = require(Shared.Entitlements.PremiumRewards)
 local ProfileCard = require(Shared.Meta.ProfileCard)
 local Progression = require(Shared.Profile.Progression)
 local RankedEligibility = require(Shared.Routing.RankedEligibility)
+local RetentionStatus = require(Shared.Meta.RetentionStatus)
 local RewardClaim = require(Shared.Entitlements.RewardClaim)
 local RewardLedger = require(Shared.Profile.RewardLedger)
 local YardFlow = require(Shared.Maps.Yard.YardFlow)
@@ -360,6 +361,9 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 		quests = if FeatureFlags.enabled(live.flags, "challenges")
 			then ChallengeService.view(copy(profile), userId, now)
 			else {},
+		-- Account level, the next level milestone, first-of-the-day bonuses and challenge resets
+		-- (Meta/RetentionStatus; the Rewards book's RetentionPanel).
+		retention = RetentionStatus.build(profile, now, live.flags),
 		mastery = masteryView(profile),
 		settings = copy(profile.Settings),
 		actions = {

@@ -8,7 +8,11 @@
 local Shared = script.Parent.Parent
 local MatchResult = require(Shared.Match.MatchResult)
 local MatchSettlement = require(Shared.Profile.MatchSettlement)
+local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local Progression = require(Shared.Profile.Progression)
+local ChallengeService = require(Shared.Challenges.ChallengeService)
+local ChallengeText = require(Shared.Challenges.ChallengeText)
+local FirstOfDay = require(Shared.Meta.FirstOfDay)
 
 export type PodiumSlot = {
 	placement: number,
@@ -83,11 +87,14 @@ function ResultsViews.rewards(summary: MatchSettlement.Summary): RewardSequence
 	local lines: { RewardLine } = {}
 	local rewards = summary.rewards
 	if rewards then
+		-- XP and Coins are everything this match banked: the match formula plus any
+		-- first-of-the-day bonus (named separately in the player's `firstOfDay`).
+		local bonusXp, bonusCoins = FirstOfDay.totals(summary.firstOfDay)
 		if summary.grants.xp then
-			table.insert(lines, { kind = "xp", amount = rewards.xp })
+			table.insert(lines, { kind = "xp", amount = rewards.xp + bonusXp })
 		end
 		if summary.grants.coins then
-			table.insert(lines, { kind = "coins", amount = rewards.coins })
+			table.insert(lines, { kind = "coins", amount = rewards.coins + bonusCoins })
 		end
 		-- Only what was actually banked: the Mastery XP added to the monster played, and Pass XP
 		-- only while a pass is running (no pass: nothing was banked, so nothing is shown).
@@ -155,13 +162,29 @@ export type PlayerResult = {
 	graduationReached: boolean?,
 	mastery: MasteryProgress?,
 	account: AccountProgress?,
+	-- Retention (saved settlements only): the first-of-the-day bonuses this match paid, and the
+	-- daily / weekly challenges it moved with their progress now.
+	firstOfDay: { FirstOfDay.Bonus }?,
+	challenges: { ChallengeTick }?,
 }
 
+export type ChallengeTick = {
+	id: string,
+	period: "daily" | "weekly",
+	label: string, -- "Grab the pumpkin 6 times"
+	progress: number,
+	target: number,
+	complete: boolean,
+	claimed: boolean,
+}
+
+-- `challengesProfile`: the settled profile, passed only while challenges are on, for the ticks.
 function ResultsViews.forPlayer(
 	result: MatchResult.Result,
 	userId: number,
 	route: string,
-	summary: MatchSettlement.Summary?
+	summary: MatchSettlement.Summary?,
+	challengesProfile: ProfileSchema.Profile?
 ): PlayerResult
 	local entry = MatchResult.entryFor(result, userId)
 	local view: PlayerResult = {
@@ -219,8 +242,30 @@ function ResultsViews.forPlayer(
 				level = account.level,
 				xp = account.xp,
 				xpToNext = Progression.xpToNext(account.level),
-				added = summary.rewards.xp,
+				added = summary.rewards.xp + (FirstOfDay.totals(summary.firstOfDay)),
 			}
+		end
+		if summary.firstOfDay then
+			view.firstOfDay = table.clone(summary.firstOfDay)
+		end
+		-- The challenges this match moved, with their progress now (only when the caller passes
+		-- the settled profile: the server does while challenges are on).
+		if challengesProfile and summary.grants.challenges then
+			local ticks: { ChallengeTick } = {}
+			for _, challenge in ChallengeService.touched(challengesProfile, userId, result) do
+				table.insert(ticks, {
+					id = challenge.id,
+					period = challenge.period,
+					label = ChallengeText.label(challenge.id),
+					progress = challenge.progress,
+					target = challenge.target,
+					complete = challenge.complete,
+					claimed = challenge.claimed,
+				})
+			end
+			if #ticks > 0 then
+				view.challenges = ticks
+			end
 		end
 	elseif route == "relayed" then
 		view.state = "relayed"

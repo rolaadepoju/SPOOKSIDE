@@ -7,6 +7,7 @@
 
 local Shared = script.Parent.Parent
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
+local RetentionView = require(script.Parent.RetentionView)
 local SliceViews = require(script.Parent.SliceViews)
 
 local PostmatchView = {}
@@ -274,6 +275,10 @@ function PostmatchView.rewards(
 			if notes[index] == "No progress this time." then
 				table.remove(notes, index)
 			end
+		end
+		-- First-of-the-day bonuses and challenge ticks (UX/RetentionView), a few short lines.
+		for _, line in RetentionView.postmatchLines(result) do
+			table.insert(notes, line)
 		end
 	end
 	-- An empty or withheld haul never celebrates: the title and margin note say so honestly.

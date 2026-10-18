@@ -50,6 +50,13 @@ local function claimable(state: { [string]: any }?): boolean
 			return true
 		end
 	end
+	-- A finished, unclaimed daily or weekly challenge (query.hub `quests`) wakes the dot too.
+	local quests = state and state.quests
+	for _, quest in (if typeof(quests) == "table" then quests else {}) do
+		if typeof(quest) == "table" and quest.complete == true and quest.claimed ~= true then
+			return true
+		end
+	end
 	return false
 end
 
