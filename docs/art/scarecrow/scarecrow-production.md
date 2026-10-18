@@ -88,3 +88,10 @@ accepted as is; the pumpkin still overlaps it in projection while the 3D gap sta
 - **KNOWN DEFORMATION ISSUE:** the outer elbow edges stretch up to about 1.8x (0.2-stud edges) when the arms are flung
   up or wide, from the sparse elbow rings. The mesh joints sit above/outside the contract bone heads, so animation must
   carry the pivot translation as the Vampire clips do.
+
+## ANIMATION (phase A, first pass)
+
+- **Source:** `art/blender/monsters/scarecrow/default/SS_Scarecrow_Default_Anim.blend` (built by `tools/blender/scarecrow/build_animations.py`, poses in `scarecrow_anim_poses.py` / `scarecrow_clip_poses.py`); sampled clips `export/SS_Scarecrow_Clips.json` (`export_clips.py`). 30 fps, in place, floor-locked per key. Review: `docs/art/scarecrow/review/anim/` (`*_strip.png`, `carry_sheet.png`, `anim_contact_sheet.png`, `anim_audit.md`). No upload, no Studio, no runtime wiring yet.
+- **Clips:** Idle 0-90, Run 0-20 (Footstep 0, 10), Carry 0-72 (upper body), CarryRun 0-20, Select 0-120, Ready 0-46, TopKeepers 0-60, Mastery 0-90, plus the preview below.
+- **SS_Scarecrow_CrowScatter_Preview (DEV / ANIMATION PREVIEW - gameplay PROPOSED, not implemented), 0-36:** markers ScatterStart 0, Release 9, Recovery 15. These are presentation cues only; no kit-matrix numbers live in `src/`. Gather and coil, whipped open release with the crow (X_Crow) launching off, hold, limp recovery, crow lands.
+- **Open issues:** outer-elbow/hip edge stretch up to about 1.97 (flag > 1.5; the known sparse-ring issue of the rig, see audit); CarryRun feet float up to 0.26 stud (hands keep the pumpkin reach, the root cannot dip).
