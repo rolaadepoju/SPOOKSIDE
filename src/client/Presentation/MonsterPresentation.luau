@@ -48,7 +48,13 @@ local MonsterPresentation = {}
 
 local registry = PresentationRegistry.new() :: PresentationRegistry.Registry<Controller>
 local book = ActorBook.new()
-type Tracked = { connections: { RBXScriptConnection }, mon: any, skn: any }
+type Tracked = {
+	connections: { RBXScriptConnection },
+	mon: any,
+	skn: any,
+	since: number,
+	checked: boolean,
+}
 local tracked: { [Model]: Tracked } = {}
 local allModels: { Model } = {}
 local groups: { [string]: { Model } } = {}
@@ -200,12 +206,45 @@ local function track(instance: Instance)
 		},
 		mon = model:GetAttribute("mon"),
 		skn = model:GetAttribute("skn"),
+		since = os.clock(),
+		checked = false,
 	}
 	dirty = true
 end
 
 local publishCountdown = 0
 local retryCountdown = 0
+
+-- Diagnostic: a tagged body still without a monster this long after it was tracked shows as the
+-- bare gameplay template. Logged once per body with what this client sees, so a live run tells a
+-- body the server never dressed from attributes that never replicated (Characters/BodyDressing).
+local BARE_WARN_SECONDS = 8
+local function warnBareBodies()
+	local now = os.clock()
+	for model, record in tracked do
+		if record.checked or now - record.since < BARE_WARN_SECONDS then
+			continue
+		end
+		record.checked = true
+		if typeof(model:GetAttribute("mon")) ~= "string" then
+			local names = {}
+			for name in model:GetAttributes() do
+				table.insert(names, name)
+			end
+			warn(
+				string.format(
+					"[Presentation] %s has no monster after %ds (mon=%s skn=%s tags=%s attributes=%s)",
+					model:GetFullName(),
+					BARE_WARN_SECONDS,
+					tostring(model:GetAttribute("mon")),
+					tostring(model:GetAttribute("skn")),
+					table.concat(model:GetTags(), ","),
+					table.concat(names, ",")
+				)
+			)
+		end
+	end
+end
 
 -- Owned actors that should wear a skin but have none (parts not streamed in yet, or streamed out
 -- and back). Missing templates are not retried (they are logged once in assign).
@@ -257,6 +296,7 @@ local function frame()
 	if retryCountdown <= 0 then
 		retryCountdown = 10
 		retryMissingSkins()
+		warnBareBodies()
 	end
 	SkinRig.drive()
 	for _, key in PresentationRegistry.keys(registry) do
