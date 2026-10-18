@@ -66,14 +66,13 @@ return {
 		)
 	end,
 
-	["production: no Casual on planned or dev maps, so Current Game is unavailable, never a broken match"] = function()
+	["production: matches run only on live maps; dev maps are never offered"] = function()
 		local hub = hubWithMatch(PRODUCTION)
 		hub.join(1)
-		Expect.equal(hub.dedicatedCasual(1, {}).code, "MATCH_UNAVAILABLE")
-		Expect.equal(#hub.ctx.teleport.calls, 0)
+		Expect.truthy(hub.dedicatedCasual(1, {}).ok, "the live launch map is offered")
 		Expect.equal(
 			MatchMapRules.refusal("crooked_suburb", "keep_the_pumpkin", "Casual", PRODUCTION),
-			"notOffered"
+			nil
 		)
 		Expect.equal(
 			MatchMapRules.refusal("dev_greybox_yard", "keep_the_pumpkin", "Casual", PRODUCTION),

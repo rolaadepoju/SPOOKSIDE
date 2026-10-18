@@ -43,11 +43,23 @@ const ROLES = [
 
 const problems = [];
 
+// `--env production` builds for the PRIVATE production universe ("SPOOKSIDE", 10771775715): the
+// same project, the production PlaceConfig ids, files named spookside-prod-<role>.rbxlx.
+const envArg = process.argv.indexOf("--env");
+const ENV = envArg >= 0 ? process.argv[envArg + 1] : "private-dev";
+if (ENV !== "private-dev" && ENV !== "production") {
+	console.error(`unknown --env ${ENV} (private-dev | production)`);
+	process.exit(1);
+}
+const PREFIX = ENV === "production" ? "spookside-prod" : "spookside-dev";
+
 // Place ids come from PlaceConfig, never from this script.
 const placeConfig = read("src/server/Platform/Roblox/PlaceConfig.luau");
-const devBlock = placeConfig.match(/name = "private-dev"[\s\S]*?places = table\.freeze\(\{([\s\S]*?)\}\)/);
+const devBlock = placeConfig.match(
+	new RegExp(`name = "${ENV}"[\\s\\S]*?places = table\\.freeze\\(\\{([\\s\\S]*?)\\}\\)`),
+);
 if (!devBlock) {
-	problems.push("PlaceConfig has no private-dev places table");
+	problems.push(`PlaceConfig has no ${ENV} places table`);
 }
 const placeIdOf = (role) => {
 	const match = devBlock && devBlock[1].match(new RegExp(`\\b${role} = (\\d+)`));
@@ -57,7 +69,17 @@ const placeIdOf = (role) => {
 // Every map the dev universe declares for its Match place (PlaceConfig matchMaps, the shared
 // Matchmaking/MatchMapRules contract) must have a builder in Maps/MapLoader, or the Hub would
 // reserve matches the Match place cannot build.
-const declared = (placeConfig.match(/matchMaps = {([^}]*)}/) || [null, ""])[1].match(/"([^"]+)"/g) || [];
+let declared = (placeConfig.match(/matchMaps = {([^}]*)}/) || [null, ""])[1].match(/"([^"]+)"/g) || [];
+if (ENV === "production") {
+	// Production declares no matchMaps: its Match place offers the live catalog maps, and the
+	// production entry carries no dev-only override.
+	const catalog = read("src/shared/Catalog/MapCatalog.luau");
+	declared = [...catalog.matchAll(/id = "([^"]+)",[^}]*?status = "live"/g)].map((m) => `"${m[1]}"`);
+	const prodEntry = (placeConfig.match(/\[PRODUCTION_UNIVERSE\][\s\S]*$/) || [""])[0];
+	if (/matchMaps|devMinPlayers|devStore|dataScope/.test(prodEntry.replace(/--.*$/gm, ""))) {
+		problems.push("the production PlaceConfig entry carries a dev-only override");
+	}
+}
 const loader = read("src/server/Maps/MapLoader.luau");
 for (const quoted of declared) {
 	const id = quoted.slice(1, -1);
@@ -66,7 +88,7 @@ for (const quoted of declared) {
 	}
 }
 if (declared.length === 0) {
-	problems.push("PlaceConfig private-dev declares no matchMaps: Current Game would be unavailable");
+	problems.push(`${ENV}: no map for the Match place (matchMaps or live catalog maps)`);
 }
 
 // The Studio-only persistence opt-in must never ship: memory in Studio, set per session only.
@@ -85,7 +107,7 @@ for (const { role, project, devMap } of ROLES) {
 	if (read(project).includes("SpooksidePersistence")) {
 		problems.push(`${project} sets the Studio persistence override`);
 	}
-	const output = `spookside-dev-${role.toLowerCase()}.rbxlx`;
+	const output = `${PREFIX}-${role.toLowerCase()}.rbxlx`;
 	execFileSync("rojo", ["build", project, "-o", output], { cwd: root, stdio: "inherit" });
 	const built = read(output);
 	const hasDevMap = built.includes("<string name=\"Name\">DevTestMap</string>");
@@ -123,4 +145,4 @@ if (problems.length > 0) {
 	console.error(`\n${problems.length} problem(s):\n  ${problems.join("\n  ")}`);
 	process.exit(1);
 }
-console.log("\ndev place builds: ok (publish each file to its place id, private universe only)");
+console.log(`\n${ENV} place builds: ok (publish each file to its place id; the universe stays PRIVATE)`);

@@ -25,7 +25,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Eligibility = require(Shared.Match.Eligibility)
 local MatchResult = require(Shared.Match.MatchResult)
-local RewardRules = require(Shared.Match.RewardRules)
+local ProgressionPolicy = require(Shared.Meta.ProgressionPolicy)
 local MatchSettlement = require(Shared.Profile.MatchSettlement)
 local BattlePass = require(Shared.Seasons.BattlePass)
 local Profile = script.Parent.Parent.Profile
@@ -164,7 +164,13 @@ function PlayerSettlement.settle(settler: Settler, request: Request): Outcome
 	local result, userId = request.result, request.userId
 	assert(table.isfrozen(result), "settle only frozen match results")
 	assert(MatchResult.entryFor(result, userId), "player not in this match")
-	if not RewardRules.isOfficial(result.matchType) or result.completion == "aborted" then
+	-- The single progression choke point for match results (Meta/ProgressionPolicy): a Custom never
+	-- reaches MatchSettlement, the post-match step or a relay, so it grants no XP, Coins, RP,
+	-- Mastery, challenge progress, stats or any bonus hooked in after this line.
+	if
+		not ProgressionPolicy.isProgressionEligible(result.matchType)
+		or result.completion == "aborted"
+	then
 		return outcome(userId, "skipped", true, nil, "noOfficialProgression")
 	end
 	local deps = settler.deps
