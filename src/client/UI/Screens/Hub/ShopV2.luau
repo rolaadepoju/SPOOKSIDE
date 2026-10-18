@@ -175,6 +175,65 @@ local function hideCoreGui(): () -> ()
 	end
 end
 
+-- DEV ONLY (the dead live BUY, private DEV 2026-10-18): while the shop is open, each mouse press
+-- reports what lies under it. Active only where the dev client-log relay exists (Studio and the
+-- private dev universe, Systems/DevInspectorSystem), so production never runs it.
+local function devClickProbe(): () -> ()
+	if not ReplicatedStorage:FindFirstChild("SpooksideClientLog") then
+		return function() end
+	end
+	local playerGui = Session.player:FindFirstChildOfClass("PlayerGui")
+	if playerGui then
+		local hubs, tickets = 0, 0
+		for _, child in playerGui:GetChildren() do
+			if child.Name == "SpooksideHub" then
+				hubs += 1
+			end
+		end
+		for _, d in playerGui:GetDescendants() do
+			if d.Name == "BuyTicket" then
+				tickets += 1
+			end
+		end
+		warn(
+			string.format(
+				"[Shop] open: hubGuis=%d buyTickets=%d inset=%s",
+				hubs,
+				tickets,
+				tostring(GuiService:GetGuiInset())
+			)
+		)
+	end
+	local connection = game:GetService("UserInputService").InputBegan
+		:Connect(function(input: InputObject, processed: boolean)
+			if input.UserInputType ~= Enum.UserInputType.MouseButton1 or not playerGui then
+				return
+			end
+			local at = input.Position
+			local top = {}
+			for _, object in
+				playerGui:GetGuiObjectsAtPosition(at.X, at.Y + GuiService:GetGuiInset().Y)
+			do
+				table.insert(top, object.Name)
+				if #top >= 5 then
+					break
+				end
+			end
+			warn(
+				string.format(
+					"[Shop] press %d,%d processed=%s top=%s",
+					at.X,
+					at.Y,
+					tostring(processed),
+					table.concat(top, ">")
+				)
+			)
+		end)
+	return function()
+		connection:Disconnect()
+	end
+end
+
 local function hideChatWindow(): () -> ()
 	local config = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
 	if not config or not config.Enabled then
@@ -206,6 +265,7 @@ function ShopV2.open(
 
 	local restoreChat = hideChatWindow()
 	local restoreCoreGui = hideCoreGui()
+	local stopProbe = devClickProbe()
 	local holder = Instance.new("Frame")
 	holder.Name = "ShopV2"
 	holder.BackgroundTransparency = 1
@@ -2524,6 +2584,7 @@ function ShopV2.open(
 		alive = false
 		restoreChat()
 		restoreCoreGui()
+		stopProbe()
 		if purchase then
 			purchase.destroy()
 		end
@@ -2541,6 +2602,7 @@ function ShopV2.open(
 		alive = false
 		restoreChat()
 		restoreCoreGui()
+		stopProbe()
 		if purchase then
 			purchase.destroy()
 		end
