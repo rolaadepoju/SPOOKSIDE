@@ -1978,6 +1978,20 @@ function ShopV2.open(
 			end,
 		})
 		ticketHit.Activated:Connect(function()
+			-- One line per press that ends in nothing, so a dead BUY is diagnosable from a live
+			-- client log (live private-dev 2026-10-18: a monster BUY did nothing on PC).
+			local function refused(why: string, extra: string?)
+				warn(
+					string.format(
+						"[Shop] BUY did nothing: %s (category=%s item=%s pack=%s%s)",
+						why,
+						tostring(st.category),
+						tostring(st.item),
+						tostring(st.pack),
+						if extra then " " .. extra else ""
+					)
+				)
+			end
 			if ShopSceneView.crateOn(view, st) then
 				-- OPEN: the paper confirm card comes up first; nothing is sent from here.
 				local crate = ShopCrateView.ticket(view.crate, crateFlow)
@@ -1993,6 +2007,19 @@ function ShopV2.open(
 				local t = if entry then ShopCosmeticsView.ticket(entry, cflow) else nil
 				if t and t.enabled then
 					Motion.stamp(sealShape.holder, 0) -- STAMP_HIT on press
+				else
+					refused(
+						"item ticket off",
+						string.format(
+							"entry=%s state=%s owned=%s canBuy=%s reason=%s phase=%s",
+							tostring(entry and entry.id),
+							tostring(t and t.state),
+							tostring(entry and entry.owned),
+							tostring(entry and entry.canBuy),
+							tostring(entry and entry.reason),
+							tostring(cflow.phase)
+						)
+					)
 				end
 				actOnItem()
 				return
@@ -2001,6 +2028,16 @@ function ShopV2.open(
 			local flow = if purchase then purchase.flow() else CoinShopView.idle()
 			local t = ShopSceneView.ticket(view, st, flow)
 			if not (tile and purchase and t and t.enabled) then
+				refused(
+					"pack ticket off",
+					string.format(
+						"tile=%s purchase=%s ticket=%s enabled=%s",
+						tostring(tile ~= nil),
+						tostring(purchase ~= nil),
+						tostring(t ~= nil),
+						tostring(t and t.enabled)
+					)
+				)
 				return
 			end
 			-- STAMP_HIT on press (the wax seal), then the Roblox purchase window follows.
