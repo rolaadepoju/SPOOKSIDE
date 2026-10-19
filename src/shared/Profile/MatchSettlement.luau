@@ -161,6 +161,15 @@ local function settleRanked(
 	}
 end
 
+-- Account XP still needed to reach the graduation level (0 at or past it): the most a Yard
+-- onboarding practice round may grant.
+function MatchSettlement.xpToGraduation(profile: ProfileSchema.Profile): number
+	local progression = profile.Progression
+	local target = Progression.totalXpFor(Progression.CONFIG.GRADUATION_LEVEL)
+	local have = Progression.totalXpFor(progression.Level) + progression.XP
+	return math.max(0, math.floor(target - have))
+end
+
 function MatchSettlement.settle(
 	profile: ProfileSchema.Profile,
 	result: MatchResult.Result,
@@ -187,6 +196,25 @@ function MatchSettlement.settle(
 	end
 
 	local rewards = MatchRewards.compute(result, entry, options and options.modifiers)
+	if grants.onboarding then
+		-- Yard onboarding practice (Match/Eligibility): Account XP toward graduation and nothing
+		-- else. The XP stops at the graduation level; Coins, Mastery and pass XP are zero.
+		rewards = table.clone(rewards)
+		local capped = math.min(rewards.xp, MatchSettlement.xpToGraduation(profile))
+		if capped < rewards.xp then
+			-- The breakdown never shows XP that was not granted.
+			rewards.baseXp, rewards.placementXp, rewards.objectiveXp = capped, 0, 0
+		end
+		rewards.xp = capped
+		rewards.coins = 0
+		rewards.roundCompleteCoins = 0
+		rewards.baseCoins = 0
+		rewards.winCoins = 0
+		rewards.placementCoins = 0
+		rewards.objectiveCoins = 0
+		rewards.masteryXp = 0
+		rewards.passXp = 0
+	end
 	-- Base grant first: it is the idempotency anchor for the stats and history written with it.
 	RewardLedger.grant(profile, keys.base, "match", {
 		xp = if grants.xp then rewards.xp else 0,
@@ -198,8 +226,9 @@ function MatchSettlement.settle(
 	if result.beginner and entry.finished then
 		profile.Beginner.MatchesPlayed += 1
 	end
-	-- First Keep / first top finish of the UTC day: inside the base grant, so once per match.
-	if options and options.firstOfDay then
+	-- First Keep / first top finish of the UTC day: inside the base grant, so once per match. A
+	-- practice round never pays them.
+	if options and options.firstOfDay and not grants.practice then
 		local bonuses = FirstOfDay.apply(profile, result, entry, grants, now)
 		if #bonuses > 0 then
 			summary.firstOfDay = bonuses

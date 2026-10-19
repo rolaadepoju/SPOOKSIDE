@@ -233,14 +233,18 @@ return {
 
 	["no Mastery for AFK idlers, late joiners, leavers, Customs, aborted or graduated-Beginner rounds"] = function()
 		-- Built the way the server builds it: roster + the gameplay tracker. Actor 1 plays; actor
-		-- 2 is present the whole round and does nothing (AFK); 3 leaves early; 4 joins at the end.
+		-- 2 is present the whole round and does nothing (AFK); 3 leaves early; 4 joins at the end;
+		-- 5 also plays, so the round is contested (Match/Eligibility: two active finishers).
 		local tracker = PossessionTracker.new()
 		local config = { STEAL_WINDOW = 3, RECOVERY_IDLE = 4, CHARGED_THROW = 0.6 }
 		PossessionTracker.gain(tracker, 1, 10, config)
 		PossessionTracker.tick(tracker, 1)
 		PossessionTracker.release(tracker, 60, "forcedDrop", 3, nil, config)
+		PossessionTracker.gain(tracker, 5, 100, config)
+		PossessionTracker.tick(tracker, 1)
+		PossessionTracker.release(tracker, 150, "forcedDrop", 1, nil, config)
 		local roster = {}
-		for actor = 1, 4 do
+		for actor = 1, 5 do
 			table.insert(roster, {
 				userId = 900 + actor,
 				actorId = actor,
@@ -265,7 +269,9 @@ return {
 		Expect.equal(afk.participation, "passive", "present all round, did nothing")
 		local late = MatchResult.entryFor(result, 904) :: MatchResult.Entry
 		Expect.equal(late.participation, "absent")
-		for userId, earns in { [901] = true, [902] = false, [903] = false, [904] = false } do
+		for userId, earns in
+			{ [901] = true, [902] = false, [903] = false, [904] = false, [905] = true }
+		do
 			local profile = ProfileSchema.default()
 			local summary = MatchSettlement.settle(profile, result, userId, PLAYER, nil, 1)
 			Expect.equal(summary.grants.mastery, earns, "user " .. userId)

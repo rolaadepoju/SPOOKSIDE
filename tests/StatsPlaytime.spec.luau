@@ -63,6 +63,8 @@ return {
 		local result = MatchResult.freeze(Fixtures.result("Casual", {
 			Fixtures.entry(1, { score = 30, possession = 30, grabs = 2, steals = 1 }),
 			Fixtures.entry(2, { participation = "passive", participated = false }),
+			-- a second active finisher: a contested round (solo practice is specced on its own)
+			Fixtures.entry(3, { score = 10, possession = 10, grabs = 1 }),
 		}))
 		local summary = MatchSettlement.settle(profile, result, 1, PLAYER, nil, 0)
 		Expect.equal(PostMatch.apply(hub.server, result, 1, summary.grants).playtimeSeconds, 240)

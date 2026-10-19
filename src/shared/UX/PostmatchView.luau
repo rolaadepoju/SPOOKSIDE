@@ -15,6 +15,10 @@ local PostmatchView = {}
 PostmatchView.TOP3_AUTO_SECONDS = 6 -- auto-continue with visible progress; skip any time
 PostmatchView.WINNER_SCALE = 1.6 -- the winner's plinth and ribbon relative to 2nd/3rd
 PostmatchView.REVEAL_ORDER = table.freeze({ 3, 2, 1 })
+-- A practice round (an uncontested Casual round, Match/Eligibility).
+PostmatchView.PRACTICE_TITLE = "Practice round"
+PostmatchView.PRACTICE_NOTE = "Play with someone to earn."
+PostmatchView.ONBOARDING_NOTE = "Yard practice: XP toward graduation only."
 
 function PostmatchView.ordinal(n: number): string
 	local suffix = if n % 10 == 1 and n % 100 ~= 11
@@ -283,11 +287,24 @@ function PostmatchView.rewards(
 	end
 	-- An empty or withheld haul never celebrates: the title and margin note say so honestly.
 	local haul = #tiles > 0
+	-- A round nobody else played to the end is practice (Match/Eligibility): it says so, and says
+	-- how to earn. Yard practice may still carry its onboarding XP tile.
+	local practice = result.state == "saved" and result.practice == true
+	local title = if practice
+		then PostmatchView.PRACTICE_TITLE
+		elseif haul then "Nice haunting!"
+		else "No haul this time"
+	local marginNote = if practice
+		then (if result.onboarding
+			then PostmatchView.ONBOARDING_NOTE
+			else PostmatchView.PRACTICE_NOTE)
+		elseif haul then "Here's your haul."
+		else nil
 	return {
 		state = result.state,
 		kicker = kicker,
-		title = if haul then "Nice haunting!" else "No haul this time",
-		marginNote = if haul then "Here's your haul." else nil,
+		title = title,
+		marginNote = marginNote,
 		tiles = tiles,
 		levelUp = if result.state == "saved" and typeof(result.levelTo) == "number"
 			then result.levelTo

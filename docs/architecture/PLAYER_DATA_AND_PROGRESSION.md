@@ -11,6 +11,7 @@ Tags: **LOCKED** / **TUNABLE** / **FUTURE** / **UNRESOLVED**.
 - **Server-only writes.** Clients receive a read-only replica of the parts they display.
 - **Idempotent rewards with provenance.** Every grant has a unique key and a source; replaying it is a no-op.
 - **Custom grants nothing.** Eligibility is decided from the server-side match type.
+- **Uncontested Casual rounds are practice** (owner decision 2026-10-18; `Match/Eligibility`). A lone Casual player may start after a 20 s wait (`Match/MatchLifecycle.SOLO_WAIT_SECONDS`), but a round rewards only when at least two players finished it as **active** participants (`Match/Participation`: most of the round plus an objective or impact event), so a late-joining or idle alt never counts. Practice grants nothing: no XP, Coins, Mastery, challenges, first-of-day bonuses, stats, leaderboards, history or playtime. The one exception is **Yard onboarding**: a player below Level 5 in the Yard earns Account XP only, capped at the graduation level (`MatchSettlement.xpToGraduation`). Level milestones (they hold Coins) are not paid by practice; they are idempotent catch-ups paid by the next rewarded settlement or claim. From Level 5 on, practice gives nothing.
 - **Career ≠ Casual ≠ Ranked.** Three stat ecosystems, never mixed.
 
 ## 2. Schema (version 3)

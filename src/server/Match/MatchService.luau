@@ -927,6 +927,9 @@ local function step()
 			else mode.minPlayers,
 		allLoaded = true,
 		scoreTargetReached = false, -- Keep is timer-based: no score ends the round
+		-- A lone Casual player starts after a short wait (practice unless contested; the rule is
+		-- Match/Eligibility). Ranked keeps its roster minimum; a Custom waits for its host.
+		soloStart = matchType == "Casual",
 	}
 	-- A Custom waits in its lobby until its host presses START (Platform/CustomLobbyHost), then
 	-- plays the round length the host picked (a CustomGameConfig preset); nothing else changes.
@@ -1179,6 +1182,7 @@ function MatchService.roundFacts(): { [string]: any }?
 		minPlayers = if mode then MatchMapRules.minPlayers(mode, matchType, live()) else 1,
 		ready = ready,
 		settled = settlement.done,
+		soloStart = current.phase == "Waiting" and current.soloSince ~= nil,
 	}
 end
 

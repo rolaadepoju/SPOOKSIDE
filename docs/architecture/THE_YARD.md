@@ -60,7 +60,7 @@ Arena dressing whose pivot falls in x −84…84, z 116…320 (the woods backdro
 - **The shell.** `UI/Screens/HubScreen` in its `yard` variant: three tabs (Locker, Rewards, Profile; no Ranked; focus map `HUB-01-YARD`), no Hub welcome book, and a first-visit PLAY wake (`query.hub` `yard.firstVisit`: no Yard round played yet). The Gate Ticket / Current Game and PLAY lettering are the Hub's.
 - Bodies are not moved by the server's phase: `Layout.zoneFor` is gone. Entering the round respawns the player as an actor on the arena's starts; leaving it respawns them as a social body at `Layout.ARRIVALS`.
 - The Keep Gate shows open (client) in Locked, Loading and Closed. Its collider never opens: the round's move is the runtime's.
-- Round minimum: the canonical mode minimum (2), the private dev universe's declared test value (1) through `MatchMapRules`, or 1 in an unconfigured Studio session.
+- Round minimum: the canonical mode minimum (2), the private dev universe's declared test value (1) through `MatchMapRules`, or 1 in an unconfigured Studio session. Below the minimum a lone player starts after 20 s; an uncontested round is practice, and in the Yard it still grants Account XP toward graduation only (PLAYER_DATA_AND_PROGRESSION.md, "Uncontested Casual rounds are practice").
 
 ## 3. Monster Hall doors (per player)
 

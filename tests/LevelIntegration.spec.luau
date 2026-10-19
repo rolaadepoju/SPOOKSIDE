@@ -78,7 +78,8 @@ return {
 	end,
 
 	["the level board policy: skipped only when the level provably did not change"] = function()
-		local profile = Fixtures.result("Casual", { Fixtures.entry(1) })
+		-- contested: two active finishers (an uncontested round is practice and writes no board)
+		local profile = Fixtures.result("Casual", { Fixtures.entry(1), Fixtures.entry(2) })
 		local result = MatchResult.freeze(profile)
 		local grants = Eligibility.evaluate(result, result.entries[1], {
 			level = 9,

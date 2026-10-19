@@ -45,6 +45,7 @@ export type Round = {
 	minPlayers: number,
 	ready: { [number]: boolean }, -- pressed Ready this loadout
 	settled: boolean, -- the round's settlement finished (Closed rounds)
+	soloStart: boolean?, -- Waiting below the minimum: `endsAt` is the solo start (MatchLifecycle)
 }
 
 export type Entry = {
@@ -415,6 +416,7 @@ function HubCasualSession.view(session: Session, userId: number, round: Round?):
 		participants = if round then round.participants else 0,
 		capacity = if round then round.capacity else 0,
 		minPlayers = if round then round.minPlayers else 0,
+		soloStart = if round then round.soloStart == true else nil,
 		admission = admission,
 		state = state,
 		queuedNext = entry.next,

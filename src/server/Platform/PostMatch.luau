@@ -21,6 +21,7 @@ local EconomyAnalytics = require(Shared.Analytics.EconomyAnalytics)
 local Eligibility = require(Shared.Match.Eligibility)
 local MatchResult = require(Shared.Match.MatchResult)
 local MatchSettlement = require(Shared.Profile.MatchSettlement)
+local FirstNight = require(Shared.Meta.FirstNight)
 local Milestones = require(Shared.Meta.Milestones)
 local MonsterMastery = require(Shared.Meta.MonsterMastery)
 local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
@@ -117,7 +118,14 @@ function PostMatch.run(
 		if entry and grants.mastery then
 			outcome.masteryLevel = MonsterMastery.sync(profile, entry.monster)
 		end
-		outcome.milestones = Milestones.grantReached(profile, deps.milestones, now)
+		if grants.practice then
+			-- A practice round pays no level milestones (they hold Coins). They are idempotent
+			-- catch-ups: the next rewarded settlement or claim pays the levels reached. The First
+			-- Night identity reward (no Coins) is still earned at Level 2.
+			FirstNight.grantIfEarned(profile, now)
+		else
+			outcome.milestones = Milestones.grantReached(profile, deps.milestones, now)
+		end
 		if entry and deps.leaderboards and (grants.leaderboards or grants.rp) then
 			submitBoards =
 				RewardLedger.grant(profile, PostMatch.boardsKey(result.matchId), "match", {}, now)

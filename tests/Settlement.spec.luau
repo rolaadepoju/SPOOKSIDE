@@ -136,7 +136,12 @@ return {
 
 	["a player who reached Level 5 between matches still earns from the Beginner match"] = function()
 		-- e.g. a Daily XP claim crossed Level 5 while this Beginner match was already running
-		local result = frozen("Casual", { Fixtures.entry(7, { score = 45 }) }, { beginner = true })
+		-- (a contested round: a second active finisher; solo practice is its own spec)
+		local result = frozen(
+			"Casual",
+			{ Fixtures.entry(7, { score = 45 }), Fixtures.entry(8, { score = 20 }) },
+			{ beginner = true }
+		)
 		local entry = MatchResult.entryFor(result, 7) :: any
 		Expect.truthy(Eligibility.evaluate(result, entry, { level = 5, graduated = false }).xp)
 	end,

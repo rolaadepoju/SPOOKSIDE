@@ -22,6 +22,7 @@ export type State = {
 	closedAt: number?, -- when Closed began
 	completion: ("scoreTarget" | "timer" | "aborted")?,
 	durations: Durations,
+	soloSince: number?, -- Casual: when a lone player began waiting (the solo start clock)
 }
 
 -- What the match service knows this tick.
@@ -30,6 +31,9 @@ export type Facts = {
 	minPlayers: number,
 	allLoaded: boolean, -- Ranked: every expected player has loaded
 	scoreTargetReached: boolean,
+	-- Casual only: a lone player may start after SOLO_WAIT_SECONDS. The round is then a practice
+	-- round unless a second player finishes it as an active participant (Match/Eligibility).
+	soloStart: boolean?,
 }
 
 export type Transition = {
@@ -74,6 +78,13 @@ local MatchLifecycle = {}
 
 MatchLifecycle.DEFAULT_DURATIONS = DEFAULT_DURATIONS
 MatchLifecycle.CUES = table.freeze(CUES)
+-- How long a lone Casual player waits for company before the round starts solo. TUNABLE.
+MatchLifecycle.SOLO_WAIT_SECONDS = 20
+
+-- Whether a Casual round below its minimum may start with the players it has.
+local function soloAllowed(state: State, facts: Facts): boolean
+	return facts.soloStart == true and state.matchType == "Casual" and facts.players >= 1
+end
 
 function MatchLifecycle.new(
 	matchType: MatchTypes.MatchType,
@@ -129,7 +140,19 @@ function MatchLifecycle.advance(state: State, now: number, facts: Facts): { Tran
 	for _ = 1, 16 do -- bounded: at most one pass per phase
 		local phase = state.phase
 		if phase == "Waiting" then
-			local ready = facts.players >= facts.minPlayers
+			local enough = facts.players >= facts.minPlayers
+			if not enough and soloAllowed(state, facts) then
+				-- Alone: a short wait for company (published as the round's countdown), then go.
+				if state.soloSince == nil then
+					state.soloSince = now
+					state.phaseEndsAt = now + MatchLifecycle.SOLO_WAIT_SECONDS
+				end
+				enough = now >= (state.soloSince :: number) + MatchLifecycle.SOLO_WAIT_SECONDS
+			elseif not enough and state.soloSince ~= nil then
+				state.soloSince = nil -- the lone player left: the clock starts over with the next
+				state.phaseEndsAt = math.huge
+			end
+			local ready = enough
 				and (state.matchType ~= "Ranked" or facts.allLoaded or now >= state.phaseEndsAt)
 			if not ready then
 				if state.matchType == "Ranked" and now >= state.phaseEndsAt then
@@ -140,11 +163,13 @@ function MatchLifecycle.advance(state: State, now: number, facts: Facts): { Tran
 				end
 				break
 			end
+			state.soloSince = nil
 			enter(state, "Loadout", now, out)
 		elseif
 			phase == "Loadout"
 			and facts.players < facts.minPlayers
 			and state.matchType ~= "Ranked"
+			and not soloAllowed(state, facts)
 		then
 			enter(state, "Waiting", now, out) -- Casual/Custom lobby emptied before the lock
 			state.phaseEndsAt = math.huge

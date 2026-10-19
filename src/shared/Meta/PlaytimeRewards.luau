@@ -57,7 +57,11 @@ function PlaytimeRewards.creditMatch(
 	now: number
 ): number
 	PlaytimeRewards.roll(profile, now)
-	if not grants.xp or not ProgressionPolicy.allowsMatch(result.matchType, "PlaytimeRewards") then
+	if
+		not grants.xp
+		or grants.practice -- an uncontested round, Yard onboarding included, credits no playtime
+		or not ProgressionPolicy.allowsMatch(result.matchType, "PlaytimeRewards")
+	then
 		return 0
 	end
 	local cap = math.min(MatchResult.durationSeconds(result), MetaRewardConfig.PLAYTIME_MATCH_CAP)

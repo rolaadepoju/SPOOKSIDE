@@ -207,14 +207,20 @@ function GateTicketView.build(
 				secondary
 			)
 		else
+			-- Alone below the minimum, a Casual round counts down to a solo start (MatchLifecycle).
+			local solo = if view.phase == "Waiting" and view.soloStart == true
+				then left(view, serverNow)
+				else nil
 			t = ticket(
 				"enrolled",
 				"YOU'RE IN",
-				string.format(
-					"Waiting for players · %d/%d",
-					count,
-					math.max(view.minPlayers or 1, 1)
-				),
+				if solo
+					then "Starting in " .. solo .. " · anyone can still join"
+					else string.format(
+						"Waiting for players · %d/%d",
+						count,
+						math.max(view.minPlayers or 1, 1)
+					),
 				"IN",
 				"ok",
 				primary,

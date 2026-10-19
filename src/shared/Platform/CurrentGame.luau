@@ -105,6 +105,7 @@ export type View = {
 	participants: number,
 	capacity: number,
 	minPlayers: number,
+	soloStart: boolean?, -- Casual Waiting below the minimum: `endsAt` is when it starts solo
 	admission: Admission,
 	state: State,
 	queuedNext: boolean,

@@ -155,6 +155,10 @@ export type PlayerResult = {
 	possession: number?,
 	players: number,
 	official: boolean?,
+	-- An uncontested Casual round (Match/Eligibility): practice. `onboarding`: Yard practice that
+	-- still moved the player toward graduation (Account XP only).
+	practice: boolean?,
+	onboarding: boolean?,
 	lines: { RewardLine },
 	withheld: { string },
 	ranked: MatchSettlement.RankedLine?,
@@ -225,6 +229,10 @@ function ResultsViews.forPlayer(
 		local rewards = ResultsViews.rewards(summary)
 		view.state = "saved"
 		view.official = rewards.official
+		if summary.grants.practice then
+			view.practice = true
+			view.onboarding = summary.grants.onboarding
+		end
 		view.lines = rewards.lines
 		view.withheld = rewards.withheld
 		view.ranked = rewards.ranked

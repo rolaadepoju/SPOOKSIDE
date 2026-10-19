@@ -74,8 +74,9 @@ function FirstOfDay.apply(
 	now: number
 ): { Bonus }
 	local paid: { Bonus } = {}
-	if not grants.official or not (grants.xp or grants.coins) then
-		return paid -- Custom, aborted, abandoned, passive/absent: Eligibility withheld the match
+	if not grants.official or not (grants.xp or grants.coins) or grants.practice then
+		-- Custom, aborted, abandoned, passive/absent, or an uncontested practice round
+		return paid
 	end
 	if not ProgressionPolicy.allowsMatch(result.matchType, "XP") then
 		return paid -- defence in depth: Custom never pays, whatever the grants say
