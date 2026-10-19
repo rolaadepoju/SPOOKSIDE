@@ -17,7 +17,8 @@ export const REGISTRY_REL = "src/shared/Audio/SoundRegistry.luau";
 export const MANIFEST_REL = "assets/audio/audio_manifest.json";
 const AUDIO_DIR = "assets/audio";
 
-const ASSET_LINE = /^(\s*)(SPK_\w+) = asset\((\d+), "(\w+)", (-?[\d.]+), (-?[\d.]+)\),\s*$/;
+// SPK_* are sound effects; SS_* are the original music stems (assets/audio/music, docs/audio/MUSIC_DESIGN.md).
+const ASSET_LINE = /^(\s*)((?:SPK|SS)_\w+) = asset\((\d+), "(\w+)", (-?[\d.]+), (-?[\d.]+)\),\s*$/;
 
 function readJson(path) {
 	return JSON.parse(readFileSync(path, "utf8"));

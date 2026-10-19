@@ -4548,7 +4548,216 @@
      }
     }
    ]
-  }
+  },
+ {
+  "name": "SS_Hub_Theme",
+  "event": "Hub_Theme",
+  "group": "Music",
+  "loop": true,
+  "classification": "MUSIC",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/music/SS_Hub_Theme.wav",
+  "generator": {
+   "status": "MUSIC",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original music (tools/music); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SS_Yard_Theme",
+  "event": "Yard_Theme",
+  "group": "Music",
+  "loop": true,
+  "classification": "MUSIC",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/music/SS_Yard_Theme.wav",
+  "generator": {
+   "status": "MUSIC",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original music (tools/music); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SS_Keep_Normal",
+  "event": "Keep_Normal",
+  "group": "Music",
+  "loop": true,
+  "classification": "MUSIC",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/music/SS_Keep_Normal.wav",
+  "generator": {
+   "status": "MUSIC",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original music (tools/music); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SS_Keep_Hot",
+  "event": "Keep_Hot",
+  "group": "Music",
+  "loop": true,
+  "classification": "MUSIC",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/music/SS_Keep_Hot.wav",
+  "generator": {
+   "status": "MUSIC",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original music (tools/music); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SS_Shop_Theme",
+  "event": "Shop_Theme",
+  "group": "Music",
+  "loop": true,
+  "classification": "MUSIC",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/music/SS_Shop_Theme.wav",
+  "generator": {
+   "status": "MUSIC",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original music (tools/music); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SS_MonsterSelect",
+  "event": "MonsterSelect",
+  "group": "Music",
+  "loop": true,
+  "classification": "MUSIC",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/music/SS_MonsterSelect.wav",
+  "generator": {
+   "status": "MUSIC",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original music (tools/music); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SS_Ranked_Theme",
+  "event": "Ranked_Theme",
+  "group": "Music",
+  "loop": true,
+  "classification": "MUSIC",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/music/SS_Ranked_Theme.wav",
+  "generator": {
+   "status": "MUSIC",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original music (tools/music); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SS_Ready_Sting",
+  "event": "Ready_Sting",
+  "group": "Music",
+  "loop": false,
+  "classification": "MUSIC",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/music/SS_Ready_Sting.wav",
+  "generator": {
+   "status": "MUSIC",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original music (tools/music); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SS_Results_TopKeepers",
+  "event": "Results_TopKeepers",
+  "group": "Music",
+  "loop": false,
+  "classification": "MUSIC",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/music/SS_Results_TopKeepers.wav",
+  "generator": {
+   "status": "MUSIC",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original music (tools/music); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SS_Results_Finish",
+  "event": "Results_Finish",
+  "group": "Music",
+  "loop": false,
+  "classification": "MUSIC",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/music/SS_Results_Finish.wav",
+  "generator": {
+   "status": "MUSIC",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original music (tools/music); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SS_Results_Practice",
+  "event": "Results_Practice",
+  "group": "Music",
+  "loop": false,
+  "classification": "MUSIC",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/music/SS_Results_Practice.wav",
+  "generator": {
+   "status": "MUSIC",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original music (tools/music); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ }
  ],
  "notCopied": [
   {

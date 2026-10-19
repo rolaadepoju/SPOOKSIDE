@@ -1,0 +1,140 @@
+{
+	"schema": "spookside.audio.approval/1",
+	"source": "Owner pre-approval of original SPOOKSIDE music that meets docs/audio/MUSIC_DESIGN.md, 2026-10-19 (the lead verifies each render against the brief before its id is applied)",
+	"approved": 11,
+	"total": 11,
+	"sounds": [
+		{
+			"name": "SS_Hub_Theme",
+			"event": "Hub_Theme",
+			"group": "Music",
+			"loop": true,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/music/SS_Hub_Theme.wav",
+			"durationS": 96,
+			"lufs": -20,
+			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+		},
+		{
+			"name": "SS_Yard_Theme",
+			"event": "Yard_Theme",
+			"group": "Music",
+			"loop": true,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/music/SS_Yard_Theme.wav",
+			"durationS": 84,
+			"lufs": -20,
+			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+		},
+		{
+			"name": "SS_Keep_Normal",
+			"event": "Keep_Normal",
+			"group": "Music",
+			"loop": true,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/music/SS_Keep_Normal.wav",
+			"durationS": 60,
+			"lufs": -18,
+			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+		},
+		{
+			"name": "SS_Keep_Hot",
+			"event": "Keep_Hot",
+			"group": "Music",
+			"loop": true,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/music/SS_Keep_Hot.wav",
+			"durationS": 60,
+			"lufs": -18,
+			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+		},
+		{
+			"name": "SS_Shop_Theme",
+			"event": "Shop_Theme",
+			"group": "Music",
+			"loop": true,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/music/SS_Shop_Theme.wav",
+			"durationS": 64,
+			"lufs": -20,
+			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+		},
+		{
+			"name": "SS_MonsterSelect",
+			"event": "MonsterSelect",
+			"group": "Music",
+			"loop": true,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/music/SS_MonsterSelect.wav",
+			"durationS": 32,
+			"lufs": -18,
+			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+		},
+		{
+			"name": "SS_Ranked_Theme",
+			"event": "Ranked_Theme",
+			"group": "Music",
+			"loop": true,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/music/SS_Ranked_Theme.wav",
+			"durationS": 64,
+			"lufs": -18,
+			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+		},
+		{
+			"name": "SS_Ready_Sting",
+			"event": "Ready_Sting",
+			"group": "Music",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/music/SS_Ready_Sting.wav",
+			"durationS": 1.5,
+			"lufs": -17,
+			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+		},
+		{
+			"name": "SS_Results_TopKeepers",
+			"event": "Results_TopKeepers",
+			"group": "Music",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/music/SS_Results_TopKeepers.wav",
+			"durationS": 7,
+			"lufs": -17,
+			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+		},
+		{
+			"name": "SS_Results_Finish",
+			"event": "Results_Finish",
+			"group": "Music",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/music/SS_Results_Finish.wav",
+			"durationS": 5,
+			"lufs": -17,
+			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+		},
+		{
+			"name": "SS_Results_Practice",
+			"event": "Results_Practice",
+			"group": "Music",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/music/SS_Results_Practice.wav",
+			"durationS": 4,
+			"lufs": -17,
+			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+		}
+	]
+}
