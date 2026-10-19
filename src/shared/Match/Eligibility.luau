@@ -151,8 +151,8 @@ function Eligibility.evaluate(
 		onboarding = false,
 		reasons = reasons,
 	}
-	-- Abandoning or not taking part earns nothing. Ranked still settles RP (the abandon penalty,
-	-- the participation clamp and the Night Fare apply) and records the match in Ranked stats.
+	-- Abandoning or not taking part earns nothing. Ranked still settles the rating (the abandon
+	-- penalty and the participation clamp apply) and records the match in Ranked stats.
 	local earns = entry.finished and entry.participation == "active"
 	if not earns then
 		table.insert(reasons, if entry.finished then "insufficient participation" else "abandoned")

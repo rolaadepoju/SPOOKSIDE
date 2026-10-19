@@ -737,6 +737,17 @@ function ShopV2.open(
 	-- Chooses a cosmetic on the open shelf (defined with the other choosers below).
 	local chooseItem: (id: string) -> ()
 
+	-- Scrolls the wardrobe row so a tag sits fully in view.
+	local function revealChip(scroll: ScrollingFrame, slot: GuiObject)
+		local left = slot.AbsolutePosition.X - scroll.AbsolutePosition.X + scroll.CanvasPosition.X
+		local right = left + slot.AbsoluteSize.X
+		if left < scroll.CanvasPosition.X then
+			scroll.CanvasPosition = Vector2.new(left, 0)
+		elseif right > scroll.CanvasPosition.X + scroll.AbsoluteSize.X then
+			scroll.CanvasPosition = Vector2.new(right - scroll.AbsoluteSize.X, 0)
+		end
+	end
+
 	-- The wardrobe row: one paper tag per cosmetic on the open shelf. Tags are kept (not rebuilt) when
 	-- the catalog is read again after a buy or an equip, so a controller's focus stays where it is.
 	local function syncChips()
@@ -821,18 +832,7 @@ function ShopV2.open(
 				end)
 				hit.SelectionGained:Connect(function()
 					chooseItem(id) -- focus is selection: nothing is bought
-					local left = slot.AbsolutePosition.X
-						- p.itemsScroll.AbsolutePosition.X
-						+ p.itemsScroll.CanvasPosition.X
-					local right = left + slot.AbsoluteSize.X
-					if left < p.itemsScroll.CanvasPosition.X then
-						p.itemsScroll.CanvasPosition = Vector2.new(left, 0)
-					elseif
-						right > p.itemsScroll.CanvasPosition.X + p.itemsScroll.AbsoluteSize.X
-					then
-						p.itemsScroll.CanvasPosition =
-							Vector2.new(right - p.itemsScroll.AbsoluteSize.X, 0)
-					end
+					revealChip(p.itemsScroll, slot)
 				end)
 				chip = { slot = slot, shape = tag, dot = dot, hit = hit, word = word }
 				p.chips[entry.id] = chip
@@ -848,6 +848,16 @@ function ShopV2.open(
 				else Theme.text.onPaperSecondary
 		end
 		p.itemsScroll.Visible = #entries > 0
+		-- The chosen tag starts in view (a phone rail could open scrolled past it), once laid out.
+		local activeChip = if chosen then p.chips[chosen.id] else nil
+		if activeChip then
+			local scroll = p.itemsScroll
+			task.defer(function()
+				if scroll.Parent and activeChip.slot.Parent then
+					revealChip(scroll, activeChip.slot)
+				end
+			end)
+		end
 	end
 
 	-- The odds slip (CRATES): the summary sentences on top, every item's own percentage in a list
