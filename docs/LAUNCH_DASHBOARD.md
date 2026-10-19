@@ -2,7 +2,7 @@
 
 The canonical launch status, kept by the lead. **DONE** needs evidence (spec, Studio or live run). **NEEDS TEST** = built and spec-covered, not yet seen running where it matters. **BLOCKED** = waits on the owner.
 
-Last updated: 2026-10-19 (final private launch-candidate continuation: audio and launch art uploaded under RolaWorks and wired, music preload fix, launch candidate lc-2026-10-19.3).
+Last updated: 2026-10-19 (launch-directive integration: Capture, Last Train, identity, bundles, Midnight Mail pass, membership bonuses, Join Friend, analytics delivery; source only, NOT yet deployed: the live candidate is still lc-2026-10-19.3). The work ledger is [[IMPLEMENTATION_LEDGER]] (docs/launch/IMPLEMENTATION_LEDGER.md).
 
 ## Board
 
@@ -29,12 +29,26 @@ Last updated: 2026-10-19 (final private launch-candidate continuation: audio and
 | PLACE NAMES | DONE (with one constraint) | First Knock, The Yard, Hub, Ranked & Custom match exactly. The start place stays "SPOOKSIDE": Creator Hub states that start places share the experience's name, so "SPOOKSIDE — Router" would rename the game. |
 | CONTROLLER | NEEDS TEST (hardware) | Focus maps verified earlier; the Studio MCP sends gamepad codes as keyboard, so no emulated pad test. |
 | OWNERSHIP | DONE (2026-10-19) | Every new runtime id is RolaWorks-owned: 23 audio (`assets/audio/audio_uploads_2026-10-19.json`) and 44 images (`art/launch/uploads_2026-10-19.json`: 18 rank badges, 6 progression icons, 5 retention cards, 5 Coin-pack icons, cards and renders), all checked with GetProductInfo (44/44 Image, 23/23 Audio, creator 446344096). |
+| CAPTURE THE PUMPKIN | BUILT; Studio solo PASS (greybox + Last Train) / NOT VERIFIED multi-client | Rules engine (46 specs), live runtime (objective set, friendly fire off, CaptureRules), CaptureStage, team results, HUD and presentation. Studio: steal, capture, win at 3, results, next round on the DEV greybox and on Last Train (docs/testing/evidence/capture). Still off for players (ModeCatalog planned) until a 2+ client run (fumbles, friendly fire, interceptions, Candle, Last Stand/overtime/draw). |
+| LAST TRAIN | BUILT (dev status, TEMP greybox) / Studio solo PASS | Keep + Capture layouts on one yard; engine pathfinding: stand to stand 17.9 s, spawn to centre 12.0 s. Blender kit (46 pieces) authored, NOT uploaded. Crooked Suburb now Keep-only. |
+| HUB ROTATION | BUILT / NOT VERIFIED | Population-aware pairs (Keep CS, Keep LT, Capture LT); map switching between rounds; ready-checks skip unready pairs (Last Train dev status and Capture planned keep the live rotation on Keep/Crooked Suburb today). |
+| IDENTITY COSMETICS | BUILT / NOT VERIFIED in Studio | 8 titles, 4 badges, 5 banners, 4 nameplates (Paper & Ink recipes, finished); Mastery candle 1/3/7 rewards for all ten; Ranked and First Night titles; Locker shelf, profile card, overhead plates, results titles. |
+| SHOP (launch structure) | BUILT / NOT VERIFIED in Studio | Six top categories + COSMETICS sub-rail, identity shelves, crate disclosure, bundles shelf, tag-rail and Coins-count fixes; finished-only readiness on every sale path; crate odds snapshot. |
+| BUNDLES | BUILT / NOT FOR SALE | Candlelight Patron (finished, bundle-only identity), Vampire Spotlight; versioned manifests, partial-ownership rule; no product ids yet (owner). |
+| BATTLE PASS (Midnight Mail) | BUILT / NOT FOR SALE / NOT RUNNING | 30 tiers x 2,400 XP; 29 finished identity rows, 16 fitted rows PLANNED (art); Pass Book; receipts bound to the pass; no window (owner dates) and no product (owner). |
+| COIN FINISH SKINS (9) | AUTHORED / NOT UPLOADED | Background Blender, mesh hash identical; manifest assets/skin_manifests/coin_finishes_upload.json. Rows PLANNED until templates exist. |
+| PREMIUM SKINS (9) | AUTHORED (polish pass running) / NOT UPLOADED | Curtain Call method; manifest assets/skin_manifests/premium_skins_upload.json. |
+| STARTER CLIPS + EMOTES | AUTHORED / NOT UPLOADED | 16 starter presentation clips + 9 personality emotes; manifest assets/skin_manifests/presentation_clips_upload.json. |
+| MEMBERSHIP | BUILT / NOT VERIFIED live | Group +10% Coins, Premium +10% Account XP (inside the base grant, relayed). Group nameplate / Premium accent claims ready, flags off until the Rewards tiles land. |
+| JOIN FRIEND / SOCIAL | SERVER BUILT / UI in progress | Presence registry, secure join (routing re-checked at both ends); Social book (friends, party, profiles, leaderboards) being built. Published-client teleport NOT verified. |
+| ANALYTICS | BUILT / NOT VERIFIED (Creator Hub) | Delivery to Roblox AnalyticsService (custom, economy, onboarding funnel) with bounded queue and counters; client UX reports (store visits/previews, pass views) allowlisted. Studio never delivers. |
 | P0 | 0 known | |
 | P1 | 0 known open | Fixed tonight: mobile movement after a respawn under a menu; phone starter pick unreachable. |
 | P2 | see journal | Thumbnails (owner, Creator Hub); four starters lack Select/Ready/Top Keepers/Mastery clips (Blender animation); shop tag rail scroll; Coins count refresh. |
 | P3 | see journal | Pumpkin stem vs HUD plate; knockdown stand-up snap; ShopKit `Source` attribute stripped by the engine; four "???" teaser rows left in MonsterCatalog (filtered everywhere); stale "Night Fare" comment in Eligibility. |
 
 **Owner actions (one each):**
+0. **Deploys and uploads need Studio:** desktop control of Roblox Studio was declined in this session, so publishing (Studio Publish As from built files) and RolaWorks uploads (Coin finishes, premium skins, clips, Last Train kit) wait for you or for that permission. Open Cloud publishing cannot update SurfaceAppearance, so it is not used for these places.
 1. **Thumbnails:** Creator Hub → SPOOKSIDE → Places → SPOOKSIDE → Thumbnails: upload the six in `art/launch/thumbnails/` (main gameplay first, Ranked last). Audio and all other launch art are uploaded and wired.
 2. Human checks: a real phone (movement after Select → READY, a Custom round with zero progression), a real gamepad, four accounts for live Ranked. A real-Robux purchase is not required and not authorized.
 
