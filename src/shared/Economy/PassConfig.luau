@@ -12,13 +12,15 @@ return Tuning.deepFreeze({
 	TIERS = 30,
 	XP_PER_TIER = 2400, -- flat: every tier costs the same, so late tiers never feel like a wall
 	-- Pass XP from an official match, as a share of its account XP.
-	MATCH_SHARE = 0.6,
+	-- 1.4 (2026-10-19 rebalance): matches are about half of a regular player's Pass XP, so challenges
+	-- supplement play instead of carrying it (archetypes sim: regular tier 25 by day 30, 30 by the end).
+	MATCH_SHARE = 1.4,
 	-- Pass XP paid with a claimed challenge, by challenge class (Economy/ChallengeConfig).
 	CHALLENGE_XP = {
-		easyDaily = 300,
-		normalDaily = 500,
-		hardDaily = 700,
-		weekly = 1500,
+		easyDaily = 200,
+		normalDaily = 300,
+		hardDaily = 450,
+		weekly = 1000,
 	},
 	SEASON_DAYS = 56, -- planning length used by the simulations; real dates are SeasonCatalog data
 	-- Coins on the Free track: `coins` on every `every`-th tier. The Premium track pays no Coins
@@ -29,8 +31,8 @@ return Tuning.deepFreeze({
 	STATUS = {
 		TIERS = "LOCKED",
 		XP_PER_TIER = "PROPOSED",
-		MATCH_SHARE = "BASELINE_CANDIDATE",
-		CHALLENGE_XP = "BASELINE_CANDIDATE",
+		MATCH_SHARE = "PROPOSED",
+		CHALLENGE_XP = "PROPOSED",
 		SEASON_DAYS = "PLACEHOLDER",
 		FREE_TRACK_COINS = "PLACEHOLDER",
 	},

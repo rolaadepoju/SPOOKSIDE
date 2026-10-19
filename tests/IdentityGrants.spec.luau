@@ -104,4 +104,12 @@ return {
 		Expect.equal(result.reason, "NOT_FOR_SALE")
 		Expect.equal(profile.Wallet.Coins, 5000)
 	end,
+
+	["every identity grant rule names a real earned catalog item"] = function()
+		for _, rule in IdentityGrants.RULES do
+			local item = CATALOG.byId[rule.itemId]
+			Expect.truthy(item ~= nil, rule.itemId)
+			Expect.equal((item :: any).coins, nil, rule.itemId)
+		end
+	end,
 }

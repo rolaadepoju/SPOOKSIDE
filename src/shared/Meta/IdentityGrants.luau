@@ -9,7 +9,6 @@
 -- An earned identity is never taken away (a season reset of the visible rank keeps the title).
 
 local Shared = script.Parent.Parent
-local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RankedMath = require(Shared.Ranked.RankedMath)
 local RewardLedger = require(Shared.Profile.RewardLedger)
@@ -58,13 +57,14 @@ end
 -- Grants every earned identity not yet granted. Returns the item ids granted now.
 function IdentityGrants.reconcile(
 	profile: ProfileSchema.Profile,
-	catalog: LaunchCatalog.Catalog?,
+	-- The catalog to check ids against (nil: trust the rule list, whose ids LaunchCatalog's spec
+	-- pins). Not required at load, so economy simulations with other Mastery shapes can run it.
+	catalog: { byId: { [string]: any } }?,
 	now: number
 ): { string }
-	local items = (catalog or LaunchCatalog.DEFAULT).byId
 	local granted = {}
 	for _, rule in RULES do
-		if items[rule.itemId] == nil or not rule.earned(profile) then
+		if (catalog and catalog.byId[rule.itemId] == nil) or not rule.earned(profile) then
 			continue
 		end
 		if

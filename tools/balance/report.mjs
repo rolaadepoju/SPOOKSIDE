@@ -108,22 +108,24 @@ Config validation: ${config.problems.length === 0 ? "clean" : config.problems.jo
 		check(flags, "First attack casual", p50(m("casual", "attack1").day), (v) => v <= 35, "casual players wait more than 5 weeks for a first alternative"),
 	]);
 	targets.push([
+		// Launch pass (owner directive 2026-10-19): 30 tiers; a regular player completes comfortably
+		// inside the 56-day season, with margin for missed days.
 		"Battle Pass completion, regular, day (season 56)",
-		"40–56",
+		"30–50",
 		spread(m("regular", "passComplete").day),
-		check(flags, "Pass regular", p50(m("regular", "passComplete").day), (v) => v >= 40 && v <= 56, "a regular player finishes outside days 40–56"),
+		check(flags, "Pass regular", p50(m("regular", "passComplete").day), (v) => v >= 30 && v <= 50, "a regular player finishes outside days 30–50"),
 	]);
 	targets.push([
-		"Battle Pass tier at season end, casual (of 50)",
-		"≥ 15",
+		"Battle Pass tier at season end, casual (of 30)",
+		"≥ 9",
 		spread(A("casual").final.passTier),
-		check(flags, "Pass casual", p50(A("casual").final.passTier), (v) => v >= 15, "casual players reach under 30% of the pass"),
+		check(flags, "Pass casual", p50(A("casual").final.passTier), (v) => v >= 9, "casual players reach under 30% of the pass"),
 	]);
 	targets.push([
 		"Battle Pass completion, grinder, day",
-		"≥ 10",
+		"≥ 7",
 		spread(m("grinder", "passComplete").day),
-		check(flags, "Pass grinder", p50(m("grinder", "passComplete").day), (v) => v >= 10, "grinders finish the pass in under 10 days"),
+		check(flags, "Pass grinder", p50(m("grinder", "passComplete").day), (v) => v >= 7, "grinders finish the pass in under 7 days"),
 	]);
 	const matchShare = (id) => {
 		const s = A(id).coinSources;
