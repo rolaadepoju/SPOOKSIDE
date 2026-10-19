@@ -1,0 +1,69 @@
+{
+  "monster": "Witch",
+  "finish": "Tea & Ink",
+  "color_size": [
+    1024,
+    1024
+  ],
+  "roughness_size": [
+    512,
+    512
+  ],
+  "mesh_hash_default": "78828d686b54501c",
+  "mesh_hash_skin": "78828d686b54501c",
+  "mesh_unchanged": true,
+  "vertices": 3762,
+  "polygons": 3655,
+  "default_color": "art/textures/witch/default/SS_Witch_Default_Color.png",
+  "default_roughness": "art/textures/witch/default/SS_Witch_Default_Roughness.png",
+  "anchors": [
+    [
+      "#5C2C4E",
+      "#8A6A4E"
+    ],
+    [
+      "#46203B",
+      "#6A4E38"
+    ],
+    [
+      "#5F2E51",
+      "#8F7152"
+    ],
+    [
+      "#425A5D",
+      "#2D3850"
+    ],
+    [
+      "#364B4E",
+      "#252E44"
+    ],
+    [
+      "#273B3F",
+      "#1A2234"
+    ],
+    [
+      "#4C6467",
+      "#3B4764"
+    ],
+    [
+      "#233436",
+      "#151C2B"
+    ],
+    [
+      "#1B292B",
+      "#0F141F"
+    ],
+    [
+      "#3F5750",
+      "#39463F"
+    ],
+    [
+      "#D2C9B5",
+      "#DACDB0"
+    ],
+    [
+      "#A39C8C",
+      "#A6977A"
+    ]
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "monster": "Werewolf",
+  "finish": "Rainwalker",
+  "color_size": [
+    1024,
+    1024
+  ],
+  "roughness_size": [
+    512,
+    512
+  ],
+  "mesh_hash_default": "0726b8cf5942e6c2",
+  "mesh_hash_skin": "0726b8cf5942e6c2",
+  "mesh_unchanged": true,
+  "vertices": 3883,
+  "polygons": 5642,
+  "default_color": "art/textures/werewolf/default/SS_Werewolf_Default_Color.png",
+  "default_roughness": "art/textures/werewolf/default/SS_Werewolf_Default_Roughness.png",
+  "anchors": [
+    [
+      "#624B3B",
+      "#3F4D5C"
+    ],
+    [
+      "#78573F",
+      "#5E6E7E"
+    ],
+    [
+      "#3E2F26",
+      "#252F3B"
+    ],
+    [
+      "#211916",
+      "#11161D"
+    ],
+    [
+      "#877C6C",
+      "#7D8B97"
+    ],
+    [
+      "#CCB99C",
+      "#B4BEC2"
+    ],
+    [
+      "#44434E",
+      "#575141"
+    ],
+    [
+      "#716E79",
+      "#857F6A"
+    ],
+    [
+      "#3E3C44",
+      "#2C2923"
+    ],
+    [
+      "#673E35",
+      "#4E4136"
+    ],
+    [
+      "#501D1D",
+      "#3E232B"
+    ],
+    [
+      "#722C2C",
+      "#51303A"
+    ]
+  ]
+}

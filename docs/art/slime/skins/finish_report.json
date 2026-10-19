@@ -1,0 +1,89 @@
+{
+  "monster": "Slime",
+  "finish": "Blackberry",
+  "color_size": [
+    1024,
+    1024
+  ],
+  "roughness_size": [
+    512,
+    512
+  ],
+  "mesh_hash_default": "ce3c3a30a11621fa",
+  "mesh_hash_skin": "ce3c3a30a11621fa",
+  "mesh_unchanged": true,
+  "vertices": 3228,
+  "polygons": 3220,
+  "default_color": "art/textures/slime/default/SS_Slime_Default_Color.png",
+  "default_roughness": "art/textures/slime/default/SS_Slime_Default_Roughness.png",
+  "anchors": [
+    [
+      "#0C303F",
+      "#120F26"
+    ],
+    [
+      "#0C3E47",
+      "#171236"
+    ],
+    [
+      "#0E4951",
+      "#1D1745"
+    ],
+    [
+      "#11535A",
+      "#221B4D"
+    ],
+    [
+      "#125C62",
+      "#271F55"
+    ],
+    [
+      "#166567",
+      "#2D245C"
+    ],
+    [
+      "#1C6E6E",
+      "#332A66"
+    ],
+    [
+      "#327E7A",
+      "#3D3374"
+    ],
+    [
+      "#34928D",
+      "#483D82"
+    ],
+    [
+      "#43A39F",
+      "#4C4086"
+    ],
+    [
+      "#32B1AA",
+      "#574B92"
+    ],
+    [
+      "#36BCB2",
+      "#5E529A"
+    ],
+    [
+      "#37CFBA",
+      "#6A5FA6"
+    ],
+    [
+      "#44C4B6",
+      "#6458A0"
+    ],
+    [
+      "#6CE1CA",
+      "#8379BA"
+    ],
+    [
+      "#D6EFE5",
+      "#D4CCE8"
+    ],
+    [
+      "#141729",
+      "#0B0B18"
+    ]
+  ]
+}

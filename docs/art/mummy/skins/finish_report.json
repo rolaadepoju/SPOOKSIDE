@@ -1,0 +1,85 @@
+{
+  "monster": "Mummy",
+  "finish": "Tea-Stained Linen",
+  "color_size": [
+    1024,
+    1024
+  ],
+  "roughness_size": [
+    512,
+    512
+  ],
+  "mesh_hash_default": "b51aff23751fa797",
+  "mesh_hash_skin": "b51aff23751fa797",
+  "mesh_unchanged": true,
+  "vertices": 3132,
+  "polygons": 3352,
+  "default_color": "art/textures/mummy/default/SS_Mummy_Default_Color.png",
+  "default_roughness": "art/textures/mummy/default/SS_Mummy_Default_Roughness.png",
+  "anchors": [
+    [
+      "#FEEBAF",
+      "#DCC59A"
+    ],
+    [
+      "#F2D59F",
+      "#CDB283"
+    ],
+    [
+      "#DEC18A",
+      "#BC9F6E"
+    ],
+    [
+      "#DFB36C",
+      "#AF8E5C"
+    ],
+    [
+      "#CFA35F",
+      "#9F7D4D"
+    ],
+    [
+      "#C29D62",
+      "#95764A"
+    ],
+    [
+      "#B99358",
+      "#8A6C40"
+    ],
+    [
+      "#AD8953",
+      "#7B5E36"
+    ],
+    [
+      "#997A4C",
+      "#684F2E"
+    ],
+    [
+      "#88663F",
+      "#58432A"
+    ],
+    [
+      "#624931",
+      "#3F2F1E"
+    ],
+    [
+      "#F7C26F",
+      "#B99A68"
+    ],
+    [
+      "#A39576",
+      "#8F8670"
+    ],
+    [
+      "#2E8480",
+      "#3F5E5A"
+    ],
+    [
+      "#226965",
+      "#2C4745"
+    ],
+    [
+      "#211229",
+      "#1B1520"
+    ]
+  ]
+}

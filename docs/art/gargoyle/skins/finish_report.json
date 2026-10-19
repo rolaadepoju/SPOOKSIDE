@@ -1,0 +1,85 @@
+{
+  "monster": "Gargoyle",
+  "finish": "Mossed Slate",
+  "color_size": [
+    1024,
+    1024
+  ],
+  "roughness_size": [
+    512,
+    512
+  ],
+  "mesh_hash_default": "db0528d71e18fd19",
+  "mesh_hash_skin": "db0528d71e18fd19",
+  "mesh_unchanged": true,
+  "vertices": 2913,
+  "polygons": 2912,
+  "default_color": "art/textures/gargoyle/rigready/SS_Gargoyle_Default_Color.png",
+  "default_roughness": "art/textures/gargoyle/rigready/SS_Gargoyle_Default_Roughness.png",
+  "anchors": [
+    [
+      "#504F63",
+      "#3F4F55"
+    ],
+    [
+      "#5A5769",
+      "#475A60"
+    ],
+    [
+      "#625E6D",
+      "#506469"
+    ],
+    [
+      "#444458",
+      "#34444A"
+    ],
+    [
+      "#6D6C81",
+      "#5C7076"
+    ],
+    [
+      "#79788A",
+      "#6A7E82"
+    ],
+    [
+      "#616279",
+      "#4F656B"
+    ],
+    [
+      "#323241",
+      "#222E33"
+    ],
+    [
+      "#8A828B",
+      "#788884"
+    ],
+    [
+      "#79717A",
+      "#6B7B78"
+    ],
+    [
+      "#6B6674",
+      "#5A6B6D"
+    ],
+    [
+      "#A19492",
+      "#8C9A92"
+    ],
+    [
+      "#CCBBA7",
+      "#CFC8B4"
+    ],
+    [
+      "#B8AA9C",
+      "#B0AA98"
+    ],
+    [
+      "#5E9575",
+      "#587A45"
+    ],
+    [
+      "#336857",
+      "#34502F"
+    ]
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "monster": "Ghost",
+  "finish": "Moonwash",
+  "color_size": [
+    1024,
+    1024
+  ],
+  "roughness_size": [
+    512,
+    512
+  ],
+  "mesh_hash_default": "d78164489902c0a7",
+  "mesh_hash_skin": "d78164489902c0a7",
+  "mesh_unchanged": true,
+  "vertices": 3232,
+  "polygons": 3198,
+  "default_color": "art/textures/ghost/default/SS_Ghost_Default_Color.png",
+  "default_roughness": "art/textures/ghost/default/SS_Ghost_Default_Roughness.png",
+  "anchors": [
+    [
+      "#E2DFF1",
+      "#D3E0F2"
+    ],
+    [
+      "#D9D5EA",
+      "#C4D5EC"
+    ],
+    [
+      "#C8C3D7",
+      "#A9C0E0"
+    ],
+    [
+      "#A49FB5",
+      "#7F9FCB"
+    ],
+    [
+      "#8F81A7",
+      "#6588B8"
+    ],
+    [
+      "#82729D",
+      "#5679AA"
+    ],
+    [
+      "#5B526C",
+      "#3B5680"
+    ]
+  ]
+}

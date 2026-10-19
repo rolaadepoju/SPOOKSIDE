@@ -1,0 +1,101 @@
+{
+  "monster": "Patchwork",
+  "finish": "Sunday Stitch",
+  "color_size": [
+    1024,
+    1024
+  ],
+  "roughness_size": [
+    512,
+    512
+  ],
+  "mesh_hash_default": "ab2a83bc12885ad8",
+  "mesh_hash_skin": "ab2a83bc12885ad8",
+  "mesh_unchanged": true,
+  "vertices": 3151,
+  "polygons": 3421,
+  "default_color": "art/textures/patchwork/default/SS_Patchwork_Default_Color.png",
+  "default_roughness": "art/textures/patchwork/default/SS_Patchwork_Default_Roughness.png",
+  "anchors": [
+    [
+      "#EAC99B",
+      "#E3D4B8"
+    ],
+    [
+      "#FFDBA3",
+      "#EFE2C6"
+    ],
+    [
+      "#AF9270",
+      "#B3A586"
+    ],
+    [
+      "#7E6850",
+      "#8B7F68"
+    ],
+    [
+      "#341C26",
+      "#1C2234"
+    ],
+    [
+      "#281620",
+      "#141927"
+    ],
+    [
+      "#40232B",
+      "#242C44"
+    ],
+    [
+      "#1A0D18",
+      "#0D111B"
+    ],
+    [
+      "#4F2C35",
+      "#34425E"
+    ],
+    [
+      "#4A2932",
+      "#2F3D58"
+    ],
+    [
+      "#583136",
+      "#3E4E6C"
+    ],
+    [
+      "#3F2215",
+      "#6B5B48"
+    ],
+    [
+      "#4F2C1B",
+      "#7A6A55"
+    ],
+    [
+      "#664025",
+      "#8A7A62"
+    ],
+    [
+      "#331A0F",
+      "#4B3F33"
+    ],
+    [
+      "#2A150C",
+      "#3A3128"
+    ],
+    [
+      "#3E4D49",
+      "#5F7A68"
+    ],
+    [
+      "#253334",
+      "#3C5246"
+    ],
+    [
+      "#122528",
+      "#22332C"
+    ],
+    [
+      "#3A5950",
+      "#6A8A72"
+    ]
+  ]
+}

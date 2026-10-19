@@ -1,0 +1,85 @@
+{
+  "monster": "Scarecrow",
+  "finish": "Blue Harvest",
+  "color_size": [
+    1024,
+    1024
+  ],
+  "roughness_size": [
+    512,
+    512
+  ],
+  "mesh_hash_default": "fd623e287292cdc0",
+  "mesh_hash_skin": "fd623e287292cdc0",
+  "mesh_unchanged": true,
+  "vertices": 3423,
+  "polygons": 3521,
+  "default_color": "art/textures/scarecrow/default/SS_Scarecrow_Default_Color.png",
+  "default_roughness": "art/textures/scarecrow/default/SS_Scarecrow_Default_Roughness.png",
+  "anchors": [
+    [
+      "#312344",
+      "#1B2840"
+    ],
+    [
+      "#3A2A52",
+      "#213049"
+    ],
+    [
+      "#251A35",
+      "#121A2A"
+    ],
+    [
+      "#43325B",
+      "#2B3C58"
+    ],
+    [
+      "#432C56",
+      "#2D3E5A"
+    ],
+    [
+      "#522F5D",
+      "#2F4163"
+    ],
+    [
+      "#5F3769",
+      "#374B6D"
+    ],
+    [
+      "#70437D",
+      "#41597F"
+    ],
+    [
+      "#834F8E",
+      "#516C94"
+    ],
+    [
+      "#453763",
+      "#2F4262"
+    ],
+    [
+      "#9B7D53",
+      "#A18F6B"
+    ],
+    [
+      "#7D5E37",
+      "#7B6A4A"
+    ],
+    [
+      "#CEAA74",
+      "#CBB994"
+    ],
+    [
+      "#34474B",
+      "#425447"
+    ],
+    [
+      "#1D3136",
+      "#26362E"
+    ],
+    [
+      "#000000",
+      "#000000"
+    ]
+  ]
+}

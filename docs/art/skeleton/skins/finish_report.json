@@ -1,0 +1,49 @@
+{
+  "monster": "Skeleton",
+  "finish": "Aged Ivory",
+  "color_size": [
+    1024,
+    1024
+  ],
+  "roughness_size": [
+    512,
+    512
+  ],
+  "mesh_hash_default": "04909d464f91e521",
+  "mesh_hash_skin": "04909d464f91e521",
+  "mesh_unchanged": true,
+  "vertices": 3699,
+  "polygons": 3926,
+  "default_color": "art/textures/skeleton/default/SS_Skeleton_Default_Color.png",
+  "default_roughness": "art/textures/skeleton/default/SS_Skeleton_Default_Roughness.png",
+  "anchors": [
+    [
+      "#E9D5AD",
+      "#D9C08E"
+    ],
+    [
+      "#DDC9A5",
+      "#CBB07C"
+    ],
+    [
+      "#C7B596",
+      "#B3996A"
+    ],
+    [
+      "#B1A289",
+      "#98805A"
+    ],
+    [
+      "#A1917C",
+      "#7C6748"
+    ],
+    [
+      "#AD9B7B",
+      "#86704C"
+    ],
+    [
+      "#200D1A",
+      "#17110F"
+    ]
+  ]
+}
