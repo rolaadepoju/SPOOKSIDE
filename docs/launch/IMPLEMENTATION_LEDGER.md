@@ -1,17 +1,17 @@
 # Private launch implementation ledger
 
-Owner directive: "SPOOKSIDE — complete the private launch product" (2026-10-19). Lead: Opus. Base: `integration/full-production` @ `5d863b4`. Both universes stay PRIVATE. Nothing from this directive is deployed yet: the live private candidate is still `lc-2026-10-19.3` (`d750d68`).
+Owner directive: "SPOOKSIDE — complete the private launch product" (2026-10-19). Lead: Opus. Base: `integration/full-production` @ `5d863b4`. Both universes stay PRIVATE. Deployed PRIVATELY to all five DEV and all five production places as **`lc-2026-10-19.4` = `a82a0e57`** (supersedes `lc-2026-10-19.3` = `d750d68`).
 
 Canonical decisions are in `docs/decisions/DECISION_LOG.md` (2026-10-19 rows), operations in `docs/launch/OPERATIONS_RUNBOOK.md`, status board in `docs/LAUNCH_DASHBOARD.md`.
 
 ## Outcome
 
-**IMPLEMENTATION INCOMPLETE / BLOCKED ON SPECIFIC EXTERNAL ACTIONS.** The code systems the directive asks for are built and pass the headless gates. Several mandatory items still need owner-only steps or hardware:
+**IMPLEMENTATION INCOMPLETE / BLOCKED ON SPECIFIC EXTERNAL ACTIONS.** The code systems the directive asks for are built, pass the headless gates and are deployed privately. Capture passed a 4-client Studio run. Several mandatory items still need owner-only steps or hardware:
 
-- RolaWorks uploads;
+- RolaWorks uploads (art kits, skins, clips): Capture stays off for players until the Last Train kit lands;
 - Creator Hub products;
 - launch dates;
-- desktop control of Studio for publishing and multi-client tests (declined in this session);
+- a live Roblox Player smoke and rejoin (Player control was declined this session);
 - physical devices and real accounts.
 
 ## Acceptance matrix
@@ -21,8 +21,9 @@ Status is the implementation state; Result is verification (PASS = seen working 
 | Requirement | Status | Result | Evidence / blocker |
 |---|---|---|---|
 | Capture rules (steal, Candle, fumble, rearm, Last Stand, overtime, draw, anti-farm) | IMPLEMENTED | PASS headless | 46 specs (`tests/CaptureObjective.spec.luau`) |
-| Capture on the live runtime | IMPLEMENTED | PASS Studio solo (steal, capture, win at 3, results, next round); NOT VERIFIED multi-client | `docs/testing/evidence/capture/`; 2+ client run blocked (desktop control declined) |
-| Capture HUD, team identity, results | IMPLEMENTED | PASS Studio (HUD, results banner) solo; phone/controller NOT VERIFIED | screenshots in evidence folder |
+| Capture on the live runtime | IMPLEMENTED | PASS Studio 4 real clients: steal, fumble, interception credit, Candle, capture, tie → overtime → draw, Last Stand → equaliser → overtime win, team placement, join in progress, next round | `docs/testing/evidence/capture/STUDIO_MULTICLIENT_2026-10-19.md`; join-in-progress team/spawn bug found and fixed (a82a0e57); friendly fire PASS on outcome only (the facing gate stopped the teammate dashes first) |
+| Capture offered to players | HELD | — | ModeCatalog `planned`: its only map (Last Train) is TEMP greybox until the kit upload (DECISION_LOG) |
+| Capture HUD, team identity, results | IMPLEMENTED | PASS Studio (HUD, STOLEN card and toast on a 4-client run, results); Ending stamp now names the team (spec; not seen on screen); phone/controller NOT VERIFIED | screenshots in evidence folder |
 | Last Train (Keep + Capture) | IMPLEMENTED (dev status, TEMP greybox) | PASS Studio solo; pathfinding stand to stand 17.9 s | kit NOT uploaded; Vampire/Gargoyle roof check, camera, 16 players NOT VERIFIED |
 | Crooked Suburb mode declarations | FIXED | PASS headless | Keep-only now |
 | Hub rotation and map switching | IMPLEMENTED | NOT VERIFIED | needs Last Train live + Capture enabled |
@@ -47,14 +48,14 @@ Status is the implementation state; Result is verification (PASS = seen working 
 | LOW/MEDIUM/HIGH dressing | IMPLEMENTED | NOT VERIFIED | Last Train dressing appears after kit import |
 | CI on integration branches | FIXED | NOT VERIFIED (private repo, no gh here) | |
 | Worktree cleanup | DONE | PASS: 48 removed, ~56 GB freed, 39 files preserved | `docs/maintenance/` |
-| DEV / production deploy of this work | NOT DONE | — | Studio Publish As needs desktop control or the owner |
+| DEV / production deploy of this work | DONE (PRIVATE) | PASS: published copies reopened (new code, no DEV artifacts or gates, Capture planned), Studio Play on the published DEV and production Hubs clean; live Player smoke/rejoin NOT run | `lc-2026-10-19.4` = a82a0e57; `docs/testing/evidence/deploy/DEPLOY_2026-10-19.md` |
 | Physical phone, gamepad, 4 accounts, 16-player stress | NOT DONE | NOT VERIFIED | hardware/accounts |
 
-Headless gates at the final commit: 1,760 specs pass; stylua, selene, the pure and client type checks and the UI static checks are clean.
+Headless gates at the deployed commit: 1,761 specs pass; stylua, selene, the pure and client type checks and the UI static checks are clean.
 
 ## Owner-only actions (in order)
 
-1. **Desktop control or publishing.** Allow desktop control of Roblox Studio, or publish the built places yourself (`node tools/roblox/build-dev-places.mjs`, then Studio Publish As; DEV first).
+1. **Live smoke.** Join the private production experience once in the Roblox Player, leave and rejoin (Player control was declined this session).
 2. **RolaWorks uploads.**
    - `assets/skin_manifests/coin_finishes_upload.json` (18 images).
    - `premium_skins_upload.json` (9 FBX + textures).
@@ -63,7 +64,7 @@ Headless gates at the final commit: 1,760 specs pass; stylua, selene, the pure a
 3. **Creator Hub products** in both universes: pass premium (`pass_midnight_mail_v1`, 399 R$) and bundles (`bundle_candlelight_patron_v1`, `bundle_vampire_spotlight_v1`). Paste the ids into `Economy/ProductIds.luau`.
 4. **Dates in live config:** `firstNight.launchAt` and the `battlePass` window.
 5. **Human checks:**
-   - a 2+ client Capture run (fumbles, friendly fire, Candle, Last Stand/overtime/draw);
+   - Capture with real people once the Last Train kit is in (the 4-client Studio run passed);
    - party and profile with two accounts;
    - a physical phone and a gamepad;
    - four accounts for live Ranked.
@@ -71,4 +72,4 @@ Headless gates at the final commit: 1,760 specs pass; stylua, selene, the pure a
 
 ## Continuation prompt
 
-> Continue the SPOOKSIDE private launch from `docs/launch/IMPLEMENTATION_LEDGER.md` on `integration/full-production`. Read the matrix and owner actions first. When uploads land: build the templates and register the clips, mark the rows FINAL, and verify each in Studio. When products and dates land: wire `ProductIds`, then verify pass and bundle purchases with Studio test purchases. With desktop control: run the 2+ client Capture test on `last-train.project.json` with `DevMode = capture_the_pumpkin`. If it passes, set ModeCatalog Capture `live`, `mode_capture_the_pumpkin` true and `last_train` live; then deploy DEV, verify, and deploy production privately. Never make either experience public.
+> Continue the SPOOKSIDE private launch from `docs/launch/IMPLEMENTATION_LEDGER.md` on `integration/full-production`. Read the matrix and owner actions first. When uploads land: build the templates and register the clips, mark the rows FINAL, and verify each in Studio. When products and dates land: wire `ProductIds`, then verify pass and bundle purchases with Studio test purchases. When the Last Train kit is uploaded and imported: verify the map in Studio, then set `last_train` live and ModeCatalog Capture `live` (the 4-client run already passed, `docs/testing/evidence/capture/STUDIO_MULTICLIENT_2026-10-19.md`). Then deploy DEV, verify, and deploy production privately from built files. Never make either experience public.

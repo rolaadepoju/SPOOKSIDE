@@ -882,3 +882,10 @@ HEAD ddddc53 on integration/full-production (pushed). Last PUBLISHED runtime is 
 - **Deploy:** d750d68 published to all five production and all five DEV places (PRIVATE). **Launch candidate `lc-2026-10-19.3` = d750d68.**
 - **Owner corrections recorded:** Custom create/join by code between two real accounts already passed (it found the mobile bug); the start place stays "SPOOKSIDE"; Ranked unlock and the 39-match pace stay.
 - **Left as P2:** Werewolf/Witch/Ghost/Skeleton have no Select/Ready/Top Keepers/Mastery clips (needs Blender animation; idle fallback works). Controller: no hardware; a 5-minute pad checklist is in the owner checklist.
+
+## 2026-10-19 (evening): launch-directive deploy (lc-2026-10-19.4)
+
+- **Capture, 4 real clients (Studio Server & Clients + Add Clients mid-round, Last Train):** steal, fumble, interception credit, Candle, idle return, capture/rearm, tie -> overtime -> draw, Last Stand -> equaliser -> overtime win, team placement, next round all pass (`docs/testing/evidence/capture/STUDIO_MULTICLIENT_2026-10-19.md`).
+- **Bug found by the run (fixed, a82a0e57):** join-in-progress bodies had no `team` attribute (friendly fire and the own-stand rule did not apply) and spawned on Keep points. Bodies now wear their team and `MapWorld` takes a per-actor spawn rule. The Capture Ending stamp now names the team instead of "Time!".
+- **Capture stays off for players:** Last Train, its only map, is TEMP greybox until the kit is uploaded (DECISION_LOG).
+- **Deploy:** a82a0e57 published from built files to all five DEV and all five production places (PRIVATE). Published copies reopened and checked; Studio Play on both published Hubs is clean. **Launch candidate `lc-2026-10-19.4` = a82a0e57.** Live Roblox Player smoke/rejoin not run (Player control declined).
