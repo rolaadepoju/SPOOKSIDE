@@ -112,7 +112,10 @@ local function sheet(id: string): (ScrollingFrame, TextButton, Frame)
 	local canvas = Kit.canvas(context.root)
 	local compact = canvas.h < 760
 	local width = math.min(780, canvas.w - 64)
-	local height = math.min(if compact then canvas.h - 24 else 560, canvas.h - 48)
+	-- The Locker holds the whole ten-monster roster and the hero above the fold: a taller book
+	-- (below the corner plaque) wherever the canvas has the room.
+	local tall = if id == "locker" then math.min(820, canvas.h - 140 - 24) else 560
+	local height = math.min(if compact then canvas.h - 24 else math.max(560, tall), canvas.h - 48)
 	local shape = Shapes.new({
 		kind = "sheet",
 		material = "night",

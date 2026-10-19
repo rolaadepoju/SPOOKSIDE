@@ -47,16 +47,36 @@ local function inertOne(object: GuiObject)
 	object.Selectable = false
 end
 
--- Makes `object` and everything under it take no input and no gamepad focus. Focus that sat inside
--- is released. Reversible with `restore`; a panel that is about to be destroyed never needs it.
-function InputGate.makeInert(object: GuiObject)
-	if inertRoots[object] then
+-- True when `object` is one of `spared`, inside one, or an ancestor of one: the engine inherits
+-- Interactable down the tree, so a live modal nested inside an inert one (the shop's confirm card
+-- inside the shop) needs its whole ancestor chain left interactable.
+local function isSpared(object: GuiObject, spared: { GuiObject }): boolean
+	for _, keep in spared do
+		if object == keep or object:IsDescendantOf(keep) or keep:IsDescendantOf(object) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Makes `object` and everything under it take no input and no gamepad focus, except `spared`
+-- subtrees (live modals nested inside it) and their ancestor chain. Focus that sat inside is
+-- released. Reversible with `restore`; a panel that is about to be destroyed never needs it.
+function InputGate.makeInert(object: GuiObject, spared: { GuiObject }?)
+	local keep = spared or {}
+	if #keep == 0 and inertRoots[object] then
 		return -- already inert (a stack change re-applies without walking the tree again)
 	end
-	inertRoots[object] = true
-	inertOne(object)
+	if #keep == 0 then
+		inertRoots[object] = true
+	else
+		inertRoots[object] = nil -- partly live: the next apply walks it again
+	end
+	if not isSpared(object, keep) then
+		inertOne(object)
+	end
 	for _, descendant in object:GetDescendants() do
-		if descendant:IsA("GuiObject") then
+		if descendant:IsA("GuiObject") and not isSpared(descendant, keep) then
 			inertOne(descendant)
 		end
 	end
@@ -157,13 +177,33 @@ local function apply()
 			end
 		end
 	end
+	-- The live modals' roots: a covered modal that contains one (a confirm card inside the shop)
+	-- keeps that subtree and its ancestor chain interactable.
+	local live: { GuiObject } = {}
+	for _, entry in stack.entries do
+		local root = roots[entry.id]
+		if root and entry.rooted and entry.state == "open" and root.Parent then
+			if InputOwnership.modalInteractable(stack, entry.id) then
+				table.insert(live, root)
+			end
+		end
+	end
 	for _, entry in stack.entries do
 		local root = roots[entry.id]
 		if root and entry.rooted and entry.state == "open" and root.Parent then
 			if InputOwnership.modalInteractable(stack, entry.id) then
 				InputGate.restore(root)
 			else
-				InputGate.makeInert(root)
+				local nested: { GuiObject } = {}
+				for _, keep in live do
+					if keep:IsDescendantOf(root) then
+						table.insert(nested, keep)
+					end
+				end
+				if #nested > 0 then
+					InputGate.restore(root) -- re-walk with the live subtree spared
+				end
+				InputGate.makeInert(root, nested)
 			end
 		end
 	end

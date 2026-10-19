@@ -350,7 +350,7 @@ function LockerBook.open(host: Host, previewId: string?)
 	rosterHolder.Name = "Rail"
 	rosterHolder.BackgroundTransparency = 1
 	rosterHolder.Size = UDim2.new(1, -8, 0, geometry.height + 28)
-	rosterHolder.LayoutOrder = 2
+	rosterHolder.LayoutOrder = 0 -- first: all ten monsters are on screen the moment the Locker opens
 	rosterHolder.Parent = body
 	local rosterBox = Instance.new("Frame")
 	rosterBox.Name = "Box"
@@ -370,9 +370,11 @@ function LockerBook.open(host: Host, previewId: string?)
 		entries = entries(),
 		layout = geometry,
 		size = Vector2.new(contentW - 8, geometry.height),
-		-- Hover, focus and a tap all focus the monster in the hero. None of them equips.
+		-- A tap or gamepad focus shows the monster in the hero; neither equips. Hover does not: the
+		-- Locker's actions sit below the roster, and a mouse on its way to VIEW IN SHOP or EQUIP
+		-- must not swap the monster under it (Monster Select keeps hover previews).
 		onInput = function(kind: RosterStrip.Input, id: string)
-			if kind == "hover" or kind == "focus" or kind == "click" then
+			if kind == "focus" or kind == "click" then
 				setFocus(id)
 			end
 		end,
