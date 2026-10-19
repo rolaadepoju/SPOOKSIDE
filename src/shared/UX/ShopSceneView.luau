@@ -12,8 +12,11 @@
 --              and COINS always exist; BUNDLES has no definition yet. COINS is a sign ("The Coin
 --              counter is shut.") unless the server says `store.coins` (launchStore AND
 --              launchReceipts); a restricted crate is a sign too.
---   Hero       the landing features the Vampire ONLY when the dev gate is open, else a Coin pack.
---              The Coins page features the selected pack; selecting another swaps the hero.
+--   Hero       the landing features ONE real, buyable thing a day (UX/ShopFeatured: a UTC-day
+--              rotation over the Coin monsters, the skins and emotes for sale and one Coin pack,
+--              skipping what the player owns); with no day or nothing to pick it is the first
+--              real item, else the Coin pack. Copy says "Featured today", never a timer or a
+--              discount. The Coins page features the selected pack; selecting another swaps the hero.
 --   Price      ONE price per view, on the ticket: the official Robux glyph and the Robux number.
 --              The slip carries the name and the Coins only. No Coins-per-Robux arithmetic and no
 --              product id appears in any string here (ids stay in Economy/CoinPacks and reach the
@@ -32,6 +35,7 @@
 local CoinShopView = require(script.Parent.CoinShopView)
 local ShopCrateView = require(script.Parent.ShopCrateView)
 local ShopCosmeticsView = require(script.Parent.ShopCosmeticsView)
+local ShopFeatured = require(script.Parent.ShopFeatured)
 local ShopKitContract = require(script.Parent.ShopKitContract)
 local UiLayout = require(script.Parent.UiLayout)
 
@@ -47,7 +51,7 @@ ShopSceneView.FEATURED_PACK = "STASH"
 ShopSceneView.BUY = "BUY"
 ShopSceneView.WAITING = "WAITING"
 ShopSceneView.PAID = "PAID"
-ShopSceneView.VAMPIRE_STAMP = "TEST ONLY"
+ShopSceneView.TODAY = "FEATURED TODAY"
 ShopSceneView.CLOSED_SIGN = "The Coin counter is shut."
 ShopSceneView.ALL_MONSTERS_TITLE = "Every monster is yours."
 ShopSceneView.ALL_MONSTERS_LINE = "Pick one in the Locker."
@@ -95,10 +99,14 @@ local function bundlesDefined(_catalog: { [string]: any }?): boolean
 end
 
 export type Options = {
-	vampire: boolean?, -- the dev gate (Flags/DevTestGate.vampireTest) is open in this place
+	vampire: boolean?, -- the dev gate for a devOnly monster (none at launch: the Vampire is live)
+	day: number?, -- the UTC day number (ShopFeatured.dayOf): rotates FEATURED; nil keeps the static order
 	catalog: { [string]: any }?, -- the server's `store.catalog` answer (skins and emotes)
 	worn: string?, -- the monster in the saved loadout, when the caller knows it fresher than `state`
 }
+
+-- Today's FEATURED pick: a cosmetics entry (monster, skin, emote) by id, or a Coin pack by id.
+export type FeaturedPick = { kind: "entry" | "pack", id: string }
 
 export type View = {
 	open: boolean, -- the server's `store.preview` flag
@@ -106,7 +114,7 @@ export type View = {
 	categories: { Category },
 	coins: CoinShopView.View, -- the pack tiles (the purchase backend's view)
 	tiles: { CoinShopView.Tile }, -- the five packs, always (the picture does not need the counter)
-	vampire: boolean,
+	featuredPick: FeaturedPick?, -- today's FEATURED pick (nil: the static choice)
 	balance: number?,
 	cosmetics: ShopCosmeticsView.View, -- the SKINS and EMOTES shelves (empty until the catalog is read)
 	crate: ShopCrateView.View, -- the CRATES counter (absent until the catalog reports the crate)
@@ -126,6 +134,59 @@ function ShopSceneView.wornMonster(state: { [string]: any }?, options: Options?)
 	return if typeof(monster) == "string" then monster else nil
 end
 
+-- The daily FEATURED pick over the real, buyable things (see UX/ShopFeatured). Moves a picked
+-- entry to the front of the FEATURED shelf. nil: no day given, or nothing qualifies.
+local function pickFeatured(
+	cosmetics: ShopCosmeticsView.View,
+	coins: CoinShopView.View,
+	tiles: { CoinShopView.Tile },
+	day: number?
+): FeaturedPick?
+	if day == nil then
+		return nil
+	end
+	local candidates: { ShopFeatured.Candidate } = {}
+	local picks: { FeaturedPick } = {}
+	for _, entry in cosmetics.rotation do
+		table.insert(candidates, {
+			key = entry.id,
+			owned = entry.owned,
+			purchasable = ShopCosmeticsView.rotationBuyable(entry),
+		})
+		table.insert(picks, { kind = "entry", id = entry.id })
+	end
+	-- One Coin pack: the usual hero pack when it is sold here, else the first one sold here.
+	local packTile: CoinShopView.Tile? = nil
+	for _, tile in tiles do
+		if tile.productId > 0 and (packTile == nil or tile.id == ShopSceneView.FEATURED_PACK) then
+			packTile = tile
+		end
+	end
+	if packTile then
+		table.insert(candidates, {
+			key = "pack:" .. packTile.id,
+			owned = false,
+			purchasable = coins.open,
+		})
+		table.insert(picks, { kind = "pack", id = packTile.id })
+	end
+	local index = ShopFeatured.pick(candidates, day)
+	local pick = if index then picks[index] else nil
+	if pick and pick.kind == "entry" then
+		local entry = ShopCosmeticsView.find(cosmetics, pick.id)
+		if entry then
+			local list: { ShopCosmeticsView.Entry } = { entry }
+			for _, other in cosmetics.featured do
+				if other.id ~= entry.id and #list < ShopCosmeticsView.FEATURED_MAX then
+					table.insert(list, other)
+				end
+			end
+			cosmetics.featured = list
+		end
+	end
+	return pick
+end
+
 function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs: { any }?): View
 	local store = if state and typeof(state.store) == "table" then state.store else nil
 	local coins = CoinShopView.build(state, packs)
@@ -133,6 +194,8 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 		vampire = options ~= nil and options.vampire == true,
 		worn = ShopSceneView.wornMonster(state, options),
 	})
+	local tiles = CoinShopView.tiles(packs)
+	local featuredPick = pickFeatured(cosmetics, coins, tiles, if options then options.day else nil)
 	local crate = ShopCrateView.build(if options then options.catalog else nil)
 	local categories: { Category } = {}
 	for _, entry in RAIL do
@@ -175,8 +238,8 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 		coinsOpen = coins.open,
 		categories = categories,
 		coins = coins,
-		tiles = CoinShopView.tiles(packs),
-		vampire = options ~= nil and options.vampire == true,
+		tiles = tiles,
+		featuredPick = featuredPick,
 		balance = coins.balance,
 		cosmetics = cosmetics,
 		crate = crate,
@@ -263,6 +326,11 @@ function ShopSceneView.entry(view: View, st: State): ShopCosmeticsView.Entry?
 	if not shelf then
 		return nil
 	end
+	-- Today's pick is a Coin pack: no cosmetic stands on the FEATURED stage until one is chosen.
+	local pick = view.featuredPick
+	if shelf == "featured" and st.item == nil and pick ~= nil and pick.kind == "pack" then
+		return nil
+	end
 	return ShopCosmeticsView.selected(view.cosmetics, shelf, st.item)
 end
 
@@ -289,7 +357,7 @@ end
 -- What the 3D scene shows ---------------------------------------------------------------------------
 
 export type Hero = {
-	kind: "vampire" | "pack" | "figure" | "none",
+	kind: "pack" | "figure" | "none",
 	packId: string?,
 	framing: "stage" | "pack",
 	tray: boolean, -- the five-pack tray is part of the picture
@@ -306,8 +374,8 @@ function ShopSceneView.hero(view: View, st: State): Hero
 		return { kind = "none", framing = "pack", tray = false }
 	end
 	if category.id == "featured" then
-		-- Real items first: the previewed one stands on the stage. Nothing to feature (all owned,
-		-- no catalog yet): the Vampire when the dev gate is open, else the Coin pack.
+		-- Today's pick first (UX/ShopFeatured), else the first real item; the previewed one stands
+		-- on the stage. Nothing to feature (all owned, no catalog yet): the Coin pack.
 		local featured = ShopSceneView.entry(view, st)
 		if featured then
 			return {
@@ -319,12 +387,12 @@ function ShopSceneView.hero(view: View, st: State): Hero
 				emoteItem = if featured.kind == "emote" then featured.id else nil,
 			}
 		end
-		if view.vampire then
-			return { kind = "vampire", framing = "stage", tray = false }
-		end
+		local pick = view.featuredPick
 		return {
 			kind = "pack",
-			packId = ShopSceneView.FEATURED_PACK,
+			packId = if pick ~= nil and pick.kind == "pack"
+				then pick.id
+				else ShopSceneView.FEATURED_PACK,
 			framing = "pack",
 			tray = false,
 		}
@@ -394,8 +462,15 @@ function ShopSceneView.slip(
 		-- A monster always stands in its default look; only cosmetics can lack their own art here.
 		local ready = entry.kind == "monster" or previewReady == nil or previewReady(entry.id)
 		local cosmetic = ShopCosmeticsView.slip(entry, ready)
+		local pick = view.featuredPick
+		local isToday = st.category == "featured"
+			and pick ~= nil
+			and pick.kind == "entry"
+			and pick.id == entry.id
 		return {
-			kicker = cosmetic.kicker,
+			kicker = if isToday
+				then ShopSceneView.TODAY .. " / " .. cosmetic.kicker
+				else cosmetic.kicker,
 			name = cosmetic.name,
 			line = cosmetic.line,
 			tag = cosmetic.tag,
@@ -406,20 +481,17 @@ function ShopSceneView.slip(
 		local crate = ShopCrateView.slip(view.crate)
 		return { kicker = crate.kicker, name = crate.name, line = crate.line }
 	end
-	if hero.kind == "vampire" then
-		return {
-			kicker = "FEATURED",
-			name = "Vampire",
-			line = "The Velvet Flicker. A dodger who feints, flickers and is gone.",
-			stamp = ShopSceneView.VAMPIRE_STAMP,
-		}
-	end
 	local tile = hero.packId and ShopSceneView.tile(view, hero.packId)
 	if hero.kind == "pack" and tile then
 		-- A pack for sale carries its first computed label (and the sentence that says why).
 		local forSale = tile.productId > 0
 		return {
-			kicker = if st.category == "coins" then "COINS" else "FEATURED",
+			kicker = if st.category == "coins"
+				then "COINS"
+				elseif
+					view.featuredPick ~= nil and view.featuredPick.kind == "pack"
+				then ShopSceneView.TODAY
+				else "FEATURED",
 			name = tile.name,
 			coinsText = tile.coinsText,
 			line = if forSale and tile.labelLine then tile.labelLine else CoinShopView.INTRO,

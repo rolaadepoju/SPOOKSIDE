@@ -597,14 +597,14 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 		end
 	end
 
-	-- A monster on the stage with its idle clip: the Vampire on the landing (dev gate only), or the
-	-- monster of a skin / emote on the SKINS and EMOTES shelves.
+	-- A monster on the stage with its idle clip: today's featured monster, or the monster of a skin
+	-- / emote on the FEATURED, SKINS and EMOTES shelves.
 	local function keyOf(h: ShopSceneView.Hero): string
 		return (h.monsterId or "vampire") .. "|" .. (h.skinItem or "") .. "|" .. (h.emoteItem or "")
 	end
 
 	local function isFigure(h: ShopSceneView.Hero): boolean
-		return h.kind == "vampire" or h.kind == "figure"
+		return h.kind == "figure"
 	end
 
 	-- The emote loops: one play, a pause, again. Reduced Motion plays it once. Everything is a
