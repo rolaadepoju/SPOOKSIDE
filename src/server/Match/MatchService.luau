@@ -81,6 +81,7 @@ local MatchTypes = require(Shared.Match.MatchTypes)
 local ResultRoster = require(Shared.Match.ResultRoster)
 local RankedRoster = require(Shared.Matchmaking.RankedRoster)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
+local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local SeasonCatalog = require(Shared.Seasons.SeasonCatalog)
 local MatchMapRules = require(Shared.Matchmaking.MatchMapRules)
 local CasualMatchRegistry = require(Shared.Matchmaking.CasualMatchRegistry)
@@ -514,8 +515,8 @@ local function onLeave(player: Player)
 	end
 end
 
--- Capture: assigns the round's teams (solo groups; Hub parties join as groups once party-aware
--- entry lands) and records each member's team for the result.
+-- Capture: assigns the round's teams (Hub parties together when they fit) and records each
+-- member's team for the result.
 local function assignTeams()
 	local groups = {}
 	local ids = {}
@@ -525,8 +526,29 @@ local function assignTeams()
 		end
 	end
 	table.sort(ids)
+	-- Parties stay together when they fit (Modes/TeamAssignment): members of one Hub party who are
+	-- all in this round form one group. Everyone joined by pressing PLAY themselves.
+	local server = PlatformSystem.server()
+	local placed: { [number]: boolean } = {}
 	for _, userId in ids do
-		table.insert(groups, { members = { userId } })
+		if placed[userId] then
+			continue
+		end
+		local party = if server then PartyRegistry.partyOf(server.parties, userId) else nil
+		local partyMembers: { number } = if party then party.members else { userId }
+		local members = {}
+		for _, member in ipairs(partyMembers) do
+			if roster[member] and roster[member].leftAt == nil and not placed[member] then
+				table.insert(members, member)
+				placed[member] = true
+			end
+		end
+		if not placed[userId] then
+			table.insert(members, userId)
+			placed[userId] = true
+		end
+		table.sort(members)
+		table.insert(groups, { members = members })
 	end
 	local byUser = CaptureStage.assign(groups)
 	for userId, member in roster do
