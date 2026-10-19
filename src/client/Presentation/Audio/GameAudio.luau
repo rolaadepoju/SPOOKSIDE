@@ -6,7 +6,8 @@
 --                 Lit Fuse loop per stage and the burst, all 3D at the pumpkin
 --   actors        a new body's "spawned" stamp: its monster's Spawn cue; an ability use (abAt):
 --                 Shared/Audio/MonsterAudioCues' beats, 3D at the actor; a Hex Gust firing
---                 (gsFired) and the monsters it hits; a heavy hit (hTier 2): Hit_Heavy
+--                 (gsFired) and the monsters it hits; a Gargoyle's dive and landing (sdDive, sdLand);
+--                 a heavy hit (hTier 2): Hit_Heavy
 --   the match     ReplicatedStorage.MatchState: the phase cue (Shared/Audio/MatchAudioCues), the
 --                 intermission, everyone ready, the loadout / 3-2-1 / final-seconds beats from the
 --                 server deadline, and the live board (Scores, Carrier: Shared/Audio/ScoreAudioCues)
@@ -85,6 +86,11 @@ local function rootOf(model: Instance): BasePart?
 	return if root and root:IsA("BasePart") then root else nil
 end
 
+-- A cue 3D at the actor's body.
+local function playAt(cue: string, model: Model)
+	AudioPlayer.play(cue, { parent = rootOf(model) })
+end
+
 local function onAbility(model: Model)
 	local function get(name: string): any
 		return model:GetAttribute(name)
@@ -98,13 +104,21 @@ local function onAbility(model: Model)
 			if beat.guard and get(beat.guard) ~= guardValue then
 				return -- the state that beat belonged to ended early (a broken collapse)
 			end
-			AudioPlayer.play(beat.cue, { parent = rootOf(model) })
+			playAt(beat.cue, model)
 		end
 		if beat.delay <= 0 then
 			fire()
 		else
 			task.delay(beat.delay, fire)
 		end
+	end
+end
+
+-- A Stone Drop stamp (sdDive, sdLand) changed: its beat plays at the Gargoyle.
+local function onStone(model: Model, attribute: string)
+	local cue = MonsterAudioCues.stoneBeat(attribute, model:GetAttribute(attribute))
+	if cue and model.Parent then
+		playAt(cue, model)
 	end
 end
 
@@ -145,6 +159,13 @@ local function watchActor(instance: Instance)
 		-- Deferred: the other stamps of the same step (pwStart, phEnd, collEnd) are in by then.
 		model:GetAttributeChangedSignal("abAt"):Connect(function()
 			task.defer(onAbility, model)
+		end),
+		-- A Gargoyle's Stone Drop: the dive and the landing are stamped when they happen.
+		model:GetAttributeChangedSignal("sdDive"):Connect(function()
+			onStone(model, "sdDive")
+		end),
+		model:GetAttributeChangedSignal("sdLand"):Connect(function()
+			onStone(model, "sdLand")
 		end),
 		model:GetAttributeChangedSignal("gsFired"):Connect(function()
 			lastGust[model] = os.clock()
