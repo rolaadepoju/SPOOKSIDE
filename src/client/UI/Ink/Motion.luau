@@ -242,6 +242,41 @@ function Motion.count(
 	tween:Play()
 end
 
+-- Entrances still running: the tweens and the rest pose they head for. Every entrance that moves
+-- an object to a rest Position it captured registers here, so a re-layout can settle it
+-- (Motion.settle / settleWithin) instead of the entrance carrying the object back to a stale pose.
+type Intro = { tweens: { Tween }, rest: UDim2, lean: number }
+local intros: { [GuiObject]: Intro } = setmetatable({}, { __mode = "k" }) :: any
+
+local function hold(object: GuiObject, intro: Intro, tween: Tween)
+	table.insert(intro.tweens, tween)
+	tween.Completed:Once(function()
+		if intros[object] == intro then
+			intros[object] = nil
+		end
+	end)
+end
+
+local function track(object: GuiObject, rest: UDim2, lean: number, tweens: { Tween })
+	local intro: Intro = { tweens = {}, rest = rest, lean = lean }
+	intros[object] = intro
+	for _, tween in tweens do
+		hold(object, intro, tween)
+	end
+end
+
+-- An entrance that starts moving later (after a delay): registered now, so a re-layout before it
+-- starts settles it too. `live` says whether it may still move (false once settled).
+local function begin(object: GuiObject, rest: UDim2, lean: number): Intro
+	local intro: Intro = { tweens = {}, rest = rest, lean = lean }
+	intros[object] = intro
+	return intro
+end
+
+local function live(object: GuiObject, intro: Intro): boolean
+	return intros[object] == intro
+end
+
 -- Slides in from an edge offset (toasts, panels, reward tiles); Reduced Motion: appears in place
 -- (callers fade it). `object` must start at its resting Position.
 function Motion.enter(object: GuiObject, from: Vector2, seconds: number?)
@@ -250,7 +285,11 @@ function Motion.enter(object: GuiObject, from: Vector2, seconds: number?)
 	end
 	local rest = object.Position
 	object.Position = rest + UDim2.fromOffset(from.X, from.Y)
-	Motion.tween(object, seconds or M.panelIn, { Position = rest }, Enum.EasingStyle.Quint)
+	local move =
+		Motion.tween(object, seconds or M.panelIn, { Position = rest }, Enum.EasingStyle.Quint)
+	if move then
+		track(object, rest, object.Rotation, { move })
+	end
 end
 
 -- Material profiles (the motion vocabulary): each material moves its own way, never one shared
@@ -292,17 +331,33 @@ function Motion.paperSettle(object: GuiObject, lean: number, delay: number?, aft
 		return
 	end
 	object.Visible = false
+	local intro = begin(object, rest, lean)
 	task.delay(delay or 0, function()
 		if not object.Parent then
+			return
+		end
+		if not live(object, intro) then
+			-- A re-layout placed it meanwhile: land there, never at the stale rest pose.
+			object.Rotation = lean
+			object.Visible = true
+			if after then
+				after()
+			end
 			return
 		end
 		object.Position = rest - UDim2.fromOffset(0, 46)
 		object.Rotation = lean - 9
 		object.Visible = true
-		TweenService:Create(object, info(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-			Position = rest,
-			Rotation = lean + 3,
-		}):Play()
+		local drop = TweenService:Create(
+			object,
+			info(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+			{
+				Position = rest,
+				Rotation = lean + 3,
+			}
+		)
+		hold(object, intro, drop)
+		drop:Play()
 		task.delay(0.22, function()
 			TweenService:Create(object, info(0.26, Enum.EasingStyle.Sine), { Rotation = lean })
 				:Play()
@@ -324,23 +379,37 @@ function Motion.woodHeavy(object: GuiObject, delay: number?, after: (() -> ())?,
 		return
 	end
 	object.Visible = false
+	local intro = begin(object, rest, object.Rotation)
 	task.delay(delay or 0, function()
 		if not object.Parent then
 			return
 		end
+		if not live(object, intro) then
+			object.Visible = true -- settled by a re-layout: it stays where that put it
+			if after then
+				after()
+			end
+			return
+		end
 		object.Position = rest + UDim2.fromOffset(0, rise or 70)
 		object.Visible = true
-		TweenService:Create(
+		local lift = TweenService:Create(
 			object,
 			info(0.34, Enum.EasingStyle.Quart),
 			{ Position = rest - UDim2.fromOffset(0, 5) }
-		):Play()
+		)
+		table.insert(intro.tweens, lift) -- still registered until the knock lands
+		lift:Play()
 		task.delay(0.34, function()
-			TweenService
-				:Create(object, info(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-					Position = rest,
-				})
-				:Play()
+			if live(object, intro) then
+				local knock = TweenService:Create(
+					object,
+					info(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+					{ Position = rest }
+				)
+				hold(object, intro, knock)
+				knock:Play()
+			end
 			if after then
 				after()
 			end
@@ -441,15 +510,23 @@ function Motion.ghostGlide(object: GuiObject, from: Vector2, delay: number?)
 		return
 	end
 	object.Visible = false
+	local intro = begin(object, rest, object.Rotation)
 	task.delay(delay or 0, function()
 		if not object.Parent then
 			return
 		end
-		object.Position = rest + UDim2.fromOffset(from.X, from.Y)
 		object.Visible = true
-		TweenService:Create(object, info(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
-			Position = rest,
-		}):Play()
+		if not live(object, intro) then
+			return -- settled by a re-layout: it stays where that put it
+		end
+		object.Position = rest + UDim2.fromOffset(from.X, from.Y)
+		local glide = TweenService:Create(
+			object,
+			info(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+			{ Position = rest }
+		)
+		hold(object, intro, glide)
+		glide:Play()
 	end)
 end
 
@@ -532,22 +609,6 @@ local function inkWipe(object: GuiObject, reveal: boolean, seconds: number, done
 		end
 	end)
 	tween:Play()
-end
-
--- Panels still running their entrance: the tweens and the rest pose they head for.
-type Intro = { tweens: { Tween }, rest: UDim2, lean: number }
-local intros: { [GuiObject]: Intro } = setmetatable({}, { __mode = "k" }) :: any
-
-local function track(object: GuiObject, rest: UDim2, lean: number, tweens: { Tween })
-	local intro: Intro = { tweens = tweens, rest = rest, lean = lean }
-	intros[object] = intro
-	for _, tween in tweens do
-		tween.Completed:Once(function()
-			if intros[object] == intro then
-				intros[object] = nil
-			end
-		end)
-	end
 end
 
 -- Ends a running entrance at once, at its rest pose. A layout that re-places a panel calls this
