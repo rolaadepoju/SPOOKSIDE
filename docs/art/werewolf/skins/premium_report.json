@@ -1,0 +1,99 @@
+{
+  "monster": "Werewolf",
+  "skin": "Lamplit Detective",
+  "accessory": "Tweed capelet with velvet stand collar and brass magnifier pendant",
+  "accessory_triangles": 298,
+  "accessory_bones": [
+    "UpperTorso",
+    "Head"
+  ],
+  "mesh_hash_default": "0726b8cf5942e6c2",
+  "mesh_hash_skin": "0726b8cf5942e6c2",
+  "mesh_unchanged": true,
+  "default_color": "art/textures/werewolf/default/SS_Werewolf_Default_Color.png",
+  "default_roughness": "art/textures/werewolf/default/SS_Werewolf_Default_Roughness.png",
+  "closeup_angle": -35,
+  "closeup_dist": 2.6,
+  "anchors": [
+    [
+      "#624B3B",
+      "#4A4541"
+    ],
+    [
+      "#78573F",
+      "#625B53"
+    ],
+    [
+      "#3E2F26",
+      "#2B2825"
+    ],
+    [
+      "#211916",
+      "#12100F"
+    ],
+    [
+      "#877C6C",
+      "#7A736A"
+    ],
+    [
+      "#CCB99C",
+      "#C9C0AE"
+    ],
+    [
+      "#44434E",
+      "#5A4631"
+    ],
+    [
+      "#716E79",
+      "#7F6A4C"
+    ],
+    [
+      "#3E3C44",
+      "#2E2418"
+    ],
+    [
+      "#673E35",
+      "#4A3426"
+    ],
+    [
+      "#501D1D",
+      "#3E232B"
+    ],
+    [
+      "#722C2C",
+      "#51303A"
+    ]
+  ],
+  "bands": [
+    [
+      "brass",
+      "#6A5230",
+      "#D2B574",
+      0.34
+    ],
+    [
+      "glass",
+      "#3F5E66",
+      "#B7D3D4",
+      0.07
+    ],
+    [
+      "leather",
+      "#2B1D14",
+      "#5B432F",
+      0.42
+    ],
+    [
+      "velvet",
+      "#0E1D17",
+      "#22392F",
+      0.55
+    ],
+    [
+      "tweed",
+      "#1C362F",
+      "#1C362F",
+      0.95
+    ]
+  ]
+}

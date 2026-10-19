@@ -1,0 +1,127 @@
+{
+  "monster": "Mummy",
+  "skin": "Midnight Bellhop",
+  "accessory": "Pillbox stand collar with brass buttons and gilt cord",
+  "accessory_triangles": 504,
+  "accessory_bones": [
+    "UpperTorso",
+    "Head"
+  ],
+  "mesh_hash_default": "b51aff23751fa797",
+  "mesh_hash_skin": "b51aff23751fa797",
+  "mesh_unchanged": true,
+  "default_color": "art/textures/mummy/default/SS_Mummy_Default_Color.png",
+  "default_roughness": "art/textures/mummy/default/SS_Mummy_Default_Roughness.png",
+  "closeup_angle": 25,
+  "closeup_dist": 3.0,
+  "anchors": [
+    [
+      "#FEEAAF",
+      "#D9D3C0"
+    ],
+    [
+      "#EFD4A0",
+      "#C9C3B2"
+    ],
+    [
+      "#DDC290",
+      "#B7B3A6"
+    ],
+    [
+      "#C8AE7F",
+      "#A5A3A0"
+    ],
+    [
+      "#B49D76",
+      "#8C8E96"
+    ],
+    [
+      "#9D8E71",
+      "#767A88"
+    ],
+    [
+      "#DCB471",
+      "#3A4688"
+    ],
+    [
+      "#D4AA66",
+      "#323D7A"
+    ],
+    [
+      "#EEBB6B",
+      "#44519A"
+    ],
+    [
+      "#FCC875",
+      "#4E5BA6"
+    ],
+    [
+      "#C9A061",
+      "#2A3468"
+    ],
+    [
+      "#BB955A",
+      "#232C5A"
+    ],
+    [
+      "#AE8A54",
+      "#1E2650"
+    ],
+    [
+      "#9C7D4E",
+      "#1A2048"
+    ],
+    [
+      "#87623C",
+      "#151A38"
+    ],
+    [
+      "#8A714A",
+      "#171C3A"
+    ],
+    [
+      "#6A5135",
+      "#0E1226"
+    ],
+    [
+      "#46362A",
+      "#080A16"
+    ],
+    [
+      "#1F1913",
+      "#04050A"
+    ],
+    [
+      "#2E8480",
+      "#9A8244"
+    ],
+    [
+      "#226965",
+      "#6E5C30"
+    ],
+    [
+      "#211229",
+      "#10101A"
+    ]
+  ],
+  "bands": [
+    [
+      "navy",
+      "#0C1230",
+      "#2F3C78",
+      0.58
+    ],
+    [
+      "brass",
+      "#6A5230",
+      "#D2B574",
+      0.34
+    ],
+    [
+      "gilt",
+      "#6F5A2E",
+      "#C2A363",
+      0.46
+    ]
+  ]
+}

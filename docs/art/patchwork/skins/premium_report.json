@@ -1,0 +1,135 @@
+{
+  "monster": "Patchwork",
+  "skin": "Stormcoat",
+  "accessory": "Raised storm collar with chest strap and brass buckle",
+  "accessory_triangles": 520,
+  "accessory_bones": [
+    "UpperTorso",
+    "Head"
+  ],
+  "mesh_hash_default": "ab2a83bc12885ad8",
+  "mesh_hash_skin": "ab2a83bc12885ad8",
+  "mesh_unchanged": true,
+  "default_color": "art/textures/patchwork/default/SS_Patchwork_Default_Color.png",
+  "default_roughness": "art/textures/patchwork/default/SS_Patchwork_Default_Roughness.png",
+  "closeup_angle": 20,
+  "closeup_dist": 3.0,
+  "anchors": [
+    [
+      "#301A25",
+      "#222C35"
+    ],
+    [
+      "#261520",
+      "#1B232B"
+    ],
+    [
+      "#3B2029",
+      "#27323C"
+    ],
+    [
+      "#482831",
+      "#2E3A45"
+    ],
+    [
+      "#552F38",
+      "#364450"
+    ],
+    [
+      "#190D18",
+      "#0D1116"
+    ],
+    [
+      "#3F2216",
+      "#40413C"
+    ],
+    [
+      "#4D2B1B",
+      "#4A4B45"
+    ],
+    [
+      "#5D391F",
+      "#55564E"
+    ],
+    [
+      "#351C11",
+      "#32332F"
+    ],
+    [
+      "#2B150C",
+      "#242523"
+    ],
+    [
+      "#734B25",
+      "#5C5D53"
+    ],
+    [
+      "#8A5A29",
+      "#686960"
+    ],
+    [
+      "#A67237",
+      "#74756A"
+    ],
+    [
+      "#404947",
+      "#4C555D"
+    ],
+    [
+      "#2F3736",
+      "#363D44"
+    ],
+    [
+      "#16282B",
+      "#20262B"
+    ],
+    [
+      "#F6D3A0",
+      "#D3D0C4"
+    ],
+    [
+      "#D7BA93",
+      "#B9B7AC"
+    ],
+    [
+      "#B69873",
+      "#9D9B93"
+    ],
+    [
+      "#917C62",
+      "#84837D"
+    ],
+    [
+      "#776958",
+      "#6D6C67"
+    ],
+    [
+      "#5A564E",
+      "#667380"
+    ],
+    [
+      "#000000",
+      "#000000"
+    ]
+  ],
+  "bands": [
+    [
+      "slate",
+      "#2A343E",
+      "#6C7C8A",
+      0.24
+    ],
+    [
+      "brass",
+      "#6A5230",
+      "#D2B574",
+      0.34
+    ],
+    [
+      "oilcloth",
+      "#14181B",
+      "#434E52",
+      0.42
+    ]
+  ]
+}

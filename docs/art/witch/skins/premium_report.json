@@ -1,0 +1,99 @@
+{
+  "monster": "Witch",
+  "skin": "Candlewick Archivist",
+  "accessory": "Dripping-wax candle brooch and bound ledger",
+  "accessory_triangles": 104,
+  "accessory_bones": [
+    "UpperTorso",
+    "LowerTorso"
+  ],
+  "mesh_hash_default": "78828d686b54501c",
+  "mesh_hash_skin": "78828d686b54501c",
+  "mesh_unchanged": true,
+  "default_color": "art/textures/witch/default/SS_Witch_Default_Color.png",
+  "default_roughness": "art/textures/witch/default/SS_Witch_Default_Roughness.png",
+  "closeup_angle": 25,
+  "closeup_dist": 3.0,
+  "anchors": [
+    [
+      "#5C2C4E",
+      "#7A5A32"
+    ],
+    [
+      "#46203B",
+      "#5C4326"
+    ],
+    [
+      "#5F2E51",
+      "#82643A"
+    ],
+    [
+      "#425A5D",
+      "#2D3B35"
+    ],
+    [
+      "#364B4E",
+      "#232F2A"
+    ],
+    [
+      "#273B3F",
+      "#19221E"
+    ],
+    [
+      "#4C6467",
+      "#374A41"
+    ],
+    [
+      "#233436",
+      "#141C19"
+    ],
+    [
+      "#1B292B",
+      "#0E1412"
+    ],
+    [
+      "#3F5750",
+      "#3F5750"
+    ],
+    [
+      "#D2C9B5",
+      "#DCD1B6"
+    ],
+    [
+      "#A39C8C",
+      "#A89E88"
+    ]
+  ],
+  "bands": [
+    [
+      "brass",
+      "#6C5230",
+      "#D3B576",
+      0.3
+    ],
+    [
+      "wax",
+      "#BDB296",
+      "#F1E9D2",
+      0.28
+    ],
+    [
+      "flame",
+      "#C99A52",
+      "#F0D79A",
+      0.35
+    ],
+    [
+      "leather",
+      "#2A1B16",
+      "#5A4333",
+      0.4
+    ],
+    [
+      "pages",
+      "#B9AE92",
+      "#E6DDC4",
+      0.85
+    ]
+  ]
+}

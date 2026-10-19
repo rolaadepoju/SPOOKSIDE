@@ -1,0 +1,935 @@
+{
+	"_comment": "Upload manifest for the nine PREMIUM skins (149 Robux design target; Vampire already has Curtain Call). Import each FBX in Studio's 3D Importer under RolaWorks, upload the listed PNGs as Images, then assemble templates SS_<M>_Skin_Premium_FBX like docs/art/vampire/skins/README.md. No ids exist; never invent one. Do not upload from this branch without the owner. LaunchCatalog rows stay PLANNED until uploaded and seen in Studio.",
+	"status": "AUTHORED, NOT UPLOADED",
+	"generator": "node tools/skins/build-premium-docs.mjs --manifest",
+	"skins": [
+		{
+			"monster": "werewolf",
+			"skin": "Lamplit Detective",
+			"accessory": "Tweed capelet with velvet stand collar and brass magnifier pendant",
+			"catalogId": "werewolf_skin_premium",
+			"templateName": "SS_Werewolf_Skin_Premium_FBX",
+			"defaultTemplate": "SS_Werewolf_Default_FBX",
+			"robloxPrice": "149 Robux (design target; the Developer Product is NOT created, productId stays 0)",
+			"blend": "art/blender/monsters/werewolf/skins/SS_Werewolf_Skin_Premium.blend",
+			"fbx": {
+				"path": "art/export/werewolf/skins/premium/SS_Werewolf_Skin_Premium.fbx",
+				"sha256": "0f1b0e5a21dcf980f5f7a7f546c16fb26ab6589606b20898d242ef9a67a18eda",
+				"bytes": 420188
+			},
+			"import3d": {
+				"where": "Studio > Avatar > Import 3D, creator RolaWorks",
+				"settings": "Custom rig (existing skeleton), Scale Unit Stud x1, Front/Top (the FBX is already exported with axis -Z forward, Y up, global scale 0.01); Upload unchecked until the result is inspected",
+				"expectMeshParts": [
+					"SS_Werewolf_Default_Body",
+					"SS_Werewolf_Premium_Accessory",
+					"plus the default's eyes/face/glow mesh and the socket attachments"
+				],
+				"expectAccessoryTriangles": 298,
+				"expectTotalTriangles": 7928,
+				"expectAccessoryBones": [
+					"Head",
+					"UpperTorso"
+				]
+			},
+			"uploads": [
+				{
+					"file": "SS_Werewolf_Skin_Premium_Color.png",
+					"path": "art/textures/werewolf/skins/premium/SS_Werewolf_Skin_Premium_Color.png",
+					"role": "bodyColor",
+					"width": 1024,
+					"height": 1024,
+					"sha256": "b30ebf4f2c1861ff51636eae42b2f5a9c1dbe355bc9874120d070baeaadcbbd0",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Werewolf_Default_Body"
+				},
+				{
+					"file": "SS_Werewolf_Skin_Premium_Roughness.png",
+					"path": "art/textures/werewolf/skins/premium/SS_Werewolf_Skin_Premium_Roughness.png",
+					"role": "bodyRoughness",
+					"width": 512,
+					"height": 512,
+					"sha256": "8d16633eb7be85de4fa0691fa1e58f8ceff0f4a44066ce03327b2c5b5225fa3d",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Werewolf_Default_Body"
+				},
+				{
+					"file": "SS_Werewolf_Premium_Accessory_Color.png",
+					"path": "art/textures/werewolf/skins/premium/SS_Werewolf_Premium_Accessory_Color.png",
+					"role": "accessoryColor",
+					"width": 256,
+					"height": 256,
+					"sha256": "ce4338f12cb4fa71b99fd83888ee43279355317cf70e06fe493099ac059c5a42",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Werewolf_Premium_Accessory"
+				},
+				{
+					"file": "SS_Werewolf_Premium_Accessory_Roughness.png",
+					"path": "art/textures/werewolf/skins/premium/SS_Werewolf_Premium_Accessory_Roughness.png",
+					"role": "accessoryRoughness",
+					"width": 128,
+					"height": 128,
+					"sha256": "8ae8080e6ff1195ed9997f5f72d79fe1db1973b172ec96abf2f8b26f667d695e",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Werewolf_Premium_Accessory"
+				}
+			],
+			"meshUploads": [
+				{
+					"what": "SS_Werewolf_Default_Body mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the body MeshPart (identical to the default body mesh: the default's existing MeshId may be reused if the importer output is byte identical, otherwise use the new one)"
+				},
+				{
+					"what": "SS_Werewolf_Premium_Accessory mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the accessory MeshPart"
+				}
+			],
+			"validation": {
+				"triangles": 7928,
+				"materials": 3,
+				"validatorCarryGap": 2.41,
+				"accessoryTriangles": 298,
+				"accessoryBones": [
+					"Head",
+					"UpperTorso"
+				],
+				"maxInfluences": 2,
+				"accessoryWorstCarryGap": 2.17,
+				"allMeshesWorstCarryGap": 0.63,
+				"bodyIdentical": true,
+				"validatorResultPremium": "FAIL (see premium_validation.txt)",
+				"validatorResultDefault": "FAIL (pre-existing, same codes)"
+			},
+			"docs": "docs/art/werewolf/skins/PREMIUM_README.md"
+		},
+		{
+			"monster": "witch",
+			"skin": "Candlewick Archivist",
+			"accessory": "Dripping-wax candle brooch and bound ledger",
+			"catalogId": "witch_skin_premium",
+			"templateName": "SS_Witch_Skin_Premium_FBX",
+			"defaultTemplate": "SS_Witch_Default_FBX",
+			"robloxPrice": "149 Robux (design target; the Developer Product is NOT created, productId stays 0)",
+			"blend": "art/blender/monsters/witch/skins/SS_Witch_Skin_Premium.blend",
+			"fbx": {
+				"path": "art/export/witch/skins/premium/SS_Witch_Skin_Premium.fbx",
+				"sha256": "0bf614fc050ac46f1e2d8e9d92cc9ed9ec265e3dd77e0f6045c552ab2da4b4eb",
+				"bytes": 393340
+			},
+			"import3d": {
+				"where": "Studio > Avatar > Import 3D, creator RolaWorks",
+				"settings": "Custom rig (existing skeleton), Scale Unit Stud x1, Front/Top (the FBX is already exported with axis -Z forward, Y up, global scale 0.01); Upload unchecked until the result is inspected",
+				"expectMeshParts": [
+					"SS_Witch_Default_Body",
+					"SS_Witch_Premium_Accessory",
+					"plus the default's eyes/face/glow mesh and the socket attachments"
+				],
+				"expectAccessoryTriangles": 104,
+				"expectTotalTriangles": 7901,
+				"expectAccessoryBones": [
+					"LowerTorso",
+					"UpperTorso"
+				]
+			},
+			"uploads": [
+				{
+					"file": "SS_Witch_Skin_Premium_Color.png",
+					"path": "art/textures/witch/skins/premium/SS_Witch_Skin_Premium_Color.png",
+					"role": "bodyColor",
+					"width": 1024,
+					"height": 1024,
+					"sha256": "cb3e91ef5adcdabe3e697a66263c78718ae7a2912990103c54c4390110d52fe4",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Witch_Default_Body"
+				},
+				{
+					"file": "SS_Witch_Skin_Premium_Roughness.png",
+					"path": "art/textures/witch/skins/premium/SS_Witch_Skin_Premium_Roughness.png",
+					"role": "bodyRoughness",
+					"width": 512,
+					"height": 512,
+					"sha256": "9cb27450f07cd431629faf87b7200b70d0c95f285aee4cc7ea724f70f6a8dc16",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Witch_Default_Body"
+				},
+				{
+					"file": "SS_Witch_Premium_Accessory_Color.png",
+					"path": "art/textures/witch/skins/premium/SS_Witch_Premium_Accessory_Color.png",
+					"role": "accessoryColor",
+					"width": 256,
+					"height": 256,
+					"sha256": "3f34e0b14759a6029fb81e6c20c89650a3a78273f11c57a477fb614d0d895d27",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Witch_Premium_Accessory"
+				},
+				{
+					"file": "SS_Witch_Premium_Accessory_Roughness.png",
+					"path": "art/textures/witch/skins/premium/SS_Witch_Premium_Accessory_Roughness.png",
+					"role": "accessoryRoughness",
+					"width": 128,
+					"height": 128,
+					"sha256": "254825ecca47ab8f32a1c3e4cf4fe6b0f8151c5e251b0412e3a08590598a3596",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Witch_Premium_Accessory"
+				}
+			],
+			"meshUploads": [
+				{
+					"what": "SS_Witch_Default_Body mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the body MeshPart (identical to the default body mesh: the default's existing MeshId may be reused if the importer output is byte identical, otherwise use the new one)"
+				},
+				{
+					"what": "SS_Witch_Premium_Accessory mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the accessory MeshPart"
+				}
+			],
+			"validation": {
+				"triangles": 7901,
+				"materials": 3,
+				"validatorCarryGap": 1.74,
+				"accessoryTriangles": 104,
+				"accessoryBones": [
+					"LowerTorso",
+					"UpperTorso"
+				],
+				"maxInfluences": 2,
+				"accessoryWorstCarryGap": 4.29,
+				"allMeshesWorstCarryGap": 0.43,
+				"bodyIdentical": true,
+				"validatorResultPremium": "PASS",
+				"validatorResultDefault": "PASS"
+			},
+			"docs": "docs/art/witch/skins/PREMIUM_README.md"
+		},
+		{
+			"monster": "ghost",
+			"skin": "Bottled Moonlight",
+			"accessory": "Large moon-bottle lantern charm on a cord loop",
+			"catalogId": "ghost_skin_premium",
+			"templateName": "SS_Ghost_Skin_Premium_FBX",
+			"defaultTemplate": "SS_Ghost_Default_FBX",
+			"robloxPrice": "149 Robux (design target; the Developer Product is NOT created, productId stays 0)",
+			"blend": "art/blender/monsters/ghost/skins/SS_Ghost_Skin_Premium.blend",
+			"fbx": {
+				"path": "art/export/ghost/skins/premium/SS_Ghost_Skin_Premium.fbx",
+				"sha256": "b70bab9f13509ca0ba31029143858478c30022922f43fd78b37ccaa8a180c78c",
+				"bytes": 373980
+			},
+			"import3d": {
+				"where": "Studio > Avatar > Import 3D, creator RolaWorks",
+				"settings": "Custom rig (existing skeleton), Scale Unit Stud x1, Front/Top (the FBX is already exported with axis -Z forward, Y up, global scale 0.01); Upload unchecked until the result is inspected",
+				"expectMeshParts": [
+					"SS_Ghost_Default_Body",
+					"SS_Ghost_Default_Face",
+					"SS_Ghost_Premium_Accessory",
+					"plus the default's eyes/face/glow mesh and the socket attachments"
+				],
+				"expectAccessoryTriangles": 224,
+				"expectTotalTriangles": 7940,
+				"expectAccessoryBones": [
+					"Head",
+					"UpperTorso"
+				]
+			},
+			"uploads": [
+				{
+					"file": "SS_Ghost_Skin_Premium_Color.png",
+					"path": "art/textures/ghost/skins/premium/SS_Ghost_Skin_Premium_Color.png",
+					"role": "bodyColor",
+					"width": 1024,
+					"height": 1024,
+					"sha256": "2c37bbc78bec8a8e83e9dcee8d99f16df2286b3d56e8081fcc57065088a0f09a",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Ghost_Default_Body"
+				},
+				{
+					"file": "SS_Ghost_Skin_Premium_Roughness.png",
+					"path": "art/textures/ghost/skins/premium/SS_Ghost_Skin_Premium_Roughness.png",
+					"role": "bodyRoughness",
+					"width": 512,
+					"height": 512,
+					"sha256": "5537f62945267748a6b8901c4dd1506c728d831d0ef0fb800a46aa75bfebc407",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Ghost_Default_Body"
+				},
+				{
+					"file": "SS_Ghost_Premium_Accessory_Color.png",
+					"path": "art/textures/ghost/skins/premium/SS_Ghost_Premium_Accessory_Color.png",
+					"role": "accessoryColor",
+					"width": 256,
+					"height": 256,
+					"sha256": "80eede38a940efb09e2141c660df871839f35bc345129379c71032376dfdd2d6",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Ghost_Premium_Accessory"
+				},
+				{
+					"file": "SS_Ghost_Premium_Accessory_Roughness.png",
+					"path": "art/textures/ghost/skins/premium/SS_Ghost_Premium_Accessory_Roughness.png",
+					"role": "accessoryRoughness",
+					"width": 128,
+					"height": 128,
+					"sha256": "e13219376dcd696444b16b559328b7e2fc646c14e82efbe0e966967c1b48025b",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Ghost_Premium_Accessory"
+				}
+			],
+			"meshUploads": [
+				{
+					"what": "SS_Ghost_Default_Body mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the body MeshPart (identical to the default body mesh: the default's existing MeshId may be reused if the importer output is byte identical, otherwise use the new one)"
+				},
+				{
+					"what": "SS_Ghost_Premium_Accessory mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the accessory MeshPart"
+				}
+			],
+			"validation": {
+				"triangles": 7940,
+				"materials": 3,
+				"validatorCarryGap": 1.52,
+				"accessoryTriangles": 224,
+				"accessoryBones": [
+					"Head",
+					"UpperTorso"
+				],
+				"maxInfluences": 2,
+				"accessoryWorstCarryGap": 3.58,
+				"allMeshesWorstCarryGap": 1.52,
+				"bodyIdentical": true,
+				"validatorResultPremium": "FAIL (see premium_validation.txt)",
+				"validatorResultDefault": "FAIL (pre-existing, same codes)"
+			},
+			"docs": "docs/art/ghost/skins/PREMIUM_README.md"
+		},
+		{
+			"monster": "skeleton",
+			"skin": "Crooked Clockwork Curator",
+			"accessory": "Brass gear monocle and swag-chain pocket watch",
+			"catalogId": "skeleton_skin_premium",
+			"templateName": "SS_Skeleton_Skin_Premium_FBX",
+			"defaultTemplate": "SS_Skeleton_Default_FBX",
+			"robloxPrice": "149 Robux (design target; the Developer Product is NOT created, productId stays 0)",
+			"blend": "art/blender/monsters/skeleton/skins/SS_Skeleton_Skin_Premium.blend",
+			"fbx": {
+				"path": "art/export/skeleton/skins/premium/SS_Skeleton_Skin_Premium.fbx",
+				"sha256": "f9a2066f73d296f2595ae98e7cc2dc2eec1fb3e00a91c22f94dbf27212838c71",
+				"bytes": 335164
+			},
+			"import3d": {
+				"where": "Studio > Avatar > Import 3D, creator RolaWorks",
+				"settings": "Custom rig (existing skeleton), Scale Unit Stud x1, Front/Top (the FBX is already exported with axis -Z forward, Y up, global scale 0.01); Upload unchecked until the result is inspected",
+				"expectMeshParts": [
+					"SS_Skeleton_Default_Body",
+					"SS_Skeleton_Premium_Accessory",
+					"plus the default's eyes/face/glow mesh and the socket attachments"
+				],
+				"expectAccessoryTriangles": 526,
+				"expectTotalTriangles": 7756,
+				"expectAccessoryBones": [
+					"Head",
+					"UpperTorso"
+				]
+			},
+			"uploads": [
+				{
+					"file": "SS_Skeleton_Skin_Premium_Color.png",
+					"path": "art/textures/skeleton/skins/premium/SS_Skeleton_Skin_Premium_Color.png",
+					"role": "bodyColor",
+					"width": 1024,
+					"height": 1024,
+					"sha256": "9a5c263eaf7c8dd22f27b373f8147e6bc8b14c593a2dd870dae7a10aa9304736",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Skeleton_Default_Body"
+				},
+				{
+					"file": "SS_Skeleton_Skin_Premium_Roughness.png",
+					"path": "art/textures/skeleton/skins/premium/SS_Skeleton_Skin_Premium_Roughness.png",
+					"role": "bodyRoughness",
+					"width": 512,
+					"height": 512,
+					"sha256": "6ef7e391d1fb7022e0e29dbbfe8250f93d6f1c0b1103ea5d8f4b69b4f75fa85b",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Skeleton_Default_Body"
+				},
+				{
+					"file": "SS_Skeleton_Premium_Accessory_Color.png",
+					"path": "art/textures/skeleton/skins/premium/SS_Skeleton_Premium_Accessory_Color.png",
+					"role": "accessoryColor",
+					"width": 256,
+					"height": 256,
+					"sha256": "3dba6c36f66452bee2df124b69966b063fe4e722c2194a7c5ab254e692f1c2fd",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Skeleton_Premium_Accessory"
+				},
+				{
+					"file": "SS_Skeleton_Premium_Accessory_Roughness.png",
+					"path": "art/textures/skeleton/skins/premium/SS_Skeleton_Premium_Accessory_Roughness.png",
+					"role": "accessoryRoughness",
+					"width": 128,
+					"height": 128,
+					"sha256": "097ee39051711156e4f7728a06ef5144146a61d13482a52ffcd36190c660ae3d",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Skeleton_Premium_Accessory"
+				}
+			],
+			"meshUploads": [
+				{
+					"what": "SS_Skeleton_Default_Body mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the body MeshPart (identical to the default body mesh: the default's existing MeshId may be reused if the importer output is byte identical, otherwise use the new one)"
+				},
+				{
+					"what": "SS_Skeleton_Premium_Accessory mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the accessory MeshPart"
+				}
+			],
+			"validation": {
+				"triangles": 7756,
+				"materials": 3,
+				"validatorCarryGap": 1.54,
+				"accessoryTriangles": 526,
+				"accessoryBones": [
+					"Head",
+					"UpperTorso"
+				],
+				"maxInfluences": 2,
+				"accessoryWorstCarryGap": 1.18,
+				"allMeshesWorstCarryGap": 1.18,
+				"bodyIdentical": true,
+				"validatorResultPremium": "PASS",
+				"validatorResultDefault": "PASS"
+			},
+			"docs": "docs/art/skeleton/skins/PREMIUM_README.md"
+		},
+		{
+			"monster": "mummy",
+			"skin": "Midnight Bellhop",
+			"accessory": "Pillbox stand collar with brass buttons and gilt cord",
+			"catalogId": "mummy_skin_premium",
+			"templateName": "SS_Mummy_Skin_Premium_FBX",
+			"defaultTemplate": "SS_Mummy_Default_FBX",
+			"robloxPrice": "149 Robux (design target; the Developer Product is NOT created, productId stays 0)",
+			"blend": "art/blender/monsters/mummy/skins/SS_Mummy_Skin_Premium.blend",
+			"fbx": {
+				"path": "art/export/mummy/skins/premium/SS_Mummy_Skin_Premium.fbx",
+				"sha256": "c7cda38af23cfa931de1fecc2412f20f47ce0778961ba1712160075d2b614c8f",
+				"bytes": 345132
+			},
+			"import3d": {
+				"where": "Studio > Avatar > Import 3D, creator RolaWorks",
+				"settings": "Custom rig (existing skeleton), Scale Unit Stud x1, Front/Top (the FBX is already exported with axis -Z forward, Y up, global scale 0.01); Upload unchecked until the result is inspected",
+				"expectMeshParts": [
+					"SS_Mummy_Default_Body",
+					"SS_Mummy_Premium_Accessory",
+					"plus the default's eyes/face/glow mesh and the socket attachments"
+				],
+				"expectAccessoryTriangles": 504,
+				"expectTotalTriangles": 6920,
+				"expectAccessoryBones": [
+					"Head",
+					"UpperTorso"
+				]
+			},
+			"uploads": [
+				{
+					"file": "SS_Mummy_Skin_Premium_Color.png",
+					"path": "art/textures/mummy/skins/premium/SS_Mummy_Skin_Premium_Color.png",
+					"role": "bodyColor",
+					"width": 1024,
+					"height": 1024,
+					"sha256": "e4bc8f01e033a786f5c16498598fca1aff1218e05d672bc8833f7b325fc8cc8e",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Mummy_Default_Body"
+				},
+				{
+					"file": "SS_Mummy_Skin_Premium_Roughness.png",
+					"path": "art/textures/mummy/skins/premium/SS_Mummy_Skin_Premium_Roughness.png",
+					"role": "bodyRoughness",
+					"width": 512,
+					"height": 512,
+					"sha256": "e518c96f2fc5da64a062237f93dc75b483ad81afbf0b2f65c22ddcd7d1cece6f",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Mummy_Default_Body"
+				},
+				{
+					"file": "SS_Mummy_Premium_Accessory_Color.png",
+					"path": "art/textures/mummy/skins/premium/SS_Mummy_Premium_Accessory_Color.png",
+					"role": "accessoryColor",
+					"width": 256,
+					"height": 256,
+					"sha256": "4aa219b2870efc0644a8a02c25957233e2dd909f8afd3fece9d7b0358c07f6e6",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Mummy_Premium_Accessory"
+				},
+				{
+					"file": "SS_Mummy_Premium_Accessory_Roughness.png",
+					"path": "art/textures/mummy/skins/premium/SS_Mummy_Premium_Accessory_Roughness.png",
+					"role": "accessoryRoughness",
+					"width": 128,
+					"height": 128,
+					"sha256": "21a8a7d8a36ee4a8e59f87c99b3f7243b38ea1c784036293618b44e30f937efc",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Mummy_Premium_Accessory"
+				}
+			],
+			"meshUploads": [
+				{
+					"what": "SS_Mummy_Default_Body mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the body MeshPart (identical to the default body mesh: the default's existing MeshId may be reused if the importer output is byte identical, otherwise use the new one)"
+				},
+				{
+					"what": "SS_Mummy_Premium_Accessory mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the accessory MeshPart"
+				}
+			],
+			"validation": {
+				"triangles": 6920,
+				"materials": 3,
+				"validatorCarryGap": 1.19,
+				"accessoryTriangles": 504,
+				"accessoryBones": [
+					"Head",
+					"UpperTorso"
+				],
+				"maxInfluences": 2,
+				"accessoryWorstCarryGap": 2.99,
+				"allMeshesWorstCarryGap": 1.18,
+				"bodyIdentical": true,
+				"validatorResultPremium": "PASS",
+				"validatorResultDefault": "PASS"
+			},
+			"docs": "docs/art/mummy/skins/PREMIUM_README.md"
+		},
+		{
+			"monster": "patchwork",
+			"skin": "Stormcoat",
+			"accessory": "Raised storm collar with chest strap and brass buckle",
+			"catalogId": "patchwork_skin_premium",
+			"templateName": "SS_Patchwork_Skin_Premium_FBX",
+			"defaultTemplate": "SS_Patchwork_Default_FBX",
+			"robloxPrice": "149 Robux (design target; the Developer Product is NOT created, productId stays 0)",
+			"blend": "art/blender/monsters/patchwork/skins/SS_Patchwork_Skin_Premium.blend",
+			"fbx": {
+				"path": "art/export/patchwork/skins/premium/SS_Patchwork_Skin_Premium.fbx",
+				"sha256": "282afee211544c9e885cd0aab8dde4ae5e0ede0d0fd0e3676a39d64ffde26151",
+				"bytes": 332780
+			},
+			"import3d": {
+				"where": "Studio > Avatar > Import 3D, creator RolaWorks",
+				"settings": "Custom rig (existing skeleton), Scale Unit Stud x1, Front/Top (the FBX is already exported with axis -Z forward, Y up, global scale 0.01); Upload unchecked until the result is inspected",
+				"expectMeshParts": [
+					"SS_Patchwork_Default_Body",
+					"SS_Patchwork_Premium_Accessory",
+					"plus the default's eyes/face/glow mesh and the socket attachments"
+				],
+				"expectAccessoryTriangles": 520,
+				"expectTotalTriangles": 6706,
+				"expectAccessoryBones": [
+					"Head",
+					"UpperTorso"
+				]
+			},
+			"uploads": [
+				{
+					"file": "SS_Patchwork_Skin_Premium_Color.png",
+					"path": "art/textures/patchwork/skins/premium/SS_Patchwork_Skin_Premium_Color.png",
+					"role": "bodyColor",
+					"width": 1024,
+					"height": 1024,
+					"sha256": "6d4b2c455a9d43d38ae5d912b1f33a4fd3348fb2be8d33626c689cb3dde382e9",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Patchwork_Default_Body"
+				},
+				{
+					"file": "SS_Patchwork_Skin_Premium_Roughness.png",
+					"path": "art/textures/patchwork/skins/premium/SS_Patchwork_Skin_Premium_Roughness.png",
+					"role": "bodyRoughness",
+					"width": 512,
+					"height": 512,
+					"sha256": "757a602e7f57998d37143db543fb5b9e0ba9068ff8b002b3d96e81869c24ce7e",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Patchwork_Default_Body"
+				},
+				{
+					"file": "SS_Patchwork_Premium_Accessory_Color.png",
+					"path": "art/textures/patchwork/skins/premium/SS_Patchwork_Premium_Accessory_Color.png",
+					"role": "accessoryColor",
+					"width": 256,
+					"height": 256,
+					"sha256": "5a075a9adcb303d09a9151b9a4dfe019de2199f2c50920e81de3a120caffc46f",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Patchwork_Premium_Accessory"
+				},
+				{
+					"file": "SS_Patchwork_Premium_Accessory_Roughness.png",
+					"path": "art/textures/patchwork/skins/premium/SS_Patchwork_Premium_Accessory_Roughness.png",
+					"role": "accessoryRoughness",
+					"width": 128,
+					"height": 128,
+					"sha256": "0dcff5d996a489577b2914b64e9f126ceb43d4efdea54e7b628d3e98f0723fba",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Patchwork_Premium_Accessory"
+				}
+			],
+			"meshUploads": [
+				{
+					"what": "SS_Patchwork_Default_Body mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the body MeshPart (identical to the default body mesh: the default's existing MeshId may be reused if the importer output is byte identical, otherwise use the new one)"
+				},
+				{
+					"what": "SS_Patchwork_Premium_Accessory mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the accessory MeshPart"
+				}
+			],
+			"validation": {
+				"triangles": 6706,
+				"materials": 3,
+				"validatorCarryGap": 1.33,
+				"accessoryTriangles": 520,
+				"accessoryBones": [
+					"Head",
+					"UpperTorso"
+				],
+				"maxInfluences": 2,
+				"accessoryWorstCarryGap": 2.41,
+				"allMeshesWorstCarryGap": -0.12,
+				"bodyIdentical": true,
+				"validatorResultPremium": "PASS",
+				"validatorResultDefault": "PASS"
+			},
+			"docs": "docs/art/patchwork/skins/PREMIUM_README.md"
+		},
+		{
+			"monster": "scarecrow",
+			"skin": "Harvest Host",
+			"accessory": "Satin sash with pressed-leaf rosette and swallow-tail knot",
+			"catalogId": "scarecrow_skin_premium",
+			"templateName": "SS_Scarecrow_Skin_Premium_FBX",
+			"defaultTemplate": "SS_Scarecrow_Default_FBX",
+			"robloxPrice": "149 Robux (design target; the Developer Product is NOT created, productId stays 0)",
+			"blend": "art/blender/monsters/scarecrow/skins/SS_Scarecrow_Skin_Premium.blend",
+			"fbx": {
+				"path": "art/export/scarecrow/skins/premium/SS_Scarecrow_Skin_Premium.fbx",
+				"sha256": "197bb85d76ab3326b9441c46848bff877fc913507abea4d86dfa5cfe2d538197",
+				"bytes": 361308
+			},
+			"import3d": {
+				"where": "Studio > Avatar > Import 3D, creator RolaWorks",
+				"settings": "Custom rig (existing skeleton), Scale Unit Stud x1, Front/Top (the FBX is already exported with axis -Z forward, Y up, global scale 0.01); Upload unchecked until the result is inspected",
+				"expectMeshParts": [
+					"SS_Scarecrow_Default_Body",
+					"SS_Scarecrow_Premium_Accessory",
+					"plus the default's eyes/face/glow mesh and the socket attachments"
+				],
+				"expectAccessoryTriangles": 592,
+				"expectTotalTriangles": 7002,
+				"expectAccessoryBones": [
+					"LowerTorso",
+					"UpperTorso"
+				]
+			},
+			"uploads": [
+				{
+					"file": "SS_Scarecrow_Skin_Premium_Color.png",
+					"path": "art/textures/scarecrow/skins/premium/SS_Scarecrow_Skin_Premium_Color.png",
+					"role": "bodyColor",
+					"width": 1024,
+					"height": 1024,
+					"sha256": "053225fccfc44ad829125b1443fbc4a7ffa6469095047b57c5af5993b90dc2ee",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Scarecrow_Default_Body"
+				},
+				{
+					"file": "SS_Scarecrow_Skin_Premium_Roughness.png",
+					"path": "art/textures/scarecrow/skins/premium/SS_Scarecrow_Skin_Premium_Roughness.png",
+					"role": "bodyRoughness",
+					"width": 512,
+					"height": 512,
+					"sha256": "eb744483b9f2946c1f081db84c872d73579dec2d7c5492dc4fcdf0059d6130b7",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Scarecrow_Default_Body"
+				},
+				{
+					"file": "SS_Scarecrow_Premium_Accessory_Color.png",
+					"path": "art/textures/scarecrow/skins/premium/SS_Scarecrow_Premium_Accessory_Color.png",
+					"role": "accessoryColor",
+					"width": 256,
+					"height": 256,
+					"sha256": "6c0c47c4f8983f96930fd0975cbd9eef167fe0c9bcbe1cd2b37c120282c4aae1",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Scarecrow_Premium_Accessory"
+				},
+				{
+					"file": "SS_Scarecrow_Premium_Accessory_Roughness.png",
+					"path": "art/textures/scarecrow/skins/premium/SS_Scarecrow_Premium_Accessory_Roughness.png",
+					"role": "accessoryRoughness",
+					"width": 128,
+					"height": 128,
+					"sha256": "61b5bdc4070a3de55175dd3334b43cc746b91494a117bc268ca8720a7d9c7c1f",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Scarecrow_Premium_Accessory"
+				}
+			],
+			"meshUploads": [
+				{
+					"what": "SS_Scarecrow_Default_Body mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the body MeshPart (identical to the default body mesh: the default's existing MeshId may be reused if the importer output is byte identical, otherwise use the new one)"
+				},
+				{
+					"what": "SS_Scarecrow_Premium_Accessory mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the accessory MeshPart"
+				}
+			],
+			"validation": {
+				"triangles": 7002,
+				"materials": 3,
+				"validatorCarryGap": 0.9,
+				"accessoryTriangles": 592,
+				"accessoryBones": [
+					"LowerTorso",
+					"UpperTorso"
+				],
+				"maxInfluences": 2,
+				"accessoryWorstCarryGap": 3.01,
+				"allMeshesWorstCarryGap": -0.01,
+				"bodyIdentical": true,
+				"validatorResultPremium": "PASS",
+				"validatorResultDefault": "PASS"
+			},
+			"docs": "docs/art/scarecrow/skins/PREMIUM_README.md"
+		},
+		{
+			"monster": "gargoyle",
+			"skin": "Bell-Tower Custodian",
+			"accessory": "Bronze handbell on a leather sash and a knotted rope belt",
+			"catalogId": "gargoyle_skin_premium",
+			"templateName": "SS_Gargoyle_Skin_Premium_FBX",
+			"defaultTemplate": "SS_Gargoyle_Default_FBX",
+			"robloxPrice": "149 Robux (design target; the Developer Product is NOT created, productId stays 0)",
+			"blend": "art/blender/monsters/gargoyle/skins/SS_Gargoyle_Skin_Premium.blend",
+			"fbx": {
+				"path": "art/export/gargoyle/skins/premium/SS_Gargoyle_Skin_Premium.fbx",
+				"sha256": "7dc6f8adeec6aaed7d6a48081e7a0af62d0c6103a7631f167ba970560a0fedee",
+				"bytes": 371020
+			},
+			"import3d": {
+				"where": "Studio > Avatar > Import 3D, creator RolaWorks",
+				"settings": "Custom rig (existing skeleton), Scale Unit Stud x1, Front/Top (the FBX is already exported with axis -Z forward, Y up, global scale 0.01); Upload unchecked until the result is inspected",
+				"expectMeshParts": [
+					"SS_Gargoyle_Default_Body",
+					"SS_Gargoyle_Premium_Accessory",
+					"plus the default's eyes/face/glow mesh and the socket attachments"
+				],
+				"expectAccessoryTriangles": 634,
+				"expectTotalTriangles": 6794,
+				"expectAccessoryBones": [
+					"LowerTorso",
+					"UpperTorso"
+				]
+			},
+			"uploads": [
+				{
+					"file": "SS_Gargoyle_Skin_Premium_Color.png",
+					"path": "art/textures/gargoyle/skins/premium/SS_Gargoyle_Skin_Premium_Color.png",
+					"role": "bodyColor",
+					"width": 1024,
+					"height": 1024,
+					"sha256": "e747ceb9f3dad44d1ee1e2270fb3565897a53259e5426b89573b6ada0aae0cad",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Gargoyle_Default_Body"
+				},
+				{
+					"file": "SS_Gargoyle_Skin_Premium_Roughness.png",
+					"path": "art/textures/gargoyle/skins/premium/SS_Gargoyle_Skin_Premium_Roughness.png",
+					"role": "bodyRoughness",
+					"width": 512,
+					"height": 512,
+					"sha256": "23963096817cfa246854b67d788986563d05406d8c6c834016ac3a0045c595b9",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Gargoyle_Default_Body"
+				},
+				{
+					"file": "SS_Gargoyle_Premium_Accessory_Color.png",
+					"path": "art/textures/gargoyle/skins/premium/SS_Gargoyle_Premium_Accessory_Color.png",
+					"role": "accessoryColor",
+					"width": 256,
+					"height": 256,
+					"sha256": "3bf1c0b80d39622cc71c64e0454124691be047341ba9796cd0bb50f1fa7fe2ae",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Gargoyle_Premium_Accessory"
+				},
+				{
+					"file": "SS_Gargoyle_Premium_Accessory_Roughness.png",
+					"path": "art/textures/gargoyle/skins/premium/SS_Gargoyle_Premium_Accessory_Roughness.png",
+					"role": "accessoryRoughness",
+					"width": 128,
+					"height": 128,
+					"sha256": "e88bb0ab2637075e2745295e5f2aea6768070362b6b0e33434e3c896b7ef4527",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Gargoyle_Premium_Accessory"
+				}
+			],
+			"meshUploads": [
+				{
+					"what": "SS_Gargoyle_Default_Body mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the body MeshPart (identical to the default body mesh: the default's existing MeshId may be reused if the importer output is byte identical, otherwise use the new one)"
+				},
+				{
+					"what": "SS_Gargoyle_Premium_Accessory mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the accessory MeshPart"
+				}
+			],
+			"validation": {
+				"triangles": 6794,
+				"materials": 3,
+				"validatorCarryGap": 2.16,
+				"accessoryTriangles": 634,
+				"accessoryBones": [
+					"LowerTorso",
+					"UpperTorso"
+				],
+				"maxInfluences": 2,
+				"accessoryWorstCarryGap": 4.11,
+				"allMeshesWorstCarryGap": 0.05,
+				"bodyIdentical": true,
+				"validatorResultPremium": "PASS",
+				"validatorResultDefault": "PASS"
+			},
+			"docs": "docs/art/gargoyle/skins/PREMIUM_README.md"
+		},
+		{
+			"monster": "slime",
+			"skin": "Glassy Night Parcel",
+			"accessory": "Twine-wrapped kraft parcel with luggage tag, eyelet and wax seal",
+			"catalogId": "slime_skin_premium",
+			"templateName": "SS_Slime_Skin_Premium_FBX",
+			"defaultTemplate": "SS_Slime_Default_FBX",
+			"robloxPrice": "149 Robux (design target; the Developer Product is NOT created, productId stays 0)",
+			"blend": "art/blender/monsters/slime/skins/SS_Slime_Skin_Premium.blend",
+			"fbx": {
+				"path": "art/export/slime/skins/premium/SS_Slime_Skin_Premium.fbx",
+				"sha256": "f2b71cc417daccdd56cbbe823a967f201f077d8b2b0f8ad02ecdbee3d044348a",
+				"bytes": 391836
+			},
+			"import3d": {
+				"where": "Studio > Avatar > Import 3D, creator RolaWorks",
+				"settings": "Custom rig (existing skeleton), Scale Unit Stud x1, Front/Top (the FBX is already exported with axis -Z forward, Y up, global scale 0.01); Upload unchecked until the result is inspected",
+				"expectMeshParts": [
+					"SS_Slime_Default_Body",
+					"SS_Slime_Premium_Accessory",
+					"plus the default's eyes/face/glow mesh and the socket attachments"
+				],
+				"expectAccessoryTriangles": 458,
+				"expectTotalTriangles": 7482,
+				"expectAccessoryBones": [
+					"LowerTorso",
+					"UpperTorso"
+				]
+			},
+			"uploads": [
+				{
+					"file": "SS_Slime_Skin_Premium_Color.png",
+					"path": "art/textures/slime/skins/premium/SS_Slime_Skin_Premium_Color.png",
+					"role": "bodyColor",
+					"width": 1024,
+					"height": 1024,
+					"sha256": "4bc2df79909981dd47f534491818a6237916cf0a7514e5ecdb753e746c5c1a4c",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Slime_Default_Body"
+				},
+				{
+					"file": "SS_Slime_Skin_Premium_Roughness.png",
+					"path": "art/textures/slime/skins/premium/SS_Slime_Skin_Premium_Roughness.png",
+					"role": "bodyRoughness",
+					"width": 512,
+					"height": 512,
+					"sha256": "2a64c7941644acebb52f383e26d6fbd3be96e94366c1c50a011206de4b387bd6",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Slime_Default_Body"
+				},
+				{
+					"file": "SS_Slime_Premium_Accessory_Color.png",
+					"path": "art/textures/slime/skins/premium/SS_Slime_Premium_Accessory_Color.png",
+					"role": "accessoryColor",
+					"width": 256,
+					"height": 256,
+					"sha256": "820be91f1dfba049811f2d4178e0717cac6eb11be41d2db46f7fa99f45aa841d",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Slime_Premium_Accessory"
+				},
+				{
+					"file": "SS_Slime_Premium_Accessory_Roughness.png",
+					"path": "art/textures/slime/skins/premium/SS_Slime_Premium_Accessory_Roughness.png",
+					"role": "accessoryRoughness",
+					"width": 128,
+					"height": 128,
+					"sha256": "e8322c53e2c6fc0fa5a79c915b08435ea521e3d0efff77702500756b7870a939",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Slime_Premium_Accessory"
+				}
+			],
+			"meshUploads": [
+				{
+					"what": "SS_Slime_Default_Body mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the body MeshPart (identical to the default body mesh: the default's existing MeshId may be reused if the importer output is byte identical, otherwise use the new one)"
+				},
+				{
+					"what": "SS_Slime_Premium_Accessory mesh",
+					"robloxType": "Mesh (assetTypeId 4)",
+					"source": "in the FBX",
+					"goesIn": "MeshId of the accessory MeshPart"
+				}
+			],
+			"validation": {
+				"triangles": 7482,
+				"materials": 3,
+				"validatorCarryGap": 1.86,
+				"accessoryTriangles": 458,
+				"accessoryBones": [
+					"LowerTorso",
+					"UpperTorso"
+				],
+				"maxInfluences": 2,
+				"accessoryWorstCarryGap": 3.62,
+				"allMeshesWorstCarryGap": -0.47,
+				"bodyIdentical": true,
+				"validatorResultPremium": "PASS",
+				"validatorResultDefault": "PASS"
+			},
+			"docs": "docs/art/slime/skins/PREMIUM_README.md"
+		}
+	]
+}

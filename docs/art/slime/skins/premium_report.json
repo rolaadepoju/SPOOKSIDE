@@ -1,0 +1,131 @@
+{
+  "monster": "Slime",
+  "skin": "Glassy Night Parcel",
+  "accessory": "Twine-wrapped kraft parcel with luggage tag, eyelet and wax seal",
+  "accessory_triangles": 458,
+  "accessory_bones": [
+    "UpperTorso",
+    "LowerTorso"
+  ],
+  "mesh_hash_default": "ce3c3a30a11621fa",
+  "mesh_hash_skin": "ce3c3a30a11621fa",
+  "mesh_unchanged": true,
+  "default_color": "art/textures/slime/default/SS_Slime_Default_Color.png",
+  "default_roughness": "art/textures/slime/default/SS_Slime_Default_Roughness.png",
+  "closeup_angle": -70,
+  "closeup_dist": 2.3,
+  "anchors": [
+    [
+      "#0C303F",
+      "#06121D"
+    ],
+    [
+      "#0C3E47",
+      "#09182A"
+    ],
+    [
+      "#0E4951",
+      "#0B1F2E"
+    ],
+    [
+      "#11535A",
+      "#0E2631"
+    ],
+    [
+      "#125C62",
+      "#112D35"
+    ],
+    [
+      "#166567",
+      "#143538"
+    ],
+    [
+      "#1C6E6E",
+      "#183D3C"
+    ],
+    [
+      "#327E7A",
+      "#1F4842"
+    ],
+    [
+      "#34928D",
+      "#27544A"
+    ],
+    [
+      "#43A39F",
+      "#2E6050"
+    ],
+    [
+      "#32B1AA",
+      "#356B58"
+    ],
+    [
+      "#36BCB2",
+      "#3A7260"
+    ],
+    [
+      "#37CFBA",
+      "#427C66"
+    ],
+    [
+      "#44C4B6",
+      "#3E7762"
+    ],
+    [
+      "#6CE1CA",
+      "#6CA38E"
+    ],
+    [
+      "#D6EFE5",
+      "#A8C8BB"
+    ],
+    [
+      "#141729",
+      "#060A12"
+    ]
+  ],
+  "bands": [
+    [
+      "kraft",
+      "#7F6A45",
+      "#B59B6B",
+      0.88
+    ],
+    [
+      "band",
+      "#5A4B34",
+      "#8A7650",
+      0.85
+    ],
+    [
+      "twine",
+      "#8A7448",
+      "#BDA470",
+      0.92
+    ],
+    [
+      "card",
+      "#9A8F72",
+      "#D2C7A5",
+      0.8
+    ],
+    [
+      "seal",
+      "#4A2326",
+      "#7A3D3A",
+      0.35
+    ],
+    [
+      "brass",
+      "#5C4528",
+      "#BC9F63",
+      0.34
+    ],
+    [
+      "ink",
+      "#14110D",
+      "#2B261E",
+      0.7
+    ]
+  ]
+}

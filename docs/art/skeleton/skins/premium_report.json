@@ -1,0 +1,73 @@
+{
+  "monster": "Skeleton",
+  "skin": "Crooked Clockwork Curator",
+  "accessory": "Brass gear monocle and swag-chain pocket watch",
+  "accessory_triangles": 526,
+  "accessory_bones": [
+    "Head",
+    "UpperTorso"
+  ],
+  "mesh_hash_default": "04909d464f91e521",
+  "mesh_hash_skin": "04909d464f91e521",
+  "mesh_unchanged": true,
+  "default_color": "art/textures/skeleton/default/SS_Skeleton_Default_Color.png",
+  "default_roughness": "art/textures/skeleton/default/SS_Skeleton_Default_Roughness.png",
+  "closeup_angle": 25,
+  "closeup_dist": 1.9,
+  "anchors": [
+    [
+      "#E9D5AD",
+      "#DCCFB0"
+    ],
+    [
+      "#DDC9A5",
+      "#CDBF9F"
+    ],
+    [
+      "#C7B596",
+      "#B8A98A"
+    ],
+    [
+      "#B1A289",
+      "#9B8E73"
+    ],
+    [
+      "#A1917C",
+      "#7E725C"
+    ],
+    [
+      "#AD9B7B",
+      "#8A7E64"
+    ],
+    [
+      "#200D1A",
+      "#15110F"
+    ]
+  ],
+  "bands": [
+    [
+      "brass",
+      "#6B4F28",
+      "#D0AC62",
+      0.3
+    ],
+    [
+      "bronze",
+      "#3A2A18",
+      "#80603A",
+      0.42
+    ],
+    [
+      "dial",
+      "#BDB59E",
+      "#F0EAD6",
+      0.5
+    ],
+    [
+      "ink",
+      "#14110F",
+      "#2D251E",
+      0.58
+    ]
+  ]
+}

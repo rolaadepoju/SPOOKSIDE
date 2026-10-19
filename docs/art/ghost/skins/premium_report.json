@@ -1,0 +1,79 @@
+{
+  "monster": "Ghost",
+  "skin": "Bottled Moonlight",
+  "accessory": "Large moon-bottle lantern charm on a cord loop",
+  "accessory_triangles": 224,
+  "accessory_bones": [
+    "UpperTorso",
+    "Head"
+  ],
+  "mesh_hash_default": "d78164489902c0a7",
+  "mesh_hash_skin": "d78164489902c0a7",
+  "mesh_unchanged": true,
+  "default_color": "art/textures/ghost/default/SS_Ghost_Default_Color.png",
+  "default_roughness": "art/textures/ghost/default/SS_Ghost_Default_Roughness.png",
+  "closeup_angle": 20,
+  "closeup_dist": 3.0,
+  "anchors": [
+    [
+      "#E2DFF1",
+      "#EAEEF4"
+    ],
+    [
+      "#D9D5EA",
+      "#D6E0EC"
+    ],
+    [
+      "#C8C3D7",
+      "#A9BDD6"
+    ],
+    [
+      "#A49FB5",
+      "#6F8FB6"
+    ],
+    [
+      "#8F81A7",
+      "#4A6C98"
+    ],
+    [
+      "#82729D",
+      "#3A5A84"
+    ],
+    [
+      "#5B526C",
+      "#22385A"
+    ]
+  ],
+  "bands": [
+    [
+      "pewter",
+      "#4E555C",
+      "#B6BEC4",
+      0.36
+    ],
+    [
+      "moon",
+      "#8FA8D8",
+      "#F6FAFF",
+      0.12
+    ],
+    [
+      "cork",
+      "#6E5238",
+      "#A98862",
+      0.85
+    ],
+    [
+      "glass",
+      "#6E8F98",
+      "#C7DDE0",
+      0.08
+    ],
+    [
+      "cord",
+      "#241F2C",
+      "#4E4858",
+      0.7
+    ]
+  ]
+}

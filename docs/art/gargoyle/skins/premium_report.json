@@ -1,0 +1,109 @@
+{
+  "monster": "Gargoyle",
+  "skin": "Bell-Tower Custodian",
+  "accessory": "Bronze handbell on a leather sash and a knotted rope belt",
+  "accessory_triangles": 634,
+  "accessory_bones": [
+    "LowerTorso",
+    "UpperTorso"
+  ],
+  "mesh_hash_default": "db0528d71e18fd19",
+  "mesh_hash_skin": "db0528d71e18fd19",
+  "mesh_unchanged": true,
+  "default_color": "art/textures/gargoyle/rigready/SS_Gargoyle_Default_Color.png",
+  "default_roughness": "art/textures/gargoyle/rigready/SS_Gargoyle_Default_Roughness.png",
+  "closeup_angle": 20,
+  "closeup_dist": 2.2,
+  "anchors": [
+    [
+      "#504F63",
+      "#454A52"
+    ],
+    [
+      "#5A5769",
+      "#51565E"
+    ],
+    [
+      "#625E6D",
+      "#595F66"
+    ],
+    [
+      "#444458",
+      "#383D44"
+    ],
+    [
+      "#6D6C81",
+      "#656B72"
+    ],
+    [
+      "#79788A",
+      "#72787E"
+    ],
+    [
+      "#616279",
+      "#4A4F57"
+    ],
+    [
+      "#323241",
+      "#22262B"
+    ],
+    [
+      "#8A828B",
+      "#797A78"
+    ],
+    [
+      "#79717A",
+      "#6A6D6D"
+    ],
+    [
+      "#6B6674",
+      "#5C6165"
+    ],
+    [
+      "#A19492",
+      "#82877F"
+    ],
+    [
+      "#CCBBA7",
+      "#8C6435"
+    ],
+    [
+      "#B8AA9C",
+      "#765530"
+    ],
+    [
+      "#5E9575",
+      "#5D8A7B"
+    ],
+    [
+      "#336857",
+      "#3F6B60"
+    ]
+  ],
+  "bands": [
+    [
+      "bronze",
+      "#4E3217",
+      "#D9A85C",
+      0.26
+    ],
+    [
+      "leather",
+      "#2A1B12",
+      "#5E4430",
+      0.5
+    ],
+    [
+      "rope",
+      "#6B5A3E",
+      "#B7A27C",
+      0.88
+    ],
+    [
+      "iron",
+      "#1E2124",
+      "#575C60",
+      0.5
+    ]
+  ]
+}

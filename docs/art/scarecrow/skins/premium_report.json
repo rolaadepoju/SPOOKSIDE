@@ -1,0 +1,115 @@
+{
+  "monster": "Scarecrow",
+  "skin": "Harvest Host",
+  "accessory": "Satin sash with pressed-leaf rosette and swallow-tail knot",
+  "accessory_triangles": 592,
+  "accessory_bones": [
+    "UpperTorso",
+    "LowerTorso"
+  ],
+  "mesh_hash_default": "fd623e287292cdc0",
+  "mesh_hash_skin": "fd623e287292cdc0",
+  "mesh_unchanged": true,
+  "default_color": "art/textures/scarecrow/default/SS_Scarecrow_Default_Color.png",
+  "default_roughness": "art/textures/scarecrow/default/SS_Scarecrow_Default_Roughness.png",
+  "closeup_angle": -20,
+  "closeup_dist": 2.4,
+  "anchors": [
+    [
+      "#312344",
+      "#1C2A20"
+    ],
+    [
+      "#3A2A52",
+      "#223127"
+    ],
+    [
+      "#251A35",
+      "#101A14"
+    ],
+    [
+      "#43325B",
+      "#2C3C30"
+    ],
+    [
+      "#432C56",
+      "#2A3A2E"
+    ],
+    [
+      "#522F5D",
+      "#304234"
+    ],
+    [
+      "#5F3769",
+      "#3A4D3C"
+    ],
+    [
+      "#70437D",
+      "#455A45"
+    ],
+    [
+      "#834F8E",
+      "#58704F"
+    ],
+    [
+      "#453763",
+      "#293A2D"
+    ],
+    [
+      "#9B7D53",
+      "#A58E66"
+    ],
+    [
+      "#7D5E37",
+      "#7E6746"
+    ],
+    [
+      "#CEAA74",
+      "#CDB88F"
+    ],
+    [
+      "#34474B",
+      "#4D392C"
+    ],
+    [
+      "#1D3136",
+      "#241B15"
+    ],
+    [
+      "#000000",
+      "#000000"
+    ]
+  ],
+  "bands": [
+    [
+      "sash satin",
+      "#4A2326",
+      "#8A4E3E",
+      0.3
+    ],
+    [
+      "leaf sage",
+      "#6A7D57",
+      "#B2C192",
+      0.72
+    ],
+    [
+      "leaf moss",
+      "#3F5136",
+      "#74875B",
+      0.78
+    ],
+    [
+      "brass",
+      "#5C4528",
+      "#BC9F63",
+      0.34
+    ],
+    [
+      "sash lining",
+      "#2F1C1C",
+      "#553331",
+      0.55
+    ]
+  ]
+}
