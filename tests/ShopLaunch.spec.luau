@@ -660,13 +660,13 @@ return {
 	end,
 
 	-- Coin-pack art (TEMP) ------------------------------------------------------------------------------------
-	["the Coin-pack art table is TEMP-centralized: five packs x icon, card, render, all id 0 until uploaded"] = function()
+	["the Coin-pack art table: five packs x icon, card, render, all uploaded"] = function()
 		Expect.deepEqual(ShopArt.validate(), {})
 		Expect.equal(#ShopArt.files(), 15)
-		Expect.equal(#ShopArt.pending(), 15, "nothing is uploaded yet")
+		Expect.equal(#ShopArt.pending(), 0, "every Coin-pack image is uploaded (RolaWorks)")
 		for _, packId in ShopArt.PACK_ORDER do
 			for _, kind in ShopArt.KINDS do
-				Expect.equal(ShopArt.image(packId, kind :: any), nil, packId .. kind)
+				Expect.truthy(ShopArt.image(packId, kind :: any) ~= nil, packId .. kind)
 			end
 		end
 		Expect.equal(ShopArt.image("NOPE", "icon"), nil)

@@ -39,7 +39,7 @@ local function hub(overrides: { [string]: any }?): { [string]: any }
 end
 
 return {
-	["every rung and Unranked has a badge key with a TEMP id (0 = ink badge)"] = function()
+	["every rung has its uploaded badge; Unranked keeps the ink badge"] = function()
 		for _, rung in RankedMath.LADDER do
 			Expect.truthy(RankedView.BADGES[rung.key] ~= nil, rung.key)
 		end
@@ -53,7 +53,11 @@ return {
 		Expect.equal(gold.label, "GOLD II")
 		Expect.equal(gold.short, "G2")
 		Expect.equal(gold.key, "rank_gold_2")
-		Expect.equal(gold.image, nil, "no art yet: the ink badge")
+		Expect.equal(gold.image, "rbxassetid://" .. RankedView.BADGES.rank_gold_2)
+		for _, rung in RankedMath.LADDER do
+			Expect.truthy(RankedView.BADGES[rung.key] > 0, rung.key .. " is uploaded")
+		end
+		Expect.equal(RankedView.BADGES.rank_unranked, 0, "no Unranked art: the ink ? stays")
 		Expect.equal(RankedView.badge("Gold III").short, "G3", "III is the entry division")
 		Expect.equal(RankedView.badge("Gold III").key, "rank_gold_3")
 		Expect.equal(RankedView.badge("Master").short, "M")
@@ -73,8 +77,13 @@ return {
 	["an uploaded id turns the ink badge into the art"] = function()
 		local ids = table.clone(RankedView.BADGES)
 		ids.rank_gold_2 = 12345
+		ids.rank_gold_3 = 0
 		Expect.equal(RankedView.badge("Gold II", ids).image, "rbxassetid://12345")
-		Expect.equal(RankedView.badge("Gold III", ids).image, nil, "other rungs stay ink badges")
+		Expect.equal(
+			RankedView.badge("Gold III", ids).image,
+			nil,
+			"an id-0 rung stays an ink badge"
+		)
 	end,
 
 	["locked: the checklist and no queue"] = function()

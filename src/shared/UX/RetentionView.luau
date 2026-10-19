@@ -25,32 +25,32 @@ export type ArtEntry = { file: string, imageId: number, fallback: string }
 RetentionView.ART = table.freeze({
 	account_xp = table.freeze({
 		file = "art/launch/progression/128/account_xp_128.png",
-		imageId = 0,
+		imageId = 102944088876020,
 		fallback = "xp",
 	}),
 	level_up = table.freeze({
 		file = "art/launch/progression/128/level_up_128.png",
-		imageId = 0,
+		imageId = 134452967043912,
 		fallback = "candle",
 	}),
 	daily_challenge = table.freeze({
 		file = "art/launch/progression/128/daily_challenge_128.png",
-		imageId = 0,
+		imageId = 77136320271999,
 		fallback = "bell",
 	}),
 	weekly_challenge = table.freeze({
 		file = "art/launch/progression/128/weekly_challenge_128.png",
-		imageId = 0,
+		imageId = 95952784299571,
 		fallback = "flame",
 	}),
 	first_keep = table.freeze({
 		file = "art/launch/progression/128/first_keep_128.png",
-		imageId = 0,
+		imageId = 114968446481657,
 		fallback = "pumpkin",
 	}),
 	first_win = table.freeze({
 		file = "art/launch/progression/128/first_win_128.png",
-		imageId = 0,
+		imageId = 124688173299176,
 		fallback = "ranked",
 	}),
 } :: { [string]: ArtEntry })
@@ -63,27 +63,27 @@ export type CardEntry = { file: string, imageId: number, moment: string }
 RetentionView.CARDS = table.freeze({
 	level_up = table.freeze({
 		file = "art/launch/retention/cards/level_up_600.png",
-		imageId = 0,
+		imageId = 115280107999919,
 		moment = "Account level up",
 	}),
 	daily_complete = table.freeze({
 		file = "art/launch/retention/cards/daily_complete_600.png",
-		imageId = 0,
+		imageId = 89833089497594,
 		moment = "Daily challenge complete",
 	}),
 	weekly_complete = table.freeze({
 		file = "art/launch/retention/cards/weekly_complete_600.png",
-		imageId = 0,
+		imageId = 140273976108231,
 		moment = "Weekly challenge complete",
 	}),
 	first_keep = table.freeze({
 		file = "art/launch/retention/cards/first_keep_600.png",
-		imageId = 0,
+		imageId = 128576509730942,
 		moment = "First Keep of the day",
 	}),
 	first_top_finish = table.freeze({
 		file = "art/launch/retention/cards/first_top_finish_600.png",
-		imageId = 0,
+		imageId = 128660416862634,
 		moment = "First top finish of the day",
 	}),
 } :: { [string]: CardEntry })

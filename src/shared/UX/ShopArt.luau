@@ -24,29 +24,29 @@ local DIR = "art/launch/monetization/coin_packs/"
 -- id 0 = not uploaded yet. The `file` paths are relative to the repository root.
 local COIN_PACKS: { [string]: { [string]: Entry } } = {
 	POCKET = {
-		icon = { file = DIR .. "icons/pocket_128.png", id = 0 },
-		card = { file = DIR .. "pocket_card.png", id = 0 },
-		render = { file = DIR .. "pocket_render.png", id = 0 },
+		icon = { file = DIR .. "icons/pocket_128.png", id = 122378856830934 },
+		card = { file = DIR .. "pocket_card.png", id = 70635262516260 },
+		render = { file = DIR .. "pocket_render.png", id = 79364205217024 },
 	},
 	POUCH = {
-		icon = { file = DIR .. "icons/pouch_128.png", id = 0 },
-		card = { file = DIR .. "pouch_card.png", id = 0 },
-		render = { file = DIR .. "pouch_render.png", id = 0 },
+		icon = { file = DIR .. "icons/pouch_128.png", id = 118820811883121 },
+		card = { file = DIR .. "pouch_card.png", id = 105420685952139 },
+		render = { file = DIR .. "pouch_render.png", id = 84065790644379 },
 	},
 	STASH = {
-		icon = { file = DIR .. "icons/stash_128.png", id = 0 },
-		card = { file = DIR .. "stash_card.png", id = 0 },
-		render = { file = DIR .. "stash_render.png", id = 0 },
+		icon = { file = DIR .. "icons/stash_128.png", id = 80725011268037 },
+		card = { file = DIR .. "stash_card.png", id = 97623042831170 },
+		render = { file = DIR .. "stash_render.png", id = 101843858966588 },
 	},
 	HAUL = {
-		icon = { file = DIR .. "icons/haul_128.png", id = 0 },
-		card = { file = DIR .. "haul_card.png", id = 0 },
-		render = { file = DIR .. "haul_render.png", id = 0 },
+		icon = { file = DIR .. "icons/haul_128.png", id = 85117843198800 },
+		card = { file = DIR .. "haul_card.png", id = 74091240510427 },
+		render = { file = DIR .. "haul_render.png", id = 102342288179961 },
 	},
 	VAULT = {
-		icon = { file = DIR .. "icons/vault_128.png", id = 0 },
-		card = { file = DIR .. "vault_card.png", id = 0 },
-		render = { file = DIR .. "vault_render.png", id = 0 },
+		icon = { file = DIR .. "icons/vault_128.png", id = 126151970343181 },
+		card = { file = DIR .. "vault_card.png", id = 125596630664991 },
+		render = { file = DIR .. "vault_render.png", id = 75038973801453 },
 	},
 }
 
