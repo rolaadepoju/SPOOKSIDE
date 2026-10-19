@@ -33,6 +33,19 @@ export type ScoreRow = {
 	steals: number, -- times they took the pumpkin from a carrier
 	team: number,
 	left: boolean, -- abandoned before the end
+	-- Team modes (Capture): the entry's own counters, nil when the mode does not count them.
+	captures: number?,
+	returns: number?, -- pumpkins sent home (returns and interceptions)
+	carrierStops: number?,
+}
+
+-- The team result a team-mode round publishes beside the board (MatchResult.teamOutcome): a win
+-- names the team, a draw names nobody. Scores are keyed by team id as strings ("1", "2") so the JSON
+-- round trip keeps them an object.
+export type TeamOutcomeView = {
+	kind: string, -- win | draw
+	team: number?,
+	scores: { [string]: number },
 }
 
 export type RewardLine = { kind: string, amount: number }
@@ -79,9 +92,32 @@ function ResultsViews.scoreboard(result: MatchResult.Result): { ScoreRow }
 			steals = entry.steals,
 			team = entry.team,
 			left = not entry.finished,
+			captures = entry.modeStats.captures,
+			returns = if entry.modeStats.returns ~= nil
+				then entry.modeStats.returns + (entry.modeStats.interceptions or 0)
+				else nil,
+			carrierStops = entry.modeStats.carrierStops,
 		})
 	end
 	return rows
+end
+
+-- The published team outcome of a team-mode result, or nil for a free-for-all result (Keep). The
+-- server publishes it beside `board` in MatchState.Results so a draw is always shown as a draw.
+function ResultsViews.teamOutcome(result: MatchResult.Result): TeamOutcomeView?
+	local outcome = result.teamOutcome
+	if not outcome then
+		return nil
+	end
+	local scores: { [string]: number } = {}
+	for team, score in outcome.scores do
+		scores[tostring(team)] = score
+	end
+	return {
+		kind = outcome.kind :: string,
+		team = if outcome.kind == "win" then outcome.team else nil,
+		scores = scores,
+	}
 end
 
 function ResultsViews.rewards(summary: MatchSettlement.Summary): RewardSequence

@@ -119,7 +119,72 @@ ActionCooldownView.BODY_ATTRIBUTES = table.freeze({
 	"abHeld",
 	"gHeld",
 })
-ActionCooldownView.PUMPKIN_ATTRIBUTES = table.freeze({ "holder", "locked", "noGrab" })
+ActionCooldownView.PUMPKIN_ATTRIBUTES = table.freeze({
+	"holder",
+	"locked",
+	"noGrab",
+	-- Capture the Pumpkin (Gameplay/CaptureRules): the team pumpkin's owner and state
+	"owner",
+	"capStatus",
+})
+
+-- Which pumpkin the Grab/Throw action is about when there is more than one (Capture the Pumpkin has
+-- a team pumpkin each; Keep has one, so this always picks it). Pure: the client lists what it sees.
+export type PumpkinFacts = {
+	holder: number, -- the actor holding it, 0 when nobody
+	locked: boolean,
+	owner: number, -- the owning team (Capture), 0 for the shared Keep pumpkin
+	status: string?, -- Capture: HOME | HOME_REARMING | CARRIED | LOOSE | RETURNING
+	distance: number, -- from the local body, studs
+}
+
+-- The index of the pumpkin the action reads, or nil with none. In order: the one the local body
+-- holds (Throw), then the nearest one a press could actually take (an enemy pumpkin, or one of the
+-- player's own that is LOOSE and can be sent home), then the nearest one someone else holds, then
+-- the nearest at all. The second result is whether a press could take or throw that pumpkin: false
+-- for the last two, where a press would do nothing (the button reads disabled).
+function ActionCooldownView.focus(
+	list: { PumpkinFacts },
+	myTeam: number,
+	actorId: number
+): (number?, boolean)
+	if actorId ~= 0 then
+		for index, p in list do
+			if p.holder == actorId then
+				return index, true
+			end
+		end
+	end
+	local best: number? = nil
+	local bestDistance = math.huge
+	for index, p in list do
+		local takeable = p.holder == 0
+			and not p.locked
+			and (p.owner == 0 or p.owner ~= myTeam or p.status == "LOOSE")
+		if takeable and p.distance < bestDistance then
+			best, bestDistance = index, p.distance
+		end
+	end
+	if best then
+		return best, true
+	end
+	for index, p in list do
+		if p.holder ~= 0 and p.distance < bestDistance then
+			best, bestDistance = index, p.distance
+		end
+	end
+	if best then
+		return best, false
+	end
+	bestDistance = math.huge
+	for index, p in list do
+		if p.distance < bestDistance then
+			best, bestDistance = index, p.distance
+		end
+	end
+	return best, false
+end
+
 -- The held flag each action's simulation input writes on the body: its rising edge is a press the
 -- body's own simulation saw.
 local HELD: { [ActionId]: string } = {

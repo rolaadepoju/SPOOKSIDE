@@ -116,6 +116,47 @@ function MonsterAnimBase.pumpkin(): BasePart?
 	return nil
 end
 
+-- Every objective part, cached: Keep has one pumpkin, Capture the Pumpkin has two (a team pumpkin
+-- each). Kept current by the tag signals, so the per-frame carry check allocates nothing.
+local objectives: { BasePart } = {}
+local objectivesWatched = false
+local function watchObjectives()
+	if objectivesWatched then
+		return
+	end
+	objectivesWatched = true
+	local function add(instance: Instance)
+		if instance:IsA("BasePart") and not table.find(objectives, instance) then
+			table.insert(objectives, instance)
+		end
+	end
+	for _, tagged in CollectionService:GetTagged(Context.OBJECTIVE_TAG) do
+		add(tagged)
+	end
+	CollectionService:GetInstanceAddedSignal(Context.OBJECTIVE_TAG):Connect(add)
+	CollectionService:GetInstanceRemovedSignal(Context.OBJECTIVE_TAG):Connect(function(instance)
+		local index = table.find(objectives, instance :: any)
+		if index then
+			table.remove(objectives, index)
+		end
+	end)
+end
+
+-- The pumpkin the actor `aid` holds right now, or nil: whichever objective part names it as its
+-- `holder` (the one pumpkin in Keep, either team pumpkin in Capture).
+function MonsterAnimBase.pumpkinHeldBy(aid: number): BasePart?
+	watchObjectives()
+	if aid == 0 then
+		return nil
+	end
+	for _, part in objectives do
+		if part.Parent and part:GetAttribute("holder") == aid then
+			return part
+		end
+	end
+	return nil
+end
+
 -- The actor's equipped attack tunables (replicated `atk`), else its monster's starter attack's.
 -- Presentation timing reads the same catalog numbers the server simulates with.
 function MonsterAnimBase.tunables(model: Model): { [string]: number }
@@ -220,9 +261,10 @@ end
 local function carry(profile: Profile, state: State, fade: number, root: BasePart?)
 	local model = state.model
 	local aid = MonsterAnimBase.num(model, "aid")
-	local part = MonsterAnimBase.pumpkin()
-	local holder = part and part:GetAttribute("holder")
-	local carrying = aid ~= 0 and holder == aid
+	-- The pumpkin THIS actor holds: with two team pumpkins (Capture) the first tagged one is the
+	-- wrong one half the time, so the carry pose, the beacon and the tether follow the held part.
+	local part = MonsterAnimBase.pumpkinHeldBy(aid)
+	local carrying = part ~= nil
 	local blocked = profile.blocksCarry ~= nil and profile.blocksCarry(state)
 	if carrying and not blocked then
 		MonsterAnimBase.play(state.tracks.carry, fade)

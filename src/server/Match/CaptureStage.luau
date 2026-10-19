@@ -200,7 +200,10 @@ function CaptureStage.hudState(): { [string]: any }?
 		pumpkins[tostring(owner)] = {
 			status = pumpkin.status,
 			carrier = pumpkin.carrier,
+			carrierTeam = pumpkin.carrierTeam,
 			candleEndsAt = pumpkin.candleEndsAt,
+			looseUntil = pumpkin.looseUntil,
+			returnArriveAt = pumpkin.returnArriveAt,
 			jostles = pumpkin.jostles,
 		}
 	end
@@ -209,6 +212,8 @@ function CaptureStage.hudState(): { [string]: any }?
 		scores[tostring(team)] = score
 	end
 	return {
+		-- Every time here is on the simulation clock: `now` anchors the client's countdowns.
+		now = snapshot.now,
 		phase = snapshot.phase,
 		phaseEndsAt = snapshot.phaseEndsAt,
 		regulationEndsAt = snapshot.regulationEndsAt,

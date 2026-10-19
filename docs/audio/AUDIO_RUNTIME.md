@@ -119,6 +119,10 @@ The stock Roblox humanoid sounds (Running footsteps, Jumping, Landing, FreeFalli
 
 It never creates a sound and never touches ours: no registry cue uses one of those names (spec). The gameplay cues (abilities, pumpkin, spawns) are untouched.
 
+## Capture the Pumpkin cues (silent until the sound pass)
+
+`GameAudio.watchCapture` plays a cue for each new `MatchState.CaptureEvents` entry (de-duplicated by `seq`, `Presentation/Objective/CaptureClient`; the mapping is `UX/CaptureHudView.describe`, pure and specced). Team-relative: "ours" and "theirs" are different cues. The pumpkins' own pickup / throw / impact sounds already follow each team pumpkin (`watchObjective` is per part). **No approved master fits any of these yet, so all twelve are registered with no source (id 0 = silent) and `pending` names the sound each waits for**: `Capture_StolenMine` (cracked bell and hollow knock), `Capture_StolenTheirs` (wooden creak), `Capture_ReturnedMine` (warm chime), `Capture_ReturnedTheirs` (muted pluck), `Capture_ScoredMine` (sting, 2 s or less), `Capture_ScoredTheirs` (low drum), `Capture_LastStand` and `Capture_Overtime` (one bell toll each), `Capture_CandleWarn` (slow tick, at most 2 per second), `Capture_Jostle` (dry crack), `Capture_Fumble` (pop and rattle), `Capture_Pending` (soft held tone). Each has a visual twin and a feed / banner line on the Capture HUD, so no information is audio-only. Music is unchanged: `MusicDirector` stays the only music owner and `MusicState` has no Capture state (its HOT latch keys off `PhaseEndsAt`, which is the Live backstop in Capture, so it does not fire mid-round).
+
 ## Shipping a sound
 
 1. A human listens to the master and the owner approves it with a chosen take in an `assets/audio/audio_approval_*.json` record.

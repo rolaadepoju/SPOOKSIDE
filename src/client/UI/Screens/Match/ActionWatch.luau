@@ -61,23 +61,58 @@ local function num(instance: Instance?, name: string): number
 	return if instance then Actor.num(instance, name) else 0
 end
 
-local function findPumpkin(): Instance?
+local function objectives(): { BasePart }
+	local list = {}
 	for _, tagged in CollectionService:GetTagged(Simulation.OBJECTIVE_TAG) do
 		if tagged:IsA("BasePart") then
-			return tagged
+			table.insert(list, tagged)
 		end
 	end
-	return nil
+	return list
 end
+
+local FOCUS_STEP = 0.25 -- with two pumpkins (Capture) the nearest takeable one is re-picked this often
 
 -- Starts watching; `onView(id, view)` receives every action's views. Stop with destroy().
 function ActionWatch.start(onView: (ActionId, View) -> ()): Watch
 	local player = Session.player
 	local connections: { RBXScriptConnection } = {}
 	local bodyConnection: RBXScriptConnection? = nil
-	local pumpkinConnection: RBXScriptConnection? = nil
+	local pumpkinConnections: { [BasePart]: RBXScriptConnection } = {}
+	local tracked: { BasePart } = {}
 	local contextConnection: RBXScriptConnection? = nil
-	local pumpkin: Instance? = nil
+	local pumpkin: Instance? = nil -- the pumpkin the actions read (focus), nil with none
+	local takeable = true -- a press on Grab/Throw could take or throw the focus pumpkin
+	local alive = true
+
+	-- The pumpkin Grab/Throw is about: the one this body holds, else the nearest it could take
+	-- (ActionCooldownView.focus). With one pumpkin (Keep) it is always that one.
+	local function pickFocus(): (Instance?, boolean)
+		if #tracked <= 1 then
+			return tracked[1], true
+		end
+		local body = player.Character
+		local actorId = if body then body:GetAttribute("aid") else nil
+		local team = if body then body:GetAttribute("team") else nil
+		local at = if body then body:GetPivot().Position else Vector3.zero
+		local list: { ActionCooldownView.PumpkinFacts } = {}
+		for _, part in tracked do
+			local status = part:GetAttribute("capStatus")
+			table.insert(list, {
+				holder = num(part, "holder"),
+				locked = part:GetAttribute("locked") == true,
+				owner = num(part, "owner"),
+				status = if typeof(status) == "string" then status else nil,
+				distance = (part.Position - at).Magnitude,
+			})
+		end
+		local index, can = ActionCooldownView.focus(
+			list,
+			if typeof(team) == "number" then team else 0,
+			if typeof(actorId) == "number" then actorId else 0
+		)
+		return if index then tracked[index] else nil, can
+	end
 
 	local function facts(): ActionCooldownView.Facts
 		local now = Simulation.clock()
@@ -89,6 +124,7 @@ function ActionWatch.start(onView: (ActionId, View) -> ()): Watch
 			inputOn = context.Enabled
 		end
 		local def = if body then Actor.attackOfBody(body) else nil
+		pumpkin, takeable = pickFocus()
 		local holder = num(pumpkin, "holder")
 		return {
 			now = now,
@@ -104,7 +140,12 @@ function ActionWatch.start(onView: (ActionId, View) -> ()): Watch
 			attackCarrier = if def then def.carrier else nil,
 			carrying = holder ~= 0 and holder == actorId,
 			objective = pumpkin ~= nil,
-			closed = pumpkin ~= nil and (pumpkin :: Instance):GetAttribute("locked") == true,
+			-- Closed: the match is not live, or (Capture) nothing near is takeable and nobody holds it.
+			closed = pumpkin ~= nil
+				and (
+					(pumpkin :: Instance):GetAttribute("locked") == true
+					or (not takeable and holder == 0)
+				),
 			held = holder ~= 0,
 			noGrabUntil = num(pumpkin, "noGrab"),
 			lockoutUntil = num(body, "lockEnd"),
@@ -150,18 +191,28 @@ function ActionWatch.start(onView: (ActionId, View) -> ()): Watch
 		refreshAll()
 	end
 
-	local function bindPumpkin(part: Instance?)
-		if pumpkinConnection then
-			pumpkinConnection:Disconnect()
-			pumpkinConnection = nil
+	local function trackPumpkin(part: BasePart)
+		if pumpkinConnections[part] then
+			return
 		end
-		pumpkin = part
-		if part then
-			pumpkinConnection = part.AttributeChanged:Connect(function(name: string)
-				if WATCHED_PUMPKIN[name] then
-					refreshAll()
-				end
-			end)
+		table.insert(tracked, part)
+		pumpkinConnections[part] = part.AttributeChanged:Connect(function(name: string)
+			if WATCHED_PUMPKIN[name] then
+				refreshAll()
+			end
+		end)
+		refreshAll()
+	end
+
+	local function untrackPumpkin(part: BasePart)
+		local connection = pumpkinConnections[part]
+		if connection then
+			connection:Disconnect()
+			pumpkinConnections[part] = nil
+		end
+		local index = table.find(tracked, part)
+		if index then
+			table.remove(tracked, index)
 		end
 		refreshAll()
 	end
@@ -191,15 +242,15 @@ function ActionWatch.start(onView: (ActionId, View) -> ()): Watch
 		connections,
 		CollectionService:GetInstanceAddedSignal(Simulation.OBJECTIVE_TAG):Connect(function(part)
 			if part:IsA("BasePart") then
-				bindPumpkin(part)
+				trackPumpkin(part)
 			end
 		end)
 	)
 	table.insert(
 		connections,
 		CollectionService:GetInstanceRemovedSignal(Simulation.OBJECTIVE_TAG):Connect(function(part)
-			if part == pumpkin then
-				bindPumpkin(findPumpkin())
+			if part:IsA("BasePart") then
+				untrackPumpkin(part)
 			end
 		end)
 	)
@@ -212,8 +263,20 @@ function ActionWatch.start(onView: (ActionId, View) -> ()): Watch
 	table.insert(connections, player.ChildRemoved:Connect(onChild))
 
 	bindBody(player.Character)
-	bindPumpkin(findPumpkin())
+	for _, part in objectives() do
+		trackPumpkin(part)
+	end
 	bindContext()
+	-- Two pumpkins (Capture): which one is takeable depends on where the body stands, which no
+	-- attribute signal reports, so the choice is re-read at a slow fixed step. One pumpkin: idle.
+	task.spawn(function()
+		while alive do
+			task.wait(FOCUS_STEP)
+			if alive and #tracked > 1 then
+				refreshAll()
+			end
+		end
+	end)
 
 	return {
 		press = function(id: ActionId)
@@ -226,11 +289,14 @@ function ActionWatch.start(onView: (ActionId, View) -> ()): Watch
 			return trackers[id].view()
 		end,
 		destroy = function()
+			alive = false
 			for _, connection in connections do
 				connection:Disconnect()
 			end
 			bindBody(nil)
-			bindPumpkin(nil)
+			for part in table.clone(pumpkinConnections) do
+				untrackPumpkin(part)
+			end
 			if contextConnection then
 				contextConnection:Disconnect()
 				contextConnection = nil

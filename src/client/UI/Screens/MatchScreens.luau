@@ -5,7 +5,7 @@
 --
 --   waiting      a night plaque: "Waiting for players" with the server's count
 --   select       Match/MonsterSelect (READY), or the quick select for a join in progress
---   hud          Match/KeepHud
+--   hud          Match/KeepHud, or Match/CaptureHud when the round is Capture the Pumpkin
 --   ending       TIME! / WINS! stamp
 --   top3 · scoreboard · rewards · choice   Match/Postmatch
 --   cinematic    nothing here: Presentation/Cinematic owns intro, countdown and outro
@@ -32,6 +32,7 @@ local Type = require(Ink.Type)
 local Match = script.Parent:WaitForChild("Match")
 local MonsterSelect = require(Match:WaitForChild("MonsterSelect"))
 local KeepHud = require(Match:WaitForChild("KeepHud"))
+local CaptureHud = require(Match:WaitForChild("CaptureHud"))
 local Postmatch = require(Match:WaitForChild("Postmatch"))
 local CustomLobbyScreen = require(Match:WaitForChild("CustomLobbyScreen"))
 local SettingsPanel = require(script.Parent.SettingsPanel)
@@ -218,9 +219,13 @@ local function show(view: string)
 			onDone = if quick then Router.quickDone else nil,
 		})
 	elseif view == "hud" then
-		current = KeepHud.mount(root, folder, function()
+		local function openSettings()
 			SettingsPanel.open()
-		end)
+		end
+		-- Capture the Pumpkin has its own HUD (teams, two pumpkins, the Candle); Keep is unchanged.
+		current = if CaptureHud.isCapture(folder)
+			then CaptureHud.mount(root, folder, openSettings)
+			else KeepHud.mount(root, folder, openSettings)
 	elseif view == "ending" then
 		current = ending()
 	elseif view == "top3" then
@@ -273,6 +278,13 @@ function MatchScreens.start(placeRole: string)
 		end
 	end)
 	TravelCard.listen()
+	-- The mode is replicated before Live, but a late change while the HUD is up swaps the HUD.
+	folder:GetAttributeChangedSignal("Mode"):Connect(function()
+		if currentView == "hud" then
+			currentView = "none"
+			show("hud")
+		end
+	end)
 	Router.watch(function(route)
 		show(route.match)
 	end)

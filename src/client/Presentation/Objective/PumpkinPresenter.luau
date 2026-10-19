@@ -1,7 +1,13 @@
 --!strict
--- The hero pumpkin on this client. ONE presenter for every Keep the Pumpkin objective: Keep in Hub
--- Casual and dedicated Match servers, and The First Knock tutorial (which reveals it through
--- `reveal`). The Lit Fuse is presented here and nowhere else.
+-- The hero pumpkin on this client. ONE presenter for every objective part: the Keep the Pumpkin
+-- pumpkin (Hub Casual, dedicated Match servers, The First Knock tutorial, which reveals it through
+-- `reveal`) and the two Capture the Pumpkin team pumpkins (owner 1 and 2): every tagged body gets
+-- its own visual, light, locator and cue state, so two pumpkins never share anything. The Lit Fuse
+-- is presented here and nowhere else.
+--
+-- Capture adds the team identity IN THE WORLD (Objective/CaptureMarkers: marker, Candle, Jostle
+-- crack, Hearth ring, body tags). It is loaded lazily, the first time a body with a team `owner`
+-- appears, so Keep and the character harness never load it.
 --
 -- It follows the authoritative body (the physics ball tagged Simulation.OBJECTIVE_TAG) with a
 -- visual model whose parts are anchored and invisible to physics and queries; nothing is welded to
@@ -522,15 +528,48 @@ function PumpkinPresenter.debugState(): {
 	return out
 end
 
+-- Starts the Capture world markers once a team pumpkin (attribute `owner` 1 or 2) exists.
+local markersRequested = false
+local function requestMarkers(instance: Instance)
+	if markersRequested then
+		return
+	end
+	local owner = instance:GetAttribute("owner")
+	if type(owner) ~= "number" or owner < 1 then
+		return
+	end
+	markersRequested = true
+	task.spawn(function()
+		local ok, markers = pcall(function()
+			return require(script.Parent:WaitForChild("CaptureMarkers"))
+		end)
+		if ok then
+			markers.start()
+		else
+			warn("[PumpkinPresenter] Capture markers failed to load: " .. tostring(markers))
+		end
+	end)
+end
+
+local function trackBody(instance: Instance)
+	track(instance)
+	requestMarkers(instance)
+	if instance:IsA("BasePart") and not markersRequested then
+		instance:GetAttributeChangedSignal("owner"):Once(function()
+			requestMarkers(instance)
+		end)
+	end
+end
+
 function PumpkinPresenter.start()
-	CollectionService:GetInstanceAddedSignal(Simulation.OBJECTIVE_TAG):Connect(track)
+	CollectionService:GetInstanceAddedSignal(Simulation.OBJECTIVE_TAG):Connect(trackBody)
 	CollectionService:GetInstanceRemovedSignal(Simulation.OBJECTIVE_TAG):Connect(function(instance)
 		if instance:IsA("BasePart") then
 			untrack(instance)
 		end
 	end)
 	for _, instance in CollectionService:GetTagged(Simulation.OBJECTIVE_TAG) do
-		track(instance)
+		trackBody(instance)
 	end
 	local last = os.clock()
 	RunService.RenderStepped:Connect(function()

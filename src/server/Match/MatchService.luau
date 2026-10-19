@@ -960,9 +960,16 @@ local function settle(now: number)
 			tracker = KeepThePumpkinRules.state.tracker,
 		})
 	end
+	if capture then
+		-- The final Capture state (the HUD publish is throttled): the ended phase and outcome.
+		publishJson("Capture", CaptureStage.hudState())
+	end
 	publishJson("Results", {
 		matchId = result.matchId,
 		completion = result.completion,
+		mode = result.mode,
+		-- Team modes: the rules' outcome (a WIN names its team; a DRAW names none).
+		teamOutcome = ResultsViews.teamOutcome(result),
 		top = ResultsViews.topThree(result),
 		board = ResultsViews.scoreboard(result),
 	})

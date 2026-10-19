@@ -23,6 +23,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ModeCatalog = require(Shared:WaitForChild("Modes"):WaitForChild("ModeCatalog"))
 local UX = Shared:WaitForChild("UX")
+local CaptureResultsView = require(UX:WaitForChild("CaptureResultsView"))
+local CaptureTeamView = require(UX:WaitForChild("CaptureTeamView"))
 local IdentityView = require(UX:WaitForChild("IdentityView"))
 local PostmatchView = require(UX:WaitForChild("PostmatchView"))
 local RewardSceneView = require(UX:WaitForChild("RewardSceneView"))
@@ -51,6 +53,9 @@ local Top3StagePresenter = require(
 		:WaitForChild("Top3StagePresenter")
 )
 local Top3StageView = require(UX:WaitForChild("Top3StageView"))
+local TeamMark = require(
+	UI.Parent:WaitForChild("Presentation"):WaitForChild("Objective"):WaitForChild("TeamMark")
+)
 local AudioPlayer = require(
 	UI.Parent:WaitForChild("Presentation"):WaitForChild("Audio"):WaitForChild("AudioPlayer")
 )
@@ -84,6 +89,33 @@ local function modeName(): string
 	local view = Session.data("CurrentGame")
 	local mode = typeof(view) == "table" and view.modeId and ModeCatalog.get(view.modeId)
 	return if mode then mode.displayName else "Keep the Pumpkin"
+end
+
+-- The Capture the Pumpkin view of the published result: the honest team outcome banner (WIN names
+-- the team the rules named, a DRAW names nobody), the team scores and each player's counters. For
+-- Keep the Pumpkin it reports isCapture = false and everything below stays as it was.
+local function captureView(folder: Folder, results: any): CaptureResultsView.View
+	local snapshot = Session.json(folder, "Capture")
+	local team = CaptureTeamView.teamOf(Session.player:GetAttribute("SS_Team"))
+	local view = CaptureResultsView.build(results, snapshot, team)
+	if team == 0 and view.isCapture then
+		-- No team attribute any more: this player's own board row knows which team they were on.
+		local mine = view.stats[Session.player.UserId]
+		if mine and CaptureTeamView.isTeam(mine.team) then
+			view = CaptureResultsView.build(results, snapshot, mine.team)
+		end
+	end
+	return view
+end
+
+-- The kicker over a Capture result: "MOON WINS  ·  MOON 2 – 1 BONE" or "DRAW  ·  MOON 2 – 2 BONE".
+local function captureKicker(view: CaptureResultsView.View): string?
+	local banner = view.banner
+	if not banner then
+		return nil
+	end
+	local score = view.score
+	return if score then banner.word .. "  ·  " .. score.text else banner.word
 end
 
 local function layer(root: Frame, name: string): Frame
@@ -133,10 +165,11 @@ function Postmatch.top3(root: Frame, folder: Folder, onSkip: () -> ()): Mounted
 	local results = Session.json(folder, "Results")
 	local slots = PostmatchView.top3(results, Session.player.UserId, nameOf)
 	local board = PostmatchView.scoreboard(results, Session.player.UserId, nameOf)
+	local capture = captureView(folder, results)
 	local alive = true
 	Type.label({
 		parent = frame,
-		text = modeName(),
+		text = captureKicker(capture) or modeName(),
 		role = Theme.type.kicker,
 		color = Theme.state.focus,
 		align = Enum.TextXAlignment.Center,
@@ -589,10 +622,12 @@ function Postmatch.top3(root: Frame, folder: Folder, onSkip: () -> ()): Mounted
 	footer.Size = UDim2.fromOffset(820, 64)
 	footer.Parent = frame
 	Pieces.list(footer, 20, true, Enum.HorizontalAlignment.Center)
-	if board.header then
+	-- Capture: the team result leads; the individual placement line would read as the team's.
+	local headerText = if capture.banner then capture.banner.line else board.header
+	if headerText then
 		local placed = Type.label({
 			parent = footer,
-			text = board.header,
+			text = headerText,
 			role = Theme.type.body,
 			color = Theme.text.onNight,
 			box = UDim2.fromScale(0, 1),
@@ -643,8 +678,9 @@ end
 
 function Postmatch.scoreboard(root: Frame, folder: Folder, onSkip: () -> ()): Mounted
 	local frame = layer(root, "Scoreboard")
-	local board =
-		PostmatchView.scoreboard(Session.json(folder, "Results"), Session.player.UserId, nameOf)
+	local scoreResults = Session.json(folder, "Results")
+	local board = PostmatchView.scoreboard(scoreResults, Session.player.UserId, nameOf)
+	local capture = captureView(folder, scoreResults)
 	-- As tall as its rows (padding, title, column heads, 44 per row, footer), so a one-player round
 	-- is not a mostly empty sheet; a full 16-player board scrolls inside the 760 cap.
 	local wanted = math.clamp(2 * 28 + 92 + #board.rows * 44 + 72, 340, 760)
@@ -652,7 +688,7 @@ function Postmatch.scoreboard(root: Frame, folder: Folder, onSkip: () -> ()): Mo
 	local content = shape.content
 	Type.label({
 		parent = content,
-		text = modeName(),
+		text = captureKicker(capture) or modeName(),
 		role = Theme.type.kicker,
 		color = Theme.text.onNightSecondary,
 		box = UDim2.new(0.6, 0, 0, 18),
@@ -665,10 +701,11 @@ function Postmatch.scoreboard(root: Frame, folder: Folder, onSkip: () -> ()): Mo
 		box = UDim2.new(0.6, 0, 0, 36),
 		position = UDim2.fromOffset(0, 18),
 	})
-	if board.header then
+	local scoreHeader = if capture.banner then capture.banner.line else board.header
+	if scoreHeader then
 		Type.label({
 			parent = content,
-			text = board.header,
+			text = scoreHeader,
 			role = Theme.type.body,
 			color = Theme.text.onNight,
 			align = Enum.TextXAlignment.Right,
@@ -809,11 +846,45 @@ function Postmatch.scoreboard(root: Frame, folder: Folder, onSkip: () -> ()): Mo
 				label.Text = row.name .. "  · YOU"
 				label.FontFace = Theme.font.uiHeavy
 			end
-			local wornTitle = if column.key == "name" then titleOf(row.userId) else nil
+			-- Capture: the team badge (round for the player's team, a diamond for the other) sits
+			-- before the name; the small line under the name carries the team and counters.
+			local stats = if capture.isCapture and column.key == "name"
+				then capture.stats[row.userId]
+				else nil
+			local shift = 0
+			if stats and CaptureTeamView.isTeam(stats.team) then
+				shift = 30
+				local mark = TeamMark.badge({
+					parent = line,
+					team = stats.team,
+					relation = CaptureTeamView.relation(
+						capture.score and capture.score.mineTeam or 0,
+						stats.team
+					),
+					size = 26,
+					pattern = false,
+					name = "TeamBadge",
+				})
+				mark.AnchorPoint = Vector2.new(0, 0.5)
+				mark.Position = UDim2.fromScale(column.x, 0.5)
+				mark.ZIndex = 2
+				label.Position = UDim2.new(column.x, shift, 0, 0)
+				label.Size = UDim2.new(column.w, -shift, 1, 0)
+			end
+			local statLine = if stats
+				then (
+					CaptureTeamView.tagText(stats.team, "neutral")
+					.. " · "
+					.. (CaptureResultsView.statLine(stats) or "")
+				)
+				else nil
+			local wornTitle = if column.key == "name"
+				then (statLine or titleOf(row.userId))
+				else nil
 			if wornTitle then
-				-- The equipped title, small, under the name.
-				label.Size = UDim2.fromScale(column.w, 0.62)
-				label.Position = UDim2.fromScale(column.x, 0.02)
+				-- The equipped title (Capture: the team and counters), small, under the name.
+				label.Size = UDim2.new(column.w, -shift, 0.62, 0)
+				label.Position = UDim2.new(column.x, shift, 0.02, 0)
 				local titleLine = Type.label({
 					parent = line,
 					text = wornTitle,
@@ -821,8 +892,8 @@ function Postmatch.scoreboard(root: Frame, folder: Folder, onSkip: () -> ()): Mo
 					size = 12,
 					color = if row.isMe then Theme.text.onCandle else Theme.text.onNightSecondary,
 					align = column.align,
-					box = UDim2.fromScale(column.w, 0.34),
-					position = UDim2.fromScale(column.x, 0.62),
+					box = UDim2.new(column.w, -shift, 0.34, 0),
+					position = UDim2.new(column.x, shift, 0.62, 0),
 					scaled = true,
 					zIndex = 2,
 					name = "Title",

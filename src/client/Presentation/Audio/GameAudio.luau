@@ -26,7 +26,10 @@ local MonsterAudioCues = require(AudioShared:WaitForChild("MonsterAudioCues"))
 local PumpkinAudioCues = require(AudioShared:WaitForChild("PumpkinAudioCues"))
 local ScoreAudioCues = require(AudioShared:WaitForChild("ScoreAudioCues"))
 local KeepThePumpkin = require(Shared:WaitForChild("Modes"):WaitForChild("KeepThePumpkin"))
+local CaptureHudView = require(Shared:WaitForChild("UX"):WaitForChild("CaptureHudView"))
 local AudioPlayer = require(script.Parent.AudioPlayer)
+local CaptureClient =
+	require(script.Parent.Parent:WaitForChild("Objective"):WaitForChild("CaptureClient"))
 
 -- Gameplay/Context tags (not required here: Context pulls in the simulation's runtime state).
 local OBJECTIVE_TAG = "SpikeObjective"
@@ -307,11 +310,35 @@ local function watchMatch(folder: Instance)
 	end)
 end
 
+-- Capture the Pumpkin: the team beats (steal, return, capture, Last Stand, Sudden Death, Candle
+-- warning, Jostle, fumble, pending) from the server's semantic events, team-relative ("ours" and
+-- "theirs" are different cues). The pumpkins' own pickup / throw / impact sounds already follow
+-- each team pumpkin through watchObjective. Every beat has a visual twin on the Capture HUD.
+local function watchCapture()
+	CaptureClient.start()
+	CaptureClient.onEvent(function(event)
+		if not CaptureClient.isCapture() then
+			return
+		end
+		local beat = CaptureHudView.describe(event, {
+			myTeam = CaptureClient.myTeam(),
+			myUserId = Players.LocalPlayer and Players.LocalPlayer.UserId or 0,
+			nameOf = function(_: number): string
+				return ""
+			end,
+		})
+		if beat and beat.cue then
+			AudioPlayer.play(beat.cue)
+		end
+	end)
+end
+
 function GameAudio.start()
 	if started then
 		return
 	end
 	started = true
+	watchCapture()
 	eachTagged(OBJECTIVE_TAG, watchObjective)
 	eachTagged(ACTOR_TAG, watchActor)
 	local folder = ReplicatedStorage:FindFirstChild("MatchState")

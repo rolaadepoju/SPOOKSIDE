@@ -424,6 +424,60 @@ local cues: { [string]: Cue } = {
 		{ source = "SPK_KEEP_LeaderLost", level = -28, gap = 3, masks = { "UI_LeaderChange" } }
 	),
 
+	-- Capture the Pumpkin (UX/CaptureHudView.CUES, played by GameAudio from MatchState.CaptureEvents).
+	-- No approved master fits any of them yet, so every one is SILENT until the sound pass makes,
+	-- approves and uploads it (id 0 = silent; `pending` names the sound each waits for). Each has a
+	-- visual equivalent on the HUD (docs/modes/TEAM_MODE_HUD_REQUIREMENTS.md §8) and team-relative
+	-- variants so "ours" and "theirs" can sound different once they exist.
+	Capture_StolenMine = cue("SFX", "critical", {
+		pending = "capture steal alarm, owners: a cracked bell and a hollow knock",
+		gap = 1,
+	}),
+	Capture_StolenTheirs = cue("SFX", "world", {
+		pending = "capture steal, everyone else: a wooden creak",
+		gap = 1,
+	}),
+	Capture_ReturnedMine = cue("SFX", "critical", {
+		pending = "capture return, owners: a warm reassuring chime",
+		gap = 1,
+	}),
+	Capture_ReturnedTheirs = cue("SFX", "world", {
+		pending = "capture return, attackers: a muted 'denied' pluck",
+		gap = 1,
+	}),
+	Capture_ScoredMine = cue("SFX", "critical", {
+		pending = "capture sting, scoring team: short triumphant sting (2 s or less)",
+		gap = 1,
+	}),
+	Capture_ScoredTheirs = cue("SFX", "critical", {
+		pending = "capture sting, other team: a low drum (2 s or less)",
+		gap = 1,
+	}),
+	Capture_LastStand = cue("SFX", "world", {
+		pending = "overtime start: a single bell toll (Last Stand)",
+		gap = 2,
+	}),
+	Capture_Overtime = cue("SFX", "world", {
+		pending = "overtime start: a single bell toll (Sudden Death)",
+		gap = 2,
+	}),
+	Capture_CandleWarn = cue("SFX", "world", {
+		pending = "Candle warning: a slow guttering tick, at most 2 per second",
+		gap = 0.5,
+	}),
+	Capture_Jostle = cue("SFX", "critical", {
+		pending = "Jostle: a dry crack on the carried pumpkin",
+		gap = 0.3,
+	}),
+	Capture_Fumble = cue("SFX", "critical", {
+		pending = "fumble: a pop and a rattle, distinct from the Jostle",
+		gap = 0.3,
+	}),
+	Capture_Pending = cue("SFX", "world", {
+		pending = "pending capture: a soft held tone, patience not alarm",
+		gap = 3,
+	}),
+
 	-- Monster abilities (MonsterAudioCues from the actor's replicated attributes), heavy hits.
 	Ability_Werewolf = cue("SFX", "critical", {
 		source = "SPK_MON_Werewolf_Pounce_Air",

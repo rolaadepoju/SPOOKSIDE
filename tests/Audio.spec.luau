@@ -44,6 +44,18 @@ local UNAPPROVED = {
 
 -- Cues left silent because no approved sound honestly fits (docs/audio/AUDIO_RUNTIME.md).
 local EXPECTED_SILENT = {
+	"Capture_CandleWarn",
+	"Capture_Fumble",
+	"Capture_Jostle",
+	"Capture_LastStand",
+	"Capture_Overtime",
+	"Capture_Pending",
+	"Capture_ReturnedMine",
+	"Capture_ReturnedTheirs",
+	"Capture_ScoredMine",
+	"Capture_ScoredTheirs",
+	"Capture_StolenMine",
+	"Capture_StolenTheirs",
 	"Hit_Heavy",
 	"Map_CS_Ambience",
 	"Map_CS_IntroSting",
