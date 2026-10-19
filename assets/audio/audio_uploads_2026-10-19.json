@@ -1,0 +1,31 @@
+{
+	"schema": "spookside.audio.uploads/1",
+	"creator": "RolaWorks (group 446344096)",
+	"uploadedVia": "Studio Asset Manager import (RolaWorks, upload fee 0), 2026-10-19 04:37 CDT",
+	"note": "Original music (docs/audio/MUSIC_DESIGN.md) and ability sounds (tools/music/sfx.mjs), owner-approved. Each id verified in Studio: MarketplaceService:GetProductInfo = Audio (type 3), creator RolaWorks group 446344096; names still masked by moderation were matched by name length and the loaded TimeLength against the master.",
+	"ids": {
+		"SS_Hub_Theme": 137967771840350,
+		"SS_Yard_Theme": 71672766787740,
+		"SS_Keep_Normal": 135324404671165,
+		"SS_Keep_Hot": 139217304405378,
+		"SS_Shop_Theme": 72139739862941,
+		"SS_MonsterSelect": 79780061593939,
+		"SS_Ranked_Theme": 114582607774417,
+		"SS_Ready_Sting": 128498352332150,
+		"SS_Results_TopKeepers": 97616648171998,
+		"SS_Results_Finish": 132384670634017,
+		"SS_Results_Practice": 82388586365174,
+		"SS_LevelUp_Sting": 132292824429206,
+		"SS_Unlock_Sting": 76112508879134,
+		"SS_Mastery_Sting": 82062152065961,
+		"SS_RankUp_Sting": 77698915024128,
+		"SS_Graduation_Sting": 139108822100665,
+		"SPK_MON_Vampire_BatBurst": 101623015166239,
+		"SPK_MON_Mummy_TangleWrap": 127662823021097,
+		"SPK_MON_Patchwork_StaticSlam": 107506561389461,
+		"SPK_MON_Scarecrow_CrowScatter": 108553113175705,
+		"SPK_MON_Gargoyle_StoneDrop_Dive": 127808996853151,
+		"SPK_MON_Gargoyle_StoneDrop_Land": 84539958146600,
+		"SPK_MON_Slime_SludgeSlide": 105538459127256
+	}
+}

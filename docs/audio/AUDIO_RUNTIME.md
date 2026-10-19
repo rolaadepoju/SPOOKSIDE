@@ -161,7 +161,7 @@ No cue can stack into a continuous buzz. What a player will notice is **silence*
 
 Next audio batch to record and approve, in that order.
 
-## Launch monster ability sounds (2026-10-19, silent until uploaded)
+## Launch monster ability sounds (2026-10-19, uploaded under RolaWorks)
 
 Seven original one-shots (six abilities; the Gargoyle's Stone Drop has a dive and a landing) fill the gap where five launch monsters had no ability sound and the Vampire borrowed the Werewolf's air rush. Pure synthesis (noise, sines, biquads; no samples) by `node tools/music/sfx.mjs` (deterministic, mono 44.1 kHz 16-bit), written to `assets/audio/sfx/abilities/` (LFS-tracked) with the measured values in `measurements.json`. Owner pre-approved ([audio_approval_sfx_2026-10-19.json](../../assets/audio/audio_approval_sfx_2026-10-19.json)); registered like the music masters (ASSETS with id 0 and the measured LUFS / true peak, manifest entries). **Not uploaded and not heard in game: every one is silent until the lead listens and uploads them with the music** (`apply-uploads.mjs`).
 
@@ -206,5 +206,7 @@ The original music (brief: [MUSIC_DESIGN](MUSIC_DESIGN.md); stems in `assets/aud
 | SILENT | Router place, Casual / Custom pre-live cinematic, the TIME! and Outro beats, a place with no match | none |
 
 HOT is the clock (the last `HOT_SECONDS` of Live) latched per MatchId; the pumpkin, its carrier and hand-offs are not inputs, so it cannot flip back and forth. The sting outcome (`MusicState.outcome`, from `MatchState.Results`): practice when fewer than two finished, top for a podium place in the better half of the field, otherwise finish. `Sting_Ready` plays beside `UI_Ready` when READY is accepted. No ducking yet: the music sits under the SFX tiers by level (-28 / -29 LUFS beds, about -25 stings, before the sliders).
+
+**Uploaded (2026-10-19).** All 16 music masters and the 7 ability sounds are uploaded under RolaWorks (`assets/audio/audio_uploads_2026-10-19.json`, ids verified in Studio as Audio owned by group 446344096) and applied with `apply-uploads.mjs`; they play from this build on. Levels are from measured loudness, not yet set by ear.
 
 **Shipping the music.** The eleven stems are registered (`ASSETS` "SS_*", group Music, id 0 = silent, targeted loudness from the brief), approved by [audio_approval_music_2026-10-19.json](../../assets/audio/audio_approval_music_2026-10-19.json) and listed in the manifest. When a render is uploaded: set its measured lufs / peak in `ASSETS` and run `node tools/audio/apply-uploads.mjs <map.json>` (`{ "ids": { "SS_Hub_Theme": 123 } }`), the same audited path as the effects; every cue that names the stem plays it from then on. Not yet heard in game: the levels, the crossfades, the Normal to Hot seam and the sting timing are to be checked by ear in Studio.

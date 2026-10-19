@@ -4556,7 +4556,7 @@
   "loop": true,
   "classification": "MUSIC",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 137967771840350,
   "chosenTake": 1,
   "chosenFile": "assets/audio/music/masters/SS_Hub_Theme.wav",
   "generator": {
@@ -4575,7 +4575,7 @@
   "loop": true,
   "classification": "MUSIC",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 71672766787740,
   "chosenTake": 1,
   "chosenFile": "assets/audio/music/masters/SS_Yard_Theme.wav",
   "generator": {
@@ -4594,7 +4594,7 @@
   "loop": true,
   "classification": "MUSIC",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 135324404671165,
   "chosenTake": 1,
   "chosenFile": "assets/audio/music/masters/SS_Keep_Normal.wav",
   "generator": {
@@ -4613,7 +4613,7 @@
   "loop": true,
   "classification": "MUSIC",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 139217304405378,
   "chosenTake": 1,
   "chosenFile": "assets/audio/music/masters/SS_Keep_Hot.wav",
   "generator": {
@@ -4632,7 +4632,7 @@
   "loop": true,
   "classification": "MUSIC",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 72139739862941,
   "chosenTake": 1,
   "chosenFile": "assets/audio/music/masters/SS_Shop_Theme.wav",
   "generator": {
@@ -4651,7 +4651,7 @@
   "loop": true,
   "classification": "MUSIC",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 79780061593939,
   "chosenTake": 1,
   "chosenFile": "assets/audio/music/masters/SS_MonsterSelect.wav",
   "generator": {
@@ -4670,7 +4670,7 @@
   "loop": true,
   "classification": "MUSIC",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 114582607774417,
   "chosenTake": 1,
   "chosenFile": "assets/audio/music/masters/SS_Ranked_Theme.wav",
   "generator": {
@@ -4689,7 +4689,7 @@
   "loop": false,
   "classification": "MUSIC",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 128498352332150,
   "chosenTake": 1,
   "chosenFile": "assets/audio/music/masters/SS_Ready_Sting.wav",
   "generator": {
@@ -4708,7 +4708,7 @@
   "loop": false,
   "classification": "MUSIC",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 97616648171998,
   "chosenTake": 1,
   "chosenFile": "assets/audio/music/masters/SS_Results_TopKeepers.wav",
   "generator": {
@@ -4727,7 +4727,7 @@
   "loop": false,
   "classification": "MUSIC",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 132384670634017,
   "chosenTake": 1,
   "chosenFile": "assets/audio/music/masters/SS_Results_Finish.wav",
   "generator": {
@@ -4746,7 +4746,7 @@
   "loop": false,
   "classification": "MUSIC",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 82388586365174,
   "chosenTake": 1,
   "chosenFile": "assets/audio/music/masters/SS_Results_Practice.wav",
   "generator": {
@@ -4765,7 +4765,7 @@
   "loop": false,
   "classification": "MUSIC",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 132292824429206,
   "chosenTake": 1,
   "chosenFile": "assets/audio/music/masters/SS_LevelUp_Sting.wav",
   "generator": {
@@ -4784,7 +4784,7 @@
   "loop": false,
   "classification": "MUSIC",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 76112508879134,
   "chosenTake": 1,
   "chosenFile": "assets/audio/music/masters/SS_Unlock_Sting.wav",
   "generator": {
@@ -4803,7 +4803,7 @@
   "loop": false,
   "classification": "MUSIC",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 82062152065961,
   "chosenTake": 1,
   "chosenFile": "assets/audio/music/masters/SS_Mastery_Sting.wav",
   "generator": {
@@ -4822,7 +4822,7 @@
   "loop": false,
   "classification": "MUSIC",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 77698915024128,
   "chosenTake": 1,
   "chosenFile": "assets/audio/music/masters/SS_RankUp_Sting.wav",
   "generator": {
@@ -4841,7 +4841,7 @@
   "loop": false,
   "classification": "MUSIC",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 139108822100665,
   "chosenTake": 1,
   "chosenFile": "assets/audio/music/masters/SS_Graduation_Sting.wav",
   "generator": {
@@ -4860,7 +4860,7 @@
   "loop": false,
   "classification": "SFX",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 127808996853151,
   "chosenTake": 1,
   "chosenFile": "assets/audio/sfx/abilities/SPK_MON_Gargoyle_StoneDrop_Dive.wav",
   "generator": {
@@ -4879,7 +4879,7 @@
   "loop": false,
   "classification": "SFX",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 84539958146600,
   "chosenTake": 1,
   "chosenFile": "assets/audio/sfx/abilities/SPK_MON_Gargoyle_StoneDrop_Land.wav",
   "generator": {
@@ -4898,7 +4898,7 @@
   "loop": false,
   "classification": "SFX",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 127662823021097,
   "chosenTake": 1,
   "chosenFile": "assets/audio/sfx/abilities/SPK_MON_Mummy_TangleWrap.wav",
   "generator": {
@@ -4917,7 +4917,7 @@
   "loop": false,
   "classification": "SFX",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 107506561389461,
   "chosenTake": 1,
   "chosenFile": "assets/audio/sfx/abilities/SPK_MON_Patchwork_StaticSlam.wav",
   "generator": {
@@ -4936,7 +4936,7 @@
   "loop": false,
   "classification": "SFX",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 108553113175705,
   "chosenTake": 1,
   "chosenFile": "assets/audio/sfx/abilities/SPK_MON_Scarecrow_CrowScatter.wav",
   "generator": {
@@ -4955,7 +4955,7 @@
   "loop": false,
   "classification": "SFX",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 105538459127256,
   "chosenTake": 1,
   "chosenFile": "assets/audio/sfx/abilities/SPK_MON_Slime_SludgeSlide.wav",
   "generator": {
@@ -4974,7 +4974,7 @@
   "loop": false,
   "classification": "SFX",
   "status": "approved",
-  "robloxId": 0,
+  "robloxId": 101623015166239,
   "chosenTake": 1,
   "chosenFile": "assets/audio/sfx/abilities/SPK_MON_Vampire_BatBurst.wav",
   "generator": {

@@ -144,7 +144,6 @@ MonsterUnlockView.CUES = table.freeze({
 -- Cues that are silent today for lack of an approved master (documented, not hidden).
 MonsterUnlockView.CUE_GAPS = table.freeze({
 	Yard_DoorWake = "lock release: a door/latch master",
-	Yard_DoorOpen = "the unlock sting (SS_Unlock_Sting) until it is uploaded",
 })
 
 local function beats(list: { Beat }): { Beat }
