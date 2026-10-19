@@ -2,7 +2,7 @@
 
 The canonical launch status, kept by the lead. **DONE** needs evidence (spec, Studio or live run). **NEEDS TEST** = built and spec-covered, not yet seen running where it matters. **BLOCKED** = waits on the owner.
 
-Last updated: 2026-10-19 (overnight launch-candidate run: mobile P1s fixed and deployed, music package rendered and wired).
+Last updated: 2026-10-19 (overnight launch-candidate run: mobile P1s fixed and deployed, music package rendered and wired, launch candidate lc-2026-10-19 frozen).
 
 ## Board
 
@@ -16,15 +16,15 @@ Last updated: 2026-10-19 (overnight launch-candidate run: mobile P1s fixed and d
 | TEN MONSTERS | DONE (Studio, current build) | 2026-10-19 ability probe on the 85ee28e build: all ten fire; Pounce/Hex Gust/Rattle/Static Slam/Stone Drop hit and displace; Tangle Wrap ×0.65, Sludge ×0.8, Crow Scatter ×0.75; Phase Glide and Bat Burst move only. Ten default skin templates + two Vampire skins mounted. P2: Werewolf/Witch/Ghost/Skeleton have no Select/Ready/Top Keepers clips (idle fallback). |
 | LOCKER | DONE (Studio) | All ten on one roster, phone swipe strip, hero, EQUIP / VIEW IN SHOP. |
 | MONSTER SELECT | DONE (Studio) | V2 hero picker, phone layout verified tonight. |
-| SHOP | DONE (Studio, DEV Hub) | FEATURED · MONSTERS · COINS for a non-owner (SKINS · EMOTES · CRATES once Vampire cosmetics apply). Live Patchwork BUY proven earlier. Crates: PolicyService paid-random check fails closed, odds disclosed. |
+| SHOP | DONE (Studio, DEV Hub) | FEATURED rotates daily over real buyable content (6bd1dc1; DEV: "FEATURED TODAY" Gargoyle at Level 5, the Stash pack for a Level 1 profile). FEATURED · MONSTERS · COINS for a non-owner (SKINS · EMOTES · CRATES once Vampire cosmetics apply). Live Patchwork BUY proven earlier. Crates: PolicyService paid-random check fails closed, odds disclosed. |
 | MUSIC | BUILT, UPLOAD BLOCKED | Original package (motif "The Curl", `docs/audio/MUSIC_DESIGN.md`, `docs/audio/MUSIC_PACKAGE.md`): 16 masters in `assets/audio/music/masters/` (Hub, Yard, Keep Normal/Hot, Shop, Monster Select, Ranked, Ready, Top Keepers, Finish, Practice, Level-up, Unlock, Mastery, Rank-up, Graduation), loudness on target, true peak ≤ -1 dBTP, seamless loops. One client owner `Presentation/Audio/MusicDirector` (state table in `docs/audio/AUDIO_RUNTIME.md`). Verified in Studio with the real masters (Studio-only `SS_LocalMusic` path): select bed → silence in the pre-live cinematic → Keep Hot → fade → practice sting; one loop at a time; respawn does not restart it. **Blocked:** the permission system refused the RolaWorks audio upload (classified as a real-world transaction). Everything stays silent (id 0) until uploaded. |
-| ACCOUNT LEVEL / FIRST NIGHT / DAILIES / WEEKLIES | DONE (specs) | Unchanged; persistence audit adds commit-before-ack for reward claims (797d570). First Night `launchAt` is a placeholder (2026-10-24) for the owner. |
+| ACCOUNT LEVEL / FIRST NIGHT / DAILIES / WEEKLIES | DONE (specs) | New use-your-ability quests (daily 15, weekly 60; server-counted ability fires, 72bf409). Balance flag: Level 10 at 39 matches (band 40–60). persistence audit adds commit-before-ack for reward claims (797d570). First Night `launchAt` is a placeholder (2026-10-24) for the owner. |
 | MASTERY | DONE (Studio UI) / NEEDS TEST (live) | Ten tracks, 100 candles; Mastery book verified on the phone. |
 | RANKED | DONE (Studio 4 clients) / NEEDS TEST (4 real accounts) | Unlock stays Level 10 + tutorial + 10 Casual matches (launch decision 2026-10-19, DECISION_LOG). Rank-up sting wired (silent until uploaded). |
 | CUSTOM | DONE (live one account) / NEEDS TEST (second account) | Both test accounts are Level 5. JOIN by code between two humans still untested. |
 | PERSISTENCE / RECEIPTS | DONE (specs) | Overnight audit (8 new specs, 1492 total): migrations v1→v7 lossless, legacy owners, pending starter choice, newer-schema read-only, receipts exact-once, crate retry charges once, settlement after shutdown relays once. Live-only: real DataStore throttling, ProcessReceipt re-delivery timing. |
 | CONFIG / DEV-PROD | DONE (audit) | Production place/product ids only from PlaceConfig/ProductIds keyed by GameId; every DEV gate closed in production; no temporary admin command left. |
-| PRODUCTION | DONE | Universe 10771775715 PRIVATE. All five places published from built files at 2fcd988 on 2026-10-19 (mobile + starter-pick fixes, persistence fix). Later commits (camera warning, music wiring, docs) ship with the next deploy. |
+| PRODUCTION | DONE | Universe 10771775715 PRIVATE. **Launch candidate `lc-2026-10-19` = 4c1f481**, published from built files to all five production places and all five DEV places (2026-10-19, ~02:30 CDT). Final phone smoke on the published production Hub: PLAY → solo ticket → Select → READY → Live, thumbstick moves. Scan of the published place: no temporary admin code. |
 | PLACE NAMES | DONE (with one constraint) | First Knock, The Yard, Hub, Ranked & Custom match exactly. The start place stays "SPOOKSIDE": Creator Hub states that start places share the experience's name, so "SPOOKSIDE — Router" would rename the game. |
 | CONTROLLER | NEEDS TEST (hardware) | Focus maps verified earlier; the Studio MCP sends gamepad codes as keyboard, so no emulated pad test. |
 | OWNERSHIP | DONE (last audit) | No new runtime asset ids tonight (music not uploaded). |
