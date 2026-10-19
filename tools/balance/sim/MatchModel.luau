@@ -56,6 +56,7 @@ local function stats(rng: Rng.Rng, activity: number, fraction: number)
 		recoveries = count(RATES.recoveries, 0.6),
 		impacts = count(RATES.impacts, 0.5),
 		bursts = count(RATES.bursts, 1),
+		abilityUses = count(RATES.abilityUses, 0.5),
 	}
 end
 
@@ -106,6 +107,7 @@ function MatchModel.generate(rng: Rng.Rng, spec: Spec): (MatchResult.Result, num
 				recoveries = 0,
 				impacts = 0,
 				bursts = 0,
+				abilityUses = 0,
 			}
 			possession = 0
 		elseif behaviour == "minMotion" then
@@ -118,6 +120,7 @@ function MatchModel.generate(rng: Rng.Rng, spec: Spec): (MatchResult.Result, num
 				recoveries = 0,
 				impacts = 0,
 				bursts = 0,
+				abilityUses = 0,
 			}
 			possession = math.min(possession, 1)
 		elseif behaviour == "objectiveAvoider" then
@@ -155,7 +158,7 @@ function MatchModel.generate(rng: Rng.Rng, spec: Spec): (MatchResult.Result, num
 			forcedDrops = s.forcedDrops,
 			chargedThrows = s.chargedThrows,
 			bursts = s.bursts,
-			modeStats = { impacts = s.impacts },
+			modeStats = { impacts = s.impacts, abilityUses = s.abilityUses },
 			participation = participation,
 			participated = participation == "active",
 			finished = true,
