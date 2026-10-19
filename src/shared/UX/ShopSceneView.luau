@@ -674,10 +674,29 @@ function ShopSceneView.focusState(view: View, st: State, focusId: any): State?
 	return focused
 end
 
+-- A partly owned bundle: the shelf of the first missing piece that is on a real shelf here (it is
+-- previewed, nothing is bought). nil: not a partly owned bundle, or no honest shelf to send them to.
+function ShopSceneView.piecesState(view: View, st: State): State?
+	local bundle = ShopSceneView.bundle(view, st)
+	if not bundle then
+		return nil
+	end
+	for _, piece in ShopBundleView.remaining(bundle) do
+		local state = ShopSceneView.focusState(view, st, piece.id)
+		if state then
+			return state
+		end
+	end
+	return nil
+end
+
 -- Where "SHOP THE SHELVES" on the CRATES counter leads: the shelf of the first trunk item that costs
 -- less bought directly (previewed), else, for a restricted player, the first cosmetic sub-shelf.
 -- nil: there is nowhere honest to send them.
 function ShopSceneView.directState(view: View, st: State): State?
+	if st.category == "bundles" then
+		return ShopSceneView.piecesState(view, st)
+	end
 	for _, id in view.crate.directIds do
 		local state = ShopSceneView.focusState(view, st, id)
 		if state then

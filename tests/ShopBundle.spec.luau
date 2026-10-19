@@ -20,6 +20,7 @@ local function bundle(over: { [string]: any }?): { [string]: any }
 		},
 		robuxPrice = 299,
 		productId = 7001, -- TEST ONLY
+		canBuy = true,
 	}
 	for key, value in over or {} do
 		base[key] = value
@@ -140,6 +141,61 @@ return {
 		Expect.truthy(string.find(slip.line, "You own 1 of 3", 1, true) ~= nil, slip.line)
 		Expect.truthy(string.find(slip.line, "Moonlit Vampire (owned)", 1, true) ~= nil, slip.line)
 		Expect.equal((ShopBundleView.ticket(result, false) :: any).priceText, "299")
+	end,
+
+	["BUY needs the server's canBuy AND a product; a partly owned bundle points to the pieces"] = function()
+		-- Without canBuy there is no BUY, whatever the product id says.
+		local unsure = ShopBundleView.build({ bundles = { bundle({ canBuy = false }) } }).bundles[1]
+		Expect.equal(unsure.productId, 0)
+		Expect.equal(ShopBundleView.ticket(unsure, false), nil)
+		local missing = bundle()
+		missing.canBuy = nil
+		Expect.equal(
+			ShopBundleView.ticket(ShopBundleView.build({ bundles = { missing } }).bundles[1], false),
+			nil
+		)
+		-- Partly owned (the server answers canBuy false, PARTLY_OWNED): owned pieces named, the
+		-- remaining pieces listed, no BUY, no refund or credit wording.
+		local part = bundle({ canBuy = false, reason = "PARTLY_OWNED" })
+		part.items[2].owned = true
+		local result = ShopBundleView.build({ bundles = { part } }).bundles[1]
+		Expect.truthy(result.partiallyOwned)
+		Expect.equal(ShopBundleView.ticket(result, false), nil)
+		local remaining = ShopBundleView.remaining(result)
+		Expect.equal(#remaining, 2)
+		Expect.equal(remaining[1].id, "moonlit_vampire_skin")
+		local slip = ShopBundleView.slip(result)
+		Expect.truthy(string.find(slip.line, "Moonlit Tag (owned)", 1, true) ~= nil, slip.line)
+		Expect.truthy(
+			string.find(slip.line, "Buy the remaining pieces separately.", 1, true) ~= nil
+		)
+		Expect.falsy(string.find(slip.line, "Coming soon", 1, true))
+		for _, banned in { "refund", "credit", "discount", "deduct" } do
+			Expect.falsy(string.find(string.lower(slip.line), banned, 1, true), banned)
+		end
+		Expect.equal(
+			#ShopBundleView.remaining(ShopBundleView.build({ bundles = { bundle() } }).bundles[1]),
+			0
+		)
+	end,
+
+	["SHOP THE REMAINING PIECES leads to a missing piece's shelf only when one is on a shelf"] = function()
+		local part = bundle({ canBuy = false, reason = "PARTLY_OWNED" })
+		part.items[1].owned = true
+		local catalog: { [string]: any } = {
+			items = {},
+			monsters = {},
+			coins = 100,
+			bundles = { part },
+		}
+		local view = ShopSceneView.build(
+			{ store = { preview = true, coins = true }, profile = { coins = 100 } },
+			{ catalog = catalog }
+		)
+		local st: ShopSceneView.State = { category = "bundles", pack = "STASH" }
+		-- The pieces are not on any shelf here: no button, never a dead link.
+		Expect.equal(ShopSceneView.piecesState(view, st), nil)
+		Expect.equal(ShopSceneView.directState(view, st), nil)
 	end,
 
 	["choosing a bundle moves the selection; no discount, scarcity or timer copy exists"] = function()

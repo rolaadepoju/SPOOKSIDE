@@ -420,6 +420,10 @@ function ShopV2.open(
 	-- Whether "SHOP THE SHELVES" shows: the CRATES counter when some trunk item is cheaper direct, or
 	-- the restricted-crate sign (everything in the trunk is bought directly), with a shelf to go to.
 	local function directOn(): boolean
+		if st.category == "bundles" then
+			-- A partly owned bundle: "SHOP THE REMAINING PIECES" leads to a missing piece's shelf.
+			return ShopSceneView.piecesState(view, st) ~= nil
+		end
 		if st.category ~= "crates" then
 			return false
 		end
@@ -859,7 +863,15 @@ function ShopV2.open(
 			p.signTitle.Text = sign.title
 			p.signLine.Text = sign.line
 		end
-		p.direct.holder.Visible = directOn()
+		local directShown = directOn()
+		p.direct.holder.Visible = directShown
+		if directShown then
+			p.direct.setText(
+				if st.category == "bundles"
+					then ShopBundleView.PIECES_BUTTON
+					else ShopCrateView.DIRECT_BUTTON
+			)
+		end
 	end
 
 	local function trayTexts()

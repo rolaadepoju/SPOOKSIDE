@@ -25,6 +25,7 @@ local MonsterMastery = require(Shared.Meta.MonsterMastery)
 local MonsterRoster = require(Shared.Meta.MonsterRoster)
 local Onboarding = require(Shared.Meta.Onboarding)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
+local PassCatalog = require(Shared.Seasons.PassCatalog)
 local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
 local PlayerRouting = require(Shared.Routing.PlayerRouting)
 local CurrentGame = require(Shared.Platform.CurrentGame)
@@ -209,6 +210,71 @@ local function masteryView(profile: any)
 end
 
 -- The full Hub view for one player, or nil while their profile is not ready.
+-- The Battle Pass book's section (UX/PassBookView reads it): BattlePass.progress plus the pass
+-- identity, the owner's window (only when the live config gives dates), the claimed tiers per
+-- track and, per tier, what a CLAIM would actually grant. A track cell is nil when the tier has no
+-- reward there; `{ item?, coins?, pending? }` otherwise: `item` is a catalog id only when the claim
+-- grants it (finished art), `pending` marks a manifest row whose item is not finished (it grants
+-- nothing and its name is not sent, so the client shows an "art coming" plate and no claim).
+local function claimedTiers(claimed: { [string]: boolean }?): { number }
+	local out = {}
+	if claimed then
+		for key, flag in claimed do
+			local tier = tonumber(key)
+			if flag == true and tier then
+				table.insert(out, tier)
+			end
+		end
+	end
+	table.sort(out)
+	return out
+end
+
+local function passCell(rewards: any, rowItem: string?): any
+	local item = if rewards and rewards.cosmetics then rewards.cosmetics[1] else nil
+	local coins = if rewards and (rewards.coins or 0) > 0 then rewards.coins else nil
+	local pending = rowItem ~= nil and item == nil
+	if item == nil and coins == nil and not pending then
+		return nil
+	end
+	return { item = item, coins = coins, pending = if pending then true else nil }
+end
+
+local function passBook(
+	profile: any,
+	pass: BattlePass.Pass,
+	def: PassCatalog.Definition?,
+	settings: any
+): any
+	local view: any = BattlePass.progress(profile, pass)
+	local data = profile.BattlePass
+	local mine = data.SeasonId == pass.seasonId
+	view.id = if def then def.id else pass.id
+	view.name = if def then def.displayName else nil
+	if
+		typeof(settings) == "table"
+		and (settings.startsAt or 0) > 0
+		and (settings.endsAt or 0) > 0
+	then
+		view.startsAt = settings.startsAt
+		view.endsAt = settings.endsAt
+	end
+	view.claimedFree = if mine then claimedTiers(data.ClaimedFree) else {}
+	view.claimedPremium = if mine then claimedTiers(data.ClaimedPremium) else {}
+	local tiers = {}
+	for _, tier in pass.tiers do
+		local row = if def then def.rows[tier.tier] else nil
+		table.insert(tiers, {
+			tier = tier.tier,
+			xp = tier.xp,
+			free = passCell(tier.free, if row then row.free else nil),
+			premium = passCell(tier.premium, if row then row.premium else nil),
+		})
+	end
+	view.tiers = tiers
+	return view
+end
+
 function HubState.build(server: Server, userId: number): { [string]: any }?
 	local ctx = server.ctx
 	local profile, readOnly = ctx.profiles.get(userId)
@@ -349,7 +415,7 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 				and next(ReceiptRouter.launchProducts(live.flags)) ~= nil,
 		},
 		battlePass = if pass and FeatureFlags.enabled(live.flags, "battlePass")
-			then BattlePass.progress(profile, pass)
+			then passBook(profile, pass, server.env.passDef, live.settings.battlePass)
 			else nil,
 		rewards = {
 			daily = daily,

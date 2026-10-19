@@ -316,7 +316,18 @@ function ReceiptRouter.process(
 		attempt.profileLoaded = reason ~= "profileNotLoaded"
 		attempt.saveOk = decision == "granted"
 		attempt.grantApplied = decision == "granted"
-		if decision == "granted" and product.kind == "cosmetics" then
+		if
+			decision == "granted"
+			and (product.kind == "bundle" or product.kind == "battlePassPremium")
+		then
+			-- The shop's and the pass book's confirmation, sent only once the grant is SAVED: the
+			-- pending purchase key is the bundle id, or "battle_pass" for a pass's premium.
+			local userId = receipt.PlayerId
+			local key = if product.kind == "bundle" then product.bundleId or "" else "battle_pass"
+			after = function()
+				ctx.push.send(userId, ReceiptRouter.PUSH_COSMETIC_GRANTED, { items = { key } })
+			end
+		elseif decision == "granted" and product.kind == "cosmetics" then
 			-- The shop's confirmation for a premium cosmetic: sent only once the grant is SAVED.
 			local userId = receipt.PlayerId
 			after = function()

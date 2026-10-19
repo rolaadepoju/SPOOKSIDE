@@ -9,8 +9,10 @@
 -- (what the pieces cost bought one by one) and it is above the bundle's own price; there is no
 -- other source for a saving, no timer and no scarcity word. Pieces the player already owns are
 -- named as owned (a partly owned bundle says so; this file never changes the price). A bundle is a
--- Robux purchase and is a BUY only with a Developer Product for this universe (`productId` > 0);
--- with id 0 it is "Coming soon", never a BUY. A fully owned bundle has no ticket.
+-- Robux purchase and is a BUY only when the server's offer says `canBuy` AND gives a Developer
+-- Product for this universe (`productId` > 0); anything else is never a BUY. A fully owned bundle
+-- has no ticket. A PARTLY owned bundle is not sold (the server answers PARTLY_OWNED): it names the
+-- pieces owned and points to the remaining pieces' own shelves, with no refund or credit wording.
 
 local ShopBundleView = {}
 
@@ -18,6 +20,8 @@ ShopBundleView.NONE_TITLE = "No bundles on sale yet"
 ShopBundleView.NONE_LINE = "Looks are sold one at a time for now."
 ShopBundleView.KICKER = "BUNDLE"
 ShopBundleView.COMING_SOON_LINE = "Coming soon. Looks only: it never changes a match."
+ShopBundleView.PARTIAL_LINE = "Buy the remaining pieces separately."
+ShopBundleView.PIECES_BUTTON = "SHOP THE REMAINING PIECES"
 ShopBundleView.OWNED_LINE = "You own every piece."
 ShopBundleView.PREMIUM_LINE = "Looks only: it never changes a match."
 ShopBundleView.OWNED_STAMP = "OWNED"
@@ -30,7 +34,9 @@ export type Bundle = {
 	name: string,
 	items: { Piece },
 	robuxPrice: number,
-	productId: number, -- 0: no Developer Product in this universe (not for sale)
+	productId: number, -- 0: not for sale (no product here, not finished, partly owned, fully owned)
+	canBuy: boolean, -- the server's offer said so (BundleCatalog.Offer.canBuy)
+	reason: string?, -- why not (NOT_FINISHED | NO_PRODUCT | PARTLY_OWNED | OWNED), when given
 	separateTotal: number?, -- the pieces bought one by one, only when the server says so
 	saving: number?, -- separateTotal - robuxPrice, only when that is above zero
 	itemCount: number,
@@ -98,11 +104,14 @@ function ShopBundleView.build(catalog: { [string]: any }?): View
 				name = raw.name,
 				items = pieces,
 				robuxPrice = raw.robuxPrice,
-				productId = if typeof(raw.productId) == "number"
+				productId = if raw.canBuy == true
+						and typeof(raw.productId) == "number"
 						and raw.productId > 0
 						and not allOwned
 					then raw.productId
 					else 0,
+				canBuy = raw.canBuy == true and not allOwned,
+				reason = if typeof(raw.reason) == "string" then raw.reason else nil,
 				separateTotal = separate,
 				saving = saving,
 				itemCount = #pieces,
@@ -113,6 +122,19 @@ function ShopBundleView.build(catalog: { [string]: any }?): View
 		end
 	end
 	return { bundles = bundles, live = #bundles > 0 }
+end
+
+-- The pieces the player still lacks, for a partly owned bundle (the shop points to their shelves).
+function ShopBundleView.remaining(bundle: Bundle): { Piece }
+	local out: { Piece } = {}
+	if bundle.partiallyOwned then
+		for _, piece in bundle.items do
+			if not piece.owned then
+				table.insert(out, piece)
+			end
+		end
+	end
+	return out
 end
 
 function ShopBundleView.find(view: View, id: string?): Bundle?
@@ -163,6 +185,7 @@ function ShopBundleView.slip(bundle: Bundle): Slip
 			parts,
 			if ShopBundleView.forSale(bundle)
 				then ShopBundleView.PREMIUM_LINE
+				elseif bundle.partiallyOwned then ShopBundleView.PARTIAL_LINE
 				else ShopBundleView.COMING_SOON_LINE
 		)
 	end

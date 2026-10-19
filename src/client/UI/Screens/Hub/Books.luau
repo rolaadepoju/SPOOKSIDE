@@ -36,6 +36,7 @@ local LockerBook = require(script.Parent.LockerBook) -- the Locker (own / equip 
 local MasteryPanel = require(script.Parent.MasteryPanel) -- MASTERY HOOK (the Mastery book)
 local ProfileBook = require(script.Parent.ProfileBook)
 local RetentionPanel = require(script.Parent.RetentionPanel) -- RETENTION HOOK
+local PassBook = require(script.Parent.PassBook) -- the Battle Pass book (opened from Rewards)
 local RankedPanel = require(script.Parent.RankedPanel) -- RANKED HOOK
 local CuriosityShop = require(script.Parent.CuriosityShop) -- INTERNAL Coins table tester (DevStoreTable)
 local ShopV2 = require(script.Parent.ShopV2) -- the Curiosity Shop (storePreview)
@@ -78,6 +79,7 @@ local TITLES: { [string]: { kicker: string, title: string } } = {
 	locker = { kicker = "Your monster", title = "Locker" },
 	mastery = { kicker = "Ten candles each", title = "Mastery" },
 	rewards = { kicker = "Today", title = "Rewards" },
+	pass = { kicker = "Battle Pass", title = "Pass" },
 	profile = { kicker = Session.player.DisplayName, title = "Profile" },
 	ranked = { kicker = "Solo queue", title = "Ranked" },
 	welcome = { kicker = "The Yard complete", title = "Welcome" },
@@ -114,7 +116,7 @@ local function sheet(id: string): (ScrollingFrame, TextButton, Frame)
 	local width = math.min(780, canvas.w - 64)
 	-- The Locker holds the whole ten-monster roster and the hero above the fold: a taller book
 	-- (below the corner plaque) wherever the canvas has the room.
-	local tall = if id == "locker" then math.min(820, canvas.h - 140 - 24) else 560
+	local tall = if id == "locker" or id == "pass" then math.min(820, canvas.h - 140 - 24) else 560
 	local height = math.min(if compact then canvas.h - 24 else math.max(560, tall), canvas.h - 48)
 	local shape = Shapes.new({
 		kind = "sheet",
@@ -321,6 +323,9 @@ local function rewards()
 					rewards()
 				end
 			end,
+			openPass = function()
+				Books.open("pass")
+			end,
 		})
 		focusMap(close, body)
 		if first then
@@ -444,6 +449,17 @@ local function rewards()
 	focusMap(close, body)
 end
 
+-- Battle Pass: the pass book (Screens/Hub/PassBook over UX/PassBookView). Reached from the Rewards
+-- book's pass door while the server reports a running pass; B / the close seal return to the Hub.
+local function pass()
+	local body, close, holder = sheet("pass")
+	PassBook.fill(body, close, holder, {
+		root = context.root,
+		state = context.state,
+		refresh = context.refresh,
+	})
+end
+
 -- Profile: the town record book (Screens/Hub/ProfileBook: Keeper · Record · Candles), only the
 -- numbers the server keeps.
 local function profile()
@@ -539,6 +555,7 @@ local OPENERS: { [string]: (string?) -> () } = {
 		locker(nil)
 	end,
 	rewards = rewards,
+	pass = pass,
 	profile = profile,
 	ranked = ranked,
 	store = store,

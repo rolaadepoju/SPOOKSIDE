@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local UX = Shared:WaitForChild("UX")
+local PassBookView = require(UX:WaitForChild("PassBookView"))
 local RetentionView = require(UX:WaitForChild("RetentionView"))
 local SliceViews = require(UX:WaitForChild("SliceViews"))
 
@@ -29,6 +30,7 @@ export type Hooks = {
 	root: GuiObject, -- where toasts land
 	refresh: () -> (), -- re-query the Hub state
 	reopen: () -> (), -- redraw the book (only if it is still the open one)
+	openPass: (() -> ())?, -- the Battle Pass book (the door below shows only with a running pass)
 }
 
 local ROW_HEIGHT = 66
@@ -85,6 +87,63 @@ local function accountCard(parent: Instance, account: RetentionView.Account, ord
 			wrap = true,
 		})
 	end
+end
+
+-- The door to the Battle Pass book: one quiet paper slip, shown only while the server reports a
+-- running pass. No timer, no pressure; "N rewards ready" is a fact, not a nudge. Returns the button.
+local function passDoor(
+	parent: Instance,
+	entry: PassBookView.Entry,
+	order: number,
+	open: () -> ()
+): GuiObject
+	local shape = Shapes.new({
+		kind = "slip",
+		material = "paperRaised",
+		parent = parent,
+		size = UDim2.new(1, -8, 0, ROW_HEIGHT),
+		name = "PassDoor",
+		plate = "s",
+		padding = 10,
+		order = order,
+	})
+	local icon = Icons.new("rewards", 30, shape.content, Theme.text.onPaper)
+	icon.AnchorPoint = Vector2.new(0, 0.5)
+	icon.Position = UDim2.fromScale(0, 0.5)
+	local text = Instance.new("Frame")
+	text.Name = "Text"
+	text.BackgroundTransparency = 1
+	text.Position = UDim2.fromOffset(42, 0)
+	text.Size = UDim2.new(1, -(42 + ACTION_WIDTH + 8), 1, 0)
+	text.Parent = shape.content
+	Pieces.list(text, 2, false)
+	Type.label({
+		parent = text,
+		text = entry.title,
+		role = Theme.type.compact,
+		color = Theme.text.onPaper,
+		scaled = true,
+		order = 1,
+	})
+	Type.label({
+		parent = text,
+		text = entry.line,
+		role = Theme.type.caption,
+		color = Theme.text.onPaperSecondary,
+		order = 2,
+	})
+	local button = Controls.button({
+		parent = shape.content,
+		text = entry.button,
+		style = if entry.ready > 0 then "candle" else "paper",
+		small = true,
+		size = UDim2.fromOffset(120, 42),
+		position = UDim2.fromScale(1, 0.5),
+		anchor = Vector2.new(1, 0.5),
+		name = "OpenPass",
+		onClick = open,
+	})
+	return button.button
 end
 
 local function header(parent: Instance, section: RetentionView.Section, order: number)
@@ -270,6 +329,12 @@ function RetentionPanel.render(body: ScrollingFrame, state: any, hooks: Hooks): 
 		accountCard(body, view.account, nextOrder())
 	end
 	local first: GuiObject? = nil
+	local door: GuiObject? = nil
+	local entry = PassBookView.entry(state)
+	local openPass = hooks.openPass
+	if entry and openPass then
+		door = passDoor(body, entry, nextOrder(), openPass)
+	end
 	for _, section in view.sections do
 		header(body, section, nextOrder())
 		for _, row in section.rows do
@@ -287,7 +352,7 @@ function RetentionPanel.render(body: ScrollingFrame, state: any, hooks: Hooks): 
 			order = nextOrder(),
 		})
 	end
-	return first
+	return first or door
 end
 
 return table.freeze(RetentionPanel)
