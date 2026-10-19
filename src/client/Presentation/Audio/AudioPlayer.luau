@@ -38,6 +38,24 @@ local groups: { [string]: SoundGroup } = {}
 local masked: { [string]: number } = {}
 local inStudio = RunService:IsStudio()
 
+-- Studio listening (DEV only): a music master rendered but not uploaded yet (id 0) plays from
+-- Studio's own content folder while workspace attribute SS_LocalMusic is true (copy
+-- assets/audio/music/masters/*.wav to <Studio version>/content/sounds/spookside/). Never live: a
+-- live server is not Studio, and rbxasset:// files exist only in a local Studio install.
+local LOCAL_MUSIC = "rbxasset://sounds/spookside/%s.wav"
+local function uriFor(name: string): string?
+	local uri = SoundRegistry.uri(name)
+	if uri or not inStudio or workspace:GetAttribute("SS_LocalMusic") ~= true then
+		return uri
+	end
+	local entry = SoundRegistry.get(name)
+	local source = if entry then entry.source else nil
+	if source and string.sub(source, 1, 3) == "SS_" then
+		return string.format(LOCAL_MUSIC, source)
+	end
+	return nil
+end
+
 local function masterGroup(): SoundGroup
 	local found = SoundService:FindFirstChild(AudioMix.MASTER)
 	if found and found:IsA("SoundGroup") then
@@ -133,7 +151,7 @@ end
 -- masked by a bigger moment or rate-limited.
 function AudioPlayer.play(name: string, o: PlayOptions?): Sound?
 	local entry = SoundRegistry.get(name)
-	local uri = SoundRegistry.uri(name)
+	local uri = uriFor(name)
 	if not entry or not uri then
 		return nil
 	end
@@ -199,7 +217,7 @@ function AudioPlayer.setLoop(channel: string, name: string?, o: PlayOptions?)
 		return
 	end
 	local entry = SoundRegistry.get(name)
-	local uri = SoundRegistry.uri(name)
+	local uri = uriFor(name)
 	if not entry or not uri then
 		return
 	end
@@ -245,7 +263,7 @@ function AudioPlayer.setMusic(name: string?, o: MusicOptions?)
 		return
 	end
 	local entry = if name then SoundRegistry.get(name) else nil
-	local uri = if name then SoundRegistry.uri(name) else nil
+	local uri = if name then uriFor(name) else nil
 	local sound: Sound? = nil
 	if entry and uri and name then
 		if not entry.loop or entry.group ~= "Music" then
@@ -276,7 +294,7 @@ local preloaded: { [string]: boolean } = {}
 function AudioPlayer.preload(names: { string })
 	local uris: { string } = {}
 	for _, name in names do
-		local uri = SoundRegistry.uri(name)
+		local uri = uriFor(name)
 		if uri and not preloaded[name] then
 			preloaded[name] = true
 			table.insert(uris, uri)
