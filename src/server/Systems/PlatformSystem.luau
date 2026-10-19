@@ -369,6 +369,7 @@ function PlatformSystem.start()
 		require(Platform.Handlers.StoreHandlers).routes(),
 		require(Platform.Handlers.CustomHandlers).routes(),
 		require(Platform.Handlers.SocialHandlers).routes(),
+		require(Platform.Handlers.UxReportHandlers).routes(),
 	})
 	gateway = created
 	PlatformRemotes.bind(

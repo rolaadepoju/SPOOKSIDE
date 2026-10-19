@@ -30,6 +30,8 @@ RateLimiter.DEFAULT_POLICIES = table.freeze({
 	promo = table.freeze({ burst = 3, perMinute = 5 }),
 	reward = table.freeze({ burst = 12, perMinute = 40 }),
 	query = table.freeze({ burst = 15, perMinute = 90 }),
+	-- Client UX reports (store visits/previews, pass views): telemetry only.
+	ux = table.freeze({ burst = 10, perMinute = 40 }),
 	report = table.freeze({ burst = 2, perMinute = 4 }),
 	feedback = table.freeze({ burst = 2, perMinute = 4 }), -- FeedbackPolicy adds the 45 s cooldown
 	-- Runtime remotes (Remotes.luau via MatchService)

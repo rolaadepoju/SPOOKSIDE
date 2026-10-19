@@ -100,6 +100,10 @@ local EVENTS: { [string]: Contract } = {
 		},
 		optional = { partySize = "number", platform = "string", mode = "string" },
 	},
+	-- Client UX reports (Handlers/UxReportHandlers): allowlisted, low-cardinality `kind`.
+	store_visit = { fields = { userId = "number", kind = "string" } },
+	store_preview = { fields = { userId = "number", kind = "string" } },
+	pass_view = { fields = { userId = "number", kind = "string" } },
 	-- Join Friend (Platform/Handlers/SocialHandlers): a teleport to a friend's Hub started.
 	friend_join = { fields = { userId = "number" } },
 	match_abandoned = {

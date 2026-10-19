@@ -1,0 +1,39 @@
+--!strict
+-- Client UX reports (Handlers/UxReportHandlers, Analytics/UxReport): allowlisted events and
+-- values only, deduplicated, telemetry only, never an item id.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Expect = require(script.Parent.Expect)
+local Fakes = require(script.Parent.Fakes)
+local UxReport = require(ReplicatedStorage.Shared.Analytics.UxReport)
+
+return {
+	["an allowlisted visit is recorded once per window"] = function()
+		local hub = Fakes.platform()
+		hub.join(1)
+		local first = hub.request(1, "ux.report", { event = "store_visit", value = "skins" })
+		Expect.truthy(first.ok and first.data.counted)
+		local again = hub.request(1, "ux.report", { event = "store_visit", value = "skins" })
+		Expect.truthy(again.ok)
+		Expect.falsy(again.data.counted, "deduplicated")
+		Expect.equal(hub.ctx.analytics.count("store_visit"), 1)
+	end,
+
+	["anything outside the allowlist is refused and records nothing"] = function()
+		local hub = Fakes.platform()
+		hub.join(1)
+		Expect.falsy(
+			hub.request(1, "ux.report", { event = "store_visit", value = "vampire_skin_alt" }).ok
+		)
+		Expect.falsy(hub.request(1, "ux.report", { event = "purchase_granted", value = "skin" }).ok)
+		Expect.equal(hub.ctx.analytics.count("store_visit"), 0)
+		Expect.equal(hub.ctx.analytics.count("purchase_granted"), 0)
+	end,
+
+	["previews report a kind, never the item id"] = function()
+		Expect.equal(UxReport.previewValue("vampire_skin_alt"), "skin")
+		Expect.equal(UxReport.previewValue("title_night_owl"), "title")
+		Expect.equal(UxReport.previewValue("vampire"), "monster")
+		Expect.equal(UxReport.previewValue("candlelight_patron"), "bundle")
+		Expect.equal(UxReport.previewValue("not_a_thing"), nil)
+	end,
+}

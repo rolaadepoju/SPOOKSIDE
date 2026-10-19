@@ -95,6 +95,7 @@ local Theme = require(UI.Theme)
 local Kit = require(UI.Kit)
 local ChatShade = require(UI.ChatShade)
 local Session = require(UI.Session)
+local UxReport = require(ReplicatedStorage.Shared.Analytics.UxReport)
 local Ink = UI:WaitForChild("Ink")
 local Shapes = require(Ink.Shapes)
 local Controls = require(Ink.Controls)
@@ -1274,13 +1275,23 @@ function ShopV2.open(
 		end
 	end
 
+	-- Telemetry only (Handlers/UxReportHandlers): never waits, never fails the shop.
+	local function report(event: string, value: string?)
+		if value == nil then
+			return
+		end
+		task.spawn(pcall, Session.request, "ux.report", { event = event, value = value })
+	end
+
 	-- A leaf shelf (a sub-shelf tag, or any shelf by id).
 	local function chooseCategory(id: ShopSceneView.CategoryId)
+		report("store_visit", id)
 		applySelection(ShopSceneView.selectCategory(view, st, id))
 	end
 
 	-- A top-rail tag: COSMETICS opens the sub-shelf last used (else the first one with content).
 	local function chooseTop(id: ShopSceneView.TopId)
+		report("store_visit", id)
 		applySelection(ShopSceneView.selectGroup(view, st, id))
 	end
 
@@ -1301,6 +1312,7 @@ function ShopV2.open(
 		if next == st then
 			return
 		end
+		report("store_preview", UxReport.previewValue(id))
 		st = next
 		AudioPlayer.play("UI_Press_Secondary")
 		render()

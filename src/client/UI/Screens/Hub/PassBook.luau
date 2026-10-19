@@ -114,6 +114,8 @@ end
 -- (its destruction ends this book's work). Focus: the HUB-PANEL contract (close, then the list).
 function PassBook.fill(body: ScrollingFrame, close: TextButton, holder: Frame, hooks: Hooks)
 	local alive = true
+	-- Telemetry only (Handlers/UxReportHandlers).
+	task.spawn(pcall, Session.request, "ux.report", { event = "pass_view", value = "book" })
 	local storeCatalog: any = nil
 	local storeLoading = true
 	local waiting = false

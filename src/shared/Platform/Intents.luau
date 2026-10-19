@@ -7,6 +7,7 @@
 
 export type Intent =
 	"party.invite"
+	| "ux.report"
 	| "social.friends"
 	| "social.joinFriend"
 	| "party.accept"
@@ -117,6 +118,8 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 		slot = { kind = "id", max = 80 },
 		cosmeticId = { kind = "id", max = 64, optional = true }, -- nil clears the slot
 	},
+	-- Telemetry only (Handlers/UxReportHandlers allowlists both values).
+	["ux.report"] = { event = { kind = "id", max = 32 }, value = { kind = "id", max = 32 } },
 	["query.state"] = {},
 	["query.leaderboard"] = {
 		boardId = { kind = "id", max = 48 },
