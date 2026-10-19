@@ -47,6 +47,9 @@ return Tuning.deepFreeze({
 	XP_PER_STEAL = 6,
 	XP_PER_RECOVERY = 3,
 	XP_PER_FORCED_DROP = 4,
+	-- Capture the Pumpkin credit (already filtered by the rules' anti-farm gates).
+	XP_PER_CAPTURE = 10,
+	XP_PER_ASSIST = 3,
 	OBJECTIVE_XP_CAP = 80,
 	OBJECTIVE_COINS_PER_XP = 0.2,
 	RANKED_XP_MULT = 1.15, -- Ranked plays a little longer and harder (never Premium)
@@ -65,6 +68,8 @@ return Tuning.deepFreeze({
 		XP_PER_STEAL = "BASELINE_CANDIDATE",
 		XP_PER_RECOVERY = "BASELINE_CANDIDATE",
 		XP_PER_FORCED_DROP = "BASELINE_CANDIDATE",
+		XP_PER_CAPTURE = "PROPOSED",
+		XP_PER_ASSIST = "PROPOSED",
 		OBJECTIVE_XP_CAP = "BASELINE_CANDIDATE",
 		OBJECTIVE_COINS_PER_XP = "BASELINE_CANDIDATE",
 		RANKED_XP_MULT = "TUNABLE",

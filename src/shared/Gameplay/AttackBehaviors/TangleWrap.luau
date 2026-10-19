@@ -200,7 +200,11 @@ function TangleWrap.serverStep(now: number)
 		local best: Actor? = nil
 		local bestAlong = math.huge
 		for _, other in Context.actors do
-			if other == owner or not TangleWrap.eligible(other, now) then
+			if
+				other == owner
+				or Context.friendly(owner.id, other.id)
+				or not TangleWrap.eligible(other, now)
+			then
 				continue
 			end
 			local along = TangleWrap.catchDistance(

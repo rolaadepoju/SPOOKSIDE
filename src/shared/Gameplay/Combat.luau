@@ -7,6 +7,7 @@ local Config = require(script.Parent.Config)
 local Context = require(script.Parent.Context)
 local Knockback = require(script.Parent.Knockback)
 local Objective = require(script.Parent.Objective)
+local Types = require(script.Parent.Types)
 
 local num = Actor.num
 
@@ -80,9 +81,8 @@ function Combat.dashHits(now: number)
 	end
 end
 
-function Combat.thrownHits(now: number)
-	local obj = Context.objective
-	if not obj or Objective.holderId() ~= 0 then
+local function thrownHit(obj: Types.Objective, now: number)
+	if Objective.holderOf(obj) ~= 0 then
 		return
 	end
 	local throwerId = num(obj.part, "thrownBy")
@@ -97,7 +97,11 @@ function Combat.thrownHits(now: number)
 	end
 	local heavy = num(obj.part, "thrownCharge") >= mode.THROWN_HEAVY_CHARGE
 	for _, victim in Context.actors do
-		if victim.id == throwerId or not Knockback.hittable(victim, heavy) then
+		if
+			victim.id == throwerId
+			or Context.friendly(throwerId, victim.id)
+			or not Knockback.hittable(victim, heavy)
+		then
 			continue
 		end
 		if (victim.root.Position - obj.part.Position).Magnitude <= mode.THROWN_HIT_RADIUS then
@@ -107,6 +111,12 @@ function Combat.thrownHits(now: number)
 			obj.part.AssemblyLinearVelocity = velocity * 0.3
 			return
 		end
+	end
+end
+
+function Combat.thrownHits(now: number)
+	for _, obj in Objective.all() do
+		thrownHit(obj, now)
 	end
 end
 

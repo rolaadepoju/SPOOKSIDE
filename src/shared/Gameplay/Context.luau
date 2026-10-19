@@ -28,7 +28,10 @@ Context.localPlayer = Players.LocalPlayer
 Context.actors = {} :: { [number]: Actor }
 -- The newest simulated frame's time() (0 before the first step): Simulation.clock.
 Context.clock = 0
+-- The PRIMARY objective (the shared pumpkin, or the first team's): Keep-only readers use it.
+-- Every tracked objective, primary first, is in `objectives` (Gameplay/Objective.all).
 Context.objective = nil :: Types.Objective?
+Context.objectives = {} :: { Types.Objective }
 Context.world = nil :: Types.World?
 -- Active mode tunables (pumpkin rules). Keep the Pumpkin until the match layer selects another.
 Context.mode = KeepThePumpkin :: { [string]: any }
@@ -90,14 +93,20 @@ export type Hooks = {
 	) -> (),
 	-- Server: an actor's equipped attack really fired (Attacks.activate), for match stats.
 	abilityUsed: (actorId: number, now: number) -> (),
-	-- The holder lost the pumpkin (server and predicting client; rules act on the server).
+	-- The holder lost a pumpkin (server and predicting client; rules act on the server). `obj`
+	-- is the objective released (Keep readers may ignore it).
 	released: (
 		holderId: number,
 		now: number,
 		reason: ReleaseReason,
 		causeId: number?,
-		charge: number?
+		charge: number?,
+		obj: Types.Objective?
 	) -> (),
+	-- Server: an actor won a grab contest for `obj`.
+	grabbed: (actorId: number, now: number, obj: Types.Objective) -> (),
+	-- An objective was put back home (`reason`: "reset", "outOfBounds", "noRest" or a mode's).
+	objectiveReset: (obj: Types.Objective, now: number, reason: string) -> (),
 }
 
 local function noop() end
@@ -107,7 +116,32 @@ Context.hooks = {
 	hit = noop :: any,
 	abilityUsed = noop :: any,
 	released = noop :: any,
+	grabbed = noop :: any,
+	objectiveReset = noop :: any,
 } :: Hooks
+
+-- An actor's team (model attribute `team`, written by the match on the server and replicated);
+-- 0 when the mode has no teams.
+function Context.teamOf(actorId: number?): number
+	if actorId == nil then
+		return 0
+	end
+	local actor = Context.actors[actorId]
+	if not actor then
+		return 0
+	end
+	local team = actor.model:GetAttribute("team")
+	return if typeof(team) == "number" then team else 0
+end
+
+-- Friendly fire is off in team modes: true when both are on the same (non-zero) team.
+function Context.friendly(aId: number?, bId: number?): boolean
+	if aId == nil or bId == nil or aId == bId then
+		return false
+	end
+	local team = Context.teamOf(aId)
+	return team ~= 0 and team == Context.teamOf(bId)
+end
 
 local CLIENT_DEBUG_LOG = false -- diagnostics: print client-side simulation decisions
 

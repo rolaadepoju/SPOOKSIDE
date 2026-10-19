@@ -54,8 +54,9 @@ function ActorRules.step(actor: Actor, now: number)
 
 	local world = Context.requireWorld()
 	if actor.root.Position.Y < world.floorY - world.oobDepth then
-		if Objective.holderId() == actor.id then
-			Objective.reset(now)
+		local held = Objective.heldBy(actor.id)
+		if held then
+			Objective.reset(now, held, "outOfBounds")
 		end
 		if Actor.isRagdolled(actor) then
 			Ragdoll.stop(actor, now)

@@ -43,9 +43,13 @@ local function vector(model: Instance, name: string): Vector3?
 	return if value ~= nil and typeof(value) ~= "number" then value :: Vector3 else nil
 end
 
--- The Crow Scatter zone (its caster) that covers `position` at `now`, or nil.
-function Modifiers.crowZoneAt(position: Vector3, now: number): Actor?
+-- The Crow Scatter zone (its caster) that covers `position` at `now`, or nil. `forActor`: a zone
+-- never affects its caster's teammates (team modes; friendly area effects are off).
+function Modifiers.crowZoneAt(position: Vector3, now: number, forActor: Actor?): Actor?
 	for _, caster in Context.actors do
+		if forActor and Context.friendly(caster.id, forActor.id) then
+			continue
+		end
 		local model = caster.model
 		if now >= num(model, "csEnd") or now < num(model, "csStart") then
 			continue
@@ -63,9 +67,13 @@ function Modifiers.crowZoneAt(position: Vector3, now: number): Actor?
 	return nil
 end
 
--- A live Sludge Slide puddle (its Slime) under `position` at `now`, or nil.
-function Modifiers.puddleAt(position: Vector3, now: number): Actor?
+-- A live Sludge Slide puddle (its Slime) under `position` at `now`, or nil (never a teammate's
+-- puddle for `forActor`).
+function Modifiers.puddleAt(position: Vector3, now: number, forActor: Actor?): Actor?
 	for _, slime in Context.actors do
+		if forActor and Context.friendly(slime.id, forActor.id) then
+			continue
+		end
 		local model = slime.model
 		local count = num(model, "slN")
 		if count <= 0 then
@@ -97,7 +105,7 @@ end
 -- Crow zones slow every body except one whose own attack places them.
 local function crowSlowed(actor: Actor, now: number): boolean
 	return Actor.behaviorAttack(actor, "CrowScatter") == nil
-		and Modifiers.crowZoneAt(actor.root.Position, now) ~= nil
+		and Modifiers.crowZoneAt(actor.root.Position, now, actor) ~= nil
 end
 
 -- The multiplier of the zone that slows this body (1 when none).
@@ -105,7 +113,7 @@ local function crowMult(actor: Actor, now: number, key: string): number
 	if Actor.behaviorAttack(actor, "CrowScatter") ~= nil then
 		return 1
 	end
-	local caster = Modifiers.crowZoneAt(actor.root.Position, now)
+	local caster = Modifiers.crowZoneAt(actor.root.Position, now, actor)
 	local def = if caster then Actor.behaviorAttack(caster, "CrowScatter") else nil
 	return if def then tune(def, key) else 1
 end
@@ -129,7 +137,7 @@ function Modifiers.walkSpeed(actor: Actor, now: number): number
 	end
 	mult = math.min(mult, crowMult(actor, now, "MOVE_MULT"))
 	if behavior ~= "SludgeSlide" then
-		local slime = Modifiers.puddleAt(actor.root.Position, now)
+		local slime = Modifiers.puddleAt(actor.root.Position, now, actor)
 		local puddle = if slime then Actor.behaviorAttack(slime, "SludgeSlide") else nil
 		if puddle then
 			mult = math.min(mult, tune(puddle, "PUDDLE_MULT"))
@@ -149,7 +157,7 @@ function Modifiers.grabRange(actor: Actor, pumpkin: Vector3, base: number, now: 
 	if Actor.behaviorAttack(actor, "CrowScatter") ~= nil then
 		return base
 	end
-	local caster = Modifiers.crowZoneAt(pumpkin, now)
+	local caster = Modifiers.crowZoneAt(pumpkin, now, actor)
 	local def = if caster then Actor.behaviorAttack(caster, "CrowScatter") else nil
 	return if def then math.min(base, tune(def, "GRAB_RANGE")) else base
 end

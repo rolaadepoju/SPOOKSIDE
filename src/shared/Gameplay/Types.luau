@@ -22,6 +22,10 @@ export type Actor = {
 }
 
 export type Objective = {
+	-- Stable id ("pumpkin", "pumpkin_team1", ...) and owner team (0 = shared, Keep the Pumpkin).
+	-- Specs may build one without them (a shared pumpkin).
+	id: string?,
+	ownerTeam: number?,
 	part: BasePart,
 	carry: RigidConstraint,
 	home: CFrame,

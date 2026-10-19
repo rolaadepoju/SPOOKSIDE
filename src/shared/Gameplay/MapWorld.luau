@@ -39,9 +39,12 @@ local function threats(exceptId: number, claimed: { [number]: Vector3 }): { Vect
 			table.insert(list, actor.root.Position)
 		end
 	end
-	local obj = Context.objective
-	if obj then
+	for _, obj in Context.objectives do
 		table.insert(list, obj.part.Position)
+	end
+	local primary = Context.objective
+	if primary and #Context.objectives == 0 then
+		table.insert(list, primary.part.Position)
 	end
 	return list
 end

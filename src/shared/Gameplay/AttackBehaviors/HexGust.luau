@@ -102,20 +102,20 @@ function HexGust.apply(actor: Actor, now: number)
 			pushed += 1
 		end
 	end
-	local obj = Context.objective
 	local nudged = false
-	if
-		obj
-		and HexGust.nudgesPumpkin(
-			dir,
-			obj.part.Position - origin,
-			range,
-			halfAngle,
-			Objective.holderId() ~= 0
-		)
-	then
-		obj.part.AssemblyLinearVelocity += HexGust.nudgeVelocity(dir, def)
-		nudged = true
+	for _, obj in Objective.all() do
+		if
+			HexGust.nudgesPumpkin(
+				dir,
+				obj.part.Position - origin,
+				range,
+				halfAngle,
+				Objective.holderOf(obj) ~= 0
+			)
+		then
+			obj.part.AssemblyLinearVelocity += HexGust.nudgeVelocity(dir, def)
+			nudged = true
+		end
 	end
 	Context.log(
 		string.format(

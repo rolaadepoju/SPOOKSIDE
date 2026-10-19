@@ -56,8 +56,8 @@ function Knockback.applyHit(victim: Actor, now: number)
 	if heavy then
 		velocity = flat * Config.HEAVY_HORIZONTAL * mult + UP * Config.HEAVY_VERTICAL
 		Ragdoll.start(victim, now)
-		local obj = Context.objective
-		if Objective.holderId() == victim.id and obj and now >= num(obj.part, "protEnd") then
+		local obj = Objective.heldBy(victim.id)
+		if obj and now >= num(obj.part, "protEnd") then
 			Objective.drop(victim, now, "heavy hit")
 		end
 	else
@@ -100,9 +100,14 @@ function Knockback.knock(
 	attackerId: number?,
 	light: LightVariant?
 )
+	-- Friendly fire is off in team modes: a teammate's dash, attack or thrown pumpkin never
+	-- knocks back, stuns, Jostles or drops (TEAM_MODE_SHARED_RULES).
+	if Context.friendly(attackerId, victim.id) then
+		return
+	end
 	local model = victim.model
 	local flat = Actor.flatUnit(direction, Vector3.zAxis)
-	local isCarrier = Objective.holderId() == victim.id
+	local isCarrier = Objective.isCarrying(victim.id)
 	local mult = if isCarrier then Context.mode.CARRIER_KNOCK_MULT else 1
 	local phased = Actor.isLightImmune(victim, now) -- Phase Glide or a Bat Burst hop
 	local collapsed = Actor.isCollapsed(victim)

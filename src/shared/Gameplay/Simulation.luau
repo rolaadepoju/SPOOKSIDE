@@ -19,6 +19,7 @@ local Actor = require(script.Parent.Actor)
 local ActorRules = require(script.Parent.ActorRules)
 local ActorTracker = require(script.Parent.ActorTracker)
 local Attacks = require(script.Parent.Attacks)
+local CaptureRules = require(script.Parent.CaptureRules)
 local Combat = require(script.Parent.Combat)
 local Config = require(script.Parent.Config)
 local Context = require(script.Parent.Context)
@@ -81,6 +82,7 @@ local function step(deltaTime: number)
 		Combat.thrownHits(now)
 		Objective.serverRules(now)
 		KeepThePumpkinRules.step(now, deltaTime)
+		CaptureRules.step(now, deltaTime)
 		debugRoundReset(now)
 	end
 end
@@ -96,9 +98,22 @@ function Simulation.init(world: World)
 	assert(#missing == 0, "attacks without a behavior: " .. table.concat(missing, ", "))
 	Context.world = world
 	Context.hooks.reassembled = Attacks.reassembled
-	Context.hooks.released = KeepThePumpkinRules.released
-	Context.hooks.hit = KeepThePumpkinRules.hit
-	Context.hooks.abilityUsed = KeepThePumpkinRules.abilityUsed
+	-- Both mode rule sets listen; each acts only while its match has it active (Keep the Pumpkin
+	-- by default, Capture when a Capture round runs).
+	Context.hooks.released = function(holderId, now, reason, causeId, charge, obj)
+		KeepThePumpkinRules.released(holderId, now, reason, causeId, charge)
+		CaptureRules.released(holderId, now, reason, causeId, charge, obj)
+	end
+	Context.hooks.hit = function(victimId, attackerId, now, heavy, onCarrier)
+		KeepThePumpkinRules.hit(victimId, attackerId, now, heavy, onCarrier)
+		CaptureRules.hit(victimId, attackerId, now, heavy, onCarrier)
+	end
+	Context.hooks.abilityUsed = function(actorId, now)
+		KeepThePumpkinRules.abilityUsed(actorId, now)
+		CaptureRules.abilityUsed(actorId, now)
+	end
+	Context.hooks.grabbed = CaptureRules.grabbed
+	Context.hooks.objectiveReset = CaptureRules.objectiveReset
 	ActorTracker.track()
 	Objective.track()
 	RunService:BindToSimulation(step, Config.SIM_FREQUENCY)
@@ -145,5 +160,7 @@ Simulation.stats = Context.stats
 Simulation.monsterStats = Context.monsterStats
 -- Keep the Pumpkin state: fuse, scores, objective stats tracker.
 Simulation.mode = KeepThePumpkinRules.state
+-- Capture the Pumpkin on the live simulation (Gameplay/CaptureRules).
+Simulation.capture = CaptureRules
 
 return Simulation

@@ -35,9 +35,15 @@ local function homePosition(map: Instance): Vector3
 end
 
 function PumpkinSpawner.spawn(map: Instance): BasePart
+	return PumpkinSpawner.spawnAt(homePosition(map), 0)
+end
+
+-- The same body at `position`. `owner` 0 is the shared Keep pumpkin; 1, 2 a Capture team's own
+-- pumpkin (replicated attribute `owner`, read by Gameplay/Objective and the presentation).
+function PumpkinSpawner.spawnAt(position: Vector3, owner: number): BasePart
 	local size = PumpkinSpawner.BODY_SIZE
 	local pumpkin = Instance.new("Part")
-	pumpkin.Name = "Pumpkin"
+	pumpkin.Name = if owner == 0 then "Pumpkin" else "Pumpkin_Team" .. owner
 	pumpkin.Shape = Enum.PartType.Ball
 	pumpkin.Size = Vector3.new(size, size, size)
 	-- TEMP placeholder look, shown only where the hero art is not imported.
@@ -45,7 +51,8 @@ function PumpkinSpawner.spawn(map: Instance): BasePart
 	pumpkin.Material = Enum.Material.SmoothPlastic
 	pumpkin:SetAttribute("TempArt", true)
 	pumpkin.Massless = true
-	pumpkin.CFrame = CFrame.new(homePosition(map))
+	pumpkin.CFrame = CFrame.new(position)
+	pumpkin:SetAttribute("owner", owner)
 	local hold = Instance.new("Attachment")
 	hold.Name = "Hold"
 	hold.Parent = pumpkin

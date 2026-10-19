@@ -47,6 +47,15 @@ export type Result = {
 	endedAt: number,
 	completion: Completion,
 	entries: { Entry }, -- sorted by placement
+	-- Team modes (Capture): the rules' outcome. A team win is never inferred from individual
+	-- placement; a draw names no team. Nil in free-for-all.
+	teamOutcome: TeamOutcome?,
+}
+
+export type TeamOutcome = {
+	kind: "win" | "draw",
+	team: number?,
+	scores: { [number]: number },
 }
 
 local MatchResult = {}
@@ -124,6 +133,11 @@ function MatchResult.freeze(result: Result): Result
 		table.freeze(entry)
 	end
 	table.freeze(result.entries)
+	local outcome = result.teamOutcome
+	if outcome then
+		table.freeze(outcome.scores)
+		table.freeze(outcome)
+	end
 	return table.freeze(result)
 end
 

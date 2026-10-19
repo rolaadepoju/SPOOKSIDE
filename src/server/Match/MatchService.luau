@@ -64,6 +64,11 @@ local LiveConfig = require(Shared.Flags.LiveConfig)
 local EventCatalog = require(Shared.LiveOps.EventCatalog)
 local RewardModifiers = require(Shared.LiveOps.RewardModifiers)
 local KeepThePumpkinRules = require(Shared.Gameplay.KeepThePumpkinRules)
+local CaptureRules = require(Shared.Gameplay.CaptureRules)
+local Context = require(Shared.Gameplay.Context)
+local KeepThePumpkin = require(Shared.Modes.KeepThePumpkin)
+local CaptureResult = require(Shared.Match.CaptureResult)
+local CaptureObjective = require(Shared.Modes.CaptureObjective)
 local Objective = require(Shared.Gameplay.Objective)
 local Simulation = require(Shared.Gameplay.Simulation)
 local Attendance = require(Shared.Match.Attendance)
@@ -87,6 +92,7 @@ local SpawnMarkers = require(Shared.Spawning.SpawnMarkers)
 local SpawnResolver = require(Shared.Spawning.SpawnResolver)
 local AnalyticsService = require(Server.Analytics.AnalyticsService)
 local PlayerSettlement = require(Server.Match.PlayerSettlement)
+local CaptureStage = require(Server.Match.CaptureStage)
 local PlayerData = require(Server.PlayerData)
 local MatchAdmission = require(Server.Platform.MatchAdmission)
 local MembershipService = require(Server.Platform.MembershipService)
@@ -149,6 +155,36 @@ local lastExcusePoll = -math.huge
 local DEFAULT_LIVE = LiveConfig.default()
 local roundDurations: MatchLifecycle.Durations = {} -- this server's phase overrides, every round
 local lastScorePublish = -math.huge
+local mapInstance: Instance? = nil
+-- The mode the next round plays (a Hub's rotation sets it between rounds; MatchService.setMode).
+local nextModeId: string? = nil
+
+-- Capture the Pumpkin is this round's mode (and its stage is mounted on this map).
+local function isCapture(): boolean
+	return modeId == CaptureStage.MODE_ID and CaptureStage.isMounted()
+end
+
+-- Mounts the mode's objectives on the map: the two team pumpkins for Capture, else the shared
+-- pumpkin. A map that cannot host Capture falls back to Keep the Pumpkin (logged).
+local function stageMode(wanted: string)
+	local map = mapInstance
+	if not map then
+		return
+	end
+	if wanted == CaptureStage.MODE_ID then
+		if CaptureStage.isMounted() or CaptureStage.mount(map) then
+			modeId = wanted
+			Context.mode = CaptureRules.gameplayMode(KeepThePumpkin)
+			return
+		end
+		warn("[Match] this map has no Capture homes: the round plays Keep the Pumpkin")
+	end
+	if CaptureStage.isMounted() then
+		CaptureStage.unmount(map)
+	end
+	modeId = "keep_the_pumpkin"
+	Context.mode = KeepThePumpkin
+end
 
 local function log(message: string)
 	print("[Match] " .. message)
@@ -319,6 +355,14 @@ local function publishScores(now: number)
 		return
 	end
 	lastScorePublish = now
+	if isCapture() then
+		publishJson("Capture", CaptureStage.hudState())
+		local events = CaptureRules.drainEvents()
+		if #events > 0 then
+			publishJson("CaptureEvents", events)
+		end
+		return
+	end
 	local rows = {}
 	for actorId, score in KeepThePumpkinRules.state.scores do
 		table.insert(rows, { u = actorId, s = math.floor(score * 10 + 0.5) / 10 })
@@ -336,7 +380,9 @@ end
 -- each new round; at the end the last carrier keeps it through the results, scoring closed).
 local function lockObjective(locked: boolean, sendHome: boolean)
 	if sendHome then
-		Objective.reset(time())
+		for _, obj in table.clone(Objective.all()) do
+			Objective.reset(time(), obj)
+		end
 	end
 	for _, part in CollectionService:GetTagged(Simulation.OBJECTIVE_TAG) do
 		part:SetAttribute("locked", locked)
@@ -350,6 +396,9 @@ local function applyToBody(userId: number, loadout: Loadout.Loadout)
 		character:SetAttribute("mon", loadout.monster)
 		character:SetAttribute("atk", loadout.attack)
 		character:SetAttribute("skn", MatchService.lookFor(userId, loadout))
+	end
+	if isCapture() then
+		CaptureStage.applyTo(userId)
 	end
 end
 
@@ -391,6 +440,10 @@ local function admit(userId: number)
 		loadout = loadout,
 		canChoose = locked and not over,
 	}
+	if isCapture() and locked and not over then
+		local team = CaptureStage.join(userId)
+		roster[userId].team = team
+	end
 	if current then
 		local cues = MatchLifecycle.joinCues(current)
 		if #cues > 0 then
@@ -410,6 +463,9 @@ local function onLeave(player: Player)
 	end
 	if member and current and current.phase ~= "Closed" then
 		Attendance.leave(member, time())
+		if isCapture() then
+			CaptureRules.removePlayer(userId, time())
+		end
 		if
 			member.monster ~= ""
 			and MatchTypes.phaseIndex(current.phase) <= MatchTypes.phaseIndex("Live")
@@ -424,8 +480,31 @@ local function onLeave(player: Player)
 	end
 end
 
+-- Capture: assigns the round's teams (solo groups; Hub parties join as groups once party-aware
+-- entry lands) and records each member's team for the result.
+local function assignTeams()
+	local groups = {}
+	local ids = {}
+	for userId, member in roster do
+		if member.leftAt == nil then
+			table.insert(ids, userId)
+		end
+	end
+	table.sort(ids)
+	for _, userId in ids do
+		table.insert(groups, { members = { userId } })
+	end
+	local byUser = CaptureStage.assign(groups)
+	for userId, member in roster do
+		member.team = byUser[userId]
+	end
+end
+
 -- Locks every loadout and applies it to the gameplay body.
 local function lockLoadouts()
+	if isCapture() then
+		assignTeams()
+	end
 	for userId, member in roster do
 		-- What READY committed, else the pending pick (the timer ran out before READY), else the
 		-- saved preference; each validated again against what the player owns now. Both live on
@@ -449,7 +528,11 @@ local function placeAtStart()
 	local participants = {}
 	for userId, member in roster do
 		if member.leftAt == nil then
-			table.insert(participants, { id = userId, group = "ffa" })
+			local team = if isCapture() then CaptureStage.teamOf(userId) else 0
+			table.insert(participants, {
+				id = userId,
+				group = if team > 0 then CaptureStage.SPAWN_GROUPS[team] else "ffa",
+			})
 		end
 	end
 	local assignments = SpawnResolver.assign(spawnPoints, participants, {
@@ -811,18 +894,38 @@ local function settle(now: number)
 		endedAt,
 		noShowLoadout
 	)
-	local result = KeepThePumpkinResult.build({
-		matchId = matchId,
-		matchType = matchType,
-		beginner = PlatformSystem.role() == "Beginner",
-		map = mapId,
-		seasonId = seasonId,
-		startedAt = current.startedAt or now,
-		endedAt = endedAt,
-		completion = current.completion or "timer",
-		roster = entries,
-		tracker = KeepThePumpkinRules.state.tracker,
-	})
+	local result
+	local capture = if isCapture() then CaptureRules.result() else nil
+	if capture then
+		result = CaptureResult.build({
+			matchId = matchId,
+			matchType = matchType,
+			beginner = PlatformSystem.role() == "Beginner",
+			map = mapId,
+			seasonId = seasonId,
+			startedAt = current.startedAt or now,
+			endedAt = endedAt,
+			completion = current.completion or "timer",
+			roster = entries,
+			outcome = capture.outcome,
+			scores = capture.scores,
+			credit = capture.modeStats,
+			activity = CaptureRules.activity(),
+		})
+	else
+		result = KeepThePumpkinResult.build({
+			matchId = matchId,
+			matchType = matchType,
+			beginner = PlatformSystem.role() == "Beginner",
+			map = mapId,
+			seasonId = seasonId,
+			startedAt = current.startedAt or now,
+			endedAt = endedAt,
+			completion = current.completion or "timer",
+			roster = entries,
+			tracker = KeepThePumpkinRules.state.tracker,
+		})
+	end
 	publishJson("Results", {
 		matchId = result.matchId,
 		completion = result.completion,
@@ -908,7 +1011,13 @@ local function onTransition(transition: MatchLifecycle.Transition, now: number)
 	elseif transition.to == "Live" then
 		-- Warm-up scores never count: the round starts clean, and scoring and grabs open.
 		KeepThePumpkinRules.reset()
-		KeepThePumpkinRules.setActive(true)
+		if isCapture() then
+			-- Capture: the team rules decide (no Lit Fuse, no possession scoring).
+			KeepThePumpkinRules.setActive(false)
+			CaptureRules.start(nil, CaptureStage.TEAM_COUNT, now)
+		else
+			KeepThePumpkinRules.setActive(true)
+		end
 		lockObjective(false, false)
 		for _, member in roster do
 			Attendance.goLive(member, now)
@@ -923,6 +1032,7 @@ local function onTransition(transition: MatchLifecycle.Transition, now: number)
 	end
 	if transition.to == "Ending" or transition.to == "Closed" then
 		KeepThePumpkinRules.setActive(false)
+		CaptureRules.stop()
 		lockObjective(true, false)
 	end
 	if transition.to == "Live" then
@@ -958,7 +1068,10 @@ local function step()
 			elseif platformMatch or host then MatchMapRules.minPlayers(mode, matchType, live())
 			else mode.minPlayers,
 		allLoaded = true,
-		scoreTargetReached = false, -- Keep is timer-based: no score ends the round
+		-- Keep is timer-based; Capture ends when its rules end (target, Last Stand, overtime, draw).
+		scoreTargetReached = isCapture() and CaptureRules.isActive() and CaptureObjective.isEnded(
+			CaptureRules.state() :: any
+		),
 		-- A lone Casual player starts after a short wait (practice unless contested; the rule is
 		-- Match/Eligibility). Ranked keeps its roster minimum; a Custom waits for its host.
 		soloStart = matchType == "Casual",
@@ -972,6 +1085,10 @@ local function step()
 		elseif current.phase == "Waiting" or current.phase == "Loadout" then
 			current.durations.Live = lobby.settings.roundTime
 		end
+	end
+	if isCapture() and (current.phase == "Waiting" or current.phase == "Loadout") and not lobby then
+		-- The rules own the clock; the lifecycle's Live timer is only a backstop.
+		current.durations.Live = CaptureStage.LIVE_BACKSTOP_SECONDS
 	end
 	if holdForSettlement(current, now) then
 		return
@@ -1119,6 +1236,10 @@ function MatchService.nextRound()
 	state = MatchLifecycle.new(matchType, time(), roundDurations)
 	KeepThePumpkinRules.reset()
 	KeepThePumpkinRules.setActive(false)
+	CaptureRules.clear()
+	CaptureStage.clearTeams()
+	stageMode(nextModeId or modeId)
+	nextModeId = nil
 	lockObjective(true, true)
 	lastScorePublish = -math.huge
 	local folder = published
@@ -1127,6 +1248,9 @@ function MatchService.nextRound()
 		folder:SetAttribute("Carrier", 0)
 		publishJson("Scores", {})
 		publishJson("Results", nil)
+		publishJson("Capture", nil)
+		publishJson("CaptureEvents", nil)
+		folder:SetAttribute("Mode", modeId)
 	end
 	for _, userId in present do
 		local player = Players:GetPlayerByUserId(userId)
@@ -1141,6 +1265,20 @@ function MatchService.nextRound()
 	if hub then
 		hub.onNewRound(matchId)
 	end
+end
+
+-- The mode the NEXT round plays (a Hub's rotation; applied when the next round is staged).
+-- Unknown or unplayable modes are refused. A map that cannot host it falls back to Keep.
+function MatchService.setMode(id: string): boolean
+	if not ModeCatalog.isPlayable(id, disabled()) then
+		return false
+	end
+	nextModeId = id
+	return true
+end
+
+function MatchService.mode(): string
+	return modeId
 end
 
 -- Hub host: a player who pressed PLAY joins this round (as a join-in-progress player after the
@@ -1318,6 +1456,13 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?, hubHost:
 	end
 	spawnPoints = SpawnMarkers.collect(map)
 	mapCenter = if map:IsA("Model") then map:GetPivot().Position else Vector3.zero
+	mapInstance = map
+	-- DEV ONLY: an unconfigured Studio test place may pick its mode (workspace.Map DevMode).
+	local devMode = map:GetAttribute("DevMode")
+	if not managed and role == nil and typeof(devMode) == "string" and RunService:IsStudio() then
+		modeId = devMode
+	end
+	stageMode(modeId)
 	roundDurations = durations
 	state = MatchLifecycle.new(matchType, time(), durations)
 	KeepThePumpkinRules.setActive(false) -- opens when the match goes Live

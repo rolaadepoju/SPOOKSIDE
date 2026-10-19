@@ -102,7 +102,17 @@ function MatchRewards.compute(
 	local baseXp = math.floor(CONFIG.BASE_XP * participation + 0.5)
 	local baseCoins = math.floor(CONFIG.BASE_COINS * participation + 0.5)
 	local roundCompleteCoins = math.floor(CONFIG.ROUND_COMPLETE_COINS * time + 0.5)
-	local winCoins = if placement == 1 and count > 1 then CONFIG.WIN_BONUS_COINS else 0
+	-- Free-for-all: 1st place. A team mode: every member of the winning team (the rules'
+	-- outcome, never a placement), nobody on a draw.
+	local outcome = result.teamOutcome
+	local winCoins = if outcome
+		then (if outcome.kind == "win"
+				and outcome.team == entry.team
+				and count > 1
+			then CONFIG.WIN_BONUS_COINS
+			else 0)
+		elseif placement == 1 and count > 1 then CONFIG.WIN_BONUS_COINS
+		else 0
 	local placementXp = MatchRewards.curve(CONFIG.PLACEMENT_XP, placement, count)
 	local placementCoins = MatchRewards.curve(CONFIG.PLACEMENT_COINS, placement, count)
 	local objectiveXp = math.min(
@@ -112,6 +122,8 @@ function MatchRewards.compute(
 				+ entry.steals * CONFIG.XP_PER_STEAL
 				+ entry.recoveries * CONFIG.XP_PER_RECOVERY
 				+ entry.forcedDrops * CONFIG.XP_PER_FORCED_DROP
+				+ (entry.modeStats.captures or 0) * CONFIG.XP_PER_CAPTURE
+				+ (entry.modeStats.assists or 0) * CONFIG.XP_PER_ASSIST
 		)
 	)
 	local objectiveCoins = math.floor(objectiveXp * CONFIG.OBJECTIVE_COINS_PER_XP)

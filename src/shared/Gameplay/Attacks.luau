@@ -83,7 +83,7 @@ function Attacks.activate(actor: Actor, now: number)
 	if not def or not behavior then
 		return
 	end
-	local carrying = Objective.holderId() == actor.id
+	local carrying = Objective.isCarrying(actor.id)
 	if carrying and def.carrier == "blocked" then
 		return
 	end
