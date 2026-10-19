@@ -81,6 +81,6 @@ The client already creates four `SoundGroup`s under `SoundService` (`src/client/
 
 ## 6. Open questions for the developer
 
-1. Do the four monsters have voice reactions (no words), or SFX only? Proposal: SFX only for Early Access.
+1. Do the ten monsters have voice reactions (no words), or SFX only? Proposal: SFX only for monster voices. Original music is part of launch: see [MUSIC_DESIGN](../audio/MUSIC_DESIGN.md) and [MUSIC_PACKAGE](../audio/MUSIC_PACKAGE.md).
 2. Does each map get its own music, or one match loop with a per-map ambience? Proposal: one loop plus per-map ambience.
 3. Is there a budget for a composer, or is it library plus sound design?

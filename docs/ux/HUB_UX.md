@@ -1,5 +1,7 @@
 # Main Hub UX
 
+> Superseded (2026-10-19): the Hub is now a tabbed screen, PLAY, LOCKER, SHOP, MASTERY, PROFILE (Settings secondary), with no sidebar. There is no Gate, Wardrobe, Notice Board, Practice Pen or Ranked panel (no physical portal) as a physical destination: Ranked opens from the PLAY tab's Ranked mode card. Casual is same-server in the Hub. See [RUNTIME_UI_V1](../ui/runtime-validation/RUNTIME_UI_V1.md) and `src/shared/UX/HubViews.luau`. The destination list below is historical.
+
 The Main Hub as a 16-player social 3D space and the HUD and menus layered on it, including the Current Game flow (fresh and join-in-progress), Customs, Party, Profile and stats, Leaderboards, Settings and Help. Back to [UX_SPEC_INDEX](UX_SPEC_INDEX.md). Runtime contract: [[HUB_AND_BEGINNER]] §2 (`query.hub`), [[MATCH_STAGING]] (staging pushes). Figma pages 03, 04, 17–20, 25 ([FIGMA_FILE_PLAN](FIGMA_FILE_PLAN.md)).
 
 > **Updated 2026-10-14:** public Casual runs in the Hub server (no teleport). See [[HUB_HOSTED_CASUAL]]. §7's travel states are superseded for the Current Game.
@@ -27,7 +29,7 @@ Up to 16 players (LOCKED, [PRODUCT_BLUEPRINT](../PRODUCT_BLUEPRINT.md) §3). The
 | Tier | Destination (working name) | System | Physical? | Why |
 |---|---|---|---|---|
 | **Primary** | **The Gate** (Current Game) | Current Game | Yes, centre stage, brightest light in the Hub, visible from every spawn point | The default action. Its live board (mode, map, players, state) makes the Hub feel connected to matches. Walking in is a social signal ("they're going, I'm going") |
-| Secondary | **Night Fare Stop** (Ranked) | Ranked portal | Yes, off to one side, moon-silver lamps | Aspirational before Level 10 (players see others leave for Ranked); a plaque shows the unlock progress |
+| Secondary | **Ranked panel (no physical portal)** (Ranked) | Ranked portal | Yes, off to one side, moon-silver lamps | Aspirational before Level 10 (players see others leave for Ranked); a plaque shows the unlock progress |
 | Secondary | **Notice Board** | Customs (join code / create) and the season's news art | Yes, beside the Gate | Codes are social (friends gather); news as art replaces arrival popups |
 | Secondary | **The Wardrobe** (Locker) | Locker, Monster Mastery | Yes: a crooked wardrobe with a full-length mirror showing the player's monster | Seeing your own monster in the mirror is the hook; a natural meeting spot |
 | Secondary | **Practice Pen** | Practice dummies and a practice pumpkin, no rewards | Yes, fenced, opt-in | Warm-up and showing off attacks without griefing others |
@@ -35,13 +37,13 @@ Up to 16 players (LOCKED, [PRODUCT_BLUEPRINT](../PRODUCT_BLUEPRINT.md) §3). The
 | Ambient | Plaza, lantern steps, fountain | Social space: emotes, sitting, gathering | Yes | Where 16 players hang out |
 | Menu-only | Battle Pass, Challenges, Rewards (Daily, Playtime, Premium, community group), Shop, Profile and stats, Leaderboards (full), Party, Settings, Help | n/a | No | Information-dense or personal; a 3D kiosk would only add walking. Shop may get a physical stall later (RECOMMENDATION: not at EA) |
 
-**SPEC:** at most **five interactive physical destinations** (Gate, Night Fare Stop, Notice Board, Wardrobe, Practice Pen) plus look-only ambient pieces. Every physical destination opens **the same screen** as its HUD entry (one implementation, two doors). No reward chests in the world: claims live in menus so the plaza is not a farm route.
+**SPEC:** at most **five interactive physical destinations** (Gate, Ranked panel (no physical portal), Notice Board, Wardrobe, Practice Pen) plus look-only ambient pieces. Every physical destination opens **the same screen** as its HUD entry (one implementation, two doors). No reward chests in the world: claims live in menus so the plaza is not a farm route.
 
 ### 2.2 Layout concept (RECOMMENDATION, to blockout)
 
 ```
                          Hall of Haunts (statues)
-        Night Fare Stop                                Wardrobe (mirror)
+        Ranked panel (no physical portal)                                Wardrobe (mirror)
                   \          ┌───────────────┐          /
                    \         │   THE GATE    │         /
      Practice Pen ──── plaza ─┤ live board    ├─ plaza ──── lantern steps
@@ -121,7 +123,7 @@ Party lives on the HUD (chip/panel), not as a menu section, because it must be r
 | System | HUD | Physical | Post-match | Next Up / dot |
 |---|---|---|---|---|
 | Current Game | PLAY | The Gate | Play again | Default Next Up |
-| Ranked | More ways to play | Night Fare Stop | Ranked results (Play again) | "Ranked is open" (once) |
+| Ranked | More ways to play | Ranked panel (no physical portal) | Ranked results (Play again) | "Ranked is open" (once) |
 | Customs | More ways to play | Notice Board | n/a | n/a |
 | Locker / Mastery | Menu | Wardrobe | Mastery level up → "See Mastery" | "New attack ready" |
 | Challenges | Menu | n/a | Challenge progress lines | Dot when claimable |
@@ -268,8 +270,8 @@ Party size up to 4 (TUNABLE, `party.maxSize`). Parties live on the Hub server; c
 | ID | Entry | Player sees | Interaction | Exit | Failure | Platforms |
 |---|---|---|---|---|---|---|
 | `PF-01` Profile | Profile chip or Menu → Profile | Profile card (monster portrait in the equipped banner, title, level, badges), then tabs **Career · Casual · Ranked · Monsters · History** | Tabs (LB/RB) | Back | `query.profile` fails → skeleton then `ERR-21` | n/a |
-| `PF-02` Stats tab | A stats tab | 6 headline stats as stamped tiles (matches, wins, Top 3, pumpkin time shown as hours, steals, bursts) and per-monster/per-mode tables. Ranked tab adds the rank crest, RP, peak rank and season. Zero state: `Your story starts with your first match.` | Scroll | n/a | n/a | Tables collapse to cards on phone |
-| `PF-03` History | History tab | Last 20 official matches: date, mode/map, monster, placement, score, RP delta (Ranked) | Select a row → result summary | n/a | Empty: zero state | n/a |
+| `PF-02` Stats tab | A stats tab | 6 headline stats as stamped tiles (matches, wins, Top 3, pumpkin time shown as hours, steals, bursts) and per-monster/per-mode tables. Ranked tab adds the rank crest, rating, peak rank and season. Zero state: `Your story starts with your first match.` | Scroll | n/a | n/a | Tables collapse to cards on phone |
+| `PF-03` History | History tab | Last 20 official matches: date, mode/map, monster, placement, score, rating delta (Ranked) | Select a row → result summary | n/a | Empty: zero state | n/a |
 | `PF-04` Another player's profile | Select a player on a scoreboard, in the party picker, or via a Hub proximity "Inspect" | Public card (no private data), **Invite to party**, **Report** | n/a | n/a | Report → `HLP-04` | n/a |
 | `LB-01` Leaderboards | Profile → Leaderboards, or the Hall of Haunts | Ecosystem tabs **Casual · Ranked**; board picker (wins, Top 3, pumpkin time …); window (Daily, Weekly, All-time; Ranked: this season); scope **Global / Friends**. Own row pinned at the bottom when off-screen | Change board/window/scope, page | n/a | Empty board: `Nobody's here yet. Be first.`; `SERVICE_UNAVAILABLE` → `Leaderboards are taking a nap.` | Virtualized list; console LT/RT pages |
 

@@ -8,10 +8,10 @@ Tags: LOCKED / BASELINE CANDIDATE / PLACEHOLDER / NEEDS TELEMETRY / PRODUCT DECI
 
 | Rule | Status |
 |---|---|
-| Ladder: Bronze III … Diamond I, Master, Nightmare, Spookside Legend; Legend is top N of the season among players above a minimum RP (direction UNRESOLVED) | LOCKED shape ([[RANKED_SYSTEM]] §2) |
-| RP formula, Night Fare, protections | LOCKED structure, not touched here |
+| Ladder: Bronze III … Diamond I, Master, Nightmare, Spookside Legend; Legend is top N of the season among players above a minimum rating (direction UNRESOLVED) | LOCKED shape ([[RANKED_SYSTEM]] §2) |
+| Rating formula (Elo-style; RP and Night Fare are superseded), protections | LOCKED structure, not touched here |
 | Season rewards by peak rank go through the reward ledger | LOCKED ([[RANKED_SYSTEM]] §4) |
-| No Ranked reward gives power, RP, MMR, queue priority or any match advantage | LOCKED |
+| No Ranked reward gives power, rating, MMR, queue priority or any match advantage | LOCKED |
 | Whether Ranked season rewards include Coins | UNRESOLVED ([[ECONOMY]] §18); this plan recommends **no** (§5) |
 
 ## 2. Philosophy (BASELINE CANDIDATE)
@@ -92,4 +92,4 @@ That is about 6 producer-days a season after S1 at the PLACEHOLDER effort number
 | Collusion to reach reward tiers | Solo queue for FFA Ranked ([[RANKED_SYSTEM]] §1, §6) and capped contribution ([[RANKED_SYSTEM]] §3); rewards add no new incentive beyond rank itself |
 | Recolour fatigue | Only the seal stamp changes ink by tier |
 | Spookside Legend undefined | Its items wait for the Legend rule; until then the top reward is Nightmare |
-| AFK or boosted accounts | AFK protection blocks positive RP (LOCKED); rewards read peak rank only |
+| AFK or boosted accounts | AFK protection blocks positive rating (LOCKED); rewards read peak rank only |

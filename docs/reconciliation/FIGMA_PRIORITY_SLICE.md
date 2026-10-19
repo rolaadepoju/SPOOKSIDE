@@ -1,5 +1,7 @@
 # Figma priority for the next playable slice
 
+> Superseded (2026-10-19): this page is a historical snapshot. the launch roster is exactly ten monsters (Werewolf, Witch, Ghost, Skeleton, Vampire, Mummy, Patchwork, Scarecrow, Gargoyle, Slime); the Vampire is a launch monster, not DEV-only; the six non-starter monsters cost 600 Coins each. See docs/decisions/DECISION_LOG.md and docs/LAUNCH_DASHBOARD.md. The Hub tabs are PLAY, LOCKER, SHOP, MASTERY, PROFILE with no physical Ranked portal. the Ranked ladder is Unranked (5 placements), Bronze III, II, I, Silver, Gold, Platinum, Diamond (III to I each), Master, Nightmare, Spookside Legend; III is the entry division. The Wick, Haunted and Crowned ladder, RP and Night Fare no longer exist. Ranked needs 4 real players and unlocks at Level 10, tutorial complete and 10 Casual matches (LiveConfig ranked.minCasualMatches).
+
 Which Figma pages and frames the [NEXT_PLAYABLE_SLICE](NEXT_PLAYABLE_SLICE.md) needs, ranked P0 / P1 / LATER. The full 30-page plan stays in [FIGMA_FILE_PLAN](../ux/FIGMA_FILE_PLAN.md); this page only says what to draw first. Screen behaviour is in the UX docs it links. Back to [CANONICAL_STATE](CANONICAL_STATE.md).
 
 ## 1. Where Figma actually is (verified 2026-10-14)

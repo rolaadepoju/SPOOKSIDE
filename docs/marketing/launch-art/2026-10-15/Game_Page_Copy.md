@@ -12,11 +12,17 @@ SPOOKSIDE is a monster neighbourhood after dark, and everyone wants the same pum
 
 Every round is Keep the Pumpkin. Grab it, carry it and hold it as long as you can before the timer ends, while everyone else tries to take it from you. Hold it too long and the Lit Fuse heats up. When it pops, the pumpkin bursts free and launches you away.
 
-Play as one of four monsters, each with one ability:
+Play as one of ten monsters, each with one ability:
 - Werewolf: Pounce
 - Witch: Hex Gust
 - Ghost: Phase Glide
 - Skeleton: Rattle Apart
+- Vampire: Bat Burst
+- Mummy: Tangle Wrap
+- Patchwork: Static Slam
+- Scarecrow: Crow Scatter
+- Gargoyle: Stone Drop
+- Slime: Sludge Slide
 
 New here? The First Knock walks you through the basics in a short lane of its own. Then The Yard is where you play your first rounds, open the Monster Hall doors and pick the monsters you play. Reach level 5 and you head to the Hub.
 

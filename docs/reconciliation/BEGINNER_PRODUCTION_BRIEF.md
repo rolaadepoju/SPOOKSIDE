@@ -1,5 +1,7 @@
 # Beginner production brief: First Haunt
 
+> Superseded (2026-10-19): this page is a historical snapshot. the launch roster is exactly ten monsters (Werewolf, Witch, Ghost, Skeleton, Vampire, Mummy, Patchwork, Scarecrow, Gargoyle, Slime); the Vampire is a launch monster, not DEV-only; the six non-starter monsters cost 600 Coins each. See docs/decisions/DECISION_LOG.md and docs/LAUNCH_DASHBOARD.md. The Hub tabs are PLAY, LOCKER, SHOP, MASTERY, PROFILE with no physical Ranked portal. the Ranked ladder is Unranked (5 placements), Bronze III, II, I, Silver, Gold, Platinum, Diamond (III to I each), Master, Nightmare, Spookside Legend; III is the entry division. The Wick, Haunted and Crowned ladder, RP and Night Fare no longer exist. Ranked needs 4 real players and unlocks at Level 10, tutorial complete and 10 Casual matches (LiveConfig ranked.minCasualMatches).
+
 What the Beginner place needs to be built for the [NEXT_PLAYABLE_SLICE](NEXT_PLAYABLE_SLICE.md): a real SPOOKSIDE location, not a grey training room. This is a production brief, not final art. Lesson behaviour is specified in [FTUE_AND_BEGINNER](../ux/FTUE_AND_BEGINNER.md); this page turns it into a place, a layout, an asset list and acceptance. Art rules: [art-bible.md](../art/art-bible.md) (Crooked & Candlelit, §17 authored meshes). Back to [CANONICAL_STATE](CANONICAL_STATE.md).
 
 ## 1. What First Haunt is

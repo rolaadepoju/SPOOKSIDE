@@ -1,5 +1,7 @@
 # Canonical state (reconciliation, 2026-10-14)
 
+> Superseded (2026-10-19): this page is a historical snapshot. the launch roster is exactly ten monsters (Werewolf, Witch, Ghost, Skeleton, Vampire, Mummy, Patchwork, Scarecrow, Gargoyle, Slime); the Vampire is a launch monster, not DEV-only; the six non-starter monsters cost 600 Coins each. See docs/decisions/DECISION_LOG.md and docs/LAUNCH_DASHBOARD.md. The Hub tabs are PLAY, LOCKER, SHOP, MASTERY, PROFILE with no physical Ranked portal. the Ranked ladder is Unranked (5 placements), Bronze III, II, I, Silver, Gold, Platinum, Diamond (III to I each), Master, Nightmare, Spookside Legend; III is the entry division. The Wick, Haunted and Crowned ladder, RP and Night Fare no longer exist. Ranked needs 4 real players and unlocks at Level 10, tutorial complete and 10 Casual matches (LiveConfig ranked.minCasualMatches).
+
 One page that says what is true now, what is stale, what is undecided and what comes next. Written on `cloud/canonical-reconciliation-next-slice` from `origin/integration/full-production` at `2bd7ab8`. Every runtime claim below was read from the code on that commit and is cited by file. Nothing here changes runtime, economy numbers or canonical docs; the doc edits it implies are listed in [DOC_PATCH_PLAN](DOC_PATCH_PLAN.md).
 
 Companion pages: [CONTRADICTION_REGISTER](CONTRADICTION_REGISTER.md) (every disagreement found, `C-xx` ids), [NEXT_PLAYABLE_SLICE](NEXT_PLAYABLE_SLICE.md), [IMPLEMENTATION_HANDOFF](IMPLEMENTATION_HANDOFF.md).

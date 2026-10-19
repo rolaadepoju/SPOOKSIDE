@@ -1,5 +1,7 @@
 # Launch art candidates (2026-10-15)
 
+> Superseded (2026-10-19): this art set shows the four starter monsters only; the launch roster is exactly ten monsters (Werewolf, Witch, Ghost, Skeleton, Vampire, Mummy, Patchwork, Scarecrow, Gargoyle, Slime); the Vampire is a launch monster, not DEV-only; the six non-starter monsters cost 600 Coins each. See docs/decisions/DECISION_LOG.md and docs/LAUNCH_DASHBOARD.md.
+
 **Status: private CANDIDATES.** Nothing here has been uploaded to Roblox or published. Picking, uploading and any page change need the owner's approval.
 
 Built by `tools/blender/marketing/build_launch_art.py` in background Blender 5.2 (`blender -b --factory-startup --python tools/blender/marketing/build_launch_art.py -- all`; add `--preview` for half-size test renders). EEVEE, AgX. Icons render at 1024 and are delivered at 512. Thumbnails render at 1920 x 1080. No image generators were used and no outside art was copied.

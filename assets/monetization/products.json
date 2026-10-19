@@ -76,5 +76,8 @@
     "mostPopular": "none: no purchase data exists yet"
   },
   "gamePasses": [],
-  "gamePassNote": "None created: no candidate (Monster Wardrobe, Afterparty Pack, Emote Pack, Profile Deluxe, Founder's Pack) has implemented content yet. See docs/design/FOUNDER_OFFER_DECISION.md."
+  "gamePassNote": "None created: no candidate (Monster Wardrobe, Afterparty Pack, Emote Pack, Profile Deluxe, Founder's Pack [SUPERSEDED 2026-10-19: the paid Founder concept is dead; First Night is a free early-player reward, never sold]) has implemented content yet. See docs/design/FOUNDER_OFFER_DECISION.md.",
+  "supersededCandidates": [
+    { "name": "Founder's Pack", "supersededBy": "First Night (free: reach Level 2 within 60 days of launch; src/shared/Meta/FirstNight.luau)", "date": "2026-10-19" }
+  ]
 }
