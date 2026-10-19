@@ -71,7 +71,10 @@ function KeepThePumpkinResult.build(input: Input): MatchResult.Result
 			forcedDrops = stats.forcedDrops,
 			chargedThrows = stats.chargedThrows,
 			bursts = stats.bursts,
-			modeStats = { impacts = stats.impacts } :: { [string]: number },
+			modeStats = {
+				impacts = stats.impacts,
+				abilityUses = stats.abilityUses,
+			} :: { [string]: number },
 			participation = participation,
 			participated = participation == "active",
 			finished = if member.status then member.status == "finished" else member.leftAt == nil,

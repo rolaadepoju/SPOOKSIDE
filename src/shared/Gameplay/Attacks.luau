@@ -97,6 +97,7 @@ function Attacks.activate(actor: Actor, now: number)
 	if Context.isServer then
 		Context.monsterCounters(monster).uses += 1
 		Context.lastAbilityAt[actor.id] = now
+		Context.hooks.abilityUsed(actor.id, now)
 		Context.log(
 			string.format(
 				"ability %s by %d%s",

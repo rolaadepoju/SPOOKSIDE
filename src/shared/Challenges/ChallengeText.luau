@@ -26,6 +26,7 @@ local LINES: { [string]: { string } } = {
 	PlayMonster = { "Finish a Keep", "Finish %d Keeps" },
 	Grab = { "Grab the pumpkin", "Grab the pumpkin %d times" },
 	ChargedThrow = { "Make a charged throw", "Make %d charged throws" },
+	AbilityUse = { "Use your monster's ability", "Use your monster's ability %d times" },
 	DistinctMonster = { "Finish a Keep", "Finish Keeps as %d different monsters" },
 }
 

@@ -55,6 +55,7 @@ return table.freeze({
 		recoveries = 0.7,
 		impacts = 3.0,
 		bursts = 0.25,
+		abilityUses = 8, -- cooldowns are 6-9 s; a ~200 s Keep caps near 25
 	}),
 	-- Floor on activity, so a low-skill but genuine player still grabs, hits and throws.
 	ACTIVITY_FLOOR = 0.35,

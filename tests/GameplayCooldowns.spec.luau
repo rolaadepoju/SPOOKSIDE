@@ -20,7 +20,9 @@ local Config = require(Gameplay.Config)
 local Context = require(Gameplay.Context)
 local KeepThePumpkin = require(Shared.Modes.KeepThePumpkin)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
+local KeepThePumpkinRules = require(Gameplay.KeepThePumpkinRules)
 local Objective = require(Gameplay.Objective)
+local PossessionTracker = require(Shared.Pumpkin.PossessionTracker)
 local Simulation = require(Gameplay.Simulation)
 local Types = require(Gameplay.Types)
 
@@ -441,5 +443,55 @@ return {
 				end)
 			end
 		end
+	end,
+	-- Ability use counter (the "use your monster's ability" quest) ---------------------------------
+	["ability uses are counted on the server per actor, only when the attack really fires"] = function()
+		withWorld(function()
+			local hook = Context.hooks.abilityUsed
+			Context.hooks.abilityUsed = KeepThePumpkinRules.abilityUsed
+			KeepThePumpkinRules.reset()
+			local function uses(): number
+				return PossessionTracker.stats(KeepThePumpkinRules.state.tracker, ACTOR_ID).abilityUses
+			end
+			local ok, err = pcall(function()
+				local b = body("werewolf")
+				Expect.equal(uses(), 0)
+				-- A dash is not an ability.
+				tap(b, "Dash", 5)
+				Expect.equal(uses(), 0)
+				tap(b, "Ability", 10)
+				Expect.equal(uses(), 1)
+				-- Spam inside the cooldown is refused by the simulation and not counted.
+				local ends = num(b, "abCd")
+				for _, t in { 10.2, 10.6, 11, ends - 2 * DT } do
+					tap(b, "Ability", t)
+				end
+				Expect.equal(uses(), 1)
+				-- Ready again: a second real fire counts.
+				tap(b, "Ability", ends + DT)
+				Expect.equal(uses(), 2)
+				-- A predicting client never counts (the count is the server's alone).
+				local isServer = Context.isServer
+				Context.isServer = false
+				local before = uses()
+				tap(b, "Ability", num(b, "abCd") + DT)
+				Context.isServer = isServer
+				Expect.equal(uses(), before)
+			end)
+			Context.hooks.abilityUsed = hook
+			KeepThePumpkinRules.reset()
+			if not ok then
+				error(err, 0)
+			end
+		end)
+	end,
+
+	["ability use is not an activity signal: it never refreshes the participation clock"] = function()
+		local t = PossessionTracker.new()
+		PossessionTracker.noteAbility(t, 7)
+		PossessionTracker.noteAbility(t, 7)
+		local stats = PossessionTracker.stats(t, 7)
+		Expect.equal(stats.abilityUses, 2)
+		Expect.equal(stats.lastEventAt, -math.huge)
 	end,
 }
