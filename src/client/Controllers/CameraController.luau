@@ -12,8 +12,8 @@
 -- its ControlState), and the simulation turns the body toward Player:GetCameraState on the client
 -- and the server alike, so prediction and the server agree. Nothing here sets a body CFrame.
 --
--- Shift Lock is never offered (StarterPlayer.EnableMouseLockOption is off and DevEnableMouseLock
--- is cleared here): it was bound to Left Shift, which is Dash. A mouse player frees the cursor by
+-- Shift Lock is never offered (StarterPlayer.EnableMouseLockOption is off in the production
+-- project): it was bound to Left Shift, which is Dash. A mouse player frees the cursor by
 -- holding Alt; menus, results and pointer screens free it by themselves.
 --
 -- Bound after Roblox's camera (RenderPriority.Camera + 1), so a frame where both run (a cinematic
@@ -252,10 +252,8 @@ local function isFreeCursorKey(input: InputObject): boolean
 end
 
 function CameraController.start()
-	-- Shift Lock is SPOOKSIDE's camera's job, and its key is Dash's.
-	pcall(function()
-		player.DevEnableMouseLock = false
-	end)
+	-- Shift Lock is never offered: StarterPlayer.EnableMouseLockOption is off in the project (a
+	-- client may not write Player.DevEnableMouseLock; it only logged a permissions warning).
 	-- The standard camera (Hub plaza) never reaches first person and has the same ceiling.
 	pcall(function()
 		player.CameraMaxZoomDistance = CameraConfig.MAX_ZOOM
