@@ -32,13 +32,18 @@ local PLAYTIME_MILESTONES: { { id: string, seconds: number, rewards: Rewards } }
 	{ id = "m90", seconds = 5400, rewards = { coins = 50 } },
 }
 
+-- Membership extras (owner launch directive 2026-10-19). The launch benefits are the round bonuses
+-- (Entitlements/MembershipBonus: group +10% Coins, Premium +10% Account XP). On top: a one-time
+-- RolaWorks group nameplate and a modest Premium profile accent. No Coin payouts are promised
+-- (the old placeholder welcome/monthly Coins are retired); the accent is never competitive prestige.
 local PREMIUM: { [string]: Rewards } = {
-	monthly = { coins = 150 },
-	welcome = { coins = 100 },
+	welcome = { cosmetics = { "banner_premium_moonglow" } },
+	-- Kept so a monthly claim path stays valid: it re-confirms the same accent (no Coins).
+	monthly = { cosmetics = { "banner_premium_moonglow" } },
 }
 
 local GROUP: { { id: string, minRank: number, rewards: Rewards } } = {
-	{ id = "founding", minRank = 1, rewards = { coins = 250 } },
+	{ id = "founding", minRank = 1, rewards = { cosmetics = { "nameplate_rolaworks_neighbour" } } },
 }
 
 return Tuning.deepFreeze({
@@ -57,8 +62,8 @@ return Tuning.deepFreeze({
 		DAILY_SEQUENCE = "BASELINE_CANDIDATE",
 		PLAYTIME_MILESTONES = "BASELINE_CANDIDATE",
 		PLAYTIME_MATCH_CAP = "TUNABLE",
-		PREMIUM = "PLACEHOLDER",
-		GROUP = "PLACEHOLDER",
+		PREMIUM = "PROPOSED",
+		GROUP = "PROPOSED",
 		CLAIM_MAX_COINS = "TUNABLE",
 		CLAIM_MAX_XP = "TUNABLE",
 	},

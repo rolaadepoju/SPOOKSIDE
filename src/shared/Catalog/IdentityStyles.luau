@@ -58,6 +58,7 @@ local NAMEPLATES: { [string]: NameplateStyle } = {
 	paper_slip = { shape = "slip", face = "paperRaised", ink = "tealInk", flourish = "stitch" },
 	harvest_moon = { shape = "plaque", face = "nightRaised", ink = "amber", flourish = "leaf" },
 	moonlit_formal = { shape = "ribbon", face = "tealDeep", ink = "silver", flourish = "star" },
+	rolaworks_neighbour = { shape = "tag", face = "paperRaised", ink = "tealInk", flourish = "key" },
 	-- Midnight Mail (pass).
 	candlelight_patron = {
 		shape = "plaque",
@@ -78,6 +79,7 @@ local BANNERS: { [string]: BannerStyle } = {
 	moonlit_frame = { base = "nightSurface", accent = "silver", pattern = "stars", edge = "gilt" },
 	-- Midnight Mail (pass): postage, wax, twine, paper moths, night letters.
 	candlelight_patron = { base = "plumDeep", accent = "candle", pattern = "stars", edge = "gilt" },
+	premium_moonglow = { base = "tealDeep", accent = "silver", pattern = "plain", edge = "paper" },
 	mm_airmail_border = {
 		base = "paperRaised",
 		accent = "blueInk",

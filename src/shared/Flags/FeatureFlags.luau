@@ -46,6 +46,8 @@ local DEFAULTS: Flags = table.freeze({
 	-- Round bonuses (Entitlements/MembershipBonus, launch directive 2026-10-19): RolaWorks group
 	-- members +10% Coins, Roblox Premium +10% Account XP, from eligible public rewarded rounds.
 	membershipBonus = true,
+	-- Membership extras (a one-time group nameplate, a Premium profile accent; no Coins): OFF until
+	-- the Rewards book offers the claims (the round bonuses are on: membershipBonus).
 	premiumRewards = false,
 	groupRewards = false,
 	promoRewards = false,

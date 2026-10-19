@@ -204,7 +204,9 @@ return {
 			GroupRewards.claim(profile, "founding", member, CONFIG, T0 + 5).reason,
 			"alreadyClaimed"
 		)
-		Expect.equal(profile.Wallet.Coins, 250)
+		-- The founding reward is the RolaWorks nameplate (no Coin payout is promised).
+		Expect.equal(profile.Wallet.Coins, 0)
+		Expect.truthy(profile.Inventory.Cosmetics["nameplate_rolaworks_neighbour"])
 	end,
 
 	["group: non-members, wrong group, stale facts and an unset group id are refused"] = function()

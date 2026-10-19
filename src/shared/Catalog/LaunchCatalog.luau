@@ -893,6 +893,23 @@ local function seed(): Definition
 	-- An event reward no running event grants yet: a finished look, not obtainable today.
 	profileItem("nameplate_harvest_event", "nameplate", "Harvest Moon", { "EVENT" }, "harvest_moon")
 
+	-- Membership extras (Economy/MetaRewardConfig GROUP / PREMIUM, claimed in the Rewards book):
+	-- earned by membership, never sold, never rolled, never bundled.
+	profileItem(
+		"nameplate_rolaworks_neighbour",
+		"nameplate",
+		"RolaWorks Neighbour",
+		{ "EVENT" },
+		"rolaworks_neighbour"
+	)
+	profileItem(
+		"banner_premium_moonglow",
+		"banner",
+		"Moonglow Accent",
+		{ "EVENT" },
+		"premium_moonglow"
+	)
+
 	-- Earned identities (Meta/IdentityGrants): Ranked accomplishments and the free First Night.
 	profileItem("title_ranked_placed", "title", "Placed Keeper", { "RANKED" })
 	profileItem("title_ranked_gold", "title", "Gilded Keeper", { "RANKED" })
