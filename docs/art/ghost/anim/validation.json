@@ -1,0 +1,132 @@
+{
+ "new": {
+  "SS_Ghost_Emote_AlmostScaryBow": {
+   "frames": 107,
+   "seconds": 3.533,
+   "loop": false,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0442,
+   "edge_stretch_p99.5": 2.554,
+   "edge_stretch_max": 8.978,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Ghost_Mastery": {
+   "frames": 85,
+   "seconds": 2.8,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.1464,
+   "edge_stretch_p99.5": 2.148,
+   "edge_stretch_max": 7.134,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Ghost_Ready": {
+   "frames": 43,
+   "seconds": 1.4,
+   "loop": false,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.1063,
+   "edge_stretch_p99.5": 1.848,
+   "edge_stretch_max": 5.029,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Ghost_Select": {
+   "frames": 73,
+   "seconds": 2.4,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 2,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.0166,
+   "edge_stretch_p99.5": 2.121,
+   "edge_stretch_max": 7.037,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Ghost_TopKeepers": {
+   "frames": 49,
+   "seconds": 1.6,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 8,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.1121,
+   "edge_stretch_p99.5": 1.894,
+   "edge_stretch_max": 3.601,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  }
+ },
+ "baseline_existing_clips": {
+  "SS_Ghost_Carry": {
+   "frames": 73,
+   "seconds": 2.4,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.0,
+   "edge_stretch_p99.5": 1.7,
+   "edge_stretch_max": 3.316,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Ghost_Idle": {
+   "frames": 73,
+   "seconds": 2.4,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0747,
+   "edge_stretch_p99.5": 1.307,
+   "edge_stretch_max": 2.296,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Ghost_Phase": {
+   "frames": 31,
+   "seconds": 1.0,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0074,
+   "edge_stretch_p99.5": 1.323,
+   "edge_stretch_max": 2.418,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Ghost_Run": {
+   "frames": 21,
+   "seconds": 0.667,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.103,
+   "edge_stretch_p99.5": 1.29,
+   "edge_stretch_max": 1.92,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  }
+ }
+}

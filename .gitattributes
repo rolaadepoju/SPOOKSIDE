@@ -49,3 +49,6 @@ docs/art/patchwork/skins/*.png filter=lfs diff=lfs merge=lfs -text
 docs/art/scarecrow/skins/*.png filter=lfs diff=lfs merge=lfs -text
 docs/art/gargoyle/skins/*.png filter=lfs diff=lfs merge=lfs -text
 docs/art/slime/skins/*.png filter=lfs diff=lfs merge=lfs -text
+# Presentation clips and emotes (tools/blender/presentation): KeyframeSequence drafts and review sheets.
+assets/skins_draft/anims/**/*.rbxmx filter=lfs diff=lfs merge=lfs -text
+docs/art/*/anim/*.png filter=lfs diff=lfs merge=lfs -text

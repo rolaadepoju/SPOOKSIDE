@@ -1,0 +1,132 @@
+{
+ "new": {
+  "SS_Skeleton_Emote_BoneRattleDance": {
+   "frames": 113,
+   "seconds": 3.733,
+   "loop": false,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0046,
+   "edge_stretch_p99.5": 1.0,
+   "edge_stretch_max": 1.0,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Skeleton_Mastery": {
+   "frames": 91,
+   "seconds": 3.0,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0,
+   "edge_stretch_p99.5": 1.0,
+   "edge_stretch_max": 1.0,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Skeleton_Ready": {
+   "frames": 43,
+   "seconds": 1.4,
+   "loop": false,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0082,
+   "edge_stretch_p99.5": 1.0,
+   "edge_stretch_max": 1.0,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Skeleton_Select": {
+   "frames": 73,
+   "seconds": 2.4,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0031,
+   "edge_stretch_p99.5": 1.0,
+   "edge_stretch_max": 1.0,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Skeleton_TopKeepers": {
+   "frames": 49,
+   "seconds": 1.6,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0047,
+   "edge_stretch_p99.5": 1.0,
+   "edge_stretch_max": 1.0,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  }
+ },
+ "baseline_existing_clips": {
+  "SS_Skeleton_Carry": {
+   "frames": 73,
+   "seconds": 2.4,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.0,
+   "edge_stretch_p99.5": 1.0,
+   "edge_stretch_max": 1.0,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Skeleton_Idle": {
+   "frames": 73,
+   "seconds": 2.4,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.1549,
+   "edge_stretch_p99.5": 1.0,
+   "edge_stretch_max": 1.0,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Skeleton_Rattle": {
+   "frames": 25,
+   "seconds": 0.8,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.18,
+   "edge_stretch_p99.5": 1.0,
+   "edge_stretch_max": 1.0,
+   "loop_seam_err": 0.08,
+   "missing_bones": []
+  },
+  "SS_Skeleton_Run": {
+   "frames": 21,
+   "seconds": 0.667,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.1266,
+   "edge_stretch_p99.5": 1.0,
+   "edge_stretch_max": 1.0,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  }
+ }
+}
