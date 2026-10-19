@@ -540,7 +540,7 @@ function UiLayout.monsterSelect(c: Canvas, count: number): Select
 	local readyW = atLeast(if compact then 240 else 300, UiLayout.TOUCH_MIN * 3, c)
 	local readyH = atLeast(if compact then 84 else 96, 56, c)
 	-- Monster select is a blocking menu: the Roblox thumbstick and Jump are hidden while it is
-	-- open (UI/Kit, GuiService.TouchControlsEnabled), so READY takes the bottom-right corner.
+	-- open (UI/Kit hides their TouchGui layer), so READY takes the bottom-right corner.
 	local ready = rect(c.w - mx - readyW, c.h - my - readyH - 22, readyW, readyH)
 	local top = my + math.max(timer.h, seal) + 16
 	local heroW = math.min(c.w * (if compact then 0.36 else 0.42), 760)

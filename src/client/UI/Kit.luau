@@ -11,6 +11,7 @@
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -162,6 +163,61 @@ local GAMEPLAY_CONTEXT = "GameplayInput"
 local releaseWatch: { [InputAction]: boolean } = {}
 local syncModalInput: () -> ()
 
+-- The Roblox thumbstick and Jump hide behind a menu (they would sit on its controls and move the
+-- body behind it) by switching off the PlayerModule's TouchGui layer, never through
+-- GuiService.TouchControlsEnabled: that property disables the engine's touch controller, and a
+-- body respawned while it is off (a Match's late-dress respawn under the Custom lobby, the Hub or
+-- Yard lock respawn under Monster Select) comes back with a thumbstick that shows but never moves
+-- it again (live P1, 2026-10-19). The controller stays enabled; only its layer hides. The engine
+-- re-shows or rebuilds that layer on a spawn, so a hide is re-applied while a menu is open.
+local touchHidden = false
+local watchedTouchGui: ScreenGui? = nil
+
+local function touchGuiWanted(): boolean
+	return Players.LocalPlayer.Character ~= nil
+		and GuiService.TouchControlsEnabled
+		and UserInputService.PreferredInput == Enum.PreferredInput.Touch
+end
+
+local function applyTouchGui()
+	local playerGui = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	local touchGui = if playerGui then playerGui:FindFirstChild("TouchGui") else nil
+	if not (touchGui and touchGui:IsA("ScreenGui")) then
+		return
+	end
+	if watchedTouchGui ~= touchGui then
+		watchedTouchGui = touchGui
+		touchGui:GetPropertyChangedSignal("Enabled"):Connect(function()
+			if touchHidden and touchGui.Enabled then
+				task.defer(applyTouchGui)
+			end
+		end)
+	end
+	if touchHidden then
+		touchGui.Enabled = false
+	elseif not touchGui.Enabled and touchGuiWanted() then
+		touchGui.Enabled = true
+	end
+end
+
+local function hideTouchControls(hidden: boolean)
+	if touchHidden == hidden then
+		return
+	end
+	touchHidden = hidden
+	applyTouchGui()
+end
+
+task.spawn(function()
+	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	playerGui.ChildAdded:Connect(function(child: Instance)
+		if child.Name == "TouchGui" then
+			task.defer(applyTouchGui)
+		end
+	end)
+	applyTouchGui()
+end)
+
 -- A held action stays live under a menu until it is let go; then the menu takes it.
 local function afterRelease(action: InputAction)
 	if releaseWatch[action] then
@@ -189,9 +245,8 @@ function syncModalInput()
 			end
 		end
 	end
-	-- The Roblox thumbstick and Jump hide behind a menu too (they would sit on its controls and
-	-- move the body behind it); they return with the last menu.
-	GuiService.TouchControlsEnabled = not blocking
+	-- The Roblox thumbstick and Jump hide behind a menu too; they return with the last menu.
+	hideTouchControls(blocking)
 	if blocking then
 		ContextActionService:BindActionAtPriority(
 			BACK_ACTION,
