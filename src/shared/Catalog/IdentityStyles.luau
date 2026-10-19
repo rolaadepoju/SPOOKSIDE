@@ -58,6 +58,9 @@ local NAMEPLATES: { [string]: NameplateStyle } = {
 	paper_slip = { shape = "slip", face = "paperRaised", ink = "tealInk", flourish = "stitch" },
 	harvest_moon = { shape = "plaque", face = "nightRaised", ink = "amber", flourish = "leaf" },
 	moonlit_formal = { shape = "ribbon", face = "tealDeep", ink = "silver", flourish = "star" },
+	-- Midnight Mail (pass).
+	mm_twine_knot = { shape = "tag", face = "paperShade", ink = "coinDark", flourish = "stitch" },
+	mm_moth_mail = { shape = "slip", face = "plumDeep", ink = "paper", flourish = "moth" },
 }
 
 local BANNERS: { [string]: BannerStyle } = {
@@ -67,10 +70,51 @@ local BANNERS: { [string]: BannerStyle } = {
 	moth_ledger = { base = "paper", accent = "inkMuted", pattern = "moths", edge = "ink" },
 	tea_stain = { base = "paperShade", accent = "coinCopper", pattern = "stain", edge = "paper" },
 	moonlit_frame = { base = "nightSurface", accent = "silver", pattern = "stars", edge = "gilt" },
+	-- Midnight Mail (pass): postage, wax, twine, paper moths, night letters.
+	mm_airmail_border = {
+		base = "paperRaised",
+		accent = "blueInk",
+		pattern = "postmarks",
+		edge = "ink",
+	},
+	mm_sorting_office = {
+		base = "nightRaised",
+		accent = "paperShade",
+		pattern = "fence",
+		edge = "paper",
+	},
+	mm_moth_mail = { base = "plumDeep", accent = "paper", pattern = "moths", edge = "gilt" },
+	mm_wax_and_wick = { base = "moonBase", accent = "candle", pattern = "lanterns", edge = "ink" },
+	mm_midnight_route = {
+		base = "tealDeep",
+		accent = "moonText",
+		pattern = "postmarks",
+		edge = "gilt",
+	},
+	mm_lantern_dispatch = {
+		base = "plumHaze",
+		accent = "candleBright",
+		pattern = "lanterns",
+		edge = "gilt",
+	},
+	mm_dead_letter_drawer = {
+		base = "paperShade",
+		accent = "inkSecondary",
+		pattern = "twine",
+		edge = "ink",
+	},
+	mm_postmark = { base = "paper", accent = "inkMuted", pattern = "postmarks", edge = "ink" },
+	mm_paper_border = {
+		base = "paperRaised",
+		accent = "paperLine",
+		pattern = "plain",
+		edge = "paper",
+	},
+	mm_midnight_mail = { base = "deepMoon", accent = "paper", pattern = "twine", edge = "gilt" },
 }
 
 local BADGES: { [string]: BadgeStyle } = {
-	ink_lantern = { shape = "seal", face = "paper", ink = "candleDeep", mark = "star", label = "" },
+	ink_lantern = { shape = "seal", face = "paper", ink = "amberInk", mark = "star", label = "" },
 	paper_moth = {
 		shape = "stamp",
 		face = "paperRaised",
@@ -80,6 +124,57 @@ local BADGES: { [string]: BadgeStyle } = {
 	},
 	crooked_key = { shape = "seal", face = "nightRaised", ink = "silver", mark = "key", label = "" },
 	pumpkin_seed = { shape = "stamp", face = "paper", ink = "mossInk", mark = "seed", label = "" },
+	-- Midnight Mail (pass).
+	mm_wax_seal = { shape = "seal", face = "plumHaze", ink = "paper", mark = "star", label = "MM" },
+	mm_mailroom = {
+		shape = "stamp",
+		face = "paperRaised",
+		ink = "tealInk",
+		mark = "key",
+		label = "",
+	},
+	mm_crooked_parcel = {
+		shape = "stamp",
+		face = "paperShade",
+		ink = "coinDark",
+		mark = "stitch",
+		label = "",
+	},
+	mm_opening_postmark = {
+		shape = "stamp",
+		face = "paper",
+		ink = "inkSecondary",
+		mark = "star",
+		label = "1",
+	},
+	mm_moth_dispatch = {
+		shape = "stamp",
+		face = "paperRaised",
+		ink = "plumHaze",
+		mark = "moth",
+		label = "",
+	},
+	mm_night_route = {
+		shape = "stamp",
+		face = "nightRaised",
+		ink = "moonText",
+		mark = "leaf",
+		label = "",
+	},
+	mm_sealed_envelope = {
+		shape = "seal",
+		face = "plumDeep",
+		ink = "candle",
+		mark = "star",
+		label = "",
+	},
+	mm_returned_letter = {
+		shape = "stamp",
+		face = "paper",
+		ink = "blueInk",
+		mark = "key",
+		label = "RTS",
+	},
 }
 
 -- Mastery stamps (candle 1) and seals (candle 7): earned only. The candle device marks them as

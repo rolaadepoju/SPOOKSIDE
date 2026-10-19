@@ -55,6 +55,7 @@ export type Acquisition =
 	| "LEVEL"
 	| "RANKED"
 	| "FIRST_NIGHT"
+	| "PASS"
 
 export type Kind =
 	"skin"
@@ -144,6 +145,7 @@ LaunchCatalog.ACQUISITIONS = table.freeze({
 	"LEVEL",
 	"RANKED",
 	"FIRST_NIGHT",
+	"PASS",
 })
 
 -- Item kind -> the CosmeticPricing band it is priced by (nil: never has a Coin price).
@@ -494,6 +496,15 @@ function LaunchCatalog.validate(def: Definition): { string }
 			end
 		elseif item.candle ~= nil then
 			bad(label .. ": only a Mastery reward has a candle")
+		end
+		if has.PASS then
+			-- A pass reward is earned on its pass only: never sold alone, rolled or bundled.
+			if item.coins ~= nil or item.robux ~= nil then
+				bad(label .. ": a pass reward cannot have a price")
+			end
+			if item.crateEligible or #item.acquisition ~= 1 then
+				bad(label .. ": a pass reward is earned on the pass only")
+			end
 		end
 		for _, earned in { "LEVEL", "RANKED", "FIRST_NIGHT" } do
 			if not has[earned] then
@@ -888,6 +899,88 @@ local function seed(): Definition
 	profileItem("title_ranked_diamond", "title", "Diamond Lantern", { "RANKED" })
 	profileItem("title_ranked_master", "title", "Master of the Night", { "RANKED" })
 	profileItem("title_first_night", "title", "First Night Guest", { "FIRST_NIGHT" })
+
+	-- MIDNIGHT MAIL, the launch pass's own content (Seasons/PassCatalog). Earned on the pass only.
+	-- Identity pieces are finished Paper & Ink recipes; the fitted skins, emotes and poses stay
+	-- PLANNED until their art exists, and the premium track cannot go on sale before every premium
+	-- row is finished (PassCatalog.premiumSellable).
+	local PASS: { Acquisition } = { "PASS" }
+	profileItem("title_mm_postmarked", "title", "Postmarked", PASS)
+	profileItem("title_mm_pen_pal", "title", "Pen Pal", PASS)
+	profileItem("title_mm_first_class", "title", "First Class", PASS)
+	profileItem("title_mm_wrong_address", "title", "Wrong Address", PASS, "whisper")
+	profileItem("title_mm_letter_opener", "title", "Letter Opener", PASS)
+	profileItem("title_mm_express_post", "title", "Express Post", PASS)
+	profileItem("title_mm_night_post", "title", "Night Post", PASS)
+	profileItem("title_mm_night_service", "title", "Night Service", PASS)
+	profileItem("title_mm_mail_carrier", "title", "Midnight Mail Carrier", PASS)
+	profileItem("badge_mm_wax_seal", "badge", "Wax Seal", PASS, "mm_wax_seal")
+	profileItem("badge_mm_mailroom", "badge", "Mailroom", PASS, "mm_mailroom")
+	profileItem("badge_mm_crooked_parcel", "badge", "Crooked Parcel", PASS, "mm_crooked_parcel")
+	profileItem(
+		"badge_mm_opening_postmark",
+		"badge",
+		"Opening Postmark",
+		PASS,
+		"mm_opening_postmark"
+	)
+	profileItem("badge_mm_moth_dispatch", "badge", "Moth Dispatch", PASS, "mm_moth_dispatch")
+	profileItem("badge_mm_night_route", "badge", "Night Route", PASS, "mm_night_route")
+	profileItem("badge_mm_sealed_envelope", "badge", "Sealed Envelope", PASS, "mm_sealed_envelope")
+	profileItem("badge_mm_returned_letter", "badge", "Returned Letter", PASS, "mm_returned_letter")
+	profileItem("banner_mm_airmail_border", "banner", "Airmail Border", PASS, "mm_airmail_border")
+	profileItem("banner_mm_sorting_office", "banner", "Sorting Office", PASS, "mm_sorting_office")
+	profileItem("banner_mm_moth_mail", "banner", "Moth Mail Frame", PASS, "mm_moth_mail")
+	profileItem("banner_mm_wax_and_wick", "banner", "Wax and Wick", PASS, "mm_wax_and_wick")
+	profileItem("banner_mm_midnight_route", "banner", "Midnight Route", PASS, "mm_midnight_route")
+	profileItem(
+		"banner_mm_lantern_dispatch",
+		"banner",
+		"Lantern Dispatch",
+		PASS,
+		"mm_lantern_dispatch"
+	)
+	profileItem(
+		"banner_mm_dead_letter_drawer",
+		"banner",
+		"Dead Letter Drawer",
+		PASS,
+		"mm_dead_letter_drawer"
+	)
+	profileItem("banner_mm_postmark", "banner", "Postmark", PASS, "mm_postmark")
+	profileItem("banner_mm_paper_border", "banner", "Paper Border", PASS, "mm_paper_border")
+	profileItem("banner_mm_midnight_mail", "banner", "Midnight Mail", PASS, "mm_midnight_mail")
+	profileItem("nameplate_mm_twine_knot", "nameplate", "Twine Knot", PASS, "mm_twine_knot")
+	profileItem("nameplate_mm_moth_mail", "nameplate", "Moth Mail", PASS, "mm_moth_mail")
+	-- Fitted pass pieces (PLANNED art; each fits exactly one monster).
+	local function passPiece(id: string, kind: Kind, monsterId: string, display: string)
+		add({
+			id = id,
+			kind = kind,
+			scope = "MONSTER_SPECIFIC",
+			monsterId = monsterId,
+			displayName = display,
+			acquisition = { "PASS" },
+			crateEligible = false,
+			art = "PLANNED",
+		})
+	end
+	passPiece("mm_skin_dead_letter_clerk", "skin", "witch", "Dead Letter Clerk")
+	passPiece("mm_skin_parcel_post", "skin", "skeleton", "Parcel Post")
+	passPiece("mm_skin_lost_letter", "skin", "ghost", "Lost Letter")
+	passPiece("mm_skin_night_courier", "skin", "werewolf", "Night Courier")
+	passPiece("mm_skin_special_handling", "skin", "vampire", "Special Handling")
+	passPiece("mm_skin_airmail", "skin", "mummy", "Airmail")
+	passPiece("mm_skin_postage_paid", "skin", "werewolf", "Postage Paid")
+	passPiece("mm_emote_lick_and_stamp", "emote", "witch", "Lick and Stamp")
+	passPiece("mm_emote_return_to_sender", "emote", "skeleton", "Return to Sender")
+	passPiece("mm_emote_couriers_courtesy", "emote", "werewolf", "Courier's Courtesy")
+	passPiece("mm_emote_special_delivery", "emote", "ghost", "Special Delivery")
+	passPiece("mm_pose_signed_receipt", "resultPose", "witch", "Signed Receipt")
+	passPiece("mm_pose_signed_sealed", "resultPose", "ghost", "Signed, Sealed")
+	passPiece("mm_pose_parcel_presented", "resultPose", "skeleton", "Parcel Presented")
+	passPiece("mm_ready_night_sorting", "readyAnim", "skeleton", "Night Sorting")
+	passPiece("mm_ready_final_delivery", "readyAnim", "werewolf", "Final Delivery")
 
 	-- Account-level titles (Economy/RetentionRewardConfig LEVEL_MILESTONES, granted by
 	-- Meta/Milestones). Text only: the title is its display name, so there is no art to upload.

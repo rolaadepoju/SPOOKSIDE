@@ -7,8 +7,10 @@
 local Tuning = require(script.Parent.Tuning)
 
 return Tuning.deepFreeze({
-	TIERS = 50,
-	XP_PER_TIER = 1800, -- flat: every tier costs the same, so late tiers never feel like a wall
+	-- Launch pass (owner directive 2026-10-19): 30 tiers at a flat 2,400 Pass XP (72,000 total).
+	-- A pacing CANDIDATE, checked by the balance simulations, not a verified completion forecast.
+	TIERS = 30,
+	XP_PER_TIER = 2400, -- flat: every tier costs the same, so late tiers never feel like a wall
 	-- Pass XP from an official match, as a share of its account XP.
 	MATCH_SHARE = 0.6,
 	-- Pass XP paid with a claimed challenge, by challenge class (Economy/ChallengeConfig).
@@ -25,8 +27,8 @@ return Tuning.deepFreeze({
 	FREE_TRACK_COINS = { every = 5, coins = 100 },
 
 	STATUS = {
-		TIERS = "BASELINE_CANDIDATE",
-		XP_PER_TIER = "BASELINE_CANDIDATE",
+		TIERS = "LOCKED",
+		XP_PER_TIER = "PROPOSED",
 		MATCH_SHARE = "BASELINE_CANDIDATE",
 		CHALLENGE_XP = "BASELINE_CANDIDATE",
 		SEASON_DAYS = "PLACEHOLDER",
