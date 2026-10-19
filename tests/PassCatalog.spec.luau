@@ -118,4 +118,49 @@ return {
 		local granted = PassCatalog.archiveEarned(profile, MM, catalog, 100)
 		Expect.deepEqual(granted, { BattlePass.claimKey(MM.seasonKey, 1, "free") })
 	end,
+
+	["a late premium purchase exposes the premium rewards already earned (claimable)"] = function()
+		local catalog = finishedCatalog()
+		local pass = PassCatalog.build(MM, catalog)
+		local profile = ProfileSchema.default()
+		BattlePass.ensureSeason(profile, pass)
+		profile.BattlePass.XP = 2 * PassConfig.XP_PER_TIER
+		local result = PassCatalog.grantPremium(profile, MM, "receipt-1", catalog, 50)
+		Expect.truthy(result.ok and not result.replay)
+		Expect.truthy(profile.BattlePass.Premium)
+		Expect.equal(profile.BattlePass.XP, 2 * PassConfig.XP_PER_TIER, "premium adds no Pass XP")
+		local again = PassCatalog.grantPremium(profile, MM, "receipt-1", catalog, 60)
+		Expect.truthy(again.replay, "a re-delivered receipt is a no-op")
+	end,
+
+	["rollover archives the finished pass and keeps its record; a delayed receipt still grants"] = function()
+		local catalog = finishedCatalog()
+		local profile = ProfileSchema.default()
+		BattlePass.ensureSeason(profile, PassCatalog.build(MM, catalog))
+		profile.BattlePass.XP = 2 * PassConfig.XP_PER_TIER
+		-- A later pass starts (a stand-in definition with its own key).
+		local nextPass = table.clone(MM) :: any
+		nextPass.id, nextPass.seasonKey = "next_pass", "pass_next"
+		profile.BattlePass.SeasonId = MM.seasonKey
+		BattlePass.ensureSeason(profile, PassCatalog.build(nextPass, catalog))
+		-- ensureSeason alone would lose the record; the catalog rollover keeps it:
+		local fresh = ProfileSchema.default()
+		BattlePass.ensureSeason(fresh, PassCatalog.build(MM, catalog))
+		fresh.BattlePass.XP = 2 * PassConfig.XP_PER_TIER
+		Expect.truthy(PassCatalog.rollover(fresh, nextPass, catalog, 100))
+		Expect.equal(fresh.BattlePass.SeasonId, "pass_next")
+		Expect.equal(fresh.BattlePass.XP, 0)
+		Expect.equal(fresh.BattlePass.History[MM.seasonKey].XP, 2 * PassConfig.XP_PER_TIER)
+		Expect.truthy(
+			fresh.Inventory.Cosmetics["badge_mm_opening_postmark"],
+			"earned free reward archived"
+		)
+		Expect.falsy(fresh.Inventory.Cosmetics["title_mm_postmarked"], "premium not owned then")
+		-- The old pass's premium receipt arrives late: ownership recorded, earned premium granted.
+		local late = PassCatalog.grantPremium(fresh, MM, "receipt-late", catalog, 200)
+		Expect.truthy(late.ok)
+		Expect.truthy(fresh.Inventory.Cosmetics["title_mm_postmarked"])
+		Expect.falsy(fresh.BattlePass.Premium, "never the current pass's premium")
+		Expect.falsy(fresh.Inventory.Cosmetics["badge_mm_wax_seal"], "unreached tier 4")
+	end,
 }

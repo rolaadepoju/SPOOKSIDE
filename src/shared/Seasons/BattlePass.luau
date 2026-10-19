@@ -84,6 +84,17 @@ function BattlePass.ensureSeason(profile: ProfileSchema.Profile, pass: Pass): bo
 	if data.SeasonId == pass.seasonId then
 		return false
 	end
+	-- Keep the finished pass's record (Seasons/PassCatalog archives its earned rewards and a
+	-- delayed premium receipt for it still grants): a rollover never loses what was earned.
+	local previous = data.SeasonId
+	if previous and data.History and data.History[previous] == nil then
+		data.History[previous] = {
+			XP = data.XP,
+			Premium = data.Premium,
+			ClaimedFree = data.ClaimedFree,
+			ClaimedPremium = data.ClaimedPremium,
+		}
+	end
 	data.SeasonId = pass.seasonId
 	data.XP = 0
 	data.Premium = false

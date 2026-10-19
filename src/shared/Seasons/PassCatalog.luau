@@ -214,8 +214,11 @@ function PassCatalog.archiveEarned(
 	catalog: LaunchCatalog.Catalog?,
 	now: number
 ): { string }
-	local data = profile.BattlePass
-	if data.SeasonId ~= def.seasonKey then
+	local current = profile.BattlePass
+	local data = if current.SeasonId == def.seasonKey
+		then current
+		else current.History[def.seasonKey]
+	if data == nil then
 		return {}
 	end
 	local pass = PassCatalog.build(def, catalog)
@@ -240,6 +243,73 @@ function PassCatalog.archiveEarned(
 		end
 	end
 	return granted
+end
+
+-- Moves a profile onto `def`'s pass. The finished pass's earned, unclaimed rewards are granted
+-- first (archiveEarned), then its record is kept in History, then the new pass starts fresh.
+-- Returns true when it rolled over.
+function PassCatalog.rollover(
+	profile: any,
+	def: Definition,
+	catalog: LaunchCatalog.Catalog?,
+	now: number
+): boolean
+	local data = profile.BattlePass
+	local previous = if data.SeasonId then PassCatalog.bySeasonKey(data.SeasonId) else nil
+	local rolled = data.SeasonId ~= def.seasonKey
+	if rolled and previous then
+		PassCatalog.archiveEarned(profile, previous, catalog, now)
+	end
+	-- ensureSeason keeps the finished pass's record in History.
+	BattlePass.ensureSeason(profile, PassCatalog.build(def, catalog))
+	-- Earlier passes whose rollover happened elsewhere (a settlement's ensureSeason): archive their
+	-- earned rewards now. Idempotent: claimed tiers are marked.
+	for seasonKey in data.History do
+		local older = PassCatalog.bySeasonKey(seasonKey)
+		if older then
+			PassCatalog.archiveEarned(profile, older, catalog, now)
+		end
+	end
+	return rolled
+end
+
+export type PremiumGrant = { ok: boolean, replay: boolean, archived: { string } }
+
+-- Records premium ownership of THIS pass for a purchase (the product's own pass, never the current
+-- one). Exactly once per receipt (the purchase:<receipt> key) and per pass (bp:<key>:premium). A
+-- receipt for a pass that already ended still grants: the premium rewards the player had earned on
+-- it are archived at once. Premium never adds Pass XP.
+function PassCatalog.grantPremium(
+	profile: any,
+	def: Definition,
+	receiptKey: string,
+	catalog: LaunchCatalog.Catalog?,
+	now: number
+): PremiumGrant
+	if not RewardLedger.grant(profile, "purchase:" .. receiptKey, "purchase", {}, now) then
+		return { ok = true, replay = true, archived = {} }
+	end
+	RewardLedger.grant(profile, "bp:" .. def.seasonKey .. ":premium", "battlePass", {}, now)
+	local data = profile.BattlePass
+	if data.SeasonId == nil then
+		BattlePass.ensureSeason(profile, PassCatalog.build(def, catalog))
+	end
+	if data.SeasonId == def.seasonKey then
+		data.Premium = true
+		return { ok = true, replay = false, archived = {} }
+	end
+	local record = data.History[def.seasonKey]
+	if record == nil then
+		-- Bought for a pass this profile never played: ownership is recorded; nothing was earned.
+		record = { XP = 0, Premium = true, ClaimedFree = {}, ClaimedPremium = {} }
+		data.History[def.seasonKey] = record
+	end
+	record.Premium = true
+	return {
+		ok = true,
+		replay = false,
+		archived = PassCatalog.archiveEarned(profile, def, catalog, now),
+	}
 end
 
 return table.freeze(PassCatalog)

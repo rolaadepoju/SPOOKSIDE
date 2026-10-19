@@ -63,6 +63,17 @@ export type Profile = {
 		Premium: boolean,
 		ClaimedFree: { [string]: boolean },
 		ClaimedPremium: { [string]: boolean },
+		-- Earlier passes, by pass season key (Seasons/PassCatalog.rollover): their final XP and
+		-- premium ownership, so a delayed premium receipt for a finished pass still grants what
+		-- was earned. Additive (filled by reconcile on load), never pruned.
+		History: {
+			[string]: {
+				XP: number,
+				Premium: boolean,
+				ClaimedFree: { [string]: boolean },
+				ClaimedPremium: { [string]: boolean },
+			},
+		},
 	},
 	DailyRewards: { Streak: number, LastClaimDay: number },
 	PlaytimeRewards: { Day: number, Seconds: number, Claimed: { [string]: boolean } },
@@ -229,6 +240,7 @@ function ProfileSchema.default(): Profile
 			Premium = false,
 			ClaimedFree = {},
 			ClaimedPremium = {},
+			History = {},
 		},
 		DailyRewards = { Streak = 0, LastClaimDay = 0 },
 		PlaytimeRewards = { Day = 0, Seconds = 0, Claimed = {} },
