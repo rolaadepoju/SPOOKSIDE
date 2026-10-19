@@ -60,6 +60,7 @@
 
 local GuiService = game:GetService("GuiService")
 local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
@@ -73,6 +74,7 @@ local ShopCrateView = require(UX:WaitForChild("ShopCrateView"))
 local ShopKitContract = require(UX:WaitForChild("ShopKitContract"))
 local ShopSceneView = require(UX:WaitForChild("ShopSceneView"))
 local UiLayout = require(UX:WaitForChild("UiLayout"))
+local MusicState = require(Shared:WaitForChild("Audio"):WaitForChild("MusicState"))
 local DevTestGate = require(Shared:WaitForChild("Flags"):WaitForChild("DevTestGate"))
 
 local UI = script.Parent.Parent.Parent
@@ -263,6 +265,8 @@ function ShopV2.open(
 	local restoreChat = ChatShade.hold()
 	local restoreCoreGui = hideCoreGui()
 	local stopProbe = devClickProbe()
+	-- The music director follows this flag (Shared/Audio/MusicState: the shop has its own bed).
+	Players.LocalPlayer:SetAttribute(MusicState.SHOP_ATTRIBUTE, true)
 	local holder = Instance.new("Frame")
 	holder.Name = "ShopV2"
 	holder.BackgroundTransparency = 1
@@ -2769,6 +2773,7 @@ function ShopV2.open(
 		restoreChat()
 		restoreCoreGui()
 		stopProbe()
+		Players.LocalPlayer:SetAttribute(MusicState.SHOP_ATTRIBUTE, false)
 		if purchase then
 			purchase.destroy()
 		end
@@ -2791,6 +2796,7 @@ function ShopV2.open(
 		restoreChat()
 		restoreCoreGui()
 		stopProbe()
+		Players.LocalPlayer:SetAttribute(MusicState.SHOP_ATTRIBUTE, false)
 		if purchase then
 			purchase.destroy()
 		end

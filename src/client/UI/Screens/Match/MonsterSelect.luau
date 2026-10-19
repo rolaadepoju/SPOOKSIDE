@@ -625,6 +625,7 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		-- AUDIO HOOK: the server accepted READY (silent until approved). UI_Ready masks the stamp's
 		-- own UI_Stamp, so the lock is one sound.
 		AudioPlayer.play("UI_Ready")
+		AudioPlayer.play("Sting_Ready") -- the READY music sting (silent until its stem is uploaded)
 		Motion.candleConfirm(ready.holder)
 		Pieces.stamp({
 			parent = ready.holder,

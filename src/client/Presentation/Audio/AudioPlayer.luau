@@ -8,6 +8,7 @@
 -- once, nothing is created and no task is scheduled. Every Sound gets its cue's SoundGroup, so the
 -- group's Settings slider (and Master) always apply.
 
+local ContentProvider = game:GetService("ContentProvider")
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -207,6 +208,88 @@ function AudioPlayer.setLoop(channel: string, name: string?, o: PlayOptions?)
 	sound:Play()
 	channels[channel] = { name = name, parent = parent, sound = sound }
 	note(name)
+end
+
+-- Music channel ---------------------------------------------------------------------------------
+-- ONE music loop at a time (Presentation/Audio/MusicDirector decides which). A new loop starts at
+-- volume 0 and fades in while the old one fades out, so there are never two at full level and a
+-- rejoin or teleport never starts with a spike; both Sounds live in SoundService (never on a
+-- character), so a respawn does not touch them. The Music SoundGroup (Master x the Music slider)
+-- is applied by the engine on top of the cue's own volume. A silent cue (stem not uploaded yet)
+-- just fades the old loop out.
+export type MusicOptions = {
+	fade: number?, -- seconds for the crossfade (default MUSIC_FADE)
+	keepTime: boolean?, -- start at the playing loop's TimePosition (same-length stems)
+}
+
+local MUSIC_FADE = 1.5
+local music: { name: string, sound: Sound }? = nil
+
+local function musicFadeOut(sound: Sound, seconds: number)
+	local tween = TweenService:Create(sound, TweenInfo.new(seconds), { Volume = 0 })
+	tween.Completed:Once(function()
+		sound:Destroy()
+	end)
+	tween:Play()
+end
+
+-- The music loop now playing (cue name), or nil.
+function AudioPlayer.musicName(): string?
+	return if music then music.name else nil
+end
+
+function AudioPlayer.setMusic(name: string?, o: MusicOptions?)
+	local fade = math.max((o and o.fade) or MUSIC_FADE, 0.05)
+	local current = music
+	if current and current.name == name and current.sound.Parent then
+		return
+	end
+	local entry = if name then SoundRegistry.get(name) else nil
+	local uri = if name then SoundRegistry.uri(name) else nil
+	local sound: Sound? = nil
+	if entry and uri and name then
+		if not entry.loop or entry.group ~= "Music" then
+			if inStudio then
+				warn("[Audio] " .. name .. " is not a Music loop")
+			end
+			return
+		end
+		local built = build(name, entry, uri, nil)
+		built.Looped = true
+		built.Volume = 0
+		if current and o and o.keepTime then
+			built.TimePosition = current.sound.TimePosition
+		end
+		built:Play()
+		TweenService:Create(built, TweenInfo.new(fade), { Volume = entry.volume }):Play()
+		sound = built
+		note(name)
+	end
+	if current then
+		musicFadeOut(current.sound, fade)
+	end
+	music = if sound and name then { name = name, sound = sound } else nil
+end
+
+-- Warms the stems' content so the next switch starts at once (current + one: the caller limits).
+local preloaded: { [string]: boolean } = {}
+function AudioPlayer.preload(names: { string })
+	local uris: { string } = {}
+	for _, name in names do
+		local uri = SoundRegistry.uri(name)
+		if uri and not preloaded[name] then
+			preloaded[name] = true
+			table.insert(uris, uri)
+		end
+	end
+	if #uris == 0 then
+		return
+	end
+	task.spawn(function()
+		pcall(function()
+			ContentProvider:PreloadAsync(uris)
+		end)
+	end)
 end
 
 -- A monster's presentation cue ("Select", "Spawn", "ResultPose"); nothing for an unknown monster.
