@@ -52,3 +52,5 @@ docs/art/slime/skins/*.png filter=lfs diff=lfs merge=lfs -text
 # Presentation clips and emotes (tools/blender/presentation): KeyframeSequence drafts and review sheets.
 assets/skins_draft/anims/**/*.rbxmx filter=lfs diff=lfs merge=lfs -text
 docs/art/*/anim/*.png filter=lfs diff=lfs merge=lfs -text
+# Last Train review renders (tools/blender/environment/last_train).
+docs/art/last_train/**/*.png filter=lfs diff=lfs merge=lfs -text

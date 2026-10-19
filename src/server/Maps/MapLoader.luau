@@ -19,6 +19,7 @@ local Shared = ReplicatedStorage.Shared
 local MapContent = require(Shared.Maps.MapContent)
 local MapLayout = require(Shared.Maps.MapLayout)
 local KitPlacer = require(script.Parent.KitPlacer)
+local LastTrainBuilder = require(script.Parent.LastTrainBuilder)
 local MapVisuals = require(script.Parent.MapVisuals)
 
 local MapLoader = {}
@@ -420,6 +421,8 @@ end
 
 local BUILDERS: { [string]: (dev: boolean, offset: Vector3?) -> Model? } = {
 	crooked_suburb = buildCrookedSuburb,
+	-- Last Train (Maps/LastTrainBuilder): kit meshes where imported, TEMP greybox collision elsewhere.
+	last_train = LastTrainBuilder.build,
 }
 
 -- Whether this server has a builder for `mapId` (its kit may still be missing from the place).

@@ -90,7 +90,8 @@ return {
 		)
 		Expect.equal(
 			MatchMapRules.refusal("crooked_suburb", "capture_the_pumpkin", "Casual", PRIVATE_DEV),
-			"noRuntime"
+			"modeNotSupported",
+			"the Crooked Suburb is Keep-only: it has no Capture markers"
 		)
 	end,
 

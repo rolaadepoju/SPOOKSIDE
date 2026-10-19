@@ -1,0 +1,21 @@
+{
+  "kit": "last_train",
+  "pass": 1,
+  "importedOn": null,
+  "creator": {
+    "name": "RolaWorks",
+    "type": "Group",
+    "id": 446344096
+  },
+  "verification": "NOT IMPORTED. Roblox asset imports are an owner step (real-world transaction): see docs/maps/LAST_TRAIN.md, section Upload list. After the import, record each verified RolaWorks mesh id under `meshes`, then run node tools/blender/environment/last_train/kit-manifest.mjs.",
+  "route": "LT_Puddle.fbx imported with its material (uploads the atlas maps once); every other mesh through art/export/environment/last_train/LT_Kit_Pack_NoMat.fbx; one shared SurfaceAppearance LT_KitAtlas applied in Studio; pivots set from manifest.json bounds (pivot field: base, ground, deck).",
+  "models": "assets/environment/last_train/kit/<asset>.rbxmx (extract-skin-templates.mjs --from ServerStorage/LastTrainKit)",
+  "atlas": {
+    "surfaceAppearance": "LT_KitAtlas",
+    "colorMap": null,
+    "roughnessMap": null,
+    "emissiveMap": null,
+    "emissiveTint": [255, 136, 36]
+  },
+  "meshes": {}
+}

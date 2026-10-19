@@ -31,18 +31,38 @@ local definitions: { MapDef } = {
 		-- The first production environment (PRODUCT_BLUEPRINT.md §13). The Blender kit is imported
 		-- (RolaWorks) and built by the production loader (Server/Maps/MapLoader) on Match servers.
 		-- LIVE for launch (2026-10-18): the only launch map, offered by production Match servers
-		-- (Ranked, Customs) as well as the Hub and Yard rounds. Capture and Hoard are layout-ready,
-		-- not built; their modes stay off through ModeCatalog flags.
+		-- (Ranked, Customs) as well as the Hub and Yard rounds. KEEP THE PUMPKIN ONLY: a map is never
+		-- advertised for a mode it cannot host, and the suburb has no Capture homes, no team spawn
+		-- groups and no Hoard banks (docs/modes/TEAM_MODE_MAP_REQUIREMENTS.md section 3 notes its
+		-- layout is too small for Capture). Capture and Hoard maps are separate content (Last Train).
 		id = "crooked_suburb",
 		displayName = "The Crooked Suburb",
 		status = "live",
-		supportedModes = { "keep_the_pumpkin", "capture_the_pumpkin", "pumpkin_hoard" },
+		supportedModes = { "keep_the_pumpkin" },
 		maxPlayers = 16,
 		featureFlag = "map_crooked_suburb",
 		stage = "artImport",
 		content = "CrookedSuburb",
 		presentation = { intro = "crooked_suburb_intro", outro = "crooked_suburb_outro" },
 		lightingProfile = "crooked_suburb_night",
+	},
+	{
+		-- LAST TRAIN: the moonlit trainyard (docs/maps/LAST_TRAIN.md). One yard, two marker sets: a
+		-- dense Keep the Pumpkin layout (16 FFA spawns, the pumpkin on the turntable hub) and a fair,
+		-- 180 degree symmetric Capture layout (CaptureHome 1/2 in the depot hearths, teamA/teamB spawn
+		-- groups). DEV until the Studio playtest and the kit upload: the loader builds it with TEMP
+		-- greybox art wherever a kit mesh is missing (Maps/LastTrainBuilder), never offered to
+		-- players until the owner flips the status.
+		id = "last_train",
+		displayName = "Last Train",
+		status = "dev",
+		supportedModes = { "keep_the_pumpkin", "capture_the_pumpkin" },
+		maxPlayers = 16,
+		featureFlag = "map_last_train",
+		stage = "blockout",
+		content = "LastTrain",
+		presentation = { intro = "last_train_intro", outro = "last_train_outro" },
+		lightingProfile = "last_train_moonlit",
 	},
 	{
 		-- The greybox arena used by the gameplay test harness. Never offered to players.

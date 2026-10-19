@@ -49,6 +49,16 @@ SequenceRegistry.AUTHORED = table.freeze({
 		maxSeconds = 4.5,
 		skippable = true,
 	}),
+	["MapIntro:last_train"] = table.freeze({
+		id = "last_train_intro",
+		maxSeconds = 6,
+		skippable = true,
+	}),
+	["MapOutro:last_train"] = table.freeze({
+		id = "last_train_outro",
+		maxSeconds = 4.5,
+		skippable = true,
+	}),
 } :: { [string]: Sequence })
 
 function SequenceRegistry.resolve(

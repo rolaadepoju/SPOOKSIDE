@@ -1,0 +1,93 @@
+{
+  "name": "SPOOKSIDE-last-train",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": {
+        "AuthorityMode": "Server",
+        "NextGenerationReplication": "Enabled",
+        "PlayerScriptsUseInputActionSystem": "Enabled",
+        "SignalBehavior": "Deferred",
+        "UseFixedSimulation": "Enabled",
+        "StreamingEnabled": true
+      },
+      "$attributes": {
+        "DevMode": "keep_the_pumpkin"
+      }
+    },
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      },
+      "MonsterSkins": {
+        "$path": "assets/skins"
+      },
+      "ObjectiveArt": {
+        "$path": "assets/objective/ObjectiveArt.rbxmx"
+      },
+      "Top3Kit": {
+        "$path": "assets/top3/Top3Kit.rbxmx"
+      },
+      "MasteryKit": {
+        "$path": "assets/mastery/MasteryKit.rbxmx"
+      },
+      "ShopKit": {
+        "$path": "assets/shop/ShopKit.rbxmx"
+      },
+      "CrateKit": {
+        "$path": "assets/crate/CrateKit.rbxmx"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "src/server"
+      },
+      "LastTrainBuild": {
+        "$path": "dev/last-train/server/BuildLastTrain.server.luau"
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "EnableMouseLockOption": false
+      },
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/client"
+        },
+        "RbxCharacterSounds": {
+          "$path": "src/playerscripts/RbxCharacterSounds.client.luau"
+        }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "ShadowMap"
+      }
+    },
+    "ServerStorage": {
+      "MapKit": {
+        "$path": "assets/environment/crooked_suburb/kit"
+      },
+      "MapKit2": {
+        "$path": "assets/environment/crooked_suburb/kit2"
+      },
+      "FirstKnockKit": {
+        "$path": "assets/firstknock/FirstKnockKit.rbxmx"
+      },
+      "YardKit": {
+        "$path": "assets/yard/YardKit.rbxmx"
+      },
+      "UnlockDoors": {
+        "$path": "assets/yard/UnlockDoors.rbxmx"
+      },
+      "LastTrainKit": {
+        "$path": "assets/environment/last_train/kit"
+      }
+    },
+    "TextChatService": {
+      "$properties": {
+        "ChatVersion": "TextChatService"
+      }
+    }
+  }
+}

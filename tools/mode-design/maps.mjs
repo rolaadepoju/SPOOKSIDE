@@ -7,6 +7,9 @@
 // Edge info: factor (path bend over straight distance, default 1.1), kind ("main", "flank",
 // "shortcut", "vertical", "room", "spawn", "outer", "inner"), width (studs, the narrowest point).
 
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { rotateTemplate } from "./lib/graph.mjs";
 
 function capture(id, title, theme, template) {
@@ -34,7 +37,7 @@ function hoard(id, title, theme, template) {
 	return { id, title, theme, mode: "hoard", ...built, teams, center: "C" };
 }
 
-export const CAPTURE_MAPS = [
+export const CAPTURE_MAPS_CONCEPTS = [
 	capture(
 		"capture_lantern_feud",
 		"Lantern Feud",
@@ -169,6 +172,43 @@ export const CAPTURE_MAPS = [
 		}
 	),
 ];
+
+// BUILT. Last Train as built: the route graph of src/shared/Maps/LastTrain/Layout.luau with every
+// edge measured on the real collision grid (length, width) by Maps/LastTrain/Analysis, exported by
+// `node tools/mode-design/export-last-train.mjs --write` into lib/last-train-graph.json. Unlike the
+// concepts above this is the production layout's measurement (docs/maps/LAST_TRAIN.md).
+function builtCapture() {
+	const here = dirname(fileURLToPath(import.meta.url));
+	const data = JSON.parse(readFileSync(join(here, "lib", "last-train-graph.json"), "utf8"));
+	const nodes = {};
+	for (const n of data.nodes) {
+		nodes[n.id] = [n.x, n.z, n.y ?? 0];
+	}
+	const edges = data.edges.map((e) => {
+		const a = nodes[e.from];
+		const b = nodes[e.to];
+		const straight = Math.hypot(a[0] - b[0], a[1] - b[1], (a[2] ?? 0) - (b[2] ?? 0));
+		return [e.from, e.to, { kind: e.kind, width: e.width, factor: Math.max(1, e.length / straight) }];
+	});
+	return {
+		id: "capture_last_train_built",
+		title: "Last Train (built layout)",
+		theme: "Moonlit trainyard as built: two depots, a turntable hub, flank yards, a signal gantry",
+		mode: "capture",
+		nodes,
+		edges,
+		teams: {
+			1: { pedestal: data.teams[0].ped, spawn: data.teams[0].spawn },
+			2: { pedestal: data.teams[1].ped, spawn: data.teams[1].spawn },
+		},
+		center: "C",
+	};
+}
+
+export const CAPTURE_MAPS_BUILT = [builtCapture()];
+
+// Concepts first, then the built layouts: every consumer analyses the same list.
+export const CAPTURE_MAPS = [...CAPTURE_MAPS_CONCEPTS, ...CAPTURE_MAPS_BUILT];
 
 export const HOARD_MAPS = [
 	hoard(
