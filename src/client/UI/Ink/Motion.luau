@@ -534,6 +534,40 @@ local function inkWipe(object: GuiObject, reveal: boolean, seconds: number, done
 	tween:Play()
 end
 
+-- Panels still running their entrance: the tweens and the rest pose they head for.
+type Intro = { tweens: { Tween }, rest: UDim2, lean: number }
+local intros: { [GuiObject]: Intro } = setmetatable({}, { __mode = "k" }) :: any
+
+local function track(object: GuiObject, rest: UDim2, lean: number, tweens: { Tween })
+	local intro: Intro = { tweens = tweens, rest = rest, lean = lean }
+	intros[object] = intro
+	for _, tween in tweens do
+		tween.Completed:Once(function()
+			if intros[object] == intro then
+				intros[object] = nil
+			end
+		end)
+	end
+end
+
+-- Ends a running entrance at once, at its rest pose. A layout that re-places a panel calls this
+-- first: an entrance tween captured the OLD rest Position, and left running it would carry the panel
+-- back there after the layout moved it (seen on a phone canvas that resolved a frame late: Monster
+-- Select's roster and ability card ended up below the screen).
+function Motion.settle(object: GuiObject)
+	local intro = intros[object]
+	if not intro then
+		return
+	end
+	intros[object] = nil
+	for _, tween in intro.tweens do
+		tween:Cancel()
+	end
+	object.Position = intro.rest
+	object.Rotation = intro.lean
+	Motion.scaleOf(object).Scale = 1
+end
+
 -- A panel arrives with its authored move. `object` must already sit at its resting Position and
 -- Rotation; it is visible when this returns (Reduced Motion: it simply is).
 function Motion.panelIn(object: GuiObject, panel: Panel)
@@ -544,6 +578,7 @@ function Motion.panelIn(object: GuiObject, panel: Panel)
 	if Motion.plan("panel").mode ~= "full" then
 		return
 	end
+	Motion.settle(object)
 	local style = MotionPolicy.entrance(panel)
 	local rest = object.Position
 	local lean = object.Rotation
@@ -552,24 +587,32 @@ function Motion.panelIn(object: GuiObject, panel: Panel)
 	if style == "paperSlide" then
 		object.Position = rest + UDim2.fromOffset(-10, 44)
 		object.Rotation = lean - 2.5
-		TweenService:Create(object, info(0.26, Enum.EasingStyle.Quint), {
+		local move = TweenService:Create(object, info(0.26, Enum.EasingStyle.Quint), {
 			Position = rest,
 			Rotation = lean,
-		}):Play()
+		})
+		track(object, rest, lean, { move })
+		move:Play()
 	elseif style == "unfold" then
 		scale.Scale = 0.84
 		object.Rotation = lean - 3
 		object.Position = rest + UDim2.fromOffset(0, 18)
-		TweenService:Create(scale, info(0.28, Enum.EasingStyle.Back), { Scale = 1 }):Play()
-		TweenService:Create(object, info(0.24, Enum.EasingStyle.Quint), {
+		local grow = TweenService:Create(scale, info(0.28, Enum.EasingStyle.Back), { Scale = 1 })
+		local move = TweenService:Create(object, info(0.24, Enum.EasingStyle.Quint), {
 			Position = rest,
 			Rotation = lean,
-		}):Play()
+		})
+		track(object, rest, lean, { grow, move })
+		grow:Play()
+		move:Play()
 	elseif style == "stamp" then
 		Motion.stamp(object, lean)
 	else
 		object.Position = rest + UDim2.fromOffset(0, 12)
-		TweenService:Create(object, info(0.3, Enum.EasingStyle.Quint), { Position = rest }):Play()
+		local move =
+			TweenService:Create(object, info(0.3, Enum.EasingStyle.Quint), { Position = rest })
+		track(object, rest, lean, { move })
+		move:Play()
 		inkWipe(object, true, 0.34)
 	end
 end

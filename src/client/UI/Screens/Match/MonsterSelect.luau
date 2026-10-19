@@ -685,6 +685,10 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	Kit.layout(root, frame, function(canvas)
 		local l = MonsterSelectView.layout(canvas, #playable)
 		compactLayout = l.compact
+		-- A canvas that resolves late (a phone) re-runs this while the roster and the ability card
+		-- are still unfolding: end their entrance first, or it carries them back to the old rects.
+		Motion.settle(rosterHolder)
+		Motion.settle(attackCard.holder)
 		if back then
 			Kit.place(back, l.back)
 		end
