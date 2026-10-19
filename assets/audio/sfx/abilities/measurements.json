@@ -1,0 +1,77 @@
+{
+  "generated": "tools/music/sfx.mjs",
+  "sampleRate": 44100,
+  "channels": 1,
+  "sounds": [
+    {
+      "name": "SPK_MON_Gargoyle_StoneDrop_Dive",
+      "event": "Gargoyle_StoneDrop_Dive",
+      "file": "assets/audio/sfx/abilities/SPK_MON_Gargoyle_StoneDrop_Dive.wav",
+      "durationSec": 0.62,
+      "lufs": -22,
+      "truePeakDb": -10.8,
+      "samplePeakDb": -10.9,
+      "clipped": 0
+    },
+    {
+      "name": "SPK_MON_Gargoyle_StoneDrop_Land",
+      "event": "Gargoyle_StoneDrop_Land",
+      "file": "assets/audio/sfx/abilities/SPK_MON_Gargoyle_StoneDrop_Land.wav",
+      "durationSec": 0.9,
+      "lufs": -19.6,
+      "truePeakDb": -2.1,
+      "samplePeakDb": -2.1,
+      "clipped": 0
+    },
+    {
+      "name": "SPK_MON_Mummy_TangleWrap",
+      "event": "Mummy_TangleWrap",
+      "file": "assets/audio/sfx/abilities/SPK_MON_Mummy_TangleWrap.wav",
+      "durationSec": 0.8,
+      "lufs": -22,
+      "truePeakDb": -4.2,
+      "samplePeakDb": -4.4,
+      "clipped": 0
+    },
+    {
+      "name": "SPK_MON_Patchwork_StaticSlam",
+      "event": "Patchwork_StaticSlam",
+      "file": "assets/audio/sfx/abilities/SPK_MON_Patchwork_StaticSlam.wav",
+      "durationSec": 0.95,
+      "lufs": -20,
+      "truePeakDb": -7.8,
+      "samplePeakDb": -7.8,
+      "clipped": 0
+    },
+    {
+      "name": "SPK_MON_Scarecrow_CrowScatter",
+      "event": "Scarecrow_CrowScatter",
+      "file": "assets/audio/sfx/abilities/SPK_MON_Scarecrow_CrowScatter.wav",
+      "durationSec": 1.3,
+      "lufs": -22,
+      "truePeakDb": -7.3,
+      "samplePeakDb": -7.3,
+      "clipped": 0
+    },
+    {
+      "name": "SPK_MON_Slime_SludgeSlide",
+      "event": "Slime_SludgeSlide",
+      "file": "assets/audio/sfx/abilities/SPK_MON_Slime_SludgeSlide.wav",
+      "durationSec": 1,
+      "lufs": -22,
+      "truePeakDb": -10.5,
+      "samplePeakDb": -10.5,
+      "clipped": 0
+    },
+    {
+      "name": "SPK_MON_Vampire_BatBurst",
+      "event": "Vampire_BatBurst",
+      "file": "assets/audio/sfx/abilities/SPK_MON_Vampire_BatBurst.wav",
+      "durationSec": 0.78,
+      "lufs": -22,
+      "truePeakDb": -7.7,
+      "samplePeakDb": -7.8,
+      "clipped": 0
+    }
+  ]
+}
