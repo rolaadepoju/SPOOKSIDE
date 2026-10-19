@@ -94,12 +94,26 @@ return {
 	end,
 
 	["the shop rotates daily over every real, buyable thing"] = function()
-		-- Starters owned only: the six Coin monsters and the Coin pack.
-		local days = cycle(STARTERS, 20000, 14)
+		-- Starters owned only: the six Coin monsters, the identity items and the Coin pack. The cycle
+		-- is as long as the rotation (one step per day), so a full cycle meets every one of them.
+		local length = #viewOf(STARTERS, 20000).cosmetics.rotation + 1
+		local days = cycle(STARTERS, 20000, length)
 		local seen: { [string]: boolean } = {}
 		for _, id in days do
 			seen[id] = true
 		end
+		-- Identity items (titles, tags, flair) are in the rotation too.
+		local identityPicked = false
+		for id in seen do
+			local entry = ShopCosmeticsView.find(
+				viewOf(STARTERS, 20000).cosmetics,
+				(string.gsub(id, "^entry:", ""))
+			)
+			if entry and entry.identity then
+				identityPicked = true
+			end
+		end
+		Expect.truthy(identityPicked, "an identity item is featured within the cycle")
 		for _, id in COIN_MONSTERS do
 			Expect.truthy(seen["entry:" .. id], id .. " is featured within the cycle")
 		end
@@ -153,18 +167,23 @@ return {
 	end,
 
 	["only purchasable things: a level-locked monster and a product-less premium skin never lead"] = function()
-		-- Level 1: the Coin monsters are level-locked and the vampire is not owned.
-		for day = 0, 12 do
+		-- Level 1: the Coin monsters are level-locked and the vampire is not owned. The pick is a
+		-- buyable identity item or the Coin pack, never a monster.
+		for day = 0, 40 do
 			local view = viewOf(STARTERS, day, 1)
 			local pick = view.featuredPick :: ShopSceneView.FeaturedPick
-			Expect.equal(pick.kind, "pack", "day " .. day)
+			if pick.kind == "entry" then
+				local entry = ShopCosmeticsView.find(view.cosmetics, pick.id)
+				Expect.truthy(entry ~= nil and entry.kind ~= "monster", "day " .. day)
+			end
 		end
 		-- The Premium skin (no product in this universe) is never picked; with a product it can be.
-		for _, id in cycle(allMonsters(), 0, 14) do
+		local length = #viewOf(allMonsters(), 0).cosmetics.rotation + 1
+		for _, id in cycle(allMonsters(), 0, length) do
 			Expect.truthy(id ~= "entry:vampire_skin_premium")
 		end
 		Expect.truthy(
-			table.find(cycle(allMonsters(), 0, 14, 9101), "entry:vampire_skin_premium") ~= nil
+			table.find(cycle(allMonsters(), 0, length, 9101), "entry:vampire_skin_premium") ~= nil
 		)
 	end,
 
@@ -189,8 +208,16 @@ return {
 				Expect.equal(hero.kind, "pack")
 				Expect.equal(hero.packId, pick.id)
 			else
-				Expect.equal(hero.kind, "figure")
-				Expect.equal(hero.monsterId, pick.id)
+				local entry =
+					ShopCosmeticsView.find(view.cosmetics, pick.id) :: ShopCosmeticsView.Entry
+				if entry.identity then
+					-- An identity item has no figure: an empty stage and a paper plate preview.
+					Expect.equal(hero.kind, "none")
+					Expect.equal(hero.identityItem, pick.id)
+				else
+					Expect.equal(hero.kind, "figure")
+					Expect.equal(hero.monsterId, entry.monsterId)
+				end
 			end
 			local text = string.lower(slip.kicker .. " " .. slip.name .. " " .. slip.line)
 			for _, word in

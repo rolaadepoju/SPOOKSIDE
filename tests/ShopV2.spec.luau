@@ -227,7 +227,7 @@ return {
 	end,
 
 	-- Landing and categories ----------------------------------------------------------------------
-	["the rail is FEATURED, MONSTERS, SKINS, EMOTES, CRATES, COINS: shelves without real content are hidden"] = function()
+	["the shelves are FEATURED, MONSTERS, SKINS, EMOTES, TITLES & TAGS, PROFILE FLAIR, CRATES, COINS, BUNDLES: shelves without real content are hidden"] = function()
 		local function idsOf(view: ShopSceneView.View): { string }
 			local ids = {}
 			for _, category in view.categories do
@@ -242,24 +242,38 @@ return {
 			Expect.equal(category.state, "live", category.id)
 		end
 		-- With the server's catalog the real shelves join, in the owner's order. ANIMATIONS / POSES
-		-- and BUNDLES have no real launch content, so they stay hidden.
+		-- has no real launch content, so it stays hidden; BUNDLES is the honest "none on sale" sign.
 		local full = fullView()
-		Expect.deepEqual(
-			idsOf(full),
-			{ "featured", "monsters", "skins", "emotes", "crates", "coins" }
-		)
+		Expect.deepEqual(idsOf(full), {
+			"featured",
+			"monsters",
+			"skins",
+			"emotes",
+			"tags",
+			"flair",
+			"crates",
+			"coins",
+			"bundles",
+		})
 		for _, category in full.categories do
-			Expect.equal(category.state, "live", category.id)
-			Expect.equal(category.signTitle, nil, "no coming-soon signs")
+			if category.id == "bundles" then
+				Expect.equal(category.state, "closed")
+				Expect.equal(category.signTitle, "No bundles on sale yet")
+			else
+				Expect.equal(category.state, "live", category.id)
+				Expect.equal(category.signTitle, nil, "no coming-soon signs")
+			end
 		end
 		Expect.equal(ShopSceneView.railSignature(bare), "featured:live,coins:live")
-		-- Nothing outside the owner's eight can ever be on the rail.
+		-- Nothing outside the owner's shelves can ever be on the rail.
 		local allowed = {
 			featured = true,
 			monsters = true,
 			skins = true,
 			emotes = true,
 			animations = true,
+			tags = true,
+			flair = true,
 			crates = true,
 			coins = true,
 			bundles = true,

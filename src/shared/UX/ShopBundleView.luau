@@ -1,0 +1,206 @@
+--!strict
+-- The Curiosity Shop's BUNDLES shelf: the pure answers behind it. Nothing here touches the engine,
+-- and nothing here invents a bundle: it reads the list the server's `store.catalog` answer carries
+-- as `bundles` (absent at launch, so the shelf is the honest "No bundles on sale yet" sign) and
+-- shows exactly what each entry says.
+--
+-- A bundle entry is { id, name, items = { { id, name, owned } }, robuxPrice, productId,
+-- separateTotal?, partiallyOwned? }. A saving is shown ONLY when the server gives `separateTotal`
+-- (what the pieces cost bought one by one) and it is above the bundle's own price; there is no
+-- other source for a saving, no timer and no scarcity word. Pieces the player already owns are
+-- named as owned (a partly owned bundle says so; this file never changes the price). A bundle is a
+-- Robux purchase and is a BUY only with a Developer Product for this universe (`productId` > 0);
+-- with id 0 it is "Coming soon", never a BUY. A fully owned bundle has no ticket.
+
+local ShopBundleView = {}
+
+ShopBundleView.NONE_TITLE = "No bundles on sale yet"
+ShopBundleView.NONE_LINE = "Looks are sold one at a time for now."
+ShopBundleView.KICKER = "BUNDLE"
+ShopBundleView.COMING_SOON_LINE = "Coming soon. Looks only: it never changes a match."
+ShopBundleView.OWNED_LINE = "You own every piece."
+ShopBundleView.PREMIUM_LINE = "Looks only: it never changes a match."
+ShopBundleView.OWNED_STAMP = "OWNED"
+ShopBundleView.PREMIUM_STAMP = "PREMIUM"
+
+export type Piece = { id: string, name: string, owned: boolean }
+
+export type Bundle = {
+	id: string,
+	name: string,
+	items: { Piece },
+	robuxPrice: number,
+	productId: number, -- 0: no Developer Product in this universe (not for sale)
+	separateTotal: number?, -- the pieces bought one by one, only when the server says so
+	saving: number?, -- separateTotal - robuxPrice, only when that is above zero
+	itemCount: number,
+	ownedCount: number,
+	owned: boolean, -- every piece is the player's
+	partiallyOwned: boolean, -- some, not all
+}
+
+export type View = { bundles: { Bundle }, live: boolean }
+
+local function group(value: number): string
+	local text = tostring(math.floor(value))
+	while true do
+		local grouped, n = string.gsub(text, "^(-?%d+)(%d%d%d)", "%1,%2")
+		text = grouped
+		if n == 0 then
+			return text
+		end
+	end
+end
+
+-- Builds the bundle list from the `store.catalog` answer. A malformed entry is dropped whole: a
+-- bundle that cannot be described honestly is not shown. nil / no list: an empty view.
+function ShopBundleView.build(catalog: { [string]: any }?): View
+	local bundles: { Bundle } = {}
+	local list = if typeof(catalog) == "table" then catalog.bundles else nil
+	if typeof(list) == "table" then
+		for _, raw in list do
+			if
+				typeof(raw) ~= "table"
+				or typeof(raw.id) ~= "string"
+				or typeof(raw.name) ~= "string"
+				or typeof(raw.robuxPrice) ~= "number"
+				or raw.robuxPrice <= 0
+				or typeof(raw.items) ~= "table"
+			then
+				continue
+			end
+			local pieces: { Piece } = {}
+			local ownedCount = 0
+			for _, piece in raw.items do
+				if typeof(piece) == "table" and typeof(piece.id) == "string" then
+					local owned = piece.owned == true
+					if owned then
+						ownedCount += 1
+					end
+					table.insert(pieces, {
+						id = piece.id,
+						name = if typeof(piece.name) == "string" then piece.name else piece.id,
+						owned = owned,
+					})
+				end
+			end
+			if #pieces == 0 then
+				continue
+			end
+			local total = raw.separateTotal
+			local separate: number? = if typeof(total) == "number" and total > 0 then total else nil
+			local saving: number? = if separate and separate > raw.robuxPrice
+				then separate - raw.robuxPrice
+				else nil
+			local allOwned = ownedCount == #pieces
+			table.insert(bundles, {
+				id = raw.id,
+				name = raw.name,
+				items = pieces,
+				robuxPrice = raw.robuxPrice,
+				productId = if typeof(raw.productId) == "number"
+						and raw.productId > 0
+						and not allOwned
+					then raw.productId
+					else 0,
+				separateTotal = separate,
+				saving = saving,
+				itemCount = #pieces,
+				ownedCount = ownedCount,
+				owned = allOwned,
+				partiallyOwned = ownedCount > 0 and not allOwned,
+			})
+		end
+	end
+	return { bundles = bundles, live = #bundles > 0 }
+end
+
+function ShopBundleView.find(view: View, id: string?): Bundle?
+	for _, bundle in view.bundles do
+		if bundle.id == id then
+			return bundle
+		end
+	end
+	return nil
+end
+
+-- The chosen bundle: `id` when it is listed, else the first one.
+function ShopBundleView.selected(view: View, id: string?): Bundle?
+	return ShopBundleView.find(view, id) or view.bundles[1]
+end
+
+-- Whether the bundle can be bought here: a product exists and something is still missing.
+function ShopBundleView.forSale(bundle: Bundle): boolean
+	return bundle.productId > 0 and not bundle.owned
+end
+
+-- What the purchase flow takes for a bundle: its id and the Developer Product behind it (the screen
+-- never reads a product id itself; ShopPurchase owns the prompt).
+function ShopBundleView.offer(bundle: Bundle): { id: string, productId: number }
+	return { id = bundle.id, productId = bundle.productId }
+end
+
+export type Slip = { kicker: string, name: string, line: string, stamp: string? }
+
+-- The paper slip: the pieces, what the player already owns, a saving only if the server gave the
+-- separate total. Never the price (ONE price per view, on the ticket).
+function ShopBundleView.slip(bundle: Bundle): Slip
+	local names: { string } = {}
+	for _, piece in bundle.items do
+		table.insert(names, if piece.owned then piece.name .. " (owned)" else piece.name)
+	end
+	local parts: { string } = { "Includes " .. table.concat(names, ", ") .. "." }
+	if bundle.owned then
+		parts = { ShopBundleView.OWNED_LINE }
+	elseif bundle.partiallyOwned then
+		table.insert(parts, string.format("You own %d of %d.", bundle.ownedCount, bundle.itemCount))
+	end
+	if bundle.saving and not bundle.owned then
+		table.insert(parts, string.format("Saves %s Robux.", group(bundle.saving)))
+	end
+	if not bundle.owned then
+		table.insert(
+			parts,
+			if ShopBundleView.forSale(bundle)
+				then ShopBundleView.PREMIUM_LINE
+				else ShopBundleView.COMING_SOON_LINE
+		)
+	end
+	return {
+		kicker = ShopBundleView.KICKER,
+		name = bundle.name,
+		line = table.concat(parts, " "),
+		stamp = if bundle.owned
+			then ShopBundleView.OWNED_STAMP
+			elseif ShopBundleView.forSale(bundle) then ShopBundleView.PREMIUM_STAMP
+			else nil,
+	}
+end
+
+export type Ticket = {
+	state: "buy" | "busy",
+	action: "robuxBuy",
+	currency: "robux",
+	priceText: string,
+	label: string,
+	enabled: boolean,
+	owned: boolean,
+}
+
+-- The Robux ticket, or nil when nothing can be bought (fully owned, or no product here).
+function ShopBundleView.ticket(bundle: Bundle, busy: boolean): Ticket?
+	if not ShopBundleView.forSale(bundle) then
+		return nil
+	end
+	return {
+		state = if busy then "busy" else "buy",
+		action = "robuxBuy",
+		currency = "robux",
+		priceText = group(bundle.robuxPrice),
+		label = if busy then "WAITING" else "BUY",
+		enabled = not busy,
+		owned = false,
+	}
+end
+
+return table.freeze(ShopBundleView)

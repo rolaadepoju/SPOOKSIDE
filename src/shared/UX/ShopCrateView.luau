@@ -40,6 +40,12 @@ ShopCrateView.CONFIRM_TITLE = "Open the trunk?"
 ShopCrateView.CONFIRM_OPEN = "OPEN"
 ShopCrateView.CONFIRM_BACK = "NOT YET"
 ShopCrateView.UNKNOWN_ITEM = "A cosmetic"
+-- The disclosure (owner launch directive): some trunk items cost less bought directly than one crate.
+-- It is printed ONLY when the pool really holds such an item (a direct Coin price below the crate's),
+-- carries no number (the slip never prints the price) and is followed by a way to the shelves.
+ShopCrateView.DIRECT_LINE = "Some items in the trunk cost less to buy directly than one crate."
+ShopCrateView.DIRECT_BUTTON = "SHOP THE SHELVES"
+ShopCrateView.RESTRICTED_BUTTON = "SHOP THE SHELVES"
 -- The request key of a crate opening (the pending-id rule is the cosmetics buy's, keyed on this).
 ShopCrateView.PENDING_KEY = "crate"
 
@@ -60,6 +66,8 @@ export type View = {
 	snapshot: string?,
 	rows: { Row },
 	wornMonster: string?, -- the monster a universal item's EQUIP targets
+	-- The pool items that can be bought directly for fewer Coins than one crate, in odds order.
+	directIds: { string },
 }
 
 local function plural(count: number, one: string, many: string): string
@@ -99,6 +107,7 @@ local EMPTY: View = table.freeze({
 	pool = 0,
 	skipped = 0,
 	rows = table.freeze({}) :: any,
+	directIds = table.freeze({}) :: any,
 })
 
 -- Builds the crate view from the `store.catalog` answer (nil: the store is not open here).
@@ -115,10 +124,14 @@ function ShopCrateView.build(catalog: { [string]: any }?): View
 	local pool = if typeof(odds.pool) == "number" then odds.pool else 0
 	local skipped = if typeof(odds.skippedOwned) == "number" then odds.skippedOwned else 0
 	local names: { [string]: string } = {}
+	local directPrice: { [string]: number } = {}
 	local monsters: { any } = {}
 	if typeof(catalog.items) == "table" then
 		for _, item in catalog.items do
 			if typeof(item) == "table" and typeof(item.id) == "string" then
+				if typeof(item.coins) == "number" and item.owned ~= true then
+					directPrice[item.id] = item.coins
+				end
 				names[item.id] = if typeof(item.displayName) == "string"
 					then item.displayName
 					else ShopCrateView.UNKNOWN_ITEM
@@ -129,10 +142,15 @@ function ShopCrateView.build(catalog: { [string]: any }?): View
 		monsters = catalog.monsters
 	end
 	local rows: { Row } = {}
+	local directIds: { string } = {}
 	if not restricted and typeof(odds.entries) == "table" then
 		for _, entry in odds.entries do
 			if typeof(entry) == "table" and typeof(entry.id) == "string" then
 				local bps = if typeof(entry.bps) == "number" then entry.bps else 0
+				local direct = directPrice[entry.id]
+				if direct ~= nil and direct < crate.priceCoins then
+					table.insert(directIds, entry.id)
+				end
 				table.insert(rows, {
 					id = entry.id,
 					name = names[entry.id] or ShopCrateView.UNKNOWN_ITEM,
@@ -168,6 +186,7 @@ function ShopCrateView.build(catalog: { [string]: any }?): View
 		snapshot = if typeof(odds.snapshot) == "string" then odds.snapshot else nil,
 		rows = rows,
 		wornMonster = worn,
+		directIds = directIds,
 	}
 end
 
@@ -211,6 +230,9 @@ function ShopCrateView.summary(view: View): { string }
 		table.insert(lines, ShopCrateView.NOTHING_LEFT)
 	end
 	table.insert(lines, ShopCrateView.OWNED_RULE)
+	if #view.directIds > 0 then
+		table.insert(lines, ShopCrateView.DIRECT_LINE)
+	end
 	if view.skipped > 0 then
 		table.insert(
 			lines,
@@ -335,7 +357,13 @@ end
 
 -- Every fixed text the counter can show, for the banned-copy and price checks.
 function ShopCrateView.allText(view: View): { string }
-	local out: { string } = { ShopCrateView.NAME, ShopCrateView.LINE, ShopCrateView.ODDS_TITLE }
+	local out: { string } = {
+		ShopCrateView.NAME,
+		ShopCrateView.LINE,
+		ShopCrateView.ODDS_TITLE,
+		ShopCrateView.DIRECT_LINE,
+		ShopCrateView.DIRECT_BUTTON,
+	}
 	table.insert(out, ShopCrateView.slip(view).line)
 	for _, line in ShopCrateView.summary(view) do
 		table.insert(out, line)

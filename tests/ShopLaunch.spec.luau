@@ -130,7 +130,13 @@ return {
 	["FEATURED lists only real items the player does not own: buyable first, Curtain Call coming soon"] = function()
 		local view = shopOf(profileOf(1000))
 		local featured = idsOf(view.cosmetics.featured)
-		Expect.deepEqual(featured, { SKIN, EMOTE, PREMIUM })
+		-- Buyable first: the skin and the emote, then buyable identity items; Curtain Call (coming
+		-- soon, no product here) comes after everything buyable, so the four places fill before it.
+		Expect.deepEqual({ featured[1], featured[2] }, { SKIN, EMOTE })
+		Expect.equal(#featured, ShopCosmeticsView.FEATURED_MAX)
+		Expect.truthy((entryOf(view, featured[3]) :: ShopCosmeticsView.Entry).identity)
+		Expect.truthy((entryOf(view, featured[4]) :: ShopCosmeticsView.Entry).identity)
+		Expect.falsy(table.find(featured, PREMIUM))
 		-- Everything on it is real (FINAL art), unowned, and for sale in coins or premium.
 		for _, entry in view.cosmetics.featured do
 			Expect.equal(entry.art, "FINAL", entry.id)
@@ -154,17 +160,27 @@ return {
 		owned.Inventory.Cosmetics[EMOTE] = true
 		owned.Inventory.Cosmetics[PREMIUM] = true
 		local all = shopOf(owned)
-		Expect.equal(#all.cosmetics.featured, 0)
-		Expect.equal(ShopSceneView.hero(all, landing).kind, "pack")
-		-- A player without the Vampire sees nothing to feature (no Vampire shelf) and the pack hero.
+		for _, entry in all.cosmetics.featured do
+			Expect.truthy(entry.identity, entry.id .. " is the only thing left to feature")
+		end
+		-- Own everything for sale (identity items included): nothing is left, the Coin pack leads.
+		for _, item in LaunchCatalog.DEFAULT.items do
+			owned.Inventory.Cosmetics[item.id] = true
+		end
+		local everything = shopOf(owned)
+		Expect.equal(#everything.cosmetics.featured, 0)
+		Expect.equal(ShopSceneView.hero(everything, landing).kind, "pack")
+		-- A player without the Vampire has no skin or emote to feature; identity items remain.
 		local none = shopOf(profileOf(1000, { "werewolf", "witch", "ghost", "skeleton" }))
-		Expect.equal(#none.cosmetics.featured, 0)
-		Expect.equal(ShopSceneView.hero(none, landing).kind, "pack")
+		for _, entry in none.cosmetics.featured do
+			Expect.truthy(entry.identity, entry.id)
+		end
 	end,
 
 	["a buyable premium item is featured with the buyable ones; no discount, scarcity or fake label anywhere"] = function()
 		local view = shopOf(profileOf(1000), nil, { [PREMIUM] = TEST_PRODUCT })
-		Expect.deepEqual(idsOf(view.cosmetics.featured), { SKIN, PREMIUM, EMOTE })
+		local ids = idsOf(view.cosmetics.featured)
+		Expect.deepEqual({ ids[1], ids[2], ids[3] }, { SKIN, PREMIUM, EMOTE })
 		local words = {}
 		for _, entry in view.cosmetics.featured do
 			local slip = ShopCosmeticsView.slip(entry, true)

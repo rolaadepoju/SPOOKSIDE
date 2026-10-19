@@ -31,11 +31,22 @@
 -- NOW). A Mastery reward has no ticket at all (EARNED THROUGH MASTERY).
 -- The words and rules are UX/ShopCosmeticsView; the server decides every outcome.
 --
--- SHELVES (the rail): FEATURED (real items not owned yet, else the Coin-pack hero), MONSTERS,
--- SKINS, EMOTES, ANIMATIONS / POSES, CRATES, COINS, BUNDLES. A shelf with no real (FINAL art)
--- content is HIDDEN, never a "coming soon" tag; the rail is rebuilt when the catalog arrives and
--- adds the real shelves. `hooks.focus` (the Hub's Books.open("store", focusId)) opens the shop on
--- that monster's or item's category with it previewed.
+-- SHELVES (the owner's launch organisation, phone-friendly): a SHORT top rail, FEATURED · MONSTERS ·
+-- COSMETICS · CRATES · COINS · BUNDLES, and a COSMETICS SUB-RAIL under it (Skins · Emotes ·
+-- Animations / Poses · Titles & Tags · Profile Flair) while a cosmetic sub-shelf is open. FEATURED
+-- is real items not owned yet (identity items included), else the Coin-pack hero. A shelf with no
+-- real (finished) content is HIDDEN, never a "coming soon" tag; BUNDLES is the honest "No bundles
+-- on sale yet" sign until the catalog lists bundles. The rails are rebuilt when the catalog
+-- arrives and adds the real shelves. `hooks.focus` (the Hub's Books.open("store", focusId)) opens
+-- the shop on that monster's or item's shelf with it previewed.
+--
+-- IDENTITY items (titles, nameplates "Tags", banners, badges "Profile Flair") have no figure: the
+-- stage is empty and a paper PLATE PREVIEW (`drawIdentity`, the one function the identity renderer
+-- replaces) shows how it reads. Their EQUIP NOW fills a profile slot (store.equip, no monster).
+--
+-- Controller: A on a top tag enters its shelf (COSMETICS lands on its sub-rail); Down goes tag to
+-- sub-rail to the wardrobe row to the ticket; B steps back one level at a time (ticket, row,
+-- sub-rail, then the top rail) and closes the shop from the top rail. Focus is always visible.
 --
 -- MONSTERS: the same wardrobe row lists the Coin monsters (not owned first). The monster stands on
 -- the stage in its default look; the ticket is its Coin price (LEVEL 5 below the gate). BUY opens
@@ -69,12 +80,14 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local UX = Shared:WaitForChild("UX")
 local CoinShopView = require(UX:WaitForChild("CoinShopView"))
 local ShopArt = require(UX:WaitForChild("ShopArt"))
+local ShopBundleView = require(UX:WaitForChild("ShopBundleView"))
 local ShopCosmeticsView = require(UX:WaitForChild("ShopCosmeticsView"))
 local ShopCrateView = require(UX:WaitForChild("ShopCrateView"))
 local ShopKitContract = require(UX:WaitForChild("ShopKitContract"))
 local ShopSceneView = require(UX:WaitForChild("ShopSceneView"))
 local UiLayout = require(UX:WaitForChild("UiLayout"))
 local MusicState = require(Shared:WaitForChild("Audio"):WaitForChild("MusicState"))
+local IdentityStyles = require(Shared:WaitForChild("Catalog"):WaitForChild("IdentityStyles"))
 local ShopFeatured = require(UX:WaitForChild("ShopFeatured"))
 
 local UI = script.Parent.Parent.Parent
@@ -90,6 +103,7 @@ local Pieces = require(Ink.Pieces)
 local Type = require(Ink.Type)
 local Focus = require(Ink.Focus)
 local Feel = require(Ink.Feel)
+local Identity = require(Ink.Identity)
 local Motion = require(Ink.Motion)
 local Presentation = UI.Parent:WaitForChild("Presentation")
 local AudioPlayer = require(Presentation:WaitForChild("Audio"):WaitForChild("AudioPlayer"))
@@ -326,8 +340,16 @@ function ShopV2.open(
 	-- The category ids the rail was built for: it is rebuilt when the real shelves change.
 	local railSig = ""
 	local build: (c: UiLayout.Canvas) -> ()
+	local readCatalog: () -> boolean
 
 	type Chip = { slot: Frame, shape: Shapes.Shape, dot: Frame, hit: TextButton, word: TextLabel }
+	type Tag = {
+		shape: Shapes.Shape,
+		dot: Frame,
+		hit: TextButton,
+		word: TextLabel,
+		order: number,
+	}
 
 	-- Handles of the paper layer; rebuilt whenever the canvas changes.
 	type Paper = {
@@ -335,15 +357,11 @@ function ShopV2.open(
 		layout: ShopSceneView.Layout,
 		canvas: UiLayout.Canvas,
 		px: (number) -> number,
-		tags: {
-			[string]: {
-				shape: Shapes.Shape,
-				dot: Frame,
-				hit: TextButton,
-				word: TextLabel,
-				order: number,
-			},
-		},
+		-- The top-rail tags (by TopId) and the COSMETICS sub-rail tags (by leaf shelf id).
+		tags: { [string]: Tag },
+		subTags: { [string]: Tag },
+		subGroup: Frame, -- the sub-rail's holder (strip and its "more" nibs): shown with COSMETICS
+		subRail: ScrollingFrame,
 		itemsScroll: ScrollingFrame,
 		chips: { [string]: Chip },
 		slipTag: Frame,
@@ -353,8 +371,6 @@ function ShopV2.open(
 		priceWord: TextLabel,
 		ownedSlot: Frame,
 		rail: ScrollingFrame,
-		moreRight: Frame?,
-		moreLeft: Frame?,
 		slip: Shapes.Shape,
 		slipKicker: TextLabel,
 		slipName: TextLabel,
@@ -374,9 +390,14 @@ function ShopV2.open(
 		sign: Shapes.Shape,
 		signTitle: TextLabel,
 		signLine: TextLabel,
+		-- The identity plate preview (titles, tags, flair) and "SHOP THE SHELVES" (CRATES).
+		preview: Shapes.Shape,
+		previewStage: Frame,
+		direct: Controls.Button,
 		note: Shapes.Shape,
 		noteLabel: TextLabel,
-		balanceLabel: TextLabel?,
+		balancePill: Shapes.Shape,
+		balanceLabel: TextLabel,
 		close: TextButton,
 		odds: Shapes.Shape,
 		oddsSummary: TextLabel,
@@ -396,26 +417,66 @@ function ShopV2.open(
 		return ShopSceneView.tile(view, id)
 	end
 
-	-- Controller focus links: the contract's rail, tray and ticket (SHOP-01).
+	-- Whether "SHOP THE SHELVES" shows: the CRATES counter when some trunk item is cheaper direct, or
+	-- the restricted-crate sign (everything in the trunk is bought directly), with a shelf to go to.
+	local function directOn(): boolean
+		if st.category ~= "crates" then
+			return false
+		end
+		local direct = ShopSceneView.directState(view, st)
+		if direct == nil then
+			return false
+		end
+		if ShopSceneView.crateOn(view, st) then
+			return #view.crate.directIds > 0
+		end
+		return view.crate.restricted
+	end
+
+	-- The row's selected tag id (the cosmetic or bundle on the stage).
+	local function selectedRowId(): string?
+		local entry = ShopSceneView.entry(view, st)
+		if entry then
+			return entry.id
+		end
+		local bundle = ShopSceneView.bundle(view, st)
+		return if bundle then bundle.id else nil
+	end
+
+	-- Controller focus links: the contract's rail, tray and ticket (SHOP-01), plus the COSMETICS
+	-- sub-rail between the top rail and the wardrobe row (Down enters it from the COSMETICS tag),
+	-- and "SHOP THE SHELVES" on the CRATES counter.
 	local function wireFocus()
 		local p = paper
 		if not p then
 			return
 		end
+		local topId = ShopSceneView.activeTop(st)
 		local activeHit: GuiObject? = nil
 		local lastHit: GuiObject? = nil
-		for _, category in view.categories do
-			local entry = p.tags[category.id]
+		for _, tag in ShopSceneView.topRail(view) do
+			local entry = p.tags[tag.id]
 			if entry then
 				lastHit = entry.hit
-				if category.id == st.category then
+				if tag.id == topId then
 					activeHit = entry.hit
 				end
 			end
 		end
-		-- The row under the hero is the Coin tray or, on a cosmetic shelf, the wardrobe tags.
+		local subOn = topId == "cosmetics"
+		local activeSubHit: GuiObject? = nil
+		for _, category in ShopSceneView.subRail(view) do
+			local entry = p.subTags[category.id]
+			if entry and category.id == st.category then
+				activeSubHit = entry.hit
+			end
+		end
+		-- The tag above the row: the open sub-shelf's tag, else the open top tag.
+		local upperHit: GuiObject? = if subOn and activeSubHit then activeSubHit else activeHit
+		-- The row under the hero is the Coin tray or, on a shelf, the wardrobe tags.
 		local trayOn = ShopSceneView.hero(view, st).tray
-		local wardrobeOn = ShopSceneView.entry(view, st) ~= nil
+		local rowId = selectedRowId()
+		local wardrobeOn = rowId ~= nil
 		local rowOn = trayOn or wardrobeOn
 		local chosen: GuiObject? = nil
 		if trayOn then
@@ -425,24 +486,42 @@ function ShopV2.open(
 				end
 			end
 		elseif wardrobeOn then
-			local entry = ShopSceneView.entry(view, st)
-			local chip = if entry then p.chips[entry.id] else nil
+			local chip = if rowId then p.chips[rowId] else nil
 			chosen = if chip then chip.hit else nil
 		end
 		local ticketHit = p.ticketHit
 		local ticketOn = ticketHit ~= nil and p.ticket ~= nil and p.ticket.holder.Visible
+		local direct = directOn()
+		local directHit: GuiObject? = if direct then p.direct.button else nil
 		Focus.apply("SHOP-01", {
 			rail = p.rail,
 			tray = if trayOn then p.trayGroup elseif wardrobeOn then p.itemsScroll else nil,
 			ticket = if ticketOn then ticketHit else nil,
 			close = p.close,
 		})
+		p.subRail.SelectionGroup = true
 		-- The groups' containers are not themselves selectable: their links lead out of the tags
 		-- and slots (the engine only follows a link set on a selectable child).
-		local down: GuiObject? = if rowOn then chosen else if ticketOn then ticketHit else nil
-		for _, entry in p.tags do
-			entry.hit.NextSelectionDown = down
+		local belowTags: GuiObject? = if rowOn
+			then chosen
+			elseif directHit then directHit
+			elseif ticketOn then ticketHit
+			else nil
+		local cosmeticsEntry = p.tags.cosmetics
+		for id, entry in p.tags do
+			-- COSMETICS leads down into its sub-rail; every other tag straight to its row.
+			entry.hit.NextSelectionDown = if id == "cosmetics"
+					and subOn
+					and activeSubHit
+				then activeSubHit
+				else belowTags
 			entry.hit.NextSelectionUp = nil
+			entry.hit.NextSelectionRight = nil
+		end
+		for _, entry in p.subTags do
+			entry.hit.NextSelectionUp = if cosmeticsEntry then cosmeticsEntry.hit else nil
+			entry.hit.NextSelectionDown = belowTags
+			entry.hit.NextSelectionLeft = nil
 			entry.hit.NextSelectionRight = nil
 		end
 		if lastHit then
@@ -458,20 +537,28 @@ function ShopV2.open(
 			table.insert(rowButtons, chip.hit)
 		end
 		for _, button in rowButtons do
-			button.NextSelectionUp = activeHit
+			button.NextSelectionUp = upperHit
 			button.NextSelectionDown = if ticketOn then ticketHit else nil
 		end
 		if ticketHit then
-			ticketHit.NextSelectionUp = if rowOn then chosen else activeHit
-			ticketHit.NextSelectionLeft = nil
+			ticketHit.NextSelectionUp = if rowOn then chosen else upperHit
+			ticketHit.NextSelectionLeft = directHit
 			ticketHit.NextSelectionRight = nil
 		end
+		p.direct.button.NextSelectionUp = activeHit
+		p.direct.button.NextSelectionRight = if ticketOn then ticketHit else nil
+		p.direct.button.NextSelectionLeft = nil
+		p.direct.button.NextSelectionDown = nil
 		-- The confirm card is a modal: while it is up nothing behind it takes the selection, and
 		-- its two buttons link to each other.
 		local blocked = confirmOn
 		for _, entry in p.tags do
 			entry.hit.Selectable = not blocked
 		end
+		for _, entry in p.subTags do
+			entry.hit.Selectable = not blocked
+		end
+		p.direct.button.Selectable = direct and not blocked
 		p.close.Selectable = not blocked
 		if ticketHit then
 			ticketHit.Selectable = ticketOn and not blocked
@@ -483,32 +570,39 @@ function ShopV2.open(
 	end
 
 	-- Dynamic content ------------------------------------------------------------------------------
+	local function styleTag(entry: Tag, active: boolean, live: boolean, animate: boolean)
+		entry.shape.setMaterial(if active then "candle" else "paperRaised")
+		entry.dot.Visible = active
+		-- A shelf that went live once the catalog arrived reads like the other live tags.
+		entry.word.TextColor3 = if live then Theme.text.onPaper else Theme.text.onPaperSecondary
+		local holder_ = entry.shape.holder
+		local lean = if active or reduced then 0 else TAG_TILTS[(entry.order - 1) % #TAG_TILTS + 1]
+		holder_.Rotation = lean
+		if animate and active then
+			-- A tag lifts level and gets its wax dot (STAMP_HIT).
+			Motion.stamp(entry.dot)
+		end
+		holder_.Position = UDim2.new(0.5, 0, 0, if active then 0 else 6)
+	end
+
+	-- The top-rail tags and the COSMETICS sub-rail tags: the open shelf's are lit.
 	local function restyleTags(animate: boolean)
 		local p = paper
 		if not p then
 			return
 		end
-		for id, entry in p.tags do
-			local active = id == st.category
-			entry.shape.setMaterial(if active then "candle" else "paperRaised")
-			entry.dot.Visible = active
-			-- A shelf that went live once the catalog arrived reads like the other live tags.
-			local category = ShopSceneView.category(view, id :: ShopSceneView.CategoryId)
-			entry.word.TextColor3 = if category and category.state == "live"
-				then Theme.text.onPaper
-				else Theme.text.onPaperSecondary
-			local holder_ = entry.shape.holder
-			local lean = if active or reduced
-				then 0
-				else TAG_TILTS[(entry.order - 1) % #TAG_TILTS + 1]
-			if animate and active then
-				-- A tag lifts level and gets its wax dot (STAMP_HIT).
-				holder_.Rotation = lean
-				Motion.stamp(entry.dot)
-			else
-				holder_.Rotation = lean
+		local activeTop = ShopSceneView.activeTop(st)
+		for _, tag in ShopSceneView.topRail(view) do
+			local entry = p.tags[tag.id]
+			if entry then
+				styleTag(entry, tag.id == activeTop, tag.state == "live", animate)
 			end
-			holder_.Position = UDim2.new(0.5, 0, 0, if active then 0 else 6)
+		end
+		-- The sub-rail is shown only while a cosmetic sub-shelf is open.
+		local subOn = activeTop == "cosmetics"
+		p.subGroup.Visible = subOn
+		for id, entry in p.subTags do
+			styleTag(entry, id == st.category, true, animate)
 		end
 	end
 
@@ -519,6 +613,48 @@ function ShopV2.open(
 		end
 		local entry = ShopCosmeticsView.find(view.cosmetics, itemId)
 		return scene.previewReady(itemId, if entry then entry.monsterId else nil)
+	end
+
+	-- The plate preview of an identity item (title, nameplate, banner, badge) on paper. This is the
+	-- ONE place that draws it: UI/Ink/Identity renders the real recipe from the item's style.
+	local function drawIdentity(
+		stage: Frame,
+		entry: ShopCosmeticsView.Entry,
+		px: (number) -> number
+	)
+		local name = Players.LocalPlayer.DisplayName
+		local ref = {
+			id = entry.id,
+			name = entry.name,
+			style = IdentityStyles.keyOf(entry.previewRef),
+		}
+		Identity.preview(stage, entry.kind, ref, "paper", name, nil, px(190))
+	end
+
+	-- The identity preview panel: shown while an identity item is on the stage; redrawn only when
+	-- the chosen item changes.
+	local identitySig: string? = nil
+	local function previewTexts()
+		local p = paper
+		if not p then
+			return
+		end
+		local entry = ShopSceneView.entry(view, st)
+		local on = entry ~= nil and entry.identity
+		p.preview.holder.Visible = on
+		if not on or not entry then
+			return
+		end
+		if identitySig == entry.id then
+			return
+		end
+		identitySig = entry.id
+		for _, child in p.previewStage:GetChildren() do
+			if not child:IsA("UIListLayout") then
+				child:Destroy()
+			end
+		end
+		drawIdentity(p.previewStage, entry, p.px)
 	end
 
 	local function slipTexts()
@@ -613,10 +749,17 @@ function ShopV2.open(
 			end
 			return
 		end
-		-- A cosmetic shelf has its own ticket (Coins, OWNED, EQUIP); the Coin packs keep theirs.
+		-- A cosmetic shelf has its own ticket (Coins, OWNED, EQUIP); the Coin packs keep theirs. A
+		-- bundle's is a Robux ticket (or none: fully owned, or no product in this universe).
 		local entry = ShopSceneView.entry(view, st)
-		if entry then
-			local ticket = ShopCosmeticsView.ticket(entry, cflow)
+		local bundle = ShopSceneView.bundle(view, st)
+		if entry or bundle then
+			local ticket: ShopCosmeticsView.Ticket? = nil
+			if entry then
+				ticket = ShopCosmeticsView.ticket(entry, cflow)
+			elseif bundle then
+				ticket = ShopBundleView.ticket(bundle, cflow.phase == "working") :: any
+			end
 			p.ticket.holder.Visible = ticket ~= nil
 			if p.ticketHit then
 				p.ticketHit.Selectable = ticket ~= nil
@@ -691,7 +834,7 @@ function ShopV2.open(
 			p.noteLabel.Text = crateFlow.message
 			return
 		end
-		if ShopSceneView.entry(view, st) then
+		if ShopSceneView.entry(view, st) or ShopSceneView.bundle(view, st) then
 			-- A cosmetic shelf: a refused buy or equip is one calm paper line for a few seconds.
 			p.note.holder.Visible = cflow.phase == "failed" and os.clock() < cosmeticNoteUntil
 			p.noteLabel.Text = cflow.message
@@ -716,6 +859,7 @@ function ShopV2.open(
 			p.signTitle.Text = sign.title
 			p.signLine.Text = sign.line
 		end
+		p.direct.holder.Visible = directOn()
 	end
 
 	local function trayTexts()
@@ -737,7 +881,7 @@ function ShopV2.open(
 	-- Chooses a cosmetic on the open shelf (defined with the other choosers below).
 	local chooseItem: (id: string) -> ()
 
-	-- Scrolls the wardrobe row so a tag sits fully in view.
+	-- Scrolls a tag strip so a tag sits fully in view (the wardrobe row, the rails).
 	local revealedId: string? = nil
 	local function revealChip(scroll: ScrollingFrame, slot: GuiObject)
 		local left = slot.AbsolutePosition.X - scroll.AbsolutePosition.X + scroll.CanvasPosition.X
@@ -749,6 +893,34 @@ function ShopV2.open(
 		end
 	end
 
+	-- Brings a tag into view once the strip has laid out. Right after a strip is built (or its
+	-- canvas grew with new tags) the tag's position is not final, so this retries a few times
+	-- across the next moments, and stops as soon as the tag is fully inside the strip. This is
+	-- the fix for the tag rail opening scrolled past the selected tag (P2): the old one-shot
+	-- reveal ran once at 0.05 s and never again when the strip was rebuilt for the same tag.
+	local function revealWhenLaidOut(scroll: ScrollingFrame, slot: GuiObject)
+		local function inView(): boolean
+			local left = slot.AbsolutePosition.X - scroll.AbsolutePosition.X
+			return left >= -1 and left + slot.AbsoluteSize.X <= scroll.AbsoluteSize.X + 1
+		end
+		task.spawn(function()
+			for _, wait in { 0, 0.05, 0.15, 0.4 } do
+				if wait > 0 then
+					task.wait(wait)
+				end
+				if not (alive and scroll.Parent and slot.Parent) then
+					return
+				end
+				if scroll.AbsoluteSize.X > 0 and slot.AbsoluteSize.X > 0 then
+					revealChip(scroll, slot)
+					if inView() then
+						return
+					end
+				end
+			end
+		end)
+	end
+
 	-- The wardrobe row: one paper tag per cosmetic on the open shelf. Tags are kept (not rebuilt) when
 	-- the catalog is read again after a buy or an equip, so a controller's focus stays where it is.
 	local function syncChips()
@@ -756,8 +928,7 @@ function ShopV2.open(
 		if not p then
 			return
 		end
-		local shelf = ShopSceneView.shelf(view, st.category)
-		local entries: { ShopCosmeticsView.Entry } = if shelf then view.cosmetics[shelf] else {}
+		local entries = ShopSceneView.rows(view, st)
 		local wanted: { [string]: boolean } = {}
 		for _, entry in entries do
 			wanted[entry.id] = true
@@ -769,7 +940,7 @@ function ShopV2.open(
 			end
 		end
 		local l = p.layout
-		local chosen = ShopSceneView.entry(view, st)
+		local chosenId = selectedRowId()
 		for order, entry in entries do
 			local chip = p.chips[entry.id]
 			if not chip then
@@ -838,28 +1009,25 @@ function ShopV2.open(
 				chip = { slot = slot, shape = tag, dot = dot, hit = hit, word = word }
 				p.chips[entry.id] = chip
 			end
-			local active = chosen ~= nil and chosen.id == entry.id
+			local active = chosenId ~= nil and chosenId == entry.id
 			chip.slot.LayoutOrder = order
 			chip.shape.setMaterial(if active then "candle" else "paperRaised")
 			chip.dot.Visible = active
 			chip.hit.Selectable = true
 			-- An item that cannot be bought or worn yet reads quieter.
-			chip.word.TextColor3 = if entry.owned or entry.sale == "coins"
-				then Theme.text.onPaper
-				else Theme.text.onPaperSecondary
+			chip.word.TextColor3 = if entry.quiet
+				then Theme.text.onPaperSecondary
+				else Theme.text.onPaper
 		end
 		p.itemsScroll.Visible = #entries > 0
-		-- A newly chosen tag starts in view (a phone rail could open scrolled past it). Only when the
-		-- choice changes, so a catalog re-read never snaps back a rail the player scrolled.
-		local activeChip = if chosen then p.chips[chosen.id] else nil
-		if activeChip and chosen and chosen.id ~= revealedId then
-			revealedId = chosen.id
-			local scroll = p.itemsScroll
-			task.delay(0.05, function() -- after the new tags are laid out and the canvas has grown
-				if scroll.Parent and activeChip.slot.Parent then
-					revealChip(scroll, activeChip.slot)
-				end
-			end)
+		-- The chosen tag starts in view (the strip could open scrolled past it, e.g. a Hub focus on
+		-- a far monster, or the strip rebuilt on a resize). It is revealed when the choice changes,
+		-- and again after any rebuild (`revealedId` is reset by build), so a catalog re-read never
+		-- snaps back a strip the player scrolled by hand.
+		local activeChip = if chosenId then p.chips[chosenId] else nil
+		if activeChip and chosenId and chosenId ~= revealedId then
+			revealedId = chosenId
+			revealWhenLaidOut(p.itemsScroll, activeChip.slot)
 		end
 	end
 
@@ -1004,6 +1172,7 @@ function ShopV2.open(
 
 	local function render()
 		syncChips()
+		previewTexts()
 		slipTexts()
 		ticketTexts()
 		noteTexts()
@@ -1052,11 +1221,26 @@ function ShopV2.open(
 		end
 	end
 
-	local function chooseCategory(id: ShopSceneView.CategoryId)
-		local next = ShopSceneView.selectCategory(view, st, id)
+	-- Centres a tag on its phone strip (the strip's tags run off both edges).
+	local function centreTag(strip: ScrollingFrame, tag: Tag?)
+		if not tag then
+			return
+		end
+		local holder_ = tag.shape.holder.Parent :: GuiObject
+		local target = holder_.AbsolutePosition.X
+			- strip.AbsolutePosition.X
+			+ strip.CanvasPosition.X
+			+ holder_.AbsoluteSize.X / 2
+			- strip.AbsoluteSize.X / 2
+		Motion.tween(strip, 0.2, { CanvasPosition = Vector2.new(math.max(target, 0), 0) })
+	end
+
+	-- A new selection (a top tag or a sub-shelf): restyle the rails, swap the slip and the stage.
+	local function applySelection(next: ShopSceneView.State)
 		if next == st then
 			return
 		end
+		local groupBefore = ShopSceneView.activeTop(st)
 		st = next
 		AudioPlayer.play("UI_Tab")
 		restyleTags(true)
@@ -1065,18 +1249,27 @@ function ShopV2.open(
 		show(true)
 		local p = paper
 		if p and p.layout.phone then
-			local entry = p.tags[id]
-			if entry then
-				-- The active tag centres on the strip (the strip's tags run off both edges).
-				local holder_ = entry.shape.holder.Parent :: GuiObject
-				local target = holder_.AbsolutePosition.X
-					- p.rail.AbsolutePosition.X
-					+ p.rail.CanvasPosition.X
-					+ holder_.AbsoluteSize.X / 2
-					- p.rail.AbsoluteSize.X / 2
-				Motion.tween(p.rail, 0.2, { CanvasPosition = Vector2.new(math.max(target, 0), 0) })
+			centreTag(p.rail, p.tags[ShopSceneView.activeTop(st)])
+			if ShopSceneView.activeTop(st) == "cosmetics" then
+				-- The sub-rail has just appeared (or changed shelf): its open tag starts in view.
+				local tag = p.subTags[st.category]
+				if tag and groupBefore ~= "cosmetics" then
+					revealWhenLaidOut(p.subRail, tag.shape.holder.Parent :: GuiObject)
+				else
+					centreTag(p.subRail, tag)
+				end
 			end
 		end
+	end
+
+	-- A leaf shelf (a sub-shelf tag, or any shelf by id).
+	local function chooseCategory(id: ShopSceneView.CategoryId)
+		applySelection(ShopSceneView.selectCategory(view, st, id))
+	end
+
+	-- A top-rail tag: COSMETICS opens the sub-shelf last used (else the first one with content).
+	local function chooseTop(id: ShopSceneView.TopId)
+		applySelection(ShopSceneView.selectGroup(view, st, id))
 	end
 
 	local function choosePack(id: string)
@@ -1177,10 +1370,24 @@ function ShopV2.open(
 		end)
 	end
 
+	-- The Coins on hand count to `target`. Overlapping counts (a buy answering while a pack's count
+	-- still runs) must not leave an older target on the label: whichever finishes last, the label
+	-- ends on the latest value (`displayed`, the newest server answer).
+	local balanceStamp = 0
+	local function countLabel(label: TextLabel, from: number, target: number)
+		balanceStamp += 1
+		local stamp = balanceStamp
+		Motion.count(label, from, target, Pieces.number, function()
+			if alive and label.Parent and (stamp ~= balanceStamp or displayed ~= target) then
+				label.Text = Pieces.number(displayed or target)
+			end
+		end)
+	end
+
 	-- The balance counts up in the same beat as the stamp.
 	local function countBalance()
 		local p = paper
-		if not (p and p.balanceLabel) then
+		if not p then
 			return
 		end
 		local label = p.balanceLabel
@@ -1190,7 +1397,7 @@ function ShopV2.open(
 			end
 			local from = displayed
 			displayed = target
-			Motion.count(label, from, target, Pieces.number)
+			countLabel(label, from, target)
 			local node = label.Parent
 			if node and node:IsA("GuiObject") then
 				Motion.squash(node) -- LIGHT_BOUNCE
@@ -1225,6 +1432,11 @@ function ShopV2.open(
 			local coins = ShopSceneView.receipt(next)
 			showReceipt(if coins then "+" .. coins else "Coins added")
 			countBalance()
+			-- The shelves' prices, canBuy and the Coins are the server's: read them again now that the
+			-- pack is saved, or a Coin cosmetic stays "not enough Coins" until the shop is reopened.
+			if view.open then
+				task.spawn(readCatalog)
+			end
 			-- The ticket re-arms (CANDLE_WAKE) once the receipt has lifted.
 			task.delay(ShopV2.RECEIPT_SECONDS + 0.2, function()
 				local p = paper
@@ -1261,13 +1473,22 @@ function ShopV2.open(
 	end
 
 	-- Cosmetic shelves --------------------------------------------------------------------------------
-	-- The Coins on hand follow the server's saved balance.
+	-- The Coins on hand follow the LATEST server answer, up or down: a catalog read, a purchase
+	-- result's `balance`, a pack's saved grant. (P2: the count used to refresh only on a catalog
+	-- read that could fail, and only upward after a pack, so it went stale after purchases.)
 	local function setBalance(coins: number)
 		local from = displayed
 		displayed = coins
 		local p = paper
-		if p and p.balanceLabel and from ~= nil and from ~= coins then
-			Motion.count(p.balanceLabel, from, coins, Pieces.number)
+		if not p then
+			return
+		end
+		if from == nil then
+			-- The first balance we learn (the Hub view had none): the pill appears with it.
+			p.balanceLabel.Text = Pieces.number(coins)
+			p.balancePill.holder.Visible = true
+		elseif from ~= coins then
+			countLabel(p.balanceLabel, from, coins)
 			local node = p.balanceLabel.Parent
 			if node and node:IsA("GuiObject") then
 				Motion.squash(node) -- LIGHT_BOUNCE
@@ -1275,8 +1496,15 @@ function ShopV2.open(
 		end
 	end
 
+	-- The `balance` in a purchase's durable answer (store.buyCosmetic / buyMonster / openCrate).
+	local function applyBalance(data: any)
+		if typeof(data) == "table" and typeof(data.balance) == "number" then
+			setBalance(data.balance)
+		end
+	end
+
 	-- Reads the server's catalog (owned, equipped, price, Coins) and redraws the shelves. Yields.
-	local function readCatalog(): boolean
+	function readCatalog(): boolean
 		local result = Session.request("store.catalog", {})
 		if not alive then
 			return false
@@ -1312,7 +1540,8 @@ function ShopV2.open(
 		local waitingFor = if controller then controller.waitingFor() else nil
 		if controller and waitingFor then
 			local entry = ShopCosmeticsView.find(view.cosmetics, waitingFor)
-			if entry and entry.owned then
+			local bundle = ShopBundleView.find(view.bundles, waitingFor)
+			if (entry and entry.owned) or (bundle and bundle.owned) then
 				task.defer(controller.owned, waitingFor)
 			end
 		end
@@ -1393,6 +1622,7 @@ function ShopV2.open(
 				failCosmetic(bought.id, result.code)
 				return
 			end
+			applyBalance(result.data)
 			afterPurchase(bought)
 		end)
 	end
@@ -1432,7 +1662,28 @@ function ShopV2.open(
 	-- (Robux); EQUIP NOW equips. The server answers; the shelf is read again afterwards.
 	local function actOnItem()
 		local entry = ShopSceneView.entry(view, st)
-		if not entry or cflow.phase == "working" then
+		local bundle = ShopSceneView.bundle(view, st)
+		if (not entry and not bundle) or cflow.phase == "working" then
+			return
+		end
+		if bundle then
+			-- A bundle is a Robux purchase through Roblox's prompt; the pieces arrive only with the
+			-- server's saved receipt (the catalog then shows them owned).
+			local bundleTicket = ShopBundleView.ticket(bundle, false)
+			if not (bundleTicket and bundleTicket.enabled) then
+				return
+			end
+			cflow = ShopCosmeticsView.working(bundle.id)
+			render()
+			local controller = premium
+			if controller then
+				controller.buy(ShopBundleView.offer(bundle))
+			else
+				failCosmetic(bundle.id, "SERVICE_UNAVAILABLE")
+			end
+			return
+		end
+		if not entry then
 			return
 		end
 		local ticket = ShopCosmeticsView.ticket(entry, cflow)
@@ -1466,11 +1717,8 @@ function ShopV2.open(
 			return
 		end
 		task.spawn(function()
-			local result = Session.request("store.equip", {
-				slot = entry.slot,
-				itemId = entry.id,
-				monsterId = entry.monsterId,
-			})
+			-- An identity item fills a profile slot and names no monster (equipRequest).
+			local result = Session.request("store.equip", ShopCosmeticsView.equipRequest(entry))
 			if not alive then
 				return
 			end
@@ -1539,7 +1787,8 @@ function ShopV2.open(
 				scene.confirm()
 			end
 			local entry = ShopCosmeticsView.find(view.cosmetics, itemId)
-			showReceipt(if entry then entry.name else itemId)
+			local bundle = ShopBundleView.find(view.bundles, itemId)
+			showReceipt(if entry then entry.name elseif bundle then bundle.name else itemId)
 			render()
 		end
 	end
@@ -1643,7 +1892,7 @@ function ShopV2.open(
 			local p = paper
 			if refocus and alive and p then
 				local ticketOn = p.ticket ~= nil and p.ticket.holder.Visible and p.ticketHit ~= nil
-				local entry = p.tags[st.category]
+				local entry = p.subTags[st.category] or p.tags[ShopSceneView.activeTop(st)]
 				local target: GuiObject? = if ticketOn
 					then p.ticketHit
 					else if entry then entry.hit else nil
@@ -1692,6 +1941,7 @@ function ShopV2.open(
 				return
 			end
 			pending = nil
+			applyBalance(result.data)
 			readCatalog()
 			hooks.refresh() -- the HUD's Coins follow the server
 			cflow = ShopCosmeticsView.idle()
@@ -1759,6 +2009,7 @@ function ShopV2.open(
 				return
 			end
 			cratePending = nil
+			applyBalance(answer)
 			local itemId: string = answer.ref
 			local row: { [string]: any }? = nil
 			local items = if catalogData then catalogData.items else nil
@@ -1813,6 +2064,10 @@ function ShopV2.open(
 			previous.layer:Destroy()
 		end
 		railSig = ShopSceneView.railSignature(view)
+		-- The wardrobe strip and the identity preview are rebuilt with the layer: reveal the chosen
+		-- tag again and redraw the preview.
+		revealedId = nil
+		identitySig = nil
 		local l = ShopSceneView.layout(c, view, frame)
 		if scene then
 			scene.setPhone(l.phone)
@@ -1821,166 +2076,183 @@ function ShopV2.open(
 			return UiLayout.readablePx(size, c.s)
 		end
 		local layer = blank(holder, "Paper", 24)
-		local tagsByCategory: {
-			[string]: {
-				shape: Shapes.Shape,
-				dot: Frame,
-				hit: TextButton,
-				word: TextLabel,
-				order: number,
-			},
-		} =
-			{}
+		local tagsByCategory: { [string]: Tag } = {}
+		local subTagsByCategory: { [string]: Tag } = {}
 
-		-- Rail: small, quiet; on a phone a strip that scrolls with a visible "more" nib.
-		local rail = Instance.new("ScrollingFrame")
-		rail.Name = "Rail"
-		rail.BackgroundTransparency = 1
-		rail.BorderSizePixel = 0
-		rail.CanvasSize = UDim2.new()
-		rail.AutomaticCanvasSize = Enum.AutomaticSize.X
-		rail.ScrollingDirection = Enum.ScrollingDirection.X
-		rail.ScrollBarThickness = 0
-		rail.Selectable = false
-		rail.ClipsDescendants = true
-		rail.ZIndex = 25
-		place(rail, l.rail)
-		rail.Parent = layer
-		local railPad = Instance.new("UIPadding")
-		railPad.PaddingLeft = UDim.new(0, 4)
-		railPad.PaddingRight = UDim.new(0, 28)
-		railPad.Parent = rail
-		Pieces.list(rail, 8, true, Enum.HorizontalAlignment.Left).VerticalAlignment =
-			Enum.VerticalAlignment.Center
+		-- One strip of small paper tags: the top rail and the COSMETICS sub-rail share it. On a
+		-- phone a strip scrolls with a visible "more" nib; the tags are focusable (focus previews,
+		-- A / tap enters).
+		type StripItem = { id: string, label: string, live: boolean, choose: () -> () }
+		local function addStrip(
+			parent: Instance,
+			name: string,
+			area: UiLayout.Rect,
+			more: boolean,
+			items: { StripItem },
+			out: { [string]: Tag }
+		): (ScrollingFrame, Frame)
+			-- The holder carries the strip and its nibs so the sub-rail can be hidden as one.
+			local group = blank(parent, name .. "Group", 25)
+			local rail = Instance.new("ScrollingFrame")
+			rail.Name = name
+			rail.BackgroundTransparency = 1
+			rail.BorderSizePixel = 0
+			rail.CanvasSize = UDim2.new()
+			rail.AutomaticCanvasSize = Enum.AutomaticSize.X
+			rail.ScrollingDirection = Enum.ScrollingDirection.X
+			rail.ScrollBarThickness = 0
+			rail.Selectable = false
+			rail.ClipsDescendants = true
+			rail.ZIndex = 25
+			place(rail, area)
+			rail.Parent = group
+			local railPad = Instance.new("UIPadding")
+			railPad.PaddingLeft = UDim.new(0, 4)
+			railPad.PaddingRight = UDim.new(0, 28)
+			railPad.Parent = rail
+			Pieces.list(rail, 8, true, Enum.HorizontalAlignment.Left).VerticalAlignment =
+				Enum.VerticalAlignment.Center
 
-		local order = 0
-		for _, category in view.categories do
-			order += 1
-			local slot = Instance.new("Frame")
-			slot.Name = category.id
-			slot.BackgroundTransparency = 1
-			slot.Size = UDim2.fromOffset(ShopSceneView.tagWidth(category.label, c), l.tagH + 8)
-			slot.LayoutOrder = order
-			slot.ZIndex = 26
-			slot.Parent = rail
-			local tag = Shapes.new({
-				kind = "slip",
-				material = "paperRaised",
-				parent = slot,
-				size = UDim2.fromOffset(slot.Size.X.Offset, l.tagH),
-				position = UDim2.new(0.5, 0, 0, 6),
-				anchor = Vector2.new(0.5, 0),
-				name = "Tag",
-				plate = "s",
-				padding = 4,
-				zIndex = 27,
-			})
-			local word = Type.label({
-				parent = tag.content,
-				text = category.label,
-				role = Theme.type.kicker,
-				size = px(if l.phone then 16 else 14),
-				color = if category.state == "live"
-					then Theme.text.onPaper
-					else Theme.text.onPaperSecondary,
-				align = Enum.TextXAlignment.Center,
-				box = UDim2.fromScale(1, 1),
-				name = "Word",
-				zIndex = 28,
-			})
-			-- The wax dot on the active tag (TEMP until the authored tag art exists).
-			local dot = Instance.new("Frame")
-			dot.Name = "WaxDot"
-			dot.BorderSizePixel = 0
-			dot.BackgroundColor3 = Theme.palette.roseInk
-			dot.AnchorPoint = Vector2.new(0.5, 0.5)
-			dot.Position = UDim2.fromOffset(8, 6)
-			dot.Size = UDim2.fromOffset(9, 9)
-			dot.Visible = false
-			dot.ZIndex = 29
-			dot:SetAttribute("TempArt", "waxDot")
-			local dotCorner = Instance.new("UICorner")
-			dotCorner.CornerRadius = UDim.new(1, 0)
-			dotCorner.Parent = dot
-			dot.Parent = tag.holder
-			local hit = Instance.new("TextButton")
-			hit.Name = "Hit_" .. category.id
-			hit.Text = ""
-			hit.BackgroundTransparency = 1
-			hit.Size = UDim2.fromScale(1, 1)
-			hit.ZIndex = 30
-			hit.Parent = tag.holder
-			Focus.prepare(hit)
-			Feel.wire({ hit = hit, holder = tag.holder, shape = tag })
-			Controls.onActivated(hit, function()
-				chooseCategory(category.id)
-			end)
-			hit.SelectionGained:Connect(function()
-				-- Focus previews the shelf; A / tap enters it (docs: the camera starts to dolly).
-				chooseCategory(category.id)
-				local left = slot.AbsolutePosition.X
-					- rail.AbsolutePosition.X
-					+ rail.CanvasPosition.X
-				local right = left + slot.AbsoluteSize.X
-				if left < rail.CanvasPosition.X then
-					rail.CanvasPosition = Vector2.new(left, 0)
-				elseif right > rail.CanvasPosition.X + rail.AbsoluteSize.X then
-					rail.CanvasPosition = Vector2.new(right - rail.AbsoluteSize.X, 0)
-				end
-			end)
-			tagsByCategory[category.id] =
-				{ shape = tag, dot = dot, hit = hit, word = word, order = order }
-		end
-
-		-- The "more" affordance: edge fades with a nib, hidden when there is nothing further.
-		local moreRight: Frame? = nil
-		local moreLeft: Frame? = nil
-		if l.railMore then
-			local function edge(name: string, right: boolean): Frame
-				local f = Instance.new("Frame")
-				f.Name = name
-				f.BorderSizePixel = 0
-				f.BackgroundColor3 = Theme.palette.deepMoon
-				f.BackgroundTransparency = 0.15
-				f.AnchorPoint = Vector2.new(if right then 1 else 0, 0)
-				f.Position =
-					UDim2.fromOffset(if right then l.rail.x + l.rail.w else l.rail.x, l.rail.y)
-				f.Size = UDim2.fromOffset(px(34), l.rail.h)
-				f.ZIndex = 31
-				f:SetAttribute("TempArt", "railMore")
-				local gradient = Instance.new("UIGradient")
-				-- Keypoints must run in time order (Studio phone review: the reversed pair threw
-				-- and stopped the paper layer after the rail): clear at the rail side, solid at
-				-- the fade's outer edge.
-				gradient.Transparency = NumberSequence.new({
-					NumberSequenceKeypoint.new(0, if right then 1 else 0.05),
-					NumberSequenceKeypoint.new(1, if right then 0.05 else 1),
+			local order = 0
+			for _, item in items do
+				order += 1
+				local slot = Instance.new("Frame")
+				slot.Name = item.id
+				slot.BackgroundTransparency = 1
+				slot.Size = UDim2.fromOffset(ShopSceneView.tagWidth(item.label, c), l.tagH + 8)
+				slot.LayoutOrder = order
+				slot.ZIndex = 26
+				slot.Parent = rail
+				local tag = Shapes.new({
+					kind = "slip",
+					material = "paperRaised",
+					parent = slot,
+					size = UDim2.fromOffset(slot.Size.X.Offset, l.tagH),
+					position = UDim2.new(0.5, 0, 0, 6),
+					anchor = Vector2.new(0.5, 0),
+					name = "Tag",
+					plate = "s",
+					padding = 4,
+					zIndex = 27,
 				})
-				gradient.Parent = f
-				local nib = Icons.new("back", px(20), f, Theme.state.focus)
-				nib.AnchorPoint = Vector2.new(0.5, 0.5)
-				nib.Position = UDim2.fromScale(if right then 0.7 else 0.3, 0.5)
-				if right then
-					nib.Rotation = 180
-				end
-				f.Parent = layer
-				return f
+				local word = Type.label({
+					parent = tag.content,
+					text = item.label,
+					role = Theme.type.kicker,
+					size = px(if l.phone then 16 else 14),
+					color = if item.live then Theme.text.onPaper else Theme.text.onPaperSecondary,
+					align = Enum.TextXAlignment.Center,
+					box = UDim2.fromScale(1, 1),
+					name = "Word",
+					zIndex = 28,
+				})
+				-- The wax dot on the active tag (TEMP until the authored tag art exists).
+				local dot = Instance.new("Frame")
+				dot.Name = "WaxDot"
+				dot.BorderSizePixel = 0
+				dot.BackgroundColor3 = Theme.palette.roseInk
+				dot.AnchorPoint = Vector2.new(0.5, 0.5)
+				dot.Position = UDim2.fromOffset(8, 6)
+				dot.Size = UDim2.fromOffset(9, 9)
+				dot.Visible = false
+				dot.ZIndex = 29
+				dot:SetAttribute("TempArt", "waxDot")
+				local dotCorner = Instance.new("UICorner")
+				dotCorner.CornerRadius = UDim.new(1, 0)
+				dotCorner.Parent = dot
+				dot.Parent = tag.holder
+				local hit = Instance.new("TextButton")
+				hit.Name = "Hit_" .. item.id
+				hit.Text = ""
+				hit.BackgroundTransparency = 1
+				hit.Size = UDim2.fromScale(1, 1)
+				hit.ZIndex = 30
+				hit.Parent = tag.holder
+				Focus.prepare(hit)
+				Feel.wire({ hit = hit, holder = tag.holder, shape = tag })
+				Controls.onActivated(hit, function()
+					item.choose()
+				end)
+				hit.SelectionGained:Connect(function()
+					-- Focus previews the shelf; A / tap enters it (docs: the camera starts to dolly).
+					item.choose()
+					revealChip(rail, slot)
+				end)
+				out[item.id] = { shape = tag, dot = dot, hit = hit, word = word, order = order }
 			end
-			moreRight = edge("MoreRight", true)
-			moreLeft = edge("MoreLeft", false)
-			local function nibs()
-				local range = rail.AbsoluteCanvasSize.X - rail.AbsoluteSize.X
-				if moreRight then
-					moreRight.Visible = rail.CanvasPosition.X < range - 2
+
+			-- The "more" affordance: edge fades with a nib, hidden when there is nothing further.
+			if more then
+				local function edge(edgeName: string, right: boolean): Frame
+					local f = Instance.new("Frame")
+					f.Name = edgeName
+					f.BorderSizePixel = 0
+					f.BackgroundColor3 = Theme.palette.deepMoon
+					f.BackgroundTransparency = 0.15
+					f.AnchorPoint = Vector2.new(if right then 1 else 0, 0)
+					f.Position = UDim2.fromOffset(if right then area.x + area.w else area.x, area.y)
+					f.Size = UDim2.fromOffset(px(34), area.h)
+					f.ZIndex = 31
+					f:SetAttribute("TempArt", "railMore")
+					local gradient = Instance.new("UIGradient")
+					-- Keypoints must run in time order (Studio phone review: the reversed pair threw
+					-- and stopped the paper layer after the rail): clear at the rail side, solid at
+					-- the fade's outer edge.
+					gradient.Transparency = NumberSequence.new({
+						NumberSequenceKeypoint.new(0, if right then 1 else 0.05),
+						NumberSequenceKeypoint.new(1, if right then 0.05 else 1),
+					})
+					gradient.Parent = f
+					local nib = Icons.new("back", px(20), f, Theme.state.focus)
+					nib.AnchorPoint = Vector2.new(0.5, 0.5)
+					nib.Position = UDim2.fromScale(if right then 0.7 else 0.3, 0.5)
+					if right then
+						nib.Rotation = 180
+					end
+					f.Parent = group
+					return f
 				end
-				if moreLeft then
+				local moreRight = edge("MoreRight", true)
+				local moreLeft = edge("MoreLeft", false)
+				local function nibs()
+					local range = rail.AbsoluteCanvasSize.X - rail.AbsoluteSize.X
+					moreRight.Visible = rail.CanvasPosition.X < range - 2
 					moreLeft.Visible = rail.CanvasPosition.X > 2
 				end
+				rail:GetPropertyChangedSignal("CanvasPosition"):Connect(nibs)
+				rail:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(nibs)
+				nibs()
 			end
-			rail:GetPropertyChangedSignal("CanvasPosition"):Connect(nibs)
-			rail:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(nibs)
-			nibs()
+			return rail, group
 		end
+
+		local topItems: { StripItem } = {}
+		for _, tag in ShopSceneView.topRail(view) do
+			table.insert(topItems, {
+				id = tag.id :: string,
+				label = tag.label,
+				live = tag.state == "live",
+				choose = function()
+					chooseTop(tag.id)
+				end,
+			})
+		end
+		local rail = addStrip(layer, "Rail", l.rail, l.railMore, topItems, tagsByCategory)
+		-- The COSMETICS sub-rail, right under the top rail; shown only while a sub-shelf is open.
+		local subItems: { StripItem } = {}
+		for _, category in ShopSceneView.subRail(view) do
+			table.insert(subItems, {
+				id = category.id :: string,
+				label = category.label,
+				live = true,
+				choose = function()
+					chooseCategory(category.id)
+				end,
+			})
+		end
+		local subRail, subGroup =
+			addStrip(layer, "SubRail", l.subRail, l.subRailMore, subItems, subTagsByCategory)
+		subGroup.Visible = ShopSceneView.activeTop(st) == "cosmetics"
 
 		local closeHolder, close = Controls.seal({
 			parent = layer,
@@ -2004,15 +2276,11 @@ function ShopV2.open(
 			padding = 4,
 			zIndex = 25,
 		})
-		local balanceLabel: TextLabel? = nil
-		if displayed then
-			local row, count = Pieces.coins(balancePill.content, displayed, px(20))
-			row.AnchorPoint = Vector2.new(0.5, 0.5)
-			row.Position = UDim2.fromScale(0.5, 0.5)
-			balanceLabel = count
-		else
-			balancePill.holder.Visible = false
-		end
+		-- Always built, hidden until a balance is known, so a later server answer can show it.
+		local balanceRow, balanceLabel = Pieces.coins(balancePill.content, displayed or 0, px(20))
+		balanceRow.AnchorPoint = Vector2.new(0.5, 0.5)
+		balanceRow.Position = UDim2.fromScale(0.5, 0.5)
+		balancePill.holder.Visible = displayed ~= nil
 
 		-- The slip: name + Coins. No price (ONE price per view, on the ticket).
 		local slip = Shapes.new({
@@ -2223,6 +2491,11 @@ function ShopV2.open(
 					local t = ShopCosmeticsView.ticket(entry, cflow)
 					return t ~= nil and t.enabled
 				end
+				local bundle = ShopSceneView.bundle(view, st)
+				if bundle then
+					local t = ShopBundleView.ticket(bundle, cflow.phase == "working")
+					return t ~= nil and t.enabled
+				end
 				local flow = if purchase then purchase.flow() else CoinShopView.idle()
 				local t = ShopSceneView.ticket(view, st, flow)
 				return t ~= nil and t.enabled
@@ -2250,6 +2523,15 @@ function ShopV2.open(
 					Motion.stamp(sealShape.holder, 0) -- STAMP_HIT on press
 				end
 				openConfirm("crate")
+				return
+			end
+			local openBundle = ShopSceneView.bundle(view, st)
+			if openBundle then
+				local bt = ShopBundleView.ticket(openBundle, cflow.phase == "working")
+				if bt and bt.enabled then
+					Motion.stamp(sealShape.holder, 0) -- STAMP_HIT on press
+				end
+				actOnItem()
 				return
 			end
 			if ShopSceneView.entry(view, st) then
@@ -2417,6 +2699,63 @@ function ShopV2.open(
 			name = "Line",
 			zIndex = 28,
 		})
+
+		-- The identity PLATE PREVIEW (titles, tags, flair): in the sign's place, a paper panel with the
+		-- item drawn on it (`drawIdentity`). Shown only while an identity item is on the stage.
+		local preview = Shapes.new({
+			kind = "panel",
+			material = "paperRaised",
+			parent = layer,
+			size = UDim2.fromOffset(l.sign.w, l.sign.h),
+			position = UDim2.fromOffset(l.sign.x, l.sign.y),
+			name = "IdentityPreview",
+			plate = "m",
+			padding = 16,
+			tilt = -1.2,
+			zIndex = 25,
+		})
+		preview.holder.Visible = false
+		Type.label({
+			parent = preview.content,
+			text = "ON YOUR PROFILE",
+			role = Theme.type.kicker,
+			size = px(13),
+			color = Theme.text.onPaperSecondary,
+			box = UDim2.new(1, 0, 0, px(16)),
+			name = "Kicker",
+			zIndex = 28,
+		})
+		local previewStage = blank(preview.content, "Stage", 28)
+		previewStage.Size = UDim2.new(1, 0, 1, -px(24))
+		previewStage.Position = UDim2.fromOffset(0, px(22))
+		do
+			local stageList = Instance.new("UIListLayout")
+			stageList.FillDirection = Enum.FillDirection.Vertical
+			stageList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+			stageList.VerticalAlignment = Enum.VerticalAlignment.Center
+			stageList.SortOrder = Enum.SortOrder.LayoutOrder
+			stageList.Padding = UDim.new(0, 6)
+			stageList.Parent = previewStage
+		end
+
+		-- "SHOP THE SHELVES": from the CRATES counter (or the restricted-crate sign) to the direct
+		-- shelf that sells what the trunk holds.
+		local directButton = Controls.button({
+			parent = layer,
+			text = ShopCrateView.DIRECT_BUTTON,
+			style = "paper",
+			size = UDim2.fromOffset(l.direct.w, l.direct.h),
+			position = UDim2.fromOffset(l.direct.x, l.direct.y),
+			name = "ShopTheShelves",
+			onClick = function()
+				local target = ShopSceneView.directState(view, st)
+				if target then
+					applySelection(target)
+				end
+			end,
+		})
+		directButton.holder.ZIndex = 27
+		directButton.holder.Visible = false
 
 		-- The calm paper note (waiting, cancelled, failed).
 		local note = Shapes.new({
@@ -2634,6 +2973,9 @@ function ShopV2.open(
 			canvas = c,
 			px = px,
 			tags = tagsByCategory,
+			subTags = subTagsByCategory,
+			subGroup = subGroup,
+			subRail = subRail,
 			itemsScroll = itemsScroll,
 			chips = {},
 			slipTag = slipTag,
@@ -2643,8 +2985,6 @@ function ShopV2.open(
 			priceWord = priceWord,
 			ownedSlot = ownedSlot,
 			rail = rail,
-			moreRight = moreRight,
-			moreLeft = moreLeft,
 			slip = slip,
 			slipKicker = slipKicker,
 			slipName = slipName,
@@ -2664,8 +3004,12 @@ function ShopV2.open(
 			sign = sign,
 			signTitle = signTitle,
 			signLine = signLine,
+			preview = preview,
+			previewStage = previewStage,
+			direct = directButton,
 			note = note,
 			noteLabel = noteLabel,
+			balancePill = balancePill,
 			balanceLabel = balanceLabel,
 			close = close,
 		}
@@ -2678,17 +3022,29 @@ function ShopV2.open(
 		restyleTags(false)
 		render()
 		if previous ~= nil and Focus.directional() then
-			local entry = tagsByCategory[st.category]
+			local entry = subTagsByCategory[st.category]
+				or tagsByCategory[ShopSceneView.activeTop(st)]
 			if entry then
 				Focus.start(entry.hit)
+			end
+		end
+		-- The open tags start in view on a freshly built strip.
+		do
+			local top = tagsByCategory[ShopSceneView.activeTop(st)]
+			if top then
+				revealWhenLaidOut(rail, top.shape.holder.Parent :: GuiObject)
+			end
+			local sub = subTagsByCategory[st.category]
+			if sub then
+				revealWhenLaidOut(subRail, sub.shape.holder.Parent :: GuiObject)
 			end
 		end
 		-- Entering the shop: the rail drops in (PAPER_SETTLE, staggered), the slip settles.
 		if previous == nil then
 			local index = 0
-			for _, category in view.categories do
+			for _, category in ShopSceneView.topRail(view) do
 				local entry = tagsByCategory[category.id]
-				if entry and category.id ~= st.category then
+				if entry and category.id ~= ShopSceneView.activeTop(st) then
 					index += 1
 					Motion.paperSettle(
 						entry.shape.holder,
@@ -2711,13 +3067,17 @@ function ShopV2.open(
 	local start: GuiObject? = nil
 	local p0 = paper :: Paper?
 	if p0 then
-		local entry = p0.tags[st.category]
+		local entry = p0.tags[ShopSceneView.activeTop(st)]
 		start = if entry then entry.hit else nil
 	end
 
+	-- B / Esc, one level at a time for a controller: confirm card, then ticket, then the wardrobe row
+	-- (or "SHOP THE SHELVES"), then the sub-rail / top tag; B on the COSMETICS sub-rail closes the
+	-- sub-shelf (the shop returns to FEATURED with its tag focused); B on a top tag closes the shop
+	-- (false: the caller closes). Every step lands on a visible, focusable control.
 	local function back(): boolean
 		local p = paper
-		-- B / Esc on the confirm card steps back to the ticket first (card, ticket, rail, close).
+		-- B / Esc on the confirm card steps back to the ticket first.
 		if confirmOn then
 			closeConfirm(true)
 			return true
@@ -2729,25 +3089,43 @@ function ShopV2.open(
 		if not selected then
 			return false
 		end
+		local topId = ShopSceneView.activeTop(st)
+		-- The tag above the row: the open sub-shelf's, else the open top tag.
+		local upper: GuiObject? = nil
+		local subEntry = if topId == "cosmetics" then p.subTags[st.category] else nil
+		local topEntry = p.tags[topId]
+		if subEntry then
+			upper = subEntry.hit
+		elseif topEntry then
+			upper = topEntry.hit
+		end
 		local ticketHit = p.ticketHit
 		if ticketHit and selected == ticketHit then
 			local hero = ShopSceneView.hero(view, st)
 			local target: GuiObject? = nil
-			local chosen = ShopSceneView.entry(view, st)
+			local rowId = selectedRowId()
 			if hero.tray then
 				for index, id in ShopKitContract.PACK_ORDER do
 					if id == st.pack then
 						target = p.slots[index]
 					end
 				end
-			elseif chosen and p.chips[chosen.id] then
-				target = p.chips[chosen.id].hit
+			elseif rowId and p.chips[rowId] then
+				target = p.chips[rowId].hit
+			elseif directOn() then
+				target = p.direct.button
 			else
-				local entry = p.tags[st.category]
-				target = if entry then entry.hit else nil
+				target = upper
 			end
 			if target then
 				GuiService.SelectedObject = target
+				return true
+			end
+			return false
+		end
+		if selected == p.direct.button then
+			if topEntry then
+				GuiService.SelectedObject = topEntry.hit
 				return true
 			end
 			return false
@@ -2761,11 +3139,21 @@ function ShopV2.open(
 		end
 		for _, button in rowButtons do
 			if selected == button then
-				local entry = p.tags[st.category]
-				if entry then
-					GuiService.SelectedObject = entry.hit
+				if upper then
+					GuiService.SelectedObject = upper
 					return true
 				end
+			end
+		end
+		-- On the COSMETICS sub-rail: close the sub-shelf and land on FEATURED.
+		for _, entry in p.subTags do
+			if selected == entry.hit then
+				applySelection(ShopSceneView.selectCategory(view, st, "featured"))
+				local featured = p.tags.featured
+				if featured then
+					GuiService.SelectedObject = featured.hit
+				end
+				return true
 			end
 		end
 		return false

@@ -81,7 +81,7 @@ PassCatalog.MIDNIGHT_MAIL = table.freeze({
 		[28] = { premium = "mm_ready_final_delivery" },
 		[29] = { premium = "title_mm_night_service", free = "banner_mm_midnight_mail" },
 		[30] = { premium = "mm_skin_night_courier", free = "title_mm_mail_carrier" },
-	}),
+	} :: { [number]: Row }),
 } :: Definition)
 
 PassCatalog.PASSES = table.freeze({ PassCatalog.MIDNIGHT_MAIL })
@@ -226,7 +226,7 @@ function PassCatalog.archiveEarned(
 	local granted = {}
 	for tierNumber = 1, reached do
 		local tier = pass.tiers[tierNumber]
-		for _, track in { "free", "premium" } :: { BattlePass.Track } do
+		for _, track: BattlePass.Track in { "free" :: BattlePass.Track, "premium" } do
 			local rewards = if track == "premium" then tier.premium else tier.free
 			if not rewards or (track == "premium" and not data.Premium) then
 				continue

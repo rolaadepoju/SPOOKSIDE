@@ -1,0 +1,165 @@
+--!strict
+-- The BUNDLES shelf (UX/ShopBundleView): nothing fabricated. No bundle data is "No bundles on sale
+-- yet"; a bundle shows exactly what the catalog says; a saving only when the server gives the
+-- separate total; a Robux BUY only with a product; owned pieces named, never repriced.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Expect = require(script.Parent.Expect)
+
+local Shared = ReplicatedStorage.Shared
+local ShopBundleView = require(Shared.UX.ShopBundleView)
+local ShopSceneView = require(Shared.UX.ShopSceneView)
+
+local function bundle(over: { [string]: any }?): { [string]: any }
+	local base: { [string]: any } = {
+		id = "bundle_moonlit",
+		name = "Moonlit Set",
+		items = {
+			{ id = "moonlit_vampire_skin", name = "Moonlit Vampire", owned = false },
+			{ id = "moonlit_nameplate", name = "Moonlit Tag", owned = false },
+			{ id = "moonlit_frame", name = "Moonlit Frame", owned = false },
+		},
+		robuxPrice = 299,
+		productId = 7001, -- TEST ONLY
+	}
+	for key, value in over or {} do
+		base[key] = value
+	end
+	return base
+end
+
+local function viewWith(bundles: { any }?): ShopSceneView.View
+	local catalog: { [string]: any } = { items = {}, monsters = {}, coins = 100 }
+	if bundles then
+		catalog.bundles = bundles
+	end
+	return ShopSceneView.build(
+		{ store = { preview = true, coins = true }, profile = { coins = 100 } },
+		{ catalog = catalog }
+	)
+end
+
+return {
+	["no bundle data: the shelf is the honest sign and nothing is invented"] = function()
+		local none = ShopBundleView.build(nil)
+		Expect.equal(#none.bundles, 0)
+		Expect.falsy(none.live)
+		Expect.equal(#ShopBundleView.build({ items = {} }).bundles, 0)
+		Expect.equal(#ShopBundleView.build({ bundles = {} }).bundles, 0)
+		local view = viewWith(nil)
+		local category = ShopSceneView.category(view, "bundles") :: ShopSceneView.Category
+		Expect.equal(category.state, "closed")
+		Expect.equal(category.signTitle, ShopBundleView.NONE_TITLE)
+		Expect.equal(ShopBundleView.NONE_TITLE, "No bundles on sale yet")
+	end,
+
+	["malformed bundle rows are dropped whole"] = function()
+		local view = ShopBundleView.build({
+			bundles = {
+				"nope",
+				bundle({ id = 5 }),
+				bundle({ name = 5 }),
+				bundle({ robuxPrice = 0 }),
+				bundle({ robuxPrice = "299" }),
+				bundle({ items = {} }),
+				bundle({ items = "none" }),
+				bundle({ id = "ok" }),
+			},
+		})
+		Expect.equal(#view.bundles, 1)
+		Expect.equal(view.bundles[1].id, "ok")
+	end,
+
+	["a bundle shelf lists the bundles; a saving shows ONLY with the separate total"] = function()
+		local view = viewWith({ bundle() })
+		local category = ShopSceneView.category(view, "bundles") :: ShopSceneView.Category
+		Expect.equal(category.state, "live")
+		Expect.equal(category.signTitle, nil)
+		local st: ShopSceneView.State = { category = "bundles", pack = "STASH" }
+		local open = ShopSceneView.bundle(view, st) :: ShopBundleView.Bundle
+		Expect.equal(open.id, "bundle_moonlit")
+		local rows = ShopSceneView.rows(view, st)
+		Expect.equal(#rows, 1)
+		Expect.equal(rows[1].name, "Moonlit Set")
+		local slip = ShopSceneView.slip(view, st) :: ShopSceneView.Slip
+		Expect.equal(slip.kicker, "BUNDLE")
+		Expect.equal(slip.name, "Moonlit Set")
+		Expect.truthy(string.find(slip.line, "Moonlit Vampire", 1, true) ~= nil)
+		Expect.falsy(string.find(slip.line, "Saves", 1, true), "no separateTotal: no saving")
+		Expect.falsy(string.find(slip.line, "299", 1, true), "the price is the ticket's alone")
+		-- With the server's separate total the saving is stated, from the numbers only.
+		local priced = ShopBundleView.build({ bundles = { bundle({ separateTotal = 449 }) } })
+		Expect.equal(priced.bundles[1].saving, 150)
+		Expect.truthy(
+			string.find(ShopBundleView.slip(priced.bundles[1]).line, "Saves 150 Robux", 1, true)
+				~= nil
+		)
+		-- A separate total at or below the price is no saving, whatever it says.
+		for _, total in { 299, 100 } do
+			local flat = ShopBundleView.build({ bundles = { bundle({ separateTotal = total }) } })
+			Expect.equal(flat.bundles[1].saving, nil)
+			Expect.falsy(string.find(ShopBundleView.slip(flat.bundles[1]).line, "Saves", 1, true))
+		end
+	end,
+
+	["a bundle is a Robux BUY only with a product; no product is Coming soon; owned has no ticket"] = function()
+		local sellable = ShopBundleView.build({ bundles = { bundle() } }).bundles[1]
+		local ticket = ShopBundleView.ticket(sellable, false) :: any
+		Expect.equal(ticket.action, "robuxBuy")
+		Expect.equal(ticket.currency, "robux")
+		Expect.equal(ticket.priceText, "299")
+		Expect.truthy(ticket.enabled)
+		Expect.falsy((ShopBundleView.ticket(sellable, true) :: any).enabled)
+		Expect.equal(ShopBundleView.offer(sellable).productId, 7001)
+		-- No Developer Product in this universe: never a buy.
+		local noProduct =
+			ShopBundleView.build({ bundles = { bundle({ productId = 0 }) } }).bundles[1]
+		Expect.equal(ShopBundleView.ticket(noProduct, false), nil)
+		Expect.truthy(
+			string.find(ShopBundleView.slip(noProduct).line, "Coming soon", 1, true) ~= nil
+		)
+		-- Every piece owned: OWNED, no ticket, no product offered to buy again.
+		local all = bundle()
+		for _, piece in all.items do
+			piece.owned = true
+		end
+		local owned = ShopBundleView.build({ bundles = { all } }).bundles[1]
+		Expect.truthy(owned.owned)
+		Expect.equal(owned.productId, 0)
+		Expect.equal(ShopBundleView.ticket(owned, false), nil)
+		Expect.equal(ShopBundleView.slip(owned).stamp, "OWNED")
+	end,
+
+	["a partly owned bundle says so and never reprices"] = function()
+		local part = bundle()
+		part.items[1].owned = true
+		local result = ShopBundleView.build({ bundles = { part } }).bundles[1]
+		Expect.truthy(result.partiallyOwned)
+		Expect.falsy(result.owned)
+		Expect.equal(result.robuxPrice, 299)
+		local slip = ShopBundleView.slip(result)
+		Expect.truthy(string.find(slip.line, "You own 1 of 3", 1, true) ~= nil, slip.line)
+		Expect.truthy(string.find(slip.line, "Moonlit Vampire (owned)", 1, true) ~= nil, slip.line)
+		Expect.equal((ShopBundleView.ticket(result, false) :: any).priceText, "299")
+	end,
+
+	["choosing a bundle moves the selection; no discount, scarcity or timer copy exists"] = function()
+		local second = bundle({ id = "bundle_two", name = "Two" })
+		local view = viewWith({ bundle(), second })
+		local st: ShopSceneView.State = { category = "bundles", pack = "STASH" }
+		local next = ShopSceneView.selectItem(view, st, "bundle_two")
+		Expect.equal((ShopSceneView.bundle(view, next) :: any).id, "bundle_two")
+		Expect.equal(ShopSceneView.selectItem(view, st, "nope"), st)
+		local words = {}
+		for _, b in view.bundles.bundles do
+			local slip = ShopBundleView.slip(b)
+			table.insert(words, string.lower(slip.kicker .. " " .. slip.name .. " " .. slip.line))
+		end
+		table.insert(words, string.lower(ShopBundleView.NONE_TITLE .. ShopBundleView.NONE_LINE))
+		local text = table.concat(words, "\n")
+		for _, banned in
+			{ "limited", "hurry", "% off", "discount", "last chance", "ends", "only today" }
+		do
+			Expect.falsy(string.find(text, banned, 1, true), banned)
+		end
+	end,
+}

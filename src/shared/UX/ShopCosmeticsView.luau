@@ -39,10 +39,17 @@ local ShopCosmeticsView = {}
 -- the paper confirm card to `store.buyMonster`, and the unlock reveal plays on the saved answer. An
 -- owned monster is OWNED with a LOCKER ticket (equipping a monster is a loadout choice, made in the
 -- Locker). Below Level 5 the price shows with a LEVEL 5 ticket that cannot be pressed.
-export type Shelf = "featured" | "skins" | "emotes" | "animations" | "monsters"
+--
+-- The identity shelves (the owner's launch organisation): "tags" is TITLES & TAGS (a title is text
+-- under the name, a nameplate is the "Tag" behind it) and "flair" is PROFILE FLAIR (banners / frames
+-- and badges). Identity items are account-wide profile items: no monster stands on the stage for
+-- them, the paper layer carries a plate preview, and EQUIP NOW fills a profile slot (the kind's own
+-- name) with no monster. Only FINISHED items for sale are shelved, plus the ones the player already
+-- owns (an earned title can be worn from here).
+export type Shelf = "featured" | "skins" | "emotes" | "animations" | "monsters" | "tags" | "flair"
 
 ShopCosmeticsView.SHELVES =
-	table.freeze({ "featured", "skins", "emotes", "animations", "monsters" })
+	table.freeze({ "featured", "skins", "emotes", "animations", "monsters", "tags", "flair" })
 -- How many items FEATURED shows at most.
 ShopCosmeticsView.FEATURED_MAX = 4
 ShopCosmeticsView.EMOTE_SLOTS = table.freeze({ "emote1", "emote2", "emote3", "emote4" })
@@ -77,6 +84,10 @@ local KICKER_OF: { [string]: string } = {
 	selectAnim = "SELECT ANIMATION",
 	resultPose = "RESULT POSE",
 	socialIdle = "SOCIAL IDLE",
+	title = "TITLE",
+	nameplate = "TAG",
+	banner = "BANNER",
+	badge = "BADGE",
 }
 local LINE_OF: { [string]: string } = {
 	skin = "A new coat for your monster.",
@@ -86,6 +97,10 @@ local LINE_OF: { [string]: string } = {
 	selectAnim = "How your monster steps up at Monster Select.",
 	resultPose = "How your monster stands when the round is over.",
 	socialIdle = "How your monster idles in the Hub.",
+	title = "A title under your name.",
+	nameplate = "A tag behind your name.",
+	banner = "A banner for your profile.",
+	badge = "A badge for your profile.",
 }
 
 -- The shelf a LaunchCatalog kind stands on (kinds with no shelf are not sold here).
@@ -96,7 +111,24 @@ local SHELF_OF_KIND: { [string]: Shelf } = {
 	selectAnim = "animations",
 	resultPose = "animations",
 	socialIdle = "animations",
+	title = "tags",
+	nameplate = "tags",
+	banner = "flair",
+	badge = "flair",
 }
+
+-- The kinds that are account-wide profile identity (no monster, no figure on the stage).
+local IDENTITY_KIND: { [string]: boolean } = {
+	title = true,
+	nameplate = true,
+	banner = true,
+	badge = true,
+}
+
+-- Whether a catalog kind is a profile identity item.
+function ShopCosmeticsView.isIdentityKind(kind: any): boolean
+	return typeof(kind) == "string" and IDENTITY_KIND[kind] == true
+end
 
 -- The level-lock ticket word for a monster that opens at `level`.
 function ShopCosmeticsView.levelWord(level: number): string
@@ -108,14 +140,17 @@ export type Options = {
 	worn: string?, -- the monster in the saved loadout (the Hub view's locker), for EQUIPPED
 }
 
-export type Acquire = "COINS" | "PREMIUM" | "MASTERY" | "NONE"
+export type Acquire = "COINS" | "PREMIUM" | "MASTERY" | "EARNED" | "NONE"
 
 export type Entry = {
 	id: string,
 	shelf: Shelf,
-	kind: string, -- "skin" | "emote" | "monster" | "readyAnim" | "selectAnim" | "resultPose" | "socialIdle"
+	kind: string, -- "skin" | "emote" | "monster" | "readyAnim" | "selectAnim" | "resultPose" | "socialIdle" | "title" | "nameplate" | "banner" | "badge"
+	identity: boolean, -- a profile identity item: account-wide, no stage figure, no monster on EQUIP
+	scopeLabel: string?, -- LaunchCatalog.scopeLabel as the store row carries it (UNIVERSAL, VAMPIRE ONLY, ...)
+	previewRef: string?, -- an identity item's "style:<key>" (Catalog/IdentityStyles)
 	minLevel: number?, -- a Coin monster: the account level it can first be bought at
-	monsterId: string,
+	monsterId: string, -- "" for an account-wide identity item
 	monsterName: string,
 	name: string,
 	art: string,
@@ -139,6 +174,8 @@ export type View = {
 	skins: { Entry },
 	emotes: { Entry },
 	animations: { Entry }, -- READY, Monster Select, result pose, social idle (cosmetic only)
+	tags: { Entry }, -- TITLES & TAGS: titles and nameplates
+	flair: { Entry }, -- PROFILE FLAIR: banners / frames and badges
 	monsters: { Entry }, -- the Coin monsters: not owned first (catalog order), then owned
 	-- The daily FEATURED rotation's entries in a FIXED order (Coin monsters in catalog order, then
 	-- the skins and emotes that are for sale), owned ones included so the cycle does not shift
@@ -226,6 +263,8 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 		skins = {},
 		emotes = {},
 		animations = {},
+		tags = {},
+		flair = {},
 		monsters = {},
 		rotation = {},
 	}
@@ -259,7 +298,12 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 		end
 		local monsterId: any = item.monsterId
 		local universal = false
-		if typeof(monsterId) == "string" then
+		local identity = IDENTITY_KIND[item.kind] == true
+		if identity then
+			-- Account-wide: no monster stands for it, so none has to be owned or playable.
+			universal = typeof(monsterId) ~= "string"
+			monsterId = if typeof(monsterId) == "string" then monsterId else ""
+		elseif typeof(monsterId) == "string" then
 			if not gateOpen(monsterId, options) then
 				continue
 			end
@@ -290,12 +334,22 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 			sale, acquire = "coins", "COINS"
 		elseif has(item.acquisition, "ROBUX") then
 			sale, acquire = "robux", "PREMIUM"
+		elseif identity and item.owned == true then
+			acquire = "EARNED" -- a Ranked / Level / event title the player holds
 		end
-		local equippedMap = equippedBy[monsterId]
+		-- An identity item is shelved only when it is for sale or already the player's: the shop
+		-- never lists an earned title nobody holds (it is shown where it is earned).
+		if identity and sale ~= "coins" and sale ~= "robux" and item.owned ~= true then
+			continue
+		end
+		local equippedMap = if identity then catalog.profileEquipped else equippedBy[monsterId]
 		local entry: Entry = {
 			id = item.id,
 			shelf = shelf,
 			kind = item.kind,
+			identity = identity,
+			scopeLabel = if typeof(item.scopeLabel) == "string" then item.scopeLabel else nil,
+			previewRef = if typeof(item.previewRef) == "string" then item.previewRef else nil,
 			monsterId = monsterId,
 			monsterName = (def and def.displayName) or monsterId,
 			name = if typeof(item.displayName) == "string" then item.displayName else item.id,
@@ -324,7 +378,7 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 		table.insert(view[shelf :: Shelf], entry)
 	end
 	-- A stable order: the monster, then Coin items before Robux ones before Mastery, then the name.
-	for _, list in { view.skins, view.emotes, view.animations } do
+	for _, list in { view.skins, view.emotes, view.animations, view.tags, view.flair } do
 		table.sort(list, function(a: Entry, b: Entry)
 			if a.monsterId ~= b.monsterId then
 				return a.monsterId < b.monsterId
@@ -339,7 +393,7 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 	-- the ones that can be bought right now first, then a premium item whose product is not
 	-- created yet ("Coming soon"). Skins, then emotes, then animations within a group.
 	local candidates: { { entry: Entry, group: number, order: number } } = {}
-	for shelfIndex, list in { view.skins, view.emotes, view.animations } do
+	for shelfIndex, list in { view.skins, view.emotes, view.animations, view.tags, view.flair } do
 		for index, entry in list do
 			if entry.owned or (entry.sale ~= "coins" and entry.sale ~= "robux") then
 				continue
@@ -384,6 +438,7 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 			id = monster.id,
 			shelf = "monsters",
 			kind = "monster",
+			identity = false,
 			minLevel = if typeof(monster.minLevel) == "number" then monster.minLevel else nil,
 			monsterId = monster.id,
 			monsterName = name,
@@ -415,7 +470,7 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 	table.sort(view.rotation, function(a: Entry, b: Entry)
 		return (orderOf[a.id] or 0) < (orderOf[b.id] or 0)
 	end)
-	for _, list in { view.skins, view.emotes } do
+	for _, list in { view.skins, view.emotes, view.tags, view.flair } do
 		for _, entry in list do
 			if entry.sale == "coins" or entry.sale == "robux" then
 				table.insert(view.rotation, entry)
@@ -459,6 +514,8 @@ function ShopCosmeticsView.shelfOf(categoryId: string): Shelf?
 		or categoryId == "emotes"
 		or categoryId == "animations"
 		or categoryId == "monsters"
+		or categoryId == "tags"
+		or categoryId == "flair"
 	then
 		return categoryId :: Shelf
 	end
@@ -466,7 +523,9 @@ function ShopCosmeticsView.shelfOf(categoryId: string): Shelf?
 end
 
 function ShopCosmeticsView.find(view: View, id: string): Entry?
-	for _, list in { view.skins, view.emotes, view.animations, view.monsters } do
+	for _, list in
+		{ view.skins, view.emotes, view.animations, view.tags, view.flair, view.monsters }
+	do
 		for _, entry in list do
 			if entry.id == id then
 				return entry
@@ -499,7 +558,7 @@ function ShopCosmeticsView.locate(view: View, focusId: any): (Shelf?, Entry?)
 			return "monsters", entry
 		end
 	end
-	for _, shelf in { "skins", "emotes", "animations" } do
+	for _, shelf in { "skins", "emotes", "animations", "tags", "flair" } do
 		for _, entry in view[shelf :: Shelf] do
 			if entry.id == focusId then
 				return shelf :: Shelf, entry
@@ -604,12 +663,29 @@ function ShopCosmeticsView.slip(entry: Entry, previewReady: boolean): Slip
 		}
 	end
 	local who = if entry.universal then "UNIVERSAL" else string.upper(entry.monsterName)
+	-- A theme-set piece names its set (LaunchCatalog.scopeLabel); the plain scopes read the same
+	-- as the monster or UNIVERSAL above, so the kicker stays short.
+	if entry.scopeLabel and string.find(entry.scopeLabel, " SET", 1, true) then
+		who = entry.scopeLabel
+	end
 	return {
 		kicker = (KICKER_OF[entry.kind] or "COSMETIC") .. " · " .. who,
 		name = entry.name,
 		line = ShopCosmeticsView.statusLine(entry) or LINE_OF[entry.kind] or "",
 		tag = if previewReady then nil else ShopCosmeticsView.PREVIEW_SOON,
 		stamp = if entry.acquire == "NONE" then nil else entry.acquire,
+	}
+end
+
+-- The `store.equip` payload for EQUIP NOW on `entry`. An identity item fills a profile slot (the
+-- kind's own name) and names no monster; every other item names the monster it is worn on.
+function ShopCosmeticsView.equipRequest(
+	entry: Entry
+): { slot: string, itemId: string, monsterId: string? }
+	return {
+		slot = entry.slot,
+		itemId = entry.id,
+		monsterId = if entry.identity then nil else entry.monsterId,
 	}
 end
 

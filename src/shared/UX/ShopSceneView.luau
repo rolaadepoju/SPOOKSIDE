@@ -6,12 +6,18 @@
 --   Monsters   the MONSTERS tag is live while the catalog lists a Coin monster (UX/ShopCosmeticsView
 --              "monsters" shelf): the monster stands on the stage in its default look, the ticket is
 --              its Coin price (LEVEL 5 below the gate), BUY, then EQUIP NOW / EQUIPPED once owned.
---   Rail       up to eight small paper tags, in this order: FEATURED, MONSTERS, SKINS, EMOTES,
---              ANIMATIONS / POSES, CRATES, COINS, BUNDLES. A shelf with no real launch content
---              (FINAL art) is HIDDEN: never a "coming soon" tag, never a dead empty shelf. FEATURED
---              and COINS always exist; BUNDLES has no definition yet. COINS is a sign ("The Coin
---              counter is shut.") unless the server says `store.coins` (launchStore AND
---              launchReceipts); a restricted crate is a sign too.
+--   Rail       a SHORT top rail of up to six paper tags, in this order: FEATURED, MONSTERS,
+--              COSMETICS, CRATES, COINS, BUNDLES (the phone-friendly hierarchy: never a long row of
+--              tiny tabs). COSMETICS opens a SUB-RAIL of sub-shelves: SKINS, EMOTES, ANIMATIONS /
+--              POSES, TITLES & TAGS (titles and nameplates), PROFILE FLAIR (banners / frames and
+--              badges). A sub-shelf with no real launch content (FINAL, finished art) is HIDDEN, and
+--              COSMETICS with it: never a "coming soon" tag, never a dead empty shelf. FEATURED and
+--              COINS always exist. BUNDLES exists once the catalog is read: its shelf lists the
+--              bundles in the catalog's `bundles` (UX/ShopBundleView) or is the honest "No bundles
+--              on sale yet" sign. COINS is a sign ("The Coin counter is shut.") unless the server
+--              says `store.coins` (launchStore AND launchReceipts); a restricted crate is a sign too.
+--              `view.categories` is the flat list of LEAF shelves (what a state can select);
+--              `topRail` / `subRail` are the two rails drawn from it.
 --   Hero       the landing features ONE real, buyable thing a day (UX/ShopFeatured: a UTC-day
 --              rotation over the Coin monsters, the skins and emotes for sale and one Coin pack,
 --              skipping what the player owns); with no day or nothing to pick it is the first
@@ -34,6 +40,7 @@
 
 local CoinShopView = require(script.Parent.CoinShopView)
 local ShopCrateView = require(script.Parent.ShopCrateView)
+local ShopBundleView = require(script.Parent.ShopBundleView)
 local ShopCosmeticsView = require(script.Parent.ShopCosmeticsView)
 local ShopFeatured = require(script.Parent.ShopFeatured)
 local ShopKitContract = require(script.Parent.ShopKitContract)
@@ -62,9 +69,14 @@ export type CategoryId =
 	| "skins"
 	| "emotes"
 	| "animations"
+	| "tags"
+	| "flair"
 	| "crates"
 	| "coins"
 	| "bundles"
+
+-- The short top rail's ids: every leaf shelf except the cosmetic sub-shelves, which share COSMETICS.
+export type TopId = "featured" | "monsters" | "cosmetics" | "crates" | "coins" | "bundles"
 
 export type CategoryState = "live" | "closed"
 
@@ -76,26 +88,34 @@ export type Category = {
 	signLine: string?,
 }
 
--- The launch shelf set, in order: FEATURED, MONSTERS, SKINS, EMOTES, ANIMATIONS / POSES, CRATES,
--- COINS, BUNDLES. A shelf with no real launch content is HIDDEN (never a "coming soon" tag, never a
--- dead empty shelf): it joins the rail the moment the catalog gives it something real (FINAL art).
--- BUNDLES has no definition in the catalog yet, so it never shows (`bundlesDefined` below).
+-- The launch leaf shelves, in order: FEATURED, MONSTERS, SKINS, EMOTES, ANIMATIONS / POSES, TITLES &
+-- TAGS, PROFILE FLAIR, CRATES, COINS, BUNDLES. A shelf with no real launch content is HIDDEN (never a
+-- "coming soon" tag, never a dead empty shelf): it joins the rail the moment the catalog gives it
+-- something real (finished art). BUNDLES shows once the catalog is read (a sign while it is empty).
 local RAIL: { { id: CategoryId, label: string } } = {
 	{ id = "featured", label = "Featured" },
 	{ id = "monsters", label = "Monsters" },
 	{ id = "skins", label = "Skins" },
 	{ id = "emotes", label = "Emotes" },
 	{ id = "animations", label = "Animations / Poses" },
+	{ id = "tags", label = "Titles & Tags" },
+	{ id = "flair", label = "Profile Flair" },
 	{ id = "crates", label = "Crates" },
 	{ id = "coins", label = "Coins" },
 	{ id = "bundles", label = "Bundles" },
 }
 ShopSceneView.SOON_TITLE = "Coming soon"
+ShopSceneView.COSMETICS_LABEL = "Cosmetics"
 
--- Whether a real bundle definition exists. No bundle schema is in the catalog at launch, so the
--- BUNDLES shelf stays hidden; this is the one place that changes when a definition lands.
-local function bundlesDefined(_catalog: { [string]: any }?): boolean
-	return false
+local COSMETIC_LEAVES: { [string]: boolean } =
+	{ skins = true, emotes = true, animations = true, tags = true, flair = true }
+
+-- The top-rail group a leaf shelf belongs to.
+function ShopSceneView.groupOf(id: CategoryId): TopId
+	if COSMETIC_LEAVES[id] then
+		return "cosmetics"
+	end
+	return id :: any
 end
 
 export type Options = {
@@ -118,9 +138,11 @@ export type View = {
 	balance: number?,
 	cosmetics: ShopCosmeticsView.View, -- the SKINS and EMOTES shelves (empty until the catalog is read)
 	crate: ShopCrateView.View, -- the CRATES counter (absent until the catalog reports the crate)
+	bundles: ShopBundleView.View, -- the BUNDLES shelf (empty until the catalog lists bundles)
 }
 
-export type State = { category: CategoryId, pack: string, item: string? }
+-- `cosmetic` remembers the last COSMETICS sub-shelf, so the COSMETICS tag returns to it.
+export type State = { category: CategoryId, pack: string, item: string?, cosmetic: CategoryId? }
 
 -- The monster the player leads with (the saved loadout): the caller's fresher `options.worn`, else
 -- the Hub view's locker. nil when neither names one.
@@ -197,6 +219,8 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 	local tiles = CoinShopView.tiles(packs)
 	local featuredPick = pickFeatured(cosmetics, coins, tiles, if options then options.day else nil)
 	local crate = ShopCrateView.build(if options then options.catalog else nil)
+	local bundles = ShopBundleView.build(if options then options.catalog else nil)
+	local catalogRead = options ~= nil and typeof(options.catalog) == "table"
 	local categories: { Category } = {}
 	for _, entry in RAIL do
 		local category: Category = { id = entry.id, label = entry.label, state = "live" }
@@ -222,7 +246,13 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 				shown = false -- no real crate content: hidden
 			end
 		elseif entry.id == "bundles" then
-			shown = bundlesDefined(if options then options.catalog else nil)
+			-- Shown once the catalog has been read: the bundles, or the honest "none on sale" sign.
+			shown = catalogRead
+			if not bundles.live then
+				category.state = "closed"
+				category.signTitle = ShopBundleView.NONE_TITLE
+				category.signLine = ShopBundleView.NONE_LINE
+			end
 		else
 			-- MONSTERS (each Coin monster: BUY, or OWNED with EQUIP NOW), SKINS, EMOTES and
 			-- ANIMATIONS / POSES: live only with real (FINAL art) content for a usable monster.
@@ -243,6 +273,7 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 		balance = coins.balance,
 		cosmetics = cosmetics,
 		crate = crate,
+		bundles = bundles,
 	}
 end
 
@@ -269,6 +300,44 @@ function ShopSceneView.category(view: View, id: CategoryId): Category?
 	return nil
 end
 
+export type TopTag = { id: TopId, label: string, state: CategoryState }
+
+-- The short top rail: every leaf shelf that is not a cosmetic sub-shelf, and COSMETICS once any
+-- sub-shelf has real content. In rail order.
+function ShopSceneView.topRail(view: View): { TopTag }
+	local out: { TopTag } = {}
+	local seen: { [string]: boolean } = {}
+	for _, category in view.categories do
+		local group: TopId = ShopSceneView.groupOf(category.id)
+		if seen[group] then
+			continue
+		end
+		seen[group] = true
+		local tag: TopTag = { id = group, label = category.label, state = category.state }
+		if group == "cosmetics" then
+			tag = { id = group, label = ShopSceneView.COSMETICS_LABEL, state = "live" }
+		end
+		table.insert(out, tag)
+	end
+	return out
+end
+
+-- The COSMETICS sub-rail: the sub-shelves that have real content, in order.
+function ShopSceneView.subRail(view: View): { Category }
+	local out: { Category } = {}
+	for _, category in view.categories do
+		if ShopSceneView.groupOf(category.id) == "cosmetics" then
+			table.insert(out, category)
+		end
+	end
+	return out
+end
+
+-- The top-rail tag that is lit for a state.
+function ShopSceneView.activeTop(st: State): TopId
+	return ShopSceneView.groupOf(st.category)
+end
+
 function ShopSceneView.tile(view: View, packId: string): CoinShopView.Tile?
 	for _, tile in view.tiles do
 		if tile.id == packId then
@@ -283,7 +352,29 @@ function ShopSceneView.selectCategory(view: View, st: State, id: CategoryId): St
 	if st.category == id or not ShopSceneView.category(view, id) then
 		return st
 	end
-	return { category = id, pack = st.pack, item = st.item }
+	local cosmetic: CategoryId? = if COSMETIC_LEAVES[id] then id else st.cosmetic
+	return { category = id, pack = st.pack, item = st.item, cosmetic = cosmetic }
+end
+
+-- A new state for a TOP-rail tag: a plain shelf selects itself; COSMETICS opens the sub-shelf the
+-- player last used (else the first one that has content). The same state when it is already open
+-- or has nothing to open.
+function ShopSceneView.selectGroup(view: View, st: State, id: TopId): State
+	if id ~= "cosmetics" then
+		return ShopSceneView.selectCategory(view, st, id :: CategoryId)
+	end
+	if ShopSceneView.groupOf(st.category) == "cosmetics" then
+		return st
+	end
+	local remembered: CategoryId? = st.cosmetic
+	if remembered ~= nil and ShopSceneView.category(view, remembered :: CategoryId) then
+		return ShopSceneView.selectCategory(view, st, remembered :: CategoryId)
+	end
+	local first = ShopSceneView.subRail(view)[1]
+	if not first then
+		return st
+	end
+	return ShopSceneView.selectCategory(view, st, first.id)
 end
 
 -- Whether a pack is for sale in this universe (a real product id): only those stand in the tray.
@@ -307,7 +398,7 @@ function ShopSceneView.selectPack(view: View, st: State, packId: string): State
 	if st.pack == packId or not ShopSceneView.sellable(view, packId) then
 		return st
 	end
-	return { category = st.category, pack = packId, item = st.item }
+	return { category = st.category, pack = packId, item = st.item, cosmetic = st.cosmetic }
 end
 
 -- The cosmetic shelf a category shows (SKINS, EMOTES), or nil.
@@ -336,15 +427,63 @@ end
 
 function ShopSceneView.selectItem(view: View, st: State, itemId: string): State
 	local shelf: ShopCosmeticsView.Shelf? = ShopSceneView.shelf(view, st.category)
-	if not shelf or st.item == itemId then
+	if st.item == itemId then
+		return st
+	end
+	if not shelf then
+		if
+			ShopSceneView.bundlesOn(view, st)
+			and ShopBundleView.find(view.bundles, itemId) ~= nil
+		then
+			return { category = st.category, pack = st.pack, item = itemId, cosmetic = st.cosmetic }
+		end
 		return st
 	end
 	for _, entry in view.cosmetics[shelf] do
 		if entry.id == itemId then
-			return { category = st.category, pack = st.pack, item = itemId }
+			return { category = st.category, pack = st.pack, item = itemId, cosmetic = st.cosmetic }
 		end
 	end
 	return st
+end
+
+-- True when the open category is the BUNDLES shelf with bundles on it.
+function ShopSceneView.bundlesOn(view: View, st: State): boolean
+	local category = ShopSceneView.category(view, "bundles")
+	return st.category == "bundles" and category ~= nil and category.state == "live"
+end
+
+-- The bundle the state points at (the first until the player chooses), or nil off the shelf.
+function ShopSceneView.bundle(view: View, st: State): ShopBundleView.Bundle?
+	if not ShopSceneView.bundlesOn(view, st) then
+		return nil
+	end
+	return ShopBundleView.selected(view.bundles, st.item)
+end
+
+export type Row = { id: string, name: string, quiet: boolean }
+
+-- The wardrobe row under the hero: one paper tag per cosmetic on the open shelf (or per bundle on
+-- BUNDLES). `quiet` tags read dimmer (nothing to buy or wear yet).
+function ShopSceneView.rows(view: View, st: State): { Row }
+	local out: { Row } = {}
+	if ShopSceneView.bundlesOn(view, st) then
+		for _, bundle in view.bundles.bundles do
+			table.insert(out, { id = bundle.id, name = bundle.name, quiet = bundle.owned })
+		end
+		return out
+	end
+	local shelf: ShopCosmeticsView.Shelf? = ShopSceneView.shelf(view, st.category)
+	if shelf then
+		for _, entry in view.cosmetics[shelf] do
+			table.insert(out, {
+				id = entry.id,
+				name = entry.name,
+				quiet = not (entry.owned or entry.sale == "coins"),
+			})
+		end
+	end
+	return out
 end
 
 -- True when the open category is the live CRATES counter (the wardrobe trunk's slip, odds and
@@ -366,7 +505,26 @@ export type Hero = {
 	monsterId: string?,
 	skinItem: string?, -- a LaunchCatalog skin item the monster wears (its template, else the default look)
 	emoteItem: string?, -- a LaunchCatalog emote item the monster plays, looping with a pause
+	-- An identity item (title, nameplate, banner, badge) under preview: no figure stands on the
+	-- stage (kind "none"); the paper layer draws its plate (ShopV2's identity preview).
+	identityItem: string?,
 }
+
+-- The stage for a chosen cosmetic: a monster in its skin / emote, or (an identity item) an empty
+-- stage with the item named for the paper preview.
+local function heroOfEntry(entry: ShopCosmeticsView.Entry): Hero
+	if entry.identity then
+		return { kind = "none", framing = "pack", tray = false, identityItem = entry.id }
+	end
+	return {
+		kind = "figure",
+		framing = "stage",
+		tray = false,
+		monsterId = entry.monsterId,
+		skinItem = if entry.kind == "skin" then entry.id else nil,
+		emoteItem = if entry.kind == "emote" then entry.id else nil,
+	}
+end
 
 function ShopSceneView.hero(view: View, st: State): Hero
 	local category = ShopSceneView.category(view, st.category)
@@ -378,14 +536,7 @@ function ShopSceneView.hero(view: View, st: State): Hero
 		-- on the stage. Nothing to feature (all owned, no catalog yet): the Coin pack.
 		local featured = ShopSceneView.entry(view, st)
 		if featured then
-			return {
-				kind = "figure",
-				framing = "stage",
-				tray = false,
-				monsterId = featured.monsterId,
-				skinItem = if featured.kind == "skin" then featured.id else nil,
-				emoteItem = if featured.kind == "emote" then featured.id else nil,
-			}
+			return heroOfEntry(featured)
 		end
 		local pick = view.featuredPick
 		return {
@@ -414,14 +565,7 @@ function ShopSceneView.hero(view: View, st: State): Hero
 	end
 	local entry = ShopSceneView.entry(view, st)
 	if entry then
-		return {
-			kind = "figure",
-			framing = "stage",
-			tray = false,
-			monsterId = entry.monsterId,
-			skinItem = if entry.kind == "skin" then entry.id else nil,
-			emoteItem = if entry.kind == "emote" then entry.id else nil,
-		}
+		return heroOfEntry(entry)
 	end
 	return { kind = "none", framing = "pack", tray = false }
 end
@@ -454,13 +598,17 @@ function ShopSceneView.slip(
 	previewReady: ((itemId: string) -> boolean)?
 ): Slip?
 	local hero = ShopSceneView.hero(view, st)
-	if hero.kind == "figure" then
+	if hero.kind == "figure" or hero.identityItem ~= nil then
 		local entry = ShopSceneView.entry(view, st)
 		if not entry then
 			return nil
 		end
-		-- A monster always stands in its default look; only cosmetics can lack their own art here.
-		local ready = entry.kind == "monster" or previewReady == nil or previewReady(entry.id)
+		-- A monster always stands in its default look; an identity item is drawn as a paper plate;
+		-- only the other cosmetics can lack their own art here.
+		local ready = entry.kind == "monster"
+			or entry.identity
+			or previewReady == nil
+			or previewReady(entry.id)
 		local cosmetic = ShopCosmeticsView.slip(entry, ready)
 		local pick = view.featuredPick
 		local isToday = st.category == "featured"
@@ -480,6 +628,11 @@ function ShopSceneView.slip(
 	if ShopSceneView.crateOn(view, st) then
 		local crate = ShopCrateView.slip(view.crate)
 		return { kicker = crate.kicker, name = crate.name, line = crate.line }
+	end
+	local bundle = ShopSceneView.bundle(view, st)
+	if bundle then
+		local slip = ShopBundleView.slip(bundle)
+		return { kicker = slip.kicker, name = slip.name, line = slip.line, stamp = slip.stamp }
 	end
 	local tile = hero.packId and ShopSceneView.tile(view, hero.packId)
 	if hero.kind == "pack" and tile then
@@ -515,7 +668,29 @@ function ShopSceneView.focusState(view: View, st: State, focusId: any): State?
 	if not category or category.state ~= "live" then
 		return nil
 	end
-	return { category = shelf :: CategoryId, pack = st.pack, item = entry.id }
+	local leaf: CategoryId = shelf :: any
+	local cosmetic: CategoryId? = if COSMETIC_LEAVES[leaf] then leaf else st.cosmetic
+	local focused: State = { category = leaf, pack = st.pack, item = entry.id, cosmetic = cosmetic }
+	return focused
+end
+
+-- Where "SHOP THE SHELVES" on the CRATES counter leads: the shelf of the first trunk item that costs
+-- less bought directly (previewed), else, for a restricted player, the first cosmetic sub-shelf.
+-- nil: there is nowhere honest to send them.
+function ShopSceneView.directState(view: View, st: State): State?
+	for _, id in view.crate.directIds do
+		local state = ShopSceneView.focusState(view, st, id)
+		if state then
+			return state
+		end
+	end
+	if view.crate.restricted then
+		local first = ShopSceneView.subRail(view)[1]
+		if first then
+			return ShopSceneView.selectCategory(view, st, first.id)
+		end
+	end
+	return nil
 end
 
 local function group(value: number): string
@@ -629,7 +804,13 @@ end
 export type Layout = {
 	phone: boolean,
 	compact: boolean,
-	rail: UiLayout.Rect, -- the small category strip
+	rail: UiLayout.Rect, -- the small top-level category strip
+	-- The COSMETICS sub-rail: a second strip right under the top rail (drawn only while a cosmetic
+	-- sub-shelf is open), kept left of the right-hand column.
+	subRail: UiLayout.Rect,
+	subRailMore: boolean,
+	-- "SHOP THE SHELVES" on the CRATES counter / restricted sign: the wardrobe row's place.
+	direct: UiLayout.Rect,
 	close: UiLayout.Rect,
 	balance: UiLayout.Rect,
 	slip: UiLayout.Rect,
@@ -671,9 +852,19 @@ function ShopSceneView.tagWidth(label: string, c: UiLayout.Canvas): number
 	)
 end
 
+-- The width of the short top rail's tags.
 function ShopSceneView.railWidth(view: View, c: UiLayout.Canvas): number
 	local total = 0
-	for _, category in view.categories do
+	for _, tag in ShopSceneView.topRail(view) do
+		total += ShopSceneView.tagWidth(tag.label, c) + 8
+	end
+	return total
+end
+
+-- The width of the COSMETICS sub-rail's tags.
+function ShopSceneView.subRailWidth(view: View, c: UiLayout.Canvas): number
+	local total = 0
+	for _, category in ShopSceneView.subRail(view) do
 		total += ShopSceneView.tagWidth(category.label, c) + 8
 	end
 	return total
@@ -748,6 +939,9 @@ function ShopSceneView.layout(c: UiLayout.Canvas, view: View, kit: KitFrame?): L
 		if phone then 340 else 420
 	)
 	local colX = c.w - mx - colW
+	local subRail =
+		rect(mx, rail.y + rail.h + 6, math.max(math.min(rail.w, colX - gap - mx), 120), tagH)
+	local subRailMore = ShopSceneView.subRailWidth(view, c) > subRail.w
 	local slipH = if phone then 150 elseif compact then 170 else 220
 	local ticketH = math.max(if phone then 84 else 92, minTouch + 24)
 	local slipY: number
@@ -821,11 +1015,14 @@ function ShopSceneView.layout(c: UiLayout.Canvas, view: View, kit: KitFrame?): L
 	-- The odds slip takes the hero's side: from under the rail to the bottom, left of the right-hand
 	-- column (and of the large phone ticket).
 	local oddsTop = if phone then rail.y + rail.h + gap else slip.y
+	local directW = math.min(320, wardrobe.w)
+	local direct = rect(mx, wardrobe.y, directW, chipH)
 	local oddsRight = math.min(colX, ticket.x) - gap
 	local oddsW = if phone
 		then math.max(oddsRight - mx, 160)
 		else math.clamp(math.floor(c.w * 0.3), 300, math.max(oddsRight - mx, 300))
-	local odds = rect(mx, oddsTop, oddsW, c.h - my - oddsTop)
+	-- Its bottom stops above the "SHOP THE SHELVES" button.
+	local odds = rect(mx, oddsTop, oddsW, math.max(direct.y - gap - oddsTop, 120))
 	-- The confirm card: a paper card centred over the shop (its own modal layer).
 	local cardW = math.min(if phone then 560 else 540, c.w - mx * 2)
 	local cardH = math.min(if phone then 300 else 360, c.h - my * 2)
@@ -852,6 +1049,9 @@ function ShopSceneView.layout(c: UiLayout.Canvas, view: View, kit: KitFrame?): L
 		confirmOpen = confirmOpen,
 		confirmBack = confirmBack,
 		rail = rail,
+		subRail = subRail,
+		subRailMore = subRailMore,
+		direct = direct,
 		close = close,
 		balance = balance,
 		slip = slip,
@@ -889,10 +1089,12 @@ function ShopSceneView.layoutItems(l: Layout, mode: Mode?): { UiLayout.Item }
 	}
 	if mode == "wardrobe" then
 		table.insert(items, { name = "wardrobe", rect = l.wardrobe, touch = true })
+		table.insert(items, { name = "subRail", rect = l.subRail, touch = true })
 		return items
 	end
 	if mode == "crates" then
 		table.insert(items, { name = "odds", rect = l.odds })
+		table.insert(items, { name = "direct", rect = l.direct, touch = true })
 		return items
 	end
 	for index, slot in l.tray do
