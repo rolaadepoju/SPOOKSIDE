@@ -169,6 +169,17 @@ local function isCapture(): boolean
 	return modeId == CaptureStage.MODE_ID and CaptureStage.isMounted()
 end
 
+-- The simulation's spawn rule (MapWorld.SpawnRule): in Capture, a body that spawns after the teams
+-- were drawn (a join in progress, a Hub entry, a respawn, an out-of-bounds reset) starts in its
+-- own team's spawn group; everyone else uses the map's shared points.
+function MatchService.spawnRule(userId: number): (string?, string?)
+	if not isCapture() then
+		return nil, nil
+	end
+	local team = CaptureStage.teamOf(userId)
+	return if team > 0 then CaptureStage.SPAWN_GROUPS[team] else nil, modeId
+end
+
 -- Swaps the gameplay map between rounds (a Hub's rotation): spawns, centre, the simulation's world
 -- and the objectives move to the new map, and the old map is destroyed (one detailed map in memory
 -- once the swap is done). Runs only between rounds, before the next round's mode is staged.
@@ -182,7 +193,7 @@ local function switchMap(map: Instance)
 	mapId = if typeof(id) == "string" then id else map.Name
 	spawnPoints = SpawnMarkers.collect(map)
 	mapCenter = if map:IsA("Model") then map:GetPivot().Position else Vector3.zero
-	Simulation.setWorld(MapWorld.fromMap(map, modeId))
+	Simulation.setWorld(MapWorld.fromMap(map, modeId, nil, MatchService.spawnRule))
 	-- Objectives leave with the old map: the next stageMode puts the right ones on the new map.
 	CaptureStage.reset()
 	for _, part in CollectionService:GetTagged(Simulation.OBJECTIVE_TAG) do
@@ -1568,6 +1579,19 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?, hubHost:
 	Remotes.handle("ReadyUp", onReady)
 	Remotes.handle("UpdateSettings", onUpdateSettings)
 	Players.PlayerRemoving:Connect(onLeave)
+	-- Capture: a body born after the teams were drawn (a join in progress, a Hub entry, a respawn)
+	-- wears its team, so friendly fire and the stand rule apply to it at once.
+	local function watchBodies(player: Player)
+		player.CharacterAdded:Connect(function()
+			if isCapture() then
+				CaptureStage.applyTo(player.UserId)
+			end
+		end)
+	end
+	Players.PlayerAdded:Connect(watchBodies)
+	for _, player in Players:GetPlayers() do
+		watchBodies(player)
+	end
 	-- A server closing right after the match (everyone left) still finishes settling, and gives
 	-- every relay that has not landed yet one last attempt.
 	game:BindToClose(function()

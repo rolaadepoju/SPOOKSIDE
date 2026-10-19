@@ -6,7 +6,10 @@
 --       SpawnProtectRadius (number, default 18);
 --   * spawn markers tagged "SpawnPoint" anywhere under it (Spawning/SpawnMarkers).
 -- Spawns and respawns use SpawnResolver.pickSafe against the current actors and the pumpkin, so
--- up to 16 players are spread over the authored points instead of a fixed slot table.
+-- up to 16 players are spread over the authored points instead of a fixed slot table. An optional
+-- spawn rule, asked at every spawn, names an actor's own group and mode (a team mode's joiner,
+-- respawn or out-of-bounds reset starts in its own team's area); without an answer, or without a
+-- point for it, the world's group is used.
 
 local Spawning = script.Parent.Parent.Spawning
 local SpawnMarkers = require(Spawning.SpawnMarkers)
@@ -49,7 +52,15 @@ local function threats(exceptId: number, claimed: { [number]: Vector3 }): { Vect
 	return list
 end
 
-function MapWorld.fromMap(map: Instance, mode: string?, group: string?): Types.World
+-- An actor's own spawn group and the mode whose points it may use, or nil for the world's group.
+export type SpawnRule = (id: number) -> (string?, string?)
+
+function MapWorld.fromMap(
+	map: Instance,
+	mode: string?,
+	group: string?,
+	rule: SpawnRule?
+): Types.World
 	local points = SpawnMarkers.collect(map)
 	local lowest = math.huge
 	for _, point in points do
@@ -62,8 +73,17 @@ function MapWorld.fromMap(map: Instance, mode: string?, group: string?): Types.W
 
 	local claimed: { [number]: Vector3 } = {}
 	local function spawnFor(id: number): CFrame
-		local point =
-			SpawnResolver.pickSafe(points, spawnGroup, threats(id, claimed), protect, mode)
+		local around = threats(id, claimed)
+		local point: SpawnResolver.Point? = nil
+		if rule then
+			local ownGroup, ownMode = rule(id)
+			if ownGroup then
+				point = SpawnResolver.pickSafe(points, ownGroup, around, protect, ownMode or mode)
+			end
+		end
+		if not point then
+			point = SpawnResolver.pickSafe(points, spawnGroup, around, protect, mode)
+		end
 		local position = if point then point.position else center
 		claimed[id] = position
 		position += Vector3.new(0, 3, 0) -- stand on the marker, not inside it

@@ -81,7 +81,7 @@ function MatchRuntime.mountWorld(map: Instance, adjust: ((world: Simulation.Worl
 	registerCollisionGroups()
 	CharacterService.installTemplate()
 	PumpkinSpawner.spawn(map)
-	local world = MapWorld.fromMap(map, "keep_the_pumpkin")
+	local world = MapWorld.fromMap(map, "keep_the_pumpkin", nil, MatchService.spawnRule)
 	if adjust then
 		adjust(world)
 	end

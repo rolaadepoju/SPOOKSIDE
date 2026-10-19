@@ -17,6 +17,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local UX = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX")
+local CaptureTeamView = require(UX:WaitForChild("CaptureTeamView"))
 local SliceViews = require(UX:WaitForChild("SliceViews"))
 local UiRoute = require(UX:WaitForChild("UiRoute"))
 
@@ -142,14 +143,19 @@ local function ending(): Mounted
 	frame.Size = UDim2.fromScale(1, 1)
 	frame.Parent = root
 	local completion = folder:GetAttribute("Completion")
-	local rows = Session.json(folder, "Scores") or {}
-	local leader = rows[1]
-	Kit.stamp(
-		frame,
-		if completion == "scoreTarget" and leader then nameOf(leader.u) .. " wins!" else "Time!",
-		Theme.state.focus,
-		1.2
-	)
+	local text = "Time!"
+	if folder:GetAttribute("Mode") == "capture_the_pumpkin" then
+		-- Capture ends by its own rules (target, Last Stand, overtime, draw): name the team.
+		local capture = Session.json(folder, "Capture")
+		text = CaptureTeamView.endingText(if capture then capture.scores else nil)
+	else
+		local rows = Session.json(folder, "Scores") or {}
+		local leader = rows[1]
+		if completion == "scoreTarget" and leader then
+			text = nameOf(leader.u) .. " wins!"
+		end
+	end
+	Kit.stamp(frame, text, Theme.state.focus, 1.2)
 	return {
 		frame = frame,
 		destroy = function()

@@ -110,6 +110,24 @@ function CaptureTeamView.ownerText(myTeam: number, owner: number): string
 	return if kit then kit.word else "—"
 end
 
+-- The Ending stamp from a finished round's final scores (MatchState.Capture `scores`, keyed "1"
+-- and "2" once replicated as JSON): "Moon wins!", or "Draw!" when level or unknown.
+function CaptureTeamView.endingText(scores: unknown): string
+	local function scoreOf(team: number): number
+		if type(scores) ~= "table" then
+			return 0
+		end
+		local value = (scores :: any)[tostring(team)] or (scores :: any)[team]
+		return if type(value) == "number" then value else 0
+	end
+	local first, second = scoreOf(1), scoreOf(2)
+	if first == second then
+		return "Draw!"
+	end
+	local kit = KITS[if first > second then 1 else 2]
+	return kit.name .. " wins!"
+end
+
 -- A body's team from its replicated attribute (`team`, 1 or 2), else 0.
 function CaptureTeamView.teamOf(value: unknown): number
 	return if CaptureTeamView.isTeam(value) then value :: number else 0

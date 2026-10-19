@@ -85,6 +85,14 @@ return {
 		Expect.equal(CaptureTeamView.teamOf("2"), 0)
 	end,
 
+	["teams: the Ending stamp names the winning team or a draw from the replicated scores"] = function()
+		Expect.equal(CaptureTeamView.endingText({ ["1"] = 3, ["2"] = 1 }), "Moon wins!")
+		Expect.equal(CaptureTeamView.endingText({ ["1"] = 0, ["2"] = 2 }), "Bone wins!")
+		Expect.equal(CaptureTeamView.endingText({ 2, 1 }), "Moon wins!")
+		Expect.equal(CaptureTeamView.endingText({ ["1"] = 1, ["2"] = 1 }), "Draw!")
+		Expect.equal(CaptureTeamView.endingText(nil), "Draw!")
+	end,
+
 	-- HUD view model -----------------------------------------------------------------------------
 	["hud: plates show my team left with captures as pips out of three"] = function()
 		local hud = CaptureHudView.build(snapshot(), 2, 100, ctx(2, 21))
