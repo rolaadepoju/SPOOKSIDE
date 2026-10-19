@@ -148,6 +148,20 @@ local ASSETS: { [string]: Asset } = {
 	SPK_YARD_Tutorial_Hint = asset(132933007948272, "UI", -33.1, -20.9),
 	SPK_YARD_Tutorial_Objective = asset(82400408685261, "UI", -27.4, -12.3),
 	SPK_YARD_Tutorial_StepComplete = asset(131155483985781, "UI", -28.2, -10.1),
+	-- Music (original, owner pre-approved 2026-10-19; docs/audio/MUSIC_DESIGN.md). Id 0 = not
+	-- uploaded yet = silent. lufs/peak are the brief's targets until the render is measured; set
+	-- them (and the id, via tools/audio/apply-uploads.mjs) when it is.
+	SS_Hub_Theme = asset(0, "Music", -20.0, -1.5),
+	SS_Yard_Theme = asset(0, "Music", -20.0, -1.5),
+	SS_Keep_Normal = asset(0, "Music", -18.0, -1.5),
+	SS_Keep_Hot = asset(0, "Music", -18.0, -1.5),
+	SS_Shop_Theme = asset(0, "Music", -20.0, -1.5),
+	SS_MonsterSelect = asset(0, "Music", -18.0, -1.5),
+	SS_Ranked_Theme = asset(0, "Music", -18.0, -1.5),
+	SS_Ready_Sting = asset(0, "Music", -17.0, -1.5),
+	SS_Results_TopKeepers = asset(0, "Music", -17.0, -1.5),
+	SS_Results_Finish = asset(0, "Music", -17.0, -1.5),
+	SS_Results_Practice = asset(0, "Music", -17.0, -1.5),
 }
 -- stylua: ignore end
 
@@ -545,6 +559,38 @@ local cues: { [string]: Cue } = {
 		"Ambience",
 		"ambience",
 		{ source = "SPK_AMB_Hub_WindChime", level = -39, gap = 8 }
+	),
+
+	-- Music (Presentation/Audio/MusicDirector; Shared/Audio/MusicState picks the state). Beds sit
+	-- well under the SFX tiers (the Music slider has its own group); a cue is silent until its
+	-- stem has an uploaded id (ASSETS). The loops are never played as one-shots: the director owns
+	-- the one music channel.
+	Music_Hub = cue("Music", "world", { source = "SS_Hub_Theme", level = -29, loop = true }),
+	Music_Yard = cue("Music", "world", { source = "SS_Yard_Theme", level = -29, loop = true }),
+	Music_KeepNormal = cue(
+		"Music",
+		"world",
+		{ source = "SS_Keep_Normal", level = -28, loop = true }
+	),
+	Music_KeepHot = cue("Music", "world", { source = "SS_Keep_Hot", level = -28, loop = true }),
+	Music_Shop = cue("Music", "world", { source = "SS_Shop_Theme", level = -29, loop = true }),
+	Music_MonsterSelect = cue(
+		"Music",
+		"world",
+		{ source = "SS_MonsterSelect", level = -28, loop = true }
+	),
+	Music_Ranked = cue("Music", "world", { source = "SS_Ranked_Theme", level = -28, loop = true }),
+	Sting_Ready = cue("Music", "world", { source = "SS_Ready_Sting", level = -26, gap = 1 }),
+	Sting_TopKeepers = cue(
+		"Music",
+		"world",
+		{ source = "SS_Results_TopKeepers", level = -25, gap = 1 }
+	),
+	Sting_Finish = cue("Music", "world", { source = "SS_Results_Finish", level = -25, gap = 1 }),
+	Sting_Practice = cue(
+		"Music",
+		"world",
+		{ source = "SS_Results_Practice", level = -26, gap = 1 }
 	),
 }
 

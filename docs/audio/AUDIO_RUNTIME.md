@@ -33,6 +33,8 @@
 | `src/client/Presentation/Audio/AudioPlayer.luau` | The only code that creates a Sound or a SoundGroup (static check rule 14) |
 | `src/client/Presentation/Audio/GameAudio.luau` | Follows the replicated pumpkin, actor and MatchState attributes |
 | `src/client/Presentation/Audio/HubAmbience.luau` | Schedules the Hub one-shots (Hub place only) |
+| `src/shared/Audio/MusicState.luau` | Pure: the facts (place role, Router route, shop open, MatchType, time left, HOT latch) to the music state, its loop cue and the outcome sting |
+| `src/client/Presentation/Audio/MusicDirector.luau` | The one music owner: samples the facts on change, drives `AudioPlayer.setMusic` |
 | `src/client/Controllers/CharacterSoundsController.luau` | Mutes any stock character sound that still appears |
 
 A silent cue returns at once. It creates nothing and schedules nothing. Audio is client-only presentation: nothing here is sent to the server or feeds gameplay.
@@ -162,3 +164,27 @@ Next audio batch to record and approve, in that order.
 ## Monster unlock reveal (Vampire first)
 
 `UX/MonsterUnlockView.CUES` names the cues; a spec checks each is in the registry. Silent today for lack of an approved master (listed in `CUE_GAPS`): `Yard_DoorWake` (lock/latch release) and `Yard_DoorOpen` (heavy door). Reused: `Mastery_CandleLit` (candles, one per candle), `Yard_Bell` (the silhouette), `Ability_Werewolf` (the flourish, as Bat Burst already does), `UI_Paper_Open` (title), `UI_Stamp` (OWNED, via Motion.stamp), `Roster_Unlock` (actions). Still missing for the Vampire: bat wings, capelet cloth. Reduced Motion plays no travelling cues.
+
+## Music
+
+The original music (brief: [MUSIC_DESIGN](MUSIC_DESIGN.md); stems in `assets/audio/music/`, source in `tools/music/`) has **one owner**, `MusicDirector`, and one channel in `AudioPlayer` (`setMusic`): one loop at a time, a 1.5 s crossfade (0.6 s into a sting), every new loop starts at volume 0 and fades in (a rejoin or teleport never spikes), Sounds live in SoundService (a respawn touches nothing), everything goes through the Music SoundGroup (Master x the Music slider). The current loop plus the next likely one are preloaded (`AudioPlayer.preload`).
+
+`MusicState.resolve` (pure, `tests/MusicState.spec.luau`) decides the state from the facts the client already has: the UI Router's route (`UX/UiRoute` over PlaceRole, this player's CasualState, `MatchState.Phase`, the local select / skip choices), `MatchState.MatchType` and `PhaseEndsAt` against the server clock, and the LocalPlayer attribute `UiShopOpen` (set by `Screens/Hub/ShopV2` while the shop is open; the dev-only `CuriosityShop` table does not set it).
+
+| State | When | Loop cue (stem) |
+|---|---|---|
+| SOCIAL_HUB | Hub, not in a round (also a Match-place Waiting phase for Casual / Custom) | `Music_Hub` (SS_Hub_Theme) |
+| YARD | The Yard, not in a round | `Music_Yard` (SS_Yard_Theme) |
+| SHOP | Hub shop open | `Music_Shop` (SS_Shop_Theme) |
+| MONSTER_SELECT | Router route select / quickSelect (Casual, Custom) | `Music_MonsterSelect` (SS_MonsterSelect) |
+| KEEP_NORMAL | Live, Casual | `Music_KeepNormal` (SS_Keep_Normal) |
+| KEEP_HOT | Live, Casual, last 60 s (latched for the match, never back) | `Music_KeepHot` (SS_Keep_Hot), same time position |
+| CUSTOM_GAME | Live, Custom match: the same two Keep beds | `Music_KeepNormal` / `Music_KeepHot` |
+| RANKED_STAGING / RANKED_GAME | Ranked: Waiting, select and the pre-live cinematic / Live | `Music_Ranked` (SS_Ranked_Theme), no restart between the two |
+| RESULTS | Podium, Scoreboard, Rewards, choice | no loop: one outcome sting per match (`Sting_TopKeepers` / `Sting_Finish` / `Sting_Practice`), then quiet until the player is back in the social space |
+| FIRST_KNOCK | Tutorial place | `Music_Yard` until it has its own |
+| SILENT | Router place, Casual / Custom pre-live cinematic, the TIME! and Outro beats, a place with no match | none |
+
+HOT is the clock (the last `HOT_SECONDS` of Live) latched per MatchId; the pumpkin, its carrier and hand-offs are not inputs, so it cannot flip back and forth. The sting outcome (`MusicState.outcome`, from `MatchState.Results`): practice when fewer than two finished, top for a podium place in the better half of the field, otherwise finish. `Sting_Ready` plays beside `UI_Ready` when READY is accepted. No ducking yet: the music sits under the SFX tiers by level (-28 / -29 LUFS beds, about -25 stings, before the sliders).
+
+**Shipping the music.** The eleven stems are registered (`ASSETS` "SS_*", group Music, id 0 = silent, targeted loudness from the brief), approved by [audio_approval_music_2026-10-19.json](../../assets/audio/audio_approval_music_2026-10-19.json) and listed in the manifest. When a render is uploaded: set its measured lufs / peak in `ASSETS` and run `node tools/audio/apply-uploads.mjs <map.json>` (`{ "ids": { "SS_Hub_Theme": 123 } }`), the same audited path as the effects; every cue that names the stem plays it from then on. Not yet heard in game: the levels, the crossfades, the Normal to Hot seam and the sting timing are to be checked by ear in Studio.

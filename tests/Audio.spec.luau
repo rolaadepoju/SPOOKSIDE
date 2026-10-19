@@ -167,17 +167,24 @@ return {
 		Expect.truthy(SoundRegistry.silent("No_Such_Cue"))
 	end,
 
-	["registry: exactly the 82 approved sounds can hold an asset id"] = function()
+	["registry: exactly the 82 approved effects and 11 approved music stems can hold an asset id"] = function()
 		local count = 0
+		local music = 0
 		for name, asset in SoundRegistry.ASSETS do
 			count += 1
-			Expect.truthy(string.sub(name, 1, 4) == "SPK_", name)
+			local stem = string.sub(name, 1, 3) == "SS_"
+			if stem then
+				music += 1
+				Expect.equal(asset.group, "Music", name .. " is a music stem")
+			end
+			Expect.truthy(stem or string.sub(name, 1, 4) == "SPK_", name)
 			Expect.truthy(AudioMix.isGroup(asset.group), name .. " group")
 			Expect.truthy(asset.id >= 0 and asset.id == math.floor(asset.id), name .. " id")
 			Expect.truthy(asset.lufs < -10 and asset.lufs > -45, name .. " lufs")
 			Expect.truthy(asset.peak < 0, name .. " peak")
 		end
-		Expect.equal(count, 82)
+		Expect.equal(count - music, 82)
+		Expect.equal(music, 11)
 		for _, unapproved in UNAPPROVED do
 			Expect.equal(SoundRegistry.ASSETS[unapproved], nil, unapproved .. " is not approved")
 			for name, cue in SoundRegistry.CUES do
