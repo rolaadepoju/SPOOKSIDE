@@ -112,6 +112,13 @@ function CaptureStage.unmount(map: Instance)
 	mounted = false
 end
 
+-- Forgets the stage without touching objectives (a map swap removes them itself).
+function CaptureStage.reset()
+	CaptureRules.clear()
+	CaptureStage.clearTeams()
+	mounted = false
+end
+
 function CaptureStage.isMounted(): boolean
 	return mounted
 end

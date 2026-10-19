@@ -70,6 +70,7 @@ local KeepThePumpkin = require(Shared.Modes.KeepThePumpkin)
 local CaptureResult = require(Shared.Match.CaptureResult)
 local CaptureObjective = require(Shared.Modes.CaptureObjective)
 local Objective = require(Shared.Gameplay.Objective)
+local MapWorld = require(Shared.Gameplay.MapWorld)
 local Simulation = require(Shared.Gameplay.Simulation)
 local Attendance = require(Shared.Match.Attendance)
 local KeepThePumpkinResult = require(Shared.Match.KeepThePumpkinResult)
@@ -93,6 +94,7 @@ local SpawnResolver = require(Shared.Spawning.SpawnResolver)
 local AnalyticsService = require(Server.Analytics.AnalyticsService)
 local PlayerSettlement = require(Server.Match.PlayerSettlement)
 local CaptureStage = require(Server.Match.CaptureStage)
+local PumpkinSpawner = require(Server.Objective.PumpkinSpawner)
 local PlayerData = require(Server.PlayerData)
 local MatchAdmission = require(Server.Platform.MatchAdmission)
 local MembershipService = require(Server.Platform.MembershipService)
@@ -158,10 +160,42 @@ local lastScorePublish = -math.huge
 local mapInstance: Instance? = nil
 -- The mode the next round plays (a Hub's rotation sets it between rounds; MatchService.setMode).
 local nextModeId: string? = nil
+-- The map the next round plays, built and prepared by the host (MatchService.prepareNext).
+local nextMap: Instance? = nil
 
 -- Capture the Pumpkin is this round's mode (and its stage is mounted on this map).
 local function isCapture(): boolean
 	return modeId == CaptureStage.MODE_ID and CaptureStage.isMounted()
+end
+
+-- Swaps the gameplay map between rounds (a Hub's rotation): spawns, centre, the simulation's world
+-- and the objectives move to the new map, and the old map is destroyed (one detailed map in memory
+-- once the swap is done). Runs only between rounds, before the next round's mode is staged.
+local function switchMap(map: Instance)
+	local old = mapInstance
+	if old == map then
+		return
+	end
+	mapInstance = map
+	local id = map:GetAttribute("MapId")
+	mapId = if typeof(id) == "string" then id else map.Name
+	spawnPoints = SpawnMarkers.collect(map)
+	mapCenter = if map:IsA("Model") then map:GetPivot().Position else Vector3.zero
+	Simulation.setWorld(MapWorld.fromMap(map, modeId))
+	-- Objectives leave with the old map: the next stageMode puts the right ones on the new map.
+	CaptureStage.reset()
+	for _, part in CollectionService:GetTagged(Simulation.OBJECTIVE_TAG) do
+		part:Destroy()
+	end
+	PumpkinSpawner.spawn(map)
+	if old and old.Parent then
+		old:Destroy()
+	end
+	local folder = published
+	if folder then
+		folder:SetAttribute("Map", mapId)
+	end
+	print("[Match] switched map to " .. mapId)
 end
 
 -- Mounts the mode's objectives on the map: the two team pumpkins for Capture, else the shared
@@ -1238,6 +1272,11 @@ function MatchService.nextRound()
 	KeepThePumpkinRules.setActive(false)
 	CaptureRules.clear()
 	CaptureStage.clearTeams()
+	local preparedMap = nextMap
+	nextMap = nil
+	if preparedMap and preparedMap.Parent then
+		switchMap(preparedMap)
+	end
 	stageMode(nextModeId or modeId)
 	nextModeId = nil
 	lockObjective(true, true)
@@ -1265,6 +1304,20 @@ function MatchService.nextRound()
 	if hub then
 		hub.onNewRound(matchId)
 	end
+end
+
+-- The NEXT round's mode and (optionally) an already built and prepared map (a Hub's rotation:
+-- Casual/HubCasualHost builds it during the results so nothing yields on the match thread). A map
+-- that cannot host the mode falls back to Keep the Pumpkin when the round is staged.
+function MatchService.prepareNext(id: string, map: Instance?): boolean
+	if map then
+		nextMap = map
+	end
+	return MatchService.setMode(id)
+end
+
+function MatchService.currentMap(): Instance?
+	return mapInstance
 end
 
 -- The mode the NEXT round plays (a Hub's rotation; applied when the next round is staged).

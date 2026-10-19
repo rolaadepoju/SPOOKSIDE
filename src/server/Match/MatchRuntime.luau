@@ -67,6 +67,11 @@ local function prepareMap(map: Instance)
 	print(string.format("[Map] %s markers checked: %d problem(s)", mapId :: string, #problems))
 end
 
+-- A rotation's next map (built between rounds): its lighting profile and marker check.
+function MatchRuntime.prepare(map: Instance)
+	prepareMap(map)
+end
+
 -- Readies `map` for play without a match: the lighting profile and marker check, the collision
 -- groups, the gameplay body template, the pumpkin and the authoritative simulation. The First Knock
 -- (Tutorial/FirstKnockService) uses this alone: the real mechanics, no match service, no settlement;

@@ -132,6 +132,12 @@ end
 -- One actor's per-step pass, exactly as the step runs it (the headless cooldown specs drive it).
 Simulation.stepActor = stepActor
 
+-- A new map's world between rounds (a Hub rotation swaps maps; Match/MatchService.switchMap).
+function Simulation.setWorld(world: World)
+	assert(started, "Simulation.setWorld before Simulation.init")
+	Context.world = world
+end
+
 function Simulation.getObjective(): Types.Objective?
 	return Context.objective
 end

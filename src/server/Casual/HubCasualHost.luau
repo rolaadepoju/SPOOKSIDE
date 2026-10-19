@@ -33,6 +33,10 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Server = ServerScriptService:WaitForChild("Server")
 local AnalyticsService = require(Server.Analytics.AnalyticsService)
 local MapLoader = require(Server.Maps.MapLoader)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CasualRotation = require(ReplicatedStorage.Shared.Matchmaking.CasualRotation)
+local MapCatalog = require(ReplicatedStorage.Shared.Catalog.MapCatalog)
+local ModeCatalog = require(ReplicatedStorage.Shared.Modes.ModeCatalog)
 local MatchRuntime = require(Server.Match.MatchRuntime)
 local MatchService = require(Server.Match.MatchService)
 local HubCasualSession = require(Server.Platform.HubCasualSession)
@@ -42,11 +46,18 @@ local PlatformSystem = require(Server.Systems.PlatformSystem)
 
 local HubCasualHost = {}
 
--- The rotation: one entry per round, in order. Keep the Pumpkin on Crooked Suburb is the only mode
--- and map with a production runtime today; Hoard, Capture and more maps join here when they exist.
+-- The rotation (Matchmaking/CasualRotation decides each round): only pairs whose mode is playable,
+-- whose map is playable for it (MapCatalog, flags) and whose map this server can build are ever
+-- chosen, so a pair listed here before its content is ready is simply skipped. Capture needs four
+-- real players; below that the round plays Keep and the HUD says why.
 HubCasualHost.ROTATION = table.freeze({
 	table.freeze({ modeId = "keep_the_pumpkin", mapId = "crooked_suburb" }),
+	table.freeze({ modeId = "keep_the_pumpkin", mapId = "last_train" }),
+	table.freeze({ modeId = "capture_the_pumpkin", mapId = "last_train" }),
 })
+-- A second region for building the next map while the current one still exists (they never
+-- overlap; the old one is destroyed at the swap).
+HubCasualHost.ALT_REGION_OFFSET = Vector3.new(4096, 0, 4096)
 -- The gameplay region's place in the world: far enough from the plaza (±110 studs) that the two
 -- never stream to the same client (StreamingTargetRadius 1024 by default) and nothing reaches
 -- across. The map's widest piece is a 2,048-stud far-ground plane, so its nearest edge is still
@@ -67,6 +78,13 @@ export type Options = {
 
 local session = HubCasualSession.new()
 local running = false
+-- Rotation state: the pair playing, whether the next one is being prepared, and whether this host
+-- rotates at all (THE YARD keeps its own fixed arena).
+local playing: CasualRotation.Entry? = nil
+local rotating = false
+local preparing = false
+local prepared = true
+local regionFlip = false
 local published: { [number]: string } = {}
 local tag = "[HubCasual]"
 
@@ -189,12 +207,15 @@ local port: PlatformServer.CasualHost = {
 
 -- The shared runtime's Hub host hooks (Match/MatchService.Host). They never yield.
 local hooks: MatchService.Host = {
-	onTransition = function(_transition)
+	onTransition = function(transition)
 		task.spawn(tick) -- the lock takes everyone in at once, not a tick later
+		if rotating and transition.to == "Closed" then
+			task.spawn(HubCasualHost.prepareNext)
+		end
 	end,
 	canStartNextRound = function()
-		local current = round()
-		return current ~= nil and HubCasualSession.canStartNextRound(session, current)
+		local facts = round()
+		return prepared and facts ~= nil and HubCasualSession.canStartNextRound(session, facts)
 	end,
 	onNewRound = function(_matchId: string)
 		task.spawn(function()
@@ -206,6 +227,100 @@ local hooks: MatchService.Host = {
 		end)
 	end,
 }
+
+local function disabledFlags(): { [string]: boolean }
+	local server = PlatformSystem.server()
+	local out: { [string]: boolean } = {}
+	if server then
+		for name, on in server.live.flags do
+			if on == false then
+				out[name] = true
+			end
+		end
+	end
+	return out
+end
+
+-- Whether a rotation pair can be offered now: the mode is playable, the map plays it (catalog and
+-- flags) and this server can build the map.
+local function ready(entry: CasualRotation.Entry): boolean
+	local disabled = disabledFlags()
+	return ModeCatalog.isPlayable(entry.modeId, disabled)
+		and MapCatalog.isPlayable(entry.mapId, entry.modeId, disabled, false)
+		and MapLoader.canBuild(entry.mapId)
+end
+
+local function minPlayers(modeId: string): number
+	local def = ModeCatalog.get(modeId)
+	return if def then def.minPlayers else 1
+end
+
+-- Chooses and prepares the next round's pair during the results (a thread of its own: building a
+-- map may take a moment). A failed build keeps the current map and plays Keep; no round, reward
+-- or player is affected. The match service applies it when the next round starts.
+function HubCasualHost.prepareNext()
+	if preparing then
+		return
+	end
+	preparing = true
+	prepared = false
+	local ok, err = pcall(function()
+		local choice = CasualRotation.next(
+			HubCasualHost.ROTATION,
+			playing,
+			#Players:GetPlayers(),
+			minPlayers,
+			ready
+		)
+		if not choice then
+			return
+		end
+		local entry = choice.entry
+		local map: Instance? = nil
+		if not playing or entry.mapId ~= playing.mapId then
+			local old = workspace:FindFirstChild("Map")
+			if old then
+				old.Name = "MapRetiring"
+			end
+			regionFlip = not regionFlip
+			local offset = if regionFlip
+				then HubCasualHost.ALT_REGION_OFFSET
+				else HubCasualHost.REGION_OFFSET
+			map = MapLoader.build(entry.mapId, { offset = offset })
+			if not map then
+				if old then
+					old.Name = "Map"
+				end
+				warn(
+					string.format(
+						"%s %s could not be built: Keep stays on this map",
+						tag,
+						entry.mapId
+					)
+				)
+				MatchService.prepareNext(CasualRotation.KEEP, nil)
+				return
+			end
+			MatchRuntime.prepare(map)
+		end
+		MatchService.prepareNext(entry.modeId, map)
+		playing = entry
+		print(
+			string.format(
+				"%s next round: %s on %s (%s)",
+				tag,
+				entry.modeId,
+				entry.mapId,
+				choice.reason
+			)
+		)
+	end)
+	if not ok then
+		warn(tag .. " preparing the next round failed: " .. tostring(err))
+	end
+	preparing = false
+	prepared = true
+end
 
 -- A player's participation, for diagnostics (`/spk status`). Safe facts only.
 function HubCasualHost.statusFor(userId: number): { [string]: any }?
@@ -255,6 +370,9 @@ function HubCasualHost.start(options: Options?): boolean
 		return false
 	end
 	local entry = HubCasualHost.ROTATION[1]
+	-- The Hub rotates; THE YARD (its own arena) does not.
+	rotating = opts.map == nil
+	playing = entry
 	local offset = opts.offset or HubCasualHost.REGION_OFFSET
 	local map = opts.map or MapLoader.build(entry.mapId, { offset = offset })
 	if not map then
