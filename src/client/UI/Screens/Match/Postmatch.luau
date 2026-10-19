@@ -23,6 +23,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ModeCatalog = require(Shared:WaitForChild("Modes"):WaitForChild("ModeCatalog"))
 local UX = Shared:WaitForChild("UX")
+local IdentityView = require(UX:WaitForChild("IdentityView"))
 local PostmatchView = require(UX:WaitForChild("PostmatchView"))
 local RewardSceneView = require(UX:WaitForChild("RewardSceneView"))
 local SliceViews = require(UX:WaitForChild("SliceViews"))
@@ -69,6 +70,14 @@ export type Mounted = { frame: Frame, destroy: () -> (), enableChoice: (() -> ()
 local function nameOf(userId: number): string
 	local player = Players:GetPlayerByUserId(userId)
 	return if player then player.DisplayName else "A monster"
+end
+
+-- The equipped title a player wears (server-written Player attribute, Platform/IdentityFlair), shown
+-- small under their name. nil when they wear none or already left.
+local function titleOf(userId: number): string?
+	local player = Players:GetPlayerByUserId(userId)
+	local title = if player then player:GetAttribute(IdentityView.ATTR.title) else nil
+	return if typeof(title) == "string" and title ~= "" then title else nil
 end
 
 local function modeName(): string
@@ -225,7 +234,7 @@ function Postmatch.top3(root: Frame, folder: Folder, onSkip: () -> ()): Mounted
 			padding = 10,
 			tilt = ({ -1, 1, -1.5 })[slot.placement],
 		})
-		Type.label({
+		local nameLabel = Type.label({
 			parent = ribbon.content,
 			text = slot.name .. (if slot.isMe then "  · YOU" else ""),
 			role = Theme.type.section,
@@ -233,9 +242,26 @@ function Postmatch.top3(root: Frame, folder: Folder, onSkip: () -> ()): Mounted
 			color = Theme.text.onPaper,
 			box = UDim2.fromScale(0.68, 1),
 			scaled = true,
-		}).Text = slot.name
+		})
+		nameLabel.Text = slot.name
 			.. (if slot.isMe then "  · YOU" else "")
 			.. (if slot.tied then "  · TIED" else "") -- an equal final score is shared, never hidden
+		local wornTitle = titleOf(slot.userId)
+		if wornTitle then
+			-- A small line under the name; the name keeps the upper part of the ribbon.
+			nameLabel.Size = UDim2.fromScale(0.68, 0.64)
+			Type.label({
+				parent = ribbon.content,
+				text = wornTitle,
+				role = Theme.type.caption,
+				size = 12,
+				color = Theme.text.onPaperSecondary,
+				box = UDim2.fromScale(0.68, 0.34),
+				position = UDim2.fromScale(0, 0.64),
+				scaled = true,
+				name = "Title",
+			})
+		end
 		Type.label({
 			parent = ribbon.content,
 			text = slot.score,
@@ -782,6 +808,26 @@ function Postmatch.scoreboard(root: Frame, folder: Folder, onSkip: () -> ()): Mo
 			if column.key == "name" and row.isMe then
 				label.Text = row.name .. "  · YOU"
 				label.FontFace = Theme.font.uiHeavy
+			end
+			local wornTitle = if column.key == "name" then titleOf(row.userId) else nil
+			if wornTitle then
+				-- The equipped title, small, under the name.
+				label.Size = UDim2.fromScale(column.w, 0.62)
+				label.Position = UDim2.fromScale(column.x, 0.02)
+				local titleLine = Type.label({
+					parent = line,
+					text = wornTitle,
+					role = Theme.type.caption,
+					size = 12,
+					color = if row.isMe then Theme.text.onCandle else Theme.text.onNightSecondary,
+					align = column.align,
+					box = UDim2.fromScale(column.w, 0.34),
+					position = UDim2.fromScale(column.x, 0.62),
+					scaled = true,
+					zIndex = 2,
+					name = "Title",
+				})
+				titleLine.TextTransparency = alpha
 			end
 		end
 		if not row.isMe then

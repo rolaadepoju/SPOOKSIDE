@@ -15,6 +15,7 @@ local Shared = ReplicatedStorage.Shared
 local CosmeticLook = require(Shared.Meta.CosmeticLook)
 local Crate = require(Shared.Meta.Crate)
 local DevTestGate = require(Shared.Flags.DevTestGate)
+local IdentityFlair = require(script.Parent.Parent.IdentityFlair)
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local LaunchStore = require(Shared.Meta.LaunchStore)
@@ -260,6 +261,15 @@ function StoreHandlers.equip(
 				monsterId,
 				CosmeticLook.skinAttribute(profile, monsterId, base)
 			)
+		end
+	end
+	-- A title or nameplate changed: the overhead plate other players see follows the saved choice.
+	if answer.ok and IdentityFlair.SLOTS[slot] then
+		local profile = server.ctx.profiles.get(userId)
+		local setFlair = server.ctx.bodies.setFlair
+		if profile and setFlair then
+			local flair = IdentityFlair.values(profile, catalogOf(server))
+			setFlair(userId, flair.title, flair.titleStyle, flair.nameplate)
 		end
 	end
 	return answer

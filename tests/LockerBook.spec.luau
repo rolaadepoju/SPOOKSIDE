@@ -186,4 +186,88 @@ return {
 		Expect.equal(plainName, "Default")
 		Expect.equal(LockerBookView.build(nil, "vampire"), nil, "no catalog yet: no wardrobe")
 	end,
+
+	["the identity shelf lists only owned, finished profile items with their worn state"] = function()
+		local answer: any = {
+			profileEquipped = { title = "title_gravedigger", banner = "banner_tea_stain" },
+			items = {
+				{
+					id = "title_gravedigger",
+					kind = "title",
+					displayName = "Gravedigger",
+					owned = true,
+				},
+				{ id = "title_night_owl", kind = "title", displayName = "Night Owl", owned = true },
+				{
+					id = "title_moth_collector",
+					kind = "title",
+					displayName = "Moth",
+					owned = false,
+				},
+				{
+					id = "nameplate_moth_wing",
+					kind = "nameplate",
+					displayName = "Moth Wing",
+					owned = true,
+					previewRef = "style:moth_wing",
+				},
+				{
+					id = "banner_tea_stain",
+					kind = "banner",
+					displayName = "Tea Stain",
+					owned = true,
+					previewRef = "style:tea_stain",
+				},
+				{
+					id = "badge_unfinished",
+					kind = "badge",
+					displayName = "Unfinished",
+					owned = true,
+					finished = false,
+				},
+				{ id = "vampire_skin_alt", kind = "skin", displayName = "Skin", owned = true },
+			},
+		}
+		local view = LockerBookView.identity(answer) :: LockerBookView.Identity
+		Expect.truthy(view.any)
+		Expect.equal(view.emptyLine, nil)
+		Expect.deepEqual(
+			{ view.rows[1].slot, view.rows[2].slot, view.rows[3].slot, view.rows[4].slot },
+			{ "title", "nameplate", "banner", "badge" }
+		)
+		local titles = view.rows[1]
+		Expect.equal(#titles.items, 2, "the unowned title is not listed")
+		Expect.equal(titles.items[1].name, "Gravedigger")
+		Expect.truthy(titles.items[1].active)
+		Expect.falsy(titles.items[2].active)
+		Expect.equal(titles.current, "Gravedigger")
+		Expect.equal(titles.currentId, "title_gravedigger")
+		Expect.equal(titles.items[1].style, nil, "a plain title has no style")
+		Expect.equal(view.rows[2].items[1].style, "moth_wing")
+		Expect.equal(view.rows[2].current, "None")
+		Expect.equal(view.rows[3].items[1].style, "tea_stain")
+		Expect.equal(#view.rows[4].items, 0, "an unfinished item is not offered")
+		Expect.equal(view.rows[4].note, "None owned yet")
+		Expect.equal(LockerBookView.identity(nil), nil, "no catalog yet")
+	end,
+
+	["an empty identity shelf says so and points at the Shop"] = function()
+		local view =
+			LockerBookView.identity({ items = {}, profileEquipped = {} }) :: LockerBookView.Identity
+		Expect.falsy(view.any)
+		Expect.truthy(string.find(view.emptyLine :: string, "Shop", 1, true) ~= nil)
+		Expect.truthy(string.find(view.shopLine, "Shop", 1, true) ~= nil)
+	end,
+
+	["the identity equip request has no monster; the worn item offers Unequip"] = function()
+		Expect.deepEqual(
+			LockerBookView.identityEquipRequest("banner", "banner_tea_stain"),
+			{ slot = "banner", itemId = "banner_tea_stain" }
+		)
+		Expect.equal(LockerBookView.identityEquipRequest("banner", nil).itemId, nil)
+		local worn = { id = "t", name = "T", kind = "title", active = true }
+		local spare = { id = "u", name = "U", kind = "title", active = false }
+		Expect.deepEqual(LockerBookView.identityAction(worn), { label = "Unequip", itemId = nil })
+		Expect.deepEqual(LockerBookView.identityAction(spare), { label = "Equip", itemId = "u" })
+	end,
 }

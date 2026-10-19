@@ -5,8 +5,9 @@
 -- and a part with no data says so instead of inventing one.
 --
 --   keeper   who you are: name, level and XP, Coins, the equipped monster (its live portrait),
---            the monster you have played most. No title line: titles are cosmetics and none is
---            designed yet (Catalog/CosmeticCatalog's default list is empty).
+--            the monster you have played most, and your equipped identity (banner behind the
+--            card, title under the name, nameplate on the name, badge; Meta/ProfileCard.identity,
+--            drawn by UI/Ink/Identity).
 --   record   the Keep record the server keeps: matches, wins, Top 3, pumpkin held; the last
 --            haunts (mode, map, placement, monster) from the match history
 --   candles  Mastery: ten candles per launch monster, and the total
@@ -41,6 +42,15 @@ ProfileBookView.PAGES = table.freeze({
 	pageEntry("candles", "Candles", "candle"),
 })
 
+-- One equipped identity cosmetic as the card drew it: nil when the slot is empty.
+export type IdentityRef = { id: string?, name: string?, style: string? }
+export type KeeperIdentity = {
+	title: IdentityRef?,
+	nameplate: IdentityRef?,
+	banner: IdentityRef?,
+	badge: IdentityRef?,
+}
+
 export type Keeper = {
 	name: string,
 	handle: string?, -- "@username" when it differs from the display name
@@ -54,6 +64,7 @@ export type Keeper = {
 	monsterName: string?,
 	monsterTitle: string?,
 	favorite: string?, -- "Most played: Witch" (from the server's career seconds)
+	identity: KeeperIdentity, -- the equipped title / nameplate / banner / badge (all nil: plain card)
 }
 
 export type Stat = { label: string, value: string }
@@ -137,6 +148,28 @@ local function equipped(state: { [string]: any }): string?
 	return nil
 end
 
+local IDENTITY_SLOTS = { "title", "nameplate", "banner", "badge" }
+
+-- The equipped identity from the server's card (state.profile.card.identity): only well-formed
+-- entries, so a missing or damaged payload is a plain card, never an error.
+function ProfileBookView.identity(card: any): KeeperIdentity
+	local out: { [string]: IdentityRef } = {}
+	local raw = if typeof(card) == "table" then card.identity else nil
+	if typeof(raw) == "table" then
+		for _, slot in IDENTITY_SLOTS do
+			local entry = raw[slot]
+			if typeof(entry) == "table" and typeof(entry.name) == "string" then
+				out[slot] = {
+					id = if typeof(entry.id) == "string" then entry.id else nil,
+					name = entry.name,
+					style = if typeof(entry.style) == "string" then entry.style else nil,
+				}
+			end
+		end
+	end
+	return { title = out.title, nameplate = out.nameplate, banner = out.banner, badge = out.badge }
+end
+
 -- Monsters owned (the Hub's locker roster), counted only for playable catalog monsters, once each,
 -- never above the launch roster.
 function ProfileBookView.ownedCount(state: { [string]: any }?): number
@@ -180,6 +213,7 @@ function ProfileBookView.build(
 			monsterName = if def then def.displayName else nil,
 			monsterTitle = if def then def.title else nil,
 			favorite = if favorite then "Most played: " .. favorite else nil,
+			identity = ProfileBookView.identity(card),
 		}
 	end
 

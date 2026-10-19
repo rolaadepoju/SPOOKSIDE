@@ -187,4 +187,29 @@ return {
 			end
 		end
 	end,
+
+	["the Keeper page carries the equipped identity from the card, plain when absent"] = function()
+		local plain = ProfileBookView.build(hubState(), PLAYER)
+		local keeper = plain.keeper :: ProfileBookView.Keeper
+		Expect.deepEqual(keeper.identity, {})
+
+		local state = hubState()
+		state.profile.card.identity = {
+			title = { id = "title_gravedigger", name = "Gravedigger" },
+			nameplate = { id = "nameplate_moth_wing", name = "Moth Wing", style = "moth_wing" },
+			banner = { id = "banner_tea_stain", name = "Tea Stain", style = "tea_stain" },
+			badge = { id = "badge_paper_moth", name = "Paper Moth", style = "paper_moth" },
+		}
+		local dressed = (ProfileBookView.build(state, PLAYER).keeper :: ProfileBookView.Keeper).identity
+		Expect.equal((dressed.title :: any).name, "Gravedigger")
+		Expect.equal((dressed.nameplate :: any).style, "moth_wing")
+		Expect.equal((dressed.banner :: any).style, "tea_stain")
+		Expect.equal((dressed.badge :: any).id, "badge_paper_moth")
+
+		-- A damaged payload is a plain card, never an error.
+		state.profile.card.identity = { title = "nope", banner = { id = 4 }, badge = 7 }
+		Expect.deepEqual((ProfileBookView.build(state, PLAYER).keeper :: any).identity, {})
+		state.profile.card.identity = "broken"
+		Expect.deepEqual((ProfileBookView.build(state, PLAYER).keeper :: any).identity, {})
+	end,
 }

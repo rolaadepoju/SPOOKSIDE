@@ -36,6 +36,7 @@ local Icons = require(Ink.Icons)
 local Focus = require(Ink.Focus)
 local Motion = require(Ink.Motion)
 local MasteryCandles = require(Ink.MasteryCandles)
+local Identity = require(Ink.Identity)
 
 local ProfileBook = {}
 
@@ -103,6 +104,55 @@ local function tape(parent: GuiObject, rotation: number)
 	strip.ZIndex = 8
 	strip:SetAttribute("TempArt", "tape")
 	strip.Parent = parent
+end
+
+-- The Keeper's identity card (UI/Ink/Identity): the equipped banner is the card, your name sits on
+-- the equipped nameplate, the title under it and the badge in the corner. Any slot left empty draws
+-- its calm default (a plain field, a plain slip), so a half-dressed profile still reads as one card.
+local function identityCard(
+	parent: Instance,
+	keeper: ProfileBookView.Keeper,
+	order: number,
+	readable: (number) -> number
+)
+	local worn = keeper.identity
+	local height = readable(150)
+	local card = Instance.new("Frame")
+	card.Name = "IdentityCard"
+	card.BackgroundTransparency = 1
+	card.Size = UDim2.new(1, -8, 0, height)
+	card.LayoutOrder = order
+	card.Parent = parent
+	local banner = Identity.banner(card, worn.banner, { surface = "paper", name = "Banner" })
+	local front = banner.content
+	local plateH = readable(54)
+	Identity.nameplate(front, keeper.name, worn.nameplate, {
+		surface = "paper",
+		size = UDim2.new(0.76, 0, 0, plateH),
+		position = UDim2.new(0.5, 0, 0, readable(16)),
+		anchor = Vector2.new(0.5, 0),
+		name = "Nameplate",
+		textSize = readable(26),
+	})
+	local title = Identity.title(front, worn.title, "paper", {
+		size = readable(20),
+		name = "Title",
+		box = UDim2.new(0.62, 0, 0, readable(26)),
+		align = Enum.TextXAlignment.Left,
+	})
+	if title then
+		title.Position = UDim2.new(0, readable(14), 1, -readable(40))
+		title.TextColor3 = Identity.textOn(banner.base)
+	end
+	if worn.badge then
+		Identity.badge(front, worn.badge, {
+			surface = "paper",
+			size = readable(52),
+			position = UDim2.new(1, -readable(12), 1, -readable(10)),
+			anchor = Vector2.new(1, 1),
+			name = "Badge",
+		})
+	end
 end
 
 -- Keeper: the photo of your monster on the left, who you are on the right.
@@ -176,17 +226,22 @@ local function keeperPage(halves: Halves, view: ProfileBookView.Book)
 	end
 
 	kicker(halves.right, "This book belongs to", 1, readable)
-	Type.label({
-		parent = halves.right,
-		text = keeper.name,
-		role = Theme.type.screen,
-		size = readable(40),
-		color = Theme.text.onPaper,
-		box = UDim2.new(1, 0, 0, readable(40) + 8),
-		scaled = true,
-		order = 2,
-		name = "Name",
-	})
+	local worn = keeper.identity
+	if worn.banner or worn.nameplate or worn.title or worn.badge then
+		identityCard(halves.right, keeper, 2, readable)
+	else
+		Type.label({
+			parent = halves.right,
+			text = keeper.name,
+			role = Theme.type.screen,
+			size = readable(40),
+			color = Theme.text.onPaper,
+			box = UDim2.new(1, 0, 0, readable(40) + 8),
+			scaled = true,
+			order = 2,
+			name = "Name",
+		})
+	end
 	if keeper.handle then
 		Type.label({
 			parent = halves.right,

@@ -96,6 +96,12 @@ SettingsView.ROWS = table.freeze({
 		step = 0.1,
 	},
 	{
+		key = "ShowOthersFlair",
+		label = "Others' names and titles",
+		kind = "toggle",
+		section = "Display",
+	},
+	{
 		key = "MobileButtonSize",
 		label = "Touch button size",
 		kind = "choice",

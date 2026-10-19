@@ -3,6 +3,7 @@
 -- engine API, wraps it in pcall, and returns the port's explicit `ok`. No decisions are made here.
 -- NOT verified in Studio from the cloud session; see docs/testing/PLATFORM_STUDIO_VERIFICATION.md.
 
+local IdentityFlair = require(script.Parent.Parent.IdentityFlair)
 local PlaceDirectory = require(script.Parent.Parent.PlaceDirectory)
 local Ports = require(script.Parent.Parent.Ports)
 
@@ -223,6 +224,20 @@ function RobloxServices.bodies(): Ports.BodyPort
 			end
 			local ok, played = pcall(CharacterService.playEmote, target, monster, itemId)
 			return ok and played == true
+		end,
+		setFlair = function(
+			userId: number,
+			title: string?,
+			titleStyle: string?,
+			nameplate: string?
+		)
+			local target = player(userId)
+			if target then
+				IdentityFlair.apply(
+					target,
+					{ title = title, titleStyle = titleStyle, nameplate = nameplate }
+				)
+			end
 		end,
 	}
 end

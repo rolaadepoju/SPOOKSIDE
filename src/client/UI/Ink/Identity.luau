@@ -1,0 +1,543 @@
+--!strict
+-- Identity cosmetics in Midnight Paper & Ink: the renderers behind titles, nameplates, banners and
+-- badges / stamps / seals (Catalog/IdentityStyles). The recipe IS the art: every look is built
+-- from Ink/Shapes silhouettes and a few plain Frames tinted from Theme.palette, so none of it
+-- needs an uploaded image (TEMP art in Shapes is replaced by the exported art in one place).
+--
+-- UX/IdentityView is the pure half: it resolves the recipe for a surface into palette keys, shapes
+-- and text. This module only turns those keys into colours and builds the frames.
+--
+--   title(parent, ref, surface)            a line of text (a handwritten margin note when "whisper")
+--   nameplate(parent, displayName, ref?)   the name on a ribbon / slip / plaque / tag with a mark
+--   banner(parent, ref?)                   a patterned field (plain, lanterns, fence, moths, stain,
+--                                          stars, postmarks, twine) for the Profile card
+--   badge(parent, ref?)                    a stamp or seal with a mark device and a short label
+--   preview(parent, kind, ref, ...)        any of the four, for the Locker's live previews
+--
+-- Rules: every recipe works on a "paper" and a "night" surface (the outline is chosen per
+-- surface); a missing or unknown style draws the calm default, never an error; everything is built
+-- once, with a handful of instances and no per-frame work.
+
+local Theme = require(script.Parent.Parent.Theme)
+local Shapes = require(script.Parent.Shapes)
+local Type = require(script.Parent.Type)
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local IdentityView = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX"):WaitForChild("IdentityView")
+)
+
+local Identity = {}
+
+export type Surface = IdentityView.Surface
+export type Ref = IdentityView.Ref
+
+local PALETTE = Theme.palette :: any
+
+-- A palette key as a colour; an unknown key (never shipped: the static check proves them) is ink.
+local function colour(key: string): Color3
+	local value = PALETTE[key]
+	return if typeof(value) == "Color3" then value else Theme.palette.ink
+end
+Identity.colour = colour
+
+-- Readable text on a field: ink on a light field, bone on a dark one.
+function Identity.textOn(key: string): Color3
+	local c = colour(key)
+	local luma = 0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B
+	return if luma > 0.45 then Theme.text.onPaper else Theme.text.onNight
+end
+
+-- A plain tinted frame; `round` makes it an ellipse.
+local function part(
+	parent: Instance,
+	name: string,
+	tint: Color3,
+	size: UDim2,
+	position: UDim2,
+	rotation: number?,
+	round: boolean?,
+	alpha: number?
+): Frame
+	local f = Instance.new("Frame")
+	f.Name = name
+	f.BorderSizePixel = 0
+	f.BackgroundColor3 = tint
+	f.BackgroundTransparency = alpha or 0
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Size = size
+	f.Position = position
+	f.Rotation = rotation or 0
+	if round then
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0.5, 0)
+		c.Parent = f
+	end
+	f.Parent = parent
+	return f
+end
+
+local function ringPart(
+	parent: Instance,
+	name: string,
+	tint: Color3,
+	size: UDim2,
+	position: UDim2,
+	thickness: number,
+	alpha: number?
+): Frame
+	local f = part(parent, name, tint, size, position, 0, true, 1)
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = tint
+	stroke.Thickness = thickness
+	stroke.Transparency = alpha or 0
+	stroke.Parent = f
+	return f
+end
+
+-- A square holder for a mark; marks scale with it.
+local function squareHolder(parent: Instance, name: string, px: number): Frame
+	local holder = Instance.new("Frame")
+	holder.Name = name
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromOffset(px, px)
+	holder.Parent = parent
+	return holder
+end
+
+-- The little devices (IdentityStyles.Flourish): two to four frames each, drawn in `tint`.
+local function drawMark(holder: Frame, kind: string, tint: Color3)
+	local scale = UDim2.fromScale
+	if kind == "star" then
+		part(holder, "BarA", tint, scale(0.16, 0.95), scale(0.5, 0.5), 0)
+		part(holder, "BarB", tint, scale(0.95, 0.16), scale(0.5, 0.5), 0)
+		part(holder, "Core", tint, scale(0.4, 0.4), scale(0.5, 0.5), 45)
+	elseif kind == "stitch" then
+		for i = 0, 2 do
+			part(holder, "Dash", tint, scale(0.24, 0.12), scale(0.16 + i * 0.34, 0.5), 0)
+		end
+	elseif kind == "candle" then
+		part(holder, "Wax", tint, scale(0.3, 0.52), scale(0.5, 0.68), 0)
+		part(holder, "Flame", tint, scale(0.22, 0.34), scale(0.5, 0.26), 0, true)
+	elseif kind == "key" then
+		ringPart(holder, "Bow", tint, scale(0.4, 0.4), scale(0.28, 0.5), 2)
+		part(holder, "Shaft", tint, scale(0.52, 0.12), scale(0.62, 0.5), 0)
+		part(holder, "Tooth", tint, scale(0.1, 0.26), scale(0.82, 0.62), 0)
+	elseif kind == "seed" then
+		part(holder, "Seed", tint, scale(0.5, 0.84), scale(0.5, 0.5), 28, true)
+		part(holder, "Vein", tint, scale(0.07, 0.4), scale(0.5, 0.5), 28, false, 0.5)
+	elseif kind == "leaf" then
+		part(holder, "Blade", tint, scale(0.7, 0.4), scale(0.52, 0.46), -30, true)
+		part(holder, "Stem", tint, scale(0.4, 0.09), scale(0.3, 0.74), 30)
+	elseif kind == "moth" then
+		part(holder, "WingL", tint, scale(0.42, 0.62), scale(0.28, 0.46), -28, true)
+		part(holder, "WingR", tint, scale(0.42, 0.62), scale(0.72, 0.46), 28, true)
+		part(holder, "Body", tint, scale(0.1, 0.62), scale(0.5, 0.52), 0, true)
+	end
+end
+
+-- A mark of `px` on its own (for previews and tests).
+function Identity.mark(parent: Instance, kind: string, px: number, tint: Color3): Frame
+	local holder = squareHolder(parent, "Mark_" .. kind, px)
+	drawMark(holder, kind, tint)
+	return holder
+end
+
+-- Title ----------------------------------------------------------------------------------------
+
+export type TextOptions = {
+	size: number?,
+	align: Enum.TextXAlignment?,
+	order: number?,
+	name: string?,
+	box: UDim2?,
+	secondary: boolean?, -- the quieter ink (a line under a name)
+	shadow: boolean?, -- text over the 3D world (overhead plates): the HUD text shadow
+}
+
+-- The equipped title as a line of text; nil when nothing is equipped. "whisper" titles take the
+-- handwritten margin-note face, the rest the companion face.
+function Identity.title(parent: Instance, ref: Ref?, surface: Surface, o: TextOptions?): TextLabel?
+	local opts = (o or {}) :: TextOptions
+	local view = IdentityView.title(ref, surface, opts.secondary)
+	if view == nil then
+		return nil
+	end
+	local role = if view.italic then Theme.type.note else Theme.type.caption
+	return Type.label({
+		parent = parent,
+		text = view.text,
+		role = role,
+		size = opts.size,
+		color = colour(view.ink),
+		align = opts.align,
+		order = opts.order,
+		name = opts.name or "Title",
+		box = opts.box,
+		scaled = opts.box ~= nil,
+		shadow = opts.shadow,
+	})
+end
+
+-- Nameplate ------------------------------------------------------------------------------------
+
+export type NameplateOptions = {
+	surface: Surface?,
+	size: UDim2?,
+	position: UDim2?,
+	anchor: Vector2?,
+	order: number?,
+	name: string?,
+	textSize: number?,
+	flat: boolean?, -- one rounded frame instead of a Shapes silhouette (overhead plates)
+}
+
+local SHAPE_KIND: { [string]: Shapes.Kind } = {
+	ribbon = "ribbon",
+	slip = "slip",
+	plaque = "plaque",
+	tag = "tag",
+}
+
+-- `displayName` on the equipped nameplate (the calm default plate without one). Returns the
+-- holder; the name label is its descendant "Name".
+function Identity.nameplate(
+	parent: Instance,
+	displayName: string,
+	ref: Ref?,
+	o: NameplateOptions?
+): Frame
+	local opts = (o or {}) :: NameplateOptions
+	local surface: Surface = opts.surface or "night"
+	local view = IdentityView.nameplate(IdentityView.styleOf(ref), surface)
+	local size = opts.size or UDim2.fromOffset(260, 48)
+	local face = colour(view.face)
+	local ink = colour(view.ink)
+	local edge = colour(view.edge)
+
+	local holder: Frame
+	local content: Instance
+	if opts.flat then
+		local f = Instance.new("Frame")
+		f.Name = opts.name or "Nameplate"
+		f.BackgroundColor3 = face
+		f.BorderSizePixel = 0
+		f.Size = size
+		f.Position = opts.position or UDim2.new()
+		f.AnchorPoint = opts.anchor or Vector2.zero
+		f.LayoutOrder = opts.order or 0
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 8)
+		corner.Parent = f
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = edge
+		stroke.Thickness = 2
+		stroke.Parent = f
+		f.Parent = parent
+		holder = f
+		content = f
+	else
+		local shape = Shapes.new({
+			kind = SHAPE_KIND[view.shape] or "slip",
+			material = "paper",
+			parent = parent,
+			size = size,
+			position = opts.position,
+			anchor = opts.anchor,
+			name = opts.name or "Nameplate",
+			plate = if surface == "night" then "night" else "s",
+			padding = 6,
+			order = opts.order,
+		})
+		shape.setFill(face, 0)
+		shape.setEdge(edge, 2)
+		holder = shape.holder
+		content = shape.content
+	end
+
+	local height = size.Y.Offset
+	local markPx = if height > 0 then math.max(14, math.floor(height * 0.5)) else 20
+	local hasMark = view.flourish ~= "none"
+	if hasMark then
+		local mark = squareHolder(content, "Mark", markPx)
+		mark.AnchorPoint = Vector2.new(0, 0.5)
+		mark.Position = UDim2.new(0, 6, 0.5, 0)
+		drawMark(mark, view.flourish, ink)
+	end
+	local inset = if hasMark then markPx + 12 else 8
+	Type.label({
+		parent = content,
+		text = displayName,
+		role = Theme.type.score, -- the companion face, never upper-cased: a name is shown as written
+		size = opts.textSize or 20,
+		color = ink,
+		align = Enum.TextXAlignment.Center,
+		box = UDim2.new(1, -(inset + 8), 1, 0),
+		position = UDim2.fromOffset(inset, 0),
+		scaled = true,
+		name = "Name",
+	})
+	return holder
+end
+
+-- Banner ----------------------------------------------------------------------------------------
+
+export type BannerOptions = {
+	surface: Surface?,
+	size: UDim2?,
+	position: UDim2?,
+	anchor: Vector2?,
+	order: number?,
+	name: string?,
+	zIndex: number?,
+}
+
+export type BannerResult = {
+	holder: Frame,
+	content: Frame, -- foreground goes here, over the pattern
+	base: string, -- the field's palette key (for readable text: Identity.textOn)
+}
+
+-- Patterns in fractions of the banner, kept to the edges so the name stays clear.
+local function drawPattern(content: Frame, pattern: string, tint: Color3)
+	local scale = UDim2.fromScale
+	if pattern == "lanterns" then
+		part(content, "String", tint, scale(1, 0), scale(0.5, 0.1), 0, false, 0.2).Size =
+			UDim2.new(1, 0, 0, 2)
+		for i = 0, 4 do
+			local lantern = part(
+				content,
+				"Lantern",
+				tint,
+				scale(0.5, 0.26),
+				scale(0.1 + i * 0.2, 0.26 + (i % 2) * 0.05),
+				0,
+				true,
+				0.1
+			)
+			local ar = Instance.new("UIAspectRatioConstraint")
+			ar.AspectRatio = 0.7
+			ar.DominantAxis = Enum.DominantAxis.Height
+			ar.Parent = lantern
+		end
+	elseif pattern == "fence" then
+		part(content, "Rail", tint, scale(1, 0.07), scale(0.5, 0.82), 0, false, 0.3)
+		for i = 0, 7 do
+			local tall = 0.34 + ((i * 5) % 3) * 0.06
+			part(
+				content,
+				"Picket",
+				tint,
+				scale(0.07, tall),
+				scale(0.06 + i * 0.125, 1 - tall / 2),
+				((i % 3) - 1) * 2.5,
+				false,
+				0.25
+			)
+		end
+	elseif pattern == "moths" then
+		for i, at in { Vector2.new(0.12, 0.3), Vector2.new(0.86, 0.68), Vector2.new(0.64, 0.2) } do
+			local holder = Instance.new("Frame")
+			holder.Name = "Moth"
+			holder.BackgroundTransparency = 1
+			holder.AnchorPoint = Vector2.new(0.5, 0.5)
+			holder.Position = scale(at.X, at.Y)
+			holder.Size = scale(0.5, 0.4)
+			holder.Rotation = (i - 2) * 14
+			holder.Parent = content
+			local ar = Instance.new("UIAspectRatioConstraint")
+			ar.AspectRatio = 1
+			ar.DominantAxis = Enum.DominantAxis.Height
+			ar.Parent = holder
+			drawMark(holder, "moth", tint)
+		end
+	elseif pattern == "stain" then
+		ringPart(content, "StainA", tint, scale(0.5, 1.1), scale(0.82, 0.62), 3, 0.55)
+		ringPart(content, "StainB", tint, scale(0.34, 0.76), scale(0.82, 0.62), 2, 0.7)
+		part(content, "Drop", tint, scale(0.1, 0.22), scale(0.2, 0.78), 0, true, 0.6)
+	elseif pattern == "stars" then
+		for _, at in
+			{
+				Vector2.new(0.08, 0.2),
+				Vector2.new(0.3, 0.78),
+				Vector2.new(0.62, 0.16),
+				Vector2.new(0.84, 0.7),
+				Vector2.new(0.95, 0.2),
+			}
+		do
+			local holder = Instance.new("Frame")
+			holder.Name = "Star"
+			holder.BackgroundTransparency = 1
+			holder.AnchorPoint = Vector2.new(0.5, 0.5)
+			holder.Position = scale(at.X, at.Y)
+			holder.Size = scale(0.3, 0.18)
+			holder.Parent = content
+			local ar = Instance.new("UIAspectRatioConstraint")
+			ar.AspectRatio = 1
+			ar.DominantAxis = Enum.DominantAxis.Height
+			ar.Parent = holder
+			drawMark(holder, "star", tint)
+		end
+	elseif pattern == "postmarks" then
+		for i, at in { Vector2.new(0.16, 0.5), Vector2.new(0.84, 0.5) } do
+			local ring =
+				ringPart(content, "Postmark", tint, scale(0.5, 0.78), scale(at.X, at.Y), 2, 0.4)
+			local ar = Instance.new("UIAspectRatioConstraint")
+			ar.AspectRatio = 1
+			ar.DominantAxis = Enum.DominantAxis.Height
+			ar.Parent = ring
+			for line = 0, 2 do
+				local wave = part(
+					content,
+					"Cancel",
+					tint,
+					scale(0.1, 0.05),
+					scale(at.X + (if i == 1 then 0.17 else -0.17), 0.36 + line * 0.14),
+					0,
+					false,
+					0.45
+				)
+				wave.Size = UDim2.new(0.1, 0, 0, 2)
+			end
+		end
+	elseif pattern == "twine" then
+		part(content, "StrandA", tint, UDim2.new(1.2, 0, 0, 3), scale(0.5, 0.5), 7, false, 0.3)
+		part(content, "StrandB", tint, UDim2.new(1.2, 0, 0, 3), scale(0.5, 0.5), -7, false, 0.3)
+		part(content, "Knot", tint, scale(0.06, 0.18), scale(0.5, 0.5), 0, true, 0.1)
+	end
+end
+
+-- The equipped banner (the calm default field without one). Put foreground in `content`.
+function Identity.banner(parent: Instance, ref: Ref?, o: BannerOptions?): BannerResult
+	local opts = (o or {}) :: BannerOptions
+	local surface: Surface = opts.surface or "night"
+	local view = IdentityView.banner(IdentityView.styleOf(ref), surface)
+	local shape = Shapes.new({
+		kind = "panel",
+		material = "paper",
+		parent = parent,
+		size = opts.size or UDim2.fromScale(1, 1),
+		position = opts.position,
+		anchor = opts.anchor,
+		name = opts.name or "Banner",
+		plate = if surface == "night" then "night" else "s",
+		order = opts.order,
+		zIndex = opts.zIndex,
+	})
+	shape.setFill(colour(view.base), 0)
+	shape.setEdge(colour(view.edge), 3)
+	shape.content.ClipsDescendants = true
+	local pattern = Instance.new("Frame")
+	pattern.Name = "Pattern"
+	pattern.BackgroundTransparency = 1
+	pattern.Size = UDim2.fromScale(1, 1)
+	pattern.Parent = shape.content
+	drawPattern(pattern, view.pattern, colour(view.accent))
+	local foreground = Instance.new("Frame")
+	foreground.Name = "Foreground"
+	foreground.BackgroundTransparency = 1
+	foreground.Size = UDim2.fromScale(1, 1)
+	foreground.ZIndex = 3
+	foreground.Parent = shape.content
+	return { holder = shape.holder, content = foreground, base = view.base }
+end
+
+-- Badge -----------------------------------------------------------------------------------------
+
+export type BadgeOptions = {
+	surface: Surface?,
+	size: number?, -- the badge's side in pixels (default 64)
+	position: UDim2?,
+	anchor: Vector2?,
+	order: number?,
+	name: string?,
+}
+
+-- A stamp (squared, hand-cut) or a seal (round) with its mark and, for Mastery, a short label.
+function Identity.badge(parent: Instance, ref: Ref?, o: BadgeOptions?): Frame
+	local opts = (o or {}) :: BadgeOptions
+	local surface: Surface = opts.surface or "night"
+	local view = IdentityView.badge(IdentityView.styleOf(ref), surface)
+	local px = opts.size or 64
+	local shape = Shapes.new({
+		kind = if view.shape == "seal" then "seal" else "stamp",
+		material = "paper",
+		parent = parent,
+		size = UDim2.fromOffset(px, px),
+		position = opts.position,
+		anchor = opts.anchor,
+		name = opts.name or "Badge",
+		plate = if surface == "night" then "night" else "s",
+		order = opts.order,
+	})
+	shape.setFill(colour(view.face), 0)
+	shape.setEdge(colour(view.edge), 2)
+	local ink = colour(view.ink)
+	local hasLabel = view.label ~= ""
+	local markPx = math.floor(px * (if hasLabel then 0.4 else 0.56))
+	local mark = squareHolder(shape.content, "Mark", markPx)
+	mark.AnchorPoint = Vector2.new(0.5, 0.5)
+	mark.Position = UDim2.fromScale(0.5, if hasLabel then 0.34 else 0.5)
+	drawMark(mark, view.mark, ink)
+	if hasLabel then
+		Type.label({
+			parent = shape.content,
+			text = view.label,
+			role = Theme.type.stamp,
+			size = math.max(11, math.floor(px * 0.24)),
+			color = ink,
+			align = Enum.TextXAlignment.Center,
+			box = UDim2.fromScale(1, 0.34),
+			position = UDim2.fromScale(0, 0.58),
+			scaled = true,
+			name = "Label",
+		})
+	end
+	return shape.holder
+end
+
+-- Preview -----------------------------------------------------------------------------------------
+
+export type PreviewKind = "title" | "nameplate" | "banner" | "badge"
+
+-- A live preview of an item of `kind` (the Locker rows): a title as its text, a nameplate on a
+-- sample name, a banner as a short field, a badge as itself. Returns the built GuiObject.
+function Identity.preview(
+	parent: Instance,
+	kind: string,
+	ref: Ref?,
+	surface: Surface,
+	sampleName: string?,
+	order: number?,
+	width: number?
+): GuiObject?
+	local w = math.clamp(width or 190, 80, 190)
+	if kind == "title" then
+		return Identity.title(parent, ref, surface, { order = order, name = "Preview", size = 20 })
+	elseif kind == "nameplate" then
+		return Identity.nameplate(parent, sampleName or "Keeper", ref, {
+			surface = surface,
+			size = UDim2.fromOffset(w, 44),
+			order = order,
+			name = "Preview",
+			textSize = 18,
+		})
+	elseif kind == "banner" then
+		return Identity.banner(parent, ref, {
+			surface = surface,
+			size = UDim2.fromOffset(w, 56),
+			order = order,
+			name = "Preview",
+		}).holder
+	elseif kind == "badge" then
+		return Identity.badge(parent, ref, {
+			surface = surface,
+			size = 56,
+			order = order,
+			name = "Preview",
+		})
+	end
+	return nil
+end
+
+return table.freeze(Identity)

@@ -22,6 +22,7 @@ local MonsterMastery = require(game:GetService("ReplicatedStorage").Shared.Meta.
 local EventCatalog = require(game:GetService("ReplicatedStorage").Shared.LiveOps.EventCatalog)
 local RewardModifiers = require(game:GetService("ReplicatedStorage").Shared.LiveOps.RewardModifiers)
 local DataStoreRecordStore = require(Server.Profile.Roblox.DataStoreRecordStore)
+local IdentityFlair = require(Server.Platform.IdentityFlair)
 local PlaceConfig = require(Server.Platform.Roblox.PlaceConfig)
 local PlaceDirectory = require(Server.Platform.PlaceDirectory)
 local PlatformSystem = require(Server.Systems.PlatformSystem)
@@ -166,6 +167,8 @@ local function loadFor(player: Player)
 			PlayerData.set(player, "Settings", profile.Settings)
 			-- Their own Mastery candles (Monster Select, Locker): read-only display data.
 			PlayerData.set(player, MonsterMastery.DATA_NAME, MonsterMastery.snapshot(profile))
+			-- The overhead plate other players see (equipped, owned title and nameplate only).
+			IdentityFlair.apply(player, IdentityFlair.values(profile))
 		end
 		player:SetAttribute("SpkProfileReady", true)
 	end

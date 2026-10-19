@@ -30,6 +30,7 @@
 //  19. No pay-to-win: gameplay, rank, Mastery and matchmaking modules never read a purchase source.
 //  20. The INACTIVE CONTRACT: hidden, covered or closing UI takes no input (one Controls.onActivated,
 //      panels inert from the first frame of their close, modals registered with UI/Ink/InputGate).
+//  21. Identity cosmetics: palette keys exist in Theme, nameplate / Mastery label contrast, an event-driven overhead plate.
 //
 // Usage: node tools/tests/ui-static-checks.mjs
 
@@ -147,7 +148,8 @@ for (const name of DENSE) {
 		problems.push("src/shared/Gameplay/KeepThePumpkinRules.luau: no score-threshold winner");
 	}
 	const service = code(read("src/server/Match/MatchService.luau"));
-	if (!/scoreTargetReached = false/.test(service) || /"ScoreTarget"/.test(service)) {
+	// Keep reports false; only a Capture round (its own rules end it) may report true.
+	if (!/scoreTargetReached = (false|isCapture())/.test(service) || /"ScoreTarget"/.test(service)) {
 		problems.push("src/server/Match/MatchService.luau: Keep must report no score target and publish none");
 	}
 	for (const { rel, source } of client) {
@@ -881,6 +883,60 @@ for (const name of DENSE) {
 	}
 	const ticket = find("Screens/Hub/GateTicket.luau");
 	if (ticket && !/Controls\.onActivated\(hit, onPress\)/.test(strip(ticket.source))) fail(ticket.rel, "PLAY must fire through Controls.onActivated");
+}
+
+// 21. Identity cosmetics (Catalog/IdentityStyles drawn by UI/Ink/Identity and the overhead plate):
+//     every palette key a recipe or renderer default names exists in Theme.palette, nameplate text
+//     and Mastery badge labels read on their own face, and the overhead plate is event-driven.
+{
+	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+	const find = (suffix) => files.find((f) => f.rel.endsWith(suffix));
+	const theme =readFileSync(join(ui, "Theme.luau"), "utf8");
+	const palette = new Map();
+	for (const m of theme.matchAll(/^\s+(\w+) = hex\("(#[0-9A-Fa-f]{6})"\)/gm)) palette.set(m[1], m[2]);
+	const luminance = (hex) => {
+		const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+		return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+	};
+	const contrast = (a, b) => {
+		const [hi, lo] = [luminance(palette.get(a)), luminance(palette.get(b))].sort((x, y) => y - x);
+		return (hi + 0.05) / (lo + 0.05);
+	};
+	const stylesRel = "src/shared/Catalog/IdentityStyles.luau";
+	const viewRel = "src/shared/UX/IdentityView.luau";
+	const styles = strip(readFileSync(join(root, stylesRel), "utf8"));
+	const view = strip(readFileSync(join(root, viewRel), "utf8"));
+	for (const [rel, code] of [[stylesRel, styles], [viewRel, view]]) {
+		for (const m of code.matchAll(/\b(?:face|ink|base|accent|paper|night|gilt)\s*=\s*"(\w+)"/g)) {
+			if (!palette.has(m[1])) fail(rel, `palette key "${m[1]}" is not in Theme.palette`);
+		}
+	}
+	// Text on a nameplate face, and the label of a Mastery badge, must be readable (WCAG AA text).
+	for (const m of styles.matchAll(/^\s*(\w+) = \{ shape = "(\w+)", face = "(\w+)", ink = "(\w+)", flourish/gm)) {
+		if (contrast(m[3], m[4]) < 4.5) fail(stylesRel, `nameplate ${m[1]}: ${m[4]} on ${m[3]} is ${contrast(m[3], m[4]).toFixed(2)}:1 (needs 4.5:1)`);
+	}
+	for (const m of styles.matchAll(/\{ shape = "(\w+)", face = "(\w+)", ink = "(\w+)", mark = "candle", label = initials \}/g)) {
+		if (contrast(m[2], m[3]) < 4.5) fail(stylesRel, `mastery ${m[1]} label: ${m[3]} on ${m[2]} is ${contrast(m[2], m[3]).toFixed(2)}:1 (needs 4.5:1)`);
+	}
+	const identityInk = find("UI/Ink/Identity.luau");
+	if (!identityInk) fail("src/client/UI/Ink/Identity.luau", "missing: the identity renderers");
+	const controllerRel = "src/client/Controllers/NameplateController.luau";
+	const controllerPath = join(root, controllerRel);
+	if (!existsSync(controllerPath)) fail(controllerRel, "missing: the overhead nameplate controller");
+	else {
+		const code = strip(readFileSync(controllerPath, "utf8"));
+		if (/RenderStepped|Heartbeat|PreRender|PostSimulation|BindToRenderStep|Stepped|while\s+true|task\.wait\(/.test(code)) {
+			fail(controllerRel, "the overhead plate is event-driven: no per-frame or polling work");
+		}
+		if (!/"Match"/.test(code)) fail(controllerRel, "the overhead plate must stay off Match places");
+		if (!/OVERHEAD_MAX/.test(code) || !/MaxDistance\s*=\s*IdentityView\.OVERHEAD_DISTANCE/.test(code)) {
+			fail(controllerRel, "plates are capped (OVERHEAD_MAX) and distance-culled (MaxDistance)");
+		}
+		if (!/ShowOthersFlair/.test(code)) fail(controllerRel, "the plate must honour the ShowOthersFlair setting");
+	}
+	if (identityInk && /RenderStepped|Heartbeat|PreRender|Stepped|while\s+true|task\.wait\(/.test(strip(identityInk.source))) {
+		fail(identityInk.rel, "identity renderers build once: no per-frame or polling work");
+	}
 }
 
 if (problems.length > 0) {

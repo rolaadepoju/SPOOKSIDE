@@ -11,6 +11,11 @@
 --   emotes
 --       the four emote slots (the equipped emote, or "Empty") and the owned emotes not worn yet
 --
+--   identity (title, nameplate, banner, badge)
+--       the profile slots (Store.ProfileEquipped, not per monster): what you own of each, with a
+--       live preview of every item, EQUIP / UNEQUIP through the same `store.equip` request (no
+--       monster), and an empty slot that points at the Shop's identity shelves
+--
 -- Pure and headless-tested.
 
 local MonsterCatalog = require(script.Parent.Parent.Catalog.MonsterCatalog)
@@ -182,6 +187,122 @@ function LockerBookView.build(catalog: any, monsterId: string): Cosmetics?
 			note = if #owned == 0 then LockerBookView.NONE_OWNED else nil,
 		},
 	}
+end
+
+-- Profile identity -----------------------------------------------------------------------------
+
+export type IdentityItem = {
+	id: string,
+	name: string,
+	kind: string,
+	style: string?, -- IdentityStyles key (previewRef "style:<key>"), nil for a plain title
+	active: boolean,
+}
+
+export type IdentityRow = {
+	slot: string, -- the profile slot (= the item kind)
+	label: string,
+	current: string, -- the name of what is worn ("None" when the slot is empty)
+	currentId: string?,
+	items: { IdentityItem }, -- owned and finished, by name
+	note: string?, -- said when the player owns none of this kind
+}
+
+export type Identity = {
+	rows: { IdentityRow },
+	any: boolean, -- owns at least one identity item
+	emptyLine: string?, -- the empty state when nothing is owned
+	shopLine: string, -- where to get more
+}
+
+LockerBookView.IDENTITY_SLOTS = table.freeze({
+	{ slot = "title", label = "Title" },
+	{ slot = "nameplate", label = "Nameplate" },
+	{ slot = "banner", label = "Banner" },
+	{ slot = "badge", label = "Badge" },
+})
+LockerBookView.NONE_WORN = "None"
+LockerBookView.IDENTITY_EMPTY =
+	"Nothing to wear on your profile yet. Titles, nameplates, banners and badges wait in the Shop."
+LockerBookView.IDENTITY_SHOP_LINE = "More titles, nameplates, banners and badges are in the Shop."
+
+local function styleOf(item: any): string?
+	local ref = item.previewRef
+	if typeof(ref) ~= "string" then
+		return nil
+	end
+	return string.match(ref, "^style:([%w_]+)$")
+end
+
+-- The identity wardrobe from a `store.catalog` answer (items + profileEquipped), or nil while the
+-- catalog has not arrived. Only items the player OWNS and that are finished are listed; the server
+-- re-checks ownership on equip.
+function LockerBookView.identity(catalog: any): Identity?
+	if typeof(catalog) ~= "table" or typeof(catalog.items) ~= "table" then
+		return nil
+	end
+	local worn = if typeof(catalog.profileEquipped) == "table" then catalog.profileEquipped else {}
+	local rows: { IdentityRow } = {}
+	local any = false
+	for _, spec in LockerBookView.IDENTITY_SLOTS do
+		local items: { IdentityItem } = {}
+		local current, currentId = LockerBookView.NONE_WORN, nil
+		for _, item in catalog.items do
+			if
+				typeof(item) == "table"
+				and item.kind == spec.slot
+				and item.owned == true
+				and item.finished ~= false
+				and typeof(item.id) == "string"
+			then
+				local active = worn[spec.slot] == item.id
+				if active then
+					current, currentId = nameOf(item), item.id
+				end
+				table.insert(items, {
+					id = item.id,
+					name = nameOf(item),
+					kind = spec.slot,
+					style = styleOf(item),
+					active = active,
+				})
+			end
+		end
+		table.sort(items, function(a, b)
+			return a.name < b.name
+		end)
+		any = any or #items > 0
+		table.insert(rows, {
+			slot = spec.slot,
+			label = spec.label,
+			current = current,
+			currentId = currentId,
+			items = items,
+			note = if #items == 0 then LockerBookView.NONE_OWNED else nil,
+		})
+	end
+	return {
+		rows = rows,
+		any = any,
+		emptyLine = if any then nil else LockerBookView.IDENTITY_EMPTY,
+		shopLine = LockerBookView.IDENTITY_SHOP_LINE,
+	}
+end
+
+export type IdentityEquipRequest = { slot: string, itemId: string? }
+
+-- The `store.equip` payload for a profile slot: no monster (the server ignores it for profile
+-- slots). A nil item clears the slot (UNEQUIP).
+function LockerBookView.identityEquipRequest(slot: string, itemId: string?): IdentityEquipRequest
+	return { slot = slot, itemId = itemId }
+end
+
+-- EQUIP or UNEQUIP for an item: unequip when it is the worn one.
+function LockerBookView.identityAction(item: IdentityItem): { label: string, itemId: string? }
+	if item.active then
+		return { label = "Unequip", itemId = nil }
+	end
+	return { label = "Equip", itemId = item.id }
 end
 
 export type EquipRequest = { slot: string, itemId: string?, monsterId: string }

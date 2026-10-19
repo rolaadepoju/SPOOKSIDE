@@ -23,9 +23,15 @@
 -- round the Locker is read-only for the loadout (the server refuses an equip: no hot-swap). Each
 -- monster has one attack (its starter attack); no paid power, ever.
 --
+-- Under the wardrobe sits the profile identity shelf (UX/LockerBookView.identity): the titles,
+-- nameplates, banners and badges you own, each with a live preview drawn by UI/Ink/Identity and an
+-- EQUIP / UNEQUIP button (the same `store.equip`, no monster: the profile slots are yours, not a
+-- monster's). It is not part of a round's loadout. An empty shelf points at the Shop.
+--
 -- Books (Screens/Hub/Books) owns the sheet, the close seal and the one-book rule; it passes itself
 -- in as `Host`.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -45,6 +51,7 @@ local Ink = UI:WaitForChild("Ink")
 local Shapes = require(Ink.Shapes)
 local Controls = require(Ink.Controls)
 local Pieces = require(Ink.Pieces)
+local Identity = require(Ink.Identity)
 local Type = require(Ink.Type)
 local Focus = require(Ink.Focus)
 local HeroPreviewPresenter = require(
@@ -618,6 +625,203 @@ function LockerBook.open(host: Host, previewId: string?)
 		end
 	end
 
+	-- The profile identity shelf: title, nameplate, banner, badge (independent of the monster) --------
+	local identityBook = Instance.new("Frame")
+	identityBook.Name = "IdentityShelf"
+	identityBook.BackgroundTransparency = 1
+	identityBook.AutomaticSize = Enum.AutomaticSize.Y
+	identityBook.Size = UDim2.new(1, -8, 0, 0)
+	identityBook.LayoutOrder = 4
+	identityBook.Parent = body
+	local identityList = Pieces.list(identityBook, 8, false)
+	identityList.VerticalAlignment = Enum.VerticalAlignment.Top
+	local renderIdentity: () -> ()
+
+	local function equipIdentity(slot: string, itemId: string?, label: string)
+		if equipping then
+			return
+		end
+		equipping = true
+		local result =
+			Session.request("store.equip", LockerBookView.identityEquipRequest(slot, itemId))
+		if not alive then
+			return
+		end
+		if result.ok then
+			local fresh = Session.request("store.catalog", {})
+			if not alive then
+				return
+			end
+			if fresh.ok and typeof(fresh.data) == "table" then
+				catalog = fresh.data
+			end
+			equipping = false
+			Pieces.toast(
+				host.root,
+				"success",
+				if itemId then label .. " equipped" else label .. " removed"
+			)
+			renderIdentity()
+		else
+			equipping = false
+			Pieces.toast(host.root, "error", SliceViews.errorText(result.code))
+		end
+	end
+
+	function renderIdentity()
+		for _, child in identityBook:GetChildren() do
+			if not child:IsA("UIListLayout") then
+				child:Destroy()
+			end
+		end
+		local shelf = LockerBookView.identity(catalog)
+		Type.label({
+			parent = identityBook,
+			text = "Profile · Title, nameplate, banner, badge",
+			role = Theme.type.kicker,
+			color = Theme.text.onNightSecondary,
+			box = UDim2.new(1, 0, 0, 18),
+			order = 0,
+			name = "Kicker",
+		})
+		if not shelf then
+			Type.label({
+				parent = identityBook,
+				text = if catalogState == "loading"
+					then "Opening your profile shelf..."
+					else "Your profile shelf is not available right now.",
+				role = Theme.type.caption,
+				color = Theme.text.onNightSecondary,
+				box = UDim2.new(1, 0, 0, 20),
+				order = 1,
+				name = "ShelfNote",
+			})
+			return
+		end
+		if not shelf.any then
+			Type.label({
+				parent = identityBook,
+				text = shelf.emptyLine or "",
+				role = Theme.type.caption,
+				color = Theme.text.onNightSecondary,
+				wrap = true,
+				box = UDim2.new(1, 0, 0, 20),
+				order = 1,
+				name = "ShelfEmpty",
+			})
+			Controls.button({
+				parent = identityBook,
+				text = "Open the Shop",
+				style = "paper",
+				small = true,
+				size = UDim2.fromOffset(240, 48),
+				order = 2,
+				name = "ShelfShopDoor",
+				onClick = function()
+					host.open("store", nil)
+				end,
+			})
+			return
+		end
+		local cardW = math.clamp(contentW - 8, 150, 212)
+		for index, row in shelf.rows do
+			local head = Instance.new("Frame")
+			head.Name = "Identity_" .. row.slot
+			head.BackgroundTransparency = 1
+			head.AutomaticSize = Enum.AutomaticSize.Y
+			head.Size = UDim2.fromScale(1, 0)
+			head.LayoutOrder = index
+			head.Parent = identityBook
+			Pieces.list(head, 6, false).VerticalAlignment = Enum.VerticalAlignment.Top
+			Type.label({
+				parent = head,
+				text = row.label .. " · " .. row.current .. (if row.note
+					then "   (" .. row.note .. ")"
+					else ""),
+				role = Theme.type.caption,
+				size = 16,
+				color = Theme.text.onNight,
+				box = UDim2.new(1, 0, 0, 20),
+				order = 1,
+				name = "Label",
+			})
+			local cards = chipRow(head, 2, "Items")
+			for cardIndex, item in row.items do
+				local card = Shapes.new({
+					kind = "slip",
+					material = "nightRaised",
+					parent = cards,
+					size = UDim2.fromOffset(cardW, 160),
+					name = "Item_" .. item.id,
+					plate = "night",
+					padding = 8,
+					order = cardIndex,
+				})
+				if item.active then
+					card.setEdge(Theme.state.selected, 3)
+				end
+				local stack = Pieces.list(card.content, 4, false)
+				stack.HorizontalAlignment = Enum.HorizontalAlignment.Center
+				stack.VerticalAlignment = Enum.VerticalAlignment.Top
+				local previewBox = Instance.new("Frame")
+				previewBox.Name = "Preview"
+				previewBox.BackgroundTransparency = 1
+				previewBox.Size = UDim2.new(1, 0, 0, 62)
+				previewBox.LayoutOrder = 1
+				previewBox.Parent = card.content
+				local center = Instance.new("UIListLayout")
+				center.HorizontalAlignment = Enum.HorizontalAlignment.Center
+				center.VerticalAlignment = Enum.VerticalAlignment.Center
+				center.Parent = previewBox
+				Identity.preview(
+					previewBox,
+					item.kind,
+					{ id = item.id, name = item.name, style = item.style },
+					"night",
+					Players.LocalPlayer.DisplayName,
+					nil,
+					cardW - 20
+				)
+				Type.label({
+					parent = card.content,
+					text = item.name,
+					role = Theme.type.caption,
+					size = 15,
+					color = if item.active then Theme.state.selected else Theme.text.onNight,
+					align = Enum.TextXAlignment.Center,
+					box = UDim2.new(1, 0, 0, 20),
+					scaled = true,
+					order = 2,
+					name = "Name",
+				})
+				local choice = LockerBookView.identityAction(item)
+				Controls.button({
+					parent = card.content,
+					text = choice.label,
+					style = if item.active then "paper" else "candle",
+					small = true,
+					size = UDim2.new(1, 0, 0, 44),
+					order = 3,
+					name = "Action_" .. item.id,
+					onClick = function()
+						task.spawn(equipIdentity, row.slot, choice.itemId, item.name)
+					end,
+				})
+			end
+		end
+		Type.label({
+			parent = identityBook,
+			text = shelf.shopLine,
+			role = Theme.type.caption,
+			size = 15,
+			color = Theme.text.onNightSecondary,
+			wrap = true,
+			box = UDim2.new(1, 0, 0, 18),
+			order = 99,
+			name = "ShopLine",
+		})
+	end
+
 	-- The hero ---------------------------------------------------------------------------------------
 	local heroKey: string? = nil
 	local function showHero()
@@ -702,6 +906,7 @@ function LockerBook.open(host: Host, previewId: string?)
 
 	showHero()
 	renderWardrobe()
+	renderIdentity()
 	task.defer(function()
 		if alive then
 			strip.update(entries())
@@ -759,6 +964,7 @@ function LockerBook.open(host: Host, previewId: string?)
 		heroKey = nil
 		showHero()
 		renderWardrobe()
+		renderIdentity()
 	end)
 
 	holder.Destroying:Connect(function()

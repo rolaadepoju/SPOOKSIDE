@@ -23,6 +23,7 @@ export type Settings = {
 	AmbienceVolume: number,
 	UiVolume: number,
 	ReducedMotion: boolean, -- UI motion (stamps, slides, pulses); camera motion is separate
+	ShowOthersFlair: boolean, -- other players' overhead nameplate and title in the Hub / Yard (shown by default)
 }
 
 local CameraConfig = require(script.Parent.CameraConfig)
@@ -55,6 +56,7 @@ local BOOLEANS: { [string]: boolean } = {
 	Subtitles = false,
 	Haptics = true,
 	ReducedMotion = false,
+	ShowOthersFlair = true,
 }
 
 local BUTTON_SIZES = { small = true, default = true, large = true }
