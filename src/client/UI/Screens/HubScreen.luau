@@ -22,6 +22,7 @@
 -- View = Settings. B at the Hub root does nothing.
 
 local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TeleportService = game:GetService("TeleportService")
@@ -558,6 +559,22 @@ function HubScreen.start(variant: string?)
 
 	if start then
 		Focus.start(start) -- controller and TV players start on PLAY
+	end
+	-- A player who picks up a gamepad mid-session (mouse or touch until now) finds nothing selected:
+	-- the first gamepad input lands focus on PLAY, unless a menu owns focus.
+	local focusStart = start
+	if focusStart then
+		local stopGlyphs = Glyphs.watch(function(mode)
+			if
+				mode == "gamepad"
+				and gui.Enabled
+				and not Kit.modalOpen()
+				and GuiService.SelectedObject == nil
+			then
+				Focus.start(focusStart)
+			end
+		end)
+		gui.Destroying:Connect(stopGlyphs)
 	end
 
 	-- The Hub chrome only while the route says so (social, queued, or monster select tucked away).
