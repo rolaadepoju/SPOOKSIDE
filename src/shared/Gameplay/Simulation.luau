@@ -18,6 +18,7 @@ local RunService = game:GetService("RunService")
 local Actor = require(script.Parent.Actor)
 local ActorRules = require(script.Parent.ActorRules)
 local ActorTracker = require(script.Parent.ActorTracker)
+local AbilityEngagement = require(script.Parent.AbilityEngagement)
 local Attacks = require(script.Parent.Attacks)
 local CaptureRules = require(script.Parent.CaptureRules)
 local Combat = require(script.Parent.Combat)
@@ -108,7 +109,11 @@ function Simulation.init(world: World)
 		KeepThePumpkinRules.hit(victimId, attackerId, now, heavy, onCarrier)
 		CaptureRules.hit(victimId, attackerId, now, heavy, onCarrier)
 	end
+	-- Only meaningful fires count toward quests and participation (Gameplay/AbilityEngagement).
 	Context.hooks.abilityUsed = function(actorId, now)
+		if not AbilityEngagement.meaningful(actorId) then
+			return
+		end
 		KeepThePumpkinRules.abilityUsed(actorId, now)
 		CaptureRules.abilityUsed(actorId, now)
 	end
