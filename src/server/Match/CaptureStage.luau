@@ -119,6 +119,19 @@ function CaptureStage.reset()
 	mounted = false
 end
 
+-- A new round: every team pumpkin reads HOME again before the rules restart (no state from the
+-- last round reaches the next one's markers or HUD).
+function CaptureStage.resetObjectives()
+	for _, part in objectiveParts() do
+		local owner = part:GetAttribute("owner")
+		if typeof(owner) == "number" and owner > 0 then
+			part:SetAttribute("capHome", true)
+			part:SetAttribute("capStatus", "HOME")
+			part:SetAttribute("candleEnd", 0)
+		end
+	end
+end
+
 function CaptureStage.isMounted(): boolean
 	return mounted
 end

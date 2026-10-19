@@ -1287,6 +1287,9 @@ function MatchService.nextRound()
 	stageMode(nextModeId or modeId)
 	nextModeId = nil
 	lockObjective(true, true)
+	if isCapture() then
+		CaptureStage.resetObjectives()
+	end
 	lastScorePublish = -math.huge
 	local folder = published
 	if folder then
