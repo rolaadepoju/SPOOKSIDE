@@ -859,7 +859,7 @@ for (const name of DENSE) {
 	const kit = find("UI/Kit.luau");
 	if (kit) {
 		const code = strip(kit.source);
-		if (!/InputGate\.openModal\(id, root\)/.test(code)) fail(kit.rel, "Kit.openModal must register the modal with InputGate");
+		if (!/InputGate\.openModal\(id, root[,)]/.test(code)) fail(kit.rel, "Kit.openModal must register the modal with InputGate");
 		if (!/InputGate\.beginClose\(id\)/.test(code)) fail(kit.rel, "Kit.closeModal must begin the close in InputGate (inert from the first frame)");
 		if (!/scrim\.Active = true/.test(code)) fail(kit.rel, "Kit.backdrop's scrim must be Active so clicks do not reach what is under it");
 		if (!/function Kit\.registerUnderlay\(/.test(code)) fail(kit.rel, "Kit.registerUnderlay is how a screen declares the layer modals cover");
@@ -876,7 +876,7 @@ for (const name of DENSE) {
 	const hubScreen = find("Screens/HubScreen.luau");
 	if (hubScreen) {
 		const code = strip(hubScreen.source);
-		if (!/Kit\.registerUnderlay\(refs\.ticket\.holder\)/.test(code)) fail(hubScreen.rel, "the Hub must register the Gate Ticket as the layer modals cover (Kit.registerUnderlay)");
+		if (!/Kit\.registerUnderlay\(refs\.ticket\.holder[,)]/.test(code)) fail(hubScreen.rel, "the Hub must register the Gate Ticket as the layer modals cover (Kit.registerUnderlay)");
 		if (/CustomSeal|CustomPanel\.attach/.test(code)) fail(hubScreen.rel, "Custom lives on PLAY's mode card, not as a seal on the Hub");
 	}
 	const ticket = find("Screens/Hub/GateTicket.luau");

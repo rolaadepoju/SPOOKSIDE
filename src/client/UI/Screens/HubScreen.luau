@@ -212,6 +212,7 @@ end
 
 -- PLAY's mode card (the Hub only): CASUAL joins this round, RANKED and CUSTOM open their books.
 local function openModes()
+	Books.close() -- PLAY beside an open book: the book gives way to the card
 	local modes = HubViews.modes(state, isYard)
 	local canvas = Kit.canvas(root)
 	local layout = UiLayout.hub(canvas, #HubViews.tabOrder(isYard))
@@ -504,14 +505,15 @@ function HubScreen.start(variant: string?)
 	local start = Focus.apply(if isYard then "HUB-01-YARD" else "HUB-01", controls)
 
 	-- The INACTIVE CONTRACT (UX/InputOwnership): everything the Hub itself puts on screen is the
-	-- layer a book, the shop, the mode card or Settings covers. While one is open or leaving, PLAY,
-	-- Leave, the tabs and the seals fire nothing and take no focus.
-	Kit.registerUnderlay(refs.ticket.holder)
-	Kit.registerUnderlay(refs.seal)
-	Kit.registerUnderlay(refs.rewardsSeal)
-	Kit.registerUnderlay(refs.hints)
+	-- NAV layer. Beside a book (a side sheet) PLAY, the tabs and the seals stay live: a tab switches
+	-- books, PLAY opens its card. Under the shop, the mode card or Settings, and while one of those
+	-- is leaving, they fire nothing and take no focus.
+	Kit.registerUnderlay(refs.ticket.holder, true)
+	Kit.registerUnderlay(refs.seal, true)
+	Kit.registerUnderlay(refs.rewardsSeal, true)
+	Kit.registerUnderlay(refs.hints, true)
 	for _, tabHolder in refs.tabHolders do
-		Kit.registerUnderlay(tabHolder)
+		Kit.registerUnderlay(tabHolder, true)
 	end
 
 	Kit.layout(root, gui, function(canvas)

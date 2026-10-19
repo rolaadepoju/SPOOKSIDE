@@ -201,7 +201,7 @@ local function sheet(id: string): (ScrollingFrame, TextButton, Frame)
 	end)
 	task.defer(fitToContent)
 	task.delay(0.25, fitToContent)
-	Kit.openModal("hubBook", Books.close, holder)
+	Kit.openModal("hubBook", Books.close, holder, true) -- a side sheet: the Hub nav stays live
 	hideChat()
 	Motion.panelIn(holder, "book")
 	context.onOpened(id)
@@ -453,7 +453,7 @@ local function profile()
 		name = Session.player.Name,
 	}, Books.close)
 	open = { id = "profile", holder = book.holder }
-	Kit.openModal("hubBook", Books.close, book.holder)
+	Kit.openModal("hubBook", Books.close, book.holder, true) -- a side sheet
 	hideChat()
 	Motion.panelIn(book.holder, "book")
 	context.onOpened("profile")
@@ -499,7 +499,7 @@ local function store(focus: string?)
 		else ShopV2.open(context.root, context.state(), back, hooks)
 	shop = opened
 	open = { id = "store", holder = opened.holder }
-	Kit.openModal("hubBook", back, opened.holder)
+	Kit.openModal("hubBook", back, opened.holder) -- full canvas: the Hub nav goes inert
 	Motion.panelIn(opened.holder, "book")
 	context.onOpened("store")
 	if opened.start then

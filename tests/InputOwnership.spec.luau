@@ -180,6 +180,34 @@ return {
 		Expect.falsy(fires(stack, { "outer" }))
 	end,
 
+	["beside a side sheet (a Hub book) the nav layer stays live; other chrome stays inert"] = function()
+		local stack = InputOwnership.newStack()
+		InputOwnership.open(stack, "hubBook", true, true)
+		Expect.falsy(InputOwnership.navInert(stack))
+		Expect.truthy(InputOwnership.underlayInert(stack), "plain chrome is still covered")
+		Expect.truthy(fires(stack, NOT_IN_ANY, { nav = true }), "a tab switches books")
+		Expect.falsy(fires(stack, NOT_IN_ANY), "a plain control outside the book is not nav")
+		Expect.truthy(fires(stack, { "hubBook" }), "the book's own controls")
+		Expect.falsy(fires(stack, NOT_IN_ANY, { nav = true, shown = false }), "a hidden tab")
+	end,
+
+	["the nav goes inert under any full-screen modal: the shop, the PLAY card, Settings"] = function()
+		local stack = InputOwnership.newStack()
+		InputOwnership.open(stack, "hubBook", true, false) -- the full-canvas shop
+		Expect.truthy(InputOwnership.navInert(stack))
+		Expect.falsy(fires(stack, NOT_IN_ANY, { nav = true }), "hidden PLAY under the shop")
+		InputOwnership.release(stack, "hubBook")
+		InputOwnership.open(stack, "hubBook", true, true)
+		InputOwnership.open(stack, "modeCard", true, false)
+		Expect.falsy(fires(stack, NOT_IN_ANY, { nav = true }), "the card over a book")
+		Expect.falsy(fires(stack, { "hubBook" }), "the book under the card")
+		-- While the full-screen modal is still leaving, the nav waits for it.
+		InputOwnership.beginClose(stack, "modeCard")
+		Expect.falsy(fires(stack, NOT_IN_ANY, { nav = true }), "closing card still covers")
+		InputOwnership.release(stack, "modeCard")
+		Expect.truthy(fires(stack, NOT_IN_ANY, { nav = true }), "only the book is left")
+	end,
+
 	["releasing an unknown id changes nothing"] = function()
 		local stack = InputOwnership.newStack()
 		InputOwnership.release(stack, "ghost")

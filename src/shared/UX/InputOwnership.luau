@@ -16,6 +16,13 @@
 -- The stack holds one entry per modal, bottom to top. An entry without a root (a modal that did not
 -- name its frame) blocks gameplay input like any modal but cannot say which controls it contains,
 -- so it never gates callbacks.
+--
+-- SIDE modals (the Hub's books: a sheet beside the Gate Ticket, never over it) leave the screen's
+-- NAV layer live: the index tabs, the seals and PLAY stay visible next to a book, so they must work
+-- (a visible control that does nothing is a dead click). A tab switches books, PLAY opens its card.
+-- Anything a book's own frame covers still takes nothing: the modal root is Active and sinks the
+-- click. Any non-side modal (the full-canvas shop, the PLAY card, Settings, a confirm card) makes the
+-- nav inert again, open or closing.
 
 local InputOwnership = {}
 
@@ -25,6 +32,7 @@ export type Entry = {
 	id: string,
 	state: EntryState,
 	rooted: boolean,
+	side: boolean, -- a side sheet: the nav layer stays live beside it
 }
 
 export type Stack = { entries: { Entry } }
@@ -37,6 +45,7 @@ export type Facts = {
 	shown: boolean, -- it and every ancestor up to the ScreenGui is Visible
 	interactable: boolean, -- it and every ancestor is Interactable
 	selectable: boolean?, -- focus only: the control itself is Selectable
+	nav: boolean?, -- it belongs to the screen's nav layer (live beside side modals)
 }
 
 export type Purpose = "fire" | "focus" | "focusStart"
@@ -58,12 +67,15 @@ end
 
 -- A modal opened. The same id reopens in place: the earlier entry (open or still closing) is
 -- replaced and the new one goes on top.
-function InputOwnership.open(stack: Stack, id: string, rooted: boolean?)
+function InputOwnership.open(stack: Stack, id: string, rooted: boolean?, side: boolean?)
 	local existing = indexOf(stack, id)
 	if existing then
 		table.remove(stack.entries, existing)
 	end
-	table.insert(stack.entries, { id = id, state = "open", rooted = rooted ~= false })
+	table.insert(
+		stack.entries,
+		{ id = id, state = "open", rooted = rooted ~= false, side = side == true }
+	)
 end
 
 -- A modal started to close: it is inert at once but still holds the layers under it inert.
@@ -127,6 +139,16 @@ function InputOwnership.underlayInert(stack: Stack): boolean
 	return false
 end
 
+-- Whether the nav layer is inert: any rooted modal that is not a side sheet, open or still closing.
+function InputOwnership.navInert(stack: Stack): boolean
+	for _, entry in stack.entries do
+		if entry.rooted and not entry.side then
+			return true
+		end
+	end
+	return false
+end
+
 -- Whether a modal's OWN controls take input: it is open and nothing open sits above it.
 function InputOwnership.modalInteractable(stack: Stack, id: string): boolean
 	local index = indexOf(stack, id)
@@ -146,7 +168,11 @@ local function contains(list: { string }, id: string): boolean
 end
 
 -- Why a control is blocked by the modal stack, or nil when the stack lets it through.
-function InputOwnership.blockedByStack(stack: Stack, within: { string }): string?
+function InputOwnership.blockedByStack(stack: Stack, within: { string }, nav: boolean?): string?
+	-- The nav layer beside side sheets only (outside every modal root).
+	if nav and #within == 0 and not InputOwnership.navInert(stack) then
+		return nil
+	end
 	local top = InputOwnership.top(stack)
 	-- A closing modal's own controls are dead from the first frame of its close, even while an
 	-- open modal above it contains them (a nested root).
@@ -201,7 +227,7 @@ function InputOwnership.verdict(
 		return { ok = false, reason = "unselectable" }
 	end
 	if purpose ~= "focusStart" then
-		local blocked = InputOwnership.blockedByStack(stack, within)
+		local blocked = InputOwnership.blockedByStack(stack, within, facts.nav)
 		if blocked then
 			return { ok = false, reason = blocked }
 		end

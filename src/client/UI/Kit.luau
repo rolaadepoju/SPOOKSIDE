@@ -254,8 +254,9 @@ end)
 -- `root` (the menu's frame) is the INACTIVE CONTRACT's anchor (UX/InputOwnership): it keeps gamepad
 -- focus inside the menu, takes the clicks inside it, and everything outside it (the screen's
 -- registered chrome, any modal below) takes no mouse, touch, controller or keyboard input and no
--- focus until the menu is gone. A menu without a root only pauses gameplay input.
-function Kit.openModal(id: string, onBack: (() -> ())?, root: GuiObject?)
+-- focus until the menu is gone. A menu without a root only pauses gameplay input. `side`: a sheet
+-- beside the screen's nav (a Hub book), which leaves the registered nav layer live.
+function Kit.openModal(id: string, onBack: (() -> ())?, root: GuiObject?, side: boolean?)
 	local focusToReturn: GuiObject? = GuiService.SelectedObject
 	local carried = pendingReturn
 	if carried then
@@ -278,7 +279,7 @@ function Kit.openModal(id: string, onBack: (() -> ())?, root: GuiObject?)
 		root.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
 	end
 	table.insert(modals, { id = id, onBack = onBack, root = root, returnFocus = focusToReturn })
-	InputGate.openModal(id, root)
+	InputGate.openModal(id, root, side)
 	syncModalInput()
 end
 
@@ -311,10 +312,11 @@ InputGate.onModalGone(function(id: string)
 	Kit.closeModal(id)
 end)
 
--- Registers a screen's chrome as the layer modals cover (Hub: Gate Ticket, tabs, seals): it takes
--- no input while any modal with a root is open or closing. See UI/Ink/InputGate.
-function Kit.registerUnderlay(object: GuiObject)
-	InputGate.registerUnderlay(object)
+-- Registers a screen's chrome as the layer modals cover: it takes no input while any modal with a
+-- root is open or closing. `nav` (Hub: Gate Ticket, tabs, seals) stays live beside side sheets (the
+-- Hub's books) and goes inert under any other modal. See UI/Ink/InputGate.
+function Kit.registerUnderlay(object: GuiObject, nav: boolean?)
+	InputGate.registerUnderlay(object, nav)
 end
 
 -- Re-applies who owns input after the player's Hub Casual state changed (UiController).

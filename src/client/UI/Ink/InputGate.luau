@@ -34,7 +34,8 @@ local generation: { [string]: number } = {}
 
 type Record = { interactable: boolean, selectable: boolean }
 local records: { [GuiObject]: Record } = setmetatable({}, { __mode = "k" }) :: any
-local underlay: { [GuiObject]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+-- The covered layers: "plain" (inert under any rooted modal) or "nav" (live beside side sheets).
+local underlay: { [GuiObject]: "plain" | "nav" } = setmetatable({}, { __mode = "k" }) :: any
 local inertRoots: { [GuiObject]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 local settled: { () -> () } = {}
 local goneHandler: ((string) -> ())? = nil
@@ -130,12 +131,20 @@ function InputGate.facts(control: GuiObject): (InputOwnership.Facts, { string })
 			table.insert(within, entry.id)
 		end
 	end
+	local nav = false
+	for object, kind in underlay do
+		if kind == "nav" and (control == object or control:IsDescendantOf(object)) then
+			nav = true
+			break
+		end
+	end
 	return {
 		attached = control:IsDescendantOf(game),
 		screenEnabled = gui == nil or gui.Enabled,
 		shown = shown,
 		interactable = interactable,
 		selectable = control.Selectable,
+		nav = nav,
 	},
 		within
 end
@@ -166,11 +175,16 @@ end
 
 -- Applies the stack to the objects: the underlay is inert under any modal; a modal takes input only
 -- while it is the top open one.
+local function layerInert(kind: "plain" | "nav"): boolean
+	return if kind == "nav"
+		then InputOwnership.navInert(stack)
+		else InputOwnership.underlayInert(stack)
+end
+
 local function apply()
-	local inert = InputOwnership.underlayInert(stack)
-	for object in underlay do
+	for object, kind: "plain" | "nav" in underlay do
 		if object.Parent then
-			if inert then
+			if layerInert(kind) then
 				InputGate.makeInert(object)
 			else
 				InputGate.restore(object)
@@ -243,10 +257,11 @@ end
 
 -- A modal opened. A rooted modal takes the clicks inside its root (Active); a modal without a root
 -- (`root` nil) only pauses gameplay input and gates nothing.
-function InputGate.openModal(id: string, root: GuiObject?)
+-- `side`: a sheet beside the screen's nav (a Hub book), which leaves the nav layer live.
+function InputGate.openModal(id: string, root: GuiObject?, side: boolean?)
 	generation[id] = (generation[id] or 0) + 1
 	local token = generation[id]
-	InputOwnership.open(stack, id, root ~= nil)
+	InputOwnership.open(stack, id, root ~= nil, side)
 	if root then
 		roots[id] = root
 		InputGate.restore(root) -- a root that closed before and is shown again
@@ -308,17 +323,19 @@ end
 
 -- Registers a screen's chrome (a frame and everything under it) as the layer modals cover: inert
 -- while any rooted modal is open or closing, live again after. Controls added later are covered too.
-function InputGate.registerUnderlay(object: GuiObject)
+-- `nav`: the screen's navigation (tabs, seals, PLAY), which stays live beside side sheets.
+function InputGate.registerUnderlay(object: GuiObject, nav: boolean?)
 	if underlay[object] then
 		return
 	end
-	underlay[object] = true
+	local kind: "plain" | "nav" = if nav then "nav" else "plain"
+	underlay[object] = kind
 	object.DescendantAdded:Connect(function(descendant: Instance)
-		if descendant:IsA("GuiObject") and InputOwnership.underlayInert(stack) then
+		if descendant:IsA("GuiObject") and layerInert(kind) then
 			inertOne(descendant)
 		end
 	end)
-	if InputOwnership.underlayInert(stack) then
+	if layerInert(kind) then
 		InputGate.makeInert(object)
 	end
 end
