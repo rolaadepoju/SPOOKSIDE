@@ -133,7 +133,7 @@ MonsterUnlockView.BANNED_COPY = table.freeze({ "purchase", "purchased", "success
 MonsterUnlockView.CUES = table.freeze({
 	lockRelease = "Yard_DoorWake", -- silent: no door master recorded yet
 	candle = "Mastery_CandleLit", -- the approved candle-lighting cue
-	doorOpen = "Yard_DoorOpen", -- silent: no heavy wood master recorded yet
+	doorOpen = "Yard_DoorOpen", -- the unlock sting (a music-box sparkle on the Curl)
 	silhouette = "Yard_Bell", -- the approved low bell toll
 	flourish = "Ability_Werewolf", -- the sharp air rush Bat Burst already reuses
 	title = "UI_Paper_Open",
@@ -144,7 +144,7 @@ MonsterUnlockView.CUES = table.freeze({
 -- Cues that are silent today for lack of an approved master (documented, not hidden).
 MonsterUnlockView.CUE_GAPS = table.freeze({
 	Yard_DoorWake = "lock release: a door/latch master",
-	Yard_DoorOpen = "heavy door opening: a wood-heavy master",
+	Yard_DoorOpen = "the unlock sting (SS_Unlock_Sting) until it is uploaded",
 })
 
 local function beats(list: { Beat }): { Beat }

@@ -149,19 +149,24 @@ local ASSETS: { [string]: Asset } = {
 	SPK_YARD_Tutorial_Objective = asset(82400408685261, "UI", -27.4, -12.3),
 	SPK_YARD_Tutorial_StepComplete = asset(131155483985781, "UI", -28.2, -10.1),
 	-- Music (original, owner pre-approved 2026-10-19; docs/audio/MUSIC_DESIGN.md). Id 0 = not
-	-- uploaded yet = silent. lufs/peak are the brief's targets until the render is measured; set
-	-- them (and the id, via tools/audio/apply-uploads.mjs) when it is.
-	SS_Hub_Theme = asset(0, "Music", -20.0, -1.5),
-	SS_Yard_Theme = asset(0, "Music", -20.0, -1.5),
-	SS_Keep_Normal = asset(0, "Music", -18.0, -1.5),
-	SS_Keep_Hot = asset(0, "Music", -18.0, -1.5),
-	SS_Shop_Theme = asset(0, "Music", -20.0, -1.5),
-	SS_MonsterSelect = asset(0, "Music", -18.0, -1.5),
-	SS_Ranked_Theme = asset(0, "Music", -18.0, -1.5),
-	SS_Ready_Sting = asset(0, "Music", -17.0, -1.5),
-	SS_Results_TopKeepers = asset(0, "Music", -17.0, -1.5),
-	SS_Results_Finish = asset(0, "Music", -17.0, -1.5),
-	SS_Results_Practice = asset(0, "Music", -17.0, -1.5),
+	-- uploaded yet = silent. lufs/peak are measured from the masters (tools/music/analyze.mjs);
+	-- the id comes from tools/audio/apply-uploads.mjs once a master is uploaded.
+	SS_Hub_Theme = asset(0, "Music", -20.0, -5.62),
+	SS_Yard_Theme = asset(0, "Music", -20.0, -6.1),
+	SS_Keep_Normal = asset(0, "Music", -18.0, -1.63),
+	SS_Keep_Hot = asset(0, "Music", -18.0, -2.34),
+	SS_Shop_Theme = asset(0, "Music", -20.0, -3.87),
+	SS_MonsterSelect = asset(0, "Music", -18.0, -3.79),
+	SS_Ranked_Theme = asset(0, "Music", -18.0, -3.74),
+	SS_Ready_Sting = asset(0, "Music", -17.0, -6.21),
+	SS_Results_TopKeepers = asset(0, "Music", -17.01, -1.01),
+	SS_Results_Finish = asset(0, "Music", -17.01, -1.05),
+	SS_Results_Practice = asset(0, "Music", -17.0, -4.96),
+	SS_LevelUp_Sting = asset(0, "Music", -17.0, -5.35),
+	SS_Unlock_Sting = asset(0, "Music", -17.0, -3.18),
+	SS_Mastery_Sting = asset(0, "Music", -17.0, -3.35),
+	SS_RankUp_Sting = asset(0, "Music", -17.0, -6.77),
+	SS_Graduation_Sting = asset(0, "Music", -17.0, -1.05),
 }
 -- stylua: ignore end
 
@@ -287,9 +292,9 @@ local cues: { [string]: Cue } = {
 	-- The Yard (Presentation/Cinematic/YardPresentation hooks): monster doors and graduation.
 	Yard_Bell = cue("SFX", "world", { source = "SPK_MAP_CS_BellToll", gap = 1 }),
 	Yard_DoorWake = cue("SFX", "world", { pending = "a door master (none recorded)", gap = 0.3 }),
-	Yard_DoorOpen = cue("SFX", "world", { pending = "a door master (none recorded)", gap = 0.3 }),
+	Yard_DoorOpen = cue("Music", "world", { source = "SS_Unlock_Sting", level = -26, gap = 0.3 }),
 	Yard_Choose = cue("UI", "ui", { source = "SPK_UI_Select", gap = 0.5 }),
-	Yard_GateOpen = cue("SFX", "world", { pending = "a gate master (none recorded)", gap = 1 }),
+	Yard_GateOpen = cue("Music", "world", { source = "SS_Graduation_Sting", level = -25, gap = 1 }),
 
 	-- The First Knock's screens (UI/Screens/TutorialScreens) and the Keep HUD's contextual tips.
 	Tutorial_Objective = cue(
@@ -592,6 +597,8 @@ local cues: { [string]: Cue } = {
 		"world",
 		{ source = "SS_Results_Practice", level = -26, gap = 1 }
 	),
+	-- A rank moment on the Ranked result slip (Promoted / Ranked!).
+	Sting_RankUp = cue("Music", "world", { source = "SS_RankUp_Sting", level = -25, gap = 2 }),
 }
 
 -- Monster presentation: the card picked (Select), the body entering the map (Spawn) and the Top 3
@@ -627,7 +634,7 @@ local TUTORIAL: { [string]: Options } = {
 	Tutorial_Bell = { source = "SPK_MAP_CS_LanternIgnite", level = -25 }, -- the lanterns wake
 	Tutorial_Reward = { source = "SPK_UI_Reward_Unlock", level = -29 },
 	Tutorial_PumpkinReveal = { source = "SPK_KEEP_Pumpkin_Appear" },
-	Tutorial_Arrival = { pending = "a title sting (no music approved)" },
+	Tutorial_Arrival = { source = "SS_LevelUp_Sting", level = -26 }, -- the Curl rising: the title card
 	Tutorial_Knock = { pending = "a door knock master (none recorded)" },
 	Tutorial_DoorOpen = { pending = "a door master (none recorded)" },
 	Tutorial_DashGate = { pending = "a gate master (none recorded)" },

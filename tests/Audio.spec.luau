@@ -50,16 +50,13 @@ local EXPECTED_SILENT = {
 	"Map_CS_OutroSting",
 	"Match_Top3",
 	"Pumpkin_Impact",
-	"Tutorial_Arrival",
 	"Tutorial_DashGate",
 	"Tutorial_DoorOpen",
 	"Tutorial_GateOpen",
 	"Tutorial_Knock",
 	"Tutorial_LitFuseLesson",
 	"Tutorial_MonsterPreview",
-	"Yard_DoorOpen",
 	"Yard_DoorWake",
-	"Yard_GateOpen",
 }
 
 -- The approved sounds more than one cue plays, and exactly which cues.
@@ -167,7 +164,7 @@ return {
 		Expect.truthy(SoundRegistry.silent("No_Such_Cue"))
 	end,
 
-	["registry: exactly the 82 approved effects and 11 approved music stems can hold an asset id"] = function()
+	["registry: exactly the 82 approved effects and 16 approved music masters can hold an asset id"] = function()
 		local count = 0
 		local music = 0
 		for name, asset in SoundRegistry.ASSETS do
@@ -184,7 +181,7 @@ return {
 			Expect.truthy(asset.peak < 0, name .. " peak")
 		end
 		Expect.equal(count - music, 82)
-		Expect.equal(music, 11)
+		Expect.equal(music, 16)
 		for _, unapproved in UNAPPROVED do
 			Expect.equal(SoundRegistry.ASSETS[unapproved], nil, unapproved .. " is not approved")
 			for name, cue in SoundRegistry.CUES do
@@ -260,7 +257,9 @@ return {
 			end
 		end
 		table.sort(unused)
-		Expect.deepEqual(unused, { "SPK_UI_Challenge_Progress", "SPK_UI_Save" })
+		-- SS_Mastery_Sting is the alternate for Mastery_CandleTen once uploaded (that cue keeps its
+		-- approved effect until then).
+		Expect.deepEqual(unused, { "SPK_UI_Challenge_Progress", "SPK_UI_Save", "SS_Mastery_Sting" })
 	end,
 
 	["mapping: the remaps that replace unapproved sources"] = function()

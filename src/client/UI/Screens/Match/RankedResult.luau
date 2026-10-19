@@ -18,6 +18,9 @@ local Shapes = require(Ink.Shapes)
 local Pieces = require(Ink.Pieces)
 local Type = require(Ink.Type)
 local Motion = require(Ink.Motion)
+local AudioPlayer = require(
+	UI.Parent:WaitForChild("Presentation"):WaitForChild("Audio"):WaitForChild("AudioPlayer")
+)
 
 local RankedResult = {}
 
@@ -95,6 +98,9 @@ function RankedResult.render(content: Instance, rewards: any): Frame?
 	Motion.paperSettle(holder, LEAN, 0.4, function()
 		local stamp = view.stamp
 		if stamp and holder.Parent then
+			if stamp == "Promoted" or stamp == "Ranked!" then
+				AudioPlayer.play("Sting_RankUp") -- the rank moment (Shared/Audio/SoundRegistry)
+			end
 			Pieces.stamp({
 				parent = holder,
 				text = stamp,

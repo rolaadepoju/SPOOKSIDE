@@ -4558,7 +4558,7 @@
   "status": "approved",
   "robloxId": 0,
   "chosenTake": 1,
-  "chosenFile": "assets/audio/music/SS_Hub_Theme.wav",
+  "chosenFile": "assets/audio/music/masters/SS_Hub_Theme.wav",
   "generator": {
    "status": "MUSIC",
    "verdict": "KEEP"
@@ -4577,7 +4577,7 @@
   "status": "approved",
   "robloxId": 0,
   "chosenTake": 1,
-  "chosenFile": "assets/audio/music/SS_Yard_Theme.wav",
+  "chosenFile": "assets/audio/music/masters/SS_Yard_Theme.wav",
   "generator": {
    "status": "MUSIC",
    "verdict": "KEEP"
@@ -4596,7 +4596,7 @@
   "status": "approved",
   "robloxId": 0,
   "chosenTake": 1,
-  "chosenFile": "assets/audio/music/SS_Keep_Normal.wav",
+  "chosenFile": "assets/audio/music/masters/SS_Keep_Normal.wav",
   "generator": {
    "status": "MUSIC",
    "verdict": "KEEP"
@@ -4615,7 +4615,7 @@
   "status": "approved",
   "robloxId": 0,
   "chosenTake": 1,
-  "chosenFile": "assets/audio/music/SS_Keep_Hot.wav",
+  "chosenFile": "assets/audio/music/masters/SS_Keep_Hot.wav",
   "generator": {
    "status": "MUSIC",
    "verdict": "KEEP"
@@ -4634,7 +4634,7 @@
   "status": "approved",
   "robloxId": 0,
   "chosenTake": 1,
-  "chosenFile": "assets/audio/music/SS_Shop_Theme.wav",
+  "chosenFile": "assets/audio/music/masters/SS_Shop_Theme.wav",
   "generator": {
    "status": "MUSIC",
    "verdict": "KEEP"
@@ -4653,7 +4653,7 @@
   "status": "approved",
   "robloxId": 0,
   "chosenTake": 1,
-  "chosenFile": "assets/audio/music/SS_MonsterSelect.wav",
+  "chosenFile": "assets/audio/music/masters/SS_MonsterSelect.wav",
   "generator": {
    "status": "MUSIC",
    "verdict": "KEEP"
@@ -4672,7 +4672,7 @@
   "status": "approved",
   "robloxId": 0,
   "chosenTake": 1,
-  "chosenFile": "assets/audio/music/SS_Ranked_Theme.wav",
+  "chosenFile": "assets/audio/music/masters/SS_Ranked_Theme.wav",
   "generator": {
    "status": "MUSIC",
    "verdict": "KEEP"
@@ -4691,7 +4691,7 @@
   "status": "approved",
   "robloxId": 0,
   "chosenTake": 1,
-  "chosenFile": "assets/audio/music/SS_Ready_Sting.wav",
+  "chosenFile": "assets/audio/music/masters/SS_Ready_Sting.wav",
   "generator": {
    "status": "MUSIC",
    "verdict": "KEEP"
@@ -4710,7 +4710,7 @@
   "status": "approved",
   "robloxId": 0,
   "chosenTake": 1,
-  "chosenFile": "assets/audio/music/SS_Results_TopKeepers.wav",
+  "chosenFile": "assets/audio/music/masters/SS_Results_TopKeepers.wav",
   "generator": {
    "status": "MUSIC",
    "verdict": "KEEP"
@@ -4729,7 +4729,7 @@
   "status": "approved",
   "robloxId": 0,
   "chosenTake": 1,
-  "chosenFile": "assets/audio/music/SS_Results_Finish.wav",
+  "chosenFile": "assets/audio/music/masters/SS_Results_Finish.wav",
   "generator": {
    "status": "MUSIC",
    "verdict": "KEEP"
@@ -4748,7 +4748,102 @@
   "status": "approved",
   "robloxId": 0,
   "chosenTake": 1,
-  "chosenFile": "assets/audio/music/SS_Results_Practice.wav",
+  "chosenFile": "assets/audio/music/masters/SS_Results_Practice.wav",
+  "generator": {
+   "status": "MUSIC",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original music (tools/music); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SS_LevelUp_Sting",
+  "event": "LevelUp_Sting",
+  "group": "Music",
+  "loop": false,
+  "classification": "MUSIC",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/music/masters/SS_LevelUp_Sting.wav",
+  "generator": {
+   "status": "MUSIC",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original music (tools/music); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SS_Unlock_Sting",
+  "event": "Unlock_Sting",
+  "group": "Music",
+  "loop": false,
+  "classification": "MUSIC",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/music/masters/SS_Unlock_Sting.wav",
+  "generator": {
+   "status": "MUSIC",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original music (tools/music); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SS_Mastery_Sting",
+  "event": "Mastery_Sting",
+  "group": "Music",
+  "loop": false,
+  "classification": "MUSIC",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/music/masters/SS_Mastery_Sting.wav",
+  "generator": {
+   "status": "MUSIC",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original music (tools/music); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SS_RankUp_Sting",
+  "event": "RankUp_Sting",
+  "group": "Music",
+  "loop": false,
+  "classification": "MUSIC",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/music/masters/SS_RankUp_Sting.wav",
+  "generator": {
+   "status": "MUSIC",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original music (tools/music); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SS_Graduation_Sting",
+  "event": "Graduation_Sting",
+  "group": "Music",
+  "loop": false,
+  "classification": "MUSIC",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/music/masters/SS_Graduation_Sting.wav",
   "generator": {
    "status": "MUSIC",
    "verdict": "KEEP"

@@ -239,7 +239,7 @@ return {
 			Expect.equal(entry.group, "Music", sting)
 			Expect.falsy(entry.loop, sting)
 		end
-		-- The stems: Music group, the eleven original pieces (an id is added per stem on upload).
+		-- The stems: Music group, the sixteen original pieces (an id is added per stem on upload).
 		local count = 0
 		for name, asset in SoundRegistry.ASSETS do
 			if string.sub(name, 1, 3) == "SS_" then
@@ -247,7 +247,7 @@ return {
 				Expect.equal(asset.group, "Music", name)
 			end
 		end
-		Expect.equal(count, 11)
+		Expect.equal(count, 16)
 		-- Keep Normal and Hot are separate stems of the same length (the brief).
 		Expect.truthy(
 			(SoundRegistry.get("Music_KeepNormal") :: SoundRegistry.Cue).source

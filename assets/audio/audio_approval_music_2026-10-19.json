@@ -1,8 +1,8 @@
 {
 	"schema": "spookside.audio.approval/1",
 	"source": "Owner pre-approval of original SPOOKSIDE music that meets docs/audio/MUSIC_DESIGN.md, 2026-10-19 (the lead verifies each render against the brief before its id is applied)",
-	"approved": 11,
-	"total": 11,
+	"approved": 16,
+	"total": 16,
 	"sounds": [
 		{
 			"name": "SS_Hub_Theme",
@@ -11,10 +11,10 @@
 			"loop": true,
 			"verdict": "approve",
 			"take": 1,
-			"file": "assets/audio/music/SS_Hub_Theme.wav",
+			"file": "assets/audio/music/masters/SS_Hub_Theme.wav",
 			"durationS": 96,
 			"lufs": -20,
-			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+			"note": "rendered by tools/music, measured by tools/music/analyze.mjs (true peak -5.62 dBTP); lead checked against the brief 2026-10-19"
 		},
 		{
 			"name": "SS_Yard_Theme",
@@ -23,10 +23,10 @@
 			"loop": true,
 			"verdict": "approve",
 			"take": 1,
-			"file": "assets/audio/music/SS_Yard_Theme.wav",
-			"durationS": 84,
+			"file": "assets/audio/music/masters/SS_Yard_Theme.wav",
+			"durationS": 83.478,
 			"lufs": -20,
-			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+			"note": "rendered by tools/music, measured by tools/music/analyze.mjs (true peak -6.1 dBTP); lead checked against the brief 2026-10-19"
 		},
 		{
 			"name": "SS_Keep_Normal",
@@ -35,10 +35,10 @@
 			"loop": true,
 			"verdict": "approve",
 			"take": 1,
-			"file": "assets/audio/music/SS_Keep_Normal.wav",
+			"file": "assets/audio/music/masters/SS_Keep_Normal.wav",
 			"durationS": 60,
 			"lufs": -18,
-			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+			"note": "rendered by tools/music, measured by tools/music/analyze.mjs (true peak -1.63 dBTP); lead checked against the brief 2026-10-19"
 		},
 		{
 			"name": "SS_Keep_Hot",
@@ -47,10 +47,10 @@
 			"loop": true,
 			"verdict": "approve",
 			"take": 1,
-			"file": "assets/audio/music/SS_Keep_Hot.wav",
+			"file": "assets/audio/music/masters/SS_Keep_Hot.wav",
 			"durationS": 60,
 			"lufs": -18,
-			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+			"note": "rendered by tools/music, measured by tools/music/analyze.mjs (true peak -2.34 dBTP); lead checked against the brief 2026-10-19"
 		},
 		{
 			"name": "SS_Shop_Theme",
@@ -59,10 +59,10 @@
 			"loop": true,
 			"verdict": "approve",
 			"take": 1,
-			"file": "assets/audio/music/SS_Shop_Theme.wav",
-			"durationS": 64,
+			"file": "assets/audio/music/masters/SS_Shop_Theme.wav",
+			"durationS": 64.286,
 			"lufs": -20,
-			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+			"note": "rendered by tools/music, measured by tools/music/analyze.mjs (true peak -3.87 dBTP); lead checked against the brief 2026-10-19"
 		},
 		{
 			"name": "SS_MonsterSelect",
@@ -71,10 +71,10 @@
 			"loop": true,
 			"verdict": "approve",
 			"take": 1,
-			"file": "assets/audio/music/SS_MonsterSelect.wav",
+			"file": "assets/audio/music/masters/SS_MonsterSelect.wav",
 			"durationS": 32,
 			"lufs": -18,
-			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+			"note": "rendered by tools/music, measured by tools/music/analyze.mjs (true peak -3.79 dBTP); lead checked against the brief 2026-10-19"
 		},
 		{
 			"name": "SS_Ranked_Theme",
@@ -83,10 +83,10 @@
 			"loop": true,
 			"verdict": "approve",
 			"take": 1,
-			"file": "assets/audio/music/SS_Ranked_Theme.wav",
-			"durationS": 64,
+			"file": "assets/audio/music/masters/SS_Ranked_Theme.wav",
+			"durationS": 64.138,
 			"lufs": -18,
-			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+			"note": "rendered by tools/music, measured by tools/music/analyze.mjs (true peak -3.74 dBTP); lead checked against the brief 2026-10-19"
 		},
 		{
 			"name": "SS_Ready_Sting",
@@ -95,10 +95,10 @@
 			"loop": false,
 			"verdict": "approve",
 			"take": 1,
-			"file": "assets/audio/music/SS_Ready_Sting.wav",
-			"durationS": 1.5,
+			"file": "assets/audio/music/masters/SS_Ready_Sting.wav",
+			"durationS": 1.7,
 			"lufs": -17,
-			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+			"note": "rendered by tools/music, measured by tools/music/analyze.mjs (true peak -6.21 dBTP); lead checked against the brief 2026-10-19"
 		},
 		{
 			"name": "SS_Results_TopKeepers",
@@ -107,10 +107,10 @@
 			"loop": false,
 			"verdict": "approve",
 			"take": 1,
-			"file": "assets/audio/music/SS_Results_TopKeepers.wav",
-			"durationS": 7,
-			"lufs": -17,
-			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+			"file": "assets/audio/music/masters/SS_Results_TopKeepers.wav",
+			"durationS": 7.2,
+			"lufs": -17.01,
+			"note": "rendered by tools/music, measured by tools/music/analyze.mjs (true peak -1.01 dBTP); lead checked against the brief 2026-10-19"
 		},
 		{
 			"name": "SS_Results_Finish",
@@ -119,10 +119,10 @@
 			"loop": false,
 			"verdict": "approve",
 			"take": 1,
-			"file": "assets/audio/music/SS_Results_Finish.wav",
-			"durationS": 5,
-			"lufs": -17,
-			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+			"file": "assets/audio/music/masters/SS_Results_Finish.wav",
+			"durationS": 5.4,
+			"lufs": -17.01,
+			"note": "rendered by tools/music, measured by tools/music/analyze.mjs (true peak -1.05 dBTP); lead checked against the brief 2026-10-19"
 		},
 		{
 			"name": "SS_Results_Practice",
@@ -131,10 +131,70 @@
 			"loop": false,
 			"verdict": "approve",
 			"take": 1,
-			"file": "assets/audio/music/SS_Results_Practice.wav",
+			"file": "assets/audio/music/masters/SS_Results_Practice.wav",
 			"durationS": 4,
 			"lufs": -17,
-			"note": "nominal design target from docs/audio/MUSIC_DESIGN.md until the render is measured; set lufs and peak in SoundRegistry ASSETS to the measured values before applying the id"
+			"note": "rendered by tools/music, measured by tools/music/analyze.mjs (true peak -4.96 dBTP); lead checked against the brief 2026-10-19"
+		},
+		{
+			"name": "SS_LevelUp_Sting",
+			"event": "LevelUp_Sting",
+			"group": "Music",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/music/masters/SS_LevelUp_Sting.wav",
+			"durationS": 2.6,
+			"lufs": -17,
+			"note": "optional sting from the brief; rendered by tools/music, measured (true peak -5.35 dBTP)"
+		},
+		{
+			"name": "SS_Unlock_Sting",
+			"event": "Unlock_Sting",
+			"group": "Music",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/music/masters/SS_Unlock_Sting.wav",
+			"durationS": 1.9,
+			"lufs": -17,
+			"note": "optional sting from the brief; rendered by tools/music, measured (true peak -3.18 dBTP)"
+		},
+		{
+			"name": "SS_Mastery_Sting",
+			"event": "Mastery_Sting",
+			"group": "Music",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/music/masters/SS_Mastery_Sting.wav",
+			"durationS": 4.4,
+			"lufs": -17,
+			"note": "optional sting from the brief; rendered by tools/music, measured (true peak -3.35 dBTP)"
+		},
+		{
+			"name": "SS_RankUp_Sting",
+			"event": "RankUp_Sting",
+			"group": "Music",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/music/masters/SS_RankUp_Sting.wav",
+			"durationS": 6,
+			"lufs": -17,
+			"note": "optional sting from the brief; rendered by tools/music, measured (true peak -6.77 dBTP)"
+		},
+		{
+			"name": "SS_Graduation_Sting",
+			"event": "Graduation_Sting",
+			"group": "Music",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/music/masters/SS_Graduation_Sting.wav",
+			"durationS": 9.6,
+			"lufs": -17,
+			"note": "optional sting from the brief; rendered by tools/music, measured (true peak -1.05 dBTP)"
 		}
 	]
 }
