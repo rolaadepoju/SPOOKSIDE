@@ -52,23 +52,26 @@ function RewardHandlers.claim(
 		return ErrorCodes.fail("PROFILE_NOT_READY")
 	end
 	local claimed = outcome :: RewardClaim.ClaimResult
+	if not claimed.ok then
+		for _, event in EconomyAnalytics.forClaim(userId, claimed) do
+			server.ctx.analytics.emit(event.name, event.payload)
+		end
+		return ErrorCodes.failReason("reward", claimed.reason)
+	end
+	-- Acknowledge (and report) only what is saved. The claim record and the grant are one profile
+	-- mutation: a failed save leaves both in memory for the autosave, so it can never pay twice.
+	if not server.ctx.profiles.commit(userId) then
+		return ErrorCodes.fail("SERVICE_UNAVAILABLE")
+	end
 	for _, event in EconomyAnalytics.forClaim(userId, claimed) do
 		server.ctx.analytics.emit(event.name, event.payload)
 	end
 	local pass = server.env.currentPass
-	if claimed.ok and claimed.passXp and pass then
+	if claimed.passXp and pass then
 		local xp = profile.BattlePass.XP
 		for _, event in EconomyAnalytics.forPassProgress(userId, pass, xp - claimed.passXp, xp) do
 			server.ctx.analytics.emit(event.name, event.payload)
 		end
-	end
-	if not claimed.ok then
-		return ErrorCodes.failReason("reward", claimed.reason)
-	end
-	-- Acknowledge only what is saved. The claim record and the grant are one profile mutation, so
-	-- a lost write loses both and the claim stays open: it can never pay twice.
-	if not server.ctx.profiles.commit(userId) then
-		return ErrorCodes.fail("SERVICE_UNAVAILABLE")
 	end
 	local levels = claimed.levels
 	if levels and levels.to > levels.from then

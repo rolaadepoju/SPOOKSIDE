@@ -172,6 +172,7 @@ local syncModalInput: () -> ()
 -- re-shows or rebuilds that layer on a spawn, so a hide is re-applied while a menu is open.
 local touchHidden = false
 local watchedTouchGui: ScreenGui? = nil
+local hidByUs: ScreenGui? = nil -- the layer this module switched off (it gives back only that)
 
 local function touchGuiWanted(): boolean
 	return Players.LocalPlayer.Character ~= nil
@@ -194,9 +195,17 @@ local function applyTouchGui()
 		end)
 	end
 	if touchHidden then
-		touchGui.Enabled = false
-	elseif not touchGui.Enabled and touchGuiWanted() then
-		touchGui.Enabled = true
+		if touchGui.Enabled then
+			hidByUs = touchGui
+			touchGui.Enabled = false
+		end
+	elseif hidByUs == touchGui then
+		-- Give back only what a menu hid; with no body yet (or no touch input) the engine shows
+		-- it again itself on the next spawn or input change.
+		hidByUs = nil
+		if not touchGui.Enabled and touchGuiWanted() then
+			touchGui.Enabled = true
+		end
 	end
 end
 
@@ -210,6 +219,9 @@ end
 
 task.spawn(function()
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	Players.LocalPlayer.CharacterAdded:Connect(function()
+		task.defer(applyTouchGui)
+	end)
 	playerGui.ChildAdded:Connect(function(child: Instance)
 		if child.Name == "TouchGui" then
 			task.defer(applyTouchGui)

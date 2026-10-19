@@ -64,6 +64,9 @@ function ProgressHandlers.routes(): { [string]: any }
 				end
 				if result.ok then
 					local profile = server.ctx.profiles.get(userId)
+					if not profile then
+						return ErrorCodes.fail("PROFILE_NOT_READY") -- left during the save
+					end
 					result.data = { coins = profile.Wallet.Coins, attackId = payload.attackId }
 					local paid = need :: AttackUnlocks.Requirement
 					local def = AttackCatalog.get(payload.attackId)

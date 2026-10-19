@@ -112,14 +112,16 @@ function MusicDirector.evaluate()
 		if current ~= "RESULTS" then
 			current = "RESULTS"
 			currentCue = nil
-			local key = matchKey(folder)
 			AudioPlayer.setMusic(nil, { fade = MusicState.STING_FADE })
-			if stingFor ~= key then
-				stingFor = key
-				local outcome = MusicState.outcome(results(folder), player.UserId)
-				AudioPlayer.play(MusicState.STING[outcome])
-			end
 			warm("RESULTS", nil)
+		end
+		-- The outcome sting waits for the published board (it can replicate after the phase), so a
+		-- podium finish is never played as a plain finish; once per match.
+		local key = matchKey(folder)
+		local board = results(folder)
+		if stingFor ~= key and board ~= nil then
+			stingFor = key
+			AudioPlayer.play(MusicState.STING[MusicState.outcome(board, player.UserId)])
 		end
 		return
 	end
@@ -148,6 +150,18 @@ end
 local function watchMatch(folder: Instance)
 	for _, name in { "Phase", "MatchType", "MatchId" } do
 		folder:GetAttributeChangedSignal(name):Connect(MusicDirector.evaluate)
+	end
+	-- The results board (the outcome sting waits for it).
+	local function watchResults(child: Instance)
+		if child.Name == "Results" and child:IsA("StringValue") then
+			child.Changed:Connect(MusicDirector.evaluate)
+			MusicDirector.evaluate()
+		end
+	end
+	folder.ChildAdded:Connect(watchResults)
+	local existing = folder:FindFirstChild("Results")
+	if existing then
+		watchResults(existing)
 	end
 	MusicDirector.evaluate()
 end

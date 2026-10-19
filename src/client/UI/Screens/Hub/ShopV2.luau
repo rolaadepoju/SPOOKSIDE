@@ -738,6 +738,7 @@ function ShopV2.open(
 	local chooseItem: (id: string) -> ()
 
 	-- Scrolls the wardrobe row so a tag sits fully in view.
+	local revealedId: string? = nil
 	local function revealChip(scroll: ScrollingFrame, slot: GuiObject)
 		local left = slot.AbsolutePosition.X - scroll.AbsolutePosition.X + scroll.CanvasPosition.X
 		local right = left + slot.AbsoluteSize.X
@@ -848,11 +849,13 @@ function ShopV2.open(
 				else Theme.text.onPaperSecondary
 		end
 		p.itemsScroll.Visible = #entries > 0
-		-- The chosen tag starts in view (a phone rail could open scrolled past it), once laid out.
+		-- A newly chosen tag starts in view (a phone rail could open scrolled past it). Only when the
+		-- choice changes, so a catalog re-read never snaps back a rail the player scrolled.
 		local activeChip = if chosen then p.chips[chosen.id] else nil
-		if activeChip then
+		if activeChip and chosen and chosen.id ~= revealedId then
+			revealedId = chosen.id
 			local scroll = p.itemsScroll
-			task.defer(function()
+			task.delay(0.05, function() -- after the new tags are laid out and the canvas has grown
 				if scroll.Parent and activeChip.slot.Parent then
 					revealChip(scroll, activeChip.slot)
 				end

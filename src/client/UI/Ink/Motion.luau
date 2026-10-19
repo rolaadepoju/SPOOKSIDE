@@ -283,6 +283,7 @@ function Motion.enter(object: GuiObject, from: Vector2, seconds: number?)
 	if Motion.plan("panel").mode ~= "full" then
 		return
 	end
+	Motion.settle(object) -- a second entrance starts from the first one's rest, not mid-flight
 	local rest = object.Position
 	object.Position = rest + UDim2.fromOffset(from.X, from.Y)
 	local move =
