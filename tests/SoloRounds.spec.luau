@@ -249,6 +249,6 @@ return {
 			minPlayers = 2,
 			primary = "ALREADY_ENROLLED",
 		}, nil, 100)
-		Expect.equal(ticket.status, "Starting in 0:20 · anyone can still join")
+		Expect.equal(ticket.status, "Starts solo in 0:20")
 	end,
 }

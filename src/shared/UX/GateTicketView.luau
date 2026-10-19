@@ -215,7 +215,7 @@ function GateTicketView.build(
 				"enrolled",
 				"YOU'RE IN",
 				if solo
-					then "Starting in " .. solo .. " · anyone can still join"
+					then "Starts solo in " .. solo -- short: the Leave chip shares the line
 					else string.format(
 						"Waiting for players · %d/%d",
 						count,
