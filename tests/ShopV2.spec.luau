@@ -284,23 +284,18 @@ return {
 		Expect.truthy(viewOf(true).open)
 	end,
 
-	["the landing features the Vampire only when the dev gate is open, else a Coin pack"] = function()
+	["the landing with nothing to feature shows the Coin pack, whatever the dev gate says"] = function()
 		local landing = ShopSceneView.initial()
 		Expect.equal(landing.category, "featured")
 		local plain = ShopSceneView.hero(viewOf(true, false), landing)
 		Expect.equal(plain.kind, "pack")
 		Expect.equal(plain.packId, ShopSceneView.FEATURED_PACK)
 		Expect.equal(plain.framing, "pack")
+		-- The Vampire is a live launch monster: the dev gate no longer features it.
 		local gated = ShopSceneView.hero(viewOf(true, true), landing)
-		Expect.equal(gated.kind, "vampire")
-		Expect.equal(gated.framing, "stage")
+		Expect.equal(gated.kind, "pack")
 		Expect.equal(ShopSceneView.hero(viewOf(true, nil), landing).kind, "pack")
-		-- The Vampire is not for sale: a stamped slip, no ticket.
-		local slip = ShopSceneView.slip(viewOf(true, true), landing) :: ShopSceneView.Slip
-		Expect.equal(slip.name, "Vampire")
-		Expect.equal(slip.stamp, ShopSceneView.VAMPIRE_STAMP)
-		Expect.equal(ShopSceneView.ticket(viewOf(true, true), landing, CoinShopView.idle()), nil)
-		-- Without the gate the featured pack sells through the ticket.
+		-- The featured pack sells through the ticket.
 		Expect.truthy(ShopSceneView.ticket(viewOf(true, false), landing, CoinShopView.idle()))
 		-- A shelf with no real content is not on the rail at all: no tag, no sign, no hero.
 		local hidden: ShopSceneView.State = { category = "crates", pack = "POCKET" }
@@ -370,12 +365,12 @@ return {
 			local computed = CoinShopView.labels(CoinPacks.PACKS)[pack.id]
 			Expect.equal(slip.stamp, computed[1], pack.id .. " stamp is the computed label")
 		end
-		-- The signs and the Vampire carry no price at all.
+		-- The signs carry no price at all; the featured pack has its one ticket.
 		Expect.equal(
 			ShopSceneView.priceCount(view, { category = "crates", pack = "POCKET" }, flow),
 			0
 		)
-		Expect.equal(ShopSceneView.priceCount(viewOf(true, true), ShopSceneView.initial(), flow), 0)
+		Expect.equal(ShopSceneView.priceCount(viewOf(true, true), ShopSceneView.initial(), flow), 1)
 	end,
 
 	-- Ticket states ----------------------------------------------------------------------------------

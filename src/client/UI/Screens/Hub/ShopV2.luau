@@ -75,7 +75,7 @@ local ShopKitContract = require(UX:WaitForChild("ShopKitContract"))
 local ShopSceneView = require(UX:WaitForChild("ShopSceneView"))
 local UiLayout = require(UX:WaitForChild("UiLayout"))
 local MusicState = require(Shared:WaitForChild("Audio"):WaitForChild("MusicState"))
-local DevTestGate = require(Shared:WaitForChild("Flags"):WaitForChild("DevTestGate"))
+local ShopFeatured = require(UX:WaitForChild("ShopFeatured"))
 
 local UI = script.Parent.Parent.Parent
 local Theme = require(UI.Theme)
@@ -256,8 +256,11 @@ function ShopV2.open(
 	onClose: () -> (),
 	hooks: ShopPurchase.Hooks
 ): Shop
-	local gateOpen = DevTestGate.vampireTest()
-	local view = ShopSceneView.build(state, { vampire = gateOpen })
+	-- FEATURED rotates by the UTC day (presentation only: the server checks every purchase).
+	local function today(): number
+		return ShopFeatured.dayOf(workspace:GetServerTimeNow())
+	end
+	local view = ShopSceneView.build(state, { day = today() })
 	local st = ShopSceneView.initial()
 	local reduced = Motion.reduced()
 	local first = Kit.canvas(root)
@@ -1272,7 +1275,7 @@ function ShopV2.open(
 		catalogData = data
 		view = ShopSceneView.build(
 			hooks.state() or state,
-			{ vampire = gateOpen, catalog = catalogData, worn = wornOverride }
+			{ day = today(), catalog = catalogData, worn = wornOverride }
 		)
 		if typeof(data.coins) == "number" then
 			setBalance(data.coins)

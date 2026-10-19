@@ -139,6 +139,10 @@ export type View = {
 	emotes: { Entry },
 	animations: { Entry }, -- READY, Monster Select, result pose, social idle (cosmetic only)
 	monsters: { Entry }, -- the Coin monsters: not owned first (catalog order), then owned
+	-- The daily FEATURED rotation's entries in a FIXED order (Coin monsters in catalog order, then
+	-- the skins and emotes that are for sale), owned ones included so the cycle does not shift
+	-- when the player buys something. UX/ShopFeatured picks from it; see `rotationBuyable`.
+	rotation: { Entry },
 }
 
 -- True when a monster's items may be shown in this place: a DEV-gated monster (the Vampire) only
@@ -222,6 +226,7 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 		emotes = {},
 		animations = {},
 		monsters = {},
+		rotation = {},
 	}
 	if typeof(catalog) ~= "table" or typeof(catalog.items) ~= "table" then
 		return view
@@ -402,7 +407,34 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 		end
 		return (orderOf[a.id] or 0) < (orderOf[b.id] or 0)
 	end)
+	-- The rotation list: catalog-ordered Coin monsters, then skins, then emotes that are for sale.
+	for _, entry in view.monsters do
+		table.insert(view.rotation, entry)
+	end
+	table.sort(view.rotation, function(a: Entry, b: Entry)
+		return (orderOf[a.id] or 0) < (orderOf[b.id] or 0)
+	end)
+	for _, list in { view.skins, view.emotes } do
+		for _, entry in list do
+			if entry.sale == "coins" or entry.sale == "robux" then
+				table.insert(view.rotation, entry)
+			end
+		end
+	end
 	return view
+end
+
+-- Whether a rotation entry can be bought here right now: a Coin monster at or above its level
+-- gate, a Coin cosmetic of a monster the player owns, or a Premium cosmetic with a live product.
+-- (The server still decides every purchase; this only keeps the shelf honest.)
+function ShopCosmeticsView.rotationBuyable(entry: Entry): boolean
+	if entry.kind == "monster" then
+		return entry.reason ~= "LEVEL_LOCKED"
+	end
+	if entry.sale == "coins" then
+		return entry.reason ~= "MONSTER_NOT_OWNED"
+	end
+	return ShopCosmeticsView.robuxForSale(entry)
 end
 
 -- Whether any Coin monster on the shelf is not owned yet (the MONSTERS shelf is open for sale).
