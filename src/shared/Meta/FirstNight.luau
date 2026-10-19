@@ -35,9 +35,27 @@ FirstNight.KEY = CONFIG.key
 
 local DAY = 86400
 
--- The moment the window ends (UTC seconds): launchAt + windowDays.
+-- The owner's public-launch moment. The code default is 0 (not set); the server applies the live
+-- config value (`firstNight.launchAt`) with configureLaunch. Unset means the window is open.
+local launchAt: number = CONFIG.launchAt
+
+-- Sets the public-launch moment (UTC seconds; 0 or nil = not set). Called by the server from live
+-- config, and by specs that pin a window.
+function FirstNight.configureLaunch(at: number?)
+	launchAt = if typeof(at) == "number" and at > 0 then math.floor(at) else 0
+end
+
+function FirstNight.launchAt(): number?
+	return if launchAt > 0 then launchAt else nil
+end
+
+-- The moment the window ends (UTC seconds): launchAt + windowDays; math.huge while the launch
+-- moment is not set.
 function FirstNight.closesAt(): number
-	return CONFIG.launchAt + CONFIG.windowDays * DAY
+	if launchAt <= 0 then
+		return math.huge
+	end
+	return launchAt + CONFIG.windowDays * DAY
 end
 
 -- A Level 2 reached at `now` is inside the window. The window has no start: testers before the
@@ -88,8 +106,8 @@ end
 -- Problems with the config (a misconfigured window must never ship).
 function FirstNight.validate(): { string }
 	local problems = {}
-	if CONFIG.launchAt <= 0 or CONFIG.launchAt ~= math.floor(CONFIG.launchAt) then
-		table.insert(problems, "FIRST_NIGHT.launchAt must be a positive UTC epoch second")
+	if CONFIG.launchAt < 0 or CONFIG.launchAt ~= math.floor(CONFIG.launchAt) then
+		table.insert(problems, "FIRST_NIGHT.launchAt must be 0 (not set) or a UTC epoch second")
 	end
 	if CONFIG.windowDays <= 0 or CONFIG.windowDays ~= math.floor(CONFIG.windowDays) then
 		table.insert(problems, "FIRST_NIGHT.windowDays must be a positive whole number")

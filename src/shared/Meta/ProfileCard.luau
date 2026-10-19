@@ -5,16 +5,29 @@
 
 local Shared = script.Parent.Parent
 local CosmeticCatalog = require(Shared.Catalog.CosmeticCatalog)
+local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local CosmeticInventory = require(script.Parent.CosmeticInventory)
 local FirstNight = require(script.Parent.FirstNight)
 local MonsterMastery = require(script.Parent.MonsterMastery)
+
+-- One equipped identity cosmetic as other players may see it: the catalog id, the text to show
+-- and the Paper & Ink recipe key (Catalog/IdentityStyles; nil for a plain title).
+export type Identity = { id: string, name: string, style: string? }
 
 export type PublicCard = {
 	level: number,
 	title: string?,
 	banner: string?,
 	badges: { string },
+	-- The canonical launch identity (Store.ProfileEquipped through LaunchCatalog). The legacy
+	-- fields above stay for older readers; new screens read these.
+	identity: {
+		title: Identity?,
+		nameplate: Identity?,
+		banner: Identity?,
+		badge: Identity?,
+	},
 	-- Founder identity tags other players may see (earned, never sold): "first_night".
 	founder: { string },
 	favoriteMonster: string?,
@@ -38,6 +51,40 @@ export type PublicCard = {
 local ProfileCard = {}
 
 ProfileCard.RECENT = 5
+
+-- The canonical equipped identity: Store.ProfileEquipped slots that hold an item the profile
+-- still owns (a stale or unknown id shows nothing rather than something it does not own).
+function ProfileCard.identity(
+	profile: ProfileSchema.Profile,
+	catalog: LaunchCatalog.Catalog?
+): {
+	title: Identity?,
+	nameplate: Identity?,
+	banner: Identity?,
+	badge: Identity?,
+}
+	local items = (catalog or LaunchCatalog.DEFAULT).byId
+	local slots = profile.Store.ProfileEquipped :: { [string]: string? }
+	local out: { [string]: Identity } = {}
+	for _, slot in LaunchCatalog.PROFILE_SLOTS do
+		local id = slots[slot]
+		local item = if id then items[id] else nil
+		if item and item.kind == slot and profile.Inventory.Cosmetics[item.id] == true then
+			local ref = item.previewRef
+			out[slot] = {
+				id = item.id,
+				name = item.displayName,
+				style = if ref then string.match(ref, "^style:([%w_]+)$") else nil,
+			}
+		end
+	end
+	return {
+		title = out.title,
+		nameplate = out.nameplate,
+		banner = out.banner,
+		badge = out.badge,
+	}
+end
 
 function ProfileCard.public(
 	profile: ProfileSchema.Profile,
@@ -91,11 +138,13 @@ function ProfileCard.public(
 		})
 	end
 	local career = profile.CareerStats
+	local identity = ProfileCard.identity(profile, nil)
 	return {
 		level = profile.Progression.Level,
-		title = equipped.Title,
-		banner = equipped.Banner,
+		title = if identity.title then identity.title.name else equipped.Title,
+		banner = if identity.banner then identity.banner.id else equipped.Banner,
 		badges = badges,
+		identity = identity,
 		founder = founder,
 		favoriteMonster = favorite,
 		rank = profile.Ranked.Rank,

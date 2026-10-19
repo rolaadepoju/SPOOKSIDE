@@ -18,6 +18,7 @@
 -- fed by PolicyService on the server); that is checked by the handler before anything is charged.
 
 local Shared = script.Parent.Parent
+local CosmeticReadiness = require(Shared.Catalog.CosmeticReadiness)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local LaunchCatalogPricing = require(Shared.Economy.LaunchCatalogPricing)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
@@ -74,7 +75,7 @@ function Crate.isEligible(facts: Facts, item: LaunchCatalog.Item): boolean
 	-- A crate GRANTS what it rolls, so only finished art can come out: a PLANNED stub has nothing
 	-- to show and an AUTHORED skin is not in the game yet (it would silently wear the default).
 	-- Studio review 2026-10-16: the odds slip listed 15 placeholder items at 300 Coins a roll.
-	if item.art ~= "FINAL" then
+	if not CosmeticReadiness.isFinished(item) then
 		return false
 	end
 	-- Scope (LaunchCatalog.usableBy): a universal item needs an owned compatible monster, a

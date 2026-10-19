@@ -48,8 +48,10 @@ local FIRST_OF_DAY: { keep: Rewards, top: Rewards } = {
 -- `windowDays`. Pre-launch private testers count (the window has no start). It is a permanent
 -- identity entitlement (no power, no Coins), shown as a title and badge.
 local FIRST_NIGHT = {
-	-- OWNER: set to the public-launch moment (UTC epoch seconds). This is 2026-10-24T00:00:00Z.
-	launchAt = 1792800000,
+	-- OWNER: the public-launch moment (UTC epoch seconds). 0 = NOT SET: the window stays open, so
+	-- a placeholder date can never silently expire eligibility (launch directive 2026-10-19). The
+	-- live value comes from live config `firstNight.launchAt` (Meta/FirstNight.configureLaunch).
+	launchAt = 0,
 	windowDays = 60,
 	level = 2,
 	key = "founder:first_night", -- the profile Entitlements key; never reused

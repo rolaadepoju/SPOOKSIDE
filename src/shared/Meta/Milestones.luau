@@ -17,6 +17,7 @@ local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RewardClaim = require(Shared.Entitlements.RewardClaim)
 local RewardLedger = require(Shared.Profile.RewardLedger)
 local FirstNight = require(script.Parent.FirstNight)
+local IdentityGrants = require(script.Parent.IdentityGrants)
 local MonsterMastery = require(script.Parent.MonsterMastery)
 
 -- Metric ids:
@@ -153,6 +154,8 @@ function Milestones.grantReached(
 		end
 	end
 	FirstNight.grantIfEarned(profile, now)
+	-- Earned identity cosmetics (Ranked titles, the First Night title): idempotent, same hook.
+	IdentityGrants.reconcile(profile, nil, now)
 	return granted
 end
 

@@ -23,7 +23,9 @@ local FeatureFlags = require(Shared.Flags.FeatureFlags)
 
 local DAY = 86400
 local CONFIG = RetentionRewardConfig.FIRST_NIGHT
-local LAUNCH = CONFIG.launchAt
+-- The window tests pin a launch moment (2026-10-24T00:00:00Z) the way live config would.
+local LAUNCH = 1792800000
+FirstNight.configureLaunch(LAUNCH)
 local CLOSES = LAUNCH + 60 * DAY
 
 local function atLevel(level: number): ProfileSchema.Profile
@@ -35,8 +37,13 @@ end
 return {
 	["the window is the public launch plus 60 days and the config is valid"] = function()
 		Expect.deepEqual(FirstNight.validate(), {})
-		Expect.equal(CONFIG.launchAt, 1792800000, "2026-10-24T00:00:00Z")
-		Expect.equal(os.date("!%Y-%m-%dT%H:%M:%SZ", CONFIG.launchAt), "2026-10-24T00:00:00Z")
+		-- The shipped default is NOT SET: the window stays open until the owner sets the launch.
+		Expect.equal(CONFIG.launchAt, 0, "no placeholder launch date")
+		FirstNight.configureLaunch(0)
+		Expect.equal(FirstNight.closesAt(), math.huge)
+		Expect.truthy(FirstNight.windowOpen(LAUNCH + 365 * DAY), "unset never expires")
+		FirstNight.configureLaunch(LAUNCH)
+		Expect.equal(os.date("!%Y-%m-%dT%H:%M:%SZ", LAUNCH), "2026-10-24T00:00:00Z")
 		Expect.equal(CONFIG.windowDays, 60)
 		Expect.equal(CONFIG.level, 2)
 		Expect.equal(FirstNight.closesAt(), CLOSES)
@@ -160,9 +167,17 @@ return {
 	["it is not for sale: no store item, crate, promo or code can grant it"] = function()
 		for _, item in LaunchCatalog.DEFAULT.items do
 			local text = string.lower(item.id .. " " .. item.displayName)
-			Expect.falsy(string.find(text, "first night", 1, true), item.id)
-			Expect.falsy(string.find(text, "first_night", 1, true), item.id)
-			Expect.falsy(string.find(text, "founder", 1, true), item.id)
+			local named = string.find(text, "first night", 1, true)
+				or string.find(text, "first_night", 1, true)
+				or string.find(text, "founder", 1, true)
+			if named then
+				-- The one First Night identity: earned by First Night only, never sold or rolled.
+				Expect.equal(item.id, "title_first_night")
+				Expect.deepEqual(item.acquisition, { "FIRST_NIGHT" })
+				Expect.equal(item.coins, nil)
+				Expect.equal(item.robux, nil)
+				Expect.falsy(item.crateEligible)
+			end
 		end
 		for _, campaign in PromoRewards.CAMPAIGNS do
 			Expect.falsy(string.find(campaign.key, "founder:", 1, true), campaign.key)

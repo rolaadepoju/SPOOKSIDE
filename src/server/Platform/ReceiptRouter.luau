@@ -37,6 +37,7 @@ local CoinPackReceipts = require(Shared.Meta.CoinPackReceipts)
 local DevTestGate = require(Shared.Flags.DevTestGate)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
+local CosmeticReadiness = require(Shared.Catalog.CosmeticReadiness)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local ProductIds = require(Shared.Economy.ProductIds)
 local Ports = require(script.Parent.Ports)
@@ -116,7 +117,7 @@ function ReceiptRouter.cosmeticProducts(
 			not LaunchCatalog.has(item, "ROBUX")
 			or LaunchCatalog.has(item, "MASTERY")
 			or item.crateEligible
-			or item.art ~= "FINAL"
+			or not CosmeticReadiness.isFinished(item)
 		then
 			continue
 		end

@@ -93,10 +93,10 @@ return {
 				)
 			end
 		end
-		-- 4 monsters x 2 Coin cosmetics + 4 profile cosmetics + the MOONLIT FORMAL pieces that fit
-		-- an owned monster (Witch skin, Skeleton pose, universal nameplate and frame; the Vampire
-		-- skin is out without the Vampire).
-		Expect.equal(#unowned, 4 * 2 + 4 + 4)
+		-- 4 monsters x 2 Coin cosmetics + 21 universal identity cosmetics (8 titles, 4 badges, 5
+		-- banners, 4 nameplates) + the MOONLIT FORMAL pieces that fit an owned monster (Witch skin,
+		-- Skeleton pose, universal nameplate and frame; the Vampire skin is out without the Vampire).
+		Expect.equal(#unowned, 4 * 2 + 21 + 4)
 		local listed = ids(unowned)
 		Expect.falsy(
 			table.find(listed, "vampire_emote_coin"),
@@ -112,7 +112,7 @@ return {
 			CATALOG
 		)
 		-- + the five MOONLIT FORMAL pieces (Vampire and Witch skins, Skeleton pose, nameplate, frame).
-		Expect.equal(#six, 6 * 2 + 4 + 5)
+		Expect.equal(#six, 6 * 2 + 21 + 5)
 		local f = facts(FOUR)
 		local fake: any = {
 			id = "x",
@@ -454,11 +454,17 @@ return {
 				Expect.falsy(Crate.isEligible(everyone, item), item.id)
 			end
 		end
-		-- A launch-four player has nothing finished to roll yet: the crate cannot open.
+		-- A launch-four player rolls the finished universal identity collection: at least eight
+		-- useful unowned possibilities before depletion (launch directive), none of them Vampire.
 		local four: any = {
 			ownedMonsters = { werewolf = true, witch = true, ghost = true, skeleton = true },
 			ownedItems = {},
 		}
-		Expect.falsy(Crate.canOpen(four, shipped))
+		Expect.truthy(Crate.canOpen(four, shipped))
+		local starter = Crate.pools(four, shipped)
+		Expect.truthy(#starter >= 8, "a fresh starter owner has at least eight possibilities")
+		for _, item in starter do
+			Expect.truthy(item.monsterId ~= "vampire", item.id)
+		end
 	end,
 }

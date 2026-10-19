@@ -6,6 +6,7 @@ local Shared = ReplicatedStorage.Shared
 local Expect = require(script.Parent.Expect)
 
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
+local CosmeticReadiness = require(Shared.Catalog.CosmeticReadiness)
 local LaunchCatalogPricing = require(Shared.Economy.LaunchCatalogPricing)
 local SkinTemplates = require(Shared.Catalog.SkinTemplates)
 
@@ -101,7 +102,7 @@ return {
 		Expect.truthy(LaunchCatalog.get(LaunchCatalog.DEFAULT, "title_gravedigger"))
 	end,
 
-	["art is PLANNED with no asset ids, except the real Vampire emote and the authored skins"] = function()
+	["art is PLANNED with no asset ids, except the real Vampire items and finished identity cosmetics"] = function()
 		-- Both Vampire skins are uploaded and worn in game (FINAL).
 		local authored = { vampire_skin_alt = "FINAL", vampire_skin_premium = "FINAL" }
 		for _, item in LaunchCatalog.DEFAULT.items do
@@ -115,6 +116,15 @@ return {
 			elseif item.id == "vampire_emote_coin" then
 				Expect.equal(item.art, "FINAL", item.id)
 				Expect.equal(item.previewRef, nil, item.id)
+			elseif LaunchCatalog.isProfileKind(item.kind) or item.kind == "stamp" then
+				-- Identity cosmetics are Paper & Ink recipes or text: finished means the recipe
+				-- resolves (Catalog/CosmeticReadiness), and they never carry an asset id.
+				if item.art == "FINAL" then
+					Expect.truthy((CosmeticReadiness.check(item)), item.id)
+				end
+				if item.previewRef ~= nil then
+					Expect.truthy(string.match(item.previewRef, "^style:"), item.id)
+				end
 			else
 				Expect.equal(item.art, "PLANNED", item.id)
 				Expect.equal(item.previewRef, nil, item.id)

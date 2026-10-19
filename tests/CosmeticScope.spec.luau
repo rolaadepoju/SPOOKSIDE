@@ -19,7 +19,7 @@ local function fresh(): LaunchCatalog.Definition
 	local def = LaunchCatalog.seed()
 	for _, item in def.items do
 		if item.crateEligible then
-			item.art = "FINAL" -- the crate rolls only finished art
+			Fakes.finish(item) -- the crate rolls only finished art
 		end
 	end
 	return def
@@ -93,6 +93,7 @@ local function withUniversals(): LaunchCatalog.Catalog
 			acquisition = { "EVENT" },
 			crateEligible = false,
 			art = "FINAL",
+			previewRef = "style:paper_moth",
 		} :: LaunchCatalog.Item
 	)
 	return LaunchCatalog.new(def)

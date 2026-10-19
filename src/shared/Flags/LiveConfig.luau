@@ -54,9 +54,14 @@ export type Settings = {
 		passXpScale: number, -- match Battle Pass XP
 	},
 	group: {
-		-- The RolaWorks Roblox group id. 0 = not configured: group rewards stay unclaimable
-		-- until the developer sets the real id (never guessed in code).
+		-- The RolaWorks Roblox group id (446344096, owner directive). 0 = cleared by an operator:
+		-- group rewards and the group round bonus then stay off.
 		rolaworksGroupId: number,
+	},
+	firstNight: {
+		-- The owner's public-launch moment (UTC seconds) for the First Night window
+		-- (Meta/FirstNight). 0 = not set: the window stays open.
+		launchAt: number,
 	},
 }
 
@@ -126,6 +131,9 @@ local DEFAULTS: Settings = {
 		-- RolaWorks (owner directive 2026-10-19). The group bonus and group claims read it.
 		rolaworksGroupId = 446344096,
 	},
+	firstNight = {
+		launchAt = 0,
+	},
 }
 
 local SPECS: { Spec } = {
@@ -157,6 +165,7 @@ local SPECS: { Spec } = {
 	{ path = "economy.coinScale", kind = "number", min = 0.5, max = 1.5, clientSafe = true },
 	{ path = "economy.passXpScale", kind = "number", min = 0.5, max = 2, clientSafe = true },
 	{ path = "group.rolaworksGroupId", kind = "integer", min = 0, max = 1e12 },
+	{ path = "firstNight.launchAt", kind = "integer", min = 0, max = 4102444800 },
 }
 
 local LiveConfig = {}

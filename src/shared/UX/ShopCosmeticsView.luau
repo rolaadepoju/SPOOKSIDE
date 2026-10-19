@@ -27,6 +27,7 @@
 --   Words     errors map to calm paper lines; no code, no backend word reaches the player.
 
 local Shared = script.Parent.Parent
+local CosmeticReadiness = require(Shared.Catalog.CosmeticReadiness)
 local AttackCatalog = require(Shared.Catalog.AttackCatalog)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local SliceViews = require(script.Parent.SliceViews)
@@ -253,7 +254,7 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 			then SHELF_OF_KIND[item.kind]
 			else nil
 		-- Only FINAL art is real: a planned, authored or half-integrated item never appears.
-		if not shelf or item.art ~= "FINAL" then
+		if not shelf or not CosmeticReadiness.isFinished(item :: any) then
 			continue
 		end
 		local monsterId: any = item.monsterId

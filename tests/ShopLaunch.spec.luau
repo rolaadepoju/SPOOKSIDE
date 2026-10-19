@@ -80,7 +80,7 @@ local function fixtureCatalog(): LaunchCatalog.Catalog
 	local def = LaunchCatalog.seed()
 	for _, item in def.items do
 		if item.id == "vampire_skin_mastered" then
-			item.art = "FINAL"
+			Fakes.finish(item)
 		end
 	end
 	table.insert(def.items, {

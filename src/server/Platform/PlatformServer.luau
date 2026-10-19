@@ -12,6 +12,7 @@ local CosmeticCatalog = require(Shared.Catalog.CosmeticCatalog)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local Milestones = require(Shared.Meta.Milestones)
 local LiveConfig = require(Shared.Flags.LiveConfig)
+local FirstNight = require(ReplicatedStorage.Shared.Meta.FirstNight)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local PromoRewards = require(Shared.Entitlements.PromoRewards)
 local SeasonCatalog = require(Shared.Seasons.SeasonCatalog)
@@ -171,12 +172,14 @@ function PlatformServer.new(
 			ctx.push.send(userId, "teleportFailed", { code = "TELEPORT_FAILED" })
 		end)
 	end
+	FirstNight.configureLaunch(live.settings.firstNight.launchAt)
 	return server
 end
 
 -- Swaps in newly loaded live config (the loader runs periodically).
 function PlatformServer.setLive(server: Server, live: LiveConfig.Config)
 	server.live = live
+	FirstNight.configureLaunch(live.settings.firstNight.launchAt)
 end
 
 return table.freeze(PlatformServer)

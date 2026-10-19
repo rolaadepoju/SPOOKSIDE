@@ -12,7 +12,9 @@
 --     600 Coins and open at Level 5.
 --   * A MASTERY item is earned only: no Coin price, no Robux, no crate, no other acquisition.
 --   * A LEVEL item (an account-level milestone reward, Economy/RetentionRewardConfig) is the same:
---     earned only, and a universal profile item (titles are text only).
+--     earned only, and a universal profile item (titles are text only). So is a RANKED item (a
+--     Ranked accomplishment, Meta/IdentityGrants) and a FIRST_NIGHT item (the free First Night).
+--   * A FINAL item must be finished (Catalog/CosmeticReadiness): its runtime reference resolves.
 --   * A Coin price must sit inside its kind's band; Robux productId stays 0 until the final
 --     economy review; every crate item has a direct-purchase alternative; only crate-eligible
 --     kinds may be rolled; ids are unique and saved in player data (never renamed).
@@ -37,6 +39,7 @@
 
 local Shared = script.Parent.Parent
 local CosmeticPricing = require(Shared.Economy.CosmeticPricing)
+local CosmeticReadiness = require(script.Parent.CosmeticReadiness)
 local LaunchCatalogPricing = require(Shared.Economy.LaunchCatalogPricing)
 local MasteryConfig = require(Shared.Economy.MasteryConfig)
 local RosterUnlockConfig = require(Shared.Economy.RosterUnlockConfig)
@@ -50,6 +53,8 @@ export type Acquisition =
 	| "GAMEPASS"
 	| "BUNDLE"
 	| "LEVEL"
+	| "RANKED"
+	| "FIRST_NIGHT"
 
 export type Kind =
 	"skin"
@@ -137,6 +142,8 @@ LaunchCatalog.ACQUISITIONS = table.freeze({
 	"GAMEPASS",
 	"BUNDLE",
 	"LEVEL",
+	"RANKED",
+	"FIRST_NIGHT",
 })
 
 -- Item kind -> the CosmeticPricing band it is priced by (nil: never has a Coin price).
@@ -488,16 +495,20 @@ function LaunchCatalog.validate(def: Definition): { string }
 		elseif item.candle ~= nil then
 			bad(label .. ": only a Mastery reward has a candle")
 		end
-		if has.LEVEL then
-			-- Account-level rewards are earned, never bought, never rolled, and sit on the profile.
+		for _, earned in { "LEVEL", "RANKED", "FIRST_NIGHT" } do
+			if not has[earned] then
+				continue
+			end
+			-- Account-level, Ranked and First Night identities are earned, never bought, never
+			-- rolled, never bundled, and sit on the profile.
 			if item.coins ~= nil or item.robux ~= nil then
-				bad(label .. ": a level reward cannot have a price")
+				bad(label .. ": an earned " .. earned .. " reward cannot have a price")
 			end
 			if item.crateEligible or #item.acquisition ~= 1 then
-				bad(label .. ": a level reward is earned by account level only")
+				bad(label .. ": an earned " .. earned .. " reward has that one source only")
 			end
 			if not PROFILE_KINDS[item.kind] or item.scope ~= "UNIVERSAL" then
-				bad(label .. ": a level reward is a universal profile item")
+				bad(label .. ": an earned " .. earned .. " reward is a universal profile item")
 			end
 		end
 
@@ -587,6 +598,13 @@ function LaunchCatalog.validate(def: Definition): { string }
 		if item.art == "AUTHORED" and item.kind ~= "skin" then
 			bad(label .. ": only skins have authored Blender art so far")
 		end
+		-- FINAL is a promise that the item renders: its reference must resolve.
+		if item.art == "FINAL" then
+			local finished, why = CosmeticReadiness.check(item)
+			if not finished then
+				bad(label .. ": FINAL but not finished (" .. tostring(why) .. ")")
+			end
+		end
 	end
 	return problems
 end
@@ -657,6 +675,33 @@ local LADDER: { { candle: number, suffix: string, kind: Kind, name: string } } =
 	{ candle = 10, suffix = "pose_mastered", kind = "resultPose", name = "MASTERED Pose" },
 }
 
+-- Finished Mastery identity rungs (text and Paper & Ink recipes, Catalog/IdentityStyles): the
+-- candle-1 stamp, the candle-3 title and the candle-7 seal are real for every monster. Earned
+-- only; they carry the Mastery candle device that no shop item may use.
+local MASTERY_TITLES: { [string]: string } = {
+	werewolf = "Moon Chaser",
+	witch = "Hex Scholar",
+	ghost = "Drifting Lantern",
+	skeleton = "Rattle Maestro",
+	vampire = "Night Curtain",
+	mummy = "Bound Keeper",
+	patchwork = "Stitched Spark",
+	scarecrow = "Crow Caller",
+	gargoyle = "Stone Sentry",
+	slime = "Sludge Surfer",
+}
+local FINISHED_RUNGS: { [string]: (monsterId: string) -> (string, string?) } = {
+	stamp = function(monsterId: string)
+		return "Mastery Stamp", "style:mastery_stamp_" .. monsterId
+	end,
+	title_mastery = function(monsterId: string)
+		return MASTERY_TITLES[monsterId], nil
+	end,
+	badge_mastery = function(monsterId: string)
+		return "Mastery Seal", "style:mastery_seal_" .. monsterId
+	end,
+}
+
 -- Monsters whose personality emote (`<monster>_emote_coin`) is a real authored clip.
 local REAL_EMOTES: { [string]: { name: string, art: "PLANNED" | "IN_PROGRESS" | "FINAL" } } = {
 	vampire = { name = "Cape Flourish", art = "FINAL" }, -- uploaded (RolaWorks) and seen in the Hub, 2026-10-16
@@ -716,17 +761,24 @@ local function seed(): Definition
 		local name = MONSTER_NAMES[monsterId]
 		local authored = AUTHORED_SKINS[monsterId]
 		for _, rung in LADDER do
+			local finish = FINISHED_RUNGS[rung.suffix]
+			local display, ref = name .. " " .. rung.name, nil
+			if finish then
+				local finishedName, finishedRef = finish(monsterId)
+				display = if rung.kind == "title" then finishedName else name .. " " .. finishedName
+				ref = finishedRef
+			end
 			add({
 				id = monsterId .. "_" .. rung.suffix,
 				kind = rung.kind,
 				scope = "MONSTER_SPECIFIC",
 				monsterId = monsterId,
-				displayName = name .. " " .. rung.name,
+				displayName = display,
 				acquisition = { "MASTERY" },
 				candle = rung.candle,
 				crateEligible = false,
-				art = "PLANNED",
-				previewRef = nil,
+				art = if finish then "FINAL" else "PLANNED",
+				previewRef = ref,
 			})
 		end
 		-- Two Coin cosmetics per monster, both also in the crate (with the Coin price as the
@@ -778,8 +830,16 @@ local function seed(): Definition
 		})
 	end
 
-	-- A few profile cosmetics.
-	local function profileItem(id: string, kind: Kind, display: string, how: { Acquisition })
+	-- The universal identity collection (Paper & Ink recipes in Catalog/IdentityStyles; a title is
+	-- its text). FINAL when the recipe exists: they render through UI/Ink/Identity in the Locker,
+	-- the profile card, the overhead nameplate and the results. Ids are saved: never renamed.
+	local function profileItem(
+		id: string,
+		kind: Kind,
+		display: string,
+		how: { Acquisition },
+		style: string?
+	)
 		add({
 			id = id,
 			kind = kind,
@@ -789,14 +849,45 @@ local function seed(): Definition
 			acquisition = how,
 			coins = if table.find(how, "COINS") then coinsFor(kind) else nil,
 			crateEligible = table.find(how, "CRATE") ~= nil,
-			art = "PLANNED",
+			art = "FINAL",
+			previewRef = if style then "style:" .. style else nil,
 		})
 	end
-	profileItem("title_gravedigger", "title", "Gravedigger", { "COINS", "CRATE" })
-	profileItem("badge_first_candle", "badge", "First Candle", { "COINS", "CRATE" })
-	profileItem("banner_midnight_paper", "banner", "Midnight Paper", { "COINS", "CRATE" })
-	profileItem("nameplate_ink_stain", "nameplate", "Ink Stain", { "COINS", "CRATE" })
-	profileItem("nameplate_harvest_event", "nameplate", "Harvest Moon", { "EVENT" })
+	local BUY: { Acquisition } = { "COINS", "CRATE" }
+	-- Titles (Coins; a purchased title never names a rank, a tier or Mastery).
+	profileItem("title_gravedigger", "title", "Gravedigger", BUY)
+	profileItem("title_lantern_bearer", "title", "Lantern Bearer", BUY)
+	profileItem("title_night_owl", "title", "Night Owl", BUY)
+	profileItem("title_candle_snuffer", "title", "Candle Snuffer", BUY)
+	profileItem("title_pumpkin_whisperer", "title", "Pumpkin Whisperer", BUY, "whisper")
+	profileItem("title_moth_collector", "title", "Moth Collector", BUY)
+	profileItem("title_ink_smudger", "title", "Ink Smudger", BUY)
+	profileItem("title_crooked_neighbor", "title", "Crooked Neighbour", BUY)
+	-- Badges (the saved id badge_first_candle keeps its id; its look is a lantern, never a candle).
+	profileItem("badge_first_candle", "badge", "Ink Lantern", BUY, "ink_lantern")
+	profileItem("badge_paper_moth", "badge", "Paper Moth", BUY, "paper_moth")
+	profileItem("badge_crooked_key", "badge", "Crooked Key", BUY, "crooked_key")
+	profileItem("badge_pumpkin_seed", "badge", "Pumpkin Seed", BUY, "pumpkin_seed")
+	-- Banners / profile frames.
+	profileItem("banner_midnight_paper", "banner", "Midnight Paper", BUY, "midnight_paper")
+	profileItem("banner_lantern_row", "banner", "Lantern Row", BUY, "lantern_row")
+	profileItem("banner_crooked_fence", "banner", "Crooked Fence", BUY, "crooked_fence")
+	profileItem("banner_moth_ledger", "banner", "Moth Ledger", BUY, "moth_ledger")
+	profileItem("banner_tea_stain", "banner", "Tea Stain", BUY, "tea_stain")
+	-- Nameplates.
+	profileItem("nameplate_ink_stain", "nameplate", "Ink Stain", BUY, "ink_stain")
+	profileItem("nameplate_candlelit", "nameplate", "Candlelit", BUY, "candlelit")
+	profileItem("nameplate_moth_wing", "nameplate", "Moth Wing", BUY, "moth_wing")
+	profileItem("nameplate_paper_slip", "nameplate", "Paper Slip", BUY, "paper_slip")
+	-- An event reward no running event grants yet: a finished look, not obtainable today.
+	profileItem("nameplate_harvest_event", "nameplate", "Harvest Moon", { "EVENT" }, "harvest_moon")
+
+	-- Earned identities (Meta/IdentityGrants): Ranked accomplishments and the free First Night.
+	profileItem("title_ranked_placed", "title", "Placed Keeper", { "RANKED" })
+	profileItem("title_ranked_gold", "title", "Gilded Keeper", { "RANKED" })
+	profileItem("title_ranked_diamond", "title", "Diamond Lantern", { "RANKED" })
+	profileItem("title_ranked_master", "title", "Master of the Night", { "RANKED" })
+	profileItem("title_first_night", "title", "First Night Guest", { "FIRST_NIGHT" })
 
 	-- Account-level titles (Economy/RetentionRewardConfig LEVEL_MILESTONES, granted by
 	-- Meta/Milestones). Text only: the title is its display name, so there is no art to upload.
@@ -809,7 +900,7 @@ local function seed(): Definition
 			displayName = display,
 			acquisition = { "LEVEL" },
 			crateEligible = false,
-			art = "PLANNED", -- data only: a title is its text, nothing to upload
+			art = "FINAL", -- a title is its text: the Ink title renderer draws it
 		})
 	end
 	levelTitle("title_level_yard_graduate", "Yard Graduate")
@@ -822,7 +913,13 @@ local function seed(): Definition
 	-- MOONLIT FORMAL: a small THEME_SET example (PLANNED). Each piece is fitted on its own: a
 	-- Vampire skin, a Witch skin and a Skeleton pose are monster-specific; the nameplate and the
 	-- profile frame are universal. Nothing here makes a mesh wearable by another monster.
-	local function themePiece(id: string, kind: Kind, monsterId: string?, display: string)
+	local function themePiece(
+		id: string,
+		kind: Kind,
+		monsterId: string?,
+		display: string,
+		ref: string?
+	)
 		add({
 			id = id,
 			kind = kind,
@@ -834,13 +931,20 @@ local function seed(): Definition
 			coins = coinsFor(kind),
 			crateEligible = true,
 			art = "PLANNED",
+			previewRef = ref,
 		})
 	end
 	themePiece("moonlit_vampire_skin", "skin", "vampire", "Moonlit Formal Vampire")
 	themePiece("moonlit_witch_skin", "skin", "witch", "Moonlit Formal Witch")
 	themePiece("moonlit_skeleton_pose", "resultPose", "skeleton", "Moonlit Formal Skeleton Pose")
-	themePiece("moonlit_nameplate", "nameplate", nil, "Moonlit Formal Nameplate")
-	themePiece("moonlit_frame", "banner", nil, "Moonlit Formal Frame")
+	themePiece(
+		"moonlit_nameplate",
+		"nameplate",
+		nil,
+		"Moonlit Formal Nameplate",
+		"style:moonlit_formal"
+	)
+	themePiece("moonlit_frame", "banner", nil, "Moonlit Formal Frame", "style:moonlit_frame")
 
 	return { monsters = monsters, items = items }
 end

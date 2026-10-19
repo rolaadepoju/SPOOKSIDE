@@ -15,7 +15,9 @@ local ProfileMigrations = require(Shared.Profile.ProfileMigrations)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local RewardLedger = require(Shared.Profile.RewardLedger)
 
-local CATALOG = LaunchCatalog.DEFAULT
+-- Mechanics specs buy and equip launch-shaped rows whose art is not finished in the shipped data:
+-- the fixture finishes the crate-eligible ones (Fakes.finish), the way the real pipeline would.
+local CATALOG = Fakes.finishedLaunchCatalog()
 local COIN_MONSTERS = { "vampire", "mummy", "patchwork", "scarecrow", "gargoyle", "slime" }
 
 local function veteran(coins: number?, level: number?): any

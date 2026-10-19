@@ -130,7 +130,10 @@ return {
 			nil
 		)
 		Expect.falsy(state.shop.open, "no products configured")
-		Expect.truthy(state.rewards.group.configured, "RolaWorks is the default group (launch directive)")
+		Expect.truthy(
+			state.rewards.group.configured,
+			"RolaWorks is the default group (launch directive)"
+		)
 	end,
 
 	["actions explain themselves: Ranked locked for a new player, party members cannot start"] = function()

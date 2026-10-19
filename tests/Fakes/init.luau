@@ -572,6 +572,17 @@ function Fakes.casualHost(round: any?, config: any?)
 	return self
 end
 
+-- Marks a catalog row finished the way the real pipeline does (Catalog/CosmeticReadiness): FINAL
+-- art plus its runtime reference (a skin's MonsterSkins template name).
+function Fakes.finish(item: any)
+	item.art = "FINAL"
+	if item.kind == "skin" and item.previewRef == nil then
+		local SkinTemplates =
+			require(game:GetService("ReplicatedStorage").Shared.Catalog.SkinTemplates)
+		item.previewRef = SkinTemplates.templateName(item.id)
+	end
+end
+
 -- The shipped launch catalog with every crate item's art FINISHED. A crate only rolls finished art
 -- (Meta/Crate.isEligible) and the shipped catalog is mostly PLANNED stubs, so specs of the crate's
 -- mechanics (pools, odds, duplicate protection, exactly-once) roll from this fixture instead.
@@ -580,7 +591,7 @@ function Fakes.finishedLaunchCatalog()
 	local def = LaunchCatalog.seed()
 	for _, item in def.items do
 		if item.crateEligible then
-			item.art = "FINAL"
+			Fakes.finish(item)
 		end
 	end
 	return LaunchCatalog.new(def)

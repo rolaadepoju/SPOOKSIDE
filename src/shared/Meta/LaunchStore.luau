@@ -19,6 +19,7 @@ local Shared = script.Parent.Parent
 local CoinSpend = require(script.Parent.CoinSpend)
 local Crate = require(script.Parent.Crate)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
+local CosmeticReadiness = require(Shared.Catalog.CosmeticReadiness)
 local MonsterMastery = require(script.Parent.MonsterMastery)
 local MonsterStore = require(script.Parent.MonsterStore)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
@@ -238,9 +239,14 @@ end
 
 -- ---- cosmetic purchase ------------------------------------------------------------------------
 
--- Whether a cosmetic is buyable with Coins at all (a Coin price and no Mastery source).
+-- Whether a cosmetic is buyable with Coins at all: a Coin price, no Mastery source, and FINISHED
+-- (Catalog/CosmeticReadiness): a sold item can never silently wear the default because its art
+-- is missing.
 function LaunchStore.coinPrice(item: LaunchCatalog.Item): number?
 	if LaunchCatalog.has(item, "MASTERY") or not LaunchCatalog.has(item, "COINS") then
+		return nil
+	end
+	if not CosmeticReadiness.isFinished(item) then
 		return nil
 	end
 	return item.coins
@@ -562,6 +568,9 @@ function LaunchStore.view(profile: Profile, catalog: LaunchCatalog.Catalog): { [
 			candle = item.candle,
 			crateEligible = item.crateEligible,
 			art = item.art,
+			previewRef = item.previewRef,
+			-- Catalog/CosmeticReadiness: only a finished item is sold, shelved or rolled.
+			finished = CosmeticReadiness.isFinished(item),
 			owned = owned,
 			earned = if isMastery and item.monsterId
 				then LaunchStore.candlesLit(profile, item.monsterId) >= (item.candle :: number)
