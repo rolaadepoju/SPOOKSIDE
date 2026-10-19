@@ -237,7 +237,7 @@ local function update()
 	setPrompt(
 		if show then line else nil,
 		string.format(
-			"First Haunt %d / %d",
+			"The Yard %d / %d",
 			math.max(1, (view.index or 1) - 1),
 			math.max(1, (view.total or 10) - 1)
 		)

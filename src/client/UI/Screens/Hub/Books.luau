@@ -80,7 +80,7 @@ local TITLES: { [string]: { kicker: string, title: string } } = {
 	rewards = { kicker = "Today", title = "Rewards" },
 	profile = { kicker = Session.player.DisplayName, title = "Profile" },
 	ranked = { kicker = "Solo queue", title = "Ranked" },
-	welcome = { kicker = "First Haunt complete", title = "Welcome" },
+	welcome = { kicker = "The Yard complete", title = "Welcome" },
 	custom = { kicker = "With friends", title = "Custom game" },
 }
 
@@ -582,7 +582,7 @@ function Books.welcome(onDone: () -> ())
 	Pieces.list(body, 16, false).VerticalAlignment = Enum.VerticalAlignment.Top
 	Type.label({
 		parent = body,
-		text = "You've graduated from the First Haunt. Spookside is open: press PLAY for your first game here.",
+		text = "You've graduated from the Yard. Spookside is open: press PLAY for your first game here.",
 		role = Theme.type.body,
 		color = Theme.text.onNight,
 		wrap = true,

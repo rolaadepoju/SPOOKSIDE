@@ -112,7 +112,7 @@ return {
 	["Ranked shows the real checklist, or the honest not-in-this-test state"] = function()
 		Expect.deepEqual(
 			SliceViews.rankedChecklist({ eligible = false, failed = { "level", "tutorial" } }),
-			{ "Reach Level 10", "Finish the First Haunt" }
+			{ "Reach Level 10", "Finish the First Knock" }
 		)
 		Expect.deepEqual(
 			SliceViews.rankedChecklist({ eligible = true, failed = {} }),

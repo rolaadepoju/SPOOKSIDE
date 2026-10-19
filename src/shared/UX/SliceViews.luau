@@ -257,7 +257,7 @@ end
 -- Ranked's honest locked state for the slice (HUB_MINIMUM_SLICE §3): the real checklist.
 local REQUIREMENTS: { [string]: string } = {
 	level = "Reach Level 10",
-	tutorial = "Finish the First Haunt",
+	tutorial = "Finish the First Knock",
 	casualMatches = "Play 10 Spookside matches",
 }
 

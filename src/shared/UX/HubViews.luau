@@ -182,7 +182,7 @@ export type Ranked = {
 
 local REQUIREMENTS: { { id: string, text: string } } = {
 	{ id = "level", text = "Reach Level 10" },
-	{ id = "tutorial", text = "Finish the First Haunt" },
+	{ id = "tutorial", text = "Finish the First Knock" },
 	{ id = "casualMatches", text = "Play 10 Spookside matches" },
 }
 

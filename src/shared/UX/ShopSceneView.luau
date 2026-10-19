@@ -468,9 +468,9 @@ function ShopSceneView.slip(
 			and pick.kind == "entry"
 			and pick.id == entry.id
 		return {
-			kicker = if isToday
-				then ShopSceneView.TODAY .. " / " .. cosmetic.kicker
-				else cosmetic.kicker,
+			-- Today's pick reads FEATURED TODAY alone: with the item's own kicker it overran the
+			-- slip on a phone; the name and line below already say what it is.
+			kicker = if isToday then ShopSceneView.TODAY else cosmetic.kicker,
 			name = cosmetic.name,
 			line = cosmetic.line,
 			tag = cosmetic.tag,
