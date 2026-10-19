@@ -12,6 +12,7 @@ local Fixtures = require(script.Parent.Fixtures)
 local ChallengeCatalog = require(Shared.Challenges.ChallengeCatalog)
 local ChallengeConfig = require(Shared.Economy.ChallengeConfig)
 local ChallengeService = require(Shared.Challenges.ChallengeService)
+local ChallengeText = require(Shared.Challenges.ChallengeText)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local MatchResult = require(Shared.Match.MatchResult)
 local MatchSettlement = require(Shared.Profile.MatchSettlement)
@@ -24,14 +25,15 @@ local DAY0 = 20402 -- a Monday (UTC; day 0 was a Thursday)
 local PLAYER = { level = 6, graduated = true }
 
 -- Quests may only count normal play: Keeps finished, carrying, throwing, stealing, top finishes,
--- playing owned monsters and the team-mode objectives. Never a win, a purchase, a loss or a count
--- of raw attacks.
+-- playing owned monsters, using the monster's ability (server-counted, cooldown-bounded) and the
+-- team-mode objectives. Never a win, a purchase or a loss.
 local NORMAL_PLAY: { [string]: boolean } = {
 	CompleteMatch = true,
 	TopThree = true,
 	PossessionSeconds = true,
 	Grab = true,
 	ChargedThrow = true,
+	AbilityUse = true,
 	Steal = true,
 	Recover = true,
 	ForcedDrop = true,
@@ -87,6 +89,7 @@ return {
 				"PossessionSeconds", -- carry the Pumpkin
 				"Grab",
 				"ChargedThrow", -- throw it
+				"AbilityUse", -- use your monster's ability
 				"TopThree", -- top placements
 				"DistinctMonster", -- play the monsters you own
 				"Steal",
@@ -263,5 +266,77 @@ return {
 		local next = ChallengeService.claim(profile, 1, first.id, config, t + DAY)
 		Expect.falsy(next.ok)
 		Expect.equal(profile.Wallet.Coins, coins)
+	end,
+	["ability quests: server-counted uses progress them, any owned monster, completion pays once"] = function()
+		local daily = ChallengeCatalog.get(ChallengeCatalog.POOL, "d_n_ability_15") :: any
+		local weekly = ChallengeCatalog.get(ChallengeCatalog.POOL, "w_ability_60") :: any
+		Expect.equal(daily.event, "AbilityUse")
+		Expect.equal(daily.class, "normalDaily")
+		Expect.equal(daily.target, 15)
+		Expect.equal(weekly.event, "AbilityUse")
+		Expect.equal(weekly.class, "weekly")
+		Expect.equal(weekly.target, 60)
+		Expect.equal(daily.monster, nil, "any owned monster's ability counts")
+		Expect.equal(weekly.monster, nil)
+		Expect.equal(ChallengeText.label("d_n_ability_15"), "Use your monster's ability 15 times")
+		-- Only these two quests are in play; progress reads the server-built result counters.
+		local pool = { daily, weekly }
+		local profile = ProfileSchema.default()
+		local t = DAY0 * DAY + 3600
+		local function apply(id: string, matchType: string, me: { [string]: any }): { string }
+			local result = MatchResult.freeze(
+				Fixtures.result(
+					matchType,
+					{ Fixtures.entry(1, me), Fixtures.entry(2, { score = 1 }) },
+					{ matchId = id, startedAt = t - 240, endedAt = t }
+				)
+			)
+			local grants = MatchSettlement.settle(profile, result, 1, PLAYER, nil, t).grants
+			return ChallengeService.applyMatch(profile, 1, result, grants, t, pool)
+		end
+		local active = ChallengeService.view(profile, 1, t, pool)
+		Expect.equal(#active, 2)
+		-- Custom and AFK matches give no progress, whatever the counter says.
+		Expect.deepEqual(apply("m-ab-custom", "Custom", { modeStats = { abilityUses = 40 } }), {})
+		Expect.deepEqual(
+			apply("m-ab-afk", "Casual", {
+				modeStats = { abilityUses = 40 },
+				participation = "passive",
+				participated = false,
+			}),
+			{}
+		)
+		Expect.deepEqual(profile.Challenges.Daily.Progress, {})
+		Expect.deepEqual(profile.Challenges.Weekly.Progress, {})
+		-- A normal match with no ability use moves nothing; 9 uses move both quests.
+		Expect.deepEqual(apply("m-ab-0000", "Casual", { score = 50 }), {})
+		Expect.equal(profile.Challenges.Daily.Progress[daily.id], nil)
+		Expect.deepEqual(
+			apply("m-ab-0001", "Casual", { score = 50, modeStats = { abilityUses = 9 } }),
+			{}
+		)
+		Expect.equal(profile.Challenges.Daily.Progress[daily.id], 9)
+		Expect.equal(profile.Challenges.Weekly.Progress[weekly.id], 9)
+		-- The same match never applies twice.
+		Expect.deepEqual(
+			apply("m-ab-0001", "Casual", { score = 50, modeStats = { abilityUses = 9 } }),
+			{}
+		)
+		Expect.equal(profile.Challenges.Daily.Progress[daily.id], 9)
+		-- Reaching 15 completes the daily (clamped at the target); the weekly keeps going.
+		local done = apply("m-ab-0002", "Casual", { score = 50, modeStats = { abilityUses = 20 } })
+		Expect.deepEqual(done, { daily.id })
+		Expect.equal(profile.Challenges.Daily.Progress[daily.id], 15)
+		Expect.equal(profile.Challenges.Weekly.Progress[weekly.id], 29)
+		-- A claim pays once.
+		local config = (require(Shared.Flags.LiveConfig) :: any).default()
+		local paid = ChallengeService.claim(profile, 1, daily.id, config, t, pool)
+		Expect.truthy(paid.ok, tostring(paid.reason))
+		local coins = profile.Wallet.Coins
+		Expect.truthy(coins > 0)
+		Expect.falsy(ChallengeService.claim(profile, 1, daily.id, config, t + 5, pool).ok)
+		Expect.equal(profile.Wallet.Coins, coins)
+		-- The Rewards book copy.
+		Expect.equal(ChallengeText.label(weekly.id), "Use your monster's ability 60 times")
 	end,
 }

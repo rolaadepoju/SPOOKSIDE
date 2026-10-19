@@ -94,6 +94,14 @@ function Rules.hit(
 	end
 end
 
+-- Context.hooks.abilityUsed target: the server counts every real ability fire per actor for the
+-- match result (the "use your monster's ability" challenge reads it). Never reported by a client.
+function Rules.abilityUsed(actorId: number, _now: number)
+	if Context.isServer then
+		PossessionTracker.noteAbility(Rules.state.tracker, actorId)
+	end
+end
+
 local function burst(carrier: Actor, now: number)
 	local obj = Context.objective
 	if not obj then

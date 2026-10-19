@@ -20,6 +20,7 @@ export type EventName =
 	| "PlayMonster"
 	| "Grab" -- picking up / taking the pumpkin (carrying it)
 	| "ChargedThrow" -- a charged pumpkin throw
+	| "AbilityUse" -- the monster's ability really fired (server-counted, MatchResult modeStats)
 	-- A finished match as a monster not yet counted for this challenge in this period (the
 	-- service keeps one marker per monster), so "play 3 different monsters" needs 3 monsters.
 	| "DistinctMonster"
@@ -48,6 +49,7 @@ ChallengeEvents.NAMES = table.freeze({
 	"PlayMonster",
 	"Grab",
 	"ChargedThrow",
+	"AbilityUse",
 	"DistinctMonster",
 } :: { EventName })
 
@@ -72,6 +74,7 @@ function ChallengeEvents.fromMatch(result: MatchResult.Result, entry: MatchResul
 		PlayMonster = if finished then 1 else 0,
 		Grab = entry.grabs,
 		ChargedThrow = entry.chargedThrows,
+		AbilityUse = modeStats.abilityUses or 0,
 		DistinctMonster = if finished then 1 else 0,
 	}
 	return {

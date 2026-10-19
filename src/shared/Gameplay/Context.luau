@@ -88,6 +88,8 @@ export type Hooks = {
 		heavy: boolean,
 		onCarrier: boolean
 	) -> (),
+	-- Server: an actor's equipped attack really fired (Attacks.activate), for match stats.
+	abilityUsed: (actorId: number, now: number) -> (),
 	-- The holder lost the pumpkin (server and predicting client; rules act on the server).
 	released: (
 		holderId: number,
@@ -103,6 +105,7 @@ local function noop() end
 Context.hooks = {
 	reassembled = noop :: any,
 	hit = noop :: any,
+	abilityUsed = noop :: any,
 	released = noop :: any,
 } :: Hooks
 

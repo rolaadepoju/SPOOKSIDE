@@ -98,6 +98,7 @@ function Simulation.init(world: World)
 	Context.hooks.reassembled = Attacks.reassembled
 	Context.hooks.released = KeepThePumpkinRules.released
 	Context.hooks.hit = KeepThePumpkinRules.hit
+	Context.hooks.abilityUsed = KeepThePumpkinRules.abilityUsed
 	ActorTracker.track()
 	Objective.track()
 	RunService:BindToSimulation(step, Config.SIM_FREQUENCY)

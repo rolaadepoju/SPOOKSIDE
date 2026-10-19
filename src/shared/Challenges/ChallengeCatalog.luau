@@ -3,7 +3,8 @@
 -- (Challenges/ChallengeEvents), optionally filtered to a mode or monster, and belongs to one
 -- difficulty class (Economy/ChallengeConfig) that sets its period and its modest,
 -- non-competitive reward. No challenge can require spending Robux, owning a paid cosmetic,
--- losing on purpose or spamming attacks: the only inputs are semantic match events, and
+-- losing on purpose or spamming attacks (AbilityUse counts only real, cooldown-gated server
+-- fires of the equipped attack, any owned monster): the only inputs are semantic match events, and
 -- `validate` rejects anything else.
 --
 -- WinMatch is deliberately absent from the pool: a single win in a 16-player lobby is out of
@@ -99,6 +100,7 @@ local ENTRIES: { ChallengeEntry } = {
 	{ id = "d_n_steal_3", class = "normalDaily", event = "Steal", target = 3 },
 	{ id = "d_n_grab_15", class = "normalDaily", event = "Grab", target = 15 },
 	{ id = "d_n_throw_3", class = "normalDaily", event = "ChargedThrow", target = 3 },
+	{ id = "d_n_ability_15", class = "normalDaily", event = "AbilityUse", target = 15 },
 	-- Hard daily: a longer session or a strong one.
 	{ id = "d_h_complete_10", class = "hardDaily", event = "CompleteMatch", target = 10 },
 	{ id = "d_h_top3_3", class = "hardDaily", event = "TopThree", target = 3 },
@@ -115,6 +117,7 @@ local ENTRIES: { ChallengeEntry } = {
 	{ id = "w_steal_8", class = "weekly", event = "Steal", target = 8 },
 	{ id = "w_grab_36", class = "weekly", event = "Grab", target = 36 },
 	{ id = "w_throw_8", class = "weekly", event = "ChargedThrow", target = 8 },
+	{ id = "w_ability_60", class = "weekly", event = "AbilityUse", target = 60 },
 	-- Three different monsters the player owns (any three: never a specific or paid one).
 	{ id = "w_variety_3", class = "weekly", event = "DistinctMonster", target = 3 },
 	-- Team modes (selected only while the mode is playable).

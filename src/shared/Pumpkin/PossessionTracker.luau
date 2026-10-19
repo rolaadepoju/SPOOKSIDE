@@ -32,6 +32,7 @@ export type PlayerStats = {
 	throws: number,
 	chargedThrows: number,
 	bursts: number,
+	abilityUses: number, -- real server-side ability fires (Gameplay/Attacks.activate)
 	impacts: number, -- hits landed on the carrier (meaningful contests, not raw attack spam)
 	lastEventAt: number, -- last objective or impact event, for participation checks
 }
@@ -58,6 +59,7 @@ local function blank(): PlayerStats
 		throws = 0,
 		chargedThrows = 0,
 		bursts = 0,
+		abilityUses = 0,
 		impacts = 0,
 		lastEventAt = -math.huge,
 	}
@@ -159,6 +161,13 @@ function PossessionTracker.noteImpact(state: State, id: number, now: number)
 	local stats = PossessionTracker.stats(state, id)
 	stats.impacts += 1
 	stats.lastEventAt = now
+end
+
+-- Counts one real ability fire. Deliberately not an activity signal: it does not touch
+-- lastEventAt, so spamming the ability can never keep an AFK player "participating".
+function PossessionTracker.noteAbility(state: State, id: number)
+	local stats = PossessionTracker.stats(state, id)
+	stats.abilityUses += 1
 end
 
 return table.freeze(PossessionTracker)
