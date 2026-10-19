@@ -13,6 +13,7 @@ local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local Milestones = require(Shared.Meta.Milestones)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local FirstNight = require(ReplicatedStorage.Shared.Meta.FirstNight)
+local PassCatalog = require(ReplicatedStorage.Shared.Seasons.PassCatalog)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local PromoRewards = require(Shared.Entitlements.PromoRewards)
 local SeasonCatalog = require(Shared.Seasons.SeasonCatalog)
@@ -32,6 +33,10 @@ local TeleportCoordinator = require(script.Parent.TeleportCoordinator)
 export type Environment = {
 	seasonId: string?, -- current Ranked season id
 	currentPass: BattlePass.Pass?,
+	-- The configured pass (live config battlePass.passId) and whether premium prompts may open now
+	-- (inside the window, before sales close). Set by refreshPass.
+	passDef: PassCatalog.Definition?,
+	passSalesOpen: boolean?,
 	campaigns: { PromoRewards.Campaign },
 	products: { [number]: PurchaseEntitlements.Product },
 	cosmetics: CosmeticCatalog.Catalog,
@@ -173,6 +178,7 @@ function PlatformServer.new(
 		end)
 	end
 	FirstNight.configureLaunch(live.settings.firstNight.launchAt)
+	PlatformServer.refreshPass(server)
 	return server
 end
 
@@ -180,6 +186,25 @@ end
 function PlatformServer.setLive(server: Server, live: LiveConfig.Config)
 	server.live = live
 	FirstNight.configureLaunch(live.settings.firstNight.launchAt)
+	PlatformServer.refreshPass(server)
+end
+
+-- The running pass from the owner's window (live config). Without a window nothing changes (no
+-- pass runs in production; specs may install one directly).
+function PlatformServer.refreshPass(server: Server)
+	local settings = server.live.settings.battlePass
+	local def = PassCatalog.get(settings.passId)
+	local window = PassCatalog.window(settings.startsAt, settings.endsAt)
+	if not def or not window then
+		server.env.passSalesOpen = false
+		return
+	end
+	local now = server.ctx.clock.now()
+	server.env.passDef = def
+	server.env.currentPass = if PassCatalog.running(window, now)
+		then PassCatalog.build(def)
+		else nil
+	server.env.passSalesOpen = PassCatalog.salesOpen(window, now, settings.closeSalesSeconds)
 end
 
 return table.freeze(PlatformServer)

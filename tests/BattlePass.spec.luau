@@ -5,6 +5,7 @@ local Shared = ReplicatedStorage.Shared
 local Expect = require(script.Parent.Expect)
 
 local BattlePass = require(Shared.Seasons.BattlePass)
+local PassCatalog = require(Shared.Seasons.PassCatalog)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local SeasonCatalog = require(Shared.Seasons.SeasonCatalog)
@@ -96,11 +97,14 @@ return {
 		Expect.equal(#BattlePass.validate(bad), 2)
 	end,
 
-	["the pass is off by default"] = function()
-		Expect.equal(
-			BattlePass.claim(fresh(600), S1, 1, "free", LiveConfig.default(), 0).reason,
-			"disabled"
-		)
+	["no pass runs until the owner schedules its window (flag on, window unset)"] = function()
+		local live = LiveConfig.default()
+		Expect.truthy(live.flags.battlePass)
+		local settings = live.settings.battlePass
+		Expect.equal(PassCatalog.window(settings.startsAt, settings.endsAt), nil)
+		-- A kill switch still refuses claims.
+		local off = LiveConfig.resolve({ battlePass = false }, nil, nil)
+		Expect.equal(BattlePass.claim(fresh(600), S1, 1, "free", off, 0).reason, "disabled")
 	end,
 
 	["season catalog validation and lookup"] = function()

@@ -19,6 +19,9 @@ local IdentityFlair = require(script.Parent.Parent.IdentityFlair)
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local LaunchStore = require(Shared.Meta.LaunchStore)
+local BundleCatalog = require(Shared.Catalog.BundleCatalog)
+local PassCatalog = require(Shared.Seasons.PassCatalog)
+local ProductIds = require(Shared.Economy.ProductIds)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
 local Ports = require(script.Parent.Parent.Ports)
@@ -154,6 +157,43 @@ function StoreHandlers.catalog(server: Server, userId: number): ErrorCodes.Resul
 		canOpen = not restricted and Crate.canOpen(facts, catalogOf(server)),
 		odds = if restricted then nil else Crate.odds(facts, catalogOf(server)),
 	}
+	-- Bundles (Catalog/BundleCatalog): every live manifest with its pieces' ownership. A product id
+	-- only when it may be bought (finished, configured here, nothing owned yet: launch rule); a
+	-- saving only when every piece is sold alone for Robux.
+	local universe = ProductIds.currentUniverse()
+	local bundles = {}
+	if server.live.flags[ReceiptRouter.FLAG] == true then
+		for _, bundle in BundleCatalog.BUNDLES do
+			if bundle.retired then
+				continue
+			end
+			local offer = BundleCatalog.offer(bundle, function(id: string): boolean
+				return LaunchStore.ownsItem(profile, id)
+			end, ProductIds.bundle(universe, bundle.productKey), catalogOf(server))
+			if not offer.canBuy then
+				offer.productId = 0
+			end
+			table.insert(bundles, offer)
+		end
+	end
+	view.bundles = bundles
+	-- The running pass (Seasons/PassCatalog): premium is offered only while sales are open, every
+	-- premium row is finished and a product exists here; otherwise a calm preview.
+	local def = server.env.passDef
+	if def and server.env.currentPass then
+		local productId = ProductIds.pass(universe, def.productKey)
+		local sellable = server.env.passSalesOpen == true
+			and PassCatalog.premiumSellable(def, productId, catalogOf(server))
+		view.pass = {
+			id = def.id,
+			name = def.displayName,
+			premiumRobux = def.premiumRobux,
+			premiumOwned = profile.BattlePass.SeasonId == def.seasonKey
+				and profile.BattlePass.Premium,
+			productId = if sellable then productId else 0,
+			unfinished = #PassCatalog.unfinishedPremium(def, catalogOf(server)),
+		}
+	end
 	return ErrorCodes.ok(view)
 end
 

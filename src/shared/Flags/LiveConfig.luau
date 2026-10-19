@@ -58,6 +58,14 @@ export type Settings = {
 		-- group rewards and the group round bonus then stay off.
 		rolaworksGroupId: number,
 	},
+	battlePass: {
+		-- The owner's pass window (UTC seconds; 0 = not scheduled: no pass runs, nothing expires).
+		passId: string,
+		startsAt: number,
+		endsAt: number,
+		-- Premium prompts close this long before the end so a receipt never outlives its pass.
+		closeSalesSeconds: number,
+	},
 	firstNight: {
 		-- The owner's public-launch moment (UTC seconds) for the First Night window
 		-- (Meta/FirstNight). 0 = not set: the window stays open.
@@ -131,6 +139,12 @@ local DEFAULTS: Settings = {
 		-- RolaWorks (owner directive 2026-10-19). The group bonus and group claims read it.
 		rolaworksGroupId = 446344096,
 	},
+	battlePass = {
+		passId = "midnight_mail",
+		startsAt = 0,
+		endsAt = 0,
+		closeSalesSeconds = 3600,
+	},
 	firstNight = {
 		launchAt = 0,
 	},
@@ -166,6 +180,9 @@ local SPECS: { Spec } = {
 	{ path = "economy.passXpScale", kind = "number", min = 0.5, max = 2, clientSafe = true },
 	{ path = "group.rolaworksGroupId", kind = "integer", min = 0, max = 1e12 },
 	{ path = "firstNight.launchAt", kind = "integer", min = 0, max = 4102444800 },
+	{ path = "battlePass.startsAt", kind = "integer", min = 0, max = 4102444800 },
+	{ path = "battlePass.endsAt", kind = "integer", min = 0, max = 4102444800 },
+	{ path = "battlePass.closeSalesSeconds", kind = "integer", min = 0, max = 604800 },
 }
 
 local LiveConfig = {}

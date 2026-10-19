@@ -16,13 +16,20 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local BattlePass = require(Shared.Seasons.BattlePass)
+local BundleCatalog = require(Shared.Catalog.BundleCatalog)
+local PassCatalog = require(Shared.Seasons.PassCatalog)
 local RewardClaim = require(Shared.Entitlements.RewardClaim)
 local RewardLedger = require(Shared.Profile.RewardLedger)
 local Ports = require(script.Parent.Ports)
 
+-- `passId`: the pass a premium product belongs to (Seasons/PassCatalog), never "the current one".
+-- `bundleId` + `bundleVersion`: the immutable bundle manifest a bundle product sells.
 export type Product = {
-	kind: "battlePassPremium" | "cosmetics",
+	kind: "battlePassPremium" | "cosmetics" | "bundle",
 	cosmetics: { string }?,
+	passId: string?,
+	bundleId: string?,
+	bundleVersion: number?,
 }
 
 export type Receipt = {
@@ -74,7 +81,15 @@ function PurchaseEntitlements.validate(
 					table.insert(problems, productId .. ": unknown cosmetic " .. id)
 				end
 			end
-		elseif product.kind ~= "battlePassPremium" then
+		elseif product.kind == "battlePassPremium" then
+			if product.passId and not PassCatalog.get(product.passId) then
+				table.insert(problems, productId .. ": unknown pass " .. product.passId)
+			end
+		elseif product.kind == "bundle" then
+			if not BundleCatalog.get(product.bundleId or "", product.bundleVersion) then
+				table.insert(problems, productId .. ": unknown bundle")
+			end
+		else
 			table.insert(problems, productId .. ": unknown kind")
 		end
 	end
@@ -104,12 +119,38 @@ function PurchaseEntitlements.process(
 	if not RewardLedger.has(profile, key) then
 		local ok = ctx.profiles.update(receipt.PlayerId, function(p)
 			if product.kind == "battlePassPremium" then
-				local pass = env.currentPass
-				if not pass then
-					reason = "noActivePass"
+				local def = if product.passId then PassCatalog.get(product.passId) else nil
+				if def then
+					-- The product's own pass, whether or not it is still running (a delayed
+					-- receipt for an ended pass still grants what was earned on it).
+					PassCatalog.grantPremium(p, def, purchaseId, nil, ctx.clock.now())
+				else
+					-- Legacy product without a pass id: only the running pass, as before.
+					local pass = env.currentPass
+					if not pass then
+						reason = "noActivePass"
+						return nil
+					end
+					BattlePass.grantPremium(p, pass, purchaseId, ctx.clock.now())
+				end
+			elseif product.kind == "bundle" then
+				local bundle = BundleCatalog.get(product.bundleId or "", product.bundleVersion)
+				if not bundle then
+					reason = "unknownBundle"
 					return nil
 				end
-				BattlePass.grantPremium(p, pass, purchaseId, ctx.clock.now())
+				-- Every listed piece of THIS version; pieces already owned are a no-op, and the
+				-- purchase is never discarded because ownership changed after the prompt.
+				local result = RewardClaim.grant(
+					p,
+					key,
+					"purchase",
+					{ cosmetics = table.clone(bundle.items) },
+					ctx.clock.now()
+				)
+				if not result.ok and result.reason ~= "alreadyClaimed" then
+					reason = result.reason
+				end
 			else
 				local ids: { string } = product.cosmetics or {}
 				for _, id in ids do

@@ -17,7 +17,10 @@ local DEFAULTS: Flags = table.freeze({
 	customs = true,
 	joinInProgress = true,
 	parties = true,
-	battlePass = false, -- not built yet
+	-- The Midnight Mail pass (Seasons/PassCatalog): ON, but a pass runs only inside the owner's
+	-- live-config window (battlePass.startsAt/endsAt; 0 = not scheduled), and premium sells only
+	-- when every premium row is finished and a product exists.
+	battlePass = true,
 	-- The daily login reward (Meta/DailyRewards, claim-next): one tile in the Rewards book.
 	dailyRewards = true,
 	-- LAUNCH STORE (docs/architecture/LAUNCH_STORE.md), ON for the launch build (owner-approved

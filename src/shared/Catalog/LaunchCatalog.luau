@@ -900,6 +900,33 @@ local function seed(): Definition
 	profileItem("title_ranked_master", "title", "Master of the Night", { "RANKED" })
 	profileItem("title_first_night", "title", "First Night Guest", { "FIRST_NIGHT" })
 
+	-- Bundle-only pieces (Catalog/BundleCatalog): sold only inside their bundle, never alone, never
+	-- rolled. Original supporter content; none imitates rank or Mastery.
+	local BUNDLE_ONLY: { Acquisition } = { "BUNDLE" }
+	profileItem("title_candlelight_patron", "title", "Candlelight Patron", BUNDLE_ONLY)
+	profileItem(
+		"banner_candlelight_patron",
+		"banner",
+		"Patron's Hall",
+		BUNDLE_ONLY,
+		"candlelight_patron"
+	)
+	profileItem(
+		"nameplate_candlelight_patron",
+		"nameplate",
+		"Patron's Lantern",
+		BUNDLE_ONLY,
+		"candlelight_patron"
+	)
+	profileItem(
+		"badge_candlelight_patron",
+		"badge",
+		"Patron's Seal",
+		BUNDLE_ONLY,
+		"candlelight_patron"
+	)
+	profileItem("title_spotlight_curtain_call", "title", "Curtain Call", BUNDLE_ONLY, "whisper")
+
 	-- MIDNIGHT MAIL, the launch pass's own content (Seasons/PassCatalog). Earned on the pass only.
 	-- Identity pieces are finished Paper & Ink recipes; the fitted skins, emotes and poses stay
 	-- PLANNED until their art exists, and the premium track cannot go on sale before every premium

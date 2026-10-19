@@ -59,6 +59,12 @@ local NAMEPLATES: { [string]: NameplateStyle } = {
 	harvest_moon = { shape = "plaque", face = "nightRaised", ink = "amber", flourish = "leaf" },
 	moonlit_formal = { shape = "ribbon", face = "tealDeep", ink = "silver", flourish = "star" },
 	-- Midnight Mail (pass).
+	candlelight_patron = {
+		shape = "plaque",
+		face = "plumDeep",
+		ink = "candleBright",
+		flourish = "star",
+	},
 	mm_twine_knot = { shape = "tag", face = "paperShade", ink = "coinDark", flourish = "stitch" },
 	mm_moth_mail = { shape = "slip", face = "plumDeep", ink = "paper", flourish = "moth" },
 }
@@ -71,6 +77,7 @@ local BANNERS: { [string]: BannerStyle } = {
 	tea_stain = { base = "paperShade", accent = "coinCopper", pattern = "stain", edge = "paper" },
 	moonlit_frame = { base = "nightSurface", accent = "silver", pattern = "stars", edge = "gilt" },
 	-- Midnight Mail (pass): postage, wax, twine, paper moths, night letters.
+	candlelight_patron = { base = "plumDeep", accent = "candle", pattern = "stars", edge = "gilt" },
 	mm_airmail_border = {
 		base = "paperRaised",
 		accent = "blueInk",
@@ -125,6 +132,13 @@ local BADGES: { [string]: BadgeStyle } = {
 	crooked_key = { shape = "seal", face = "nightRaised", ink = "silver", mark = "key", label = "" },
 	pumpkin_seed = { shape = "stamp", face = "paper", ink = "mossInk", mark = "seed", label = "" },
 	-- Midnight Mail (pass).
+	candlelight_patron = {
+		shape = "seal",
+		face = "plumDeep",
+		ink = "candleBright",
+		mark = "star",
+		label = "",
+	},
 	mm_wax_seal = { shape = "seal", face = "plumHaze", ink = "paper", mark = "star", label = "MM" },
 	mm_mailroom = {
 		shape = "stamp",

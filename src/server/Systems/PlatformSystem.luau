@@ -300,6 +300,7 @@ function PlatformSystem.start()
 		DevStoreSwitch.enabled(devStoreRequest())
 		or next(defaultProducts) ~= nil
 		or next(ReceiptRouter.cosmeticProducts(FeatureFlags.DEFAULTS)) ~= nil
+		or next(ReceiptRouter.passAndBundleProducts(FeatureFlags.DEFAULTS)) ~= nil
 	then
 		bindReceipts(true, 0)
 	end
@@ -513,7 +514,10 @@ function PlatformSystem.start()
 	-- Premium (Robux) cosmetics for this universe (Economy/ProductIds; none while every id is 0).
 	local configuredProducts = server.env.products
 	server.env.products = ReceiptRouter.withCosmetics(
-		configuredProducts,
+		ReceiptRouter.withCosmetics(
+			configuredProducts,
+			ReceiptRouter.passAndBundleProducts(server.live.flags)
+		),
 		ReceiptRouter.cosmeticProducts(server.live.flags)
 	)
 	receiptRuntime = { ctx = ctx, server = server, launchProducts = launchProducts }
@@ -559,7 +563,10 @@ function PlatformSystem.start()
 				runtime.launchProducts = ReceiptRouter.launchProducts(server.live.flags)
 			end
 			server.env.products = ReceiptRouter.withCosmetics(
-				configuredProducts,
+				ReceiptRouter.withCosmetics(
+					configuredProducts,
+					ReceiptRouter.passAndBundleProducts(server.live.flags)
+				),
 				ReceiptRouter.cosmeticProducts(server.live.flags)
 			)
 			if

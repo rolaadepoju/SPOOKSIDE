@@ -37,6 +37,8 @@ local CoinPackReceipts = require(Shared.Meta.CoinPackReceipts)
 local DevTestGate = require(Shared.Flags.DevTestGate)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
+local BundleCatalog = require(Shared.Catalog.BundleCatalog)
+local PassCatalog = require(Shared.Seasons.PassCatalog)
 local CosmeticReadiness = require(Shared.Catalog.CosmeticReadiness)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local ProductIds = require(Shared.Economy.ProductIds)
@@ -132,6 +134,35 @@ function ReceiptRouter.cosmeticProducts(
 			and productId == math.floor(productId)
 		then
 			map[productId] = { kind = "cosmetics", cosmetics = { item.id } }
+		end
+	end
+	return map
+end
+
+-- Pass premium and bundle products configured for this universe (Economy/ProductIds), each bound
+-- to its OWN manifest (pass id; bundle id + version). Mapped whenever a product id exists, even
+-- after sales close, so a delayed receipt always resolves; whether a prompt may open is the
+-- shop's gate (PassCatalog.premiumSellable / BundleCatalog.offer). Empty unless launchReceipts.
+function ReceiptRouter.passAndBundleProducts(
+	flags: FeatureFlags.Flags,
+	universe: number?
+): { [number]: PurchaseEntitlements.Product }
+	local map: { [number]: PurchaseEntitlements.Product } = {}
+	if flags[ReceiptRouter.FLAG] ~= true then
+		return map
+	end
+	local where = universe or ProductIds.currentUniverse()
+	for _, def in PassCatalog.PASSES do
+		local productId = ProductIds.pass(where, def.productKey)
+		if productId > 0 then
+			map[productId] = { kind = "battlePassPremium", passId = def.id }
+		end
+	end
+	for _, bundle in BundleCatalog.BUNDLES do
+		local productId = ProductIds.bundle(where, bundle.productKey)
+		if productId > 0 then
+			map[productId] =
+				{ kind = "bundle", bundleId = bundle.id, bundleVersion = bundle.version }
 		end
 	end
 	return map

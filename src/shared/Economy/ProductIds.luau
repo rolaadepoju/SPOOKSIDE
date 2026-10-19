@@ -27,6 +27,10 @@ export type Pack = { id: string, coins: number, robux: number, productId: number
 export type Table = {
 	coinPacks: { [string]: number }, -- CoinPacks id -> Developer Product id (0 = not configured)
 	cosmetics: { [string]: number }, -- LaunchCatalog item id (Robux premium) -> product id (0 = not configured)
+	-- Seasons/PassCatalog productKey -> premium pass product (0 = not configured).
+	passes: { [string]: number }?,
+	-- Catalog/BundleCatalog productKey (one per bundle id + version) -> product (0 = not configured).
+	bundles: { [string]: number }?,
 }
 
 local ProductIds = {}
@@ -116,6 +120,18 @@ end
 -- The Coin pack's product id in `universe` (0 = not configured there).
 function ProductIds.coinPack(universe: number, packId: string): number
 	return valid(ProductIds.tableFor(universe).coinPacks[packId])
+end
+
+-- A pass's premium product id in `universe` (0 = not configured there).
+function ProductIds.pass(universe: number, productKey: string): number
+	local passes = ProductIds.tableFor(universe).passes
+	return if passes then valid(passes[productKey]) else 0
+end
+
+-- A bundle (id + version) product id in `universe` (0 = not configured there).
+function ProductIds.bundle(universe: number, productKey: string): number
+	local bundles = ProductIds.tableFor(universe).bundles
+	return if bundles then valid(bundles[productKey]) else 0
 end
 
 -- A premium cosmetic's product id in `universe` (0 = not configured there).
