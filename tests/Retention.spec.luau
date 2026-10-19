@@ -443,7 +443,9 @@ return {
 		for _, section in view.sections do
 			table.insert(ids, section.id)
 		end
-		Expect.deepEqual(ids, { "today", "daily", "weekly" })
+		-- Premium extras are on by default, so the Membership claim follows the challenges (the group
+		-- claim joins it once live config names the group).
+		Expect.deepEqual(ids, { "today", "daily", "weekly", "membership" })
 		Expect.equal(#view.sections[2].rows, 3)
 		Expect.equal(#view.sections[3].rows, 3)
 		Expect.truthy(RetentionView.available(state))

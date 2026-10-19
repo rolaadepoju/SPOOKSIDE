@@ -12,7 +12,6 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local UX = Shared:WaitForChild("UX")
 local PassBookView = require(UX:WaitForChild("PassBookView"))
 local RetentionView = require(UX:WaitForChild("RetentionView"))
-local SliceViews = require(UX:WaitForChild("SliceViews"))
 
 local UI = script.Parent.Parent.Parent
 local Theme = require(UI.Theme)
@@ -254,9 +253,9 @@ local function slip(
 			onClick = function()
 				local result = Session.request(intent, payload)
 				if result.ok then
-					Pieces.toast(hooks.root, "success", "Claimed")
+					Pieces.toast(hooks.root, "success", RetentionView.claimedText(row.id))
 				else
-					Pieces.toast(hooks.root, "error", SliceViews.errorText(result.code))
+					Pieces.toast(hooks.root, "error", RetentionView.claimError(row.id, result.code))
 				end
 				hooks.refresh()
 				task.delay(0.3, hooks.reopen)

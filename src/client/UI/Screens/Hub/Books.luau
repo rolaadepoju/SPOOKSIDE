@@ -38,6 +38,7 @@ local ProfileBook = require(script.Parent.ProfileBook)
 local RetentionPanel = require(script.Parent.RetentionPanel) -- RETENTION HOOK
 local PassBook = require(script.Parent.PassBook) -- the Battle Pass book (opened from Rewards)
 local RankedPanel = require(script.Parent.RankedPanel) -- RANKED HOOK
+local SocialBook = require(script.Parent.SocialBook) -- friends, party, players here, boards
 local CuriosityShop = require(script.Parent.CuriosityShop) -- INTERNAL Coins table tester (DevStoreTable)
 local ShopV2 = require(script.Parent.ShopV2) -- the Curiosity Shop (storePreview)
 local CustomPanel = require(script.Parent.CustomPanel) -- CUSTOM HOOK (Custom Matches)
@@ -80,6 +81,7 @@ local TITLES: { [string]: { kicker: string, title: string } } = {
 	mastery = { kicker = "Ten candles each", title = "Mastery" },
 	rewards = { kicker = "Today", title = "Rewards" },
 	pass = { kicker = "Battle Pass", title = "Pass" },
+	social = { kicker = "Friends and parties", title = "Social" },
 	profile = { kicker = Session.player.DisplayName, title = "Profile" },
 	ranked = { kicker = "Solo queue", title = "Ranked" },
 	welcome = { kicker = "The Yard complete", title = "Welcome" },
@@ -116,7 +118,11 @@ local function sheet(id: string): (ScrollingFrame, TextButton, Frame)
 	local width = math.min(780, canvas.w - 64)
 	-- The Locker holds the whole ten-monster roster and the hero above the fold: a taller book
 	-- (below the corner plaque) wherever the canvas has the room.
-	local tall = if id == "locker" or id == "pass" then math.min(820, canvas.h - 140 - 24) else 560
+	local tall = if id == "locker"
+			or id == "pass"
+			or id == "social"
+		then math.min(820, canvas.h - 140 - 24)
+		else 560
 	local height = math.min(if compact then canvas.h - 24 else math.max(560, tall), canvas.h - 48)
 	local shape = Shapes.new({
 		kind = "sheet",
@@ -460,6 +466,25 @@ local function pass()
 	})
 end
 
+-- Social: friends in a Hub, your party, the players here and the boards (Screens/Hub/SocialBook
+-- over UX/SocialBookView). Opened from the Hub's Social seal; B / the close seal return to the Hub.
+local function social()
+	local body, close, holder = sheet("social")
+	SocialBook.fill(body, close, holder, {
+		root = context.root,
+		state = context.state,
+		refresh = context.refresh,
+		note = function(parent: Instance, o: SocialBook.NoteOptions): Frame
+			return noteSlip(parent, {
+				icon = o.icon,
+				line = o.line,
+				stamp = o.stamp,
+				order = o.order,
+			})
+		end,
+	})
+end
+
 -- Profile: the town record book (Screens/Hub/ProfileBook: Keeper · Record · Candles), only the
 -- numbers the server keeps.
 local function profile()
@@ -556,6 +581,7 @@ local OPENERS: { [string]: (string?) -> () } = {
 	end,
 	rewards = rewards,
 	pass = pass,
+	social = social,
 	profile = profile,
 	ranked = ranked,
 	store = store,
@@ -625,6 +651,7 @@ end
 
 function Books.init(ctx: Context)
 	context = ctx
+	SocialBook.listen(ctx.refresh) -- the party push is heard from the start, book open or not
 end
 
 return Books

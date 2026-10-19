@@ -351,6 +351,95 @@ local function founderSection(state: { [string]: any }): Section?
 	}
 end
 
+-- Membership extras (Entitlements/GroupRewards, PremiumRewards; Economy/MetaRewardConfig): the
+-- RolaWorks Neighbour nameplate for group members and the Moonglow Accent banner for Roblox
+-- Premium. Two claim slips, each shown only while the server offers it (its flag is on and, for
+-- the group, the group id is configured). The claim IS the verification: the server checks
+-- membership itself and answers; a "no" is a calm line (RetentionView.claimError), not a lock.
+-- The round bonuses that come with membership are stated in one line each and never touch
+-- Mastery, rating or the pass (Entitlements/MembershipBonus).
+RetentionView.MEMBERSHIP_NOTE = "Never Mastery, rating or the pass"
+RetentionView.GROUP_ROW = "member:group"
+RetentionView.PREMIUM_ROW = "member:premium"
+
+local function membershipSection(state: { [string]: any }): Section?
+	local rewards = state.rewards
+	if typeof(rewards) ~= "table" then
+		return nil
+	end
+	local rows: { Row } = {}
+	local group = rewards.group
+	if typeof(group) == "table" and group.enabled == true then
+		local claimed = false
+		for _, reward in (if typeof(group.rewards) == "table" then group.rewards else {}) :: { any } do
+			if typeof(reward) == "table" and reward.id == "founding" and reward.claimed == true then
+				claimed = true
+			end
+		end
+		table.insert(rows, {
+			id = RetentionView.GROUP_ROW,
+			art = "level_up",
+			title = "Join RolaWorks for the Neighbour nameplate",
+			detail = "Group members earn +10% Coins in public rounds.",
+			state = if claimed then "claimed" else "claim",
+			intent = if claimed then nil else "reward.group",
+			payload = { rewardId = "founding" },
+		})
+	end
+	local premium = rewards.premium
+	if typeof(premium) == "table" and premium.enabled == true then
+		local claimed = premium.welcomeClaimed == true
+		table.insert(rows, {
+			id = RetentionView.PREMIUM_ROW,
+			art = "level_up",
+			title = "Roblox Premium: Moonglow Accent",
+			detail = "Premium members earn +10% Account XP in public rounds.",
+			state = if claimed then "claimed" else "claim",
+			intent = if claimed then nil else "reward.premium",
+			payload = { kind = "welcome" },
+		})
+	end
+	if #rows == 0 then
+		return nil
+	end
+	return {
+		id = "membership",
+		title = "Membership",
+		note = RetentionView.MEMBERSHIP_NOTE,
+		rows = rows,
+	}
+end
+
+-- What a membership claim says back. The server verified (or could not verify) the membership; a
+-- claimed item is waiting in the Locker. Other rows keep the shared claim copy.
+local MEMBERSHIP_CLAIMED: { [string]: string } = {
+	[RetentionView.GROUP_ROW] = "Neighbour nameplate added. Wear it from the Locker.",
+	[RetentionView.PREMIUM_ROW] = "Moonglow Accent added. Wear it from the Locker.",
+}
+local MEMBERSHIP_ERRORS: { [string]: { [string]: string } } = {
+	[RetentionView.GROUP_ROW] = {
+		REWARD_NOT_ELIGIBLE = "We couldn't find you in the RolaWorks group. Join it on Roblox, then try again.",
+		REWARD_VERIFYING = "Still checking your membership. Try again in a moment.",
+		GROUP_NOT_CONFIGURED = "The group reward isn't open yet.",
+		REWARD_ALREADY_CLAIMED = "You already have the Neighbour nameplate.",
+	},
+	[RetentionView.PREMIUM_ROW] = {
+		REWARD_NOT_ELIGIBLE = "Roblox Premium isn't active on this account right now.",
+		REWARD_VERIFYING = "Still checking your membership. Try again in a moment.",
+		REWARD_ALREADY_CLAIMED = "You already have the Moonglow Accent.",
+	},
+}
+
+function RetentionView.claimedText(rowId: string): string
+	return MEMBERSHIP_CLAIMED[rowId] or "Claimed"
+end
+
+function RetentionView.claimError(rowId: string, code: string?): string
+	local own = MEMBERSHIP_ERRORS[rowId]
+	local line = if own and code then own[code] else nil
+	return line or SliceViews.errorText(code)
+end
+
 -- The Rewards book's retention list. `state` is query.hub (nil while it loads).
 function RetentionView.build(state: { [string]: any }?): View
 	if typeof(state) ~= "table" then
@@ -367,6 +456,7 @@ function RetentionView.build(state: { [string]: any }?): View
 	add(challengeSection(state, "daily", now))
 	add(challengeSection(state, "weekly", now))
 	add(founderSection(state))
+	add(membershipSection(state))
 	local view: View = { account = account(state.retention), sections = sections, empty = nil }
 	if view.account == nil and #sections == 0 then
 		view.empty = "Rewards aren't on in this test yet."

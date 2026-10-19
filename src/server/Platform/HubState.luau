@@ -152,6 +152,31 @@ local function currentGame(server: Server, userId: number): { [string]: any }
 	}
 end
 
+-- The live party invitations addressed to `userId` (PartyRegistry.invites), soonest first. Only
+-- what the invitee needs: which party, who asked, when it runs out.
+local function pendingInvites(server: Server, userId: number, now: number): { { [string]: any } }
+	local out = {}
+	local mine = server.parties.invites[userId]
+	if mine then
+		for _, invitation in mine do
+			if invitation.expiresAt > now and server.parties.parties[invitation.partyId] then
+				table.insert(out, {
+					partyId = invitation.partyId,
+					fromUserId = invitation.fromUserId,
+					expiresAt = invitation.expiresAt,
+				})
+			end
+		end
+	end
+	table.sort(out, function(a, b)
+		if a.expiresAt ~= b.expiresAt then
+			return a.expiresAt < b.expiresAt
+		end
+		return a.partyId < b.partyId
+	end)
+	return out
+end
+
 local function playtimeView(profile: any, now: number)
 	local data = profile.PlaytimeRewards
 	local today = RewardClaim.day(now)
@@ -389,6 +414,9 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 		},
 		customs = { enabled = FeatureFlags.enabled(live.flags, "customs") },
 		party = PartyHandlers.view(party),
+		-- Invitations to join someone's party that are still alive (the Social book lists them; a
+		-- `partyInvite` push shows the same one as a toast). Accepting is always the player's own.
+		partyInvites = pendingInvites(server, userId, now),
 		-- The Locker: the saved (equipped) loadout and the launch roster (owned, locked with the
 		-- level each unlocks at, the open choice). Equipping is `loadout.save`.
 		locker = {

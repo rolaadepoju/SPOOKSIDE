@@ -33,6 +33,7 @@ local ModeCatalog = require(Shared:WaitForChild("Modes"):WaitForChild("ModeCatal
 local UX = Shared:WaitForChild("UX")
 local GateTicketView = require(UX:WaitForChild("GateTicketView"))
 local HubViews = require(UX:WaitForChild("HubViews"))
+local SocialBookView = require(UX:WaitForChild("SocialBookView"))
 local SliceViews = require(UX:WaitForChild("SliceViews"))
 local UiLayout = require(UX:WaitForChild("UiLayout"))
 
@@ -52,6 +53,8 @@ local Hub = script.Parent:WaitForChild("Hub")
 local GateTicket = require(Hub:WaitForChild("GateTicket"))
 local Books = require(Hub:WaitForChild("Books"))
 local ModePicker = require(Hub:WaitForChild("ModePicker"))
+local PartyInvites = require(Hub:WaitForChild("PartyInvites"))
+local SocialBook = require(Hub:WaitForChild("SocialBook"))
 local SettingsPanel = require(script.Parent.SettingsPanel)
 local TravelCard = require(script.Parent.TravelCard)
 -- The physical Gate in the plaza answers the same ticket (its board prints the ticket's words).
@@ -164,6 +167,7 @@ local function refresh()
 	end
 	state = result.data
 	local data = state :: { [string]: any }
+	PartyInvites.setHub(data.partyInvites) -- the Social seal's dot (invitations waiting)
 	if not SettingsPanel.isOpen() then
 		Session.applySettings(data.settings) -- never over a live preview the player is adjusting
 	end
@@ -418,6 +422,27 @@ function HubScreen.start(variant: string?)
 	})
 	refs.rewardsSeal = rewardsSeal
 	refs.setRewardsDot = Controls.sealDot(rewardsSeal)
+	-- Social (friends, party, players here, boards) beside Rewards; the Yard has no parties or
+	-- friend joins, so no seal there. Its dot means "a party invitation is waiting".
+	local socialButton: TextButton? = nil
+	if not isYard then
+		local socialSeal, socialHit = Controls.seal({
+			parent = root,
+			icon = "bell",
+			size = 52,
+			caption = "Social",
+			name = "SocialSeal",
+			onClick = function()
+				Books.open("social")
+			end,
+		})
+		refs.socialSeal = socialSeal
+		socialButton = socialHit
+		local setSocialDot = Controls.sealDot(socialSeal)
+		PartyInvites.onChange(function()
+			setSocialDot(#PartyInvites.live() > 0)
+		end)
+	end
 
 	refs.tabHolders = {}
 	local tabOrder = HubViews.tabOrder(isYard)
@@ -504,6 +529,23 @@ function HubScreen.start(variant: string?)
 		controls[tab] = refs.tabs[index].button
 	end
 	local start = Focus.apply(if isYard then "HUB-01-YARD" else "HUB-01", controls)
+	-- The Social seal joins the seal row by hand (the HUB-01 map is the shared contract): Right of
+	-- Rewards, then the Locker tab; Down returns to PLAY.
+	local lockerTab = controls.locker
+	if socialButton and lockerTab then
+		rewardsButton.NextSelectionRight = socialButton
+		socialButton.NextSelectionLeft = rewardsButton
+		socialButton.NextSelectionRight = lockerTab
+		socialButton.NextSelectionDown = refs.ticket.button
+		lockerTab.NextSelectionLeft = socialButton
+	end
+	if not isYard then
+		PartyInvites.start(root, {
+			refresh = refresh,
+			opened = Kit.modalOpen,
+			joined = SocialBook.setParty,
+		})
+	end
 
 	-- The INACTIVE CONTRACT (UX/InputOwnership): everything the Hub itself puts on screen is the
 	-- NAV layer. Beside a book (a side sheet) PLAY, the tabs and the seals stay live: a tab switches
@@ -512,6 +554,9 @@ function HubScreen.start(variant: string?)
 	Kit.registerUnderlay(refs.ticket.holder, true)
 	Kit.registerUnderlay(refs.seal, true)
 	Kit.registerUnderlay(refs.rewardsSeal, true)
+	if refs.socialSeal then
+		Kit.registerUnderlay(refs.socialSeal, true)
+	end
 	Kit.registerUnderlay(refs.hints, true)
 	for _, tabHolder in refs.tabHolders do
 		Kit.registerUnderlay(tabHolder, true)
@@ -522,6 +567,9 @@ function HubScreen.start(variant: string?)
 		Kit.place(refs.corner, layout.corner)
 		Kit.place(refs.seal, layout.seal)
 		Kit.place(refs.rewardsSeal, layout.rewards)
+		if refs.socialSeal then
+			Kit.place(refs.socialSeal, SocialBookView.sealRect(layout, canvas))
+		end
 		refs.ticket.place(layout.ticket)
 		Kit.place(refs.hints, layout.hints)
 		refs.hints.Visible = layout.hints.w > 0 and Glyphs.mode() == "gamepad"

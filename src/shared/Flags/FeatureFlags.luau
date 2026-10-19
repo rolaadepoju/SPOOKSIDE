@@ -39,17 +39,19 @@ local DEFAULTS: Flags = table.freeze({
 	-- Reward sources (policy in src/shared/Meta and Entitlements). Retention (launch): challenges
 	-- (3 daily + 3 weekly), playtime milestones (active official match time only, credited at
 	-- settlement) and the first-of-the-day Keep / top-finish bonuses are ON and shown in the
-	-- Rewards book (Screens/Hub/RetentionPanel). Premium, group and promo stay off until wired.
+	-- Rewards book (Screens/Hub/RetentionPanel). Premium and group extras are on (Membership section); promo stays off until wired.
 	playtimeRewards = true,
 	challenges = true,
 	firstOfDayBonus = true,
 	-- Round bonuses (Entitlements/MembershipBonus, launch directive 2026-10-19): RolaWorks group
 	-- members +10% Coins, Roblox Premium +10% Account XP, from eligible public rewarded rounds.
 	membershipBonus = true,
-	-- Membership extras (a one-time group nameplate, a Premium profile accent; no Coins): OFF until
-	-- the Rewards book offers the claims (the round bonuses are on: membershipBonus).
-	premiumRewards = false,
-	groupRewards = false,
+	-- Membership extras (a one-time group nameplate, a Premium profile accent; no Coins): ON, the
+	-- Rewards book offers both claims (UX/RetentionView membership, Screens/Hub/RetentionPanel);
+	-- the group claim still shows only once live config names the group (group.rolaworksGroupId).
+	-- Promo codes stay off (no redemption UI).
+	premiumRewards = true,
+	groupRewards = true,
 	promoRewards = false,
 	-- Modes
 	mode_keep_the_pumpkin = true,

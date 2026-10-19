@@ -9,10 +9,12 @@ local ChallengeService = require(Shared.Challenges.ChallengeService)
 local DailyRewards = require(Shared.Meta.DailyRewards)
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local LeaderboardPolicy = require(Shared.Leaderboards.LeaderboardPolicy)
+local RankedMath = require(Shared.Ranked.RankedMath)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local Onboarding = require(Shared.Meta.Onboarding)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local PlayerRouting = require(Shared.Routing.PlayerRouting)
+local MonsterMastery = require(Shared.Meta.MonsterMastery)
 local ProfileCard = require(Shared.Meta.ProfileCard)
 local StatsViews = require(Shared.Meta.StatsViews)
 local PageCache = require(script.Parent.Parent.PageCache)
@@ -95,7 +97,13 @@ function QueryHandlers.routes(): { [string]: any }
 				local card = if target == userId
 					then ProfileCard.self(profile, catalog)
 					else ProfileCard.public(profile, catalog)
-				return ErrorCodes.ok({ card = card })
+				-- Mastery candles lit across every monster: a number other players may see on the
+				-- Social book's card (the card itself carries only the top three levels).
+				local candles = 0
+				for _, track in profile.MonsterMastery do
+					candles += math.max(0, MonsterMastery.candlesFor(track.XP))
+				end
+				return ErrorCodes.ok({ card = card, candles = candles })
 			end,
 		},
 		["query.stats"] = {
@@ -165,6 +173,18 @@ function QueryHandlers.routes(): { [string]: any }
 						rows = page
 						PageCache.put(server.pages, cacheKey, page, now)
 					end
+				end
+				-- The Ranked rating is private (never sent to another player): its board answers each row's
+				-- visible rank name, in the board's order, with no number.
+				if payload.boardId == "ranked_rating" then
+					local shown = {}
+					for _, row in rows do
+						table.insert(shown, {
+							userId = row.userId,
+							rank = RankedMath.rankFor(row.value),
+						})
+					end
+					return ErrorCodes.ok({ rows = shown, page = payload.page or 1, ranked = true })
 				end
 				return ErrorCodes.ok({ rows = rows, page = payload.page or 1 })
 			end,
