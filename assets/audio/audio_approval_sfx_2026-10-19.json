@@ -1,0 +1,92 @@
+{
+	"schema": "spookside.audio.approval/1",
+	"source": "Owner pre-approval of small original SPOOKSIDE sound additions that fit the game (spooky-cute, no gore), 2026-10-19; the lead verifies each render by ear before its id is applied",
+	"approved": 7,
+	"total": 7,
+	"sounds": [
+		{
+			"name": "SPK_MON_Gargoyle_StoneDrop_Dive",
+			"event": "Gargoyle_StoneDrop_Dive",
+			"group": "SFX",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/sfx/abilities/SPK_MON_Gargoyle_StoneDrop_Dive.wav",
+			"durationS": 0.62,
+			"lufs": -22,
+			"note": "original ability one-shot, mono 44.1 kHz; rendered by tools/music/sfx.mjs and measured (true peak -10.8 dBTP, 0 clipped samples)"
+		},
+		{
+			"name": "SPK_MON_Gargoyle_StoneDrop_Land",
+			"event": "Gargoyle_StoneDrop_Land",
+			"group": "SFX",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/sfx/abilities/SPK_MON_Gargoyle_StoneDrop_Land.wav",
+			"durationS": 0.9,
+			"lufs": -19.6,
+			"note": "original ability one-shot, mono 44.1 kHz; rendered by tools/music/sfx.mjs and measured (true peak -2.1 dBTP, 0 clipped samples)"
+		},
+		{
+			"name": "SPK_MON_Mummy_TangleWrap",
+			"event": "Mummy_TangleWrap",
+			"group": "SFX",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/sfx/abilities/SPK_MON_Mummy_TangleWrap.wav",
+			"durationS": 0.8,
+			"lufs": -22,
+			"note": "original ability one-shot, mono 44.1 kHz; rendered by tools/music/sfx.mjs and measured (true peak -4.2 dBTP, 0 clipped samples)"
+		},
+		{
+			"name": "SPK_MON_Patchwork_StaticSlam",
+			"event": "Patchwork_StaticSlam",
+			"group": "SFX",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/sfx/abilities/SPK_MON_Patchwork_StaticSlam.wav",
+			"durationS": 0.95,
+			"lufs": -20,
+			"note": "original ability one-shot, mono 44.1 kHz; rendered by tools/music/sfx.mjs and measured (true peak -7.8 dBTP, 0 clipped samples)"
+		},
+		{
+			"name": "SPK_MON_Scarecrow_CrowScatter",
+			"event": "Scarecrow_CrowScatter",
+			"group": "SFX",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/sfx/abilities/SPK_MON_Scarecrow_CrowScatter.wav",
+			"durationS": 1.3,
+			"lufs": -22,
+			"note": "original ability one-shot, mono 44.1 kHz; rendered by tools/music/sfx.mjs and measured (true peak -7.3 dBTP, 0 clipped samples)"
+		},
+		{
+			"name": "SPK_MON_Slime_SludgeSlide",
+			"event": "Slime_SludgeSlide",
+			"group": "SFX",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/sfx/abilities/SPK_MON_Slime_SludgeSlide.wav",
+			"durationS": 1,
+			"lufs": -22,
+			"note": "original ability one-shot, mono 44.1 kHz; rendered by tools/music/sfx.mjs and measured (true peak -10.5 dBTP, 0 clipped samples)"
+		},
+		{
+			"name": "SPK_MON_Vampire_BatBurst",
+			"event": "Vampire_BatBurst",
+			"group": "SFX",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/sfx/abilities/SPK_MON_Vampire_BatBurst.wav",
+			"durationS": 0.78,
+			"lufs": -22,
+			"note": "original ability one-shot, mono 44.1 kHz; rendered by tools/music/sfx.mjs and measured (true peak -7.7 dBTP, 0 clipped samples)"
+		}
+	]
+}

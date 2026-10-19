@@ -167,6 +167,15 @@ local ASSETS: { [string]: Asset } = {
 	SS_Mastery_Sting = asset(0, "Music", -17.0, -3.35),
 	SS_RankUp_Sting = asset(0, "Music", -17.0, -6.77),
 	SS_Graduation_Sting = asset(0, "Music", -17.0, -1.05),
+	-- Launch monster ability one-shots (original, mono; owner pre-approved 2026-10-19; rendered by
+	-- tools/music/sfx.mjs and measured from the written files). Id 0 = not uploaded yet = silent.
+	SPK_MON_Gargoyle_StoneDrop_Dive = asset(0, "SFX", -22.0, -10.8),
+	SPK_MON_Gargoyle_StoneDrop_Land = asset(0, "SFX", -19.6, -2.1),
+	SPK_MON_Mummy_TangleWrap = asset(0, "SFX", -22.0, -4.2),
+	SPK_MON_Patchwork_StaticSlam = asset(0, "SFX", -20.0, -7.8),
+	SPK_MON_Scarecrow_CrowScatter = asset(0, "SFX", -22.0, -7.3),
+	SPK_MON_Slime_SludgeSlide = asset(0, "SFX", -22.0, -10.5),
+	SPK_MON_Vampire_BatBurst = asset(0, "SFX", -22.0, -7.7),
 }
 -- stylua: ignore end
 
@@ -477,6 +486,58 @@ local cues: { [string]: Cue } = {
 	}),
 	Skeleton_Reform = cue("SFX", "critical", {
 		source = "SPK_MON_Skeleton_RattleApart_Reform",
+		pitch = VARY,
+		spatial = true,
+		rolloff = ATTACK,
+		gap = 0.2,
+	}),
+	-- The five launch monsters that had no ability sound, plus the Vampire's own Bat Burst (until
+	-- it has an uploaded id MonsterAudioCues keeps playing Ability_Werewolf for it). Silent until
+	-- uploaded (id 0). The Gargoyle's dive and landing are two beats (MonsterAudioCues.stoneBeat).
+	Ability_Vampire = cue("SFX", "critical", {
+		source = "SPK_MON_Vampire_BatBurst",
+		pitch = VARY,
+		spatial = true,
+		rolloff = ATTACK,
+		gap = 0.2,
+	}),
+	Ability_Mummy = cue("SFX", "critical", {
+		source = "SPK_MON_Mummy_TangleWrap",
+		pitch = VARY,
+		spatial = true,
+		rolloff = ATTACK,
+		gap = 0.2,
+	}),
+	Ability_Patchwork = cue("SFX", "critical", {
+		source = "SPK_MON_Patchwork_StaticSlam",
+		pitch = VARY,
+		spatial = true,
+		rolloff = ATTACK,
+		gap = 0.2,
+	}),
+	Ability_Scarecrow = cue("SFX", "critical", {
+		source = "SPK_MON_Scarecrow_CrowScatter",
+		pitch = VARY,
+		spatial = true,
+		rolloff = ATTACK,
+		gap = 0.2,
+	}),
+	Ability_Gargoyle = cue("SFX", "critical", {
+		source = "SPK_MON_Gargoyle_StoneDrop_Dive",
+		pitch = VARY,
+		spatial = true,
+		rolloff = ATTACK,
+		gap = 0.2,
+	}),
+	Gargoyle_StoneLand = cue("SFX", "critical", {
+		source = "SPK_MON_Gargoyle_StoneDrop_Land",
+		pitch = VARY,
+		spatial = true,
+		rolloff = ATTACK,
+		gap = 0.2,
+	}),
+	Ability_Slime = cue("SFX", "critical", {
+		source = "SPK_MON_Slime_SludgeSlide",
 		pitch = VARY,
 		spatial = true,
 		rolloff = ATTACK,

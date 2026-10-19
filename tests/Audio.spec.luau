@@ -164,7 +164,7 @@ return {
 		Expect.truthy(SoundRegistry.silent("No_Such_Cue"))
 	end,
 
-	["registry: exactly the 82 approved effects and 16 approved music masters can hold an asset id"] = function()
+	["registry: exactly the 82 approved effects, 7 original ability one-shots and 16 music masters can hold an asset id"] = function()
 		local count = 0
 		local music = 0
 		for name, asset in SoundRegistry.ASSETS do
@@ -180,7 +180,7 @@ return {
 			Expect.truthy(asset.lufs < -10 and asset.lufs > -45, name .. " lufs")
 			Expect.truthy(asset.peak < 0, name .. " peak")
 		end
-		Expect.equal(count - music, 82)
+		Expect.equal(count - music, 82 + 7)
 		Expect.equal(music, 16)
 		for _, unapproved in UNAPPROVED do
 			Expect.equal(SoundRegistry.ASSETS[unapproved], nil, unapproved .. " is not approved")
@@ -698,6 +698,38 @@ return {
 			{ cue = "Ability_Ghost", delay = 0 },
 		}, "an untrusted end beat is skipped")
 		Expect.deepEqual(MonsterAudioCues.ability("coming_soon_1", attrs({})), {})
+		-- The five monsters that had no ability sound, each its own cue at once.
+		for monster, cue in
+			{
+				mummy = "Ability_Mummy",
+				patchwork = "Ability_Patchwork",
+				scarecrow = "Ability_Scarecrow",
+				slime = "Ability_Slime",
+			}
+		do
+			Expect.deepEqual(
+				MonsterAudioCues.ability(monster, attrs({ abAt = 1 })),
+				{ { cue = cue, delay = 0 } },
+				monster
+			)
+		end
+		-- The Gargoyle's press is silent; its dive and landing come from their own stamps.
+		Expect.deepEqual(MonsterAudioCues.ability("gargoyle", attrs({ abAt = 1, sdAt = 1.4 })), {})
+		Expect.equal(MonsterAudioCues.stoneBeat("sdDive", 3.2), "Ability_Gargoyle")
+		Expect.equal(MonsterAudioCues.stoneBeat("sdLand", 4.1), "Gargoyle_StoneLand")
+		Expect.equal(MonsterAudioCues.stoneBeat("sdDive", 0), nil, "the 0 written at the press")
+		Expect.equal(MonsterAudioCues.stoneBeat("sdLand", "x"), nil)
+		Expect.equal(MonsterAudioCues.stoneBeat("sdEnd", 5), nil)
+		-- The Vampire plays its own cue once it has a sound, the borrowed air rush until then.
+		local vampire = MonsterAudioCues.ability("vampire", attrs({ abAt = 1 }))
+		Expect.equal(#vampire, 1)
+		Expect.equal(
+			vampire[1].cue,
+			if SoundRegistry.silent("Ability_Vampire")
+				then "Ability_Werewolf"
+				else "Ability_Vampire"
+		)
+		Expect.falsy(SoundRegistry.silent(vampire[1].cue), "the Vampire never goes silent")
 		for _, monster in { "werewolf", "witch", "ghost", "skeleton" } do
 			for _, beat in
 				MonsterAudioCues.ability(monster, attrs({ abAt = 1, phEnd = 1.5, collEnd = 2 }))
@@ -713,6 +745,29 @@ return {
 			end
 		end
 		Expect.equal(SoundRegistry.monsterCue("coming_soon_1", "Select"), nil)
+	end,
+
+	["abilities: the six new ability sounds are original SFX mapped to their own critical spatial cues"] = function()
+		local expected = {
+			Ability_Vampire = "SPK_MON_Vampire_BatBurst",
+			Ability_Mummy = "SPK_MON_Mummy_TangleWrap",
+			Ability_Patchwork = "SPK_MON_Patchwork_StaticSlam",
+			Ability_Scarecrow = "SPK_MON_Scarecrow_CrowScatter",
+			Ability_Gargoyle = "SPK_MON_Gargoyle_StoneDrop_Dive",
+			Gargoyle_StoneLand = "SPK_MON_Gargoyle_StoneDrop_Land",
+			Ability_Slime = "SPK_MON_Slime_SludgeSlide",
+		}
+		for name, source in expected do
+			local cue = SoundRegistry.get(name) :: SoundRegistry.Cue
+			Expect.equal(cue.source, source, name)
+			Expect.equal(cue.group, "SFX", name)
+			Expect.equal(cue.spatial, true, name)
+			-- Silent exactly while the asset has no uploaded id.
+			Expect.equal(SoundRegistry.silent(name), SoundRegistry.ASSETS[source].id <= 0, name)
+			local asset = SoundRegistry.ASSETS[source]
+			Expect.truthy(asset.peak <= -1, name .. " true peak")
+			Expect.truthy(asset.lufs >= -23 and asset.lufs <= -18, name .. " loudness")
+		end
 	end,
 
 	["throttle: 20 hovers in one second play at most three"] = function()

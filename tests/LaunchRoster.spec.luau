@@ -27,6 +27,7 @@ local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local LaunchCatalogPricing = require(Shared.Economy.LaunchCatalogPricing)
 local Loadout = require(Shared.Catalog.Loadout)
 local MonsterAudioCues = require(Shared.Audio.MonsterAudioCues)
+local SoundRegistry = require(Shared.Audio.SoundRegistry)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local MonsterMastery = require(Shared.Meta.MonsterMastery)
 local MonsterRoster = require(Shared.Meta.MonsterRoster)
@@ -268,12 +269,18 @@ return {
 		end
 	end,
 
-	["Bat Burst reuses an approved sound cue and the gap is documented, not silent"] = function()
+	["Bat Burst plays its own cue once uploaded and the approved air rush until then, never silent"] = function()
 		local beats = MonsterAudioCues.ability("vampire", function()
 			return nil
 		end)
 		Expect.equal(#beats, 1)
-		Expect.equal(beats[1].cue, "Ability_Werewolf")
+		Expect.equal(
+			beats[1].cue,
+			if SoundRegistry.silent("Ability_Vampire")
+				then "Ability_Werewolf"
+				else "Ability_Vampire"
+		)
+		Expect.falsy(SoundRegistry.silent(beats[1].cue))
 	end,
 
 	["the DEV gate rule still guards the /spk shortcuts: Studio + unpublished/private-dev + opt-in"] = function()

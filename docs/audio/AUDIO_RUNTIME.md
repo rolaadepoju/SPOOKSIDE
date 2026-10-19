@@ -161,9 +161,29 @@ No cue can stack into a continuous buzz. What a player will notice is **silence*
 
 Next audio batch to record and approve, in that order.
 
+## Launch monster ability sounds (2026-10-19, silent until uploaded)
+
+Seven original one-shots (six abilities; the Gargoyle's Stone Drop has a dive and a landing) fill the gap where five launch monsters had no ability sound and the Vampire borrowed the Werewolf's air rush. Pure synthesis (noise, sines, biquads; no samples) by `node tools/music/sfx.mjs` (deterministic, mono 44.1 kHz 16-bit), written to `assets/audio/sfx/abilities/` (LFS-tracked) with the measured values in `measurements.json`. Owner pre-approved ([audio_approval_sfx_2026-10-19.json](../../assets/audio/audio_approval_sfx_2026-10-19.json)); registered like the music masters (ASSETS with id 0 and the measured LUFS / true peak, manifest entries). **Not uploaded and not heard in game: every one is silent until the lead listens and uploads them with the music** (`apply-uploads.mjs`).
+
+| Sound | Ability | Length | LUFS | dBTP |
+|---|---|---|---|---|
+| `SPK_MON_Vampire_BatBurst` | Vampire, Bat Burst: two wing-flutter hops, soft whoosh, tiny bat squeaks | 0.78 s | -22 | -7.7 |
+| `SPK_MON_Mummy_TangleWrap` | Mummy, Tangle Wrap: bandage lash, cloth snap, short wrap rustle | 0.8 s | -22 | -4.2 |
+| `SPK_MON_Patchwork_StaticSlam` | Patchwork, Static Slam: stitched thud, playful crackle and zap ring | 0.95 s | -20 | -7.8 |
+| `SPK_MON_Scarecrow_CrowScatter` | Scarecrow, Crow Scatter: cartoony caws and flaps scattering away | 1.3 s | -22 | -7.3 |
+| `SPK_MON_Gargoyle_StoneDrop_Dive` | Gargoyle, Stone Drop dive: stone chip, falling stone whoosh | 0.62 s | -22 | -10.8 |
+| `SPK_MON_Gargoyle_StoneDrop_Land` | Gargoyle, Stone Drop landing: chunky thud, stone crack, bouncing bits | 0.9 s | -19.6 | -2.1 |
+| `SPK_MON_Slime_SludgeSlide` | Slime, Sludge Slide: gloopy squelch glide, bubble pops | 1 s | -22 | -10.5 |
+
+Loudness sits with the existing ability effects (-19.6 to -24.6 LUFS), all true peaks at most -1 dBTP, no clipped samples. Cues (SFX, critical, spatial, ATTACK roll-off, 0.2 s gap): `Ability_Vampire`, `Ability_Mummy`, `Ability_Patchwork`, `Ability_Scarecrow`, `Ability_Gargoyle`, `Gargoyle_StoneLand`, `Ability_Slime`.
+
+- **Wiring.** `MonsterAudioCues.ability` returns the monster's own cue at once (Mummy, Patchwork, Scarecrow, Slime). The Gargoyle's press is silent (the takeoff rise); the dive and the landing are stamped later by the simulation (`sdDive`, `sdLand`), so `GameAudio` plays `MonsterAudioCues.stoneBeat` when each stamp changes: `Ability_Gargoyle` on the dive (also the early double-press dive), `Gargoyle_StoneLand` on the landing. A flight a hit ends has no `sdLand`, so no landing sound.
+- **Vampire fallback.** A cue with id 0 is silent and nothing that sounds today may go silent, so the Vampire plays `Ability_Vampire` only when `SoundRegistry.silent("Ability_Vampire")` is false, and the borrowed `Ability_Werewolf` air rush until then. The other five were silent before, so they simply start sounding when uploaded.
+- **Listen for:** the Bat Burst reads as bats, not a second Werewolf; the Land thud has enough weight against the Pumpkin cues; the Crow Scatter caws read as cute, not harsh; the Static Slam crackle is playful rather than harsh in a 16-player crowd; the level of each against the existing ability cues.
+
 ## Monster unlock reveal (Vampire first)
 
-`UX/MonsterUnlockView.CUES` names the cues; a spec checks each is in the registry. Silent today for lack of an approved master (listed in `CUE_GAPS`): `Yard_DoorWake` (lock/latch release) and `Yard_DoorOpen` (heavy door). Reused: `Mastery_CandleLit` (candles, one per candle), `Yard_Bell` (the silhouette), `Ability_Werewolf` (the flourish, as Bat Burst already does), `UI_Paper_Open` (title), `UI_Stamp` (OWNED, via Motion.stamp), `Roster_Unlock` (actions). Still missing for the Vampire: bat wings, capelet cloth. Reduced Motion plays no travelling cues.
+`UX/MonsterUnlockView.CUES` names the cues; a spec checks each is in the registry. Silent today for lack of an approved master (listed in `CUE_GAPS`): `Yard_DoorWake` (lock/latch release) and `Yard_DoorOpen` (heavy door). Reused: `Mastery_CandleLit` (candles, one per candle), `Yard_Bell` (the silhouette), `Ability_Werewolf` (the flourish; Bat Burst has its own `Ability_Vampire` now and falls back to the same cue until it is uploaded), `UI_Paper_Open` (title), `UI_Stamp` (OWNED, via Motion.stamp), `Roster_Unlock` (actions). Still missing for the Vampire: bat wings, capelet cloth. Reduced Motion plays no travelling cues.
 
 ## Music
 

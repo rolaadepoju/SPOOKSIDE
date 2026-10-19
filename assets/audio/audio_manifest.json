@@ -4852,6 +4852,139 @@
    "original music (tools/music); owner pre-approved 2026-10-19; render not yet uploaded"
   ],
   "files": []
+ },
+ {
+  "name": "SPK_MON_Gargoyle_StoneDrop_Dive",
+  "event": "Gargoyle_StoneDrop_Dive",
+  "group": "SFX",
+  "loop": false,
+  "classification": "SFX",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/sfx/abilities/SPK_MON_Gargoyle_StoneDrop_Dive.wav",
+  "generator": {
+   "status": "SFX",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original ability one-shot (tools/music/sfx.mjs); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SPK_MON_Gargoyle_StoneDrop_Land",
+  "event": "Gargoyle_StoneDrop_Land",
+  "group": "SFX",
+  "loop": false,
+  "classification": "SFX",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/sfx/abilities/SPK_MON_Gargoyle_StoneDrop_Land.wav",
+  "generator": {
+   "status": "SFX",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original ability one-shot (tools/music/sfx.mjs); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SPK_MON_Mummy_TangleWrap",
+  "event": "Mummy_TangleWrap",
+  "group": "SFX",
+  "loop": false,
+  "classification": "SFX",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/sfx/abilities/SPK_MON_Mummy_TangleWrap.wav",
+  "generator": {
+   "status": "SFX",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original ability one-shot (tools/music/sfx.mjs); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SPK_MON_Patchwork_StaticSlam",
+  "event": "Patchwork_StaticSlam",
+  "group": "SFX",
+  "loop": false,
+  "classification": "SFX",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/sfx/abilities/SPK_MON_Patchwork_StaticSlam.wav",
+  "generator": {
+   "status": "SFX",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original ability one-shot (tools/music/sfx.mjs); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SPK_MON_Scarecrow_CrowScatter",
+  "event": "Scarecrow_CrowScatter",
+  "group": "SFX",
+  "loop": false,
+  "classification": "SFX",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/sfx/abilities/SPK_MON_Scarecrow_CrowScatter.wav",
+  "generator": {
+   "status": "SFX",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original ability one-shot (tools/music/sfx.mjs); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SPK_MON_Slime_SludgeSlide",
+  "event": "Slime_SludgeSlide",
+  "group": "SFX",
+  "loop": false,
+  "classification": "SFX",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/sfx/abilities/SPK_MON_Slime_SludgeSlide.wav",
+  "generator": {
+   "status": "SFX",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original ability one-shot (tools/music/sfx.mjs); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
+ },
+ {
+  "name": "SPK_MON_Vampire_BatBurst",
+  "event": "Vampire_BatBurst",
+  "group": "SFX",
+  "loop": false,
+  "classification": "SFX",
+  "status": "approved",
+  "robloxId": 0,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/sfx/abilities/SPK_MON_Vampire_BatBurst.wav",
+  "generator": {
+   "status": "SFX",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "original ability one-shot (tools/music/sfx.mjs); owner pre-approved 2026-10-19; render not yet uploaded"
+  ],
+  "files": []
  }
  ],
  "notCopied": [

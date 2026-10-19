@@ -12,13 +12,24 @@
 --             jiggle), Skeleton_Reform REFORM_LEAD before `collEnd` so its snap lands on the
 --             reassembly; `guard` = "collEnd" means it only plays if the collapse was not broken
 --             (a heavy hit clears collEnd)
---   vampire   Bat Burst: Ability_Werewolf (the borrowed air rush) at once
+--   vampire   Bat Burst: Ability_Vampire at once; while that cue has no uploaded sound it plays the
+--             borrowed Ability_Werewolf air rush instead, so the Vampire never goes silent
+--   mummy     Tangle Wrap: Ability_Mummy at once
+--   patchwork Static Slam: Ability_Patchwork at once
+--   scarecrow Crow Scatter: Ability_Scarecrow at once
+--   slime     Sludge Slide: Ability_Slime at once
+--   gargoyle  Stone Drop: no beat at the press (the takeoff rise is silent). The dive and the
+--             landing are stamps the simulation writes later (sdDive, sdLand), so GameAudio
+--             plays `stoneBeat` when each one changes: Ability_Gargoyle on the dive,
+--             Gargoyle_StoneLand on the landing (a flight a hit ends has no sdLand: no landing)
 --
 -- Every delay is a difference of two stamps the simulation wrote in the same step, so the clock
 -- they were written on does not matter. A difference outside 0..MAX_DELAY is not trusted: the
 -- release beat then plays at once and an end beat is skipped.
 
 export type Beat = { cue: string, delay: number, guard: string? }
+
+local SoundRegistry = require(script.Parent.SoundRegistry)
 
 local MonsterAudioCues = {}
 
@@ -64,13 +75,37 @@ function MonsterAudioCues.ability(monster: any, get: (string) -> any): { Beat }
 		end
 		return out
 	elseif monster == "vampire" then
-		-- No dedicated Vampire sound is approved yet: Bat Burst
-		-- reuses the Werewolf's sharp air rush (the closest approved cue to a short, committed
-		-- burst); hop 2 plays it again from the presentation profile. Gap: docs/art/vampire/
-		-- vampire-production.md.
-		return { { cue = "Ability_Werewolf", delay = 0 } }
+		-- Bat Burst has its own cue; until that sound is uploaded (id 0 = silent) it keeps playing
+		-- the Werewolf's sharp air rush (the closest approved cue to a short, committed burst) so
+		-- nothing that sounds today goes silent. Hop 2 plays it again from the presentation
+		-- profile.
+		local own = "Ability_Vampire"
+		return { { cue = if SoundRegistry.silent(own) then "Ability_Werewolf" else own, delay = 0 } }
+	elseif monster == "mummy" then
+		return { { cue = "Ability_Mummy", delay = 0 } }
+	elseif monster == "patchwork" then
+		return { { cue = "Ability_Patchwork", delay = 0 } }
+	elseif monster == "scarecrow" then
+		return { { cue = "Ability_Scarecrow", delay = 0 } }
+	elseif monster == "slime" then
+		return { { cue = "Ability_Slime", delay = 0 } }
 	end
 	return {}
+end
+
+-- The Gargoyle's Stone Drop beats, by the stamp that carries them: `sdDive` (the dive's start) and
+-- `sdLand` (the landing). A stamp that is not a positive time (the 0 written at the press) has no
+-- beat.
+function MonsterAudioCues.stoneBeat(attribute: string, value: any): string?
+	if typeof(value) ~= "number" or value <= 0 then
+		return nil
+	end
+	if attribute == "sdDive" then
+		return "Ability_Gargoyle"
+	elseif attribute == "sdLand" then
+		return "Gargoyle_StoneLand"
+	end
+	return nil
 end
 
 return table.freeze(MonsterAudioCues)
