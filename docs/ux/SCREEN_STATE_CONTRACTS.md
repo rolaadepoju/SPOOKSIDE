@@ -38,9 +38,9 @@ Reason codes in the tables below are the domain reasons; the client actually rec
 
 | Screen | Required data | Actions | Empty / error | Platform notes |
 |---|---|---|---|---|
-| **Ranked Portal** | eligibility (`failed[]`, level and Casual progress, tutorial), rank, RP, season | `QueueRanked`, `CancelQueue` | locked: show each unmet requirement; errors `ineligible`, `partyNotAllowed`, `alreadyQueued`, `rankedDisabled` | Queue timer counts up from the server enqueue time |
+| **Ranked Portal** | eligibility (`failed[]`, level and Casual progress, tutorial), rank, rating, season | `QueueRanked`, `CancelQueue` | locked: show each unmet requirement; errors `ineligible`, `partyNotAllowed`, `alreadyQueued`, `rankedDisabled` | Queue timer counts up from the server enqueue time |
 | **Match Found** | players expected/arrived, countdown deadline | none (no decline in v1) | abort: "not enough players loaded" → requeue offer | Must read at TV distance |
-| **Ranked Results** | RP lines (placement, objective, impact, lobby, Night Fare, total), old/new rank | `PlayAgain`, `ReturnToHub` | Play Again refused: `ineligible` | Never show coefficients; promotion/demotion get their own beat |
+| **Ranked Results** | rating lines (placement, objective, impact, lobby, total), old/new rank | `PlayAgain`, `ReturnToHub` | Play Again refused: `ineligible` | Never show coefficients; promotion/demotion get their own beat |
 | **Rank Promotion** | old/new rank, season | continue | none | Skippable after a minimum beat |
 
 ## Customs and party

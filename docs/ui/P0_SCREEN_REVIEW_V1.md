@@ -1,5 +1,7 @@
 # P0 screen review V1
 
+> Superseded (2026-10-19): the four monsters here are the starter four; the launch roster is exactly ten monsters (Werewolf, Witch, Ghost, Skeleton, Vampire, Mummy, Patchwork, Scarecrow, Gargoyle, Slime); the Vampire is a launch monster, not DEV-only; the six non-starter monsters cost 600 Coins each. See docs/decisions/DECISION_LOG.md and docs/LAUNCH_DASHBOARD.md.
+
 **WIP, NOT APPROVED.** One entry per P0 screen in [Midnight Paper & Ink V1](MIDNIGHT_PAPER_AND_INK_V1.md). Structure, copy keys and focus contracts come from the [overnight player-slice pack](../ux/overnight-player-slice/README.md) and its runtime-alignment notes; this page adds the visual layer. Worlds behind the UI are placeholder composites of WIP renders; in game they are the real 3D scene. Back to [00_HOME](../00_HOME.md).
 
 ## Screens

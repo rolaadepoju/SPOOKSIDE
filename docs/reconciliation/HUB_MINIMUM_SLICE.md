@@ -1,5 +1,7 @@
 # Hub minimum shell for the next slice
 
+> Superseded (2026-10-19): this page is a historical snapshot. the launch roster is exactly ten monsters (Werewolf, Witch, Ghost, Skeleton, Vampire, Mummy, Patchwork, Scarecrow, Gargoyle, Slime); the Vampire is a launch monster, not DEV-only; the six non-starter monsters cost 600 Coins each. See docs/decisions/DECISION_LOG.md and docs/LAUNCH_DASHBOARD.md. The Hub tabs are PLAY, LOCKER, SHOP, MASTERY, PROFILE with no physical Ranked portal. the Ranked ladder is Unranked (5 placements), Bronze III, II, I, Silver, Gold, Platinum, Diamond (III to I each), Master, Nightmare, Spookside Legend; III is the entry division. The Wick, Haunted and Crowned ladder, RP and Night Fare no longer exist. Ranked needs 4 real players and unlocks at Level 10, tutorial complete and 10 Casual matches (LiveConfig ranked.minCasualMatches).
+
 The smallest Main Hub that makes the [NEXT_PLAYABLE_SLICE](NEXT_PLAYABLE_SLICE.md) feel like a place and not a menu, without pretending future systems exist. The full Hub stays specified in [HUB_UX](../ux/HUB_UX.md); this page says what ships first. Runtime contract: [HUB_AND_BEGINNER](../architecture/HUB_AND_BEGINNER.md) §2 (`query.hub`). Back to [CANONICAL_STATE](CANONICAL_STATE.md).
 
 ## 1. What exists today

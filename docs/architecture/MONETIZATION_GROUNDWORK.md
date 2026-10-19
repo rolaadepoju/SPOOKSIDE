@@ -31,7 +31,7 @@ approval. Back to [00_HOME](../00_HOME.md). Related:
 
 | Never sell | Why |
 |---|---|
-| **The launch four monsters** (Werewolf, Witch, Ghost, Skeleton), or early access to any of them | The roster is the game; unlocks come from levels (ECONOMY §9.5) |
+| **The four starter monsters** (Werewolf, Witch, Ghost, Skeleton), or early access to any of them | The roster is the game; unlocks come from levels (ECONOMY §9.5) |
 | Any **power**: stats, speed, cooldowns, carry strength, knockback, hitbox, health, Lit Fuse timing | Pay-to-win |
 | **Attacks**, or attack trials | Mastery-gated sidegrades (ECONOMY §7); `RewardClaim` already refuses attacks from purchases |
 | **Level skips**, XP, Mastery XP or candles, Coin or XP boosts, roster unlock skips | They buy past progression and the onboarding pacing |

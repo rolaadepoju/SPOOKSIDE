@@ -39,7 +39,7 @@ When this set and a canonical doc disagree, the canonical doc wins and the disag
 | Catalogs, one equipped attack, unlock pattern | [MONSTER_AND_ATTACK_EXPANSION](../architecture/MONSTER_AND_ATTACK_EXPANSION.md) |
 | Profile, reward matrix (Custom grants nothing), stats | [PLAYER_DATA_AND_PROGRESSION](../architecture/PLAYER_DATA_AND_PROGRESSION.md) |
 | Platform services, claim keys, wire contract | [PLATFORM_AND_META_SERVICES](../architecture/PLATFORM_AND_META_SERVICES.md) |
-| Ranked ranks, RP lines, Night Fare | [RANKED_SYSTEM](../architecture/RANKED_SYSTEM.md) |
+| Ranked ranks, rating | [RANKED_SYSTEM](../architecture/RANKED_SYSTEM.md) |
 | Intros, outros, Top 3, results order | [PRESENTATION_ARCHITECTURE](../architecture/PRESENTATION_ARCHITECTURE.md) |
 | Input actions, camera, accessibility list | [CROSS_PLATFORM_REQUIREMENTS](../architecture/CROSS_PLATFORM_REQUIREMENTS.md) |
 | Art identity, Midnight Paper & Ink direction, gameplay signal colours | [art-bible.md](../art/art-bible.md) §1, §5, §8 |

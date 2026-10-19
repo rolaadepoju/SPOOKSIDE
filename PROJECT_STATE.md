@@ -1,5 +1,7 @@
 # SPOOKSIDE Project State
 
+> Superseded (2026-10-19): this page is a historical snapshot from 2026-10-12. the launch roster is exactly ten monsters (Werewolf, Witch, Ghost, Skeleton, Vampire, Mummy, Patchwork, Scarecrow, Gargoyle, Slime); the Vampire is a launch monster, not DEV-only; the six non-starter monsters cost 600 Coins each. See docs/decisions/DECISION_LOG.md and docs/LAUNCH_DASHBOARD.md. the Ranked ladder is Unranked (5 placements), Bronze III, II, I, Silver, Gold, Platinum, Diamond (III to I each), Master, Nightmare, Spookside Legend; III is the entry division. The Wick, Haunted and Crowned ladder, RP and Night Fare no longer exist. Ranked needs 4 real players and unlocks at Level 10, tutorial complete and 10 Casual matches (LiveConfig ranked.minCasualMatches). First Night is a free early-player reward and the paid Founder concept is dead. Casual is same-server in the Hub; Ranked and Custom use the reserved Match place.
+
 Last updated: 2026-10-12
 
 ## Project

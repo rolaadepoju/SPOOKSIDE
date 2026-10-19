@@ -1,5 +1,7 @@
 # Marketplace art templates V1
 
+> Superseded (2026-10-19): templates mention four monsters; the launch roster is exactly ten monsters (Werewolf, Witch, Ghost, Skeleton, Vampire, Mummy, Patchwork, Scarecrow, Gargoyle, Slime); the Vampire is a launch monster, not DEV-only; the six non-starter monsters cost 600 Coins each. See docs/decisions/DECISION_LOG.md and docs/LAUNCH_DASHBOARD.md.
+
 **WIP, NOT APPROVED.** Templates for Game Pass icons, Developer Product icons, shop tiles and the experience thumbnail. **No product is approved in the repo, so every label is TBD GAMEPASS / TBD PRODUCT / TBD SET.** Preview: [MKT-01](previews/MKT-01.jpg).
 
 ## The frame

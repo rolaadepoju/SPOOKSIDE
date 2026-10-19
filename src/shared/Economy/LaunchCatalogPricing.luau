@@ -1,9 +1,10 @@
 --!strict
--- PROPOSED launch catalog pricing (docs/balance/LAUNCH_ECONOMY_PROPOSAL.md). NOT wired into
--- gameplay: nothing requires this module except the headless specs, Meta/MonsterStore (pure) and
--- the balance simulation (tools/balance, scenario `launchEconomy`). It is not part of
--- EconomyConfig.DOMAINS until the live store is built. The rules below are OWNER-LOCKED; the
--- numbers still carry a tuning status because the sims are not telemetry.
+-- Launch catalog pricing (docs/balance/LAUNCH_ECONOMY_PROPOSAL.md). Wired into gameplay: it is
+-- required by Catalog/LaunchCatalog, Catalog/MonsterCatalog, Meta/MonsterStore, Meta/Crate,
+-- UX/CoinShopView (and, DEV only, server/Profile/DevLaunchMonsterProfile), as
+-- well as the headless specs and the balance simulation (tools/balance, scenario
+-- `launchEconomy`). It is not part of EconomyConfig.DOMAINS. The rules below are OWNER-LOCKED;
+-- the numbers still carry a tuning status because the sims are not telemetry.
 --
 -- Rules (owner decisions, canonical):
 --   * Monsters 1-4 (werewolf, witch, ghost, skeleton) unlock by level and are never priced

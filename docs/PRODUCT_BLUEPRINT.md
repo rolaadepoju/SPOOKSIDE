@@ -83,10 +83,10 @@ Details: [[PLACE_AND_MATCH_ARCHITECTURE]], [[MODES_AND_MATCH_FLOW]].
 
 ## 9. Ranked (LOCKED shape, TUNABLE numbers)
 
-- Unlock target Level 10 (plus tutorial and a minimum of official Casual matches, TUNABLE). No Robux shortcut.
+- Unlock: Level 10, tutorial complete and 10 Casual matches (LiveConfig ranked.minCasualMatches). No Robux shortcut. Ranked needs 4 real players.
 - Ranked Keep the Pumpkin is **solo queue**. Team Ranked modes may allow parties.
 - A hidden rating moves by a pairwise Elo-style update over final placement only (abandon = last; AFK cannot gain; normalized by lobby size). 5 placement matches, then the rank is derived from the rating.
-- Unranked, then Bronze I … Diamond III (I lowest), Haunted, Crowned (owner-locked 2026-10-18).
+- Unranked (5 placements), Bronze III, II, I, Silver, Gold, Platinum, Diamond (III to I each), Master, Nightmare, Spookside Legend (III is the entry division, I the top one; owner-locked 2026-10-18, names revised 2026-10-19).
 
 Details: [[RANKED_SYSTEM]].
 
@@ -130,7 +130,7 @@ Details: [[CROSS_PLATFORM_REQUIREMENTS]], [[PLAYER_DATA_AND_PROGRESSION]].
 
 ## 16. Launch slice (UNRESOLVED)
 
-[PROJECT_STATE.md](../PROJECT_STATE.md) still records an aggressive Early Access target (October 18–21, 2026) with Keep the Pumpkin, one map and four monsters. The blueprint above is far larger than that slice. Which blueprint systems ship at Early Access (Hub, Beginner, Ranked, Battle Pass, Customs) and whether the date holds is an **open scope decision for the developer**. The architecture is built so that any subset can ship and the rest can follow without data migrations from chaos.
+[PROJECT_STATE.md](../PROJECT_STATE.md) still records an aggressive Early Access target (October 18–21, 2026) with Keep the Pumpkin, one map and four monsters. Superseded (2026-10-19): the launch roster is ten monsters. The blueprint above is far larger than that slice. Which blueprint systems ship at Early Access (Hub, Beginner, Ranked, Battle Pass, Customs) and whether the date holds is an **open scope decision for the developer**. The architecture is built so that any subset can ship and the rest can follow without data migrations from chaos.
 
 ## Superseded assumptions
 

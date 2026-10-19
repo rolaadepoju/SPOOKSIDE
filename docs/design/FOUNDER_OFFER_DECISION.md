@@ -1,5 +1,7 @@
 # Founder / launch offer: not built (2026-10-18)
 
+> Superseded (2026-10-19): the paid Founder concept is dead. First Night is a FREE early-player reward (reach Level 2 within 60 days of launch, never sold; `src/shared/Meta/FirstNight.luau`). The Vampire is now a launch monster, so point 3 below no longer applies.
+
 Decision (Lane E, launch run): **no Founder bundle, no launch-exclusive offer, no scarcity copy at launch.**
 
 1. The audit read `Catalog/LaunchCatalog` for finished (art `FINAL`, uploaded under RolaWorks) cosmetics. Only three exist, all for the Vampire: Velvet Moth (Coin skin, crate-eligible), Cape Flourish (Coin emote, crate-eligible) and Curtain Call (premium Robux skin).
