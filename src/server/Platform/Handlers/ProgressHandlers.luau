@@ -57,6 +57,11 @@ function ProgressHandlers.routes(): { [string]: any }
 						server.ctx.clock.now()
 					)
 				end)
+				if result.ok and not server.ctx.profiles.commit(userId) then
+					-- The Coins left and the attack arrived in memory only: not acknowledged until
+					-- saved. The autosave lands both together.
+					return ErrorCodes.fail("SERVICE_UNAVAILABLE")
+				end
 				if result.ok then
 					local profile = server.ctx.profiles.get(userId)
 					result.data = { coins = profile.Wallet.Coins, attackId = payload.attackId }

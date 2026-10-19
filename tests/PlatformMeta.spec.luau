@@ -202,7 +202,8 @@ return {
 		local decision = PurchaseEntitlements.process(hub.ctx, env, receipt)
 		Expect.equal(decision, "granted")
 		Expect.equal(PurchaseEntitlements.process(hub.ctx, env, receipt), "granted") -- redelivery: no double grant
-		Expect.equal(hub.ctx.profiles.commits, 2)
+		-- One save for the free claim, one for the receipt, one for its re-delivery.
+		Expect.equal(hub.ctx.profiles.commits, 3)
 		Expect.truthy(hub.request(1, "reward.battlePass", { tier = 1, track = "premium" }).ok)
 		Expect.equal(hub.ctx.profiles.get(1).Wallet.Coins, 60)
 	end,

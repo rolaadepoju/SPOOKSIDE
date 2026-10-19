@@ -65,6 +65,11 @@ function RewardHandlers.claim(
 	if not claimed.ok then
 		return ErrorCodes.failReason("reward", claimed.reason)
 	end
+	-- Acknowledge only what is saved. The claim record and the grant are one profile mutation, so
+	-- a lost write loses both and the claim stays open: it can never pay twice.
+	if not server.ctx.profiles.commit(userId) then
+		return ErrorCodes.fail("SERVICE_UNAVAILABLE")
+	end
 	local levels = claimed.levels
 	if levels and levels.to > levels.from then
 		-- Claim XP levelled the account: the level board only moves when the level does.
