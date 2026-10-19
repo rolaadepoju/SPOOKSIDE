@@ -292,21 +292,28 @@ end
 -- Warms the stems' content so the next switch starts at once (current + one: the caller limits).
 local preloaded: { [string]: boolean } = {}
 function AudioPlayer.preload(names: { string })
-	local uris: { string } = {}
+	-- PreloadAsync is given unparented Sounds, never bare ids: a bare id string is fetched as an
+	-- image ("Asset type does not match requested type") and the audio is not warmed at all.
+	local sounds: { Instance } = {}
 	for _, name in names do
 		local uri = uriFor(name)
 		if uri and not preloaded[name] then
 			preloaded[name] = true
-			table.insert(uris, uri)
+			local sound = Instance.new("Sound")
+			sound.SoundId = uri
+			table.insert(sounds, sound)
 		end
 	end
-	if #uris == 0 then
+	if #sounds == 0 then
 		return
 	end
 	task.spawn(function()
 		pcall(function()
-			ContentProvider:PreloadAsync(uris)
+			ContentProvider:PreloadAsync(sounds)
 		end)
+		for _, sound in sounds do
+			sound:Destroy()
+		end
 	end)
 end
 
