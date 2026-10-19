@@ -481,6 +481,9 @@ function Kit.layout(root: GuiObject, owner: Instance, apply: (UiLayout.Canvas) -
 		task.defer(function()
 			pending = false
 			if owner.Parent then
+				-- A running entrance would carry its panel back to the rest pose it captured
+				-- from the previous canvas (Ink/Motion.settle).
+				Motion.settleWithin(owner)
 				apply(Kit.canvas(root))
 			end
 		end)

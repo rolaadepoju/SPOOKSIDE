@@ -568,6 +568,17 @@ function Motion.settle(object: GuiObject)
 	Motion.scaleOf(object).Scale = 1
 end
 
+-- Settles every entrance still running on `owner` or inside it. UI/Kit.layout calls this before
+-- each re-layout, so no screen's entrance can carry a panel back to a stale rest Position (the
+-- Yard's starter choice lost its Confirm below a phone screen this way).
+function Motion.settleWithin(owner: Instance)
+	for object in intros do
+		if object == owner or object:IsDescendantOf(owner) then
+			Motion.settle(object)
+		end
+	end
+end
+
 -- A panel arrives with its authored move. `object` must already sit at its resting Position and
 -- Rotation; it is visible when this returns (Reduced Motion: it simply is).
 function Motion.panelIn(object: GuiObject, panel: Panel)
