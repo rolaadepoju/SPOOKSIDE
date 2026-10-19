@@ -420,8 +420,10 @@ end
 
 -- Opens one crate for 300 Coins. The CALLER has already checked the paid-random policy (a
 -- restricted player never reaches this). Order of refusals, all BEFORE anything is charged:
--- malformed id, replay, nothing left to roll, the odds the player saw are stale (`expectedPool`, the
--- pool size the odds slip showed; nil skips the check), not enough Coins. Then, in one mutation:
+-- malformed id, replay, nothing left to roll, the odds the player saw are stale (`expectedSnapshot`,
+-- the Crate.odds snapshot the odds slip showed; a different one is refused, so an equal-size pool
+-- with different items is caught too; nil skips the check here, and the server handler refuses a
+-- missing one before calling), not enough Coins. Then, in one mutation:
 -- roll, debit, grant, receipt and history. The same request id replays the original result.
 function LaunchStore.openCrate(
 	profile: Profile,
@@ -429,7 +431,7 @@ function LaunchStore.openCrate(
 	requestId: string,
 	rng: Crate.Rng,
 	now: number,
-	expectedPool: number?
+	expectedSnapshot: string?
 ): Result
 	if not LaunchStore.validRequestId(requestId) then
 		return fail("INVALID")
@@ -451,9 +453,9 @@ function LaunchStore.openCrate(
 	if not Crate.canOpen(facts, catalog) then
 		return { ok = false, reason = "NOTHING_TO_ROLL" }
 	end
-	-- The odds are uniform over the pool, so the pool size IS the odds: a different size means the
-	-- player would roll odds they were not shown.
-	if expectedPool ~= nil and Crate.odds(facts, catalog).pool ~= expectedPool then
+	-- The roll must use exactly the odds the player was shown: the same items at the same basis
+	-- points under the same manifest. Anything else is refused uncharged.
+	if expectedSnapshot ~= nil and Crate.odds(facts, catalog).snapshot ~= expectedSnapshot then
 		return fail("ODDS_CHANGED")
 	end
 	local price = Crate.PRICE_COINS

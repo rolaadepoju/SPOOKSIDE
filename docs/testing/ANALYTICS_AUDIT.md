@@ -4,16 +4,18 @@ What the analytics pipeline really does today, so that no doc, dashboard or test
 
 > 2026-10-15: [ANALYTICS_EVENTS](ANALYTICS_EVENTS.md) maps the closed-playtest funnel onto these events. It adds two events, `roster_completed` and `hub_play_pressed`, and one field, `match_rewards.beginner`. It also adds the Hub-hosted Casual `match_joined`. `tutorial_started` is emitted by `Tutorial/TutorialSessions`.
 
-## Delivery: none
+> 2026-10-19 UPDATE: delivery now exists. See [ANALYTICS_DELIVERY](ANALYTICS_DELIVERY.md). The text below is the 2026-10-14 baseline and is kept for history.
 
-- **Nothing leaves the server.** `AnalyticsService` validates each event against its contract and keeps it in a bounded 500-entry in-memory buffer. `drain()` has no runtime caller. Events are lost when the server shuts down.
-- **No Roblox `AnalyticsService` call exists** (no funnel, economy, progression or custom events), and there is no HTTP sink. Any "event delivered" or dashboard claim is false until a sink is built.
+## Delivery: none (2026-10-14 baseline, superseded)
+
+- **(Superseded 2026-10-19)** Validated events are now mapped to Roblox `AnalyticsService` calls and delivered best-effort from published servers; Studio still delivers nothing. Originally: `AnalyticsService` validated each event and kept it in a bounded 500-entry in-memory buffer, and `drain()` has no runtime caller.
+- **(Superseded 2026-10-19)** Roblox `AnalyticsService` custom, economy and onboarding calls exist behind the validated sink (`Shared/Analytics/RobloxAnalyticsMap`); there is still no HTTP sink. Delivery is at-most-once and unverified until seen in the Creator Hub event viewer of a published place.
 - **Never blocks gameplay:** `emit` is wrapped in `pcall` and never yields.
 - **Logging:**
   - Studio prints `[Analytics] <name>` for every recorded event.
   - Since 2026-10-14 the private dev universe does too (`PlatformSystem` → `AnalyticsService.setLogNames`), so a live test can see which events fired in the F9 server log.
   - Only names are printed. Payloads, which contain UserIds, stay in the buffer.
-  - This is logging, not delivery.
+  - This is logging, not delivery (delivery is separate, see ANALYTICS_DELIVERY).
 
 ## Contracts vs runtime
 

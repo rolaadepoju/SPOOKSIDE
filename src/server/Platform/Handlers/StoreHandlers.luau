@@ -113,6 +113,8 @@ local function announce(analytics: Ports.AnalyticsSink, userId: number, result: 
 		kind = result.kind or "",
 		id = result.ref or "",
 		coins = result.spent,
+		-- The wallet after the purchase (the economy chart's ending balance).
+		balance = result.balance,
 	})
 end
 
@@ -157,13 +159,14 @@ end
 -- Opens a crate. The paid-random policy is checked FIRST and fails closed: a restricted player
 -- (or one whose policy could not be read) is refused before anything is read or charged and is
 -- pointed to direct purchase, which exists for every crate item.
--- `oddsPool`: the pool size the player's odds slip showed; a different pool now is refused
--- (CRATE_ODDS_CHANGED, nothing charged) so a roll never uses odds the player did not see.
+-- `oddsSnapshot`: the Crate.odds snapshot the player's odds slip showed; a missing or different
+-- snapshot is refused (CRATE_ODDS_CHANGED, nothing charged) so a roll never uses odds the player
+-- did not see, including an equal-size pool whose items changed.
 function StoreHandlers.openCrate(
 	server: Server,
 	userId: number,
 	requestId: string,
-	oddsPool: number?
+	oddsSnapshot: string?
 ): ErrorCodes.Result
 	if server.ctx.policy.paidRandomRestricted(userId) then
 		return {
@@ -172,6 +175,10 @@ function StoreHandlers.openCrate(
 			data = { reason = "RANDOM_ITEMS_RESTRICTED", useDirectPurchase = true },
 		}
 	end
+	-- No snapshot means the client never showed odds: refuse before anything is read or charged.
+	if oddsSnapshot == nil then
+		return { ok = false, code = "CRATE_ODDS_CHANGED", data = { reason = "ODDS_CHANGED" } }
+	end
 	local answer, result = mutate(server, userId, function(profile, now)
 		return LaunchStore.openCrate(
 			profile,
@@ -179,7 +186,7 @@ function StoreHandlers.openCrate(
 			requestId,
 			server.random,
 			now,
-			oddsPool
+			oddsSnapshot
 		)
 	end)
 	if result and answer.ok then
@@ -362,7 +369,14 @@ function StoreHandlers.routes(): { [string]: any }
 			)
 		end),
 		["store.openCrate"] = route(function(server, userId, payload)
-			return StoreHandlers.openCrate(server, userId, payload.requestId, payload.oddsPool)
+			return StoreHandlers.openCrate(
+				server,
+				userId,
+				payload.requestId,
+				if typeof(payload.oddsSnapshot) == "string" and #payload.oddsSnapshot <= 64
+					then payload.oddsSnapshot
+					else nil
+			)
 		end),
 		["emote.play"] = {
 			bucket = "emote",

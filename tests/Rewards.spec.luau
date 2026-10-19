@@ -239,7 +239,11 @@ return {
 			).reason,
 			"reverify"
 		)
-		local unset = LiveConfig.resolve({ groupRewards = true }, nil, nil)
+		local unset = LiveConfig.resolve(
+			{ groupRewards = true },
+			{ ["group.rolaworksGroupId"] = 0 },
+			nil
+		)
 		Expect.equal(
 			GroupRewards.claim(
 				profile,

@@ -42,6 +42,10 @@ export type Odds = {
 	pool: number, -- how many items can be rolled right now
 	skippedOwned: number, -- eligible items skipped because the player owns them
 	entries: { OddsEntry },
+	-- A fingerprint of exactly what these odds promise (manifest version, price, policy, every
+	-- eligible item id and its basis points). The client sends it back with OPEN; any change, even
+	-- one item swapped for another at the same pool size, refuses the roll before charging.
+	snapshot: string,
 }
 
 local Crate = {}
@@ -97,6 +101,38 @@ function Crate.canOpen(facts: Facts, catalog: LaunchCatalog.Catalog): boolean
 	return #unowned > 0
 end
 
+-- FNV-1a (32-bit) over a canonical string: deterministic on every server and in specs.
+local function fingerprint(text: string): string
+	local hash = 2166136261
+	for index = 1, #text do
+		hash = bit32.bxor(hash, string.byte(text, index))
+		-- hash * 16777619 mod 2^32, split so the product stays exact in a double.
+		local low = bit32.band(hash, 0xFFFF)
+		local high = bit32.rshift(hash, 16)
+		hash = (low * 16777619 + bit32.lshift(bit32.band(high * 16777619, 0xFFFF), 16)) % 4294967296
+	end
+	return string.format("%08x", hash)
+end
+
+-- The canonical snapshot of a set of odds (see Odds.snapshot).
+function Crate.snapshotOf(
+	manifestVersion: number,
+	priceCoins: number,
+	policy: string,
+	entries: { OddsEntry }
+): string
+	local parts = { tostring(manifestVersion), tostring(priceCoins), policy }
+	local sorted = table.clone(entries)
+	table.sort(sorted, function(a, b)
+		return a.id < b.id
+	end)
+	for _, entry in sorted do
+		table.insert(parts, entry.id .. "=" .. entry.bps)
+	end
+	local text = table.concat(parts, "|")
+	return string.format("v%d-%d-%s", manifestVersion, #sorted, fingerprint(text))
+end
+
 -- Exact odds for the next opening: what the screen must disclose. Entries are empty when the
 -- player owns everything the crate can give (it then cannot be opened).
 function Crate.odds(facts: Facts, catalog: LaunchCatalog.Catalog): Odds
@@ -121,6 +157,12 @@ function Crate.odds(facts: Facts, catalog: LaunchCatalog.Catalog): Odds
 		pool = count,
 		skippedOwned = #owned,
 		entries = entries,
+		snapshot = Crate.snapshotOf(
+			Crate.MANIFEST_VERSION,
+			Crate.PRICE_COINS,
+			Crate.DUPLICATE_POLICY,
+			entries
+		),
 	}
 end
 

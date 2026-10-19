@@ -234,6 +234,7 @@ function MatchHandlers.dedicatedCasual(
 			matchId = plan.matchId,
 			userId = member,
 			matchType = "Casual",
+			mode = plan.modeId,
 			joinInProgress = plan.inProgress,
 			partySize = #members,
 		})

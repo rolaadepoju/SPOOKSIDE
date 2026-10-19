@@ -29,6 +29,13 @@ local ProfileService = require(Server.Profile.ProfileService)
 local ProfileSession = require(Server.Profile.ProfileSession)
 local SettlementRelay = require(Server.Profile.SettlementRelay)
 
+-- The odds snapshot the shop would show right now (the server refuses OPEN without it).
+local function crateOdds(hub: any, userId: number?): string?
+	local answer = hub.request(userId or 1, "store.catalog", {})
+	local odds = answer.ok and answer.data.crate and answer.data.crate.odds
+	return if odds then odds.snapshot else nil
+end
+
 local FOUR = { "werewolf", "witch", "ghost", "skeleton" }
 local COINS = 777
 
@@ -306,11 +313,19 @@ return {
 	["crate: a retry after a failed save replays the same roll and charges once"] = function()
 		local hub, profile = crateHub(1000)
 		hub.ctx.profiles.commitFails = true
-		local first = hub.request(1, "store.openCrate", { requestId = "c-save-1" })
+		local first = hub.request(
+			1,
+			"store.openCrate",
+			{ requestId = "c-save-1", oddsSnapshot = crateOdds(hub) }
+		)
 		Expect.falsy(first.ok, "not acknowledged before the save")
 		local owned, coins = cosmeticCount(profile), profile.Wallet.Coins
 		hub.ctx.profiles.commitFails = false
-		local retry = hub.request(1, "store.openCrate", { requestId = "c-save-1" })
+		local retry = hub.request(
+			1,
+			"store.openCrate",
+			{ requestId = "c-save-1", oddsSnapshot = crateOdds(hub) }
+		)
 		Expect.truthy(retry.ok, tostring(retry.code))
 		Expect.equal(retry.data.replay, true, "the same request is a replay, not a second roll")
 		Expect.equal(profile.Wallet.Coins, coins, "charged once")
@@ -321,7 +336,13 @@ return {
 
 	["crate: a request id whose receipt aged out can never be re-run"] = function()
 		local hub, profile = crateHub(5000)
-		Expect.truthy(hub.request(1, "store.openCrate", { requestId = "c-old-1" }).ok)
+		Expect.truthy(
+			hub.request(
+				1,
+				"store.openCrate",
+				{ requestId = "c-old-1", oddsSnapshot = crateOdds(hub) }
+			).ok
+		)
 		local coins, owned = profile.Wallet.Coins, cosmeticCount(profile)
 		for index = 1, LaunchStore.MAX_REQUEST_RECEIPTS + 1 do
 			LaunchStore.recordReceipt(
@@ -337,7 +358,11 @@ return {
 			nil,
 			"the receipt was compacted away"
 		)
-		local again = hub.request(1, "store.openCrate", { requestId = "c-old-1" })
+		local again = hub.request(
+			1,
+			"store.openCrate",
+			{ requestId = "c-old-1", oddsSnapshot = crateOdds(hub) }
+		)
 		Expect.falsy(again.ok, "the ledger key still refuses it")
 		Expect.equal(profile.Wallet.Coins, coins, "nothing charged")
 		Expect.equal(cosmeticCount(profile), owned, "nothing granted")

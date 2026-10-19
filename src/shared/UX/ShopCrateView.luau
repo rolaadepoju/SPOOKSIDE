@@ -56,6 +56,8 @@ export type View = {
 	pool: number, -- items that can be rolled right now
 	skipped: number, -- eligible items left out because the player owns them
 	version: number?,
+	-- The server's odds snapshot (Meta/Crate): sent back with OPEN so the roll uses these odds.
+	snapshot: string?,
 	rows: { Row },
 	wornMonster: string?, -- the monster a universal item's EQUIP targets
 }
@@ -163,6 +165,7 @@ function ShopCrateView.build(catalog: { [string]: any }?): View
 		pool = pool,
 		skipped = skipped,
 		version = if typeof(odds.manifestVersion) == "number" then odds.manifestVersion else nil,
+		snapshot = if typeof(odds.snapshot) == "string" then odds.snapshot else nil,
 		rows = rows,
 		wornMonster = worn,
 	}

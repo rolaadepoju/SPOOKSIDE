@@ -1737,11 +1737,12 @@ function ShopV2.open(
 			local fresh = "shop-" .. (string.gsub(HttpService:GenerateGUID(false), "-", ""))
 			local requestId = ShopCrateView.requestFor(cratePending, fresh)
 			cratePending = { itemId = ShopCrateView.PENDING_KEY, requestId = requestId }
-			-- The pool the odds slip showed: the server refuses (nothing charged) if it moved.
-			local result = Session.request(
-				"store.openCrate",
-				{ requestId = requestId, oddsPool = view.crate.pool }
-			)
+			-- The odds the slip showed (items and basis points): the server refuses, nothing
+			-- charged, if anything in them moved.
+			local result = Session.request("store.openCrate", {
+				requestId = requestId,
+				oddsSnapshot = shown.snapshot,
+			})
 			if not alive then
 				return
 			end

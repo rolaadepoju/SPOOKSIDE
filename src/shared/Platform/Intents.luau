@@ -161,8 +161,9 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 	},
 	["store.openCrate"] = {
 		requestId = { kind = "id", max = 64 },
-		-- The pool size the odds slip showed (the server refuses CRATE_ODDS_CHANGED if it moved).
-		oddsPool = { kind = "int", min = 0, max = 10000, optional = true },
+		-- The Crate.odds snapshot the odds slip showed (the server refuses CRATE_ODDS_CHANGED if
+		-- anything in it moved, and when it is missing).
+		oddsSnapshot = { kind = "id", max = 64, optional = true },
 	},
 	-- A Hub emote (Platform/Handlers/StoreHandlers.emote, Meta/CosmeticLook.checkEmote): names ONE
 	-- catalog item and nothing else. Which monster plays it, whether it is owned and equipped, and

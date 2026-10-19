@@ -15,6 +15,13 @@ local MasteryConfig = require(Shared.Economy.MasteryConfig)
 local ProfileMigrations = require(Shared.Profile.ProfileMigrations)
 local RewardLedger = require(Shared.Profile.RewardLedger)
 
+-- The odds snapshot the shop would show right now (the server refuses OPEN without it).
+local function crateOdds(hub: any, userId: number?): string?
+	local answer = hub.request(userId or 1, "store.catalog", {})
+	local odds = answer.ok and answer.data.crate and answer.data.crate.odds
+	return if odds then odds.snapshot else nil
+end
+
 local CATALOG = Fakes.finishedLaunchCatalog() -- the crate rolls only finished art
 
 return {
@@ -58,7 +65,7 @@ return {
 			"INSUFFICIENT_COINS"
 		)
 		Expect.equal(
-			hub.request(1, "store.openCrate", { requestId = "j-o0" }).code,
+			hub.request(1, "store.openCrate", { requestId = "j-o0", oddsSnapshot = crateOdds(hub) }).code,
 			"INSUFFICIENT_COINS"
 		)
 
@@ -117,7 +124,8 @@ return {
 		hub.ctx.clock.advance(120)
 		-- A crate from the owned monsters only.
 		local before = reloaded.Wallet.Coins
-		local opened = hub.request(1, "store.openCrate", { requestId = "j-o1" })
+		local opened =
+			hub.request(1, "store.openCrate", { requestId = "j-o1", oddsSnapshot = crateOdds(hub) })
 		Expect.truthy(opened.ok, tostring(opened.code))
 		Expect.equal(reloaded.Wallet.Coins, before - 300)
 		local item = CATALOG.byId[opened.data.ref]

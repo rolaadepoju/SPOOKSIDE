@@ -24,6 +24,7 @@ local Shared = ReplicatedStorage.Shared
 local Eligibility = require(Shared.Match.Eligibility)
 local MatchResult = require(Shared.Match.MatchResult)
 local MatchSettlement = require(Shared.Profile.MatchSettlement)
+local MembershipBonus = require(Shared.Entitlements.MembershipBonus)
 local RewardModifiers = require(Shared.LiveOps.RewardModifiers)
 local BattlePass = require(Shared.Seasons.BattlePass)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
@@ -40,6 +41,8 @@ export type Body = {
 	player: { level: number, graduated: boolean },
 	mmr: { { number } }?, -- { userId, mmr } pairs (DataStore JSON has no sparse numeric keys)
 	modifiers: MatchSettlement.Modifiers?,
+	-- The group/Premium facts the match server verified (MembershipBonus.encode); absent: none.
+	member: { g: boolean, p: boolean }?,
 	at: number,
 }
 
@@ -48,6 +51,7 @@ export type Decoded = {
 	player: Eligibility.PlayerContext,
 	ranked: MatchSettlement.RankedContext?,
 	modifiers: MatchSettlement.Modifiers?,
+	membership: MembershipBonus.Membership?,
 }
 
 export type Dependencies = {
@@ -91,7 +95,8 @@ function SettlementRelay.encode(
 	player: Eligibility.PlayerContext,
 	ranked: MatchSettlement.RankedContext?,
 	now: number,
-	modifiers: MatchSettlement.Modifiers?
+	modifiers: MatchSettlement.Modifiers?,
+	membership: MembershipBonus.Membership?
 ): Body
 	local mmrPairs: { { number } }? = nil
 	if ranked then
@@ -117,6 +122,7 @@ function SettlementRelay.encode(
 				passXp = modifiers.passXp,
 			}
 			else nil,
+		member = MembershipBonus.encode(membership),
 		at = now,
 	}
 end
@@ -192,6 +198,7 @@ function SettlementRelay.decode(body: any): (Decoded?, string?)
 		player = { level = player.level, graduated = player.graduated },
 		ranked = ranked,
 		modifiers = decodeModifiers(body.modifiers),
+		membership = MembershipBonus.decode(body.member),
 	},
 		nil
 end
@@ -244,6 +251,7 @@ function SettlementRelay.handler(deps: Dependencies)
 				pass = deps.pass(),
 				modifiers = modifiers,
 				firstOfDay = if deps.firstOfDay then deps.firstOfDay() else nil,
+				membership = decoded.membership,
 			})
 		-- PostMatch is idempotent per match, so it runs even on a replay (a crash may have
 		-- landed between settlement and the platform step).
@@ -261,7 +269,8 @@ function SettlementRelay.relay(
 	player: Eligibility.PlayerContext,
 	ranked: MatchSettlement.RankedContext?,
 	now: number,
-	modifiers: MatchSettlement.Modifiers?
+	modifiers: MatchSettlement.Modifiers?,
+	membership: MembershipBonus.Membership?
 ): (boolean, string)
 	assert(table.isfrozen(result), "relay only frozen match results")
 	assert(MatchResult.entryFor(result, userId), "player not in this match")
@@ -269,7 +278,7 @@ function SettlementRelay.relay(
 		userId,
 		SettlementRelay.messageId(result.matchId),
 		SettlementRelay.KIND,
-		SettlementRelay.encode(result, player, ranked, now, modifiers)
+		SettlementRelay.encode(result, player, ranked, now, modifiers, membership)
 	)
 end
 

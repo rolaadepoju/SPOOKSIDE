@@ -123,7 +123,8 @@ local DEFAULTS: Settings = {
 		passXpScale = 1,
 	},
 	group = {
-		rolaworksGroupId = 0,
+		-- RolaWorks (owner directive 2026-10-19). The group bonus and group claims read it.
+		rolaworksGroupId = 446344096,
 	},
 }
 

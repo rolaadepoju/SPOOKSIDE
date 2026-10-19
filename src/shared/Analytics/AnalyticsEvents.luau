@@ -63,6 +63,7 @@ local EVENTS: { [string]: Contract } = {
 	-- Launch store (Platform/Handlers/StoreHandlers): a Coin purchase or crate opening, once per grant.
 	store_purchase = {
 		fields = { userId = "number", kind = "string", id = "string", coins = "number" },
+		optional = { balance = "number" }, -- Coins after the spend (Roblox economy endingBalance)
 	},
 	store_mastery_claimed = {
 		fields = { userId = "number", monster = "string", candle = "number", items = "number" },
@@ -97,7 +98,7 @@ local EVENTS: { [string]: Contract } = {
 			matchType = "string",
 			joinInProgress = "boolean",
 		},
-		optional = { partySize = "number", platform = "string" },
+		optional = { partySize = "number", platform = "string", mode = "string" },
 	},
 	match_abandoned = {
 		fields = { matchId = "string", userId = "number", matchType = "string", phase = "string" },
@@ -169,7 +170,7 @@ local EVENTS: { [string]: Contract } = {
 			coins = "number",
 			economyVersion = "string",
 		},
-		optional = { passXp = "number", key = "string" },
+		optional = { passXp = "number", key = "string", balance = "number" },
 	},
 	economy_spent = {
 		fields = {
@@ -179,6 +180,7 @@ local EVENTS: { [string]: Contract } = {
 			itemId = "string",
 			economyVersion = "string",
 		},
+		optional = { balance = "number" }, -- Coins after the spend
 	},
 	level_up = { fields = { userId = "number", fromLevel = "number", toLevel = "number" } },
 	mastery_level_up = {

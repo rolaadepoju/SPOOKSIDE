@@ -10,6 +10,7 @@
 --   ranked:<MatchId>:rp         the Ranked rating (key name kept from the RP model)
 
 local Shared = script.Parent.Parent
+local MembershipBonus = require(Shared.Entitlements.MembershipBonus)
 local Eligibility = require(Shared.Match.Eligibility)
 local MatchResult = require(Shared.Match.MatchResult)
 local MatchRewards = require(Shared.Match.MatchRewards)
@@ -62,6 +63,9 @@ export type Summary = {
 	-- The first-of-the-day bonuses this match paid (Meta/FirstOfDay; nil when none). Their XP is
 	-- in `levels` and `account`; `rewards` stays the match formula's own breakdown.
 	firstOfDay: { FirstOfDay.Bonus }?,
+	-- The group (+Coins) / Premium (+Account XP) bonus paid with the base grant (nil when none).
+	-- `rewards` stays the match formula's own breakdown; this is on top of it.
+	membershipBonus: MembershipBonus.Bonus?,
 }
 
 -- What the server knows about the lobby for Ranked math: every seat's hidden rating by userId,
@@ -81,6 +85,9 @@ export type Options = {
 	modifiers: Modifiers?,
 	masteryTrack: ((monsterId: string) -> boolean)?,
 	firstOfDay: boolean?,
+	-- The group/Premium facts the match server verified fresh for this player before settling
+	-- (Entitlements/MembershipBonus); nil pays no membership bonus.
+	membership: MembershipBonus.Membership?,
 }
 
 local MatchSettlement = {}
@@ -215,11 +222,21 @@ function MatchSettlement.settle(
 		rewards.masteryXp = 0
 		rewards.passXp = 0
 	end
+	-- Membership bonus: computed once from the round's own eligible XP and Coins and paid inside
+	-- the base grant, so the base key makes it exactly-once (never multiplied again on a retry).
+	local baseXp = if grants.xp then rewards.xp else 0
+	local baseCoins = if grants.coins then rewards.coins else 0
+	local bonus = MembershipBonus.compute(
+		grants,
+		{ xp = baseXp, coins = baseCoins },
+		options and options.membership
+	)
 	-- Base grant first: it is the idempotency anchor for the stats and history written with it.
 	RewardLedger.grant(profile, keys.base, "match", {
-		xp = if grants.xp then rewards.xp else 0,
-		coins = if grants.coins then rewards.coins else 0,
+		xp = baseXp + (if bonus then bonus.xp else 0),
+		coins = baseCoins + (if bonus then bonus.coins else 0),
 	}, now)
+	summary.membershipBonus = bonus
 	summary.statsWritten = StatsRecorder.record(profile, result, userId, nil, grants)
 	-- Finished Beginner matches (onboarding phase and graduation telemetry read the count). Behind
 	-- the base grant, so a replayed settlement never counts twice.

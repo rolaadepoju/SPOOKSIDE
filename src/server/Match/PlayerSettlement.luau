@@ -27,6 +27,7 @@ local Eligibility = require(Shared.Match.Eligibility)
 local MatchResult = require(Shared.Match.MatchResult)
 local ProgressionPolicy = require(Shared.Meta.ProgressionPolicy)
 local MatchSettlement = require(Shared.Profile.MatchSettlement)
+local MembershipBonus = require(Shared.Entitlements.MembershipBonus)
 local BattlePass = require(Shared.Seasons.BattlePass)
 local Profile = script.Parent.Parent.Profile
 local ProfileService = require(Profile.ProfileService)
@@ -54,6 +55,8 @@ export type Request = {
 	pass: BattlePass.Pass?,
 	modifiers: MatchSettlement.Modifiers?,
 	firstOfDay: boolean?, -- pay the first-of-the-day bonuses (flag `firstOfDayBonus`)
+	-- Group/Premium facts verified fresh by the match server before settling (nil: no bonus).
+	membership: MembershipBonus.Membership?,
 }
 
 export type After = (
@@ -76,6 +79,7 @@ type Pending = {
 	player: Eligibility.PlayerContext,
 	ranked: MatchSettlement.RankedContext?,
 	modifiers: MatchSettlement.Modifiers?,
+	membership: MembershipBonus.Membership?,
 	since: number,
 	attempts: number,
 	nextAt: number,
@@ -134,7 +138,8 @@ local function deliver(settler: Settler, pending: Pending): (boolean, string)
 		pending.player,
 		pending.ranked,
 		settler.deps.now(),
-		pending.modifiers
+		pending.modifiers,
+		pending.membership
 	)
 	if not ok then
 		return false, "error: " .. tostring(sent)
@@ -187,6 +192,7 @@ function PlayerSettlement.settle(settler: Settler, request: Request): Outcome
 		player = player,
 		ranked = request.ranked,
 		modifiers = request.modifiers,
+		membership = request.membership,
 		since = deps.now(),
 		attempts = 0,
 		nextAt = 0,
@@ -200,15 +206,13 @@ function PlayerSettlement.settle(settler: Settler, request: Request): Outcome
 		routed.detail = tostring(state) .. ":" .. routed.detail
 		return routed
 	end
-	local summary = MatchSettlement.settle(
-		profile,
-		result,
-		userId,
-		player,
-		request.ranked,
-		deps.now(),
-		{ pass = request.pass, modifiers = request.modifiers, firstOfDay = request.firstOfDay }
-	)
+	local summary =
+		MatchSettlement.settle(profile, result, userId, player, request.ranked, deps.now(), {
+			pass = request.pass,
+			modifiers = request.modifiers,
+			firstOfDay = request.firstOfDay,
+			membership = request.membership,
+		})
 	local after = deps.after
 	if after then
 		local ok, err = pcall(function(): any

@@ -13,6 +13,13 @@ local LaunchStore = require(Shared.Meta.LaunchStore)
 local ProfileMigrations = require(Shared.Profile.ProfileMigrations)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 
+-- The odds snapshot the shop would show right now (the server refuses OPEN without it).
+local function crateOdds(hub: any, userId: number?): string?
+	local answer = hub.request(userId or 1, "store.catalog", {})
+	local odds = answer.ok and answer.data.crate and answer.data.crate.odds
+	return if odds then odds.snapshot else nil
+end
+
 -- The crate's mechanics roll from finished art (Fakes.finishedLaunchCatalog); the shipped catalog's
 -- own crate content is pinned by "only finished art can come out of a crate" below.
 local CATALOG = Fakes.finishedLaunchCatalog()
@@ -299,17 +306,19 @@ return {
 	["store.openCrate: flag OFF refuses, flag ON opens and acknowledges after the save"] = function()
 		local off = platform(1000, { flagOn = false })
 		Expect.equal(
-			off.request(1, "store.openCrate", { requestId = "o1" }).code,
+			off.request(1, "store.openCrate", { requestId = "o1", oddsSnapshot = crateOdds(off) }).code,
 			"FEATURE_DISABLED"
 		)
 		local hub, p = platform(1000)
-		local result = hub.request(1, "store.openCrate", { requestId = "o1" })
+		local result =
+			hub.request(1, "store.openCrate", { requestId = "o1", oddsSnapshot = crateOdds(hub) })
 		Expect.truthy(result.ok, tostring(result.code))
 		Expect.equal(result.data.spent, 300)
 		Expect.equal(p.Wallet.Coins, 700)
 		Expect.truthy(hub.ctx.profiles.commits >= 1)
 		Expect.equal(hub.ctx.analytics.count("store_purchase"), 1)
-		local replay = hub.request(1, "store.openCrate", { requestId = "o1" })
+		local replay =
+			hub.request(1, "store.openCrate", { requestId = "o1", oddsSnapshot = crateOdds(hub) })
 		Expect.truthy(replay.ok)
 		Expect.equal(replay.data.replay, true)
 		Expect.equal(p.Wallet.Coins, 700)
@@ -323,7 +332,8 @@ return {
 	["a restricted player gets RANDOM_ITEMS_RESTRICTED, is charged nothing and is pointed to direct purchase"] = function()
 		local policy = Fakes.policy({ [1] = true })
 		local hub, p = platform(1000, { policy = policy })
-		local result = hub.request(1, "store.openCrate", { requestId = "o1" })
+		local result =
+			hub.request(1, "store.openCrate", { requestId = "o1", oddsSnapshot = crateOdds(hub) })
 		Expect.falsy(result.ok)
 		Expect.equal(result.code, "RANDOM_ITEMS_RESTRICTED")
 		Expect.truthy(result.data.useDirectPurchase)
@@ -348,7 +358,8 @@ return {
 		local policy = Fakes.policy()
 		policy.down = true
 		local hub, p = platform(1000, { policy = policy })
-		local result = hub.request(1, "store.openCrate", { requestId = "o1" })
+		local result =
+			hub.request(1, "store.openCrate", { requestId = "o1", oddsSnapshot = crateOdds(hub) })
 		Expect.equal(result.code, "RANDOM_ITEMS_RESTRICTED")
 		Expect.equal(p.Wallet.Coins, 1000)
 	end,
@@ -372,31 +383,54 @@ return {
 		for _, item in Crate.pools(Crate.factsFrom(p), CATALOG) do
 			p.Inventory.Cosmetics[item.id] = true
 		end
-		local result = hub.request(1, "store.openCrate", { requestId = "o1" })
+		local result =
+			hub.request(1, "store.openCrate", { requestId = "o1", oddsSnapshot = crateOdds(hub) })
 		Expect.equal(result.code, "CRATE_NOTHING_TO_ROLL")
 		Expect.equal(p.Wallet.Coins, 1000)
 	end,
 
-	["a roll never uses odds the player was not shown: a stale pool is refused, nothing charged"] = function()
+	["a roll never uses odds the player was not shown: a stale snapshot is refused, nothing charged"] = function()
 		local hub, p = platform(1000)
-		local shown = hub.request(1, "store.catalog", {}).data.crate.odds.pool
-		Expect.truthy(shown > 1)
+		local shown = crateOdds(hub) :: string
+		Expect.truthy(shown ~= nil)
 		-- An item leaves the pool after the odds were shown (bought directly, say).
 		local first = Crate.pools(Crate.factsFrom(p), CATALOG)[1]
 		p.Inventory.Cosmetics[first.id] = true
-		local stale = hub.request(1, "store.openCrate", { requestId = "s1", oddsPool = shown })
+		local stale = hub.request(1, "store.openCrate", { requestId = "s1", oddsSnapshot = shown })
 		Expect.equal(stale.code, "CRATE_ODDS_CHANGED")
 		Expect.equal(p.Wallet.Coins, 1000, "nothing charged")
+		-- No snapshot at all is refused too.
+		local blind = hub.request(1, "store.openCrate", { requestId = "s0" })
+		Expect.equal(blind.code, "CRATE_ODDS_CHANGED")
+		Expect.equal(p.Wallet.Coins, 1000, "nothing charged")
 		-- The re-shown odds open normally.
-		local fresh = hub.request(1, "store.catalog", {}).data.crate.odds.pool
-		Expect.equal(fresh, shown - 1)
-		local ok = hub.request(1, "store.openCrate", { requestId = "s2", oddsPool = fresh })
+		local fresh = crateOdds(hub) :: string
+		Expect.truthy(fresh ~= shown)
+		local ok = hub.request(1, "store.openCrate", { requestId = "s2", oddsSnapshot = fresh })
 		Expect.truthy(ok.ok, tostring(ok.code))
 		Expect.equal(p.Wallet.Coins, 1000 - Crate.PRICE_COINS)
-		-- A bad pool value is refused by the intent schema.
-		local bad = hub.request(1, "store.openCrate", { requestId = "s3", oddsPool = -1 })
+		-- A malformed snapshot is refused by the intent schema.
+		local bad =
+			hub.request(1, "store.openCrate", { requestId = "s3", oddsSnapshot = "no spaces!" })
 		Expect.falsy(bad.ok)
 		Expect.equal(p.Wallet.Coins, 1000 - Crate.PRICE_COINS)
+	end,
+
+	["an equal-size pool with different items changes the snapshot"] = function()
+		local entriesA = {
+			{ id = "a", probability = 0.5, bps = 5000 },
+			{ id = "b", probability = 0.5, bps = 5000 },
+		}
+		local entriesB = {
+			{ id = "a", probability = 0.5, bps = 5000 },
+			{ id = "c", probability = 0.5, bps = 5000 },
+		}
+		local snapA = Crate.snapshotOf(1, 300, "preferUnowned", entriesA)
+		local snapB = Crate.snapshotOf(1, 300, "preferUnowned", entriesB)
+		Expect.truthy(snapA ~= snapB, "same size, different items")
+		Expect.equal(snapA, Crate.snapshotOf(1, 300, "preferUnowned", { entriesA[2], entriesA[1] }))
+		Expect.truthy(snapA ~= Crate.snapshotOf(2, 300, "preferUnowned", entriesA), "manifest")
+		Expect.truthy(snapA ~= Crate.snapshotOf(1, 301, "preferUnowned", entriesA), "price")
 	end,
 
 	["only finished art can come out of a crate (the shipped catalog)"] = function()

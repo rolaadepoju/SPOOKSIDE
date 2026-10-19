@@ -58,6 +58,8 @@ local CosmeticLook = require(Shared.Meta.CosmeticLook)
 local MapCatalog = require(Shared.Catalog.MapCatalog)
 local ControlSettings = require(Shared.Input.ControlSettings)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
+local MembershipBonus = require(Shared.Entitlements.MembershipBonus)
+local ProgressionPolicy = require(Shared.Meta.ProgressionPolicy)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local EventCatalog = require(Shared.LiveOps.EventCatalog)
 local RewardModifiers = require(Shared.LiveOps.RewardModifiers)
@@ -87,6 +89,7 @@ local AnalyticsService = require(Server.Analytics.AnalyticsService)
 local PlayerSettlement = require(Server.Match.PlayerSettlement)
 local PlayerData = require(Server.PlayerData)
 local MatchAdmission = require(Server.Platform.MatchAdmission)
+local MembershipService = require(Server.Platform.MembershipService)
 local PlaceDirectory = require(Server.Platform.PlaceDirectory)
 local PostMatch = require(Server.Platform.PostMatch)
 local RoundGate = require(Server.Platform.RoundGate)
@@ -729,6 +732,30 @@ local function retryRelays(result: MatchResult.Result)
 	end)
 end
 
+-- The group/Premium facts for one player, read fresh on the server BEFORE the synchronous
+-- settlement mutation (Entitlements/MembershipBonus). A failed lookup counts as "not a member"
+-- for this round only: no bonus is ever guessed, and nothing is saved.
+local function membershipFor(userId: number): MembershipBonus.Membership?
+	local server = PlatformSystem.server()
+	if not server or not FeatureFlags.enabled(live().flags, "membershipBonus") then
+		return nil
+	end
+	local premium = false
+	local okPremium, premiumFacts = MembershipService.premium(server.membership, userId)
+	if okPremium and premiumFacts then
+		premium = premiumFacts.premium
+	end
+	local groupMember = false
+	local groupId = live().settings.group.rolaworksGroupId
+	if groupId ~= 0 then
+		local okGroup, groupFacts = MembershipService.group(server.membership, userId, groupId)
+		if okGroup and groupFacts then
+			groupMember = groupFacts.member
+		end
+	end
+	return { groupMember = groupMember, premium = premium }
+end
+
 -- Every entry, on its own thread: profiles load in parallel (absent players' stores included),
 -- then each player is settled locally or relayed to the server that owns them.
 local function settleAll(result: MatchResult.Result, wallNow: number)
@@ -751,6 +778,10 @@ local function settleAll(result: MatchResult.Result, wallNow: number)
 		RewardModifiers.forMatch(live(), EventCatalog.EVENTS, result.matchType, wallNow)
 	local firstOfDay = FeatureFlags.enabled(live().flags, "firstOfDayBonus")
 	eachParallel(entries, function(entry)
+		-- Resolved here (this thread may yield), never inside the profile mutation.
+		local membership = if ProgressionPolicy.isProgressionEligible(result.matchType)
+			then membershipFor(entry.userId)
+			else nil
 		local outcome = PlayerSettlement.settle(settler, {
 			result = result,
 			userId = entry.userId,
@@ -758,6 +789,7 @@ local function settleAll(result: MatchResult.Result, wallNow: number)
 			pass = pass,
 			modifiers = modifiers,
 			firstOfDay = firstOfDay,
+			membership = membership,
 		})
 		report(result, outcome)
 	end)

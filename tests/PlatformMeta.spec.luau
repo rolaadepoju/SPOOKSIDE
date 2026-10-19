@@ -130,8 +130,9 @@ return {
 		end
 	end,
 
-	["Group: unconfigured id is a clean unavailable result with no lookup"] = function()
-		local hub = Fakes.platform({ flags = REWARDS_ON })
+	["Group: an operator-cleared id (0) is a clean unavailable result with no lookup"] = function()
+		local hub =
+			Fakes.platform({ flags = REWARDS_ON, settings = { ["group.rolaworksGroupId"] = 0 } })
 		hub.join(1)
 		hub.ctx.groups.ranks[1] = 5
 		local result = hub.request(1, "reward.group", { rewardId = "founding" })
