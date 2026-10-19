@@ -7,6 +7,8 @@
 
 export type Intent =
 	"party.invite"
+	| "social.friends"
+	| "social.joinFriend"
 	| "party.accept"
 	| "party.decline"
 	| "party.leave"
@@ -71,6 +73,9 @@ type Field = {
 
 local SCHEMAS: { [string]: { [string]: Field } } = {
 	["party.invite"] = { targetUserId = { kind = "userId" } },
+	-- Join Friend: the client names a friend, never a place, server or code.
+	["social.friends"] = {},
+	["social.joinFriend"] = { friendUserId = { kind = "userId" } },
 	["party.accept"] = { partyId = { kind = "id", max = 96 } },
 	["party.decline"] = { partyId = { kind = "id", max = 96 } },
 	["party.leave"] = {},

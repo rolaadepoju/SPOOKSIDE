@@ -197,6 +197,9 @@ export type Context = {
 		matches: KVStore, -- directory of reserved Match servers (all match types)
 		reconnect: KVStore,
 		parties: KVStore,
+		-- Which Hub server each player is on (Platform/HubPresence, Join Friend). Optional so
+		-- older harnesses keep working; absent = nobody is joinable.
+		presence: KVStore?,
 	},
 	teleport: TeleportPort,
 	reservations: ReservationPort,

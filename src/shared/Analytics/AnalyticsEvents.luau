@@ -100,6 +100,8 @@ local EVENTS: { [string]: Contract } = {
 		},
 		optional = { partySize = "number", platform = "string", mode = "string" },
 	},
+	-- Join Friend (Platform/Handlers/SocialHandlers): a teleport to a friend's Hub started.
+	friend_join = { fields = { userId = "number" } },
 	match_abandoned = {
 		fields = { matchId = "string", userId = "number", matchType = "string", phase = "string" },
 	},

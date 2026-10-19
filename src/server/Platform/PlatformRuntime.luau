@@ -28,6 +28,7 @@ local StagingPublisher = require(script.Parent.StagingPublisher)
 local RateLimiter = require(script.Parent.RateLimiter)
 local MembershipService = require(script.Parent.MembershipService)
 local TeleportCoordinator = require(script.Parent.TeleportCoordinator)
+local HubPresence = require(script.Parent.HubPresence)
 
 type Server = PlatformServer.Server
 
@@ -262,6 +263,8 @@ function PlatformRuntime.tick(server: Server)
 	local ctx = server.ctx
 	TeleportCoordinator.tick(server.coordinator)
 	PlatformRuntime.matchHeartbeat(server)
+	-- Join Friend: this Hub's present players in the presence registry (throttled per player).
+	HubPresence.publish(ctx, server.role)
 	for userId, code in table.clone(server.refused) do
 		if ctx.players.isHere(userId) then
 			sendHome(server, userId, code)

@@ -153,6 +153,7 @@ function RobloxStores.all(): any
 		matches = RobloxStores.hashMap("spk.v1.matches"),
 		reconnect = RobloxStores.hashMap("spk.v1.reconnect"),
 		parties = RobloxStores.hashMap("spk.v1.parties"),
+		presence = RobloxStores.hashMap("spk.v1.presence"),
 	}
 end
 

@@ -74,6 +74,7 @@ local CUSTOM: { [string]: { fields: { string }?, value: string? } } = {
 	queue_left = { fields = { "queue", "reason" }, value = "waitSeconds" },
 	match_joined = { fields = { "matchType", "mode" } },
 	match_abandoned = { fields = { "matchType", "phase" } },
+	friend_join = {},
 	player_match_result = { fields = { "monster", "participation" } },
 	match_rewards = { fields = { "matchType", "participation" }, value = "xp" },
 	reconnect_attempt = { fields = { "matchType" } },

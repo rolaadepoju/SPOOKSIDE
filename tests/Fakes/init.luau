@@ -127,6 +127,7 @@ function Fakes.stores(clock: FakeClock)
 		matches = Fakes.store(clock),
 		reconnect = Fakes.store(clock),
 		parties = Fakes.store(clock),
+		presence = Fakes.store(clock),
 	}
 end
 
@@ -647,6 +648,7 @@ function Fakes.platform(options: { [string]: any }?)
 		require(Platform.Handlers.RosterHandlers).routes(),
 		require(Platform.Handlers.StoreHandlers).routes(),
 		require(Platform.Handlers.CustomHandlers).routes(),
+		require(Platform.Handlers.SocialHandlers).routes(),
 	})
 	-- A Hub hosts its own public Casual rotation (pass `casualHost = false` for a Hub without one).
 	-- THE YARD (Beginner role) hosts the same rounds only when a spec asks (`yardHost = true`, with
