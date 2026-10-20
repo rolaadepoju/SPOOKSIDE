@@ -36,6 +36,19 @@ Deployed PRIVATELY to all five DEV and all five production places as **`lc-2026-
 | Crate family | UPLOADED, PLAYED IN STUDIO, NOT DEPLOYED | Curio Trunk, Monster Trunk, Paper & Ink Parcel, Seasonal Parcel: Blender models, 20 RolaWorks meshes in `CrateKit`, each crate's own latch and lid measured in Studio Play (`docs/design/CRATE_FAMILY.md`); peel band floor fix. The Shop still sells one crate (wardrobe trunk), so nothing is player-visible until the CRATES tab passes `crateType` |
 | Still open | — | 3 remaining badges (next free window); crate family (3-4 crate models in Blender); per-item crate reveals; expanded shop scenery, Game Pass shelf and inventory; original-four presentation clips + premium skin / clip uploads; Battle Pass premium art (16 rows); phone/gamepad hardware; four-account Ranked |
 
+## Session 2026-10-20 (d): deployed candidate lc-2026-10-20.5
+
+Candidate **`lc-2026-10-20.5` = `fe3bbd1d`**: all ten places published from the built files, every confirmation Private; both universes `privacyType = Private`, `isActive = false` afterwards. Real Roblox Player smoke on the production start place: Hub and Rewards load, the Level 5 card reads "Next: Level 7: +50 Coins". Evidence and checks: `docs/testing/evidence/deploy/DEPLOY_2026-10-20.md`.
+
+| Item | State | Evidence / next |
+|---|---|---|
+| Mastery ladder | candles 1-9 FINISHED for all ten monsters | inkwork + ability VFX (code recipes), 40 clips uploaded and wired (`Catalog/MasteryArt`, static rule 24); clips load in the published DEV Hub; candle 10 (MASTERED skin + pose) has no art |
+| Pumpkin skins | Inkwell + Patchwork LIVE (400 Coins), Tallow IN_PROGRESS (rework worker) | viewer's-own rule (DECISION_LOG); templates from `tools/roblox/build-pumpkin-skin-templates.mjs` (CI --check); first build used Decal ids and rendered blank, fixed to Image ids before production |
+| Hub first-visit pointer | DEPLOYED | profile v8 (additive); not seen yet (this account graduated before v8) |
+| Hub WATCH / public spectating | DEPLOYED | needs a 2-client run |
+| Daily featured pick | FIXED | cycles over buyable candidates (no repeat on consecutive days) |
+| Owner actions | — | rename the bundle product "Candlelight Patron Bundle" → "Candlelight Collection" in Creator Hub (the form ignored scripted input); badges 6-8 after 2026-10-21 00:00 GMT (free only) |
+
 ## Session 2026-10-20 (c): deployed candidate lc-2026-10-20.4, gap-ledger batch
 
 Candidate **`lc-2026-10-20.4` = `a241e11a`**: all five DEV and all five production places published from the built files, every confirmation Private; `develop.roblox.com/v1/universes` both `privacyType = Private`, `isActive = false`. Real Roblox Player smoke on the production start place: Hub, Rewards and Shop load (`docs/testing/evidence/deploy/PROD_Player_*_lc-2026-10-20.4.jpg`). After the tag: `18e507ac` (level card milestone fix, not deployed).
