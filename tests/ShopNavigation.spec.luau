@@ -142,7 +142,8 @@ return {
 		Expect.truthy(#view.cosmetics.flair > 0)
 		for _, shelf in { view.cosmetics.tags, view.cosmetics.flair } do
 			for _, entry in shelf do
-				Expect.truthy(entry.identity, entry.id)
+				-- a pumpkin skin shares the flair shelf (it is not a profile identity item)
+				Expect.truthy(entry.identity or entry.kind == "pumpkinSkin", entry.id)
 				Expect.equal(entry.art, "FINAL", entry.id)
 				-- Never an earned title nobody holds: it is for sale here or already owned.
 				Expect.truthy(entry.sale == "coins" or entry.owned, entry.id)
@@ -154,7 +155,10 @@ return {
 			Expect.truthy(entry.kind == "title" or entry.kind == "nameplate", entry.id)
 		end
 		for _, entry in view.cosmetics.flair do
-			Expect.truthy(entry.kind == "banner" or entry.kind == "badge", entry.id)
+			Expect.truthy(
+				entry.kind == "banner" or entry.kind == "badge" or entry.kind == "pumpkinSkin",
+				entry.id
+			)
 		end
 		-- A ranked / level / event title the player does not hold is not on a shelf.
 		Expect.equal(ShopCosmeticsView.find(view.cosmetics, "title_ranked_gold"), nil)

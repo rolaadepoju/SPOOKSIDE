@@ -1356,7 +1356,14 @@ local function seed(): Definition
 	-- and assemble ObjectiveArt.<previewRef>; the runtime falls back to the default pumpkin until then,
 	-- and the shop shelves nothing that is not FINAL. When the template exists in the art container,
 	-- flip art to FINAL (the previewRef is the template name, never an asset id).
-	local function pumpkinSkin(id: string, display: string, template: string)
+	-- `art`: FINAL once the template's Images are uploaded (assets/objective/pumpkin_skin_images.json,
+	-- templates built by tools/roblox/build-pumpkin-skin-templates.mjs).
+	local function pumpkinSkin(
+		id: string,
+		display: string,
+		template: string,
+		art: "IN_PROGRESS" | "FINAL"
+	)
 		add({
 			id = id,
 			kind = "pumpkinSkin",
@@ -1366,13 +1373,13 @@ local function seed(): Definition
 			acquisition = { "COINS" },
 			coins = coinsFor("pumpkinSkin"),
 			crateEligible = false,
-			art = "IN_PROGRESS",
+			art = art,
 			previewRef = template,
 		})
 	end
-	pumpkinSkin("pumpkin_skin_tallow", "Tallow Pumpkin", "PumpkinSkin_Tallow")
-	pumpkinSkin("pumpkin_skin_inkwell", "Inkwell Pumpkin", "PumpkinSkin_Inkwell")
-	pumpkinSkin("pumpkin_skin_patchwork", "Patchwork Pumpkin", "PumpkinSkin_Patchwork")
+	pumpkinSkin("pumpkin_skin_tallow", "Tallow Pumpkin", "PumpkinSkin_Tallow", "IN_PROGRESS") -- held for a rework
+	pumpkinSkin("pumpkin_skin_inkwell", "Inkwell Pumpkin", "PumpkinSkin_Inkwell", "FINAL")
+	pumpkinSkin("pumpkin_skin_patchwork", "Patchwork Pumpkin", "PumpkinSkin_Patchwork", "FINAL")
 
 	return { monsters = monsters, items = items }
 end

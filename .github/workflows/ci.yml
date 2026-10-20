@@ -43,6 +43,9 @@ jobs:
       - name: Monster Mastery clip manifest
         run: node tools/roblox/build-mastery-clips-manifest.mjs --check
 
+      - name: Pumpkin skin templates
+        run: node tools/roblox/build-pumpkin-skin-templates.mjs --check
+
       - name: Feedback relay tests and secret scans
         run: node --test tools/feedback-relay/relay.test.mjs
 

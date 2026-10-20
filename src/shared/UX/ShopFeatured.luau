@@ -3,9 +3,11 @@
 -- Presentation only: the server still checks every price and ownership on the purchase intents.
 --
 -- The caller lists the real, sellable-in-this-place candidates in a FIXED order (Coin monsters,
--- then the buyable cosmetics, then one Coin pack) and says which the player owns. The pick starts
--- at `day mod #candidates` (UTC day number) and walks forward to the first candidate that is not
--- owned and can be bought. The same day gives the same pick; the next day starts one step later.
+-- then the buyable cosmetics, then one Coin pack) and says which the player owns. The cycle runs
+-- over the candidates that can be bought here (an unbuyable entry, e.g. a skin of a monster the
+-- player does not own, would otherwise make two days in a row land on the same next item): the
+-- pick starts at `day mod #buyable` (UTC day number) and walks forward to the first one not
+-- owned. The same day gives the same pick; the next day starts one step later.
 -- Owning something never reshuffles the other days, and an owned item is never featured while an
 -- unowned one exists. When nothing qualifies the pick is nil and the caller keeps its static choice.
 -- No discount, no timer and no scarcity claim exists here: the copy is "Featured today".
@@ -28,15 +30,20 @@ end
 
 -- The index into `candidates` to feature on `day`, or nil when nothing qualifies.
 function ShopFeatured.pick(candidates: { Candidate }, day: number): number?
-	local count = #candidates
+	local buyable: { number } = {}
+	for index, candidate in candidates do
+		if candidate.purchasable then
+			table.insert(buyable, index)
+		end
+	end
+	local count = #buyable
 	if count == 0 then
 		return nil
 	end
 	local start = math.floor(day) % count
 	for step = 0, count - 1 do
-		local index = (start + step) % count + 1
-		local candidate = candidates[index]
-		if candidate.purchasable and not candidate.owned then
+		local index = buyable[(start + step) % count + 1]
+		if not candidates[index].owned then
 			return index
 		end
 	end

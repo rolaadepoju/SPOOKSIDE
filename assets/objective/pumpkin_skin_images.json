@@ -1,0 +1,7 @@
+{
+	"note": "RolaWorks Images uploaded 2026-10-20 (Creator Hub, group 446344096) from art/textures/objective/SPK_PumpkinSkin_<Name>_*.png. Tallow is not uploaded: its art is held back for a rework.",
+	"skins": {
+		"PumpkinSkin_Inkwell": { "color": 85427096217193, "roughness": 91959662205402, "emissiveMask": 122334479817956 },
+		"PumpkinSkin_Patchwork": { "color": 126773402300865, "roughness": 84329029613648, "emissiveMask": 108708018186741 }
+	}
+}

@@ -19,12 +19,24 @@ local PumpkinSkins = require(Shared.Pumpkin.PumpkinSkins)
 local ShopCosmeticsView = require(Shared.UX.ShopCosmeticsView)
 
 local SKINS = {
-	{ id = "pumpkin_skin_tallow", name = "Tallow Pumpkin", template = "PumpkinSkin_Tallow" },
-	{ id = "pumpkin_skin_inkwell", name = "Inkwell Pumpkin", template = "PumpkinSkin_Inkwell" },
+	-- Inkwell and Patchwork: Images uploaded under RolaWorks 2026-10-20 (FINAL). Tallow: held back.
+	{
+		id = "pumpkin_skin_tallow",
+		name = "Tallow Pumpkin",
+		template = "PumpkinSkin_Tallow",
+		art = "IN_PROGRESS",
+	},
+	{
+		id = "pumpkin_skin_inkwell",
+		name = "Inkwell Pumpkin",
+		template = "PumpkinSkin_Inkwell",
+		art = "FINAL",
+	},
 	{
 		id = "pumpkin_skin_patchwork",
 		name = "Patchwork Pumpkin",
 		template = "PumpkinSkin_Patchwork",
+		art = "FINAL",
 	},
 }
 
@@ -40,6 +52,19 @@ local function finishedCatalog(): LaunchCatalog.Catalog
 end
 
 local FINISHED = finishedCatalog()
+
+-- The shipped catalog with every pumpkin skin taken back to IN_PROGRESS (the unfinished-art rules).
+local function unfinishedCatalog(): LaunchCatalog.Catalog
+	local def = LaunchCatalog.seed()
+	for _, item in def.items do
+		if item.kind == "pumpkinSkin" then
+			item.art = "IN_PROGRESS"
+		end
+	end
+	return LaunchCatalog.new(def)
+end
+
+local UNFINISHED = unfinishedCatalog()
 
 local function profileWith(coins: number, owned: { string }): any
 	local profile: any = ProfileSchema.default()
@@ -65,7 +90,7 @@ return {
 		Expect.equal(PumpkinSkins.ATTR, "SS_PumpkinSkin")
 	end,
 
-	["three Coin pumpkin skins ship: universal, Coin-only, never rolled, art IN_PROGRESS"] = function()
+	["three Coin pumpkin skins ship: universal, Coin-only, never rolled, art as uploaded"] = function()
 		local seen: { [string]: boolean } = {}
 		for _, skin in SKINS do
 			local item = LaunchCatalog.get(LaunchCatalog.DEFAULT, skin.id)
@@ -78,8 +103,7 @@ return {
 			Expect.deepEqual(row.acquisition, { "COINS" }, skin.id)
 			Expect.equal(row.crateEligible, false, skin.id)
 			Expect.equal(row.robux, nil, skin.id)
-			-- Authored in Blender, waiting for the lead's upload: not final, so nothing sells.
-			Expect.equal(row.art, "IN_PROGRESS", skin.id)
+			Expect.equal(row.art, skin.art, skin.id)
 			Expect.equal(row.previewRef, skin.template, skin.id)
 			Expect.truthy(PumpkinSkins.isTemplateName(row.previewRef), skin.id)
 			Expect.falsy(string.find(row.previewRef :: string, "%d%d%d%d%d"), "no asset id")
@@ -137,14 +161,14 @@ return {
 
 	["unfinished art sells nothing, shelves nothing and publishes nothing"] = function()
 		for _, skin in SKINS do
-			local item = LaunchCatalog.get(LaunchCatalog.DEFAULT, skin.id) :: LaunchCatalog.Item
+			local item = LaunchCatalog.get(UNFINISHED, skin.id) :: LaunchCatalog.Item
 			Expect.falsy(CosmeticReadiness.isFinished(item), skin.id)
 			Expect.equal(LaunchStore.coinPrice(item), nil, skin.id)
 		end
 		local profile = profileWith(5000, { "pumpkin_skin_tallow" })
 		profile.Store.ProfileEquipped.pumpkinSkin = "pumpkin_skin_tallow"
-		Expect.equal(IdentityFlair.pumpkinSkin(profile, LaunchCatalog.DEFAULT), nil)
-		local view = ShopCosmeticsView.build(LaunchStore.view(profile, LaunchCatalog.DEFAULT))
+		Expect.equal(IdentityFlair.pumpkinSkin(profile, UNFINISHED), nil)
+		local view = ShopCosmeticsView.build(LaunchStore.view(profile, UNFINISHED))
 		for _, entry in view.flair do
 			Expect.falsy(entry.kind == "pumpkinSkin", "no unfinished skin on the flair shelf")
 		end
