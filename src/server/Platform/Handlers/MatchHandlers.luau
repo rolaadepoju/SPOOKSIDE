@@ -303,6 +303,27 @@ function MatchHandlers.routes(): { [string]: any }
 				return result
 			end,
 		},
+		["casual.watch"] = {
+			bucket = "queue",
+			roles = { "Hub" },
+			-- WATCH: look at this Hub's live round from the plaza. No payload; the host re-derives
+			-- every fact (live round, the viewer's own state) and never seats the viewer.
+			handler = function(server: Server, userId: number)
+				local host, refusal = casualHost(server)
+				if not host then
+					return refusal :: ErrorCodes.Result
+				end
+				local watch = host.watch
+				if not watch then
+					return ErrorCodes.fail("NOT_AVAILABLE_HERE")
+				end
+				local busy = anyBusy(server, { userId })
+				if busy then
+					return busy
+				end
+				return watch(userId)
+			end,
+		},
 		["ranked.queue"] = {
 			bucket = "queue",
 			roles = { "Hub" },

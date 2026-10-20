@@ -46,7 +46,8 @@ function GateTicket.new(
 	parent: Instance,
 	stubFraction: number,
 	onPress: () -> (),
-	onLeave: (() -> ())?
+	onLeave: (() -> ())?,
+	onWatch: (() -> ())?
 ): Ticket
 	local shape = Shapes.new({
 		kind = "gateTicket",
@@ -205,6 +206,26 @@ function GateTicket.new(
 	leaveChip.holder.ZIndex = 9
 	leaveChip.button.ZIndex = 10
 	leaveChip.holder.Visible = false
+	-- WATCH shares the Leave chip's place: the server offers it only while nothing else needs it
+	-- (a live round this player is not in), so the two never show together.
+	local watchChip = Controls.button({
+		parent = holder,
+		text = "Watch",
+		style = "quiet",
+		small = true,
+		size = UDim2.new(0, 132, 0.24, 0),
+		position = UDim2.new(1 - stubFraction, -16, 0.84, 0),
+		anchor = Vector2.new(1, 0.5),
+		name = "Watch",
+		onClick = function()
+			if onWatch then
+				onWatch()
+			end
+		end,
+	})
+	watchChip.holder.ZIndex = 9
+	watchChip.button.ZIndex = 10
+	watchChip.holder.Visible = false
 
 	local stub = Instance.new("Frame")
 	stub.Name = "Stub"
@@ -281,7 +302,12 @@ function GateTicket.new(
 		if ticket.leave then
 			leaveChip.setText(ticket.leave)
 		end
-		status.Size = UDim2.new(1, if leaving then -168 else -20, 1, 0)
+		local watching = ticket.watch ~= nil and onWatch ~= nil
+		watchChip.holder.Visible = watching
+		if ticket.watch then
+			watchChip.setText(ticket.watch)
+		end
+		status.Size = UDim2.new(1, if leaving or watching then -168 else -20, 1, 0)
 		dot.BackgroundColor3 = DOTS[ticket.dot]
 		stubText.Text = string.upper(ticket.stub)
 		check.Visible = ticket.check

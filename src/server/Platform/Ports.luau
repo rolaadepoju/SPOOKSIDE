@@ -161,6 +161,9 @@ export type CasualHost = {
 	playNext: (userId: number) -> { ok: boolean, code: string?, data: any? },
 	returnToSocial: (userId: number) -> { ok: boolean, code: string?, data: any? },
 	view: (userId: number) -> { [string]: any },
+	-- Watch this server's live round from the social space (Hub only; nil elsewhere). No seat, no
+	-- score, no reward: Shared/Match/HubSpectating.
+	watch: ((userId: number) -> { ok: boolean, code: string?, data: any? })?,
 }
 
 -- The player's character on THIS server (Characters/CharacterService in Roblox). Presentation of

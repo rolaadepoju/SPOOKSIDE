@@ -203,8 +203,11 @@ return {
 			spectating = false,
 		})
 		Expect.equal(player.match, "hud")
+		-- A Hub watcher (Shared/Match/HubSpectating) gets the same bar, but only while social.
 		local hub = UiRoute.route({ role = "Hub", casual = "social", spectating = true })
-		Expect.equal(hub.match, "none", "the Hub never shows a spectator view")
+		Expect.equal(hub.match, "watch")
+		local enrolled = UiRoute.route({ role = "Hub", casual = "loadout", spectating = true })
+		Expect.equal(enrolled.match, "none", "an enrolled Hub player never shows a spectator view")
 	end,
 
 	["SpectatorView: buttons for touch and mouse, keys on a keyboard, shoulders on a gamepad"] = function()

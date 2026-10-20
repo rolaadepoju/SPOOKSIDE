@@ -16,6 +16,7 @@ export type Intent =
 	| "party.kick"
 	| "party.transfer"
 	| "casual.join"
+	| "casual.watch"
 	| "ranked.queue"
 	| "ranked.cancel"
 	| "ranked.playAgain"
@@ -87,6 +88,8 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 	["party.kick"] = { targetUserId = { kind = "userId" } },
 	["party.transfer"] = { targetUserId = { kind = "userId" } },
 	["casual.join"] = { modeId = { kind = "id", max = 64, optional = true } },
+	-- Watch the Hub's live round from the plaza: no payload, the server re-derives everything.
+	["casual.watch"] = {},
 	["ranked.queue"] = { modeId = { kind = "id", max = 64 } },
 	["ranked.cancel"] = {},
 	["ranked.playAgain"] = {},

@@ -127,7 +127,8 @@ One admission path serves Custom spectators and public late joiners: `Platform/M
 - **What a spectator is.** `state.spectating[userId]`: no slot, no reconnect session, not counted by `MatchAdmission.count`, skipped by staging, and never passed to `MatchService.admit`, so no roster, result, reward, score, possession, rank or progression system sees them. `MatchService` marks the player with the replicated attribute `Spectating` and makes their body unseen and non-colliding. Leaving leaves nothing behind.
 - **No remote.** The client never asks to spectate or chooses a target on the server; it follows what the server already replicates (simulation actor bodies). The only request is the existing validated `hub.return` (the Leave button).
 - **Client.** `UiRoute` routes a spectator to one view, `watch` (`Screens/Match/WatchBar`: WATCHING, the followed name, Prev / Next, Leave). `CameraPolicy` has a `spectate` mode: the shoulder rig follows `Camera/SpectateTarget`'s player with the cursor free. Cycle with Prev / Next (touch, mouse), Q / E (keyboard), LB / RB (gamepad, bound only while watching).
-- **Not yet.** Hub-hosted Casual rounds (a player waiting in the Hub) and a Hub "watch a friend" path need a Hub entry point and are separate work; roster players watching after they are eliminated are not covered.
+- **Hub-hosted Casual.** A Hub player can WATCH the Hub's own live Casual round from the plaza (ticket chip, `casual.watch`, `Shared/Match/HubSpectating`): the same Watching bar, spectate camera and `Spectating` attribute, no seat or result, the body stays in the plaza, and it ends on Leave (`hub.return`), PLAY or the round leaving Live. See HUB_HOSTED_CASUAL 6.1.
+- **Not yet.** A Social-book "Watch a friend" action (no per-player action row exists there) and roster players watching after they are eliminated are not covered.
 
 ## 8. Parties (FUTURE, shape LOCKED)
 

@@ -86,6 +86,9 @@ CurrentGame.INTENTS = table.freeze({
 	PLAY_NEXT = "casual.playAgain",
 } :: { [string]: string })
 
+-- The request the ticket's WATCH chip sends (a Hub's own live round; the server decides).
+CurrentGame.WATCH_INTENT = "casual.watch"
+
 -- Why PLAY queued for the next round instead of joining now (never a silent failure).
 CurrentGame.REASONS = table.freeze({
 	ROUND_ENDING = "ROUND_ENDING", -- the round is in its results
@@ -117,6 +120,10 @@ export type View = {
 	secondary: ActionId?, -- the second choice where there is one (leave the queue, back to town)
 	reason: string?,
 	decideBy: number?, -- postmatch: server time the automatic return to the Hub happens
+	-- Hub watching (Shared/Match/HubSpectating): the Gate Ticket may offer WATCH (a live round this
+	-- player is not in), and whether they are watching now. Absent where the host has no watching.
+	watch: boolean?,
+	watching: boolean?,
 }
 
 local IN_GAME: { [string]: boolean } = { playing = true, postmatch = true }

@@ -114,6 +114,11 @@ function UiRoute.route(facts: Facts): Route
 		return { hubChrome = false, match = view, settingsSeal = view ~= "none" }
 	end
 	local casual = facts.casual or "social"
+	if facts.spectating == true and SOCIAL_HUB[casual] then
+		-- A Hub player watching this server's live round from the plaza (Shared/Match/HubSpectating):
+		-- only the Watching bar, no Hub chrome. Never for a player the round has enrolled.
+		return { hubChrome = false, match = "watch", settingsSeal = true }
+	end
 	if SOCIAL_HUB[casual] then
 		return { hubChrome = true, match = "none", settingsSeal = false }
 	end

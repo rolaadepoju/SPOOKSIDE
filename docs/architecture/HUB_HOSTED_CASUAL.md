@@ -96,7 +96,7 @@ Ranked) and maintenance still block it (`HubState.playBlock`). Party size no lon
 Published per player in `SpkData.CurrentGame` and in `query.hub`'s `currentGame`:
 
 `v, matchId, modeId, mapId, phase, endsAt, participants, capacity, minPlayers, admission, state,
-queuedNext, ready, action, primary, secondary, reason, decideBy`
+queuedNext, ready, action, primary, secondary, reason, decideBy, watch?, watching?`
 
 - `admission`: `open | joinInProgress | closing | closed | full | unavailable`.
 - `state`: the player's state from §4.
@@ -111,6 +111,35 @@ queuedNext, ready, action, primary, secondary, reason, decideBy`
 Player copy comes from `UX/GateTicketView` (the Gate Ticket) and `SliceViews.queuedText`: PLAY,
 JOIN NOW, NEXT GAME, READY, YOU'RE IN, QUEUED, and STEP IN only as the word after a press; never
 "Finding server", "Teleporting" or any travel word (spec- and static-check-enforced).
+
+### 6.1 Watching the live round from the plaza
+
+A Hub player who is not in the round can WATCH it while it is Live (`Shared/Match/HubSpectating`,
+pure; `Casual/HubCasualHost` carries it out). The server marks `view.watch` (offered) and
+`view.watching`; the Gate Ticket prints a quiet "Watch" chip (`GateTicketView.watch`, drawn by
+`Screens/Hub/GateTicket`), never beside a Leave chip and never for a player the round holds.
+
+- **Request.** `casual.watch` (empty payload, role Hub, `queue` rate bucket, refused while a
+  teleport or Ranked queue is pending) goes to `CasualHost.watch`, which re-derives everything:
+  the round is Live, someone is in it, the viewer is SOCIAL (or only queued for the NEXT round).
+  Refusals: `CASUAL_IN_MATCH`, `WATCH_UNAVAILABLE`, `BUSY` / `TELEPORT_IN_PROGRESS`.
+- **What it is.** A set of user ids beside the session, never an entry in it: no seat, no roster, no
+  score, no reward, no progression, no results screen. The body stays in the plaza, shown and
+  unmoved. The server sets the replicated `Spectating` attribute (the same one a Match server
+  uses) and points the player's `ReplicationFocus` at an invisible anchor at the round map's
+  centre, because the map is about 4,000 studs from the plaza and streaming follows the body
+  otherwise.
+- **Client.** `UiRoute` routes a social/queued Hub player with `Spectating` to `watch` (no Hub
+  chrome, the Settings seal), `CameraPolicy` to `spectate`, and `Camera/SpectateTarget` follows the
+  live simulation bodies, which in the Hub are only the round's players (social bodies carry no
+  actor tag). Cycle with the Watching bar's Prev / Next, Q / E, LB / RB. Same-server Leave shows no
+  travel card.
+- **Leaving.** The bar's Leave sends the existing `hub.return`, which also ends watching. PLAY and
+  Play Next end it too. The host's 0.25 s tick expires every watcher the moment the round leaves
+  Live (results, a new round, no round); the attribute and replication focus are cleared, so the
+  Hub chrome and the standard camera come back on their own. Leaving the server drops the entry.
+- **Not covered.** THE YARD (watching is Hub-only); a Social-book "Watch" action (that book has no
+  per-player action row yet).
 
 ## 7. Loadout, Ready, postmatch
 
