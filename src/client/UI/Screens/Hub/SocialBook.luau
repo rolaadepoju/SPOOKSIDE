@@ -41,6 +41,8 @@ local Focus = require(Ink.Focus)
 local Identity = require(Ink.Identity)
 local PartyInvites = require(script.Parent.PartyInvites)
 local SocialNames = require(script.Parent.SocialNames)
+local NativePromptController =
+	require(UI.Parent:WaitForChild("Controllers"):WaitForChild("NativePromptController"))
 
 local SocialBook = {}
 
@@ -60,6 +62,7 @@ export type Hooks = {
 
 local LABELS = SocialBookView.LABELS
 local ROW_HEIGHT = 64
+local INVITE_FRIENDS = "Invite friends" -- Roblox's own invite sheet (NativePromptController)
 local TAB_KEYS = "SpooksideSocialTabs"
 local KNOWN_SECONDS = 12 -- a party pushed to us outranks the Hub payload for this long
 local BOARD_FRESH = 30 -- seconds a fetched board is reused before it is asked again
@@ -392,6 +395,12 @@ function SocialBook.fill(body: ScrollingFrame, close: TextButton, holder: Frame,
 					end)
 				end)
 			end
+		end
+		if NativePromptController.inviteVisible() then
+			-- Only while Roblox says this player may invite (CanSendGameInviteAsync).
+			button(section, INVITE_FRIENDS, "paper", 180, "InviteFriends", function()
+				NativePromptController.promptInvite()
+			end, nextOrder())
 		end
 		button(section, LABELS.refresh, "quiet", 140, "Refresh", function()
 			friendsReply = nil
@@ -911,9 +920,16 @@ function SocialBook.fill(body: ScrollingFrame, close: TextButton, holder: Frame,
 		Enum.KeyCode.ButtonL1,
 		Enum.KeyCode.ButtonR1
 	)
+	local stopNative = NativePromptController.onChanged(function()
+		if alive and tab == "friends" then
+			rebuild()
+		end
+	end)
+	task.spawn(NativePromptController.refreshInvite)
 	holder.Destroying:Connect(function()
 		alive = false
 		active = nil
+		stopNative()
 		stopInvites()
 		ContextActionService:UnbindAction(TAB_KEYS)
 	end)

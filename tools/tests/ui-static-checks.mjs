@@ -307,6 +307,7 @@ for (const name of DENSE) {
 	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
 	const PANELS = ["src/client/UI/Screens/Hub/CoinShopPanel.luau", "src/client/UI/Screens/Hub/ShopPurchase.luau"];
 	const GAME_PASS_FLOW = "src/client/UI/Screens/Hub/PassPurchase.luau";
+	const PREMIUM_PROMPT_FLOW = "src/client/Controllers/NativePromptController.luau";
 	// Product ids are per universe and live ONLY in Economy/ProductIds (one `key = id,` line each).
 	const packsFile = "src/shared/Economy/ProductIds.luau";
 	const productIds = [
@@ -316,7 +317,9 @@ for (const name of DENSE) {
 	for (const dir of ["client", "shared", "server"]) {
 		for (const file of walk(join(root, "src", dir))) {
 			const rel = relative(root, file).replaceAll("\\", "/");
-			const code = strip(readFileSync(file, "utf8"));
+			// Roblox Premium (a Roblox-owned subscription prompt, no game product) opens from ONE file.
+			const raw = strip(readFileSync(file, "utf8"));
+			const code = rel === PREMIUM_PROMPT_FLOW ? raw.replace(/PromptPremiumPurchase\w*/g, "") : raw;
 			if (/PromptBundle|PromptSubscription|PromptPremiumPurchase/.test(code)) {
 				fail(rel, "opens a Roblox purchase prompt other than a Coin pack's Developer Product or a Game Pass");
 			}
