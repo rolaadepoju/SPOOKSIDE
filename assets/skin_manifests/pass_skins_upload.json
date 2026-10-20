@@ -1,0 +1,646 @@
+{
+	"_comment": "Upload manifest for the seven Midnight Mail pass skins (Battle Pass 'midnight_mail' v1). Upload the listed PNGs as Images under RolaWorks, import each FBX in Studio's 3D Importer, assemble SS_Mm_Skin_<Item>_FBX, then record the finish in PassArt.luau. No ids exist; never invent one. Do not upload from this branch without the owner. The catalog rows stay AUTHORED (never FINAL) until the template exists and is seen in Studio.",
+	"status": "AUTHORED, NOT UPLOADED",
+	"generator": "node tools/skins/build-pass-skins.mjs --write-manifest",
+	"skins": [
+		{
+			"itemId": "mm_skin_dead_letter_clerk",
+			"monster": "witch",
+			"skin": "Dead Letter Clerk",
+			"passTier": 1,
+			"passTrack": "premium",
+			"kind": "accessory-skin",
+			"catalogId": "mm_skin_dead_letter_clerk",
+			"templateName": "SS_Mm_Skin_Dead_Letter_Clerk_FBX",
+			"defaultTemplate": "SS_Witch_Default_FBX",
+			"bodyMeshUnchanged": true,
+			"validator": {
+				"result": "RESULT PASS",
+				"trianglesTotal": 7939,
+				"limit": 8000,
+				"carry": "CARRYSUMMARY accessoryWorstGap=5.26 allMeshesWorstGap=0.43",
+				"accessory": "ACC triangles=142 verts=114 materials=['M_Witch_MM_DeadLetterClerk_Accessory'] bones=['LowerTorso'] maxInfluences=1 unnormalized=0"
+			},
+			"blend": "art/blender/monsters/witch/skins/SS_Mm_Skin_Dead_Letter_Clerk.blend",
+			"fbx": {
+				"path": "art/blender/monsters/witch/skins/export/SS_Mm_Skin_Dead_Letter_Clerk.fbx",
+				"sha256": "552d944a0b255478ecfe1b58461163fee552bce181f2cb0d274f337063f51401",
+				"bytes": 395612
+			},
+			"import3d": {
+				"where": "Studio > Avatar > Import 3D, creator RolaWorks",
+				"settings": "Custom rig (existing skeleton), Scale Unit Stud x1, Front/Top (the FBX is already exported with axis -Z forward, Y up, global scale 0.01); Upload unchecked until the result is inspected",
+				"expectMeshParts": [
+					"SS_Witch_Default_Body",
+					"SS_Mm_Skin_Dead_Letter_Clerk_Accessory",
+					"plus the default's eyes/face/glow mesh and the socket attachments"
+				]
+			},
+			"assemble": "Save the imported model as SS_Mm_Skin_Dead_Letter_Clerk_FBX (root Model named exactly SS_Mm_Skin_Dead_Letter_Clerk_FBX), set the body and accessory SurfaceAppearance maps from the uploaded Image ids above, export it as assets/skins/SS_Mm_Skin_Dead_Letter_Clerk_FBX.rbxmx (like docs/art/vampire/skins/README.md).",
+			"uploads": [
+				{
+					"file": "SS_Mm_Skin_Dead_Letter_Clerk_Color.png",
+					"path": "art/textures/witch/skins/pass/SS_Mm_Skin_Dead_Letter_Clerk_Color.png",
+					"role": "bodyColor",
+					"width": 1024,
+					"height": 1024,
+					"sha256": "d103fbc9265513a79919a6e1451bf330b9ed8e8d171321fd640a070146fadb8e",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Witch_Default_Body"
+				},
+				{
+					"file": "SS_Mm_Skin_Dead_Letter_Clerk_Roughness.png",
+					"path": "art/textures/witch/skins/pass/SS_Mm_Skin_Dead_Letter_Clerk_Roughness.png",
+					"role": "bodyRoughness",
+					"width": 512,
+					"height": 512,
+					"sha256": "46ba0bd2e016a63d3def5780b1abd46ae20c433d7f9c29c7ea11e988bb255b32",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Witch_Default_Body"
+				},
+				{
+					"file": "SS_Mm_Skin_Dead_Letter_Clerk_Accessory_Color.png",
+					"path": "art/textures/witch/skins/pass/SS_Mm_Skin_Dead_Letter_Clerk_Accessory_Color.png",
+					"role": "accessoryColor",
+					"width": 256,
+					"height": 256,
+					"sha256": "6ad351e34f8d92574c703d2e9cab6fd4a24faa919b1c8b58c6999e5f2a6c5266",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under the accessory MeshPart"
+				},
+				{
+					"file": "SS_Mm_Skin_Dead_Letter_Clerk_Accessory_Roughness.png",
+					"path": "art/textures/witch/skins/pass/SS_Mm_Skin_Dead_Letter_Clerk_Accessory_Roughness.png",
+					"role": "accessoryRoughness",
+					"width": 128,
+					"height": 128,
+					"sha256": "df078cb639d6292be7dfa88a7379c362ded44f7129ae062dc83e7034bc16e276",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under the accessory MeshPart"
+				}
+			],
+			"review": [
+				"docs/art/battle_pass/skins/mm_dead_letter_clerk_vs_default.png",
+				"docs/art/battle_pass/skins/mm_dead_letter_clerk_front.png",
+				"docs/art/battle_pass/skins/mm_dead_letter_clerk_34.png",
+				"docs/art/battle_pass/skins/mm_dead_letter_clerk_back.png",
+				"docs/art/battle_pass/skins/mm_dead_letter_clerk_closeup.png",
+				"docs/art/battle_pass/skins/mm_dead_letter_clerk_night.png"
+			],
+			"reviewSheet": "docs/art/battle_pass/MIDNIGHT_MAIL_SKINS_SHEET.png",
+			"registry": {
+				"file": "src/shared/Catalog/PassArt.luau",
+				"where": "SKINS.mm_skin_dead_letter_clerk",
+				"steps": [
+					"drop the assembled template in assets/skins/",
+					"set SKINS.mm_skin_dead_letter_clerk.final = true (the catalog row becomes FINAL with previewRef SS_Mm_Skin_Dead_Letter_Clerk_FBX)"
+				]
+			},
+			"status": "AUTHORED, NOT UPLOADED"
+		},
+		{
+			"itemId": "mm_skin_parcel_post",
+			"monster": "skeleton",
+			"skin": "Parcel Post",
+			"passTier": 10,
+			"passTrack": "premium",
+			"kind": "accessory-skin",
+			"catalogId": "mm_skin_parcel_post",
+			"templateName": "SS_Mm_Skin_Parcel_Post_FBX",
+			"defaultTemplate": "SS_Skeleton_Default_FBX",
+			"bodyMeshUnchanged": true,
+			"validator": {
+				"result": "RESULT PASS",
+				"trianglesTotal": 7504,
+				"limit": 8000,
+				"carry": "CARRYSUMMARY accessoryWorstGap=3.01 allMeshesWorstGap=1.49",
+				"accessory": "ACC triangles=274 verts=174 materials=['M_Skeleton_MM_ParcelPost_Accessory'] bones=['UpperTorso'] maxInfluences=1 unnormalized=0"
+			},
+			"blend": "art/blender/monsters/skeleton/skins/SS_Mm_Skin_Parcel_Post.blend",
+			"fbx": {
+				"path": "art/blender/monsters/skeleton/skins/export/SS_Mm_Skin_Parcel_Post.fbx",
+				"sha256": "487a7054110b29ac9bb90537ee0e6d3c1bccb0e2f9774398590a6b7f993187b2",
+				"bytes": 329596
+			},
+			"import3d": {
+				"where": "Studio > Avatar > Import 3D, creator RolaWorks",
+				"settings": "Custom rig (existing skeleton), Scale Unit Stud x1, Front/Top (the FBX is already exported with axis -Z forward, Y up, global scale 0.01); Upload unchecked until the result is inspected",
+				"expectMeshParts": [
+					"SS_Skeleton_Default_Body",
+					"SS_Mm_Skin_Parcel_Post_Accessory",
+					"plus the default's eyes/face/glow mesh and the socket attachments"
+				]
+			},
+			"assemble": "Save the imported model as SS_Mm_Skin_Parcel_Post_FBX (root Model named exactly SS_Mm_Skin_Parcel_Post_FBX), set the body and accessory SurfaceAppearance maps from the uploaded Image ids above, export it as assets/skins/SS_Mm_Skin_Parcel_Post_FBX.rbxmx (like docs/art/vampire/skins/README.md).",
+			"uploads": [
+				{
+					"file": "SS_Mm_Skin_Parcel_Post_Color.png",
+					"path": "art/textures/skeleton/skins/pass/SS_Mm_Skin_Parcel_Post_Color.png",
+					"role": "bodyColor",
+					"width": 1024,
+					"height": 1024,
+					"sha256": "2ac04cb802791cf3c47652433a93b955467341ae89d4dc6348f973ab0cd8bd7e",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Skeleton_Default_Body"
+				},
+				{
+					"file": "SS_Mm_Skin_Parcel_Post_Roughness.png",
+					"path": "art/textures/skeleton/skins/pass/SS_Mm_Skin_Parcel_Post_Roughness.png",
+					"role": "bodyRoughness",
+					"width": 512,
+					"height": 512,
+					"sha256": "4f3809b1fdd5b9604a06d51d41a27dae8b1726353937a20c99019a9e02b4121c",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Skeleton_Default_Body"
+				},
+				{
+					"file": "SS_Mm_Skin_Parcel_Post_Accessory_Color.png",
+					"path": "art/textures/skeleton/skins/pass/SS_Mm_Skin_Parcel_Post_Accessory_Color.png",
+					"role": "accessoryColor",
+					"width": 256,
+					"height": 256,
+					"sha256": "359c8b67a2470f8153db0eb0fb5ab70552f449927bdabbed4a5c6d577c34d20a",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under the accessory MeshPart"
+				},
+				{
+					"file": "SS_Mm_Skin_Parcel_Post_Accessory_Roughness.png",
+					"path": "art/textures/skeleton/skins/pass/SS_Mm_Skin_Parcel_Post_Accessory_Roughness.png",
+					"role": "accessoryRoughness",
+					"width": 128,
+					"height": 128,
+					"sha256": "7697b82b16250fe04e3c2ca04a49a6e2be261ffa71d7e1ba67c8abd565a05b23",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under the accessory MeshPart"
+				}
+			],
+			"review": [
+				"docs/art/battle_pass/skins/mm_parcel_post_vs_default.png",
+				"docs/art/battle_pass/skins/mm_parcel_post_front.png",
+				"docs/art/battle_pass/skins/mm_parcel_post_34.png",
+				"docs/art/battle_pass/skins/mm_parcel_post_back.png",
+				"docs/art/battle_pass/skins/mm_parcel_post_closeup.png",
+				"docs/art/battle_pass/skins/mm_parcel_post_night.png"
+			],
+			"reviewSheet": "docs/art/battle_pass/MIDNIGHT_MAIL_SKINS_SHEET.png",
+			"registry": {
+				"file": "src/shared/Catalog/PassArt.luau",
+				"where": "SKINS.mm_skin_parcel_post",
+				"steps": [
+					"drop the assembled template in assets/skins/",
+					"set SKINS.mm_skin_parcel_post.final = true (the catalog row becomes FINAL with previewRef SS_Mm_Skin_Parcel_Post_FBX)"
+				]
+			},
+			"status": "AUTHORED, NOT UPLOADED"
+		},
+		{
+			"itemId": "mm_skin_special_handling",
+			"monster": "vampire",
+			"skin": "Special Handling",
+			"passTier": 16,
+			"passTrack": "premium",
+			"kind": "accessory-skin",
+			"catalogId": "mm_skin_special_handling",
+			"templateName": "SS_Mm_Skin_Special_Handling_FBX",
+			"defaultTemplate": "SS_Vampire_Default_FBX",
+			"bodyMeshUnchanged": true,
+			"validator": {
+				"result": "RESULT PASS Vampire_SpecialHandling.blend",
+				"trianglesTotal": 7577,
+				"limit": 8000,
+				"carry": "CARRYSUMMARY accessoryWorstGap=3.79 allMeshesWorstGap=0.83",
+				"accessory": "ACC triangles=164 verts=104 materials=['M_Vampire_SpecialHandling_Accessory'] bones=['UpperTorso'] maxInfluences=1 unnormalized=0"
+			},
+			"blend": "art/blender/vampire/skins/Vampire_SpecialHandling.blend",
+			"eyesTexture": {
+				"path": "art/blender/vampire/skins/export/SS_Vampire_SpecialHandling_Eyes.png",
+				"note": "byte-identical to the default's Eyes map (eyelights are their own cosmetic category); reuse the default's existing uploaded Eyes image, do not upload a second copy"
+			},
+			"fbx": {
+				"path": "art/blender/vampire/skins/export/SS_Vampire_SpecialHandling.fbx",
+				"sha256": "23b99c61b14c318a68f999ac92809a193a59f6f1e0c8c94a7e810cec873fe465",
+				"bytes": 410716
+			},
+			"import3d": {
+				"where": "Studio > Avatar > Import 3D, creator RolaWorks",
+				"settings": "Custom rig (existing skeleton), Scale Unit Stud x1, Front/Top (the FBX is already exported with axis -Z forward, Y up, global scale 0.01); Upload unchecked until the result is inspected",
+				"expectMeshParts": [
+					"SS_Vampire_Default_Body",
+					"SS_Mm_Skin_Special_Handling_Accessory",
+					"plus the default's eyes/face/glow mesh and the socket attachments"
+				]
+			},
+			"assemble": "Save the imported model as SS_Mm_Skin_Special_Handling_FBX (root Model named exactly SS_Mm_Skin_Special_Handling_FBX), set the body and accessory SurfaceAppearance maps from the uploaded Image ids above, export it as assets/skins/SS_Mm_Skin_Special_Handling_FBX.rbxmx (like docs/art/vampire/skins/README.md).",
+			"uploads": [
+				{
+					"file": "SS_Vampire_SpecialHandling_Color.png",
+					"path": "art/blender/vampire/skins/export/SS_Vampire_SpecialHandling_Color.png",
+					"role": "bodyColor",
+					"width": 1024,
+					"height": 1024,
+					"sha256": "3bc84855b858d363c3b494774e98f75121833b69547a5453a3d22c2e3b7e24ae",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Vampire_Default_Body"
+				},
+				{
+					"file": "SS_Vampire_SpecialHandling_Roughness.png",
+					"path": "art/blender/vampire/skins/export/SS_Vampire_SpecialHandling_Roughness.png",
+					"role": "bodyRoughness",
+					"width": 512,
+					"height": 512,
+					"sha256": "4bc5d4638b0072e4a8a5a4d716f7cafe9f014a5950c4a9869c93a01817c31d68",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Vampire_Default_Body"
+				},
+				{
+					"file": "SS_Mm_Skin_Special_Handling_Accessory_Color.png",
+					"path": "art/blender/vampire/skins/export/SS_Mm_Skin_Special_Handling_Accessory_Color.png",
+					"role": "accessoryColor",
+					"width": 256,
+					"height": 256,
+					"sha256": "658b64345cd061d23546793d38eb04bfe42dc63b313e333ea4abd9341256b536",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under the accessory MeshPart"
+				},
+				{
+					"file": "SS_Mm_Skin_Special_Handling_Accessory_Roughness.png",
+					"path": "art/blender/vampire/skins/export/SS_Mm_Skin_Special_Handling_Accessory_Roughness.png",
+					"role": "accessoryRoughness",
+					"width": 128,
+					"height": 128,
+					"sha256": "f0e946c513a64de7134456be6eecff01345b7db2c8282e8d0b4445c3ad64ff00",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under the accessory MeshPart"
+				}
+			],
+			"review": [
+				"docs/art/battle_pass/skins/mm_special_handling_front.png",
+				"docs/art/battle_pass/skins/mm_special_handling_34.png",
+				"docs/art/battle_pass/skins/mm_special_handling_side.png",
+				"docs/art/battle_pass/skins/mm_special_handling_back.png",
+				"docs/art/battle_pass/skins/mm_special_handling_night_34.png",
+				"docs/art/battle_pass/skins/mm_special_handling_night_back.png",
+				"docs/art/battle_pass/skins/mm_special_handling_default_front.png",
+				"docs/art/battle_pass/skins/mm_special_handling_default_34.png",
+				"docs/art/battle_pass/skins/mm_special_handling_default_back.png"
+			],
+			"reviewSheet": "docs/art/battle_pass/MIDNIGHT_MAIL_SKINS_SHEET.png",
+			"registry": {
+				"file": "src/shared/Catalog/PassArt.luau",
+				"where": "SKINS.mm_skin_special_handling",
+				"steps": [
+					"drop the assembled template in assets/skins/",
+					"set SKINS.mm_skin_special_handling.final = true (the catalog row becomes FINAL with previewRef SS_Mm_Skin_Special_Handling_FBX)"
+				]
+			},
+			"status": "AUTHORED, NOT UPLOADED"
+		},
+		{
+			"itemId": "mm_skin_postage_paid",
+			"monster": "werewolf",
+			"skin": "Postage Paid",
+			"passTier": 16,
+			"passTrack": "free",
+			"kind": "repaint-only",
+			"catalogId": "mm_skin_postage_paid",
+			"templateName": "SS_Mm_Skin_Postage_Paid_FBX",
+			"defaultTemplate": "SS_Werewolf_Default_FBX",
+			"bodyMeshUnchanged": true,
+			"validator": {
+				"result": "RESULT FAIL",
+				"trianglesTotal": 7950,
+				"limit": 8000,
+				"carry": null,
+				"accessory": null
+			},
+			"blend": "art/blender/monsters/werewolf/skins/SS_Mm_Skin_Postage_Paid.blend",
+			"assemble": "node tools/skins/build-pass-skins.mjs <map.json> clones SS_Werewolf_Default_FBX.rbxmx into assets/skins/SS_Mm_Skin_Postage_Paid_FBX.rbxmx with ONLY the body ColorMap/RoughnessMap swapped (no Studio import needed).",
+			"uploads": [
+				{
+					"file": "SS_Mm_Skin_Postage_Paid_Color.png",
+					"path": "art/textures/werewolf/skins/pass/SS_Mm_Skin_Postage_Paid_Color.png",
+					"role": "bodyColor",
+					"width": 1024,
+					"height": 1024,
+					"sha256": "409256afd8b0ce17027bac3df11a32ae1e708d42c706b0b018e5442dd422b1e0",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Werewolf_Default_Body"
+				},
+				{
+					"file": "SS_Mm_Skin_Postage_Paid_Roughness.png",
+					"path": "art/textures/werewolf/skins/pass/SS_Mm_Skin_Postage_Paid_Roughness.png",
+					"role": "bodyRoughness",
+					"width": 512,
+					"height": 512,
+					"sha256": "7cd83a3070f75cac2ff3a0250950b5e15f969f74c42569b058b538f00c20081d",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Werewolf_Default_Body"
+				}
+			],
+			"review": [
+				"docs/art/battle_pass/skins/mm_postage_paid_vs_default.png",
+				"docs/art/battle_pass/skins/mm_postage_paid_front.png",
+				"docs/art/battle_pass/skins/mm_postage_paid_34.png",
+				"docs/art/battle_pass/skins/mm_postage_paid_back.png",
+				"docs/art/battle_pass/skins/mm_postage_paid_closeup.png",
+				"docs/art/battle_pass/skins/mm_postage_paid_night.png"
+			],
+			"reviewSheet": "docs/art/battle_pass/MIDNIGHT_MAIL_SKINS_SHEET.png",
+			"registry": {
+				"file": "src/shared/Catalog/PassArt.luau",
+				"where": "SKINS.mm_skin_postage_paid",
+				"steps": [
+					"drop the assembled template in assets/skins/",
+					"set SKINS.mm_skin_postage_paid.final = true (the catalog row becomes FINAL with previewRef SS_Mm_Skin_Postage_Paid_FBX)"
+				]
+			},
+			"status": "AUTHORED, NOT UPLOADED"
+		},
+		{
+			"itemId": "mm_skin_lost_letter",
+			"monster": "ghost",
+			"skin": "Lost Letter",
+			"passTier": 20,
+			"passTrack": "premium",
+			"kind": "accessory-skin",
+			"catalogId": "mm_skin_lost_letter",
+			"templateName": "SS_Mm_Skin_Lost_Letter_FBX",
+			"defaultTemplate": "SS_Ghost_Default_FBX",
+			"bodyMeshUnchanged": true,
+			"validator": {
+				"result": "RESULT FAIL",
+				"trianglesTotal": 7822,
+				"limit": 8000,
+				"carry": "CARRYSUMMARY accessoryWorstGap=4.75 allMeshesWorstGap=1.52",
+				"accessory": "ACC triangles=106 verts=74 materials=['M_Ghost_MM_LostLetter_Accessory'] bones=['UpperTorso'] maxInfluences=1 unnormalized=0"
+			},
+			"blend": "art/blender/monsters/ghost/skins/SS_Mm_Skin_Lost_Letter.blend",
+			"fbx": {
+				"path": "art/blender/monsters/ghost/skins/export/SS_Mm_Skin_Lost_Letter.fbx",
+				"sha256": "1f1abafd5af83bcb977f327de6ff65635340fac806c536cb3f50803164b8e29b",
+				"bytes": 372844
+			},
+			"import3d": {
+				"where": "Studio > Avatar > Import 3D, creator RolaWorks",
+				"settings": "Custom rig (existing skeleton), Scale Unit Stud x1, Front/Top (the FBX is already exported with axis -Z forward, Y up, global scale 0.01); Upload unchecked until the result is inspected",
+				"expectMeshParts": [
+					"SS_Ghost_Default_Body",
+					"SS_Mm_Skin_Lost_Letter_Accessory",
+					"plus the default's eyes/face/glow mesh and the socket attachments"
+				]
+			},
+			"assemble": "Save the imported model as SS_Mm_Skin_Lost_Letter_FBX (root Model named exactly SS_Mm_Skin_Lost_Letter_FBX), set the body and accessory SurfaceAppearance maps from the uploaded Image ids above, export it as assets/skins/SS_Mm_Skin_Lost_Letter_FBX.rbxmx (like docs/art/vampire/skins/README.md).",
+			"uploads": [
+				{
+					"file": "SS_Mm_Skin_Lost_Letter_Color.png",
+					"path": "art/textures/ghost/skins/pass/SS_Mm_Skin_Lost_Letter_Color.png",
+					"role": "bodyColor",
+					"width": 1024,
+					"height": 1024,
+					"sha256": "95c814160f1822000f2589ff9ab2ca0b2d2f822e3d538b68ce7b9def61d7df6a",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Ghost_Default_Body"
+				},
+				{
+					"file": "SS_Mm_Skin_Lost_Letter_Roughness.png",
+					"path": "art/textures/ghost/skins/pass/SS_Mm_Skin_Lost_Letter_Roughness.png",
+					"role": "bodyRoughness",
+					"width": 512,
+					"height": 512,
+					"sha256": "051d3ecf0d020d1cd4f4cd8f180867787a1caa60fa6c7ee703d38dd10f440ea0",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Ghost_Default_Body"
+				},
+				{
+					"file": "SS_Mm_Skin_Lost_Letter_Accessory_Color.png",
+					"path": "art/textures/ghost/skins/pass/SS_Mm_Skin_Lost_Letter_Accessory_Color.png",
+					"role": "accessoryColor",
+					"width": 256,
+					"height": 256,
+					"sha256": "41b1547b1b8f8e71a4989233976773284442c6bfc09ddda374e4746e51a3e22f",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under the accessory MeshPart"
+				},
+				{
+					"file": "SS_Mm_Skin_Lost_Letter_Accessory_Roughness.png",
+					"path": "art/textures/ghost/skins/pass/SS_Mm_Skin_Lost_Letter_Accessory_Roughness.png",
+					"role": "accessoryRoughness",
+					"width": 128,
+					"height": 128,
+					"sha256": "abdabcb2f5166b868bd164fe858d65751957a34a96cf10674c3baa7b85e3ad01",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under the accessory MeshPart"
+				}
+			],
+			"review": [
+				"docs/art/battle_pass/skins/mm_lost_letter_vs_default.png",
+				"docs/art/battle_pass/skins/mm_lost_letter_front.png",
+				"docs/art/battle_pass/skins/mm_lost_letter_34.png",
+				"docs/art/battle_pass/skins/mm_lost_letter_back.png",
+				"docs/art/battle_pass/skins/mm_lost_letter_closeup.png",
+				"docs/art/battle_pass/skins/mm_lost_letter_night.png"
+			],
+			"reviewSheet": "docs/art/battle_pass/MIDNIGHT_MAIL_SKINS_SHEET.png",
+			"registry": {
+				"file": "src/shared/Catalog/PassArt.luau",
+				"where": "SKINS.mm_skin_lost_letter",
+				"steps": [
+					"drop the assembled template in assets/skins/",
+					"set SKINS.mm_skin_lost_letter.final = true (the catalog row becomes FINAL with previewRef SS_Mm_Skin_Lost_Letter_FBX)"
+				]
+			},
+			"status": "AUTHORED, NOT UPLOADED"
+		},
+		{
+			"itemId": "mm_skin_airmail",
+			"monster": "mummy",
+			"skin": "Airmail",
+			"passTier": 26,
+			"passTrack": "premium",
+			"kind": "accessory-skin",
+			"catalogId": "mm_skin_airmail",
+			"templateName": "SS_Mm_Skin_Airmail_FBX",
+			"defaultTemplate": "SS_Mummy_Default_FBX",
+			"bodyMeshUnchanged": true,
+			"validator": {
+				"result": "RESULT PASS",
+				"trianglesTotal": 6584,
+				"limit": 8000,
+				"carry": "CARRYSUMMARY accessoryWorstGap=3.40 allMeshesWorstGap=1.18",
+				"accessory": "ACC triangles=168 verts=100 materials=['M_Mummy_MM_Airmail_Accessory'] bones=['UpperTorso'] maxInfluences=1 unnormalized=0"
+			},
+			"blend": "art/blender/monsters/mummy/skins/SS_Mm_Skin_Airmail.blend",
+			"fbx": {
+				"path": "art/blender/monsters/mummy/skins/export/SS_Mm_Skin_Airmail.fbx",
+				"sha256": "7edd7f222e08b8d2c958aae987dfef9a39268507b151de4255473e126b27edf8",
+				"bytes": 339628
+			},
+			"import3d": {
+				"where": "Studio > Avatar > Import 3D, creator RolaWorks",
+				"settings": "Custom rig (existing skeleton), Scale Unit Stud x1, Front/Top (the FBX is already exported with axis -Z forward, Y up, global scale 0.01); Upload unchecked until the result is inspected",
+				"expectMeshParts": [
+					"SS_Mummy_Default_Body",
+					"SS_Mm_Skin_Airmail_Accessory",
+					"plus the default's eyes/face/glow mesh and the socket attachments"
+				]
+			},
+			"assemble": "Save the imported model as SS_Mm_Skin_Airmail_FBX (root Model named exactly SS_Mm_Skin_Airmail_FBX), set the body and accessory SurfaceAppearance maps from the uploaded Image ids above, export it as assets/skins/SS_Mm_Skin_Airmail_FBX.rbxmx (like docs/art/vampire/skins/README.md).",
+			"uploads": [
+				{
+					"file": "SS_Mm_Skin_Airmail_Color.png",
+					"path": "art/textures/mummy/skins/pass/SS_Mm_Skin_Airmail_Color.png",
+					"role": "bodyColor",
+					"width": 1024,
+					"height": 1024,
+					"sha256": "f8071b3e206638edf9b6d73c9b1b83ff2194ce8bc4460ce47d3aa016901ffdf2",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Mummy_Default_Body"
+				},
+				{
+					"file": "SS_Mm_Skin_Airmail_Roughness.png",
+					"path": "art/textures/mummy/skins/pass/SS_Mm_Skin_Airmail_Roughness.png",
+					"role": "bodyRoughness",
+					"width": 512,
+					"height": 512,
+					"sha256": "a6cf4a83445ad838136f5d4a3973d10d6389a75c50ca861eacede8dbd53dc282",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Mummy_Default_Body"
+				},
+				{
+					"file": "SS_Mm_Skin_Airmail_Accessory_Color.png",
+					"path": "art/textures/mummy/skins/pass/SS_Mm_Skin_Airmail_Accessory_Color.png",
+					"role": "accessoryColor",
+					"width": 256,
+					"height": 256,
+					"sha256": "5281c6c81c4b74a226b7069521093b5896a0d2a3ea692f17a8d20cdbca805c30",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under the accessory MeshPart"
+				},
+				{
+					"file": "SS_Mm_Skin_Airmail_Accessory_Roughness.png",
+					"path": "art/textures/mummy/skins/pass/SS_Mm_Skin_Airmail_Accessory_Roughness.png",
+					"role": "accessoryRoughness",
+					"width": 128,
+					"height": 128,
+					"sha256": "6d279bcc95fa65a9e4cb7c577242cb944aee2899acb4785603ffc39f6a2903a5",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under the accessory MeshPart"
+				}
+			],
+			"review": [
+				"docs/art/battle_pass/skins/mm_airmail_vs_default.png",
+				"docs/art/battle_pass/skins/mm_airmail_front.png",
+				"docs/art/battle_pass/skins/mm_airmail_34.png",
+				"docs/art/battle_pass/skins/mm_airmail_back.png",
+				"docs/art/battle_pass/skins/mm_airmail_closeup.png",
+				"docs/art/battle_pass/skins/mm_airmail_night.png"
+			],
+			"reviewSheet": "docs/art/battle_pass/MIDNIGHT_MAIL_SKINS_SHEET.png",
+			"registry": {
+				"file": "src/shared/Catalog/PassArt.luau",
+				"where": "SKINS.mm_skin_airmail",
+				"steps": [
+					"drop the assembled template in assets/skins/",
+					"set SKINS.mm_skin_airmail.final = true (the catalog row becomes FINAL with previewRef SS_Mm_Skin_Airmail_FBX)"
+				]
+			},
+			"status": "AUTHORED, NOT UPLOADED"
+		},
+		{
+			"itemId": "mm_skin_night_courier",
+			"monster": "werewolf",
+			"skin": "Night Courier",
+			"passTier": 30,
+			"passTrack": "premium",
+			"kind": "accessory-skin",
+			"catalogId": "mm_skin_night_courier",
+			"templateName": "SS_Mm_Skin_Night_Courier_FBX",
+			"defaultTemplate": "SS_Werewolf_Default_FBX",
+			"bodyMeshUnchanged": true,
+			"validator": {
+				"result": "RESULT FAIL",
+				"trianglesTotal": 7900,
+				"limit": 8000,
+				"carry": "CARRYSUMMARY accessoryWorstGap=1.48 allMeshesWorstGap=0.63",
+				"accessory": "ACC triangles=270 verts=168 materials=['M_Werewolf_MM_NightCourier_Accessory'] bones=['Head', 'UpperTorso'] maxInfluences=1 unnormalized=0"
+			},
+			"blend": "art/blender/monsters/werewolf/skins/SS_Mm_Skin_Night_Courier.blend",
+			"eyeDecimation": "The template's Eyes mesh is the premium template's 120-triangle decimated copy (same UVs, vertex group, texture); the default blend and template are untouched.",
+			"fbx": {
+				"path": "art/blender/monsters/werewolf/skins/export/SS_Mm_Skin_Night_Courier.fbx",
+				"sha256": "98b8403458e0ca23fd005209ec23c9311fd931365a75e87e5bfe4597ae51ff9c",
+				"bytes": 419852
+			},
+			"import3d": {
+				"where": "Studio > Avatar > Import 3D, creator RolaWorks",
+				"settings": "Custom rig (existing skeleton), Scale Unit Stud x1, Front/Top (the FBX is already exported with axis -Z forward, Y up, global scale 0.01); Upload unchecked until the result is inspected",
+				"expectMeshParts": [
+					"SS_Werewolf_Default_Body",
+					"SS_Mm_Skin_Night_Courier_Accessory",
+					"plus the default's eyes/face/glow mesh and the socket attachments"
+				]
+			},
+			"assemble": "Save the imported model as SS_Mm_Skin_Night_Courier_FBX (root Model named exactly SS_Mm_Skin_Night_Courier_FBX), set the body and accessory SurfaceAppearance maps from the uploaded Image ids above, export it as assets/skins/SS_Mm_Skin_Night_Courier_FBX.rbxmx (like docs/art/vampire/skins/README.md).",
+			"uploads": [
+				{
+					"file": "SS_Mm_Skin_Night_Courier_Color.png",
+					"path": "art/textures/werewolf/skins/pass/SS_Mm_Skin_Night_Courier_Color.png",
+					"role": "bodyColor",
+					"width": 1024,
+					"height": 1024,
+					"sha256": "2b10013d623bb995f54fed98f5dfd2031645e2bcb523768165446697548b9ce4",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under SS_Werewolf_Default_Body"
+				},
+				{
+					"file": "SS_Mm_Skin_Night_Courier_Roughness.png",
+					"path": "art/textures/werewolf/skins/pass/SS_Mm_Skin_Night_Courier_Roughness.png",
+					"role": "bodyRoughness",
+					"width": 512,
+					"height": 512,
+					"sha256": "008cf194a997d1d020343e777b2e2668a4264ec3b87ef5c1db9537a654dd8032",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Werewolf_Default_Body"
+				},
+				{
+					"file": "SS_Mm_Skin_Night_Courier_Accessory_Color.png",
+					"path": "art/textures/werewolf/skins/pass/SS_Mm_Skin_Night_Courier_Accessory_Color.png",
+					"role": "accessoryColor",
+					"width": 256,
+					"height": 256,
+					"sha256": "9c7877f5a964952d59a2d0e9061aa1613ad8a7e9adfe508fd9cde4c6f88304fe",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "ColorMap of the SurfaceAppearance under the accessory MeshPart"
+				},
+				{
+					"file": "SS_Mm_Skin_Night_Courier_Accessory_Roughness.png",
+					"path": "art/textures/werewolf/skins/pass/SS_Mm_Skin_Night_Courier_Accessory_Roughness.png",
+					"role": "accessoryRoughness",
+					"width": 128,
+					"height": 128,
+					"sha256": "ddf8eed2f586c36f2645458d3f6b7cc184a236b3ea3463e7216408b0b166d421",
+					"robloxType": "Image (assetTypeId 1)",
+					"goesIn": "RoughnessMap of the SurfaceAppearance under the accessory MeshPart"
+				}
+			],
+			"review": [
+				"docs/art/battle_pass/skins/mm_night_courier_vs_default.png",
+				"docs/art/battle_pass/skins/mm_night_courier_front.png",
+				"docs/art/battle_pass/skins/mm_night_courier_34.png",
+				"docs/art/battle_pass/skins/mm_night_courier_back.png",
+				"docs/art/battle_pass/skins/mm_night_courier_closeup.png",
+				"docs/art/battle_pass/skins/mm_night_courier_night.png"
+			],
+			"reviewSheet": "docs/art/battle_pass/MIDNIGHT_MAIL_SKINS_SHEET.png",
+			"registry": {
+				"file": "src/shared/Catalog/PassArt.luau",
+				"where": "SKINS.mm_skin_night_courier",
+				"steps": [
+					"drop the assembled template in assets/skins/",
+					"set SKINS.mm_skin_night_courier.final = true (the catalog row becomes FINAL with previewRef SS_Mm_Skin_Night_Courier_FBX)"
+				]
+			},
+			"status": "AUTHORED, NOT UPLOADED"
+		}
+	]
+}

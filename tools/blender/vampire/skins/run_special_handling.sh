@@ -16,7 +16,7 @@ for step in $STEPS; do
     render)
       "$BLENDER" -b --factory-startup "$S" --python tools/blender/vampire/skins/render_skin.py -- "$OUTD" mm_special_handling studio front,34,side,back 2>&1 | grep -E "Error|Traceback" || true
       "$BLENDER" -b --factory-startup "$S" --python tools/blender/vampire/skins/render_skin.py -- "$OUTD" mm_special_handling_night night 34,back 2>&1 | grep -E "Error|Traceback" || true
-      "$BLENDER" -b --factory-startup "$D" --python tools/blender/vampire/skins/render_skin.py -- "$OUTD" mm_special_handling_default studio front,34,side,back 2>&1 | grep -E "Error|Traceback" || true ;;
+      "$BLENDER" -b --factory-startup "$D" --python tools/blender/vampire/skins/render_default.py -- "$OUTD" mm_special_handling_default studio front,34,side,back 2>&1 | grep -E "Error|Traceback" || true ;;
     check)
       OUT="docs/art/vampire/skins/pass_special_handling_validation.txt"
       hd=$("$BLENDER" -b --factory-startup "$D" --python tools/blender/skins/mesh_hash_cli.py -- Vampire 2>&1 | grep MESHHASH)

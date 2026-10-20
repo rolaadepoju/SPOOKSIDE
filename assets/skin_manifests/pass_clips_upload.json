@@ -1,0 +1,289 @@
+{
+	"schema": "spookside-pass-clips-upload-v1",
+	"generatedBy": "tools/roblox/build-pass-clips-manifest.mjs",
+	"howTo": "Studio: insert the .rbxmx (a KeyframeSequence), right-click it > Save to Roblox as an Animation under RolaWorks, then record the id in assetId and in src/shared/Catalog/PassArt.luau (CLIPS[itemId].id = \"rbxassetid://<digits>\"), which is the ONE place the client (EmoteClips) and the catalog (art = FINAL) read. Nothing is registered or uploaded by this file.",
+	"count": 9,
+	"clips": [
+		{
+			"monster": "witch",
+			"context": "emote",
+			"clip": "SS_Witch_Emote_LickAndStamp",
+			"itemId": "mm_emote_lick_and_stamp",
+			"passTier": 5,
+			"passTrack": "premium",
+			"file": "assets/skins_draft/anims/witch/SS_Witch_Emote_LickAndStamp.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Pass_Clips.json",
+			"registryKey": {
+				"table": "PassArt.CLIPS",
+				"itemId": "mm_emote_lick_and_stamp",
+				"monster": "witch",
+				"role": "emote"
+			},
+			"loop": false,
+			"keyframes": 127,
+			"seconds": 4.2,
+			"priority": "Action",
+			"markers": [
+				"Pocket@10",
+				"Lick@26",
+				"Lick@36",
+				"Stamp@67",
+				"Stamp@79",
+				"Present@92"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "witch",
+			"context": "ResultPose",
+			"clip": "SS_Witch_Pose_SignedReceipt",
+			"itemId": "mm_pose_signed_receipt",
+			"passTier": 8,
+			"passTrack": "premium",
+			"file": "assets/skins_draft/anims/witch/SS_Witch_Pose_SignedReceipt.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Pass_Clips.json",
+			"registryKey": {
+				"table": "PassArt.CLIPS",
+				"itemId": "mm_pose_signed_receipt",
+				"monster": "witch",
+				"role": "result"
+			},
+			"loop": true,
+			"keyframes": 66,
+			"seconds": 2.2,
+			"priority": "Action2",
+			"markers": [
+				"Sign@0",
+				"Flourish@16",
+				"Flourish@42"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "ghost",
+			"context": "emote",
+			"clip": "SS_Ghost_Emote_SpecialDelivery",
+			"itemId": "mm_emote_special_delivery",
+			"passTier": 12,
+			"passTrack": "free",
+			"file": "assets/skins_draft/anims/ghost/SS_Ghost_Emote_SpecialDelivery.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Pass_Clips.json",
+			"registryKey": {
+				"table": "PassArt.CLIPS",
+				"itemId": "mm_emote_special_delivery",
+				"monster": "ghost",
+				"role": "emote"
+			},
+			"loop": false,
+			"keyframes": 111,
+			"seconds": 3.67,
+			"priority": "Action",
+			"markers": [
+				"Squash@8",
+				"Knock@30",
+				"Knock@38",
+				"Deliver@50",
+				"Bounce@70",
+				"Wink@92"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "skeleton",
+			"context": "emote",
+			"clip": "SS_Skeleton_Emote_ReturnToSender",
+			"itemId": "mm_emote_return_to_sender",
+			"passTier": 13,
+			"passTrack": "premium",
+			"file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Emote_ReturnToSender.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Pass_Clips.json",
+			"registryKey": {
+				"table": "PassArt.CLIPS",
+				"itemId": "mm_emote_return_to_sender",
+				"monster": "skeleton",
+				"role": "emote"
+			},
+			"loop": false,
+			"keyframes": 149,
+			"seconds": 4.93,
+			"priority": "Action",
+			"markers": [
+				"Receive@10",
+				"Refuse@30",
+				"Stamp@66",
+				"Stamp@85",
+				"Throw@108",
+				"Dust@128"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "skeleton",
+			"context": "Ready",
+			"clip": "SS_Skeleton_Ready_NightSorting",
+			"itemId": "mm_ready_night_sorting",
+			"passTier": 18,
+			"passTrack": "premium",
+			"file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Ready_NightSorting.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Pass_Clips.json",
+			"registryKey": {
+				"table": "PassArt.CLIPS",
+				"itemId": "mm_ready_night_sorting",
+				"monster": "skeleton",
+				"role": "ready"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Take@0",
+				"SlotRight@14",
+				"Take@30",
+				"SlotLeft@44"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "werewolf",
+			"context": "emote",
+			"clip": "SS_Werewolf_Emote_CouriersCourtesy",
+			"itemId": "mm_emote_couriers_courtesy",
+			"passTier": 23,
+			"passTrack": "premium",
+			"file": "assets/skins_draft/anims/werewolf/SS_Werewolf_Emote_CouriersCourtesy.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Pass_Clips.json",
+			"registryKey": {
+				"table": "PassArt.CLIPS",
+				"itemId": "mm_emote_couriers_courtesy",
+				"monster": "werewolf",
+				"role": "emote"
+			},
+			"loop": false,
+			"keyframes": 117,
+			"seconds": 3.87,
+			"priority": "Action",
+			"markers": [
+				"Notice@10",
+				"TipCap@32",
+				"Bow@56",
+				"Offer@88",
+				"Nod@106"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "ghost",
+			"context": "ResultPose",
+			"clip": "SS_Ghost_Pose_SignedSealed",
+			"itemId": "mm_pose_signed_sealed",
+			"passTier": 24,
+			"passTrack": "premium",
+			"file": "assets/skins_draft/anims/ghost/SS_Ghost_Pose_SignedSealed.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Pass_Clips.json",
+			"registryKey": {
+				"table": "PassArt.CLIPS",
+				"itemId": "mm_pose_signed_sealed",
+				"monster": "ghost",
+				"role": "result"
+			},
+			"loop": true,
+			"keyframes": 72,
+			"seconds": 2.4,
+			"priority": "Action2",
+			"markers": [
+				"Hold@0",
+				"Rise@24",
+				"Curl@48"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "skeleton",
+			"context": "ResultPose",
+			"clip": "SS_Skeleton_Pose_ParcelPresented",
+			"itemId": "mm_pose_parcel_presented",
+			"passTier": 24,
+			"passTrack": "free",
+			"file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Pose_ParcelPresented.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Pass_Clips.json",
+			"registryKey": {
+				"table": "PassArt.CLIPS",
+				"itemId": "mm_pose_parcel_presented",
+				"monster": "skeleton",
+				"role": "result"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Present@0",
+				"Hold@22"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "werewolf",
+			"context": "Ready",
+			"clip": "SS_Werewolf_Ready_FinalDelivery",
+			"itemId": "mm_ready_final_delivery",
+			"passTier": 28,
+			"passTrack": "premium",
+			"file": "assets/skins_draft/anims/werewolf/SS_Werewolf_Ready_FinalDelivery.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Pass_Clips.json",
+			"registryKey": {
+				"table": "PassArt.CLIPS",
+				"itemId": "mm_ready_final_delivery",
+				"monster": "werewolf",
+				"role": "ready"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Coiled@0",
+				"ScanLeft@15",
+				"ScanRight@45"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		}
+	]
+}
