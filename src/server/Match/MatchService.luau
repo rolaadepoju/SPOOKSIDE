@@ -443,6 +443,11 @@ local function applyToBody(userId: number, loadout: Loadout.Loadout)
 		character:SetAttribute("mon", loadout.monster)
 		character:SetAttribute("atk", loadout.attack)
 		character:SetAttribute("skn", MatchService.lookFor(userId, loadout))
+		-- The verified Mastery ability-VFX item (or nil: the standard effect), presentation only.
+		character:SetAttribute(
+			"mvx",
+			CosmeticLook.vfxFor(ProfileService.load(userId), loadout.monster)
+		)
 	end
 	if isCapture() then
 		CaptureStage.applyTo(userId)

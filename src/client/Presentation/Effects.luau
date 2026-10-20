@@ -123,6 +123,7 @@ export type InkSnap = {
 	direction: Vector3, -- claw direction (attacker -> victim)
 	camera: Camera?, -- the viewer's camera (rakes are slanted in its screen space)
 	inkTarget: Instance?, -- the body mesh to ink (defaults to the whole attacker)
+	accent: Color3?, -- a mastered Pounce's candle edge (MasteryVfx): outline and impact light only
 }
 
 -- Builds the INK frame state (the f16 `Impact` beat) and returns the instances so a caller can
@@ -145,7 +146,7 @@ function Effects.inkFrame(snap: InkSnap): { [string]: any }
 	ink.Name = "SS_InkAttacker"
 	ink.FillColor = INK
 	ink.FillTransparency = 0
-	ink.OutlineColor = CREAM
+	ink.OutlineColor = snap.accent or CREAM
 	ink.OutlineTransparency = 0.2
 	ink.DepthMode = Enum.HighlightDepthMode.Occluded
 	-- the body only: the carved-light eyes (separate Neon parts) stay out of the ink and lit
@@ -217,7 +218,7 @@ function Effects.inkFrame(snap: InkSnap): { [string]: any }
 	if PresentationSettings.allowsFlash() then
 		local pulse = Instance.new("PointLight")
 		pulse.Name = "SS_InkPulse"
-		pulse.Color = AMBER
+		pulse.Color = snap.accent or AMBER
 		pulse.Range = 6
 		pulse.Brightness = 1.5
 		pulse.Shadows = false
@@ -411,7 +412,8 @@ function Effects.hexGust(
 	direction: Vector3,
 	range: number,
 	halfAngle: number,
-	holdAt: number?
+	holdAt: number?,
+	accent: Color3? -- a mastered Hex Gust's candle-gold tip (MasteryVfx); the core stays Hex magenta
 )
 	local host = fxHost("SS_HexGust", source)
 	local dir = flatUnit(direction)
@@ -429,7 +431,7 @@ function Effects.hexGust(
 		beam.CurveSize1 = -1.8 * sign
 		beam.Width0 = 0.95
 		beam.Width1 = 0.12
-		beam.Color = ColorSequence.new(HEX, HEX_DEEP)
+		beam.Color = ColorSequence.new(HEX, accent or HEX_DEEP)
 		table.insert(curls, { beam = beam, tip = tip, goal = goal })
 	end
 	local start = os.clock()

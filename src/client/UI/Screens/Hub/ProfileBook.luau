@@ -203,6 +203,11 @@ local function keeperPage(halves: Halves, view: ProfileBookView.Book)
 		icon.AnchorPoint = Vector2.new(0.5, 0.5)
 		icon.Position = UDim2.fromScale(0.5, 0.5)
 	end
+	-- The Mastery Inkwork worn on this monster (Meta/ProfileCard.identity): an ink frame, the
+	-- monster's own corner devices and the candle seal, drawn over the portrait.
+	if keeper.monster and keeper.identity.inkwork then
+		Identity.inkwork(window, keeper.identity.inkwork, { surface = "night", name = "Inkwork" })
+	end
 	tape(photo.holder, 4)
 	Motion.paperSettle(photo.holder, -3, 0.12)
 	Type.label({

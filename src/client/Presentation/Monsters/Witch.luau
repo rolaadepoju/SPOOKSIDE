@@ -9,6 +9,7 @@
 -- Gameplay never waits on these tracks or their markers; markers are logged for the harness.
 
 local Effects = require(script.Parent.Parent.Effects)
+local MasteryVfx = require(script.Parent.Parent.MasteryVfx)
 local MonsterAnimBase = require(script.Parent.Parent.MonsterAnimBase)
 
 type State = MonsterAnimBase.State
@@ -120,7 +121,9 @@ local controller = MonsterAnimBase.new({
 					source,
 					gustDirection(model, root),
 					tune(state, "RANGE"),
-					tune(state, "HALF_ANGLE")
+					tune(state, "HALF_ANGLE"),
+					nil,
+					MasteryVfx.edge(model)
 				)
 			end
 		end

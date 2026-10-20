@@ -20,6 +20,7 @@
 -- GetProductInfo 2026-10-17. Carry offsets stay empty (docs/art/launch-monsters/CARRY_SOCKET_PLAN.md).
 
 local Effects = require(script.Parent.Parent.Effects)
+local MasteryVfx = require(script.Parent.Parent.MasteryVfx)
 local MonsterAnimBase = require(script.Parent.Parent.MonsterAnimBase)
 
 type State = MonsterAnimBase.State
@@ -121,7 +122,13 @@ local controller = MonsterAnimBase.new({
 			)
 			local at = model:GetAttribute("ssPos")
 			if typeof(at) == "Vector3" then
-				Effects.groundRing(at, num(model, "ssOuter"), Effects.SLAM_AMBER, 0.6, 0.35)
+				Effects.groundRing(
+					at,
+					num(model, "ssOuter"),
+					MasteryVfx.pick(model, Effects.SLAM_AMBER),
+					0.6,
+					0.35
+				)
 			end
 		end
 		-- The brute creeps at 30 percent in the windup: the rings stay under it.

@@ -29,6 +29,7 @@ local Context = require(
 local AudioPlayer = require(script.Parent.Parent.Audio.AudioPlayer)
 local BatBurstFx = require(script.Parent.Parent.BatBurstFx)
 local Effects = require(script.Parent.Parent.Effects)
+local MasteryVfx = require(script.Parent.Parent.MasteryVfx)
 local MonsterAnimBase = require(script.Parent.Parent.MonsterAnimBase)
 
 type State = MonsterAnimBase.State
@@ -147,6 +148,7 @@ local controller = MonsterAnimBase.new({
 					apex = if second then 0 else tune(state, "HOP1_APEX"),
 					airtime = if second then 0.1 else tune(state, "HOP1_AIRTIME"),
 					second = second,
+					accent = MasteryVfx.edge(model),
 				})
 				if second then
 					AudioPlayer.play(HOP2_CUE, { parent = root })
@@ -164,7 +166,7 @@ local controller = MonsterAnimBase.new({
 			and now >= MonsterAnimBase.num(model, "bbEnd")
 			and now < MonsterAnimBase.num(model, "bbWin")
 		if open and not custom.glint then
-			custom.glint = BatBurstFx.glint(state.skin)
+			custom.glint = BatBurstFx.glint(state.skin, MasteryVfx.edge(model))
 		elseif not open and custom.glint then
 			clearGlint(state)
 		end

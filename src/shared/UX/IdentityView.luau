@@ -160,6 +160,51 @@ function IdentityView.badge(styleKey: string?, surface: Surface): BadgeView
 	}
 end
 
+-- Inkwork ---------------------------------------------------------------------------------------
+
+export type InkworkView = {
+	known: boolean,
+	ground: string, -- palette key of the mat under the hatching
+	line: string, -- palette key of the ink line and the corner devices
+	edge: string, -- palette key of the outer frame stroke (never the surface's own colour)
+	accent: string, -- palette key of the candle
+	motif: string, -- IdentityStyles.Flourish, drawn in the four corners
+	hatch: string, -- IdentityStyles.Hatch
+}
+
+-- A Mastery Inkwork frames the portrait with a plain ink line when its recipe is unknown.
+local INKWORK_DEFAULT = table.freeze({
+	paper = {
+		ground = "paperShade",
+		line = "ink",
+		accent = "candle",
+		motif = "none",
+		hatch = "ruled",
+	},
+	night = {
+		ground = "nightRaised",
+		line = "moonText",
+		accent = "candle",
+		motif = "none",
+		hatch = "ruled",
+	},
+})
+
+function IdentityView.inkwork(styleKey: string?, surface: Surface): InkworkView
+	local style = IdentityStyles.get("inkwork", styleKey)
+	local known = typeof(style) == "table"
+	local recipe = if known then style else INKWORK_DEFAULT[surface]
+	return {
+		known = known,
+		ground = recipe.ground,
+		line = recipe.line,
+		edge = outlineFor(surface, recipe.line),
+		accent = recipe.accent,
+		motif = recipe.motif,
+		hatch = recipe.hatch,
+	}
+end
+
 -- Title -----------------------------------------------------------------------------------------
 
 export type TitleView = {
@@ -248,6 +293,17 @@ function IdentityView.paletteKeys(): { string }
 		for key in IdentityStyles.TITLES do
 			local view = IdentityView.title({ name = "x", style = key }, surface)
 			add(if view then view.ink else nil)
+		end
+		local inkwork = INKWORK_DEFAULT[surface]
+		add(inkwork.ground)
+		add(inkwork.line)
+		add(inkwork.accent)
+		for key in IdentityStyles.INKWORKS do
+			local view = IdentityView.inkwork(key, surface)
+			add(view.ground)
+			add(view.line)
+			add(view.edge)
+			add(view.accent)
 		end
 	end
 	local out = {}

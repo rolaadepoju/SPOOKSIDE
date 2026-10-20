@@ -7,6 +7,7 @@
 -- Gameplay never waits on any of this.
 
 local Effects = require(script.Parent.Parent.Effects)
+local MasteryVfx = require(script.Parent.Parent.MasteryVfx)
 local MonsterAnimBase = require(script.Parent.Parent.MonsterAnimBase)
 
 type State = MonsterAnimBase.State
@@ -63,7 +64,10 @@ local function phaseOn(state: State)
 		echo.FaceCamera = true
 		echo.LightEmission = 0.6
 		echo.WidthScale = NumberSequence.new(1, 0.2) -- tapers toward the tail of the streak
-		echo.Color = ColorSequence.new(PHASE_CYAN, Color3.fromRGB(150, 130, 210))
+		echo.Color = ColorSequence.new(
+			PHASE_CYAN,
+			MasteryVfx.pick(state.model, Color3.fromRGB(150, 130, 210))
+		)
 		echo.Transparency = NumberSequence.new(0.55, 1)
 		echo.Parent = root
 		table.insert(look, echo)

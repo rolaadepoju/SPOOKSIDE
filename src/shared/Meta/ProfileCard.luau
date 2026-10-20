@@ -5,6 +5,8 @@
 
 local Shared = script.Parent.Parent
 local CosmeticCatalog = require(Shared.Catalog.CosmeticCatalog)
+local CosmeticReadiness = require(Shared.Catalog.CosmeticReadiness)
+local IdentityStyles = require(Shared.Catalog.IdentityStyles)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local CosmeticInventory = require(script.Parent.CosmeticInventory)
@@ -28,6 +30,7 @@ export type PublicCard = {
 		nameplate: Identity?,
 		banner: Identity?,
 		badge: Identity?,
+		inkwork: Identity?, -- the Mastery Inkwork worn on the equipped monster's portrait
 	},
 	-- Founder identity tags other players may see (earned, never sold): "first_night".
 	founder: { string },
@@ -68,6 +71,7 @@ function ProfileCard.identity(
 	nameplate: Identity?,
 	banner: Identity?,
 	badge: Identity?,
+	inkwork: Identity?,
 }
 	local items = (catalog or LaunchCatalog.DEFAULT).byId
 	local slots = profile.Store.ProfileEquipped :: { [string]: string? }
@@ -84,11 +88,31 @@ function ProfileCard.identity(
 			}
 		end
 	end
+	-- The Mastery Inkwork (candle 4) is per monster: only the one worn on the monster the profile
+	-- plays is shown, and only while it is that monster's own, owned and finished.
+	local monsterId = profile.Loadout.Monster
+	local worn = if typeof(monsterId) == "string" then profile.Store.Equipped[monsterId] else nil
+	local inkId = if worn then (worn :: any).inkwork else nil
+	local ink = if typeof(inkId) == "string" then items[inkId] else nil
+	if
+		ink
+		and ink.kind == "inkwork"
+		and ink.monsterId == monsterId
+		and profile.Inventory.Cosmetics[ink.id] == true
+		and CosmeticReadiness.isFinished(ink)
+	then
+		out.inkwork = {
+			id = ink.id,
+			name = ink.displayName,
+			style = IdentityStyles.keyOf(ink.previewRef),
+		}
+	end
 	return {
 		title = out.title,
 		nameplate = out.nameplate,
 		banner = out.banner,
 		badge = out.badge,
+		inkwork = out.inkwork,
 	}
 end
 

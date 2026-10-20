@@ -11,6 +11,7 @@
 -- monsters. Gameplay never waits on any of this.
 
 local Effects = require(script.Parent.Parent.Effects)
+local MasteryVfx = require(script.Parent.Parent.MasteryVfx)
 local MonsterAnimBase = require(script.Parent.Parent.MonsterAnimBase)
 
 type State = MonsterAnimBase.State
@@ -72,6 +73,7 @@ local controller = MonsterAnimBase.new({
 		if collEnd > 0 and collEnd ~= custom.collEnd then
 			state.markerClock = os.clock()
 			custom.collapsing = true
+			MasteryVfx.mark(model)
 			table.insert(state.markerLog, "Collapse 0.000")
 			for name, track in tracks do
 				if name ~= "rattle" then

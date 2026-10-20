@@ -36,6 +36,8 @@ Migration: `ProfileMigrations[4]` fills a missing `Store` and keeps a partial on
 
 `LaunchCatalog.validate` also rejects a MONSTER_SPECIFIC item without a monster, a UNIVERSAL item with one, a THEME_SET piece without a theme, a skin, Inkwork or ability VFX that is universal, a universal animation without `compatibility` and a Mastery item that is not MONSTER_SPECIFIC. It rejects: a MASTERY item with any price, a crate flag or another acquisition; a sale of monsters 1-4; a monster price other than 600 or an open level other than 5; a Coin price outside its band or on a never-sold kind; a Robux `productId` other than 0; a crate item without a direct-purchase alternative or of a non-rollable kind; unknown monsters or kinds; duplicate ids.
 
+Finished Mastery rungs (`FINISHED_RUNGS` in LaunchCatalog): candle 1 stamp, 3 title, 4 Inkwork, 7 seal, 8 Ability VFX. The Inkwork is a Paper & Ink recipe (`IdentityStyles.INKWORKS`, drawn by `UI/Ink/Identity.inkwork` over the portrait in the ProfileBook keeper page; `ProfileCard.identity.inkwork` carries only the one worn on the played monster, owned and finished). The Ability VFX is `Catalog/MasteryVfx` data (`vfx:<monster>`): `CosmeticLook.vfxFor` re-verifies ownership and the server publishes it as the body's `mvx` attribute; the client recolours the existing effect when it is created. Both are earned only (`tests/MasteryRungs.spec.luau`). The Locker lists them as the "Inkwork" and "Attack effect" rows.
+
 ## Pure cores
 
 | Module | Job |

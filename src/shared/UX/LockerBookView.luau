@@ -65,6 +65,8 @@ local ROWS: { { slot: string, kind: string, label: string } } = {
 	{ slot = "selectAnim", kind = "selectAnim", label = "Select animation" },
 	{ slot = "readyAnim", kind = "readyAnim", label = "Ready animation" },
 	{ slot = "resultPose", kind = "resultPose", label = "Result pose" },
+	{ slot = "inkwork", kind = "inkwork", label = "Inkwork" },
+	{ slot = "abilityVfx", kind = "abilityVfx", label = "Attack effect" },
 }
 LockerBookView.ROWS = table.freeze(ROWS)
 

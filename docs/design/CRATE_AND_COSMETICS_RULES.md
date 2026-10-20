@@ -121,11 +121,11 @@ Every monster has ten Mastery candles (`MasteryConfig`, LOCKED). Candles 1-9 kee
 | 1 | **Stamp** | a collectible stamp for the monster in the Locker book |
 | 2 | **Emote** | one monster-specific emote |
 | 3 | **Title** | a short profile title |
-| 4 | **Inkwork** | a Midnight Paper & Ink illustration / profile card art for the monster |
+| 4 | **Inkwork** | FINISHED (2026-10-20): a Midnight Paper & Ink frame over the monster portrait on the profile card (recipes `IdentityStyles.INKWORKS`, `style:mastery_inkwork_<monster>`: monster corner devices, hatch style, mat, Mastery candle seal), equipped in the Locker "Inkwork" row |
 | 5 | **Result pose** | a postmatch podium pose (milestone candle) |
 | 6 | **Social idle** | a Hub idle animation |
 | 7 | **Badge** | a profile badge |
-| 8 | **Ability VFX** | an alternate visual pack for the monster's attack (cosmetic only, §5) |
+| 8 | **Ability VFX** | FINISHED (2026-10-20): a data-driven recolour of the monster's one attack effect (`Catalog/MasteryVfx`, `vfx:<monster>`), not a new mesh. The server publishes the verified equipped item as the body's `mvx` attribute (`CosmeticLook.vfxFor`); `Presentation/MasteryVfx` reads it when an effect is created, so there is no per-frame cost. Threat telegraphs keep their standard colours. Equipped in the Locker "Attack effect" row |
 | 9 | **READY / Select animation** | the monster's Monster Select / READY animation |
 | 10 | **MASTERED skin + pose + completed shrine** | the capstone: a Mastered skin, a Mastered pose and the completed candle shrine |
 

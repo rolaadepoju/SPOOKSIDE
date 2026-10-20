@@ -18,6 +18,7 @@
 -- GetProductInfo 2026-10-17. Carry offsets stay empty (docs/art/launch-monsters/CARRY_SOCKET_PLAN.md).
 
 local Effects = require(script.Parent.Parent.Effects)
+local MasteryVfx = require(script.Parent.Parent.MasteryVfx)
 local MonsterAnimBase = require(script.Parent.Parent.MonsterAnimBase)
 
 type State = MonsterAnimBase.State
@@ -98,7 +99,7 @@ local controller = MonsterAnimBase.new({
 			for index = custom.slN + 1, count do
 				local centre = model:GetAttribute("slP" .. index)
 				if typeof(centre) == "Vector3" then
-					Effects.groundRing(centre, radius, PUDDLE, 0.45, life)
+					Effects.groundRing(centre, radius, MasteryVfx.blend(model, PUDDLE), 0.45, life)
 				end
 			end
 		end

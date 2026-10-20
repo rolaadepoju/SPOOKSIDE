@@ -14,6 +14,8 @@
 --                                          rain) for the Profile card
 --   badge(parent, ref?)                    a stamp or seal with a mark device and a short label
 --   preview(parent, kind, ref, ...)        any of the four, for the Locker's live previews
+--   inkwork(portrait, ref?)                a Mastery Inkwork (candle 4): ink frame, the monster's
+--                                          corner devices, hatched foot and the candle seal
 --
 -- Rules: every recipe works on a "paper" and a "night" surface (the outline is chosen per
 -- surface); a missing or unknown style draws the calm default, never an error; everything is built
@@ -156,6 +158,31 @@ local function drawMark(holder: Frame, kind: string, tint: Color3)
 	elseif kind == "drop" then
 		part(holder, "Bead", tint, scale(0.5, 0.5), scale(0.5, 0.66), 0, true)
 		part(holder, "Tip", tint, scale(0.3, 0.3), scale(0.5, 0.38), 45)
+	elseif kind == "claw" then
+		for i = 0, 2 do
+			part(holder, "Rake", tint, scale(0.1, 0.9), scale(0.24 + i * 0.26, 0.5), 24)
+		end
+	elseif kind == "hat" then
+		part(holder, "Brim", tint, scale(0.9, 0.12), scale(0.5, 0.74), 0)
+		part(holder, "Cone", tint, scale(0.42, 0.52), scale(0.5, 0.42), 45)
+		part(holder, "Band", tint, scale(0.4, 0.09), scale(0.5, 0.64), 0, false, 0.4)
+	elseif kind == "wisp" then
+		part(holder, "Head", tint, scale(0.46, 0.5), scale(0.5, 0.38), 0, true)
+		part(holder, "Tail", tint, scale(0.3, 0.42), scale(0.58, 0.72), 30, true)
+		part(holder, "Trail", tint, scale(0.16, 0.26), scale(0.7, 0.9), 50, true, 0.35)
+	elseif kind == "bone" then
+		part(holder, "Shaft", tint, scale(0.8, 0.14), scale(0.5, 0.5), -35)
+		part(holder, "KnobA", tint, scale(0.24, 0.24), scale(0.2, 0.74), 0, true)
+		part(holder, "KnobB", tint, scale(0.24, 0.24), scale(0.8, 0.26), 0, true)
+	elseif kind == "wrap" then
+		for i = 0, 2 do
+			part(holder, "Band", tint, scale(0.95, 0.15), scale(0.5, 0.2 + i * 0.3), -18)
+		end
+	elseif kind == "straw" then
+		for i = 0, 3 do
+			part(holder, "Stalk", tint, scale(0.07, 0.9), scale(0.2 + i * 0.2, 0.5), -24 + i * 16)
+		end
+		part(holder, "Tie", tint, scale(0.7, 0.1), scale(0.5, 0.66), 0)
 	end
 end
 
@@ -594,6 +621,139 @@ function Identity.badge(parent: Instance, ref: Ref?, o: BadgeOptions?): Frame
 		})
 	end
 	return shape.holder
+end
+
+-- Inkwork -----------------------------------------------------------------------------------------
+
+export type InkworkOptions = {
+	surface: Surface?,
+	name: string?,
+}
+
+local CORNER_PX = 26
+local CORNER_INSET = 14
+local SEAL_PX = 38
+
+-- The hatching of the lower margin: a handful of plain Frames in the recipe's line colour.
+local function drawHatch(band: Frame, hatch: string, tint: Color3)
+	local scale = UDim2.fromScale
+	if hatch == "slant" or hatch == "cross" then
+		for i = 0, 13 do
+			part(band, "Slant", tint, scale(0.012, 1.8), scale(i / 13, 0.5), 28, false, 0.4)
+			if hatch == "cross" then
+				part(band, "Cross", tint, scale(0.012, 1.8), scale(i / 13, 0.5), -28, false, 0.55)
+			end
+		end
+	elseif hatch == "ruled" then
+		for i = 0, 2 do
+			part(band, "Rule", tint, scale(0.92, 0.05), scale(0.5, 0.2 + i * 0.3), 0, false, 0.4)
+		end
+	else
+		for row = 0, 1 do
+			for i = 0, 11 do
+				part(
+					band,
+					"Dot",
+					tint,
+					UDim2.fromOffset(4, 4),
+					scale((i + 0.5 * row + 0.5) / 12.5, 0.3 + row * 0.4),
+					0,
+					true,
+					0.35
+				)
+			end
+		end
+	end
+end
+
+-- A Mastery Inkwork over a monster's portrait (`parent`, usually the portrait window): an ink
+-- frame with a fine inner rule, the monster's own device in the four corners, a hatched margin
+-- along the foot and the Mastery candle seal centred on it. Static: a dozen Frames built once, no
+-- per-frame work. A missing or unknown style draws a plain ink frame, never an error.
+function Identity.inkwork(parent: GuiObject, ref: Ref?, o: InkworkOptions?): Frame
+	local opts = (o or {}) :: InkworkOptions
+	local surface: Surface = opts.surface or "night"
+	local view = IdentityView.inkwork(IdentityView.styleOf(ref), surface)
+	local line, accent, ground = colour(view.line), colour(view.accent), colour(view.ground)
+
+	local holder = Instance.new("Frame")
+	holder.Name = opts.name or "Inkwork"
+	holder.BackgroundTransparency = 1
+	holder.BorderSizePixel = 0
+	holder.Size = UDim2.fromScale(1, 1)
+	holder.ZIndex = 5
+	holder.Parent = parent
+
+	local frame = Instance.new("Frame")
+	frame.Name = "Frame"
+	frame.BackgroundTransparency = 1
+	frame.BorderSizePixel = 0
+	frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	frame.Position = UDim2.fromScale(0.5, 0.5)
+	frame.Size = UDim2.new(1, -10, 1, -10)
+	frame.Parent = holder
+	local outer = Instance.new("UIStroke")
+	outer.Color = colour(view.edge)
+	outer.Thickness = 3
+	outer.Parent = frame
+	local rule = Instance.new("Frame")
+	rule.Name = "Rule"
+	rule.BackgroundTransparency = 1
+	rule.BorderSizePixel = 0
+	rule.AnchorPoint = Vector2.new(0.5, 0.5)
+	rule.Position = UDim2.fromScale(0.5, 0.5)
+	rule.Size = UDim2.new(1, -18, 1, -18)
+	rule.Parent = holder
+	local inner = Instance.new("UIStroke")
+	inner.Color = accent
+	inner.Thickness = 1
+	inner.Transparency = 0.2
+	inner.Parent = rule
+
+	local band = Instance.new("Frame")
+	band.Name = "Hatch"
+	band.BackgroundColor3 = ground
+	band.BackgroundTransparency = 0.25
+	band.BorderSizePixel = 0
+	band.AnchorPoint = Vector2.new(0.5, 1)
+	band.Position = UDim2.new(0.5, 0, 1, -9)
+	band.Size = UDim2.new(1, -20, 0.16, 0)
+	band.ClipsDescendants = true
+	band.Parent = holder
+	drawHatch(band, view.hatch, line)
+
+	for index, anchor in
+		{ Vector2.new(0, 0), Vector2.new(1, 0), Vector2.new(0, 1), Vector2.new(1, 1) }
+	do
+		local corner = squareHolder(holder, "Corner" .. index, CORNER_PX)
+		corner.AnchorPoint = anchor
+		corner.Position = UDim2.new(
+			anchor.X,
+			(if anchor.X == 0 then CORNER_INSET else -CORNER_INSET),
+			anchor.Y,
+			(if anchor.Y == 0 then CORNER_INSET else -CORNER_INSET - 18)
+		)
+		drawMark(corner, view.motif, line)
+	end
+
+	local seal = part(
+		holder,
+		"Seal",
+		ground,
+		UDim2.fromOffset(SEAL_PX, SEAL_PX),
+		UDim2.new(0.5, 0, 1, -34),
+		0,
+		true
+	)
+	local sealRing = Instance.new("UIStroke")
+	sealRing.Color = accent
+	sealRing.Thickness = 2
+	sealRing.Parent = seal
+	local candle = squareHolder(seal, "Candle", math.floor(SEAL_PX * 0.62))
+	candle.AnchorPoint = Vector2.new(0.5, 0.5)
+	candle.Position = UDim2.fromScale(0.5, 0.5)
+	drawMark(candle, "candle", accent)
+	return holder
 end
 
 -- Preview -----------------------------------------------------------------------------------------

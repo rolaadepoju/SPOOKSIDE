@@ -20,6 +20,7 @@
 -- GetProductInfo 2026-10-17. Carry offsets stay empty (docs/art/launch-monsters/CARRY_SOCKET_PLAN.md).
 
 local Effects = require(script.Parent.Parent.Effects)
+local MasteryVfx = require(script.Parent.Parent.MasteryVfx)
 local MonsterAnimBase = require(script.Parent.Parent.MonsterAnimBase)
 
 type State = MonsterAnimBase.State
@@ -99,7 +100,8 @@ local controller = MonsterAnimBase.new({
 			local centre = model:GetAttribute("csPos")
 			if typeof(centre) == "Vector3" then
 				local radius = MonsterAnimBase.tunables(model).RADIUS or DEFAULT_RADIUS
-				custom.zone = Effects.groundRing(centre, radius, Effects.PLUM, 0.4)
+				custom.zone =
+					Effects.groundRing(centre, radius, MasteryVfx.blend(model, Effects.PLUM), 0.4)
 			end
 		elseif csAt == 0 and custom.csAt > 0 and fired == custom.csFired then
 			-- The windup was cancelled: no flock, no zone.

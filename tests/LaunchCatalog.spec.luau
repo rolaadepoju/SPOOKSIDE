@@ -148,6 +148,17 @@ return {
 				if item.previewRef ~= nil then
 					Expect.truthy(string.match(item.previewRef, "^style:"), item.id)
 				end
+			elseif item.kind == "inkwork" or item.kind == "abilityVfx" then
+				-- Mastery candle 4 (Paper & Ink recipe) and candle 8 (a data recolour of the
+				-- attack effect, Catalog/MasteryVfx): FINAL only when the reference resolves.
+				Expect.equal(item.art, "FINAL", item.id)
+				Expect.truthy((CosmeticReadiness.check(item)), item.id)
+				Expect.truthy(
+					string.match(item.previewRef, "^style:")
+						or string.match(item.previewRef, "^vfx:"),
+					item.id
+				)
+				Expect.falsy(string.find(item.previewRef :: string, "%d%d%d%d%d"), item.id)
 			else
 				Expect.equal(item.art, "PLANNED", item.id)
 				Expect.equal(item.previewRef, nil, item.id)

@@ -17,6 +17,7 @@
 -- GetProductInfo 2026-10-17. Carry offsets stay empty (docs/art/launch-monsters/CARRY_SOCKET_PLAN.md).
 
 local Effects = require(script.Parent.Parent.Effects)
+local MasteryVfx = require(script.Parent.Parent.MasteryVfx)
 local MonsterAnimBase = require(script.Parent.Parent.MonsterAnimBase)
 
 type State = MonsterAnimBase.State
@@ -82,6 +83,9 @@ local controller = MonsterAnimBase.new({
 		elseif twAt == 0 and custom.twAt > 0 and fired == custom.twFired then
 			-- The windup was cancelled without a throw.
 			MonsterAnimBase.stop(track, 0.1)
+		end
+		if fired ~= custom.twFired and fired > 0 then
+			MasteryVfx.mark(model) -- the throw, on a mastered Mummy
 		end
 		custom.twAt = twAt
 		custom.twFired = fired

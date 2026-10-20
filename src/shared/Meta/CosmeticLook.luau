@@ -9,6 +9,9 @@
 --           the actor's `skn` attribute; the client maps it to a template in
 --           ReplicatedStorage.MonsterSkins with Catalog/SkinTemplates.templateName and falls back to
 --           the monster's default skin when the template does not exist (the art lands later).
+--   Ability VFX  `vfxFor` answers the equipped Mastery ability-VFX item id (candle 8) only when it is
+--           owned, is this monster's own and its recolour exists; the server publishes it as the
+--           actor's `mvx` attribute and the client (Presentation/MasteryVfx) re-derives the look.
 --   Emotes  `checkEmote` is the whole `emote.play` validation: a real emote item, owned, usable by the
 --           monster the player wears, and EQUIPPED in one of that monster's emote slots.
 --
@@ -16,7 +19,9 @@
 
 local Shared = script.Parent.Parent
 local GamePassEntitlements = require(Shared.Entitlements.GamePassEntitlements)
+local CosmeticReadiness = require(Shared.Catalog.CosmeticReadiness)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
+local MasteryVfx = require(Shared.Catalog.MasteryVfx)
 local LaunchStore = require(Shared.Meta.LaunchStore)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 
@@ -59,6 +64,32 @@ function CosmeticLook.skinFor(
 	end
 	local item = book.byId[itemId]
 	if not item or item.kind ~= "skin" then
+		return nil
+	end
+	local fits = LaunchCatalog.canEquip(item, monsterId, LaunchStore.ownedFacts(profile))
+	if not fits or not LaunchStore.ownsItem(profile, itemId) then
+		return nil
+	end
+	return itemId
+end
+
+-- The equipped Mastery ability-VFX item id to publish as `mvx` for `monsterId`, or nil (the
+-- standard effect). Re-checks everything: the slot holds an abilityVfx item that is this monster's
+-- own candle-8 reward (Catalog/MasteryVfx), finished, fits, and is owned (earned: Mastery is the
+-- only way to own it). A stale, foreign or tampered Equipped entry never shows.
+function CosmeticLook.vfxFor(
+	profile: Profile,
+	monsterId: string,
+	catalog: LaunchCatalog.Catalog?
+): string?
+	local book = catalog or LaunchCatalog.DEFAULT
+	local equipped = profile.Store.Equipped[monsterId]
+	local itemId = if equipped then (equipped :: any).abilityVfx else nil
+	if typeof(itemId) ~= "string" or MasteryVfx.forItem(itemId, monsterId) == nil then
+		return nil
+	end
+	local item = book.byId[itemId]
+	if not item or item.kind ~= "abilityVfx" or not CosmeticReadiness.isFinished(item) then
 		return nil
 	end
 	local fits = LaunchCatalog.canEquip(item, monsterId, LaunchStore.ownedFacts(profile))

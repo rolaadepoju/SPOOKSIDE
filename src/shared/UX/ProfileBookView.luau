@@ -49,6 +49,7 @@ export type KeeperIdentity = {
 	nameplate: IdentityRef?,
 	banner: IdentityRef?,
 	badge: IdentityRef?,
+	inkwork: IdentityRef?, -- the Mastery Inkwork over the equipped monster's portrait
 }
 
 -- One showcase entry as the card draws it (Meta/ProfileShowcase.entries).
@@ -159,7 +160,7 @@ local function equipped(state: { [string]: any }): string?
 	return nil
 end
 
-local IDENTITY_SLOTS = { "title", "nameplate", "banner", "badge" }
+local IDENTITY_SLOTS = { "title", "nameplate", "banner", "badge", "inkwork" }
 
 -- The equipped identity from the server's card (state.profile.card.identity): only well-formed
 -- entries, so a missing or damaged payload is a plain card, never an error.
@@ -178,7 +179,13 @@ function ProfileBookView.identity(card: any): KeeperIdentity
 			end
 		end
 	end
-	return { title = out.title, nameplate = out.nameplate, banner = out.banner, badge = out.badge }
+	return {
+		title = out.title,
+		nameplate = out.nameplate,
+		banner = out.banner,
+		badge = out.badge,
+		inkwork = out.inkwork,
+	}
 end
 
 -- The showcase entries from the server's card (state.profile.card.showcase): only well-formed

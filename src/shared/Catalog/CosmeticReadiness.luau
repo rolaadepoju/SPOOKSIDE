@@ -10,17 +10,20 @@
 --       - identity kinds (nameplate, banner, badge, stamp) name an existing recipe in
 --         Catalog/IdentityStyles through `previewRef = "style:<key>"`;
 --       - a title is its text: no reference, or an existing title style;
+--       - a Mastery inkwork names its recipe in IdentityStyles.INKWORKS (`style:<key>`) and an
+--         ability VFX its recolour in Catalog/MasteryVfx (`vfx:<monster>`);
 --       - a skin names its MonsterSkins template (`previewRef`, Catalog/SkinTemplates);
---       - animation kinds (emote, READY, Select, result pose, social idle) and ability VFX are
+--       - animation kinds (emote, READY, Select, result pose, social idle) are
 --         resolved by the client registries (Presentation/EmoteClips and friends); the static UI
 --         check `tools/tests/ui-static-checks.mjs` proves every FINAL one has its clip.
 -- The `art` label alone is never proof: the reference must resolve too.
 
 local IdentityStyles = require(script.Parent.IdentityStyles)
+local MasteryVfx = require(script.Parent.MasteryVfx)
 
 local CosmeticReadiness = {}
 
-export type Reason = "ART_NOT_FINAL" | "NO_STYLE" | "NO_TEMPLATE"
+export type Reason = "ART_NOT_FINAL" | "NO_STYLE" | "NO_TEMPLATE" | "NO_VFX"
 
 -- Reads `kind`, `art` and `previewRef` (a LaunchCatalog.Item or a store view row). Typed `any`
 -- because Luau table properties are invariant: the Item's literal unions would not unify.
@@ -41,6 +44,13 @@ function CosmeticReadiness.check(item: ItemLike): (boolean, Reason?)
 	if IdentityStyles.isStyled(kind) then
 		if IdentityStyles.get(kind, IdentityStyles.keyOf(item.previewRef)) == nil then
 			return false, "NO_STYLE"
+		end
+		return true, nil
+	end
+	if kind == "abilityVfx" then
+		local variant = MasteryVfx.fromRef(item.previewRef)
+		if variant == nil or variant.monsterId ~= item.monsterId then
+			return false, "NO_VFX"
 		end
 		return true, nil
 	end
