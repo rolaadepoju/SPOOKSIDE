@@ -179,6 +179,9 @@ local function countdown(): string
 			then "Back to Spookside in " .. SliceViews.clock(at - Session.serverNow())
 			else ""
 	end
+	if closedSeenAt == 0 then
+		return "" -- the round has not closed yet: no countdown to show (was "0:00")
+	end
 	return "Next match in " .. SliceViews.clock(closedSeenAt + NEXT_ROUND_SECONDS - os.clock())
 end
 
