@@ -36,6 +36,18 @@
     "bytes": 996884005
   },
   {
+    "path": ".claude\\worktrees\\agent-a458907d55120bf98",
+    "branch": "worktree-agent-a458907d55120bf98",
+    "head": "6d7b136004",
+    "merged": true,
+    "onRemote": false,
+    "tracked": 0,
+    "untracked": 0,
+    "ignored": 1,
+    "locked": true,
+    "bytes": 2208251741
+  },
+  {
     "path": ".claude\\worktrees\\agent-a54bf8b4b80d3aeed",
     "branch": "worktree-agent-a54bf8b4b80d3aeed",
     "head": "d5920d4967",
@@ -70,6 +82,18 @@
     "ignored": 1,
     "locked": false,
     "bytes": 930160301
+  },
+  {
+    "path": ".claude\\worktrees\\agent-a6f4fa83e181c4f93",
+    "branch": "worktree-agent-a6f4fa83e181c4f93",
+    "head": "d2ef7ebef4",
+    "merged": true,
+    "onRemote": false,
+    "tracked": 1,
+    "untracked": 0,
+    "ignored": 1,
+    "locked": false,
+    "bytes": 2208249923
   },
   {
     "path": ".claude\\worktrees\\agent-a8b82275e06959690",
@@ -190,6 +214,18 @@
     "ignored": 14,
     "locked": false,
     "bytes": 606863609
+  },
+  {
+    "path": ".claude\\worktrees\\agent-ad786b4e4bb6ca17a",
+    "branch": "worktree-agent-ad786b4e4bb6ca17a",
+    "head": "6d7b136004",
+    "merged": true,
+    "onRemote": false,
+    "tracked": 0,
+    "untracked": 0,
+    "ignored": 1,
+    "locked": true,
+    "bytes": 2208251741
   },
   {
     "path": ".claude\\worktrees\\agent-ad78ade40e36ee01b",
