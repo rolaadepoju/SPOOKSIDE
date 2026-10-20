@@ -181,15 +181,15 @@ def paint_tallow(F, base_color, base_rough, base_mask):
     rng = np.random.default_rng(101)
     t, p, k = F.t, F.p, F.k
     # Candle wax: pale ivory-honey, lighter on the crowns, a deeper amber down in the grooves.
-    top, bottom = lin((250, 226, 164)), lin((234, 194, 118))
+    top, bottom = lin((234, 217, 181)), lin((217, 185, 138))
     wax = mix(bottom, top, smooth(0.1, 0.8, t))
     tilt = np.array([0.0, 0.03, -0.02, 0.04, -0.015, 0.025, -0.03, 0.015])[k][..., None]
     wax = wax * (1 + tilt)
     # Subsurface feel: crowns glow ivory, flanks drift to honey, grooves fill with amber.
-    honey, amber, umber = lin((228, 176, 92)), lin((190, 116, 44)), lin((104, 60, 26))
+    honey, amber, umber = lin((222, 184, 120)), lin((190, 116, 44)), lin((104, 60, 26))
     flank = (smooth(0.35, 0.95, F.gf) * (1 - smooth(0.7, 1.0, F.gf)))[..., None]
     col = wax * (1 - 0.35 * flank) + honey * 0.35 * flank
-    g = (F.gf**1.6)[..., None]
+    g = (F.gf**2.4)[..., None]
     col = col * (1 - 0.8 * g) + amber * 0.8 * g
     deep = (F.gf**4.5)[..., None]
     col = col * (1 - 0.7 * deep) + umber * 0.7 * deep
@@ -203,7 +203,7 @@ def paint_tallow(F, base_color, base_rough, base_mask):
     cap_edge = cap_edge_at(F.x)
     cap_m = smooth(cap_edge - 0.006, cap_edge + 0.006, t) * (t < 0.975)
     cap_line = np.exp(-(((t - cap_edge + 0.004) / 0.012) ** 2)) * (t < 0.975)
-    cap_col = lin((255, 242, 204))
+    cap_col = lin((255, 238, 192))
     col = col * (1 - cap_m[..., None]) + cap_col * cap_m[..., None]
     col = col * (1 - 0.55 * cap_line[..., None]) + lin((184, 118, 46)) * 0.55 * cap_line[..., None]
 
@@ -224,10 +224,19 @@ def paint_tallow(F, base_color, base_rough, base_mask):
             ph = rng.uniform(0, 6.28)
             xc = xc0 + 0.04 * np.sin(along * 5.0 + ph)
             width = hw * (1.0 - 0.3 * np.clip(along, 0, 1))
-            run = (np.abs(F.x - xc) < width) & (along >= -0.05) & (along <= 1)
+            # Edges are analytic one-pixel ramps (about 0.012 studs), so every outline is
+            # anti-aliased instead of a stair-stepped boolean.
+            px = 0.012
+            a_st = (t_top - t) * STUD_PER_T
+            len_st = length * STUD_PER_T
+            run = (
+                np.clip((width - np.abs(F.x - xc)) / px + 0.5, 0, 1)
+                * np.clip((a_st + 0.05) / px + 0.5, 0, 1)
+                * np.clip((len_st - a_st) / px + 0.5, 0, 1)
+            )
             end_y = (t_top - length) * STUD_PER_T
             bulb_r = hw * 1.5
-            bulb = (F.x - xc) ** 2 + (F.y - end_y) ** 2 < bulb_r**2
+            bulb = np.clip((bulb_r - np.hypot(F.x - xc, F.y - end_y)) / px + 0.5, 0, 1)
             soft = box_blur(np.maximum(run, bulb).astype(np.float32), 1)
             drip_mask = np.maximum(drip_mask, soft)
             hl = np.exp(-(((F.x - (xc - 0.35 * width)) / (0.2 * width + 0.01)) ** 2))
@@ -238,7 +247,7 @@ def paint_tallow(F, base_color, base_rough, base_mask):
     core = np.clip((box_blur(drip_mask, 3) - 0.9) * 10.0, 0, 1) * drip_mask
     off_cap = 1 - cap_m
     ring = (np.clip(drip_mask - core, 0, 1) * off_cap)[..., None]
-    drip_col = lin((255, 242, 204)) * (1 - 0.75 * ring) + lin((214, 148, 62)) * 0.75 * ring
+    drip_col = lin((255, 248, 226)) * (1 - 0.75 * ring) + lin((206, 138, 56)) * 0.75 * ring
     col = col * (1 - dm) + drip_col * dm
     hl3 = (np.clip(hi, 0, 1) * drip_mask)[..., None]
     col = col * (1 - 0.7 * hl3) + lin((255, 253, 240)) * 0.7 * hl3
@@ -255,7 +264,7 @@ def paint_tallow(F, base_color, base_rough, base_mask):
 
     # Matte body, glossy fresh pours and cap.
     gloss = np.clip(np.maximum(drip_mask, cap_m * 0.9), 0, 1)
-    rough = (0.5 + 0.12 * F.gf) * (1 - gloss) + 0.2 * gloss
+    rough = (0.5 + 0.12 * F.gf) * (1 - gloss) + 0.3 * gloss
     rough = np.where(F.body, np.clip(rough, 0.1, 0.9), base_rough)
     # The seams glow as on the other skins; the pours' amber edges and the cap line glow faintly.
     wax_glow = np.clip(
