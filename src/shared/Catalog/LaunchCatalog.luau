@@ -745,7 +745,7 @@ type AuthoredSkins = {
 
 -- A monster whose Coin finish and premium skin are both uploaded and in assets/skins (the template
 -- names follow Catalog/SkinTemplates' one naming rule).
-local function authored(monsterId: string, altName: string, premiumName: string): AuthoredSkins
+local function authoredSkins(monsterId: string, altName: string, premiumName: string): AuthoredSkins
 	local cap = string.upper(string.sub(monsterId, 1, 1)) .. string.sub(monsterId, 2)
 	return {
 		altName = altName,
@@ -776,15 +776,15 @@ local AUTHORED_SKINS: { [string]: AuthoredSkins } = {
 	-- The other nine: Coin finishes (docs/art/skins/COIN_FINISHES.md, textures uploaded under
 	-- RolaWorks 2026-10-20, templates built by tools/skins/build-finish-templates.mjs) and premium
 	-- skins (imported under RolaWorks 2026-10-20, assets/skin_manifests/premium_skins_upload.json).
-	werewolf = authored("werewolf", "Rainwalker", "Moonlit Inspector"),
-	witch = authored("witch", "Tea & Ink", "Candlewick Archivist"),
-	ghost = authored("ghost", "Moonwash", "Bottled Moonlight"),
-	skeleton = authored("skeleton", "Aged Ivory", "Crooked Clockwork Curator"),
-	mummy = authored("mummy", "Tea-Stained Linen", "Midnight Bellhop"),
-	patchwork = authored("patchwork", "Sunday Stitch", "Stormcoat"),
-	scarecrow = authored("scarecrow", "Blue Harvest", "Harvest Host"),
-	gargoyle = authored("gargoyle", "Mossed Slate", "Bell-Tower Custodian"),
-	slime = authored("slime", "Blackberry", "Glassy Night Parcel"),
+	werewolf = authoredSkins("werewolf", "Rainwalker", "Moonlit Inspector"),
+	witch = authoredSkins("witch", "Tea & Ink", "Candlewick Archivist"),
+	ghost = authoredSkins("ghost", "Moonwash", "Bottled Moonlight"),
+	skeleton = authoredSkins("skeleton", "Aged Ivory", "Crooked Clockwork Curator"),
+	mummy = authoredSkins("mummy", "Tea-Stained Linen", "Midnight Bellhop"),
+	patchwork = authoredSkins("patchwork", "Sunday Stitch", "Stormcoat"),
+	scarecrow = authoredSkins("scarecrow", "Blue Harvest", "Harvest Host"),
+	gargoyle = authoredSkins("gargoyle", "Mossed Slate", "Bell-Tower Custodian"),
+	slime = authoredSkins("slime", "Blackberry", "Glassy Night Parcel"),
 }
 
 local function coinsFor(kind: Kind): number

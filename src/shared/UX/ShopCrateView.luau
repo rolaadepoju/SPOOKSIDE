@@ -50,6 +50,9 @@ ShopCrateView.UNKNOWN_ITEM = "A cosmetic"
 ShopCrateView.SOON_STAMP = "COMING SOON"
 ShopCrateView.PICK_TITLE = "OPEN IT FOR"
 ShopCrateView.PICK_LINE = "Pick one of your monsters first."
+-- The Monster Trunk when the player owns no monster yet (nothing to pick from).
+ShopCrateView.NO_MONSTER_LINE =
+	"Own a monster first. This trunk holds cosmetics for monsters you have."
 -- The disclosure (owner launch directive): some trunk items cost less bought directly than one crate.
 -- It is printed ONLY when the pool really holds such an item (a direct Coin price below the crate's),
 -- carries no number (the slip never prints the price) and is followed by a way to the shelves.
@@ -82,6 +85,7 @@ local REASON_LINES: { [string]: string } = {
 	COMING_SOON = "Coming soon. Nothing is for sale yet.",
 	RETIRED = "This trunk is no longer sold.",
 	NEEDS_MONSTER = ShopCrateView.PICK_LINE,
+	NO_MONSTERS = ShopCrateView.NO_MONSTER_LINE,
 	MONSTER_NOT_OWNED = "That monster is not yours yet.",
 	NOTHING_TO_ROLL = ShopCrateView.NOTHING_LEFT,
 }
@@ -290,7 +294,9 @@ local function viewOf(
 	if soon then
 		reason = block.status
 	elseif needsMonster then
-		reason = "NEEDS_MONSTER"
+		-- nothing to pick from: the player owns no monster yet
+		local none = typeof(block.monsters) == "table" and #block.monsters == 0
+		reason = if none then "NO_MONSTERS" else "NEEDS_MONSTER"
 	elseif monster and typeof(monster.reason) == "string" then
 		reason = monster.reason
 	elseif not targeted and typeof(block.reason) == "string" then
@@ -551,7 +557,7 @@ function ShopCrateView.summary(view: View): { string }
 		return lines
 	end
 	if view.needsMonster then
-		table.insert(lines, ShopCrateView.PICK_LINE)
+		table.insert(lines, view.reasonLine or ShopCrateView.PICK_LINE)
 		table.insert(lines, ShopCrateView.OWNED_RULE)
 		return lines
 	end
@@ -739,6 +745,7 @@ function ShopCrateView.allText(view: View): { string }
 		ShopCrateView.DIRECT_BUTTON,
 		ShopCrateView.PICK_TITLE,
 		ShopCrateView.PICK_LINE,
+		ShopCrateView.NO_MONSTER_LINE,
 		view.crateName,
 		view.poolLine,
 	}

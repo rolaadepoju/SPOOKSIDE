@@ -10,7 +10,6 @@ local Fixtures = require(script.Parent.Fixtures)
 
 local Shared = ReplicatedStorage.Shared
 local Crate = require(Shared.Meta.Crate)
-local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local LaunchStore = require(Shared.Meta.LaunchStore)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local ShopCosmeticsView = require(Shared.UX.ShopCosmeticsView)

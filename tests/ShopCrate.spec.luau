@@ -212,6 +212,19 @@ return {
 		Expect.equal(#ShopSceneView.monsterChoices(view, pick(view, "curio")), 0)
 	end,
 
+	["Monster Trunk: a player who owns no monster is told so, not asked to pick from an empty row"] = function()
+		local profile: any = profileOf(1000, false)
+		profile.Inventory.Monsters = {}
+		local view = shopOf(catalogOf(profile))
+		local st = pick(view, "monster")
+		Expect.equal(#ShopSceneView.monsterChoices(view, st), 0)
+		local crate = ShopSceneView.crateView(view, st)
+		Expect.falsy(crate.canOpen)
+		Expect.equal(crate.reason, "NO_MONSTERS")
+		Expect.equal(ShopCrateView.summary(crate)[1], ShopCrateView.NO_MONSTER_LINE)
+		Expect.equal(ShopCrateView.ticket(crate, ShopCrateView.idle()), nil)
+	end,
+
 	["Monster Trunk: with a pool at the minimum it opens for the chosen monster and the request names it"] = function()
 		local view = shopOf(catalogOf(profileOf(1000, false), nil, FINISHED))
 		local st = pick(view, "monster")
