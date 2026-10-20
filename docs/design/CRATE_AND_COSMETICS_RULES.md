@@ -9,6 +9,7 @@ Design rules for cosmetic crates, the single catalog and the ten-candle Mastery 
 ## 1. Crates hold cosmetics only
 
 - A crate can contain only cosmetic catalog items (§4). Never a monster, attack, Coin amount, XP, Mastery XP, candle, level, Battle Pass tier, boost or anything with a gameplay number.
+- **The lineup (owner decision 2026-10-20; details and pool sizes in [CRATE_FAMILY](CRATE_FAMILY.md)).** Curio Trunk 300 (broad cosmetics: skins, emotes, poses, titles, badges), Monster Trunk 350 (the player picks one OWNED monster, only that monster's cosmetics, never a monster, disabled while fewer than 3 are left for it), Paper & Ink Parcel 200 (identity: titles, nameplates, banners, badges, stamps), Seasonal Parcel (not for sale until a launch-season pool exists outside the Battle Pass). The retired Wardrobe Trunk is no longer sold. No crate ever holds a Mastery, Ranked, Level, First Night, Game Pass or Battle Pass (PASS) reward. Each crate has its own pool filter, price, manifest version and odds snapshot; the snapshot names the crate (and the monster), so a slip for one crate cannot open another.
 - **Owned-monster filter (by cosmetic scope, see §4).** A MONSTER_SPECIFIC item (a skin, an Inkwork, an ability VFX, a pose, a personality emote) is eligible only if the player owns that monster. A UNIVERSAL item (titles, badges, banners, nameplates) is eligible when its `compatibility` (if any) names an owned monster. A THEME_SET piece follows its own fit. A player who owns four monsters never rolls a Gargoyle skin.
 - **Only finished art.** A crate grants what it rolls, so only items whose art is FINAL (uploaded under RolaWorks and seen in game) are eligible; PLANNED stubs and AUTHORED-but-unuploaded art never come out (Meta/Crate.isEligible; lead decision 2026-10-16 after the Studio odds slip listed placeholder items). When nothing finished is eligible for a player, the CRATES tag stays "Coming soon".
 - **Duplicate protection (prefer unowned).** Build the eligible set, subtract what the player owns. While any unowned eligible item remains, a duplicate is never rolled. Rarity weights are then applied over only the tiers that still hold an unowned item (the weights of the remaining tiers are scaled up proportionally). The UI says so in plain words ("Items you already own are skipped"). When the unowned set is empty, the crate cannot be opened and nothing is charged ("You own everything this crate can give you").
@@ -24,7 +25,7 @@ One manifest per crate, versioned, in shared data (replicated, never secret; the
 {
 	crateId = "crate_candlelit_01",
 	manifestVersion = 1,           -- bumped on ANY change to odds or contents
-	priceCoins = 300,              -- LaunchCatalogPricing.CRATE_COINS (LOCKED: 300)
+	priceCoins = 300,              -- LaunchCatalogPricing.CRATE_PRICES (LOCKED: curio 300, monster 350, parcel 200)
 	eligibility = { monsterAgnostic = true, requiresOwnedMonster = true },
 	duplicatePolicy = "preferUnowned",
 	-- Weights are integers out of 10000 (basis points) so percentages are exact.
