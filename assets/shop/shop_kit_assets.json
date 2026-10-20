@@ -52,7 +52,36 @@
     90065543444887,
     92746408060078,
     96736164142825,
-    96860340767093
+    96860340767093,
+    120468295393520,
+    87128567477731,
+    125608157653657,
+    136612783417521,
+    135705844473048,
+    127468922086949,
+    127694711583706,
+    92100325151937,
+    87102543380084,
+    108594235223191,
+    86165404390762,
+    120000338830387,
+    78258264582925,
+    134342000439332,
+    116908286079525,
+    132727535776744,
+    74154585156857,
+    116466143264440,
+    95903172793715,
+    75082136622001,
+    114762087616784,
+    122953136996598,
+    88854896107278,
+    85865504628421,
+    76705816872380,
+    102786896983689,
+    88466435436934,
+    123548593162703,
+    131452659609910
   ],
   "atlas": "CS_KitAtlas2 SurfaceAppearance reused from the Crooked Suburb kit2 (tools/roblox/normalize-shop-kit.mjs): ColorMap, EmissiveMask, RoughnessMap (Image) and its TexturePack",
   "atlasVerified": "MarketplaceService:GetProductInfo 2026-10-16: 86520275037215, 132981389213027, 89972159278535 AssetTypeId 1 and 102653601653637 AssetTypeId 63, all CreatorTargetId 446344096 (RolaWorks)",
@@ -61,5 +90,9 @@
     132981389213027,
     89972159278535,
     102653601653637
-  ]
+  ],
+  "merch": {
+    "uploaded": "2026-10-20 via the Studio 3D Importer (Import Queue), Creator RolaWorks; 24 pieces / 29 meshes under ReplicatedStorage.ShopKit.Merch, CS_KitAtlas2 (pack 102653601653637) on every non-flame part",
+    "verified": "MarketplaceService:GetProductInfo: 29/29 meshes creator RolaWorks (Group) (2026-10-20)"
+  }
 }
