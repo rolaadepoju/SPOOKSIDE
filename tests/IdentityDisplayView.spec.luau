@@ -330,6 +330,30 @@ return {
 		Expect.near(layout.stage.ground, 1.06 * (7.6 / 10.6), 0.001)
 	end,
 
+	["every bundle stage carries its packaging: a closed gift box, its lid and a parcel, on the floor"] = function()
+		for _, bundleId in { "candlelight_patron", "vampire_spotlight" } do
+			local bundle = BundleCatalog.get(bundleId) :: BundleCatalog.Bundle
+			local pieces: { Piece } = {}
+			for _, id in bundle.items do
+				table.insert(pieces, pieceOf(id))
+			end
+			local layout = IdentityDisplayView.bundle(pieces, "Wren", { w = 10.6, ground = 1.06 })
+			sane(layout, bundleId)
+			local box = find(layout, "package") :: IdentityDisplayView.Part
+			local lid = find(layout, "package:lid") :: IdentityDisplayView.Part
+			local parcel = find(layout, "package:parcel") :: IdentityDisplayView.Part
+			Expect.equal(box.source, "SHOP_Bundle_Box")
+			Expect.equal(lid.source, "SHOP_Bundle_Box_Lid")
+			Expect.equal(parcel.source, "SHOP_Parcel")
+			-- the lid sits on the box, the box and parcel on the floor, nothing pulls the camera
+			Expect.truthy(lid.v > box.v and lid.v - lid.h / 2 <= box.v + box.h / 2 + 0.05)
+			Expect.near(box.v - box.h / 2, layout.stage.ground, 0.01)
+			Expect.near(parcel.v - parcel.h / 2, layout.stage.ground, 0.01)
+			Expect.falsy(box.frame or lid.frame or parcel.frame)
+			Expect.equal(box.focusId, nil, "packaging is not a bundle piece")
+		end
+	end,
+
 	["the place cards stand in front of the stage's velvet rope, on the floor"] = function()
 		for _, bundleId in { "candlelight_patron", "vampire_spotlight" } do
 			local bundle = BundleCatalog.get(bundleId) :: BundleCatalog.Bundle

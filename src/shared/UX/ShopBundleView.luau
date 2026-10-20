@@ -205,6 +205,91 @@ function ShopBundleView.displayPieces(
 	return out
 end
 
+-- The honest value breakdown (the bundle stage's "what is in it" sheet). Every row says how that
+-- piece is otherwise obtained, from the catalog item the caller looks up: "Only in this bundle",
+-- "<n> Coins" or "<n> Robux" (sold alone), or its other source. The bottom line is a saving ONLY
+-- when the server gave the separate total (see valueLine); otherwise it says plainly that none is
+-- claimed (Coin pieces have no Robux price to add up) or that every piece is exclusive.
+export type ItemLike = {
+	acquisition: { string },
+	coins: number?,
+	robux: { price: number }?,
+	kind: string?,
+}
+
+export type BreakdownRow = {
+	id: string,
+	name: string,
+	owned: boolean,
+	exclusive: boolean, -- sold only inside a bundle
+	how: string,
+}
+
+export type Breakdown = {
+	rows: { BreakdownRow },
+	count: number,
+	ownedCount: number,
+	exclusiveCount: number,
+	countLine: string, -- "5 pieces" / "5 pieces, 2 owned"
+	valueLine: string, -- the honest bottom line
+}
+
+function ShopBundleView.breakdown(bundle: Bundle, lookup: (id: string) -> ItemLike?): Breakdown
+	local rows: { BreakdownRow } = {}
+	local exclusive = 0
+	for _, piece in bundle.items do
+		local item = lookup(piece.id)
+		local how = "In this bundle"
+		local only = false
+		if item then
+			local alone = false
+			if table.find(item.acquisition, "COINS") and item.coins then
+				how = string.format("%s Coins alone", group(item.coins))
+				alone = true
+			elseif table.find(item.acquisition, "ROBUX") and item.robux then
+				how = string.format("%s Robux alone", group(item.robux.price))
+				alone = true
+			end
+			if not alone then
+				only = table.find(item.acquisition, "BUNDLE") ~= nil
+				how = if only then "Only in this bundle" else "Earned or sold elsewhere"
+			end
+		end
+		if only then
+			exclusive += 1
+		end
+		table.insert(rows, {
+			id = piece.id,
+			name = piece.name,
+			owned = piece.owned,
+			exclusive = only,
+			how = how,
+		})
+	end
+	local count = #bundle.items
+	local countLine = if bundle.ownedCount > 0
+		then string.format("%d pieces, %d owned", count, bundle.ownedCount)
+		else string.format("%d pieces", count)
+	local value = ShopBundleView.valueLine(bundle)
+	if value == nil then
+		if bundle.owned then
+			value = ShopBundleView.OWNED_LINE
+		elseif exclusive == count then
+			value = "Every piece is sold only in this bundle. No saving is claimed."
+		else
+			value = "Some pieces are also sold apart. No saving is claimed."
+		end
+	end
+	return {
+		rows = rows,
+		count = count,
+		ownedCount = bundle.ownedCount,
+		exclusiveCount = exclusive,
+		countLine = countLine,
+		valueLine = value :: string,
+	}
+end
+
 export type Slip = { kicker: string, name: string, line: string, stamp: string? }
 
 -- The paper slip: the pieces, what the player already owns, a saving only if the server gave the

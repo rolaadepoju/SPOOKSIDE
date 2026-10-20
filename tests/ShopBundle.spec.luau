@@ -275,4 +275,58 @@ return {
 		Expect.equal(unknown[1].kind, "other")
 		Expect.equal(unknown[1].name, view.bundles[1].items[1].name)
 	end,
+
+	["the value breakdown names how each piece is otherwise sold and claims no saving it cannot prove"] = function()
+		local lookup = function(id: string): any
+			return LaunchCatalog.DEFAULT.byId[id]
+		end
+		local spotlight = BundleCatalog.get("vampire_spotlight") :: BundleCatalog.Bundle
+		local view = ShopBundleView.build({
+			bundles = {
+				BundleCatalog.offer(spotlight, function(id: string)
+					return id == "vampire_emote_coin"
+				end, 7001),
+			},
+		})
+		local sheet = ShopBundleView.breakdown(view.bundles[1], lookup)
+		Expect.equal(sheet.count, 5)
+		Expect.equal(sheet.countLine, "5 pieces, 1 owned")
+		Expect.equal(sheet.rows[1].how, "149 Robux alone")
+		Expect.equal(sheet.rows[2].how, "200 Coins alone")
+		Expect.truthy(sheet.rows[3].exclusive)
+		Expect.equal(sheet.rows[3].how, "Only in this bundle")
+		Expect.equal(sheet.exclusiveCount, 3)
+		Expect.equal(sheet.valueLine, "Some pieces are also sold apart. No saving is claimed.")
+		-- every piece exclusive: said plainly, still no discount
+		local candle = BundleCatalog.get("candlelight_patron") :: BundleCatalog.Bundle
+		local cview = ShopBundleView.build({
+			bundles = { BundleCatalog.offer(candle, function()
+				return false
+			end, 7002) },
+		})
+		local csheet = ShopBundleView.breakdown(cview.bundles[1], lookup)
+		Expect.equal(csheet.exclusiveCount, csheet.count)
+		Expect.equal(
+			csheet.valueLine,
+			"Every piece is sold only in this bundle. No saving is claimed."
+		)
+		-- a saving appears only with the server's separate total
+		local saving = ShopBundleView.build({
+			bundles = {
+				{
+					id = "x",
+					name = "X",
+					robuxPrice = 100,
+					separateTotal = 160,
+					canBuy = true,
+					productId = 5,
+					items = { { id = "title_gravedigger", name = "G", owned = false } },
+				},
+			},
+		})
+		Expect.equal(
+			ShopBundleView.breakdown(saving.bundles[1], lookup).valueLine,
+			"Saves 60 Robux."
+		)
+	end,
 }
