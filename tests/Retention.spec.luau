@@ -145,6 +145,12 @@ return {
 		Expect.deepEqual(Milestones.grantReached(profile, Milestones.DEFAULT, 8), {})
 	end,
 
+	["the next milestone is always above the player's level, even with an older one unpaid"] = function()
+		local profile = ProfileSchema.default()
+		profile.Progression.Level = 5 -- reached by a jump: nothing granted yet
+		Expect.equal((RetentionStatus.nextMilestone(profile) :: any).level, 7)
+	end,
+
 	["a claim that levels the account pays its milestone at once, once"] = function()
 		local hub = Fakes.platform({
 			flags = { dailyRewards = true },

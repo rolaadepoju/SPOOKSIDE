@@ -30,15 +30,19 @@ export type Status = {
 
 local RetentionStatus = {}
 
--- The lowest level milestone not yet granted (a title is shown by its display name).
+-- The lowest level milestone above the player's level and not yet granted (a title is shown by its
+-- display name). One already reached but not yet paid (Milestones.grantReached pays it at the next
+-- settlement) is never offered as "next": a Level 5 card must not read "Next: Level 2".
 function RetentionStatus.nextMilestone(
 	profile: ProfileSchema.Profile,
 	list: { Milestones.Milestone }?
 ): NextMilestone?
 	local best: Milestones.Milestone? = nil
+	local level = profile.Progression.Level
 	for _, milestone in list or Milestones.DEFAULT do
 		if
 			milestone.metric == "level"
+			and milestone.threshold > level
 			and not RewardLedger.has(profile, Milestones.key(milestone.id))
 			and (best == nil or milestone.threshold < (best :: Milestones.Milestone).threshold)
 		then
