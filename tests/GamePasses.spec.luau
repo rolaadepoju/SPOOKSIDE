@@ -272,15 +272,24 @@ return {
 
 	-- ---- ids per universe ---------------------------------------------------------------------
 
-	["every universe lists the same four pass keys, all 0 = not for sale, and the table validates"] = function()
+	["every universe lists the same four passes with a real id of its own, and the table validates"] = function()
 		Expect.deepEqual(ProductIds.validate(), {})
+		local seen: { [number]: boolean } = {}
 		for universe, entry in ProductIds.UNIVERSES do
 			local passes = entry.gamePasses :: { [string]: number }
 			for _, pass in GamePassCatalog.PASSES do
-				Expect.equal(passes[pass.productKey], 0, universe .. " " .. pass.id)
-				Expect.equal(ProductIds.gamePass(universe, pass.productKey), 0)
+				local id = ProductIds.gamePass(universe, pass.productKey)
+				Expect.truthy(id > 0, universe .. " " .. pass.id .. " has its Creator Hub id")
+				Expect.equal(passes[pass.productKey], id)
+				Expect.falsy(seen[id], "a pass id belongs to one pass in one universe")
+				seen[id] = true
 			end
 		end
+		Expect.equal(
+			ProductIds.gamePass(ProductIds.STUDIO_FALLBACK, "night_patron"),
+			ProductIds.gamePass(0, "night_patron"),
+			"Studio resolves to the private dev passes"
+		)
 		Expect.equal(
 			ProductIds.gamePass(999, "night_patron"),
 			0,
@@ -711,17 +720,20 @@ return {
 		Expect.truthy(view.presets[4].locked == false, "unlocked by Wardrobe+")
 	end,
 
-	["with every id 0 the Hub view shows no pass for sale and the book is empty"] = function()
+	["the Hub view offers every configured pass with its own universe id"] = function()
 		local hub = Fakes.platform({ role = "Hub", flags = { launchStore = true } })
 		hub.join(1)
 		local state = hub.request(1, "query.hub").data
 		for _, entry in state.passes.passes do
-			Expect.falsy(entry.forSale, entry.id)
-			Expect.equal(entry.gamePassId, 0, entry.id .. ": no prompt id leaves the server")
+			Expect.truthy(entry.forSale, entry.id)
+			Expect.equal(
+				entry.gamePassId,
+				ProductIds.gamePass(0, (GamePassCatalog.get(entry.id) :: any).productKey),
+				entry.id .. ": the prompt id is the universe's own"
+			)
 		end
 		local book = GamePassBookView.build(state, false)
-		Expect.equal(#book.rows, 0)
-		Expect.equal(book.empty, GamePassBookView.EMPTY)
+		Expect.equal(#book.rows, #GamePassCatalog.PASSES)
 		Expect.falsy(book.loading)
 		Expect.truthy(GamePassBookView.build({}, false).loading)
 		Expect.equal(state.passes.limits.presets, 3)

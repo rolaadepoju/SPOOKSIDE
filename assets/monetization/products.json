@@ -17,10 +17,10 @@
         "Bundles.bundle_vampire_spotlight_v1": 3720171507
       },
       "gamePassIds": {
-        "GamePasses.night_patron": 0,
-        "GamePasses.wardrobe_plus": 0,
-        "GamePasses.emote_wheel_plus": 0,
-        "GamePasses.showcase_plus": 0
+        "GamePasses.night_patron": 2038235125,
+        "GamePasses.wardrobe_plus": 2038037064,
+        "GamePasses.emote_wheel_plus": 2041772482,
+        "GamePasses.showcase_plus": 2042342400
       },
       "created": "2026-10-16 (Coin packs); 2026-10-18 Curtain Call (R$149, Managed Pricing off, owner-approved); 2026-10-19 Midnight Mail pass R$399, Candlelight Patron R$149, Vampire Spotlight R$199 (lead, owner-authorized, Managed Pricing off)",
       "testStatus": "specs only; no live receipt yet"
@@ -39,10 +39,10 @@
         "Bundles.bundle_vampire_spotlight_v1": 3720171753
       },
       "gamePassIds": {
-        "GamePasses.night_patron": 0,
-        "GamePasses.wardrobe_plus": 0,
-        "GamePasses.emote_wheel_plus": 0,
-        "GamePasses.showcase_plus": 0
+        "GamePasses.night_patron": 2042564377,
+        "GamePasses.wardrobe_plus": 2042696332,
+        "GamePasses.emote_wheel_plus": 2037863035,
+        "GamePasses.showcase_plus": 2041892467
       },
       "created": "2026-10-18 (Coin packs and Curtain Call R$149, by the lead; Managed Pricing off, no icon yet; Curtain Call owner-approved). 2026-10-19 Midnight Mail pass R$399, Candlelight Patron R$149, Vampire Spotlight R$199 (lead, owner-authorized, Managed Pricing off, no icon yet).",
       "testStatus": "no purchase made; ids pasted from the lead's Creator Hub report"
@@ -93,8 +93,13 @@
     "labelsComputedBy": "src/shared/UX/CoinShopView.luau (labels); locked by tests/LaunchMonetization.spec.luau",
     "mostPopular": "none: no purchase data exists yet"
   },
-  "gamePasses": [],
-  "gamePassNote": "None created: no candidate (Monster Wardrobe, Afterparty Pack, Emote Pack, Profile Deluxe, Founder's Pack [SUPERSEDED 2026-10-19: the paid Founder concept is dead; First Night is a free early-player reward, never sold]) has implemented content yet. See docs/design/FOUNDER_OFFER_DECISION.md.",
+  "gamePasses": [
+    { "configKey": "GamePasses.night_patron", "displayName": "Night Patron", "type": "GamePass", "robux": 249, "managedPricing": false, "icon": "art/launch/gamepass/night_patron_512.png", "implementation": "Platform/GamePassService (UserOwnsGamePassAsync), Catalog/GamePassCatalog; looks only" },
+    { "configKey": "GamePasses.wardrobe_plus", "displayName": "Wardrobe+", "type": "GamePass", "robux": 99, "managedPricing": false, "icon": "art/launch/gamepass/wardrobe_plus_512.png", "implementation": "Meta/LoadoutPresets 3 -> 8; convenience only" },
+    { "configKey": "GamePasses.emote_wheel_plus", "displayName": "Emote Wheel+", "type": "GamePass", "robux": 99, "managedPricing": false, "icon": "art/launch/gamepass/emote_wheel_plus_512.png", "implementation": "emote5 / emote6 wheel slots; convenience only" },
+    { "configKey": "GamePasses.showcase_plus", "displayName": "Showcase+", "type": "GamePass", "robux": 149, "managedPricing": false, "icon": "art/launch/gamepass/showcase_plus_512.png", "implementation": "Meta/ProfileShowcase 3 -> 6; looks only" }
+  ],
+  "gamePassNote": "Created 2026-10-20 in both universes by the lead (owner-authorized), on sale at fixed prices, Managed Pricing off. No pass has been bought for testing. The paid Founder concept is dead (First Night is free).",
   "supersededCandidates": [
     { "name": "Founder's Pack", "supersededBy": "First Night (free: reach Level 2 within 60 days of launch; src/shared/Meta/FirstNight.luau)", "date": "2026-10-19" }
   ]

@@ -76,12 +76,13 @@ local UNIVERSES: { [number]: Table } = {
 			bundle_candlelight_patron_v1 = 3720171442, -- "Candlelight Patron Bundle", R$149
 			bundle_vampire_spotlight_v1 = 3720171507, -- "Vampire Spotlight Bundle", R$199
 		},
-		-- Game Pass ids, pasted from Creator Hub after the owner creates each pass. 0 = not for sale.
+		-- Created 2026-10-20 by the lead (owner-authorized), fixed price, Managed Pricing off, icons
+		-- from art/launch/gamepass. Never bought for testing.
 		gamePasses = {
-			night_patron = 0,
-			wardrobe_plus = 0,
-			emote_wheel_plus = 0,
-			showcase_plus = 0,
+			night_patron = 2038235125, -- "Night Patron", R$249
+			wardrobe_plus = 2038037064, -- "Wardrobe+", R$99
+			emote_wheel_plus = 2041772482, -- "Emote Wheel+", R$99
+			showcase_plus = 2042342400, -- "Showcase+", R$149
 		},
 	},
 	[ProductIds.PRODUCTION] = {
@@ -106,12 +107,13 @@ local UNIVERSES: { [number]: Table } = {
 			bundle_candlelight_patron_v1 = 3720171659, -- "Candlelight Patron Bundle", R$149
 			bundle_vampire_spotlight_v1 = 3720171753, -- "Vampire Spotlight Bundle", R$199
 		},
-		-- Game Pass ids, pasted from Creator Hub after the owner creates each pass. 0 = not for sale.
+		-- Created 2026-10-20 by the lead (owner-authorized), fixed price, Managed Pricing off, icons
+		-- from art/launch/gamepass. Never bought for testing.
 		gamePasses = {
-			night_patron = 0,
-			wardrobe_plus = 0,
-			emote_wheel_plus = 0,
-			showcase_plus = 0,
+			night_patron = 2042564377, -- "Night Patron", R$249
+			wardrobe_plus = 2042696332, -- "Wardrobe+", R$99
+			emote_wheel_plus = 2037863035, -- "Emote Wheel+", R$99
+			showcase_plus = 2041892467, -- "Showcase+", R$149
 		},
 	},
 }
