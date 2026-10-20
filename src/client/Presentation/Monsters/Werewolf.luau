@@ -16,6 +16,7 @@ local HitEvents = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Gameplay"):WaitForChild("HitEvents")
 )
 local Effects = require(script.Parent.Parent.Effects)
+local MasteryVfx = require(script.Parent.Parent.MasteryVfx)
 local MonsterAnimBase = require(script.Parent.Parent.MonsterAnimBase)
 local SkinRig = require(script.Parent.Parent.SkinRig)
 
@@ -78,6 +79,7 @@ local function contact(state: State, victim: Model)
 		victim = SkinRig.get(victim) or victim,
 		inkTarget = MonsterAnimBase.skinBody(state),
 		contact = victimRoot.Position + Vector3.new(0, 0.6, 0) - direction.Unit * 0.8,
+		accent = MasteryVfx.edge(attacker),
 		direction = direction,
 	})
 	Effects.release(ink)

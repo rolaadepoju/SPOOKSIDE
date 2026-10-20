@@ -20,6 +20,7 @@
 -- GetProductInfo 2026-10-17. Carry offsets stay empty (docs/art/launch-monsters/CARRY_SOCKET_PLAN.md).
 
 local Effects = require(script.Parent.Parent.Effects)
+local MasteryVfx = require(script.Parent.Parent.MasteryVfx)
 local MonsterAnimBase = require(script.Parent.Parent.MonsterAnimBase)
 
 type State = MonsterAnimBase.State
@@ -135,7 +136,13 @@ local controller = MonsterAnimBase.new({
 			)
 			local at = model:GetAttribute("sdLandPos")
 			if typeof(at) == "Vector3" then
-				Effects.groundRing(at, num(model, "sdOuter"), Effects.SLAM_AMBER, 0.6, 0.35)
+				Effects.groundRing(
+					at,
+					num(model, "sdOuter"),
+					MasteryVfx.pick(model, Effects.SLAM_AMBER),
+					0.6,
+					0.35
+				)
 			end
 		elseif finished ~= custom.sdEnd and custom.rings and landed == custom.sdLand then
 			clearRings(state) -- ended without a landing (a hit or a long fall)

@@ -27,6 +27,12 @@ export type Flourish =
 	| "bell"
 	| "web"
 	| "drop"
+	| "claw"
+	| "hat"
+	| "wisp"
+	| "bone"
+	| "wrap"
+	| "straw"
 export type Pattern =
 	"plain"
 	| "lanterns"
@@ -62,6 +68,17 @@ export type BadgeStyle = {
 	ink: string,
 	mark: Flourish, -- the device inside the badge
 	label: string, -- at most 3 characters, drawn inside (never a rank tier or number)
+}
+
+-- A Mastery Inkwork (candle 4): the monster's own Midnight Paper & Ink illustration frame, drawn
+-- over its portrait on the profile card. Earned only; the candle device is part of every one.
+export type Hatch = "slant" | "cross" | "ruled" | "stipple"
+export type InkworkStyle = {
+	ground: string, -- palette key of the mat under the hatching
+	line: string, -- palette key of the ink line and the corner devices
+	accent: string, -- palette key of the candle (always a candle tone)
+	motif: Flourish, -- the monster's device, drawn in the four corners
+	hatch: Hatch, -- how the lower margin is shaded
 }
 
 export type TitleStyle = {
@@ -340,6 +357,81 @@ for monsterId, initials in MASTERY_INITIALS do
 		{ shape = "seal", face = "plumDeep", ink = "candle", mark = "candle", label = initials }
 end
 
+-- Mastery Inkwork (candle 4), one per launch monster: a drawing of that monster's own device in the
+-- corners, a hatch style and a mat of its own, every one finished with the Mastery candle.
+local INKWORKS: { [string]: InkworkStyle } = {
+	mastery_inkwork_werewolf = {
+		ground = "paperShade",
+		line = "ink",
+		accent = "candle",
+		motif = "claw",
+		hatch = "slant",
+	},
+	mastery_inkwork_witch = {
+		ground = "paper",
+		line = "plumHaze",
+		accent = "candleBright",
+		motif = "hat",
+		hatch = "ruled",
+	},
+	mastery_inkwork_ghost = {
+		ground = "paperRaised",
+		line = "tealInk",
+		accent = "candle",
+		motif = "wisp",
+		hatch = "stipple",
+	},
+	mastery_inkwork_skeleton = {
+		ground = "paperShade",
+		line = "inkSecondary",
+		accent = "candleBright",
+		motif = "bone",
+		hatch = "cross",
+	},
+	mastery_inkwork_vampire = {
+		ground = "plumDeep",
+		line = "bone",
+		accent = "candleBright",
+		motif = "bat",
+		hatch = "slant",
+	},
+	mastery_inkwork_mummy = {
+		ground = "paperShade",
+		line = "coinDark",
+		accent = "candle",
+		motif = "wrap",
+		hatch = "ruled",
+	},
+	mastery_inkwork_patchwork = {
+		ground = "paper",
+		line = "coinCopper",
+		accent = "candleBright",
+		motif = "stitch",
+		hatch = "cross",
+	},
+	mastery_inkwork_scarecrow = {
+		ground = "paperShade",
+		line = "mossInk",
+		accent = "candle",
+		motif = "straw",
+		hatch = "stipple",
+	},
+	mastery_inkwork_gargoyle = {
+		ground = "nightRaised",
+		line = "silver",
+		accent = "candleBright",
+		motif = "bell",
+		hatch = "cross",
+	},
+	mastery_inkwork_slime = {
+		ground = "tealDeep",
+		line = "bone",
+		accent = "candle",
+		motif = "drop",
+		hatch = "stipple",
+	},
+}
+
 local TITLES: { [string]: TitleStyle } = {
 	plain = { ink = nil, italic = false },
 	whisper = { ink = nil, italic = true },
@@ -351,6 +443,7 @@ IdentityStyles.NAMEPLATES = table.freeze(NAMEPLATES)
 IdentityStyles.BANNERS = table.freeze(BANNERS)
 IdentityStyles.BADGES = table.freeze(BADGES)
 IdentityStyles.TITLES = table.freeze(TITLES)
+IdentityStyles.INKWORKS = table.freeze(INKWORKS)
 
 -- Which table a kind's styles live in (nil: the kind has no style recipe, e.g. a skin).
 local TABLE_OF: { [string]: { [string]: any } } = {
@@ -359,6 +452,7 @@ local TABLE_OF: { [string]: { [string]: any } } = {
 	badge = BADGES,
 	stamp = BADGES,
 	title = TITLES,
+	inkwork = INKWORKS,
 }
 
 -- "style:<key>" -> "<key>"; nil for any other reference.

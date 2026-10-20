@@ -40,6 +40,7 @@
 local Shared = script.Parent.Parent
 local CosmeticPricing = require(Shared.Economy.CosmeticPricing)
 local CosmeticReadiness = require(script.Parent.CosmeticReadiness)
+local MasteryVfx = require(script.Parent.MasteryVfx)
 local PassArt = require(script.Parent.PassArt)
 local LaunchCatalogPricing = require(Shared.Economy.LaunchCatalogPricing)
 local MasteryConfig = require(Shared.Economy.MasteryConfig)
@@ -692,9 +693,11 @@ local LADDER: { { candle: number, suffix: string, kind: Kind, name: string } } =
 	{ candle = 10, suffix = "pose_mastered", kind = "resultPose", name = "MASTERED Pose" },
 }
 
--- Finished Mastery identity rungs (text and Paper & Ink recipes, Catalog/IdentityStyles): the
--- candle-1 stamp, the candle-3 title and the candle-7 seal are real for every monster. Earned
--- only; they carry the Mastery candle device that no shop item may use.
+-- Finished Mastery rungs: the candle-1 stamp, the candle-3 title, the candle-4 Inkwork and the
+-- candle-7 seal are text and Paper & Ink recipes (Catalog/IdentityStyles); the candle-8 ability
+-- VFX is a data-driven recolour of the monster's attack effect (Catalog/MasteryVfx). All are real
+-- for every monster. Earned only; the identity ones carry the Mastery candle device that no shop
+-- item may use.
 local MASTERY_TITLES: { [string]: string } = {
 	werewolf = "Moon Chaser",
 	witch = "Hex Scholar",
@@ -707,6 +710,22 @@ local MASTERY_TITLES: { [string]: string } = {
 	gargoyle = "Stone Sentry",
 	slime = "Sludge Surfer",
 }
+-- Candle-4 Inkwork names (the recipes are IdentityStyles.INKWORKS "mastery_inkwork_<monster>").
+local INKWORK_NAMES: { [string]: string } = {
+	werewolf = "Moonlit Claw Study",
+	witch = "Grimoire Margin Plate",
+	ghost = "Lantern Wisp Wash",
+	skeleton = "Rattled Bone Etching",
+	vampire = "Velvet Nocturne Plate",
+	mummy = "Linen Wrap Rubbing",
+	patchwork = "Mended Quilt Sketch",
+	scarecrow = "Straw Hat Woodcut",
+	gargoyle = "Belfry Rubbing",
+	slime = "Inkwell Slick Wash",
+}
+-- Rungs whose finished name stands alone (a title is its text; an inkwork and an ability effect
+-- are named for the work, not "<Monster> ..."): the row is already this monster's.
+local NAME_STANDS_ALONE: { [string]: boolean } = { title = true, inkwork = true, abilityVfx = true }
 local FINISHED_RUNGS: { [string]: (monsterId: string) -> (string, string?) } = {
 	stamp = function(monsterId: string)
 		return "Mastery Stamp", "style:mastery_stamp_" .. monsterId
@@ -714,8 +733,16 @@ local FINISHED_RUNGS: { [string]: (monsterId: string) -> (string, string?) } = {
 	title_mastery = function(monsterId: string)
 		return MASTERY_TITLES[monsterId], nil
 	end,
+	inkwork_mastery = function(monsterId: string)
+		return INKWORK_NAMES[monsterId], "style:mastery_inkwork_" .. monsterId
+	end,
 	badge_mastery = function(monsterId: string)
 		return "Mastery Seal", "style:mastery_seal_" .. monsterId
+	end,
+	vfx_mastery = function(monsterId: string)
+		local variant = MasteryVfx.get(monsterId)
+		assert(variant, "no Mastery ability VFX for " .. monsterId)
+		return variant.name, MasteryVfx.ref(monsterId)
 	end,
 }
 
@@ -817,7 +844,9 @@ local function seed(): Definition
 			local display, ref = name .. " " .. rung.name, nil
 			if finish then
 				local finishedName, finishedRef = finish(monsterId)
-				display = if rung.kind == "title" then finishedName else name .. " " .. finishedName
+				display = if NAME_STANDS_ALONE[rung.kind]
+					then finishedName
+					else name .. " " .. finishedName
 				ref = finishedRef
 			end
 			add({

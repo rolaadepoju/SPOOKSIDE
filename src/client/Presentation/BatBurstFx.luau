@@ -36,6 +36,7 @@ export type Hop = {
 	apex: number, -- studs of the vault's height at mid-reach (hop 2: 0, a flat cut)
 	airtime: number, -- seconds the trail should last along the arc
 	second: boolean, -- hop 2: a smaller flare
+	accent: Color3?, -- a mastered Bat Burst's candle edge (MasteryVfx): the ribbons' far end
 }
 
 local function flatUnit(v: Vector3): Vector3
@@ -154,7 +155,7 @@ function BatBurstFx.play(hop: Hop)
 					beam.CurveSize0 = 1.6 * k
 					beam.CurveSize1 = -1.2 * k
 				end
-				beam.Color = ColorSequence.new(PLUM, TEAL)
+				beam.Color = ColorSequence.new(PLUM, hop.accent or TEAL)
 				beam.Parent = host
 				table.insert(beams, beam)
 			end
@@ -219,11 +220,11 @@ function BatBurstFx.play(hop: Hop)
 end
 
 -- A thin candle-amber outline on `skin` while the second hop is available. Returns cleanup.
-function BatBurstFx.glint(skin: Instance): () -> ()
+function BatBurstFx.glint(skin: Instance, accent: Color3?): () -> ()
 	local highlight = Instance.new("Highlight")
 	highlight.Name = "SS_BatBurstReady"
 	highlight.FillTransparency = 1
-	highlight.OutlineColor = CANDLE
+	highlight.OutlineColor = accent or CANDLE
 	highlight.OutlineTransparency = 0.45
 	highlight.DepthMode = Enum.HighlightDepthMode.Occluded
 	highlight.Adornee = skin
