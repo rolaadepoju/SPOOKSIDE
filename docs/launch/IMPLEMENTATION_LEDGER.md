@@ -36,7 +36,30 @@ Deployed PRIVATELY to all five DEV and all five production places as **`lc-2026-
 | Crate family | UPLOADED, PLAYED IN STUDIO, NOT DEPLOYED | Curio Trunk, Monster Trunk, Paper & Ink Parcel, Seasonal Parcel: Blender models, 20 RolaWorks meshes in `CrateKit`, each crate's own latch and lid measured in Studio Play (`docs/design/CRATE_FAMILY.md`); peel band floor fix. The Shop still sells one crate (wardrobe trunk), so nothing is player-visible until the CRATES tab passes `crateType` |
 | Still open | — | 3 remaining badges (next free window); crate family (3-4 crate models in Blender); per-item crate reveals; expanded shop scenery, Game Pass shelf and inventory; original-four presentation clips + premium skin / clip uploads; Battle Pass premium art (16 rows); phone/gamepad hardware; four-account Ranked |
 
-## Session 2026-10-20 (b): content completion batch (in progress)
+## Session 2026-10-20 (c): deployed candidate lc-2026-10-20.4, gap-ledger batch
+
+Candidate **`lc-2026-10-20.4` = `a241e11a`**: all five DEV and all five production places published from the built files, every confirmation Private; `develop.roblox.com/v1/universes` both `privacyType = Private`, `isActive = false`. Real Roblox Player smoke on the production start place: Hub, Rewards and Shop load (`docs/testing/evidence/deploy/PROD_Player_*_lc-2026-10-20.4.jpg`). After the tag: `18e507ac` (level card milestone fix, not deployed).
+
+| Item | State | Evidence / next |
+|---|---|---|
+| Gap ledger (vault reconciliation) | DONE | `docs/launch/GAP_LEDGER_2026-10-20.md` (TOP 12 drives the batch below) |
+| Premium ×9 + Coin finish ×9 skins | SEEN in the published DEV Hub | all 18 templates render textured (`docs/testing/evidence/DEV_Hub_PremiumAndFinishSkins_Lineup_2026-10-20.jpg`) |
+| Midnight Mail pass skins ×7 | UPLOADED + WIRED + SEEN | `DEV_Hub_MidnightMail_PassSkins_2026-10-20.jpg`; pass still not running (no window set) |
+| Clips: 9 emotes, 16 starter role clips, 9 pass clips | LOAD + PLAY in the published DEV Hub | all 34 ids load with lengths 1.3-4.9 s; emotes seen animating the skins (`DEV_Hub_PersonalityEmotes_Playing_2026-10-20.jpg`) |
+| Shop: crates counter, Curio odds, Game Pass shelf | SEEN in the published DEV Hub | `DEV_Hub_Shop_*.jpg`; production Shop opens in the real Player with the new skins in the featured row |
+| Monster Trunk with no monster owned | FIXED | honest "Own a monster first" line (was "Pick one" over an empty picker) |
+| Rewards book crash before launch is dated | FIXED + SEEN | `os.date` of an open-ended First Night window threw and the book drew empty; fixed, seen on DEV and production |
+| Level card "Next: Level 2" at Level 5 | FIXED (after the tag) | `18e507ac` |
+| Daily reward claim | PASS Studio (published DEV Hub, memory profile) | Coins 0 → 50, Rewards dot cleared, NEXT moved to the daily challenge |
+| Next-goal strip, Rewards dot, Postmatch NEXT + candle fill | MERGED, Hub strip SEEN | postmatch not seen yet |
+| Ticket "Next: <Mode> · <Map>" | MERGED + SEEN | |
+| In-world notice boards (Top Keepers / This week) | MERGED + SEEN | reuse the authored `CS_NoticeBoard`; empty board reads "No names yet. Be the first." |
+| Invite friends, notification opt-in, Join group, Get Premium | MERGED + SEEN (controls) | prompts themselves not opened; favorite prompt: no engine API, skipped |
+| Capture hints (mode card, Select, rules card) | MERGED | not seen on screen; Skeleton hint corrected |
+| Public-match spectating (Match servers) | MERGED | needs a multi-client Studio run; spectator root anchored |
+| Still open | — | badges 6-8 (free window after 2026-10-21 00:00 GMT); Mastery candles 2/4/5/6/8/9/10 art; pumpkin skins; Hub-hosted spectating; phone/gamepad hardware; four-account Ranked |
+
+## Session 2026-10-20 (b): content completion batch (deployed in lc-2026-10-20.4)
 
 Base `527dc9c2` → `1793ab5d` (pushed). Not yet deployed (production still `lc-2026-10-20.3`).
 
