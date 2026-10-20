@@ -55,7 +55,8 @@ local DEFAULTS: Flags = table.freeze({
 	promoRewards = false,
 	-- Modes
 	mode_keep_the_pumpkin = true,
-	mode_capture_the_pumpkin = false, -- planned
+	mode_capture_the_pumpkin = true, -- live on Last Train (2026-10-19)
+	ranked_capture_the_pumpkin = false, -- Capture in Ranked: off until a live team-Ranked test
 	mode_pumpkin_hoard = false, -- planned
 	-- Maintenance: no new queues, matches, Customs or teleports into matches (players already in
 	-- a match finish it).

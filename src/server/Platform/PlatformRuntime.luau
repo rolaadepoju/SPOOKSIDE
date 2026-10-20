@@ -49,7 +49,9 @@ function PlatformRuntime.rankedModes(server: Server): { string }
 	end
 	local disabled = FeatureFlags.disabledSet(server.live.flags)
 	for _, mode in ModeCatalog.all() do
-		if mode.rankedEligible and ModeCatalog.isPlayable(mode.id, disabled) then
+		local rankedOpen = mode.rankedFlag == nil
+			or FeatureFlags.enabled(server.live.flags, mode.rankedFlag)
+		if mode.rankedEligible and rankedOpen and ModeCatalog.isPlayable(mode.id, disabled) then
 			table.insert(modes, mode.id)
 		end
 	end

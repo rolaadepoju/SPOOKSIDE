@@ -236,7 +236,7 @@ return {
 		local none = CasualMatchRegistry.select(
 			{},
 			SOLO,
-			LiveConfig.resolve({ map_crooked_suburb = false }, nil, nil),
+			LiveConfig.resolve({ map_crooked_suburb = false, map_last_train = false }, nil, nil),
 			105
 		)
 		Expect.equal(none.kind, "unavailable")

@@ -50,16 +50,15 @@ local definitions: { MapDef } = {
 		-- LAST TRAIN: the moonlit trainyard (docs/maps/LAST_TRAIN.md). One yard, two marker sets: a
 		-- dense Keep the Pumpkin layout (16 FFA spawns, the pumpkin on the turntable hub) and a fair,
 		-- 180 degree symmetric Capture layout (CaptureHome 1/2 in the depot hearths, teamA/teamB spawn
-		-- groups). DEV until the Studio playtest and the kit upload: the loader builds it with TEMP
-		-- greybox art wherever a kit mesh is missing (Maps/LastTrainBuilder), never offered to
-		-- players until the owner flips the status.
+		-- groups). Live 2026-10-19: the RolaWorks kit is imported (ServerStorage.LastTrainKit, no
+		-- TEMP greybox left) and Capture passed a 4-client Studio run on it.
 		id = "last_train",
 		displayName = "Last Train",
-		status = "dev",
+		status = "live",
 		supportedModes = { "keep_the_pumpkin", "capture_the_pumpkin" },
 		maxPlayers = 16,
 		featureFlag = "map_last_train",
-		stage = "blockout",
+		stage = "artImport",
 		content = "LastTrain",
 		presentation = { intro = "last_train_intro", outro = "last_train_outro" },
 		lightingProfile = "last_train_moonlit",

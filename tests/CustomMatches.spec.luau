@@ -174,8 +174,9 @@ return {
 		local production = hubWith({ live = LiveConfig.default() })
 		production.join(1)
 		local prodMaps = production.request(1, "custom.options", {}).data.maps
-		Expect.equal(#prodMaps, 1)
+		Expect.equal(#prodMaps, 2)
 		Expect.equal(prodMaps[1].id, "crooked_suburb")
+		Expect.equal(prodMaps[2].id, "last_train")
 		Expect.equal(
 			production.request(1, "custom.create", config({ mapId = "greybox_arena" })).code,
 			"CUSTOM_CONFIG_INVALID"

@@ -63,6 +63,14 @@ local ENTRIES: { Entry } = {
 		h = 246,
 		baked = true,
 	},
+	{
+		name = "map_last_train",
+		text = "THE LAST TRAIN",
+		id = 90203340745074,
+		w = 711,
+		h = 257,
+		baked = true,
+	},
 }
 
 local byName: { [string]: Entry } = {}

@@ -45,8 +45,13 @@ return {
 		)
 		-- Planned modes are not playable as Customs until they ship.
 		Expect.equal(
-			CustomGameConfig.validate(config({ modeId = "capture_the_pumpkin" }) :: any, LIVE)[1],
+			CustomGameConfig.validate(config({ modeId = "pumpkin_hoard" }) :: any, LIVE)[1],
 			"mode unavailable"
+		)
+		-- Capture is live, but only on a map that hosts it (Crooked Suburb is Keep-only).
+		Expect.equal(
+			CustomGameConfig.validate(config({ modeId = "capture_the_pumpkin" }) :: any, LIVE)[1],
+			"map unavailable for mode"
 		)
 		Expect.equal(
 			CustomGameConfig.validate(config({ mapId = "no_such_map" }) :: any, LIVE)[1],

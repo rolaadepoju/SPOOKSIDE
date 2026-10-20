@@ -101,7 +101,7 @@ return {
 			PRIVATE_DEV,
 			LiveConfig.withEnvironment(LiveConfig.default(), Fakes.TEST_ENVIRONMENT),
 			LiveConfig.withEnvironment(
-				LiveConfig.resolve({ map_crooked_suburb = false }, nil, nil),
+				LiveConfig.resolve({ map_crooked_suburb = false, map_last_train = false }, nil, nil),
 				PlaceDirectory.matchEnvironment(
 					PlaceDirectory.environmentFor(PlaceConfig, DEV_UNIVERSE)
 				)

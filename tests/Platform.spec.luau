@@ -20,7 +20,7 @@ return {
 
 	["the disabled set plugs into catalog checks"] = function()
 		local off = FeatureFlags.disabledSet(FeatureFlags.resolve({}))
-		Expect.truthy(off.mode_capture_the_pumpkin)
+		Expect.truthy(off.mode_pumpkin_hoard)
 		Expect.truthy(ModeCatalog.isPlayable("keep_the_pumpkin", off))
 		Expect.equal(
 			Loadout.check(

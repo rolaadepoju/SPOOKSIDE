@@ -177,6 +177,16 @@ export const SIGNS = [
 		],
 		use: "Map intro title sign (Presentation/Cinematic/MapTitle)",
 	},
+	{
+		name: "map_last_train",
+		text: "THE LAST TRAIN",
+		seed: 73,
+		lines: [
+			{ text: "THE", cap: 40, tilt: 0.7, face: CANDLE_DEEP },
+			{ text: "LAST TRAIN", cap: 62, tilt: 0.8, face: PLUM },
+		],
+		use: "Map intro title sign (Presentation/Cinematic/MapTitle)",
+	},
 ];
 
 // ---------------------------------------------------------------------------------------------

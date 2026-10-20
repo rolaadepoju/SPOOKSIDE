@@ -80,10 +80,10 @@ local function report(): Analysis.Report
 end
 
 return {
-	["the catalog entry is the identity: a dev blockout hosting Keep and Capture"] = function()
+	["the catalog entry is the identity: a live yard hosting Keep and Capture"] = function()
 		local def = MapCatalog.get(MAP) :: MapCatalog.MapDef
-		Expect.equal(def.status, "dev", "never offered to players until the owner flips it")
-		Expect.equal(def.stage, "blockout")
+		Expect.equal(def.status, "live", "live since the kit import (2026-10-19)")
+		Expect.equal(def.stage, "artImport")
 		Expect.equal(def.maxPlayers, 16)
 		Expect.equal(def.featureFlag, "map_last_train")
 		Expect.equal(def.content, "LastTrain")
@@ -91,7 +91,7 @@ return {
 		Expect.truthy(MapCatalog.supports(def, "keep_the_pumpkin"))
 		Expect.truthy(MapCatalog.supports(def, "capture_the_pumpkin"))
 		Expect.falsy(MapCatalog.supports(def, "pumpkin_hoard"), "it has no Hoard banks")
-		Expect.falsy(MapCatalog.isPlayable(MAP, "keep_the_pumpkin"), "dev maps are never public")
+		Expect.truthy(MapCatalog.isPlayable(MAP, "keep_the_pumpkin"), "a live map is public")
 		Expect.truthy(MapCatalog.isPlayable(MAP, "keep_the_pumpkin", nil, true))
 		Expect.truthy(MapCatalog.isPlayable(MAP, "capture_the_pumpkin", nil, true))
 		Expect.falsy(

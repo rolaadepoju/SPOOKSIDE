@@ -47,6 +47,18 @@ local function queueSixteen()
 end
 
 return {
+	["Capture is live in Casual but offered in Ranked only once its ranked flag is on"] = function()
+		local shared = backend()
+		local hub = server(shared, "hub-a")
+		local modes = PlatformRuntime.rankedModes(hub.server)
+		Expect.truthy(table.find(modes, "keep_the_pumpkin") ~= nil)
+		Expect.equal(table.find(modes, "capture_the_pumpkin"), nil, "off by default at launch")
+		hub.server.live = LiveConfig.resolve({ ranked_capture_the_pumpkin = true }, nil, nil)
+		Expect.truthy(
+			table.find(PlatformRuntime.rankedModes(hub.server), "capture_the_pumpkin") ~= nil
+		)
+	end,
+
 	["16 players queue on two Hubs, one leased matchmaker forms the lobby, both Hubs send theirs"] = function()
 		local shared, a, b = queueSixteen()
 		PlatformRuntime.tick(a.server)

@@ -297,6 +297,21 @@
 			"id": 140149712151460,
 			"status": "uploaded",
 			"use": "Map intro title sign (Presentation/Cinematic/MapTitle)"
+		},
+		{
+			"name": "map_last_train",
+			"text": "THE LAST TRAIN",
+			"file": "map_last_train.png",
+			"svg": "map_last_train.svg",
+			"size": [
+				711,
+				257
+			],
+			"capHeight": 62,
+			"baked": true,
+			"id": 90203340745074,
+			"status": "uploaded",
+			"use": "Map intro title sign (Presentation/Cinematic/MapTitle)"
 		}
 	]
 }

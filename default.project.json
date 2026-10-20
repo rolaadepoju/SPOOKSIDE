@@ -71,6 +71,9 @@
       "MapKit2": {
         "$path": "assets/environment/crooked_suburb/kit2"
       },
+      "LastTrainKit": {
+        "$path": "assets/environment/last_train/kit"
+      },
       "FirstKnockKit": {
         "$path": "assets/firstknock/FirstKnockKit.rbxmx"
       },

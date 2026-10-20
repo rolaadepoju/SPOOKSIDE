@@ -83,7 +83,7 @@ if (ENV === "production") {
 const loader = read("src/server/Maps/MapLoader.luau");
 for (const quoted of declared) {
 	const id = quoted.slice(1, -1);
-	if (!loader.includes(`\t${id} = build`)) {
+	if (!new RegExp(`\\n\\t${id} = [A-Za-z_.]+,`).test(loader)) {
 		problems.push(`PlaceConfig matchMaps lists ${id}, but Maps/MapLoader has no builder for it`);
 	}
 }

@@ -23,6 +23,9 @@ export type ModeDef = {
 	rankedParties: boolean,
 	tunables: { [string]: any }?,
 	featureFlag: string?,
+	-- A Ranked-only flag: when set, the mode is offered in Ranked only while this flag is enabled
+	-- (FeatureFlags.enabled), so a mode can go live in Casual before Ranked.
+	rankedFlag: string?,
 }
 
 local MAX_PLAYERS = 16
@@ -46,13 +49,18 @@ local definitions: { ModeDef } = {
 		id = "capture_the_pumpkin",
 		featureFlag = "mode_capture_the_pumpkin",
 		displayName = "Capture the Pumpkin",
-		status = "planned",
+		-- Live 2026-10-19 on Last Train (its kit imported, 4-client Studio run passed). Public
+		-- Casual only: the Hub rotation offers it when the population supports it.
+		status = "live",
 		maxPlayers = MAX_PLAYERS,
 		minPlayers = 4,
 		teamCount = 2,
 		teamSize = 8,
 		allowsJoinInProgress = true,
 		rankedEligible = true,
+		-- Ranked stays Keep the Pumpkin at launch (Ranked Capture has had no live test): its own
+		-- flag, off by default, keeps it out of the Ranked queue while Casual offers it.
+		rankedFlag = "ranked_capture_the_pumpkin",
 		rankedParties = true,
 		tunables = CaptureThePumpkin,
 	},
