@@ -284,6 +284,20 @@ local function mount(
 	setFigure("skin")
 
 	-- Faces -------------------------------------------------------------------------------------
+	-- The product of every UIScale above `inst`: AbsoluteSize is in screen pixels, but offsets set
+	-- under a scaled ancestor are multiplied again, so screen rects are divided by this first.
+	local function guiScale(inst: Instance?): number
+		local s = 1
+		local node = inst
+		while node do
+			local u = node:FindFirstChildOfClass("UIScale")
+			if u then
+				s *= u.Scale
+			end
+			node = node.Parent
+		end
+		return if s > 0 then s else 1
+	end
 	-- Lays every face's 2D frame where its corners land through the camera.
 	local function layFaces()
 		if not alive then
@@ -307,14 +321,16 @@ local function mount(
 				size.Y
 			)
 			if rect then
+				local s = guiScale(slot.holder.Parent)
+				local w, h = rect.w / s, rect.h / s
 				slot.holder.Visible = true
-				slot.holder.Position = UDim2.fromOffset(rect.x, rect.y)
-				slot.holder.Size = UDim2.fromOffset(rect.w, rect.h)
+				slot.holder.Position = UDim2.fromOffset(rect.x / s, rect.y / s)
+				slot.holder.Size = UDim2.fromOffset(w, h)
 				slot.holder.Rotation = rect.rotation
 				local canvasSize = slot.canvas.Size
 				slot.scale.Scale = math.min(
-					rect.w / math.max(canvasSize.X.Offset, 1),
-					rect.h / math.max(canvasSize.Y.Offset, 1)
+					w / math.max(canvasSize.X.Offset, 1),
+					h / math.max(canvasSize.Y.Offset, 1)
 				)
 			else
 				slot.holder.Visible = false
