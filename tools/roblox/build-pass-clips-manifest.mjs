@@ -25,6 +25,12 @@ export const PASS_CLIPS = [
 // Emotes play at Action, READY and result poses at Action2 (the runtime sets Looped per role: results loop as a hold).
 const PRIORITY = { emote: "Action", ready: "Action2", result: "Action2" };
 
+// The ids already recorded (an upload is never forgotten by a regeneration).
+const manifestFile = resolve(root, "assets/skin_manifests/pass_clips_upload.json");
+const previousManifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, "utf8")) : { clips: [] };
+const previous = Object.fromEntries((previousManifest.clips ?? []).map((c) => [c.clip, c]));
+const previousUploaded = previousManifest.uploaded;
+
 function build() {
 	const clips = [];
 	for (const c of PASS_CLIPS) {
@@ -54,8 +60,9 @@ function build() {
 			markers: d.markers.map(([f, n]) => `${n}@${f}`),
 			uploadCreator: "RolaWorks (group 446344096)",
 			assetTypeId: 24,
-			assetId: null,
-			status: "PENDING_OWNER_UPLOAD",
+			// an uploaded id (and its status) recorded in the manifest is carried forward
+			assetId: previous[c.clip]?.assetId ?? null,
+			status: previous[c.clip]?.assetId ? previous[c.clip].status : "PENDING_OWNER_UPLOAD",
 		});
 	}
 	return {
@@ -66,6 +73,8 @@ function build() {
 		count: clips.length,
 		clips,
 	};
+	if (previousUploaded) result.uploaded = previousUploaded;
+	return result;
 }
 
 const out = build();
@@ -77,11 +86,13 @@ if (process.argv.includes("--check")) {
 		console.error("pass_clips_upload.json is stale (run node tools/roblox/build-pass-clips-manifest.mjs)");
 		process.exit(1);
 	}
-	if (missing.length || have.clips.some((c) => c.assetId !== null)) {
-		console.error("CHECK FAIL: missing files or an assetId was filled in", missing);
+	const bad = have.clips.filter((c) => c.assetId !== null && !(Number.isInteger(c.assetId) && c.assetId > 0));
+	if (missing.length || bad.length) {
+		console.error("CHECK FAIL: missing files or a malformed assetId", missing, bad.map((c) => c.clip));
 		process.exit(1);
 	}
-	console.log(`CHECK OK: ${out.count} pass clips, all files exist, no ids.`);
+	const uploaded = have.clips.filter((c) => c.assetId !== null).length;
+	console.log(`CHECK OK: ${out.count} pass clips, all files exist, ${uploaded} uploaded.`);
 } else {
 	writeFileSync(file, JSON.stringify(out, null, "\t") + "\n");
 	console.log("clips", out.count, "missing files", missing);

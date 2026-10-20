@@ -336,6 +336,18 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 			sale, acquire = "robux", "PREMIUM"
 		elseif identity and item.owned == true then
 			acquire = "EARNED" -- a Ranked / Level / event title the player holds
+		elseif has(item.acquisition, "PASS") and item.owned == true then
+			acquire = "EARNED" -- a Battle Pass reward the player claimed: wearable, never sold
+		end
+		-- A Battle Pass reward is never on a shop shelf until it is the player's (it is shown, with
+		-- its tier, in the Pass Book): no shelf entry for something the shop cannot sell.
+		if
+			sale == "none"
+			and not identity
+			and has(item.acquisition, "PASS")
+			and item.owned ~= true
+		then
+			continue
 		end
 		-- An identity item is shelved only when it is for sale or already the player's: the shop
 		-- never lists an earned title nobody holds (it is shown where it is earned).

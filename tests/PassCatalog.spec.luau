@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Expect = require(script.Parent.Expect)
+local Fixtures = require(script.Parent.Fixtures)
 
 local BattlePass = require(Shared.Seasons.BattlePass)
 local CosmeticReadiness = require(Shared.Catalog.CosmeticReadiness)
@@ -60,9 +61,12 @@ return {
 	end,
 
 	["premium cannot be sold while any premium row is unfinished, or without a product"] = function()
-		local missing = PassCatalog.unfinishedPremium(MM)
-		Expect.truthy(#missing > 0, "the fitted skins, emotes and poses are not finished yet")
-		Expect.falsy(PassCatalog.premiumSellable(MM, 123456))
+		-- Every Midnight Mail reward is uploaded (2026-10-20): the shipped catalog has no gap.
+		Expect.deepEqual(PassCatalog.unfinishedPremium(MM), {})
+		local gap = Fixtures.withUnfinished("mm_skin_dead_letter_clerk")
+		local missing = PassCatalog.unfinishedPremium(MM, gap)
+		Expect.truthy(#missing > 0, "one unfinished premium row")
+		Expect.falsy(PassCatalog.premiumSellable(MM, 123456, gap))
 		local finished = finishedCatalog()
 		Expect.deepEqual(PassCatalog.unfinishedPremium(MM, finished), {})
 		Expect.falsy(PassCatalog.premiumSellable(MM, 0, finished), "no product: not for sale")
@@ -70,8 +74,13 @@ return {
 	end,
 
 	["an unfinished row grants nothing (never an invisible id)"] = function()
-		local pass = PassCatalog.build(MM)
-		Expect.equal(pass.tiers[1].premium, nil, "Dead Letter Clerk is not finished")
+		local pass = PassCatalog.build(MM, Fixtures.withUnfinished("mm_skin_dead_letter_clerk"))
+		Expect.equal(
+			pass.tiers[1].premium,
+			nil,
+			"Dead Letter Clerk is not finished in this catalog"
+		)
+		Expect.truthy(PassCatalog.build(MM).tiers[1].premium ~= nil, "the shipped one grants it")
 		Expect.deepEqual(pass.tiers[2].premium, { cosmetics = { "title_mm_postmarked" } })
 		Expect.equal(pass.tiers[5].free and pass.tiers[5].free.coins, 100)
 		for _, tier in pass.tiers do

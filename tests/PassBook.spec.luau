@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Platform = game:GetService("ServerScriptService").Server.Platform
 local Expect = require(script.Parent.Expect)
+local Fixtures = require(script.Parent.Fixtures)
 local Fakes = require(script.Parent.Fakes)
 
 local HubState = require(Platform.HubState)
@@ -371,10 +372,11 @@ return {
 		-- The view the book builds from it agrees.
 		local view = PassBookView.build(state, nil, { catalog = finished })
 		Expect.equal(view.maxTier, 30)
-		-- With the default catalog nothing is finished: pending rows, no item names.
+		-- An unfinished row (art taken back to PLANNED) is pending: no item name reaches the client.
 		local env2 = Fakes.platform().server.env
 		env2.passDef = MM
-		env2.currentPass = PassCatalog.build(MM)
+		env2.currentPass =
+			PassCatalog.build(MM, Fixtures.withUnfinished("mm_skin_dead_letter_clerk"))
 		local hub2 = Fakes.platform({ flags = { battlePass = true }, env = env2 })
 		hub2.join(1)
 		local bare = (HubState.build(hub2.server, 1) :: any).battlePass

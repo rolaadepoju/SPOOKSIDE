@@ -91,6 +91,19 @@ function Fixtures.vampireOnlyDefinition(): LaunchCatalog.Definition
 	return def
 end
 
+-- The launch catalog with one item's art taken back to PLANNED (the "unfinished row" behaviour of
+-- the pass specs, now that every Midnight Mail reward is uploaded).
+function Fixtures.withUnfinished(itemId: string): LaunchCatalog.Catalog
+	local def = LaunchCatalog.seed()
+	for _, item in def.items do
+		if item.id == itemId then
+			item.art = "PLANNED"
+			item.previewRef = nil
+		end
+	end
+	return LaunchCatalog.new(def)
+end
+
 local vampireOnly: LaunchCatalog.Catalog? = nil
 function Fixtures.vampireOnlySkins(): LaunchCatalog.Catalog
 	if vampireOnly then
