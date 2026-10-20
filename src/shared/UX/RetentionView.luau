@@ -328,6 +328,9 @@ local function founderSection(state: { [string]: any }): Section?
 		return nil -- closed unearned, or earned by the next settlement (the level is already there)
 	end
 	local closesAt = number(night.closesAt)
+	-- No launch date yet (the window is open-ended: closesAt is math.huge, which os.date cannot
+	-- format) means no date at all: nothing reads like a countdown before the owner sets launch.
+	local dated = closesAt > 0 and closesAt < math.huge
 	return {
 		id = "founder",
 		title = "Founder",
@@ -339,10 +342,14 @@ local function founderSection(state: { [string]: any }): Section?
 				title = night.title,
 				detail = if earned
 					then "Your founder title and badge"
-					else string.format(
+					elseif dated then string.format(
 						"Reach Level %d by %s for the founder title and badge",
 						number(night.level),
-						if closesAt > 0 then os.date("!%b %d", closesAt) :: string else "the end"
+						os.date("!%b %d", closesAt) :: string
+					)
+					else string.format(
+						"Reach Level %d for the founder title and badge",
+						number(night.level)
 					),
 				state = if earned then "done" else "later",
 				note = if earned then "Earned" else nil,

@@ -232,4 +232,22 @@ return {
 			Expect.truthy(section.id ~= "founder")
 		end
 	end,
+
+	["before the owner sets launch the founder row has no date and never errors (Studio crash 2026-10-20)"] = function()
+		-- launchAt unset: the window is open-ended (closesAt = math.huge), which os.date cannot format.
+		local retention = {
+			level = 1,
+			firstNight = {
+				title = "First Night",
+				open = true,
+				earned = false,
+				level = 2,
+				closesAt = math.huge,
+			},
+		}
+		local view = RetentionView.build({ serverTime = LAUNCH, retention = retention } :: any)
+		local founder = view.sections[#view.sections]
+		Expect.equal(founder.id, "founder")
+		Expect.equal(founder.rows[1].detail, "Reach Level 2 for the founder title and badge")
+	end,
 }
