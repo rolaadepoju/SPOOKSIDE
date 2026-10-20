@@ -8,6 +8,7 @@ local Expect = require(script.Parent.Expect)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local CosmeticReadiness = require(Shared.Catalog.CosmeticReadiness)
 local LaunchCatalogPricing = require(Shared.Economy.LaunchCatalogPricing)
+local PassArt = require(Shared.Catalog.PassArt)
 local SkinTemplates = require(Shared.Catalog.SkinTemplates)
 
 local function fresh(): LaunchCatalog.Definition
@@ -113,6 +114,22 @@ return {
 				Expect.equal(item.previewRef, SkinTemplates.templateName(item.id), item.id)
 				Expect.falsy(string.find(item.previewRef :: string, "%d%d%d%d%d"), item.id)
 				Expect.falsy(string.find(item.previewRef :: string, "rbxasset", 1, true), item.id)
+			elseif PassArt.skin(item.id) then
+				-- Midnight Mail pass skins: AUTHORED in Blender (not uploaded) with the template name from the one registry
+				-- (Catalog/PassArt); FINAL only once the registry says the template ships.
+				local skin = PassArt.skin(item.id) :: PassArt.SkinArt
+				Expect.equal(item.art, if skin.final then "FINAL" else "AUTHORED", item.id)
+				Expect.equal(item.previewRef, SkinTemplates.templateName(item.id), item.id)
+				Expect.equal(skin.template, SkinTemplates.templateName(item.id), item.id)
+				Expect.falsy(string.find(item.previewRef :: string, "%d%d%d%d%d"), item.id)
+			elseif PassArt.clip(item.id) then
+				-- pass clips: PLANNED until an Animation id is recorded in the registry
+				Expect.equal(
+					item.art,
+					if PassArt.finished(item.id) then "FINAL" else "PLANNED",
+					item.id
+				)
+				Expect.equal(item.previewRef, nil, item.id)
 			elseif item.id == "vampire_emote_coin" then
 				Expect.equal(item.art, "FINAL", item.id)
 				Expect.equal(item.previewRef, nil, item.id)

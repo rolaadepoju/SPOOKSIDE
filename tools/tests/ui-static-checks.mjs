@@ -1038,6 +1038,65 @@ for (const name of DENSE) {
 	}
 }
 
+// 22. Midnight Mail pass art: Catalog/PassArt is the ONE registry. A skin may be `final = true` only when its template exists in
+//     assets/skins and its root is named like the registry; a clip id in the registry must be recorded in
+//     assets/skin_manifests/pass_clips_upload.json (assetId) and match the authored length and loop rule; both manifests list
+//     exactly the registry's pieces, name the same templates, and carry no id while the registry holds none.
+{
+	const passArtPath = join(root, "src/shared/Catalog/PassArt.luau");
+	const skinsManifestPath = join(root, "assets/skin_manifests/pass_skins_upload.json");
+	const clipsManifestPath = join(root, "assets/skin_manifests/pass_clips_upload.json");
+	if (!existsSync(passArtPath)) {
+		fail("src/shared/Catalog/PassArt.luau", "missing: the pass art registry");
+	} else if (!existsSync(skinsManifestPath) || !existsSync(clipsManifestPath)) {
+		fail("assets/skin_manifests", "pass_skins_upload.json and pass_clips_upload.json must exist");
+	} else {
+		const src = readFileSync(passArtPath, "utf8");
+		// StyLua may wrap each entry over several lines, so the patterns allow any whitespace between fields.
+		const skins = [...src.matchAll(/\n\t(mm_skin_[a-z_]+) = \{\s*monster = "([a-z]+)",\s*template = "([A-Za-z0-9_]+)",\s*final = (true|false),?\s*\}/g)].map((m) => ({ itemId: m[1], monster: m[2], template: m[3], final: m[4] === "true" }));
+		const clips = [...src.matchAll(/\n\t(mm_(?:emote|ready|pose)_[a-z_]+) = \{\s*monster = "([a-z]+)",\s*role = "([a-z]+)",\s*id = "([^"]*)",\s*seconds = ([0-9.]+),\s*loop = (true|false),?\s*\}/g)].map((m) => ({ itemId: m[1], monster: m[2], role: m[3], id: m[4], seconds: Number(m[5]), loop: m[6] === "true" }));
+		if (skins.length !== 7) fail("src/shared/Catalog/PassArt.luau", `expected 7 pass skins in SKINS, found ${skins.length}`);
+		if (clips.length !== 9) fail("src/shared/Catalog/PassArt.luau", `expected 9 pass clips in CLIPS, found ${clips.length}`);
+		const skinManifest = JSON.parse(readFileSync(skinsManifestPath, "utf8"));
+		const clipManifest = JSON.parse(readFileSync(clipsManifestPath, "utf8"));
+		for (const s of skins) {
+			const rule = "SS_" + s.itemId.split("_").map((p) => p[0].toUpperCase() + p.slice(1)).join("_") + "_FBX";
+			if (s.template !== rule) fail("src/shared/Catalog/PassArt.luau", `${s.itemId}: template ${s.template} must follow the SkinTemplates rule (${rule})`);
+			const entry = (skinManifest.skins ?? []).find((e) => e.itemId === s.itemId);
+			if (!entry) fail(skinsManifestPath, `no manifest entry for ${s.itemId}`);
+			else if (entry.templateName !== s.template || entry.monster !== s.monster) fail(skinsManifestPath, `${s.itemId}: template/monster differ from PassArt`);
+			if (s.final) {
+				const file = join(root, "assets/skins", `${s.template}.rbxmx`);
+				if (!existsSync(file)) fail("src/shared/Catalog/PassArt.luau", `${s.itemId} is final but assets/skins/${s.template}.rbxmx does not exist`);
+				else {
+					const rootName = readFileSync(file, "utf8").match(/<string name="Name">([^<]*)<\/string>/);
+					if (!rootName || rootName[1] !== s.template) fail(file, `root instance must be named ${s.template}`);
+				}
+			}
+		}
+		for (const c of clips) {
+			const entry = (clipManifest.clips ?? []).find((e) => e.itemId === c.itemId);
+			if (!entry) {
+				fail(clipsManifestPath, `no manifest entry for ${c.itemId}`);
+				continue;
+			}
+			if (entry.monster !== c.monster || entry.registryKey?.role !== c.role) fail(clipsManifestPath, `${c.itemId}: monster/role differ from PassArt`);
+			if (Math.abs(entry.seconds - c.seconds) > 0.011 || entry.loop !== c.loop) fail(clipsManifestPath, `${c.itemId}: authored length/loop differ from PassArt (${entry.seconds}s loop ${entry.loop} vs ${c.seconds}s loop ${c.loop})`);
+			if (!existsSync(join(root, entry.file))) fail(clipsManifestPath, `${c.itemId}: ${entry.file} does not exist`);
+			if (c.id === "") {
+				if (entry.assetId !== null) fail(clipsManifestPath, `${c.itemId}: the manifest holds an id the registry does not`);
+			} else {
+				const digits = c.id.match(/^rbxassetid:\/\/([1-9][0-9]{5,19})$/);
+				if (!digits) fail("src/shared/Catalog/PassArt.luau", `${c.itemId}: ${c.id} is not a well-formed Animation id`);
+				else if (String(entry.assetId) !== digits[1]) fail(clipsManifestPath, `${c.itemId}: registry id ${digits[1]} is not recorded as assetId in the manifest`);
+			}
+		}
+		for (const e of clipManifest.clips ?? []) {
+			if (e.assetId === null && e.status !== "PENDING_OWNER_UPLOAD") fail(clipsManifestPath, `${e.itemId}: no id yet but status ${e.status}`);
+		}
+	}
+}
+
 if (problems.length > 0) {
 	console.log(problems.join("\n"));
 	process.exit(1);

@@ -40,6 +40,7 @@
 local Shared = script.Parent.Parent
 local CosmeticPricing = require(Shared.Economy.CosmeticPricing)
 local CosmeticReadiness = require(script.Parent.CosmeticReadiness)
+local PassArt = require(script.Parent.PassArt)
 local LaunchCatalogPricing = require(Shared.Economy.LaunchCatalogPricing)
 local MasteryConfig = require(Shared.Economy.MasteryConfig)
 local RosterUnlockConfig = require(Shared.Economy.RosterUnlockConfig)
@@ -1011,8 +1012,19 @@ local function seed(): Definition
 	profileItem("banner_mm_midnight_mail", "banner", "Midnight Mail", PASS, "mm_midnight_mail")
 	profileItem("nameplate_mm_twine_knot", "nameplate", "Twine Knot", PASS, "mm_twine_knot")
 	profileItem("nameplate_mm_moth_mail", "nameplate", "Moth Mail", PASS, "mm_moth_mail")
-	-- Fitted pass pieces (PLANNED art; each fits exactly one monster).
+	-- Fitted pass pieces (each fits exactly one monster). Their art state comes from Catalog/PassArt, the one registry the
+	-- lead fills in: a skin is AUTHORED (Blender, not uploaded) with its template name until its template ships, then FINAL;
+	-- a clip is PLANNED until its Animation id is recorded, then FINAL. Never FINAL without the registered art.
 	local function passPiece(id: string, kind: Kind, monsterId: string, display: string)
+		local art: "PLANNED" | "AUTHORED" | "FINAL" = "PLANNED"
+		local previewRef: string? = nil
+		local skin = PassArt.skin(id)
+		if skin then
+			art = if skin.final then "FINAL" else "AUTHORED"
+			previewRef = skin.template
+		elseif PassArt.finished(id) then
+			art = "FINAL"
+		end
 		add({
 			id = id,
 			kind = kind,
@@ -1021,7 +1033,8 @@ local function seed(): Definition
 			displayName = display,
 			acquisition = { "PASS" },
 			crateEligible = false,
-			art = "PLANNED",
+			art = art,
+			previewRef = previewRef,
 		})
 	end
 	passPiece("mm_skin_dead_letter_clerk", "skin", "witch", "Dead Letter Clerk")

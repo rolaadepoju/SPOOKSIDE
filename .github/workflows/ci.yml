@@ -37,6 +37,9 @@ jobs:
       - name: Static UI checks
         run: node tools/tests/ui-static-checks.mjs
 
+      - name: Midnight Mail pass art manifests
+        run: node tools/skins/build-pass-skins.mjs --check && node tools/roblox/build-pass-clips-manifest.mjs --check
+
       - name: Feedback relay tests and secret scans
         run: node --test tools/feedback-relay/relay.test.mjs
 
