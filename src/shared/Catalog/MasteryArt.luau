@@ -7,6 +7,7 @@
 --   candle 5  `<monster>_pose_mastery`   result pose the podium figure and the Locker / Monster Select result pose
 --   candle 6  `<monster>_idle_mastery`   social idle the idle loop of the player's own Hub social body
 --   candle 9  `<monster>_ready_mastery`  READY anim  the READY clip of the hero preview (Monster Select, Locker)
+--   candle 10 `<monster>_pose_mastered`  result pose the MASTERED pose (same players as candle 5)
 --
 -- A rung is FINAL in the catalog exactly when its well-formed id is registered here (MasteryArt.finished). Every row is an
 -- RolaWorks Animation, uploaded 2026-10-20. Never invent an id: an empty id means "not uploaded yet" and plays nothing.
@@ -326,6 +327,77 @@ local CLIPS: { [string]: ClipArt } = {
 		role = "ready",
 		id = "rbxassetid://84248810161716",
 		seconds = 1.6,
+		loop = true,
+	},
+	-- candle 10 `<monster>_pose_mastered`: the MASTERED result pose (uploaded 2026-10-20)
+	werewolf_pose_mastered = {
+		monster = "werewolf",
+		role = "result",
+		id = "rbxassetid://106444734253452",
+		seconds = 2,
+		loop = true,
+	},
+	witch_pose_mastered = {
+		monster = "witch",
+		role = "result",
+		id = "rbxassetid://101984386968669",
+		seconds = 2,
+		loop = true,
+	},
+	ghost_pose_mastered = {
+		monster = "ghost",
+		role = "result",
+		id = "rbxassetid://124222540799776",
+		seconds = 2,
+		loop = true,
+	},
+	skeleton_pose_mastered = {
+		monster = "skeleton",
+		role = "result",
+		id = "rbxassetid://129797358324776",
+		seconds = 2,
+		loop = true,
+	},
+	vampire_pose_mastered = {
+		monster = "vampire",
+		role = "result",
+		id = "rbxassetid://112092292567599",
+		seconds = 2,
+		loop = true,
+	},
+	mummy_pose_mastered = {
+		monster = "mummy",
+		role = "result",
+		id = "rbxassetid://97325542875213",
+		seconds = 2,
+		loop = true,
+	},
+	patchwork_pose_mastered = {
+		monster = "patchwork",
+		role = "result",
+		id = "rbxassetid://111109517739264",
+		seconds = 2,
+		loop = true,
+	},
+	scarecrow_pose_mastered = {
+		monster = "scarecrow",
+		role = "result",
+		id = "rbxassetid://79472904266476",
+		seconds = 2,
+		loop = true,
+	},
+	gargoyle_pose_mastered = {
+		monster = "gargoyle",
+		role = "result",
+		id = "rbxassetid://84031858193398",
+		seconds = 2,
+		loop = true,
+	},
+	slime_pose_mastered = {
+		monster = "slime",
+		role = "result",
+		id = "rbxassetid://140150497371886",
+		seconds = 2,
 		loop = true,
 	},
 }

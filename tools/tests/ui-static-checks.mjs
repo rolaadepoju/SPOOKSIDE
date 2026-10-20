@@ -1188,10 +1188,10 @@ for (const name of DENSE) {
 		fail("assets/skin_manifests/mastery_clips_upload.json", "must exist");
 	} else {
 		const src = readFileSync(masteryPath, "utf8");
-		const clips = [...src.matchAll(/\n\t([a-z]+_(?:emote|pose|idle|ready)_mastery) = \{\s*monster = "([a-z]+)",\s*role = "([a-z]+)",\s*id = "([^"]*)",\s*seconds = ([0-9.]+),\s*loop = (true|false),?\s*\}/g)].map((m) => ({ itemId: m[1], monster: m[2], role: m[3], id: m[4], seconds: Number(m[5]), loop: m[6] === "true" }));
+		const clips = [...src.matchAll(/\n\t([a-z]+_(?:(?:emote|pose|idle|ready)_mastery|pose_mastered)) = \{\s*monster = "([a-z]+)",\s*role = "([a-z]+)",\s*id = "([^"]*)",\s*seconds = ([0-9.]+),\s*loop = (true|false),?\s*\}/g)].map((m) => ({ itemId: m[1], monster: m[2], role: m[3], id: m[4], seconds: Number(m[5]), loop: m[6] === "true" }));
 		const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 		const roleOfKind = { emote: "emote", resultPose: "result", socialIdle: "idle", readyAnim: "ready" };
-		if (clips.length !== 40) fail(rel, `expected 40 Mastery clips in CLIPS, found ${clips.length}`);
+		if (clips.length !== 50) fail(rel, `expected 50 Mastery clips in CLIPS, found ${clips.length}`);
 		const byId = new Map(clips.map((c) => [c.itemId, c]));
 		if (byId.size !== clips.length) fail(rel, "an item id is registered twice");
 		for (const c of clips) {

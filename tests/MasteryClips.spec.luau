@@ -46,6 +46,13 @@ local RUNGS = {
 		role = "ready",
 		slot = "readyAnim",
 	},
+	{
+		suffix = "pose_mastered",
+		candle = 10,
+		kind = "resultPose",
+		role = "result",
+		slot = "resultPose",
+	},
 }
 
 local function profileFor(monsterId: string, xp: number): any
@@ -58,7 +65,7 @@ end
 
 return {
 	["all forty clips resolve, each to its own monster and role"] = function()
-		Expect.equal(#MasteryArt.itemIds(), 40)
+		Expect.equal(#MasteryArt.itemIds(), 50)
 		Expect.equal(#MONSTERS, 10)
 		for _, monsterId in MONSTERS do
 			for _, rung in RUNGS do
@@ -121,8 +128,8 @@ return {
 				Expect.equal(item.monsterId, monsterId, item.id)
 			end
 		end
-		-- the rungs without a clip (and the MASTERED pose) are untouched
-		Expect.equal((CATALOG.byId.witch_pose_mastered :: any).art, "PLANNED")
+		-- the rung without art (the MASTERED skin) is untouched
+		Expect.equal((CATALOG.byId.witch_skin_mastered :: any).art, "PLANNED")
 	end,
 
 	["they are earned only: no price, crate, bundle, shop or pass"] = function()
