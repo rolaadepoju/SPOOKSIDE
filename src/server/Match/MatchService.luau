@@ -458,6 +458,11 @@ local function quietPart(item: Instance)
 		item.CanCollide = false
 		item.CanTouch = false
 		item.CanQuery = false
+		-- With nothing colliding the body would fall through the map and respawn forever: the root
+		-- stays where it spawned (the camera follows the watched player, not this body).
+		if item.Name == "HumanoidRootPart" then
+			item.Anchored = true
+		end
 	elseif item:IsA("Decal") then
 		item.Transparency = 1
 	elseif item:IsA("BillboardGui") then
