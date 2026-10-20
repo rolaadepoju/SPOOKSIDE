@@ -54,3 +54,7 @@ A first run on the earlier build (`last-train-test.rbxlx`, 2 clients then +2) fo
   - the Hub rotation.
 
 Screenshot: `multiclient_stolen_hud.jpg` (a Moon client while its pumpkin is carried: STOLEN card, the toast, the timer).
+
+## Ending stamp on screen (2026-10-20)
+
+Last Train test place (`last-train.project.json`, `DevMode = capture_the_pumpkin`), solo Studio Play, round ended 0-0 with `/spk short`. The Ending phase lasts 1 s, so a client watcher cloned the live ScreenGuis 0.6 s into Ending; the frozen copy shows the real stamp **"DRAW!"** over the next round's monster select (`Studio_Capture_Ending_Draw_2026-10-20.jpg`; the texts read at that moment: `NEW MONSTER | DRAW!`). The winning variant ("Moon wins!") is the same label fed by `CaptureTeamView` (spec-covered); it was not put on screen in this run.
