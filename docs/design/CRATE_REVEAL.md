@@ -24,8 +24,8 @@ Times are seconds from the start of the full mode. Each beat is its own moving p
 |---|---|---|---|---|---|---|
 | 1 | `approach` | 0.00 | 1.10 | the Shop goes dark (0.3 s), the room fades in, the camera dollies approach to hero; the header THE WARDROBE TRUNK fades in | none | |
 | 2 | `sealCrack` | 1.10 | 0.45 | the wax seal splits along a zig-zag and the halves part and fall | `UI_Paper_Open` | `STAMP_HIT` |
-| 3 | `lockDrop` | 1.55 | 0.65 | the padlock lets go of the staple and tumbles to the rug | `Yard_DoorWake` (silent gap) | `WOOD_HEAVY` |
-| 4 | `lidHeave` | 2.20 | 1.10 | light leaks from the seam, then the lid swings 108 degrees about its hinge (slow start, weight, a small knock back); the camera starts easing to the reveal pose | `Yard_DoorOpen` (silent gap) | `WOOD_HEAVY` |
+| 3 | `lockDrop` | 1.55 | 0.65 | the padlock lets go of the staple and tumbles to the rug | `Crate_Latch` | `WOOD_HEAVY` |
+| 4 | `lidHeave` | 2.20 | 1.10 | light leaks from the seam, then the lid swings 108 degrees about its hinge (slow start, weight, a small knock back); the camera starts easing to the reveal pose | `Crate_LidOpen` | `WOOD_HEAVY` |
 | 5 | `glow` | 2.70 | 0.90 | the inner glow plate swells, the seam light gives way to it, the room warms (ambient + light colour), dust drifts in the beam | `Mastery_CandleLit` | `CANDLE_WAKE` |
 | 6 | `itemRises` | 3.40 | 1.30 | the cosmetic rises from the glow to `ItemAnchor`, a small turn settling out | `Yard_Bell` | `PAPER_SETTLE` |
 | 7 | `name` | 4.55 | 0.45 | the item name (display face) and ONE label, plus the duplicate-protection words, fade in | `UI_Paper_Open` | `PAPER_SETTLE` |
@@ -34,7 +34,7 @@ Times are seconds from the start of the full mode. Each beat is its own moving p
 
 Total about 5.85 s (plus the 0.3 s hand-off). Order contract (checked by the spec and `problems()`): the seal finishes cracking before the lock drops, the lock is gone before the lid moves, the glow cannot start before the lid, the item cannot rise before the glow.
 
-Every cue is an existing `SoundRegistry` cue (a spec test enforces it). Two are silent until a master is recorded, listed in `CrateRevealView.CUE_GAPS`: the lock drop (a latch / padlock master) and the lid heave (a heavy wooden lid master). `UI_Stamp` is played by `Motion.stamp` itself.
+Every cue is an existing `SoundRegistry` cue (a spec test enforces it). The lock and lid have their own original masters (2026-10-19, `tools/music/sfx.mjs`, uploaded under RolaWorks): `Crate_Latch` (rattle, shackle release, the lock landing on the rug) and `Crate_LidOpen` (hinge creak rising with the lid, the knock at its stop). `CrateRevealView.CUE_GAPS` is empty. `UI_Stamp` is played by `Motion.stamp` itself.
 
 ## What the player reads
 

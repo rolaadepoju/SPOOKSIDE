@@ -1,0 +1,32 @@
+{
+	"schema": "spookside.audio.approval/1",
+	"source": "Owner authorization 2026-10-19 (session directive: finish the crate latch and lid audio; upload original SPOOKSIDE audio to RolaWorks) under the standing pre-approval of small original sound additions that fit the game (spooky-cute, no gore). Rendered and measured by tools/music/sfx.mjs; the lead could not audition by ear in this session.",
+	"approved": 2,
+	"total": 2,
+	"sounds": [
+		{
+			"name": "SPK_UI_Crate_Latch",
+			"event": "Crate_Latch",
+			"group": "SFX",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/sfx/crate/SPK_UI_Crate_Latch.wav",
+			"durationS": 1.2,
+			"lufs": -24,
+			"note": "original crate one-shot, mono 44.1 kHz; true peak -9.5 dBTP, 0 clipped samples"
+		},
+		{
+			"name": "SPK_UI_Crate_LidOpen",
+			"event": "Crate_LidOpen",
+			"group": "SFX",
+			"loop": false,
+			"verdict": "approve",
+			"take": 1,
+			"file": "assets/audio/sfx/crate/SPK_UI_Crate_LidOpen.wav",
+			"durationS": 1.45,
+			"lufs": -23,
+			"note": "original crate one-shot, mono 44.1 kHz; true peak -7.5 dBTP, 0 clipped samples"
+		}
+	]
+}

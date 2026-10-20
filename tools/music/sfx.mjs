@@ -16,7 +16,6 @@ import { Biquad, SR, TWO_PI, clamp, dbToLin, decodeWav, linToDb, makeRng } from 
 import { integratedLufs, limit, peaks } from "./lib/loudness.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const OUT_DIR = join(root, "assets", "audio", "sfx", "abilities");
 
 // --- primitives ---------------------------------------------------------------------------------
 
@@ -350,8 +349,92 @@ function sludgeSlide() {
 	return filterInPlace(out, "hp", 70);
 }
 
-// name -> { render, event, lufs target, note }
+// --- the Wardrobe Trunk (crate reveal, docs/design/CRATE_REVEAL.md) ------------------------------
+// Old iron and heavy painted wood, close and dry: the shop is small. No whooshes, no risers.
+
+/**
+ * An iron padlock on its staple: a nervous double rattle, a beat, the shackle lets go, and the lock
+ * lands on the rug (the reveal's lockDrop beat, 0.65 s, plays this one cue).
+ */
+function crateLatch() {
+	const rng = makeRng(8101);
+	const out = newBuf(1.2);
+	const iron = (hz) => [
+		[hz, 1, 0.03],
+		[hz * 1.47, 0.6, 0.022],
+		[hz * 2.31, 0.35, 0.015],
+		[hz * 3.9, 0.18, 0.008],
+	];
+	// the rattle: the body knocking the staple a few times, quick then quicker
+	for (const [at, hz, gain] of [
+		[0.0, 1820, 0.55],
+		[0.045, 1700, 0.42],
+		[0.11, 1880, 0.5],
+		[0.14, 1760, 0.36],
+	]) {
+		mixIn(out, modal(0.08, iron(hz)), at, gain);
+		mixIn(out, click(0.012, 2500, 0.0018, rng), at, gain * 0.45);
+	}
+	// the release: a firm spring click and the shackle clacking open
+	mixIn(out, click(0.02, 1800, 0.0025, rng), 0.42, 0.9);
+	mixIn(out, modal(0.2, [[2380, 1, 0.045], [3510, 0.55, 0.03], [5120, 0.25, 0.015], [960, 0.3, 0.05]]), 0.421, 0.7);
+	mixIn(out, modal(0.14, iron(2050)), 0.47, 0.32);
+	filterInPlace(out, "hp", 180);
+	mixIn(out, crateLockDrop(), 0.58, 0.85);
+	for (let i = 0; i < out.length; i++) out[i] *= Math.min(1, (1.2 - i / SR) / 0.06);
+	return out;
+}
+
+/** The padlock lands on the rug: a soft heavy thud, one small bounce and a last iron tick. */
+function crateLockDrop() {
+	const rng = makeRng(8102);
+	const out = newBuf(0.6);
+	mixIn(out, modal(0.3, [[118, 1, 0.07], [196, 0.6, 0.05], [342, 0.3, 0.035]]), 0.0, 0.9);
+	mixIn(out, lowNoise(0.25, () => 700, 0.8, (t) => shape(t, 0.002, 0.05), rng), 0.0, 0.5);
+	mixIn(out, modal(0.12, [[1450, 1, 0.02], [2210, 0.5, 0.012]]), 0.004, 0.22);
+	// the bounce
+	mixIn(out, modal(0.2, [[150, 1, 0.05], [260, 0.5, 0.03]]), 0.19, 0.38);
+	mixIn(out, lowNoise(0.12, () => 900, 0.8, (t) => shape(t, 0.002, 0.03), rng), 0.19, 0.22);
+	// settling on its side
+	mixIn(out, modal(0.15, [[1680, 1, 0.025], [2600, 0.4, 0.012]]), 0.33, 0.12);
+	for (let i = 0; i < out.length; i++) out[i] *= Math.min(1, (0.6 - i / SR) / 0.05);
+	return filterInPlace(out, "hp", 45);
+}
+
+/** The heavy lid: a slow hinge creak that rises with the lid, then a wooden knock as it settles. */
+function crateLidOpen() {
+	const rng = makeRng(8103);
+	const out = newBuf(1.45);
+	const creakLen = 1.0;
+	// the hinge: a stick-slip buzz whose pitch and grain wander as the lid swings
+	const grain = wander(frames(creakLen), 22, rng);
+	let phase = 0;
+	const creak = newBuf(creakLen);
+	const wave = buzz(9);
+	for (let i = 0; i < creak.length; i++) {
+		const t = i / SR;
+		const u = t / creakLen;
+		const hz = 210 + 260 * u + 90 * (grain[i] - 0.5);
+		phase += (TWO_PI * hz) / SR;
+		const stick = 0.55 + 0.45 * Math.sin(TWO_PI * (14 + 10 * u) * t);
+		creak[i] = wave(phase) * stick * Math.min(1, t / 0.12) * Math.min(1, (creakLen - t) / 0.2);
+	}
+	filterInPlace(creak, "bp", 900, 1.4);
+	mixIn(out, creak, 0.0, 0.7);
+	// the wood flexing under it
+	mixIn(out, bandNoise(creakLen, (t) => 420 + 300 * (t / creakLen), 1.6, (t) => Math.min(1, t / 0.15) * Math.min(1, (creakLen - t) / 0.25), rng), 0, 0.3);
+	// the knock as the lid reaches its stop, and the small knock back
+	mixIn(out, modal(0.4, [[104, 1, 0.09], [181, 0.7, 0.07], [329, 0.45, 0.05], [612, 0.2, 0.03]]), 1.0, 0.95);
+	mixIn(out, click(0.02, 1200, 0.003, rng), 1.0, 0.35);
+	mixIn(out, modal(0.25, [[132, 1, 0.06], [240, 0.5, 0.04]]), 1.16, 0.3);
+	for (let i = 0; i < out.length; i++) out[i] *= Math.min(1, (1.45 - i / SR) / 0.06);
+	return filterInPlace(out, "hp", 50);
+}
+
+// name -> { render, event, lufs target, dir (under assets/audio/sfx, default abilities) }
 export const SOUNDS = {
+	SPK_UI_Crate_Latch: { render: crateLatch, event: "Crate_Latch", lufs: -24, dir: "crate" },
+	SPK_UI_Crate_LidOpen: { render: crateLidOpen, event: "Crate_LidOpen", lufs: -23, dir: "crate" },
 	SPK_MON_Vampire_BatBurst: { render: batBurst, event: "Vampire_BatBurst", lufs: -22 },
 	SPK_MON_Mummy_TangleWrap: { render: tangleWrap, event: "Mummy_TangleWrap", lufs: -22 },
 	SPK_MON_Patchwork_StaticSlam: { render: staticSlam, event: "Patchwork_StaticSlam", lufs: -20 },
@@ -432,37 +515,42 @@ function measureFile(path) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
 	const wanted = process.argv.slice(2);
 	const names = Object.keys(SOUNDS).filter((n) => wanted.length === 0 || wanted.includes(n));
-	mkdirSync(OUT_DIR, { recursive: true });
-	const rows = [];
+	const rowsByDir = new Map();
 	for (const name of names) {
 		const def = SOUNDS[name];
+		const dir = def.dir ?? "abilities";
+		const outDir = join(root, "assets", "audio", "sfx", dir);
+		mkdirSync(outDir, { recursive: true });
 		const y = fadeEdges(fit(def.render(), def.lufs));
-		const file = join(OUT_DIR, `${name}.wav`);
+		const file = join(outDir, `${name}.wav`);
 		writeFileSync(file, encodeMono(y));
 		const m = measureFile(file);
 		const row = {
 			name,
 			event: def.event,
-			file: `assets/audio/sfx/abilities/${name}.wav`,
+			file: `assets/audio/sfx/${dir}/${name}.wav`,
 			durationSec: Number(m.durationSec.toFixed(3)),
 			lufs: Number(m.lufs.toFixed(1)),
 			truePeakDb: Number(m.truePeakDb.toFixed(1)),
 			samplePeakDb: Number(m.samplePeakDb.toFixed(1)),
 			clipped: m.clipped,
 		};
-		rows.push(row);
+		if (!rowsByDir.has(outDir)) rowsByDir.set(outDir, []);
+		rowsByDir.get(outDir).push(row);
 		const ok = m.truePeakDb <= -1 && m.clipped === 0 && m.durationSec >= 0.2 && m.durationSec <= 1.5;
 		console.log(`${ok ? "ok  " : "FAIL"} ${name}  ${row.durationSec}s  ${row.lufs} LUFS  ${row.truePeakDb} dBTP  clipped ${m.clipped}`);
 		if (!ok) process.exitCode = 1;
 	}
-	const manifestPath = join(OUT_DIR, "measurements.json");
-	let all = [];
-	try {
-		all = JSON.parse(readFileSync(manifestPath, "utf8")).sounds ?? [];
-	} catch {
-		all = [];
+	for (const [outDir, rows] of rowsByDir) {
+		const manifestPath = join(outDir, "measurements.json");
+		let all = [];
+		try {
+			all = JSON.parse(readFileSync(manifestPath, "utf8")).sounds ?? [];
+		} catch {
+			all = [];
+		}
+		for (const row of rows) all = all.filter((r) => r.name !== row.name).concat(row);
+		all.sort((a, b) => a.name.localeCompare(b.name));
+		writeFileSync(manifestPath, JSON.stringify({ generated: "tools/music/sfx.mjs", sampleRate: SR, channels: 1, sounds: all }, null, 2) + "\n");
 	}
-	for (const row of rows) all = all.filter((r) => r.name !== row.name).concat(row);
-	all.sort((a, b) => a.name.localeCompare(b.name));
-	writeFileSync(manifestPath, JSON.stringify({ generated: "tools/music/sfx.mjs", sampleRate: SR, channels: 1, sounds: all }, null, 2) + "\n");
 }

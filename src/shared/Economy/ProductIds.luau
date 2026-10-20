@@ -63,6 +63,14 @@ local UNIVERSES: { [number]: Table } = {
 		cosmetics = {
 			vampire_skin_premium = 3719781743, -- "Curtain Call", R$149 (LaunchCatalog)
 		},
+		-- Created 2026-10-19 by the lead (owner-authorized), fixed price, Managed Pricing off.
+		passes = {
+			pass_midnight_mail_v1 = 3720171358, -- "Midnight Mail Premium Pass", R$399
+		},
+		bundles = {
+			bundle_candlelight_patron_v1 = 3720171442, -- "Candlelight Patron Bundle", R$149
+			bundle_vampire_spotlight_v1 = 3720171507, -- "Vampire Spotlight Bundle", R$199
+		},
 	},
 	[ProductIds.PRODUCTION] = {
 		-- Created 2026-10-18 by the lead in the production universe (RolaWorks), same names and
@@ -77,6 +85,14 @@ local UNIVERSES: { [number]: Table } = {
 		-- Created 2026-10-18 by the lead (owner-approved), fixed price, Managed Pricing off.
 		cosmetics = {
 			vampire_skin_premium = 3719782134, -- "Curtain Call", R$149
+		},
+		-- Created 2026-10-19 by the lead (owner-authorized), fixed price, Managed Pricing off.
+		passes = {
+			pass_midnight_mail_v1 = 3720171610, -- "Midnight Mail Premium Pass", R$399
+		},
+		bundles = {
+			bundle_candlelight_patron_v1 = 3720171659, -- "Candlelight Patron Bundle", R$149
+			bundle_vampire_spotlight_v1 = 3720171753, -- "Vampire Spotlight Bundle", R$199
 		},
 	},
 }
@@ -171,9 +187,9 @@ function ProductIds.validate(): { string }
 	local seen: { [number]: string } = {}
 	local reference = UNIVERSES[ProductIds.PRIVATE_DEV]
 	for universe, entry in UNIVERSES do
-		for _, section in { "coinPacks", "cosmetics" } do
-			local ids: { [string]: number } = (entry :: any)[section]
-			local ref: { [string]: number } = (reference :: any)[section]
+		for _, section in { "coinPacks", "cosmetics", "passes", "bundles" } do
+			local ids: { [string]: number } = (entry :: any)[section] or {}
+			local ref: { [string]: number } = (reference :: any)[section] or {}
 			for key in ref do
 				if ids[key] == nil then
 					table.insert(
@@ -208,6 +224,12 @@ end
 for _, entry in UNIVERSES do
 	table.freeze(entry.coinPacks)
 	table.freeze(entry.cosmetics)
+	if entry.passes then
+		table.freeze(entry.passes)
+	end
+	if entry.bundles then
+		table.freeze(entry.bundles)
+	end
 	table.freeze(entry)
 end
 table.freeze(UNIVERSES)

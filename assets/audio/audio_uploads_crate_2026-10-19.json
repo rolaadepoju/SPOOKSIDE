@@ -1,0 +1,10 @@
+{
+	"schema": "spookside.audio.uploads/1",
+	"creator": "RolaWorks (group 446344096)",
+	"uploadedVia": "Creator Hub > Development items > Upload assets (Uploading to RolaWorks), by the lead under the owner's 2026-10-19 authorization",
+	"note": "Wardrobe Trunk crate reveal sounds (tools/music/sfx.mjs). Ids copied from the Creator Hub upload panel; verify in Studio with MarketplaceService:GetProductInfo before relying on them.",
+	"ids": {
+		"SPK_UI_Crate_Latch": 105754145301175,
+		"SPK_UI_Crate_LidOpen": 99101733905597
+	}
+}

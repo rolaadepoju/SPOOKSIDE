@@ -176,7 +176,7 @@ return {
 		Expect.truthy(SoundRegistry.silent("No_Such_Cue"))
 	end,
 
-	["registry: exactly the 82 approved effects, 7 original ability one-shots and 16 music masters can hold an asset id"] = function()
+	["registry: exactly the 82 approved effects, 7 original ability one-shots, 2 crate sounds and 16 music masters can hold an asset id"] = function()
 		local count = 0
 		local music = 0
 		for name, asset in SoundRegistry.ASSETS do
@@ -192,7 +192,7 @@ return {
 			Expect.truthy(asset.lufs < -10 and asset.lufs > -45, name .. " lufs")
 			Expect.truthy(asset.peak < 0, name .. " peak")
 		end
-		Expect.equal(count - music, 82 + 7)
+		Expect.equal(count - music, 82 + 7 + 2)
 		Expect.equal(music, 16)
 		for _, unapproved in UNAPPROVED do
 			Expect.equal(SoundRegistry.ASSETS[unapproved], nil, unapproved .. " is not approved")

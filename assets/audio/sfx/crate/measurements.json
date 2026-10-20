@@ -1,0 +1,27 @@
+{
+  "generated": "tools/music/sfx.mjs",
+  "sampleRate": 44100,
+  "channels": 1,
+  "sounds": [
+    {
+      "name": "SPK_UI_Crate_Latch",
+      "event": "Crate_Latch",
+      "file": "assets/audio/sfx/crate/SPK_UI_Crate_Latch.wav",
+      "durationSec": 1.2,
+      "lufs": -24,
+      "truePeakDb": -9.5,
+      "samplePeakDb": -9.5,
+      "clipped": 0
+    },
+    {
+      "name": "SPK_UI_Crate_LidOpen",
+      "event": "Crate_LidOpen",
+      "file": "assets/audio/sfx/crate/SPK_UI_Crate_LidOpen.wav",
+      "durationSec": 1.45,
+      "lufs": -23,
+      "truePeakDb": -7.5,
+      "samplePeakDb": -7.5,
+      "clipped": 0
+    }
+  ]
+}

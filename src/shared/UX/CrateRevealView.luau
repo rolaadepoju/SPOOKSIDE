@@ -108,8 +108,8 @@ CrateRevealView.REQUIRED_BEATS = table.freeze({
 -- Existing SoundRegistry cues. Silent ones have no approved master yet (see CRATE_REVEAL.md).
 CrateRevealView.CUES = table.freeze({
 	sealCrack = "UI_Paper_Open",
-	lockDrop = "Yard_DoorWake", -- silent: no lock/latch master recorded yet
-	lidHeave = "Yard_DoorOpen", -- silent: no heavy wood master recorded yet
+	lockDrop = "Crate_Latch", -- rattle, shackle release, the lock landing on the rug
+	lidHeave = "Crate_LidOpen", -- the hinge creak rising with the lid, the knock at its stop
 	glow = "Mastery_CandleLit", -- the approved candle-lighting cue
 	itemRises = "Yard_Bell", -- the approved low bell toll
 	name = "UI_Paper_Open",
@@ -118,10 +118,7 @@ CrateRevealView.CUES = table.freeze({
 })
 
 -- The silent cues and the master each still needs (docs/design/CRATE_REVEAL.md).
-CrateRevealView.CUE_GAPS = table.freeze({
-	Yard_DoorWake = "lock drop: a latch / padlock master",
-	Yard_DoorOpen = "lid heave: a heavy wooden lid master",
-})
+CrateRevealView.CUE_GAPS = table.freeze({} :: { [string]: string })
 
 -- The pieces that move on their own (the stage must give each its own tween).
 CrateRevealView.MOVERS = table.freeze({

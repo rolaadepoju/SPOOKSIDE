@@ -176,6 +176,8 @@ local ASSETS: { [string]: Asset } = {
 	SPK_MON_Scarecrow_CrowScatter = asset(108553113175705, "SFX", -22.0, -7.3),
 	SPK_MON_Slime_SludgeSlide = asset(105538459127256, "SFX", -22.0, -10.5),
 	SPK_MON_Vampire_BatBurst = asset(101623015166239, "SFX", -22.0, -7.7),
+	SPK_UI_Crate_Latch = asset(105754145301175, "SFX", -24.0, -9.5),
+	SPK_UI_Crate_LidOpen = asset(99101733905597, "SFX", -23.0, -7.5),
 }
 -- stylua: ignore end
 
@@ -301,6 +303,9 @@ local cues: { [string]: Cue } = {
 	-- The Yard (Presentation/Cinematic/YardPresentation hooks): monster doors and graduation.
 	Yard_Bell = cue("SFX", "world", { source = "SPK_MAP_CS_BellToll", gap = 1 }),
 	Yard_DoorWake = cue("SFX", "world", { pending = "a door master (none recorded)", gap = 0.3 }),
+	-- The Wardrobe Trunk (Presentation/Crate/CrateReveal): the padlock and the heavy lid.
+	Crate_Latch = cue("SFX", "ui", { source = "SPK_UI_Crate_Latch", gap = 0.5 }),
+	Crate_LidOpen = cue("SFX", "ui", { source = "SPK_UI_Crate_LidOpen", gap = 0.5 }),
 	Yard_DoorOpen = cue("Music", "world", { source = "SS_Unlock_Sting", level = -26, gap = 0.3 }),
 	Yard_Choose = cue("UI", "ui", { source = "SPK_UI_Select", gap = 0.5 }),
 	Yard_GateOpen = cue("Music", "world", { source = "SS_Graduation_Sting", level = -25, gap = 1 }),

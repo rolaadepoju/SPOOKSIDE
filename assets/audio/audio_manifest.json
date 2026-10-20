@@ -4968,6 +4968,44 @@
   "files": []
  },
  {
+  "name": "SPK_UI_Crate_Latch",
+  "event": "Crate_Latch",
+  "group": "SFX",
+  "loop": false,
+  "classification": "SFX",
+  "status": "approved",
+  "robloxId": 105754145301175,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/sfx/crate/SPK_UI_Crate_Latch.wav",
+  "generator": {
+   "status": "SFX",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "Wardrobe Trunk padlock: rattle, shackle release, lands on the rug (tools/music/sfx.mjs); owner-authorized 2026-10-19"
+  ],
+  "files": []
+ },
+ {
+  "name": "SPK_UI_Crate_LidOpen",
+  "event": "Crate_LidOpen",
+  "group": "SFX",
+  "loop": false,
+  "classification": "SFX",
+  "status": "approved",
+  "robloxId": 99101733905597,
+  "chosenTake": 1,
+  "chosenFile": "assets/audio/sfx/crate/SPK_UI_Crate_LidOpen.wav",
+  "generator": {
+   "status": "SFX",
+   "verdict": "KEEP"
+  },
+  "notes": [
+   "Wardrobe Trunk lid: hinge creak rising with the lid, wooden knock and small knock back (tools/music/sfx.mjs); owner-authorized 2026-10-19"
+  ],
+  "files": []
+ },
+ {
   "name": "SPK_MON_Vampire_BatBurst",
   "event": "Vampire_BatBurst",
   "group": "SFX",
