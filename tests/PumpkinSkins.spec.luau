@@ -19,12 +19,12 @@ local PumpkinSkins = require(Shared.Pumpkin.PumpkinSkins)
 local ShopCosmeticsView = require(Shared.UX.ShopCosmeticsView)
 
 local SKINS = {
-	-- Inkwell and Patchwork: Images uploaded under RolaWorks 2026-10-20 (FINAL). Tallow: held back.
+	-- All three: Images uploaded under RolaWorks 2026-10-20 (FINAL).
 	{
 		id = "pumpkin_skin_tallow",
 		name = "Tallow Pumpkin",
 		template = "PumpkinSkin_Tallow",
-		art = "IN_PROGRESS",
+		art = "FINAL",
 	},
 	{
 		id = "pumpkin_skin_inkwell",

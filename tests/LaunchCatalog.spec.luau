@@ -150,11 +150,9 @@ return {
 				Expect.equal(item.previewRef, nil, item.id)
 			elseif item.kind == "pumpkinSkin" then
 				-- Pumpkin skins: Blender-authored; FINAL once their Images are uploaded and the template
-				-- ObjectiveArt.<previewRef> is built (Inkwell, Patchwork), else IN_PROGRESS (Tallow). The
-				-- ref is a template name, never an asset id.
-				local uploaded = item.id == "pumpkin_skin_inkwell"
-					or item.id == "pumpkin_skin_patchwork"
-				Expect.equal(item.art, if uploaded then "FINAL" else "IN_PROGRESS", item.id)
+				-- ObjectiveArt.<previewRef> is built (all three, 2026-10-20). The ref is a template name,
+				-- never an asset id.
+				Expect.equal(item.art, "FINAL", item.id)
 				Expect.truthy(string.match(item.previewRef, "^PumpkinSkin_%w+$"), item.id)
 				Expect.falsy(string.find(item.previewRef :: string, "%d%d%d%d%d"), item.id)
 			elseif LaunchCatalog.isProfileKind(item.kind) or item.kind == "stamp" then

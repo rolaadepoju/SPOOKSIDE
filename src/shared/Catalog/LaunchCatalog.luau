@@ -1377,7 +1377,7 @@ local function seed(): Definition
 			previewRef = template,
 		})
 	end
-	pumpkinSkin("pumpkin_skin_tallow", "Tallow Pumpkin", "PumpkinSkin_Tallow", "IN_PROGRESS") -- held for a rework
+	pumpkinSkin("pumpkin_skin_tallow", "Tallow Pumpkin", "PumpkinSkin_Tallow", "FINAL")
 	pumpkinSkin("pumpkin_skin_inkwell", "Inkwell Pumpkin", "PumpkinSkin_Inkwell", "FINAL")
 	pumpkinSkin("pumpkin_skin_patchwork", "Patchwork Pumpkin", "PumpkinSkin_Patchwork", "FINAL")
 
