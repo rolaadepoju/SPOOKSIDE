@@ -1208,8 +1208,9 @@ for (const name of DENSE) {
 			else if (String(entry.assetId) !== digits[1]) fail(rel, `${c.itemId}: registry id ${digits[1]} is not the manifest assetId ${entry.assetId}`);
 			if (entry.status !== "UPLOADED_2026-10-20") fail(rel, `${c.itemId}: manifest status ${entry.status} is not an uploaded clip`);
 		}
+		// An uploaded clip must be registered; one still PENDING_OWNER_UPLOAD (no id yet) may not be.
 		for (const e of manifest.clips ?? []) {
-			if (!byId.has(e.itemId)) fail(rel, `${e.itemId} is in the manifest but not in the registry`);
+			if (e.assetId !== null && !byId.has(e.itemId)) fail(rel, `${e.itemId} is in the manifest but not in the registry`);
 		}
 		const read = (r) => readFileSync(join(root, ...r.split("/")), "utf8");
 		const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
