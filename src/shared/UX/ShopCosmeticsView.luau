@@ -88,6 +88,7 @@ local KICKER_OF: { [string]: string } = {
 	nameplate = "TAG",
 	banner = "BANNER",
 	badge = "BADGE",
+	pumpkinSkin = "PUMPKIN SKIN",
 }
 local LINE_OF: { [string]: string } = {
 	skin = "A new coat for your monster.",
@@ -101,6 +102,7 @@ local LINE_OF: { [string]: string } = {
 	nameplate = "A tag behind your name.",
 	banner = "A banner for your profile.",
 	badge = "A badge for your profile.",
+	pumpkinSkin = "A new coat for the pumpkin. You see it in your own matches.",
 }
 
 -- The shelf a LaunchCatalog kind stands on (kinds with no shelf are not sold here).
@@ -115,6 +117,7 @@ local SHELF_OF_KIND: { [string]: Shelf } = {
 	nameplate = "tags",
 	banner = "flair",
 	badge = "flair",
+	pumpkinSkin = "flair", -- account-wide, equipped in the profile slot of the same name
 }
 
 -- The kinds that are account-wide profile identity (no monster, no figure on the stage).
@@ -123,6 +126,7 @@ local IDENTITY_KIND: { [string]: boolean } = {
 	nameplate = true,
 	banner = true,
 	badge = true,
+	pumpkinSkin = true,
 }
 
 -- Whether a catalog kind is a profile identity item.

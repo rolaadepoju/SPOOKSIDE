@@ -73,6 +73,7 @@ export type Kind =
 	| "title"
 	| "badge"
 	| "banner"
+	| "pumpkinSkin"
 
 export type RobuxOffer = {
 	productId: number, -- stays 0 until the final economy review; nothing calls MarketplaceService
@@ -165,6 +166,7 @@ local BAND_OF: { [string]: string? } = {
 	title = "Title",
 	badge = "ProfileBadge",
 	banner = "Banner",
+	pumpkinSkin = "PumpkinSkin",
 }
 
 -- Kind -> the COSMETIC_COINS point (LaunchCatalogPricing) used when seeding a row.
@@ -181,6 +183,7 @@ local SEED_POINT_OF: { [string]: string } = {
 	title = "Title",
 	badge = "ProfileBadge",
 	banner = "Banner",
+	pumpkinSkin = "PumpkinSkin",
 }
 
 -- Which kinds a crate may roll (LaunchCatalogPricing.CRATE_ELIGIBLE names bands, so the kinds are
@@ -218,13 +221,16 @@ LaunchCatalog.MONSTER_SLOTS = table.freeze({
 	"abilityVfx",
 	"stamp",
 })
-LaunchCatalog.PROFILE_SLOTS = table.freeze({ "nameplate", "title", "badge", "banner" })
+-- pumpkinSkin is account-wide too (the objective's coat, Shared/Pumpkin/PumpkinSkins).
+LaunchCatalog.PROFILE_SLOTS =
+	table.freeze({ "nameplate", "title", "badge", "banner", "pumpkinSkin" })
 
 local PROFILE_KINDS: { [string]: boolean } = {
 	nameplate = true,
 	title = true,
 	badge = true,
 	banner = true,
+	pumpkinSkin = true,
 }
 
 function LaunchCatalog.isKind(kind: any): boolean
@@ -601,6 +607,17 @@ function LaunchCatalog.validate(def: Definition): { string }
 			end
 			if not (has.COINS or has.ROBUX) then
 				bad(label .. ": every crate item needs a direct-purchase alternative")
+			end
+		end
+
+		-- A pumpkin skin is the objective's account-wide coat: universal, and never rolled (the
+		-- content doc sells them for Coins; a crate would make the most-watched object a lottery).
+		if item.kind == "pumpkinSkin" then
+			if item.scope ~= "UNIVERSAL" or item.monsterId ~= nil then
+				bad(label .. ": a pumpkin skin is universal, never fitted to a monster")
+			end
+			if item.crateEligible or has.CRATE == true then
+				bad(label .. ": a pumpkin skin is never in a crate")
 			end
 		end
 
@@ -1327,6 +1344,30 @@ local function seed(): Definition
 		"style:moonlit_formal"
 	)
 	themePiece("moonlit_frame", "banner", nil, "Moonlit Formal Frame", "style:moonlit_frame")
+
+	-- PUMPKIN SKINS v1 (docs/content/PUMPKIN_AND_SOCIAL_COSMETICS.md section 1.3; Blender source
+	-- tools/blender/objective/build_pumpkin_skins.py, FBX in art/blender/objective/export). Coin shop
+	-- only, never a crate. IN_PROGRESS: authored and exported, waiting for the lead to upload the meshes
+	-- and assemble ObjectiveArt.<previewRef>; the runtime falls back to the default pumpkin until then,
+	-- and the shop shelves nothing that is not FINAL. When the template exists in the art container,
+	-- flip art to FINAL (the previewRef is the template name, never an asset id).
+	local function pumpkinSkin(id: string, display: string, template: string)
+		add({
+			id = id,
+			kind = "pumpkinSkin",
+			scope = "UNIVERSAL",
+			monsterId = nil,
+			displayName = display,
+			acquisition = { "COINS" },
+			coins = coinsFor("pumpkinSkin"),
+			crateEligible = false,
+			art = "IN_PROGRESS",
+			previewRef = template,
+		})
+	end
+	pumpkinSkin("pumpkin_skin_tallow", "Tallow Pumpkin", "PumpkinSkin_Tallow")
+	pumpkinSkin("pumpkin_skin_inkwell", "Inkwell Pumpkin", "PumpkinSkin_Inkwell")
+	pumpkinSkin("pumpkin_skin_patchwork", "Patchwork Pumpkin", "PumpkinSkin_Patchwork")
 
 	return { monsters = monsters, items = items }
 end

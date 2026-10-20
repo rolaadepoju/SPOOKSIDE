@@ -139,6 +139,12 @@ return {
 				-- every personality emote is an uploaded RolaWorks clip (Presentation/EmoteClips)
 				Expect.equal(item.art, "FINAL", item.id)
 				Expect.equal(item.previewRef, nil, item.id)
+			elseif item.kind == "pumpkinSkin" then
+				-- Pumpkin skins: Blender-authored, IN_PROGRESS until the lead uploads the meshes and
+				-- assembles ObjectiveArt.<previewRef>; the ref is a template name, never an asset id.
+				Expect.equal(item.art, "IN_PROGRESS", item.id)
+				Expect.truthy(string.match(item.previewRef, "^PumpkinSkin_%w+$"), item.id)
+				Expect.falsy(string.find(item.previewRef :: string, "%d%d%d%d%d"), item.id)
 			elseif LaunchCatalog.isProfileKind(item.kind) or item.kind == "stamp" then
 				-- Identity cosmetics are Paper & Ink recipes or text: finished means the recipe
 				-- resolves (Catalog/CosmeticReadiness), and they never carry an asset id.

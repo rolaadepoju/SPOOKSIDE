@@ -448,12 +448,16 @@ function Fakes.bodies()
 		userId: number,
 		title: string?,
 		titleStyle: string?,
-		nameplate: string?
+		nameplate: string?,
+		pumpkinSkin: string?
 	)
-		table.insert(
-			self.flair,
-			{ userId = userId, title = title, titleStyle = titleStyle, nameplate = nameplate }
-		)
+		table.insert(self.flair, {
+			userId = userId,
+			title = title,
+			titleStyle = titleStyle,
+			nameplate = nameplate,
+			pumpkinSkin = pumpkinSkin,
+		})
 	end
 	self.playEmote = function(userId: number, monster: string, itemId: string)
 		if self.social[userId] == false then

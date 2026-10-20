@@ -177,9 +177,16 @@ export type BodyPort = {
 	-- changes on every play, so every client plays the clip once). False when they have no social
 	-- body here, or the body does not wear `monster`: never a gameplay actor.
 	playEmote: (userId: number, monster: string, itemId: string) -> boolean,
-	-- Publishes the player's equipped title and nameplate (Platform/IdentityFlair attributes on the
-	-- Player) for the Hub / Yard overhead plate. Presentation of a saved, owned choice only.
-	setFlair: ((userId: number, title: string?, titleStyle: string?, nameplate: string?) -> ())?,
+	-- Publishes the player's equipped title, nameplate and pumpkin skin (Platform/IdentityFlair
+	-- attributes on the Player): the overhead plate in the Hub / Yard and the pumpkin coat the
+	-- player's own client wears. Presentation of a saved, owned, finished choice only.
+	setFlair: ((
+		userId: number,
+		title: string?,
+		titleStyle: string?,
+		nameplate: string?,
+		pumpkinSkin: string?
+	) -> ())?,
 }
 
 -- Beginner servers: the Yard's graduation beat (Beginner/YardService over Maps/Yard/YardGraduation).
