@@ -58,6 +58,7 @@ export type Options = {
 	figures: Figures?,
 	inset: number?, -- the fraction of the height a strip over the bottom covers (the bundle bar)
 	aspect: number?, -- the viewport's width over height when it is not laid out yet
+	packaging: boolean?, -- a bundle stage shows its gift box unless this is false (a pass's pieces)
 }
 
 export type Display = {
@@ -525,7 +526,7 @@ function IdentityDisplay.bundle(
 	return mount(function(props: ShopTempKit.Props)
 		-- The stage is measured from the kit (or its greybox) so the arrangement fits its dais.
 		local stage: IdentityDisplayView.Stage =
-			{ w = props.stageSize.X, ground = props.stageGround }
+			{ w = props.stageSize.X, ground = props.stageGround, packaging = o.packaging }
 		return IdentityDisplayView.bundle(pieces, sample, stage)
 	end, o)
 end

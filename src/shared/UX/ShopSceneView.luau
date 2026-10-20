@@ -44,6 +44,7 @@ local ShopBundleView = require(script.Parent.ShopBundleView)
 local ShopCosmeticsView = require(script.Parent.ShopCosmeticsView)
 local ShopFeatured = require(script.Parent.ShopFeatured)
 local ShopKitContract = require(script.Parent.ShopKitContract)
+local ShopPassShelfView = require(script.Parent.ShopPassShelfView)
 local UiLayout = require(script.Parent.UiLayout)
 
 local ShopSceneView = {}
@@ -74,9 +75,17 @@ export type CategoryId =
 	| "crates"
 	| "coins"
 	| "bundles"
+	| "passes"
 
 -- The short top rail's ids: every leaf shelf except the cosmetic sub-shelves, which share COSMETICS.
-export type TopId = "featured" | "monsters" | "cosmetics" | "crates" | "coins" | "bundles"
+export type TopId =
+	"featured"
+	| "monsters"
+	| "cosmetics"
+	| "crates"
+	| "coins"
+	| "bundles"
+	| "passes"
 
 export type CategoryState = "live" | "closed"
 
@@ -103,6 +112,9 @@ local RAIL: { { id: CategoryId, label: string } } = {
 	{ id = "crates", label = "Crates" },
 	{ id = "coins", label = "Coins" },
 	{ id = "bundles", label = "Bundles" },
+	-- The permanent Game Passes as objects on the Patron plinth (UX/ShopPassShelfView): shown while
+	-- the server's passes section lists a pass for sale here or owned.
+	{ id = "passes", label = ShopPassShelfView.LABEL },
 }
 ShopSceneView.SOON_TITLE = "Coming soon"
 ShopSceneView.COSMETICS_LABEL = "Cosmetics"
@@ -139,6 +151,7 @@ export type View = {
 	cosmetics: ShopCosmeticsView.View, -- the SKINS and EMOTES shelves (empty until the catalog is read)
 	crate: ShopCrateView.View, -- the CRATES counter (absent until the catalog reports the crate)
 	bundles: ShopBundleView.View, -- the BUNDLES shelf (empty until the catalog lists bundles)
+	passShelf: ShopPassShelfView.View, -- the PATRON shelf (the Game Passes; empty until the server's passes arrive)
 }
 
 -- `cosmetic` remembers the last COSMETICS sub-shelf, so the COSMETICS tag returns to it.
@@ -220,6 +233,7 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 	local featuredPick = pickFeatured(cosmetics, coins, tiles, if options then options.day else nil)
 	local crate = ShopCrateView.build(if options then options.catalog else nil)
 	local bundles = ShopBundleView.build(if options then options.catalog else nil)
+	local passShelf = ShopPassShelfView.build(state)
 	local catalogRead = options ~= nil and typeof(options.catalog) == "table"
 	local categories: { Category } = {}
 	for _, entry in RAIL do
@@ -253,6 +267,8 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 				category.signTitle = ShopBundleView.NONE_TITLE
 				category.signLine = ShopBundleView.NONE_LINE
 			end
+		elseif entry.id == "passes" then
+			shown = #passShelf.entries > 0 -- a shelf with no pass for sale or owned is hidden
 		else
 			-- MONSTERS (each Coin monster: BUY, or OWNED with EQUIP NOW), SKINS, EMOTES and
 			-- ANIMATIONS / POSES: live only with real (FINAL art) content for a usable monster.
@@ -274,6 +290,7 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 		cosmetics = cosmetics,
 		crate = crate,
 		bundles = bundles,
+		passShelf = passShelf,
 	}
 end
 
@@ -445,6 +462,12 @@ function ShopSceneView.selectItem(view: View, st: State, itemId: string): State
 		end
 	end
 	return st
+end
+
+-- True when the open category is the PATRON shelf (the Game Passes on the plinth).
+function ShopSceneView.passesOn(view: View, st: State): boolean
+	local category = ShopSceneView.category(view, "passes")
+	return st.category == "passes" and category ~= nil and category.state == "live"
 end
 
 -- True when the open category is the BUNDLES shelf with bundles on it.

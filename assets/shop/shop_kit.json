@@ -1,7 +1,7 @@
 {
   "asset": "SHOP_Kit",
   "version": 1,
-  "role": "Shop V2 production kit: the Curiosity Shop room, counter, five Coin pack props, coin, tray, tag rail, ticket, seal and stage (slices A landing, B Coins)",
+  "role": "Shop V2 production kit: the Curiosity Shop room, counter, five Coin pack props, coin, tray, tag rail, ticket, seal and stage (slices A landing, B Coins), plus the merchandising pieces (Game Pass shelf props, bundle package, room scenery)",
   "design": "docs/design/SHOP_PRESENTATION_V2.md (with the Lead review corrections)",
   "builder": "tools/blender/store/shop_kit/build_shop_kit.py",
   "source": "art/blender/store/shop_kit/ShopKit.blend",
@@ -49,14 +49,14 @@
     "CameraMain": {
       "landing": {
         "position": [
-          2,
-          8,
-          -9
+          2.0,
+          8.0,
+          -9.0
         ],
         "lookAt": [
           -0.5,
           4.6,
-          10
+          10.0
         ],
         "fov": 60
       },
@@ -68,8 +68,8 @@
         ],
         "lookAt": [
           -10.5,
-          5,
-          10
+          5.0,
+          10.0
         ],
         "fov": 32,
         "for": [
@@ -81,12 +81,12 @@
         "position": [
           -10.5,
           7.4,
-          -1
+          -1.0
         ],
         "lookAt": [
           -10.5,
-          5,
-          10
+          5.0,
+          10.0
         ],
         "fov": 48,
         "for": [
@@ -97,30 +97,29 @@
       },
       "stage": {
         "position": [
-          4.2,
-          6.6,
-          -7.2
+          5.0,
+          5.2,
+          -3.0
         ],
         "lookAt": [
-          8.6,
-          4.6,
+          8.0,
+          3.8,
           6.5
         ],
-        "fov": 44,
-        "tuned": "2026-10-16 in Studio: frames the whole monster on the dais with the moon window behind"
+        "fov": 44
       }
     },
     "CameraPhone": {
       "landing": {
         "position": [
-          1,
-          8,
-          -9
+          1.0,
+          8.0,
+          -9.0
         ],
         "lookAt": [
           -1.5,
           4.6,
-          10
+          10.0
         ],
         "fov": 60
       },
@@ -132,8 +131,8 @@
         ],
         "lookAt": [
           -12.1,
-          5,
-          10
+          5.0,
+          10.0
         ],
         "fov": 32,
         "for": [
@@ -149,8 +148,8 @@
         ],
         "lookAt": [
           -12.8,
-          4,
-          10
+          4.0,
+          10.0
         ],
         "fov": 48,
         "for": [
@@ -164,18 +163,18 @@
     "heroAnchorRoom": [
       -10.5,
       3.8,
-      10
+      10.0
     ]
   },
   "layoutInRoom": {
     "SHOP_Counter": [
       -10.5,
-      0,
+      0.0,
       9.5
     ],
     "SHOP_Stage": [
-      8,
-      0,
+      8.0,
+      0.0,
       6.5
     ],
     "SHOP_PackTray": [
@@ -186,7 +185,7 @@
     "heroPack": [
       -10.5,
       3.8,
-      10
+      10.0
     ],
     "TagRail": "screen-attached: parent to the camera rig (suggested width 30-36% of the frame; a swipe strip on phone)",
     "Ticket": "screen-attached over the lower right (centred on phone); SHOP_WaxSeal sits on its seal stub (anchor SealStub)"
@@ -206,9 +205,9 @@
             0.97
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
             -0.014,
@@ -240,9 +239,9 @@
             1.27
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
             0.569,
@@ -268,9 +267,9 @@
             0.13
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             0.232,
-            0
+            0.0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -286,9 +285,9 @@
             2.28
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
             -1.032,
@@ -327,9 +326,9 @@
             2.16
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
             0.708,
@@ -373,9 +372,9 @@
             2.19
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
             -0.892,
@@ -414,12 +413,12 @@
             2.66
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             1.001,
             0.036
           ],
@@ -437,7 +436,7 @@
             2.19
           ],
           "originFromPivot": [
-            0,
+            -0.0,
             1.5,
             1.2
           ],
@@ -460,9 +459,9 @@
             3.65
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
             -1.156,
@@ -477,7 +476,7 @@
       },
       "anchors": {
         "Mouth": [
-          0,
+          0.0,
           1.8,
           0.1
         ]
@@ -502,9 +501,9 @@
             3.54
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
             0.752,
@@ -548,9 +547,9 @@
             3.9
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
             -1.657,
@@ -589,12 +588,12 @@
             3.9
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             1.446,
             0.3
           ],
@@ -612,7 +611,7 @@
             1.96
           ],
           "originFromPivot": [
-            0,
+            -0.0,
             2.4,
             1.95
           ],
@@ -635,9 +634,9 @@
             5.54
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
             -0.196,
@@ -652,7 +651,7 @@
       },
       "anchors": {
         "Mouth": [
-          0,
+          0.0,
           2.8,
           0.3
         ]
@@ -677,12 +676,12 @@
             6.39
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             2.465,
             -0.745
           ],
@@ -700,9 +699,9 @@
             1.79
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
             -0.008,
@@ -717,17 +716,17 @@
       },
       "anchors": {
         "HeroAnchor": [
-          0,
+          -0.0,
           3.8,
           0.5
         ],
         "TrayAnchor": [
-          0,
+          -0.0,
           2.05,
-          -3
+          -3.0
         ],
         "BellAnchor": [
-          5,
+          5.0,
           4.4,
           1.2
         ]
@@ -742,7 +741,7 @@
       },
       "placementInRoom": [
         -10.5,
-        0,
+        0.0,
         9.5
       ]
     },
@@ -760,14 +759,14 @@
             1.76
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             0.551,
-            0
+            0.0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -785,12 +784,12 @@
           "originFromPivot": [
             4.2,
             0.46,
-            0
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             0.138,
-            0
+            0.0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -808,12 +807,12 @@
           "originFromPivot": [
             2.1,
             0.46,
-            0
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             0.138,
-            0
+            0.0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -829,14 +828,14 @@
             1.76
           ],
           "originFromPivot": [
-            0,
+            -0.0,
             0.46,
-            0
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             0.138,
-            0
+            0.0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -854,12 +853,12 @@
           "originFromPivot": [
             -2.1,
             0.46,
-            0
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             0.138,
-            0
+            0.0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -877,12 +876,12 @@
           "originFromPivot": [
             -4.2,
             0.46,
-            0
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             0.138,
-            0
+            0.0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -894,27 +893,27 @@
         "Slot1": [
           4.2,
           0.74,
-          0
+          0.0
         ],
         "Slot2": [
           2.1,
           0.74,
-          0
+          0.0
         ],
         "Slot3": [
-          0,
+          -0.0,
           0.74,
-          0
+          0.0
         ],
         "Slot4": [
           -2.1,
           0.74,
-          0
+          0.0
         ],
         "Slot5": [
           -4.2,
           0.74,
-          0
+          0.0
         ]
       },
       "meta": {
@@ -936,14 +935,14 @@
             0.34
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             0.524,
-            0
+            0.0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -960,13 +959,13 @@
           ],
           "originFromPivot": [
             5.68,
-            0,
+            -0.0,
             -0.05
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             -0.53,
-            0
+            0.0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -983,13 +982,13 @@
           ],
           "originFromPivot": [
             3.8,
-            0,
+            -0.0,
             -0.05
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             -0.53,
-            0
+            0.0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -1006,13 +1005,13 @@
           ],
           "originFromPivot": [
             2.195,
-            0,
+            -0.0,
             -0.05
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             -0.53,
-            0
+            0.0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -1023,19 +1022,19 @@
           "triangles": 52,
           "budget": 120,
           "sizeStuds": [
-            2,
+            2.0,
             1.06,
             0.08
           ],
           "originFromPivot": [
             0.44,
-            0,
+            -0.0,
             -0.05
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             -0.53,
-            0
+            0.0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -1052,13 +1051,13 @@
           ],
           "originFromPivot": [
             -1.415,
-            0,
+            -0.0,
             -0.05
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             -0.53,
-            0
+            0.0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -1075,13 +1074,13 @@
           ],
           "originFromPivot": [
             -2.995,
-            0,
+            -0.0,
             -0.05
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             -0.53,
-            0
+            0.0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -1098,13 +1097,13 @@
           ],
           "originFromPivot": [
             -4.575,
-            0,
+            -0.0,
             -0.05
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             -0.53,
-            0
+            0.0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -1121,13 +1120,13 @@
           ],
           "originFromPivot": [
             -5.98,
-            0,
+            -0.0,
             -0.05
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             -0.53,
-            0
+            0.0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -1138,42 +1137,42 @@
       "anchors": {
         "Tag1": [
           5.68,
-          0,
+          0.0,
           -0.05
         ],
         "Tag2": [
           3.8,
-          0,
+          0.0,
           -0.05
         ],
         "Tag3": [
           2.195,
-          0,
+          0.0,
           -0.05
         ],
         "Tag4": [
           0.44,
-          0,
+          0.0,
           -0.05
         ],
         "Tag5": [
           -1.415,
-          0,
+          0.0,
           -0.05
         ],
         "Tag6": [
           -2.995,
-          0,
+          0.0,
           -0.05
         ],
         "Tag7": [
           -4.575,
-          0,
+          0.0,
           -0.05
         ],
         "Tag8": [
           -5.98,
-          0,
+          0.0,
           -0.05
         ]
       },
@@ -1195,13 +1194,13 @@
             "label": "SKINS",
             "centreX": -2.195,
             "widthStuds": 1.15,
-            "leanDeg": -2
+            "leanDeg": -2.0
           },
           {
             "label": "ANIMATIONS",
             "centreX": -0.44,
-            "widthStuds": 2,
-            "leanDeg": 3
+            "widthStuds": 2.0,
+            "leanDeg": 3.0
           },
           {
             "label": "EMOTES",
@@ -1213,13 +1212,13 @@
             "label": "PROFILE",
             "centreX": 2.995,
             "widthStuds": 1.45,
-            "leanDeg": 2
+            "leanDeg": 2.0
           },
           {
             "label": "CRATES",
             "centreX": 4.575,
             "widthStuds": 1.35,
-            "leanDeg": -3
+            "leanDeg": -3.0
           },
           {
             "label": "COINS",
@@ -1228,7 +1227,7 @@
             "leanDeg": 1.5
           }
         ],
-        "railLength": 12,
+        "railLength": 12.0,
         "tagHeight": 0.78
       }
     },
@@ -1246,13 +1245,13 @@
             0.12
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
-            0,
-            0,
+            -0.0,
+            0.0,
             0.017
           ],
           "nonManifoldEdges": 0,
@@ -1264,17 +1263,17 @@
       "anchors": {
         "PriceStub": [
           1.3,
-          0,
+          0.0,
           -0.06
         ],
         "SealStub": [
           -2.8,
-          0,
+          0.0,
           -0.06
         ],
         "Perforation": [
           -1.1,
-          0,
+          0.0,
           -0.06
         ]
       },
@@ -1300,9 +1299,9 @@
             0.3
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
             0.021,
@@ -1317,8 +1316,8 @@
       },
       "anchors": {
         "Face": [
-          0,
-          0,
+          0.0,
+          0.0,
           -0.2
         ]
       },
@@ -1340,12 +1339,12 @@
             11.7
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             1.225,
             -0.551
           ],
@@ -1363,9 +1362,9 @@
             0.22
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
             -0.006,
@@ -1380,13 +1379,13 @@
       },
       "anchors": {
         "StandPoint": [
-          0,
+          0.0,
           1.06,
-          0
+          0.0
         ],
         "RopeFront": [
-          0,
-          2,
+          0.0,
+          2.0,
           -5.2
         ]
       },
@@ -1395,8 +1394,8 @@
         "topHeight": 1.06
       },
       "placementInRoom": [
-        8,
-        0,
+        8.0,
+        0.0,
         6.5
       ]
     },
@@ -1414,12 +1413,12 @@
             27.4
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             6.986,
             3.5
           ],
@@ -1433,13 +1432,13 @@
           "budget": 120,
           "sizeStuds": [
             2.95,
-            3,
+            3.0,
             0.1
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
             7.4,
@@ -1455,17 +1454,17 @@
           "triangles": 48,
           "budget": 120,
           "sizeStuds": [
-            7,
+            7.0,
             9.5,
             0.12
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
-            8,
+            8.0,
             8.75,
             16.66
           ],
@@ -1483,12 +1482,12 @@
             12.41
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
-            0,
+            -0.0,
             8.351,
             9.057
           ],
@@ -1500,28 +1499,28 @@
       },
       "anchors": {
         "WindowCentre": [
-          8,
+          8.0,
           8.5,
           16.6
         ],
         "MoonLight": [
-          8,
-          9,
-          19
+          8.0,
+          9.0,
+          19.0
         ]
       },
       "meta": {
         "size": [
-          44,
-          14,
-          25
+          44.0,
+          14.0,
+          25.0
         ],
         "note": "open front (camera side); the floor centre is the pivot"
       },
       "placementInRoom": [
-        0,
-        0,
-        0
+        0.0,
+        0.0,
+        0.0
       ]
     },
     "SHOP_Room_Shelves": {
@@ -1538,9 +1537,9 @@
             10.7
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
             0.8,
@@ -1558,10 +1557,1013 @@
         "note": "crooked shelving with small props, in room space (pivot = the room's)"
       },
       "placementInRoom": [
-        0,
-        0,
-        0
+        0.0,
+        0.0,
+        0.0
       ]
+    },
+    "SHOP_Pass_Plinth": {
+      "role": "the Patron area's velvet display plinth with two candles",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Pass_Plinth.fbx",
+      "triangles": 620,
+      "parts": {
+        "SHOP_Pass_Plinth": {
+          "triangles": 540,
+          "budget": 800,
+          "sizeStuds": [
+            6.41,
+            1.03,
+            5.4
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.515,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_Pass_Plinth_Flames": {
+          "triangles": 80,
+          "budget": 120,
+          "sizeStuds": [
+            6.01,
+            0.47,
+            0.21
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.004,
+            1.112,
+            0.407
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "Top": [
+          0.0,
+          0.95,
+          0.0
+        ]
+      },
+      "meta": {
+        "topHeight": 0.95,
+        "radius": 2.7
+      }
+    },
+    "SHOP_Pass_Key": {
+      "role": "Night Patron: a crooked engraved membership key on a brass stand with its tag",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Pass_Key.fbx",
+      "triangles": 604,
+      "parts": {
+        "SHOP_Pass_Key": {
+          "triangles": 604,
+          "budget": 700,
+          "sizeStuds": [
+            2.29,
+            3.97,
+            1.4
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.304,
+            1.984,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "BaseTop": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "meta": {
+        "height": 3.9,
+        "note": "stands on the plinth top"
+      }
+    },
+    "SHOP_Pass_Plaque": {
+      "role": "Night Patron: the candle-lit patron plaque with a stamped patron card and wax seal",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Pass_Plaque.fbx",
+      "triangles": 924,
+      "parts": {
+        "SHOP_Pass_Plaque": {
+          "triangles": 844,
+          "budget": 1100,
+          "sizeStuds": [
+            5.3,
+            3.5,
+            1.24
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            1.75,
+            0.152
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_Pass_Plaque_Flames": {
+          "triangles": 80,
+          "budget": 120,
+          "sizeStuds": [
+            4.83,
+            0.5,
+            0.22
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.001,
+            2.731,
+            -0.092
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "height": 3.6,
+        "width": 4.7
+      }
+    },
+    "SHOP_Pass_Keyring": {
+      "role": "Wardrobe+: a keyring of eight keys on a hook post (three base, five gold)",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Pass_Keyring.fbx",
+      "triangles": 668,
+      "parts": {
+        "SHOP_Pass_Keyring": {
+          "triangles": 668,
+          "budget": 1000,
+          "sizeStuds": [
+            2.15,
+            3.95,
+            1.63
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.363,
+            1.975,
+            -0.065
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "keys": 8,
+        "baseKeys": 3,
+        "extraKeys": 5,
+        "height": 4.0
+      }
+    },
+    "SHOP_Pass_TicketRack": {
+      "role": "Wardrobe+: a coat-check ticket rack, eight pegs (three base tickets, five gold)",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Pass_TicketRack.fbx",
+      "triangles": 996,
+      "parts": {
+        "SHOP_Pass_TicketRack": {
+          "triangles": 996,
+          "budget": 1100,
+          "sizeStuds": [
+            4.8,
+            4.45,
+            0.84
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            2.225,
+            -0.02
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "tickets": 8,
+        "baseTickets": 3,
+        "extraTickets": 5,
+        "height": 4.4
+      }
+    },
+    "SHOP_Pass_MusicBox": {
+      "role": "Emote Wheel+: a wind-up music box with a six-peg wheel (four base pegs, two gold)",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Pass_MusicBox.fbx",
+      "triangles": 860,
+      "parts": {
+        "SHOP_Pass_MusicBox": {
+          "triangles": 860,
+          "budget": 1500,
+          "sizeStuds": [
+            3.92,
+            2.99,
+            2.91
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.208,
+            1.496,
+            -0.125
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "pegs": 6,
+        "basePegs": 4,
+        "extraPegs": 2,
+        "height": 3.0
+      }
+    },
+    "SHOP_Pass_Cabinet": {
+      "role": "Showcase+: a crooked display cabinet with six niches (three base, three gold-trimmed)",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Pass_Cabinet.fbx",
+      "triangles": 960,
+      "parts": {
+        "SHOP_Pass_Cabinet": {
+          "triangles": 960,
+          "budget": 1700,
+          "sizeStuds": [
+            4.92,
+            5.42,
+            2.08
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            2.56,
+            -0.405
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "niches": 6,
+        "baseNiches": 3,
+        "extraNiches": 3,
+        "height": 5.5,
+        "width": 4.9
+      }
+    },
+    "SHOP_Pass_Scrapbook": {
+      "role": "Showcase+: an open scrapbook on an easel with pinned photographs",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Pass_Scrapbook.fbx",
+      "triangles": 372,
+      "parts": {
+        "SHOP_Pass_Scrapbook": {
+          "triangles": 372,
+          "budget": 1100,
+          "sizeStuds": [
+            3.6,
+            3.8,
+            1.68
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            1.867,
+            0.432
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "height": 4.0
+      }
+    },
+    "SHOP_Parcel": {
+      "role": "a wrapped parcel (parcel stacks and bundle packaging)",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Parcel.fbx",
+      "triangles": 172,
+      "parts": {
+        "SHOP_Parcel": {
+          "triangles": 172,
+          "budget": 450,
+          "sizeStuds": [
+            1.65,
+            1.1,
+            1.31
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.554,
+            -0.032
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "size": [
+          1.6,
+          1.2,
+          1.1
+        ]
+      }
+    },
+    "SHOP_Bundle_Box": {
+      "role": "the gift package a bundle is presented in (lid hinged at the back)",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Bundle_Box.fbx",
+      "triangles": 440,
+      "parts": {
+        "SHOP_Bundle_Box": {
+          "triangles": 308,
+          "budget": 800,
+          "sizeStuds": [
+            3.28,
+            1.92,
+            3.75
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.95,
+            -0.255
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_Bundle_Box_Lid": {
+          "triangles": 132,
+          "budget": 500,
+          "sizeStuds": [
+            3.48,
+            0.88,
+            3.3
+          ],
+          "originFromPivot": [
+            -0.0,
+            1.9,
+            1.62
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.439,
+            -1.62
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "Inside": [
+          0.0,
+          1.8,
+          0.0
+        ],
+        "LidHinge": [
+          -0.0,
+          1.9,
+          1.62
+        ]
+      },
+      "meta": {
+        "size": [
+          3.2,
+          3.0,
+          1.9
+        ],
+        "lidClosedDeg": 0,
+        "lidOpenDeg": 115
+      }
+    },
+    "SHOP_Mannequin": {
+      "role": "a skin mannequin: dress form on a tripod with a plum cape",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Mannequin.fbx",
+      "triangles": 352,
+      "parts": {
+        "SHOP_Mannequin": {
+          "triangles": 352,
+          "budget": 900,
+          "sizeStuds": [
+            2.0,
+            5.04,
+            2.01
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            2.52,
+            0.106
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "height": 5.1
+      }
+    },
+    "SHOP_WardrobeRack": {
+      "role": "a rolling wardrobe rack with six hung coats",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_WardrobeRack.fbx",
+      "triangles": 344,
+      "parts": {
+        "SHOP_WardrobeRack": {
+          "triangles": 344,
+          "budget": 1200,
+          "sizeStuds": [
+            4.6,
+            4.48,
+            1.5
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            2.23,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "height": 4.8
+      }
+    },
+    "SHOP_TitleBoard": {
+      "role": "a title board hung on two chains",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_TitleBoard.fbx",
+      "triangles": 284,
+      "parts": {
+        "SHOP_TitleBoard": {
+          "triangles": 284,
+          "budget": 450,
+          "sizeStuds": [
+            3.9,
+            2.77,
+            0.34
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            1.385,
+            -0.011
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "height": 2.8,
+        "note": "wall or beam hung"
+      }
+    },
+    "SHOP_FrameWall": {
+      "role": "a wall of empty profile frames",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_FrameWall.fbx",
+      "triangles": 384,
+      "parts": {
+        "SHOP_FrameWall": {
+          "triangles": 384,
+          "budget": 1000,
+          "sizeStuds": [
+            4.23,
+            3.6,
+            0.37
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.015,
+            1.8,
+            -0.083
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "height": 3.6,
+        "width": 4.2,
+        "note": "wall mounted"
+      }
+    },
+    "SHOP_BannerRack": {
+      "role": "a banner rack with three hanging pennants",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_BannerRack.fbx",
+      "triangles": 256,
+      "parts": {
+        "SHOP_BannerRack": {
+          "triangles": 256,
+          "budget": 1000,
+          "sizeStuds": [
+            3.61,
+            4.6,
+            1.6
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            2.3,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "height": 4.8
+      }
+    },
+    "SHOP_BadgeBoard": {
+      "role": "a felt badge and stamp board on an easel",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_BadgeBoard.fbx",
+      "triangles": 700,
+      "parts": {
+        "SHOP_BadgeBoard": {
+          "triangles": 700,
+          "budget": 1000,
+          "sizeStuds": [
+            3.83,
+            3.91,
+            1.0
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.015,
+            1.944,
+            0.208
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "height": 3.9,
+        "badges": 12
+      }
+    },
+    "SHOP_Register": {
+      "role": "the coin counter's brass register with the drawer ajar",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Register.fbx",
+      "triangles": 572,
+      "parts": {
+        "SHOP_Register": {
+          "triangles": 572,
+          "budget": 800,
+          "sizeStuds": [
+            2.28,
+            2.07,
+            1.9
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.191,
+            1.035,
+            -0.18
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "height": 2.0
+      }
+    },
+    "SHOP_CrateCorner": {
+      "role": "the crate corner: stacked crates, a barrel, straw",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_CrateCorner.fbx",
+      "triangles": 436,
+      "parts": {
+        "SHOP_CrateCorner": {
+          "triangles": 436,
+          "budget": 1000,
+          "sizeStuds": [
+            4.5,
+            2.96,
+            3.08
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            0.11,
+            1.438,
+            0.102
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "height": 2.9
+      }
+    },
+    "SHOP_TicketRoll": {
+      "role": "a roll of tickets on a spindle stand",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_TicketRoll.fbx",
+      "triangles": 268,
+      "parts": {
+        "SHOP_TicketRoll": {
+          "triangles": 268,
+          "budget": 400,
+          "sizeStuds": [
+            1.3,
+            1.15,
+            1.17
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.575,
+            -0.165
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "height": 1.2
+      }
+    },
+    "SHOP_CandleStand": {
+      "role": "a three-armed brass candle stand",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_CandleStand.fbx",
+      "triangles": 536,
+      "parts": {
+        "SHOP_CandleStand": {
+          "triangles": 416,
+          "budget": 700,
+          "sizeStuds": [
+            2.23,
+            4.03,
+            1.36
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            2.015,
+            0.021
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_CandleStand_Flames": {
+          "triangles": 120,
+          "budget": 130,
+          "sizeStuds": [
+            1.9,
+            0.73,
+            0.21
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            0.005,
+            3.942,
+            0.007
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "height": 4.3
+      }
+    },
+    "SHOP_Sign": {
+      "role": "a hanging shop sign (a blank board the paper layer letters)",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Sign.fbx",
+      "triangles": 280,
+      "parts": {
+        "SHOP_Sign": {
+          "triangles": 280,
+          "budget": 450,
+          "sizeStuds": [
+            2.36,
+            2.63,
+            0.78
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            0.51,
+            1.315,
+            -0.298
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "height": 2.7,
+        "boardCentre": [
+          -0.5,
+          0,
+          1.75
+        ],
+        "boardSize": [
+          2.2,
+          1.0
+        ]
+      }
+    },
+    "SHOP_BPBoard": {
+      "role": "the Battle Pass preview board: a winding ten-peg track",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_BPBoard.fbx",
+      "triangles": 768,
+      "parts": {
+        "SHOP_BPBoard": {
+          "triangles": 768,
+          "budget": 1200,
+          "sizeStuds": [
+            5.23,
+            4.65,
+            1.16
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.015,
+            2.324,
+            0.202
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "height": 4.8,
+        "pegs": 10
+      }
+    },
+    "SHOP_EmoteStage": {
+      "role": "the small curtained emote stage with footlights",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_EmoteStage.fbx",
+      "triangles": 992,
+      "parts": {
+        "SHOP_EmoteStage": {
+          "triangles": 872,
+          "budget": 1500,
+          "sizeStuds": [
+            6.2,
+            5.35,
+            4.25
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            2.675,
+            -0.002
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "SHOP_EmoteStage_Flames": {
+          "triangles": 120,
+          "budget": 130,
+          "sizeStuds": [
+            3.82,
+            0.5,
+            0.22
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.001,
+            0.82,
+            -1.892
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "StandPoint": [
+          0.0,
+          0.67,
+          0.0
+        ]
+      },
+      "meta": {
+        "height": 5.6,
+        "width": 5.4,
+        "depth": 3.4
+      }
+    },
+    "SHOP_Shelf": {
+      "role": "a crooked shelving unit with jars, books and a pumpkin",
+      "fbx": "art/blender/store/shop_kit/export/SHOP_Shelf.fbx",
+      "triangles": 636,
+      "parts": {
+        "SHOP_Shelf": {
+          "triangles": 636,
+          "budget": 1000,
+          "sizeStuds": [
+            4.52,
+            5.06,
+            1.0
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            2.53,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        }
+      },
+      "anchors": {},
+      "meta": {
+        "height": 5.1,
+        "width": 4.4
+      }
     },
     "SHOP_Room_Drapes": {
       "role": "plum window drapes, swag and four hanging paper lanterns",
@@ -1577,9 +2579,9 @@
             14.37
           ],
           "originFromPivot": [
-            0,
-            0,
-            0
+            -0.0,
+            0.0,
+            0.0
           ],
           "boundsCentreFromPartOrigin": [
             1.25,
@@ -1599,33 +2601,359 @@
           6.5
         ],
         "LanternLight2": [
-          -7,
+          -7.0,
           10.8,
-          2
+          2.0
         ],
         "LanternLight3": [
-          -15,
+          -15.0,
           10.3,
-          11
+          11.0
         ],
         "LanternLight4": [
           17.5,
           10.6,
-          2
+          2.0
         ]
       },
       "meta": {
         "note": "window drapes, swag and four hanging paper lanterns, in room space"
       },
       "placementInRoom": [
-        0,
-        0,
-        0
+        0.0,
+        0.0,
+        0.0
       ]
     }
   },
+  "merch": {
+    "note": "SHOP_Pass_*, SHOP_Bundle_Box, SHOP_Parcel and the scenery pieces. One mesh, many instances: scenery[] places them in Roblox room space (same pivot as SHOP_Room), yawDeg about +Y, scale uniform. Upload each FBX in art/blender/store/shop_kit/export/ (material-free, CS_KitAtlas2 on the client).",
+    "passShelf": {
+      "plinth": "SHOP_Pass_Plinth",
+      "props": {
+        "night_patron": [
+          "SHOP_Pass_Key",
+          "SHOP_Pass_Plaque"
+        ],
+        "wardrobe_plus": [
+          "SHOP_Pass_Keyring",
+          "SHOP_Pass_TicketRack"
+        ],
+        "emote_wheel_plus": [
+          "SHOP_Pass_MusicBox"
+        ],
+        "showcase_plus": [
+          "SHOP_Pass_Cabinet",
+          "SHOP_Pass_Scrapbook"
+        ]
+      }
+    },
+    "bundlePackage": {
+      "box": "SHOP_Bundle_Box",
+      "lid": "SHOP_Bundle_Box_Lid",
+      "parcel": "SHOP_Parcel"
+    },
+    "scenery": [
+      {
+        "piece": "SHOP_Mannequin",
+        "position": [
+          19.2,
+          0.0,
+          2.2
+        ],
+        "yawDeg": 78,
+        "scale": 1.0,
+        "group": "wardrobe",
+        "triangles": 352
+      },
+      {
+        "piece": "SHOP_Mannequin",
+        "position": [
+          16.4,
+          0.0,
+          4.6
+        ],
+        "yawDeg": 62,
+        "scale": 0.92,
+        "group": "wardrobe",
+        "triangles": 352
+      },
+      {
+        "piece": "SHOP_WardrobeRack",
+        "position": [
+          19.0,
+          0.0,
+          8.0
+        ],
+        "yawDeg": 90,
+        "scale": 1.0,
+        "group": "wardrobe",
+        "triangles": 344
+      },
+      {
+        "piece": "SHOP_TitleBoard",
+        "position": [
+          20.4,
+          7.6,
+          5.8
+        ],
+        "yawDeg": 90,
+        "scale": 1.0,
+        "group": "titles",
+        "triangles": 284
+      },
+      {
+        "piece": "SHOP_TitleBoard",
+        "position": [
+          20.4,
+          8.2,
+          9.6
+        ],
+        "yawDeg": 90,
+        "scale": 0.9,
+        "group": "titles",
+        "triangles": 284
+      },
+      {
+        "piece": "SHOP_CandleStand",
+        "position": [
+          14.6,
+          0.0,
+          -0.4
+        ],
+        "yawDeg": 0,
+        "scale": 1.0,
+        "group": "light",
+        "triangles": 536
+      },
+      {
+        "piece": "SHOP_FrameWall",
+        "position": [
+          -20.9,
+          3.0,
+          6.6
+        ],
+        "yawDeg": -90,
+        "scale": 1.0,
+        "group": "profile",
+        "triangles": 384
+      },
+      {
+        "piece": "SHOP_BannerRack",
+        "position": [
+          -18.6,
+          0.0,
+          2.2
+        ],
+        "yawDeg": -70,
+        "scale": 1.0,
+        "group": "profile",
+        "triangles": 256
+      },
+      {
+        "piece": "SHOP_BadgeBoard",
+        "position": [
+          -19.0,
+          0.0,
+          12.4
+        ],
+        "yawDeg": -90,
+        "scale": 0.95,
+        "group": "profile",
+        "triangles": 700
+      },
+      {
+        "piece": "SHOP_Sign",
+        "position": [
+          -18.4,
+          4.2,
+          -1.8
+        ],
+        "yawDeg": -80,
+        "scale": 1.0,
+        "group": "signs",
+        "triangles": 280
+      },
+      {
+        "piece": "SHOP_Register",
+        "position": [
+          -6.2,
+          3.7,
+          9.6
+        ],
+        "yawDeg": 8,
+        "scale": 1.0,
+        "group": "coins",
+        "triangles": 572
+      },
+      {
+        "piece": "SHOP_CrateCorner",
+        "position": [
+          -12.8,
+          0.0,
+          14.0
+        ],
+        "yawDeg": 200,
+        "scale": 1.0,
+        "group": "crates",
+        "triangles": 436
+      },
+      {
+        "piece": "SHOP_TicketRoll",
+        "position": [
+          -14.6,
+          3.7,
+          8.4
+        ],
+        "yawDeg": 0,
+        "scale": 1.0,
+        "group": "coins",
+        "triangles": 268
+      },
+      {
+        "piece": "SHOP_BPBoard",
+        "position": [
+          -18.0,
+          0.4,
+          15.3
+        ],
+        "yawDeg": 0,
+        "scale": 0.95,
+        "group": "pass",
+        "triangles": 768
+      },
+      {
+        "piece": "SHOP_EmoteStage",
+        "position": [
+          17.6,
+          0.0,
+          13.4
+        ],
+        "yawDeg": 165,
+        "scale": 0.9,
+        "group": "emotes",
+        "triangles": 992
+      },
+      {
+        "piece": "SHOP_Pass_Plinth",
+        "position": [
+          -10.6,
+          0.0,
+          -3.6
+        ],
+        "yawDeg": 0,
+        "scale": 0.8,
+        "group": "patron",
+        "triangles": 620
+      },
+      {
+        "piece": "SHOP_CandleStand",
+        "position": [
+          -14.4,
+          0.0,
+          -3.0
+        ],
+        "yawDeg": 0,
+        "scale": 0.9,
+        "group": "patron",
+        "triangles": 536
+      },
+      {
+        "piece": "SHOP_Shelf",
+        "position": [
+          -2.6,
+          0.0,
+          15.2
+        ],
+        "yawDeg": 0,
+        "scale": 1.0,
+        "group": "shelving",
+        "triangles": 636
+      },
+      {
+        "piece": "SHOP_Parcel",
+        "position": [
+          0.2,
+          0.0,
+          14.4
+        ],
+        "yawDeg": 12,
+        "scale": 1.0,
+        "group": "parcels",
+        "triangles": 172
+      },
+      {
+        "piece": "SHOP_Parcel",
+        "position": [
+          -1.2,
+          0.0,
+          14.2
+        ],
+        "yawDeg": -20,
+        "scale": 0.8,
+        "group": "parcels",
+        "triangles": 172
+      },
+      {
+        "piece": "SHOP_Parcel",
+        "position": [
+          -0.4,
+          0.9,
+          14.3
+        ],
+        "yawDeg": 35,
+        "scale": 0.7,
+        "group": "parcels",
+        "triangles": 172
+      },
+      {
+        "piece": "SHOP_Parcel",
+        "position": [
+          15.2,
+          0.0,
+          14.8
+        ],
+        "yawDeg": -8,
+        "scale": 1.1,
+        "group": "parcels",
+        "triangles": 172
+      },
+      {
+        "piece": "SHOP_Parcel",
+        "position": [
+          13.7,
+          0.0,
+          15.0
+        ],
+        "yawDeg": 24,
+        "scale": 0.85,
+        "group": "parcels",
+        "triangles": 172
+      }
+    ],
+    "sceneryTrianglesVisible": 9460,
+    "sceneryUniquePieces": [
+      "SHOP_BPBoard",
+      "SHOP_BadgeBoard",
+      "SHOP_BannerRack",
+      "SHOP_CandleStand",
+      "SHOP_CrateCorner",
+      "SHOP_EmoteStage",
+      "SHOP_FrameWall",
+      "SHOP_Mannequin",
+      "SHOP_Parcel",
+      "SHOP_Pass_Plinth",
+      "SHOP_Register",
+      "SHOP_Shelf",
+      "SHOP_Sign",
+      "SHOP_TicketRoll",
+      "SHOP_TitleBoard",
+      "SHOP_WardrobeRack"
+    ],
+    "sceneryBudget": 12000
+  },
   "triangleSummary": {
-    "kitTotalAllPieces": 25911,
+    "kitTotalAllPieces": 39335,
     "roomSet": 10794,
     "coinsViewVisible": 24280,
     "coinsViewVisibleWithSeparateHero": 27256,

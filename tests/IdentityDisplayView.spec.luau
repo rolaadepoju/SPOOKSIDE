@@ -267,7 +267,7 @@ return {
 	end,
 
 	-- Bundles -------------------------------------------------------------------------------------
-	["Candlelight Patron lays out as banner behind, tags beside, seal in front, four cards"] = function()
+	["Candlelight Collection lays out as banner behind, tags beside, seal in front, a card each"] = function()
 		local bundle = BundleCatalog.get("candlelight_patron") :: BundleCatalog.Bundle
 		local pieces: { Piece } = {}
 		for _, id in bundle.items do
@@ -288,7 +288,7 @@ return {
 				Expect.equal(face.stamp, if owned then "OWNED" else nil, p.id)
 			end
 		end
-		Expect.equal(cards, 4)
+		Expect.equal(cards, #bundle.items)
 		local banner = find(layout, "banner_candlelight_patron") :: IdentityDisplayView.Part
 		local title = find(layout, "title_candlelight_patron") :: IdentityDisplayView.Part
 		local plate = find(layout, "nameplate_candlelight_patron") :: IdentityDisplayView.Part
@@ -312,7 +312,10 @@ return {
 		local figure = layout.figure :: IdentityDisplayView.Figure
 		Expect.equal(figure.u, 0)
 		Expect.near(figure.height, 3.4, 0.001)
-		Expect.equal(find(layout, "banner_candlelight_patron"), nil, "this bundle has no banner")
+		Expect.truthy(
+			find(layout, "banner_spotlight_curtain_call") ~= nil,
+			"the house frame hangs behind"
+		)
 		local title = find(layout, "title_spotlight_curtain_call") :: IdentityDisplayView.Part
 		Expect.truthy(title.u > 1.2, "the title hangs beside the monster, not over it")
 		Expect.equal(layout.targets.vampire_skin_premium, "figure")
@@ -323,8 +326,32 @@ return {
 				cards += 1
 			end
 		end
-		Expect.equal(cards, 3, "a card for the skin, the emote and the title")
+		Expect.equal(cards, #bundle.items, "a card for every included piece")
 		Expect.near(layout.stage.ground, 1.06 * (7.6 / 10.6), 0.001)
+	end,
+
+	["every bundle stage carries its packaging: a closed gift box, its lid and a parcel, on the floor"] = function()
+		for _, bundleId in { "candlelight_patron", "vampire_spotlight" } do
+			local bundle = BundleCatalog.get(bundleId) :: BundleCatalog.Bundle
+			local pieces: { Piece } = {}
+			for _, id in bundle.items do
+				table.insert(pieces, pieceOf(id))
+			end
+			local layout = IdentityDisplayView.bundle(pieces, "Wren", { w = 10.6, ground = 1.06 })
+			sane(layout, bundleId)
+			local box = find(layout, "package") :: IdentityDisplayView.Part
+			local lid = find(layout, "package:lid") :: IdentityDisplayView.Part
+			local parcel = find(layout, "package:parcel") :: IdentityDisplayView.Part
+			Expect.equal(box.source, "SHOP_Bundle_Box")
+			Expect.equal(lid.source, "SHOP_Bundle_Box_Lid")
+			Expect.equal(parcel.source, "SHOP_Parcel")
+			-- the lid sits on the box, the box and parcel on the floor, nothing pulls the camera
+			Expect.truthy(lid.v > box.v and lid.v - lid.h / 2 <= box.v + box.h / 2 + 0.05)
+			Expect.near(box.v - box.h / 2, layout.stage.ground, 0.01)
+			Expect.near(parcel.v - parcel.h / 2, layout.stage.ground, 0.01)
+			Expect.falsy(box.frame or lid.frame or parcel.frame)
+			Expect.equal(box.focusId, nil, "packaging is not a bundle piece")
+		end
 	end,
 
 	["the place cards stand in front of the stage's velvet rope, on the floor"] = function()

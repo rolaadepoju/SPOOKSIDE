@@ -13,7 +13,20 @@
 --
 -- Palette values are Theme.palette KEYS (strings), so this stays engine-free and shared.
 
-export type Flourish = "none" | "moth" | "stitch" | "candle" | "star" | "key" | "seed" | "leaf"
+export type Flourish =
+	"none"
+	| "moth"
+	| "stitch"
+	| "candle"
+	| "star"
+	| "key"
+	| "seed"
+	| "leaf"
+	| "bat"
+	| "house"
+	| "bell"
+	| "web"
+	| "drop"
 export type Pattern =
 	"plain"
 	| "lanterns"
@@ -23,6 +36,11 @@ export type Pattern =
 	| "stars"
 	| "postmarks"
 	| "twine"
+	| "bats"
+	| "windows"
+	| "cobweb"
+	| "quilt"
+	| "rain"
 
 export type NameplateStyle = {
 	shape: "ribbon" | "slip" | "plaque" | "tag",
@@ -64,10 +82,19 @@ local NAMEPLATES: { [string]: NameplateStyle } = {
 		shape = "plaque",
 		face = "plumDeep",
 		ink = "candleBright",
-		flourish = "star",
+		flourish = "house",
 	},
 	-- Night Patron (Game Pass): a moonlit plaque, distinct from the Candlelight Patron bundle.
 	night_patron = { shape = "plaque", face = "nightRaised", ink = "silver", flourish = "moth" },
+	-- Curio Shop collection (Coins): street, porch and belfry looks.
+	hedgerow = { shape = "tag", face = "tealDeep", ink = "bone", flourish = "leaf" },
+	porch_light = { shape = "plaque", face = "plumDeep", ink = "candleBright", flourish = "house" },
+	wax_letter = { shape = "slip", face = "plumHaze", ink = "bone", flourish = "stitch" },
+	cellar_door = { shape = "plaque", face = "nightRaised", ink = "silver", flourish = "key" },
+	ticket_stub = { shape = "ribbon", face = "paperRaised", ink = "ink", flourish = "bell" },
+	weather_vane = { shape = "tag", face = "paperShade", ink = "inkSecondary", flourish = "drop" },
+	belfry = { shape = "ribbon", face = "plumDeep", ink = "moonText", flourish = "bat" },
+	cobweb_corner = { shape = "slip", face = "nightRaised", ink = "moonText", flourish = "web" },
 	mm_twine_knot = { shape = "tag", face = "paperShade", ink = "coinDark", flourish = "stitch" },
 	mm_moth_mail = { shape = "slip", face = "plumDeep", ink = "paper", flourish = "moth" },
 }
@@ -80,8 +107,40 @@ local BANNERS: { [string]: BannerStyle } = {
 	tea_stain = { base = "paperShade", accent = "coinCopper", pattern = "stain", edge = "paper" },
 	moonlit_frame = { base = "nightSurface", accent = "silver", pattern = "stars", edge = "gilt" },
 	-- Midnight Mail (pass): postage, wax, twine, paper moths, night letters.
-	candlelight_patron = { base = "plumDeep", accent = "candle", pattern = "stars", edge = "gilt" },
+	-- Candlelight Collection (bundle only): lit windows of a hearth, not a supporter mark.
+	candlelight_patron = {
+		base = "plumDeep",
+		accent = "candle",
+		pattern = "windows",
+		edge = "gilt",
+	},
 	night_patron = { base = "nightSurface", accent = "silver", pattern = "moths", edge = "gilt" },
+	-- Curio Shop collection (Coins).
+	belfry_bats = { base = "plumDeep", accent = "moonText", pattern = "bats", edge = "gilt" },
+	crooked_windows = { base = "tealDeep", accent = "candle", pattern = "windows", edge = "ink" },
+	cobweb_corner = {
+		base = "nightSurface",
+		accent = "moonMuted",
+		pattern = "cobweb",
+		edge = "paper",
+	},
+	patchwork_quilt = { base = "paper", accent = "coinCopper", pattern = "quilt", edge = "ink" },
+	drizzle = { base = "tealDeep", accent = "blue", pattern = "rain", edge = "paper" },
+	porch_lanterns = {
+		base = "nightSurface",
+		accent = "candleBright",
+		pattern = "lanterns",
+		edge = "gilt",
+	},
+	rooftop_stars = { base = "plumHaze", accent = "silver", pattern = "stars", edge = "gilt" },
+	harvest_fence = { base = "paperShade", accent = "mossInk", pattern = "fence", edge = "ink" },
+	-- Curtain Call (Vampire Spotlight bundle only): the velvet house, bats in the rafters.
+	spotlight_curtain_call = {
+		base = "plumHaze",
+		accent = "silver",
+		pattern = "bats",
+		edge = "gilt",
+	},
 	premium_moonglow = { base = "tealDeep", accent = "silver", pattern = "plain", edge = "paper" },
 	mm_airmail_border = {
 		base = "paperRaised",
@@ -136,12 +195,69 @@ local BADGES: { [string]: BadgeStyle } = {
 	},
 	crooked_key = { shape = "seal", face = "nightRaised", ink = "silver", mark = "key", label = "" },
 	pumpkin_seed = { shape = "stamp", face = "paper", ink = "mossInk", mark = "seed", label = "" },
-	-- Midnight Mail (pass).
+	-- Curio Shop collection (Coins).
+	crooked_house = {
+		shape = "seal",
+		face = "plumDeep",
+		ink = "candleBright",
+		mark = "house",
+		label = "",
+	},
+	belfry_bat = { shape = "stamp", face = "nightRaised", ink = "silver", mark = "bat", label = "" },
+	brass_bell = {
+		shape = "seal",
+		face = "paperRaised",
+		ink = "amberInk",
+		mark = "bell",
+		label = "",
+	},
+	cobweb_stamp = {
+		shape = "stamp",
+		face = "paperShade",
+		ink = "inkSecondary",
+		mark = "web",
+		label = "",
+	},
+	raindrop = { shape = "stamp", face = "paperRaised", ink = "blueInk", mark = "drop", label = "" },
+	cellar_key = { shape = "seal", face = "tealDeep", ink = "candle", mark = "key", label = "" },
+	hedge_leaf = { shape = "stamp", face = "paper", ink = "mossInk", mark = "leaf", label = "" },
+	mended_stitch = {
+		shape = "stamp",
+		face = "paperShade",
+		ink = "coinDark",
+		mark = "stitch",
+		label = "",
+	},
+	lamp_moth = { shape = "seal", face = "plumHaze", ink = "paper", mark = "moth", label = "" },
+	welcome_mat = {
+		shape = "stamp",
+		face = "paperRaised",
+		ink = "tealInk",
+		mark = "star",
+		label = "",
+	},
+	-- Candlelight Collection (bundle only).
+	hearth_stamp = {
+		shape = "stamp",
+		face = "plumDeep",
+		ink = "candleBright",
+		mark = "house",
+		label = "",
+	},
+	-- Curtain Call (Vampire Spotlight bundle only).
+	spotlight_curtain_call = {
+		shape = "seal",
+		face = "plumHaze",
+		ink = "silver",
+		mark = "bat",
+		label = "",
+	},
+	-- Candlelight Collection seal (bundle only).
 	candlelight_patron = {
 		shape = "seal",
 		face = "plumDeep",
 		ink = "candleBright",
-		mark = "star",
+		mark = "house",
 		label = "",
 	},
 	night_patron = {

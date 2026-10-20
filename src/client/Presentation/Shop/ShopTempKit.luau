@@ -21,6 +21,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ShopKitContract = require(Shared:WaitForChild("UX"):WaitForChild("ShopKitContract"))
 local IdentityDisplayView = require(Shared:WaitForChild("UX"):WaitForChild("IdentityDisplayView"))
+local ShopMerchView = require(Shared:WaitForChild("UX"):WaitForChild("ShopMerchView"))
 
 local ShopTempKit = {}
 
@@ -794,6 +795,22 @@ local PROP_SIZE: { [string]: Vector3 } = {
 	SHOP_TagRail = Vector3.new(13.04, 0.5, 0.34),
 	SHOP_Ticket = Vector3.new(5.6, 2.1, 0.13),
 	SHOP_WaxSeal = Vector3.new(1.76, 1.72, 0.3),
+	-- The bundle's packaging (UX/IdentityDisplayView BOX / LID / PARCEL).
+	SHOP_Bundle_Box = Vector3.new(
+		IdentityDisplayView.BOX[1],
+		IdentityDisplayView.BOX[2],
+		IdentityDisplayView.BOX[3]
+	),
+	SHOP_Bundle_Box_Lid = Vector3.new(
+		IdentityDisplayView.LID[1],
+		IdentityDisplayView.LID[2],
+		IdentityDisplayView.LID[3]
+	),
+	SHOP_Parcel = Vector3.new(
+		IdentityDisplayView.PARCEL[1],
+		IdentityDisplayView.PARCEL[2],
+		IdentityDisplayView.PARCEL[3]
+	),
 }
 for name, width in IdentityDisplayView.TAGS do
 	PROP_SIZE[name] = Vector3.new(width, 1.06, 0.1)
@@ -803,6 +820,9 @@ local PROP_COLOR: { [string]: Color3 } = {
 	SHOP_TagRail = C.woodDark,
 	SHOP_Ticket = C.wax,
 	SHOP_WaxSeal = C.plum,
+	SHOP_Bundle_Box = C.plum,
+	SHOP_Bundle_Box_Lid = C.plum,
+	SHOP_Parcel = C.wax,
 }
 
 local function tempProp(name: string): BasePart
@@ -872,6 +892,57 @@ function ShopTempKit.destroyProps(props: Props)
 		part:Destroy()
 	end
 	props.stage:Destroy()
+end
+
+-- The merchandising pieces (UX/ShopMerchView: the Game Pass props, the plinth, the scenery) ------------
+-- One template per piece, base-centred at the origin: the imported mesh when the kit holds it, else
+-- ONE marked TEMP greybox block of the same natural size (the contract's size and tint). Callers
+-- clone the template once per instance (one mesh, many instances) and destroy it when done.
+
+local MERCH_COLOR: { [string]: Color3 } = {
+	wood = C.wood,
+	plum = C.plum,
+	brass = C.brass,
+	wax = C.wax,
+	teal = C.teal,
+}
+local MERCH_MATERIAL: { [string]: Enum.Material } = {
+	wood = Enum.Material.WoodPlanks,
+	plum = Enum.Material.Fabric,
+	brass = Enum.Material.Metal,
+	wax = Enum.Material.SmoothPlastic,
+	teal = Enum.Material.Fabric,
+}
+
+-- The template of a merchandising piece and whether it is the TEMP greybox. nil: not a piece of the
+-- contract.
+function ShopTempKit.merchPiece(name: string): (Model?, boolean)
+	local def = ShopMerchView.piece(name)
+	if not def then
+		return nil, false
+	end
+	local folder = ReplicatedStorage:FindFirstChild(ShopKitContract.KIT)
+	local authored = if folder then folder:FindFirstChild(name, true) else nil
+	if authored and (authored:IsA("Model") or authored:IsA("MeshPart")) then
+		local model = asModel(authored)
+		standOnBase(model)
+		return model, false
+	end
+	warnOnce("merch:" .. name, name .. " is not in ShopKit: its TEMP greybox block stands in")
+	local model = newModel(name)
+	local size = Vector3.new(def.size[1], def.size[2], def.size[3])
+	local block = make(
+		model,
+		name,
+		BLOCK,
+		size,
+		CFrame.new(0, size.Y / 2, 0),
+		MERCH_COLOR[def.tint] or C.wood,
+		MERCH_MATERIAL[def.tint] or Enum.Material.Wood
+	)
+	model.PrimaryPart = block
+	model.WorldPivot = CFrame.new()
+	return model, true
 end
 
 -- The kit the scene uses: the authored one, or the TEMP greybox. Never nil, never an error.

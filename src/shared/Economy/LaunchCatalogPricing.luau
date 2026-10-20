@@ -41,6 +41,16 @@ return Tuning.deepFreeze({
 		AttackVFX = 450,
 		SkinStandard = 500,
 	},
+	-- The Curio Shop identity collection (titles, nameplates, banners, badges bought with Coins
+	-- alone, never rolled): four production tiers INSIDE the locked 100-175 bands, by how much
+	-- drawn work the look carries (a text title < a plain plate < a patterned frame). The tier a
+	-- piece sits in is its catalog row's `tier` (Catalog/LaunchCatalog seed).
+	IDENTITY_TIERS = {
+		text = 100, -- a title: its words only
+		plain = 125, -- a plain plate or stamp, one device
+		ornate = 150, -- a shaped plate, a seal, a patterned frame
+		showpiece = 175, -- a frame with a full pattern field and a gilt edge
+	},
 	-- Cosmetic kinds that are earned through Mastery only: no Coin price, no Robux price, and
 	-- never in a crate.
 	MASTERY_ONLY = { "MasteredSkin", "MasteryPose", "MasteryShrine", "MasteryStamp" },
@@ -70,6 +80,7 @@ return Tuning.deepFreeze({
 		STORE_MIN_LEVEL = "LOCKED",
 		MONSTER_COINS = "LOCKED",
 		COSMETIC_COINS = "PROPOSED", -- the bands are locked; the point inside each is PROPOSED
+		IDENTITY_TIERS = "PROPOSED", -- inside the locked bands; tuned from the shop's sales data
 		MASTERY_ONLY = "LOCKED",
 		CRATE_ELIGIBLE = "PROPOSED",
 		CRATE_COINS = "LOCKED",

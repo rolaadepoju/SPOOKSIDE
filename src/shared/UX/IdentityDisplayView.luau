@@ -38,6 +38,11 @@ IdentityDisplayView.SOURCES = table.freeze({
 	ticket = "SHOP_Ticket",
 	seal = "SHOP_WaxSeal",
 	stage = "SHOP_Stage",
+	-- The bundle's packaging (assets/shop/shop_kit.json merch.bundlePackage): the gift box, its lid
+	-- and a parcel. Optional meshes: a kit without them shows the marked TEMP greybox block.
+	box = "SHOP_Bundle_Box",
+	lid = "SHOP_Bundle_Box_Lid",
+	parcel = "SHOP_Parcel",
 })
 -- The eight hanging tags: natural width (studs); every tag is 1.06 high and 0.1 thick.
 IdentityDisplayView.TAGS = table.freeze({
@@ -59,6 +64,13 @@ local SEAL = { 1.76, 1.72, 0.30 }
 local RAIL_ROD_BELOW_CENTRE = 0.524 -- the rod is this far below the rail mesh's centre
 local TICKET_SEAL_STUB = 2.8 -- the seal stub's centre, toward the viewer's right
 
+-- Natural sizes (x, height, depth) of the packaging meshes; the lid and the box centres sit on the
+-- box's own origin: the box's centre is BOX[2] / 2 up, the lid's centre is LID_CENTRE up.
+IdentityDisplayView.BOX = table.freeze({ 3.28, 1.92, 3.75 })
+IdentityDisplayView.LID = table.freeze({ 3.48, 0.88, 3.3 })
+IdentityDisplayView.LID_CENTRE = 2.34
+IdentityDisplayView.PARCEL = table.freeze({ 1.65, 1.1, 1.31 })
+
 IdentityDisplayView.NATURAL = table.freeze({
 	rail = table.freeze(RAIL),
 	ticket = table.freeze(TICKET),
@@ -66,7 +78,7 @@ IdentityDisplayView.NATURAL = table.freeze({
 })
 
 export type Role = "title" | "nameplate" | "banner" | "badge" | "card"
-export type PieceName = "rail" | "tag" | "ticket" | "seal" | "stage" | "figure"
+export type PieceName = "rail" | "tag" | "ticket" | "seal" | "stage" | "figure" | "package"
 
 export type Tint = { key: string, strength: number } -- a Theme.palette key, 0..1 toward it
 
@@ -742,7 +754,9 @@ function IdentityDisplayView.stepFocus(index: number, direction: number, count: 
 	return ((index - 1 + direction) % count) + 1
 end
 
-export type Stage = { w: number, ground: number } -- the kit stage's footprint width, ground height
+-- The kit stage's footprint width and ground height; `packaging` false leaves the gift box out (a
+-- display of profile pieces that are not a bundle, e.g. the Night Patron pass).
+export type Stage = { w: number, ground: number, packaging: boolean? }
 
 IdentityDisplayView.STAGE_WIDTH = 7.6 -- studs the arrangement spans
 IdentityDisplayView.FIGURE_HEIGHT = 3.4 -- the monster's height (Presentation/Crate/CrateItemPreview)
@@ -794,6 +808,69 @@ function IdentityDisplayView.bundle(pieces: { Piece }, sample: string, stage: St
 		})
 	)
 	table.insert(parts, railPart("rail", 0.9, 0, rodV, railD - 0.1))
+
+	-- The bundle's packaging on the stage floor, front left: a closed gift box (body and lid) and a
+	-- wrapped parcel beside it, so the thing on show reads as a package you are about to open. Not
+	-- a bundle piece (no focus, no card); it is set dressing from the same kit.
+	if spec.packaging ~= false then
+		local boxScale = 0.62
+		local boxU, boxD = -2.35, -1.7
+		local box = IdentityDisplayView.BOX
+		local lid = IdentityDisplayView.LID
+		table.insert(
+			parts,
+			part({
+				id = "package",
+				piece = "package",
+				source = IdentityDisplayView.SOURCES.box,
+				u = boxU,
+				v = ground + box[2] * boxScale / 2,
+				d = boxD,
+				w = box[1] * boxScale,
+				h = box[2] * boxScale,
+				t = box[3] * boxScale,
+				scale = boxScale,
+				roll = 2,
+				frame = false,
+			})
+		)
+		table.insert(
+			parts,
+			part({
+				id = "package:lid",
+				piece = "package",
+				source = IdentityDisplayView.SOURCES.lid,
+				u = boxU,
+				v = ground + IdentityDisplayView.LID_CENTRE * boxScale,
+				d = boxD,
+				w = lid[1] * boxScale,
+				h = lid[2] * boxScale,
+				t = lid[3] * boxScale,
+				scale = boxScale,
+				roll = 2,
+				frame = false,
+			})
+		)
+		local parcel = IdentityDisplayView.PARCEL
+		local parcelScale = 0.6
+		table.insert(
+			parts,
+			part({
+				id = "package:parcel",
+				piece = "package",
+				source = IdentityDisplayView.SOURCES.parcel,
+				u = boxU - 1.75,
+				v = ground + parcel[2] * parcelScale / 2,
+				d = boxD + 0.5,
+				w = parcel[1] * parcelScale,
+				h = parcel[2] * parcelScale,
+				t = parcel[3] * parcelScale,
+				scale = parcelScale,
+				roll = -4,
+				frame = false,
+			})
+		)
+	end
 
 	local function add(list: { Part }, shiftU: number, shiftV: number, shiftD: number)
 		for _, p in list do

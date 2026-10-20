@@ -38,6 +38,7 @@ local Presentation = script.Parent.Parent
 local EmoteClips = require(Presentation:WaitForChild("EmoteClips"))
 local MonsterPresentation = require(Presentation:WaitForChild("MonsterPresentation"))
 local PresentationRegistry = require(Presentation:WaitForChild("PresentationRegistry"))
+local ShopSceneryPresenter = require(script.Parent:WaitForChild("ShopSceneryPresenter"))
 local ShopTempKit = require(script.Parent:WaitForChild("ShopTempKit"))
 
 local ShopScenePresenter = {}
@@ -237,6 +238,11 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 	dress(room)
 	dress(counter)
 	dress(trayModel)
+	-- The room's modular scenery (data: UX/ShopMerchView.SCENERY), static; it goes with the viewport.
+	local sceneryOk, sceneryError = pcall(ShopSceneryPresenter.build, world, kit.temp)
+	if not sceneryOk then
+		warnOnce("scenery", "the room scenery failed to build (" .. tostring(sceneryError) .. ")")
+	end
 	local heroAt = kit.anchors.HeroAnchor
 	local stageModel = kit.stage:Clone()
 	dress(stageModel)

@@ -37,7 +37,7 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkAudioIds } from "../audio/audio-ids.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -1036,6 +1036,48 @@ for (const name of DENSE) {
 	if (identityInk && /RenderStepped|Heartbeat|PreRender|Stepped|while\s+true|task\.wait\(/.test(strip(identityInk.source))) {
 		fail(identityInk.rel, "identity renderers build once: no per-frame or polling work");
 	}
+}
+
+// 22. Shop merchandising (the Patron shelf, the room scenery, the bundle packaging): the scenery and
+//     piece tables in UX/ShopMerchView are written from the Blender manifest (no drift), the pass shelf
+//     prompts only through PassPurchase and does no per-frame work, every prop and scenery piece is
+//     built through ShopTempKit.merchPiece (the one TEMP greybox constructor), and ShopV2 mounts the
+//     shelf on its PATRON tag.
+{
+	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+	const read = (rel) => (existsSync(join(root, rel)) ? readFileSync(join(root, rel), "utf8") : "");
+	try {
+		const { generate, normalise } = await import(pathToFileURL(join(root, "tools/shop/sync-merch-view.mjs")).href);
+		const viewRel = "src/shared/UX/ShopMerchView.luau";
+		const source = read(viewRel);
+		const begin = "-- BEGIN GENERATED\n";
+		const a = source.indexOf(begin) + begin.length;
+		const b = source.indexOf("-- END GENERATED");
+		if (normalise(source.slice(a, b)) !== normalise(generate())) {
+			fail(viewRel, "drifted from assets/shop/shop_kit.json: run node tools/shop/sync-merch-view.mjs");
+		}
+	} catch (error) {
+		fail("tools/shop/sync-merch-view.mjs", "could not compare ShopMerchView with the manifest: " + error.message);
+	}
+	const perFrame = /RenderStepped|Heartbeat|PreRender|Stepped|while\s+true|task\.wait\(/;
+	const shelfRel = "src/client/UI/Screens/Hub/ShopPassShelf.luau";
+	const shelf = strip(read(shelfRel));
+	if (shelf === "") fail(shelfRel, "missing: the Patron shelf");
+	else {
+		if (/MarketplaceService|PromptGamePassPurchase/.test(shelf)) fail(shelfRel, "the only Game Pass prompt lives in Screens/Hub/PassPurchase");
+		if (!/PassPurchase\.prompt\(/.test(shelf)) fail(shelfRel, "GET must go through PassPurchase.prompt");
+		if (perFrame.test(shelf)) fail(shelfRel, "the shelf redraws from events: no per-frame or polling work");
+		if (/ROBUX_GLYPH|robuxPrice|\.robux\b/.test(shelf)) fail(shelfRel, "no Robux number is drawn: Roblox's prompt shows the real price");
+	}
+	for (const rel of ["src/client/Presentation/Shop/PassShelfDisplay.luau", "src/client/Presentation/Shop/ShopSceneryPresenter.luau"]) {
+		const code = strip(read(rel));
+		if (code === "") fail(rel, "missing");
+		else if (!/ShopTempKit\.merchPiece\(/.test(code)) fail(rel, "pieces come from ShopTempKit.merchPiece (the one TEMP greybox constructor)");
+		if (perFrame.test(code)) fail(rel, "no per-frame or polling work");
+	}
+	const v2 = strip(read("src/client/UI/Screens/Hub/ShopV2.luau"));
+	if (!/ShopPassShelf\.mount\(/.test(v2) || !/ShopSceneView\.passesOn\(/.test(v2)) fail("src/client/UI/Screens/Hub/ShopV2.luau", "ShopV2 must mount the Patron shelf while its tag is open");
+	if (!/ShopSceneryPresenter\.build\b/.test(strip(read("src/client/Presentation/Shop/ShopScenePresenter.luau")))) fail("src/client/Presentation/Shop/ShopScenePresenter.luau", "the scene must place the room scenery");
 }
 
 if (problems.length > 0) {
