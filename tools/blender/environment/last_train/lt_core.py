@@ -14,6 +14,8 @@ from mathutils import Vector
 
 from lt_common import (
     Asset,
+    battens,
+    battens_x,
     blob,
     box,
     curl,
@@ -23,7 +25,10 @@ from lt_common import (
     planks,
     prism,
     ring,
+    roof_crooked,
     roof_gable,
+    shingle_courses,
+    shutters,
     sphere,
     tube,
     wedge,
@@ -102,15 +107,40 @@ def depot(name, scheme):
     a.add(box(17.2, 0.7, 0.8), trim, (0, -D / 2 - 0.1, 11.1))
     for gx in (-8.3, 8.3):
         B(a, 0.7, 0.9, 11.0, gx, -D / 2 - 0.1, 0, trim)
-    # plinth band, corner buttresses, plank wainscot on the front
+    # plinth band of uneven stones, crooked corner buttresses (each leans its own way)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            post(a, sx * (W / 2 - 0.2), sy * (D / 2 - 0.2), 0, H + 1.2, 1.8, trim, lean=(0.0, 0.0))
-    B(a, W + 0.8, 0.5, 2.2, 0, -D / 2 - 0.05, 0, "stone_grey")
-    # the gable roof: ridge along Y (front-to-back), crooked: one end higher
+            lean = (sx * rnd.uniform(0.25, 0.55), sy * rnd.uniform(0.15, 0.4))
+            post(a, sx * (W / 2 - 0.2), sy * (D / 2 - 0.2), 0, H + 1.2, 1.8, trim, lean=lean)
+    x = -W / 2 - 0.4
+    while x < W / 2 + 0.4:
+        w = min(rnd.uniform(2.2, 3.6), W / 2 + 0.4 - x)
+        B(a, w - 0.12, 0.6, rnd.uniform(1.9, 2.5), x + w / 2, -D / 2 - 0.1, 0, "stone_grey" if rnd.random() < 0.6 else "stone_pale", bevel=0.06)
+        x += w
+    # board-and-batten over the plum walls: front (beside the gate and windows), back and sides
+    for x0, x1 in ((-W / 2 + 1.2, -20.4), (-11.6, -8.4), (8.4, 11.6), (20.4, W / 2 - 1.2)):
+        battens(a, x0, x1, -D / 2, 2.4, H - 0.4, spacing=2.4, swatch=trim, seed=zlib.crc32(f"{name}{x0}".encode()))
+    battens(a, -W / 2 + 1.2, W / 2 - 1.2, D / 2 + 0.4, 0.4, H - 0.4, spacing=3.0, swatch=trim, seed=7, out=1.0)
+    for side in (-1, 1):
+        for y0, y1 in ((-D / 2 + 1.2, -11.6), (6.1, D / 2 - 1.2)):
+            battens_x(a, y0, y1, side * W / 2, 0.4, H - 0.4, spacing=2.8, swatch=trim, seed=zlib.crc32(f"{name}{side}{y0}".encode()), out=side)
+    # crooked shutters on the two throw windows
+    for wx in (-16, 16):
+        shutters(a, wx, -D / 2, 6, 7.4, 5.4, swatch=banner, seed=zlib.crc32(f"{name}{wx}".encode()))
+    # the gable roof: ridge along Y (front-to-back), crooked: it sags and one end sits higher
     rise = 7.6
-    gable = roof_gable(D, W, rise, thick=0.6, overhang=1.4)
+    gable = roof_crooked(D, W, rise, thick=0.6, overhang=1.4, sag=1.6, skew=1.2)
     a.add(gable, roof, (0, 0, H - 0.2), (0, 0, 90))
+    shingle_courses(a, D, W, rise, (0, 0, H - 0.2), overhang=1.4, rows=6, swatch=roof, yaw=90, sag=1.6, skew=1.2, seed=len(name))
+    # the platform gate's canopy: a sagging slab on two iron brackets, scalloped fascia, two lanterns
+    canopy = deform(box(20.0, 4.2, 0.45, bevel=0.06), sag=0.35)
+    a.add(canopy, roof, (0, -D / 2 - 2.3, 12.3), (-9, 0, 0))
+    for k in range(-4, 5):
+        a.add(cyl(0.75, 0.75, 0.3, 8), "wood_cream", (k * 2.2, -D / 2 - 4.35, 11.85), (90, 0, 0))
+    for gx in (-9.2, 9.2):
+        a.add(deform(box(0.4, 4.0, 0.4), lean=(0.0, 0.0)), "iron_black", (gx, -D / 2 - 2.0, 11.6), (-38, 0, 0))
+        a.add(curl(0.45, 0.4, 0.07), "iron_black", (gx, -D / 2 - 3.6, 11.2), (90, 0, 0))
+        lantern_box(a, (gx, -D / 2 - 4.0, 10.0), s=1.0)
     # front gable face: a round clock window under the ridge and a bargeboard curl
     a.add(prism([(-W / 2 - 0.4, 0), (W / 2 + 0.4, 0), (0, rise - 0.9)], 0, 0.9), walls, (0, -D / 2 + 0.2, H), (90, 0, 0))
     a.add(cyl(2.3, 2.3, 0.5, 18), "wood_cream", (0, -D / 2 - 0.35, H + 3.1), (90, 0, 0))
@@ -211,7 +241,8 @@ def ticket_office():
             B(a, 1.0, 1.0, WH + 0.4, sx * (W / 2 - 0.3), sy * (D / 2 - 0.3), 1.0, "stone_pale")
     B(a, W + 0.3, D + 0.3, 0.5, 0, 0, 1.0 + WH - 0.3, "stone_pale")
     # gable roof (ridge along X) to 14
-    a.add(roof_gable(W, D, 4.2, thick=0.55, overhang=1.2), "teal_shingle", (0, 0, 1.0 + WH + 0.1))
+    a.add(roof_crooked(W, D, 4.2, thick=0.55, overhang=1.2, sag=0.7, skew=-0.5), "teal_shingle", (0, 0, 1.0 + WH + 0.1))
+    shingle_courses(a, W, D, 4.2, (0, 0, 1.0 + WH + 0.1), overhang=1.2, rows=3, swatch="teal_shingle", sag=0.7, skew=-0.5, seed=3)
     # ticket window with a counter hood and a lit pane; double door beside it
     window_pair(a, -4, -D / 2 - 0.1, 5.4, 4.0, 2.6, glow="lamp_glow", frame="wood_cream")
     a.add(box(4.8, 1.4, 0.35), "wood_dark", (-4, -D / 2 - 0.9, 3.9))
@@ -254,7 +285,7 @@ def freight_shed():
         a.add(box(8.2, 0.12, 0.3), "wood_cream", (x, y, 4.2), (0, 28, 0))
         a.add(box(8.2, 0.12, 0.3), "wood_cream", (x, y, 4.2), (0, -28, 0))
     # roof: low gable to 14, with a loft hatch and a lamp bracket
-    a.add(roof_gable(W, D, 4.6, thick=0.55, overhang=1.3), "tar_roof", (0, 0, 9.2))
+    a.add(roof_crooked(W, D, 4.6, thick=0.55, overhang=1.3, sag=0.9, skew=0.6), "tar_roof", (0, 0, 9.2))
     B(a, 3.0, 0.4, 2.2, 8.0, -D / 2 - 0.2, 10.2, "wood_plum")
     a.add(box(3.4, 0.5, 0.35), "wood_cream", (8.0, -D / 2 - 0.3, 12.5))
     # loading dock ledge along the front (in the footprint) and a crate
@@ -284,7 +315,7 @@ def annex():
     a.add(box(3.0, 0.5, 4.6, bevel=0.05), "wood_plum", (-W / 2 + 3.5, -D / 2 - 0.15, 3.3))
     B(a, W + 0.4, D + 0.4, 0.6, 0, 0, 1.0 + WH - 0.2, "stone_pale")
     # hip-ish copper roof: a low gable to 14
-    a.add(roof_gable(W, D, 3.9, thick=0.55, overhang=1.2), "copper_green", (0, 0, 1.0 + WH + 0.4))
+    a.add(roof_crooked(W, D, 3.9, thick=0.55, overhang=1.2, sag=0.6, skew=0.5), "copper_green", (0, 0, 1.0 + WH + 0.4))
     # two chimneys and a weather vane
     for x in (-8.0, 7.5):
         post(a, x, 1.5, 1.0 + WH + 1.2, 3.8, 1.6, "brick_plum", lean=(0.3, 0.1))

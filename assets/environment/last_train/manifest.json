@@ -158,7 +158,7 @@
       "name": "LT_DepotA",
       "status": "modeled",
       "atlas": 2,
-      "triangles": 1356,
+      "triangles": 4664,
       "budget": 5200,
       "materials": 1,
       "nonManifoldEdges": 0,
@@ -166,15 +166,15 @@
       "exposedInwardIslands": 0,
       "openIslands": 0,
       "sizeStuds": [
-        52.8,
+        53.31,
         28.44,
-        45.31
+        49.07
       ],
       "bounds": {
-        "minX": -26.4,
-        "maxX": 26.4,
-        "minY": -22.86,
-        "maxY": 22.45,
+        "minX": -26.66,
+        "maxX": 26.66,
+        "minY": -26.28,
+        "maxY": 22.79,
         "minZ": 0.0,
         "maxZ": 28.44
       },
@@ -200,7 +200,7 @@
       "name": "LT_DepotB",
       "status": "modeled",
       "atlas": 2,
-      "triangles": 1348,
+      "triangles": 4612,
       "budget": 5200,
       "materials": 1,
       "nonManifoldEdges": 0,
@@ -208,15 +208,15 @@
       "exposedInwardIslands": 0,
       "openIslands": 0,
       "sizeStuds": [
-        52.8,
+        53.31,
         28.65,
-        45.31
+        49.03
       ],
       "bounds": {
-        "minX": -26.4,
-        "maxX": 26.4,
-        "minY": -22.86,
-        "maxY": 22.45,
+        "minX": -26.66,
+        "maxX": 26.66,
+        "minY": -26.28,
+        "maxY": 22.75,
         "minZ": 0.0,
         "maxZ": 28.65
       },
@@ -350,7 +350,7 @@
       "name": "LT_TicketOffice",
       "status": "modeled",
       "atlas": 2,
-      "triangles": 544,
+      "triangles": 844,
       "budget": 3000,
       "materials": 1,
       "nonManifoldEdges": 0,
@@ -360,13 +360,13 @@
       "sizeStuds": [
         19.2,
         16.3,
-        16.4
+        16.43
       ],
       "bounds": {
         "minX": -9.6,
         "maxX": 9.6,
         "minY": -9.2,
-        "maxY": 7.2,
+        "maxY": 7.24,
         "minZ": 0.0,
         "maxZ": 16.3
       },
@@ -386,7 +386,7 @@
       "name": "LT_FreightShed",
       "status": "modeled",
       "atlas": 2,
-      "triangles": 704,
+      "triangles": 788,
       "budget": 3200,
       "materials": 1,
       "nonManifoldEdges": 0,
@@ -395,7 +395,7 @@
       "openIslands": 0,
       "sizeStuds": [
         27.3,
-        13.8,
+        14.4,
         15.0
       ],
       "bounds": {
@@ -404,7 +404,7 @@
         "minY": -7.7,
         "maxY": 7.3,
         "minZ": 0.0,
-        "maxZ": 13.8
+        "maxZ": 14.4
       },
       "sockets": {},
       "pivot": "base",
@@ -422,7 +422,7 @@
       "name": "LT_Annex",
       "status": "modeled",
       "atlas": 2,
-      "triangles": 1072,
+      "triangles": 1156,
       "budget": 3200,
       "materials": 1,
       "nonManifoldEdges": 0,

@@ -14,6 +14,7 @@ Blender rotation of t degrees about Z.
 
 import math
 import os
+import random
 import sys
 
 import bmesh
@@ -211,6 +212,110 @@ def roof_gable(length, depth, rise, thick=0.5, overhang=0.8):
         bm.faces.new(tuple(reversed(quad1)) if flip else quad1)
         bm.faces.new(tuple(reversed(quad2)) if flip else quad2)
     return bm
+
+
+def roof_crooked(length, depth, rise, thick=0.5, overhang=0.8, sag=0.6, skew=0.4, cols=8):
+    """A closed gable shell like roof_gable, but crooked: the ridge sags in the middle and one end
+    sits higher (the Crooked & Candlelit roofline). Ridge along X, eaves at z = 0."""
+    bm = bmesh.new()
+    hl = length / 2 + overhang * 0.5
+    hd = depth / 2 + overhang
+    outer = [(-hd, 0.0), (0.0, rise), (hd, 0.0)]
+    inner = [(-hd + thick * 1.6, -thick), (0.0, rise - thick * 1.4), (hd - thick * 1.6, -thick)]
+    grid = {}
+    for c in range(cols + 1):
+        t = c / cols
+        x = -hl + 2 * hl * t
+        bend = -sag * math.sin(math.pi * t) + skew * (t - 0.5) * 2
+        for side, prof in (("o", outer), ("i", inner)):
+            for k, (y, z) in enumerate(prof):
+                # the ridge moves with the bend, the eaves only a third as much (they droop)
+                w = 1.0 if k == 1 else 0.33
+                grid[(c, side, k)] = bm.verts.new((x, y, z + bend * w))
+    for c in range(cols):
+        for k in range(2):
+            o0, o1 = grid[(c, "o", k)], grid[(c, "o", k + 1)]
+            p0, p1 = grid[(c + 1, "o", k)], grid[(c + 1, "o", k + 1)]
+            bm.faces.new((o0, o1, p1, p0))
+            i0, i1 = grid[(c, "i", k)], grid[(c, "i", k + 1)]
+            q0, q1 = grid[(c + 1, "i", k)], grid[(c + 1, "i", k + 1)]
+            bm.faces.new((q0, q1, i1, i0))
+        # eave edges
+        bm.faces.new((grid[(c, "o", 0)], grid[(c + 1, "o", 0)], grid[(c + 1, "i", 0)], grid[(c, "i", 0)]))
+        bm.faces.new((grid[(c, "i", 2)], grid[(c + 1, "i", 2)], grid[(c + 1, "o", 2)], grid[(c, "o", 2)]))
+    for c, flip in ((0, False), (cols, True)):
+        for k in range(2):
+            quad = (grid[(c, "o", k)], grid[(c, "o", k + 1)], grid[(c, "i", k + 1)], grid[(c, "i", k)])
+            bm.faces.new(tuple(reversed(quad)) if flip else quad)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return bm
+
+
+def _rot_z(x, y, deg):
+    r = math.radians(deg)
+    return x * math.cos(r) - y * math.sin(r), x * math.sin(r) + y * math.cos(r)
+
+
+def shingle_courses(a, length, depth, rise, base, overhang=0.8, rows=5, swatch="plum_shingle", yaw=0.0, sag=0.6, skew=0.4, seed=0):
+    """Overlapping shingle courses laid along both slopes of a roof_crooked (same length, depth,
+    rise, overhang, sag, skew) whose eaves sit at `base` (x, y, z); `yaw` rotates it like the roof."""
+    rnd = random.Random(seed)
+    hl = length / 2 + overhang * 0.5
+    hd = depth / 2 + overhang
+    slope = math.degrees(math.atan2(rise, hd))
+    for sy in (-1, 1):
+        for r in range(rows):
+            u = (r + 0.5) / rows  # 0 at the eave, 1 at the ridge
+            yy = sy * hd * (1 - u)
+            zz = rise * u + 0.32
+            pieces = 3
+            for p in range(pieces):
+                t0, t1 = p / pieces, (p + 1) / pieces
+                tm = (t0 + t1) / 2
+                xx = -hl + 2 * hl * tm
+                bend = (-sag * math.sin(math.pi * tm) + skew * (tm - 0.5) * 2) * (0.33 + 0.67 * u)
+                wx, wy = _rot_z(xx, yy, yaw)
+                tilt = rnd.uniform(-1.2, 1.2)
+                a.add(
+                    box(2 * hl / pieces - 0.15, hd / rows * 1.15, 0.16),
+                    swatch,
+                    (base[0] + wx, base[1] + wy, base[2] + zz + bend),
+                    (-sy * slope + tilt * 0.4, tilt, yaw),
+                )
+
+
+def battens(a, x0, x1, y_face, z0, z1, spacing=2.6, swatch="wood_dark", seed=0, out=-1.0):
+    """Board-and-batten strips proud of a wall face at y = y_face (out = -1 for a -Y face), each a
+    little crooked: varied lean and height, so a long wall never reads as one flat plane."""
+    rnd = random.Random(seed)
+    n = max(2, int((x1 - x0) / spacing))
+    step = (x1 - x0) / n
+    for i in range(n + 1):
+        x = x0 + i * step + rnd.uniform(-0.15, 0.15)
+        h = (z1 - z0) - rnd.uniform(0.0, 0.6)
+        a.add(deform(box(0.42, 0.3, h), lean=(rnd.uniform(-0.25, 0.25), 0.0)), swatch, (x, y_face + out * 0.2, z0 + h / 2))
+
+
+def battens_x(a, y0, y1, x_face, z0, z1, spacing=2.6, swatch="wood_dark", seed=0, out=1.0):
+    """battens() for a wall face at x = x_face (out = +1 for a +X face)."""
+    rnd = random.Random(seed)
+    n = max(2, int((y1 - y0) / spacing))
+    step = (y1 - y0) / n
+    for i in range(n + 1):
+        y = y0 + i * step + rnd.uniform(-0.15, 0.15)
+        h = (z1 - z0) - rnd.uniform(0.0, 0.6)
+        a.add(deform(box(0.3, 0.42, h), lean=(0.0, rnd.uniform(-0.25, 0.25))), swatch, (x_face + out * 0.2, y, z0 + h / 2))
+
+
+def shutters(a, x, y_face, z, w, h, swatch="wood_teal", seed=0):
+    """A pair of crooked plank shutters either side of a window on a -Y face (one hangs askew)."""
+    rnd = random.Random(seed)
+    for sx in (-1, 1):
+        tilt = rnd.uniform(-7, 7) if sx > 0 else rnd.uniform(-3, 3)
+        cx = x + sx * (w / 2 + 0.75)
+        a.add(box(1.25, 0.25, h + 0.3, bevel=0.03), swatch, (cx, y_face - 0.35, z), (0, tilt, 0))
+        a.add(box(1.25, 0.3, 0.22), "wood_cream", (cx, y_face - 0.45, z + h * 0.28), (0, tilt, 0))
+        a.add(box(1.25, 0.3, 0.22), "wood_cream", (cx, y_face - 0.45, z - h * 0.28), (0, tilt, 0))
 
 
 def planks(a, x0, x1, y0, y1, z, swatch="plank_worn", n=None, gap=0.08, thick=0.18):
