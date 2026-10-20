@@ -153,6 +153,10 @@ export type Store = {
 	-- Profile showcase entries, in order (Meta/ProfileShowcase): "c:<cosmetic id>" or
 	-- "m:<mastered monster id>". At most 3 (6 with Showcase+). Additive, reconciles to {}.
 	Showcase: { string },
+	-- Roblox badges CONFIRMED awarded (Meta/BadgeRules, Platform/BadgeAwarder): badge key -> server
+	-- time. Written only after the award (or UserHasBadge) succeeded, so an award is retried until
+	-- confirmed and never repeated. Additive, reconciles to {}.
+	Badges: { [string]: number },
 }
 
 -- One saved preset: the worn monster, its equipped skin and emote slots, and the profile pieces.
@@ -228,6 +232,7 @@ function ProfileSchema.newStore(): Store
 		Crate = { Opened = 0, LastAt = 0, Recent = {} },
 		Presets = {},
 		Showcase = {},
+		Badges = {},
 	}
 end
 

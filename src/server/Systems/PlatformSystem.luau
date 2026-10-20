@@ -334,6 +334,7 @@ function PlatformSystem.start()
 		bodies = RobloxServices.bodies(),
 		policy = RobloxServices.policy(),
 		gamePasses = RobloxServices.gamePasses(),
+		badges = RobloxServices.badges(),
 	}
 	-- The universe's code-side match rules ride on the live config (Matchmaking/MatchMapRules).
 	local matchEnvironment = PlaceDirectory.matchEnvironment(environment)
@@ -345,6 +346,10 @@ function PlatformSystem.start()
 		Random.new()
 	)
 	running = server
+	-- Badge checks yield (BadgeService): run them off the calling path.
+	server.badges.spawn = function(fn: () -> ())
+		task.spawn(fn)
+	end
 	server.casualHost = casualHost
 	server.beginnerYard = beginnerYard
 	if role == "Match" then

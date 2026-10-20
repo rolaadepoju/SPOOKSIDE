@@ -502,6 +502,42 @@ function Fakes.gamePasses(owners: { [number]: { [number]: boolean } }?)
 	return self
 end
 
+-- Badge fake: `held[userId][badgeId] = true` is a held badge; `down = true` fails every call
+-- (ok=false); `declineAward = true` makes AwardBadge answer ok with awarded=false (Roblox declined).
+-- `awards` lists every award that really happened, in order.
+function Fakes.badges()
+	local self: any = { held = {}, down = false, declineAward = false, awards = {}, calls = 0 }
+	self.award = function(userId: number, badgeId: number)
+		self.calls += 1
+		if self.down then
+			return false, false
+		end
+		if self.declineAward then
+			return true, false
+		end
+		local mine = self.held[userId]
+		if mine == nil then
+			mine = {}
+			self.held[userId] = mine
+		end
+		if mine[badgeId] then
+			return true, false
+		end
+		mine[badgeId] = true
+		table.insert(self.awards, { userId = userId, badgeId = badgeId })
+		return true, true
+	end
+	self.has = function(userId: number, badgeId: number)
+		self.calls += 1
+		if self.down then
+			return false, false
+		end
+		local mine = self.held[userId]
+		return true, mine ~= nil and mine[badgeId] == true
+	end
+	return self
+end
+
 function Fakes.ids(prefix: string?)
 	local n = 0
 	return {
@@ -540,6 +576,7 @@ function Fakes.context(options: { [string]: any }?)
 		bodies = opts.bodies or Fakes.bodies(),
 		policy = opts.policy or Fakes.policy(),
 		gamePasses = opts.gamePasses or Fakes.gamePasses(),
+		badges = opts.badges or Fakes.badges(),
 	}
 end
 

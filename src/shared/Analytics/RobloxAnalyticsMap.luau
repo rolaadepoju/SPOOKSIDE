@@ -68,6 +68,7 @@ local CUSTOM: { [string]: { fields: { string }?, value: string? } } = {
 	tutorial_started = { fields = { "platform" } },
 	tutorial_step = { fields = { "step" } }, -- legacy step ids; First Knock stages are onboarding
 	beginner_graduated = { fields = { "level" } },
+	badge_awarded = { fields = { "badge" } },
 	session_exit = { fields = { "place" }, value = "seconds" },
 	queue_joined = { fields = { "queue" } },
 	queue_matched = { fields = { "queue" }, value = "waitSeconds" },

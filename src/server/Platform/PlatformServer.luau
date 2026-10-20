@@ -18,6 +18,7 @@ local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local PromoRewards = require(Shared.Entitlements.PromoRewards)
 local SeasonCatalog = require(Shared.Seasons.SeasonCatalog)
 local ReportPolicy = require(Shared.Moderation.ReportPolicy)
+local BadgeAwarder = require(script.Parent.BadgeAwarder)
 local FeedbackPolicy = require(script.Parent.FeedbackPolicy)
 local GamePassService = require(script.Parent.GamePassService)
 local CasualStore = require(script.Parent.CasualStore)
@@ -57,6 +58,7 @@ export type Server = {
 	coordinator: TeleportCoordinator.Coordinator,
 	membership: MembershipService.Service,
 	passes: GamePassService.Service, -- Game Pass ownership: server-verified, cached per session
+	badges: BadgeAwarder.Awarder, -- Roblox badges: server-decided, retried until confirmed
 	parties: PartyRegistry.Registry,
 	queued: { [number]: { modeId: string, since: number, refreshedAt: number } }, -- Ranked leaders here
 	match: MatchAdmission.State?, -- Match servers only
@@ -128,6 +130,7 @@ function PlatformServer.new(
 		coordinator = TeleportCoordinator.new(ctx),
 		membership = MembershipService.new(ctx),
 		passes = GamePassService.new(ctx.gamePasses, nil, ctx.clock.now),
+		badges = BadgeAwarder.new(ctx.badges, ctx.profiles, ctx.analytics, ctx.clock.now),
 		parties = PartyRegistry.new(ctx.jobId),
 		queued = {},
 		match = nil,

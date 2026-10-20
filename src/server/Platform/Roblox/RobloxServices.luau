@@ -275,6 +275,26 @@ function RobloxServices.gamePasses(): Ports.GamePassPort
 	}
 end
 
+-- Badges: BadgeService:AwardBadge / UserHasBadgeAsync. Both are pcall'd; a failure is ok=false
+-- (never a grant). AwardBadge's boolean is Roblox's own "awarded" answer.
+function RobloxServices.badges(): Ports.BadgePort
+	local BadgeService = game:GetService("BadgeService")
+	return {
+		award = function(userId: number, badgeId: number)
+			local ok, awarded = pcall(function()
+				return BadgeService:AwardBadge(userId, badgeId)
+			end)
+			return ok, ok and awarded == true
+		end,
+		has = function(userId: number, badgeId: number)
+			local ok, has = pcall(function()
+				return BadgeService:UserHasBadgeAsync(userId, badgeId)
+			end)
+			return ok, ok and has == true
+		end,
+	}
+end
+
 function RobloxServices.configSource(storeName: string, key: string): Ports.ConfigSource
 	local DataStoreService = game:GetService("DataStoreService")
 	return {

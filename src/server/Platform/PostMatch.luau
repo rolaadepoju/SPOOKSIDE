@@ -28,6 +28,8 @@ local PlaytimeRewards = require(Shared.Meta.PlaytimeRewards)
 local ProgressionPolicy = require(Shared.Meta.ProgressionPolicy)
 local RewardLedger = require(Shared.Profile.RewardLedger)
 local BattlePass = require(Shared.Seasons.BattlePass)
+local BadgeAwarder = require(script.Parent.BadgeAwarder)
+local BadgeRules = require(Shared.Meta.BadgeRules)
 local LeaderboardWriter = require(script.Parent.LeaderboardWriter)
 local PlatformServer = require(script.Parent.PlatformServer)
 local Ports = require(script.Parent.Ports)
@@ -47,6 +49,7 @@ export type Deps = {
 	leaderboards: Ports.LeaderboardPort?, -- nil: no board writes (inert/test places)
 	milestones: { Milestones.Milestone },
 	currentPass: BattlePass.Pass?,
+	badges: BadgeAwarder.Awarder?, -- nil: no badges (inert/test places)
 }
 
 local PostMatch = {}
@@ -64,6 +67,7 @@ function PostMatch.deps(server: PlatformServer.Server): Deps
 		leaderboards = server.ctx.leaderboards,
 		milestones = server.env.milestones,
 		currentPass = server.env.currentPass,
+		badges = server.badges,
 	}
 end
 
@@ -80,6 +84,7 @@ function PostMatch.localDeps(
 		leaderboards = nil,
 		milestones = Milestones.DEFAULT,
 		currentPass = nil,
+		badges = nil,
 	}
 end
 
@@ -174,6 +179,12 @@ function PostMatch.run(
 			challengeId = id,
 			period = if string.sub(id, 1, 2) == "w_" then "weekly" else "daily",
 		})
+	end
+	-- Roblox badges, last: the settled facts (stats, level, Mastery) are in the profile now. The
+	-- event exists only for an official, finished, actively played, non-practice round.
+	local badges = deps.badges
+	if badges then
+		BadgeAwarder.notify(badges, userId, BadgeRules.settlementEvent(result, userId, grants))
 	end
 	return outcome
 end
