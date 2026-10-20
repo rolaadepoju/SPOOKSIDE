@@ -100,6 +100,13 @@ return {
 		Expect.equal(view.state, "saved")
 		Expect.equal(view.official, false)
 		Expect.deepEqual(SliceViews.rewardLines(view), { "Custom games don't award progress." })
+		-- a practice Casual round is never called a Custom game
+		local practice = table.clone(view :: any)
+		practice.practice = true
+		Expect.deepEqual(
+			SliceViews.rewardLines(practice),
+			{ "Practice rounds don't award progress." }
+		)
 	end,
 
 	["codes: six characters from the unambiguous alphabet, unique, case-insensitive"] = function()

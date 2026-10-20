@@ -198,7 +198,12 @@ function SliceViews.rewardLines(view: { [string]: any }?): { string }
 		return { "You joined after this match was decided." }
 	end
 	if view.official == false then
-		return { "Custom games don't award progress." }
+		-- an uncontested Casual round is practice, not a Custom game (Match/Eligibility)
+		return {
+			if view.practice == true
+				then "Practice rounds don't award progress."
+				else "Custom games don't award progress.",
+		}
 	end
 	if typeof(view.levelTo) == "number" then
 		table.insert(
