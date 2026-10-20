@@ -343,14 +343,10 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 			-- wearable, never sold
 			acquire = "EARNED"
 		end
-		-- A Mastery emote or animation (candle 2, 5, 6, 9 clips) is shelved only once it is the player's (claimed, so
-		-- wearable): the shop never lists an earn-only clip nobody holds, however finished its art (the Mastery
-		-- shrine shows it where it is earned).
-		if
-			sale == "mastery"
-			and item.owned ~= true
-			and (shelf == "emotes" or shelf == "animations")
-		then
+		-- A Mastery reward (a candle 2-10 clip or the candle-10 MASTERED skin) is shelved only once it is the
+		-- player's (claimed, so wearable): the shop never lists an earn-only item nobody holds, however finished
+		-- its art (the Mastery shrine shows it where it is earned).
+		if sale == "mastery" and item.owned ~= true then
 			continue
 		end
 		-- A Battle Pass reward is never on a shop shelf until it is the player's (it is shown, with

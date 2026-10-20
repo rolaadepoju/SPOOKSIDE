@@ -128,8 +128,8 @@ return {
 				Expect.equal(item.monsterId, monsterId, item.id)
 			end
 		end
-		-- the rung without art (the MASTERED skin) is untouched
-		Expect.equal((CATALOG.byId.witch_skin_mastered :: any).art, "PLANNED")
+		-- the candle-10 MASTERED skin is a finished texture finish too (not a clip)
+		Expect.equal((CATALOG.byId.witch_skin_mastered :: any).art, "FINAL")
 	end,
 
 	["they are earned only: no price, crate, bundle, shop or pass"] = function()

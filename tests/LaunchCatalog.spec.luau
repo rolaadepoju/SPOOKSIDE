@@ -111,6 +111,8 @@ return {
 		for _, monsterId in LaunchCatalog.monsterIds() do
 			authored[monsterId .. "_skin_alt"] = "FINAL"
 			authored[monsterId .. "_skin_premium"] = "FINAL"
+			-- the candle-10 MASTERED night-gold finish (RolaWorks Images, 2026-10-20)
+			authored[monsterId .. "_skin_mastered"] = "FINAL"
 		end
 		for _, item in LaunchCatalog.DEFAULT.items do
 			if authored[item.id] then

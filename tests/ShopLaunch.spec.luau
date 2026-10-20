@@ -275,21 +275,28 @@ return {
 		local view = shopOf(profile, catalog)
 		Expect.equal(entryOf(view, SKIN).acquire, "COINS")
 		Expect.equal(entryOf(view, PREMIUM).acquire, "PREMIUM")
+		-- An earn-only Mastery reward nobody holds is not shelved at all (the Mastery shrine shows it).
+		Expect.equal(entryOf(view, "vampire_skin_mastered"), nil)
+		-- The server refuses to sell it, whatever the client shows.
+		Expect.equal(
+			LaunchStore.buyCosmetic(profile, catalog, "m1", "vampire_skin_mastered", 1).reason,
+			"NOT_FOR_SALE"
+		)
+		-- Once earned and claimed it is owned: shelved, labelled MASTERY, wearable, never priced.
+		profile.Inventory.Cosmetics.vampire_skin_mastered = true
+		view = shopOf(profile, catalog)
 		local mastered = entryOf(view, "vampire_skin_mastered")
 		Expect.equal(mastered.acquire, "MASTERY")
 		Expect.equal(mastered.sale, "mastery")
-		-- Rich or not, earned or not: there is NO ticket and no price on it.
-		Expect.equal(ShopCosmeticsView.ticket(mastered, ShopCosmeticsView.idle()), nil)
+		-- No price and no buy: its only ticket is EQUIP NOW.
 		Expect.equal(ShopCosmeticsView.priceCount(mastered, ShopCosmeticsView.idle()), 0)
 		Expect.falsy(mastered.canBuy)
 		Expect.equal(mastered.coins, nil)
 		Expect.equal(mastered.robux, nil)
 		Expect.equal(mastered.productId, 0)
-		Expect.equal(ShopCosmeticsView.statusLine(mastered), "EARNED THROUGH MASTERY")
 		-- The slip carries the label.
 		local st = { category = "skins", pack = "STASH", item = "vampire_skin_mastered" }
 		local slip = ShopSceneView.slip(view, st) :: ShopSceneView.Slip
-		Expect.equal(slip.line, "EARNED THROUGH MASTERY")
 		Expect.equal(slip.stamp, "MASTERY")
 		Expect.equal(
 			(ShopSceneView.slip(view, { category = "skins", pack = "STASH", item = SKIN }) :: any).stamp,
@@ -299,15 +306,7 @@ return {
 		for _, entry in view.cosmetics.featured do
 			Expect.falsy(entry.acquire == "MASTERY", entry.id)
 		end
-		-- The server refuses to sell it, whatever the client shows.
-		Expect.equal(
-			LaunchStore.buyCosmetic(profile, catalog, "m1", "vampire_skin_mastered", 1).reason,
-			"NOT_FOR_SALE"
-		)
-		-- Once earned and claimed it is owned and can be worn.
-		profile.Inventory.Cosmetics.vampire_skin_mastered = true
-		local owned = entryOf(shopOf(profile, catalog), "vampire_skin_mastered")
-		local ticket = ShopCosmeticsView.ticket(owned, ShopCosmeticsView.idle()) :: any
+		local ticket = ShopCosmeticsView.ticket(mastered, ShopCosmeticsView.idle()) :: any
 		Expect.equal(ticket.action, "equip")
 		Expect.equal(ticket.label, "EQUIP NOW")
 	end,

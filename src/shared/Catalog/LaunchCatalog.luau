@@ -754,6 +754,13 @@ local FINISHED_RUNGS: { [string]: (monsterId: string) -> (string, string?) } = {
 	inkwork_mastery = function(monsterId: string)
 		return INKWORK_NAMES[monsterId], "style:mastery_inkwork_" .. monsterId
 	end,
+	-- candle 10: the MASTERED night-gold finish (texture-only on the base mesh; 30 RolaWorks Images,
+	-- assets/skin_manifests/mastered_skins_ids_2026-10-20.json, templates by
+	-- tools/skins/build-finish-templates.mjs --kind mastered).
+	skin_mastered = function(monsterId: string)
+		local cap = string.upper(string.sub(monsterId, 1, 1)) .. string.sub(monsterId, 2)
+		return "Night-Gold", "SS_" .. cap .. "_Skin_Mastered_FBX"
+	end,
 	badge_mastery = function(monsterId: string)
 		return "Mastery Seal", "style:mastery_seal_" .. monsterId
 	end,
