@@ -35,6 +35,7 @@ from kit_lib import C, REPO, validate_skin  # noqa: E402
 import shop_packs as SPK  # noqa: E402
 import shop_pieces as SP  # noqa: E402
 import shop_room_kit as SR  # noqa: E402
+import shop_merch as SM  # noqa: E402
 
 BLEND = os.path.join(REPO, "art", "blender", "store", "shop_kit", "ShopKit.blend")
 EXPORT_DIR = os.path.join(REPO, "art", "blender", "store", "shop_kit", "export")
@@ -79,6 +80,7 @@ def build_specs():
         "meta": {"size": [2 * SR.HALF_W, SR.H, SR.Y_BACK - SR.Y_FRONT], "note": "open front (camera side); the floor centre is the pivot"},
     }
     specs["SHOP_Room_Shelves"] = {"name": "SHOP_Room_Shelves", "parts": [SP.P("SHOP_Room_Shelves", shelves)], "anchors": {}, "meta": {"note": "crooked shelving with small props, in room space (pivot = the room's)"}}
+    specs.update(SM.build_specs())
     specs["SHOP_Room_Drapes"] = {"name": "SHOP_Room_Drapes", "parts": [SP.P("SHOP_Room_Drapes", drapes)], "anchors": {"LanternLight1": (-9.5, 6.5, 10.4), "LanternLight2": (7.0, 2.0, 10.8), "LanternLight3": (15.0, 11.0, 10.3), "LanternLight4": (-17.5, 2.0, 10.6)}, "meta": {"note": "window drapes, swag and four hanging paper lanterns, in room space"}}
     return specs
 
@@ -578,6 +580,8 @@ ROLES = {
     "SHOP_Stage": "the monster display stage with stanchions and a velvet rope (slice C)",
 }
 
+ROLES.update(SM.ROLES)
+
 BUDGET_TOTALS = {"visibleCoinsView": 24500, "visibleLandingView": 21000}
 
 PLACEMENT = {
@@ -610,6 +614,33 @@ def cameras():
         },
         "phoneNote": "19.5:9 landscape: the hero is shifted left of centre so the ticket owns the right and bottom; keep the vertical FOV.",
         "heroAnchorRoom": rv(hero),
+    }
+
+
+def merch_section(specs, pieces):
+    """The merchandising contract: the pass shelf props, the bundle package and the scenery list (Roblox
+    room space) that UX/ShopMerchView mirrors."""
+    scenery = []
+    for name, pos, yaw, scale, group in SM.SCENERY:
+        scenery.append({"piece": name, "position": rv(Vector(pos)), "yawDeg": yaw, "scale": scale, "group": group, "triangles": pieces[name]["triangles"]})
+    visible = sum(e["triangles"] for e in scenery)
+    unique = sorted({e["piece"] for e in scenery})
+    return {
+        "note": "SHOP_Pass_*, SHOP_Bundle_Box, SHOP_Parcel and the scenery pieces. One mesh, many instances: scenery[] places them in Roblox room space (same pivot as SHOP_Room), yawDeg about +Y, scale uniform. Upload each FBX in art/blender/store/shop_kit/export/ (material-free, CS_KitAtlas2 on the client).",
+        "passShelf": {
+            "plinth": "SHOP_Pass_Plinth",
+            "props": {
+                "night_patron": ["SHOP_Pass_Key", "SHOP_Pass_Plaque"],
+                "wardrobe_plus": ["SHOP_Pass_Keyring", "SHOP_Pass_TicketRack"],
+                "emote_wheel_plus": ["SHOP_Pass_MusicBox"],
+                "showcase_plus": ["SHOP_Pass_Cabinet", "SHOP_Pass_Scrapbook"],
+            },
+        },
+        "bundlePackage": {"box": "SHOP_Bundle_Box", "lid": "SHOP_Bundle_Box_Lid", "parcel": "SHOP_Parcel"},
+        "scenery": scenery,
+        "sceneryTrianglesVisible": visible,
+        "sceneryUniquePieces": unique,
+        "sceneryBudget": 12000,
     }
 
 
@@ -658,7 +689,7 @@ def write_manifest(specs, results):
     data = {
         "asset": "SHOP_Kit",
         "version": 1,
-        "role": "Shop V2 production kit: the Curiosity Shop room, counter, five Coin pack props, coin, tray, tag rail, ticket, seal and stage (slices A landing, B Coins)",
+        "role": "Shop V2 production kit: the Curiosity Shop room, counter, five Coin pack props, coin, tray, tag rail, ticket, seal and stage (slices A landing, B Coins), plus the merchandising pieces (Game Pass shelf props, bundle package, room scenery)",
         "design": "docs/design/SHOP_PRESENTATION_V2.md (with the Lead review corrections)",
         "builder": "tools/blender/store/shop_kit/build_shop_kit.py",
         "source": "art/blender/store/shop_kit/ShopKit.blend",
@@ -685,6 +716,7 @@ def write_manifest(specs, results):
             "Ticket": "screen-attached over the lower right (centred on phone); SHOP_WaxSeal sits on its seal stub (anchor SealStub)",
         },
         "pieces": pieces,
+        "merch": merch_section(specs, pieces),
         "triangleSummary": {
             "kitTotalAllPieces": total_tris,
             "roomSet": shell,
