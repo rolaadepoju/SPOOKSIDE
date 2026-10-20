@@ -14,6 +14,8 @@ The Mastery feel for the courier wolf: pride that was earned, never boastful. A 
       slow chest heave and a lazy tail.
   SS_Werewolf_Mastery_SocialIdle (loop, 3.2 s): relaxed lobby idle: breathing hunch, a slow look to each side, an ear flick, the tail swaying.
   SS_Werewolf_Mastery_Ready (loop, 1.8 s): coiled and bouncing on the balls of the feet, fists up, head snapping toward the door.
+  SS_Werewolf_Mastery_Mastered (loop, 2.0 s): candle 10, the MASTERED pose: both fists thrown up in a wide V, chest arched, head thrown
+      back in a victory howl, the tail straight up; the legs are planted identically on every key.
 """
 
 import os
@@ -84,6 +86,17 @@ POSES = {
     "p_c": merge({"__root__": ((0, 0.0, -0.09), 0), "UpperTorso": ((-0.03, 0.12, 0.99), 4), "Head": ((-0.08, 0.22, 0.97), 0)},
                  legs((0.14, -0.1, -0.98), (0.0, 0.1, -0.99)), arms(HIP_L["upper_l"], HIP_L["lower_l"], **FLAME_R),
                  tail_sway(-0.2, -0.3), face(jaw=4, brow=0.6, ears=0.9)),
+    # ---- Mastered (hold): both fists thrown up in a wide V, chest arched, head back in a victory howl, tail straight up. Legs identical on
+    # every key (planted, no sliding); only the torso, arms, head and tail breathe.
+    "x_a": merge({"__root__": ((0, 0.0, 0.0), 0), "UpperTorso": ((0.0, 0.3, 0.95), 0), "Head": ((0.0, 0.5, 0.86), 0)},
+                 legs((0.2, -0.08, -0.98), (0.0, 0.08, -0.99)),
+                 arms((0.5, -0.05, 0.86), (0.3, -0.05, 0.95)), TAIL_UP, face(jaw=14, brow=0.9, ears=1.0)),
+    "x_b": merge({"__root__": ((0, 0.0, 0.0), 0), "UpperTorso": ((0.0, 0.42, 0.9), 0), "Head": ((0.0, 0.62, 0.78), 0)},
+                 legs((0.2, -0.08, -0.98), (0.0, 0.08, -0.99)),
+                 arms((0.4, -0.1, 0.91), (0.2, -0.08, 0.98)), tail_sway(0.1, 0.2), face(jaw=18, brow=1.0, ears=1.0)),
+    "x_c": merge({"__root__": ((0, 0.0, 0.0), 0), "UpperTorso": ((0.04, 0.34, 0.94), 6), "Head": ((0.05, 0.54, 0.84), 8)},
+                 legs((0.2, -0.08, -0.98), (0.0, 0.08, -0.99)),
+                 arms((0.46, -0.06, 0.88), (0.26, -0.06, 0.96)), tail_sway(-0.2, -0.3), face(jaw=16, brow=0.95, ears=1.0)),
     # ---- Social idle (loop): breathing hunch, a look each way, ear flick
     "s_a": merge(HUNCH, LOW_ARMS, TAIL_REST, face(jaw=3, brow=-0.3, ears=0.3)),
     "s_b": merge({"UpperTorso": (0, -0.12, 0.99), "Head": ((0.3, -0.16, 0.94), 12)}, arms((0.24, -0.1, -0.97), (0.1, -0.34, -0.93)),
@@ -125,6 +138,7 @@ CLIPS = dict([
     mc.clip(W, "SocialIdle", [(0, "s_a"), (22, "s_b"), (40, "s_a"), (58, "s_c"), (72, "s_d"), (96, "s_a")],
             [(22, "LookLeft"), (72, "LookRight")]),
     mc.clip(W, "Ready", [(0, "r_a"), (14, "r_b"), (27, "r_a"), (40, "r_c"), (54, "r_a")], [(0, "Coil"), (14, "Snap")]),
+    mc.clip(W, "Mastered", [(0, "x_a"), (20, "x_b"), (40, "x_c"), (60, "x_a")], [(0, "Howl"), (20, "Peak")]),
 ])
 
 mc.run(W, apply_key, CLIPS, arm="SS_Werewolf_Default_Rig",

@@ -1,5 +1,5 @@
-// Writes assets/skin_manifests/mastery_clips_upload.json: the forty Monster Mastery animation rungs (ten monsters x four rungs of the
-// ladder in src/shared/Catalog/LaunchCatalog.luau: candle 2 emote, candle 5 result pose, candle 6 social idle, candle 9 READY animation)
+// Writes assets/skin_manifests/mastery_clips_upload.json: the fifty Monster Mastery animation rungs (ten monsters x five rungs of the
+// ladder in src/shared/Catalog/LaunchCatalog.luau: candle 2 emote, candle 5 result pose, candle 6 social idle, candle 9 READY animation, candle 10 MASTERED result pose)
 // authored by tools/blender/<monster>/mastery_animations.py, with the KeyframeSequence file to "Save to Roblox" (Studio, creator
 // RolaWorks) and the item it will be recorded under. Same shape as pass_clips_upload.json. Nothing here is uploaded; every id is null
 // until the owner uploads, and the catalog rungs stay PLANNED until a well-formed id is wired in.
@@ -18,6 +18,7 @@ const RUNGS = [
 	{ candle: 5, suffix: "pose_mastery", role: "Pose", kind: "resultPose", context: "ResultPose", priority: "Action2" },
 	{ candle: 6, suffix: "idle_mastery", role: "SocialIdle", kind: "socialIdle", context: "SocialIdle", priority: "Idle" },
 	{ candle: 9, suffix: "ready_mastery", role: "Ready", kind: "readyAnim", context: "Ready", priority: "Action2" },
+	{ candle: 10, suffix: "pose_mastered", role: "Mastered", kind: "resultPose", context: "ResultPose", priority: "Action2" },
 ];
 
 const file = resolve(root, "assets/skin_manifests/mastery_clips_upload.json");

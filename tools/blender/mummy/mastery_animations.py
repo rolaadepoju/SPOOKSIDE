@@ -49,6 +49,15 @@ P["mp_b"] = merge({"__root__": ((0, 0, 0.04), (0, 0, 0)), "UpperTorso": D(-10, 0
                   ap.right(FLAME_HI), ap.cloth(-12, 18), ap.tail(18, -4, 22, -6))
 P["mp_c"] = merge({"UpperTorso": D(-8, 0, -2), "Head": D(-11, -5, -6), "LowerTorso": D(0, 0, 1)}, ap.left(ap.HIP), ap.right(FLAME), ap.cloth(-6, 16),
                   ap.tail(14, -8, 18, -12))
+# Mastered (hold): the shy one finally lets go: BOTH mittens thrown straight up, chin high, chest out, headcloth and tail streaming
+MX_ARMS = (-165, 16, -18)
+MX_ARMS_HI = (-170, 10, -12)
+P["mx_a"] = merge({"UpperTorso": D(-12, 0, -2), "Head": D(-18, 0, -4), "LowerTorso": D(0, 0, 1)}, ap.left(MX_ARMS), ap.right(MX_ARMS), ap.cloth(-16, 24),
+                  ap.tail(20, 4, 24, 6))
+P["mx_b"] = merge({"UpperTorso": D(-15, 0, -3), "Head": D(-22, 0, -6), "LowerTorso": D(0, 0, 2)}, ap.left(MX_ARMS_HI), ap.right(MX_ARMS_HI),
+                  ap.cloth(-22, 30), ap.tail(26, -4, 30, -6))
+P["mx_c"] = merge({"UpperTorso": D(-12, 0, 2), "Head": D(-19, -3, 4), "LowerTorso": D(0, 0, -1)}, ap.left(MX_ARMS), ap.right(MX_ARMS), ap.cloth(-18, 26),
+                  ap.tail(22, -8, 26, -12))
 # Social idle (shy)
 P["ms_a"] = merge({"UpperTorso": D(5, 0, -3), "Head": D(8, 3, 16)}, ap.left(ap.CHEST), ap.right(ap.CHEST), ap.cloth(8, 0, 6, 0), ap.tail(-6, 18, -8, 28))
 P["ms_b"] = merge({"UpperTorso": D(4, 0, 3), "Head": D(4, -3, -10)}, ap.left((-95, 50, -60)), ap.right((-85, 45, -75)), ap.cloth(6, 4, 8, 2),
@@ -78,6 +87,7 @@ CLIPS = dict([
     mc.clip(S, "Pose", [(0, "mp_a"), (20, "mp_b"), (40, "mp_c"), (60, "mp_a")], [(0, "Hold"), (20, "Lift")]),
     mc.clip(S, "SocialIdle", [(0, "ms_a"), (28, "ms_b"), (52, "ms_c"), (80, "ms_d"), (108, "ms_a")], [(28, "GlanceAway"), (80, "GlanceBack")]),
     mc.clip(S, "Ready", [(0, "mr_crouch"), (12, "mr_hop"), (22, "mr_land"), (34, "mr_crouch"), (48, "mr_crouch")], [(0, "Crouch"), (12, "Hop")]),
+    mc.clip(S, "Mastered", [(0, "mx_a"), (20, "mx_b"), (40, "mx_c"), (60, "mx_a")], [(0, "LetGo"), (20, "Peak")]),
 ])
 
 mc.run(S, apply_key, CLIPS, arm=None,

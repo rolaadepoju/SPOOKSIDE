@@ -11,6 +11,7 @@ Roles (src/shared/Catalog/LaunchCatalog.luau LADDER):
   Pose       candle 5, loops as a hold (Action2)
   SocialIdle candle 6, loops, a calm lobby loop (Idle)
   Ready      candle 9, loops (Action2)
+  Mastered   candle 10, the MASTERED result pose: a bigger, prouder hold than Pose (both arms thrown up), loops as a hold (Action2)
 """
 
 import os
@@ -25,8 +26,8 @@ import numpy as np  # noqa: E402
 
 import anim_common as ac  # noqa: E402
 
-ROLES = ("Emote", "Pose", "SocialIdle", "Ready")
-LOOPS = {"Emote": False, "Pose": True, "SocialIdle": True, "Ready": True}
+ROLES = ("Emote", "Pose", "SocialIdle", "Ready", "Mastered")
+LOOPS = {"Emote": False, "Pose": True, "SocialIdle": True, "Ready": True, "Mastered": True}
 DOCS = os.path.join(ac.REPO, "docs", "art", "reference", "mastery", "clips")
 
 

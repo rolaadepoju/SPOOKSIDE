@@ -110,6 +110,13 @@ key("p_a", pose(0.5, [(-8, 0), (-14, 4), (-18, 8)], ut=(0, 0.12, 0.99), arms=mer
 key("p_b", pose(0.62, [(-14, 6), (-22, 12), (-28, 18)], ut=(0, 0.16, 0.99), lt=(0, 0.06, 1), arms=merge(FLAME_HI, NUB)), "grin")
 key("p_c", pose(0.54, [(4, -6), (10, -12), (14, -18)], ut=(0.03, 0.13, 0.99), arms=merge(FLAME, NUB)), "proud")
 
+# ---- Mastered (hold): rises higher than the Pose hover with BOTH arms thrown up, back arched, the tail streaming up behind
+UP_L = L((0.45, -0.1, 0.88), (0.25, -0.08, 0.96), (0.1, -0.05, 0.99))
+UP_L_HI = L((0.4, -0.12, 0.91), (0.2, -0.06, 0.98), (0.08, -0.05, 0.99))
+key("x_a", pose(0.9, [(-20, 0), (-30, 4), (-38, 8)], ut=(0, 0.2, 0.98), lt=(0, 0.08, 1), arms=merge(FLAME, UP_L)), "cheer")
+key("x_b", pose(1.0, [(-28, 6), (-38, 12), (-46, 18)], ut=(0, 0.28, 0.96), lt=(0, 0.12, 0.99), arms=merge(FLAME_HI, UP_L_HI)), "grin")
+key("x_c", pose(0.94, [(-24, -6), (-32, -10), (-40, -16)], ut=(0.03, 0.22, 0.97), lt=(0, 0.1, 0.99), arms=merge(FLAME, UP_L)), "cheer")
+
 # ---- Social idle (loop)
 key("s_a", pose(0.24, [(6, 0), (10, -4), (12, -6)], ut=(0, 0, 1), arms=merge(R((-0.5, -0.1, -0.85), (-0.2, -0.4, -0.88)), NUB)), "sly_r")
 key("s_b", pose(0.34, [(-6, 6), (-10, 12), (-12, 16)], ut=(-0.04, -0.02, 1), arms=merge(R((-0.5, -0.1, -0.85), (-0.2, -0.4, -0.88)), NUB)), "smug")
@@ -144,6 +151,7 @@ CLIPS = dict([
     mc.clip(G, "Pose", [(0, "p_a"), (20, "p_b"), (40, "p_c"), (60, "p_a")], [(0, "Hold"), (20, "Rise")]),
     mc.clip(G, "SocialIdle", [(0, "s_a"), (26, "s_b"), (50, "s_c"), (76, "s_d"), (102, "s_a")], [(26, "Rise"), (50, "GlanceLeft"), (76, "Rise")]),
     mc.clip(G, "Ready", [(0, "r_a"), (12, "r_b"), (24, "r_a"), (36, "r_c"), (48, "r_a")], [(0, "Crouch"), (12, "Hop")]),
+    mc.clip(G, "Mastered", [(0, "x_a"), (20, "x_b"), (40, "x_c"), (60, "x_a")], [(0, "Soar"), (20, "Peak")]),
 ])
 
 mc.run(G, apply_key, CLIPS, arm="SS_Ghost_Default_Rig", ground_snap=False,

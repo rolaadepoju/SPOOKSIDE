@@ -63,12 +63,21 @@ BODY = {
     "r_c": B(rarm((-0.6, -0.3, -0.74), (-0.4, -0.88, 0.25), ((-0.32, -0.92, 0.22), -34)), (0.0, -0.22, 0.97), -11, H(9, 7, 7, -3, -5, -8),
              root=-0.2, lg=KNEES_BENT),
 }
+# Mastered (hold): BOTH casting hands thrown up (the left mirrors the right), chest out, hat blown back; legs identical on every key
+UP_R = rarm((-0.62, -0.25, 0.2), (-0.3, -0.25, 0.9), ((-0.18, -0.2, 0.95), 0))
+UP_R_HI = rarm((-0.5, -0.28, 0.5), (-0.24, -0.25, 0.94), ((-0.12, -0.2, 0.97), 10))
+UP_L = {"LeftUpperArm": (0.62, -0.25, 0.2), "LeftLowerArm": (0.3, -0.25, 0.9), "LeftHand": (0.18, -0.2, 0.95)}
+UP_L_HI = {"LeftUpperArm": (0.5, -0.28, 0.5), "LeftLowerArm": (0.24, -0.25, 0.94), "LeftHand": (0.12, -0.2, 0.97)}
+BODY["x_a"] = B(UP_R, (0.0, 0.2, 0.98), 0, H(-10, -13, -18, 2, 3, 4), root=0.0, lg=KNEES_SOFT, left=UP_L)
+BODY["x_b"] = B(UP_R_HI, (0.0, 0.28, 0.96), 0, H(-13, -17, -22, 3, 4, 6), root=0.0, lg=KNEES_SOFT, left=UP_L_HI)
+BODY["x_c"] = B(UP_R, (0.0, 0.22, 0.97), 5, H(-11, -14, -19, -3, -4, -5), root=0.0, lg=KNEES_SOFT, left=UP_L)
 for _n, _d in BODY.items():
     rf.W_POSES["pz_wm_" + _n] = _d
 _FH = {
     "rise": ("smirk", "cup"), "flame": ("proud", "cup"), "flame2": ("proud", "cup"), "admire": ("glad", "cup"),
     "sweep": ("victory", "splay"), "p_a": ("proud", "cup"), "p_b": ("glad", "cup"), "p_c": ("proud", "cup"),
     "s_a": ("idle", "open"), "s_b": ("smirk", "pinch"), "s_c": ("idle", "open"), "s_d": ("smirk", "pinch"),
+    "x_a": ("proud", "splay"), "x_b": ("victory", "splay"), "x_c": ("glad", "splay"),
     "r_a": ("menace", "splay"), "r_b": ("casting", "cup"), "r_c": ("casting", "splay"),
 }
 MK = {"wm_" + k: ("wm_" + k, f, h) for k, (f, h) in _FH.items()}
@@ -94,6 +103,7 @@ CLIPS = dict([
     mc.clip(W, "SocialIdle", [(0, "wm_s_a"), (26, "wm_s_b"), (46, "wm_s_c"), (70, "wm_s_d"), (86, "wm_s_c"), (102, "wm_s_a")],
             [(26, "GlanceLeft"), (70, "GlanceRight")]),
     mc.clip(W, "Ready", [(0, "wm_r_a"), (14, "wm_r_b"), (27, "wm_r_c"), (40, "wm_r_b"), (54, "wm_r_a")], [(0, "Set"), (14, "Cock")]),
+    mc.clip(W, "Mastered", [(0, "wm_x_a"), (20, "wm_x_b"), (40, "wm_x_c"), (60, "wm_x_a")], [(0, "Triumph"), (20, "Peak")]),
 ])
 
 mc.run(W, apply_key, CLIPS, arm="SS_Witch_Default_Rig",

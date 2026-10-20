@@ -82,6 +82,13 @@ key("p_a", -0.08, (0, 0.1, 1.0), (0, 0.3, 0.95), merge(FLAME, HIP_L), STRAIGHT, 
 key("p_b", -0.04, (0, 0.16, 0.99), (0, 0.36, 0.93), merge(FLAME_HI, HIP_L), STRAIGHT, jaw=6, skew=-2, brow=(-8, -4, 0.04), scat=0.04, ph=2)
 key("p_c", -0.07, (0, 0.12, 1.0), ((0.05, 0.32, 0.94), 5), merge(FLAME, HIP_L), STRAIGHT, jaw=5, skew=2, brow=(-6, -4, 0.03), scat=0.03, ph=3)
 
+# ---- Mastered (hold): BOTH fists thrown up, skull flung back with the jaw wide, ribs arched; legs and dz identical on every key
+UP_L = {"LeftUpperArm": (0.62, -0.1, 0.78), "LeftLowerArm": (0.42, -0.1, 0.9), "LeftHand": (0.25, -0.1, 0.96)}
+UP_L_HI = {"LeftUpperArm": (0.68, -0.1, 0.72), "LeftLowerArm": (0.5, -0.1, 0.86), "LeftHand": (0.3, -0.1, 0.95)}
+key("x_a", -0.06, (0, 0.2, 0.98), (0, 0.5, 0.86), merge(FLAME, UP_L), STRAIGHT, jaw=12, skew=0, brow=(-8, -6, 0.04), scat=0.12, ph=1)
+key("x_b", -0.06, (0, 0.28, 0.96), (0, 0.6, 0.8), merge(FLAME_HI, UP_L_HI), STRAIGHT, jaw=15, skew=-2, brow=(-10, -6, 0.05), scat=0.2, ph=2)
+key("x_c", -0.06, ((0.04, 0.22, 0.97), 5), ((0.05, 0.52, 0.85), 6), merge(FLAME, UP_L), STRAIGHT, jaw=13, skew=2, brow=(-8, -6, 0.04), scat=0.15, ph=3)
+
 # ---- Social idle (loop)
 key("s_a", -0.1, (0, -0.34, 0.94), (0, -0.05, 1), None, KL, jaw=-2, scat=0.01, ph=1)
 key("s_b", -0.1, ((0.06, -0.3, 0.95), 3), (0.2, -0.04, 0.98), None, KL, jaw=-4, skew=3, scat=0.02, ph=2)
@@ -126,6 +133,7 @@ CLIPS = dict([
     mc.clip(S, "SocialIdle", [(0, "s_a"), (24, "s_b"), (44, "s_c"), (66, "s_d"), (84, "s_c"), (102, "s_a")],
             [(24, "GlanceLeft"), (66, "GlanceRight")]),
     mc.clip(S, "Ready", [(0, "r_a"), (13, "r_b"), (26, "r_a"), (39, "r_c"), (51, "r_a")], [(0, "Squat"), (13, "PumpRight"), (39, "PumpLeft")]),
+    mc.clip(S, "Mastered", [(0, "x_a"), (20, "x_b"), (40, "x_c"), (60, "x_a")], [(0, "Triumph"), (20, "Rattle")]),
 ])
 
 

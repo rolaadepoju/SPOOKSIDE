@@ -53,6 +53,12 @@ P["mm_nod"] = merge(root(dz=-0.08), {"UpperTorso": D(8), "Head": D(16, 0, -4)}, 
 P["mp_a"] = merge(root(dz=0.02), {"UpperTorso": D(-8), "Head": D(-10, 0, 8)}, FLAME, wings(22, 10, lean=-3), STAND)
 P["mp_b"] = merge(root(dz=0.05), {"UpperTorso": D(-10), "Head": D(-12, 0, 6)}, FLAME_HI, wings(26, 12, lean=-4), STAND)
 P["mp_c"] = merge(root(dz=0.03), {"UpperTorso": D(-8), "Head": D(-10, 0, 10)}, FLAME, wings(20, 9, lean=-2), STAND)
+# Mastered (hold): BOTH fists straight up, the wings thrown FULLY open (wider than any other clip), chest out, head back; legs identical
+BOTH_UP = rarms((0.45, -0.1, 0.9), (0.2, -0.1, 0.97), (0.1, -0.1, 0.99), (0.45, -0.1, 0.9), (0.2, -0.1, 0.97), (0.1, -0.1, 0.99))
+BOTH_UP_HI = rarms((0.4, -0.12, 0.92), (0.15, -0.1, 0.98), (0.08, -0.1, 0.99), (0.4, -0.12, 0.92), (0.15, -0.1, 0.98), (0.08, -0.1, 0.99))
+P["mx_a"] = merge(root(dz=0.0), {"UpperTorso": D(-12), "Head": D(-18, 0, 4)}, BOTH_UP, wings(46, 24, lean=-5), STAND)
+P["mx_b"] = merge(root(dz=0.0), {"UpperTorso": D(-15), "Head": D(-22, 0, 2)}, BOTH_UP_HI, wings(52, 28, lean=-6), STAND)
+P["mx_c"] = merge(root(dz=0.0), {"UpperTorso": D(-12, 0, 3), "Head": D(-19, 0, 6)}, BOTH_UP, wings(48, 25, lean=-5), STAND)
 # Social idle
 P["ms_a"] = merge(root(dz=-0.08), {"UpperTorso": D(4), "Head": D(10, 0, 8)}, CROSSED, wings(-6, -8), SOFT)
 P["ms_b"] = merge(root(dz=-0.06), {"UpperTorso": D(3, 0, -4), "Head": D(12, 0, 28)}, CROSSED, wings(-4, -6), SOFT)
@@ -79,6 +85,7 @@ CLIPS = dict([
     mc.clip(S, "Pose", [(0, "mp_a"), (20, "mp_b"), (40, "mp_c"), (60, "mp_a")], [(0, "Hold"), (20, "Breathe")]),
     mc.clip(S, "SocialIdle", [(0, "ms_a"), (30, "ms_b"), (52, "ms_c"), (80, "ms_d"), (100, "ms_c"), (114, "ms_a")], [(30, "TurnAway"), (80, "TurnBack")]),
     mc.clip(S, "Ready", [(0, "mr_a"), (13, "mr_b"), (26, "mr_c"), (38, "mr_a"), (48, "mr_a")], [(0, "Coil"), (13, "Snap")]),
+    mc.clip(S, "Mastered", [(0, "mx_a"), (20, "mx_b"), (40, "mx_c"), (60, "mx_a")], [(0, "WingsWide"), (20, "Peak")]),
 ])
 
 mc.run(S, apply_key, CLIPS, arm=None, cams=[((-4.5, -14.0, 6.0), (0, 0.2, 3.4), 50), ((-15.0, 0.0, 5.4), (0, 0.2, 3.4), 50)],

@@ -53,6 +53,12 @@ P["mp_b"] = merge({"UpperTorso": D(-8, 0, -5), "Head": D(-24, 3, -8), "__root__"
                   ears((-18, -4), (-14, -4)), cape(34, 12, 22))
 P["mp_c"] = merge({"UpperTorso": D(-6, 0, -3), "Head": D(-20, -2, -4), "__root__": ((0, 0, 0.05), (0, 0, 0))}, CANDLE_L, LAPEL_R,
                   ears((-10, -2), (-16, -4)), cape(30, 8, 16))
+# Mastered (hold): BOTH hands thrown up, cape flung wide as full wings, chin high, ears perked. Legs never keyed (planted).
+BOTH_UP = arms((0.5, -0.12, 0.86), (0.34, -0.12, 0.93), (0.22, -0.12, 0.97))
+BOTH_UP_HI = arms((0.4, -0.15, 0.9), (0.26, -0.14, 0.95), (0.16, -0.14, 0.98))
+P["mx_a"] = merge({"UpperTorso": D(-12), "Head": D(-30, 0, 0), "__root__": ((0, 0, 0.0), (0, 0, 0))}, BOTH_UP, ears((-20, -4), (-20, -4)), cape(48, 12, 26))
+P["mx_b"] = merge({"UpperTorso": D(-16), "Head": D(-36, 0, 0), "__root__": ((0, 0, 0.02), (0, 0, 0))}, BOTH_UP_HI, ears((-26, -6), (-26, -6)), cape(56, 16, 32))
+P["mx_c"] = merge({"UpperTorso": D(-13, 0, 4), "Head": D(-32, 0, 8), "__root__": ((0, 0, 0.01), (0, 0, 0))}, BOTH_UP, ears((-22, -4), (-22, -4)), cape(50, 14, 28))
 # Social idle
 P["ms_a"] = merge({"UpperTorso": D(3, 0, 2), "Head": D(7, -5, 6), "X_Curl": D(0, 6, 0)}, CLASP, ears((4, 2), (-2, -1)), cape(0, 2, 4))
 P["ms_b"] = merge({"UpperTorso": D(1, 0, -6), "Head": D(-2, -6, -30), "X_Curl": D(0, -8, 0)}, CLASP, ears((-6, -2), (-6, -2)), cape(2, 2, 4))
@@ -83,6 +89,7 @@ CLIPS = dict([
     mc.clip(S, "Pose", [(0, "mp_a"), (20, "mp_b"), (40, "mp_c"), (60, "mp_a")], [(0, "Hold"), (20, "Lift")]),
     mc.clip(S, "SocialIdle", [(0, "ms_a"), (28, "ms_b"), (50, "ms_c"), (62, "ms_c"), (86, "ms_d"), (114, "ms_a")], [(28, "LookLeft"), (50, "FussCape"), (86, "LookRight")]),
     mc.clip(S, "Ready", [(0, "mr_a"), (10, "mr_b"), (22, "mr_b"), (30, "mr_c"), (40, "mr_b"), (48, "mr_a")], [(0, "Coil"), (10, "CapeSnap")]),
+    mc.clip(S, "Mastered", [(0, "mx_a"), (20, "mx_b"), (40, "mx_c"), (60, "mx_a")], [(0, "Wings"), (20, "Peak")]),
 ])
 
 mc.run(S, apply_key, CLIPS, arm=None, cams=[((-4.5, -14.0, 6.0), (0, 0.2, 3.4), 50), ((-15.0, 0.0, 5.4), (0, 0.2, 3.4), 50)],

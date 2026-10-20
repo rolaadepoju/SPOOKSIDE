@@ -50,6 +50,13 @@ pose("m_nod", R(0.0), T(lo=(0, 0, 2), up=(4, 0, 2), head=(10, 0, -2), curl=2), H
 pose("p_a", R(0.05), T(lo=(0, 0, 3), up=(-6, 0, -6), head=(-8, 0, 10), curl=10), STAND_LEGS, TORCH, HIP_SOFT)
 pose("p_b", R(0.09), T(lo=(0, 0, 2), up=(-8, 0, -4), head=(-11, 0, 8), curl=14), STAND_LEGS, TORCH_HI, HIP_SOFT)
 pose("p_c", R(0.06), T(lo=(0, 0, 4), up=(-6, 0, -8), head=(-8, 0, 12), curl=6), STAND_LEGS, TORCH, HIP_SOFT)
+# Mastered (hold): BOTH arms thrown up, the wooden fist and the floppy stuffed arm together, chest out, head flung back; legs identical
+UP_SOFT = soft((0.5, -0.1, 0.86), (0.32, -0.1, 0.94), (0.2, -0.1, 0.98))
+UP_SOFT_HI = soft((0.42, -0.12, 0.9), (0.26, -0.1, 0.96), (0.14, -0.1, 0.99))
+UP_SOFT_C = soft((0.56, -0.1, 0.82), (0.4, -0.1, 0.92), (0.3, -0.1, 0.95))
+pose("x_a", R(0.05), T(lo=(0, 0, 3), up=(-12, 0, -4), head=(-18, 0, 8), curl=16), STAND_LEGS, TORCH, UP_SOFT)
+pose("x_b", R(0.09), T(lo=(0, 0, 2), up=(-15, 0, -3), head=(-22, 0, 6), curl=22), STAND_LEGS, TORCH_HI, UP_SOFT_HI)
+pose("x_c", R(0.06), T(lo=(0, 0, 4), up=(-12, 0, -6), head=(-19, 0, 10), curl=10), STAND_LEGS, TORCH, UP_SOFT_C)
 # Social idle
 SELF_CHEEK = soft((0.35, -0.5, 0.2), (-0.2, -0.75, 0.7), (-0.5, -0.45, 0.78))
 pose("s_a", pc.POSES["idle_a"])
@@ -82,6 +89,7 @@ CLIPS = dict([
     mc.clip(S, "Pose", [(0, "p_a"), (20, "p_b"), (40, "p_c"), (60, "p_a")], [(0, "Hold"), (20, "Breathe")]),
     mc.clip(S, "SocialIdle", [(0, "s_a"), (26, "s_b"), (50, "s_c"), (76, "s_d"), (102, "s_a")], [(26, "CheekPat"), (76, "GlanceAway")]),
     mc.clip(S, "Ready", [(0, "r_a"), (12, "r_b"), (24, "r_a"), (36, "r_c"), (48, "r_a")], [(0, "SquareUp"), (12, "Stamp")]),
+    mc.clip(S, "Mastered", [(0, "x_a"), (20, "x_b"), (40, "x_c"), (60, "x_a")], [(0, "Triumph"), (20, "Peak")]),
 ])
 
 mc.run(S, apply_key, CLIPS, arm=None, cams=[((-4.5, -14.0, 6.0), (0, 0.2, 3.4), 50), ((-15.0, 0.0, 5.4), (0, 0.2, 3.4), 50)],

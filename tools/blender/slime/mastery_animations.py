@@ -58,6 +58,14 @@ P["mm_wob_b"] = {**P["slide_wobble"], "UpperTorso": S(r=(2, 2, -3), t=(0, -0.05,
 P["mp_a"] = tall(0.7, -3, 0, 0)
 P["mp_b"] = tall(0.85, -4, 1, 2, (-9, 0, 3), FLAME_R_HI)
 P["mp_c"] = tall(0.75, -3, -1, -2, (-8, 0, -3))
+# Mastered (hold): the tallest stretch of the set with BOTH arms thrown up wide in a V (the Pose is one flame arm on a shorter mass)
+VEE = {"__reach_Left": {"T": V((1.9, -1.0, 7.7)), "bow": V((0.9, -0.2, 0.0)), "cup": V((-0.75, 0.0, 0.65))},
+       "__reach_Right": {"T": V((-1.9, -1.0, 7.7)), "elbow": V((-3.2, -0.9, 5.6)), "cup": V((0.75, 0.0, 0.65))}}
+VEE_HI = {"__reach_Left": {"T": V((1.7, -1.0, 8.0)), "bow": V((0.8, -0.2, 0.0)), "cup": V((-0.6, 0.0, 0.75))},
+          "__reach_Right": {"T": V((-1.7, -1.0, 8.0)), "elbow": V((-3.0, -0.9, 5.8)), "cup": V((0.6, 0.0, 0.75))}}
+P["mx_a"] = tall(1.55, -5, 0, 0, (-12, 0, 0), VEE)
+P["mx_b"] = tall(1.7, -7, 1, 2, (-14, 0, 3), VEE_HI)
+P["mx_c"] = tall(1.6, -5, -1, -2, (-12, 0, -3), VEE)
 # Social idle: idle poses with a sleepy wave
 LAZY_WAVE = {"LeftUpperArm": S(aim=(0.8, -0.1, 0.45), ext=0.4), "LeftLowerArm": S(aim=(0.6, -0.1, 0.8), ext=0.6), "LeftHand": S(aim=(0.4, -0.1, 0.9))}
 LAZY_WAVE2 = {"LeftUpperArm": S(aim=(0.85, -0.1, 0.35), ext=0.4), "LeftLowerArm": S(aim=(0.85, -0.1, 0.65), ext=0.6), "LeftHand": S(aim=(0.75, -0.1, 0.7))}
@@ -128,6 +136,7 @@ CLIPS = dict([
     clip("Pose", [(0, "mp_a"), (20, "mp_b"), (40, "mp_c"), (60, "mp_a")], [(0, "Hold"), (20, "Stretch")]),
     clip("SocialIdle", [(0, "ms_a"), (26, "ms_b"), (50, "ms_c"), (76, "ms_d"), (92, "ms_c"), (108, "ms_a")], [(26, "Wave"), (76, "Wave")]),
     clip("Ready", [(0, "mr_sq"), (10, "mr_up"), (20, "mr_land"), (30, "mr_up"), (38, "mr_land"), (48, "mr_sq")], [(0, "Squash"), (10, "Spring")]),
+    clip("Mastered", [(0, "mx_a"), (20, "mx_b"), (40, "mx_c"), (60, "mx_a")], [(0, "Tower"), (20, "Peak")]),
 ])
 
 mc.run("Slime", apply_key, CLIPS, arm=None, builder=builder, ground_snap=False,

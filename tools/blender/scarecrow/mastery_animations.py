@@ -53,6 +53,12 @@ P["mm_glance"] = merge(P["pres_a"], {"Head": D(-4, -26, 10), "UpperTorso": D(-2,
 P["mp_a"] = merge({"UpperTorso": D(-8, 0, -4), "Head": D(-16, 0, 6), "__crow__": ((-1.1, 0.0, 2.7), (-30, 0, 0)), "__ground__": 0.1}, STAND, L_OUT, R_FLAME)
 P["mp_b"] = merge({"UpperTorso": D(-10, 0, -2), "Head": D(-19, 2, 8), "__crow__": ((-1.05, 0.0, 2.8), (-22, 0, 4)), "__ground__": 0.12}, STAND, L_OUT, R_FLAME_HI)
 P["mp_c"] = merge({"UpperTorso": D(-8, 0, -5), "Head": D(-16, -3, 4), "__crow__": ((-1.1, 0.0, 2.7), (-34, 0, -4)), "__ground__": 0.1}, STAND, L_OUT, R_FLAME)
+# Mastered (hold): BOTH arms straight up (the Pose keeps one arm out), the crow flung up above the hat; legs and floor lock identical
+L_FLAME = {"LeftUpperArm": (0.3, -0.05, 0.95), "LeftLowerArm": (0.2, -0.05, 0.98), "LeftHand": (0.12, -0.05, 0.99)}
+L_FLAME_HI = {"LeftUpperArm": (0.22, -0.08, 0.97), "LeftLowerArm": (0.14, -0.06, 0.99), "LeftHand": (0.08, -0.05, 0.99)}
+P["mx_a"] = merge({"UpperTorso": D(-12, 0, -2), "Head": D(-22, 0, 4), "__crow__": ((-1.1, 0.0, 3.1), (-30, 0, 0)), "__ground__": 0.1}, STAND, L_FLAME, R_FLAME)
+P["mx_b"] = merge({"UpperTorso": D(-15, 0, -1), "Head": D(-26, 0, 6), "__crow__": ((-1.0, 0.0, 3.3), (-12, 0, 10)), "__ground__": 0.1}, STAND, L_FLAME_HI, R_FLAME_HI)
+P["mx_c"] = merge({"UpperTorso": D(-12, 0, -3), "Head": D(-22, -3, 2), "__crow__": ((-1.1, 0.0, 3.1), (-34, 0, -8)), "__ground__": 0.1}, STAND, L_FLAME, R_FLAME)
 # Social idle: the crow cradled on the forearm (shipped Mastery pose), calm sway
 P["ms_a"] = merge(P["mastery_c"])
 P["ms_b"] = merge(P["mastery_c"], {"Head": D(2, -16, 14), "UpperTorso": D(3, 0, 6)})
@@ -78,6 +84,7 @@ CLIPS = dict([
     mc.clip(S, "Pose", [(0, "mp_a"), (20, "mp_b"), (40, "mp_c"), (60, "mp_a")], [(0, "Hold"), (20, "Sway")]),
     mc.clip(S, "SocialIdle", [(0, "ms_a"), (24, "ms_b"), (48, "ms_c"), (72, "ms_d"), (92, "ms_c"), (108, "ms_a")], [(24, "GlanceAtCrow"), (72, "GlanceAway")]),
     mc.clip(S, "Ready", [(0, "ready_a"), (14, "mr_b"), (26, "ready_c"), (38, "ready_a"), (51, "ready_a")], [(0, "Coil"), (14, "Spring"), (26, "Shake")]),
+    mc.clip(S, "Mastered", [(0, "mx_a"), (20, "mx_b"), (40, "mx_c"), (60, "mx_a")], [(0, "Triumph"), (20, "CrowFlap")]),
 ])
 
 mc.run(S, apply_key, CLIPS, arm=None, ground_snap=False,
