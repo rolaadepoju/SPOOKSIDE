@@ -14,7 +14,7 @@
 			"blend": "art/blender/monsters/werewolf/skins/SS_Werewolf_Skin_Premium.blend",
 			"fbx": {
 				"path": "art/export/werewolf/skins/premium/SS_Werewolf_Skin_Premium.fbx",
-				"sha256": "d0ab629210b562a2e53be75203fc1c75bf5f5fca191a61176cdbcd51d9547887",
+				"sha256": "3924f705d072ea2e0fd7ab977f4722c14c4066240bb5e93d902465c179eac4c8",
 				"bytes": 422124
 			},
 			"import3d": {
@@ -39,7 +39,7 @@
 					"role": "bodyColor",
 					"width": 1024,
 					"height": 1024,
-					"sha256": "9bcf5c06a2d320a440a8b953d132992f912caabb0659dae268a9fa5544a2ceff",
+					"sha256": "0312b575f14ba724d6859885aad777f8b3b65ae8469ff7b597ebd9940839bb2d",
 					"robloxType": "Image (assetTypeId 1)",
 					"goesIn": "ColorMap of the SurfaceAppearance under SS_Werewolf_Default_Body"
 				},
@@ -49,7 +49,7 @@
 					"role": "bodyRoughness",
 					"width": 512,
 					"height": 512,
-					"sha256": "e562a75c56b961cd9d14f56843f3ec84d9498341365cc56045d7b09140eb7bcc",
+					"sha256": "98c4baf8d8024648b4c261743e9ca7bc4b2597c1ca9b196fdab11c73397bd00a",
 					"robloxType": "Image (assetTypeId 1)",
 					"goesIn": "RoughnessMap of the SurfaceAppearance under SS_Werewolf_Default_Body"
 				},
@@ -91,14 +91,14 @@
 			"validation": {
 				"triangles": 7926,
 				"materials": 3,
-				"validatorCarryGap": 1.71,
+				"validatorCarryGap": 1.82,
 				"accessoryTriangles": 296,
 				"accessoryBones": [
 					"Head",
 					"UpperTorso"
 				],
 				"maxInfluences": 2,
-				"accessoryWorstCarryGap": 1.13,
+				"accessoryWorstCarryGap": 1.18,
 				"allMeshesWorstCarryGap": 0.63,
 				"bodyIdentical": true,
 				"validatorResultPremium": "FAIL (see premium_validation.txt)",

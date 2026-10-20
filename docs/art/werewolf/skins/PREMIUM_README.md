@@ -4,8 +4,8 @@ Status: AUTHORED in background Blender and verified there only. **Nothing is upl
 
 ## What it is
 
-- Accessory (296 triangles, one mesh, Head and UpperTorso only, no new bones): a crooked battered plum top hat with a moon-silver band seated on the crown behind the ears (ears still read), a short stiff plum inverness cape over the upper back with a silver-piped hem (herringbone with a moon-silver pinstripe; reads from 3/4 and back; the front stays open so the arms swing free), a plum waistcoat panel with two brass buttons over the cream chest, and a larger brass magnifier pendant (glinting pale lens) on the waistcoat.
-- Repaint: cooler wolf-grey fur with a moonlit sheen on upward-facing fur and silver guard hairs, cream chest kept, harness and belt patches turned plum leather, painted brass chain to the pendant.
+- Accessory (296 triangles, one mesh, Head and UpperTorso only, no new bones): a crooked battered plum top hat with a moon-silver band seated into the crown behind the ears, brim touching the skull (ears still read), a short stiff plum inverness cape over the upper back with a silver-piped hem (herringbone with a moon-silver pinstripe; reads from 3/4 and back; the front stays open so the arms swing free), a narrower plum waistcoat panel (cream belly shows at its sides) with two brass buttons, and a larger brass magnifier pendant (glinting pale lens) on the waistcoat.
+- Repaint: darker charcoal-slate fur (back, limbs, mane) with a lighter cool cream-grey belly and muzzle and a moonlit sheen as highlights on upward-facing fur only and silver guard hairs, cream chest kept, harness and belt patches turned plum leather, painted brass chain to the pendant.
 - Not done: the plum scarf and front shoulder lapels were tried and cut (they read as floating paper against the mane and shoulder spikes). The cape is therefore a back/3-4 read; the front silhouette comes from the hat, waistcoat and pendant.
 
 ## Budget and rules
@@ -17,9 +17,9 @@ Default 7,950 triangles vs the validator's 8,000. As in v2, inside this PREMIUM 
 | | |
 |---|---|
 | Accessory / total triangles | 296 / 7926 of 8,000 |
-| Validator carry gap (rest, rule 0.5) | 1.71 (default 2.41; the hat top is now the nearest part) |
-| Accessory worst gap to the carried pumpkin over rest, 7 stress poses and the monster's pose set | 1.13 |
-| Hat distance to the HatAttachment socket | 0.77 OK |
+| Validator carry gap (rest, rule 0.5) | 1.82 (default 2.41; the hat top is now the nearest part) |
+| Accessory worst gap to the carried pumpkin over rest, 7 stress poses and the monster's pose set | 1.18 |
+| Hat distance to the HatAttachment socket | 0.65 OK |
 | Validator result | FAIL NORMALS_INSIDE_OUT, pre-existing and identical to the default |
 
 ## Files

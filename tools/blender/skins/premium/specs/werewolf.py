@@ -24,12 +24,12 @@ from finish_lib import fbm, mix, smooth
 
 OLD = [o for o, _ in fd.FINISHES["Werewolf"]["anchors"]]
 NEW = [
-    "#5B5A5E",  # mid fur -> cool wolf grey
-    "#727076",
-    "#2C2A31",
+    "#3C3D46",  # mid fur -> cool wolf grey
+    "#52535C",
+    "#1F1E25",
     "#121115",
-    "#8B8A8F",  # muzzle
-    "#CFC8B8",  # pale chest stays the brightest large value (cream)
+    "#ABACB2",  # muzzle
+    "#D9D7CC",  # pale chest stays the brightest large value (cream)
     "#46324A",  # rag belt / patches -> plum leather
     "#6B5878",
     "#241A2A",
@@ -54,9 +54,10 @@ def details(c, rgb, rough):
     pale = near(c, "#CCB99C", 0.09, 0.05)
     tips = fbm(c.W, freq=20.0, octaves=2, seed=6, aniso=(1.0, 1.0, 0.07))
     guard = smooth(tips, 0.62, 0.74) * smooth(nz, -0.1, 0.6)
-    rgb = mix(rgb, "#A9ABB8", guard * 0.22 * (1 - pale))
-    sheen = smooth(nz, 0.45, 0.95) * (1 - pale)
-    rgb = mix(rgb, "#A6AAB4", sheen * 0.12)
+    rgb = mix(rgb, "#A9ABB8", guard * 0.14 * (1 - pale))
+    rgb = rgb * (1.0 - 0.38 * (1 - pale))[:, None]
+    sheen =smooth(nz, 0.78, 0.98) * (1 - pale)
+    rgb = mix(rgb, "#A6AAB4", sheen * 0.22)
     rough = rough + 0.04 * guard - 0.05 * sheen
     chain_t = np.clip((CHAIN_TOP_Z - z) / 0.38, 0.0, 1.0)
     chain = (
@@ -166,7 +167,7 @@ def build(acc, surf, rig):
         acc.band[f] = 2  # silver piping
     # --- waistcoat panel on the cream chest (inverted-trapezoid V) with two brass buttons flanking the pendant
     hz = [3.7, 3.4, 3.0, 2.6]
-    hw = [0.30, 0.68, 0.72, 0.42]
+    hw = [0.22, 0.52, 0.56, 0.38]
     wr = []
     for z, w in zip(hz, hw):
         wr.append([surf.surf((w * (k / 3.0 - 1.0), 0.0, z), (0, 1, 0), lift=0.07, back=8.0)[0] for k in range(7)])
@@ -177,8 +178,8 @@ def build(acc, surf, rig):
         acc.frustum(p, p + Vector(n) * 0.085, 0.085, 0.05, 5, 0)
     # --- crooked battered top hat seated on the crown between the ears
     loc, _ = surf.hit((0.0, 0.40, 9.0), (0, 0, -1))
-    base = Vector((0.0, 0.40, loc.z - 0.26))
-    U = Vector((0.30, 0.0, 1.0)).normalized()
+    base = Vector((0.0, 0.40, loc.z - 0.40))
+    U = Vector((0.20, 0.0, 1.0)).normalized()
     R = (Vector((1, 0, 0)) - U * U.x).normalized()
     Y = U.cross(R).normalized()
     top = base + U * 0.95
