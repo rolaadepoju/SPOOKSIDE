@@ -15,6 +15,7 @@ local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local BattlePass = require(Shared.Seasons.BattlePass)
 local RankedSeasonRollover = require(Shared.Seasons.RankedSeasonRollover)
 local ArrivalRouter = require(script.Parent.ArrivalRouter)
+local BadgeAwarder = require(script.Parent.BadgeAwarder)
 local BeginnerRuntime = require(script.Parent.BeginnerRuntime)
 local CasualStore = require(script.Parent.CasualStore)
 local CustomLobbyHost = require(script.Parent.CustomLobbyHost)
@@ -416,6 +417,11 @@ function PlatformRuntime.arrive(
 		local keepsRouting = server.role == "Router"
 			or (server.role == "Tutorial" and decision.reason ~= "tutorialIncomplete")
 		if not keepsRouting then
+			if server.role == "Hub" and decision.action == "stay" then
+				-- Welcome to Spookside: the town after The First Knock / THE YARD. Server-side
+				-- arrival only; the rule checks the profile (Meta/BadgeRules).
+				BadgeAwarder.notify(server.badges, userId, { hubArrival = true })
+			end
 			return decision
 		end
 		attempts += 1
@@ -430,6 +436,7 @@ function PlatformRuntime.playerRemoving(server: Server, userId: number)
 	RateLimiter.forget(server.limiter, userId)
 	StagingPublisher.forget(server, userId)
 	MembershipService.forget(server.membership, userId)
+	BadgeAwarder.forget(server.badges, userId)
 	if server.queued[userId] and not teleporting then
 		RankedStore.cancel(server.ctx, userId)
 		server.queued[userId] = nil

@@ -15,6 +15,8 @@ export type Contract = {
 local EVENTS: { [string]: Contract } = {
 	tutorial_step = { fields = { userId = "number", step = "string" } },
 	tutorial_complete = { fields = { userId = "number", seconds = "number" } },
+	-- A Roblox badge confirmed awarded (Platform/BadgeAwarder): the catalog key only, once each.
+	badge_awarded = { fields = { userId = "number", badge = "string" } },
 	beginner_graduated = { fields = { userId = "number", level = "number", matches = "number" } },
 	session_exit = { fields = { userId = "number", place = "string", seconds = "number" } },
 	queue_joined = { fields = { userId = "number", queue = "string" } },

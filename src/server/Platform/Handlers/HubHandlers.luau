@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage.Shared
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local PlayerRouting = require(Shared.Routing.PlayerRouting)
 local TutorialFlow = require(Shared.Tutorial.TutorialFlow)
+local BadgeAwarder = require(script.Parent.Parent.BadgeAwarder)
 local BeginnerRuntime = require(script.Parent.Parent.BeginnerRuntime)
 local HubState = require(script.Parent.Parent.HubState)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
@@ -74,6 +75,7 @@ function HubHandlers.routes(): { [string]: any }
 					level = if profile then profile.Progression.Level else 0,
 					matches = if profile then profile.Beginner.MatchesPlayed else 0,
 				})
+				BadgeAwarder.notify(server.badges, userId, nil) -- Yard Graduate (and any catch-up)
 				return ErrorCodes.ok({ graduated = true })
 			end,
 		},

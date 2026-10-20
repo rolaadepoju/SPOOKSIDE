@@ -67,6 +67,15 @@ export type GamePassPort = {
 	owns: (userId: number, gamePassId: number) -> (boolean, boolean), -- ok, owns
 }
 
+-- Roblox badges (BadgeService in Roblox). Both calls may yield and fail: ok=false means the
+-- request failed (treated as "not confirmed", retried later), never as a grant or a denial.
+export type BadgePort = {
+	-- ok, awarded: BadgeService:AwardBadge (awarded=false when Roblox declined, e.g. already owned).
+	award: (userId: number, badgeId: number) -> (boolean, boolean),
+	-- ok, has: BadgeService:UserHasBadgeAsync.
+	has: (userId: number, badgeId: number) -> (boolean, boolean),
+}
+
 export type GroupPort = {
 	-- ok, member, rank
 	membership: (userId: number, groupId: number) -> (boolean, boolean, number),
@@ -223,6 +232,8 @@ export type Context = {
 	policy: PolicyPort,
 	-- Game Pass ownership. Optional so older harnesses keep working; absent = nothing is owned.
 	gamePasses: GamePassPort?,
+	-- Roblox badges. Optional so older harnesses keep working; absent = nothing is awarded.
+	badges: BadgePort?,
 }
 
 return {}

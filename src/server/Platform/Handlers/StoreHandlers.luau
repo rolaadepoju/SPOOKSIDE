@@ -15,6 +15,7 @@ local Shared = ReplicatedStorage.Shared
 local CosmeticLook = require(Shared.Meta.CosmeticLook)
 local Crate = require(Shared.Meta.Crate)
 local DevTestGate = require(Shared.Flags.DevTestGate)
+local BadgeAwarder = require(script.Parent.Parent.BadgeAwarder)
 local GamePassService = require(script.Parent.Parent.GamePassService)
 local IdentityFlair = require(script.Parent.Parent.IdentityFlair)
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
@@ -258,6 +259,7 @@ function StoreHandlers.buyMonster(
 			monsterId = monsterId,
 			replay = result.replay == true,
 		})
+		BadgeAwarder.notify(server.badges, userId, nil) -- Whole Crooked Crew (ownership of all ten)
 	end
 	return answer
 end
