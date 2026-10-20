@@ -199,7 +199,8 @@ local function run(
 	thick: number,
 	height: number,
 	gaps: { Gap },
-	asset: string?
+	asset: string?,
+	partOf: string? -- the shell whose mesh draws this wall (its collision only)
 )
 	local sorted = table.clone(gaps)
 	table.sort(sorted, function(l, r)
@@ -211,7 +212,7 @@ local function run(
 		end
 		local mid_ = (a + b) / 2
 		local h = y1 - y0
-		local opts: Opts = { cy = y0 + h / 2, asset = asset }
+		local opts: Opts = { cy = y0 + h / 2, asset = asset, partOf = partOf }
 		if axis == "x" then
 			put(name, "solid", mid_, fixed, b - a, h, thick, opts)
 		else
@@ -246,14 +247,36 @@ put("depot_shell", "decor", -150.75, 0, 50, WALL, 43.5, {
 	asset = "LT_DepotA",
 	assetB = "LT_DepotB",
 })
-run("hall_n", "x", -23.5, -172.5, -129, 3, WALL, { { a = -156, b = -140, door = 10 } })
-run("hall_s", "x", 23.5, -172.5, -129, 3, WALL, { { a = -156, b = -140, door = 10 } })
-put("hall_w", "solid", -171, 0, 3, WALL, 50)
+run(
+	"hall_n",
+	"x",
+	-23.5,
+	-172.5,
+	-129,
+	3,
+	WALL,
+	{ { a = -156, b = -140, door = 10 } },
+	nil,
+	"depot_shell"
+)
+run(
+	"hall_s",
+	"x",
+	23.5,
+	-172.5,
+	-129,
+	3,
+	WALL,
+	{ { a = -156, b = -140, door = 10 } },
+	nil,
+	"depot_shell"
+)
+put("hall_w", "solid", -171, 0, 3, WALL, 50, { partOf = "depot_shell" })
 run("hall_e", "z", -130.5, -25, 25, 3, WALL, {
 	{ a = -20, b = -12, sill = 3, top = 9 },
 	{ a = -8, b = 8, door = 11 },
 	{ a = 12, b = 20, sill = 3, top = 9 },
-})
+}, nil, "depot_shell")
 -- The stand: a low round dais; the team pumpkin rests on top (CaptureHome marker, y 1.0).
 put(
 	"stand_dais",
@@ -266,8 +289,26 @@ put(
 	{ shape = "cylinder", asset = "LT_StandDais" }
 )
 -- Pillars behind the stand break Pounce lines across the room.
-put("hall_pillar_n", "solid", -160, -10, 2.8, WALL, 2.8, { shape = "cylinder" })
-put("hall_pillar_s", "solid", -160, 10, 2.8, WALL, 2.8, { shape = "cylinder" })
+put(
+	"hall_pillar_n",
+	"solid",
+	-160,
+	-10,
+	2.8,
+	WALL,
+	2.8,
+	{ shape = "cylinder", partOf = "depot_shell" }
+)
+put(
+	"hall_pillar_s",
+	"solid",
+	-160,
+	10,
+	2.8,
+	WALL,
+	2.8,
+	{ shape = "cylinder", partOf = "depot_shell" }
+)
 
 -- ===== Platforms: low lantern-lit decks in front of each gate (reachable by everyone) ------------
 put(
@@ -312,10 +353,21 @@ local function pod(id: string, zs: number)
 	end
 	local lo, hi = span(-101, -65)
 	local g0, g1 = span(-92, -78)
-	run(id .. "_e", "z", -134.5, lo, hi, 3, 14, { { a = g0, b = g1 } })
-	put(id .. "_w", "solid", -171.5, -83 * zs, 3, 14, 36)
-	run(id .. "_s", "x", -66.5 * zs, -173, -133, 3, 14, { { a = -158, b = -144 } })
-	put(id .. "_n", "solid", -153, -99.5 * zs, 40, 14, 3)
+	run(id .. "_e", "z", -134.5, lo, hi, 3, 14, { { a = g0, b = g1 } }, nil, id .. "_shell")
+	put(id .. "_w", "solid", -171.5, -83 * zs, 3, 14, 36, { partOf = id .. "_shell" })
+	run(
+		id .. "_s",
+		"x",
+		-66.5 * zs,
+		-173,
+		-133,
+		3,
+		14,
+		{ { a = -158, b = -144 } },
+		nil,
+		id .. "_shell"
+	)
+	put(id .. "_n", "solid", -153, -99.5 * zs, 40, 14, 3, { partOf = id .. "_shell" })
 	put(id .. "_shell", "decor", -153, -83 * zs, 40, 14, 36, {
 		asset = if zs > 0 then "LT_EngineShed" else "LT_TicketYard",
 	})

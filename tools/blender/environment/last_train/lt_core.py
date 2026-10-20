@@ -124,6 +124,14 @@ def depot(name, scheme):
     for side in (-1, 1):
         for y0, y1 in ((-D / 2 + 1.2, -11.6), (6.1, D / 2 - 1.2)):
             battens_x(a, y0, y1, side * W / 2, 0.4, H - 0.4, spacing=2.8, swatch=trim, seed=zlib.crc32(f"{name}{side}{y0}".encode()), out=side)
+    # the two hall pillars behind the stand (Layout hall_pillar_n/s: cylinders r 1.4, 18 tall at
+    # x +-10, y +9.25 in this frame): iron-banded timber posts with a stone foot and a cream capital
+    for px in (-10.0, 10.0):
+        a.add(cyl(1.4, 1.4, H - 1.4, 12), "wood_dark", (px, 9.25, (H - 1.4) / 2 + 0.7))
+        a.add(cyl(1.75, 1.85, 1.2, 12), "stone_grey", (px, 9.25, 0.6))
+        a.add(cyl(1.85, 1.6, 0.9, 12), trim, (px, 9.25, H - 0.45))
+        for bz in (5.0, 11.0):
+            a.add(cyl(1.5, 1.5, 0.35, 12), "iron_black", (px, 9.25, bz))
     # crooked shutters on the two throw windows
     for wx in (-16, 16):
         shutters(a, wx, -D / 2, 6, 7.4, 5.4, swatch=banner, seed=zlib.crc32(f"{name}{wx}".encode()))

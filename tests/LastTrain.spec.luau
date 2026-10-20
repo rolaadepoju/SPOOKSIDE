@@ -554,12 +554,13 @@ return {
 				name .. " tris " .. asset.triangles
 			)
 		end
-		-- Nothing is imported until the owner uploads it: the map runs on TEMP greybox until then.
+		-- The whole kit is imported (2026-10-19, RolaWorks): every asset carries its mesh id, so no
+		-- placed piece falls back to TEMP greybox.
 		for name, asset in kit do
-			Expect.equal(
-				asset.imported,
-				false,
-				name .. " cannot be imported before the owner's upload"
+			Expect.equal(asset.imported, true, name .. " is imported")
+			Expect.truthy(
+				asset.meshId ~= nil and asset.meshId > 0,
+				name .. " has a RolaWorks mesh id"
 			)
 		end
 	end,

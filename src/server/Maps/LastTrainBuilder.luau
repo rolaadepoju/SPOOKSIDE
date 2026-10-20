@@ -203,6 +203,16 @@ function LastTrainBuilder.build(dev: boolean, placement: Vector3?): Model?
 	farGround.CanQuery = false
 
 	-- Layout boxes: colliders carrying kit art, or visible TEMP greybox ---------------------------------
+	-- A box `partOf` another (a depot's wall, a pod's wall, a platform post, the gantry's ramps and
+	-- posts) is drawn by its parent's mesh: once that mesh exists it is collision only.
+	local boxById: { [string]: any } = {}
+	for _, box in layout.boxes do
+		boxById[box.id] = box
+	end
+	local function drawnByParent(box: any): boolean
+		local parent = box.partOf and boxById[box.partOf]
+		return parent ~= nil and parent.asset ~= nil and hasMesh(parent.asset)
+	end
 	local noRest = 0
 	for _, box in layout.boxes do
 		local yaw = CFrame.Angles(0, math.rad(box.yaw or 0), 0)
@@ -263,6 +273,8 @@ function LastTrainBuilder.build(dev: boolean, placement: Vector3?): Model?
 			if entry and entry.role == "core" then
 				model:SetAttribute("Core", true)
 			end
+		elseif drawnByParent(box) then
+			hide(p)
 		elseif box.kind ~= "decor" and box.kind ~= "boundary" then
 			-- TEMP greybox: the collider itself, visible and marked.
 			local color = TEMP_COLORS[asset or ""] or TEMP_COLORS[box.kind]
