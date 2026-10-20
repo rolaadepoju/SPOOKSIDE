@@ -23,6 +23,7 @@ export type MatchView =
 	| "scoreboard"
 	| "rewards"
 	| "choice" -- Play Next / Back to town (Hub), Play again / Back to Spookside (Match)
+	| "watch" -- a public-match spectator: the compact Watching bar
 
 export type Facts = {
 	role: string, -- "Router" | "Tutorial" | "Beginner" | "Hub" | "Match" | "" (test places)
@@ -31,6 +32,7 @@ export type Facts = {
 	quickLoadout: boolean?, -- a join-in-progress player who has not picked yet this round
 	selectHidden: boolean?, -- the player tucked monster select away (Hub, before the lock)
 	skippedTo: MatchView?, -- the furthest results screen the player skipped to locally
+	spectating: boolean?, -- the Match server seated this player as a spectator (Player attribute)
 }
 
 export type Route = {
@@ -104,6 +106,11 @@ function UiRoute.route(facts: Facts): Route
 	end
 	if not UiRoute.socialHost(role) then
 		local view: MatchView = matchView(facts)
+		if facts.spectating == true and view ~= "none" and view ~= "cinematic" then
+			-- A spectator is on no roster: no select, HUD, results or rewards, only the Watching bar
+			-- (it carries the way back to Spookside).
+			view = "watch"
+		end
 		return { hubChrome = false, match = view, settingsSeal = view ~= "none" }
 	end
 	local casual = facts.casual or "social"

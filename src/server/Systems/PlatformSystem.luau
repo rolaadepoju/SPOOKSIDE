@@ -456,7 +456,9 @@ function PlatformSystem.start()
 				)
 				return
 			end
-			StagingPublisher.admitted(server, userId, admission.reconnect)
+			if not admission.spectator then
+				StagingPublisher.admitted(server, userId, admission.reconnect)
+			end
 			for _, listener in admissionListeners do
 				task.spawn(listener, userId, admission)
 			end

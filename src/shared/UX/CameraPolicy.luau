@@ -13,6 +13,9 @@
 --              UI (the Gate Ticket, the books, the portal), nothing in it is aimed, and its
 --              gameplay actions are off, so a locked cursor would only get in the way.
 --   cinematic  an authored sequence holds the camera (intro, outro): hands off, cursor free.
+--   spectate   a public-match spectator (Shared/Match/Spectating): the shoulder rig follows
+--              another player's body (Camera/SpectateTarget); look input turns it, the cursor
+--              stays free for the Watching bar.
 --
 -- Over the shoulder, any blocking menu (UI/Kit's modal stack: Monster Select, the Hub books,
 -- Settings, Feedback, Results/Postmatch, the tutorial reward sheet and gate notice, the first
@@ -28,7 +31,7 @@
 local CameraPolicy = {}
 
 export type Device = "keyboard" | "gamepad" | "touch"
-export type Mode = "shoulder" | "standard" | "cinematic"
+export type Mode = "shoulder" | "standard" | "cinematic" | "spectate"
 
 export type Facts = {
 	actor: boolean, -- the local body is a simulation actor, not a Hub social body
@@ -40,6 +43,7 @@ export type Facts = {
 	device: Device, -- the input the player is using now (UX/InputGlyphs.mode)
 	knocked: boolean, -- ragdolled or in hit-stop: the body's facing belongs to physics
 	settling: boolean, -- a fresh body the server has not placed on its spawn yet
+	spectating: boolean?, -- the server has this client watching a public match, not playing it
 }
 
 export type Decision = {
@@ -69,6 +73,18 @@ function CameraPolicy.decide(facts: Facts): Decision
 			look = false,
 			faceCamera = false,
 			reason = "cinematic",
+		}
+	end
+	if facts.spectating and not facts.actor then
+		-- A spectator follows another player's body. The cursor stays free (the Watching bar's
+		-- buttons are pressed with it); a menu or the Roblox menu freezes the look.
+		local released = facts.systemMenu or facts.modal
+		return {
+			mode = "spectate",
+			mouseLock = false,
+			look = not released,
+			faceCamera = false,
+			reason = if released then "menu" else "spectate",
 		}
 	end
 	if not facts.actor then
@@ -106,7 +122,8 @@ end
 -- True when the shoulder camera starts again (from the standard camera or a cinematic): it starts
 -- behind the body, so the body never snaps round to an old camera direction.
 function CameraPolicy.reseeds(previous: Decision?, current: Decision): boolean
-	return current.mode == "shoulder" and (previous == nil or previous.mode ~= "shoulder")
+	return (current.mode == "shoulder" or current.mode == "spectate")
+		and (previous == nil or previous.mode ~= current.mode)
 end
 
 return table.freeze(CameraPolicy)
