@@ -30,13 +30,14 @@ return {
 		Expect.equal(#problems, 0, table.concat(problems, "; "))
 	end,
 
-	["the story: approach, seal crack, lock drop, lid heave, glow, item rises, name, stamp, actions"] = function()
+	["the story: approach, seal crack, lock drop, lid heave, glow, stage cut, item rises, name, stamp, actions"] = function()
 		Expect.deepEqual(CrateRevealView.REQUIRED_BEATS, {
 			"approach",
 			"sealCrack",
 			"lockDrop",
 			"lidHeave",
 			"glow",
+			"stageCut",
 			"itemRises",
 			"name",
 			"ownedStamp",
@@ -64,6 +65,11 @@ return {
 			"the lock is gone before the lid heaves"
 		)
 		Expect.truthy(glow.at >= lid.at and item.at >= glow.at, "light before the item")
+		-- The stage cut is a held breath between the lid and the item: light only, and silent.
+		local cut = CrateRevealView.beat("stageCut") :: CrateRevealView.Beat
+		Expect.truthy(cut.at >= lid.at and cut.at + cut.seconds <= item.at + 1e-6)
+		Expect.truthy(cut.seconds <= 0.6, "restrained")
+		Expect.equal(cut.cue, nil)
 		Expect.equal(lid.material, "WOOD_HEAVY")
 		Expect.truthy(lid.seconds >= 1, "the lid heaves with weight, not a snap")
 		Expect.truthy(CrateRevealView.duration("full") > 5, "the full reveal takes its time")

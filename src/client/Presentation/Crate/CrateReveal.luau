@@ -45,6 +45,8 @@ local SliceViews = require(Shared:WaitForChild("UX"):WaitForChild("SliceViews"))
 local Presentation = script.Parent.Parent
 local AudioPlayer = require(Presentation:WaitForChild("Audio"):WaitForChild("AudioPlayer"))
 local PresentationSettings = require(Presentation:WaitForChild("PresentationSettings"))
+local CrateIdentityShowcase = require(script.Parent:WaitForChild("CrateIdentityShowcase"))
+local CrateItemPreview = require(script.Parent:WaitForChild("CrateItemPreview"))
 local CrateStage = require(script.Parent:WaitForChild("CrateStage"))
 local UI = Presentation.Parent:WaitForChild("UI")
 local Theme = require(UI:WaitForChild("Theme"))
@@ -128,6 +130,7 @@ function CrateReveal.play(parent: Instance?, input: CrateRevealView.Input, opts:
 		return false
 	end
 	local mode: CrateRevealView.Mode = plan.mode or "full"
+	local isFull = (mode :: string) == "full" -- (a plain string compare: the old solver narrows `mode`)
 	CrateRevealView.begin(memory, result.itemId)
 
 	local alive = true
@@ -165,17 +168,46 @@ function CrateReveal.play(parent: Instance?, input: CrateRevealView.Input, opts:
 	stageHolder.Visible = false
 	stageHolder.Parent = root
 	local compact = Kit.compact(root)
+	-- What the item looks like on the stage (Presentation/Crate/CrateItemPreview.plan): a monster
+	-- in its skin or doing the emote (or its idle, honestly labelled), or the real identity
+	-- treatment at readable size. The caller may hand its own builder instead.
+	local item = input.item
+	local previewInput: CrateItemPreview.Input = {
+		itemId = result.itemId,
+		kind = if item then item.kind else nil,
+		monsterId = (if item then item.monsterId else nil) or input.monsterId,
+		reduced = Kit.reducedMotion(),
+	}
+	local itemPlan = CrateItemPreview.plan(previewInput)
+	local showcase: CrateIdentityShowcase.Showcase? = nil
+	if options.itemPreview == nil and itemPlan.mode == "identity" and item then
+		showcase = CrateIdentityShowcase.new({
+			parent = root,
+			zIndex = 6,
+			reduced = mode == "reduced",
+			compact = compact,
+			item = {
+				itemId = result.itemId,
+				kind = item.kind :: string,
+				name = item.displayName,
+				previewRef = item.previewRef,
+				monsterId = item.monsterId,
+			},
+		})
+	end
 	local stage = CrateStage.new({
 		parent = stageHolder,
 		reduced = mode == "reduced",
 		flash = Motion.flashAllowed(),
-		cameraMotion = mode == "full" and not reducedCamera,
+		cameraMotion = isFull and not reducedCamera,
 		compact = compact,
 		zIndex = 2,
-		itemPreview = options.itemPreview,
+		itemPreview = options.itemPreview or CrateItemPreview.builder(previewInput),
+		itemHidden = showcase ~= nil,
 		crateType = input.crateType,
-		itemKind = if input.item then input.item.kind else nil,
+		itemKind = if item then item.kind else nil,
 	})
+	local previewNote: string? = if options.itemPreview == nil then itemPlan.note else nil
 	-- The crate really on the stage (its own model, or the wardrobe trunk standing in for it).
 	local crate = CrateTypes.get(if stage then stage.crateType else input.crateType)
 
@@ -238,7 +270,7 @@ function CrateReveal.play(parent: Instance?, input: CrateRevealView.Input, opts:
 	words.BackgroundTransparency = 1
 	words.AnchorPoint = Vector2.new(0.5, 1)
 	words.Position = UDim2.fromScale(0.5, 0.8)
-	words.Size = UDim2.fromOffset(900, 240)
+	words.Size = UDim2.fromOffset(900, 270)
 	words.GroupTransparency = 1
 	words.ZIndex = 8
 	words:SetAttribute("Label", result.label)
@@ -284,6 +316,23 @@ function CrateReveal.play(parent: Instance?, input: CrateRevealView.Input, opts:
 		shadow = true,
 	})
 	disclosureLabel.ZIndex = 8
+	-- The honest note about the preview ("this animation is not in the build yet": the monster
+	-- stands in its idle pose). Nothing is faked; the words say what is on the stage.
+	local noteLabel = Type.label({
+		parent = words,
+		text = previewNote or "",
+		role = Theme.type.caption,
+		size = 18,
+		color = Theme.text.onNightSecondary,
+		align = Enum.TextXAlignment.Center,
+		wrap = true,
+		box = UDim2.fromOffset(760, 30),
+		position = UDim2.fromOffset(70, 222),
+		name = "PreviewNote",
+		shadow = true,
+	})
+	noteLabel.ZIndex = 8
+	noteLabel.Visible = previewNote ~= nil
 
 	-- The OWNED stamp: pressed on beside the name, crooked, and it stays.
 	local stampHolder = Instance.new("Frame")
@@ -402,7 +451,7 @@ function CrateReveal.play(parent: Instance?, input: CrateRevealView.Input, opts:
 
 	-- Phone: smaller words and buttons, the words higher so the thumbs clear them.
 	Kit.whenCompact(root, host, function(isCompact: boolean)
-		words.Size = if isCompact then UDim2.fromOffset(620, 200) else UDim2.fromOffset(900, 240)
+		words.Size = if isCompact then UDim2.fromOffset(620, 230) else UDim2.fromOffset(900, 270)
 		words.Position = if isCompact then UDim2.fromScale(0.5, 0.74) else UDim2.fromScale(0.5, 0.8)
 		nameLabel.Size = if isCompact then UDim2.fromOffset(620, 64) else UDim2.fromOffset(900, 100)
 		kindLabel.Position = if isCompact then UDim2.fromOffset(0, 70) else UDim2.fromOffset(0, 108)
@@ -413,6 +462,13 @@ function CrateReveal.play(parent: Instance?, input: CrateRevealView.Input, opts:
 		disclosureLabel.Size = if isCompact
 			then UDim2.fromOffset(580, 56)
 			else UDim2.fromOffset(760, 60)
+		noteLabel.Position = if isCompact
+			then UDim2.fromOffset(20, 170)
+			else UDim2.fromOffset(70, 222)
+		noteLabel.Size = if isCompact then UDim2.fromOffset(580, 28) else UDim2.fromOffset(760, 30)
+		if showcase then
+			showcase.setCompact(isCompact)
+		end
 		-- Phone (Studio iPhone review): at 0.97 the stamp's word ran off the right edge.
 		stampHolder.Position = if isCompact
 			then UDim2.fromScale(0.9, 0.42)
@@ -478,6 +534,9 @@ function CrateReveal.play(parent: Instance?, input: CrateRevealView.Input, opts:
 		if stage then
 			stage.final()
 		end
+		if showcase then
+			showcase.final()
+		end
 		cover.BackgroundTransparency = 1
 		dark.BackgroundTransparency = 0
 		revealRoom()
@@ -502,7 +561,7 @@ function CrateReveal.play(parent: Instance?, input: CrateRevealView.Input, opts:
 		for _, beat in beats do
 			local id = beat.id
 			if id == "approach" then
-				if mode == "full" then
+				if isFull then
 					-- The UI behind goes dark, then the room appears out of the dark.
 					Motion.fade(dark, { BackgroundTransparency = 0 }, 0.3)
 					at(0.3, function()
@@ -517,50 +576,64 @@ function CrateReveal.play(parent: Instance?, input: CrateRevealView.Input, opts:
 				else
 					Motion.fade(header, { TextTransparency = 0 }, beat.seconds)
 				end
-			elseif id == "sealCrack" and mode == "full" then
+			elseif id == "sealCrack" and isFull then
 				at(beat.at + 0.3, function()
 					cue(beat.cue)
 					if stageNow then
 						stageNow.crackSeal(beat.seconds)
 					end
 				end)
-			elseif id == "lockDrop" and mode == "full" then
+			elseif id == "lockDrop" and isFull then
 				at(beat.at + 0.3, function()
 					cue(beat.cue)
 					if stageNow then
 						stageNow.releaseLatch(beat.seconds)
 					end
 				end)
-			elseif id == "lidHeave" and mode == "full" then
+			elseif id == "lidHeave" and isFull then
 				at(beat.at + 0.3, function()
 					cue(beat.cue)
 					if stageNow then
 						stageNow.heaveLid(beat.seconds)
 					end
 				end)
-			elseif id == "glow" and mode == "full" then
+			elseif id == "glow" and isFull then
 				at(beat.at + 0.3, function()
 					cue(beat.cue)
 					if stageNow then
 						stageNow.swellGlow(beat.seconds)
 					end
 				end)
-			elseif id == "itemRises" and mode == "full" then
+			elseif id == "stageCut" and isFull then
+				-- A held breath between the lid and the item (silent: no cue is authored).
+				at(beat.at + 0.3, function()
+					cue(beat.cue)
+					if stageNow then
+						stageNow.stageCut(beat.seconds)
+					end
+				end)
+			elseif id == "itemRises" and isFull then
 				at(beat.at + 0.3, function()
 					cue(beat.cue)
 					if stageNow then
 						stageNow.riseItem(beat.seconds)
 					end
+					if showcase then
+						showcase.show(beat.seconds)
+					end
 				end)
 			elseif id == "name" then
-				at(beat.at + (if mode == "full" then 0.3 else 0), function()
+				at(beat.at + (if isFull then 0.3 else 0), function()
 					cue(beat.cue)
 					showWords(beat.seconds)
+					if showcase and isFull then
+						showcase.placement(beat.seconds + 0.2)
+					end
 				end)
 			elseif id == "ownedStamp" then
-				at(beat.at + (if mode == "full" then 0.3 else 0), showStamp)
+				at(beat.at + (if isFull then 0.3 else 0), showStamp)
 			elseif id == "actions" then
-				at(beat.at + (if mode == "full" then 0.3 else 0), function()
+				at(beat.at + (if isFull then 0.3 else 0), function()
 					cue(beat.cue)
 					showActions(beat.seconds)
 				end)
@@ -576,6 +649,9 @@ function CrateReveal.play(parent: Instance?, input: CrateRevealView.Input, opts:
 		alive = false
 		token += 1
 		Kit.closeModal(CrateReveal.MODAL)
+		if showcase then
+			showcase.destroy()
+		end
 		if stage then
 			stage.destroy()
 		end
@@ -628,6 +704,9 @@ function CrateReveal.play(parent: Instance?, input: CrateRevealView.Input, opts:
 		-- No travel: the open trunk is in its end state, faded in over the screen.
 		if stage then
 			stage.final()
+		end
+		if showcase then
+			showcase.final()
 		end
 		revealRoom()
 		Motion.fade(dark, { BackgroundTransparency = 0 }, CrateRevealView.REDUCED_FADE)

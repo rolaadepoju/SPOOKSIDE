@@ -38,6 +38,7 @@ local Presentation = script.Parent.Parent
 local EmoteClips = require(Presentation:WaitForChild("EmoteClips"))
 local MonsterPresentation = require(Presentation:WaitForChild("MonsterPresentation"))
 local PresentationRegistry = require(Presentation:WaitForChild("PresentationRegistry"))
+local CrateTempKit = require(Presentation:WaitForChild("Crate"):WaitForChild("CrateTempKit"))
 local ShopTempKit = require(script.Parent:WaitForChild("ShopTempKit"))
 
 local ShopScenePresenter = {}
@@ -46,6 +47,8 @@ local C = ShopTempKit.COLORS
 local EMOTE_PAUSE = 1.4 -- seconds between two plays of the hero emote
 local EMOTE_LEAD = 0.45 -- seconds after the monster lands before the first play
 local FIGURE_TURN = 0.25 -- radians the stage figure turns from facing the camera square on
+local CRATE_FIT_HEIGHT = 3.4 -- studs: a crate on the stage is no taller than a figure (the stage camera frames that)
+local CRATE_FIT_WIDTH = 4.2 -- and no wider than the dais
 local warned: { [string]: boolean } = {}
 
 local function warnOnce(key: string, message: string)
@@ -600,11 +603,17 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 	-- A monster on the stage with its idle clip: today's featured monster, or the monster of a skin
 	-- / emote on the FEATURED, SKINS and EMOTES shelves.
 	local function keyOf(h: ShopSceneView.Hero): string
-		return (h.monsterId or "vampire") .. "|" .. (h.skinItem or "") .. "|" .. (h.emoteItem or "")
+		return (h.monsterId or "vampire")
+			.. "|"
+			.. (h.skinItem or "")
+			.. "|"
+			.. (h.emoteItem or "")
+			.. "|"
+			.. (h.crateType or "")
 	end
 
 	local function isFigure(h: ShopSceneView.Hero): boolean
-		return h.kind == "figure"
+		return h.kind == "figure" or h.kind == "crate"
 	end
 
 	-- The emote loops: one play, a pause, again. Reduced Motion plays it once. Everything is a
@@ -642,7 +651,88 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 		again(EMOTE_LEAD)
 	end
 
+	-- A crate of the lineup on the stage (the CRATES counter): its imported Model from CrateKit (else
+	-- the wardrobe trunk, else the TEMP greybox: CrateTempKit.load), closed and still, turned toward
+	-- the camera and scaled to the stage's picture. The glow pieces stay hidden (a closed crate).
+	-- No per-frame work and no tween: the room's candle flicker is the only motion.
+	local function showCrate(target: ShopSceneView.Hero)
+		removeFigure()
+		stageModel.Parent = world
+		local loaded = CrateTempKit.load(target.crateType)
+		local copy = loaded.trunk
+		for _, d in copy:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+				d.CanCollide = false
+				d.CanTouch = false
+				d.CanQuery = false
+				d.CastShadow = false
+			elseif d:IsA("LuaSourceContainer") then
+				d:Destroy()
+			end
+		end
+		for _, role in { "glow", "seamGlow" } do
+			local name = loaded.crate.parts[role]
+			local found = if name then copy:FindFirstChild(name) else nil
+			if found then
+				for _, d in found:GetDescendants() do
+					if d:IsA("BasePart") then
+						d.Transparency = 1
+					end
+				end
+				if found:IsA("BasePart") then
+					found.Transparency = 1
+				end
+			end
+		end
+		copy.Parent = world
+		-- Fit the stage's picture: no taller than a figure, no wider than the dais.
+		local _, size = copy:GetBoundingBox()
+		local fit = math.min(
+			1,
+			CRATE_FIT_HEIGHT / math.max(size.Y, 0.01),
+			CRATE_FIT_WIDTH / math.max(size.X, size.Z, 0.01)
+		)
+		if fit < 1 then
+			copy:ScaleTo(copy:GetScale() * fit)
+		end
+		local stand = standAt
+		local box = copy:GetBoundingBox()
+		copy:PivotTo(
+			CFrame.new(Vector3.new(stand.X - box.Position.X, 0, stand.Z - box.Position.Z))
+				* copy:GetPivot()
+		)
+		-- Its front (the pivot's LookVector) toward this hero's camera, a little turned.
+		local eye = cameraGoal(target).Position
+		local toEye = Vector3.new(eye.X - stand.X, 0, eye.Z - stand.Z)
+		if toEye.Magnitude > 1e-3 then
+			local look = copy:GetPivot().LookVector
+			local current = math.atan2(-look.X, -look.Z)
+			local wanted = math.atan2(-toEye.X, -toEye.Z) - FIGURE_TURN
+			local turn = CFrame.new(stand)
+				* CFrame.Angles(0, wanted - current, 0)
+				* CFrame.new(-stand)
+			copy:PivotTo(turn * copy:GetPivot())
+		end
+		-- Base on the stand: the lowest part sits on it.
+		local lowest = math.huge
+		for _, d in copy:GetDescendants() do
+			if d:IsA("BasePart") and d.Transparency < 1 then
+				lowest = math.min(lowest, d.Position.Y - d.Size.Y / 2)
+			end
+		end
+		if lowest < math.huge then
+			copy:PivotTo(CFrame.new(0, stand.Y - lowest, 0) * copy:GetPivot())
+		end
+		figure = copy
+		figureKey = keyOf(target)
+	end
+
 	local function showFigure(target: ShopSceneView.Hero)
+		if target.kind == "crate" then
+			showCrate(target)
+			return
+		end
 		removeFigure()
 		local monsterId = target.monsterId or "vampire"
 		stageModel.Parent = world

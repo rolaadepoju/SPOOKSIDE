@@ -1,13 +1,20 @@
 --!strict
--- The item that rises out of the wardrobe trunk, as the real cosmetic (docs/design/CRATE_REVEAL.md):
--- the `itemPreview` option of CrateReveal.play / CrateStage.
+-- The item that rises out of a crate, as the real cosmetic (docs/design/CRATE_REVEAL.md): the
+-- `itemPreview` option of CrateReveal.play / CrateStage. `CrateItemPreview.plan` decides what is
+-- shown and is HONEST about it (never a faked animation):
 --
---   skin   the monster wearing that skin: the template ReplicatedStorage.MonsterSkins names by
---          Catalog/SkinTemplates.templateName, else the monster's default skin
---          (PresentationRegistry.templateFor), never a broken model; idle clip looping.
---   emote  the monster in its default skin; the emote clip (Presentation/EmoteClips) plays ONCE as
---          the item appears (the stage sets the attribute `CrateRisen` on the model), idle otherwise.
---   other  nil: the stage keeps the TEMP paper card (titles, banners, nameplates...).
+--   skin      the monster wearing that skin: the template ReplicatedStorage.MonsterSkins names by
+--             Catalog/SkinTemplates.templateName, else the monster's default skin
+--             (PresentationRegistry.templateFor), never a broken model; idle clip looping.
+--   clip      an emote whose clip is uploaded (Presentation/EmoteClips): the compatible monster in
+--             its default skin plays it ONCE as the item appears (the stage sets the attribute
+--             `CrateRisen` on the model), idle otherwise.
+--   idle      an animation kind (emote, READY, Select, result pose, social idle) with no uploaded
+--             clip yet, Inkwork or an effect: the compatible monster in its idle pose, plus a note
+--             the reveal prints ("this animation is not in the build yet"). Nothing is faked.
+--   identity  a title, nameplate, banner, badge or stamp: no figure; the reveal mounts the real
+--             treatment (Presentation/Crate/CrateIdentityShowcase).
+--   card      nothing to show here (no monster, no template): the stage keeps the TEMP card.
 --
 -- The model is built facing the camera (the stage's camera looks along +Z, so the front is the
 -- pivot's LookVector = -Z), scaled to the card's height, with its pivot at the middle of its VISIBLE
@@ -21,6 +28,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local SkinTemplates = require(Shared:WaitForChild("Catalog"):WaitForChild("SkinTemplates"))
+local IdentityDisplayView = require(Shared:WaitForChild("UX"):WaitForChild("IdentityDisplayView"))
 local Presentation = script.Parent.Parent
 local EmoteClips = require(Presentation:WaitForChild("EmoteClips"))
 local MonsterPresentation = require(Presentation:WaitForChild("MonsterPresentation"))
@@ -35,9 +43,24 @@ CrateItemPreview.ANIMATED_ATTRIBUTE = "CrateAnimated"
 
 export type Input = {
 	itemId: string,
-	kind: string?, -- the catalog row's kind: "skin" or "emote" get a figure
+	kind: string?, -- the catalog row's kind (see the plan above)
 	monsterId: string?, -- the item's monster, else the worn one
 	reduced: boolean?,
+}
+
+export type Mode = "skin" | "clip" | "idle" | "identity" | "card"
+export type Plan = { mode: Mode, note: string? }
+
+CrateItemPreview.IDLE_NOTE =
+	"This animation is not in the build yet. The monster stands in its idle pose."
+CrateItemPreview.LOOK_NOTE = "No preview of this one yet. The monster stands in its default look."
+
+local ANIMATION_KINDS: { [string]: boolean } = {
+	emote = true,
+	readyAnim = true,
+	selectAnim = true,
+	resultPose = true,
+	socialIdle = true,
 }
 
 local warned: { [string]: boolean } = {}
@@ -134,25 +157,48 @@ local function buildFigure(parent: Instance, template: Model): (Model, Animator?
 	return copy, animator
 end
 
--- The builder for `input`, or nil when the item keeps the paper card (not a skin / emote, no monster
--- or no template in this place, an emote with no clip yet).
-function CrateItemPreview.builder(input: Input): ((parent: Instance) -> Model?)?
+-- What the reveal shows for `input` (pure: reads the clip table and the skin catalog only).
+function CrateItemPreview.plan(input: Input): Plan
 	local kind = input.kind
-	if kind ~= "skin" and kind ~= "emote" then
-		return nil
+	if kind == nil then
+		return { mode = "card" }
+	end
+	if IdentityDisplayView.isIdentityKind(kind) then
+		return { mode = "identity" }
 	end
 	local monsterId = input.monsterId
 	if monsterId == nil then
-		return nil
+		return { mode = "card" }
 	end
-	if kind == "skin" and not SkinTemplates.isSkinItem(input.itemId, monsterId) then
+	if kind == "skin" then
 		-- Not a catalogued skin of this monster: the default look would misname the item.
+		if SkinTemplates.isSkinItem(input.itemId, monsterId) then
+			return { mode = "skin" }
+		end
+		return { mode = "card" }
+	end
+	if ANIMATION_KINDS[kind] then
+		if kind == "emote" and EmoteClips.get(input.itemId, monsterId) ~= nil then
+			return { mode = "clip" }
+		end
+		return { mode = "idle", note = CrateItemPreview.IDLE_NOTE }
+	end
+	if kind == "inkwork" or kind == "abilityVfx" then
+		return { mode = "idle", note = CrateItemPreview.LOOK_NOTE }
+	end
+	return { mode = "card" }
+end
+
+-- The builder for `input`, or nil when the item keeps the paper card or has its own treatment
+-- (`plan`: card / identity).
+function CrateItemPreview.builder(input: Input): ((parent: Instance) -> Model?)?
+	local plan = CrateItemPreview.plan(input)
+	local kind = input.kind
+	local monsterId = input.monsterId
+	if plan.mode == "card" or plan.mode == "identity" or monsterId == nil then
 		return nil
 	end
-	local clip = if kind == "emote" then EmoteClips.get(input.itemId, monsterId) else nil
-	if kind == "emote" and clip == nil then
-		return nil
-	end
+	local clip = if plan.mode == "clip" then EmoteClips.get(input.itemId, monsterId) else nil
 	return function(parent: Instance): Model?
 		local templates = ReplicatedStorage:FindFirstChild("MonsterSkins")
 		local name = PresentationRegistry.templateFor(

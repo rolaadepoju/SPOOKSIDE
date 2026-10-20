@@ -779,6 +779,19 @@ for (const name of DENSE) {
 	}
 	const owners = [...files.filter((f) => /Kit\.screen\(\s*"SpooksideCrate"/.test(f.source)).map((f) => f.rel), ...crateFiles.filter((f) => /Kit\.screen\(/.test(f.code)).map((f) => f.rel)];
 	if (new Set(owners).size > 1 || crateFiles.filter((f) => /Kit\.screen\(/.test(f.code)).length > 1) fail("src/client/Presentation/Crate", "more than one module creates a crate ScreenGui");
+	// Every beat of the story is scheduled by the reveal (so its cue plays and its stage mover runs),
+	// the identity showcase is torn down with it, and the Shop hands the reveal the crate it opened.
+	for (const id of [...(view.match(/REQUIRED_BEATS = table\.freeze\(\{([\s\S]*?)\}\)/)?.[1] ?? "").matchAll(/"(\w+)"/g)].map((m) => m[1])) {
+		if (!new RegExp(`id == "${id}"`).test(reveal)) fail("src/client/Presentation/Crate/CrateReveal.luau", `the schedule never runs the "${id}" beat (CrateRevealView.REQUIRED_BEATS)`);
+	}
+	if (!/showcase\.destroy\(\)/.test(reveal) || !/showcase\.final\(\)/.test(reveal)) {
+		fail("src/client/Presentation/Crate/CrateReveal.luau", "the identity showcase must be torn down with the reveal and reach its end state on Skip / Reduced Motion");
+	}
+	{
+		const shop = strip(read("src/client/UI/Screens/Hub/ShopV2.luau") ?? "");
+		if (!/CrateReveal\.play\([\s\S]*?crateType\s*=/.test(shop)) fail("src/client/UI/Screens/Hub/ShopV2.luau", "the Shop must pass the opened crate's type into CrateReveal.play (the reveal stands that crate)");
+		if (!/Session\.request\("store\.openCrate",\s*\{[\s\S]*?crateType\s*=[\s\S]*?monsterId\s*=/.test(shop)) fail("src/client/UI/Screens/Hub/ShopV2.luau", "store.openCrate must carry the crate type and the Monster Trunk's monster");
+	}
 	// Presentation only: no crate presentation module (nor the catalog) reaches the roll, the odds or
 	// the server's opening; the reveal plays an answer the server already saved.
 	const catalogRel = "src/shared/UX/CrateTypes.luau";
