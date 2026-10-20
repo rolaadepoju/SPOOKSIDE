@@ -25,7 +25,8 @@
 //  14. One sound path: only Presentation/Audio/AudioPlayer makes Sounds; cue ids live in the registry.
 //  15. Purchase prompts only in the purchase flows (ShopPurchase, CoinShopPanel), ids only from Economy/ProductIds, never a grant from the prompt result.
 //  17. The Curiosity Shop v2: gating, ONE price with the official Robux glyph, computed honest labels and no discount copy, the centralised TEMP greybox, no per-frame work, the Blender manifest against the kit contract.
-//  18. The crate reveal: centralised TEMP greybox, no per-frame work, full teardown, manifest vs kit contract.
+//  18. The crate reveal: centralised TEMP greybox, no per-frame work, full teardown, manifest vs kit contract,
+//      the crate family's manifest vs UX/CrateTypes, presentation never reaching the roll.
 //  16. "Beginner" is internal terminology only: no user-visible string says Beginner/Rookie/Newbie.
 //  19. No pay-to-win: gameplay, rank, Mastery and matchmaking modules never read a purchase source.
 //  20. The INACTIVE CONTRACT: hidden, covered or closing UI takes no input (one Controls.onActivated,
@@ -771,13 +772,22 @@ for (const name of DENSE) {
 	if (keptTemp !== 1 || !/part:SetAttribute\(CrateTempKit\.TEMP_ATTRIBUTE, CrateTempKit\.TEMP_VALUE\)/.test(tempKit) || !/TEMP_VALUE\s*=\s*"crateGreybox"/.test(tempKit)) {
 		fail(tempKitRel, "every greybox part must come from one constructor that marks TempArt = crateGreybox");
 	}
-	if (!/CrateTempKit\.load\(\)/.test(stage)) fail("src/client/Presentation/Crate/CrateStage.luau", "the stage must take its trunk from CrateTempKit.load (the authored kit, else the TEMP greybox)");
+	if (!/CrateTempKit\.load\(/.test(stage)) fail("src/client/Presentation/Crate/CrateStage.luau", "the stage must take its trunk from CrateTempKit.load (the authored kit, else the TEMP greybox)");
 	if (!/viewport:Destroy\(\)/.test(stage) || !/function stage\.destroy/.test(stage)) fail("src/client/Presentation/Crate/CrateStage.luau", "the stage must tear down fully");
 	if (!/Kit\.closeModal\(/.test(reveal) || !/\.Destroying:Connect/.test(reveal) || !/AncestryChanged/.test(reveal) || !/stage\.destroy\(\)/.test(reveal)) {
 		fail("src/client/Presentation/Crate/CrateReveal.luau", "the reveal must tear down fully (closeModal, Destroying, AncestryChanged, stage.destroy)");
 	}
 	const owners = [...files.filter((f) => /Kit\.screen\(\s*"SpooksideCrate"/.test(f.source)).map((f) => f.rel), ...crateFiles.filter((f) => /Kit\.screen\(/.test(f.code)).map((f) => f.rel)];
 	if (new Set(owners).size > 1 || crateFiles.filter((f) => /Kit\.screen\(/.test(f.code)).length > 1) fail("src/client/Presentation/Crate", "more than one module creates a crate ScreenGui");
+	// Presentation only: no crate presentation module (nor the catalog) reaches the roll, the odds or
+	// the server's opening; the reveal plays an answer the server already saved.
+	const catalogRel = "src/shared/UX/CrateTypes.luau";
+	const catalog = read(catalogRel) ?? "";
+	for (const { rel, code } of [...crateFiles, { rel: catalogRel, code: strip(catalog) }]) {
+		if (/Meta[.:"'\w(]*Crate\b|Crate\.roll|Crate\.odds|Session\.request\(\s*"store\.openCrate"/.test(code)) {
+			fail(rel, "crate presentation reaches the roll, the odds or store.openCrate (presentation only)");
+		}
+	}
 	if (controller && (!/IsStudio\(\)/.test(controller) || !/SS_ReplayCrate/.test(controller))) {
 		fail("src/client/Controllers/CrateController.luau", "the dev replay must be Studio-only (RunService:IsStudio) and use SS_ReplayCrate");
 	}
@@ -809,6 +819,54 @@ for (const name of DENSE) {
 			}
 		} catch (error) {
 			fail("assets/crate/crate_kit.json", "is not valid JSON: " + error.message);
+		}
+	}
+	// The crate family (tools/blender/crate/crate_family.py) against the catalog (UX/CrateTypes):
+	// every crate the catalog names (other than the wardrobe trunk) has a PASSing piece with the same
+	// part names, anchor values, lid angle and latch numbers, under its triangle budget.
+	const familyPath = join(root, "assets", "crate", "crate_family.json");
+	if (!existsSync(familyPath)) {
+		fail("assets/crate/crate_family.json", "the crate family manifest is missing (tools/blender/crate/crate_family.py writes it)");
+	} else if (!catalog) {
+		fail(catalogRel, "the crate family catalog is missing");
+	} else {
+		try {
+			const family = JSON.parse(readFileSync(familyPath, "utf8"));
+			if (family.result !== "PASS") fail("assets/crate/crate_family.json", "the family build did not PASS: " + JSON.stringify(family.problems));
+			const blocks = [...catalog.matchAll(/\n\t(\w+) = \{\n\t\tid = "(\w+)",([\s\S]*?)\n\t\},/g)];
+			let checked = 0;
+			for (const [, key, id, body] of blocks) {
+				if (key !== id) fail(catalogRel, `crate ${key} says its id is ${id}`);
+				const pieceName = body.match(/piece = "(CRATE_\w+)"/)?.[1];
+				const familyPrefix = body.match(/parts = family\("(CRATE_\w+)"\)/)?.[1];
+				if (!familyPrefix) continue; // the wardrobe trunk is checked against crate_kit.json above
+				checked += 1;
+				const piece = family.pieces?.[pieceName];
+				if (!piece) {
+					fail("assets/crate/crate_family.json", `missing the ${pieceName} piece (UX/CrateTypes ${id})`);
+					continue;
+				}
+				if ((piece.triangles ?? 1e9) > (family.budgetPerCrate ?? 0)) fail("assets/crate/crate_family.json", `${pieceName} is over its triangle budget`);
+				const want = { body: familyPrefix, lid: familyPrefix + "_Lid", latch: familyPrefix + "_Latch", glow: familyPrefix + "_Glow", seamGlow: familyPrefix + "_SeamGlow" };
+				for (const [role, name] of Object.entries(want)) {
+					if (piece.partNames?.[role] !== name || !piece.parts?.[name]) fail("assets/crate/crate_family.json", `${pieceName} has no ${role} part ${name}`);
+				}
+				for (const m of body.matchAll(/(\w+) = v\(([-\d.]+),\s*([-\d.]+),\s*([-\d.]+)\)/g)) {
+					const got = piece.anchors?.[m[1]];
+					const wantAt = [Number(m[2]), Number(m[3]), Number(m[4])];
+					if (!got || got.some((c, i) => Math.abs(c - wantAt[i]) > 0.011)) fail("assets/crate/crate_family.json", `${pieceName} anchor ${m[1]} is ${JSON.stringify(got)}, UX/CrateTypes says ${JSON.stringify(wantAt)}`);
+				}
+				const lidDeg = Number(body.match(/lidOpenDeg = (\d+)/)?.[1]);
+				if (piece.meta?.lidOpenDeg !== lidDeg) fail("assets/crate/crate_family.json", `${pieceName} lidOpenDeg ${piece.meta?.lidOpenDeg}, UX/CrateTypes says ${lidDeg}`);
+				const latch = body.match(/latch = \{ style = "(\w+)"(?:, (degrees|studs) = ([-\d.]+))? \}/);
+				const meta = piece.meta?.latch ?? {};
+				if (!latch || meta.style !== latch[1] || (latch[2] && Math.abs((meta[latch[2]] ?? 1e9) - Number(latch[3])) > 1e-6)) {
+					fail("assets/crate/crate_family.json", `${pieceName} latch ${JSON.stringify(meta)} differs from UX/CrateTypes`);
+				}
+			}
+			if (checked !== 4) fail(catalogRel, `expected the four family crates, found ${checked}`);
+		} catch (error) {
+			fail("assets/crate/crate_family.json", "is not valid JSON: " + error.message);
 		}
 	}
 }

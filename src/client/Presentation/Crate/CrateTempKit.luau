@@ -11,6 +11,11 @@
 -- lock's staple bar, the seal's centre), so the stage animates either with `PivotTo`. The anchors are
 -- plain vectors (CrateRevealView.KIT_ANCHOR_POS), the same numbers as the manifest's.
 --
+-- The crate family (UX/CrateTypes): `load(crateType)` takes that crate's own Model
+-- (ReplicatedStorage.CrateKit.CRATE_Curio, _Monster, _Parcel, _Seasonal; tools/blender/crate/
+-- crate_family.py) when it is imported and complete. Until then the wardrobe trunk stands in (once
+-- warned), and the returned `crate` says which crate the stage is really showing.
+--
 -- The room around the trunk, the item card that rises out of it and the dust are TEMP too (the room
 -- and the card have no Blender art yet; the real item's own preview replaces the card through the
 -- `itemPreview` option of CrateReveal.play).
@@ -19,6 +24,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CrateRevealView = require(Shared:WaitForChild("UX"):WaitForChild("CrateRevealView"))
+local CrateTypes = require(Shared:WaitForChild("UX"):WaitForChild("CrateTypes"))
 
 local CrateTempKit = {}
 
@@ -27,8 +33,9 @@ CrateTempKit.TEMP_VALUE = "crateGreybox"
 
 export type Kit = {
 	temp: boolean,
-	trunk: Model, -- children named by CrateRevealView.KIT_PARTS
+	trunk: Model, -- children named by crate.parts
 	anchors: { [string]: Vector3 },
+	crate: CrateTypes.CrateType, -- the crate this kit really is (the wardrobe trunk when it stood in)
 }
 
 local warned: { [string]: boolean } = {}
@@ -533,60 +540,74 @@ local function greybox(): Kit
 	buildLock(trunk)
 	buildSeal(trunk)
 	buildLights(trunk)
+	local crate = CrateTypes.get(CrateTypes.DEFAULT)
 	local anchors: { [string]: Vector3 } = {}
-	for name, pos in CrateRevealView.KIT_ANCHOR_POS do
+	for name, pos in crate.anchors do
 		anchors[name] = vec(pos)
 	end
-	return { temp = true, trunk = trunk, anchors = anchors }
+	return { temp = true, trunk = trunk, anchors = anchors, crate = crate }
 end
 
 -- The imported kit ------------------------------------------------------------------------------
 
--- Parts the stage cannot play without; the rest (candles, flames, seam glow) are dressing.
-local REQUIRED = { "body", "lid", "lock", "sealL", "sealR", "glow" }
-
-local function realKit(): Kit?
+-- The crate's imported Model, when CrateKit has it with every part the stage cannot play without
+-- (crate.required; the rest, such as candles, flames and the seam glow, are dressing).
+local function realKit(crate: CrateTypes.CrateType): Kit?
 	local folder = ReplicatedStorage:FindFirstChild(CrateRevealView.KIT_FOLDER)
-	local found = folder and folder:FindFirstChild(CrateRevealView.KIT_PIECE)
+	local found = folder and folder:FindFirstChild(crate.piece)
 	if not (found and found:IsA("Model")) then
 		return nil
 	end
-	for _, key in REQUIRED do
-		local name = CrateRevealView.KIT_PARTS[key]
+	for _, key in crate.required do
+		local name = crate.parts[key]
 		if not found:FindFirstChild(name) then
 			warnOnce(
 				"part:" .. name,
-				"CrateKit.CRATE_Trunk has no " .. name .. ": the TEMP greybox stays"
+				"CrateKit." .. crate.piece .. " has no " .. name .. ": it cannot be played"
 			)
 			return nil
 		end
 	end
 	local anchors: { [string]: Vector3 } = {}
-	for name, pos in CrateRevealView.KIT_ANCHOR_POS do
+	for name, pos in crate.anchors do
 		anchors[name] = vec(pos)
 	end
-	return { temp = false, trunk = found:Clone(), anchors = anchors }
+	return { temp = false, trunk = found:Clone(), anchors = anchors, crate = crate }
 end
 
--- The kit the reveal uses: the authored one, or the TEMP greybox. Never nil, never an error.
-function CrateTempKit.load(): Kit
-	local ok, kit = pcall(realKit)
-	if ok and kit then
+local function tryReal(crate: CrateTypes.CrateType): Kit?
+	local ok, kit = pcall(realKit, crate)
+	if ok then
 		return kit
 	end
-	if not ok then
-		warnOnce(
-			"load",
-			"the imported CrateKit failed to load (" .. tostring(kit) .. "): the TEMP greybox stays"
-		)
-	end
-	return greybox()
+	warnOnce(
+		"load:" .. crate.id,
+		"the imported CrateKit." .. crate.piece .. " failed to load (" .. tostring(kit) .. ")"
+	)
+	return nil
 end
 
--- Whether the imported kit is present and complete in this place (the greybox otherwise).
-function CrateTempKit.authored(): boolean
-	local ok, kit = pcall(realKit)
-	if ok and kit then
+-- The kit the reveal uses for `crateType` (UX/CrateTypes; nil is the wardrobe trunk): that crate's
+-- authored Model, else the authored wardrobe trunk, else the TEMP greybox. Never nil, never an error.
+function CrateTempKit.load(crateType: string?): Kit
+	local crate = CrateTypes.get(crateType)
+	if crate.id ~= CrateTypes.DEFAULT then
+		local kit = tryReal(crate)
+		if kit then
+			return kit
+		end
+		warnOnce(
+			"type:" .. crate.id,
+			"CrateKit has no complete " .. crate.piece .. " yet: the wardrobe trunk stands in"
+		)
+	end
+	return tryReal(CrateTypes.get(CrateTypes.DEFAULT)) or greybox()
+end
+
+-- Whether `crateType`'s own imported Model is present and complete in this place.
+function CrateTempKit.authored(crateType: string?): boolean
+	local kit = tryReal(CrateTypes.get(crateType))
+	if kit then
 		kit.trunk:Destroy()
 		return true
 	end

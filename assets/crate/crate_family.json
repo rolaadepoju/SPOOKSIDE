@@ -1,0 +1,750 @@
+{
+  "asset": "CRATE_Family",
+  "version": 1,
+  "role": "The crate family: four reveal props, each with its own body, hinged lid and latch (docs/design/CRATE_FAMILY.md)",
+  "design": "docs/design/CRATE_FAMILY.md",
+  "catalog": "src/shared/UX/CrateTypes.luau",
+  "builder": "tools/blender/crate/crate_family.py",
+  "source": "art/blender/crate/CrateFamily.blend",
+  "uploaded": false,
+  "meshIds": null,
+  "material": "M_CS_Kit2: the imported CS_KitAtlas2 SurfaceAppearance (EmissiveTint 255/136/36) on body, lid and latch; the _Glow and _SeamGlow parts stay material-free and are tinted Neon by the code. Nothing new to upload but the meshes.",
+  "axes": "Roblox model space from the piece pivot: X, Y up, Z; the front (the camera side) is -Z. Import each FBX with 'Set Pivot to Scene Origin' and keep every MeshPart name; each sub-part's mesh origin is its swing pivot (originFromPivot). Blender (x, y, z) maps to Roblox (-x, z, y).",
+  "conventions": {
+    "pivot": "the middle of the body's footprint on the floor",
+    "lid": "rotate about the part's own local X by +meta.lidOpenDeg to open it from closed",
+    "latch": "pivot on its named LatchPivot anchor; meta.latch says how it lets go (turn | slide | peel | swing)",
+    "glow": "a flat plate under the rim; the code tints it Neon amber and fades its Transparency",
+    "noStarDecals": "no sparkle-star decals anywhere; glow comes from the Neon plate and lights"
+  },
+  "pieces": {
+    "CRATE_Curio": {
+      "key": "curio",
+      "title": "THE CURIO TRUNK",
+      "role": "a collector's chest: teal panels in dark posts, gold brackets, three drawers, a catalogue label and a pinned moth card, a stepped lid with a handle on back hinges, a brass turn-button latch, turned bun feet",
+      "fbx": "art/blender/crate/export/CRATE_Curio.fbx",
+      "kitFolder": "ReplicatedStorage.CrateKit.CRATE_Curio (a Model holding the five MeshParts by these names)",
+      "partNames": {
+        "body": "CRATE_Curio",
+        "lid": "CRATE_Curio_Lid",
+        "latch": "CRATE_Curio_Latch",
+        "glow": "CRATE_Curio_Glow",
+        "seamGlow": "CRATE_Curio_SeamGlow"
+      },
+      "triangles": 2666,
+      "budget": 3200,
+      "parts": {
+        "CRATE_Curio": {
+          "role": "body",
+          "triangles": 1852,
+          "budget": 2100,
+          "sizeStuds": [
+            6.62,
+            3.09,
+            4.2
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.018,
+            1.533,
+            -0.076
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Curio_Lid": {
+          "role": "lid",
+          "triangles": 654,
+          "budget": 1000,
+          "sizeStuds": [
+            6.62,
+            1.25,
+            4.17
+          ],
+          "originFromPivot": [
+            -0.0,
+            3.05,
+            1.94
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.018,
+            0.506,
+            -1.917
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Curio_Latch": {
+          "role": "latch",
+          "triangles": 112,
+          "budget": 320,
+          "sizeStuds": [
+            0.42,
+            1.08,
+            0.21
+          ],
+          "originFromPivot": [
+            -0.0,
+            2.73,
+            -2.1
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.32,
+            -0.055
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Curio_Glow": {
+          "role": "glow",
+          "triangles": 12,
+          "budget": 60,
+          "sizeStuds": [
+            5.5,
+            0.02,
+            2.9
+          ],
+          "originFromPivot": [
+            -0.0,
+            2.75,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "none (plain part, the code tints it)",
+          "problems": []
+        },
+        "CRATE_Curio_SeamGlow": {
+          "role": "seamGlow",
+          "triangles": 36,
+          "budget": 160,
+          "sizeStuds": [
+            6.46,
+            0.06,
+            3.58
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            3.06,
+            -0.14
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "none (plain part, the code tints it)",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "ItemAnchor": [
+          -0.0,
+          5.25,
+          -0.3
+        ],
+        "GlowCentre": [
+          -0.0,
+          2.75,
+          0.0
+        ],
+        "LidHinge": [
+          -0.0,
+          3.05,
+          1.94
+        ],
+        "LatchPivot": [
+          -0.0,
+          2.73,
+          -2.1
+        ],
+        "FloorFront": [
+          -0.0,
+          0.0,
+          -3.3
+        ]
+      },
+      "meta": {
+        "lidOpenDeg": 100,
+        "lidAxis": "rotate the lid about its own local X by +lidOpenDeg (Roblox) to open it; 0 is closed",
+        "latch": {
+          "style": "turn",
+          "axis": "z",
+          "degrees": 90,
+          "note": "turn the latch about its own local Z (Roblox, the forward axis) by +degrees: the bar lies flat under the lid edge"
+        }
+      }
+    },
+    "CRATE_Monster": {
+      "key": "monster",
+      "title": "THE MONSTER TRUNK",
+      "role": "a hungry flared trunk: violet planks in heavy iron, bone studs, claw feet, a humped lid with fangs, lamp eyes and curled horns, a lower jaw of teeth on the rim, a red mouth lining with a tongue cushion, an iron sliding bolt",
+      "fbx": "art/blender/crate/export/CRATE_Monster.fbx",
+      "kitFolder": "ReplicatedStorage.CrateKit.CRATE_Monster (a Model holding the five MeshParts by these names)",
+      "partNames": {
+        "body": "CRATE_Monster",
+        "lid": "CRATE_Monster_Lid",
+        "latch": "CRATE_Monster_Latch",
+        "glow": "CRATE_Monster_Glow",
+        "seamGlow": "CRATE_Monster_SeamGlow"
+      },
+      "triangles": 2312,
+      "budget": 3200,
+      "parts": {
+        "CRATE_Monster": {
+          "role": "body",
+          "triangles": 1368,
+          "budget": 2100,
+          "sizeStuds": [
+            7.41,
+            3.65,
+            5.66
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            0.012,
+            1.788,
+            -0.049
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Monster_Lid": {
+          "role": "lid",
+          "triangles": 772,
+          "budget": 1000,
+          "sizeStuds": [
+            7.17,
+            2.42,
+            5.42
+          ],
+          "originFromPivot": [
+            -0.0,
+            3.22,
+            2.261
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.012,
+            0.441,
+            -2.425
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Monster_Latch": {
+          "role": "latch",
+          "triangles": 124,
+          "budget": 320,
+          "sizeStuds": [
+            2.55,
+            0.59,
+            0.38
+          ],
+          "originFromPivot": [
+            -0.35,
+            2.92,
+            -2.621
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.335,
+            0.095,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Monster_Glow": {
+          "role": "glow",
+          "triangles": 12,
+          "budget": 60,
+          "sizeStuds": [
+            5.7,
+            0.02,
+            3.3
+          ],
+          "originFromPivot": [
+            -0.0,
+            2.88,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "none (plain part, the code tints it)",
+          "problems": []
+        },
+        "CRATE_Monster_SeamGlow": {
+          "role": "seamGlow",
+          "triangles": 36,
+          "budget": 160,
+          "sizeStuds": [
+            7.15,
+            0.06,
+            4.2
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            3.23,
+            -0.15
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "none (plain part, the code tints it)",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "ItemAnchor": [
+          -0.0,
+          5.42,
+          -0.3
+        ],
+        "GlowCentre": [
+          -0.0,
+          2.88,
+          0.0
+        ],
+        "LidHinge": [
+          -0.0,
+          3.22,
+          2.261
+        ],
+        "LatchPivot": [
+          -0.35,
+          2.92,
+          -2.621
+        ],
+        "FloorFront": [
+          -0.0,
+          0.0,
+          -3.6
+        ]
+      },
+      "meta": {
+        "lidOpenDeg": 118,
+        "lidAxis": "rotate the lid about its own local X by +lidOpenDeg (Roblox) to open it; 0 is closed",
+        "latch": {
+          "style": "slide",
+          "axis": "x",
+          "studs": -1.45,
+          "note": "move the latch along its own local X (Roblox) by `studs`: the bolt leaves the lid's loop and stays in the body's keepers"
+        }
+      }
+    },
+    "CRATE_Parcel": {
+      "key": "parcel",
+      "title": "THE PAPER & INK PARCEL",
+      "role": "a kraft-paper box: folded wrapping ends, twine round it and crossed on the lid with a bow, a shipping label with ruled ink, postmarks and a stamp, a quill under the twine, tissue inside, a box lid on a paper-tape hinge, a wax-sealed band over the seam",
+      "fbx": "art/blender/crate/export/CRATE_Parcel.fbx",
+      "kitFolder": "ReplicatedStorage.CrateKit.CRATE_Parcel (a Model holding the five MeshParts by these names)",
+      "partNames": {
+        "body": "CRATE_Parcel",
+        "lid": "CRATE_Parcel_Lid",
+        "latch": "CRATE_Parcel_Latch",
+        "glow": "CRATE_Parcel_Glow",
+        "seamGlow": "CRATE_Parcel_SeamGlow"
+      },
+      "triangles": 1526,
+      "budget": 3200,
+      "parts": {
+        "CRATE_Parcel": {
+          "role": "body",
+          "triangles": 730,
+          "budget": 2100,
+          "sizeStuds": [
+            6.18,
+            2.81,
+            4.22
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            0.017,
+            1.397,
+            -0.012
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Parcel_Lid": {
+          "role": "lid",
+          "triangles": 564,
+          "budget": 1000,
+          "sizeStuds": [
+            6.32,
+            0.8,
+            4.36
+          ],
+          "originFromPivot": [
+            -0.0,
+            2.9,
+            2.14
+          ],
+          "boundsCentreFromPartOrigin": [
+            0.024,
+            -0.179,
+            -2.144
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Parcel_Latch": {
+          "role": "latch",
+          "triangles": 184,
+          "budget": 320,
+          "sizeStuds": [
+            0.8,
+            1.32,
+            0.56
+          ],
+          "originFromPivot": [
+            -0.0,
+            2.9,
+            -2.17
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            -0.637,
+            0.111
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Parcel_Glow": {
+          "role": "glow",
+          "triangles": 12,
+          "budget": 60,
+          "sizeStuds": [
+            5.4,
+            0.02,
+            3.4
+          ],
+          "originFromPivot": [
+            -0.0,
+            2.3,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "none (plain part, the code tints it)",
+          "problems": []
+        },
+        "CRATE_Parcel_SeamGlow": {
+          "role": "seamGlow",
+          "triangles": 36,
+          "budget": 160,
+          "sizeStuds": [
+            6.42,
+            0.06,
+            4.26
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            2.32,
+            -0.08
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "none (plain part, the code tints it)",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "ItemAnchor": [
+          -0.0,
+          4.9,
+          -0.3
+        ],
+        "GlowCentre": [
+          -0.0,
+          2.3,
+          0.0
+        ],
+        "LidHinge": [
+          -0.0,
+          2.9,
+          2.14
+        ],
+        "LatchPivot": [
+          -0.0,
+          2.9,
+          -2.17
+        ],
+        "FloorFront": [
+          -0.0,
+          0.0,
+          -3.4
+        ]
+      },
+      "meta": {
+        "lidOpenDeg": 96,
+        "lidAxis": "rotate the lid about its own local X by +lidOpenDeg (Roblox) to open it; 0 is closed",
+        "latch": {
+          "style": "peel",
+          "axis": "x",
+          "degrees": 118,
+          "note": "turn the latch about its own local X (Roblox) by +degrees (its bottom lifts toward the camera), then let it fall to the floor"
+        }
+      }
+    },
+    "CRATE_Seasonal": {
+      "key": "seasonal",
+      "title": "THE SEASONAL PARCEL",
+      "role": "a ribbed pumpkin hatbox on gourd feet: a leaf band with amber and plum leaves and a ribbon bow, a drum lid with a stem handle, tendril and leaf on back hinges, a bronze crescent hook latch",
+      "fbx": "art/blender/crate/export/CRATE_Seasonal.fbx",
+      "kitFolder": "ReplicatedStorage.CrateKit.CRATE_Seasonal (a Model holding the five MeshParts by these names)",
+      "partNames": {
+        "body": "CRATE_Seasonal",
+        "lid": "CRATE_Seasonal_Lid",
+        "latch": "CRATE_Seasonal_Latch",
+        "glow": "CRATE_Seasonal_Glow",
+        "seamGlow": "CRATE_Seasonal_SeamGlow"
+      },
+      "triangles": 1816,
+      "budget": 3200,
+      "parts": {
+        "CRATE_Seasonal": {
+          "role": "body",
+          "triangles": 828,
+          "budget": 2100,
+          "sizeStuds": [
+            5.41,
+            2.79,
+            5.59
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.021,
+            1.352,
+            -0.085
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Seasonal_Lid": {
+          "role": "lid",
+          "triangles": 640,
+          "budget": 1000,
+          "sizeStuds": [
+            5.42,
+            1.11,
+            5.71
+          ],
+          "originFromPivot": [
+            -0.0,
+            2.86,
+            2.69
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.012,
+            0.277,
+            -2.716
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Seasonal_Latch": {
+          "role": "latch",
+          "triangles": 176,
+          "budget": 320,
+          "sizeStuds": [
+            0.29,
+            0.8,
+            0.24
+          ],
+          "originFromPivot": [
+            -0.0,
+            2.29,
+            -2.79
+          ],
+          "boundsCentreFromPartOrigin": [
+            0.029,
+            0.238,
+            -0.02
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "CS_KitAtlas2",
+          "problems": []
+        },
+        "CRATE_Seasonal_Glow": {
+          "role": "glow",
+          "triangles": 44,
+          "budget": 60,
+          "sizeStuds": [
+            4.3,
+            0.02,
+            4.3
+          ],
+          "originFromPivot": [
+            -0.0,
+            2.39,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "none (plain part, the code tints it)",
+          "problems": []
+        },
+        "CRATE_Seasonal_SeamGlow": {
+          "role": "seamGlow",
+          "triangles": 128,
+          "budget": 160,
+          "sizeStuds": [
+            5.44,
+            0.06,
+            5.44
+          ],
+          "originFromPivot": [
+            -0.0,
+            0.0,
+            0.0
+          ],
+          "boundsCentreFromPartOrigin": [
+            -0.0,
+            2.61,
+            0.0
+          ],
+          "nonManifoldEdges": 0,
+          "exposedInwardIslands": 0,
+          "atlas": "none (plain part, the code tints it)",
+          "problems": []
+        }
+      },
+      "anchors": {
+        "ItemAnchor": [
+          -0.0,
+          4.91,
+          -0.3
+        ],
+        "GlowCentre": [
+          -0.0,
+          2.39,
+          0.0
+        ],
+        "LidHinge": [
+          -0.0,
+          2.86,
+          2.69
+        ],
+        "LatchPivot": [
+          -0.0,
+          2.29,
+          -2.79
+        ],
+        "FloorFront": [
+          -0.0,
+          0.0,
+          -3.95
+        ]
+      },
+      "meta": {
+        "lidOpenDeg": 104,
+        "lidAxis": "rotate the lid about its own local X by +lidOpenDeg (Roblox) to open it; 0 is closed",
+        "latch": {
+          "style": "swing",
+          "axis": "x",
+          "degrees": -150,
+          "note": "turn the latch about its own local X (Roblox) by `degrees`: the hook swings out toward the camera and hangs down"
+        }
+      }
+    }
+  },
+  "renders": [
+    "docs/art/crate/family/curio_closed_hero.png",
+    "docs/art/crate/family/curio_closed_34.png",
+    "docs/art/crate/family/curio_open_34.png",
+    "docs/art/crate/family/curio_open_reveal.png",
+    "docs/art/crate/family/monster_closed_hero.png",
+    "docs/art/crate/family/monster_closed_34.png",
+    "docs/art/crate/family/monster_open_34.png",
+    "docs/art/crate/family/monster_open_reveal.png",
+    "docs/art/crate/family/parcel_closed_hero.png",
+    "docs/art/crate/family/parcel_closed_34.png",
+    "docs/art/crate/family/parcel_open_34.png",
+    "docs/art/crate/family/parcel_open_reveal.png",
+    "docs/art/crate/family/seasonal_closed_hero.png",
+    "docs/art/crate/family/seasonal_closed_34.png",
+    "docs/art/crate/family/seasonal_open_34.png",
+    "docs/art/crate/family/seasonal_open_reveal.png",
+    "docs/art/crate/family/family_lineup.png"
+  ],
+  "triangleSummary": {
+    "CRATE_Curio": 2666,
+    "CRATE_Monster": 2312,
+    "CRATE_Parcel": 1526,
+    "CRATE_Seasonal": 1816
+  },
+  "budgetPerCrate": 3200,
+  "problems": [],
+  "result": "PASS"
+}

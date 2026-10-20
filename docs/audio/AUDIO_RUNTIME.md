@@ -67,6 +67,10 @@ Remaps where the old source was never approved, and why:
 | `Tutorial_Bell` | nearest SPK_AMB_Hub_DistantBell | SPK_MAP_CS_LanternIgnite (group now SFX) | the beat is "the lane's lanterns wake, one by one": literally the lantern ignite |
 | `Tutorial_FinalBell` / `_Reward` / `_PumpkinReveal` | nearest | BellToll / Reward_Unlock / Pumpkin_Appear | the same beats as the Keep map and the reward claim |
 | `Fuse_Stage3` | SPK_KEEP_LitFuse_Stage3 (TEMP) | SPK_KEEP_LitFuse_Stage2 at 1.12x speed, +2 dB | silence at the most urgent stage would read as the fuse going out; **verify by ear** |
+| `Crate_Curio_Turn` / `_Lid` | new (2026-10-19, crate family) | SPK_UI_Crate_Latch 1.20-1.26x / SPK_UI_Crate_LidOpen 1.08-1.12x | the curio trunk's light brass turn-button and stepped lid (`UX/CrateTypes`); **verify by ear** |
+| `Crate_Monster_Bolt` / `_Lid` | new | SPK_UI_Crate_Latch 0.78-0.82x / SPK_UI_Crate_LidOpen 0.80-0.84x | the monster trunk's heavy iron bolt and fanged lid; **verify by ear** |
+| `Crate_Parcel_Peel` / `_Lid` | new | SPK_UI_Open_Panel 0.84-0.88x / SPK_UI_Close_Panel 0.72-0.76x (group UI) | the parcel's sealed paper band and its light box lid; **verify by ear** |
+| `Crate_Seasonal_Hook` / `_Lid` | new | SPK_UI_Crate_Latch 1.34-1.40x / SPK_UI_Crate_LidOpen 1.16-1.20x | the hatbox's small bronze hook and drum lid; **verify by ear**. All eight wait for their own masters (`tools/music/sfx.mjs`) |
 
 Left silent (no approved sound honestly fits; `pending` names what each waits for): `Pumpkin_Impact`, `Hit_Heavy` (Impact_Light / Impact_Heavy are TEMP), `Match_Top3` (Top3 stings are TEMP; the monsters' ResultPose sounds carry the podium), `Map_CS_IntroSting`, `Map_CS_OutroSting`, `Map_CS_Ambience` (TEMP sting and bed), `Yard_DoorWake`, `Yard_DoorOpen`, `Yard_GateOpen`, `Tutorial_Knock`, `Tutorial_DoorOpen`, `Tutorial_DashGate`, `Tutorial_GateOpen` (no door, knock or gate master), `Tutorial_Arrival` (no music), `Tutorial_LitFuseLesson` and `Tutorial_MonsterPreview` (the pumpkin's fuse loop and the display monster's ability cue already sound there).
 

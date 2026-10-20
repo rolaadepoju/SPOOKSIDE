@@ -11,6 +11,10 @@
 --              label, the disclosure lines, EQUIP / CLOSE, the kit contract.
 --   Stage      Presentation/Crate/CrateStage: the room, in a ViewportFrame (the Blender CrateKit when
 --              it is imported, the TEMP greybox from CrateTempKit until then).
+--   Crates     UX/CrateTypes: `input.crateType` picks the crate on the stage (the wardrobe trunk by
+--              default, the curio and monster trunks, the paper & ink and seasonal parcels): its
+--              header, its latch and lid cues, its hinge and latch curves and the item's archetype.
+--              Presentation only: the item, its label and the disclosure are the same for every crate.
 --   This file  the overlay (name in house type, the label, the disclosure, the OWNED stamp, EQUIP and
 --              CLOSE, SKIP), the schedule that runs the beats, input, teardown.
 --
@@ -36,6 +40,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CrateRevealView = require(Shared:WaitForChild("UX"):WaitForChild("CrateRevealView"))
+local CrateTypes = require(Shared:WaitForChild("UX"):WaitForChild("CrateTypes"))
 local SliceViews = require(Shared:WaitForChild("UX"):WaitForChild("SliceViews"))
 local Presentation = script.Parent.Parent
 local AudioPlayer = require(Presentation:WaitForChild("Audio"):WaitForChild("AudioPlayer"))
@@ -168,7 +173,11 @@ function CrateReveal.play(parent: Instance?, input: CrateRevealView.Input, opts:
 		compact = compact,
 		zIndex = 2,
 		itemPreview = options.itemPreview,
+		crateType = input.crateType,
+		itemKind = if input.item then input.item.kind else nil,
 	})
+	-- The crate really on the stage (its own model, or the wardrobe trunk standing in for it).
+	local crate = CrateTypes.get(if stage then stage.crateType else input.crateType)
 
 	local function shade(name: string, anchorY: number)
 		local band = Instance.new("Frame")
@@ -212,7 +221,7 @@ function CrateReveal.play(parent: Instance?, input: CrateRevealView.Input, opts:
 	-- The header: where the player is (a small kicker top-left).
 	local header = Type.label({
 		parent = root,
-		text = CrateRevealView.TITLE,
+		text = crate.title,
 		role = Theme.type.kicker,
 		color = Theme.text.onNightSecondary,
 		box = UDim2.fromOffset(520, 34),
@@ -488,7 +497,7 @@ function CrateReveal.play(parent: Instance?, input: CrateRevealView.Input, opts:
 	end
 
 	local function schedule()
-		local beats = CrateRevealView.timeline(mode)
+		local beats = CrateTypes.timeline(crate, mode)
 		local stageNow = stage
 		for _, beat in beats do
 			local id = beat.id
@@ -519,7 +528,7 @@ function CrateReveal.play(parent: Instance?, input: CrateRevealView.Input, opts:
 				at(beat.at + 0.3, function()
 					cue(beat.cue)
 					if stageNow then
-						stageNow.dropLock(beat.seconds)
+						stageNow.releaseLatch(beat.seconds)
 					end
 				end)
 			elseif id == "lidHeave" and mode == "full" then
