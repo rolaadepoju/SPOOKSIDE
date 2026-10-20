@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local UX = Shared:WaitForChild("UX")
+local NativePrompts = require(UX:WaitForChild("NativePrompts"))
 local PassBookView = require(UX:WaitForChild("PassBookView"))
 local RetentionView = require(UX:WaitForChild("RetentionView"))
 
@@ -22,6 +23,8 @@ local Controls = require(Ink.Controls)
 local Pieces = require(Ink.Pieces)
 local Type = require(Ink.Type)
 local Icons = require(Ink.Icons)
+local NativePromptController =
+	require(UI.Parent:WaitForChild("Controllers"):WaitForChild("NativePromptController"))
 
 local RetentionPanel = {}
 
@@ -145,6 +148,104 @@ local function passDoor(
 	return button.button
 end
 
+-- One quiet paper slip that offers a Roblox-native prompt (notifications). Same shape as the pass
+-- door; the prompt is Roblox's own UI. Returns the button.
+local function promptDoor(
+	parent: Instance,
+	title: string,
+	line: string,
+	buttonText: string,
+	order: number,
+	onClick: () -> ()
+): GuiObject
+	local shape = Shapes.new({
+		kind = "slip",
+		material = "paperRaised",
+		parent = parent,
+		size = UDim2.new(1, -8, 0, ROW_HEIGHT),
+		name = "NotifyDoor",
+		plate = "s",
+		padding = 10,
+		order = order,
+	})
+	local icon = Icons.new("bell", 30, shape.content, Theme.text.onPaper)
+	icon.AnchorPoint = Vector2.new(0, 0.5)
+	icon.Position = UDim2.fromScale(0, 0.5)
+	local text = Instance.new("Frame")
+	text.Name = "Text"
+	text.BackgroundTransparency = 1
+	text.Position = UDim2.fromOffset(42, 0)
+	text.Size = UDim2.new(1, -(42 + ACTION_WIDTH + 8), 1, 0)
+	text.Parent = shape.content
+	Pieces.list(text, 2, false)
+	Type.label({
+		parent = text,
+		text = title,
+		role = Theme.type.compact,
+		color = Theme.text.onPaper,
+		scaled = true,
+		order = 1,
+	})
+	Type.label({
+		parent = text,
+		text = line,
+		role = Theme.type.caption,
+		color = Theme.text.onPaperSecondary,
+		order = 2,
+	})
+	local button = Controls.button({
+		parent = shape.content,
+		text = buttonText,
+		style = "paper",
+		small = true,
+		size = UDim2.fromOffset(120, 42),
+		position = UDim2.fromScale(1, 0.5),
+		anchor = Vector2.new(1, 0.5),
+		name = "NotifyOptIn",
+		onClick = onClick,
+	})
+	return button.button
+end
+
+-- The Membership tiles' Roblox-native action, when it replaces CLAIM: a non-member joins the group
+-- (GroupService prompt), a player without Premium sees Roblox's Premium prompt. Nil = keep CLAIM.
+type NativeAction = { text: string, name: string, run: () -> () }
+
+local function memberAction(row: RetentionView.Row): NativeAction?
+	if row.state ~= "claim" then
+		return nil
+	end
+	if row.id == RetentionView.GROUP_ROW then
+		local action = NativePrompts.groupAction({
+			enabled = true, -- the row exists only while the Hub reports group rewards live
+			groupId = NativePromptController.groupId(),
+			member = NativePromptController.groupMember(),
+			claimed = false,
+		})
+		if action == "join" then
+			return {
+				text = "Join group",
+				name = "JoinGroup",
+				run = NativePromptController.promptJoinGroup,
+			}
+		end
+	elseif row.id == RetentionView.PREMIUM_ROW then
+		local action = NativePrompts.premiumAction({
+			enabled = true,
+			premium = NativePromptController.isPremium(),
+			claimed = false,
+		})
+		if action == "subscribe" then
+			return {
+				text = "Get Premium",
+				name = "GetPremium",
+				run = NativePromptController.promptPremium,
+			}
+		end
+	end
+	return nil
+end
+
 local function header(parent: Instance, section: RetentionView.Section, order: number)
 	local row = Instance.new("Frame")
 	row.Name = "Header_" .. section.id
@@ -240,7 +341,19 @@ local function slip(
 	action.Size = UDim2.new(0, ACTION_WIDTH, 1, 0)
 	action.Parent = content
 	Pieces.list(action, 4, false, Enum.HorizontalAlignment.Right)
-	if row.state == "claim" and row.intent then
+	local native = memberAction(row)
+	if native then
+		local button = Controls.button({
+			parent = action,
+			text = native.text,
+			style = "candle",
+			small = true,
+			size = UDim2.fromOffset(120, 42),
+			name = native.name,
+			onClick = native.run,
+		})
+		return button.button
+	elseif row.state == "claim" and row.intent then
 		local intent = row.intent :: string
 		local payload = row.payload or {}
 		local button = Controls.button({
@@ -341,6 +454,26 @@ function RetentionPanel.render(body: ScrollingFrame, state: any, hooks: Hooks): 
 			first = first or claim
 		end
 	end
+	-- Roblox's notification opt-in, offered here on the player's own press (the automatic offer
+	-- waits for a finished match; see NativePromptController). Hidden unless Roblox allows it.
+	if NativePromptController.optInVisible() then
+		promptDoor(
+			body,
+			"Get notified",
+			"Roblox can tell you when the next night begins.",
+			"Turn on",
+			nextOrder(),
+			NativePromptController.promptOptIn
+		)
+	end
+	-- What Roblox now allows (membership, opt-in) is learned off the UI thread; the book redraws
+	-- only when an answer changed something.
+	local stop = NativePromptController.onChanged(hooks.reopen)
+	body.Destroying:Connect(stop)
+	task.spawn(function()
+		NativePromptController.refreshGroup()
+		NativePromptController.refreshOptIn()
+	end)
 	if view.empty then
 		Type.label({
 			parent = body,
