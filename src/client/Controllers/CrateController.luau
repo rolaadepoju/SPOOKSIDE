@@ -8,6 +8,11 @@
 -- to review the beats, Reduced Motion, Skip, a phone viewport and the controller flow without
 -- opening (and paying for) a crate. EQUIP in this replay is a local stub: it never reaches the
 -- server. Outside Studio nothing is connected (fail closed).
+--
+-- The crate family (UX/CrateTypes): set `SS_ReplayCrateType` first ("curio", "monster", "parcel",
+-- "seasonal"; unset is the wardrobe trunk) to replay on that crate. The id's first word picks the
+-- item's kind and so its reveal archetype when it is a kind (`banner_x`, `badge_x`, `title_x`,
+-- `nameplate_x`, `stamp_x`, `abilityVfx_x`); an id with `_emote_` is an emote, anything else a skin.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -23,6 +28,27 @@ local CrateReveal =
 local CrateController = {}
 
 CrateController.REPLAY_ATTRIBUTE = "SS_ReplayCrate"
+CrateController.TYPE_ATTRIBUTE = "SS_ReplayCrateType"
+
+-- Item kinds a dev id may name with its first word (the rest default to skin).
+local ID_KINDS: { [string]: boolean } = {
+	banner = true,
+	badge = true,
+	title = true,
+	nameplate = true,
+	stamp = true,
+	abilityVfx = true,
+	emote = true,
+	skin = true,
+}
+
+local function kindOf(id: string): string
+	if string.find(id, "_emote_", 1, true) then
+		return "emote"
+	end
+	local first = string.match(id, "^(%a+)_")
+	return if first and ID_KINDS[first] then first else "skin"
+end
 
 function CrateController.start()
 	if not RunService:IsStudio() then
@@ -35,7 +61,8 @@ function CrateController.start()
 			return
 		end
 		player:SetAttribute(CrateController.REPLAY_ATTRIBUTE, nil)
-		local kind = if string.find(id, "_emote_", 1, true) then "emote" else "skin"
+		local kind = kindOf(id)
+		local crateType = player:GetAttribute(CrateController.TYPE_ATTRIBUTE)
 		local ok, err = pcall(function()
 			CrateReveal.play(nil, {
 				itemId = id,
@@ -48,6 +75,7 @@ function CrateController.start()
 				},
 				odds = { manifestVersion = 1, priceCoins = 300, pool = 12, skippedOwned = 3 },
 				monsterId = "vampire",
+				crateType = if typeof(crateType) == "string" then crateType else nil,
 			}, {
 				force = true,
 				-- The sample shows the real cosmetic when its template (or clip) exists.

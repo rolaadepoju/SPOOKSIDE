@@ -80,6 +80,21 @@ local SHARED: { [string]: { string } } = {
 	SPK_UI_Level_Up = { "Mastery_CandleTen", "Rewards_LevelUp" },
 	SPK_UI_Reward_Unlock = { "Roster_Unlock", "Tutorial_Reward" },
 	SPK_UI_Select = { "UI_Stamp", "Yard_Choose" },
+	-- The crate family's latch and lid voices (UX/CrateTypes): the crate masters at their own pitch.
+	SPK_UI_Crate_Latch = {
+		"Crate_Curio_Turn",
+		"Crate_Latch",
+		"Crate_Monster_Bolt",
+		"Crate_Seasonal_Hook",
+	},
+	SPK_UI_Crate_LidOpen = {
+		"Crate_Curio_Lid",
+		"Crate_LidOpen",
+		"Crate_Monster_Lid",
+		"Crate_Seasonal_Lid",
+	},
+	SPK_UI_Open_Panel = { "Crate_Parcel_Peel", "UI_Paper_Open" },
+	SPK_UI_Close_Panel = { "Crate_Parcel_Lid", "UI_Paper_Close" },
 }
 
 -- How many of `attempts` evenly spread over `seconds` a cue's own rate limit lets through.

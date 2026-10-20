@@ -7,12 +7,17 @@
 --              beside it, the light that leaks from its seam and then swells inside it. FOREGROUND:
 --              dark posts near the lens that slide across the frame as the camera moves.
 --   Movers     independent physical pieces, each on its own tween: the camera, the two halves of
---              the wax seal, the padlock, the lid (hinge swing), the seam light, the inner glow, the
---              item, the candle flames and the dust in the beam.
+--              the wax seal, the latch (the padlock, a turn-button, a bolt, a sealed band, a hook),
+--              the lid (hinge swing), the seam light, the inner glow, the item, the candle flames and
+--              the dust in the beam.
+--   Crates     UX/CrateTypes says which crate stands on the stage (`crateType`) and owns its curves:
+--              how its lid swings (`lidAngle`), how its latch lets go (`latchPose`, a rattle in the
+--              seal beat when it has no seal) and how the item comes out (`itemPose` by the item's
+--              kind). The stage drives each mover linearly and applies those poses.
 --   Light      a ViewportFrame renders one directional light and an ambient colour and no Light
 --              instances, so the lighting buildup is those two values (dark ambient, then warmer
 --              as the glow swells) plus the Neon plates.
---   Art        every piece answers to UX/CrateRevealView.KIT_PARTS and pivots on its swing point, so
+--   Art        every piece answers to the crate's `parts` and pivots on its swing point, so
 --              the kit and the greybox animate through the same `PivotTo`. All code-built geometry
 --              comes from Presentation/Crate/CrateTempKit (TEMP, marked); this module builds none.
 --   Motion     tween-driven only (NumberValue + Changed for the swings), never a per-frame callback.
@@ -24,7 +29,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local CrateRevealView = require(Shared:WaitForChild("UX"):WaitForChild("CrateRevealView"))
+local CrateTypes = require(Shared:WaitForChild("UX"):WaitForChild("CrateTypes"))
 local CrateItemPreview = require(script.Parent:WaitForChild("CrateItemPreview"))
 local CrateTempKit = require(script.Parent:WaitForChild("CrateTempKit"))
 
@@ -37,6 +42,8 @@ export type Options = {
 	cameraMotion: boolean, -- the camera may travel (not Reduced Motion / reduced camera motion)
 	compact: boolean, -- the phone camera set
 	zIndex: number?,
+	crateType: string?, -- UX/CrateTypes id (nil: the wardrobe trunk)
+	itemKind: string?, -- the item's catalog kind (its reveal archetype)
 	-- The caller's own preview of the item (a Model it built in `parent`'s WorldModel-free space): the
 	-- stage clones nothing, it parents the returned model into the room and pivots it.
 	itemPreview: ((parent: Instance) -> Model?)?,
@@ -45,9 +52,11 @@ export type Options = {
 export type Stage = {
 	viewport: ViewportFrame,
 	temp: boolean,
+	crateType: string, -- the crate really on the stage (the wardrobe trunk when it stood in)
+	title: string, -- that crate's header
 	approach: (seconds: number) -> (),
 	crackSeal: (seconds: number) -> (),
-	dropLock: (seconds: number) -> (),
+	releaseLatch: (seconds: number) -> (),
 	heaveLid: (seconds: number) -> (),
 	swellGlow: (seconds: number) -> (),
 	riseItem: (seconds: number) -> (),
@@ -185,15 +194,18 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 	viewport.CurrentCamera = camera
 
 	-- The kit (authored or TEMP) and the TEMP room -----------------------------------------------
-	local kit = CrateTempKit.load()
+	local kit = CrateTempKit.load(o.crateType)
+	local crate = kit.crate
 	local room = CrateTempKit.room(world)
 	kit.trunk.Parent = world
 	quiet(kit.trunk)
 	local anchors = kit.anchors
-	local parts = CrateRevealView.KIT_PARTS
+	local parts = crate.parts
+	local archetype = CrateTypes.archetypeFor(crate, o.itemKind)
 
 	local function piece(key: string): Instance?
-		return kit.trunk:FindFirstChild(parts[key])
+		local name = parts[key]
+		return if name then kit.trunk:FindFirstChild(name) else nil
 	end
 	local function base(key: string): CFrame
 		local found = piece(key)
@@ -209,7 +221,7 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 		end
 	end
 
-	local lidBase, lockBase = base("lid"), base("lock")
+	local lidBase, latchBase = base("lid"), base("latch")
 	local sealLBase, sealRBase = base("sealL"), base("sealR")
 	local glowPiece, seamPiece = piece("glow"), piece("seamGlow")
 	local flames = piece("flames")
@@ -235,16 +247,13 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 	end
 	local card = item :: Model
 	quiet(card)
-	local itemStart = CFrame.new(anchors.GlowCentre + Vector3.new(0, -0.3, -0.1))
-	local itemEnd = CFrame.new(anchors.ItemAnchor)
-	card:PivotTo(itemStart)
-	fadeItem(card, 1)
-	local itemSpin = 0 -- the card's small turn as it settles
+	local itemStart = anchors.GlowCentre + Vector3.new(0, -0.3, -0.1)
+	local itemEnd = anchors.ItemAnchor
 
 	local dust = CrateTempKit.dust(world, 10)
 
 	-- Camera: three poses blended by one number each ---------------------------------------------
-	local poseSet = CrateRevealView.poses(o.compact)
+	local poseSet = CrateTypes.poses(crate, o.compact)
 	local currentPose = "approach"
 	local function poseValues(key: string): (Vector3, Vector3, number)
 		local p = poseSet[key]
@@ -272,13 +281,31 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 	setPose("approach")
 
 	-- Piece movers -------------------------------------------------------------------------------
-	local lidOpen = math.rad(CrateRevealView.LID_OPEN_DEG)
 
-	-- The lid turns about its hinge (+X opens it, per the kit contract): WOOD_HEAVY, slow start,
-	-- weight, a small knock back as it settles.
+	-- The lid turns about its hinge (+X opens it, per the kit contract) on the crate's own curve
+	-- (the trunk's heave and knock, the curio's lift, the monster's snap, ...).
 	local function setLid(alpha: number)
-		local knock = if alpha > 0.88 then math.sin((alpha - 0.88) / 0.12 * math.pi) * 0.04 else 0
-		pivot("lid", lidBase * CFrame.Angles(lidOpen * alpha - knock, 0, 0))
+		pivot("lid", lidBase * CFrame.Angles(math.rad(CrateTypes.lidAngle(crate, alpha)), 0, 0))
+	end
+
+	-- A CrateTypes pose on a piece: the offset in the room, then the piece's own turn.
+	local function applyPose(key: string, from: CFrame, p: CrateTypes.Pose)
+		local r = p.rotation
+		pivot(
+			key,
+			CFrame.new(p.offset[1], p.offset[2], p.offset[3])
+				* from
+				* CFrame.Angles(math.rad(r[1]), math.rad(r[2]), math.rad(r[3]))
+		)
+	end
+
+	-- The latch lets go its own way (the padlock drops, the turn-button turns, the bolt draws, the
+	-- band peels and falls, the hook swings down).
+	local function setLatch(alpha: number)
+		applyPose("latch", latchBase, CrateTypes.latchPose(crate, alpha))
+	end
+	local function setRattle(alpha: number)
+		applyPose("latch", latchBase, CrateTypes.rattlePose(crate, alpha))
 	end
 
 	-- The seal halves part along +-X and fall; the lock drops from its staple and tumbles.
@@ -301,23 +328,28 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 				* CFrame.Angles(math.rad(-76 * fall), 0, math.rad(-26 * fall))
 		)
 	end
-	local function setLock(alpha: number)
-		local fall = alpha * alpha
-		local drop = (anchors.LockHang.Y - 0.5) * fall
-		pivot(
-			"lock",
-			CFrame.new(0.5 * alpha, -drop, -1.7 * alpha)
-				* lockBase
-				* CFrame.Angles(math.rad(-84 * fall), 0, math.rad(18 * fall))
-		)
-	end
 
+	-- The item comes out on its archetype (UX/CrateTypes.itemPose): a figure turns on the spot,
+	-- paper unfolds upright as it grows, a token flips, an effect spirals, the monster trunk's leap
+	-- overshoots and settles. Only an unfurling item is scaled (and back to 1 at the end).
+	local scaled = 1
 	local function setItem(alpha: number)
-		local t = math.clamp(alpha, 0, 1)
-		local lift = itemStart:Lerp(itemEnd, t)
-		card:PivotTo(lift * CFrame.Angles(0, math.rad(itemSpin * (1 - t)), math.rad(-3 * t)))
-		fadeItem(card, 1 - math.clamp(t * 3, 0, 1))
+		local p = CrateTypes.itemPose(archetype, alpha)
+		local at = itemStart:Lerp(itemEnd, p.lift) + Vector3.new(p.orbit[1], p.orbit[2], p.orbit[3])
+		card:PivotTo(
+			CFrame.new(at)
+				* CFrame.Angles(0, math.rad(p.yaw), 0)
+				* CFrame.Angles(math.rad(p.pitch), 0, math.rad(p.roll))
+		)
+		if archetype.unfurl and math.abs(p.scale - scaled) > 1e-3 then
+			scaled = p.scale
+			pcall(function()
+				card:ScaleTo(p.scale)
+			end)
+		end
+		fadeItem(card, p.fade)
 	end
+	setItem(0)
 
 	local function setLight(alpha: number)
 		viewport.Ambient = DARK_AMBIENT:Lerp(LIT_AMBIENT, alpha)
@@ -380,6 +412,8 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 	local stage = {} :: Stage
 	stage.viewport = viewport
 	stage.temp = kit.temp
+	stage.crateType = crate.id
+	stage.title = crate.title
 
 	function stage.approach(seconds: number)
 		-- The trunk sits in its starting pose from the first frame; the camera dollies in.
@@ -388,19 +422,24 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 	end
 
 	function stage.crackSeal(seconds: number)
-		drive(seconds * 1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In, setSeal, nil)
+		if crate.seal then
+			drive(seconds * 1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In, setSeal, nil)
+		else
+			-- no wax seal on this crate: the latch rattles in place (anticipation)
+			drive(seconds, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, setRattle, nil)
+		end
 	end
 
-	function stage.dropLock(seconds: number)
-		drive(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In, setLock, nil)
+	function stage.releaseLatch(seconds: number)
+		drive(seconds, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, setLatch, nil)
 	end
 
 	function stage.heaveLid(seconds: number)
-		-- Light leaks from the seam first, then the lid goes (WOOD_HEAVY).
+		-- Light leaks from the seam first, then the lid goes on the crate's own curve.
 		if seamPiece then
 			setTransparency(seamPiece, 0.2)
 		end
-		drive(seconds, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut, setLid, nil)
+		drive(seconds, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, setLid, nil)
 		moveCamera("reveal", seconds + 1.0)
 	end
 
@@ -420,15 +459,14 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 
 	function stage.riseItem(seconds: number)
 		card:SetAttribute(CrateItemPreview.RISEN_ATTRIBUTE, true) -- a figure's emote starts
-		itemSpin = 24
-		drive(seconds, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out, setItem, nil)
+		drive(seconds, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, setItem, nil)
 	end
 
 	function stage.setCompact(compact: boolean)
 		if not alive then
 			return
 		end
-		poseSet = CrateRevealView.poses(compact)
+		poseSet = CrateTypes.poses(crate, compact)
 		-- Re-aim at the pose the camera is on (a rotation or resize between beats).
 		local pos, look, fov = poseValues(currentPose)
 		camera.CFrame = CFrame.lookAt(pos, look)
@@ -440,8 +478,10 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 			tween:Cancel()
 		end
 		table.clear(tweens)
-		setSeal(1)
-		setLock(1)
+		if crate.seal then
+			setSeal(1)
+		end
+		setLatch(1)
 		setLid(1)
 		if glowPiece then
 			setTransparency(glowPiece, 0.22)
@@ -449,7 +489,6 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 		if seamPiece then
 			setTransparency(seamPiece, 1)
 		end
-		itemSpin = 0
 		card:SetAttribute(CrateItemPreview.RISEN_ATTRIBUTE, true)
 		setItem(1)
 		setLight(1)

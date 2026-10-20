@@ -306,6 +306,49 @@ local cues: { [string]: Cue } = {
 	-- The Wardrobe Trunk (Presentation/Crate/CrateReveal): the padlock and the heavy lid.
 	Crate_Latch = cue("SFX", "ui", { source = "SPK_UI_Crate_Latch", gap = 0.5 }),
 	Crate_LidOpen = cue("SFX", "ui", { source = "SPK_UI_Crate_LidOpen", gap = 0.5 }),
+	-- The crate family (UX/CrateTypes): each crate's own latch and lid voice. Until each has its own
+	-- master they are the approved crate (and paper panel) masters at their own pitch: a light brass
+	-- turn-button, a heavy iron bolt, a paper band and box lid, a small bronze hook.
+	Crate_Curio_Turn = cue(
+		"SFX",
+		"ui",
+		{ source = "SPK_UI_Crate_Latch", pitch = { 1.2, 1.26 }, gap = 0.5 }
+	),
+	Crate_Curio_Lid = cue(
+		"SFX",
+		"ui",
+		{ source = "SPK_UI_Crate_LidOpen", pitch = { 1.08, 1.12 }, gap = 0.5 }
+	),
+	Crate_Monster_Bolt = cue(
+		"SFX",
+		"ui",
+		{ source = "SPK_UI_Crate_Latch", pitch = { 0.78, 0.82 }, gap = 0.5 }
+	),
+	Crate_Monster_Lid = cue(
+		"SFX",
+		"ui",
+		{ source = "SPK_UI_Crate_LidOpen", pitch = { 0.8, 0.84 }, gap = 0.5 }
+	),
+	Crate_Parcel_Peel = cue(
+		"UI",
+		"ui",
+		{ source = "SPK_UI_Open_Panel", pitch = { 0.84, 0.88 }, gap = 0.5 }
+	),
+	Crate_Parcel_Lid = cue(
+		"UI",
+		"ui",
+		{ source = "SPK_UI_Close_Panel", pitch = { 0.72, 0.76 }, gap = 0.5 }
+	),
+	Crate_Seasonal_Hook = cue(
+		"SFX",
+		"ui",
+		{ source = "SPK_UI_Crate_Latch", pitch = { 1.34, 1.4 }, gap = 0.5 }
+	),
+	Crate_Seasonal_Lid = cue(
+		"SFX",
+		"ui",
+		{ source = "SPK_UI_Crate_LidOpen", pitch = { 1.16, 1.2 }, gap = 0.5 }
+	),
 	Yard_DoorOpen = cue("Music", "world", { source = "SS_Unlock_Sting", level = -26, gap = 0.3 }),
 	Yard_Choose = cue("UI", "ui", { source = "SPK_UI_Select", gap = 0.5 }),
 	Yard_GateOpen = cue("Music", "world", { source = "SS_Graduation_Sting", level = -25, gap = 1 }),

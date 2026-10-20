@@ -67,6 +67,9 @@ export type Input = {
 	replay: boolean?, -- the answer was a replay of an earlier opening
 	equipped: boolean?, -- already worn
 	monsterId: string?, -- the monster the player wears (the target of a universal item's EQUIP)
+	-- The crate the reveal shows (UX/CrateTypes: "wardrobe", "curio", "monster", "parcel",
+	-- "seasonal"). Presentation only: it never changes what was rolled. Unknown or nil: the default.
+	crateType: string?,
 }
 
 export type Result = {
@@ -571,7 +574,8 @@ CrateRevealView.FOCUS_ORDER = table.freeze({ "skip", "primary", "close" })
 
 -- Contract ------------------------------------------------------------------------------------
 
-local function bannedWord(text: string): string?
+-- The banned word `text` says, if any (UX/CrateTypes checks its titles with it).
+function CrateRevealView.bannedWord(text: string): string?
 	local lower = string.lower(text)
 	for _, word in CrateRevealView.BANNED_COPY do
 		-- Whole words only ("rare" must not match "rarely" is fine, but "egg" must not match "legged").
@@ -635,20 +639,20 @@ function CrateRevealView.problems(sample: Result?): { string }
 		}
 	do
 		for _, text in texts do
-			local word = bannedWord(text)
+			local word = CrateRevealView.bannedWord(text)
 			if word then
 				bad("copy says '" .. word .. "': " .. text)
 			end
 		end
 	end
 	for _, action in CrateRevealView.actions(true, false) do
-		local word = bannedWord(action.label)
+		local word = CrateRevealView.bannedWord(action.label)
 		if word then
 			bad("action copy says '" .. word .. "'")
 		end
 	end
 	if sample then
-		local word = bannedWord(sample.label)
+		local word = CrateRevealView.bannedWord(sample.label)
 		if word then
 			bad("the label says '" .. word .. "' (no rarity, no casino words)")
 		end

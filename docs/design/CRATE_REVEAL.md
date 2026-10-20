@@ -14,6 +14,7 @@ Not an egg, not a slot machine, no sparkle stars, no casino language, no rarity 
 | Overlay + schedule | `src/client/Presentation/Crate/CrateReveal.luau` | `CrateReveal.play(parent, input, options)`. |
 | Dev trigger | `src/client/Controllers/CrateController.luau` | Studio only: attribute `SS_ReplayCrate`. |
 | Blender trunk | `tools/blender/crate/trunk.py` | writes `art/blender/crate/CrateTrunk.blend`, `art/blender/crate/export/CRATE_Trunk.fbx`, `assets/crate/crate_kit.json`, `docs/art/crate/*.png`. |
+| Crate family | `src/shared/UX/CrateTypes.luau` | five crates on one stage (this trunk is the default): each one's model, latch, hinge, cues and per-item reveal archetypes. See [CRATE_FAMILY](CRATE_FAMILY.md). |
 | Static rules | `tools/tests/ui-static-checks.mjs` rule 18 | centralised TEMP, no per-frame work, no asset ids, teardown, no purchase prompt, manifest vs contract. |
 
 ## The beats
