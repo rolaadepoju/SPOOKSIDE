@@ -5,6 +5,7 @@
 -- row on every test device. The server's own answer (LaunchStore.view) is the input throughout.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Expect = require(script.Parent.Expect)
+local Fixtures = require(script.Parent.Fixtures)
 
 local Shared = ReplicatedStorage.Shared
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
@@ -15,7 +16,7 @@ local ShopSceneView = require(Shared.UX.ShopSceneView)
 local SkinTemplates = require(Shared.Catalog.SkinTemplates)
 local UiLayout = require(Shared.UX.UiLayout)
 
-local CATALOG = LaunchCatalog.DEFAULT
+local CATALOG = Fixtures.vampireOnlySkins()
 local SKIN = "vampire_skin_alt" -- Velvet Moth, AUTHORED, Coins
 local PREMIUM = "vampire_skin_premium" -- Curtain Call, AUTHORED, Robux, productId 0
 local EMOTE = "vampire_emote_coin" -- Cape Flourish, FINAL, Coins

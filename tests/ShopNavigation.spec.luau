@@ -6,6 +6,7 @@
 -- honest BUNDLES shelf; and the layouts of the new strips on every test device.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Expect = require(script.Parent.Expect)
+local Fixtures = require(script.Parent.Fixtures)
 
 local Shared = ReplicatedStorage.Shared
 local Crate = require(Shared.Meta.Crate)
@@ -25,13 +26,13 @@ local OWNED_MONSTERS = { "werewolf", "witch", "ghost", "skeleton", "vampire" }
 
 -- The catalog as StoreHandlers.catalog builds it.
 local function catalogFor(profile: any, restricted: boolean?): { [string]: any }
-	local catalog: any = LaunchStore.view(profile, LaunchCatalog.DEFAULT)
+	local catalog: any = LaunchStore.view(profile, Fixtures.vampireOnlySkins())
 	local facts = Crate.factsFrom(profile)
 	catalog.crate = {
 		priceCoins = Crate.PRICE_COINS,
 		restricted = restricted == true,
-		canOpen = restricted ~= true and Crate.canOpen(facts, LaunchCatalog.DEFAULT),
-		odds = if restricted == true then nil else Crate.odds(facts, LaunchCatalog.DEFAULT),
+		canOpen = restricted ~= true and Crate.canOpen(facts, Fixtures.vampireOnlySkins()),
+		odds = if restricted == true then nil else Crate.odds(facts, Fixtures.vampireOnlySkins()),
 	}
 	for _, item in catalog.items do
 		item.robuxProductId = 0
@@ -224,7 +225,7 @@ return {
 		local fresh = profileOf()
 		fresh.Inventory.Cosmetics.title_gravedigger = true
 		local result =
-			LaunchStore.equip(fresh, LaunchCatalog.DEFAULT, "title", "title_gravedigger", nil)
+			LaunchStore.equip(fresh, Fixtures.vampireOnlySkins(), "title", "title_gravedigger", nil)
 		Expect.truthy(result.ok, tostring(result.reason))
 		-- Once equipped, the next catalog shows EQUIPPED.
 		local after = viewOf(catalogFor(fresh))

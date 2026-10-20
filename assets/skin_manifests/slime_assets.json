@@ -48,6 +48,71 @@
       "role": "texture pack (Eyes, importer-created)",
       "id": 113461354879800,
       "assetTypeId": 63
+    },
+    {
+      "role": "Premium skin: Premium MeshId",
+      "id": 89508832276164,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Premium skin: Premium ColorMap",
+      "id": 95358216024937,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium RoughnessMap",
+      "id": 100529469642987,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium TexturePack",
+      "id": 73044845948212,
+      "assetTypeId": 63
+    },
+    {
+      "role": "Premium skin: Premium MeshId",
+      "id": 95100863865598,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Premium skin: Premium ColorMap",
+      "id": 83742475141074,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium TexturePack",
+      "id": 124452713598467,
+      "assetTypeId": 63
+    },
+    {
+      "role": "Premium skin: Premium MeshId",
+      "id": 124196341520614,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Premium skin: Premium ColorMap",
+      "id": 133953709497142,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium RoughnessMap",
+      "id": 134981706968583,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium TexturePack",
+      "id": 132082954364471,
+      "assetTypeId": 63
+    },
+    {
+      "role": "Coin finish ColorMap",
+      "id": 121578678114283,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Coin finish RoughnessMap",
+      "id": 84621607079516,
+      "assetTypeId": 1
     }
   ],
   "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for all 8 ids: the 5 mesh and map ids and the importer-created texture and 2 texture packs (2026-10-17).",
@@ -108,5 +173,10 @@
       "note": "DEV ANIMATION PREVIEW only: Sludge Slide is PROPOSED, NOT implemented"
     }
   ],
-  "animationsNote": "Uploaded under RolaWorks and verified with MarketplaceService:GetProductInfo (Creator.CreatorTargetId == 446344096, AssetTypeId 24) on 2026-10-17. Ids recorded in src/client/Presentation/Monsters/Slime.luau (CLIP_IDS). The _Preview clip is not an implemented ability."
+  "animationsNote": "Uploaded under RolaWorks and verified with MarketplaceService:GetProductInfo (Creator.CreatorTargetId == 446344096, AssetTypeId 24) on 2026-10-17. Ids recorded in src/client/Presentation/Monsters/Slime.luau (CLIP_IDS). The _Preview clip is not an implemented ability.",
+  "premium": {
+    "template": "assets/skins/SS_Slime_Skin_Premium_FBX.rbxmx",
+    "uploaded": "2026-10-20",
+    "creator": "RolaWorks (Group 446344096)"
+  }
 }

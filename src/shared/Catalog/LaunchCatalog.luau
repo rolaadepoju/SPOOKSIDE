@@ -723,33 +723,58 @@ local REAL_EMOTES: { [string]: { name: string, art: "PLANNED" | "IN_PROGRESS" | 
 	vampire = { name = "Cape Flourish", art = "FINAL" }, -- uploaded (RolaWorks) and seen in the Hub, 2026-10-16
 }
 
+type AuthoredSkins = {
+	altName: string,
+	altTemplate: string,
+	altArt: "AUTHORED" | "FINAL", -- AUTHORED until uploaded and its template assembled, then FINAL
+	premiumName: string,
+	premiumTemplate: string,
+	premiumArt: "AUTHORED" | "FINAL",
+}
+
+-- A monster whose Coin finish and premium skin are both uploaded and in assets/skins (the template
+-- names follow Catalog/SkinTemplates' one naming rule).
+local function authored(monsterId: string, altName: string, premiumName: string): AuthoredSkins
+	local cap = string.upper(string.sub(monsterId, 1, 1)) .. string.sub(monsterId, 2)
+	return {
+		altName = altName,
+		altTemplate = "SS_" .. cap .. "_Skin_Alt_FBX",
+		altArt = "FINAL",
+		premiumName = premiumName,
+		premiumTemplate = "SS_" .. cap .. "_Skin_Premium_FBX",
+		premiumArt = "FINAL",
+	}
+end
+
 -- Monsters whose two launch skins already exist as Blender art (docs/art/vampire/skins/README.md).
 -- The template keys name the MonsterSkins template to assemble after the lead uploads the files
 -- (Catalog/SkinTemplates.templateName of the item id, the one naming rule); never asset ids.
-local AUTHORED_SKINS: {
-	[string]: {
-		altName: string,
-		altTemplate: string,
-		altArt: "AUTHORED" | "FINAL", -- AUTHORED until uploaded and its template assembled, then FINAL
-		premiumName: string,
-		premiumTemplate: string,
-		premiumArt: "AUTHORED" | "FINAL",
+local AUTHORED_SKINS: { [string]: AuthoredSkins } = {
+	vampire = {
+		altName = "Velvet Moth",
+		altTemplate = "SS_Vampire_Skin_Alt_FBX",
+		-- uploaded under RolaWorks, template assets/skins/SS_Vampire_Skin_Alt_FBX.rbxmx, seen
+		-- worn in the private-dev Hub (2026-10-16)
+		altArt = "FINAL",
+		premiumName = "Curtain Call",
+		premiumTemplate = "SS_Vampire_Skin_Premium_FBX",
+		-- uploaded under RolaWorks, template assets/skins/SS_Vampire_Skin_Premium_FBX.rbxmx,
+		-- worn in the private-dev Hub via /spk test-vampire-premium (2026-10-16); not for sale
+		premiumArt = "FINAL",
 	},
-} =
-	{
-		vampire = {
-			altName = "Velvet Moth",
-			altTemplate = "SS_Vampire_Skin_Alt_FBX",
-			-- uploaded under RolaWorks, template assets/skins/SS_Vampire_Skin_Alt_FBX.rbxmx, seen
-			-- worn in the private-dev Hub (2026-10-16)
-			altArt = "FINAL",
-			premiumName = "Curtain Call",
-			premiumTemplate = "SS_Vampire_Skin_Premium_FBX",
-			-- uploaded under RolaWorks, template assets/skins/SS_Vampire_Skin_Premium_FBX.rbxmx,
-			-- worn in the private-dev Hub via /spk test-vampire-premium (2026-10-16); not for sale
-			premiumArt = "FINAL",
-		},
-	}
+	-- The other nine: Coin finishes (docs/art/skins/COIN_FINISHES.md, textures uploaded under
+	-- RolaWorks 2026-10-20, templates built by tools/skins/build-finish-templates.mjs) and premium
+	-- skins (imported under RolaWorks 2026-10-20, assets/skin_manifests/premium_skins_upload.json).
+	werewolf = authored("werewolf", "Rainwalker", "Moonlit Inspector"),
+	witch = authored("witch", "Tea & Ink", "Candlewick Archivist"),
+	ghost = authored("ghost", "Moonwash", "Bottled Moonlight"),
+	skeleton = authored("skeleton", "Aged Ivory", "Crooked Clockwork Curator"),
+	mummy = authored("mummy", "Tea-Stained Linen", "Midnight Bellhop"),
+	patchwork = authored("patchwork", "Sunday Stitch", "Stormcoat"),
+	scarecrow = authored("scarecrow", "Blue Harvest", "Harvest Host"),
+	gargoyle = authored("gargoyle", "Mossed Slate", "Bell-Tower Custodian"),
+	slime = authored("slime", "Blackberry", "Glassy Night Parcel"),
+}
 
 local function coinsFor(kind: Kind): number
 	return (LaunchCatalogPricing.COSMETIC_COINS :: any)[SEED_POINT_OF[kind]]

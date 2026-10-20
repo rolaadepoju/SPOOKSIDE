@@ -48,6 +48,71 @@
       "role": "texture pack (Eyes, importer-created)",
       "id": 83837119982143,
       "assetTypeId": 63
+    },
+    {
+      "role": "Premium skin: Premium MeshId",
+      "id": 109952190290707,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Premium skin: Premium ColorMap",
+      "id": 116944899971231,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium RoughnessMap",
+      "id": 99746129488857,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium TexturePack",
+      "id": 102756843672340,
+      "assetTypeId": 63
+    },
+    {
+      "role": "Premium skin: Premium MeshId",
+      "id": 108423298819555,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Premium skin: Premium ColorMap",
+      "id": 102384601602908,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium TexturePack",
+      "id": 102523197314802,
+      "assetTypeId": 63
+    },
+    {
+      "role": "Premium skin: Premium MeshId",
+      "id": 103812590304217,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Premium skin: Premium ColorMap",
+      "id": 138970682586569,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium RoughnessMap",
+      "id": 97260327511784,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium TexturePack",
+      "id": 113022985689686,
+      "assetTypeId": 63
+    },
+    {
+      "role": "Coin finish ColorMap",
+      "id": 84753712183550,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Coin finish RoughnessMap",
+      "id": 138643697637638,
+      "assetTypeId": 1
     }
   ],
   "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for all 8 ids: the 5 mesh and map ids (2026-10-17) and the importer-created texture and 2 texture packs (105019254043934, 95601419017684, 83837119982143; verified by the lead 2026-10-17).",
@@ -108,5 +173,10 @@
       "note": "DEV ANIMATION PREVIEW only: Crow Scatter is PROPOSED, NOT implemented"
     }
   ],
-  "animationsNote": "Uploaded under RolaWorks and verified with MarketplaceService:GetProductInfo (Creator.CreatorTargetId == 446344096, AssetTypeId 24) on 2026-10-17. Ids recorded in src/client/Presentation/Monsters/Scarecrow.luau (CLIP_IDS). The _Preview clip is not an implemented ability."
+  "animationsNote": "Uploaded under RolaWorks and verified with MarketplaceService:GetProductInfo (Creator.CreatorTargetId == 446344096, AssetTypeId 24) on 2026-10-17. Ids recorded in src/client/Presentation/Monsters/Scarecrow.luau (CLIP_IDS). The _Preview clip is not an implemented ability.",
+  "premium": {
+    "template": "assets/skins/SS_Scarecrow_Skin_Premium_FBX.rbxmx",
+    "uploaded": "2026-10-20",
+    "creator": "RolaWorks (Group 446344096)"
+  }
 }

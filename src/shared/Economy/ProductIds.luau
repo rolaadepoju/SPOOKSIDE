@@ -67,6 +67,15 @@ local UNIVERSES: { [number]: Table } = {
 		-- Created 2026-10-18 by the lead (owner-approved), fixed price, Managed Pricing off.
 		cosmetics = {
 			vampire_skin_premium = 3719781743, -- "Curtain Call", R$149 (LaunchCatalog)
+			werewolf_skin_premium = 3720221541, -- "Moonlit Inspector", R$149 (2026-10-20)
+			witch_skin_premium = 3720221728, -- "Candlewick Archivist", R$149 (2026-10-20)
+			ghost_skin_premium = 3720221853, -- "Bottled Moonlight", R$149 (2026-10-20)
+			skeleton_skin_premium = 3720221991, -- "Crooked Clockwork Curator", R$149 (2026-10-20)
+			mummy_skin_premium = 3720222121, -- "Midnight Bellhop", R$149 (2026-10-20)
+			patchwork_skin_premium = 3720222235, -- "Stormcoat", R$149 (2026-10-20)
+			scarecrow_skin_premium = 3720222344, -- "Harvest Host", R$149 (2026-10-20)
+			gargoyle_skin_premium = 3720222465, -- "Bell-Tower Custodian", R$149 (2026-10-20)
+			slime_skin_premium = 3720222579, -- "Glassy Night Parcel", R$149 (2026-10-20)
 		},
 		-- Created 2026-10-19 by the lead (owner-authorized), fixed price, Managed Pricing off.
 		passes = {
@@ -98,6 +107,15 @@ local UNIVERSES: { [number]: Table } = {
 		-- Created 2026-10-18 by the lead (owner-approved), fixed price, Managed Pricing off.
 		cosmetics = {
 			vampire_skin_premium = 3719782134, -- "Curtain Call", R$149
+			werewolf_skin_premium = 3720222709, -- "Moonlit Inspector", R$149 (2026-10-20)
+			witch_skin_premium = 3720222786, -- "Candlewick Archivist", R$149 (2026-10-20)
+			ghost_skin_premium = 3720222885, -- "Bottled Moonlight", R$149 (2026-10-20)
+			skeleton_skin_premium = 3720223020, -- "Crooked Clockwork Curator", R$149 (2026-10-20)
+			mummy_skin_premium = 3720223121, -- "Midnight Bellhop", R$149 (2026-10-20)
+			patchwork_skin_premium = 3720223240, -- "Stormcoat", R$149 (2026-10-20)
+			scarecrow_skin_premium = 3720223381, -- "Harvest Host", R$149 (2026-10-20)
+			gargoyle_skin_premium = 3720223487, -- "Bell-Tower Custodian", R$149 (2026-10-20)
+			slime_skin_premium = 3720223586, -- "Glassy Night Parcel", R$149 (2026-10-20)
 		},
 		-- Created 2026-10-19 by the lead (owner-authorized), fixed price, Managed Pricing off.
 		passes = {

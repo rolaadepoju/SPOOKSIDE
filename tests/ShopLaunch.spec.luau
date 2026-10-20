@@ -9,6 +9,7 @@
 -- Product ids used below are TEST-ONLY numbers; no such product exists.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Expect = require(script.Parent.Expect)
+local Fixtures = require(script.Parent.Fixtures)
 local Fakes = require(script.Parent.Fakes)
 
 local Shared = ReplicatedStorage.Shared
@@ -29,7 +30,7 @@ local Server = game:GetService("ServerScriptService").Server
 local PlatformServer = require(Server.Platform.PlatformServer)
 local ReceiptRouter = require(Server.Platform.ReceiptRouter)
 
-local DEFAULT = LaunchCatalog.DEFAULT
+local DEFAULT = Fixtures.vampireOnlySkins()
 local PREMIUM = "vampire_skin_premium" -- Curtain Call, FINAL, Robux
 local SKIN = "vampire_skin_alt" -- Velvet Moth, FINAL, Coins
 local EMOTE = "vampire_emote_coin" -- Cape Flourish, FINAL, Coins
@@ -77,7 +78,7 @@ end
 -- The shipped catalog plus launch-shaped rows the shipped data does not have yet (a FINAL Mastery
 -- skin, a Coin READY animation, a universal emote).
 local function fixtureCatalog(): LaunchCatalog.Catalog
-	local def = LaunchCatalog.seed()
+	local def = Fixtures.vampireOnlyDefinition()
 	for _, item in def.items do
 		if item.id == "vampire_skin_mastered" then
 			Fakes.finish(item)
@@ -164,7 +165,7 @@ return {
 			Expect.truthy(entry.identity, entry.id .. " is the only thing left to feature")
 		end
 		-- Own everything for sale (identity items included): nothing is left, the Coin pack leads.
-		for _, item in LaunchCatalog.DEFAULT.items do
+		for _, item in DEFAULT.items do
 			owned.Inventory.Cosmetics[item.id] = true
 		end
 		local everything = shopOf(owned)
@@ -614,7 +615,7 @@ return {
 		end
 		Expect.equal(profile.Inventory.Cosmetics[PREMIUM], nil)
 		-- A premium item whose art is not FINAL, or a Mastery reward, can never gain a product.
-		local mapped = ReceiptRouter.cosmeticProducts(flags, nil, function()
+		local mapped = ReceiptRouter.cosmeticProducts(flags, DEFAULT, function()
 			return 8000 -- every item "has" the same id: only the Robux, FINAL ones can map
 		end)
 		local count = 0

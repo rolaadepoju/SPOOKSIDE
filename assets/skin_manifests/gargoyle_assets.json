@@ -48,6 +48,71 @@
       "role": "texture pack (Eyes, importer-created)",
       "id": 131121844660032,
       "assetTypeId": 63
+    },
+    {
+      "role": "Premium skin: Premium MeshId",
+      "id": 77683326819781,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Premium skin: Premium ColorMap",
+      "id": 93325066675893,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium RoughnessMap",
+      "id": 103821543462949,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium TexturePack",
+      "id": 106034833958756,
+      "assetTypeId": 63
+    },
+    {
+      "role": "Premium skin: Premium MeshId",
+      "id": 124241722183265,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Premium skin: Premium ColorMap",
+      "id": 95973529638583,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium TexturePack",
+      "id": 82721515986590,
+      "assetTypeId": 63
+    },
+    {
+      "role": "Premium skin: Premium MeshId",
+      "id": 127621676608565,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Premium skin: Premium ColorMap",
+      "id": 114796682014100,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium RoughnessMap",
+      "id": 79617012005946,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium TexturePack",
+      "id": 114473525765106,
+      "assetTypeId": 63
+    },
+    {
+      "role": "Coin finish ColorMap",
+      "id": 85305256829257,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Coin finish RoughnessMap",
+      "id": 81496062142187,
+      "assetTypeId": 1
     }
   ],
   "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for all 8 ids: the 5 mesh and map ids (2026-10-17) and the importer-created texture and 2 texture packs (96296611041546, 135814934168898, 131121844660032; verified by the lead 2026-10-17).",
@@ -108,5 +173,10 @@
       "note": "DEV ANIMATION PREVIEW only: Stone Drop is PROPOSED, NOT implemented"
     }
   ],
-  "animationsNote": "Uploaded under RolaWorks and verified with MarketplaceService:GetProductInfo (Creator.CreatorTargetId == 446344096, AssetTypeId 24) on 2026-10-17. Ids recorded in src/client/Presentation/Monsters/Gargoyle.luau (CLIP_IDS). The _Preview clip is not an implemented ability."
+  "animationsNote": "Uploaded under RolaWorks and verified with MarketplaceService:GetProductInfo (Creator.CreatorTargetId == 446344096, AssetTypeId 24) on 2026-10-17. Ids recorded in src/client/Presentation/Monsters/Gargoyle.luau (CLIP_IDS). The _Preview clip is not an implemented ability.",
+  "premium": {
+    "template": "assets/skins/SS_Gargoyle_Skin_Premium_FBX.rbxmx",
+    "uploaded": "2026-10-20",
+    "creator": "RolaWorks (Group 446344096)"
+  }
 }

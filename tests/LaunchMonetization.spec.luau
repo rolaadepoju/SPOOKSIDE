@@ -222,24 +222,32 @@ return {
 		for universe in ProductIds.UNIVERSES do
 			Expect.truthy(ProductIds.cosmetic(universe, "vampire_skin_premium") > 0, universe)
 		end
-		-- With ids, only FINAL ROBUX items map (Curtain Call); a PLANNED premium never does.
-		local all = ReceiptRouter.cosmeticProducts(flags, nil, function(itemId: string)
+		-- With ids, only FINAL ROBUX items map: every uploaded premium skin, never a Coin item.
+		local function idOf(itemId: string): number
 			return if itemId == "vampire_skin_premium"
 				then 9101
 				elseif itemId == "witch_skin_premium" then 9102
 				elseif itemId == "vampire_skin_alt" then 9103
 				else 0
-		end)
-		Expect.deepEqual(
-			all,
-			{ [9101] = { kind = "cosmetics", cosmetics = { "vampire_skin_premium" } } }
-		)
+		end
+		Expect.deepEqual(ReceiptRouter.cosmeticProducts(flags, nil, idOf), {
+			[9101] = { kind = "cosmetics", cosmetics = { "vampire_skin_premium" } },
+			[9102] = { kind = "cosmetics", cosmetics = { "witch_skin_premium" } },
+		})
 		local premium = LaunchCatalog.get(LaunchCatalog.DEFAULT, "vampire_skin_premium") :: any
 		Expect.equal(premium.art, "FINAL")
 		Expect.truthy(LaunchCatalog.has(premium, "ROBUX"))
-		Expect.equal(
-			(LaunchCatalog.get(LaunchCatalog.DEFAULT, "witch_skin_premium") :: any).art,
-			"PLANNED"
+		-- A PLANNED premium never maps, even with an id.
+		local def = LaunchCatalog.seed()
+		for _, item in def.items do
+			if item.id == "witch_skin_premium" then
+				item.art = "PLANNED"
+				item.previewRef = nil
+			end
+		end
+		Expect.deepEqual(
+			ReceiptRouter.cosmeticProducts(flags, LaunchCatalog.new(def), idOf),
+			{ [9101] = { kind = "cosmetics", cosmetics = { "vampire_skin_premium" } } }
 		)
 		-- The kill switch maps nothing.
 		local off = FeatureFlags.resolve({ launchReceipts = false })

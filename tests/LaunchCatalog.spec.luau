@@ -102,9 +102,14 @@ return {
 		Expect.truthy(LaunchCatalog.get(LaunchCatalog.DEFAULT, "title_gravedigger"))
 	end,
 
-	["art is PLANNED with no asset ids, except the real Vampire items and finished identity cosmetics"] = function()
-		-- Both Vampire skins are uploaded and worn in game (FINAL).
-		local authored = { vampire_skin_alt = "FINAL", vampire_skin_premium = "FINAL" }
+	["art is PLANNED with no asset ids, except the real skins, the Vampire emote and identity cosmetics"] = function()
+		-- Every monster's Coin finish and premium skin is uploaded under RolaWorks (FINAL): the
+		-- Vampire's since 2026-10-16, the other nine since 2026-10-20.
+		local authored: { [string]: string } = {}
+		for _, monsterId in LaunchCatalog.monsterIds() do
+			authored[monsterId .. "_skin_alt"] = "FINAL"
+			authored[monsterId .. "_skin_premium"] = "FINAL"
+		end
 		for _, item in LaunchCatalog.DEFAULT.items do
 			if authored[item.id] then
 				Expect.equal(item.art, authored[item.id], item.id)
@@ -145,11 +150,14 @@ return {
 		Expect.equal((premium :: any).robux.productId, 0, "live paid products are not authorized")
 		Expect.falsy((premium :: any).crateEligible)
 		Expect.equal((premium :: any).coins, nil)
-		-- every other monster still carries its planned stubs
-		Expect.equal(
-			(LaunchCatalog.get(LaunchCatalog.DEFAULT, "witch_skin_alt") :: any).displayName,
-			"Witch Alternate Skin"
-		)
+		-- every other monster has its own real pair too (Coin finish + premium skin)
+		local witchAlt = LaunchCatalog.get(LaunchCatalog.DEFAULT, "witch_skin_alt") :: any
+		Expect.equal(witchAlt.displayName, "Tea & Ink")
+		Expect.equal(witchAlt.previewRef, "SS_Witch_Skin_Alt_FBX")
+		local wolf = LaunchCatalog.get(LaunchCatalog.DEFAULT, "werewolf_skin_premium") :: any
+		Expect.equal(wolf.displayName, "Moonlit Inspector")
+		Expect.equal(wolf.previewRef, "SS_Werewolf_Skin_Premium_FBX")
+		Expect.equal(wolf.art, "FINAL")
 	end,
 
 	["an AUTHORED item cannot carry an asset id or be anything but a skin"] = function()

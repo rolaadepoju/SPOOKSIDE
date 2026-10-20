@@ -48,6 +48,71 @@
       "role": "texture pack (Eyes, importer-created)",
       "id": 137558831516343,
       "assetTypeId": 63
+    },
+    {
+      "role": "Premium skin: Premium MeshId",
+      "id": 111559153593150,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Premium skin: Premium ColorMap",
+      "id": 111454409207206,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium RoughnessMap",
+      "id": 122055757520633,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium TexturePack",
+      "id": 107391705843673,
+      "assetTypeId": 63
+    },
+    {
+      "role": "Premium skin: Premium MeshId",
+      "id": 77439257868449,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Premium skin: Premium ColorMap",
+      "id": 102203635699173,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium TexturePack",
+      "id": 130078148437089,
+      "assetTypeId": 63
+    },
+    {
+      "role": "Premium skin: Premium MeshId",
+      "id": 103713787394700,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Premium skin: Premium ColorMap",
+      "id": 73933006851039,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium RoughnessMap",
+      "id": 106060075615111,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium TexturePack",
+      "id": 103882274527665,
+      "assetTypeId": 63
+    },
+    {
+      "role": "Coin finish ColorMap",
+      "id": 76095172928197,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Coin finish RoughnessMap",
+      "id": 119844471488340,
+      "assetTypeId": 1
     }
   ],
   "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for all 8 ids: the 5 mesh and map ids (2026-10-17) and the importer-created texture and 2 texture packs (82631133415056, 125306108338613, 137558831516343; verified by the lead 2026-10-17).",
@@ -108,5 +173,10 @@
       "note": "IMPLEMENTED ability clip (tangle_wrap); plays on the twAt windup stamp"
     }
   ],
-  "animationsNote": "Uploaded under RolaWorks and verified with MarketplaceService:GetProductInfo (Creator.CreatorTargetId == 446344096, AssetTypeId 24) on 2026-10-17 (the Roblox text filter hashed some asset NAMES to ####; the ids are correct). Ids recorded in src/client/Presentation/Monsters/Mummy.luau (CLIP_IDS)."
+  "animationsNote": "Uploaded under RolaWorks and verified with MarketplaceService:GetProductInfo (Creator.CreatorTargetId == 446344096, AssetTypeId 24) on 2026-10-17 (the Roblox text filter hashed some asset NAMES to ####; the ids are correct). Ids recorded in src/client/Presentation/Monsters/Mummy.luau (CLIP_IDS).",
+  "premium": {
+    "template": "assets/skins/SS_Mummy_Skin_Premium_FBX.rbxmx",
+    "uploaded": "2026-10-20",
+    "creator": "RolaWorks (Group 446344096)"
+  }
 }

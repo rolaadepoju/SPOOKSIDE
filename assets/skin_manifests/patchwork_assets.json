@@ -48,6 +48,71 @@
       "role": "texture pack (Eyes, importer-created)",
       "id": 84417140581252,
       "assetTypeId": 63
+    },
+    {
+      "role": "Premium skin: Premium MeshId",
+      "id": 90166294568260,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Premium skin: Premium ColorMap",
+      "id": 101261030185501,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium RoughnessMap",
+      "id": 86481440287549,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium TexturePack",
+      "id": 104312081195083,
+      "assetTypeId": 63
+    },
+    {
+      "role": "Premium skin: Premium MeshId",
+      "id": 94609932493840,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Premium skin: Premium ColorMap",
+      "id": 105180879116674,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium TexturePack",
+      "id": 98333889419413,
+      "assetTypeId": 63
+    },
+    {
+      "role": "Premium skin: Premium MeshId",
+      "id": 82405051071996,
+      "assetTypeId": 4
+    },
+    {
+      "role": "Premium skin: Premium ColorMap",
+      "id": 130584185833810,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium RoughnessMap",
+      "id": 71427488590106,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Premium skin: Premium TexturePack",
+      "id": 100295697694440,
+      "assetTypeId": 63
+    },
+    {
+      "role": "Coin finish ColorMap",
+      "id": 132363674154084,
+      "assetTypeId": 1
+    },
+    {
+      "role": "Coin finish RoughnessMap",
+      "id": 122740257681029,
+      "assetTypeId": 1
     }
   ],
   "verified": "MarketplaceService:GetProductInfo, Creator.CreatorTargetId == 446344096 for all 8 ids: the 5 mesh and map ids and the importer-created texture and 2 texture packs (2026-10-17).",
@@ -108,5 +173,10 @@
       "note": "DEV ANIMATION PREVIEW only: Static Slam is PROPOSED, NOT implemented"
     }
   ],
-  "animationsNote": "Uploaded under RolaWorks and verified with MarketplaceService:GetProductInfo (Creator.CreatorTargetId == 446344096, AssetTypeId 24) on 2026-10-17. Built by tools/roblox/build-monster-clips.mjs; ids recorded in src/client/Presentation/Monsters/Patchwork.luau (CLIP_IDS). The _Preview clip is not an implemented ability."
+  "animationsNote": "Uploaded under RolaWorks and verified with MarketplaceService:GetProductInfo (Creator.CreatorTargetId == 446344096, AssetTypeId 24) on 2026-10-17. Built by tools/roblox/build-monster-clips.mjs; ids recorded in src/client/Presentation/Monsters/Patchwork.luau (CLIP_IDS). The _Preview clip is not an implemented ability.",
+  "premium": {
+    "template": "assets/skins/SS_Patchwork_Skin_Premium_FBX.rbxmx",
+    "uploaded": "2026-10-20",
+    "creator": "RolaWorks (Group 446344096)"
+  }
 }

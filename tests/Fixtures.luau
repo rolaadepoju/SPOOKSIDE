@@ -1,6 +1,7 @@
 --!strict
 -- Shared builders for match-result specs.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LaunchCatalog = require(ReplicatedStorage.Shared.Catalog.LaunchCatalog)
 local MatchResult = require(ReplicatedStorage.Shared.Match.MatchResult)
 
 local Fixtures = {}
@@ -63,6 +64,33 @@ function Fixtures.result(
 		result[key] = value
 	end
 	return result :: any
+end
+
+-- The launch catalog as the shop specs were written against it: only the Vampire's two skins are
+-- finished art (every other monster's Coin finish and premium skin back to PLANNED). The shelf,
+-- featured and navigation behaviour those specs prove does not depend on how many monsters have
+-- real skins; tests/LaunchCatalog.spec and ShopSkinsInventory.spec cover the real inventory.
+function Fixtures.vampireOnlyDefinition(): LaunchCatalog.Definition
+	local def = LaunchCatalog.seed()
+	for _, item in def.items do
+		local real = string.match(item.id, "^(%a+)_skin_alt$")
+			or string.match(item.id, "^(%a+)_skin_premium$")
+		if real and real ~= "vampire" then
+			item.art = "PLANNED"
+			item.previewRef = nil
+		end
+	end
+	return def
+end
+
+local vampireOnly: LaunchCatalog.Catalog? = nil
+function Fixtures.vampireOnlySkins(): LaunchCatalog.Catalog
+	if vampireOnly then
+		return vampireOnly
+	end
+	local built = LaunchCatalog.new(Fixtures.vampireOnlyDefinition())
+	vampireOnly = built
+	return built
 end
 
 return Fixtures
