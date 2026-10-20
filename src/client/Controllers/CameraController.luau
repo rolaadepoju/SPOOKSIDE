@@ -35,6 +35,7 @@ local Simulation = require(Shared:WaitForChild("Gameplay"):WaitForChild("Simulat
 
 local Client = script.Parent.Parent
 local ShoulderCamera = require(Client:WaitForChild("Camera"):WaitForChild("ShoulderCamera"))
+local SpectateTarget = require(Client:WaitForChild("Camera"):WaitForChild("SpectateTarget"))
 local CinematicCamera = require(
 	Client:WaitForChild("Presentation"):WaitForChild("Cinematic"):WaitForChild("CinematicCamera")
 )
@@ -68,7 +69,9 @@ local facts: CameraPolicy.Facts = {
 	device = "keyboard",
 	knocked = false,
 	settling = false,
+	spectating = false,
 }
+local watchedId: number? = nil -- the spectated player the camera is seeded on
 local last: CameraPolicy.Decision? = nil
 
 local character: Model? = nil
@@ -185,7 +188,7 @@ local function apply(decision: CameraPolicy.Decision, dt: number)
 		elseif previousMode == "standard" then
 			savedRotation = UserGameSettings.RotationType
 		end
-		if decision.mode == "shoulder" then
+		if decision.mode == "shoulder" or decision.mode == "spectate" then
 			if savedFov == nil then
 				savedFov = camera.FieldOfView
 			end
@@ -196,11 +199,22 @@ local function apply(decision: CameraPolicy.Decision, dt: number)
 		needsSeed = true
 	end
 
-	if decision.mode == "shoulder" then
+	if decision.mode == "shoulder" or decision.mode == "spectate" then
 		if camera.CameraType ~= Enum.CameraType.Scriptable then
 			camera.CameraType = Enum.CameraType.Scriptable
 		end
-		local body = rootOf(character)
+		local body: BasePart?
+		if decision.mode == "spectate" then
+			-- The followed player's body; a new one starts the rig behind it.
+			body = SpectateTarget.root()
+			local watching = SpectateTarget.current()
+			if watching ~= watchedId then
+				watchedId = watching
+				needsSeed = true
+			end
+		else
+			body = rootOf(character)
+		end
 		if body then
 			if needsSeed then
 				ShoulderCamera.seed(body)
@@ -209,7 +223,9 @@ local function apply(decision: CameraPolicy.Decision, dt: number)
 			ShoulderCamera.step(camera, body, dt, decision.look, decision.mouseLock)
 		end
 	end
-	ShoulderCamera.setTouchLook(decision.mode == "shoulder" and decision.look)
+	ShoulderCamera.setTouchLook(
+		(decision.mode == "shoulder" or decision.mode == "spectate") and decision.look
+	)
 
 	if decision.mouseLock then
 		if UserInputService.MouseBehavior ~= Enum.MouseBehavior.LockCenter then
@@ -244,6 +260,7 @@ local function frame(dt: number)
 	facts.modal = Kit.modalOpen()
 	facts.pointer = Kit.pointerNeeded() or freeCursorHeld
 	facts.systemMenu = GuiService.MenuIsOpen
+	facts.spectating = SpectateTarget.active()
 	apply(CameraPolicy.decide(facts), dt)
 end
 
@@ -261,6 +278,7 @@ function CameraController.start()
 	end)
 
 	ShoulderCamera.start()
+	SpectateTarget.start()
 
 	player.CharacterAdded:Connect(onCharacter)
 	if player.Character then

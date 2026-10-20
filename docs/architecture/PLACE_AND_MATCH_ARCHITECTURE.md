@@ -119,6 +119,16 @@ Ranked math and seasons: [[RANKED_SYSTEM]].
 - Options (FUTURE, all validated server-side against the mode's allowed ranges): mode, map, player cap, timer, score target, Lit Fuse on/off, abilities on/off, spectators, join-in-progress, privacy, teams. The score target is for modes that have one (Capture, Hoard): Keep is timer-based; a Keep score target is not applied (2026-10-14).
 - **Custom grants no progression of any kind** ([[PLAYER_DATA_AND_PROGRESSION]] reward matrix). The `Match` server knows its match type from the server-side record, so a client cannot relabel a Custom as Casual.
 
+### 7.1 Spectating (public and Custom matches)
+
+One admission path serves Custom spectators and public late joiners: `Platform/MatchAdmission.arrive` falls back to `Shared/Match/Spectating.mayWatch` when an arrival cannot be a player.
+
+- **Who may watch.** A player present in a `Match` server who cannot take a seat: the roster is locked (a late joiner), the seats are full, or join-in-progress is off. **Casual** always allows it, **Custom** only with the host's `spectatorsEnabled`, **Ranked never** (only expected players enter). Never when the match is `Closed`, and never past 16 present (players plus spectators). A Casual joiner too late to earn (`joinCutoff`) is still sent home with its reason.
+- **What a spectator is.** `state.spectating[userId]`: no slot, no reconnect session, not counted by `MatchAdmission.count`, skipped by staging, and never passed to `MatchService.admit`, so no roster, result, reward, score, possession, rank or progression system sees them. `MatchService` marks the player with the replicated attribute `Spectating` and makes their body unseen and non-colliding. Leaving leaves nothing behind.
+- **No remote.** The client never asks to spectate or chooses a target on the server; it follows what the server already replicates (simulation actor bodies). The only request is the existing validated `hub.return` (the Leave button).
+- **Client.** `UiRoute` routes a spectator to one view, `watch` (`Screens/Match/WatchBar`: WATCHING, the followed name, Prev / Next, Leave). `CameraPolicy` has a `spectate` mode: the shoulder rig follows `Camera/SpectateTarget`'s player with the cursor free. Cycle with Prev / Next (touch, mouse), Q / E (keyboard), LB / RB (gamepad, bound only while watching).
+- **Not yet.** Hub-hosted Casual rounds (a player waiting in the Hub) and a Hub "watch a friend" path need a Hub entry point and are separate work; roster players watching after they are eliminated are not covered.
+
 ## 8. Parties (FUTURE, shape LOCKED)
 
 - Invite, accept, leave, leader, queue together, teleport together.

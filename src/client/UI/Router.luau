@@ -44,6 +44,7 @@ function Router.facts(): UiRoute.Facts
 		quickLoadout = quick,
 		selectHidden = selectHidden,
 		skippedTo = skippedTo,
+		spectating = Session.player:GetAttribute("Spectating") == true,
 	}
 end
 
@@ -57,6 +58,7 @@ local function key(route: UiRoute.Route, facts: UiRoute.Facts): string
 		route.match,
 		tostring(facts.phase),
 		tostring(facts.casual),
+		tostring(facts.spectating),
 		tostring(attr(folder, "MatchId")),
 	}, "|")
 end
@@ -128,6 +130,9 @@ function Router.start(placeRole: string)
 		if casual ~= "loadout" and casual ~= "ready" then
 			selectHidden = false
 		end
+		Router.update()
+	end)
+	Session.player:GetAttributeChangedSignal("Spectating"):Connect(function()
 		Router.update()
 	end)
 	Session.player:GetAttributeChangedSignal("CasualJoiner"):Connect(function()

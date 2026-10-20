@@ -20,6 +20,7 @@ local Participation = require(Shared.Match.Participation)
 local RankedQueue = require(Shared.Matchmaking.RankedQueue)
 local RankedRoster = require(Shared.Matchmaking.RankedRoster)
 local ReconnectSessions = require(Shared.Sessions.ReconnectSessions)
+local Spectating = require(Shared.Match.Spectating)
 local CustomLobby = require(Shared.CustomGames.CustomLobby)
 local CasualStore = require(script.Parent.CasualStore)
 local CustomLobbyHost = require(script.Parent.CustomLobbyHost)
@@ -48,7 +49,8 @@ export type State = {
 	custom: CustomLobby.Lobby?,
 }
 
--- `spectator`: admitted to watch only (Custom spectators); no slot, no result entry.
+-- `spectator`: admitted to watch only (public late joiners, Custom spectators); no slot, no
+-- result entry (shared/Match/Spectating).
 export type Admission = { admit: boolean, reason: string?, reconnect: boolean, spectator: boolean? }
 
 local MatchAdmission = {}
@@ -114,6 +116,23 @@ local function total(state: State): number
 	return n
 end
 
+-- Seats an arrival who cannot be a player as a spectator when Spectating allows it (Casual
+-- always, Custom with the host option, never Ranked); otherwise refuses with `reason`.
+local function watchOrRefuse(state: State, userId: number, reason: string): Admission
+	local ok = Spectating.mayWatch({
+		matchType = state.entry.matchType,
+		phase = state.phase,
+		spectatorsEnabled = state.entry.spectators,
+		present = total(state),
+	})
+	if not ok then
+		return { admit = false, reason = reason, reconnect = false }
+	end
+	state.present[userId] = true
+	state.spectating[userId] = true
+	return { admit = true, reconnect = false, spectator = true }
+end
+
 function MatchAdmission.arrive(
 	ctx: Ports.Context,
 	state: State,
@@ -177,13 +196,8 @@ function MatchAdmission.arrive(
 	if
 		not MatchTypes.acceptsJoiner(entry.matchType, state.phase, policy, count(state), capacity)
 	then
-		-- A full Custom with spectators on seats watchers up to the universal 16.
-		if entry.spectators and state.phase ~= "Closed" and total(state) < 16 then
-			state.present[userId] = true
-			state.spectating[userId] = true
-			return { admit = true, reconnect = false, spectator = true }
-		end
-		return { admit = false, reason = "notJoinable", reconnect = false }
+		-- A late joiner (roster locked) or a full server: watch, up to the universal 16 present.
+		return watchOrRefuse(state, userId, "notJoinable")
 	end
 	state.present[userId] = true
 	ReconnectSessions.register(state.sessions, userId, 0, nil)

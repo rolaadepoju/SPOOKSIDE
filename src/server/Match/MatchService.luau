@@ -79,6 +79,7 @@ local MatchCycle = require(Shared.Match.MatchCycle)
 local MatchLifecycle = require(Shared.Match.MatchLifecycle)
 local MatchTypes = require(Shared.Match.MatchTypes)
 local ResultRoster = require(Shared.Match.ResultRoster)
+local Spectating = require(Shared.Match.Spectating)
 local RankedRoster = require(Shared.Matchmaking.RankedRoster)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
@@ -445,6 +446,40 @@ local function applyToBody(userId: number, loadout: Loadout.Loadout)
 	end
 	if isCapture() then
 		CaptureStage.applyTo(userId)
+	end
+end
+
+-- A spectator (Match/Spectating) is never in the roster. The server tells their client with a
+-- replicated Player attribute and takes the body out of the world: unseen, no collision, nothing
+-- to touch or query, so it cannot block, bump or be hit by the players.
+local function quietPart(item: Instance)
+	if item:IsA("BasePart") then
+		item.Transparency = 1
+		item.CanCollide = false
+		item.CanTouch = false
+		item.CanQuery = false
+	elseif item:IsA("Decal") then
+		item.Transparency = 1
+	elseif item:IsA("BillboardGui") then
+		item.Enabled = false
+	end
+end
+
+local function markSpectator(userId: number)
+	local player = Players:GetPlayerByUserId(userId)
+	if not player then
+		return
+	end
+	player:SetAttribute(Spectating.ATTRIBUTE, true)
+	local function quiet(body: Model)
+		for _, item in body:GetDescendants() do
+			quietPart(item)
+		end
+		body.DescendantAdded:Connect(quietPart)
+	end
+	player.CharacterAdded:Connect(quiet)
+	if player.Character then
+		quiet(player.Character)
 	end
 end
 
@@ -1613,6 +1648,8 @@ function MatchService.start(map: Instance, kind: MatchTypes.MatchType?, hubHost:
 		PlatformSystem.onAdmitted(function(userId, admission)
 			if not admission.spectator then
 				admit(userId)
+			else
+				markSpectator(userId)
 			end
 		end)
 		local match = platformMatch :: MatchAdmission.State

@@ -35,6 +35,7 @@ local MonsterSelect = require(Match:WaitForChild("MonsterSelect"))
 local KeepHud = require(Match:WaitForChild("KeepHud"))
 local CaptureHud = require(Match:WaitForChild("CaptureHud"))
 local Postmatch = require(Match:WaitForChild("Postmatch"))
+local WatchBar = require(Match:WaitForChild("WatchBar"))
 local CustomLobbyScreen = require(Match:WaitForChild("CustomLobbyScreen"))
 local SettingsPanel = require(script.Parent.SettingsPanel)
 local TravelCard = require(script.Parent.TravelCard)
@@ -232,6 +233,15 @@ local function show(view: string)
 		current = if CaptureHud.isCapture(folder)
 			then CaptureHud.mount(root, folder, openSettings)
 			else KeepHud.mount(root, folder, openSettings)
+	elseif view == "watch" then
+		-- A public-match spectator (Shared/Match/Spectating): the Watching bar, the Settings seal.
+		local mounted = WatchBar.mount(root, function(sent: boolean)
+			if sent then
+				TravelCard.show(TravelCard.LINES.RETURN_SOCIAL)
+			end
+		end)
+		settingsSeal(mounted.frame)
+		current = { frame = mounted.frame, destroy = mounted.destroy }
 	elseif view == "ending" then
 		current = ending()
 	elseif view == "top3" then
