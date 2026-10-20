@@ -424,6 +424,13 @@ end
 
 local ZERO = v(0, 0, 0)
 
+-- Where the peeled band's pivot comes to rest above the floor. The band hangs below its pivot and
+-- its paper is the back of the mesh (bounds centre z 0.111 + half depth 0.28 = 0.39 behind the
+-- pivot, assets/crate/crate_family.json); after the 90 degree fall that depth points down, so the
+-- pivot rests 0.39 above the TEMP rug's top (0.06) and the paper lies on the rug (seen in Studio:
+-- at 0.06 the paper sank under the rug and only the wax seal showed).
+CrateTypes.PEEL_REST = 0.45
+
 local function pose(offset: Vec, rotation: Vec): Pose
 	return { offset = offset, rotation = rotation }
 end
@@ -451,7 +458,7 @@ function CrateTypes.latchPose(crate: CrateType, alpha: number): Pose
 		-- the band peels up off the seam toward the camera, then lets go and falls flat to the floor
 		local peel = quadInOut(clamp01(t / 0.5))
 		local fall = clamp01((t - 0.35) / 0.65)
-		local drop = (crate.anchors.LatchPivot[2] - 0.06) * fall * fall
+		local drop = (crate.anchors.LatchPivot[2] - CrateTypes.PEEL_REST) * fall * fall
 		local x = (latch.degrees or 110) * peel * (1 - fall) + 90 * fall
 		return pose(v(0.6 * fall, -drop, -1.1 * fall), v(x, 0, 25 * fall))
 	end

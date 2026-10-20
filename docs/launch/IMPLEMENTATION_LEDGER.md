@@ -33,6 +33,7 @@ Deployed PRIVATELY to all five DEV and all five production places as **`lc-2026-
 | Shop polish | DONE | bundle place cards stand at the stage foot, clear of the velvet rope (spec); identity faces measured to one line (no TextScaled wrap). Not yet seen on screen |
 | Premium Werewolf | REWORKED, NOT UPLOADED | "Moonlit Inspector" (seated top hat, charcoal coat, plum waistcoat, brass magnifier); 7,926 tris, body hash unchanged; uploads with the other premium skins |
 | Private deploy | DONE | `lc-2026-10-20.3` = `d48b1012`, all ten places Private (`docs/testing/evidence/deploy/DEPLOY_2026-10-20.md`) |
+| Crate family | UPLOADED, PLAYED IN STUDIO, NOT DEPLOYED | Curio Trunk, Monster Trunk, Paper & Ink Parcel, Seasonal Parcel: Blender models, 20 RolaWorks meshes in `CrateKit`, each crate's own latch and lid measured in Studio Play (`docs/design/CRATE_FAMILY.md`); peel band floor fix. The Shop still sells one crate (wardrobe trunk), so nothing is player-visible until the CRATES tab passes `crateType` |
 | Still open | — | 3 remaining badges (next free window); crate family (3-4 crate models in Blender); per-item crate reveals; expanded shop scenery, Game Pass shelf and inventory; original-four presentation clips + premium skin / clip uploads; Battle Pass premium art (16 rows); phone/gamepad hardware; four-account Ranked |
 
 ## Acceptance matrix

@@ -185,10 +185,13 @@ return {
 		local band = CrateTypes.latchPose(parcel, 1)
 		Expect.near(
 			parcel.anchors.LatchPivot[2] + band.offset[2],
-			0.06,
+			CrateTypes.PEEL_REST,
 			1e-6,
-			"the band lies on the floor"
+			"the band's pivot comes to rest at PEEL_REST"
 		)
+		-- the paper (0.39 behind the pivot, pointing down after the fall) lies on the rug (0.06)
+		Expect.near(CrateTypes.PEEL_REST - 0.39, 0.06, 0.005, "the paper lies on the rug")
+		Expect.near(band.rotation[1], 90, 1e-6, "the band falls flat")
 	end,
 
 	["every item kind has an archetype in every crate, and each ends on the same pose"] = function()

@@ -6,8 +6,29 @@
   "catalog": "src/shared/UX/CrateTypes.luau",
   "builder": "tools/blender/crate/crate_family.py",
   "source": "art/blender/crate/CrateFamily.blend",
-  "uploaded": false,
-  "meshIds": null,
+  "uploaded": "2026-10-20: Studio 3D Importer, Creator RolaWorks; ReplicatedStorage.CrateKit (assets/crate/CrateKit.rbxmx); ownership in assets/crate/crate_kit_assets.json",
+  "meshIds": {
+    "CRATE_Curio": 126221233592526,
+    "CRATE_Curio_Glow": 97347724509405,
+    "CRATE_Curio_Latch": 104798143135324,
+    "CRATE_Curio_Lid": 96895557128041,
+    "CRATE_Curio_SeamGlow": 106867847026347,
+    "CRATE_Monster": 127017064826976,
+    "CRATE_Monster_Glow": 118275803838165,
+    "CRATE_Monster_Latch": 118896732097580,
+    "CRATE_Monster_Lid": 83902353648592,
+    "CRATE_Monster_SeamGlow": 79408956626134,
+    "CRATE_Parcel": 100311761839513,
+    "CRATE_Parcel_Glow": 88645800327741,
+    "CRATE_Parcel_Latch": 113983803017088,
+    "CRATE_Parcel_Lid": 99932906924007,
+    "CRATE_Parcel_SeamGlow": 134719215253481,
+    "CRATE_Seasonal": 133826664291558,
+    "CRATE_Seasonal_Glow": 116975775573354,
+    "CRATE_Seasonal_Latch": 127868223025933,
+    "CRATE_Seasonal_Lid": 128466952623265,
+    "CRATE_Seasonal_SeamGlow": 140448222847557
+  },
   "material": "M_CS_Kit2: the imported CS_KitAtlas2 SurfaceAppearance (EmissiveTint 255/136/36) on body, lid and latch; the _Glow and _SeamGlow parts stay material-free and are tinted Neon by the code. Nothing new to upload but the meshes.",
   "axes": "Roblox model space from the piece pivot: X, Y up, Z; the front (the camera side) is -Z. Import each FBX with 'Set Pivot to Scene Origin' and keep every MeshPart name; each sub-part's mesh origin is its swing pivot (originFromPivot). Blender (x, y, z) maps to Roblox (-x, z, y).",
   "conventions": {
@@ -44,9 +65,9 @@
             4.2
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             -0.018,
@@ -68,7 +89,7 @@
             4.17
           ],
           "originFromPivot": [
-            -0.0,
+            0,
             3.05,
             1.94
           ],
@@ -92,12 +113,12 @@
             0.21
           ],
           "originFromPivot": [
-            -0.0,
+            0,
             2.73,
             -2.1
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             0.32,
             -0.055
           ],
@@ -116,14 +137,14 @@
             2.9
           ],
           "originFromPivot": [
-            -0.0,
+            0,
             2.75,
-            0.0
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -140,12 +161,12 @@
             3.58
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             3.06,
             -0.14
           ],
@@ -157,28 +178,28 @@
       },
       "anchors": {
         "ItemAnchor": [
-          -0.0,
+          0,
           5.25,
           -0.3
         ],
         "GlowCentre": [
-          -0.0,
+          0,
           2.75,
-          0.0
+          0
         ],
         "LidHinge": [
-          -0.0,
+          0,
           3.05,
           1.94
         ],
         "LatchPivot": [
-          -0.0,
+          0,
           2.73,
           -2.1
         ],
         "FloorFront": [
-          -0.0,
-          0.0,
+          0,
+          0,
           -3.3
         ]
       },
@@ -219,9 +240,9 @@
             5.66
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             0.012,
@@ -243,7 +264,7 @@
             5.42
           ],
           "originFromPivot": [
-            -0.0,
+            0,
             3.22,
             2.261
           ],
@@ -274,7 +295,7 @@
           "boundsCentreFromPartOrigin": [
             -0.335,
             0.095,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -291,14 +312,14 @@
             3.3
           ],
           "originFromPivot": [
-            -0.0,
+            0,
             2.88,
-            0.0
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -315,12 +336,12 @@
             4.2
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             3.23,
             -0.15
           ],
@@ -332,17 +353,17 @@
       },
       "anchors": {
         "ItemAnchor": [
-          -0.0,
+          0,
           5.42,
           -0.3
         ],
         "GlowCentre": [
-          -0.0,
+          0,
           2.88,
-          0.0
+          0
         ],
         "LidHinge": [
-          -0.0,
+          0,
           3.22,
           2.261
         ],
@@ -352,8 +373,8 @@
           -2.621
         ],
         "FloorFront": [
-          -0.0,
-          0.0,
+          0,
+          0,
           -3.6
         ]
       },
@@ -394,9 +415,9 @@
             4.22
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             0.017,
@@ -418,7 +439,7 @@
             4.36
           ],
           "originFromPivot": [
-            -0.0,
+            0,
             2.9,
             2.14
           ],
@@ -442,12 +463,12 @@
             0.56
           ],
           "originFromPivot": [
-            -0.0,
+            0,
             2.9,
             -2.17
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             -0.637,
             0.111
           ],
@@ -466,14 +487,14 @@
             3.4
           ],
           "originFromPivot": [
-            -0.0,
+            0,
             2.3,
-            0.0
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -490,12 +511,12 @@
             4.26
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             2.32,
             -0.08
           ],
@@ -507,28 +528,28 @@
       },
       "anchors": {
         "ItemAnchor": [
-          -0.0,
+          0,
           4.9,
           -0.3
         ],
         "GlowCentre": [
-          -0.0,
+          0,
           2.3,
-          0.0
+          0
         ],
         "LidHinge": [
-          -0.0,
+          0,
           2.9,
           2.14
         ],
         "LatchPivot": [
-          -0.0,
+          0,
           2.9,
           -2.17
         ],
         "FloorFront": [
-          -0.0,
-          0.0,
+          0,
+          0,
           -3.4
         ]
       },
@@ -569,9 +590,9 @@
             5.59
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
             -0.021,
@@ -593,7 +614,7 @@
             5.71
           ],
           "originFromPivot": [
-            -0.0,
+            0,
             2.86,
             2.69
           ],
@@ -617,7 +638,7 @@
             0.24
           ],
           "originFromPivot": [
-            -0.0,
+            0,
             2.29,
             -2.79
           ],
@@ -641,14 +662,14 @@
             4.3
           ],
           "originFromPivot": [
-            -0.0,
+            0,
             2.39,
-            0.0
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -665,14 +686,14 @@
             5.44
           ],
           "originFromPivot": [
-            -0.0,
-            0.0,
-            0.0
+            0,
+            0,
+            0
           ],
           "boundsCentreFromPartOrigin": [
-            -0.0,
+            0,
             2.61,
-            0.0
+            0
           ],
           "nonManifoldEdges": 0,
           "exposedInwardIslands": 0,
@@ -682,28 +703,28 @@
       },
       "anchors": {
         "ItemAnchor": [
-          -0.0,
+          0,
           4.91,
           -0.3
         ],
         "GlowCentre": [
-          -0.0,
+          0,
           2.39,
-          0.0
+          0
         ],
         "LidHinge": [
-          -0.0,
+          0,
           2.86,
           2.69
         ],
         "LatchPivot": [
-          -0.0,
+          0,
           2.29,
           -2.79
         ],
         "FloorFront": [
-          -0.0,
-          0.0,
+          0,
+          0,
           -3.95
         ]
       },

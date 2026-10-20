@@ -1,6 +1,6 @@
 # Crate family: four crates, four mechanisms
 
-**Status: MODELS AUTHORED, CATALOG AND STAGE WIRED (2026-10-19). Not uploaded, not seen in Studio.** The crate reveal ([CRATE_REVEAL](CRATE_REVEAL.md)) can now stand any of five crates on its stage: the shipped Wardrobe Trunk plus four new Blender crates, each with its own body, hinged lid and latch mechanism, its own latch and lid cues, and its own way of letting each kind of item come out. Back to [[00_HOME]]. Rules: [CRATE_AND_COSMETICS_RULES](CRATE_AND_COSMETICS_RULES.md).
+**Status: UPLOADED AND PLAYED IN STUDIO (2026-10-20).** All four crates are imported under RolaWorks (20 meshes, `assets/crate/crate_kit_assets.json`), assembled in `ReplicatedStorage.CrateKit` and replayed in Studio Play on their own models. The crate reveal ([CRATE_REVEAL](CRATE_REVEAL.md)) can now stand any of five crates on its stage: the shipped Wardrobe Trunk plus four new Blender crates, each with its own body, hinged lid and latch mechanism, its own latch and lid cues, and its own way of letting each kind of item come out. Back to [[00_HOME]]. Rules: [CRATE_AND_COSMETICS_RULES](CRATE_AND_COSMETICS_RULES.md).
 
 **Presentation only.** A crate type never changes what can roll, the odds, the price or the grant: those stay `Meta/Crate` and the server's `store.openCrate`, decided before the reveal plays. The catalog holds no odds, pool, price or grant field (a spec walks every row). `ui-static-checks` rule 18 fails if crate presentation or the catalog reaches `Meta/Crate`, `Crate.roll` / `Crate.odds` or `store.openCrate`. The reveal's result (name, label, disclosure) is identical for every crate type (spec). Skip and Reduced Motion land on one end state per crate (`CrateTypes.final`); the reveal grants nothing, so a Skip cannot grant twice.
 
@@ -53,7 +53,7 @@ The same conventions as the Wardrobe Trunk ([CRATE_REVEAL](CRATE_REVEAL.md), "Th
 
 Review renders (`docs/art/crate/family/`): `<type>_closed_hero` and `<type>_open_reveal` are rendered from the reveal's own hero and reveal camera poses; `<type>_closed_34`, `<type>_open_34` (latch released, lid open) and `family_lineup` round them out.
 
-## Upload checklist (for the lead; nothing here is uploaded)
+## Upload checklist (done 2026-10-20; kept for the next crate)
 
 1. Import each `art/blender/crate/export/CRATE_<Type>.fbx` with the Studio 3D Importer, **Set Pivot to Scene Origin**, keeping every MeshPart name.
 2. Apply the existing `CS_KitAtlas2` SurfaceAppearance (the RolaWorks pack 102653601653637, never 108000362375188) to body, lid and latch. Leave `_Glow` and `_SeamGlow` material-free.
@@ -63,8 +63,8 @@ Review renders (`docs/art/crate/family/`): `<type>_closed_hero` and `<type>_open
 
 ## Honest gaps
 
-- **Not uploaded, not seen in Studio.** The four crates exist as FBX, renders and the manifest. Until they are imported, every new crate type plays on the Wardrobe Trunk, with that trunk's own mechanism and a one-time warning. The new hinge and latch curves are tested headless only. The stage code that applies them (`applyPose`, `Model:ScaleTo` for unfurl) has not run in an engine.
+- **Studio verification (2026-10-20), measured per frame on the stage parts:** Curio turn-button 90 deg, lid lifts to 100; Monster bolt slides 1.45 studs, lid snaps to 124 and settles at 118; Paper & Ink band peels (111 deg) and falls, lid flutters to 96; Seasonal hook swings to 154 and back to 150, lid swings to 104. No kit or load warnings. The band first sank under the rug (its paper is 0.39 behind its pivot); `CrateTypes.PEEL_REST` fixed it and the band now lies on the rug (seen). Not yet checked by eye: the item archetype curves frame by frame, Reduced Motion and Skip on each crate, a phone viewport.
 - **The latch and lid cues are pitch variants** of the two crate masters and the paper panel masters. Each crate still needs its own recorded master, and the pitches need an ear check.
 - **No shop wiring.** The server still has one crate (`Meta/Crate`, one pool, one price). Which crate type the Shop shows is a presentation choice the Shop's CRATES tab will pass as `crateType` (the default stays the wardrobe trunk).
 - The room, the TEMP item card and the dust are still TEMP ([CRATE_REVEAL](CRATE_REVEAL.md)).
-- The Monster Trunk's eyes rely on the atlas's `candle_glow` emissive mask; whether they read as lit in the ViewportFrame needs Studio.
+- The Monster Trunk's eyes rely on the atlas's `candle_glow` emissive mask; in the reveal camera the lid is open and the eyes face away, so whether they read as lit is still unchecked.

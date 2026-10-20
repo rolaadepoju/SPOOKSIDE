@@ -2,7 +2,7 @@
   "schema": "spookside-asset-ownership-v1",
   "asset": "CrateKit",
   "template": "assets/crate/CrateKit.rbxmx",
-  "source": "art/blender/crate/export/CRATE_Trunk.fbx (tools/blender/crate/trunk.py)",
+  "source": "art/blender/crate/export/CRATE_Trunk.fbx (tools/blender/crate/trunk.py); the crate family: art/blender/crate/export/CRATE_{Curio,Monster,Parcel,Seasonal}.fbx (tools/blender/crate/crate_family.py)",
   "uploaded": "2026-10-16 via the Studio 3D Importer, Upload ON, Creator RolaWorks; assembled in Studio from assets/crate/crate_kit.json (each part at originFromPivot + boundsCentreFromPartOrigin, PivotOffset on its swing pivot, CS_KitAtlas2 on the atlas parts) and saved as XML",
   "owner": {
     "name": "RolaWorks",
@@ -18,7 +18,27 @@
     97089782535870,
     80785707496144,
     82211049670707,
-    98957448015494
+    98957448015494,
+    126221233592526,
+    97347724509405,
+    104798143135324,
+    96895557128041,
+    106867847026347,
+    127017064826976,
+    118275803838165,
+    118896732097580,
+    83902353648592,
+    79408956626134,
+    100311761839513,
+    88645800327741,
+    113983803017088,
+    99932906924007,
+    134719215253481,
+    133826664291558,
+    116975775573354,
+    127868223025933,
+    128466952623265,
+    140448222847557
   ],
   "atlasIds": [
     86520275037215,
@@ -26,5 +46,7 @@
     89972159278535,
     102653601653637
   ],
-  "note": "Studio auto-created TexturePack 108000362375188 under the owner's personal account when the cloned SurfaceAppearance was saved; it was replaced with the RolaWorks CS_KitAtlas2 pack 102653601653637 (same maps) and must never be referenced."
+  "note": "Studio auto-created TexturePack 108000362375188 under the owner's personal account when the cloned SurfaceAppearance was saved; it was replaced with the RolaWorks CS_KitAtlas2 pack 102653601653637 (same maps) and must never be referenced.",
+  "uploadedFamily": "2026-10-20 via the Studio 3D Importer (Import Queue), Creator RolaWorks; assembled in Studio from assets/crate/crate_family.json (the importer placed every part at originFromPivot + boundsCentreFromPartOrigin to within 0.001 studs; PivotOffset set on each swing pivot; the trunk's CS_KitAtlas2 SurfaceAppearance on body, lid and latch) and extracted with tools/roblox/extract-skin-templates.mjs --from ReplicatedStorage",
+  "verifiedFamily": "MarketplaceService:GetProductInfo: 20/20 meshes AssetTypeId 4, creator RolaWorks (Group) (2026-10-20); every SurfaceAppearance TexturePack in CrateKit.rbxmx is 102653601653637"
 }
