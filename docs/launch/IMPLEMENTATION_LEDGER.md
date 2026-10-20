@@ -16,7 +16,7 @@ Canonical decisions are in `docs/decisions/DECISION_LOG.md` (2026-10-19 rows), o
 
 ## Session 2026-10-20 (owner authorization: uploads, products, publishing)
 
-Deployed PRIVATELY to all five DEV and all five production places as **`lc-2026-10-20.1` = `fa105135`** (every publish confirmation Private).
+Deployed PRIVATELY to all five DEV and all five production places as **`lc-2026-10-20.1` = `fa105135`**, then production again as **`lc-2026-10-20.2` = `52328fe3`** (the overlay fix; DEV Hub carries it too). Every publish confirmation said Private.
 
 | Item | State | Evidence / next |
 |---|---|---|
@@ -26,7 +26,7 @@ Deployed PRIVATELY to all five DEV and all five production places as **`lc-2026-
 | Last Train art | DONE (first art pass) | crooked depots (battens, shingles, shutters, canopy, pillars), 46 RolaWorks meshes + atlas (Image ids 107463520040918 / 132788512644552 / 93941735613641), `assets/environment/last_train/kit`, 0 TEMP pieces, 60 fps in Studio; polish: depot cream battens bloom under nearby lanterns |
 | Capture + Last Train live | DONE | ModeCatalog live, flag on, Last Train live (Casual rotation Keep/CS, Keep/LT, Capture/LT; Capture needs 4 players); Ranked keeps Capture off (`ranked_capture_the_pumpkin` = false); map sign 90203340745074 |
 | Capture Ending text on the real UI | PASS (Bone) | Studio 2-client run: `SpooksideMatch.Root.Ending.Stamp = BONE WINS!`; Moon/Draw by spec |
-| Shop physical identity displays + bundle hero | PARTIAL | props and text render (Studio DEV Hub, live production Player). DEFECT: the 2D text overlay is misaligned at real resolution in the live Player (labels spread outward from their props; Studio PS5 emulation looked aligned) — `Presentation/Shop/IdentityDisplay` + `UX/IdentityDisplayView.project`. Place-card text partly under the rope. |
+| Shop physical identity displays + bundle hero | DONE (first pass) | props and text render; the overlay misalignment on large screens (ancestor UIScale counted twice) is fixed (52328fe3) and verified in the live Roblox Player on the DEV Hub. Polish: place-card text partly under the rope; long names wrap on small tags. |
 | Live Roblox Player (production) | PASS | join, profile, Hub, move, Shop, leave, rejoin with the same Ghost and 210 Coins (2026-10-20); Studio is not a substitute |
 | Still open | — | Game Passes (Night Patron, Wardrobe+, Emote Wheel+, Showcase+) design + icons + creation; badges; crate family (3-4 crate models in Blender); per-item crate reveals; expanded shop scenery and inventory; original-four presentation clips + Werewolf premium review + skin/clip uploads; Battle Pass premium art (16 rows); phone/gamepad hardware; four-account Ranked; worktree cleanup |
 
