@@ -1,7 +1,7 @@
 {
-	"note": "RolaWorks Images uploaded 2026-10-20 (Creator Hub, group 446344096) from art/textures/objective/SPK_PumpkinSkin_<Name>_*.png. Tallow is not uploaded: its art is held back for a rework.",
+	"note": "RolaWorks uploads 2026-10-20 (Creator Hub, group 446344096) from art/textures/objective/SPK_PumpkinSkin_<Name>_*.png. These are the IMAGE ids (Creator Hub returned Decal ids 85427096217193, 91959662205402, 122334479817956, 126773402300865, 84329029613648, 108708018186741; resolved with InsertService:LoadAsset -> Decal.Texture, and each Image id preloaded with Success in the published DEV Hub). Tallow is not uploaded: its art is held back for a rework.",
 	"skins": {
-		"PumpkinSkin_Inkwell": { "color": 85427096217193, "roughness": 91959662205402, "emissiveMask": 122334479817956 },
-		"PumpkinSkin_Patchwork": { "color": 126773402300865, "roughness": 84329029613648, "emissiveMask": 108708018186741 }
+		"PumpkinSkin_Inkwell": { "color": 111659958782847, "roughness": 138896424976274, "emissiveMask": 118373469995992 },
+		"PumpkinSkin_Patchwork": { "color": 139756236842271, "roughness": 131144746586150, "emissiveMask": 72116102811060 }
 	}
 }

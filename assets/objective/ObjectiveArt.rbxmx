@@ -631,9 +631,9 @@ bgYAAABTb3VyY2UCEgAAAFNQS19IZXJvUHVtcGtpbl92Mg==]]></BinaryString>
 							<G>1</G>
 							<B>1</B>
 						</Color3>
-						<Content name="ColorMap"><url>rbxassetid://85427096217193</url></Content>
+						<Content name="ColorMap"><url>rbxassetid://111659958782847</url></Content>
 						<Content name="EmissiveMaskContent">
-							<uri>rbxassetid://122334479817956</uri>
+							<uri>rbxassetid://118373469995992</uri>
 						</Content>
 						<float name="EmissiveStrength">0</float>
 						<Color3 name="EmissiveTint">
@@ -644,7 +644,7 @@ bgYAAABTb3VyY2UCEgAAAFNQS19IZXJvUHVtcGtpbl92Mg==]]></BinaryString>
 						<Content name="MetalnessMap"><null></null></Content>
 						<Content name="NormalMap"><null></null></Content>
 						<token name="ResampleMode">0</token>
-						<Content name="RoughnessMap"><url>rbxassetid://91959662205402</url></Content>
+						<Content name="RoughnessMap"><url>rbxassetid://138896424976274</url></Content>
 						<int name="SurfaceSlot">-1</int>
 						<Content name="TexturePack"><null></null></Content>
 						<BinaryString name="AttributesSerialize"></BinaryString>
@@ -800,7 +800,7 @@ bgYAAABTb3VyY2UCEgAAAFNQS19IZXJvUHVtcGtpbl92Mg==]]></BinaryString>
 							<G>1</G>
 							<B>1</B>
 						</Color3>
-						<Content name="ColorMap"><url>rbxassetid://85427096217193</url></Content>
+						<Content name="ColorMap"><url>rbxassetid://111659958782847</url></Content>
 						<Content name="EmissiveMaskContent">
 							<null></null>
 						</Content>
@@ -813,7 +813,7 @@ bgYAAABTb3VyY2UCEgAAAFNQS19IZXJvUHVtcGtpbl92Mg==]]></BinaryString>
 						<Content name="MetalnessMap"><null></null></Content>
 						<Content name="NormalMap"><null></null></Content>
 						<token name="ResampleMode">0</token>
-						<Content name="RoughnessMap"><url>rbxassetid://91959662205402</url></Content>
+						<Content name="RoughnessMap"><url>rbxassetid://138896424976274</url></Content>
 						<int name="SurfaceSlot">-1</int>
 						<Content name="TexturePack"><null></null></Content>
 						<BinaryString name="AttributesSerialize"></BinaryString>
@@ -1049,9 +1049,9 @@ bgYAAABTb3VyY2UCEgAAAFNQS19IZXJvUHVtcGtpbl92Mg==]]></BinaryString>
 							<G>1</G>
 							<B>1</B>
 						</Color3>
-						<Content name="ColorMap"><url>rbxassetid://126773402300865</url></Content>
+						<Content name="ColorMap"><url>rbxassetid://139756236842271</url></Content>
 						<Content name="EmissiveMaskContent">
-							<uri>rbxassetid://108708018186741</uri>
+							<uri>rbxassetid://72116102811060</uri>
 						</Content>
 						<float name="EmissiveStrength">0</float>
 						<Color3 name="EmissiveTint">
@@ -1062,7 +1062,7 @@ bgYAAABTb3VyY2UCEgAAAFNQS19IZXJvUHVtcGtpbl92Mg==]]></BinaryString>
 						<Content name="MetalnessMap"><null></null></Content>
 						<Content name="NormalMap"><null></null></Content>
 						<token name="ResampleMode">0</token>
-						<Content name="RoughnessMap"><url>rbxassetid://84329029613648</url></Content>
+						<Content name="RoughnessMap"><url>rbxassetid://131144746586150</url></Content>
 						<int name="SurfaceSlot">-1</int>
 						<Content name="TexturePack"><null></null></Content>
 						<BinaryString name="AttributesSerialize"></BinaryString>
@@ -1218,7 +1218,7 @@ bgYAAABTb3VyY2UCEgAAAFNQS19IZXJvUHVtcGtpbl92Mg==]]></BinaryString>
 							<G>1</G>
 							<B>1</B>
 						</Color3>
-						<Content name="ColorMap"><url>rbxassetid://126773402300865</url></Content>
+						<Content name="ColorMap"><url>rbxassetid://139756236842271</url></Content>
 						<Content name="EmissiveMaskContent">
 							<null></null>
 						</Content>
@@ -1231,7 +1231,7 @@ bgYAAABTb3VyY2UCEgAAAFNQS19IZXJvUHVtcGtpbl92Mg==]]></BinaryString>
 						<Content name="MetalnessMap"><null></null></Content>
 						<Content name="NormalMap"><null></null></Content>
 						<token name="ResampleMode">0</token>
-						<Content name="RoughnessMap"><url>rbxassetid://84329029613648</url></Content>
+						<Content name="RoughnessMap"><url>rbxassetid://131144746586150</url></Content>
 						<int name="SurfaceSlot">-1</int>
 						<Content name="TexturePack"><null></null></Content>
 						<BinaryString name="AttributesSerialize"></BinaryString>
