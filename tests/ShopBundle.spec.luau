@@ -259,7 +259,8 @@ return {
 		local pieces = ShopBundleView.displayPieces(view.bundles[1], function(id: string)
 			return LaunchCatalog.DEFAULT.byId[id] :: any
 		end)
-		Expect.equal(#pieces, 3)
+		Expect.equal(#pieces, #def.items)
+		Expect.equal(#pieces, 5, "skin, emote, title, frame and seal")
 		Expect.equal(pieces[1].kind, "skin")
 		Expect.equal(pieces[1].monsterId, "vampire")
 		Expect.truthy(pieces[1].premium)

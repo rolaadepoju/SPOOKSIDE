@@ -267,7 +267,7 @@ return {
 	end,
 
 	-- Bundles -------------------------------------------------------------------------------------
-	["Candlelight Patron lays out as banner behind, tags beside, seal in front, four cards"] = function()
+	["Candlelight Collection lays out as banner behind, tags beside, seal in front, a card each"] = function()
 		local bundle = BundleCatalog.get("candlelight_patron") :: BundleCatalog.Bundle
 		local pieces: { Piece } = {}
 		for _, id in bundle.items do
@@ -288,7 +288,7 @@ return {
 				Expect.equal(face.stamp, if owned then "OWNED" else nil, p.id)
 			end
 		end
-		Expect.equal(cards, 4)
+		Expect.equal(cards, #bundle.items)
 		local banner = find(layout, "banner_candlelight_patron") :: IdentityDisplayView.Part
 		local title = find(layout, "title_candlelight_patron") :: IdentityDisplayView.Part
 		local plate = find(layout, "nameplate_candlelight_patron") :: IdentityDisplayView.Part
@@ -312,7 +312,10 @@ return {
 		local figure = layout.figure :: IdentityDisplayView.Figure
 		Expect.equal(figure.u, 0)
 		Expect.near(figure.height, 3.4, 0.001)
-		Expect.equal(find(layout, "banner_candlelight_patron"), nil, "this bundle has no banner")
+		Expect.truthy(
+			find(layout, "banner_spotlight_curtain_call") ~= nil,
+			"the house frame hangs behind"
+		)
 		local title = find(layout, "title_spotlight_curtain_call") :: IdentityDisplayView.Part
 		Expect.truthy(title.u > 1.2, "the title hangs beside the monster, not over it")
 		Expect.equal(layout.targets.vampire_skin_premium, "figure")
@@ -323,7 +326,7 @@ return {
 				cards += 1
 			end
 		end
-		Expect.equal(cards, 3, "a card for the skin, the emote and the title")
+		Expect.equal(cards, #bundle.items, "a card for every included piece")
 		Expect.near(layout.stage.ground, 1.06 * (7.6 / 10.6), 0.001)
 	end,
 

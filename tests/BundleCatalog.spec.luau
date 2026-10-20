@@ -23,7 +23,7 @@ return {
 		Expect.deepEqual(BundleCatalog.validate(), {})
 	end,
 
-	["Candlelight Patron is finished and sells once a product exists"] = function()
+	["Candlelight Collection is finished and sells once a product exists"] = function()
 		local bundle = BundleCatalog.get("candlelight_patron") :: BundleCatalog.Bundle
 		Expect.deepEqual(BundleCatalog.unfinished(bundle), {})
 		local none = BundleCatalog.offer(bundle, owns({}), 0)
@@ -33,6 +33,54 @@ return {
 		Expect.truthy(live.canBuy)
 		Expect.equal(live.productId, 4242)
 		Expect.equal(live.separateTotal, nil, "bundle-only pieces: no saving claimed")
+	end,
+
+	["Candlelight Collection and Night Patron never sell the same value twice"] = function()
+		local GamePassCatalog = require(Shared.Catalog.GamePassCatalog)
+		local bundle = BundleCatalog.get("candlelight_patron") :: BundleCatalog.Bundle
+		Expect.equal(bundle.kind, "theme", "a collection, not a supporter bundle")
+		Expect.equal(bundle.displayName, "Candlelight Collection")
+		-- No item is in both, and no pass item is ever bundled.
+		local pass: { [string]: boolean } = {}
+		for _, id in GamePassCatalog.NIGHT_PATRON_ITEMS do
+			pass[id] = true
+		end
+		for _, other in BundleCatalog.BUNDLES do
+			for _, id in other.items do
+				Expect.falsy(pass[id], id .. " is a pass piece inside a bundle")
+				local item = LaunchCatalog.DEFAULT.byId[id] :: any
+				Expect.falsy(LaunchCatalog.has(item, "GAMEPASS"), id)
+				Expect.falsy(string.find(string.lower(item.displayName), "patron", 1, true), id)
+			end
+		end
+		-- Every piece is bundle-only (exclusive to the collection), not a Coin or crate item.
+		for _, id in bundle.items do
+			local item = LaunchCatalog.DEFAULT.byId[id] :: any
+			Expect.deepEqual(item.acquisition, { "BUNDLE" }, id)
+		end
+		-- validate refuses a bundle that carries a pass piece.
+		local bad: BundleCatalog.Bundle = {
+			id = "bad_patron",
+			version = 1,
+			kind = "supporter",
+			displayName = "Bad",
+			items = { "title_night_patron", "banner_candlelight_patron" },
+			robux = 99,
+			productKey = "bundle_bad_patron_v1",
+		}
+		local frozen = BundleCatalog.BUNDLES
+		local list = table.clone(frozen)
+		table.insert(list, bad)
+		local before = #BundleCatalog.validate()
+		Expect.equal(before, 0)
+		local withBad = BundleCatalog.validateList(list)
+		local found = false
+		for _, problem in withBad do
+			if string.find(problem, "title_night_patron is earned-only (GAMEPASS)", 1, true) then
+				found = true
+			end
+		end
+		Expect.truthy(found, "a pass piece cannot be bundled")
 	end,
 
 	["a bundle with any owned piece cannot be bought; owned pieces are listed"] = function()

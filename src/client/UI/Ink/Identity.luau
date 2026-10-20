@@ -10,7 +10,8 @@
 --   title(parent, ref, surface)            a line of text (a handwritten margin note when "whisper")
 --   nameplate(parent, displayName, ref?)   the name on a ribbon / slip / plaque / tag with a mark
 --   banner(parent, ref?)                   a patterned field (plain, lanterns, fence, moths, stain,
---                                          stars, postmarks, twine) for the Profile card
+--                                          stars, postmarks, twine, bats, windows, cobweb, quilt,
+--                                          rain) for the Profile card
 --   badge(parent, ref?)                    a stamp or seal with a mark device and a short label
 --   preview(parent, kind, ref, ...)        any of the four, for the Locker's live previews
 --
@@ -133,6 +134,28 @@ local function drawMark(holder: Frame, kind: string, tint: Color3)
 		part(holder, "WingL", tint, scale(0.42, 0.62), scale(0.28, 0.46), -28, true)
 		part(holder, "WingR", tint, scale(0.42, 0.62), scale(0.72, 0.46), 28, true)
 		part(holder, "Body", tint, scale(0.1, 0.62), scale(0.5, 0.52), 0, true)
+	elseif kind == "bat" then
+		part(holder, "WingL", tint, scale(0.5, 0.3), scale(0.26, 0.42), -24, true)
+		part(holder, "WingR", tint, scale(0.5, 0.3), scale(0.74, 0.42), 24, true)
+		part(holder, "Body", tint, scale(0.16, 0.5), scale(0.5, 0.56), 0, true)
+		part(holder, "EarL", tint, scale(0.07, 0.2), scale(0.45, 0.26), -12)
+		part(holder, "EarR", tint, scale(0.07, 0.2), scale(0.55, 0.26), 12)
+	elseif kind == "house" then
+		part(holder, "Walls", tint, scale(0.5, 0.36), scale(0.5, 0.7), 0)
+		part(holder, "Roof", tint, scale(0.4, 0.4), scale(0.5, 0.4), 45)
+		part(holder, "Chimney", tint, scale(0.09, 0.2), scale(0.7, 0.26), 0)
+	elseif kind == "bell" then
+		part(holder, "Dome", tint, scale(0.56, 0.58), scale(0.5, 0.42), 0, true)
+		part(holder, "Lip", tint, scale(0.74, 0.12), scale(0.5, 0.72), 0)
+		part(holder, "Clapper", tint, scale(0.14, 0.14), scale(0.5, 0.88), 0, true)
+	elseif kind == "web" then
+		part(holder, "SpokeA", tint, scale(0.95, 0.07), scale(0.5, 0.5), 0)
+		part(holder, "SpokeB", tint, scale(0.95, 0.07), scale(0.5, 0.5), 60)
+		part(holder, "SpokeC", tint, scale(0.95, 0.07), scale(0.5, 0.5), 120)
+		ringPart(holder, "Ring", tint, scale(0.6, 0.6), scale(0.5, 0.5), 2)
+	elseif kind == "drop" then
+		part(holder, "Bead", tint, scale(0.5, 0.5), scale(0.5, 0.66), 0, true)
+		part(holder, "Tip", tint, scale(0.3, 0.3), scale(0.5, 0.38), 45)
 	end
 end
 
@@ -404,6 +427,83 @@ local function drawPattern(content: Frame, pattern: string, tint: Color3)
 		part(content, "StrandA", tint, UDim2.new(1.2, 0, 0, 3), scale(0.5, 0.5), 7, false, 0.3)
 		part(content, "StrandB", tint, UDim2.new(1.2, 0, 0, 3), scale(0.5, 0.5), -7, false, 0.3)
 		part(content, "Knot", tint, scale(0.06, 0.18), scale(0.5, 0.5), 0, true, 0.1)
+	elseif pattern == "bats" then
+		for i, at in { Vector2.new(0.1, 0.3), Vector2.new(0.9, 0.62), Vector2.new(0.7, 0.22) } do
+			local holder = Instance.new("Frame")
+			holder.Name = "Bat"
+			holder.BackgroundTransparency = 1
+			holder.AnchorPoint = Vector2.new(0.5, 0.5)
+			holder.Position = scale(at.X, at.Y)
+			holder.Size = scale(0.5, 0.36 - i * 0.04)
+			holder.Rotation = (i - 2) * 12
+			holder.Parent = content
+			local ar = Instance.new("UIAspectRatioConstraint")
+			ar.AspectRatio = 1
+			ar.DominantAxis = Enum.DominantAxis.Height
+			ar.Parent = holder
+			drawMark(holder, "bat", tint)
+		end
+	elseif pattern == "windows" then
+		part(content, "Roofline", tint, scale(1, 0.05), scale(0.5, 0.9), 0, false, 0.35)
+		for i = 0, 5 do
+			local tall = 0.2 + ((i * 7) % 3) * 0.05
+			part(
+				content,
+				"Window",
+				tint,
+				scale(0.07, tall),
+				scale(0.07 + i * 0.172, 0.72 - tall / 2),
+				((i % 2) * 2 - 1) * 1.5,
+				false,
+				0.2 + (i % 3) * 0.12
+			)
+		end
+	elseif pattern == "cobweb" then
+		for _, rotation in { 15, 45, 75 } do
+			part(content, "Spoke", tint, scale(1.3, 0.04), scale(1, 0), rotation + 90, false, 0.4)
+		end
+		for _, radius in { 0.3, 0.55, 0.8 } do
+			local ring =
+				ringPart(content, "Ring", tint, scale(radius, radius * 2), scale(1, 0), 1, 0.45)
+			local ar = Instance.new("UIAspectRatioConstraint")
+			ar.AspectRatio = 1
+			ar.DominantAxis = Enum.DominantAxis.Height
+			ar.Parent = ring
+		end
+	elseif pattern == "quilt" then
+		for column = 0, 6 do
+			for row = 0, 1 do
+				if (column + row) % 2 == 0 then
+					local patch = part(
+						content,
+						"Patch",
+						tint,
+						scale(0.1, 0.34),
+						scale(0.07 + column * 0.143, 0.24 + row * 0.5),
+						45,
+						false,
+						0.3 + ((column * 3 + row) % 3) * 0.15
+					)
+					local ar = Instance.new("UIAspectRatioConstraint")
+					ar.AspectRatio = 1
+					ar.DominantAxis = Enum.DominantAxis.Height
+					ar.Parent = patch
+				end
+			end
+		end
+	elseif pattern == "rain" then
+		for i = 0, 9 do
+			part(
+				content,
+				"Streak",
+				tint,
+				scale(0.012, 0.3),
+				scale(0.04 + i * 0.105, 0.22 + (i % 3) * 0.26),
+				18,
+				false,
+				0.25 + (i % 2) * 0.2
+			)
+		end
 	end
 end
 

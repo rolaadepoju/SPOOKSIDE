@@ -33,27 +33,36 @@ export type Bundle = {
 local BundleCatalog = {}
 
 -- Acquisitions that make an item earned-only: never in a bundle.
-local EARNED = { "MASTERY", "LEVEL", "RANKED", "FIRST_NIGHT", "PASS", "EVENT" }
+-- GAMEPASS is here so a pass's own marks (Night Patron) can never also be sold in a bundle: one
+-- value is sold once.
+local EARNED = { "MASTERY", "LEVEL", "RANKED", "FIRST_NIGHT", "PASS", "EVENT", "GAMEPASS" }
 
 BundleCatalog.BUNDLES = table.freeze({
-	-- CANDLELIGHT PATRON: the launch supporter bundle. Original broad-use profile and showcase
-	-- pieces (every monster), sold only in this bundle. Not a rename of any free prestige.
+	-- CANDLELIGHT COLLECTION (id `candlelight_patron` is kept: it is the saved key and the Creator
+	-- Hub product's): a fixed hearth-themed cosmetic collection, sold only in this bundle, for
+	-- every monster. It is NOT a supporter mark: the permanent account/status pieces are the Night
+	-- Patron Game Pass's (Catalog/GamePassCatalog), and `validate` refuses any pass item in a
+	-- bundle, so the two never sell the same value. v1 was reconciled before any sale (the product
+	-- exists in both universes but nothing was bought), so its contents changed in place; once a
+	-- bundle has sold, a content change is a new version and a new product.
 	table.freeze({
 		id = "candlelight_patron",
 		version = 1,
-		kind = "supporter" :: "supporter",
-		displayName = "Candlelight Patron",
+		kind = "theme" :: "theme",
+		displayName = "Candlelight Collection",
 		items = table.freeze({
 			"title_candlelight_patron",
 			"banner_candlelight_patron",
 			"nameplate_candlelight_patron",
 			"badge_candlelight_patron",
+			"badge_candlelight_hearth_stamp",
 		}),
 		robux = 149,
 		productKey = "bundle_candlelight_patron_v1",
 	}),
-	-- VAMPIRE SPOTLIGHT: Curtain Call (premium skin) with Cape Flourish and a themed title. Cape
-	-- Flourish is a Coin item, so no Robux "separate total" exists: no saving is claimed.
+	-- VAMPIRE SPOTLIGHT: Curtain Call (premium skin) with Cape Flourish, a themed title and the
+	-- house they play in (a frame and a seal, bundle-only). Cape Flourish is a Coin item, so no
+	-- Robux "separate total" exists: no saving is claimed.
 	table.freeze({
 		id = "vampire_spotlight",
 		version = 1,
@@ -63,6 +72,8 @@ BundleCatalog.BUNDLES = table.freeze({
 			"vampire_skin_premium",
 			"vampire_emote_coin",
 			"title_spotlight_curtain_call",
+			"banner_spotlight_curtain_call",
+			"badge_spotlight_curtain_call",
 		}),
 		robux = 199,
 		productKey = "bundle_vampire_spotlight_v1",
@@ -84,11 +95,16 @@ end
 -- Problems with the bundle list against the catalog (ids unique per version, items real and never
 -- earned-only, product keys unique).
 function BundleCatalog.validate(catalog: LaunchCatalog.Catalog?): { string }
+	return BundleCatalog.validateList(BundleCatalog.BUNDLES, catalog)
+end
+
+-- The same check over any list of bundles (the specs hand it a deliberately bad one).
+function BundleCatalog.validateList(list: { Bundle }, catalog: LaunchCatalog.Catalog?): { string }
 	local items = (catalog or LaunchCatalog.DEFAULT).byId
 	local problems = {}
 	local seen: { [string]: boolean } = {}
 	local keys: { [string]: boolean } = {}
-	for _, bundle in BundleCatalog.BUNDLES do
+	for _, bundle in list do
 		local tag = bundle.id .. "@" .. bundle.version
 		if seen[tag] then
 			table.insert(problems, "duplicate bundle " .. tag)

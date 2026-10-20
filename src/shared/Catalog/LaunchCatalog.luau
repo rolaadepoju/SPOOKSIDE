@@ -854,8 +854,15 @@ local function seed(): Definition
 		kind: Kind,
 		display: string,
 		how: { Acquisition },
-		style: string?
+		style: string?,
+		tier: string?
 	)
+		local coins: number? = nil
+		if table.find(how, "COINS") then
+			coins = if tier
+				then (LaunchCatalogPricing.IDENTITY_TIERS :: any)[tier]
+				else coinsFor(kind)
+		end
 		add({
 			id = id,
 			kind = kind,
@@ -863,13 +870,17 @@ local function seed(): Definition
 			monsterId = nil,
 			displayName = display,
 			acquisition = how,
-			coins = if table.find(how, "COINS") then coinsFor(kind) else nil,
+			coins = coins,
 			crateEligible = table.find(how, "CRATE") ~= nil,
 			art = "FINAL",
 			previewRef = if style then "style:" .. style else nil,
 		})
 	end
 	local BUY: { Acquisition } = { "COINS", "CRATE" }
+	-- The Curio Shop collection: Coins alone (direct purchase, never rolled), priced by tier
+	-- (Economy/LaunchCatalogPricing.IDENTITY_TIERS). Original, themed looks; none names a rank, a
+	-- tier or Mastery, and none uses the Mastery candle device.
+	local DIRECT: { Acquisition } = { "COINS" }
 	-- Titles (Coins; a purchased title never names a rank, a tier or Mastery).
 	profileItem("title_gravedigger", "title", "Gravedigger", BUY)
 	profileItem("title_lantern_bearer", "title", "Lantern Bearer", BUY)
@@ -895,6 +906,120 @@ local function seed(): Definition
 	profileItem("nameplate_candlelit", "nameplate", "Candlelit", BUY, "candlelit")
 	profileItem("nameplate_moth_wing", "nameplate", "Moth Wing", BUY, "moth_wing")
 	profileItem("nameplate_paper_slip", "nameplate", "Paper Slip", BUY, "paper_slip")
+
+	-- CURIO SHOP COLLECTION (Coins, direct purchase).
+	-- Titles: street and household characters, plain words.
+	profileItem("title_porch_light_tender", "title", "Porch Light Tender", DIRECT, nil, "text")
+	profileItem("title_hedge_whisperer", "title", "Hedge Whisperer", DIRECT, nil, "text")
+	profileItem("title_mailbox_regular", "title", "Mailbox Regular", DIRECT, nil, "text")
+	profileItem("title_cellar_door_knocker", "title", "Cellar Door Knocker", DIRECT, nil, "text")
+	profileItem("title_lost_button", "title", "Lost Button", DIRECT, "whisper", "plain")
+	profileItem("title_crooked_chimney", "title", "Crooked Chimney", DIRECT, nil, "text")
+	profileItem("title_attic_dweller", "title", "Attic Dweller", DIRECT, nil, "text")
+	profileItem("title_moonlit_stroller", "title", "Moonlit Stroller", DIRECT, nil, "text")
+	profileItem("title_ticket_collector", "title", "Ticket Collector", DIRECT, nil, "text")
+	profileItem("title_pie_thief", "title", "Pie Thief", DIRECT, "whisper", "plain")
+	profileItem("title_weather_vane", "title", "Weather Vane", DIRECT, nil, "text")
+	profileItem("title_scrap_collector", "title", "Scrap Collector", DIRECT, nil, "text")
+	-- Nameplates.
+	profileItem("nameplate_hedgerow", "nameplate", "Hedgerow", DIRECT, "hedgerow", "plain")
+	profileItem(
+		"nameplate_porch_light",
+		"nameplate",
+		"Porch Light",
+		DIRECT,
+		"porch_light",
+		"ornate"
+	)
+	profileItem("nameplate_wax_letter", "nameplate", "Wax Letter", DIRECT, "wax_letter", "plain")
+	profileItem(
+		"nameplate_cellar_door",
+		"nameplate",
+		"Cellar Door",
+		DIRECT,
+		"cellar_door",
+		"ornate"
+	)
+	profileItem("nameplate_ticket_stub", "nameplate", "Ticket Stub", DIRECT, "ticket_stub", "plain")
+	profileItem(
+		"nameplate_weather_vane",
+		"nameplate",
+		"Weather Vane",
+		DIRECT,
+		"weather_vane",
+		"plain"
+	)
+	profileItem("nameplate_belfry", "nameplate", "Belfry", DIRECT, "belfry", "ornate")
+	profileItem(
+		"nameplate_cobweb_corner",
+		"nameplate",
+		"Cobweb Corner",
+		DIRECT,
+		"cobweb_corner",
+		"plain"
+	)
+	-- Banners / profile frames and backgrounds.
+	profileItem("banner_belfry_bats", "banner", "Belfry Bats", DIRECT, "belfry_bats", "showpiece")
+	profileItem(
+		"banner_crooked_windows",
+		"banner",
+		"Crooked Windows",
+		DIRECT,
+		"crooked_windows",
+		"ornate"
+	)
+	profileItem(
+		"banner_cobweb_corner",
+		"banner",
+		"Cobweb Corner",
+		DIRECT,
+		"cobweb_corner",
+		"ornate"
+	)
+	profileItem(
+		"banner_patchwork_quilt",
+		"banner",
+		"Patchwork Quilt",
+		DIRECT,
+		"patchwork_quilt",
+		"ornate"
+	)
+	profileItem("banner_drizzle", "banner", "Drizzle", DIRECT, "drizzle", "ornate")
+	profileItem(
+		"banner_porch_lanterns",
+		"banner",
+		"Porch Lanterns",
+		DIRECT,
+		"porch_lanterns",
+		"showpiece"
+	)
+	profileItem(
+		"banner_rooftop_stars",
+		"banner",
+		"Rooftop Stars",
+		DIRECT,
+		"rooftop_stars",
+		"showpiece"
+	)
+	profileItem(
+		"banner_harvest_fence",
+		"banner",
+		"Harvest Fence",
+		DIRECT,
+		"harvest_fence",
+		"ornate"
+	)
+	-- Badges, stamps and seals.
+	profileItem("badge_crooked_house", "badge", "Crooked House", DIRECT, "crooked_house", "ornate")
+	profileItem("badge_belfry_bat", "badge", "Belfry Bat", DIRECT, "belfry_bat", "plain")
+	profileItem("badge_brass_bell", "badge", "Brass Bell", DIRECT, "brass_bell", "ornate")
+	profileItem("badge_cobweb_stamp", "badge", "Cobweb Stamp", DIRECT, "cobweb_stamp", "plain")
+	profileItem("badge_raindrop", "badge", "Raindrop", DIRECT, "raindrop", "plain")
+	profileItem("badge_cellar_key", "badge", "Cellar Key", DIRECT, "cellar_key", "ornate")
+	profileItem("badge_hedge_leaf", "badge", "Hedge Leaf", DIRECT, "hedge_leaf", "plain")
+	profileItem("badge_mended_stitch", "badge", "Mended Stitch", DIRECT, "mended_stitch", "plain")
+	profileItem("badge_lamp_moth", "badge", "Lamp Moth", DIRECT, "lamp_moth", "ornate")
+	profileItem("badge_welcome_mat", "badge", "Welcome Mat", DIRECT, "welcome_mat", "plain")
 	-- An event reward no running event grants yet: a finished look, not obtainable today.
 	profileItem("nameplate_harvest_event", "nameplate", "Harvest Moon", { "EVENT" }, "harvest_moon")
 
@@ -933,31 +1058,59 @@ local function seed(): Definition
 	profileItem("badge_night_patron", "badge", "Patron Mark", GAMEPASS, "night_patron")
 
 	-- Bundle-only pieces (Catalog/BundleCatalog): sold only inside their bundle, never alone, never
-	-- rolled. Original supporter content; none imitates rank or Mastery.
+	-- rolled. Original content; none imitates rank or Mastery.
+	--
+	-- CANDLELIGHT COLLECTION (bundle id `candlelight_patron`, kept: it is the saved key and the
+	-- Creator Hub product's). A fixed hearth-themed cosmetic collection (lit windows, the crooked
+	-- house). The ids keep their old "patron" spelling because ids are saved and never renamed, but
+	-- nothing the player reads says "Patron": that word, and the supporter status it stands for,
+	-- belongs to the Night Patron Game Pass alone (no item is on both).
 	local BUNDLE_ONLY: { Acquisition } = { "BUNDLE" }
-	profileItem("title_candlelight_patron", "title", "Candlelight Patron", BUNDLE_ONLY)
+	profileItem("title_candlelight_patron", "title", "Hearthkeeper", BUNDLE_ONLY)
 	profileItem(
 		"banner_candlelight_patron",
 		"banner",
-		"Patron's Hall",
+		"Lit Windows",
 		BUNDLE_ONLY,
 		"candlelight_patron"
 	)
 	profileItem(
 		"nameplate_candlelight_patron",
 		"nameplate",
-		"Patron's Lantern",
+		"Hearth Lantern",
 		BUNDLE_ONLY,
 		"candlelight_patron"
 	)
 	profileItem(
 		"badge_candlelight_patron",
 		"badge",
-		"Patron's Seal",
+		"Hearth Seal",
 		BUNDLE_ONLY,
 		"candlelight_patron"
 	)
+	profileItem(
+		"badge_candlelight_hearth_stamp",
+		"badge",
+		"Hearth Stamp",
+		BUNDLE_ONLY,
+		"hearth_stamp"
+	)
+	-- VAMPIRE SPOTLIGHT: the skin, the emote and the title, plus the house they play in.
 	profileItem("title_spotlight_curtain_call", "title", "Curtain Call", BUNDLE_ONLY, "whisper")
+	profileItem(
+		"banner_spotlight_curtain_call",
+		"banner",
+		"Curtain Call Frame",
+		BUNDLE_ONLY,
+		"spotlight_curtain_call"
+	)
+	profileItem(
+		"badge_spotlight_curtain_call",
+		"badge",
+		"Curtain Call Seal",
+		BUNDLE_ONLY,
+		"spotlight_curtain_call"
+	)
 
 	-- MIDNIGHT MAIL, the launch pass's own content (Seasons/PassCatalog). Earned on the pass only.
 	-- Identity pieces are finished Paper & Ink recipes; the fitted skins, emotes and poses stay
