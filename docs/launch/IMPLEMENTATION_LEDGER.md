@@ -14,6 +14,22 @@ Canonical decisions are in `docs/decisions/DECISION_LOG.md` (2026-10-19 rows), o
 - a live Roblox Player smoke and rejoin (Player control was declined this session);
 - physical devices and real accounts.
 
+## Session 2026-10-20 (owner authorization: uploads, products, publishing)
+
+Deployed PRIVATELY to all five DEV and all five production places as **`lc-2026-10-20.1` = `fa105135`** (every publish confirmation Private).
+
+| Item | State | Evidence / next |
+|---|---|---|
+| Friendly fire on the real dash path | PASS headless | `tests/CaptureRuntime.spec` (the harness `typeof` now knows Vector3; greybox CARRY_OFFSET synced) |
+| Products | DONE | Midnight Mail pass 399, Candlelight Patron 149, Vampire Spotlight 199 in DEV (3720171358 / 3720171442 / 3720171507) and production (3720171610 / 3720171659 / 3720171753), Managed Pricing off; `Economy/ProductIds`. Pass stays unsellable until its 16 premium rows are finished |
+| Crate latch / lid audio | DONE | SPK_UI_Crate_Latch 105754145301175, SPK_UI_Crate_LidOpen 99101733905597 (RolaWorks), cues `Crate_Latch` / `Crate_LidOpen` |
+| Last Train art | DONE (first art pass) | crooked depots (battens, shingles, shutters, canopy, pillars), 46 RolaWorks meshes + atlas (Image ids 107463520040918 / 132788512644552 / 93941735613641), `assets/environment/last_train/kit`, 0 TEMP pieces, 60 fps in Studio; polish: depot cream battens bloom under nearby lanterns |
+| Capture + Last Train live | DONE | ModeCatalog live, flag on, Last Train live (Casual rotation Keep/CS, Keep/LT, Capture/LT; Capture needs 4 players); Ranked keeps Capture off (`ranked_capture_the_pumpkin` = false); map sign 90203340745074 |
+| Capture Ending text on the real UI | PASS (Bone) | Studio 2-client run: `SpooksideMatch.Root.Ending.Stamp = BONE WINS!`; Moon/Draw by spec |
+| Shop physical identity displays + bundle hero | PARTIAL | props and text render (Studio DEV Hub, live production Player). DEFECT: the 2D text overlay is misaligned at real resolution in the live Player (labels spread outward from their props; Studio PS5 emulation looked aligned) — `Presentation/Shop/IdentityDisplay` + `UX/IdentityDisplayView.project`. Place-card text partly under the rope. |
+| Live Roblox Player (production) | PASS | join, profile, Hub, move, Shop, leave, rejoin with the same Ghost and 210 Coins (2026-10-20); Studio is not a substitute |
+| Still open | — | Game Passes (Night Patron, Wardrobe+, Emote Wheel+, Showcase+) design + icons + creation; badges; crate family (3-4 crate models in Blender); per-item crate reveals; expanded shop scenery and inventory; original-four presentation clips + Werewolf premium review + skin/clip uploads; Battle Pass premium art (16 rows); phone/gamepad hardware; four-account Ranked; worktree cleanup |
+
 ## Acceptance matrix
 
 Status is the implementation state; Result is verification (PASS = seen working where stated).
