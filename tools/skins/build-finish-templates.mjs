@@ -8,6 +8,12 @@
 //   node tools/skins/build-finish-templates.mjs --check [<map.json>]
 //   node tools/skins/build-finish-templates.mjs --write-manifest
 //
+// Every command takes --kind coin (default: the nine Coin finishes, SS_<M>_Skin_Alt_FBX) or --kind mastered (the ten candle-10
+// MASTERED skins, SS_<M>_Skin_Mastered_FBX, files SS_<M>_Skin_Mastered_{Color,Roughness}.png, manifest
+// assets/skin_manifests/mastered_skins_upload.json). The mastered kind includes the Vampire (same SS_Vampire_Default_FBX
+// template layout) and builds only from an ids map, so nothing is generated before the owner has uploaded the PNGs:
+//   node tools/skins/build-finish-templates.mjs --kind mastered <mastered_ids.json>
+//
 // <map.json> is { "SS_Werewolf_Skin_Alt_Color.png": "123456789", "SS_Werewolf_Skin_Alt_Roughness.png": "987654321", ... }
 // (the Roblox image asset ids the owner got from the upload, never invented). The tool refuses a missing, zero,
 // non-numeric or duplicated id, and refuses to write a template unless BOTH of its ids are present.
@@ -24,11 +30,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const MANIFEST = path.join(ROOT, "assets", "skin_manifests", "coin_finishes_upload.json");
 const SKINS_DIR = path.join(ROOT, "assets", "skins");
 
 // monsterKey -> display name used in the files; finish names are the design names (docs/art/skins/COIN_FINISHES.md).
-const MONSTERS = [
+const COIN_MONSTERS = [
 	["werewolf", "Werewolf", "Rainwalker"],
 	["witch", "Witch", "Tea & Ink"],
 	["ghost", "Ghost", "Moonwash"],
@@ -39,7 +44,21 @@ const MONSTERS = [
 	["gargoyle", "Gargoyle", "Mossed Slate"],
 	["slime", "Slime", "Blackberry"],
 ];
-const SIZES = { color: 1024, roughness: 512 };
+// the MASTERED finish: one design name for all ten (docs/art/skins/MASTERED_SKINS.md)
+const MASTERED_MONSTERS = [...COIN_MONSTERS.map(([k, M]) => [k, M, "Candle-Gilt"]), ["vampire", "Vampire", "Candle-Gilt"]];
+const KINDS = {
+	coin: { monsters: COIN_MONSTERS, suffix: "Alt", folder: "alt", manifest: "coin_finishes_upload.json", label: "nine Coin finish", catalogSuffix: "skin_alt" },
+	mastered: { monsters: MASTERED_MONSTERS, suffix: "Mastered", folder: "mastered", manifest: "mastered_skins_upload.json", label: "ten MASTERED", catalogSuffix: "skin_mastered", metal: true },
+};
+const argvKind = process.argv.includes("--kind") ? process.argv[process.argv.indexOf("--kind") + 1] : "coin";
+if (!KINDS[argvKind]) fail("--kind must be coin or mastered");
+const K = KINDS[argvKind];
+const MONSTERS = K.monsters;
+const MANIFEST = path.join(ROOT, "assets", "skin_manifests", K.manifest);
+const SIZES = { color: 1024, roughness: 512, metalness: 512 };
+const ROLE_NAME = { color: "Color", roughness: "Roughness", metalness: "Metalness" };
+const ROLE_MAP = { color: "ColorMap", roughness: "RoughnessMap", metalness: "MetalnessMap" };
+const roles = () => (K.metal ? ["color", "roughness", "metalness"] : ["color", "roughness"]);
 
 function fail(msg) {
 	console.error("build-finish-templates: " + msg);
@@ -57,13 +76,13 @@ function sha256(file) {
 }
 
 function pngPath(key, M, role) {
-	return `art/textures/${key}/skins/alt/SS_${M}_Skin_Alt_${role === "color" ? "Color" : "Roughness"}.png`;
+	return `art/textures/${key}/skins/${K.folder}/SS_${M}_Skin_${K.suffix}_${ROLE_NAME[role]}.png`;
 }
 
 function writeManifest() {
 	const files = [];
 	for (const [key, M, finish] of MONSTERS) {
-		for (const role of ["color", "roughness"]) {
+		for (const role of roles()) {
 			const rel = pngPath(key, M, role);
 			const abs = path.join(ROOT, rel);
 			if (!fs.existsSync(abs)) fail(`missing ${rel}`);
@@ -74,22 +93,22 @@ function writeManifest() {
 				role,
 				monster: key,
 				finish,
-				catalogId: `${key}_skin_alt`,
-				templateName: `SS_${M}_Skin_Alt_FBX`,
+				catalogId: `${key}_${K.catalogSuffix}`,
+				templateName: `SS_${M}_Skin_${K.suffix}_FBX`,
 				defaultTemplate: `SS_${M}_Default_FBX`,
 				width: w,
 				height: h,
 				sha256: sha256(abs),
 				robloxType: "Image (assetTypeId 1)",
-				goesIn: `${role === "color" ? "ColorMap" : "RoughnessMap"} of the SurfaceAppearance under SS_${M}_Default_Body`,
+				goesIn: `${ROLE_MAP[role]} of the SurfaceAppearance under SS_${M}_Default_Body`,
 			});
 		}
 	}
 	const doc = {
 		_comment:
-			"Upload manifest for the nine Coin finish skins. Upload each PNG as an Image under the owner's creator (RolaWorks), then write { fileName: assetId } and run tools/skins/build-finish-templates.mjs <map.json>. No ids exist yet; never invent one.",
-		status: "AUTHORED, NOT UPLOADED",
-		generator: "node tools/skins/build-finish-templates.mjs --write-manifest",
+			`Upload manifest for the ${K.label} skins. Upload each PNG as an Image under the owner's creator (RolaWorks), then write { fileName: assetId } and run node tools/skins/build-finish-templates.mjs --kind ${argvKind} <map.json>. No ids exist yet; never invent one.`,
+		status: argvKind === "mastered" ? "PENDING_OWNER_UPLOAD" : "AUTHORED, NOT UPLOADED",
+		generator: `node tools/skins/build-finish-templates.mjs --kind ${argvKind} --write-manifest`,
 		files,
 	};
 	fs.mkdirSync(path.dirname(MANIFEST), { recursive: true });
@@ -133,9 +152,11 @@ function bodyBlock(xml, M) {
 
 const RE_COLOR = /(<Content name="ColorMap"><url>)rbxassetid:\/\/[0-9]+(<\/url><\/Content>)/;
 const RE_ROUGH = /(<Content name="RoughnessMap"><url>)rbxassetid:\/\/[0-9]+(<\/url><\/Content>)/;
+const RE_METAL = /(<Content name="MetalnessMap">)(?:<null><\/null>|<url>rbxassetid:\/\/[0-9]+<\/url>)(<\/Content>)/;
 const RE_PACK = /<Content name="TexturePack"><url>rbxassetid:\/\/[0-9]+<\/url><\/Content>/;
 
-function buildTemplate(M, colorId, roughId) {
+function buildTemplate(M, colorId, roughId, metalId) {
+	// the model keeps the default template's structure; only its name and the two body ids change
 	const src = path.join(SKINS_DIR, `SS_${M}_Default_FBX.rbxmx`);
 	if (!fs.existsSync(src)) fail(`default template missing: ${path.relative(ROOT, src)}`);
 	const xml = fs.readFileSync(src, "utf8");
@@ -149,10 +170,14 @@ function buildTemplate(M, colorId, roughId) {
 		.replace(RE_COLOR, `$1rbxassetid://${colorId}$2`)
 		.replace(RE_ROUGH, `$1rbxassetid://${roughId}$2`)
 		.replace(RE_PACK, '<Content name="TexturePack"><null></null></Content>');
+	if (metalId) {
+		if (!RE_METAL.test(body)) fail(`${path.basename(src)} body SurfaceAppearance has no MetalnessMap`);
+		body = body.replace(RE_METAL, `$1<url>rbxassetid://${metalId}</url>$2`);
+	}
 	let out = xml.slice(0, blk[0]) + body + xml.slice(blk[1]);
 	const modelName = `<string name="Name">SS_${M}_Default_FBX</string>`;
 	if (out.split(modelName).length !== 2) fail(`expected exactly one model name line ${modelName}`);
-	out = out.replace(modelName, `<string name="Name">SS_${M}_Skin_Alt_FBX</string>`);
+	out = out.replace(modelName, `<string name="Name">SS_${M}_Skin_${K.suffix}_FBX</string>`);
 	return out;
 }
 
@@ -171,13 +196,13 @@ function check(mapFile) {
 	const errors = [];
 	const entries = manifest.files ?? [];
 	for (const [key, M] of MONSTERS) {
-		for (const role of ["color", "roughness"]) {
+		for (const role of roles()) {
 			const e = entries.find((x) => x.monster === key && x.role === role);
 			if (!e) {
 				errors.push(`manifest has no ${key} ${role}`);
 				continue;
 			}
-			if (e.templateName !== `SS_${M}_Skin_Alt_FBX`) errors.push(`${e.file}: wrong templateName ${e.templateName}`);
+			if (e.templateName !== `SS_${M}_Skin_${K.suffix}_FBX`) errors.push(`${e.file}: wrong templateName ${e.templateName}`);
 			const abs = path.join(ROOT, e.path);
 			if (!fs.existsSync(abs)) {
 				errors.push(`${e.path} does not exist`);
@@ -200,11 +225,11 @@ function check(mapFile) {
 			const body = xml.slice(blk[0], blk[1]);
 			if (!RE_COLOR.test(body) || !RE_ROUGH.test(body) || !RE_PACK.test(body)) errors.push(`SS_${M}_Default_FBX.rbxmx: body ColorMap/RoughnessMap/TexturePack not all set`);
 		}
-		const alt = path.join(SKINS_DIR, `SS_${M}_Skin_Alt_FBX.rbxmx`);
+		const alt = path.join(SKINS_DIR, `SS_${M}_Skin_${K.suffix}_FBX.rbxmx`);
 		if (fs.existsSync(alt)) {
 			const d = diffLines(xml, fs.readFileSync(alt, "utf8"));
-			const bad = d.filter((l) => !/^<string name="Name">SS_.*_FBX<\/string>$|name="ColorMap"|name="RoughnessMap"|name="TexturePack"/.test(l));
-			if (bad.length || d.length > 4) errors.push(`SS_${M}_Skin_Alt_FBX.rbxmx differs from its default beyond name/ColorMap/RoughnessMap/TexturePack: ${bad.join(" | ")}`);
+			const bad = d.filter((l) => !/^<string name="Name">SS_.*_FBX<\/string>$|name="ColorMap"|name="RoughnessMap"|name="MetalnessMap"|name="TexturePack"/.test(l));
+			if (bad.length || d.length > (K.metal ? 5 : 4)) errors.push(`SS_${M}_Skin_${K.suffix}_FBX.rbxmx differs from its default beyond name/ColorMap/RoughnessMap/MetalnessMap/TexturePack: ${bad.join(" | ")}`);
 		}
 	}
 	if (mapFile) {
@@ -217,32 +242,33 @@ function check(mapFile) {
 		for (const e of errors) console.error("CHECK FAIL: " + e);
 		process.exit(1);
 	}
-	console.log(`CHECK OK: ${entries.length} PNGs (${MONSTERS.length} finishes), default templates intact${mapFile ? ", map complete" : ""}.`);
+	console.log(`CHECK OK: ${entries.length} PNGs (${MONSTERS.length} ${argvKind} finishes), default templates intact${mapFile ? ", map complete" : ""}.`);
 }
 
 function main() {
 	const args = process.argv.slice(2);
 	if (args.includes("--write-manifest")) return writeManifest();
-	if (args.includes("--check")) return check(args.find((a) => !a.startsWith("--")));
-	const mapFile = args.find((a) => !a.startsWith("--") && args[args.indexOf(a) - 1] !== "--out" && args[args.indexOf(a) - 1] !== "--only");
-	if (!mapFile) fail("usage: build-finish-templates.mjs <map.json> [--out <dir>] [--only a,b] [--force] | --check [<map.json>] | --write-manifest");
+	if (args.includes("--check")) return check(args.find((a) => !a.startsWith("--") && args[args.indexOf(a) - 1] !== "--kind"));
+	const mapFile = args.find((a) => !a.startsWith("--") && !["--out", "--only", "--kind"].includes(args[args.indexOf(a) - 1]));
+	if (!mapFile) fail("usage: build-finish-templates.mjs [--kind coin|mastered] <map.json> [--out <dir>] [--only a,b] [--force] | --check [<map.json>] | --write-manifest");
 	const outDir = args.includes("--out") ? path.resolve(args[args.indexOf("--out") + 1]) : SKINS_DIR;
 	const only = args.includes("--only") ? args[args.indexOf("--only") + 1].split(",") : null;
 	const force = args.includes("--force");
 	const manifest = loadManifest();
 	const map = loadMap(mapFile);
 	const known = new Set(manifest.files.map((e) => e.file));
-	for (const n of Object.keys(map)) if (!known.has(n)) fail(`map entry ${n} is not in the manifest (assets/skin_manifests/coin_finishes_upload.json)`);
+	for (const n of Object.keys(map)) if (!known.has(n)) fail(`map entry ${n} is not in the manifest (${path.relative(ROOT, MANIFEST)})`);
 	fs.mkdirSync(outDir, { recursive: true });
 	let built = 0;
 	for (const [key, M] of MONSTERS) {
 		if (only && !only.includes(key)) continue;
-		const cName = `SS_${M}_Skin_Alt_Color.png`;
-		const rName = `SS_${M}_Skin_Alt_Roughness.png`;
-		if (!(cName in map) || !(rName in map)) fail(`${key}: need BOTH ${cName} and ${rName} in the map (refusing a half-swapped template)`);
-		const dest = path.join(outDir, `SS_${M}_Skin_Alt_FBX.rbxmx`);
+		const cName = `SS_${M}_Skin_${K.suffix}_Color.png`;
+		const rName = `SS_${M}_Skin_${K.suffix}_Roughness.png`;
+		const mName = `SS_${M}_Skin_${K.suffix}_Metalness.png`;
+		if (!(cName in map) || !(rName in map) || (K.metal && !(mName in map))) fail(`${key}: need ${cName}, ${rName}${K.metal ? " and " + mName : ""} in the map (refusing a half-swapped template)`);
+		const dest = path.join(outDir, `SS_${M}_Skin_${K.suffix}_FBX.rbxmx`);
 		if (fs.existsSync(dest) && !force) fail(`${dest} exists (pass --force to overwrite)`);
-		fs.writeFileSync(dest, buildTemplate(M, map[cName], map[rName]));
+		fs.writeFileSync(dest, buildTemplate(M, map[cName], map[rName], K.metal ? map[mName] : null));
 		console.log(`wrote ${dest}`);
 		built++;
 	}
