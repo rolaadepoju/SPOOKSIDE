@@ -320,6 +320,15 @@ function StoreHandlers.equip(
 			)
 		end
 	end
+	-- A social idle, READY animation or result pose changed (or cleared): the Player attributes the clients play from follow
+	-- the saved, re-verified choice for the monster the player wears.
+	if answer.ok and CosmeticLook.CLIP_ATTRIBUTES[slot] then
+		local profile = server.ctx.profiles.get(userId)
+		local setClips = server.ctx.bodies.setClips
+		if profile and setClips then
+			setClips(userId, CosmeticLook.clipsOf(profile, catalogOf(server)))
+		end
+	end
 	-- A title or nameplate changed: the overhead plate other players see follows the saved choice.
 	if answer.ok and IdentityFlair.SLOTS[slot] then
 		local profile = server.ctx.profiles.get(userId)

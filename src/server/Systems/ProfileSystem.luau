@@ -19,6 +19,7 @@ local AnalyticsService = require(Server.Analytics.AnalyticsService)
 local PlayerSettlement = require(Server.Match.PlayerSettlement)
 local FeatureFlags = require(game:GetService("ReplicatedStorage").Shared.Flags.FeatureFlags)
 local MonsterMastery = require(game:GetService("ReplicatedStorage").Shared.Meta.MonsterMastery)
+local CosmeticLook = require(game:GetService("ReplicatedStorage").Shared.Meta.CosmeticLook)
 local EventCatalog = require(game:GetService("ReplicatedStorage").Shared.LiveOps.EventCatalog)
 local RewardModifiers = require(game:GetService("ReplicatedStorage").Shared.LiveOps.RewardModifiers)
 local DataStoreRecordStore = require(Server.Profile.Roblox.DataStoreRecordStore)
@@ -169,6 +170,8 @@ local function loadFor(player: Player)
 			PlayerData.set(player, MonsterMastery.DATA_NAME, MonsterMastery.snapshot(profile))
 			-- The overhead plate other players see (equipped, owned title and nameplate only).
 			IdentityFlair.apply(player, IdentityFlair.values(profile))
+			-- Their equipped social idle / READY animation / result pose (server-verified Player attributes).
+			CosmeticLook.applyClips(player, CosmeticLook.clipsOf(profile))
 		end
 		player:SetAttribute("SpkProfileReady", true)
 	end

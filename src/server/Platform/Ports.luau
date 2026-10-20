@@ -180,6 +180,13 @@ export type BodyPort = {
 	-- Publishes the player's equipped title and nameplate (Platform/IdentityFlair attributes on the
 	-- Player) for the Hub / Yard overhead plate. Presentation of a saved, owned choice only.
 	setFlair: ((userId: number, title: string?, titleStyle: string?, nameplate: string?) -> ())?,
+	-- Publishes the player's equipped, server-verified animation cosmetics for the monster they wear
+	-- (Meta/CosmeticLook.clipsOf: social idle, READY animation, result pose) as Player attributes the
+	-- clients play from. Presentation of a saved, owned choice only.
+	setClips: ((
+		userId: number,
+		clips: { socialIdle: string?, readyAnim: string?, resultPose: string? }
+	) -> ())?,
 }
 
 -- Beginner servers: the Yard's graduation beat (Beginner/YardService over Maps/Yard/YardGraduation).

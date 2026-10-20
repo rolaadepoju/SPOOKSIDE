@@ -19,13 +19,54 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AttackCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("AttackCatalog"))
 local MonsterCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("MonsterCatalog"))
 local Context = require(Shared:WaitForChild("Gameplay"):WaitForChild("Context"))
+local MasteryArt = require(Shared:WaitForChild("Catalog"):WaitForChild("MasteryArt"))
+local EmoteClips = require(script.Parent.EmoteClips)
 local Effects = require(script.Parent.Effects)
 local SkinRig = require(script.Parent.SkinRig)
 local Stride = require(script.Parent.Stride)
 
 local MonsterAnimBase = {}
 
+local Players = game:GetService("Players")
+
+-- A Hub social body's equipped social idle (a Mastery candle-6 rung): the clip the server verified and published on the owner
+-- (Meta/CosmeticLook.clipsOf, the `ss_idle` Player attribute), registered for this body's monster. nil for a gameplay actor, a
+-- body whose owner wears no social idle, or another monster's rung: the profile's own idle plays.
+local SOCIAL_IDLE_RECHECK = 0.25 -- seconds between looks at the owner's attribute (a body is not re-dressed per frame)
+local function socialIdleId(model: Model): string?
+	if not model:HasTag(Context.SOCIAL_TAG) then
+		return nil
+	end
+	local monsterId = model:GetAttribute("mon")
+	local owner = Players:GetPlayerFromCharacter(model)
+	if typeof(monsterId) ~= "string" or not owner then
+		return nil
+	end
+	local clip = EmoteClips.roleClip(
+		owner:GetAttribute(MasteryArt.CLIP_ATTRIBUTES.socialIdle),
+		monsterId,
+		"idle"
+	)
+	return if clip then clip.id else nil
+end
+
+local socialAnimations: { [string]: Animation } = {}
+local function socialAnimation(id: string): Animation
+	local known = socialAnimations[id]
+	if known then
+		return known
+	end
+	local animation = Instance.new("Animation")
+	animation.Name = "SocialIdle_" .. id
+	animation.AnimationId = id
+	socialAnimations[id] = animation
+	return animation
+end
+
 export type State = {
+	-- The social idle clip this state's idle track was loaded from (nil: the profile's own), and when it was last re-checked.
+	idleId: string?,
+	idleCheckedAt: number,
 	model: Model,
 	skin: Model,
 	tracks: { [string]: AnimationTrack },
@@ -331,7 +372,10 @@ function MonsterAnimBase.new(profile: Profile): Controller
 		if hasClips and not animationController then
 			return nil
 		end
+		local idleId = socialIdleId(model)
 		local state: State = {
+			idleId = idleId,
+			idleCheckedAt = os.clock(),
 			model = model,
 			skin = skin,
 			tracks = {},
@@ -351,11 +395,21 @@ function MonsterAnimBase.new(profile: Profile): Controller
 			animator.Parent = animationController
 			local priorities = profile.priorities
 			for name, animation in animations do
+				if name == "idle" and idleId then
+					continue -- the equipped social idle stands in for it below
+				end
 				local track = animator:LoadAnimation(animation)
 				if priorities then
 					track.Priority = priorities[name] or Enum.AnimationPriority.Action
 				end
 				state.tracks[name] = track
+			end
+			if idleId then
+				local track = animator:LoadAnimation(socialAnimation(idleId))
+				track.Priority = if priorities and priorities.idle
+					then priorities.idle
+					else Enum.AnimationPriority.Idle
+				state.tracks.idle = track
 			end
 		end
 		local signatureName = profile.signatureTrack
@@ -412,6 +466,21 @@ function MonsterAnimBase.new(profile: Profile): Controller
 				states[model] = current
 			end
 			local state = current :: State
+			-- The owner equipped or cleared a social idle (or changed monster): rebuild this state so its idle loads from the
+			-- new clip. Looked at a few times a second, not every frame; gameplay actors never have one.
+			local now = os.clock()
+			if now - state.idleCheckedAt >= SOCIAL_IDLE_RECHECK then
+				state.idleCheckedAt = now
+				if socialIdleId(model) ~= state.idleId then
+					release(model)
+					current = attach(model, skin)
+					if not current then
+						continue
+					end
+					states[model] = current
+					state = current :: State
+				end
+			end
 
 			if profile.beforeRagdoll then
 				profile.beforeRagdoll(state)

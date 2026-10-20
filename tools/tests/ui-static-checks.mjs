@@ -1175,6 +1175,50 @@ for (const name of DENSE) {
 	}
 }
 
+// 24. Monster Mastery clips: Catalog/MasteryArt is the ONE registry of the forty animated rungs (candle 2 emote, 5 result pose, 6
+//     social idle, 9 READY animation x ten monsters). Every registry id must equal the manifest's uploaded assetId (and the other way
+//     round), with the manifest's monster, role, authored length and loop flag; the manifest holds nothing the registry lacks.
+{
+	const masteryPath = join(root, "src/shared/Catalog/MasteryArt.luau");
+	const manifestPath = join(root, "assets/skin_manifests/mastery_clips_upload.json");
+	const rel = "src/shared/Catalog/MasteryArt.luau";
+	if (!existsSync(masteryPath)) {
+		fail(rel, "missing: the Mastery clip registry");
+	} else if (!existsSync(manifestPath)) {
+		fail("assets/skin_manifests/mastery_clips_upload.json", "must exist");
+	} else {
+		const src = readFileSync(masteryPath, "utf8");
+		const clips = [...src.matchAll(/\n\t([a-z]+_(?:emote|pose|idle|ready)_mastery) = \{\s*monster = "([a-z]+)",\s*role = "([a-z]+)",\s*id = "([^"]*)",\s*seconds = ([0-9.]+),\s*loop = (true|false),?\s*\}/g)].map((m) => ({ itemId: m[1], monster: m[2], role: m[3], id: m[4], seconds: Number(m[5]), loop: m[6] === "true" }));
+		const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+		const roleOfKind = { emote: "emote", resultPose: "result", socialIdle: "idle", readyAnim: "ready" };
+		if (clips.length !== 40) fail(rel, `expected 40 Mastery clips in CLIPS, found ${clips.length}`);
+		const byId = new Map(clips.map((c) => [c.itemId, c]));
+		if (byId.size !== clips.length) fail(rel, "an item id is registered twice");
+		for (const c of clips) {
+			const entry = (manifest.clips ?? []).find((e) => e.itemId === c.itemId);
+			if (!entry) {
+				fail(rel, `${c.itemId}: no entry in mastery_clips_upload.json`);
+				continue;
+			}
+			if (entry.monster !== c.monster || roleOfKind[entry.kind] !== c.role) fail(rel, `${c.itemId}: monster/role differ from the manifest`);
+			if (!c.itemId.startsWith(c.monster + "_")) fail(rel, `${c.itemId}: not this monster's item id`);
+			if (Math.abs(entry.seconds - c.seconds) > 0.011 || entry.loop !== c.loop) fail(rel, `${c.itemId}: authored length/loop differ from the manifest`);
+			const digits = c.id.match(/^rbxassetid:\/\/([1-9][0-9]{5,19})$/);
+			if (!digits) fail(rel, `${c.itemId}: ${c.id} is not a well-formed Animation id`);
+			else if (String(entry.assetId) !== digits[1]) fail(rel, `${c.itemId}: registry id ${digits[1]} is not the manifest assetId ${entry.assetId}`);
+			if (entry.status !== "UPLOADED_2026-10-20") fail(rel, `${c.itemId}: manifest status ${entry.status} is not an uploaded clip`);
+		}
+		for (const e of manifest.clips ?? []) {
+			if (!byId.has(e.itemId)) fail(rel, `${e.itemId} is in the manifest but not in the registry`);
+		}
+		const read = (r) => readFileSync(join(root, ...r.split("/")), "utf8");
+		const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+		const catalog = strip(read("src/shared/Catalog/LaunchCatalog.luau"));
+		if (!/MasteryArt\.finished\(/.test(catalog)) fail("src/shared/Catalog/LaunchCatalog.luau", "Mastery rungs must be FINAL through MasteryArt.finished");
+		if (!/MasteryArt\.CLIPS/.test(strip(read("src/client/Presentation/EmoteClips.luau")))) fail("src/client/Presentation/EmoteClips.luau", "the emote wheel must read the Mastery emotes from MasteryArt");
+	}
+}
+
 if (problems.length > 0) {
 	console.log(problems.join("\n"));
 	process.exit(1);

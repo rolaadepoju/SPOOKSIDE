@@ -35,6 +35,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Top3StageView = require(Shared:WaitForChild("UX"):WaitForChild("Top3StageView"))
 local Presentation = script.Parent.Parent
 local MonsterPresentation = require(Presentation:WaitForChild("MonsterPresentation"))
+local EmoteClips = require(Presentation:WaitForChild("EmoteClips"))
+local MasteryArt = require(Shared:WaitForChild("Catalog"):WaitForChild("MasteryArt"))
 local PresentationRegistry = require(Presentation:WaitForChild("PresentationRegistry"))
 local PresentationSettings = require(Presentation:WaitForChild("PresentationSettings"))
 local CinematicCamera = require(script.Parent:WaitForChild("CinematicCamera"))
@@ -408,6 +410,17 @@ local function pose(skin: Model, entry: Top3StageView.Cast, reduced: boolean): A
 	local controller = key and MonsterPresentation.controller(key)
 	local clips = controller and controller.profile.clips
 	local id: string? = nil
+	-- The placed player's equipped result pose (server-verified Player attribute, a Mastery rung or a pass piece) wins when its
+	-- clip is registered for this monster's rig.
+	local owner = Players:GetPlayerByUserId(entry.userId)
+	local equipped = if owner
+		then EmoteClips.roleClip(
+			owner:GetAttribute(MasteryArt.CLIP_ATTRIBUTES.resultPose),
+			entry.monster,
+			"result"
+		)
+		else nil
+	id = if equipped then equipped.id else nil
 	for _, clip in Top3StagePresenter.RESULT_CLIPS do
 		id = id or (clips and clips[clip])
 	end

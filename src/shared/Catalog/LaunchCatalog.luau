@@ -40,6 +40,7 @@
 local Shared = script.Parent.Parent
 local CosmeticPricing = require(Shared.Economy.CosmeticPricing)
 local CosmeticReadiness = require(script.Parent.CosmeticReadiness)
+local MasteryArt = require(script.Parent.MasteryArt)
 local MasteryVfx = require(script.Parent.MasteryVfx)
 local PassArt = require(script.Parent.PassArt)
 local LaunchCatalogPricing = require(Shared.Economy.LaunchCatalogPricing)
@@ -858,7 +859,11 @@ local function seed(): Definition
 				acquisition = { "MASTERY" },
 				candle = rung.candle,
 				crateEligible = false,
-				art = if finish then "FINAL" else "PLANNED",
+				-- The animated rungs (emote, result pose, social idle, READY animation) are FINAL exactly
+				-- when Catalog/MasteryArt registers their uploaded Animation id.
+				art = if finish or MasteryArt.finished(monsterId .. "_" .. rung.suffix)
+					then "FINAL"
+					else "PLANNED",
 				previewRef = ref,
 			})
 		end

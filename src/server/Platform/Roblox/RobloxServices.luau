@@ -239,6 +239,14 @@ function RobloxServices.bodies(): Ports.BodyPort
 				)
 			end
 		end,
+		setClips = function(userId: number, clips)
+			local target = player(userId)
+			if target then
+				local CosmeticLook =
+					require(game:GetService("ReplicatedStorage").Shared.Meta.CosmeticLook)
+				CosmeticLook.applyClips(target, clips)
+			end
+		end,
 	}
 end
 
