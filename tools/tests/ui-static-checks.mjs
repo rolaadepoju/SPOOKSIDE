@@ -911,6 +911,16 @@ for (const name of DENSE) {
 			if (!palette.has(m[1])) fail(rel, `palette key "${m[1]}" is not in Theme.palette`);
 		}
 	}
+	// The shop's physical identity display tints its kit meshes with fixed palette keys of its own.
+	{
+		const displayRel = "src/shared/UX/IdentityDisplayView.luau";
+		const display = strip(readFileSync(join(root, displayRel), "utf8"));
+		const keys = [...display.matchAll(/\bkey\s*=\s*"(\w+)"/g)];
+		if (keys.length === 0) fail(displayRel, "no tint keys found: the display must tint from palette keys");
+		for (const m of keys) {
+			if (!palette.has(m[1])) fail(displayRel, `palette key "${m[1]}" is not in Theme.palette`);
+		}
+	}
 	// Text on a nameplate face, and the label of a Mastery badge, must be readable (WCAG AA text).
 	for (const m of styles.matchAll(/^\s*(\w+) = \{ shape = "(\w+)", face = "(\w+)", ink = "(\w+)", flourish/gm)) {
 		if (contrast(m[3], m[4]) < 4.5) fail(stylesRel, `nameplate ${m[1]}: ${m[4]} on ${m[3]} is ${contrast(m[3], m[4]).toFixed(2)}:1 (needs 4.5:1)`);

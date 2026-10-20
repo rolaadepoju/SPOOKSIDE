@@ -6,6 +6,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Expect = require(script.Parent.Expect)
 
 local Shared = ReplicatedStorage.Shared
+local BundleCatalog = require(Shared.Catalog.BundleCatalog)
+local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local ShopBundleView = require(Shared.UX.ShopBundleView)
 local ShopSceneView = require(Shared.UX.ShopSceneView)
 
@@ -217,5 +219,59 @@ return {
 		do
 			Expect.falsy(string.find(text, banned, 1, true), banned)
 		end
+	end,
+
+	["the value line claims a saving only from the server's separate total"] = function()
+		local plain = ShopBundleView.build({ bundles = { bundle() } }).bundles[1]
+		Expect.equal(ShopBundleView.valueLine(plain), nil, "no separateTotal: no claim")
+		local priced = ShopBundleView.build({ bundles = { bundle({ separateTotal = 449 }) } })
+		Expect.equal(ShopBundleView.valueLine(priced.bundles[1]), "Saves 150 Robux.")
+		for _, total in { 299, 100, 0, -5 } do
+			local flat = ShopBundleView.build({ bundles = { bundle({ separateTotal = total }) } })
+			Expect.equal(ShopBundleView.valueLine(flat.bundles[1]), nil, tostring(total))
+		end
+		local all = bundle({ separateTotal = 449 })
+		for _, piece in all.items do
+			piece.owned = true
+		end
+		local owned = ShopBundleView.build({ bundles = { all } }).bundles[1]
+		Expect.equal(ShopBundleView.valueLine(owned), nil, "an owned bundle claims nothing")
+	end,
+
+	["the real launch bundles claim no saving the catalog does not compute"] = function()
+		local function owns(): boolean
+			return false
+		end
+		for _, def in BundleCatalog.BUNDLES do
+			local offer = BundleCatalog.offer(def, owns, 7001)
+			local view = ShopBundleView.build({ bundles = { offer } })
+			local line = ShopBundleView.valueLine(view.bundles[1])
+			Expect.equal(line == nil, offer.separateTotal == nil, def.id)
+		end
+	end,
+
+	["a bundle's pieces reach the showcase with the server's names and owned flags"] = function()
+		local def = BundleCatalog.get("vampire_spotlight") :: BundleCatalog.Bundle
+		local function owns(id: string): boolean
+			return id == "vampire_emote_coin"
+		end
+		local view = ShopBundleView.build({ bundles = { BundleCatalog.offer(def, owns, 7001) } })
+		local pieces = ShopBundleView.displayPieces(view.bundles[1], function(id: string)
+			return LaunchCatalog.DEFAULT.byId[id] :: any
+		end)
+		Expect.equal(#pieces, 3)
+		Expect.equal(pieces[1].kind, "skin")
+		Expect.equal(pieces[1].monsterId, "vampire")
+		Expect.truthy(pieces[1].premium)
+		Expect.truthy(pieces[2].owned)
+		Expect.falsy(pieces[1].owned)
+		Expect.equal(pieces[3].kind, "title")
+		Expect.equal(pieces[3].styleKey, "whisper")
+		-- An item the catalog does not know is a plain card with the server's name.
+		local unknown = ShopBundleView.displayPieces(view.bundles[1], function()
+			return nil
+		end)
+		Expect.equal(unknown[1].kind, "other")
+		Expect.equal(unknown[1].name, view.bundles[1].items[1].name)
 	end,
 }
