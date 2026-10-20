@@ -31,6 +31,11 @@ export type Table = {
 	passes: { [string]: number }?,
 	-- Catalog/BundleCatalog productKey (one per bundle id + version) -> product (0 = not configured).
 	bundles: { [string]: number }?,
+	-- Catalog/GamePassCatalog productKey -> Roblox GAME PASS id (0 = not configured: not for sale,
+	-- hidden, never prompted, never checked). A Game Pass is a permanent entitlement, NOT a
+	-- Developer Product: it is never mapped by ProcessReceipt and its ownership is read with
+	-- MarketplaceService:UserOwnsGamePassAsync (Entitlements/GamePassOwnership).
+	gamePasses: { [string]: number }?,
 }
 
 local ProductIds = {}
@@ -71,6 +76,13 @@ local UNIVERSES: { [number]: Table } = {
 			bundle_candlelight_patron_v1 = 3720171442, -- "Candlelight Patron Bundle", R$149
 			bundle_vampire_spotlight_v1 = 3720171507, -- "Vampire Spotlight Bundle", R$199
 		},
+		-- Game Pass ids, pasted from Creator Hub after the owner creates each pass. 0 = not for sale.
+		gamePasses = {
+			night_patron = 0,
+			wardrobe_plus = 0,
+			emote_wheel_plus = 0,
+			showcase_plus = 0,
+		},
 	},
 	[ProductIds.PRODUCTION] = {
 		-- Created 2026-10-18 by the lead in the production universe (RolaWorks), same names and
@@ -93,6 +105,13 @@ local UNIVERSES: { [number]: Table } = {
 		bundles = {
 			bundle_candlelight_patron_v1 = 3720171659, -- "Candlelight Patron Bundle", R$149
 			bundle_vampire_spotlight_v1 = 3720171753, -- "Vampire Spotlight Bundle", R$199
+		},
+		-- Game Pass ids, pasted from Creator Hub after the owner creates each pass. 0 = not for sale.
+		gamePasses = {
+			night_patron = 0,
+			wardrobe_plus = 0,
+			emote_wheel_plus = 0,
+			showcase_plus = 0,
 		},
 	},
 }
@@ -150,6 +169,12 @@ function ProductIds.bundle(universe: number, productKey: string): number
 	return if bundles then valid(bundles[productKey]) else 0
 end
 
+-- A Game Pass id in `universe` (0 = not configured there: not for sale, not checked).
+function ProductIds.gamePass(universe: number, passKey: string): number
+	local passes = ProductIds.tableFor(universe).gamePasses
+	return if passes then valid(passes[passKey]) else 0
+end
+
 -- A premium cosmetic's product id in `universe` (0 = not configured there).
 function ProductIds.cosmetic(universe: number, itemId: string): number
 	return valid(ProductIds.tableFor(universe).cosmetics[itemId])
@@ -187,7 +212,7 @@ function ProductIds.validate(): { string }
 	local seen: { [number]: string } = {}
 	local reference = UNIVERSES[ProductIds.PRIVATE_DEV]
 	for universe, entry in UNIVERSES do
-		for _, section in { "coinPacks", "cosmetics", "passes", "bundles" } do
+		for _, section in { "coinPacks", "cosmetics", "passes", "bundles", "gamePasses" } do
 			local ids: { [string]: number } = (entry :: any)[section] or {}
 			local ref: { [string]: number } = (reference :: any)[section] or {}
 			for key in ref do
@@ -229,6 +254,9 @@ for _, entry in UNIVERSES do
 	end
 	if entry.bundles then
 		table.freeze(entry.bundles)
+	end
+	if entry.gamePasses then
+		table.freeze(entry.gamePasses)
 	end
 	table.freeze(entry)
 end

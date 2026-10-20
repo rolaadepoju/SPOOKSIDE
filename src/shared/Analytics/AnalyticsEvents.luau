@@ -104,6 +104,13 @@ local EVENTS: { [string]: Contract } = {
 	store_visit = { fields = { userId = "number", kind = "string" } },
 	store_preview = { fields = { userId = "number", kind = "string" } },
 	pass_view = { fields = { userId = "number", kind = "string" } },
+	-- Game Passes (Catalog/GamePassCatalog; the Battle Pass is `pass_view`). `kind` is the pass
+	-- id only (night_patron, wardrobe_plus, emote_wheel_plus, showcase_plus): low cardinality.
+	-- view / prompt are client UX reports (Handlers/UxReportHandlers allowlist); owned is the
+	-- server's own fact, once per player and pass per server session (Platform/GamePassService).
+	gamepass_view = { fields = { userId = "number", kind = "string" } },
+	gamepass_prompt = { fields = { userId = "number", kind = "string" } },
+	gamepass_owned = { fields = { userId = "number", kind = "string" } },
 	-- Join Friend (Platform/Handlers/SocialHandlers): a teleport to a friend's Hub started.
 	friend_join = { fields = { userId = "number" } },
 	match_abandoned = {

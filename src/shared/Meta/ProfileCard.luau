@@ -10,6 +10,7 @@ local ProfileSchema = require(Shared.Profile.ProfileSchema)
 local CosmeticInventory = require(script.Parent.CosmeticInventory)
 local FirstNight = require(script.Parent.FirstNight)
 local MonsterMastery = require(script.Parent.MonsterMastery)
+local ProfileShowcase = require(script.Parent.ProfileShowcase)
 
 -- One equipped identity cosmetic as other players may see it: the catalog id, the text to show
 -- and the Paper & Ink recipe key (Catalog/IdentityStyles; nil for a plain title).
@@ -30,6 +31,11 @@ export type PublicCard = {
 	},
 	-- Founder identity tags other players may see (earned, never sold): "first_night".
 	founder: { string },
+	-- Night Patron (Game Pass, Catalog/GamePassCatalog): the small Patron mark on the card. True
+	-- when the profile holds the pass's Patron seal (granted while the pass is owned). Status only.
+	patron: boolean,
+	-- The profile showcase (Meta/ProfileShowcase): favourite cosmetics and mastered monsters.
+	showcase: { ProfileShowcase.Entry },
 	favoriteMonster: string?,
 	rank: string,
 	peakRank: string,
@@ -146,6 +152,8 @@ function ProfileCard.public(
 		badges = badges,
 		identity = identity,
 		founder = founder,
+		patron = profile.Inventory.Cosmetics["badge_night_patron"] == true,
+		showcase = ProfileShowcase.entries(profile, nil, ProfileShowcase.MAX),
 		favoriteMonster = favorite,
 		rank = profile.Ranked.Rank,
 		peakRank = profile.Ranked.PeakRank,

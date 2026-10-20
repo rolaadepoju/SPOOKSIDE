@@ -16,6 +16,12 @@
         "Bundles.bundle_candlelight_patron_v1": 3720171442,
         "Bundles.bundle_vampire_spotlight_v1": 3720171507
       },
+      "gamePassIds": {
+        "GamePasses.night_patron": 0,
+        "GamePasses.wardrobe_plus": 0,
+        "GamePasses.emote_wheel_plus": 0,
+        "GamePasses.showcase_plus": 0
+      },
       "created": "2026-10-16 (Coin packs); 2026-10-18 Curtain Call (R$149, Managed Pricing off, owner-approved); 2026-10-19 Midnight Mail pass R$399, Candlelight Patron R$149, Vampire Spotlight R$199 (lead, owner-authorized, Managed Pricing off)",
       "testStatus": "specs only; no live receipt yet"
     },
@@ -31,6 +37,12 @@
         "Passes.pass_midnight_mail_v1": 3720171610,
         "Bundles.bundle_candlelight_patron_v1": 3720171659,
         "Bundles.bundle_vampire_spotlight_v1": 3720171753
+      },
+      "gamePassIds": {
+        "GamePasses.night_patron": 0,
+        "GamePasses.wardrobe_plus": 0,
+        "GamePasses.emote_wheel_plus": 0,
+        "GamePasses.showcase_plus": 0
       },
       "created": "2026-10-18 (Coin packs and Curtain Call R$149, by the lead; Managed Pricing off, no icon yet; Curtain Call owner-approved). 2026-10-19 Midnight Mail pass R$399, Candlelight Patron R$149, Vampire Spotlight R$199 (lead, owner-authorized, Managed Pricing off, no icon yet).",
       "testStatus": "no purchase made; ids pasted from the lead's Creator Hub report"

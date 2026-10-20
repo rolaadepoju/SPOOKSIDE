@@ -55,6 +55,10 @@ export type Intent =
 	| "store.claimMastery"
 	| "store.openCrate"
 	| "emote.play"
+	| "pass.status"
+	| "preset.save"
+	| "preset.apply"
+	| "showcase.set"
 	| "settings.update"
 	| "casual.playAgain"
 	| "tutorial.introSeen"
@@ -177,6 +181,14 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 	-- catalog item and nothing else. Which monster plays it, whether it is owned and equipped, and
 	-- whether the player is social right now are all the server's own facts; never the client's.
 	["emote.play"] = { itemId = { kind = "id", max = 64 } },
+	-- Game Passes (Platform/Handlers/PassHandlers, Catalog/GamePassCatalog). `pass.status` asks the
+	-- server to re-read ownership from Roblox (after the purchase prompt closed) and answers the
+	-- passes view. Presets and the showcase name slots/entries only: the slot limits come from
+	-- the server's own ownership check, never from the payload.
+	["pass.status"] = {},
+	["preset.save"] = { index = { kind = "int", min = 1, max = 8 } },
+	["preset.apply"] = { index = { kind = "int", min = 1, max = 8 } },
+	["showcase.set"] = { slots = { kind = "table" } },
 	["store.claimMastery"] = {
 		monsterId = { kind = "id", max = 64 },
 		candle = { kind = "int", min = 1, max = 10 },

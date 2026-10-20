@@ -261,6 +261,20 @@ function RobloxServices.policy(): Ports.PolicyPort
 	}
 end
 
+-- Game Pass ownership: MarketplaceService:UserOwnsGamePassAsync (throttled and fallible; the
+-- service caches answers per session and fails closed on ok=false). Needs the player's UserId only.
+function RobloxServices.gamePasses(): Ports.GamePassPort
+	local MarketplaceService = game:GetService("MarketplaceService")
+	return {
+		owns = function(userId: number, gamePassId: number)
+			local ok, owns = pcall(function()
+				return MarketplaceService:UserOwnsGamePassAsync(userId, gamePassId)
+			end)
+			return ok, ok and owns == true
+		end,
+	}
+end
+
 function RobloxServices.configSource(storeName: string, key: string): Ports.ConfigSource
 	local DataStoreService = game:GetService("DataStoreService")
 	return {

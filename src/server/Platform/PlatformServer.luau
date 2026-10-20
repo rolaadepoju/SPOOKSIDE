@@ -19,6 +19,7 @@ local PromoRewards = require(Shared.Entitlements.PromoRewards)
 local SeasonCatalog = require(Shared.Seasons.SeasonCatalog)
 local ReportPolicy = require(Shared.Moderation.ReportPolicy)
 local FeedbackPolicy = require(script.Parent.FeedbackPolicy)
+local GamePassService = require(script.Parent.GamePassService)
 local CasualStore = require(script.Parent.CasualStore)
 local MatchAdmission = require(script.Parent.MatchAdmission)
 local MembershipService = require(script.Parent.MembershipService)
@@ -55,6 +56,7 @@ export type Server = {
 	limiter: RateLimiter.Limiter,
 	coordinator: TeleportCoordinator.Coordinator,
 	membership: MembershipService.Service,
+	passes: GamePassService.Service, -- Game Pass ownership: server-verified, cached per session
 	parties: PartyRegistry.Registry,
 	queued: { [number]: { modeId: string, since: number, refreshedAt: number } }, -- Ranked leaders here
 	match: MatchAdmission.State?, -- Match servers only
@@ -125,6 +127,7 @@ function PlatformServer.new(
 		limiter = RateLimiter.new(),
 		coordinator = TeleportCoordinator.new(ctx),
 		membership = MembershipService.new(ctx),
+		passes = GamePassService.new(ctx.gamePasses, nil, ctx.clock.now),
 		parties = PartyRegistry.new(ctx.jobId),
 		queued = {},
 		match = nil,

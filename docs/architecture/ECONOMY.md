@@ -203,6 +203,25 @@ Shapes and ranges, never a single tuned number: LOCKED 5/10; Level 5/10 inside p
 - Simulations: `node tools/balance/run-balance.mjs [--scenario <name>] [--preset <name>] [--players N] [--days D] [--seed S]`; output in `tools/balance/output/` (gitignored).
 - Report: `node tools/balance/run-balance.mjs --report` regenerates [BALANCE_REPORT](../balance/BALANCE_REPORT.md) (about three minutes). Guide: `tools/balance/README.md`.
 
+## 17a. Game Passes (LOCKED decisions, PLACEHOLDER prices, added 2026-10-19)
+
+Game Passes are permanent Roblox entitlements, kept apart from Developer Products (consumable Coin packs, premium cosmetics, bundles, the Battle Pass premium track). A pass is **status or convenience only**: nothing may touch attacks, cooldowns, movement, grabbing, Capture, Ranked, monster access, crate odds or Mastery. The pass list is pure data in `src/shared/Catalog/GamePassCatalog.luau` (id, name, description, benefits, suggested Robux price, productKey), validated by `GamePassCatalog.validate` (allowlisted `effects` keys only, no power or odds wording, unique ids and keys, whole-Robux price band 49-999).
+
+| Pass | Suggested price | Benefit | Base for everyone |
+|---|---|---|---|
+| **Night Patron** | R$249 | "Night Patron" title, nameplate, profile banner and Patron seal badge (earned-only identity items, acquisition `GAMEPASS`; the small Patron mark shows on the profile card) | none |
+| **Wardrobe+** | R$99 | 8 saved outfits (presets) | 3 |
+| **Emote Wheel+** | R$99 | 6 equipped emote slots per monster (`emote5`, `emote6`) | 4 |
+| **Showcase+** | R$149 | 6 profile showcase slots | 3 |
+
+- **Night Patron is not the Candlelight Patron bundle.** The bundle is a fixed cosmetic collection sold as a Developer Product; the pass is the permanent supporter marks. Its four items are never sold for Coins, never in a crate, bundle or the Battle Pass (`LaunchCatalog.validate` enforces one `GAMEPASS` source, no price, UNIVERSAL profile kind). They are granted into `Inventory.Cosmetics` once per piece (ledger key `gamepass:<pass>:<item>`, source `gamepass`) while the server sees the pass owned, then equip through the ordinary rules.
+- **Ownership is the server's.** `Platform/GamePassService` asks `MarketplaceService:UserOwnsGamePassAsync` through a port (`Ports.GamePassPort`, faked in the specs), caches per player for the session, refreshes that player on `PromptGamePassPurchaseFinished` (the prompt's `wasPurchased` is never trusted), fails closed on a failed lookup (retry after 30 s) and forgets the player on leave. A client only ever names a slot or an entry; limits come from the server (`Entitlements/GamePassEntitlements.limits`).
+- **Ids are per universe** in `Economy/ProductIds` under `gamePasses` (all 0 today: 0 means not for sale, hidden, no prompt, no lookup). The client opens `MarketplaceService:PromptGamePassPurchase` only in `Screens/Hub/PassPurchase`, only with the id the server put in the Hub view (`passes` section, `GamePassView.promptId`), never a number typed in the client. The book prints no Robux number: Roblox's own prompt shows the real price, so the suggested prices here can never disagree with Creator Hub.
+- **Slots.** Presets (`Meta/LoadoutPresets`, `preset.save` / `preset.apply`, saved in `Store.Presets`) keep one monster's skin and emote slots plus the profile pieces and never change the worn monster, attack or base skin; applying re-validates each piece through `LaunchStore.equip`. Emote slots 5-6 are refused (`SLOT_LOCKED` -> `PASS_REQUIRED`) without Emote Wheel+, and an emote in them does not play without it. The showcase (`Meta/ProfileShowcase`, `showcase.set`, saved in `Store.Showcase`) holds owned cosmetics and mastered monsters. Both profile fields are additive (reconciled on load; no schema version bump).
+- **No pay-to-win, checked statically:** `tools/tests/ui-static-checks.mjs` (check 19) fails if Gameplay, Ranked, Matchmaking, Match, Pumpkin, Spawning, Leaderboards, MonsterMastery or the server Match/Objective/Casual/Input folders name any Game Pass, preset or showcase module; check 15 allows a Game Pass prompt in one client file only.
+- **Analytics** (pass key only): `gamepass_view` and `gamepass_prompt` (client UX reports, allowlisted) and `gamepass_owned` (server, once per player and pass per session). The Battle Pass keeps `pass_view`.
+- **Creator Hub:** create each pass in each universe (private dev, then production), paste the id into `ProductIds.UNIVERSES[...].gamePasses` and `assets/monetization/products.json`. Ids are never guessed.
+
 ## 18. Open product decisions (UNRESOLVED)
 
 - Can Coins ever be bought with Robux? (Until decided: no Coin products, no Coins on the Premium pass track, every attack Mastery-gated.)

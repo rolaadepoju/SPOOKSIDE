@@ -38,7 +38,10 @@ local RankedSummary = require(Shared.Ranked.RankedSummary)
 local RewardClaim = require(Shared.Entitlements.RewardClaim)
 local RewardLedger = require(Shared.Profile.RewardLedger)
 local YardFlow = require(Shared.Maps.Yard.YardFlow)
+local GamePassEntitlements = require(Shared.Entitlements.GamePassEntitlements)
+local GamePassService = require(script.Parent.GamePassService)
 local PartyHandlers = require(script.Parent.Handlers.PartyHandlers)
+local PassHandlers = require(script.Parent.Handlers.PassHandlers)
 local PlatformRuntime = require(script.Parent.PlatformRuntime)
 local PlatformServer = require(script.Parent.PlatformServer)
 local ReceiptRouter = require(script.Parent.ReceiptRouter)
@@ -428,8 +431,15 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 			cosmetics = CosmeticInventory.owned(profile, catalog),
 			-- The emotes the Locker offers: equipped, owned and playable by the monster worn now
 			-- (display only; `emote.play` re-checks everything).
-			emotes = CosmeticLook.emoteList(profile),
+			emotes = CosmeticLook.emoteList(
+				profile,
+				nil,
+				GamePassEntitlements.limits(GamePassService.peek(server.passes, userId)).emoteSlots
+			),
 		},
+		-- Game Passes (Entitlements/GamePassView): ownership from the server's cached Roblox
+		-- check, slot limits, presets and showcase. Display only; every action re-checks.
+		passes = PassHandlers.viewFor(server, userId, profile),
 		shop = { open = #products > 0, products = products },
 		-- The Curiosity Shop PROTOTYPE (docs/architecture/STORE_PROTOTYPE.md): a read-only preview
 		-- behind `storePreview` (OFF by default). It never sells or grants anything.

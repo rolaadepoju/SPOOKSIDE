@@ -105,6 +105,10 @@ local CODES = {
 	"RANDOM_ITEMS_RESTRICTED", -- paid random items are off for this player: buy items directly
 	"CRATE_NOTHING_TO_ROLL", -- every crate item is already owned; nothing is charged
 	"CRATE_ODDS_CHANGED", -- the odds shown are stale; nothing is charged, the odds are re-shown
+	-- Game Passes (Catalog/GamePassCatalog): a convenience slot beyond the player's limit
+	"PASS_REQUIRED", -- needs the pass that unlocks it (Wardrobe+, Emote Wheel+, Showcase+)
+	"PRESET_EMPTY", -- applying a preset slot nothing was saved in
+	"SHOWCASE_INVALID", -- a showcase entry that is unknown, not owned or not mastered
 	-- Moderation
 	"REPORT_INVALID",
 	-- Player feedback (Platform/FeedbackPolicy)
@@ -255,6 +259,7 @@ MAP.store = {
 	UNKNOWN_SLOT = "COSMETIC_INVALID",
 	UNKNOWN_ITEM = "COSMETIC_INVALID",
 	WRONG_SLOT = "COSMETIC_INVALID",
+	SLOT_LOCKED = "PASS_REQUIRED",
 	REQUEST_REUSED = "REQUEST_INVALID",
 	INVALID = "REQUEST_INVALID",
 	RANDOM_ITEMS_RESTRICTED = "RANDOM_ITEMS_RESTRICTED",
@@ -273,6 +278,20 @@ MAP.emote = {
 }
 MAP.loadout = {
 	monsterNotOwned = "MONSTER_NOT_OWNED",
+}
+MAP.preset = {
+	INVALID = "REQUEST_INVALID",
+	SLOT_LOCKED = "PASS_REQUIRED",
+	NO_MONSTER = "MONSTER_NOT_OWNED",
+	EMPTY = "PRESET_EMPTY",
+}
+MAP.showcase = {
+	INVALID = "REQUEST_INVALID",
+	TOO_MANY = "PASS_REQUIRED",
+	DUPLICATE = "SHOWCASE_INVALID",
+	NOT_OWNED = "SHOWCASE_INVALID",
+	NOT_MASTERED = "SHOWCASE_INVALID",
+	UNKNOWN = "SHOWCASE_INVALID",
 }
 MAP.locker = {
 	unknownSlot = "COSMETIC_INVALID",
@@ -297,6 +316,8 @@ local DEFAULTS: { [string]: Code } = {
 	loadout = "REQUEST_INVALID",
 	store = "REQUEST_INVALID",
 	emote = "COSMETIC_INVALID",
+	preset = "REQUEST_INVALID",
+	showcase = "REQUEST_INVALID",
 }
 
 local ErrorCodes = {}

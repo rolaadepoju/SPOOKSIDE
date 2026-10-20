@@ -146,6 +146,22 @@ export type Store = {
 	Receipts: { [string]: Receipt },
 	-- Crate history: how many were opened and the most recent results (newest last).
 	Crate: { Opened: number, LastAt: number, Recent: { string } },
+	-- Saved loadout/cosmetic presets, slot "1".."8" -> preset (Meta/LoadoutPresets). Additive: a
+	-- profile saved before presets reconciles to {}. Slots 4-8 need the Wardrobe+ Game Pass to save
+	-- or apply (the server checks ownership); what was saved is kept either way.
+	Presets: { [string]: Preset },
+	-- Profile showcase entries, in order (Meta/ProfileShowcase): "c:<cosmetic id>" or
+	-- "m:<mastered monster id>". At most 3 (6 with Showcase+). Additive, reconciles to {}.
+	Showcase: { string },
+}
+
+-- One saved preset: the worn monster, its equipped skin and emote slots, and the profile pieces.
+export type Preset = {
+	Monster: string,
+	Skin: string?, -- the equipped cosmetic skin item id of Monster (nil: the default look)
+	Emotes: { [string]: string }, -- emote1..emote6 -> item id
+	Profile: { [string]: string }, -- nameplate / title / badge / banner -> item id
+	At: number,
 }
 
 export type Roster = {
@@ -210,6 +226,8 @@ function ProfileSchema.newStore(): Store
 		MasteryClaims = {},
 		Receipts = {},
 		Crate = { Opened = 0, LastAt = 0, Recent = {} },
+		Presets = {},
+		Showcase = {},
 	}
 end
 

@@ -37,6 +37,7 @@ local MasteryPanel = require(script.Parent.MasteryPanel) -- MASTERY HOOK (the Ma
 local ProfileBook = require(script.Parent.ProfileBook)
 local RetentionPanel = require(script.Parent.RetentionPanel) -- RETENTION HOOK
 local PassBook = require(script.Parent.PassBook) -- the Battle Pass book (opened from Rewards)
+local PassesBook = require(script.Parent.PassesBook) -- Game Passes, outfits and the showcase
 local RankedPanel = require(script.Parent.RankedPanel) -- RANKED HOOK
 local SocialBook = require(script.Parent.SocialBook) -- friends, party, players here, boards
 local CuriosityShop = require(script.Parent.CuriosityShop) -- INTERNAL Coins table tester (DevStoreTable)
@@ -81,6 +82,7 @@ local TITLES: { [string]: { kicker: string, title: string } } = {
 	mastery = { kicker = "Ten candles each", title = "Mastery" },
 	rewards = { kicker = "Today", title = "Rewards" },
 	pass = { kicker = "Battle Pass", title = "Pass" },
+	passes = { kicker = "Support Spookside", title = "Outfits and Passes" },
 	social = { kicker = "Friends and parties", title = "Social" },
 	profile = { kicker = Session.player.DisplayName, title = "Profile" },
 	ranked = { kicker = "Solo queue", title = "Ranked" },
@@ -120,6 +122,7 @@ local function sheet(id: string): (ScrollingFrame, TextButton, Frame)
 	-- (below the corner plaque) wherever the canvas has the room.
 	local tall = if id == "locker"
 			or id == "pass"
+			or id == "passes"
 			or id == "social"
 		then math.min(820, canvas.h - 140 - 24)
 		else 560
@@ -466,6 +469,19 @@ local function pass()
 	})
 end
 
+-- Outfits and Passes: the Game Passes, saved outfits and the profile showcase (Screens/Hub/
+-- PassesBook over UX/GamePassBookView). Opened from the Locker and the Profile; B / the close seal
+-- return to the Hub.
+local function passes()
+	local body, close, holder = sheet("passes")
+	PassesBook.fill(body, close, holder, {
+		root = context.root,
+		state = context.state,
+		refresh = context.refresh,
+	})
+	focusMap(close, body)
+end
+
 -- Social: friends in a Hub, your party, the players here and the boards (Screens/Hub/SocialBook
 -- over UX/SocialBookView). Opened from the Hub's Social seal; B / the close seal return to the Hub.
 local function social()
@@ -489,10 +505,18 @@ end
 -- numbers the server keeps.
 local function profile()
 	Books.close()
-	local book = ProfileBook.open(context.root, context.state(), {
-		displayName = Session.player.DisplayName,
-		name = Session.player.Name,
-	}, Books.close)
+	local book = ProfileBook.open(
+		context.root,
+		context.state(),
+		{
+			displayName = Session.player.DisplayName,
+			name = Session.player.Name,
+		},
+		Books.close,
+		function()
+			Books.open("passes")
+		end
+	)
 	open = { id = "profile", holder = book.holder }
 	Kit.openModal("hubBook", Books.close, book.holder, true) -- a side sheet
 	hideChat()
@@ -581,6 +605,7 @@ local OPENERS: { [string]: (string?) -> () } = {
 	end,
 	rewards = rewards,
 	pass = pass,
+	passes = passes,
 	social = social,
 	profile = profile,
 	ranked = ranked,

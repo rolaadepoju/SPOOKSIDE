@@ -20,6 +20,7 @@ local CoinSpend = require(script.Parent.CoinSpend)
 local Crate = require(script.Parent.Crate)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local CosmeticReadiness = require(Shared.Catalog.CosmeticReadiness)
+local GamePassEntitlements = require(Shared.Entitlements.GamePassEntitlements)
 local MonsterMastery = require(script.Parent.MonsterMastery)
 local MonsterStore = require(script.Parent.MonsterStore)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
@@ -37,6 +38,7 @@ type Profile = ProfileSchema.Profile
 --   NOT_OWNED            equip of something not owned (or a Mastery reward not claimed yet)
 --   ALREADY_CLAIMED      a Mastery claim made before
 --   UNKNOWN_SLOT / UNKNOWN_ITEM / WRONG_SLOT   equip shape problems
+--   SLOT_LOCKED          an emote slot beyond the player's Emote Wheel limit (needs Emote Wheel+)
 --   REQUEST_REUSED       a request id already used for a different purchase
 --   NOTHING_TO_ROLL      a crate with every eligible item already owned (nothing is charged)
 --   ODDS_CHANGED         the pool the player was shown is not the pool the roll would use now
@@ -54,6 +56,7 @@ export type Reason =
 	| "UNKNOWN_SLOT"
 	| "UNKNOWN_ITEM"
 	| "WRONG_SLOT"
+	| "SLOT_LOCKED"
 	| "REQUEST_REUSED"
 	| "NOTHING_TO_ROLL"
 	| "ODDS_CHANGED"
@@ -355,16 +358,30 @@ end
 -- Equips `itemId` in `slot` (clears the slot when nil). Monster slots need `monsterId` (an owned
 -- monster the item belongs to); profile slots (nameplate, title, badge, banner) ignore it. Only
 -- owned items equip; a Mastery reward must be earned (lit candle) AND claimed.
+-- `emoteSlots` is how many emote slots the player may fill (GamePassEntitlements.limits: 4, or 6
+-- with Emote Wheel+; default 4). Filling emote5 / emote6 beyond it is SLOT_LOCKED; clearing any
+-- slot is always allowed.
 function LaunchStore.equip(
 	profile: Profile,
 	catalog: LaunchCatalog.Catalog,
 	slot: string,
 	itemId: string?,
-	monsterId: string?
+	monsterId: string?,
+	emoteSlots: number?
 ): Result
 	local kind, isProfile = LaunchCatalog.slotKind(slot)
 	if not kind then
 		return fail("UNKNOWN_SLOT")
+	end
+	if
+		itemId ~= nil
+		and not GamePassEntitlements.emoteSlotAllowed(slot, {
+			presets = GamePassEntitlements.BASE.presets,
+			emoteSlots = emoteSlots or GamePassEntitlements.BASE.emoteSlots,
+			showcase = GamePassEntitlements.BASE.showcase,
+		})
+	then
+		return fail("SLOT_LOCKED")
 	end
 	if not isProfile then
 		if typeof(monsterId) ~= "string" or not catalog.monsterById[monsterId] then

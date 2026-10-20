@@ -18,6 +18,7 @@ export type Source =
 	| "rankedSeason"
 	| "battlePass"
 	| "purchase"
+	| "gamepass"
 	| "dailyReward"
 	| "playtime"
 	| "challenge"
@@ -46,6 +47,7 @@ local SOURCES: { [string]: boolean } = {
 	rankedSeason = true,
 	battlePass = true,
 	purchase = true,
+	gamepass = true, -- identity marks of an owned Game Pass (Platform/GamePassService)
 	dailyReward = true,
 	playtime = true,
 	challenge = true,
