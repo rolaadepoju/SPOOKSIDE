@@ -1,0 +1,1205 @@
+{
+	"schema": "spookside-mastery-clips-upload-v1",
+	"generatedBy": "tools/roblox/build-mastery-clips-manifest.mjs",
+	"howTo": "Studio: insert the .rbxmx (a KeyframeSequence), right-click it > Save to Roblox as an Animation under RolaWorks, then record the id in assetId. Wiring the id into the catalog (the rung's art = FINAL) is a later step; nothing is registered or uploaded by this file.",
+	"count": 40,
+	"clips": [
+		{
+			"monster": "werewolf",
+			"context": "emote",
+			"clip": "SS_Werewolf_Mastery_Emote",
+			"itemId": "werewolf_emote_mastery",
+			"candle": 2,
+			"kind": "emote",
+			"file": "assets/skins_draft/anims/werewolf/SS_Werewolf_Mastery_Emote.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "werewolf_emote_mastery",
+				"monster": "werewolf",
+				"role": "Emote"
+			},
+			"loop": false,
+			"keyframes": 121,
+			"seconds": 4,
+			"priority": "Action",
+			"markers": [
+				"Gather@10",
+				"Flame@34",
+				"Thump@68",
+				"Thump@82",
+				"Nod@104"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "werewolf",
+			"context": "ResultPose",
+			"clip": "SS_Werewolf_Mastery_Pose",
+			"itemId": "werewolf_pose_mastery",
+			"candle": 5,
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/werewolf/SS_Werewolf_Mastery_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "werewolf_pose_mastery",
+				"monster": "werewolf",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Hold@0",
+				"Breathe@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "werewolf",
+			"context": "SocialIdle",
+			"clip": "SS_Werewolf_Mastery_SocialIdle",
+			"itemId": "werewolf_idle_mastery",
+			"candle": 6,
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/werewolf/SS_Werewolf_Mastery_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "werewolf_idle_mastery",
+				"monster": "werewolf",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 96,
+			"seconds": 3.2,
+			"priority": "Idle",
+			"markers": [
+				"LookLeft@22",
+				"LookRight@72"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "werewolf",
+			"context": "Ready",
+			"clip": "SS_Werewolf_Mastery_Ready",
+			"itemId": "werewolf_ready_mastery",
+			"candle": 9,
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/werewolf/SS_Werewolf_Mastery_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "werewolf_ready_mastery",
+				"monster": "werewolf",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 54,
+			"seconds": 1.8,
+			"priority": "Action2",
+			"markers": [
+				"Coil@0",
+				"Snap@14"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "witch",
+			"context": "emote",
+			"clip": "SS_Witch_Mastery_Emote",
+			"itemId": "witch_emote_mastery",
+			"candle": 2,
+			"kind": "emote",
+			"file": "assets/skins_draft/anims/witch/SS_Witch_Mastery_Emote.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "witch_emote_mastery",
+				"monster": "witch",
+				"role": "Emote"
+			},
+			"loop": false,
+			"keyframes": 125,
+			"seconds": 4.13,
+			"priority": "Action",
+			"markers": [
+				"Rise@10",
+				"Flame@36",
+				"Admire@58",
+				"Sweep@68",
+				"HatTip@90",
+				"Wink@108"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "witch",
+			"context": "ResultPose",
+			"clip": "SS_Witch_Mastery_Pose",
+			"itemId": "witch_pose_mastery",
+			"candle": 5,
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/witch/SS_Witch_Mastery_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "witch_pose_mastery",
+				"monster": "witch",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Hold@0",
+				"Breathe@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "witch",
+			"context": "SocialIdle",
+			"clip": "SS_Witch_Mastery_SocialIdle",
+			"itemId": "witch_idle_mastery",
+			"candle": 6,
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/witch/SS_Witch_Mastery_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "witch_idle_mastery",
+				"monster": "witch",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 102,
+			"seconds": 3.4,
+			"priority": "Idle",
+			"markers": [
+				"GlanceLeft@26",
+				"GlanceRight@70"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "witch",
+			"context": "Ready",
+			"clip": "SS_Witch_Mastery_Ready",
+			"itemId": "witch_ready_mastery",
+			"candle": 9,
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/witch/SS_Witch_Mastery_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "witch_ready_mastery",
+				"monster": "witch",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 54,
+			"seconds": 1.8,
+			"priority": "Action2",
+			"markers": [
+				"Set@0",
+				"Cock@14"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "ghost",
+			"context": "emote",
+			"clip": "SS_Ghost_Mastery_Emote",
+			"itemId": "ghost_emote_mastery",
+			"candle": 2,
+			"kind": "emote",
+			"file": "assets/skins_draft/anims/ghost/SS_Ghost_Mastery_Emote.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "ghost_emote_mastery",
+				"monster": "ghost",
+				"role": "Emote"
+			},
+			"loop": false,
+			"keyframes": 125,
+			"seconds": 4.13,
+			"priority": "Action",
+			"markers": [
+				"Squash@8",
+				"Stretch@20",
+				"Flame@32",
+				"Bow@88",
+				"Wink@108"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "ghost",
+			"context": "ResultPose",
+			"clip": "SS_Ghost_Mastery_Pose",
+			"itemId": "ghost_pose_mastery",
+			"candle": 5,
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/ghost/SS_Ghost_Mastery_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "ghost_pose_mastery",
+				"monster": "ghost",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Hold@0",
+				"Rise@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "ghost",
+			"context": "SocialIdle",
+			"clip": "SS_Ghost_Mastery_SocialIdle",
+			"itemId": "ghost_idle_mastery",
+			"candle": 6,
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/ghost/SS_Ghost_Mastery_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "ghost_idle_mastery",
+				"monster": "ghost",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 102,
+			"seconds": 3.4,
+			"priority": "Idle",
+			"markers": [
+				"Rise@26",
+				"GlanceLeft@50",
+				"Rise@76"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "ghost",
+			"context": "Ready",
+			"clip": "SS_Ghost_Mastery_Ready",
+			"itemId": "ghost_ready_mastery",
+			"candle": 9,
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/ghost/SS_Ghost_Mastery_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "ghost_ready_mastery",
+				"monster": "ghost",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 48,
+			"seconds": 1.6,
+			"priority": "Action2",
+			"markers": [
+				"Crouch@0",
+				"Hop@12"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "skeleton",
+			"context": "emote",
+			"clip": "SS_Skeleton_Mastery_Emote",
+			"itemId": "skeleton_emote_mastery",
+			"candle": 2,
+			"kind": "emote",
+			"file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Mastery_Emote.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "skeleton_emote_mastery",
+				"monster": "skeleton",
+				"role": "Emote"
+			},
+			"loop": false,
+			"keyframes": 133,
+			"seconds": 4.4,
+			"priority": "Action",
+			"markers": [
+				"Slump@10",
+				"Flame@34",
+				"Thump@68",
+				"Thump@80",
+				"Bow@102"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "skeleton",
+			"context": "ResultPose",
+			"clip": "SS_Skeleton_Mastery_Pose",
+			"itemId": "skeleton_pose_mastery",
+			"candle": 5,
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Mastery_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "skeleton_pose_mastery",
+				"monster": "skeleton",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Hold@0",
+				"Heave@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "skeleton",
+			"context": "SocialIdle",
+			"clip": "SS_Skeleton_Mastery_SocialIdle",
+			"itemId": "skeleton_idle_mastery",
+			"candle": 6,
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Mastery_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "skeleton_idle_mastery",
+				"monster": "skeleton",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 102,
+			"seconds": 3.4,
+			"priority": "Idle",
+			"markers": [
+				"GlanceLeft@24",
+				"GlanceRight@66"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "skeleton",
+			"context": "Ready",
+			"clip": "SS_Skeleton_Mastery_Ready",
+			"itemId": "skeleton_ready_mastery",
+			"candle": 9,
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Mastery_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "skeleton_ready_mastery",
+				"monster": "skeleton",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 51,
+			"seconds": 1.7,
+			"priority": "Action2",
+			"markers": [
+				"Squat@0",
+				"PumpRight@13",
+				"PumpLeft@39"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "vampire",
+			"context": "emote",
+			"clip": "SS_Vampire_Mastery_Emote",
+			"itemId": "vampire_emote_mastery",
+			"candle": 2,
+			"kind": "emote",
+			"file": "assets/skins_draft/anims/vampire/SS_Vampire_Mastery_Emote.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/vampire/anim/export/SS_Vampire_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "vampire_emote_mastery",
+				"monster": "vampire",
+				"role": "Emote"
+			},
+			"loop": false,
+			"keyframes": 125,
+			"seconds": 4.13,
+			"priority": "Action",
+			"markers": [
+				"DrawUp@10",
+				"Candle@24",
+				"CapeSwish@58",
+				"BowStart@78",
+				"SmugGlance@106"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "vampire",
+			"context": "ResultPose",
+			"clip": "SS_Vampire_Mastery_Pose",
+			"itemId": "vampire_pose_mastery",
+			"candle": 5,
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/vampire/SS_Vampire_Mastery_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/vampire/anim/export/SS_Vampire_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "vampire_pose_mastery",
+				"monster": "vampire",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Hold@0",
+				"Lift@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "vampire",
+			"context": "SocialIdle",
+			"clip": "SS_Vampire_Mastery_SocialIdle",
+			"itemId": "vampire_idle_mastery",
+			"candle": 6,
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/vampire/SS_Vampire_Mastery_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/vampire/anim/export/SS_Vampire_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "vampire_idle_mastery",
+				"monster": "vampire",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 114,
+			"seconds": 3.8,
+			"priority": "Idle",
+			"markers": [
+				"LookLeft@28",
+				"FussCape@50",
+				"LookRight@86"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "vampire",
+			"context": "Ready",
+			"clip": "SS_Vampire_Mastery_Ready",
+			"itemId": "vampire_ready_mastery",
+			"candle": 9,
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/vampire/SS_Vampire_Mastery_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/vampire/anim/export/SS_Vampire_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "vampire_ready_mastery",
+				"monster": "vampire",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 48,
+			"seconds": 1.6,
+			"priority": "Action2",
+			"markers": [
+				"Coil@0",
+				"CapeSnap@10"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "mummy",
+			"context": "emote",
+			"clip": "SS_Mummy_Mastery_Emote",
+			"itemId": "mummy_emote_mastery",
+			"candle": 2,
+			"kind": "emote",
+			"file": "assets/skins_draft/anims/mummy/SS_Mummy_Mastery_Emote.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/mummy/anim/export/SS_Mummy_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "mummy_emote_mastery",
+				"monster": "mummy",
+				"role": "Emote"
+			},
+			"loop": false,
+			"keyframes": 125,
+			"seconds": 4.13,
+			"priority": "Action",
+			"markers": [
+				"Shy@10",
+				"Flame@44",
+				"Cheeks@78",
+				"Nod@114"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "mummy",
+			"context": "ResultPose",
+			"clip": "SS_Mummy_Mastery_Pose",
+			"itemId": "mummy_pose_mastery",
+			"candle": 5,
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/mummy/SS_Mummy_Mastery_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/mummy/anim/export/SS_Mummy_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "mummy_pose_mastery",
+				"monster": "mummy",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Hold@0",
+				"Lift@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "mummy",
+			"context": "SocialIdle",
+			"clip": "SS_Mummy_Mastery_SocialIdle",
+			"itemId": "mummy_idle_mastery",
+			"candle": 6,
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/mummy/SS_Mummy_Mastery_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/mummy/anim/export/SS_Mummy_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "mummy_idle_mastery",
+				"monster": "mummy",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 108,
+			"seconds": 3.6,
+			"priority": "Idle",
+			"markers": [
+				"GlanceAway@28",
+				"GlanceBack@80"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "mummy",
+			"context": "Ready",
+			"clip": "SS_Mummy_Mastery_Ready",
+			"itemId": "mummy_ready_mastery",
+			"candle": 9,
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/mummy/SS_Mummy_Mastery_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/mummy/anim/export/SS_Mummy_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "mummy_ready_mastery",
+				"monster": "mummy",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 48,
+			"seconds": 1.6,
+			"priority": "Action2",
+			"markers": [
+				"Crouch@0",
+				"Hop@12"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "patchwork",
+			"context": "emote",
+			"clip": "SS_Patchwork_Mastery_Emote",
+			"itemId": "patchwork_emote_mastery",
+			"candle": 2,
+			"kind": "emote",
+			"file": "assets/skins_draft/anims/patchwork/SS_Patchwork_Mastery_Emote.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/patchwork/anim/export/SS_Patchwork_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "patchwork_emote_mastery",
+				"monster": "patchwork",
+				"role": "Emote"
+			},
+			"loop": false,
+			"keyframes": 115,
+			"seconds": 3.8,
+			"priority": "Action",
+			"markers": [
+				"ChestOut@12",
+				"Torch@26",
+				"StaticShiver@40",
+				"Hop@66",
+				"Nod@100"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "patchwork",
+			"context": "ResultPose",
+			"clip": "SS_Patchwork_Mastery_Pose",
+			"itemId": "patchwork_pose_mastery",
+			"candle": 5,
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/patchwork/SS_Patchwork_Mastery_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/patchwork/anim/export/SS_Patchwork_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "patchwork_pose_mastery",
+				"monster": "patchwork",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Hold@0",
+				"Breathe@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "patchwork",
+			"context": "SocialIdle",
+			"clip": "SS_Patchwork_Mastery_SocialIdle",
+			"itemId": "patchwork_idle_mastery",
+			"candle": 6,
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/patchwork/SS_Patchwork_Mastery_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/patchwork/anim/export/SS_Patchwork_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "patchwork_idle_mastery",
+				"monster": "patchwork",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 102,
+			"seconds": 3.4,
+			"priority": "Idle",
+			"markers": [
+				"CheekPat@26",
+				"GlanceAway@76"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "patchwork",
+			"context": "Ready",
+			"clip": "SS_Patchwork_Mastery_Ready",
+			"itemId": "patchwork_ready_mastery",
+			"candle": 9,
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/patchwork/SS_Patchwork_Mastery_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/patchwork/anim/export/SS_Patchwork_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "patchwork_ready_mastery",
+				"monster": "patchwork",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 48,
+			"seconds": 1.6,
+			"priority": "Action2",
+			"markers": [
+				"SquareUp@0",
+				"Stamp@12"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "scarecrow",
+			"context": "emote",
+			"clip": "SS_Scarecrow_Mastery_Emote",
+			"itemId": "scarecrow_emote_mastery",
+			"candle": 2,
+			"kind": "emote",
+			"file": "assets/skins_draft/anims/scarecrow/SS_Scarecrow_Mastery_Emote.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/scarecrow/anim/export/SS_Scarecrow_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "scarecrow_emote_mastery",
+				"monster": "scarecrow",
+				"role": "Emote"
+			},
+			"loop": false,
+			"keyframes": 123,
+			"seconds": 4.07,
+			"priority": "Action",
+			"markers": [
+				"DrawUp@10",
+				"Flame@24",
+				"CrowFlap@34",
+				"BowStart@80",
+				"CrowGlance@112"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "scarecrow",
+			"context": "ResultPose",
+			"clip": "SS_Scarecrow_Mastery_Pose",
+			"itemId": "scarecrow_pose_mastery",
+			"candle": 5,
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/scarecrow/SS_Scarecrow_Mastery_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/scarecrow/anim/export/SS_Scarecrow_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "scarecrow_pose_mastery",
+				"monster": "scarecrow",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Hold@0",
+				"Sway@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "scarecrow",
+			"context": "SocialIdle",
+			"clip": "SS_Scarecrow_Mastery_SocialIdle",
+			"itemId": "scarecrow_idle_mastery",
+			"candle": 6,
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/scarecrow/SS_Scarecrow_Mastery_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/scarecrow/anim/export/SS_Scarecrow_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "scarecrow_idle_mastery",
+				"monster": "scarecrow",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 108,
+			"seconds": 3.6,
+			"priority": "Idle",
+			"markers": [
+				"GlanceAtCrow@24",
+				"GlanceAway@72"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "scarecrow",
+			"context": "Ready",
+			"clip": "SS_Scarecrow_Mastery_Ready",
+			"itemId": "scarecrow_ready_mastery",
+			"candle": 9,
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/scarecrow/SS_Scarecrow_Mastery_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/scarecrow/anim/export/SS_Scarecrow_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "scarecrow_ready_mastery",
+				"monster": "scarecrow",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 51,
+			"seconds": 1.7,
+			"priority": "Action2",
+			"markers": [
+				"Coil@0",
+				"Spring@14",
+				"Shake@26"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "gargoyle",
+			"context": "emote",
+			"clip": "SS_Gargoyle_Mastery_Emote",
+			"itemId": "gargoyle_emote_mastery",
+			"candle": 2,
+			"kind": "emote",
+			"file": "assets/skins_draft/anims/gargoyle/SS_Gargoyle_Mastery_Emote.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/gargoyle/anim/export/SS_Gargoyle_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "gargoyle_emote_mastery",
+				"monster": "gargoyle",
+				"role": "Emote"
+			},
+			"loop": false,
+			"keyframes": 118,
+			"seconds": 3.9,
+			"priority": "Action",
+			"markers": [
+				"Glare@9",
+				"WingsOpen@22",
+				"Flame@34",
+				"Thump@74",
+				"Thump@88",
+				"Nod@106"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "gargoyle",
+			"context": "ResultPose",
+			"clip": "SS_Gargoyle_Mastery_Pose",
+			"itemId": "gargoyle_pose_mastery",
+			"candle": 5,
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/gargoyle/SS_Gargoyle_Mastery_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/gargoyle/anim/export/SS_Gargoyle_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "gargoyle_pose_mastery",
+				"monster": "gargoyle",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Hold@0",
+				"Breathe@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "gargoyle",
+			"context": "SocialIdle",
+			"clip": "SS_Gargoyle_Mastery_SocialIdle",
+			"itemId": "gargoyle_idle_mastery",
+			"candle": 6,
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/gargoyle/SS_Gargoyle_Mastery_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/gargoyle/anim/export/SS_Gargoyle_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "gargoyle_idle_mastery",
+				"monster": "gargoyle",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 114,
+			"seconds": 3.8,
+			"priority": "Idle",
+			"markers": [
+				"TurnAway@30",
+				"TurnBack@80"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "gargoyle",
+			"context": "Ready",
+			"clip": "SS_Gargoyle_Mastery_Ready",
+			"itemId": "gargoyle_ready_mastery",
+			"candle": 9,
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/gargoyle/SS_Gargoyle_Mastery_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/gargoyle/anim/export/SS_Gargoyle_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "gargoyle_ready_mastery",
+				"monster": "gargoyle",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 48,
+			"seconds": 1.6,
+			"priority": "Action2",
+			"markers": [
+				"Coil@0",
+				"Snap@13"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "slime",
+			"context": "emote",
+			"clip": "SS_Slime_Mastery_Emote",
+			"itemId": "slime_emote_mastery",
+			"candle": 2,
+			"kind": "emote",
+			"file": "assets/skins_draft/anims/slime/SS_Slime_Mastery_Emote.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/slime/anim/export/SS_Slime_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "slime_emote_mastery",
+				"monster": "slime",
+				"role": "Emote"
+			},
+			"loop": false,
+			"keyframes": 107,
+			"seconds": 3.53,
+			"priority": "Action",
+			"markers": [
+				"Squash@8",
+				"Rocket@18",
+				"Flame@30",
+				"Bob@46",
+				"Bob@62",
+				"Bow@82",
+				"Wobble@92"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "slime",
+			"context": "ResultPose",
+			"clip": "SS_Slime_Mastery_Pose",
+			"itemId": "slime_pose_mastery",
+			"candle": 5,
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/slime/SS_Slime_Mastery_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/slime/anim/export/SS_Slime_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "slime_pose_mastery",
+				"monster": "slime",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Hold@0",
+				"Stretch@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "slime",
+			"context": "SocialIdle",
+			"clip": "SS_Slime_Mastery_SocialIdle",
+			"itemId": "slime_idle_mastery",
+			"candle": 6,
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/slime/SS_Slime_Mastery_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/slime/anim/export/SS_Slime_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "slime_idle_mastery",
+				"monster": "slime",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 108,
+			"seconds": 3.6,
+			"priority": "Idle",
+			"markers": [
+				"Wave@26",
+				"Wave@76"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "slime",
+			"context": "Ready",
+			"clip": "SS_Slime_Mastery_Ready",
+			"itemId": "slime_ready_mastery",
+			"candle": 9,
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/slime/SS_Slime_Mastery_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/slime/anim/export/SS_Slime_Mastery_Clips.json",
+			"registryKey": {
+				"table": "MasteryArt.CLIPS",
+				"itemId": "slime_ready_mastery",
+				"monster": "slime",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 48,
+			"seconds": 1.6,
+			"priority": "Action2",
+			"markers": [
+				"Squash@0",
+				"Spring@10"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		}
+	]
+}

@@ -1,0 +1,118 @@
+{
+ "new": {
+  "SS_Scarecrow_Mastery_Emote": {
+   "frames": 123,
+   "seconds": 4.067,
+   "loop": false,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.136,
+   "edge_stretch_p99.5": 1.286,
+   "edge_stretch_max": 1.633,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Scarecrow_Mastery_Pose": {
+   "frames": 61,
+   "seconds": 2.0,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.1356,
+   "edge_stretch_p99.5": 1.186,
+   "edge_stretch_max": 1.631,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Scarecrow_Mastery_Ready": {
+   "frames": 52,
+   "seconds": 1.7,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.1235,
+   "edge_stretch_p99.5": 1.218,
+   "edge_stretch_max": 1.496,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Scarecrow_Mastery_SocialIdle": {
+   "frames": 109,
+   "seconds": 3.6,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.0,
+   "edge_stretch_p99.5": 1.08,
+   "edge_stretch_max": 1.196,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  }
+ },
+ "baseline_existing_clips": {
+  "SS_Scarecrow_Idle": {
+   "frames": 91,
+   "seconds": 3.0,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.05,
+   "lowest_vs_rest_ground": -0.0002,
+   "edge_stretch_p99.5": 1.057,
+   "edge_stretch_max": 1.116,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Scarecrow_Mastery": {
+   "frames": 91,
+   "seconds": 3.0,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0004,
+   "edge_stretch_p99.5": 1.14,
+   "edge_stretch_max": 1.349,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Scarecrow_Ready": {
+   "frames": 47,
+   "seconds": 1.533,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.1235,
+   "edge_stretch_p99.5": 1.218,
+   "edge_stretch_max": 1.496,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Scarecrow_Select": {
+   "frames": 121,
+   "seconds": 4.0,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0002,
+   "edge_stretch_p99.5": 1.159,
+   "edge_stretch_max": 1.497,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  }
+ }
+}

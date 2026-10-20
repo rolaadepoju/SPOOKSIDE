@@ -1,0 +1,104 @@
+{
+ "new": {
+  "SS_Mummy_Mastery_Emote": {
+   "frames": 125,
+   "seconds": 4.133,
+   "loop": false,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0053,
+   "edge_stretch_p99.5": 1.25,
+   "edge_stretch_max": 1.6,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Mummy_Mastery_Pose": {
+   "frames": 61,
+   "seconds": 2.0,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.0,
+   "edge_stretch_p99.5": 1.202,
+   "edge_stretch_max": 1.484,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Mummy_Mastery_Ready": {
+   "frames": 49,
+   "seconds": 1.6,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0234,
+   "edge_stretch_p99.5": 1.375,
+   "edge_stretch_max": 4.492,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Mummy_Mastery_SocialIdle": {
+   "frames": 109,
+   "seconds": 3.6,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.0,
+   "edge_stretch_p99.5": 1.139,
+   "edge_stretch_max": 1.462,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  }
+ },
+ "baseline_existing_clips": {
+  "SS_Mummy_Idle": {
+   "frames": 73,
+   "seconds": 2.4,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0,
+   "edge_stretch_p99.5": 1.086,
+   "edge_stretch_max": 1.28,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Mummy_Ready": {
+   "frames": 41,
+   "seconds": 1.333,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0811,
+   "edge_stretch_p99.5": 1.286,
+   "edge_stretch_max": 1.582,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Mummy_Select": {
+   "frames": 121,
+   "seconds": 4.0,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0028,
+   "edge_stretch_p99.5": 1.193,
+   "edge_stretch_max": 1.701,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  }
+ }
+}
