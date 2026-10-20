@@ -21,11 +21,14 @@ local Shared = script.Parent.Parent
 local GamePassEntitlements = require(Shared.Entitlements.GamePassEntitlements)
 local CosmeticReadiness = require(Shared.Catalog.CosmeticReadiness)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
+local MasteryArt = require(Shared.Catalog.MasteryArt)
 local MasteryVfx = require(Shared.Catalog.MasteryVfx)
+local PassArt = require(Shared.Catalog.PassArt)
 local LaunchStore = require(Shared.Meta.LaunchStore)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
 
 type Profile = ProfileSchema.Profile
+export type ClipKind = "socialIdle" | "readyAnim" | "resultPose"
 
 -- Why an emote is refused (stable strings; Platform/ErrorCodes maps them, domain "emote").
 export type EmoteReason =
@@ -97,6 +100,82 @@ function CosmeticLook.vfxFor(
 		return nil
 	end
 	return itemId
+end
+
+-- The equipped animation cosmetic of `kind` (socialIdle, readyAnim, resultPose) to publish for `monsterId`, or nil
+-- (the monster's own clip plays). Re-checks everything: the slot holds an item of that kind with a registered, well-formed
+-- clip for THIS monster (Catalog/MasteryArt, or Catalog/PassArt for the pass READY / result pieces), it is finished, fits
+-- and is owned (a Mastery reward: lit AND claimed, since only the claim grants it). A stale, foreign or tampered Equipped
+-- entry never shows.
+function CosmeticLook.clipFor(
+	profile: Profile,
+	monsterId: string,
+	kind: ClipKind,
+	catalog: LaunchCatalog.Catalog?
+): string?
+	local book = catalog or LaunchCatalog.DEFAULT
+	local equipped = profile.Store.Equipped[monsterId]
+	local itemId = if equipped then (equipped :: any)[kind] else nil
+	if typeof(itemId) ~= "string" then
+		return nil
+	end
+	local item = book.byId[itemId]
+	if not item or item.kind ~= kind or item.monsterId ~= monsterId then
+		return nil
+	end
+	local role: MasteryArt.ClipRole = if kind == "readyAnim"
+		then "ready"
+		elseif kind == "resultPose" then "result"
+		else "idle"
+	local registered = MasteryArt.forRole(itemId, monsterId, role) ~= nil
+	if not registered then
+		local pass = PassArt.playableClip(itemId)
+		registered = pass ~= nil
+			and pass.monster == monsterId
+			and (
+				kind == "readyAnim" and pass.role == "ready"
+				or kind == "resultPose" and pass.role == "result"
+			)
+	end
+	if not registered or not CosmeticReadiness.isFinished(item) then
+		return nil
+	end
+	local fits = LaunchCatalog.canEquip(item, monsterId, LaunchStore.ownedFacts(profile))
+	if not fits or not LaunchStore.ownsItem(profile, itemId) then
+		return nil
+	end
+	return itemId
+end
+
+-- The three animation cosmetics the server publishes on the player for the monster they WEAR (their saved loadout, never a
+-- client claim): the Hub social idle, the READY animation and the result pose. nil entries mean "play the monster's own".
+function CosmeticLook.clipsOf(
+	profile: Profile,
+	catalog: LaunchCatalog.Catalog?
+): { socialIdle: string?, readyAnim: string?, resultPose: string? }
+	local monsterId = profile.Loadout.Monster
+	if typeof(monsterId) ~= "string" then
+		return {}
+	end
+	return {
+		socialIdle = CosmeticLook.clipFor(profile, monsterId, "socialIdle", catalog),
+		readyAnim = CosmeticLook.clipFor(profile, monsterId, "readyAnim", catalog),
+		resultPose = CosmeticLook.clipFor(profile, monsterId, "resultPose", catalog),
+	}
+end
+
+-- The player attributes the three are published under (replicated; the client re-derives the clip from the registries and only
+-- plays it on the matching monster's rig).
+CosmeticLook.CLIP_ATTRIBUTES = MasteryArt.CLIP_ATTRIBUTES
+
+-- Writes the verified clips onto `host` (a Player; a table with SetAttribute in the specs). A nil clears the attribute.
+function CosmeticLook.applyClips(
+	host: any,
+	clips: { socialIdle: string?, readyAnim: string?, resultPose: string? }
+)
+	host:SetAttribute(CosmeticLook.CLIP_ATTRIBUTES.socialIdle, clips.socialIdle)
+	host:SetAttribute(CosmeticLook.CLIP_ATTRIBUTES.readyAnim, clips.readyAnim)
+	host:SetAttribute(CosmeticLook.CLIP_ATTRIBUTES.resultPose, clips.resultPose)
 end
 
 -- The `skn` value to publish: the verified cosmetic skin, else the loadout's own (default) skin.

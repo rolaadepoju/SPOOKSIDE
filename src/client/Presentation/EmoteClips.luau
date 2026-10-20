@@ -16,6 +16,9 @@
 --                       Action priority, ends on the Idle pose. Markers: CapeFlare, BowStart, EarsPerk.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MasteryArt = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Catalog"):WaitForChild("MasteryArt")
+)
 local PassArt = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Catalog"):WaitForChild("PassArt")
 )
@@ -97,6 +100,14 @@ for itemId, art in PassArt.CLIPS do
 	end
 end
 
+-- The Monster Mastery candle-2 emotes: the same single registry, Catalog/MasteryArt.CLIPS (assets/skin_manifests/
+-- mastery_clips_upload.json). Only the emote role belongs on the wheel; the other three roles are read by role below.
+for itemId, art in MasteryArt.CLIPS do
+	if art.role == "emote" then
+		CLIPS[itemId] = { monster = art.monster, id = art.id, seconds = art.seconds }
+	end
+end
+
 local EmoteClips = {}
 
 -- A well-formed Animation asset id (never an arbitrary string).
@@ -122,6 +133,23 @@ function EmoteClips.passClip(itemId: string, monsterId: string, role: PassArt.Cl
 		return nil
 	end
 	return { monster = art.monster, id = art.id, seconds = art.seconds }
+end
+
+-- The playable clip of ANY registered animation cosmetic (a pass piece, or a Monster Mastery rung) for `role` on
+-- `monsterId`'s rig: "ready", "result" and "idle" are read by the READY / result-pose / social-idle players, "emote" by the
+-- wheel. nil: unknown item, another monster's rig, another role, or not uploaded yet (the monster's own clip plays).
+function EmoteClips.roleClip(itemId: string?, monsterId: string, role: MasteryArt.ClipRole): Clip?
+	if typeof(itemId) ~= "string" then
+		return nil
+	end
+	local mastery = MasteryArt.forRole(itemId, monsterId, role)
+	if mastery then
+		return { monster = mastery.monster, id = mastery.id, seconds = mastery.seconds }
+	end
+	if role == "idle" then
+		return nil
+	end
+	return EmoteClips.passClip(itemId, monsterId, role)
 end
 
 -- Every item id the table knows (the specs check each one is a real catalog emote).

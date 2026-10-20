@@ -7,8 +7,8 @@
 --
 --   idle     looped, always (held on its first frame under Reduced Motion)
 --   select   once when the monster is previewed (profile clip `select`, when it has one)
---   ready    once on READY (profile clip `ready`, when it has one)
---   result   the result pose, held (profile clip `victory`, else `topKeepers`)
+--   ready    once on READY (the player's equipped READY animation, else profile clip `ready`, when it has one)
+--   result   the result pose, held (the equipped result pose, else profile clip `victory`, else `topKeepers`)
 --   emote    a catalog emote's clip once (Presentation/EmoteClips), when the clip exists
 --
 -- A monster whose profile has no select / ready / result clip keeps its idle; nothing is invented
@@ -18,10 +18,12 @@
 -- Figures are cached per (monster, skin) so a browse across the roster clones each template once.
 -- Everything is cancelled by `destroy` (and the viewport leaving the tree). No per-frame callback.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local MasteryArt = require(Shared:WaitForChild("Catalog"):WaitForChild("MasteryArt"))
 local MonsterSelectView = require(Shared:WaitForChild("UX"):WaitForChild("MonsterSelectView"))
 local Presentation = script.Parent.Parent
 local EmoteClips = require(Presentation:WaitForChild("EmoteClips"))
@@ -135,6 +137,23 @@ local function visibleBounds(model: Model): (Vector3, Vector3)
 		return box.Position, size
 	end
 	return (low + high) / 2, high - low
+end
+
+-- The player's own equipped READY animation / result pose for `monsterId` (a Mastery rung or a pass piece), when the server
+-- published one for the monster they wear (Meta/CosmeticLook.clipsOf, Player attributes) and its clip is registered for this
+-- rig; nil: the monster's own presentation clip plays. Read only when a button is shown or pressed, never per frame.
+local ROLE_ATTRIBUTE: { [string]: string } = {
+	ready = MasteryArt.CLIP_ATTRIBUTES.readyAnim,
+	result = MasteryArt.CLIP_ATTRIBUTES.resultPose,
+}
+local function equippedClip(monsterId: string, role: MonsterSelectView.ClipRole): string?
+	local attribute = ROLE_ATTRIBUTE[role]
+	local player = Players.LocalPlayer
+	if not (attribute and player) then
+		return nil
+	end
+	local clip = EmoteClips.roleClip(player:GetAttribute(attribute), monsterId, role :: any)
+	return if clip then clip.id else nil
 end
 
 local function clipsFor(monsterId: string): { [string]: string }
@@ -377,7 +396,10 @@ function HeroPreviewPresenter.new(o: Options): Preview
 		local figure = current
 		return figure ~= nil
 			and figure.animator ~= nil
-			and MonsterSelectView.clipFor(figure.clips, role) ~= nil
+			and (
+				equippedClip(figure.monsterId, role) ~= nil
+				or MonsterSelectView.clipFor(figure.clips, role) ~= nil
+			)
 	end
 
 	local function play(role: MonsterSelectView.ClipRole): boolean
@@ -385,7 +407,8 @@ function HeroPreviewPresenter.new(o: Options): Preview
 		if not (alive and figure) then
 			return false
 		end
-		local id = MonsterSelectView.clipFor(figure.clips, role)
+		local id = equippedClip(figure.monsterId, role)
+			or MonsterSelectView.clipFor(figure.clips, role)
 		if not id then
 			return false
 		end

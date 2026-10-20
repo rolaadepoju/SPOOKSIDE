@@ -87,6 +87,11 @@ function LoadoutHandlers.routes(): { [string]: any }
 						then CosmeticLook.skinAttribute(look, loadout.monster, loadout.skin)
 						else loadout.skin
 				)
+				-- ...and its clips follow the worn monster (Meta/CosmeticLook.clipsOf).
+				local setClips = ctx.bodies.setClips
+				if look and setClips then
+					setClips(userId, CosmeticLook.clipsOf(look))
+				end
 				return ErrorCodes.ok({ loadout = loadout, worn = worn })
 			end,
 		},

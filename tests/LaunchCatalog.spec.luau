@@ -8,6 +8,7 @@ local Expect = require(script.Parent.Expect)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local CosmeticReadiness = require(Shared.Catalog.CosmeticReadiness)
 local LaunchCatalogPricing = require(Shared.Economy.LaunchCatalogPricing)
+local MasteryArt = require(Shared.Catalog.MasteryArt)
 local PassArt = require(Shared.Catalog.PassArt)
 local SkinTemplates = require(Shared.Catalog.SkinTemplates)
 
@@ -132,6 +133,14 @@ return {
 				Expect.equal(
 					item.art,
 					if PassArt.finished(item.id) then "FINAL" else "PLANNED",
+					item.id
+				)
+				Expect.equal(item.previewRef, nil, item.id)
+			elseif MasteryArt.clip(item.id) then
+				-- Mastery animated rungs (candles 2, 5, 6, 9): FINAL exactly when Catalog/MasteryArt registers the id
+				Expect.equal(
+					item.art,
+					if MasteryArt.finished(item.id) then "FINAL" else "PLANNED",
 					item.id
 				)
 				Expect.equal(item.previewRef, nil, item.id)
