@@ -180,65 +180,88 @@ def carved_face(F):
 def paint_tallow(F, base_color, base_rough, base_mask):
     rng = np.random.default_rng(101)
     t, p, k = F.t, F.p, F.k
-    top, bottom = lin((246, 226, 170)), lin((226, 184, 110))
+    # Candle wax: pale ivory-honey, lighter on the crowns, a deeper amber down in the grooves.
+    top, bottom = lin((250, 226, 164)), lin((234, 194, 118))
     wax = mix(bottom, top, smooth(0.1, 0.8, t))
-    # Every lobe a touch warmer or paler: poured by hand, not by machine.
-    tilt = np.array([0.0, 0.04, -0.03, 0.05, -0.02, 0.03, -0.04, 0.02])[k][..., None]
+    tilt = np.array([0.0, 0.03, -0.02, 0.04, -0.015, 0.025, -0.03, 0.015])[k][..., None]
     wax = wax * (1 + tilt)
-    # Amber inside the grooves, smoky umber at the very bottom of each (the dark carved rim).
-    amber, umber = lin((176, 112, 52)), lin((84, 50, 26))
-    g = (F.gf ** 1.3)[..., None]
-    col = wax * (1 - 0.78 * g) + amber * 0.78 * g
-    deep = (F.gf ** 4.0)[..., None]
+    # Subsurface feel: crowns glow ivory, flanks drift to honey, grooves fill with amber.
+    honey, amber, umber = lin((228, 176, 92)), lin((190, 116, 44)), lin((104, 60, 26))
+    flank = (smooth(0.35, 0.95, F.gf) * (1 - smooth(0.7, 1.0, F.gf)))[..., None]
+    col = wax * (1 - 0.35 * flank) + honey * 0.35 * flank
+    g = (F.gf**1.6)[..., None]
+    col = col * (1 - 0.8 * g) + amber * 0.8 * g
+    deep = (F.gf**4.5)[..., None]
     col = col * (1 - 0.7 * deep) + umber * 0.7 * deep
-    # Soft poured sheen: a slow wave of paler wax on the crowns.
-    wave = 0.045 * np.sin(F.x * 2.1 + F.y * 1.3 + 0.6) * np.sin(F.y * 0.9 + F.x * 0.7)
+    wave = 0.035 * np.sin(F.x * 2.1 + F.y * 1.3 + 0.6) * np.sin(F.y * 0.9 + F.x * 0.7)
     col *= (1 + wave * p)[..., None]
 
-    # Frozen drips: two or three per lobe, a long thin run and a fat bulb at the end.
-    drip_mask = np.zeros_like(t)
-    drip_shade = np.zeros_like(t)
-    for lobe in range(H.LOBES):
-        for _ in range(int(rng.integers(2, 4))):
-            s_c = rng.uniform(0.2, 0.8)
-            xc = (lobe + s_c) * STUD_PER_LOBE
-            hw = rng.uniform(0.065, 0.12)
-            t_top = rng.uniform(0.88, 0.97)
-            length = rng.uniform(0.2, 0.5)
-            along = (t_top - t) / length
-            width = hw * (1.0 - 0.45 * np.clip(along, 0, 1))
-            run = (np.abs(F.x - xc) < width) & (along >= 0) & (along <= 1)
-            end_y = (t_top - length) * STUD_PER_T
-            bulb_r = hw * 1.45
-            bulb = (F.x - xc) ** 2 + (F.y - end_y) ** 2 < bulb_r ** 2
-            soft = np.maximum(run, bulb).astype(np.float32)
-            soft = box_blur(soft, 2)
-            drip_mask = np.maximum(drip_mask, soft)
-            # Lit left edge, shadowed right edge, so the drip reads as raised wax.
-            side = np.clip((F.x - xc) / np.maximum(width, bulb_r), -1, 1)
-            drip_shade = np.where(soft > 0.02, side, drip_shade)
-    drip_col = lin((255, 247, 224))
-    shade = (1 - 0.16 * np.clip(drip_shade, -1, 1) + 0.0)[..., None]
-    edge = np.clip(box_blur(drip_mask, 6) - drip_mask * 0.35, 0, 1)[..., None]
-    dm = drip_mask[..., None]
-    col = col * (1 - dm) + drip_col * shade * dm
-    outline_t = np.clip(box_blur(drip_mask, 3) * 2.2 - drip_mask * 1.2, 0, 1)[..., None]
-    col = col * (1 - 0.4 * outline_t) + lin((150, 100, 44)) * 0.4 * outline_t  # a burnt-amber edge
+    # Poured cap round the stem: a wavy, crisp lower edge drawn in amber.
+    def cap_edge_at(x):
+        return 0.80 - 0.05 * np.sin(x * 3.7 + 0.4) - 0.03 * np.sin(x * 9.1)
 
-    # The shoulders are dipped: a pale wax cap round the stem well with a wavy lower edge.
-    cap_edge = 0.82 - 0.05 * np.sin(F.x * 3.7 + 0.4) - 0.03 * np.sin(F.x * 9.1)
-    cap = smooth(cap_edge - 0.015, cap_edge + 0.015, t)[..., None] * (t < 0.975)[..., None]
-    col = col * (1 - 0.7 * cap) + drip_col * 0.7 * cap
+    cap_edge = cap_edge_at(F.x)
+    cap_m = smooth(cap_edge - 0.006, cap_edge + 0.006, t) * (t < 0.975)
+    cap_line = np.exp(-(((t - cap_edge + 0.004) / 0.012) ** 2)) * (t < 0.975)
+    cap_col = lin((255, 242, 204))
+    col = col * (1 - cap_m[..., None]) + cap_col * cap_m[..., None]
+    col = col * (1 - 0.55 * cap_line[..., None]) + lin((184, 118, 46)) * 0.55 * cap_line[..., None]
+
+    # Wax pours: broad rivulets that leave the cap edge, wobble down the lobes and end in round
+    # drops. Pale glossy core, a darker honey edge, a bright highlight stripe on the lit side.
+    drip_mask = np.zeros_like(t)
+    hi = np.zeros_like(t)
+    for lobe in range(H.LOBES):
+        n = int(rng.integers(2, 4))
+        slots = rng.permutation(n)
+        for j in range(n):
+            s_c = 0.2 + 0.6 * (slots[j] + rng.uniform(0.15, 0.85)) / n
+            xc0 = (lobe + s_c) * STUD_PER_LOBE
+            hw = rng.uniform(0.075, 0.12)
+            t_top = cap_edge_at(xc0) + 0.035
+            length = rng.uniform(0.22, 0.5)
+            along = (t_top - t) / length
+            ph = rng.uniform(0, 6.28)
+            xc = xc0 + 0.04 * np.sin(along * 5.0 + ph)
+            width = hw * (1.0 - 0.3 * np.clip(along, 0, 1))
+            run = (np.abs(F.x - xc) < width) & (along >= -0.05) & (along <= 1)
+            end_y = (t_top - length) * STUD_PER_T
+            bulb_r = hw * 1.5
+            bulb = (F.x - xc) ** 2 + (F.y - end_y) ** 2 < bulb_r**2
+            soft = box_blur(np.maximum(run, bulb).astype(np.float32), 1)
+            drip_mask = np.maximum(drip_mask, soft)
+            hl = np.exp(-(((F.x - (xc - 0.35 * width)) / (0.2 * width + 0.01)) ** 2))
+            hl = hl * (along >= 0.05) * (along <= 0.97)
+            bh = np.exp(-(((F.x - (xc - 0.4 * bulb_r)) ** 2 + (F.y - (end_y + 0.3 * bulb_r)) ** 2) / (0.28 * bulb_r) ** 2))
+            hi = np.maximum(hi, np.maximum(hl * 0.8, bh) * soft)
+    dm = drip_mask[..., None]
+    core = np.clip((box_blur(drip_mask, 3) - 0.9) * 10.0, 0, 1) * drip_mask
+    off_cap = 1 - cap_m
+    ring = (np.clip(drip_mask - core, 0, 1) * off_cap)[..., None]
+    drip_col = lin((255, 242, 204)) * (1 - 0.75 * ring) + lin((214, 148, 62)) * 0.75 * ring
+    col = col * (1 - dm) + drip_col * dm
+    hl3 = (np.clip(hi, 0, 1) * drip_mask)[..., None]
+    col = col * (1 - 0.7 * hl3) + lin((255, 253, 240)) * 0.7 * hl3
+    # Dark amber contact line around every pour so it reads as raised wax at distance.
+    outline = np.clip(box_blur(drip_mask, 4) * 3.0, 0, 1) * (1 - np.clip(drip_mask * 1.6, 0, 1)) * off_cap
+    outline = outline[..., None]
+    col = col * (1 - 0.75 * outline) + lin((150, 92, 36)) * 0.75 * outline
     # The well itself is shaded green-brown like the hero's, a little waxier.
-    ring = smooth(0.95, 0.99, t)[..., None]
-    col = col * (1 - 0.55 * ring) + lin((118, 96, 52)) * 0.55 * ring
+    ring_w = smooth(0.95, 0.99, t)[..., None]
+    col = col * (1 - 0.55 * ring_w) + lin((118, 96, 52)) * 0.55 * ring_w
     scar = smooth(0.035, 0.0, t)[..., None]
     col = col * (1 - scar) + lin((120, 84, 44)) * scar
     color = np.where(F.body[..., None], np.clip(col, 0, 1), base_color)
 
-    rough = np.where(F.body, 0.34 + 0.1 * F.gf + 0.18 * (1 - drip_mask) * smooth(0.0, 0.2, 1 - t), base_rough)
-    rough = np.where(F.body, np.clip(rough - 0.1 * drip_mask, 0.2, 0.9), base_rough)
-    mask = np.where(F.body, base_mask, 0.0)
+    # Matte body, glossy fresh pours and cap.
+    gloss = np.clip(np.maximum(drip_mask, cap_m * 0.9), 0, 1)
+    rough = (0.5 + 0.12 * F.gf) * (1 - gloss) + 0.2 * gloss
+    rough = np.where(F.body, np.clip(rough, 0.1, 0.9), base_rough)
+    # The seams glow as on the other skins; the pours' amber edges and the cap line glow faintly.
+    wax_glow = np.clip(
+        np.maximum.reduce([outline[..., 0] * 0.5, cap_line * 0.4, core * off_cap * 0.22]), 0, 1
+    )
+    mask = np.where(F.body, np.maximum(base_mask, wax_glow), 0.0)
 
     # Stem and leaf: plain pale wax, ridges catching light, honey toward the hook. No dark core,
     # no wick: the tip is the same tallow as the foot.
