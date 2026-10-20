@@ -252,6 +252,22 @@ local MIGRATIONS: { (Raw) -> Raw } = {
 		end
 		return old
 	end,
+	-- Version 8 adds Onboarding.HubPointerVersionSeen (Onboarding/HubPointer: the short Hub
+	-- pointer sequence shown once on the first Hub visit after graduating). Every profile that has
+	-- already graduated is marked as having seen the current revision (1), so nobody who is
+	-- already at home in the Hub is walked through it. A profile that has not graduated yet
+	-- (including Level 5+ with the graduation still pending) starts at 0 and sees it once, right
+	-- after the graduation welcome. Nothing is paid and nothing else moves.
+	[8] = function(old: Raw): Raw
+		local onboarding = if typeof(old.Onboarding) == "table" then old.Onboarding else {}
+		old.Onboarding = onboarding
+		if onboarding.HubPointerVersionSeen == nil then
+			local beginner = old.Beginner
+			local graduated = typeof(beginner) == "table" and beginner.Graduated == true
+			onboarding.HubPointerVersionSeen = if graduated then 1 else 0
+		end
+		return old
+	end,
 }
 
 local function deepCopy(value: any): any

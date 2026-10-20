@@ -182,11 +182,15 @@ export type Onboarding = {
 	FirstMonsterChoice: string?, -- the monster picked in the Monster Hall (presentation only)
 	CompletedAt: number, -- server time of completion, 0 if never
 	Grandfathered: boolean, -- marked complete by migration (existed before the tutorial)
+	-- The Hub first-visit pointer after graduation (Onboarding/HubPointer): the revision of the
+	-- pointer sequence this player has finished or skipped. 0 = never shown. Migration 8 sets it
+	-- for everyone already graduated, so only players who graduate after it shipped see it.
+	HubPointerVersionSeen: number,
 }
 
 local ProfileSchema = {}
 
-ProfileSchema.VERSION = 7
+ProfileSchema.VERSION = 8
 ProfileSchema.MATCH_HISTORY_LIMIT = 20 -- TUNABLE
 
 function ProfileSchema.newStatBlock(): StatBlock
@@ -282,6 +286,7 @@ function ProfileSchema.default(): Profile
 			FirstMonsterChoice = nil,
 			CompletedAt = 0,
 			Grandfathered = false,
+			HubPointerVersionSeen = 0,
 		},
 		-- A brand-new player owns no monster until The First Knock's starter pick.
 		Roster = { Unlocked = {}, Grandfathered = false },

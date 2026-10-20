@@ -72,6 +72,9 @@ local function storedAt(version: number): any
 			Grandfathered = true,
 		}
 	end
+	if version < 8 and p.Onboarding then
+		p.Onboarding.HubPointerVersionSeen = nil -- added by migration 8
+	end
 	if version < 3 then
 		p.Roster = nil
 	else
@@ -99,8 +102,9 @@ local function storedAt(version: number): any
 			History = { { SeasonId = "S0", PeakRank = "Wick", RPDelta = 4 } },
 		}
 	else
-		p.Ranked.Rank = "Haunted" -- the version 6 ladder
-		p.Ranked.PeakRank = "Crowned"
+		-- The version 6 ladder; version 7 and later store the canonical names.
+		p.Ranked.Rank = if version >= 7 then "Master" else "Haunted"
+		p.Ranked.PeakRank = if version >= 7 then "Nightmare" else "Crowned"
 		p.Ranked.PlacementsPlayed = 5
 	end
 	return p
@@ -182,6 +186,7 @@ return {
 			Expect.equal(p.Challenges.Daily.Progress.q1, 2, label .. ": quest progress")
 			Expect.truthy(p.Challenges.Daily.Claimed.q0, label .. ": quest claim")
 			Expect.truthy(p.Beginner.Graduated, label .. ": graduation")
+			Expect.equal(p.Onboarding.HubPointerVersionSeen, 1, label .. ": no first-visit pointer")
 			Expect.equal(p.Ranked.MMR, 1480, label .. ": rating")
 			if version >= 4 then
 				Expect.truthy(p.Store.Receipts["robux:old-1"], label .. ": receipts")
