@@ -792,8 +792,7 @@ function ShopV2.open(
 			sig = "i:" .. row.id .. ":" .. (if row.owned then "1" else "0") .. ":" .. sample
 		end
 		if display ~= nil and displaySig == sig then
-			display.viewport.Position = UDim2.fromOffset(rect.x, rect.y)
-			display.viewport.Size = UDim2.fromOffset(rect.w, rect.h)
+			display.setRect(UDim2.fromOffset(rect.x, rect.y), UDim2.fromOffset(rect.w, rect.h))
 			physical = true
 			focusTexts(bundle)
 			return

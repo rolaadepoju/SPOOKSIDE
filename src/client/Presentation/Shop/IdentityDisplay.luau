@@ -3,8 +3,12 @@
 -- banners "profile frames", badges / stamps / seals) and for whole bundles: cloned meshes of the
 -- imported shop kit in a ViewportFrame, in the room's own candlelit style. The pure layout (which
 -- mesh, how big, where, tinted by which palette key, which words on it) is UX/IdentityDisplayView;
--- the words themselves are painted on SurfaceGuis by a callback the screen provides
--- (UI/Ink/IdentityFace), so this module never reaches into the UI.
+-- the words themselves are 2D labels painted by a callback the screen provides (UI/Ink/
+-- IdentityFace), so this module never reaches into the UI. Roblox does not draw a SurfaceGui inside
+-- a ViewportFrame, so each face is a Frame in an overlay laid over the viewport: its rectangle is the
+-- face's corners projected through the viewport's own camera (IdentityDisplayView.faceRect), and it
+-- is refreshed by ONE throttled update (about 15 a second, off the camera's CFrame signal; a
+-- trailing refresh lands when the camera stops), never per-frame UI work.
 --
 --   title / nameplate   a hanging tag from the rail (SHOP_TagRail + SHOP_TagRail_Tag*), scaled up
 --   banner              the ticket as a paper placard pinned to the rod, a mock profile card on it
@@ -20,8 +24,8 @@
 -- Shop/ShopTempKit.props; a piece the kit lacks is its marked TEMP greybox block). The viewport is
 -- transparent, so the room shows behind it. Motion: one looping TweenService tween swings the
 -- camera a few degrees either way of the picture (a slow sway: the tags seem to hang); a focus
--- change is one short tween. No per-frame callback. Reduced Motion: the picture holds still and a
--- focus change cuts. Everything is cancelled by `destroy`, and when the viewport leaves the tree.
+-- change is one short tween. No per-frame callback. Reduced Motion: the picture holds still (no
+-- sway) and a focus change cuts. Everything is cancelled by `destroy`, and when the viewport leaves the tree.
 
 local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -50,7 +54,7 @@ export type Options = {
 	zIndex: number?,
 	reduced: boolean,
 	colour: (key: string) -> Color3, -- a Theme.palette key as a colour
-	paint: (gui: SurfaceGui, face: IdentityDisplayView.Face) -> (),
+	paint: (canvas: GuiObject, face: IdentityDisplayView.Face) -> (), -- fills a canvasW x canvasH frame
 	figures: Figures?,
 	inset: number?, -- the fraction of the height a strip over the bottom covers (the bundle bar)
 	aspect: number?, -- the viewport's width over height when it is not laid out yet
@@ -58,6 +62,8 @@ export type Options = {
 
 export type Display = {
 	viewport: ViewportFrame,
+	overlay: Frame, -- the 2D faces, over the viewport
+	setRect: (position: UDim2, size: UDim2) -> (),
 	temp: boolean, -- a TEMP greybox block is on show (a kit piece is missing)
 	setFocus: (pieceId: string?, animate: boolean) -> (),
 	setReduced: (reduced: boolean) -> (),
@@ -73,6 +79,7 @@ local function warnOnce(key: string, message: string)
 end
 
 local FOCUS_SECONDS = 0.45
+local OVERLAY_INTERVAL = 1 / 15 -- the most often the faces are re-laid
 local COOL = { ambient = Color3.fromRGB(104, 106, 150), light = Color3.fromRGB(236, 224, 205) }
 local WARM = { ambient = Color3.fromRGB(132, 108, 112), light = Color3.fromRGB(255, 214, 150) }
 
@@ -119,9 +126,17 @@ local function cframeOf(p: IdentityDisplayView.Part): CFrame
 	return CFrame.new(world(p.u, p.v, p.d)) * CFrame.Angles(math.rad(p.pitch), 0, -math.rad(p.roll))
 end
 
-local function build(layout: IdentityDisplayView.Layout, o: Options, props: ShopTempKit.Props)
+type FaceSlot = { corners: { Vector3 }, holder: Frame, canvas: Frame, scale: UIScale }
+
+local function build(
+	layout: IdentityDisplayView.Layout,
+	o: Options,
+	props: ShopTempKit.Props,
+	overlay: Frame
+)
 	local model = Instance.new("Model")
 	model.Name = "Merchandise"
+	local slots: { FaceSlot } = {}
 	local figureAt: CFrame? = nil
 	for _, p in layout.parts do
 		if p.piece == "figure" then
@@ -154,19 +169,43 @@ local function build(layout: IdentityDisplayView.Layout, o: Options, props: Shop
 			tint(mesh, o.colour(p.tint.key), p.tint.strength)
 		end
 		if p.face then
-			local gui = Instance.new("SurfaceGui")
-			gui.Name = "Face"
-			gui.Face = Enum.NormalId.Front
-			gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-			gui.PixelsPerStud = IdentityDisplayView.CANVAS_PPS
-			gui.LightInfluence = 0.25
-			gui.ZOffset = 0
-			gui.Parent = mesh
-			o.paint(gui, p.face)
+			-- The face as the viewer sees it: left is the part's +X (the kit's front is -Z).
+			local cf = mesh.CFrame
+			local hw, hh, front = p.w / 2, p.h / 2, -p.t / 2
+			local holder = Instance.new("Frame")
+			holder.Name = "Face_" .. p.id
+			holder.BackgroundTransparency = 1
+			holder.BorderSizePixel = 0
+			holder.AnchorPoint = Vector2.new(0.5, 0.5)
+			holder.ClipsDescendants = true
+			holder.Visible = false
+			holder.Parent = overlay
+			local canvas = Instance.new("Frame")
+			canvas.Name = "Canvas"
+			canvas.BackgroundTransparency = 1
+			canvas.BorderSizePixel = 0
+			canvas.AnchorPoint = Vector2.new(0.5, 0.5)
+			canvas.Position = UDim2.fromScale(0.5, 0.5)
+			canvas.Size = UDim2.fromOffset(p.face.canvasW, p.face.canvasH)
+			canvas.Parent = holder
+			local scale = Instance.new("UIScale")
+			scale.Parent = canvas
+			o.paint(canvas, p.face)
+			table.insert(slots, {
+				corners = {
+					cf * Vector3.new(hw, hh, front),
+					cf * Vector3.new(-hw, hh, front),
+					cf * Vector3.new(hw, -hh, front),
+					cf * Vector3.new(-hw, -hh, front),
+				},
+				holder = holder,
+				canvas = canvas,
+				scale = scale,
+			})
 		end
 		mesh.Parent = model
 	end
-	return model, figureAt
+	return model, figureAt, slots
 end
 
 local function mount(
@@ -201,7 +240,18 @@ local function mount(
 	camera.Parent = viewport
 	viewport.CurrentCamera = camera
 
-	local model, figureAt = build(layout, o, props)
+	local overlay = Instance.new("Frame")
+	overlay.Name = "IdentityFaces"
+	overlay.BackgroundTransparency = 1
+	overlay.BorderSizePixel = 0
+	overlay.ClipsDescendants = true
+	overlay.Position = o.position
+	overlay.Size = o.size
+	overlay.ZIndex = (o.zIndex or 1) + 1
+	overlay.Active = false
+	overlay.Parent = o.parent
+
+	local model, figureAt, slots = build(layout, o, props, overlay)
 	model.Parent = worldModel
 
 	-- The monster of a bundle's skin (kept in step with the focused piece).
@@ -232,6 +282,65 @@ local function mount(
 		end
 	end
 	setFigure("skin")
+
+	-- Faces -------------------------------------------------------------------------------------
+	-- Lays every face's 2D frame where its corners land through the camera.
+	local function layFaces()
+		if not alive then
+			return
+		end
+		local size = viewport.AbsoluteSize
+		local cframe = camera.CFrame
+		local function cam(point: Vector3): IdentityDisplayView.Point
+			local at = cframe:PointToObjectSpace(point)
+			return { x = at.X, y = at.Y, z = at.Z }
+		end
+		for _, slot in slots do
+			local c = slot.corners
+			local rect = IdentityDisplayView.faceRect(
+				cam(c[1]),
+				cam(c[2]),
+				cam(c[3]),
+				cam(c[4]),
+				camera.FieldOfView,
+				size.X,
+				size.Y
+			)
+			if rect then
+				slot.holder.Visible = true
+				slot.holder.Position = UDim2.fromOffset(rect.x, rect.y)
+				slot.holder.Size = UDim2.fromOffset(rect.w, rect.h)
+				slot.holder.Rotation = rect.rotation
+				local canvasSize = slot.canvas.Size
+				slot.scale.Scale = math.min(
+					rect.w / math.max(canvasSize.X.Offset, 1),
+					rect.h / math.max(canvasSize.Y.Offset, 1)
+				)
+			else
+				slot.holder.Visible = false
+			end
+		end
+	end
+	-- At most OVERLAY_INTERVAL apart; a refresh that was held back lands once the interval is up.
+	local lastLaid = -1
+	local pending = false
+	local function requestFaces()
+		if not alive or pending then
+			return
+		end
+		local remaining = lastLaid + OVERLAY_INTERVAL - os.clock()
+		if remaining <= 0 then
+			lastLaid = os.clock()
+			layFaces()
+			return
+		end
+		pending = true
+		task.delay(remaining, function()
+			pending = false
+			lastLaid = os.clock()
+			layFaces()
+		end)
+	end
 
 	-- Camera ------------------------------------------------------------------------------------
 	local focus: string? = nil
@@ -305,10 +414,12 @@ local function mount(
 			glide:Play()
 		else
 			camera.CFrame = settle
+			layFaces()
 			start()
 		end
 	end
 	frame(false)
+	table.insert(connections, camera:GetPropertyChangedSignal("CFrame"):Connect(requestFaces))
 	table.insert(
 		connections,
 		viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
@@ -329,6 +440,7 @@ local function mount(
 			connection:Disconnect()
 		end
 		table.clear(connections)
+		overlay:Destroy()
 		viewport:Destroy()
 		ShopTempKit.destroyProps(props)
 	end
@@ -343,6 +455,13 @@ local function mount(
 
 	display = {
 		viewport = viewport,
+		overlay = overlay,
+		setRect = function(position: UDim2, size: UDim2)
+			viewport.Position = position
+			viewport.Size = size
+			overlay.Position = position
+			overlay.Size = size
+		end,
 		temp = props.temp,
 		setFocus = function(pieceId: string?, animate: boolean)
 			if not alive or pieceId == focus then

@@ -125,6 +125,9 @@ export type Layout = {
 	figure: Figure?,
 	stage: { scale: number, ground: number }?,
 	targets: { [string]: string }, -- bundle piece id -> the id of the part the camera frames
+	-- A single item's showcase: the largest share of the view's width / height its prop may cover,
+	-- so a placard sits on the shelf at the size of the price slip instead of filling the room.
+	fill: { w: number, h: number }?,
 }
 
 -- Premium & pieces -------------------------------------------------------------------------------
@@ -656,8 +659,11 @@ end
 
 -- Single items -------------------------------------------------------------------------------------
 
-local SWAY_SINGLE = 6
-local SWAY_BUNDLE = 8
+local SWAY_SINGLE = 4
+local SWAY_BUNDLE = 5
+-- The share of the showcase a single prop (with its trim) may cover.
+IdentityDisplayView.SINGLE_FILL_W = 0.38
+IdentityDisplayView.SINGLE_FILL_H = 0.5
 IdentityDisplayView.SWAY_SECONDS = 5.5
 
 local function scaleOf(parts: { Part }, id: string): number
@@ -711,6 +717,7 @@ function IdentityDisplayView.single(piece: Piece, sample: string): Layout?
 		warm = piece.premium,
 		sway = SWAY_SINGLE,
 		targets = targets,
+		fill = { w = IdentityDisplayView.SINGLE_FILL_W, h = IdentityDisplayView.SINGLE_FILL_H },
 	}
 end
 
@@ -984,8 +991,12 @@ function IdentityDisplayView.shot(
 	local halfW, halfH = (hiU - loU) / 2, (hiV - loV) / 2
 	local tanHalf = math.tan(math.rad(IdentityDisplayView.FOV / 2))
 	local covered = math.clamp(inset or 0, 0, 0.5)
-	local byHeight = halfH / (tanHalf * (1 - covered))
-	local byWidth = halfW / (tanHalf * math.max(aspect, 0.2))
+	-- A single item stands back until it covers at most `fill` of the view; a bundle fills it.
+	local fill = layout.fill
+	local fillW = if fill then math.clamp(fill.w, 0.1, 1) else 1
+	local fillH = if fill then math.clamp(fill.h, 0.1, 1) else 1
+	local byHeight = halfH / (tanHalf * (1 - covered) * fillH)
+	local byWidth = halfW / (tanHalf * math.max(aspect, 0.2) * fillW)
 	local distance = round(math.max(byHeight, byWidth, 1.5) * IdentityDisplayView.MARGIN + 0.6)
 	return {
 		u = (loU + hiU) / 2,
@@ -995,6 +1006,81 @@ function IdentityDisplayView.shot(
 		distance = distance,
 		elevation = IdentityDisplayView.ELEVATION,
 		fov = IdentityDisplayView.FOV,
+	}
+end
+
+-- Projection (the overlay's rectangles) -------------------------------------------------------------
+-- Roblox does not draw a SurfaceGui inside a ViewportFrame, so the words of a face are 2D labels laid
+-- over the viewport. These are the maths that put them where the prop's face is on screen. Points
+-- are in CAMERA space (camera.CFrame:PointToObjectSpace(world)): x right, y up, the camera looks
+-- down -z. Plain numbers, so the maths run headless.
+
+export type Point = { x: number, y: number, z: number }
+
+IdentityDisplayView.NEAR = 0.1
+
+-- A camera-space point on the viewport (pixels from its top-left); nil when it is behind the camera.
+-- `fov` is the camera's VERTICAL field of view in degrees; the aspect is width over height.
+function IdentityDisplayView.project(
+	p: Point,
+	fov: number,
+	width: number,
+	height: number
+): (number?, number?)
+	if p.z > -IdentityDisplayView.NEAR or width <= 0 or height <= 0 then
+		return nil, nil
+	end
+	local tanHalf = math.tan(math.rad(fov) / 2)
+	local aspect = width / height
+	local xNdc = (p.x / -p.z) / (tanHalf * aspect)
+	local yNdc = (p.y / -p.z) / tanHalf
+	return (xNdc + 1) / 2 * width, (1 - yNdc) / 2 * height
+end
+
+export type Rect = {
+	x: number, -- centre, pixels
+	y: number,
+	w: number, -- the face's width / height as drawn, pixels
+	h: number,
+	rotation: number, -- degrees clockwise (the face's roll and the camera's)
+}
+
+-- The on-screen rectangle of a face from its four corners as the viewer sees them (top-left,
+-- top-right, bottom-left, bottom-right), in camera space. nil when any corner is behind the camera
+-- (the face is hidden) or the face has no area.
+function IdentityDisplayView.faceRect(
+	tl: Point,
+	tr: Point,
+	bl: Point,
+	br: Point,
+	fov: number,
+	width: number,
+	height: number
+): Rect?
+	local ax, ay = IdentityDisplayView.project(tl, fov, width, height)
+	local bx, by = IdentityDisplayView.project(tr, fov, width, height)
+	local cx, cy = IdentityDisplayView.project(bl, fov, width, height)
+	local dx, dy = IdentityDisplayView.project(br, fov, width, height)
+	if ax == nil or ay == nil or bx == nil or by == nil then
+		return nil
+	end
+	if cx == nil or cy == nil or dx == nil or dy == nil then
+		return nil
+	end
+	local function dist(x1: number, y1: number, x2: number, y2: number): number
+		return math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
+	end
+	local w = (dist(ax, ay, bx, by) + dist(cx, cy, dx, dy)) / 2
+	local h = (dist(ax, ay, cx, cy) + dist(bx, by, dx, dy)) / 2
+	if w < 1 or h < 1 then
+		return nil
+	end
+	return {
+		x = (ax + bx + cx + dx) / 4,
+		y = (ay + by + cy + dy) / 4,
+		w = w,
+		h = h,
+		rotation = math.deg(math.atan2(by - ay, bx - ax)),
 	}
 end
 
