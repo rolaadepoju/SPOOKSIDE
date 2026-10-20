@@ -185,6 +185,15 @@ end
 function V3.Cross(a, b)
 	return v3(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X)
 end
+-- The engine's typeof reports "Vector3" for a Vector3; gameplay code checks it (Combat.dashHits,
+-- attribute guards), so the stand-in must answer the same.
+local nativeTypeof = typeof
+typeof = function(value: any): string
+	if type(value) == "table" and getmetatable(value) == V3 then
+		return "Vector3"
+	end
+	return nativeTypeof(value)
+end
 Vector3 = {
 	new = function(x: number?, y: number?, z: number?)
 		return v3(x or 0, y or 0, z or 0)

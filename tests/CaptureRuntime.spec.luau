@@ -9,6 +9,7 @@ local Expect = require(script.Parent.Expect)
 local AbilityBodies = require(script.Parent.AbilityBodies)
 
 local CaptureRules = require(Gameplay.CaptureRules)
+local Combat = require(Gameplay.Combat)
 local Context = require(Gameplay.Context)
 local Knockback = require(Gameplay.Knockback)
 local Objective = require(Gameplay.Objective)
@@ -131,6 +132,47 @@ return {
 			tick(bodies, t + 0.5)
 			Expect.equal(Objective.holderOf(p2), 0, "the second Jostle fumbles")
 			Expect.equal(statusOf(2), "LOOSE")
+		end)
+	end,
+
+	-- Through the real dash path (Movement.dashInput -> Combat.dashHits): the teammate's contact
+	-- passes every geometric gate (counted in stats.dashHits, the attacker stops on it) and only
+	-- the team filter in Knockback keeps the carrier untouched; the same dash from an enemy lands.
+	["a teammate's dash reaches the team filter and is refused; an enemy's lands"] = function()
+		local thief = AbilityBodies.body("ghost", 1, STAND_2 + Vector3.new(2, 0, 0))
+		local mate = AbilityBodies.body("werewolf", 3, STAND_2 + Vector3.new(-1, 0, 0))
+		local defender = AbilityBodies.body("witch", 2, STAND_2 + Vector3.new(-30, 0, 0))
+		local bodies = { thief, mate, defender }
+		withCapture(bodies, { [1] = 1, [3] = 1, [2] = 2 }, function(_p1, p2)
+			local t = grab(bodies, thief, 1)
+			Expect.equal(Objective.holderOf(p2), 1)
+			t += 2 -- past pickup protection
+			-- Both bodies face +X; the mate stands 2.5 studs behind the carrier, so it is in front.
+			thief.actor.root.Position = Vector3.new(0, 0, 0)
+			mate.actor.root.Position = Vector3.new(-2.5, 0, 0)
+			local before = Context.stats.dashHits
+			mate.held.Dash = true
+			tick(bodies, t)
+			local rejected = Context.stats.dashRejected
+			Combat.dashHits(t)
+			mate.held.Dash = false
+			Expect.equal(Context.stats.dashHits, before + 1, "the contact passed facing and range")
+			Expect.equal(Context.stats.dashRejected, rejected, "no geometric gate refused it")
+			Expect.equal(thief.model:GetAttribute("hTier"), nil, "the team filter refused it")
+			Expect.equal(AbilityBodies.num(thief, "hitImmEnd"), 0, "no hit immunity was started")
+			tick(bodies, t + 1 / 60)
+			Expect.equal(Objective.holderOf(p2), 1, "the carrier keeps the pumpkin")
+			Expect.equal(statusOf(2), "CARRIED")
+			-- The same contact from an enemy lands as a light hit.
+			defender.actor.root.Position = Vector3.new(-2.5, 0, 0)
+			mate.actor.root.Position = Vector3.new(-20, 0, 0)
+			local t2 = t + 1
+			defender.held.Dash = true
+			tick(bodies, t2)
+			Combat.dashHits(t2)
+			defender.held.Dash = false
+			Expect.equal(thief.model:GetAttribute("hTier"), 1, "the enemy's dash is a light hit")
+			Expect.equal(thief.model:GetAttribute("hBy"), 2)
 		end)
 	end,
 
