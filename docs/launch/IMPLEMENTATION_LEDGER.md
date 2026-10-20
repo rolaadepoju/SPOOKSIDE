@@ -16,7 +16,7 @@ Canonical decisions are in `docs/decisions/DECISION_LOG.md` (2026-10-19 rows), o
 
 ## Session 2026-10-20 (owner authorization: uploads, products, publishing)
 
-Deployed PRIVATELY to all five DEV and all five production places as **`lc-2026-10-20.1` = `fa105135`**, then production again as **`lc-2026-10-20.2` = `52328fe3`** (the overlay fix; DEV Hub carries it too). Every publish confirmation said Private.
+Deployed PRIVATELY to all five DEV and all five production places as **`lc-2026-10-20.1` = `fa105135`**, then production again as **`lc-2026-10-20.2` = `52328fe3`** (the overlay fix; DEV Hub carries it too), then all ten places as **`lc-2026-10-20.3` = `d48b1012`** (Game Passes, badges, shop polish). Every publish confirmation said Private.
 
 | Item | State | Evidence / next |
 |---|---|---|
@@ -28,7 +28,12 @@ Deployed PRIVATELY to all five DEV and all five production places as **`lc-2026-
 | Capture Ending text on the real UI | PASS (Bone) | Studio 2-client run: `SpooksideMatch.Root.Ending.Stamp = BONE WINS!`; Moon/Draw by spec |
 | Shop physical identity displays + bundle hero | DONE (first pass) | props and text render; the overlay misalignment on large screens (ancestor UIScale counted twice) is fixed (52328fe3) and verified in the live Roblox Player on the DEV Hub. Polish: place-card text partly under the rope; long names wrap on small tags. |
 | Live Roblox Player (production) | PASS | join, profile, Hub, move, Shop, leave, rejoin with the same Ghost and 210 Coins (2026-10-20); Studio is not a substitute |
-| Still open | — | Game Passes (Night Patron, Wardrobe+, Emote Wheel+, Showcase+) design + icons + creation; badges; crate family (3-4 crate models in Blender); per-item crate reveals; expanded shop scenery and inventory; original-four presentation clips + Werewolf premium review + skin/clip uploads; Battle Pass premium art (16 rows); phone/gamepad hardware; four-account Ranked; worktree cleanup |
+| Game Passes | DONE (created, wired, deployed) | Night Patron 249, Wardrobe+ 99, Emote Wheel+ 99, Showcase+ 149 in both universes, original icons (`art/launch/gamepass`), Managed Pricing off, none bought; ids in `Economy/ProductIds` + `products.json`. Purchase prompt NOT VERIFIED live (no purchases allowed) |
+| Badges | 5 of 8 LIVE per universe | Welcome, First Keep, Top of the Night, Yard Graduate, Night Regular (free quota only); Stolen Glow, First Mastered, Whole Crooked Crew wait for the next free GMT window (ids 0, awards kept as earned). Real BadgeService award NOT VERIFIED |
+| Shop polish | DONE | bundle place cards stand at the stage foot, clear of the velvet rope (spec); identity faces measured to one line (no TextScaled wrap). Not yet seen on screen |
+| Premium Werewolf | REWORKED, NOT UPLOADED | "Moonlit Inspector" (seated top hat, charcoal coat, plum waistcoat, brass magnifier); 7,926 tris, body hash unchanged; uploads with the other premium skins |
+| Private deploy | DONE | `lc-2026-10-20.3` = `d48b1012`, all ten places Private (`docs/testing/evidence/deploy/DEPLOY_2026-10-20.md`) |
+| Still open | — | 3 remaining badges (next free window); crate family (3-4 crate models in Blender); per-item crate reveals; expanded shop scenery, Game Pass shelf and inventory; original-four presentation clips + premium skin / clip uploads; Battle Pass premium art (16 rows); phone/gamepad hardware; four-account Ranked |
 
 ## Acceptance matrix
 
