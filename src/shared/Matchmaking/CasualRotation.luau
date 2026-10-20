@@ -95,4 +95,28 @@ function CasualRotation.next(
 	}
 end
 
+-- What plays AFTER the round now running, for the Gate Ticket's "Next:" line. Display only: the
+-- host still decides when the round ends (HubCasualHost.prepareNext calls `next` with the same
+-- inputs, so the preview and the real pick agree unless the population changes in between).
+-- `running` is the round's own pair (nil between rounds). Once the host has prepared the next
+-- pair, `playing` already names it (it differs from `running`), so that pair is the answer.
+function CasualRotation.preview(
+	entries: { Entry },
+	playing: Entry?,
+	running: Entry?,
+	population: number,
+	minPlayers: (modeId: string) -> number,
+	ready: (entry: Entry) -> boolean
+): Entry?
+	if
+		playing
+		and running
+		and (playing.modeId ~= running.modeId or playing.mapId ~= running.mapId)
+	then
+		return playing
+	end
+	local choice = CasualRotation.next(entries, playing, population, minPlayers, ready)
+	return if choice then choice.entry else nil
+end
+
 return table.freeze(CasualRotation)

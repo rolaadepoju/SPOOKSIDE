@@ -396,7 +396,12 @@ function HubCasualSession.leave(session: Session, userId: number)
 end
 
 -- What the Current Game shows this player (CurrentGame.View).
-function HubCasualSession.view(session: Session, userId: number, round: Round?): CurrentGame.View
+function HubCasualSession.view(
+	session: Session,
+	userId: number,
+	round: Round?,
+	upcoming: { modeId: string, mapId: string }?
+): CurrentGame.View
 	local entry: Entry = session.entries[userId] or social()
 	local admission: CurrentGame.Admission, reason: string? = HubCasualSession.admission(round)
 	local state: CurrentGame.State = entry.state
@@ -411,6 +416,8 @@ function HubCasualSession.view(session: Session, userId: number, round: Round?):
 		matchId = if round then round.matchId else nil,
 		modeId = if round then round.modeId else nil,
 		mapId = if round then round.mapId else nil,
+		nextModeId = if upcoming then upcoming.modeId else nil,
+		nextMapId = if upcoming then upcoming.mapId else nil,
 		phase = if round then round.phase else nil,
 		endsAt = if round then round.endsAt else nil,
 		participants = if round then round.participants else 0,

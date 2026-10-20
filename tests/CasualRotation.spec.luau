@@ -62,4 +62,28 @@ return {
 		local b = CasualRotation.next(ROTATION, KEEP_LT, 8, mins, allReady) :: any
 		Expect.equal(a.entry, b.entry)
 	end,
+
+	["preview names the pair the rotation will pick after the running round"] = function()
+		local preview = CasualRotation.preview(ROTATION, KEEP_CS, KEEP_CS, 8, mins, allReady)
+		local chosen = CasualRotation.next(ROTATION, KEEP_CS, 8, mins, allReady) :: any
+		Expect.equal(preview, chosen.entry, "the same inputs give the same answer")
+	end,
+
+	["preview skips Capture below its minimum population"] = function()
+		local preview = CasualRotation.preview(ROTATION, KEEP_CS, KEEP_CS, 2, mins, allReady)
+		Expect.equal(preview, KEEP_LT)
+	end,
+
+	["preview returns the pair the host already prepared"] = function()
+		-- playing already names the prepared next pair while the old round shows its results.
+		local preview = CasualRotation.preview(ROTATION, CAP_LT, KEEP_CS, 2, mins, allReady)
+		Expect.equal(preview, CAP_LT, "the prepared pair, whatever the population says now")
+	end,
+
+	["preview is nil when nothing is ready"] = function()
+		local none = function(): boolean
+			return false
+		end
+		Expect.equal(CasualRotation.preview(ROTATION, KEEP_CS, KEEP_CS, 8, mins, none), nil)
+	end,
 }
