@@ -1,0 +1,410 @@
+--!strict
+-- UX/IdentityDisplayView: the pure layout of the Curiosity Shop's PHYSICAL identity merchandise
+-- (hanging title / nameplate tags, banner placards, badge seals) and of the bundle hero. Proves
+-- which shop-kit piece stands for each kind, that premium rows get distinct trim (layers and a pinned
+-- seal, not only a colour), that the words on a face are the real ones, that every real catalog
+-- identity item and both launch bundles lay out, and that the camera frames what it is asked to.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Expect = require(script.Parent.Expect)
+
+local Shared = ReplicatedStorage.Shared
+local BundleCatalog = require(Shared.Catalog.BundleCatalog)
+local IdentityStyles = require(Shared.Catalog.IdentityStyles)
+local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
+local IdentityDisplayView = require(Shared.UX.IdentityDisplayView)
+local ShopSceneView = require(Shared.UX.ShopSceneView)
+local UiLayout = require(Shared.UX.UiLayout)
+
+type Piece = IdentityDisplayView.Piece
+type Layout = IdentityDisplayView.Layout
+
+local KNOWN_SOURCES: { [string]: boolean } = { [""] = true }
+for _, name in IdentityDisplayView.SOURCES do
+	KNOWN_SOURCES[name] = true
+end
+for name in IdentityDisplayView.TAGS do
+	KNOWN_SOURCES[name] = true
+end
+
+local function item(id: string): LaunchCatalog.Item
+	return LaunchCatalog.DEFAULT.byId[id] :: LaunchCatalog.Item
+end
+
+local function pieceOf(id: string, owned: boolean?): Piece
+	return IdentityDisplayView.pieceOfItem(item(id) :: any, owned)
+end
+
+local function find(layout: Layout, id: string): IdentityDisplayView.Part?
+	for _, p in layout.parts do
+		if p.id == id then
+			return p
+		end
+	end
+	return nil
+end
+
+local function count(layout: Layout, piece: string): number
+	local n = 0
+	for _, p in layout.parts do
+		if p.piece == piece then
+			n += 1
+		end
+	end
+	return n
+end
+
+local function sane(layout: Layout, label: string)
+	local seen: { [string]: boolean } = {}
+	for _, p in layout.parts do
+		Expect.truthy(KNOWN_SOURCES[p.source], label .. ": " .. p.id .. " uses an unknown mesh")
+		Expect.truthy(p.w > 0 and p.h > 0 and p.t > 0, label .. ": " .. p.id .. " has a size")
+		Expect.truthy(
+			p.w == p.w and p.u == p.u and p.v == p.v,
+			label .. ": " .. p.id .. " is a number"
+		)
+		Expect.falsy(seen[p.id], label .. ": duplicate part " .. p.id)
+		seen[p.id] = true
+		if p.face then
+			Expect.truthy(p.face.canvasW >= 8 and p.face.canvasH >= 8, label .. " canvas")
+		end
+	end
+end
+
+return {
+	["premium means Robux or bundle-only, never Coins, crate or earned"] = function()
+		Expect.truthy(IdentityDisplayView.premium({ "ROBUX" }))
+		Expect.truthy(IdentityDisplayView.premium({ "BUNDLE" }))
+		Expect.falsy(IdentityDisplayView.premium({ "COINS", "CRATE" }))
+		Expect.falsy(IdentityDisplayView.premium({ "PASS" }))
+		Expect.falsy(IdentityDisplayView.premium(nil))
+		Expect.truthy(pieceOf("banner_candlelight_patron").premium)
+		Expect.falsy(pieceOf("title_gravedigger").premium)
+		local row = IdentityDisplayView.pieceOfRow({
+			id = "x",
+			kind = "title",
+			name = "X",
+			previewRef = "style:whisper",
+			acquire = "PREMIUM",
+			owned = false,
+			monsterId = "",
+		})
+		Expect.truthy(row.premium)
+		Expect.equal(row.styleKey, "whisper")
+		Expect.equal(row.monsterId, nil)
+	end,
+
+	["a title hangs on a tag from the rail with its own text and ink"] = function()
+		local layout =
+			IdentityDisplayView.single(pieceOf("title_pumpkin_whisperer"), "Rola") :: Layout
+		sane(layout, "title")
+		local tag = find(layout, "title_pumpkin_whisperer") :: IdentityDisplayView.Part
+		Expect.equal(tag.piece, "tag")
+		Expect.equal(tag.source, "SHOP_TagRail_Tag4")
+		local face = tag.face :: IdentityDisplayView.Face
+		Expect.equal(face.role, "title")
+		Expect.equal(face.text, "Pumpkin Whisperer")
+		Expect.truthy(face.italic, "a whisper title is a margin note")
+		Expect.equal(count(layout, "rail"), 1)
+		local rail = find(layout, "title_pumpkin_whisperer:rail") :: IdentityDisplayView.Part
+		Expect.near(rail.scale, tag.scale, 0.0001, "the rail is the kit's own, at the tag's scale")
+		Expect.truthy(rail.w > tag.w * 3, "the rail runs off both sides of the tag")
+		Expect.equal(count(layout, "seal"), 0, "a Coin title has no wax seal")
+		Expect.falsy(layout.warm)
+		Expect.near(tag.h / tag.w, 1.06 / 2.0, 0.001, "the tag keeps its proportions")
+	end,
+
+	["a nameplate is the viewer's own name on a tag shaped by its recipe"] = function()
+		local seen: { [string]: boolean } = {}
+		for id, row in LaunchCatalog.DEFAULT.byId do
+			if row.kind == "nameplate" then
+				local piece = pieceOf(id)
+				local layout = IdentityDisplayView.single(piece, "Wren") :: Layout
+				sane(layout, id)
+				local tag = find(layout, id) :: IdentityDisplayView.Part
+				Expect.equal((tag.face :: IdentityDisplayView.Face).text, "Wren", id)
+				Expect.equal((tag.face :: IdentityDisplayView.Face).role, "nameplate")
+				seen[tag.source] = true
+			end
+		end
+		local kinds = 0
+		for _ in seen do
+			kinds += 1
+		end
+		Expect.truthy(kinds >= 3, "the plate shapes pick different tags")
+		Expect.equal(
+			(
+				(IdentityDisplayView.single(
+					pieceOf("nameplate_ink_stain"),
+					""
+				) :: Layout).parts[2].face :: IdentityDisplayView.Face
+			).text,
+			"Keeper",
+			"an empty name falls back"
+		)
+	end,
+
+	["a banner is the ticket as a placard pinned to the rod, with a mock profile card"] = function()
+		local layout = IdentityDisplayView.single(pieceOf("banner_lantern_row"), "Wren") :: Layout
+		sane(layout, "banner")
+		local board = find(layout, "banner_lantern_row") :: IdentityDisplayView.Part
+		Expect.equal(board.piece, "ticket")
+		Expect.equal(board.source, "SHOP_Ticket")
+		local face = board.face :: IdentityDisplayView.Face
+		Expect.equal(face.role, "banner")
+		Expect.equal(face.text, "Wren")
+		Expect.equal(face.sub, "YOUR PROFILE")
+		Expect.equal(face.styleKey, "lantern_row")
+		Expect.equal(count(layout, "tag"), 2, "two pins")
+		Expect.near(board.w / board.h, 5.6 / 2.1, 0.01)
+	end,
+
+	["a badge is a collectible card with the wax seal on its seal stub"] = function()
+		local layout = IdentityDisplayView.single(pieceOf("badge_crooked_key"), "Wren") :: Layout
+		sane(layout, "badge")
+		local card = find(layout, "badge_crooked_key") :: IdentityDisplayView.Part
+		local seal = find(layout, "badge_crooked_key:seal") :: IdentityDisplayView.Part
+		Expect.equal(card.source, "SHOP_Ticket")
+		Expect.equal(seal.source, "SHOP_WaxSeal")
+		Expect.truthy(seal.u > card.u, "the seal sits on the viewer's right stub")
+		Expect.truthy(seal.d < card.d, "the seal is pressed on the front of the card")
+		local face = seal.face :: IdentityDisplayView.Face
+		Expect.equal(face.role, "badge")
+		Expect.equal(face.mark, "key")
+		Expect.equal(face.ink, "silver")
+		Expect.equal((card.face :: IdentityDisplayView.Face).sub, "BADGE")
+	end,
+
+	["premium rows get a second layer, a pinned wax seal and a warm light"] = function()
+		for _, id in
+			{
+				"title_candlelight_patron",
+				"nameplate_candlelight_patron",
+				"banner_candlelight_patron",
+				"badge_candlelight_patron",
+			}
+		do
+			local layout = IdentityDisplayView.single(pieceOf(id), "Wren") :: Layout
+			sane(layout, id)
+			Expect.truthy(layout.warm, id .. " is lit warm")
+			Expect.truthy(find(layout, id .. ":back") ~= nil, id .. " has a second layer behind")
+			Expect.truthy(find(layout, id .. ":seal") ~= nil, id .. " has a seal")
+		end
+		local plain = IdentityDisplayView.single(pieceOf("banner_lantern_row"), "Wren") :: Layout
+		Expect.equal(find(plain, "banner_lantern_row:back"), nil)
+		Expect.equal(find(plain, "banner_lantern_row:seal"), nil)
+		-- The backing layer is behind the front one.
+		local layout = IdentityDisplayView.single(pieceOf("title_candlelight_patron"), "") :: Layout
+		local back = find(layout, "title_candlelight_patron:back") :: IdentityDisplayView.Part
+		local front = find(layout, "title_candlelight_patron") :: IdentityDisplayView.Part
+		Expect.truthy(back.d > front.d)
+		Expect.truthy(back.w > front.w)
+	end,
+
+	["every identity item in the catalog lays out"] = function()
+		local total = 0
+		for id, row in LaunchCatalog.DEFAULT.byId do
+			if IdentityDisplayView.isIdentityKind(row.kind) then
+				total += 1
+				local layout = IdentityDisplayView.single(pieceOf(id), "Wren")
+				Expect.truthy(layout ~= nil, id)
+				sane(layout :: Layout, id)
+				local shot = IdentityDisplayView.shot(layout :: Layout, id, 1.6)
+				Expect.truthy(shot.distance > 1 and shot.distance < 80, id .. " frames")
+				Expect.truthy(shot.distance == shot.distance)
+			end
+		end
+		Expect.truthy(total > 40, "the whole identity catalog was exercised")
+		-- A skin and an emote are not merchandise on a tag.
+		Expect.equal(IdentityDisplayView.single(pieceOf("vampire_skin_premium"), "Wren"), nil)
+		Expect.falsy(IdentityDisplayView.isIdentityKind("skin"))
+	end,
+
+	["every recipe key a display tints with is a style key or a fixed palette key"] = function()
+		for key in IdentityStyles.NAMEPLATES do
+			local layout = IdentityDisplayView.single({
+				id = "nameplate_" .. key,
+				kind = "nameplate",
+				name = key,
+				styleKey = key,
+				premium = false,
+				owned = false,
+			}, "Wren") :: Layout
+			sane(layout, key)
+		end
+		for key in IdentityStyles.BADGES do
+			local layout = IdentityDisplayView.single({
+				id = "badge_" .. key,
+				kind = "badge",
+				name = key,
+				styleKey = key,
+				premium = false,
+				owned = false,
+			}, "Wren") :: Layout
+			sane(layout, key)
+		end
+		for key in IdentityStyles.BANNERS do
+			local layout = IdentityDisplayView.single({
+				id = "banner_" .. key,
+				kind = "banner",
+				name = key,
+				styleKey = key,
+				premium = false,
+				owned = false,
+			}, "Wren") :: Layout
+			sane(layout, key)
+		end
+	end,
+
+	["the tags hang a little crooked, the same way every time"] = function()
+		Expect.equal(
+			IdentityDisplayView.lean("title_gravedigger"),
+			IdentityDisplayView.lean("title_gravedigger")
+		)
+		for _, id in { "a", "title_night_owl", "banner_tea_stain", "badge_paper_moth" } do
+			local lean = IdentityDisplayView.lean(id)
+			Expect.truthy(lean >= -3 and lean <= 3, id)
+		end
+	end,
+
+	-- Bundles -------------------------------------------------------------------------------------
+	["Candlelight Patron lays out as banner behind, tags beside, seal in front, four cards"] = function()
+		local bundle = BundleCatalog.get("candlelight_patron") :: BundleCatalog.Bundle
+		local pieces: { Piece } = {}
+		for _, id in bundle.items do
+			table.insert(pieces, pieceOf(id, id == "title_candlelight_patron"))
+		end
+		local layout = IdentityDisplayView.bundle(pieces, "Wren", nil)
+		sane(layout, "patron")
+		Expect.equal(layout.figure, nil, "no monster in this bundle")
+		Expect.truthy(layout.warm)
+		Expect.equal(count(layout, "stage"), 1)
+		local cards = 0
+		for _, p in layout.parts do
+			if string.sub(p.id, -5) == ":card" then
+				cards += 1
+				local face = p.face :: IdentityDisplayView.Face
+				Expect.equal(face.role, "card")
+				local owned = p.id == "title_candlelight_patron:card"
+				Expect.equal(face.stamp, if owned then "OWNED" else nil, p.id)
+			end
+		end
+		Expect.equal(cards, 4)
+		local banner = find(layout, "banner_candlelight_patron") :: IdentityDisplayView.Part
+		local title = find(layout, "title_candlelight_patron") :: IdentityDisplayView.Part
+		local plate = find(layout, "nameplate_candlelight_patron") :: IdentityDisplayView.Part
+		local seal = find(layout, "badge_candlelight_patron:seal") :: IdentityDisplayView.Part
+		Expect.truthy(title.u > banner.u and plate.u < banner.u, "tags flank the banner")
+		Expect.truthy(seal.d < banner.d, "the seal is in front of the banner")
+		Expect.equal(layout.targets.badge_candlelight_patron, "badge_candlelight_patron:seal")
+		for _, id in bundle.items do
+			Expect.truthy(layout.targets[id] ~= nil, id .. " can be focused")
+		end
+	end,
+
+	["Vampire Spotlight stands the skin's monster in the middle with the title beside"] = function()
+		local bundle = BundleCatalog.get("vampire_spotlight") :: BundleCatalog.Bundle
+		local pieces: { Piece } = {}
+		for _, id in bundle.items do
+			table.insert(pieces, pieceOf(id))
+		end
+		local layout = IdentityDisplayView.bundle(pieces, "Wren", { w = 10.6, ground = 1.06 })
+		sane(layout, "spotlight")
+		local figure = layout.figure :: IdentityDisplayView.Figure
+		Expect.equal(figure.u, 0)
+		Expect.near(figure.height, 3.4, 0.001)
+		Expect.equal(find(layout, "banner_candlelight_patron"), nil, "this bundle has no banner")
+		local title = find(layout, "title_spotlight_curtain_call") :: IdentityDisplayView.Part
+		Expect.truthy(title.u > 1.2, "the title hangs beside the monster, not over it")
+		Expect.equal(layout.targets.vampire_skin_premium, "figure")
+		Expect.equal(layout.targets.vampire_emote_coin, "figure")
+		local cards = 0
+		for _, p in layout.parts do
+			if string.sub(p.id, -5) == ":card" then
+				cards += 1
+			end
+		end
+		Expect.equal(cards, 3, "a card for the skin, the emote and the title")
+		Expect.near(layout.stage.ground, 1.06 * (7.6 / 10.6), 0.001)
+	end,
+
+	["focus steps through the whole bundle then each piece, and wraps"] = function()
+		local pieces = { pieceOf("title_candlelight_patron"), pieceOf("badge_candlelight_patron") }
+		local list = IdentityDisplayView.focusList(pieces)
+		Expect.equal(#list, 3)
+		Expect.equal(list[1].id, nil)
+		Expect.equal(list[1].label, "WHOLE BUNDLE")
+		Expect.equal(list[2].id, "title_candlelight_patron")
+		Expect.equal(IdentityDisplayView.stepFocus(1, 1, 3), 2)
+		Expect.equal(IdentityDisplayView.stepFocus(3, 1, 3), 1)
+		Expect.equal(IdentityDisplayView.stepFocus(1, -1, 3), 3)
+		Expect.equal(IdentityDisplayView.stepFocus(2, -1, 3), 1)
+		Expect.equal(IdentityDisplayView.stepFocus(1, 1, 0), 1)
+	end,
+
+	["the camera frames the focused prop and the whole arrangement inside the view"] = function()
+		local bundle = BundleCatalog.get("candlelight_patron") :: BundleCatalog.Bundle
+		local pieces: { Piece } = {}
+		for _, id in bundle.items do
+			table.insert(pieces, pieceOf(id))
+		end
+		local layout = IdentityDisplayView.bundle(pieces, "Wren", nil)
+		local whole = IdentityDisplayView.shot(layout, nil, 1.8)
+		local tanHalf = math.tan(math.rad(whole.fov / 2))
+		for _, p in layout.parts do
+			if p.frame then
+				local halfH = whole.distance * tanHalf
+				local halfW = halfH * 1.8
+				Expect.truthy(
+					math.abs(p.v - whole.v) <= halfH + 0.01
+						and math.abs(p.u - whole.u) <= halfW + 0.01,
+					p.id .. " centre is inside the whole shot"
+				)
+			end
+		end
+		-- A focused piece is a closer shot than the whole bundle.
+		for _, id in bundle.items do
+			local part = IdentityDisplayView.focusPart(layout, id) :: string
+			local close = IdentityDisplayView.shot(layout, part, 1.8)
+			Expect.truthy(close.distance < whole.distance, id .. " zooms in")
+		end
+		Expect.equal(IdentityDisplayView.focusPart(layout, nil), nil)
+		-- A narrower view stands back; a taller one does not.
+		local narrow = IdentityDisplayView.shot(layout, nil, 0.9)
+		Expect.truthy(narrow.distance > whole.distance)
+	end,
+
+	["a strip over the bottom of the view lifts the picture above it"] = function()
+		local layout = IdentityDisplayView.single(pieceOf("title_night_owl"), "Wren") :: Layout
+		local bare = IdentityDisplayView.shot(layout, "title_night_owl", 1.2, 0)
+		local barred = IdentityDisplayView.shot(layout, "title_night_owl", 1.2, 0.3)
+		Expect.near(barred.u, bare.u, 0.0001)
+		Expect.truthy(barred.v < bare.v, "the camera looks lower, so the picture rides higher")
+		Expect.truthy(barred.distance >= bare.distance)
+		-- The picture's lower edge still clears the strip.
+		local tanHalf = math.tan(math.rad(barred.fov / 2))
+		local tag = find(layout, "title_night_owl") :: IdentityDisplayView.Part
+		local halfView = barred.distance * tanHalf
+		local bottomOfPicture = tag.v - tag.h / 2
+		local stripTop = barred.v - halfView + 0.3 * 2 * halfView
+		Expect.truthy(bottomOfPicture >= stripTop - 0.01, "above the strip")
+	end,
+
+	["the showcase has room on every device and never meets the controls"] = function()
+		local view = ShopSceneView.build(nil, nil)
+		for _, device in UiLayout.DEVICES do
+			local c = UiLayout.canvasFor(device, 1)
+			local l = ShopSceneView.layout(c, view)
+			local full = ShopSceneView.showcaseRect(l)
+			Expect.truthy(full.w * c.s >= 300, device.name .. " is wide enough")
+			Expect.truthy(full.h * c.s >= 120, device.name .. " is tall enough")
+			Expect.deepEqual(
+				ShopSceneView.layoutProblems(c, l, "wardrobe"),
+				{},
+				device.name .. " wardrobe layout"
+			)
+			Expect.truthy(full.x + full.w <= l.slip.x, device.name .. " stays left of the slip")
+			Expect.truthy(full.y >= l.subRail.y + l.subRail.h, device.name .. " is under the rail")
+			Expect.truthy(full.y + full.h <= l.wardrobe.y, device.name .. " is above the wardrobe")
+		end
+	end,
+}

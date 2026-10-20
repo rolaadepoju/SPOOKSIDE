@@ -14,6 +14,8 @@
 -- has no ticket. A PARTLY owned bundle is not sold (the server answers PARTLY_OWNED): it names the
 -- pieces owned and points to the remaining pieces' own shelves, with no refund or credit wording.
 
+local IdentityDisplayView = require(script.Parent.IdentityDisplayView)
+
 local ShopBundleView = {}
 
 ShopBundleView.NONE_TITLE = "No bundles on sale yet"
@@ -162,6 +164,47 @@ function ShopBundleView.offer(bundle: Bundle): { id: string, productId: number }
 	return { id = bundle.id, productId = bundle.productId }
 end
 
+-- The value line: a saving, ONLY when the server gave the separate total (every piece sold alone for
+-- Robux, BundleCatalog.separateTotal) and it is above the bundle's own price. Never an invented
+-- discount: nil when there is nothing true to say, and nil once the bundle is owned.
+function ShopBundleView.valueLine(bundle: Bundle): string?
+	if bundle.saving and not bundle.owned then
+		return string.format("Saves %s Robux.", group(bundle.saving))
+	end
+	return nil
+end
+
+-- The pieces of a bundle as the physical showcase lays them out (UX/IdentityDisplayView). `lookup`
+-- answers a LaunchCatalog item by id (the pieces of a bundle are not always on a shelf of their own);
+-- a piece it does not know is shown as a plain card with the server's name. The names and the owned
+-- flags are the server's.
+function ShopBundleView.displayPieces(
+	bundle: Bundle,
+	lookup: (id: string) -> IdentityDisplayView.Item?
+): { IdentityDisplayView.Piece }
+	local out: { IdentityDisplayView.Piece } = {}
+	for _, piece in bundle.items do
+		local item = lookup(piece.id)
+		local display: IdentityDisplayView.Piece
+		if item then
+			display = IdentityDisplayView.pieceOfItem(item, piece.owned, piece.name)
+			display.name = piece.name
+		else
+			display = {
+				id = piece.id,
+				kind = "other",
+				name = piece.name,
+				styleKey = nil,
+				premium = true,
+				owned = piece.owned,
+				monsterId = nil,
+			}
+		end
+		table.insert(out, display)
+	end
+	return out
+end
+
 export type Slip = { kicker: string, name: string, line: string, stamp: string? }
 
 -- The paper slip: the pieces, what the player already owns, a saving only if the server gave the
@@ -177,8 +220,9 @@ function ShopBundleView.slip(bundle: Bundle): Slip
 	elseif bundle.partiallyOwned then
 		table.insert(parts, string.format("You own %d of %d.", bundle.ownedCount, bundle.itemCount))
 	end
-	if bundle.saving and not bundle.owned then
-		table.insert(parts, string.format("Saves %s Robux.", group(bundle.saving)))
+	local value = ShopBundleView.valueLine(bundle)
+	if value then
+		table.insert(parts, value)
 	end
 	if not bundle.owned then
 		table.insert(

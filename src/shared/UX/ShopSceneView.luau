@@ -836,6 +836,12 @@ export type Layout = {
 	ticket: UiLayout.Rect,
 	note: UiLayout.Rect, -- the paper note under (desktop) or above (phone) the ticket
 	sign: UiLayout.Rect, -- the coming-soon sign (over the hero's side)
+	-- The PHYSICAL display of an identity item or a bundle (Presentation/Shop/IdentityDisplay): the
+	-- hero's side from under the sub-rail to above the wardrobe row, left of the right-hand column
+	-- (and of the large phone ticket). `focus` is the bundle's previous / next strip along its
+	-- bottom; the display's viewport is both rects together (ShopSceneView.showcaseRect).
+	showcase: UiLayout.Rect,
+	focus: UiLayout.Rect,
 	tray: { UiLayout.Rect }, -- the five tray hit targets, on the projected slots
 	-- The wardrobe row (SKINS, EMOTES): the cosmetic tags in one scrolling row along the bottom,
 	-- left of the ticket. It takes the tray's place (the two are never on screen together).
@@ -1034,6 +1040,14 @@ function ShopSceneView.layout(c: UiLayout.Canvas, view: View, kit: KitFrame?): L
 	-- The odds slip takes the hero's side: from under the rail to the bottom, left of the right-hand
 	-- column (and of the large phone ticket).
 	local oddsTop = if phone then rail.y + rail.h + gap else slip.y
+	-- The showcase: under the sub-rail, above the wardrobe row, left of the column and the ticket.
+	local showTop = subRail.y + subRail.h + gap
+	local showRight = math.min(colX, ticket.x) - gap
+	local focusH = math.max(if phone then 40 else 44, minTouch)
+	local showBottom = wardrobe.y - gap
+	local showW = math.max(showRight - mx, 160)
+	local focus = rect(mx, math.max(showBottom - focusH, showTop), showW, focusH)
+	local showcase = rect(mx, showTop, showW, math.max(focus.y - math.floor(gap / 2) - showTop, 60))
 	local directW = math.min(320, wardrobe.w)
 	local direct = rect(mx, wardrobe.y, directW, chipH)
 	local oddsRight = math.min(colX, ticket.x) - gap
@@ -1077,12 +1091,26 @@ function ShopSceneView.layout(c: UiLayout.Canvas, view: View, kit: KitFrame?): L
 		ticket = ticket,
 		note = note,
 		sign = sign,
+		showcase = showcase,
+		focus = focus,
 		tray = tray,
 		wardrobe = wardrobe,
 		chipH = chipH,
 		camera = if phone then "phone" else "main",
 		railMore = railMore,
 		tagH = tagH,
+	}
+end
+
+-- The rect the physical display's viewport fills: the showcase and the strip under it. A bundle's
+-- previous / next strip is drawn over the strip's part of it (the camera keeps the picture above).
+function ShopSceneView.showcaseRect(l: Layout): UiLayout.Rect
+	local s, f = l.showcase, l.focus
+	return {
+		x = s.x,
+		y = s.y,
+		w = s.w,
+		h = math.max(f.y + f.h - s.y, s.h),
 	}
 end
 
@@ -1109,6 +1137,8 @@ function ShopSceneView.layoutItems(l: Layout, mode: Mode?): { UiLayout.Item }
 	if mode == "wardrobe" then
 		table.insert(items, { name = "wardrobe", rect = l.wardrobe, touch = true })
 		table.insert(items, { name = "subRail", rect = l.subRail, touch = true })
+		table.insert(items, { name = "showcase", rect = l.showcase })
+		table.insert(items, { name = "focus", rect = l.focus, touch = true })
 		return items
 	end
 	if mode == "crates" then
