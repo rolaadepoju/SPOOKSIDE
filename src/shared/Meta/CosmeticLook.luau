@@ -15,6 +15,7 @@
 -- A cosmetic never changes the hull, a number or a timing (rules doc §5): this module only picks ids.
 
 local Shared = script.Parent.Parent
+local GamePassEntitlements = require(Shared.Entitlements.GamePassEntitlements)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local LaunchStore = require(Shared.Meta.LaunchStore)
 local ProfileSchema = require(Shared.Profile.ProfileSchema)
@@ -34,8 +35,10 @@ export type EmoteReason =
 
 local CosmeticLook = {}
 
--- The per-monster emote slots, in order (LaunchCatalog.MONSTER_SLOTS).
-CosmeticLook.EMOTE_SLOTS = table.freeze({ "emote1", "emote2", "emote3", "emote4" })
+-- The per-monster emote slots, in order (LaunchCatalog.MONSTER_SLOTS). The first four are free;
+-- emote5 and emote6 are Emote Wheel+ slots, so every reader here takes the player's `emoteSlots`
+-- limit (Entitlements/GamePassEntitlements, default: the base four) and ignores slots beyond it.
+CosmeticLook.EMOTE_SLOTS = GamePassEntitlements.EMOTE_SLOT_NAMES
 
 -- Minimum seconds between two emotes of one player (server-enforced; also shorter than every clip
 -- would be pointless, so a clip may not be restarted while it is still playing).
@@ -76,12 +79,21 @@ function CosmeticLook.skinAttribute(
 end
 
 -- The emote slot holding `itemId` for `monsterId`, if any.
-function CosmeticLook.emoteSlotOf(profile: Profile, monsterId: string, itemId: string): string?
+function CosmeticLook.emoteSlotOf(
+	profile: Profile,
+	monsterId: string,
+	itemId: string,
+	emoteSlots: number?
+): string?
 	local equipped = profile.Store.Equipped[monsterId]
 	if not equipped then
 		return nil
 	end
-	for _, slot in CosmeticLook.EMOTE_SLOTS do
+	local limit = emoteSlots or GamePassEntitlements.BASE.emoteSlots
+	for index, slot in CosmeticLook.EMOTE_SLOTS do
+		if index > limit then
+			break
+		end
 		if (equipped :: any)[slot] == itemId then
 			return slot
 		end
@@ -94,9 +106,11 @@ end
 -- Display data only (the server re-checks every play).
 function CosmeticLook.emoteList(
 	profile: Profile,
-	catalog: LaunchCatalog.Catalog?
+	catalog: LaunchCatalog.Catalog?,
+	emoteSlots: number?
 ): { { slot: string, itemId: string, name: string } }
 	local book = catalog or LaunchCatalog.DEFAULT
+	local limit = emoteSlots or GamePassEntitlements.BASE.emoteSlots
 	local out = {}
 	local monsterId = profile.Loadout.Monster
 	local equipped = if typeof(monsterId) == "string"
@@ -106,11 +120,14 @@ function CosmeticLook.emoteList(
 		return out
 	end
 	local seen: { [string]: boolean } = {}
-	for _, slot in CosmeticLook.EMOTE_SLOTS do
+	for index, slot in CosmeticLook.EMOTE_SLOTS do
+		if index > limit then
+			break
+		end
 		local itemId = (equipped :: any)[slot]
 		if typeof(itemId) == "string" and not seen[itemId] then
 			seen[itemId] = true
-			if CosmeticLook.checkEmote(profile, itemId, book) then
+			if CosmeticLook.checkEmote(profile, itemId, book, limit) then
 				local item = book.byId[itemId] :: LaunchCatalog.Item
 				table.insert(out, { slot = slot, itemId = itemId, name = item.displayName })
 			end
@@ -124,7 +141,8 @@ end
 function CosmeticLook.checkEmote(
 	profile: Profile,
 	itemId: string,
-	catalog: LaunchCatalog.Catalog?
+	catalog: LaunchCatalog.Catalog?,
+	emoteSlots: number?
 ): (boolean, EmoteReason?, string?)
 	local book = catalog or LaunchCatalog.DEFAULT
 	local item = book.byId[itemId]
@@ -145,7 +163,7 @@ function CosmeticLook.checkEmote(
 	if not LaunchStore.ownsItem(profile, itemId) then
 		return false, "NOT_OWNED", monsterId
 	end
-	if CosmeticLook.emoteSlotOf(profile, monsterId, itemId) == nil then
+	if CosmeticLook.emoteSlotOf(profile, monsterId, itemId, emoteSlots) == nil then
 		return false, "NOT_EQUIPPED", monsterId
 	end
 	return true, nil, monsterId

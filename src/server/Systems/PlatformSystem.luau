@@ -15,7 +15,9 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Platform = ServerScriptService.Server.Platform
 local AnalyticsService = require(ServerScriptService.Server.Analytics.AnalyticsService)
 local DevStoreSwitch = require(Platform.DevStoreSwitch)
+local GamePassService = require(Platform.GamePassService)
 local LiveConfigLoader = require(Platform.LiveConfigLoader)
+local PassHandlers = require(Platform.Handlers.PassHandlers)
 local FeatureFlags = require(game:GetService("ReplicatedStorage").Shared.Flags.FeatureFlags)
 local LiveConfig = require(game:GetService("ReplicatedStorage").Shared.Flags.LiveConfig)
 local MatchAdmission = require(Platform.MatchAdmission)
@@ -331,6 +333,7 @@ function PlatformSystem.start()
 		feedback = RobloxFeedback.port(),
 		bodies = RobloxServices.bodies(),
 		policy = RobloxServices.policy(),
+		gamePasses = RobloxServices.gamePasses(),
 	}
 	-- The universe's code-side match rules ride on the live config (Matchmaking/MatchMapRules).
 	local matchEnvironment = PlaceDirectory.matchEnvironment(environment)
@@ -367,6 +370,7 @@ function PlatformSystem.start()
 		require(Platform.Handlers.TutorialHandlers).routes(),
 		require(Platform.Handlers.RosterHandlers).routes(),
 		require(Platform.Handlers.StoreHandlers).routes(),
+		require(Platform.Handlers.PassHandlers).routes(),
 		require(Platform.Handlers.CustomHandlers).routes(),
 		require(Platform.Handlers.SocialHandlers).routes(),
 		require(Platform.Handlers.UxReportHandlers).routes(),
@@ -473,6 +477,15 @@ function PlatformSystem.start()
 					task.spawn(listener, userId, decision)
 				end
 			end)
+			-- Game Passes: ask Roblox which the player owns (cached for the session) and give the
+			-- identity marks of any owned pass, once. A failure here only means "not owned yet":
+			-- pass.status and the purchase-finished event ask again.
+			if settled and (role == "Hub" or role == "Beginner") then
+				local okSync, problem = pcall(GamePassService.sync, ctx, server.passes, userId)
+				if not okSync then
+					warn("[Platform] game pass sync failed: " .. tostring(problem))
+				end
+			end
 			-- Play Again from a Casual match: the next Current Game, as if the player pressed PLAY
 			-- (an ordinary casual.join: rate limits, party rules, profile readiness all apply).
 			if autoJoin and role == "Hub" and settled and settled.action == "stay" then
@@ -503,6 +516,33 @@ function PlatformSystem.start()
 	Players.PlayerMembershipChanged:Connect(function(player: Player)
 		MembershipService.forget(server.membership, player.UserId)
 	end)
+
+	-- Game Passes: ownership is verified by the server (never the client). A pass counted as
+	-- owned the first time Roblox confirms it this session is reported once (`gamepass_owned`,
+	-- the pass id only); the purchase prompt closing re-reads that player's passes, gives the
+	-- identity marks and tells their client (`pass.updated`). `wasPurchased` is never trusted.
+	server.passes.onOwned = function(userId: number, passId: string)
+		ctx.analytics.emit("gamepass_owned", { userId = userId, kind = passId })
+	end
+	Players.PlayerRemoving:Connect(function(player: Player)
+		GamePassService.forget(server.passes, player.UserId)
+	end)
+	game:GetService("MarketplaceService").PromptGamePassPurchaseFinished
+		:Connect(function(player: Player, gamePassId: number, _wasPurchased: boolean)
+			local userId = player.UserId
+			task.spawn(function()
+				GamePassService.refresh(server.passes, userId, gamePassId)
+				GamePassService.sync(ctx, server.passes, userId)
+				local profile = ctx.profiles.get(userId)
+				if profile then
+					ctx.push.send(
+						userId,
+						"pass.updated",
+						PassHandlers.viewFor(server, userId, profile) :: any
+					)
+				end
+			end)
+		end)
 
 	-- Developer products: bound only when real products are configured, so this system never
 	-- takes over ProcessReceipt in a place that does not sell anything through it. Launch Coin

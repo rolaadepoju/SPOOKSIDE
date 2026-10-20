@@ -66,6 +66,8 @@ local NAMEPLATES: { [string]: NameplateStyle } = {
 		ink = "candleBright",
 		flourish = "star",
 	},
+	-- Night Patron (Game Pass): a moonlit plaque, distinct from the Candlelight Patron bundle.
+	night_patron = { shape = "plaque", face = "nightRaised", ink = "silver", flourish = "moth" },
 	mm_twine_knot = { shape = "tag", face = "paperShade", ink = "coinDark", flourish = "stitch" },
 	mm_moth_mail = { shape = "slip", face = "plumDeep", ink = "paper", flourish = "moth" },
 }
@@ -79,6 +81,7 @@ local BANNERS: { [string]: BannerStyle } = {
 	moonlit_frame = { base = "nightSurface", accent = "silver", pattern = "stars", edge = "gilt" },
 	-- Midnight Mail (pass): postage, wax, twine, paper moths, night letters.
 	candlelight_patron = { base = "plumDeep", accent = "candle", pattern = "stars", edge = "gilt" },
+	night_patron = { base = "nightSurface", accent = "silver", pattern = "moths", edge = "gilt" },
 	premium_moonglow = { base = "tealDeep", accent = "silver", pattern = "plain", edge = "paper" },
 	mm_airmail_border = {
 		base = "paperRaised",
@@ -140,6 +143,13 @@ local BADGES: { [string]: BadgeStyle } = {
 		ink = "candleBright",
 		mark = "star",
 		label = "",
+	},
+	night_patron = {
+		shape = "seal",
+		face = "nightRaised",
+		ink = "silver",
+		mark = "moth",
+		label = "NP",
 	},
 	mm_wax_seal = { shape = "seal", face = "plumHaze", ink = "paper", mark = "star", label = "MM" },
 	mm_mailroom = {

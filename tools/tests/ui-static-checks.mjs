@@ -305,6 +305,7 @@ for (const name of DENSE) {
 {
 	const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
 	const PANELS = ["src/client/UI/Screens/Hub/CoinShopPanel.luau", "src/client/UI/Screens/Hub/ShopPurchase.luau"];
+	const GAME_PASS_FLOW = "src/client/UI/Screens/Hub/PassPurchase.luau";
 	// Product ids are per universe and live ONLY in Economy/ProductIds (one `key = id,` line each).
 	const packsFile = "src/shared/Economy/ProductIds.luau";
 	const productIds = [
@@ -315,10 +316,16 @@ for (const name of DENSE) {
 		for (const file of walk(join(root, "src", dir))) {
 			const rel = relative(root, file).replaceAll("\\", "/");
 			const code = strip(readFileSync(file, "utf8"));
-			if (/PromptBundle|PromptSubscription|PromptGamePassPurchase|PromptPremiumPurchase/.test(code)) {
-				fail(rel, "opens a Roblox purchase prompt other than a Coin pack's Developer Product");
+			if (/PromptBundle|PromptSubscription|PromptPremiumPurchase/.test(code)) {
+				fail(rel, "opens a Roblox purchase prompt other than a Coin pack's Developer Product or a Game Pass");
 			}
-			if (/Prompt\w*Purchase/.test(code) && !PANELS.includes(rel)) {
+			// A Game Pass prompt belongs to ONE client file (Screens/Hub/PassPurchase), with a pass id
+			// the server's passes view gave (Entitlements/GamePassView.promptId); the server only
+			// listens for PromptGamePassPurchaseFinished, to re-read ownership.
+			if (/PromptGamePassPurchase\b/.test(code) && rel !== GAME_PASS_FLOW) {
+				fail(rel, "opens a Game Pass prompt outside " + GAME_PASS_FLOW);
+			}
+			if (/Prompt(?!GamePassPurchase)\w*Purchase/.test(code) && !PANELS.includes(rel)) {
 				fail(rel, "opens a Roblox purchase prompt outside the Coin purchase flow (" + PANELS.join(", ") + ")");
 			}
 			if (rel !== packsFile) {
@@ -355,6 +362,26 @@ for (const name of DENSE) {
 	const shop = files.find((f) => f.rel.endsWith("Screens/Hub/CuriosityShop.luau"));
 	if (shop && !/purchase\.setEnabled\(false\)/.test(shop.source)) {
 		fail(shop.rel, "the Looks tab's purchase action must start disabled");
+	}
+	// The Game Pass flow: the id comes from the server's passes view (GamePassView.promptId, which
+	// is nil for a pass with id 0 or one already owned), the prompt result is never read as
+	// ownership, and no Robux number is printed (Roblox's prompt shows the real price).
+	const passFile = join(root, GAME_PASS_FLOW);
+	if (!existsSync(passFile)) {
+		fail(GAME_PASS_FLOW, "the Game Pass purchase flow file is missing");
+	} else {
+		const code = strip(readFileSync(passFile, "utf8"));
+		if (!/GamePassView\.promptId\(/.test(code) || !/PromptGamePassPurchase\(\s*Players\.LocalPlayer\s*,\s*gamePassId\s*\)/.test(code)) {
+			fail(GAME_PASS_FLOW, "must prompt with the id from GamePassView.promptId (the server's view)");
+		}
+		if (/PromptGamePassPurchaseFinished|wasPurchased/.test(code)) {
+			fail(GAME_PASS_FLOW, "the client never reads the prompt result as ownership; the server re-reads it");
+		}
+	}
+	for (const rel of ["src/client/UI/Screens/Hub/PassesBook.luau", GAME_PASS_FLOW]) {
+		if (existsSync(join(root, rel)) && /Robux|R\$|\.robux\b/.test(strip(readFileSync(join(root, rel), "utf8")))) {
+			fail(rel, "prints a Robux price (Roblox's prompt shows the real one)");
+		}
 	}
 }
 
@@ -801,9 +828,13 @@ for (const name of DENSE) {
 		"src/shared/Spawning",
 		"src/shared/Leaderboards",
 		"src/shared/Meta/MonsterMastery.luau",
+		"src/server/Match",
+		"src/server/Objective",
+		"src/server/Casual",
+		"src/server/Input",
 	];
 	const banned =
-		/\bWallet\b|Inventory\.Cosmetics|Store\.Receipts|\b(CoinPacks|ProductIds|LaunchStore|CoinPackReceipts|CosmeticInventory|CosmeticPricing|PurchaseEntitlements|ReceiptRouter|MarketplaceService)\b|Meta\.Crate\b|MembershipType/;
+		/\bWallet\b|Inventory\.Cosmetics|Store\.Receipts|\b(CoinPacks|ProductIds|LaunchStore|CoinPackReceipts|CosmeticInventory|CosmeticPricing|PurchaseEntitlements|ReceiptRouter|MarketplaceService)\b|Meta\.Crate\b|MembershipType|\b(GamePass\w*|UserOwnsGamePass\w*|LoadoutPresets|ProfileShowcase)\b/;
 	for (const target of guarded) {
 		const full = join(root, target);
 		if (!existsSync(full)) continue;

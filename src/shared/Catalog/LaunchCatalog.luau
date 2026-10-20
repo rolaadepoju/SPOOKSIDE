@@ -209,6 +209,10 @@ LaunchCatalog.MONSTER_SLOTS = table.freeze({
 	"emote2",
 	"emote3",
 	"emote4",
+	-- emote5 and emote6 are EMOTE WHEEL+ slots (Entitlements/GamePassEntitlements.limits): the
+	-- server refuses to equip into them without the pass. Convenience only.
+	"emote5",
+	"emote6",
 	"abilityVfx",
 	"stamp",
 })
@@ -506,12 +510,13 @@ function LaunchCatalog.validate(def: Definition): { string }
 				bad(label .. ": a pass reward is earned on the pass only")
 			end
 		end
-		for _, earned in { "LEVEL", "RANKED", "FIRST_NIGHT" } do
+		for _, earned in { "LEVEL", "RANKED", "FIRST_NIGHT", "GAMEPASS" } do
 			if not has[earned] then
 				continue
 			end
-			-- Account-level, Ranked and First Night identities are earned, never bought, never
-			-- rolled, never bundled, and sit on the profile.
+			-- Account-level, Ranked, First Night and Game Pass identities are earned (a Game
+			-- Pass is owned through Roblox, never bought with Coins), never rolled, never
+			-- bundled, and sit on the profile.
 			if item.coins ~= nil or item.robux ~= nil then
 				bad(label .. ": an earned " .. earned .. " reward cannot have a price")
 			end
@@ -916,6 +921,16 @@ local function seed(): Definition
 	profileItem("title_ranked_diamond", "title", "Diamond Lantern", { "RANKED" })
 	profileItem("title_ranked_master", "title", "Master of the Night", { "RANKED" })
 	profileItem("title_first_night", "title", "First Night Guest", { "FIRST_NIGHT" })
+
+	-- NIGHT PATRON (Catalog/GamePassCatalog): permanent supporter status marks, granted while the
+	-- player owns the Game Pass (Entitlements/GamePassOwnership). Earned-only for validation:
+	-- never sold for Coins, never rolled, never in a bundle or on the pass track. Not the
+	-- Candlelight Patron BUNDLE (a fixed cosmetic collection); these are the marks of the pass.
+	local GAMEPASS: { Acquisition } = { "GAMEPASS" }
+	profileItem("title_night_patron", "title", "Night Patron", GAMEPASS)
+	profileItem("nameplate_night_patron", "nameplate", "Night Patron", GAMEPASS, "night_patron")
+	profileItem("banner_night_patron", "banner", "Night Patron Frame", GAMEPASS, "night_patron")
+	profileItem("badge_night_patron", "badge", "Patron Mark", GAMEPASS, "night_patron")
 
 	-- Bundle-only pieces (Catalog/BundleCatalog): sold only inside their bundle, never alone, never
 	-- rolled. Original supporter content; none imitates rank or Mastery.

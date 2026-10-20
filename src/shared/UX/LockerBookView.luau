@@ -40,6 +40,8 @@ export type EmoteSlot = { slot: string, itemId: string?, name: string }
 
 export type Emotes = {
 	slots: { EmoteSlot },
+	locked: number, -- emote slots beyond the player's limit (Emote Wheel+ opens them)
+	lockedLine: string?, -- said when slots are locked
 	spare: { { id: string, name: string } }, -- owned, fits, not in a slot yet
 	freeSlot: string?, -- where a spare emote goes (the first empty slot, else the first)
 	note: string?,
@@ -51,6 +53,10 @@ LockerBookView.DEFAULT_NAME = "Default"
 LockerBookView.EMPTY_NAME = "Empty"
 LockerBookView.NONE_OWNED = "None owned yet"
 LockerBookView.EMOTE_SLOTS = table.freeze({ "emote1", "emote2", "emote3", "emote4" })
+-- All six slots; the last two are Emote Wheel+ (Entitlements/GamePassEntitlements).
+LockerBookView.ALL_EMOTE_SLOTS =
+	table.freeze({ "emote1", "emote2", "emote3", "emote4", "emote5", "emote6" })
+LockerBookView.EMOTE_WHEEL_LINE = "Emote Wheel+ adds two more emote slots."
 
 -- The single-choice rows, in the order the book shows them.
 local ROWS: { { slot: string, kind: string, label: string } } = {
@@ -116,7 +122,15 @@ function LockerBookView.look(catalog: any, monsterId: string): (string?, string)
 end
 
 -- The wardrobe for `monsterId`, or nil while the catalog has not arrived.
-function LockerBookView.build(catalog: any, monsterId: string): Cosmetics?
+-- `emoteSlots` is the player's limit from the server's passes view (default: the base four);
+-- `offerWheel` is true only while Emote Wheel+ is for sale here (a pass that is not on sale is never
+-- advertised: no line, no door).
+function LockerBookView.build(
+	catalog: any,
+	monsterId: string,
+	emoteSlots: number?,
+	offerWheel: boolean?
+): Cosmetics?
 	if typeof(catalog) ~= "table" or typeof(catalog.items) ~= "table" then
 		return nil
 	end
@@ -161,7 +175,15 @@ function LockerBookView.build(catalog: any, monsterId: string): Cosmetics?
 	local slots: { EmoteSlot } = {}
 	local placed: { [string]: boolean } = {}
 	local freeSlot: string? = nil
-	for _, slot in LockerBookView.EMOTE_SLOTS do
+	local limit = math.clamp(
+		emoteSlots or #LockerBookView.EMOTE_SLOTS,
+		#LockerBookView.EMOTE_SLOTS,
+		#LockerBookView.ALL_EMOTE_SLOTS
+	)
+	for index, slot in LockerBookView.ALL_EMOTE_SLOTS do
+		if index > limit then
+			break
+		end
 		local id = worn[slot]
 		local item = if typeof(id) == "string" then byId[id] else nil
 		if item then
@@ -182,6 +204,10 @@ function LockerBookView.build(catalog: any, monsterId: string): Cosmetics?
 		rows = rows,
 		emotes = {
 			slots = slots,
+			locked = #LockerBookView.ALL_EMOTE_SLOTS - limit,
+			lockedLine = if limit < #LockerBookView.ALL_EMOTE_SLOTS and offerWheel == true
+				then LockerBookView.EMOTE_WHEEL_LINE
+				else nil,
 			spare = spare,
 			freeSlot = freeSlot or LockerBookView.EMOTE_SLOTS[1],
 			note = if #owned == 0 then LockerBookView.NONE_OWNED else nil,

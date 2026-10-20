@@ -51,6 +51,15 @@ export type KeeperIdentity = {
 	badge: IdentityRef?,
 }
 
+-- One showcase entry as the card draws it (Meta/ProfileShowcase.entries).
+export type ShowcaseEntry = {
+	kind: string, -- "cosmetic" | "monster"
+	id: string,
+	name: string,
+	cosmeticKind: string?,
+	style: string?,
+}
+
 export type Keeper = {
 	name: string,
 	handle: string?, -- "@username" when it differs from the display name
@@ -65,6 +74,8 @@ export type Keeper = {
 	monsterTitle: string?,
 	favorite: string?, -- "Most played: Witch" (from the server's career seconds)
 	identity: KeeperIdentity, -- the equipped title / nameplate / banner / badge (all nil: plain card)
+	patron: boolean, -- the small Night Patron mark (Game Pass; status only)
+	showcase: { ShowcaseEntry }, -- the profile showcase, at most six
 }
 
 export type Stat = { label: string, value: string }
@@ -170,6 +181,34 @@ function ProfileBookView.identity(card: any): KeeperIdentity
 	return { title = out.title, nameplate = out.nameplate, banner = out.banner, badge = out.badge }
 end
 
+-- The showcase entries from the server's card (state.profile.card.showcase): only well-formed
+-- entries, at most six, so a missing or damaged payload is an empty shelf.
+function ProfileBookView.showcase(card: any): { ShowcaseEntry }
+	local out: { ShowcaseEntry } = {}
+	local raw = if typeof(card) == "table" then card.showcase else nil
+	for _, entry in (if typeof(raw) == "table" then raw else {}) :: { any } do
+		if #out >= 6 then
+			break
+		end
+		if
+			typeof(entry) == "table"
+			and typeof(entry.id) == "string"
+			and typeof(entry.name) == "string"
+		then
+			table.insert(out, {
+				kind = if entry.kind == "monster" then "monster" else "cosmetic",
+				id = entry.id,
+				name = entry.name,
+				cosmeticKind = if typeof(entry.cosmeticKind) == "string"
+					then entry.cosmeticKind
+					else nil,
+				style = if typeof(entry.style) == "string" then entry.style else nil,
+			})
+		end
+	end
+	return out
+end
+
 -- Monsters owned (the Hub's locker roster), counted only for playable catalog monsters, once each,
 -- never above the launch roster.
 function ProfileBookView.ownedCount(state: { [string]: any }?): number
@@ -214,6 +253,8 @@ function ProfileBookView.build(
 			monsterTitle = if def then def.title else nil,
 			favorite = if favorite then "Most played: " .. favorite else nil,
 			identity = ProfileBookView.identity(card),
+			patron = typeof(card) == "table" and card.patron == true,
+			showcase = ProfileBookView.showcase(card),
 		}
 	end
 

@@ -15,6 +15,7 @@ local Shared = ReplicatedStorage.Shared
 local CosmeticLook = require(Shared.Meta.CosmeticLook)
 local Crate = require(Shared.Meta.Crate)
 local DevTestGate = require(Shared.Flags.DevTestGate)
+local GamePassService = require(script.Parent.Parent.GamePassService)
 local IdentityFlair = require(script.Parent.Parent.IdentityFlair)
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
@@ -283,8 +284,13 @@ function StoreHandlers.equip(
 	itemId: string?,
 	monsterId: string?
 ): ErrorCodes.Result
+	-- The Emote Wheel limit is the server's own ownership check (Platform/GamePassService), read
+	-- before the synchronous profile mutation because the first lookup may yield.
+	local emoteSlots = if itemId ~= nil and string.sub(slot, 1, 5) == "emote"
+		then GamePassService.limits(server.passes, userId).emoteSlots
+		else nil
 	local answer = mutate(server, userId, function(profile)
-		return LaunchStore.equip(profile, catalogOf(server), slot, itemId, monsterId)
+		return LaunchStore.equip(profile, catalogOf(server), slot, itemId, monsterId, emoteSlots)
 	end)
 	-- A skin equipped (or cleared) for the monster the player is wearing shows at once on their
 	-- social body; the server re-derives the look from the saved profile (a gameplay actor keeps
@@ -330,7 +336,12 @@ function StoreHandlers.emote(server: Server, userId: number, itemId: string): Er
 	if not profile then
 		return ErrorCodes.fail("PROFILE_NOT_READY")
 	end
-	local ok, reason, monsterId = CosmeticLook.checkEmote(profile, itemId, catalogOf(server))
+	local ok, reason, monsterId = CosmeticLook.checkEmote(
+		profile,
+		itemId,
+		catalogOf(server),
+		GamePassService.limits(server.passes, userId).emoteSlots
+	)
 	if not ok or not monsterId then
 		return {
 			ok = false,

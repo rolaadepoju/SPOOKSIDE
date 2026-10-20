@@ -61,6 +61,12 @@ export type PremiumPort = {
 	isPremium: (userId: number) -> (boolean, boolean), -- ok, premium
 }
 
+-- Game Pass ownership (MarketplaceService:UserOwnsGamePassAsync in Roblox). Fallible and may
+-- yield: ok=false means the lookup failed (treated as not owned, retried later).
+export type GamePassPort = {
+	owns: (userId: number, gamePassId: number) -> (boolean, boolean), -- ok, owns
+}
+
 export type GroupPort = {
 	-- ok, member, rank
 	membership: (userId: number, groupId: number) -> (boolean, boolean, number),
@@ -215,6 +221,8 @@ export type Context = {
 	feedback: FeedbackPort,
 	bodies: BodyPort,
 	policy: PolicyPort,
+	-- Game Pass ownership. Optional so older harnesses keep working; absent = nothing is owned.
+	gamePasses: GamePassPort?,
 }
 
 return {}

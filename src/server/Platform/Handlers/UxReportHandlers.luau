@@ -9,6 +9,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ErrorCodes = require(ReplicatedStorage.Shared.Platform.ErrorCodes)
+local GamePassCatalog = require(ReplicatedStorage.Shared.Catalog.GamePassCatalog)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
 
 type Server = PlatformServer.Server
@@ -43,6 +44,10 @@ UxReportHandlers.EVENTS = table.freeze({
 		"crate",
 	}),
 	pass_view = table.freeze({ "book", "premium" }),
+	-- Game Passes: the pass id only (Catalog/GamePassCatalog). Telemetry; ownership is the
+	-- server's own fact (`gamepass_owned`, Platform/GamePassService).
+	gamepass_view = table.freeze(GamePassCatalog.ids()),
+	gamepass_prompt = table.freeze(GamePassCatalog.ids()),
 })
 
 -- The same event+value from one player counts at most once in this window.

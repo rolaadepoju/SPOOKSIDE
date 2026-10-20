@@ -38,6 +38,8 @@ return {
 			MasteryClaims = {},
 			Receipts = {},
 			Crate = { Opened = 0, LastAt = 0, Recent = {} },
+			Presets = {}, -- Wardrobe+ presets (additive, no version bump)
+			Showcase = {}, -- profile showcase (additive, no version bump)
 		})
 		Expect.deepEqual(ProfileMigrations.shapeProblems(profile :: any), {})
 	end,

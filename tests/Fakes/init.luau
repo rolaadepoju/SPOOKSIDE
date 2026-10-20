@@ -487,6 +487,21 @@ function Fakes.analytics()
 	return self
 end
 
+-- Game Pass ownership fake: `owners[userId][gamePassId] = true`; `down = true` simulates a failed
+-- UserOwnsGamePassAsync (ok=false). `calls` counts lookups so the session cache can be checked.
+function Fakes.gamePasses(owners: { [number]: { [number]: boolean } }?)
+	local self: any = { owners = owners or {}, down = false, calls = 0 }
+	self.owns = function(userId: number, gamePassId: number)
+		self.calls += 1
+		if self.down then
+			return false, false
+		end
+		local own = self.owners[userId]
+		return true, own ~= nil and own[gamePassId] == true
+	end
+	return self
+end
+
 function Fakes.ids(prefix: string?)
 	local n = 0
 	return {
@@ -524,6 +539,7 @@ function Fakes.context(options: { [string]: any }?)
 		leaderboards = opts.leaderboards or Fakes.leaderboards(),
 		bodies = opts.bodies or Fakes.bodies(),
 		policy = opts.policy or Fakes.policy(),
+		gamePasses = opts.gamePasses or Fakes.gamePasses(),
 	}
 end
 
@@ -647,6 +663,7 @@ function Fakes.platform(options: { [string]: any }?)
 		require(Platform.Handlers.TutorialHandlers).routes(),
 		require(Platform.Handlers.RosterHandlers).routes(),
 		require(Platform.Handlers.StoreHandlers).routes(),
+		require(Platform.Handlers.PassHandlers).routes(),
 		require(Platform.Handlers.CustomHandlers).routes(),
 		require(Platform.Handlers.SocialHandlers).routes(),
 		require(Platform.Handlers.UxReportHandlers).routes(),
