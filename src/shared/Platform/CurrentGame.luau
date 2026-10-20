@@ -100,6 +100,8 @@ export type View = {
 	matchId: string?,
 	modeId: string?,
 	mapId: string?,
+	nextModeId: string?, -- what the rotation plays after this round (display only)
+	nextMapId: string?,
 	phase: string?,
 	endsAt: number?, -- server time (workspace:GetServerTimeNow) the phase ends, where it counts down
 	participants: number,

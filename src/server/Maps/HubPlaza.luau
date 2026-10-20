@@ -19,6 +19,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local MapContent = require(ReplicatedStorage.Shared.Maps.MapContent)
+local HubBoardView = require(ReplicatedStorage.Shared.UX.HubBoardView)
 local HubGateRig = require(ReplicatedStorage.Shared.Maps.Hub.HubGateRig)
 local MapEnvironment = require(script.Parent.MapEnvironment)
 local MapVisuals = require(script.Parent.MapVisuals)
@@ -237,12 +238,29 @@ function HubPlaza.build(): Model?
 	gateLight.Parent = if hero
 		then hero:FindFirstChild("GateLightHolder") or gatePrompt
 		else gatePrompt
-	-- The notice board steps aside for the hero's hanging board.
-	place(
-		"CS_NoticeBoard",
-		CFrame.new(if hero then 24 else 16, 0, if hero then -26 else -30)
-			* CFrame.Angles(0, math.rad(-20), 0)
-	)
+	-- The notice boards (the authored CS_NoticeBoard kit mesh) either side of the Gate, turned to
+	-- face the square: they step aside for the hero's hanging board and hang the Social book's top
+	-- Keepers and this week's wins. Each carries an invisible text canvas (HubBoard) on its panel;
+	-- the client prints the standings on it (Controllers/HubBoardsController). If the mesh is
+	-- missing no canvas exists and nothing shows.
+	for _, placement in HubBoardView.PLACEMENTS do
+		local x = placement.side * (if hero then 24 else 16)
+		local position = Vector3.new(x, 0, if hero then -26 else -30)
+		local board = place("CS_NoticeBoard", CFrame.lookAt(position, Vector3.new(0, 0, 12)))
+		if board then
+			-- The panel's front is model -Z; its sheet area is ~3.2 x 2.2 studs about 2.9 up
+			-- (tools/blender/environment/crooked_suburb/kit2_world.py, CS_NoticeBoard).
+			local face = collider(
+				"BoardFace",
+				Vector3.new(2.7, 1.8, 0.05),
+				board:GetPivot() * CFrame.new(0, 2.9, -0.2),
+				board
+			)
+			face.CanCollide = false
+			face:SetAttribute(HubBoardView.ATTRIBUTE, placement.boardId)
+			face:AddTag(HubBoardView.TAG)
+		end
+	end
 
 	-- Houses in a crescent around the square, lamps on the paving edge, benches and planters.
 	local houses = {

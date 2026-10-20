@@ -85,6 +85,8 @@ local rotating = false
 local preparing = false
 local prepared = true
 local regionFlip = false
+-- What plays after this round (set below, once the rotation's helpers exist).
+local upcoming: (current: HubCasualSession.Round?) -> CasualRotation.Entry?
 local published: { [number]: string } = {}
 local tag = "[HubCasual]"
 
@@ -141,7 +143,7 @@ end
 
 local function publishPlayer(player: Player, current: HubCasualSession.Round?)
 	local userId = player.UserId
-	local view = HubCasualSession.view(session, userId, current)
+	local view = HubCasualSession.view(session, userId, current, upcoming(current))
 	local entry = HubCasualSession.entry(session, userId)
 	player:SetAttribute("CasualState", view.state)
 	player:SetAttribute(
@@ -201,7 +203,8 @@ local port: PlatformServer.CasualHost = {
 		return answer(HubCasualSession.returnToSocial(session, userId, round()))
 	end,
 	view = function(userId: number)
-		return HubCasualSession.view(session, userId, round())
+		local current = round()
+		return HubCasualSession.view(session, userId, current, upcoming(current))
 	end,
 }
 
@@ -253,6 +256,25 @@ end
 local function minPlayers(modeId: string): number
 	local def = ModeCatalog.get(modeId)
 	return if def then def.minPlayers else 1
+end
+
+-- What the rotation plays after this round, for the Gate Ticket's "Next:" line (nil on a server
+-- that does not rotate). A pure read; the rotation itself still decides in prepareNext.
+upcoming = function(current: HubCasualSession.Round?): CasualRotation.Entry?
+	if not rotating then
+		return nil
+	end
+	local inRound: CasualRotation.Entry? = if current
+		then { modeId = current.modeId, mapId = current.mapId }
+		else nil
+	return CasualRotation.preview(
+		HubCasualHost.ROTATION,
+		playing,
+		inRound,
+		#Players:GetPlayers(),
+		minPlayers,
+		ready
+	)
 end
 
 -- Chooses and prepares the next round's pair during the results (a thread of its own: building a

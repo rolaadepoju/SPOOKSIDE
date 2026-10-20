@@ -291,6 +291,42 @@ return {
 		Expect.equal(blocked.status, "Loading your stuff…")
 	end,
 
+	["the ticket prints the server's next mode and map, and never a travel word"] = function()
+		local view = HubCasualSession.view(HubCasualSession.new(), 1, round("Live"), {
+			modeId = "capture_the_pumpkin",
+			mapId = "last_train",
+		})
+		local ticket = GateTicketView.build(view :: any, { enabled = true }, NOW)
+		Expect.equal(ticket.nextLine, "Next: Capture the Pumpkin · Last Train")
+		assertNoTravel(ticket.nextLine or "", "next line")
+	end,
+
+	["no next line when the server names none, an unknown id, or the player is in the round"] = function()
+		local bare = GateTicketView.build(
+			HubCasualSession.view(HubCasualSession.new(), 1, round("Live")) :: any,
+			{ enabled = true },
+			NOW
+		)
+		Expect.equal(bare.nextLine, nil)
+		Expect.equal(
+			GateTicketView.nextLine({ nextModeId = "nope", nextMapId = "last_train" }),
+			nil
+		)
+		Expect.equal(GateTicketView.nextLine(nil), nil)
+		local session = HubCasualSession.new()
+		HubCasualSession.play(session, 1, round("Waiting"))
+		local inGame = GateTicketView.build(
+			HubCasualSession.view(session, 1, round("Live"), {
+				modeId = "keep_the_pumpkin",
+				mapId = "last_train",
+			}) :: any,
+			{ enabled = true },
+			NOW,
+			{ pressed = true }
+		)
+		Expect.equal(inGame.nextLine, nil, "the stepping ticket carries none")
+	end,
+
 	["no Casual copy talks about travel: every ticket word, status and postmatch label"] = function()
 		for _, text in GateTicketView.allCopy() do
 			assertNoTravel(text, "copy")

@@ -12,6 +12,8 @@
 
 local Shared = script.Parent.Parent
 local CurrentGame = require(Shared.Platform.CurrentGame)
+local MapCatalog = require(Shared.Catalog.MapCatalog)
+local ModeCatalog = require(Shared.Modes.ModeCatalog)
 local SliceViews = require(script.Parent.SliceViews)
 
 local GateTicketView = {}
@@ -52,6 +54,9 @@ export type Ticket = {
 	-- ticket itself never unenrolls.
 	leave: string?,
 	material: "candle" | "disabled",
+	-- "Next: <Mode> · <Map>": what the Hub's rotation plays after this round (the server decides,
+	-- the ticket only prints it). nil when the server names none or the ticket is mid-transition.
+	nextLine: string?,
 }
 
 export type Options = {
@@ -89,6 +94,7 @@ local function ticket(
 		secondary = secondary,
 		leave = leave,
 		material = if enabled then "candle" else "disabled",
+		nextLine = nil,
 	}
 end
 
@@ -144,7 +150,7 @@ local function nextKind(view: { [string]: any }): string
 	return "ending"
 end
 
-function GateTicketView.build(
+local function buildTicket(
 	view: { [string]: any }?,
 	joinAction: { enabled: boolean, code: string? }?,
 	serverNow: number?,
@@ -289,6 +295,35 @@ function GateTicketView.build(
 	return ticket(kind.state, "NEXT GAME", kind.status, kind.stub, "muted", "QUEUE_NEXT")
 end
 
+-- The ticket's "Next:" line from the server's rotation preview (CurrentGame.View nextModeId /
+-- nextMapId), or nil when the server named none, a name is unknown, or the player is in the round.
+function GateTicketView.nextLine(view: { [string]: any }?): string?
+	if not view or typeof(view.nextModeId) ~= "string" or typeof(view.nextMapId) ~= "string" then
+		return nil
+	end
+	local mode = ModeCatalog.get(view.nextModeId)
+	local map = MapCatalog.get(view.nextMapId)
+	if not (mode and map) then
+		return nil
+	end
+	return GateTicketView.NEXT_PREFIX .. mode.displayName .. " · " .. map.displayName
+end
+
+GateTicketView.NEXT_PREFIX = "Next: "
+
+function GateTicketView.build(
+	view: { [string]: any }?,
+	joinAction: { enabled: boolean, code: string? }?,
+	serverNow: number?,
+	options: Options?
+): Ticket
+	local built = buildTicket(view, joinAction, serverNow, options)
+	if built.state ~= "inGame" and built.state ~= "stepping" and built.state ~= "loading" then
+		built.nextLine = GateTicketView.nextLine(view)
+	end
+	return built
+end
+
 -- The kicker printed on the ticket's top edge ("KEEP THE PUMPKIN · CROOKED SUBURB").
 function GateTicketView.kicker(modeName: string?, mapName: string?): string
 	if modeName and mapName then
@@ -321,6 +356,7 @@ function GateTicketView.allCopy(): { string }
 		"Picking monsters",
 		"Starting now",
 		"In the game",
+		"Next:",
 	}
 	for _, entry in NEXT_STATUS do
 		table.insert(copy, entry.status)

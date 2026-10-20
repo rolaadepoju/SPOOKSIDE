@@ -93,7 +93,7 @@ function GateTicket.new(
 	local wordRow = Instance.new("Frame")
 	wordRow.Name = "WordRow"
 	wordRow.BackgroundTransparency = 1
-	wordRow.Size = UDim2.fromScale(1, 0.56)
+	wordRow.Size = UDim2.fromScale(1, 0.46)
 	wordRow.Position = UDim2.fromScale(0, 0.18)
 	wordRow.Parent = body
 	local glyph = Glyphs.cap(wordRow, "confirm", 30, true, false)
@@ -134,6 +134,24 @@ function GateTicket.new(
 	end
 	local stopGlyph = Glyphs.watch(placeWord)
 	holder.Destroying:Connect(stopGlyph)
+
+	-- "Next: <Mode> · <Map>": what the Hub's rotation plays after this round (the server decides;
+	-- this only prints it). Between the word and the status line; empty when none is named.
+	local nextRow = Instance.new("Frame")
+	nextRow.Name = "Next"
+	nextRow.BackgroundTransparency = 1
+	nextRow.Size = UDim2.fromScale(1, 0.14)
+	nextRow.Position = UDim2.fromScale(0, 0.65)
+	nextRow.Parent = body
+	local nextText = Type.label({
+		parent = nextRow,
+		text = "",
+		role = Theme.type.kicker,
+		color = Theme.text.onPaperSecondary,
+		box = UDim2.fromScale(1, 1),
+		scaled = true,
+		name = "NextText",
+	})
 
 	local statusRow = Instance.new("Frame")
 	statusRow.Name = "Status"
@@ -256,6 +274,8 @@ function GateTicket.new(
 			Motion.stamp(if image then wordArt else word)
 		end
 		status.Text = ticket.status
+		nextText.Text = ticket.nextLine or ""
+		nextRow.Visible = ticket.nextLine ~= nil
 		local leaving = ticket.leave ~= nil and onLeave ~= nil
 		leaveChip.holder.Visible = leaving
 		if ticket.leave then
