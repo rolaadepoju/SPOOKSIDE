@@ -41,6 +41,7 @@ local CODES = {
 	"MATCH_UNAVAILABLE",
 	"MATCH_DECLINED", -- that Match server could not run its match; PLAY again finds another
 	"CASUAL_IN_MATCH", -- the Hub's Casual round is live for this player; Return waits for its end
+	"WATCH_UNAVAILABLE", -- nothing to watch right now (no live round, nobody in it)
 	-- Customs
 	"CUSTOM_CODE_INVALID",
 	"CUSTOM_NOT_FOUND",

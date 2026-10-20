@@ -37,6 +37,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CasualRotation = require(ReplicatedStorage.Shared.Matchmaking.CasualRotation)
 local MapCatalog = require(ReplicatedStorage.Shared.Catalog.MapCatalog)
 local ModeCatalog = require(ReplicatedStorage.Shared.Modes.ModeCatalog)
+local HubSpectating = require(ReplicatedStorage.Shared.Match.HubSpectating)
+local Spectating = require(ReplicatedStorage.Shared.Match.Spectating)
 local MatchRuntime = require(Server.Match.MatchRuntime)
 local MatchService = require(Server.Match.MatchService)
 local HubCasualSession = require(Server.Platform.HubCasualSession)
@@ -141,9 +143,81 @@ local function apply(moves: { HubCasualSession.Move })
 	end
 end
 
+-- Watching (Shared/Match/HubSpectating): the Hub only. A watcher is a plain SOCIAL player with the
+-- replicated attribute `Spectating` (the client's Watching bar and spectate camera key off it, as
+-- on a Match server); they are never in the session, the roster or any result.
+local spectators = HubSpectating.new()
+local watchEnabled = false
+local focusPart: Part? = nil
+
+local function watchFacts(userId: number, current: HubCasualSession.Round?): HubSpectating.Facts
+	local entry = HubCasualSession.entry(session, userId)
+	return {
+		hasRound = current ~= nil,
+		phase = if current then current.phase else nil,
+		matchId = if current then current.matchId else nil,
+		participants = if current then current.participants else 0,
+		state = HubCasualSession.state(session, userId),
+		queuedNext = entry ~= nil and entry.next,
+	}
+end
+
+-- The view plus what the Gate Ticket needs to offer WATCH.
+local function viewFor(userId: number, current: HubCasualSession.Round?): { [string]: any }
+	local view: { [string]: any } =
+		HubCasualSession.view(session, userId, current, upcoming(current)) :: any
+	if watchEnabled then
+		view.watching = HubSpectating.isWatching(spectators, userId)
+		view.watch = HubSpectating.offered(spectators, userId, watchFacts(userId, current))
+	end
+	return view
+end
+
+-- Streaming follows the player's body, which stays in the plaza, so a watcher's replication focus
+-- moves to the middle of the round's map while they watch (and back to their body afterwards).
+local function focusOn(player: Player)
+	local map = workspace:FindFirstChild("Map")
+	if not (map and map:IsA("Model")) then
+		return
+	end
+	local part = focusPart
+	if not part or part.Parent == nil then
+		part = Instance.new("Part")
+		part.Name = "HubWatchFocus"
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.Transparency = 1
+		part.Size = Vector3.one
+		part.Parent = workspace
+		focusPart = part
+	end
+	local focus = part :: Part
+	focus.Position = map:GetPivot().Position
+	player.ReplicationFocus = focus
+end
+
+local function stopWatching(userId: number)
+	if not HubSpectating.stop(spectators, userId) then
+		return
+	end
+	local player = Players:GetPlayerByUserId(userId)
+	if player then
+		player:SetAttribute(Spectating.ATTRIBUTE, nil)
+		player.ReplicationFocus = nil
+	end
+end
+
+local function expireWatchers(current: HubCasualSession.Round?)
+	for _, userId in HubSpectating.expired(spectators, current) do
+		stopWatching(userId)
+	end
+end
+
 local function publishPlayer(player: Player, current: HubCasualSession.Round?)
 	local userId = player.UserId
-	local view = HubCasualSession.view(session, userId, current, upcoming(current))
+	local view = viewFor(userId, current)
 	local entry = HubCasualSession.entry(session, userId)
 	player:SetAttribute("CasualState", view.state)
 	player:SetAttribute(
@@ -170,6 +244,7 @@ local function tick()
 	if current then
 		apply(HubCasualSession.update(session, current, serverNow()))
 	end
+	expireWatchers(current) -- the round ended: everyone looking goes back to the plain Hub
 	publishAll()
 end
 
@@ -194,17 +269,38 @@ end
 
 local port: PlatformServer.CasualHost = {
 	play = function(userId: number)
+		stopWatching(userId) -- pressing PLAY ends looking; the round decides the rest
 		return answer(HubCasualSession.play(session, userId, round()))
 	end,
 	playNext = function(userId: number)
+		stopWatching(userId)
 		return answer(HubCasualSession.playNext(session, userId, round()))
 	end,
 	returnToSocial = function(userId: number)
+		-- Also the WATCH bar's Leave: the same Return to Hub, so a watcher leaves with one request.
+		stopWatching(userId)
 		return answer(HubCasualSession.returnToSocial(session, userId, round()))
 	end,
 	view = function(userId: number)
+		return viewFor(userId, round()) :: any
+	end,
+	watch = function(userId: number)
+		if not watchEnabled then
+			return { ok = false, code = "NOT_AVAILABLE_HERE" }
+		end
 		local current = round()
-		return HubCasualSession.view(session, userId, current, upcoming(current))
+		local decision = HubSpectating.watch(spectators, userId, watchFacts(userId, current))
+		local player = Players:GetPlayerByUserId(userId)
+		if not decision.ok or not player then
+			HubSpectating.stop(spectators, userId)
+			return { ok = false, code = decision.code or "WATCH_UNAVAILABLE" }
+		end
+		-- The body stays in the plaza; only the camera and the screen change (client).
+		focusOn(player)
+		player:SetAttribute(Spectating.ATTRIBUTE, true)
+		publishAll()
+		print(string.format("%s %d is watching the round", tag, userId))
+		return { ok = true, data = { watching = true } }
 	end,
 }
 
@@ -352,6 +448,7 @@ function HubCasualHost.statusFor(userId: number): { [string]: any }?
 	local current = round()
 	local view = HubCasualSession.view(session, userId, current)
 	return {
+		watching = HubSpectating.isWatching(spectators, userId),
 		state = view.state,
 		modeId = view.modeId,
 		mapId = view.mapId,
@@ -394,6 +491,8 @@ function HubCasualHost.start(options: Options?): boolean
 	local entry = HubCasualHost.ROTATION[1]
 	-- The Hub rotates; THE YARD (its own arena) does not.
 	rotating = opts.map == nil
+	watchEnabled = rotating -- watching from the plaza is a Hub feature; THE YARD has its own flow
+	spectators = HubSpectating.new()
 	playing = entry
 	local offset = opts.offset or HubCasualHost.REGION_OFFSET
 	local map = opts.map or MapLoader.build(entry.mapId, { offset = offset })
@@ -413,6 +512,7 @@ function HubCasualHost.start(options: Options?): boolean
 	running = true
 	PlatformSystem.setCasualHost(port)
 	Players.PlayerRemoving:Connect(function(player: Player)
+		HubSpectating.stop(spectators, player.UserId)
 		HubCasualSession.leave(session, player.UserId)
 		published[player.UserId] = nil
 	end)

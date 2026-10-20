@@ -30,6 +30,7 @@ local TeleportService = game:GetService("TeleportService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MapCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("MapCatalog"))
 local ModeCatalog = require(Shared:WaitForChild("Modes"):WaitForChild("ModeCatalog"))
+local CurrentGame = require(Shared:WaitForChild("Platform"):WaitForChild("CurrentGame"))
 local UX = Shared:WaitForChild("UX")
 local GateTicketView = require(UX:WaitForChild("GateTicketView"))
 local HubViews = require(UX:WaitForChild("HubViews"))
@@ -322,6 +323,16 @@ local function leave()
 	refresh()
 end
 
+-- The ticket's WATCH chip: look at the live round from the plaza (the server decides; the route then
+-- swaps the Hub chrome for the Watching bar and the camera follows a player).
+local function watch()
+	local result = Session.request(CurrentGame.WATCH_INTENT, {})
+	if not result.ok then
+		say(SliceViews.errorText(result.code))
+	end
+	refresh()
+end
+
 -- First Hub arrival after graduating: the welcome book, then the Gate.
 function HubScreen.graduation()
 	Books.welcome(function()
@@ -521,7 +532,7 @@ function HubScreen.start(variant: string?)
 		refs.tabHolders[index] = holder
 	end
 
-	refs.ticket = GateTicket.new(root, 0.26, press, leave)
+	refs.ticket = GateTicket.new(root, 0.26, press, leave, watch)
 
 	-- Controller hints (gamepad only): A Play · Y Locker · X Rewards · View Settings.
 	local hints = Pieces.plaque(root, UDim2.fromOffset(560, 44), nil, nil, "ControllerHints")

@@ -236,7 +236,8 @@ local function show(view: string)
 	elseif view == "watch" then
 		-- A public-match spectator (Shared/Match/Spectating): the Watching bar, the Settings seal.
 		local mounted = WatchBar.mount(root, function(sent: boolean)
-			if sent then
+			-- A Hub watcher never travels: Leave is only the way back to the plaza view.
+			if sent and not UiRoute.socialHost(role) then
 				TravelCard.show(TravelCard.LINES.RETURN_SOCIAL)
 			end
 		end)

@@ -48,6 +48,7 @@ local ERRORS: { [string]: string } = {
 	REWARD_UNKNOWN = "That reward isn't available.",
 	QUEUE_MODE_UNAVAILABLE = "That mode isn't open right now.",
 	CASUAL_IN_MATCH = "You're in a game right now.",
+	WATCH_UNAVAILABLE = "Nothing to watch right now.",
 	GRADUATION_IN_PROGRESS = "The town is waiting. Walk through the gate.",
 	MATCH_IN_PROGRESS = "Your monster is set for this game. Change it after.",
 	-- The launch roster (Meta/MonsterRoster).

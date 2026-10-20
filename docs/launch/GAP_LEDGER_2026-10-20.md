@@ -177,8 +177,8 @@ Roblox-native hooks:
 2. Friend invite, experience notifications and favorite prompt. These are the cheapest growth hooks on the platform and none exists in `src`.
 3. Group and Premium CTAs. Benefits are explained but a player cannot act (no join-group or Premium prompt).
 4. Rewards badge/dot on the Hub nav (audit gap 3, still open) and the postmatch "NEXT" note (gap 1).
-5. Mastery candle rewards 2, 5, 6, 9, 10 have no art; 1/3/4/7/8 pay out, so most of the ten-candle ladder is silent.
-6. Spectator for eliminated or late public players and a Hub "watch a friend" path.
+5. Mastery candle rewards: 1/3/4/7/8 pay out (inkwork and ability VFX finished 2026-10-20); 2/5/6/9 clips authored, waiting for upload; 10 (MASTERED skin + pose) has no art.
+6. Spectator for eliminated or late public players and a Hub "watch a friend" path. (Built since: late Match-server spectators and the Hub ticket WATCH of the live Hub round; eliminated-player spectating and a Social-book Watch action remain.)
 7. Leaderboards as in-world boards (Hub should look alive); Social book only.
 8. Hub first-visit pointer after graduation (audit gap 4).
 9. Next-map / next-mode preview on the Hub (the rotation is population-aware; the player cannot see what is next).

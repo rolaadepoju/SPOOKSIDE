@@ -57,6 +57,9 @@ export type Ticket = {
 	-- "Next: <Mode> · <Map>": what the Hub's rotation plays after this round (the server decides,
 	-- the ticket only prints it). nil when the server names none or the ticket is mid-transition.
 	nextLine: string?,
+	-- "Watch": the chip that looks at the live round from the plaza (the server offers it with
+	-- `view.watch`: a live round this player is not in). nil otherwise.
+	watch: string?,
 }
 
 export type Options = {
@@ -95,6 +98,7 @@ local function ticket(
 		leave = leave,
 		material = if enabled then "candle" else "disabled",
 		nextLine = nil,
+		watch = nil,
 	}
 end
 
@@ -310,6 +314,7 @@ function GateTicketView.nextLine(view: { [string]: any }?): string?
 end
 
 GateTicketView.NEXT_PREFIX = "Next: "
+GateTicketView.WATCH = "Watch"
 
 function GateTicketView.build(
 	view: { [string]: any }?,
@@ -320,6 +325,10 @@ function GateTicketView.build(
 	local built = buildTicket(view, joinAction, serverNow, options)
 	if built.state ~= "inGame" and built.state ~= "stepping" and built.state ~= "loading" then
 		built.nextLine = GateTicketView.nextLine(view)
+		-- WATCH only when nothing else sits on the status line and the server offers it.
+		if view and view.watch == true and built.leave == nil then
+			built.watch = GateTicketView.WATCH
+		end
 	end
 	return built
 end
@@ -357,6 +366,7 @@ function GateTicketView.allCopy(): { string }
 		"Starting now",
 		"In the game",
 		"Next:",
+		GateTicketView.WATCH,
 	}
 	for _, entry in NEXT_STATUS do
 		table.insert(copy, entry.status)
