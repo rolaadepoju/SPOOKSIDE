@@ -40,6 +40,9 @@ local Identity = require(Ink.Identity)
 
 local ProfileBook = {}
 
+-- Set by ProfileBook.open: the door to the Outfits and Passes book (nil: no door is drawn).
+local openPasses: (() -> ())? = nil
+
 local PAGE_KEYS = "SpooksideProfilePages"
 local LIFT = 6 -- the open bookmark rises this far
 
@@ -286,6 +289,18 @@ local function keeperPage(halves: Halves, view: ProfileBookView.Book)
 	if keeper.favorite then
 		note(halves.right, keeper.favorite, 6, readable)
 	end
+	-- Night Patron (Game Pass): a small status mark, never a rank or a number.
+	if keeper.patron then
+		Pieces.stamp({
+			parent = halves.right,
+			text = "Night Patron",
+			tone = "ink",
+			size = readable(14),
+			tilt = -2,
+			name = "PatronMark",
+		}).LayoutOrder =
+			6
+	end
 
 	-- The collection headline: how much of the launch roster and its candles are yours.
 	local collection = view.collection
@@ -350,6 +365,40 @@ local function keeperPage(halves: Halves, view: ProfileBookView.Book)
 			position = UDim2.fromScale(0, 0.72),
 			scaled = true,
 			name = "Unit",
+		})
+	end
+
+	-- The showcase: the favourites the player chose (Meta/ProfileShowcase), then the door to the
+	-- Outfits and Passes book where they are chosen. Looks only.
+	local shelf = Instance.new("Frame")
+	shelf.Name = "Showcase"
+	shelf.BackgroundTransparency = 1
+	shelf.AutomaticSize = Enum.AutomaticSize.Y
+	shelf.Size = UDim2.fromScale(1, 0)
+	shelf.LayoutOrder = 8
+	shelf.Parent = halves.right
+	list(shelf, 6)
+	kicker(shelf, "SHOWCASE", 1, readable)
+	if #keeper.showcase == 0 then
+		note(shelf, "Nothing on your shelf yet.", 2, readable)
+	else
+		local names = {}
+		for _, entry in keeper.showcase do
+			table.insert(names, entry.name)
+		end
+		note(shelf, table.concat(names, " · "), 2, readable)
+	end
+	local door = openPasses
+	if door then
+		Controls.button({
+			parent = shelf,
+			text = "Outfits and passes",
+			style = "paper",
+			small = true,
+			size = UDim2.fromOffset(240, 48),
+			order = 3,
+			name = "PassesDoor",
+			onClick = door,
 		})
 	end
 end
@@ -559,8 +608,10 @@ function ProfileBook.open(
 	root: Frame,
 	state: { [string]: any }?,
 	player: { displayName: string, name: string },
-	onClose: () -> ()
+	onClose: () -> (),
+	onPasses: (() -> ())?
 ): Book
+	openPasses = onPasses
 	local view = ProfileBookView.build(state, player)
 	local current: ProfileBookView.PageId = "keeper"
 

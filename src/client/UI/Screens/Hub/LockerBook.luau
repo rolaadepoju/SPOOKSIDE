@@ -480,7 +480,28 @@ function LockerBook.open(host: Host, previewId: string?)
 			})
 			return
 		end
-		local wardrobeView = LockerBookView.build(catalog, focus)
+		-- The emote slots the server lets this player fill (Emote Wheel+ opens the last two).
+		local hub = host.state()
+		local passes = if hub and typeof(hub.passes) == "table" then hub.passes else nil
+		local limits = if passes and typeof(passes.limits) == "table" then passes.limits else nil
+		local wheelForSale = false
+		for _, entry in
+			(if passes and typeof(passes.passes) == "table" then passes.passes else {}) :: { any }
+		do
+			if
+				typeof(entry) == "table"
+				and entry.id == "emote_wheel_plus"
+				and entry.forSale == true
+			then
+				wheelForSale = true
+			end
+		end
+		local wardrobeView = LockerBookView.build(
+			catalog,
+			focus,
+			if limits and typeof(limits.emoteSlots) == "number" then limits.emoteSlots else nil,
+			wheelForSale
+		)
 		if not wardrobeView then
 			Type.label({
 				parent = wardrobe,
@@ -592,6 +613,21 @@ function LockerBook.open(host: Host, previewId: string?)
 			if not filled then
 				chip.setEnabled(false)
 			end
+		end
+		-- Locked slots are one calm line and a door to the Passes book, never greyed chips.
+		if emotes.lockedLine then
+			Controls.button({
+				parent = slotRow,
+				text = emotes.lockedLine,
+				style = "quiet",
+				small = true,
+				size = UDim2.fromOffset(320, 44),
+				order = 50,
+				name = "EmoteWheelPlus",
+				onClick = function()
+					host.open("passes", nil)
+				end,
+			})
 		end
 		for index, spare in emotes.spare do
 			Controls.button({
@@ -934,6 +970,22 @@ function LockerBook.open(host: Host, previewId: string?)
 			name = "CuriosityShopDoor",
 			onClick = function()
 				host.open("store", nil)
+			end,
+		})
+	end
+	-- OUTFITS HOOK: saved looks, the profile showcase and the Game Passes (Screens/Hub/PassesBook).
+	-- Outfits and the showcase are for everyone (3 each); the passes only widen them.
+	if state and typeof(state.passes) == "table" then
+		Controls.button({
+			parent = body,
+			text = "Outfits and passes",
+			style = "paper",
+			small = true,
+			size = UDim2.fromOffset(300, 52),
+			order = 8,
+			name = "OutfitsDoor",
+			onClick = function()
+				host.open("passes", nil)
 			end,
 		})
 	end
