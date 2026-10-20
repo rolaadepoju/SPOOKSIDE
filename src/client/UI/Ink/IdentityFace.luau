@@ -30,7 +30,7 @@ local IdentityFace = {}
 
 export type Face = IdentityDisplayView.Face
 
-local function root(gui: SurfaceGui): Frame
+local function root(gui: GuiObject): Frame
 	local frame = Instance.new("Frame")
 	frame.Name = "Face"
 	frame.BackgroundTransparency = 1
@@ -213,8 +213,8 @@ local function card(frame: Frame, face: Face)
 	end
 end
 
--- Paints `face` on `gui` (a SurfaceGui whose canvas is the face's canvasW x canvasH).
-function IdentityFace.paint(gui: SurfaceGui, face: Face)
+-- Paints `face` into `gui`, a Frame of the face's canvasW x canvasH pixels (the display scales it).
+function IdentityFace.paint(gui: GuiObject, face: Face)
 	local frame = root(gui)
 	if face.role == "title" then
 		title(frame, face)

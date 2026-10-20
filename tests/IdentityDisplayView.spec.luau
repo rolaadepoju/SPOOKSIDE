@@ -407,4 +407,106 @@ return {
 			Expect.truthy(full.y + full.h <= l.wardrobe.y, device.name .. " is above the wardrobe")
 		end
 	end,
+
+	["a face straight ahead projects to the centre of the viewport"] = function()
+		local x, y = IdentityDisplayView.project({ x = 0, y = 0, z = -10 }, 34, 800, 400)
+		Expect.near(x :: number, 400, 0.001)
+		Expect.near(y :: number, 200, 0.001)
+		-- Up is toward the top of the screen, right toward the right.
+		local rx, ry = IdentityDisplayView.project({ x = 1, y = 1, z = -10 }, 34, 800, 400)
+		Expect.truthy((rx :: number) > 400 and (ry :: number) < 200)
+	end,
+
+	["the projection honours the field of view and the aspect"] = function()
+		-- The top edge of a 90 degree view at unit depth is y = 1 (the screen's top).
+		local _, top = IdentityDisplayView.project({ x = 0, y = 5, z = -5 }, 90, 800, 400)
+		Expect.near(top :: number, 0, 0.001)
+		-- A 2:1 view shows twice as much width as height: x = 2 at unit depth is the right edge.
+		local right = IdentityDisplayView.project({ x = 10, y = 0, z = -5 }, 90, 800, 400)
+		Expect.near(right :: number, 800, 0.001)
+		-- A narrower field of view magnifies.
+		local wide = IdentityDisplayView.project({ x = 1, y = 0, z = -10 }, 60, 800, 400)
+		local tight = IdentityDisplayView.project({ x = 1, y = 0, z = -10 }, 30, 800, 400)
+		Expect.truthy((tight :: number) > (wide :: number))
+	end,
+
+	["a point behind the camera does not project and hides its face"] = function()
+		Expect.equal(IdentityDisplayView.project({ x = 0, y = 0, z = 3 }, 34, 800, 400), nil)
+		local a = { x = -1, y = 1, z = -10 }
+		local b = { x = 1, y = 1, z = -10 }
+		local c = { x = -1, y = -1, z = -10 }
+		local d = { x = 1, y = -1, z = -10 }
+		Expect.truthy(IdentityDisplayView.faceRect(a, b, c, d, 34, 800, 400) ~= nil)
+		local behind = { x = 1, y = -1, z = 2 }
+		Expect.equal(IdentityDisplayView.faceRect(a, b, c, behind, 34, 800, 400), nil)
+	end,
+
+	["a face rectangle is centred, sized by distance and carries the roll"] = function()
+		local function face(z: number, dropRight: number): IdentityDisplayView.Rect
+			return IdentityDisplayView.faceRect(
+				{ x = -2, y = 1, z = z },
+				{ x = 2, y = 1 - dropRight, z = z },
+				{ x = -2, y = -1, z = z },
+				{ x = 2, y = -1 - dropRight, z = z },
+				40,
+				900,
+				450
+			) :: IdentityDisplayView.Rect
+		end
+		local near = face(-10, 0)
+		Expect.near(near.x, 450, 0.001)
+		Expect.near(near.y, 225, 0.001)
+		Expect.near(near.w / near.h, 2, 0.001)
+		Expect.near(near.rotation, 0, 0.001)
+		Expect.near(face(-20, 0).w, near.w / 2, 0.01)
+		-- A rolled face (right edge lower on screen) turns clockwise.
+		Expect.truthy(face(-10, 1).rotation > 0)
+		-- Pixels per world unit follow the height: a narrower view at the same height keeps the size.
+		local square = IdentityDisplayView.faceRect(
+			{ x = -2, y = 1, z = -10 },
+			{ x = 2, y = 1, z = -10 },
+			{ x = -2, y = -1, z = -10 },
+			{ x = 2, y = -1, z = -10 },
+			40,
+			450,
+			450
+		) :: IdentityDisplayView.Rect
+		Expect.near(square.h, near.h, 0.001)
+		Expect.near(square.w, near.w, 0.001)
+	end,
+
+	["a single prop is capped well inside the showcase on every device"] = function()
+		local view = ShopSceneView.build(nil, nil)
+		local ids = { "title_night_owl", "title_candlelight_patron" }
+		for id, row in LaunchCatalog.DEFAULT.byId do
+			if row.kind == "banner" and #ids < 6 then
+				table.insert(ids, id)
+			end
+		end
+		for _, device in UiLayout.DEVICES do
+			local c = UiLayout.canvasFor(device, 1)
+			local rect = ShopSceneView.showcaseRect(ShopSceneView.layout(c, view))
+			local aspect = rect.w / rect.h
+			for _, id in ids do
+				local row = LaunchCatalog.DEFAULT.byId[id]
+				if row == nil or not IdentityDisplayView.isIdentityKind(row.kind) then
+					continue
+				end
+				local layout = IdentityDisplayView.single(pieceOf(id), "Wren") :: Layout
+				local shot = IdentityDisplayView.shot(layout, id, aspect, 0)
+				local tanHalf = math.tan(math.rad(shot.fov / 2))
+				local p = find(layout, id) :: IdentityDisplayView.Part
+				local shareW = p.w / (2 * shot.distance * tanHalf * aspect)
+				local shareH = p.h / (2 * shot.distance * tanHalf)
+				Expect.truthy(
+					shareW <= IdentityDisplayView.SINGLE_FILL_W + 0.03,
+					id .. " on " .. device.name .. " is too wide: " .. tostring(shareW)
+				)
+				Expect.truthy(
+					shareH <= IdentityDisplayView.SINGLE_FILL_H + 0.03,
+					id .. " on " .. device.name .. " is too tall: " .. tostring(shareH)
+				)
+			end
+		end
+	end,
 }
