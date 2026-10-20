@@ -327,6 +327,32 @@ return {
 		Expect.near(layout.stage.ground, 1.06 * (7.6 / 10.6), 0.001)
 	end,
 
+	["the place cards stand in front of the stage's velvet rope, on the floor"] = function()
+		for _, bundleId in { "candlelight_patron", "vampire_spotlight" } do
+			local bundle = BundleCatalog.get(bundleId) :: BundleCatalog.Bundle
+			local pieces: { Piece } = {}
+			for _, id in bundle.items do
+				table.insert(pieces, pieceOf(id))
+			end
+			local stage = { w = 10.6, ground = 1.06 }
+			local layout = IdentityDisplayView.bundle(pieces, "Wren", stage)
+			local scale = layout.stage.scale
+			local cards = 0
+			for _, p in layout.parts do
+				if string.sub(p.id, -5) == ":card" then
+					cards += 1
+					Expect.truthy(
+						p.d < -IdentityDisplayView.ROPE_FRONT * scale - p.t,
+						p.id .. " is in front of the rope"
+					)
+					Expect.truthy(p.v - p.h / 2 >= 0, p.id .. " does not sink through the floor")
+					Expect.truthy(p.v - p.h / 2 < 0.1, p.id .. " stands on the floor")
+				end
+			end
+			Expect.equal(cards, #bundle.items, bundleId)
+		end
+	end,
+
 	["focus steps through the whole bundle then each piece, and wraps"] = function()
 		local pieces = { pieceOf("title_candlelight_patron"), pieceOf("badge_candlelight_patron") }
 		local list = IdentityDisplayView.focusList(pieces)

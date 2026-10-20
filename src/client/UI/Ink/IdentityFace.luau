@@ -26,9 +26,46 @@ local IdentityDisplayView = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX"):WaitForChild("IdentityDisplayView")
 )
 
+local TextService = game:GetService("TextService")
+
 local IdentityFace = {}
 
 export type Face = IdentityDisplayView.Face
+
+-- Every word on a face is ONE line. TextScaled wraps a long name onto two lines whenever that fits
+-- a larger size (and its 50% floor forces it to), which breaks a small tag; so each label is
+-- measured once at its cap and shrunk to its box's width instead. The box is in canvas pixels
+-- (the canvas is canvasW x canvasH before the display's UIScale), so the fit is exact at any
+-- screen size. Measuring yields, so it runs beside the paint; until it lands the label keeps the
+-- TextScaled fit Type.label gave it.
+local function oneLine(o: Type.Options, canvasW: number): TextLabel
+	local label = Type.label(o)
+	local box = o.box or UDim2.fromScale(1, 1)
+	local width = box.X.Scale * canvasW + box.X.Offset
+	local cap = label.TextSize
+	task.spawn(function()
+		local params = Instance.new("GetTextBoundsParams")
+		params.Text = label.Text
+		params.Font = label.FontFace
+		params.Size = cap
+		params.Width = math.huge
+		local ok, bounds = pcall(function()
+			return TextService:GetTextBoundsAsync(params)
+		end)
+		if not ok or not label.Parent or bounds.X <= 0 then
+			return
+		end
+		label.TextScaled = false
+		local constraint = label:FindFirstChildOfClass("UITextSizeConstraint")
+		if constraint then
+			constraint:Destroy()
+		end
+		label.TextWrapped = false
+		label.TextTruncate = Enum.TextTruncate.None
+		label.TextSize = math.max(1, math.floor(cap * math.min(1, width * 0.97 / bounds.X)))
+	end)
+	return label
+end
 
 local function root(gui: GuiObject): Frame
 	local frame = Instance.new("Frame")
@@ -42,7 +79,7 @@ end
 
 local function title(frame: Frame, face: Face)
 	local role = if face.italic == true then Theme.type.note else Theme.type.score
-	Type.label({
+	oneLine({
 		parent = frame,
 		text = face.text,
 		role = role,
@@ -53,7 +90,7 @@ local function title(frame: Frame, face: Face)
 		position = UDim2.fromScale(0.07, 0.34),
 		scaled = true,
 		name = "Title",
-	})
+	}, face.canvasW)
 end
 
 local function nameplate(frame: Frame, face: Face)
@@ -65,7 +102,7 @@ local function nameplate(frame: Frame, face: Face)
 		mark.AnchorPoint = Vector2.new(0, 0.5)
 		mark.Position = UDim2.fromScale(0.07, 0.6)
 	end
-	Type.label({
+	oneLine({
 		parent = frame,
 		text = face.text,
 		role = Theme.type.score,
@@ -76,7 +113,7 @@ local function nameplate(frame: Frame, face: Face)
 		position = UDim2.fromScale(if hasMark then 0.27 else 0.08, 0.36),
 		scaled = true,
 		name = "Name",
-	})
+	}, face.canvasW)
 end
 
 local function banner(frame: Frame, face: Face)
@@ -116,7 +153,7 @@ local function banner(frame: Frame, face: Face)
 	blob("EarL", UDim2.fromScale(0.22, 0.3), UDim2.fromScale(0.2, 0.2), -18)
 	blob("EarR", UDim2.fromScale(0.22, 0.3), UDim2.fromScale(0.8, 0.2), 18)
 	local textX = 0.06 + side / face.canvasW + 0.05
-	Type.label({
+	oneLine({
 		parent = content,
 		text = face.text,
 		role = Theme.type.score,
@@ -127,8 +164,8 @@ local function banner(frame: Frame, face: Face)
 		position = UDim2.fromScale(textX, 0.3),
 		scaled = true,
 		name = "Name",
-	})
-	Type.label({
+	}, face.canvasW)
+	oneLine({
 		parent = content,
 		text = face.sub or "",
 		role = Theme.type.kicker,
@@ -139,7 +176,7 @@ local function banner(frame: Frame, face: Face)
 		position = UDim2.fromScale(textX, 0.6),
 		scaled = true,
 		name = "Line",
-	})
+	}, face.canvasW)
 end
 
 local function badge(frame: Frame, face: Face)
@@ -158,7 +195,7 @@ local function badge(frame: Frame, face: Face)
 	place(Theme.surface.scrim, 3, "Press")
 	place(ink, 0, "Mark")
 	if hasLabel then
-		Type.label({
+		oneLine({
 			parent = frame,
 			text = face.text,
 			role = Theme.type.stamp,
@@ -169,13 +206,13 @@ local function badge(frame: Frame, face: Face)
 			position = UDim2.fromScale(0.15, 0.66),
 			scaled = true,
 			name = "Label",
-		})
+		}, face.canvasW)
 	end
 end
 
 local function card(frame: Frame, face: Face)
 	local ink = Theme.text.onPaper
-	Type.label({
+	oneLine({
 		parent = frame,
 		text = face.sub or "",
 		role = Theme.type.kicker,
@@ -186,8 +223,8 @@ local function card(frame: Frame, face: Face)
 		position = UDim2.fromScale(0.06, 0.14),
 		scaled = true,
 		name = "Kicker",
-	})
-	Type.label({
+	}, face.canvasW)
+	oneLine({
 		parent = frame,
 		text = face.text,
 		role = Theme.type.score,
@@ -198,7 +235,7 @@ local function card(frame: Frame, face: Face)
 		position = UDim2.fromScale(0.06, 0.38),
 		scaled = true,
 		name = "Name",
-	})
+	}, face.canvasW)
 	if face.stamp then
 		Pieces.stamp({
 			parent = frame,

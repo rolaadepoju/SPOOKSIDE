@@ -746,6 +746,11 @@ export type Stage = { w: number, ground: number } -- the kit stage's footprint w
 
 IdentityDisplayView.STAGE_WIDTH = 7.6 -- studs the arrangement spans
 IdentityDisplayView.FIGURE_HEIGHT = 3.4 -- the monster's height (Presentation/Crate/CrateItemPreview)
+-- How far in front of the stage's centre its place cards stand, in the authored stage's studs
+-- (tools/blender/store/shop_kit/shop_pieces.py stage(): rope stanchions at 5.2, footlights at 6.1).
+IdentityDisplayView.STAGE_FOOT = 6.6
+-- The front of the velvet rope's arc (its middle stanchion), in the same studs.
+IdentityDisplayView.ROPE_FRONT = 5.2
 
 -- The arrangement of a whole bundle on the stage: the featured skin's monster in the middle (when
 -- the bundle has a skin), the banner behind on the rod, the title and the tag hung beside, the
@@ -864,7 +869,10 @@ function IdentityDisplayView.bundle(pieces: { Piece }, sample: string, stage: St
 		end
 	end
 
-	-- The place cards along the front lip: one small ticket per included piece.
+	-- The place cards at the foot of the stage: one small ticket per included piece, leaning on the
+	-- floor in front of the footlights. The authored stage's velvet rope runs in an arc over the
+	-- front lip (stanchions 5.2 studs out, the rope 1.65-2.0 up), so a card on the lip itself would
+	-- be crossed by it from any shot; STAGE_FOOT is past the rope and the candles (6.1 out).
 	local count = #cards
 	if count > 0 then
 		local cardW = math.clamp((width - 0.12 * (count - 1)) / count, 1.4, 2.2)
@@ -880,8 +888,8 @@ function IdentityDisplayView.bundle(pieces: { Piece }, sample: string, stage: St
 					piece = "ticket",
 					source = IdentityDisplayView.SOURCES.ticket,
 					u = u,
-					v = ground + cardH / 2 + 0.05,
-					d = -3.3,
+					v = cardH / 2 + 0.02,
+					d = -IdentityDisplayView.STAGE_FOOT * scale,
 					w = cardW,
 					h = cardH,
 					t = TICKET[3] * s,
