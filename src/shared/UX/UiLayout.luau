@@ -211,6 +211,7 @@ export type Hub = {
 	ticket: Rect,
 	tabs: { Rect },
 	hints: Rect, -- the controller hint bar (gamepad only; w = 0 when there is no room)
+	goal: Rect, -- the "Next goal" strip under the corner (w = 0 when a seal or the ticket needs the room)
 	stubFraction: number,
 	compact: boolean,
 }
@@ -279,6 +280,27 @@ function UiLayout.hub(c: Canvas, tabCount: number?): Hub
 			break
 		end
 	end
+	-- The "Next goal" strip hangs under the corner, as wide as it, one line tall. It gives way
+	-- (w = 0) wherever the Rewards seal's fallback spot, a thumbstick, the Jump button or the
+	-- ticket's tab row would meet it.
+	local goalH = 30
+	local goal = rect(corner.x, corner.y + corner.h + 8, cornerW, goalH)
+	local blockers: { Rect } = { ticket, zone }
+	for _, name in { "thumbstick", "jump" } do
+		local blocked = UiLayout.reserved(c)[name]
+		if blocked then
+			table.insert(blockers, blocked)
+		end
+	end
+	for _, other in { seal, rewards } do
+		table.insert(blockers, rect(other.x - 8, other.y, other.w + 16, other.h + caption))
+	end
+	for _, blocker in blockers do
+		if UiLayout.overlaps(goal, blocker) then
+			goal = rect(goal.x, goal.y, 0, goalH)
+			break
+		end
+	end
 	return {
 		corner = corner,
 		seal = seal,
@@ -286,6 +308,7 @@ function UiLayout.hub(c: Canvas, tabCount: number?): Hub
 		ticket = ticket,
 		tabs = tabs,
 		hints = hints,
+		goal = goal,
 		stubFraction = 0.26,
 		compact = compact,
 	}
@@ -645,6 +668,9 @@ function UiLayout.hubItems(h: Hub, c: Canvas): { Item }
 	}
 	for index, tab in h.tabs do
 		table.insert(items, { name = "tab " .. index, rect = tab, touch = true })
+	end
+	if h.goal.w > 0 then
+		table.insert(items, { name = "next goal", rect = h.goal })
 	end
 	if h.hints.w > 0 and not c.touch then
 		table.insert(items, { name = "controller hints", rect = h.hints })

@@ -11,6 +11,7 @@
 local Shared = script.Parent.Parent
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local MasteryView = require(script.Parent.MasteryView)
+local NextGoalView = require(script.Parent.NextGoalView)
 local SliceViews = require(script.Parent.SliceViews)
 local StoreView = require(script.Parent.StoreView)
 
@@ -56,28 +57,17 @@ function HubViews.bookFor(tab: string): string
 	return HubViews.TAB_BOOK[tab] or tab
 end
 
-local function claimable(state: { [string]: any }?): boolean
-	local actions = state and state.actions or {}
-	for _, id in { "reward.daily", "reward.playtime" } do
-		local action = actions[id]
-		if typeof(action) == "table" and action.enabled then
-			return true
-		end
-	end
-	-- A finished, unclaimed daily or weekly challenge (query.hub `quests`) wakes the dot too.
-	local quests = state and state.quests
-	for _, quest in (if typeof(quests) == "table" then quests else {}) do
-		if typeof(quest) == "table" and quest.complete == true and quest.claimed ~= true then
-			return true
-		end
-	end
-	return false
+-- The claimable dot on the Rewards seal: a daily or playtime reward is ready, a daily/weekly
+-- challenge is finished and unclaimed, or a Battle Pass cell can be claimed
+-- (NextGoalView.readyCount: the same count the "Next goal" strip leads with).
+function HubViews.rewardsDot(state: { [string]: any }?): boolean
+	return NextGoalView.readyCount(state) > 0
 end
 
--- The claimable dot on the Rewards seal: a daily or playtime reward is ready, or a daily/weekly
--- challenge is finished and unclaimed.
-function HubViews.rewardsDot(state: { [string]: any }?): boolean
-	return claimable(state)
+-- The Hub's "Next goal" line (UX/NextGoalView.fromHub), or nil when there is nothing to point at.
+function HubViews.nextGoal(state: { [string]: any }?): string?
+	local goal = NextGoalView.fromHub(state)
+	return if goal then goal.text else nil
 end
 
 -- THE YARD (the Beginner place, internal name) has the same four tabs; Shop shows whatever the
