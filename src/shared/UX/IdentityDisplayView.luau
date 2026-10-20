@@ -49,7 +49,7 @@ IdentityDisplayView.TAGS = table.freeze({
 	SHOP_TagRail_Tag6 = 1.45,
 	SHOP_TagRail_Tag7 = 1.35,
 	SHOP_TagRail_Tag8 = 1.1,
-})
+} :: { [string]: number })
 local TAG_H, TAG_T = 1.06, 0.1
 -- Natural sizes (w, h, t) from the kit manifest.
 local RAIL = { 13.04, 1.45, 0.34 }
@@ -83,7 +83,6 @@ export type Face = {
 	italic: boolean?, -- a whisper title is a margin note
 	canvasW: number,
 	canvasH: number,
-	rotate: number, -- degrees the content is turned (a part laid on its side)
 }
 
 export type Part = {
@@ -256,7 +255,6 @@ end
 type FaceExtra = {
 	sub: string?,
 	stamp: string?,
-	rotate: number?,
 	ink: string?,
 	mark: string?,
 	italic: boolean?,
@@ -285,7 +283,6 @@ local function face(
 		italic = more.italic,
 		canvasW = math.max(8, math.floor(w * pps + 0.5)),
 		canvasH = math.max(8, math.floor(h * pps + 0.5)),
-		rotate = more.rotate or 0,
 	}
 end
 
@@ -332,9 +329,10 @@ local function hangingTag(
 	})
 end
 
--- The rod: long enough to run off both sides of the picture (`span` studs of it are wanted).
-local function railPart(id: string, span: number, u: number, rodV: number, d: number): Part
-	local s = math.max(span, 1) / RAIL[1]
+-- The rod, at the scale of the tags that hang from it (so it is the kit's own rail, only larger) and
+-- long enough to run off both sides of the picture. `d` is the plane the rod hangs its tags in.
+local function railPart(id: string, scale: number, u: number, rodV: number, d: number): Part
+	local s = scale
 	return part({
 		id = id,
 		piece = "rail",
@@ -662,6 +660,15 @@ local SWAY_SINGLE = 6
 local SWAY_BUNDLE = 8
 IdentityDisplayView.SWAY_SECONDS = 5.5
 
+local function scaleOf(parts: { Part }, id: string): number
+	for _, p in parts do
+		if p.id == id then
+			return p.scale
+		end
+	end
+	return 1
+end
+
 -- The display for one identity item (nil: this kind has no physical display). `sample` is the
 -- viewer's own name, for the nameplate and the profile card.
 function IdentityDisplayView.single(piece: Piece, sample: string): Layout?
@@ -675,13 +682,24 @@ function IdentityDisplayView.single(piece: Piece, sample: string): Layout?
 	local withTrim = piece.premium
 	if role == "title" then
 		parts = titleParts(piece, withTrim, nil, 1)
-		table.insert(parts, 1, railPart(piece.id .. ":rail", 30, 0, rodV, 0.1))
+		table.insert(parts, 1, railPart(piece.id .. ":rail", scaleOf(parts, piece.id), 0, rodV, 0))
 	elseif role == "nameplate" then
 		parts = nameplateParts(piece, name, withTrim, nil, 1)
-		table.insert(parts, 1, railPart(piece.id .. ":rail", 30, 0, rodV, 0.1))
+		table.insert(parts, 1, railPart(piece.id .. ":rail", scaleOf(parts, piece.id), 0, rodV, 0))
 	elseif role == "banner" then
 		parts = bannerParts(piece, name, withTrim, nil, 6.4, rodV)
-		table.insert(parts, 1, railPart(piece.id .. ":rail", 30, 0, rodV, 0.2))
+		local board = scaleOf(parts, piece.id)
+		table.insert(
+			parts,
+			1,
+			railPart(
+				piece.id .. ":rail",
+				math.max(1, board),
+				0,
+				rodV,
+				-(TICKET[3] * board) / 2 - 0.04
+			)
+		)
 	else
 		parts = badgeParts(piece, withTrim, nil, 5.6)
 	end
@@ -763,7 +781,7 @@ function IdentityDisplayView.bundle(pieces: { Piece }, sample: string, stage: St
 			frame = false,
 		})
 	)
-	table.insert(parts, railPart("rail", width * 1.6, 0, rodV, railD))
+	table.insert(parts, railPart("rail", 0.9, 0, rodV, railD - 0.1))
 
 	local function add(list: { Part }, shiftU: number, shiftV: number, shiftD: number)
 		for _, p in list do

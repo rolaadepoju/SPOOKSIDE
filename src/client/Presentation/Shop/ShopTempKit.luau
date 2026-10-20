@@ -20,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ShopKitContract = require(Shared:WaitForChild("UX"):WaitForChild("ShopKitContract"))
+local IdentityDisplayView = require(Shared:WaitForChild("UX"):WaitForChild("IdentityDisplayView"))
 
 local ShopTempKit = {}
 
@@ -611,6 +612,11 @@ local function stage(): Model
 	return m
 end
 
+-- The greybox stage, for the merchandise props (the scene itself builds it through tempKit).
+function ShopTempKit.stageGreybox(): Model
+	return stage()
+end
+
 -- The candle ring that marks the chosen tray slot (a thin Neon disc, standing on the tray).
 function ShopTempKit.ring(): Part
 	local ring = make(
@@ -769,6 +775,103 @@ local function realKit(): Kit?
 		anchors = anchors,
 		frame = { anchors = frameAnchors, cameras = cameras },
 	}
+end
+
+-- The merchandise props (Presentation/Shop/IdentityDisplay) ------------------------------------------
+-- The paper pieces of the authored kit (the rail, its hanging tags, the ticket, the wax seal), each
+-- one MeshPart at natural size, and the stage. A piece the kit lacks is a TEMP greybox block of the
+-- same natural size (marked TempArt like every other greybox part) so the display still reads.
+
+export type Props = {
+	temp: boolean, -- some piece is the TEMP greybox
+	pieces: { [string]: BasePart }, -- by kit name; clone one per use
+	stage: Model, -- origin on the floor, natural size
+	stageSize: Vector3, -- the stage's natural footprint and height
+	stageGround: number, -- the standing height above the stage's origin, natural size
+}
+
+local PROP_SIZE: { [string]: Vector3 } = {
+	SHOP_TagRail = Vector3.new(13.04, 0.5, 0.34),
+	SHOP_Ticket = Vector3.new(5.6, 2.1, 0.13),
+	SHOP_WaxSeal = Vector3.new(1.76, 1.72, 0.3),
+}
+for name, width in IdentityDisplayView.TAGS do
+	PROP_SIZE[name] = Vector3.new(width, 1.06, 0.1)
+end
+
+local PROP_COLOR: { [string]: Color3 } = {
+	SHOP_TagRail = C.woodDark,
+	SHOP_Ticket = C.wax,
+	SHOP_WaxSeal = C.plum,
+}
+
+local function tempProp(name: string): BasePart
+	local part = make(
+		nil,
+		name,
+		BLOCK,
+		PROP_SIZE[name],
+		CFrame.new(),
+		PROP_COLOR[name] or C.wax,
+		if name == "SHOP_WaxSeal" then Enum.Material.SmoothPlastic else Enum.Material.Fabric
+	)
+	return part
+end
+
+-- The MeshPart (not its wrapping Model) the kit holds under `name`.
+local function meshNamed(folder: Instance, name: string): MeshPart?
+	for _, d in folder:GetDescendants() do
+		if d.Name == name and d:IsA("MeshPart") then
+			return d
+		end
+	end
+	return nil
+end
+
+function ShopTempKit.props(): Props
+	local folder = ReplicatedStorage:FindFirstChild(ShopKitContract.KIT)
+	local pieces: { [string]: BasePart } = {}
+	local temp = false
+	for name in PROP_SIZE do
+		local mesh = if folder then meshNamed(folder, name) else nil
+		if mesh then
+			pieces[name] = mesh:Clone()
+		else
+			temp = true
+			warnOnce(
+				"prop:" .. name,
+				name .. " is not in ShopKit: its TEMP greybox block stands in"
+			)
+			pieces[name] = tempProp(name)
+		end
+	end
+	local authored = if folder then folder:FindFirstChild("SHOP_Stage", true) else nil
+	local dais: Model
+	local ground: number
+	if authored then
+		dais = asModel(authored)
+		ground = STAGE_STAND.Y
+	else
+		temp = true
+		dais = ShopTempKit.stageGreybox()
+		local _, size = dais:GetBoundingBox()
+		ground = size.Y
+	end
+	local _, stageSize = dais:GetBoundingBox()
+	return {
+		temp = temp,
+		pieces = pieces,
+		stage = dais,
+		stageSize = stageSize,
+		stageGround = ground,
+	}
+end
+
+function ShopTempKit.destroyProps(props: Props)
+	for _, part in props.pieces do
+		part:Destroy()
+	end
+	props.stage:Destroy()
 end
 
 -- The kit the scene uses: the authored one, or the TEMP greybox. Never nil, never an error.

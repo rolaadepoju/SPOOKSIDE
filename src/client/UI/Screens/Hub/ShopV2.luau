@@ -89,6 +89,8 @@ local UiLayout = require(UX:WaitForChild("UiLayout"))
 local MusicState = require(Shared:WaitForChild("Audio"):WaitForChild("MusicState"))
 local IdentityStyles = require(Shared:WaitForChild("Catalog"):WaitForChild("IdentityStyles"))
 local ShopFeatured = require(UX:WaitForChild("ShopFeatured"))
+local IdentityDisplayView = require(UX:WaitForChild("IdentityDisplayView"))
+local LaunchCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("LaunchCatalog"))
 
 local UI = script.Parent.Parent.Parent
 local Theme = require(UI.Theme)
@@ -105,11 +107,13 @@ local Type = require(Ink.Type)
 local Focus = require(Ink.Focus)
 local Feel = require(Ink.Feel)
 local Identity = require(Ink.Identity)
+local IdentityFace = require(Ink.IdentityFace)
 local Motion = require(Ink.Motion)
 local Presentation = UI.Parent:WaitForChild("Presentation")
 local AudioPlayer = require(Presentation:WaitForChild("Audio"):WaitForChild("AudioPlayer"))
 local ShopScenePresenter =
 	require(Presentation:WaitForChild("Shop"):WaitForChild("ShopScenePresenter"))
+local IdentityDisplay = require(Presentation:WaitForChild("Shop"):WaitForChild("IdentityDisplay"))
 local CrateReveal = require(Presentation:WaitForChild("Crate"):WaitForChild("CrateReveal"))
 local CrateItemPreview =
 	require(Presentation:WaitForChild("Crate"):WaitForChild("CrateItemPreview"))
@@ -394,6 +398,12 @@ function ShopV2.open(
 		-- The identity plate preview (titles, tags, flair) and "SHOP THE SHELVES" (CRATES).
 		preview: Shapes.Shape,
 		previewStage: Frame,
+		-- The bundle showcase's previous / next strip (over the bottom of the physical display).
+		focusBar: Frame,
+		focusPrev: Controls.Button,
+		focusNext: Controls.Button,
+		focusKicker: TextLabel,
+		focusName: TextLabel,
 		direct: Controls.Button,
 		note: Shapes.Shape,
 		noteLabel: TextLabel,
@@ -496,6 +506,10 @@ function ShopV2.open(
 		end
 		local ticketHit = p.ticketHit
 		local ticketOn = ticketHit ~= nil and p.ticket ~= nil and p.ticket.holder.Visible
+		-- A bundle's previous / next strip sits between the rail and the wardrobe row.
+		local stepOn = p.focusBar.Visible
+		local prevHit: GuiObject? = if stepOn then p.focusPrev.button else nil
+		local nextHit: GuiObject? = if stepOn then p.focusNext.button else nil
 		local direct = directOn()
 		local directHit: GuiObject? = if direct then p.direct.button else nil
 		Focus.apply("SHOP-01", {
@@ -507,8 +521,9 @@ function ShopV2.open(
 		p.subRail.SelectionGroup = true
 		-- The groups' containers are not themselves selectable: their links lead out of the tags
 		-- and slots (the engine only follows a link set on a selectable child).
-		local belowTags: GuiObject? = if rowOn
-			then chosen
+		local belowTags: GuiObject? = if prevHit
+			then prevHit
+			elseif rowOn then chosen
 			elseif directHit then directHit
 			elseif ticketOn then ticketHit
 			else nil
@@ -542,9 +557,17 @@ function ShopV2.open(
 			table.insert(rowButtons, chip.hit)
 		end
 		for _, button in rowButtons do
-			button.NextSelectionUp = upperHit
+			button.NextSelectionUp = prevHit or upperHit
 			button.NextSelectionDown = if ticketOn then ticketHit else nil
 		end
+		p.focusPrev.button.NextSelectionUp = activeHit
+		p.focusPrev.button.NextSelectionDown = chosen
+		p.focusPrev.button.NextSelectionLeft = nil
+		p.focusPrev.button.NextSelectionRight = nextHit
+		p.focusNext.button.NextSelectionUp = activeHit
+		p.focusNext.button.NextSelectionDown = chosen
+		p.focusNext.button.NextSelectionLeft = prevHit
+		p.focusNext.button.NextSelectionRight = if ticketOn then ticketHit else nil
 		if ticketHit then
 			ticketHit.NextSelectionUp = if rowOn then chosen else upperHit
 			ticketHit.NextSelectionLeft = directHit
@@ -564,6 +587,8 @@ function ShopV2.open(
 			entry.hit.Selectable = not blocked
 		end
 		p.direct.button.Selectable = direct and not blocked
+		p.focusPrev.button.Selectable = stepOn and not blocked
+		p.focusNext.button.Selectable = stepOn and not blocked
 		p.close.Selectable = not blocked
 		if ticketHit then
 			ticketHit.Selectable = ticketOn and not blocked
@@ -636,8 +661,187 @@ function ShopV2.open(
 		Identity.preview(stage, entry.kind, ref, "paper", name, nil, px(190))
 	end
 
-	-- The identity preview panel: shown while an identity item is on the stage; redrawn only when
-	-- the chosen item changes.
+	-- The PHYSICAL showcase (Presentation/Shop/IdentityDisplay): a title, tag, banner or badge as a
+	-- hanging tag / placard / wax seal from the shop kit, or a whole bundle on the stage, in a
+	-- transparent viewport over the room. It is mounted when the chosen item changes (the paper
+	-- plate below is the fallback when the kit cannot be shown) and only moved when the canvas does.
+	local display: IdentityDisplay.Display? = nil
+	local displaySig: string? = nil
+	local physical = false -- the showcase stands: the flat plate preview stays hidden
+	local bundlePieces: { IdentityDisplayView.Piece } = {}
+	local bundleFocus = 1 -- index into IdentityDisplayView.focusList (1: the whole bundle)
+	local displayFailed: { [string]: boolean } = {}
+
+	local function clearDisplay()
+		if display then
+			display.destroy()
+			display = nil
+		end
+		displaySig = nil
+		physical = false
+	end
+
+	-- The monster of the bundle's skin (and its emote) for the stage: the same figure the crate
+	-- reveal shows (Presentation/Crate/CrateItemPreview), or none when this place lacks the art.
+	local function bundleFigures(pieces: { IdentityDisplayView.Piece }): IdentityDisplay.Figures
+		local skin: IdentityDisplayView.Piece? = nil
+		local emote: IdentityDisplayView.Piece? = nil
+		for _, piece in pieces do
+			if piece.kind == "skin" and skin == nil then
+				skin = piece
+			elseif piece.kind == "emote" and emote == nil then
+				emote = piece
+			end
+		end
+		local reducedNow = Kit.reducedMotion()
+		local monster = if skin then skin.monsterId elseif emote then emote.monsterId else nil
+		return {
+			skin = if skin
+				then CrateItemPreview.builder({
+					itemId = skin.id,
+					kind = "skin",
+					monsterId = skin.monsterId,
+					reduced = reducedNow,
+				})
+				else nil,
+			emote = if emote
+				then CrateItemPreview.builder({
+					itemId = emote.id,
+					kind = "emote",
+					monsterId = emote.monsterId or monster,
+					reduced = reducedNow,
+				})
+				else nil,
+			emoteItem = if emote then emote.id else nil,
+			play = function(model: Model)
+				model:SetAttribute(CrateItemPreview.RISEN_ATTRIBUTE, true)
+			end,
+		}
+	end
+
+	local function focusTexts(bundle: ShopBundleView.Bundle?)
+		local p = paper
+		if not p then
+			return
+		end
+		p.focusBar.Visible = bundle ~= nil and display ~= nil
+		if not bundle then
+			return
+		end
+		local list = IdentityDisplayView.focusList(bundlePieces)
+		local at = list[bundleFocus] or list[1]
+		if at.id == nil then
+			p.focusKicker.Text = ShopBundleView.KICKER
+				.. " \u{00B7} "
+				.. IdentityDisplayView.WHOLE_LABEL
+			local count = string.format("%d pieces", #bundlePieces)
+			local value = ShopBundleView.valueLine(bundle)
+			p.focusName.Text = bundle.name
+				.. ": "
+				.. (if value then count .. ". " .. value else count)
+		else
+			p.focusKicker.Text = string.format(
+				"%s \u{00B7} %d OF %d",
+				IdentityDisplayView.kicker(at.kind or ""),
+				bundleFocus - 1,
+				#list - 1
+			)
+			p.focusName.Text = at.label
+		end
+	end
+
+	-- Moves the bundle showcase to the previous / next piece (wrapping through the whole bundle).
+	local function stepFocus(direction: number)
+		if not display then
+			return
+		end
+		local list = IdentityDisplayView.focusList(bundlePieces)
+		bundleFocus = IdentityDisplayView.stepFocus(bundleFocus, direction, #list)
+		AudioPlayer.play("UI_Tab")
+		display.setFocus(list[bundleFocus].id, true)
+		focusTexts(ShopSceneView.bundle(view, st))
+	end
+
+	-- Mounts, keeps or clears the physical showcase for the chosen identity item or bundle.
+	local function showcaseTexts()
+		local p = paper
+		if not p then
+			return
+		end
+		local entry = ShopSceneView.entry(view, st)
+		local bundle = ShopSceneView.bundle(view, st)
+		local wantEntry = entry ~= nil
+			and entry.identity
+			and IdentityDisplayView.isIdentityKind(entry.kind)
+		if not wantEntry and not bundle then
+			clearDisplay()
+			p.focusBar.Visible = false
+			return
+		end
+		local rect = ShopSceneView.showcaseRect(p.layout)
+		local sample = Players.LocalPlayer.DisplayName
+		local sig: string
+		if bundle then
+			local owned: { string } = {}
+			for _, piece in bundle.items do
+				table.insert(owned, if piece.owned then "1" else "0")
+			end
+			sig = "b:" .. bundle.id .. ":" .. table.concat(owned) .. ":" .. sample
+		else
+			local row = entry :: ShopCosmeticsView.Entry
+			sig = "i:" .. row.id .. ":" .. (if row.owned then "1" else "0") .. ":" .. sample
+		end
+		if display ~= nil and displaySig == sig then
+			display.viewport.Position = UDim2.fromOffset(rect.x, rect.y)
+			display.viewport.Size = UDim2.fromOffset(rect.w, rect.h)
+			physical = true
+			focusTexts(bundle)
+			return
+		end
+		clearDisplay()
+		if displayFailed[sig] then
+			p.focusBar.Visible = false
+			return
+		end
+		local options: IdentityDisplay.Options = {
+			parent = holder,
+			position = UDim2.fromOffset(rect.x, rect.y),
+			size = UDim2.fromOffset(rect.w, rect.h),
+			zIndex = 22,
+			reduced = Kit.reducedMotion(),
+			colour = Identity.colour,
+			paint = IdentityFace.paint,
+			inset = if bundle then p.layout.focus.h / math.max(rect.h, 1) else 0,
+			aspect = rect.w / math.max(rect.h, 1),
+		}
+		local ok, made = pcall(function(): IdentityDisplay.Display?
+			if bundle then
+				bundlePieces = ShopBundleView.displayPieces(bundle, function(id: string)
+					return LaunchCatalog.DEFAULT.byId[id] :: any
+				end)
+				options.figures = bundleFigures(bundlePieces)
+				return IdentityDisplay.bundle(bundlePieces, sample, options)
+			end
+			local row = entry :: ShopCosmeticsView.Entry
+			return IdentityDisplay.single(IdentityDisplayView.pieceOfRow(row), sample, options)
+		end)
+		if not ok or made == nil then
+			if not ok then
+				warn("[ShopV2] the physical showcase failed (" .. tostring(made) .. "): flat plate")
+			end
+			displayFailed[sig] = true
+			p.focusBar.Visible = false
+			return
+		end
+		display = made
+		displaySig = sig
+		physical = true
+		bundleFocus = 1
+		focusTexts(bundle)
+	end
+
+	-- The identity preview panel: the flat plate, shown only while an identity item is on the stage
+	-- and the physical showcase could not stand; redrawn only when the chosen item changes.
 	local identitySig: string? = nil
 	local function previewTexts()
 		local p = paper
@@ -645,7 +849,7 @@ function ShopV2.open(
 			return
 		end
 		local entry = ShopSceneView.entry(view, st)
-		local on = entry ~= nil and entry.identity
+		local on = entry ~= nil and entry.identity and not physical
 		p.preview.holder.Visible = on
 		if not on or not entry then
 			return
@@ -1185,6 +1389,7 @@ function ShopV2.open(
 
 	local function render()
 		syncChips()
+		showcaseTexts()
 		previewTexts()
 		slipTexts()
 		ticketTexts()
@@ -2762,6 +2967,73 @@ function ShopV2.open(
 			stageList.Parent = previewStage
 		end
 
+		-- The bundle showcase's previous / next strip, over the bottom of the physical display: the
+		-- piece in focus, "n OF m", and two paper buttons (a controller steps with them too).
+		local focusBar = blank(layer, "BundleFocus", 26)
+		Kit.place(focusBar, l.focus)
+		focusBar.Visible = false
+		local stepW = math.max(l.focus.h, px(48))
+		local focusPrevButton = Controls.button({
+			parent = focusBar,
+			text = "<",
+			style = "paper",
+			size = UDim2.fromOffset(stepW, l.focus.h),
+			position = UDim2.fromOffset(0, 0),
+			name = "PreviousPiece",
+			onClick = function()
+				stepFocus(-1)
+			end,
+		})
+		focusPrevButton.holder.ZIndex = 27
+		local focusNextButton = Controls.button({
+			parent = focusBar,
+			text = ">",
+			style = "paper",
+			size = UDim2.fromOffset(stepW, l.focus.h),
+			position = UDim2.new(1, -stepW, 0, 0),
+			name = "NextPiece",
+			onClick = function()
+				stepFocus(1)
+			end,
+		})
+		focusNextButton.holder.ZIndex = 27
+		local focusCaption = Shapes.new({
+			kind = "tag",
+			material = "paperRaised",
+			parent = focusBar,
+			size = UDim2.new(1, -(stepW + 8) * 2, 1, 0),
+			position = UDim2.fromOffset(stepW + 8, 0),
+			name = "Caption",
+			plate = "s",
+			padding = 4,
+			zIndex = 26,
+		})
+		local focusKicker = Type.label({
+			parent = focusCaption.content,
+			text = "",
+			role = Theme.type.kicker,
+			size = px(12),
+			color = Theme.text.onPaperSecondary,
+			align = Enum.TextXAlignment.Center,
+			box = UDim2.fromScale(1, 0.4),
+			name = "Kicker",
+			scaled = true,
+			zIndex = 28,
+		})
+		local focusName = Type.label({
+			parent = focusCaption.content,
+			text = "",
+			role = Theme.type.caption,
+			size = px(16),
+			color = Theme.text.onPaper,
+			align = Enum.TextXAlignment.Center,
+			box = UDim2.fromScale(1, 0.58),
+			position = UDim2.fromScale(0, 0.4),
+			name = "Name",
+			scaled = true,
+			zIndex = 28,
+		})
+
 		-- "SHOP THE SHELVES": from the CRATES counter (or the restricted-crate sign) to the direct
 		-- shelf that sells what the trunk holds.
 		local directButton = Controls.button({
@@ -3030,6 +3302,11 @@ function ShopV2.open(
 			signLine = signLine,
 			preview = preview,
 			previewStage = previewStage,
+			focusBar = focusBar,
+			focusPrev = focusPrevButton,
+			focusNext = focusNextButton,
+			focusKicker = focusKicker,
+			focusName = focusName,
 			direct = directButton,
 			note = note,
 			noteLabel = noteLabel,
@@ -3154,6 +3431,14 @@ function ShopV2.open(
 			end
 			return false
 		end
+		-- A bundle's previous / next strip steps back to the tag above it.
+		if selected == p.focusPrev.button or selected == p.focusNext.button then
+			if upper then
+				GuiService.SelectedObject = upper
+				return true
+			end
+			return false
+		end
 		local rowButtons: { GuiObject } = {}
 		for _, slot in p.slots do
 			table.insert(rowButtons, slot)
@@ -3209,6 +3494,7 @@ function ShopV2.open(
 		if premium then
 			premium.destroy()
 		end
+		clearDisplay()
 		if scene then
 			scene.destroy()
 		end
@@ -3232,6 +3518,7 @@ function ShopV2.open(
 		if premium then
 			premium.destroy()
 		end
+		clearDisplay()
 		if scene then
 			scene.destroy()
 		end

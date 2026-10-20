@@ -164,3 +164,18 @@ The owner's launch Shop organisation (source: `UX/ShopSceneView`, `UX/ShopCosmet
 - **P2 fixes**: the wardrobe strip is revealed again after every rebuild (`revealedId` reset, retried until laid out), and the Coins on hand follow the latest server answer (`balance` of a buy / monster / crate result, a catalog read, a saved pack grant; counts down as well as up; a pack grant re-reads the store view so shelf `canBuy` follows).
 
 Not hand-verified (no Studio in the authoring session): phone layout of the sub-rail, controller focus order, the identity plate previews. See the Studio checklist in the work report.
+
+## Physical identity merchandise and the bundle hero
+
+Titles, nameplates ("tags"), banners ("profile frames"), badges and whole bundles are shown as merchandise in the shop, not as small flat cards. Presentation only: the identity system, catalog, prices, odds, grants and server code are untouched, and no asset is uploaded. Every visible prop is a clone of a mesh already in `ReplicatedStorage.ShopKit` (a piece the kit lacks is its marked TEMP greybox block from `ShopTempKit.props`).
+
+- **Pure layout**: `UX/IdentityDisplayView` (spec `IdentityDisplayView`) decides the mesh, size, place, tint (palette key) and the face text of every part, the premium trim, the bundle arrangement, the focus list and the camera shot. `UX/ShopSceneView.layout` reserves the `showcase` and `focus` rects (`showcaseRect` is the viewport's rect).
+- **Render**: `Presentation/Shop/IdentityDisplay` builds a transparent ViewportFrame over the room (zIndex 22, under the paper layer) with the cloned meshes; the words and treatments are painted on SurfaceGuis by `UI/Ink/IdentityFace` (the recipes of `Catalog/IdentityStyles` through `UI/Ink/Identity`). One looping camera tween sways the picture a few degrees; a focus change is one short tween. No per-frame callback. Reduced Motion: still picture, focus cuts.
+- **Title / nameplate**: a hanging tag (`SHOP_TagRail_Tag*`) on the long rail (`SHOP_TagRail`), scaled up; the title's text in its ink (a whisper title is a margin note) or the viewer's own name beside the recipe's mark; the nameplate's shape picks the tag.
+- **Banner**: `SHOP_Ticket` as a paper placard pinned to the rod by two small tags, with a mock profile card (silhouette, the viewer's name, YOUR PROFILE) in the recipe's field.
+- **Badge**: `SHOP_Ticket` as a collectible card with `SHOP_WaxSeal` pressed on its right stub, tinted from the recipe, the mark embossed (a dark copy under the lit one).
+- **Premium** (LaunchCatalog acquisition ROBUX or BUNDLE): a second, darker layer behind, a wax seal pinned on, and a warmer viewport light, not only a colour.
+- **Bundles** (BUNDLES shelf): on `SHOP_Stage` the featured skin's monster in the middle (built by `CrateItemPreview`, the figure the crate reveal shows), the banner behind on the rod, the title and the tag hung beside, the badge seal in front, and a small paper place card per included piece along the front lip (OWNED stamp where owned). Previous / next buttons (a controller steps with them; B steps back to the tag above) move the camera to each piece and back to the whole bundle; focusing the emote's piece plays it on the monster. The value line is `ShopBundleView.valueLine`: a saving only when the server gave `separateTotal` above the price, else nothing.
+- If the display cannot be built (an error, no kit piece), the flat paper plate of `drawIdentity` stays as the fallback.
+
+First-pass numbers (tag widths, the stage arrangement, the camera margin) are untuned: they need a Studio look.

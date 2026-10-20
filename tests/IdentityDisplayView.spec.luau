@@ -105,6 +105,9 @@ return {
 		Expect.equal(face.text, "Pumpkin Whisperer")
 		Expect.truthy(face.italic, "a whisper title is a margin note")
 		Expect.equal(count(layout, "rail"), 1)
+		local rail = find(layout, "title_pumpkin_whisperer:rail") :: IdentityDisplayView.Part
+		Expect.near(rail.scale, tag.scale, 0.0001, "the rail is the kit's own, at the tag's scale")
+		Expect.truthy(rail.w > tag.w * 3, "the rail runs off both sides of the tag")
 		Expect.equal(count(layout, "seal"), 0, "a Coin title has no wax seal")
 		Expect.falsy(layout.warm)
 		Expect.near(tag.h / tag.w, 1.06 / 2.0, 0.001, "the tag keeps its proportions")
