@@ -721,6 +721,16 @@ local FINISHED_RUNGS: { [string]: (monsterId: string) -> (string, string?) } = {
 -- Monsters whose personality emote (`<monster>_emote_coin`) is a real authored clip.
 local REAL_EMOTES: { [string]: { name: string, art: "PLANNED" | "IN_PROGRESS" | "FINAL" } } = {
 	vampire = { name = "Cape Flourish", art = "FINAL" }, -- uploaded (RolaWorks) and seen in the Hub, 2026-10-16
+	-- RolaWorks clips uploaded 2026-10-20 (assets/skin_manifests/presentation_clips_upload.json)
+	werewolf = { name = "Moonward Howl", art = "FINAL" },
+	witch = { name = "Hat-Tip Flourish", art = "FINAL" },
+	ghost = { name = "Almost-Scary Bow", art = "FINAL" },
+	skeleton = { name = "Bone Rattle Dance", art = "FINAL" },
+	mummy = { name = "Unwind Wave", art = "FINAL" },
+	patchwork = { name = "Proud Bow", art = "FINAL" },
+	scarecrow = { name = "Crow Courtesy", art = "FINAL" },
+	gargoyle = { name = "Grumpy Salute", art = "FINAL" },
+	slime = { name = "Jelly Wobble", art = "FINAL" },
 }
 
 type AuthoredSkins = {

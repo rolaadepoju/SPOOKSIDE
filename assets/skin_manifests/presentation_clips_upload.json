@@ -1,669 +1,670 @@
 {
-	"schema": "spookside-presentation-clips-upload-v1",
-	"generatedBy": "tools/roblox/build-presentation-clip-manifest.mjs",
-	"howTo": "Studio: insert the .rbxmx (a KeyframeSequence), right-click it > Save to Roblox as an Animation under RolaWorks, then record the id in assetId. The lead registers ids in src (CLIP_IDS / EmoteClips); nothing is registered or uploaded by this file.",
-	"count": 25,
-	"clips": [
-		{
-			"monster": "werewolf",
-			"context": "Mastery",
-			"clip": "SS_Werewolf_Mastery",
-			"file": "assets/skins_draft/anims/werewolf/SS_Werewolf_Mastery.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Presentation_Clips.json",
-			"registryKey": {
-				"table": "Monsters/Werewolf.luau CLIP_IDS",
-				"key": "mastery"
-			},
-			"loop": true,
-			"keyframes": 84,
-			"seconds": 2.8,
-			"priority": "Action2",
-			"markers": [
-				"Open@18",
-				"Offering@36",
-				"Bow@66"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "werewolf",
-			"context": "Ready",
-			"clip": "SS_Werewolf_Ready",
-			"file": "assets/skins_draft/anims/werewolf/SS_Werewolf_Ready.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Presentation_Clips.json",
-			"registryKey": {
-				"table": "Monsters/Werewolf.luau CLIP_IDS",
-				"key": "ready"
-			},
-			"loop": false,
-			"keyframes": 43,
-			"seconds": 1.4,
-			"priority": "Action2",
-			"markers": [
-				"Coil@5",
-				"Set@9",
-				"Release@33"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "werewolf",
-			"context": "Select",
-			"clip": "SS_Werewolf_Select",
-			"file": "assets/skins_draft/anims/werewolf/SS_Werewolf_Select.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Presentation_Clips.json",
-			"registryKey": {
-				"table": "Monsters/Werewolf.luau CLIP_IDS",
-				"key": "select"
-			},
-			"loop": true,
-			"keyframes": 72,
-			"seconds": 2.4,
-			"priority": "Idle",
-			"markers": [
-				"Notice@10",
-				"MoonLook@29",
-				"Stare@47"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "werewolf",
-			"context": "TopKeepers",
-			"clip": "SS_Werewolf_TopKeepers",
-			"file": "assets/skins_draft/anims/werewolf/SS_Werewolf_TopKeepers.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Presentation_Clips.json",
-			"registryKey": {
-				"table": "Monsters/Werewolf.luau CLIP_IDS",
-				"key": "topKeepers"
-			},
-			"loop": true,
-			"keyframes": 40,
-			"seconds": 1.33,
-			"priority": "Idle",
-			"markers": [
-				"Pump@0",
-				"Pump@20"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "werewolf",
-			"context": "emote",
-			"clip": "SS_Werewolf_Emote_MoonwardHowl",
-			"file": "assets/skins_draft/anims/werewolf/SS_Werewolf_Emote_MoonwardHowl.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Emote_Clips.json",
-			"registryKey": {
-				"table": "EmoteClips.CLIPS",
-				"itemId": "werewolf_emote_coin",
-				"monster": "werewolf",
-				"seconds": 3.4
-			},
-			"loop": false,
-			"keyframes": 103,
-			"seconds": 3.4,
-			"priority": "Action",
-			"markers": [
-				"HowlStart@34",
-				"HowlFade@72",
-				"Nod@92"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "witch",
-			"context": "Mastery",
-			"clip": "SS_Witch_Mastery",
-			"file": "assets/skins_draft/anims/witch/SS_Witch_Mastery.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Presentation_Clips.json",
-			"registryKey": {
-				"table": "Monsters/Witch.luau CLIP_IDS",
-				"key": "mastery"
-			},
-			"loop": true,
-			"keyframes": 84,
-			"seconds": 2.8,
-			"priority": "Action2",
-			"markers": [
-				"Present@22",
-				"Hold@44",
-				"Lower@72"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "witch",
-			"context": "Ready",
-			"clip": "SS_Witch_Ready",
-			"file": "assets/skins_draft/anims/witch/SS_Witch_Ready.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Presentation_Clips.json",
-			"registryKey": {
-				"table": "Monsters/Witch.luau CLIP_IDS",
-				"key": "ready"
-			},
-			"loop": false,
-			"keyframes": 41,
-			"seconds": 1.33,
-			"priority": "Action2",
-			"markers": [
-				"Cock@5",
-				"Set@10",
-				"Release@31"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "witch",
-			"context": "Select",
-			"clip": "SS_Witch_Select",
-			"file": "assets/skins_draft/anims/witch/SS_Witch_Select.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Presentation_Clips.json",
-			"registryKey": {
-				"table": "Monsters/Witch.luau CLIP_IDS",
-				"key": "select"
-			},
-			"loop": true,
-			"keyframes": 66,
-			"seconds": 2.2,
-			"priority": "Idle",
-			"markers": [
-				"HatLead@9",
-				"TipFlick@17",
-				"Flourish@27"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "witch",
-			"context": "TopKeepers",
-			"clip": "SS_Witch_TopKeepers",
-			"file": "assets/skins_draft/anims/witch/SS_Witch_TopKeepers.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Presentation_Clips.json",
-			"registryKey": {
-				"table": "Monsters/Witch.luau CLIP_IDS",
-				"key": "topKeepers"
-			},
-			"loop": true,
-			"keyframes": 44,
-			"seconds": 1.47,
-			"priority": "Idle",
-			"markers": [
-				"HatTip@0",
-				"Hop@20",
-				"HatTip@30"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "witch",
-			"context": "emote",
-			"clip": "SS_Witch_Emote_HatTipFlourish",
-			"file": "assets/skins_draft/anims/witch/SS_Witch_Emote_HatTipFlourish.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Emote_Clips.json",
-			"registryKey": {
-				"table": "EmoteClips.CLIPS",
-				"itemId": "witch_emote_coin",
-				"monster": "witch",
-				"seconds": 3.4
-			},
-			"loop": false,
-			"keyframes": 103,
-			"seconds": 3.4,
-			"priority": "Action",
-			"markers": [
-				"TakeBrim@22",
-				"Tip@34",
-				"TipFlop@44",
-				"Wink@56",
-				"Flourish@78"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "ghost",
-			"context": "Mastery",
-			"clip": "SS_Ghost_Mastery",
-			"file": "assets/skins_draft/anims/ghost/SS_Ghost_Mastery.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Presentation_Clips.json",
-			"registryKey": {
-				"table": "Monsters/Ghost.luau CLIP_IDS",
-				"key": "mastery"
-			},
-			"loop": true,
-			"keyframes": 84,
-			"seconds": 2.8,
-			"priority": "Action2",
-			"markers": [
-				"ChestOut@18",
-				"Pride@36",
-				"TailCurl@54",
-				"EyesOpen@66"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "ghost",
-			"context": "Ready",
-			"clip": "SS_Ghost_Ready",
-			"file": "assets/skins_draft/anims/ghost/SS_Ghost_Ready.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Presentation_Clips.json",
-			"registryKey": {
-				"table": "Monsters/Ghost.luau CLIP_IDS",
-				"key": "ready"
-			},
-			"loop": false,
-			"keyframes": 43,
-			"seconds": 1.4,
-			"priority": "Action2",
-			"markers": [
-				"Squash@7",
-				"Commit@14",
-				"Release@27"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "ghost",
-			"context": "Select",
-			"clip": "SS_Ghost_Select",
-			"file": "assets/skins_draft/anims/ghost/SS_Ghost_Select.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Presentation_Clips.json",
-			"registryKey": {
-				"table": "Monsters/Ghost.luau CLIP_IDS",
-				"key": "select"
-			},
-			"loop": true,
-			"keyframes": 72,
-			"seconds": 2.4,
-			"priority": "Idle",
-			"markers": [
-				"Squash@8",
-				"Rise@17",
-				"Glance@33",
-				"Grin@49"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "ghost",
-			"context": "TopKeepers",
-			"clip": "SS_Ghost_TopKeepers",
-			"file": "assets/skins_draft/anims/ghost/SS_Ghost_TopKeepers.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Presentation_Clips.json",
-			"registryKey": {
-				"table": "Monsters/Ghost.luau CLIP_IDS",
-				"key": "topKeepers"
-			},
-			"loop": true,
-			"keyframes": 48,
-			"seconds": 1.6,
-			"priority": "Idle",
-			"markers": [
-				"Bounce@0",
-				"Bounce@24"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "ghost",
-			"context": "emote",
-			"clip": "SS_Ghost_Emote_AlmostScaryBow",
-			"file": "assets/skins_draft/anims/ghost/SS_Ghost_Emote_AlmostScaryBow.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Emote_Clips.json",
-			"registryKey": {
-				"table": "EmoteClips.CLIPS",
-				"itemId": "ghost_emote_coin",
-				"monster": "ghost",
-				"seconds": 3.53
-			},
-			"loop": false,
-			"keyframes": 107,
-			"seconds": 3.53,
-			"priority": "Action",
-			"markers": [
-				"Crouch@9",
-				"Loom@20",
-				"Boo@37",
-				"Collapse@53",
-				"Bow@64",
-				"Wink@88"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "skeleton",
-			"context": "Mastery",
-			"clip": "SS_Skeleton_Mastery",
-			"file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Mastery.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Presentation_Clips.json",
-			"registryKey": {
-				"table": "Monsters/Skeleton.luau CLIP_IDS",
-				"key": "mastery"
-			},
-			"loop": true,
-			"keyframes": 90,
-			"seconds": 3,
-			"priority": "Action2",
-			"markers": [
-				"Rise@22",
-				"Salute@44",
-				"Lower@76"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "skeleton",
-			"context": "Ready",
-			"clip": "SS_Skeleton_Ready",
-			"file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Ready.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Presentation_Clips.json",
-			"registryKey": {
-				"table": "Monsters/Skeleton.luau CLIP_IDS",
-				"key": "ready"
-			},
-			"loop": false,
-			"keyframes": 43,
-			"seconds": 1.4,
-			"priority": "Action2",
-			"markers": [
-				"Load@7",
-				"Clack@12",
-				"Hold@17"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "skeleton",
-			"context": "Select",
-			"clip": "SS_Skeleton_Select",
-			"file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Select.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Presentation_Clips.json",
-			"registryKey": {
-				"table": "Monsters/Skeleton.luau CLIP_IDS",
-				"key": "select"
-			},
-			"loop": true,
-			"keyframes": 72,
-			"seconds": 2.4,
-			"priority": "Idle",
-			"markers": [
-				"SquareUp@9",
-				"Challenge@19",
-				"Knock@45"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "skeleton",
-			"context": "TopKeepers",
-			"clip": "SS_Skeleton_TopKeepers",
-			"file": "assets/skins_draft/anims/skeleton/SS_Skeleton_TopKeepers.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Presentation_Clips.json",
-			"registryKey": {
-				"table": "Monsters/Skeleton.luau CLIP_IDS",
-				"key": "topKeepers"
-			},
-			"loop": true,
-			"keyframes": 48,
-			"seconds": 1.6,
-			"priority": "Idle",
-			"markers": [
-				"Pump@0",
-				"Pump@24"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "skeleton",
-			"context": "emote",
-			"clip": "SS_Skeleton_Emote_BoneRattleDance",
-			"file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Emote_BoneRattleDance.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Emote_Clips.json",
-			"registryKey": {
-				"table": "EmoteClips.CLIPS",
-				"itemId": "skeleton_emote_coin",
-				"monster": "skeleton",
-				"seconds": 3.73
-			},
-			"loop": false,
-			"keyframes": 113,
-			"seconds": 3.73,
-			"priority": "Action",
-			"markers": [
-				"BeatA@20",
-				"BeatB@32",
-				"BeatA@44",
-				"BeatB@56",
-				"BigA@70",
-				"BigB@78",
-				"Clack@92"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "mummy",
-			"context": "emote",
-			"clip": "SS_Mummy_Emote_UnwindWave",
-			"file": "assets/skins_draft/anims/mummy/SS_Mummy_Emote_UnwindWave.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/mummy/anim/export/SS_Mummy_Emote_Clips.json",
-			"registryKey": {
-				"table": "EmoteClips.CLIPS",
-				"itemId": "mummy_emote_coin",
-				"monster": "mummy",
-				"seconds": 3.4
-			},
-			"loop": false,
-			"keyframes": 103,
-			"seconds": 3.4,
-			"priority": "Action",
-			"markers": [
-				"UnwindStart@10",
-				"TaDa@50",
-				"WaveStart@58",
-				"EmbarrassedNod@92"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "patchwork",
-			"context": "emote",
-			"clip": "SS_Patchwork_Emote_ProudBow",
-			"file": "assets/skins_draft/anims/patchwork/SS_Patchwork_Emote_ProudBow.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/patchwork/anim/export/SS_Patchwork_Emote_Clips.json",
-			"registryKey": {
-				"table": "EmoteClips.CLIPS",
-				"itemId": "patchwork_emote_coin",
-				"monster": "patchwork",
-				"seconds": 2.93
-			},
-			"loop": false,
-			"keyframes": 89,
-			"seconds": 2.93,
-			"priority": "Action",
-			"markers": [
-				"ChestOut@12",
-				"BowStart@28",
-				"StaticShiver@32",
-				"Rise@56",
-				"TaDa@66"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "scarecrow",
-			"context": "emote",
-			"clip": "SS_Scarecrow_Emote_CrowCourtesy",
-			"file": "assets/skins_draft/anims/scarecrow/SS_Scarecrow_Emote_CrowCourtesy.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/scarecrow/anim/export/SS_Scarecrow_Emote_Clips.json",
-			"registryKey": {
-				"table": "EmoteClips.CLIPS",
-				"itemId": "scarecrow_emote_coin",
-				"monster": "scarecrow",
-				"seconds": 3.27
-			},
-			"loop": false,
-			"keyframes": 99,
-			"seconds": 3.27,
-			"priority": "Action",
-			"markers": [
-				"DrawUp@10",
-				"BowStart@26",
-				"CrowFlap@34",
-				"Rise@66",
-				"CrowGlance@76",
-				"Shrug@86"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "gargoyle",
-			"context": "emote",
-			"clip": "SS_Gargoyle_Emote_GrumpySalute",
-			"file": "assets/skins_draft/anims/gargoyle/SS_Gargoyle_Emote_GrumpySalute.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/gargoyle/anim/export/SS_Gargoyle_Emote_Clips.json",
-			"registryKey": {
-				"table": "EmoteClips.CLIPS",
-				"itemId": "gargoyle_emote_coin",
-				"monster": "gargoyle",
-				"seconds": 2.6
-			},
-			"loop": false,
-			"keyframes": 79,
-			"seconds": 2.6,
-			"priority": "Action",
-			"markers": [
-				"Glare@9",
-				"Snap@15",
-				"Huff@54",
-				"TurnAway@66"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		},
-		{
-			"monster": "slime",
-			"context": "emote",
-			"clip": "SS_Slime_Emote_JellyWobble",
-			"file": "assets/skins_draft/anims/slime/SS_Slime_Emote_JellyWobble.rbxmx",
-			"fileExists": true,
-			"sourceJson": "art/blender/monsters/slime/anim/export/SS_Slime_Emote_Clips.json",
-			"registryKey": {
-				"table": "EmoteClips.CLIPS",
-				"itemId": "slime_emote_coin",
-				"monster": "slime",
-				"seconds": 3
-			},
-			"loop": false,
-			"keyframes": 91,
-			"seconds": 3,
-			"priority": "Action",
-			"markers": [
-				"Beat@8",
-				"Beat@22",
-				"Beat@36",
-				"Beat@50",
-				"FinalSquash@64",
-				"Wobble@76"
-			],
-			"uploadCreator": "RolaWorks (group 446344096)",
-			"assetTypeId": 24,
-			"assetId": null,
-			"status": "PENDING_OWNER_UPLOAD"
-		}
-	]
+  "schema": "spookside-presentation-clips-upload-v1",
+  "generatedBy": "tools/roblox/build-presentation-clip-manifest.mjs",
+  "howTo": "Studio: insert the .rbxmx (a KeyframeSequence), right-click it > Save to Roblox as an Animation under RolaWorks, then record the id in assetId. The lead registers ids in src (CLIP_IDS / EmoteClips); nothing is registered or uploaded by this file.",
+  "count": 25,
+  "clips": [
+    {
+      "monster": "werewolf",
+      "context": "Mastery",
+      "clip": "SS_Werewolf_Mastery",
+      "file": "assets/skins_draft/anims/werewolf/SS_Werewolf_Mastery.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Presentation_Clips.json",
+      "registryKey": {
+        "table": "Monsters/Werewolf.luau CLIP_IDS",
+        "key": "mastery"
+      },
+      "loop": true,
+      "keyframes": 84,
+      "seconds": 2.8,
+      "priority": "Action2",
+      "markers": [
+        "Open@18",
+        "Offering@36",
+        "Bow@66"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 89491240210056,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "werewolf",
+      "context": "Ready",
+      "clip": "SS_Werewolf_Ready",
+      "file": "assets/skins_draft/anims/werewolf/SS_Werewolf_Ready.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Presentation_Clips.json",
+      "registryKey": {
+        "table": "Monsters/Werewolf.luau CLIP_IDS",
+        "key": "ready"
+      },
+      "loop": false,
+      "keyframes": 43,
+      "seconds": 1.4,
+      "priority": "Action2",
+      "markers": [
+        "Coil@5",
+        "Set@9",
+        "Release@33"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 126119594932288,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "werewolf",
+      "context": "Select",
+      "clip": "SS_Werewolf_Select",
+      "file": "assets/skins_draft/anims/werewolf/SS_Werewolf_Select.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Presentation_Clips.json",
+      "registryKey": {
+        "table": "Monsters/Werewolf.luau CLIP_IDS",
+        "key": "select"
+      },
+      "loop": true,
+      "keyframes": 72,
+      "seconds": 2.4,
+      "priority": "Idle",
+      "markers": [
+        "Notice@10",
+        "MoonLook@29",
+        "Stare@47"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 95889308019493,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "werewolf",
+      "context": "TopKeepers",
+      "clip": "SS_Werewolf_TopKeepers",
+      "file": "assets/skins_draft/anims/werewolf/SS_Werewolf_TopKeepers.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Presentation_Clips.json",
+      "registryKey": {
+        "table": "Monsters/Werewolf.luau CLIP_IDS",
+        "key": "topKeepers"
+      },
+      "loop": true,
+      "keyframes": 40,
+      "seconds": 1.33,
+      "priority": "Idle",
+      "markers": [
+        "Pump@0",
+        "Pump@20"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 89183307273633,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "werewolf",
+      "context": "emote",
+      "clip": "SS_Werewolf_Emote_MoonwardHowl",
+      "file": "assets/skins_draft/anims/werewolf/SS_Werewolf_Emote_MoonwardHowl.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Emote_Clips.json",
+      "registryKey": {
+        "table": "EmoteClips.CLIPS",
+        "itemId": "werewolf_emote_coin",
+        "monster": "werewolf",
+        "seconds": 3.4
+      },
+      "loop": false,
+      "keyframes": 103,
+      "seconds": 3.4,
+      "priority": "Action",
+      "markers": [
+        "HowlStart@34",
+        "HowlFade@72",
+        "Nod@92"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 92036252971493,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "witch",
+      "context": "Mastery",
+      "clip": "SS_Witch_Mastery",
+      "file": "assets/skins_draft/anims/witch/SS_Witch_Mastery.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Presentation_Clips.json",
+      "registryKey": {
+        "table": "Monsters/Witch.luau CLIP_IDS",
+        "key": "mastery"
+      },
+      "loop": true,
+      "keyframes": 84,
+      "seconds": 2.8,
+      "priority": "Action2",
+      "markers": [
+        "Present@22",
+        "Hold@44",
+        "Lower@72"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 135514592175215,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "witch",
+      "context": "Ready",
+      "clip": "SS_Witch_Ready",
+      "file": "assets/skins_draft/anims/witch/SS_Witch_Ready.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Presentation_Clips.json",
+      "registryKey": {
+        "table": "Monsters/Witch.luau CLIP_IDS",
+        "key": "ready"
+      },
+      "loop": false,
+      "keyframes": 41,
+      "seconds": 1.33,
+      "priority": "Action2",
+      "markers": [
+        "Cock@5",
+        "Set@10",
+        "Release@31"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 103581766119834,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "witch",
+      "context": "Select",
+      "clip": "SS_Witch_Select",
+      "file": "assets/skins_draft/anims/witch/SS_Witch_Select.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Presentation_Clips.json",
+      "registryKey": {
+        "table": "Monsters/Witch.luau CLIP_IDS",
+        "key": "select"
+      },
+      "loop": true,
+      "keyframes": 66,
+      "seconds": 2.2,
+      "priority": "Idle",
+      "markers": [
+        "HatLead@9",
+        "TipFlick@17",
+        "Flourish@27"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 101334359586109,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "witch",
+      "context": "TopKeepers",
+      "clip": "SS_Witch_TopKeepers",
+      "file": "assets/skins_draft/anims/witch/SS_Witch_TopKeepers.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Presentation_Clips.json",
+      "registryKey": {
+        "table": "Monsters/Witch.luau CLIP_IDS",
+        "key": "topKeepers"
+      },
+      "loop": true,
+      "keyframes": 44,
+      "seconds": 1.47,
+      "priority": "Idle",
+      "markers": [
+        "HatTip@0",
+        "Hop@20",
+        "HatTip@30"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 91003071232046,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "witch",
+      "context": "emote",
+      "clip": "SS_Witch_Emote_HatTipFlourish",
+      "file": "assets/skins_draft/anims/witch/SS_Witch_Emote_HatTipFlourish.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Emote_Clips.json",
+      "registryKey": {
+        "table": "EmoteClips.CLIPS",
+        "itemId": "witch_emote_coin",
+        "monster": "witch",
+        "seconds": 3.4
+      },
+      "loop": false,
+      "keyframes": 103,
+      "seconds": 3.4,
+      "priority": "Action",
+      "markers": [
+        "TakeBrim@22",
+        "Tip@34",
+        "TipFlop@44",
+        "Wink@56",
+        "Flourish@78"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 117279654851044,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "ghost",
+      "context": "Mastery",
+      "clip": "SS_Ghost_Mastery",
+      "file": "assets/skins_draft/anims/ghost/SS_Ghost_Mastery.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Presentation_Clips.json",
+      "registryKey": {
+        "table": "Monsters/Ghost.luau CLIP_IDS",
+        "key": "mastery"
+      },
+      "loop": true,
+      "keyframes": 84,
+      "seconds": 2.8,
+      "priority": "Action2",
+      "markers": [
+        "ChestOut@18",
+        "Pride@36",
+        "TailCurl@54",
+        "EyesOpen@66"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 84752156689605,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "ghost",
+      "context": "Ready",
+      "clip": "SS_Ghost_Ready",
+      "file": "assets/skins_draft/anims/ghost/SS_Ghost_Ready.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Presentation_Clips.json",
+      "registryKey": {
+        "table": "Monsters/Ghost.luau CLIP_IDS",
+        "key": "ready"
+      },
+      "loop": false,
+      "keyframes": 43,
+      "seconds": 1.4,
+      "priority": "Action2",
+      "markers": [
+        "Squash@7",
+        "Commit@14",
+        "Release@27"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 130504278625507,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "ghost",
+      "context": "Select",
+      "clip": "SS_Ghost_Select",
+      "file": "assets/skins_draft/anims/ghost/SS_Ghost_Select.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Presentation_Clips.json",
+      "registryKey": {
+        "table": "Monsters/Ghost.luau CLIP_IDS",
+        "key": "select"
+      },
+      "loop": true,
+      "keyframes": 72,
+      "seconds": 2.4,
+      "priority": "Idle",
+      "markers": [
+        "Squash@8",
+        "Rise@17",
+        "Glance@33",
+        "Grin@49"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 86959170153300,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "ghost",
+      "context": "TopKeepers",
+      "clip": "SS_Ghost_TopKeepers",
+      "file": "assets/skins_draft/anims/ghost/SS_Ghost_TopKeepers.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Presentation_Clips.json",
+      "registryKey": {
+        "table": "Monsters/Ghost.luau CLIP_IDS",
+        "key": "topKeepers"
+      },
+      "loop": true,
+      "keyframes": 48,
+      "seconds": 1.6,
+      "priority": "Idle",
+      "markers": [
+        "Bounce@0",
+        "Bounce@24"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 110270071999217,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "ghost",
+      "context": "emote",
+      "clip": "SS_Ghost_Emote_AlmostScaryBow",
+      "file": "assets/skins_draft/anims/ghost/SS_Ghost_Emote_AlmostScaryBow.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Emote_Clips.json",
+      "registryKey": {
+        "table": "EmoteClips.CLIPS",
+        "itemId": "ghost_emote_coin",
+        "monster": "ghost",
+        "seconds": 3.53
+      },
+      "loop": false,
+      "keyframes": 107,
+      "seconds": 3.53,
+      "priority": "Action",
+      "markers": [
+        "Crouch@9",
+        "Loom@20",
+        "Boo@37",
+        "Collapse@53",
+        "Bow@64",
+        "Wink@88"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 129562055928662,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "skeleton",
+      "context": "Mastery",
+      "clip": "SS_Skeleton_Mastery",
+      "file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Mastery.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Presentation_Clips.json",
+      "registryKey": {
+        "table": "Monsters/Skeleton.luau CLIP_IDS",
+        "key": "mastery"
+      },
+      "loop": true,
+      "keyframes": 90,
+      "seconds": 3,
+      "priority": "Action2",
+      "markers": [
+        "Rise@22",
+        "Salute@44",
+        "Lower@76"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 110069534279260,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "skeleton",
+      "context": "Ready",
+      "clip": "SS_Skeleton_Ready",
+      "file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Ready.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Presentation_Clips.json",
+      "registryKey": {
+        "table": "Monsters/Skeleton.luau CLIP_IDS",
+        "key": "ready"
+      },
+      "loop": false,
+      "keyframes": 43,
+      "seconds": 1.4,
+      "priority": "Action2",
+      "markers": [
+        "Load@7",
+        "Clack@12",
+        "Hold@17"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 76697501488643,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "skeleton",
+      "context": "Select",
+      "clip": "SS_Skeleton_Select",
+      "file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Select.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Presentation_Clips.json",
+      "registryKey": {
+        "table": "Monsters/Skeleton.luau CLIP_IDS",
+        "key": "select"
+      },
+      "loop": true,
+      "keyframes": 72,
+      "seconds": 2.4,
+      "priority": "Idle",
+      "markers": [
+        "SquareUp@9",
+        "Challenge@19",
+        "Knock@45"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 91022056288684,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "skeleton",
+      "context": "TopKeepers",
+      "clip": "SS_Skeleton_TopKeepers",
+      "file": "assets/skins_draft/anims/skeleton/SS_Skeleton_TopKeepers.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Presentation_Clips.json",
+      "registryKey": {
+        "table": "Monsters/Skeleton.luau CLIP_IDS",
+        "key": "topKeepers"
+      },
+      "loop": true,
+      "keyframes": 48,
+      "seconds": 1.6,
+      "priority": "Idle",
+      "markers": [
+        "Pump@0",
+        "Pump@24"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 105773727255165,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "skeleton",
+      "context": "emote",
+      "clip": "SS_Skeleton_Emote_BoneRattleDance",
+      "file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Emote_BoneRattleDance.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Emote_Clips.json",
+      "registryKey": {
+        "table": "EmoteClips.CLIPS",
+        "itemId": "skeleton_emote_coin",
+        "monster": "skeleton",
+        "seconds": 3.73
+      },
+      "loop": false,
+      "keyframes": 113,
+      "seconds": 3.73,
+      "priority": "Action",
+      "markers": [
+        "BeatA@20",
+        "BeatB@32",
+        "BeatA@44",
+        "BeatB@56",
+        "BigA@70",
+        "BigB@78",
+        "Clack@92"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 72208806451110,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "mummy",
+      "context": "emote",
+      "clip": "SS_Mummy_Emote_UnwindWave",
+      "file": "assets/skins_draft/anims/mummy/SS_Mummy_Emote_UnwindWave.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/mummy/anim/export/SS_Mummy_Emote_Clips.json",
+      "registryKey": {
+        "table": "EmoteClips.CLIPS",
+        "itemId": "mummy_emote_coin",
+        "monster": "mummy",
+        "seconds": 3.4
+      },
+      "loop": false,
+      "keyframes": 103,
+      "seconds": 3.4,
+      "priority": "Action",
+      "markers": [
+        "UnwindStart@10",
+        "TaDa@50",
+        "WaveStart@58",
+        "EmbarrassedNod@92"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 74480240531238,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "patchwork",
+      "context": "emote",
+      "clip": "SS_Patchwork_Emote_ProudBow",
+      "file": "assets/skins_draft/anims/patchwork/SS_Patchwork_Emote_ProudBow.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/patchwork/anim/export/SS_Patchwork_Emote_Clips.json",
+      "registryKey": {
+        "table": "EmoteClips.CLIPS",
+        "itemId": "patchwork_emote_coin",
+        "monster": "patchwork",
+        "seconds": 2.93
+      },
+      "loop": false,
+      "keyframes": 89,
+      "seconds": 2.93,
+      "priority": "Action",
+      "markers": [
+        "ChestOut@12",
+        "BowStart@28",
+        "StaticShiver@32",
+        "Rise@56",
+        "TaDa@66"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 130740655709955,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "scarecrow",
+      "context": "emote",
+      "clip": "SS_Scarecrow_Emote_CrowCourtesy",
+      "file": "assets/skins_draft/anims/scarecrow/SS_Scarecrow_Emote_CrowCourtesy.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/scarecrow/anim/export/SS_Scarecrow_Emote_Clips.json",
+      "registryKey": {
+        "table": "EmoteClips.CLIPS",
+        "itemId": "scarecrow_emote_coin",
+        "monster": "scarecrow",
+        "seconds": 3.27
+      },
+      "loop": false,
+      "keyframes": 99,
+      "seconds": 3.27,
+      "priority": "Action",
+      "markers": [
+        "DrawUp@10",
+        "BowStart@26",
+        "CrowFlap@34",
+        "Rise@66",
+        "CrowGlance@76",
+        "Shrug@86"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 102245354166388,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "gargoyle",
+      "context": "emote",
+      "clip": "SS_Gargoyle_Emote_GrumpySalute",
+      "file": "assets/skins_draft/anims/gargoyle/SS_Gargoyle_Emote_GrumpySalute.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/gargoyle/anim/export/SS_Gargoyle_Emote_Clips.json",
+      "registryKey": {
+        "table": "EmoteClips.CLIPS",
+        "itemId": "gargoyle_emote_coin",
+        "monster": "gargoyle",
+        "seconds": 2.6
+      },
+      "loop": false,
+      "keyframes": 79,
+      "seconds": 2.6,
+      "priority": "Action",
+      "markers": [
+        "Glare@9",
+        "Snap@15",
+        "Huff@54",
+        "TurnAway@66"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 118963140567179,
+      "status": "UPLOADED_2026-10-20"
+    },
+    {
+      "monster": "slime",
+      "context": "emote",
+      "clip": "SS_Slime_Emote_JellyWobble",
+      "file": "assets/skins_draft/anims/slime/SS_Slime_Emote_JellyWobble.rbxmx",
+      "fileExists": true,
+      "sourceJson": "art/blender/monsters/slime/anim/export/SS_Slime_Emote_Clips.json",
+      "registryKey": {
+        "table": "EmoteClips.CLIPS",
+        "itemId": "slime_emote_coin",
+        "monster": "slime",
+        "seconds": 3
+      },
+      "loop": false,
+      "keyframes": 91,
+      "seconds": 3,
+      "priority": "Action",
+      "markers": [
+        "Beat@8",
+        "Beat@22",
+        "Beat@36",
+        "Beat@50",
+        "FinalSquash@64",
+        "Wobble@76"
+      ],
+      "uploadCreator": "RolaWorks (group 446344096)",
+      "assetTypeId": 24,
+      "assetId": 113314348727767,
+      "status": "UPLOADED_2026-10-20"
+    }
+  ],
+  "uploaded": "2026-10-20: all 25 via Studio Save to Roblox under RolaWorks (group 446344096); ids read from the group creations list. The four SS_Werewolf_{Mastery,Ready,Select,TopKeepers} names are masked by the Roblox text filter (\"###\") on the asset page; their ids were matched by upload order and name length and SS_Werewolf_Mastery checked with GetProductInfo (type 24, RolaWorks)."
 }

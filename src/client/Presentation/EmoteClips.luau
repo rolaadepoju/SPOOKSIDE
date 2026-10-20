@@ -28,6 +28,60 @@ local CLIPS: { [string]: Clip } = {
 		id = "rbxassetid://103637463038748",
 		seconds = 2.6,
 	},
+	werewolf_emote_coin = {
+		monster = "werewolf",
+		-- SS_Werewolf_Emote_MoonwardHowl, RolaWorks Animation uploaded 2026-10-20 (presentation_clips_upload.json)
+		id = "rbxassetid://92036252971493",
+		seconds = 3.4,
+	},
+	witch_emote_coin = {
+		monster = "witch",
+		-- SS_Witch_Emote_HatTipFlourish, RolaWorks Animation uploaded 2026-10-20 (presentation_clips_upload.json)
+		id = "rbxassetid://117279654851044",
+		seconds = 3.4,
+	},
+	ghost_emote_coin = {
+		monster = "ghost",
+		-- SS_Ghost_Emote_AlmostScaryBow, RolaWorks Animation uploaded 2026-10-20 (presentation_clips_upload.json)
+		id = "rbxassetid://129562055928662",
+		seconds = 3.53,
+	},
+	skeleton_emote_coin = {
+		monster = "skeleton",
+		-- SS_Skeleton_Emote_BoneRattleDance, RolaWorks Animation uploaded 2026-10-20 (presentation_clips_upload.json)
+		id = "rbxassetid://72208806451110",
+		seconds = 3.73,
+	},
+	mummy_emote_coin = {
+		monster = "mummy",
+		-- SS_Mummy_Emote_UnwindWave, RolaWorks Animation uploaded 2026-10-20 (presentation_clips_upload.json)
+		id = "rbxassetid://74480240531238",
+		seconds = 3.4,
+	},
+	patchwork_emote_coin = {
+		monster = "patchwork",
+		-- SS_Patchwork_Emote_ProudBow, RolaWorks Animation uploaded 2026-10-20 (presentation_clips_upload.json)
+		id = "rbxassetid://130740655709955",
+		seconds = 2.93,
+	},
+	scarecrow_emote_coin = {
+		monster = "scarecrow",
+		-- SS_Scarecrow_Emote_CrowCourtesy, RolaWorks Animation uploaded 2026-10-20 (presentation_clips_upload.json)
+		id = "rbxassetid://102245354166388",
+		seconds = 3.27,
+	},
+	gargoyle_emote_coin = {
+		monster = "gargoyle",
+		-- SS_Gargoyle_Emote_GrumpySalute, RolaWorks Animation uploaded 2026-10-20 (presentation_clips_upload.json)
+		id = "rbxassetid://118963140567179",
+		seconds = 2.6,
+	},
+	slime_emote_coin = {
+		monster = "slime",
+		-- SS_Slime_Emote_JellyWobble, RolaWorks Animation uploaded 2026-10-20 (presentation_clips_upload.json)
+		id = "rbxassetid://113314348727767",
+		seconds = 3,
+	},
 }
 
 local EmoteClips = {}

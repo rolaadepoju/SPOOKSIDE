@@ -1078,14 +1078,14 @@ return {
 		end
 	end,
 
-	["shipped pool sizes (FINISHED items only): Curio 16 / 18 with the Vampire, Parcel 21, Monster Trunk disabled for everyone"] = function()
+	["shipped pool sizes (FINISHED items only): Curio 20 / 22 with the Vampire, Parcel 21, Monster Trunk disabled for everyone"] = function()
 		local shipped = LaunchCatalog.DEFAULT
 		local four = facts(FOUR)
-		-- 8 titles + 4 badges + the four starters' Coin finish skins (uploaded 2026-10-20)
-		Expect.equal(#Crate.pools(four, shipped, CURIO), 16)
+		-- 8 titles + 4 badges + the four starters' Coin finish skins and personality emotes
+		Expect.equal(#Crate.pools(four, shipped, CURIO), 20)
 		Expect.equal(#Crate.pools(four, shipped, PARCEL), 21) -- 8 titles, 4 badges, 5 banners, 4 nameplates
 		local five = facts({ "werewolf", "witch", "ghost", "skeleton", "vampire" })
-		Expect.equal(#Crate.pools(five, shipped, CURIO), 18) -- + the finished Vampire skin and emote
+		Expect.equal(#Crate.pools(five, shipped, CURIO), 22) -- + the finished Vampire skin and emote
 		Expect.equal(#Crate.pools(five, shipped, monsterTrunk("vampire")), 2)
 		-- Every launch monster has under the minimum finished cosmetics today: the Monster Trunk is
 		-- disabled, honestly, until more art ships.

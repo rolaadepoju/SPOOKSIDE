@@ -644,7 +644,7 @@ for (const name of DENSE) {
 	const MONSTERS = {
 		vampire: {
 			templates: ["SS_Vampire_Default_FBX", "SS_Vampire_Skin_Alt_FBX", "SS_Vampire_Skin_Premium_FBX"],
-			extra: ["src/client/Presentation/EmoteClips.luau"],
+			extra: [],
 			notInProfile: ["vampire_emote_coin"],
 		},
 		mummy: { templates: ["SS_Mummy_Default_FBX"], extra: [] },
@@ -686,6 +686,26 @@ for (const name of DENSE) {
 		for (const a of manifest.animations ?? []) {
 			if ((spec.notInProfile ?? []).includes(a.key)) continue;
 			if (!used.has(String(a.id))) fail(profile, `manifest clip ${a.clip ?? a.key} (${a.id}) is missing from the profile's CLIP_IDS`);
+		}
+	}
+	// Personality emote clips (Presentation/EmoteClips): each entry's id must be RolaWorks-owned on the
+	// record of ITS monster: the Coin monster's <m>_assets.json, or (the starters, which have no asset
+	// manifest) the presentation clip upload record with that exact id.
+	{
+		const emotePath = join(root, "src/client/Presentation/EmoteClips.luau");
+		const clipsManifest = JSON.parse(readFileSync(join(root, "assets/skin_manifests/presentation_clips_upload.json"), "utf8"));
+		const uploaded = new Set(clipsManifest.clips.filter((c) => c.assetId && /RolaWorks/.test(c.uploadCreator ?? "")).map((c) => String(c.assetId)));
+		const src = readFileSync(emotePath, "utf8");
+		for (const m of src.matchAll(/\t(\w+)_emote_coin = \{[^}]*?monster = "(\w+)"[^}]*?rbxassetid:\/\/(\d+)/g)) {
+			const [, item, monster, id] = m;
+			if (item !== monster) fail(emotePath, `${item}_emote_coin is registered to ${monster}`);
+			const manifestPath = join(root, `assets/skin_manifests/${monster}_assets.json`);
+			let owned = uploaded.has(id);
+			if (!owned && existsSync(manifestPath)) {
+				const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+				owned = [...(manifest.assets ?? []), ...(manifest.animations ?? [])].some((a) => String(a.id) === id);
+			}
+			if (!owned) fail(emotePath, `asset ${id} (${monster}) is not on a RolaWorks ownership record`);
 		}
 	}
 	// Assets known to be owned by the owner's PERSONAL account, never RolaWorks: the superseded

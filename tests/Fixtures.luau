@@ -66,8 +66,8 @@ function Fixtures.result(
 	return result :: any
 end
 
--- The launch catalog as the shop specs were written against it: only the Vampire's two skins are
--- finished art (every other monster's Coin finish and premium skin back to PLANNED). The shelf,
+-- The launch catalog as the shop specs were written against it: only the Vampire's two skins and
+-- its emote are finished art (every other monster's Coin finish and premium skin back to PLANNED). The shelf,
 -- featured and navigation behaviour those specs prove does not depend on how many monsters have
 -- real skins; tests/LaunchCatalog.spec and ShopSkinsInventory.spec cover the real inventory.
 function Fixtures.vampireOnlyDefinition(): LaunchCatalog.Definition
@@ -78,6 +78,14 @@ function Fixtures.vampireOnlyDefinition(): LaunchCatalog.Definition
 		if real and real ~= "vampire" then
 			item.art = "PLANNED"
 			item.previewRef = nil
+		end
+		-- the personality emotes too (their clips were uploaded 2026-10-20): placeholders again
+		local emote = string.match(item.id, "^(%a+)_emote_coin$")
+		if emote and emote ~= "vampire" then
+			item.art = "PLANNED"
+			item.displayName = string.upper(string.sub(emote, 1, 1))
+				.. string.sub(emote, 2)
+				.. " Emote"
 		end
 	end
 	return def

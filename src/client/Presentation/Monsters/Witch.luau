@@ -19,6 +19,11 @@ local CLIPS = {
 	run = "rbxassetid://133635730011759",
 	carry = "rbxassetid://106303553708436",
 	hex = "rbxassetid://131123373436817",
+	-- RolaWorks presentation clips (assets/skin_manifests/presentation_clips_upload.json), uploaded 2026-10-20
+	select = "rbxassetid://101334359586109",
+	ready = "rbxassetid://103581766119834",
+	topKeepers = "rbxassetid://91003071232046",
+	mastery = "rbxassetid://135514592175215",
 }
 
 -- Used only if the equipped attack's catalog tunables lack a value.

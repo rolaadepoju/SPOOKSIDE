@@ -118,7 +118,8 @@ return {
 				Expect.equal(item.previewRef, SkinTemplates.templateName(item.id), item.id)
 				Expect.falsy(string.find(item.previewRef :: string, "%d%d%d%d%d"), item.id)
 				Expect.falsy(string.find(item.previewRef :: string, "rbxasset", 1, true), item.id)
-			elseif item.id == "vampire_emote_coin" then
+			elseif string.match(item.id, "^%a+_emote_coin$") then
+				-- every personality emote is an uploaded RolaWorks clip (Presentation/EmoteClips)
 				Expect.equal(item.art, "FINAL", item.id)
 				Expect.equal(item.previewRef, nil, item.id)
 			elseif LaunchCatalog.isProfileKind(item.kind) or item.kind == "stamp" then

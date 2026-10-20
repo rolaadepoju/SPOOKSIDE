@@ -18,6 +18,11 @@ local CLIPS: { [string]: string } = {
 	run = "rbxassetid://138291475238747",
 	carry = "rbxassetid://97734452909422",
 	phase = "rbxassetid://121359508122961",
+	-- RolaWorks presentation clips (assets/skin_manifests/presentation_clips_upload.json), uploaded 2026-10-20
+	select = "rbxassetid://86959170153300",
+	ready = "rbxassetid://130504278625507",
+	topKeepers = "rbxassetid://110270071999217",
+	mastery = "rbxassetid://84752156689605",
 }
 
 local DEFAULT_DURATION = 0.6 -- used only if the catalog has no DURATION for the equipped attack

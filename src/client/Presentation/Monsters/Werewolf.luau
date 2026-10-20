@@ -27,6 +27,11 @@ local CLIPS = {
 	run = "rbxassetid://101984463401076", -- v2 bounding lope
 	carry = "rbxassetid://118676114644979", -- v2 upper body only
 	pounce = "rbxassetid://133996030685822",
+	-- RolaWorks presentation clips (assets/skin_manifests/presentation_clips_upload.json), uploaded 2026-10-20
+	select = "rbxassetid://95889308019493",
+	ready = "rbxassetid://126119594932288",
+	topKeepers = "rbxassetid://89183307273633",
+	mastery = "rbxassetid://89491240210056",
 }
 
 local DEFAULT_WINDUP = 0.15 -- used only if the catalog has no WINDUP for the equipped attack

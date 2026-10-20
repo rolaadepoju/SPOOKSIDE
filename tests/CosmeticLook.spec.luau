@@ -346,8 +346,8 @@ return {
 		Expect.truthy(LaunchCatalog.has(item, "CRATE"))
 		Expect.equal(
 			(CATALOG.byId["witch_emote_coin"] :: LaunchCatalog.Item).displayName,
-			"Witch Emote",
-			"other monsters keep their placeholder"
+			"Hat-Tip Flourish",
+			"every monster has its own real personality emote (uploaded 2026-10-20)"
 		)
 		Expect.deepEqual(LaunchCatalog.validate(LaunchCatalog.seed()), {})
 	end,

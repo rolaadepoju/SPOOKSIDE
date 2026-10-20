@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Expect = require(script.Parent.Expect)
+local Fixtures = require(script.Parent.Fixtures)
 
 local CosmeticReadiness = require(Shared.Catalog.CosmeticReadiness)
 local FirstNight = require(Shared.Meta.FirstNight)
@@ -94,13 +95,14 @@ return {
 	end,
 
 	["an unfinished item is never sold for Coins"] = function()
-		local planned = CATALOG.byId["werewolf_emote_coin"] :: any
+		local catalog = Fixtures.vampireOnlySkins() -- the Werewolf emote is PLANNED there
+		local planned = catalog.byId["werewolf_emote_coin"] :: any
 		Expect.equal(planned.art, "PLANNED")
 		Expect.equal(LaunchStore.coinPrice(planned), nil)
 		local profile = ProfileSchema.default()
 		profile.Wallet.Coins = 5000
 		profile.Inventory.Monsters.werewolf = true
-		local result = LaunchStore.buyCosmetic(profile, CATALOG, "r1", "werewolf_emote_coin", 1)
+		local result = LaunchStore.buyCosmetic(profile, catalog, "r1", "werewolf_emote_coin", 1)
 		Expect.equal(result.reason, "NOT_FOR_SALE")
 		Expect.equal(profile.Wallet.Coins, 5000)
 	end,

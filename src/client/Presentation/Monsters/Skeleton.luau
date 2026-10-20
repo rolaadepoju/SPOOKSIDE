@@ -22,6 +22,11 @@ local CLIPS: { [string]: string } = {
 	run = "rbxassetid://76878438340651",
 	carry = "rbxassetid://80064033798911",
 	rattle = "rbxassetid://78034010887962",
+	-- RolaWorks presentation clips (assets/skin_manifests/presentation_clips_upload.json), uploaded 2026-10-20
+	select = "rbxassetid://91022056288684",
+	ready = "rbxassetid://76697501488643",
+	topKeepers = "rbxassetid://105773727255165",
+	mastery = "rbxassetid://110069534279260",
 }
 
 local controller = MonsterAnimBase.new({
