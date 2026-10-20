@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local PlayerRouting = require(Shared.Routing.PlayerRouting)
+local HubPointer = require(Shared.Onboarding.HubPointer)
 local TutorialFlow = require(Shared.Tutorial.TutorialFlow)
 local BadgeAwarder = require(script.Parent.Parent.BadgeAwarder)
 local BeginnerRuntime = require(script.Parent.Parent.BeginnerRuntime)
@@ -77,6 +78,35 @@ function HubHandlers.routes(): { [string]: any }
 				})
 				BadgeAwarder.notify(server.badges, userId, nil) -- Yard Graduate (and any catch-up)
 				return ErrorCodes.ok({ graduated = true })
+			end,
+		},
+		-- The Hub first-visit pointer was finished or skipped. Server-decided: it records the
+		-- current revision only for a graduated, writable profile that has not seen it, so a
+		-- stray or repeated call changes nothing (NOT_AVAILABLE_HERE, which the client ignores).
+		["hub.pointerSeen"] = {
+			bucket = "reward",
+			roles = { "Hub" },
+			handler = function(server: Server, userId: number)
+				local ctx = server.ctx
+				local profile, readOnly = ctx.profiles.get(userId)
+				if not profile then
+					return ErrorCodes.fail("PROFILE_NOT_READY")
+				end
+				if
+					not HubPointer.eligible(
+						HubPointer.factsFromProfile(profile, server.role, readOnly)
+					)
+				then
+					return ErrorCodes.fail("NOT_AVAILABLE_HERE")
+				end
+				local ok = ctx.profiles.update(userId, function(live)
+					HubPointer.markSeen(live)
+					return nil
+				end)
+				if not ok then
+					return ErrorCodes.fail("PROFILE_NOT_READY")
+				end
+				return ErrorCodes.ok({ seen = true })
 			end,
 		},
 		["tutorial.introSeen"] = {

@@ -180,7 +180,7 @@ Roblox-native hooks:
 5. Mastery candle rewards: 1/3/4/7/8 pay out (inkwork and ability VFX finished 2026-10-20); 2/5/6/9 clips authored, waiting for upload; 10 (MASTERED skin + pose) has no art.
 6. Spectator for eliminated or late public players and a Hub "watch a friend" path. (Built since: late Match-server spectators and the Hub ticket WATCH of the live Hub round; eliminated-player spectating and a Social-book Watch action remain.)
 7. Leaderboards as in-world boards (Hub should look alive); Social book only.
-8. Hub first-visit pointer after graduation (audit gap 4).
+8. Hub first-visit pointer after graduation (audit gap 4). Built: `HUB-18` (docs/ux/HUB_UX.md §6) and profile migration 8; Studio check pending.
 9. Next-map / next-mode preview on the Hub (the rotation is population-aware; the player cannot see what is next).
 10. Per-monster Capture suitability hint on Select (Vampire/Gargoyle roof access, carriers) given Capture is now live.
 11. Dashboard truth: it still says Capture off, Last Train dev; players/owners reading it get the wrong state.

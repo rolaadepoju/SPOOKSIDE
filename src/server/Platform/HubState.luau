@@ -21,6 +21,7 @@ local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local Loadout = require(Shared.Catalog.Loadout)
 local GroupRewards = require(Shared.Entitlements.GroupRewards)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
+local HubPointer = require(Shared.Onboarding.HubPointer)
 local MonsterMastery = require(Shared.Meta.MonsterMastery)
 local MonsterRoster = require(Shared.Meta.MonsterRoster)
 local Onboarding = require(Shared.Meta.Onboarding)
@@ -389,6 +390,8 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 			graduation = graduation,
 			graduationPending = graduation == "pending",
 			onboarding = Onboarding.snapshot(profile, readOnly, live),
+			-- The Hub first-visit pointer: true once, right after the graduation welcome.
+			hubPointer = HubPointer.offer(profile, server.role, readOnly),
 		},
 		currentGame = current,
 		-- THE YARD (Beginner role; docs/architecture/THE_YARD.md): the same shell in its Yard

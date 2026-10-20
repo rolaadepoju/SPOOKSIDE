@@ -52,6 +52,7 @@ local Glyphs = require(Ink.Glyphs)
 local Motion = require(Ink.Motion)
 local Hub = script.Parent:WaitForChild("Hub")
 local GateTicket = require(Hub:WaitForChild("GateTicket"))
+local HubPointer = require(Hub:WaitForChild("HubPointer"))
 local Books = require(Hub:WaitForChild("Books"))
 local ModePicker = require(Hub:WaitForChild("ModePicker"))
 local PartyInvites = require(Hub:WaitForChild("PartyInvites"))
@@ -221,6 +222,8 @@ local function refresh()
 	end
 	showCorner()
 	showTicket()
+	-- The first-visit pointer (arrival.hubPointer.show, once, after the graduation welcome).
+	HubPointer.sync(if data.arrival then data.arrival.hubPointer else nil)
 	if isYard and wakesLeft > 0 and refs.ticket and data.yard and data.yard.firstVisit then
 		-- First visit: an attention cue on PLAY (a stamp, never a flash), only while PLAY is open.
 		local ticket = refs.lastTicket
@@ -577,6 +580,26 @@ function HubScreen.start(variant: string?)
 		end,
 	})
 
+	HubPointer.init({
+		root = root,
+		target = function(id)
+			if id == "play" then
+				return refs.ticket.holder
+			elseif id == "rewards" then
+				return refs.rewardsSeal
+			end
+			local index = table.find(tabOrder :: any, id)
+			return if index then refs.tabHolders[index] else nil
+		end,
+		hubChrome = function()
+			return gui.Enabled
+		end,
+		modalOpen = Kit.modalOpen,
+		home = function()
+			return refs.ticket.button
+		end,
+	})
+
 	-- Focus contract HUB-01 (UX/SliceFocusMaps): PLAY first, tabs above it, the Settings and
 	-- Rewards seals by the corner.
 	local controls: { [string]: GuiObject? } = {
@@ -650,6 +673,37 @@ function HubScreen.start(variant: string?)
 			Kit.place(refs.tabHolders[index], rect)
 			refs.tabHolders[index].ZIndex = 0
 		end
+		-- The first-visit pointer card stands clear of all of the above.
+		local avoid: { UiLayout.Rect } =
+			{ layout.corner, layout.seal, layout.rewards, layout.ticket }
+		for _, rect in layout.tabs do
+			table.insert(avoid, { x = rect.x, y = rect.y, w = rect.w, h = rect.h + 12 })
+		end
+		table.insert(avoid, {
+			x = layout.seal.x,
+			y = layout.seal.y,
+			w = layout.rewards.x + layout.rewards.w - layout.seal.x,
+			h = layout.seal.h + 26,
+		})
+		if layout.goal.w > 0 then
+			table.insert(avoid, layout.goal)
+		end
+		if refs.socialSeal then
+			local socialRect = SocialBookView.sealRect(layout, canvas)
+			table.insert(avoid, {
+				x = socialRect.x,
+				y = socialRect.y,
+				w = socialRect.w,
+				h = socialRect.h + 26,
+			})
+		end
+		for _, name in { "thumbstick", "jump" } do
+			local blocked = (UiLayout.reserved(canvas) :: any)[name]
+			if blocked then
+				table.insert(avoid, blocked)
+			end
+		end
+		HubPointer.place(canvas, avoid)
 	end)
 
 	-- Sent back from a Match server that could not take us: say why (a stable code from the
@@ -711,6 +765,7 @@ function HubScreen.start(variant: string?)
 		end
 		bindShortcuts(visible)
 		showTicket()
+		HubPointer.update()
 	end)
 
 	task.spawn(function()
@@ -735,6 +790,7 @@ function HubScreen.start(variant: string?)
 		while gui.Parent do
 			task.wait(1)
 			if gui.Enabled then
+				HubPointer.update() -- a book, the shop or Settings opened or closed
 				local current = view()
 				if
 					current and typeof(current.endsAt) == "number"
