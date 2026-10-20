@@ -10,10 +10,11 @@
     "models":  "assets/environment/last_train/kit/\u003casset\u003e.rbxmx (extracted from ServerStorage/LastTrainKit with tools/roblox/extract-skin-templates.mjs --from ServerStorage/LastTrainKit)",
     "atlas":  {
                   "surfaceAppearance":  "LT_KitAtlas",
-                  "colorMap":  107463520040918,
-                  "roughnessMap":  132788512644552,
+                  "colorMap":  74745707597850,
+                  "roughnessMap":  90174135384996,
                   "emissiveMask":  93941735613641,
-                  "texturePack":  140437227438937,
+                  "texturePack":  null,
+                  "atlasV2":  "2026-10-20: wood_cream darkened (it clipped to white under the lantern pools); colour and roughness re-uploaded as Decals 113309859831497 / 90174135384996 (colour Image 74745707597850; the roughness upload resolved to Image 90174135384996), the old TexturePack 140437227438937 dropped from every template (maps are set directly)",
                   "decals":  "uploaded as Decals 71878731021381 / 88664686064982 / 76024531478113; the maps use their Image ids"
               },
     "meshes":  {

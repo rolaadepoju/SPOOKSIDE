@@ -49,7 +49,7 @@ SWATCHES = [
     # painted wood
     ("wood_plum", (50, 34, 62), (108, 80, 124), 0.62, None),
     ("wood_teal", (30, 56, 62), (78, 114, 114), 0.62, None),
-    ("wood_cream", (140, 124, 104), (222, 206, 176), 0.55, None),
+    ("wood_cream", (122, 106, 86), (184, 166, 136), 0.66, None),  # 2026-10-20: was (140,124,104)-(222,206,176) r0.55, which clipped to white under the lantern pools
     ("wood_dark", (38, 28, 30), (90, 68, 60), 0.68, None),
     ("wood_ochre", (88, 66, 36), (166, 130, 74), 0.66, None),
     ("wood_moss", (40, 56, 48), (98, 124, 100), 0.66, None),

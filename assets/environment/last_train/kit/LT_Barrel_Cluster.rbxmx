@@ -191,7 +191,7 @@
 								<G>1</G>
 								<B>1</B>
 							</Color3>
-							<Content name="ColorMap"><url>rbxassetid://107463520040918</url></Content>
+							<Content name="ColorMap"><url>rbxassetid://74745707597850</url></Content>
 							<Content name="EmissiveMaskContent">
 								<uri>rbxassetid://93941735613641</uri>
 							</Content>
@@ -204,9 +204,9 @@
 							<Content name="MetalnessMap"><null></null></Content>
 							<Content name="NormalMap"><null></null></Content>
 							<token name="ResampleMode">0</token>
-							<Content name="RoughnessMap"><url>rbxassetid://132788512644552</url></Content>
+							<Content name="RoughnessMap"><url>rbxassetid://90174135384996</url></Content>
 							<int name="SurfaceSlot">-1</int>
-							<Content name="TexturePack"><url>rbxassetid://140437227438937</url></Content>
+							<Content name="TexturePack"><null></null></Content>
 							<BinaryString name="AttributesSerialize"></BinaryString>
 							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 							<bool name="DefinesCapabilities">false</bool>
