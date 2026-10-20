@@ -369,6 +369,8 @@ function ShopV2.open(
 		subGroup: Frame, -- the sub-rail's holder (strip and its "more" nibs): shown with COSMETICS
 		subRail: ScrollingFrame,
 		itemsScroll: ScrollingFrame,
+		pickScroll: ScrollingFrame, -- the Monster Trunk's monster picker
+		pickChips: { [string]: Chip },
 		chips: { [string]: Chip },
 		slipTag: Frame,
 		lineWith: number, -- the slip sentence's y under the Coins line, and without one
@@ -448,13 +450,16 @@ function ShopV2.open(
 			return false
 		end
 		if ShopSceneView.crateOn(view, st) then
-			return #view.crate.directIds > 0
+			return #ShopSceneView.crateView(view, st).directIds > 0
 		end
-		return view.crate.restricted
+		return ShopSceneView.crateView(view, st).restricted
 	end
 
 	-- The row's selected tag id (the cosmetic or bundle on the stage).
 	local function selectedRowId(): string?
+		if ShopSceneView.crateOn(view, st) then
+			return ShopSceneView.crateId(view, st)
+		end
 		local entry = ShopSceneView.entry(view, st)
 		if entry then
 			return entry.id
@@ -570,6 +575,26 @@ function ShopV2.open(
 			button.NextSelectionUp = prevHit or upperHit
 			button.NextSelectionDown = if ticketOn then ticketHit else nil
 		end
+		-- The Monster Trunk's picker sits between the tags above and the crate tags below: the crate
+		-- tags go up to the chosen monster, the monster tags go up to the rail and down to the crate.
+		local pickOn = p.pickScroll.Visible
+		local pickChosen: GuiObject? = nil
+		local wantedMonster = ShopSceneView.crateMonster(view, st)
+		for id, chip in p.pickChips do
+			if id == wantedMonster then
+				pickChosen = chip.hit
+			end
+			chip.hit.NextSelectionUp = upperHit
+			chip.hit.NextSelectionDown = chosen
+			chip.hit.NextSelectionLeft = nil
+			chip.hit.NextSelectionRight = nil
+			chip.hit.Selectable = pickOn and not confirmOn
+		end
+		if pickOn and pickChosen then
+			for _, chip in p.chips do
+				chip.hit.NextSelectionUp = pickChosen
+			end
+		end
 		p.focusPrev.button.NextSelectionUp = activeHit
 		p.focusPrev.button.NextSelectionDown = chosen
 		p.focusPrev.button.NextSelectionLeft = nil
@@ -586,7 +611,12 @@ function ShopV2.open(
 		p.direct.button.NextSelectionUp = activeHit
 		p.direct.button.NextSelectionRight = if ticketOn then ticketHit else nil
 		p.direct.button.NextSelectionLeft = nil
-		p.direct.button.NextSelectionDown = nil
+		-- On the CRATES counter the button's row is above the crate tags; the picker (if shown) is
+		-- to its right.
+		p.direct.button.NextSelectionDown = if st.category == "crates" then chosen else nil
+		if st.category == "crates" and pickOn and pickChosen then
+			p.direct.button.NextSelectionRight = pickChosen
+		end
 		-- The confirm card is a modal: while it is up nothing behind it takes the selection, and
 		-- its two buttons link to each other.
 		local blocked = confirmOn
@@ -941,7 +971,7 @@ function ShopV2.open(
 		end
 		-- The CRATES counter: the Coin ticket with OPEN, or none when nothing can be opened.
 		if ShopSceneView.crateOn(view, st) then
-			local crate = ShopCrateView.ticket(view.crate, crateFlow)
+			local crate = ShopCrateView.ticket(ShopSceneView.crateView(view, st), crateFlow)
 			p.ticket.holder.Visible = crate ~= nil
 			if p.ticketHit then
 				p.ticketHit.Selectable = crate ~= nil
@@ -1079,6 +1109,11 @@ function ShopV2.open(
 		end
 		local directShown = directOn()
 		p.direct.holder.Visible = directShown
+		-- On the CRATES counter the button sits in the row above the crate tags (left of the monster
+		-- picker); on a bundle it keeps the wardrobe row's place.
+		local at = if st.category == "crates" then p.layout.crateDirect else p.layout.direct
+		p.direct.holder.Position = UDim2.fromOffset(at.x, at.y)
+		p.direct.holder.Size = UDim2.fromOffset(at.w, at.h)
 		if directShown then
 			p.direct.setText(
 				if st.category == "bundles"
@@ -1106,9 +1141,12 @@ function ShopV2.open(
 
 	-- Chooses a cosmetic on the open shelf (defined with the other choosers below).
 	local chooseItem: (id: string) -> ()
+	-- Picks the Monster Trunk's monster (defined with the other choosers below).
+	local chooseMonster: (id: string) -> ()
 
 	-- Scrolls a tag strip so a tag sits fully in view (the wardrobe row, the rails).
 	local revealedId: string? = nil
+	local pickRevealed: string? = nil -- the Monster Trunk picker's tag last scrolled into view
 	local function revealChip(scroll: ScrollingFrame, slot: GuiObject)
 		local left = slot.AbsolutePosition.X - scroll.AbsolutePosition.X + scroll.CanvasPosition.X
 		local right = left + slot.AbsoluteSize.X
@@ -1147,6 +1185,80 @@ function ShopV2.open(
 		end)
 	end
 
+	-- One paper tag in a strip (the wardrobe row, the Monster Trunk's picker): the shape, the word, the
+	-- wax dot that marks the chosen one and the hit target. `pick` runs on activation and on focus (focus is
+	-- selection: nothing is bought).
+	local function makeChip(
+		scroll: ScrollingFrame,
+		id: string,
+		label: string,
+		pick: (id: string) -> ()
+	): Chip
+		local p = paper :: Paper
+		local l = p.layout
+		local slot = Instance.new("Frame")
+		slot.Name = "Item_" .. id
+		slot.BackgroundTransparency = 1
+		slot.Size = UDim2.fromOffset(ShopSceneView.tagWidth(label, p.canvas) + 16, l.chipH)
+		slot.ZIndex = 26
+		slot.Parent = scroll
+		local tag = Shapes.new({
+			kind = "slip",
+			material = "paperRaised",
+			parent = slot,
+			size = UDim2.new(1, 0, 0, l.chipH - 8),
+			position = UDim2.new(0.5, 0, 0, 4),
+			anchor = Vector2.new(0.5, 0),
+			name = "Tag",
+			plate = "s",
+			padding = 4,
+			zIndex = 27,
+		})
+		local word = Type.label({
+			parent = tag.content,
+			text = label,
+			role = Theme.type.kicker,
+			size = p.px(if l.phone then 15 else 14),
+			color = Theme.text.onPaper,
+			align = Enum.TextXAlignment.Center,
+			box = UDim2.fromScale(1, 1),
+			name = "Word",
+			zIndex = 28,
+		})
+		-- The wax dot marks the chosen tag (TEMP until the authored tag art exists).
+		local dot = Instance.new("Frame")
+		dot.Name = "WaxDot"
+		dot.BorderSizePixel = 0
+		dot.BackgroundColor3 = Theme.palette.roseInk
+		dot.AnchorPoint = Vector2.new(0.5, 0.5)
+		dot.Position = UDim2.fromOffset(8, 6)
+		dot.Size = UDim2.fromOffset(9, 9)
+		dot.Visible = false
+		dot.ZIndex = 29
+		dot:SetAttribute("TempArt", "waxDot")
+		local dotCorner = Instance.new("UICorner")
+		dotCorner.CornerRadius = UDim.new(1, 0)
+		dotCorner.Parent = dot
+		dot.Parent = tag.holder
+		local hit = Instance.new("TextButton")
+		hit.Name = "Hit_" .. id
+		hit.Text = ""
+		hit.BackgroundTransparency = 1
+		hit.Size = UDim2.fromScale(1, 1)
+		hit.ZIndex = 30
+		hit.Parent = tag.holder
+		Focus.prepare(hit)
+		Feel.wire({ hit = hit, holder = tag.holder, shape = tag })
+		Controls.onActivated(hit, function()
+			pick(id)
+		end)
+		hit.SelectionGained:Connect(function()
+			pick(id) -- focus is selection: nothing is bought
+			revealChip(scroll, slot)
+		end)
+		return { slot = slot, shape = tag, dot = dot, hit = hit, word = word }
+	end
+
 	-- The wardrobe row: one paper tag per cosmetic on the open shelf. Tags are kept (not rebuilt) when
 	-- the catalog is read again after a buy or an equip, so a controller's focus stays where it is.
 	local function syncChips()
@@ -1165,74 +1277,13 @@ function ShopV2.open(
 				p.chips[id] = nil
 			end
 		end
-		local l = p.layout
 		local chosenId = selectedRowId()
 		for order, entry in entries do
 			local chip = p.chips[entry.id]
 			if not chip then
-				local slot = Instance.new("Frame")
-				slot.Name = "Item_" .. entry.id
-				slot.BackgroundTransparency = 1
-				slot.Size =
-					UDim2.fromOffset(ShopSceneView.tagWidth(entry.name, p.canvas) + 16, l.chipH)
-				slot.ZIndex = 26
-				slot.Parent = p.itemsScroll
-				local tag = Shapes.new({
-					kind = "slip",
-					material = "paperRaised",
-					parent = slot,
-					size = UDim2.new(1, 0, 0, l.chipH - 8),
-					position = UDim2.new(0.5, 0, 0, 4),
-					anchor = Vector2.new(0.5, 0),
-					name = "Tag",
-					plate = "s",
-					padding = 4,
-					zIndex = 27,
-				})
-				local word = Type.label({
-					parent = tag.content,
-					text = entry.name,
-					role = Theme.type.kicker,
-					size = p.px(if l.phone then 15 else 14),
-					color = Theme.text.onPaper,
-					align = Enum.TextXAlignment.Center,
-					box = UDim2.fromScale(1, 1),
-					name = "Word",
-					zIndex = 28,
-				})
-				-- The wax dot marks the chosen tag (TEMP until the authored tag art exists).
-				local dot = Instance.new("Frame")
-				dot.Name = "WaxDot"
-				dot.BorderSizePixel = 0
-				dot.BackgroundColor3 = Theme.palette.roseInk
-				dot.AnchorPoint = Vector2.new(0.5, 0.5)
-				dot.Position = UDim2.fromOffset(8, 6)
-				dot.Size = UDim2.fromOffset(9, 9)
-				dot.Visible = false
-				dot.ZIndex = 29
-				dot:SetAttribute("TempArt", "waxDot")
-				local dotCorner = Instance.new("UICorner")
-				dotCorner.CornerRadius = UDim.new(1, 0)
-				dotCorner.Parent = dot
-				dot.Parent = tag.holder
-				local hit = Instance.new("TextButton")
-				hit.Name = "Hit_" .. entry.id
-				hit.Text = ""
-				hit.BackgroundTransparency = 1
-				hit.Size = UDim2.fromScale(1, 1)
-				hit.ZIndex = 30
-				hit.Parent = tag.holder
-				Focus.prepare(hit)
-				Feel.wire({ hit = hit, holder = tag.holder, shape = tag })
-				local id = entry.id
-				Controls.onActivated(hit, function()
+				chip = makeChip(p.itemsScroll, entry.id, entry.name, function(id: string)
 					chooseItem(id)
 				end)
-				hit.SelectionGained:Connect(function()
-					chooseItem(id) -- focus is selection: nothing is bought
-					revealChip(p.itemsScroll, slot)
-				end)
-				chip = { slot = slot, shape = tag, dot = dot, hit = hit, word = word }
 				p.chips[entry.id] = chip
 			end
 			local active = chosenId ~= nil and chosenId == entry.id
@@ -1257,6 +1308,59 @@ function ShopV2.open(
 		end
 	end
 
+	-- The Monster Trunk's picker: one tag per OWNED monster, "Vampire · 3 left" or the honest reason it
+	-- cannot be opened ("Ghost · all owned", "Witch · too few left"). Shown only with the Monster Trunk
+	-- on the counter; a tag that cannot be opened reads quieter but stays choosable (the slip says why).
+	local function syncPicker()
+		local p = paper
+		if not p then
+			return
+		end
+		local choices = ShopSceneView.monsterChoices(view, st)
+		local wanted: { [string]: boolean } = {}
+		for _, choice in choices do
+			wanted[choice.id] = true
+		end
+		for id, chip in p.pickChips do
+			if not wanted[id] then
+				chip.slot:Destroy()
+				p.pickChips[id] = nil
+			end
+		end
+		local chosen = ShopSceneView.crateMonster(view, st)
+		for order, choice in choices do
+			local chip = p.pickChips[choice.id]
+			if not chip then
+				chip = makeChip(p.pickScroll, choice.id, choice.label, function(id: string)
+					chooseMonster(id)
+				end)
+				p.pickChips[choice.id] = chip
+			end
+			-- The label follows the catalog (a buy elsewhere changes the count).
+			if chip.word.Text ~= choice.label then
+				chip.word.Text = choice.label
+				chip.slot.Size = UDim2.fromOffset(
+					ShopSceneView.tagWidth(choice.label, p.canvas) + 16,
+					p.layout.chipH
+				)
+			end
+			local active = chosen ~= nil and chosen == choice.id
+			chip.slot.LayoutOrder = order
+			chip.shape.setMaterial(if active then "candle" else "paperRaised")
+			chip.dot.Visible = active
+			chip.hit.Selectable = true
+			chip.word.TextColor3 = if choice.canOpen
+				then Theme.text.onPaper
+				else Theme.text.onPaperSecondary
+		end
+		p.pickScroll.Visible = #choices > 0
+		local activeChip = if chosen then p.pickChips[chosen] else nil
+		if activeChip and chosen and chosen ~= pickRevealed then
+			pickRevealed = chosen
+			revealWhenLaidOut(p.pickScroll, activeChip.slot)
+		end
+	end
+
 	-- The odds slip (CRATES): the summary sentences on top, every item's own percentage in a list
 	-- that scrolls. Rows are redrawn only when the catalog changed them.
 	local function oddsTexts()
@@ -1269,7 +1373,7 @@ function ShopV2.open(
 		if not on then
 			return
 		end
-		local slip = ShopCrateView.oddsSlip(view.crate)
+		local slip = ShopCrateView.oddsSlip(ShopSceneView.crateView(view, st))
 		p.oddsSummary.Text = table.concat(slip.lines, "\n")
 		-- The summary's height from its text (a wrapped line may take two), so the list starts under it.
 		local size = p.oddsLineSize
@@ -1291,7 +1395,16 @@ function ShopV2.open(
 		p.odds.holder.Size = UDim2.fromOffset(l.w, math.min(l.h, wanted))
 		local parts: { string } = {}
 		for _, row in slip.rows do
-			table.insert(parts, row.id .. ":" .. tostring(row.bps) .. ":" .. row.name)
+			table.insert(
+				parts,
+				row.id
+					.. ":"
+					.. tostring(row.bps)
+					.. ":"
+					.. row.name
+					.. ":"
+					.. (row.kindLabel or "")
+			)
 		end
 		local sig = table.concat(parts, "|")
 		if sig == oddsSig then
@@ -1315,7 +1428,7 @@ function ShopV2.open(
 			line.Parent = p.oddsScroll
 			Type.label({
 				parent = line,
-				text = row.name,
+				text = if row.kindLabel then row.kindLabel .. " · " .. row.name else row.name,
 				role = Theme.type.body,
 				size = size,
 				color = Theme.text.onPaper,
@@ -1367,14 +1480,14 @@ function ShopV2.open(
 				p.confirmBack.setText(confirm.back)
 			end
 		else
-			local ticket = ShopCrateView.ticket(view.crate, crateFlow)
+			local ticket = ShopCrateView.ticket(ShopSceneView.crateView(view, st), crateFlow)
 			if
 				confirmOn and not (ShopSceneView.crateOn(view, st) and ticket and ticket.enabled)
 			then
 				confirmOn = false
 			end
 			if confirmOn then
-				local confirm = ShopCrateView.confirm(view.crate)
+				local confirm = ShopCrateView.confirm(ShopSceneView.crateView(view, st))
 				p.confirmTitle.Text = confirm.title
 				p.confirmPrice.Text = confirm.priceText
 				p.confirmBody.Text = table.concat(confirm.lines, "\n")
@@ -1423,6 +1536,7 @@ function ShopV2.open(
 
 	local function render()
 		syncChips()
+		syncPicker()
 		showcaseTexts()
 		passShelfTexts()
 		previewTexts()
@@ -1558,6 +1672,20 @@ function ShopV2.open(
 		render()
 		swapSlip()
 		show(true)
+	end
+
+	-- The Monster Trunk's monster: the slip, the odds, the ticket and the confirm card follow it. A
+	-- different monster is a different pool, so a pending request id (a retry after an unconfirmed
+	-- save) is never reused for it (the id is kept per crate and monster).
+	chooseMonster = function(id: string)
+		local next = ShopSceneView.selectMonster(view, st, id)
+		if next == st then
+			return
+		end
+		st = next
+		AudioPlayer.play("UI_Press_Secondary")
+		render()
+		swapSlip()
 	end
 
 	-- The receipt: a small slip drops, PAID is stamped on it, then it lifts away.
@@ -2092,7 +2220,7 @@ function ShopV2.open(
 			if not ShopSceneView.crateOn(view, st) then
 				return
 			end
-			local ticket = ShopCrateView.ticket(view.crate, crateFlow)
+			local ticket = ShopCrateView.ticket(ShopSceneView.crateView(view, st), crateFlow)
 			if not (ticket and ticket.enabled) then
 				return
 			end
@@ -2233,7 +2361,7 @@ function ShopV2.open(
 		if not ShopSceneView.crateOn(view, st) or crateFlow.phase == "working" then
 			return
 		end
-		local ticket = ShopCrateView.ticket(view.crate, crateFlow)
+		local ticket = ShopCrateView.ticket(ShopSceneView.crateView(view, st), crateFlow)
 		if confirmOn then
 			confirmOn = false
 			dismissConfirmCard()
@@ -2243,19 +2371,23 @@ function ShopV2.open(
 			return
 		end
 		-- What the odds slip printed: the reveal repeats it afterwards.
-		local shown = view.crate
+		local shown = ShopSceneView.crateView(view, st)
 		crateFlow = ShopCrateView.working()
 		render()
 		task.spawn(function()
 			-- A retry after an unconfirmed save replays its own id; anything else is a fresh opening.
 			local fresh = "shop-" .. (string.gsub(HttpService:GenerateGUID(false), "-", ""))
-			local requestId = ShopCrateView.requestFor(cratePending, fresh)
-			cratePending = { itemId = ShopCrateView.PENDING_KEY, requestId = requestId }
-			-- The odds the slip showed (items and basis points): the server refuses, nothing
-			-- charged, if anything in them moved.
+			-- The pending id is per crate (and monster): a retry never reuses another crate's id.
+			local requestId = ShopCrateView.requestFor(cratePending, fresh, shown)
+			cratePending = { itemId = ShopCrateView.pendingKey(shown), requestId = requestId }
+			local which = ShopCrateView.request(shown)
+			-- The odds the slip showed (items and basis points, naming the crate and the monster):
+			-- the server refuses, nothing charged, if anything in them moved.
 			local result = Session.request("store.openCrate", {
 				requestId = requestId,
 				oddsSnapshot = shown.snapshot,
+				crateType = which.crateType,
+				monsterId = which.monsterId,
 			})
 			if not alive then
 				return
@@ -2292,6 +2424,13 @@ function ShopV2.open(
 				return
 			end
 			render()
+			-- The crate the server opened (its answer names it; a replay of a receipt from before the
+			-- lineup has none and keeps the one the player chose). The reveal derives the item's own
+			-- presentation (a monster in its skin or idle, or the real identity treatment) from the
+			-- catalog row.
+			local crateType: string = if typeof(answer.crateType) == "string"
+				then answer.crateType
+				else shown.crateType
 			CrateReveal.play(holder, {
 				itemId = itemId,
 				item = row,
@@ -2303,14 +2442,8 @@ function ShopV2.open(
 				},
 				replay = answer.replay == true,
 				monsterId = shown.wornMonster,
+				crateType = crateType,
 			}, {
-				-- The real cosmetic rises (skin / emote); nil keeps the paper card.
-				itemPreview = CrateItemPreview.builder({
-					itemId = itemId,
-					kind = if row then row.kind else nil,
-					monsterId = (if row then row.monsterId else nil) or shown.wornMonster,
-					reduced = Kit.reducedMotion(),
-				}),
 				onClosed = function()
 					afterReveal(true)
 				end,
@@ -2331,6 +2464,7 @@ function ShopV2.open(
 		-- The wardrobe strip and the identity preview are rebuilt with the layer: reveal the chosen
 		-- tag again and redraw the preview.
 		revealedId = nil
+		pickRevealed = nil
 		identitySig = nil
 		local l = ShopSceneView.layout(c, view, frame)
 		if scene then
@@ -2747,7 +2881,7 @@ function ShopV2.open(
 			shape = ticket,
 			enabled = function()
 				if ShopSceneView.crateOn(view, st) then
-					local crate = ShopCrateView.ticket(view.crate, crateFlow)
+					local crate = ShopCrateView.ticket(ShopSceneView.crateView(view, st), crateFlow)
 					return crate ~= nil and crate.enabled
 				end
 				local entry = ShopSceneView.entry(view, st)
@@ -2782,7 +2916,7 @@ function ShopV2.open(
 			end
 			if ShopSceneView.crateOn(view, st) then
 				-- OPEN: the paper confirm card comes up first; nothing is sent from here.
-				local crate = ShopCrateView.ticket(view.crate, crateFlow)
+				local crate = ShopCrateView.ticket(ShopSceneView.crateView(view, st), crateFlow)
 				if crate and crate.enabled then
 					Motion.stamp(sealShape.holder, 0) -- STAMP_HIT on press
 				end
@@ -2914,6 +3048,25 @@ function ShopV2.open(
 		place(itemsScroll, l.wardrobe)
 		itemsScroll.Parent = layer
 		Pieces.list(itemsScroll, 8, true, Enum.HorizontalAlignment.Center).VerticalAlignment =
+			Enum.VerticalAlignment.Center
+
+		-- The Monster Trunk's monster picker: one tag per owned monster, in the row above the crate
+		-- tags (right of "SHOP THE SHELVES"); drawn by `syncPicker`.
+		local pickScroll = Instance.new("ScrollingFrame")
+		pickScroll.Name = "MonsterPicker"
+		pickScroll.BackgroundTransparency = 1
+		pickScroll.BorderSizePixel = 0
+		pickScroll.CanvasSize = UDim2.new()
+		pickScroll.AutomaticCanvasSize = Enum.AutomaticSize.X
+		pickScroll.ScrollingDirection = Enum.ScrollingDirection.X
+		pickScroll.ScrollBarThickness = 0
+		pickScroll.Selectable = false
+		pickScroll.ClipsDescendants = true
+		pickScroll.Visible = false
+		pickScroll.ZIndex = 26
+		place(pickScroll, l.picker)
+		pickScroll.Parent = layer
+		Pieces.list(pickScroll, 8, true, Enum.HorizontalAlignment.Left).VerticalAlignment =
 			Enum.VerticalAlignment.Center
 
 		-- The coming-soon / counter-shut sign (a paper sign, never a debug label).
@@ -3309,6 +3462,8 @@ function ShopV2.open(
 			subRail = subRail,
 			itemsScroll = itemsScroll,
 			chips = {},
+			pickScroll = pickScroll,
+			pickChips = {},
 			slipTag = slipTag,
 			lineWith = lineWith,
 			lineWithout = coinsY,

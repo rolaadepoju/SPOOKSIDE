@@ -43,6 +43,7 @@ type Profile = ProfileSchema.Profile
 --   NOTHING_TO_ROLL      a crate with every eligible item already owned (nothing is charged)
 --   ODDS_CHANGED         the pool the player was shown is not the pool the roll would use now
 --                        (an item was bought or granted since): nothing is charged, odds re-shown
+--   CRATE_UNAVAILABLE    a Monster Trunk below its minimum pool (nothing is charged)
 --   INVALID              a malformed value
 export type Reason =
 	"NOT_FOR_SALE"
@@ -60,6 +61,7 @@ export type Reason =
 	| "REQUEST_REUSED"
 	| "NOTHING_TO_ROLL"
 	| "ODDS_CHANGED"
+	| "CRATE_UNAVAILABLE"
 	| "INVALID"
 
 export type Result = {
@@ -68,6 +70,7 @@ export type Result = {
 	replay: boolean?, -- true when this request was already applied
 	kind: string?,
 	ref: string?, -- what was bought or equipped
+	crateType: string?, -- a crate opening: which crate of the lineup
 	spent: number?,
 	balance: number?, -- Coins after
 	granted: { string }?, -- cosmetic ids granted by a Mastery claim
@@ -441,27 +444,41 @@ end
 
 -- ---- crate ------------------------------------------------------------------------------------
 
--- Opens one crate for 300 Coins. The CALLER has already checked the paid-random policy (a
--- restricted player never reaches this). Order of refusals, all BEFORE anything is charged:
--- malformed id, replay, nothing left to roll, the odds the player saw are stale (`expectedSnapshot`,
--- the Crate.odds snapshot the odds slip showed; a different one is refused, so an equal-size pool
--- with different items is caught too; nil skips the check here, and the server handler refuses a
--- missing one before calling), not enough Coins. Then, in one mutation:
--- roll, debit, grant, receipt and history. The same request id replays the original result.
+-- Opens one crate of the lineup (Meta/Crate): `selection` names the crate type and, for the Monster
+-- Trunk, the owned monster it is aimed at (nil: the Curio Trunk). The CALLER has already checked the
+-- paid-random policy (a restricted player never reaches this). Order of refusals, all BEFORE
+-- anything is charged: malformed id or an unknown crate type (INVALID), replay, a crate not for sale
+-- (retired Wardrobe Trunk, Seasonal Parcel: NOT_FOR_SALE), a Monster Trunk with no monster (INVALID)
+-- or an unowned one (MONSTER_NOT_OWNED), nothing left to roll (NOTHING_TO_ROLL), a Monster Trunk
+-- below its minimum pool (CRATE_UNAVAILABLE), the odds the player saw are stale (`expectedSnapshot`,
+-- the Crate.odds snapshot the odds slip showed; it names the crate type and monster, so a slip of
+-- another crate is caught too, and so is an equal-size pool with different items; nil skips the
+-- check here, and the server handler refuses a missing one before calling), not enough Coins. Then,
+-- in one mutation: roll, debit, grant, receipt and history. The same request id replays the
+-- original result; the receipt remembers the crate type, so one id can never be replayed or reused
+-- for a different crate.
 function LaunchStore.openCrate(
 	profile: Profile,
 	catalog: LaunchCatalog.Catalog,
 	requestId: string,
 	rng: Crate.Rng,
 	now: number,
-	expectedSnapshot: string?
+	expectedSnapshot: string?,
+	selection: Crate.Selection?
 ): Result
 	if not LaunchStore.validRequestId(requestId) then
 		return fail("INVALID")
 	end
+	local pick: Crate.Selection = selection or { crateType = "curio" }
+	local def = Crate.get(pick.crateType)
+	if def == nil then
+		return fail("INVALID")
+	end
 	local receipt = profile.Store.Receipts[LaunchStore.requestKey(requestId)]
 	if receipt then
-		if receipt.Kind ~= "crate" then
+		-- "crate:<type>" receipts name their crate; a bare "crate" is the pre-lineup single trunk.
+		local kind = receipt.Kind
+		if kind ~= "crate" and kind ~= "crate:" .. pick.crateType then
 			return fail("REQUEST_REUSED")
 		end
 		return {
@@ -469,23 +486,38 @@ function LaunchStore.openCrate(
 			replay = true,
 			kind = "crate",
 			ref = receipt.Ref,
+			crateType = if kind == "crate" then nil else pick.crateType,
 			balance = profile.Wallet.Coins,
 		}
 	end
 	local facts = Crate.factsFrom(profile)
-	if not Crate.canOpen(facts, catalog) then
+	local avail = Crate.availability(facts, catalog, pick)
+	if not avail.available then
+		local reason = avail.reason
+		if reason == "RETIRED" or reason == "COMING_SOON" then
+			return fail("NOT_FOR_SALE")
+		elseif reason == "NEEDS_MONSTER" then
+			return fail("INVALID")
+		elseif reason == "MONSTER_NOT_OWNED" then
+			return fail("MONSTER_NOT_OWNED")
+		elseif reason == "POOL_TOO_SMALL" then
+			return fail("CRATE_UNAVAILABLE")
+		end
 		return { ok = false, reason = "NOTHING_TO_ROLL" }
 	end
-	-- The roll must use exactly the odds the player was shown: the same items at the same basis
+	-- The roll must use exactly the odds the player was shown: the same crate, items and basis
 	-- points under the same manifest. Anything else is refused uncharged.
-	if expectedSnapshot ~= nil and Crate.odds(facts, catalog).snapshot ~= expectedSnapshot then
+	if
+		expectedSnapshot ~= nil
+		and Crate.odds(facts, catalog, pick).snapshot ~= expectedSnapshot
+	then
 		return fail("ODDS_CHANGED")
 	end
-	local price = Crate.PRICE_COINS
+	local price = def.priceCoins
 	if profile.Wallet.Coins < price then
 		return fail("INSUFFICIENT_COINS")
 	end
-	local itemId = Crate.roll(facts, catalog, rng)
+	local itemId = Crate.roll(facts, catalog, rng, pick)
 	if not itemId then
 		return { ok = false, reason = "NOTHING_TO_ROLL" }
 	end
@@ -510,12 +542,19 @@ function LaunchStore.openCrate(
 	while #history.Recent > LaunchStore.MAX_RECENT_CRATE do
 		table.remove(history.Recent, 1)
 	end
-	LaunchStore.recordReceipt(profile, LaunchStore.requestKey(requestId), "crate", itemId, now)
+	LaunchStore.recordReceipt(
+		profile,
+		LaunchStore.requestKey(requestId),
+		"crate:" .. pick.crateType,
+		itemId,
+		now
+	)
 	return {
 		ok = true,
 		replay = false,
 		kind = "crate",
 		ref = itemId,
+		crateType = pick.crateType,
 		spent = price,
 		balance = profile.Wallet.Coins,
 	}

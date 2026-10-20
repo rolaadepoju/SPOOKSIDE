@@ -32,7 +32,14 @@ local SettlementRelay = require(Server.Profile.SettlementRelay)
 -- The odds snapshot the shop would show right now (the server refuses OPEN without it).
 local function crateOdds(hub: any, userId: number?): string?
 	local answer = hub.request(userId or 1, "store.catalog", {})
-	local odds = answer.ok and answer.data.crate and answer.data.crate.odds
+	local odds = nil
+	if answer.ok then
+		for _, block in answer.data.crates.lineup do
+			if block.id == "curio" then
+				odds = block.odds
+			end
+		end
+	end
 	return if odds then odds.snapshot else nil
 end
 
@@ -316,7 +323,7 @@ return {
 		local first = hub.request(
 			1,
 			"store.openCrate",
-			{ requestId = "c-save-1", oddsSnapshot = crateOdds(hub) }
+			{ requestId = "c-save-1", oddsSnapshot = crateOdds(hub), crateType = "curio" }
 		)
 		Expect.falsy(first.ok, "not acknowledged before the save")
 		local owned, coins = cosmeticCount(profile), profile.Wallet.Coins
@@ -324,7 +331,7 @@ return {
 		local retry = hub.request(
 			1,
 			"store.openCrate",
-			{ requestId = "c-save-1", oddsSnapshot = crateOdds(hub) }
+			{ requestId = "c-save-1", oddsSnapshot = crateOdds(hub), crateType = "curio" }
 		)
 		Expect.truthy(retry.ok, tostring(retry.code))
 		Expect.equal(retry.data.replay, true, "the same request is a replay, not a second roll")
@@ -340,7 +347,7 @@ return {
 			hub.request(
 				1,
 				"store.openCrate",
-				{ requestId = "c-old-1", oddsSnapshot = crateOdds(hub) }
+				{ requestId = "c-old-1", oddsSnapshot = crateOdds(hub), crateType = "curio" }
 			).ok
 		)
 		local coins, owned = profile.Wallet.Coins, cosmeticCount(profile)
@@ -361,7 +368,7 @@ return {
 		local again = hub.request(
 			1,
 			"store.openCrate",
-			{ requestId = "c-old-1", oddsSnapshot = crateOdds(hub) }
+			{ requestId = "c-old-1", oddsSnapshot = crateOdds(hub), crateType = "curio" }
 		)
 		Expect.falsy(again.ok, "the ledger key still refuses it")
 		Expect.equal(profile.Wallet.Coins, coins, "nothing charged")

@@ -149,13 +149,22 @@ export type View = {
 	featuredPick: FeaturedPick?, -- today's FEATURED pick (nil: the static choice)
 	balance: number?,
 	cosmetics: ShopCosmeticsView.View, -- the SKINS and EMOTES shelves (empty until the catalog is read)
-	crate: ShopCrateView.View, -- the CRATES counter (absent until the catalog reports the crate)
+	-- The CRATES counter: the whole lineup (absent until the catalog reports it). The crate on the
+	-- counter is `ShopSceneView.crateView(view, st)`.
+	crates: ShopCrateView.Lineup,
 	bundles: ShopBundleView.View, -- the BUNDLES shelf (empty until the catalog lists bundles)
 	passShelf: ShopPassShelfView.View, -- the PATRON shelf (the Game Passes; empty until the server's passes arrive)
 }
 
 -- `cosmetic` remembers the last COSMETICS sub-shelf, so the COSMETICS tag returns to it.
-export type State = { category: CategoryId, pack: string, item: string?, cosmetic: CategoryId? }
+-- `item` is also the crate on the CRATES counter; `monster` the Monster Trunk's chosen monster.
+export type State = {
+	category: CategoryId,
+	pack: string,
+	item: string?,
+	cosmetic: CategoryId?,
+	monster: string?,
+}
 
 -- The monster the player leads with (the saved loadout): the caller's fresher `options.worn`, else
 -- the Hub view's locker. nil when neither names one.
@@ -231,7 +240,7 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 	})
 	local tiles = CoinShopView.tiles(packs)
 	local featuredPick = pickFeatured(cosmetics, coins, tiles, if options then options.day else nil)
-	local crate = ShopCrateView.build(if options then options.catalog else nil)
+	local crates = ShopCrateView.lineup(if options then options.catalog else nil)
 	local bundles = ShopBundleView.build(if options then options.catalog else nil)
 	local passShelf = ShopPassShelfView.build(state)
 	local catalogRead = options ~= nil and typeof(options.catalog) == "table"
@@ -248,10 +257,10 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 				category.signLine = "Come back when the counter opens."
 			end
 		elseif entry.id == "crates" then
-			if crate.live then
-				-- The catalog reports the crate and there is something to show: the counter.
+			if crates.live then
+				-- The catalog reports the lineup: the counter (a crate that cannot be opened says why).
 				category.state = "live"
-			elseif crate.restricted then
+			elseif crates.restricted then
 				-- Paid-random policy: no crate, no odds; everything in it is bought directly.
 				category.state = "closed"
 				category.signTitle = ShopCrateView.RESTRICTED_TITLE
@@ -288,7 +297,7 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 		featuredPick = featuredPick,
 		balance = coins.balance,
 		cosmetics = cosmetics,
-		crate = crate,
+		crates = crates,
 		bundles = bundles,
 		passShelf = passShelf,
 	}
@@ -370,7 +379,13 @@ function ShopSceneView.selectCategory(view: View, st: State, id: CategoryId): St
 		return st
 	end
 	local cosmetic: CategoryId? = if COSMETIC_LEAVES[id] then id else st.cosmetic
-	return { category = id, pack = st.pack, item = st.item, cosmetic = cosmetic }
+	return {
+		category = id,
+		pack = st.pack,
+		item = st.item,
+		cosmetic = cosmetic,
+		monster = st.monster,
+	}
 end
 
 -- A new state for a TOP-rail tag: a plain shelf selects itself; COSMETICS opens the sub-shelf the
@@ -415,7 +430,13 @@ function ShopSceneView.selectPack(view: View, st: State, packId: string): State
 	if st.pack == packId or not ShopSceneView.sellable(view, packId) then
 		return st
 	end
-	return { category = st.category, pack = packId, item = st.item, cosmetic = st.cosmetic }
+	return {
+		category = st.category,
+		pack = packId,
+		item = st.item,
+		cosmetic = st.cosmetic,
+		monster = st.monster,
+	}
 end
 
 -- The cosmetic shelf a category shows (SKINS, EMOTES), or nil.
@@ -444,6 +465,24 @@ end
 
 function ShopSceneView.selectItem(view: View, st: State, itemId: string): State
 	local shelf: ShopCosmeticsView.Shelf? = ShopSceneView.shelf(view, st.category)
+	if ShopSceneView.crateOn(view, st) then
+		-- The CRATES counter: the item is the crate. Choosing the Monster Trunk keeps the monster
+		-- already picked when it is still on offer, else preselects the first usable one.
+		if st.item == itemId or not ShopSceneView.hasCrate(view, itemId) then
+			return st
+		end
+		local monster: string? = st.monster
+		if not ShopSceneView.hasMonsterChoice(view, itemId, monster) then
+			monster = ShopCrateView.defaultMonster(view.crates, itemId)
+		end
+		return {
+			category = st.category,
+			pack = st.pack,
+			item = itemId,
+			cosmetic = st.cosmetic,
+			monster = monster,
+		}
+	end
 	if st.item == itemId then
 		return st
 	end
@@ -452,13 +491,25 @@ function ShopSceneView.selectItem(view: View, st: State, itemId: string): State
 			ShopSceneView.bundlesOn(view, st)
 			and ShopBundleView.find(view.bundles, itemId) ~= nil
 		then
-			return { category = st.category, pack = st.pack, item = itemId, cosmetic = st.cosmetic }
+			return {
+				category = st.category,
+				pack = st.pack,
+				item = itemId,
+				cosmetic = st.cosmetic,
+				monster = st.monster,
+			}
 		end
 		return st
 	end
 	for _, entry in view.cosmetics[shelf] do
 		if entry.id == itemId then
-			return { category = st.category, pack = st.pack, item = itemId, cosmetic = st.cosmetic }
+			return {
+				category = st.category,
+				pack = st.pack,
+				item = itemId,
+				cosmetic = st.cosmetic,
+				monster = st.monster,
+			}
 		end
 	end
 	return st
@@ -490,6 +541,13 @@ export type Row = { id: string, name: string, quiet: boolean }
 -- BUNDLES). `quiet` tags read dimmer (nothing to buy or wear yet).
 function ShopSceneView.rows(view: View, st: State): { Row }
 	local out: { Row } = {}
+	if ShopSceneView.crateOn(view, st) then
+		-- The CRATES counter: one tag per crate of the lineup (the unsold one reads quieter).
+		for _, product in view.crates.products do
+			table.insert(out, { id = product.id, name = product.tag, quiet = product.soon })
+		end
+		return out
+	end
 	if ShopSceneView.bundlesOn(view, st) then
 		for _, bundle in view.bundles.bundles do
 			table.insert(out, { id = bundle.id, name = bundle.name, quiet = bundle.owned })
@@ -509,17 +567,106 @@ function ShopSceneView.rows(view: View, st: State): { Row }
 	return out
 end
 
--- True when the open category is the live CRATES counter (the wardrobe trunk's slip, odds and
--- ticket; the trunk itself is the reveal's own scene, not the shop's).
+-- True when the open category is the live CRATES counter (the lineup: the open crate's model on the
+-- stage, its slip, odds and ticket).
 function ShopSceneView.crateOn(view: View, st: State): boolean
 	local category = ShopSceneView.category(view, "crates")
 	return st.category == "crates" and category ~= nil and category.state == "live"
 end
 
+-- Whether the lineup has a crate `id`.
+function ShopSceneView.hasCrate(view: View, id: string): boolean
+	for _, product in view.crates.products do
+		if product.id == id then
+			return true
+		end
+	end
+	return false
+end
+
+-- Whether `monsterId` is one of the Monster Trunk's (owned) monsters for crate `crateId`.
+function ShopSceneView.hasMonsterChoice(view: View, crateId: string, monsterId: string?): boolean
+	if monsterId == nil then
+		return false
+	end
+	for _, product in view.crates.products do
+		if product.id == crateId then
+			for _, choice in product.monsters do
+				if choice.id == monsterId then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
+
+-- The crate on the counter: the chosen one (`st.item`), else the Curio Trunk, else the first.
+function ShopSceneView.crateId(view: View, st: State): string
+	if st.item ~= nil and ShopSceneView.hasCrate(view, st.item) then
+		return st.item
+	end
+	if ShopSceneView.hasCrate(view, ShopCrateView.DEFAULT_CRATE) then
+		return ShopCrateView.DEFAULT_CRATE
+	end
+	local first = view.crates.products[1]
+	return if first then first.id else ShopCrateView.DEFAULT_CRATE
+end
+
+-- The Monster Trunk's monster on the counter: the one picked, else the first usable (so the trunk
+-- never opens on "pick a monster" when a monster could be chosen for the player).
+function ShopSceneView.crateMonster(view: View, st: State): string?
+	local id = ShopSceneView.crateId(view, st)
+	if ShopSceneView.hasMonsterChoice(view, id, st.monster) then
+		return st.monster
+	end
+	return ShopCrateView.defaultMonster(view.crates, id)
+end
+
+-- The selected crate's view (price, pool, odds, ticket, reason): the one the slip, the odds slip,
+-- the ticket and OPEN all read.
+function ShopSceneView.crateView(view: View, st: State): ShopCrateView.View
+	local id = ShopSceneView.crateId(view, st)
+	return ShopCrateView.pick(view.crates, id, ShopSceneView.crateMonster(view, st))
+end
+
+-- The Monster Trunk's monster picker: its owned monsters, when the Monster Trunk is open on the
+-- counter (empty otherwise).
+function ShopSceneView.monsterChoices(view: View, st: State): { ShopCrateView.Choice }
+	if not ShopSceneView.crateOn(view, st) then
+		return {}
+	end
+	local id = ShopSceneView.crateId(view, st)
+	for _, product in view.crates.products do
+		if product.id == id and product.targeted then
+			return product.monsters
+		end
+	end
+	return {}
+end
+
+-- A new state with the Monster Trunk's monster picked (the same state when it is not on offer).
+function ShopSceneView.selectMonster(view: View, st: State, monsterId: string): State
+	local id = ShopSceneView.crateId(view, st)
+	if st.monster == monsterId and st.item == id then
+		return st
+	end
+	if not ShopSceneView.hasMonsterChoice(view, id, monsterId) then
+		return st
+	end
+	return {
+		category = st.category,
+		pack = st.pack,
+		item = id,
+		cosmetic = st.cosmetic,
+		monster = monsterId,
+	}
+end
+
 -- What the 3D scene shows ---------------------------------------------------------------------------
 
 export type Hero = {
-	kind: "pack" | "figure" | "none",
+	kind: "pack" | "figure" | "crate" | "none",
 	packId: string?,
 	framing: "stage" | "pack",
 	tray: boolean, -- the five-pack tray is part of the picture
@@ -531,6 +678,8 @@ export type Hero = {
 	-- An identity item (title, nameplate, banner, badge) under preview: no figure stands on the
 	-- stage (kind "none"); the paper layer draws its plate (ShopV2's identity preview).
 	identityItem: string?,
+	-- "crate": a crate of the lineup stands on the stage (its imported Model, Presentation/Crate/CrateTempKit).
+	crateType: string?,
 }
 
 -- The stage for a chosen cosmetic: a monster in its skin / emote, or (an identity item) an empty
@@ -584,6 +733,15 @@ function ShopSceneView.hero(view: View, st: State): Hero
 			framing = "pack",
 			tray = true,
 			hidden = ShopSceneView.hiddenPacks(view),
+		}
+	end
+	if category.id == "crates" and ShopSceneView.crateOn(view, st) then
+		-- The CRATES counter: the open crate's own model stands on the stage.
+		return {
+			kind = "crate",
+			framing = "stage",
+			tray = false,
+			crateType = ShopSceneView.crateId(view, st),
 		}
 	end
 	local entry = ShopSceneView.entry(view, st)
@@ -649,8 +807,8 @@ function ShopSceneView.slip(
 		}
 	end
 	if ShopSceneView.crateOn(view, st) then
-		local crate = ShopCrateView.slip(view.crate)
-		return { kicker = crate.kicker, name = crate.name, line = crate.line }
+		local crate = ShopCrateView.slip(ShopSceneView.crateView(view, st))
+		return { kicker = crate.kicker, name = crate.name, line = crate.line, stamp = crate.stamp }
 	end
 	local bundle = ShopSceneView.bundle(view, st)
 	if bundle then
@@ -720,13 +878,13 @@ function ShopSceneView.directState(view: View, st: State): State?
 	if st.category == "bundles" then
 		return ShopSceneView.piecesState(view, st)
 	end
-	for _, id in view.crate.directIds do
+	for _, id in ShopSceneView.crateView(view, st).directIds do
 		local state = ShopSceneView.focusState(view, st, id)
 		if state then
 			return state
 		end
 	end
-	if view.crate.restricted then
+	if view.crates.restricted then
 		local first = ShopSceneView.subRail(view)[1]
 		if first then
 			return ShopSceneView.selectCategory(view, st, first.id)
@@ -853,6 +1011,10 @@ export type Layout = {
 	subRailMore: boolean,
 	-- "SHOP THE SHELVES" on the CRATES counter / restricted sign: the wardrobe row's place.
 	direct: UiLayout.Rect,
+	-- The CRATES counter: "SHOP THE SHELVES" and the Monster Trunk monster picker share the row above
+	-- the crate tags (the wardrobe row).
+	crateDirect: UiLayout.Rect,
+	picker: UiLayout.Rect,
 	close: UiLayout.Rect,
 	balance: UiLayout.Rect,
 	slip: UiLayout.Rect,
@@ -1073,12 +1235,20 @@ function ShopSceneView.layout(c: UiLayout.Canvas, view: View, kit: KitFrame?): L
 	local showcase = rect(mx, showTop, showW, math.max(focus.y - math.floor(gap / 2) - showTop, 60))
 	local directW = math.min(320, wardrobe.w)
 	local direct = rect(mx, wardrobe.y, directW, chipH)
+	-- The CRATES counter: the crate tags take the wardrobe row; one row above holds "SHOP THE
+	-- SHELVES" (left) and the Monster Trunk's monster picker (right of it).
+	local crateRowY = wardrobe.y - 6 - chipH
+	local crateDirectW = math.min(if phone then 190 else 250, wardrobe.w)
+	local crateDirect = rect(mx, crateRowY, crateDirectW, chipH)
+	local pickerX = mx + crateDirectW + gap
+	local picker = rect(pickerX, crateRowY, math.max(wardrobeRight - pickerX, 120), chipH)
 	local oddsRight = math.min(colX, ticket.x) - gap
+	-- On a phone the odds slip leaves the rest of the hero's side to the crate standing on the stage.
 	local oddsW = if phone
-		then math.max(oddsRight - mx, 160)
+		then math.clamp(math.floor((oddsRight - mx) * 0.6), 180, math.max(oddsRight - mx, 180))
 		else math.clamp(math.floor(c.w * 0.3), 300, math.max(oddsRight - mx, 300))
-	-- Its bottom stops above the "SHOP THE SHELVES" button.
-	local odds = rect(mx, oddsTop, oddsW, math.max(direct.y - gap - oddsTop, 120))
+	-- Its bottom stops above the crate row.
+	local odds = rect(mx, oddsTop, oddsW, math.max(crateRowY - gap - oddsTop, 120))
 	-- The confirm card: a paper card centred over the shop (its own modal layer).
 	local cardW = math.min(if phone then 560 else 540, c.w - mx * 2)
 	local cardH = math.min(if phone then 300 else 360, c.h - my * 2)
@@ -1108,6 +1278,8 @@ function ShopSceneView.layout(c: UiLayout.Canvas, view: View, kit: KitFrame?): L
 		subRail = subRail,
 		subRailMore = subRailMore,
 		direct = direct,
+		crateDirect = crateDirect,
+		picker = picker,
 		close = close,
 		balance = balance,
 		slip = slip,
@@ -1166,7 +1338,9 @@ function ShopSceneView.layoutItems(l: Layout, mode: Mode?): { UiLayout.Item }
 	end
 	if mode == "crates" then
 		table.insert(items, { name = "odds", rect = l.odds })
-		table.insert(items, { name = "direct", rect = l.direct, touch = true })
+		table.insert(items, { name = "crateDirect", rect = l.crateDirect, touch = true })
+		table.insert(items, { name = "picker", rect = l.picker, touch = true })
+		table.insert(items, { name = "wardrobe", rect = l.wardrobe, touch = true })
 		return items
 	end
 	for index, slot in l.tray do

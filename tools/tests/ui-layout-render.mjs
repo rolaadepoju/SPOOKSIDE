@@ -28,7 +28,7 @@ local wardrobeView = ShopSceneView.build({ store = { preview = true, coins = tru
 local Crate = require(byPath["ReplicatedStorage/Shared/Meta/Crate"])
 local crateCatalog = LaunchStore.view(wardrobeProfile, LaunchCatalog.DEFAULT)
 local crateFacts = Crate.factsFrom(wardrobeProfile)
-crateCatalog.crate = { priceCoins = Crate.PRICE_COINS, restricted = false, canOpen = Crate.canOpen(crateFacts, LaunchCatalog.DEFAULT), odds = Crate.odds(crateFacts, LaunchCatalog.DEFAULT) }
+crateCatalog.crates = { restricted = false, lineup = Crate.lineupView(crateFacts, LaunchCatalog.DEFAULT, false) }
 local cratesView = ShopSceneView.build({ store = { preview = true, coins = true }, profile = { coins = 500 } }, { vampire = true, catalog = crateCatalog })
 local function rect(r) return { x = r.x, y = r.y, w = r.w, h = r.h } end
 local out = {}

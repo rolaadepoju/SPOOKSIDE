@@ -21,9 +21,6 @@
 	"src/client/Presentation/Cinematic/MapPresentation.luau": {
 		"Function only returns 1 value, but 2 are required here": 1
 	},
-	"src/client/Presentation/Crate/CrateReveal.luau": {
-		"Type \"reduced\" cannot be compared with \"full\"": 7
-	},
 	"src/client/Presentation/Monsters/Vampire.luau": {
 		"Expected this to be 'PlayOptions?' but got '{| parent: BasePart |}' caused by: None of the union options are compatible. For example: Expected this to be exactly 'PlayOptions' but got '{| parent: BasePart |}' caused by: Property 'parent' is not compatible. Expected this to be exactly 'Instance?', bu": 1
 	},

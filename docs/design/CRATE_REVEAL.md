@@ -28,14 +28,32 @@ Times are seconds from the start of the full mode. Each beat is its own moving p
 | 3 | `lockDrop` | 1.55 | 0.65 | the padlock lets go of the staple and tumbles to the rug | `Crate_Latch` | `WOOD_HEAVY` |
 | 4 | `lidHeave` | 2.20 | 1.10 | light leaks from the seam, then the lid swings 108 degrees about its hinge (slow start, weight, a small knock back); the camera starts easing to the reveal pose | `Crate_LidOpen` | `WOOD_HEAVY` |
 | 5 | `glow` | 2.70 | 0.90 | the inner glow plate swells, the seam light gives way to it, the room warms (ambient + light colour), dust drifts in the beam | `Mastery_CandleLit` | `CANDLE_WAKE` |
-| 6 | `itemRises` | 3.40 | 1.30 | the cosmetic rises from the glow to `ItemAnchor`, a small turn settling out | `Yard_Bell` | `PAPER_SETTLE` |
-| 7 | `name` | 4.55 | 0.45 | the item name (display face) and ONE label, plus the duplicate-protection words, fade in | `UI_Paper_Open` | `PAPER_SETTLE` |
-| 8 | `ownedStamp` | 5.05 | 0.30 | the OWNED stamp lands crooked beside the name and stays | `UI_Stamp` | `STAMP_HIT` |
-| 9 | `actions` | 5.45 | 0.40 | EQUIP and CLOSE fade in; controller focus lands on EQUIP | `UI_Success` | |
+| 6 | `stageCut` | 3.30 | 0.50 | **the stage cut**: a held breath between the lid and the item. The room's light dips 20% of its buildup (one sine, once) while the glow keeps swelling, then the item beat lands on the return. Light only: no flash, no camera move, silent on purpose. Reduced Motion and Skip never run it. | none | `CANDLE_WAKE` |
+| 7 | `itemRises` | 3.80 | 1.30 | the cosmetic rises from the glow to `ItemAnchor`, a small turn settling out (an identity item's showcase settles in over it) | `Yard_Bell` | `PAPER_SETTLE` |
+| 8 | `name` | 4.95 | 0.45 | the item name (display face) and ONE label, plus the duplicate-protection words, fade in (the identity profile card drops in) | `UI_Paper_Open` | `PAPER_SETTLE` |
+| 9 | `ownedStamp` | 5.45 | 0.30 | the OWNED stamp lands crooked beside the name and stays | `UI_Stamp` | `STAMP_HIT` |
+| 10 | `actions` | 5.85 | 0.40 | EQUIP and CLOSE fade in; controller focus lands on EQUIP | `UI_Success` | |
 
-Total about 5.85 s (plus the 0.3 s hand-off). Order contract (checked by the spec and `problems()`): the seal finishes cracking before the lock drops, the lock is gone before the lid moves, the glow cannot start before the lid, the item cannot rise before the glow.
+Total about 6.25 s (plus the 0.3 s hand-off). Order contract (checked by the spec and `problems()`): the seal finishes cracking before the lock drops, the lock is gone before the lid moves, the glow cannot start before the lid, the stage cut sits between the lid and the item beat, the item cannot rise before the glow. Every beat id in `REQUIRED_BEATS` has a branch in `CrateReveal`'s schedule (a static check, `ui-static-checks` rule 18), so every cue plays: the opening moments carry the crate's own cues (`CrateTypes.timeline`), the rest the shared ones, and the stage cut and the approach have none by design.
 
 Every cue is an existing `SoundRegistry` cue (a spec test enforces it). The lock and lid have their own original masters (2026-10-19, `tools/music/sfx.mjs`, uploaded under RolaWorks): `Crate_Latch` (rattle, shackle release, the lock landing on the rug) and `Crate_LidOpen` (hinge creak rising with the lid, the knock at its stop). `CrateRevealView.CUE_GAPS` is empty. `UI_Stamp` is played by `Motion.stamp` itself.
+
+## Per-item presentation (never a tiny icon over the trunk)
+
+`CrateItemPreview.plan(input)` decides what stands on the stage from the catalog row, and `CrateReveal` builds it itself (the Shop only hands over `item`, `crateType`, `monsterId`):
+
+| Item | What the player sees | Honest edge |
+|---|---|---|
+| **skin** | the actual monster wearing the skin template (`MonsterSkins`), idle looping, a turntable turn that settles facing the camera (the crate's archetype) | a skin without a template in this place keeps the TEMP card |
+| **emote** with an uploaded clip | the compatible monster in its default skin plays the clip once as it appears (`EmoteClips`) | |
+| **emote / READY / Select / result pose / social idle** with no clip yet | the compatible monster in its **idle**, plus the on-screen note "This animation is not in the build yet. The monster stands in its idle pose." Nothing is faked | only `vampire_emote_coin` has a clip today |
+| **Inkwork, effect** | the monster in its default look plus "No preview of this one yet. ..." | |
+| **title** | the real title on the physical hanging tag at the Shop display's size (`Presentation/Shop/IdentityDisplay`), then a sample player card: the viewer's own name with the title under it ("ON YOUR PROFILE") | |
+| **nameplate / tag** | the physical hanging tag carrying the viewer's own name, the real world / profile treatment | |
+| **banner / profile frame** | the placard on its rod with a sample profile card inside it | |
+| **badge / stamp** | the physical collectible first (a card with its wax seal), then its placement: the seal pinned beside the viewer's name on a sample player card | |
+
+Identity items are drawn by `Presentation/Crate/CrateIdentityShowcase` (it reuses `IdentityDisplay`, `UI/Ink/Identity` and `IdentityFace`; no new look). A ViewportFrame does not render a SurfaceGui, so the words are 2D faces laid over the viewport, exactly as in the Shop. The stage keeps its generic card fully transparent while a showcase stands (`itemHidden`). Skip and Reduced Motion call `showcase.final()` and `stage.final()`: the same end state (showcase and card visible, item risen), reached without any grant: the reveal grants nothing, and EQUIP NOW is unchanged.
 
 ## What the player reads
 
@@ -67,14 +85,20 @@ The numerical odds the rules require **before** the confirm button belong to the
 
 ## Hook for the Shop's CRATES tab
 
-`ShopV2.luau` is owned by another worker; add this where the CRATES tab confirms OPEN (after `store.openCrate` answers):
+`ShopV2.luau` already wires this (the CRATES counter). The shape of the call, once per confirmed opening:
 
 ```lua
 local CrateReveal = require(Presentation:WaitForChild("Crate"):WaitForChild("CrateReveal"))
 -- inside the OPEN handler, once per confirmed opening:
-local answer = Session.request("store.openCrate", { requestId = newRequestId() })
+local answer = Session.request("store.openCrate", {
+	requestId = newRequestId(),
+	oddsSnapshot = shown.snapshot, -- names the crate type and the monster
+	crateType = shown.crateType, -- "curio" | "monster" | "parcel"
+	monsterId = shown.monsterId, -- the Monster Trunk's chosen OWNED monster
+})
 if answer.ok and answer.data then
 	CrateReveal.play(root, {
+		crateType = answer.data.crateType, -- the crate the server opened: the reveal stands THAT crate
 		itemId = answer.data.ref, -- the granted cosmetic (the server's roll)
 		item = catalogRowById[answer.data.ref], -- the `store.catalog` row: displayName, kind, scopeLabel, monsterId
 		odds = lastShownOdds, -- `store.catalog` `crate.odds` as the odds slip printed it ({ pool, skippedOwned, manifestVersion, priceCoins })
@@ -114,7 +138,7 @@ Upload checklist (originally written before the upload):
 ## Honest gaps
 
 - **Studio status.** The pure model is covered by headless specs and static rules. In Studio the reveal has been played on the authored trunk, including a real opening from the shop's CRATES tab (600 to 300 Coins, Cape Flourish) and an iPhone 17 Pro emulation pass (stamp and camera retuned). **Not verified:** Reduced Motion, Skip and controller on the reveal in an engine, and the seal/lock fall paths under close review.
-- Skin and emote items now rise as the real cosmetic (`Presentation/Crate/CrateItemPreview`, wired through the `itemPreview` option in the Shop's CRATES hook and the Studio dev replay): the monster wearing the skin template (default skin if the template is missing), or the default-skin monster playing the emote clip once. **Seen in Studio for a skin (evidence Crate_Reveal_RealItem_VelvetMoth.jpg); the emote clip was confirmed playing in the reveal viewport by its Animator track.** Titles, nameplates, banners and badges (and an emote with no clip yet) still rise as the **TEMP paper card**.
+- Per-item presentation now covers every kind (see "Per-item presentation"): skins and emotes were seen in Studio before the lineup (evidence Crate_Reveal_RealItem_VelvetMoth.jpg; the emote clip confirmed by its Animator track). **Not seen in an engine (no Studio in this pass):** the idle-with-note figures, the identity showcase (title / nameplate / banner / badge and the profile card), the stage cut, the four crates on the shop stage, the Monster Trunk picker, and Skip / Reduced Motion landing on the same end state. These are headless-checked only (specs and `ui-static-checks`); the phone placement of the showcase and the words needs a Studio pass.
 - The **greybox trunk** (fallback only) is blocky. The authored Blender trunk is imported and is the shipped look; the two share names, pivots and dimensions but not exact silhouettes.
 - The **room is still TEMP** (floor, rug, plum wall, moon window, two foreground posts). It needs its own Blender kit (or reuse of the Shop room) before ship.
 - The **two silent cues** (lock, lid) and the absence of a crate-specific sting.

@@ -18,10 +18,6 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local Client = script.Parent.Parent
-local Kit = require(Client:WaitForChild("UI"):WaitForChild("Kit"))
-local CrateItemPreview = require(
-	Client:WaitForChild("Presentation"):WaitForChild("Crate"):WaitForChild("CrateItemPreview")
-)
 local CrateReveal =
 	require(Client:WaitForChild("Presentation"):WaitForChild("Crate"):WaitForChild("CrateReveal"))
 
@@ -78,13 +74,8 @@ function CrateController.start()
 				crateType = if typeof(crateType) == "string" then crateType else nil,
 			}, {
 				force = true,
-				-- The sample shows the real cosmetic when its template (or clip) exists.
-				itemPreview = CrateItemPreview.builder({
-					itemId = id,
-					kind = kind,
-					monsterId = "vampire",
-					reduced = Kit.reducedMotion(),
-				}),
+				-- The reveal shows the real cosmetic itself (CrateItemPreview.plan) when its template,
+				-- clip or identity treatment exists, and says so when it only has the idle.
 				equip = function()
 					task.wait(0.25)
 					return true, nil

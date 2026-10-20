@@ -44,6 +44,9 @@ export type Options = {
 	zIndex: number?,
 	crateType: string?, -- UX/CrateTypes id (nil: the wardrobe trunk)
 	itemKind: string?, -- the item's catalog kind (its reveal archetype)
+	-- The item has its own treatment on top of the stage (an identity showcase): the stage keeps its
+	-- card (the archetype still plays) fully transparent, so nothing generic shows under it.
+	itemHidden: boolean?,
 	-- The caller's own preview of the item (a Model it built in `parent`'s WorldModel-free space): the
 	-- stage clones nothing, it parents the returned model into the room and pivots it.
 	itemPreview: ((parent: Instance) -> Model?)?,
@@ -58,6 +61,7 @@ export type Stage = {
 	crackSeal: (seconds: number) -> (),
 	releaseLatch: (seconds: number) -> (),
 	heaveLid: (seconds: number) -> (),
+	stageCut: (seconds: number) -> (),
 	swellGlow: (seconds: number) -> (),
 	riseItem: (seconds: number) -> (),
 	setCompact: (compact: boolean) -> (),
@@ -118,6 +122,7 @@ local DARK_AMBIENT = Color3.fromRGB(22, 18, 34)
 local LIT_AMBIENT = Color3.fromRGB(96, 78, 92)
 local DARK_LIGHT = Color3.fromRGB(70, 60, 92)
 local LIT_LIGHT = Color3.fromRGB(255, 232, 200)
+local CUT_DIP = 0.2 -- how far the stage cut dims the lit room (a fraction of the buildup)
 
 local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 	local alive = true
@@ -347,13 +352,21 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 				card:ScaleTo(p.scale)
 			end)
 		end
-		fadeItem(card, p.fade)
+		fadeItem(card, if o.itemHidden == true then 1 else p.fade)
 	end
 	setItem(0)
 
+	-- The room's light is the glow's buildup (`litAlpha`) less the stage cut's dip, so the two
+	-- overlapping beats never fight over the viewport's two light values.
+	local litAlpha, dip = 0, 0
+	local function applyLight()
+		local a = litAlpha * (1 - dip)
+		viewport.Ambient = DARK_AMBIENT:Lerp(LIT_AMBIENT, a)
+		viewport.LightColor = DARK_LIGHT:Lerp(LIT_LIGHT, a)
+	end
 	local function setLight(alpha: number)
-		viewport.Ambient = DARK_AMBIENT:Lerp(LIT_AMBIENT, alpha)
-		viewport.LightColor = DARK_LIGHT:Lerp(LIT_LIGHT, alpha)
+		litAlpha = alpha
+		applyLight()
 	end
 
 	-- A small living flicker on the candle flames and a drift of dust in the beam (not under
@@ -443,6 +456,22 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 		moveCamera("reveal", seconds + 1.0)
 	end
 
+	-- The stage cut: a held breath between the lid and the item. The room dims a little and comes
+	-- back (a sine, once), restrained: light only, no flash, no camera move. Reduced Motion and
+	-- Skip never run it (`final` puts the light at full).
+	function stage.stageCut(seconds: number)
+		if reduced then
+			return
+		end
+		drive(seconds, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, function(alpha: number)
+			dip = CUT_DIP * math.sin(math.pi * alpha)
+			applyLight()
+		end, function()
+			dip = 0
+			applyLight()
+		end)
+	end
+
 	function stage.swellGlow(seconds: number)
 		-- CANDLE_WAKE: the inner glow comes up, the seam light gives way to it, the room warms.
 		drive(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, function(alpha: number)
@@ -491,6 +520,7 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Stage
 		end
 		card:SetAttribute(CrateItemPreview.RISEN_ATTRIBUTE, true)
 		setItem(1)
+		dip = 0
 		setLight(1)
 		setPose("reveal")
 		startFlicker()

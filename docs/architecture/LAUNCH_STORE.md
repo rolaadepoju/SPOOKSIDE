@@ -6,7 +6,7 @@ Server-authoritative infrastructure for the ten-monster launch store, cosmetics,
 
 - Monsters 1-4 (Werewolf, Witch, Ghost, Skeleton) are progression unlocks and are never sold.
 - Monsters 5-10 (Vampire, Mummy, Patchwork, Scarecrow, Gargoyle, Slime) cost a flat 600 Coins each, buyable at Level 5 and above. Coins carry over from before graduation.
-- A crate costs 300 Coins and holds cosmetics only, filtered to owned monsters, with duplicate protection that prefers unowned items, numerical odds disclosed, PolicyService paid-random gating, a direct-purchase alternative for every crate item and a direct-purchase fallback for restricted players.
+- Crates are a lineup (owner decision 2026-10-20, [CRATE_FAMILY](../design/CRATE_FAMILY.md)): the Curio Trunk 300 Coins, the Monster Trunk 350 Coins (one OWNED monster chosen; disabled under a 3-item pool) and the Paper & Ink Parcel 200 Coins; the Seasonal Parcel is COMING SOON (not for sale) and the Wardrobe Trunk is retired. Each holds cosmetics only, filtered to owned monsters, with its own pool filter, price, manifest version and odds snapshot, duplicate protection that prefers unowned items, numerical odds disclosed, PolicyService paid-random gating, a direct-purchase alternative for every crate item and a direct-purchase fallback for restricted players.
 - Mastery rewards can never be bought with Coins or Robux and never come from crates. Cosmetics never change gameplay.
 - Coin pack pricing REQUIRES FINAL REVIEW. The five packs map to real Developer Products in the PRIVATE dev universe only (`Economy/CoinPacks`); nothing is player-visible or bound unless the dev switch or a live `launchReceipts` flag turns it on. See [Dev enablement](#dev-enablement-private-dev-and-studio-only) and [The Coins tab](#the-coins-tab-curiosity-shop).
 
@@ -41,7 +41,7 @@ Migration: `ProfileMigrations[4]` fills a missing `Store` and keeps a partial on
 | Module | Job |
 |---|---|
 | `Meta/LaunchStore` | `buyMonster`, `buyCosmetic`, `claimMastery`, `equip`, `openCrate`, `view`. Pure, takes a profile and the catalog |
-| `Meta/Crate` | `pools`, `roll(facts, catalog, rng)`, `odds(facts, catalog)`, `restrictedFromPolicy` |
+| `Meta/Crate` | `LINEUP`, `get`, `priceOf`, `pools`, `availability`, `roll(facts, catalog, rng, selection)`, `odds(facts, catalog, selection)`, `lineupView`, `restrictedFromPolicy` (a `selection` is `{ crateType, monsterId? }`) |
 | `Meta/CoinPackReceipts` | productId to pack, `apply` a receipt once |
 | `Meta/MonsterStore` | `canBuyMonster` (existing); the store reuses its reasons |
 | `Meta/CoinSpend` | the existing ledger-first spend, reused for every Coin debit |
@@ -52,12 +52,12 @@ Registered in `Shared/Platform/Intents`, handled in `Server/Platform/Handlers/St
 
 | Intent | Payload | Effect |
 |---|---|---|
-| `store.catalog` | none | read-only: the catalog with ownership, prices, `canBuy` and reasons, equipped, and the crate section (price, restricted flag, exact odds; odds withheld from restricted players) |
+| `store.catalog` | none | read-only: the catalog with ownership, prices, `canBuy` and reasons, equipped, and the crate section `crates = { restricted, lineup }` (per crate: name, status, price, pool line, eligibility and reason, exact odds; the Monster Trunk lists each OWNED monster with its own pool, reason and odds; odds are withheld from restricted players) |
 | `store.buyMonster` | `requestId`, `monsterId` | 600 Coins for monsters 5-10 at Level 5+ |
 | `store.buyCosmetic` | `requestId`, `itemId` | Coin purchase of a COINS item for an owned monster |
 | `store.equip` | `slot`, `itemId?`, `monsterId?` | owned items only; a Mastery reward must be earned and claimed |
 | `store.claimMastery` | `monsterId`, `candle` | grants that rung once when the candle is lit |
-| `store.openCrate` | `requestId` | 300 Coins, one cosmetic |
+| `store.openCrate` | `requestId`, `oddsSnapshot`, `crateType`, `monsterId?` | the crate's own price (300 / 350 / 200), one cosmetic from its own pool; refusals before any charge: unknown type, not for sale, no / unowned monster, pool under the minimum, stale or other-crate snapshot |
 
 Payloads never carry a price, balance, level or ownership claim. Rejections use `ErrorCodes` (`fromReason("store", reason)`): `NOT_FOR_SALE`, `LEVEL_LOCKED` (from `LOCKED_UNTIL_GRADUATION`), `ALREADY_OWNED` (reason `OWNED`), `INSUFFICIENT_COINS`, `MONSTER_NOT_OWNED`, `MASTERY_NOT_EARNED`, `COSMETIC_NOT_OWNED`, `REWARD_ALREADY_CLAIMED`, `COSMETIC_INVALID`, `REQUEST_INVALID`, `RANDOM_ITEMS_RESTRICTED`, `CRATE_NOTHING_TO_ROLL`; `FEATURE_DISABLED` comes from the gateway while the flag is off. Analytics: `store_purchase` and `store_mastery_claimed`.
 
@@ -116,7 +116,7 @@ Every spend is exactly once:
 
 - Eligible items: art `FINAL` only (`Crate.isEligible`: PLANNED stubs and AUTHORED, not-yet-uploaded art never roll, because a crate grants what it rolls; a spec pins this against the shipped catalog), `crateEligible`, `CRATE` acquisition, never MASTERY, filtered by cosmetic scope (`LaunchCatalog.usableBy`): UNIVERSAL items whose compatibility is met, MONSTER_SPECIFIC items only for owned monsters, THEME_SET pieces by their own fit.
 - Duplicate protection: only items the player does not own can roll. When none remain the crate is refused with `CRATE_NOTHING_TO_ROLL` BEFORE any charge.
-- Odds are exact and uniform over the current pool (no hidden tiers, no fake rarity): `Crate.odds` returns each item's probability (sums to 1) and basis points (sum exactly 10000). The roll uses the same pool, so the disclosure is the truth. Since 2026-10-18 the client sends the pool size its odds slip showed (`store.openCrate { oddsPool }`); if the pool moved since (an item bought or granted in between) the server refuses `CRATE_ODDS_CHANGED` before any charge and the shop re-reads and re-shows the odds. The random source is injected (`server.random`), so specs are deterministic.
+- Odds are exact and uniform over the current pool (no hidden tiers, no fake rarity): `Crate.odds` returns each item's probability (sums to 1) and basis points (sum exactly 10000). The roll uses the same pool, so the disclosure is the truth. The client sends the snapshot its odds slip showed (`store.openCrate { oddsSnapshot, crateType, monsterId? }`): a fingerprint of the crate type, the chosen monster, the manifest version, the price and every item with its basis points. If anything moved (an item bought or granted in between, a different crate or monster) or a client older than the lineup sends none, the server refuses `CRATE_ODDS_CHANGED` before any charge and the shop re-reads and re-shows the odds. The retired Wardrobe Trunk's old slips (`v1-<n>-<hash>`) fail this way too. The receipt remembers its crate (`crate:<type>`), so a request id replays per crate and can never open another. The random source is injected (`server.random`), so specs are deterministic.
 - Policy: the `PolicyPort.paidRandomRestricted(userId)` port is backed by `PolicyService:GetPolicyInfoForPlayerAsync(player).ArePaidRandomItemsRestricted` under `pcall` (`RobloxServices.policy`). It FAILS CLOSED: no player, a failed call or a missing field all mean restricted. A restricted player gets `RANDOM_ITEMS_RESTRICTED` with `useDirectPurchase = true`, is never charged, sees no odds, and can buy every crate item directly.
 - Because Coins can be bought with Robux, every opening is treated as a paid random item.
 - **Finished-art rule (2026-10-16).** The Studio review of the CRATES tab listed 17 odds entries, 15 of them PLANNED with no art, at 300 Coins a roll. With the rule above a launch-four player has nothing finished to roll, so the crate cannot open (`CRATE_NOTHING_TO_ROLL`) and the shop tag stays "Coming soon". A real opening (600 to 300 Coins, Cape Flourish owned) was seen in Studio with a finished item in the pool.

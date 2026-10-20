@@ -57,6 +57,7 @@ export type ItemRow = {
 	displayName: string?,
 	scopeLabel: string?,
 	monsterId: string?,
+	previewRef: string?, -- an identity item's "style:<key>" (its real treatment on the reveal)
 }
 
 -- What a caller hands to CrateReveal.play (all but `itemId` optional).
@@ -102,6 +103,7 @@ CrateRevealView.REQUIRED_BEATS = table.freeze({
 	"lockDrop",
 	"lidHeave",
 	"glow",
+	"stageCut",
 	"itemRises",
 	"name",
 	"ownedStamp",
@@ -260,29 +262,33 @@ local function beats(): { Beat }
 			cue = CrateRevealView.CUES.glow,
 			material = "CANDLE_WAKE",
 		},
+		-- The stage cut: a held breath between the lid and the item. The room dims a touch while the
+		-- glow keeps swelling, then the item beat lands on the return. Restrained: light only, no
+		-- camera move, no cue (the silence is the point); Reduced Motion skips straight to the end.
+		{ id = "stageCut", at = 3.3, seconds = 0.5, material = "CANDLE_WAKE" },
 		{
 			id = "itemRises",
-			at = 3.4,
+			at = 3.8,
 			seconds = 1.3,
 			cue = CrateRevealView.CUES.itemRises,
 			material = "PAPER_SETTLE",
 		},
 		{
 			id = "name",
-			at = 4.55,
+			at = 4.95,
 			seconds = 0.45,
 			cue = CrateRevealView.CUES.name,
 			material = "PAPER_SETTLE",
 		},
 		{
 			id = "ownedStamp",
-			at = 5.05,
+			at = 5.45,
 			seconds = 0.3,
 			cue = CrateRevealView.CUES.stamp,
 			material = "STAMP_HIT",
 			text = CrateRevealView.STAMP,
 		},
-		{ id = "actions", at = 5.45, seconds = 0.4, cue = CrateRevealView.CUES.actions },
+		{ id = "actions", at = 5.85, seconds = 0.4, cue = CrateRevealView.CUES.actions },
 	}) :: any
 end
 
@@ -627,6 +633,10 @@ function CrateRevealView.problems(sample: Result?): { string }
 	end
 	if glow and item and item.at < glow.at then
 		bad("the item cannot rise before the glow starts")
+	end
+	local cut = byId.stageCut
+	if cut and lid and item and (cut.at < lid.at or cut.at + cut.seconds > item.at + 1e-6) then
+		bad("the stage cut sits between the lid and the item beat")
 	end
 	if CrateRevealView.duration("reduced") >= CrateRevealView.REDUCED_MAX then
 		bad("Reduced Motion must reach its end state in under a second")

@@ -121,6 +121,29 @@ return {
 		end)
 	end,
 
+	["every cued beat of every crate names a real cue, and only the opening moments differ per crate"] = function()
+		each(function(crate)
+			for _, beat in CrateTypes.timeline(crate, "full") do
+				if beat.cue ~= nil then
+					Expect.truthy(
+						cueExists(beat.cue),
+						crate.id .. " " .. beat.id .. " cue " .. beat.cue
+					)
+				end
+			end
+			-- Every authored beat but the approach, the stage cut and the stamp (Motion.stamp plays its
+			-- own) has a cue; the stage cut is silent on purpose.
+			local byId = {}
+			for _, beat in CrateTypes.timeline(crate, "full") do
+				byId[beat.id] = beat
+			end
+			for _, id in { "lockDrop", "lidHeave", "glow", "itemRises", "name", "actions" } do
+				Expect.truthy(byId[id].cue ~= nil, crate.id .. " " .. id .. " plays a cue")
+			end
+			Expect.equal(byId.stageCut.cue, nil)
+		end)
+	end,
+
 	["Reduced Motion: no cues, the same short fades, the same end state"] = function()
 		each(function(crate)
 			local reduced = CrateTypes.timeline(crate, "reduced")

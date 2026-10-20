@@ -41,11 +41,9 @@ local function fullView(): ShopSceneView.View
 	profile.Progression.Level = 5
 	local catalog: any = LaunchStore.view(profile, LaunchCatalog.DEFAULT)
 	local facts = Crate.factsFrom(profile)
-	catalog.crate = {
-		priceCoins = Crate.PRICE_COINS,
+	catalog.crates = {
 		restricted = false,
-		canOpen = Crate.canOpen(facts, LaunchCatalog.DEFAULT),
-		odds = Crate.odds(facts, LaunchCatalog.DEFAULT),
+		lineup = Crate.lineupView(facts, LaunchCatalog.DEFAULT, false),
 	}
 	return ShopSceneView.build(hub(true), { vampire = false, catalog = catalog })
 end
