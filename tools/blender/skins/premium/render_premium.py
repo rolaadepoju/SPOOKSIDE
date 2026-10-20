@@ -171,7 +171,8 @@ def main():
     camera(rep.get("closeup_angle", 20), acenter, asize, dist_mul=rep.get("closeup_dist", 3.2), lift=0.0)
     write_srgb_png(os.path.join(out, "premium_closeup.png"), render_to_array("studio"))
     rows = []
-    for ang in ("34", "back"):
+    # front first for monsters whose premium reads from the front (Werewolf detective)
+    for ang in (("front", "34", "back") if monster == "Werewolf" else ("34", "back")):
         camera(ANGLES[ang], center, height)
         acc.hide_render = True
         cn.image, rn.image = dc, dr

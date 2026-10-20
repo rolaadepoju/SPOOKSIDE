@@ -265,6 +265,7 @@ def hex_rgb(h):
     return np.array([int(h[i : i + 2], 16) / 255.0 for i in (0, 2, 4)])
 
 
+ORIENT = None  # optional spec hook orient(acc): flip open-shell faces that recalc_face_normals pointed inward
 ATLAS_PAINT = None  # optional spec hook paint(color, rough): bands then use only the left half (u < 0.5)
 
 
@@ -312,6 +313,8 @@ def finish_accessory(acc, monster, rig, bones, wfun, bands, tex_dir):
     """Bake the Acc into a mesh object skinned to `bones` (2 names) with weights wfun(co) -> weight of bones[0]."""
     bm = acc.bm
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if ORIENT:
+        ORIENT(acc)
     zs = [v.co.z for v in bm.verts]
     zmin, zmax = min(zs), max(zs)
     uvl = bm.loops.layers.uv.new("UVMap")
@@ -378,8 +381,9 @@ def build(monster, spec):
     # 1. the accessory (built against the untouched rest-pose body)
     surf = Surface(body)
     acc = Acc()
-    global ATLAS_PAINT
+    global ATLAS_PAINT, ORIENT
     ATLAS_PAINT = spec.get("paint")
+    ORIENT = spec.get("orient")
     spec["build"](acc, surf, rig)
     tex_dir = os.path.join(REPO, "art", "textures", key, "skins", "premium")
     accobj, tris, acc_paths = finish_accessory(acc, monster, rig, spec["bones"], spec["weight"], spec["bands"], tex_dir)

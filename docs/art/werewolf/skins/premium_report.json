@@ -1,8 +1,8 @@
 {
   "monster": "Werewolf",
-  "skin": "Lamplit Detective",
-  "accessory": "Tweed capelet with velvet stand collar and brass magnifier pendant",
-  "accessory_triangles": 298,
+  "skin": "Moonlit Inspector",
+  "accessory": "Crooked top hat, plum inverness cape, scarf, waistcoat with brass buttons and brass magnifier pendant",
+  "accessory_triangles": 296,
   "accessory_bones": [
     "UpperTorso",
     "Head"
@@ -10,50 +10,50 @@
   "mesh_hash_default": "0726b8cf5942e6c2",
   "mesh_hash_skin": "0726b8cf5942e6c2",
   "mesh_unchanged": true,
-  "default_color": "art/textures/werewolf/default/SS_Werewolf_Default_Color.png",
-  "default_roughness": "art/textures/werewolf/default/SS_Werewolf_Default_Roughness.png",
-  "closeup_angle": -35,
-  "closeup_dist": 2.6,
+  "default_color": "../../../art/textures/werewolf/default/SS_Werewolf_Default_Color.png",
+  "default_roughness": "../../../art/textures/werewolf/default/SS_Werewolf_Default_Roughness.png",
+  "closeup_angle": -20,
+  "closeup_dist": 2.4,
   "anchors": [
     [
       "#624B3B",
-      "#4A4541"
+      "#5B5A5E"
     ],
     [
       "#78573F",
-      "#625B53"
+      "#727076"
     ],
     [
       "#3E2F26",
-      "#2B2825"
+      "#2C2A31"
     ],
     [
       "#211916",
-      "#12100F"
+      "#121115"
     ],
     [
       "#877C6C",
-      "#7A736A"
+      "#8B8A8F"
     ],
     [
       "#CCB99C",
-      "#C9C0AE"
+      "#CFC8B8"
     ],
     [
       "#44434E",
-      "#5A4631"
+      "#46324A"
     ],
     [
       "#716E79",
-      "#7F6A4C"
+      "#6B5878"
     ],
     [
       "#3E3C44",
-      "#2E2418"
+      "#241A2A"
     ],
     [
       "#673E35",
-      "#4A3426"
+      "#3F2D3A"
     ],
     [
       "#501D1D",
@@ -73,27 +73,27 @@
     ],
     [
       "glass",
-      "#3F5E66",
-      "#B7D3D4",
-      0.07
+      "#7C8E94",
+      "#EDEFDD",
+      0.08
     ],
     [
-      "leather",
-      "#2B1D14",
-      "#5B432F",
-      0.42
+      "silver",
+      "#7A8394",
+      "#CBD2DD",
+      0.3
     ],
     [
-      "velvet",
-      "#0E1D17",
-      "#22392F",
-      0.55
+      "plum",
+      "#241330",
+      "#38204A",
+      0.8
     ],
     [
-      "tweed",
-      "#1C362F",
-      "#1C362F",
-      0.95
+      "scarf",
+      "#4A2848",
+      "#693B61",
+      0.9
     ]
   ]
 }
