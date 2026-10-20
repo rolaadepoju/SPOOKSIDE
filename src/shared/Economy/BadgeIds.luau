@@ -21,24 +21,26 @@ local BadgeIds = {}
 -- Keys must match Catalog/BadgeCatalog. Paste each universe's ids here after creating the badges.
 local UNIVERSES: { [number]: Table } = {
 	[ProductIds.PRIVATE_DEV] = {
-		welcome = 0,
-		first_keep = 0,
-		first_win = 0,
-		first_capture = 0,
-		yard_graduate = 0,
-		level_ten = 0,
-		first_mastery = 0,
-		all_ten = 0,
+		-- Created 2026-10-20 by the lead (owner-authorized), free quota only, art/launch/badges.
+		welcome = 264602991045505, -- "Welcome to Spookside"
+		first_keep = 3111278241766121, -- "First Keep"
+		first_win = 1872597202037146, -- "Top of the Night"
+		first_capture = 0, -- next free creation window (5 per experience per GMT day)
+		yard_graduate = 436838473777842, -- "Yard Graduate"
+		level_ten = 344529637769391, -- "Night Regular"
+		first_mastery = 0, -- next free creation window (5 per experience per GMT day)
+		all_ten = 0, -- next free creation window (5 per experience per GMT day)
 	},
 	[ProductIds.PRODUCTION] = {
-		welcome = 0,
-		first_keep = 0,
-		first_win = 0,
-		first_capture = 0,
-		yard_graduate = 0,
-		level_ten = 0,
-		first_mastery = 0,
-		all_ten = 0,
+		-- Created 2026-10-20 by the lead (owner-authorized), free quota only, art/launch/badges.
+		welcome = 3425737513548050, -- "Welcome to Spookside"
+		first_keep = 1983786081307713, -- "First Keep"
+		first_win = 819577050072674, -- "Top of the Night"
+		first_capture = 0, -- next free creation window (5 per experience per GMT day)
+		yard_graduate = 849625221649562, -- "Yard Graduate"
+		level_ten = 378517690288214, -- "Night Regular"
+		first_mastery = 0, -- next free creation window (5 per experience per GMT day)
+		all_ten = 0, -- next free creation window (5 per experience per GMT day)
 	},
 }
 

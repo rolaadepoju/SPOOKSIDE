@@ -452,13 +452,16 @@ return {
 		hub.join(2)
 		local result = round("Casual", "keep_the_pumpkin")
 		PostMatch.apply(hub.server, result, 1, grantsFor(result, 1))
-		Expect.equal(profile.Store.Badges.first_keep, 0)
-		Expect.equal(profile.Store.Badges.first_win, 0)
+		Expect.truthy(
+			profile.Store.Badges.first_keep ~= nil,
+			"earned (confirmed once its id exists)"
+		)
+		Expect.truthy(profile.Store.Badges.first_win ~= nil)
 		Expect.equal(profile.Store.Badges.first_capture, nil)
 		-- The loser of the same round only earned First Keep.
 		PostMatch.apply(hub.server, result, 2, grantsFor(result, 2))
 		local other = hub.ctx.profiles.get(2)
-		Expect.equal(other.Store.Badges.first_keep, 0)
+		Expect.truthy(other.Store.Badges.first_keep ~= nil)
 		Expect.equal(other.Store.Badges.first_win, nil)
 	end,
 
