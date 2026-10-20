@@ -32,6 +32,7 @@
 local Shared = script.Parent.Parent
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local AttackCatalog = require(Shared.Catalog.AttackCatalog)
+local CaptureRoles = require(script.Parent.CaptureRoles)
 local RosterView = require(script.Parent.RosterView)
 local UiLayout = require(script.Parent.UiLayout)
 
@@ -133,6 +134,11 @@ function MonsterSelectView.attack(monsterId: string): AttackCard?
 		short = ABILITY_LINES[attack.id] or attack.description,
 		carrierTag = CARRIER_TAGS[attack.carrier],
 	}
+end
+
+-- How the monster plays in Capture the Pumpkin (UX/CaptureRoles); nil when it has no phrase.
+function MonsterSelectView.captureHint(monsterId: string): string?
+	return CaptureRoles.hint(monsterId)
 end
 
 function MonsterSelectView.subtitle(monsterId: string): string

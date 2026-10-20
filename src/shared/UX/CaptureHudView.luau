@@ -124,9 +124,9 @@ CaptureHudView.RULES = table.freeze({
 	headline = "Steal theirs. Bring it home. Keep yours.",
 	-- Most important first: a short card (a phone) shows only the first lines that fit.
 	lines = table.freeze({
-		"Your own pumpkin must be home to score.",
+		"Your pumpkin must be home to score.",
 		"Three captures wins.",
-		"Grab their pumpkin and carry it to your Hearth.",
+		"Carry theirs to your Hearth.",
 	}),
 })
 
