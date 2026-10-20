@@ -173,6 +173,7 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	local view = Session.data("CurrentGame")
 	local mode = typeof(view) == "table" and view.modeId and ModeCatalog.get(view.modeId)
 	local map = typeof(view) == "table" and view.mapId and MapCatalog.get(view.mapId)
+	local inCapture = typeof(view) == "table" and view.modeId == "capture_the_pumpkin"
 	Type.label({
 		parent = header,
 		text = string.format(
@@ -466,8 +467,13 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 		hintLine.Visible = detail.kind == "locked" and not detail.shop
 		shop.holder.Visible = detail.kind == "locked" and detail.shop
 		if detail.kind == "owned" then
-			ownedLine.Text = if detail.skinLine
-				then detail.skinLine .. "   ·   " .. (detail.ownedLine or "")
+			local captureHint = if inCapture then MonsterSelectView.captureHint(monsterId) else nil
+			-- In Capture the meta row says how this monster plays there (UX/CaptureRoles).
+			ownedLine.Text = if captureHint
+				then "Capture · " .. captureHint
+				elseif detail.skinLine then detail.skinLine
+					.. "   ·   "
+					.. (detail.ownedLine or "")
 				else detail.ownedLine or ""
 			shopId = nil
 		else

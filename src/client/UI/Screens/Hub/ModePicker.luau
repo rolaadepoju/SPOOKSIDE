@@ -14,8 +14,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local UX = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX")
 local HubViews = require(UX:WaitForChild("HubViews"))
+local CaptureRoles = require(UX:WaitForChild("CaptureRoles"))
 
 local UI = script.Parent.Parent.Parent
+local Session = require(UI.Session)
 local Theme = require(UI.Theme)
 local Kit = require(UI.Kit)
 local Ink = UI:WaitForChild("Ink")
@@ -44,6 +46,16 @@ local CAPTIONS: { [string]: string } = {
 }
 
 local current: { holder: Frame }? = nil
+
+-- The line under CASUAL: when this Hub's current game is Capture the Pumpkin it says so, so the mode
+-- is explained before PLAY (UX/CaptureRoles).
+local function casualCaption(): string
+	local view = Session.data("CurrentGame")
+	if typeof(view) == "table" and view.modeId == CaptureRoles.MODE_ID then
+		return CaptureRoles.MODE_BLURB
+	end
+	return CAPTIONS.casual
+end
 
 function ModePicker.isOpen(): boolean
 	return current ~= nil
@@ -130,7 +142,9 @@ function ModePicker.open(o: Options)
 		})
 		local caption = Type.label({
 			parent = row,
-			text = mode.reason or CAPTIONS[mode.id] or "",
+			text = mode.reason or (if mode.id == "casual"
+				then casualCaption()
+				else CAPTIONS[mode.id]) or "",
 			role = Theme.type.caption,
 			size = 16,
 			color = if mode.locked then Theme.text.onPaperSecondary else Theme.text.onPaperMuted,

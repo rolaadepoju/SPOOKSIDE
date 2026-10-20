@@ -321,6 +321,7 @@ return {
 		Expect.falsy(CaptureHudView.carryPrompt(counts))
 		Expect.truthy(string.find(CaptureHudView.RULES.headline, "Steal theirs", 1, true) ~= nil)
 		for _, line in CaptureHudView.RULES.lines do
+			Expect.truthy(#line <= 40, "rules lines stay short for a phone")
 			Expect.equal(
 				string.find(string.lower(line), "first to", 1, true),
 				nil,
