@@ -36,6 +36,24 @@ Deployed PRIVATELY to all five DEV and all five production places as **`lc-2026-
 | Crate family | UPLOADED, PLAYED IN STUDIO, NOT DEPLOYED | Curio Trunk, Monster Trunk, Paper & Ink Parcel, Seasonal Parcel: Blender models, 20 RolaWorks meshes in `CrateKit`, each crate's own latch and lid measured in Studio Play (`docs/design/CRATE_FAMILY.md`); peel band floor fix. The Shop still sells one crate (wardrobe trunk), so nothing is player-visible until the CRATES tab passes `crateType` |
 | Still open | — | 3 remaining badges (next free window); crate family (3-4 crate models in Blender); per-item crate reveals; expanded shop scenery, Game Pass shelf and inventory; original-four presentation clips + premium skin / clip uploads; Battle Pass premium art (16 rows); phone/gamepad hardware; four-account Ranked |
 
+## Session 2026-10-20 (b): content completion batch (in progress)
+
+Base `527dc9c2` → `1793ab5d` (pushed). Not yet deployed (production still `lc-2026-10-20.3`).
+
+| Item | State | Evidence / next |
+|---|---|---|
+| Premium skins ×9 | UPLOADED + PRICED | 3D Importer under RolaWorks (rig, meshes, textures; 99 assets incl. TexturePacks, all creator RolaWorks); templates `assets/skins/SS_<M>_Skin_Premium_FBX.rbxmx`; Moonlit Inspector re-imported from the reworked FBX (seated hat checked in Studio). Developer Products R$149 DEV 3720221541/728/853/991, 3720222121/235/344/465/579; production 3720222709/786/885, 3720223020/121/240/381/487/586 (werewolf, witch, ghost, skeleton, mummy, patchwork, scarecrow, gargoyle, slime). None bought |
+| Coin finish skins ×9 | UPLOADED | 18 Images (RolaWorks), `assets/skin_manifests/coin_finishes_ids_2026-10-20.json`, templates by `tools/skins/build-finish-templates.mjs` |
+| Presentation clips ×25 | UPLOADED + WIRED | Select/READY/TopKeepers/Mastery for the four starters (presenter CLIPS) + nine personality emotes (EmoteClips, catalog FINAL); ids in `presentation_clips_upload.json`. NOT yet seen playing in Studio |
+| Crate family models | UPLOADED (earlier) + LINEUP MERGED | Curio 300 / Monster 350 / Paper & Ink 200 / Seasonal COMING SOON; pools today: Curio 20 (22 with Vampire), Parcel 21, Monster Trunk disabled for every monster (2 eligible each, minimum 3). Reveal per-item presentation + stage cut merged; NOT seen in Studio |
+| Game Pass shelf + scenery + bundles | MERGED + 24 MERCH MESHES UPLOADED | `ShopKit.Merch` (29 meshes RolaWorks); Candlelight bundle renamed Candlelight Collection (owner: rename the Creator Hub product display name); NOT seen in Studio |
+| Coin identity collection | MERGED | 38 Coin-only identity items (catalog 234 → 275) |
+| Last Train trim | FIXED | wood_cream atlas darkened, new colour/roughness Images 74745707597850 / 90174135384996; NOT re-seen in Studio |
+| Last Train roofs | AUDITED | `tests/LastTrainRoofReach.spec`: no carrier-reachable NoRest surface |
+| Battle Pass content | IN PROGRESS | worker authoring 7 pass skins + 9 clips (Blender); then upload + wire |
+| Badges 6-8 | WAITING | next free GMT window (2026-10-21 00:00 GMT or later) |
+| Still to do | — | Studio verification of shop/crates/clips; Capture 4-client run + Moon/Draw on screen; DEV + production private deploy; Roblox Player smoke on the new candidate |
+
 ## Acceptance matrix
 
 Status is the implementation state; Result is verification (PASS = seen working where stated).
