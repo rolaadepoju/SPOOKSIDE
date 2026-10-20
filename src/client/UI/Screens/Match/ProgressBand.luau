@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local UX = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX")
 local MasteryView = require(UX:WaitForChild("MasteryView"))
+local NextGoalView = require(UX:WaitForChild("NextGoalView"))
 local PostmatchView = require(UX:WaitForChild("PostmatchView"))
 local UiLayout = require(UX:WaitForChild("UiLayout"))
 
@@ -32,6 +33,7 @@ local MasteryMoment = require(script.Parent.MasteryMoment)
 local ProgressBand = {}
 
 ProgressBand.SHRINE_H = 118
+ProgressBand.FILL_H = 12 -- the next-candle fill's row under the candle row
 ProgressBand.ACCOUNT_SHARE = 0.3 -- the account column's share of the band
 ProgressBand.START_DELAY = 0.9 -- seconds: after the haul's prizes have landed
 
@@ -111,11 +113,29 @@ function ProgressBand.render(
 	local kickerPx, linePx = px(14), px(17)
 	local kickerH = math.ceil(kickerPx * 1.35)
 	local lineH = math.ceil(linePx * 1.4)
-	local height = kickerH + 6 + ProgressBand.SHRINE_H + 6 + lineH
+	-- `height` is the two columns; the NEXT note (one line, the same pick as the Hub's Next goal
+	-- strip) sits under both, and the next-candle fill under the candle row.
+	local goal = NextGoalView.fromResult(result, matchId)
+	local fillH = if moment and moment.after.current then ProgressBand.FILL_H else 0
+	local nextH = if goal then lineH + 6 else 0
+	local height = kickerH + 6 + ProgressBand.SHRINE_H + fillH + 6 + lineH
+	local fullHeight = height + nextH
 	band.Size = if fixedWidth
-		then UDim2.fromOffset(fixedWidth, height)
-		else UDim2.new(1, 0, 0, height)
+		then UDim2.fromOffset(fixedWidth, fullHeight)
+		else UDim2.new(1, 0, 0, fullHeight)
 	band.Visible = true
+	if goal then
+		Type.label({
+			parent = band,
+			text = "NEXT: " .. goal.text,
+			role = Theme.type.compact,
+			size = linePx,
+			color = Theme.state.focus,
+			box = UDim2.fromOffset(width, lineH),
+			position = UDim2.fromOffset(0, height + 6),
+			name = "Next",
+		})
+	end
 	local delay = if Motion.reduced() then 0 else ProgressBand.START_DELAY
 
 	local accountW = if moment then math.floor(width * ProgressBand.ACCOUNT_SHARE) else width
@@ -174,7 +194,7 @@ function ProgressBand.render(
 		})
 	end
 	if not moment then
-		return height
+		return fullHeight
 	end
 	local mastery = moment :: MasteryView.Moment
 
@@ -223,6 +243,20 @@ function ProgressBand.render(
 		px = px,
 	})
 	shrine.set(mastery.before)
+	-- The next-candle fill: a thin tube under the row, from where the candle stood before this match
+	-- to where it stands now (it fills once, with the row; nothing runs per frame).
+	if fillH > 0 then
+		local fill, setFill =
+			Pieces.tube(column, UDim2.fromOffset(columnW, math.max(6, px(6))), Theme.state.focus)
+		fill.Name = "NextCandleFill"
+		fill.Position = UDim2.fromOffset(0, kickerH + 6 + ProgressBand.SHRINE_H + 4)
+		setFill(mastery.before.progress)
+		task.delay(delay, function()
+			if state.token == token and band.Parent then
+				setFill(mastery.after.progress)
+			end
+		end)
+	end
 	local caption = Type.label({
 		parent = column,
 		text = mastery.addedText,
@@ -266,7 +300,7 @@ function ProgressBand.render(
 		local seconds = shrine.play(mastery)
 		task.delay(if Motion.reduced() then 0 else seconds, settled)
 	end)
-	return height
+	return fullHeight
 end
 
 return ProgressBand

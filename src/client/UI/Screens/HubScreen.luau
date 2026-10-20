@@ -134,6 +134,52 @@ local function showTicket()
 	})
 end
 
+-- The "Next goal" strip under the corner: NEXT, then the one most useful thing to do
+-- (UX/NextGoalView). Text only; it shows when there is a goal and the layout left it room.
+local function showGoal()
+	local plaque, label = refs.goal, refs.goalText
+	if not plaque or not label then
+		return
+	end
+	local text = HubViews.nextGoal(state)
+	if text then
+		label.Text = text
+	end
+	plaque.Visible = text ~= nil and refs.goalFits == true
+end
+
+local function buildGoal()
+	local plaque = Pieces.plaque(root, UDim2.fromOffset(330, 30), nil, nil, "NextGoal")
+	plaque.holder.Visible = false
+	refs.goal = plaque.holder
+	local row = Instance.new("Frame")
+	row.BackgroundTransparency = 1
+	row.Size = UDim2.fromScale(1, 1)
+	row.Parent = plaque.content
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 10)
+	pad.PaddingRight = UDim.new(0, 10)
+	pad.Parent = row
+	Type.label({
+		parent = row,
+		text = "Next",
+		role = Theme.type.kicker,
+		color = Theme.state.focus,
+		box = UDim2.new(0, 40, 1, 0),
+		name = "Kicker",
+	})
+	refs.goalText = Type.label({
+		parent = row,
+		text = "",
+		role = Theme.type.caption,
+		color = Theme.text.onNight,
+		box = UDim2.new(1, -46, 1, 0),
+		position = UDim2.fromOffset(46, 0),
+		scaled = true,
+		name = "Goal",
+	})
+end
+
 local function showCorner()
 	local corner = HubViews.corner(state)
 	if not corner or not refs.level then
@@ -155,6 +201,7 @@ local function showCorner()
 		control.setDot(tab.dot)
 	end
 	refs.setRewardsDot(HubViews.rewardsDot(state))
+	showGoal()
 end
 
 local function refresh()
@@ -397,6 +444,7 @@ function HubScreen.start(variant: string?)
 	refs.tabs = {}
 
 	buildCorner()
+	buildGoal()
 	local seal, settingsButton = Controls.seal({
 		parent = root,
 		icon = "gear",
@@ -567,9 +615,22 @@ function HubScreen.start(variant: string?)
 		Kit.place(refs.corner, layout.corner)
 		Kit.place(refs.seal, layout.seal)
 		Kit.place(refs.rewardsSeal, layout.rewards)
+		local fits = layout.goal.w > 0
 		if refs.socialSeal then
-			Kit.place(refs.socialSeal, SocialBookView.sealRect(layout, canvas))
+			local socialRect = SocialBookView.sealRect(layout, canvas)
+			Kit.place(refs.socialSeal, socialRect)
+			-- The strip gives way if the Social seal (or its caption) lands on it.
+			fits = fits
+				and not UiLayout.overlaps(layout.goal, {
+					x = socialRect.x - 8,
+					y = socialRect.y,
+					w = socialRect.w + 16,
+					h = socialRect.h + 24,
+				})
 		end
+		Kit.place(refs.goal, layout.goal)
+		refs.goalFits = fits
+		showGoal()
 		refs.ticket.place(layout.ticket)
 		Kit.place(refs.hints, layout.hints)
 		refs.hints.Visible = layout.hints.w > 0 and Glyphs.mode() == "gamepad"
