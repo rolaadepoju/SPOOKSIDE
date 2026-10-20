@@ -754,7 +754,9 @@ function IdentityDisplayView.stepFocus(index: number, direction: number, count: 
 	return ((index - 1 + direction) % count) + 1
 end
 
-export type Stage = { w: number, ground: number } -- the kit stage's footprint width, ground height
+-- The kit stage's footprint width and ground height; `packaging` false leaves the gift box out (a
+-- display of profile pieces that are not a bundle, e.g. the Night Patron pass).
+export type Stage = { w: number, ground: number, packaging: boolean? }
 
 IdentityDisplayView.STAGE_WIDTH = 7.6 -- studs the arrangement spans
 IdentityDisplayView.FIGURE_HEIGHT = 3.4 -- the monster's height (Presentation/Crate/CrateItemPreview)
@@ -810,7 +812,7 @@ function IdentityDisplayView.bundle(pieces: { Piece }, sample: string, stage: St
 	-- The bundle's packaging on the stage floor, front left: a closed gift box (body and lid) and a
 	-- wrapped parcel beside it, so the thing on show reads as a package you are about to open. Not
 	-- a bundle piece (no focus, no card); it is set dressing from the same kit.
-	do
+	if spec.packaging ~= false then
 		local boxScale = 0.62
 		local boxU, boxD = -2.35, -1.7
 		local box = IdentityDisplayView.BOX

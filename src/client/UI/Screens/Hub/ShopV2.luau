@@ -120,6 +120,7 @@ local CrateItemPreview =
 local MonsterUnlockReveal =
 	require(Presentation:WaitForChild("Unlock"):WaitForChild("MonsterUnlockReveal"))
 local ShopPurchase = require(script.Parent.ShopPurchase)
+local ShopPassShelf = require(script.Parent.ShopPassShelf)
 
 local ShopV2 = {}
 
@@ -423,6 +424,10 @@ function ShopV2.open(
 		confirmBack: Controls.Button,
 	}
 	local paper: Paper? = nil
+	-- The PATRON shelf (Screens/Hub/ShopPassShelf): mounted while that tag is open, on the paper layer
+	-- it was built for (a rebuilt layer takes its paper with it, so the shelf is mounted again).
+	local passShelf: ShopPassShelf.Shelf? = nil
+	local passShelfPaper: any = nil
 
 	local function packTile(id: string): CoinShopView.Tile?
 		return ShopSceneView.tile(view, id)
@@ -514,8 +519,12 @@ function ShopV2.open(
 		local directHit: GuiObject? = if direct then p.direct.button else nil
 		Focus.apply("SHOP-01", {
 			rail = p.rail,
-			tray = if trayOn then p.trayGroup elseif wardrobeOn then p.itemsScroll else nil,
-			ticket = if ticketOn then ticketHit else nil,
+			tray = if trayOn
+				then p.trayGroup
+				elseif wardrobeOn then p.itemsScroll
+				elseif passShelf then passShelf.stepGroup
+				else nil,
+			ticket = if ticketOn then ticketHit elseif passShelf then passShelf.ticketHit else nil,
 			close = p.close,
 		})
 		p.subRail.SelectionGroup = true
@@ -523,6 +532,7 @@ function ShopV2.open(
 		-- and slots (the engine only follows a link set on a selectable child).
 		local belowTags: GuiObject? = if prevHit
 			then prevHit
+			elseif passShelf then passShelf.firstHit
 			elseif rowOn then chosen
 			elseif directHit then directHit
 			elseif ticketOn then ticketHit
@@ -1386,9 +1396,35 @@ function ShopV2.open(
 		end
 	end
 
+	-- Mounts, keeps or clears the PATRON shelf for the open category.
+	local function passShelfTexts()
+		local p = paper
+		local want = p ~= nil and ShopSceneView.passesOn(view, st)
+		if passShelf and (not want or passShelfPaper ~= p) then
+			passShelf.destroy()
+			passShelf = nil
+			passShelfPaper = nil
+		end
+		if not want or not p or passShelf then
+			return
+		end
+		passShelfPaper = p
+		passShelf = ShopPassShelf.mount({
+			layer = p.layer,
+			viewports = holder,
+			layout = p.layout,
+			px = p.px,
+			reduced = Kit.reducedMotion(),
+			state = hooks.state,
+			refresh = hooks.refresh,
+			toast = hooks.toast,
+		})
+	end
+
 	local function render()
 		syncChips()
 		showcaseTexts()
+		passShelfTexts()
 		previewTexts()
 		slipTexts()
 		ticketTexts()
@@ -3494,6 +3530,10 @@ function ShopV2.open(
 			premium.destroy()
 		end
 		clearDisplay()
+		if passShelf then
+			passShelf.destroy()
+			passShelf = nil
+		end
 		if scene then
 			scene.destroy()
 		end

@@ -164,7 +164,7 @@ function ShopPassShelfView.build(state: any, waiting: boolean?): View
 		if not pass then
 			continue -- a pass this client does not know is never drawn
 		end
-		local owned = raw.owned == true
+		local owned: boolean = raw.owned == true
 		local forSale = raw.forSale == true
 		if not (owned or forSale) then
 			continue
@@ -174,7 +174,7 @@ function ShopPassShelfView.build(state: any, waiting: boolean?): View
 			and typeof(raw.gamePassId) == "number"
 			and raw.gamePassId > 0
 			and waiting ~= true
-		table.insert(entries, {
+		local entry: Entry = {
 			id = pass.id,
 			name = pass.displayName,
 			kicker = ShopPassShelfView.KICKER,
@@ -188,7 +188,8 @@ function ShopPassShelfView.build(state: any, waiting: boolean?): View
 				elseif waiting then "Checking with Roblox..."
 				else "Not owned yet.",
 			benefit = benefitOf(pass, base),
-		})
+		}
+		table.insert(entries, entry)
 	end
 	return { entries = entries, loading = false }
 end

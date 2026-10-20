@@ -248,6 +248,35 @@ function ShopMerchView.sceneryTriangles(): number
 	return total
 end
 
+-- The TEMP greybox room (Presentation/Shop/ShopTempKit) is smaller and faces the other way (its
+-- camera looks along -Z from z = +6.6, its back wall is at z = -6.5), so the scenery is carried over
+-- into it: the authored room's x and z map linearly into the greybox interior (mirrored in x, since
+-- the greybox camera looks the opposite way), pieces shrink to 0.75 and turn to face +Z.
+ShopMerchView.TEMP_ROOM = table.freeze({
+	centreX = -1,
+	halfWidth = 17,
+	front = 7, -- the greybox interior's near edge (authored z = front)
+	back = -6, -- and its far edge (authored z = back)
+	scale = 0.75,
+})
+
+export type Temp = { position: { number }, yaw: number, scale: number }
+
+function ShopMerchView.tempPlacement(placement: Placement): Temp
+	local room, temp = ShopMerchView.ROOM, ShopMerchView.TEMP_ROOM
+	local x, y, z = placement.position[1], placement.position[2], placement.position[3]
+	local depth = (z - room.front) / (room.back - room.front)
+	return {
+		position = {
+			temp.centreX - x * temp.halfWidth / room.halfWidth,
+			y * temp.scale,
+			temp.front + (temp.back - temp.front) * depth,
+		},
+		yaw = 180 - placement.yaw,
+		scale = placement.scale * temp.scale,
+	}
+end
+
 -- Pass staging ---------------------------------------------------------------------------------
 
 export type PassProp = {
