@@ -57,7 +57,14 @@ Candidate **`lc-2026-10-20.4` = `a241e11a`**: all five DEV and all five producti
 | Invite friends, notification opt-in, Join group, Get Premium | MERGED + SEEN (controls) | prompts themselves not opened; favorite prompt: no engine API, skipped |
 | Capture hints (mode card, Select, rules card) | MERGED | not seen on screen; Skeleton hint corrected |
 | Public-match spectating (Match servers) | MERGED | needs a multi-client Studio run; spectator root anchored |
-| Still open | — | badges 6-8 (free window after 2026-10-21 00:00 GMT); Mastery candles 2/4/5/6/8/9/10 art; pumpkin skins; Hub-hosted spectating; phone/gamepad hardware; four-account Ranked |
+| Mastery candle 4 Inkwork ×10, candle 8 Ability VFX ×10 | MERGED, inkwork SEEN | Paper & Ink recipes (`docs/testing/evidence/Studio_MasteryInkwork_Frames_2026-10-20.jpg`); VFX are recolours of the authored effects, not seen in a match yet |
+| Mastery clips ×40 (candles 2/5/6/9) | UPLOADED (RolaWorks) | ids in `assets/skin_manifests/mastery_clips_upload.json` (masked names matched by order and length = dialog ids); wiring in progress |
+| Hub WATCH of the live Hub round | MERGED | ticket Watch chip, `casual.watch` intent, ReplicationFocus on the arena; needs a 2-client Studio check |
+| Practice-round copy | FIXED | "Practice rounds don't award progress." (was "Custom games…") |
+| Capture Ending stamp | SEEN "DRAW!" | `docs/testing/evidence/capture/Studio_Capture_Ending_Draw_2026-10-20.jpg`; "Moon wins!" spec only |
+| Last Train trim | SEEN at night | warm tan, no glare (`StudioLastTrain_Trim_Night_2026-10-20.jpg`) |
+| Disk cleanup | DONE | 33 merged worker worktrees removed after checking for unique files (only Studio .fbm byproducts): 708 → 660 GB used |
+| Still open | — | badges 6-8 (free window after 2026-10-21 00:00 GMT); Mastery candle 10 (MASTERED skin + pose); pumpkin skins (worker); postmatch NEXT line and spectating need 2 clients; phone/gamepad hardware; four-account Ranked |
 
 ## Session 2026-10-20 (b): content completion batch (deployed in lc-2026-10-20.4)
 
