@@ -1,0 +1,65 @@
+{
+  "monster": "Werewolf",
+  "skin": "Postage Paid",
+  "accessory": "none (repaint only)",
+  "accessory_triangles": 0,
+  "accessory_bones": [],
+  "mesh_hash_default": "0726b8cf5942e6c2",
+  "mesh_hash_skin": "0726b8cf5942e6c2",
+  "mesh_unchanged": true,
+  "default_color": "../../../art/textures/werewolf/default/SS_Werewolf_Default_Color.png",
+  "default_roughness": "../../../art/textures/werewolf/default/SS_Werewolf_Default_Roughness.png",
+  "closeup_angle": 0,
+  "closeup_dist": 1.9,
+  "anchors": [
+    [
+      "#624B3B",
+      "#8E7048"
+    ],
+    [
+      "#78573F",
+      "#A58557"
+    ],
+    [
+      "#3E2F26",
+      "#5C452E"
+    ],
+    [
+      "#211916",
+      "#2E2218"
+    ],
+    [
+      "#877C6C",
+      "#B7A98A"
+    ],
+    [
+      "#CCB99C",
+      "#EADFC2"
+    ],
+    [
+      "#44434E",
+      "#D3C7A5"
+    ],
+    [
+      "#716E79",
+      "#E6DBBE"
+    ],
+    [
+      "#3E3C44",
+      "#B3A784"
+    ],
+    [
+      "#673E35",
+      "#6B4E30"
+    ],
+    [
+      "#501D1D",
+      "#3E232B"
+    ],
+    [
+      "#722C2C",
+      "#51303A"
+    ]
+  ],
+  "bands": []
+}

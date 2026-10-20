@@ -1,0 +1,85 @@
+{
+  "monster": "Ghost",
+  "skin": "Lost Letter",
+  "accessory": "Wax-sealed envelope with stamps and forwarding label held against the chest",
+  "accessory_triangles": 106,
+  "accessory_bones": [
+    "UpperTorso",
+    "Head"
+  ],
+  "mesh_hash_default": "d78164489902c0a7",
+  "mesh_hash_skin": "d78164489902c0a7",
+  "mesh_unchanged": true,
+  "default_color": "../../../art/textures/ghost/default/SS_Ghost_Default_Color.png",
+  "default_roughness": "../../../art/textures/ghost/default/SS_Ghost_Default_Roughness.png",
+  "closeup_angle": 15,
+  "closeup_dist": 2.8,
+  "anchors": [
+    [
+      "#E2DFF1",
+      "#EFE5CA"
+    ],
+    [
+      "#D9D5EA",
+      "#E0D5B6"
+    ],
+    [
+      "#C8C3D7",
+      "#C4B793"
+    ],
+    [
+      "#A49FB5",
+      "#A89A74"
+    ],
+    [
+      "#8F81A7",
+      "#8A7C5C"
+    ],
+    [
+      "#82729D",
+      "#76694E"
+    ],
+    [
+      "#5B526C",
+      "#4A402F"
+    ]
+  ],
+  "bands": [
+    [
+      "paper",
+      "#C4B793",
+      "#F2E9CE",
+      0.86
+    ],
+    [
+      "flap",
+      "#A89A74",
+      "#DCD0B0",
+      0.86
+    ],
+    [
+      "wax",
+      "#4A2428",
+      "#8A4A50",
+      0.4
+    ],
+    [
+      "stamp_blue",
+      "#2F4670",
+      "#6A84B4",
+      0.7
+    ],
+    [
+      "stamp_brass",
+      "#6C5230",
+      "#D3B576",
+      0.3
+    ],
+    [
+      "ink_twine",
+      "#26212C",
+      "#6A5C46",
+      0.8
+    ]
+  ]
+}

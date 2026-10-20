@@ -1,0 +1,105 @@
+{
+  "monster": "Werewolf",
+  "skin": "Night Courier",
+  "accessory": "Peaked courier cap with brass badge, mail bandolier with buckle, leather satchel with a letter",
+  "accessory_triangles": 270,
+  "accessory_bones": [
+    "UpperTorso",
+    "Head"
+  ],
+  "mesh_hash_default": "0726b8cf5942e6c2",
+  "mesh_hash_skin": "0726b8cf5942e6c2",
+  "mesh_unchanged": true,
+  "default_color": "../../../art/textures/werewolf/default/SS_Werewolf_Default_Color.png",
+  "default_roughness": "../../../art/textures/werewolf/default/SS_Werewolf_Default_Roughness.png",
+  "closeup_angle": -20,
+  "closeup_dist": 2.6,
+  "anchors": [
+    [
+      "#624B3B",
+      "#3A2A1E"
+    ],
+    [
+      "#78573F",
+      "#4A3626"
+    ],
+    [
+      "#3E2F26",
+      "#22180F"
+    ],
+    [
+      "#211916",
+      "#0F0A07"
+    ],
+    [
+      "#877C6C",
+      "#8D8270"
+    ],
+    [
+      "#CCB99C",
+      "#D8CAA8"
+    ],
+    [
+      "#44434E",
+      "#2B3652"
+    ],
+    [
+      "#716E79",
+      "#4A5A80"
+    ],
+    [
+      "#3E3C44",
+      "#1C2338"
+    ],
+    [
+      "#673E35",
+      "#6E5030"
+    ],
+    [
+      "#501D1D",
+      "#3E232B"
+    ],
+    [
+      "#722C2C",
+      "#51303A"
+    ]
+  ],
+  "bands": [
+    [
+      "navy",
+      "#141B30",
+      "#34436C",
+      0.78
+    ],
+    [
+      "band",
+      "#2E2218",
+      "#5A4630",
+      0.8
+    ],
+    [
+      "brass",
+      "#6A5230",
+      "#D2B574",
+      0.34
+    ],
+    [
+      "strap",
+      "#1C2338",
+      "#2F3A5C",
+      0.8
+    ],
+    [
+      "leather",
+      "#4A3520",
+      "#8A6A42",
+      0.74
+    ],
+    [
+      "paper",
+      "#B9AE92",
+      "#F0E7CD",
+      0.85
+    ]
+  ]
+}

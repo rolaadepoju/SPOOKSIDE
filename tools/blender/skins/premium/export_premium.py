@@ -23,13 +23,18 @@ REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 def main():
     if not bpy.app.background:
         raise SystemExit("export_premium.py: run in background Blender only")
-    monster = sys.argv[sys.argv.index("--") + 1]
+    args = sys.argv[sys.argv.index("--") + 1 :]
+    monster = args[0]
+    # optional (Midnight Mail pass skins): <file stem> <export sub folder>
+    stem = args[1] if len(args) > 1 else f"SS_{monster}_Skin_Premium"
+    sub = args[2] if len(args) > 2 else "premium"
     key = monster.lower()
-    out = os.path.join(REPO, "art", "export", key, "skins", "premium")
+    # a sub containing "/" is a repo-relative folder (the pass skins export into tracked art/blender/monsters/<m>/skins/export)
+    out = os.path.join(REPO, *sub.split("/")) if "/" in sub else os.path.join(REPO, "art", "export", key, "skins", sub)
     os.makedirs(out, exist_ok=True)
     export_skin.sockets_to_markers()
     export_skin.select_exportable()
-    path = os.path.join(out, f"SS_{monster}_Skin_Premium.fbx")
+    path = os.path.join(out, f"{stem}.fbx")
     export_skin.export_fbx(path)
     print("exported", path)
 

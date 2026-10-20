@@ -309,7 +309,7 @@ def make_atlas(name, bands, out_dir):
     return imgs, paths
 
 
-def finish_accessory(acc, monster, rig, bones, wfun, bands, tex_dir):
+def finish_accessory(acc, monster, rig, bones, wfun, bands, tex_dir, acc_name=None, mat_name=None):
     """Bake the Acc into a mesh object skinned to `bones` (2 names) with weights wfun(co) -> weight of bones[0]."""
     bm = acc.bm
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -328,7 +328,7 @@ def finish_accessory(acc, monster, rig, bones, wfun, bands, tex_dir):
                 loop[uvl].uv = acc.uvfn[f](loop.vert.co)
             else:
                 loop[uvl].uv = ((b + 0.5) / nb / (2 if ATLAS_PAINT else 1), 0.1 + 0.8 * z)
-    name = f"SS_{monster}_Premium_Accessory"
+    name = acc_name or f"SS_{monster}_Premium_Accessory"
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
@@ -344,8 +344,8 @@ def finish_accessory(acc, monster, rig, bones, wfun, bands, tex_dir):
             g0.add([v.index], w, "REPLACE")
         if w < 0.999:
             g1.add([v.index], 1.0 - w, "REPLACE")
-    imgs, paths = make_atlas(f"SS_{monster}_Premium_Accessory", bands, tex_dir)
-    mat = bpy.data.materials.new(f"M_{monster}_Premium_Accessory")
+    imgs, paths = make_atlas(name, bands, tex_dir)
+    mat = bpy.data.materials.new(mat_name or f"M_{monster}_Premium_Accessory")
     mat.use_nodes = True
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
@@ -384,10 +384,17 @@ def build(monster, spec):
     global ATLAS_PAINT, ORIENT
     ATLAS_PAINT = spec.get("paint")
     ORIENT = spec.get("orient")
-    spec["build"](acc, surf, rig)
-    tex_dir = os.path.join(REPO, "art", "textures", key, "skins", "premium")
-    accobj, tris, acc_paths = finish_accessory(acc, monster, rig, spec["bones"], spec["weight"], spec["bands"], tex_dir)
-    print("ACCESSORY triangles", tris, "bones", spec["bones"])
+    # Pass skins (Midnight Mail) reuse this builder with their own names; premium defaults are unchanged.
+    stem = spec.get("stem", f"SS_{monster}_Skin_Premium")
+    tex_dir = os.path.join(REPO, "art", "textures", key, "skins", spec.get("tex_sub", "premium"))
+    tris = 0
+    if spec.get("build"):  # a repaint-only skin (no accessory mesh) leaves "build" out
+        spec["build"](acc, surf, rig)
+        accobj, tris, acc_paths = finish_accessory(
+            acc, monster, rig, spec["bones"], spec["weight"], spec["bands"], tex_dir,
+            acc_name=spec.get("acc_name"), mat_name=spec.get("acc_mat"),
+        )
+    print("ACCESSORY triangles", tris, "bones", spec.get("bones"))
 
     # 2. the repaint
     tex = fc.read_png_raw(color_path)
@@ -428,25 +435,25 @@ def build(monster, spec):
     rough[..., :3] = np.clip(rough[..., :3] + delta_small[..., None], 0.05, 1.0)
     rough[..., 3] = 1.0
     os.makedirs(tex_dir, exist_ok=True)
-    cpath = os.path.join(tex_dir, f"SS_{monster}_Skin_Premium_Color.png")
-    rpath = os.path.join(tex_dir, f"SS_{monster}_Skin_Premium_Roughness.png")
+    cpath = os.path.join(tex_dir, f"{stem}_Color.png")
+    rpath = os.path.join(tex_dir, f"{stem}_Roughness.png")
     fc.write_png_raw(cpath, color)
     fc.write_png_raw(rpath, rough)
     for node, path, nm in ((color_node, cpath, "Color"), (rough_node, rpath, "Roughness")):
         old = node.image
         new = bpy.data.images.load(path)
-        new.name = f"SS_{monster}_Skin_Premium_{nm}"
+        new.name = f"{stem}_{nm}"
         new.colorspace_settings.name = old.colorspace_settings.name
         new.alpha_mode = old.alpha_mode
         node.image = new
         bpy.data.images.remove(old)
-    mat.name = f"M_{monster}_Premium_Body"
+    mat.name = spec.get("body_mat", f"M_{monster}_Premium_Body")
     if spec.get("post"):
         spec["post"]()
 
     skin_dir = os.path.join(REPO, "art", "blender", "monsters", key, "skins")
     os.makedirs(skin_dir, exist_ok=True)
-    out_blend = os.path.join(skin_dir, f"SS_{monster}_Skin_Premium.blend")
+    out_blend = os.path.join(skin_dir, f"{stem}.blend")
     assert os.path.abspath(out_blend) != os.path.abspath(bpy.data.filepath)
     bpy.ops.wm.save_as_mainfile(filepath=out_blend, relative_remap=True)
     after = fc.mesh_hash(fc.body_object(monster))
@@ -459,7 +466,7 @@ def build(monster, spec):
         skin=spec["display"],
         accessory=spec["accessory"],
         accessory_triangles=tris,
-        accessory_bones=list(spec["bones"]),
+        accessory_bones=list(spec.get("bones", [])),
         mesh_hash_default=before[0],
         mesh_hash_skin=after[0],
         mesh_unchanged=before == after,
@@ -468,8 +475,8 @@ def build(monster, spec):
         closeup_angle=spec.get("closeup_angle", 20),
         closeup_dist=spec.get("closeup_dist", 3.2),
         anchors=spec["anchors"],
-        bands=[[b[0], b[1], b[2], b[3]] for b in spec["bands"]],
+        bands=[[b[0], b[1], b[2], b[3]] for b in spec.get("bands", [])],
     )
-    with open(os.path.join(doc, "premium_report.json"), "w") as fh:
+    with open(os.path.join(doc, spec.get("report", "premium_report.json")), "w") as fh:
         json.dump(rep, fh, indent=2)
     print("PREMIUM", monster, spec["display"], "->", out_blend, "mesh unchanged:", before == after)

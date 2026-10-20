@@ -1,0 +1,79 @@
+{
+  "monster": "Skeleton",
+  "skin": "Parcel Post",
+  "accessory": "Twine-bound kraft parcel on the back with shoulder straps and address label, brass-eyeleted shipping tag",
+  "accessory_triangles": 274,
+  "accessory_bones": [
+    "Head",
+    "UpperTorso"
+  ],
+  "mesh_hash_default": "04909d464f91e521",
+  "mesh_hash_skin": "04909d464f91e521",
+  "mesh_unchanged": true,
+  "default_color": "../../../art/textures/skeleton/default/SS_Skeleton_Default_Color.png",
+  "default_roughness": "../../../art/textures/skeleton/default/SS_Skeleton_Default_Roughness.png",
+  "closeup_angle": 160,
+  "closeup_dist": 2.4,
+  "anchors": [
+    [
+      "#E9D5AD",
+      "#E4DAC0"
+    ],
+    [
+      "#DDC9A5",
+      "#D3C8AB"
+    ],
+    [
+      "#C7B596",
+      "#BBAF90"
+    ],
+    [
+      "#B1A289",
+      "#9E9273"
+    ],
+    [
+      "#A1917C",
+      "#7E7358"
+    ],
+    [
+      "#AD9B7B",
+      "#8B7F63"
+    ],
+    [
+      "#200D1A",
+      "#15110F"
+    ]
+  ],
+  "bands": [
+    [
+      "kraft",
+      "#7A5E3C",
+      "#BC9A68",
+      0.8
+    ],
+    [
+      "kraft_dark",
+      "#4E3A26",
+      "#8A6B44",
+      0.78
+    ],
+    [
+      "twine",
+      "#7A6A44",
+      "#C9B380",
+      0.88
+    ],
+    [
+      "paper",
+      "#B9AE92",
+      "#F0E7CD",
+      0.85
+    ],
+    [
+      "brass",
+      "#6C5230",
+      "#D3B576",
+      0.3
+    ]
+  ]
+}
