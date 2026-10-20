@@ -381,9 +381,9 @@ def run(cfg):
     print("REST_GROUND_Z", ground.rest_z)
     out_dir = os.path.join(REPO, "art", "blender", "monsters", low, "anim")
     out_blend = os.path.join(out_dir, cfg.get("blend_name", f"SS_{M_}_Presentation_Anim.blend"))
-    out_json = os.path.join(out_dir, "export", f"SS_{M_}_Presentation_Clips.json")
-    out_emote = os.path.join(out_dir, "export", f"SS_{M_}_Emote_Clips.json")
-    docs = os.path.join(REPO, "docs", "art", low, "anim")
+    out_json = os.path.join(out_dir, "export", cfg.get("pres_json", f"SS_{M_}_Presentation_Clips.json"))
+    out_emote = os.path.join(out_dir, "export", cfg.get("emote_json", f"SS_{M_}_Emote_Clips.json"))
+    docs = cfg.get("docs_dir") or os.path.join(REPO, "docs", "art", low, "anim")  # pass clips override (Midnight Mail)
     os.makedirs(out_dir, exist_ok=True)
     os.makedirs(docs, exist_ok=True)
     loops = {}

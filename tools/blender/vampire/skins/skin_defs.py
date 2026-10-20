@@ -60,6 +60,30 @@ VARIANTS = {
         "hair_sheen": "#AEB8D6",
         "rough": {"accent": 0.24},
     },
+    "SpecialHandling": {
+        # Midnight Mail pass skin (tier 16, premium track): a night-freight handler.
+        "display": "Special Handling",
+        "blend": "Vampire_SpecialHandling.blend",
+        "regions": {
+            "coat:0": "#2A3552",  # postal navy wool
+            "cape:0": "#34364A",  # charcoal-ink outside
+            "cape:1": "#B8A880",  # envelope-paper lining (the flare), security-tint lines painted over it
+            "collar:0": "#E2D7C2",  # bone collar
+            "collar:1": "#A89A78",
+            "head:0": "#D0D3E2",  # moonstone skin (still the brightest large value)
+            "lid:0": "#D0D3E2",
+            "hands:0": "#D0D3E2",
+            "ears:0": "#8D8FA8",
+            "ink:0": "#1C1F2E",
+            "curl:0": "#1C1F2E",
+            "accent:0": "#B08D4A",  # brass
+        },
+        "hair_lo": "#1B1F30",
+        "hair_hi": "#383F5C",
+        "hair_strand": "#8A93B4",
+        "hair_sheen": "#A9B2D0",
+        "rough": {"accent": 0.30},
+    },
 }
 
 # Part ids as in build_vampire_r5.PART_MATS order (documented here so the detail hooks do not import it).

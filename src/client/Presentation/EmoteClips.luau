@@ -15,6 +15,11 @@
 --                       (tools/blender/vampire/build_emote_cape_flourish.py): 2.6 s, once, in place,
 --                       Action priority, ends on the Idle pose. Markers: CapeFlare, BowStart, EarsPerk.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local PassArt = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Catalog"):WaitForChild("PassArt")
+)
+
 export type Clip = {
 	monster: string, -- the monster whose rig the clip is authored for
 	id: string, -- "rbxassetid://<digits>" once uploaded; "" until then
@@ -84,6 +89,14 @@ local CLIPS: { [string]: Clip } = {
 	},
 }
 
+-- The Midnight Mail pass emotes: their ids are recorded in ONE place, Catalog/PassArt.CLIPS (assets/skin_manifests/
+-- pass_clips_upload.json lists the files); an empty id plays nothing, like an unuploaded clip here.
+for itemId, art in PassArt.CLIPS do
+	if art.role == "emote" then
+		CLIPS[itemId] = { monster = art.monster, id = art.id, seconds = art.seconds }
+	end
+end
+
 local EmoteClips = {}
 
 -- A well-formed Animation asset id (never an arbitrary string).
@@ -99,6 +112,16 @@ function EmoteClips.get(itemId: string, monsterId: string): Clip?
 		return nil
 	end
 	return clip
+end
+
+-- The playable pass clip for ANY pass animation (emote, READY animation, result pose) on `monsterId`'s rig, or nil (unknown
+-- item, another monster's rig, or not uploaded yet). READY and result-pose playback hooks read it by role.
+function EmoteClips.passClip(itemId: string, monsterId: string, role: PassArt.ClipRole): Clip?
+	local art = PassArt.playableClip(itemId)
+	if not art or art.monster ~= monsterId or art.role ~= role then
+		return nil
+	end
+	return { monster = art.monster, id = art.id, seconds = art.seconds }
 end
 
 -- Every item id the table knows (the specs check each one is a real catalog emote).

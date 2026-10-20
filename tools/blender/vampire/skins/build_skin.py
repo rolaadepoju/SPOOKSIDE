@@ -173,7 +173,35 @@ def detail_curtain_call(g, lit, ctx):
     return lit
 
 
-DETAILS = {"VelvetMoth": detail_velvet_moth, "CurtainCall": detail_curtain_call}
+def detail_special_handling(g, lit, ctx):
+    """Envelope security-tint lines on the capelet lining, a cream strapping tape with oxblood ticks round the coat, a
+    circular special-handling stamp (double ring and a centre dot) on the back of the capelet."""
+    cape1 = g.math("MULTIPLY", region_mask(g, "part", sd.PART_ID["cape"]), region_mask(g, "mi", 1))
+    wave = g.math("SINE", g.math("MULTIPLY", g.math("ADD", ctx["x"], ctx["z"]), 40.0))
+    line = g.smooth(wave, 0.55, 0.85)
+    lit = g.mix(lit, lin("#2C3A66"), g.math("MULTIPLY", g.math("MULTIPLY", line, cape1), 0.6))
+    coat = region_mask(g, "part", sd.PART_ID["coat"])
+    dz = g.math("ABSOLUTE", g.math("SUBTRACT", ctx["z"], 2.85))
+    tape = g.math("MULTIPLY", g.smooth(dz, 0.11, 0.085), coat)
+    lit = g.mix(lit, lin("#D8CBA8"), g.math("MULTIPLY", tape, 0.95))
+    ang = g.math("ARCTAN2", ctx["y"], ctx["x"])
+    tick = g.smooth(g.math("COSINE", g.math("MULTIPLY", ang, 26.0)), 0.78, 0.9)
+    lit = g.mix(lit, lin("#70343C"), g.math("MULTIPLY", g.math("MULTIPLY", tape, tick), 0.9))
+    cape0 = g.math("MULTIPLY", region_mask(g, "part", sd.PART_ID["cape"]), region_mask(g, "mi", 0))
+    back = g.smooth(ctx["y"], 0.2, 0.7)
+    dx = ctx["x"]
+    dzs = g.math("SUBTRACT", ctx["z"], 2.55)
+    d = g.math("POWER", g.math("ADD", g.math("MULTIPLY", dx, dx), g.math("MULTIPLY", dzs, dzs)), 0.5)
+    m = g.math("MULTIPLY", cape0, back)
+    ring1 = g.math("MULTIPLY", g.smooth(d, 0.64, 0.6), g.smooth(d, 0.54, 0.58))
+    ring2 = g.math("MULTIPLY", g.smooth(d, 0.42, 0.38), g.smooth(d, 0.33, 0.37))
+    dot = g.smooth(d, 0.12, 0.08)
+    mark = g.math("MAXIMUM", g.math("MAXIMUM", ring1, ring2), dot)
+    lit = g.mix(lit, lin("#D8CBA8"), g.math("MULTIPLY", g.math("MULTIPLY", mark, m), 0.9))
+    return lit
+
+
+DETAILS = {"VelvetMoth": detail_velvet_moth, "CurtainCall": detail_curtain_call, "SpecialHandling": detail_special_handling}
 
 
 # ---- the bake --------------------------------------------------------------------------------------------------

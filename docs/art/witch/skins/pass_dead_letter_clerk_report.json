@@ -1,0 +1,99 @@
+{
+  "monster": "Witch",
+  "skin": "Dead Letter Clerk",
+  "accessory": "Twine belt, kraft mail satchel with envelope, brass buckle with wax seal",
+  "accessory_triangles": 142,
+  "accessory_bones": [
+    "UpperTorso",
+    "LowerTorso"
+  ],
+  "mesh_hash_default": "78828d686b54501c",
+  "mesh_hash_skin": "78828d686b54501c",
+  "mesh_unchanged": true,
+  "default_color": "../../../art/textures/witch/default/SS_Witch_Default_Color.png",
+  "default_roughness": "../../../art/textures/witch/default/SS_Witch_Default_Roughness.png",
+  "closeup_angle": -60,
+  "closeup_dist": 3.0,
+  "anchors": [
+    [
+      "#5C2C4E",
+      "#A08C5E"
+    ],
+    [
+      "#46203B",
+      "#7D6C46"
+    ],
+    [
+      "#5F2E51",
+      "#A89460"
+    ],
+    [
+      "#425A5D",
+      "#5E6580"
+    ],
+    [
+      "#364B4E",
+      "#4D5470"
+    ],
+    [
+      "#273B3F",
+      "#3A4058"
+    ],
+    [
+      "#4C6467",
+      "#6A7189"
+    ],
+    [
+      "#233436",
+      "#2B3047"
+    ],
+    [
+      "#1B292B",
+      "#1E2236"
+    ],
+    [
+      "#3F5750",
+      "#8A7C55"
+    ],
+    [
+      "#D2C9B5",
+      "#DDD0AE"
+    ],
+    [
+      "#A39C8C",
+      "#ABA085"
+    ]
+  ],
+  "bands": [
+    [
+      "kraft",
+      "#4E3A26",
+      "#A98756",
+      0.78
+    ],
+    [
+      "brass",
+      "#6C5230",
+      "#D3B576",
+      0.3
+    ],
+    [
+      "wax",
+      "#4A2428",
+      "#8A4A50",
+      0.4
+    ],
+    [
+      "paper",
+      "#B9AE92",
+      "#EFE6CC",
+      0.85
+    ],
+    [
+      "twine",
+      "#7A6A44",
+      "#C2AC78",
+      0.88
+    ]
+  ]
+}

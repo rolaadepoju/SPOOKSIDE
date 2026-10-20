@@ -89,9 +89,10 @@ def load_posemod(monster):
 
 
 def main():
-    monster = sys.argv[sys.argv.index("--") + 1]
+    args = sys.argv[sys.argv.index("--") + 1 :]
+    monster = args[0]
+    acc = bpy.data.objects[args[1] if len(args) > 1 else f"SS_{monster}_Premium_Accessory"]  # pass skins name theirs
     arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
-    acc = bpy.data.objects[f"SS_{monster}_Premium_Accessory"]
     meshes = [o for o in bpy.data.objects if o.type == "MESH" and o.parent == arm]
     body_meshes = [o for o in meshes if o is not acc]
     me = acc.data

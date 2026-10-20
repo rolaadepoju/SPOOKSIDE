@@ -132,10 +132,22 @@ def write_srgb_png(path, rows):
 
 def main():
     fc.need_background()
-    monster = sys.argv[sys.argv.index("--") + 1]
+    args = sys.argv[sys.argv.index("--") + 1 :]
+    monster = args[0]
+    # optional (Midnight Mail pass skins): <report json> <accessory object or "-"> <output prefix>
+    report_name = args[1] if len(args) > 1 else "premium_report.json"
+    acc_name = args[2] if len(args) > 2 else f"SS_{monster}_Premium_Accessory"
+    prefix = args[3] if len(args) > 3 else "premium"
     key = monster.lower()
     body = fc.body_object(monster)
-    acc = bpy.data.objects[f"SS_{monster}_Premium_Accessory"]
+    acc = bpy.data.objects.get(acc_name)
+    ab = None
+    if acc is None:  # repaint-only skin: frame the whole body, hide nothing
+
+        class _NoAcc:
+            hide_render = False
+
+        acc = _NoAcc()
     for o in bpy.data.objects:
         if o.type == "ARMATURE":
             o.data.pose_position = "REST"
@@ -145,31 +157,34 @@ def main():
     lo, hi = pts.min(0), pts.max(0)
     center = Vector(((lo + hi) / 2).tolist())
     height = float(max(hi[2] - lo[2], (hi[0] - lo[0]) * 1.1))
-    ab = np.array([acc.matrix_world @ v.co for v in acc.data.vertices])
-    acenter = Vector(((ab.min(0) + ab.max(0)) / 2).tolist())
-    asize = float(max((ab.max(0) - ab.min(0)).max(), 0.6))
+    if not isinstance(acc, type) and hasattr(acc, "data"):
+        ab = np.array([acc.matrix_world @ v.co for v in acc.data.vertices])
+        acenter = Vector(((ab.min(0) + ab.max(0)) / 2).tolist())
+        asize = float(max((ab.max(0) - ab.min(0)).max(), 0.6))
+    else:
+        acenter, asize = center, height
 
     mat = body.data.materials[0]
     cn = next(n for n in mat.node_tree.nodes if n.type == "TEX_IMAGE" and "Color" in n.image.name)
     rn = next(n for n in mat.node_tree.nodes if n.type == "TEX_IMAGE" and "Roughness" in n.image.name)
     skin_c, skin_r = cn.image, rn.image
-    rep = json.load(open(os.path.join(fc.REPO, "docs", "art", key, "skins", "premium_report.json")))
+    rep = json.load(open(os.path.join(fc.REPO, "docs", "art", key, "skins", report_name)))
     dc = bpy.data.images.load(os.path.join(fc.REPO, rep["default_color"]))
     dr = bpy.data.images.load(os.path.join(fc.REPO, rep["default_roughness"]))
     dc.colorspace_settings.name = "sRGB"
     dr.colorspace_settings.name = "Non-Color"
-    out = os.path.join(fc.REPO, "docs", "art", key, "skins")
+    out = os.environ.get("SS_RENDER_OUT") or os.path.join(fc.REPO, "docs", "art", key, "skins")
     os.makedirs(out, exist_ok=True)
 
     setup_scene("studio")
     camera(ANGLES["34"], center, height)
-    write_srgb_png(os.path.join(out, "premium_34.png"), render_to_array("studio"))
+    write_srgb_png(os.path.join(out, f"{prefix}_34.png"), render_to_array("studio"))
     camera(ANGLES["back"], center, height)
-    write_srgb_png(os.path.join(out, "premium_back.png"), render_to_array("studio"))
+    write_srgb_png(os.path.join(out, f"{prefix}_back.png"), render_to_array("studio"))
     camera(ANGLES["front"], center, height)
-    write_srgb_png(os.path.join(out, "premium_front.png"), render_to_array("studio"))
+    write_srgb_png(os.path.join(out, f"{prefix}_front.png"), render_to_array("studio"))
     camera(rep.get("closeup_angle", 20), acenter, asize, dist_mul=rep.get("closeup_dist", 3.2), lift=0.0)
-    write_srgb_png(os.path.join(out, "premium_closeup.png"), render_to_array("studio"))
+    write_srgb_png(os.path.join(out, f"{prefix}_closeup.png"), render_to_array("studio"))
     rows = []
     # front first for monsters whose premium reads from the front (Werewolf detective)
     for ang in (("front", "34", "back") if monster == "Werewolf" else ("34", "back")):
@@ -181,13 +196,13 @@ def main():
         cn.image, rn.image = skin_c, skin_r
         p = render_to_array("studio")
         rows.append(np.concatenate([d, p], axis=1))
-    write_srgb_png(os.path.join(out, "premium_vs_default.png"), np.concatenate(rows[::-1], axis=0))
+    write_srgb_png(os.path.join(out, f"{prefix}_vs_default.png"), np.concatenate(rows[::-1], axis=0))
     setup_scene("night")
     tiles = []
     for ang in ("34", "back"):
         camera(ANGLES[ang], center, height)
         tiles.append(render_to_array("night"))
-    write_srgb_png(os.path.join(out, "premium_night.png"), np.concatenate(tiles, axis=1))
+    write_srgb_png(os.path.join(out, f"{prefix}_night.png"), np.concatenate(tiles, axis=1))
 
 
 main()

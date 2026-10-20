@@ -174,3 +174,7 @@ Keep the Route at about 6 tiers. Let the rested bonus, which only helps players 
 - **Theme candidates:** *Lamplighters* (the guild that lights the neighbourhood's lanterns), *Paper Puppet Theatre* (cut-card puppets and toy stages), *Night School* (chalk, satchels and a very strict bell). Each must pass the year-round test: it would make sense in March.
 - **Content per season (steady, full plan):** 4 headline skins (3 Costume + 1 Remake), 7 Finishes (3 premium + 4 free), 3 pumpkin skins (2 premium + 1 free), 3 universal emotes (2 premium + 1 free), 1 pose, 1 podium effect, 1 eyelight, 8 banners, 8 titles, about 35 stamps. Lean: 4 Costume headline skins, no Finishes, 3 pumpkin skins, 2 universal emotes (1 premium + 1 free), 6 banners, 24 stamps.
 - **Universal animation cap:** once the roster passes eight, at most two universal emotes or poses a season across the pass and the shop together; the rest become signature items.
+
+## Art status (Blender stage)
+
+The 16 fitted pass pieces (7 skins, 4 emotes, 3 result poses, 2 READY animations) are AUTHORED in Blender and listed for upload in `assets/skin_manifests/pass_skins_upload.json` and `pass_clips_upload.json`; nothing is uploaded and no row is FINAL. Review sheets, rebuild commands, the one registry (`src/shared/Catalog/PassArt.luau`) and the honest weaknesses: `docs/art/battle_pass/BATTLE_PASS_ART.md`.

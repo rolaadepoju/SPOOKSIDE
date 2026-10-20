@@ -1,0 +1,139 @@
+{
+  "monster": "Mummy",
+  "skin": "Airmail",
+  "accessory": "Courier strap with brass AIR MAIL badge and a folded paper aeroplane",
+  "accessory_triangles": 168,
+  "accessory_bones": [
+    "UpperTorso",
+    "Head"
+  ],
+  "mesh_hash_default": "b51aff23751fa797",
+  "mesh_hash_skin": "b51aff23751fa797",
+  "mesh_unchanged": true,
+  "default_color": "art/textures/mummy/default/SS_Mummy_Default_Color.png",
+  "default_roughness": "art/textures/mummy/default/SS_Mummy_Default_Roughness.png",
+  "closeup_angle": 15,
+  "closeup_dist": 3.0,
+  "anchors": [
+    [
+      "#FEEAAF",
+      "#EAE0C4"
+    ],
+    [
+      "#EFD4A0",
+      "#DDD2B2"
+    ],
+    [
+      "#DDC290",
+      "#CCC1A0"
+    ],
+    [
+      "#C8AE7F",
+      "#B9AE8E"
+    ],
+    [
+      "#B49D76",
+      "#A39A7C"
+    ],
+    [
+      "#9D8E71",
+      "#8C8570"
+    ],
+    [
+      "#DCB471",
+      "#D8CAA6"
+    ],
+    [
+      "#D4AA66",
+      "#CFC09A"
+    ],
+    [
+      "#EEBB6B",
+      "#E2D5B0"
+    ],
+    [
+      "#FCC875",
+      "#EDE1BC"
+    ],
+    [
+      "#C9A061",
+      "#C1B28E"
+    ],
+    [
+      "#BB955A",
+      "#B4A581"
+    ],
+    [
+      "#AE8A54",
+      "#A49676"
+    ],
+    [
+      "#9C7D4E",
+      "#8E8062"
+    ],
+    [
+      "#87623C",
+      "#7A6D52"
+    ],
+    [
+      "#8A714A",
+      "#7E7258"
+    ],
+    [
+      "#6A5135",
+      "#60563F"
+    ],
+    [
+      "#46362A",
+      "#3F392D"
+    ],
+    [
+      "#1F1913",
+      "#1B1813"
+    ],
+    [
+      "#2E8480",
+      "#70343C"
+    ],
+    [
+      "#226965",
+      "#4E2428"
+    ],
+    [
+      "#211229",
+      "#10101A"
+    ]
+  ],
+  "bands": [
+    [
+      "strap",
+      "#2E3D63",
+      "#5A78AA",
+      0.8
+    ],
+    [
+      "brass",
+      "#6A5230",
+      "#D2B574",
+      0.34
+    ],
+    [
+      "enamel",
+      "#2F4670",
+      "#6A84B4",
+      0.5
+    ],
+    [
+      "paper",
+      "#BDB293",
+      "#F2EAD2",
+      0.86
+    ],
+    [
+      "fold",
+      "#364A74",
+      "#7C94C0",
+      0.8
+    ]
+  ]
+}
