@@ -1,0 +1,248 @@
+{
+  "asset": "SPK_PumpkinSkins_v1",
+  "role": "Cosmetic coats for the Keep the Pumpkin objective (docs/content/PUMPKIN_AND_SOCIAL_COSMETICS.md section 1). Same geometry as the hero pumpkin v2; only the material differs.",
+  "builder": "tools/blender/objective/build_pumpkin_skins.py",
+  "base": "assets/objective/hero_pumpkin.json",
+  "roblox": {
+    "container": "ReplicatedStorage.ObjectiveArt",
+    "template": "one Model per skin, named by `template`, built exactly like HeroPumpkin (WorldPivot at the ball centre; Body and Stem MeshParts, each with a SurfaceAppearance, the Body's carrying the EmissiveMaskContent; Stem has the StemBase attachment)",
+    "fallback": "a missing template falls back to the default hero pumpkin (Shared/Pumpkin/PumpkinSkins)"
+  },
+  "imported": false,
+  "skins": [
+    {
+      "key": "tallow",
+      "name": "Tallow",
+      "asset": "SPK_PumpkinSkin_Tallow",
+      "template": "PumpkinSkin_Tallow",
+      "source": "art/blender/objective/SPK_PumpkinSkin_Tallow.blend",
+      "fbx": "art/blender/objective/export/SPK_PumpkinSkin_Tallow.fbx",
+      "textures": {
+        "color": "art/textures/objective/SPK_PumpkinSkin_Tallow_Color.png",
+        "roughness": "art/textures/objective/SPK_PumpkinSkin_Tallow_Roughness.png",
+        "emissiveMask": "art/textures/objective/SPK_PumpkinSkin_Tallow_EmissiveMask.png"
+      },
+      "parts": {
+        "Body": "SPK_PumpkinSkin_Tallow_Body",
+        "Stem": "SPK_PumpkinSkin_Tallow_Stem"
+      },
+      "stemBaseFromBody": [
+        -0.09,
+        0.538,
+        0.0
+      ],
+      "validation": {
+        "name": "SPK_PumpkinSkin_Tallow",
+        "status": "modeled",
+        "triangles": 4488,
+        "budget": 5000,
+        "materials": 1,
+        "nonManifoldEdges": 0,
+        "inwardIslands": 0,
+        "exposedInwardIslands": 0,
+        "openIslands": 0,
+        "sizeStuds": [
+          2.89,
+          2.73,
+          2.84
+        ],
+        "horizontalRadius": 1.648,
+        "bottomBelowCentre": 1.22,
+        "topAboveCentre": 1.507,
+        "parts": {
+          "SPK_PumpkinSkin_Tallow_Body": {
+            "triangles": 3888,
+            "boundsCentreFromBody": [
+              -0.093,
+              -0.163,
+              0.04
+            ],
+            "sizeStuds": [
+              2.89,
+              2.11,
+              2.84
+            ]
+          },
+          "SPK_PumpkinSkin_Tallow_Stem": {
+            "triangles": 600,
+            "boundsCentreFromBody": [
+              -0.174,
+              0.954,
+              0.0
+            ],
+            "sizeStuds": [
+              1.35,
+              1.11,
+              1.12
+            ]
+          }
+        },
+        "stemBaseFromBody": [
+          -0.09,
+          0.538,
+          0.0
+        ],
+        "collision": "none: the presenter's parts are anchored with CanCollide, CanQuery and CanTouch off; the invisible physics ball is the gameplay body",
+        "export": "art/blender/objective/export/SPK_PumpkinSkin_Tallow.fbx",
+        "problems": [],
+        "result": "PASS"
+      }
+    },
+    {
+      "key": "inkwell",
+      "name": "Inkwell",
+      "asset": "SPK_PumpkinSkin_Inkwell",
+      "template": "PumpkinSkin_Inkwell",
+      "source": "art/blender/objective/SPK_PumpkinSkin_Inkwell.blend",
+      "fbx": "art/blender/objective/export/SPK_PumpkinSkin_Inkwell.fbx",
+      "textures": {
+        "color": "art/textures/objective/SPK_PumpkinSkin_Inkwell_Color.png",
+        "roughness": "art/textures/objective/SPK_PumpkinSkin_Inkwell_Roughness.png",
+        "emissiveMask": "art/textures/objective/SPK_PumpkinSkin_Inkwell_EmissiveMask.png"
+      },
+      "parts": {
+        "Body": "SPK_PumpkinSkin_Inkwell_Body",
+        "Stem": "SPK_PumpkinSkin_Inkwell_Stem"
+      },
+      "stemBaseFromBody": [
+        -0.09,
+        0.538,
+        0.0
+      ],
+      "validation": {
+        "name": "SPK_PumpkinSkin_Inkwell",
+        "status": "modeled",
+        "triangles": 4488,
+        "budget": 5000,
+        "materials": 1,
+        "nonManifoldEdges": 0,
+        "inwardIslands": 0,
+        "exposedInwardIslands": 0,
+        "openIslands": 0,
+        "sizeStuds": [
+          2.89,
+          2.73,
+          2.84
+        ],
+        "horizontalRadius": 1.648,
+        "bottomBelowCentre": 1.22,
+        "topAboveCentre": 1.507,
+        "parts": {
+          "SPK_PumpkinSkin_Inkwell_Body": {
+            "triangles": 3888,
+            "boundsCentreFromBody": [
+              -0.093,
+              -0.163,
+              0.04
+            ],
+            "sizeStuds": [
+              2.89,
+              2.11,
+              2.84
+            ]
+          },
+          "SPK_PumpkinSkin_Inkwell_Stem": {
+            "triangles": 600,
+            "boundsCentreFromBody": [
+              -0.174,
+              0.954,
+              0.0
+            ],
+            "sizeStuds": [
+              1.35,
+              1.11,
+              1.12
+            ]
+          }
+        },
+        "stemBaseFromBody": [
+          -0.09,
+          0.538,
+          0.0
+        ],
+        "collision": "none: the presenter's parts are anchored with CanCollide, CanQuery and CanTouch off; the invisible physics ball is the gameplay body",
+        "export": "art/blender/objective/export/SPK_PumpkinSkin_Inkwell.fbx",
+        "problems": [],
+        "result": "PASS"
+      }
+    },
+    {
+      "key": "patchwork",
+      "name": "Patchwork",
+      "asset": "SPK_PumpkinSkin_Patchwork",
+      "template": "PumpkinSkin_Patchwork",
+      "source": "art/blender/objective/SPK_PumpkinSkin_Patchwork.blend",
+      "fbx": "art/blender/objective/export/SPK_PumpkinSkin_Patchwork.fbx",
+      "textures": {
+        "color": "art/textures/objective/SPK_PumpkinSkin_Patchwork_Color.png",
+        "roughness": "art/textures/objective/SPK_PumpkinSkin_Patchwork_Roughness.png",
+        "emissiveMask": "art/textures/objective/SPK_PumpkinSkin_Patchwork_EmissiveMask.png"
+      },
+      "parts": {
+        "Body": "SPK_PumpkinSkin_Patchwork_Body",
+        "Stem": "SPK_PumpkinSkin_Patchwork_Stem"
+      },
+      "stemBaseFromBody": [
+        -0.09,
+        0.538,
+        0.0
+      ],
+      "validation": {
+        "name": "SPK_PumpkinSkin_Patchwork",
+        "status": "modeled",
+        "triangles": 4488,
+        "budget": 5000,
+        "materials": 1,
+        "nonManifoldEdges": 0,
+        "inwardIslands": 0,
+        "exposedInwardIslands": 0,
+        "openIslands": 0,
+        "sizeStuds": [
+          2.89,
+          2.73,
+          2.84
+        ],
+        "horizontalRadius": 1.648,
+        "bottomBelowCentre": 1.22,
+        "topAboveCentre": 1.507,
+        "parts": {
+          "SPK_PumpkinSkin_Patchwork_Body": {
+            "triangles": 3888,
+            "boundsCentreFromBody": [
+              -0.093,
+              -0.163,
+              0.04
+            ],
+            "sizeStuds": [
+              2.89,
+              2.11,
+              2.84
+            ]
+          },
+          "SPK_PumpkinSkin_Patchwork_Stem": {
+            "triangles": 600,
+            "boundsCentreFromBody": [
+              -0.174,
+              0.954,
+              0.0
+            ],
+            "sizeStuds": [
+              1.35,
+              1.11,
+              1.12
+            ]
+          }
+        },
+        "stemBaseFromBody": [
+          -0.09,
+          0.538,
+          0.0
+        ],
+        "collision": "none: the presenter's parts are anchored with CanCollide, CanQuery and CanTouch off; the invisible physics ball is the gameplay body",
+        "export": "art/blender/objective/export/SPK_PumpkinSkin_Patchwork.fbx",
+        "problems": [],
+        "result": "PASS"
+      }
+    }
+  ]
+}

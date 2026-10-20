@@ -329,13 +329,14 @@ function StoreHandlers.equip(
 			setClips(userId, CosmeticLook.clipsOf(profile, catalogOf(server)))
 		end
 	end
-	-- A title or nameplate changed: the overhead plate other players see follows the saved choice.
+	-- A title, nameplate or pumpkin skin changed: the overhead plate other players see and the
+	-- pumpkin coat the player's own client wears follow the saved choice.
 	if answer.ok and IdentityFlair.SLOTS[slot] then
 		local profile = server.ctx.profiles.get(userId)
 		local setFlair = server.ctx.bodies.setFlair
 		if profile and setFlair then
 			local flair = IdentityFlair.values(profile, catalogOf(server))
-			setFlair(userId, flair.title, flair.titleStyle, flair.nameplate)
+			setFlair(userId, flair.title, flair.titleStyle, flair.nameplate, flair.pumpkinSkin)
 		end
 	end
 	return answer

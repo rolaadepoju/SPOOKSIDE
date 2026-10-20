@@ -698,7 +698,10 @@ function ShopV2.open(
 			name = entry.name,
 			style = IdentityStyles.keyOf(entry.previewRef),
 		}
-		Identity.preview(stage, entry.kind, ref, "paper", name, nil, px(190))
+		-- A pumpkin skin has no plate recipe: its name is drawn as a paper title until the physical
+		-- preview exists.
+		local kind = if entry.kind == "pumpkinSkin" then "title" else entry.kind
+		Identity.preview(stage, kind, ref, "paper", name, nil, px(190))
 	end
 
 	-- The PHYSICAL showcase (Presentation/Shop/IdentityDisplay): a title, tag, banner or badge as a

@@ -202,7 +202,7 @@ Each is sized as one worker task with owned files. Do not edit files outside own
 | 8 | Mastery ladder art for candles 2, 5, 6, 9, 10 (4 Inkwork and 8 Ability VFX done 2026-10-20) (start with emote, result pose, ready anim) | L | `Catalog/LaunchCatalog.luau` ladder, `assets/mastery/**`, `UX/MasteryView.luau` |
 | 9 | Capture explanation: mode-card blurb, Select-screen role hint per monster, rules card phone check | S | `UX/CaptureHudView.luau`, `UX/MonsterSelectView.luau`, `UI/Screens/Hub/ModePicker.luau` |
 | 10 | Public-match spectator (eliminated/late players watch), reusing the Custom spectator admission | M | `server/Match/MatchService.luau` (spectating path), `Controllers/CameraController.luau`, new `UX/SpectatorView.luau` |
-| 11 | Pumpkin skins v1 (3 skins, Blender mesh, podium hoist, Option A viewer-own), Coin-priced | L | `Catalog/LaunchCatalog.luau`, `Presentation/Objective/*`, `assets/pumpkins/**`, `Economy/LaunchCatalogPricing.luau` |
+| 11 | Pumpkin skins v1 (3 skins, Blender mesh, podium hoist, Option A viewer-own), Coin-priced | L (skins, rule, catalog and Blender art done 2026-10-20, see `docs/art/objective/pumpkin-skins.md`; upload and the podium hoist remain) | `Catalog/LaunchCatalog.luau`, `Presentation/Objective/*`, `assets/pumpkins/**`, `Economy/LaunchCatalogPricing.luau` |
 | 12 | Hub life: next-map/next-mode preview on the gate, in-world leaderboard boards, dashboard refresh to the 2026-10-20 truth | M | `UX/HubGateView.luau`, `Presentation/Cinematic/*Hub*`, `docs/LAUNCH_DASHBOARD.md` |
 
 Owner-only items are in section 5; do not wait on them for 1 to 6 and 9 to 12.

@@ -20,8 +20,17 @@ local Tuning = require(script.Parent.Tuning)
 
 local COIN_MONSTERS = { "vampire", "mummy", "patchwork", "scarecrow", "gargoyle", "slime" }
 
+-- A pumpkin skin (Tallow, Inkwell, Patchwork: docs/content/PUMPKIN_AND_SOCIAL_COSMETICS.md section 1).
+-- 400 Coins sits mid-band (the locked PumpkinSkin band is 300-500): above a monster Coin finish (300,
+-- SkinRecolor) because the pumpkin is the most-watched object in a match and an account-wide piece
+-- that outlives any monster swap, and below the standard skin point (500) because under the
+-- viewer-own rule (Shared/Pumpkin/PumpkinSkins) only its owner sees it in play. TUNABLE from shop data.
+local PUMPKIN_SKIN_COINS = 400
+
 return Tuning.deepFreeze({
 	COIN_MONSTERS = COIN_MONSTERS,
+	-- The Coin price of every launch pumpkin skin (also COSMETIC_COINS.PumpkinSkin).
+	PUMPKIN_SKIN_COINS = PUMPKIN_SKIN_COINS,
 	-- The account level at which the Coin monsters can first be bought (Hub, after graduation).
 	STORE_MIN_LEVEL = 5,
 	-- Flat price of each Coin monster. Six of them: 3,600 Coins for the whole roster.
@@ -36,7 +45,7 @@ return Tuning.deepFreeze({
 		Emote = 200, -- emotes / lighter animations: 175-300
 		AnimationCosmetic = 250, -- READY / Select / social idle animation packs
 		SkinRecolor = 300, -- better standard skins / result poses: 300-500
-		PumpkinSkin = 400,
+		PumpkinSkin = PUMPKIN_SKIN_COINS,
 		VictoryPose = 400,
 		AttackVFX = 450,
 		SkinStandard = 500,
@@ -93,6 +102,7 @@ return Tuning.deepFreeze({
 		STORE_MIN_LEVEL = "LOCKED",
 		MONSTER_COINS = "LOCKED",
 		COSMETIC_COINS = "PROPOSED", -- the bands are locked; the point inside each is PROPOSED
+		PUMPKIN_SKIN_COINS = "TUNABLE", -- inside the locked 300-500 PumpkinSkin band
 		IDENTITY_TIERS = "PROPOSED", -- inside the locked bands; tuned from the shop's sales data
 		MASTERY_ONLY = "LOCKED",
 		CRATE_ELIGIBLE = "PROPOSED",

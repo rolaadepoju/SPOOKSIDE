@@ -229,14 +229,17 @@ function RobloxServices.bodies(): Ports.BodyPort
 			userId: number,
 			title: string?,
 			titleStyle: string?,
-			nameplate: string?
+			nameplate: string?,
+			pumpkinSkin: string?
 		)
 			local target = player(userId)
 			if target then
-				IdentityFlair.apply(
-					target,
-					{ title = title, titleStyle = titleStyle, nameplate = nameplate }
-				)
+				IdentityFlair.apply(target, {
+					title = title,
+					titleStyle = titleStyle,
+					nameplate = nameplate,
+					pumpkinSkin = pumpkinSkin,
+				})
 			end
 		end,
 		setClips = function(userId: number, clips)

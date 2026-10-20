@@ -18,6 +18,13 @@
 -- (Objective.track forces prediction), and Studio showed its attribute-changed signals don't fire
 -- on the client while the values themselves do replicate.
 --
+-- Skin: the player's OWN equipped pumpkin skin (viewer-own rule, Shared/Pumpkin/PumpkinSkins). The
+-- server publishes it on the local Player (SS_PumpkinSkin, only an owned, finished choice); this
+-- presenter shows ReplicatedStorage.ObjectiveArt.<that template> in place of the hero pumpkin and
+-- falls back to the hero pumpkin when it is unset, malformed or not imported. Skins share the hero
+-- contract (Body, Stem, StemBase), so every cue and the Lit Fuse work unchanged; it never decides
+-- ownership.
+--
 -- Art, in order (PumpkinVisual.chooseSource):
 --   hero        ReplicatedStorage.ObjectiveArt.HeroPumpkin, once the Blender model is imported;
 --   devPreview  Studio only: a dev place's local preview of the Blender export (useDevPreview);
@@ -33,6 +40,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Simulation = require(Shared:WaitForChild("Gameplay"):WaitForChild("Simulation"))
 local PumpkinVisual = require(Shared:WaitForChild("Pumpkin"):WaitForChild("PumpkinVisual"))
+local PumpkinSkins = require(Shared:WaitForChild("Pumpkin"):WaitForChild("PumpkinSkins"))
 local PresentationSettings = require(script.Parent.Parent:WaitForChild("PresentationSettings"))
 
 local PumpkinPresenter = {}
@@ -94,17 +102,34 @@ local function settings()
 	return s.ReducedFlash == true, s.ReducedMotion == true
 end
 
-local function heroTemplate(): Model?
+-- A template in the art container that meets the contract (a Model with a Body part), else nil.
+local function templateNamed(name: string): Model?
 	local folder = ReplicatedStorage:FindFirstChild(PumpkinVisual.ART_FOLDER)
-	local template = folder and folder:FindFirstChild(PumpkinVisual.ART_NAME)
+	local template = folder and folder:FindFirstChild(name)
 	if template and template:IsA("Model") then
 		local body = template:FindFirstChild(PumpkinVisual.BODY)
 		if body and body:IsA("BasePart") then
 			return template
 		end
-		warn("[PumpkinPresenter] ObjectiveArt.HeroPumpkin has no Body part; using the placeholder")
+		warn("[PumpkinPresenter] ObjectiveArt." .. name .. " has no Body part; ignoring it")
 	end
 	return nil
+end
+
+local function heroTemplate(): Model?
+	return templateNamed(PumpkinVisual.ART_NAME)
+end
+
+-- The viewer's own skin template (nil: wear the default). The server publishes the choice; a
+-- missing or malformed one is the default pumpkin.
+local function skinTemplate(): Model?
+	local name = PumpkinSkins.choose(
+		Players.LocalPlayer:GetAttribute(PumpkinSkins.ATTR),
+		function(n)
+			return templateNamed(n) ~= nil
+		end
+	)
+	return if name then templateNamed(name) else nil
 end
 
 -- Prepares a visual model: every part anchored, out of physics and queries, measured against the
@@ -141,7 +166,7 @@ local function adopt(entry: Entry, model: Model)
 end
 
 local function buildVisual(entry: Entry)
-	local template = heroTemplate()
+	local template = skinTemplate() or heroTemplate()
 	entry.source =
 		PumpkinVisual.chooseSource(template ~= nil, devPreview ~= nil, RunService:IsStudio())
 	local model: Model? = nil
@@ -173,6 +198,21 @@ local function buildVisual(entry: Entry)
 			)
 		end
 	end
+end
+
+-- The viewer equipped (or cleared) a pumpkin skin: rebuild every visual in the new coat. The state
+-- (pose, cues, blends) lives on the entry, so nothing restarts.
+local function rebuild(entry: Entry)
+	entry.light.Parent = nil -- the light rides the Body: keep it out of the old model's teardown
+	if entry.model then
+		entry.model:Destroy()
+		entry.model = nil
+	end
+	table.clear(entry.pieces)
+	entry.stem = nil
+	entry.surface = nil
+	buildVisual(entry)
+	entry.locator.Adornee = entry.model or entry.body
 end
 
 local function untrack(body: BasePart)
@@ -562,6 +602,11 @@ local function trackBody(instance: Instance)
 end
 
 function PumpkinPresenter.start()
+	Players.LocalPlayer:GetAttributeChangedSignal(PumpkinSkins.ATTR):Connect(function()
+		for _, entry in entries do
+			rebuild(entry)
+		end
+	end)
 	CollectionService:GetInstanceAddedSignal(Simulation.OBJECTIVE_TAG):Connect(trackBody)
 	CollectionService:GetInstanceRemovedSignal(Simulation.OBJECTIVE_TAG):Connect(function(instance)
 		if instance:IsA("BasePart") then

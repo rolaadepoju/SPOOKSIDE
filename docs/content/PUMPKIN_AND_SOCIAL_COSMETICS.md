@@ -8,7 +8,9 @@ Tags: LOCKED / BASELINE CANDIDATE / PLACEHOLDER / NEEDS TELEMETRY / PRODUCT DECI
 
 The pumpkin is the objective, the game's icon and the most-watched object in every match. A pumpkin skin is account-wide and roster-independent, which makes it one of the best sinks SPOOKSIDE has, and the most dangerous cosmetic for readability.
 
-### 1.1 Who sees your pumpkin skin? (PRODUCT DECISION REQUIRED)
+### 1.1 Who sees your pumpkin skin? (DECIDED 2026-10-20: Option A, viewer's own)
+
+Implemented (v1): the server publishes each player's owned, equipped, finished skin and each client shows only its own on the shared objective, falling back to the default pumpkin; see [[pumpkin-skins]] and `Shared/Pumpkin/PumpkinSkins`. Podium and profile-card display are still to do.
 
 Keep the Pumpkin has **one shared objective**. Whose skin does it wear?
 

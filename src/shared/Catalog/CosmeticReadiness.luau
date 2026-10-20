@@ -13,6 +13,7 @@
 --       - a Mastery inkwork names its recipe in IdentityStyles.INKWORKS (`style:<key>`) and an
 --         ability VFX its recolour in Catalog/MasteryVfx (`vfx:<monster>`);
 --       - a skin names its MonsterSkins template (`previewRef`, Catalog/SkinTemplates);
+--       - a pumpkin skin names its ObjectiveArt template (`previewRef = "PumpkinSkin_<Name>"`);
 --       - animation kinds (emote, READY, Select, result pose, social idle) are
 --         resolved by the client registries (Presentation/EmoteClips and friends); the static UI
 --         check `tools/tests/ui-static-checks.mjs` proves every FINAL one has its clip.
@@ -57,6 +58,12 @@ function CosmeticReadiness.check(item: ItemLike): (boolean, Reason?)
 	if kind == "skin" then
 		local ref = item.previewRef
 		if typeof(ref) ~= "string" or not string.match(ref, "^SS_[%w_]+_FBX$") then
+			return false, "NO_TEMPLATE"
+		end
+	end
+	if kind == "pumpkinSkin" then
+		local ref = item.previewRef
+		if typeof(ref) ~= "string" or not string.match(ref, "^PumpkinSkin_%w+$") then
 			return false, "NO_TEMPLATE"
 		end
 	end
