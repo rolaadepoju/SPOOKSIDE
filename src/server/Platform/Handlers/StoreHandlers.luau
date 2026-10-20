@@ -106,6 +106,7 @@ local function mutate(
 		spent = result.spent,
 		balance = result.balance,
 		granted = result.granted,
+		crateType = result.crateType,
 	}),
 		result
 end
@@ -150,14 +151,14 @@ function StoreHandlers.catalog(server: Server, userId: number): ErrorCodes.Resul
 	for _, item in view.items do
 		item.robuxProductId = if item.owned == true then 0 else productOf[item.id] or 0
 	end
-	-- The crate section: a restricted player gets no odds and no crate, only direct purchase.
+	-- The crate section: the lineup (Meta/Crate.lineupView), each crate with its own price, pool
+	-- description, eligibility and odds. A restricted player gets no odds and no crate, only direct
+	-- purchase.
 	local restricted = server.ctx.policy.paidRandomRestricted(userId)
 	local facts = Crate.factsFrom(profile)
-	view.crate = {
-		priceCoins = Crate.PRICE_COINS,
+	view.crates = {
 		restricted = restricted,
-		canOpen = not restricted and Crate.canOpen(facts, catalogOf(server)),
-		odds = if restricted then nil else Crate.odds(facts, catalogOf(server)),
+		lineup = Crate.lineupView(facts, catalogOf(server), restricted),
 	}
 	-- Bundles (Catalog/BundleCatalog): every live manifest with its pieces' ownership. A product id
 	-- only when it may be bought (finished, configured here, nothing owned yet: launch rule); a
@@ -204,12 +205,18 @@ end
 -- pointed to direct purchase, which exists for every crate item.
 -- `oddsSnapshot`: the Crate.odds snapshot the player's odds slip showed; a missing or different
 -- snapshot is refused (CRATE_ODDS_CHANGED, nothing charged) so a roll never uses odds the player
--- did not see, including an equal-size pool whose items changed.
+-- did not see, including an equal-size pool whose items changed. `crateType` (and, for the Monster
+-- Trunk, `monsterId`) are validated by LaunchStore.openCrate against the lineup and the profile: a
+-- retired or unknown crate, a Monster Trunk with no or an unowned monster, a crate that is not for
+-- sale and a pool below the minimum are all refused before anything is charged. A request without
+-- a crate type (a client from before the lineup) is refused like a stale slip.
 function StoreHandlers.openCrate(
 	server: Server,
 	userId: number,
 	requestId: string,
-	oddsSnapshot: string?
+	oddsSnapshot: string?,
+	crateType: string?,
+	monsterId: string?
 ): ErrorCodes.Result
 	if server.ctx.policy.paidRandomRestricted(userId) then
 		return {
@@ -219,9 +226,10 @@ function StoreHandlers.openCrate(
 		}
 	end
 	-- No snapshot means the client never showed odds: refuse before anything is read or charged.
-	if oddsSnapshot == nil then
+	if oddsSnapshot == nil or crateType == nil then
 		return { ok = false, code = "CRATE_ODDS_CHANGED", data = { reason = "ODDS_CHANGED" } }
 	end
+	local selection: Crate.Selection = { crateType = crateType, monsterId = monsterId }
 	local answer, result = mutate(server, userId, function(profile, now)
 		return LaunchStore.openCrate(
 			profile,
@@ -229,7 +237,8 @@ function StoreHandlers.openCrate(
 			requestId,
 			server.random,
 			now,
-			oddsSnapshot
+			oddsSnapshot,
+			selection
 		)
 	end)
 	if result and answer.ok then
@@ -438,7 +447,9 @@ function StoreHandlers.routes(): { [string]: any }
 				payload.requestId,
 				if typeof(payload.oddsSnapshot) == "string" and #payload.oddsSnapshot <= 64
 					then payload.oddsSnapshot
-					else nil
+					else nil,
+				if typeof(payload.crateType) == "string" then payload.crateType else nil,
+				if typeof(payload.monsterId) == "string" then payload.monsterId else nil
 			)
 		end),
 		["emote.play"] = {

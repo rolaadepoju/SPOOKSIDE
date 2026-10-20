@@ -176,6 +176,11 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 		-- The Crate.odds snapshot the odds slip showed (the server refuses CRATE_ODDS_CHANGED if
 		-- anything in it moved, and when it is missing).
 		oddsSnapshot = { kind = "id", max = 64, optional = true },
+		-- Which crate of the lineup (Meta/Crate.LINEUP) and, for the Monster Trunk, the OWNED monster it
+		-- is aimed at. Both are checked by the server (an unknown or retired crate, or a monster the
+		-- player does not own, is refused before any charge); the snapshot names them too.
+		crateType = { kind = "id", max = 32, optional = true },
+		monsterId = { kind = "id", max = 64, optional = true },
 	},
 	-- A Hub emote (Platform/Handlers/StoreHandlers.emote, Meta/CosmeticLook.checkEmote): names ONE
 	-- catalog item and nothing else. Which monster plays it, whether it is owned and equipped, and

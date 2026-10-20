@@ -58,7 +58,20 @@ return Tuning.deepFreeze({
 	},
 
 	-- One crate opening, paid in Coins. Cosmetics only, never a monster or anything with power.
+	-- CRATE_COINS is the CURIO TRUNK's price (the first and broadest crate; kept for the callers
+	-- written when there was one crate). The lineup's own prices are CRATE_PRICES.
 	CRATE_COINS = 300,
+	-- The crate lineup (owner decision 2026-10-20, docs/design/CRATE_FAMILY.md): one price per crate
+	-- type. The Seasonal Parcel is not for sale (no price). The retired Wardrobe Trunk has none.
+	CRATE_PRICES = {
+		curio = 300, -- broad cosmetic pool
+		monster = 350, -- targeted at one owned monster
+		parcel = 200, -- identity pool (titles, nameplates, banners, badges)
+	},
+	-- The Monster Trunk opens only while the chosen monster still has at least this many unowned
+	-- eligible cosmetics; below it the trunk is disabled with a reason (a pool of 1-2 would be a
+	-- near-certain pick, not a surprise worth 350 Coins).
+	CRATE_MONSTER_MIN_POOL = 3,
 
 	-- The Robux price band of a premium skin (a Developer Product per universe, Economy/ProductIds):
 	-- 99-199 R$ (lead decision 2026-10-18). Curtain Call, the first premium skin, is 149.
@@ -73,6 +86,8 @@ return Tuning.deepFreeze({
 		MASTERY_ONLY = "LOCKED",
 		CRATE_ELIGIBLE = "PROPOSED",
 		CRATE_COINS = "LOCKED",
+		CRATE_PRICES = "LOCKED", -- owner-specified lineup prices
+		CRATE_MONSTER_MIN_POOL = "TUNABLE",
 		PREMIUM_SKIN_ROBUX = "LOCKED",
 		CURTAIN_CALL_ROBUX = "LOCKED",
 	},

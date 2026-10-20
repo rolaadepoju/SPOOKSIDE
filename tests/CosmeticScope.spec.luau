@@ -287,13 +287,19 @@ return {
 	end,
 
 	["the crate pool: universal + specific for OWNED monsters + theme pieces that fit"] = function()
-		local four = owning(FOUR)
-		local pool = {}
-		for _, entry in
-			Crate.pools({ ownedMonsters = four.ownedMonsters, ownedItems = {} }, CATALOG)
-		do
-			pool[entry.id] = true
+		-- The lineup's crates together (the Curio Trunk holds the monster cosmetics and titles, the
+		-- Parcel the nameplates and banners; the scope rules are the same for both).
+		local function lineupPool(facts: Crate.Facts): { [string]: boolean }
+			local out = {}
+			for _, crateType in { "curio", "parcel" } do
+				for _, entry in Crate.pools(facts, CATALOG, { crateType = crateType }) do
+					out[entry.id] = true
+				end
+			end
+			return out
 		end
+		local four = owning(FOUR)
+		local pool = lineupPool({ ownedMonsters = four.ownedMonsters, ownedItems = {} })
 		Expect.truthy(pool["title_gravedigger"], "universal")
 		Expect.truthy(pool["witch_skin_alt"], "specific, owned monster")
 		Expect.truthy(pool["moonlit_witch_skin"], "theme piece for an owned monster")
@@ -303,12 +309,7 @@ return {
 		Expect.falsy(pool["moonlit_vampire_skin"], "theme piece for an unowned monster")
 		-- Owning the Vampire brings its pieces in.
 		local five = owning({ "werewolf", "witch", "ghost", "skeleton", "vampire" })
-		pool = {}
-		for _, entry in
-			Crate.pools({ ownedMonsters = five.ownedMonsters, ownedItems = {} }, CATALOG)
-		do
-			pool[entry.id] = true
-		end
+		pool = lineupPool({ ownedMonsters = five.ownedMonsters, ownedItems = {} })
 		Expect.truthy(pool["vampire_skin_alt"])
 		Expect.truthy(pool["moonlit_vampire_skin"])
 	end,
@@ -360,13 +361,19 @@ return {
 			Expect.equal(entry.id, unowned[index].id)
 		end
 		-- Owning a piece takes it out of the pool and the odds.
-		facts.ownedItems["moonlit_frame"] = true
+		facts.ownedItems["title_gravedigger"] = true
 		local after = Crate.odds(facts, CATALOG)
 		Expect.equal(after.pool, #unowned - 1)
 		Expect.equal(after.skippedOwned, 1)
 		for _, entry in after.entries do
-			Expect.truthy(entry.id ~= "moonlit_frame")
+			Expect.truthy(entry.id ~= "title_gravedigger")
 		end
+		-- The Parcel (identity) holds the frame (a banner): its own pool, the same rule.
+		local parcel: Crate.Selection = { crateType = "parcel" }
+		local parcelBefore = Crate.odds(facts, CATALOG, parcel)
+		facts.ownedItems["moonlit_frame"] = true
+		local parcelAfter = Crate.odds(facts, CATALOG, parcel)
+		Expect.equal(parcelAfter.pool, parcelBefore.pool - 1)
 	end,
 
 	["equip: a universal item equips on any compatible owned monster, a specific one only on its own"] = function()

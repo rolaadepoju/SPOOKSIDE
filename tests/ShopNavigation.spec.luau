@@ -27,11 +27,9 @@ local OWNED_MONSTERS = { "werewolf", "witch", "ghost", "skeleton", "vampire" }
 local function catalogFor(profile: any, restricted: boolean?): { [string]: any }
 	local catalog: any = LaunchStore.view(profile, LaunchCatalog.DEFAULT)
 	local facts = Crate.factsFrom(profile)
-	catalog.crate = {
-		priceCoins = Crate.PRICE_COINS,
+	catalog.crates = {
 		restricted = restricted == true,
-		canOpen = restricted ~= true and Crate.canOpen(facts, LaunchCatalog.DEFAULT),
-		odds = if restricted == true then nil else Crate.odds(facts, LaunchCatalog.DEFAULT),
+		lineup = Crate.lineupView(facts, LaunchCatalog.DEFAULT, restricted == true),
 	}
 	for _, item in catalog.items do
 		item.robuxProductId = 0
@@ -290,7 +288,8 @@ return {
 	-- Crates -----------------------------------------------------------------------------------------------
 	["the crate says some items cost less bought directly, and names a way to the shelf"] = function()
 		local view = viewOf(catalogFor(profileOf()))
-		local crate = view.crate
+		local st = stateOf("crates")
+		local crate = ShopSceneView.crateView(view, st)
 		-- True here: titles (100 Coins) are in the trunk and the crate costs 300.
 		Expect.truthy(#crate.directIds > 0)
 		for _, id in crate.directIds do
@@ -301,7 +300,6 @@ return {
 		Expect.truthy(string.find(text, ShopCrateView.DIRECT_LINE, 1, true) ~= nil)
 		-- No number: the slip never prints the price.
 		Expect.falsy(string.find(ShopCrateView.DIRECT_LINE, "%d"))
-		local st = stateOf("crates")
 		local target = ShopSceneView.directState(view, st)
 		Expect.truthy(target ~= nil)
 		Expect.truthy(ShopSceneView.activeTop(target :: any) == "cosmetics")
@@ -314,10 +312,10 @@ return {
 			end
 		end
 		local dear = viewOf(catalog)
-		Expect.equal(#dear.crate.directIds, 0)
+		Expect.equal(#ShopSceneView.crateView(dear, st).directIds, 0)
 		Expect.falsy(
 			string.find(
-				table.concat(ShopCrateView.oddsSlip(dear.crate).lines, "\n"),
+				table.concat(ShopCrateView.oddsSlip(ShopSceneView.crateView(dear, st)).lines, "\n"),
 				ShopCrateView.DIRECT_LINE,
 				1,
 				true
@@ -331,7 +329,11 @@ return {
 		local crates = ShopSceneView.category(view, "crates") :: ShopSceneView.Category
 		Expect.equal(crates.state, "closed")
 		Expect.equal(crates.signTitle, ShopCrateView.RESTRICTED_TITLE)
-		Expect.equal(#view.crate.rows, 0, "no odds for a restricted player")
+		Expect.equal(
+			#ShopSceneView.crateView(view, stateOf("crates")).rows,
+			0,
+			"no odds for a restricted player"
+		)
 		local target = ShopSceneView.directState(view, stateOf("crates"))
 		Expect.truthy(target ~= nil)
 		Expect.equal(ShopSceneView.activeTop(target :: any), "cosmetics")

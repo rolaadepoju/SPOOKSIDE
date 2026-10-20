@@ -243,6 +243,26 @@ local function minutesFor(coins: number, coinsPerMinute: number): number
 	return round1(coins / coinsPerMinute)
 end
 
+-- The crate lineup (Economy/LaunchCatalogPricing.CRATE_PRICES): for each crate on sale, what one
+-- opening costs in minutes of this profile's play and how many openings one monster is worth. The
+-- Monster Trunk is also gated by its pool (CRATE_MONSTER_MIN_POOL), which is content, not economy.
+local function crateLineup(
+	coinsPerMinute: number,
+	coinsPerHour: number,
+	monsterCoins: number
+): { [string]: any }
+	local out: { [string]: any } = {}
+	for id, coins in LaunchCatalogPricing.CRATE_PRICES do
+		out[id] = {
+			coins = coins,
+			minutesPerCrate = minutesFor(coins, coinsPerMinute),
+			cratesPerHourIfAllIn = round1(coinsPerHour / coins),
+			cratesPerMonsterPrice = round1(monsterCoins / coins),
+		}
+	end
+	return out
+end
+
 function LaunchEconomy.run(args: { [string]: any })
 	local rounds = args.rounds or 1500
 	local SESSION_MINUTES = args.sessionMinutes or DEFAULT_SESSION_MINUTES
@@ -299,6 +319,7 @@ function LaunchEconomy.run(args: { [string]: any })
 				math.max(0, allSixCoins - graduationCoins) / coinsPerMinute / 60
 			),
 			cosmetics = cosmetics,
+			-- The Curio Trunk (the first crate, 300): kept as `crate` for the earlier report.
 			crate = {
 				coins = pricing.CRATE_COINS,
 				minutesPerCrate = minutesFor(pricing.CRATE_COINS, coinsPerMinute),
@@ -311,6 +332,8 @@ function LaunchEconomy.run(args: { [string]: any })
 				),
 				cratesPerMonsterPrice = monsterCoins / pricing.CRATE_COINS,
 			},
+			-- The lineup: each crate's own price (Curio 300, Monster 350, Parcel 200).
+			crates = crateLineup(coinsPerMinute, coinsPerHour, monsterCoins),
 		}
 	end
 
@@ -379,7 +402,9 @@ function LaunchEconomy.run(args: { [string]: any })
 		graduationBonus = bonus,
 		bestPackCoverForAllSix = bestCover,
 		cosmeticCoins = pricing.COSMETIC_COINS,
-		crateCoins = pricing.CRATE_COINS,
+		crateCoins = pricing.CRATE_COINS, -- the Curio Trunk (the policies below spend leftovers on it)
+		cratePrices = pricing.CRATE_PRICES,
+		crateMonsterMinPool = pricing.CRATE_MONSTER_MIN_POOL,
 		packs = packs,
 		policies = policies,
 	}

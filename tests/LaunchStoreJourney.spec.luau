@@ -18,7 +18,14 @@ local RewardLedger = require(Shared.Profile.RewardLedger)
 -- The odds snapshot the shop would show right now (the server refuses OPEN without it).
 local function crateOdds(hub: any, userId: number?): string?
 	local answer = hub.request(userId or 1, "store.catalog", {})
-	local odds = answer.ok and answer.data.crate and answer.data.crate.odds
+	local odds = nil
+	if answer.ok then
+		for _, block in answer.data.crates.lineup do
+			if block.id == "curio" then
+				odds = block.odds
+			end
+		end
+	end
 	return if odds then odds.snapshot else nil
 end
 
@@ -65,7 +72,11 @@ return {
 			"INSUFFICIENT_COINS"
 		)
 		Expect.equal(
-			hub.request(1, "store.openCrate", { requestId = "j-o0", oddsSnapshot = crateOdds(hub) }).code,
+			hub.request(
+				1,
+				"store.openCrate",
+				{ requestId = "j-o0", oddsSnapshot = crateOdds(hub), crateType = "curio" }
+			).code,
 			"INSUFFICIENT_COINS"
 		)
 
@@ -124,8 +135,11 @@ return {
 		hub.ctx.clock.advance(120)
 		-- A crate from the owned monsters only.
 		local before = reloaded.Wallet.Coins
-		local opened =
-			hub.request(1, "store.openCrate", { requestId = "j-o1", oddsSnapshot = crateOdds(hub) })
+		local opened = hub.request(
+			1,
+			"store.openCrate",
+			{ requestId = "j-o1", oddsSnapshot = crateOdds(hub), crateType = "curio" }
+		)
 		Expect.truthy(opened.ok, tostring(opened.code))
 		Expect.equal(reloaded.Wallet.Coins, before - 300)
 		local item = CATALOG.byId[opened.data.ref]
