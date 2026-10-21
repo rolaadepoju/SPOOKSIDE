@@ -917,6 +917,19 @@ return {
 		Expect.equal(#CaptureObjective.drainEvents(state), 0)
 	end,
 
+	["the DEV shortcut only brings regulation forward"] = function()
+		local state = fresh()
+		local ends = state.regulationEndsAt
+		Expect.falsy(CaptureObjective.shortenRegulation(state, ends + 10), "never longer")
+		Expect.truthy(CaptureObjective.shortenRegulation(state, 20))
+		Expect.equal(state.regulationEndsAt, 20)
+		step(state, 19)
+		Expect.equal(state.phase, "REGULATION")
+		step(state, 20) -- tied at 0-0: overtime, as at the real end of regulation
+		Expect.equal(state.phase, "OVERTIME")
+		Expect.falsy(CaptureObjective.shortenRegulation(state, 21), "only in regulation")
+	end,
+
 	["tunables carry the owner's locks"] = function()
 		Expect.equal(RULES.MATCH_DURATION, 480)
 		Expect.equal(RULES.CAPTURES_TO_WIN, 3)

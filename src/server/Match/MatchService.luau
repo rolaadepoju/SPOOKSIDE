@@ -1559,10 +1559,21 @@ function MatchService.devShortenLive(seconds: number): boolean
 		return false
 	end
 	local endsAt = time() + math.max(5, seconds)
-	if endsAt >= current.phaseEndsAt then
+	if isCapture() then
+		-- Capture: its rules own the clock, so regulation ends early; Live stays the backstop.
+		local objective = CaptureRules.state()
+		if not objective or not CaptureObjective.shortenRegulation(objective, endsAt) then
+			return false
+		end
+		local backstop = endsAt
+			+ CaptureThePumpkin.LAST_STAND.duration
+			+ CaptureThePumpkin.OVERTIME.duration
+		current.phaseEndsAt = math.min(current.phaseEndsAt, backstop)
+	elseif endsAt >= current.phaseEndsAt then
 		return false
+	else
+		current.phaseEndsAt = endsAt
 	end
-	current.phaseEndsAt = endsAt
 	log(string.format("DEV: Live shortened to end in %d s", math.floor(endsAt - time())))
 	publish(nil)
 	return true

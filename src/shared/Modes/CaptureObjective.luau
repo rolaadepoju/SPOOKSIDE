@@ -543,6 +543,16 @@ function CaptureObjective.isEnded(state: ObjectiveState): boolean
 	return state.phase == "ENDED"
 end
 
+-- DEV ONLY (`/spk short`, MatchService.devShortenLive): brings regulation's end forward to `endsAt`.
+-- Only during regulation and only ever earlier; Last Stand and overtime still follow as usual.
+function CaptureObjective.shortenRegulation(state: ObjectiveState, endsAt: number): boolean
+	if state.phase ~= "REGULATION" or endsAt >= state.regulationEndsAt then
+		return false
+	end
+	state.regulationEndsAt = endsAt
+	return true
+end
+
 -- A plain replicable table (no functions, no metatables).
 function CaptureObjective.snapshot(state: ObjectiveState): { [string]: any }
 	local pumpkins = {}

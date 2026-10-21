@@ -386,7 +386,7 @@ local function onCommand(source: TextSource, text: string)
 					"SPK: this match ends in %d s (dev test).",
 					DevCommands.SHORT_SECONDS
 				)
-				else "SPK: no live Casual match to shorten here."
+				else "SPK: no live Casual, Custom or Capture regulation to shorten here."
 		)
 	elseif command.kind == "intent" then
 		local result = PlatformSystem.request(player.UserId, command.intent, {})
