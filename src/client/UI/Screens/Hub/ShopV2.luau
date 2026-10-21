@@ -2881,7 +2881,10 @@ function ShopV2.open(
 			size = px(if l.phone then 24 else 22),
 			color = Theme.text.onCandle,
 			align = Enum.TextXAlignment.Center,
-			box = UDim2.fromScale(1, 1),
+			-- Inside the round seal, not its square: a long verb (MASTERY) shrinks to fit the wax.
+			box = UDim2.fromScale(0.74, 0.5),
+			position = UDim2.fromScale(0.5, 0.5),
+			anchor = Vector2.new(0.5, 0.5),
 			name = "Verb",
 			scaled = true,
 			zIndex = 31,

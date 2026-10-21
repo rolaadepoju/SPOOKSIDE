@@ -542,14 +542,19 @@ local function store(focus: string?)
 		return
 	end
 	local shop: ShopHandle? = nil
-	local function back()
-		if shop and shop.back and shop.back() then
-			return -- a controller steps back one level before the shop closes
-		end
+	-- The close seal (a click or a tap) always leaves the shop.
+	local function leave()
 		Books.close()
 		if cameFrom == "locker" then
 			Books.open("locker") -- the Locker's own door leads back to the Locker
 		end
+	end
+	-- B / Esc steps back one level for a controller before the shop closes.
+	local function back()
+		if shop and shop.back and shop.back() then
+			return
+		end
+		leave()
 	end
 	local hooks = {
 		state = context.state,
@@ -565,8 +570,8 @@ local function store(focus: string?)
 		end,
 	}
 	local opened: ShopHandle = if ShopV2.devTable()
-		then CuriosityShop.open(context.root, context.state(), back, hooks)
-		else ShopV2.open(context.root, context.state(), back, hooks)
+		then CuriosityShop.open(context.root, context.state(), leave, hooks)
+		else ShopV2.open(context.root, context.state(), leave, hooks)
 	shop = opened
 	open = { id = "store", holder = opened.holder }
 	Kit.openModal("hubBook", back, opened.holder) -- full canvas: the Hub nav goes inert
