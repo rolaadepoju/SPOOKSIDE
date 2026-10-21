@@ -115,15 +115,16 @@ return {
 	end,
 
 	["an empty sub-shelf is hidden, and COSMETICS goes with the last one"] = function()
-		-- A player who owns no Coin monster: no skin or emote shelf for the Vampire, but identity
-		-- items are account-wide, so TITLES & TAGS and PROFILE FLAIR still stand.
+		-- A player who owns no Coin monster: no emote shelf for the Vampire, but the locked MASTERED
+		-- skins stand as goals on SKINS, and identity items are account-wide, so TITLES & TAGS and
+		-- PROFILE FLAIR still stand.
 		local view =
 			viewOf(catalogFor(profileOf(1000, { "werewolf", "witch", "ghost", "skeleton" })))
-		Expect.deepEqual(ids(ShopSceneView.subRail(view)), { "tags", "flair" })
-		-- With no finished identity item either, the whole group is hidden.
+		Expect.deepEqual(ids(ShopSceneView.subRail(view)), { "skins", "tags", "flair" })
+		-- With no finished identity item or MASTERED skin either, the whole group is hidden.
 		local catalog = catalogFor(profileOf(1000, { "werewolf", "witch", "ghost", "skeleton" }))
 		for _, item in catalog.items do
-			if ShopCosmeticsView.isIdentityKind(item.kind) then
+			if ShopCosmeticsView.isIdentityKind(item.kind) or item.candle == 10 then
 				item.finished = false
 				item.art = "PLANNED"
 			end

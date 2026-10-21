@@ -268,6 +268,14 @@ local function devClickProbe(): () -> ()
 	end
 end
 
+-- The emote slots the server lets this player fill, from the Hub view the Locker reads the same way
+-- (passes.limits.emoteSlots: 4, or 6 with Emote Wheel+); nil keeps the base four.
+local function emoteSlotsOf(hub: { [string]: any }?): number?
+	local passes = if hub and typeof(hub.passes) == "table" then hub.passes else nil
+	local limits = if passes and typeof(passes.limits) == "table" then passes.limits else nil
+	return if limits and typeof(limits.emoteSlots) == "number" then limits.emoteSlots else nil
+end
+
 -- Opens the shop over `root` (the Hub canvas). `state` is the Hub view; `onClose` runs on the close
 -- seal (Books returns to the Locker). `hooks` are the purchase flow's (Books supplies them).
 function ShopV2.open(
@@ -1909,10 +1917,12 @@ function ShopV2.open(
 			return false
 		end
 		catalogData = data
-		view = ShopSceneView.build(
-			hooks.state() or state,
-			{ day = today(), catalog = catalogData, worn = wornOverride }
-		)
+		view = ShopSceneView.build(hooks.state() or state, {
+			day = today(),
+			catalog = catalogData,
+			worn = wornOverride,
+			emoteSlots = emoteSlotsOf(hooks.state() or state),
+		})
 		if typeof(data.coins) == "number" then
 			setBalance(data.coins)
 		end

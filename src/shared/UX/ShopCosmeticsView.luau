@@ -52,7 +52,11 @@ ShopCosmeticsView.SHELVES =
 	table.freeze({ "featured", "skins", "emotes", "animations", "monsters", "tags", "flair" })
 -- How many items FEATURED shows at most.
 ShopCosmeticsView.FEATURED_MAX = 4
-ShopCosmeticsView.EMOTE_SLOTS = table.freeze({ "emote1", "emote2", "emote3", "emote4" })
+-- All six emote slots; the first BASE_EMOTE_SLOTS are free, the last two are Emote Wheel+ (the server's
+-- limit, GamePassEntitlements.limits(...).emoteSlots, reaches the view as `Options.emoteSlots`).
+ShopCosmeticsView.EMOTE_SLOTS =
+	table.freeze({ "emote1", "emote2", "emote3", "emote4", "emote5", "emote6" })
+ShopCosmeticsView.BASE_EMOTE_SLOTS = 4
 
 ShopCosmeticsView.BUY = "BUY"
 ShopCosmeticsView.EQUIP = "EQUIP NOW"
@@ -67,6 +71,10 @@ ShopCosmeticsView.PREMIUM_LINE = "A premium look. Looks only: it never changes a
 ShopCosmeticsView.COMING_SOON = "Coming soon"
 ShopCosmeticsView.COMING_SOON_LINE = "Coming soon. Looks only: it never changes a match."
 ShopCosmeticsView.MASTERY_LINE = "EARNED THROUGH MASTERY"
+-- The candle-10 MASTERED skin of a monster is shown to everyone as a locked, previewable goal: never a
+-- price, never a buy.
+ShopCosmeticsView.MASTERED_LOCKED_LINE = "MASTERED — Unlock at Candle 10"
+ShopCosmeticsView.MASTERED_CANDLE = 10
 -- The acquisition words (the slip's stamp).
 ShopCosmeticsView.ACQUIRE_COINS = "COINS"
 ShopCosmeticsView.ACQUIRE_PREMIUM = "PREMIUM"
@@ -142,6 +150,7 @@ end
 export type Options = {
 	vampire: boolean?, -- the dev gate (Flags/DevTestGate.vampireTest) is open in this place
 	worn: string?, -- the monster in the saved loadout (the Hub view's locker), for EQUIPPED
+	emoteSlots: number?, -- the server's emote slot limit for this player (4 base, 6 with Emote Wheel+)
 }
 
 export type Acquire = "COINS" | "PREMIUM" | "MASTERY" | "EARNED" | "NONE"
@@ -170,6 +179,10 @@ export type Entry = {
 	reason: string?, -- OWNED | MONSTER_NOT_OWNED | INSUFFICIENT_COINS | nil
 	equipped: boolean,
 	slot: string, -- where EQUIP puts it
+	-- A candle-10 MASTERED skin the player has not earned: shelved as a previewable goal. It has no
+	-- price, no ticket and no equip; the slip names the candle (and the monster when not owned).
+	masteredLocked: boolean?,
+	monsterOwned: boolean?, -- the monster the item belongs to is on the player's roster
 }
 
 export type View = {
@@ -203,7 +216,11 @@ local function has(list: any, value: string): boolean
 end
 
 -- The slot EQUIP puts `entry` in, given the monster's equipped map ({ slot -> item id }).
-function ShopCosmeticsView.slotFor(entry: Entry, equipped: { [string]: any }?): string
+function ShopCosmeticsView.slotFor(
+	entry: Entry,
+	equipped: { [string]: any }?,
+	emoteSlots: number?
+): string
 	if entry.kind ~= "emote" then
 		-- A skin goes in `skin`; an animation or pose kind is a slot of its own name
 		-- (LaunchCatalog.MONSTER_SLOTS).
@@ -215,7 +232,14 @@ function ShopCosmeticsView.slotFor(entry: Entry, equipped: { [string]: any }?): 
 			return slot -- already equipped there
 		end
 	end
-	for _, slot in ShopCosmeticsView.EMOTE_SLOTS do
+	-- The first EMPTY slot this player may fill (4, or 6 with Emote Wheel+).
+	local limit = math.clamp(
+		math.floor(emoteSlots or ShopCosmeticsView.BASE_EMOTE_SLOTS),
+		1,
+		#ShopCosmeticsView.EMOTE_SLOTS
+	)
+	for index = 1, limit do
+		local slot = ShopCosmeticsView.EMOTE_SLOTS[index]
 		if map[slot] == nil then
 			return slot
 		end
@@ -301,6 +325,12 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 			continue
 		end
 		local monsterId: any = item.monsterId
+		-- The candle-10 MASTERED skin: shown while locked as a goal (monster owned or not).
+		local masteredGoal = item.kind == "skin"
+			and has(item.acquisition, "MASTERY")
+			and item.candle == ShopCosmeticsView.MASTERED_CANDLE
+			and typeof(monsterId) == "string"
+			and item.owned ~= true
 		local universal = false
 		local identity = IDENTITY_KIND[item.kind] == true
 		if identity then
@@ -317,6 +347,7 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 			-- not shown.
 			local playable = (entryOf ~= nil and entryOf.owned == true)
 				or (def ~= nil and def.devOnly == true and entryOf ~= nil)
+				or (masteredGoal and entryOf ~= nil)
 			if not playable then
 				continue
 			end
@@ -346,7 +377,8 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 		-- A Mastery reward (a candle 2-10 clip or the candle-10 MASTERED skin) is shelved only once it is the
 		-- player's (claimed, so wearable): the shop never lists an earn-only item nobody holds, however finished
 		-- its art (the Mastery shrine shows it where it is earned).
-		if sale == "mastery" and item.owned ~= true then
+		-- The one exception: the candle-10 MASTERED skin is a visible, locked goal.
+		if sale == "mastery" and item.owned ~= true and not masteredGoal then
 			continue
 		end
 		-- A Battle Pass reward is never on a shop shelf until it is the player's (it is shown, with
@@ -394,14 +426,26 @@ function ShopCosmeticsView.build(catalog: { [string]: any }?, options: Options?)
 			reason = if typeof(item.reason) == "string" then item.reason else nil,
 			equipped = false,
 			slot = "skin",
+			masteredLocked = if masteredGoal and sale == "mastery" then true else nil,
+			monsterOwned = not identity
+				and monsters[monsterId] ~= nil
+				and monsters[monsterId].owned == true,
 		}
 		entry.equipped = entry.owned and isEquipped(entry, equippedMap)
-		entry.slot = ShopCosmeticsView.slotFor(entry, equippedMap)
+		entry.slot = ShopCosmeticsView.slotFor(
+			entry,
+			equippedMap,
+			if options then options.emoteSlots else nil
+		)
 		table.insert(view[shelf :: Shelf], entry)
 	end
 	-- A stable order: the monster, then Coin items before Robux ones before Mastery, then the name.
 	for _, list in { view.skins, view.emotes, view.animations, view.tags, view.flair } do
 		table.sort(list, function(a: Entry, b: Entry)
+			-- Locked MASTERED goals sit after everything the player can act on.
+			if (a.masteredLocked == true) ~= (b.masteredLocked == true) then
+				return b.masteredLocked == true
+			end
 			if a.monsterId ~= b.monsterId then
 				return a.monsterId < b.monsterId
 			end
@@ -648,6 +692,12 @@ function ShopCosmeticsView.statusLine(entry: Entry): string?
 	end
 	if entry.owned then
 		return nil
+	elseif entry.masteredLocked == true then
+		local line = ShopCosmeticsView.MASTERED_LOCKED_LINE
+		if entry.monsterOwned ~= true then
+			line ..= "\nUnlock the " .. entry.monsterName .. " first."
+		end
+		return line
 	elseif entry.sale == "mastery" then
 		return ShopCosmeticsView.MASTERY_LINE
 	elseif ShopCosmeticsView.robuxForSale(entry) then
@@ -902,6 +952,9 @@ function ShopCosmeticsView.ticket(entry: Entry, flow: Flow): Ticket?
 	local busy = flow.phase == "working"
 	if entry.kind == "monster" then
 		return ShopCosmeticsView.monsterTicket(entry, busy)
+	end
+	if entry.masteredLocked == true and not entry.owned then
+		return nil -- a locked goal: no price, no buy, no equip (the slip names the candle)
 	end
 	if entry.owned then
 		if entry.equipped then

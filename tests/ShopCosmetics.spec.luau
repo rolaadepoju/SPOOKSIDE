@@ -19,6 +19,7 @@ local CATALOG = Fixtures.vampireOnlySkins()
 local SKIN = "vampire_skin_alt" -- Velvet Moth, AUTHORED, Coins
 local PREMIUM = "vampire_skin_premium" -- Curtain Call, AUTHORED, Robux, productId 0
 local EMOTE = "vampire_emote_coin" -- Cape Flourish, FINAL, Coins
+local MASTERED = "vampire_skin_mastered" -- the candle-10 Night-Gold skin: a locked goal until earned
 
 local function profileOf(coins: number, vampire: boolean): any
 	local profile: any = ProfileSchema.default()
@@ -56,6 +57,17 @@ local function ids(list: { ShopCosmeticsView.Entry }): { string }
 	return out
 end
 
+-- The shelf entries a player can act on: the locked MASTERED goals stand apart.
+local function actionable(list: { ShopCosmeticsView.Entry }): { ShopCosmeticsView.Entry }
+	local out = {}
+	for _, entry in list do
+		if not entry.masteredLocked then
+			table.insert(out, entry)
+		end
+	end
+	return out
+end
+
 return {
 	["without a catalog the shelves are empty and their tags are hidden, not 'coming soon'"] = function()
 		local view = ShopSceneView.build(hubState(), { vampire = true })
@@ -69,7 +81,8 @@ return {
 
 	["the Vampire is live everywhere: an owner sees its items without any DEV gate"] = function()
 		local view = shopOf(profileOf(1000, true), false)
-		Expect.deepEqual(ids(view.cosmetics.skins), { SKIN, PREMIUM })
+		Expect.deepEqual(ids(actionable(view.cosmetics.skins)), { SKIN, PREMIUM })
+		Expect.truthy(entryOf(view, MASTERED).masteredLocked)
 		Expect.deepEqual(ids(view.cosmetics.emotes), { EMOTE })
 		Expect.equal((ShopSceneView.category(view, "skins") :: any).state, "live")
 		Expect.equal((ShopSceneView.category(view, "emotes") :: any).state, "live")
@@ -78,13 +91,14 @@ return {
 	["an open gate shows the Vampire's first real cosmetics and nothing planned or earned"] = function()
 		local view = shopOf(profileOf(1000, true), true)
 		-- Coin item first, then the Robux one.
-		Expect.deepEqual(ids(view.cosmetics.skins), { SKIN, PREMIUM })
+		Expect.deepEqual(ids(actionable(view.cosmetics.skins)), { SKIN, PREMIUM })
+		Expect.truthy(entryOf(view, MASTERED).masteredLocked)
 		Expect.deepEqual(ids(view.cosmetics.emotes), { EMOTE })
 		Expect.equal((ShopSceneView.category(view, "skins") :: any).state, "live")
 		Expect.equal((ShopSceneView.category(view, "emotes") :: any).state, "live")
 		-- Werewolf and the others are owned but their art is PLANNED: no shelf entry; the Mastery
 		-- rewards (earned, never sold) are not on a shelf either.
-		for _, list in { view.cosmetics.skins, view.cosmetics.emotes } do
+		for _, list in { actionable(view.cosmetics.skins), view.cosmetics.emotes } do
 			for _, entry in list do
 				Expect.equal(entry.monsterId, "vampire")
 				Expect.truthy(entry.art ~= "PLANNED")

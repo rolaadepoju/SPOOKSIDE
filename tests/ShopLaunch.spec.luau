@@ -275,8 +275,11 @@ return {
 		local view = shopOf(profile, catalog)
 		Expect.equal(entryOf(view, SKIN).acquire, "COINS")
 		Expect.equal(entryOf(view, PREMIUM).acquire, "PREMIUM")
-		-- An earn-only Mastery reward nobody holds is not shelved at all (the Mastery shrine shows it).
-		Expect.equal(entryOf(view, "vampire_skin_mastered"), nil)
+		-- The candle-10 MASTERED skin nobody holds is shelved as a LOCKED goal: no price, no ticket.
+		local locked = entryOf(view, "vampire_skin_mastered")
+		Expect.truthy(locked.masteredLocked)
+		Expect.falsy(locked.owned)
+		Expect.equal(ShopCosmeticsView.ticket(locked, ShopCosmeticsView.idle()), nil)
 		-- The server refuses to sell it, whatever the client shows.
 		Expect.equal(
 			LaunchStore.buyCosmetic(profile, catalog, "m1", "vampire_skin_mastered", 1).reason,
@@ -315,7 +318,8 @@ return {
 		local view = shopOf(profileOf(1000))
 		for _, list in { view.cosmetics.skins, view.cosmetics.emotes, view.cosmetics.animations } do
 			for _, entry in list do
-				Expect.falsy(entry.acquire == "MASTERY", entry.id)
+				-- only the candle-10 MASTERED skin, locked, may stand as a goal
+				Expect.falsy(entry.acquire == "MASTERY" and not entry.masteredLocked, entry.id)
 			end
 		end
 	end,

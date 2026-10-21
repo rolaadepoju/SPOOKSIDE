@@ -135,6 +135,7 @@ export type Options = {
 	day: number?, -- the UTC day number (ShopFeatured.dayOf): rotates FEATURED; nil keeps the static order
 	catalog: { [string]: any }?, -- the server's `store.catalog` answer (skins and emotes)
 	worn: string?, -- the monster in the saved loadout, when the caller knows it fresher than `state`
+	emoteSlots: number?, -- the server's emote slot limit (hub passes.limits.emoteSlots): 4 or 6
 }
 
 -- Today's FEATURED pick: a cosmetics entry (monster, skin, emote) by id, or a Coin pack by id.
@@ -237,6 +238,7 @@ function ShopSceneView.build(state: { [string]: any }?, options: Options?, packs
 	local cosmetics = ShopCosmeticsView.build(if options then options.catalog else nil, {
 		vampire = options ~= nil and options.vampire == true,
 		worn = ShopSceneView.wornMonster(state, options),
+		emoteSlots = if options then options.emoteSlots else nil,
 	})
 	local tiles = CoinShopView.tiles(packs)
 	local featuredPick = pickFeatured(cosmetics, coins, tiles, if options then options.day else nil)
