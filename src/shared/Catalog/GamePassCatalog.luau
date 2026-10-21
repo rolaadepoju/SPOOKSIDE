@@ -98,7 +98,7 @@ local PASSES: { Pass } = {
 		description = "Room for more looks. Save eight outfits instead of three: a monster's skin and emotes plus your profile pieces, put back in one tap. Wear that monster to apply its outfit; it never changes your monster or attack. Convenience only.",
 		benefits = {
 			"8 saved presets instead of 3",
-			"Each preset keeps your monster, skin, emotes and profile pieces",
+			"Each preset keeps a monster's skin and emotes plus your profile pieces",
 		},
 		robux = 99,
 		effects = { presetSlots = 8 },
