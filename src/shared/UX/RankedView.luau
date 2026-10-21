@@ -297,4 +297,96 @@ function RankedView.result(rewards: { [string]: any }?): Result?
 	}
 end
 
+export type ProfileRank = {
+	badge: Badge,
+	placed: boolean,
+	label: string, -- "UNRANKED — Placements 2/5" or "GOLD II"
+	season: string?, -- "Season: Haunted Harvest"
+	peak: string?, -- "Season peak: GOLD I" (placed, when the peak is above the current rank)
+	record: string?, -- "12 matches · 2 wins · 5 top 3"
+	history: { string }, -- finished seasons, newest first: "Haunted Harvest · peak GOLD II"
+	empty: string?, -- said when no season has finished yet
+}
+
+-- "UNRANKED — Placements 2/5" before the fifth qualifying placement, else the rank ("GOLD II").
+function RankedView.rankLabel(
+	rank: string?,
+	placementsPlayed: number?,
+	placementsTotal: number?
+): string
+	local total = placementsTotal or RankedMath.CONFIG.PLACEMENTS
+	local played = math.clamp(placementsPlayed or 0, 0, total)
+	local name = if typeof(rank) == "string" and RankedMath.isRank(rank)
+		then rank
+		else RankedMath.CONFIG.UNRANKED
+	if played < total or name == RankedMath.CONFIG.UNRANKED then
+		return string.format("UNRANKED — Placements %d/%d", played, total)
+	end
+	return string.upper(name)
+end
+
+-- The Profile book's Ranked line from the server's standing (Ranked/RankedSummary in query.hub,
+-- never a rank the client works out) and the card's finished seasons (Meta/ProfileCard
+-- `rankedHistory`: season and peak rank only, never a rating). `seasonName` resolves a season id.
+function RankedView.profile(
+	standing: { [string]: any }?,
+	history: { any }?,
+	seasonName: ((string) -> string?)?
+): ProfileRank
+	local s: { [string]: any } = if typeof(standing) == "table" then standing else {}
+	local placed = s.placed == true
+	local rank = if placed then s.rank else nil
+	local label = RankedView.rankLabel(rank, s.placementsPlayed, s.placementsTotal)
+	local peak: string? = nil
+	if
+		placed
+		and typeof(s.peakRank) == "string"
+		and RankedMath.isRank(s.peakRank)
+		and s.peakRank ~= s.rank
+		and RankedMath.rankOrder(s.peakRank) > RankedMath.rankOrder(s.rank)
+	then
+		peak = "Season peak: " .. string.upper(s.peakRank)
+	end
+	local record: string? = nil
+	if (tonumber(s.matches) or 0) > 0 then
+		record = string.format(
+			"%d %s · %d %s · %d top 3",
+			s.matches,
+			if s.matches == 1 then "match" else "matches",
+			s.wins or 0,
+			if s.wins == 1 then "win" else "wins",
+			s.topFinishes or 0
+		)
+	end
+	local lines: { string } = {}
+	local seasons: { any } = if typeof(history) == "table" then history else {}
+	for _, entry in seasons do
+		if typeof(entry) ~= "table" or typeof(entry.seasonId) ~= "string" then
+			continue
+		end
+		local named = if seasonName then seasonName(entry.seasonId) else nil
+		local name: string = named or entry.seasonId
+		local best = if typeof(entry.peakRank) == "string"
+				and RankedMath.isRank(entry.peakRank)
+			then entry.peakRank
+			else RankedMath.CONFIG.UNRANKED
+		table.insert(
+			lines,
+			if best == RankedMath.CONFIG.UNRANKED
+				then name .. " · unranked"
+				else name .. " · peak " .. string.upper(best)
+		)
+	end
+	return {
+		badge = RankedView.badge(rank),
+		placed = placed,
+		label = label,
+		season = if typeof(s.seasonName) == "string" then "Season: " .. s.seasonName else nil,
+		peak = peak,
+		record = record,
+		history = lines,
+		empty = if #lines == 0 then "No finished seasons yet." else nil,
+	}
+end
+
 return table.freeze(RankedView)

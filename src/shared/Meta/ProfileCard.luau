@@ -43,6 +43,9 @@ export type PublicCard = {
 	rank: string,
 	peakRank: string,
 	rankedSeasonId: string?,
+	-- Finished Ranked seasons, newest first (at most RANKED_HISTORY): the season and its peak rank
+	-- only, never a rating.
+	rankedHistory: { { seasonId: string, peakRank: string } },
 	mastery: { { monster: string, level: number } }, -- top three
 	career: { matches: number, wins: number, top3: number, possessionHours: number },
 	recent: {
@@ -60,6 +63,7 @@ export type PublicCard = {
 local ProfileCard = {}
 
 ProfileCard.RECENT = 5
+ProfileCard.RANKED_HISTORY = 3 -- finished seasons a card shows
 
 -- The canonical equipped identity: Store.ProfileEquipped slots that hold an item the profile
 -- still owns (a stale or unknown id shows nothing rather than something it does not own).
@@ -169,6 +173,11 @@ function ProfileCard.public(
 	end
 	local career = profile.CareerStats
 	local identity = ProfileCard.identity(profile, nil)
+	local rankedHistory = {}
+	for index = 1, math.min(#profile.Ranked.History, ProfileCard.RANKED_HISTORY) do
+		local season = profile.Ranked.History[index]
+		table.insert(rankedHistory, { seasonId = season.SeasonId, peakRank = season.PeakRank })
+	end
 	return {
 		level = profile.Progression.Level,
 		title = if identity.title then identity.title.name else equipped.Title,
@@ -182,6 +191,7 @@ function ProfileCard.public(
 		rank = profile.Ranked.Rank,
 		peakRank = profile.Ranked.PeakRank,
 		rankedSeasonId = profile.Ranked.SeasonId,
+		rankedHistory = rankedHistory,
 		mastery = mastery,
 		career = {
 			matches = career.Matches,

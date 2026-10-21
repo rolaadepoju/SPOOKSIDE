@@ -212,4 +212,68 @@ return {
 		state.profile.card.identity = "broken"
 		Expect.deepEqual((ProfileBookView.build(state, PLAYER).keeper :: any).identity, {})
 	end,
+
+	["Ranked: placements until the fifth, then the server's rank, peak and finished seasons"] = function()
+		local ProfileSchema = require(Shared.Profile.ProfileSchema)
+		local ProfileCard = require(Shared.Meta.ProfileCard)
+		local RankedSummary = require(Shared.Ranked.RankedSummary)
+		local RankedSeasonRollover = require(Shared.Seasons.RankedSeasonRollover)
+		local CosmeticCatalog = require(Shared.Catalog.CosmeticCatalog)
+		local profile = ProfileSchema.default()
+		profile.Ranked.SeasonId = "S1"
+		-- The book reads exactly what the server sends (query.hub `ranked.standing`, the card).
+		local function book(): any
+			local state = hubState()
+			state.profile.card = ProfileCard.self(profile, CosmeticCatalog.DEFAULT)
+			state.ranked = { standing = RankedSummary.forProfile(profile, profile.Ranked.SeasonId) }
+			return ProfileBookView.build(state, PLAYER)
+		end
+		for _, played in { 0, 1, 4 } do
+			profile.Ranked.PlacementsPlayed = played
+			profile.Ranked.MMR = 1210 -- a hidden rating is never shown before placement
+			local view = book()
+			Expect.equal(view.ranked.label, string.format("UNRANKED — Placements %d/5", played))
+			Expect.equal(view.keeper.rank, view.ranked.label)
+			Expect.falsy(view.ranked.placed)
+			Expect.equal(view.ranked.badge.key, "rank_unranked")
+		end
+		-- The fifth qualifying placement: the real rank and its badge (as the server derives it).
+		profile.Ranked.PlacementsPlayed = 5
+		profile.Ranked.MMR = 1160 -- Platinum III on the ladder
+		local placed = book()
+		Expect.truthy(placed.ranked.placed)
+		Expect.equal(placed.ranked.label, "PLATINUM III")
+		Expect.equal(placed.ranked.badge.key, "rank_platinum_3")
+		Expect.equal(placed.ranked.season, "Season: Haunted Harvest")
+		-- Promotion and demotion follow the server's rating; the season peak stays.
+		profile.Ranked.MMR = 1300
+		profile.Ranked.PeakRank = "Diamond III"
+		Expect.equal(book().ranked.label, "DIAMOND III")
+		profile.Ranked.MMR = 1160
+		local demoted = book()
+		Expect.equal(demoted.ranked.label, "PLATINUM III")
+		Expect.equal(demoted.ranked.peak, "Season peak: DIAMOND III")
+		Expect.equal(demoted.ranked.empty, "No finished seasons yet.")
+		-- A season rollover (no production date moves): history, then placements again.
+		Expect.truthy(RankedSeasonRollover.rollover(profile, "S2"))
+		local next = book()
+		Expect.equal(next.ranked.label, "UNRANKED — Placements 0/5")
+		Expect.deepEqual(next.ranked.history, { "Haunted Harvest · peak DIAMOND III" })
+		-- Another player's card carries the rank and past peaks, never a rating or placements.
+		local public = ProfileCard.public(profile, CosmeticCatalog.DEFAULT) :: any
+		Expect.equal(public.placementsPlayed, nil)
+		Expect.equal(public.coins, nil)
+		for _, season in public.rankedHistory do
+			Expect.equal(season.FinalRating, nil)
+			Expect.equal((season :: any).finalRating, nil)
+		end
+		-- An older snapshot without `ranked.standing` falls back to the card's own facts.
+		local legacy = hubState()
+		legacy.profile.card.rank = "Unranked"
+		legacy.profile.card.placementsPlayed = 2
+		Expect.equal(
+			ProfileBookView.build(legacy, PLAYER).ranked.label,
+			"UNRANKED — Placements 2/5"
+		)
+	end,
 }

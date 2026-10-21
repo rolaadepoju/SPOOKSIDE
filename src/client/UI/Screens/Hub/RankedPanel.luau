@@ -99,6 +99,9 @@ local function badge(parent: Instance, view: RankedView.Badge, size: number): Gu
 	return shape.holder
 end
 
+-- The same badge for other books (the Profile book's Ranked line).
+RankedPanel.badge = badge
+
 local function checklist(body: Instance, lines: { { text: string, done: boolean } }, first: number)
 	for index, line in lines do
 		local row = Instance.new("Frame")

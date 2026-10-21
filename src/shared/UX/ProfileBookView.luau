@@ -9,15 +9,22 @@
 --            card, title under the name, nameplate on the name, badge; Meta/ProfileCard.identity,
 --            drawn by UI/Ink/Identity).
 --   record   the Keep record the server keeps: matches, wins, Top 3, pumpkin held; the last
---            haunts (mode, map, placement, monster) from the match history
+--            haunts (mode, map, placement, monster) from the match history; and Ranked: the
+--            server's visible rank ("UNRANKED — Placements 2/5" until the fifth placement, then
+--            the rank and its badge), the season, the season peak and finished seasons
+--            (Ranked/RankedSummary in `ranked.standing`, Meta/ProfileCard `rankedHistory`; never
+--            a rating, and never worked out on the client)
 --   candles  Mastery: ten candles per launch monster, and the total
 
 local Shared = script.Parent.Parent
 local MapCatalog = require(Shared.Catalog.MapCatalog)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
+local RankedMath = require(Shared.Ranked.RankedMath)
+local SeasonCatalog = require(Shared.Seasons.SeasonCatalog)
 local HubViews = require(script.Parent.HubViews)
 local MasteryView = require(script.Parent.MasteryView)
+local RankedView = require(script.Parent.RankedView)
 local UiLayout = require(script.Parent.UiLayout)
 
 local ProfileBookView = {}
@@ -77,6 +84,7 @@ export type Keeper = {
 	identity: KeeperIdentity, -- the equipped title / nameplate / banner / badge (all nil: plain card)
 	patron: boolean, -- the small Night Patron mark (Game Pass; status only)
 	showcase: { ShowcaseEntry }, -- the profile showcase, at most six
+	rank: string, -- "UNRANKED — Placements 2/5" or "GOLD II" (RankedView.rankLabel)
 }
 
 export type Stat = { label: string, value: string }
@@ -120,8 +128,35 @@ export type Book = {
 	keeper: Keeper?,
 	collection: Collection,
 	record: Record,
+	ranked: RankedView.ProfileRank,
 	candles: Candles,
 }
+
+local function seasonName(id: string): string?
+	local season = SeasonCatalog.get(SeasonCatalog.SEASONS, id)
+	return if season then season.displayName else nil
+end
+
+-- The server's Ranked standing: query.hub's `ranked.standing`; without it (an older snapshot) the
+-- card's own rank and placement count.
+local function standingOf(state: { [string]: any }?, card: any): { [string]: any }?
+	local ranked = state and state.ranked
+	if typeof(ranked) == "table" and typeof(ranked.standing) == "table" then
+		return ranked.standing
+	end
+	if typeof(card) ~= "table" then
+		return nil
+	end
+	local played = tonumber(card.placementsPlayed) or 0
+	local total = RankedMath.CONFIG.PLACEMENTS
+	return {
+		rank = card.rank,
+		peakRank = card.peakRank,
+		placementsPlayed = played,
+		placementsTotal = total,
+		placed = played >= total and card.rank ~= nil and card.rank ~= RankedMath.CONFIG.UNRANKED,
+	}
+end
 
 -- "1st", "2nd", "3rd", "4th", "11th", "22nd".
 function ProfileBookView.ordinal(n: number): string
@@ -239,6 +274,11 @@ function ProfileBookView.build(
 ): Book
 	local profile = state and state.profile
 	local card = if typeof(profile) == "table" then profile.card else nil
+	local ranked = RankedView.profile(
+		standingOf(state, card),
+		if typeof(card) == "table" then card.rankedHistory else nil,
+		seasonName
+	)
 	local keeper: Keeper? = nil
 	if typeof(profile) == "table" then
 		local toNext = profile.xpToNext or 0
@@ -262,6 +302,7 @@ function ProfileBookView.build(
 			identity = ProfileBookView.identity(card),
 			patron = typeof(card) == "table" and card.patron == true,
 			showcase = ProfileBookView.showcase(card),
+			rank = ranked.label,
 		}
 	end
 
@@ -330,6 +371,7 @@ function ProfileBookView.build(
 			candleText = string.format("%d / %d", lit, candleTotal),
 		},
 		record = record,
+		ranked = ranked,
 		candles = {
 			rows = rows,
 			lit = lit,

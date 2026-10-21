@@ -36,6 +36,7 @@ local Icons = require(Ink.Icons)
 local Focus = require(Ink.Focus)
 local Motion = require(Ink.Motion)
 local MasteryCandles = require(Ink.MasteryCandles)
+local RankedPanel = require(script.Parent.RankedPanel)
 local Identity = require(Ink.Identity)
 
 local ProfileBook = {}
@@ -294,6 +295,8 @@ local function keeperPage(halves: Halves, view: ProfileBookView.Book)
 	if keeper.favorite then
 		note(halves.right, keeper.favorite, 6, readable)
 	end
+	-- The server's visible rank (placements until the fifth one), the same words as the Record page.
+	note(halves.right, "Ranked: " .. keeper.rank, 6, readable)
 	-- Night Patron (Game Pass): a small status mark, never a rank or a number.
 	if keeper.patron then
 		Pieces.stamp({
@@ -461,6 +464,42 @@ local function recordPage(halves: Halves, view: ProfileBookView.Book)
 				scaled = true,
 			})
 		end
+	end
+	-- Ranked: the badge and the server's visible rank, the season, its peak and finished seasons.
+	local ranked = view.ranked
+	kicker(halves.left, "Ranked", 2, readable)
+	local rankRow = Instance.new("Frame")
+	rankRow.Name = "RankedLine"
+	rankRow.BackgroundTransparency = 1
+	rankRow.Size = UDim2.new(1, 0, 0, readable(64))
+	rankRow.LayoutOrder = 3
+	rankRow.Parent = halves.left
+	RankedPanel.badge(rankRow, ranked.badge, readable(64))
+	Type.label({
+		parent = rankRow,
+		text = ranked.label,
+		role = Theme.type.compact,
+		size = readable(Theme.type.compact.size),
+		color = Theme.text.onPaper,
+		wrap = true,
+		box = UDim2.new(1, -(readable(64) + 14), 1, 0),
+		position = UDim2.fromOffset(readable(64) + 14, 0),
+		name = "Rank",
+	})
+	local lines = {}
+	for _, line in { ranked.season, ranked.peak, ranked.record } do
+		if line then
+			table.insert(lines, line)
+		end
+	end
+	for index = 1, math.min(#ranked.history, 2) do
+		table.insert(lines, ranked.history[index])
+	end
+	if ranked.empty and #ranked.history == 0 then
+		table.insert(lines, ranked.empty)
+	end
+	for index, line in lines do
+		note(halves.left, line, 3 + index, readable)
 	end
 	kicker(halves.right, "Last haunts", 0, readable)
 	if record.empty and #record.haunts == 0 then
