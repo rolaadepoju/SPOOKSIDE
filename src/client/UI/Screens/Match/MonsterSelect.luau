@@ -170,10 +170,20 @@ function MonsterSelect.mount(root: Frame, o: Options): Mounted
 	header.Name = "Title"
 	header.BackgroundTransparency = 1
 	header.Parent = frame
+	-- The round's mode and map: the replicated MatchState first (a Match server, every round of a
+	-- Custom session), else the Hub's Current Game view.
 	local view = Session.data("CurrentGame")
-	local mode = typeof(view) == "table" and view.modeId and ModeCatalog.get(view.modeId)
-	local map = typeof(view) == "table" and view.mapId and MapCatalog.get(view.mapId)
-	local inCapture = typeof(view) == "table" and view.modeId == "capture_the_pumpkin"
+	local modeId = o.folder:GetAttribute("Mode")
+	local mapId = o.folder:GetAttribute("Map")
+	if typeof(modeId) ~= "string" then
+		modeId = if typeof(view) == "table" then view.modeId else nil
+	end
+	if typeof(mapId) ~= "string" then
+		mapId = if typeof(view) == "table" then view.mapId else nil
+	end
+	local mode = if typeof(modeId) == "string" then ModeCatalog.get(modeId) else nil
+	local map = if typeof(mapId) == "string" then MapCatalog.get(mapId) else nil
+	local inCapture = modeId == "capture_the_pumpkin"
 	Type.label({
 		parent = header,
 		text = string.format(

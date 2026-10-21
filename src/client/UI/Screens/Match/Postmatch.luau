@@ -85,9 +85,15 @@ local function titleOf(userId: number): string?
 	return if typeof(title) == "string" and title ~= "" then title else nil
 end
 
-local function modeName(): string
-	local view = Session.data("CurrentGame")
-	local mode = typeof(view) == "table" and view.modeId and ModeCatalog.get(view.modeId)
+-- The round's mode: the replicated MatchState (every server, every round of a Custom session),
+-- else the Hub's Current Game view.
+local function modeName(folder: Folder?): string
+	local id = if folder then folder:GetAttribute("Mode") else nil
+	if typeof(id) ~= "string" then
+		local view = Session.data("CurrentGame")
+		id = if typeof(view) == "table" then view.modeId else nil
+	end
+	local mode = if typeof(id) == "string" then ModeCatalog.get(id) else nil
 	return if mode then mode.displayName else "Keep the Pumpkin"
 end
 
@@ -169,7 +175,7 @@ function Postmatch.top3(root: Frame, folder: Folder, onSkip: () -> ()): Mounted
 	local alive = true
 	Type.label({
 		parent = frame,
-		text = captureKicker(capture) or modeName(),
+		text = captureKicker(capture) or modeName(folder),
 		role = Theme.type.kicker,
 		color = Theme.state.focus,
 		align = Enum.TextXAlignment.Center,
@@ -688,7 +694,7 @@ function Postmatch.scoreboard(root: Frame, folder: Folder, onSkip: () -> ()): Mo
 	local content = shape.content
 	Type.label({
 		parent = content,
-		text = captureKicker(capture) or modeName(),
+		text = captureKicker(capture) or modeName(folder),
 		role = Theme.type.kicker,
 		color = Theme.text.onNightSecondary,
 		box = UDim2.new(0.6, 0, 0, 18),
@@ -1188,9 +1194,9 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 		local view = PostmatchView.rewards(
 			Session.data("Rewards"),
 			folder:GetAttribute("MatchId") :: any,
-			modeName()
+			modeName(folder)
 		)
-		kicker.Text = view.kicker or string.upper(modeName())
+		kicker.Text = view.kicker or string.upper(modeName(folder))
 		for _, child in tiles:GetChildren() do
 			-- Keep the row's layout and its fit scale (phone review: clearing the UIScale too left
 			-- the prizes full size while the progress band moved up for the shrunk row).
