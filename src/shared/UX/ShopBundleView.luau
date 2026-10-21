@@ -1,7 +1,7 @@
 --!strict
 -- The Curiosity Shop's BUNDLES shelf: the pure answers behind it. Nothing here touches the engine,
 -- and nothing here invents a bundle: it reads the list the server's `store.catalog` answer carries
--- as `bundles` (absent at launch, so the shelf is the honest "No bundles on sale yet" sign) and
+-- as `bundles` (absent when none is on sale, so the shelf is the honest "No bundles on sale yet" sign) and
 -- shows exactly what each entry says.
 --
 -- A bundle entry is { id, name, items = { { id, name, owned } }, robuxPrice, productId,

@@ -3,10 +3,11 @@
 -- mastery-shrine.md): the Candle Moon shrine (Ink/MasteryStage) with the monster's real skin on
 -- its dais (the equipped skin when the loadout has one for this monster), its ten candles, and
 -- only the words that support it: MASTERY and the name, "2 / 10 candles", the way to the next
--- candle, MASTERED. Each candle answers hover, tap and controller focus with a tooltip. Display
--- only, from the server's Hub view (query.hub `mastery`) through UX/MasteryView: no reward is
--- promised (none exists at launch), nothing here asks the server for anything. Without the
--- imported kit the stage falls back to the 2D candles.
+-- candle and what it grants, MASTERED. Each candle answers hover, tap and controller focus with a
+-- tooltip naming its reward. Display only, from the server's Hub view (query.hub `mastery`) through
+-- UX/MasteryView: the server claims lit candles' rewards itself (Meta/LaunchStore.claimLitMastery),
+-- nothing here asks the server for anything. Without the imported kit the stage falls back to the
+-- 2D candles.
 --
 -- Mounted by Screens/Hub/Books (one hook call in the Locker, and the MASTERY tab's own book via
 -- MasteryPanel.fillBook: all ten monsters' candles and the chosen one's shrine) into the book's
