@@ -29,6 +29,9 @@ Deployed PRIVATELY to all five DEV and all five production places as **`lc-2026-
 | Mastery reward proof | SPEC PASS (110 rewards) | `docs/launch/MASTERY_REWARD_PROOF.md`; runtime playback per surface NOT VERIFIED |
 | Battle Pass proof | SPEC PASS (real 30 tiers) | `docs/launch/PASS_REWARD_PROOF.md`; Pass Book with a running window NOT VERIFIED |
 | Wardrobe+ copy | FIXED | no longer promises a monster switch; the Creator Hub pass descriptions (DEV 2038037064, production 2042696332) updated to the same copy on 2026-10-21, price 99 unchanged; all four pass descriptions now match `GamePassCatalog` |
+| Monster Trunk (launch content) | DEV PLAYER VERIFIED; production view verified | 30 Monster Collection clips authored (background Blender), uploaded under RolaWorks, wired (`Catalog/CollectionArt`, rule 25); five pieces per monster; three real opens on DEV with exact odds and the depleted state; lc-2026-10-21.4 |
+| Midnight Mail DEV QA window | DEV PLAYER VERIFIED | `/spk test-pass*` (private-dev only); free/premium/claimed/complete states and premium back-claims seen in the real Player |
+| Shop close seal / MASTERY seal fit | FIXED; production Player verified (close) | found in the first production Player check of .3 |
 | Store preview analytics | FIXED (after the candidate) | pumpkin skins and ability VFX report allowlisted kinds |
 | Monster Trunk | PRODUCT DECISION NEEDED | with two finished Coin cosmetics per monster it stays honestly closed (and lists direct-buy items). Adding one item would allow exactly one open per monster at worse value than buying directly (skin 300-500, emote 200 vs 350 for a random pick); a worthwhile pool needs ~5+ items per monster (new animation packs), which is new content scope |
 | Badges 6-8 | BLOCKED (owner sign-in) | the free GMT window is open, but Creator Hub needs a Roblox sign-in in the built-in browser and a file picker for the art (`art/launch/badges/*_512.png`) |
