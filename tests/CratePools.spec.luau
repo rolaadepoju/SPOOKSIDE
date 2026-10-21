@@ -82,10 +82,10 @@ return {
 			row("owns only " .. monsterId, facts({ monsterId }), monsterId)
 		end
 		row("all ten", facts(all))
-		-- Partly collected: the Witch's Coin skin owned; then both Witch Coin cosmetics.
+		-- Partly collected: the Witch's Coin skin owned; then her skin and personality emote.
 		row("all ten, witch skin owned", facts(all, { "witch_skin_alt" }), "witch")
 		row(
-			"all ten, witch collection done",
+			"all ten, witch skin + emote owned",
 			facts(all, { "witch_skin_alt", "witch_emote_coin" }),
 			"witch"
 		)

@@ -22,7 +22,34 @@ Owner rules enforced by the server, each with a spec:
 - **Exactly once per crate.** The request id is the idempotency key: the receipt is `crate:<type>`, a replay returns the original item with the original crate and charges nothing, and the same id can never be reused for another crate (`REQUEST_REUSED`). A pre-lineup receipt (`crate`) still replays.
 - **Monster Trunk minimum pool = 3** (`LaunchCatalogPricing.CRATE_MONSTER_MIN_POOL`, TUNABLE): a pool of one or two would be a near-certain pick, not a surprise worth 350 Coins. Under it the trunk is disabled honestly (shop line: "Witch has only 2 cosmetics left. The trunk needs at least 3." or "Nothing is ready for Ghost yet.") and the server refuses it uncharged.
 
-**Pool sizes today (2026-10-21, `tests/CratePools.spec.luau` on the shipped catalog, FINAL items only; nothing owned unless stated):** Curio Trunk 20 for the starter roster, 14 for a one-monster owner, 32 for an all-ten owner (31 and 30 as that owner collects the Witch's two Coin cosmetics, 0 for a complete collection); Paper & Ink Parcel 21 for everyone (0 when complete); Monster Trunk **2 for every monster** (its Coin skin and personality emote), so it is closed for every monster under the 3-item minimum and says so, listing the items to buy directly; odds sum to 10,000 bps in every case; no earned-only item is in any pool. Seasonal and Wardrobe 0. The minimum is deliberate: with 3 items the trunk would open once per monster for a random pick worth less than buying it (skin 300-500, emote 200, trunk 350); a pool worth repeat opens needs about five finished items per monster (open product decision). The overlap (titles, badges) is deliberate: the owner put both in the Curio and the Parcel; each crate still has its own odds, price and snapshot.
+**Pool sizes today (2026-10-21, after the Monster Collection upload; `tests/CratePools.spec.luau` on the shipped catalog, FINAL items only; nothing owned unless stated):** Curio Trunk 32 for the starter roster, 17 for a one-monster owner, 62 for an all-ten owner (0 for a complete collection); Paper & Ink Parcel 21 for everyone (0 when complete); **Monster Trunk 5 for every monster** and OPEN; odds sum to 10,000 bps in every case; no earned-only item is in any pool. Seasonal and Wardrobe 0. The overlap (titles, badges) is deliberate: the owner put both in the Curio and the Parcel; each crate still has its own odds, price and snapshot.
+
+### Monster Trunk content (launch, 2026-10-21)
+
+Owner decision 2026-10-21: the Monster Trunk ships at launch, fixed by CONTENT, not by the rules. The 3-unowned minimum, duplicate protection, PolicyService handling, odds snapshots, replay-safe request ids and the 350-Coin price are unchanged.
+
+Each monster's trunk holds five finished, monster-specific Coin cosmetics, each also sold directly:
+
+| Monster | Coin skin (300) | Personality emote (200) | Social idle (250) | READY animation (250) | Result pose (400) |
+|---|---|---|---|---|---|
+| Werewolf | Rainwalker | Moonward Howl | Paw Warmer | Scent Check | Top Dog |
+| Witch | Tea & Ink | Hat-Tip Flourish | Cauldron Stir | Sleeves Up | Crooked Curtsy |
+| Ghost | Moonwash | Almost-Scary Bow | Boo Rehearsal | Peekaboo | Midair Lounge |
+| Skeleton | Aged Ivory | Bone Rattle Dance | Loose Skull | Knuckle Crack | Bone Flex |
+| Vampire | Velvet Moth | Cape Flourish | Midnight Yawn | Cuffs & Collar | Brooding Lean |
+| Mummy | Tea-Stained Linen | Unwind Wave | Loose Thread | Wrap Snap | Shy Peace |
+| Patchwork | Sunday Stitch | Proud Bow | Seam Check | Wind-Up | Mended & Mighty |
+| Scarecrow | Blue Harvest | Crow Courtesy | Straw Itch | Field Guard | Fence-Post Lean |
+| Gargoyle | Mossed Slate | Grumpy Salute | Pigeon Shoo | Knuckle Down | Rooftop Perch |
+| Slime | Blackberry | Jelly Wobble | Puddle Nap | Warm-Up Stretch | Blob Throne |
+
+The thirty new clips (the last three columns) are the **Monster Collection**: everyday personality moments authored for each rig in background Blender (`tools/blender/<monster>/collection_animations.py`, driver `tools/blender/collection/collection_common.py`, review sheets `docs/art/reference/collection/clips/`), deliberately unlike the Mastery candle-flame pride and the Midnight Mail clips. They are RolaWorks Animations (uploaded 2026-10-21, ids in `assets/skin_manifests/collection_clips_upload.json`, registered in `Catalog/CollectionArt`, static rule 25). Item ids `<monster>_idle_coin`, `_ready_coin`, `_pose_coin`, acquisition COINS + CRATE. Nothing earned-only, premium, pass, ranked or seasonal is in the pool.
+
+Status: IMPLEMENTED, ASSET AUTHORED, ASSET UPLOADED, ASSET WIRED; STUDIO VERIFIED (all 30 load at their authored length and drive 8-24 bones of their own rig; the ten result poses seen in engine, `testing/evidence/trunk/2026-10-21/`). DEV and production Player checks are recorded in the deploy log.
+
+Presentation: the crate reveal plays the real clip on the monster (an emote once; a READY, pose or idle loops; a pose holds still under Reduced Motion); the shop stage previews the READY / pose / idle in place of the idle; the server publishes the equipped clip only after verifying ownership (`Meta/CosmeticLook.clipFor`). Depleted state: at two or one unowned the trunk says "<Monster> has only N cosmetics left. The trunk needs at least 3. Buy them directly on the shelves." and offers SHOP THE SHELVES; at zero it says everything is owned.
+
+**Economy check (bounded, 2026-10-21).** A monster's five pieces cost 1,400 Coins directly (mean 280). The trunk opens while three or more are unowned, so at most three opens per monster: 1,050 Coins for three random pieces worth 840 on average (best 950, worst 700), then the last two (560 on average) bought directly, about 1,610 in all against 1,400 direct, a 15 % premium for the surprise. The trunk never beats buying directly in expectation, so it is never a mandatory optimal purchase, and the disclosure line says some items cost less to buy directly; the result is server-rolled from the disclosed pool. At about 30 Coins for a mid-pack match (`docs/balance/BALANCE_REPORT.md`), one trunk is about 12 matches and a full collection about 47, so nothing is farmed instantly. Price kept at 350 (owner-locked). Recommendation, not applied: if telemetry shows the trunk is rarely opened, 300 (the Curio price) would bring a first open to near the pool's mean value.
 
 **Presentation only (this catalog).** A crate type here never changes what can roll, the odds, the price or the grant: those stay `Meta/Crate` and the server's `store.openCrate`, decided before the reveal plays. The catalog holds no odds, pool, price or grant field (a spec walks every row). `ui-static-checks` rule 18 fails if crate presentation or the catalog reaches `Meta/Crate`, `Crate.roll` / `Crate.odds` or `store.openCrate`. The reveal's result (name, label, disclosure) is identical for every crate type (spec). Skip and Reduced Motion land on one end state per crate (`CrateTypes.final`); the reveal grants nothing, so a Skip cannot grant twice.
 
