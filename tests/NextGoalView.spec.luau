@@ -133,6 +133,8 @@ return {
 		Expect.equal(goal.kind, "level")
 		Expect.equal(goal.text, "100 XP to Level 7")
 		Expect.equal(HubViews.nextGoal(hub()), "100 XP to Level 7")
+		Expect.equal(HubViews.nextGoalBook(hub()), "rewards", "a tap opens Rewards")
+		Expect.equal(HubViews.nextGoalBook(nil), nil)
 		Expect.equal(NextGoalView.readyCount(hub()), 0)
 		Expect.falsy(HubViews.rewardsDot(hub()))
 	end,
@@ -175,6 +177,7 @@ return {
 		local goal = NextGoalView.fromHub(state) :: NextGoalView.Goal
 		Expect.equal(goal.kind, "candle")
 		Expect.equal(goal.text, "Next Werewolf candle: 40 Mastery XP")
+		Expect.equal(HubViews.nextGoalBook(state), "mastery", "a tap opens the Mastery book")
 	end,
 
 	["Result: the postmatch NEXT note reads this match's saved result only"] = function()

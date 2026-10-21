@@ -137,7 +137,8 @@ local function showTicket()
 end
 
 -- The "Next goal" strip under the corner: NEXT, then the one most useful thing to do
--- (UX/NextGoalView). Text only; it shows when there is a goal and the layout left it room.
+-- (UX/NextGoalView). It shows when there is a goal and the layout left it room; a tap opens the
+-- book where that goal is done (HubViews.nextGoalBook).
 local function showGoal()
 	local plaque, label = refs.goal, refs.goalText
 	if not plaque or not label then
@@ -180,6 +181,20 @@ local function buildGoal()
 		scaled = true,
 		name = "Goal",
 	})
+	local hit = Instance.new("TextButton")
+	hit.Name = "GoalHit"
+	hit.Text = ""
+	hit.BackgroundTransparency = 1
+	hit.Selectable = false -- a controller reaches the same books from the tab row
+	hit.Size = UDim2.fromScale(1, 1)
+	hit.ZIndex = plaque.holder.ZIndex + 5
+	hit.Parent = plaque.holder
+	Controls.onActivated(hit, function()
+		local book = HubViews.nextGoalBook(state)
+		if book then
+			Books.open(book)
+		end
+	end)
 end
 
 local function showCorner()

@@ -70,6 +70,21 @@ function HubViews.nextGoal(state: { [string]: any }?): string?
 	return if goal then goal.text else nil
 end
 
+-- The book where the next goal is done, opened by a tap on the strip: a claim, a challenge or the
+-- next level live in Rewards, a candle in Mastery, a pass tier in the Pass Book. Nil without a goal.
+local GOAL_BOOK: { [string]: string } = {
+	claim = "rewards",
+	quest = "rewards",
+	level = "rewards",
+	candle = "mastery",
+	pass = "pass",
+}
+
+function HubViews.nextGoalBook(state: { [string]: any }?): string?
+	local goal = NextGoalView.fromHub(state)
+	return if goal then GOAL_BOOK[goal.kind] else nil
+end
+
 -- THE YARD (the Beginner place, internal name) has the same four tabs; Shop shows whatever the
 -- server's store flag allows at that level (a locked tab says why). Ranked and Custom do not exist
 -- there (HubViews.modes).
