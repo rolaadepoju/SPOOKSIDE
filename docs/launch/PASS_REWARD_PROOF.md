@@ -7,8 +7,8 @@ proof spec `tests/PassProof.spec.luau` (on the shipping catalog, not a fixture),
 
 | Requirement | Result | Evidence |
 |---|---|---|
-| 30 tiers; a premium reward on every tier; free rewards on 18 tiers plus the free track's Coins every 5th tier | PASS | SPEC (`PassCatalog.validate` empty) |
-| Every configured reward exists, is FINAL, pass-only (no Coins, Robux, crate, monster) | PASS | SPEC, all 48 ids |
+| 30 tiers; a premium reward on every tier; free rewards on 15 tiers plus the free track's Coins every 5th tier | PASS | SPEC (`PassCatalog.validate` empty) |
+| Every configured reward exists, is FINAL, pass-only (no Coins, Robux, crate, monster) | PASS | SPEC, all 45 ids (30 premium, 15 free) |
 | Premium is sellable only with a product and every premium row finished | PASS | SPEC (`premiumSellable`) |
 | XP one point below a boundary vs. at it; a single grant crossing many tiers | PASS | SPEC |
 | Every free reward claims without Premium; premium answers `premiumRequired` | PASS | SPEC |
