@@ -14,6 +14,26 @@ Canonical decisions are in `docs/decisions/DECISION_LOG.md` (2026-10-19 rows), o
 - a live Roblox Player smoke and rejoin (Player control was declined this session);
 - physical devices and real accounts.
 
+## Session 2026-10-21: connected private launch candidate (lc-2026-10-21.1)
+
+Deployed PRIVATELY to all five DEV and all five production places as **`lc-2026-10-21.1` = `1dac7c10`** (record: `docs/testing/evidence/deploy/DEPLOY_2026-10-21.md`). Commits after it on the branch are not deployed yet.
+
+| Item | State | Evidence / next |
+|---|---|---|
+| Custom mode/map selection | VERIFIED IMPLEMENTED (DEV Player, one account) | Keep: Crooked Suburb, Last Train; Capture: Last Train only; per-mode lengths (Capture Standard = 8:00 regulation); Lit Fuse off in Capture; real start minimum (Capture 4). Forged combinations refused (`tests/CustomSession.spec`) |
+| Custom persistent session | VERIFIED IMPLEMENTED (DEV Player, one account) | Results PLAY AGAIN / CHANGE MODE / CHANGE MAP / BACK TO SPOOKSIDE; three consecutive rounds on one code with map and mode changes; results timeout back to the lobby; idle closeout (spec). Two-account join and host migration live: NOT VERIFIED |
+| Custom zero progression | VERIFIED (spec + DEV Player before/after) | Level and Coins unchanged after three rounds |
+| Profile placements / rank / season history | VERIFIED IMPLEMENTED (spec + DEV Player Unranked) | Placed-rank and promotion/demotion seen by spec only |
+| Night-Gold locked goals | IMPLEMENTED BUT UNVERIFIED (spec) | `MASTERED — Unlock at Candle 10`, no price/ticket/equip; server refusals proven |
+| Emote Wheel+ six slots in the Shop | IMPLEMENTED BUT UNVERIFIED (spec) | first empty slot including 5/6; equipped state reads all six |
+| Mastery reward proof | SPEC PASS (110 rewards) | `docs/launch/MASTERY_REWARD_PROOF.md`; runtime playback per surface NOT VERIFIED |
+| Battle Pass proof | SPEC PASS (real 30 tiers) | `docs/launch/PASS_REWARD_PROOF.md`; Pass Book with a running window NOT VERIFIED |
+| Wardrobe+ copy | FIXED (after the candidate) | no longer promises a monster switch; the Creator Hub pass description may still carry the old line (owner) |
+| Store preview analytics | FIXED (after the candidate) | pumpkin skins and ability VFX report allowlisted kinds |
+| Monster Trunk | PRODUCT DECISION NEEDED | with two finished Coin cosmetics per monster it stays honestly closed (and lists direct-buy items). Adding one item would allow exactly one open per monster at worse value than buying directly (skin 300-500, emote 200 vs 350 for a random pick); a worthwhile pool needs ~5+ items per monster (new animation packs), which is new content scope |
+| Badges 6-8 | BLOCKED (owner sign-in) | the free GMT window is open, but Creator Hub needs a Roblox sign-in in the built-in browser and a file picker for the art (`art/launch/badges/*_512.png`) |
+| Production Player smoke of the candidate | NOT RUN | the Roblox Player updated to a new path; control of it was declined this session |
+
 ## Session 2026-10-20 (owner authorization: uploads, products, publishing)
 
 Deployed PRIVATELY to all five DEV and all five production places as **`lc-2026-10-20.1` = `fa105135`**, then production again as **`lc-2026-10-20.2` = `52328fe3`** (the overlay fix; DEV Hub carries it too), then all ten places as **`lc-2026-10-20.3` = `d48b1012`** (Game Passes, badges, shop polish). Every publish confirmation said Private.
