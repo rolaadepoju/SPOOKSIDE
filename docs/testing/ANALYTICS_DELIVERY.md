@@ -75,6 +75,18 @@ Only a published place can confirm delivery. Studio and the headless specs canno
 4. Compare to the server `stats()` output: `delivered` should roughly match, within the limitations above.
 5. If nothing appears: confirm the server is published (not Studio), `SS_Environment` is set, `failed` is 0, and the daily limits above were not hit.
 
+## Delivery observed (2026-10-21)
+
+Creator Hub > Analytics > View Events, read-only, owner's test account:
+
+| Universe | Type | Seen |
+|---|---|---|
+| Production 10771775715 | Custom | `hub_entered` and `gamepass_owned` (one per pass the account owns) at 02:46 and 06:20 UTC, `custom_field_3 = Env - PRODUCTION` |
+| Production | Economy, Funnel | none: that account earned or spent no Coins and is past onboarding in the window, so none were expected |
+| DEV 10770745836 | Economy | the three Monster Trunk opens as Sinks of 350 Coins (transaction Shop, SKU `crate:<revealed item>`), the daily reward and Midnight Mail Coin tiers as Sources, `ending_balance` filled (1,150 after the last pass tier, matching the Player) |
+
+Not yet seen: an onboarding funnel step from a fresh account, and a production Coin event. The aggregate charts were still empty for production (they lag about a day).
+
 ## Weekly review checklist
 
 Do not draw conclusions from a tiny or private sample. Dozens of testers, one cohort, or a single day can show nothing but noise; wait for enough distinct players per comparison, and never compare dev traffic with production.
