@@ -8,7 +8,7 @@ The LAUNCH_DASHBOARD "Last updated 2026-10-19" header is stale against the 2026-
 
 ## 2026-10-21 corrections (current state wins over the rows below)
 
-Deployed privately: `lc-2026-10-21.1` = `1dac7c10` (all ten places; [deploy record](../testing/evidence/deploy/DEPLOY_2026-10-21.md)). Rows below that this supersedes:
+Deployed privately: latest `lc-2026-10-21.7` = `287334de` (all ten places, both universes Private; .1 = `1dac7c10`; [deploy record](../testing/evidence/deploy/DEPLOY_2026-10-21.md)). Rows below that this supersedes:
 
 | Row below | Current state | Evidence |
 |---|---|---|
@@ -17,6 +17,19 @@ Deployed privately: `lc-2026-10-21.1` = `1dac7c10` (all ten places; [deploy reco
 | Custom: create + join only | mode/map selection and persistent session live on DEV (three rounds on one code, map and mode changes, zero progression) | DEPLOY_2026-10-21.md |
 | Profile: no Ranked line | placements/rank/season peak/history on the Keeper and Record pages | DEV Player (Unranked), `ProfileBook.spec` |
 | Rewards cue / Next goal / postmatch NEXT | built: Rewards dot, Next Goal strip, postmatch NEXT line (lc-2026-10-20.4/.5) | DEPLOY_2026-10-20.md |
+| Badges: 5/8 live, real `AwardBadge` never observed | 8/8 in both universes; real awards observed (production Welcome + Yard Graduate, DEV Welcome + Yard Graduate + Night Regular) | `docs/architecture/BADGES.md` |
+| Analytics: Creator Hub receipt NOT VERIFIED | production custom events (Env - PRODUCTION) and DEV economy events seen in View Events | `docs/testing/ANALYTICS_DELIVERY.md` |
+| Game Passes: supporter marks and 8/6/6 expansions NOT VERIFIED; Showcase 6 slots not seen | all four benefits seen live on production (owner-created passes, no purchase): eight outfit saves, six wheel places, showcase 4 of 6 on the Profile | DEPLOY_2026-10-21.md .6 |
+| Premium skins x9, Coin finish skins x9 not seen | all twenty templates render in Studio; the Werewolf Coin finish worn after a DEV trunk open | `testing/evidence/skins/2026-10-21/` |
+| Starter clips (16) and personality emotes (9) not seen playing | all 25 load at authored length and drive their own rigs in Studio | same |
+| Featured Shop surfaces / Bundles not seen | every top shelf walked in the production Player; the Vampire Spotlight place cards sat under the bar and are fixed (.7) | DEPLOY_2026-10-21.md .3-.7 |
+| Crates: Monster Trunk disabled for every monster | ships with five finished pieces per monster; DEV Player open x3, production view | `docs/design/CRATE_FAMILY.md` |
+| Capture explanation: no mode-card or Select hint | mode-card blurb and per-monster Select hint built (`UX/CaptureRoles`) | `Hub/ModePicker.luau`, `UX/MonsterSelectView.luau` |
+| Friend invite / notification / Join Group / Premium prompts MISSING | built (Social book invite, notification, group and Premium buttons); live prompts NOT VERIFIED | section 1 table |
+| Emote Wheel+ | kept on sale as is (owner decision 2026-10-21); places 5-6 unusable until more emotes ship | finding A below |
+
+Still open after these: two- and four-account runs (Custom, party, Join Friend, Ranked, Hub rotation with real players), phone and controller hardware, a real purchase prompt, membership bonus proofs, Mastery playback at each UI moment, the overhead identity plate seen live.
+
 | Pumpkin skins MISSING | Tallow, Inkwell and Patchwork shipped (lc-2026-10-20.5/.6) | DEPLOY_2026-10-20.md |
 | Friend invite / notifications / Join Group / Premium prompts MISSING | built (Social book invite, notification and group/Premium buttons) | prompt section 4 of the 2026-10-21 assignment; live prompts NOT VERIFIED |
 | Spectator for public matches MISSING | Match-server late spectating and the Hub WATCH of the live round shipped (lc-2026-10-20.5) | DEPLOY_2026-10-20.md |
