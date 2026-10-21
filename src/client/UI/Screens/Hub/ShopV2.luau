@@ -2096,6 +2096,13 @@ function ShopV2.open(
 		if not action then
 			return
 		end
+		if action == "viewMastery" then
+			local openMastery = hooks.mastery
+			if openMastery and entry.monsterId ~= "" then
+				openMastery(entry.monsterId)
+			end
+			return
+		end
 		if action == "buyMonster" then
 			-- The paper confirm card first; nothing is sent from here.
 			openConfirm("monster")

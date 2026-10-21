@@ -275,11 +275,13 @@ return {
 		local view = shopOf(profile, catalog)
 		Expect.equal(entryOf(view, SKIN).acquire, "COINS")
 		Expect.equal(entryOf(view, PREMIUM).acquire, "PREMIUM")
-		-- The candle-10 MASTERED skin nobody holds is shelved as a LOCKED goal: no price, no ticket.
+		-- The candle-10 MASTERED skin nobody holds is shelved as a LOCKED goal: no price, VIEW MASTERY.
 		local locked = entryOf(view, "vampire_skin_mastered")
 		Expect.truthy(locked.masteredLocked)
 		Expect.falsy(locked.owned)
-		Expect.equal(ShopCosmeticsView.ticket(locked, ShopCosmeticsView.idle()), nil)
+		local lockedTicket = ShopCosmeticsView.ticket(locked, ShopCosmeticsView.idle()) :: any
+		Expect.equal(lockedTicket.action, "viewMastery") -- the way to earn it, never a buy
+		Expect.equal(lockedTicket.priceText, nil)
 		-- The server refuses to sell it, whatever the client shows.
 		Expect.equal(
 			LaunchStore.buyCosmetic(profile, catalog, "m1", "vampire_skin_mastered", 1).reason,

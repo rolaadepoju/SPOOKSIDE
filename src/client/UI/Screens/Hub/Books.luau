@@ -558,6 +558,11 @@ local function store(focus: string?)
 			Pieces.toast(context.root, kind :: any, text)
 		end,
 		focus = focus,
+		-- A locked MASTERED goal's VIEW MASTERY: that monster's shrine (the shop closes first).
+		mastery = function(monsterId: string)
+			Books.close()
+			Books.open("mastery", monsterId)
+		end,
 	}
 	local opened: ShopHandle = if ShopV2.devTable()
 		then CuriosityShop.open(context.root, context.state(), back, hooks)

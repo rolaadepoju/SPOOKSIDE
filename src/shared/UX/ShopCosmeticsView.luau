@@ -818,8 +818,9 @@ export type Ticket = {
 	-- "buy" asks for the paper confirm card, then spends Coins (store.buyCosmetic); "robuxBuy"
 	-- opens Roblox's purchase prompt for the premium item's product (Screens/Hub/ShopPurchase);
 	-- "equip" equips the item (store.equip); "buyMonster" asks for the confirm card, then
-	-- `store.buyMonster`; "equipMonster" saves the monster as the lead of the loadout (EQUIP NOW).
-	action: "buy" | "robuxBuy" | "equip" | "buyMonster" | "equipMonster" | nil,
+	-- `store.buyMonster`; "equipMonster" saves the monster as the lead of the loadout (EQUIP NOW);
+	-- "viewMastery" opens that monster's Mastery track (a locked MASTERED goal: nothing is bought).
+	action: "buy" | "robuxBuy" | "equip" | "buyMonster" | "equipMonster" | "viewMastery" | nil,
 	currency: "coins" | "robux",
 	priceText: string?, -- the number alone ("200"); nil on an owned item (the OWNED stamp)
 	label: string, -- BUY / EQUIP NOW / EQUIPPED / WAITING
@@ -954,7 +955,17 @@ function ShopCosmeticsView.ticket(entry: Entry, flow: Flow): Ticket?
 		return ShopCosmeticsView.monsterTicket(entry, busy)
 	end
 	if entry.masteredLocked == true and not entry.owned then
-		return nil -- a locked goal: no price, no buy, no equip (the slip names the candle)
+		-- A locked goal: no price, no buy, no equip (the slip names the candle). Its one action is the
+		-- way to earn it: that monster's Mastery track.
+		return {
+			state = "locked",
+			action = "viewMastery",
+			currency = "coins",
+			priceText = nil,
+			label = "VIEW MASTERY",
+			enabled = entry.monsterId ~= "",
+			owned = false,
+		}
 	end
 	if entry.owned then
 		if entry.equipped then

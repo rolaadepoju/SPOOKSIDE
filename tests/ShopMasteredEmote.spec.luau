@@ -70,7 +70,10 @@ return {
 			Expect.equal(entry.coins, nil)
 			Expect.equal(entry.robux, nil)
 			Expect.equal(entry.productId, 0)
-			Expect.equal(ShopCosmeticsView.ticket(entry, ShopCosmeticsView.idle()), nil, monster)
+			local locked = ShopCosmeticsView.ticket(entry, ShopCosmeticsView.idle()) :: any
+			Expect.equal(locked.action, "viewMastery", monster)
+			Expect.equal(locked.priceText, nil, monster)
+			Expect.equal(locked.label, "VIEW MASTERY", monster)
 			Expect.equal(ShopCosmeticsView.priceCount(entry, ShopCosmeticsView.idle()), 0)
 			local line = ShopCosmeticsView.slip(entry, true).line
 			Expect.truthy(
@@ -132,7 +135,11 @@ return {
 		)
 		local selected = ShopSceneView.entry(view, st) :: ShopCosmeticsView.Entry
 		Expect.equal(selected.id, "witch_skin_mastered")
-		Expect.equal(ShopCosmeticsView.ticket(selected, ShopCosmeticsView.idle()), nil)
+		-- Its only action leads to the Witch's Mastery track; nothing can be bought or worn.
+		Expect.equal(
+			(ShopCosmeticsView.ticket(selected, ShopCosmeticsView.idle()) :: any).action,
+			"viewMastery"
+		)
 	end,
 
 	["once earned and claimed the MASTERED skin is OWNED and equips as normal"] = function()

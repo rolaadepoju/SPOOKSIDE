@@ -35,6 +35,8 @@ export type Hooks = {
 	-- The Hub's open request (Books.open("store", focusId)): a monster id like "patchwork" or a
 	-- LaunchCatalog item id. The shop opens on its category with it previewed; nothing is bought.
 	focus: string?,
+	-- Opens a monster's Mastery track (Books.open("mastery", id)): a locked MASTERED goal's way on.
+	mastery: ((monsterId: string) -> ())?,
 }
 
 export type Controller = {
