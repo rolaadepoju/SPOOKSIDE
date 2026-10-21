@@ -25,6 +25,6 @@ Later additions (kept out for the free quota): First Ranked placement, First Nig
 
 ## Creator Hub (per universe: SPOOKSIDE DEV and SPOOKSIDE)
 
-**Status 2026-10-20:** Welcome to Spookside, First Keep, Top of the Night, Yard Graduate and Night Regular exist in both universes (ids in `Economy/BadgeIds`). Stolen Glow, First Mastered and Whole Crooked Crew are created in the next free GMT window; never pay the 100 Robux for a sixth badge in a day.
+**Status 2026-10-21:** all eight exist in both universes (ids in `Economy/BadgeIds`; the last three created in the 2026-10-21 free GMT window). Never pay the 100 Robux for a sixth badge in a day. Live awards observed 2026-10-21 through `badges.roblox.com/v1/users/{id}/badges/awarded-dates` for the owner's test account: production Welcome to Spookside and Yard Graduate (2026-10-20 08:16 UTC), DEV Welcome to Spookside, Yard Graduate and Night Regular (2026-10-21 01:47 UTC). First Keep, Top of the Night, Stolen Glow, First Mastered and Whole Crooked Crew have not been earned live by that account.
 
 Create each badge with the name and description above and the image `art/launch/badges/<key>_512.png`, then paste the id into that universe's table in `src/shared/Economy/BadgeIds.luau`. Art generator: `node art/launch/source/achievements.mjs`; review sheet `art/launch/badges/review_sheet.png`.
