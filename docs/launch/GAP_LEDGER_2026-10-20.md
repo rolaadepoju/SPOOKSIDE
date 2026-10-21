@@ -8,7 +8,7 @@ The LAUNCH_DASHBOARD "Last updated 2026-10-19" header is stale against the 2026-
 
 ## 2026-10-21 corrections (current state wins over the rows below)
 
-Deployed privately: latest `lc-2026-10-21.7` = `287334de` (all ten places, both universes Private; .1 = `1dac7c10`; [deploy record](../testing/evidence/deploy/DEPLOY_2026-10-21.md)). Rows below that this supersedes:
+Deployed privately: latest `lc-2026-10-21.8` = `28cbb662` (all ten places, both universes Private; .1 = `1dac7c10`; [deploy record](../testing/evidence/deploy/DEPLOY_2026-10-21.md)). Rows below that this supersedes:
 
 | Row below | Current state | Evidence |
 |---|---|---|
@@ -27,6 +27,7 @@ Deployed privately: latest `lc-2026-10-21.7` = `287334de` (all ten places, both 
 | Capture explanation: no mode-card or Select hint | mode-card blurb and per-monster Select hint built (`UX/CaptureRoles`) | `Hub/ModePicker.luau`, `UX/MonsterSelectView.luau` |
 | Friend invite / notification / Join Group / Premium prompts MISSING | built (Social book invite, notification, group and Premium buttons); live prompts NOT VERIFIED | section 1 table |
 | Emote Wheel+ | kept on sale as is (owner decision 2026-10-21); places 5-6 unusable until more emotes ship | finding A below |
+| Mastery rewards granted once when lit | they were NEVER granted (no screen sent the claim); fixed in .8: the server claims lit candles in settlement and before the store catalog; DEV Player verified | DEPLOY_2026-10-21.md .8 |
 
 Still open after these: two- and four-account runs (Custom, party, Join Friend, Ranked, Hub rotation with real players), phone and controller hardware, a real purchase prompt, membership bonus proofs, Mastery playback at each UI moment, the overhead identity plate seen live.
 
