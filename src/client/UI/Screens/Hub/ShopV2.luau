@@ -3607,6 +3607,15 @@ function ShopV2.open(
 		if not selected then
 			return false
 		end
+		-- One step back lands on a different, visible control; anything else lets the shop close, so B/Esc can
+		-- never loop on the same control.
+		local function step(target: GuiObject?): boolean
+			if target == nil or target == selected or not target.Visible then
+				return false
+			end
+			GuiService.SelectedObject = target
+			return true
+		end
 		local topId = ShopSceneView.activeTop(st)
 		-- The tag above the row: the open sub-shelf's, else the open top tag.
 		local upper: GuiObject? = nil
@@ -3635,26 +3644,14 @@ function ShopV2.open(
 			else
 				target = upper
 			end
-			if target then
-				GuiService.SelectedObject = target
-				return true
-			end
-			return false
+			return step(target)
 		end
 		if selected == p.direct.button then
-			if topEntry then
-				GuiService.SelectedObject = topEntry.hit
-				return true
-			end
-			return false
+			return step(if topEntry then topEntry.hit else nil)
 		end
 		-- A bundle's previous / next strip steps back to the tag above it.
 		if selected == p.focusPrev.button or selected == p.focusNext.button then
-			if upper then
-				GuiService.SelectedObject = upper
-				return true
-			end
-			return false
+			return step(upper)
 		end
 		local rowButtons: { GuiObject } = {}
 		for _, slot in p.slots do
@@ -3665,10 +3662,7 @@ function ShopV2.open(
 		end
 		for _, button in rowButtons do
 			if selected == button then
-				if upper then
-					GuiService.SelectedObject = upper
-					return true
-				end
+				return step(upper)
 			end
 		end
 		-- On the COSMETICS sub-rail: close the sub-shelf and land on FEATURED.
