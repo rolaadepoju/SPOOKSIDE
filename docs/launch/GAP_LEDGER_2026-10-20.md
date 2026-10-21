@@ -6,6 +6,24 @@ Rules used: VERIFIED COMPLETE = docs/evidence show it working for a player (Stud
 
 The LAUNCH_DASHBOARD "Last updated 2026-10-19" header is stale against the 2026-10-20 ledger (Capture and Last Train are live, Game Passes and 5 badges exist). Fix at the next dashboard touch.
 
+## 2026-10-21 corrections (current state wins over the rows below)
+
+Deployed privately: `lc-2026-10-21.1` = `1dac7c10` (all ten places; [deploy record](../testing/evidence/deploy/DEPLOY_2026-10-21.md)). Rows below that this supersedes:
+
+| Row below | Current state | Evidence |
+|---|---|---|
+| Midnight Mail: "16 premium rows PLANNED, not uploaded or wired" | all 30 premium and 15 free rewards FINAL and wired; premium sellable once a window is set | `PASS_REWARD_PROOF.md`, `tests/PassProof.spec` |
+| Monster Mastery: "candles 2, 5, 6, 9, 10 without art" | all 110 rewards (ten monsters, eleven each) FINAL, granted once, equippable | `MASTERY_REWARD_PROOF.md`, `tests/MasteryProof.spec`; runtime playback still unseen |
+| Custom: create + join only | mode/map selection and persistent session live on DEV (three rounds on one code, map and mode changes, zero progression) | DEPLOY_2026-10-21.md |
+| Profile: no Ranked line | placements/rank/season peak/history on the Keeper and Record pages | DEV Player (Unranked), `ProfileBook.spec` |
+| Rewards cue / Next goal / postmatch NEXT | built: Rewards dot, Next Goal strip, postmatch NEXT line (lc-2026-10-20.4/.5) | DEPLOY_2026-10-20.md |
+| Pumpkin skins MISSING | Tallow, Inkwell and Patchwork shipped (lc-2026-10-20.5/.6) | DEPLOY_2026-10-20.md |
+| Friend invite / notifications / Join Group / Premium prompts MISSING | built (Social book invite, notification and group/Premium buttons) | prompt section 4 of the 2026-10-21 assignment; live prompts NOT VERIFIED |
+| Spectator for public matches MISSING | Match-server late spectating and the Hub WATCH of the live round shipped (lc-2026-10-20.5) | DEPLOY_2026-10-20.md |
+| Crates: Monster Trunk disabled because "no monster has 3 finished items" | still closed: every monster has exactly 2 (Coin skin, emote); deliberate under the 3-item minimum; product decision on adding ~5 items per monster | `tests/CratePools.spec`, CRATE_FAMILY.md |
+| Badges 6-8 "wait for the free window" | window open (GMT day 2026-10-21); creation needs the owner signed in to Creator Hub | IMPLEMENTATION_LEDGER 2026-10-21 |
+| Mastered skins (candle 10) without art | ten Night-Gold skins FINAL, shown locked in the Shop as goals | 3d50e0bb, aa4d3236 |
+
 ## 1. VERIFIED COMPLETE (a player has seen it work)
 
 | Feature | Evidence | Note |
