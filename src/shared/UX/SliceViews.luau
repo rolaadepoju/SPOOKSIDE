@@ -20,6 +20,8 @@ local ERRORS: { [string]: string } = {
 	MATCH_FULL = "That game just filled up. Try again.",
 	MATCH_ENDING = "That game is wrapping up. Try again.",
 	MATCH_DECLINED = "That game couldn't start. PLAY to try another.",
+	-- A Custom session closed while this player was in it (idle closeout): back in town.
+	CUSTOM_CLOSED = "That custom game closed after sitting idle.",
 	MATCH_NOT_JOINABLE = "That game is wrapping up. Try again.",
 	TELEPORT_FAILED = "Couldn't reach that game. Try again?",
 	TELEPORT_IN_PROGRESS = "On your way…",

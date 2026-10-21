@@ -256,12 +256,19 @@ function CustomStore.heartbeat(
 	end
 end
 
-export type LobbyChange = { hostUserId: number?, maxPlayers: number?, roundTime: number? }
+export type LobbyChange = {
+	hostUserId: number?,
+	maxPlayers: number?,
+	roundTime: number?,
+	modeId: string?,
+	mapId: string?,
+}
 
 -- The Custom Match server's lobby changed (Platform/CustomLobbyHost): a new host after the host
--- left, or the host's settings. Keeps the Hub-side record honest: joins check the new player
--- limit, a friends-only Custom follows the new host's friends, and the previous host may create
--- a Custom of their own again. Values come from the Match server's own validated lobby.
+-- left, or the host's settings (mode, map, limit, length). Keeps the Hub-side record honest: joins
+-- check the new player limit and see the new mode and map, a friends-only Custom follows the new
+-- host's friends, and the previous host may create a Custom of their own again. Values come from
+-- the Match server's own validated lobby. Returns false when the record could not be written.
 function CustomStore.updateLobby(
 	ctx: Ports.Context,
 	code: string,
@@ -281,6 +288,16 @@ function CustomStore.updateLobby(
 		end
 		if change.roundTime then
 			config.roundTime = change.roundTime
+		end
+		if change.modeId and change.modeId ~= config.modeId then
+			-- The new mode's own shape (teams, Lit Fuse), as CREATE would have written it.
+			local shaped = CustomGameConfig.defaults(config.hostUserId, change.modeId, config.mapId)
+			config.modeId = change.modeId
+			config.teams = shaped.teams
+			config.litFuse = shaped.litFuse
+		end
+		if change.mapId then
+			config.mapId = change.mapId
 		end
 		if change.hostUserId and change.hostUserId ~= entry.hostUserId then
 			previousHost = entry.hostUserId

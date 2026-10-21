@@ -32,8 +32,10 @@ export type Refusal =
 
 local MatchMapRules = {}
 
--- Modes with a gameplay runtime (Capture and Hoard are contracts only).
-MatchMapRules.RUNTIME_MODES = table.freeze({ keep_the_pumpkin = true })
+-- Modes with a gameplay runtime on a Match place (Hoard is a contract only). Capture runs on a map
+-- that supports it (MapCatalog: Last Train); Ranked Capture stays behind its own flag
+-- (ModeCatalog rankedFlag), so this only opens Custom Capture.
+MatchMapRules.RUNTIME_MODES = table.freeze({ keep_the_pumpkin = true, capture_the_pumpkin = true })
 
 -- The environment name whose test overrides are honoured.
 MatchMapRules.PRIVATE_DEV = "private-dev"

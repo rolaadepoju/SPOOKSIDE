@@ -153,9 +153,16 @@ function StagingPublisher.tickMatch(server: Server): { number }
 	local roster = match.roster
 	if match.phase == "Closed" then
 		server.staging.closedAt = server.staging.closedAt or now
+	else
+		server.staging.closedAt = nil -- a Custom's next round: its own close starts a new window
 	end
+	-- A Custom session outlives its rounds: its results reopen the lobby (CustomLobby) instead of
+	-- sending everyone home; RETURN TO HUB is each player's own choice (custom.leave).
+	local lobby = match.custom
+	local session = lobby ~= nil and lobby.state ~= "closed" and not match.declined
 	local closedFor = if match.declined
 		then math.huge
+		elseif session then 0
 		elseif server.staging.closedAt then now - server.staging.closedAt
 		else 0
 	local hub = ctx.places.placeFor("Hub")
@@ -180,6 +187,11 @@ function StagingPublisher.tickMatch(server: Server): { number }
 			data.expected = #roster.config.expectedPlayers
 			data.arrived = count(roster.arrived)
 			data.loadDeadline = roster.createdAt + roster.config.loadTimeoutSeconds
+		elseif stage == "postMatch" and session and lobby then
+			-- The results reopen the lobby at `returnsAt` (nil once it already has).
+			data.options = Staging.customOptions(lobby.hostUserId == userId)
+			data.returnsAt = lobby.resultsUntil
+			data.lobbyReturn = true
 		elseif stage == "postMatch" then
 			data.options = Staging.options(playerFlow)
 			data.returnsAt = (server.staging.closedAt :: number)

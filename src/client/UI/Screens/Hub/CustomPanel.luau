@@ -4,8 +4,10 @@
 --
 --   JOIN    a code box (6 characters, typed on a keyboard, a phone's on-screen keyboard or a
 --           controller's virtual keyboard: select the box and press A) and JOIN
---   CREATE  the map (only maps the Match place runs, from custom.options), the match length
---           presets and the player limit, then CREATE: the host goes to their own lobby
+--   CREATE  the mode, the map (only maps the Match place runs for that mode, from custom.options:
+--           Capture offers Last Train only), the mode's own length presets and the player limit,
+--           with the mode's one-line rules and real start minimum, then CREATE: the host goes to
+--           their own lobby (where mode and map can still change between rounds)
 --
 -- Every answer comes from the server (custom.options, custom.create, custom.join); the client
 -- only sends the code text or the picks. The trip itself shows the travel card from the staging
@@ -163,31 +165,62 @@ function CustomPanel.fill(body: ScrollingFrame, close: TextButton, hooks: Hooks)
 
 	-- CREATE -----------------------------------------------------------------------------------
 	section(body, "Create a game", 10)
-	local picks = { mapId = nil :: string?, durationId = "standard", maxPlayers = 8 }
+	local picks = {
+		modeId = nil :: string?,
+		mapId = nil :: string?,
+		durationId = "standard",
+		maxPlayers = 8,
+	}
 	local options: any = nil
-	local mapRow = row(body, 11, 48)
-	local lengthRow = row(body, 12, 48)
-	local limit = Controls.stepper({
+	local modeRow = row(body, 11, 48)
+	local mapRow = row(body, 12, 48)
+	local lengthRow = row(body, 13, 48)
+	local rules = Type.label({
 		parent = body,
-		label = "Player limit",
-		value = picks.maxPlayers,
-		min = 2,
-		max = 16,
-		step = 1,
-		format = function(value: number): string
-			return string.format("%d", value)
-		end,
-		order = 13,
-		onChange = function(value: number)
-			picks.maxPlayers = value
-		end,
+		text = "",
+		role = Theme.type.caption,
+		color = Theme.text.onNightSecondary,
+		wrap = true,
+		box = UDim2.new(1, -16, 0, 20),
+		order = 14,
+		name = "Rules",
 	})
+	-- The player limit follows the mode's own range (Capture: 4-16), so it is rebuilt with it.
+	local limit: Controls.Row? = nil
+	local limitRange = ""
+	local function buildLimit(low: number, high: number)
+		local range = low .. "-" .. high
+		if limit and range == limitRange then
+			return
+		end
+		if limit then
+			limit.holder:Destroy()
+		end
+		limitRange = range
+		picks.maxPlayers = math.clamp(picks.maxPlayers, low, high)
+		limit = Controls.stepper({
+			parent = body,
+			label = "Player limit",
+			value = picks.maxPlayers,
+			min = low,
+			max = high,
+			step = 1,
+			format = function(value: number): string
+				return string.format("%d", value)
+			end,
+			order = 15,
+			onChange = function(value: number)
+				picks.maxPlayers = value
+			end,
+		})
+	end
+	buildLimit(2, 16)
 	local create = Controls.button({
 		parent = body,
 		text = "Create",
 		style = "candle",
 		size = UDim2.fromOffset(240, 56),
-		order = 14,
+		order = 16,
 		onClick = function()
 			createGame()
 		end,
@@ -200,7 +233,7 @@ function CustomPanel.fill(body: ScrollingFrame, close: TextButton, hooks: Hooks)
 		color = Theme.text.onNightSecondary,
 		wrap = true,
 		box = UDim2.new(1, -16, 0, 20),
-		order = 15,
+		order = 17,
 	})
 
 	local choiceButtons: { Controls.Button } = {}
@@ -209,7 +242,36 @@ function CustomPanel.fill(body: ScrollingFrame, close: TextButton, hooks: Hooks)
 			button.holder:Destroy()
 		end
 		table.clear(choiceButtons)
-		local view = CustomView.create(options, picks.mapId, picks.durationId)
+		local view = CustomView.create(options, picks.mapId, picks.durationId, picks.modeId)
+		picks.modeId = view.modeId
+		-- A map the new mode does not play here falls back to the mode's first map.
+		local mapOk = false
+		for _, choice in view.maps do
+			mapOk = mapOk or choice.id == picks.mapId
+		end
+		if not mapOk and #view.maps > 0 then
+			picks.mapId = view.maps[1].id
+			view = CustomView.create(options, picks.mapId, picks.durationId, picks.modeId)
+		end
+		for index, choice in view.modes do
+			table.insert(
+				choiceButtons,
+				Controls.button({
+					parent = modeRow,
+					text = choice.label,
+					style = if choice.selected then "candle" else "paper",
+					size = UDim2.fromOffset(260, 44),
+					small = true,
+					order = index,
+					onClick = function()
+						picks.modeId = choice.id
+						renderChoices()
+					end,
+				})
+			)
+		end
+		rules.Text = view.rules
+		buildLimit(view.limitMin, view.limitMax)
 		for index, choice in view.maps do
 			table.insert(
 				choiceButtons,
@@ -254,8 +316,9 @@ function CustomPanel.fill(body: ScrollingFrame, close: TextButton, hooks: Hooks)
 		if busy or not options or not picks.mapId then
 			return
 		end
+		local mode = CustomView.modeOption(options, picks.modeId)
 		local seconds: number? = nil
-		for _, preset in options.durations do
+		for _, preset in if mode then mode.durations else {} do
 			if preset.id == picks.durationId then
 				seconds = preset.seconds
 			end
@@ -265,7 +328,7 @@ function CustomPanel.fill(body: ScrollingFrame, close: TextButton, hooks: Hooks)
 		status.Text = "Setting up your game…"
 		local result = Session.request("custom.create", {
 			config = {
-				modeId = options.modeId,
+				modeId = if mode then mode.id or options.modeId else options.modeId,
 				mapId = picks.mapId,
 				maxPlayers = picks.maxPlayers,
 				roundTime = seconds,
@@ -302,10 +365,9 @@ function CustomPanel.fill(body: ScrollingFrame, close: TextButton, hooks: Hooks)
 		if result.ok then
 			options = result.data
 			status.Text = ""
+			picks.modeId = if options then options.modeId else nil -- the default mode first
 			local first = options and options.maps and options.maps[1]
 			picks.mapId = if first then first.id else nil
-			picks.maxPlayers = math.clamp(picks.maxPlayers, options.minPlayers, options.maxPlayers)
-			limit.set(picks.maxPlayers)
 		else
 			status.Text = CustomView.errorText(result.code)
 		end

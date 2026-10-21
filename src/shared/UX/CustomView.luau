@@ -27,6 +27,9 @@ local ERRORS: { [string]: string } = {
 	CUSTOM_STARTED = "The game has already started.",
 	CUSTOM_NEED_PLAYERS = "Waiting for more players.",
 	CUSTOM_LIMIT_TOO_LOW = "More players are here than that limit.",
+	CUSTOM_BUSY = "Hang on, the last change is still being set up.",
+	CUSTOM_NOT_RESULTS = "The next round is already being set up.",
+	REQUEST_INVALID = "That setting isn't available for this game.",
 	RATE_LIMITED = "One sec… try again in a moment.",
 }
 
@@ -76,50 +79,118 @@ end
 
 export type Choice = { id: string, label: string, selected: boolean }
 
+-- One short line per mode: how it plays, as the player meets it (never the rules engine's words).
+CustomView.MODE_RULES = table.freeze({
+	keep_the_pumpkin = "Everyone for themselves: hold the pumpkin longest to win.",
+	capture_the_pumpkin = "Two teams: steal the other pumpkin and bring it home while yours is home.",
+} :: { [string]: string })
+
+-- "Needs 4 players to start" (the server's real minimum for the mode).
+function CustomView.needsText(minPlayers: number): string
+	return string.format(
+		"Needs %d player%s to start",
+		minPlayers,
+		if minPlayers == 1 then "" else "s"
+	)
+end
+
+-- The mode's one-line rules and its real start minimum.
+function CustomView.rulesLine(modeId: string, minPlayers: number): string
+	local rules = CustomView.MODE_RULES[modeId]
+	local needs = CustomView.needsText(minPlayers) .. "."
+	return if rules then rules .. " " .. needs else needs
+end
+
+-- Seconds under which an unstarted lobby warns that it will close (CustomLobby.IDLE_SECONDS).
+CustomView.IDLE_WARNING_SECONDS = 120
+
+-- The mode entry of custom.options for `modeId` (the first when it is not offered). Older answers
+-- without `modes` describe one mode at the top level.
+function CustomView.modeOption(options: any, modeId: string?): any?
+	if typeof(options) ~= "table" then
+		return nil
+	end
+	local modes = options.modes
+	if typeof(modes) ~= "table" or #modes == 0 then
+		return options
+	end
+	for _, mode in modes do
+		if mode.id == modeId then
+			return mode
+		end
+	end
+	return modes[1]
+end
+
 -- The CREATE choices from custom.options and the current picks.
 export type CreateView = {
 	open: boolean, -- false: nothing can be created here right now
 	note: string?,
+	modeId: string?, -- the mode the picks apply to
+	modes: { Choice },
 	maps: { Choice },
 	durations: { Choice },
 	limitMin: number,
 	limitMax: number,
+	rules: string, -- the mode's one-line rules and its real start minimum
 }
 
-function CustomView.create(options: any, mapId: string?, durationId: string?): CreateView
+function CustomView.create(
+	options: any,
+	mapId: string?,
+	durationId: string?,
+	modeId: string?
+): CreateView
+	local modes: { Choice } = {}
 	local maps: { Choice } = {}
 	local durations: { Choice } = {}
-	if typeof(options) ~= "table" then
+	local mode = CustomView.modeOption(options, modeId)
+	if typeof(options) ~= "table" or typeof(mode) ~= "table" then
 		return {
 			open = false,
 			note = "Custom games aren't available right now.",
+			modeId = nil,
+			modes = modes,
 			maps = maps,
 			durations = durations,
 			limitMin = 2,
 			limitMax = 16,
+			rules = "",
 		}
 	end
-	for _, map in if typeof(options.maps) == "table" then options.maps else {} do
+	local chosen = tostring(mode.id or options.modeId or "")
+	for _, entry in if typeof(options.modes) == "table" then options.modes else {} do
+		table.insert(modes, {
+			id = tostring(entry.id),
+			label = tostring(entry.name),
+			selected = entry.id == chosen,
+		})
+	end
+	for _, map in if typeof(mode.maps) == "table" then mode.maps else {} do
 		table.insert(maps, {
 			id = tostring(map.id),
 			label = tostring(map.name),
 			selected = map.id == mapId,
 		})
 	end
-	for _, preset in if typeof(options.durations) == "table" then options.durations else {} do
+	for _, preset in if typeof(mode.durations) == "table" then mode.durations else {} do
 		table.insert(durations, {
 			id = tostring(preset.id),
 			label = CustomView.lengthLabel(tostring(preset.label), tonumber(preset.seconds) or 0),
 			selected = preset.id == durationId,
 		})
 	end
+	local startMin = tonumber(mode.minPlayers) or 2
 	return {
 		open = #maps > 0,
 		note = if #maps == 0 then "No maps are open for custom games right now." else nil,
+		modeId = if chosen ~= "" then chosen else nil,
+		modes = modes,
 		maps = maps,
 		durations = durations,
-		limitMin = tonumber(options.minPlayers) or 2,
-		limitMax = tonumber(options.maxPlayers) or 16,
+		limitMin = tonumber(mode.limitMin) or tonumber(mode.minPlayers) or 2,
+		limitMax = tonumber(mode.maxPlayers) or 16,
+		rules = CustomView.rulesLine(chosen, startMin),
 	}
 end
 
@@ -127,24 +198,33 @@ export type Row = { userId: number, name: string, host: boolean, you: boolean }
 
 export type LobbyView = {
 	code: string,
+	mode: string, -- the mode's name
+	modeId: string,
+	rules: string, -- one line: how it plays and the real start minimum
 	roster: { Row },
 	count: string, -- "3 / 8 players"
 	limit: string, -- "8 players"
 	length: string, -- "Standard · 4:00"
 	map: string,
+	mapId: string,
 	host: boolean, -- the viewer hosts: settings and START are theirs
 	editable: boolean, -- settings may change now (host, lobby)
 	start: { visible: boolean, enabled: boolean, hint: string },
 	status: string,
+	round: number, -- rounds this session has played
+	warning: string?, -- the idle closeout, shortly before it happens
 }
 
--- The lobby from the server's view (CustomLobby.view). `nameOf` and `mapName` resolve display
--- names on the client (players here, MapCatalog).
+-- The lobby from the server's view (CustomLobby.view). `nameOf`, `mapName` and `modeName` resolve
+-- display names on the client (players here, MapCatalog, ModeCatalog); `now` (server time) times
+-- the idle warning.
 function CustomView.lobby(
 	view: any,
 	you: number,
 	nameOf: (number) -> string,
-	mapName: (string) -> string
+	mapName: (string) -> string,
+	modeName: ((string) -> string)?,
+	now: number?
 ): LobbyView
 	local roster: { Row } = {}
 	local hostName = "the host"
@@ -170,12 +250,22 @@ function CustomView.lobby(
 		else "Custom"
 	local host = view.isHost == true
 	local state = view.state
-	local editable = host and state == "lobby"
+	local pending = view.pending == true
+	local editable = host and state == "lobby" and not pending
+	local modeId = tostring(view.modeId or "")
 	local status: string
 	if state == "closed" then
-		status = "This game has closed."
+		status = if view.closedReason == "idle"
+			then "This game closed after sitting idle."
+			else "This game has closed."
 	elseif state == "started" then
 		status = "Starting…"
+	elseif state == "results" then
+		status = if host
+			then "Round over. Play again, or change the mode or map."
+			else string.format("Round over. Waiting for %s.", hostName)
+	elseif pending then
+		status = "Setting up the next round…"
 	elseif host then
 		status = if view.canStart
 			then "You're the host. Press START when everyone's here."
@@ -186,8 +276,25 @@ function CustomView.lobby(
 	else
 		status = string.format("Waiting for %s to start.", hostName)
 	end
+	local warning: string? = nil
+	local closesAt = tonumber(view.closesAt)
+	if
+		state == "lobby"
+		and closesAt
+		and now
+		and closesAt - now <= CustomView.IDLE_WARNING_SECONDS
+	then
+		warning = string.format(
+			"This lobby closes in %s unless the host starts.",
+			SliceViews.clock(math.max(0, closesAt - now))
+		)
+	end
 	return {
 		code = if typeof(view.display) == "string" then view.display else tostring(view.code),
+		mode = if modeName then modeName(modeId) else modeId,
+		modeId = modeId,
+		rules = CustomView.rulesLine(modeId, minPlayers),
+		mapId = tostring(view.mapId),
 		roster = roster,
 		count = string.format("%d / %d players", players, maxPlayers),
 		limit = string.format("%d players", maxPlayers),
@@ -198,11 +305,11 @@ function CustomView.lobby(
 		start = {
 			visible = host,
 			enabled = editable and view.canStart == true,
-			hint = if players < minPlayers
-				then string.format("Needs %d players", minPlayers)
-				else "",
+			hint = if players < minPlayers then CustomView.needsText(minPlayers) else "",
 		},
 		status = status,
+		round = tonumber(view.round) or 0,
+		warning = warning,
 	}
 end
 

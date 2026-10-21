@@ -102,6 +102,7 @@ local CUSTOM: { [string]: { fields: { string }?, value: string? } } = {
 	teleport_failed = { fields = { "purpose" } },
 	purchase_granted = { fields = { "productKind" } },
 	custom_created = { fields = { "mode", "map" } },
+	custom_rematch = { fields = { "mode", "map" }, value = "round" },
 	level_up = { value = "toLevel" },
 	mastery_level_up = { fields = { "monster" }, value = "toLevel" },
 	attack_unlocked = { fields = { "monster", "attackId" } },

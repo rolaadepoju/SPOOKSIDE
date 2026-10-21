@@ -150,6 +150,17 @@ local EVENTS: { [string]: Contract } = {
 	custom_created = {
 		fields = { userId = "number", mode = "string", map = "string", maxPlayers = "number" },
 	},
+	-- A Custom session plays on from its results (custom.rematch): the host reopening the lobby,
+	-- or a guest staying. `round` is the round just played (1, 2, …).
+	custom_rematch = {
+		fields = {
+			userId = "number",
+			host = "boolean",
+			round = "number",
+			mode = "string",
+			map = "string",
+		},
+	},
 	-- Economy balancing (docs/architecture/ECONOMY.md §14). `economyVersion` is
 	-- Economy/EconomyConfig.VERSION, so telemetry from different tunings is never mixed.
 	match_rewards = {

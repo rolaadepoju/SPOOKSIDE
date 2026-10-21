@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local UX = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX")
 local CaptureTeamView = require(UX:WaitForChild("CaptureTeamView"))
+local PostmatchView = require(UX:WaitForChild("PostmatchView"))
 local SliceViews = require(UX:WaitForChild("SliceViews"))
 local UiRoute = require(UX:WaitForChild("UiRoute"))
 
@@ -56,6 +57,22 @@ local graduating = false -- this player's Yard graduation beat is running (the w
 local currentMatch: string? = nil
 local closedSeenAt = 0
 local returnsAt: number? = nil
+local customStaying = false -- a Custom guest pressed PLAY AGAIN on these results
+
+local function isCustom(): boolean
+	return folder:GetAttribute("MatchType") == "Custom"
+end
+
+-- This player's seat in the Custom session (the newest "customLobby" push).
+local function customSeat(): { isHost: boolean, hostName: string }
+	local view = CustomLobbyScreen.latestView()
+	local hostId = if typeof(view) == "table" then tonumber(view.hostUserId) else nil
+	local hostPlayer = if hostId then Players:GetPlayerByUserId(hostId) else nil
+	return {
+		isHost = typeof(view) == "table" and view.isHost == true,
+		hostName = if hostPlayer then hostPlayer.DisplayName else "the host",
+	}
+end
 
 local function nameOf(userId: number): string
 	local player = Players:GetPlayerByUserId(userId)
@@ -173,6 +190,14 @@ local function countdown(): string
 		return if typeof(at) == "number"
 			then where .. SliceViews.clock(at - Session.serverNow())
 			else ""
+	elseif role == "Match" and isCustom() then
+		-- A Custom session: its results reopen the same lobby (never a trip by themselves).
+		local at = returnsAt
+		return PostmatchView.customCountdown(
+			if at then at - Session.serverNow() else nil,
+			customStaying,
+			customSeat().hostName
+		)
 	elseif role == "Match" then
 		local at = returnsAt
 		return if at
@@ -189,6 +214,12 @@ local function show(view: string)
 	local matchId = folder:GetAttribute("MatchId")
 	local sameRound = matchId == currentMatch
 	currentMatch = if typeof(matchId) == "string" then matchId else nil
+	if not sameRound then
+		-- A new round (a Custom session plays several on this server): nothing of the last
+		-- round's choice carries over.
+		customStaying = false
+		returnsAt = nil
+	end
 	if view == currentView and sameRound then
 		return
 	end
@@ -265,6 +296,18 @@ local function show(view: string)
 					TravelCard.show(TravelCard.LINES[action] or TravelCard.LINES.RETURN_SOCIAL)
 				end
 				else nil,
+			-- A Custom session plays again on this server (Shared/CustomGames/CustomLobby).
+			custom = if role == "Match" and isCustom() then customSeat else nil,
+			onCustom = function(action: string)
+				local actions = PostmatchView.CUSTOM_ACTIONS
+				if action == actions.changeMode then
+					CustomLobbyScreen.focusNext("mode")
+				elseif action == actions.changeMap then
+					CustomLobbyScreen.focusNext("map")
+				elseif action == actions.playAgain and not customSeat().isHost then
+					customStaying = true -- the countdown now says who it waits for
+				end
+			end,
 		})
 		current = mounted
 		if view == "choice" then
@@ -283,6 +326,9 @@ function MatchScreens.start(placeRole: string)
 		return
 	end
 	folder = found
+	if role == "Match" and isCustom() then
+		CustomLobbyScreen.listen() -- the results read the host seat from the session's pushes
+	end
 	gui = Kit.screen("SpooksideMatch", Theme.layer.match)
 	gui.Enabled = false
 	root = Kit.root(gui)

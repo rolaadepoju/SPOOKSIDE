@@ -96,6 +96,18 @@ function PlatformSystem.setBeginnerYard(yard: PlatformServer.BeginnerYard)
 	end
 end
 
+-- Match (Custom): the runtime side of a host's mode/map change (Match/CustomRounds), handed to the
+-- platform whenever both exist.
+local customRounds: PlatformServer.CustomRounds? = nil
+
+function PlatformSystem.setCustomRounds(rounds: PlatformServer.CustomRounds)
+	customRounds = rounds
+	local server = running
+	if server then
+		server.customRounds = rounds
+	end
+end
+
 PlatformSystem.IDENTIFY_ATTEMPTS = 6 -- TUNABLE: directory reads before a Match server gives up
 PlatformSystem.IDENTIFY_BACKOFF = 3 -- seconds between them (about 15 s in all)
 
@@ -352,6 +364,7 @@ function PlatformSystem.start()
 	end
 	server.casualHost = casualHost
 	server.beginnerYard = beginnerYard
+	server.customRounds = customRounds
 	if role == "Match" then
 		-- Close the entry and listing on shutdown (review P2-3). pcall: a store failure here
 		-- must not cost the profile saves that share the shutdown budget.

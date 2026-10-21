@@ -57,6 +57,8 @@ local CODES = {
 	"CUSTOM_STARTED", -- the lobby already started (settings and START are lobby-only)
 	"CUSTOM_NEED_PLAYERS", -- START needs more players here
 	"CUSTOM_LIMIT_TOO_LOW", -- a player limit below the players already in the lobby
+	"CUSTOM_BUSY", -- a settings change is still being applied; try again in a moment
+	"CUSTOM_NOT_RESULTS", -- play again is only on a round's results
 	-- Party
 	"PARTY_NOT_LEADER",
 	"PARTY_NOT_MEMBER",
@@ -169,6 +171,8 @@ local MAP: { [string]: { [string]: Code } } = {
 		needPlayers = "CUSTOM_NEED_PLAYERS",
 		belowPresent = "CUSTOM_LIMIT_TOO_LOW",
 		invalidSettings = "REQUEST_INVALID",
+		busy = "CUSTOM_BUSY",
+		notResults = "CUSTOM_NOT_RESULTS",
 	},
 	party = {
 		partiesDisabled = "FEATURE_DISABLED",

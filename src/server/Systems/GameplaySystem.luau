@@ -16,6 +16,7 @@
 --   * Router: no gameplay.
 
 local Server = script.Parent.Parent
+local CustomRounds = require(Server.Match.CustomRounds)
 local FirstKnockService = require(Server.Tutorial.FirstKnockService)
 local HubCasualHost = require(Server.Casual.HubCasualHost)
 local MapLoader = require(Server.Maps.MapLoader)
@@ -95,6 +96,11 @@ function GameplaySystem.start()
 	MatchRuntime.bindBodies(function()
 		return "actor"
 	end)
+	-- A Custom session's host may change the mode and map between rounds (Match/CustomRounds).
+	local server = PlatformSystem.server()
+	if role == "Match" and server and server.match and server.match.custom then
+		PlatformSystem.setCustomRounds(CustomRounds.port())
+	end
 end
 
 return GameplaySystem

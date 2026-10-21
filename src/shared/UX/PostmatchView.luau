@@ -359,14 +359,54 @@ export type Choice = {
 	primaryLabel: string,
 	secondary: string?, -- nil: one way on (a progression moment waits in the Yard)
 	secondaryLabel: string?,
+	-- More buttons beside the two (a Custom host's CHANGE MODE / CHANGE MAP), in order.
+	extra: { { action: string, label: string } }?,
 }
+
+-- A Custom session's results (Shared/CustomGames/CustomLobby): the same lobby plays again. PLAY
+-- AGAIN reopens the lobby (the host) or says "I'm staying" (a guest); the host may also reopen it
+-- straight onto the mode or map; BACK TO SPOOKSIDE is only this player's own trip.
+PostmatchView.CUSTOM_ACTIONS = table.freeze({
+	playAgain = "CUSTOM_PLAY_AGAIN",
+	changeMode = "CUSTOM_CHANGE_MODE",
+	changeMap = "CUSTOM_CHANGE_MAP",
+	leave = "CUSTOM_LEAVE",
+})
+
+function PostmatchView.customChoice(isHost: boolean): Choice
+	local actions = PostmatchView.CUSTOM_ACTIONS
+	return {
+		primary = actions.playAgain,
+		primaryLabel = "PLAY AGAIN",
+		secondary = actions.leave,
+		secondaryLabel = "BACK TO SPOOKSIDE",
+		extra = if isHost
+			then {
+				{ action = actions.changeMode, label = "CHANGE MODE" },
+				{ action = actions.changeMap, label = "CHANGE MAP" },
+			}
+			else nil,
+	}
+end
+
+-- The line under a Custom's results: the lobby reopening, or (a guest who said PLAY AGAIN) who it
+-- waits for. `left` is seconds until the lobby reopens by itself (nil once unknown).
+function PostmatchView.customCountdown(left: number?, staying: boolean, hostName: string): string
+	local clock = if left then SliceViews.clock(left) else nil
+	if staying then
+		return if clock
+			then string.format("You're in. Waiting for %s · lobby opens in %s", hostName, clock)
+			else string.format("You're in. Waiting for %s", hostName)
+	end
+	return if clock then "Back to the lobby in " .. clock else ""
+end
 
 -- The choice after the results. Hub and THE YARD (same server): PLAY NEXT queues this server's
 -- next round and BACK TO TOWN / BACK TO THE YARD is social again; neither travels and neither
 -- happens by itself before the player presses (the 45 s fallback is the way back, never a round).
--- A Match server's choice leaves that server. `current` is the player's own CurrentGame view: when
--- the server offers only the way back (a round that earned a progression moment in the Yard), the
--- choice is that one button.
+-- A Match server's choice leaves that server, except a Custom session's (customChoice). `current`
+-- is the player's own CurrentGame view: when the server offers only the way back (a round that
+-- earned a progression moment in the Yard), the choice is that one button.
 function PostmatchView.choice(role: string, current: { [string]: any }?): Choice?
 	local back = if role == "Beginner" then "BACK TO THE YARD" else "BACK TO TOWN"
 	if role == "Hub" or role == "Beginner" then

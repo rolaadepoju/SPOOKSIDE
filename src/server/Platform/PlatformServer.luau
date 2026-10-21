@@ -48,6 +48,7 @@ export type Environment = {
 
 export type CasualHost = Ports.CasualHost
 export type BeginnerYard = Ports.BeginnerYard
+export type CustomRounds = Ports.CustomRounds
 
 export type Server = {
 	ctx: Ports.Context,
@@ -81,6 +82,9 @@ export type Server = {
 	localPhase: string?,
 	-- Beginner: the Yard's graduation beat, set once the Yard is built (nil: hand off at once).
 	beginnerYard: Ports.BeginnerYard?,
+	-- Match (Custom): carries a host's mode/map change out on the match runtime (nil elsewhere, and
+	-- until the runtime mounts: such a change then answers SERVICE_UNAVAILABLE).
+	customRounds: Ports.CustomRounds?,
 	-- Per-player staging stage last pushed (StagingPublisher) and, on Match servers, when the
 	-- match closed (post-match hand-off timer).
 	staging: {
@@ -142,6 +146,7 @@ function PlatformServer.new(
 		casualHost = nil,
 		localPhase = nil,
 		beginnerYard = nil,
+		customRounds = nil,
 		staging = { players = {}, closedAt = nil },
 		declined = nil,
 		refused = {},

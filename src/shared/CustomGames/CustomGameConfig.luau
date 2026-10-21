@@ -6,6 +6,7 @@
 -- nothing in a config can change that.
 
 local Shared = script.Parent.Parent
+local CaptureThePumpkin = require(Shared.Modes.CaptureThePumpkin)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local LiveConfig = require(Shared.Flags.LiveConfig)
 local MapCatalog = require(Shared.Catalog.MapCatalog)
@@ -53,37 +54,70 @@ CustomGameConfig.MAX_PLAYERS = ModeCatalog.MAX_PLAYERS -- 16
 -- A preset id: "short" | "standard" | "long" (Platform/Intents `custom.settings.duration`).
 export type Duration = { id: string, label: string, seconds: number }
 
--- Match length presets the host picks from (TUNABLE). Each is a Live round length inside the
--- mode's own Custom range (Modes/ModePlatform `custom.roundTime`); Standard is the official round
--- length (Match/MatchLifecycle Live = 240 s). Nothing else about the rules changes with a preset.
-local DURATIONS: { Duration } = {
-	table.freeze({ id = "short", label = "Short", seconds = 120 }),
-	table.freeze({ id = "standard", label = "Standard", seconds = 240 }),
-	table.freeze({ id = "long", label = "Long", seconds = 480 }),
+local function preset(id: string, label: string, seconds: number): Duration
+	return table.freeze({ id = id, label = label, seconds = seconds })
+end
+
+-- Match length presets the host picks from, per mode (TUNABLE). Each is a Live round length inside
+-- the mode's own Custom range (Modes/ModePlatform `custom.roundTime`); Standard is that mode's
+-- official round: Keep's Live (Match/MatchLifecycle Live = 240 s) and Capture's regulation
+-- (Modes/CaptureThePumpkin MATCH_DURATION = 480 s, then its own Last Stand and overtime). Nothing
+-- else about the rules changes with a preset.
+local KEEP_DURATIONS: { Duration } = table.freeze({
+	preset("short", "Short", 120),
+	preset("standard", "Standard", 240),
+	preset("long", "Long", 480),
+})
+local BY_MODE: { [string]: { Duration } } = {
+	keep_the_pumpkin = KEEP_DURATIONS,
+	capture_the_pumpkin = table.freeze({
+		preset("short", "Short", 300),
+		preset("standard", "Standard", CaptureThePumpkin.MATCH_DURATION),
+		preset("long", "Long", 720),
+	}),
 }
-CustomGameConfig.DURATIONS = table.freeze(DURATIONS)
+CustomGameConfig.DURATIONS = KEEP_DURATIONS -- Keep's presets (also any mode without its own)
+
+-- The presets `modeId` offers.
+function CustomGameConfig.durations(modeId: string): { Duration }
+	return BY_MODE[modeId] or KEEP_DURATIONS
+end
 
 -- The preset `id`'s seconds for `modeId`, clamped into the mode's Custom range. Nil when unknown.
 function CustomGameConfig.durationSeconds(id: unknown, modeId: string): number?
-	for _, preset in CustomGameConfig.DURATIONS do
-		if preset.id == id then
+	for _, entry in CustomGameConfig.durations(modeId) do
+		if entry.id == id then
 			local ranges = rangesFor(modeId)
 			return if ranges
-				then math.clamp(preset.seconds, ranges.roundTime.min, ranges.roundTime.max)
-				else preset.seconds
+				then math.clamp(entry.seconds, ranges.roundTime.min, ranges.roundTime.max)
+				else entry.seconds
 		end
 	end
 	return nil
 end
 
--- The preset whose length is `seconds` (nil for a length no preset names).
-function CustomGameConfig.durationFor(seconds: number): Duration?
-	for _, preset in CustomGameConfig.DURATIONS do
-		if preset.seconds == seconds then
-			return preset
+-- The preset of `modeId` (Keep by default) whose length is `seconds`; nil when no preset names it.
+function CustomGameConfig.durationFor(seconds: number, modeId: string?): Duration?
+	for _, entry in CustomGameConfig.durations(modeId or "keep_the_pumpkin") do
+		if entry.seconds == seconds then
+			return entry
 		end
 	end
 	return nil
+end
+
+-- Whether `modeId` plays with Lit Fuse at all (Capture's own rules turn it off).
+function CustomGameConfig.usesLitFuse(modeId: string): boolean
+	local mode = ModeCatalog.get(modeId)
+	local tunables = if mode then mode.tunables :: any else nil
+	return not (tunables and tunables.LIT_FUSE == false)
+end
+
+-- Players a Custom of `modeId` needs to START here: the mode minimum (Matchmaking/MatchMapRules;
+-- only the private dev universe's declared override may lower it).
+function CustomGameConfig.minPlayers(modeId: string, live: LiveConfig.Config): number
+	local mode = ModeCatalog.get(modeId)
+	return if mode then math.max(1, MatchMapRules.minPlayers(mode, "Custom", live)) else 2
 end
 
 -- The maps a Custom of `modeId` may be created on here, in catalog order: exactly the ones the
@@ -96,6 +130,63 @@ function CustomGameConfig.maps(modeId: string, live: LiveConfig.Config): { strin
 		end
 	end
 	return maps
+end
+
+-- The smallest player limit a Custom of `modeId` may have (the mode's own minimum, as validate).
+function CustomGameConfig.limitMin(modeId: string): number
+	local mode = ModeCatalog.get(modeId)
+	return math.max(CustomGameConfig.MIN_PLAYERS, if mode then mode.minPlayers else 2)
+end
+
+-- The modes a Custom may be created as (or switched to) here, in catalog order: playable,
+-- Custom-capable, and with at least one map the Match place runs for them.
+function CustomGameConfig.modes(live: LiveConfig.Config): { string }
+	local modes = {}
+	for _, mode in ModeCatalog.all() do
+		if rangesFor(mode.id) and #CustomGameConfig.maps(mode.id, live) > 0 then
+			table.insert(modes, mode.id)
+		end
+	end
+	return modes
+end
+
+export type ModeOption = {
+	id: string,
+	name: string,
+	maps: { { id: string, name: string } },
+	durations: { { id: string, label: string, seconds: number } },
+	minPlayers: number, -- players needed to START
+	limitMin: number, -- the smallest player limit the host may pick
+	maxPlayers: number,
+}
+
+-- Everything a Custom may be set to here, per mode, from the server's own rules (the CREATE panel
+-- and the lobby's host settings both read this; no client keeps a list of its own).
+function CustomGameConfig.options(live: LiveConfig.Config): { ModeOption }
+	local out: { ModeOption } = {}
+	for _, modeId in CustomGameConfig.modes(live) do
+		local mode = ModeCatalog.get(modeId) :: ModeCatalog.ModeDef
+		local maps = {}
+		for _, mapId in CustomGameConfig.maps(modeId, live) do
+			local def = MapCatalog.get(mapId)
+			table.insert(maps, { id = mapId, name = if def then def.displayName else mapId })
+		end
+		local durations = {}
+		for _, entry in CustomGameConfig.durations(modeId) do
+			local seconds = CustomGameConfig.durationSeconds(entry.id, modeId) or entry.seconds
+			table.insert(durations, { id = entry.id, label = entry.label, seconds = seconds })
+		end
+		table.insert(out, {
+			id = modeId,
+			name = mode.displayName,
+			maps = maps,
+			durations = durations,
+			minPlayers = CustomGameConfig.minPlayers(modeId, live),
+			limitMin = CustomGameConfig.limitMin(modeId),
+			maxPlayers = math.min(CustomGameConfig.MAX_PLAYERS, mode.maxPlayers),
+		})
+	end
+	return out
 end
 
 -- A valid starting config for a mode (the Create Custom screen's initial state).
@@ -113,9 +204,10 @@ function CustomGameConfig.defaults(
 		modeId = modeId,
 		mapId = mapId,
 		maxPlayers = if mode then mode.maxPlayers else CustomGameConfig.MAX_PLAYERS,
-		roundTime = ranges.roundTime.default,
+		roundTime = CustomGameConfig.durationSeconds("standard", modeId)
+			or ranges.roundTime.default,
 		scoreTarget = ranges.scoreTarget.default,
-		litFuse = true,
+		litFuse = CustomGameConfig.usesLitFuse(modeId),
 		abilitiesEnabled = true,
 		spectatorsEnabled = false,
 		joinInProgress = true,
@@ -226,7 +318,9 @@ function CustomGameConfig.validate(config: CustomGameConfig, live: LiveConfig.Co
 	end
 	within(config.roundTime, ranges.roundTime, "roundTime")
 	within(config.scoreTarget, ranges.scoreTarget, "scoreTarget")
-	if config.litFuse and not FeatureFlags.enabled(live.flags, "litFuse") then
+	if config.litFuse and not CustomGameConfig.usesLitFuse(config.modeId) then
+		table.insert(problems, "litFuse is not part of this mode")
+	elseif config.litFuse and not FeatureFlags.enabled(live.flags, "litFuse") then
 		table.insert(problems, "litFuse disabled")
 	end
 	local teams = config.teams

@@ -958,6 +958,10 @@ export type ChoiceContext = {
 	role: string,
 	countdown: () -> string, -- "Back in town in 0:25" (the server's deadline)
 	sent: ((action: string) -> ())?, -- a Match server's choice leaves it (its travel card)
+	-- A Custom session's results (Screens/MatchScreens, from the "customLobby" pushes): whether
+	-- this player hosts, and the intent each Custom action sends after it is accepted.
+	custom: (() -> { isHost: boolean })?,
+	onCustom: ((action: string) -> ())?,
 }
 
 -- Rewards: each kind is its own haunted prize artifact (Ink/RewardArtifacts, shared with The
@@ -1135,30 +1139,44 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 		position = UDim2.fromOffset(0, 396),
 		name = "Notes",
 	})
+	-- A Custom session's choice has up to four buttons: two rows (the countdown and the host's
+	-- CHANGE MODE / CHANGE MAP above, BACK and PLAY AGAIN below), so nothing runs off a phone.
+	local customRows = ctx.custom ~= nil
+	local footerH = if customRows then 116 else 60
 	local footer = Instance.new("Frame")
 	footer.Name = "Footer"
 	footer.BackgroundTransparency = 1
 	footer.AnchorPoint = Vector2.new(0, 1)
 	footer.Position = UDim2.fromScale(0, 1)
-	footer.Size = UDim2.new(1, 0, 0, 60)
+	footer.Size = UDim2.new(1, 0, 0, footerH)
 	footer.Parent = content
 	local countdown = Type.label({
 		parent = footer,
 		text = "",
 		role = Theme.type.compact,
 		color = Theme.text.onNightSecondary,
-		box = UDim2.fromScale(0.45, 1),
+		box = if customRows then UDim2.new(0.45, 0, 0, 52) else UDim2.fromScale(0.45, 1),
+		wrap = customRows,
 		name = "Countdown",
 	})
 	local buttons = Instance.new("Frame")
 	buttons.Name = "Choice"
 	buttons.BackgroundTransparency = 1
-	buttons.AnchorPoint = Vector2.new(1, 0)
-	buttons.Position = UDim2.fromScale(1, 0)
-	buttons.Size = UDim2.fromScale(0.55, 1)
+	buttons.AnchorPoint = if customRows then Vector2.new(1, 1) else Vector2.new(1, 0)
+	buttons.Position = if customRows then UDim2.fromScale(1, 1) else UDim2.fromScale(1, 0)
+	buttons.Size = if customRows then UDim2.new(1, 0, 0, 56) else UDim2.fromScale(0.55, 1)
 	buttons.Visible = false
 	buttons.Parent = footer
 	Pieces.list(buttons, 16, true, Enum.HorizontalAlignment.Right)
+	local extras = Instance.new("Frame")
+	extras.Name = "ChoiceExtras"
+	extras.BackgroundTransparency = 1
+	extras.AnchorPoint = Vector2.new(1, 0)
+	extras.Position = UDim2.fromScale(1, 0)
+	extras.Size = UDim2.new(0.55, 0, 0, 52)
+	extras.Visible = false
+	extras.Parent = footer
+	Pieces.list(extras, 12, true, Enum.HorizontalAlignment.Right)
 
 	local shownKey: string? = nil
 	local function render()
@@ -1299,7 +1317,7 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 		local room = math.min(fullHeight + bandH, canvas.h - 24)
 		local rowH = if hasTiles then 280 else HAUL_SLIP_H
 		local notesBand = if hasTiles and #view.notes > 0 then 84 else 0
-		local fixed = 2 * 28 + ROW_Y + 16 + 60 + notesBand + if side then 0 else bandH
+		local fixed = 2 * 28 + ROW_Y + 16 + footerH + notesBand + if side then 0 else bandH
 		local fit = math.clamp((room - fixed) / rowH, 0.4, 1)
 		if side then
 			-- Beside the band: the row is as tall as the band allows, and as wide as its column.
@@ -1349,26 +1367,64 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 			end)
 			return
 		end
-		local choice = PostmatchView.choice(ctx.role, Session.data("CurrentGame"))
+		local custom = ctx.custom
+		local choice = if custom
+			then PostmatchView.customChoice(custom().isHost)
+			else PostmatchView.choice(ctx.role, Session.data("CurrentGame"))
 		if not choice then
 			return
 		end
 		local spec = choice :: PostmatchView.Choice
 		buttons.Visible = true
 		local onlyWay = spec.secondary == nil -- the Yard's progression moment: one way on
+		local actions = PostmatchView.CUSTOM_ACTIONS
+		local function intentFor(action: string): string
+			if action == actions.leave then
+				return "custom.leave"
+			elseif
+				action == actions.playAgain
+				or action == actions.changeMode
+				or action == actions.changeMap
+			then
+				return "custom.rematch"
+			end
+			return if action == "PLAY_NEXT" then "casual.playAgain" else "hub.return"
+		end
 		local function send(action: string)
-			local intent = if action == "PLAY_NEXT" then "casual.playAgain" else "hub.return"
-			local result = Session.request(intent, {})
+			local result = Session.request(intentFor(action), {})
 			if not result.ok then
 				countdown.Text = SliceViews.errorText(result.code)
 				return
 			end
-			if action == "PLAY_NEXT" then
+			if action == "PLAY_NEXT" or action == actions.playAgain then
 				AudioPlayer.play("Match_PlayNext") -- the server took the Play Again
 			end
-			if ctx.sent then
-				ctx.sent(action)
+			if custom and action ~= actions.leave then
+				if ctx.onCustom then
+					ctx.onCustom(action) -- the lobby reopens on this server: no travel
+				end
+				return
 			end
+			if ctx.sent then
+				ctx.sent(if custom then "RETURN_SOCIAL" else action)
+			end
+		end
+		extras.Visible = spec.extra ~= nil
+		local extraButtons: { GuiObject } = {}
+		for index, extra in spec.extra or {} do
+			local button = Controls.button({
+				parent = extras,
+				text = extra.label,
+				style = "paper",
+				small = true,
+				size = UDim2.fromOffset(180, 48),
+				order = index,
+				name = "Extra" .. index,
+				onClick = function()
+					send(extra.action)
+				end,
+			})
+			table.insert(extraButtons, button.button)
 		end
 		local secondary = if onlyWay
 			then nil
@@ -1402,6 +1458,18 @@ function Postmatch.rewards(root: Frame, folder: Folder, ctx: ChoiceContext): Mou
 			primary = primary.button,
 			secondary = if secondary then secondary.button else nil,
 		}) or primary.button
+		-- A controller reaches the host's extra row above (and back down to PLAY AGAIN).
+		for index, button in extraButtons do
+			button.NextSelectionDown = primary.button
+			button.NextSelectionLeft = extraButtons[index - 1]
+			button.NextSelectionRight = extraButtons[index + 1]
+		end
+		if extraButtons[1] then
+			primary.button.NextSelectionUp = extraButtons[#extraButtons]
+			if secondary then
+				secondary.button.NextSelectionUp = extraButtons[1]
+			end
+		end
 		local back = if secondary then secondary.button else primary.button
 		Kit.openModal("results", function()
 			Focus.start(back)

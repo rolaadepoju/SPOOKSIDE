@@ -65,6 +65,7 @@ local EventCatalog = require(Shared.LiveOps.EventCatalog)
 local RewardModifiers = require(Shared.LiveOps.RewardModifiers)
 local KeepThePumpkinRules = require(Shared.Gameplay.KeepThePumpkinRules)
 local CaptureRules = require(Shared.Gameplay.CaptureRules)
+local CaptureThePumpkin = require(Shared.Modes.CaptureThePumpkin)
 local Context = require(Shared.Gameplay.Context)
 local KeepThePumpkin = require(Shared.Modes.KeepThePumpkin)
 local CaptureResult = require(Shared.Match.CaptureResult)
@@ -164,6 +165,8 @@ local mapInstance: Instance? = nil
 local nextModeId: string? = nil
 -- The map the next round plays, built and prepared by the host (MatchService.prepareNext).
 local nextMap: Instance? = nil
+-- Starts a fresh round (defined with the round functions below; step() calls it for a Custom).
+local beginRound: (cue: string?) -> ()
 
 -- Capture the Pumpkin is this round's mode (and its stage is mounted on this map).
 local function isCapture(): boolean
@@ -1106,6 +1109,18 @@ local function rankedFacts(facts: MatchLifecycle.Facts): ("start" | "wait" | "ab
 	return decision
 end
 
+-- A Custom Capture plays the regulation its host picked (a CustomGameConfig preset), then the
+-- mode's own Last Stand and overtime; every other rule stays the official one. Nil elsewhere.
+local function customCaptureRules(): { [string]: any }?
+	local lobby = platformMatch and platformMatch.custom
+	if not lobby then
+		return nil
+	end
+	local rules = table.clone(CaptureThePumpkin) :: { [string]: any }
+	rules.MATCH_DURATION = lobby.settings.roundTime
+	return rules
+end
+
 local function onTransition(transition: MatchLifecycle.Transition, now: number)
 	log(string.format("%s -> %s", transition.from, transition.to))
 	local rankedRoster = platformMatch and platformMatch.roster
@@ -1133,7 +1148,7 @@ local function onTransition(transition: MatchLifecycle.Transition, now: number)
 		if isCapture() then
 			-- Capture: the team rules decide (no Lit Fuse, no possession scoring).
 			KeepThePumpkinRules.setActive(false)
-			CaptureRules.start(nil, CaptureStage.TEAM_COUNT, now)
+			CaptureRules.start(customCaptureRules(), CaptureStage.TEAM_COUNT, now)
 		else
 			KeepThePumpkinRules.setActive(true)
 		end
@@ -1202,7 +1217,12 @@ local function step()
 		if lobby.state ~= "started" then
 			facts.minPlayers = math.huge
 		elseif current.phase == "Waiting" or current.phase == "Loadout" then
-			current.durations.Live = lobby.settings.roundTime
+			-- Capture: its rules own the clock (regulation, Last Stand, overtime); Live only backs it.
+			current.durations.Live = if isCapture()
+				then lobby.settings.roundTime
+					+ CaptureThePumpkin.LAST_STAND.duration
+					+ CaptureThePumpkin.OVERTIME.duration
+				else lobby.settings.roundTime
 		end
 	end
 	if isCapture() and (current.phase == "Waiting" or current.phase == "Loadout") and not lobby then
@@ -1232,6 +1252,13 @@ local function step()
 		-- A Hub's rotation: the next round once this one is settled and every result choice is made.
 		if settlement.done and host.canStartNextRound() then
 			MatchService.nextRound()
+			return
+		end
+	elseif lobby and current.phase == "Closed" then
+		-- A Custom session plays on: once its results reopen the lobby (Platform/CustomLobbyHost),
+		-- the next round starts fresh in that lobby, waiting for START.
+		if settlement.done and lobby.state == "lobby" then
+			beginRound(nil)
 			return
 		end
 	elseif
@@ -1330,14 +1357,9 @@ function MatchService.debugState(): { [string]: any }
 	}
 end
 
--- The next round on a server that runs its own match (Beginner, local test places): a fresh match
--- id and lifecycle for everyone still here, a clean score. Never on a platform Match server, and
--- only once the previous round is settled.
-function MatchService.nextRound()
-	local previous = state
-	if not previous or previous.phase ~= "Closed" or platformMatch or not settlement.done then
-		return
-	end
+-- A fresh round: a new round id and lifecycle for everyone still here (a Hub host enrolls its own),
+-- a clean score, the prepared mode and map staged. `cue` is the transition cue to publish.
+beginRound = function(cue: string?)
 	-- Everyone still here plays on, except on a Hub: its host enrolls the next round's players.
 	local present = {}
 	if not host then
@@ -1387,11 +1409,42 @@ function MatchService.nextRound()
 		admit(userId)
 	end
 	log(string.format("next round %s with %d player(s)", matchId, #present))
-	publish("LoadoutSelect")
+	publish(cue)
 	local hub = host
 	if hub then
 		hub.onNewRound(matchId)
 	end
+end
+
+-- The next round on a server that runs its own match (Beginner, local test places, a Hub): a
+-- fresh match id and lifecycle for everyone still here, a clean score. Never on a platform Match
+-- server (a Custom session restarts through its lobby, below), and only once the previous round
+-- is settled.
+function MatchService.nextRound()
+	local previous = state
+	if not previous or previous.phase ~= "Closed" or platformMatch or not settlement.done then
+		return
+	end
+	beginRound("LoadoutSelect")
+end
+
+-- A Custom session's lobby now plays the prepared mode and map (Match/CustomRounds, after the
+-- host's change was recorded): a fresh round in the lobby, still waiting for START. Only on a
+-- Custom server and only between rounds (its lobby, or settled results). Each round keeps its own
+-- id, so nothing of a finished round (results, rewards, teams, settlement keys) carries over.
+function MatchService.restageCustom(): boolean
+	local current = state
+	local lobby = platformMatch and platformMatch.custom
+	if not current or not lobby then
+		return false
+	end
+	local between = (current.phase == "Waiting" and not settlement.started)
+		or (current.phase == "Closed" and settlement.done)
+	if not between then
+		return false
+	end
+	beginRound(nil)
+	return true
 end
 
 -- The NEXT round's mode and (optionally) an already built and prepared map (a Hub's rotation:

@@ -138,12 +138,22 @@ function PlatformRuntime.matchHeartbeat(server: Server)
 	local ctx = server.ctx
 	local now = ctx.clock.now()
 	local entry = match.entry
-	-- A Custom lobby everyone left before its start is closed too (its code retires at once).
-	local closed = match.phase == "Closed"
-		or (match.custom ~= nil and match.custom.state == "closed")
+	-- A Custom session outlives its rounds (the same code plays again): it closes only when the
+	-- session does (everyone left, idle closeout) or the server is declined or shutting down.
+	local lobby = match.custom
+	local closed = if lobby
+		then lobby.state == "closed" or match.declined ~= nil or match.closing == true
+		else match.phase == "Closed"
 	local players = MatchAdmission.count(match)
 	-- Throttle: write when something visible changed, or when the record is due a refresh.
-	local signature = match.phase .. "|" .. players .. "|" .. tostring(match.joinInProgress)
+	local signature = table.concat({
+		match.phase,
+		tostring(players),
+		tostring(match.joinInProgress),
+		if lobby then lobby.state else "",
+		entry.modeId,
+		entry.mapId,
+	}, "|")
 	local beats = server.beats
 	local changed = signature ~= beats.signature
 	if closed or changed or now - beats.directoryAt >= PlatformRuntime.DIRECTORY_TOUCH_SECONDS then
@@ -175,9 +185,14 @@ function PlatformRuntime.matchHeartbeat(server: Server)
 			}, server.live)
 		end
 	elseif entry.matchType == "Custom" and entry.customCode then
+		-- Between rounds (lobby, results) a joiner plays the next round; during a round the code
+		-- answers "in progress" unless the host allows joining it.
+		local live = match.phase == "Live"
+		local gathering = match.phase == "Waiting" or match.phase == "Loadout"
+		local inRound = if lobby then lobby.state == "started" and not gathering else live
 		local state: "closed" | "live" | "lobby" = if closed
 			then "closed"
-			elseif match.phase == "Live" then "live"
+			elseif inRound then "live"
 			else "lobby"
 		CustomStore.heartbeat(ctx, entry.customCode, state, players, nil, server.live)
 	end
@@ -206,6 +221,7 @@ PlatformRuntime.REFUSAL_CODES = table.freeze({
 	joinCutoff = "MATCH_ENDING",
 	notJoinable = "MATCH_NOT_JOINABLE",
 	notExpected = "NOT_AVAILABLE_HERE",
+	customClosed = "CUSTOM_CLOSED", -- the Custom session closed (idle closeout)
 } :: { [string]: string })
 
 -- A Match server refused an arrival (not admitted, or no match here): sent home now, and again on
@@ -265,6 +281,16 @@ end
 function PlatformRuntime.tick(server: Server)
 	local ctx = server.ctx
 	TeleportCoordinator.tick(server.coordinator)
+	-- A Custom session first follows its match (results, reopening, closing), so this tick's
+	-- heartbeat already reports what a joiner would find.
+	local match = server.match
+	local lobby = match and match.custom
+	if server.role == "Match" and match and lobby then
+		-- A session that closed (idle closeout, or emptied) sends anyone still here home.
+		for _, userId in CustomLobbyHost.tick(ctx, lobby, server.live, match.phase) do
+			PlatformRuntime.refuse(server, userId, "customClosed")
+		end
+	end
 	PlatformRuntime.matchHeartbeat(server)
 	-- Join Friend: this Hub's present players in the presence registry (throttled per player).
 	HubPresence.publish(ctx, server.role)
@@ -290,10 +316,6 @@ function PlatformRuntime.tick(server: Server)
 		BeginnerRuntime.tick(server)
 	elseif server.role == "Match" then
 		StagingPublisher.tickMatch(server)
-		local lobby = server.match and server.match.custom
-		if lobby then
-			CustomLobbyHost.tick(ctx, lobby, server.live)
-		end
 	end
 	PlatformRuntime.pollAssignments(server)
 	for _, userId in ctx.players.list() do

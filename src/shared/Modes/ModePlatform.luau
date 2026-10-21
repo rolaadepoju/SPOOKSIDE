@@ -50,7 +50,7 @@ local DEFINITIONS: { ModePlatformDef } = {
 		codePrefix = "CTP",
 		customCapable = true,
 		custom = {
-			roundTime = { min = 120, max = 1200, default = 600 },
+			roundTime = { min = 120, max = 1200, default = 480 }, -- the official regulation
 			scoreTarget = { min = 1, max = 10, default = 3 },
 		},
 		markers = {

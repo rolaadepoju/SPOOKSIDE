@@ -35,7 +35,7 @@ export type Stage =
 	| "postMatch" -- choices: see `options`
 	| "returning" -- teleporting back to the Hub
 
-export type Option = "playAgain" | "returnHub" | "nextBeginner"
+export type Option = "playAgain" | "returnHub" | "nextBeginner" | "changeMode" | "changeMap"
 
 local Staging = {}
 
@@ -98,6 +98,15 @@ function Staging.options(flow: Flow): { Option }
 		return { "nextBeginner" }
 	end
 	return { "returnHub" }
+end
+
+-- A Custom session's results (Shared/CustomGames/CustomLobby): the same lobby plays again. The
+-- host may also change the mode or the map for the next round; everyone may go back on their own.
+function Staging.customOptions(isHost: boolean): { Option }
+	if isHost then
+		return { "playAgain", "changeMode", "changeMap", "returnHub" }
+	end
+	return { "playAgain", "returnHub" }
 end
 
 -- Ready/timer policy for the loadout phase (seam for the match service): when every present

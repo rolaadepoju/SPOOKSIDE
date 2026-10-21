@@ -16,7 +16,6 @@ local CustomGameCode = require(Shared.CustomGames.CustomGameCode)
 local CustomGameConfig = require(Shared.CustomGames.CustomGameConfig)
 local CustomLobby = require(Shared.CustomGames.CustomLobby)
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
-local MapCatalog = require(Shared.Catalog.MapCatalog)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
 local CustomLobbyHost = require(script.Parent.Parent.CustomLobbyHost)
 local CustomStore = require(script.Parent.Parent.CustomStore)
@@ -28,7 +27,7 @@ type Server = PlatformServer.Server
 
 local CustomHandlers = {}
 
--- The one mode with a gameplay runtime (Matchmaking/MatchMapRules.RUNTIME_MODES).
+-- The mode CREATE starts on (the first the server offers when this one is unavailable).
 CustomHandlers.MODE = "keep_the_pumpkin"
 
 local SERVICE_REASONS: { [string]: boolean } = {
@@ -37,6 +36,8 @@ local SERVICE_REASONS: { [string]: boolean } = {
 	reserveFailed = true,
 	contended = true,
 	verifyUnavailable = true,
+	roundsUnavailable = true, -- the Match runtime is not mounted (yet)
+	mapUnavailable = true, -- the new map could not be built here
 }
 
 local function fail(reason: string?): ErrorCodes.Result
@@ -56,30 +57,27 @@ local function busy(server: Server, userId: number): ErrorCodes.Result?
 	return nil
 end
 
--- What the CREATE panel may offer on this Hub right now.
+-- What CREATE (Hub) and the lobby's host settings (Match) may offer on this server right now: every
+-- mode with the maps the Match place runs for it, its length presets and its player range
+-- (CustomGameConfig.options). The top-level fields describe the default mode, for older screens.
 function CustomHandlers.options(server: Server): { [string]: any }
-	local modeId = CustomHandlers.MODE
+	local modes = CustomGameConfig.options(server.live)
+	local default = modes[1]
+	for _, option in modes do
+		if option.id == CustomHandlers.MODE then
+			default = option
+		end
+	end
+	local modeId = if default then default.id else CustomHandlers.MODE
 	local mode = ModeCatalog.get(modeId)
-	local maps = {}
-	for _, mapId in CustomGameConfig.maps(modeId, server.live) do
-		local def = MapCatalog.get(mapId)
-		table.insert(maps, { id = mapId, name = if def then def.displayName else mapId })
-	end
-	local durations = {}
-	for _, preset in CustomGameConfig.DURATIONS do
-		local seconds = CustomGameConfig.durationSeconds(preset.id, modeId)
-		table.insert(durations, { id = preset.id, label = preset.label, seconds = seconds })
-	end
 	return {
+		modes = modes,
 		modeId = modeId,
 		modeName = if mode then mode.displayName else modeId,
-		maps = maps,
-		durations = durations,
+		maps = if default then default.maps else {},
+		durations = if default then default.durations else {},
 		minPlayers = CustomGameConfig.MIN_PLAYERS,
-		maxPlayers = math.min(
-			CustomGameConfig.MAX_PLAYERS,
-			if mode then mode.maxPlayers else CustomGameConfig.MAX_PLAYERS
-		),
+		maxPlayers = if default then default.maxPlayers else CustomGameConfig.MAX_PLAYERS,
 		defaultDuration = "standard",
 	}
 end
@@ -144,7 +142,7 @@ function CustomHandlers.routes(): { [string]: any }
 	return {
 		["custom.options"] = {
 			bucket = "query",
-			roles = { "Hub" },
+			roles = { "Hub", "Match" },
 			flag = "customs",
 			handler = function(server: Server)
 				return ErrorCodes.ok(CustomHandlers.options(server))
@@ -174,7 +172,9 @@ function CustomHandlers.routes(): { [string]: any }
 				local ok, why = CustomLobbyHost.settings(server.ctx, match.entry, lobby, userId, {
 					maxPlayers = payload.maxPlayers,
 					duration = payload.duration,
-				}, server.live)
+					modeId = payload.modeId,
+					mapId = payload.mapId,
+				}, server.live, server.customRounds)
 				if not ok then
 					return fail(why)
 				end
@@ -190,10 +190,39 @@ function CustomHandlers.routes(): { [string]: any }
 				if not lobby then
 					return refusal :: ErrorCodes.Result
 				end
-				local ok, why = CustomLobbyHost.start(server.ctx, lobby, userId, server.live)
+				local ok, why = CustomLobbyHost.start(
+					server.ctx,
+					lobby,
+					userId,
+					server.live,
+					(server.match :: any).phase
+				)
 				if not ok then
 					return fail(why)
 				end
+				return ErrorCodes.ok(CustomLobby.view(lobby, userId))
+			end,
+		},
+		["custom.rematch"] = {
+			bucket = "customLobby",
+			roles = { "Match" },
+			flag = "customs",
+			handler = function(server: Server, userId: number)
+				local lobby, refusal = lobbyHere(server)
+				if not lobby then
+					return refusal :: ErrorCodes.Result
+				end
+				local ok, why = CustomLobbyHost.rematch(server.ctx, lobby, userId, server.live)
+				if not ok then
+					return fail(why)
+				end
+				server.ctx.analytics.emit("custom_rematch", {
+					userId = userId,
+					host = lobby.hostUserId == userId,
+					round = lobby.round,
+					mode = lobby.settings.modeId,
+					map = lobby.settings.mapId,
+				})
 				return ErrorCodes.ok(CustomLobby.view(lobby, userId))
 			end,
 		},

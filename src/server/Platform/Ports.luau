@@ -206,6 +206,19 @@ export type BeginnerYard = {
 	release: (userId: number) -> boolean,
 }
 
+-- A Custom's Match server: the next round's mode and map (Match/CustomRounds in Roblox). The
+-- platform plans and records a host's change; this carries it out on the match runtime.
+--   prepare  builds the map if it differs from the one in play (yields); false + reason when it
+--            cannot be built here. Nothing in play changes.
+--   commit   the lobby now plays the prepared mode and map: a fresh round (new round id) in its
+--            lobby. Only between rounds; false when the runtime is mid-round.
+--   discard  drops a prepared map that will not be used (a write failed after prepare).
+export type CustomRounds = {
+	prepare: (modeId: string, mapId: string) -> (boolean, string?),
+	commit: (modeId: string) -> boolean,
+	discard: () -> (),
+}
+
 -- Roblox policy facts about a player. `paidRandomRestricted` answers true when the player may NOT
 -- buy paid random items (crates); it FAILS CLOSED: an unknown player, a failed PolicyService call
 -- or a missing field all mean restricted. May yield.

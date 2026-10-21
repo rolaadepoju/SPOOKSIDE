@@ -504,7 +504,7 @@ return {
 		Expect.truthy(host.editable)
 		Expect.truthy(host.start.visible)
 		Expect.falsy(host.start.enabled)
-		Expect.equal(host.start.hint, "Needs 2 players")
+		Expect.equal(host.start.hint, "Needs 2 players to start")
 		Expect.equal(host.code, "7XQ 4MP")
 		Expect.equal(host.length, "Standard · 4:00")
 		Expect.equal(host.count, "1 / 8 players")

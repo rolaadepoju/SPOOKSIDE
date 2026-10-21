@@ -193,9 +193,12 @@ function MatchAdmission.arrive(
 	end
 	local policy: MatchTypes.JoinPolicy = if state.joinInProgress then "open" else "freshOnly"
 	local capacity = math.clamp(entry.capacity or 16, 1, 16)
-	if
-		not MatchTypes.acceptsJoiner(entry.matchType, state.phase, policy, count(state), capacity)
-	then
+	-- A Custom between rounds (its lobby, or the results before the next round) seats a joiner as a
+	-- player of the next round, as the lobby before its first START did.
+	local phase: MatchTypes.Phase = if lobby and CustomLobby.betweenRounds(lobby)
+		then "Waiting"
+		else state.phase
+	if not MatchTypes.acceptsJoiner(entry.matchType, phase, policy, count(state), capacity) then
 		-- A late joiner (roster locked) or a full server: watch, up to the universal 16 present.
 		return watchOrRefuse(state, userId, "notJoinable")
 	end

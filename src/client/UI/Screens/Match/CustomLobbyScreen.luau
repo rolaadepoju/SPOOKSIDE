@@ -1,12 +1,15 @@
 --!strict
 -- The Custom Match lobby (docs/modes/CUSTOM_MATCHES.md): the match screens' "waiting" view on a
 -- Custom's Match server (Screens/MatchScreens mounts it while MatchState.MatchType is "Custom"
--- and the phase is Waiting). A night sheet with the code to share, the roster (HOST badge, you),
--- the settings, and START (host only) / LEAVE.
+-- and the phase is Waiting), before the first round and again between rounds. A night sheet with
+-- the code to share, the roster (HOST badge, you), the settings (mode, map, player limit, length:
+-- the host picks, everyone else reads), the mode's one-line rules and real start minimum, and
+-- START (host only) / LEAVE.
 --
--- Everything shown is the server's (custom.lobby snapshot on open, then the "customLobby" pushes);
--- the host's changes are requests the server validates (custom.settings, custom.start). Nothing
--- runs per frame: the sheet rebuilds only when a new lobby view arrives.
+-- Everything shown is the server's (custom.lobby snapshot on open, then the "customLobby" pushes;
+-- the mode and map choices come from custom.options, the same rule the server enforces). The
+-- host's changes are requests the server validates (custom.settings, custom.start). Nothing runs
+-- per frame: the sheet rebuilds only when a new lobby view arrives.
 
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -14,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MapCatalog = require(Shared:WaitForChild("Catalog"):WaitForChild("MapCatalog"))
+local ModeCatalog = require(Shared:WaitForChild("Modes"):WaitForChild("ModeCatalog"))
 local CustomView = require(Shared:WaitForChild("UX"):WaitForChild("CustomView"))
 
 local UI = script.Parent.Parent.Parent
@@ -32,6 +36,7 @@ local CustomLobbyScreen = {}
 
 CustomLobbyScreen.TOPIC = "customLobby"
 CustomLobbyScreen.SETTINGS_DEBOUNCE = 0.4 -- seconds after the last +/- before the limit is sent
+CustomLobbyScreen.WARNING_REFRESH = 5 -- seconds between refreshes of the idle closeout line
 
 -- The match screens' mounted view shape (Screens/MatchScreens); a lobby has no result choice.
 export type Mounted = { frame: Frame, destroy: () -> (), enableChoice: (() -> ())? }
@@ -39,8 +44,21 @@ export type Mounted = { frame: Frame, destroy: () -> (), enableChoice: (() -> ()
 local latest: any = nil -- the newest lobby view from the server
 local onView: ((any) -> ())? = nil -- the mounted sheet's renderer
 local listening = false
+local options: any = nil -- custom.options: every mode with its maps and lengths (server rules)
+-- The results' CHANGE MODE / CHANGE MAP: which setting the reopened lobby puts focus on.
+local focusWanted: ("mode" | "map")? = nil
 
-local function listen()
+-- Called by the results (Screens/Match/Postmatch) as the host reopens the lobby.
+function CustomLobbyScreen.focusNext(kind: "mode" | "map")
+	focusWanted = kind
+end
+
+-- The newest session view (nil before the first): the results read the host seat from it.
+function CustomLobbyScreen.latestView(): any
+	return latest
+end
+
+local function listen(): ()
 	if listening then
 		return
 	end
@@ -57,6 +75,10 @@ local function listen()
 	end)
 end
 
+-- Starts following the session's pushes before the lobby first mounts (the results need the host
+-- seat after every round, also on a server whose lobby view was never open).
+CustomLobbyScreen.listen = listen
+
 local function nameOf(userId: number): string
 	local player = Players:GetPlayerByUserId(userId)
 	return if player then player.DisplayName else "A monster"
@@ -65,6 +87,11 @@ end
 local function mapName(mapId: string): string
 	local def = MapCatalog.get(mapId)
 	return if def then def.displayName else mapId
+end
+
+local function modeName(modeId: string): string
+	local def = ModeCatalog.get(modeId)
+	return if def then def.displayName else modeId
 end
 
 local function label(parent: Instance, text: string, role: any, order: number, color: Color3?)
@@ -162,7 +189,16 @@ function CustomLobbyScreen.mount(root: Frame, settingsSeal: (Frame) -> ()): Moun
 			child:Destroy()
 		end
 		Pieces.list(body, 10, false).VerticalAlignment = Enum.VerticalAlignment.Top
-		local lobby = CustomView.lobby(view, Session.player.UserId, nameOf, mapName)
+		local lobby = CustomView.lobby(
+			view,
+			Session.player.UserId,
+			nameOf,
+			mapName,
+			modeName,
+			Session.serverNow()
+		)
+		local picks = CustomView.create(options, lobby.mapId, view.duration, lobby.modeId)
+		local wanted: GuiObject? = nil
 
 		label(
 			body,
@@ -203,8 +239,62 @@ function CustomLobbyScreen.mount(root: Frame, settingsSeal: (Frame) -> ()): Moun
 			end
 		end
 
-		label(body, "Settings", Theme.type.section, 200, Theme.text.onNightSecondary)
+		label(body, "Settings", Theme.type.section, 190, Theme.text.onNightSecondary)
 		local start: Controls.Button? = nil
+		-- A row of choice buttons (mode or map); the selected one is lit. Returns the lit button.
+		local function choiceRow(
+			name: string,
+			order: number,
+			choices: { CustomView.Choice },
+			buttonWidth: number,
+			send: (string) -> { [string]: any }
+		): GuiObject?
+			local holder = Instance.new("Frame")
+			holder.Name = name
+			holder.BackgroundTransparency = 1
+			holder.Size = UDim2.new(1, -16, 0, 48)
+			holder.LayoutOrder = order
+			holder.Parent = body
+			Pieces.list(holder, 10, true)
+			local lit: GuiObject? = nil
+			for index, choice in choices do
+				local button = Controls.button({
+					parent = holder,
+					text = choice.label,
+					style = if choice.selected then "candle" else "paper",
+					size = UDim2.fromOffset(buttonWidth, 44),
+					small = true,
+					order = index,
+					name = name .. "_" .. choice.id,
+					onClick = function()
+						if not choice.selected then
+							ask("custom.settings", send(choice.id))
+						end
+					end,
+				})
+				if choice.selected then
+					lit = button.button
+				end
+			end
+			return lit
+		end
+		if lobby.editable and #picks.modes > 0 then
+			local modeButton = choiceRow("Modes", 191, picks.modes, 250, function(id: string)
+				return { modeId = id }
+			end)
+			local mapButton = choiceRow("Maps", 192, picks.maps, 220, function(id: string)
+				return { mapId = id }
+			end)
+			wanted = if focusWanted == "mode"
+				then modeButton
+				elseif focusWanted == "map" then mapButton
+				else nil
+		else
+			label(body, "Mode: " .. lobby.mode, Theme.type.body, 191)
+			label(body, "Map: " .. lobby.map, Theme.type.body, 192)
+		end
+		focusWanted = nil
+		label(body, lobby.rules, Theme.type.caption, 193, Theme.text.onNightSecondary)
 		if lobby.editable then
 			local limit = Controls.stepper({
 				parent = body,
@@ -238,17 +328,25 @@ function CustomLobbyScreen.mount(root: Frame, settingsSeal: (Frame) -> ()): Moun
 			lengths.LayoutOrder = 202
 			lengths.Parent = body
 			Pieces.list(lengths, 10, true)
-			for index, preset in { "short", "standard", "long" } do
+			-- The mode's own lengths ("Standard · 8:00" in Capture); plain names until options load.
+			local presets: { CustomView.Choice } = picks.durations
+			if #presets == 0 then
+				for _, id in { "short", "standard", "long" } do
+					local name = string.upper(string.sub(id, 1, 1)) .. string.sub(id, 2)
+					table.insert(presets, { id = id, label = name, selected = view.duration == id })
+				end
+			end
+			for index, preset in presets do
 				Controls.button({
 					parent = lengths,
-					text = string.upper(string.sub(preset, 1, 1)) .. string.sub(preset, 2),
-					style = if view.duration == preset then "candle" else "paper",
-					size = UDim2.fromOffset(150, 44),
+					text = preset.label,
+					style = if preset.selected then "candle" else "paper",
+					size = UDim2.fromOffset(190, 44),
 					small = true,
 					order = index,
-					name = "Length_" .. preset,
+					name = "Length_" .. preset.id,
 					onClick = function()
-						ask("custom.settings", { duration = preset })
+						ask("custom.settings", { duration = preset.id })
 					end,
 				})
 			end
@@ -263,9 +361,13 @@ function CustomLobbyScreen.mount(root: Frame, settingsSeal: (Frame) -> ()): Moun
 			label(body, "Player limit: " .. lobby.limit, Theme.type.body, 201)
 			label(body, "Length: " .. lobby.length, Theme.type.body, 202)
 		end
-		label(body, "Map: " .. lobby.map, Theme.type.body, 204)
 		label(body, CustomView.NO_PROGRESS, Theme.type.caption, 205, Theme.text.onNightSecondary)
-		label(body, if message ~= "" then message else lobby.status, Theme.type.body, 206).FontFace =
+		label(
+			body,
+			if message ~= "" then message else lobby.warning or lobby.status,
+			Theme.type.body,
+			206
+		).FontFace =
 			Theme.font.uiBold
 
 		local actions = Instance.new("Frame")
@@ -318,10 +420,20 @@ function CustomLobbyScreen.mount(root: Frame, settingsSeal: (Frame) -> ()): Moun
 		-- Controller: back to where they were, else START (host) or LEAVE.
 		local holder = if keep then body:FindFirstChild(keep, true) else nil
 		local again = if holder then holder:FindFirstChildWhichIsA("GuiButton") else nil
-		if again and again.Selectable then
+		if wanted then
+			Focus.start(wanted) -- CHANGE MODE / CHANGE MAP from the results
+		elseif again and again.Selectable then
 			Focus.start(again)
 		elseif keep or not selected then
 			Focus.start(if start then start.button else leave.button)
+		end
+		-- The idle closeout counts down: refresh its line now and then while it shows.
+		if lobby.warning then
+			task.delay(CustomLobbyScreen.WARNING_REFRESH, function()
+				if alive and latest == view and onView == render then
+					render(view)
+				end
+			end)
 		end
 	end
 
@@ -332,10 +444,18 @@ function CustomLobbyScreen.mount(root: Frame, settingsSeal: (Frame) -> ()): Moun
 		label(body, "Loading…", Theme.type.body, 1)
 	end
 	task.spawn(function()
+		if not options then
+			local answer = Session.request("custom.options", {})
+			if answer.ok then
+				options = answer.data
+			end
+		end
 		local result = Session.request("custom.lobby", {})
 		if alive and result.ok then
 			latest = result.data
 			render(result.data)
+		elseif alive and latest then
+			render(latest) -- the mode and map choices arrived
 		end
 	end)
 

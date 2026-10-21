@@ -27,6 +27,7 @@ export type Intent =
 	| "custom.lobby"
 	| "custom.settings"
 	| "custom.start"
+	| "custom.rematch"
 	| "hub.return"
 	| "reward.daily"
 	| "reward.playtime"
@@ -108,8 +109,12 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 	["custom.settings"] = {
 		maxPlayers = { kind = "int", min = 2, max = 16, optional = true },
 		duration = { kind = "enum", values = { "short", "standard", "long" }, optional = true },
+		modeId = { kind = "id", max = 64, optional = true },
+		mapId = { kind = "id", max = 64, optional = true },
 	},
 	["custom.start"] = {},
+	-- The results' PLAY AGAIN / CHANGE MODE / CHANGE MAP: the host reopens the lobby, a guest stays.
+	["custom.rematch"] = {},
 	["hub.return"] = {},
 	["reward.daily"] = {},
 	["reward.playtime"] = { milestoneId = { kind = "id", max = 32 } },

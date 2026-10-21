@@ -320,7 +320,7 @@ return {
 		Expect.truthy((MatchDirectory.byMatchId(a.ctx, matchId) :: any).closed)
 	end,
 
-	["a running Custom keeps its code alive; closing it ends the code"] = function()
+	["a running Custom keeps its code alive past a round; closing the session ends it"] = function()
 		local a, _, clock = twoHubs()
 		a.join(1)
 		local created = a.request(
@@ -344,10 +344,15 @@ return {
 		clock.advance(60)
 		a.join(2)
 		Expect.truthy(a.request(2, "custom.join", { code = code }).ok) -- kept alive by the heartbeat
+		-- A round closing is not the session closing: the same code plays the next round.
 		state.phase = "Closed"
 		PlatformRuntime.tick(match.server)
 		a.join(3)
-		Expect.equal(a.request(3, "custom.join", { code = code }).code, "CUSTOM_CLOSED")
+		Expect.truthy(a.request(3, "custom.join", { code = code }).ok, "the code outlives a round")
+		-- The server shutting down (or the session closing) ends the code.
+		PlatformRuntime.closeForShutdown(match.server)
+		a.join(4)
+		Expect.equal(a.request(4, "custom.join", { code = code }).code, "CUSTOM_CLOSED")
 	end,
 
 	["a dropped Casual player's Current Game goes back to their own match first"] = function()
