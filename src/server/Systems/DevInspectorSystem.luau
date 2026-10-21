@@ -32,7 +32,10 @@
 -- `tutorial-complete` (Profile/DevTutorialProfile, the same guards; Studio only with
 -- session-memory profiles) for replaying The First Knock; and `/spk test-mastery`,
 -- `test-mastery-near` / `test-mastery-reset` (Profile/DevMasteryProfile, the same guards) for
--- testing the Mastery candles of the speaker's saved monster.
+-- testing the Mastery candles of the speaker's saved monster; and `/spk test-pass` /
+-- `test-pass-off` (Platform/DevPassWindow: an in-memory QA window for the launch pass on this
+-- server only, private-dev or Studio only) with `test-pass-xp`, `-xp-max`, `-premium`, `-reset`
+-- (Profile/DevPassProfile, the same guards as Mastery) for QA of the Pass Book.
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -51,6 +54,8 @@ local DevLevelProfile = require(Server.Profile.DevLevelProfile)
 local DevLaunchMonsterProfile = require(Server.Profile.DevLaunchMonsterProfile)
 local DevVampireProfile = require(Server.Profile.DevVampireProfile)
 local DevMasteryProfile = require(Server.Profile.DevMasteryProfile)
+local DevPassProfile = require(Server.Profile.DevPassProfile)
+local DevPassWindow = require(Server.Platform.DevPassWindow)
 local DevRankedProfile = require(Server.Profile.DevRankedProfile)
 local DevTestProfile = require(Server.Profile.DevTestProfile)
 local DevTutorialProfile = require(Server.Profile.DevTutorialProfile)
@@ -376,6 +381,25 @@ local function onCommand(source: TextSource, text: string)
 			-- The candles the player sees (Locker, Monster Select) follow at once.
 			PlayerData.set(player, MonsterMastery.DATA_NAME, MonsterMastery.snapshot(profile))
 		end
+		reply(player, result.summary)
+	elseif command.kind == "passWindow" then
+		local environment = PlatformSystem.environment()
+		local result = DevPassWindow.run(PlatformSystem.server(), {
+			studio = RunService:IsStudio(),
+			environmentName = if environment then environment.name else nil,
+		}, command.action, print)
+		reply(player, result.summary)
+	elseif command.kind == "pass" then
+		local server = PlatformSystem.server()
+		local result = DevPassProfile.run({
+			studio = RunService:IsStudio(),
+			gameId = game.GameId,
+			storeName = ProfileService.adapterName(),
+			port = ProfileService.port(),
+			log = print,
+			def = if server and server.env.currentPass then server.env.passDef else nil,
+			now = os.time(),
+		}, player.UserId, command.action)
 		reply(player, result.summary)
 	elseif command.kind == "short" then
 		local shortened = MatchService.devShortenLive(DevCommands.SHORT_SECONDS)

@@ -18,6 +18,13 @@
 --   test-mastery / test-mastery-near / test-mastery-reset   the Mastery candles dev tools
 --             (Profile/DevMasteryProfile: the speaker's own profile and saved monster, guarded like
 --             the tutorial tools)
+--   test-pass / test-pass-off   opens / removes a DEV QA window for the launch pass (Midnight Mail)
+--             on THIS server only, in memory (Platform/DevPassWindow: refused outside Studio and the
+--             private-dev environment; wins over live config until test-pass-off; gone on restart)
+--   test-pass-xp / test-pass-xp-max / test-pass-premium / test-pass-reset   the speaker's own Pass
+--             XP (one tier per use / final tier), Premium through the receipt path with a DEV
+--             receipt key (no Robux), and a reset of the pass (Profile/DevPassProfile: guarded like
+--             the Mastery tools, and only while the QA window runs)
 --   test-ranked-ready  makes the speaker's own profile pass the Ranked unlock (Profile/
 --             DevRankedProfile, guarded like the tutorial tools) for live Ranked tests
 --   short     DEV test helper: ends the running Live phase of a Casual or local match in
@@ -32,6 +39,8 @@ local DevCoinsProfile = require(Server.Profile.DevCoinsProfile)
 local DevFreshProfile = require(Server.Profile.DevFreshProfile)
 local DevLevelProfile = require(Server.Profile.DevLevelProfile)
 local DevMasteryProfile = require(Server.Profile.DevMasteryProfile)
+local DevPassProfile = require(Server.Profile.DevPassProfile)
+local DevPassWindow = require(Server.Platform.DevPassWindow)
 local DevRankedProfile = require(Server.Profile.DevRankedProfile)
 local DevTestProfile = require(Server.Profile.DevTestProfile)
 local DevTutorialProfile = require(Server.Profile.DevTutorialProfile)
@@ -51,6 +60,8 @@ export type Command =
 	| { kind: "rankedReady" }
 	| { kind: "tutorial", action: DevTutorialProfile.Action }
 	| { kind: "mastery", action: DevMasteryProfile.Action }
+	| { kind: "passWindow", action: DevPassWindow.Action }
+	| { kind: "pass", action: DevPassProfile.Action }
 	| { kind: "intent", intent: string }
 	| { kind: "help", problem: ("none" | "empty" | "unknown" | "malformed")? }
 
@@ -100,6 +111,8 @@ DevCommands.HELP = "SPK commands: /spk status, /spk test-level2, /spk test-level
 	.. "/spk test-level4, /spk test-level5, /spk test-fresh, /spk short,/spk tutorial-status, "
 	.. "/spk tutorial-reset, /spk tutorial-complete, /spk test-mastery, "
 	.. "/spk test-mastery-near, /spk test-mastery-reset, /spk test-vampire, /spk test-vampire-premium, "
+	.. "/spk test-pass, /spk test-pass-off, /spk test-pass-xp, /spk test-pass-xp-max, "
+	.. "/spk test-pass-premium, /spk test-pass-reset, "
 	.. "/spk test-launch-monsters, /spk test-ranked-ready, /spk test-coins <n>, /spk help"
 DevCommands.SHORT_SECONDS = 20 -- `/spk short`: the running Live phase ends this soon
 
@@ -155,6 +168,10 @@ function DevCommands.parse(text: string): Command
 		return { kind = "tutorial", action = DevTutorialProfile.COMMANDS[word] }
 	elseif DevMasteryProfile.COMMANDS[word] then
 		return { kind = "mastery", action = DevMasteryProfile.COMMANDS[word] }
+	elseif DevPassWindow.COMMANDS[word] then
+		return { kind = "passWindow", action = DevPassWindow.COMMANDS[word] }
+	elseif DevPassProfile.COMMANDS[word] then
+		return { kind = "pass", action = DevPassProfile.COMMANDS[word] }
 	elseif word == "help" then
 		return { kind = "help", problem = "none" }
 	elseif DevCommands.INTENTS[word] then

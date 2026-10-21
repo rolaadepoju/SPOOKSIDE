@@ -39,6 +39,10 @@ export type Environment = {
 	-- (inside the window, before sales close). Set by refreshPass.
 	passDef: PassCatalog.Definition?,
 	passSalesOpen: boolean?,
+	-- DEV ONLY QA window for the launch pass on THIS server (Platform/DevPassWindow, set only by
+	-- `/spk test-pass`, which refuses outside Studio and the private-dev environment). In memory,
+	-- never written anywhere; while set it wins over live config in refreshPass.
+	devPassWindow: PassCatalog.Window?,
 	campaigns: { PromoRewards.Campaign },
 	products: { [number]: PurchaseEntitlements.Product },
 	cosmetics: CosmeticCatalog.Catalog,
@@ -204,6 +208,19 @@ end
 -- pass runs in production; specs may install one directly).
 function PlatformServer.refreshPass(server: Server)
 	local settings = server.live.settings.battlePass
+	local override = server.env.devPassWindow
+	if override then
+		-- DEV QA window (Platform/DevPassWindow): wins over live config until it is closed, so a
+		-- config refresh never drops or half-keeps it. Premium prompts stay closed (the QA path
+		-- grants premium through /spk test-pass-premium, never a purchase).
+		local now = server.ctx.clock.now()
+		server.env.passDef = PassCatalog.MIDNIGHT_MAIL
+		server.env.currentPass = if PassCatalog.running(override, now)
+			then PassCatalog.build(PassCatalog.MIDNIGHT_MAIL)
+			else nil
+		server.env.passSalesOpen = false
+		return
+	end
 	local def = PassCatalog.get(settings.passId)
 	local window = PassCatalog.window(settings.startsAt, settings.endsAt)
 	if not def or not window then
