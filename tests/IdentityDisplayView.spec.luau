@@ -562,4 +562,30 @@ return {
 			end
 		end
 	end,
+
+	["every shipped bundle whole shot keeps every framed corner in view and above the bar"] = function()
+		for _, bundle in BundleCatalog.BUNDLES do
+			local pieces: { Piece } = {}
+			for _, id in bundle.items do
+				table.insert(pieces, pieceOf(id))
+			end
+			local layout = IdentityDisplayView.bundle(pieces, "Wren", nil)
+			for _, case in { { 1.6, 0.15 }, { 1.8, 0.12 }, { 1.2, 0.2 }, { 2.1, 0.15 } } do
+				local aspect, inset = case[1], case[2]
+				local shot = IdentityDisplayView.shot(layout, nil, aspect, inset)
+				local loX, hiX, loY, hiY = IdentityDisplayView.viewExtent(shot, layout, aspect)
+				local label = string.format("%s at %.1f / %.2f", bundle.id, aspect, inset)
+				Expect.truthy(loX ~= nil and hiX ~= nil and loY ~= nil and hiY ~= nil, label)
+				Expect.truthy(
+					(loX :: number) >= -1 and (hiX :: number) <= 1,
+					label .. ": inside the sides"
+				)
+				Expect.truthy((hiY :: number) <= 1, label .. ": below the top")
+				Expect.truthy(
+					(loY :: number) >= -1 + 2 * inset,
+					label .. ": the place cards clear the bar"
+				)
+			end
+		end
+	end,
 }

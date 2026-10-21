@@ -1026,6 +1026,78 @@ local function extent(p: Part): (number, number, number, number)
 	return p.u - hw, p.u + hw, p.v - hh, p.v + hh
 end
 
+-- How far inside the view's edges (and above the bar) every framed corner must land, in NDC.
+local SETTLE_PAD = 0.04
+local SETTLE_STEPS = 16
+
+-- The framed parts' corners on the view (NDC: x right, y up, -1..1) through `shot`'s camera, the
+-- same camera the client builds (Presentation/Shop/IdentityDisplay eye(): world = (-u, v, d), raised
+-- by the elevation, looking at the point). Returns the extremes; nil when a corner is behind it.
+local function viewExtent(
+	shot: Shot,
+	parts: { Part },
+	aspect: number
+): (number?, number?, number?, number?)
+	local lift = math.rad(shot.elevation)
+	local sn, cs = math.sin(lift), math.cos(lift)
+	local tanHalf = math.tan(math.rad(shot.fov / 2))
+	-- The camera, relative to the point looked at: up by sin and toward the viewer (-d) by cos.
+	local camV, camD = sn * shot.distance, -cs * shot.distance
+	local loX, hiX, loY, hiY = math.huge, -math.huge, math.huge, -math.huge
+	for _, p in parts do
+		local a, b, c, d = extent(p)
+		for _, corner in { { a, c }, { a, d }, { b, c }, { b, d } } do
+			local ru = corner[1] - shot.u
+			local rv = corner[2] - shot.v - camV
+			local rd = p.d - shot.d - camD
+			-- Camera space: right = +u, up = (0, cos, sin), forward = (0, -sin, cos).
+			local depth = -sn * rv + cs * rd
+			if depth <= IdentityDisplayView.NEAR then
+				return nil, nil, nil, nil
+			end
+			local x = ru / depth / (tanHalf * aspect)
+			local y = (cs * rv + sn * rd) / depth / tanHalf
+			loX, hiX = math.min(loX, x), math.max(hiX, x)
+			loY, hiY = math.min(loY, y), math.max(hiY, y)
+		end
+	end
+	return loX, hiX, loY, hiY
+end
+
+-- The flat (u, v) framing ignores depth: a part nearer the viewer than the average (a bundle's place
+-- cards at the stage's foot) draws lower and wider, under the bottom bar. Through the real camera,
+-- centre the framed corners in the view above the bar, and step back until they all fit.
+local function settle(shot: Shot, parts: { Part }, aspect: number, covered: number): Shot
+	local tanHalf = math.tan(math.rad(shot.fov / 2))
+	local floor = -1 + 2 * covered + SETTLE_PAD
+	local ceiling = 1 - SETTLE_PAD
+	local edge = 1 - SETTLE_PAD
+	local out = table.clone(shot)
+	for _ = 1, SETTLE_STEPS do
+		local loX, hiX, loY, hiY = viewExtent(out, parts, aspect)
+		if loX == nil or hiX == nil or loY == nil or hiY == nil then
+			out.distance = round(out.distance * 1.1)
+			continue
+		end
+		local fitsX = loX >= -edge and hiX <= edge
+		local fitsY = loY >= floor and hiY <= ceiling
+		if fitsX and fitsY then
+			break
+		end
+		if hiY - loY <= ceiling - floor and fitsX then
+			-- Tall enough room: move the point looked at so the corners sit centred above the bar.
+			local shift = ((loY + hiY) / 2 - (floor + ceiling) / 2) * tanHalf * out.distance
+			out.v = round(out.v + shift)
+			if math.abs(shift) < 0.01 then
+				out.distance = round(out.distance * 1.06)
+			end
+		else
+			out.distance = round(out.distance * 1.06)
+		end
+	end
+	return out
+end
+
 -- The shot that frames a part (by id), or every `frame` part when `partId` is nil. `aspect` is the
 -- viewport's width over height; `inset` (0..0.5) the fraction of its height a strip at the bottom
 -- covers (the bundle's previous / next bar): the picture is framed in the part above it.
@@ -1037,12 +1109,14 @@ function IdentityDisplayView.shot(
 ): Shot
 	local loU, hiU, loV, hiV = math.huge, -math.huge, math.huge, -math.huge
 	local depth, count = 0, 0
+	local framed: { Part } = {}
 	local function take(p: Part)
 		local a, b, c, d = extent(p)
 		loU, hiU = math.min(loU, a), math.max(hiU, b)
 		loV, hiV = math.min(loV, c), math.max(hiV, d)
 		depth += p.d
 		count += 1
+		table.insert(framed, p)
 	end
 	if partId then
 		for _, p in layout.parts do
@@ -1083,7 +1157,7 @@ function IdentityDisplayView.shot(
 	local byHeight = halfH / (tanHalf * (1 - covered) * fillH)
 	local byWidth = halfW / (tanHalf * math.max(aspect, 0.2) * fillW)
 	local distance = round(math.max(byHeight, byWidth, 1.5) * IdentityDisplayView.MARGIN + 0.6)
-	return {
+	local flat: Shot = {
 		u = (loU + hiU) / 2,
 		-- Looking a little below the picture lifts it into the part of the view above the bar.
 		v = (loV + hiV) / 2 - covered * distance * tanHalf,
@@ -1092,6 +1166,26 @@ function IdentityDisplayView.shot(
 		elevation = IdentityDisplayView.ELEVATION,
 		fov = IdentityDisplayView.FOV,
 	}
+	-- A lone item keeps its `fill` framing (it stands back on purpose); a whole arrangement settles.
+	if partId == nil and #framed > 1 then
+		return settle(flat, framed, math.max(aspect, 0.2), covered)
+	end
+	return flat
+end
+
+-- The framed parts' extremes on the view through `shot` (NDC), for the specs.
+function IdentityDisplayView.viewExtent(
+	shot: Shot,
+	layout: Layout,
+	aspect: number
+): (number?, number?, number?, number?)
+	local parts: { Part } = {}
+	for _, p in layout.parts do
+		if p.frame then
+			table.insert(parts, p)
+		end
+	end
+	return viewExtent(shot, parts, aspect)
 end
 
 -- Projection (the overlay's rectangles) -------------------------------------------------------------
