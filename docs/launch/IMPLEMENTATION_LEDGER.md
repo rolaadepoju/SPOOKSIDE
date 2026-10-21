@@ -28,7 +28,7 @@ Deployed PRIVATELY to all five DEV and all five production places as **`lc-2026-
 | Emote Wheel+ six slots in the Shop | IMPLEMENTED BUT UNVERIFIED (spec) | first empty slot including 5/6; equipped state reads all six |
 | Mastery reward proof | SPEC PASS (110 rewards) | `docs/launch/MASTERY_REWARD_PROOF.md`; runtime playback per surface NOT VERIFIED |
 | Battle Pass proof | SPEC PASS (real 30 tiers) | `docs/launch/PASS_REWARD_PROOF.md`; Pass Book with a running window NOT VERIFIED |
-| Wardrobe+ copy | FIXED (after the candidate) | no longer promises a monster switch; the Creator Hub pass description may still carry the old line (owner) |
+| Wardrobe+ copy | FIXED | no longer promises a monster switch; the Creator Hub pass descriptions (DEV 2038037064, production 2042696332) updated to the same copy on 2026-10-21, price 99 unchanged; all four pass descriptions now match `GamePassCatalog` |
 | Store preview analytics | FIXED (after the candidate) | pumpkin skins and ability VFX report allowlisted kinds |
 | Monster Trunk | PRODUCT DECISION NEEDED | with two finished Coin cosmetics per monster it stays honestly closed (and lists direct-buy items). Adding one item would allow exactly one open per monster at worse value than buying directly (skin 300-500, emote 200 vs 350 for a random pick); a worthwhile pool needs ~5+ items per monster (new animation packs), which is new content scope |
 | Badges 6-8 | BLOCKED (owner sign-in) | the free GMT window is open, but Creator Hub needs a Roblox sign-in in the built-in browser and a file picker for the art (`art/launch/badges/*_512.png`) |
