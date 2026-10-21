@@ -56,6 +56,11 @@
         "HttpEnabled": true
       }
     },
+    "Lighting": {
+      "$properties": {
+        "Technology": "ShadowMap"
+      }
+    },
     "StarterPlayer": {
       "$properties": {
         "EnableMouseLockOption": false
