@@ -57,4 +57,21 @@ return {
 		Expect.truthy(seen.pumpkinSkin, "pumpkin skins are in the catalog")
 		Expect.equal(UxReport.previewValue("pumpkin_skin_tallow"), "pumpkin")
 	end,
+
+	["crate views and Monster Trunk picks are counted with allowlisted values only"] = function()
+		local hub = Fakes.platform({ role = "Hub" })
+		hub.join(1)
+		for _, crateType in { "curio", "monster", "parcel" } do
+			Expect.truthy(
+				hub.request(1, "ux.report", { event = "crate_view", value = crateType }).ok
+			)
+		end
+		Expect.truthy(hub.request(1, "ux.report", { event = "crate_pick", value = "werewolf" }).ok)
+		Expect.equal(hub.ctx.analytics.count("crate_view"), 3)
+		Expect.equal(hub.ctx.analytics.count("crate_pick"), 1)
+		-- never an arbitrary id
+		Expect.falsy(hub.request(1, "ux.report", { event = "crate_view", value = "wardrobe_x" }).ok)
+		Expect.falsy(hub.request(1, "ux.report", { event = "crate_pick", value = "pumpkin" }).ok)
+		Expect.equal(hub.ctx.analytics.count("crate_pick"), 1)
+	end,
 }

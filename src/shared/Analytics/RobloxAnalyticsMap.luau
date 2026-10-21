@@ -79,6 +79,8 @@ local CUSTOM: { [string]: { fields: { string }?, value: string? } } = {
 	store_visit = { fields = { "kind" } },
 	store_preview = { fields = { "kind" } },
 	pass_view = { fields = { "kind" } },
+	crate_view = { fields = { "kind" } },
+	crate_pick = { fields = { "kind" } },
 	gamepass_view = { fields = { "kind" } },
 	gamepass_prompt = { fields = { "kind" } },
 	gamepass_owned = { fields = { "kind" } },

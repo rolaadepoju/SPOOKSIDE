@@ -10,6 +10,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ErrorCodes = require(ReplicatedStorage.Shared.Platform.ErrorCodes)
 local GamePassCatalog = require(ReplicatedStorage.Shared.Catalog.GamePassCatalog)
+local LaunchCatalog = require(ReplicatedStorage.Shared.Catalog.LaunchCatalog)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
 
 type Server = PlatformServer.Server
@@ -48,6 +49,9 @@ UxReportHandlers.EVENTS = table.freeze({
 	pass_view = table.freeze({ "book", "premium" }),
 	-- Game Passes: the pass id only (Catalog/GamePassCatalog). Telemetry; ownership is the
 	-- server's own fact (`gamepass_owned`, Platform/GamePassService).
+	-- The crate counter: which crate of the lineup was looked at, and the Monster Trunk's monster.
+	crate_view = table.freeze({ "curio", "monster", "parcel", "seasonal" }),
+	crate_pick = table.freeze(LaunchCatalog.monsterIds()),
 	gamepass_view = table.freeze(GamePassCatalog.ids()),
 	gamepass_prompt = table.freeze(GamePassCatalog.ids()),
 })

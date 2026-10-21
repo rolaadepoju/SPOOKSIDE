@@ -1678,6 +1678,9 @@ function ShopV2.open(
 			return
 		end
 		report("store_preview", UxReport.previewValue(id))
+		if ShopSceneView.crateOn(view, st) then
+			report("crate_view", id) -- a crate of the lineup (the server allowlists the type)
+		end
 		st = next
 		AudioPlayer.play("UI_Press_Secondary")
 		render()
@@ -1693,6 +1696,7 @@ function ShopV2.open(
 		if next == st then
 			return
 		end
+		report("crate_pick", id)
 		st = next
 		AudioPlayer.play("UI_Press_Secondary")
 		render()
