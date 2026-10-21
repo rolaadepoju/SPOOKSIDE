@@ -237,8 +237,9 @@ function MasteryStage.new(o: Options): Stage
 			size = linePx,
 			color = Theme.text.onNightSecondary,
 			align = Enum.TextXAlignment.Right,
-			-- Two lines: the XP to the next candle and what that candle grants.
-			box = UDim2.new(1, 0, 0, math.ceil(linePx * 1.35) * 2),
+			-- Up to three lines: the XP to the next candle and what it grants (candle X grants two
+			-- pieces, "Ghost Night-Gold + Ghost MASTERED Pose").
+			box = UDim2.new(1, 0, 0, math.ceil(linePx * 1.35) * 3),
 			position = UDim2.fromOffset(0, tubeY + math.max(8, px(7)) + 4),
 			wrap = true,
 			name = "NextCandle",
