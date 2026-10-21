@@ -226,15 +226,20 @@ return {
 	end,
 
 	["Monster Trunk: with a pool at the minimum it opens for the chosen monster and the request names it"] = function()
-		local view = shopOf(catalogOf(profileOf(1000, false), nil, FINISHED))
+		local profile = profileOf(1000, false)
+		-- the Werewolf's three Collection clips owned: its trunk is down to two (skin, emote)
+		for _, id in { "werewolf_idle_coin", "werewolf_ready_coin", "werewolf_pose_coin" } do
+			profile.Inventory.Cosmetics[id] = true
+		end
+		local view = shopOf(catalogOf(profile, nil, FINISHED))
 		local st = pick(view, "monster")
-		-- the first usable monster is preselected (the Witch: three items)
+		-- the first usable monster is preselected (the Witch: six items)
 		Expect.equal(ShopSceneView.crateMonster(view, st), "witch")
 		local crate = ShopSceneView.crateView(view, st)
 		Expect.truthy(crate.canOpen)
 		Expect.equal(crate.monsterId, "witch")
 		Expect.equal(crate.monsterName, "Witch")
-		Expect.equal(crate.pool, 3)
+		Expect.equal(crate.pool, 6)
 		Expect.equal(crate.price, 350)
 		local slip = ShopSceneView.slip(view, st, nil) :: ShopSceneView.Slip
 		Expect.truthy(string.find(slip.line, "For Witch", 1, true))

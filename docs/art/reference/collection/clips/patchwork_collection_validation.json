@@ -1,0 +1,104 @@
+{
+ "new": {
+  "SS_Patchwork_Collection_Pose": {
+   "frames": 61,
+   "seconds": 2.0,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0002,
+   "edge_stretch_p99.5": 1.121,
+   "edge_stretch_max": 1.415,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Patchwork_Collection_Ready": {
+   "frames": 55,
+   "seconds": 1.8,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0889,
+   "edge_stretch_p99.5": 1.239,
+   "edge_stretch_max": 1.572,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Patchwork_Collection_SocialIdle": {
+   "frames": 107,
+   "seconds": 3.533,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0576,
+   "edge_stretch_p99.5": 1.166,
+   "edge_stretch_max": 1.639,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  }
+ },
+ "baseline_existing_clips": {
+  "SS_Patchwork_Idle": {
+   "frames": 81,
+   "seconds": 2.667,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0656,
+   "edge_stretch_p99.5": 1.111,
+   "edge_stretch_max": 1.377,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Patchwork_Mastery": {
+   "frames": 79,
+   "seconds": 2.6,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0043,
+   "edge_stretch_p99.5": 1.143,
+   "edge_stretch_max": 1.434,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Patchwork_Ready": {
+   "frames": 39,
+   "seconds": 1.267,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.3847,
+   "edge_stretch_p99.5": 1.207,
+   "edge_stretch_max": 1.548,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Patchwork_Select": {
+   "frames": 171,
+   "seconds": 5.667,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.1,
+   "edge_stretch_p99.5": 1.178,
+   "edge_stretch_max": 1.529,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  }
+ }
+}

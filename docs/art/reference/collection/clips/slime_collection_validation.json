@@ -1,0 +1,118 @@
+{
+ "new": {
+  "SS_Slime_Collection_Pose": {
+   "frames": 61,
+   "seconds": 2.0,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.0,
+   "edge_stretch_p99.5": 4.889,
+   "edge_stretch_max": 9.607,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Slime_Collection_Ready": {
+   "frames": 55,
+   "seconds": 1.8,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.0,
+   "edge_stretch_p99.5": 4.265,
+   "edge_stretch_max": 8.728,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Slime_Collection_SocialIdle": {
+   "frames": 111,
+   "seconds": 3.667,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.1,
+   "edge_stretch_p99.5": 3.358,
+   "edge_stretch_max": 9.192,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  }
+ },
+ "baseline_existing_clips": {
+  "SS_Slime_Idle": {
+   "frames": 73,
+   "seconds": 2.4,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.0,
+   "edge_stretch_p99.5": 1.31,
+   "edge_stretch_max": 2.3,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Slime_Mastery": {
+   "frames": 79,
+   "seconds": 2.6,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.0,
+   "edge_stretch_p99.5": 5.802,
+   "edge_stretch_max": 13.635,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Slime_Ready": {
+   "frames": 41,
+   "seconds": 1.333,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.0,
+   "edge_stretch_p99.5": 5.285,
+   "edge_stretch_max": 12.675,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Slime_Select": {
+   "frames": 121,
+   "seconds": 4.0,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.0,
+   "edge_stretch_p99.5": 3.703,
+   "edge_stretch_max": 5.767,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Slime_TopKeepers": {
+   "frames": 61,
+   "seconds": 2.0,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.0,
+   "edge_stretch_p99.5": 3.23,
+   "edge_stretch_max": 6.194,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  }
+ }
+}

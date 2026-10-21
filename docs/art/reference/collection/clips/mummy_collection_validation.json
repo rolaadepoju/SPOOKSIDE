@@ -1,0 +1,90 @@
+{
+ "new": {
+  "SS_Mummy_Collection_Pose": {
+   "frames": 61,
+   "seconds": 2.0,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.0,
+   "edge_stretch_p99.5": 1.213,
+   "edge_stretch_max": 1.611,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Mummy_Collection_Ready": {
+   "frames": 55,
+   "seconds": 1.8,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.007,
+   "edge_stretch_p99.5": 1.215,
+   "edge_stretch_max": 1.476,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Mummy_Collection_SocialIdle": {
+   "frames": 117,
+   "seconds": 3.867,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0161,
+   "edge_stretch_p99.5": 1.234,
+   "edge_stretch_max": 1.632,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  }
+ },
+ "baseline_existing_clips": {
+  "SS_Mummy_Idle": {
+   "frames": 73,
+   "seconds": 2.4,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0,
+   "edge_stretch_p99.5": 1.086,
+   "edge_stretch_max": 1.28,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Mummy_Ready": {
+   "frames": 41,
+   "seconds": 1.333,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0811,
+   "edge_stretch_p99.5": 1.286,
+   "edge_stretch_max": 1.582,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Mummy_Select": {
+   "frames": 121,
+   "seconds": 4.0,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0028,
+   "edge_stretch_p99.5": 1.193,
+   "edge_stretch_max": 1.701,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  }
+ }
+}

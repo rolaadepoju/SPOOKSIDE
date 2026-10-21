@@ -1,0 +1,889 @@
+{
+	"schema": "spookside-collection-clips-upload-v1",
+	"generatedBy": "tools/roblox/build-collection-clips-manifest.mjs",
+	"howTo": "Studio: insert the .rbxmx (a KeyframeSequence), right-click it > Save to Roblox as an Animation under RolaWorks, then record the id in assetId. Registering the id in Catalog/CollectionArt makes the item FINAL (sold and in the crates); nothing is registered or uploaded by this file.",
+	"count": 30,
+	"clips": [
+		{
+			"monster": "werewolf",
+			"context": "SocialIdle",
+			"clip": "SS_Werewolf_Collection_SocialIdle",
+			"itemId": "werewolf_idle_coin",
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/werewolf/SS_Werewolf_Collection_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "werewolf_idle_coin",
+				"monster": "werewolf",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 108,
+			"seconds": 3.6,
+			"priority": "Idle",
+			"markers": [
+				"Rub@12",
+				"Blow@42",
+				"Moon@64",
+				"Shiver@88"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "werewolf",
+			"context": "Ready",
+			"clip": "SS_Werewolf_Collection_Ready",
+			"itemId": "werewolf_ready_coin",
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/werewolf/SS_Werewolf_Collection_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "werewolf_ready_coin",
+				"monster": "werewolf",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 54,
+			"seconds": 1.8,
+			"priority": "Action2",
+			"markers": [
+				"SniffLeft@9",
+				"SniffRight@22",
+				"Lock@37",
+				"Spring@44"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "werewolf",
+			"context": "ResultPose",
+			"clip": "SS_Werewolf_Collection_Pose",
+			"itemId": "werewolf_pose_coin",
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/werewolf/SS_Werewolf_Collection_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/werewolf/anim/export/SS_Werewolf_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "werewolf_pose_coin",
+				"monster": "werewolf",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Hold@0",
+				"Breathe@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "witch",
+			"context": "SocialIdle",
+			"clip": "SS_Witch_Collection_SocialIdle",
+			"itemId": "witch_idle_coin",
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/witch/SS_Witch_Collection_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "witch_idle_coin",
+				"monster": "witch",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 108,
+			"seconds": 3.6,
+			"priority": "Idle",
+			"markers": [
+				"Stir@0",
+				"Sniff@70",
+				"Nod@90"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "witch",
+			"context": "Ready",
+			"clip": "SS_Witch_Collection_Ready",
+			"itemId": "witch_ready_coin",
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/witch/SS_Witch_Collection_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "witch_ready_coin",
+				"monster": "witch",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"SleeveRight@8",
+				"SleeveLeft@21",
+				"BrimTug@36",
+				"Stance@52"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "witch",
+			"context": "ResultPose",
+			"clip": "SS_Witch_Collection_Pose",
+			"itemId": "witch_pose_coin",
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/witch/SS_Witch_Collection_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/witch/anim/export/SS_Witch_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "witch_pose_coin",
+				"monster": "witch",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Curtsy@0",
+				"Breathe@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "ghost",
+			"context": "SocialIdle",
+			"clip": "SS_Ghost_Collection_SocialIdle",
+			"itemId": "ghost_idle_coin",
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/ghost/SS_Ghost_Collection_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "ghost_idle_coin",
+				"monster": "ghost",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 108,
+			"seconds": 3.6,
+			"priority": "Idle",
+			"markers": [
+				"Rise@12",
+				"Boo@28",
+				"Giggle@46",
+				"Drift@88"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "ghost",
+			"context": "Ready",
+			"clip": "SS_Ghost_Collection_Ready",
+			"itemId": "ghost_ready_coin",
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/ghost/SS_Ghost_Collection_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "ghost_ready_coin",
+				"monster": "ghost",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 54,
+			"seconds": 1.8,
+			"priority": "Action2",
+			"markers": [
+				"Hide@12",
+				"Peek@27",
+				"Pop@42"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "ghost",
+			"context": "ResultPose",
+			"clip": "SS_Ghost_Collection_Pose",
+			"itemId": "ghost_pose_coin",
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/ghost/SS_Ghost_Collection_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/ghost/anim/export/SS_Ghost_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "ghost_pose_coin",
+				"monster": "ghost",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Lounge@0",
+				"Drift@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "skeleton",
+			"context": "SocialIdle",
+			"clip": "SS_Skeleton_Collection_SocialIdle",
+			"itemId": "skeleton_idle_coin",
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Collection_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "skeleton_idle_coin",
+				"monster": "skeleton",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 108,
+			"seconds": 3.6,
+			"priority": "Idle",
+			"markers": [
+				"Wobble@8",
+				"Grab@34",
+				"Twist@44",
+				"Clack@65",
+				"Heave@88"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "skeleton",
+			"context": "Ready",
+			"clip": "SS_Skeleton_Collection_Ready",
+			"itemId": "skeleton_ready_coin",
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Collection_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "skeleton_ready_coin",
+				"monster": "skeleton",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Push@6",
+				"Hold@14",
+				"Shake@18",
+				"NeckRoll@34",
+				"Spring@52"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "skeleton",
+			"context": "ResultPose",
+			"clip": "SS_Skeleton_Collection_Pose",
+			"itemId": "skeleton_pose_coin",
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/skeleton/SS_Skeleton_Collection_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/skeleton/anim/export/SS_Skeleton_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "skeleton_pose_coin",
+				"monster": "skeleton",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Flex@0",
+				"Heave@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "vampire",
+			"context": "SocialIdle",
+			"clip": "SS_Vampire_Collection_SocialIdle",
+			"itemId": "vampire_idle_coin",
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/vampire/SS_Vampire_Collection_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/vampire/anim/export/SS_Vampire_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "vampire_idle_coin",
+				"monster": "vampire",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 114,
+			"seconds": 3.8,
+			"priority": "Idle",
+			"markers": [
+				"Inhale@14",
+				"Yawn@30",
+				"Blink@72",
+				"Collar@86"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "vampire",
+			"context": "Ready",
+			"clip": "SS_Vampire_Collection_Ready",
+			"itemId": "vampire_ready_coin",
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/vampire/SS_Vampire_Collection_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/vampire/anim/export/SS_Vampire_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "vampire_ready_coin",
+				"monster": "vampire",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"TugRight@13",
+				"TugLeft@26",
+				"CollarFlick@41",
+				"Poise@51"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "vampire",
+			"context": "ResultPose",
+			"clip": "SS_Vampire_Collection_Pose",
+			"itemId": "vampire_pose_coin",
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/vampire/SS_Vampire_Collection_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/vampire/anim/export/SS_Vampire_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "vampire_pose_coin",
+				"monster": "vampire",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Brood@0",
+				"EarTwitch@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "mummy",
+			"context": "SocialIdle",
+			"clip": "SS_Mummy_Collection_SocialIdle",
+			"itemId": "mummy_idle_coin",
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/mummy/SS_Mummy_Collection_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/mummy/anim/export/SS_Mummy_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "mummy_idle_coin",
+				"monster": "mummy",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 116,
+			"seconds": 3.87,
+			"priority": "Idle",
+			"markers": [
+				"Notice@16",
+				"Tug@40",
+				"Startle@46",
+				"Tuck@60",
+				"Glance@84"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "mummy",
+			"context": "Ready",
+			"clip": "SS_Mummy_Collection_Ready",
+			"itemId": "mummy_ready_coin",
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/mummy/SS_Mummy_Collection_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/mummy/anim/export/SS_Mummy_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "mummy_ready_coin",
+				"monster": "mummy",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 54,
+			"seconds": 1.8,
+			"priority": "Action2",
+			"markers": [
+				"TugL@8",
+				"TugR@18",
+				"Spring@40"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "mummy",
+			"context": "ResultPose",
+			"clip": "SS_Mummy_Collection_Pose",
+			"itemId": "mummy_pose_coin",
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/mummy/SS_Mummy_Collection_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/mummy/anim/export/SS_Mummy_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "mummy_pose_coin",
+				"monster": "mummy",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Hold@0",
+				"Breathe@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "patchwork",
+			"context": "SocialIdle",
+			"clip": "SS_Patchwork_Collection_SocialIdle",
+			"itemId": "patchwork_idle_coin",
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/patchwork/SS_Patchwork_Collection_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/patchwork/anim/export/SS_Patchwork_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "patchwork_idle_coin",
+				"monster": "patchwork",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 106,
+			"seconds": 3.53,
+			"priority": "Idle",
+			"markers": [
+				"Inspect@16",
+				"Poke@34",
+				"Poke@42",
+				"Pat@63",
+				"Pat@73",
+				"Sigh@86"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "patchwork",
+			"context": "Ready",
+			"clip": "SS_Patchwork_Collection_Ready",
+			"itemId": "patchwork_ready_coin",
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/patchwork/SS_Patchwork_Collection_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/patchwork/anim/export/SS_Patchwork_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "patchwork_ready_coin",
+				"monster": "patchwork",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 54,
+			"seconds": 1.8,
+			"priority": "Action2",
+			"markers": [
+				"WindUp@7",
+				"Overhead@20",
+				"Plant@31"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "patchwork",
+			"context": "ResultPose",
+			"clip": "SS_Patchwork_Collection_Pose",
+			"itemId": "patchwork_pose_coin",
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/patchwork/SS_Patchwork_Collection_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/patchwork/anim/export/SS_Patchwork_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "patchwork_pose_coin",
+				"monster": "patchwork",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Hold@0",
+				"Breathe@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "scarecrow",
+			"context": "SocialIdle",
+			"clip": "SS_Scarecrow_Collection_SocialIdle",
+			"itemId": "scarecrow_idle_coin",
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/scarecrow/SS_Scarecrow_Collection_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/scarecrow/anim/export/SS_Scarecrow_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "scarecrow_idle_coin",
+				"monster": "scarecrow",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 116,
+			"seconds": 3.87,
+			"priority": "Idle",
+			"markers": [
+				"ScratchSide@12",
+				"ScratchHead@50",
+				"CrowHop@80",
+				"Peck@88",
+				"Shrug@106"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "scarecrow",
+			"context": "Ready",
+			"clip": "SS_Scarecrow_Collection_Ready",
+			"itemId": "scarecrow_ready_coin",
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/scarecrow/SS_Scarecrow_Collection_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/scarecrow/anim/export/SS_Scarecrow_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "scarecrow_ready_coin",
+				"monster": "scarecrow",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 54,
+			"seconds": 1.8,
+			"priority": "Action2",
+			"markers": [
+				"Cross@7",
+				"Drop@28"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "scarecrow",
+			"context": "ResultPose",
+			"clip": "SS_Scarecrow_Collection_Pose",
+			"itemId": "scarecrow_pose_coin",
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/scarecrow/SS_Scarecrow_Collection_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/scarecrow/anim/export/SS_Scarecrow_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "scarecrow_pose_coin",
+				"monster": "scarecrow",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Hold@0",
+				"Breathe@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "gargoyle",
+			"context": "SocialIdle",
+			"clip": "SS_Gargoyle_Collection_SocialIdle",
+			"itemId": "gargoyle_idle_coin",
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/gargoyle/SS_Gargoyle_Collection_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/gargoyle/anim/export/SS_Gargoyle_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "gargoyle_idle_coin",
+				"monster": "gargoyle",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 108,
+			"seconds": 3.6,
+			"priority": "Idle",
+			"markers": [
+				"PigeonLands@20",
+				"Flinch@28",
+				"Swat@42",
+				"Glare@54",
+				"WingTwitch@62",
+				"Settle@94"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "gargoyle",
+			"context": "Ready",
+			"clip": "SS_Gargoyle_Collection_Ready",
+			"itemId": "gargoyle_ready_coin",
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/gargoyle/SS_Gargoyle_Collection_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/gargoyle/anim/export/SS_Gargoyle_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "gargoyle_ready_coin",
+				"monster": "gargoyle",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 54,
+			"seconds": 1.8,
+			"priority": "Action2",
+			"markers": [
+				"KnucklesDown@10",
+				"Growl@20",
+				"Growl@36"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "gargoyle",
+			"context": "ResultPose",
+			"clip": "SS_Gargoyle_Collection_Pose",
+			"itemId": "gargoyle_pose_coin",
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/gargoyle/SS_Gargoyle_Collection_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/gargoyle/anim/export/SS_Gargoyle_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "gargoyle_pose_coin",
+				"monster": "gargoyle",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Hold@0",
+				"Breathe@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "slime",
+			"context": "SocialIdle",
+			"clip": "SS_Slime_Collection_SocialIdle",
+			"itemId": "slime_idle_coin",
+			"kind": "socialIdle",
+			"file": "assets/skins_draft/anims/slime/SS_Slime_Collection_SocialIdle.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/slime/anim/export/SS_Slime_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "slime_idle_coin",
+				"monster": "slime",
+				"role": "SocialIdle"
+			},
+			"loop": true,
+			"keyframes": 110,
+			"seconds": 3.67,
+			"priority": "Idle",
+			"markers": [
+				"Sag@14",
+				"Snore@42",
+				"Snore@58",
+				"Startle@82",
+				"Wobble@96"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "slime",
+			"context": "Ready",
+			"clip": "SS_Slime_Collection_Ready",
+			"itemId": "slime_ready_coin",
+			"kind": "readyAnim",
+			"file": "assets/skins_draft/anims/slime/SS_Slime_Collection_Ready.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/slime/anim/export/SS_Slime_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "slime_ready_coin",
+				"monster": "slime",
+				"role": "Ready"
+			},
+			"loop": true,
+			"keyframes": 54,
+			"seconds": 1.8,
+			"priority": "Action2",
+			"markers": [
+				"Stretch@9",
+				"LeanLeft@20",
+				"LeanRight@32"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		},
+		{
+			"monster": "slime",
+			"context": "ResultPose",
+			"clip": "SS_Slime_Collection_Pose",
+			"itemId": "slime_pose_coin",
+			"kind": "resultPose",
+			"file": "assets/skins_draft/anims/slime/SS_Slime_Collection_Pose.rbxmx",
+			"fileExists": true,
+			"sourceJson": "art/blender/monsters/slime/anim/export/SS_Slime_Collection_Clips.json",
+			"registryKey": {
+				"table": "CollectionArt.CLIPS",
+				"itemId": "slime_pose_coin",
+				"monster": "slime",
+				"role": "Pose"
+			},
+			"loop": true,
+			"keyframes": 60,
+			"seconds": 2,
+			"priority": "Action2",
+			"markers": [
+				"Hold@0",
+				"Wobble@20"
+			],
+			"uploadCreator": "RolaWorks (group 446344096)",
+			"assetTypeId": 24,
+			"assetId": null,
+			"status": "PENDING_OWNER_UPLOAD"
+		}
+	]
+}

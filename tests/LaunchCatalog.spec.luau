@@ -84,7 +84,7 @@ return {
 		end
 	end,
 
-	["each monster has two Coin cosmetics and one premium Robux concept with productId 0"] = function()
+	["each monster has five Coin cosmetics and one premium Robux concept with productId 0"] = function()
 		for _, monster in LaunchCatalog.DEFAULT.monsters do
 			local coin, premium = 0, 0
 			for _, item in LaunchCatalog.itemsFor(LaunchCatalog.DEFAULT, monster.id) do
@@ -98,7 +98,8 @@ return {
 					Expect.equal((item.robux :: any).productId, 0)
 				end
 			end
-			Expect.equal(coin, 2, monster.id)
+			-- skin, personality emote and the three Monster Collection clips (idle, READY, result pose)
+			Expect.equal(coin, 5, monster.id)
 			Expect.equal(premium, 1, monster.id)
 		end
 		Expect.truthy(LaunchCatalog.get(LaunchCatalog.DEFAULT, "title_gravedigger"))

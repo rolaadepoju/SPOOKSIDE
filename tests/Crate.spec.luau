@@ -71,6 +71,9 @@ local FOUR = { "werewolf", "witch", "ghost", "skeleton" }
 local CURIO: Crate.Selection = { crateType = "curio" }
 local PARCEL: Crate.Selection = { crateType = "parcel" }
 
+-- The Werewolf's three Monster Collection clips: owning them leaves its trunk two items (skin, emote), under the minimum.
+local WEREWOLF_COLLECTION = { "werewolf_idle_coin", "werewolf_ready_coin", "werewolf_pose_coin" }
+
 local function monsterTrunk(monsterId: string): Crate.Selection
 	return { crateType = "monster", monsterId = monsterId }
 end
@@ -207,9 +210,10 @@ return {
 				)
 			end
 		end
-		-- 4 monsters x 2 Coin cosmetics + 8 titles + 4 badges + the MOONLIT FORMAL pieces that fit
-		-- an owned monster in a curio kind (the Witch skin and the Skeleton pose).
-		Expect.equal(#unowned, 4 * 2 + 8 + 4 + 2)
+		-- 4 monsters x 5 Coin cosmetics (skin, emote, social idle, READY, result pose) + 8 titles + 4
+		-- badges + the MOONLIT FORMAL pieces that fit an owned monster in a curio kind (the Witch skin
+		-- and the Skeleton pose).
+		Expect.equal(#unowned, 4 * 5 + 8 + 4 + 2)
 		local listed = ids(unowned)
 		Expect.falsy(
 			table.find(listed, "vampire_emote_coin"),
@@ -238,9 +242,10 @@ return {
 				Expect.equal(item.monsterId, monsterId, item.id .. " is not made for " .. monsterId)
 			end
 		end
-		Expect.equal(#Crate.pools(f, CATALOG, monsterTrunk("witch")), 3) -- skin, emote, MOONLIT skin
-		Expect.equal(#Crate.pools(f, CATALOG, monsterTrunk("skeleton")), 3) -- skin, emote, MOONLIT pose
-		Expect.equal(#Crate.pools(f, CATALOG, monsterTrunk("werewolf")), 2)
+		-- skin, emote, social idle, READY, result pose (+ the MOONLIT piece for the Witch and the Skeleton)
+		Expect.equal(#Crate.pools(f, CATALOG, monsterTrunk("witch")), 6)
+		Expect.equal(#Crate.pools(f, CATALOG, monsterTrunk("skeleton")), 6)
+		Expect.equal(#Crate.pools(f, CATALOG, monsterTrunk("werewolf")), 5)
 		-- A monster the player does not own: nothing can come out, whatever the catalog holds.
 		Expect.equal(#Crate.pools(f, CATALOG, monsterTrunk("vampire")), 0)
 		Expect.equal(
@@ -284,22 +289,46 @@ return {
 	end,
 
 	["Monster Trunk: disabled below the minimum pool, with the reason; enabled at the minimum"] = function()
-		local f = facts(FOUR)
-		local werewolf = Crate.availability(f, CATALOG, monsterTrunk("werewolf"))
-		Expect.falsy(werewolf.available)
-		Expect.equal(werewolf.reason, "POOL_TOO_SMALL")
-		Expect.equal(werewolf.pool, 2)
+		-- The Werewolf's full collection (5) opens; every owned piece shrinks the pool; at 3 unowned it
+		-- still opens, at 2 or 1 it is too small, at 0 there is nothing to roll.
+		local ladder = {
+			{ owned = {}, pool = 5, open = true },
+			{ owned = { "werewolf_skin_alt" }, pool = 4, open = true },
+			{ owned = { "werewolf_skin_alt", "werewolf_emote_coin" }, pool = 3, open = true },
+			{ owned = WEREWOLF_COLLECTION, pool = 2, open = false },
+			{
+				owned = {
+					"werewolf_skin_alt",
+					"werewolf_emote_coin",
+					"werewolf_idle_coin",
+					"werewolf_ready_coin",
+				},
+				pool = 1,
+				open = false,
+			},
+		}
+		for _, step in ladder do
+			local state =
+				Crate.availability(facts(FOUR, step.owned), CATALOG, monsterTrunk("werewolf"))
+			Expect.equal(state.available == true, step.open, tostring(step.pool))
+			Expect.equal(state.pool, step.pool)
+			if not step.open then
+				Expect.equal(state.reason, "POOL_TOO_SMALL", tostring(step.pool))
+			end
+		end
+		local f = facts(FOUR, WEREWOLF_COLLECTION)
 		local witch = Crate.availability(f, CATALOG, monsterTrunk("witch"))
 		Expect.truthy(witch.available)
-		Expect.equal(witch.pool, 3)
-		-- Owning one of the witch's three drops it under the minimum.
-		local fewer = facts(FOUR, { "witch_skin_alt" })
-		local after = Crate.availability(fewer, CATALOG, monsterTrunk("witch"))
-		Expect.falsy(after.available)
-		Expect.equal(after.reason, "POOL_TOO_SMALL")
-		Expect.equal(after.pool, 2)
+		Expect.equal(witch.pool, 6)
 		-- Everything owned: the plain reason.
-		local all = facts(FOUR, { "witch_skin_alt", "witch_emote_coin", "moonlit_witch_skin" })
+		local all = facts(FOUR, {
+			"witch_skin_alt",
+			"witch_emote_coin",
+			"moonlit_witch_skin",
+			"witch_idle_coin",
+			"witch_ready_coin",
+			"witch_pose_coin",
+		})
 		Expect.equal(
 			Crate.availability(all, CATALOG, monsterTrunk("witch")).reason,
 			"NOTHING_TO_ROLL"
@@ -630,6 +659,9 @@ return {
 
 	["LaunchStore.openCrate refuses an unknown crate, a retired one, the unsold Seasonal Parcel, a missing or unowned monster"] = function()
 		local p = profile(1000)
+		for _, id in WEREWOLF_COLLECTION do
+			p.Inventory.Cosmetics[id] = true -- the Werewolf's trunk: two left, under the minimum
+		end
 		local function refuse(selection: Crate.Selection, reason: string, label: string)
 			local result =
 				LaunchStore.openCrate(p, CATALOG, "r-" .. label, scripted({ 1 }), 1, nil, selection)
@@ -799,6 +831,9 @@ return {
 
 	["the server validates the crate type and the monster: nothing is charged for a bad request"] = function()
 		local hub, p = platform(1000)
+		for _, id in WEREWOLF_COLLECTION do
+			p.Inventory.Cosmetics[id] = true -- the Werewolf's trunk: two left, under the minimum
+		end
 		local function snapshot(): string
 			return crateOdds(hub, "curio") :: string
 		end
@@ -882,9 +917,13 @@ return {
 		Expect.equal(p.Wallet.Coins, 2000, "nothing charged by any mismatch")
 		Expect.equal(p.Store.Crate.Opened, 0)
 		-- the matching slips open
-		Expect.truthy(try("c6", curioSlip, "curio").ok)
-		Expect.truthy(try("c7", parcelSlip, "parcel").ok)
-		Expect.truthy(try("c8", witchSlip, "monster", "witch").ok)
+		local c6 = try("c6", curioSlip, "curio")
+		Expect.truthy(c6.ok, tostring(c6.code))
+		-- each open can change the other pools (a Curio roll may be a Witch piece): re-read, as the shop does
+		local c7 = try("c7", crateOdds(hub, "parcel") :: string, "parcel")
+		Expect.truthy(c7.ok, tostring(c7.code))
+		local c8 = try("c8", crateOdds(hub, "monster", "witch") :: string, "monster", "witch")
+		Expect.truthy(c8.ok, tostring(c8.code))
 		Expect.equal(p.Wallet.Coins, 2000 - 300 - 200 - 350)
 	end,
 

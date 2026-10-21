@@ -1,0 +1,105 @@
+{
+ "new": {
+  "SS_Werewolf_Collection_Pose": {
+   "frames": 61,
+   "seconds": 2.0,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0,
+   "edge_stretch_p99.5": 1.775,
+   "edge_stretch_max": 4.444,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Werewolf_Collection_Ready": {
+   "frames": 55,
+   "seconds": 1.8,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0818,
+   "edge_stretch_p99.5": 1.945,
+   "edge_stretch_max": 4.418,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Werewolf_Collection_SocialIdle": {
+   "frames": 109,
+   "seconds": 3.6,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.0,
+   "edge_stretch_p99.5": 1.888,
+   "edge_stretch_max": 3.831,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  }
+ },
+ "baseline_existing_clips": {
+  "SS_Werewolf_Carry": {
+   "frames": 73,
+   "seconds": 2.4,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.0,
+   "edge_stretch_p99.5": 2.027,
+   "edge_stretch_max": 4.148,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Werewolf_Idle": {
+   "frames": 73,
+   "seconds": 2.4,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": 0.0,
+   "edge_stretch_p99.5": 1.254,
+   "edge_stretch_max": 1.844,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  },
+  "SS_Werewolf_Pounce": {
+   "frames": 35,
+   "seconds": 1.133,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.35,
+   "lowest_vs_rest_ground": -0.8703,
+   "edge_stretch_p99.5": 2.62,
+   "edge_stretch_max": 5.192,
+   "loop_seam_err": 0.6788,
+   "missing_bones": [],
+   "FAIL": true
+  },
+  "SS_Werewolf_Run": {
+   "frames": 17,
+   "seconds": 0.533,
+   "loop": true,
+   "nan": 0,
+   "quat_norm_err": 0.0,
+   "quat_sign_flips_raw": 0,
+   "root_horizontal_drift": 0.0,
+   "lowest_vs_rest_ground": -0.314,
+   "edge_stretch_p99.5": 1.839,
+   "edge_stretch_max": 5.341,
+   "loop_seam_err": 0.0,
+   "missing_bones": []
+  }
+ }
+}

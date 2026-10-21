@@ -6,9 +6,10 @@
 --   skin      the monster wearing that skin: the template ReplicatedStorage.MonsterSkins names by
 --             Catalog/SkinTemplates.templateName, else the monster's default skin
 --             (PresentationRegistry.templateFor), never a broken model; idle clip looping.
---   clip      an emote whose clip is uploaded (Presentation/EmoteClips): the compatible monster in
---             its default skin plays it ONCE as the item appears (the stage sets the attribute
---             `CrateRisen` on the model), idle otherwise.
+--   clip      an animation cosmetic whose clip is uploaded (Presentation/EmoteClips: an emote plays ONCE; a READY
+--             animation, result pose or social idle loops): the compatible monster in its default
+--             skin plays it as the item appears (the stage sets the attribute `CrateRisen` on the
+--             model), idle before.
 --   idle      an animation kind (emote, READY, Select, result pose, social idle) with no uploaded
 --             clip yet, Inkwork or an effect: the compatible monster in its idle pose, plus a note
 --             the reveal prints ("this animation is not in the build yet"). Nothing is faked.
@@ -62,6 +63,30 @@ local ANIMATION_KINDS: { [string]: boolean } = {
 	resultPose = true,
 	socialIdle = true,
 }
+
+-- The role an animation cosmetic plays under (Presentation/EmoteClips.roleClip): READY, result pose and social idle loop on
+-- the revealed figure; an emote plays once.
+local ROLE_OF_KIND: { [string]: string } = {
+	readyAnim = "ready",
+	resultPose = "result",
+	socialIdle = "idle",
+}
+
+-- The real uploaded clip `input` reveals, and whether it loops; nil while the clip is not in the build.
+local function revealClip(input: Input): (EmoteClips.Clip?, boolean)
+	local kind, monsterId = input.kind, input.monsterId
+	if kind == nil or monsterId == nil then
+		return nil, false
+	end
+	if kind == "emote" then
+		return EmoteClips.get(input.itemId, monsterId), false
+	end
+	local role = ROLE_OF_KIND[kind]
+	if role then
+		return EmoteClips.roleClip(input.itemId, monsterId, role :: any), true
+	end
+	return nil, false
+end
 
 local warned: { [string]: boolean } = {}
 local function warnOnce(key: string, message: string)
@@ -178,7 +203,7 @@ function CrateItemPreview.plan(input: Input): Plan
 		return { mode = "card" }
 	end
 	if ANIMATION_KINDS[kind] then
-		if kind == "emote" and EmoteClips.get(input.itemId, monsterId) ~= nil then
+		if revealClip(input) ~= nil then
 			return { mode = "clip" }
 		end
 		return { mode = "idle", note = CrateItemPreview.IDLE_NOTE }
@@ -198,7 +223,10 @@ function CrateItemPreview.builder(input: Input): ((parent: Instance) -> Model?)?
 	if plan.mode == "card" or plan.mode == "identity" or monsterId == nil then
 		return nil
 	end
-	local clip = if plan.mode == "clip" then EmoteClips.get(input.itemId, monsterId) else nil
+	local clip, looped = nil, false
+	if plan.mode == "clip" then
+		clip, looped = revealClip(input)
+	end
 	return function(parent: Instance): Model?
 		local templates = ReplicatedStorage:FindFirstChild("MonsterSkins")
 		local name = PresentationRegistry.templateFor(
@@ -231,12 +259,17 @@ function CrateItemPreview.builder(input: Input): ((parent: Instance) -> Model?)?
 			local track = loadTrack(animator, clip.id)
 			if track then
 				track.Priority = Enum.AnimationPriority.Action
-				track.Looped = false
+				-- A READY animation, result pose or social idle keeps playing on the revealed figure (a pose holds
+				-- still under Reduced Motion); an emote plays once.
+				track.Looped = looped
 				local played = false
 				local function play()
 					if not played and model:GetAttribute(CrateItemPreview.RISEN_ATTRIBUTE) then
 						played = true
 						track:Play(0.15)
+						if looped and input.reduced then
+							track:AdjustSpeed(0)
+						end
 					end
 				end
 				model:GetAttributeChangedSignal(CrateItemPreview.RISEN_ATTRIBUTE):Connect(play)

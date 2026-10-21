@@ -314,11 +314,12 @@ local function viewOf(
 			)
 		else
 			reasonLine = string.format(
-				"%s has only %d %s left. The trunk needs at least %d.",
+				"%s has only %d %s left. The trunk needs at least %d. Buy %s directly on the shelves.",
 				who,
 				pool,
 				plural(pool, "cosmetic", "cosmetics"),
-				minPool or 0
+				minPool or 0,
+				plural(pool, "it", "them")
 			)
 		end
 	elseif reason then

@@ -85,7 +85,7 @@ local function fixtureCatalog(): LaunchCatalog.Catalog
 		end
 	end
 	table.insert(def.items, {
-		id = "ghost_ready_coin",
+		id = "ghost_ready_fixture",
 		kind = "readyAnim",
 		scope = "MONSTER_SPECIFIC",
 		monsterId = "ghost",
@@ -335,7 +335,7 @@ return {
 		local profile = profileOf(1000)
 		local live = shopOf(profile, catalog)
 		Expect.equal((ShopSceneView.category(live, "animations") :: any).state, "live")
-		local anim = entryOf(live, "ghost_ready_coin")
+		local anim = entryOf(live, "ghost_ready_fixture")
 		Expect.equal(anim.shelf, "animations")
 		Expect.equal(anim.slot, "readyAnim")
 		Expect.equal(anim.acquire, "COINS")
@@ -343,14 +343,14 @@ return {
 		Expect.truthy(string.find(slip.kicker, "READY ANIMATION", 1, true) == 1, slip.kicker)
 		Expect.equal(slip.tag, ShopCosmeticsView.PREVIEW_SOON)
 		-- Buy, then EQUIP NOW into readyAnim, then EQUIPPED.
-		Expect.truthy(LaunchStore.buyCosmetic(profile, catalog, "a1", "ghost_ready_coin", 1).ok)
-		local owned = entryOf(shopOf(profile, catalog), "ghost_ready_coin")
+		Expect.truthy(LaunchStore.buyCosmetic(profile, catalog, "a1", "ghost_ready_fixture", 1).ok)
+		local owned = entryOf(shopOf(profile, catalog), "ghost_ready_fixture")
 		Expect.equal(
 			(ShopCosmeticsView.ticket(owned, ShopCosmeticsView.idle()) :: any).action,
 			"equip"
 		)
 		Expect.truthy(LaunchStore.equip(profile, catalog, owned.slot, owned.id, "ghost").ok)
-		Expect.truthy(entryOf(shopOf(profile, catalog), "ghost_ready_coin").equipped)
+		Expect.truthy(entryOf(shopOf(profile, catalog), "ghost_ready_fixture").equipped)
 		-- A PLANNED animation (the shipped Mastery ladder) never shows.
 		Expect.equal(ShopCosmeticsView.find(live.cosmetics, "vampire_ready_mastery"), nil)
 	end,

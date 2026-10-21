@@ -19,6 +19,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MasteryArt = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Catalog"):WaitForChild("MasteryArt")
 )
+local CollectionArt = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Catalog"):WaitForChild("CollectionArt")
+)
 local PassArt = require(
 	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Catalog"):WaitForChild("PassArt")
 )
@@ -145,6 +148,11 @@ function EmoteClips.roleClip(itemId: string?, monsterId: string, role: MasteryAr
 	local mastery = MasteryArt.forRole(itemId, monsterId, role)
 	if mastery then
 		return { monster = mastery.monster, id = mastery.id, seconds = mastery.seconds }
+	end
+	-- The Monster Collection clips (Coin social idle, READY animation, result pose; Catalog/CollectionArt).
+	local collection = CollectionArt.forRole(itemId, monsterId, role)
+	if collection then
+		return { monster = collection.monster, id = collection.id, seconds = collection.seconds }
 	end
 	if role == "idle" then
 		return nil

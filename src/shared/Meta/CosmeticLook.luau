@@ -21,6 +21,7 @@ local Shared = script.Parent.Parent
 local GamePassEntitlements = require(Shared.Entitlements.GamePassEntitlements)
 local CosmeticReadiness = require(Shared.Catalog.CosmeticReadiness)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
+local CollectionArt = require(Shared.Catalog.CollectionArt)
 local MasteryArt = require(Shared.Catalog.MasteryArt)
 local MasteryVfx = require(Shared.Catalog.MasteryVfx)
 local PassArt = require(Shared.Catalog.PassArt)
@@ -128,6 +129,7 @@ function CosmeticLook.clipFor(
 		elseif kind == "resultPose" then "result"
 		else "idle"
 	local registered = MasteryArt.forRole(itemId, monsterId, role) ~= nil
+		or CollectionArt.forRole(itemId, monsterId, role) ~= nil
 	if not registered then
 		local pass = PassArt.playableClip(itemId)
 		registered = pass ~= nil

@@ -1220,6 +1220,51 @@ for (const name of DENSE) {
 	}
 }
 
+// 25. Monster Collection clips: Catalog/CollectionArt is the ONE registry of the thirty Coin animation cosmetics (social idle, READY
+//     animation, result pose x ten monsters; the Monster Trunk pool). Every row must match assets/skin_manifests/collection_clips_upload.json
+//     (monster, role, authored length, loop flag); a registered id must equal the manifest's uploaded assetId, and an empty id is allowed
+//     only while the manifest has no id (the item then stays PLANNED: not sold, never rolled).
+{
+	const rel = "src/shared/Catalog/CollectionArt.luau";
+	const registryPath = join(root, rel);
+	const manifestPath = join(root, "assets/skin_manifests/collection_clips_upload.json");
+	if (!existsSync(registryPath)) {
+		fail(rel, "missing: the Monster Collection clip registry");
+	} else if (!existsSync(manifestPath)) {
+		fail("assets/skin_manifests/collection_clips_upload.json", "must exist");
+	} else {
+		const src = readFileSync(registryPath, "utf8");
+		const clips = [...src.matchAll(/\n\t([a-z]+_(?:idle|ready|pose)_coin) = \{\s*monster = "([a-z]+)",\s*role = "([a-z]+)",\s*id = "([^"]*)",\s*seconds = ([0-9.]+),\s*loop = (true|false),?\s*\}/g)].map((m) => ({ itemId: m[1], monster: m[2], role: m[3], id: m[4], seconds: Number(m[5]), loop: m[6] === "true" }));
+		const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+		const roleOfKind = { resultPose: "result", socialIdle: "idle", readyAnim: "ready" };
+		if (clips.length !== 30) fail(rel, `expected 30 Collection clips in CLIPS, found ${clips.length}`);
+		const byId = new Map(clips.map((c) => [c.itemId, c]));
+		if (byId.size !== clips.length) fail(rel, "an item id is registered twice");
+		for (const c of clips) {
+			const entry = (manifest.clips ?? []).find((e) => e.itemId === c.itemId);
+			if (!entry) {
+				fail(rel, `${c.itemId}: no entry in collection_clips_upload.json`);
+				continue;
+			}
+			if (entry.monster !== c.monster || roleOfKind[entry.kind] !== c.role) fail(rel, `${c.itemId}: monster/role differ from the manifest`);
+			if (!c.itemId.startsWith(c.monster + "_")) fail(rel, `${c.itemId}: not this monster's item id`);
+			if (Math.abs(entry.seconds - c.seconds) > 0.011 || entry.loop !== c.loop) fail(rel, `${c.itemId}: authored length/loop differ from the manifest`);
+			if (c.id === "") {
+				if (entry.assetId !== null) fail(rel, `${c.itemId}: uploaded as ${entry.assetId} but not registered`);
+				continue;
+			}
+			const digits = c.id.match(/^rbxassetid:\/\/([1-9][0-9]{5,19})$/);
+			if (!digits) fail(rel, `${c.itemId}: ${c.id} is not a well-formed Animation id`);
+			else if (String(entry.assetId) !== digits[1]) fail(rel, `${c.itemId}: registry id ${digits[1]} is not the manifest assetId ${entry.assetId}`);
+		}
+		const read = (r) => readFileSync(join(root, ...r.split("/")), "utf8");
+		const strip = (text) => text.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+		if (!/CollectionArt\.finished\(/.test(strip(read("src/shared/Catalog/LaunchCatalog.luau")))) fail("src/shared/Catalog/LaunchCatalog.luau", "Collection rows must be FINAL through CollectionArt.finished");
+		if (!/CollectionArt\.forRole\(/.test(strip(read("src/client/Presentation/EmoteClips.luau")))) fail("src/client/Presentation/EmoteClips.luau", "roleClip must read the Collection clips from CollectionArt");
+		if (!/CollectionArt\.forRole\(/.test(strip(read("src/shared/Meta/CosmeticLook.luau")))) fail("src/shared/Meta/CosmeticLook.luau", "the server must verify equipped Collection clips through CollectionArt");
+	}
+}
+
 if (problems.length > 0) {
 	console.log(problems.join("\n"));
 	process.exit(1);

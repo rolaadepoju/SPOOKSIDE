@@ -40,6 +40,7 @@
 local Shared = script.Parent.Parent
 local CosmeticPricing = require(Shared.Economy.CosmeticPricing)
 local CosmeticReadiness = require(script.Parent.CosmeticReadiness)
+local CollectionArt = require(script.Parent.CollectionArt)
 local MasteryArt = require(script.Parent.MasteryArt)
 local MasteryVfx = require(script.Parent.MasteryVfx)
 local PassArt = require(script.Parent.PassArt)
@@ -786,6 +787,22 @@ local REAL_EMOTES: { [string]: { name: string, art: "PLANNED" | "IN_PROGRESS" | 
 	slime = { name = "Jelly Wobble", art = "FINAL" },
 }
 
+-- The Monster Collection clips (Catalog/CollectionArt): three Coin animation cosmetics per monster, sold directly and rolled by
+-- THE MONSTER TRUNK. Everyday personality moments authored for that monster's rig, never the Mastery candle-flame pride. The ids
+-- (`<monster>_idle_coin`, `_ready_coin`, `_pose_coin`) are saved in player data: never renamed.
+local COLLECTION_NAMES: { [string]: { idle: string, ready: string, result: string } } = {
+	werewolf = { idle = "Paw Warmer", ready = "Scent Check", result = "Top Dog" },
+	witch = { idle = "Cauldron Stir", ready = "Sleeves Up", result = "Crooked Curtsy" },
+	ghost = { idle = "Boo Rehearsal", ready = "Peekaboo", result = "Midair Lounge" },
+	skeleton = { idle = "Loose Skull", ready = "Knuckle Crack", result = "Bone Flex" },
+	vampire = { idle = "Midnight Yawn", ready = "Cuffs & Collar", result = "Brooding Lean" },
+	mummy = { idle = "Loose Thread", ready = "Wrap Snap", result = "Shy Peace" },
+	patchwork = { idle = "Seam Check", ready = "Wind-Up", result = "Mended & Mighty" },
+	scarecrow = { idle = "Straw Itch", ready = "Field Guard", result = "Fence-Post Lean" },
+	gargoyle = { idle = "Pigeon Shoo", ready = "Knuckle Down", result = "Rooftop Perch" },
+	slime = { idle = "Puddle Nap", ready = "Warm-Up Stretch", result = "Blob Throne" },
+}
+
 type AuthoredSkins = {
 	altName: string,
 	altTemplate: string,
@@ -920,6 +937,25 @@ local function seed(): Definition
 			art = if authored then authored.altArt else "PLANNED",
 			previewRef = if authored then authored.altTemplate else nil,
 		})
+		-- The Monster Collection clips: a social idle, a READY animation and a result pose, each a Coin cosmetic that is also in the
+		-- crates. FINAL exactly when Catalog/CollectionArt registers its uploaded Animation id (until then PLANNED: not sold, never
+		-- rolled).
+		local names = COLLECTION_NAMES[monsterId]
+		for _, role: CollectionArt.ClipRole in CollectionArt.ROLES do
+			local itemId = CollectionArt.itemId(monsterId, role)
+			local kind: Kind = (CollectionArt.KIND_OF_ROLE[role] :: any) :: Kind
+			add({
+				id = itemId,
+				kind = kind,
+				scope = "MONSTER_SPECIFIC", -- authored for this monster's rig
+				monsterId = monsterId,
+				displayName = if names then (names :: any)[role] else name .. " " .. role,
+				acquisition = { "COINS", "CRATE" },
+				coins = coinsFor(kind),
+				crateEligible = true,
+				art = if CollectionArt.finished(itemId) then "FINAL" else "PLANNED",
+			})
+		end
 		-- One premium (Robux) concept per monster: a cosmetic skin, never power. productId 0 here
 		-- always (the live id per universe is Economy/ProductIds); the price sits in the premium
 		-- skin band (LaunchCatalogPricing.PREMIUM_SKIN_ROBUX, 99-199; Curtain Call is 149).
