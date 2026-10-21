@@ -615,6 +615,8 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 			.. "|"
 			.. (h.emoteItem or "")
 			.. "|"
+			.. (h.clipItem or "")
+			.. "|"
 			.. (h.crateType or "")
 	end
 
@@ -807,6 +809,14 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 		local controller = key and MonsterPresentation.controller(key)
 		local clips = controller and controller.profile.clips
 		local id = clips and clips.idle
+		-- A READY animation, result pose or social idle under preview loops in place of the idle.
+		local role = target.clipRole
+		local previewed = if target.clipItem and role
+			then EmoteClips.roleClip(target.clipItem, monsterId, role :: any)
+			else nil
+		if previewed then
+			id = previewed.id
+		end
 		local animationController = copy:FindFirstChildOfClass("AnimationController")
 		local animator: Animator? = nil
 		if animationController then
@@ -1038,6 +1048,13 @@ local function build(o: Options, made: { viewport: ViewportFrame? }): Scene
 			local templates = ReplicatedStorage:FindFirstChild("MonsterSkins")
 			if EmoteClips.CLIPS[itemId] ~= nil then
 				return monsterId ~= nil and EmoteClips.get(itemId, monsterId) ~= nil
+			end
+			if monsterId ~= nil then
+				for _, role in { "ready", "result", "idle" } do
+					if EmoteClips.roleClip(itemId, monsterId, role :: any) ~= nil then
+						return true -- a registered READY / result pose / social idle clip
+					end
+				end
 			end
 			return templates ~= nil
 				and templates:FindFirstChild(SkinTemplates.templateName(itemId)) ~= nil

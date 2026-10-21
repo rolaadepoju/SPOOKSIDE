@@ -677,11 +677,22 @@ export type Hero = {
 	monsterId: string?,
 	skinItem: string?, -- a LaunchCatalog skin item the monster wears (its template, else the default look)
 	emoteItem: string?, -- a LaunchCatalog emote item the monster plays, looping with a pause
+	-- A READY animation, result pose or social idle the monster plays in place of its idle (a
+	-- registered clip: Mastery, Midnight Mail or Monster Collection), with the role it plays under.
+	clipItem: string?,
+	clipRole: ("ready" | "result" | "idle")?,
 	-- An identity item (title, nameplate, banner, badge) under preview: no figure stands on the
 	-- stage (kind "none"); the paper layer draws its plate (ShopV2's identity preview).
 	identityItem: string?,
 	-- "crate": a crate of the lineup stands on the stage (its imported Model, Presentation/Crate/CrateTempKit).
 	crateType: string?,
+}
+
+-- The role each animation cosmetic kind plays on the stage figure.
+local CLIP_ROLE_OF_KIND: { [string]: "ready" | "result" | "idle" } = {
+	readyAnim = "ready",
+	resultPose = "result",
+	socialIdle = "idle",
 }
 
 -- The stage for a chosen cosmetic: a monster in its skin / emote, or (an identity item) an empty
@@ -697,6 +708,8 @@ local function heroOfEntry(entry: ShopCosmeticsView.Entry): Hero
 		monsterId = entry.monsterId,
 		skinItem = if entry.kind == "skin" then entry.id else nil,
 		emoteItem = if entry.kind == "emote" then entry.id else nil,
+		clipItem = if CLIP_ROLE_OF_KIND[entry.kind] then entry.id else nil,
+		clipRole = CLIP_ROLE_OF_KIND[entry.kind],
 	}
 end
 

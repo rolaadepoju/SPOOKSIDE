@@ -79,12 +79,18 @@ return {
 			)
 		end
 		-- COSMETICS leads to the sub-rail.
-		Expect.deepEqual(ids(ShopSceneView.subRail(view)), { "skins", "emotes", "tags", "flair" })
+		Expect.deepEqual(
+			ids(ShopSceneView.subRail(view)),
+			{ "skins", "emotes", "animations", "tags", "flair" }
+		)
 		local labels = {}
 		for _, category in ShopSceneView.subRail(view) do
 			table.insert(labels, category.label)
 		end
-		Expect.deepEqual(labels, { "Skins", "Emotes", "Titles & Tags", "Profile Flair" })
+		Expect.deepEqual(
+			labels,
+			{ "Skins", "Emotes", "Animations / Poses", "Titles & Tags", "Profile Flair" }
+		)
 	end,
 
 	["before the catalog arrives only FEATURED and COINS exist: no dead tags, no COSMETICS"] = function()
@@ -120,11 +126,20 @@ return {
 		-- PROFILE FLAIR still stand.
 		local view =
 			viewOf(catalogFor(profileOf(1000, { "werewolf", "witch", "ghost", "skeleton" })))
-		Expect.deepEqual(ids(ShopSceneView.subRail(view)), { "skins", "tags", "flair" })
-		-- With no finished identity item or MASTERED skin either, the whole group is hidden.
+		Expect.deepEqual(
+			ids(ShopSceneView.subRail(view)),
+			{ "skins", "animations", "tags", "flair" }
+		)
+		-- With no finished identity item, MASTERED skin or animation either, the whole group is hidden.
 		local catalog = catalogFor(profileOf(1000, { "werewolf", "witch", "ghost", "skeleton" }))
 		for _, item in catalog.items do
-			if ShopCosmeticsView.isIdentityKind(item.kind) or item.candle == 10 then
+			if
+				ShopCosmeticsView.isIdentityKind(item.kind)
+				or item.candle == 10
+				or item.kind == "socialIdle"
+				or item.kind == "readyAnim"
+				or item.kind == "resultPose"
+			then
 				item.finished = false
 				item.art = "PLANNED"
 			end

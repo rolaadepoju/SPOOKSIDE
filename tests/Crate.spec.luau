@@ -1117,22 +1117,22 @@ return {
 		end
 	end,
 
-	["shipped pool sizes (FINISHED items only): Curio 20 / 22 with the Vampire, Parcel 21, Monster Trunk disabled for everyone"] = function()
+	["shipped pool sizes (FINISHED items only): Curio 32 / 37 with the Vampire, Parcel 21, Monster Trunk 5 per monster"] = function()
 		local shipped = LaunchCatalog.DEFAULT
 		local four = facts(FOUR)
-		-- 8 titles + 4 badges + the four starters' Coin finish skins and personality emotes
-		Expect.equal(#Crate.pools(four, shipped, CURIO), 20)
+		-- 8 titles + 4 badges + the four starters' Coin finish skins, personality emotes and three
+		-- Monster Collection clips each (social idle, READY animation, result pose)
+		Expect.equal(#Crate.pools(four, shipped, CURIO), 32)
 		Expect.equal(#Crate.pools(four, shipped, PARCEL), 21) -- 8 titles, 4 badges, 5 banners, 4 nameplates
 		local five = facts({ "werewolf", "witch", "ghost", "skeleton", "vampire" })
-		Expect.equal(#Crate.pools(five, shipped, CURIO), 22) -- + the finished Vampire skin and emote
-		Expect.equal(#Crate.pools(five, shipped, monsterTrunk("vampire")), 2)
-		-- Every launch monster has under the minimum finished cosmetics today: the Monster Trunk is
-		-- disabled, honestly, until more art ships.
+		Expect.equal(#Crate.pools(five, shipped, CURIO), 37) -- + the Vampire's five
+		Expect.equal(#Crate.pools(five, shipped, monsterTrunk("vampire")), 5)
+		-- Every launch monster has five finished Monster Trunk cosmetics: the trunk opens for each.
 		for _, monsterId in LaunchCatalog.monsterIds() do
 			local all = facts(LaunchCatalog.monsterIds())
 			local avail = Crate.availability(all, shipped, monsterTrunk(monsterId))
-			Expect.falsy(avail.available, monsterId)
-			Expect.truthy(avail.pool < Crate.MONSTER_MIN_POOL, monsterId)
+			Expect.truthy(avail.available, monsterId)
+			Expect.equal(avail.pool, 5, monsterId)
 		end
 	end,
 }

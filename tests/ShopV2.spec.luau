@@ -225,7 +225,7 @@ return {
 	end,
 
 	-- Landing and categories ----------------------------------------------------------------------
-	["the shelves are FEATURED, MONSTERS, SKINS, EMOTES, TITLES & TAGS, PROFILE FLAIR, CRATES, COINS, BUNDLES: shelves without real content are hidden"] = function()
+	["the shelves are FEATURED, MONSTERS, SKINS, EMOTES, ANIMATIONS / POSES, TITLES & TAGS, PROFILE FLAIR, CRATES, COINS, BUNDLES: shelves without real content are hidden"] = function()
 		local function idsOf(view: ShopSceneView.View): { string }
 			local ids = {}
 			for _, category in view.categories do
@@ -239,14 +239,15 @@ return {
 		for _, category in bare.categories do
 			Expect.equal(category.state, "live", category.id)
 		end
-		-- With the server's catalog the real shelves join, in the owner's order. ANIMATIONS / POSES
-		-- has no real launch content, so it stays hidden; BUNDLES is the honest "none on sale" sign.
+		-- With the server's catalog the real shelves join, in the owner's order: ANIMATIONS / POSES holds
+		-- the Monster Collection clips; BUNDLES is the honest "none on sale" sign.
 		local full = fullView()
 		Expect.deepEqual(idsOf(full), {
 			"featured",
 			"monsters",
 			"skins",
 			"emotes",
+			"animations",
 			"tags",
 			"flair",
 			"crates",

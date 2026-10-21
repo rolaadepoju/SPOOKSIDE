@@ -131,12 +131,13 @@ return {
 	["FEATURED lists only real items the player does not own: buyable first, Curtain Call coming soon"] = function()
 		local view = shopOf(profileOf(1000))
 		local featured = idsOf(view.cosmetics.featured)
-		-- Buyable first: the skin and the emote, then buyable identity items; Curtain Call (coming
-		-- soon, no product here) comes after everything buyable, so the four places fill before it.
+		-- Buyable first: the skin and the emote, then the next buyable Coin pieces (the Monster Collection
+		-- clips); Curtain Call (coming soon, no product here) comes after everything buyable, so the four
+		-- places fill before it.
 		Expect.deepEqual({ featured[1], featured[2] }, { SKIN, EMOTE })
 		Expect.equal(#featured, ShopCosmeticsView.FEATURED_MAX)
-		Expect.truthy((entryOf(view, featured[3]) :: ShopCosmeticsView.Entry).identity)
-		Expect.truthy((entryOf(view, featured[4]) :: ShopCosmeticsView.Entry).identity)
+		Expect.equal((entryOf(view, featured[3]) :: ShopCosmeticsView.Entry).sale, "coins")
+		Expect.equal((entryOf(view, featured[4]) :: ShopCosmeticsView.Entry).sale, "coins")
 		Expect.falsy(table.find(featured, PREMIUM))
 		-- Everything on it is real (FINAL art), unowned, and for sale in coins or premium.
 		for _, entry in view.cosmetics.featured do
@@ -160,9 +161,14 @@ return {
 		owned.Inventory.Cosmetics[SKIN] = true
 		owned.Inventory.Cosmetics[EMOTE] = true
 		owned.Inventory.Cosmetics[PREMIUM] = true
+		-- What is left to feature: the Monster Collection clips and identity items.
+		local ANIMATION_KINDS = { socialIdle = true, readyAnim = true, resultPose = true }
 		local all = shopOf(owned)
 		for _, entry in all.cosmetics.featured do
-			Expect.truthy(entry.identity, entry.id .. " is the only thing left to feature")
+			Expect.truthy(
+				entry.identity or ANIMATION_KINDS[entry.kind],
+				entry.id .. " is left to feature"
+			)
 		end
 		-- Own everything for sale (identity items included): nothing is left, the Coin pack leads.
 		for _, item in DEFAULT.items do
@@ -171,10 +177,12 @@ return {
 		local everything = shopOf(owned)
 		Expect.equal(#everything.cosmetics.featured, 0)
 		Expect.equal(ShopSceneView.hero(everything, landing).kind, "pack")
-		-- A player without the Vampire has no skin or emote to feature; identity items remain.
+		-- A player without the Vampire has no Vampire piece to feature; the starters' Collection clips
+		-- and identity items remain.
 		local none = shopOf(profileOf(1000, { "werewolf", "witch", "ghost", "skeleton" }))
 		for _, entry in none.cosmetics.featured do
-			Expect.truthy(entry.identity, entry.id)
+			Expect.truthy(entry.identity or ANIMATION_KINDS[entry.kind], entry.id)
+			Expect.falsy(entry.monsterId == "vampire", entry.id)
 		end
 	end,
 
@@ -327,10 +335,14 @@ return {
 	end,
 
 	-- ANIMATIONS / POSES and universal emotes -------------------------------------------------------------
-	["ANIMATIONS / POSES is hidden until a real (FINAL) animation exists, then equips into its own slot"] = function()
+	["ANIMATIONS / POSES shows only real (FINAL) animations, which equip into their own slot"] = function()
+		-- The shipped catalog: the Monster Collection clips of the owned monster stand on the shelf.
 		local view = shopOf(profileOf(1000))
-		Expect.equal(#view.cosmetics.animations, 0)
-		Expect.equal(ShopSceneView.category(view, "animations"), nil)
+		Expect.truthy(#view.cosmetics.animations > 0)
+		Expect.equal((ShopSceneView.category(view, "animations") :: any).state, "live")
+		for _, entry in view.cosmetics.animations do
+			Expect.equal(entry.art, "FINAL", entry.id)
+		end
 		local catalog = fixtureCatalog()
 		local profile = profileOf(1000)
 		local live = shopOf(profile, catalog)

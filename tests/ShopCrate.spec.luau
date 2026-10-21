@@ -190,24 +190,33 @@ return {
 		Expect.equal(ShopCrateView.oddsSlip(crate).lines[1], crate.reasonLine)
 	end,
 
-	["Monster Trunk: the picker lists the OWNED monsters with an honest state; none opens on the shipped catalog"] = function()
-		local view = shopOf(catalogOf(profileOf(1000, true)))
+	["Monster Trunk: the picker lists the OWNED monsters with an honest state; each opens on the shipped catalog"] = function()
+		local profile = profileOf(1000, true)
+		local view = shopOf(catalogOf(profile))
 		local st = pick(view, "monster")
 		local choices = ShopSceneView.monsterChoices(view, st)
 		Expect.equal(#choices, 5, "the four plus the Vampire, owned only")
 		for _, choice in choices do
-			Expect.falsy(choice.canOpen, choice.id)
-			Expect.truthy(
-				string.find(choice.label, "too few left", 1, true)
-					or string.find(choice.label, "all owned", 1, true),
-				choice.label
-			)
+			Expect.truthy(choice.canOpen, choice.id)
 		end
 		local crate = ShopSceneView.crateView(view, st)
-		Expect.falsy(crate.canOpen)
-		Expect.equal(crate.reason, "POOL_TOO_SMALL")
-		Expect.truthy(string.find(crate.reasonLine :: string, "needs at least 3", 1, true))
-		Expect.equal(ShopCrateView.ticket(crate, ShopCrateView.idle()), nil)
+		Expect.truthy(crate.canOpen)
+		Expect.equal(crate.pool, 5) -- skin, emote, social idle, READY, result pose
+		Expect.equal(crate.price, 350)
+		Expect.truthy(ShopCrateView.ticket(crate, ShopCrateView.idle()))
+		-- Depleted on purpose: three of the Werewolf's five owned leaves two, under the minimum; the
+		-- player is told why and pointed to the shelves.
+		for _, id in { "werewolf_idle_coin", "werewolf_ready_coin", "werewolf_pose_coin" } do
+			profile.Inventory.Cosmetics[id] = true
+		end
+		local after = shopOf(catalogOf(profile))
+		local wst = ShopSceneView.selectMonster(after, pick(after, "monster"), "werewolf")
+		local wcrate = ShopSceneView.crateView(after, wst)
+		Expect.falsy(wcrate.canOpen)
+		Expect.equal(wcrate.reason, "POOL_TOO_SMALL")
+		Expect.truthy(string.find(wcrate.reasonLine :: string, "needs at least 3", 1, true))
+		Expect.truthy(string.find(wcrate.reasonLine :: string, "Buy them directly", 1, true))
+		Expect.equal(ShopCrateView.ticket(wcrate, ShopCrateView.idle()), nil)
 		-- the other crates have no picker
 		Expect.equal(#ShopSceneView.monsterChoices(view, pick(view, "curio")), 0)
 	end,

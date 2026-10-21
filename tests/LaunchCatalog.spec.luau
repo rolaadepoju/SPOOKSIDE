@@ -8,6 +8,7 @@ local Expect = require(script.Parent.Expect)
 local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local CosmeticReadiness = require(Shared.Catalog.CosmeticReadiness)
 local LaunchCatalogPricing = require(Shared.Economy.LaunchCatalogPricing)
+local CollectionArt = require(Shared.Catalog.CollectionArt)
 local MasteryArt = require(Shared.Catalog.MasteryArt)
 local PassArt = require(Shared.Catalog.PassArt)
 local SkinTemplates = require(Shared.Catalog.SkinTemplates)
@@ -136,6 +137,14 @@ return {
 				Expect.equal(
 					item.art,
 					if PassArt.finished(item.id) then "FINAL" else "PLANNED",
+					item.id
+				)
+				Expect.equal(item.previewRef, nil, item.id)
+			elseif CollectionArt.clip(item.id) then
+				-- Monster Collection clips (Coin social idle, READY, result pose): FINAL exactly when Catalog/CollectionArt registers the id
+				Expect.equal(
+					item.art,
+					if CollectionArt.finished(item.id) then "FINAL" else "PLANNED",
 					item.id
 				)
 				Expect.equal(item.previewRef, nil, item.id)
