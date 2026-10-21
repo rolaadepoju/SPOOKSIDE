@@ -889,3 +889,15 @@ HEAD ddddc53 on integration/full-production (pushed). Last PUBLISHED runtime is 
 - **Bug found by the run (fixed, a82a0e57):** join-in-progress bodies had no `team` attribute (friendly fire and the own-stand rule did not apply) and spawned on Keep points. Bodies now wear their team and `MapWorld` takes a per-actor spawn rule. The Capture Ending stamp now names the team instead of "Time!".
 - **Capture stays off for players:** Last Train, its only map, is TEMP greybox until the kit is uploaded (DECISION_LOG).
 - **Deploy:** a82a0e57 published from built files to all five DEV and all five production places (PRIVATE). Published copies reopened and checked; Studio Play on both published Hubs is clean. **Launch candidate `lc-2026-10-19.4` = a82a0e57.** Live Roblox Player smoke/rejoin not run (Player control declined).
+
+## 2026-10-21 — connected private launch candidate (lead: Opus)
+
+Branch `integration/full-production`. Deployed privately (all ten places, both universes Private): **`lc-2026-10-21.1` = `1dac7c10`**, then **`lc-2026-10-21.2` = `f80196ab`** (`docs/testing/evidence/deploy/DEPLOY_2026-10-21.md`). No Robux spent, no purchases.
+
+- Custom: mode/map selection (Keep: Crooked Suburb, Last Train; Capture: Last Train only), all-or-nothing in-lobby changes (`Match/CustomRounds` builds the new map), persistent session (results PLAY AGAIN / CHANGE MODE / CHANGE MAP / BACK, results timeout back to the lobby, idle closeout), zero progression. Live on DEV with one account: three rounds on one code, map and mode changes, Capture round, Coins/Level unchanged.
+- Profile: placements/rank/season peak/history (DEV Player: Unranked line seen).
+- Shop: locked Night-Gold goals (Studio Play: Gargoyle goal, MASTERY seal opens the Mastery shrine), six Emote Wheel+ slots (spec), honest Wardrobe+ copy, WEAR toast for another monster's outfit.
+- Analytics: preview kinds for pumpkin skins and VFX; earn/spend events carry the wallet.
+- Proof specs: `MasteryProof` (110 rewards), `PassProof` (30 tiers), `CratePools` (pool sizes; Monster Trunk 2 per monster, closed by design).
+- Open / owner: badges 6-8 need a Roblox sign-in in Creator Hub (free window open); Monster Trunk content is a product decision (~5 items per monster); a production Player smoke of either candidate was not run (Player control declined); two-account Custom, phone, controller, four-account Ranked/Capture.
+- Lesson: the Publish As dialog reorders/relayouts between opens; read the selected experience and place before Overwrite (memory updated).
