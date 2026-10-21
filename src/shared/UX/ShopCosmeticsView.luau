@@ -962,7 +962,7 @@ function ShopCosmeticsView.ticket(entry: Entry, flow: Flow): Ticket?
 			action = "viewMastery",
 			currency = "coins",
 			priceText = nil,
-			label = "VIEW MASTERY",
+			label = "MASTERY", -- fits the round seal (VIEW MASTERY ran over it)
 			enabled = entry.monsterId ~= "",
 			owned = false,
 		}

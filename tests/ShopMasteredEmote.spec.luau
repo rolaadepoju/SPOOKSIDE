@@ -73,7 +73,7 @@ return {
 			local locked = ShopCosmeticsView.ticket(entry, ShopCosmeticsView.idle()) :: any
 			Expect.equal(locked.action, "viewMastery", monster)
 			Expect.equal(locked.priceText, nil, monster)
-			Expect.equal(locked.label, "VIEW MASTERY", monster)
+			Expect.equal(locked.label, "MASTERY", monster)
 			Expect.equal(ShopCosmeticsView.priceCount(entry, ShopCosmeticsView.idle()), 0)
 			local line = ShopCosmeticsView.slip(entry, true).line
 			Expect.truthy(
