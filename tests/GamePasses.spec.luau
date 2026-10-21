@@ -838,4 +838,26 @@ return {
 			"Worn, except pieces you no longer have"
 		)
 	end,
+
+	["showcase names that clash say their kind; unique names stay as they are"] = function()
+		local names = GamePassBookView.distinctNames({
+			{ name = "Patron Mark", kind = "badge" },
+			{ name = "Night Patron", kind = "title" },
+			{ name = "Night Patron", kind = "nameplate" },
+			{ name = "Night Patron Frame", kind = "banner" },
+		})
+		Expect.equal(names[1], "Patron Mark")
+		Expect.equal(names[2], "Night Patron (title)")
+		Expect.equal(names[3], "Night Patron (nameplate)")
+		Expect.equal(names[4], "Night Patron Frame")
+		Expect.equal(GamePassBookView.entryKind({ kind = "monster", id = "ghost" }), "monster")
+		Expect.equal(
+			GamePassBookView.entryKind({ kind = "cosmetic", id = "x", cosmeticKind = "title" }),
+			"title"
+		)
+		Expect.equal(
+			GamePassBookView.distinctNames({ { name = "Same" }, { name = "Same" } })[1],
+			"Same"
+		)
+	end,
 }

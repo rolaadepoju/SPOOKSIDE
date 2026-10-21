@@ -399,13 +399,22 @@ function PassesBook.fill(body: ScrollingFrame, close: TextButton, holder: Frame,
 			table.insert(current, GamePassBookView.entryKey(entry))
 		end
 		local shelf = chips(order + 2, "Shelf")
+		local shelfLabels: { { name: string, kind: string? } } = {}
+		for _, entry in showcase.entries do
+			table.insert(
+				shelfLabels,
+				{ name = tostring(entry.name), kind = GamePassBookView.entryKind(entry) }
+			)
+		end
+		local shelfNames = GamePassBookView.distinctNames(shelfLabels)
 		for index, entry in showcase.entries do
+			local label = shelfNames[index]
 			Controls.button({
 				parent = shelf,
-				text = entry.name .. "  ×",
+				text = label .. "  ×",
 				style = "candle",
 				small = true,
-				size = UDim2.fromOffset(math.clamp(#entry.name * 11 + 70, 120, 260), 44),
+				size = UDim2.fromOffset(math.clamp(#label * 11 + 70, 120, 260), 44),
 				order = index,
 				name = "Shelf_" .. entry.id,
 				onClick = function()
@@ -423,32 +432,33 @@ function PassesBook.fill(body: ScrollingFrame, close: TextButton, holder: Frame,
 		if showcase.free > 0 then
 			loadCandidates()
 			local pool = chips(order + 3, "Picker")
-			local shown = 0
+			local open: { any } = {}
 			for _, candidate in candidates or {} do
 				if table.find(current, candidate.key) == nil then
-					shown += 1
-					Controls.button({
-						parent = pool,
-						text = "+ " .. candidate.name,
-						style = "paper",
-						small = true,
-						size = UDim2.fromOffset(
-							math.clamp(#candidate.name * 11 + 70, 120, 260),
-							44
-						),
-						order = shown,
-						name = "Add_" .. candidate.key,
-						onClick = function()
-							local next =
-								GamePassBookView.toggled(current, candidate.key, showcase.slots)
-							if next then
-								saveShowcase(next)
-							end
-						end,
-					})
+					table.insert(open, candidate)
 				end
 			end
-			if shown == 0 then
+			local openNames = GamePassBookView.distinctNames(open)
+			for index, candidate in open do
+				local label = openNames[index]
+				Controls.button({
+					parent = pool,
+					text = "+ " .. label,
+					style = "paper",
+					small = true,
+					size = UDim2.fromOffset(math.clamp(#label * 11 + 70, 120, 260), 44),
+					order = index,
+					name = "Add_" .. candidate.key,
+					onClick = function()
+						local next =
+							GamePassBookView.toggled(current, candidate.key, showcase.slots)
+						if next then
+							saveShowcase(next)
+						end
+					end,
+				})
+			end
+			if #open == 0 then
 				Type.label({
 					parent = pool,
 					text = "Nothing else to show yet. Badges, titles and mastered monsters land here.",

@@ -178,6 +178,45 @@ function GamePassBookView.showcase(state: any): Showcase
 	}
 end
 
+-- The words a showcase name is told apart by when two pieces share it (the Night Patron title and
+-- nameplate are both "Night Patron").
+local KIND_WORDS: { [string]: string } = {
+	badge = "badge",
+	title = "title",
+	nameplate = "nameplate",
+	banner = "banner",
+	skin = "skin",
+	emote = "emote",
+	monster = "monster",
+}
+
+-- The labels for `list` ({ name, kind }): a name used by more than one piece gets its kind,
+-- "Night Patron (title)"; a unique name stays as it is. Pure, same order as `list`.
+function GamePassBookView.distinctNames(list: { { name: string, kind: string? } }): { string }
+	local seen: { [string]: number } = {}
+	for _, entry in list do
+		seen[entry.name] = (seen[entry.name] or 0) + 1
+	end
+	local out: { string } = {}
+	for _, entry in list do
+		local word = if entry.kind then KIND_WORDS[entry.kind] else nil
+		if seen[entry.name] > 1 and word then
+			table.insert(out, entry.name .. " (" .. word .. ")")
+		else
+			table.insert(out, entry.name)
+		end
+	end
+	return out
+end
+
+-- The kind a showcase entry from the server's view is told apart by: its cosmetic kind, or monster.
+function GamePassBookView.entryKind(entry: any): string?
+	if entry.kind == "monster" then
+		return "monster"
+	end
+	return if typeof(entry.cosmeticKind) == "string" then entry.cosmeticKind else nil
+end
+
 -- The request form of a showcase entry from the server's view ({ kind, id }).
 function GamePassBookView.entryKey(entry: any): string
 	return (if entry.kind == "monster" then "m:" else "c:") .. tostring(entry.id)

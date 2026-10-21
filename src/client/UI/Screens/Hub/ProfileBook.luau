@@ -21,6 +21,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local UX = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("UX")
+local GamePassBookView = require(UX:WaitForChild("GamePassBookView"))
 local ProfileBookView = require(UX:WaitForChild("ProfileBookView"))
 local UiLayout = require(UX:WaitForChild("UiLayout"))
 
@@ -390,11 +391,14 @@ local function keeperPage(halves: Halves, view: ProfileBookView.Book)
 	if #keeper.showcase == 0 then
 		note(shelf, "Nothing on your shelf yet.", 2, readable)
 	else
-		local names = {}
+		local labels: { { name: string, kind: string? } } = {}
 		for _, entry in keeper.showcase do
-			table.insert(names, entry.name)
+			table.insert(
+				labels,
+				{ name = tostring(entry.name), kind = GamePassBookView.entryKind(entry) }
+			)
 		end
-		note(shelf, table.concat(names, " · "), 2, readable)
+		note(shelf, table.concat(GamePassBookView.distinctNames(labels), " · "), 2, readable)
 	end
 	local door = openPasses
 	if door then
