@@ -323,7 +323,7 @@ function LockerBook.open(host: Host, previewId: string?)
 	})
 	readyPose = Controls.button({
 		parent = poses,
-		text = "Ready pose",
+		text = "READY animation",
 		style = "paper",
 		small = true,
 		size = UDim2.fromOffset(170, 44),

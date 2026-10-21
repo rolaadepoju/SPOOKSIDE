@@ -398,7 +398,9 @@ function ShopPassShelf.mount(o: Options): Shelf
 		role = Theme.type.caption,
 		size = px(13),
 		color = Theme.text.onPaperSecondary,
-		box = UDim2.fromScale(1, 1),
+		-- Clear of the tag's punched hole on the left edge.
+		box = UDim2.new(1, -px(14), 1, 0),
+		position = UDim2.fromOffset(px(14), 0),
 		name = "Promise",
 		scaled = true,
 		zIndex = 28,

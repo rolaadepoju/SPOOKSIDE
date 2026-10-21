@@ -773,7 +773,14 @@ function Identity.preview(
 ): GuiObject?
 	local w = math.clamp(width or 190, 80, 190)
 	if kind == "title" then
-		return Identity.title(parent, ref, surface, { order = order, name = "Preview", size = 20 })
+		-- Centred in a box of the preview's width: a long title shrinks instead of spilling past the edge.
+		return Identity.title(parent, ref, surface, {
+			order = order,
+			name = "Preview",
+			size = 20,
+			align = Enum.TextXAlignment.Center,
+			box = UDim2.fromOffset(w, 26),
+		})
 	elseif kind == "nameplate" then
 		return Identity.nameplate(parent, sampleName or "Keeper", ref, {
 			surface = surface,
