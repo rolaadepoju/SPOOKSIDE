@@ -82,7 +82,7 @@ local UNIVERSES: { [number]: Table } = {
 			pass_midnight_mail_v1 = 3720171358, -- "Midnight Mail Premium Pass", R$399
 		},
 		bundles = {
-			bundle_candlelight_patron_v1 = 3720171442, -- "Candlelight Patron Bundle", R$149
+			bundle_candlelight_patron_v1 = 3720171442, -- "Candlelight Collection" (renamed 2026-10-21), R$149
 			bundle_vampire_spotlight_v1 = 3720171507, -- "Vampire Spotlight Bundle", R$199
 		},
 		-- Created 2026-10-20 by the lead (owner-authorized), fixed price, Managed Pricing off, icons
@@ -122,7 +122,7 @@ local UNIVERSES: { [number]: Table } = {
 			pass_midnight_mail_v1 = 3720171610, -- "Midnight Mail Premium Pass", R$399
 		},
 		bundles = {
-			bundle_candlelight_patron_v1 = 3720171659, -- "Candlelight Patron Bundle", R$149
+			bundle_candlelight_patron_v1 = 3720171659, -- "Candlelight Collection" (renamed 2026-10-21), R$149
 			bundle_vampire_spotlight_v1 = 3720171753, -- "Vampire Spotlight Bundle", R$199
 		},
 		-- Created 2026-10-20 by the lead (owner-authorized), fixed price, Managed Pricing off, icons
