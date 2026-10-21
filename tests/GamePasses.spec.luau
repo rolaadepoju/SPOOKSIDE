@@ -820,4 +820,22 @@ return {
 		Expect.deepEqual(reloaded.Store.Showcase, {})
 		Expect.deepEqual(ProfileMigrations.shapeProblems(reloaded), {})
 	end,
+
+	["WEAR says where an outfit went when it belongs to another monster"] = function()
+		local View = require(game:GetService("ReplicatedStorage").Shared.UX.GamePassBookView)
+		local function name(id: string): string
+			return string.upper(string.sub(id, 1, 1)) .. string.sub(id, 2)
+		end
+		local tone, text = View.appliedToast({ monster = "witch", skipped = 0 }, "ghost", name)
+		Expect.equal(tone, "warning")
+		Expect.equal(text, "Set on your Witch. Wear the Witch to show it.")
+		Expect.deepEqual(
+			{ View.appliedToast({ monster = "ghost", skipped = 0 }, "ghost", name) },
+			{ "success", "Outfit worn" }
+		)
+		Expect.equal(
+			select(2, View.appliedToast({ monster = "ghost", skipped = 2 }, "ghost", name)),
+			"Worn, except pieces you no longer have"
+		)
+	end,
 }

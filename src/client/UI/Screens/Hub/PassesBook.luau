@@ -235,13 +235,11 @@ function PassesBook.fill(body: ScrollingFrame, close: TextButton, holder: Frame,
 			busy = false
 			if result.ok then
 				if intent == "preset.apply" and typeof(result.data) == "table" then
-					local skipped = result.data.skipped
-					toast(
-						if typeof(skipped) == "number" and skipped > 0 then "warning" else "success",
-						if typeof(skipped) == "number" and skipped > 0
-							then "Worn, except pieces you no longer have"
-							else "Outfit worn"
-					)
+					local hub = state()
+					local locker = if typeof(hub) == "table" then hub.locker else nil
+					local loadout = if typeof(locker) == "table" then locker.loadout else nil
+					local worn = if typeof(loadout) == "table" then loadout.Monster else nil
+					toast(GamePassBookView.appliedToast(result.data, worn, monsterName))
 				else
 					toast("success", "Outfit saved")
 				end

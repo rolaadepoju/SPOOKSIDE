@@ -205,4 +205,26 @@ function GamePassBookView.toggled(current: { string }, entry: string, slots: num
 	return out
 end
 
+-- The toast after WEAR (`preset.apply`): an outfit lives on the monster it was saved for, and a
+-- preset never switches the worn monster (Meta/LoadoutPresets), so when that is not the monster
+-- being worn the toast says where the outfit went instead of claiming it is on show.
+function GamePassBookView.appliedToast(
+	data: any,
+	wornMonster: string?,
+	nameOf: (string) -> string
+): ("success" | "warning", string)
+	local skipped = if typeof(data) == "table" then tonumber(data.skipped) or 0 else 0
+	local monster = if typeof(data) == "table" and typeof(data.monster) == "string"
+		then data.monster
+		else nil
+	if monster and wornMonster and monster ~= wornMonster then
+		local name = nameOf(monster)
+		return "warning", string.format("Set on your %s. Wear the %s to show it.", name, name)
+	end
+	if skipped > 0 then
+		return "warning", "Worn, except pieces you no longer have"
+	end
+	return "success", "Outfit worn"
+end
+
 return table.freeze(GamePassBookView)
