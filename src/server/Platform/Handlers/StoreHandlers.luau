@@ -126,9 +126,18 @@ local function announce(analytics: Ports.AnalyticsSink, userId: number, result: 
 end
 
 function StoreHandlers.catalog(server: Server, userId: number): ErrorCodes.Result
-	local profile = server.ctx.profiles.get(userId)
+	local profile, readOnly = server.ctx.profiles.get(userId)
 	if not profile then
 		return ErrorCodes.fail("PROFILE_NOT_READY")
+	end
+	-- Earned Mastery rewards are claimed by the server: a candle lit on another server, by a DEV
+	-- command or before claims were automatic is claimed here, once, before the view is built.
+	if not readOnly and LaunchStore.masteryPending(profile, catalogOf(server)) then
+		server.ctx.profiles.update(userId, function(live)
+			LaunchStore.claimLitMastery(live, catalogOf(server), server.ctx.clock.now())
+			return nil
+		end)
+		profile = server.ctx.profiles.get(userId) or profile
 	end
 	local view = LaunchStore.view(profile, catalogOf(server))
 	view.monsters = visible(view.monsters)

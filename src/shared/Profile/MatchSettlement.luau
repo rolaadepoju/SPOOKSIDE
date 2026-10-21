@@ -10,11 +10,13 @@
 --   ranked:<MatchId>:rp         the Ranked rating (key name kept from the RP model)
 
 local Shared = script.Parent.Parent
+local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local MembershipBonus = require(Shared.Entitlements.MembershipBonus)
 local Eligibility = require(Shared.Match.Eligibility)
 local MatchResult = require(Shared.Match.MatchResult)
 local MatchRewards = require(Shared.Match.MatchRewards)
 local FirstOfDay = require(Shared.Meta.FirstOfDay)
+local LaunchStore = require(Shared.Meta.LaunchStore)
 local MonsterMastery = require(Shared.Meta.MonsterMastery)
 local RankedMath = require(Shared.Ranked.RankedMath)
 local BattlePass = require(Shared.Seasons.BattlePass)
@@ -56,6 +58,8 @@ export type Summary = {
 	-- The Mastery XP added to the monster played, with its XP and candles before and after (nil
 	-- when no Mastery was granted). Separate from account XP: it never moves Progression.
 	mastery: MonsterMastery.MasteryResult?,
+	-- The Mastery reward ids a candle lit by this match granted (claimed here, once; nil when none).
+	masteryRewards: { string }?,
 	passXp: number?, -- Battle Pass XP added (nil when no pass is running)
 	-- The match's Ranked season had already been closed on this profile (a relayed result applied
 	-- after the season rollover): no rating moved, so the new season is never touched.
@@ -88,6 +92,8 @@ export type Options = {
 	-- The group/Premium facts the match server verified fresh for this player before settling
 	-- (Entitlements/MembershipBonus); nil pays no membership bonus.
 	membership: MembershipBonus.Membership?,
+	-- The launch catalog Mastery rewards are claimed from (default the shipped one; specs inject).
+	catalog: LaunchCatalog.Catalog?,
 }
 
 local MatchSettlement = {}
@@ -264,6 +270,12 @@ function MatchSettlement.settle(
 			local hasTrack = (options and options.masteryTrack) or MonsterMastery.hasTrack
 			if grants.mastery and hasTrack(entry.monster) then
 				summary.mastery = MonsterMastery.addXp(profile, entry.monster, rewards.masteryXp)
+				-- A candle this match lit grants its rewards now (Meta/LaunchStore.claimLitMastery).
+				local catalog = (options and options.catalog) or LaunchCatalog.DEFAULT
+				local claimed = LaunchStore.claimLitMastery(profile, catalog, now)
+				if #claimed > 0 then
+					summary.masteryRewards = claimed
+				end
 			elseif grants.mastery then
 				grants.mastery = false
 				table.insert(grants.reasons, "no Mastery track for " .. entry.monster)

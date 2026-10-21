@@ -356,6 +356,51 @@ function LaunchStore.claimMastery(
 	return { ok = true, replay = false, kind = "mastery", ref = key, granted = ids }
 end
 
+-- The lit candles of owned monsters whose rewards are not claimed yet ({ monster, candle }, in
+-- catalog then candle order).
+local function unclaimedCandles(
+	profile: Profile,
+	catalog: LaunchCatalog.Catalog
+): { { monster: string, candle: number } }
+	local out = {}
+	for _, monster in catalog.monsters do
+		if LaunchStore.ownsMonster(profile, monster.id) then
+			for candle = 1, LaunchStore.candlesLit(profile, monster.id) do
+				if not LaunchStore.masteryClaimed(profile, monster.id, candle) then
+					table.insert(out, { monster = monster.id, candle = candle })
+				end
+			end
+		end
+	end
+	return out
+end
+
+-- True when a lit candle's rewards are still unclaimed (a cheap check before a write).
+function LaunchStore.masteryPending(profile: Profile, catalog: LaunchCatalog.Catalog): boolean
+	return #unclaimedCandles(profile, catalog) > 0
+end
+
+-- Claims every lit, unclaimed candle of every owned monster. The SERVER calls this where Mastery
+-- XP lands (Profile/MatchSettlement) and before it answers the store catalog, so an earned reward
+-- is never left waiting on a request no screen sends. Idempotent: each candle is claimed once
+-- (claimMastery's ledger key). Returns the cosmetic ids granted, in candle order.
+function LaunchStore.claimLitMastery(
+	profile: Profile,
+	catalog: LaunchCatalog.Catalog,
+	now: number
+): { string }
+	local granted: { string } = {}
+	for _, pending in unclaimedCandles(profile, catalog) do
+		local result =
+			LaunchStore.claimMastery(profile, catalog, pending.monster, pending.candle, now)
+		local ids: { string } = if result.ok and result.granted then result.granted else {}
+		for _, id in ids do
+			table.insert(granted, id)
+		end
+	end
+	return granted
+end
+
 -- ---- equip ------------------------------------------------------------------------------------
 
 -- Equips `itemId` in `slot` (clears the slot when nil). Monster slots need `monsterId` (an owned

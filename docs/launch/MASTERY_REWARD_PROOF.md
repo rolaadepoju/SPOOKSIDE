@@ -25,6 +25,7 @@ session; **LIVE** = seen in a published place; **NOT VERIFIED** = no runtime evi
 
 - Each of the 110 rows exists, is FINAL and finished (`CosmeticReadiness`), is earned only
   (`acquisition = { "MASTERY" }`), has no Coin or Robux price and is never crate-eligible.
+- **Claims are automatic (2026-10-21).** No screen ever sent `store.claimMastery`, so lit candles never granted their rewards (found in the DEV Player: Witch at 3 candles without its title). The server now claims every lit, unclaimed candle of an owned monster in match settlement (`summary.masteryRewards`) and before it answers `store.catalog` (`LaunchStore.claimLitMastery`; `tests/MasteryAutoClaim.spec`). The intent stays for completeness.
 - A Mastery-maxed profile claims each candle once: the claim grants exactly that rung's ids into the
   inventory; a second claim answers `ALREADY_CLAIMED` and grants nothing.
 - Every wearable reward equips into its own slot on its own monster; another monster's MASTERED

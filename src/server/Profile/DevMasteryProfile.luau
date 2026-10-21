@@ -8,8 +8,11 @@
 --                       the next candle's threshold (step through all ten in the Locker)
 --   test-mastery-near   sets it 1 XP short of the next candle, so the next official match lights
 --                       it and the postmatch candle-lit moment plays
---   test-mastery-reset  sets that monster's Mastery XP back to 0 (milestone claims and ledger keys
---                       are kept; no Mastery reward exists at launch)
+--   test-mastery-reset  sets that monster's Mastery XP back to 0 (milestone claims, ledger keys and
+--                       claimed Mastery rewards are kept)
+--
+-- The rewards of the candles lit here are claimed by the server the next time the player's store
+-- catalog is read (the Locker, Mastery book or Shop; Meta/LaunchStore.claimLitMastery).
 --
 -- Only `MonsterMastery[monster]` changes (XP, and Level recomputed from it): account XP, levels,
 -- Coins, inventory, other monsters, stats and history are untouched, so the account-vs-Mastery
