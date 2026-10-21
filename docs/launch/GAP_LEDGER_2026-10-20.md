@@ -8,7 +8,7 @@ The LAUNCH_DASHBOARD "Last updated 2026-10-19" header is stale against the 2026-
 
 ## 2026-10-21 corrections (current state wins over the rows below)
 
-Deployed privately: latest `lc-2026-10-21.10` = `c1885d4f` (all ten places, both universes Private; .1 = `1dac7c10`; [deploy record](../testing/evidence/deploy/DEPLOY_2026-10-21.md)). Rows below that this supersedes:
+Deployed privately: latest `lc-2026-10-21.11` = `6edc2e6b` (all ten places, both universes Private; .1 = `1dac7c10`; [deploy record](../testing/evidence/deploy/DEPLOY_2026-10-21.md)). Rows below that this supersedes:
 
 | Row below | Current state | Evidence |
 |---|---|---|
