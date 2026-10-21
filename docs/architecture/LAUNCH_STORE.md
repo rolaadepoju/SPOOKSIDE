@@ -21,7 +21,7 @@ Profile schema **v4** (migration 4, additive). Ownership reuses the existing set
 | `Wallet.Coins` | the one Coin balance (existing); Coins earned before graduation carry over |
 | `Store.Equipped[monster][slot]` | equipped cosmetic per monster per slot: skin, inkwork, socialIdle, selectAnim, readyAnim, resultPose, emote1-4, abilityVfx, stamp |
 | `Store.ProfileEquipped[slot]` | profile cosmetics: nameplate, title, badge, banner |
-| `Store.MasteryClaims[monster][candle]` | claimed Mastery rungs (earned by a lit candle, then claimed) |
+| `Store.MasteryClaims[monster][candle]` | claimed Mastery rungs (earned by a lit candle, then claimed by the SERVER: in match settlement as the candle lights and before every `store.catalog` answer, `LaunchStore.claimLitMastery`; no screen sends `store.claimMastery`) |
 | `Store.Receipts[id]` | idempotency records: `req:<requestId>` (newest 100 kept) and `robux:<PurchaseId>` (permanent) |
 | `Store.Crate` | `Opened`, `LastAt`, `Recent` (last 20 results). There is no pity counter by design |
 | `Entitlements` ledger | provenance keys `store:monster:<id>`, `store:cosmetic:<id>`, `store:mastery:<monster>:<candle>`, `crate:<requestId>`, `purchase:<PurchaseId>` |
@@ -42,7 +42,7 @@ Finished Mastery rungs (`FINISHED_RUNGS` in LaunchCatalog): candle 1 stamp, 3 ti
 
 | Module | Job |
 |---|---|
-| `Meta/LaunchStore` | `buyMonster`, `buyCosmetic`, `claimMastery`, `equip`, `openCrate`, `view`. Pure, takes a profile and the catalog |
+| `Meta/LaunchStore` | `buyMonster`, `buyCosmetic`, `claimMastery`, `claimLitMastery` / `masteryPending` (automatic claims), `equip`, `openCrate`, `view`. Pure, takes a profile and the catalog |
 | `Meta/Crate` | `LINEUP`, `get`, `priceOf`, `pools`, `availability`, `roll(facts, catalog, rng, selection)`, `odds(facts, catalog, selection)`, `lineupView`, `restrictedFromPolicy` (a `selection` is `{ crateType, monsterId? }`) |
 | `Meta/CoinPackReceipts` | productId to pack, `apply` a receipt once |
 | `Meta/MonsterStore` | `canBuyMonster` (existing); the store reuses its reasons |
