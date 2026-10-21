@@ -37,6 +37,8 @@ local CustomLobbyScreen = {}
 CustomLobbyScreen.TOPIC = "customLobby"
 CustomLobbyScreen.SETTINGS_DEBOUNCE = 0.4 -- seconds after the last +/- before the limit is sent
 CustomLobbyScreen.WARNING_REFRESH = 5 -- seconds between refreshes of the idle closeout line
+-- Below this canvas width a centred sheet meets the docked chat window, so it keeps right.
+CustomLobbyScreen.CHAT_CLEAR_WIDTH = 1400
 
 -- The match screens' mounted view shape (Screens/MatchScreens); a lobby has no result choice.
 export type Mounted = { frame: Frame, destroy: () -> (), enableChoice: (() -> ())? }
@@ -122,13 +124,17 @@ function CustomLobbyScreen.mount(root: Frame, settingsSeal: (Frame) -> ()): Moun
 	local canvas = Kit.canvas(root)
 	local width = math.min(720, canvas.w - 32)
 	local height = math.min(620, canvas.h - 48)
+	-- Roblox's chat window docks top-left and a lobby is where friends talk: on a narrow screen the
+	-- sheet keeps to the right so chat never covers the settings or START (live DEV check,
+	-- 2026-10-21: the chat window took the clicks meant for Short and START).
+	local keepRight = canvas.w < CustomLobbyScreen.CHAT_CLEAR_WIDTH
 	local sheet = Shapes.new({
 		kind = "sheet",
 		material = "night",
 		parent = frame,
 		size = UDim2.fromOffset(width, height),
-		position = UDim2.fromScale(0.5, 0.5),
-		anchor = Vector2.new(0.5, 0.5),
+		position = if keepRight then UDim2.new(1, -16, 0.5, 0) else UDim2.fromScale(0.5, 0.5),
+		anchor = if keepRight then Vector2.new(1, 0.5) else Vector2.new(0.5, 0.5),
 		name = "Sheet",
 		plate = "night",
 		padding = 24,
