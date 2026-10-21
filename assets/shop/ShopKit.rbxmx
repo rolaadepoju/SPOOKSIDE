@@ -30,7 +30,7 @@
 				<float name="ScaleFactor">1</float>
 				<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 				<OptionalCoordinateFrame name="WorldPivotData"></OptionalCoordinateFrame>
-				<BinaryString name="AttributesSerialize"><![CDATA[AQAAAAkAAABLaXRTb3VyY2UCRQAAAGFzc2V0cy9zaG9wL3Nob3Bfa2l0Lmpzb247IG1lc2hlcyB1cGxvYWRlZCB1bmRlciBSb2xhV29ya3MgMjAyNi0xMC0xNg==]]></BinaryString>
+				<BinaryString name="AttributesSerialize"></BinaryString>
 				<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 				<bool name="DefinesCapabilities">false</bool>
 				<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
