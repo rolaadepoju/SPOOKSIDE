@@ -224,3 +224,13 @@ Each is sized as one worker task with owned files. Do not edit files outside own
 | 12 | Hub life: next-map/next-mode preview on the gate, in-world leaderboard boards, dashboard refresh to the 2026-10-20 truth | M | `UX/HubGateView.luau`, `Presentation/Cinematic/*Hub*`, `docs/LAUNCH_DASHBOARD.md` |
 
 Owner-only items are in section 5; do not wait on them for 1 to 6 and 9 to 12.
+
+## 2026-10-21 overnight findings (lc-2026-10-21.4)
+
+| # | Finding | State | Owner action |
+|---|---|---|---|
+| A | **Emote Wheel+ has no usable benefit at launch.** Finished emotes per monster (catalog, FINAL only): Werewolf/Witch/Ghost/Skeleton 3 (Coin, Mastery, one Midnight Mail emote), the six Coin monsters 2 (Coin, Mastery). The base wheel already has four places, so slots 5-6 (the R$99 pass's whole benefit) can never be filled today. The copy ("Two more places … six in all") is literally true but the benefit is hollow. | FOUND (not changed: a sales decision) | Choose: take Emote Wheel+ off sale until each monster has 5+ emotes, or commission universal / more per-monster emotes. Recommended: off sale for launch. |
+| B | Monster Trunk ships with five finished pieces per monster (30 Monster Collection clips added). | DONE, DEV Player verified | none |
+| C | Night-Gold sweep: all ten render with readable eyes and faces, intact silhouettes and gold accents in day light; in a no-lamp dark test the darkest finishes (Werewolf, Scarecrow, Patchwork) lose edge definition while the eyes stay readable. The maps are lamp-lit, so no change. | STUDIO VERIFIED (`testing/evidence/mastery/2026-10-21/`) | none |
+| D | All 50 Mastery and 9 Midnight Mail clips load and drive their own rigs in engine. Playback at each UI moment (Select READY, Top 3 pose, Hub idle) is covered by specs and the registry readers, not seen live for every monster. | STUDIO VERIFIED (load + rig) | none |
+| E | Two-account Custom / social, four-account Ranked, physical phone and controller | NOT VERIFIED (no extra accounts or hardware here) | provide accounts / hardware |
