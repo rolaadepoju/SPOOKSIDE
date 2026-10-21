@@ -87,7 +87,7 @@ base.Position = STEM_BASE - stem.Position
 base.Parent = stem
 stem.Parent = model
 model.WorldPivot = CFrame.new() -- the ball centre
-model:SetAttribute("Source", "SPK_HeroPumpkin_v2")
+model:SetAttribute("AssetSource", "SPK_HeroPumpkin_v2")
 model:SetAttribute("Manifest", "assets/objective/hero_pumpkin.json")
 
 local folder = ReplicatedStorage:FindFirstChild("ObjectiveArt") or Instance.new("Folder")
