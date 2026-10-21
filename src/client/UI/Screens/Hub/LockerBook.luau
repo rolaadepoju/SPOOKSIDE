@@ -548,7 +548,7 @@ function LockerBook.open(host: Host, previewId: string?)
 					text = choice.name,
 					style = if choice.active then "candle" else "paper",
 					small = true,
-					size = UDim2.fromOffset(math.clamp(#choice.name * 11 + 44, 110, 230), 44),
+					size = UDim2.fromOffset(math.clamp(#choice.name * 11 + 44, 110, 320), 44),
 					order = index,
 					name = "Choice_" .. (choice.id or "default"),
 					onClick = function()
@@ -557,6 +557,19 @@ function LockerBook.open(host: Host, previewId: string?)
 						end
 					end,
 				})
+				-- Long names ("Patchwork Mastery Ready Animation") are measured once laid out, so the
+				-- plate always holds its words; never wider than the row.
+				local function fit()
+					local words = button.label.TextBounds.X
+					local room = chips.AbsoluteSize.X
+					if words > 0 then
+						local width = math.max(110, math.ceil(words) + 44)
+						button.holder.Size =
+							UDim2.fromOffset(if room > 0 then math.min(width, room) else width, 44)
+					end
+				end
+				button.label:GetPropertyChangedSignal("TextBounds"):Connect(fit)
+				fit()
 				-- A skin you do not wear can be seen on the hero before you equip it.
 				if row.slot == "skin" and not choice.active then
 					button.button.MouseEnter:Connect(function()

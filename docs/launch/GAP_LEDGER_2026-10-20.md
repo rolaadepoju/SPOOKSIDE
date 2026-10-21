@@ -28,6 +28,7 @@ Deployed privately: latest `lc-2026-10-21.8` = `28cbb662` (all ten places, both 
 | Friend invite / notification / Join Group / Premium prompts MISSING | built (Social book invite, notification, group and Premium buttons); live prompts NOT VERIFIED | section 1 table |
 | Emote Wheel+ | kept on sale as is (owner decision 2026-10-21); places 5-6 unusable until more emotes ship | finding A below |
 | Mastery rewards granted once when lit | they were NEVER granted (no screen sent the claim); fixed in .8: the server claims lit candles in settlement and before the store catalog; DEV Player verified | DEPLOY_2026-10-21.md .8 |
+| Intent audit (2026-10-21): every server intent checked for a client caller | besides `store.claimMastery` (fixed), only retired or deferred routes have none: `report.submit` (moderation backend, no in-game form; Roblox's own report covers launch), `reward.promo` (post-launch), `unlock.attack` (Attack Trials off), legacy `locker.equip` / `query.state` / `query.stats` / `query.beginner` / `beginner.next` / `tutorial.*` | this row |
 
 Still open after these: two- and four-account runs (Custom, party, Join Friend, Ranked, Hub rotation with real players), phone and controller hardware, a real purchase prompt, membership bonus proofs, Mastery playback at each UI moment, the overhead identity plate seen live.
 
