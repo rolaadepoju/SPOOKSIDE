@@ -120,6 +120,17 @@ Base `527dc9c2` → `1793ab5d` (pushed). Not yet deployed (production still `lc-
 | Badges 6-8 | WAITING | next free GMT window (2026-10-21 00:00 GMT or later) |
 | Still to do | — | Studio verification of shop/crates/clips; Capture 4-client run + Moon/Draw on screen; DEV + production private deploy; Roblox Player smoke on the new candidate |
 
+## 2026-10-21 overnight close (run stopped by the owner)
+
+| Area | State |
+|---|---|
+| Monster Trunk | ships: five finished pieces for every monster (Coin skin, personality emote, three Collection clips); DEV Player opens x3; production view |
+| Mastery | rewards now claimed by the server (settlement, store catalog, monster purchase; `28cbb662`, `1fe63ead`); shrine and tooltips name rewards; candle moment says what unlocked (spec only); DEV Player: claims, equips, Locker READY / pose, Hub emote, Select READY |
+| Shop | bundle cards fixed; showcase names; wardrobe plates fit; every shelf seen on production |
+| Game Passes | all four benefits seen live on production (creator-owned passes, no purchase) |
+| Badges / analytics | real awards and Creator Hub receipt observed |
+| Not deployed to production | `39ad707e` Next goal tap, `2c8f2026` kit attribute (DEV Hub only) |
+
 ## Acceptance matrix
 
 Status is the implementation state; Result is verification (PASS = seen working where stated).

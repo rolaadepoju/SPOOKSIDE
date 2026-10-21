@@ -919,3 +919,10 @@ Branch `integration/full-production`. Deployed privately (all ten places, both u
 - **Regression caught before production:** .9's `TextBounds` plate fit read scaled pixels and shrank every wardrobe plate; .9 went to DEV only and .10 replaced it.
 - **Lessons:** Studio can lose its graphics device under low memory (DXGI 887a0005); a stalled "Applying script changes" close can be ended safely after the publishes land (memory updated). `TextBounds` is in scaled pixels: size Ink plates in canvas units. Keyboard-only steering under computer use cannot play a Keep round, so podium pose and first-of-day bonus stay unseen live.
 - **Open:** two/four-account checks, phone and controller hardware, a real purchase prompt, membership bonus proofs, the podium result pose and plaza social idle live, the overhead identity plate live; the candle-moment "Unlocked" line (`383e79f8`) ships with the next candidate.
+
+## 2026-10-21 — run stopped by the owner
+
+- .11 on production (all five) and DEV (four); the DEV Hub has `2c8f2026` (.12) from a publish that completed just before the stop; the rest of .12 was not published.
+- Since the last entry: .11 (candle-moment Unlocked line, claim at monster purchase after a review with no critical/high findings), Next goal strip tap (`39ad707e`), ShopKit reserved attribute rename (`2c8f2026`), DEV daily-claim cycle and Mastery title catch-up seen live, stale docs corrected.
+- Both universes Private; no Robux, no purchases; untracked `msgA.txt` and `user references (must look)/` left untouched.
+
