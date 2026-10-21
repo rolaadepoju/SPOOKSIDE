@@ -105,4 +105,17 @@ return {
 		Expect.truthy(p.Inventory.Cosmetics.witch_title_mastery)
 		Expect.truthy(LaunchStore.masteryClaimed(p, "witch", 3))
 	end,
+
+	["buying a monster claims the candles it lit before it was owned"] = function()
+		local profile: any = ProfileSchema.default()
+		profile.Progression.Level = 8
+		profile.Wallet.Coins = 5000
+		atCandles(profile, "vampire", 2)
+		Expect.falsy(LaunchStore.masteryPending(profile, CATALOG), "not owned: nothing pending")
+		local bought = LaunchStore.buyMonster(profile, CATALOG, "req-vamp-1", "vampire", 1000)
+		Expect.truthy(bought.ok, tostring((bought :: any).reason))
+		Expect.truthy(profile.Inventory.Cosmetics.vampire_stamp, "candle 1 claimed at purchase")
+		Expect.truthy(LaunchStore.masteryClaimed(profile, "vampire", 2))
+		Expect.falsy(LaunchStore.masteryPending(profile, CATALOG))
+	end,
 }

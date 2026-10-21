@@ -233,6 +233,8 @@ function LaunchStore.buyMonster(
 	end
 	profile.Inventory.Monsters[monsterId] = true
 	LaunchStore.recordReceipt(profile, LaunchStore.requestKey(requestId), "monster", monsterId, now)
+	-- Mastery XP earned before it was owned (Beginner, trials) lights candles that are claimed now.
+	LaunchStore.claimLitMastery(profile, catalog, now)
 	return {
 		ok = true,
 		replay = false,
