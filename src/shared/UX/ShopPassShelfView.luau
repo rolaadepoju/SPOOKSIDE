@@ -77,7 +77,7 @@ local UNIT: { [string]: { unit: string, key: string, line: string } } = {
 	wardrobe_plus = {
 		unit = "saved outfits",
 		key = "presets",
-		line = "Swap your monster, skin, emotes and profile pieces in one tap.",
+		line = "Put a monster's saved skin, emotes and profile pieces back in one tap.",
 	},
 	emote_wheel_plus = {
 		unit = "emote slots",

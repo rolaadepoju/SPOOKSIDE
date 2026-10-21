@@ -42,6 +42,8 @@ UxReportHandlers.EVENTS = table.freeze({
 		"badge",
 		"bundle",
 		"crate",
+		"pumpkin", -- a pumpkin skin (the objective's own cosmetic)
+		"vfx", -- an ability effect cosmetic
 	}),
 	pass_view = table.freeze({ "book", "premium" }),
 	-- Game Passes: the pass id only (Catalog/GamePassCatalog). Telemetry; ownership is the

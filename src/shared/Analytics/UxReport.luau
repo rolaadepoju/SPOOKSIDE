@@ -21,6 +21,8 @@ local KIND_VALUE: { [string]: string } = {
 	banner = "banner",
 	badge = "badge",
 	stamp = "badge",
+	pumpkinSkin = "pumpkin",
+	abilityVfx = "vfx",
 }
 
 -- The preview value for an item id the shop selected (nil when it is not a known kind).

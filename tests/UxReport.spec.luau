@@ -36,4 +36,25 @@ return {
 		Expect.equal(UxReport.previewValue("candlelight_patron"), "bundle")
 		Expect.equal(UxReport.previewValue("not_a_thing"), nil)
 	end,
+
+	["every catalog item the shop can preview reports an allowlisted kind"] = function()
+		local LaunchCatalog =
+			require(game:GetService("ReplicatedStorage").Shared.Catalog.LaunchCatalog)
+		local UxReportHandlers = require(
+			game:GetService("ServerScriptService").Server.Platform.Handlers.UxReportHandlers
+		)
+		local allowed = {}
+		for _, value in UxReportHandlers.EVENTS.store_preview do
+			allowed[value] = true
+		end
+		local seen = {}
+		for id, item in LaunchCatalog.DEFAULT.byId do
+			local value = UxReport.previewValue(id)
+			Expect.truthy(value ~= nil, id .. " (" .. item.kind .. ") reports no preview kind")
+			Expect.truthy(allowed[value :: string], id .. " reports " .. tostring(value))
+			seen[item.kind] = true
+		end
+		Expect.truthy(seen.pumpkinSkin, "pumpkin skins are in the catalog")
+		Expect.equal(UxReport.previewValue("pumpkin_skin_tallow"), "pumpkin")
+	end,
 }

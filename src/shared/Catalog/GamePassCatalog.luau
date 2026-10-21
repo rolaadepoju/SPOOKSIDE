@@ -95,7 +95,7 @@ local PASSES: { Pass } = {
 		id = "wardrobe_plus",
 		productKey = "wardrobe_plus",
 		displayName = "Wardrobe+",
-		description = "Room for more looks. Save and swap eight outfits instead of three: your monster, skin, emotes and profile pieces in one tap. Convenience only.",
+		description = "Room for more looks. Save eight outfits instead of three: a monster's skin and emotes plus your profile pieces, put back in one tap. Wear that monster to apply its outfit; it never changes your monster or attack. Convenience only.",
 		benefits = {
 			"8 saved presets instead of 3",
 			"Each preset keeps your monster, skin, emotes and profile pieces",
