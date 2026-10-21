@@ -96,8 +96,9 @@ return {
 		Expect.equal(
 			labels.next,
 			string.format(
-				"%s Mastery XP to candle III",
-				MasteryView.number(LEVEL_XP[3] - LEVEL_XP[2] - 250)
+				"%s Mastery XP to candle III: %s",
+				MasteryView.number(LEVEL_XP[3] - LEVEL_XP[2] - 250),
+				MasteryView.rewardName("werewolf", 3) :: string
 			)
 		)
 		Expect.equal(labels.mastered, nil)
@@ -105,19 +106,24 @@ return {
 		Expect.equal(done.count, "10 / 10 candles")
 		Expect.equal(done.next, nil)
 		Expect.equal(done.mastered, "MASTERED")
-		Expect.equal(MasteryShrineView.tooltip(track, 1), "Candle I  ·  lit")
+		local function reward(index: number): string
+			return MasteryView.rewardName("werewolf", index) :: string
+		end
+		Expect.equal(MasteryShrineView.tooltip(track, 1), "Candle I  ·  lit  ·  " .. reward(1))
 		Expect.equal(
 			MasteryShrineView.tooltip(track, 3),
 			string.format(
-				"Candle III  ·  %s Mastery XP to go",
-				MasteryView.number(LEVEL_XP[3] - LEVEL_XP[2] - 250)
+				"Candle III  ·  %s Mastery XP to go  ·  %s",
+				MasteryView.number(LEVEL_XP[3] - LEVEL_XP[2] - 250),
+				reward(3)
 			)
 		)
 		Expect.equal(
 			MasteryShrineView.tooltip(track, 7),
 			string.format(
-				"Candle VII  ·  lights at %s Mastery XP",
-				MasteryView.number(LEVEL_XP[7])
+				"Candle VII  ·  lights at %s Mastery XP  ·  %s",
+				MasteryView.number(LEVEL_XP[7]),
+				reward(7)
 			)
 		)
 		Expect.equal(MasteryShrineView.tooltip(track, 11), nil)

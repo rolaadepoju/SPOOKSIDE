@@ -482,11 +482,20 @@ return {
 		Expect.equal(MasteryView.track("ghost", 0 / 0).lit, 0)
 	end,
 
-	["no invented Mastery reward: nothing is promised at any candle"] = function()
-		for candle = 0, 10 do
+	["the next candle names its real catalog reward; a mastered monster promises nothing"] = function()
+		for candle = 0, 9 do
 			local xp = MonsterMastery.thresholdFor(candle) or 0
-			Expect.equal(MasteryView.track("werewolf", xp).nextReward, nil, "candle " .. candle)
+			local track = MasteryView.track("werewolf", xp)
+			Expect.equal(track.nextReward, MasteryView.rewardName("werewolf", candle + 1))
+			Expect.truthy(track.nextReward, "candle " .. candle + 1 .. " has a reward")
 		end
+		Expect.equal(
+			MasteryView.track("werewolf", MonsterMastery.thresholdFor(10) :: number).nextReward,
+			nil
+		)
+		Expect.equal(MasteryView.rewardName("ghost", 9), "Ghost Mastery Ready Animation")
+		Expect.truthy(string.find(MasteryView.rewardName("ghost", 10) :: string, " + ", 1, true))
+		Expect.equal(MasteryView.rewardName("ghost", 11), nil)
 	end,
 
 	["the tenth candle in a match is the mastered moment"] = function()

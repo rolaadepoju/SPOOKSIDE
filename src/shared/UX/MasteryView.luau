@@ -9,19 +9,37 @@
 --   unlit      a candle the monster has not reached
 --   glow       the current candle: its wick glows and its wax warms with the progress toward it
 --   lit        a candle whose threshold the monster's Mastery XP has passed
---   milestone  candles 5 and 10 carry an authored treatment (presentation only: no reward)
+--   milestone  candles 5 and 10 carry an authored treatment
 --   mastered   all ten lit
 --
--- No rarity tiers, no Coins, no stats: Mastery is attachment. A "next reward" is shown only when a
--- Mastery reward actually exists; none does at launch, so `nextReward` is always nil.
+-- No rarity tiers, no Coins, no stats: Mastery is attachment. Every candle grants its real catalog
+-- rewards (Catalog/LaunchCatalog Mastery ladder, claimed by the server); `nextReward` names the
+-- next candle's.
 
 local Shared = script.Parent.Parent
+local LaunchCatalog = require(Shared.Catalog.LaunchCatalog)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local MonsterMastery = require(Shared.Meta.MonsterMastery)
 
 local MasteryView = {}
 
 MasteryView.CANDLES = MonsterMastery.CANDLES
+
+-- The rewards candle `candle` grants `monsterId`, by their catalog names in ladder order, joined
+-- with " + " (candle 10: the MASTERED skin and pose); nil for a candle with none.
+function MasteryView.rewardName(monsterId: string, candle: number): string?
+	local names: { string } = {}
+	for _, item in LaunchCatalog.DEFAULT.items do
+		if
+			item.monsterId == monsterId
+			and item.candle == candle
+			and LaunchCatalog.has(item, "MASTERY")
+		then
+			table.insert(names, item.displayName)
+		end
+	end
+	return if #names > 0 then table.concat(names, " + ") else nil
+end
 -- The player's own published snapshot (Server/PlayerData value): { [monsterId] = Mastery XP }.
 MasteryView.DATA_NAME = MonsterMastery.DATA_NAME
 -- Authored milestone candles (presentation only).
@@ -51,8 +69,7 @@ export type Track = {
 	mastered: boolean,
 	milestoneLit: number?, -- the highest milestone candle lit (5 or 10)
 	candles: { Candle },
-	-- Always nil at launch: no Mastery reward is implemented (MasteryConfig.REWARD_PLAN is
-	-- planning data). Set only when real reward content exists.
+	-- What the next candle grants ("Ghost Mastery Ready Animation"); nil once mastered.
 	nextReward: string?,
 	litText: string,
 	nextText: string?,
@@ -134,7 +151,7 @@ function MasteryView.track(monsterId: string, xp: number): Track
 		mastered = mastered,
 		milestoneLit = milestoneLit,
 		candles = candles,
-		nextReward = nil,
+		nextReward = if current then MasteryView.rewardName(monsterId, current) else nil,
 		litText = if mastered
 			then "All ten candles lit"
 			elseif lit == 0 then "No candles lit yet"

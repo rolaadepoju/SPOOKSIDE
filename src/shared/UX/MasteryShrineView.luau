@@ -327,7 +327,7 @@ function MasteryShrineView.labels(track: MasteryView.Track): Labels
 				"%s Mastery XP to candle %s",
 				MasteryView.number(track.toNext),
 				MasteryShrineView.roman(track.current)
-			)
+			) .. (if track.nextReward then ": " .. track.nextReward else "")
 			else nil,
 		mastered = if track.mastered then MasteryShrineView.MASTERED else nil,
 	}
@@ -340,12 +340,16 @@ function MasteryShrineView.tooltip(track: MasteryView.Track, index: number): str
 		return nil
 	end
 	local name = "Candle " .. MasteryShrineView.roman(index)
+	local reward = MasteryView.rewardName(track.monster, index)
+	local tail = if reward then "  ·  " .. reward else ""
 	if c.state == "lit" then
-		return name .. "  ·  lit"
+		return name .. "  ·  lit" .. tail
 	elseif c.state == "glow" and track.toNext then
 		return string.format("%s  ·  %s Mastery XP to go", name, MasteryView.number(track.toNext))
+			.. tail
 	end
 	return string.format("%s  ·  lights at %s Mastery XP", name, MasteryView.number(c.threshold))
+		.. tail
 end
 
 -- "CANDLE III LIT".
