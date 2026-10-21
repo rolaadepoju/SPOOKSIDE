@@ -26,6 +26,7 @@ local Ink = UI:WaitForChild("Ink")
 local Shapes = require(Ink.Shapes)
 local Controls = require(Ink.Controls)
 local Motion = require(Ink.Motion)
+local Type = require(Ink.Type)
 local Focus = require(Ink.Focus)
 local MasteryStage = require(Ink.MasteryStage)
 
@@ -157,6 +158,25 @@ function MasteryMoment.open(
 	local button = continueButton :: Controls.Button
 	button.holder.Visible = false
 	button.holder.ZIndex = MasteryMoment.Z + 6
+	-- What the lit candle granted, beside Continue (the server already claimed it).
+	local unlocked = if moment.unlockedText
+		then Type.label({
+			parent = card.content,
+			text = moment.unlockedText,
+			role = Theme.type.section,
+			size = px(18),
+			color = Theme.state.focus,
+			wrap = true,
+			box = UDim2.fromOffset(math.max(120, cardW - 270), 52),
+			position = UDim2.new(0, 16, 1, -10),
+			anchor = Vector2.new(0, 1),
+			name = "Unlocked",
+		})
+		else nil
+	if unlocked then
+		unlocked.ZIndex = MasteryMoment.Z + 6
+		unlocked.Visible = false
+	end
 
 	local seconds = stage.play(moment, {
 		onContinue = function()
@@ -164,6 +184,9 @@ function MasteryMoment.open(
 				return
 			end
 			button.holder.Visible = true
+			if unlocked then
+				unlocked.Visible = true
+			end
 			Focus.start(button.button)
 			veil.Activated:Connect(close)
 		end,

@@ -516,6 +516,10 @@ return {
 		Expect.deepEqual(moment.newlyLit, { 10 })
 		Expect.equal(moment.line, "Candle 10 lit")
 		Expect.equal(moment.addedText, "+100 Mastery XP")
+		Expect.equal(
+			moment.unlockedText,
+			"Unlocked: " .. (MasteryView.rewardName("ghost", 10) :: string)
+		)
 		local quiet = MasteryView.postmatch({
 			matchId = "m-quiet",
 			state = "saved",
@@ -530,6 +534,7 @@ return {
 		}, "m-quiet") :: MasteryView.Moment
 		Expect.deepEqual(quiet.newlyLit, {})
 		Expect.equal(quiet.line, nil, "progress without a new candle: no line")
+		Expect.equal(quiet.unlockedText, nil, "no new candle: nothing unlocked")
 	end,
 
 	["the candle-lit moment: full beats, and restrained under Reduced Motion and Reduced Flash"] = function()

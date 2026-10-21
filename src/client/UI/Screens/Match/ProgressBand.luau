@@ -279,7 +279,7 @@ function ProgressBand.render(
 				local after = mastery.after
 				caption.Text = mastery.addedText
 					.. "  ·  "
-					.. (if after.nextText then after.nextText else after.litText)
+					.. (mastery.unlockedText or after.nextText or after.litText)
 			end
 		end
 		if shrine.threeD and #mastery.newlyLit > 0 then

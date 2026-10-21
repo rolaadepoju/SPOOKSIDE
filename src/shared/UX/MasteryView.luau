@@ -200,6 +200,9 @@ export type Moment = {
 	line: string?, -- "Candle 4 lit" for the highest candle lit this match
 	addedText: string, -- "+132 Mastery XP"
 	heading: string, -- "Werewolf Mastery"
+	-- What the candles this match lit granted (the server claims them in settlement):
+	-- "Unlocked: Ghost Mastery Emote"; nil when no candle was lit.
+	unlockedText: string?,
 }
 
 -- The postmatch Mastery moment from THIS match's saved result only (`matchId` must match): the
@@ -230,6 +233,13 @@ function MasteryView.postmatch(result: any, matchId: string?): Moment?
 	end
 	local highest = newlyLit[#newlyLit]
 	local added = cleanXp(mastery.added or (after.xp - before.xp))
+	local unlocked: { string } = {}
+	for _, candle in newlyLit do
+		local reward = MasteryView.rewardName(mastery.monster, candle)
+		if reward then
+			table.insert(unlocked, reward)
+		end
+	end
 	return {
 		monster = mastery.monster,
 		name = after.name,
@@ -241,6 +251,7 @@ function MasteryView.postmatch(result: any, matchId: string?): Moment?
 		line = if highest then string.format(MasteryView.LIT_LINE, highest) else nil,
 		addedText = string.format("+%s Mastery XP", MasteryView.number(added)),
 		heading = after.name .. " Mastery",
+		unlockedText = if #unlocked > 0 then "Unlocked: " .. table.concat(unlocked, " + ") else nil,
 	}
 end
 
