@@ -186,6 +186,9 @@ export type Onboarding = {
 	-- pointer sequence this player has finished or skipped. 0 = never shown. Migration 8 sets it
 	-- for everyone already graduated, so only players who graduate after it shipped see it.
 	HubPointerVersionSeen: number,
+	-- What's New (Onboarding/WhatsNew): announcement id -> server time it was dismissed. Optional:
+	-- nil until the first dismissal, so it needs no migration and old ids are never removed.
+	AnnouncementsSeen: { [string]: number }?,
 }
 
 local ProfileSchema = {}

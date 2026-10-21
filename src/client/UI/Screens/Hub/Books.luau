@@ -43,6 +43,7 @@ local SocialBook = require(script.Parent.SocialBook) -- friends, party, players 
 local CuriosityShop = require(script.Parent.CuriosityShop) -- INTERNAL Coins table tester (DevStoreTable)
 local ShopV2 = require(script.Parent.ShopV2) -- the Curiosity Shop (storePreview)
 local CustomPanel = require(script.Parent.CustomPanel) -- CUSTOM HOOK (Custom Matches)
+local WhatsNewBook = require(script.Parent.WhatsNewBook) -- the launch panel (Yard and Hub)
 
 local Books = {}
 
@@ -51,6 +52,8 @@ export type Context = {
 	state: () -> { [string]: any }?,
 	refresh: () -> (),
 	onOpened: (string?) -> (), -- the open tab id (nil when closed)
+	yard: boolean?, -- THE YARD's variant of the shell (What's New shows its Yard version)
+	play: (() -> ())?, -- the Hub's own PLAY press (What's New's main button)
 }
 
 local open: { id: string, holder: Frame }? = nil
@@ -88,6 +91,7 @@ local TITLES: { [string]: { kicker: string, title: string } } = {
 	ranked = { kicker = "Solo queue", title = "Ranked" },
 	welcome = { kicker = "The Yard complete", title = "Welcome" },
 	custom = { kicker = "With friends", title = "Custom game" },
+	whatsnew = { kicker = "Spookside launch", title = "What's New" },
 }
 
 function Books.close()
@@ -124,6 +128,7 @@ local function sheet(id: string): (ScrollingFrame, TextButton, Frame)
 			or id == "pass"
 			or id == "passes"
 			or id == "social"
+			or id == "whatsnew"
 		then math.min(820, canvas.h - 140 - 24)
 		else 560
 	local height = math.min(if compact then canvas.h - 24 else math.max(560, tall), canvas.h - 48)
@@ -625,6 +630,32 @@ local OPENERS: { [string]: (string?) -> () } = {
 	custom = function()
 		local body, close = sheet("custom")
 		CustomPanel.fill(body, close, { close = Books.close })
+	end,
+	-- What's New (Screens/Hub/WhatsNewBook). However it closes (seal, B, PLAY, a card's door),
+	-- that is the dismissal: the server records the current announcement once.
+	whatsnew = function()
+		local body, close, holder = sheet("whatsnew")
+		local state = context.state()
+		local start = WhatsNewBook.fill(body, {
+			state = state,
+			variant = if context.yard then "yard" else "hub",
+			go = function(target)
+				(Books :: any).open(target) -- defined below the openers
+			end,
+			play = context.play,
+			close = Books.close,
+		})
+		focusMap(close, body)
+		Focus.start(start)
+		local offer = if state and state.arrival then state.arrival.whatsNew else nil
+		local id = if typeof(offer) == "table" and typeof(offer.id) == "string"
+			then offer.id
+			else nil
+		if id then
+			holder.Destroying:Once(function()
+				task.spawn(Session.request, "hub.whatsNewSeen", { id = id })
+			end)
+		end
 	end,
 }
 

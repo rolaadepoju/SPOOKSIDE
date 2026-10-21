@@ -129,9 +129,10 @@ local function passDoor(
 	})
 	Type.label({
 		parent = text,
-		text = entry.line,
+		text = if entry.countdown then entry.line .. " · " .. entry.countdown else entry.line,
 		role = Theme.type.caption,
 		color = Theme.text.onPaperSecondary,
+		scaled = true,
 		order = 2,
 	})
 	local button = Controls.button({
@@ -442,7 +443,7 @@ function RetentionPanel.render(body: ScrollingFrame, state: any, hooks: Hooks): 
 	end
 	local first: GuiObject? = nil
 	local door: GuiObject? = nil
-	local entry = PassBookView.entry(state)
+	local entry = PassBookView.entry(state, nil, Session.serverNow())
 	local openPass = hooks.openPass
 	if entry and openPass then
 		door = passDoor(body, entry, nextOrder(), openPass)

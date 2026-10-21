@@ -299,6 +299,11 @@ function HubPointer.init(api: Hooks)
 	hooks = api
 end
 
+-- Offered and not yet finished or skipped: What's New waits for it.
+function HubPointer.pending(): boolean
+	return offered and not finished
+end
+
 -- Called on every Hub refresh with query.hub's `arrival.hubPointer` (nil on the Yard).
 function HubPointer.sync(offer: any)
 	offered = typeof(offer) == "table" and offer.show == true

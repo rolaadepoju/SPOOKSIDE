@@ -372,9 +372,21 @@ return {
 		local qaEnd = qaStart + 56 * 86400
 		Expect.equal(PassCatalog.window(0, 0), nil, "no date set: no pass runs")
 		local live = LiveConfig.default()
-		Expect.equal(live.settings.battlePass.startsAt, 0, "the shipped config schedules no pass")
-		Expect.equal(live.settings.battlePass.endsAt, 0)
-		Expect.equal(live.settings.firstNight.launchAt, 0, "and no First Night date")
+		-- Season 1 (owner decision 2026-10-21): Midnight Mail runs until 1 Dec 2026 10:00 CST.
+		Expect.equal(live.settings.battlePass.passId, "midnight_mail")
+		Expect.equal(live.settings.battlePass.endsAt, 1796140800, "2026-12-01T16:00:00Z")
+		Expect.equal(
+			os.date("!%Y-%m-%dT%H:%M:%SZ", live.settings.battlePass.endsAt),
+			"2026-12-01T16:00:00Z",
+			"10:00 CST (UTC-6) on 1 December, not CDT"
+		)
+		Expect.truthy(live.settings.battlePass.startsAt > 0)
+		Expect.truthy(live.settings.battlePass.startsAt < live.settings.battlePass.endsAt)
+		Expect.equal(
+			live.settings.firstNight.launchAt,
+			0,
+			"First Night waits for the public launch, not the pass"
+		)
 		local window = PassCatalog.window(qaStart, qaEnd)
 		Expect.falsy(
 			PassCatalog.running(window, qaStart - 10),

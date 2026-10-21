@@ -140,9 +140,12 @@ local DEFAULTS: Settings = {
 		rolaworksGroupId = 446344096,
 	},
 	battlePass = {
+		-- Season 1: Midnight Mail (owner decision 2026-10-21): runs from its activation build to
+		-- 1 December 2026, 10:00 CST = 2026-12-01T16:00:00Z. The one canonical season end: the
+		-- Pass Book and Rewards countdowns read it from query.hub, never from a local clock.
 		passId = "midnight_mail",
-		startsAt = 0,
-		endsAt = 0,
+		startsAt = 1792626000, -- 2026-10-21T23:40:00Z, when the activation build was made
+		endsAt = 1796140800, -- 2026-12-01T16:00:00Z
 		closeSalesSeconds = 3600,
 	},
 	firstNight = {

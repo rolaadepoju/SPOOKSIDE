@@ -100,8 +100,12 @@ return {
 	["no pass runs until the owner schedules its window (flag on, window unset)"] = function()
 		local live = LiveConfig.default()
 		Expect.truthy(live.flags.battlePass)
+		-- An operator clearing the window (0 / 0) stops the pass; the shipped config runs Season 1.
+		Expect.equal(PassCatalog.window(0, 0), nil)
 		local settings = live.settings.battlePass
-		Expect.equal(PassCatalog.window(settings.startsAt, settings.endsAt), nil)
+		local window = PassCatalog.window(settings.startsAt, settings.endsAt)
+		Expect.truthy(window ~= nil, "Season 1 is scheduled")
+		Expect.falsy(PassCatalog.running(window, settings.endsAt), "it ends at its end")
 		-- A kill switch still refuses claims.
 		local off = LiveConfig.resolve({ battlePass = false }, nil, nil)
 		Expect.equal(BattlePass.claim(fresh(600), S1, 1, "free", off, 0).reason, "disabled")

@@ -22,6 +22,7 @@ local Loadout = require(Shared.Catalog.Loadout)
 local GroupRewards = require(Shared.Entitlements.GroupRewards)
 local MonsterCatalog = require(Shared.Catalog.MonsterCatalog)
 local HubPointer = require(Shared.Onboarding.HubPointer)
+local WhatsNew = require(Shared.Onboarding.WhatsNew)
 local MonsterMastery = require(Shared.Meta.MonsterMastery)
 local MonsterRoster = require(Shared.Meta.MonsterRoster)
 local Onboarding = require(Shared.Meta.Onboarding)
@@ -392,6 +393,8 @@ function HubState.build(server: Server, userId: number): { [string]: any }?
 			onboarding = Onboarding.snapshot(profile, readOnly, live),
 			-- The Hub first-visit pointer: true once, right after the graduation welcome.
 			hubPointer = HubPointer.offer(profile, server.role, readOnly),
+			-- What's New (Onboarding/WhatsNew): open once on the Yard or the Hub, reopenable.
+			whatsNew = WhatsNew.offer(profile, server.role, readOnly),
 		},
 		currentGame = current,
 		-- THE YARD (Beginner role; docs/architecture/THE_YARD.md): the same shell in its Yard

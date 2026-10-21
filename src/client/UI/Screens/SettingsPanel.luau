@@ -4,7 +4,8 @@
 -- comfort (Reduced motion, Reduced camera motion, Camera shake, Reduced flash), Interface size and,
 -- on touch devices, the touch button size. − / + steppers and On/Off toggles work the same on
 -- keyboard, touch and gamepad. Changes preview at once and are saved when the sheet closes (DONE or
--- B), clamped by the server. FEEDBACK saves, then opens the feedback form.
+-- B), clamped by the server. FEEDBACK saves, then opens the feedback form. WHAT'S NEW (only when
+-- the caller passes it: the Yard and the Hub) saves, then reopens the launch panel.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -142,7 +143,11 @@ local function row(
 	return plus.button
 end
 
-function SettingsPanel.open(onClosed: (() -> ())?)
+export type Extras = {
+	whatsNew: (() -> ())?, -- reopens What's New (Screens/Hub/WhatsNewBook)
+}
+
+function SettingsPanel.open(onClosed: (() -> ())?, extras: Extras?)
 	SettingsPanel.close()
 	local values = SettingsView.values(Session.settings())
 	local gui = Kit.screen("SpooksideSettings", Theme.layer.settings)
@@ -248,11 +253,32 @@ function SettingsPanel.open(onClosed: (() -> ())?)
 		text = "Done",
 		style = "candle",
 		size = UDim2.fromOffset(220, 56),
-		order = 2,
+		order = 3,
 		onClick = finish,
 	})
 	done.button.NextSelectionLeft = feedback.button
 	feedback.button.NextSelectionRight = done.button
+	local openWhatsNew = extras and extras.whatsNew
+	if openWhatsNew then
+		local whatsNew = Controls.button({
+			parent = actions,
+			text = "What's New",
+			style = "paper",
+			size = UDim2.fromOffset(200, 56),
+			order = 0,
+			name = "WhatsNew",
+			onClick = function()
+				Session.saveSettings(values)
+				SettingsPanel.close()
+				if onClosed then
+					onClosed()
+				end
+				openWhatsNew()
+			end,
+		})
+		whatsNew.button.NextSelectionRight = feedback.button
+		feedback.button.NextSelectionLeft = whatsNew.button
+	end
 	Motion.panelIn(sheet.holder, "settings")
 	local start = Focus.apply("ST-01", { rows = rows, done = done.button })
 	Kit.focus(start or done.button)

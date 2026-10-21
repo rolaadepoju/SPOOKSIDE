@@ -1,24 +1,34 @@
 --!strict
 -- The feedback port on Roblox servers (Ports.FeedbackPort, docs/platform/PLAYER_FEEDBACK_SYSTEM.md):
--- server facts about the sender, and delivery to the authenticated feedback relay over HTTPS.
+-- server facts about the sender, and delivery of the validated report to Discord over HTTPS.
 --
--- Secrets. The relay URL and its bearer token are Roblox experience secrets read with
--- HttpService:GetSecret (set in the Creator Dashboard, never in this repository). They are passed
--- to HttpService:RequestAsync as Secret values and never live in source, attributes, remotes,
--- ReplicatedStorage or logs. The Discord webhook is not here at all: only the relay holds it.
--- Without the secrets (or with HTTP requests disabled) delivery fails cleanly and the player is
--- told it did not arrive.
+-- Secrets (Roblox experience secrets, Creator Dashboard, one per universe, never in this
+-- repository). They are read with HttpService:GetSecret on this server only, passed to
+-- HttpService:RequestAsync as Secret values (a Secret cannot be printed or turned into a string)
+-- and never live in source, attributes, remotes, ReplicatedStorage, analytics, profiles or logs;
+-- no error or answer to a player ever carries them.
+--   SPOOKSIDEWEBHOOK  the universe's Discord webhook URL (owner, 2026-10-21; DEV and production
+--                     each hold their own). When present, the server posts the fixed embed
+--                     (Platform/FeedbackDiscord) straight to it. This is the live path.
+--   spk_feedback_relay_url / _token  the earlier relay path (tools/feedback-relay), used only
+--                     when the webhook secret is absent.
+-- Without a secret (or with HTTP requests disabled) delivery fails cleanly and the player is told
+-- it did not arrive.
 --
--- Delivery is confirmed only by the relay's 2xx answer with { ok = true }. One retry on a network
--- error or a 5xx, never more; a 4xx (bad token, refused report) is not retried.
+-- Delivery is confirmed only by a 2xx answer (Discord with ?wait=true answers 200 once the
+-- message exists; the relay must also say { ok = true }). One retry on a network error or a 5xx,
+-- never more; a 4xx (bad webhook, rate limit, refused report) is not retried.
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local FeedbackDiscord = require(script.Parent.Parent.FeedbackDiscord)
+
 local RobloxFeedback = {}
 
+RobloxFeedback.WEBHOOK_SECRET = "SPOOKSIDEWEBHOOK"
 RobloxFeedback.URL_SECRET = "spk_feedback_relay_url"
 RobloxFeedback.TOKEN_SECRET = "spk_feedback_relay_token"
 RobloxFeedback.ATTEMPTS = 2
@@ -56,8 +66,44 @@ function RobloxFeedback.facts(userId: number): { [string]: any }?
 	}
 end
 
--- Sends one report to the relay. True only when the relay confirmed it.
+-- Posts one report to the universe's Discord webhook. True only on Discord's 2xx answer. The
+-- reasons returned are short fixed strings (never the URL, the response body or an engine error).
+local function deliverToWebhook(webhook: any, report: { [string]: any }): (boolean, string?)
+	local ok, url = pcall(function(): any
+		return webhook:AddSuffix("?wait=true")
+	end)
+	if not ok then
+		return false, "webhook secret unusable"
+	end
+	local body = HttpService:JSONEncode(FeedbackDiscord.payload(report))
+	for attempt = 1, RobloxFeedback.ATTEMPTS do
+		local sent, response = pcall(function(): any
+			return HttpService:RequestAsync({
+				Url = url,
+				Method = "POST",
+				Headers = { ["Content-Type"] = "application/json" },
+				Body = body,
+			} :: any)
+		end)
+		if sent and response.Success then
+			return true, nil
+		end
+		local status = if sent then response.StatusCode else nil
+		local retryable = not sent or (typeof(status) == "number" and status >= 500)
+		if not retryable or attempt == RobloxFeedback.ATTEMPTS then
+			return false, if sent then "discord status " .. tostring(status) else "network error"
+		end
+		task.wait(RobloxFeedback.RETRY_SECONDS)
+	end
+	return false, "discord unreachable"
+end
+
+-- Sends one report: to the Discord webhook secret when this universe has one, else to the relay.
 function RobloxFeedback.deliver(report: { [string]: any }): (boolean, string?)
+	local webhook = secret(RobloxFeedback.WEBHOOK_SECRET)
+	if webhook ~= nil then
+		return deliverToWebhook(webhook, report)
+	end
 	local url = secret(RobloxFeedback.URL_SECRET)
 	local token = secret(RobloxFeedback.TOKEN_SECRET)
 	if url == nil or token == nil then

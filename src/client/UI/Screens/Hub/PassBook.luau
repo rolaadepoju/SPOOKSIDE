@@ -2,7 +2,8 @@
 -- The Battle Pass book (the Rewards book's "Open pass" door; Books id "pass"). Midnight Paper &
 -- Ink: a night sheet holding paper things. Top to bottom:
 --   * the pass header: tier hex, XP tube toward the next tier, the next reward, the owner's dates
---     when the server gives them (never a countdown);
+--     when the server gives them and the season countdown (the server's end time against server
+--     time, re-read every 30 seconds while the book is open);
 --   * the premium plate: Unlock premium (Robux, only with a product), Owned, Waiting (the prompt
 --     closed and the server has not confirmed) or "Not on sale yet";
 --   * the reward stage for the selected cell: its real preview (identity items through Ink/
@@ -325,7 +326,13 @@ function PassBook.fill(body: ScrollingFrame, close: TextButton, holder: Frame, h
 	end
 
 	local function headerCard(order: number)
-		local shape = framed(body, if view.window then 112 else 96, order, "Header")
+		local countdown = PassBookView.countdown(view.endsAt, Session.serverNow())
+		local shape = framed(
+			body,
+			96 + (if view.window then 16 else 0) + (if countdown then 22 else 0),
+			order,
+			"Header"
+		)
 		local hex = Pieces.levelHex(shape.content, view.tier, 56)
 		hex.Position = UDim2.fromOffset(0, 0)
 		local column = Instance.new("Frame")
@@ -371,6 +378,30 @@ function PassBook.fill(body: ScrollingFrame, close: TextButton, holder: Frame, h
 				color = Theme.text.onPaperMuted,
 				order = 5,
 			})
+		end
+		if countdown then
+			local label = Type.label({
+				parent = column,
+				text = countdown,
+				role = Theme.type.section,
+				color = Theme.text.onPaper,
+				box = UDim2.new(1, 0, 0, 20),
+				scaled = true,
+				order = 6,
+				name = "Countdown",
+			})
+			local endsAt = view.endsAt
+			local function tick()
+				if not label.Parent then
+					return
+				end
+				label.Text = Type.caseFor(
+					Theme.type.section,
+					PassBookView.countdown(endsAt, Session.serverNow()) or "Season over"
+				)
+				task.delay(30, tick)
+			end
+			task.delay(30, tick)
 		end
 	end
 

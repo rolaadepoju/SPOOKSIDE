@@ -7,8 +7,9 @@
 --   * an item is named only when the server says a claim grants it AND the shared catalog knows
 --     it; a manifest row whose art is not finished arrives as `pending` and is a calm "Art coming"
 --     plate with NO claim;
---   * dates are shown only when the server provides them, and there is no countdown at all (an
---     unscheduled pass has no pass; a scheduled one shows its two dates);
+--   * dates are shown only when the server provides them (an unscheduled pass has no pass); the
+--     season countdown reads the server's `endsAt` against server time (Session.serverNow), never
+--     the player's own clock (`PassBookView.countdown`);
 --   * premium is a BUY only when `pass.productId > 0` (the server zeroes it unless sales are open,
 --     every premium row is finished and a product exists); otherwise "Not on sale yet";
 --   * the purchase is confirmed only by the server's answer (`premiumOwned`), never by the prompt.
@@ -97,7 +98,8 @@ export type View = {
 	tiers: { Tier },
 	premium: PremiumPlate,
 	policy: string,
-	window: string?, -- "Runs 12 Nov 2026 to 10 Jan 2027 (UTC)", only when the server gave dates
+	window: string?, -- "Runs 21 Oct 2026 to 01 Dec 2026 (UTC)", only when the server gave dates
+	endsAt: number?, -- the season end (UTC seconds) the countdown reads, only from the server
 	claims: { Claim }, -- every claimable cell in tier order
 	batch: { Claim }, -- what one Claim All press sends: the first CLAIM_BATCH of them
 	claimAllLabel: string?,
@@ -342,16 +344,44 @@ local function premiumPlate(bp: any, pass: any, waiting: boolean, loading: boole
 	}
 end
 
-local function windowText(bp: any): string?
+local function validWindow(bp: any): boolean
 	local s, e = bp.startsAt, bp.endsAt
-	if typeof(s) ~= "number" or typeof(e) ~= "number" or s <= 0 or e <= s then
+	return typeof(s) == "number" and typeof(e) == "number" and s > 0 and e > s
+end
+
+local function windowText(bp: any): string?
+	if not validWindow(bp) then
 		return nil
 	end
 	return string.format(
 		"Runs %s to %s (UTC)",
-		tostring(os.date("!%d %b %Y", s)),
-		tostring(os.date("!%d %b %Y", e))
+		tostring(os.date("!%d %b %Y", bp.startsAt)),
+		tostring(os.date("!%d %b %Y", bp.endsAt))
 	)
+end
+
+-- The season countdown from the server's end time and server time: days and hours while more
+-- than a day is left ("Season ends in 40d 16h"), hours and minutes on the last day, minutes in
+-- the last hour. Nil once the season is over (the pass then simply stops running).
+function PassBookView.countdown(endsAt: number?, now: number): string?
+	if typeof(endsAt) ~= "number" or endsAt <= 0 then
+		return nil
+	end
+	local left = math.floor(endsAt - now)
+	if left <= 0 then
+		return nil
+	end
+	local days = left // 86400
+	local hours = (left % 86400) // 3600
+	local minutes = (left % 3600) // 60
+	if days >= 1 then
+		return string.format("Season ends in %dd %dh", days, hours)
+	elseif hours >= 1 then
+		return string.format("Season ends in %dh %dm", hours, minutes)
+	elseif minutes >= 1 then
+		return string.format("Season ends in %dm", minutes)
+	end
+	return "Season ends in under a minute"
 end
 
 local EMPTY_PREMIUM: PremiumPlate = {
@@ -504,6 +534,7 @@ function PassBookView.build(
 		premium = plate,
 		policy = PassBookView.POLICY,
 		window = windowText(bp),
+		endsAt = if validWindow(bp) then bp.endsAt else nil,
 		claims = claims,
 		batch = batch,
 		claimAllLabel = if #claims > PassBookView.CLAIM_BATCH
@@ -526,10 +557,17 @@ function PassBookView.find(view: View, pick: Claim?): Cell?
 	return nil
 end
 
--- The Rewards book's door: nil when there is no pass (no window, flag off). No timer, no pressure.
-export type Entry = { title: string, line: string, button: string, ready: number }
+-- The Rewards book's door: nil when there is no pass (no window, flag off). With `now` (server
+-- time) it carries the season countdown, the same one the Pass Book shows.
+export type Entry = {
+	title: string,
+	line: string,
+	button: string,
+	ready: number,
+	countdown: string?,
+}
 
-function PassBookView.entry(state: any, store: any?): Entry?
+function PassBookView.entry(state: any, store: any?, now: number?): Entry?
 	local view = PassBookView.build(state, store)
 	if not view.available then
 		return nil
@@ -544,6 +582,7 @@ function PassBookView.entry(state: any, store: any?): Entry?
 		line = table.concat(parts, " · "),
 		button = PassBookView.ENTRY_BUTTON,
 		ready = ready,
+		countdown = if now then PassBookView.countdown(view.endsAt, now) else nil,
 	}
 end
 

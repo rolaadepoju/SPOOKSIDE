@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage.Shared
 local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local PlayerRouting = require(Shared.Routing.PlayerRouting)
 local HubPointer = require(Shared.Onboarding.HubPointer)
+local WhatsNew = require(Shared.Onboarding.WhatsNew)
 local TutorialFlow = require(Shared.Tutorial.TutorialFlow)
 local BadgeAwarder = require(script.Parent.Parent.BadgeAwarder)
 local BeginnerRuntime = require(script.Parent.Parent.BeginnerRuntime)
@@ -101,6 +102,34 @@ function HubHandlers.routes(): { [string]: any }
 				end
 				local ok = ctx.profiles.update(userId, function(live)
 					HubPointer.markSeen(live)
+					return nil
+				end)
+				if not ok then
+					return ErrorCodes.fail("PROFILE_NOT_READY")
+				end
+				return ErrorCodes.ok({ seen = true })
+			end,
+		},
+		-- What's New was dismissed. Records the current announcement once for a writable profile
+		-- on the Hub or the Yard; an old or unknown id, or a second call, changes nothing.
+		["hub.whatsNewSeen"] = {
+			bucket = "reward",
+			roles = { "Hub", "Beginner" },
+			handler = function(server: Server, userId: number, payload: any)
+				local ctx = server.ctx
+				local profile, readOnly = ctx.profiles.get(userId)
+				if not profile then
+					return ErrorCodes.fail("PROFILE_NOT_READY")
+				end
+				if readOnly or payload.id ~= WhatsNew.CURRENT_ID then
+					return ErrorCodes.fail("NOT_AVAILABLE_HERE")
+				end
+				if WhatsNew.seen(profile, payload.id) then
+					return ErrorCodes.ok({ seen = true })
+				end
+				local now = ctx.clock.now()
+				local ok = ctx.profiles.update(userId, function(live)
+					WhatsNew.markSeen(live, payload.id, now)
 					return nil
 				end)
 				if not ok then

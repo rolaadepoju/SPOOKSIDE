@@ -77,6 +77,7 @@ local gui: ScreenGui
 local root: Frame
 local state: { [string]: any }? = nil
 local graduationShown = false
+local whatsNewShown = false -- opened by itself once this session (Onboarding/WhatsNew)
 local noticeUntil = 0 -- a refusal or queued notice stays readable until then (os.clock)
 local notice = ""
 local pressedUntil = 0 -- STEP IN after an accepted press, until the state moves
@@ -253,6 +254,36 @@ local function refresh()
 		graduationShown = true
 		HubScreen.graduation()
 	end
+	-- What's New (Onboarding/WhatsNew): once, when the server offers it, after the graduation
+	-- welcome and the Hub pointer, never over another book, a menu or a round. Closing it is the
+	-- dismissal the server remembers; this session never reopens it by itself.
+	local whatsNew = if data.arrival then data.arrival.whatsNew else nil
+	if
+		typeof(whatsNew) == "table"
+		and whatsNew.show == true
+		and not whatsNewShown
+		and gui.Enabled
+		and not Kit.modalOpen()
+		and not SettingsPanel.isOpen()
+		and not HubPointer.pending()
+		and not data.arrival.graduationPending
+	then
+		whatsNewShown = true
+		Books.open("whatsnew")
+	end
+end
+
+-- Settings, with a What's New door where the panel is available (the Yard and the Hub after
+-- the First Knock).
+local function openSettings()
+	local offer = if state and state.arrival then state.arrival.whatsNew else nil
+	SettingsPanel.open(refresh, {
+		whatsNew = if typeof(offer) == "table" and offer.available == true
+			then function()
+				Books.open("whatsnew")
+			end
+			else nil,
+	})
 end
 
 local function say(text: string)
@@ -452,7 +483,7 @@ local function bindShortcuts(on: boolean)
 			elseif input.KeyCode == Enum.KeyCode.ButtonX then
 				Books.open("rewards")
 			elseif input.KeyCode == Enum.KeyCode.ButtonSelect then
-				SettingsPanel.open(refresh)
+				openSettings()
 			end
 			return Enum.ContextActionResult.Sink
 		end,
@@ -481,7 +512,7 @@ function HubScreen.start(variant: string?)
 		caption = "Settings",
 		name = "SettingsSeal",
 		onClick = function()
-			SettingsPanel.open(refresh)
+			openSettings()
 		end,
 	})
 	refs.seal = seal
@@ -593,6 +624,8 @@ function HubScreen.start(variant: string?)
 				refs.tabs[index].setOpen(HubViews.bookFor(tab) == id)
 			end
 		end,
+		yard = isYard,
+		play = press,
 	})
 
 	HubPointer.init({

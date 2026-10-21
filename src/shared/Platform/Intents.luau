@@ -48,6 +48,7 @@ export type Intent =
 	| "query.beginner"
 	| "graduation.complete"
 	| "hub.pointerSeen"
+	| "hub.whatsNewSeen"
 	| "beginner.next"
 	| "loadout.save"
 	| "roster.choose"
@@ -153,6 +154,9 @@ local SCHEMAS: { [string]: { [string]: Field } } = {
 	-- The Hub first-visit pointer was finished or skipped (Onboarding/HubPointer). Records the
 	-- current revision once; the client never says which revision or whether it was shown.
 	["hub.pointerSeen"] = {},
+	-- What's New was dismissed (Onboarding/WhatsNew). The id is checked against the server's
+	-- current announcement; any other id changes nothing.
+	["hub.whatsNewSeen"] = { id = { kind = "id", max = 64 } },
 	["beginner.next"] = {},
 	-- Saves the preferred (equipped) monster, attack and skin outside a round (the Hub Locker).
 	-- Validated against the catalog, ownership (only owned monsters) and flags; refused while the

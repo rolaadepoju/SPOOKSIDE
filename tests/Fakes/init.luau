@@ -676,13 +676,17 @@ function Fakes.platform(options: { [string]: any }?)
 	local ctx = Fakes.context(opts)
 	-- Default: a test environment whose Match place carries the dev maps (Matchmaking/MatchMapRules).
 	-- Pass `live` (e.g. LiveConfig.default()) for production rules.
+	-- The shipped config runs Season 1 (a real-date pass window). The fake clock lives in 1970, so
+	-- the fake platform carries no pass window unless a spec sets one (or passes `live`); specs
+	-- that install env.currentPass themselves keep it.
+	local settings = table.clone(opts.settings or { ["custom.allowDevMaps"] = true })
+	if settings["battlePass.startsAt"] == nil and settings["battlePass.endsAt"] == nil then
+		settings["battlePass.startsAt"] = 0
+		settings["battlePass.endsAt"] = 0
+	end
 	local live = opts.live
 		or LiveConfig.withEnvironment(
-			LiveConfig.resolve(
-				opts.flags,
-				opts.settings or { ["custom.allowDevMaps"] = true },
-				opts.events
-			),
+			LiveConfig.resolve(opts.flags, settings, opts.events),
 			Fakes.TEST_ENVIRONMENT
 		)
 	local server =
