@@ -926,3 +926,9 @@ Branch `integration/full-production`. Deployed privately (all ten places, both u
 - Since the last entry: .11 (candle-moment Unlocked line, claim at monster purchase after a review with no critical/high findings), Next goal strip tap (`39ad707e`), ShopKit reserved attribute rename (`2c8f2026`), DEV daily-claim cycle and Mastery title catch-up seen live, stale docs corrected.
 - Both universes Private; no Robux, no purchases; untracked `msgA.txt` and `user references (must look)/` left untouched.
 
+## 2026-10-21 — final release-candidate pass
+
+- Published .12 (`bf3e9a42`) to all ten places; the production Player smoke passed except the server start line, which still stripped `KitSource`. Dropped the attribute (`b0060152`), rebuilt, republished all ten as **.13**; a fresh production Hub log is clean.
+- Production Player smoke PASS (routing, Hub, Profile, Shop, Rewards, Mastery, Custom create, leave/rejoin; Next goal opens Rewards). Battle Pass door hidden in production because no season runs.
+- Both universes Private; no Robux, no purchases; dates and seasons untouched. Multiplayer/hardware items stay NOT VERIFIED / OWNER-ACCEPTED LAUNCH RISK.
+- **Lesson:** renaming an attribute Roblox strips does not prove the cause; check the live log before calling a log fix done.

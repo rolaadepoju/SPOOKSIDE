@@ -129,7 +129,18 @@ Base `527dc9c2` → `1793ab5d` (pushed). Not yet deployed (production still `lc-
 | Shop | bundle cards fixed; showcase names; wardrobe plates fit; every shelf seen on production |
 | Game Passes | all four benefits seen live on production (creator-owned passes, no purchase) |
 | Badges / analytics | real awards and Creator Hub receipt observed |
-| Not deployed to production | `39ad707e` Next goal tap, `2c8f2026` kit attribute (DEV Hub only) |
+| Not deployed to production | `39ad707e` Next goal tap, `2c8f2026` kit attribute (DEV Hub only) — superseded below |
+
+## 2026-10-21 final release-candidate pass
+
+| Area | State |
+|---|---|
+| Release candidate | `lc-2026-10-21.13` = `b0060152`, all five DEV and all five production places, both universes Private |
+| Next goal tap (`39ad707e`) | PASS on production: today's challenge strip opens Rewards |
+| Server start error | `2c8f2026` rename did NOT fix it (`KitSource` still stripped on .12); `b0060152` drops the attribute; fresh production Hub log on .13 has no such line, 0 errors |
+| Production Player smoke | PASS: Router → Hub, Profile, Shop, Rewards, Custom create, Mastery, leave/rejoin; Battle Pass door hidden because no production season runs (by design) |
+| Money | none spent; no purchases |
+| Owner-accepted, NOT VERIFIED | multi-account Ranked/Capture/Custom/parties/Join Friend/spectating/overhead title/Hub rotation, phone, controller, live Robux purchase, Group/Premium bonus |
 
 ## Acceptance matrix
 

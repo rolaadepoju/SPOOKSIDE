@@ -8,7 +8,7 @@ The LAUNCH_DASHBOARD "Last updated 2026-10-19" header is stale against the 2026-
 
 ## 2026-10-21 corrections (current state wins over the rows below)
 
-Deployed privately: latest production `lc-2026-10-21.11` = `6edc2e6b` (DEV Hub `2c8f2026`; both universes Private; .1 = `1dac7c10`; [deploy record](../testing/evidence/deploy/DEPLOY_2026-10-21.md)). Rows below that this supersedes:
+Deployed privately: release candidate `lc-2026-10-21.13` = `b0060152` on all ten places (both universes Private; production Player smoke PASS). Still NOT VERIFIED / OWNER-ACCEPTED LAUNCH RISK (accepted by the owner 2026-10-21, not to be called verified): four-account Ranked, four-account Capture, two-account Custom, parties, Join Friend with two accounts, live multiplayer spectating, overhead title seen by another player, Hub rotation with four players, real phone hardware, physical controller, a live Robux purchase, Group/Premium bonus on a suitable account. Earlier production `lc-2026-10-21.11` = `6edc2e6b` ( .1 = `1dac7c10`; [deploy record](../testing/evidence/deploy/DEPLOY_2026-10-21.md)). Rows below that this supersedes:
 
 | Row below | Current state | Evidence |
 |---|---|---|
