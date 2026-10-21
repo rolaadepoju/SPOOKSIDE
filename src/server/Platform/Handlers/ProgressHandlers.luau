@@ -82,7 +82,8 @@ function ProgressHandlers.routes(): { [string]: any }
 							userId,
 							"attackUnlock",
 							payload.attackId,
-							paid.coins
+							paid.coins,
+							profile.Wallet.Coins
 						)
 					do
 						server.ctx.analytics.emit(event.name, event.payload)

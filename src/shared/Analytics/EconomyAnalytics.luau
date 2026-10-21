@@ -22,11 +22,12 @@ end
 
 -- Events for one player's settlement: the reward breakdown (even when nothing was earned, so
 -- AFK and passive classifications are visible), what was earned, and level-ups. Nothing for a
--- replayed settlement.
+-- replayed settlement. `balance` is the wallet after the grant (Roblox's economy endingBalance).
 function EconomyAnalytics.forSettlement(
 	result: MatchResult.Result,
 	userId: number,
-	summary: MatchSettlement.Summary
+	summary: MatchSettlement.Summary,
+	balance: number?
 ): { Event }
 	local events: { Event } = {}
 	if summary.alreadySettled or not summary.grants.official then
@@ -76,6 +77,7 @@ function EconomyAnalytics.forSettlement(
 				coins = paidCoins,
 				economyVersion = version,
 				passXp = summary.passXp,
+				balance = balance,
 			},
 		})
 	end
@@ -123,7 +125,12 @@ function EconomyAnalytics.forPassProgress(
 end
 
 -- Events for a claim (Daily, Playtime, Premium, group, promo, Battle Pass, challenge, Mastery).
-function EconomyAnalytics.forClaim(userId: number, result: RewardClaim.ClaimResult): { Event }
+-- `balance` is the wallet after the claim.
+function EconomyAnalytics.forClaim(
+	userId: number,
+	result: RewardClaim.ClaimResult,
+	balance: number?
+): { Event }
 	if not result.ok then
 		return {
 			{
@@ -149,6 +156,7 @@ function EconomyAnalytics.forClaim(userId: number, result: RewardClaim.ClaimResu
 				economyVersion = EconomyConfig.VERSION,
 				passXp = result.passXp,
 				key = result.key,
+				balance = balance,
 			},
 		},
 	}
@@ -162,12 +170,13 @@ function EconomyAnalytics.forClaim(userId: number, result: RewardClaim.ClaimResu
 	return events
 end
 
--- Events for a successful Coin spend.
+-- Events for a successful Coin spend. `balance` is the wallet after it.
 function EconomyAnalytics.forSpend(
 	userId: number,
 	sink: string,
 	itemId: string,
-	coins: number
+	coins: number,
+	balance: number?
 ): { Event }
 	return {
 		{
@@ -178,6 +187,7 @@ function EconomyAnalytics.forSpend(
 				coins = coins,
 				itemId = itemId,
 				economyVersion = EconomyConfig.VERSION,
+				balance = balance,
 			},
 		},
 	}

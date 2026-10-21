@@ -121,4 +121,16 @@ return {
 		Expect.falsy(response.ok)
 		Expect.equal(hub.ctx.analytics.count("economy_spent"), 0)
 	end,
+
+	["earn and spend events carry the wallet after the transaction to Roblox's economy chart"] = function()
+		local RobloxAnalyticsMap = require(Shared.Analytics.RobloxAnalyticsMap)
+		local spend = EconomyAnalytics.forSpend(7, "attackUnlock", "witch_hex_gust", 250, 1340)
+		Expect.equal(spend[1].payload.balance, 1340)
+		Expect.deepEqual(AnalyticsEvents.validate(spend[1].name, spend[1].payload), {})
+		local descriptor = RobloxAnalyticsMap.map(spend[1].name, spend[1].payload) :: any
+		Expect.equal(descriptor.endingBalance, 1340)
+		-- Older callers without a balance still validate (the chart then reads 0, documented).
+		local bare = EconomyAnalytics.forSpend(7, "attackUnlock", "witch_hex_gust", 250)
+		Expect.equal(bare[1].payload.balance, nil)
+	end,
 }

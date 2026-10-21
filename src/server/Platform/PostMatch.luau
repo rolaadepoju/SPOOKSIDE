@@ -160,7 +160,8 @@ function PostMatch.run(
 		)
 	end
 	if summary then
-		for _, event in EconomyAnalytics.forSettlement(result, userId, summary) do
+		local balance = if profile then profile.Wallet.Coins else nil
+		for _, event in EconomyAnalytics.forSettlement(result, userId, summary, balance) do
 			deps.analytics.emit(event.name, event.payload)
 		end
 		local pass = deps.currentPass

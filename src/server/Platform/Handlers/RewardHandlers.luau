@@ -63,7 +63,7 @@ function RewardHandlers.claim(
 	if not server.ctx.profiles.commit(userId) then
 		return ErrorCodes.fail("SERVICE_UNAVAILABLE")
 	end
-	for _, event in EconomyAnalytics.forClaim(userId, claimed) do
+	for _, event in EconomyAnalytics.forClaim(userId, claimed, profile.Wallet.Coins) do
 		server.ctx.analytics.emit(event.name, event.payload)
 	end
 	local pass = server.env.currentPass
