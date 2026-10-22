@@ -1,10 +1,12 @@
 --!strict
--- The one owner of hiding the Roblox chat window under full-screen Hub surfaces (the books and the
--- Curiosity Shop). The window fades in on hover and takes clicks meant for the surface under it, so
--- each surface holds the shade while it is open and releases it once when it goes.
+-- The one owner of hiding the Roblox chat under full-screen Hub surfaces (the books and the
+-- Curiosity Shop). The window and its input bar fade in on hover at the bottom left and take clicks
+-- meant for the surface under them, so each surface holds the shade while it is open and releases it
+-- once when it goes. Both are hidden: with only the window off, the input bar still faded in over the
+-- shop's crate tabs and took the Monster Trunk click (live production check 2026-10-22).
 --
--- Holds are counted: the window comes back only when the last hold is released, and only if this
--- module turned it off. Two owners toggling `Enabled` on their own put chat back over the Locker:
+-- Holds are counted: chat comes back only when the last hold is released, and only the parts this
+-- module turned off. Two owners toggling `Enabled` on their own put chat back over the Locker:
 -- the shop's close animation restored it after the Locker had already opened (live private-dev check
 -- 2026-10-18).
 
@@ -12,17 +14,23 @@ local TextChatService = game:GetService("TextChatService")
 
 local ChatShade = {}
 
-local holds = 0
-local hidden: ChatWindowConfiguration? = nil -- the window this module turned off
+local PARTS = { "ChatWindowConfiguration", "ChatInputBarConfiguration" }
 
--- Hides the chat window until the returned release runs (each release counts once).
+local holds = 0
+-- What this module turned off (a ChatWindowConfiguration or ChatInputBarConfiguration; both have
+-- `Enabled`, which the old type solver cannot write through their union).
+local hidden: { any } = {}
+
+-- Hides the chat window and input bar until the returned release runs (each release counts once).
 function ChatShade.hold(): () -> ()
 	holds += 1
 	if holds == 1 then
-		local config = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
-		if config and config.Enabled then
-			config.Enabled = false
-			hidden = config
+		for _, className in PARTS do
+			local config = TextChatService:FindFirstChildOfClass(className) :: any
+			if config and config.Enabled then
+				config.Enabled = false
+				table.insert(hidden, config)
+			end
 		end
 	end
 	local released = false
@@ -32,10 +40,11 @@ function ChatShade.hold(): () -> ()
 		end
 		released = true
 		holds -= 1
-		local config = hidden
-		if holds == 0 and config then
-			hidden = nil
-			config.Enabled = true
+		if holds == 0 then
+			for _, config in hidden do
+				config.Enabled = true
+			end
+			table.clear(hidden)
 		end
 	end
 end
