@@ -329,7 +329,9 @@ function PassBook.fill(body: ScrollingFrame, close: TextButton, holder: Frame, h
 		local countdown = PassBookView.countdown(view.endsAt, Session.serverNow())
 		local shape = framed(
 			body,
-			96 + (if view.window then 16 else 0) + (if countdown then 22 else 0),
+			-- The countdown row (20 + the list gap) sits under the next-reward line and the dates;
+			-- the card grows by a full row so it is never clipped (live check 2026-10-22).
+			96 + (if view.window then 16 else 0) + (if countdown then 34 else 0),
 			order,
 			"Header"
 		)
