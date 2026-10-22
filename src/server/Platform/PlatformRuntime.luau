@@ -13,6 +13,7 @@ local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
 local PartyRegistry = require(Shared.Parties.PartyRegistry)
 local BattlePass = require(Shared.Seasons.BattlePass)
+local PassCatalog = require(Shared.Seasons.PassCatalog)
 local RankedSeasonRollover = require(Shared.Seasons.RankedSeasonRollover)
 local ArrivalRouter = require(script.Parent.ArrivalRouter)
 local BadgeAwarder = require(script.Parent.BadgeAwarder)
@@ -280,6 +281,10 @@ end
 
 function PlatformRuntime.tick(server: Server)
 	local ctx = server.ctx
+	PlatformServer.refreshPass(server)
+	for _, userId in ctx.players.list() do
+		PlatformRuntime.normalizePass(server, userId)
+	end
 	TeleportCoordinator.tick(server.coordinator)
 	-- A Custom session first follows its match (results, reopening, closing), so this tick's
 	-- heartbeat already reports what a joiner would find.
@@ -334,17 +339,49 @@ end
 
 -- Season boundaries applied once per profile when it is ready (idempotent): the Ranked season
 -- rollover and the Battle Pass season switch.
+function PlatformRuntime.normalizePass(server: Server, userId: number)
+	local ctx = server.ctx
+	local active = server.env.currentPass
+	if active and active.endsAt and not BattlePass.active(active, ctx.clock.now()) then
+		PlatformServer.refreshPass(server)
+	end
+	local profile, readOnly = ctx.profiles.get(userId)
+	if not profile or readOnly then
+		return
+	end
+	local def, window = server.env.passDef, server.env.passWindow
+	local now = ctx.clock.now()
+	local pending = server.passPendingSaves or {}
+	server.passPendingSaves = pending
+	if def and window and PassCatalog.needsNormalization(profile, def, window, now) then
+		local ok = ctx.profiles.update(userId, function(p)
+			PassCatalog.normalize(p, def, window, now)
+			return nil
+		end)
+		if ok then
+			pending[userId] = true
+		end
+	end
+	if pending[userId] and ctx.profiles.commit(userId) then
+		pending[userId] = nil
+	end
+end
+
 function PlatformRuntime.applySeasons(server: Server, userId: number)
+	PlatformRuntime.normalizePass(server, userId)
 	local seasonId = server.env.seasonId
+	-- Unscheduled passes can be injected by pure runtime harnesses; shipped passes always
+	-- carry their window and are normalized above through the configured manifest.
 	local pass = server.env.currentPass
-	if not seasonId and not pass then
+	local unscheduled = pass ~= nil and pass.endsAt == nil
+	if not seasonId and not unscheduled then
 		return
 	end
 	server.ctx.profiles.update(userId, function(profile)
 		if seasonId then
 			RankedSeasonRollover.rollover(profile, seasonId)
 		end
-		if pass then
+		if pass and unscheduled then
 			BattlePass.ensureSeason(profile, pass)
 		end
 		return nil
@@ -452,6 +489,9 @@ function PlatformRuntime.arrive(
 end
 
 function PlatformRuntime.playerRemoving(server: Server, userId: number)
+	if server.passPendingSaves then
+		server.passPendingSaves[userId] = nil -- ProfileService releases/saves the dirty record
+	end
 	server.refused[userId] = nil
 	local teleporting = TeleportCoordinator.isPending(server.coordinator, userId)
 	TeleportCoordinator.left(server.coordinator, userId)

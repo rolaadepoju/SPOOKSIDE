@@ -242,8 +242,7 @@ function ChallengeService.claim(
 		data.Claimed[challengeId] = true
 		local passXp = PassConfig.CHALLENGE_XP[def.class] or 0
 		if pass and passXp > 0 then
-			BattlePass.addXp(profile, pass, passXp)
-			result.passXp = passXp
+			result.passXp = BattlePass.addXp(profile, pass, passXp, now)
 		end
 	end
 	return result

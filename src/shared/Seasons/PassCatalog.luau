@@ -164,7 +164,11 @@ end
 
 -- The tier rewards (cosmetic ids, plus the Free track's Coins from PassConfig). A row whose item
 -- is not finished grants nothing yet: an unfinished reward is never given as an invisible id.
-function PassCatalog.build(def: Definition, catalog: LaunchCatalog.Catalog?): BattlePass.Pass
+function PassCatalog.build(
+	def: Definition,
+	catalog: LaunchCatalog.Catalog?,
+	window: Window?
+): BattlePass.Pass
 	local items = (catalog or LaunchCatalog.DEFAULT).byId
 	local function rewardFor(id: string?): RewardLedger.Rewards?
 		if not id then
@@ -176,13 +180,18 @@ function PassCatalog.build(def: Definition, catalog: LaunchCatalog.Catalog?): Ba
 		end
 		return { cosmetics = { id } }
 	end
-	return PassBuilder.build(def.seasonKey, def.seasonKey, function(tier, track)
+	local pass = PassBuilder.build(def.seasonKey, def.seasonKey, function(tier, track)
 		local row = def.rows[tier]
 		if not row then
 			return nil
 		end
 		return rewardFor(if track == "premium" then row.premium else row.free)
 	end)
+	if window then
+		pass.startsAt = window.startsAt
+		pass.endsAt = window.endsAt
+	end
+	return pass
 end
 
 -- The owner-set window from live config values (0 = not scheduled).
@@ -275,6 +284,70 @@ end
 
 export type PremiumGrant = { ok: boolean, replay: boolean, archived: { string } }
 
+-- End the configured pass without starting another one. History preserves the final XP,
+-- premium entitlement and claim marks; the active fields are cleared only after archiving.
+function PassCatalog.finish(
+	profile: any,
+	def: Definition,
+	catalog: LaunchCatalog.Catalog?,
+	now: number
+): { string }
+	local granted = PassCatalog.archiveEarned(profile, def, catalog, now)
+	local data = profile.BattlePass
+	if data.SeasonId == def.seasonKey then
+		data.History[def.seasonKey] = {
+			XP = data.XP,
+			Premium = data.Premium,
+			ClaimedFree = data.ClaimedFree,
+			ClaimedPremium = data.ClaimedPremium,
+		}
+		data.SeasonId = nil
+		data.XP, data.Premium = 0, false
+		data.ClaimedFree, data.ClaimedPremium = {}, {}
+	end
+	return granted
+end
+
+function PassCatalog.needsNormalization(
+	profile: any,
+	def: Definition,
+	window: Window,
+	now: number
+): boolean
+	local data = profile.BattlePass
+	if PassCatalog.running(window, now) then
+		return data.SeasonId ~= def.seasonKey
+	end
+	if now < window.endsAt then
+		return false
+	end
+	if data.SeasonId == def.seasonKey then
+		return true
+	end
+	local history = data.History[def.seasonKey]
+	if history then
+		local pass = PassCatalog.build(def)
+		for tier = 1, BattlePass.tierFor(pass, history.XP) do
+			local row = pass.tiers[tier]
+			if
+				(row.free and not history.ClaimedFree[tostring(tier)])
+				or (history.Premium and row.premium and not history.ClaimedPremium[tostring(tier)])
+			then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+function PassCatalog.normalize(profile: any, def: Definition, window: Window, now: number)
+	if PassCatalog.running(window, now) then
+		PassCatalog.rollover(profile, def, nil, now)
+	elseif now >= window.endsAt then
+		PassCatalog.finish(profile, def, nil, now)
+	end
+end
+
 -- Records premium ownership of THIS pass for a purchase (the product's own pass, never the current
 -- one). Exactly once per receipt (the purchase:<receipt> key) and per pass (bp:<key>:premium). A
 -- receipt for a pass that already ended still grants: the premium rewards the player had earned on
@@ -284,14 +357,18 @@ function PassCatalog.grantPremium(
 	def: Definition,
 	receiptKey: string,
 	catalog: LaunchCatalog.Catalog?,
-	now: number
+	now: number,
+	ended: boolean?
 ): PremiumGrant
 	if not RewardLedger.grant(profile, "purchase:" .. receiptKey, "purchase", {}, now) then
 		return { ok = true, replay = true, archived = {} }
 	end
 	RewardLedger.grant(profile, "bp:" .. def.seasonKey .. ":premium", "battlePass", {}, now)
 	local data = profile.BattlePass
-	if data.SeasonId == nil then
+	if ended and data.SeasonId == def.seasonKey then
+		PassCatalog.finish(profile, def, catalog, now)
+	end
+	if data.SeasonId == nil and data.History[def.seasonKey] == nil and not ended then
 		BattlePass.ensureSeason(profile, PassCatalog.build(def, catalog))
 	end
 	if data.SeasonId == def.seasonKey then

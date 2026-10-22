@@ -17,6 +17,7 @@ local ErrorCodes = require(Shared.Platform.ErrorCodes)
 local FeatureFlags = require(Shared.Flags.FeatureFlags)
 local Intents = require(Shared.Platform.Intents)
 local PlatformServer = require(script.Parent.PlatformServer)
+local PlatformRuntime = require(script.Parent.PlatformRuntime)
 local RateLimiter = require(script.Parent.RateLimiter)
 
 export type Route = {
@@ -89,7 +90,10 @@ function RemoteGateway.handle(
 	if route.flag and not FeatureFlags.enabled(flags, route.flag) then
 		return ErrorCodes.fail("FEATURE_DISABLED")
 	end
-	local ok, result = pcall(route.handler, server, userId, clean)
+	local ok, result = pcall(function()
+		PlatformRuntime.normalizePass(server, userId)
+		return route.handler(server, userId, clean)
+	end)
 	if not ok then
 		if #gateway.errors < RemoteGateway.ERROR_LOG_LIMIT then
 			table.insert(gateway.errors, { intent = intent :: string, message = tostring(result) })

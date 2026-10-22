@@ -44,6 +44,8 @@ export type Decision = "granted" | "notProcessed"
 export type Environment = {
 	products: { [number]: Product },
 	currentPass: BattlePass.Pass?, -- the active season's pass
+	passDef: PassCatalog.Definition?,
+	passWindow: PassCatalog.Window?,
 	isCosmetic: (id: string) -> boolean, -- catalog check
 }
 
@@ -123,7 +125,13 @@ function PurchaseEntitlements.process(
 				if def then
 					-- The product's own pass, whether or not it is still running (a delayed
 					-- receipt for an ended pass still grants what was earned on it).
-					PassCatalog.grantPremium(p, def, purchaseId, nil, ctx.clock.now())
+					local now = ctx.clock.now()
+					local window = env.passWindow
+					local ended = env.passDef ~= nil
+						and env.passDef.id == def.id
+						and window ~= nil
+						and now >= window.endsAt
+					PassCatalog.grantPremium(p, def, purchaseId, nil, now, ended)
 				else
 					-- Legacy product without a pass id: only the running pass, as before.
 					local pass = env.currentPass

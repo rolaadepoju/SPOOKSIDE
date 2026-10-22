@@ -282,8 +282,7 @@ function MatchSettlement.settle(
 			end
 			local pass = options and options.pass
 			if grants.battlePassXp and pass then
-				BattlePass.addXp(profile, pass, rewards.passXp)
-				summary.passXp = math.floor(rewards.passXp)
+				summary.passXp = BattlePass.addXp(profile, pass, rewards.passXp, now)
 			end
 		end
 	end

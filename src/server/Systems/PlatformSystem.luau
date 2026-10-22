@@ -621,14 +621,10 @@ function PlatformSystem.start()
 		sinceReload += PlatformSystem.TICK_SECONDS
 		if sinceReload >= PlatformSystem.CONFIG_RELOAD_SECONDS then
 			sinceReload = 0
+			loaded = LiveConfigLoader.load(configSource, loaded)
 			PlatformServer.setLive(
 				server,
-				withStudioFlags(
-					LiveConfig.withEnvironment(
-						LiveConfigLoader.load(configSource).config,
-						matchEnvironment
-					)
-				)
+				withStudioFlags(LiveConfig.withEnvironment(loaded.config, matchEnvironment))
 			)
 			refreshCampaigns()
 			-- A live kill switch (launchReceipts off / back on) applies to receipts too.

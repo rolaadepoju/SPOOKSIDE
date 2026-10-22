@@ -41,6 +41,7 @@ export type Round = {
 	joinInProgress: boolean, -- the mode and live config allow join-in-progress
 	joinCutoff: number, -- no join-in-progress with less Live time left than this
 	participants: number, -- rostered and present
+	roundParticipants: number?, -- historical seats, including locked players who left
 	capacity: number,
 	minPlayers: number,
 	ready: { [number]: boolean }, -- pressed Ready this loadout
@@ -155,7 +156,7 @@ function HubCasualSession.admission(round: Round?): (CurrentGame.Admission, stri
 	if RESULTS[round.phase] then
 		return "closed", reasons.ROUND_ENDING
 	end
-	if round.participants >= round.capacity then
+	if (round.roundParticipants or round.participants) >= round.capacity then
 		return "full", reasons.ROUND_FULL
 	end
 	if PRE_LOCK[round.phase] then

@@ -60,17 +60,26 @@ function LiveConfigLoader.parse(raw: unknown): Loaded
 	return { config = config, version = version, source = "remote", problems = problems }
 end
 
-function LiveConfigLoader.load(source: Ports.ConfigSource): Loaded
+function LiveConfigLoader.load(source: Ports.ConfigSource, previous: Loaded?): Loaded
 	local ok, raw = source.load()
-	if not ok then
-		return {
+	local loaded = if ok
+		then LiveConfigLoader.parse(raw)
+		else {
 			config = LiveConfig.default(),
 			version = 0,
-			source = "defaults",
+			source = "defaults" :: "defaults",
 			problems = { "config source unavailable" },
 		}
+	if loaded.source == "defaults" and previous then
+		-- A transient read failure must not undo a launch or reopen an expired reward window.
+		return {
+			config = previous.config,
+			version = previous.version,
+			source = previous.source,
+			problems = loaded.problems,
+		}
 	end
-	return LiveConfigLoader.parse(raw)
+	return loaded
 end
 
 return table.freeze(LiveConfigLoader)

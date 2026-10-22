@@ -38,6 +38,7 @@ export type Environment = {
 	-- The configured pass (live config battlePass.passId) and whether premium prompts may open now
 	-- (inside the window, before sales close). Set by refreshPass.
 	passDef: PassCatalog.Definition?,
+	passWindow: PassCatalog.Window?,
 	passSalesOpen: boolean?,
 	-- DEV ONLY QA window for the launch pass on THIS server (Platform/DevPassWindow, set only by
 	-- `/spk test-pass`, which refuses outside Studio and the private-dev environment). In memory,
@@ -73,6 +74,7 @@ export type Server = {
 	refused: { [number]: string }, -- userId → the refusal code sent home with them
 	reports: ReportPolicy.Ledger,
 	feedback: FeedbackPolicy.Ledger, -- per-player cooldown and session cap
+	passPendingSaves: { [number]: boolean }?, -- retry an expiry archive's failed durable commit
 	pages: PageCache.Cache, -- leaderboard pages
 	beats: { signature: string, listingAt: number, directoryAt: number }, -- Match heartbeat throttle
 	-- Hub: the cached Casual listings of the retired external Current Game portal (HubPortal).
@@ -215,8 +217,9 @@ function PlatformServer.refreshPass(server: Server)
 		-- grants premium through /spk test-pass-premium, never a purchase).
 		local now = server.ctx.clock.now()
 		server.env.passDef = PassCatalog.MIDNIGHT_MAIL
+		server.env.passWindow = override
 		server.env.currentPass = if PassCatalog.running(override, now)
-			then PassCatalog.build(PassCatalog.MIDNIGHT_MAIL)
+			then PassCatalog.build(PassCatalog.MIDNIGHT_MAIL, nil, override)
 			else nil
 		server.env.passSalesOpen = false
 		return
@@ -224,13 +227,20 @@ function PlatformServer.refreshPass(server: Server)
 	local def = PassCatalog.get(settings.passId)
 	local window = PassCatalog.window(settings.startsAt, settings.endsAt)
 	if not def or not window then
+		server.env.passWindow = nil
+		-- Preserve an explicitly injected unscheduled pass in engine-free harnesses. Every
+		-- shipped active pass is windowed and must stop when its configuration is removed.
+		if server.env.currentPass and server.env.currentPass.endsAt then
+			server.env.currentPass = nil
+		end
 		server.env.passSalesOpen = false
 		return
 	end
 	local now = server.ctx.clock.now()
 	server.env.passDef = def
+	server.env.passWindow = window
 	server.env.currentPass = if PassCatalog.running(window, now)
-		then PassCatalog.build(def)
+		then PassCatalog.build(def, nil, window)
 		else nil
 	server.env.passSalesOpen = PassCatalog.salesOpen(window, now, settings.closeSalesSeconds)
 end

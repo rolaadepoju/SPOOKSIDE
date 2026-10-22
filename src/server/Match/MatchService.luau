@@ -80,6 +80,8 @@ local MatchCycle = require(Shared.Match.MatchCycle)
 local MatchLifecycle = require(Shared.Match.MatchLifecycle)
 local MatchTypes = require(Shared.Match.MatchTypes)
 local ResultRoster = require(Shared.Match.ResultRoster)
+local RoundParticipants = require(Shared.Match.RoundParticipants)
+local SettlementGuard = require(Shared.Match.SettlementGuard)
 local Spectating = require(Shared.Match.Spectating)
 local RankedRoster = require(Shared.Matchmaking.RankedRoster)
 local ModeCatalog = require(Shared.Modes.ModeCatalog)
@@ -497,9 +499,16 @@ local function markSpectator(userId: number)
 end
 
 -- A player becomes part of this match (on platform places only after admission).
-local function admit(userId: number)
+local function admit(userId: number): boolean
 	local now = time()
 	local existing = roster[userId]
+	if existing and isCapture() and existing.team then
+		local team = CaptureStage.join(userId)
+		if team == nil then
+			return false
+		end
+		existing.team = team
+	end
 	local _, reconnect = Attendance.arrive(existing, now)
 	if existing then
 		-- Their slot, their loadout: a reconnect never reopens loadout choice.
@@ -507,7 +516,7 @@ local function admit(userId: number)
 			log(string.format("%d reconnected", userId))
 			applyToBody(userId, existing.loadout)
 		end
-		return
+		return true
 	end
 	ProfileService.load(userId)
 	local profileState = ProfileService.status(userId)
@@ -515,13 +524,30 @@ local function admit(userId: number)
 		-- No usable profile (a storage failure: ProfileSystem sends them away) or they left while
 		-- it loaded. A storage failure is never participation, so it can never become an abandon.
 		log(string.format("%d not rostered: profile %s", userId, tostring(profileState)))
-		return
+		return false
 	end
 	local loadout = resolveLoadout(userId)
+	now = time()
+	-- Profile loading may yield. Recheck the round's occupied seats afterwards, immediately
+	-- before inserting anything. Historical leavers remain eligible for their original result.
+	local mode = ModeCatalog.get(modeId)
+	if not RoundParticipants.canAdmit(roster, userId, if mode then mode.maxPlayers else 16) then
+		return false
+	end
+	if roster[userId] then
+		return true
+	end
 	local current = state
 	local phase = if current then current.phase else "Waiting"
 	local locked = phase ~= "Waiting" and phase ~= "Loadout"
 	local over = MatchTypes.phaseIndex(phase) > MatchTypes.phaseIndex("Live")
+	local team: number? = nil
+	if isCapture() and locked and not over then
+		team = CaptureStage.join(userId)
+		if team == nil then
+			return false -- no active Capture participant can enter without a team
+		end
+	end
 	roster[userId] = {
 		userId = userId,
 		actorId = userId,
@@ -533,17 +559,15 @@ local function admit(userId: number)
 		priorSeconds = 0,
 		loadout = loadout,
 		canChoose = locked and not over,
+		team = team,
 	}
-	if isCapture() and locked and not over then
-		local team = CaptureStage.join(userId)
-		roster[userId].team = team
-	end
 	if current then
 		local cues = MatchLifecycle.joinCues(current)
 		if #cues > 0 then
 			log(string.format("%d joined during %s: %s", userId, phase, table.concat(cues, ", ")))
 		end
 	end
+	return true
 end
 
 local function onLeave(player: Player)
@@ -1002,44 +1026,56 @@ local function settle(now: number)
 	local current = state :: MatchLifecycle.State
 	local wallNow = platformNow()
 	local endedAt = current.endedAt or now
-	local entries = ResultRoster.collect(
-		roster,
-		platformMatch and platformMatch.roster,
-		wallNow,
-		endedAt,
-		noShowLoadout
-	)
-	local result
 	local capture = if isCapture() then CaptureRules.result() else nil
-	if capture then
-		result = CaptureResult.build({
-			matchId = matchId,
-			matchType = matchType,
-			beginner = PlatformSystem.role() == "Beginner",
-			map = mapId,
-			seasonId = seasonId,
-			startedAt = current.startedAt or now,
-			endedAt = endedAt,
-			completion = current.completion or "timer",
-			roster = entries,
-			outcome = capture.outcome,
-			scores = capture.scores,
-			credit = capture.modeStats,
-			activity = CaptureRules.activity(),
-		})
-	else
-		result = KeepThePumpkinResult.build({
-			matchId = matchId,
-			matchType = matchType,
-			beginner = PlatformSystem.role() == "Beginner",
-			map = mapId,
-			seasonId = seasonId,
-			startedAt = current.startedAt or now,
-			endedAt = endedAt,
-			completion = current.completion or "timer",
-			roster = entries,
-			tracker = KeepThePumpkinRules.state.tracker,
-		})
+	local result = SettlementGuard.build(settlement, function(): MatchResult.Result
+		local entries = ResultRoster.collect(
+			roster,
+			platformMatch and platformMatch.roster,
+			wallNow,
+			endedAt,
+			noShowLoadout
+		)
+		if capture then
+			return CaptureResult.build({
+				matchId = matchId,
+				matchType = matchType,
+				beginner = PlatformSystem.role() == "Beginner",
+				map = mapId,
+				seasonId = seasonId,
+				startedAt = current.startedAt or now,
+				endedAt = endedAt,
+				completion = current.completion or "timer",
+				roster = entries,
+				outcome = capture.outcome,
+				scores = capture.scores,
+				credit = capture.modeStats,
+				activity = CaptureRules.activity(),
+			})
+		else
+			return KeepThePumpkinResult.build({
+				matchId = matchId,
+				matchType = matchType,
+				beginner = PlatformSystem.role() == "Beginner",
+				map = mapId,
+				seasonId = seasonId,
+				startedAt = current.startedAt or now,
+				endedAt = endedAt,
+				completion = current.completion or "timer",
+				roster = entries,
+				tracker = KeepThePumpkinRules.state.tracker,
+			})
+		end
+	end, function(problem)
+		warn(
+			string.format(
+				"[Match] %s result construction failed after retries: %s",
+				matchId,
+				problem
+			)
+		)
+	end)
+	if not result then
+		return
 	end
 	if capture then
 		-- The final Capture state (the HUD publish is throttled): the ended phase and outcome.
@@ -1063,7 +1099,6 @@ local function settle(now: number)
 		seconds = result.endedAt - result.startedAt,
 		completion = result.completion,
 	})
-	settlement.started = true
 	task.spawn(function()
 		local ok, err = pcall(function(): any
 			settleAll(result, wallNow)
@@ -1486,10 +1521,12 @@ function MatchService.enroll(userId: number): boolean
 		return true
 	end
 	local mode = ModeCatalog.get(modeId)
-	if mode and presentCount() >= mode.maxPlayers then
+	if not RoundParticipants.canAdmit(roster, userId, if mode then mode.maxPlayers else 16) then
 		return false
 	end
-	admit(userId)
+	if not admit(userId) then
+		return false
+	end
 	local member = roster[userId]
 	if member then
 		publish(nil)
@@ -1542,6 +1579,7 @@ function MatchService.roundFacts(): { [string]: any }?
 		-- The same cut-off public Casual always had: a joiner can still earn (C-59).
 		joinCutoff = CasualMatchRegistry.joinCutoffSeconds(live()),
 		participants = presentCount(),
+		roundParticipants = RoundParticipants.count(roster),
 		capacity = if mode then mode.maxPlayers else 16,
 		minPlayers = if mode then MatchMapRules.minPlayers(mode, matchType, live()) else 1,
 		ready = ready,

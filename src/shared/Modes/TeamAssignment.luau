@@ -87,4 +87,19 @@ function TeamAssignment.forJoiner(teams: { { number } }, teamSize: number): Team
 	return best
 end
 
+-- Historical teams keep departed participants until settlement. Reconnects keep their own
+-- team; new entrants must reserve a real seat before their body enters Capture.
+function TeamAssignment.join(teams: { { number } }, userId: number, teamSize: number): TeamId?
+	for index, team in teams do
+		if table.find(team, userId) then
+			return index
+		end
+	end
+	local team = TeamAssignment.forJoiner(teams, teamSize)
+	if team then
+		table.insert(teams[team], userId)
+	end
+	return team
+end
+
 return table.freeze(TeamAssignment)

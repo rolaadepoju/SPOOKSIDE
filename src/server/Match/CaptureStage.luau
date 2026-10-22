@@ -161,14 +161,8 @@ end
 
 -- A join-in-progress player: the smaller team with a free seat (nil when both are full).
 function CaptureStage.join(userId: number): number?
-	for _, members in teams do
-		if table.find(members, userId) then
-			return nil
-		end
-	end
-	local team = TeamAssignment.forJoiner(teams, CaptureThePumpkin.TEAM_SIZE)
+	local team = TeamAssignment.join(teams, userId, CaptureThePumpkin.TEAM_SIZE)
 	if team then
-		table.insert(teams[team], userId)
 		setTeamAttribute(userId, team)
 	end
 	return team

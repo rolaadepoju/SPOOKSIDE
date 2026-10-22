@@ -60,6 +60,8 @@ export type TeamOutcome = {
 
 local MatchResult = {}
 
+MatchResult.MAX_ENTRIES = 16
+
 function MatchResult.durationSeconds(result: Result): number
 	return math.max(0, result.endedAt - result.startedAt)
 end
@@ -99,7 +101,7 @@ function MatchResult.validate(result: Result): { string }
 	if result.endedAt < result.startedAt then
 		table.insert(problems, "ends before it starts")
 	end
-	if #result.entries > 16 then
+	if #result.entries > MatchResult.MAX_ENTRIES then
 		table.insert(problems, "more than 16 entries")
 	end
 	local seen: { [number]: boolean } = {}

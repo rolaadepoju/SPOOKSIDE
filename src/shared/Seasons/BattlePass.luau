@@ -30,6 +30,8 @@ export type Pass = {
 	id: string, -- BattlePassId
 	seasonId: string,
 	tiers: { Tier }, -- ordered, tier n at index n
+	startsAt: number?,
+	endsAt: number?,
 }
 
 export type Progress = {
@@ -41,6 +43,16 @@ export type Progress = {
 }
 
 local BattlePass = {}
+
+-- Runtime passes carry the authoritative UTC window. Unscheduled pure fixtures have no window.
+function BattlePass.active(pass: Pass, now: number?): boolean
+	if pass.startsAt == nil and pass.endsAt == nil then
+		return true
+	end
+	return now ~= nil
+		and (pass.startsAt == nil or now >= pass.startsAt)
+		and (pass.endsAt == nil or now < pass.endsAt)
+end
 
 function BattlePass.validate(pass: Pass): { string }
 	local problems = {}
@@ -134,6 +146,9 @@ function BattlePass.claim(
 	if not FeatureFlags.enabled(config.flags, "battlePass") then
 		return RewardClaim.denied(key, "battlePass", "disabled")
 	end
+	if not BattlePass.active(pass, now) then
+		return RewardClaim.denied(key, "battlePass", "wrongSeason")
+	end
 	if data.SeasonId ~= pass.seasonId then
 		return RewardClaim.denied(key, "battlePass", "wrongSeason")
 	end
@@ -180,11 +195,22 @@ function BattlePass.grantPremium(
 end
 
 -- Adds Pass XP (challenge rewards; match XP is added by MatchSettlement).
-function BattlePass.addXp(profile: ProfileSchema.Profile, pass: Pass, amount: number)
+function BattlePass.addXp(
+	profile: ProfileSchema.Profile,
+	pass: Pass,
+	amount: number,
+	now: number?
+): number
+	if not BattlePass.active(pass, now) then
+		return 0
+	end
 	BattlePass.ensureSeason(profile, pass)
 	if amount > 0 then
-		profile.BattlePass.XP += math.floor(amount)
+		local granted = math.floor(amount)
+		profile.BattlePass.XP += granted
+		return granted
 	end
+	return 0
 end
 
 return table.freeze(BattlePass)
