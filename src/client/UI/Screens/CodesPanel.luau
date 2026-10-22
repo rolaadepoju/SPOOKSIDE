@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Theme = require(script.Parent.Parent.Theme)
 local Kit = require(script.Parent.Parent.Kit)
+local ChatShade = require(script.Parent.Parent.ChatShade)
 local Session = require(script.Parent.Parent.Session)
 local PromoCodeView = require(ReplicatedStorage.Shared.UX.PromoCodeView)
 local Ink = script.Parent.Parent:WaitForChild("Ink")
@@ -23,11 +24,19 @@ local CodesPanel = {}
 
 local open: ScreenGui? = nil
 local openSheet: GuiObject? = nil
+-- The docked chat window sits over the left of this centred sheet on smaller PC windows and takes
+-- its clicks (as it did in Settings, live check 2026-10-22), so the sheet holds UI/ChatShade.
+local releaseChat: (() -> ())? = nil
 
 function CodesPanel.close()
 	local gui = open
 	open = nil
 	Kit.closeModal("codes")
+	local release = releaseChat
+	releaseChat = nil
+	if release then
+		release()
+	end
 	local sheet = openSheet
 	openSheet = nil
 	if gui then
@@ -67,6 +76,7 @@ function CodesPanel.open(onRedeemed: (() -> ())?)
 	sheet.setFill(Theme.surface.night, Theme.alpha.nightSheet)
 	openSheet = sheet.holder
 	Kit.openModal("codes", CodesPanel.close, sheet.holder)
+	releaseChat = ChatShade.hold()
 	task.spawn(pcall, Session.request, "ux.report", { event = "promo_open", value = "codes" })
 
 	Type.label({

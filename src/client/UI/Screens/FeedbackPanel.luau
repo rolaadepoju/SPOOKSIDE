@@ -13,6 +13,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Theme = require(script.Parent.Parent.Theme)
 local Kit = require(script.Parent.Parent.Kit)
+local ChatShade = require(script.Parent.Parent.ChatShade)
 local Session = require(script.Parent.Parent.Session)
 local SliceViews = require(ReplicatedStorage.Shared.UX.SliceViews)
 local Ink = script.Parent.Parent:WaitForChild("Ink")
@@ -27,6 +28,9 @@ local FeedbackPanel = {}
 local open: ScreenGui? = nil
 local openSheet: GuiObject? = nil
 local openScrim: Frame? = nil
+-- The docked chat window sits over the left of this centred sheet on smaller PC windows and takes
+-- its clicks (as it did in Settings, live check 2026-10-22), so the sheet holds UI/ChatShade.
+local releaseChat: (() -> ())? = nil
 
 -- The player's last input, as the coarse hint feedback.submit accepts.
 local function inputHint(): string
@@ -66,6 +70,11 @@ function FeedbackPanel.close()
 	local gui = open
 	open = nil
 	Kit.closeModal("feedback")
+	local release = releaseChat
+	releaseChat = nil
+	if release then
+		release()
+	end
 	if gui then
 		-- The note slides away and the scrim lifts, then the layer is gone.
 		Motion.dismiss(gui, openSheet, "feedback", openScrim)
@@ -103,6 +112,7 @@ function FeedbackPanel.open(onClosed: (() -> ())?)
 	sheet.setFill(Theme.surface.night, Theme.alpha.nightSheet)
 	openSheet = sheet.holder
 	Kit.openModal("feedback", finish, sheet.holder)
+	releaseChat = ChatShade.hold()
 	Type.label({
 		parent = sheet.content,
 		text = "Settings",

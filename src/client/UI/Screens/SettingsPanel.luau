@@ -14,6 +14,7 @@ local SettingsView = require(
 )
 local Theme = require(script.Parent.Parent.Theme)
 local Kit = require(script.Parent.Parent.Kit)
+local ChatShade = require(script.Parent.Parent.ChatShade)
 local Session = require(script.Parent.Parent.Session)
 local Ink = script.Parent.Parent:WaitForChild("Ink")
 local Shapes = require(Ink.Shapes)
@@ -30,11 +31,20 @@ local SettingsPanel = {}
 local open: ScreenGui? = nil
 local openSheet: GuiObject? = nil
 local openScrim: Frame? = nil
+-- The docked chat window sits over the left of this centred sheet on smaller PC windows and took
+-- its clicks (live check 2026-10-22: the left half of WHAT'S NEW did nothing), so the sheet holds
+-- UI/ChatShade while it is open.
+local releaseChat: (() -> ())? = nil
 
 function SettingsPanel.close()
 	local gui = open
 	open = nil
 	Kit.closeModal("settings")
+	local release = releaseChat
+	releaseChat = nil
+	if release then
+		release()
+	end
 	if gui then
 		-- Ink wipes back over the sheet and the scrim lifts, then the layer is gone.
 		Motion.dismiss(gui, openSheet, "settings", openScrim)
@@ -178,6 +188,7 @@ function SettingsPanel.open(onClosed: (() -> ())?, extras: Extras?)
 	sheet.setFill(Theme.surface.night, Theme.alpha.nightSheet)
 	openSheet = sheet.holder
 	Kit.openModal("settings", finish, sheet.holder)
+	releaseChat = ChatShade.hold()
 	Type.label({
 		parent = sheet.content,
 		text = "Settings",
