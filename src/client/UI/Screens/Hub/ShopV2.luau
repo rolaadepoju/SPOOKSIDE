@@ -3304,7 +3304,8 @@ function ShopV2.open(
 			name = "Odds",
 			plate = "m",
 			padding = 14,
-			tilt = -SLIP_LEAN,
+			-- Never tilted: Roblox does not clip under a rotated GuiObject, so a leaning slip let
+			-- the scrolling odds list draw past the paper (live check 2026-10-22, Curio Trunk).
 			zIndex = 25,
 		})
 		oddsSlip.holder.Visible = false
