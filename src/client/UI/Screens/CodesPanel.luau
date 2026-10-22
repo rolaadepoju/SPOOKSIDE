@@ -139,6 +139,7 @@ function CodesPanel.open(onRedeemed: (() -> ())?)
 		name = "Reward",
 	})
 	reward.AutomaticSize = Enum.AutomaticSize.Y
+	reward.Visible = false
 	local line = Type.label({
 		parent = body,
 		text = "",
@@ -182,6 +183,7 @@ function CodesPanel.open(onRedeemed: (() -> ())?)
 		busy = true
 		stamp.Text = ""
 		reward.Text = ""
+		reward.Visible = false
 		line.Text = "Checking…"
 		refresh()
 		local result = Session.request("reward.promo", { code = text })
@@ -193,6 +195,7 @@ function CodesPanel.open(onRedeemed: (() -> ())?)
 		stamp.Text = Type.caseFor(Theme.type.section, answer.stamp)
 		stamp.TextColor3 = if answer.good then Theme.state.success else Theme.state.danger
 		reward.Text = answer.reward or ""
+		reward.Visible = answer.reward ~= nil -- no empty gap under a refusal
 		line.Text = answer.line
 		if answer.good then
 			box.Text = ""

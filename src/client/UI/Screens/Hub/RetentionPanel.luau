@@ -158,7 +158,8 @@ local function promptDoor(
 	line: string,
 	buttonText: string,
 	order: number,
-	onClick: () -> ()
+	onClick: () -> (),
+	iconName: Icons.Name?
 ): GuiObject
 	local shape = Shapes.new({
 		kind = "slip",
@@ -170,7 +171,7 @@ local function promptDoor(
 		padding = 10,
 		order = order,
 	})
-	local icon = Icons.new("bell", 30, shape.content, Theme.text.onPaper)
+	local icon = Icons.new(iconName or "bell", 30, shape.content, Theme.text.onPaper)
 	icon.AnchorPoint = Vector2.new(0, 0.5)
 	icon.Position = UDim2.fromScale(0, 0.5)
 	local text = Instance.new("Frame")
@@ -478,7 +479,8 @@ function RetentionPanel.render(body: ScrollingFrame, state: any, hooks: Hooks): 
 		nextOrder(),
 		function()
 			CodesPanel.open(hooks.refresh)
-		end
+		end,
+		"coin"
 	)
 	-- What Roblox now allows (membership, opt-in) is learned off the UI thread; the book redraws
 	-- only when an answer changed something.
