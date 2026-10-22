@@ -34,6 +34,7 @@ Canonical roots: [PROJECT_STATE.md](../PROJECT_STATE.md) · [ROADMAP.md](ROADMAP
 - [[PLACE_AND_MATCH_ARCHITECTURE]]: places, routing, Casual/Ranked/Custom servers, parties, reconnect
 - [[HUB_HOSTED_CASUAL]]: public Casual inside the Hub server (canonical for PLAY, the Current Game contract and the participant states)
 - [PLAYER_FEEDBACK_SYSTEM](platform/PLAYER_FEEDBACK_SYSTEM.md): Settings → Feedback, server validation, the Discord relay and its setup
+- [PROMO_CODES](platform/PROMO_CODES.md): Rewards → Codes, the server-only campaign list, the `MIDNIGHTMAIL` launch code and its analytics
 - [[MODES_AND_MATCH_FLOW]]: mode framework, match lifecycle, Keep/Capture/Hoard, map contract
 - [[MONSTER_AND_ATTACK_EXPANSION]]: MonsterCatalog, AttackCatalog, loadout, shared presentation base
 - [[PLAYER_DATA_AND_PROGRESSION]]: profile schema, migrations, reward ledger, stats, reward matrix

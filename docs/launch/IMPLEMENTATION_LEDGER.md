@@ -154,6 +154,16 @@ Base `527dc9c2` → `1793ab5d` (pushed). Not yet deployed (production still `lc-
 | Feedback | `SPOOKSIDEWEBHOOK` per universe; `Platform/FeedbackDiscord` embed; VERIFIED DEV `SPK-FB-NWDMGE`, production `SPK-FB-AMN9WY` |
 | What's New | `Onboarding/WhatsNew` (versioned id `launch_s1_2026`, `Onboarding.AnnouncementsSeen`, `hub.whatsNewSeen`), `UX/WhatsNewView` (Hub/Yard), `Screens/Hub/WhatsNewBook`; Settings → What's New reopens it. Verified on the DEV and production Hub: auto-open once, dismissal persists across rejoin, reopen, "Open pass" deep link. Yard on screen, phone emulation and controller: NOT VERIFIED live (specs only) |
 
+## 2026-10-22 final polish, Creator Hub audit, launch promo code
+
+| Area | State |
+|---|---|
+| Candidate | `lc-2026-10-22.4` = `894b982b` on all ten places, both universes Private (intermediate builds `43dc5d45` → `4513fbdd` → `2cf6a131` → `83e456b1` → `8cc0a53b` superseded the same night) |
+| Promo code | `MIDNIGHTMAIL`: 300 Coins once per account, public launch (`firstNight.launchAt`) → 2026-12-01T16:00:00Z; server-only list `Platform/PromoCampaigns`; `reward.promo` strict bucket; Rewards → Codes panel (`Screens/CodesPanel`, `UX/PromoCodeView`); analytics `promo_*` with `kind` only. DEV redeem/repeat/invalid seen; production "Not active yet" VERIFIED; specs `PromoCodes.spec` ([PROMO_CODES](../platform/PROMO_CODES.md)) |
+| Polish | Codes door coin icon and no empty row; crate odds clip inside the paper; `UI/ChatShade` hides the chat window and input bar under the shop, the books and the Settings, Feedback and Codes sheets (production clicks on the Monster Trunk tab and the left half of WHAT'S NEW were swallowed before) |
+| Creator Hub | Audited production and DEV, nothing changed ([CREATOR_HUB_AUDIT_2026-10-22](CREATOR_HUB_AUDIT_2026-10-22.md)) |
+| Public | Prepared, not pressed |
+
 ## Acceptance matrix
 
 Status is the implementation state; Result is verification (PASS = seen working where stated).

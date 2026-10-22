@@ -940,3 +940,11 @@ Branch `integration/full-production`. Deployed privately (all ten places, both u
 - What's New (versioned, Yard + Hub, Settings reopen) verified on the Hub; Yard, phone and controller are spec-only.
 - Candidate `lc-2026-10-22.3` = `2f8861f1` on all ten places, both Private; no Robux, no purchases.
 - **Lesson:** a header card sized by fixed rows clipped the new countdown only when the next-reward line was present (production, not the DEV account at tier 30); check new UI on an account in the common state.
+
+## 2026-10-22 — final polish, Creator Hub audit, launch promo code
+
+- `MIDNIGHTMAIL` (300 Coins, one per account, public launch → 1 Dec 10:00 CST) behind a server-only campaign list and a Rewards → Codes panel; DEV redeems once, production answers "Not active yet" (the owner's redemption not burned).
+- Polish from the production Player: Codes door icon and empty row; crate odds clip; the Roblox chat took clicks under the shop's crate tabs and the centred Settings sheet, so `UI/ChatShade` now hides the window and the input bar under the shop, books, Settings, Feedback and Codes.
+- Creator Hub audited in both universes, nothing changed; nine owner findings recorded (VR ticked, cross-server chat, Quick Words draft, thumbnails, genre lock, under-16 gate, questionnaire view, the Public control, `launchAt` at launch).
+- Candidate `lc-2026-10-22.4` = `894b982b` on all ten places, both Private; production smoke PASS; no Robux, no purchases, Public not pressed.
+- **Lesson:** hiding the chat window is not hiding chat: the input bar has its own configuration and fades in on hover. And a docked chat window overlaps centred sheets only in smaller windows, so test clicks on the left of any sheet in a small Player window.

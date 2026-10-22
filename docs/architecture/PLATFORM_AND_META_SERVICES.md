@@ -99,7 +99,7 @@ New events (additive): `tutorial_started`, `queue_left`, `match_joined` (`joinIn
 
 ## 12. Live config defaults (TUNABLE)
 
-Ranked: level 10, tutorial, 10 Casual matches, lobby 8–16, fill after 60 s, MMR window 150 (+5/s, max 600), load timeout 45 s, reconnect 90 s. Casual: heartbeat TTL 30 s, join cut-off 30 s, reconnect 120 s. Customs: code TTL 1 h, 1 per host, dev maps off. Party: 4 members, invite 60 s, stale 120 s. Premium re-verify 300 s. Economy: `xpScale`, `coinScale` (0.5–1.5) and `passXpScale` (0.5–2), default 1 ([[ECONOMY]] §15). New reward flags (`playtimeRewards`, `challenges`, `premiumRewards`, `groupRewards`, `promoRewards`) default **off** with `dailyRewards` and `battlePass` until storage and UI are wired.
+Ranked: level 10, tutorial, 10 Casual matches, lobby 8–16, fill after 60 s, MMR window 150 (+5/s, max 600), load timeout 45 s, reconnect 90 s. Casual: heartbeat TTL 30 s, join cut-off 30 s, reconnect 120 s. Customs: code TTL 1 h, 1 per host, dev maps off. Party: 4 members, invite 60 s, stale 120 s. Premium re-verify 300 s. Economy: `xpScale`, `coinScale` (0.5–1.5) and `passXpScale` (0.5–2), default 1 ([[ECONOMY]] §15). New reward flags (`playtimeRewards`, `challenges`, `premiumRewards`, `groupRewards`, `promoRewards`) default **off** with `dailyRewards` and `battlePass` until storage and UI are wired. `promoRewards` ships **on** since 2026-10-22, with one server-only campaign (`MIDNIGHTMAIL`, [PROMO_CODES](../platform/PROMO_CODES.md)).
 
 ## 13. Roblox adapter layer (built, NOT Studio-verified)
 
@@ -181,4 +181,4 @@ The platform never runs gameplay or saves profiles. The local runtime lane plugs
 
 ## 17. Open items (UNRESOLVED)
 
-RolaWorks group id; Premium and group reward contents beyond Coins (needs a cosmetic catalog); season dates and Battle Pass tiers; promo campaign list; Ranked matchmaking buckets (MMR windows are the starting point); whether Casual uses any skill matching (currently none); Capture return rule and home-to-score; Hoard format.
+RolaWorks group id; Premium and group reward contents beyond Coins (needs a cosmetic catalog); season dates and Battle Pass tiers; promo campaigns after `MIDNIGHTMAIL`; Ranked matchmaking buckets (MMR windows are the starting point); whether Casual uses any skill matching (currently none); Capture return rule and home-to-score; Hoard format.
