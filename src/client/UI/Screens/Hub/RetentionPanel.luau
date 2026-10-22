@@ -25,6 +25,7 @@ local Type = require(Ink.Type)
 local Icons = require(Ink.Icons)
 local NativePromptController =
 	require(UI.Parent:WaitForChild("Controllers"):WaitForChild("NativePromptController"))
+local CodesPanel = require(UI.Screens:WaitForChild("CodesPanel")) -- redeem a promo code
 
 local RetentionPanel = {}
 
@@ -467,6 +468,18 @@ function RetentionPanel.render(body: ScrollingFrame, state: any, hooks: Hooks): 
 			NativePromptController.promptOptIn
 		)
 	end
+	-- Promo codes (Screens/CodesPanel): the server decides which codes exist and what they pay;
+	-- a redemption refreshes the Hub so the wallet shows the new Coins at once.
+	promptDoor(
+		body,
+		"Codes",
+		"Have a SPOOKSIDE code? Redeem it here.",
+		"Enter code",
+		nextOrder(),
+		function()
+			CodesPanel.open(hooks.refresh)
+		end
+	)
 	-- What Roblox now allows (membership, opt-in) is learned off the UI thread; the book redraws
 	-- only when an answer changed something.
 	local stop = NativePromptController.onChanged(hooks.reopen)

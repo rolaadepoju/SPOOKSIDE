@@ -35,6 +35,7 @@ local RemoteGateway = require(Platform.RemoteGateway)
 local RobloxLeaderboards = require(Platform.Roblox.RobloxLeaderboards)
 local RobloxServices = require(Platform.Roblox.RobloxServices)
 local RobloxFeedback = require(Platform.Roblox.RobloxFeedback)
+local PromoCampaigns = require(Platform.PromoCampaigns)
 local RobloxStores = require(Platform.Roblox.RobloxStores)
 local StagingPublisher = require(Platform.StagingPublisher)
 
@@ -358,6 +359,16 @@ function PlatformSystem.start()
 		Random.new()
 	)
 	running = server
+	-- The promo codes this server honours (Platform/PromoCampaigns, server only), rebuilt on every
+	-- live-config reload so the public-launch moment opens MIDNIGHTMAIL without a restart.
+	local function refreshCampaigns()
+		local live = server.live
+		server.env.campaigns = PromoCampaigns.build(
+			live.settings.firstNight.launchAt,
+			if live.environment then live.environment.name else nil
+		)
+	end
+	refreshCampaigns()
 	-- Badge checks yield (BadgeService): run them off the calling path.
 	server.badges.spawn = function(fn: () -> ())
 		task.spawn(fn)
@@ -619,6 +630,7 @@ function PlatformSystem.start()
 					)
 				)
 			)
+			refreshCampaigns()
 			-- A live kill switch (launchReceipts off / back on) applies to receipts too.
 			local runtime = receiptRuntime
 			if runtime then

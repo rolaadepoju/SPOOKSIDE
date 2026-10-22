@@ -129,7 +129,9 @@ function PromoRewards.claim(
 	return RewardClaim.grant(profile, campaign.key, campaign.source, campaign.rewards, now)
 end
 
--- A player typed a promo code.
+-- A player typed a promo code. A known code outside its window says which side of it the player
+-- is on ("codeNotActive" before it opens, "codeExpired" after it closes); anything else is
+-- "invalidCode", the same answer for a wrong code and a code that does not exist yet.
 function PromoRewards.redeem(
 	profile: ProfileSchema.Profile,
 	text: unknown,
@@ -142,6 +144,13 @@ function PromoRewards.redeem(
 	if code then
 		for _, campaign in campaigns or PromoRewards.CAMPAIGNS do
 			if campaign.code and normalizeCode(campaign.code) == code then
+				if FeatureFlags.enabled(config.flags, "promoRewards") then
+					if campaign.opensAt and now < campaign.opensAt then
+						return RewardClaim.denied(campaign.key, campaign.source, "codeNotActive")
+					elseif campaign.closesAt and now > campaign.closesAt then
+						return RewardClaim.denied(campaign.key, campaign.source, "codeExpired")
+					end
+				end
 				return PromoRewards.claim(profile, campaign, facts, config, now)
 			end
 		end

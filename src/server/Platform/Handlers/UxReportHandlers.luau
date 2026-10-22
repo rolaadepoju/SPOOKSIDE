@@ -47,6 +47,7 @@ UxReportHandlers.EVENTS = table.freeze({
 		"vfx", -- an ability effect cosmetic
 	}),
 	pass_view = table.freeze({ "book", "premium" }),
+	promo_open = table.freeze({ "codes" }), -- the Rewards book's Codes panel opened
 	-- Game Passes: the pass id only (Catalog/GamePassCatalog). Telemetry; ownership is the
 	-- server's own fact (`gamepass_owned`, Platform/GamePassService).
 	-- The crate counter: which crate of the lineup was looked at, and the Monster Trunk's monster.

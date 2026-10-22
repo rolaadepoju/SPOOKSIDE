@@ -581,10 +581,10 @@ return {
 		Expect.equal(RetentionView.claimedText("daily"), "Claimed")
 	end,
 
-	["flags: membership extras are on, promo codes stay off"] = function()
+	["flags: membership extras and promo codes are on"] = function()
 		Expect.equal(FeatureFlags.DEFAULTS.premiumRewards, true)
 		Expect.equal(FeatureFlags.DEFAULTS.groupRewards, true)
-		Expect.equal(FeatureFlags.DEFAULTS.promoRewards, false)
+		Expect.equal(FeatureFlags.DEFAULTS.promoRewards, true)
 	end,
 
 	["server: the Hub payload carries the live invitations addressed to the player, soonest first"] = function()

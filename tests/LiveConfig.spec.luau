@@ -19,7 +19,9 @@ return {
 		-- Unbuilt reward sources stay off until they are wired end to end: promo codes have no
 		-- redemption UI yet. The membership extras (group nameplate, Premium accent) are claimed from
 		-- the Rewards book's Membership section and are on.
-		Expect.equal(config.flags.promoRewards, false, "promoRewards")
+		-- Promo codes are on (owner decision 2026-10-21); the codes themselves are server-only and
+		-- MIDNIGHTMAIL waits for the public launch (tests/PromoCodes.spec).
+		Expect.equal(config.flags.promoRewards, true, "promoRewards")
 		for _, flag in { "premiumRewards", "groupRewards" } do
 			Expect.equal(config.flags[flag], true, flag)
 		end

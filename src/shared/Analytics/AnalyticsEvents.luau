@@ -106,6 +106,17 @@ local EVENTS: { [string]: Contract } = {
 	store_visit = { fields = { userId = "number", kind = "string" } },
 	store_preview = { fields = { userId = "number", kind = "string" } },
 	pass_view = { fields = { userId = "number", kind = "string" } },
+	-- Promo codes (Handlers/RewardHandlers reward.promo; the Codes panel's open is a UX report).
+	-- `kind` is a controlled code id (Platform/PromoCampaigns.ANALYTICS_IDS) or "unknown"; the
+	-- typed text is never recorded.
+	promo_open = { fields = { userId = "number", kind = "string" } },
+	promo_attempt = { fields = { userId = "number", kind = "string" } },
+	promo_success = { fields = { userId = "number", kind = "string" } },
+	promo_invalid = { fields = { userId = "number", kind = "string" } },
+	promo_already_redeemed = { fields = { userId = "number", kind = "string" } },
+	promo_not_active = { fields = { userId = "number", kind = "string" } },
+	promo_expired = { fields = { userId = "number", kind = "string" } },
+	promo_failed = { fields = { userId = "number", kind = "string" } },
 	-- Game Passes (Catalog/GamePassCatalog; the Battle Pass is `pass_view`). `kind` is the pass
 	-- id only (night_patron, wardrobe_plus, emote_wheel_plus, showcase_plus): low cardinality.
 	-- view / prompt are client UX reports (Handlers/UxReportHandlers allowlist); owned is the

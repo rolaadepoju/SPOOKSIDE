@@ -21,6 +21,7 @@ local RewardClaim = require(Shared.Entitlements.RewardClaim)
 local LeaderboardWriter = require(script.Parent.Parent.LeaderboardWriter)
 local MembershipService = require(script.Parent.Parent.MembershipService)
 local PlatformServer = require(script.Parent.Parent.PlatformServer)
+local PromoCampaigns = require(script.Parent.Parent.PromoCampaigns)
 
 type Server = PlatformServer.Server
 
@@ -80,6 +81,16 @@ function RewardHandlers.claim(
 	end
 	return ErrorCodes.ok({ rewards = claimed.rewards })
 end
+
+-- reward.promo answer -> its analytics event (AnalyticsEvents promo_*).
+local PROMO_OUTCOMES: { [string]: string } = {
+	ok = "promo_success",
+	PROMO_CODE_INVALID = "promo_invalid",
+	REQUEST_INVALID = "promo_invalid",
+	REWARD_ALREADY_CLAIMED = "promo_already_redeemed",
+	PROMO_CODE_NOT_ACTIVE = "promo_not_active",
+	PROMO_CODE_EXPIRED = "promo_expired",
+}
 
 local function now(server: Server): number
 	return server.ctx.clock.now()
@@ -150,8 +161,11 @@ function RewardHandlers.routes(): { [string]: any }
 					rankedSeasonId = profile.Ranked.SeasonId,
 					peakRankOrder = RankedMath.rankOrder(profile.Ranked.PeakRank),
 				}
-				return RewardHandlers.claim(server, userId, function(p)
-					return PromoRewards.redeem(
+				-- Low-cardinality analytics: never the typed text; a known code only by its
+				-- controlled id (Platform/PromoCampaigns.ANALYTICS_IDS).
+				local claimKey: string? = nil
+				local result = RewardHandlers.claim(server, userId, function(p)
+					local claimed = PromoRewards.redeem(
 						p,
 						payload.code,
 						facts,
@@ -159,7 +173,17 @@ function RewardHandlers.routes(): { [string]: any }
 						now(server),
 						server.env.campaigns
 					)
+					claimKey = claimed.key
+					return claimed
 				end)
+				local kind = (if claimKey then PromoCampaigns.ANALYTICS_IDS[claimKey] else nil)
+					or "unknown"
+				local outcome = PROMO_OUTCOMES[if result.ok then "ok" else tostring(result.code)]
+					or "promo_failed"
+				local analytics = server.ctx.analytics
+				analytics.emit("promo_attempt", { userId = userId, kind = kind })
+				analytics.emit(outcome, { userId = userId, kind = kind })
+				return result
 			end,
 		},
 		["reward.battlePass"] = {

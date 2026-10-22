@@ -49,10 +49,11 @@ local DEFAULTS: Flags = table.freeze({
 	-- Membership extras (a one-time group nameplate, a Premium profile accent; no Coins): ON, the
 	-- Rewards book offers both claims (UX/RetentionView membership, Screens/Hub/RetentionPanel);
 	-- the group claim still shows only once live config names the group (group.rolaworksGroupId).
-	-- Promo codes stay off (no redemption UI).
+	-- Promo codes: ON (owner decision 2026-10-21). The codes and their windows are server-only
+	-- (Platform/PromoCampaigns); the Rewards book's Codes door redeems them (Screens/Hub/CodesPanel).
 	premiumRewards = true,
 	groupRewards = true,
-	promoRewards = false,
+	promoRewards = true,
 	-- Modes
 	mode_keep_the_pumpkin = true,
 	mode_capture_the_pumpkin = true, -- live on Last Train (2026-10-19)
