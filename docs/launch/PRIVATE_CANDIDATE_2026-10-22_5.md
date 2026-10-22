@@ -1,9 +1,10 @@
 # lc-2026-10-22.5 — private deployment handoff
 
 Prepared 2026-10-22. Branch `integration/full-production`; source commit **`d260b035`**.
-**NOT DEPLOYED.** The owner elected to do Studio publishing and Player smoke personally after
-Computer Use refused access to Roblox Studio. Last recorded live build remains
-`lc-2026-10-22.4` = `894b982b` in both universes. Do not describe .5 as live or smoke-passed.
+**PUBLISHED 2026-10-22 (~05:48–06:13Z) to all ten places, both universes Private; Player smoke
+intentionally deferred by the owner** ([deploy record](../testing/evidence/deploy/DEPLOY_2026-10-21.md),
+last section). Do not describe .5 as smoke-passed. (Originally prepared as not deployed: the owner
+then asked for the publish only.)
 
 ## Two blocker fixes
 
