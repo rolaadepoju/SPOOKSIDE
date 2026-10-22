@@ -1,5 +1,14 @@
 # Private launch implementation ledger
 
+## Current handoff — 2026-10-22 blocker fixes
+
+Prepared `.5` = `d260b035`, **not deployed**. Owner handles Studio publishing and Player smoke;
+last recorded live candidate remains `.4` = `894b982b`. Both blocker fixes pass 12 focused cases
+and the full 2,112-spec suite; all standard gates and both five-place builds pass.
+VR is **OFF for launch in DEV and production** (Creator Hub rechecked); both experiences Private.
+No launch timestamp, purchases, money or unrelated settings changed. See
+[exact handoff](PRIVATE_CANDIDATE_2026-10-22_5.md). This section supersedes old operational rows below.
+
 Owner directive: "SPOOKSIDE — complete the private launch product" (2026-10-19). Lead: Opus. Base: `integration/full-production` @ `5d863b4`. Both universes stay PRIVATE. Deployed PRIVATELY to all five DEV and all five production places as **`lc-2026-10-19.4` = `a82a0e57`** (supersedes `lc-2026-10-19.3` = `d750d68`).
 
 Canonical decisions are in `docs/decisions/DECISION_LOG.md` (2026-10-19 rows), operations in `docs/launch/OPERATIONS_RUNBOOK.md`, status board in `docs/LAUNCH_DASHBOARD.md`.

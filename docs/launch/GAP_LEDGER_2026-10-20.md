@@ -1,5 +1,15 @@
 # Gap ledger, 2026-10-20
 
+## Current correction — 2026-10-22 final blockers
+
+Both final release blockers are fixed in prepared candidate `.5` = `d260b035` (12 focused cases,
+2,112 total specs PASS). **Not deployed:** owner elected manual Studio publish and Player smoke.
+The live .4 build therefore still needs replacement before release. VR is **OFF for launch in DEV
+and production**, rechecked; both experiences Private. Custom spectator abilities, Closed-phase
+Custom reconnect and the Game Pass preset race remain medium findings for later. Pass cutoff and
+failed-config-reload findings were corrected with the expiry work. Existing accepted live QA risks
+remain unverified. [Exact remaining steps](PRIVATE_CANDIDATE_2026-10-22_5.md).
+
 Reconciliation of the vision against code and evidence on `integration/full-production` @ `0a86a379`. Newest owner rulings win (IMPLEMENTATION_LEDGER 2026-10-20 sections, DECISION_LOG 2026-10-19/20 rows). Companion to [[IMPLEMENTATION_LEDGER]] and [[LAUNCH_DASHBOARD]]. Not a full audit: it is a targeted pass over the retention, Hub, shop, pass, per-monster and Roblox-native surfaces.
 
 Rules used: VERIFIED COMPLETE = docs/evidence show it working for a player (Studio or live). Code plus specs only = PARTIAL. Docs or catalog row only = MISSING. Effort: S under half a day, M about a day, L multi-day or needs an owner/hardware loop. Every row was checked against a module; where a module exists but nothing shows it running, it is PARTIAL.

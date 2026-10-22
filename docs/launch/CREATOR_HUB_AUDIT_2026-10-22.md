@@ -1,5 +1,16 @@
 # Creator Hub audit (2026-10-22)
 
+## Current setting verification — blocker-fix pass
+
+**VR: OFF for launch in DEV and production.** Production was already unchecked when reopened;
+DEV VR was unchecked and saved in this pass, then both settings pages were reloaded and read back.
+Final device lists show Desktop, Mobile, Tablet and Console checked in both universes. No other
+Creator Hub setting was deliberately changed. Both experiences remain **Private**. No fee,
+Robux, real money or purchase. The owner will deploy prepared `.5` (`d260b035`) manually;
+deployment and new Player smoke remain pending. See [handoff](PRIVATE_CANDIDATE_2026-10-22_5.md).
+
+## Original read-only inspection
+
 A read-only inspection of the Creator Hub settings of both experiences before the public launch.
 **Nothing was changed** in either experience, no fee was paid and no Robux or real money was spent.
 Both universes were Private before and after (universe API: `privacyType = Private`,
@@ -30,10 +41,10 @@ chat and voice, localization, analytics.
 
 | # | Finding | Owner action |
 |---|---|---|
-| 1 | **VR** is ticked in playable devices; SPOOKSIDE has never been checked in VR | Untick VR, or accept it as untested |
+| 1 | **VR OFF for launch in DEV and production**, reloaded and verified in the blocker-fix pass | Complete; no VR launch support claimed |
 | 2 | **Cross-server chat** is ON | Confirm it is wanted |
 | 3 | The chat **Quick Words** category shows a Draft marker | Publish or remove the draft |
-| 4 | **Thumbnails** have no Season 1, Capture or Last Train art; no alt texts; no video | Add art when ready |
+| 4 | Five detail-page thumbnails and three active Home thumbnails exist; the first inspected alt text is blank; no video | Missing alt text / additional feature art is optional polish; no upload needed to establish thumbnail presence |
 | 5 | **Genre** is locked until 2026-11-20 | Wait, then set it |
 | 6 | **Under-16 audience**: reaching it needs 250 engaged players or a 1,000 Robux refundable fee (not paid) | Owner decision; no Robux spent |
 | 7 | **Maturity questionnaire**: the individual answers cannot be viewed without Restart | Leave as is unless content changes |
@@ -42,6 +53,7 @@ chat and voice, localization, analytics.
 
 ## Prepared, not activated
 
-Public release is ready to be pressed from the control in finding 8. It was not pressed and must
-not be until the owner decides. Season 1 keeps running while Private; First Night and the Christmas
-event are not started.
+The Public control in finding 8 remains unpressed. Publish and smoke-test the fixed .5 candidate
+before targeted re-audit; the live .4 code still contains the two audited blockers. Season 1 keeps
+running while Private. First Night's 60-day countdown remains unset (`launchAt = 0`); private
+testers can already earn its free identity reward. The Christmas event is not started.

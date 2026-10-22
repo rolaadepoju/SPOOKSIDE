@@ -1,0 +1,477 @@
+[Gameplay] ability vampire by 1 (carrying)
+[Gameplay] ability vampire by 1 (carrying)
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire hop 2 by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire hop 2 by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire hop 2 by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire hop 2 by 1
+[Gameplay] ability werewolf by 1
+[Gameplay] ability witch by 1
+[Gameplay] ability ghost by 1
+[Gameplay] ability skeleton by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire hop 2 by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability vampire by 1 (carrying)
+[Gameplay] ability vampire by 1 (carrying)
+[Gameplay] grab by 1
+[Gameplay] grab denied for 2: match not live
+[Gameplay] grab by 1
+[Gameplay] dash 2 hit on 1: LIGHT [carrier x1.3]
+[Gameplay] grab by 1
+[Gameplay] objective dropped by 1 (rattle apart)
+[Gameplay] grab by 2
+[Gameplay] grab by 1
+[Gameplay] grab by 1
+[Gameplay] grab by 1
+[Gameplay] test hit on 1: LIGHT [carrier x1.3]
+[Gameplay] test hit on 1: LIGHT [carrier x1.3]
+[Gameplay] objective dropped by 1 (fumble, caused by dash)
+[MonsterTrunk]
+werewolf   pool=5  5:OPEN 4:OPEN 3:OPEN 2:POOL_TOO_SMALL 1:POOL_TOO_SMALL 0:NOTHING_TO_ROLL
+witch      pool=5  5:OPEN 4:OPEN 3:OPEN 2:POOL_TOO_SMALL 1:POOL_TOO_SMALL 0:NOTHING_TO_ROLL
+ghost      pool=5  5:OPEN 4:OPEN 3:OPEN 2:POOL_TOO_SMALL 1:POOL_TOO_SMALL 0:NOTHING_TO_ROLL
+skeleton   pool=5  5:OPEN 4:OPEN 3:OPEN 2:POOL_TOO_SMALL 1:POOL_TOO_SMALL 0:NOTHING_TO_ROLL
+vampire    pool=5  5:OPEN 4:OPEN 3:OPEN 2:POOL_TOO_SMALL 1:POOL_TOO_SMALL 0:NOTHING_TO_ROLL
+mummy      pool=5  5:OPEN 4:OPEN 3:OPEN 2:POOL_TOO_SMALL 1:POOL_TOO_SMALL 0:NOTHING_TO_ROLL
+patchwork  pool=5  5:OPEN 4:OPEN 3:OPEN 2:POOL_TOO_SMALL 1:POOL_TOO_SMALL 0:NOTHING_TO_ROLL
+scarecrow  pool=5  5:OPEN 4:OPEN 3:OPEN 2:POOL_TOO_SMALL 1:POOL_TOO_SMALL 0:NOTHING_TO_ROLL
+gargoyle   pool=5  5:OPEN 4:OPEN 3:OPEN 2:POOL_TOO_SMALL 1:POOL_TOO_SMALL 0:NOTHING_TO_ROLL
+slime      pool=5  5:OPEN 4:OPEN 3:OPEN 2:POOL_TOO_SMALL 1:POOL_TOO_SMALL 0:NOTHING_TO_ROLL
+[CratePools]
+starter roster               curio= 32 parcel= 21 monsterTrunk(witch)=5 OPEN
+owns only werewolf           curio= 17 parcel= 21 monsterTrunk(werewolf)=5 OPEN
+owns only witch              curio= 17 parcel= 21 monsterTrunk(witch)=5 OPEN
+owns only ghost              curio= 17 parcel= 21 monsterTrunk(ghost)=5 OPEN
+owns only skeleton           curio= 17 parcel= 21 monsterTrunk(skeleton)=5 OPEN
+owns only vampire            curio= 17 parcel= 21 monsterTrunk(vampire)=5 OPEN
+owns only mummy              curio= 17 parcel= 21 monsterTrunk(mummy)=5 OPEN
+owns only patchwork          curio= 17 parcel= 21 monsterTrunk(patchwork)=5 OPEN
+owns only scarecrow          curio= 17 parcel= 21 monsterTrunk(scarecrow)=5 OPEN
+owns only gargoyle           curio= 17 parcel= 21 monsterTrunk(gargoyle)=5 OPEN
+owns only slime              curio= 17 parcel= 21 monsterTrunk(slime)=5 OPEN
+all ten                      curio= 62 parcel= 21 monsterTrunk(witch)=5 OPEN
+all ten, witch skin owned    curio= 61 parcel= 21 monsterTrunk(witch)=4 OPEN
+all ten, witch skin + emote owned curio= 60 parcel= 21 monsterTrunk(witch)=3 OPEN
+complete collection          curio=  0 parcel=  0 monsterTrunk(witch)=0 NOTHING_TO_ROLL
+[Gameplay] ability scarecrow by 1
+[Gameplay] crow scatter by 1
+[Gameplay] ability scarecrow by 1 (carrying)
+[Gameplay] crow scatter by 1
+[Gameplay] grab denied for 2: out of range
+[Gameplay] grab by 1
+[Gameplay] grab by 2
+[Gameplay] ability scarecrow by 1
+[Gameplay] ability scarecrow by 1
+[Gameplay] crow scatter by 1
+[Gameplay] ability scarecrow by 1
+[Gameplay] crow scatter by 1
+[Gameplay] ability scarecrow by 1
+[Gameplay] crow scatter by 1
+[Gameplay] ability scarecrow by 1
+[Gameplay] crow scatter by 1
+[Feedback] SPK-FB-7PZYBK bug from 1: not delivered (relay unreachable)
+[Feedback] SPK-FB-7PZYBK other from 1: delivered
+[Feedback] SPK-FB-7PZYBK bug from 1: delivered
+[Feedback] SPK-FB-7PZYBK bug from 1: delivered
+[Feedback] SPK-FB-ZCKXBD suggestion from 1: delivered
+[Feedback] SPK-FB-VW7K8M feature from 1: delivered
+[Feedback] SPK-FB-2A4E65 balance from 1: delivered
+[Feedback] SPK-FB-JG8T62 uiux from 1: delivered
+[Feedback] SPK-FB-PPHBJF other from 1: delivered
+[Feedback] SPK-FB-7PZYBK balance from 1: delivered
+[Feedback] SPK-FB-7PZYBK other from 1: delivered
+[Feedback] SPK-FB-7PZYBK bug from 1: delivered
+[Feedback] SPK-FB-ZCKXBD bug from 1: delivered
+[Feedback] SPK-FB-VW7K8M other from 1: delivered
+[Feedback] SPK-FB-2A4E65 other from 1: delivered
+[Feedback] SPK-FB-JG8T62 other from 1: delivered
+[Feedback] SPK-FB-PPHBJF other from 1: delivered
+[Feedback] SPK-FB-28W4Y7 other from 1: delivered
+[Feedback] SPK-FB-QG4ZUD other from 1: delivered
+[Feedback] SPK-FB-KA22ST other from 1: delivered
+[Feedback] SPK-FB-AHFZTC other from 1: delivered
+[Feedback] SPK-FB-AXAZKV other from 1: delivered
+[Feedback] SPK-FB-VRXXBG other from 1: delivered
+[Feedback] SPK-FB-P6J6RD suggestion from 2: delivered
+[Feedback] SPK-FB-7PZYBK bug from 1: delivered
+[Gameplay] ability werewolf by 1
+[Gameplay] ability werewolf by 1
+[Gameplay] ability ghost by 1
+[Gameplay] ability ghost by 1
+[Gameplay] ability werewolf by 1
+[Gameplay] ability werewolf by 1
+[Gameplay] ability skeleton by 1
+[Gameplay] ability skeleton by 1
+[Gameplay] ability witch by 1
+[Gameplay] gust by 1 pushed 0 player(s)
+[Gameplay] ability witch by 1
+[Gameplay] ability werewolf by 1
+[Gameplay] ability witch by 1
+[Gameplay] ability ghost by 1
+[Gameplay] ability skeleton by 1
+[Gameplay] ability vampire by 1
+[Gameplay] ability mummy by 1
+[Gameplay] ability patchwork by 1
+[Gameplay] ability slime by 1
+[Gameplay] ability scarecrow by 1
+[Gameplay] ability gargoyle by 1
+[Gameplay] grab by 1
+[Gameplay] ability werewolf by 1
+[Gameplay] grab by 1
+[Gameplay] ability witch by 1
+[Gameplay] ability werewolf by 1
+[Gameplay] ability werewolf by 1
+[Gameplay] ability werewolf by 1
+[Gameplay] ability witch by 1
+[Gameplay] ability witch by 1
+[Gameplay] ability witch by 1
+[Gameplay] grab denied for 1: stunned/ragdolled
+[Gameplay] grab denied for 1: stunned/ragdolled
+[Gameplay] grab denied for 1: already held
+[Gameplay] ability ghost by 1
+[Gameplay] grab denied for 1: match not live
+[Gameplay] ability witch by 1
+[Gameplay] grab denied for 1: lockout
+[Gameplay] ability werewolf by 1
+[Gameplay] grab denied for 1: pumpkin just burst
+[Gameplay] ability werewolf by 1
+[Gameplay] ability werewolf by 1 (carrying)
+[Gameplay] objective dropped by 1 (rattle apart)
+[Gameplay] ability skeleton by 1 (carrying)
+[warn]	[Profile] profile 50 unavailable: shuttingDown
+[warn]	[Profile] profile 17 unavailable: corruptRecord
+[warn]	[Profile] took over a stale or unanswered session for 4
+[warn]	[Profile] profile 16 unavailable: migrationFailed
+[warn]	[Profile] session for 6 ended: lost
+[warn]	[Profile] profile 8 unavailable: storeUnavailable: store down
+[warn]	[Profile] profile 42 unavailable: storeUnavailable: store down
+[warn]	[Profile] profile 9 unavailable: storeUnavailable: store down
+[warn]	[Profile] profile 14 unavailable: shuttingDown
+[warn]	[Profile] took over a stale or unanswered session for 5
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] save for 500 failed; kept dirty for the next attempt
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] save for 500 failed; kept dirty for the next attempt
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] save for 500 failed; kept dirty for the next attempt
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] save for 500 failed; kept dirty for the next attempt
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] save for 500 failed; kept dirty for the next attempt
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] save for 500 failed; kept dirty for the next attempt
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] save for 500 failed; kept dirty for the next attempt
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] save for 500 failed; kept dirty for the next attempt
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] save for 500 failed; kept dirty for the next attempt
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] save for 500 failed; kept dirty for the next attempt
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] save for 500 failed; kept dirty for the next attempt
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] save for 500 failed; kept dirty for the next attempt
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] save for 500 failed; kept dirty for the next attempt
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] session for 500 ended: handedOver
+[warn]	[Profile] save for 500 failed; kept dirty for the next attempt
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] session for 500 ended: lost
+[warn]	[Profile] took over a stale or unanswered session for 500
+[warn]	[Profile] profile 20 unavailable: storeUnavailable: store down
+[warn]	[Profile] profile 20 unavailable: storeUnavailable: store down
+[warn]	[Profile] profile 20 unavailable: corruptRecord
+[warn]	[Profile] session for 20 ended: lost
+[warn]	[Profile] session for 20 ended: lost
+[warn]	[Settlement] settle:m-relay-0001 for 20 dropped:invalidResult
+[warn]	[Settlement] settle:m-relay-stale for 20 dropped:matchIdMismatch
+[warn]	[Settlement] settle:m-relay-strangers for 20 dropped:notInMatch
+[warn]	[Profile] message settle:m-relay-0001 for 30 failed: C:/Users/rolaa/AppData/Local/Packages/sandbox.{b2f81dc0-cd4b-4c45-b0c2-d65a381c7b41}/AC/Temp/spookside-luau-tests-7500/bundle.luau:89272: post-match step not ready
+[warn]	[Profile] message settle:m-relay-0001 for 30 failed: C:/Users/rolaa/AppData/Local/Packages/sandbox.{b2f81dc0-cd4b-4c45-b0c2-d65a381c7b41}/AC/Temp/spookside-luau-tests-7500/bundle.luau:89257: settlement message from a newer server
+[warn]	[Profile] release for 22 failed; the lease will go stale
+[warn]	[Profile] profile 71 unavailable: storeUnavailable: store down
+[Gameplay] ability slime by 1 (carrying)
+[Gameplay] ability slime by 1
+[Gameplay] test hit on 1: LIGHT
+[Gameplay] ability slime by 1
+[Gameplay] ability slime by 1
+[Gameplay] ability slime by 1
+[Gameplay] ability slime by 1
+[Gameplay] ability patchwork by 1 (carrying)
+[Gameplay] slam 1 hit on 2: LIGHT
+[Gameplay] slam by 1 (carrying): 0 heavy, 1 light
+[Gameplay] ability patchwork by 1
+[Gameplay] ability patchwork by 1
+[Gameplay] slam 1 hit on 2: HEAVY [carrier x1.3]
+[Gameplay] slam by 1: 1 heavy, 0 light
+[Gameplay] objective dropped by 2 (heavy hit, caused by patchwork)
+[Gameplay] ability patchwork by 1
+[Gameplay] slam 1 hit on 2: LIGHT [carrier x1.3]
+[Gameplay] slam by 1: 0 heavy, 1 light
+[Gameplay] ability patchwork by 1
+[Gameplay] slam 1 light hit on 2 ignored (phased)
+[Gameplay] slam 1 hit on 3: HEAVY
+[Gameplay] slam by 1: 1 heavy, 1 light
+[Gameplay] ability patchwork by 1
+[Gameplay] slam 1 hit on 2: HEAVY
+[Gameplay] slam 1 hit on 3: LIGHT
+[Gameplay] slam by 1: 1 heavy, 1 light
+[Gameplay] ability patchwork by 1
+[Gameplay] slam by 1: 0 heavy, 0 light
+[Gameplay] test hit on 2: LIGHT
+[Gameplay] ability patchwork by 1
+[Gameplay] slam 1 hit on 2: HEAVY
+[Gameplay] slam by 1: 1 heavy, 0 light
+[Gameplay] ability gargoyle by 1
+[Gameplay] stone drop landed by 1: 0 heavy, 0 light
+[Gameplay] ability gargoyle by 1
+[Gameplay] ability gargoyle by 1
+[Gameplay] stone drop landed by 1: 0 heavy, 0 light
+[Gameplay] ability gargoyle by 1
+[Gameplay] stone drop landed by 1: 0 heavy, 0 light
+[Gameplay] ability gargoyle by 1 (carrying)
+[Gameplay] ability gargoyle by 1 (carrying)
+[Gameplay] stone drop 1 hit on 2: LIGHT
+[Gameplay] stone drop landed by 1 (carrying): 0 heavy, 1 light
+[Gameplay] ability gargoyle by 1
+[Gameplay] throw hit on 1: LIGHT
+[Gameplay] ability gargoyle by 1
+[Gameplay] stone drop 1 hit on 2: HEAVY [carrier x1.3]
+[Gameplay] stone drop landed by 1: 1 heavy, 0 light
+[Gameplay] objective dropped by 2 (heavy hit, caused by gargoyle)
+[Gameplay] ability gargoyle by 1
+[Gameplay] stone drop 1 hit on 2: LIGHT [carrier x1.3]
+[Gameplay] stone drop landed by 1: 0 heavy, 1 light
+[Gameplay] ability gargoyle by 1
+[Gameplay] stone drop 1 hit on 2: HEAVY
+[Gameplay] stone drop 1 hit on 3: LIGHT
+[Gameplay] stone drop landed by 1: 1 heavy, 1 light
+[Gameplay] ability mummy by 1
+[Gameplay] wrap by 1 on 2
+[Gameplay] ability mummy by 1
+[Gameplay] ability mummy by 1 (carrying)
+[Gameplay] wrap by 1 on 2
+[Gameplay] ability mummy by 1
+[Gameplay] ability mummy by 1
+[Gameplay] ability mummy by 1
+[Gameplay] wrap by 1 on 3
+[Gameplay] throw by 1 charge=1.00 speed=80
+[Gameplay] throw by 1 charge=0.40 speed=59
+[Gameplay] throw by 1 charge=0.40 speed=59
+[Gameplay] ability mummy by 1
+[Gameplay] wrap by 1 on 2
+[Gameplay] ability mummy by 4
+[Gameplay] ability mummy by 4
+[Gameplay] wrap by 4 on 2
+[Gameplay] ability mummy by 1
+[Gameplay] ability mummy by 1
+[Gameplay] ability mummy by 1
+[Gameplay] wrap by 1 on 3
+[Gameplay] ability mummy by 1
+[Gameplay] wrap by 1 on 3
+[Gameplay] ability mummy by 1
+[Gameplay] wrap by 1 on 3
+[Gameplay] ability mummy by 1
+[Gameplay] wrap by 1 on 3
+[Gameplay] ability mummy by 1
+[Gameplay] ability mummy by 1
+[Gameplay] wrap by 1 on 2
+[Gameplay] ability mummy by 1
+[Gameplay] wrap by 1 on 2
+[Gameplay] ability mummy by 1
+[Gameplay] wrap by 1 on 2
+[Gameplay] ability mummy by 1
+[Gameplay] wrap by 1 on 2
+[Gameplay] ability mummy by 1
+[Gameplay] wrap by 1 on 2
+[Gameplay] ability mummy by 1
+[Gameplay] ability mummy by 1
+[Gameplay] wrap by 1 on 2
+2112 passed, 0 failed (193 spec files)

@@ -2,6 +2,18 @@
 
 Concise records of autonomous work sessions: what was done, what was verified, what is blocked and the next exact task. Canonical facts live in the linked docs, not here. Back to [[00_HOME]].
 
+## 2026-10-22 — two launch blockers and VR
+
+Branch `integration/full-production`; source `d260b035`, pushed. Prepared candidate `lc-2026-10-22.5`; **NOT DEPLOYED**. Last recorded live build remains `.4` = `894b982b`.
+
+- Casual admission counts the complete historical round roster, preserves leaver contributions and reconnect entries, reserves a valid Capture team before admission, and caps results at 16. Protected result construction retries and releases rotation on a logged terminal failure.
+- Pass expiry now normalizes online, on arrival, and before requests. Earned rewards use the existing durable archive/ledger; final state moves to History, with no new season. Delayed Premium receipts recover earned rewards and remain idempotent. Save failures retry.
+- Directly related medium fixes: exact UTC pass cutoff and last-known LiveConfig retention after a failed reload. The other three medium findings remain deferred.
+- Verification: 4 turnover + 8 expiry regression cases; full suite **2,112 passed, 0 failed / 193 spec files**. Formatting, lint, both type checks (client baseline unchanged), UI/assets, feedback/secret, and balance checks pass. All ten place builds and the production-test build pass.
+- Creator Hub: **VR OFF for launch in DEV and production**. Production was already unchecked; DEV was unchecked and saved, then both were reopened. Desktop/Mobile/Tablet/Console remain enabled. Overview readback confirms both experiences **Private**. Nothing purchased; no money or Robux spent. First Night remains unset and the launch promo was not activated.
+
+Automatic approval review rejected opening Roblox Studio because that app was not approved. The owner replied, “ill do it myself iclude it in the summary.” Therefore Studio publishing, deployed-source readback and new Player smoke are explicitly pending owner work. Next: follow [the .5 handoff](../launch/PRIVATE_CANDIDATE_2026-10-22_5.md), DEV first, then production while Private; record evidence and request targeted independent re-audit. No additional polish work.
+
 ## 2026-10-12 autonomous session (started 15:52 CDT)
 
 Base: `art/skeleton-production` at `2c93e9d` (clean). `main` untouched, no remote push.

@@ -1,5 +1,20 @@
 # Midnight Mail reward proof (2026-10-21)
 
+## Current expiry proof — 2026-10-22
+
+Prepared `.5` = `d260b035` fixes a real integration omission: the archive helpers below were tested
+in isolation but were not connected to production expiry. Tick, arrival and request normalization
+now archive earned Free/entitled Premium rewards, commit them and preserve final state under
+`BattlePass.History.pass_mm1`; active fields clear and no next season starts. Delayed receipts before
+or after that normalization grant earned premium tiers once. Failed archive saves retry.
+`PassExpiryRuntime.spec` **8/8 PASS** covers those runtime boundaries, replay, exact cutoff and
+last-known-config fallback. Full suite **2,112 PASS**. **NOT DEPLOYED / new live smoke pending owner.**
+
+Production's shipped .4 season is active from `2026-10-21T23:40:00Z` to
+`2026-12-01T16:00:00Z`; premium is configured at 399 Robux, product `3720171610`. Older
+unset-window and unseen-Pass-Book rows below are historical. The production pass was viewed live
+in the .3/.4 deploy evidence; no real premium purchase has been tested.
+
 The launch pass is `PassCatalog.MIDNIGHT_MAIL` (`pass_mm1`, 30 tiers, free and premium tracks,
 premium planned at 399 Robux, product 3720171610 in production). Candidate `lc-2026-10-21.1`;
 proof spec `tests/PassProof.spec.luau` (on the shipping catalog, not a fixture), plus

@@ -1,0 +1,17 @@
+Building project 'SPOOKSIDE'
+Built project to spookside-prod-router.rbxlx
+Building project 'SPOOKSIDE'
+Built project to spookside-prod-beginner.rbxlx
+Building project 'SPOOKSIDE'
+Built project to spookside-prod-hub.rbxlx
+Building project 'SPOOKSIDE'
+Built project to spookside-prod-match.rbxlx
+Building project 'SPOOKSIDE'
+Built project to spookside-prod-tutorial.rbxlx
+Router    place 101237011794976  default.project.json           -> spookside-prod-router.rbxlx
+Beginner  place 128043530827058  default.project.json           -> spookside-prod-beginner.rbxlx
+Hub       place 138850929679441  default.project.json           -> spookside-prod-hub.rbxlx
+Match     place 88170098465064   default.project.json           -> spookside-prod-match.rbxlx
+Tutorial  place 104134382392644  default.project.json           -> spookside-prod-tutorial.rbxlx
+
+production place builds: ok (publish each file to its place id; the universe stays PRIVATE)

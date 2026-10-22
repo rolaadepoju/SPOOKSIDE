@@ -34,7 +34,7 @@ Featured is computed daily from real buyable content (`src/shared/UX/ShopFeature
 2. Product: the premium Developer Product per universe, under `ProductIds.passes[productKey]` (owner step).
 3. Dates: live config `battlePass.passId`, `startsAt`, `endsAt` and `closeSalesSeconds` (UTC seconds). With 0, no pass runs and nothing expires.
 4. Premium sells only while sales are open, every premium row is finished and a product exists.
-5. At rollover, earned and unclaimed rewards are archived automatically (`PassCatalog.rollover`). Delayed premium receipts for an ended pass still grant (`PassCatalog.grantPremium`). The feature flag `battlePass` stops new sales; it never discards paid obligations.
+5. In prepared candidate `.5` (`d260b035`, NOT YET DEPLOYED), `PlatformRuntime.normalizePass` wires archive/rollover into ticks, arrivals and requests and commits grants. Before this fix the helpers existed but normal expiry never called them: the old automatic-archive assurance was false. At expiry, earned Free and owned Premium tiers grant once, final state moves to History and active fields clear without a next season. Delayed premium receipts archive their own pass's earned rewards, including when it was still the profile's current season. Failed commits retry; paid receipts are acknowledged only after save. The feature flag stops new sales without cancelling paid obligations. See [expiry proof](PASS_REWARD_PROOF.md) and [manual deployment handoff](PRIVATE_CANDIDATE_2026-10-22_5.md).
 
 ## Update products per universe
 
