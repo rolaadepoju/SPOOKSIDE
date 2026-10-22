@@ -580,6 +580,9 @@ local function store(focus: string?)
 	shop = opened
 	open = { id = "store", holder = opened.holder }
 	Kit.openModal("hubBook", back, opened.holder) -- full canvas: the Hub nav goes inert
+	-- The chat window sits over the crate tabs at the bottom left and took their clicks (live
+	-- check 2026-10-22, Monster Trunk): hidden like every book, released by Books.close.
+	hideChat()
 	Motion.panelIn(opened.holder, "book")
 	context.onOpened("store")
 	if opened.start then
