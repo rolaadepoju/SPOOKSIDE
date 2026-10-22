@@ -932,3 +932,11 @@ Branch `integration/full-production`. Deployed privately (all ten places, both u
 - Production Player smoke PASS (routing, Hub, Profile, Shop, Rewards, Mastery, Custom create, leave/rejoin; Next goal opens Rewards). Battle Pass door hidden in production because no season runs.
 - Both universes Private; no Robux, no purchases; dates and seasons untouched. Multiplayer/hardware items stay NOT VERIFIED / OWNER-ACCEPTED LAUNCH RISK.
 - **Lesson:** renaming an attribute Roblox strips does not prove the cause; check the live log before calling a log fix done.
+
+## 2026-10-22 — Season 1 live, Discord feedback, What's New
+
+- Midnight Mail runs in production from 2026-10-21T23:40:00Z to 2026-12-01T16:00:00Z (1 Dec 10:00 CST); countdown from the server end time in the Pass Book, the Rewards door and What's New. First Night unchanged (waits for Public). 25 Days of Christmas recorded for the 1 Dec handoff, not built.
+- Feedback posts straight to each universe's `SPOOKSIDEWEBHOOK`; one labelled test per universe delivered (DEV `SPK-FB-NWDMGE`, production `SPK-FB-AMN9WY`).
+- What's New (versioned, Yard + Hub, Settings reopen) verified on the Hub; Yard, phone and controller are spec-only.
+- Candidate `lc-2026-10-22.3` = `2f8861f1` on all ten places, both Private; no Robux, no purchases.
+- **Lesson:** a header card sized by fixed rows clipped the new countdown only when the next-reward line was present (production, not the DEV account at tier 30); check new UI on an account in the common state.

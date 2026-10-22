@@ -1,9 +1,15 @@
 # Player feedback system
 
-Status (2026-10-14): **code ready, delivery not configured.** Players can send feedback from
+Status (2026-10-22): **live in DEV and production, VERIFIED end to end.** The owner created the
+Roblox experience secret `SPOOKSIDEWEBHOOK` (the universe's own Discord webhook URL) in both
+universes; the game server posts the fixed embed (`Platform/FeedbackDiscord`) straight to it.
+Verified with one labelled test per universe: DEV `SPK-FB-NWDMGE`, production `SPK-FB-AMN9WY`
+(the player saw "Sent", which the server answers only after Discord's 2xx on `?wait=true`; server
+log `delivered`). The relay (§4) stays as the fallback used only when the webhook secret is absent.
+
+Earlier status (2026-10-14): code ready, delivery not configured. Players can send feedback from
 Settings → Feedback on every place with a platform role (Router excluded in practice: nobody has a
-UI there). Reports reach Discord only after the manual setup in §7 (a deployed relay and two Roblox
-experience secrets). Until then every send fails cleanly and the player is told it did not arrive.
+UI there).
 
 The panel is **TEMP/WIP UI** (slice Kit: Frame, UICorner, UIStroke). The Midnight Paper and Ink
 pass replaces the visuals; the flow, the copy rules and the `feedback.submit` contract stay.
@@ -56,7 +62,7 @@ other players' data, chat history, or a server dump.
 | Mentions | `FeedbackPolicy.neutralizeMentions` | a zero-width space after every `@` and inside `<@`, `<@&`, `<#`, so `@everyone`, `@here`, user, role and channel mentions cannot ping |
 | Report id | `FeedbackPolicy.reportId` | `SPK-FB-` + 6 characters from an unambiguous alphabet (no 0/O, 1/I/L) |
 | Count | `FeedbackPolicy.record` | a valid attempt counts toward the cooldown and cap whether or not delivery succeeds, so retries cannot bypass either |
-| Deliver | `Platform/Roblox/RobloxFeedback` | HTTPS POST to the relay; success only on a 2xx with `{ ok: true }`; one retry on a network error or 5xx |
+| Deliver | `Platform/Roblox/RobloxFeedback` | HTTPS POST of `FeedbackDiscord.payload` to the `SPOOKSIDEWEBHOOK` secret (`Secret:AddSuffix("?wait=true")`); success only on a 2xx; one retry on a network error or 5xx. Without that secret: POST to the relay, success only on a 2xx with `{ ok: true }` |
 | Answer | `FeedbackHandlers` | `ok` with `{ reportId }`, or `FEEDBACK_UNAVAILABLE` |
 
 The server log line is `[Feedback] SPK-FB-XXXXXX <category> from <UserId>: delivered` or
@@ -89,11 +95,20 @@ webhook; clients never see the relay.
 
 | Secret | Lives in | Never in |
 |---|---|---|
-| Discord webhook URL | relay host secret `DISCORD_WEBHOOK_URL` | the game, git, logs |
+| Discord webhook URL (live path, 2026-10-21) | Roblox experience secret `SPOOKSIDEWEBHOOK`, one per universe (DEV and production each their own channel) | git, client, replicated config, attributes, remotes, analytics, profiles, logs, error messages |
+| Discord webhook URL (relay fallback) | relay host secret `DISCORD_WEBHOOK_URL` | the game, git, logs |
 | Relay bearer token | relay host secret `FEEDBACK_TOKEN` and Roblox experience secret `spk_feedback_relay_token` | git, client, replicated config, attributes, remotes, logs |
 | Relay URL | Roblox experience secret `spk_feedback_relay_url` | git, client |
 
-`RobloxFeedback` reads both Roblox secrets with `HttpService:GetSecret` and passes them to
+The Discord message (`Platform/FeedbackDiscord`, spec `FeedbackDiscord.spec`): title
+`[Category] SPK-FB-XXXXXX · DEV|PRODUCTION`, the neutralised message in a code block, and fields
+Category, Player (username, display name, UserId), Level, Environment, Place (role + place id),
+Build (place version), Mode · Map · Phase, Hub Casual, Device (client-reported input and
+platform), Submitted (UTC + Discord relative time) and Server (first 8 characters of the JobId).
+Never an IP, cookie, token, secret, reserved-server access code or private account data; mentions
+are disabled (`allowed_mentions.parse = []`).
+
+`RobloxFeedback` reads the Roblox secrets with `HttpService:GetSecret` and passes them to
 `RequestAsync` as Secret values (`Authorization` via `Secret:AddPrefix("Bearer ")`). The relay URL
 is a secret too, so the design never depends on an unguessable endpoint alone. CI scans the repo
 (`tools/feedback-relay/relay.test.mjs`): no committed Discord webhook URL anywhere, and no

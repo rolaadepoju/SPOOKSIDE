@@ -142,6 +142,18 @@ Base `527dc9c2` → `1793ab5d` (pushed). Not yet deployed (production still `lc-
 | Money | none spent; no purchases |
 | Owner-accepted, NOT VERIFIED | multi-account Ranked/Capture/Custom/parties/Join Friend/spectating/overhead title/Hub rotation, phone, controller, live Robux purchase, Group/Premium bonus |
 
+## 2026-10-22 Season 1, Discord feedback, What's New
+
+| Area | State |
+|---|---|
+| Candidate | `lc-2026-10-22.3` = `2f8861f1` on all ten places, both universes Private (.1 = `0108b07b`, .2 = `d05a8269` superseded the same night by Pass Book header fixes) |
+| Midnight Mail (Season 1) | LIVE in production: window 2026-10-21T23:40:00Z → 2026-12-01T16:00:00Z (1 Dec 10:00 CST); premium R$399 product unchanged; 30 tiers; premium locked without entitlement (production, "Unlock premium · 399 Robux", not pressed); free claim (DEV); Pass XP rules unchanged (Custom and solo rounds grant none: specs) |
+| Countdown | `PassBookView.countdown` from the server's `endsAt` and server time: Pass Book header, Rewards pass door, What's New; specs `SeasonOne.spec` |
+| First Night | still `launchAt = 0` until the Public launch |
+| Christmas | 25 Days of Christmas, 1-25 Dec, starts at the 1 Dec 10:00 CST handoff: recorded (DECISION_LOG), not built |
+| Feedback | `SPOOKSIDEWEBHOOK` per universe; `Platform/FeedbackDiscord` embed; VERIFIED DEV `SPK-FB-NWDMGE`, production `SPK-FB-AMN9WY` |
+| What's New | `Onboarding/WhatsNew` (versioned id `launch_s1_2026`, `Onboarding.AnnouncementsSeen`, `hub.whatsNewSeen`), `UX/WhatsNewView` (Hub/Yard), `Screens/Hub/WhatsNewBook`; Settings → What's New reopens it. Verified on the DEV and production Hub: auto-open once, dismissal persists across rejoin, reopen, "Open pass" deep link. Yard on screen, phone emulation and controller: NOT VERIFIED live (specs only) |
+
 ## Acceptance matrix
 
 Status is the implementation state; Result is verification (PASS = seen working where stated).
